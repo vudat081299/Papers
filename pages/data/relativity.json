@@ -1,0 +1,1754 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Physics",
+    "From zero"
+   ],
+   "title": "Relativity",
+   "vi": "Thuyết tương đối: thời gian không giống nhau với mọi người",
+   "lead": "Vì sao đồng hồ bay nhanh chạy chậm lại, đồng hồ đặt gần vật nặng cũng chạy chậm lại, và điện thoại của bạn phải tính tới cả hai?",
+   "meta": {
+    "readtime": true,
+    "items": [
+     "9 hình tương tác",
+     "phần đầu mỗi mục không cần công thức"
+    ]
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Ánh sáng có cùng một tốc độ với mọi người đo nó. Muốn điều đó đúng thì thời gian phải trôi khác nhau với người đi nhanh và với người ở gần vật nặng.",
+   "items": [
+    "**Tốc độ là phép so sánh.** Nhanh hay chậm chỉ có nghĩa khi nói rõ so với cái gì.",
+    "**Đi nhanh thì đồng hồ chậm.** Ở 87% tốc độ ánh sáng, đồng hồ đập chậm còn một nửa.",
+    "**Sóng đổi theo chuyển động.** Lại gần thì nốt cao hơn, màu xanh hơn; ra xa thì ngược lại.",
+    "**Hấp dẫn là không-thời gian bị cong.** Càng gần vật nặng, thời gian càng trôi chậm. Đồng hồ vệ tinh GPS phải chỉnh cho cả tốc độ lẫn hấp dẫn."
+   ]
+  },
+  {
+   "type": "mount",
+   "name": "index",
+   "label": "Sections by part",
+   "attrs": {
+    "style": "--k-index-reserve: 300px; --k-index-reserve-narrow: 560px"
+   }
+  },
+  {
+   "type": "part",
+   "id": "p1",
+   "title": "Everything moves, so nothing is \"still\"",
+   "desc": "Khởi động bằng một từ hay bị dùng thiếu: tốc độ.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s1",
+     "toc": "Sitting still?",
+     "title": "Are you sitting still right now?",
+     "blocks": [
+      "Cái ghế không nhúc nhích, sàn nhà cũng không. Nhưng Trái Đất đang mang bạn quanh Mặt Trời với tốc độ khoảng **30 km mỗi giây**. Đọc xong dòng này mất hai giây, bạn đã đi chừng 60 km.",
+      "Cả hai đều đúng: bạn đứng yên so với cái ghế, và đi rất nhanh so với Mặt Trời. Tốc độ luôn là \"nhanh so với *cái gì*\". Chỗ ta chọn để đứng đo gọi là [[reference-frame|hệ quy chiếu]].",
+      {
+       "type": "h3",
+       "id": "train",
+       "tocSkip": true,
+       "text": "The girl on the train"
+      },
+      "Một cô bé đứng trên toa tàu đang chạy đều, tung quả bóng thẳng lên rồi bắt lại. Với cô bé, bóng đi thẳng lên rồi rơi thẳng xuống.",
+      "Bạn đứng dưới sân ga nhìn lên. Trong lúc bóng ở trên không, con tàu đã mang nó về phía trước, nên bạn thấy nó bay thành một vòng cung. Một cú tung, hai đường đi khác nhau, và **không ai sai**.",
+      {
+       "type": "viz",
+       "id": "viz-frames",
+       "label": "Interactive",
+       "title": "One ball, seen from two places",
+       "goal": "thấy đường bay đổi theo chỗ đứng nhìn, còn thời gian bay và độ cao thì không.",
+       "caption": [
+        "Đổi chỗ đứng, đổi tốc độ tàu, bấm Play để xem bóng bay. Các chấm mờ là vị trí của bóng sau mỗi 0.1 giây. **Để ý:** kéo tốc độ tàu về 0 thì hai chỗ đứng thấy giống nhau."
+       ],
+       "alt": [
+        "Bóng được tung lên với vận tốc 5.9 m/s, bay 1.20 giây và lên cao thêm 1.76 m. Người trên tàu thấy nó đi thẳng lên, thẳng xuống. Với tàu chạy 10 km/h, người dưới sân ga thấy nó đi ngang 3.33 m theo một parabol."
+       ],
+       "texts": {
+        "label": "Toa tàu chở một người đang tung bóng, nhìn từ sân ga hoặc từ trên tàu",
+        "ground": "Nhìn từ sân ga: bóng bay thành vòng cung",
+        "train": "Nhìn từ trên tàu: bóng đi thẳng lên, thẳng xuống",
+        "still": "Tàu đứng yên: hai chỗ nhìn giống nhau",
+        "you": "bạn"
+       },
+       "attrs": {
+        "style": "--k-reserve: 560px"
+       }
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note",
+       "blocks": [
+        "Đường đi bạn thấy phụ thuộc chỗ bạn đứng. Các **định luật** thì không: bóng tung lên thế nào, trọng lực kéo xuống ra sao, ai cũng đo được như nhau."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "d1",
+       "tocSkip": true,
+       "text": "Going deeper: inertial frames"
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Inertial frames, and why no frame is special",
+       "blocks": [
+        "Một [[inertial-frame|hệ quy chiếu quán tính]] là hệ mà trong đó vật không chịu hợp lực nào sẽ đi thẳng đều (định luật I Newton). Hệ nào đi thẳng đều so với một hệ quán tính thì cũng là hệ quán tính.",
+        "Ngồi trong toa tàu kín, không thí nghiệm nào cho biết tàu đang đứng yên hay chạy đều. Galilei viết ra nguyên lý này năm 1632, với một con tàu, một bát cá và mấy giọt nước nhỏ xuống, gần ba thế kỷ trước Einstein."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The Galilean transformation",
+       "blocks": [
+        "Hệ $S'$ đi với vận tốc $v$ dọc trục $x$ so với hệ $S$:",
+        {
+         "type": "formula",
+         "label": "Galilean transformation",
+         "tex": "x' = x - vt,\\qquad y' = y,\\qquad z' = z,\\qquad t' = t"
+        },
+        "Lấy đạo hàm một lần ra quy tắc cộng vận tốc quen thuộc. Lấy đạo hàm hai lần thì gia tốc không đổi, nên $\\mathbf F = m\\mathbf a$ giữ nguyên dạng ở mọi hệ:",
+        {
+         "type": "formula",
+         "label": "Velocity and acceleration",
+         "tex": "\\mathbf{u}' = \\mathbf{u} - \\mathbf{v}, \\qquad \\mathbf{a}' = \\mathbf{a}"
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The ball in the figure, as equations",
+       "blocks": [
+        "Trong hệ của tàu, bóng không có vận tốc ngang nên vạch ra một đoạn thẳng đứng. Trong hệ của sân ga, nó có thêm vận tốc $v$ của tàu:",
+        {
+         "type": "formula",
+         "label": "Path seen from the platform",
+         "tex": [
+          "x(t) = vt, \\qquad y(t) = h + u_0 t - \\tfrac{1}{2} g t^2",
+          "y = h + \\frac{u_0}{v}\\,x - \\frac{g}{2v^2}\\,x^2"
+         ],
+         "legend": [
+          [
+           "$h,\\ u_0$",
+           "độ cao và vận tốc lúc tung"
+          ],
+          [
+           "$g$",
+           "gia tốc rơi, 9.8 m/s²"
+          ]
+         ],
+         "say": "Đọc thành lời: bề rộng của parabol do vận tốc tàu quyết định, còn độ cao thì không."
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Where this breaks down: Maxwell and the ether",
+       "blocks": [
+        "Hệ phương trình Maxwell, viết ra trong những năm 1860, cho sóng điện từ một tốc độ mà không nhắc tới hệ quy chiếu nào:",
+        {
+         "type": "formula",
+         "label": "Speed of light from Maxwell",
+         "tex": "c = \\frac{1}{\\sqrt{\\varepsilon_0 \\mu_0}} \\approx 2.998 \\times 10^{8}\\ \\mathrm{m\\,s^{-1}}"
+        },
+        "Theo phép biến đổi Galilei, người đang chuyển động phải đo được $c \\pm v$. Vậy một trong ba thứ phải sai: Maxwell, nguyên lý tương đối, hoặc $x' = x - vt$. Vật lý thế kỷ 19 đoán có một môi trường tên là **ether**, chỉ đứng yên trong ether thì Maxwell mới đúng. Thí nghiệm bác bỏ điều đó. Thứ phải thay là phép biến đổi."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Why nobody noticed: everyday speeds are tiny",
+       "blocks": [
+        "Phép Galilei vẫn là xấp xỉ rất tốt, vì phần sai chỉ cỡ bình phương của $\\beta = v/c$: $\\gamma \\approx 1 + \\tfrac12\\beta^2$. Ở đây $\\gamma$ là [[lorentz-factor|hệ số Lorentz]], gặp lại ở mục 3.",
+        {
+         "type": "table",
+         "sheet": true,
+         "variants": [
+          "compact",
+          "nowrap"
+         ],
+         "head": [
+          "What moves",
+          "Speed",
+          "β = v/c",
+          "γ − 1"
+         ],
+         "rows": [
+          [
+           "Người đi bộ",
+           "1.4 m/s",
+           "4.7 × 10⁻⁹",
+           "1.1 × 10⁻¹⁷"
+          ],
+          [
+           "Máy bay chở khách",
+           "250 m/s",
+           "8.3 × 10⁻⁷",
+           "3.5 × 10⁻¹³"
+          ],
+          [
+           "Vệ tinh GPS",
+           "3.87 km/s",
+           "1.3 × 10⁻⁵",
+           "8.3 × 10⁻¹¹"
+          ],
+          [
+           "Trái Đất quanh Mặt Trời",
+           "29.8 km/s",
+           "9.9 × 10⁻⁵",
+           "4.9 × 10⁻⁹"
+          ]
+         ],
+         "num": [
+          1,
+          2,
+          3
+         ]
+        },
+        "Con số của vệ tinh GPS trông rất nhỏ. Nhân với 86,400 giây, nó thành 7.2 micro giây mỗi ngày, đủ để phải chỉnh (mục 9)."
+       ]
+      }
+     ]
+    }
+   ],
+   "toc": "Motion"
+  },
+  {
+   "type": "part",
+   "id": "p2",
+   "title": "What happens when things go really fast",
+   "desc": "Thuyết tương đối hẹp, Einstein công bố năm 1905. \"Hẹp\" nghĩa là chưa tính tới hấp dẫn.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s2",
+     "toc": "One speed of light",
+     "title": "Light does not care how fast you are going",
+     "blocks": [
+      "Trong **một giây**, ánh sáng đi được quãng đường bằng bảy vòng rưỡi quanh Trái Đất. Từ Mặt Trời tới ta nó mất 8 phút 20 giây, từ Mặt Trăng tới ta 1.3 giây.",
+      "Ném quả bóng về phía trước từ xe buýt đang chạy thì bóng đi nhanh hơn: tốc độ xe cộng tốc độ ném. Chiếu đèn pin về phía trước từ một tên lửa đang bay thì ánh sáng **không** nhanh lên. Đuổi theo tia sáng hay chạy ngược về phía nó, bạn vẫn đo ra cùng một tốc độ.",
+      "Tốc độ ấy trong chân không là **299,792,458 mét mỗi giây**, gọi tắt là **c**. Mọi thí nghiệm tìm chỗ sai của điều này tới nay đều không tìm thấy.",
+      {
+       "type": "viz",
+       "id": "viz-light",
+       "label": "Interactive",
+       "title": "A torch on a moving rocket",
+       "goal": "so điều ta tưởng (ánh sáng như quả bóng) với điều thật sự đo được.",
+       "caption": [
+        "Kéo tốc độ tên lửa, bấm Play. Cả hai làn đều do người đứng yên bên ngoài quan sát. **Để ý:** tên lửa nhanh cỡ nào thì tia sáng thật ở làn dưới vẫn tới đích đúng một lúc như cũ."
+       ],
+       "alt": [
+        "Tên lửa bay 0.50 c. Nếu ánh sáng cộng thêm tốc độ tên lửa như quả bóng, nó đi 1.50 c và tới đích sớm hơn 33%. Thực tế đo được 1.00 c, không phụ thuộc tên lửa."
+       ],
+       "texts": {
+        "label": "Hai làn đường: ánh sáng nếu cộng tốc độ như quả bóng, và ánh sáng thật",
+        "ball": "Nếu ánh sáng như quả bóng",
+        "real": "Ánh sáng thật",
+        "finish": "đích",
+        "none": "tới cùng lúc"
+       },
+       "attrs": {
+        "style": "--k-reserve: 600px"
+       }
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note",
+       "blocks": [
+        "Tốc độ là quãng đường chia cho thời gian. Ai cũng phải ra cùng một đáp số cho ánh sáng, vậy quãng đường và thời gian phải khác nhau giữa người này với người kia. Ba mục tiếp theo là hệ quả của câu này."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "d2",
+       "tocSkip": true,
+       "text": "Going deeper: from a null result to new coordinates"
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Michelson and Morley (1887): the shift that was not there",
+       "blocks": [
+        "Nếu ánh sáng truyền trong ether, Trái Đất bay qua ether sẽ làm tốc độ ánh sáng khứ hồi khác nhau theo hướng. Michelson và Morley cho giao thoa kế có cánh tay hiệu dụng 11 m nổi trên bể thuỷ ngân rồi xoay nó. Với tốc độ quỹ đạo của Trái Đất, vân giao thoa phải dịch khoảng **0.4 vân**. Họ đo được nhiều nhất **0.02 vân**, trung bình dưới 0.01.",
+        "Thí nghiệm được lặp lại ngày càng chính xác. Tới năm 2015, hốc cộng hưởng vi sóng không thấy tốc độ ánh sáng lệch theo hướng ở mức một phần $10^{18}$."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Einstein's two postulates (1905)",
+       "blocks": [
+        {
+         "type": "slots",
+         "items": [
+          {
+           "label": "Relativity",
+           "key": true,
+           "blocks": [
+            "Mọi định luật vật lý, kể cả điện từ, có cùng một dạng trong mọi hệ quán tính."
+           ]
+          },
+          {
+           "label": "Constant c",
+           "key": true,
+           "blocks": [
+            "Ánh sáng trong chân không luôn đi với tốc độ $c$, bất kể nguồn sáng chuyển động ra sao."
+           ]
+          }
+         ]
+        },
+        "Hai tiên đề này khớp nhau: Maxwell cho $c$ chỉ từ hằng số của chân không, không có vận tốc nào trong đó. Giữ cả hai thì phải bỏ phép Galilei."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The Lorentz transformation",
+       "blocks": [
+        "Phép biến đổi giữ nguyên $c^2t^2 - x^2 - y^2 - z^2$ là [[lorentz-transformation|phép biến đổi Lorentz]]:",
+        {
+         "type": "formula",
+         "label": "Lorentz transformation",
+         "tex": "x' = \\gamma\\left(x - vt\\right), \\qquad t' = \\gamma\\left(t - \\frac{vx}{c^{2}}\\right), \\qquad \\gamma = \\frac{1}{\\sqrt{1 - v^{2}/c^{2}}}",
+         "legend": [
+          [
+           "$y'=y,\\ z'=z$",
+           "chỉ phương chuyển động bị ảnh hưởng"
+          ],
+          [
+           "$c \\to \\infty$",
+           "công thức trở về đúng phép Galilei"
+          ]
+         ]
+        },
+        "Phương trình thứ hai trộn vị trí vào thời gian. Hai biến cố ở hai chỗ khác nhau, đồng thời trong $S$, thì trong $S'$ lệch nhau $\\Delta t' = -\\gamma v\\,\\Delta x/c^2$. Phần lớn nghịch lý của thuyết tương đối hẹp là do quên số hạng này."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Speeds no longer add up",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Adding velocities",
+         "tex": "u = \\frac{u' + v}{1 + u'v/c^{2}}",
+         "say": "Đọc thành lời: thay $u' = c$ thì tử là $c+v$, mẫu là $1+v/c$, kết quả đúng bằng $c$."
+        },
+        "Hai vật lao vào nhau, mỗi vật $0.9c$ theo bạn đo. Khoảng cách giữa chúng thu lại $1.8c$ trong hệ của bạn, và điều đó hợp lệ. Nhưng mỗi vật đo vật kia chỉ bay $1.8c/1.81 = 0.994c$."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "How well has the constancy of c been tested?",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Nguồn sáng chuyển động.** Alväger và cộng sự (1964) đo tia gamma phát ra từ hạt pion trung hoà đang bay ở 0.99975 c. Tốc độ tia vẫn là $c$, sai số cỡ $10^{-4}$.",
+          "**Sao đôi.** Lập luận của de Sitter: nếu ánh sáng mang theo vận tốc của nguồn, sao đôi đang quay quanh nhau sẽ hiện nhiều ảnh và chuyển động lạ lùng. Ta không thấy vậy.",
+          "**Từ năm 1983.** Mét được định nghĩa là quãng đường ánh sáng đi trong 1/299,792,458 giây. Con số $c$ từ đó đúng theo định nghĩa; \"đo tốc độ ánh sáng\" trở thành đo lại cây thước."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s3",
+     "toc": "Slow clocks",
+     "title": "A clock made of light, and why moving clocks fall behind",
+     "blocks": [
+      "Dựng một chiếc đồng hồ đơn giản: hai tấm gương quay mặt vào nhau, một chớp sáng nảy qua nảy lại. Mỗi lần chạm gương là một **nhịp**. Ánh sáng luôn đi cùng tốc độ, nên nhịp nào cũng dài như nhau.",
+      "Đặt nó lên tên lửa bay ngang qua bạn. Người lái vẫn thấy chớp sáng đi thẳng lên, thẳng xuống. Nhưng trong lúc chớp sáng đi từ gương này sang gương kia, tên lửa đã trượt về phía trước. Nên **bạn** thấy nó đi theo đường xiên, dài hơn.",
+      "Đường dài hơn mà tốc độ không được đổi, vậy mỗi nhịp phải **lâu hơn**. Đồng hồ bay chậm lại không phải vì hỏng hay bị xóc, mà vì thời gian trên đó trôi chậm hơn khi bạn đo. Đây là [[time-dilation|sự giãn thời gian]].",
+      {
+       "type": "viz",
+       "id": "viz-clock",
+       "label": "Interactive",
+       "title": "Two light clocks: one parked, one flying",
+       "goal": "thấy đường xiên dài hơn làm nhịp chậm lại, trong khi hai chớp sáng đi cùng tốc độ.",
+       "caption": [
+        "Kéo tốc độ, bấm Play để cả hai cùng đếm nhịp. **Để ý:** ở 0.87 c, đồng hồ bay đập chậm bằng nửa đồng hồ đứng yên; ở 0.99 c, chậm hơn 7 lần."
+       ],
+       "alt": [
+        "Ở 0.80 c, đường xiên của tia sáng dài gấp 1.67 lần khoảng cách hai gương, nên một nhịp của đồng hồ bay dài bằng 1.67 nhịp của đồng hồ đứng yên. Khi đồng hồ đứng yên đếm được 10 nhịp, đồng hồ bay mới đếm 6."
+       ],
+       "texts": {
+        "label": "Hai đồng hồ ánh sáng, chiếc bay ngang vạch ra đường xiên",
+        "a": "Đứng yên",
+        "b": "Đang bay"
+       },
+       "attrs": {
+        "style": "--k-reserve: 600px"
+       }
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note",
+       "blocks": [
+        "Điều này đã được đo. Hạt [[muon|muon]] sinh ra ở tầng khí quyển cao và phân rã rất nhanh, đáng lẽ gần như không hạt nào xuống tới mặt đất. Nhưng chúng bay gần bằng ánh sáng, đồng hồ của chúng chạy chậm, nên rất nhiều hạt vẫn tới nơi."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "d3",
+       "tocSkip": true,
+       "text": "Going deeper: deriving γ and checking it"
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The full derivation, in four steps",
+       "blocks": [
+        {
+         "type": "stepper",
+         "label": "Deriving the Lorentz factor from the light clock",
+         "steps": [
+          {
+           "title": "1 · Clock at rest",
+           "blocks": [
+            "Hai gương cách nhau $L$, theo phương vuông góc với chuyển động. Một vòng lên xuống mất",
+            {
+             "type": "math",
+             "tex": "\\Delta t_0 = \\frac{2L}{c}"
+            }
+           ]
+          },
+          {
+           "title": "2 · Clock flying past",
+           "blocks": [
+            "Trong thời gian $\\Delta t$ của bạn, đồng hồ đi ngang được $v\\,\\Delta t$. Mỗi nửa vòng, ánh sáng đi theo cạnh huyền:",
+            {
+             "type": "math",
+             "tex": "\\left(\\frac{c\\,\\Delta t}{2}\\right)^{2} = L^{2} + \\left(\\frac{v\\,\\Delta t}{2}\\right)^{2}"
+            }
+           ]
+          },
+          {
+           "title": "3 · Solve for the tick",
+           "blocks": [
+            "Giải ra $\\Delta t$ rồi thay $\\Delta t_0$ vào. Khoảng cách $L$ biến mất:",
+            {
+             "type": "math",
+             "tex": "\\Delta t = \\frac{2L}{\\sqrt{c^{2} - v^{2}}} = \\frac{\\Delta t_0}{\\sqrt{1 - v^{2}/c^{2}}} = \\gamma\\,\\Delta t_{0}"
+            }
+           ]
+          },
+          {
+           "title": "4 · Every clock agrees",
+           "blocks": [
+            "$L$ biến mất nghĩa là kết quả không thuộc về chiếc đồng hồ, mà thuộc về thời gian. Đồng hồ caesium, nhịp tim, phóng xạ đều phải chậm như nhau. Nếu không, đặt chúng cạnh đồng hồ ánh sáng là biết mình đang bay, trái với nguyên lý tương đối."
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Proper time and the invariant interval",
+       "blocks": [
+        "Thời gian mà một chiếc đồng hồ tự đếm dọc đường đi của nó là [[proper-time|thời gian riêng]] $\\tau$:",
+        {
+         "type": "formula",
+         "label": "Proper time",
+         "tex": "d\\tau^{2} = dt^{2}\\left(1 - \\frac{v^{2}}{c^{2}}\\right), \\qquad \\tau = \\int \\sqrt{1 - \\frac{v^{2}(t)}{c^{2}}}\\; dt"
+        },
+        "Nó đến từ **khoảng bất biến**, đại lượng mà mọi người quan sát quán tính đều tính ra như nhau, dù họ đo độ dài và thời gian khác nhau:",
+        {
+         "type": "formula",
+         "label": "Invariant interval",
+         "tex": "ds^{2} = -c^{2}dt^{2} + dx^{2} + dy^{2} + dz^{2}, \\qquad d\\tau = \\frac{\\sqrt{-ds^{2}}}{c}"
+        },
+        "Hai người bay ngang qua nhau đều thấy đồng hồ của *người kia* chạy chậm, và cả hai đều đúng: họ hiểu \"cùng lúc\" theo hai cách khác nhau. Muốn biết dứt khoát ai già hơn thì hai người phải gặp lại nhau. Đó là mục 5."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Four measurements",
+       "blocks": [
+        {
+         "type": "table",
+         "sheet": true,
+         "variants": [
+          "compact",
+          "roomy"
+         ],
+         "head": [
+          "Experiment",
+          "Setup",
+          "Result"
+         ],
+         "rows": [
+          [
+           "Rossi & Hall, 1941",
+           "Đếm muon ở hai độ cao tại Colorado: Echo Lake (3,240 m) và Denver (1,616 m)",
+           "Muon sống lâu hơn khi bay nhanh hơn, khớp với giãn thời gian về mặt định tính"
+          ],
+          [
+           "Frisch & Smith, 1963",
+           "Đếm muon trên núi Washington (1,917 m) rồi ở mực nước biển",
+           "563 hạt mỗi giờ trên núi, khoảng 412 hạt mỗi giờ dưới biển. Nếu thời gian không giãn thì chỉ còn chừng 27. Hệ số giãn đo được 8.8 ± 0.8, lý thuyết cho 8.4 ± 2"
+          ],
+          [
+           "Bailey et al., CERN 1977",
+           "Muon chạy vòng trong vòng từ ở $\\gamma = 29.3$",
+           "Thời gian sống khớp với $\\gamma\\tau$ trong khoảng 0.1%"
+          ],
+          [
+           "Chou et al., NIST 2010",
+           "Hai đồng hồ quang học Al⁺",
+           "Đo được giãn thời gian ở tốc độ dưới 10 m/s, và ở chênh lệch độ cao 33 cm"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Worked example: a muon at 0.98 c",
+       "blocks": [
+        "Muon đứng yên sống trung bình $\\tau = 2.197\\ \\mu\\mathrm{s}$. Nếu thời gian là tuyệt đối, ở $0.98c$ nó chỉ đi được chừng 645 m trước khi phân rã, quá ít so với 15 km khí quyển.",
+        {
+         "type": "table",
+         "sheet": true,
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Viewpoint",
+          "What changes",
+          "Result"
+         ],
+         "rows": [
+          [
+           "Người dưới đất",
+           "Thời gian sống dài ra $\\gamma = 5.03$ lần, thành 11.0 μs",
+           "Quãng bay trung bình 3.2 km"
+          ],
+          [
+           "Hạt muon",
+           "Thời gian sống vẫn 2.197 μs, nhưng 15 km khí quyển co lại còn 3.0 km",
+           "Cùng một tỷ lệ hạt tới đất"
+          ]
+         ]
+        },
+        "Hai cách kể khác nhau, cùng một số hạt sống sót."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s4",
+     "toc": "Shorter, harder to push",
+     "title": "Fast things get shorter, and harder to push",
+     "blocks": [
+      "Tên lửa bay ngang qua bạn gần bằng tốc độ ánh sáng còn **ngắn lại** theo chiều bay khi bạn đo. Không có gì bóp nó cả. Người ngồi trong vẫn đo tên lửa dài như cũ, và nói rằng chính *bạn* mới bị ngắn lại. Đây là [[length-contraction|sự co độ dài]].",
+      "Vật càng nhanh thì **càng khó đẩy nhanh thêm**. Một lượng năng lượng đủ cho ô tô đang đỗ chạy nhanh thêm 10 km/h thì gần như không làm nhanh thêm được cùng chiếc ô tô ấy khi nó đã ở 99% tốc độ ánh sáng.",
+      "Muốn *chạm tới* tốc độ ánh sáng thì cần năng lượng vô hạn. Vì vậy không vật nào có khối lượng tới được đó. Ánh sáng đi được với tốc độ ấy vì nó không có khối lượng.",
+      {
+       "type": "viz",
+       "id": "viz-fast",
+       "label": "Interactive",
+       "title": "The squeezed rocket and the energy wall",
+       "goal": "thấy cùng một con số γ vừa làm tên lửa ngắn lại, vừa làm năng lượng tăng vọt.",
+       "caption": [
+        "Kéo tốc độ về sát c. **Để ý:** đường cong đi lên mãi mà không chạm vạch tốc độ ánh sáng. Từ 0.90 c lên 0.99 c tốn thêm năng lượng gấp 3.7 lần cả đoạn từ 0 tới 0.90 c."
+       ],
+       "alt": [
+        "Ở 0.80 c, tên lửa dài 60% so với lúc đứng yên và cần động năng 0.67 mc². Ở 0.99 c: dài 14%, động năng 6.09 mc². Ở 0.995 c: dài 10%, động năng 9.01 mc²."
+       ],
+       "texts": {
+        "label": "Tên lửa co lại theo tốc độ, và động năng cần để đạt tốc độ ấy",
+        "rest": "lúc đứng yên",
+        "moving": "lúc bay qua bạn",
+        "wall": "tốc độ ánh sáng",
+        "x": "tốc độ (phần của c)",
+        "y": "động năng (× mc²)"
+       },
+       "attrs": {
+        "style": "--k-reserve: 640px"
+       }
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note",
+       "blocks": [
+        "Tốc độ ánh sáng không giống biển báo giới hạn tốc độ. Bạn có thể tới gần nó mãi mà không bao giờ tới nơi."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "d4",
+       "tocSkip": true,
+       "text": "Going deeper: length, momentum and energy"
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "What \"measured length\" means",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Length contraction",
+         "tex": "L = \\frac{L_{0}}{\\gamma} = L_{0}\\sqrt{1 - \\frac{v^{2}}{c^{2}}}",
+         "legend": [
+          [
+           "$L_0$",
+           "chiều dài đo khi vật đứng yên"
+          ]
+         ]
+        },
+        "\"Đo\" là ghi vị trí hai đầu *cùng một lúc trong hệ của người đo*. Người bay cùng vật sẽ nói bạn ghi hai đầu vào hai lúc khác nhau. Nhờ vậy hai lời kể không mâu thuẫn. Chiều ngang không đổi.",
+        "Ảnh chụp là chuyện khác. Ánh sáng từ các phần của vật tới máy ảnh vào những lúc khác nhau, nên quả cầu bay nhanh vẫn chụp ra một hình tròn (hiệu ứng Penrose–Terrell)."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Momentum, energy and E = mc²",
+       "blocks": [
+        "Để động lượng được bảo toàn trong mọi hệ quán tính, định nghĩa của Newton phải đổi thành:",
+        {
+         "type": "formula",
+         "label": "Momentum and energy",
+         "tex": "\\mathbf{p} = \\gamma m \\mathbf{v}, \\qquad E = \\gamma m c^{2}, \\qquad E_{k} = (\\gamma - 1)mc^{2}",
+         "legend": [
+          [
+           "$m$",
+           "khối lượng của vật, không đổi theo tốc độ"
+          ]
+         ]
+        },
+        "Khi $v$ nhỏ, khai triển ra [[rest-energy|năng lượng nghỉ]] $mc^2$, rồi tới động năng của Newton:",
+        {
+         "type": "formula",
+         "label": "Low-speed limit",
+         "tex": "E = mc^{2}\\left(1 + \\tfrac{1}{2}\\beta^{2} + \\tfrac{3}{8}\\beta^{4} + \\cdots\\right) = mc^{2} + \\tfrac{1}{2}mv^{2} + \\cdots",
+         "say": "Đọc thành lời: vật đứng yên đã mang sẵn năng lượng $mc^2$; động năng quen thuộc là phần nhỏ thêm vào."
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Why \"mass increases with speed\" is a poor habit",
+       "blocks": [
+        "Sách cũ gọi $\\gamma m$ là khối lượng tương đối tính. Cách ấy đúng cho $\\mathbf p = \\gamma m\\mathbf v$ nhưng hỏng ở $\\mathbf F = m\\mathbf a$: khi đẩy dọc theo chiều bay, hệ số đúng là $\\gamma^3 m$. Giữ $m$ cố định và viết $\\gamma$ riêng ra thì không nhầm."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Why nothing with mass reaches c",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Energy and momentum",
+         "tex": "E^{2} = (pc)^{2} + (mc^{2})^{2}",
+         "say": "Đọc thành lời: với $m=0$ còn lại $E = pc$, chỉ đúng cho thứ đi đúng tốc độ $c$."
+        },
+        "Với $m \\ne 0$, $E = \\gamma mc^2$ tăng tới vô hạn khi $v$ tiến tới $c$. Đưa 1 kg lên $0.99c$ cần",
+        {
+         "type": "math",
+         "tex": "E_{k} = (7.089 - 1)(1\\ \\mathrm{kg})\\,c^{2} \\approx 5.5 \\times 10^{17}\\ \\mathrm{J}"
+        },
+        "bằng điện năng của khoảng 17 nhà máy 1 GW chạy suốt một năm."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "How close have we come? Protons at the LHC",
+       "blocks": [
+        "Proton ở LHC có năng lượng 6.8 TeV, tức $\\gamma = 6800/0.938 \\approx 7250$. Vì $1-\\beta \\approx 1/(2\\gamma^2)$ nên $\\beta \\approx 0.999\\,999\\,990$. Chúng chỉ chậm hơn ánh sáng khoảng **3 mét mỗi giây**."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s5",
+     "toc": "The twins",
+     "title": "The twin who came home younger",
+     "blocks": [
+      "Hai chị em sinh đôi. Người em bay tên lửa tới một ngôi sao xa rồi quay về, người chị ở nhà. Gặp lại, họ **không còn bằng tuổi**. Đồng hồ của người đi chạy chậm suốt chuyến bay, nên chỉ một năm trôi qua với cô, trong khi chị cô đã sống bảy, tám năm.",
+      "Người em không bỏ lỡ đoạn nào. Cô sống trọn từng giây của năm ấy. Hai người đi hai con đường khác nhau qua không gian và thời gian, nên đếm được hai số năm khác nhau.",
+      {
+       "type": "viz",
+       "id": "viz-twin",
+       "label": "Interactive",
+       "title": "Two paths, two ages",
+       "goal": "thấy hai con đường cùng điểm đầu, điểm cuối mà số năm trên mỗi đường khác nhau.",
+       "caption": [
+        "Thời gian chạy từ dưới lên, khoảng cách tới Trái Đất chạy sang phải, hai trục cùng tỷ lệ nên ánh sáng đi theo đường chéo 45° (nét đứt). Các vạch trên hai đường cách nhau cùng một số năm, đếm bằng *đồng hồ của người đi đường ấy*. **Để ý:** tốc độ càng gần c, đường của người bay càng sát đường chéo và càng ít vạch."
+       ],
+       "alt": [
+        "Ngôi sao cách 4 năm ánh sáng, tên lửa bay 0.99 c. Người ở nhà già thêm 8.1 năm, người bay già thêm 1.14 năm, chênh 6.9 năm. Ở 0.60 c: 13.3 năm so với 10.7 năm."
+       ],
+       "texts": {
+        "label": "Đường đi qua không-thời gian của hai chị em sinh đôi",
+        "time": "thời gian trên Trái Đất",
+        "home": "ở nhà",
+        "ship": "tên lửa",
+        "light": "ánh sáng",
+        "ship2": "Người trên tên lửa",
+        "home2": "Người ở nhà",
+        "star": "ngôi sao"
+       },
+       "attrs": {
+        "style": "--k-reserve: 720px"
+       }
+      },
+      {
+       "type": "h3",
+       "id": "why-not-reverse",
+       "tocSkip": true,
+       "text": "Why is it not the other way round?"
+      },
+      "Người trên tên lửa cũng thấy chị mình chuyển động. Sao không phải người chị trẻ hơn? Vì hai hành trình không giống nhau. Người ở nhà đi \"thẳng\" suốt. Người bay phải **quay đầu**, và cô cảm nhận được điều đó: tên lửa hãm lại, ép cô vào ghế. Trong không-thời gian, đường thẳng là đường có *nhiều thời gian nhất*, mọi đường vòng đều ngắn hơn.",
+      {
+       "type": "h3",
+       "id": "d5",
+       "tocSkip": true,
+       "text": "Going deeper: the geometry of the trip"
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The calculation",
+       "blocks": [
+        "Người bay đi quãng đường $D$ (đo từ Trái Đất) với tốc độ $v$, quay đầu tức thời rồi trở về:",
+        {
+         "type": "formula",
+         "label": "Two elapsed times",
+         "tex": "T = \\frac{2D}{v}, \\qquad \\tau = \\int\\sqrt{1 - \\frac{v^{2}(t)}{c^{2}}}\\;dt = \\frac{T}{\\gamma}",
+         "legend": [
+          [
+           "$T$",
+           "số năm người ở nhà sống"
+          ],
+          [
+           "$\\tau$",
+           "số năm người bay sống"
+          ]
+         ]
+        },
+        "Với Proxima Centauri, ngôi sao gần Mặt Trời nhất, $D = 4.24$ năm ánh sáng. Bay $0.99c$ thì $T = 8.57$ năm, $\\gamma = 7.089$, $\\tau = 1.21$ năm."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Why the situation is not symmetric",
+       "blocks": [
+        "Người ở nhà dùng được một hệ quán tính cho cả câu chuyện. Người bay thì không: lúc đi cô ở một hệ, lúc về ở một hệ khác. Gia tốc kế trên tàu ghi được cú đổi hệ ấy.",
+        "Tính từ phía người bay, sổ sách vẫn cân. Mỗi chặng, cô thấy đồng hồ ở nhà chạy chậm $\\gamma$ lần. Nhưng lúc quay đầu, \"bây giờ ở nhà\" theo cách tính của cô nhảy về phía trước một đoạn",
+        {
+         "type": "math",
+         "tex": "\\Delta t = \\frac{2vD}{c^{2}}"
+        },
+        "Với chuyến Proxima, hai chặng chỉ góp 0.17 năm, cú nhảy góp 8.40 năm. Cộng lại đúng 8.57 năm."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Straight lines are the longest",
+       "blocks": [
+        "Trong hình học phẳng, đường thẳng là đường ngắn nhất nối hai điểm. Trong [[spacetime|không-thời gian]], một số hạng đổi dấu, nên đường thẳng có thời gian riêng **lớn nhất**. Mỗi đoạn vòng qua không gian đều phải trả bằng thời gian.",
+        "Thuyết tương đối rộng nói lại câu này cho nơi có hấp dẫn: giữa hai biến cố đủ gần nhau, đồng hồ rơi tự do đếm được nhiều thời gian nhất."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "It has been flown: Hafele and Keating (1971)",
+       "blocks": [
+        "Bốn đồng hồ caesium bay vòng quanh Trái Đất trên máy bay chở khách, một vòng về phía đông, một vòng về phía tây, rồi so với đồng hồ ở Đài Thiên văn Hải quân Hoa Kỳ.",
+        {
+         "type": "table",
+         "sheet": true,
+         "variants": [
+          "compact",
+          "nowrap"
+         ],
+         "head": [
+          "Direction",
+          "Predicted",
+          "Measured"
+         ],
+         "rows": [
+          [
+           "Về phía đông",
+           "−40 ± 23 ns",
+           "−59 ± 10 ns"
+          ],
+          [
+           "Về phía tây",
+           "+275 ± 21 ns",
+           "+273 ± 7 ns"
+          ]
+         ],
+         "num": [
+          1,
+          2
+         ]
+        },
+        "Dự đoán gồm cả phần do tốc độ lẫn phần do hấp dẫn (mục 9)."
+       ]
+      }
+     ]
+    }
+   ],
+   "toc": "High speed"
+  },
+  {
+   "type": "part",
+   "id": "p3",
+   "title": "Why motion changes sound and colour",
+   "desc": "Âm thanh và ánh sáng đều là sóng. Nguồn chuyển động thì sóng tới ta bị dồn lại hoặc giãn ra.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s6",
+     "toc": "Sound",
+     "title": "Why an ambulance changes its tune as it passes",
+     "blocks": [
+      "Xe cứu thương lao về phía bạn, tiếng còi nghe **cao**. Vừa vượt qua, tiếng còi tụt xuống **thấp**. Người lái vẫn nghe một nốt từ đầu tới cuối.",
+      "Tiếng còi lan ra thành những vòng sóng, với tốc độ khoảng **343 m/s** trong không khí. Trong lúc các vòng lan ra, xe vẫn chạy tới, nên phía trước xe các vòng **sát nhau**, phía sau xe các vòng **thưa ra**. Mỗi giây nhiều vòng tới tai hơn thì ta nghe nốt cao, ít vòng hơn thì nốt thấp.",
+      "Đây là [[doppler-effect|hiệu ứng Doppler]], theo tên Christian Doppler, người mô tả nó năm 1842. Nếu nguồn âm chạy nhanh hơn chính tiếng của nó, các vòng chồng lên nhau thành một mặt sóng rất mạnh: **tiếng nổ siêu thanh** của máy bay phản lực.",
+      {
+       "type": "viz",
+       "id": "viz-sound",
+       "label": "Interactive",
+       "title": "Sound rings from a moving siren",
+       "goal": "nối độ dày của các vòng sóng với nốt nghe được ở phía trước và phía sau.",
+       "caption": [
+        "Kéo tốc độ, bấm Play. Mọi vòng đều nở với cùng tốc độ âm thanh; còi chỉ bỏ lại mỗi vòng ở một chỗ khác. **Để ý:** qua Mach 1, các vòng dồn thành hình chữ V. Xe cứu thương thật chạy khoảng Mach 0.06, quá chậm để thấy các vòng lệch nhau, nên thanh trượt kéo tới tốc độ máy bay."
+       ],
+       "alt": [
+        "Còi phát 700 Hz. Ở Mach 0.55 (189 m/s), người phía trước nghe 1,556 Hz, người phía sau nghe 452 Hz. Từ Mach 1 trở lên, người phía trước không nghe gì trước khi nguồn âm tới nơi."
+       ],
+       "texts": {
+        "label": "Các vòng sóng âm quanh một chiếc còi đang chạy sang phải",
+        "front": "phía trước",
+        "back": "phía sau",
+        "boom": "im lặng tới khi còi tới",
+        "cone": "mặt sóng nổ",
+        "ultra": "tai không nghe được"
+       },
+       "attrs": {
+        "style": "--k-reserve: 600px"
+       }
+      },
+      {
+       "type": "h3",
+       "id": "d6",
+       "tocSkip": true,
+       "text": "Going deeper: the classical Doppler effect"
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The formula, with ambulance numbers",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Doppler shift in air",
+         "tex": "f' = f\\,\\frac{v + v_{o}}{v - v_{s}}",
+         "legend": [
+          [
+           "$v$",
+           "tốc độ âm thanh, khoảng 343 m/s ở 20 °C"
+          ],
+          [
+           "$v_o$",
+           "tốc độ người nghe so với không khí, dương khi tiến về phía nguồn"
+          ],
+          [
+           "$v_s$",
+           "tốc độ nguồn so với không khí, dương khi tiến về phía người nghe"
+          ]
+         ]
+        },
+        "Còi 700 Hz chạy 20 m/s (72 km/h), người nghe đứng yên:",
+        {
+         "type": "math",
+         "tex": "700\\cdot\\frac{343}{343-20} = 743\\ \\mathrm{Hz}, \\qquad 700\\cdot\\frac{343}{343+20} = 661\\ \\mathrm{Hz}"
+        },
+        "Tỷ số 1.124, hơn hai nửa cung một chút, tai nghe ra ngay."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "A moving source is not the same as a moving listener",
+       "blocks": [
+        "Cùng một tốc độ, nguồn chạy tới và người nghe chạy tới cho hai kết quả lệch nhau từ bậc $\\beta^2$:",
+        {
+         "type": "formula",
+         "label": "Two cases",
+         "tex": [
+          "\\text{moving source:}\\quad \\frac{f^{*}}{f} = \\frac{1}{1-\\beta} = 1 + \\beta + \\beta^{2} + \\cdots",
+          "\\text{moving listener:}\\quad \\frac{f^{*}}{f} = 1 + \\beta"
+         ],
+         "legend": [
+          [
+           "$f^{*}$",
+           "tần số người nghe nhận được"
+          ],
+          [
+           "$\\beta$",
+           "tốc độ chia cho tốc độ âm thanh"
+          ]
+         ]
+        },
+        "Lệch nhau vì âm thanh có môi trường: không khí biết ai đang chạy qua nó. Ánh sáng không có môi trường nào, nên công thức ở mục 7 chỉ dùng vận tốc *tương đối*."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Beyond Mach 1",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Mach cone",
+         "tex": "\\sin\\theta = \\frac{v}{v_{s}} = \\frac{1}{M}",
+         "legend": [
+          [
+           "$M$",
+           "[[mach-number|số Mach]]: tốc độ nguồn chia cho tốc độ âm thanh"
+          ],
+          [
+           "$\\theta$",
+           "nửa góc ở đỉnh nón; $M = 2$ thì $\\theta = 30^\\circ$"
+          ]
+         ]
+        },
+        "Tiếng nổ không chỉ xảy ra đúng lúc \"vượt rào âm thanh\". Máy bay kéo mặt sóng ấy theo suốt lúc còn bay siêu thanh, quét qua tới đâu thì nơi đó nghe nổ."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Where it is used",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Radar thời tiết.** Tần số của sóng phản hồi cho biết tốc độ gió trong bão, từ đó phát hiện vùng xoáy có thể sinh lốc.",
+          "**Siêu âm tim.** Đo tốc độ và hướng dòng máu từ sóng phản xạ trên hồng cầu.",
+          "**Súng bắn tốc độ.** Dùng sóng vi ba. Súng 10.5 GHz cho độ lệch khoảng 70 Hz với mỗi m/s."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s7",
+     "toc": "Light",
+     "title": "Colours shift too, and that tells us the universe is growing",
+     "blocks": [
+      "Ánh sáng cũng là sóng, nên cũng có hiệu ứng Doppler. Thay vì nốt cao hay thấp, ta thấy màu đổi:",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Moving away"
+          },
+          "Sóng bị **kéo giãn**, ánh sáng ngả về phía đỏ: [[redshift|dịch chuyển đỏ]]."
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Moving closer"
+          },
+          "Sóng bị **nén lại**, ánh sáng ngả về phía xanh: dịch chuyển xanh."
+         ]
+        }
+       ]
+      },
+      "Ở tốc độ ô tô, máy bay thì mắt không thấy được. Muốn đèn đỏ trông thành đèn xanh lá, bạn phải lao tới với một phần năm tốc độ ánh sáng, hơn 200 triệu km/h. Sao trong thiên hà của ta chậm hơn nhiều, thường vài chục tới vài trăm km/s, nên các nhà thiên văn không nhìn màu bằng mắt mà đo vị trí của các vạch.",
+      {
+       "type": "h3",
+       "id": "barcode",
+       "tocSkip": true,
+       "text": "The barcode hidden in starlight"
+      },
+      "Mỗi loại nguyên tử hút đúng vài màu nhất định, để lại những [[spectral-line|vạch tối]] trong ánh sáng, giống một mã vạch. Mã vạch của hydro ở phòng thí nghiệm và ở một ngôi sao xa là như nhau. Tìm mã vạch ấy trong ánh sáng của một thiên hà, xem nó trượt đi bao nhiêu, là biết thiên hà lại gần hay ra xa, nhanh cỡ nào.",
+      "Từ năm 1912, Vesto Slipher đo được độ trượt của hàng chục thiên hà: phần lớn trượt về phía đỏ. Năm 1929, Edwin Hubble so với khoảng cách và thấy thiên hà **càng xa thì trượt càng nhiều**. Cách giải thích khớp nhất: cả vũ trụ đang giãn nở, mang các thiên hà rời xa nhau.",
+      {
+       "type": "viz",
+       "id": "viz-spectrum",
+       "label": "Interactive",
+       "title": "Slide the barcode of hydrogen",
+       "goal": "đọc tốc độ của ngôi sao từ chỗ các vạch bị trượt.",
+       "caption": [
+        "Kéo sang trái cho sao lại gần, sang phải cho sao ra xa. Hàng trên là ba vạch hydro đo ở phòng thí nghiệm, hàng dưới là ánh sao ta nhận được. **Để ý:** cả ba vạch cùng nhân với một số, 1 + z, nên vạch bên phải trượt xa hơn. Vạch có thể ra khỏi vùng mắt thấy, sang tử ngoại hay hồng ngoại."
+       ],
+       "alt": [
+        "Ba vạch hydro 434.0, 486.1 và 656.3 nm. Sao ra xa 0.35 c thì z = 0.44, vạch 486.1 nm rơi vào 701 nm. Sao lại gần 0.35 c thì z = −0.31, vạch ấy rơi vào 337 nm, vùng tử ngoại."
+       ],
+       "texts": {
+        "label": "Ba vạch quang phổ hydro trượt theo tốc độ của ngôi sao",
+        "lab": "Ở phòng thí nghiệm",
+        "seen": "Ánh sao ta nhận được",
+        "uv": "tử ngoại",
+        "ir": "hồng ngoại",
+        "vis": "mắt thấy được",
+        "us": "ta",
+        "none": "Không đổi",
+        "red": "Đỏ hơn",
+        "blue": "Xanh hơn"
+       },
+       "attrs": {
+        "style": "--k-reserve: 600px"
+       }
+      },
+      {
+       "type": "h3",
+       "id": "d7",
+       "tocSkip": true,
+       "text": "Going deeper: relativistic and cosmological shifts"
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The relativistic Doppler formula",
+       "blocks": [
+        "Ánh sáng không cần môi trường, nên chỉ vận tốc tương đối xuất hiện. Nguồn đi ra xa dọc đường nhìn với $\\beta = v/c$:",
+        {
+         "type": "formula",
+         "label": "Light from a receding source",
+         "tex": "1 + z = \\frac{\\lambda_{\\mathrm{obs}}}{\\lambda_{\\mathrm{emit}}} = \\sqrt{\\frac{1+\\beta}{1-\\beta}}",
+         "legend": [
+          [
+           "$z$",
+           "độ dịch chuyển đỏ; âm khi nguồn lại gần"
+          ],
+          [
+           "$\\beta \\to -\\beta$",
+           "dùng khi nguồn lại gần"
+          ],
+          [
+           "$z \\approx \\beta$",
+           "đủ tốt ở vài trăm km/s"
+          ]
+         ]
+        },
+        "Nguồn đi theo hướng bất kỳ, lệch góc $\\theta$ so với đường nhìn:",
+        {
+         "type": "math",
+         "tex": "f_{\\mathrm{obs}} = \\frac{f_{\\mathrm{emit}}}{\\gamma\\left(1 + \\beta\\cos\\theta\\right)}"
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The sideways shift: pure time dilation",
+       "blocks": [
+        "Đặt $\\theta = 90^\\circ$: nguồn không lại gần, không ra xa. Vật lý cổ điển nói không có gì đổi. Thuyết tương đối nói tần số giảm $\\gamma$ lần, chỉ vì đồng hồ của nguồn chạy chậm.",
+        "Ives và Stilwell đo được điều này năm 1938 trên chùm nguyên tử hydro bay nhanh, bằng cách lấy trung bình ánh sáng phát về phía trước và về phía sau. Ives không tin thuyết tương đối, và thí nghiệm của ông lại thành một trong những bằng chứng trực tiếp đầu tiên cho giãn thời gian."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Cosmological redshift is a different thing",
+       "blocks": [
+        "Các thiên hà xa không chạy *xuyên qua* không gian để rời ta. Chính không gian giãn ra, và bước sóng ánh sáng trên đường đi giãn theo:",
+        {
+         "type": "formula",
+         "label": "Expansion",
+         "tex": "1 + z = \\frac{a(t_{\\mathrm{obs}})}{a(t_{\\mathrm{emit}})}",
+         "legend": [
+          [
+           "$a(t)$",
+           "hệ số tỷ lệ: vũ trụ lớn cỡ nào ở thời điểm $t$"
+          ]
+         ],
+         "say": "Đọc thành lời: đây là tỷ số kích thước, không phải vận tốc. Khoảng cách tới thiên hà rất xa có thể tăng nhanh hơn $c$ mà không vật nào vượt ánh sáng tại chỗ của nó."
+        },
+        "Với $z$ nhỏ, công thức thành định luật Hubble: $v \\approx cz \\approx H_0 d$, với $H_0$ khoảng 70 km/s cho mỗi megaparsec. Hai cách đo tốt nhất lệch nhau: khoảng 67.4 từ bức xạ nền vũ trụ, khoảng 73 từ thang khoảng cách gần. Chưa ai giải thích được chỗ lệch này.",
+        "Mỗi thiên hà còn có chuyển động riêng. Andromeda ở cách ta 2.5 triệu năm ánh sáng, phần giãn nở chỉ chừng 55 km/s, nên nó vẫn tiến về Ngân Hà khoảng 110 km/s và ánh sáng của nó dịch về phía xanh."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "What astronomers build from it",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Hành tinh ngoài Hệ Mặt Trời.** Hành tinh kéo ngôi sao của nó lắc lư. 51 Pegasi b (1995) làm sao mẹ lắc chừng 59 m/s, tức vạch trượt hai phần mười triệu.",
+          "**Thiên hà quay.** Một bên dịch đỏ, một bên dịch xanh. Tốc độ quay tính ra là một trong những manh mối chính dẫn tới vật chất tối.",
+          "**Bản đồ vũ trụ.** $z$ vừa cho khoảng cách vừa cho thời điểm ánh sáng lên đường, nhờ đó dựng được bản đồ ba chiều của các thiên hà."
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "toc": "Doppler"
+  },
+  {
+   "type": "part",
+   "id": "p4",
+   "title": "Gravity is not a pull, it is a bend",
+   "desc": "Thuyết tương đối rộng, Einstein hoàn thành năm 1915: chuyện gì xảy ra khi quanh đó có vật nặng.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s8",
+     "toc": "Bent space and time",
+     "title": "The trampoline, the bowling ball and the marble",
+     "blocks": [
+      "Newton nói Mặt Trời kéo Trái Đất bằng một lực. Công thức ấy rất đúng, tới nay vẫn dùng để lái tàu vũ trụ. Nhưng nó không nói *bằng cách nào* Mặt Trời kéo được qua 150 triệu km trống rỗng.",
+      "Einstein trả lời: không có gì kéo cả. Vật nặng làm cong [[spacetime|không gian và thời gian]] quanh nó, còn mọi thứ khác cứ đi thẳng trong cái nền cong ấy. Đường \"thẳng nhất có thể\" đó gọi là [[geodesic|đường trắc địa]].",
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Đặt quả bóng bowling lên tấm bạt nhún, tấm bạt võng xuống. Lăn một viên bi ngang qua, lệch sang một bên: nó cong quanh chỗ võng. Quả bowling không hề chạm vào viên bi. Viên bi chỉ lăn thẳng hết mức trên một cái sàn cong.",
+        "**Chỗ ví von không khớp:** tấm bạt võng xuống được là nhờ trọng lực, chính thứ nó định giải thích. Nó cũng chỉ vẽ *không gian* cong; với vật đi chậm như hành tinh, quả táo, phần quyết định là *thời gian* cong. Viên bi xoáy dần vào trong vì ma sát, còn hành tinh thì không."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-well",
+       "label": "Interactive",
+       "title": "Dent the sheet, launch the ball",
+       "goal": "thấy cùng một cú phóng cho ra đường thẳng, đường cong, quỹ đạo khép kín hay cú rơi, tuỳ khối lượng ngôi sao.",
+       "caption": [
+        "Kéo khối lượng từ 0 lên, bấm Play để quả bóng chạy dọc đường đi. **Để ý:** quả bóng luôn được phóng từ một chỗ, cùng vận tốc; chỉ khối lượng ngôi sao đổi. Đường đi tính theo luật hấp dẫn của Newton, đủ đúng khi vật đi chậm; tấm lưới chỉ là hình minh hoạ."
+       ],
+       "alt": [
+        "Khối lượng 0: bóng đi thẳng. Khối lượng nhỏ: bóng bị bẻ cong rồi ra khỏi lưới. Khối lượng 46: bóng quay vòng theo một elip. Khối lượng lớn nhất: bóng rơi vào ngôi sao."
+       ],
+       "texts": {
+        "label": "Tấm lưới lõm quanh ngôi sao và đường đi của quả bóng",
+        "straight": "Thẳng",
+        "bend": "Bị bẻ cong, ra khỏi lưới",
+        "orbit": "Quay vòng",
+        "fall": "Rơi vào ngôi sao",
+        "na": "—"
+       },
+       "attrs": {
+        "style": "--k-reserve: 640px"
+       }
+      },
+      {
+       "type": "h3",
+       "id": "eclipse",
+       "tocSkip": true,
+       "text": "The 1919 test"
+      },
+      "Nếu nền bị cong thì ánh sáng cũng phải cong theo. Einstein tính rằng ánh sao đi sát rìa Mặt Trời lệch 1.75 giây cung, gấp đôi con số suy từ lý thuyết của Newton. Năm 1919, hai đoàn thiên văn Anh chụp các ngôi sao quanh Mặt Trời trong một lần nhật thực toàn phần. Họ đo được khoảng 1.6″ và 2.0″, gần với số của Einstein hơn hẳn. Các phép đo vô tuyến về sau xác nhận con số ấy tới cỡ một phần vạn.",
+      {
+       "type": "h3",
+       "id": "d8",
+       "tocSkip": true,
+       "text": "Going deeper: curvature and the field equations"
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The equivalence principle",
+       "blocks": [
+        "Trong một phòng nhỏ rơi tự do, các định luật vật lý y như khi không có hấp dẫn. Đó là [[equivalence-principle|nguyên lý tương đương]]. Muốn vậy, mọi vật phải rơi như nhau, tức khối lượng quán tính bằng khối lượng hấp dẫn. Cân xoắn kiểm điều này tới một phần $10^{13}$, vệ tinh MICROSCOPE (2022) tới một phần $10^{15}$.",
+        "Chữ \"nhỏ\" rất quan trọng. Hai quả bóng thả cạnh nhau trong một thang máy lớn đang rơi sẽ trôi lại gần nhau, vì cả hai đều hướng về tâm Trái Đất. Phần còn lại không xoá được ấy là hiệu ứng thuỷ triều, và nó chính là độ cong."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Free fall is straight-line motion",
+       "blocks": [
+        "Vật rơi tự do đi theo đường trắc địa của không-thời gian:",
+        {
+         "type": "formula",
+         "label": "Geodesic equation",
+         "tex": "\\frac{d^{2}x^{\\mu}}{d\\tau^{2}} + \\Gamma^{\\mu}_{\\ \\alpha\\beta}\\,\\frac{dx^{\\alpha}}{d\\tau}\\frac{dx^{\\beta}}{d\\tau} = 0",
+         "legend": [
+          [
+           "$\\Gamma^\\mu_{\\ \\alpha\\beta}$",
+           "tính từ đạo hàm của [[metric|metric]]; bằng 0 trong một hệ rơi tự do đủ nhỏ"
+          ]
+         ],
+         "say": "Đọc thành lời: trong phương trình không có số hạng nào là lực."
+        },
+        "Quả táo rơi chậm nhưng đi qua *thời gian* với tốc độ $c$, nên số hạng lớn nhất là $\\Gamma^i_{\\ tt}$, phần liên quan tới thời gian. Hấp dẫn đời thường gần như chỉ là điều mục 9 nói: đồng hồ ở thấp chạy chậm hơn."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The field equations (1915)",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Einstein field equations",
+         "tex": "G_{\\mu\\nu} + \\Lambda g_{\\mu\\nu} = \\frac{8\\pi G}{c^{4}}\\,T_{\\mu\\nu}, \\qquad G_{\\mu\\nu} = R_{\\mu\\nu} - \\tfrac{1}{2}R\\,g_{\\mu\\nu}",
+         "legend": [
+          [
+           "Vế trái",
+           "hình học: không-thời gian cong ra sao"
+          ],
+          [
+           "Vế phải",
+           "năng lượng, động lượng, áp suất, ứng suất ở đó"
+          ]
+         ],
+         "say": "Đọc thành lời: vật chất bảo không-thời gian cong thế nào."
+        },
+        "Đây là mười phương trình đạo hàm riêng ràng buộc nhau. Hệ số $8\\pi G/c^4 \\approx 2.08\\times10^{-43}\\ \\mathrm{N^{-1}}$ rất nhỏ: không-thời gian cực cứng, phải cỡ một ngôi sao mới làm cong rõ."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Schwarzschild's solution around a round mass",
+       "blocks": [
+        "Vài tuần sau, Karl Schwarzschild tìm ra nghiệm cho vùng trống quanh một khối cầu, khi đang ở mặt trận Nga:",
+        {
+         "type": "formula",
+         "label": "Schwarzschild metric",
+         "tex": "ds^{2} = -\\left(1 - \\frac{r_{s}}{r}\\right)c^{2}dt^{2} + \\frac{dr^{2}}{1 - r_{s}/r} + r^{2}d\\Omega^{2}, \\qquad r_{s} = \\frac{2GM}{c^{2}}",
+         "legend": [
+          [
+           "$r_s$",
+           "[[schwarzschild-radius|bán kính Schwarzschild]]: 2.95 km với Mặt Trời, 8.87 mm với Trái Đất"
+          ]
+         ]
+        },
+        "Hai con số ấy nằm sâu trong lòng Mặt Trời và Trái Đất, nên ở ngoài không có gì kỳ lạ. Chỉ khi cả khối lượng bị nén vào trong $r_s$ thì mới thành lỗ đen."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Predictions and what was found",
+       "blocks": [
+        {
+         "type": "table",
+         "sheet": true,
+         "variants": [
+          "compact",
+          "roomy"
+         ],
+         "head": [
+          "Prediction",
+          "Value",
+          "Status"
+         ],
+         "rows": [
+          [
+           "Quỹ đạo Sao Thuỷ xoay dần",
+           "Thêm 42.98″ mỗi thế kỷ so với Newton",
+           "Khớp với phần lệch khoảng 43″ đã biết mà chưa giải thích được trước 1915"
+          ],
+          [
+           "Ánh sáng lệch gần Mặt Trời, $\\theta = 4GM/c^2b$",
+           "1.75″ ở sát rìa",
+           "Nhật thực 1919; nay đo vô tuyến tới khoảng 0.01%"
+          ],
+          [
+           "Thấu kính hấp dẫn",
+           "Nhiều ảnh, cung sáng, vòng Einstein",
+           "Dùng thường xuyên để cân đám thiên hà, tìm vật chất tối"
+          ],
+          [
+           "Sóng hấp dẫn",
+           "Độ dài đổi cỡ một phần $10^{21}$",
+           "LIGO thu được GW150914 ngày 14/9/2015"
+          ],
+          [
+           "Lỗ đen",
+           "Bóng tối bao quanh bởi vòng sáng",
+           "Event Horizon Telescope: M87* năm 2019, Sgr A* năm 2022"
+          ],
+          [
+           "Khối lượng quay kéo theo không-thời gian",
+           "Con quay trên quỹ đạo lệch dần",
+           "Gravity Probe B, 2011; vệ tinh LAGEOS, LARES"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "What the sheet picture really is",
+       "blocks": [
+        "Tấm lưới lõm không phải hoàn toàn bịa. Cắt không gian quanh ngôi sao bằng một mặt phẳng tại một thời điểm, ta được một mặt cong thật, gọi là paraboloid Flamm. Nhưng đó chỉ là một lát cắt không gian, không phải cả không-thời gian. Độ sâu trong hình trên được vẽ cho dễ thấy, không theo tỷ lệ."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s9",
+     "toc": "Gravity slows time",
+     "title": "Heavy things slow time down, and your phone knows it",
+     "blocks": [
+      "Càng gần vật nặng, thời gian càng trôi **chậm**. Đồng hồ dưới sàn bếp chạy chậm hơn đồng hồ trên nóc tủ, vì sàn gần tâm Trái Đất hơn.",
+      "Với cái kệ cao hai mét, phải khoảng **145 triệu năm** hai chiếc đồng hồ mới lệch nhau một giây. Nhưng đồng hồ tốt nhất ngày nay đã đo được chênh lệch ấy, năm 2010 là ở độ cao chỉ **33 cm**.",
+      {
+       "type": "h3",
+       "id": "gps",
+       "tocSkip": true,
+       "text": "Satellites that must correct their clocks"
+      },
+      "Điện thoại tìm vị trí bằng cách nghe giờ phát từ các vệ tinh GPS ở độ cao khoảng 20,000 km, rồi tính xem mỗi tín hiệu mất bao lâu để tới. Sai một phần triệu giây là sai 300 mét. Đồng hồ trên vệ tinh lệch với mặt đất vì hai lý do:",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Cause",
+        "Effect on the satellite clock",
+        "Per day"
+       ],
+       "rows": [
+        [
+         "Bay nhanh, 3.87 km/s (mục 3)",
+         "chạy chậm",
+         "−7.2 μs"
+        ],
+        [
+         "Ở cao, hấp dẫn yếu hơn",
+         "chạy nhanh",
+         "+45.8 μs"
+        ],
+        {
+         "hl": true,
+         "cells": [
+          "**Cộng lại**",
+          "**chạy nhanh**",
+          "**+38.6 μs**"
+         ]
+        }
+       ],
+       "num": [
+        2
+       ]
+      },
+      "Bỏ qua phần chênh này thì khoảng cách tới mỗi vệ tinh tính sai thêm khoảng **11.6 km mỗi ngày**. Vì vậy đồng hồ vệ tinh được chỉnh chậm đi một chút từ dưới đất, để lên quỹ đạo nó chạy đúng nhịp.",
+      "Ở gần một [[black-hole|lỗ đen]], hiệu ứng không còn nhỏ. Lơ lửng cách bờ của nó một phần vạn bán kính, bạn sống một năm thì bên ngoài trôi qua một trăm năm.",
+      {
+       "type": "viz",
+       "id": "viz-hole",
+       "label": "Interactive",
+       "title": "A clock near a black hole",
+       "goal": "thấy thời gian chậm lại nhanh thế nào khi tới sát bờ lỗ đen.",
+       "caption": [
+        "Kéo đồng hồ lại gần hay ra xa, bấm Play để cả hai cùng chạy. Khoảng cách tính bằng bán kính của lỗ đen, đo từ tâm; đường cong là nhịp của đồng hồ gần so với đồng hồ ở rất xa. **Để ý:** ra xa vài lần bán kính là hai đồng hồ đã gần khớp nhau."
+       ],
+       "alt": [
+        "Ở 2 lần bán kính, đồng hồ gần chạy bằng 71% nhịp đồng hồ xa: bên ngoài 10 năm, bên trong 7.1 năm. Ở 1.02 lần: 14%. Ở 12 lần: 96%."
+       ],
+       "texts": {
+        "label": "Đồng hồ gần lỗ đen, đồng hồ ở xa, và đường cong nhịp đồng hồ theo khoảng cách",
+        "hole": "lỗ đen",
+        "edge": "bờ",
+        "near": "gần",
+        "far": "rất xa",
+        "x": "khoảng cách tới tâm (× bán kính lỗ đen)",
+        "y": "nhịp đồng hồ gần"
+       },
+       "attrs": {
+        "style": "--k-reserve: 680px"
+       }
+      },
+      {
+       "type": "h3",
+       "id": "d9",
+       "tocSkip": true,
+       "text": "Going deeper: from the metric to GPS"
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Where the formula comes from",
+       "blocks": [
+        "Lấy metric Schwarzschild, cho đồng hồ đứng yên ở bán kính $r$ (nên $dr = d\\Omega = 0$):",
+        {
+         "type": "formula",
+         "label": "Gravitational time dilation",
+         "tex": "\\frac{d\\tau}{dt} = \\sqrt{1 - \\frac{r_{s}}{r}} = \\sqrt{1 - \\frac{2GM}{rc^{2}}}",
+         "legend": [
+          [
+           "$\\tau$",
+           "thời gian của đồng hồ ở $r$"
+          ],
+          [
+           "$t$",
+           "thời gian của đồng hồ ở rất xa"
+          ]
+         ]
+        },
+        "Tới $r = r_s$ thì tỷ số bằng 0: nhìn từ xa, đồng hồ rơi vào như đóng băng ở [[event-horizon|chân trời sự kiện]]. Người rơi cùng nó thì đi qua sau một thời gian hữu hạn, và ngay tại đó không thấy gì đặc biệt."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Weak gravity: a table of heights",
+       "blocks": [
+        "Gần mặt đất, công thức rút gọn còn",
+        {
+         "type": "formula",
+         "label": "Near the ground",
+         "tex": "\\frac{\\Delta f}{f} \\approx \\frac{g\\,\\Delta h}{c^{2}} \\approx 1.09\\times10^{-16}\\ \\text{per metre}"
+        },
+        {
+         "type": "table",
+         "sheet": true,
+         "variants": [
+          "compact",
+          "roomy"
+         ],
+         "head": [
+          "Height difference",
+          "Rate difference",
+          "In plain numbers"
+         ],
+         "rows": [
+          [
+           "33 cm",
+           "3.6 × 10⁻¹⁷",
+           "Đo được bằng đồng hồ Al⁺ của NIST, 2010"
+          ],
+          [
+           "2 m, sàn lên kệ",
+           "2.2 × 10⁻¹⁶",
+           "1 giây trong khoảng 145 triệu năm"
+          ],
+          [
+           "22.5 m, tháp ở Harvard",
+           "2.5 × 10⁻¹⁵",
+           "Pound và Rebka đo năm 1960, dùng tia gamma của sắt-57"
+          ],
+          [
+           "8,849 m, đỉnh Everest",
+           "9.7 × 10⁻¹³",
+           "khoảng 30 micro giây mỗi năm"
+          ],
+          [
+           "Bề mặt Mặt Trời so với rất xa",
+           "2.12 × 10⁻⁶",
+           "khoảng 67 giây mỗi năm"
+          ]
+         ],
+         "num": [
+          1
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The GPS budget",
+       "blocks": [
+        "Vệ tinh GPS bay ở $r = 26{,}560$ km với $v = 3.87$ km/s:",
+        {
+         "type": "formula",
+         "label": "Clock rate, satellite minus ground",
+         "tex": "-\\frac{v^{2}}{2c^{2}} + \\frac{\\Phi_{\\mathrm{sat}} - \\Phi_{0}}{c^{2}} \\approx (-0.835 + 5.300)\\times10^{-10} = 4.465\\times10^{-10}",
+         "legend": [
+          [
+           "$\\Phi_{\\mathrm{sat}} = -GM/r$",
+           "thế hấp dẫn ở quỹ đạo"
+          ],
+          [
+           "$\\Phi_0$",
+           "thế ở mực nước biển, đã gồm độ dẹt và tốc độ quay của Trái Đất"
+          ]
+         ]
+        },
+        "Nhân với 86,400 giây ra 38.6 μs mỗi ngày; nhân tiếp với $c$ ra 11.6 km. Bộ dao động trên vệ tinh được đặt ở 10.22999999543 MHz khi còn dưới đất, để lên quỹ đạo người dưới đất nhận đúng 10.23 MHz.",
+        "Quỹ đạo không tròn hẳn nên còn một phần dao động, tới khoảng 46 ns khi độ lệch tâm là 0.02. Máy thu tự tính bù phần này."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "At the extremes",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Ánh sáng leo ra thì đỏ đi.** Đã đo ở các sao lùn trắng như Sirius B. Khi ngôi sao S2 tới gần lỗ đen Sgr A* nhất năm 2018, dịch chuyển đỏ hấp dẫn cộng với phần giãn thời gian do tốc độ lên tới khoảng 200 km/s.",
+          "**Chân trời sự kiện** không phải một mặt cứng. Nó là bán kính mà tốc độ thoát bằng $c$. Với Sgr A*, nặng 4.3 triệu Mặt Trời, $r_s$ khoảng 12.7 triệu km, chừng một phần mười hai khoảng cách từ Trái Đất tới Mặt Trời.",
+          "**Đồng hồ thành thước đo độ cao.** Đồng hồ quang học chính xác tới $10^{-18}$ phân biệt được 1 cm độ cao."
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "toc": "Gravity"
+  },
+  {
+   "type": "part",
+   "id": "p5",
+   "title": "Wrap up and self-check",
+   "desc": "Năm ý chính, tên khoa học của chúng, và sáu câu hỏi.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "recap",
+     "toc": "Five ideas",
+     "title": "Five things worth remembering",
+     "blocks": [
+      {
+       "type": "defs",
+       "items": [
+        [
+         "1 · Speed is a comparison",
+         "Không có \"đứng yên thật sự\". Bạn luôn chuyển động so với một thứ nào đó."
+        ],
+        [
+         "2 · Light has one speed",
+         "Chạy về phía nó hay chạy khỏi nó, ai đo cũng ra 299,792,458 m/s."
+        ],
+        [
+         "3 · Fast clocks fall behind",
+         "Tốc độ ánh sáng không đổi, nên thời gian phải đổi. Người ở lại đo thấy đồng hồ, nhịp tim của người bay nhanh đều chậm."
+        ],
+        [
+         "4 · Motion changes waves",
+         "Lại gần thì sóng dồn lại: nốt cao, ánh sáng xanh. Ra xa thì sóng giãn ra: nốt thấp, ánh sáng đỏ."
+        ],
+        [
+         "5 · Gravity is bent spacetime",
+         "Vật nặng làm cong không gian và thời gian. Mọi thứ khác đi thẳng trong cái nền cong ấy. Càng gần vật nặng, thời gian càng chậm."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "glossary",
+     "toc": "Names and symbols",
+     "title": "The same ideas, in the words scientists use",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "On this page",
+        "Scientific name",
+        "Symbol"
+       ],
+       "rows": [
+        [
+         "Chỗ bạn đứng để đo",
+         "[[Reference frame]]",
+         "$S,\\ S'$"
+        ],
+        [
+         "Tốc độ ánh sáng",
+         "Speed of light",
+         "$c = 299{,}792{,}458$ m/s"
+        ],
+        [
+         "Thời gian giãn bao nhiêu lần",
+         "[[Lorentz factor]]",
+         "$\\gamma = 1/\\sqrt{1-v^2/c^2}$"
+        ],
+        [
+         "Đồng hồ bay chạy chậm",
+         "[[Time dilation]]",
+         "$\\Delta t = \\gamma\\,\\Delta t_0$"
+        ],
+        [
+         "Vật bay ngắn lại",
+         "[[Length contraction]]",
+         "$L = L_0/\\gamma$"
+        ],
+        [
+         "Thời gian đồng hồ của bạn đếm",
+         "[[Proper time]]",
+         "$\\tau$"
+        ],
+        [
+         "Nốt đổi theo chuyển động",
+         "[[Doppler effect]]",
+         "$f' = f\\,(v+v_o)/(v-v_s)$"
+        ],
+        [
+         "Ánh sáng ngả về phía đỏ",
+         "[[Redshift]]",
+         "$z$"
+        ],
+        [
+         "Đi thẳng trong nền cong",
+         "[[Geodesic]]",
+         "—"
+        ],
+        [
+         "Bờ của lỗ đen",
+         "[[Event horizon]]",
+         "$r_s = 2GM/c^2$"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "quiz",
+     "toc": "Self-check",
+     "title": "Self-check",
+     "blocks": [
+      {
+       "type": "quiz",
+       "q": "1. Bạn đang ngồi yên trên ghế. Bạn có đang chuyển động không?",
+       "options": [
+        "Không, chẳng có gì ở tôi chuyển động cả.",
+        "Còn tuỳ so với cái gì.",
+        "Có, ai cũng luôn chuyển động với cùng một tốc độ."
+       ],
+       "correct": 1,
+       "explain": "Yên so với cái ghế, khoảng 30 km/s so với Mặt Trời. Câu đầu quên nói so với cái gì. Câu cuối chỉ đúng với ánh sáng."
+      },
+      {
+       "type": "quiz",
+       "q": "2. Tên lửa bay bằng nửa tốc độ ánh sáng rồi bật đèn pha. Bạn đứng yên đo ánh sáng ấy đi nhanh cỡ nào?",
+       "options": [
+        "1.5 lần tốc độ ánh sáng.",
+        "Nửa tốc độ ánh sáng.",
+        "Đúng bằng tốc độ ánh sáng."
+       ],
+       "correct": 2,
+       "explain": "Ánh sáng không nhận thêm tốc độ của nguồn. Cộng 1 + 0.5 là cách tính của quả bóng, không dùng được ở đây."
+      },
+      {
+       "type": "quiz",
+       "q": "3. Một đồng hồ bay qua bạn với 87% tốc độ ánh sáng. So với đồng hồ của bạn, nó đập…",
+       "options": [
+        "chậm còn khoảng một nửa.",
+        "đúng nhịp như cũ.",
+        "nhanh gấp đôi."
+       ],
+       "correct": 0,
+       "explain": "Ở 0.87 c, γ gần bằng 2, nên một nhịp của nó dài bằng hai nhịp của bạn. Người bay cùng nó không thấy gì lạ, và thấy đồng hồ của bạn mới chạy chậm."
+      },
+      {
+       "type": "numeric",
+       "q": "4. Tên lửa bay 0.6 c. Người ở nhà đợi 10 năm thì tên lửa về tới. Người trên tên lửa già thêm bao nhiêu năm?",
+       "answer": 8,
+       "tol": "1%",
+       "unit": "năm",
+       "explain": "γ = 1/√(1 − 0.36) = 1.25, nên 10 / 1.25 = 8 năm. Ra 12.5 là nhân thay vì chia: người bay luôn sống ít hơn."
+      },
+      {
+       "type": "quiz",
+       "q": "5. Xe cứu thương vừa vượt qua bạn và đang chạy ra xa. Tiếng còi nghe…",
+       "options": [
+        "đúng như người lái nghe.",
+        "cao hơn.",
+        "thấp hơn."
+       ],
+       "correct": 2,
+       "explain": "Xe chạy ra xa nên các vòng sóng thưa ra, mỗi giây ít vòng tới tai hơn: nốt thấp. Lúc xe lao tới mới nghe cao hơn."
+      },
+      {
+       "type": "quiz",
+       "q": "6. Hai đồng hồ giống hệt nhau, một dưới sàn bếp, một trên kệ cao. Sau nhiều năm…",
+       "options": [
+        "vẫn khớp nhau hoàn toàn.",
+        "đồng hồ trên kệ nhanh hơn một chút.",
+        "đồng hồ dưới sàn nhanh hơn một chút."
+       ],
+       "correct": 1,
+       "explain": "Xa Trái Đất hơn thì thời gian trôi nhanh hơn. Kệ hai mét chỉ lệch một giây sau khoảng 145 triệu năm, nhưng ở độ cao vệ tinh thì lệch hàng chục micro giây mỗi ngày."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "sources",
+     "toc": "Sources",
+     "title": "Sources and constants",
+     "blocks": [
+      "Hằng số: $c$ = 299,792,458 m/s (đúng theo định nghĩa), $G = 6.674 \\times 10^{-11}\\ \\mathrm{m^3\\,kg^{-1}\\,s^{-2}}$, thời gian sống trung bình của muon 2.1969811 μs. Số trong các hình được tính từ công thức ghi trên trang.",
+      {
+       "type": "details",
+       "summary": "Experiments and papers cited",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "{en|Michelson & Morley (1887), *American Journal of Science* 34, 333}",
+          "{en|Dyson, Eddington & Davidson (1920), *Phil. Trans. R. Soc. A* 220, 291}: 1.61″ ± 0.30 ở Príncipe, 1.98″ ± 0.12 ở Sobral; một ống kính khác ở Sobral cho 0.93″, bị loại vì ảnh mất nét",
+          "{en|Hubble (1929), *PNAS* 15, 168}",
+          "{en|Ives & Stilwell (1938), *J. Opt. Soc. Am.* 28, 215}",
+          "{en|Rossi & Hall (1941), *Physical Review* 59, 223}",
+          "{en|Pound & Rebka (1960), *Physical Review Letters* 4, 337}",
+          "{en|Frisch & Smith (1963), *American Journal of Physics* 31, 342}",
+          "{en|Alväger et al. (1964), *Physics Letters* 12, 260}",
+          "{en|Hafele & Keating (1972), *Science* 177, 166 và 168}",
+          "{en|Bailey et al. (1977), *Nature* 268, 301}",
+          "{en|Mayor & Queloz (1995), *Nature* 378, 355}",
+          "{en|Ashby (2003), \"Relativity in the Global Positioning System\"}, [Living Reviews in Relativity 6, 1](https://link.springer.com/article/10.12942/lrr-2003-1)",
+          "{en|Chou et al. (2010), *Science* 329, 1630}",
+          "{en|Everitt et al., Gravity Probe B (2011), *Physical Review Letters* 106, 221101}",
+          "{en|Nagel et al. (2015)}, [arXiv:1412.6954](https://arxiv.org/abs/1412.6954)",
+          "{en|LIGO & Virgo (2016), GW150914}, [arXiv:1602.03837](https://arxiv.org/abs/1602.03837)",
+          "{en|GRAVITY Collaboration (2018), S2}, [arXiv:1807.09409](https://arxiv.org/abs/1807.09409)",
+          "{en|Touboul et al., MICROSCOPE (2022)}, [arXiv:2209.15487](https://arxiv.org/abs/2209.15487)"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "toc": "Wrap up"
+  }
+ ]
+}

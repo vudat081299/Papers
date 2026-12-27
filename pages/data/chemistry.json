@@ -1,0 +1,2895 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": ["Course", "Natural science"],
+   "title": "Chemistry",
+   "vi": "Hoá học từ hạt nhân tới phân tử sống",
+   "lead": "Cả môn hoá chỉ hỏi hai câu: **electron đang ở đâu**, và **năng lượng sẽ đi về đâu**. Trang này đi từ hai câu đó tới hết hoá đại cương và nhập môn hữu cơ.",
+   "meta": {"readtime": true, "items": ["7 phần, 43 mục", "Từ số không tới năm nhất đại học"]}
+  },
+  {
+   "type": "tldr",
+   "big": "Số proton quyết định electron, electron quyết định liên kết, liên kết quyết định hình dạng, và hình dạng quyết định tính chất.",
+   "items": [
+    "**Cấu trúc**: lớp electron ngoài cùng cho biết một nguyên tử liên kết với ai và kiểu gì.",
+    "**Biến đổi**: $\\Delta G$ nói phản ứng có được phép không, $E_a$ nói nhanh hay chậm, $K$ nói dừng ở đâu. $\\Delta G^\\circ$ và $K$ là cùng một thông tin; $E_a$ thì độc lập với cả hai.",
+    "**Đếm**: mol nối số phân tử với số gam, nên mọi bài toán định lượng đều đi qua mol."
+   ]
+  },
+  {"type": "mount", "name": "index", "label": "Sections by part", "attrs": {"style": "--k-index-reserve: 640px; --k-index-reserve-narrow: 1500px"}},
+  {
+   "type": "part",
+   "id": "p0",
+   "title": "Orientation",
+   "desc": "Hai câu hỏi của môn học, ba tầng mô tả, và sáu niềm tin sai cần gỡ trước.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-what",
+     "title": "The two questions of chemistry",
+     "toc": "Two questions",
+     "blocks": [
+      "Đốt một que diêm: gỗ biến mất, tro nhẹ hơn hẳn. Nhưng nếu cân cả khói và khí thì tổng khối lượng không đổi. Không nguyên tử nào sinh ra hay mất đi. Thứ duy nhất đổi là **chỗ của electron**: chúng rời liên kết C–H, C–C, O=O và vào liên kết C=O, O–H bền hơn. Phần năng lượng dư thoát ra thành nhiệt và ánh sáng.",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {"type": "h4", "text": "Structure: where are the electrons?"},
+          "Hạt nhân có bao nhiêu proton thì nguyên tử trung hoà có bấy nhiêu electron. Electron xếp vào các mức có sức chứa cố định. Lớp ngoài cùng còn thiếu bao nhiêu thì quyết định nguyên tử liên kết với ai.",
+          "Từ đó suy ra hình dạng phân tử, rồi tính tan, nhiệt độ sôi, độ dẫn điện."
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "Change: where does the energy go?"},
+          "Một biến đổi chỉ tự xảy ra khi tổng [[Entropy]] của hệ và môi trường tăng. Ở nhiệt độ và áp suất không đổi, điều đó gói lại thành $\\Delta G=\\Delta H-T\\Delta S<0$.",
+          "Được phép không có nghĩa là xảy ra ngay. Tốc độ do [[Activation energy]] quyết định. Kim cương được phép thành than chì, nhưng không ai sống đủ lâu để thấy."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "flow",
+       "arrows": true,
+       "numbered": false,
+       "items": [
+        {"title": "Protons", "text": "[Phần 1](#p1): số proton định số electron"},
+        {"title": "Electrons", "text": "[Phần 1](#p1): electron xếp vào các mức"},
+        {"title": "Bonds and shape", "text": "[Phần 2](#p2): liên kết, hình dạng, tính chất"},
+        {"title": "Reactions", "text": "[Phần 4](#p4) và [5](#p5): có được phép không, nhanh không, dừng ở đâu"}
+       ],
+       "class": "k-flow--rows"
+      },
+      "[Phần 3](#p3) dạy cách đếm để các câu trên thành số. [Phần 6](#p6) và [7](#p7) áp dụng vào carbon và đời thực.",
+      {"type": "h3", "tocSkip": true, "text": "Mass is conserved, once you count the gases"},
+      "Lavoisier (1789) cân bình kín trước và sau phản ứng: khối lượng không đổi. Đây là lý do việc cân bằng phương trình có nghĩa. Củi cháy thì nhẹ đi, sắt gỉ thì nặng lên. Cả hai đều đúng, vì cả hai trao đổi khí với không khí. Cân trong bình kín thì con số đứng yên.",
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Phản ứng hoá học giống xếp lại đồ trong nhà: số bàn ghế không đổi, chỉ vị trí đổi.",
+        "**Chỗ ví von không khớp:** đồ đạc không tự xếp lại, còn nguyên tử thì có, do năng lượng và entropy. Và trong [phản ứng hạt nhân](#s-nuclear) khối lượng đổi thấy rõ ($E=mc^2$). Ở phản ứng hoá học, phần đổi chỉ cỡ $10^{-10}$, không cân nào trong phòng thí nghiệm đo nổi."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-levels",
+     "title": "Three levels of description",
+     "toc": "Three levels",
+     "blocks": [
+      "Mỗi câu trong sách hoá nằm ở một trong ba tầng: thứ **nhìn thấy**, thứ **các hạt đang làm**, và **ký hiệu** trên giấy. Người dạy nhảy giữa ba tầng mà không báo, nên người mới học thấy như ba môn khác nhau. Dưới đây là cùng một sự việc: viên kẽm bỏ vào acid.",
+      {
+       "type": "compare",
+       "items": [
+        {"blocks": [{"type": "h4", "text": "Macroscopic: what you see"}, "Viên kẽm sủi bọt, nhỏ dần, ống nghiệm nóng lên."]},
+        {
+         "blocks": [{"type": "h4", "text": "Particles: what the atoms do"}, "Mỗi nguyên tử Zn nhường 2 electron cho 2 ion H⁺. Hai nguyên tử H ghép thành một phân tử H₂."]
+        },
+        {"blocks": [{"type": "h4", "text": "Symbols: what you write"}, "Zn(s) + 2HCl(aq) → ZnCl₂(aq) + H₂(g)"]}
+       ]
+      },
+      "Hiểu hoá là dịch được theo mọi chiều giữa ba ô này. Giải đúng bài tập chưa chứng minh là hiểu, vì phần lớn bài tập nằm gọn ở tầng ký hiệu. Khung ba tầng này do Alex Johnstone đề xuất năm 1982.",
+      {
+       "type": "table",
+       "head": ["Symbol", "Name", "Meaning"],
+       "rows": [
+        ["H₂O", "Chỉ số dưới", "Số **nguyên tử** trong một phân tử. Đổi nó là đổi chất: H₂O là nước, H₂O₂ là oxy già."],
+        ["2 H₂O", "Hệ số", "Số **phân tử**. Khi cân bằng phương trình, chỉ được sửa hệ số."],
+        ["(s) (l) (g) (aq)", "Trạng thái", "Rắn, lỏng, khí, tan trong nước (*aqueous*). NaCl(s) và NaCl(aq) hành xử rất khác nhau."],
+        ["Δ", "Delta", "Sau trừ trước. ΔH âm nghĩa là **hệ** mất nhiệt ra ngoài."],
+        ["°, ví dụ ΔH°", "Điều kiện chuẩn", "1 bar, chất tan 1 M, chất ở dạng bền nhất. Nhiệt độ phải ghi riêng, bảng tra thường lấy 298 K."],
+        ["M", "mol trên lít", "1 M là 1 mol chất tan trong 1 lít **dung dịch**, không phải 1 lít dung môi."]
+       ],
+       "caption": "Các ký hiệu dùng trong cả trang."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-myths",
+     "title": "Six beliefs to unlearn",
+     "toc": "Beliefs to unlearn",
+     "blocks": [
+      "Sáu điều dưới đây đều nghe hợp lý, và đều làm hỏng phần sau.",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Phá liên kết thì giải phóng năng lượng\"",
+       "blocks": [
+        "Ngược lại: **phá liên kết luôn tốn năng lượng, tạo liên kết luôn toả năng lượng**. Đốt xăng toả nhiệt vì phần thu về khi tạo C=O và O–H lớn hơn phần bỏ ra để phá C–H và O=O.",
+        "ATP cũng vậy. Thuỷ phân ATP toả năng lượng vì sản phẩm (ADP và phosphate) bền hơn, không phải vì liên kết bị cắt \"chứa sẵn\" năng lượng. Xem [vì sao nguyên tử liên kết](#s-why-bond)."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Electron quay quanh hạt nhân như hành tinh\"",
+       "blocks": [
+        "Mô hình Bohr (1913) là một bước tiến, nhưng không giải thích được vì sao các lớp chứa 2, 8, 18 electron, hay vì sao phân tử nước gấp khúc. Electron là một **đám mây xác suất** có hình dạng. Xem [orbital](#s-orbital)."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Toả nhiệt thì tự xảy ra, thu nhiệt thì không\"",
+       "blocks": [
+        "Đá tan ở 20 °C là thu nhiệt mà vẫn tự xảy ra. Túi chườm lạnh cũng vậy: NH₄NO₃ tan trong nước và hút nhiệt. Nhiệt chỉ là một nửa của tiêu chí, nửa kia là entropy nhân với nhiệt độ. Xem [Gibbs](#s-gibbs)."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Tự xảy ra nghĩa là sẽ xảy ra\"",
+       "blocks": [
+        "Trong nhiệt động học, \"tự xảy ra\" chỉ có nghĩa là **không bị cấm**. Giấy trong phòng có $\\Delta G$ cháy rất âm mà vẫn nằm yên. **Nhiệt động nói có được phép không, động học nói mất bao lâu.** Xúc tác có ích chính vì khoảng cách giữa hai điều này."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Hoá chất thì độc, tự nhiên thì lành\"",
+       "blocks": [
+        "Độc tố botulinum hoàn toàn tự nhiên, và là một trong những chất độc nhất từng biết (liều chết ước tính 1–2 ng/kg khi tiêm). Vitamin C tổng hợp giống hệt vitamin C trong cam. Paracelsus nói từ 1538: **liều lượng làm nên chất độc**. Uống vài lít nước trong một hai giờ cũng có thể chết vì hạ natri máu."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Hoá học là môn học thuộc\"",
+       "blocks": [
+        "Phần lớn suy ra được từ ba nguyên lý: điện tích trái dấu hút nhau; hệ trôi về phía năng lượng thấp và entropy cao; electron xếp vào các mức có sức chứa cố định. Phần thật sự phải thuộc rất ít: khoảng 20 ký hiệu nguyên tố, 15 ion, vài quy tắc tan. Tất cả ở [bảng tra](#s-tables)."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p1",
+   "title": "Atoms and periodicity",
+   "desc": "Số proton định số electron, sức chứa của orbital định hình bảng tuần hoàn.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-atom",
+     "title": "Inside the atom",
+     "toc": "Inside the atom",
+     "blocks": [
+      "Phóng to nguyên tử bằng sân vận động thì hạt nhân chỉ cỡ **hạt đậu** ở giữa sân, nhưng chiếm hơn 99.9% khối lượng. Phần còn lại là đám mây electron. Tay không xuyên qua mặt bàn vì đám mây electron của hai bên đẩy nhau, không phải vì vật chất đặc.",
+      {
+       "type": "table",
+       "head": ["Particle", "Charge", "Mass", "What it decides"],
+       "rows": [
+        ["**Proton**", "+1", "≈ 1 u", "**Danh tính nguyên tố.** 6 proton luôn là carbon. Số proton là số hiệu nguyên tử $Z$."],
+        ["**Neutron**", "0", "≈ 1 u", "**[[Isotope|Đồng vị]] và độ bền hạt nhân.** Gần như không ảnh hưởng tính chất hoá học: ¹²C và ¹⁴C phản ứng như nhau."],
+        ["**Electron**", "−1", "≈ 1/1,836 khối lượng proton", "**Toàn bộ hoá học.** Liên kết, màu sắc, tính tan đều là chuyện của electron ngoài cùng."]
+       ],
+       "caption": "1 u ≈ 1.66 × 10⁻²⁷ kg."
+      },
+      {"type": "h3", "tocSkip": true, "text": "Three numbers to keep apart"},
+      {
+       "type": "defs",
+       "items": [
+        ["$Z$", "Số proton. Không đổi trong phản ứng hoá học."],
+        ["$A$", "Số khối, bằng proton cộng neutron. ¹⁴C có $A=14$, $Z=6$, nên có 8 neutron."],
+        ["$A_r$", "Khối lượng nguyên tử trung bình, tính theo tỉ lệ các đồng vị trong tự nhiên. Đây là số ghi trong bảng tuần hoàn."]
+       ]
+      },
+      {
+       "type": "formula",
+       "label": "Relative atomic mass of chlorine",
+       "tex": "A_r=34.969\\times 0.7576+36.966\\times 0.2424=35.45",
+       "legend": [["0.7576", "phần của ³⁵Cl trong tự nhiên"], ["0.2424", "phần của ³⁷Cl trong tự nhiên"]],
+       "say": "Không nguyên tử chlorine nào nặng 35.45 u. Nó lẻ vì là số trung bình, như \"mỗi hộ có 3.7 người\"."
+      },
+      {"type": "h3", "tocSkip": true, "text": "Ions: same element, different electron count"},
+      "Thêm bớt proton là đổi nguyên tố. Thêm bớt electron chỉ tạo ra [[Ion]]: vẫn nguyên tố cũ nhưng mang điện và hành xử khác hẳn. Na kim loại phản ứng dữ dội với nước. Na⁺ nằm yên trong lọ muối.",
+      {
+       "type": "ul",
+       "items": [
+        "**Cation** mất electron, mang điện dương. Kim loại hay tạo cation: Na → Na⁺ + e⁻. Cation nhỏ hơn nguyên tử gốc, vì mất một lớp mà lực hút còn nguyên.",
+        "**Anion** nhận electron, mang điện âm. Phi kim hay tạo anion: Cl + e⁻ → Cl⁻. Anion lớn hơn nguyên tử gốc, vì cùng số proton phải giữ nhiều electron hơn."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-orbital",
+     "title": "Orbitals, not orbits",
+     "toc": "Orbitals",
+     "blocks": [
+      "Electron không có đường đi. Ta chỉ biết **xác suất** tìm thấy nó ở mỗi chỗ. Vẽ mặt bao quanh 90% xác suất đó thì được một hình khối, và đó là hình ta hay gọi là [[Orbital]].",
+      {
+       "type": "viz",
+       "id": "viz-orbitals",
+       "label": "Diagram",
+       "title": "Shapes of s, p, d and f orbitals",
+       "goal": "Thấy sức chứa 2, 6, 10, 14 từ đâu ra.",
+       "caption": [
+        "Mỗi hình là một lát cắt qua hạt nhân, vẽ từ hàm góc thật. Hai màu là hai dấu của hàm sóng. **Để ý:** 1, 3, 5, 7 orbital nhân với 2 electron cho ra 2, 6, 10, 14. Orbital p, d, f còn nhiều hướng khác, ở đây vẽ một hướng."
+       ],
+       "alt": "s: 1 orbital hình cầu, 2 electron. p: 3 orbital hình tạ đôi, 6 electron. d: 5 orbital, thường bốn cánh, 10 electron. f: 7 orbital, 14 electron."
+      },
+      {"type": "h3", "tocSkip": true, "text": "Three filling rules"},
+      "Cả ba đều phục vụ một mục tiêu: nguyên tử có năng lượng thấp nhất.",
+      {
+       "type": "ul",
+       "items": [
+        "**[[Aufbau]]**: điền từ mức thấp lên cao, theo thứ tự 1s 2s 2p 3s 3p **4s** 3d 4p…",
+        "**[[Pauli exclusion principle|Pauli]]**: mỗi orbital tối đa 2 electron, và phải ngược spin.",
+        "**[[Hund's rule|Hund]]**: các orbital cùng mức thì mỗi orbital nhận một electron trước, rồi mới ghép đôi. Nguyên tử còn electron độc thân thì bị nam châm hút (thuận từ), nên quy tắc này kiểm chứng được bằng phép đo."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Four quantum numbers",
+       "deep": true,
+       "blocks": [
+        {
+         "type": "table",
+         "head": ["Number", "Values", "What it fixes"],
+         "rows": [
+          ["$n$, chính", "1, 2, 3, …", "Kích thước và năng lượng. $n$ lớn thì electron ở xa và dễ mất hơn."],
+          ["$\\ell$, phụ", "0 … n−1", "Hình dạng: 0 là s, 1 là p, 2 là d, 3 là f."],
+          ["$m_\\ell$, từ", "−ℓ … +ℓ", "Hướng. $\\ell=1$ có 3 giá trị, nên có 3 orbital p."],
+          ["$m_s$, spin", "+½ hoặc −½", "Mỗi orbital có đúng hai chỗ."]
+         ]
+        },
+        {
+         "type": "callout",
+         "kind": "analogy",
+         "title": "Analogy",
+         "blocks": [
+          "Bốn số lượng tử như địa chỉ của một chỗ nằm: toà nhà, tầng, căn hộ, giường. Pauli nói không hai electron nào trùng cả bốn số.",
+          "**Chỗ ví von không khớp:** căn hộ có vị trí xác định, còn electron trải khắp orbital. Pauli cũng không phải quy định đặt ra: nó theo từ việc electron là fermion. Thiếu nó, mọi electron rơi hết xuống 1s và hoá học như ta biết không còn."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-config",
+     "title": "Electron configuration",
+     "toc": "Electron configuration",
+     "blocks": [
+      "Biết số proton thì viết được [[Electron configuration|cấu hình electron]]. Biết cấu hình thì đoán được nguyên tố phản ứng thế nào, chưa cần biết tên nó.",
+      {
+       "type": "formula",
+       "label": "Filling order",
+       "tex": "1s\\;2s\\;2p\\;3s\\;3p\\;\\mathbf{4s}\\;3d\\;4p\\;5s\\;4d\\;5p\\;6s\\;4f\\;5d\\;6p\\;7s\\;5f\\;6d\\;7p",
+       "legend": [["s, p, d, f", "chứa 2, 6, 10, 14 electron"]],
+       "say": "Điền theo n + ℓ tăng dần. Hai phân lớp cùng n + ℓ thì n nhỏ điền trước."
+      },
+      {
+       "type": "data-figure",
+       "name": "chem-electrons",
+       "label": "Electron configuration",
+       "title": "Fill any atom from hydrogen to oganesson",
+       "data": {"element": "Fe", "range": [1, 118]},
+       "caption": ["Kéo thanh trượt để đổi nguyên tố. **Để ý:** ở Cr (24) và Cu (29) hình báo ngoại lệ. Từ Z = 104 trở đi là cấu hình dự đoán."],
+       "id": "fig-electrons"
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Why chromium and copper break the rule",
+       "blocks": [
+        "Cr là 3d⁵4s¹, Cu là 3d¹⁰4s¹. Ở đây 3d và 4s có năng lượng rất gần nhau, nên phân lớp d đầy một nửa hoặc đầy hẳn đủ bù cho việc chuyển một electron. Có khoảng 20 ngoại lệ, hầu hết ở khối d và f. \"Đầy một nửa thì bền\" không phải luật cứng: Mo theo Cr, nhưng W thì không (5d⁴6s²)."
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Ions of transition metals lose 4s first"},
+      "Fe là [Ar]3d⁶4s², nhưng Fe²⁺ là [Ar]3d⁶, không phải [Ar]3d⁴4s². Khi 3d đã có electron, nó nằm thấp hơn 4s, nên electron 4s ra trước. Thứ tự điền và thứ tự lấy ra khác nhau.",
+      {
+       "type": "data-figure",
+       "name": "chem-electrons",
+       "label": "Electron configuration",
+       "title": "Iron and its two ions",
+       "data": {"species": ["Fe", "Fe^2+", "Fe^3+"], "notes": {"Fe^3+": "Mất hai electron 4s và một electron 3d, còn 3d⁵: năm electron độc thân."}},
+       "caption": ["Chọn từng ion và đếm electron độc thân."],
+       "id": "fig-iron-ions"
+      },
+      {"type": "h3", "tocSkip": true, "text": "What a configuration tells you"},
+      {
+       "type": "table",
+       "head": ["Look at", "You learn", "Example"],
+       "rows": [
+        ["$n$ lớn nhất", "Chu kỳ", "Fe: 4s², nên ở chu kỳ 4"],
+        ["Phân lớp đang điền", "Khối s, p, d, f", "Fe đang điền 3d, nên thuộc khối d"],
+        ["Electron lớp ngoài cùng", "Nhóm và hoá trị", "Cl: 3s²3p⁵, có 7 electron, thiếu 1, nên hay nhận 1"],
+        ["Electron độc thân", "Từ tính", "N: 2p³, ba electron độc thân, thuận từ"],
+        ["Khoảng cách tới khí hiếm", "Ion hay gặp", "Na bỏ 1 thành [Ne], ra Na⁺. O nhận 2 thành [Ne], ra O²⁻"]
+       ]
+      },
+      "**[[Octet rule|Quy tắc bát tử]]**: nguyên tử có xu hướng đạt 8 electron ngoài cùng, vì khi đó s và p đã đầy (2 + 6) và mức tiếp theo cách khá xa. Quy tắc này đúng tốt với C, N, O, F. Từ chu kỳ 3 trở đi có nhiều ngoại lệ, xem [công thức Lewis](#s-lewis)."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-ptable",
+     "title": "The periodic table is a filling chart",
+     "toc": "The periodic table",
+     "blocks": [
+      "Bảng tuần hoàn có 2 cột bên trái, 10 cột ở giữa, 6 cột bên phải, và 14 cột ở dưới. Đó chính là sức chứa của s, d, p, f. Mendeleev xếp bảng năm 1869 theo tính chất lặp lại, khi chưa ai biết electron. Phải tới thập niên 1920, cơ học lượng tử mới giải thích vì sao chúng lặp lại.",
+      {
+       "type": "data-figure",
+       "name": "chem-periodic",
+       "label": "Periodic table",
+       "title": "Pick an element, colour by a property",
+       "data": {"select": "Fe", "colorBy": "en"},
+       "caption": ["Bấm một ô để xem số liệu, đổi cách tô ở trên bảng. **Để ý:** độ âm điện đậm dần về góc trên phải, còn bán kính thì ngược lại."],
+       "id": "fig-periodic"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Hàng ngang (chu kỳ)**: cùng số lớp electron.",
+        "**Cột dọc (nhóm)**: cùng số electron ngoài cùng, nên tính chất giống nhau. Li, Na, K đều phản ứng với nước, và mạnh dần: Li sủi đều, Na chảy thành giọt, K bốc cháy.",
+        "**Hai hàng dưới (khối f)** đặt riêng để bảng vừa trang giấy. Đặt đúng chỗ thì bảng rộng 32 cột."
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Families worth knowing"},
+      {
+       "type": "table",
+       "head": ["Family", "Group", "Outer electrons", "Character and everyday examples"],
+       "rows": [
+        ["Alkali metals", "1 (trừ H)", "ns¹", "Mềm, phản ứng mạnh với nước, tạo ion +1. Na trong muối ăn, Li trong pin."],
+        ["Alkaline earth metals", "2", "ns²", "Tạo ion +2. Ca trong xương và đá vôi, Mg trong diệp lục."],
+        [
+         "Transition metals",
+         "3–12",
+         "(n−1)d, ns",
+         "Nhiều mức oxi hoá, hợp chất hay có màu, hay làm xúc tác. Fe, Cu, Ti. Nhóm 12 (Zn, Cd, Hg) thường không tính vào theo IUPAC. Xem [phức chất](#s-inorg)."
+        ],
+        ["Boron and carbon groups", "13–14", "3–4", "Càng lên trên càng ít tính kim loại. Al làm vỏ lon, Si làm chip, C là nền của sự sống."],
+        ["Nitrogen and oxygen groups", "15–16", "5–6", "Phi kim ở trên, kim loại ở dưới. N chiếm 78% không khí, S có trong protein."],
+        ["Halogens", "17", "ns²np⁵", "Thiếu một electron nên oxi hoá mạnh, thường tạo ion −1. Cl khử trùng nước."],
+        ["Noble gases", "18", "8 (He: 2)", "Lớp ngoài đầy nên gần như trơ. Kr và Xe vẫn tạo được vài hợp chất."],
+        ["Lanthanides, actinides", "khối f", "đang điền f", "Đất hiếm trong nam châm, màn hình; U, Pu trong lò phản ứng. Rất giống nhau nên khó tách."]
+       ],
+       "variants": ["stack"]
+      },
+      "**Hydrogen đứng riêng.** Nó có 1 electron như kim loại kiềm, cũng thiếu 1 electron như halogen, mà lại là phi kim ở thể khí. Bảng đặt nó ở góc trên trái theo cấu hình 1s¹, không phải vì nó giống Li."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-trends",
+     "title": "Periodic trends come from two forces",
+     "toc": "Periodic trends",
+     "blocks": [
+      "Không cần thuộc sáu mũi tên. Chỉ cần hai đại lượng: **[[Effective nuclear charge|điện tích hạt nhân hiệu dụng]]** (lực kéo mà electron ngoài cùng thật sự chịu) và **khoảng cách** tới hạt nhân. Đi ngang: thêm proton mà vẫn cùng lớp, nên kéo mạnh hơn. Đi xuống: thêm một lớp, nên xa hơn và bị che nhiều hơn.",
+      {
+       "type": "formula",
+       "label": "Effective nuclear charge",
+       "tex": "Z_\\text{eff}\\approx Z-S",
+       "legend": [["$Z$", "số proton"], ["$S$", "phần bị electron bên trong che"]],
+       "say": "Na: 11 − 10 = 1, giữ electron lỏng. Cl: 17 − 10 = 7, giữ rất chặt. Quy tắc Slater tính kỹ hơn cho 2.2 và 6.1, kết luận không đổi."
+      },
+      {
+       "type": "chart",
+       "chart": "line",
+       "title": "First ionisation energy, H to Ca",
+       "columns": ["Element", "Energy"],
+       "rows": [
+        ["H", 1312],
+        ["He", 2372],
+        ["Li", 520],
+        ["Be", 900],
+        ["B", 801],
+        ["C", 1086],
+        ["N", 1402],
+        ["O", 1314],
+        ["F", 1681],
+        ["Ne", 2081],
+        ["Na", 496],
+        ["Mg", 738],
+        ["Al", 578],
+        ["Si", 787],
+        ["P", 1012],
+        ["S", 1000],
+        ["Cl", 1251],
+        ["Ar", 1521],
+        ["K", 419],
+        ["Ca", 590]
+       ],
+       "caption": "Đỉnh là khí hiếm, đáy là kim loại kiềm. Chuỗi lặp lại theo chu kỳ, đúng nghĩa chữ \"tuần hoàn\". Nguồn: NIST Atomic Spectra Database, làm tròn tới kJ/mol.",
+       "unit": "kJ/mol",
+       "id": "fig-ionisation"
+      },
+      "Hai chỗ tụt nhỏ là bằng chứng cho hai quy tắc vừa học. Chu kỳ 2 có cặp tương tự: B thấp hơn Be, O thấp hơn N.",
+      {
+       "type": "ul",
+       "items": [
+        "**Al thấp hơn Mg** dù nhiều proton hơn: electron ngoài cùng của Al ở 3p, cao hơn 3s. Phân lớp s và p có mức khác nhau.",
+        "**S thấp hơn P**: P có 3p³, mỗi orbital một electron. S có 3p⁴, buộc phải có một cặp đẩy nhau, nên dễ mất một electron hơn. Đó là quy tắc Hund."
+       ]
+      },
+      {
+       "type": "table",
+       "head": ["Property", "Across →", "Down ↓", "Why, and an example"],
+       "rows": [
+        ["Atomic radius", "giảm", "tăng", "Cs (244 pm) có bán kính gấp gần 9 lần He (28 pm)."],
+        ["Ionisation energy", "tăng", "giảm", "Kéo càng chặt, bứt electron càng tốn. Kim loại nằm bên trái vì buông electron rẻ."],
+        ["Electronegativity", "tăng", "giảm", "Mức giành electron trong liên kết. F cao nhất, 3.98. Cs thấp nhất trong các nguyên tố đã đo, 0.79."],
+        [
+         "Electron affinity",
+         "tăng (nhiều ngoại lệ)",
+         "giảm",
+         "Năng lượng toả ra khi nhận electron. Cl lớn nhất (349 kJ/mol), hơn F (328), vì F quá nhỏ nên electron mới bị đẩy."
+        ],
+        ["Metallic character", "giảm", "tăng", "Góc dưới trái kim loại nhất, góc trên phải phi kim nhất."],
+        ["Ionic radius", "—", "tăng", "Cation < nguyên tử < anion. Na 166 → Na⁺ 102 pm; Cl 102 → Cl⁻ 181 pm."]
+       ],
+       "variants": ["stack"],
+       "caption": "Bán kính nguyên tử: cộng hoá trị, theo Cordero (2008). Bán kính ion: Shannon."
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · One diagonal",
+       "blocks": [
+        "Góc dưới trái cho electron dễ nhất, góc trên phải giành electron mạnh nhất. Mọi xu hướng chạy theo đường chéo ấy. Mẹo này không dùng cho khí hiếm và khối d: các kim loại chuyển tiếp cạnh nhau như Fe, Co, Ni có kích thước gần bằng nhau."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-check1",
+     "title": "Self-check: atoms",
+     "toc": "Self-check 1",
+     "blocks": [
+      {
+       "type": "exercise",
+       "title": "Atoms and periodicity",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "Cấu hình electron của Fe²⁺ là gì?",
+         "options": ["[Ar]3d⁴4s²", "[Ar]3d⁶", "[Ar]3d⁵4s¹", "[Ar]3d⁶4s²"],
+         "correct": 1,
+         "explain": "Fe là [Ar]3d⁶4s². Khi tạo ion, hai electron 4s ra trước. [Ar]3d⁴4s² là lỗi hay gặp: lấy ra theo thứ tự ngược với lúc điền."
+        },
+        {
+         "type": "quiz",
+         "q": "Vì sao S có năng lượng ion hoá thứ nhất thấp hơn P?",
+         "options": ["S có ít proton hơn", "Electron của S ở lớp xa hơn", "S có một cặp electron đẩy nhau trong 3p", "S là kim loại"],
+         "correct": 2,
+         "explain": "S có nhiều proton hơn P và cùng lớp 3. Khác biệt là 3p⁴ có một orbital chứa hai electron đẩy nhau."
+        },
+        {
+         "type": "order",
+         "q": "Xếp theo bán kính tăng dần.",
+         "from": "Nhỏ nhất",
+         "to": "Lớn nhất",
+         "items": [["Na⁺", "102 pm"], ["Na", "166 pm"], ["K", "203 pm"], ["Cs", "244 pm"]],
+         "explain": "Cation nhỏ hơn nguyên tử của nó. Trong một nhóm, càng xuống dưới càng lớn."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p2",
+   "title": "Bonding and structure",
+   "desc": "Vì sao nguyên tử dính nhau, phân tử có hình gì, và hình ấy quyết định tính chất ra sao.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-why-bond",
+     "title": "A bond is an energy well",
+     "toc": "Why atoms bond",
+     "blocks": [
+      "Đưa hai nguyên tử H lại gần nhau và ghi năng lượng ở từng khoảng cách. Ở xa: không có gì. Gần hơn: electron bên này bị hạt nhân bên kia hút, năng lượng giảm. Quá gần: hai hạt nhân đẩy nhau, năng lượng vọt lên. Ở giữa có một đáy, và đáy đó là liên kết.",
+      {
+       "type": "viz",
+       "id": "viz-morse",
+       "label": "Interactive",
+       "title": "Pull two hydrogen atoms apart",
+       "goal": "Đọc hai con số của mọi liên kết: độ dài và năng lượng.",
+       "caption": [
+        "Kéo thanh trượt, hoặc rê trên đường cong. **Để ý:** từ đáy hố đi hướng nào cũng phải lên dốc, nên phá liên kết luôn tốn năng lượng. Đường cong là hàm Morse khớp với H₂: đáy ở 74 pm, sâu 436 kJ/mol (bỏ qua năng lượng điểm không)."
+       ],
+       "alt": "Ở 74 pm năng lượng thấp nhất, −436 kJ/mol. Gần hơn thì tăng rất nhanh. Xa hơn thì tăng dần về 0.",
+       "texts": {
+        "close": "Quá gần: hai hạt nhân đẩy nhau.",
+        "well": "Đáy hố: đây là độ dài liên kết.",
+        "pull": "Hai nguyên tử đang hút nhau về phía đáy.",
+        "far": "Xa quá: gần như không còn hút."
+       }
+      },
+      {"type": "h3", "tocSkip": true, "text": "Estimating reaction heat from bonds"},
+      {
+       "type": "formula",
+       "label": "Reaction enthalpy from bond energies",
+       "tex": "\\Delta H\\approx\\sum E_\\text{broken}-\\sum E_\\text{formed}",
+       "say": "Tiền bỏ ra để phá, trừ tiền thu về khi tạo. Chỉ dùng cho chất ở thể khí."
+      },
+      {
+       "type": "table",
+       "head": ["Burning methane: CH₄ + 2O₂ → CO₂ + 2H₂O(g)", "Bonds", "Energy (kJ/mol)"],
+       "rows": [
+        ["Phá", "4 C–H + 2 O=O", "4 × 413 + 2 × 498 = 2,648"],
+        ["Tạo", "2 C=O + 4 O–H", "2 × 799 + 4 × 463 = 3,450"],
+        {"hl": true, "cells": ["Chênh lệch", "ΔH", "2,648 − 3,450 = **−802**"]}
+       ],
+       "sheet": true,
+       "variants": ["compact"]
+      },
+      "Âm nên toả nhiệt, và khớp với giá trị đo (−802 kJ/mol). Năng lượng liên kết là số trung bình trên nhiều phân tử, nên cách này thường lệch vài phần trăm. Cách chính xác hơn dùng [nhiệt tạo thành](#s-thermo)."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-bondtypes",
+     "title": "One continuum of bonds",
+     "toc": "One continuum",
+     "blocks": [
+      "Ion và cộng hoá trị không phải hai hộp riêng. Chúng là hai đầu của một dải: một đầu hai nguyên tử **chia đều** electron, đầu kia một bên **lấy hẳn**. Vị trí trên dải phụ thuộc chênh lệch [[Electronegativity|độ âm điện]] ΔEN.",
+      {
+       "type": "viz",
+       "id": "viz-bond-ruler",
+       "label": "Interactive",
+       "title": "Bond ruler: who holds the electrons?",
+       "goal": "Thấy electron lệch dần, không có vạch ngăn cứng.",
+       "caption": [
+        "Chọn một cặp nguyên tử, hoặc kéo ΔEN. **Để ý:** mốc 0.4 và 1.7 chỉ là quy ước. HF có ΔEN 1.78 vẫn là phân tử cộng hoá trị có cực, còn AlCl₃ (1.55) có mạng lưới ở thể rắn nhưng thành phân tử Al₂Cl₆ khi nóng chảy."
+       ],
+       "alt": "H–H: 0, chia đều. H–O: 1.24, lệch về O. Na–Cl: 2.23, thành ion.",
+       "texts": {
+        "nonpolar": "Chia gần đều: không đầu nào mang điện rõ.",
+        "polar": "Electron lệch về bên phải: bên phải mang δ−, bên trái mang δ+.",
+        "ionic": "Bên phải giữ gần trọn electron: thành ion dương và ion âm."
+       }
+      },
+      {
+       "type": "table",
+       "head": ["Bond", "Typical ΔEN", "Electrons", "Typical substances"],
+       "rows": [
+        ["Nonpolar covalent", "0 – 0.4", "Chia đều", "H₂, O₂, C–C, C–H. Chất phân tử thường sôi thấp, không dẫn điện."],
+        ["Polar covalent", "0.4 – 1.7", "Chia lệch, có δ+ và δ−", "H₂O (1.24), HCl, C–O, N–H. Rất nhiều liên kết quan trọng của hữu cơ và sinh học nằm ở đây."],
+        [
+         "Ionic",
+         "trên khoảng 1.7 – 2.0",
+         "Lấy gần hẳn",
+         "NaCl (2.23), KBr, MgO, CaF₂. Tinh thể giòn, nóng chảy cao. Nóng chảy hoặc tan thì dẫn điện, nhưng không phải chất nào cũng tan."
+        ],
+        ["Metallic", "nhỏ, cả hai đều thấp", "Chung cho cả khối", "Fe, Cu, Al, hợp kim. Dẫn điện, dẫn nhiệt, dát mỏng được."]
+       ],
+       "variants": ["stack"],
+       "caption": "NaCl nóng chảy ở 801 °C. CCl₄ có phân tử nặng hơn nhiều nhưng sôi ở 77 °C, vì giữa các phân tử CCl₄ chỉ có lực yếu."
+      },
+      {"type": "h3", "tocSkip": true, "text": "Why metals bend and salt shatters"},
+      {
+       "type": "viz",
+       "id": "viz-slip",
+       "label": "Interactive",
+       "title": "Slide one layer of a crystal",
+       "goal": "Thấy cùng một cú trượt mà hai kết quả ngược nhau.",
+       "caption": ["Đổi loại tinh thể rồi kéo lớp trên. **Để ý:** ở tinh thể ion, trượt một ô thì các ion cùng dấu đối mặt nhau. Hình là mô hình phẳng."],
+       "alt": "Kim loại: trượt bao nhiêu thì electron chung vẫn giữ các lớp. Tinh thể ion: trượt một ô thì ion cùng dấu đối mặt, hai lớp đẩy nhau và tách ra.",
+       "texts": {
+        "metal": "Electron chung trôi theo, hai lớp vẫn dính. Kim loại biến dạng mà không gãy.",
+        "ionic0": "Dương đối diện âm: hai lớp hút nhau.",
+        "ionic1": "Đang trượt: lực hút giảm dần.",
+        "ionic2": "Cùng dấu đối diện nhau: hai lớp đẩy nhau, tinh thể nứt theo mặt phẳng này."
+       }
+      },
+      "Electron chung cũng giải thích vì sao kim loại dẫn điện, dẫn nhiệt và có ánh kim. Kim cương cũng chẻ được theo mặt phẳng, nhưng vì lý do khác: nó là mạng cộng hoá trị, và mặt chẻ là mặt có ít liên kết cắt qua nhất."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-lewis",
+     "title": "Lewis structures: electron bookkeeping",
+     "toc": "Lewis structures",
+     "blocks": [
+      "[[Lewis structure|Công thức Lewis]] là phép kế toán: đếm electron hoá trị rồi chia sao cho mỗi nguyên tử đủ 8, riêng H đủ 2.",
+      {
+       "type": "stepper",
+       "id": "lewis-steps",
+       "label": "Drawing the nitrate ion",
+       "steps": [
+        {"title": "1 · Count", "text": "N có 5, ba O có 18, cộng 1 vì điện tích −1. Tổng **24 electron**."},
+        {"title": "2 · Centre", "text": "Nguyên tử ít âm điện nhất ở giữa (H không bao giờ ở giữa). Ở đây là N."},
+        {"title": "3 · Single bonds", "text": "Ba liên kết N–O dùng 6 electron, còn 18."},
+        {"title": "4 · Fill the outside", "text": "Mỗi O nhận thêm 6 electron. Vừa hết 18, nhưng N mới có 6."},
+        {"title": "5 · Fix the centre", "text": "Kéo một cặp riêng của O vào làm liên kết đôi. N đủ 8. Xong."}
+       ]
+      },
+      {
+       "type": "formula",
+       "label": "Formal charge",
+       "tex": "q_f=V-L-\\tfrac12 B",
+       "legend": [["$V$", "electron hoá trị của nguyên tử tự do"], ["$L$", "electron riêng"], ["$B$", "electron dùng chung"]],
+       "say": "Nhiều cách vẽ thì chọn cách có điện tích hình thức gần 0 nhất. Buộc phải có điện tích âm thì đặt lên nguyên tử âm điện hơn."
+      },
+      "Ví dụ CO₂: O=C=O cho 0 ở cả ba nguyên tử, nên tốt hơn O≡C–O (+1 và −1).",
+      {
+       "type": "data-figure",
+       "name": "chem-molecule",
+       "label": "Molecule",
+       "title": "Count the electrons yourself",
+       "data": {
+        "molecules": [
+         {"name": "Carbon dioxide", "smiles": "O=C=O"},
+         {"name": "Ammonia", "smiles": "N"},
+         {"name": "Water", "smiles": "O"},
+         {"name": "Nitrate ion", "smiles": "[O-][N+](=O)[O-]"},
+         {"name": "Boron trifluoride", "smiles": "FB(F)F"}
+        ],
+        "view": "lewis"
+       },
+       "caption": ["Chọn một chất và kiểm octet của từng nguyên tử. **Để ý:** B trong BF₃ chỉ có 6 electron."],
+       "id": "fig-lewis"
+      },
+      {"type": "h3", "tocSkip": true, "text": "Resonance: one molecule, several drawings"},
+      "NO₃⁻ có ba cách vẽ như nhau, liên kết đôi đặt ở O nào cũng được. Phân tử **không** nhảy qua lại giữa ba dạng. Nó có một cấu trúc duy nhất, là trung bình của cả ba: mỗi liên kết N–O có bậc 1⅓ và dài khoảng 124 pm. So sánh trong HNO₃: N–O(H) dài 141 pm, hai liên kết N–O còn lại khoảng 120 pm.",
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Tả con tê giác cho người chỉ từng thấy tranh kỳ lân và rồng: \"nó là lai giữa hai con ấy\". Tê giác không nhấp nháy giữa kỳ lân và rồng.",
+        "**Chỗ ví von không khớp:** các dạng [[Resonance|cộng hưởng]] có nghĩa toán học. Tổ hợp chúng lại cho ra hàm sóng gần đúng của phân tử thật, và năng lượng thấp hơn từng dạng riêng. Phần chênh ấy làm benzene bền khác thường."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Three exceptions to the octet rule",
+       "deep": true,
+       "blocks": [
+        {
+         "type": "table",
+         "head": ["Exception", "Example", "Why, and what follows"],
+         "rows": [
+          [
+           "Thiếu octet",
+           "BF₃ (B có 6), BeCl₂ khí (Be có 4)",
+           "Ít electron hoá trị. Chúng là [[Lewis acid|acid Lewis]] mạnh, luôn tìm cặp electron. BF₃ được dùng làm xúc tác vì vậy."
+          ],
+          ["Số electron lẻ", "NO (11 electron hoá trị), NO₂", "Luôn còn một electron độc thân, nên hoạt động mạnh. NO cũng là phân tử tín hiệu làm giãn mạch máu."],
+          [
+           "Vượt octet",
+           "PCl₅ (10), SF₆ (12)",
+           "Chỉ từ chu kỳ 3 trở xuống, khi nguyên tử đủ lớn. Lời giải thích cũ \"dùng orbital d\" không còn được ủng hộ: liên kết ở đây mang nhiều tính ion. PF₅ có, NF₅ thì không."
+          ]
+         ],
+         "variants": ["stack"]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-vsepr",
+     "title": "VSEPR: from flat drawing to 3D shape",
+     "toc": "Molecular shape",
+     "blocks": [
+      "Giấy phẳng, phân tử thì không. Luật để đi từ hình phẳng sang hình thật chỉ có một câu: **các nhóm electron quanh nguyên tử giữa đẩy nhau, nên đứng xa nhau nhất có thể**. Đó là [[VSEPR]].",
+      {
+       "type": "viz",
+       "id": "viz-vsepr",
+       "label": "Interactive",
+       "title": "Build a molecule and turn it",
+       "goal": "Thấy cặp electron riêng bóp góc liên kết lại.",
+       "caption": [
+        "Chọn số nhóm electron và số cặp riêng, rồi xoay. **Để ý:** ba phân tử cùng có 4 nhóm: CH₄ 109.5°, NH₃ 107°, H₂O 104.5°. Cặp riêng chiếm chỗ rộng hơn cặp liên kết. Hình dùng góc lý tưởng, góc đo được ghi bên dưới."
+       ],
+       "alt": "Bảng ngay dưới liệt kê đủ 13 tổ hợp."
+      },
+      {
+       "type": "table",
+       "head": ["Groups", "Lone pairs", "Molecular shape", "Angle", "Examples"],
+       "rows": [
+        ["2", "0", "Linear", "180°", "CO₂, HCN, BeCl₂ (khí)"],
+        ["3", "0", "Trigonal planar", "120°", "BF₃, SO₃, HCHO"],
+        ["3", "1", "Bent", "≈ 117–119°", "SO₂, O₃"],
+        ["4", "0", "Tetrahedral", "109.5°", "CH₄, CCl₄, NH₄⁺"],
+        ["4", "1", "Trigonal pyramidal", "107°", "NH₃, H₃O⁺, PCl₃ (100°)"],
+        ["4", "2", "Bent", "104.5°", "H₂O, OF₂, H₂S (92°)"],
+        ["5", "0", "Trigonal bipyramidal", "90° và 120°", "PCl₅, PF₅"],
+        ["5", "1", "See-saw", "≈ 87°, 102°", "SF₄"],
+        ["5", "2", "T-shaped", "≈ 87.5°", "ClF₃"],
+        ["5", "3", "Linear", "180°", "XeF₂, I₃⁻"],
+        ["6", "0", "Octahedral", "90°", "SF₆, PF₆⁻"],
+        ["6", "1", "Square pyramidal", "≈ 85°", "BrF₅"],
+        ["6", "2", "Square planar", "90°", "XeF₄, ICl₄⁻"]
+       ],
+       "sheet": true,
+       "num": [0, 1],
+       "sort": true,
+       "filter": "Filter shapes…",
+       "caption": "Góc đo được phụ thuộc từng chất. Cùng khung 4 nhóm, 2 cặp riêng: H₂O 104.5°, OF₂ 103°, H₂S chỉ 92°."
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Hình dạng nhóm electron và hình dạng phân tử là một\"",
+       "blocks": ["Hình dạng nhóm electron tính cả cặp riêng. Hình dạng phân tử chỉ tính các nguyên tử. H₂O có nhóm electron tứ diện nhưng phân tử gấp khúc."]
+      },
+      "**Liên kết đôi, ba chỉ tính là một nhóm**, vì các cặp electron của nó cùng hướng. CO₂ có hai liên kết đôi, tức hai nhóm, nên thẳng.",
+      "Góc của nước có hậu quả lớn. Vì gấp khúc nên nước có cực, hoà tan được muối và tạo mạng liên kết hydro. CO₂ thẳng nên hai đầu triệt tiêu và phân tử không cực."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-hybrid",
+     "title": "Hybridisation, sigma and pi bonds",
+     "toc": "Hybridisation, σ and π",
+     "blocks": [
+      "Carbon là 2s²2p², chỉ có hai electron độc thân. Vậy sao CH₄ có bốn liên kết **giống hệt nhau**? Mô hình [[Hybridisation|lai hoá]] trả lời: trộn một orbital s với ba orbital p thành bốn orbital mới như nhau, gọi là sp³.",
+      {
+       "type": "table",
+       "head": ["Hybrid", "Made from", "Shape", "π bonds", "Examples"],
+       "rows": [
+        ["**sp³**", "s + 3p", "tứ diện, 109.5°", "0", "CH₄, kim cương. Xoay tự do quanh liên kết đơn, nên mạch alkane mềm."],
+        ["**sp²**", "s + 2p", "tam giác phẳng, 120°", "1", "C₂H₄, benzene, C=O. Không xoay được, nên có đồng phân cis và trans."],
+        ["**sp**", "s + p", "thẳng, 180°", "2", "C₂H₂, HCN có liên kết ba (C≡C 837, C≡N 891 kJ/mol). CO₂ cũng sp nhưng có hai liên kết đôi."]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "viz",
+       "id": "viz-sigma-pi",
+       "label": "Interactive",
+       "title": "Twist a double bond",
+       "goal": "Thấy vì sao liên kết đôi không xoay được.",
+       "caption": [
+        "Nhìn dọc theo trục C=C, hai orbital p chồng lên nhau. Kéo góc xoay. **Để ý:** ở 90° phần xen phủ π bằng 0, liên kết π đã gãy. Liên kết σ nằm trên trục nên không đổi. Xoay ethylene hết 90° cần khoảng 270 kJ/mol, còn xoay ethane chỉ cần khoảng 12 kJ/mol."
+       ],
+       "alt": "Xen phủ của hai orbital p tỉ lệ với cos θ: 100% ở 0°, 50% ở 60°, 0% ở 90°."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Liên kết σ**: mật độ electron nằm trên trục nối hai hạt nhân. Mọi liên kết đơn là σ.",
+        "**Liên kết π**: mật độ nằm hai bên trục. Liên kết đôi là 1σ + 1π, liên kết ba là 1σ + 2π."
+       ]
+      },
+      "Chi tiết xoay được hay không quyết định nhiều thứ trong cơ thể. Acid béo *cis* gấp khúc nên dầu ăn lỏng. Acid béo *trans* thẳng nên xếp khít và rắn hơn. Ở võng mạc, ánh sáng đổi retinal từ dạng 11-*cis* sang toàn *trans*, và đó là bước đầu của việc nhìn."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-imf",
+     "title": "Forces between molecules",
+     "toc": "Intermolecular forces",
+     "blocks": [
+      "Đun sôi nước **không phá liên kết O–H**. Hơi nước vẫn là H₂O. Thứ bị phá là lực hút giữa các phân tử, yếu hơn hơn hai mươi lần.",
+      {
+       "type": "table",
+       "head": ["What you break in water", "Energy (kJ/mol)"],
+       "rows": [
+        ["Liên kết O–H trong phân tử", "463"],
+        ["Lực giữ một mol phân tử trong khối nước (khoảng 2 liên kết hydro mỗi phân tử)", "41"],
+        ["Tính trên mỗi liên kết hydro", "khoảng 20"]
+       ],
+       "sheet": true,
+       "variants": ["compact"],
+       "num": [1]
+      },
+      {
+       "type": "table",
+       "head": ["Force", "Strength (kJ/mol)", "Where", "How it works"],
+       "rows": [
+        [
+         "[[London dispersion|London]]",
+         "0.05 – 40",
+         "Mọi chất",
+         "Đám mây electron dao động, tạo lưỡng cực tức thời và kéo phân tử bên cạnh lệch theo. Phân tử càng lớn, càng dài thì càng mạnh."
+        ],
+        ["Dipole–dipole", "5 – 25", "Phân tử có cực", "Đầu δ+ hút đầu δ−, như nam châm nhỏ."],
+        [
+         "[[Hydrogen bond]]",
+         "10 – 40",
+         "H gắn với N, O, F",
+         "H gần như trơ proton và rất nhỏ, nên áp sát được cặp riêng của N, O, F bên cạnh. Cl âm điện ngang N nhưng to hơn, cặp riêng loãng, nên liên kết hydro rất yếu."
+        ],
+        ["Ion–dipole", "40 – 600", "Ion trong dung môi có cực", "Khoảng 6 phân tử nước vây quanh mỗi Na⁺ và kéo nó ra khỏi tinh thể."]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "chart",
+       "chart": "line",
+       "title": "Boiling points of the hydrides",
+       "columns": ["Period", "Group 14", "Group 15", "Group 16", "Group 17"],
+       "rows": [
+        ["2", "-161.5", "-33.3", "100.0", "19.5"],
+        ["3", "-111.9", "-87.7", "-60.3", "-85.1"],
+        ["4", "-88.1", "-62.5", "-41.3", "-66.4"],
+        ["5", "-51.8", "-17.1", "-2.2", "-35.6"]
+       ],
+       "caption": "Nhóm 14 (CH₄, SiH₄, GeH₄, SnH₄) tăng đều theo kích thước. Ở ba nhóm kia, NH₃, H₂O và HF vọt lên ở chu kỳ 2 nhờ liên kết hydro. Kéo dài đường của nhóm 16 về chu kỳ 2 thì nước đáng lẽ sôi ở khoảng −80 °C.",
+       "unit": "°C",
+       "xLabel": "Period",
+       "highlight": "Group 16",
+       "id": "fig-hydrides"
+      },
+      {
+       "type": "chart",
+       "chart": "bar",
+       "title": "Same mass, different forces",
+       "columns": ["Substance", "Boiling point"],
+       "rows": [["Butane (58 g/mol)", "-0.5"], ["Acetone (58 g/mol)", "56.1"], ["Propan-1-ol (60 g/mol)", "97.2"]],
+       "caption": "Khối lượng gần bằng nhau, nên khác biệt là do lực: butane chỉ có London, acetone thêm lưỡng cực, propan-1-ol thêm liên kết hydro.",
+       "unit": "°C",
+       "horizontal": true,
+       "id": "fig-same-mass"
+      },
+      {
+       "type": "table",
+       "head": ["Substance", "M (g/mol)", "Boils at (°C)", "Dipole (D)", "Forces"],
+       "rows": [
+        ["CH₄ methane", "16.0", {"text": "−161.5", "value": "-161.5"}, "0", "London"],
+        ["C₄H₁₀ butane", "58.1", {"text": "−0.5", "value": "-0.5"}, "0", "London"],
+        ["C₆H₁₄ hexane", "86.2", {"text": "68.7", "value": "68.7"}, "0", "London"],
+        ["CH₃Cl chloromethane", "50.5", {"text": "−24.2", "value": "-24.2"}, "1.89", "London, lưỡng cực"],
+        ["H₂S hydrogen sulfide", "34.1", {"text": "−60.3", "value": "-60.3"}, "0.97", "London, lưỡng cực"],
+        ["C₃H₆O acetone", "58.1", {"text": "56.1", "value": "56.1"}, "2.88", "London, lưỡng cực"],
+        ["NH₃ ammonia", "17.0", {"text": "−33.3", "value": "-33.3"}, "1.47", "London, lưỡng cực, hydro"],
+        ["C₂H₅OH ethanol", "46.1", {"text": "78.3", "value": "78.3"}, "1.69", "London, lưỡng cực, hydro"],
+        ["C₃H₇OH propan-1-ol", "60.1", {"text": "97.2", "value": "97.2"}, "1.68", "London, lưỡng cực, hydro"],
+        ["H₂O water", "18.0", {"text": "100.0", "value": "100.0"}, "1.85", "London, lưỡng cực, hydro"],
+        ["NaCl sodium chloride", "58.4", {"text": "1,465", "value": "1465"}, "—", "Liên kết ion trong tinh thể"]
+       ],
+       "sheet": true,
+       "sort": true,
+       "filter": "Filter substances…",
+       "num": [1, 2, 3],
+       "caption": "Sắp xếp theo cột để so. NaCl không có phân tử riêng: nó sôi cao vì phải thắng lực giữa các ion."
+      },
+      "**\"Giống tan trong giống\"** cũng là bảng này. Chất tan được khi lực mới tạo với dung môi bù được các lực phải phá. Dầu và nước tách lớp vì các phân tử nước bám nhau, không phải vì dầu \"ghét\" nước."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-solids",
+     "title": "States of matter and phase diagrams",
+     "toc": "States and phase diagram",
+     "blocks": [
+      "Trạng thái là kết quả của hai phe: **lực hút** giữ các hạt lại, **chuyển động nhiệt** tách chúng ra. Lạnh thì lực thắng, thành rắn. Nóng thì chuyển động thắng, thành khí.",
+      {
+       "type": "table",
+       "head": ["State", "Particles", "What you observe"],
+       "rows": [
+        ["Rắn", "Dao động quanh chỗ cố định", "Giữ hình dạng. Tinh thể nóng chảy ở một nhiệt độ rõ. Thuỷ tinh là chất vô định hình, chỉ mềm dần."],
+        ["Lỏng", "Trượt lên nhau, vẫn chạm nhau", "Giữ thể tích, mất hình dạng. Gần như không nén được."],
+        ["Khí", "Bay tự do", "Chiếm hết bình. Ở áp suất thường, khoảng 99.9% thể tích là chỗ trống, nên nén dễ."],
+        ["Plasma", "Electron tách khỏi hạt nhân", "Dẫn điện. Mặt Trời, tia sét, đèn neon. Hầu hết vật chất nhìn thấy được của vũ trụ ở dạng này."]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "tabs",
+       "tabs": [
+        {
+         "label": "Water",
+         "blocks": [
+          {
+           "type": "data-figure",
+           "name": "chem-phase",
+           "label": "Phase diagram",
+           "title": "Water: ice melts under pressure",
+           "data": {
+            "substance": "water",
+            "points": [
+             {"label": "Room", "at": [25, 101325], "text": "Nước lỏng."},
+             {"label": "Triple point", "at": [0.01, 611.657], "text": "Rắn, lỏng, khí cùng tồn tại ở 0.01 °C và 611.657 Pa."},
+             {"label": "Mount Everest", "at": [71, 33000], "text": "Áp suất khoảng 33 kPa, nước sôi quanh 71 °C."},
+             {"label": "Pressure cooker", "at": [120, 200000], "text": "Áp suất gấp đôi khí quyển: nước vẫn lỏng ở 120 °C."}
+            ]
+           },
+           "caption": ["Kéo điểm hoặc bấm một điều kiện. **Để ý:** đường rắn–lỏng của nước nghiêng sang trái, nên nén thì đá tan."],
+           "id": "fig-phase-water"
+          }
+         ]
+        },
+        {
+         "label": "Carbon dioxide",
+         "blocks": [
+          {
+           "type": "data-figure",
+           "name": "chem-phase",
+           "label": "Phase diagram",
+           "title": "Carbon dioxide: no liquid at 1 atm",
+           "data": {
+            "substance": "carbon dioxide",
+            "points": [
+             {"label": "Dry ice", "at": [-78.5, 101325], "text": "Ở 1 atm, CO₂ rắn chuyển thẳng thành khí."},
+             {"label": "Fire extinguisher", "at": [20, 5730000], "text": "Trong bình nén quanh 57 bar, CO₂ lỏng và khí cùng tồn tại."}
+            ]
+           },
+           "caption": ["**Để ý:** điểm ba nằm trên 1 atm, nên đá khô thăng hoa chứ không chảy. Đường rắn–lỏng nghiêng sang phải như hầu hết các chất."],
+           "id": "fig-phase-co2"
+          }
+         ]
+        }
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Why water is odd"},
+      "Hầu hết các chất co lại khi đông đặc. Nước **nở ra khoảng 9%** và đá nổi. Liên kết hydro có hướng, nên trong đá các phân tử xếp thành lưới lục giác rỗng, thưa hơn nước lỏng.",
+      {
+       "type": "ul",
+       "items": [
+        "**Hồ đóng băng từ trên xuống.** Lớp băng cách nhiệt cho nước bên dưới, cá sống qua mùa đông.",
+        "**Ống nước vỡ khi trời rét**, cùng một nguyên nhân.",
+        "**Nhiệt dung riêng lớn** (4.18 J/g·K): biển ấm chậm, nguội chậm, nên vùng ven biển ít nóng gắt và ít rét gắt hơn sâu trong đất liền.",
+        "**Nhiệt hoá hơi lớn** (2,260 J/g): đổ mồ hôi làm mát rất hiệu quả.",
+        "**Các phân tử bám nhau chặt**: cột nước trong thân cây chịu được lực kéo mà không đứt. Mao dẫn chỉ dâng nước được vài mét ở mạch gỗ cỡ 5–25 µm; phần còn lại nhờ sức hút khi lá thoát hơi."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-check2",
+     "title": "Self-check: bonding",
+     "toc": "Self-check 2",
+     "blocks": [
+      {
+       "type": "exercise",
+       "title": "Bonding and structure",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "Vì sao đốt methane toả nhiệt?",
+         "options": ["Liên kết C–H chứa sẵn năng lượng, phá ra thì thoát", "Liên kết tạo ra trong sản phẩm bền hơn liên kết bị phá", "Vì số phân tử giảm", "Vì O₂ là chất khí"],
+         "correct": 1,
+         "explain": "Phá liên kết luôn tốn. Ở đây thu 3,450 kJ khi tạo, chỉ tốn 2,648 kJ để phá."
+        },
+        {
+         "type": "quiz",
+         "q": "SF₄ có 5 nhóm electron, 1 cặp riêng. Phân tử có hình gì?",
+         "options": ["Tứ diện", "Vuông phẳng", "Bập bênh", "Lưỡng chóp tam giác"],
+         "correct": 2,
+         "explain": "Cặp riêng chiếm một vị trí ở mặt phẳng giữa, bốn F còn lại tạo hình bập bênh. \"Lưỡng chóp tam giác\" là hình của nhóm electron, không phải của phân tử."
+        },
+        {
+         "type": "match",
+         "q": "Ghép chất với lực mạnh nhất giữa các hạt của nó.",
+         "pairs": [["CH₄", "London"], ["Acetone", "Lưỡng cực – lưỡng cực"], ["Ethanol", "Liên kết hydro"], ["NaCl", "Liên kết ion"]],
+         "explain": "Mọi chất đều có lực London, nên lực mạnh nhất mới là thứ phân biệt chúng."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p3",
+   "title": "Amounts and measurement",
+   "desc": "Phản ứng xảy ra theo số phân tử, còn ta chỉ cân được gam. Mol là cây cầu.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-mole",
+     "title": "The mole is a counting word",
+     "toc": "The mole",
+     "blocks": [
+      "Mol giống \"tá\", chỉ khác con số: **1 [[Mole|mol]] = 6.022 × 10²³ hạt**. Con số ấy được chọn để khối lượng 1 mol tính bằng gam bằng đúng số ghi trong bảng tuần hoàn. Bảng ghi carbon 12.011, vậy 12.011 g carbon là 1 mol nguyên tử carbon.",
+      {
+       "type": "formula",
+       "label": "Three ways to reach the mole",
+       "tex": ["n=\\frac{m}{M}", "N=n\\,N_A", "n=\\frac{V}{V_m}\\ \\text{(gas)}"],
+       "legend": [["$m$, $M$", "khối lượng (g), khối lượng mol (g/mol)"], ["$N_A$", "6.022 × 10²³ hạt mỗi mol"], ["$V_m$", "thể tích mol của khí, xem bảng dưới"]],
+       "say": "18 g nước chia cho 18.02 g/mol được 1.00 mol, tức 6.02 × 10²³ phân tử hay 1.8 × 10²⁴ nguyên tử."
+      },
+      {
+       "type": "table",
+       "head": ["Conditions", "Molar volume of a gas (L/mol)", "Where used"],
+       "rows": [
+        ["0 °C, 1 atm (đktc)", "22.4", "Sách cũ, và trang này"],
+        ["0 °C, 1 bar (STP theo IUPAC)", "22.7", "IUPAC từ 1982"],
+        ["25 °C, 1 bar (đkc)", "24.8", "Chương trình phổ thông mới của Việt Nam"]
+       ],
+       "sheet": true,
+       "num": [1],
+       "caption": "Đọc kỹ đề đang dùng điều kiện nào."
+      },
+      {
+       "type": "viz",
+       "id": "viz-mole",
+       "label": "Interactive",
+       "title": "Grams, moles, particles",
+       "goal": "Đổi qua lại giữa ba cách nói về cùng một lượng chất.",
+       "caption": ["Gõ công thức, ví dụ C6H12O6, Ca(OH)2, CuSO4.5H2O. Sửa ô gam thì ô mol tính lại, và ngược lại."],
+       "alt": "H₂SO₄: M = 98.07 g/mol. 1 mol nặng 98.07 g, có 6.022 × 10²³ phân tử và 7 nguyên tử mỗi phân tử.",
+       "texts": {"error": "Không đọc được công thức. Ký hiệu viết hoa chữ đầu (Na, Cl), số đứng sau, dùng được ngoặc và dấu chấm cho nước kết tinh."}
+      },
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Rải 1 mol hạt gạo lên khắp Trái Đất thì lớp gạo dày khoảng 30 m. Mỗi giây đếm một hạt thì mất khoảng 19 triệu tỉ năm, hơn một triệu lần tuổi vũ trụ.",
+        "**Chỗ ví von không khớp:** với nguyên tử thì mol là lượng bình thường. Một ngụm nước cỡ 1 mol, một thìa cà phê muối cỡ 0.1 mol."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"1 mol oxygen nặng 16 g\"",
+       "blocks": ["16 g là 1 mol **nguyên tử** O. Khí oxygen là O₂, 1 mol nặng 32 g. Bảy đơn chất thường ở dạng phân tử hai nguyên tử: H₂, N₂, O₂, F₂, Cl₂, Br₂, I₂."]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-stoich",
+     "title": "Stoichiometry works like a recipe",
+     "toc": "Stoichiometry",
+     "blocks": [
+      "Phương trình đã cân bằng đọc như công thức nấu ăn: 2 lát bánh + 1 miếng thịt → 1 bánh kẹp. Có 10 lát bánh và 8 miếng thịt thì được 5 bánh và thừa 3 miếng thịt. Bánh mì là [[Limiting reagent|chất hạn chế]].",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {"title": "Grams in", "text": "chia cho M"},
+        {"title": "Moles in", "text": "nhân tỉ lệ hệ số"},
+        {"title": "Moles out", "text": "nhân với M"},
+        {"title": "Grams out", "text": "xong"}
+       ]
+      },
+      "Chỉ bước ở giữa cần tới phương trình. Khi cân bằng, chỉ sửa **hệ số**, không sửa chỉ số dưới. Làm nguyên tố chỉ xuất hiện một lần mỗi vế trước, để O và H sau cùng.",
+      {
+       "type": "data-figure",
+       "name": "chem-equation",
+       "label": "Reaction equation",
+       "title": "Balance it yourself",
+       "data": {
+        "equations": [
+         {"name": "Burning methane", "equation": "CH4(g) + O2(g) -> CO2(g) + H2O(l)"},
+         {"name": "Haber process", "equation": "N2(g) + H2(g) <=> NH3(g)"},
+         {"name": "Making iron", "equation": "Fe2O3(s) + CO(g) -> Fe(s) + CO2(g)"},
+         {"name": "Burning propane", "equation": "C3H8(g) + O2(g) -> CO2(g) + H2O(l)"}
+        ]
+       },
+       "caption": ["Bấm tăng giảm hệ số cho tới khi số nguyên tử hai vế bằng nhau. Nút Balance cho lời giải."],
+       "id": "fig-balance"
+      },
+      {
+       "type": "viz",
+       "id": "viz-limiting",
+       "label": "Interactive",
+       "title": "Which reactant runs out first?",
+       "goal": "Thấy chất ít mol hơn chưa chắc là chất hết trước.",
+       "caption": ["Phản ứng N₂ + 3H₂ → 2NH₃. Kéo lượng hai chất và hiệu suất. **Để ý:** phải chia số mol cho hệ số rồi mới so. Phần nhạt là phần dư."],
+       "alt": "Với 4.0 mol N₂ và 9.0 mol H₂: 4.0/1 = 4.0, 9.0/3 = 3.0. H₂ hết trước, được 6.0 mol NH₃ (102 g), thừa 1.0 mol N₂."
+      },
+      "Hiệu suất thực tế dưới 100% vì phản ứng dừng ở [cân bằng](#s-equil), có phản ứng phụ, và sản phẩm hao khi lọc, chuyển bình. Nhà máy Haber chỉ chuyển hoá khoảng 15% mỗi lượt, nhưng đưa khí dư quay lại nên tổng cộng đạt trên 95%.",
+      {
+       "type": "table",
+       "head": ["Quantity", "Meaning", "Example"],
+       "rows": [
+        ["Theoretical yield", "Lượng tối đa, tính từ chất hạn chế", "17 g NH₃"],
+        ["Actual yield", "Lượng cân được", "14.5 g"],
+        ["Percent yield", "Thực tế chia lý thuyết", "14.5 / 17 = 85.3%. Trên 100% là còn ẩm hoặc lẫn tạp."],
+        ["Atom economy", "Khối lượng sản phẩm cần chia tổng khối lượng chất đầu", "Hiệu suất 95% mà nửa khối lượng thành chất thải thì vẫn là quy trình tệ."]
+       ],
+       "variants": ["stack"]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-gas",
+     "title": "Gases: one equation",
+     "toc": "Gases",
+     "blocks": [
+      "Cùng nhiệt độ và áp suất, 1 mol khí nào cũng chiếm gần như cùng một thể tích, dù là H₂ hay Xe nặng gấp 65 lần. Trong khí hầu hết là chỗ trống, nên cỡ phân tử gần như không quan trọng. Chỉ còn số phân tử và chúng đập vào thành bình mạnh thế nào.",
+      {
+       "type": "formula",
+       "label": "Ideal gas law",
+       "tex": "PV=nRT",
+       "legend": [["$P$, $V$", "áp suất, thể tích"], ["$R$", "0.08206 L·atm/(mol·K) = 8.314 J/(mol·K)"], ["$T$", "nhiệt độ **kelvin**: °C + 273.15"]],
+       "say": "Dùng °C là sai ngay, vì phương trình cần thang bắt đầu từ 0 tuyệt đối."
+      },
+      {
+       "type": "viz",
+       "id": "viz-gas",
+       "label": "Interactive",
+       "title": "Gas under a piston",
+       "goal": "Tự tìm lại các định luật Boyle, Charles, Avogadro.",
+       "caption": [
+        "Kéo một thanh và giữ hai thanh kia. **Để ý:** gấp đôi áp suất thì thể tích còn một nửa (Boyle); gấp đôi nhiệt độ kelvin thì thể tích gấp đôi (Charles). Số chấm tỉ lệ với số mol, chấm chạy nhanh hơn khi nóng."
+       ],
+       "alt": "Ở 1 atm, 273 K, 1 mol: V = 22.4 L."
+      },
+      "**Mô hình lý tưởng** coi phân tử là chấm không thể tích, không hút nhau, va chạm đàn hồi, và động năng trung bình chỉ phụ thuộc nhiệt độ. Vì vậy ở cùng nhiệt độ, phân tử nhẹ chạy nhanh hơn: ở 25 °C, H₂ khoảng 1,920 m/s, O₂ chỉ 482 m/s. Bóng heli xẹp nhanh hơn bóng không khí một phần vì thế.",
+      {
+       "type": "details",
+       "summary": "Where the ideal model breaks",
+       "deep": true,
+       "blocks": [
+        "Mô hình sai rõ ở áp suất rất cao (thể tích phân tử không còn bỏ qua được) và nhiệt độ rất thấp (lực hút kéo các phân tử lại).",
+        {
+         "type": "formula",
+         "label": "Van der Waals equation",
+         "tex": "\\left(P+\\frac{an^2}{V^2}\\right)(V-nb)=nRT",
+         "legend": [["$a$", "sửa cho lực hút"], ["$b$", "sửa cho thể tích riêng của phân tử"]]
+        }
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Partial pressure"},
+      {
+       "type": "formula",
+       "label": "Dalton's law",
+       "tex": "P_\\text{total}=\\sum_i P_i,\\qquad P_i=x_i\\,P_\\text{total}",
+       "legend": [["$x_i$", "phần mol của khí i"]],
+       "say": "Mỗi khí hành xử như không có các khí khác."
+      },
+      "Không khí có 20.9% O₂, nên ở mực nước biển $P(\\text{O}_2)=0.209$ atm. Trên đỉnh Everest áp suất tổng khoảng 0.33 atm, nên $P(\\text{O}_2)$ chỉ còn 0.069 atm. Tỉ lệ oxygen không đổi, thứ thiếu là áp suất, mà chính áp suất riêng phần đẩy oxygen từ phổi vào máu."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-solution",
+     "title": "Solutions: why things dissolve",
+     "toc": "Solutions",
+     "blocks": [
+      "Phần lớn phản ứng trong tế bào, trong nồi, trong đất đều xảy ra trong dung dịch, vì ở thể rắn các hạt khó gặp nhau. Hoà tan là phép cộng trừ năng lượng: tách chất tan ra (tốn), rẽ chỗ trong dung môi (tốn), hai bên hút nhau (thu). Thu không đủ bù thì vẫn có thể tan nếu [entropy](#s-entropy) tăng đủ nhiều.",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {"type": "h4", "text": "NaCl dissolves in water"},
+          "Phá mạng tinh thể tốn 788 kJ/mol. Nước vây quanh các ion, thu về 784. Còn lỗ 4 kJ/mol, nhưng entropy tăng đủ bù. Nên muối tan và dung dịch hơi lạnh đi."
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "Oil does not"},
+          "Tách dầu ra thì rẻ. Vấn đề là nước quanh phân tử dầu phải xếp trật tự hơn, entropy của nước giảm. Đó là **hiệu ứng kỵ nước**, cũng là lực chính làm protein cuộn lại và màng tế bào hình thành."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "head": ["Measure", "Definition", "Use and trap"],
+       "rows": [
+        ["[[Molarity]] (M)", "mol / lít dung dịch", "Mặc định. Đổi theo nhiệt độ vì thể tích giãn nở. Cho 1 mol vào 1 lít nước thường không ra đúng 1 M."],
+        ["Molality (mol/kg)", "mol / kg dung môi", "Cho tính chất tập hợp và khi nhiệt độ đổi."],
+        ["Phần trăm khối lượng", "m chất tan / m dung dịch", "Nhãn hàng: oxy già 3%, giấm 5%."],
+        ["ppm, ppb", "phần triệu, phần tỉ", "Chất vết. Trong nước loãng, 1 ppm ≈ 1 mg/L."]
+       ],
+       "variants": ["stack"]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Properties that only count particles"},
+      "Bốn tính chất sau chỉ phụ thuộc **số hạt** chất tan, không phụ thuộc hạt là gì. Chúng gọi là [[Colligative properties|tính chất tập hợp]].",
+      {
+       "type": "formula",
+       "label": "Colligative properties",
+       "tex": ["P=x_\\text{solvent}\\,P^\\circ", "\\Delta T_b=i\\,K_b\\,b", "\\Delta T_f=i\\,K_f\\,b", "\\Pi=i\\,M\\,R\\,T"],
+       "legend": [["$b$", "nồng độ molan, mol/kg"], ["$K_b$, $K_f$", "với nước: 0.512 và 1.86 °C·kg/mol"], ["$i$", "số hạt mỗi đơn vị khi tan: đường 1, NaCl 2, CaCl₂ 3"]],
+       "say": "Áp suất hơi giảm, điểm sôi tăng, điểm đông giảm, áp suất thẩm thấu tăng."
+      },
+      "Cùng số mol, muối hạ điểm đông gần gấp đôi đường, vì mỗi NaCl cho hai hạt. Đó là một lý do người ta rắc muối lên mặt đường đóng băng.",
+      "Áp suất thẩm thấu: nước muối sinh lý 0.9% có 9 g NaCl mỗi lít, tức 0.154 M. Ở 37 °C, áp suất là 2 × 0.154 × 0.08206 × 310 ≈ 7.8 atm, gần bằng máu. Truyền nước cất vào tĩnh mạch thì hồng cầu hút nước tới vỡ. Rau ướp muối héo đi cũng vì nước bị kéo ra."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-check3",
+     "title": "Self-check: amounts",
+     "toc": "Self-check 3",
+     "blocks": [
+      {
+       "type": "exercise",
+       "title": "Amounts and measurement",
+       "blocks": [
+        {
+         "type": "numeric",
+         "q": "Cho 5.0 g Zn vào 20 mL HCl 2.0 M. Thu được bao nhiêu lít H₂ ở 0 °C, 1 atm?",
+         "answer": 0.448,
+         "tol": "2%",
+         "unit": "L",
+         "explain": "Zn: 5.0/65.38 = 0.076 mol. HCl: 0.020 × 2.0 = 0.040 mol, chỉ đủ cho 0.020 mol Zn. HCl hết trước, sinh 0.020 mol H₂, tức 0.020 × 22.4 = 0.448 L."
+        },
+        {
+         "type": "quiz",
+         "q": "Muốn có 1 lít dung dịch NaCl 1 M thì làm thế nào?",
+         "options": ["Cho 58.4 g NaCl vào 1 lít nước", "Cho 58.4 g NaCl vào bình, thêm nước tới vạch 1 lít", "Cho 1 g NaCl vào 1 lít nước", "Cho 58.4 g NaCl vào 1 kg nước"],
+         "correct": 1,
+         "explain": "1 M tính trên lít dung dịch. Phương án cuối là nồng độ molan, phương án đầu cho thể tích khác 1 lít."
+        },
+        {
+         "type": "numeric",
+         "q": "1 mol khí ở 2.0 atm và 546 K chiếm bao nhiêu lít?",
+         "answer": 22.4,
+         "tol": "2%",
+         "unit": "L",
+         "explain": "So với 1 atm, 273 K: áp suất gấp đôi và nhiệt độ gấp đôi, hai thay đổi triệt tiêu nhau."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p4",
+   "title": "Energy and direction",
+   "desc": "Phản ứng này có được phép xảy ra không? Ba mục gói lại thành một bất phương trình.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-thermo",
+     "title": "Enthalpy: the heat of a reaction",
+     "toc": "Enthalpy and heat",
+     "blocks": [
+      "[[Enthalpy]] $H$ theo dõi nhiệt trao đổi ở áp suất không đổi. Không ai đo được $H$ tuyệt đối, và cũng không cần: chỉ hiệu $\\Delta H$ có nghĩa. Muốn biết đi từ A tới B là lên hay xuống dốc thì đâu cần biết độ cao so với tâm Trái Đất.",
+      {
+       "type": "table",
+       "head": ["Sign", "Name", "You feel", "Examples"],
+       "rows": [
+        ["ΔH < 0", "Toả nhiệt", "Bình nóng lên", "Đốt cháy, trung hoà acid – base, tôi vôi"],
+        ["ΔH > 0", "Thu nhiệt", "Bình lạnh đi, hoặc phải đun liên tục", "Đá tan, NH₄NO₃ tan, nung vôi, quang hợp"]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Tay thấy nóng thì ΔH dương\"",
+       "blocks": ["Dấu luôn nhìn từ phía **hệ**. Toả nhiệt là hệ mất năng lượng, nên $\\Delta H$ âm. Phần hệ mất chạy sang tay bạn."]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Hess's law: only the endpoints matter"},
+      "Enthalpy là [[State function|hàm trạng thái]]: giá trị không phụ thuộc đường đi. Vậy $\\Delta H$ của một phản ứng bằng tổng $\\Delta H$ của **bất kỳ** chuỗi phản ứng nào nối cùng hai đầu. Nhờ đó tính được cả những phản ứng không đo trực tiếp được.",
+      {
+       "type": "formula",
+       "label": "Hess's law with enthalpies of formation",
+       "tex": "\\Delta H^\\circ=\\sum \\Delta H^\\circ_f(\\text{products})-\\sum \\Delta H^\\circ_f(\\text{reactants})",
+       "say": "Đơn chất ở dạng bền nhất có ΔH°f = 0 theo quy ước, như mực nước biển của thang độ cao."
+      },
+      {
+       "type": "table",
+       "head": ["CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)", "kJ"],
+       "rows": [["Sản phẩm: −393.5 + 2 × (−285.8)", "−965.1"], ["Chất đầu: −74.8 + 2 × 0", "−74.8"], {"hl": true, "cells": ["ΔH° = −965.1 − (−74.8)", "**−890.3**"]}],
+       "sheet": true,
+       "variants": ["compact"],
+       "num": [1],
+       "caption": "Khác con số −802 ở mục 2.1 vì ở đây nước là lỏng. Ngưng 2 mol hơi nước toả thêm 2 × 44 = 88 kJ."
+      },
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Enthalpy như độ cao. Từ Hà Nội lên đỉnh Fansipan, chênh lệch độ cao cố định dù đi bộ hay đi cáp treo.",
+        "**Chỗ ví von không khớp:** công bỏ ra để leo thì phụ thuộc đường đi. Trong hoá học cũng vậy, nhiệt $q$ và công $w$ riêng lẻ không phải hàm trạng thái, chỉ tổng của chúng mới là. Và đường đi quyết định [tốc độ](#s-kinetics)."
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Measuring heat with a calorimeter"},
+      {
+       "type": "formula",
+       "label": "Heat from a temperature change",
+       "tex": "q=m\\,c\\,\\Delta T",
+       "legend": [["$m$", "khối lượng (g)"], ["$c$", "nhiệt dung riêng: nước 4.18, sắt 0.45 J/(g·K)"]],
+       "say": "100 g nước tăng 6.2 °C đã nhận 100 × 4.18 × 6.2 = 2,592 J. Nếu 0.010 mol chất phản ứng thì ΔH = −2.59/0.010 = −259 kJ/mol."
+      },
+      "**Nhiệt lượng** khác **nhiệt độ**. Tia lửa hàn trên 1,000 °C chạm vào tay ít nguy hiểm hơn một ca nước sôi, vì tia lửa rất nhẹ nên mang rất ít joule."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-entropy",
+     "title": "Entropy counts arrangements",
+     "toc": "Entropy",
+     "blocks": [
+      "\"Entropy là độ hỗn loạn\" là câu dễ gây hiểu sai, vì hỗn loạn là cảm nhận chứ không đo được. Định nghĩa đếm được: [[Entropy]] đo **số cách sắp xếp vi mô cho ra cùng một trạng thái nhìn thấy**. Càng nhiều cách thì entropy càng cao.",
+      {
+       "type": "formula",
+       "label": "Boltzmann's formula",
+       "tex": "S=k_B\\ln W",
+       "legend": [["$W$", "số cách sắp xếp vi mô"], ["$k_B$", "1.381 × 10⁻²³ J/K"]],
+       "say": "Công thức này khắc trên bia mộ Boltzmann ở Viên."
+      },
+      {
+       "type": "viz",
+       "id": "viz-coins",
+       "label": "Interactive",
+       "title": "Toss coins and count the ways",
+       "goal": "Thấy \"nhiều cách hơn\" biến thành \"gần như chắc chắn\".",
+       "caption": [
+        "Đổi số đồng xu. **Để ý:** không có lực nào đẩy về phía nửa ngửa nửa sấp, chỉ là có nhiều cách ra như vậy hơn. Càng nhiều đồng, đỉnh càng hẹp. Với 10²³ hạt thì phần lệch nhỏ tới mức không bao giờ thấy."
+       ],
+       "alt": "4 đồng xu có 16 kết quả: 1 cách ra 0 mặt ngửa, 4 cách ra 1, 6 cách ra 2, 4 cách ra 3, 1 cách ra 4."
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Life does not break the second law",
+       "blocks": [
+        "[[Second law of thermodynamics|Định luật hai]] nói về tổng entropy của **hệ cộng môi trường**. Cơ thể giữ trật tự của mình bằng cách thải nhiệt, CO₂, nước ra ngoài, làm entropy môi trường tăng nhiều hơn. Tủ lạnh cũng thế: nó bơm nhiệt ra phía sau lưng."
+       ]
+      },
+      {
+       "type": "table",
+       "head": ["Process", "ΔS of the system", "Why"],
+       "rows": [
+        ["Rắn → lỏng → khí", "tăng mạnh", "Hạt trong khí có vô số chỗ để ở. Phản ứng **sinh khí** gần như chắc chắn có ΔS dương."],
+        ["Số mol khí tăng", "tăng", "Cách đoán dấu ΔS nhanh nhất: đếm mol khí hai vế."],
+        ["Muối tan trong nước", "thường tăng", "Ion phân tán. Ngoại lệ: ion nhỏ, điện tích lớn như Al³⁺ khoá chặt nước quanh mình."],
+        ["Nhiệt độ tăng", "tăng", "Với tới được nhiều mức năng lượng hơn."],
+        ["Trộn hai khí", "tăng", "Không toả nhiệt mà vẫn tự xảy ra. Bằng chứng gọn nhất rằng entropy là một động lực riêng."],
+        ["Protein cuộn lại", "giảm (của protein)", "Vẫn xảy ra phần lớn vì nước quanh các phần kỵ nước được thả tự do, entropy của nước tăng nhiều hơn."]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "details",
+       "summary": "The third law, and negative values in tables",
+       "deep": true,
+       "blocks": [
+        "Tinh thể hoàn hảo ở 0 K có $S=0$ vì chỉ còn một cách sắp xếp ($\\ln 1=0$). Nhờ mốc này, bảng tra ghi được $S^\\circ$ tuyệt đối, và ở 298 K mọi chất nguyên chất đều dương.",
+        "Ion trong nước là ngoại lệ do quy ước: người ta đặt $S^\\circ(\\text{H}^+)=0$ rồi so các ion khác với nó. Vì vậy Mg²⁺ ra −138 và Al³⁺ ra khoảng −322 J/(mol·K). Âm so với mốc, không phải âm thật."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-gibbs",
+     "title": "Gibbs free energy decides",
+     "toc": "Gibbs free energy",
+     "blocks": [
+      "Hệ có hai xu hướng: **giảm enthalpy** và **tăng entropy**. Chúng hay xung đột, và **nhiệt độ làm trọng tài**: $T$ càng lớn thì entropy càng nặng ký.",
+      {
+       "type": "formula",
+       "label": "Gibbs free energy",
+       "tex": "\\Delta G=\\Delta H-T\\,\\Delta S",
+       "legend": [["$\\Delta G<0$", "chiều thuận tự xảy ra được"], ["$\\Delta G>0$", "chiều nghịch mới tự xảy ra"], ["$\\Delta G=0$", "hệ đang ở cân bằng"]],
+       "say": "ΔH thường tính bằng kJ, còn ΔS bằng J. Phải chia ΔS cho 1,000 trước khi trừ: đây là lỗi tính toán hay gặp nhất của chương."
+      },
+      {
+       "type": "viz",
+       "id": "viz-gibbs",
+       "label": "Interactive",
+       "title": "Which way does temperature tip it?",
+       "goal": "Tìm nhiệt độ mà phản ứng đổi chiều.",
+       "caption": [
+        "Chọn một ví dụ thật, hoặc kéo ΔH, ΔS và T. Vùng tô là vùng được phép. **Để ý:** đá tan cắt trục ở 273 K, nước sôi ở 373 K, nung vôi ở khoảng 1,110 K. Coi ΔH và ΔS không đổi theo nhiệt độ."
+       ],
+       "alt": "Nung vôi: ΔH = +178.3 kJ/mol, ΔS = +160.6 J/(mol·K). Dưới 1,110 K thì ΔG dương, trên đó thì âm.",
+       "texts": {
+        "always": "ΔH âm, ΔS dương: được phép ở mọi nhiệt độ.",
+        "never": "ΔH dương, ΔS âm: không nhiệt độ nào được phép. Muốn chạy phải bơm năng lượng, như quang hợp dùng ánh sáng.",
+        "cold": "ΔH âm, ΔS âm: chỉ được phép khi đủ lạnh.",
+        "hot": "ΔH dương, ΔS dương: chỉ được phép khi đủ nóng."
+       }
+      },
+      {
+       "type": "table",
+       "head": ["ΔH", "ΔS", "Allowed when", "Example"],
+       "rows": [
+        ["−", "+", "Mọi nhiệt độ", "Oxy già phân huỷ thành nước và O₂"],
+        ["+", "−", "Không bao giờ", "Quang hợp, nên cần ánh sáng"],
+        ["−", "−", "Đủ lạnh", "Nước đóng băng, tổng hợp NH₃"],
+        ["+", "+", "Đủ nóng", "Đá tan, nước sôi, nung vôi"]
+       ],
+       "sheet": true,
+       "variants": ["compact"]
+      },
+      "**Tế bào lách luật bằng cách ghép phản ứng.** Tổng hợp protein có $\\Delta G$ dương. Tế bào ghép nó với thuỷ phân ATP ($\\Delta G^{\\circ\\prime}=-30.5$ kJ/mol) qua cùng một enzyme, sao cho tổng thành âm.",
+      {"type": "h3", "tocSkip": true, "text": "ΔG° is not ΔG"},
+      {
+       "type": "formula",
+       "label": "Free energy, Q and K",
+       "tex": ["\\Delta G=\\Delta G^\\circ+RT\\ln Q", "\\Delta G^\\circ=-RT\\ln K"],
+       "legend": [
+        ["$\\Delta G^\\circ$", "giá trị ở điều kiện chuẩn, cố định tại một nhiệt độ"],
+        ["$\\Delta G$", "giá trị ngay lúc này, đổi liên tục khi phản ứng chạy"],
+        ["$Q$", "tính như K nhưng dùng nồng độ hiện tại"]
+       ],
+       "say": "Ở cân bằng ΔG = 0 và Q = K, nên suy ra dòng thứ hai."
+      },
+      "Phản ứng có $\\Delta G^\\circ$ dương vẫn chạy được nếu giữ sản phẩm thật loãng. Tế bào làm đúng như vậy ở nhiều bước trao đổi chất. Dòng thứ hai cũng nối phần này với [cân bằng](#s-equil): $\\Delta G^\\circ$ và $K$ là cùng một thông tin.",
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "$\\Delta G$ là độ dốc dưới chân quả bóng: dốc xuống thì lăn được, bằng phẳng thì đứng yên.",
+        "**Chỗ ví von không khớp:** bóng có thể kẹt trong một hõm nhỏ dù bên dưới là vực sâu. Cái hõm ấy là [năng lượng hoạt hoá](#s-kinetics). Ngoài ra độ dốc ở đây tự giảm dần khi sản phẩm tích tụ, tới 0 thì dừng."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-check4",
+     "title": "Self-check: energy",
+     "toc": "Self-check 4",
+     "blocks": [
+      {
+       "type": "exercise",
+       "title": "Energy and direction",
+       "blocks": [
+        {
+         "type": "numeric",
+         "q": "Nung vôi có ΔH = +178.3 kJ/mol và ΔS = +160.6 J/(mol·K). Từ nhiệt độ nào (K) thì được phép?",
+         "answer": 1110,
+         "tol": "2%",
+         "unit": "K",
+         "explain": "178,300 / 160.6 = 1,110 K, khoảng 837 °C. Quên đổi đơn vị sẽ ra 1.11."
+        },
+        {
+         "type": "quiz",
+         "q": "Đá tan là thu nhiệt, vì sao vẫn tự xảy ra ở 20 °C?",
+         "options": ["Vì ΔH thật ra âm", "Vì TΔS lớn hơn ΔH khi T trên 273 K", "Vì phản ứng nhanh", "Vì ΔS âm"],
+         "correct": 1,
+         "explain": "ΔH = +6.01 kJ/mol, ΔS = +22.0 J/(mol·K). Ở 293 K, TΔS = 6.45 kJ, lớn hơn 6.01, nên ΔG âm."
+        },
+        {
+         "type": "quiz",
+         "q": "Một phản ứng có ΔG = −200 kJ/mol. Chắc chắn điều gì?",
+         "options": ["Nó xảy ra rất nhanh", "Nó toả nhiệt", "Nó được phép xảy ra theo chiều thuận", "Nó chạy hết ngay khi trộn"],
+         "correct": 2,
+         "explain": "ΔG không nói gì về tốc độ. ΔG âm cũng có thể nhờ entropy, nên không suy ra ΔH âm."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p5",
+   "title": "Rate, equilibrium and reactions",
+   "desc": "Được phép rồi thì nhanh tới đâu, dừng ở đâu, và các họ phản ứng lớn.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-kinetics",
+     "title": "Kinetics: the hill in between",
+     "toc": "Kinetics",
+     "blocks": [
+      "Giấy trong phòng được phép tự cháy. Nó không cháy vì để đi từ giấy tới tro, phân tử phải qua một trạng thái có năng lượng **cao hơn cả hai đầu**: liên kết cũ đã lỏng mà liên kết mới chưa hình thành. Chiều cao phải leo là [[Activation energy|năng lượng hoạt hoá]] $E_a$.",
+      {
+       "type": "data-figure",
+       "name": "chem-energy",
+       "label": "Energy profile",
+       "title": "Hydrogen peroxide, with and without a catalyst",
+       "data": {
+        "paths": [
+         {
+          "label": "No catalyst",
+          "points": [
+           {"e": 0, "label": "H2O2"},
+           {"e": 76, "label": "Transition state", "text": "Liên kết O–O đang đứt. Phải nạp 76 kJ/mol mới tới đây."},
+           {"e": -98, "label": "H2O + 1/2 O2"}
+          ]
+         },
+         {"label": "With I⁻", "points": [0, {"e": 57, "text": "Đường khác, qua ion IO⁻. Đỉnh chỉ còn 57 kJ/mol."}, -98]}
+        ],
+        "temperature": [280, 360]
+       },
+       "caption": [
+        "So hai đường và đổi nhiệt độ. **Để ý:** hai đầu không nhúc nhích. [[Catalyst|Xúc tác]] đổi tốc độ, không đổi $\\Delta H$, $\\Delta G$ hay $K$. Số liệu: 2H₂O₂ → 2H₂O + O₂, tính cho 1 mol H₂O₂."
+       ],
+       "id": "fig-energy"
+      },
+      "Đọc ba thứ từ hình: chiều cao tính từ trái là $E_a$ thuận, tính từ phải là $E_a$ nghịch, chênh lệch hai đầu là $\\Delta H$. Vậy $E_a$ thuận trừ $E_a$ nghịch luôn bằng $\\Delta H$.",
+      {
+       "type": "formula",
+       "label": "Arrhenius equation",
+       "tex": "k=A\\,e^{-E_a/RT}",
+       "legend": [["$k$", "hằng số tốc độ"], ["$A$", "tần số va chạm đúng hướng"], ["$R$", "8.314 J/(mol·K)"]],
+       "say": "Với Eₐ = 50 kJ/mol, từ 25 lên 35 °C thì k tăng 1.9 lần. Đó là quy tắc \"thêm 10 °C, nhanh gấp đôi\"."
+      },
+      {
+       "type": "viz",
+       "id": "viz-maxwell",
+       "label": "Interactive",
+       "title": "Only the tail reacts",
+       "goal": "Thấy vì sao thêm chút nhiệt mà tốc độ đổi nhiều.",
+       "caption": [
+        "Đổi nhiệt độ và vạch $E_a$. Đường đứt là 300 K. **Để ý:** nóng lên thì đỉnh thấp đi, còn đuôi bên phải nở ra. Trục là năng lượng thật, nên $E_a$ ở đây chọn nhỏ cho dễ thấy. Với $E_a$ = 50 kJ/mol, phần vượt vạch ở 300 K chỉ khoảng 1 phần 100 triệu."
+       ],
+       "alt": "Ở 300 K với vạch 10 kJ/mol, khoảng 4.6% phân tử vượt vạch. Ở 400 K là 11.1%."
+      },
+      "Vậy phản ứng chậm không phải vì mọi phân tử phản ứng chậm. Đại đa số không phản ứng, chỉ vài phân tử ở đuôi làm việc.",
+      {"type": "h3", "tocSkip": true, "text": "Reaction order comes from experiment"},
+      "**Hệ số trong phương trình không cho biết bậc phản ứng.** Bậc phải đo, vì nó phản ánh cơ chế, nhất là bước chậm nhất.",
+      {
+       "type": "table",
+       "head": ["Order", "Rate law", "Straight line", "Half-life, and an example"],
+       "rows": [
+        ["0", "$v=k$", "[A] theo t", "$[A]_0/2k$. Gan xử lý rượu gần như bậc 0: uống gấp đôi thì mất gấp đôi thời gian."],
+        ["1", "$v=k[A]$", "ln[A] theo t", "$0.693/k$, không phụ thuộc lượng đầu. Phân rã phóng xạ, nhiều thuốc trong cơ thể."],
+        ["2", "$v=k[A]^2$ hoặc $k[A][B]$", "1/[A] theo t", "$1/(k[A]_0)$. Hai phân tử phải gặp nhau, như SN2."]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "table",
+       "head": ["Factor", "Effect", "Why"],
+       "rows": [
+        ["Nhiệt độ", "tăng thì nhanh", "Nhiều phân tử vượt $E_a$ hơn. Ảnh hưởng theo hàm mũ."],
+        ["Nồng độ, áp suất khí", "tăng thì nhanh", "Va chạm thường xuyên hơn."],
+        ["Diện tích bề mặt", "tăng thì nhanh", "Chỉ hạt ở bề mặt phản ứng được. Bột mì bay trong không khí nổ được, cả bao bột thì chỉ cháy."],
+        ["Xúc tác", "nhanh hơn", "Mở đường khác có $E_a$ thấp hơn và không bị tiêu thụ."],
+        ["Bản chất chất phản ứng", "—", "Ion trong dung dịch phản ứng gần như tức thời. Phải phá liên kết cộng hoá trị thì chậm hơn nhiều."]
+       ],
+       "variants": ["stack"]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-equil",
+     "title": "Equilibrium is still moving",
+     "toc": "Equilibrium",
+     "blocks": [
+      "Ở cân bằng, phản ứng **không dừng**. Chiều thuận và chiều nghịch vẫn chạy, chỉ là cùng tốc độ, nên nồng độ không đổi. Như người đi lên trên thang cuốn đang chạy xuống: đứng yên so với mặt đất mà chân vẫn bước.",
+      {
+       "type": "formula",
+       "label": "Equilibrium constant",
+       "tex": "a\\mathrm A+b\\mathrm B\\rightleftharpoons c\\mathrm C+d\\mathrm D:\\quad K=\\frac{[\\mathrm C]^c[\\mathrm D]^d}{[\\mathrm A]^a[\\mathrm B]^b}",
+       "legend": [["$K\\gg 1$", "gần như chạy hết về sản phẩm"], ["$K\\approx 1$", "còn đáng kể cả hai bên"], ["$K\\ll 1$", "gần như không phản ứng"]],
+       "say": "Không đưa chất rắn và chất lỏng nguyên chất vào K: thêm bột CaCO₃ không làm bột đặc hơn."
+      },
+      "**So Q với K để biết chiều.** $Q$ tính như $K$ nhưng dùng nồng độ hiện tại. $Q<K$ thì chạy sang phải, $Q>K$ thì sang trái, bằng nhau thì đang cân bằng.",
+      {
+       "type": "viz",
+       "id": "viz-equilibrium",
+       "label": "Interactive",
+       "title": "Disturb the Haber equilibrium",
+       "goal": "Thấy hệ phản ứng lại thế nào, và khi nào K đổi.",
+       "caption": [
+        "N₂ + 3H₂ ⇌ 2NH₃, toả nhiệt. Bình kín 1 lít ở 400 °C, đang cân bằng. Bấm một tác động rồi so ba cột: trước, ngay sau, cân bằng mới. **Để ý:** chỉ nhiệt độ đổi được $K$. $K$ lấy từ số liệu đo ở 300–600 °C, khí coi là lý tưởng."
+       ],
+       "alt": "Thêm N₂, rút NH₃, nén bình hay làm lạnh: chạy sang phải. Làm nóng: chạy sang trái. Xúc tác, hoặc thêm argon ở thể tích không đổi: không dịch chuyển.",
+       "texts": {
+        "addn2": "Thêm N₂: Q nhỏ hơn K, hệ chạy sang phải và tiêu bớt N₂. Lượng N₂ cuối vẫn nhiều hơn lúc đầu.",
+        "remove": "Rút NH₃: thiếu sản phẩm nên hệ tạo thêm. Nhà máy làm đúng vậy: hoá lỏng NH₃ và rút ra liên tục.",
+        "press": "Nén bình còn nửa thể tích: vế trái có 4 mol khí, vế phải 2 mol. Hệ chạy về phía ít mol khí hơn.",
+        "heat": "Tăng lên 500 °C: phản ứng toả nhiệt nên K giảm, hệ chạy sang trái. Được ít NH₃ hơn.",
+        "cool": "Giảm xuống 300 °C: K tăng, hệ chạy sang phải. Nhưng ở nhiệt độ này phản ứng quá chậm.",
+        "cat": "Thêm xúc tác: không dịch chuyển. Cả hai chiều nhanh lên như nhau, chỉ tới cân bằng sớm hơn.",
+        "argon": "Thêm argon, thể tích không đổi: áp suất tổng tăng nhưng áp suất riêng phần của ba khí kia giữ nguyên, nên Q vẫn bằng K."
+       }
+      },
+      "**[[Le Chatelier's principle|Nguyên lý Le Chatelier]]**: hệ cân bằng bị tác động thì dịch theo chiều làm giảm tác động đó. Mẹo cho nhiệt độ: coi nhiệt như một chất. Phản ứng toả nhiệt thì \"nhiệt\" nằm bên sản phẩm.",
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · The industrial compromise",
+       "blocks": [
+        "Haber cần lạnh để được nhiều NH₃, nhưng lạnh thì quá chậm. Nhà máy chọn 400–500 °C, 150–250 bar, xúc tác sắt, và tuần hoàn khí dư. Nhiệt động và động học kéo ngược chiều nhau, kỹ sư chọn điểm giữa."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-acid",
+     "title": "Acids and bases: a proton changes hands",
+     "toc": "Acids and bases",
+     "blocks": [
+      "Có ba định nghĩa, cái sau rộng hơn cái trước. Dùng cái hẹp nhất đủ giải bài toán.",
+      {
+       "type": "table",
+       "head": ["Definition", "An acid…", "What it adds"],
+       "rows": [
+        ["Arrhenius (1884)", "tạo H⁺ trong nước", "Chỉ dùng cho dung dịch nước. Không giải thích trực tiếp vì sao NH₃ là base."],
+        ["Brønsted–Lowry (1923)", "cho proton", "NH₃ + H₂O ⇌ NH₄⁺ + OH⁻. Đây là định nghĩa hay dùng nhất."],
+        ["Lewis (1923)", "nhận cặp electron", "Không cần có H: BF₃, AlCl₃, Fe³⁺. Nền của [phức chất](#s-inorg) và [cơ chế hữu cơ](#s-mech)."]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "formula",
+       "label": "The pH scale",
+       "tex": ["K_w=[\\mathrm H^+][\\mathrm{OH}^-]=1.0\\times10^{-14}\\ (25\\,^\\circ\\mathrm C)", "\\mathrm{pH}=-\\log[\\mathrm H^+],\\quad \\mathrm{pH}+\\mathrm{pOH}=14"],
+       "say": "Thang logarit: pH 3 có H⁺ gấp 10 lần pH 4 và gấp 1,000 lần pH 6."
+      },
+      "Mốc trung tính bằng 7 chỉ đúng ở 25 °C. Ở 100 °C, $K_w\\approx5.1\\times10^{-13}$, nên nước tinh khiết có pH khoảng 6.1 mà vẫn trung tính.",
+      {
+       "type": "viz",
+       "id": "viz-ph",
+       "label": "Interactive",
+       "title": "What pH does it really have?",
+       "goal": "Phân biệt acid mạnh với acid đặc.",
+       "caption": [
+        "Chọn chất và kéo nồng độ. pH giải từ cân bằng điện tích, có tính cả H⁺ của nước. **Để ý:** ở 0.1 M, HCl có pH 1.0 còn CH₃COOH là 2.9, vì chỉ khoảng 1.3% phân tử acid acetic nhả proton. HCl loãng tới đâu cũng không vượt pH 7."
+       ],
+       "alt": "HCl 0.1 M: pH 1.00. CH₃COOH 0.1 M: pH 2.88. NH₃ 0.1 M: pH 11.12. NaOH 0.1 M: pH 13.00."
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Acid mạnh là acid đặc\"",
+       "blocks": [
+        "**Mạnh** là phân ly hoàn toàn, do bản chất chất. **Đặc** là nhiều mol trên lít, do ta pha. Acid acetic băng (17.4 M) yếu mà rất đặc. HCl 0.0001 M mạnh mà rất loãng."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Warning · Household acids and bleach",
+       "blocks": [
+        "Đừng trộn nước tẩy chlorine (NaOCl) với chất tẩy có acid: phản ứng sinh khí Cl₂. Trộn với ammonia thì sinh chloramine. Cả hai đều độc khi hít. Pha loãng acid thì **đổ acid vào nước**, từ từ; làm ngược lại, nhiệt toả ra có thể làm dung dịch sôi và bắn lên."
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Ka, pKa and buffers"},
+      {
+       "type": "formula",
+       "label": "Henderson–Hasselbalch",
+       "tex": [
+        "K_a=\\frac{[\\mathrm H^+][\\mathrm A^-]}{[\\mathrm{HA}]},\\quad \\mathrm pK_a=-\\log K_a",
+        "\\mathrm{pH}=\\mathrm pK_a+\\log\\frac{[\\mathrm A^-]}{[\\mathrm{HA}]}"
+       ],
+       "say": "pKa càng nhỏ thì acid càng mạnh. Khi [A⁻] = [HA] thì pH = pKa."
+      },
+      "**[[Buffer|Dung dịch đệm]]** gồm một acid yếu và base liên hợp của nó. Thêm acid thì base liên hợp nhận proton, thêm base thì acid yếu nhường proton, nên pH gần như không đổi. Đệm tốt trong khoảng $\\mathrm pK_a\\pm1$.",
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Blood seems to break the rule",
+       "blocks": [
+        "Máu giữ pH 7.35–7.45 nhờ cặp CO₂/HCO₃⁻, mà pKa của cặp này chỉ khoảng 6.1 ở 37 °C (6.35 ở 25 °C). Nó hoạt động được vì máu là **hệ mở**: phổi thải CO₂, thận điều chỉnh HCO₃⁻. Quy tắc ±1 dành cho hệ kín."
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Titration curves"},
+      {
+       "type": "tabs",
+       "tabs": [
+        {
+         "label": "Weak acid",
+         "blocks": [
+          {
+           "type": "data-figure",
+           "name": "chem-titration",
+           "label": "Titration curve",
+           "title": "Acetic acid with sodium hydroxide",
+           "data": {
+            "analyte": {"name": "CH3COOH", "c": 0.1, "v": 25, "pKa": 4.76},
+            "titrant": {"name": "NaOH", "c": 0.1},
+            "indicators": ["Methyl orange", "Phenolphthalein"],
+            "max": 50
+           },
+           "caption": [
+            "Kéo thể tích NaOH. **Để ý:** nửa đường tới điểm tương đương thì pH = pKₐ = 4.76. Điểm tương đương ở pH 8.7, vì lúc đó dung dịch chỉ còn CH₃COO⁻, một base yếu."
+           ],
+           "id": "fig-titration-weak"
+          }
+         ]
+        },
+        {
+         "label": "Strong acid",
+         "blocks": [
+          {
+           "type": "data-figure",
+           "name": "chem-titration",
+           "label": "Titration curve",
+           "title": "Hydrochloric acid with sodium hydroxide",
+           "data": {"analyte": {"name": "HCl", "c": 0.1, "v": 25}, "titrant": {"name": "NaOH", "c": 0.1}, "indicators": ["Methyl orange", "Phenolphthalein"], "max": 50},
+           "caption": ["**Để ý:** không có vùng đệm, điểm tương đương đúng pH 7, bước nhảy rất dốc nên nhiều chỉ thị dùng được."],
+           "id": "fig-titration-strong"
+          }
+         ]
+        }
+       ]
+      },
+      "Chọn chỉ thị theo pH của **điểm tương đương**, không phải theo pH 7. Phenolphthalein hợp với acid yếu, methyl da cam hợp khi chuẩn độ base yếu bằng acid mạnh."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-redox",
+     "title": "Redox: electrons change hands",
+     "toc": "Redox",
+     "blocks": [
+      "Acid – base là proton đổi chủ. [[Redox|Oxi hoá khử]] là **electron** đổi chủ. Cháy, gỉ sắt, pin, hô hấp, quang hợp, luyện gang đều thuộc họ này. Mẹo nhớ: {en|**OIL RIG**, oxidation is loss, reduction is gain}.",
+      {
+       "type": "table",
+       "head": ["Term", "Meaning", "Example"],
+       "rows": [
+        ["Bị oxi hoá", "Mất electron, số oxi hoá tăng", "Zn → Zn²⁺ + 2e⁻. Zn là **chất khử**."],
+        ["Bị khử", "Nhận electron, số oxi hoá giảm", "Cu²⁺ + 2e⁻ → Cu. Cu²⁺ là **chất oxi hoá**."],
+        ["[[Oxidation number|Số oxi hoá]]", "Điện tích nếu coi mọi liên kết là ion", "Công cụ kế toán, không phải điện tích thật."]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "details",
+       "summary": "Rules for oxidation numbers",
+       "blocks": [
+        {
+         "type": "ol",
+         "items": [
+          "Đơn chất: 0 (Fe, O₂, S₈).",
+          "Ion một nguyên tử: bằng điện tích (Na⁺ là +1, S²⁻ là −2).",
+          "F trong hợp chất: luôn −1.",
+          "Kim loại kiềm: +1. Kiềm thổ: +2.",
+          "H: +1, trừ hydride kim loại như NaH là −1.",
+          "O: −2, trừ peroxide như H₂O₂ là −1 và OF₂ là +2.",
+          "Tổng bằng điện tích của phân tử hay ion."
+         ]
+        },
+        "Hai quy tắc mâu thuẫn thì quy tắc đứng trước thắng. Ví dụ MnO₄⁻: bốn O cho −8, tổng là −1, nên Mn là **+7**."
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Balancing by half-reactions"},
+      {
+       "type": "stepper",
+       "id": "redox-steps",
+       "label": "Permanganate and iron(II) in acid",
+       "steps": [
+        {"title": "1 · Split", "text": "MnO₄⁻ → Mn²⁺ và Fe²⁺ → Fe³⁺."},
+        {"title": "2 · Balance O with water", "text": "MnO₄⁻ → Mn²⁺ + 4H₂O."},
+        {"title": "3 · Balance H with H⁺", "text": "MnO₄⁻ + 8H⁺ → Mn²⁺ + 4H₂O."},
+        {"title": "4 · Balance charge with electrons", "text": "MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O, và Fe²⁺ → Fe³⁺ + e⁻."},
+        {"title": "5 · Match electrons and add", "text": "Nhân nửa sau với 5 rồi cộng: **MnO₄⁻ + 8H⁺ + 5Fe²⁺ → Mn²⁺ + 4H₂O + 5Fe³⁺**. Điện tích hai vế đều là +17."}
+       ]
+      },
+      "Môi trường base: làm y hệt, xong thêm OH⁻ vào cả hai vế để biến H⁺ thành nước.",
+      {
+       "type": "data-figure",
+       "name": "chem-equation",
+       "label": "Reaction equation",
+       "title": "Try the ionic equations",
+       "data": {
+        "equations": [
+         {"name": "Permanganate and iron", "equation": "MnO4^- + H^+ + Fe^2+ -> Mn^2+ + H2O + Fe^3+"},
+         {"name": "Permanganate and oxalate", "equation": "MnO4^- + C2O4^2- + H^+ -> Mn^2+ + CO2 + H2O"},
+         {"name": "Zinc and copper ions", "equation": "Zn(s) + Cu^2+(aq) -> Zn^2+(aq) + Cu(s)"}
+        ]
+       },
+       "caption": ["**Để ý:** hàng Charge cũng phải bằng nhau, không chỉ số nguyên tử."],
+       "id": "fig-redox"
+      },
+      "Chuẩn độ bằng KMnO₄ không cần chỉ thị: MnO₄⁻ tím đậm, Mn²⁺ gần như không màu, nên giọt đầu tiên còn giữ màu hồng báo điểm cuối."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-electro",
+     "title": "Electrochemistry: redox through a wire",
+     "toc": "Electrochemistry",
+     "blocks": [
+      "Nhúng kẽm vào dung dịch CuSO₄ thì electron nhảy thẳng từ Zn sang Cu²⁺, năng lượng thành nhiệt. **Tách hai nửa ra hai cốc và nối bằng dây**, electron phải đi qua dây. Đó là pin.",
+      {
+       "type": "viz",
+       "id": "viz-cell",
+       "label": "Interactive",
+       "title": "Build a galvanic cell",
+       "goal": "Tính hiệu điện thế từ hai nửa phản ứng bất kỳ.",
+       "caption": [
+        "Chọn hai điện cực. **Để ý:** nửa có E° cao hơn luôn bị khử (cathode), nên E° của pin không bao giờ âm. Cầu muối cho ion đi qua để hai cốc giữ trung hoà điện. Giá trị ở 25 °C, nồng độ 1 M. Li, K, Ca, Na phản ứng ngay với nước, nên pin có các cực ấy chỉ tính được trên giấy, không dựng được trong nước."
+       ],
+       "alt": "Pin Daniell, Zn và Cu: E° = 0.34 − (−0.76) = 1.10 V, n = 2, ΔG° = −212 kJ/mol. Electron chạy qua dây từ Zn sang Cu.",
+       "texts": {"flow": "Electron đi theo dây từ cực {a} sang cực {c}.", "same": "Hai điện cực giống nhau nên E° của pin bằng 0, không có dòng điện."}
+      },
+      "Mẹo nhớ hai cực, đúng cho cả pin lẫn điện phân: {en|**AN OX**, anode oxidation; **RED CAT**, reduction cathode}. Dấu thì ngược nhau: anode là cực âm của pin nhưng là cực dương khi điện phân.",
+      {
+       "type": "formula",
+       "label": "Voltage and free energy",
+       "tex": ["E^\\circ_\\text{cell}=E^\\circ_\\text{cathode}-E^\\circ_\\text{anode}", "\\Delta G^\\circ=-nFE^\\circ", "E=E^\\circ-\\frac{RT}{nF}\\ln Q"],
+       "legend": [["$n$", "số electron trao đổi"], ["$F$", "96,485 C/mol"]],
+       "say": "Dòng cuối là phương trình Nernst. Pin dùng dần thì Q tăng, E tụt. Khi Q = K thì E = 0: pin cạn là hệ đã tới cân bằng."
+      },
+      {
+       "type": "compare",
+       "items": [
+        {"blocks": [{"type": "h4", "text": "Galvanic cell: reaction drives current"}, "$\\Delta G$ âm. Pin AA (Zn/MnO₂), pin lithium-ion, pin nhiên liệu hydrogen."]},
+        {
+         "blocks": [
+          {"type": "h4", "text": "Electrolysis: current drives reaction"},
+          "$\\Delta G$ dương nên phải cấp điện. Mạ kim loại, sản xuất Cl₂ và NaOH từ nước muối, sạc pin. Luyện nhôm từ Al₂O₃ dùng khoảng 3–4% điện của thế giới."
+         ]
+        }
+       ]
+      },
+      "**Gỉ sắt là một cục pin không ai muốn.** Một chỗ trên thép làm anode (Fe → Fe²⁺ + 2e⁻), chỗ khác làm cathode (O₂ + 2H₂O + 4e⁻ → 4OH⁻), nước muối nối hai chỗ. Gắn một khối kẽm hoặc magnesium vào thì khối ấy bị ăn mòn thay cho sắt. Tàu biển, đường ống, bình nóng lạnh đều dùng cách này."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-rxntypes",
+     "title": "A map of reaction types",
+     "toc": "Reaction types",
+     "blocks": [
+      "Phần lớn phản ứng vô cơ ở phổ thông thuộc năm họ dưới đây. Tạo phức là một họ riêng, xem [phức chất](#s-inorg).",
+      {
+       "type": "table",
+       "head": ["Type", "Pattern", "Example", "How to recognise it"],
+       "rows": [
+        ["Combination", "A + B → AB", "2H₂ + O₂ → 2H₂O", "Nhiều thành ít. Thường toả nhiệt, ΔS thường âm."],
+        ["Decomposition", "AB → A + B", "CaCO₃ → CaO + CO₂", "Ít thành nhiều. Thường phải nung, ΔS dương."],
+        ["Single displacement", "A + BC → AC + B", "Zn + CuSO₄ → ZnSO₄ + Cu", "Luôn là oxi hoá khử. Chỉ xảy ra nếu A đứng trước B trong [dãy hoạt động](#s-tables)."],
+        ["Double displacement", "AB + CD → AD + CB", "AgNO₃ + NaCl → AgCl↓ + NaNO₃", "Chỉ chạy khi tạo kết tủa, khí, hoặc chất điện ly yếu như nước."],
+        [
+         "Combustion",
+         "CₓHᵧ + O₂ → CO₂ + H₂O",
+         "CH₄ + 2O₂ → CO₂ + 2H₂O",
+         "Oxi hoá khử, toả nhiệt mạnh. **Thiếu oxygen thì sinh CO**, không màu, không mùi, bám hemoglobin mạnh gấp khoảng 200 lần O₂."
+        ]
+       ],
+       "variants": ["stack"]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Net ionic equations"},
+      {
+       "type": "table",
+       "head": ["Form", "AgNO₃ and NaCl"],
+       "rows": [
+        ["Molecular", "AgNO₃(aq) + NaCl(aq) → AgCl(s) + NaNO₃(aq)"],
+        ["Full ionic", "Ag⁺ + NO₃⁻ + Na⁺ + Cl⁻ → AgCl(s) + Na⁺ + NO₃⁻"],
+        {"hl": true, "cells": ["Net ionic", "**Ag⁺(aq) + Cl⁻(aq) → AgCl(s)**"]}
+       ],
+       "sheet": true,
+       "variants": ["compact"]
+      },
+      "Na⁺ và NO₃⁻ có ở cả hai vế nên bỏ đi. Dạng thu gọn cho thấy NaCl, KCl hay MgCl₂ đều cho cùng một phản ứng."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-check5",
+     "title": "Self-check: change",
+     "toc": "Self-check 5",
+     "blocks": [
+      {
+       "type": "exercise",
+       "title": "Rate, equilibrium and reactions",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "Xúc tác làm đổi điều gì?",
+         "options": ["ΔH và ΔG", "Hằng số cân bằng K", "Năng lượng hoạt hoá", "Lượng sản phẩm ở cân bằng"],
+         "correct": 2,
+         "explain": "Xúc tác mở đường có Eₐ thấp hơn, tăng tốc cả hai chiều như nhau. Hai đầu không đổi nên ΔH, ΔG, K không đổi."
+        },
+        {
+         "type": "numeric",
+         "q": "Dung dịch HCl 0.010 M có pH bao nhiêu?",
+         "answer": 2,
+         "tol": "1%",
+         "unit": "",
+         "explain": "HCl phân ly hoàn toàn: [H⁺] = 10⁻² M, pH = 2."
+        },
+        {
+         "type": "numeric",
+         "q": "Pin ghép Zn (E° = −0.76 V) với Ag (E° = +0.80 V) cho bao nhiêu volt?",
+         "answer": 1.56,
+         "tol": "1%",
+         "unit": "V",
+         "explain": "0.80 − (−0.76) = 1.56 V. Không nhân E° của Ag với 2 dù phản ứng cần 2 ion Ag⁺: E° không phụ thuộc lượng chất."
+        },
+        {
+         "type": "quiz",
+         "q": "Vì sao điểm tương đương của acid acetic với NaOH ở pH 8.7?",
+         "options": ["NaOH dư", "CH₃COO⁻ là base yếu, lấy proton của nước", "Acid acetic chưa phản ứng hết", "Nhiệt độ tăng khi trung hoà"],
+         "correct": 1,
+         "explain": "Tại điểm tương đương không còn acid hay base dư, chỉ còn CH₃COO⁻ trong nước."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p6",
+   "title": "Organic chemistry",
+   "desc": "Hoá học của carbon: vài chục nhóm chức, và một quy tắc cho hầu hết cơ chế.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-carbon",
+     "title": "Why carbon, and how to read its drawings",
+     "toc": "Carbon and structures",
+     "blocks": [
+      "Carbon có 4 electron ngoài cùng, đúng một nửa của 8. Cho đi 4 hay nhận thêm 4 đều quá tốn, nên nó **chia sẻ cả bốn**. Từ đó có ba lợi thế.",
+      {
+       "type": "ul",
+       "items": [
+        "**Bốn liên kết bền, kể cả với chính nó.** C–C là 348 kJ/mol, đủ bền cho mạch rất dài. Si–Si chỉ 222 kJ/mol và mạch silicon dễ bị nước, oxygen phá.",
+        "**Tạo được liên kết đơn, đôi, ba**, nên có mạch thẳng, nhánh, vòng.",
+        "**Đủ nhỏ** để liên kết π xen phủ tốt. Si to hơn nên hiếm khi tạo liên kết đôi bền."
+       ]
+      },
+      {
+       "type": "data-figure",
+       "name": "chem-molecule",
+       "label": "Molecule",
+       "title": "One molecule, two drawings",
+       "data": {"name": "Butan-1-ol", "smiles": "CCCCO", "formula": "CH3CH2CH2CH2OH"},
+       "caption": [
+        "Đổi giữa dạng khung và dạng Lewis. Dạng thu gọn là CH₃CH₂CH₂CH₂OH. **Để ý:** trong dạng khung, mỗi đỉnh và mỗi đầu mút là một C, H gắn vào C không vẽ, mọi nguyên tử khác phải viết ra."
+       ],
+       "id": "fig-butanol"
+      },
+      "Bỏ H mà không mất thông tin, vì C trung hoà luôn có 4 liên kết: thiếu bao nhiêu gạch là bấy nhiêu H. Các tiểu phân như [[Carbocation]] hay gốc tự do thì phải vẽ kèm điện tích hoặc chấm electron.",
+      {"type": "h3", "tocSkip": true, "text": "Reading a name"},
+      {
+       "type": "table",
+       "head": ["Piece", "Meaning"],
+       "rows": [
+        ["Số carbon", "1 **meth**, 2 **eth**, 3 **prop**, 4 **but**, 5 **pent**, 6 **hex**, 7 **hept**, 8 **oct**, 9 **non**, 10 **dec**"],
+        ["Liên kết", "**-an-** chỉ có đơn, **-en-** có đôi, **-yn-** có ba"],
+        ["Nhóm chức", "**-ol** ancol, **-al** aldehyde, **-one** ketone, **-oic acid** acid, **-oate** ester, **-amine** amine"],
+        ["Ví dụ", "2-methyl**but**an-1-**ol**: mạch 4 C, chỉ liên kết đơn, OH ở C1, nhánh CH₃ ở C2"]
+       ],
+       "sheet": true,
+       "variants": ["compact"]
+      },
+      "Đánh số sao cho **nhóm chức** có số nhỏ nhất, ưu tiên trước cả nhánh."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-groups",
+     "title": "Functional groups do the reacting",
+     "toc": "Functional groups",
+     "blocks": [
+      "Phân tử hữu cơ hành xử chủ yếu theo [[Functional group|nhóm chức]], khung carbon ảnh hưởng ít hơn. Ethanol và octan-1-ol dài ngắn khác nhau 4 lần nhưng đều phản ứng như một ancol. Khung dài chủ yếu làm đổi tính tan và nhiệt độ sôi.",
+      {
+       "type": "data-figure",
+       "name": "chem-molecule",
+       "label": "Molecule",
+       "title": "Find the functional groups",
+       "data": {
+        "molecules": [
+         {
+          "name": "Paracetamol",
+          "smiles": "CC(=O)Nc1ccc(O)cc1",
+          "groups": [
+           {"atoms": [1, 2, 3], "label": "Amide", "text": "Bền, phẳng, khó thuỷ phân."},
+           {"atoms": [8], "label": "Phenol OH", "text": "Acid yếu, tạo liên kết hydro."},
+           {"atoms": [4, 5, 6, 7, 9, 10], "label": "Arene", "text": "Vòng thơm, phản ứng thế chứ không cộng."}
+          ]
+         },
+         {
+          "name": "Aspirin",
+          "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+          "groups": [
+           {"atoms": [1, 2, 3], "label": "Ester", "text": "Thuỷ phân được. Aspirin để lâu trong chỗ ẩm có mùi giấm vì vậy."},
+           {"atoms": [10, 11, 12], "label": "Carboxylic acid", "text": "Nhường H⁺ từ nhóm OH."},
+           {"atoms": [4, 5, 6, 7, 8, 9], "label": "Arene", "text": "Vòng thơm nối hai nhóm chức."}
+          ]
+         },
+         {
+          "name": "Vanillin",
+          "smiles": "O=Cc1ccc(O)c(OC)c1",
+          "groups": [
+           {"atoms": [0, 1], "label": "Aldehyde", "text": "Dễ bị oxi hoá thành acid."},
+           {"atoms": [6], "label": "Phenol OH", "text": "Acid yếu, tạo liên kết hydro."},
+           {"atoms": [8, 9], "label": "Ether", "text": "Khá trơ."}
+          ]
+         }
+        ]
+       },
+       "caption": ["Chọn chất rồi bấm từng nhóm."],
+       "id": "fig-groups"
+      },
+      {
+       "type": "table",
+       "head": ["Group", "Structure", "Suffix", "Behaviour", "Everyday example"],
+       "rows": [
+        ["Alkane", "C–C, C–H", "-ane", "Khá trơ. Cháy, và thế gốc tự do.", "Methane, octane (xăng), nến"],
+        ["Alkene", "C=C", "-ene", "Giàu electron, dễ **cộng**", "Ethylene: làm chín trái cây, làm nhựa PE"],
+        ["Alkyne", "C≡C", "-yne", "Cộng được hai lần. H đầu mạch có tính acid rất yếu.", "Acetylene trong đèn hàn, ngọn lửa trên 3,000 °C"],
+        ["Arene", "vòng benzene", "—", "**Rất bền**, thế chứ không cộng", "Toluene, styrene"],
+        ["Alcohol", "–OH", "-ol", "Liên kết hydro, sôi cao", "Ethanol, glycerol, cholesterol"],
+        ["Ether", "C–O–C", "ether", "Khá trơ, dung môi tốt", "Diethyl ether, một trong những thuốc mê đầu tiên"],
+        ["Aldehyde", "–CHO", "-al", "Dễ bị oxi hoá thành acid", "Formaldehyde, mùi quế"],
+        ["Ketone", "C–CO–C", "-one", "Khó oxi hoá hơn aldehyde", "Acetone, fructose, testosterone"],
+        ["Carboxylic acid", "–COOH", "-oic acid", "Acid yếu, pKₐ khoảng 3–5", "Giấm, acid citric, acid lactic trong sữa chua"],
+        ["Ester", "–COO–", "-oate", "Hay có mùi trái cây, thuỷ phân được", "Ethyl acetate, chất béo, sáp"],
+        ["Amine", "–NH₂, –NHR, –NR₂", "-amine", "**Base yếu**, hay có mùi tanh", "Adrenaline, nicotine"],
+        ["Amide", "–CONH–", "-amide", "Rất bền, phẳng", "**Liên kết peptide**, nylon"],
+        ["Haloalkane", "–F, –Cl, –Br, –I", "halo-", "Cl, Br, I dễ rời đi, nên dễ thế", "CFC, PVC"],
+        ["Nitrile", "–C≡N", "-nitrile", "Đổi được thành acid hoặc amine", "Acrylonitrile (sợi tổng hợp)"],
+        ["Thiol", "–SH", "-thiol", "**Rất nặng mùi** dù lượng nhỏ", "Chất tạo mùi cho khí gas, cầu S–S trong tóc"]
+       ],
+       "sheet": true,
+       "filter": "Filter groups…",
+       "sheetStyle": "--k-sheet-max: 60vh"
+      },
+      {"type": "h3", "tocSkip": true, "text": "The oxidation ladder of carbon"},
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {"title": "Alkane", "text": "CH₄"},
+        {"title": "Alcohol", "text": "CH₃OH"},
+        {"title": "Aldehyde", "text": "HCHO"},
+        {"title": "Carboxylic acid", "text": "HCOOH"},
+        {"title": "Carbon dioxide", "text": "CO₂"}
+       ]
+      },
+      "Mỗi bước là thêm O hoặc bớt H, đi ngược lại là khử. Rượu để ngoài không khí thành giấm theo đúng thang này (nhờ vi khuẩn). Gan cũng vậy: ethanol → acetaldehyde (độc) → acid acetic. Nhiều người Đông Á có enzyme ở bước hai hoạt động yếu, acetaldehyde ứ lại và mặt đỏ lên. Ketone dừng ở giữa thang, vì carbon của nó không còn H để bớt."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-isomer",
+     "title": "Isomers: same formula, different substance",
+     "toc": "Isomers and chirality",
+     "blocks": [
+      "Công thức phân tử chỉ đếm nguyên tử, không nói chúng **nối** ra sao. Số [[Isomer|đồng phân]] tăng rất nhanh: C₄H₁₀ có 2, C₁₀H₂₂ có 75, C₃₀H₆₂ có hơn 4 tỉ.",
+      {
+       "type": "table",
+       "head": ["Type", "What differs", "Example"],
+       "rows": [
+        [{"text": "**Đồng phân cấu tạo**: khác thứ tự nối", "colspan": 3}],
+        ["Chain", "Thẳng hay nhánh", "Butane sôi ở −0.5 °C, isobutane ở −11.7 °C"],
+        ["Position", "Nhóm chức ở carbon nào", "Propan-1-ol và propan-2-ol. Loại sau là cồn sát trùng isopropyl."],
+        ["Functional group", "Nhóm chức khác hẳn", "Ethanol và dimethyl ether, cùng là C₂H₆O"],
+        [{"text": "**Đồng phân lập thể**: cùng thứ tự nối, khác hình không gian", "colspan": 3}],
+        ["Cis / trans (Z / E)", "Hai phía của liên kết đôi", "Acid oleic (*cis*, lỏng) và acid elaidic (*trans*, rắn). Chất béo *trans* làm tăng nguy cơ tim mạch."],
+        ["Enantiomers", "Là ảnh gương, không chồng khít", "L-alanine và D-alanine"],
+        ["Diastereomers", "Khác nhau ở một số tâm, không phải tất cả", "Glucose và galactose, chỉ khác hướng một nhóm OH"]
+       ]
+      },
+      {
+       "type": "data-figure",
+       "name": "chem-molecule",
+       "label": "Molecule",
+       "title": "Compare isomers",
+       "data": {
+        "molecules": [
+         {"name": "Butane", "smiles": "CCCC"},
+         {"name": "Isobutane", "smiles": "CC(C)C"},
+         {"name": "Ethanol", "smiles": "CCO", "view": "lewis"},
+         {"name": "Dimethyl ether", "smiles": "COC", "view": "lewis"},
+         {"name": "cis-But-2-ene", "smiles": "C/C=C\\C"},
+         {"name": "trans-But-2-ene", "smiles": "C/C=C/C"}
+        ]
+       },
+       "caption": ["Đi qua từng cặp: cùng công thức phân tử, khác cách nối hoặc khác hướng."],
+       "id": "fig-isomers"
+      },
+      {"type": "h3", "tocSkip": true, "text": "Chirality: left-handed and right-handed molecules"},
+      "Carbon gắn **bốn nhóm khác nhau** gọi là [[Stereocentre|tâm bất đối]]. Phân tử có một tâm như vậy tồn tại ở hai dạng là ảnh gương, không chồng khít, như hai bàn tay. Hai dạng có cùng nhiệt độ sôi, cùng độ tan trong dung môi thường. Chúng khác nhau ở hướng làm quay ánh sáng phân cực, và ở **cách khớp với các phân tử bất đối khác**. Cơ thể gồm toàn phân tử như vậy.",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "data-figure",
+           "name": "chem-molecule",
+           "label": "Molecule",
+           "title": "L-alanine",
+           "data": {"name": "L-Alanine", "smiles": "C[C@@H](C(=O)O)N"},
+           "caption": ["Dạng có trong protein."],
+           "id": "fig-l-alanine"
+          }
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "data-figure",
+           "name": "chem-molecule",
+           "label": "Molecule",
+           "title": "D-alanine",
+           "data": {"name": "D-Alanine", "smiles": "C[C@H](C(=O)O)N"},
+           "caption": ["Ảnh gương. Có trong thành tế bào vi khuẩn."],
+           "id": "fig-d-alanine"
+          }
+         ]
+        }
+       ]
+      },
+      "Nét nêm đậm là liên kết hướng về phía người xem, nét gạch là hướng ra sau. Protein của cơ thể gần như chỉ dùng amino acid dạng L.",
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Thalidomide, told carefully",
+       "blocks": [
+        "Thuốc này bán từ 1957 tới 1961, dùng cho cả phụ nữ mang thai bị nghén, ở dạng trộn đều hai đối quang. Hơn 10,000 trẻ sinh ra bị dị tật nặng. Tác hại gắn với dạng S.",
+        "Tách riêng dạng R cũng **không cứu được**, vì trong cơ thể hai dạng tự chuyển thành nhau. Bài học là phải thử từng đối quang và kiểm tra chúng có chuyển hoá lẫn nhau không. Năm 1992 FDA ban hành hướng dẫn theo tinh thần đó cho thuốc bất đối."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-mech",
+     "title": "Mechanisms: from electron-rich to electron-poor",
+     "toc": "Mechanisms and arrows",
+     "blocks": [
+      "Hàng nghìn phản ứng hữu cơ có chung một khuôn: **chỗ giàu electron tấn công chỗ nghèo electron**. Tìm hai chỗ ấy, vẽ mũi tên từ giàu sang nghèo.",
+      {
+       "type": "table",
+       "head": ["Role", "What it is", "How to spot it"],
+       "rows": [
+        ["[[Nucleophile]]", "Giàu electron, đi tấn công", "Có cặp electron riêng (OH⁻, NH₃, H₂O), điện tích âm, hoặc liên kết π. Là base Lewis."],
+        [
+         "[[Electrophile]]",
+         "Nghèo electron, bị tấn công",
+         "Điện tích dương (H⁺, carbocation), δ+ do nguyên tử âm điện hút (C của C=O, C–Br), hoặc thiếu octet (BF₃). Là acid Lewis."
+        ],
+        [
+         "[[Leaving group]]",
+         "Phần rời đi, mang theo cặp electron",
+         "Rời tốt nếu là **base yếu**: I⁻ > Br⁻ > Cl⁻ ≫ F⁻, OH⁻. Vì OH⁻ rời kém, ancol phải nhận proton thành –OH₂⁺ trước."
+        ]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "defs",
+       "items": [
+        ["Mũi tên hai ngạnh ↷", "**Hai** electron di chuyển. Dùng cho phản ứng ion."],
+        ["Mũi tên một ngạnh", "**Một** electron. Dùng cho gốc tự do."],
+        ["Quy tắc", "Mũi tên đi từ chỗ **có** electron (cặp riêng hay liên kết) tới chỗ **thiếu**. Không bao giờ xuất phát từ điện tích dương."]
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Three effects that steer a reaction"},
+      {
+       "type": "ul",
+       "items": [
+        "**[[Inductive effect|Cảm ứng]]**: nhóm âm điện hút electron dọc liên kết σ, nhóm alkyl đẩy. Acid trifluoroacetic (pKₐ 0.23) mạnh hơn acid acetic (4.76) khoảng 34,000 lần, vì ba F làm anion bền hơn.",
+        "**Cộng hưởng**: điện tích trải ra nhiều nguyên tử thì bền hơn. Carboxylate chia điện tích âm cho hai O, alkoxide thì dồn vào một O. Vì vậy acid carboxylic mạnh hơn ancol rất nhiều.",
+        "**[[Steric hindrance|Cản trở không gian]]**: nhóm cồng kềnh chặn đường tấn công. Đây là điều phân biệt SN1 và SN2."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-subst",
+     "title": "SN1, SN2, E1, E2: one substrate, four outcomes",
+     "toc": "Substitution and elimination",
+     "blocks": [
+      "Bốn cơ chế khác nhau ở hai câu hỏi: **một bước hay hai bước**, và tác nhân **tấn công carbon** (thế) hay **lấy proton** (tách).",
+      {
+       "type": "viz",
+       "id": "viz-mechanism",
+       "label": "Interactive",
+       "title": "Which mechanism wins?",
+       "goal": "Thấy điều kiện chọn cơ chế, không chỉ chất đầu.",
+       "caption": [
+        "Chọn bậc carbon, tác nhân, dung môi, nhiệt độ. **Để ý:** giữ bậc 2 rồi đổi tác nhân, sản phẩm chính đổi theo. Đây là quy tắc thực hành cho dẫn xuất bromide và iodide, không phải phép tính tốc độ."
+       ],
+       "alt": "Bậc 1 thường SN2, trừ khi base cồng kềnh thì E2. Bậc 3 không SN2: base mạnh cho E2, tác nhân yếu trong dung môi có proton cho SN1 kèm E1. Bậc 2 tuỳ tác nhân.",
+       "texts": {
+        "SN2": "Nucleophile vào từ phía sau, nhóm rời đi ra cùng lúc. Cấu hình bị lật.",
+        "SN1": "Nhóm rời đi trước, để lại carbocation phẳng. Nucleophile vào được từ cả hai mặt, nên sản phẩm phần lớn racemic.",
+        "E2": "Base lấy proton cùng lúc nhóm rời đi ra, tạo liên kết đôi.",
+        "E1": "Cùng carbocation với SN1, nhưng mất proton thành alkene. Đun nóng làm phần này tăng.",
+        "none": "Tác nhân yếu mà không có cách tạo cation: gần như không phản ứng.",
+        "hofmann": "Base cồng kềnh khó vào phía trong, nên hay cho alkene ít nhóm thế hơn (Hofmann).",
+        "slow": "Phản ứng chậm trong dung môi này."
+       }
+      },
+      {
+       "type": "table",
+       "head": ["Mechanism", "Steps", "Rate law", "Favoured by", "Signature"],
+       "rows": [
+        [
+         "SN2",
+         "1",
+         "$k[RX][Nu]$",
+         "Bậc 1, nucleophile mạnh, dung môi phân cực không proton (acetone, DMSO)",
+         "**Lật cấu hình**, như ô lộn ngược trong gió. Nhãn R/S thường đổi theo, nhưng không phải luôn luôn."
+        ],
+        ["SN1", "2", "$k[RX]$", "Bậc 3, nucleophile yếu, dung môi có proton (nước, ancol)", "**Racemic hoá** gần hết"],
+        [
+         "E2",
+         "1",
+         "$k[RX][B]$",
+         "Base mạnh, nhiệt độ cao",
+         "H và nhóm rời phải nằm ngược phía. Thường cho alkene nhiều nhóm thế nhất (Zaitsev), trừ khi base cồng kềnh."
+        ],
+        ["E1", "2", "$k[RX]$", "Bậc 3, base yếu, nhiệt độ cao", "Luôn đi kèm SN1"]
+       ],
+       "variants": ["stack"]
+      },
+      "**Bậc carbon kéo hai chiều.** SN2 cần chỗ trống phía sau, nên càng nhiều nhóm thế càng khó. SN1 cần carbocation bền, nên càng nhiều nhóm alkyl càng dễ: bromide bậc 3 thuỷ phân nhanh hơn bậc 1 cỡ một triệu lần.",
+      "**SN1 và E1 luôn đi đôi**, vì cùng bước chậm tạo carbocation. Muốn nhiều sản phẩm tách thì đun nóng: tách tạo thêm phân tử nên ΔS dương."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-carbonyl",
+     "title": "Carbonyls and aromatic rings",
+     "toc": "Carbonyls and aromatics",
+     "blocks": [
+      "Nhóm **C=O** có trong aldehyde, ketone, acid, ester, amide, tức trong đường, chất béo, protein và phần lớn thuốc. O hút electron nên carbon mang δ+, sẵn sàng cho nucleophile tấn công.",
+      {
+       "type": "table",
+       "head": ["Family", "What happens", "Why"],
+       "rows": [
+        ["Aldehyde, ketone", "**Cộng** nucleophile, rồi O⁻ nhận H⁺", "Không có nhóm rời tốt, nên nucleophile ở lại"],
+        ["Acid, ester, amide", "**Cộng rồi tách** (thế acyl)", "Có nhóm rời: –OH, –OR, –NR₂"]
+       ],
+       "variants": ["stack"]
+      },
+      "Độ hoạt động giảm dần: acyl chloride > anhydride > aldehyde > ketone > ester > amide. Amide bền nhất, nên sự sống dùng nó để nối protein: ở nhiệt độ cơ thể nó gần như không tự thuỷ phân, phải có enzyme.",
+      {
+       "type": "table",
+       "head": ["Reaction", "In short", "Where it is used"],
+       "rows": [
+        [
+         "Fischer esterification",
+         "RCOOH + R'OH ⇌ RCOOR' + H₂O",
+         "Cần acid xúc tác và thuận nghịch, nên phải rút nước ra. Làm hương liệu. Aspirin không đi đường này: OH của nó là phenol, phải dùng anhydride acetic."
+        ],
+        ["Saponification", "RCOOR' + NaOH → RCOONa + R'OH", "Chất béo + NaOH → **xà phòng** + glycerol"],
+        ["Amide formation", "RCOOH + R'NH₂ → RCONHR' + H₂O", "Peptide, nylon-6,6"],
+        ["Reduction", "C=O → CH–OH", "NaBH₄ khử aldehyde, ketone. LiAlH₄ mạnh hơn, khử cả ester và acid."],
+        ["Grignard addition", "RMgBr + C=O → C–R", "Tạo **liên kết C–C**, nối dài mạch carbon"],
+        [
+         "Aldol condensation",
+         "2 C=O → β-hydroxy carbonyl → C=C–C=O",
+         "Nối hai phân tử carbonyl. Trong đường phân, enzyme aldolase chạy phản ứng này theo chiều ngược để cắt fructose-1,6-bisphosphate."
+        ]
+       ],
+       "variants": ["stack"]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Why benzene is not three alkenes"},
+      "Trên giấy, benzene có ba liên kết đôi xen kẽ, đáng lẽ phải cộng bromine dễ như alkene. Thực tế thì không. Sáu electron π **trải đều quanh vòng**, làm phân tử bền thêm khoảng 150 kJ/mol. Cộng thì mất phần bền ấy, nên benzene chọn **thế H** để giữ vòng.",
+      {
+       "type": "formula",
+       "label": "Hückel's rule",
+       "tex": "4n+2\\ \\pi\\ \\text{electrons}",
+       "say": "Vòng phẳng, liên hợp kín, có 4n + 2 electron π thì thơm. Benzene có 6 (n = 1), naphthalene 10 (n = 2). Vòng 4n electron như cyclobutadiene thì kém bền hẳn."
+      },
+      {
+       "type": "data-figure",
+       "name": "chem-molecule",
+       "label": "Molecule",
+       "title": "Aromatic rings",
+       "data": {
+        "molecules": [
+         {"name": "Benzene", "smiles": "c1ccccc1"},
+         {"name": "Naphthalene", "smiles": "c1ccc2ccccc2c1"},
+         {"name": "Pyridine", "smiles": "c1ccncc1"},
+         {"name": "Pyrrole", "smiles": "c1cc[nH]c1"}
+        ]
+       },
+       "caption": ["Pyridine góp 1 electron của N vào vòng. Pyrrole góp cả cặp riêng của N. Cả hai đều có 6 electron π."],
+       "id": "fig-aromatics"
+      },
+      {
+       "type": "details",
+       "summary": "Electrophilic aromatic substitution",
+       "deep": true,
+       "blocks": [
+        "Các phản ứng thế hay gặp: nitro hoá (HNO₃/H₂SO₄), halogen hoá (Br₂/FeBr₃), sulfo hoá (SO₃), Friedel–Crafts (AlCl₃). Nhóm có sẵn trên vòng quyết định nhóm mới vào đâu.",
+        {
+         "type": "table",
+         "head": ["Group already on the ring", "New group goes to", "Speed"],
+         "rows": [
+          ["Đẩy electron: –OH, –NH₂, –CH₃", "**ortho, para**", "nhanh hơn benzene"],
+          ["Hút electron: –NO₂, –COOH, –CN", "**meta**", "chậm hơn"],
+          ["Halogen: –Cl, –Br", "**ortho, para**", "chậm hơn (ngoại lệ hay bị quên)"]
+         ],
+         "variants": ["stack"]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-polymer",
+     "title": "Polymers: repeat one unit thousands of times",
+     "toc": "Polymers",
+     "blocks": [
+      "Ethylene là khí. Nối vài nghìn phân tử lại thì được **polyethylene**, vật liệu rắn làm túi và chai. Không có nhóm chức nào mới. Mạch dài làm lực London cộng dồn tới mức đủ giữ cả khối rắn. Loại mạch cực dài còn dùng làm khớp háng nhân tạo và áo chống đạn.",
+      {
+       "type": "table",
+       "head": ["Route", "How", "By-product", "Examples"],
+       "rows": [
+        ["Addition", "Liên kết đôi mở ra và nối nhau", "Không có", "PE, PP, PVC, PS, PTFE (chảo chống dính)"],
+        ["Condensation", "Hai nhóm chức phản ứng, loại ra phân tử nhỏ", "Nước hoặc HCl", "Nylon (amide), PET (ester). Protein và DNA cũng nối theo kiểu loại nước."]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {"type": "h4", "text": "Thermoplastic: melts again"},
+          "Các mạch rời nhau, chỉ dính bằng lực giữa phân tử. Đun thì trượt và chảy, nên đúc lại được. PE, PP, PET, PS."
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "Thermoset: shaped once"},
+          "Các mạch nối chéo bằng liên kết cộng hoá trị thành một mạng. Đun thì phân huỷ chứ không chảy. Bakelite, epoxy, cao su lưu hoá."
+         ]
+        }
+       ]
+      },
+      "**Vì sao nhựa lâu phân huỷ?** Oxi hoá polyethylene thành CO₂ và nước có $\\Delta G$ rất âm, tức là được phép. Nhưng mạch chỉ có C–C và C–H, không có chỗ cho enzyme bám, và vật liệu này mới có từ thập niên 1930. Vài loài vi khuẩn và ấu trùng được báo cáo là phá được PE, nhưng rất chậm. PET có liên kết ester nên dễ hơn: năm 2016 người ta tìm thấy vi khuẩn *Ideonella sakaiensis* cắt được liên kết đó. Đây là ví dụ rõ về khoảng cách giữa **được phép** và **xảy ra**."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-check6",
+     "title": "Self-check: organic",
+     "toc": "Self-check 6",
+     "blocks": [
+      {
+       "type": "exercise",
+       "title": "Organic chemistry",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "Trong OH⁻ + CH₃Br → CH₃OH + Br⁻, đâu là electrophile?",
+         "options": ["OH⁻", "Carbon của CH₃Br", "Br⁻", "H của CH₃"],
+         "correct": 1,
+         "explain": "Br hút electron nên carbon mang δ+. OH⁻ là nucleophile, Br⁻ là nhóm rời."
+        },
+        {
+         "type": "numeric",
+         "q": "C₅H₁₂ có bao nhiêu đồng phân cấu tạo?",
+         "answer": 3,
+         "tol": "1%",
+         "unit": "",
+         "explain": "Pentane, 2-methylbutane, 2,2-dimethylpropane. Đặt nhánh CH₃ ở đầu kia của butane vẫn là 2-methylbutane."
+        },
+        {
+         "type": "quiz",
+         "q": "2-bromo-2-methylpropane trong nước ấm nhẹ. Cơ chế chính?",
+         "options": ["SN2", "SN1, kèm một ít E1", "E2", "Không phản ứng"],
+         "correct": 1,
+         "explain": "Bậc 3 nên không SN2. Nước là nucleophile và base yếu, lại là dung môi có proton: tạo carbocation, rồi chủ yếu bị thế."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p7",
+   "title": "Applied chemistry",
+   "desc": "Không có nguyên lý mới: cùng những ý trên, trong tế bào, đá quý, lò phản ứng và nhà máy.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-bio",
+     "title": "Biochemistry: four families of molecules",
+     "toc": "Biochemistry",
+     "blocks": [
+      "Sinh hoá có hàng nghìn tên, nhưng gọn lại thành **bốn họ phân tử lớn**.",
+      {
+       "type": "table",
+       "head": ["Family", "Building block", "Linkage", "What to notice"],
+       "rows": [
+        [
+         "Carbohydrates",
+         "Glucose, fructose…",
+         "Glycoside",
+         "Tinh bột và cellulose đều là polymer của glucose. Khác nhau ở hướng liên kết (α hay β), nên người tiêu hoá được cơm mà không tiêu hoá được giấy."
+        ],
+        ["Lipids", "Acid béo + glycerol", "Ester", "**Không phải polymer**, tụ lại nhờ hiệu ứng kỵ nước. Mạch no thẳng thì rắn, mạch *cis* gấp khúc thì lỏng."],
+        [
+         "Proteins",
+         "20 amino acid",
+         "Peptide (amide)",
+         "Chuỗi cuộn thành hình 3D, và **hình quyết định chức năng**. Đun nóng làm mất hình, nên trứng luộc không lỏng lại."
+        ],
+        ["Nucleic acids", "4 nucleotide", "Phosphodiester", "Hai mạch DNA bám nhau bằng liên kết hydro: A–T có 2, G–C có 3, nên vùng nhiều G–C khó tách hơn."]
+       ],
+       "variants": ["stack"]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Enzymes are catalysts, nothing more"},
+      "[[Enzyme]] (hầu hết là protein) làm đúng việc của [xúc tác](#s-kinetics): hạ $E_a$ bằng cách giữ chất phản ứng đúng hướng và làm bền trạng thái chuyển tiếp. Mức tăng tốc có thể rất lớn. Orotidine decarboxylase rút một phản ứng có thời gian bán phản ứng 78 triệu năm xuống còn 18 mili giây, nhanh gấp khoảng $10^{17}$ lần.",
+      "Enzyme **không** đổi $\\Delta G$, **không** dời cân bằng, và tăng tốc cả hai chiều như nhau.",
+      {
+       "type": "table",
+       "head": ["Energy budget of a cell", "ΔG°′ (kJ/mol)"],
+       "rows": [
+        ["Thuỷ phân 1 ATP", "−30.5"],
+        ["Oxi hoá hoàn toàn 1 glucose", "≈ −2,870"],
+        ["Thu được khoảng 30–32 ATP", "32 × 30.5 = 976"],
+        {"hl": true, "cells": ["Hiệu suất ở điều kiện chuẩn", "976 / 2,870 ≈ **34%**"]}
+       ],
+       "sheet": true,
+       "variants": ["compact"],
+       "caption": "Phần còn lại thành nhiệt, và giữ ấm cơ thể."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-inorg",
+     "title": "Transition metals and colour",
+     "toc": "Transition metals",
+     "blocks": [
+      "Ở ion kim loại tự do, năm orbital d cùng mức năng lượng. Khi các [[Ligand|phối tử]] vây quanh, chúng đẩy các orbital d không đều và **tách thành hai mức**. Khoảng cách Δ thường rơi vào vùng ánh sáng nhìn thấy, nên electron nhảy mức bằng cách hấp thụ một màu. Mắt thấy phần màu còn lại.",
+      {
+       "type": "formula",
+       "label": "Photon energy",
+       "tex": "E=\\frac{hc}{\\lambda}",
+       "legend": [["Δ lớn", "hấp thụ bước sóng ngắn (tím, lam), mắt thấy vàng, cam"], ["Δ nhỏ", "hấp thụ bước sóng dài (đỏ), mắt thấy lam, lục"]],
+       "say": "Phối tử làm Δ tăng dần: I⁻ < Br⁻ < Cl⁻ < F⁻ < H₂O < NH₃ < CN⁻ < CO."
+      },
+      "Đổi phối tử là đổi màu: [Cu(H₂O)₆]²⁺ xanh nhạt, thêm NH₃ thì thành xanh lam đậm.",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {"type": "h4", "text": "Why ruby is red and emerald green"},
+          "Cả hai đều có màu nhờ một ít **Cr³⁺**. Ruby là nhôm oxide, emerald là beryl. Hai mạng tinh thể cho Δ khác nhau, nên cùng một ion mà hai màu."
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "Why carbon monoxide kills"},
+          "Hemoglobin chở O₂ bằng **Fe²⁺** trong vòng heme. CO bám vào đó mạnh gấp khoảng 200 lần và lâu nhả, nên máu hết chỗ chở oxygen."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Máu đỏ, lá xanh là do ion kim loại\"",
+       "blocks": [
+        "Mg²⁺ trong diệp lục không có electron d nào, nên không thể tách mức d. Màu của heme và diệp lục đến chủ yếu từ **hệ π liên hợp của vòng lớn**, ion ở giữa chỉ chỉnh sắc. Kiểu hấp thụ này mạnh hơn tách mức d nhiều, nên lá và máu đậm màu hơn dung dịch muối kim loại."
+       ]
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Nhiều mức oxi hoá.** Orbital 4s và 3d gần mức nhau, nên electron ra từng cái một. Mn có từ +2 tới +7, mỗi mức một màu.",
+        "**Xúc tác.** Fe cho Haber, Pt, Pd, Rh cho khí thải xe, Ni cho hydrogen hoá dầu ăn, V₂O₅ cho acid sulfuric.",
+        "**Hình học.** Số phối trí thường là 6 (bát diện) hoặc 4. Cisplatin, thuốc chống ung thư, là phức vuông phẳng của Pt. Đồng phân trans gần như không có tác dụng."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-nuclear",
+     "title": "Nuclear chemistry",
+     "toc": "Nuclear chemistry",
+     "blocks": [
+      "Tới đây hạt nhân luôn được coi là không đổi. Khi hạt nhân đổi, **nguyên tố đổi danh tính**, và năng lượng lớn hơn phản ứng hoá học khoảng **một triệu lần**. Lực hạt nhân mạnh hơn lực điện từ cỡ trăm lần, và hạt nhân bó trong vùng nhỏ hơn nguyên tử cỡ vài chục nghìn lần.",
+      {
+       "type": "table",
+       "head": ["Decay", "Emits", "Nucleus", "Penetration, and an example"],
+       "rows": [
+        ["Alpha (α)", "⁴₂He", "Z − 2, A − 4", "Tờ giấy chặn được, nhưng rất hại nếu hít hoặc nuốt. Radon, ²³⁸U."],
+        ["Beta minus (β⁻)", "electron", "Z + 1", "Vài mm nhôm. ¹⁴C định tuổi, ¹³¹I chữa tuyến giáp."],
+        ["Beta plus (β⁺)", "positron", "Z − 1", "Positron gặp electron thì thành hai tia gamma: nguyên lý máy chụp PET."],
+        ["Gamma (γ)", "photon", "không đổi", "Cần chì dày hoặc bê tông. Tiệt trùng dụng cụ, xạ trị."]
+       ],
+       "variants": ["stack"]
+      },
+      {
+       "type": "formula",
+       "label": "Radioactive decay",
+       "tex": "N=N_0\\left(\\tfrac12\\right)^{t/t_{1/2}}",
+       "legend": [["¹³¹I", "8.0 ngày"], ["¹⁴C", "5,730 năm, định tuổi tới khoảng 50,000 năm"], ["²³⁹Pu", "24,100 năm"], ["²³⁵U", "704 triệu năm"]],
+       "say": "Luôn là bậc 1. Chu kỳ bán rã gần như không phụ thuộc nhiệt độ, áp suất hay hợp chất."
+      },
+      "Khối lượng \"hụt\" khi hạt nhân hình thành chính là năng lượng liên kết, theo $E=mc^2$. Phân hạch 1 g ²³⁵U toả khoảng $8\\times10^{7}$ kJ, bằng đốt gần 3 tấn than.",
+      {
+       "type": "chart",
+       "chart": "line",
+       "title": "Binding energy per nucleon",
+       "columns": ["Mass number", "Energy"],
+       "rows": [
+        [2, 1.112],
+        [3, 2.573],
+        [4, 7.074],
+        [6, 5.332],
+        [9, 6.463],
+        [12, 7.68],
+        [16, 7.976],
+        [20, 8.032],
+        [28, 8.448],
+        [40, 8.551],
+        [56, 8.79],
+        [62, 8.795],
+        [84, 8.717],
+        [120, 8.505],
+        [138, 8.393],
+        [208, 7.867],
+        [235, 7.591],
+        [238, 7.57]
+       ],
+       "caption": "Đỉnh nằm quanh sắt và nickel (A ≈ 56–62). Hạt nhân nhẹ ghép lại thì leo lên đỉnh, hạt nhân nặng tách ra cũng leo lên đỉnh. Vì vậy **nhiệt hạch và phân hạch đều toả năng lượng**. Các điểm: từ ²H tới ²³⁸U, theo bảng khối lượng nguyên tử AME.",
+       "unit": "MeV",
+       "xLabel": "Mass number A",
+       "id": "fig-binding"
+      },
+      "Sao tổng hợp nguyên tố bằng nhiệt hạch tới quanh sắt, vì quá đó ghép thêm không còn toả năng lượng. Nguyên tố nặng hơn sinh ra ở nơi khác: trong sao già (quá trình s), trong siêu tân tinh và va chạm sao neutron."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-analytic",
+     "title": "Analysis and spectroscopy",
+     "toc": "Analysis and spectroscopy",
+     "blocks": [
+      "Các phép đo phổ có chung một ý: **chiếu năng lượng vào mẫu và xem nó hấp thụ mức nào**. Mỗi liên kết hấp thụ ở mức riêng, nên phổ giống dấu vân tay. Khối phổ thì khác: nó cân các ion.",
+      {
+       "type": "table",
+       "head": ["Technique", "Measures", "Question it answers", "Reading it"],
+       "rows": [
+        [
+         "IR",
+         "Dao động của liên kết",
+         "Có nhóm chức nào?",
+         "Đỉnh mạnh quanh 1,700 cm⁻¹: có C=O. Dải rộng 3,200–3,550 cm⁻¹: O–H của ancol. Dải rất rộng 2,500–3,300 cm⁻¹: O–H của acid."
+        ],
+        [
+         "NMR",
+         "Môi trường của ¹H, ¹³C",
+         "Bộ khung nối thế nào?",
+         "Số tín hiệu là số loại H, diện tích là số H mỗi loại, tách vạch cho biết số H ở carbon bên cạnh. Cùng nguyên lý với máy MRI."
+        ],
+        ["MS", "Tỉ số khối lượng / điện tích", "Phân tử nặng bao nhiêu?", "Khối lượng đo tới 4 chữ số thập phân thu hẹp còn vài công thức. Mảnh vỡ gợi ý cấu trúc."],
+        ["UV-Vis", "Electron nhảy mức", "Có hệ liên hợp không? Nồng độ bao nhiêu?", "Định luật Beer–Lambert: $A=\\varepsilon\\,l\\,c$, độ hấp thụ tỉ lệ với nồng độ."]
+       ],
+       "variants": ["stack"]
+      },
+      "**Sắc ký** trả lời câu khác: làm sao **tách** các chất. Có một pha tĩnh và một pha động; chất nào bám pha tĩnh chặt hơn thì đi chậm hơn. TLC để kiểm tra nhanh, GC cho chất dễ bay hơi (như cồn trong máu), HPLC cho chất khó bay hơi (kiểm nghiệm thuốc, doping)."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-industry",
+     "title": "Industry and the environment",
+     "toc": "Industry and environment",
+     "blocks": [
+      {
+       "type": "table",
+       "head": ["Process", "Reaction", "Conditions", "Why these conditions"],
+       "rows": [
+        [
+         "Haber–Bosch",
+         "N₂ + 3H₂ ⇌ 2NH₃",
+         "400–500 °C, 150–250 bar, Fe",
+         "Thoả hiệp giữa [cân bằng](#s-equil) và tốc độ. Phân đạm từ đây nuôi khoảng một nửa dân số thế giới, và tốn 1–2% năng lượng toàn cầu."
+        ],
+        ["Contact process", "2SO₂ + O₂ ⇌ 2SO₃", "450 °C, 1–2 bar, V₂O₅", "K đã lớn nên không cần áp suất cao. H₂SO₄ là một trong những hoá chất sản xuất nhiều nhất."],
+        ["Chlor-alkali", "2NaCl + 2H₂O → Cl₂ + H₂ + 2NaOH", "Điện phân có màng ngăn", "Một quy trình, ba sản phẩm có ích. Cl₂ khử trùng nước, cứu rất nhiều mạng người."],
+        [
+         "Refining, cracking",
+         "Alkane dài → alkane ngắn + alkene",
+         "Chưng cất, rồi nhiệt hoặc xúc tác",
+         "Tách theo nhiệt độ sôi ([lực London](#s-imf)). Cracking bẻ phần nặng thành xăng và ethylene."
+        ]
+       ],
+       "variants": ["stack"]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Three environmental problems"},
+      {
+       "type": "ul",
+       "items": [
+        "**Mưa acid.** SO₂ và NOₓ gặp nước thành H₂SO₄ và HNO₃, kéo pH mưa từ khoảng 5.6 (tự nhiên, do CO₂) xuống 4 hoặc thấp hơn. Khử lưu huỳnh trong khói và bộ xúc tác trên xe đã đảo ngược xu hướng ở nhiều nước.",
+        "**Tầng ozone.** CFC bền tới mức lên được tầng bình lưu. Ở đó tia UV tách ra nguyên tử Cl, mỗi nguyên tử có thể phá tới khoảng 100,000 phân tử O₃ vì được tái sinh sau mỗi vòng, tức là một xúc tác. Nghị định thư Montreal (1987) loại bỏ dần CFC, và tầng ozone đang hồi phục.",
+        "**Hiệu ứng nhà kính.** CO₂ hấp thụ hồng ngoại mà Trái Đất phát ra. John Tyndall đã đo tính chất này trong phòng thí nghiệm từ 1859. Phần còn tranh luận là nhiệt độ tăng bao nhiêu khi CO₂ gấp đôi, không phải cơ chế hấp thụ."
+       ]
+      },
+      "Mười hai nguyên tắc **hoá học xanh** (Anastas và Warner, 1998) gọn lại thành ba ý: tránh tạo chất thải thay vì xử lý nó; tính hiệu suất theo nguyên tử; dùng xúc tác thay cho dùng dư tác nhân."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-check7",
+     "title": "Self-check: applications",
+     "toc": "Self-check 7",
+     "blocks": [
+      {
+       "type": "exercise",
+       "title": "Applied chemistry",
+       "blocks": [
+        {
+         "type": "numeric",
+         "q": "Một mẫu gỗ còn 25% lượng ¹⁴C ban đầu. Mẫu bao nhiêu năm tuổi?",
+         "answer": 11460,
+         "tol": "2%",
+         "unit": "năm",
+         "explain": "25% là hai lần chia đôi: 2 × 5,730 = 11,460 năm."
+        },
+        {
+         "type": "quiz",
+         "q": "Vì sao cả phân hạch uranium và nhiệt hạch hydrogen đều toả năng lượng?",
+         "options": ["Vì cả hai đều phá liên kết hoá học", "Vì cả hai đều đưa hạt nhân về gần đỉnh năng lượng liên kết quanh sắt", "Vì khối lượng tăng lên", "Vì nhiệt độ cao"],
+         "correct": 1,
+         "explain": "Năng lượng liên kết trên mỗi nucleon cao nhất quanh sắt và nickel. Đi về phía đó từ bên nào cũng toả năng lượng, và khối lượng giảm chứ không tăng."
+        },
+        {
+         "type": "quiz",
+         "q": "Phổ IR có đỉnh mạnh ở 1,715 cm⁻¹ và không có dải rộng nào trên 2,500 cm⁻¹. Chất nào hợp nhất?",
+         "options": ["Ethanol", "Acetone", "Acid acetic", "Hexane"],
+         "correct": 1,
+         "explain": "1,715 cm⁻¹ là C=O. Không có dải O–H nên loại ethanol và acid acetic. Hexane không có C=O."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "ref",
+   "title": "Reference and study path",
+   "desc": "Để mở ra khi cần: công thức, bảng tra, và lộ trình học.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-sheet",
+     "title": "Formula and constant sheet",
+     "toc": "Formula sheet",
+     "blocks": [
+      {
+       "type": "table",
+       "head": ["Constant", "Value"],
+       "rows": [
+        ["$N_A$", "6.022 × 10²³ /mol"],
+        ["$R$", "8.314 J/(mol·K) = 0.08206 L·atm/(mol·K)"],
+        ["$F$", "96,485 C/mol"],
+        ["$k_B$", "1.381 × 10⁻²³ J/K"],
+        ["$h$, $c$", "6.626 × 10⁻³⁴ J·s, 2.998 × 10⁸ m/s"],
+        ["$K_w$ (25 °C)", "1.0 × 10⁻¹⁴"],
+        ["$c$ của nước", "4.18 J/(g·K)"],
+        ["Áp suất", "1 atm = 101.325 kPa = 760 mmHg"],
+        ["0 °C", "273.15 K"]
+       ],
+       "sheet": true,
+       "variants": ["compact"]
+      },
+      {
+       "type": "formula",
+       "label": "Amounts",
+       "tex": [
+        "n=\\frac mM=\\frac{N}{N_A}",
+        "PV=nRT,\\quad P_i=x_iP",
+        "C=\\frac nV,\\quad b=\\frac{n}{m_\\text{solvent}}",
+        "\\Delta T_b=iK_bb,\\quad \\Delta T_f=iK_fb,\\quad \\Pi=iMRT"
+       ]
+      },
+      {
+       "type": "formula",
+       "label": "Energy",
+       "tex": [
+        "q=mc\\,\\Delta T",
+        "\\Delta H^\\circ=\\sum\\Delta H^\\circ_f(\\text{products})-\\sum\\Delta H^\\circ_f(\\text{reactants})",
+        "\\Delta S^\\circ=\\sum S^\\circ(\\text{products})-\\sum S^\\circ(\\text{reactants})",
+        "\\Delta G=\\Delta H-T\\Delta S",
+        "\\Delta G^\\circ=-RT\\ln K=-nFE^\\circ",
+        "T_\\text{switch}=\\Delta H/\\Delta S"
+       ]
+      },
+      {
+       "type": "formula",
+       "label": "Rates",
+       "tex": ["k=A\\,e^{-E_a/RT}", "\\text{order 0: }[A]=[A]_0-kt", "\\text{order 1: }\\ln[A]=\\ln[A]_0-kt,\\quad t_{1/2}=0.693/k", "\\text{order 2: }1/[A]=1/[A]_0+kt"]
+      },
+      {
+       "type": "formula",
+       "label": "Equilibrium, acids and cells",
+       "tex": [
+        "K_p=K_c(RT)^{\\Delta n}",
+        "K_a K_b=K_w",
+        "[\\mathrm H^+]\\approx\\sqrt{K_aC}\\ \\text{(weak acid)}",
+        "\\mathrm{pH}=\\mathrm pK_a+\\log\\frac{[\\mathrm A^-]}{[\\mathrm{HA}]}",
+        "E=E^\\circ-\\frac{0.0592}{n}\\log Q\\ (25\\,^\\circ\\mathrm C)"
+       ],
+       "legend": [["$\\Delta n$", "mol khí sản phẩm trừ mol khí chất đầu"]]
+      },
+      {"type": "h3", "tocSkip": true, "text": "When you are stuck"},
+      {
+       "type": "table",
+       "head": ["Question", "Look at"],
+       "rows": [
+        ["Dấu của ΔS?", "Số mol khí hai vế. Tăng thì ΔS dương."],
+        ["Có tự xảy ra không?", "$\\Delta G=\\Delta H-T\\Delta S$. Nhớ đổi ΔS sang kJ."],
+        ["Nhanh hay chậm?", "$E_a$, không phải $\\Delta G$."],
+        ["Ion hay cộng hoá trị?", "ΔEN trên khoảng 1.7 thì thiên về ion."],
+        ["Phân tử hình gì?", "Đếm nhóm electron quanh nguyên tử giữa, tra [bảng VSEPR](#s-vsepr)."],
+        ["Ai bị oxi hoá?", "Chất có số oxi hoá tăng. Nó là chất khử."]
+       ],
+       "sheet": true
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-tables",
+     "title": "Lookup tables",
+     "toc": "Lookup tables",
+     "blocks": [
+      {"type": "h3", "tocSkip": true, "text": "Polyatomic ions"},
+      {
+       "type": "flashcards",
+       "q": "15 ion nên thuộc",
+       "cards": [
+        ["NH₄⁺", "ammonium"],
+        ["OH⁻", "hydroxide"],
+        ["CO₃²⁻", "carbonate"],
+        ["HCO₃⁻", "hydrogencarbonate"],
+        ["CH₃COO⁻", "acetate"],
+        ["NO₃⁻", "nitrate"],
+        ["NO₂⁻", "nitrite"],
+        ["PO₄³⁻", "phosphate"],
+        ["ClO⁻", "hypochlorite"],
+        ["ClO₃⁻", "chlorate"],
+        ["SO₄²⁻", "sulfate"],
+        ["SO₃²⁻", "sulfite"],
+        ["HSO₄⁻", "hydrogensulfate"],
+        ["MnO₄⁻", "permanganate"],
+        ["Cr₂O₇²⁻", "dichromate"]
+       ]
+      },
+      {
+       "type": "table",
+       "head": ["Ion", "Name", "Ion", "Name", "Ion", "Name"],
+       "rows": [
+        ["NH₄⁺", "ammonium", "NO₃⁻", "nitrate", "SO₄²⁻", "sulfate"],
+        ["OH⁻", "hydroxide", "NO₂⁻", "nitrite", "SO₃²⁻", "sulfite"],
+        ["CO₃²⁻", "carbonate", "PO₄³⁻", "phosphate", "HSO₄⁻", "hydrogensulfate"],
+        ["HCO₃⁻", "hydrogencarbonate", "ClO⁻", "hypochlorite", "MnO₄⁻", "permanganate"],
+        ["CH₃COO⁻", "acetate", "ClO₃⁻", "chlorate", "Cr₂O₇²⁻", "dichromate"]
+       ],
+       "sheet": true,
+       "variants": ["compact"],
+       "caption": "Đuôi **-ate** nhiều oxygen hơn đuôi **-ite**. Thêm một H thì điện tích bớt âm một đơn vị."
+      },
+      {"type": "h3", "tocSkip": true, "text": "Solubility in water"},
+      "Đọc từ trên xuống, gặp dòng khớp đầu tiên thì dùng.",
+      {
+       "type": "table",
+       "head": ["Contains", "Result", "Exceptions"],
+       "rows": [
+        ["Li⁺, Na⁺, K⁺…, NH₄⁺", "**Tan**", "Vài muối lithium tan ít: Li₂CO₃, Li₃PO₄, LiF"],
+        ["NO₃⁻, CH₃COO⁻, ClO₃⁻", "**Tan**", "Mọi nitrate đều tan"],
+        ["Cl⁻, Br⁻, I⁻", "Tan", "Trừ Ag⁺, Pb²⁺, Hg₂²⁺. Đây là cơ sở của phép thử AgNO₃."],
+        ["SO₄²⁻", "Tan", "Trừ Ba²⁺, Pb²⁺, Sr²⁺; CaSO₄ tan ít. BaSO₄ không tan nên uống được để chụp X-quang, dù ion Ba²⁺ rất độc."],
+        ["OH⁻", "**Không tan**", "Trừ dòng 1, Ba(OH)₂, Sr(OH)₂. Ca(OH)₂ tan ít (nước vôi trong)."],
+        ["CO₃²⁻, PO₄³⁻, S²⁻, SO₃²⁻", "**Không tan**", "Trừ dòng 1. CaCO₃ tạo đá vôi, san hô, vỏ sò vì vậy."]
+       ],
+       "sheet": true
+      },
+      {"type": "h3", "tocSkip": true, "text": "Activity series of metals"},
+      "Mạnh nhất ở bên trái: K, Ba, Ca, Na, Mg, Al, Zn, Fe, Ni, Sn, Pb, **(H)**, Cu, Hg, Ag, Pt, Au.",
+      {
+       "type": "ul",
+       "items": [
+        "Kim loại đứng trước đẩy được kim loại đứng sau ra khỏi muối.",
+        "Đứng trước H thì tan trong acid loãng và sinh H₂. Cu đứng sau nên không tan trong HCl. Pb trên thực tế rất chậm, vì bị lớp muối không tan che mặt.",
+        "K, Ba, Ca, Na phản ứng với nước ngay ở nhiệt độ thường.",
+        "Dãy này gần như là [thế khử chuẩn](#s-electro) xếp theo thứ tự. Hg và Ag có thể đổi chỗ, tuỳ tra Hg²⁺ hay Hg₂²⁺."
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Acid strength"},
+      {
+       "type": "table",
+       "head": ["Acid", "pKa", "Note"],
+       "rows": [
+        ["HCl, HBr, HI, HNO₃, H₂SO₄ (nấc 1), HClO₄", {"text": "< 0", "value": "-1"}, "Sáu acid mạnh hay gặp, phân ly hoàn toàn"],
+        ["H₃PO₄", "2.15", "Ba nấc: 2.15, 7.20, 12.35"],
+        ["HF", "3.17", "Yếu, một phần vì liên kết H–F rất bền. Vẫn ăn mòn thuỷ tinh và rất nguy hiểm với da."],
+        ["CH₃COOH", "4.76", "Mốc để so các acid carboxylic"],
+        ["H₂CO₃ (CO₂ hoà tan)", "6.35", "Cặp đệm của máu, cùng HCO₃⁻"],
+        ["H₂PO₄⁻", "7.20", "Đệm trong tế bào"],
+        ["NH₄⁺", "9.25", "Acid liên hợp của NH₃"],
+        ["Phenol", "9.95", "Anion bền nhờ cộng hưởng"],
+        ["Ethanol", {"text": "≈ 16", "value": "16"}, "Yếu ngang nước"]
+       ],
+       "sheet": true,
+       "sort": true,
+       "num": [1],
+       "caption": "25 °C. pKₐ càng nhỏ, acid càng mạnh."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-path",
+     "title": "A 12-week study path",
+     "toc": "12-week path",
+     "blocks": [
+      "Đọc lại nhiều lần làm ta **quen mặt** và tưởng là hiểu. Phép thử đáng tin là đóng trang lại rồi tự viết ra.",
+      {
+       "type": "table",
+       "head": ["Week", "Read", "Test yourself"],
+       "rows": [
+        ["1", "[Two questions](#s-what) → [Inside the atom](#s-atom)", "Vì sao tro nhẹ hơn củi mà khối lượng vẫn bảo toàn? Kể việc kẽm tan trong acid ở ba tầng."],
+        ["2", "[Orbitals](#s-orbital), [Configuration](#s-config)", "Viết cấu hình của Fe và Fe²⁺. Vì sao 4s mất trước?"],
+        ["3", "[Periodic table](#s-ptable), [Trends](#s-trends)", "Na hay Cl lớn hơn? Vì sao S dễ ion hoá hơn P?"],
+        ["4", "[Bonds](#s-why-bond) → [Lewis](#s-lewis)", "Vẽ Lewis cho SO₄²⁻ và tính điện tích hình thức."],
+        ["5", "[Shape](#s-vsepr) → [States](#s-solids)", "Hình của SF₄ và XeF₄? Vì sao H₂O sôi cao hơn H₂S 160 độ?"],
+        ["6", "[Mole](#s-mole), [Stoichiometry](#s-stoich)", "5 g Zn với 20 mL HCl 2 M: chất nào hết trước, được bao nhiêu lít H₂?"],
+        ["7", "[Gases](#s-gas), [Solutions](#s-solution)", "Vì sao bơm xe nóng lên khi bơm nhanh? Vì sao rắc muối làm tan băng?"],
+        ["8", "[Enthalpy](#s-thermo) → [Gibbs](#s-gibbs)", "Đá tan là thu nhiệt, sao vẫn tự xảy ra ở 20 °C? Dưới nhiệt độ nào thì thôi?"],
+        ["9", "[Kinetics](#s-kinetics), [Equilibrium](#s-equil)", "Xúc tác đổi gì, không đổi gì? Vì sao Haber không chạy lạnh?"],
+        ["10", "[Acids](#s-acid) → [Reaction types](#s-rxntypes)", "Vì sao điểm tương đương của acid acetic ở pH 8.7? Cân bằng MnO₄⁻ + C₂O₄²⁻ trong acid."],
+        ["11", "[Carbon](#s-carbon) → [Mechanisms](#s-mech)", "Vẽ mọi đồng phân của C₅H₁₂. Chỉ nucleophile và electrophile trong OH⁻ + CH₃Br."],
+        ["12", "[Substitution](#s-subst) → [Part 7](#p7)", "(R)-3-bromo-3-methylhexane đun nhẹ trong hỗn hợp nước – ethanol: cơ chế nào, vì sao ra hai đối quang?"]
+       ],
+       "sheet": true,
+       "num": [0]
+      },
+      {
+       "type": "details",
+       "summary": "Short answers",
+       "blocks": [
+        {
+         "type": "ol",
+         "items": [
+          "Củi cháy thành CO₂ và hơi nước bay đi; cân cả khí thì khối lượng không đổi. Ba tầng: sủi bọt; Zn nhường 2 electron cho 2 H⁺; Zn + 2H⁺ → Zn²⁺ + H₂.",
+          "Fe [Ar]3d⁶4s², Fe²⁺ [Ar]3d⁶. Khi 3d đã có electron thì nó thấp hơn 4s.",
+          "Na lớn hơn: cùng lớp 3 nhưng Cl có nhiều proton hơn. S có một cặp electron đẩy nhau trong 3p.",
+          "Bốn liên kết đơn S–O: S là +2, mỗi O là −1, tổng −2. Cũng hay vẽ hai liên kết đôi: S là 0, hai O là −1.",
+          "SF₄ bập bênh, XeF₄ vuông phẳng. Nước có liên kết hydro mạnh, H₂S gần như không.",
+          "0.040 mol HCl hết trước (cần 0.020 mol Zn, có 0.076). Được 0.020 mol H₂, tức 0.448 L ở 0 °C, 1 atm.",
+          "Nén nhanh là sinh công lên khí mà nhiệt chưa kịp thoát, nên T tăng; PV = nRT chỉ cho biết quan hệ giữa P, V, T sau đó. Muối hạ điểm đông của nước.",
+          "TΔS thắng ΔH khi T trên 6,010 / 22.0 = 273 K. Dưới đó ΔG dương.",
+          "Đổi $E_a$ và tốc độ; không đổi ΔH, ΔG, K. Lạnh thì cân bằng tốt nhưng phản ứng quá chậm.",
+          "Lúc đó chỉ còn CH₃COO⁻, một base yếu. 2MnO₄⁻ + 5C₂O₄²⁻ + 16H⁺ → 2Mn²⁺ + 10CO₂ + 8H₂O.",
+          "Pentane, 2-methylbutane, 2,2-dimethylpropane. OH⁻ là nucleophile, carbon của CH₃Br là electrophile.",
+          "SN1 kèm một ít E1: carbon bậc 3, dung môi có proton, nucleophile yếu. Carbocation phẳng nên nucleophile vào được cả hai mặt, cho 3-methylhexan-3-ol (và ether tương ứng) gần như racemic."
+         ]
+        }
+       ]
+      },
+      {"type": "h3", "tocSkip": true, "text": "Four habits"},
+      {
+       "type": "ul",
+       "items": [
+        "**Hỏi \"ở tầng nào?\"** khi bí. Phần lớn bế tắc là do trả lời ở sai [tầng](#s-levels).",
+        "**Ước lượng trước khi tính.** Đoán bậc độ lớn sẽ bắt được phần lớn lỗi bấm máy.",
+        "**Đoán trước, rồi mới kéo thanh trượt.** Đoán sai là lúc học được nhiều nhất.",
+        "**Giảng lại cho người khác.** Chỗ ấp úng là chỗ chưa hiểu."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

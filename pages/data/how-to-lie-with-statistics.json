@@ -406,7 +406,7 @@
                 "slots": [
                   [
                     "Trong sách",
-                    "Huff dặn đòi mức ý nghĩa đi kèm kết quả — dù chính cách ông giải thích con số này có một lỗi (mục [6.1](#s-huff)). Mức thường dùng là 5%. Người viết hay bỏ nó đi vì “người đọc không hiểu”; Huff mỉa: hoặc vì sợ người đọc hiểu quá rõ. Mức ý nghĩa được giảng kỹ ở [mục kiểm định & p-value](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-test) của trang Toán cho học máy."
+                    "Huff dặn đòi mức ý nghĩa đi kèm kết quả — dù chính cách ông giải thích con số này có một lỗi (mục [6.1](#s-huff)). Mức thường dùng là 5%. Người viết hay bỏ nó đi vì “người đọc không hiểu”; Huff mỉa: hoặc vì sợ người đọc hiểu quá rõ. Mức ý nghĩa được giảng kỹ ở [mục kiểm định và p-value](probability-statistics.html#hypothesis-test) của trang Probability & Statistics."
                   ]
                 ]
               }
@@ -1361,7 +1361,7 @@
               "blocks": [
                 "{en|“Post hoc ergo propter hoc”} — tiếng Latin, “sau cái này, vậy là do cái này” — là tên Huff dùng cho mọi lần một **mối liên hệ** (tương quan) bị kể thành **nguyên nhân**.",
                 "Ông chia các tương quan bị hiểu sai thành bốn loại, ứng với bốn thẻ dưới đây, và nhắc: quan hệ vật lý như “càng xa bóng đèn càng tối” mới cho tương quan gần hoàn hảo; số liệu kinh doanh, xã hội, y tế hiếm khi gọn thế. Khi có nhiều lời giải thích hợp lý, không ai được chọn lời mình thích rồi khăng khăng.",
-                "Xem thêm: mô hình biến thứ ba ở [mục phương pháp của trang Tâm lý học](https://vudat081299.github.io/pages/psychology.html#s-how) (kéo tác động thật về 0 mà tương quan vẫn cao). Sáu bậc từ trùng hợp tới nhân quả có ở [nguyên tắc 30 của The Little Blue Reasoning Book](the-little-blue-reasoning-book.html#t30); cách tách nhân quả bằng thử nghiệm ngẫu nhiên có ở trang [Experimentation & Causal Inference](https://vudat081299.github.io/pages/experimentation-causal-inference.html)."
+                "Xem thêm: mô hình biến thứ ba ở [mục phương pháp của trang Tâm lý học](psychology.html#s-how) (kéo tác động thật về 0 mà tương quan vẫn cao). Sáu bậc từ trùng hợp tới nhân quả có ở [nguyên tắc 30 của The Little Blue Reasoning Book](the-little-blue-reasoning-book.html#t30); cách tách nhân quả bằng thử nghiệm ngẫu nhiên có ở [mục Confounding](probability-statistics.html#confounding) của trang Probability & Statistics."
               ]
             },
             "Huff gói tất cả thành năm câu hỏi ở chương cuối."
@@ -1547,7 +1547,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "**Cách đọc mức ý nghĩa.** Sách giải thích mức ý nghĩa 1% là “99 phần 100 khả năng khác biệt là thật” — lỗi đảo điều kiện, lỗi phổ biến nhất về p-value. Mức ý nghĩa nói về khả năng thấy dữ liệu như thế *nếu không có khác biệt nào*; muốn biết khả năng khác biệt là thật phải dùng định lý Bayes. Alex Reinhart (2014) thấy lỗi này lặp lại ở nhiều chương trong bản thảo về thuốc lá của Huff. Xem [p-value](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-test) và [Bayes](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-bayes) ở trang Toán cho học máy.",
+                    "**Cách đọc mức ý nghĩa.** Sách giải thích mức ý nghĩa 1% là “99 phần 100 khả năng khác biệt là thật” — lỗi đảo điều kiện, lỗi phổ biến nhất về p-value. Mức ý nghĩa nói về khả năng thấy dữ liệu như thế *nếu không có khác biệt nào*; muốn biết khả năng khác biệt là thật phải dùng định lý Bayes. Alex Reinhart (2014) thấy lỗi này lặp lại ở nhiều chương trong bản thảo về thuốc lá của Huff. Xem [p-value](probability-statistics.html#hypothesis-test) và [Bayes](probability-statistics.html#bayes) ở trang Probability & Statistics.",
                     "**Sai số khả dĩ** (khoảng 50%) nay được thay bằng khoảng tin cậy 95%, rộng hơn chừng 2.9 lần. Ý của Huff vẫn đúng; thước đo đã đổi (mục [1.3](#c4)).",
                     "**Vụ *Literary Digest*.** Nhà chính trị học Peverill Squire (1988), dựa trên một cuộc thăm dò năm 1937, kết luận danh sách lệch chỉ là một yếu tố; nguyên nhân chính là **ai chịu gửi phiếu lại** — cơ chế của mẹo 1.1a và Mô hình 1."
                   ]
@@ -1604,7 +1604,7 @@
                   "items": [
                     "**Cắt trục.** Michael Correll, Enrico Bertini và Steven Franconeri (hội nghị CHI 2020) thấy trục bị cắt khiến người xem đánh giá hiệu ứng lớn hơn, kể cả khi hình có dấu hiệu rõ ràng báo trục đã bị cắt; với biểu đồ đường, cắt trục có khi là lựa chọn đúng, tuỳ mục đích.",
                     "**Mốc phát triển trẻ em.** Tháng 2/2022, CDC và Viện Hàn lâm Nhi khoa Hoa Kỳ (AAP) đổi mốc theo dõi từ mức một nửa số trẻ đạt được (bách phân vị 50) sang mức ba phần tư (bách phân vị 75): với mốc cũ, cứ hai trẻ có một trẻ “chưa đạt”, nên cảnh báo mất tác dụng — đúng điều Huff chê ở chuẩn Gesell. Hiệp hội Ngôn ngữ – Lời nói – Thính học Hoa Kỳ (ASHA) bày tỏ lo ngại rằng mốc mới khiến trẻ được đưa đi đánh giá muộn hơn.",
-                    "**Mẫu nhỏ, chọn kết quả đẹp.** Năm 2015, Open Science Collaboration làm lại 100 nghiên cứu tâm lý: 97% bản gốc có kết quả “có ý nghĩa thống kê”, bản làm lại chỉ 36%. Xem [mục khủng hoảng lặp lại](https://vudat081299.github.io/pages/psychology.html#s-repl) ở trang Tâm lý học.",
+                    "**Mẫu nhỏ, chọn kết quả đẹp.** Năm 2015, Open Science Collaboration làm lại 100 nghiên cứu tâm lý: 97% bản gốc có kết quả “có ý nghĩa thống kê”, bản làm lại chỉ 36%. Xem [mục khủng hoảng lặp lại](psychology.html#s-repl) ở trang Tâm lý học.",
                     "**Ai không trả lời.** Tỉ lệ trả lời khảo sát điện thoại của Pew Research Center giảm từ 36% năm 1997 xuống 6% năm 2018 — câu hỏi của mẹo 1.1a giờ quan trọng hơn năm 1954 nhiều."
                   ]
                 }
@@ -1624,7 +1624,7 @@
                 "**Biểu đồ trên mạng xã hội:** ảnh chụp màn hình mất trục, mất nguồn, được chia sẻ hàng nghìn lần; ứng dụng tài chính tự co trục nên biến động nào cũng trông kịch tính.",
                 "**Khảo sát trực tuyến tự chọn:** bình chọn trên fanpage, thăm dò trong story — mẫu tự chọn của chương 1, rẻ tới mức ai cũng làm được.",
                 "**“Tăng 200%” trên nền nhỏ:** tin sức khoẻ ưa nguy cơ tương đối vì nó to (Mô hình 4, mục [2.2](#c9)).",
-                "**Chọn kết quả ở quy mô lớn:** chạy hàng chục phép kiểm rồi chỉ báo cái “có ý nghĩa”, hay dừng A/B test đúng ngày số đẹp — xem [các bẫy của kiểm định](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-traps)."
+                "**Chọn kết quả ở quy mô lớn:** chạy hàng chục phép kiểm rồi chỉ báo cái “có ý nghĩa”, hay dừng A/B test đúng ngày số đẹp. Xem [kiểm nhiều lần](probability-statistics.html#multiple-testing) và [dừng sớm khi số đẹp](probability-statistics.html#experiment-design)."
               ]
             }
           ]
@@ -1691,7 +1691,7 @@
               "type": "details",
               "summary": "Đọc tiếp ở đâu",
               "blocks": [
-                "Hỏi thì dễ; biết lúc nào một con số đủ vững để tin mới khó. Bước tiếp theo: khoảng tin cậy và p-value ở trang [Toán cho học máy](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-ci), cách tách nhân quả ở trang [Experimentation & Causal Inference](https://vudat081299.github.io/pages/experimentation-causal-inference.html), các lối ngụy biện dùng lời thay vì số ở trang [How to Win Every Argument](how-to-win-every-argument.html) — và một cuốn viết sau Huff với tinh thần ngược lại: *{en|How to Make the World Add Up}* (bản Mỹ: *{en|The Data Detective}*) của Tim Harford, tò mò thay vì nghi ngờ."
+                "Hỏi thì dễ; biết lúc nào một con số đủ vững để tin mới khó. Bước tiếp theo: [khoảng tin cậy](probability-statistics.html#confidence-interval), [p-value](probability-statistics.html#hypothesis-test) và [cách tách nhân quả](probability-statistics.html#confounding) ở trang Probability & Statistics, các lối ngụy biện dùng lời thay vì số ở trang [How to Win Every Argument](how-to-win-every-argument.html) — và một cuốn viết sau Huff với tinh thần ngược lại: *{en|How to Make the World Add Up}* (bản Mỹ: *{en|The Data Detective}*) của Tim Harford, tò mò thay vì nghi ngờ."
               ]
             }
           ]

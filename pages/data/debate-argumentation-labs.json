@@ -1,0 +1,452 @@
+{
+ "examples": {
+  "prop": {
+   "claim": "Cấm xe máy chạy xăng trong nội đô sẽ giảm đáng kể phơi nhiễm bụi mịn của người dân.",
+   "reason": "Vì xe máy chiếm phần lớn số phương tiện lưu thông trong nội đô và phát thải trực tiếp ở tầm thở của người đi đường.",
+   "warrant": "Bị cấm thì phần lớn chuyến đi không biến mất, vì người ta vẫn phải đi làm, đi học. Họ chuyển sang xe điện hoặc xe buýt. Quãng đường gần như cũ, nhưng khí thải trên mỗi km giảm mạnh và rời khỏi mặt đường, nơi người ta đứng.",
+   "evidence": "Nhiều vùng phát thải thấp ở châu Âu ghi nhận không khí tốt lên, dù mức cải thiện khác nhau nhiều theo cách thiết kế.",
+   "impact": "Nhóm phơi nhiễm nặng nhất (người làm việc ngoài đường, trẻ em đi bộ tới trường) hít ít bụi mịn hơn mỗi ngày, tích luỹ suốt nhiều năm, và đây là nhóm không có lựa chọn tránh né."
+  },
+  "opp": {
+   "claim": "Lệnh cấm sẽ tước phương tiện mưu sinh của chính nhóm ít có khả năng chống đỡ nhất.",
+   "reason": "Vì người sống nhờ chiếc xe (giao hàng, xe ôm, bán hàng rong) dùng xe nhiều nhất nhưng ít tiền nhất và khó tiếp cận tín dụng nhất.",
+   "warrant": "Cơ chế chuyển đổi mà bên kia mô tả chỉ chạy với người có khả năng chuyển. Một chiếc xe điện đủ tốt để chạy dịch vụ đắt gấp nhiều lần chiếc xe cũ họ đang dùng, mà thu nhập của họ theo ngày và không có tài sản thế chấp. Kết quả không phải “đổi sang xe điện” mà là “mất phương tiện kiếm sống”, cho tới khi có gì đó thay thế, điều mà lệnh cấm không tự tạo ra.",
+   "evidence": "",
+   "impact": "Nhiều hộ mất nguồn thu chính ngay từ ngày lệnh có hiệu lực mà không có gì đỡ, trong khi lợi ích sức khoẻ trải mỏng cho cả thành phố và tích luỹ qua nhiều năm."
+  }
+ },
+ "refutations": [
+  {
+   "id": "arg-1",
+   "title": "Bên ủng hộ: cấm xe xăng thì người đi chuyển sang xe điện, không khí sạch hơn",
+   "replies": [
+    {
+     "say": "Xe máy không phải nguồn phát thải chi phối như họ nói: bụi mịn đô thị còn đến từ công trường, đốt sinh khối ở ngoại thành, rồi bị nghịch nhiệt mùa đông giữ lại.",
+     "risk": "Rủi ro: biến vòng đấu thành cuộc đấu số liệu mà không giám khảo nào phân xử được. Chỉ dùng khi bạn có căn cứ, và luôn kèm một nước khác."
+    },
+    {
+     "say": "Cứ cho là xe máy phát thải nhiều. Nhưng lệnh cấm chỉ dẫn tới không khí sạch hơn nếu người ta chuyển sang thứ sạch hơn, mà nhóm dùng xe nhiều nhất là nhóm ít khả năng đổi nhất. Với họ, cấm không tạo ra chuyển đổi, nó tạo ra chuyến đi không thực hiện được hoặc chuyến đi vòng ra ngoài vành đai.",
+     "risk": "Nước mạnh nhất ở đây: bạn không phải phủ nhận dữ kiện nào của họ mà vẫn cắt được cơ chế."
+    },
+    {
+     "say": "Kể cả khi chuyển đổi diễn ra trọn vẹn, phần bụi mịn giảm được chỉ là phần thuộc về xe máy trong nội đô, một lát cắt của tổng phơi nhiễm, trong khi nguồn từ ngoại thành và từ điện than vẫn nguyên.",
+     "risk": "Phải đưa được một thước đo. Nói “nhỏ” mà không so với cái gì thì giám khảo không ghi được."
+    },
+    {
+     "say": "Xe điện đang thay thế xe xăng theo giá và theo chi phí vận hành, không cần lệnh cấm nào. Phần chuyển đổi họ đang tính là công của mình vốn đã xảy ra rồi.",
+     "risk": "Họ sẽ đáp bằng tốc độ: “tự nhiên mất hai mươi năm, chúng tôi rút còn năm”. Chuẩn bị sẵn câu trả lời cho khoảng chênh ấy."
+    },
+    {
+     "say": "Chính cơ chế của họ quay ngược lại: dồn hàng trăm nghìn người vào hệ thống công cộng đã quá tải thì trải nghiệm tệ đi, và ai đủ tiền sẽ mua ô tô, thứ chiếm nhiều mặt đường hơn và thải nhiều CO2 hơn trên mỗi hành khách.",
+     "risk": "Không được đồng thời nói “không ai chuyển đổi cả”. Nếu muốn giữ cả hai, phải dựng thành hai tầng “kể cả khi”."
+    }
+   ]
+  },
+  {
+   "id": "arg-2",
+   "title": "Bên phản đối: lệnh cấm rơi vào nhóm nghèo nhất, họ mất sinh kế",
+   "replies": [
+    {
+     "say": "Nhóm chạy dịch vụ không phải nhóm chịu thiệt: họ chạy nhiều km nhất nên chi phí nhiên liệu chiếm tỷ trọng lớn, và chính họ là nhóm hoàn vốn xe điện nhanh nhất.",
+     "risk": "Nước này mạnh bất thường ở đây, vì nó dùng chính đặc điểm của nhóm để lật kết luận về nhóm ấy."
+    },
+    {
+     "say": "Cứ cho là họ nghèo và dùng xe nhiều. Nhưng từ đó không ra “mất sinh kế”, vì mô hình của chúng tôi có lộ trình năm năm và trợ giá đổi xe nhắm đúng nhóm này. Mối nối của họ chỉ đứng nếu lệnh cấm có hiệu lực ngay và không kèm gì cả.",
+     "risk": "Buộc phải có mô hình cụ thể từ trước. Nếu bạn chưa nêu trợ giá ở bài đầu, nêu ở đây sẽ bị coi là vá bài."
+    },
+    {
+     "say": "Thiệt hại là chi phí chuyển đổi một lần, không phải mất việc vĩnh viễn: nhu cầu giao hàng không biến mất, chỉ đổi phương tiện phục vụ nó.",
+     "risk": "Cẩn thận giọng điệu: coi nhẹ thiệt hại của người yếu thế mà không có bằng chứng sẽ mất thiện cảm của giám khảo."
+    },
+    {
+     "say": "Nhóm này vốn đã bị đẩy khỏi nội đô bởi giá thuê nhà, phí gửi xe và quy hoạch giờ cấm tải. Lệnh cấm không tạo ra xu hướng đó, nó chỉ là bước tiếp theo của một quá trình đang diễn ra.",
+     "risk": "Nước này dễ phản đòn: “vậy là bạn thừa nhận chính sách của bạn làm quá trình đó tệ thêm”."
+    },
+    {
+     "say": "Chính nhóm này là nhóm hưởng lợi sức khoẻ lớn nhất: họ ở ngoài đường tám tiếng mỗi ngày, hít trực tiếp khí thải ở tầm thở. Bảo vệ hiện trạng là bảo vệ cái đang bào mòn phổi của chính họ.",
+     "risk": "Nước mạnh nhất ở lập luận này. Phải kèm một câu về đền bù, nếu không nghe như đang quyết định hộ người ta."
+    }
+   ]
+  },
+  {
+   "id": "arg-3",
+   "title": "Bên ủng hộ: nhà nước có quyền chặn hành vi đẩy chi phí sang người khác",
+   "replies": [
+    {
+     "say": "Không có “chi phí đẩy sang người khác” theo nghĩa họ dùng: người đi xe cũng hít chính không khí đó, cũng đóng thuế, cũng là người bị ảnh hưởng.",
+     "risk": "Yếu, vì nó không đụng tới ca rõ nhất: đứa trẻ đi bộ không lái xe và không chọn được."
+    },
+    {
+     "say": "Cứ cho là nguyên tắc đúng. Nhưng nó không dẫn tới lệnh cấm: nguyên tắc “ai gây chi phí thì trả” dẫn tới việc bắt trả tiền (phí phát thải, phí vào nội đô), chứ không dẫn tới cấm. Cấm là công cụ cùn nhất trong nhóm công cụ mà chính nguyên tắc của họ gợi ra.",
+     "risk": "Nước tốt nhất ở đây, vì nó nhận nguyên tắc của họ rồi dùng chính nó để đòi một công cụ khác."
+    },
+    {
+     "say": "Nguyên tắc này đúng nhưng mỏng: gần như mọi hành vi đều đẩy một ít chi phí sang người khác. Nếu nó đủ để cấm, nó cũng đủ để cấm rất nhiều thứ mà không ai muốn cấm.",
+     "risk": "Đây thực chất là nước “trượt dốc”, nên phải nêu được cơ chế của bước tiếp theo, nếu không sẽ bị bắt lỗi."
+    },
+    {
+     "say": "Nguyên tắc ấy đã được thực thi rồi, qua tiêu chuẩn khí thải, kiểm định định kỳ và thuế nhiên liệu. Câu hỏi không phải có nên can thiệp hay không, mà là can thiệp thêm bằng công cụ nào.",
+     "risk": "Nước sạch sẽ: nó kéo vòng đấu từ tầng nguyên tắc xuống tầng thủ tục, nơi bên phản đối thường mạnh hơn."
+    },
+    {
+     "say": "Nguyên tắc “không đẩy chi phí sang người không đồng ý” quay lại chống chính họ: lệnh cấm đẩy toàn bộ chi phí chuyển đổi sang một nhóm không được hỏi ý và không đủ sức chống đỡ.",
+     "risk": "Đòn lật nguyên tắc rất mạnh, vì nó đứng được mà không cần số liệu."
+    }
+   ]
+  }
+ ],
+ "formats": [
+  {
+   "id": "bp",
+   "name": "British Parliamentary",
+   "poi": true,
+   "note": "Bốn đội được xếp hạng 1–4, nên đội cùng phe cũng là đối thủ. Nửa sau cần có extension.",
+   "speeches": [
+    {
+     "name": "Prime Minister · Opening Gov",
+     "sec": 420
+    },
+    {
+     "name": "Leader of Opposition · Opening Opp",
+     "sec": 420
+    },
+    {
+     "name": "Deputy Prime Minister · Opening Gov",
+     "sec": 420
+    },
+    {
+     "name": "Deputy Leader of Opposition · Opening Opp",
+     "sec": 420
+    },
+    {
+     "name": "Member of Government · Closing Gov",
+     "sec": 420
+    },
+    {
+     "name": "Member of Opposition · Closing Opp",
+     "sec": 420
+    },
+    {
+     "name": "Government Whip · Closing Gov",
+     "sec": 420
+    },
+    {
+     "name": "Opposition Whip · Closing Opp",
+     "sec": 420
+    }
+   ]
+  },
+  {
+   "id": "wsdc",
+   "name": "WSDC",
+   "poi": true,
+   "note": "Bài reply do người nói 1 hoặc 2 trình bày; phe phản đối reply trước. Bài reply không có POI.",
+   "speeches": [
+    {
+     "name": "Proposition 1",
+     "sec": 480
+    },
+    {
+     "name": "Opposition 1",
+     "sec": 480
+    },
+    {
+     "name": "Proposition 2",
+     "sec": 480
+    },
+    {
+     "name": "Opposition 2",
+     "sec": 480
+    },
+    {
+     "name": "Proposition 3",
+     "sec": 480
+    },
+    {
+     "name": "Opposition 3",
+     "sec": 480
+    },
+    {
+     "name": "Opposition Reply",
+     "sec": 240
+    },
+    {
+     "name": "Proposition Reply",
+     "sec": 240
+    }
+   ]
+  },
+  {
+   "id": "ap",
+   "name": "Asian Parliamentary",
+   "poi": true,
+   "note": "Như WSDC nhưng bài chính 7 phút, chuẩn bị thường 30 phút. Phe phản đối reply trước.",
+   "speeches": [
+    {
+     "name": "Prime Minister",
+     "sec": 420
+    },
+    {
+     "name": "Leader of Opposition",
+     "sec": 420
+    },
+    {
+     "name": "Deputy Prime Minister",
+     "sec": 420
+    },
+    {
+     "name": "Deputy Leader of Opposition",
+     "sec": 420
+    },
+    {
+     "name": "Government Whip",
+     "sec": 420
+    },
+    {
+     "name": "Opposition Whip",
+     "sec": 420
+    },
+    {
+     "name": "Opposition Reply",
+     "sec": 240
+    },
+    {
+     "name": "Government Reply",
+     "sec": 240
+    }
+   ]
+  },
+  {
+   "id": "australs",
+   "name": "Australs",
+   "poi": false,
+   "note": "Chuẩn bị 30 phút, gồm cả chọn đề. Phe phản đối reply trước. POI tuỳ điều lệ từng giải, nên đồng hồ không báo.",
+   "speeches": [
+    {
+     "name": "Affirmative 1",
+     "sec": 480
+    },
+    {
+     "name": "Negative 1",
+     "sec": 480
+    },
+    {
+     "name": "Affirmative 2",
+     "sec": 480
+    },
+    {
+     "name": "Negative 2",
+     "sec": 480
+    },
+    {
+     "name": "Affirmative 3",
+     "sec": 480
+    },
+    {
+     "name": "Negative 3",
+     "sec": 480
+    },
+    {
+     "name": "Negative Reply",
+     "sec": 240
+    },
+    {
+     "name": "Affirmative Reply",
+     "sec": 240
+    }
+   ]
+  },
+  {
+   "id": "ld",
+   "name": "Lincoln–Douglas",
+   "poi": false,
+   "note": "Đấu đơn, xoay quanh value và criterion. Mỗi bên có 4 phút dự trữ. Có hỏi đáp trực tiếp, không có POI.",
+   "speeches": [
+    {
+     "name": "Affirmative Constructive (1AC)",
+     "sec": 360
+    },
+    {
+     "name": "Cross-ex: Neg hỏi Aff",
+     "sec": 180
+    },
+    {
+     "name": "Negative Constructive (1NC)",
+     "sec": 420
+    },
+    {
+     "name": "Cross-ex: Aff hỏi Neg",
+     "sec": 180
+    },
+    {
+     "name": "First Affirmative Rebuttal (1AR)",
+     "sec": 240
+    },
+    {
+     "name": "Negative Rebuttal (NR)",
+     "sec": 360
+    },
+    {
+     "name": "Second Affirmative Rebuttal (2AR)",
+     "sec": 180
+    }
+   ]
+  },
+  {
+   "id": "pf",
+   "name": "Public Forum",
+   "poi": false,
+   "note": "Tung đồng xu chọn phe hoặc thứ tự nói. Mỗi đội có 3 phút dự trữ. Giám khảo có thể là người ngoài ngành.",
+   "speeches": [
+    {
+     "name": "Đội A: Constructive",
+     "sec": 240
+    },
+    {
+     "name": "Đội B: Constructive",
+     "sec": 240
+    },
+    {
+     "name": "Crossfire (người nói 1)",
+     "sec": 180
+    },
+    {
+     "name": "Đội A: Rebuttal",
+     "sec": 240
+    },
+    {
+     "name": "Đội B: Rebuttal",
+     "sec": 240
+    },
+    {
+     "name": "Crossfire (người nói 2)",
+     "sec": 180
+    },
+    {
+     "name": "Đội A: Summary",
+     "sec": 180
+    },
+    {
+     "name": "Đội B: Summary",
+     "sec": 180
+    },
+    {
+     "name": "Grand Crossfire (cả 4 người)",
+     "sec": 180
+    },
+    {
+     "name": "Đội A: Final Focus",
+     "sec": 120
+    },
+    {
+     "name": "Đội B: Final Focus",
+     "sec": 120
+    }
+   ]
+  },
+  {
+   "id": "cx",
+   "name": "Policy (CX)",
+   "poi": false,
+   "note": "Một đề cho cả năm học. Mỗi đội có 8 phút dự trữ. Bằng chứng phải có trích dẫn.",
+   "speeches": [
+    {
+     "name": "1AC: Aff Constructive",
+     "sec": 480
+    },
+    {
+     "name": "Cross-ex",
+     "sec": 180
+    },
+    {
+     "name": "1NC: Neg Constructive",
+     "sec": 480
+    },
+    {
+     "name": "Cross-ex",
+     "sec": 180
+    },
+    {
+     "name": "2AC: Aff Constructive",
+     "sec": 480
+    },
+    {
+     "name": "Cross-ex",
+     "sec": 180
+    },
+    {
+     "name": "2NC: Neg Constructive",
+     "sec": 480
+    },
+    {
+     "name": "Cross-ex",
+     "sec": 180
+    },
+    {
+     "name": "1NR: Neg Rebuttal",
+     "sec": 300
+    },
+    {
+     "name": "1AR: Aff Rebuttal",
+     "sec": 300
+    },
+    {
+     "name": "2NR: Neg Rebuttal",
+     "sec": 300
+    },
+    {
+     "name": "2AR: Aff Rebuttal",
+     "sec": 300
+    }
+   ]
+  }
+ ],
+ "motions": [
+  "THW cấm xe máy chạy xăng trong nội đô.",
+  "THW đánh thuế rất nặng vào đồ uống có đường.",
+  "THBT mạng xã hội nên bị cấm với người dưới 16 tuổi.",
+  "THW bỏ thi tuyển sinh đại học và xét tuyển hoàn toàn bằng học bạ.",
+  "THW trả lương cho công việc chăm sóc không được trả công trong gia đình.",
+  "THBT làm việc từ xa gây hại nhiều hơn lợi cho người mới đi làm.",
+  "THW bắt buộc công khai thang lương của mọi vị trí tuyển dụng.",
+  "THR sự trỗi dậy của văn hoá làm thêm giờ như một biểu tượng thành công.",
+  "THP một hệ thống y tế công miễn phí hơn là bảo hiểm tư có trợ giá.",
+  "THW cấm quảng cáo nhắm mục tiêu dựa trên dữ liệu cá nhân.",
+  "THBT các nước đang phát triển nên ưu tiên tăng trưởng hơn giảm phát thải.",
+  "THW cho phép người dân bỏ phiếu trực tiếp về ngân sách địa phương.",
+  "THW cấm học sinh phổ thông mang điện thoại tới trường.",
+  "THBT trí tuệ nhân tạo tạo sinh nên bị bắt buộc gắn nhãn trên mọi nội dung.",
+  "THW quốc hữu hoá hạ tầng đường sắt.",
+  "THP đầu tư vào giao thông công cộng hơn là mở rộng đường.",
+  "THR việc các thành phố lớn phát triển xoay quanh phương tiện cá nhân.",
+  "THW áp thuế tài sản luỹ tiến lên bất động sản thứ hai trở đi.",
+  "THBT chấm điểm học sinh bằng thang điểm số gây hại nhiều hơn lợi.",
+  "THW cho phép nhập cư tự do với lao động có tay nghề.",
+  "THS các phong trào chặn đường để đòi hành động khí hậu.",
+  "THW cấm hoàn toàn cờ bạc trực tuyến.",
+  "THBT nhà nước nên trợ giá cho báo chí điều tra.",
+  "TH, với tư cách một công ty công nghệ, sẽ công khai toàn bộ thuật toán đề xuất nội dung.",
+  "THW bắt buộc nghĩa vụ dân sự một năm cho mọi công dân trẻ.",
+  "THP làm việc bốn ngày một tuần với cùng mức lương, hơn là năm ngày.",
+  "THBT các trường đại học nên bỏ hoàn toàn xếp hạng sinh viên.",
+  "THW cấm doanh nghiệp tài trợ cho nghiên cứu khoa học trong lĩnh vực của chính họ.",
+  "THR việc coi khởi nghiệp là con đường thành công mặc định của người trẻ.",
+  "THW cho phép an tử tự nguyện có giám sát y tế.",
+  "THBT viện trợ nước ngoài làm suy yếu năng lực quản trị của nước nhận.",
+  "THW xoá bỏ quyền thừa kế tài sản trên một ngưỡng nhất định.",
+  "THP đô thị nén cao tầng hơn là đô thị trải rộng.",
+  "THW yêu cầu mọi thuật toán dùng trong tuyển dụng phải được kiểm toán độc lập.",
+  "THBT các nước nên ưu tiên năng lượng hạt nhân trong quá trình chuyển đổi năng lượng.",
+  "THW cấm doanh nghiệp mua nhà ở để cho thuê."
+ ],
+ "skeleton": [
+  "Vấn đề hiện nay, và ai đang chịu",
+  "Chuỗi nhân quả, mắt xích yếu nhất",
+  "Câu nghĩa vụ “để thắng, tôi phải cho thấy…”",
+  "Mô hình hoặc phương án đối trọng",
+  "Lập luận 1, đủ bốn mảnh",
+  "Lập luận 2, đủ bốn mảnh",
+  "Đòn mạnh nhất của phía kia, và câu đỡ",
+  "Câu chốt, viết nguyên văn"
+ ]
+}

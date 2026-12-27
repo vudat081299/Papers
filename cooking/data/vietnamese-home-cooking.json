@@ -1,0 +1,412 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "top",
+      "eyebrow": [
+        "Cooking",
+        "Recipes"
+      ],
+      "title": "Vietnamese Home Cooking",
+      "vi": "Mâm cơm Việt: 86 món, lấy mâm cơm Bắc làm gốc",
+      "lead": "Chọn món theo thứ bạn có trong bếp, rồi nấu theo **dấu hiệu nhìn thấy được**, không cần cân.",
+      "meta": {
+        "readtime": false,
+        "items": [
+          "86 món, 11 mâm ráp sẵn"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Nấu theo dấu hiệu, đồng hồ chỉ để canh chừng.",
+      "items": [
+        "**Mỗi bước có dòng Done when:** màu, mùi, tiếng, độ sánh cho biết lúc dừng.",
+        "**Món luộc, hấp, nướng thì chấm; món kho, xào, om thì không,** vì vị đã nằm trong nước sốt.",
+        "**Một mâm đủ bốn vai:** món mặn, món rau, canh, đồ chấm. Bắt đầu nấu từ món lâu nhất."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mon-an",
+      "title": "Recipes",
+      "toc": "Recipes",
+      "blocks": [
+        "Gõ tên món hoặc thứ đang có trong tủ lạnh. Bấm một món để mở nguyên liệu, các bước và đồng hồ hẹn giờ.",
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-find"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "nuoc-cham",
+      "title": "Dipping sauces and pairings",
+      "toc": "Dipping sauces",
+      "blocks": [
+        "Mở một bát chấm để xem nó đi với món nào, chấm lúc nào.",
+        {
+          "type": "table",
+          "head": [
+            "Dish",
+            "Dip?",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Luộc, hấp, nướng",
+              "Cần",
+              "Vị nằm ngoài miếng thịt"
+            ],
+            [
+              "Kho, rim, om, xào sốt",
+              "Không",
+              "Vị đã ngấm vào trong; chấm thêm là mặn chồng mặn"
+            ],
+            [
+              "Đồ tanh: ngan, ốc, cá sông",
+              "Cần gừng",
+              "Gừng át mùi tanh"
+            ],
+            [
+              "Hải sản biển",
+              "Cần chua",
+              "Chanh làm dịu mùi tanh, tôn vị ngọt"
+            ],
+            [
+              "Rán ngập dầu",
+              "Cần chua ngọt",
+              "Vị chua đỡ ngấy"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-sauces"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mam-goi-y",
+      "title": "Ready-made menus",
+      "toc": "Menus",
+      "blocks": [
+        "Mỗi mâm ghi các món theo **thứ tự bắt tay vào nấu**: món lâu nhất trước, món nhanh chen vào lúc chờ.",
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-menus"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "cach-dung",
+      "title": "How to cook from this page",
+      "toc": "How to cook",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "bon-vai",
+          "text": "The four roles of a meal"
+        },
+        "Một mâm cơm Bắc tối thiểu có bốn vai. Lọc theo “Vai trong mâm” để ráp đủ bốn, thay vì nấu ba món mặn.",
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Món mặn",
+              "kho, rán, hoặc xào thịt cá"
+            ],
+            [
+              "Món rau",
+              "luộc, xào, hoặc nộm"
+            ],
+            [
+              "Canh",
+              "để chan cơm"
+            ],
+            [
+              "Đồ chấm",
+              "mắm, muối, hoặc dưa"
+            ]
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "lo-trinh",
+          "text": "Learning path"
+        },
+        {
+          "type": "flow",
+          "arrows": true,
+          "numbered": true,
+          "items": [
+            {
+              "title": "Luộc và canh rau",
+              "text": "Học nêm và nhận ra rau chín tới. Không có gì cháy được."
+            },
+            {
+              "title": "Xào và rán",
+              "text": "Học lửa: chảo nóng già, tay nhanh. Người mới hay nản ở chặng này."
+            },
+            {
+              "title": "Kho và rim",
+              "text": "Học vị: tỉ lệ mặn ngọt, nước hàng, lửa liu riu."
+            },
+            {
+              "title": "Món nhiều công đoạn",
+              "text": "[Ốc chuối đậu](#oc-chuoi-dau), [canh măng ngan](#canh-mang-ngan), [nem rán](#nem-ran), [gà luộc](#ga-luoc): nhiều việc chạy song song."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "How to read a recipe",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Muối, tiêu, dầu ăn coi như có sẵn.** Chúng chỉ nằm trong danh sách khi cần một lượng cụ thể, hoặc khi phải mua thêm.",
+                "**Thời gian trên thẻ là thời gian bạn đứng làm.** Lúc ướp, ủ, ninh, để lạnh ghi riêng sau chữ “chờ”.",
+                "**Dòng Done when là điều kiện dừng.** Bếp mỗi nhà nóng khác nhau; giờ và dấu hiệu đá nhau thì tin dấu hiệu."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Food safety",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Gà, vịt, ngan: chỗ dày nhất 74 °C. Thịt xay: 71 °C. Lợn, cá: 63 °C. Đo bằng nhiệt kế đầu dò.",
+                "Đồ đã nấu không để ngoài quá 2 giờ, trời trên 32 °C thì 1 giờ. Chia hộp nông rồi cho vào ngăn mát.",
+                "Hâm lại thì hâm tới sôi, hoặc 74 °C ở giữa. Vì sao: [Food fundamentals](food-fundamentals.html#nhiet-do-loi)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quy-doi",
+      "title": "Measures by hand and eye",
+      "toc": "Measures",
+      "blocks": [
+        "Số sau dấu **≈** trong các công thức lấy từ đây. Đồ tươi lệch 20% không sao; muối, đường, bột nở thì đong cho đúng.",
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Tools",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Measure",
+                    "Amount",
+                    "Notes"
+                  ],
+                  "rows": [
+                    [
+                      "1 thìa canh",
+                      "15 ml",
+                      "= 3 thìa cà phê. Đường ≈ 12 g, muối hạt ≈ 15 g, muối tinh ≈ 18 g"
+                    ],
+                    [
+                      "1 thìa cà phê",
+                      "5 ml",
+                      "Muối hạt ≈ 5 g, muối tinh ≈ 6 g, hạt nêm ≈ 4 g"
+                    ],
+                    [
+                      "1 bát con",
+                      "≈ 250 ml",
+                      "Bát ăn cơm; 4 bát ≈ 1 lít nước canh"
+                    ],
+                    [
+                      "1 muôi canh",
+                      "≈ 60 ml",
+                      "≈ 4 thìa canh"
+                    ],
+                    [
+                      "Chảo 24 cm",
+                      "≤ 300 g rau",
+                      "Quá tay thì rau ra nước; chia hai mẻ"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Fresh food",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Food",
+                    "By hand",
+                    "Weight"
+                  ],
+                  "rows": [
+                    [
+                      "Thịt, cá",
+                      "Miếng bằng lòng bàn tay, dày một đốt ngón",
+                      "≈ 110 g"
+                    ],
+                    [
+                      "Thịt băm",
+                      "Một nắm to bằng quả trứng",
+                      "≈ 50 g"
+                    ],
+                    [
+                      "Rau lá",
+                      "1 mớ ngoài chợ",
+                      "≈ 250–300 g"
+                    ],
+                    [
+                      "Rau lá",
+                      "1 nắm tay",
+                      "≈ 45 g"
+                    ],
+                    [
+                      "Cà chua",
+                      "1 quả vừa",
+                      "≈ 100 g"
+                    ],
+                    [
+                      "Đậu phụ",
+                      "1 bìa",
+                      "≈ 110 g"
+                    ],
+                    [
+                      "Hành khô",
+                      "1 củ",
+                      "≈ 10 g"
+                    ],
+                    [
+                      "Tỏi",
+                      "1 tép",
+                      "≈ 3 g"
+                    ],
+                    [
+                      "Gừng",
+                      "Bằng đốt ngón cái",
+                      "≈ 10 g"
+                    ],
+                    [
+                      "Trứng gà",
+                      "1 quả",
+                      "≈ 55 g, bỏ vỏ ≈ 50 g"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Heat and water",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Level",
+                    "What you see",
+                    "Used for"
+                  ],
+                  "rows": [
+                    [
+                      "**Lửa to**",
+                      "Lửa trùm đáy nồi, nước sôi sùng sục",
+                      "Xào, luộc rau, làm sôi lại"
+                    ],
+                    [
+                      "**Lửa vừa**",
+                      "Lửa khoảng 2/3 đáy nồi, nước sôi đều",
+                      "Phi hành, rán, đun canh"
+                    ],
+                    [
+                      "**Lửa nhỏ, liu riu**",
+                      "Mặt nước lăn tăn, thỉnh thoảng nổi một bong bóng",
+                      "Kho, ninh. Sôi bùng thì thịt co dai, nước cạn"
+                    ],
+                    [
+                      "**Xâm xấp**",
+                      "Nước vừa chạm mặt nguyên liệu, chưa ngập",
+                      "Kho"
+                    ],
+                    [
+                      "**Ngập mặt**",
+                      "Nước cao hơn nguyên liệu một đốt ngón tay",
+                      "Ninh, luộc thịt"
+                    ],
+                    [
+                      "**Dầu đủ nóng**",
+                      "Nhúng đầu đũa gỗ: sủi tăm quanh đũa, khoảng 170 °C",
+                      "Rán ngập dầu"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ti-le",
+          "text": "Three ratios worth memorizing",
+          "toc": "Three ratios"
+        },
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Nước kho",
+              "**2 mắm : 1 đường : 1 nước hàng** (thìa canh) cho 500 g thịt. Kiểu Nam ngọt hơn: 2 : 2 : 1."
+            ],
+            [
+              "Nước chấm chua ngọt",
+              "**1 mắm : 1 đường : 1 chanh hoặc giấm : 4 nước ấm.** Tỏi ớt băm cho sau cùng thì nổi lên trên."
+            ],
+            [
+              "Canh",
+              "**1 thìa cà phê muối mỗi lít** lúc đầu. Mắm nêm sau khi tắt bếp, vì đun lâu mất mùi thơm."
+            ]
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Kho 1 kg thịt kiểu Bắc thì cần mấy thìa canh mắm, đường, nước hàng?",
+          "options": [
+            "2, 1, 1",
+            "4, 2, 2",
+            "4, 4, 2"
+          ],
+          "correct": 1,
+          "explain": "Tỉ lệ 2 : 1 : 1 tính cho 500 g, nên 1 kg gấp đôi thành 4, 2, 2. Đáp án 4, 4, 2 là kiểu Nam."
+        }
+      ]
+    }
+  ]
+}

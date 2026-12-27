@@ -1,0 +1,126 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "title": "Excel to Table",
+   "lead": "Mở file Excel hoặc CSV thành bảng để tìm, sắp xếp, chép, tải CSV hay lấy mã HTML. File không rời khỏi máy bạn."
+  },
+  {
+   "type": "el",
+   "tag": "div",
+   "attrs": {
+    "id": "et"
+   }
+  },
+  {
+   "type": "section",
+   "id": "guide",
+   "title": "How to use it",
+   "toc": "Guide",
+   "blocks": [
+    {
+     "type": "details",
+     "summary": "Open a file and pick a sheet",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Bấm **Choose a file** hoặc thả file vào bất kỳ đâu trên trang. Đọc được `.xlsx`, `.xlsm`, `.xlsb`, `.xls`, `.ods`, `.csv`, `.tsv`, tới 60 MB. File vài chục MB làm trang đứng vài giây trong lúc đọc.",
+        "Trang mở sheet đầu tiên có dữ liệu. Sheet bị ẩn trong Excel vẫn có trong danh sách, kèm chữ {en|(hidden)}.",
+        "Hàng trống được bỏ qua. Cột # là số hàng trong file gốc.",
+        "Ô gộp: giá trị nằm ở ô đầu, các ô còn lại trống. Biểu đồ, ảnh, màu nền không hiện."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Search, sort, export",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Phím {kbd|/} đưa con trỏ vào ô tìm. Tìm không phân biệt hoa thường và dấu, qua mọi trang của sheet.",
+        "Bấm tên cột: tăng, giảm, rồi về thứ tự trong file. Ô trống luôn đứng cuối.",
+        "**Copy table** dán thẳng được vào Excel, Google Sheets. **Copy** và **Download** lấy đúng những gì đang xem: hàng đã lọc, thứ tự đã sắp, đủ mọi trang.",
+        "File CSV dùng mã UTF-8, có dấu nhận biết để Excel đọc đúng tiếng Việt."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Dates, formulas and long numbers",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "In the file",
+        "What you see"
+       ],
+       "rows": [
+        [
+         "Ngày giờ",
+         "Theo định dạng của ô. Định dạng ngày ngắn mặc định của Excel đổi theo máy, nên ở đây viết `2026-01-31`."
+        ],
+        [
+         "Công thức",
+         "Kết quả Excel đã lưu trong file, kèm dấu ƒ; rê chuột hoặc chạm vào ƒ để đọc công thức. Trang không tính lại."
+        ],
+        [
+         "Công thức chưa có kết quả",
+         "{en|not calculated}. Hay gặp ở file do phần mềm tạo ra: mở bằng Excel, lưu lại, rồi mở lại ở đây."
+        ],
+        [
+         "Số dài",
+         "Đủ chữ số, không rút thành `1.23E+11`. Excel chỉ giữ 15 chữ số có nghĩa, nên số thẻ 16 chữ số lưu dạng số thì đã sai từ trong file."
+        ],
+        [
+         "Mã có số 0 đứng đầu trong CSV",
+         "Giữ nguyên: `007` vẫn là `007`."
+        ]
+       ]
+      },
+      "Tắt **Excel formatting** để thấy và xuất giá trị thô: `0.125` thay cho `12.5%`, `1250000` thay cho `1,250,000`. Nên tắt khi tải CSV để đưa vào phần mềm khác."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Where your file goes",
+     "blocks": [
+      "File được đọc ngay trong trình duyệt, không gửi lên máy chủ nào và không được lưu lại: đóng trang là hết. Với file Excel, trang tải thư viện đọc file (SheetJS) từ mạng ở lần đầu; CSV thì không cần."
+     ]
+    }
+   ]
+  }
+ ],
+ "texts": {
+  "drop": "Hoặc bấm nút để chọn. Nhận .xlsx, .xls, .ods, .csv. File được đọc ngay trong trình duyệt.",
+  "formatTip": "Bật: chữ như Excel hiện. Tắt: giá trị thô, ngày viết kiểu 2026-01-31.",
+  "reading": "Đang đọc {name}…",
+  "sheets": "File có {n} sheet.",
+  "emptySheet": "Sheet này không có ô nào có dữ liệu.",
+  "noMatch": "Không có hàng nào khớp.",
+  "noRows": "Chỉ có hàng tiêu đề.",
+  "notCalc": "not calculated",
+  "wide": "Hiện {n} trong {all} cột; khi xuất có đủ.",
+  "cut": "Chỉ hiện phần đầu. Copy HTML và Download HTML lấy đủ {n} hàng.",
+  "copied": "Đã chép {n} hàng.",
+  "copiedHtml": "Đã chép mã HTML của {n} hàng.",
+  "copyFail": "Không chép được. Dùng Download CSV.",
+  "saved": "Đã tải {name}, {n} hàng.",
+  "errors": {
+   "tooBig": "{name} nặng {size}, quá giới hạn 60 MB. Tách nhỏ, hoặc lưu riêng sheet cần xem thành CSV.",
+   "empty": "{name} trống, không có byte nào.",
+   "notExcel": "{name} không phải file bảng tính, dù tên có thể giống. Mở lại bằng phần mềm đã tạo ra nó rồi lưu thành .xlsx hoặc .csv.",
+   "locked": "{name} có mật khẩu. Gỡ mật khẩu trong Excel (File, Info, Protect Workbook) rồi mở lại.",
+   "broken": "{name} bị hỏng hoặc tải chưa hết. Thử tải lại, hoặc mở bằng Excel rồi lưu bản mới.",
+   "lib": "Không tải được thư viện đọc Excel. Kiểm tra mạng rồi thử lại; file CSV thì vẫn mở được."
+  }
+ }
+}

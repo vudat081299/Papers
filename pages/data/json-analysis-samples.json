@@ -1,0 +1,84 @@
+{
+ "about": "Bài mẫu của JSON Analysis: name là nhãn nút, about là tooltip, text là JSON nạp vào ô sửa.",
+ "samples": [
+  {
+   "name": "Many errors",
+   "about": "Khoá không nháy, nháy đơn, số có dấu gạch dưới, undefined, comment, thiếu ] } ở cuối.",
+   "text": "{user:{id:1024,name:'Ngoc Anh',email:\"na@example.com\",vip:true,},orders:[{code:\"DH-2201\",total:1_250_000,paid:true},{code:\"DH-2202\",total:980000,paid:false,note:undefined}],balance:15750000,tags:[\"loyal\",\"2026\"  // missing closing brackets"
+  },
+  {
+   "name": "No outer braces",
+   "about": "Chỉ có các cặp khoá: giá trị, thiếu { } ngoài cùng.",
+   "text": "id: 7, name: \"Minh\", email: \"minh@example.com\", active: true, roles: [\"admin\",\"editor\"]"
+  },
+  {
+   "name": "Minified",
+   "about": "JSON đúng, viết liền một dòng.",
+   "text": "{\"user\":{\"id\":42,\"name\":\"An\",\"addr\":{\"city\":\"Hanoi\",\"zip\":\"100000\"}},\"items\":[{\"sku\":\"A1\",\"qty\":2},{\"sku\":\"B7\",\"qty\":1}],\"paid\":true}"
+  },
+  {
+   "name": "Cut off at the end",
+   "about": "Bài bị cắt giữa chừng, thiếu ngoặc đóng.",
+   "text": "{\"order\":\"HD-0192\",\"lines\":[{\"name\":\"Coffee\",\"price\":45000},{\"name\":\"Sandwich\",\"price\":25000"
+  },
+  {
+   "name": "Duplicate keys",
+   "about": "amount và note lặp lại: JSON.parse chỉ giữ lần cuối, ở đây thấy đủ mọi lần.",
+   "text": "{\"id\":1,\"amount\":100,\"note\":\"a\",\"amount\":200,\"status\":\"ok\",\"note\":\"b\",\"amount\":300}"
+  },
+  {
+   "name": "NaN, Infinity, undefined",
+   "about": "Những giá trị JSON không viết được: hiện nguyên, khi xuất thành null.",
+   "text": "{\"score\":NaN,\"limit\":Infinity,\"ratio\":-Infinity,\"note\":undefined,\"other\":None,\"ok\":true}"
+  },
+  {
+   "name": "Single quotes",
+   "about": "Chuỗi nháy đơn, khoá không nháy.",
+   "text": "{name:'An', city:'HN', tags:['vip','new'], meta:{level:3, vip:true}}"
+  },
+  {
+   "name": "Comments",
+   "about": "JSON có // và /* */.",
+   "text": "{\n  // user info\n  \"name\": \"An\",\n  \"age\": 30, /* age */\n  \"roles\": [\"admin\"] // permissions\n}"
+  },
+  {
+   "name": "Commas and 1_000_000",
+   "about": "Số có dấu gạch dưới, dấu phẩy thừa và thiếu.",
+   "text": "{amount: 1_250_000, items: [\"a\" \"b\",], fee: 12_500, done: true,}"
+  },
+  {
+   "name": "Stray first quote",
+   "about": "Một mảnh cắt từ giữa bài, mở đầu bằng dấu nháy lạc.",
+   "text": "',email:\"na@example.com\",vip:true,},orders:[{code:\"DH-2201\",total:1_250_000,paid:true},{code:\"DH-2202\",total:980000}],balance:15750000,tags:[\"loyal\",\"2026"
+  },
+  {
+   "name": "Several values",
+   "about": "Nhiều object đứng liền nhau, như file JSON Lines: gom thành một mảng.",
+   "text": "{\"a\":1}\n{\"b\":2}\n{\"c\":3}"
+  },
+  {
+   "name": "Log line",
+   "about": "Có chữ của log đứng trước JSON.",
+   "text": "2026-01-15 08:30:12 INFO >>> {\"event\":\"login\",\"user\":\"an\",\"ok\":true,\"ts\":1720000000}"
+  },
+  {
+   "name": "Big numbers",
+   "about": "Số lớn hơn 2^53: đa số công cụ làm tròn, ở đây giữ đủ chữ số.",
+   "text": "{\"tweet_id\":1849302817465928371,\"account\":9007199254740993,\"price\":0.1}"
+  },
+  {
+   "name": "Deeply nested",
+   "about": "Nhiều tầng: thử gập, mở, tìm theo Path.",
+   "text": "{\"a\":{\"b\":{\"c\":{\"d\":{\"e\":[1,2,{\"f\":\"deep\"}]}}}},\"list\":[[1,[2,[3,[4]]]]]}"
+  },
+  {
+   "name": "Valid",
+   "about": "JSON đúng, không có gì phải sửa.",
+   "text": "{\"name\":\"Papers\",\"version\":2,\"features\":[\"tree\",\"repair\",\"dark\"],\"stable\":true,\"meta\":null}"
+  }
+ ],
+ "compare": {
+  "a": "{\"user\":{\"id\":1,\"name\":\"An\",\"roles\":[\"admin\",\"editor\"]},\"active\":true,\"score\":42}",
+  "b": "{user:{id:1,name:'Anh',roles:['admin']},active:true,tags:['vip'],score:42}"
+ }
+}

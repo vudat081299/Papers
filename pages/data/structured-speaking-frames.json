@@ -1,0 +1,372 @@
+{
+  "note": "Khung và lời gợi ý của hình viz-frame-picker trong structured-speaking.json. Thứ tự parts là thứ tự nói.",
+  "goals": [
+    {
+      "n": 1,
+      "label": "Hiểu điều tôi nghĩ",
+      "when": "Được hỏi quan điểm, đánh giá một lựa chọn",
+      "frames": [
+        "prep"
+      ],
+      "note": "Biến thể: Ai – Như thế nào – Rồi làm sao khi đối tượng là một người hay một thứ cụ thể; What – So What – Now What khi rút bài học sau sự việc."
+    },
+    {
+      "n": 2,
+      "label": "Chọn một cách làm",
+      "when": "Có vấn đề cần xử, cần duyệt một hướng đi",
+      "frames": [
+        "vgl",
+        "scqa",
+        "sor"
+      ],
+      "note": "Chọn theo một câu hỏi: người nghe đã biết có vấn đề chưa? Chưa biết → SCQA. Phải tự quyết → Situation–Options–Recommendation."
+    },
+    {
+      "n": 3,
+      "label": "Bỏ tiền, thời gian, uy tín",
+      "when": "Xin duyệt, bán một ý tưởng",
+      "frames": [
+        "bluf",
+        "bab"
+      ],
+      "note": "BLUF khi người nghe đã muốn nghe và chỉ thiếu thời gian. Nếu họ chưa muốn nghe thì phải giành sự chú ý trước — AIDA hoặc BAB."
+    },
+    {
+      "n": 4,
+      "label": "Hình dung chuyện đã qua",
+      "when": "Phỏng vấn, báo cáo, kể lại sự cố",
+      "frames": [
+        "star"
+      ],
+      "note": "Dồn trọng lượng vào Action. Nối các sự kiện bằng “nhưng… cho nên…” thay vì “và rồi… và rồi…”."
+    },
+    {
+      "n": 5,
+      "label": "Đổi hành vi, không tự ái",
+      "when": "Góp ý, nhận xét định kỳ, retro",
+      "frames": [
+        "sbi",
+        "coin"
+      ],
+      "note": "Tách hành vi khỏi con người. SBI để nêu; COIN khi bạn kèm luôn hướng sửa."
+    },
+    {
+      "n": 6,
+      "label": "Hạ căng thẳng",
+      "when": "Xung đột, đặt ranh giới",
+      "frames": [
+        "nvc",
+        "desc"
+      ],
+      "note": "NVC kết bằng yêu cầu (từ chối được); DESC kết bằng hệ quả. DESC có răng — để dành cho lúc đã nhắc mà không đổi."
+    },
+    {
+      "n": 7,
+      "label": "Giúp tôi một việc",
+      "when": "Xin review, dữ liệu, thời gian",
+      "frames": [
+        "car"
+      ],
+      "note": "Nói “ask” sớm. Luôn kèm ba thứ: việc cụ thể, hạn cụ thể, lý do."
+    }
+  ],
+  "frames": {
+    "prep": {
+      "name": "PREP",
+      "when": "Được hỏi quan điểm. Kết luận lên đầu, ví dụ có thật ở giữa, chốt lại ở cuối.",
+      "parts": [
+        {
+          "name": "Point",
+          "hint": "Ý chính, một câu, nói thẳng",
+          "example": "Nên tách module thanh toán ra khỏi app chính."
+        },
+        {
+          "name": "Reason",
+          "hint": "Vì sao — một lý do mạnh, không ba",
+          "example": "Mỗi lần sửa nó bắt cả team chờ build lại 12 phút."
+        },
+        {
+          "name": "Example",
+          "hint": "Một ca có thật, có số",
+          "example": "Sprint trước 3 hotfix, cả nhóm mất gần 4 tiếng công chỉ để chờ."
+        },
+        {
+          "name": "Point",
+          "hint": "Chốt lại, thêm bước tiếp theo",
+          "example": "Nên em đề xuất tách trước khi thêm tính năng mới."
+        }
+      ]
+    },
+    "vgl": {
+      "name": "Vấn đề – Giải pháp – Lợi ích",
+      "when": "Người nghe đã biết có vấn đề và đang chờ cách xử. Ngắn, hợp nói nội bộ.",
+      "parts": [
+        {
+          "name": "Vấn đề",
+          "hint": "Nêu đúng một vấn đề",
+          "example": "Bộ test hồi quy chạy 40 phút nên không ai chạy trước khi push."
+        },
+        {
+          "name": "Giải pháp",
+          "hint": "Cách xử, đủ cụ thể để làm được",
+          "example": "Tách bộ test thành nhóm nhanh chạy mỗi PR và nhóm đầy đủ chạy đêm."
+        },
+        {
+          "name": "Lợi ích",
+          "hint": "Người nghe được gì",
+          "example": "Lỗi lộ ra trong 5 phút thay vì sau khi merge."
+        }
+      ]
+    },
+    "scqa": {
+      "name": "SCQA",
+      "when": "Mở đầu một bài trình bày cho người chưa biết là có vấn đề. Neo vào bối cảnh ai cũng công nhận rồi mới phá nó.",
+      "parts": [
+        {
+          "name": "Situation",
+          "hint": "Bối cảnh không ai cãi",
+          "example": "Crash rate của mình giữ dưới 0.5% suốt sáu tháng."
+        },
+        {
+          "name": "Complication",
+          "hint": "Biến cố phá vỡ bối cảnh đó",
+          "example": "Từ bản 3.2 nó vọt lên 2.1%."
+        },
+        {
+          "name": "Question",
+          "hint": "Câu hỏi tự nảy ra trong đầu người nghe",
+          "example": "Vì sao, và có nên chặn bản phát hành kế tiếp không?"
+        },
+        {
+          "name": "Answer",
+          "hint": "Câu trả lời của bạn",
+          "example": "Ba nguyên nhân; cái lớn nhất chiếm 70% số crash là…"
+        }
+      ]
+    },
+    "sor": {
+      "name": "Situation – Options – Recommendation",
+      "when": "Người nghe phải tự ra quyết định. Bắt buộc có ít nhất hai phương án kèm đánh đổi.",
+      "parts": [
+        {
+          "name": "Situation",
+          "hint": "Tình hình + ràng buộc",
+          "example": "Còn 3 tuần tới hạn nghiệm thu, thiếu 1 iOS dev."
+        },
+        {
+          "name": "Option A",
+          "hint": "Phương án 1 + đánh đổi",
+          "example": "Giữ lịch, cắt màn hình báo cáo — khách mất tính năng đã hứa."
+        },
+        {
+          "name": "Option B",
+          "hint": "Phương án 2 + đánh đổi",
+          "example": "Lùi 1 tuần, giữ đủ phạm vi — trễ hạn nhưng không nợ kỹ thuật."
+        },
+        {
+          "name": "Recommendation",
+          "hint": "Bạn chọn cái nào và vì sao",
+          "example": "Em nghiêng về B vì phần báo cáo là lý do khách ký hợp đồng."
+        }
+      ]
+    },
+    "bluf": {
+      "name": "BLUF / Kim tự tháp",
+      "when": "Email hoặc báo cáo cho người bận. Kết luận ở dòng đầu, lý do gộp thành ba nhóm bên dưới.",
+      "parts": [
+        {
+          "name": "Kết luận",
+          "hint": "Đề xuất / câu trả lời, một dòng",
+          "example": "Đề xuất: hoãn release một tuần."
+        },
+        {
+          "name": "Lý do 1",
+          "hint": "Nhóm lý do mạnh nhất trước",
+          "example": "Luồng thanh toán đang hỏng 3 ca test."
+        },
+        {
+          "name": "Lý do 2",
+          "hint": "",
+          "example": "Còn một lỗi lag chưa rõ nguyên nhân."
+        },
+        {
+          "name": "Lý do 3",
+          "hint": "Bỏ trống được — ba là tối đa",
+          "example": "Tuần này nhân sự thiếu 2 người."
+        },
+        {
+          "name": "Việc cần",
+          "hint": "Bạn cần người đọc làm gì, có hạn",
+          "example": "Anh duyệt giúp em trước thứ Sáu."
+        }
+      ]
+    },
+    "bab": {
+      "name": "BAB — Before / After / Bridge",
+      "when": "Hiện trạng khó chịu rõ rệt và bạn có cách làm nó dễ chịu.",
+      "parts": [
+        {
+          "name": "Before",
+          "hint": "Hiện trạng, đủ thật để người nghe gật đầu",
+          "example": "Mỗi lần lên bản mới, cả team ngồi canh log tới 11h đêm."
+        },
+        {
+          "name": "After",
+          "hint": "Viễn cảnh sau khi có giải pháp",
+          "example": "Bản mới tự rollback khi crash rate vượt ngưỡng; không ai phải canh."
+        },
+        {
+          "name": "Bridge",
+          "hint": "Cây cầu — chính là thứ bạn đề xuất",
+          "example": "Cây cầu là bộ cờ tính năng cộng cảnh báo tự động em đang dựng."
+        }
+      ]
+    },
+    "star": {
+      "name": "STAR",
+      "when": "Phỏng vấn, báo cáo thành tích. Dồn trọng lượng vào Action — đó là phần người nghe muốn nghe.",
+      "parts": [
+        {
+          "name": "Situation",
+          "hint": "Bối cảnh, ngắn thôi",
+          "example": "Bản 3.2 crash 2.1%, gấp bốn lần bình thường."
+        },
+        {
+          "name": "Task",
+          "hint": "Nhiệm vụ của BẠN, không của nhóm",
+          "example": "Em nhận việc tìm nguyên nhân trong 24 tiếng."
+        },
+        {
+          "name": "Action",
+          "hint": "Bạn đã làm gì — phần dài nhất",
+          "example": "Lọc log theo phiên bản OS, khoanh được 70% ở iOS 18, dựng lại ca lỗi, đẩy bản vá kèm test hồi quy."
+        },
+        {
+          "name": "Result",
+          "hint": "Kết quả, có số nếu có",
+          "example": "Crash rate về 0.4% sau hai ngày; bộ test đó giờ nằm trong CI."
+        }
+      ]
+    },
+    "sbi": {
+      "name": "SBI",
+      "when": "Góp ý về một lần cụ thể. Behavior phải là thứ máy quay ghi được, không phải nhận xét về con người.",
+      "parts": [
+        {
+          "name": "Situation",
+          "hint": "Lúc nào, ở đâu — càng cụ thể càng khó chối",
+          "example": "Trong buổi họp với khách sáng nay,"
+        },
+        {
+          "name": "Behavior",
+          "hint": "Hành vi quan sát được, không phán xét",
+          "example": "mình thấy bạn ngắt lời anh ấy ba lần khi anh đang nêu yêu cầu;"
+        },
+        {
+          "name": "Impact",
+          "hint": "Nó gây ra gì — cho bạn, cho việc",
+          "example": "sau đó anh ấy nói ngắn hẳn lại và mình mất một phần thông tin về phạm vi."
+        }
+      ]
+    },
+    "coin": {
+      "name": "COIN",
+      "when": "Như SBI nhưng kèm hướng khắc phục. Dùng khi bạn có quyền hoặc trách nhiệm đề nghị bước tiếp theo.",
+      "parts": [
+        {
+          "name": "Context",
+          "hint": "Bối cảnh",
+          "example": "Về mấy PR tuần này,"
+        },
+        {
+          "name": "Observation",
+          "hint": "Quan sát khách quan",
+          "example": "có 4 PR được merge thẳng vào main không qua review;"
+        },
+        {
+          "name": "Impact",
+          "hint": "Tác động",
+          "example": "hai trong số đó phải revert, và mình mất buổi chiều thứ Năm để dò."
+        },
+        {
+          "name": "Next steps",
+          "hint": "Đề nghị cụ thể, có hạn",
+          "example": "Từ tuần sau mình bật branch protection; PR gấp thì ping mình trực tiếp."
+        }
+      ]
+    },
+    "nvc": {
+      "name": "NVC — Giao tiếp phi bạo lực",
+      "when": "Đối thoại căng mà bạn muốn giữ quan hệ. Kết bằng một yêu cầu người kia được quyền từ chối.",
+      "parts": [
+        {
+          "name": "Quan sát",
+          "hint": "Máy quay ghi được — không diễn giải",
+          "example": "Tuần này lịch bị dời hai lần."
+        },
+        {
+          "name": "Cảm xúc",
+          "hint": "Của bạn, một từ là đủ",
+          "example": "Mình thấy lo."
+        },
+        {
+          "name": "Nhu cầu",
+          "hint": "Cái đứng sau cảm xúc đó",
+          "example": "Mình cần một mốc chắc chắn để sắp việc."
+        },
+        {
+          "name": "Yêu cầu",
+          "hint": "Cụ thể, và từ chối được",
+          "example": "Tụi mình chốt cứng ngày được không?"
+        }
+      ]
+    },
+    "desc": {
+      "name": "DESC",
+      "when": "Đặt ranh giới. Kết bằng hệ quả — dùng khi đã nhắc mà không đổi, không dùng ngay lần đầu.",
+      "parts": [
+        {
+          "name": "Describe",
+          "hint": "Mô tả sự việc, không quy kết",
+          "example": "Ba lần gần đây việc được giao sau 5h chiều với hạn sáng hôm sau."
+        },
+        {
+          "name": "Express",
+          "hint": "Bày tỏ cảm nhận",
+          "example": "Mình thấy mệt và bắt đầu làm ẩu ở những việc đó."
+        },
+        {
+          "name": "Specify",
+          "hint": "Điều bạn muốn thay đổi, cụ thể",
+          "example": "Mình mong việc gấp được báo trước 10h sáng."
+        },
+        {
+          "name": "Consequences",
+          "hint": "Hệ quả — tích cực nếu đổi, và ngược lại",
+          "example": "Làm vậy mình nhận được; còn sau 5h thì mình sẽ trả lời vào sáng hôm sau."
+        }
+      ]
+    },
+    "car": {
+      "name": "Context – Ask – Rationale",
+      "when": "Nhờ việc. Nếu bối cảnh dài quá hai câu thì đảo Ask lên trước.",
+      "parts": [
+        {
+          "name": "Context",
+          "hint": "Bối cảnh, tối đa hai câu",
+          "example": "Em đang kẹt ở phần deploy."
+        },
+        {
+          "name": "Ask",
+          "hint": "Việc cụ thể + hạn cụ thể",
+          "example": "Anh review giúp em PR này trước 5h chiều nay được không ạ?"
+        },
+        {
+          "name": "Rationale",
+          "hint": "Vì sao gấp / vì sao là anh",
+          "example": "Mai khách nghiệm thu rồi, mà phần này anh viết ban đầu."
+        }
+      ]
+    }
+  }
+}

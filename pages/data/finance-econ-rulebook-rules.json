@@ -1,0 +1,551 @@
+{
+ "about": "82 quy tắc của trang finance-econ-rulebook, đọc bởi pages/js/finance-econ-rulebook-rules.js. Chữ dùng cú pháp trong dòng của kit-content/1. level: T0 định nghĩa, T1 no-arbitrage, T2 cơ chế, T3 thống kê.",
+ "levels": [
+  "T0",
+  "T1",
+  "T2",
+  "T3"
+ ],
+ "head": [
+  "Rule",
+  "Trust",
+  "If … then …"
+ ],
+ "groups": [
+  {
+   "id": "A",
+   "title": "Interest rates and monetary policy",
+   "rules": [
+    {
+     "id": "R-A01",
+     "level": "T0",
+     "text": "**Nếu** lãi suất danh nghĩa tăng chậm hơn lạm phát kỳ vọng, **thì** lãi suất thực giảm, dù báo gọi đó là \"thắt chặt\".",
+     "note": "Biến chủ là lãi suất thực, không phải con số trên hợp đồng."
+    },
+    {
+     "id": "R-A02",
+     "level": "T2",
+     "text": "**Nếu** Fed đặt lãi theo những gì nó đo được, **thì** Fed không phải nguyên nhân độc lập: nó **phản ứng lại** nền kinh tế, và phản ứng tuỳ **loại** cú sốc.",
+     "note": "Quy tắc Taylor viết điều này thành công thức: $i = r^* + \\pi + 0.5(\\pi-\\pi^*) + 0.5(y-y^*)$."
+    },
+    {
+     "id": "R-A03",
+     "level": "T3",
+     "text": "**Nếu** tin xấu là về **tăng trưởng**, **thì** cổ phiếu có thể **tăng** vì Fed sẽ nới. Nếu tin xấu là về **lạm phát**, cổ phiếu thường **giảm**.",
+     "note": "Vế đầu chỉ đúng khi Fed còn dư địa nới và còn được tin."
+    },
+    {
+     "id": "R-A04",
+     "level": "T1",
+     "text": "**Nếu** Fed làm **đúng điều đã được định giá**, **thì** giá tài sản **gần như không đổi**. Giá chạy theo phần bất ngờ, không theo con số."
+    },
+    {
+     "id": "R-A05",
+     "level": "T2",
+     "text": "**Nếu** lãi suất chính sách đổi, **thì** kinh tế thực phản ứng sau hơn một năm.",
+     "lag": "12–18 tháng",
+     "note": "Trễ dài hơn tầm nhìn của người lái, nên ngân hàng trung ương dễ làm quá tay theo cả hai chiều."
+    },
+    {
+     "id": "R-A06",
+     "level": "T3",
+     "text": "**Nếu** đường cong lợi suất Mỹ đảo ngược (lãi 10 năm thấp hơn lãi 2 năm), **thì** suy thoái hay theo sau.",
+     "lag": "6–18 tháng",
+     "note": "Từng báo giả; độ trễ rất thất thường."
+    },
+    {
+     "id": "R-A07",
+     "level": "T2",
+     "text": "**Nếu** lãi suất bằng 0 mà ngân hàng trung ương vẫn mua thêm tài sản, **thì** thứ lái giá tài sản là **thanh khoản**, không phải lãi suất.",
+     "note": "Lãi suất và lượng tiền là hai công cụ tách rời."
+    },
+    {
+     "id": "R-A08",
+     "level": "T3",
+     "text": "**Nếu** thị trường trái phiếu dao động mạnh lên (MOVE tăng), **thì** cổ phiếu thường dao động theo sau."
+    },
+    {
+     "id": "R-A09",
+     "level": "T2",
+     "text": "**Nếu** NHNN đổi từ hút ròng sang bơm ròng (hay ngược lại) mà không đổi lãi điều hành, **thì** chính sách **đã đổi**: lãi qua đêm phản ứng trong vài ngày, lãi huy động sau vài tuần.",
+     "lag": "1–3 ngày",
+     "note": "Lãi điều hành 4.5% đứng yên từ 6/2023 tới 12/2026; mọi điều chỉnh đi qua thị trường mở, tín phiếu, hoán đổi và mua bán ngoại tệ."
+    },
+    {
+     "id": "R-A10",
+     "level": "T3",
+     "text": "**Nếu** lãi qua đêm liên ngân hàng vượt lãi cho vay qua đêm của NHNN (5.0%), **thì** tiền đang căng hơn mức NHNN muốn. Bơm qua thị trường mở hoặc hoán đổi ngoại tệ thường theo sau trong vài phiên.",
+     "note": "Có thể vượt lâu khi ngân hàng thiếu giấy tờ có giá để cầm cố. Ngày 1/6/2026: 10.66–11%; hai phiên sau: 5.4%."
+    },
+    {
+     "id": "R-A11",
+     "level": "T3",
+     "text": "**Nếu** mục tiêu tăng trưởng cao trong lúc CPI đã chạm mục tiêu, **thì** dư địa nới tiền tệ hẹp lại: NHNN thường giữ lãi điều hành và chỉnh bằng công cụ lượng.",
+     "note": "2026: mục tiêu GDP từ 10%, CPI khoảng 4.5%; CPI bình quân 11 tháng là 4.44%."
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "title": "Inflation and commodities",
+   "rules": [
+    {
+     "id": "R-B01",
+     "level": "T2",
+     "text": "**Nếu** cầu ngắn hạn gần như không co giãn ($|\\varepsilon|$ từ 0.05 tới 0.1), **thì** mất 1% nguồn cung đẩy giá lên 10–20%.",
+     "note": "Phép tính ở [mục co giãn](#s7-1)."
+    },
+    {
+     "id": "R-B02",
+     "level": "T2",
+     "text": "**Nếu** giá dầu tăng, **thì** CPI chung phản ứng trước; lạm phát cơ bản theo sau 6–12 tháng, và **chỉ nếu** giá cao lan sang tiền lương.",
+     "lag": "1–12 tháng"
+    },
+    {
+     "id": "R-B03",
+     "level": "T2",
+     "text": "**Nếu** giá xăng dầu bán lẻ tăng 10%, **thì** CPI Việt Nam tăng **trực tiếp** khoảng **0.4 điểm %**.",
+     "note": "Riêng xăng dầu nặng 3.6% rổ CPI kỳ 2020–2025; suy từ số tháng 9/2026 thì khoảng 4.3%. Lỗi hay gặp: lấy trọng số cả nhóm giao thông (khoảng 10%) nhân với mức tăng của riêng xăng."
+    },
+    {
+     "id": "R-B04",
+     "level": "T2",
+     "text": "**Nếu** giá thịt lợn hoặc gạo tăng mạnh, **thì** CPI Việt Nam phản ứng **ngay trong tháng**.",
+     "lag": "Trong tháng",
+     "note": "Thịt lợn khoảng 3–4%, gạo khoảng 3% rổ kỳ 2020–2025. Con số 33–36% là của **cả nhóm** hàng ăn và dịch vụ ăn uống."
+    },
+    {
+     "id": "R-B05",
+     "level": "T2",
+     "text": "**Nếu** có El Niño hoặc La Niña, **thì** giá lương thực dễ tăng và thuỷ điện Việt Nam thất thường, nên CPI bị đẩy qua **hai** đường."
+    },
+    {
+     "id": "R-B06",
+     "level": "T3",
+     "text": "**Nếu** giá hàng hoá tăng **vì cầu** (đồng cũng tăng), **thì** cổ phiếu thường tăng. Nếu tăng **vì cung** (chỉ dầu tăng), cổ phiếu thường giảm.",
+     "note": "So giá đồng với giá dầu là cách tách rẻ nhất."
+    },
+    {
+     "id": "R-B07",
+     "level": "T3",
+     "text": "**Nếu** USD mạnh, **thì** hàng hoá tính bằng USD thường giảm giá, vì người mua ngoài Mỹ thấy đắt lên.",
+     "note": "Cú sốc cung lấn át được: năm 2022 USD và dầu cùng tăng."
+    },
+    {
+     "id": "R-B08",
+     "level": "T3",
+     "text": "**Nếu** cú sốc là chi phí đẩy, **thì** lạm phát tăng **cùng lúc** sản lượng giảm, và ngân hàng trung ương không có lựa chọn tốt.",
+     "note": "Cầu kéo thì khác: lạm phát và sản lượng cùng tăng."
+    },
+    {
+     "id": "R-B09",
+     "level": "T2",
+     "text": "**Nếu** co giãn dài hạn lớn hơn ngắn hạn, **thì** giá hàng hoá **bật cao rồi hồi về**."
+    },
+    {
+     "id": "R-B10",
+     "level": "T2",
+     "text": "**Nếu** giá dầu thế giới tăng, **thì** giá xăng Việt Nam đi theo giá thành phẩm bình quân giữa hai kỳ điều hành, và quỹ bình ổn cùng thuế cắt bớt được một phần.",
+     "lag": "Một kỳ điều hành",
+     "note": "Chỉ khi quỹ còn tiền và thuế còn chỗ giảm. Hết đệm thì giá bắt kịp một lần. Ngày 11/3/2026 quỹ chi 5,000 đ mỗi lít dầu diesel."
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "title": "Currencies",
+   "rules": [
+    {
+     "id": "R-C01",
+     "level": "T3",
+     "text": "**Nếu** chênh lệch **lãi suất thực** giữa Mỹ và phần còn lại rộng ra, **thì** USD thường mạnh lên.",
+     "note": "Biến đúng là chênh lãi thực kỳ vọng, không phải \"Fed tăng lãi suất\"."
+    },
+    {
+     "id": "R-C02",
+     "level": "T3",
+     "text": "**Nếu** DXY mạnh lên, **thì** cổ phiếu thị trường mới nổi thường giảm."
+    },
+    {
+     "id": "R-C03",
+     "level": "T1",
+     "text": "**Nếu** NHNN muốn giữ tỷ giá khi Fed neo lãi suất cao, **thì** phải **hoặc** giữ lãi suất VND cao **hoặc** bán dự trữ ngoại hối, trừ khi siết dòng vốn.",
+     "note": "Hệ quả của bộ ba bất khả thi."
+    },
+    {
+     "id": "R-C04",
+     "level": "T0",
+     "text": "**Nếu** tỷ giá bị neo, cán cân vãng lai thâm hụt lớn và không hút được vốn, **thì** **dự trữ ngoại hối phải giảm**.",
+     "note": "Dự trữ 18/6/2026: khoảng 87.6 tỷ USD, bằng gần 1.7 tháng nhập khẩu của năm 2026."
+    },
+    {
+     "id": "R-C05",
+     "level": "T2",
+     "text": "**Nếu** USD/VND tăng, **thì** CPI Việt Nam tăng theo qua hàng nhập khẩu.",
+     "lag": "2–4 tháng"
+    },
+    {
+     "id": "R-C06",
+     "level": "T3",
+     "text": "**Nếu** kiều hối tăng lúc trong nước khó khăn, **thì** nó đệm được cho tỷ giá.",
+     "note": "Khoảng 16 tỷ USD năm 2025 (ước tính). Không phải lúc nào cũng vậy: 9 tháng 2026 kiều hối về TP.HCM giảm 13.8%."
+    },
+    {
+     "id": "R-C07",
+     "level": "T3",
+     "text": "**Nếu** giá USD tự do vượt xa giá ngân hàng, **thì** áp lực thật lên VND lớn hơn mức tỷ giá chính thức cho thấy."
+    },
+    {
+     "id": "R-C08",
+     "level": "T2",
+     "text": "**Nếu** giá bán USD ở ngân hàng áp sát trần (tỷ giá trung tâm × 1.05), **thì** NHNN còn hai việc chính: **bán USD** (hút VND, lãi liên ngân hàng tăng) hoặc **nâng tỷ giá trung tâm**.",
+     "note": "Mỗi tỷ USD ở giá 26,150 đ là 26,150 tỷ đồng bơm ra hay hút về."
+    },
+    {
+     "id": "R-C09",
+     "level": "T1",
+     "text": "**Nếu** giữ USD (lãi tiền gửi 0%) thay cho VND, **thì** chỉ có lời khi VND mất giá **nhiều hơn lãi tiền gửi VND** cùng kỳ hạn.",
+     "note": "Tới 23/12/2026 VND lên giá khoảng 0.76% so với USD từ đầu năm: người giữ USD vừa lỗ tỷ giá, vừa mất lãi."
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "title": "Gold: three markets",
+   "rules": [
+    {
+     "id": "R-D01",
+     "level": "T3",
+     "text": "**Nếu** **lãi suất thực** Mỹ tăng, **thì** vàng thế giới thường giảm.",
+     "note": "2022: lạm phát Mỹ khoảng 9% mà vàng gần như đi ngang. 2026: Fed tăng lãi, vàng mất 16.4% trong 11 tháng. Ngoại lệ 2023–2025: lãi thực dương mà vàng vẫn tăng mạnh vì ngân hàng trung ương nhiều nước mua dự trữ."
+    },
+    {
+     "id": "R-D02",
+     "level": "T2",
+     "text": "Vàng **không phải** hàng rào chống lạm phát nói chung. Nó là hàng rào cho **lãi suất thực âm** và cho **mất niềm tin** vào tiền giấy. Hai lực này có lúc ngược nhau."
+    },
+    {
+     "id": "R-D03",
+     "level": "T3",
+     "text": "**Nếu** thị trường bình thường, **thì** vàng và USD đi ngược chiều.",
+     "note": "Khủng hoảng hệ thống hoặc địa chính trị: cả hai cùng tăng."
+    },
+    {
+     "id": "R-D04",
+     "level": "T2",
+     "text": "**Nếu** vàng miếng bị hạn chế sản xuất và nhập khẩu, **thì** giá trong nước không theo trọn giá thế giới và phần chênh **tồn tại dai dẳng**."
+    },
+    {
+     "id": "R-D05",
+     "level": "T2",
+     "text": "**Nếu** vàng nguyên liệu nhập được theo nhu cầu, **thì** vàng nhẫn bám giá thế giới sát hơn SJC.",
+     "note": "Khi cửa nhập nguyên liệu cũng chặt, nhẫn cũng chênh. Sáng 25/12/2026: nhẫn PNJ cao hơn thế giới 13.7%, SJC 18.0%."
+    },
+    {
+     "id": "R-D06",
+     "level": "T3",
+     "text": "**Nếu chỉ** SJC vượt giá thế giới, **thì** đó là chuyện thương hiệu. **Nếu cả** SJC **và** nhẫn cùng vượt, cầu trong nước đang lớn hơn lượng vàng nhập được.",
+     "note": "Không tách được \"cầu trú ẩn\" khỏi \"lãi thực tiền gửi thấp\": xem thêm R-D08."
+    },
+    {
+     "id": "R-D07",
+     "level": "T1",
+     "text": "**Nếu** rào cản nhập khẩu thật sự được nới, **thì** chênh lệch phải co về **chi phí nhập khẩu cộng chi phí giao dịch**."
+    },
+    {
+     "id": "R-D08",
+     "level": "T3",
+     "text": "**Nếu** lãi thực của tiền gửi VND âm, **thì** cầu vàng trong nước thường tăng, vì hộ gia đình chuyển tiết kiệm sang vàng."
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "title": "Stocks and valuation",
+   "rules": [
+    {
+     "id": "R-E01",
+     "level": "T1",
+     "text": "**Nếu** mức lời người mua đòi tăng từ 10% lên 11% mà dòng tiền vẫn tăng 4%/năm, **thì** giá giảm khoảng **14%**.",
+     "note": "Độ nhạy tức thời: $\\frac{1}{P}\\frac{dP}{dr} = -\\frac{1}{r-g}$."
+    },
+    {
+     "id": "R-E02",
+     "level": "T1",
+     "text": "**Nếu** $r-g$ nhỏ (cổ phiếu tăng trưởng), **thì** độ nhạy $1/(r-g)$ lớn: cổ phiếu tăng trưởng **giảm mạnh hơn** cổ phiếu giá trị khi lãi suất tăng."
+    },
+    {
+     "id": "R-E03",
+     "level": "T0",
+     "text": "**Nếu** giá giảm mà lợi nhuận mỗi cổ phiếu vẫn tăng, **thì** **toàn bộ** cú giảm nằm ở P/E.",
+     "note": "Phép tách này luôn đúng. Nói thủ phạm là lãi suất hay kỳ vọng tăng trưởng thì cần thêm dữ liệu."
+    },
+    {
+     "id": "R-E04",
+     "level": "T3",
+     "text": "**Nếu** cú sốc là **tăng trưởng**, **thì** trái phiếu và cổ phiếu ngược chiều. Nếu cú sốc là **lạm phát**, **cả hai cùng giảm** và danh mục 60/40 mất đệm.",
+     "note": "2022: cổ phiếu Mỹ −18%, trái phiếu Mỹ −13% cùng năm."
+    },
+    {
+     "id": "R-E05",
+     "level": "T3",
+     "text": "**Nếu** chênh lãi của trái phiếu doanh nghiệp rủi ro cao giãn ra, **thì** cổ phiếu thường giảm **sau đó**.",
+     "note": "Một trong những chỉ báo sớm hay dùng nhất."
+    },
+    {
+     "id": "R-E06",
+     "level": "T3",
+     "text": "**Nếu** lợi nhuận hôm nay gần như không tương quan với hôm qua, **thì** **giá hôm qua không giúp đoán giá hôm nay**."
+    },
+    {
+     "id": "R-E07",
+     "level": "T3",
+     "text": "**Nếu** nhìn 3–12 tháng, **thì** xu hướng có quán tính; nếu nhìn 3–5 năm, giá hay quay về mức trung bình.",
+     "note": "Hai hiệu ứng ở hai khung thời gian khác nhau."
+    },
+    {
+     "id": "R-E08",
+     "level": "T3",
+     "text": "**Nếu** phiên giảm đông người mua bán mà phiên hồi thưa thớt, **thì** chưa đủ cơ sở để nói đã tạo đáy.",
+     "note": "Mẹo kinh nghiệm, sai thường xuyên."
+    },
+    {
+     "id": "R-E09",
+     "level": "T3",
+     "text": "**Nếu** có khủng hoảng, **thì** các tài sản rủi ro lên xuống cùng nhau hơn: đa dạng hoá yếu đi đúng lúc cần nó."
+    }
+   ]
+  },
+  {
+   "id": "F",
+   "title": "Credit and banks",
+   "rules": [
+    {
+     "id": "R-F01",
+     "level": "T2",
+     "text": "**Nếu** tín dụng tăng nóng hôm nay, **thì** nợ xấu tăng về sau.",
+     "lag": "18–36 tháng",
+     "note": "Cơ chế ở [mục thông tin bất đối xứng](#s7-7)."
+    },
+    {
+     "id": "R-F02",
+     "level": "T2",
+     "text": "**Nếu** gộp \"ngân hàng\" thành **một** biến, **thì** mất thông tin: NIM, NPL, LDR, CAR phản ứng **khác chiều** trước cùng một cú sốc lãi suất."
+    },
+    {
+     "id": "R-F03",
+     "level": "T2",
+     "text": "**Nếu** nhà đất là tài sản thế chấp chính, **thì** giá nhà giảm làm nợ xấu đi, ngân hàng cho vay ít lại, giá nhà giảm thêm."
+    },
+    {
+     "id": "R-F04",
+     "level": "T2",
+     "text": "**Nếu** ngân hàng Việt Nam ít nợ ngoại tệ và dòng vốn còn bị quản, **thì** khủng hoảng ngân hàng nước ngoài **gần như không lan thẳng** sang.",
+     "note": "Biết đường nào đứt cũng quan trọng như biết đường nào thông."
+    },
+    {
+     "id": "R-F05",
+     "level": "T2",
+     "text": "**Nếu** NHNN áp **trần tăng trưởng tín dụng**, **thì** hạn mức này chi phối lượng tiền vay mạnh hơn lãi suất."
+    },
+    {
+     "id": "R-F06",
+     "level": "T2",
+     "text": "**Nếu** một ngân hàng chạm room, trần LDR hoặc trần vốn ngắn hạn cho vay dài hạn, **thì** nó nâng lãi huy động kỳ hạn từ 6 tháng, dù NHNN không đổi lãi điều hành.",
+     "note": "Lãi 12 tháng tăng một mình là chuyện của ngân hàng, chưa phải của chính sách."
+    },
+    {
+     "id": "R-F07",
+     "level": "T2",
+     "text": "**Nếu** được cơ cấu lại nợ mà giữ nguyên nhóm, **thì** nợ xấu báo cáo **thấp hơn** nợ xấu thật, rồi **nhảy bậc** khi quy định hết hạn.",
+     "lag": "Khi quy định hết hạn",
+     "note": "Thông tư 02/2023, gia hạn tới 31/12/2024."
+    },
+    {
+     "id": "R-F08",
+     "level": "T0",
+     "text": "**Nếu** mua nhà cho thuê với phần vay $L$, **thì** giá phải tăng ít nhất $g^* = L\\,i + (1-L)\\,d - y$ mỗi năm mới hoà với gửi tiết kiệm.",
+     "note": "$i$ lãi vay, $d$ lãi gửi bỏ lỡ, $y$ lợi suất cho thuê. Chưa tính thuế, phí, tháng trống khách."
+    },
+    {
+     "id": "R-F09",
+     "level": "T3",
+     "text": "**Nếu** lợi suất cho thuê thấp hơn lãi tiền gửi trong thời gian dài, **thì** giá nhà đang dựa vào kỳ vọng tăng giá và tiền vay mới. Tín dụng siết thì nhóm này dễ chỉnh trước.",
+     "note": "Nguồn cung kẹt giấy tờ có thể giữ giá lâu hơn. Quý III/2026: TP.HCM cũ khoảng 3.4%, Hà Nội 2.4%."
+    },
+    {
+     "id": "R-F10",
+     "level": "T1",
+     "text": "**Nếu** một khoản gửi hay trái phiếu trả cao hơn mặt bằng vài điểm %, **thì** phần dư là **phần bù cho rủi ro**, không phải quà.",
+     "note": "Bảo hiểm tiền gửi trả tối đa 350 triệu đồng cho một người ở một ngân hàng (từ 13/7/2026). Trái phiếu doanh nghiệp không được bảo hiểm."
+    }
+   ]
+  },
+  {
+   "id": "G",
+   "title": "Geopolitics and shocks",
+   "rules": [
+    {
+     "id": "R-G01",
+     "level": "T2",
+     "text": "**Nếu** xung đột **thật sự chặn** một điểm nghẽn (Hormuz, Suez, Malacca), **thì** giá dầu phản ứng trong vài giờ. Chỉ đe doạ thì tan nhanh.",
+     "lag": "Giờ tới ngày"
+    },
+    {
+     "id": "R-G02",
+     "level": "T3",
+     "text": "**Nếu** xung đột bùng phát, **thì** thị trường thường giảm mạnh rồi **hồi nhanh**, **trừ khi** năng lượng hay chuỗi cung ứng bị chặn thật.",
+     "note": "Chiến tranh tác động lên cổ phiếu qua giá dầu và phần bù rủi ro."
+    },
+    {
+     "id": "R-G03",
+     "level": "T2",
+     "text": "**Nếu** là chiến tranh **thương mại**, **thì** cú sốc cung kéo dài và chuỗi sản xuất bị chia nhỏ.",
+     "note": "Với nước xuất khẩu bằng hơn 90% GDP như Việt Nam, thuế quan đáng lo hơn tiếng súng ở xa."
+    },
+    {
+     "id": "R-G04",
+     "level": "T2",
+     "text": "**Nếu** thuế quan dựa trên một quyết định hành pháp, **thì** nó đổi theo toà án và đàm phán, không theo số liệu kinh tế. Mô hình học từ quá khứ không đoán được.",
+     "note": "Ngày 20/2/2026 Toà án Tối cao Mỹ bác thuế đối ứng theo luật IEEPA; từ 24/7/2026 Mỹ thu 12.5% theo Mục 301."
+    }
+   ]
+  },
+  {
+   "id": "H",
+   "title": "Vietnam market structure",
+   "rules": [
+    {
+     "id": "R-H01",
+     "level": "T2",
+     "text": "**Nếu** có biên độ giá (HoSE ±7%, UPCoM ±15%), **thì** biên độ **không xoá cú sốc, chỉ rải nó ra nhiều phiên**.",
+     "note": "Cổ phiếu niêm yết ở HNX chuyển sang HoSE từ 28/12/2026, nên biên độ ±10% của HNX không còn áp cho chúng."
+    },
+    {
+     "id": "R-H02",
+     "level": "T2",
+     "text": "**Nếu** tài sản ròng chia giá trị danh mục xuống dưới mức duy trì, **thì** cổ phiếu bị bán cưỡng chế **bất kể đắt rẻ**.",
+     "note": "Bên này ngưỡng, giá phản ứng theo tin. Qua ngưỡng, giá giảm vì chính việc giá đang giảm."
+    },
+    {
+     "id": "R-H03",
+     "level": "T2",
+     "text": "**Nếu** mã đang lỗ không bán được, **thì** công ty chứng khoán bán mã **còn bán được** để thu nợ: cổ phiếu không liên quan cũng rơi."
+    },
+    {
+     "id": "R-H04",
+     "level": "T2",
+     "text": "**Nếu** chỉ số tính theo vốn hoá, **thì** VN-Index chủ yếu cho thấy **nhóm mã lớn**, không phải cả thị trường.",
+     "note": "Muốn biết cả thị trường: đếm số mã tăng và giảm."
+    },
+    {
+     "id": "R-H05",
+     "level": "T2",
+     "text": "**Nếu** thanh toán T+2, **thì** cổ phiếu vừa mua phải chờ khoảng hai ngày làm việc mới bán được, nên sổ lệnh mỏng hơn thị trường T+0.",
+     "note": "Vẫn áp dụng tới 12/2026."
+    },
+    {
+     "id": "R-H06",
+     "level": "T2",
+     "text": "**Nếu** một mã vào hoặc ra rổ MSCI, FTSE, **thì** quỹ chỉ số **buộc phải** mua hoặc bán bất kể giá.",
+     "note": "Lịch biết trước nên phần lớn đã vào giá. Việt Nam vào rổ FTSE Mới nổi theo bốn đợt: 10% (9/2026), 20% (3/2027), 35% (6/2027), 35% (9/2027)."
+    },
+    {
+     "id": "R-H07",
+     "level": "T3",
+     "text": "**Nếu** phần lớn giao dịch là của cá nhân (khoảng 80–85% ở Việt Nam), **thì** giá dễ phản ứng quá mức so với tin."
+    },
+    {
+     "id": "R-H08",
+     "level": "T2",
+     "text": "**Nếu** nền kinh tế nhỏ và mở, **thì** ảnh hưởng gần như **một chiều**: thế giới đẩy Việt Nam, Việt Nam hầu như không đẩy lại.",
+     "note": "Có ngoại lệ ở vài mặt hàng, ví dụ gạo và cà phê."
+    }
+   ]
+  },
+  {
+   "id": "I",
+   "title": "Acting with cash in hand",
+   "rules": [
+    {
+     "id": "R-I01",
+     "level": "T3",
+     "text": "**Nếu** cần tiền trong vòng hai năm, **thì** không đặt vào cổ phiếu hay nhà đất.",
+     "note": "VN-Index năm 2022 rơi từ 1,498.28 xuống 1,007.09 điểm: −32.8%."
+    },
+    {
+     "id": "R-I02",
+     "level": "T0",
+     "text": "**Nếu** gửi tiết kiệm để chờ, **thì** giá của việc chờ là **lãi thực của tiền gửi**: dương thì được trả công, âm thì mất sức mua.",
+     "note": "12/2026: gửi 6.5%, CPI bình quân 11 tháng 4.44%, tức khoảng +2.1%/năm."
+    },
+    {
+     "id": "R-I03",
+     "level": "T3",
+     "text": "**Nếu** 1/(P/E) trừ lãi thực tiền gửi cao hơn mức bạn đòi, **thì** cổ phiếu rẻ so với chờ; thấp hơn thì đắt.",
+     "note": "Tín hiệu cho 3–5 năm, không cho tháng tới. P/E của năm lợi nhuận đỉnh trông rẻ giả."
+    },
+    {
+     "id": "R-I04",
+     "level": "T2",
+     "text": "**Nếu** mua vàng miếng khi chênh lệch với thế giới lớn, **thì** bạn đang cược rằng cửa nhập vẫn đóng. Cửa mở thì phần chênh thành khoản lỗ.",
+     "note": "Sáng 25/12/2026 khoản ấy là 20.7 triệu đồng mỗi lượng, 18% giá thế giới."
+    },
+    {
+     "id": "R-I05",
+     "level": "T0",
+     "text": "**Nếu** chia tiền thành nhiều đợt bằng nhau, **thì** giá vốn là **trung bình điều hoà** của các giá mua, không bao giờ cao hơn trung bình cộng.",
+     "note": "Giá lên đều thì mua một lần vẫn lời hơn."
+    },
+    {
+     "id": "R-I06",
+     "level": "T3",
+     "text": "**Nếu** giá USD tự do sát giá ngân hàng và giá ngân hàng còn xa trần, **thì** áp lực tỷ giá thấp; giữ USD lúc ấy là bỏ lãi VND để mua một sự bảo vệ ít cần.",
+     "note": "25/12/2026: tự do cao hơn 0.5%, còn 3.2% tới trần."
+    },
+    {
+     "id": "R-I07",
+     "level": "T0",
+     "text": "**Nếu** một vòng mua bán tốn $c$ và giữ $H$ năm, **thì** chi phí là $c/H$ mỗi năm. Phí trừ hằng năm $f$ thì không giảm: sau $n$ năm còn $(1-f)^n$.",
+     "note": "25/12/2026, một vòng: nhẫn PNJ 3.4%, SJC 3.0%, USD tiền mặt 1.6%, nhà ít nhất 2.5%, cổ phiếu khoảng 0.4%."
+    },
+    {
+     "id": "R-I08",
+     "level": "T2",
+     "text": "**Nếu** rút tiền gửi trước hạn, **thì** phần rút chỉ được lãi không kỳ hạn thấp nhất của ngân hàng ấy.",
+     "note": "Thông tư 04/2022, sửa bởi Thông tư 47/2024. Nên gửi khớp ngày cần và chia nhiều sổ."
+    },
+    {
+     "id": "R-I09",
+     "level": "T0",
+     "text": "**Nếu** hai tài sản có tương quan $\\rho < 1$, **thì** trộn lại dao động ít hơn trung bình có trọng số.",
+     "note": "Phép tính chắc chắn, nhưng $\\rho$ đo từ quá khứ thì không: nó có thể vọt lên lúc khủng hoảng."
+    },
+    {
+     "id": "R-I10",
+     "level": "T0",
+     "text": "**Nếu** chia đều cho $N$ mã cùng dao động $\\sigma$, tương quan bình quân $\\bar\\rho$, **thì** danh mục dao động $\\sigma\\sqrt{1/N + (1-1/N)\\bar\\rho}$. Thêm mã không xuống dưới $\\sigma\\sqrt{\\bar\\rho}$.",
+     "note": "Giả định $\\sigma$ = 30%, $\\bar\\rho$ = 0.35: mười mã 19.3%, sàn 17.7%."
+    },
+    {
+     "id": "R-I11",
+     "level": "T3",
+     "text": "**Nếu** một năm xấu bạn chỉ chịu mất $L$ đồng trên khoản $V$, **thì** tỷ trọng cổ phiếu tối đa là $L/(V\\cdot d)$, với $d$ là mức giảm của năm xấu.",
+     "note": "$d$ lấy từ quá khứ (2022: 32.8%), năm sau có thể sâu hơn."
+    },
+    {
+     "id": "R-I12",
+     "level": "T0",
+     "text": "**Nếu** không tái cân bằng, **thì** tỷ trọng tự trôi về tài sản vừa tăng nhanh hơn.",
+     "note": "60/40, cổ phiếu +30%, tiền gửi +6.5%: cuối năm cổ phiếu chiếm 64.7%."
+    },
+    {
+     "id": "R-I13",
+     "level": "T0",
+     "text": "**Nếu** dùng lạm phát đã qua thay cho lạm phát kỳ vọng, **thì** lãi thực tính ra lệch đúng bằng sai số dự báo lạm phát.",
+     "note": "Việt Nam chưa có trái phiếu gắn chỉ số lạm phát để đọc kỳ vọng từ giá. Tiền gửi 6.5%: lãi thực từ +2.0% tới +3.4% tuỳ con số CPI đem dùng."
+    }
+   ]
+  }
+ ]
+}

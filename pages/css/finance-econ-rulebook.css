@@ -1,0 +1,5 @@
+/* pages/css/finance-econ-rulebook.css — danh mục quy tắc (#rule-catalog, dựng bởi pages/js/finance-econ-rulebook-rules.js). */
+.fer-catalog { display: grid; gap: var(--s3); }
+.fer-catalog > * { min-width: 0; margin: 0 !important; }
+.fer-catalog:not(.is-ready) { min-height: 640px; }   /* giữ chỗ trong lúc tải */
+.fer-rule { white-space: nowrap; scroll-margin-top: var(--s8); }   /* link #R-…: chừa chỗ cho đầu bảng dính */

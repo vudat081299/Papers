@@ -1,0 +1,12 @@
+/* cooking/css/food-fundamentals.css — bản đồ phần thịt: các thẻ chồng cùng một ô lưới nên đổi miếng mà khung không đổi cao. */
+.ff-zone { cursor: pointer; }
+.ff-num { pointer-events: none; }
+.ff-keys { justify-content: center; padding: var(--s3) var(--s4) 0; }
+.ff-keys .k-btn { min-width: var(--h-touch); min-height: var(--h-touch); padding: 0; }
+.ff-cuts { display: grid; padding: var(--s4); }
+.ff-cut { grid-area: 1 / 1; visibility: hidden; }
+.ff-cut[data-on] { visibility: visible; }
+.ff-cut__name { margin: 0 0 var(--s2); font-size: var(--fs-body); }
+.ff-cut dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--s1) var(--s3); margin: 0; }
+.ff-cut dt { color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.6; }
+.ff-cut dd { margin: 0; font-size: var(--fs-md); line-height: 1.6; }

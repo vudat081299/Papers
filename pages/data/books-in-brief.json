@@ -78,7 +78,7 @@
           {"title": "[Súng, vi trùng và thép](#diamond)", "text": "Hàng nghìn năm: cây, thú hoang, hình dáng lục địa; nguyên nhân gần và nguyên nhân sâu."},
           {"title": "[Tại sao các quốc gia thất bại](#acemoglu)", "text": "Vài thế kỷ: luật chơi và ai được đặt luật; cãi thẳng với Diamond."},
           {
-           "title": "[Experimentation & Causal Inference, chặng 5](https://vudat081299.github.io/pages/experimentation-causal-inference.html#act5)",
+           "title": "[Confounding, Randomization](probability-statistics.html#confounding)",
            "text": "Khi nào một phép so không ai tung đồng xu chọn, như hai nửa Nogales, đáng tin."
           }
          ]
@@ -122,7 +122,7 @@
         "summary": "Thay thế câu hỏi, luật số nhỏ, và phép tính về anh Tùng",
         "blocks": [
          "Bộ máy nghĩ nhanh, sách gọi là **Hệ 1**, dựng câu chuyện mạch lạc nhất từ những gì đang có trước mắt và không hỏi còn thiếu gì. Kahneman gọi tắt là **WYSIATI**: cái bạn thấy là tất cả những gì có. **Hệ 2**, bộ máy nghĩ chậm, lẽ ra phải kiểm lại, nhưng nó lười và thường chỉ ký duyệt.",
-         "Gặp câu khó, Hệ 1 lặng lẽ trả lời một câu dễ hơn (**thay thế**): được hỏi có nên mua cổ phiếu của một hãng xe không, ta trả lời câu “mình có thích xe của hãng ấy không”. Hai hệ và các lối tắt cơ bản đã có ở trang [Psychology](https://vudat081299.github.io/pages/psychology.html#s-think).",
+         "Gặp câu khó, Hệ 1 lặng lẽ trả lời một câu dễ hơn (**thay thế**): được hỏi có nên mua cổ phiếu của một hãng xe không, ta trả lời câu “mình có thích xe của hãng ấy không”. Hai hệ và các lối tắt cơ bản đã có ở trang [Psychology](psychology.html#s-think).",
          "Hai lỗi theo sau. Quên **tỉ lệ nền**: đoán theo độ giống khuôn mẫu, quên nhóm ấy ít hay nhiều người. Và **luật số nhỏ**: mẫu nhỏ cho kết quả cực đoan, cả hai đầu."
         ],
         "slots": [
@@ -321,7 +321,7 @@
           {
            "type": "details", "summary": "Đọc chương nào, bỏ chương nào",
            "blocks": [
-            "Muốn thấy lối tắt tốn tiền thật: đọc **Phần 3**, “Tự tin quá mức” (chương 19–24), sáu chương ngắn dựa vào hồ sơ đời thật hơn thí nghiệm với sinh viên. Làm tài chính hay bảo hiểm thì đọc thêm Phần 4 (chương 25–34). Phần 1 (chương 1–9) bỏ được nếu đã đọc trang [Psychology](https://vudat081299.github.io/pages/psychology.html#s-think); chương 3 và 4 của nó dựa vào nghiên cứu đã lung lay."
+            "Muốn thấy lối tắt tốn tiền thật: đọc **Phần 3**, “Tự tin quá mức” (chương 19–24), sáu chương ngắn dựa vào hồ sơ đời thật hơn thí nghiệm với sinh viên. Làm tài chính hay bảo hiểm thì đọc thêm Phần 4 (chương 25–34). Phần 1 (chương 1–9) bỏ được nếu đã đọc trang [Psychology](psychology.html#s-think); chương 3 và 4 của nó dựa vào nghiên cứu đã lung lay."
            ]
           }
          ]
@@ -333,7 +333,7 @@
           {
            "type": "details", "summary": "Bằng chứng nào vững, bằng chứng nào yếu",
            "blocks": [
-            "Sách ra năm 2011, đúng lúc tâm lý học vào [khủng hoảng lặp lại](https://vudat081299.github.io/pages/psychology.html#s-repl). Thí nghiệm của chính Kahneman và Tversky đứng tốt; nghiên cứu tâm lý xã hội sách dẫn, dồn ở Phần 1, có nhiều chỗ hỏng.",
+            "Sách ra năm 2011, đúng lúc tâm lý học vào [khủng hoảng lặp lại](psychology.html#s-repl). Thí nghiệm của chính Kahneman và Tversky đứng tốt; nghiên cứu tâm lý xã hội sách dẫn, dồn ở Phần 1, có nhiều chỗ hỏng.",
             {
              "type": "ul",
              "items": [
@@ -595,7 +595,7 @@
         "blocks": [
          "Người dự báo giỏi nhất trong giải của Tetlock đổi ý thường xuyên, mỗi lần một chút. Galef đề nghị thay khung “nhận lỗi” bằng khung “cập nhật”: tin mới đến thì con số đổi.",
          "Nghe phía bên kia theo kiểu mặc định thì dễ hỏng: trả tiền cho người dùng Twitter ở Mỹ theo dõi một tháng một tài khoản đăng lại phát ngôn của phe đối lập, người ủng hộ đảng Cộng hoà sau đó bảo thủ hơn rõ rệt (Bail và cs., 2018). Nên nghe người mình thấy biết điều, có chung nền hiểu biết hoặc cùng mục tiêu.",
-         "Niềm tin thành bản sắc khi ta thấy nó bị vây hãm hoặc tự hào vì nó; dấu hiệu là “tôi tin rằng”, bực khi hệ tư tưởng của mình bị chê, hả hê khi phe kia bẽ mặt. Phép thử là **bài kiểm tra Turing về hệ tư tưởng** của Bryan Caplan (2011): trình bày quan điểm phe kia tốt tới mức người phe ấy không nhận ra bạn là người ngoài. Trang [Debate & Argumentation](https://vudat081299.github.io/pages/debate-argumentation.html#s-steel) luyện việc gần giống thế."
+         "Niềm tin thành bản sắc khi ta thấy nó bị vây hãm hoặc tự hào vì nó; dấu hiệu là “tôi tin rằng”, bực khi hệ tư tưởng của mình bị chê, hả hê khi phe kia bẽ mặt. Phép thử là **bài kiểm tra Turing về hệ tư tưởng** của Bryan Caplan (2011): trình bày quan điểm phe kia tốt tới mức người phe ấy không nhận ra bạn là người ngoài. Trang [Debate & Argumentation](debate-argumentation.html#s-steel) luyện việc gần giống thế."
         ]
        }
       },
@@ -1077,7 +1077,7 @@
           {
            "type": "details", "summary": "Đọc chương nào, bỏ chương nào",
            "blocks": [
-            "Làm marketing, bán hàng hay thiết kế sản phẩm: đọc **chương 1** (ngắn, chứa “click, whirr” và tương phản) và mục **cách nói không** (How to Say No) ở cuối chương 2–7. Chương đồng thuộc chỉ có ở bản 2021, không có trong bản tiếng Việt của Alpha Books. Giai thoại giữa chương và thư bạn đọc lặp cùng một cơ chế. Bảng sáu nguyên tắc có ở trang [Psychology](https://vudat081299.github.io/pages/psychology.html#s-infl)."
+            "Làm marketing, bán hàng hay thiết kế sản phẩm: đọc **chương 1** (ngắn, chứa “click, whirr” và tương phản) và mục **cách nói không** (How to Say No) ở cuối chương 2–7. Chương đồng thuộc chỉ có ở bản 2021, không có trong bản tiếng Việt của Alpha Books. Giai thoại giữa chương và thư bạn đọc lặp cùng một cơ chế. Bảng sáu nguyên tắc có ở trang [Psychology](psychology.html#s-infl)."
            ]
           }
          ]
@@ -1199,7 +1199,7 @@
        "more": {
         "summary": "WEIRD, và khác biệt giữa hai phe ở Mỹ",
         "blocks": [
-         "“Đừng làm hại ai” và “đối xử công bằng” là đạo đức của một nhóm người rất lạ trong loài người: phương Tây, có học, công nghiệp hoá, giàu, dân chủ, viết tắt **WEIRD** ([trang Psychology](https://vudat081299.github.io/pages/psychology.html#s-cult)). Trực giác đạo đức như cái lưỡi có sáu thụ thể; năm vị đầu ở chương 6–7, vị tự do thêm ở chương 8.",
+         "“Đừng làm hại ai” và “đối xử công bằng” là đạo đức của một nhóm người rất lạ trong loài người: phương Tây, có học, công nghiệp hoá, giàu, dân chủ, viết tắt **WEIRD** ([trang Psychology](psychology.html#s-cult)). Trực giác đạo đức như cái lưỡi có sáu thụ thể; năm vị đầu ở chương 6–7, vị tự do thêm ở chương 8.",
          "Qua bốn nghiên cứu, người Mỹ tự nhận cấp tiến dựa chủ yếu vào thương xót và công bằng, người tự nhận bảo thủ dựa vào cả năm vị đầu tương đối đều nhau (Graham, Haidt và Nosek, 2009). Công bằng còn có hai nghĩa: **chia đều**, và **ai góp nhiều hưởng nhiều**; bảng hỏi mới của nhóm (2023) tách chúng thành hai nền tảng.",
          "Tên gốc của sáu vị: thương xót là care, công bằng là fairness, trung thành là loyalty, tôn ti là authority, thiêng liêng là sanctity, tự do là liberty."
         ]
@@ -1253,7 +1253,7 @@
               "Hỏi mình trước: muốn thắng cuộc cãi, hay muốn người kia đổi ý? Bắt đúng một lỗi ngụy biện làm lập luận gãy, nhưng con voi chỉ cần người cưỡi đi tìm lý do khác.",
               "Tìm một điểm có thật mà người kia đúng và nói nó ra trước; người đang thấy bị tấn công chỉ lo phòng thủ.",
               "Nghe xem họ đang nói bằng vị nào, rồi trả lời đúng điều họ lo. Cãi chuyện đốt vàng mã: người phản đối nói bằng tổn hại và lãng phí, người giữ lệ nói bằng lòng biết ơn tổ tiên và cái thiêng; năm 2018, Giáo hội Phật giáo Việt Nam đề nghị bỏ đốt vàng mã ở chùa cũng bằng một lý lẽ về cái thiêng.",
-              "Để lý lẽ làm việc trong nhóm, chỗ nó mạnh nhất: hẹn trước một buổi giải trình với người hiểu chuyện, chưa lộ ý mình (Lerner và Tetlock, 1999), và [nói lại lập luận phía kia hay hơn họ](https://vudat081299.github.io/pages/debate-argumentation.html#s-steel) rồi mới phản bác."
+              "Để lý lẽ làm việc trong nhóm, chỗ nó mạnh nhất: hẹn trước một buổi giải trình với người hiểu chuyện, chưa lộ ý mình (Lerner và Tetlock, 1999), và [nói lại lập luận phía kia hay hơn họ](debate-argumentation.html#s-steel) rồi mới phản bác."
              ]
             }
            ]
@@ -1559,7 +1559,7 @@
               "**Khi cân nhắc học gì, học tới đâu ở bậc thạc sĩ:** Hỏi việc mình nhắm có ngưỡng bằng cứng không (giảng dạy đại học, một số vị trí nhà nước). Có thì tấm bằng là vé vào cửa: lấy cho xong, đừng tối ưu điểm. Không (khoa học dữ liệu ở công ty), nhà tuyển dụng sớm thấy năng lực thật, nên dồn công vào thứ kiểm được: luận văn có code, dữ liệu và kết quả chạy lại được, để công khai.",
               "**Khi thiết kế khảo sát cho luận văn:** Câu “vì sao bạn dùng X” thu được lời của người phát ngôn. Ghép mỗi câu hỏi động cơ với một biến hành vi (log, giao dịch, thời gian dùng) và báo cáo chỗ hai bên lệch nhau: chỗ lệch là kết quả, không phải nhiễu.",
               "**Khi làm sản phẩm ở môn Khởi nghiệp số:** Người dùng nói muốn “học”, “khoẻ”, “tiết kiệm”; xem họ quay lại vì gì (chuỗi ngày, bảng xếp hạng, chia sẻ). Đặt lý do chính thức trên bề mặt, động cơ thật trong vòng lặp giữ chân. Đừng dùng phỏng vấn để đo ý định trả tiền.",
-              "**Khi đọc một kết quả “không có ý nghĩa thống kê”:** Đọc như RAND và Oregon ở dưới: khoảng tin cậy đã loại được một hiệu ứng đáng kể chưa, và hiệu ứng có dồn vào một nhóm con không. Cỡ mẫu và power: [Thử nghiệm và suy luận nhân quả, mục 2.3](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-power).",
+              "**Khi đọc một kết quả “không có ý nghĩa thống kê”:** Đọc như RAND và Oregon ở dưới: khoảng tin cậy đã loại được một hiệu ứng đáng kể chưa, và hiệu ứng có dồn vào một nhóm con không. Cỡ mẫu và power: [Statistical Power](probability-statistics.html#statistical-power).",
               "**Khi giải thích lựa chọn của chính mình:** Viết lý do chọn đề tài hay chỗ làm ra giấy, rồi liệt kê việc mình đã làm mà lý do ấy không giải thích, chẳng hạn nói chọn vì thích mà lại chọn đề tài nghe hay nhất khi kể với bạn. Không cần dẹp động cơ ẩn; chỉ cần đừng để nó quyết thay."
              ]
             }
@@ -1640,7 +1640,7 @@
         "slots": [
          [
           "Ví dụ",
-          "Sagan hình dung quảng cáo cũng kèm thanh sai số: “giảm 5 kg trong 7 ngày”, cộng trừ bao nhiêu, trên bao nhiêu người? Cỗ máy cũng có lúc kẹt: nếm lại món của người khác ít được khen hơn nấu món mới, và [khủng hoảng lặp lại](https://vudat081299.github.io/pages/psychology.html#s-repl) trong tâm lý học là hậu quả."
+          "Sagan hình dung quảng cáo cũng kèm thanh sai số: “giảm 5 kg trong 7 ngày”, cộng trừ bao nhiêu, trên bao nhiêu người? Cỗ máy cũng có lúc kẹt: nếm lại món của người khác ít được khen hơn nấu món mới, và [khủng hoảng lặp lại](psychology.html#s-repl) trong tâm lý học là hậu quả."
          ]
         ]
        }
@@ -1720,7 +1720,7 @@
          "blocks": [
           "**Độ hiếm** là lời khẳng định hiếm tới đâu trước khi xét bằng chứng. Mỗi bằng chứng tốt dễ xuất hiện gấp 10 lần nếu lời khẳng định đúng so với khi nó sai: một giả định để minh hoạ.",
           "Mỗi nấc hiếm hơn gấp 10 lần cần thêm đúng một bằng chứng tốt, nên các đường chỉ trượt sang phải từng nấc. Với chuyện phi thường, mấy bằng chứng đầu gần như không nhích con số, rồi nó mới vọt lên. Và mười bài báo chép cùng một thông cáo vẫn chỉ là một bằng chứng.",
-          "Cách tính: tỉ lệ cược (khả năng đúng chia khả năng sai) nhân 10 sau mỗi bằng chứng độc lập, theo định lý Bayes. Lời cảm ơn của người đã khỏi yếu hơn ×10 nhiều, vì người tự khỏi vẫn cảm ơn dù sản phẩm vô tác dụng. Cùng phép tính, ở dạng đọc kết quả xét nghiệm: [trang Psychology](https://vudat081299.github.io/pages/psychology.html#s-help)."
+          "Cách tính: tỉ lệ cược (khả năng đúng chia khả năng sai) nhân 10 sau mỗi bằng chứng độc lập, theo định lý Bayes. Lời cảm ơn của người đã khỏi yếu hơn ×10 nhiều, vì người tự khỏi vẫn cảm ơn dù sản phẩm vô tác dụng. Cùng phép tính, ở dạng đọc kết quả xét nghiệm: [trang Psychology](psychology.html#s-help)."
          ]
         }
        ],
@@ -1899,7 +1899,7 @@
           "rows": [["Nói 70%, chuyện xảy ra", "0.09", "0.18"], ["Nói 70%, chuyện không xảy ra", "0.49", "0.98"], ["Nói 50% mọi lần", "0.25", "0.5"], ["Nói chắc 100%, và trượt", "1", "2"]],
           "caption": "Cùng một thước, hai thang"
          },
-         "Bản 0–1 chính là sai số bình phương trung bình (MSE) giữa xác suất và nhãn 0/1, khác log-loss ở chỗ có trần ([hai đường phạt cạnh nhau](https://vudat081299.github.io/pages/machine-learning.html#s-logistic)). Điểm Brier gộp hai phẩm chất: **hiệu chỉnh** (những lần nói 70% có xảy ra chừng 70% không; [bài tập ở mục Galef](#galef-lab)) và **độ phân giải** (tức dám nói số xa 50% khi có lý do, để tách chuyện sắp xảy ra khỏi chuyện không)."
+         "Bản 0–1 chính là sai số bình phương trung bình (MSE) giữa xác suất và nhãn 0/1, khác log-loss ở chỗ có trần (log-loss ở mục [Logistic Regression](probability-statistics.html#logistic-regression)). Điểm Brier gộp hai phẩm chất: **hiệu chỉnh** (những lần nói 70% có xảy ra chừng 70% không; [bài tập ở mục Galef](#galef-lab)) và **độ phân giải** (tức dám nói số xa 50% khi có lý do, để tách chuyện sắp xảy ra khỏi chuyện không)."
         ],
         "slots": [
          [
@@ -2334,7 +2334,7 @@
              "type": "ul",
              "items": [
               "**Viết phần thảo luận luận văn, diễn giải giá trị SHAP:** “Biến X quan trọng vì khách trẻ nhạy giá”: nếu X ngược dấu, bạn có viết được câu chuyện khác trơn tru như thế không? Có thì ghi nó là giả thuyết kèm một phép thử riêng.",
-              "**Chọn hướng đề tài:** Đề tài chỉ cần dự đoán tốt trong điều kiện cũ thì quy tắc học từ dữ liệu là đủ. Đề tài phải trả lời “vì sao” hoặc phải đúng khi điều kiện đổi thì cần cơ chế: xem [DAG và cơ chế](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-dag).",
+              "**Chọn hướng đề tài:** Đề tài chỉ cần dự đoán tốt trong điều kiện cũ thì quy tắc học từ dữ liệu là đủ. Đề tài phải trả lời “vì sao” hoặc phải đúng khi điều kiện đổi thì cần cơ chế. Bước đầu là nhận ra [biến gây nhiễu](probability-statistics.html#confounding).",
               "**Nghe lời đoán “AI sẽ thay hết data scientist trong năm năm”:** Đó là dự đoán từ một giải thích, hay tiên tri bỏ qua tri thức và công việc mới sẽ ra đời? Chọn học gì theo điều bạn giải thích được.",
               "**Nhóm giằng co giữa hai phương án:** Đừng trộn mỗi bên một nửa. Chọn một, ghi trước dấu hiệu nào nghĩa là nó thất bại, chạy thử, rồi học từ kết quả."
              ]
@@ -2831,7 +2831,7 @@
              "items": [
               "Cái gì trực tiếp gây ra kết cục?",
               "Hỏi tiếp một bậc: vì sao cái đó có ở phía này mà không có ở phía kia? “Phố ngập vì mưa to” là tầng gần; cùng lượng mưa ấy, vì sao mười năm trước không ngập? Ao hồ bị lấp, cống không theo kịp, hay mưa lớn dày hơn: mỗi giả thuyết đòi một loại bằng chứng khác.",
-              "Thử đổi chỗ: đặt cùng những người ấy vào hoàn cảnh kia, kết cục có đổi không? Diamond gọi đó là thí nghiệm tự nhiên của lịch sử; trang [{en|Experimentation & Causal Inference}](https://vudat081299.github.io/pages/experimentation-causal-inference.html#act5) dạy khi nào phép so ấy đáng tin.",
+              "Thử đổi chỗ: đặt cùng những người ấy vào hoàn cảnh kia, kết cục có đổi không? Diamond gọi đó là thí nghiệm tự nhiên của lịch sử; phép so ấy chỉ đáng tin khi hai bên không khác nhau sẵn ở [một biến gây nhiễu](probability-statistics.html#confounding).",
               "Coi chừng tầng quá sâu: “vì địa lý” giải thích được chuyện ở thang lục địa và hàng vạn năm, nhưng gần như im lặng trước hai nước sát vách hôm nay một giàu một nghèo."
              ]
             }

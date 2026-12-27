@@ -1,0 +1,997 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "top",
+      "eyebrow": [
+        "Cooking",
+        "Foundations"
+      ],
+      "title": "Food Fundamentals",
+      "vi": "Kiến thức nền cho bếp: nguyên liệu, nhiệt độ, kỹ thuật, rượu, vị",
+      "lead": "Biết miếng thịt cần gì và mỗi khoảng nhiệt làm gì thì **công thức chỉ còn là chi tiết**.",
+      "meta": {
+        "readtime": false,
+        "items": [
+          "7 mục, 2 bản đồ thịt"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Miếng mềm nấu nhanh ở nhiệt khô. Miếng dai nấu lâu ở nhiệt ẩm.",
+      "items": [
+        "**Nước chặn nhiệt ở 100 °C,** nên món luộc, kho, hầm không tự có màu nâu. Muốn nâu thì bề mặt phải khô và nóng.",
+        "**Nhiệt ở lõi quyết định độ chín:** gà 74 °C, thịt xay 71 °C, lợn và cá 63 °C.",
+        "**Món thiếu gì đó thường là lệch vị:** thử thêm chút muối, rồi chút chua, trước khi thêm nguyên liệu."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "doc-hieu",
+      "title": "What makes a cut tender or tough",
+      "toc": "Tender or tough",
+      "blocks": [
+        "Cùng một con lợn, thăn thì mềm còn chân giò thì dai. Khác nhau ở **bộ phận**, và ba thứ quyết định:",
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Vận động",
+              "Cơ làm việc nhiều thì dai: bắp, vai, cổ, đuôi. Thăn lưng gần như không làm việc nên mềm."
+            ],
+            [
+              "Mỡ giắt",
+              "Mỡ xen trong thớ tan khi nấu, giữ thịt mọng và đậm. Miếng kiệt mỡ như thăn, ức gà rất dễ khô."
+            ],
+            [
+              "Mô liên kết",
+              "Gân, màng làm từ collagen. Giữ ẩm ở khoảng 70–90 °C trong nhiều giờ thì collagen thành gelatin, mềm và sánh."
+            ]
+          ]
+        },
+        {
+          "type": "compare",
+          "items": [
+            {
+              "kind": "good",
+              "blocks": [
+                "**Hợp:** thăn áp chảo 3 phút, bắp bò hầm 3 giờ."
+              ]
+            },
+            {
+              "kind": "bad",
+              "blocks": [
+                "**Ngược:** thăn đem hầm thì bã, bắp bò đem áp chảo thì dai."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Bạn mua một miếng nhiều gân trắng, giá rẻ, không biết tên. Nấu kiểu nào an tâm nhất?",
+          "options": [
+            "Áp chảo lửa to, ăn tái",
+            "Hầm nhỏ lửa vài giờ",
+            "Xào nhanh hai phút"
+          ],
+          "correct": 1,
+          "explain": "Gân là collagen, cần thời gian ở nhiệt ẩm để thành gelatin. Áp chảo hay xào nhanh chỉ làm gân co lại, càng dai."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "thit",
+      "title": "Pork, beef, and chicken cuts",
+      "toc": "Meat cuts",
+      "blocks": [
+        "Bấm vào con vật để xem từng phần. Tên ở chợ khác nhau theo vùng, nên có kèm tên tiếng Anh để tra khi mua đồ nhập.",
+        {
+          "type": "h3",
+          "id": "meat-pig",
+          "text": "Pork"
+        },
+        {
+          "type": "viz",
+          "id": "viz-pig",
+          "title": "Pork map",
+          "goal": "Bấm một phần để biết nó mềm hay dai, và nên nấu kiểu gì.",
+          "texts": {
+            "low": "Ít mô liên kết: nấu nhanh",
+            "high": "Nhiều mô liên kết: nấu lâu",
+            "lowShort": "Nấu nhanh",
+            "highShort": "Nấu lâu"
+          },
+          "caption": "**Màu càng đậm, miếng càng nhiều mô liên kết,** càng cần nấu lâu. **Để ý:** chân, ức, vai làm việc cả ngày nên đậm; lưng gần như nghỉ nên nhạt. Cách gọi và cách pha thịt khác nhau theo vùng.",
+          "alt": "Bảng ngay dưới hình liệt kê đủ các phần của con lợn, đánh số như trên hình."
+        },
+        {
+          "type": "details",
+          "summary": "All seven pork cuts",
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                "#",
+                "Cut",
+                "Character",
+                "Cook it",
+                "Try"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "**Nạc vai, cổ** · {en|Shoulder, butt}",
+                  "Nhiều mỡ giắt và mô liên kết, đậm vị.",
+                  "Kho, hầm, quay lâu, xay làm nhân. Xào thì thái thật mỏng.",
+                  "[Jeyuk-bokkeum](korean-home-cooking.html#jeyuk-bokkeum)"
+                ],
+                [
+                  "2",
+                  "**Thăn vai, cốt lết** · {en|Loin chop}",
+                  "Nạc vừa, có viền mỡ.",
+                  "Rán, nướng, áp chảo.",
+                  "Sườn cốt lết nướng"
+                ],
+                [
+                  "3",
+                  "**Thăn lưng, thăn nội** · {en|Loin, tenderloin}",
+                  "Nạc và mềm nhất, gần như không vận động.",
+                  "Áp chảo, nướng nhanh, chiên. Rút ra ở 63 °C kẻo khô.",
+                  "[Scaloppine sốt chanh](european-savoury.html#scaloppine-limone)"
+                ],
+                [
+                  "4",
+                  "**Ba chỉ** · {en|Belly}",
+                  "Mỡ và nạc xen lớp, nấu lâu không khô.",
+                  "Nướng, kho, luộc, quay giòn bì.",
+                  "[Thịt kho tàu](vietnamese-home-cooking.html#thit-kho-tau), [ba chỉ nướng](korean-home-cooking.html#samgyeopsal)"
+                ],
+                [
+                  "5",
+                  "**Mông, đùi sau** · {en|Ham, leg}",
+                  "Khối nạc lớn, ít mỡ, hơi khô.",
+                  "Luộc rồi thái mỏng, quay, làm giò, ruốc.",
+                  "Thịt luộc, giò lụa"
+                ],
+                [
+                  "6",
+                  "**Sườn** · {en|Ribs}",
+                  "Sườn non nhiều sụn và mỡ, sườn già nạc hơn.",
+                  "Kho, nướng, hầm.",
+                  "[Sườn kho](vietnamese-home-cooking.html#suon-kho-man-ngot), [canh sườn](vietnamese-home-cooking.html#canh-suon-khoai-tay-ca-rot)"
+                ],
+                [
+                  "7",
+                  "**Chân giò, móng** · {en|Hock, trotter}",
+                  "Da, gân, collagen; ít nạc.",
+                  "Hầm hoặc luộc lâu để gân thành gelatin.",
+                  "[Thịt đông](vietnamese-home-cooking.html#thit-dong)"
+                ]
+              ],
+              "variants": [
+                "stack"
+              ],
+              "attrs": {
+                "id": "cuts-pig"
+              }
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "meat-cow",
+          "text": "Beef"
+        },
+        {
+          "type": "viz",
+          "id": "viz-cow",
+          "title": "Beef map",
+          "goal": "Bấm một phần để biết nó mềm hay dai, và nên nấu kiểu gì.",
+          "texts": {
+            "low": "Ít mô liên kết: nấu nhanh",
+            "high": "Nhiều mô liên kết: nấu lâu",
+            "lowShort": "Nấu nhanh",
+            "highShort": "Nấu lâu"
+          },
+          "caption": "**Màu càng đậm, miếng càng nhiều mô liên kết,** càng cần nấu lâu. **Để ý:** chân, ức, vai làm việc cả ngày nên đậm; lưng gần như nghỉ nên nhạt. Cách gọi và cách pha thịt khác nhau theo vùng.",
+          "alt": "Bảng ngay dưới hình liệt kê đủ các phần của con bò, đánh số như trên hình."
+        },
+        {
+          "type": "details",
+          "summary": "All eight beef cuts",
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                "#",
+                "Cut",
+                "Character",
+                "Cook it",
+                "Try"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "**Nạc vai, cổ** · {en|Chuck}",
+                  "Nhiều mô liên kết, đậm vị.",
+                  "Hầm, kho, xay.",
+                  "[Bœuf bourguignon](european-savoury.html#boeuf-bourguignon), [ragù](european-savoury.html#ragu-bolognese)"
+                ],
+                [
+                  "2",
+                  "**Sườn, thăn sườn** · {en|Rib, ribeye}",
+                  "Nhiều mỡ giắt, mềm mọng.",
+                  "Áp chảo, nướng.",
+                  "[Steak và pan sauce](european-savoury.html#steak-pan-sauce)"
+                ],
+                [
+                  "3",
+                  "**Thăn ngoại, thăn nội** · {en|Short loin, tenderloin}",
+                  "Thăn nội mềm nhất, thăn ngoại đậm vị hơn.",
+                  "Áp chảo, nướng nhanh.",
+                  "[Beef Wellington](european-savoury.html#beef-wellington)"
+                ],
+                [
+                  "4",
+                  "**Thăn mông** · {en|Sirloin}",
+                  "Nạc, khá mềm.",
+                  "Nướng, áp chảo, thái mỏng để xào.",
+                  "[Bulgogi](korean-home-cooking.html#bulgogi), [bò xào hành tây](vietnamese-home-cooking.html#thit-bo-xao-hanh-tay)"
+                ],
+                [
+                  "5",
+                  "**Mông sau, đùi** · {en|Round, topside}",
+                  "Rất nạc, thớ chắc, dễ khô.",
+                  "Thái lát mỏng nướng nhanh, kho, làm bò khô.",
+                  "[Jangjorim](korean-home-cooking.html#jangjorim)"
+                ],
+                [
+                  "6",
+                  "**Gầu, nạm ức** · {en|Brisket}",
+                  "Nhiều collagen, thớ dài.",
+                  "Hầm lâu tới khi mềm rục.",
+                  "[Yukgaejang](korean-home-cooking.html#yukgaejang), [bò sốt vang](vietnamese-home-cooking.html#bo-sot-vang)"
+                ],
+                [
+                  "7",
+                  "**Ba chỉ bò, sườn non** · {en|Plate, short rib}",
+                  "Mỡ và gân xen, rất đậm.",
+                  "Lát mỏng thì nướng, cả miếng thì hầm.",
+                  "Ba chỉ bò nướng, galbijjim"
+                ],
+                [
+                  "8",
+                  "**Bắp, nạm hông** · {en|Shank, flank}",
+                  "Bắp nhiều gân nhất; nạm hông thớ thô.",
+                  "Bắp thì ninh. Nạm hông thì nướng nhanh, thái ngang thớ.",
+                  "Bắp bò luộc, phở"
+                ]
+              ],
+              "variants": [
+                "stack"
+              ],
+              "attrs": {
+                "id": "cuts-cow"
+              }
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ga",
+          "text": "Chicken"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Part",
+            "Character",
+            "Cook it"
+          ],
+          "rows": [
+            [
+              "**Ức**",
+              "Nạc, gần như không mỡ, khô ngay khi quá lửa",
+              "Áp chảo, nướng nhanh, rút ra đúng 74 °C. Xào thì thái mỏng, ướp chút bột"
+            ],
+            [
+              "**Đùi**",
+              "Nhiều mỡ và mô liên kết, khó nấu hỏng",
+              "Kho, hầm, nướng, chiên: [gà kho gừng](vietnamese-home-cooking.html#ga-kho-gung), [dakgalbi](korean-home-cooking.html#dakgalbi)"
+            ],
+            [
+              "**Xương, da**",
+              "Cho nước dùng ngọt, da có mỡ và collagen",
+              "Ninh nước dùng, hoặc luộc cả con: [gà luộc](vietnamese-home-cooking.html#ga-luoc)"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Slice across the grain",
+          "blocks": [
+            "Nhìn hướng sợi cơ rồi cắt vuông góc với nó. Sợi ngắn lại nên nhai mềm hơn hẳn. Áp dụng cho bulgogi, bắp bò luộc, nạm, cả ức gà."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "hai-san",
+      "title": "Choosing and cooking seafood",
+      "toc": "Seafood",
+      "blocks": [
+        "Cá, tôm, mực rất ít mô liên kết nên chín nhanh. Hai kỹ năng quan trọng nhất: **chọn đồ tươi** và **biết lúc dừng**.",
+        {
+          "type": "h3",
+          "id": "do-tuoi",
+          "text": "Fresh or not"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Seafood",
+            "Fresh",
+            "Leave it"
+          ],
+          "rows": [
+            [
+              "Cá nguyên con",
+              "Mắt trong, hơi lồi. Mang đỏ. Ấn vào nảy lại. Mùi biển nhẹ",
+              "Mắt lõm đục. Mang nâu xám. Ấn để lại vết. Mùi khai"
+            ],
+            [
+              "Phi lê",
+              "Thớ bóng, ẩm, dính chặt",
+              "Xỉn, bở, tách thớ, rỉ nước đục"
+            ],
+            [
+              "Tôm",
+              "Thân chắc, vỏ bám thịt, đầu dính chặt",
+              "Thân nhũn, đầu thâm đen, vỏ tuột, mùi khai"
+            ],
+            [
+              "Mực",
+              "Da bóng, thịt trong và chắc",
+              "Da tróc, thịt nhão đục, mùi chua"
+            ],
+            [
+              "Nghêu, sò, trai",
+              "Vỏ ngậm kín, hoặc khép lại khi gõ",
+              "Vỏ vỡ, hoặc há mà gõ không khép: đã chết"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "chin-toi",
+          "text": "When to stop"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Seafood",
+            "Done when",
+            "Too far"
+          ],
+          "rows": [
+            [
+              "Cá",
+              "Thịt chuyển đục, gẩy nhẹ là tách lát. An toàn ở 63 °C",
+              "Khô, xơ"
+            ],
+            [
+              "Tôm",
+              "Hết trong, đỏ cam, cong hình chữ C, thường 2–3 phút",
+              "Cong chặt thành chữ O, dai"
+            ],
+            [
+              "Mực",
+              "Vừa đục và săn, dưới 2 phút. Hoặc hầm trên 30 phút cho mềm lại",
+              "Ở khoảng giữa: dai như cao su"
+            ],
+            [
+              "Nghêu, trai",
+              "Mở miệng thì vớt. Con không mở thì bỏ",
+              "Teo nhỏ, dai"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        "Trước khi nấu nghêu sò, ngâm nước muối loãng 30–60 phút cho nhả cát rồi chà vỏ. Thử ngay: [ngao hấp sả](vietnamese-home-cooking.html#ngao-hap-sa), [canh chua cá](vietnamese-home-cooking.html#canh-chua-ca), [moules marinières](european-savoury.html#moules-mariniere), [sundubu-jjigae](korean-home-cooking.html#sundubu-jjigae).",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Clean smell is not proof",
+          "blocks": [
+            "Vi khuẩn gây bệnh không phải lúc nào cũng có mùi. Hải sản phải được giữ lạnh từ chỗ bán về tới nhà, và người có nguy cơ cao luôn ăn chín tới 63 °C."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "nhiet-do",
+      "title": "What heat does",
+      "toc": "Heat",
+      "blocks": [
+        "“Lửa to cho nhanh” chỉ đúng với vài món. Mỗi khoảng nhiệt gây ra **một phản ứng khác nhau**.",
+        {
+          "type": "table",
+          "head": [
+            "Temperature",
+            "What happens",
+            "Where you see it"
+          ],
+          "rows": [
+            [
+              "**Tới 100 °C**",
+              "Nước sôi thì không nóng thêm. Làm chín xuyên, làm mềm gân; không tạo màu nâu",
+              "Luộc, hấp, kho, hầm"
+            ],
+            [
+              "**Khoảng 140–165 °C**",
+              "Phản ứng Maillard: đạm và đường trên bề mặt khô thành màu nâu, nhiều mùi thơm",
+              "Thịt xém cạnh, vỏ bánh mì"
+            ],
+            [
+              "**Khoảng 160–180 °C**",
+              "Caramel hoá: đường tự ngả nâu, không cần đạm. Quá tay là đắng",
+              "Nước hàng, [sốt caramel](european-baking.html#caramel-sauce)"
+            ],
+            [
+              "**Quá điểm khói của dầu**",
+              "Dầu phân huỷ, khói, vị khét",
+              "Chảo bỏ quên trên bếp"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "lua-to",
+          "text": "When high heat is right",
+          "toc": "High heat"
+        },
+        "**Xào, áp chảo:** thịt tiết nước làm nguội chảo, nên cần lửa to và rải mỏng để nước bay kịp, bề mặt mới lên trên 140 °C.",
+        "**Kho, hầm:** nước đã chặn ở 100 °C. Lửa to chỉ làm cạn nước và làm thịt co dai. Để liu riu.",
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Sear first, then turn it down",
+          "blocks": [
+            "Vào chảo thật nóng để lấy màu, rồi hạ lửa vừa để chín xuyên. Lửa to suốt thì cháy ngoài sống trong; lửa nhỏ suốt thì thịt ra nước, không nâu."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Why tender cuts want less time and tough cuts want more",
+          "blocks": [
+            "Trong một miếng thịt có hai thứ phản ứng ngược nhau với nhiệt.",
+            {
+              "type": "ul",
+              "items": [
+                "**Sợi cơ** co lại và vắt nước ra khi nóng dần, từ khoảng 65–70 °C là khô rõ. Miếng ít gân vì vậy phải rút ra sớm.",
+                "**Collagen** chỉ thành gelatin khi được giữ ở khoảng 70–90 °C nhiều giờ. Miếng nhiều gân rút ra sớm thì vẫn dai."
+              ]
+            },
+            "Trong nồi hầm, sợi cơ vẫn khô đi. Gelatin và mỡ tan bao quanh sợi làm ta thấy thịt mềm và mọng."
+          ],
+          "deep": true
+        },
+        {
+          "type": "h3",
+          "id": "nhiet-do-loi",
+          "text": "Core temperatures and safety",
+          "toc": "Core temperatures"
+        },
+        "Chảo có thể 200 °C, nhưng độ chín nằm ở **giữa miếng thịt**. Cắm nhiệt kế vào chỗ dày nhất, không chạm xương.",
+        {
+          "type": "table",
+          "head": [
+            "Food",
+            "Safe core",
+            "Notes"
+          ],
+          "rows": [
+            [
+              "Gà, vịt, ngan",
+              "74 °C",
+              "Cả con lẫn miếng, cả thịt gia cầm xay"
+            ],
+            [
+              "Thịt bò, lợn xay",
+              "71 °C",
+              "Máy xay trộn vi khuẩn từ mặt ngoài vào trong"
+            ],
+            [
+              "Lợn nguyên miếng",
+              "63 °C, nghỉ 3 phút",
+              "Lõi còn hồng nhạt là bình thường"
+            ],
+            [
+              "Bò nguyên miếng",
+              "63 °C, nghỉ 3 phút",
+              "Nhiều người ăn tái ở 50–57 °C: ngon hơn, rủi ro hơn. Xem [bảng độ chín](european-savoury.html#do-chin-bo)"
+            ],
+            [
+              "Cá, tôm",
+              "63 °C",
+              "Cá mềm nhất ở 50–54 °C, nhưng đó không phải mốc an toàn"
+            ],
+            [
+              "Món có trứng",
+              "71 °C",
+              "Hoặc trứng chín cả lòng trắng lẫn lòng đỏ"
+            ],
+            [
+              "Đồ hâm lại",
+              "74 °C",
+              "Món nước thì đun sôi"
+            ]
+          ],
+          "caption": "Nguồn: FoodSafety.gov và USDA, bảng nhiệt độ lõi tối thiểu, làm tròn từ °F.",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "danger",
+          "title": "Who should not eat it rare",
+          "blocks": [
+            "Thai phụ, trẻ nhỏ, người già, người suy giảm miễn dịch: không ăn bò tái, cá tái, trứng lòng đào."
+          ]
+        },
+        "**Thịt còn chín thêm sau khi rút.** Lõi nóng thêm khoảng 2–5 °C. Steak nghỉ bằng nửa thời gian nấu, khối lớn 15–20 phút; cắt ngay thì nước chảy ra thớt.",
+        {
+          "type": "h3",
+          "id": "vung-nguy-hiem",
+          "text": "The danger zone: 5–60 °C",
+          "toc": "Danger zone"
+        },
+        "Vi khuẩn sinh sôi nhanh nhất trong khoảng này. Đồ tươi và đồ đã nấu ở đó **tối đa 2 giờ cộng dồn**, trời trên 32 °C thì 1 giờ.",
+        {
+          "type": "ul",
+          "items": [
+            "**Rã đông** trong ngăn mát, hoặc ngâm nước lạnh cả túi kín và nấu ngay. Không để trên bàn.",
+            "**Làm nguội** bằng hộp nông rồi cho vào tủ. Đừng để cả nồi nguội dần qua đêm.",
+            "**Hâm lại** tới sôi hoặc 74 °C, không hâm âm ấm.",
+            "**Cơm nguội** cất tủ trong vòng 1–2 giờ: bào tử {en|Bacillus cereus} sống sót qua lúc nấu, và độc tố của nó không mất khi hâm."
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "diem-khoi",
+          "text": "Smoke points",
+          "toc": "Smoke points"
+        },
+        {
+          "type": "chart",
+          "chart": "bar",
+          "title": "Approximate smoke points",
+          "unit": "°C",
+          "horizontal": true,
+          "columns": [
+            "Fat",
+            "Smoke point"
+          ],
+          "rows": [
+            [
+              "Bơ",
+              150
+            ],
+            [
+              "Dầu mè rang",
+              175
+            ],
+            [
+              "Dầu ô liu extra virgin",
+              190
+            ],
+            [
+              "Dầu ăn tinh luyện",
+              220
+            ]
+          ],
+          "caption": "Số gần đúng, đổi theo độ tinh luyện và độ mới của dầu. Bơ và dầu mè để lấy hương; chiên rán thì dùng dầu tinh luyện."
+        },
+        {
+          "type": "quiz",
+          "q": "Nồi bò hầm đã mềm nhưng nước nhạt màu, thiếu mùi “thịt nướng”. Bước nào bị bỏ?",
+          "options": [
+            "Hầm lửa to hơn",
+            "Áp chảo cho xém trước khi đổ nước",
+            "Cho thêm nước dùng"
+          ],
+          "correct": 1,
+          "explain": "Màu nâu cần bề mặt khô trên 140 °C, trong nước thì không bao giờ tới. Lửa to chỉ làm nước sôi mạnh hơn, vẫn 100 °C."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "ky-thuat",
+      "title": "Cooking techniques: dry and moist heat",
+      "toc": "Techniques",
+      "blocks": [
+        "Mọi cách nấu thuộc một trong hai họ. **Nhiệt khô** tạo màu nâu, hợp miếng mềm. **Nhiệt ẩm** làm mềm và chín đều, hợp miếng dai. Nhiều món ghép cả hai.",
+        {
+          "type": "table",
+          "head": [
+            "Technique",
+            "Family",
+            "Good for",
+            "Try"
+          ],
+          "rows": [
+            [
+              "Áp chảo · {en|pan-fry}",
+              "Khô",
+              "Miếng mỏng, mềm: steak, phi lê",
+              "[Cá hồi áp chảo](european-savoury.html#ca-hoi-ap-chao)"
+            ],
+            [
+              "Xào · {en|stir-fry}",
+              "Khô",
+              "Thái nhỏ, lửa to, nhanh",
+              "[Bò xào hành tây](vietnamese-home-cooking.html#thit-bo-xao-hanh-tay)"
+            ],
+            [
+              "Nướng · {en|grill}",
+              "Khô",
+              "Thịt tẩm, ba chỉ, hải sản",
+              "[Ba chỉ nướng riềng mẻ](vietnamese-home-cooking.html#ba-chi-nuong-rieng-me)"
+            ],
+            [
+              "Quay · {en|roast}",
+              "Khô",
+              "Khối lớn, gà cả con, rau củ",
+              "[Roast beef](european-savoury.html#roast-beef)"
+            ],
+            [
+              "Chiên ngập dầu · {en|deep-fry}",
+              "Khô",
+              "Đồ tẩm bột, cần vỏ giòn",
+              "[Nem rán](vietnamese-home-cooking.html#nem-ran), [gà rán sốt](korean-home-cooking.html#yangnyeom-chicken)"
+            ],
+            [
+              "Luộc, chần · {en|boil, blanch}",
+              "Ẩm",
+              "Rau, mì, trứng, thịt",
+              "[Rau muống luộc](vietnamese-home-cooking.html#rau-muong-luoc)"
+            ],
+            [
+              "Hấp · {en|steam}",
+              "Ẩm",
+              "Cá, trứng, đồ cần giữ hình",
+              "[Cá hấp hành gừng](vietnamese-home-cooking.html#ca-hap-hanh-gung), [gyeranjjim](korean-home-cooking.html#gyeranjjim)"
+            ],
+            [
+              "Kho, rim · {en|braise}",
+              "Ghép",
+              "Miếng chắc, sốt cạn sánh",
+              "[Cá kho riềng](vietnamese-home-cooking.html#ca-kho-rieng), [dubu-jorim](korean-home-cooking.html#dubu-jorim)"
+            ],
+            [
+              "Hầm, ninh · {en|stew}",
+              "Ghép",
+              "Miếng dai nhiều gân",
+              "[Bò sốt vang](vietnamese-home-cooking.html#bo-sot-vang)"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Sear, then simmer",
+          "blocks": [
+            "Xém trước cho vị nâu, hầm sau cho mềm. Công thức nào bảo “xào cho săn” trước khi đổ nước là đang làm đúng việc này."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "ruou",
+      "title": "Alcohol in cooking",
+      "toc": "Alcohol",
+      "blocks": [
+        "Cồn hoà tan được những chất thơm mà nước hoặc mỡ không hoà tan. Rượu làm bốn việc:",
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Mang hương",
+              "Kéo chất thơm ra khắp món: vang trong sốt cà, rượu Thiệu Hưng trong món Hoa."
+            ],
+            [
+              "Bớt mùi tanh",
+              "Bay hơi và cuốn theo một phần mùi. Gừng và vị chua làm nốt phần còn lại."
+            ],
+            [
+              "Thêm vị",
+              "Vang có vị chua; mirin ngọt, làm món kho bóng."
+            ],
+            [
+              "Lấy lớp nâu đáy chảo",
+              "Đổ rượu vào chảo vừa áp thịt, cạo lớp nâu thành sốt: {en|deglaze}. Xem [pan sauce](european-savoury.html#pan-sauce)."
+            ]
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "con-lai",
+          "text": "How much alcohol stays",
+          "toc": "Alcohol left"
+        },
+        "Đun **không** làm bay hết cồn. Nấu càng lâu càng ít, nhưng hai tiếng rưỡi vẫn còn khoảng 5%.",
+        {
+          "type": "chart",
+          "chart": "bar",
+          "title": "Alcohol left after cooking",
+          "unit": "%",
+          "horizontal": true,
+          "columns": [
+            "Method",
+            "Alcohol left"
+          ],
+          "rows": [
+            [
+              "Vào nước sôi, tắt bếp ngay",
+              85
+            ],
+            [
+              "Đốt lửa (flambé)",
+              75
+            ],
+            [
+              "Hầm 15 phút",
+              40
+            ],
+            [
+              "Hầm 30 phút",
+              35
+            ],
+            [
+              "Hầm 1 giờ",
+              25
+            ],
+            [
+              "Hầm 2 giờ",
+              10
+            ],
+            [
+              "Hầm 2.5 giờ",
+              5
+            ]
+          ],
+          "caption": "Phần trăm so với lượng cồn cho vào. Nguồn: USDA Table of Nutrient Retention Factors. Nồi rộng, nồi hẹp cho kết quả khác nhau."
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "If someone avoids alcohol",
+          "blocks": [
+            "Đừng coi món nấu với rượu là đã hết cồn. Thay bằng nước dùng thêm chút giấm hoặc chanh."
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ghep-ruou",
+          "text": "Pairing drinks with food",
+          "toc": "Drink pairing"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Rule",
+            "Example"
+          ],
+          "rows": [
+            [
+              "**Nặng đi với nặng**",
+              "Bò hầm với vang đỏ đậm; cá, salad với vang trắng nhẹ"
+            ],
+            [
+              "**Chát hợp đạm và mỡ**",
+              "Tannin bám vào đạm của bò, phô mai già nên bớt chát"
+            ],
+            [
+              "**Chua hợp béo và chua**",
+              "Vang trắng chua với đồ chiên, hải sản, sốt cà"
+            ],
+            [
+              "**Ngọt nhẹ hợp cay**",
+              "Món cay hợp đồ uống hơi ngọt, mát. Vang chát và nhiều cồn làm món cay gắt hơn"
+            ],
+            [
+              "**Tránh**",
+              "Vang đỏ chát với cá béo như cá thu, cá mòi: dễ có vị kim loại"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "ket-hop",
+      "title": "Balancing flavors",
+      "toc": "Flavor balance",
+      "blocks": [
+        "Lưỡi nhận năm vị cơ bản. Cay là cảm giác nóng, béo và mùi thơm là kênh khác, nhưng tất cả gặp nhau trên một đĩa.",
+        {
+          "type": "table",
+          "head": [
+            "Taste",
+            "What it does",
+            "Sources"
+          ],
+          "rows": [
+            [
+              "**Mặn**",
+              "Nâng các vị khác, nén vị đắng",
+              "Muối, nước mắm, nước tương"
+            ],
+            [
+              "**Ngọt**",
+              "Làm dịu cay, chua, đắng",
+              "Đường, mật, rau củ ngọt"
+            ],
+            [
+              "**Chua**",
+              "Đỡ ngấy, làm món nặng sáng vị",
+              "Chanh, giấm, me, đồ lên men"
+            ],
+            [
+              "**Đắng**",
+              "Thêm chiều sâu; nhiều quá thì gắt",
+              "Rau đắng, cà phê, cacao"
+            ],
+            [
+              "**Umami**",
+              "Vị đậm đà; ghép nhiều nguồn thì mạnh lên",
+              "Nước mắm, nấm, cà chua, phô mai già"
+            ],
+            [
+              "**Béo**",
+              "Mang mùi thơm, làm tròn vị cay",
+              "Mỡ, bơ, dầu, nước cốt dừa"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ba-cap",
+          "text": "Three pairs that balance",
+          "toc": "Balancing pairs"
+        },
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Béo với chua, mặn",
+              "[Dưa góp](vietnamese-home-cooking.html#dua-gop) cạnh [thịt đông](vietnamese-home-cooking.html#thit-dong), chanh trên cá chiên, kim chi với ba chỉ."
+            ],
+            [
+              "Cay với ngọt, béo",
+              "Đường trong sốt gochujang, phô mai trong món cay, cơm trắng làm nền."
+            ],
+            [
+              "Đậm với tươi",
+              "Rau sống cuốn thịt nướng, thì là trong canh cá, hành mùi rắc cuối."
+            ]
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "hop-nhau",
+          "text": "Classic partners"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Food",
+            "Goes with"
+          ],
+          "rows": [
+            [
+              "Cà chua",
+              "phô mai, húng quế"
+            ],
+            [
+              "Thịt lợn",
+              "dưa chua, kim chi"
+            ],
+            [
+              "Thịt bò",
+              "nấm, tiêu, vang đỏ"
+            ],
+            [
+              "Cá",
+              "thì là, chanh"
+            ],
+            [
+              "Gà",
+              "gừng, hành"
+            ],
+            [
+              "Dầu mè",
+              "rong biển, vừng"
+            ],
+            [
+              "Chocolate",
+              "muối, cà phê"
+            ],
+            [
+              "Bơ",
+              "vani"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Why some dishes need a dip",
+          "blocks": [
+            "Món luộc, nướng nhạt và béo nên cần bát chấm mặn, chua, cay. Món kho, xào đã đậm sẵn; chấm thêm là mặn chồng mặn. Bốn trang công thức ghi rõ món nào cần chấm gì."
+          ]
+        },
+        {
+          "type": "match",
+          "q": "Món đang bị lệch. Ghép với cách sửa thử đầu tiên.",
+          "pairs": [
+            [
+              "Ngấy vì nhiều mỡ",
+              "Vắt chanh"
+            ],
+            [
+              "Đủ thứ mà vẫn nhạt nhẽo",
+              "Thêm chút muối"
+            ],
+            [
+              "Sốt cà chua gắt chua",
+              "Thêm nhúm đường"
+            ]
+          ],
+          "explain": "Chua đỡ ngấy, muối nâng mọi vị khác, ngọt làm dịu chua. Thêm từng chút rồi nếm lại."
+        }
+      ]
+    }
+  ]
+}
