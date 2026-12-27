@@ -448,7 +448,7 @@ Dữ liệu thô là file JSON lồng nhau, ghi một lần, đọc quét cả b
 
 **Dữ liệu gấp 100 thì nghẽn đâu trước?**
 1. **Đĩa.** Bronze và Silver ba bản thành khoảng 800 GB.
-2. **Thời gian lô.** Silver 1,5 phút thành khoảng 2,5 giờ trên cùng 3 executor. Thêm máy thì giảm gần tỉ lệ, vì bước đọc JSON không phụ thuộc nhau.
+2. **Thời gian lô.** Silver events 256 giây thành khoảng 7 giờ trên cùng 3 executor. Thêm máy thì giảm gần tỉ lệ, vì bước đọc JSON không phụ thuộc nhau.
 3. **Nạp Cassandra.** 67 triệu dòng bằng chứng với 4.800 dòng mỗi giây là gần 4 giờ. Phải nạp thẳng SSTable hoặc bỏ bớt bằng chứng cũ.
 4. **Shuffle và lệch khoá.** Barcelona chiếm 8,9% sự kiện, gấp 5,4 lần đội thứ hai. Gom theo đội thì một task làm lâu hơn hẳn: cần AQE skew join hoặc salting. Ở cỡ hiện tại AQE không can thiệp, vì ngưỡng mặc định là một partition từ 256 MB, mà cả Silver chỉ 623 MB. Nên đây là lập luận, không phải số đo.
 5. NameNode chưa phải chỗ nghẽn nếu đã gộp file: 100 lần nhiều hơn vẫn chỉ vài nghìn file.

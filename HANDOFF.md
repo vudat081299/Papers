@@ -2,15 +2,14 @@
 
 ## ĐANG LÀM
 
-- (trống)
-
 ## CHƯA LÀM
 
 - `pages/finance-econ-rulebook.html`: số hiện hành cần làm mới định kỳ; `verify-finance-econ-rulebook.py` giữ chúng nhất quán. Thuế nhà đất và thuế quan Mỹ: xem lại đầu 2027.
 
 ## NỢ
 
-- (trống)
+- Repo chưa có file LICENSE. Vài hình ở `pages/tennis-tracking.html` dùng dữ liệu CalTennis, giấy phép phi thương mại.
+- Sáu trang của `masters-degree/` chưa có link về trang chủ của repo: `business-analytics.html`, `fraud-detection-project.html`, `mock-exam.html`, `roadmap.html`, `research-proposal-project.html`, `thesis-topic-selector.html`.
 
 ## CHỜ CHỦ TRANG
 

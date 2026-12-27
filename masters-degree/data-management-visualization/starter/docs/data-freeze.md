@@ -1,7 +1,10 @@
 # Data freeze
 
-The numbers in `report/report.md`, the slides and the dashboards come from this run. Do not rerun before the
-submission; if `promote_gold` failed midway, run `make run` again and record the new ids here.
+The numbers in `report/report.md`, the slides and the dashboards come from this run.
+
+Not final yet: one more `make run` is needed for the BQ-4 change of 2026-12-07 (`docs/analysis-plan.md`). Then replace the
+stack `run_id` and every snapshot id below. After that, do not rerun before the submission, unless `promote_gold` failed
+midway: then run once more and record the new ids.
 
 ## Freeze
 
@@ -10,7 +13,7 @@ submission; if `promote_gold` failed midway, run `make run` again and record the
 | Freeze date | 2026-12-01 |
 | Stack run (Dagster `run_id`, last `make run`) | `a4a0abc5-4d13-4132-8a90-7733cf98e8ac` |
 | Same numbers without the stack (`run_local`, `results/run_meta.json`) | `ab5abefa8b21`; `make parity` 21/21 tables equal |
-| After the BQ-4 deviation of 2026-12-07 (`docs/analysis-plan.md`) | `run_local` `e36910db1bd8`: only the `bq4_sprt_runs` stop points differ; rerun `make run` and record the new stack id |
+| `run_local` with the BQ-4 change | `e36910db1bd8`: only the `bq4_sprt_runs` stop points differ |
 | DS-01 | Zenodo 22055597 v1.1.0, `EPL_Match_Data_2000_2026.csv`, SHA-256 `ad2fd638047e4c7fe4a46ff19e9ac8d841096acbb6d7e412336fec30996b79b3` |
 | DS-02 | 26 Wikipedia revisions, below |
 | Bronze snapshot `bronze.zenodo_matches_raw` | `3290967938713076865` |

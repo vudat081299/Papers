@@ -1,7 +1,7 @@
 # EPL monitoring starter: four business questions on the Zenodo match dataset
 
 Starter code for the IT5425 project "sport monitoring" on Premier League matches 2000-01..2025-26.
-It answers four business questions with four methods and runs on one laptop before the lakehouse exists.
+It answers four business questions with four methods. It runs on one laptop, with or without the Docker stack.
 How each step is built and why: the project's build page
 (https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html).
 

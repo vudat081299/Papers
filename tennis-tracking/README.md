@@ -1,6 +1,6 @@
 # Tennis Tracking
 
-Apple Watch ghi cổ tay, iPhone quay video; sau buổi tập iPhone ghép hai nguồn, tìm từng cú, và trả lời câu hỏi như “tôi hỏng thuận tay khi nào?”.
+Apple Watch ghi cổ tay, iPhone quay video; sau buổi tập iPhone khớp giờ hai bên, tìm từng cú, và trả lời câu hỏi như “tôi hỏng thuận tay khi nào?”.
 Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Papers/pages/tennis-tracking.html). Thư mục này là code.
 
 | Thư mục | Là gì |
@@ -12,7 +12,7 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 | `fixtures/` | đáp án chung; Swift và Python phải ra cùng số |
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
 | `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
-| `tools/` | `check.sh` chạy mọi phép kiểm; `check-contract.py` so hằng số Swift và Python |
+| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn |
 
 Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 
@@ -70,4 +70,10 @@ Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park
 bash tennis-tracking/tools/check.sh
 ```
 
-Mỗi lần thư mục này đổi trên `main`, máy Mac của GitHub build hai app bằng Xcode, chạy test, cho app phân tích một buổi dựng sẵn có video, mở từng màn hình rồi chụp lại (`.github/workflows/tennis-tracking.yml`).
+Mỗi lần thư mục này đổi trên `main`, GitHub tự chạy `.github/workflows/tennis-tracking.yml`:
+
+- Build hai app bằng Xcode, chạy test.
+- App iPhone trên máy giả lập phân tích một buổi dựng sẵn có video; mở và chụp từng màn hình.
+- App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `check-recording.py` kiểm file ghi ra.
+
+Kết quả từng phép kiểm: `docs/REPORT.md`, mục Đã kiểm.

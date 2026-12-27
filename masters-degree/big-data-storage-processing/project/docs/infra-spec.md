@@ -155,7 +155,7 @@ Phần lớn thời gian bật là chờ ba node Cassandra vào vòng lần lư�
 
 ## 8. Nghiệm thu từng dịch vụ
 
-`infra/check.sh`: in ĐẠT hoặc TRƯỢT từng dòng, có dòng trượt thì thoát mã 1. Kết quả thật ở `results/pipeline/check_<profile>.csv`.
+`infra/check.sh`: in ĐẠT hoặc TRƯỢT từng dòng, có dòng trượt thì thoát mã 1. Kết quả thật ở `results/pipeline/check_<profile>.csv`. Các file ấy đo khi Cassandra mới có 12 bảng.
 
 | Dịch vụ | Kiểm gì | Mong đợi |
 |---|---|---|

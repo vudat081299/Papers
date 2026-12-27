@@ -8,8 +8,6 @@
 
 ## NỢ
 
-- Repo chưa có file LICENSE; vài hình trên trang dùng CalTennis, giấy phép phi thương mại.
-
 ## CHỜ CHỦ TRANG
 
 Thử trên iPhone và Watch thật, theo thứ tự:

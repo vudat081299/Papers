@@ -12,7 +12,7 @@ Live: <https://vudat081299.github.io/Papers/>
 - `tennis-tracking/`: code app Watch, iPhone và phần phân tích của page Tennis Tracking.
 - `common/ui/`: UI Kit dùng chung, chép riêng ra dùng được ([README](common/ui/README.md), [trang mẫu](https://vudat081299.github.io/Papers/common/ui/kit.html)).
 
-Bản đồ, luật, cách thêm và sửa page, mỗi file md dùng để làm gì: [CLAUDE.md](CLAUDE.md).
+Bản đồ, luật chung, mỗi file md dùng để làm gì: [CLAUDE.md](CLAUDE.md). Cách thêm và sửa một page: [skill build-page](.claude/skills/build-page/SKILL.md).
 
 ## Chạy ở máy
 

@@ -1,6 +1,6 @@
 # `llm-foundations/` — luật riêng của khoá
 
-Luật giao diện: `../common/ui/CLAUDE.md`. Ngôn ngữ, nội dung, content tách khỏi code, git, tài liệu: `../CLAUDE.md`. File này chỉ ghi thứ riêng của khoá.
+Dựng, sửa trang: skill `build-page` (`../.claude/skills/build-page/SKILL.md`). Git, tài liệu: `../CLAUDE.md`. File này chỉ ghi thứ riêng của khoá.
 
 ## Người đọc
 
@@ -13,16 +13,14 @@ Luật giao diện: `../common/ui/CLAUDE.md`. Ngôn ngữ, nội dung, content t
 
 - Thứ tự, slug, tên chương: `content/outline.md`, mục 3. `course.js` phải khớp; đổi một bên thì đổi bên kia.
 - Nghĩa và mức của sao (★): `content/outline.md`, mục 2. Trang khoá phải ghi rõ nghĩa ấy.
-- Mỗi con số trong chương truy được về một dòng của `content/sources.md`.
+- Mỗi con số trong chương phải có một dòng nguồn ở `content/sources.md`.
 - Thêm, đổi một số: sửa phép tính hoặc mục `GIVEN` ở `tools/numbers/chNN.py` và dòng ở `sources.md`, rồi chạy `python3 llm-foundations/tools/verify-numbers.py NN`.
-- Script chỉ đọc `data/`: grep thêm số ấy trong `js/`, `content/`. `sources.md` viết dấu phẩy thập phân (`0{,}076`, `1,4T`).
+- Script ấy chỉ đọc `data/`, nên phải tự grep số cũ trong `js/`, `content/`. `sources.md` viết lẫn dấu chấm và dấu phẩy thập phân (`0.2`, `0{,}076`, `1,4T`): grep cả các dạng.
 
 ## Khung một chương
 
-- Cách dựng, bảng khối, việc phải kiểm: `../common/ui/PAGE-GUIDE.md`. Dưới đây chỉ là phần riêng của khoá.
-- File: `chapters/NN-slug.html`, `data/NN-slug.json`, `js/chNN-<viz-id>.js`. Eyebrow của `hero`: `["Chapter NN", "<part title>"]`.
-- Chép khuôn `../common/ui/templates/chapter.*`; mẫu nội dung: `data/06-transformer.json`. Giữ nguyên thanh trên, mục lục, pager, chân trang.
-- Thứ tự mục: theo bảng ở `PAGE-GUIDE.md`, mục Phần nào dùng khối nào.
+- File: `chapters/NN-slug.html`, `data/NN-slug.json`, `js/chNN-<viz-id>.js`.
+- Mẫu nội dung: `data/06-transformer.json`. Giữ nguyên thanh trên, mục lục, pager, chân trang của khuôn.
 - Mỗi chương có ít nhất một hình tương tác `.k-viz` cho ý trung tâm.
 - JS của chương không dùng thư viện ngoài.
 
@@ -31,7 +29,7 @@ Luật giao diện: `../common/ui/CLAUDE.md`. Ngôn ngữ, nội dung, content t
 - `course.js`: `ready: false` cho chương chưa dựng xong.
 - `glossary.js` là file sinh: sửa `content/glossary.md` (tên tiếng Việt, alias ở bảng `VI` / `EXTRA` trong `tools/build-glossary.cjs`)
   rồi chạy `node llm-foundations/tools/build-glossary.cjs`. Không sửa tay `glossary.js`.
-- Đổi `id` của section / h3 trong `data/NN-slug.json` thì build lại glossary: link tự tính.
+- Đổi `id` của section / h3 trong `data/NN-slug.json` thì chạy lại lệnh trên, để link trong glossary trỏ đúng mục.
 
 ## Xong một chương
 

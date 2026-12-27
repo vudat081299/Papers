@@ -1,6 +1,6 @@
 # Phân tích tennis bằng Python
 
-Đọc thư mục phiên do app ghi, trả lời BQ1–BQ8, làm EDA, dạy model loại cú và xuất Core ML.
+Đọc thư mục phiên do app ghi, trả lời BQ1–BQ8 (tám câu hỏi của người chơi, danh sách ở mục [Answers của trang](https://vudat081299.github.io/Papers/pages/tennis-tracking.html#answers)), làm EDA, dạy model loại cú và xuất Core ML.
 Định dạng file, hằng số, thuật toán: `../docs/SPEC.md`. Hằng số ở `tennis_tracking/config.py`.
 
 ## Cài

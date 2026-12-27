@@ -123,7 +123,7 @@ function main() {
 
   /* --- in bảng markdown để dán vào rubric --- */
   const out = [];
-  out.push(`<!-- sinh bởi \`node calibrate.js\` ngày ${today} — ĐỪNG sửa tay -->`);
+  out.push(`<!-- sinh bởi \`node calibrate.js\` ngày ${today} — số lấy từ script; cột "Hệ quả" viết tay -->`);
   out.push("");
   out.push("```yaml");
   out.push(`calibrated_as_of: ${today}`);

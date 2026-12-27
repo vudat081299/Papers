@@ -14,9 +14,13 @@ Mục cũ nhắc hook, `install-hooks.sh`, `launch.json`, CI, `deploy.yml`: nh�
 
 ## Phiên 2026-12-27 (ak) — rà lại tài liệu: mỗi luật một chỗ
 
-- `CLAUDE.md` §6, §7, §9, §10, §11, §13: chi tiết đã có ở `docs/` thì chỉ còn trỏ tới; nói rõ ba tầng đọc là gì.
-- `docs/`: bỏ câu lặp lại `CLAUDE.md` hay file `docs/` khác; bảng class `wb-*` về một chỗ ở `design.md` §3.
-- `editing.md`: `.ds-codecap` là nhãn dưới khối code, không phải trên. `DECISIONS.md`: đường dẫn tính từ thư mục này.
+- `CLAUDE.md`: chi tiết đã có ở `docs/` thì chỉ còn trỏ tới; nói rõ cổng là gì, ba tầng đọc là gì, từng file dữ liệu để làm gì.
+- Danh sách cổng chuyển từ `CLAUDE.md` §4 sang bảng ở `docs/gates.md`; `G-DOC` và test của nó dò file này.
+- `editing.md`: dời bài sang chặng khác thì giữ nguyên `id`. Trước đây tài liệu bảo đổi tiền tố, mà tiến độ lưu theo `id`
+  nên người học mất tiến độ bài ấy. Thêm bài, xoá bài: ghi thêm `data/quiz.json` và `tools/roadmap-summaries.json`.
+- Ngăn `data-aside` chỉ còn một tên là ngăn phải. `.ds-codecap` là nhãn dưới khối code, không phải trên.
+- `docs/`: bỏ câu lặp, lời khuyên chung; bẫy của pane preview tách thành phần riêng ở `design.md` §8.
+- `TOC.md`: câu đầu file nói đúng ai kiểm (`tools/check.sh`). `DECISIONS.md`: đường dẫn tính từ thư mục này.
 
 ### Cố ý KHÔNG làm trong phiên này
 
