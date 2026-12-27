@@ -47,6 +47,8 @@ public struct TransferOutbox: Codable, Equatable, Sendable {
     public enum Item: Hashable, Codable, Sendable {
         case chunk(Int)
         case manifest
+        /// Sent along, never waited for.
+        case log
     }
 
     public let sessionID: String
@@ -77,7 +79,7 @@ public struct TransferOutbox: Codable, Equatable, Sendable {
         if items.contains(item) { delivered.insert(item) }
     }
 
-    /// "Send again": nothing counts as delivered until it is acknowledged.
+    /// "Gửi lại": nothing counts as delivered until it is acknowledged.
     public mutating func sendAgain() {
         if !isAcknowledged { delivered = [] }
     }

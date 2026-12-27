@@ -1,5 +1,6 @@
 @preconcurrency import AVFoundation
 import CoreImage
+import TennisCore
 
 struct Snapshot: @unchecked Sendable {
     let image: CGImage
@@ -25,15 +26,20 @@ enum CaptureFailure: Error, Equatable {
 final class CaptureEngine: NSObject, @unchecked Sendable {
     enum Event: Sendable {
         case dropped(Int)
-        case interrupted
-        case interruptionEnded
-        case failed(String)
+        case interrupted(CameraPause)
+        /// Pictures arrive again after an interruption.
+        case resumed
+        /// The camera itself failed; starting it again may help.
+        case cameraFailed(String)
+        /// No file can be written any more.
+        case writerFailed(String)
     }
 
     enum Lens: Sendable {
         case wide, ultraWide
         var type: AVCaptureDevice.DeviceType { self == .wide ? .builtInWideAngleCamera : .builtInUltraWideCamera }
-        static var hasUltraWide: Bool { AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back) != nil }
+        /// Some phones have the lens but film with it at 30 frames a second only.
+        static let hasUltraWide = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back).flatMap(CaptureEngine.format(of:)) != nil
     }
 
     let session = AVCaptureSession()
@@ -49,7 +55,25 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private var observers: [NSObjectProtocol] = []
 
     // media
-    private var recorder: MovieRecorder?
+    private struct Run {
+        var folder: URL
+        /// `nil` while the camera is away and its file had to be closed.
+        var recorder: MovieRecorder?
+        /// Files whose end is missing.
+        var broken: [Int] = []
+        /// Frames dropped in files already closed.
+        var dropped = 0
+        var clock: ClockAnchor
+    }
+
+    private var run: Run?
+    /// What the host clock missed while the phone slept.
+    private var shift = 0.0
+    /// The camera is being asked for nothing, or cannot deliver: from an interruption until the next `start()`.
+    private var isAway = false
+    private var isInterrupted = false
+    /// No new file for this recording.
+    private var hasGivenUp = false
     private var waiting: [CheckedContinuation<Snapshot, Error>] = []
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {
@@ -57,16 +81,38 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         super.init()
         let center = NotificationCenter.default
         observers = [
-            center.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: nil) { _ in onEvent(.interrupted) },
-            center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: nil) { _ in onEvent(.interruptionEnded) },
-            center.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil) { note in
+            center.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: nil) { [weak self] note in
+                let reason = (note.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int).flatMap(AVCaptureSession.InterruptionReason.init(rawValue:))
+                Log.note(.capture, "interrupted, reason \(reason?.rawValue ?? 0)")
+                self?.pause(Self.pause(for: reason))
+            },
+            center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: nil) { [weak self] _ in
+                Log.note(.capture, "interruption ended")
+                Task { await self?.start() }
+            },
+            center.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil) { [weak self] note in
                 let error = note.userInfo?[AVCaptureSessionErrorKey] as? Error
-                onEvent(.failed(error?.localizedDescription ?? "Camera dừng đột ngột."))
+                Log.fail(.capture, "camera", error)
+                self?.media.async {
+                    self?.isAway = true
+                    self?.isInterrupted = true
+                }
+                onEvent(.cameraFailed(error?.localizedDescription ?? "Camera dừng đột ngột."))
             },
         ]
     }
 
     deinit { observers.forEach(NotificationCenter.default.removeObserver) }
+
+    private static func pause(for reason: AVCaptureSession.InterruptionReason?) -> CameraPause {
+        switch reason {
+        case .videoDeviceNotAvailableInBackground: return .background
+        case .audioDeviceInUseByAnotherClient: return .call
+        case .videoDeviceInUseByAnotherClient, .videoDeviceNotAvailableWithMultipleForegroundApps: return .otherApp
+        case .videoDeviceNotAvailableDueToSystemPressure: return .heat
+        default: return .unknown
+        }
+    }
 
     // MARK: Set-up
 
@@ -74,11 +120,18 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         try await onControl { try self.setUp(lens: lens) }
     }
 
-    func run() async {
+    func start() async {
         await withCheckedContinuation { continuation in
             control.async {
                 if !self.session.isRunning { self.session.startRunning() }
-                continuation.resume()
+                self.media.async {
+                    self.isAway = false
+                    if let run = self.run {
+                        self.shift = run.clock.shift(unix: Date().timeIntervalSince1970, uptime: Self.hostTime())
+                        if self.shift > 0 { Log.note(.capture, "host clock stood still for \(self.shift) s") }
+                    }
+                    continuation.resume()
+                }
             }
         }
     }
@@ -87,6 +140,29 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         control.async { if self.session.isRunning { self.session.stopRunning() } }
         media.async { self.failSnapshots() }
     }
+
+    /// No pictures for a while; the recording stays open and `start()` goes on with it.
+    func pause(_ reason: CameraPause) {
+        media.async {
+            // Pictures already on their way must neither count as filming again nor open a file, which the background refuses.
+            self.isAway = true
+            self.isInterrupted = true
+            self.failSnapshots()
+            guard let recorder = self.run?.recorder else { return self.onEvent(.interrupted(reason)) }
+            if reason.closesFile {
+                self.run?.recorder = nil
+                self.close(recorder) { self.onEvent(.interrupted(reason)) }
+            } else {
+                do { try recorder.flushTimes() } catch { Log.fail(.writer, "save frame times", error) }
+                self.onEvent(.interrupted(reason))
+            }
+        }
+    }
+
+    private static func hostTime() -> Double { CMClockGetTime(CMClockGetHostTimeClock()).seconds }
+
+    /// Now, on the clock of `frames.tfrm`.
+    func now() -> Double { media.sync { Self.hostTime() + shift } }
 
     private func setUp(lens: Lens) throws -> AVCaptureDevice {
         guard let camera = AVCaptureDevice.default(lens.type, for: .video, position: .back) else { throw CaptureFailure.noCamera }
@@ -153,7 +229,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         if camera.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) { camera.whiteBalanceMode = .continuousAutoWhiteBalance }
     }
 
-    /// Focus, exposure and white balance stay as they are now. Zoom never moves after `configure`.
+    /// Focus only: refocusing changes the scale of the picture. Light and colour change over an hour outdoors, so they stay
+    /// automatic, within the longest exposure set in `configure`. Zoom never moves after `configure`.
     func setLocked(_ locked: Bool) async throws {
         try await onControl {
             guard let camera = self.device else { throw CaptureFailure.notRunning }
@@ -161,8 +238,6 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             defer { camera.unlockForConfiguration() }
             guard locked else { return Self.setAutomatic(camera) }
             if camera.isFocusModeSupported(.locked) { camera.focusMode = .locked }
-            if camera.isExposureModeSupported(.locked) { camera.exposureMode = .locked }
-            if camera.isWhiteBalanceModeSupported(.locked) { camera.whiteBalanceMode = .locked }
         }
     }
 
@@ -189,21 +264,80 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    /// In a folder that already holds a film, the new one gets the next free name.
     func startRecording(in folder: URL) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             media.async {
-                continuation.resume(with: Result { self.recorder = try MovieRecorder(folder: folder) })
+                self.isInterrupted = false
+                self.isAway = false
+                self.hasGivenUp = false
+                continuation.resume(with: Result {
+                    let recorder = try MovieRecorder(folder: folder)
+                    self.run = Run(folder: folder, recorder: recorder,
+                                   clock: ClockAnchor(unix: Date().timeIntervalSince1970, uptime: Self.hostTime()))
+                    Log.note(.writer, "part \(recorder.part) started")
+                })
             }
         }
     }
 
     func stopRecording() async throws -> RecordingResult {
-        try await withCheckedThrowingContinuation { continuation in
+        let run: Run = try await withCheckedThrowingContinuation { continuation in
             media.async {
-                guard let recorder = self.recorder else { return continuation.resume(throwing: CaptureFailure.notRunning) }
-                self.recorder = nil
-                recorder.finish { continuation.resume(with: $0) }
+                guard let run = self.run else { return continuation.resume(throwing: CaptureFailure.notRunning) }
+                self.hasGivenUp = true
+                let finish: @Sendable () -> Void = {
+                    self.media.async {
+                        continuation.resume(returning: self.run ?? run)
+                        self.run = nil
+                        self.shift = 0
+                    }
+                }
+                guard let recorder = run.recorder else { return finish() }
+                self.run?.recorder = nil
+                self.close(recorder, then: finish)
             }
+        }
+        for part in run.broken { await MovieRecorder.trimFrames(part, in: run.folder) }
+        do { try VideoParts.promoteLongest(in: run.folder) } catch { Log.fail(.writer, "choose the main film", error) }
+        return RecordingResult(dropped: run.dropped, parts: VideoParts.existing(in: run.folder).count, isWhole: run.broken.isEmpty)
+    }
+
+    /// On `media`. `then` runs once the file is closed, well or not.
+    private func close(_ recorder: MovieRecorder, then: @escaping @Sendable () -> Void) {
+        run?.dropped += recorder.dropped
+        let part = recorder.part
+        recorder.finish { error in
+            self.media.async {
+                if let error, error as? MovieRecorder.Failure != .noFrames { self.run?.broken.append(part) }
+                if let error { Log.fail(.writer, "close part \(part)", error) } else { Log.note(.writer, "part \(part) closed") }
+                then()
+            }
+        }
+    }
+
+    /// The system can take the encoder away. What is written stays, and the film goes on in a new file.
+    private func replaceRecorder(after error: Error) {
+        guard let old = run?.recorder else { return }
+        Log.fail(.writer, "write part \(old.part)", error)
+        run?.recorder = nil
+        // A file that never took a picture means the next one will not either.
+        let mayGoOn = old.frameCount > 0 && !isDiskFull(error) && (error as? AVError)?.code != .diskFull
+        close(old) { if !mayGoOn { self.onEvent(.writerFailed(error.localizedDescription)) } }
+        if mayGoOn { openRecorder() } else { hasGivenUp = true }
+    }
+
+    private func openRecorder() {
+        guard let folder = run?.folder else { return }
+        do {
+            let recorder = try MovieRecorder(folder: folder)
+            run?.recorder = recorder
+            Log.note(.writer, "part \(recorder.part) started")
+        } catch {
+            Log.fail(.writer, "start another part", error)
+            // Otherwise every following frame would try again.
+            hasGivenUp = true
+            onEvent(.writerFailed(error.localizedDescription))
         }
     }
 
@@ -227,7 +361,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     /// Capture times follow the session's clock, which may be the microphone's. Files use the host clock.
     private func onHostClock(_ sample: CMSampleBuffer) -> CMSampleBuffer? {
         let host = CMClockGetHostTimeClock()
-        guard let clock = session.synchronizationClock, !CFEqual(clock, host) else { return sample }
+        let clock = session.synchronizationClock ?? host
+        if CFEqual(clock, host), shift == 0 { return sample }
         var count: CMItemCount = 0
         // Only asks for the count, so an "array too small" status is expected here.
         _ = CMSampleBufferGetSampleTimingInfoArray(sample, entryCount: 0, arrayToFill: nil, entriesNeededOut: &count)
@@ -235,7 +370,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         var timing = [CMSampleTimingInfo](repeating: .invalid, count: count)
         guard CMSampleBufferGetSampleTimingInfoArray(sample, entryCount: count, arrayToFill: &timing, entriesNeededOut: nil) == noErr else { return nil }
         for index in timing.indices {
-            timing[index].presentationTimeStamp = CMSyncConvertTime(timing[index].presentationTimeStamp, from: clock, to: host)
+            let time = CMSyncConvertTime(timing[index].presentationTimeStamp, from: clock, to: host)
+            timing[index].presentationTimeStamp = shift == 0 ? time : CMTimeAdd(time, CMTime(seconds: shift, preferredTimescale: 90_000))
             timing[index].decodeTimeStamp = .invalid
         }
         var copy: CMSampleBuffer?
@@ -247,25 +383,33 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
 extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard recorder != nil || !waiting.isEmpty, let sample = onHostClock(sampleBuffer) else { return }
+        guard run != nil || !waiting.isEmpty, let sample = onHostClock(sampleBuffer) else { return }
+        guard output === videoOutput else {
+            do { try run?.recorder?.append(audio: sample) } catch { replaceRecorder(after: error) }
+            return
+        }
+        answerSnapshots(sample)
+        guard run != nil else { return }
+        if run?.recorder == nil, !hasGivenUp, !isAway { openRecorder() }
+        guard let recorder = run?.recorder else { return }
+        let before = recorder.dropped
         do {
-            if output === videoOutput {
-                answerSnapshots(sample)
-                let before = recorder?.dropped ?? 0
-                try recorder?.append(video: sample)
-                if let after = recorder?.dropped, after != before { onEvent(.dropped(after)) }
-            } else {
-                try recorder?.append(audio: sample)
-            }
+            try recorder.append(video: sample)
         } catch {
-            // The model stops the recording; closing what is written so far is still worth trying.
-            onEvent(.failed(error.localizedDescription))
+            return replaceRecorder(after: error)
+        }
+        if recorder.dropped != before { reportDropped() }
+        if isInterrupted, !isAway {
+            isInterrupted = false
+            onEvent(.resumed)
         }
     }
 
     func captureOutput(_ output: AVCaptureOutput, didDrop sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard output === videoOutput, let recorder else { return }
+        guard output === videoOutput, let recorder = run?.recorder else { return }
         recorder.countDropped()
-        onEvent(.dropped(recorder.dropped))
+        reportDropped()
     }
+
+    private func reportDropped() { onEvent(.dropped((run?.dropped ?? 0) + (run?.recorder?.dropped ?? 0))) }
 }

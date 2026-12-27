@@ -20,6 +20,11 @@ final class WatchModel {
     private(set) var startedAt: Date?
     private(set) var progress = RecordingProgress()
     private(set) var markCount = 0
+    private(set) var cameraWarning: PhoneState.Warning?
+    private(set) var phone: PhoneState?
+    /// A block button pressed here that the iPhone has not shown yet.
+    private(set) var press: BlockPress?
+    private(set) var session: SessionInfo?
 
     var page = Page.ready
     private(set) var profile = PlayerProfile.load()
@@ -30,14 +35,12 @@ final class WatchModel {
     @ObservationIgnored private var link: PhoneLink!
     @ObservationIgnored private var transfers: TransferQueue!
     @ObservationIgnored private var pipeline: RecordingPipeline?
-    @ObservationIgnored private var session: SessionInfo?
+    @ObservationIgnored private var phoneHeardAt = Date.distantPast
     /// A write that failed before the recording was announced as started.
     @ObservationIgnored private var earlyFailure: RecorderProblem?
     @ObservationIgnored private var hasWarnedBattery = false
     @ObservationIgnored private var hasWarnedStall = false
     @ObservationIgnored private var hasLaunched = false
-    @ObservationIgnored private var hasLoaded = false
-    @ObservationIgnored private var isRecovering = false
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var retry: Task<Void, Never>?
 
@@ -59,32 +62,66 @@ final class WatchModel {
         guard !hasLaunched else { return }
         hasLaunched = true
         device = .current()
-        let rescued = (try? await transfers.refresh()) ?? []
-        if !rescued.isEmpty {
-            notice = "Buổi ghi trước bị ngắt giữa chừng. App đã giữ lại phần đã ghi; bấm Start để ghi tiếp thành phiên mới."
+        await resumeInterrupted()
+        if phase != .recording { await workout.closeOrphan() }
+        do {
+            if try await !transfers.refresh().isEmpty {
+                notice = "Buổi ghi trước bị ngắt giữa chừng. App đã giữ lại phần đã ghi."
+            }
+        } catch {
+            Log.fail(.transfer, "read the sessions on disk", error)
         }
-        hasLoaded = true
-        if !isRecovering { phase = .ready }
+        if phase == .launching { phase = .ready }
         await refreshItems()
         // Only now can a Start from the iPhone be answered.
         link.activate()
         startTicker()
     }
 
-    func recoverWorkout() async {
-        guard phase == .launching || phase == .ready else { return }
-        // No Start meanwhile: only one workout session can run.
-        isRecovering = true
-        phase = .launching
-        await workout.closeOrphan()
-        isRecovering = false
-        if hasLoaded { phase = .ready }
+    /// After a crash or a kill during play: go on with the same session without being asked.
+    private func resumeInterrupted() async {
+        guard phase == .launching || phase == .ready, let info = await Self.interrupted(store),
+              phase == .launching || phase == .ready else { return }
+        guard await record(info, resuming: true, canAsk: false).ok else { return }
+        notice = "App vừa bị ngắt và đang ghi tiếp buổi này. Đoạn bị ngắt không có số đo."
     }
+
+    private nonisolated static func interrupted(_ store: SessionStore) async -> SessionInfo? {
+        for info in (try? store.list()) ?? [] {
+            guard var state = (try? store.read(RecordingState.self, RecordingState.fileName, session: info.sessionID)) ?? nil,
+                  state.isOpen else { continue }
+            let last = MotionChunkWriter.lastTime(directory: store.directory(info.sessionID))
+            if state.shouldResume(lastT: last, unix: Date().timeIntervalSince1970) { return info }
+            state.isOpen = false
+            try? store.write(state, RecordingState.fileName, session: info.sessionID)
+        }
+        return nil
+    }
+
+    /// The iPhone opened this app through HealthKit. The session comes over WatchConnectivity, as a message or as the stored state.
+    func phoneAsked() async {
+        await launch()
+        let deadline = Date().addingTimeInterval(RecorderLimits.phoneRequestTimeout)
+        while phase == .ready || phase == .launching, Date() < deadline {
+            if phase == .ready, let phone, phone.wantsRecording,
+               Date().timeIntervalSince1970 - phone.sentAt < RecorderLimits.phoneRequestMaxAge, !exists(phone.session.sessionID) {
+                _ = await start(from: phone.session)
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+    }
+
+    private func exists(_ id: String) -> Bool { FileManager.default.fileExists(atPath: store.directory(id).path) }
 
     func becameActive() {
         guard hasLaunched, phase != .launching else { return }
         device = .current()
-        Task { await pumpTransfers() }
+        Task {
+            // A first try from the background can fail, because a workout may only start on screen.
+            await resumeInterrupted()
+            await pumpTransfers()
+        }
     }
 
     /// The Watch wakes the app in the background to deliver an ack or a finished transfer.
@@ -99,7 +136,7 @@ final class WatchModel {
     /// Asked when the first screen appears, not at Start: a request from the iPhone cannot wait for an answer.
     func askPermission() async {
         guard workout.isAvailable, workout.permission == .notDetermined else { return }
-        try? await workout.requestPermission()
+        do { try await workout.requestPermission() } catch { Log.fail(.workout, "ask for Health", error) }
     }
 
     func updateProfile(_ new: PlayerProfile) {
@@ -111,61 +148,85 @@ final class WatchModel {
     func dismissProblem() { problem = nil }
     func dismissNotice() { notice = nil }
 
+    /// Strokes are read from the racket wrist, so this must be said before play.
+    var isOnWrongWrist: Bool { DeviceStatus.wrist != (session?.racketHand ?? profile.racketHand) }
+
     // MARK: - Start
 
-    func start() async { _ = await start(from: nil) }
+    func start() async {
+        // While the iPhone films, the button joins its session instead of making a second one.
+        if let phone, phone.wantsRecording, Date().timeIntervalSince(phoneHeardAt) < PhoneState.silentAfterSeconds {
+            _ = await start(from: phone.session)
+            return
+        }
+        guard phase == .ready else { return }
+        _ = await record(SessionInfo(playerID: profile.playerID, racketHand: profile.racketHand, watchWrist: DeviceStatus.wrist),
+                         resuming: false, canAsk: true)
+    }
 
-    private func start(from remote: SessionInfo?) async -> LinkReply {
-        if let remote, let session, remote.sessionID == session.sessionID, phase == .recording {
-            return LinkReply(ok: true)
+    private func start(from remote: SessionInfo) async -> LinkReply {
+        if remote.sessionID == session?.sessionID {
+            if phase == .recording { return LinkReply(ok: true) }
+            if phase == .starting { return LinkReply(ok: false, reason: "Watch đang bắt đầu…") }
         }
         guard phase == .ready else { return LinkReply(ok: false, reason: "Watch đang bận với một phiên khác.") }
+        let reply = await record(remote, resuming: exists(remote.sessionID), canAsk: false)
+        if reply.ok { updateProfile(PlayerProfile(playerID: remote.playerID, racketHand: remote.racketHand)) }
+        return reply
+    }
+
+    private func record(_ given: SessionInfo, resuming: Bool, canAsk: Bool) async -> LinkReply {
         phase = .starting
+        let before = problem
         problem = nil
         notice = nil
-        var info = remote ?? SessionInfo(playerID: profile.playerID, racketHand: profile.racketHand,
-                                         watchWrist: DeviceStatus.wrist)
+        var info = given
         info.watchModel = DeviceStatus.modelIdentifier
+        // Only the Watch knows this; the iPhone sends what the player once chose there.
+        info.watchWrist = DeviceStatus.wrist
         do {
-            try await checkBeforeStart(isRemote: remote != nil)
-            guard !FileManager.default.fileExists(atPath: store.directory(info.sessionID).path) else {
-                throw RecorderProblem.alreadyRecorded
-            }
+            try await checkBeforeStart(canAsk: canAsk)
         } catch {
-            return refuse(error)
+            return refuse(error, before: before)
         }
         // Set before the folder exists, so that a transfer event does not take it for an abandoned session.
         session = info
         await transfers.setRecording(info.sessionID)
         do {
-            try await beginRecording(info)
+            try await beginRecording(info, resuming: resuming)
         } catch {
             await sensor.stop()
             _ = try? await pipeline?.finish()
             pipeline = nil
             workout.cancel()
-            try? store.delete(session: info.sessionID)
+            if !resuming { try? store.delete(session: info.sessionID) }
             await transfers.setRecording(nil)
             session = nil
-            return refuse(error)
+            if resuming { _ = try? await transfers.refresh() }
+            return refuse(error, before: before)
         }
-        if remote != nil { updateProfile(PlayerProfile(playerID: info.playerID, racketHand: info.racketHand)) }
-        startedAt = Date()
+        startedAt = resuming ? info.startedDate ?? Date() : Date()
+        press = nil
         phase = .recording
-        play(.start)
+        Log.note(.session, (resuming ? "recording again" : "recording") + ", wrist \(info.watchWrist.rawValue), racket \(info.racketHand.rawValue)")
+        play(isOnWrongWrist ? .failure : .start)
+        updateCamera()
         sendStatus()
         return LinkReply(ok: true)
     }
 
-    private func refuse(_ error: Error) -> LinkReply {
+    private func refuse(_ error: Error, before: RecorderProblem?) -> LinkReply {
         let reason = error as? RecorderProblem ?? .workoutFailed
+        Log.fail(.session, "start: \(reason)", nil)
         problem = reason
         phase = .ready
-        play(.failure)
+        // The iPhone asks again every few seconds; once on the wrist is enough.
+        if reason != before { play(.failure) }
+        sendStatus()
         return LinkReply(ok: false, reason: reason.message)
     }
 
-    private func checkBeforeStart(isRemote: Bool) async throws {
+    private func checkBeforeStart(canAsk: Bool) async throws {
         guard sensor.isAvailable else { throw RecorderProblem.noMotionSensor }
         guard workout.isAvailable else { throw RecorderProblem.healthUnavailable }
         device = .current()
@@ -174,13 +235,18 @@ final class WatchModel {
             throw RecorderProblem.batteryLow
         }
         if workout.permission == .notDetermined {
-            if isRemote { throw RecorderProblem.healthNotAsked }
-            do { try await workout.requestPermission() } catch { throw RecorderProblem.healthDenied }
+            guard canAsk else { throw RecorderProblem.healthNotAsked }
+            do {
+                try await workout.requestPermission()
+            } catch {
+                Log.fail(.workout, "ask for Health", error)
+                throw RecorderProblem.healthDenied
+            }
         }
         guard workout.permission == .sharingAuthorized else { throw RecorderProblem.healthDenied }
     }
 
-    private func beginRecording(_ info: SessionInfo) async throws {
+    private func beginRecording(_ info: SessionInfo, resuming: Bool) async throws {
         progress = RecordingProgress()
         markCount = 0
         earlyFailure = nil
@@ -188,17 +254,26 @@ final class WatchModel {
         hasWarnedStall = false
         let pipeline: RecordingPipeline
         do {
-            pipeline = try await Self.makePipeline(info, store: store, onProgress: { [weak self] progress in
+            pipeline = try await Self.makePipeline(info, resuming: resuming, store: store, onProgress: { [weak self] progress in
                 Task { @MainActor in self?.received(progress) }
             }, onFailure: { [weak self] error in
+                Log.fail(.writer, "write samples", error)
                 let problem = RecorderProblem.writing(error)
                 Task { @MainActor in await self?.writingFailed(problem) }
             })
+        } catch let problem as RecorderProblem {
+            throw problem
         } catch {
+            Log.fail(.writer, "open the recording", error)
             throw RecorderProblem.writing(error)
         }
         self.pipeline = pipeline
-        do { try await workout.start() } catch { throw RecorderProblem.workoutFailed }
+        do {
+            try await workout.start(resuming: resuming)
+        } catch {
+            Log.fail(.workout, "start", error)
+            throw RecorderProblem.workoutFailed
+        }
         pipeline.start()
         sensor.start(into: pipeline.buffer)
 
@@ -212,14 +287,29 @@ final class WatchModel {
         if let earlyFailure { throw earlyFailure }
     }
 
-    /// Not on the main actor, because it creates files.
-    private nonisolated static func makePipeline(_ info: SessionInfo, store: SessionStore,
+    /// Not on the main actor, because it reads and creates files.
+    private nonisolated static func makePipeline(_ info: SessionInfo, resuming: Bool, store: SessionStore,
                                                  onProgress: @escaping @Sendable (RecordingProgress) -> Void,
                                                  onFailure: @escaping @Sendable (Error) -> Void) async throws -> RecordingPipeline {
-        try store.write(info, SessionStore.File.session, session: info.sessionID)
-        let writer = try MotionChunkWriter(directory: store.directory(info.sessionID), sessionID: info.sessionID,
-                                           sampleRate: TennisConfig.sampleRate)
-        return RecordingPipeline(writer: writer, onProgress: onProgress, onFailure: onFailure)
+        let (id, folder) = (info.sessionID, store.directory(info.sessionID))
+        let (unix, uptime) = (Date().timeIntervalSince1970, ProcessInfo.processInfo.systemUptime)
+        var clock = ClockAnchor(unix: unix, uptime: uptime)
+        var shift = 0.0
+        if resuming {
+            guard let state = try store.read(RecordingState.self, RecordingState.fileName, session: id) else { throw RecorderProblem.alreadyRecorded }
+            clock = state.clock
+            shift = clock.shift(unix: unix, uptime: uptime)
+            // New samples would lie before the old ones, and the writer would drop every one of them.
+            if let last = MotionChunkWriter.lastTime(directory: folder), uptime + shift <= last { throw RecorderProblem.alreadyRecorded }
+        }
+        try store.write(info, SessionStore.File.session, session: id)
+        Log.file.follow(folder)
+        let writer = resuming
+            ? try MotionChunkWriter(resuming: folder, sessionID: id, sampleRate: TennisConfig.sampleRate)
+            : try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: TennisConfig.sampleRate)
+        try store.write(RecordingState(isOpen: true, clock: clock), RecordingState.fileName, session: id)
+        if resuming { Log.note(.writer, "goes on after \(writer.sampleCount) samples, clock shift \(shift)") }
+        return RecordingPipeline(writer: writer, timeShift: shift, onProgress: onProgress, onFailure: onFailure)
     }
 
     // MARK: - While recording
@@ -235,7 +325,10 @@ final class WatchModel {
         guard phase == .starting || phase == .recording else { return }
         self.progress = progress
         let isStalled = progress.secondsWithoutSamples > RecorderLimits.stallSeconds
-        if isStalled, !hasWarnedStall, phase == .recording { play(.failure) }
+        if isStalled, !hasWarnedStall, phase == .recording {
+            Log.fail(.sensor, "no samples for \(Int(progress.secondsWithoutSamples)) s", sensor.lastError)
+            play(.failure)
+        }
         hasWarnedStall = isStalled
     }
 
@@ -261,6 +354,8 @@ final class WatchModel {
         isPhoneReachable = link.isReachable
         sendStatus()
         guard phase == .recording else { return }
+        if let press { link.send(.block(press)) }
+        updateCamera()
         if let battery = device.battery, battery <= RecorderLimits.lowBattery, !device.isCharging, !hasWarnedBattery {
             hasWarnedBattery = true
             play(.notification)
@@ -277,8 +372,57 @@ final class WatchModel {
         case .saving: state = .saving
         }
         let waiting = items.filter { $0.state == .sending }.reduce(0) { $0 + $1.totalFiles - $1.sentFiles }
-        link.send(WatchStatus(sessionID: session?.sessionID ?? "", state: state, sampleCount: progress.sampleCount,
-                              rateHz: phase == .recording ? progress.rateHz : 0, battery: device.battery ?? -1, queued: waiting))
+        link.send(.status(WatchStatus(sessionID: session?.sessionID ?? "", state: state, sampleCount: progress.sampleCount,
+                                      rateHz: phase == .recording ? progress.rateHz : 0, battery: device.battery ?? -1, queued: waiting,
+                                      wrist: DeviceStatus.wrist, problem: problem?.message ?? "")))
+    }
+
+    // MARK: - The iPhone's side
+
+    private func received(_ state: PhoneState, stored: Bool) async {
+        guard state.sentAt >= phone?.sentAt ?? 0 else { return }
+        phone = state
+        phoneHeardAt = stored ? min(Date(), Date(timeIntervalSince1970: state.sentAt)) : Date()
+        guard let session, state.session.sessionID == session.sessionID else { return }
+        if let press, press.isSettled(by: state.block) { self.press = nil }
+        updateCamera()
+        if !state.wantsRecording, phase == .recording { await stopForPhone() }
+    }
+
+    private func stopForPhone() async {
+        await stop()
+        if problem == nil { notice = "Đã dừng vì bạn bấm Stop trên iPhone." }
+    }
+
+    private func updateCamera() {
+        let new = session.flatMap { phone?.warning(sessionID: $0.sessionID, silence: Date().timeIntervalSince(phoneHeardAt)) }
+        guard new != cameraWarning else { return }
+        let old = cameraWarning
+        cameraWarning = new
+        guard phase == .recording else { return }
+        Log.note(.session, "iPhone camera: \(new.map { "\($0)" } ?? "films")")
+        switch new {
+        case .paused, .stopped: play(.failure)
+        case .silent: play(.notification)
+        case nil: if old != .silent { play(.success) }
+        }
+    }
+
+    /// The block to show, with a press the iPhone has not confirmed already applied.
+    var block: BlockCue? {
+        guard let phone, let session, phone.session.sessionID == session.sessionID, phone.wantsRecording, var cue = phone.block else { return nil }
+        if let press, press.blockID == cue.id { cue.isRunning = press.end == nil }
+        return cue
+    }
+
+    func pressBlock() {
+        guard phase == .recording, let session, let block, press?.end == nil else { return }
+        let now = Date().timeIntervalSince1970
+        // The iPhone keeps its own start when it already has one.
+        let new = BlockPress(sessionID: session.sessionID, blockID: block.id, begin: press?.begin ?? now, end: block.isRunning ? now : nil)
+        press = new
+        link.send(.block(new))
+        play(block.isRunning ? .stop : .start)
     }
 
     // MARK: - Stop
@@ -286,12 +430,26 @@ final class WatchModel {
     func stop() async { await stop(because: nil) }
 
     private func stop(because reason: RecorderProblem?) async {
-        guard phase == .recording, let pipeline else { return }
+        guard phase == .recording, let pipeline, let id = session?.sessionID else { return }
         phase = .saving
         problem = reason
+        Log.note(.session, "stop: \(reason.map { "\($0)" } ?? "Stop pressed")")
         await sensor.stop()
-        do { _ = try await pipeline.finish() } catch { problem = .saveFailed }
+        do {
+            _ = try await pipeline.finish()
+        } catch {
+            Log.fail(.writer, "close the recording", error)
+            problem = .saveFailed
+        }
         self.pipeline = nil
+        do {
+            if var state = try store.read(RecordingState.self, RecordingState.fileName, session: id) {
+                state.isOpen = false
+                try store.write(state, RecordingState.fileName, session: id)
+            }
+        } catch {
+            Log.fail(.writer, "note that the session is over", error)
+        }
         play(problem == nil ? .stop : .failure)
         // Last, because the app may be suspended as soon as the workout is over.
         await transfers.setRecording(nil)
@@ -300,6 +458,8 @@ final class WatchModel {
         await workout.stop()
         session = nil
         startedAt = nil
+        cameraWarning = nil
+        press = nil
         phase = .ready
         page = .sync
         await refreshItems()
@@ -314,7 +474,12 @@ final class WatchModel {
     }
 
     func delete(_ id: String) async {
-        do { try await transfers.delete(id) } catch { notice = "Chưa xoá được phiên này. Hãy thử lại." }
+        do {
+            try await transfers.delete(id)
+        } catch {
+            Log.fail(.transfer, "delete a session", error)
+            notice = "Chưa xoá được phiên này. Hãy thử lại."
+        }
         await refreshItems()
     }
 
@@ -334,13 +499,18 @@ final class WatchModel {
             await pumpTransfers()
         case .start(let info, let answer):
             answer(await start(from: info))
-        case .stop(let answer):
-            guard phase == .recording else {
-                answer(LinkReply(ok: false, reason: "Watch không đang ghi."))
+        case .stop(let id, let answer):
+            guard phase == .recording, session?.sessionID == id else {
+                answer(LinkReply(ok: false, reason: "Watch không đang ghi buổi này."))
                 return
             }
             answer(LinkReply(ok: true))
-            await stop()
+            await stopForPhone()
+        case .phone(let state, let stored):
+            await received(state, stored: stored)
+        case .resend(let id):
+            Log.note(.transfer, "the iPhone asks for the files again")
+            await sendAgain(id)
         case .acknowledged(let ack):
             await transfers.acknowledge(ack)
             await refreshItems()

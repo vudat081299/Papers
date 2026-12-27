@@ -18,15 +18,24 @@ struct RecordingPanel: View {
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Đã quay \(Format.spokenDuration(elapsed))")
-                    if elapsed < 60 { Card("Vỗ tay ba cái") { ClapRhythm() } }
+                    if let since = model.watchSince, context.date.timeIntervalSince(since) < 60 { Card("Vỗ tay ba cái") { ClapRhythm() } }
                 }
             }
             if case .warn(let text) = model.monitor.verdict { Notice(level: .warning, text: text) }
+            if model.isOnWrongWrist {
+                Notice(level: .warning, text: "Watch không ở tay cầm vợt. Đeo tay này app vẫn tìm ra phần lớn cú, nhưng không có tốc độ vung và không phân biệt được vô-lê.")
+            }
             if model.trialling != nil { TrialBlockCard(model: model) }
 
             Card {
-                WatchStatusLabel(link: model.app.link, sessionID: model.info?.sessionID)
-                if let reply = model.watchReply { Text(reply).font(.footnote).foregroundStyle(.secondary) }
+                if model.watch.hasRecording {
+                    WatchStatusLabel(link: model.app.link)
+                    if case .separate = model.watch {
+                        Text("Watch ghi thành phiên riêng. App sẽ ghép hai bản ghi sau.").font(.footnote).foregroundStyle(.secondary)
+                    }
+                } else {
+                    Label("Watch: xem cảnh báo trên hình", systemImage: "applewatch.slash").font(.subheadline)
+                }
                 Divider()
                 if let free = model.monitor.conditions.freeBytes {
                     row("Còn quay được", "khoảng " + Format.spokenDuration(CaptureSafety.minutesLeft(freeBytes: free) * 60), "internaldrive")
@@ -38,7 +47,7 @@ struct RecordingPanel: View {
             }
 
             Card {
-                Button("Hiệu chuẩn lại", systemImage: "viewfinder", action: onCalibrate).frame(minHeight: Theme.minTouch)
+                Button("Đánh dấu lại vạch sân", systemImage: "viewfinder", action: onCalibrate).frame(minHeight: Theme.minTouch)
                 Text("Dùng khi máy bị xê dịch hoặc vạch xanh lệch khỏi vạch thật.").font(.footnote).foregroundStyle(.secondary)
                 Button("Tắt màn hình cho đỡ nóng", systemImage: "moon", action: onDim).frame(minHeight: Theme.minTouch)
             }
@@ -55,6 +64,47 @@ struct RecordingPanel: View {
         }
         .font(.subheadline)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// What the player must not miss. Lies over the picture, so no scrolling can hide it.
+@MainActor
+struct RecordingAlerts: View {
+    let model: CaptureModel
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if let pause = model.pause {
+                box(.red, "video.slash.fill", "CAMERA ĐANG DỪNG", "Lý do: \(pause.reason). \(pause.advice)")
+            }
+            switch model.watch {
+            case .notRecording(let text):
+                box(.red, "applewatch.slash", model.watchHasRecorded ? "WATCH ĐÃ NGỪNG GHI" : "WATCH CHƯA GHI",
+                    text + " Không có Watch thì buổi này không có số liệu cú đánh.", retries: true)
+            case .lost:
+                box(.orange, "applewatch.slash", "MẤT LIÊN LẠC VỚI WATCH",
+                    "Không biết Watch còn ghi không. Xem màn hình Watch, hoặc lại gần iPhone để kiểm tra.")
+            case .recording, .separate: EmptyView()
+            }
+        }
+    }
+
+    private func box(_ color: Color, _ symbol: String, _ title: String, _ text: String, retries: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(title, systemImage: symbol).font(.title3.bold())
+            Text(text).font(.subheadline)
+            if retries {
+                Button(model.isCallingWatch ? "Đang gọi Watch…" : "Thử lại") { Task { await model.retryWatch() } }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.white)
+                    .foregroundStyle(.red)
+                    .disabled(model.isCallingWatch)
+            }
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(color, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -76,6 +126,7 @@ struct TrialBlockCard: View {
                 }
             }
             .disabled(!model.isRecording)
+            Text("Bấm được cả trên Watch.").font(.footnote).foregroundStyle(.secondary)
         }
     }
 }

@@ -5,6 +5,9 @@ extension StrokeKind {
     /// Kinds a player can choose when correcting a stroke.
     static let playable: [StrokeKind] = [.forehand, .backhand, .forehandVolley, .backhandVolley, .overhead]
 
+    /// Said once, where the kinds are listed.
+    static let note = "Giao bóng và cú đập chung một loại. Cú cắt được gọi là thuận tay, trái tay hoặc vô-lê; app hay lẫn cú cắt với vô-lê."
+
     var title: String {
         switch self {
         case .forehand: return "Thuận tay"

@@ -253,9 +253,16 @@ final class StorageTests: XCTestCase {
     func testMessagesRoundTrip() throws {
         let info = SessionInfo(sessionID: id, playerID: "p1", racketHand: .right, watchWrist: .left, watchModel: "Watch7,5")
         let messages: [LinkMessage] = [
-            .start(info), .stop,
+            .start(info), .stop(sessionID: id), .resend(sessionID: id),
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 99.5, battery: 0.5, queued: 2)),
-            .ack(SyncAck(sessionID: id, sampleCount: 5, manifestCRC32: .max))
+            .status(WatchStatus(sessionID: "", state: .failed, sampleCount: 0, rateHz: 0, battery: -1, queued: 0, wrist: .left, problem: "p")),
+            .ack(SyncAck(sessionID: id, sampleCount: 5, manifestCRC32: .max)),
+            .phone(PhoneState(session: info, sentAt: 1_790_000_000.25)),
+            .phone(PhoneState(session: info, wantsRecording: false, camera: .paused, reason: "có cuộc gọi",
+                              block: BlockCue(id: "b-1", number: 1, total: 26, title: "Cách mới", way: "dừng", strokes: 10, isRunning: true),
+                              sentAt: 5)),
+            .block(BlockPress(sessionID: id, blockID: "b-1", begin: 5.5)),
+            .block(BlockPress(sessionID: id, blockID: "b-1", begin: 5.5, end: 60))
         ]
         for message in messages {
             XCTAssertEqual(LinkMessage(dictionary: message.dictionary), message)
@@ -265,6 +272,7 @@ final class StorageTests: XCTestCase {
             let back = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
             XCTAssertEqual(LinkMessage(dictionary: back), message)
         }
+        XCTAssertNil(LinkMessage(dictionary: ["type": "stop"]), "a Stop without a session could end the wrong one")
         let metadata = TransferMetadata(kind: .chunk, sessionID: id, index: 3, crc32: .max, count: 6000, session: info)
         XCTAssertEqual(TransferMetadata(dictionary: metadata.dictionary), metadata)
         XCTAssertEqual(LinkReply(dictionary: LinkReply(ok: false, reason: "r").dictionary), LinkReply(ok: false, reason: "r"))

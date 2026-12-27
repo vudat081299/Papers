@@ -8,7 +8,8 @@ struct MissAnswer: Equatable, Sendable {
     var isConclusive: Bool
 
     init(_ sessions: [SessionRows]) {
-        self.init(MissAnalysis.run(sessions.flatMap(\.rows)), unverified: sessions.filter { $0.isUnverified && $0.countsForMisses }.count)
+        let report = MissAnalysis.run(sessions.flatMap(\.rows))
+        self.init(report, unverified: SessionRows.unverified(sessions, used: report.sessions))
     }
 
     init(_ report: MissReport, unverified: Int) {
@@ -20,7 +21,7 @@ struct MissAnswer: Equatable, Sendable {
             detail = "Bạn ghi “Không rõ” cho \(report.unsureCount) trên \(report.recordedCount) cú thuận tay. Trên \(Format.percent(TennisConfig.missMaxUnsure)) thì kết quả dễ lệch, nên app không kết luận."
         case .notEnough:
             headline = "Chưa rõ"
-            detail = "Mới có \(size). Cần ít nhất \(TennisConfig.missMinTotal) cú, mỗi nhóm từ \(TennisConfig.missMinGroup) cú, và có cả cú vào lẫn cú hỏng."
+            detail = "Mới có \(size). Mỗi nhóm cần từ \(TennisConfig.missMinGroup) cú, và phải có cả cú vào lẫn cú hỏng."
         case .noDifferenceSeen:
             headline = "Chưa thấy khác biệt"
             detail = "Tính trên \(size), chưa thấy lúc chạy hỏng nhiều hay ít hơn lúc đứng. Có thể có khác biệt nhỏ mà chừng này cú chưa thấy được."
@@ -31,24 +32,34 @@ struct MissAnswer: Equatable, Sendable {
             } else {
                 detail = "Tính trên \(size)."
             }
+            // The player must not read a cause into it: whoever runs is usually also given the harder ball.
+            detail += " App chỉ thấy hai điều này đi cùng nhau, chưa biết cái nào gây ra: bóng làm bạn phải chạy thường cũng khó đánh hơn."
         }
         if report.droppedSessions > 0 {
             detail += " Bỏ \(report.droppedSessions) buổi chỉ có cú lúc chạy hoặc chỉ có cú lúc đứng, vì ở đó không so được."
         }
+        let clear = report.recordedCount - report.unsureCount
+        if report.withoutPosition > 0, clear > 0 {
+            detail += " \(report.withoutPosition) trên \(clear) cú thuận tay rõ kết quả (\(Format.percent(Double(report.withoutPosition) / Double(clear)))) không dùng được vì không thấy bạn trong hình."
+        }
+        detail += SessionRows.nextLookNote(report.nextLook, available: report.available)
         detail += SessionRows.unverifiedNote(unverified)
     }
 }
 
-/// BQ8: one suggestion, only from a clear answer.
+/// BQ8: one suggestion, only from a clear answer. It promises nothing: the app has seen a link, not tried a cure.
 struct PracticeSuggestion: Equatable, Sendable {
     var title: String
     var detail: String
 
     init?(_ report: MissReport) {
-        guard report.verdict == .moreMisses, let saved = report.saved else { return nil }
-        title = "Tập dừng lại trước khi đánh"
-        detail = "Cộng lại trên \(report.runningCount) cú thuận tay lúc đang chạy, nếu bạn đứng lại rồi mới đánh thì ước tính bớt được khoảng \(Format.number(saved)) cú hỏng. Hãy thử xen kẽ cách cũ và cách mới để biết có tác dụng không."
+        guard report.verdict == .moreMisses else { return nil }
+        title = "Đến sớm, bước nhỏ, giữ thăng bằng"
+        detail = "Bắt đầu di chuyển sớm hơn, thêm vài bước nhỏ để chỉnh chỗ đứng, và giữ thăng bằng cho tới khi đánh xong. Không phải đứng yên rồi mới đánh. Đây là gợi ý để thử: app thấy bạn hỏng nhiều hơn trên \(report.runningCount) cú lúc đang chạy, nhưng chưa biết cách này có giúp bạn không."
     }
+
+    static let oldWay = "Đánh như thường lệ"
+    static let newWay = "Đến sớm, bước nhỏ chỉnh chỗ đứng, giữ thăng bằng khi đánh"
 }
 
 /// BQ5. The library picks the drill with the most usable sessions: another drill late in a session would look like tiredness.
@@ -59,11 +70,8 @@ struct FatigueAnswer: Equatable, Sendable {
 
     init(_ sessions: [SessionRows]) {
         let report = MissAnalysis.fatigue(sessions: sessions.map { (info: $0.info, rows: $0.rows) })
-        let used = sessions.filter { session in
-            session.isUnverified && session.countsForMisses
-                && session.info.drill?.trimmingCharacters(in: .whitespacesAndNewlines) == report.drill
-        }
-        self.init(report, unverified: report.drill == nil ? 0 : used.count)
+        let same = report.drill == nil ? [] : sessions.filter { $0.drill == report.drill }
+        self.init(report, unverified: SessionRows.unverified(same, used: report.sessions))
     }
 
     init(_ report: FatigueReport, unverified: Int) {
@@ -89,8 +97,9 @@ struct FatigueAnswer: Equatable, Sendable {
             detail = "Bạn ghi “Không rõ” cho hơn \(Format.percent(TennisConfig.missMaxUnsure)) số cú thuận tay của bài “\(drill)”, nên app không kết luận. Hiện có \(size) dùng được."
         case .notEnough:
             headline = "Chưa rõ"
-            detail = "Mới có \(size) dùng được. Cần ít nhất \(TennisConfig.fatigueMinSessions) buổi cùng bài và \(TennisConfig.missMinTotal) cú, có cả lúc chạy lẫn lúc đứng."
+            detail = "Mới có \(size) dùng được. Cần ít nhất \(TennisConfig.fatigueMinSessions) buổi cùng bài, có cả lúc chạy lẫn lúc đứng."
         }
+        detail += SessionRows.nextLookNote(report.nextLook, available: report.available)
         detail += SessionRows.unverifiedNote(unverified)
     }
 }

@@ -51,6 +51,8 @@ final class AppModel {
             Task { @MainActor in await self?.handle(event) }
         }
         self.inbox = inbox
+        // Files on their way to a session folder; the Watch keeps its own copy until they have arrived.
+        SessionRepository.excludeFromBackup(support.appendingPathComponent("Inbox", isDirectory: true))
         link.activate(inbox: inbox)
         trials = await trialStore.load()
         await closeInterruptedRecordings()
@@ -68,7 +70,7 @@ final class AppModel {
         }
     }
 
-    /// Rows of every session, for answers that need more than one.
+    /// Rows of every session, oldest first, for answers that need more than one.
     func allRows() async -> [SessionRows] { await Self.rows(repository) }
 
     func delete(_ id: String) async {
@@ -123,6 +125,7 @@ final class AppModel {
 
     /// After a recording ends: join with the session the Watch started alone, if it has already arrived.
     func recordingFinished(_ id: String) async -> String {
+        repository.excludeVideoFromBackup(id)
         await reload()
         if let watchID = await repository.work(id).watchSessionID, sessions?.contains(where: { $0.id == watchID && !$0.hasVideo }) == true,
            await merge(video: id, intoWatch: watchID) {
@@ -157,9 +160,9 @@ final class AppModel {
             }
             await analysis.refresh(ack.sessionID)
         case .storageFull:
-            error = "iPhone hết bộ nhớ nên chưa nhận được dữ liệu từ Watch. Hãy xoá bớt rồi mở lại app. Dữ liệu vẫn còn trong Watch."
+            error = "iPhone hết bộ nhớ nên chưa nhận được dữ liệu từ Watch. Hãy xoá bớt buổi cũ; app sẽ tự xin Watch gửi lại. Dữ liệu vẫn còn trong Watch."
         case .damaged:
-            error = "Một phần dữ liệu từ Watch bị lỗi trên đường truyền. Hãy bấm Send again trên Watch."
+            error = "Một phần dữ liệu từ Watch bị lỗi trên đường truyền. Hãy bấm Gửi lại trên Watch."
         }
     }
 
@@ -195,6 +198,6 @@ final class AppModel {
             guard let bundle = try? await repository.bundle(info.sessionID), bundle.strokes != nil else { continue }
             result.append(SessionRows(bundle))
         }
-        return result
+        return result.sorted { ($0.info.startedAt, $0.info.sessionID) < ($1.info.startedAt, $1.info.sessionID) }
     }
 }

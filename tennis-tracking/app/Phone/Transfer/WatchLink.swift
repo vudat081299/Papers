@@ -14,7 +14,10 @@ final class WatchLink {
     private(set) var availability: Availability = .unreachable
     private(set) var status: WatchStatus?
     private(set) var statusDate: Date?
+    /// The player pressed a block button on the Watch.
+    @ObservationIgnored var onBlock: ((BlockPress) -> Void)?
     @ObservationIgnored private var bridge: Bridge?
+    @ObservationIgnored private var upkeep: Task<Void, Never>?
 
     /// Status messages come every three seconds; three missed ones mean it is out of date.
     func isFresh(now: Date = Date()) -> Bool {
@@ -30,14 +33,42 @@ final class WatchLink {
                 self?.status = status
                 self?.statusDate = Date()
             }
+        } onBlock: { [weak self] press in
+            Task { @MainActor in self?.onBlock?(press) }
         }
         self.bridge = bridge
         WCSession.default.delegate = bridge
         WCSession.default.activate()
+        // Files that could not be stored are fetched again without the player having to do anything.
+        upkeep = Task {
+            while !Task.isCancelled {
+                if WCSession.default.activationState == .activated {
+                    for id in await inbox.takeRequests() {
+                        Log.note(.transfer, "asking the Watch for \(id) again")
+                        WCSession.default.transferUserInfo(LinkMessage.resend(sessionID: id).dictionary)
+                    }
+                }
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
     }
 
     func start(_ info: SessionInfo) async -> LinkReply { await ask(.start(info)) }
-    func stop() async -> LinkReply { await ask(.stop) }
+    func stop(_ sessionID: String) async -> LinkReply { await ask(.stop(sessionID: sessionID)) }
+
+    /// `stored`: also leave it with the system, which hands it over when the Watch app opens or comes back in reach.
+    func push(_ state: PhoneState, stored: Bool) {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
+        let message = LinkMessage.phone(state).dictionary
+        if stored {
+            do {
+                try WCSession.default.updateApplicationContext(message)
+            } catch {
+                Log.fail(.watch, "leave the state for the Watch", error)
+            }
+        }
+        if availability == .reachable { WCSession.default.sendMessage(message, replyHandler: nil, errorHandler: nil) }
+    }
 
     /// Queued by the system: it reaches the Watch even if that app is closed now.
     nonisolated static func acknowledge(_ ack: SyncAck) {
@@ -67,7 +98,8 @@ final class WatchLink {
         return await withCheckedContinuation { continuation in
             WCSession.default.sendMessage(message.dictionary) { reply in
                 continuation.resume(returning: LinkReply(dictionary: reply) ?? LinkReply(ok: false, reason: "Watch trả lời không đọc được."))
-            } errorHandler: { _ in
+            } errorHandler: { error in
+                Log.fail(.watch, "message to the Watch", error)
                 continuation.resume(returning: LinkReply(ok: false, reason: "Watch không trả lời. Hãy mở app trên Watch rồi thử lại."))
             }
         }
@@ -78,12 +110,14 @@ final class WatchLink {
         private let inbox: TransferInbox
         private let onAvailability: @Sendable (Availability) -> Void
         private let onStatus: @Sendable (WatchStatus) -> Void
+        private let onBlock: @Sendable (BlockPress) -> Void
 
         init(inbox: TransferInbox, onAvailability: @escaping @Sendable (Availability) -> Void,
-             onStatus: @escaping @Sendable (WatchStatus) -> Void) {
+             onStatus: @escaping @Sendable (WatchStatus) -> Void, onBlock: @escaping @Sendable (BlockPress) -> Void) {
             self.inbox = inbox
             self.onAvailability = onAvailability
             self.onStatus = onStatus
+            self.onBlock = onBlock
         }
 
         private func report(_ session: WCSession) {
@@ -94,6 +128,7 @@ final class WatchLink {
         }
 
         func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+            if let error { Log.fail(.transfer, "activate WatchConnectivity", error) }
             report(session)
             WatchLink.sendWaitingAcks()
             let inbox = inbox
@@ -118,7 +153,11 @@ final class WatchLink {
         }
 
         private func receive(_ message: [String: Any]) {
-            if case .status(let status) = LinkMessage(dictionary: message) { onStatus(status) }
+            switch LinkMessage(dictionary: message) {
+            case .status(let status): onStatus(status)
+            case .block(let press): onBlock(press)
+            default: break
+            }
         }
 
         func session(_ session: WCSession, didReceive file: WCSessionFile) {

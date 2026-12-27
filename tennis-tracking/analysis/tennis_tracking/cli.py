@@ -29,7 +29,7 @@ def cmd_fixtures(a):
 def cmd_synth(a):
     from . import synth
 
-    settings = synth.Settings(strokes=a.strokes, trial_effect=a.trial_effect, gap_at=a.gap_at)
+    settings = synth.Settings(strokes=a.strokes, trial_effect=a.trial_effect, gap_at=a.gap_at, video_fps=a.video_fps)
     for truth in synth.make_many(a.out, a.players, a.sessions, a.seed, settings):
         print(f"{truth['folder']}  {len(truth['strokes'])} strokes (synthetic)")
 
@@ -38,8 +38,12 @@ def cmd_analyse(a):
     from . import pipeline
 
     predict, info = _load_model(a.model) if a.model else (None, {"classes": config.MODEL_CLASSES, "version": None})
+    other = None
+    if a.other_wrist_model:
+        ask, about = _load_model(a.other_wrist_model)
+        other = (ask, about["version"])
     for s in formats.find_sessions(a.sessions):
-        rows = pipeline.analyse(s, predict, info["classes"], info["version"], a.redo_sync)
+        rows = pipeline.analyse(s, predict, info["classes"], info["version"], a.redo_sync, other)
         print(f"{s.id}: {len(rows)} shots, clock {(s.sync() or {'status': 'not matched'})['status']}")
 
 
@@ -124,6 +128,14 @@ def cmd_train(a):
     print(f"{a.out}/model.pt  {m['model_version']}, {m['parameters']:,} parameters")
 
 
+def cmd_train_other_wrist(a):
+    from . import silent_impact, train_scan
+
+    m = train_scan.run(*(silent_impact.read_array(p) for p in a.silent_impact), a.out, a.epochs, a.seed)
+    _print_chain(m["evaluation"]["end_to_end"])
+    print(f"{a.out}/model.pt  {m['model_version']}, {m['parameters']:,} parameters")
+
+
 def _print_chain(e: dict) -> None:
     show = lambda v: "   -" if v is None else f"{v:.2f}"  # noqa: E731
     print(f"whole recordings: {e['sessions']} sessions, {e['seconds'] / 60:.0f} minutes, {e['labels']} strokes; "
@@ -159,6 +171,13 @@ def cmd_export(a):
     print(f"{r['path']}  {r['model_version']}; traced vs original {r['trace_difference']:.2g}, Core ML vs PyTorch {core} ({r['windows']} windows)")
 
 
+def cmd_reference(a):
+    from . import export, model
+
+    export.reference({"StrokeClassifier": model.load(a.model), "StrokeClassifierOtherWrist": model.load(a.other_wrist_model)}, a.out)
+    print(a.out)
+
+
 def parser() -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(prog="tennis_tracking", description=__doc__)
     sub = top.add_subparsers(dest="command", required=True)
@@ -178,11 +197,13 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--trial-effect", type=float, help="adds old/new blocks; change of the miss logit with the new way")
     p.add_argument("--gap-at", type=float, help="drop 0.4 s of samples this many seconds after the start")
+    p.add_argument("--video-fps", type=int, default=60)
     p = add("recover", cmd_recover, "close chunks left open by a crash and rebuild the manifest")
     p.add_argument("sessions", nargs="+")
     p = add("analyse", cmd_analyse, "write strokes.json, sync.json and shots.csv")
     p.add_argument("sessions", nargs="+")
     p.add_argument("--model", help="model.pt; without it every stroke is unknown until labelled")
+    p.add_argument("--other-wrist-model", help="model.pt for sessions with the Watch on the wrist without the racket")
     p.add_argument("--redo-sync", action="store_true", help="replace an existing sync.json")
     p = add("report", cmd_report, "answer BQ1-BQ8 in Vietnamese")
     p.add_argument("sessions", nargs="+")
@@ -208,12 +229,21 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--personalise", action="store_true")
     p.add_argument("--sessions", nargs="+", help="continuous recordings for the end-to-end score")
     p.add_argument("--silent-impact-sessions", metavar="SESSIONS", help="the same score on the Silent Impact sessions")
+    p = add("train-other-wrist", cmd_train_other_wrist, "the model for a watch on the wrist without the racket")
+    p.add_argument("--silent-impact", nargs=2, required=True, metavar=("CLIPS", "SESSIONS"), help="the two arrays of the other arm, .pkl or .npy")
+    p.add_argument("--out", required=True)
+    p.add_argument("--epochs", type=int, default=8)
+    p.add_argument("--seed", type=int, default=0)
     p = add("evaluate", cmd_evaluate, "end-to-end score of a saved model on recordings")
     p.add_argument("--model", required=True)
     p.add_argument("sessions", nargs="+")
     p = add("export", cmd_export, "write the Core ML package")
     p.add_argument("--model", required=True)
     p.add_argument("--out", required=True)
+    p = add("reference", cmd_reference, "write what the shipped models must answer, for the test in the app")
+    p.add_argument("--model", required=True)
+    p.add_argument("--other-wrist-model", required=True)
+    p.add_argument("--out", type=Path, default=FIXTURES / "model.json")
     return top
 
 

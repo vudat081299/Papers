@@ -99,12 +99,13 @@ struct StrokeDetailView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.kind.title).font(.headline)
                     Text(source(item)).font(.footnote).foregroundStyle(.secondary)
+                    if item.isMarked { Label("Bạn đã đánh dấu", systemImage: "flag.fill").font(.footnote).foregroundStyle(.orange) }
                 }
                 Spacer()
                 Menu("Sửa") {
                     ForEach(StrokeKind.playable, id: \.self) { kind in
                         Button(kind.title, systemImage: kind == item.kind ? "checkmark" : kind.symbol) {
-                            Task { await model.setKind(kind, for: item) }
+                            Task { await model.setKind(kind, for: [item]) }
                         }
                     }
                 }
@@ -119,7 +120,9 @@ struct StrokeDetailView: View {
         Card("Chi tiết") {
             row("Thời điểm", "phút \(Format.clock(item.minute * 60))")
             row("Chỗ đứng", item.depth.map(Format.depth) ?? "Không thấy trong hình")
-            row("Tốc độ chạy trước cú", item.runMPS.map { Format.number($0, digits: 1) + " m/s" } ?? "Chưa rõ")
+            // Knowing it beforehand would colour the judgement of a doubtful ball.
+            row("Tốc độ chạy trước cú", item.outcome == nil ? "Hiện sau khi ghi kết quả"
+                : item.runMPS.map { Format.number($0, digits: 1) + " m/s" } ?? "Chưa rõ")
         }
     }
 
@@ -131,7 +134,7 @@ struct StrokeDetailView: View {
         if item.isAdded { return "Bạn đã thêm cú này" }
         if item.isCorrected { return "Bạn đã sửa" }
         if item.kind == .unknown { return "App chưa chắc, bạn chọn giúp" }
-        return "App nhận, chắc \(Format.percent(item.confidence))"
+        return "App đoán. Sai thì bấm Sửa."
     }
 
     // MARK: Playback

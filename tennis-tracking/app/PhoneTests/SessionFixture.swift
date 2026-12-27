@@ -30,11 +30,15 @@ struct SessionFixture {
 
     static func temporary() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString) }
 
+    /// Free space of the made-up phone; a test can take it away.
+    final class Disk: @unchecked Sendable { var freeBytes: Int64? = 10_000_000_000 }
+    let disk = Disk()
+
     init(claps: Bool = true) throws {
         let repository = SessionRepository(sessions: Self.temporary(), work: Self.temporary())
-        let events = events
+        let (events, disk) = (events, disk)
         self.repository = repository
-        inbox = TransferInbox(folder: Self.temporary(), repository: repository) { id in
+        inbox = TransferInbox(folder: Self.temporary(), repository: repository, freeBytes: { disk.freeBytes }) { id in
             SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right)
         } onEvent: { events.add($0) }
 
@@ -53,21 +57,23 @@ struct SessionFixture {
         manifest = try writer.finish()
     }
 
-    func send(chunks: [Int]? = nil, manifest sendsManifest: Bool = true) async throws {
+    /// `session`: what the Watch says about the session along with every file.
+    func send(chunks: [Int]? = nil, manifest sendsManifest: Bool = true, session: SessionInfo? = nil) async throws {
         for chunk in manifest.chunks where chunks?.contains(chunk.index) ?? true {
-            try give(SessionStore.File.chunk(chunk.index), .chunk, index: chunk.index, crc32: chunk.crc32, count: chunk.count)
+            try give(SessionStore.File.chunk(chunk.index), .chunk, index: chunk.index, crc32: chunk.crc32, count: chunk.count, session: session)
         }
         if sendsManifest {
             let data = try Data(contentsOf: watchFolder.appendingPathComponent(SessionStore.File.manifest))
-            try give(SessionStore.File.manifest, .manifest, index: manifest.chunks.count, crc32: CRC32.checksum(data), count: manifest.sampleCount)
+            try give(SessionStore.File.manifest, .manifest, index: manifest.chunks.count, crc32: CRC32.checksum(data), count: manifest.sampleCount, session: session)
         }
         await inbox.drain()
     }
 
-    private func give(_ name: String, _ kind: TransferMetadata.Kind, index: Int, crc32: UInt32, count: Int) throws {
+    private func give(_ name: String, _ kind: TransferMetadata.Kind, index: Int, crc32: UInt32, count: Int, session: SessionInfo?) throws {
         let copy = Self.temporary()
         try FileManager.default.copyItem(at: watchFolder.appendingPathComponent(name), to: copy)
-        try inbox.accept(file: copy, metadata: TransferMetadata(kind: kind, sessionID: id, index: index, crc32: crc32, count: count))
+        try inbox.accept(file: copy, metadata: TransferMetadata(kind: kind, sessionID: id, index: index, crc32: crc32, count: count,
+                                                               session: session))
     }
 
     func addVideo(to session: String? = nil, calibrated: Bool = true) async throws {

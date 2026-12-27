@@ -1,0 +1,84 @@
+import Foundation
+import TennisCore
+import XCTest
+#if canImport(PhoneLogic)
+@testable import PhoneLogic
+#else
+@testable import TennisTracking
+#endif
+
+final class CaptureTests: XCTestCase {
+    private func status(_ state: WatchState, _ id: String = "", problem: String = "") -> WatchStatus {
+        WatchStatus(sessionID: id, state: state, sampleCount: 0, rateHz: 0, battery: 1, queued: 0, problem: problem)
+    }
+
+    private func judge(_ status: WatchStatus?, fresh: Bool = true, _ availability: WatchLink.Availability = .reachable,
+                       problem: String? = nil) -> WatchVerdict {
+        .judge(status: status, isFresh: fresh, availability: availability, sessionID: "a", problem: problem)
+    }
+
+    func testTheWatchCountsAsRecordingOnlyWhenItSaysSo() {
+        XCTAssertEqual(judge(status(.recording, "a")), .recording)
+        XCTAssertEqual(judge(status(.recording, "b")), .separate("b"))
+        XCTAssertEqual(judge(status(.recording, "a"), fresh: false, .unreachable), .lost)
+        XCTAssertEqual(judge(status(.failed, problem: "Pin dưới 10%.")), .notRecording("Pin dưới 10%."))
+        XCTAssertEqual(judge(nil, problem: "không mở được"), .notRecording("không mở được"))
+        let silent: [WatchVerdict] = [judge(nil), judge(nil, .unreachable), judge(nil, .notPaired), judge(nil, .appMissing), judge(nil, .unsupported),
+                                      judge(status(.ready)), judge(status(.ready), fresh: false), judge(status(.starting)), judge(status(.saving))]
+        for verdict in silent {
+            guard case .notRecording(let text) = verdict else { return XCTFail("\(verdict)") }
+            XCTAssertFalse(text.isEmpty)
+            XCTAssertFalse(verdict.hasRecording)
+        }
+    }
+
+    func testHeatPausesAndNeedsTimeToCool() {
+        XCTAssertEqual(CaptureSafety.evaluate(CaptureConditions(heat: .critical)), .pause(.heat))
+        XCTAssertFalse(CameraPause.canResumeAfterHeat(CaptureConditions(heat: .critical), pausedFor: 600))
+        XCTAssertFalse(CameraPause.canResumeAfterHeat(CaptureConditions(heat: .hot), pausedFor: 10))
+        XCTAssertTrue(CameraPause.canResumeAfterHeat(CaptureConditions(heat: .hot), pausedFor: 61))
+        XCTAssertTrue(CameraPause.background.closesFile)
+        XCTAssertFalse(CameraPause.call.closesFile)
+        XCTAssertFalse(CameraPause.heat.reason.contains("cuộc gọi"))
+    }
+
+    func testFilmGoesOnInNewFilesAndTheLongestBecomesTheMainOne() throws {
+        let folder = SessionFixture.temporary()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        func film(_ name: String, from start: Double, frames: Int) throws {
+            let part = try XCTUnwrap(VideoParts.next(in: folder))
+            try Data(name.utf8).write(to: VideoParts.video(part, in: folder))
+            try FrameTimes.encode((0..<frames).map { start + Double($0) / 60 }).write(to: VideoParts.frames(part, in: folder))
+        }
+        try film("first", from: 100, frames: 600)
+        try VideoParts.promoteLongest(in: folder)
+        try film("second", from: 200, frames: 6000)
+        try film("third", from: 400, frames: 60)
+        XCTAssertEqual(VideoParts.existing(in: folder), [1, 2, 3])
+        XCTAssertEqual(VideoParts.next(in: folder), 4)
+
+        // The first file was cut off after eight seconds.
+        try VideoParts.trim(1, in: folder, toSeconds: 8)
+        XCTAssertEqual(VideoParts.times(1, in: folder).count, 480)
+
+        try VideoParts.promoteLongest(in: folder)
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(SessionStore.File.video)), Data("second".utf8))
+        XCTAssertEqual(VideoParts.times(1, in: folder).first, 200)
+        XCTAssertEqual(VideoParts.times(1, in: folder).count, 6000)
+        XCTAssertEqual(VideoParts.times(2, in: folder).count, 480)
+        XCTAssertEqual(VideoParts.existing(in: folder), [1, 2, 3])
+        XCTAssertEqual(Set(VideoParts.extraFiles(in: folder)), ["video-2.mov", "frames-2.tfrm", "video-3.mov", "frames-3.tfrm"])
+    }
+
+    func testAnUnreadableFirstFileGivesWay() throws {
+        let folder = SessionFixture.temporary()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for part in [1, 2] {
+            try Data([UInt8(part)]).write(to: VideoParts.video(part, in: folder))
+            try FrameTimes.encode((0..<100).map(Double.init)).write(to: VideoParts.frames(part, in: folder))
+        }
+        try VideoParts.trim(1, in: folder, toSeconds: 0)
+        try VideoParts.promoteLongest(in: folder)
+        XCTAssertEqual(try Data(contentsOf: VideoParts.video(1, in: folder)), Data([2]))
+    }
+}

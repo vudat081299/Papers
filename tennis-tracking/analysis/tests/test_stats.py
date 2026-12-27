@@ -225,17 +225,35 @@ def test_trial_plan_is_balanced_and_repeatable():
     assert plan == stats.trial_plan(13, 5) != stats.trial_plan(13, 6)
 
 
+def test_answers_change_only_at_milestones():
+    """Looking after every session, one player in five would see an effect that is not there."""
+    rng = np.random.default_rng(11)
+    rows = miss_rows(rng, 2400, sessions=20)
+    ids = list(dict.fromkeys(r.session_id for r in rows))
+    seen = []
+    for k in range(1, 21):
+        r = stats.miss_analysis([x for x in rows if x.session_id in ids[:k]])
+        seen.append((r["n"], r["coefficient"], r["next_look"]))
+    looks = {(n, c) for n, c, _ in seen if c is not None}
+    assert len(looks) == 3 and {g for _, c, g in seen if c is not None} == {480, 960, 1920}
+    assert all(240 * 2**i <= n < 240 * 2**i + 120 for i, (n, _) in enumerate(sorted(looks)))
+    first = next(r for r in seen if r[1] is not None)
+    assert seen[0] == (len([1 for x in stats._miss_rows(rows) if x.session_id == ids[0]]), None, 240) and first[0] >= 240
+    lost = [row(run_mps=None, depth_m=None), row(outcome="unsure", run_mps=None), row(outcome=None, run_mps=None)]
+    assert stats.miss_analysis(lost)["without_position"] == 1
+
+
 def test_unusual_day():
-    history = [0.60, 0.65, 0.70, 0.62, 0.68]
-    assert stats.unusual(0.3, 0.01, history[:4])["verdict"] == "not_enough"
+    history = [0.60, 0.65, 0.70, 0.62, 0.68] * 2
+    assert stats.unusual(0.3, 0.01, history[:9])["verdict"] == "not_enough"
     r = stats.unusual(0.66, 0.01, history)
     assert r["verdict"] == "usual" and r["high"] == pytest.approx(0.65 + 3 * 1.4826 * 0.03)
     assert stats.unusual(0.66, 0.2, history)["high"] == pytest.approx(0.65 + 0.4)
     assert stats.unusual(0.3, 0.01, history)["verdict"] == "low" and stats.unusual(0.9, 0.01, history)["verdict"] == "high"
-    assert stats.unusual(0.72, stats.rate_noise([0.7] * 5, 50, 250), [0.7] * 5)["verdict"] == "usual"  # no spread at all
+    assert stats.unusual(0.72, stats.rate_noise([0.7] * 10, 50, 500), [0.7] * 10)["verdict"] == "usual"  # no spread at all
 
 
-@pytest.mark.parametrize("n,sessions", [(30, 5), (60, 5), (60, 10)])
+@pytest.mark.parametrize("n,sessions", [(30, 10), (60, 10), (60, 20)])
 def test_unusual_false_alarms(n, sessions):
     rng = np.random.default_rng(0)
     flagged = 0

@@ -8,7 +8,7 @@ import uuid
 import numpy as np
 import pandas as pd
 
-from . import config, detect, formats, media, shots, sync, window
+from . import config, detect, formats, media, scan, shots, sync, window
 from .formats import Session
 
 CLOCK_RANK = {"failed": 0, "unverified": 1, "ok": 2}
@@ -53,11 +53,22 @@ def to_video(clock: dict | None, t: float) -> float | None:
     return clock["a"] * t + clock["b"] if clock and clock["status"] != "failed" else None
 
 
-def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predict=None, classes=config.MODEL_CLASSES, model_version=None) -> dict:
-    """`predict` maps n x 6 x 90 windows to probabilities. Without it a stroke that was already
-    there keeps its kind, and a new one is unknown."""
+def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predict=None, classes=config.MODEL_CLASSES, model_version=None, other=None) -> dict:
+    """`predict` maps n x 6 x 90 windows to probabilities. `other` = (predict, version) of the model for the
+    wrist without the racket, which also finds the strokes itself. Without a model for the wrist of
+    this session a stroke that was already there keeps its kind, and a new one is unknown."""
     t, dps = motion["t"], detect.gyro_dps(motion["gyro"])
-    times = t[detect.stroke_peaks(t, dps)]
+    worn = session.info["watch_wrist"] == session.info["racket_hand"]
+    if not worn:
+        predict, model_version = other or (None, None)
+    force, gyro = window.channels(motion, session.info["racket_hand"])
+    scanned = None if worn or predict is None else scan.scan(t, force, gyro, predict)
+    if scanned is not None:
+        times = np.array([s[0] for s in scanned])
+    elif not worn and session.strokes():  # the app may have found them with its own model
+        times = np.array([s["t_watch"] for s in session.strokes()["strokes"]])
+    else:
+        times = t[detect.stroke_peaks(t, dps)]
     ids = _event_ids(session, times)
     kinds = [("unknown", 0.0)] * len(times)
     if predict is None:
@@ -65,12 +76,11 @@ def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predi
         before = {s["event_id"]: (s["kind"], s["confidence"]) for s in stored.get("strokes", [])}
         kinds = [before.get(e, k) for e, k in zip(ids, kinds)]
         model_version = stored.get("model_version")
+    elif scanned is not None:
+        kinds = [s[1:] for s in scanned]
     else:
-        force, gyro = window.channels(motion, session.info["racket_hand"])
         windows = [window.make_window(t, force, gyro, c) for c in times]
-        # The model has only seen the racket arm.
-        worn = session.info["watch_wrist"] == session.info["racket_hand"]
-        ready = [i for i, w in enumerate(windows) if w is not None and worn]
+        ready = [i for i, w in enumerate(windows) if w is not None]
         if ready:
             for i, p in zip(ready, predict(np.stack([windows[i] for i in ready]))):
                 kinds[i] = window.classify(p, classes)
@@ -113,12 +123,12 @@ def lost_outcomes(session: Session) -> int:
     return shots.attach_outcomes(events, session.records("outcomes"))[1]
 
 
-def analyse(session: Session, predict=None, classes=config.MODEL_CLASSES, model_version=None, redo_sync=False) -> list[shots.ShotRow]:
+def analyse(session: Session, predict=None, classes=config.MODEL_CLASSES, model_version=None, redo_sync=False, other=None) -> list[shots.ShotRow]:
     motion = session.motion()
     clock = match_clocks(session, motion, redo_sync)
     if clock is not None:
         session.write("sync", clock)
-    session.write("strokes", find_strokes(session, motion, clock, predict, classes, model_version))
+    session.write("strokes", find_strokes(session, motion, clock, predict, classes, model_version, other))
     rows = load_rows(session)
     lost = lost_outcomes(session)
     if lost:

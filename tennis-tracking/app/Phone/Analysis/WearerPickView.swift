@@ -1,12 +1,14 @@
 import SwiftUI
 import TennisCore
 
-/// "Which one is you?" on a frame where the app lost the wearer.
+/// "Which one is you?" on every frame where the app lost the wearer, one after another.
 @MainActor
 struct WearerPickView: View {
     let model: ReviewModel
     let url: URL
-    let askedAt: Double
+    let places: [Double]
+    @State private var index = 0
+    @State private var replies: [WearerReply] = []
     @State private var time: Double
     @State private var still: VideoStill?
     @State private var people: [CGRect] = []
@@ -15,12 +17,14 @@ struct WearerPickView: View {
     @State private var notOnGround = false
     @Environment(\.dismiss) private var dismiss
 
-    init(model: ReviewModel, url: URL, askedAt: Double) {
+    init(model: ReviewModel, url: URL, places: [Double]) {
         self.model = model
         self.url = url
-        self.askedAt = askedAt
-        _time = State(initialValue: askedAt)
+        self.places = places
+        _time = State(initialValue: places.first ?? 0)
     }
+
+    private var askedAt: Double { places.indices.contains(index) ? places[index] : 0 }
 
     var body: some View {
         NavigationStack {
@@ -28,22 +32,25 @@ struct WearerPickView: View {
                 VStack(spacing: 16) {
                     picture
                     VStack(spacing: 12) {
+                        if places.count > 1 { Text("Chỗ \(index + 1) trên \(places.count)").font(.headline) }
                         Text("Chạm vào người đeo Watch. Nếu không có khung vàng quanh bạn, hãy chạm vào chỗ hai bàn chân.")
                             .font(.subheadline).foregroundStyle(.secondary)
                         if notOnGround { Notice(level: .warning, text: "Chỗ này không nằm trên mặt sân. Hãy chạm vào hai bàn chân.") }
-                        HStack {
-                            Button("Lùi 1 giây", systemImage: "gobackward") { move(-1) }.disabled(time - 1 < askedAt)
+                        HStack(spacing: 20) {
+                            Button("Lùi 10 giây", systemImage: "gobackward.10") { move(-10) }.disabled(time <= askedAt)
+                            Button("Lùi 1 giây", systemImage: "gobackward") { move(-1) }.disabled(time <= askedAt)
                             Spacer()
                             Text(Format.clock(time - model.videoStart)).monospacedDigit()
                             Spacer()
                             Button("Tiến 1 giây", systemImage: "goforward") { move(1) }
+                            Button("Tiến 10 giây", systemImage: "goforward.10") { move(10) }
                         }
                         .labelStyle(.iconOnly)
                         .font(.title3)
                         .frame(minHeight: Theme.minTouch)
                         Button("Đây là tôi") { confirm() }.buttonStyle(.primary).disabled(chosen == nil)
                         Button("Tôi không có trong hình") {
-                            finish([SessionWork.WearerAnswer(tVideo: askedAt, position: nil)])
+                            answer([SessionWork.WearerAnswer(tVideo: askedAt, position: nil)])
                         }
                         .frame(minHeight: Theme.minTouch)
                     }
@@ -52,8 +59,10 @@ struct WearerPickView: View {
             }
             .navigationTitle("Đâu là bạn?")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(replies.isEmpty ? "Để sau" : "Lưu và để sau") { finish() } } }
         }
+        // Answers already given are kept through the button, not lost with a swipe.
+        .interactiveDismissDisabled(!replies.isEmpty)
         .task(id: time) { await load() }
     }
 
@@ -141,12 +150,21 @@ struct WearerPickView: View {
         // The first answer closes the question even when the player moved on to a later frame.
         var answers = [SessionWork.WearerAnswer(tVideo: max(askedAt, still.time), position: position)]
         if still.time > askedAt { answers.insert(SessionWork.WearerAnswer(tVideo: askedAt, position: nil), at: 0) }
-        finish(answers)
+        answer(answers)
     }
 
-    private func finish(_ answers: [SessionWork.WearerAnswer]) {
+    private func answer(_ answers: [SessionWork.WearerAnswer]) {
+        replies.append(WearerReply(askedAt: askedAt, answers: answers))
+        guard index + 1 < places.count else { return finish() }
+        index += 1
+        time = askedAt
+    }
+
+    /// Places left for later keep their question.
+    private func finish() {
+        guard !replies.isEmpty else { return dismiss() }
         Task {
-            await model.answerWearer(at: askedAt, answers)
+            await model.answerWearer(replies)
             dismiss()
         }
     }

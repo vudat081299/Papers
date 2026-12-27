@@ -26,13 +26,25 @@ actor TransferInbox {
     private let fallback: @Sendable (String) -> SessionInfo
     private let onEvent: @Sendable (TransferEvent) -> Void
     private var ledgers: [String: TransferLedger] = [:]
+    private let freeBytes: @Sendable () -> Int64?
+    /// How often each session was asked for, so a file that is damaged on the Watch itself does not go round for ever.
+    private var requests: [String: Int] = [:]
 
-    init(folder: URL, repository: SessionRepository, fallback: @escaping @Sendable (String) -> SessionInfo,
+    /// Below this a new round of files would only fail again.
+    static let minFreeBytes: Int64 = 200_000_000
+    private static let maxRequests = 5
+
+    init(folder: URL, repository: SessionRepository, freeBytes: @escaping @Sendable () -> Int64? = TransferInbox.freeBytesOnDevice, fallback: @escaping @Sendable (String) -> SessionInfo,
          onEvent: @escaping @Sendable (TransferEvent) -> Void) {
         self.folder = folder
         self.repository = repository
+        self.freeBytes = freeBytes
         self.fallback = fallback
         self.onEvent = onEvent
+    }
+
+    static let freeBytesOnDevice: @Sendable () -> Int64? = {
+        ((try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory()))?[.systemFreeSize] as? NSNumber)?.int64Value
     }
 
     /// Must finish before the WatchConnectivity callback returns: the system deletes its file right after.
@@ -46,8 +58,9 @@ actor TransferInbox {
             try TennisJSON.write(envelope, to: item.appendingPathComponent("envelope.json"))
         } catch {
             try? FileManager.default.removeItem(at: item)
-            let isFull = (error as? CocoaError)?.code == .fileWriteOutOfSpace
-            onEvent(isFull ? .storageFull : .damaged(sessionID: metadata.sessionID, index: metadata.index))
+            Log.fail(.transfer, "keep a file from the Watch", error)
+            want(metadata.sessionID)
+            onEvent(isDiskFull(error) ? .storageFull : .damaged(sessionID: metadata.sessionID, index: metadata.index))
             throw error
         }
     }
@@ -60,14 +73,44 @@ actor TransferInbox {
                   let data = try? Data(contentsOf: item.appendingPathComponent("payload")) else { continue }
             do {
                 try await store(envelope, data)
-            } catch let error as CocoaError where error.code == .fileWriteOutOfSpace {
+            } catch where isDiskFull(error) {
+                // Stays in the inbox for the next round.
+                Log.fail(.transfer, "store a file from the Watch", error)
                 onEvent(.storageFull)
                 return
             } catch {
-                // The Watch still holds the original and sends it again until it sees an ack.
+                Log.fail(.transfer, "\(envelope.kind) \(envelope.index) from the Watch", error)
+                want(envelope.sessionID)
                 onEvent(.damaged(sessionID: envelope.sessionID, index: envelope.index))
             }
             try? FileManager.default.removeItem(at: item)
+        }
+    }
+
+    // MARK: Asking again
+
+    private static let wantedKey = "wantedSessions"
+    private static let wantedLock = NSLock()
+
+    /// The Watch counts a delivered file as done, so a session that lost one has to be asked for. Survives a restart.
+    private nonisolated func want(_ id: String) {
+        Self.wantedLock.withLock {
+            let known = UserDefaults.standard.stringArray(forKey: Self.wantedKey) ?? []
+            if !known.contains(id) { UserDefaults.standard.set(known + [id], forKey: Self.wantedKey) }
+        }
+    }
+
+    /// Sessions to ask the Watch for now. Each is handed out once; it comes back only if a file fails again.
+    func takeRequests() async -> [String] {
+        guard freeBytes() ?? .max >= Self.minFreeBytes else { return [] }
+        await drain()
+        let wanted = Self.wantedLock.withLock { () -> [String] in
+            defer { UserDefaults.standard.removeObject(forKey: Self.wantedKey) }
+            return UserDefaults.standard.stringArray(forKey: Self.wantedKey) ?? []
+        }
+        return wanted.filter { id in
+            requests[id, default: 0] += 1
+            return requests[id]! <= Self.maxRequests
         }
     }
 
@@ -79,7 +122,18 @@ actor TransferInbox {
         // The id becomes a folder name.
         guard UUID(uuidString: envelope.sessionID) != nil else { throw CocoaError(.fileReadCorruptFile) }
         let id = envelope.sessionID.lowercased()
-        if try await repository.info(id) == nil {
+        if envelope.kind == TransferMetadata.Kind.log.rawValue {
+            if try await repository.info(id) != nil { try write(data, to: repository.folder(id).appendingPathComponent(SessionLog.watchFileName)) }
+            return
+        }
+        if var info = try await repository.info(id) {
+            // The Watch knows which wrist it was on; the phone only knew what was once chosen.
+            if let watch = envelope.session, info.watchWrist != watch.watchWrist || info.watchModel != watch.watchModel {
+                info.watchWrist = watch.watchWrist
+                info.watchModel = watch.watchModel
+                try await repository.create(info)
+            }
+        } else {
             var info = envelope.session ?? fallback(id)
             info.sessionID = id
             try await repository.create(info)

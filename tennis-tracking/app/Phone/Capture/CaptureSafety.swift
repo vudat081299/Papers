@@ -14,10 +14,49 @@ struct CaptureConditions: Equatable, Sendable {
     var freeBytes: Int64?
 }
 
+/// The camera is not filming although nobody pressed Stop. The recording stays open and goes on by itself.
+enum CameraPause: Equatable, Sendable {
+    case call, otherApp, background, heat, unknown
+
+    /// Part of a sentence, also shown on the Watch.
+    var reason: String {
+        switch self {
+        case .call: return "có cuộc gọi hoặc app khác đang dùng micro"
+        case .otherApp: return "app khác đang dùng camera"
+        case .background: return "app trên iPhone bị rời khỏi màn hình hoặc máy bị khoá"
+        case .heat: return "iPhone quá nóng"
+        case .unknown: return "camera gặp lỗi"
+        }
+    }
+
+    var advice: String {
+        switch self {
+        case .call: return "Kết thúc cuộc gọi thì app tự quay tiếp."
+        case .otherApp: return "Đóng app kia thì app tự quay tiếp."
+        case .background: return "Mở lại app này thì app tự quay tiếp."
+        case .heat: return "Che nắng cho máy. App tự quay tiếp khi máy nguội bớt."
+        case .unknown: return "App đang thử mở lại camera."
+        }
+    }
+
+    /// The encoder does not survive the background, so the file is closed while there is still time.
+    var closesFile: Bool { self == .background }
+
+    /// Let the phone cool for a while, or it would stop again after a few seconds.
+    static let minCoolingSeconds = 60.0
+
+    static func canResumeAfterHeat(_ now: CaptureConditions, pausedFor seconds: Double) -> Bool {
+        now.heat < .critical && seconds >= minCoolingSeconds
+    }
+}
+
 enum CaptureSafety {
     enum Verdict: Equatable, Sendable {
         case fine
         case warn(String)
+        /// Stop filming for now and go on when the reason is gone.
+        case pause(CameraPause)
+        /// Close the file; the reason will not go away by itself.
         case stop(String)
     }
 
@@ -31,11 +70,11 @@ enum CaptureSafety {
     }
 
     static func evaluate(_ now: CaptureConditions) -> Verdict {
-        if now.heat == .critical { return .stop("iPhone quá nóng nên đã dừng quay. Video đã được lưu.") }
-        if let free = now.freeBytes, free < reserveBytes { return .stop("Bộ nhớ sắp hết nên đã dừng quay. Video đã được lưu.") }
+        if let free = now.freeBytes, free < reserveBytes { return .stop("Bộ nhớ iPhone sắp hết nên đã dừng quay. Video đã được lưu.") }
         if let battery = now.battery, battery <= 0.05, !now.isCharging {
-            return .stop("Pin còn dưới 5% nên đã dừng quay. Video đã được lưu.")
+            return .stop("Pin iPhone còn dưới 5% nên đã dừng quay. Video đã được lưu.")
         }
+        if now.heat == .critical { return .pause(.heat) }
         if now.heat == .hot { return .warn("iPhone đang nóng. Che nắng cho máy nếu được.") }
         if let free = now.freeBytes, minutesLeft(freeBytes: free) < 20 {
             return .warn("Bộ nhớ chỉ còn đủ quay khoảng \(Int(minutesLeft(freeBytes: free))) phút.")

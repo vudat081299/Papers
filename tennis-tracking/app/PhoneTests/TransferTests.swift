@@ -53,4 +53,53 @@ final class TransferTests: XCTestCase {
         let sessions = try await fixture.repository.sessions()
         XCTAssertEqual(sessions.map(\.sessionID), [fixture.id])
     }
+
+    func testALostFileIsAskedForOnceAndOnlyWithRoom() async throws {
+        let fixture = try SessionFixture()
+        // The file is gone before it could be kept, as on a full disk.
+        let gone = TransferMetadata(kind: .chunk, sessionID: fixture.id, index: 0, crc32: 1, count: 1)
+        XCTAssertThrowsError(try fixture.inbox.accept(file: SessionFixture.temporary(), metadata: gone))
+        fixture.disk.freeBytes = 1_000_000
+        let full = await fixture.inbox.takeRequests()
+        XCTAssertFalse(full.contains(fixture.id))
+        fixture.disk.freeBytes = 5_000_000_000
+        let first = await fixture.inbox.takeRequests()
+        XCTAssertTrue(first.contains(fixture.id))
+        let second = await fixture.inbox.takeRequests()
+        XCTAssertFalse(second.contains(fixture.id))
+
+        // Damaged on the Watch itself: asking stops after a few rounds.
+        var asked = 1
+        for _ in 0..<10 {
+            try? fixture.inbox.accept(file: SessionFixture.temporary(), metadata: gone)
+            if await fixture.inbox.takeRequests().contains(fixture.id) { asked += 1 }
+        }
+        XCTAssertEqual(asked, 5)
+    }
+
+    func testTheWatchDecidesWhichWristItWasOn() async throws {
+        let fixture = try SessionFixture()
+        try await fixture.repository.create(SessionInfo(sessionID: fixture.id, playerID: "p", racketHand: .right, watchWrist: .right,
+                                                        phoneModel: "phone", drill: "crosscourt"))
+        let watch = SessionInfo(sessionID: fixture.id, playerID: "p", racketHand: .right, watchWrist: .left, watchModel: "Watch7,5")
+        try await fixture.send(session: watch)
+        let info = try await fixture.repository.info(fixture.id)
+        XCTAssertEqual(info?.watchWrist, .left)
+        XCTAssertEqual(info?.watchModel, "Watch7,5")
+        XCTAssertEqual(info?.drill, "crosscourt")
+        XCTAssertEqual(info?.phoneModel, "phone")
+    }
+
+    func testTheLogOfTheWatchLandsInTheSessionFolder() async throws {
+        let fixture = try SessionFixture()
+        try await fixture.send()
+        let events = fixture.events.all.count
+        let log = SessionFixture.temporary()
+        try Data("line".utf8).write(to: log)
+        try fixture.inbox.accept(file: log, metadata: TransferMetadata(kind: .log, sessionID: fixture.id, index: 0, crc32: 0, count: 0))
+        await fixture.inbox.drain()
+        let stored = try Data(contentsOf: fixture.repository.folder(fixture.id).appendingPathComponent(SessionLog.watchFileName))
+        XCTAssertEqual(stored, Data("line".utf8))
+        XCTAssertEqual(fixture.events.all.count, events)
+    }
 }

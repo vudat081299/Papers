@@ -39,6 +39,8 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
     /// Folded to one end, because players change ends: see `HeatMap.fold`.
     var place: Point2?
     var isCorrected: Bool
+    /// The player tapped Mark on the Watch right after it.
+    var isMarked = false
     var isAdded: Bool { modelKind == nil }
     var zone: CourtZone { CourtZone(depth: depth) }
 
@@ -52,6 +54,7 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
     static func build(_ bundle: SessionBundle, rows: [ShotRow]) -> [StrokeItem] {
         let events = Dictionary(bundle.events.map { ($0.eventID, $0) }, uniquingKeysWith: { first, _ in first })
         let model = Dictionary((bundle.strokes?.strokes ?? []).map { ($0.eventID, $0.kind) }, uniquingKeysWith: { first, _ in first })
+        let marked = Marks.strokes(bundle, rows: rows)
         let labelled = Set(bundle.labels.map(\.eventID))
         let seen = bundle.positions.compactMap { record in record.point.map { (t: record.tVideo, point: $0) } }.sorted { $0.t < $1.t }
         let times = seen.map(\.t)
@@ -62,7 +65,8 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
             let place = event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }.map(HeatMap.fold)
             return StrokeItem(id: row.eventID, tWatch: event.tWatch, tVideo: event.tVideo, kind: row.kind, modelKind: model[row.eventID],
                               confidence: event.confidence, peakDPS: bundle.info.measuresSwing ? row.swingDPS : nil, minute: row.minute, outcome: row.outcome,
-                              depth: row.depthM, runMPS: row.runMPS, place: place, isCorrected: labelled.contains(row.eventID))
+                              depth: row.depthM, runMPS: row.runMPS, place: place, isCorrected: labelled.contains(row.eventID),
+                              isMarked: marked.contains(row.eventID))
         }
     }
 

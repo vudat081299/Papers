@@ -58,19 +58,20 @@ def spread(x: np.ndarray) -> np.ndarray:
     return np.repeat([max(float(np.sqrt((part.astype(np.float64) ** 2).mean())), 1e-6) for part in (x[:, :3], x[:, 3:])], 3)
 
 
-def train_cnn(x: np.ndarray, y: np.ndarray, classes: int, epochs: int = EPOCHS, seed: int = 0) -> model.StrokeNet:
+def train_cnn(x: np.ndarray, y: np.ndarray, classes: int, epochs: int = EPOCHS, seed: int = 0,
+              batch_size: int = BATCH, balanced: bool = True) -> model.StrokeNet:
     """y holds class indices. The scaling comes from these training windows only."""
     torch.manual_seed(seed)
     rng = torch.Generator().manual_seed(seed)
     net = model.StrokeNet(classes, None, spread(x))
-    loss_of = nn.CrossEntropyLoss(weight=torch.tensor(class_weights(y, classes), dtype=torch.float32))
-    steps = epochs * max(1, int(np.ceil(len(y) / BATCH)))
+    loss_of = nn.CrossEntropyLoss(weight=torch.tensor(class_weights(y, classes), dtype=torch.float32) if balanced else None)
+    steps = epochs * max(1, int(np.ceil(len(y) / batch_size)))
     optimiser = torch.optim.AdamW(net.parameters(), lr=LEARNING_RATE, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimiser, LEARNING_RATE * 2, total_steps=steps + 1)
     tx, ty = torch.from_numpy(x), torch.from_numpy(y)
     net.train()
     for _ in range(epochs):
-        for batch in torch.randperm(len(y), generator=rng).split(BATCH):
+        for batch in torch.randperm(len(y), generator=rng).split(batch_size):
             if len(batch) < 2:  # batch norm needs two
                 continue
             optimiser.zero_grad()
@@ -125,7 +126,7 @@ def cross_validate(data: Windows, classes, epochs: int, seed: int, by: str = "pe
         held = set(groups[test])
         for r in recordings:
             if of(r) in held:
-                continuous.append(evaluate.end_to_end(r, lambda w, net=net: model.predict(net, w), classes))
+                continuous.append(evaluate.end_to_end(r, lambda w, net=net: model.predict(net, w), classes) | {"person": r.person})
     out = {
         "split": f"leave-one-{by}-out" if len(np.unique(groups)) <= MAX_FOLDS else f"{MAX_FOLDS} folds grouped by {by}",
         "groups": len(np.unique(groups)),
@@ -138,6 +139,7 @@ def cross_validate(data: Windows, classes, epochs: int, seed: int, by: str = "pe
         out["cnn_cut_strokes"] = evaluate.window_scores(data.y[cut], names[cnn[cut]], data.person[cut], classes)
     if continuous:
         out["end_to_end"] = evaluate.total(continuous)
+        out["end_to_end_sessions"] = continuous
     return out
 
 

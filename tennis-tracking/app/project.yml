@@ -52,14 +52,18 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: Quay buổi chơi để tìm từng cú đánh và vị trí của bạn trên sân. Video ở lại trên máy này.
-        NSMicrophoneUsageDescription: Ghi tiếng vỗ tay để khớp giờ giữa video và Apple Watch.
+        NSMicrophoneUsageDescription: Video có tiếng của cả buổi, kể cả giọng người khác trên sân. App dùng tiếng vỗ tay và tiếng bóng để khớp giờ với Apple Watch. Tiếng ở lại trên máy này.
+        NSHealthUpdateUsageDescription: Khi bạn bấm Start, iPhone mở app trên Apple Watch và Watch ghi một buổi tập tennis vào Sức khoẻ. Không có quyền này, iPhone có thể không tự mở được app trên Watch.
+        NSHealthShareUsageDescription: App không đọc dữ liệu sức khoẻ của bạn. Quyền này đi kèm với việc mở buổi tập trên Watch.
         # Copy session folders to a Mac with a cable or the Files app.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         ITSAppUsesNonExemptEncryption: false
     entitlements:
       path: Phone/TennisTracking.entitlements
-      properties: {}
+      properties:
+        # Only to open the Watch app from the iPhone.
+        com.apple.developer.healthkit: true
 
   TennisTrackingWatch:
     type: application
@@ -112,6 +116,19 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.tennistracking.tests
         GENERATE_INFOPLIST_FILE: YES
 
+  # Opens every screen on a simulator; run by .github/workflows/tennis-tracking.yml.
+  TennisTrackingUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PhoneUITests
+    dependencies:
+      - target: TennisTracking
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tennistracking.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   TennisTracking:
     build:
@@ -119,10 +136,12 @@ schemes:
         TennisTracking: all
         TennisTrackingWatch: all
         TennisTrackingTests: [test]
+        TennisTrackingUITests: [test]
     test:
       config: Debug
       targets:
         - TennisTrackingTests
+        - TennisTrackingUITests
     run:
       config: Debug
   TennisTrackingWatch:

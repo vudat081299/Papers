@@ -53,7 +53,11 @@ public actor TransferQueue {
     }
 
     /// The session being recorded now. `refresh` leaves it alone, however late a queued call runs.
-    public func setRecording(_ id: String?) { recording = id }
+    /// A finished session that is being recorded again leaves the queue until it is closed a second time.
+    public func setRecording(_ id: String?) {
+        recording = id
+        if let id, entries.removeValue(forKey: id) != nil { sender.cancel(sessionID: id) }
+    }
 
     /// Reads the sessions on disk and closes those a crash left open. Returns the ids that had to be rescued.
     /// `active` is the session being recorded now, which must not be touched.
@@ -99,11 +103,18 @@ public actor TransferQueue {
                     sender.send(store.url(SessionStore.File.manifest, session: id), metadata: TransferMetadata(
                         kind: .manifest, sessionID: id, index: manifest.chunks.count, crc32: outbox.manifestCRC32,
                         count: manifest.sampleCount, session: entry.session))
+                    // A log that gets lost is not worth a second try, so it is not part of the outbox.
+                    let log = store.url(SessionLog.fileName, session: id)
+                    if FileManager.default.fileExists(atPath: log.path) {
+                        sender.send(log, metadata: TransferMetadata(kind: .log, sessionID: id, index: 0, crc32: 0, count: 0,
+                                                                    session: entry.session))
+                    }
                 case .chunk(let index):
                     guard let info = manifest.chunks.first(where: { $0.index == index }) else { continue }
                     sender.send(store.url(SessionStore.File.chunk(index), session: id), metadata: TransferMetadata(
                         kind: .chunk, sessionID: id, index: index, crc32: info.crc32, count: info.count,
                         session: entry.session))
+                case .log: break
                 }
             }
         }

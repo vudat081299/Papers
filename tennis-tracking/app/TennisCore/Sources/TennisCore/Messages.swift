@@ -3,9 +3,14 @@ import Foundation
 /// WatchConnectivity payloads of SPEC section 3. `dictionary` holds property-list types only.
 public enum LinkMessage: Equatable, Sendable {
     case start(SessionInfo)
-    case stop
+    /// Carries the id, so a late one cannot end another session.
+    case stop(sessionID: String)
     case status(WatchStatus)
     case ack(SyncAck)
+    case phone(PhoneState)
+    case block(BlockPress)
+    /// The iPhone lost files of this session, for instance because it was full.
+    case resend(sessionID: String)
 
     public init?(dictionary: [String: Any]) {
         switch dictionary["type"] as? String {
@@ -14,13 +19,24 @@ public enum LinkMessage: Equatable, Sendable {
                 return nil
             }
             self = .start(session)
-        case "stop": self = .stop
+        case "stop":
+            guard let id = dictionary["session_id"] as? String else { return nil }
+            self = .stop(sessionID: id)
         case "status":
             guard let status = WatchStatus(dictionary: dictionary) else { return nil }
             self = .status(status)
         case "ack":
             guard let ack = SyncAck(dictionary: dictionary) else { return nil }
             self = .ack(ack)
+        case "phone":
+            guard let state = PhoneState(dictionary: dictionary) else { return nil }
+            self = .phone(state)
+        case "block":
+            guard let press = BlockPress(dictionary: dictionary) else { return nil }
+            self = .block(press)
+        case "resend":
+            guard let id = dictionary["session_id"] as? String else { return nil }
+            self = .resend(sessionID: id)
         default: return nil
         }
     }
@@ -28,9 +44,12 @@ public enum LinkMessage: Equatable, Sendable {
     public var dictionary: [String: Any] {
         switch self {
         case .start(let session): return ["type": "start", "session": session.dictionary]
-        case .stop: return ["type": "stop"]
+        case .stop(let id): return ["type": "stop", "session_id": id]
         case .status(let status): return status.dictionary
         case .ack(let ack): return ack.dictionary
+        case .phone(let state): return state.dictionary
+        case .block(let press): return press.dictionary
+        case .resend(let id): return ["type": "resend", "session_id": id]
         }
     }
 }
@@ -63,10 +82,16 @@ public struct WatchStatus: Equatable, Sendable {
     public var battery: Double
     /// Files waiting to reach the iPhone.
     public var queued: Int
+    /// The wrist set in the Watch's own settings; `nil` from an app that does not say.
+    public var wrist: Hand?
+    /// Why it is not recording, as a sentence for the player. Empty when there is nothing to say.
+    public var problem: String
 
-    public init(sessionID: String, state: WatchState, sampleCount: Int, rateHz: Double, battery: Double, queued: Int) {
+    public init(sessionID: String, state: WatchState, sampleCount: Int, rateHz: Double, battery: Double, queued: Int,
+                wrist: Hand? = nil, problem: String = "") {
         self.sessionID = sessionID; self.state = state; self.sampleCount = sampleCount
         self.rateHz = rateHz; self.battery = battery; self.queued = queued
+        self.wrist = wrist; self.problem = problem
     }
 
     public init?(dictionary: [String: Any]) {
@@ -75,12 +100,131 @@ public struct WatchStatus: Equatable, Sendable {
               let samples = number(dictionary["sample_count"]), let rate = number(dictionary["rate_hz"]),
               let battery = number(dictionary["battery"]), let queued = number(dictionary["queued"]) else { return nil }
         self.init(sessionID: sessionID, state: state, sampleCount: Int(samples), rateHz: rate,
-                  battery: battery, queued: Int(queued))
+                  battery: battery, queued: Int(queued), wrist: (dictionary["watch_wrist"] as? String).flatMap(Hand.init(rawValue:)),
+                  problem: dictionary["problem"] as? String ?? "")
     }
 
     public var dictionary: [String: Any] {
-        ["type": "status", "session_id": sessionID, "state": state.rawValue, "sample_count": sampleCount,
-         "rate_hz": rateHz, "battery": battery, "queued": queued]
+        var result: [String: Any] = ["type": "status", "session_id": sessionID, "state": state.rawValue, "sample_count": sampleCount,
+                                     "rate_hz": rateHz, "battery": battery, "queued": queued, "problem": problem]
+        result["watch_wrist"] = wrist?.rawValue
+        return result
+    }
+}
+
+/// One block of a trial as the player on court needs it.
+public struct BlockCue: Equatable, Sendable {
+    public var id: String
+    /// Counted from 1.
+    public var number: Int
+    public var total: Int
+    /// "Cách cũ" or "Cách mới".
+    public var title: String
+    public var way: String
+    public var strokes: Int
+    public var isRunning: Bool
+
+    public init(id: String, number: Int, total: Int, title: String, way: String, strokes: Int, isRunning: Bool) {
+        self.id = id; self.number = number; self.total = total; self.title = title
+        self.way = way; self.strokes = strokes; self.isRunning = isRunning
+    }
+
+    init?(dictionary: [String: Any]) {
+        guard let id = dictionary["block_id"] as? String, let number = whole(dictionary["number"]), let total = whole(dictionary["total"]),
+              let title = dictionary["title"] as? String, let way = dictionary["way"] as? String,
+              let strokes = whole(dictionary["strokes"]), let isRunning = dictionary["running"] as? Bool else { return nil }
+        self.init(id: id, number: number, total: total, title: title, way: way, strokes: strokes, isRunning: isRunning)
+    }
+
+    var dictionary: [String: Any] {
+        ["block_id": id, "number": number, "total": total, "title": title, "way": way, "strokes": strokes, "running": isRunning]
+    }
+}
+
+/// Everything the Watch should know about the iPhone. Sent whole at every change and every few seconds, the newest wins,
+/// so a lost message repairs itself.
+public struct PhoneState: Equatable, Sendable {
+    public enum Camera: String, Sendable { case filming, paused, stopped }
+    public enum Warning: Equatable, Sendable {
+        case paused(String), stopped(String)
+        /// No word for a while, which may only mean distance.
+        case silent
+    }
+
+    /// The iPhone speaks every three seconds; a player at the far end of the court can be out of reach for a moment.
+    public static let silentAfterSeconds = 30.0
+
+    public var session: SessionInfo
+    /// `false` only after the player pressed Stop on the iPhone.
+    public var wantsRecording: Bool
+    public var camera: Camera
+    /// Why the camera is not filming, as part of a sentence. Empty while it films.
+    public var reason: String
+    public var block: BlockCue?
+    /// Unix time. A stored state can arrive hours later.
+    public var sentAt: Double
+
+    public init(session: SessionInfo, wantsRecording: Bool = true, camera: Camera = .filming, reason: String = "",
+                block: BlockCue? = nil, sentAt: Double = Date().timeIntervalSince1970) {
+        self.session = session; self.wantsRecording = wantsRecording; self.camera = camera
+        self.reason = reason; self.block = block; self.sentAt = sentAt
+    }
+
+    init?(dictionary: [String: Any]) {
+        guard let session = (dictionary["session"] as? [String: Any]).flatMap(SessionInfo.init(dictionary:)),
+              let wants = dictionary["recording"] as? Bool, let camera = (dictionary["camera"] as? String).flatMap(Camera.init(rawValue:)),
+              let sentAt = number(dictionary["sent_at"]) else { return nil }
+        self.init(session: session, wantsRecording: wants, camera: camera, reason: dictionary["reason"] as? String ?? "",
+                  block: (dictionary["block"] as? [String: Any]).flatMap(BlockCue.init(dictionary:)), sentAt: sentAt)
+    }
+
+    var dictionary: [String: Any] {
+        var result: [String: Any] = ["type": "phone", "session": session.dictionary, "recording": wantsRecording,
+                                     "camera": camera.rawValue, "reason": reason, "sent_at": sentAt]
+        result["block"] = block?.dictionary
+        return result
+    }
+
+    /// What the Watch has to say about the camera while it records `sessionID`. `silence`: seconds since the last state.
+    public func warning(sessionID: String, silence: Double) -> Warning? {
+        guard session.sessionID == sessionID, wantsRecording else { return nil }
+        switch camera {
+        case .stopped: return .stopped(reason)
+        case .paused: return .paused(reason)
+        case .filming: return silence > Self.silentAfterSeconds ? .silent : nil
+        }
+    }
+}
+
+/// The player pressed a block button on the Watch. Times are Unix time, which both devices share closely enough for a block.
+/// It says everything since the start of the block, so the end alone is enough when the start got lost.
+public struct BlockPress: Equatable, Sendable {
+    public var sessionID: String
+    public var blockID: String
+    public var begin: Double
+    /// `nil` while the block is being played.
+    public var end: Double?
+
+    public init(sessionID: String, blockID: String, begin: Double, end: Double? = nil) {
+        self.sessionID = sessionID; self.blockID = blockID; self.begin = begin; self.end = end
+    }
+
+    init?(dictionary: [String: Any]) {
+        guard let sessionID = dictionary["session_id"] as? String, let blockID = dictionary["block_id"] as? String,
+              let begin = number(dictionary["begin"]) else { return nil }
+        self.init(sessionID: sessionID, blockID: blockID, begin: begin, end: number(dictionary["end"]))
+    }
+
+    var dictionary: [String: Any] {
+        var result: [String: Any] = ["type": "block", "session_id": sessionID, "block_id": blockID, "begin": begin]
+        result["end"] = end
+        return result
+    }
+
+    /// The iPhone shows that it has this press; until then the Watch keeps sending it.
+    public func isSettled(by block: BlockCue?) -> Bool {
+        guard let block, block.id == blockID else { return true }
+        return end == nil && block.isRunning
     }
 }
 
@@ -108,7 +252,7 @@ public struct SyncAck: Codable, Equatable, Sendable {
 /// Metadata of one `transferFile`. For a manifest, `index` is the number of chunks, `count` the number of samples
 /// and `crc32` the checksum of the file. `session` lets the iPhone create a session that the Watch started alone.
 public struct TransferMetadata: Equatable, Sendable {
-    public enum Kind: String, Sendable { case chunk, manifest }
+    public enum Kind: String, Sendable { case chunk, manifest, log }
 
     public var kind: Kind
     public var sessionID: String
@@ -140,7 +284,13 @@ public struct TransferMetadata: Equatable, Sendable {
         return result
     }
 
-    public var item: TransferOutbox.Item { kind == .manifest ? .manifest : .chunk(index) }
+    public var item: TransferOutbox.Item {
+        switch kind {
+        case .chunk: return .chunk(index)
+        case .manifest: return .manifest
+        case .log: return .log
+        }
+    }
 }
 
 extension SessionInfo {
@@ -179,3 +329,5 @@ private func number(_ value: Any?) -> Double? {
     default: return nil
     }
 }
+
+private func whole(_ value: Any?) -> Int? { number(value).flatMap { Int(exactly: $0) } }

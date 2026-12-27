@@ -12,7 +12,7 @@ from .shots import seen_track
 from .track import position_at
 
 NAMES = {"forehand": "thuận tay", "backhand": "trái tay", "forehand_volley": "vô-lê thuận", "backhand_volley": "vô-lê trái",
-         "overhead": "giao bóng và đập", "unknown": "chưa rõ loại", "none": "không phải cú"}
+         "overhead": "giao bóng, đập", "unknown": "chưa rõ loại", "none": "không phải cú"}
 SYNTHETIC = "DỮ LIỆU DỰNG SẴN: các con số dưới đây không đo từ người chơi thật."
 
 
@@ -60,33 +60,53 @@ def bq3(rows, wrong_wrist: int, sessions: int) -> str:
     text = "; ".join(parts) + "." if parts else "chưa rõ: 0 cú có loại và có tốc độ vung."
     if wrong_wrist:
         text += f" {wrong_wrist} trên {sessions} buổi không tính, vì Watch không đeo ở tay cầm vợt."
-    return text[0].upper() + text[1:]
+    return text[0].upper() + text[1:] + " Đây là tốc độ xoay cổ tay, không nói cú hay hay dở."
+
+
+def _next_look(r: dict) -> str:
+    """The answers change only at milestones, so say where the next one is."""
+    return f" Lần tính tiếp theo khi có {r['next_look']} cú, hiện có {r['available']}." if r.get("next_look") else ""
+
+
+def _without_position(r: dict) -> str:
+    clear = r.get("n_recorded", 0) - r.get("n_unsure", 0)
+    lost = r.get("without_position", 0)
+    return f" {lost} trên {clear} cú thuận tay rõ kết quả không dùng được vì không thấy người trong hình." if lost else ""
 
 
 def bq4(r: dict) -> str:
+    return _bq4(r) + _without_position(r) + _next_look(r)
+
+
+def _bq4(r: dict) -> str:
     size = f"{r['n']} cú thuận tay ({r['n_running']} đang chạy, {r['n_standing']} đã đứng lại)"
     if r["verdict"] == "too_many_unsure":
         return f"Chưa rõ: {r['n_unsure']} trên {r['n_recorded']} cú thuận tay ghi “Không rõ”, quá 10%."
     if r["verdict"] == "not_enough":
-        return (f"Chưa rõ: mới có {size} ở những buổi có cả hai nhóm; cần {config.MISS_MIN_TOTAL} cú, "
-                f"mỗi nhóm {config.MISS_MIN_GROUP}, có cả cú vào lẫn cú hỏng.")
+        return (f"Chưa rõ: mới có {size} ở những buổi có cả hai nhóm; mỗi nhóm cần {config.MISS_MIN_GROUP} cú, "
+                f"có cả cú vào lẫn cú hỏng.")
     deep = {"more_misses": "đi cùng nhiều cú hỏng hơn", "fewer_misses": "đi cùng ít cú hỏng hơn",
             "no_difference_seen": "chưa thấy ảnh hưởng rõ"}[stats.interval_verdict(r["depth"])]
     tail = f"Tính trên {size}. Đứng sâu {deep} (gợi ý, không phải so sánh chính)."
     if r["verdict"] == "no_difference_seen":
         return f"Chưa thấy khác biệt giữa đang chạy và đã đứng lại. {tail}"
     lead = "hỏng nhiều hơn" if r["verdict"] == "more_misses" else "hỏng ít hơn"
-    return f"Khi đang chạy, bạn {lead}: {_pct(r['running_rate'])} khi chạy, {_pct(r['standing_rate'])} khi đứng, ở cùng độ sâu. {tail}"
+    return (f"Khi đang chạy, bạn {lead}: {_pct(r['running_rate'])} khi chạy, {_pct(r['standing_rate'])} khi đứng, ở cùng độ sâu. "
+            f"Mới thấy hai điều này đi cùng nhau, chưa biết cái nào gây ra: bóng làm bạn phải chạy thường cũng khó đánh hơn. {tail}")
 
 
 def bq5(drill: str | None, r: dict, miss: dict) -> str:
+    return _bq5(drill, r, miss) + _next_look(r)
+
+
+def _bq5(drill: str | None, r: dict, miss: dict) -> str:
     if drill is None:
         return "Chưa rõ: 0 buổi có ghi bài tập."
     size = f"{r['n']} cú thuận tay, {r['sessions']} buổi cùng bài “{drill}”"
     if r["verdict"] == "too_many_unsure":
         return f"Chưa rõ: {miss['n_unsure']} trên {miss['n_recorded']} cú thuận tay ở bài “{drill}” ghi “Không rõ”, quá 10%."
     if r["verdict"] == "not_enough":
-        return f"Chưa rõ: mới có {size}; cần {config.MISS_MIN_TOTAL} cú và {config.FATIGUE_MIN_SESSIONS} buổi có cả cú đang chạy lẫn đã đứng lại."
+        return f"Chưa rõ: mới có {size}; cần {config.FATIGUE_MIN_SESSIONS} buổi có cả cú đang chạy lẫn đã đứng lại."
     return {"more_misses": "Càng về cuối buổi, bạn hỏng nhiều hơn", "fewer_misses": "Càng về cuối buổi, bạn hỏng ít hơn",
             "no_difference_seen": "Chưa thấy tỷ lệ hỏng đổi theo thời gian trong buổi"}[r["verdict"]] + f". Tính trên {size}."
 
@@ -96,10 +116,10 @@ def bq6(name: str, r: dict, shown) -> str:
     if r["strokes"] < config.UNUSUAL_MIN_STROKES:
         return f"{name}: chưa rõ, buổi mới nhất mới có {r['strokes']} cú thuận tay dùng được, cần {config.UNUSUAL_MIN_STROKES}."
     if r["verdict"] == "not_enough":
-        return f"{name}: chưa rõ, mới có {r['n']} buổi trước đủ {config.UNUSUAL_MIN_STROKES} cú, cần {config.UNUSUAL_MIN_HISTORY}; buổi mới nhất có {r['strokes']} cú."
+        return f"{name}: chưa rõ, mới có {r['n']} buổi trước cùng bài tập và đủ {config.UNUSUAL_MIN_STROKES} cú, cần {config.UNUSUAL_MIN_HISTORY}; buổi mới nhất có {r['strokes']} cú."
     where = {"usual": "chưa thấy khác thường", "low": "thấp khác thường", "high": "cao khác thường"}[r["verdict"]]
     return (f"{name}: buổi mới nhất {shown(r['value'])} ({r['strokes']} cú thuận tay), {where} so với mốc "
-            f"{shown(r['median'])} của {r['n']} buổi trước ({r['history_strokes']} cú).")
+            f"{shown(r['median'])} của {r['n']} buổi trước cùng bài tập ({r['history_strokes']} cú).")
 
 
 def bq7(name: str, r: dict) -> str:
@@ -111,15 +131,16 @@ def bq7(name: str, r: dict) -> str:
         return f"{name}: chưa rõ, mới có {size}; cần {config.TRIAL_MIN_BLOCKS} lượt mỗi cách."
     if r["verdict"] == "unclear":
         return f"{name}: chưa thấy khác biệt giữa hai cách (p = {r['p']:.4f}; {size})."
-    lead = "nhiều hơn" if r["verdict"] == "works" else "ít hơn"
-    return f"{name}: cách mới vào sân {lead}; cách mới {_pct(r['new_rate'])}, cách cũ {_pct(r['old_rate'])} (p = {r['p']:.4f}; {size})."
+    lead = "cách mới vào sân nhiều hơn" if r["verdict"] == "works" else "cách mới chưa tốt hơn lúc này"
+    return (f"{name}: {lead}; cách mới {_pct(r['new_rate'])}, cách cũ {_pct(r['old_rate'])} vào sân (p = {r['p']:.4f}; {size}). "
+            "Chỉ đếm bóng vào sân, nên đánh nhẹ cho an toàn cũng được điểm cao.")
 
 
 def bq8(practice: dict | None, r: dict) -> str:
     if practice is None:
         return f"Chưa rõ: cần kết luận “hỏng nhiều hơn khi chạy” ở BQ4 trước (đang có {r['n']} cú)."
-    return (f"Tập dừng lại trước khi đánh: nếu {practice['n_running']} cú thuận tay lúc chạy hỏng ít như lúc đứng, bớt được "
-            f"khoảng {practice['saved']:.0f} cú hỏng. Đây là ước lượng; kiểm lại bằng một thử nghiệm xen kẽ.")
+    return (f"Đến sớm hơn, thêm vài bước nhỏ để chỉnh chỗ đứng, giữ thăng bằng cho tới khi đánh xong; không phải đứng yên rồi mới đánh. "
+            f"Đây là gợi ý để thử: bạn hỏng nhiều hơn trên {practice['n_running']} cú lúc đang chạy, nhưng chưa biết cách này có giúp không.")
 
 
 def _right_wrist(session: Session) -> bool:
@@ -176,11 +197,14 @@ def answer_player(sessions: list[Session], seed: int = 1) -> dict:
     drill_rows = by_drill[drill] if drill else []
     tired = stats.fatigue(drill_rows)
 
-    rates = _against_history([_in_rate(part) for part in tables], stats.rate_noise)
+    # Another drill changes the numbers by itself; a session without a name has nothing to compare with.
+    own = drill_of[sessions[-1].id]
+    alike = [i for i, s in enumerate(sessions[:-1]) if own and drill_of[s.id] == own] + [len(sessions) - 1]
+    rates = _against_history([_in_rate(tables[i]) for i in alike], stats.rate_noise)
     # On the other wrist the speed still adjusts BQ4 within its session, but it is not a swing speed to show.
     measured = [part if _right_wrist(s) else [] for s, part in zip(sessions, tables)]
     swing_rows = [r for part in measured for r in part]
-    swings = [stats.swing(part, "forehand") for part in measured]
+    swings = [stats.swing(measured[i], "forehand") for i in alike]
     speeds = _against_history([(w["median"], w["n"]) for w in swings], lambda _, n, total: stats.swing_noise(swings[-1]["q25"], swings[-1]["q75"], n, total))
 
     trials = stats.trials([(s.records("blocks"), part) for s, part in zip(sessions, tables)])

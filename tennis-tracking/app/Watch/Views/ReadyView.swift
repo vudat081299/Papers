@@ -28,6 +28,8 @@ struct ReadyView: View {
                     Banner(text: notice, symbol: "info.circle.fill", tint: .blue) { model.dismissNotice() }
                 }
 
+                if model.isOnWrongWrist { WristWarning() }
+
                 NavigationLink {
                     ProfileView()
                 } label: {
@@ -58,6 +60,19 @@ struct ReadyView: View {
 
     private var storage: String {
         model.device.freeBytes.map { $0.formatted(.byteCount(style: .file)) } ?? "Chưa rõ"
+    }
+}
+
+/// Said before play, on this screen and while recording.
+struct WristWarning: View {
+    var body: some View {
+        Label {
+            Text("Watch đang ở tay \(handName(DeviceStatus.wrist)), không phải tay cầm vợt. Vẫn ghi được, nhưng app sẽ không có tốc độ vung và dễ sót cú hơn. Muốn đủ thì đổi tay, rồi đổi cổ tay trong Cài đặt của Watch, mục Cài đặt chung, Hướng.")
+                .font(.footnote)
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

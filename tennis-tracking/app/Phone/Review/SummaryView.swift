@@ -4,6 +4,7 @@ import TennisCore
 @MainActor
 struct SummaryView: View {
     let model: ReviewModel
+    let onHands: () -> Void
     @State private var mapKind: StrokeKind?
     @State private var comparisons: [SessionComparison]?
 
@@ -41,6 +42,8 @@ struct SummaryView: View {
             if tally[.unknown] != nil {
                 Text("“Chưa rõ” là cú app chưa đủ chắc. Mở ra và chọn loại giúp app.").font(.footnote).foregroundStyle(.secondary)
             }
+            Text(StrokeKind.note).font(.footnote).foregroundStyle(.secondary)
+            Button("Thuận tay và trái tay bị đổi chỗ? Sửa tay cầm vợt", action: onHands).font(.subheadline).frame(minHeight: Theme.minTouch)
         }
     }
 
@@ -88,7 +91,7 @@ struct SummaryView: View {
                         .contentShape(Rectangle())
                     }
                 }
-                Text("Khoảng càng hẹp thì vung càng đều tay. Đây không phải tốc độ bóng.").font(.footnote).foregroundStyle(.secondary)
+                Text("Đây là tốc độ xoay cổ tay, không phải tốc độ bóng, và không nói cú đó hay hay dở.").font(.footnote).foregroundStyle(.secondary)
             }
         }
     }
@@ -101,8 +104,12 @@ struct SummaryView: View {
     }
 
     @ViewBuilder private var comparison: some View {
-        Card("So với các buổi trước") {
+        Card("So với các buổi trước cùng bài tập") {
             if let comparisons {
+                if comparisons.isEmpty {
+                    Text("Đặt tên bài tập cho buổi này (nút ở góc trên, Tên bài tập) thì app mới so được: đổi bài thì con số cũng đổi.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
                 ForEach(comparisons) { comparison in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(comparison.metric.title).font(.subheadline.weight(.semibold))
@@ -131,8 +138,9 @@ struct SummaryView: View {
                     line("Khung hình bị rớt", "\(bundle.work.droppedFrames)")
                     line("Khớp giờ hai máy", syncText(bundle.sync))
                     if let calibration = bundle.calibrations.last {
-                        line("Hiệu chuẩn sân", "\(calibration.points.count) điểm, lệch \(Format.number(calibration.rmsM * 100)) cm")
+                        line("Đánh dấu vạch sân", "\(calibration.points.count) điểm, lệch \(Format.number(calibration.rmsM * 100)) cm")
                     }
+                    if bundle.work.unreadableFrames > 0 { line("Khung hình không đọc được", "\(bundle.work.unreadableFrames)") }
                     if !bundle.positions.isEmpty {
                         let seen = Double(bundle.positions.filter(\.seen).count) / Double(bundle.positions.count)
                         line("Thấy bạn trong hình", Format.percent(seen) + " số khung đã xem")
@@ -141,7 +149,7 @@ struct SummaryView: View {
                         Text("Máy nóng khi phân tích nên app xem ít khung hơn quanh mỗi cú; tốc độ chạy có thể thô hơn.").font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                if let version = bundle.strokes?.modelVersion { line("Model nhận cú", version == "none" ? "chưa có, bạn tự chọn loại" : version) }
+                if let version = bundle.strokes?.modelVersion { line("Bản đoán loại cú", version == "none" ? "chưa có, bạn tự chọn loại" : version) }
                 if let reason = bundle.work.stopReason { Notice(level: .info, text: reason) }
             }
         }
@@ -153,6 +161,10 @@ struct SummaryView: View {
 
     private func syncText(_ sync: SyncRecord?) -> String {
         guard let sync else { return "chưa làm" }
+        if sync.isManual {
+            guard let error = sync.holdoutErrorS else { return "bằng tay, một cú, chưa kiểm lại" }
+            return "bằng tay, \(sync.status == .ok ? "hai cú lệch" : "chưa kiểm được, hai cú lệch") \(Format.number(error * 1000)) ms"
+        }
         switch sync.status {
         case .ok: return sync.holdoutErrorS.map { "tốt, lệch \(Format.number($0 * 1000)) ms" } ?? "tốt"
         case .unverified: return sync.anchors.isEmpty ? "theo nhịp cú đánh, chưa kiểm lại" : "theo vỗ tay, chưa kiểm lại"
