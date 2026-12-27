@@ -2,7 +2,7 @@
 
     python -m pipelines.analytics.anom
 
-Method (Params locked in README.md, "Locked analysis plan"):
+Method (Params locked in docs/analysis-plan.md):
 - Two eras analysed separately: pre-VAR 2000-01..2018-19 and VAR 2019-20..2025-26.
 - Metric: yellow cards per match (both teams); red cards per match as a second, low-count metric.
 - Season drift removed by indirect standardisation: a referee's expected count E_i is the sum, over his

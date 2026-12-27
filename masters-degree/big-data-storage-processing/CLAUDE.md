@@ -8,13 +8,14 @@
 
 - Một trang tự chứa, `big-data-storage-processing.html`: dạy lại môn Lưu trữ và xử lý dữ liệu lớn theo đúng
   thứ tự các file slide (1, 2, 3.1, 3.3, 4.1, 4.2, 4.3, 4.6, 5 … 10).
-- Chỉ nạp font Google. Không build, mở thẳng là chạy. Có mục trên trang chủ (mục Master's Courses).
-- Một bản giao diện (BIGDATA-003): khung theo trang chủ (trắng pha xanh, đen pha xanh, xanh lá để nhấn; tiêu đề
+- Chỉ nạp font Google. Không build, mở thẳng là chạy.
+- Mã `BIGDATA-…` trong file này là số quyết định ở `DECISIONS.md`.
+- Chỉ giữ một bản giao diện (BIGDATA-003). Khung theo trang chủ (trắng pha xanh, đen pha xanh, xanh lá để nhấn; tiêu đề
   Space Grotesk); màu chặng dịu chỉ trong sơ đồ và nhãn chặng; khung chú ý xanh dương / hổ phách.
 - Nút `#readBtn` "Đọc liền" (`aria-pressed`) mở mọi khối Chi tiết `details.deep`; đáp án `.quiz` vẫn gập để người đọc tự trả lời trước.
 - Trạng thái Đọc liền lưu ở `localStorage['bd-read-all']` (`'1'` = bật). Bật/tắt giữ nguyên chỗ đang đọc.
 - Máy ≤ 640px nút chỉ còn biểu tượng; thanh trên ở 320px không được tràn ngang.
-- Không có cổng riêng. Kiểm, từ gốc repo:
+- Không có script kiểm riêng. Kiểm, từ gốc repo:
   `node tools/check.cjs masters-degree/big-data-storage-processing/big-data-storage-processing.html`.
 
 ## Cấu trúc trang
@@ -37,8 +38,8 @@
 ## Hai độ sâu đọc
 
 - Trang có hai chế độ: khung xương (mặc định, mọi khối Chi tiết gập) và Đọc liền (mở hết).
-- Khung xương dẫn đường: người đọc thấy cả bài, thấy chỗ đáng đào, rồi tự mở chi tiết.
-- Hai chế độ là hai độ sâu của cùng một bài, không phải "khung xương cộng phụ lục".
+- Khung xương cho người đọc thấy cả bài và chỗ đáng đọc sâu, rồi tự mở chi tiết.
+- Mỗi chế độ phải đọc được như một bài hoàn chỉnh; khối gập không phải phụ lục.
 
 Khung xương đạt khi:
 

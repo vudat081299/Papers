@@ -1,5 +1,8 @@
 # Limitations
 
+Short form of the limits of the method and the data. Mitigation, what remains, and the limits of the system (S-xx):
+`report/limitations.md`.
+
 - L-01 · BQ-1 uses chi2 p-values on count data: d2 has heavier tails than chi2 (2.2 % of matches above the
   0.99 quantile instead of 1 %), so the p-values are too small and Benjamini-Hochberg does not hold the FDR
   at 0.05. Flagged matches are candidates to check in a match report, not proven anomalies. Some flags may be

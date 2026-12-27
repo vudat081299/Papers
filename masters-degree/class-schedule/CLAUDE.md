@@ -1,7 +1,7 @@
 # `masters-degree/class-schedule/` — lịch học cao học
 
 Trang lịch học cá nhân của ba môn cao học Khoa học dữ liệu: tổng quan hôm nay, buổi tiếp theo, tiến độ,
-lịch tháng / tuần / danh sách, panel chi tiết môn và buổi. Có mục trên trang chủ (mục Master's Courses).
+lịch tháng / tuần / danh sách, panel chi tiết môn và buổi.
 
 ## File
 
@@ -13,13 +13,13 @@ lịch tháng / tuần / danh sách, panel chi tiết môn và buổi. Có mục
   (tháng, tuần, danh sách), `panel.js`, `parts.js` (mảnh dùng chung).
 - `src/main.js`: nạp dữ liệu, sự kiện, vẽ lại từng vùng.
 - `styles.css`: token màu trên `:root`, dark mode qua `prefers-color-scheme` và `data-theme`.
-- Theme lưu ở `localStorage['hub-theme']`, khoá chung cả site; tuỳ chọn khác ở `class-schedule:prefs:v1`.
+- Theme lưu ở `localStorage['hub-theme']`, khoá dùng chung với UI Kit và một số trang khác, đừng đổi tên; tuỳ chọn khác ở `class-schedule:prefs:v1`.
 - Màu và font theo trang chủ (SCHED-001, [DECISIONS.md](DECISIONS.md)). Mã màu chỉ khai ở token; vùng chạm ở điện thoại ≥ 40px.
 
 ## Giao diện
 
 - Tối giản theo SCHED-002: không thêm thẻ có viền, pill hay nhãn mono in hoa.
-- Buổi tiếp theo chỉ ở khối đầu; lịch ở khối dưới. Điện thoại: khối đầu nằm trong màn hình đầu (smoke kiểm).
+- Buổi tiếp theo chỉ ở khối đầu; lịch ở khối dưới. Điện thoại: khối đầu nằm trong màn hình đầu (`tools/smoke.cjs` kiểm).
 
 ## Luật dữ liệu
 
@@ -37,10 +37,10 @@ lịch tháng / tuần / danh sách, panel chi tiết môn và buổi. Có mục
 - Thử ở một thời điểm khác: thêm `?now=2026-11-18T18:15` (giờ Việt Nam) vào URL.
 - Mở bằng HTTP: `python3 -m http.server` ở gốc repo, rồi `http://localhost:8000/masters-degree/class-schedule/`.
 
-## Cổng: `sh masters-degree/class-schedule/tools/check.sh`
+## Kiểm: `sh masters-degree/class-schedule/tools/check.sh`
 
 - `node tools/verify.mjs`: dữ liệu khớp lịch gốc từng buổi, giờ Việt Nam, trạng thái, tiến độ, tìm kiếm.
 - `tsc -p tsconfig.json`: kiểm kiểu JSDoc (dùng `tsc` toàn cục, thiếu thì bỏ qua).
-- Cổng không bấm nút. Chạy tay thêm `node tools/smoke.cjs <url>`: bấm thật điều hướng, chip lọc, panel, tìm
+- Lệnh trên không bấm nút. Chạy tay thêm `node tools/smoke.cjs <url>`: bấm thật điều hướng, chip lọc, panel, tìm
   kiếm, giảng viên theo ngày, dòng môn, chọn ngày trên điện thoại, tràn ngang. Sửa sự kiện hay view thì chạy nó
   trước khi commit.

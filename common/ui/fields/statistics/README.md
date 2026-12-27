@@ -14,7 +14,6 @@ Component đặc thù cho trang dạy xác suất, thống kê. Trang gắn kit 
 - Số nhỏ hơn 0.0001 ở p-value viết `< 0.0001`. Ô gõ số nhận `0,05`, `0.05`, `3/8`, `5%`.
 - Mô phỏng dùng hạt giống cố định: tải lại trang ra đúng các mẫu cũ.
 - Lời quanh hình: p-value là xác suất gặp dữ liệu lệch ít nhất như đã thấy khi H₀ đúng, không phải xác suất H₀ đúng. Khoảng tin cậy đã tính xong thì hoặc chứa giá trị thật, hoặc không; muốn nói "xác suất 95%" về tham số thì dùng [Bayesian updating](#bayes).
-- Số tự đặt thì ghi "Số minh hoạ" ở `figcaption`; số thật thì ghi nguồn.
 - Đổi màu: [Recolouring figures](../../README.md#recolour).
 
 ## Components <!-- #components -->

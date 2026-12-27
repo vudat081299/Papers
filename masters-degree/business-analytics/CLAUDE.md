@@ -9,7 +9,6 @@ Hai trang HTML tự chứa (CSS, JS nằm trong file), không build, mở thẳn
 
 - Chỉ nạp font Google; `business-analytics.html` nạp thêm KaTeX từ jsDelivr.
 - Theme và tiến độ đọc lưu ở `localStorage`, mỗi trang một bộ khoá.
-- Có mục trên trang chủ (mục Master's Courses).
 - `fraud-detection-project.html` link tới `../data-science-roadmap/data-science-roadmap.html#/d-data`.
 - Đổi tên hay dời một trang thì `grep -rn '<tên file>'` cả repo và sửa mọi chỗ trỏ tới nó.
-- Không có cổng riêng. Kiểm, từ gốc repo: `node tools/check.cjs masters-degree/business-analytics/<trang>`.
+- Không có script kiểm riêng. Kiểm, từ gốc repo: `node tools/check.cjs masters-degree/business-analytics/<trang>`.

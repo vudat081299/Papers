@@ -2,7 +2,7 @@
 
     python -m pipelines.analytics.cusum
 
-Method (Params locked in README.md, "Locked analysis plan"):
+Method (Params locked in docs/analysis-plan.md):
 - Signal per team match: goal difference (all 26 seasons); xG difference only on the seasons whose xG
   passes DQ-301 (plausible and complete). On the Zenodo file no season passes, so xGD is skipped.
 - Phase I baseline, no peeking at the season being monitored:
