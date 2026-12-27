@@ -49,7 +49,8 @@ Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán
 | Kiểm gì | Chạy ở đâu | Kết quả |
 |---|---|---|
 | Hằng số Swift và Python cùng giá trị | `check.sh` | khớp |
-| Test Python | `check.sh`, workflow | đạt; so Core ML với PyTorch chỉ chạy trên macOS, tức ở workflow |
+| Test Python | `check.sh`, workflow | đạt |
+| Hai model Core ML trong app so với PyTorch | workflow (cần macOS) | cùng đáp án trên 12 đoạn, mỗi model |
 | Test `TennisCore`; Swift và Python viết riêng theo cùng spec, cùng ra đáp án trong `fixtures/` | `check.sh` trên máy có Swift, workflow | đạt |
 | Test app iPhone, thư viện Apple là bản giả | `check.sh` trên Linux có Swift | đạt; không có nghĩa là chạy đúng trên máy thật |
 | Sinh project, build hai app bằng Xcode, test app iPhone trên máy giả lập | workflow | đạt |
