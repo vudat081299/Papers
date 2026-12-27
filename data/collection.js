@@ -276,6 +276,17 @@ window.HUB = {
       keywords: 'tranh biện lập luận phản bác nguỵ biện hùng biện warrant steelman straw man burden of proof stasis framing POI British Parliamentary WSDC Lincoln-Douglas Public Forum debate'
     },
     {
+      section: 'thinking',
+      href: 'pages/psychology.html',
+      key: 'y',
+      kind: 'Guide',
+      title: 'Psychology',
+      hint: 'Vì sao ta làm thế',
+      desc: 'Tâm lý học từ neuron tới xã hội. Mỗi phát hiện nổi tiếng có nhãn: còn đứng vững, đang tranh cãi, hay đã đổ.',
+      tags: ['Cognition', 'Replication', 'Clinical'],
+      keywords: 'tâm lý học não trí nhớ thiên kiến cognitive bias replication crisis Stroop Big Five heritability CBT p-hacking cách học'
+    },
+    {
       section: 'english',
       href: 'english/',
       key: 'g',

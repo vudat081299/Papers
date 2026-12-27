@@ -1,0 +1,3336 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "top",
+      "eyebrow": [
+        "Science",
+        "Self-study course"
+      ],
+      "title": "Psychology",
+      "vi": "Tâm lý học: từ một neuron tới một xã hội",
+      "lead": "Vì sao một người mất ngủ và ngại gặp bạn bè? Tâm lý học trả lời ở **nhiều tầng cùng lúc**, đo từng tầng, và nói rõ kết quả nào đã đổ.",
+      "meta": {
+        "readtime": true,
+        "items": [
+          "6 phần, 11 bài thực hành"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Mọi hành vi có nhiều nguyên nhân cùng đúng. Câu hỏi có ích là **tầng nào sửa được rẻ nhất**, không phải tầng nào mới là thật.",
+      "items": [
+        "**Bằng chứng trước:** chỉ thí nghiệm phân nhóm ngẫu nhiên mới cho phép nói “gây ra” một cách chắc tay. Nhiều kết quả nổi tiếng đã không lặp lại được.",
+        "**Não đoán và lược bớt:** tri giác, chú ý, trí nhớ, tư duy đều bỏ thông tin để kịp thời gian, nên sai theo những kiểu đoán trước được.",
+        "**Hoàn cảnh và né tránh:** hoàn cảnh ảnh hưởng nhiều hơn ta tưởng khi xét người khác, và né tránh là thứ giữ nhiều rối loạn sống dai."
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "note",
+      "title": "Note · How to read the labels",
+      "blocks": [
+        "Phát hiện nào đáng cân nhắc đều mang một nhãn:",
+        {
+          "type": "ul",
+          "items": [
+            "{.k-chip.k-chip--ok|Holds up} lặp lại nhiều lần, ở nhiều nhóm nghiên cứu độc lập.",
+            "{.k-chip.k-chip--warn|Contested} hiệu ứng nhỏ hơn lúc đầu, chỉ đúng trong điều kiện hẹp, hoặc các nghiên cứu lớn cho kết quả khác nhau.",
+            "{.k-chip.k-chip--danger|Overturned} không lặp lại được, hoặc phương pháp gốc đã hỏng."
+          ]
+        },
+        "Trang để học, không phải để chẩn đoán mình hay người khác. Ví dụ xuyên suốt là An, 27 tuổi, một nhân vật tưởng tượng: ba tháng nay khó ngủ và ngại gặp bạn bè."
+      ]
+    },
+    {
+      "type": "mount",
+      "name": "index",
+      "label": "Sections by part",
+      "attrs": {
+        "style": "--k-index-reserve: 488px; --k-index-reserve-narrow: 344px"
+      }
+    },
+    {
+      "type": "part",
+      "id": "method",
+      "title": "Method",
+      "desc": "Bộ lọc cho mọi phần sau. Tâm lý học đo những thứ không cân được: sợ hãi, ý định, trí nhớ. Vì đo gián tiếp nên nó dễ sai, và phải biết nó sai ở đâu.",
+      "blocks": [
+        {
+          "type": "section",
+          "id": "s-what",
+          "title": "What psychology is, and is not",
+          "toc": "What it is",
+          "blocks": [
+            "An ngủ chập chờn, hay tỉnh lúc 3 giờ sáng, và bắt đầu từ chối mọi lời rủ đi chơi. Vì sao? Có ít nhất sáu câu trả lời **cùng đúng**: nhịp sinh học lệch, phản ứng căng thẳng kéo dài, chú ý bị hút về phía đe doạ, mất hứng thú, bạn bè thưa dần, và có thể một giai đoạn trầm cảm đang hình thành.",
+            "**Tâm lý học là khoa học về hành vi và các quá trình tinh thần.** Hành vi thì thấy được: bấm phím, tránh mặt, ngủ mấy tiếng. Quá trình tinh thần chỉ suy ra được: chú ý, trí nhớ, ý định. Việc của ngành là đo vế thứ hai qua vế thứ nhất.",
+            {
+              "type": "callout",
+              "kind": "tip",
+              "title": "Tip",
+              "blocks": [
+                "Một lời giải thích chỉ có giá trị khi nó **loại trừ được một khả năng nào đó**. Chuyện gì xảy ra nó cũng đúng thì nó là bói."
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "misreadings",
+              "text": "Five common misreadings",
+              "toc": "Five common misreadings"
+            },
+            {
+              "type": "details",
+              "summary": "“Tâm lý học chỉ là lẽ thường nói cầu kỳ”",
+              "blocks": [
+                "Lẽ thường thấy cả hai kết quả trái nhau đều hiển nhiên: “xa mặt cách lòng” và “càng xa càng nhớ”. Nó giải thích được mọi kết quả nên không dự đoán được kết quả nào.",
+                "Cảm giác “biết ngay mà” sau khi đã thấy đáp án có tên riêng: [[Hindsight bias]]."
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "“Học tâm lý là học đọc vị qua ngôn ngữ cơ thể”",
+              "blocks": [
+                "Con người đoán ai nói dối đúng khoảng **54%** số lần, chỉ hơn tung đồng xu một chút[^bond2006]. Khoanh tay thường chỉ có nghĩa là lạnh. Ngành này cho quy luật ở mức nhóm, không cho khả năng nhìn thấu một người."
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "“Tâm lý học là Freud”",
+              "blocks": [
+                "Freud đặt đúng vài câu hỏi lớn và sai phần nhiều câu trả lời. Còn lại: có xử lý ngoài ý thức, và tuổi thơ có ảnh hưởng. Không còn được nghiên cứu ủng hộ: mặc cảm Oedipus, giải mộng theo biểu tượng, libido như một dòng chất lỏng."
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "“Biết nhóm máu, cung, 16 kiểu người là hiểu người”",
+              "blocks": [
+                "Mô tả đủ mơ hồ thì ai đọc cũng thấy đúng về mình: [[Barnum effect]].",
+                "MBTI còn một lỗi kỹ thuật: nó **cắt đôi thang liên tục**, trong khi phần lớn người nằm gần giữa. Lệch nhẹ là đổi kiểu; các nghiên cứu thấy tới khoảng một nửa số người ra kiểu khác khi làm lại sau vài tuần. Cách thay thế có bằng chứng là [năm chiều liên tục](#s-pers)."
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "“Chụp được não sáng chỗ nào là giải thích xong”",
+              "blocks": [
+                "Thêm một câu về não, dù chẳng liên quan, làm lời giải thích nghe thuyết phục hơn[^weisberg2008]. Nhưng ảnh não trả lời *ở đâu*, còn câu hỏi thường là *vì sao*. Đèn máy tính nháy khi mở Word không giải thích được Word."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-levels",
+          "title": "One behaviour, many levels of explanation",
+          "toc": "Levels of explanation",
+          "blocks": [
+            "Năm 1963, Niko Tinbergen chỉ ra rằng “vì sao con vật làm thế?” là **bốn câu hỏi gói làm một**. Nhiều cuộc cãi nhau chỉ là mỗi bên đang trả lời một câu khác nhau.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Question",
+                "What it asks",
+                "An's insomnia"
+              ],
+              "rows": [
+                [
+                  "**Mechanism**",
+                  "Ngay lúc này, bộ máy nào đang chạy?",
+                  "Cơ thể còn ở trạng thái báo động; đầu óc không dứt được vòng nghĩ."
+                ],
+                [
+                  "**Development**",
+                  "Nó hình thành trong đời người này ra sao?",
+                  "Lớn lên với thói quen xử lý lo lắng bằng cách nghĩ đi nghĩ lại."
+                ],
+                [
+                  "**Function**",
+                  "Nó giúp ích gì?",
+                  "Tỉnh táo khi có nguy hiểm là có ích. Vấn đề là nó không tắt khi “nguy hiểm” là email công việc."
+                ],
+                [
+                  "**Evolution**",
+                  "Loài có nó từ đâu?",
+                  "Phản ứng căng thẳng có ở mọi động vật có xương sống, có trước con người và deadline rất lâu."
+                ]
+              ]
+            },
+            "Ghép với ba tầng **sinh học, tâm lý, xã hội**, ta có bản đồ của trang này. Ví dụ, An không đi gặp bạn tối nay:",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Level",
+                "Why An stays home"
+              ],
+              "rows": [
+                [
+                  "**Culture and society** · Part 5",
+                  "Chuẩn mực “bận là giỏi”; bạn bè cũng ít rủ nhau từ khi làm việc từ xa."
+                ],
+                [
+                  "**Person and situation** · Part 4",
+                  "Khá hướng nội, và ba lần gặp bạn gần nhất đều mệt, nên đoán “đi cũng chẳng vui”."
+                ],
+                [
+                  "**Mental processes** · Part 3",
+                  "Chú ý bị hút về phía đe doạ; dễ nhớ lần xấu hổ hơn lần vui."
+                ],
+                [
+                  "**Brain and body** · Part 2",
+                  "Thiếu ngủ tích luỹ, cảm xúc phản ứng mạnh hơn, khó kìm hơn."
+                ],
+                [
+                  "**Genes and evolution** · Part 2",
+                  "Mức nhạy với căng thẳng có phần di truyền."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "kind": "warn",
+              "title": "Pitfall · \"Tầng dưới mới là nguyên nhân thật\"",
+              "blocks": [
+                "Năm tầng không cạnh tranh nhau, và ảnh hưởng chạy cả hai chiều: cô lập xã hội cũng làm đổi giấc ngủ và hormone. Hãy đọc chúng như một vòng có thể cắt ở bất kỳ đâu. Với An, chỗ dễ nhất là giấc ngủ và lịch gặp người, không phải gen."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-how",
+          "title": "How a claim gets tested",
+          "toc": "How claims get tested",
+          "blocks": [
+            "Phần lớn phương pháp chỉ cho biết hai thứ **đi cùng nhau tới mức nào**. Muốn nói cái này **gây ra** cái kia thì cần thí nghiệm.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Method",
+                "What it does",
+                "What you can and cannot conclude"
+              ],
+              "rows": [
+                [
+                  "**Case study**",
+                  "Mô tả sâu một người, ví dụ [bệnh nhân H.M.](#s-regions)",
+                  "Cho thấy điều gì có thể xảy ra. Không suy ra cho số đông."
+                ],
+                [
+                  "**Observation**",
+                  "Ghi hành vi trong đời thật, không can thiệp.",
+                  "Biết chuyện gì xảy ra. Không kiểm soát được yếu tố nhiễu."
+                ],
+                [
+                  "**Survey**",
+                  "Hỏi một mẫu người.",
+                  "Ước lượng tỉ lệ, nếu mẫu đại diện. Lệch vì tự báo cáo và vì ai chịu trả lời."
+                ],
+                [
+                  "**Correlation**",
+                  "Đo hai biến trên nhiều người, tính $r$ từ −1 đến +1.",
+                  "Dự đoán được. Tự nó không nói được nhân quả."
+                ],
+                [
+                  "**Longitudinal study**",
+                  "Theo cùng nhóm người nhiều năm.",
+                  "Biết cái nào đến trước. Vẫn còn nhiễu; tốn kém, rơi rụng mẫu."
+                ],
+                {
+                  "hl": true,
+                  "cells": [
+                    "**Experiment**",
+                    "Phân nhóm ngẫu nhiên, đổi một biến, giữ mọi thứ khác như nhau.",
+                    "Cách chắc nhất để nói “gây ra”. Đổi lại, tình huống nhân tạo, và nhiều thứ không được phép can thiệp."
+                  ]
+                }
+              ]
+            },
+            "[[Random assignment]] mạnh vì nó làm hai nhóm giống nhau **về trung bình ở mọi biến, kể cả biến bạn chưa nghĩ ra**. Bạn không cần biết yếu tố nhiễu là gì; tung đồng xu đã rải chúng sang cả hai bên. Mẫu càng lớn thì rải càng đều.",
+            {
+              "type": "viz",
+              "id": "lab-conf",
+              "title": "High correlation, zero causation",
+              "label": "Interactive · simulated data",
+              "goal": "Thấy một [[Confounder]] tự nó tạo ra tương quan, dù tác động thật bằng 0.",
+              "texts": {
+                "label": "Biểu đồ chấm: giờ dùng mạng xã hội và mức trầm buồn, kèm đường khớp",
+                "x": "X: giờ dùng mạng xã hội",
+                "y": "Y: mức trầm buồn",
+                "fake": "**Tác động thật bằng 0** mà dữ liệu vẫn dốc rõ. Độ dốc này do biến Z tạo ra.",
+                "none": "Tác động thật bằng 0 và r cũng nhỏ. Mẫu nhỏ thì r vẫn nhảy nhiều; bấm New sample vài lần.",
+                "mixed": "Có cả tác động thật lẫn biến thứ ba. Chỉ nhìn X và Y thì không tách được hai phần.",
+                "real": "Phần lớn tương quan ở đây đến từ tác động thật."
+              },
+              "caption": [
+                "Dữ liệu mô phỏng. **X** là giờ dùng mạng xã hội, **Y** là mức trầm buồn, **Z** là thứ không ai đo, ví dụ đang thất nghiệp: vừa rảnh để lướt, vừa buồn.",
+                "**Để ý:** ở mặc định, X không hề tác động tới Y mà r vẫn quanh 0.64. Bài báo viết “có liên quan” là đúng; chữ “gây ra” là người đọc tự thêm."
+              ],
+              "alt": "Khi tác động thật bằng 0 và sức mạnh của Z là 0.8, tương quan lý thuyết là 0.64. Khi Z bằng 0, tương quan về quanh 0."
+            },
+            "Tương quan có thể xuất hiện mà X không gây ra Y theo ba đường: **biến thứ ba**; **chiều ngược lại**, vì trầm buồn khiến người ta ở nhà lướt mạng; và **trùng hợp**, khi mẫu nhỏ. Kéo cỡ mẫu xuống 20 rồi bấm New sample để thấy r nhảy.",
+            {
+              "type": "callout",
+              "kind": "tip",
+              "title": "Tip",
+              "blocks": [
+                "Gặp chữ “làm tăng”, “dẫn đến” trong tin tức, hãy hỏi: **ai được phân nhóm ngẫu nhiên, và vào cái gì?** Không có câu trả lời thì đó là suy diễn."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-stats",
+          "title": "Effect size, power and p-values",
+          "toc": "Effect size and power",
+          "blocks": [
+            "“Có ý nghĩa thống kê” không có nghĩa là lớn, quan trọng hay đúng. p < 0.05 chỉ nói: **nếu thật ra không có hiệu ứng**, dữ liệu lệch cỡ này trở lên xảy ra dưới 5% số lần.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Number",
+                "What it tells you",
+                "Quick reading"
+              ],
+              "rows": [
+                [
+                  "**[[Effect size]]** $d$",
+                  "Hai nhóm cách nhau bao nhiêu độ lệch chuẩn. Con số nên xem đầu tiên.",
+                  "0.2 nhỏ, 0.5 vừa, 0.8 lớn. Trung bình của tâm lý xã hội khoảng r = 0.21, tức d quanh 0.4[^richard2003]."
+                ],
+                [
+                  "**Correlation** $r$",
+                  "Hai biến đi cùng nhau tới đâu. $r^2$ là phần biến thiên chung.",
+                  "r = 0.3 là 9% biến thiên chung."
+                ],
+                [
+                  "**[[Statistical power]]**",
+                  "Xác suất phát hiện hiệu ứng nếu nó có thật.",
+                  "Nên có 80%. Một ước lượng cho các nghiên cứu tâm lý điển hình: khoảng 35%[^bakker2012]."
+                ],
+                [
+                  "**[[p-value]]**",
+                  "Dữ liệu lạ tới đâu nếu không có hiệu ứng.",
+                  "Nói về dữ liệu, không phải xác suất giả thuyết đúng. Không nói hiệu ứng to hay nhỏ."
+                ],
+                [
+                  "**[[Confidence interval]]**",
+                  "Dải giá trị còn hợp với dữ liệu.",
+                  "d = 0.45, CI [0.02, 0.88]: có thể gần bằng 0, cũng có thể lớn."
+                ]
+              ]
+            },
+            "Lực thấp không chỉ làm **bỏ sót** hiệu ứng thật. Trong số ít kết quả lọt qua p < 0.05, cỡ hiệu ứng còn bị **thổi phồng**, vì chỉ những mẫu tình cờ lệch mạnh mới lọt. Đó là lời nguyền người thắng ({en|winner's curse}).",
+            {
+              "type": "viz",
+              "id": "lab-power",
+              "title": "200 labs run the same study",
+              "label": "Interactive · simulated data",
+              "goal": "Thấy mẫu nhỏ và [[P-hacking]] làm hỏng những gì được công bố.",
+              "texts": {
+                "label": "Biểu đồ cột: cỡ hiệu ứng đo được ở 200 nghiên cứu, tô riêng các nghiên cứu đạt p dưới 0.05",
+                "x": "cỡ hiệu ứng đo được (d)",
+                "y": "số nghiên cứu",
+                "null": "Không có hiệu ứng thật. Khoảng 5% nghiên cứu vẫn đạt p < 0.05: đó là tỉ lệ báo động giả đã chấp nhận trước.",
+                "hack": "Không có hiệu ứng thật, vậy mà quanh 23% nghiên cứu “phát hiện” ra nó. Không ai bịa số; họ đo năm thứ rồi kể thứ đẹp nhất.",
+                "low": "Hiệu ứng có thật mà đa số phòng thí nghiệm không thấy. So hai số d trung bình: nhóm đạt p < 0.05 báo cáo quá cao.",
+                "high": "Đủ lực: đa số nghiên cứu thấy hiệu ứng, và d của nhóm đạt sát với sự thật hơn."
+              },
+              "caption": [
+                "Mỗi cột đếm số nghiên cứu theo d đo được. Thử lần lượt:",
+                {
+                  "type": "ol",
+                  "items": [
+                    "d = 0, tắt p-hacking: khoảng 5% đạt.",
+                    "d = 0, bật p-hacking: về lâu dài 1 − 0.95⁵ ≈ 23% đạt.",
+                    "d = 0.3, n = 20: lực chỉ khoảng 15%, và d của nhóm đạt cao gấp 2–3 lần sự thật."
+                  ]
+                },
+                "**Để ý:** chỉ đọc nhóm đạt p < 0.05 thì không cách nào biết phần còn lại đã bị bỏ."
+              ],
+              "alt": "200 nghiên cứu mô phỏng, mỗi nghiên cứu so hai nhóm bằng kiểm định t hai phía. Không có hiệu ứng thật: khoảng 5% đạt; đo năm thang rồi chọn thang đẹp nhất: khoảng 23%."
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-repl",
+          "title": "The replication crisis",
+          "toc": "Replication crisis",
+          "blocks": [
+            "Năm 2015, dự án {en|Reproducibility Project: Psychology} làm lại 100 nghiên cứu từ ba tạp chí hàng đầu. Bản gốc có **97%** đạt ý nghĩa thống kê; bản làm lại chỉ **36%**, và cỡ hiệu ứng trung bình còn khoảng một nửa[^osc2015].",
+            {
+              "type": "chart",
+              "chart": "bar",
+              "title": "Studies with p < 0.05, original and repeated",
+              "unit": "%",
+              "highlight": "Repeated",
+              "columns": [
+                "Study",
+                "Significant"
+              ],
+              "rows": [
+                [
+                  "Original",
+                  97
+                ],
+                [
+                  "Repeated",
+                  36
+                ]
+              ],
+              "horizontal": true,
+              "caption": "Nguồn: Open Science Collaboration, *Science*, 2015."
+            },
+            "36% **không** có nghĩa 64% còn lại là sai: một bản làm lại cũng có thể trượt vì may rủi. Nhưng cả nhóm thì rõ ràng yếu hơn điều đã công bố. Phần lớn không phải gian lận, mà là bốn thói quen cộng dồn:",
+            {
+              "type": "ul",
+              "items": [
+                "**Mẫu quá nhỏ.**",
+                "**Phân tích quá tự do:** chọn thang đo, loại dữ liệu sau khi đã nhìn kết quả.",
+                "**[[Publication bias]]:** kết quả “không thấy gì” ít được đăng.",
+                "**Ít ai làm lại:** làm lại nghiên cứu của người khác không giúp thăng tiến."
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "s-repl-fix",
+              "text": "What changed since",
+              "toc": "What changed"
+            },
+            {
+              "type": "ul",
+              "items": [
+                "**Preregistration:** công bố giả thuyết và cách phân tích trước khi thu dữ liệu.",
+                "**Registered report:** tạp chí nhận đăng theo thiết kế, trước khi biết kết quả.",
+                "**Many labs:** nhiều phòng thí nghiệm cùng làm một nghiên cứu, hàng nghìn người thay cho vài chục sinh viên.",
+                "**Open data:** nhiều tạp chí yêu cầu hoặc khuyến khích công khai dữ liệu, mã phân tích và cỡ hiệu ứng."
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "s-repl-table",
+              "text": "Famous findings, current status",
+              "toc": "Famous findings"
+            },
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Finding",
+                "What happened when tested again",
+                "Status"
+              ],
+              "rows": [
+                [
+                  "**Ego depletion**: tự chủ cạn dần như bình xăng",
+                  "23 phòng, 2,141 người: d = 0.04[^hagger2016]. 36 phòng, 3,531 người: d = 0.06[^vohs2021]. Cả hai không khác 0.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "**Social priming**: đọc từ về tuổi già thì đi chậm lại",
+                  "Đo bằng cảm biến thì không thấy; chỉ thấy khi người đo được bảo trước là sẽ thấy[^doyen2012].",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "**Power pose**: đứng dang tay đổi hormone và hành vi",
+                  "Bản gốc 42 người. Làm lại với 200 người: không đổi hormone, không đổi hành vi, chỉ *cảm thấy* mạnh hơn[^ranehill2015].",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "**Stanford prison**: vai trò biến người thành ác",
+                  "Cai ngục được hướng dẫn trước; không có nhóm đối chứng. Xem [mục Influence](#s-infl).",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "**Marshmallow test**: trẻ chờ được thì sau này thành công",
+                  "Hơn 900 trẻ: liên hệ yếu hơn nhiều, và phần lớn mất đi khi tính tới gia đình và năng lực sẵn có[^watts2018].",
+                  "{.k-chip.k-chip--warn|Contested}"
+                ],
+                [
+                  "**Growth mindset**: tin là học được thì học giỏi lên",
+                  "Thử nghiệm toàn quốc ở Mỹ: điểm trung bình tăng khoảng 0.1 điểm GPA ở nhóm học yếu hơn[^yeager2019].",
+                  "{.k-chip.k-chip--warn|Contested}"
+                ],
+                [
+                  "**Spacing, Stroop, conditioning**",
+                  "Lặp lại đều đặn hàng chục năm.",
+                  "{.k-chip.k-chip--ok|Holds up}"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "kind": "warn",
+              "title": "Pitfall · \"Vậy tâm lý học toàn đồ dỏm\"",
+              "blocks": [
+                "Ngành khác cũng gặp. Một hãng dược chỉ xác nhận được 6 trong 53 nghiên cứu ung thư tiền lâm sàng nổi bật[^begley2012]. Tâm lý học đáng tin hơn sau khi tự làm lại, tự công bố và tự đổi quy trình."
+              ]
+            },
+            {
+              "type": "quiz",
+              "q": "Một nghiên cứu 30 người báo cáo hiệu ứng rất lớn, p = 0.03. Nên nghĩ gì trước tiên?",
+              "options": [
+                "Xác suất giả thuyết đúng là 97%.",
+                "Hiệu ứng có thể có thật, nhưng con số này nhiều khả năng bị phồng.",
+                "Mẫu nhỏ mà vẫn đạt p < 0.05 thì càng đáng tin.",
+                "p = 0.03 nên hiệu ứng quan trọng trong thực tế."
+              ],
+              "correct": 1,
+              "explain": "Mẫu nhỏ thì chỉ lần lệch mạnh mới lọt qua p < 0.05, nên cỡ hiệu ứng báo cáo thường quá cao. p không phải xác suất giả thuyết đúng, và không đo tầm quan trọng."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part",
+      "id": "brain",
+      "title": "Brain",
+      "desc": "Phần cứng. Ba ý cần giữ: neuron báo cường độ bằng nhịp; chức năng nằm ở mạng lưới; não đổi theo việc nó làm nhiều.",
+      "blocks": [
+        {
+          "type": "section",
+          "id": "s-neuron",
+          "title": "Neurons speak in pulses",
+          "toc": "Neurons",
+          "blocks": [
+            "Một [[Neuron]] nhận tín hiệu từ hàng nghìn neuron khác và cộng dồn. Vượt ngưỡng thì nó **bắn** một xung điện cao như nhau mọi lần. Kích thích mạnh hơn không làm xung to hơn, mà làm xung **dày hơn**.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Part",
+                "Job",
+                "Why it matters"
+              ],
+              "rows": [
+                [
+                  "**Dendrite**",
+                  "Nhận tín hiệu từ neuron khác.",
+                  "Khi học, thứ thay đổi chủ yếu là các kết nối, không phải số neuron."
+                ],
+                [
+                  "**Cell body and axon hillock**",
+                  "Cộng tín hiệu; tới khoảng −55 mV thì bắn.",
+                  "Cộng cả ga lẫn phanh, nên “tăng hoạt động” có thể chỉ là nhả phanh."
+                ],
+                [
+                  "**Action potential**",
+                  "Xung điện chạy dọc axon, độ cao cố định.",
+                  "Cường độ nằm ở nhịp bắn."
+                ],
+                [
+                  "**Myelin**",
+                  "Lớp cách điện; xung nhảy qua các khe.",
+                  "Nhanh tới khoảng 100 m/s. Mất myelin gây bệnh đa xơ cứng."
+                ],
+                [
+                  "**[[Synapse]]**",
+                  "Khe nối; tín hiệu điện chuyển thành hoá chất rồi gắn vào thụ thể.",
+                  "Phần lớn thuốc hướng thần và chất gây nghiện tác động ở đây."
+                ]
+              ]
+            },
+            "Não có khoảng **86 tỉ neuron** và chừng ấy tế bào thần kinh đệm[^azevedo2009]. Nó nặng 2% cơ thể mà dùng khoảng **20% năng lượng** lúc nghỉ. Não không đủ sức xử lý kỹ mọi thứ, nên phải chọn lọc và đi đường tắt.",
+            {
+              "type": "h3",
+              "id": "hebb",
+              "text": "Learning is reweighting connections",
+              "toc": "Learning as reweighting"
+            },
+            "Neuron cùng hoạt động thì kết nối giữa chúng mạnh lên; kết nối ít dùng yếu đi. Donald Hebb nêu ý này năm 1949. Cơ chế được nghiên cứu nhiều nhất là [[Long-term potentiation]].",
+            "Ý này hợp với điều đo được ở [mục cách học](#s-study): tự nhớ lại giúp nhớ lâu hơn đọc lại.",
+            {
+              "type": "callout",
+              "kind": "analogy",
+              "title": "Analogy",
+              "blocks": [
+                "Não giống máy tính ở chỗ cả hai đều xử lý thông tin.",
+                "**Chỗ ví von không khớp:** não không tách bộ nhớ với bộ xử lý. Cùng những synapse ấy vừa lưu vừa tính. Không có địa chỉ ô nhớ, không có bản sao chính xác. Vì thế nhớ lại là [dựng lại](#s-mem), không phải mở một file."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-regions",
+          "title": "Regions are nodes, functions are networks",
+          "toc": "Brain regions",
+          "blocks": [
+            "Bản đồ não cho biết **điều gì hỏng khi một vùng bị thương**, không cho biết vùng ấy “chứa” chức năng. Cắt dây điện làm đèn tắt, nhưng ánh sáng không nằm trong dây.",
+            {
+              "type": "data-figure",
+              "name": "labelled",
+              "id": "viz-regions",
+              "label": "Labelled diagram",
+              "title": "A left-side view of the brain",
+              "goal": "Biết mỗi vùng thường tham gia việc gì.",
+              "data": {
+                "src": "img/psychology-brain.svg",
+                "alt": "Hình vẽ đơn giản nửa trái bộ não, mặt trước ở bên trái",
+                "ratio": 1.4,
+                "hint": "Bấm một chấm để xem vùng ấy hay tham gia việc gì.",
+                "points": [
+                  {
+                    "x": 22,
+                    "y": 36,
+                    "label": "Frontal lobe",
+                    "text": "Lên kế hoạch, kìm hãm, quyết định, điều khiển vận động."
+                  },
+                  {
+                    "x": 56,
+                    "y": 18,
+                    "label": "Parietal lobe",
+                    "text": "Xúc giác, vị trí của cơ thể trong không gian, hướng chú ý."
+                  },
+                  {
+                    "x": 85,
+                    "y": 46,
+                    "label": "Occipital lobe",
+                    "text": "Thị giác."
+                  },
+                  {
+                    "x": 46,
+                    "y": 63,
+                    "label": "Temporal lobe",
+                    "text": "Thính giác, nhận ra vật và khuôn mặt, hiểu ngôn ngữ."
+                  },
+                  {
+                    "x": 31,
+                    "y": 50,
+                    "label": "Broca's area",
+                    "text": "Nói ra lời. Tổn thương ở đây: nói khó khăn, ngắt quãng, hiểu người khác tốt hơn nói."
+                  },
+                  {
+                    "x": 65,
+                    "y": 48,
+                    "label": "Wernicke's area",
+                    "text": "Hiểu lời. Tổn thương ở đây: nói trôi chảy nhưng thiếu nghĩa, khó hiểu người khác."
+                  },
+                  {
+                    "x": 50,
+                    "y": 51,
+                    "label": "Hippocampus (inside)",
+                    "text": "Hồi hải mã, nằm sâu bên trong: tạo ký ức mới về sự kiện, bản đồ không gian."
+                  },
+                  {
+                    "x": 40,
+                    "y": 57,
+                    "label": "Amygdala (inside)",
+                    "text": "Hạch hạnh nhân, nằm sâu bên trong: đánh dấu điều gì quan trọng về cảm xúc, không chỉ sợ hãi."
+                  },
+                  {
+                    "x": 63,
+                    "y": 84,
+                    "label": "Hypothalamus and brainstem",
+                    "text": "Ngủ, đói, hormone, nhịp tim, nhịp thở. Vùng dưới đồi thật ra nằm sâu, ngay trên thân não."
+                  },
+                  {
+                    "x": 80,
+                    "y": 75,
+                    "label": "Cerebellum",
+                    "text": "Tiểu não: phối hợp cử động, thăng bằng, canh thời gian."
+                  }
+                ]
+              },
+              "caption": "Hình đơn giản, không theo tỉ lệ giải phẫu. Bấm Test yourself để tự kiểm.",
+              "alt": "Mặt trước ở bên trái. Thuỳ trán ở trước, thuỳ đỉnh ở trên, thuỳ chẩm ở sau, thuỳ thái dương ở dưới, tiểu não ở dưới phía sau. Hồi hải mã và hạch hạnh nhân nằm sâu bên trong thuỳ thái dương."
+            },
+            "Bốn ca bệnh cho thấy các chức năng tách nhau ra ở đâu:",
+            {
+              "type": "ul",
+              "items": [
+                "**Phineas Gage (1848):** thanh sắt xuyên thuỳ trán. Vẫn sống, vẫn nói, nhưng khó kìm hãm và giữ kế hoạch. Mức đổi tính cách đã bị kể phóng đại; bằng chứng gốc rất mỏng.",
+                "**H.M. (1953):** bị cắt phần lớn hồi hải mã hai bên để chữa động kinh. Không tạo được ký ức mới về sự kiện, nhưng **vẫn tiến bộ ở kỹ năng tay** dù không nhớ đã tập. Trí nhớ có nhiều hệ.",
+                "**Broca (1861), Wernicke (1874):** nói ra và hiểu lời có thể hỏng riêng.",
+                "**Não chẻ đôi (từ thập niên 1960, Sperry và Gazzaniga):** cắt thể chai nối hai bán cầu. Bán cầu trái **bịa ra lý do** cho việc bán cầu phải khởi xướng. Cảm giác “tôi biết vì sao tôi làm” không đáng tin như ta tưởng."
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "plasticity",
+              "text": "Plasticity and its limits",
+              "toc": "Plasticity"
+            },
+            "Não thay đổi theo kinh nghiệm suốt đời {.k-chip.k-chip--ok|Holds up}. Người mù đọc chữ nổi dùng cả vỏ não thị giác để xử lý xúc giác.",
+            "Ví dụ hay được kể là tài xế taxi London: học thuộc bản đồ thành phố và có phần sau hồi hải mã lớn hơn. Kết quả này chủ yếu đến từ một nhóm nghiên cứu, mẫu nhỏ {.k-chip.k-chip--warn|Contested}.",
+            "Đừng suy quá đà. Trò “luyện não” chủ yếu làm bạn giỏi hơn **ở chính trò đó**[^simons2016]; lời hứa thông minh lên nói chung thì {.k-chip.k-chip--danger|Overturned}."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-chem",
+          "title": "No such thing as a happiness chemical",
+          "toc": "Chemistry and hormones",
+          "blocks": [
+            "“Dopamine là khoái cảm, serotonin là hạnh phúc” là sai. Cùng một chất làm việc khác nhau ở mạch khác nhau. Dopamine ở mạch vận động giúp cử động (thiếu thì gây Parkinson); ở mạch tưởng thưởng nó báo [[Reward prediction error]].",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Chemical",
+                "What it does",
+                "What the slogan gets wrong"
+              ],
+              "rows": [
+                [
+                  "**Dopamine**",
+                  "Tăng khi kết quả tốt hơn dự đoán, giữ mức nền khi đúng dự đoán, giảm khi tệ hơn. Cũng giúp cử động.",
+                  "Gần với *muốn* hơn *thích*: chuột gần như hết dopamine vẫn tỏ ra thích vị ngọt, nhưng không buồn đi lấy."
+                ],
+                [
+                  "**Serotonin**",
+                  "Tham gia điều chỉnh khí sắc, giấc ngủ, ăn uống. Phần lớn nằm ở ruột.",
+                  "“Thiếu serotonin gây trầm cảm” là quá đơn giản, xem [mục nguyên nhân](#s-cause)."
+                ],
+                [
+                  "**Glutamate và GABA**",
+                  "Ga chính và phanh chính của não.",
+                  "Ít được nhắc dù hầu hết synapse dùng một trong hai. Rượu, thuốc nhóm benzodiazepine tăng tác dụng của GABA."
+                ],
+                [
+                  "**Acetylcholine**",
+                  "Làm cơ co; ở não liên quan chú ý và học.",
+                  "Giảm mạnh trong Alzheimer; một nhóm thuốc điều trị nhắm vào nó."
+                ],
+                [
+                  "**Noradrenaline**",
+                  "Cảnh giác, huy động cơ thể.",
+                  "Cùng adrenaline từ tuyến thượng thận làm tim đập nhanh khi lo."
+                ],
+                [
+                  "**Cortisol** (hormone)",
+                  "Huy động năng lượng. Cao lúc sáng sớm, thấp về đêm.",
+                  "Không phải “hormone xấu”. Vấn đề là kéo dài và lệch nhịp."
+                ],
+                [
+                  "**Oxytocin** (hormone)",
+                  "Sinh nở, cho con bú, gắn bó.",
+                  "“Hormone tình yêu” là phóng đại. Có nghiên cứu còn thấy nó tăng thiên vị nhóm mình. Thí nghiệm xịt mũi lặp lại kém. {.k-chip.k-chip--warn|Contested}"
+                ]
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "stress-axis",
+              "text": "The stress axis",
+              "toc": "Stress axis"
+            },
+            "Hệ **giao cảm** là ga: tim nhanh, đồng tử giãn. Hệ **phó giao cảm** là phanh: nghỉ, tiêu hoá, ngủ. Khi căng thẳng kéo dài, [[HPA axis]] giữ cortisol trong máu; đủ cortisol thì nó tự báo dừng, một vòng phản hồi âm.",
+            "Căng thẳng nhiều tháng có thể làm vòng này lệch nhịp. Cách lệch không giống nhau ở mọi người: có người cortisol tối cao hơn, có người lại thấp đi. Với An, chỉ dựa vào việc tỉnh lúc 3 giờ sáng thì chưa kết luận được gì về hormone."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-genes",
+          "title": "What heritability really means",
+          "toc": "Genes and heritability",
+          "blocks": [
+            "“Di truyền 50%” **không** có nghĩa nửa tính cách của bạn do gen. [[Heritability]] ($h^2$) nói về **một quần thể**: trong nhóm này, *sự khác nhau* giữa người với người gắn với khác biệt gen bao nhiêu phần?",
+            "Hỏi “ở anh này bao nhiêu phần trăm là do gen” cũng như hỏi diện tích hình chữ nhật do chiều dài đóng góp bao nhiêu phần trăm. Câu hỏi không có nghĩa.",
+            {
+              "type": "viz",
+              "id": "lab-herit",
+              "title": "Make environments fairer, heritability goes up",
+              "label": "Interactive · simulated data",
+              "goal": "Thấy h² đổi mạnh trong khi gen đứng yên.",
+              "texts": {
+                "label": "Thanh chia phương sai và biểu đồ chấm: phần gen và biểu hiện của 140 người",
+                "bar": "Phương sai chia làm hai phần",
+                "x": "phần gen của mỗi người",
+                "y": "biểu hiện",
+                "high": "Chấm bám sát đường chéo: **trong quần thể này**, biết gen là đoán khá đúng biểu hiện.",
+                "mid": "Cả hai nguồn cùng đóng góp.",
+                "low": "Chấm tản rộng: môi trường quá chênh lệch, biết gen chỉ đoán được rất ít."
+              },
+              "caption": [
+                "Biểu hiện = phần gen + phần môi trường; đường đứt là chỗ môi trường không góp gì.",
+                "**Để ý:** giữ đa dạng gen ở 1.0, kéo bất bình đẳng môi trường từ 2.0 xuống 0.2: h² đi từ 0.20 lên 0.96. Không gen nào đổi. h² cao không chứng tỏ can thiệp là vô ích."
+              ],
+              "alt": "h² = phương sai do gen chia cho tổng phương sai. Đa dạng gen 1.0: môi trường 2.0 cho h² = 0.20; môi trường 0.2 cho h² = 0.96."
+            },
+            "Dữ liệu thật phức tạp hơn. Ở Mỹ, trí tuệ của trẻ nhà khá giả có h² cao hơn trẻ nhà nghèo; ở Tây Âu và Úc thì không thấy[^tucker2016]. {.k-chip.k-chip--warn|Contested}",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Trait",
+                "$h^2$ (approx.)",
+                "Note"
+              ],
+              "rows": [
+                [
+                  "Chiều cao",
+                  "0.8",
+                  "Vẫn tăng qua các thế hệ nhờ dinh dưỡng: h² cao không có nghĩa là không đổi được."
+                ],
+                [
+                  "IQ",
+                  "0.4 → 0.7–0.8",
+                  "Tăng theo tuổi: người lớn tự chọn môi trường hợp với mình."
+                ],
+                [
+                  "Năm nét nhân cách",
+                  "0.4–0.5",
+                  "Phần còn lại chủ yếu là trải nghiệm riêng và sai số đo, ít do nếp nhà chung."
+                ],
+                [
+                  "Tâm thần phân liệt",
+                  "0.8",
+                  "Một người sinh đôi cùng trứng mắc thì người kia mắc khoảng 33% (nghiên cứu Đan Mạch)[^hilker2018]; các nghiên cứu cũ báo tới gần 50%."
+                ],
+                [
+                  "Trầm cảm",
+                  "0.35–0.4",
+                  "Biến cố đời sống có phần lớn."
+                ]
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Gene–environment interplay",
+              "blocks": [
+                {
+                  "type": "ul",
+                  "items": [
+                    "**Tương quan gen và môi trường:** trẻ thích đọc được mua nhiều sách hơn, nên một phần “môi trường” là do gen kéo tới.",
+                    "**Tương tác gen và môi trường:** cùng một hoàn cảnh ảnh hưởng khác nhau tới người có gen khác nhau. Ví dụ nổi tiếng nhất, một biến thể gen serotonin chỉ gây trầm cảm khi có sang chấn, đã không đứng vững ở mẫu hàng trăm nghìn người[^border2019]. {.k-chip.k-chip--danger|Overturned} cho ví dụ ấy, không phải cho ý tưởng chung.",
+                    "**Epigenetics:** môi trường đổi mức hoạt động của gen. Có thật, nhưng chuyện sang chấn di truyền qua nhiều đời ở người còn thiếu bằng chứng. {.k-chip.k-chip--warn|Contested}"
+                  ]
+                }
+              ],
+              "deep": true
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-sleep",
+          "title": "Sleep is active work",
+          "toc": "Sleep and body clock",
+          "blocks": [
+            "Khi ngủ, não vẫn làm việc: **củng cố trí nhớ** bằng cách phát lại một phần trải nghiệm trong ngày {.k-chip.k-chip--ok|Holds up}. Thiếu ngủ vì thế làm hỏng việc học và khí sắc, không chỉ gây buồn ngủ.",
+            "Bạn có thể đã nghe “ngủ là lúc não dọn rác”. Ý này dựa chủ yếu vào chuột, và một nghiên cứu năm 2024 thấy điều ngược lại[^miao2024]. {.k-chip.k-chip--warn|Contested}",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Stage",
+                "Features",
+                "What it is linked to"
+              ],
+              "rows": [
+                [
+                  "**N1**",
+                  "Vài phút chuyển tiếp",
+                  "Hay giật cơ khi thiếp đi; dễ bị đánh thức."
+                ],
+                [
+                  "**N2**",
+                  "Khoảng nửa đêm ngủ",
+                  "Có các đợt sóng ngắn ({en|sleep spindles}) gắn với củng cố trí nhớ."
+                ],
+                [
+                  "**N3, deep sleep**",
+                  "Sóng chậm, dồn ở đầu đêm",
+                  "Củng cố ký ức sự kiện, hồi phục, tiết hormone tăng trưởng."
+                ],
+                [
+                  "**REM**",
+                  "Mắt chuyển động nhanh, cơ gần như liệt, dồn ở cuối đêm",
+                  "Phần lớn giấc mơ sống động; có thể liên quan xử lý cảm xúc."
+                ]
+              ]
+            },
+            "Mỗi chu kỳ khoảng **90 phút**, lặp 4–6 lần. Người lớn cần 7 giờ trở lên, thường 7–9 giờ. Người thật sự chỉ cần dưới 6 giờ rất hiếm.",
+            {
+              "type": "callout",
+              "kind": "warn",
+              "title": "Pitfall · \"Ngủ ít thì mất ngủ sâu trước\"",
+              "blocks": [
+                "Thường ngược lại. Não ưu tiên lấy đủ ngủ sâu ngay khi thiếp đi, nên cắt ngắn đêm chủ yếu làm mất **N2 và REM**. Dậy sớm hơn hai tiếng mất nhiều REM nhất, vì REM dồn về sáng."
+              ]
+            },
+            "Đồng hồ cơ thể chỉnh giờ chủ yếu bằng **ánh sáng vào mắt**. Ánh sáng buổi sáng kéo giờ ngủ sớm lên, ánh sáng buổi tối đẩy nó muộn đi. Ra ngoài trời ngay sau khi dậy là việc rẻ và đáng thử với An.",
+            {
+              "type": "callout",
+              "kind": "note",
+              "title": "Note · Cause runs both ways",
+              "blocks": [
+                "Mất ngủ làm tăng nguy cơ trầm cảm về sau, và trầm cảm phá giấc ngủ. Liệu pháp nhận thức – hành vi cho mất ngủ ([[CBT-I]]) trị mất ngủ tốt {.k-chip.k-chip--ok|Holds up}, và trong nhiều thử nghiệm còn làm nhẹ triệu chứng trầm cảm."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-reward",
+          "title": "Reward and addiction",
+          "toc": "Reward and addiction",
+          "blocks": [
+            "Hệ tưởng thưởng dạy bạn lặp lại việc có ích. Nó học bằng **sai lệch so với dự đoán**. Chất gây nghiện tạo tín hiệu mạnh và nhanh bất thường, nên não học một bài rất đậm về một thứ có hại. Nói “thiếu ý chí” là bỏ qua cơ chế này.",
+            {
+              "type": "ul",
+              "items": [
+                "**Dung nạp:** cần liều cao hơn để có cùng tác dụng.",
+                "**Từ thích sang muốn:** khoái cảm giảm mà cơn thèm tăng. Nhiều người nghiện lâu năm tả đúng như vậy: không còn vui, vẫn phải dùng.",
+                "**Dấu hiệu gợi thèm:** con phố, người quen, tiếng chuông tự kích hoạt cơn thèm. Vì thế đổi môi trường có ích."
+              ]
+            },
+            "Ca nổi tiếng là lính Mỹ dùng heroin ở Việt Nam. Trong số người nghiện khi ở đó, chỉ một phần nhỏ nghiện lại sau khi về nước (các bản tóm tắt ghi 5–12%)[^hall2017], thấp hơn hẳn người cai rồi trở lại chỗ cũ. Hai nhóm khác nhau nhiều điểm, nên đây là gợi ý về vai trò của môi trường, chưa phải bằng chứng chắc.",
+            "Trò chơi có hộp quà và bảng tin mạng xã hội cũng trả thưởng thất thường. Cơ chế học giống nhau; việc có gọi đó là *nghiện* hay không thì {.k-chip.k-chip--warn|Contested}. Bạn sẽ tự thử ở [lịch củng cố](#s-learn).",
+            {
+              "type": "quiz",
+              "q": "“IQ có h² = 0.7” nghĩa là gì?",
+              "options": [
+                "70% IQ của mỗi người do gen.",
+                "Can thiệp giáo dục chỉ đổi được tối đa 30%.",
+                "Trong quần thể được đo, khoảng 70% khác biệt về IQ gắn với khác biệt gen.",
+                "Bố mẹ thông minh thì 70% khả năng con thông minh."
+              ],
+              "correct": 2,
+              "explain": "h² là tỉ lệ phương sai trong một quần thể, ở một hoàn cảnh. Nó không chia IQ của một người, không đặt trần cho can thiệp, và không phải xác suất truyền cho con."
+            },
+            {
+              "type": "callout",
+              "kind": "tip",
+              "title": "Tip",
+              "blocks": [
+                "Mọi thứ tâm lý đều “do não”, nên biết vậy chưa giúp gì. Hãy hỏi: **ở tầng này có việc gì rẻ để làm không?** Với An: ánh sáng buổi sáng, giờ dậy cố định, không cà phê buổi chiều."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part",
+      "id": "mind",
+      "title": "Mind",
+      "desc": "Đường đi của thông tin: vào, lọc, học, lưu, nghĩ, nói, đo. Ở mỗi chặng não bỏ bớt thông tin để kịp thời gian, nên sai theo kiểu đoán trước được.",
+      "blocks": [
+        {
+          "type": "section",
+          "id": "s-percep",
+          "title": "Perception is a best guess",
+          "toc": "Sensation and perception",
+          "blocks": [
+            "**Cảm giác** đổi ánh sáng, âm thanh thành xung thần kinh. **Tri giác** dựng một thế giới có nghĩa từ các xung ấy. Dữ liệu vào luôn thiếu: ảnh trên võng mạc phẳng, lộn ngược, có một điểm mù, và rung liên tục.",
+            "Một cách giải thích có ảnh hưởng lớn: não **đoán trước rồi sửa** phần lệch. Ảo giác thị giác là chỗ lời đoán lộ ra. Hai ô cùng độ sáng trông khác nhau vì não đã trừ đi phần bóng đổ mà nó suy ra.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Idea",
+                "Meaning",
+                "Everyday use"
+              ],
+              "rows": [
+                [
+                  "**Absolute threshold**",
+                  "Cường độ nhỏ nhất nhận ra được 50% số lần.",
+                  "Ngưỡng cảm giác là xác suất, không phải công tắc."
+                ],
+                [
+                  "**[[Weber's law]]**",
+                  "Khác biệt vừa đủ thấy tỉ lệ với mức nền: $\\Delta I / I = k$.",
+                  "Thêm 1 kg vào 5 kg thì thấy rõ, vào 50 kg thì khó thấy."
+                ],
+                [
+                  "**Adaptation**",
+                  "Kích thích không đổi thì cảm giác nhạt dần.",
+                  "Bạn không còn thấy quần áo trên da. Hệ này để ý thay đổi."
+                ],
+                [
+                  "**Bottom-up, top-down**",
+                  "Đi lên từ dữ liệu, đi xuống từ kỳ vọng.",
+                  "Đọc được chữ xấu nhờ ngữ cảnh, và đọc sai khi kỳ vọng sai."
+                ],
+                [
+                  "**Gestalt principles**",
+                  "Nhóm các mảnh: gần nhau, giống nhau, khép kín, chuyển động cùng nhau.",
+                  "Trên giao diện, khoảng cách nói “thuộc về nhau” mà không cần đường kẻ."
+                ],
+                [
+                  "**Constancy**",
+                  "Vật vẫn “cùng màu, cùng cỡ” khi ánh sáng, khoảng cách đổi.",
+                  "Hệ này gặp đầu vào lạ thì sinh ảo giác."
+                ]
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "signal-detection",
+              "text": "Signal detection: every yes has a price",
+              "toc": "Signal detection"
+            },
+            "Bác sĩ đọc phim, máy soi hành lý, bộ lọc gian lận, và An đọc một tin nhắn cụt lủn đều gặp cùng bài toán. [[Signal detection theory]] tách hai thứ: **năng lực phân biệt** ($d'$) và **ngưỡng** để nói “có”. Hai người giỏi như nhau vẫn báo nhầm khác nhau, chỉ vì đặt ngưỡng khác nhau.",
+            {
+              "type": "viz",
+              "id": "lab-sdt",
+              "title": "Move the threshold, trade one error for another",
+              "label": "Interactive",
+              "goal": "Thấy vì sao “cẩn thận hơn” không xoá được cả hai loại lỗi.",
+              "texts": {
+                "label": "Hai đường cong chuông: không có tín hiệu và có tín hiệu, cùng vạch ngưỡng",
+                "x": "cường độ cảm nhận",
+                "no": "nói “không”",
+                "yes": "nói “có”",
+                "blind": "d′ gần 0: hai đường gần trùng nhau, bạn đang đoán mò. Kéo ngưỡng chỉ đổi kiểu sai.",
+                "loose": "Ngưỡng thấp: ít bỏ sót, nhưng báo nhầm rất nhiều.",
+                "strict": "Ngưỡng cao: ít báo nhầm, nhưng bỏ sót hơn nửa số tín hiệu thật.",
+                "mid": "Muốn giảm **cả hai** loại lỗi thì phải tăng d′, tức là đo tốt hơn."
+              },
+              "caption": [
+                "Bạn chỉ thấy cường độ cảm nhận, không biết nó đến từ đường nào.",
+                "**Để ý:** ở mặc định, bắt đúng 62% và báo nhầm 7%. Kéo ngưỡng sang trái: bỏ sót giảm, báo nhầm tăng ngay."
+              ],
+              "alt": "d′ = 1.8, ngưỡng 1.5: bắt đúng 62%, bỏ sót 38%, báo nhầm 7%, cho qua đúng 93%."
+            },
+            "Máy soi sân bay đặt ngưỡng thấp: thà báo nhầm nhiều chai nước. Sàng lọc ung thư cũng vậy, và cái giá là những ca sinh thiết không cần thiết. An sau ba tháng căng thẳng đang **hạ ngưỡng** với dấu hiệu bị ghét: vẫn tin nhắn cụt ấy, giờ đọc thành lạnh nhạt."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-attn",
+          "title": "Attention is a filter",
+          "toc": "Attention",
+          "blocks": [
+            "Giác quan nhận rất nhiều, còn phần dùng để hành động thì rất ít. Một ước lượng gần đây: hành vi có ý thức chạy cỡ **10 bit mỗi giây**[^zheng2024]. [[Attention]] chọn cái gì được đi tiếp, nên bạn dễ **không thấy thứ mình không chọn, kể cả khi nó rất rõ**.",
+            {
+              "type": "ul",
+              "items": [
+                "**Inattentional blindness:** mải đếm đường chuyền bóng, khoảng một nửa người xem không thấy người mặc đồ khỉ đột đi ngang[^simons1999]. {.k-chip.k-chip--ok|Holds up}",
+                "**Cocktail party effect:** lọc được một giọng giữa đám đông. Tên của mình ở kênh không chú ý đôi khi vẫn lọt vào, ở khoảng một phần ba số người.",
+                "**Change blindness:** một chi tiết lớn trong ảnh đổi đi mà không ai nhận ra, vì ta giữ ý nghĩa chứ không giữ bản sao.",
+                "**No true multitasking:** hai việc cùng cần suy nghĩ thì não **chuyển qua chuyển lại**, tốn thời gian và sai nhiều hơn. {.k-chip.k-chip--ok|Holds up} Trong mô phỏng lái xe, người nói điện thoại kém không thua người có nồng độ cồn 0.08%[^strayer2006]; nhắn tin còn bắt mắt rời đường."
+              ]
+            },
+            "[[Stroop effect]] (1935) đo xung đột chú ý rất gọn. Đọc chữ là tự động, gọi tên màu thì phải cố. Khi hai thứ trái nhau, bạn mất thêm thời gian để đè việc đọc xuống. {.k-chip.k-chip--ok|Holds up}",
+            {
+              "type": "viz",
+              "id": "lab-stroop",
+              "title": "Stroop test on yourself, 12 trials",
+              "label": "Interactive",
+              "goal": "Đo xem việc đọc tự động làm bạn chậm bao nhiêu.",
+              "texts": {
+                "ready": "Ready?",
+                "done": "Done",
+                "idle": "Bấm Start. Chọn **màu của chữ**, đừng đọc từ. Dùng nút hoặc phím 1–4.",
+                "running": "Chọn màu của chữ, không phải nghĩa của từ.",
+                "slower": "Bạn chậm hơn khi từ và màu trái nhau, đúng như dự đoán.",
+                "small": "Chênh lệch nhỏ hoặc âm. 12 lượt thì nhiễu rất lớn; thí nghiệm thật dùng nhiều lượt hơn hẳn. Thử lại vài lần.",
+                "few": "Chưa đủ lượt đúng để so. Bấm Start để làm lại."
+              },
+              "caption": [
+                "Sáu lượt khớp xen với sáu lượt xung đột. Chỉ tính các lượt đúng.",
+                "**Để ý:** nhìn **chênh lệch**, đừng nhìn số tuyệt đối: chuột, màn hình và độ mệt làm số tuyệt đối thay đổi. Trong thí nghiệm, chênh lệch thường từ vài chục tới vài trăm ms."
+              ],
+              "alt": "Một từ chỉ màu hiện ra bằng mực cùng màu hoặc khác màu. Người chơi chọn màu mực. Lượt xung đột thường chậm hơn lượt khớp."
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-cons",
+          "title": "Consciousness is a summary",
+          "toc": "Consciousness",
+          "blocks": [
+            "Phần lớn việc não làm, bạn không biết: nhận mặt, phân tích ngữ pháp, giữ thăng bằng, ấn tượng đầu tiên. “Vô thức” ngày nay nghĩa là **phần xử lý mà ý thức không tới được**, không phải kho ham muốn bị dồn nén.",
+            {
+              "type": "ul",
+              "items": [
+                "**Blindsight:** người hỏng vỏ não thị giác nói không thấy gì, mà vẫn đoán đúng vị trí vật hơn hẳn ngẫu nhiên. Nhìn và biết mình nhìn là hai chuyện.",
+                "**Confabulation:** ở người não chẻ đôi, bán cầu trái đưa ra lời giải thích tự tin và sai cho việc nó không khởi xướng.",
+                "**Libet's experiment:** tín hiệu chuẩn bị vận động có trước lúc người ta báo “tôi quyết định”. Kết luận “không có tự do ý chí” thì {.k-chip.k-chip--warn|Contested}, vì tín hiệu ấy có thể chỉ là nhiễu tích luỹ.",
+                "**Subliminal priming:** kích thích quá nhanh để nhận ra vẫn ảnh hưởng nhẹ và ngắn tới việc xử lý ngay sau đó. Quảng cáo dưới ngưỡng khiến người ta mua hàng thì {.k-chip.k-chip--danger|Overturned}: thử nghiệm bán bỏng ngô năm 1957 là chiêu quảng bá, tác giả thừa nhận năm 1962 rằng dữ liệu quá ít để có ý nghĩa.",
+                "**Social priming:** ý rằng vài từ gợi ý có thể lái hành vi phức tạp, như đi chậm lại, thì {.k-chip.k-chip--danger|Overturned}; xem [bảng ở phần Method](#s-repl)."
+              ]
+            },
+            {
+              "type": "callout",
+              "kind": "tip",
+              "title": "Tip",
+              "blocks": [
+                "Hỏi “vì sao bạn làm thế”, bạn thường nhận được **lời giải thích hợp lý nhất họ dựng được**, chưa chắc là nguyên nhân. Vì vậy ngành này cố đo hành vi, thời gian phản ứng, lựa chọn thật."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-learn",
+          "title": "Three ways of learning",
+          "toc": "Learning and conditioning",
+          "blocks": [
+            "“Học” ở đây là **thay đổi hành vi bền vững do kinh nghiệm**. Hai cách đầu gặp ở rất nhiều loài, kể cả ốc sên biển và ong {.k-chip.k-chip--ok|Holds up}.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Way",
+                "What is learned",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "**[[Classical conditioning]]** (Pavlov)",
+                  "Tín hiệu này **báo trước** việc kia, nên phản ứng chuyển sang tín hiệu.",
+                  "Người hoá trị buồn nôn khi mới thấy phòng khám. An tim đập nhanh khi nghe chuông thông báo."
+                ],
+                [
+                  "**[[Operant conditioning]]** (Skinner)",
+                  "Hành vi **tạo hệ quả**, hệ quả đổi tần suất hành vi.",
+                  "Kéo màn hình làm mới, thỉnh thoảng có tin hay."
+                ],
+                [
+                  "**Observational learning** (Bandura)",
+                  "Xem người khác làm và nhận hệ quả gì.",
+                  "Trẻ bắt chước cách người lớn xử lý tức giận."
+                ]
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "reinforcement",
+              "text": "Reinforcement and punishment",
+              "toc": "Reinforcement and punishment"
+            },
+            "**Củng cố** làm hành vi tăng, **trừng phạt** làm nó giảm. **Dương** là thêm vào, **âm** là bỏ đi. Chữ hay bị dùng sai nhất là [[Negative reinforcement]].",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "",
+                "Something is added",
+                "Something is removed"
+              ],
+              "rows": [
+                [
+                  "**Behaviour goes up**",
+                  "Củng cố dương: khen khi con dọn phòng.",
+                  "Củng cố âm: uống thuốc thì hết đau đầu."
+                ],
+                [
+                  "**Behaviour goes down**",
+                  "Trừng phạt dương: mắng.",
+                  "Trừng phạt âm: tịch thu điện thoại."
+                ]
+              ]
+            },
+            "Né tránh được củng cố âm: né thì hết lo ngay, nên lần sau lại né, và nỗi lo không bao giờ được kiểm chứng. Đây là cách [nhiều rối loạn lo âu tự duy trì](#s-cause).",
+            "Trừng phạt thường chỉ ép hành vi xuống tạm thời, không dạy việc nên làm thay, và dễ dạy thêm cách *không bị bắt* cùng nỗi sợ người phạt. Củng cố hành vi mong muốn thường là công cụ tốt hơn.",
+            {
+              "type": "h3",
+              "id": "schedules",
+              "text": "Schedules decide how long a habit lasts",
+              "toc": "Schedules"
+            },
+            {
+              "type": "viz",
+              "id": "lab-sched",
+              "title": "Four reinforcement schedules",
+              "label": "Interactive · illustrative numbers",
+              "goal": "So nhịp phản ứng của bốn [[Reinforcement schedule]], rồi xem hành vi nào tắt chậm.",
+              "texts": {
+                "label": "Đồ thị tích luỹ số phản ứng theo thời gian của bốn lịch củng cố",
+                "x": "thời gian",
+                "y": "tổng số phản ứng",
+                "FR": "**Tỉ lệ cố định:** cứ 10 lần thì thưởng. Dốc, có quãng nghỉ ngắn sau mỗi lần thưởng.",
+                "VR": "**Tỉ lệ biến đổi:** trung bình 10 lần, không đoán được lần nào. Dốc và đều nhất, vì lần nào cũng có thể trúng.",
+                "FI": "**Khoảng cố định:** 30 đơn vị thời gian một lần. Hình vỏ sò: nghỉ sau khi được thưởng, tăng tốc khi gần tới hạn.",
+                "VI": "**Khoảng biến đổi:** thời gian chờ không đoán được. Đều đặn, vừa phải.",
+                "FR-stop": "Ngưng thưởng: đường phẳng nhanh. Lịch cố định thì dễ nhận ra luật đã đổi.",
+                "FI-stop": "Ngưng thưởng: đường phẳng nhanh. Lịch cố định thì dễ nhận ra luật đã đổi.",
+                "VR-stop": "Ngưng thưởng: đường còn lên lâu, vì “lần này chưa trúng” vốn là chuyện thường.",
+                "VI-stop": "Ngưng thưởng: đường còn lên lâu, vì chờ lâu vốn là chuyện thường."
+              },
+              "caption": [
+                "Dốc nghĩa là phản ứng dày. Vạch nhỏ dưới đường là lần được thưởng. Đây là mô phỏng theo mô tả kinh điển của Ferster và Skinner, không phải số đo.",
+                "**Để ý:** bật “Ngưng thưởng” rồi so lịch cố định với lịch biến đổi."
+              ],
+              "alt": "Tỉ lệ biến đổi cho đường dốc và đều nhất; khoảng cố định cho hình vỏ sò. Sau khi ngưng thưởng, lịch cố định tắt nhanh, lịch biến đổi tắt chậm."
+            },
+            "Máy đánh bạc và hộp quà trong game chạy theo tỉ lệ biến đổi. Bảng tin giống khoảng biến đổi hơn: tin mới tới lúc nào không phụ thuộc bạn kéo bao nhiêu lần. Cả hai đều thưởng thất thường, nên khó bỏ hơn thói quen được thưởng đều. Sinh viên học dồn trước kỳ thi thì giống khoảng cố định."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-mem",
+          "title": "Remembering is rebuilding",
+          "toc": "Memory",
+          "blocks": [
+            "Trí nhớ là nhiều hệ, hỏng riêng được. Hệ nào cũng qua ba bước: **mã hoá** (đưa vào), **lưu giữ**, **truy xuất** (lấy ra). Nhiều lần “trí nhớ kém” thật ra là chưa đưa vào kỹ, hoặc chưa lấy ra được.",
+            {
+              "type": "tree",
+              "label": "Memory systems",
+              "items": [
+                {
+                  "name": "Memory",
+                  "open": true,
+                  "children": [
+                    {
+                      "name": "Short-term and working memory",
+                      "note": "~4 mảnh, vài chục giây"
+                    },
+                    {
+                      "name": "Long-term memory",
+                      "open": true,
+                      "note": "chưa thấy giới hạn",
+                      "children": [
+                        {
+                          "name": "Explicit: events and facts",
+                          "on": true,
+                          "note": "cần hồi hải mã để tạo mới; H.M. mất khả năng này"
+                        },
+                        {
+                          "name": "Implicit: skills and conditioning",
+                          "note": "không cần hồi hải mã; H.M. vẫn học được"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "working-memory",
+              "text": "Working memory holds about four chunks",
+              "toc": "Working memory"
+            },
+            "[[Working memory]] giữ được khoảng **4 mảnh**[^cowan2001]. Con số “7 ± 2” của Miller (1956) giảm xuống khi thí nghiệm chặn việc nhẩm thầm và gộp nhóm.",
+            "Nhưng **mảnh** ([[Chunk]]) co giãn được. 1 9 7 5 2 0 0 1 là tám mảnh nếu đọc từng chữ số, hai mảnh nếu bạn thấy hai cái năm. Một phần lớn của chuyên môn là gói được mảnh to: kiện tướng cờ vua nhớ thế cờ thật rất nhanh, còn quân đặt ngẫu nhiên thì chỉ hơn người mới một chút.",
+            {
+              "type": "viz",
+              "id": "lab-span",
+              "title": "Measure your digit span",
+              "label": "Interactive",
+              "goal": "Đo xem bạn nhớ được dãy số dài bao nhiêu.",
+              "texts": {
+                "ready": "Sẵn sàng",
+                "look": "Ghi nhớ…",
+                "type": "Gõ lại rồi bấm Check",
+                "right": "Đúng. Dài thêm một chữ số…",
+                "wrong": "Sai. Dãy đúng là:",
+                "end": "Sai hai lần ở độ dài này. Dãy đúng là:",
+                "idle": "Bấm Start. Dãy số hiện vài giây rồi biến mất; sai hai lần ở cùng độ dài thì dừng.",
+                "high": "Từ 9 trở lên: nhiều khả năng bạn đã gộp chữ số thành nhóm. Đó không phải gian lận, đó là cách các mẹo ghi nhớ hoạt động.",
+                "usual": "Nằm trong khoảng thường gặp, 5 đến 9 chữ số.",
+                "low": "Thấp hơn khoảng thường gặp. Mệt hoặc bị xao nhãng cũng làm số này giảm nhanh; thử lại lúc khác."
+              },
+              "caption": [
+                "Lần sau, thử **gộp thành nhóm ba** rồi so kết quả.",
+                "**Để ý:** con số này thường lớn hơn 4 vì bạn nhẩm thầm và gộp nhóm."
+              ],
+              "alt": "Dãy số bắt đầu từ 3 chữ số, dài thêm một chữ số mỗi lần đúng. Người lớn thường nhớ được 5 đến 9 chữ số."
+            },
+            "Trí nhớ làm việc là cổ chai của việc học. Một câu nhét bốn khái niệm mới thì người nghe dễ mất cả bốn.",
+            {
+              "type": "h3",
+              "id": "reconstruction",
+              "text": "Memories are rebuilt",
+              "toc": "Rebuilt memories"
+            },
+            "Mỗi lần nhớ lại, ký ức được **lắp lại từ các mảnh**, và thông tin mới có thể lẫn vào. Năm 1974, người xem phim tai nạn được hỏi hai xe “đâm sầm” ({en|smashed}) thì đoán tốc độ cao hơn người được hỏi “chạm” ({en|contacted}). Ở thí nghiệm thứ hai, một tuần sau, **32%** nhóm “đâm sầm” nhớ có kính vỡ, so với 14% nhóm “va”. Phim không có kính vỡ[^loftus1974]. {.k-chip.k-chip--ok|Holds up}",
+            "Ký ức sai cũng sống động và chắc chắn như ký ức thật. Nhận dạng nhầm của nhân chứng có mặt trong phần lớn các vụ án oan ở Mỹ được minh oan bằng ADN.",
+            "Khi tâm trạng xuống, ký ức buồn dễ hiện ra hơn. “Xưa nay mình lúc nào cũng thế” của An có thể là một lỗi truy xuất, không phải một quan sát về quá khứ."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-study",
+          "title": "How to actually study",
+          "toc": "How to study",
+          "blocks": [
+            "Hai kỹ thuật có bằng chứng mạnh nhất là **tự kiểm tra** và **ôn giãn cách**. Chúng làm việc học *thấy khó hơn*, nên ít người dùng. Bảng xếp theo một tổng quan mười kỹ thuật[^dunlosky2013].",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Technique",
+                "What you do",
+                "Evidence"
+              ],
+              "rows": [
+                [
+                  "**[[Retrieval practice]]**",
+                  "Gấp sách lại, cố nhớ ra.",
+                  "{.k-chip.k-chip--ok|Holds up} ở nhiều độ tuổi, nhiều môn."
+                ],
+                [
+                  "**[[Spacing effect]]**",
+                  "Chia cùng số giờ ra nhiều buổi cách nhau.",
+                  "{.k-chip.k-chip--ok|Holds up}, biết từ 1885."
+                ],
+                [
+                  "**Interleaving**",
+                  "Trộn các loại bài trong một buổi.",
+                  "Tốt nhất khi phải phân biệt các loại bài gần giống nhau, như toán. Kết quả tuỳ môn."
+                ],
+                [
+                  "**Self-explanation, asking why**",
+                  "Nói ra cơ chế bằng lời mình, nối vào điều đã biết.",
+                  "Có ích, nhất là khi đã có nền."
+                ],
+                [
+                  "Rereading, highlighting",
+                  "Đọc lại, tô màu.",
+                  "Ích lợi thấp. Chữ quen mắt bị nhầm thành đã hiểu: [[Illusion of fluency]]."
+                ],
+                [
+                  "Matching a learning style",
+                  "Dạy người “thị giác” bằng hình, người “thính giác” bằng tiếng.",
+                  "{.k-chip.k-chip--danger|Overturned} Sở thích có thật, nhưng dạy chiều theo sở thích không làm kết quả tốt hơn[^pashler2008]."
+                ]
+              ]
+            },
+            "Vì sao giãn cách thắng khi tổng thời gian như nhau? Một cách giải thích: truy xuất củng cố mạnh nhất khi ký ức **đã phai một phần**. Ôn ngay lúc còn nhớ nguyên thì gần như không tính.",
+            {
+              "type": "viz",
+              "id": "lab-space",
+              "title": "Same number of sessions, different spacing",
+              "label": "Interactive · illustrative numbers",
+              "goal": "So lượng còn nhớ ở ngày 60 khi dồn và khi giãn.",
+              "texts": {
+                "label": "Hai đường cong quên trong 60 ngày: ôn dồn một ngày và ôn giãn cách",
+                "x": "ngày kể từ buổi đầu",
+                "y": "còn nhớ"
+              },
+              "caption": [
+                "Mỗi chấm là một buổi ôn. Hai đường có cùng số buổi. Hằng số của mô hình đặt tay để thấy cơ chế, không dự báo cho một môn học.",
+                "**Để ý:** ngay sau buổi cuối, ôn dồn trông không hề kém. Khoảng cách chỉ lộ ra sau vài tuần. Với 4 buổi, cách 7 ngày, ngày 60 còn 48% so với 10%."
+              ],
+              "alt": "Bốn buổi dồn trong một ngày: ngày 60 còn 10%. Bốn buổi cách nhau 7 ngày: còn 48%."
+            },
+            {
+              "type": "callout",
+              "kind": "tip",
+              "title": "Tip",
+              "blocks": [
+                "Đọc một phần hôm nay, đóng lại. Ngày mai viết ra năm ý chính **trước khi** mở ra kiểm. Quay lại sau một tuần, rồi sau một tháng."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-think",
+          "title": "Shortcuts and biases",
+          "toc": "Thinking and biases",
+          "blocks": [
+            "Não dùng [[Heuristic]]: quy tắc nhanh cho câu trả lời đủ tốt trong phần lớn trường hợp. Đó là **đánh đổi**, không phải lỗi. Khi sai, nó sai có quy luật, nên phòng được.",
+            "Kahneman gọi lối nghĩ nhanh, tự động là **System 1** (nhận ra khuôn mặt, 2 + 2) và lối nghĩ chậm, tốn sức là **System 2** (17 × 24). Đây là cách nói cho tiện: não không có hai bộ phận như vậy, và nhiều nhà nghiên cứu thấy cách chia này quá gọn.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Shortcut",
+                "Rule it follows",
+                "Where it breaks"
+              ],
+              "rows": [
+                [
+                  "**Availability**",
+                  "Cái gì dễ nghĩ ra thì hay xảy ra.",
+                  "Tai nạn máy bay lên tin nhiều nên thấy bay nguy hiểm hơn lái xe. Thực tế ngược lại."
+                ],
+                [
+                  "**Representativeness**",
+                  "Giống mẫu điển hình thì thuộc loại đó.",
+                  "Quên tỉ lệ nền; thấy “A và B” dễ xảy ra hơn “A”."
+                ],
+                [
+                  "**[[Anchoring]]**",
+                  "Bám vào con số đầu tiên rồi chỉnh, mà chỉnh không đủ.",
+                  "Giá niêm yết, mức lương đưa ra đầu tiên. {.k-chip.k-chip--ok|Holds up}"
+                ],
+                [
+                  "**Framing**",
+                  "Cùng sự thật, nói khác thì chọn khác.",
+                  "“Sống sót 90%” dễ được chọn hơn “tử vong 10%”, kể cả với bác sĩ. {.k-chip.k-chip--ok|Holds up}"
+                ],
+                [
+                  "**[[Loss aversion]]**",
+                  "Mất đau hơn được.",
+                  "Giữ khoản lỗ quá lâu. Mức “gấp đôi” hay được dẫn thì tuỳ người, tuỳ số tiền. {.k-chip.k-chip--warn|Contested}"
+                ],
+                [
+                  "**[[Confirmation bias]]**",
+                  "Tìm bằng chứng ủng hộ điều đã tin.",
+                  "An chỉ để ý những lần bạn trả lời chậm."
+                ],
+                [
+                  "**Hindsight**",
+                  "Biết kết quả rồi thấy nó hiển nhiên.",
+                  "Khó học từ sai lầm, vì tưởng mình đã đoán đúng."
+                ],
+                [
+                  "**Dunning–Kruger**",
+                  "Người kém hay đánh giá mình quá cao.",
+                  "Một phần hình dạng đồ thị nổi tiếng xuất hiện cả với số ngẫu nhiên. {.k-chip.k-chip--warn|Contested}"
+                ]
+              ]
+            },
+            {
+              "type": "exercise",
+              "id": "lab-bias",
+              "title": "Three questions that catch almost everyone",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "q": "1. Minh 31 tuổi, độc thân, thẳng thắn, từng học triết và rất quan tâm công bằng xã hội. Khả năng nào cao hơn?",
+                  "options": [
+                    "Minh là nhân viên ngân hàng.",
+                    "Minh là nhân viên ngân hàng và tham gia hoạt động xã hội."
+                  ],
+                  "correct": 0,
+                  "explain": "Nhóm thứ hai nằm gọn trong nhóm thứ nhất, nên không thể có xác suất lớn hơn. Nó chỉ *giống* mô tả hơn. Trong nghiên cứu gốc của Tversky và Kahneman (1983), khoảng 85% chọn sai."
+                },
+                {
+                  "type": "quiz",
+                  "q": "2. Một dịch bệnh dự kiến giết 600 người. A cứu chắc chắn 200 người. B có 1/3 khả năng cứu cả 600 và 2/3 khả năng không cứu được ai. Xét trung bình số người được cứu, câu nào đúng?",
+                  "options": [
+                    "A cứu được nhiều hơn.",
+                    "B cứu được nhiều hơn.",
+                    "A và B bằng nhau."
+                  ],
+                  "correct": 2,
+                  "explain": "600 × 1/3 = 200, nên hai bên bằng nhau. Bản gốc hỏi bạn *thích* phương án nào: nói theo số người được cứu thì 72% chọn chắc chắn; nói theo số người chết thì 78% chọn mạo hiểm. Số không đổi, chỉ cách nói đổi."
+                },
+                {
+                  "type": "quiz",
+                  "q": "3. 5% dân số mắc chứng X. Bài sàng lọc bắt đúng 90% người mắc và báo nhầm 10% người không mắc. Nam dương tính. Khả năng Nam mắc thật gần nhất với:",
+                  "options": [
+                    "90%",
+                    "50%",
+                    "32%",
+                    "5%"
+                  ],
+                  "correct": 2,
+                  "explain": "Trong 1,000 người: 50 người mắc, 45 dương tính. 950 người không mắc, 95 dương tính giả. Vậy 45/140 ≈ 32%. Con số 90% trả lời câu hỏi ngược: mắc rồi thì dương tính bao nhiêu. Thử tiếp ở [bài sàng lọc](#s-help)."
+                }
+              ]
+            },
+            "Biết về lối tắt không tắt được nó. Việc giúp được là **đổi quy trình**: viết dự đoán ra giấy trước, hỏi “bằng chứng nào sẽ làm tôi đổi ý”, nhờ người khác phản biện, dùng danh sách kiểm cho quyết định lớn."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-lang",
+          "title": "Children work out the rules",
+          "toc": "Language",
+          "blocks": [
+            "Trẻ nói tiếng Anh lúc đầu nói đúng *went*, rồi có lúc nói *goed*, một từ hiếm khi nghe người lớn nói. Chúng đã **tự rút ra luật thêm -ed** và áp dụng quá tay.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Milestone",
+                "Typical age",
+                "Worth noticing"
+              ],
+              "rows": [
+                [
+                  "Phân biệt âm",
+                  "0–12 tháng",
+                  "Lúc đầu phân biệt được cả những âm tiếng mẹ đẻ không dùng; tới 12 tháng thì khả năng ấy giảm mạnh."
+                ],
+                [
+                  "Bập bẹ",
+                  "6–10 tháng",
+                  "Ngày càng giống âm của ngôn ngữ xung quanh."
+                ],
+                [
+                  "Từ đầu tiên",
+                  "Khoảng 12 tháng",
+                  "Hiểu được nhiều hơn nói được."
+                ],
+                [
+                  "Ghép hai từ",
+                  "18–24 tháng",
+                  "“Mẹ bế”, “thêm sữa”: đã có trật tự."
+                ],
+                [
+                  "Áp luật quá tay",
+                  "2–4 tuổi",
+                  "Vốn từ tăng nhanh; lỗi sai cho thấy đang học luật."
+                ],
+                [
+                  "Giai đoạn nhạy cảm",
+                  "Tới khoảng tuổi dậy thì",
+                  "Tiếng đầu tiên học quá muộn thì khó thạo. Với ngoại ngữ, giọng bản xứ khó dần theo tuổi; từ vựng và giao tiếp thì tuổi nào cũng học được."
+                ]
+              ]
+            },
+            "Hai cuộc tranh luận chưa ngã ngũ:",
+            {
+              "type": "ul",
+              "items": [
+                "**Bẩm sinh tới đâu?** Có bộ phận riêng cho ngữ pháp (Chomsky), hay ngôn ngữ nảy ra từ năng lực học chung? {.k-chip.k-chip--warn|Contested}",
+                "**Ngôn ngữ có định hình tư duy?** Bản mạnh, “không có từ thì không nghĩ được”: {.k-chip.k-chip--danger|Overturned}. Bản yếu, ngôn ngữ làm vài phân biệt dễ hoặc khó hơn một chút: {.k-chip.k-chip--warn|Contested}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-iq",
+          "title": "What IQ measures, and what it does not",
+          "toc": "Intelligence",
+          "blocks": [
+            "Người làm tốt một loại bài trí tuệ thường cũng khá ở loại khác. Phần chung ấy gọi là [[g factor]], thấy lại suốt một thế kỷ {.k-chip.k-chip--ok|Holds up}. Nhiều điều người ta gắn thêm vào con số IQ thì không đứng vững.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "What holds up",
+                "What does not follow"
+              ],
+              "rows": [
+                [
+                  "Khá ổn định ở người lớn. Dự đoán được kết quả học tập và, yếu hơn, hiệu suất công việc.",
+                  "Không nói nhiều về **một người**: r = 0.5 vẫn để lại 75% biến thiên chưa giải thích. Ước lượng về hiệu suất công việc đã bị chỉnh xuống[^sackett2022]."
+                ],
+                [
+                  "Thang chuẩn hoá: trung bình 100, độ lệch chuẩn 15; khoảng 68% người nằm trong 85–115.",
+                  "Không có thang tuyệt đối. Điểm luôn là so với nhóm chuẩn."
+                ],
+                [
+                  "**[[Flynn effect]]:** điểm thô tăng khoảng 3 điểm mỗi thập kỷ trong thế kỷ 20. Vài nước gần đây chững lại hoặc giảm.",
+                  "Không thể nói IQ “do gen quyết định”: gen của một dân số không đổi nhanh như vậy."
+                ],
+                [
+                  "Có phần giải bài mới ({en|fluid}) và phần kiến thức tích luỹ ({en|crystallized}).",
+                  "“Già thì kém thông minh” trộn lẫn hai phần: phần đầu giảm sớm, phần sau tăng tới lúc khá già."
+                ],
+                [
+                  "Làm lại cho kết quả gần giống.",
+                  "Ổn định chưa có nghĩa là công bằng với mọi nhóm văn hoá."
+                ],
+                [
+                  "Cảm xúc, sáng tạo, kiên trì là những thứ khác.",
+                  "Nhiều thang “trí tuệ cảm xúc” trùng nặng với nét nhân cách. {.k-chip.k-chip--warn|Contested}"
+                ]
+              ]
+            },
+            "Thuyết **đa trí thông minh** của Gardner không được dữ liệu ủng hộ {.k-chip.k-chip--danger|Overturned}: đem đo thì phần lớn các “trí” ấy vẫn tương quan với nhau, thay vì tách rời.",
+            {
+              "type": "callout",
+              "kind": "tip",
+              "title": "Tip",
+              "blocks": [
+                "Cả phần này là một ý: não **bỏ bớt thông tin để chạy kịp**. Tri giác đoán bù, chú ý lọc, trí nhớ giữ ý bỏ chi tiết, tư duy đổi độ chính xác lấy tốc độ. Mỗi chỗ bỏ bớt là một chỗ có thể sai, và cũng là một chỗ sửa được."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part",
+      "id": "self",
+      "title": "Self",
+      "desc": "Từ cỗ máy chung tới một con người cụ thể: cái gì làm ta chạy, ta quá tải ra sao, lớn lên thế nào, và vì sao vẫn là mình.",
+      "blocks": [
+        {
+          "type": "section",
+          "id": "s-mot",
+          "title": "When rewards backfire",
+          "toc": "Motivation",
+          "blocks": [
+            "Trẻ đang thích vẽ. Hứa thưởng để chúng vẽ, rồi thôi thưởng: chúng vẽ ít hơn trước. Phần thưởng đổi câu trả lời cho “vì sao mình làm việc này?” từ *vì thích* sang *vì thưởng*. Tên gọi: [[Overjustification effect]].",
+            "Hiệu ứng có điều kiện. Nó rõ khi phần thưởng **được hứa trước, là vật hay tiền, và chỉ cần tham gia là có**. Nó yếu hoặc mất khi phần thưởng bất ngờ, là lời khen cụ thể về năng lực, hoặc khi việc ấy vốn chán. Các tổng hợp lớn vẫn cãi về độ lớn {.k-chip.k-chip--warn|Contested}.",
+            {
+              "type": "h3",
+              "id": "self-determination",
+              "text": "Three needs behind lasting motivation",
+              "toc": "Three needs"
+            },
+            "[[Self-determination theory]] cho rằng động lực bền cần ba thứ:",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Need",
+                "What it feels like",
+                "When it is missing"
+              ],
+              "rows": [
+                [
+                  "**Autonomy**",
+                  "Mình chọn, không bị ép.",
+                  "Làm cho xong, chống đối ngầm."
+                ],
+                [
+                  "**Competence**",
+                  "Mình đang khá lên; việc đủ khó để vui, đủ dễ để không bỏ.",
+                  "Né tránh, trì hoãn."
+                ],
+                [
+                  "**Relatedness**",
+                  "Việc này có liên quan tới người khác.",
+                  "Vẫn làm được, nhưng thấy vô nghĩa."
+                ]
+              ]
+            },
+            "An thiếu cả ba: việc bị giao chứ không được chọn, ba tháng không thấy mình tiến bộ, hai tháng không gặp bạn. Khung này có ích vì nó chỉ ra **chỗ để sửa**.",
+            {
+              "type": "callout",
+              "kind": "warn",
+              "title": "Pitfall · \"Phải đủ ăn đủ mặc rồi mới cần yêu thương, ý nghĩa\"",
+              "blocks": [
+                "Tháp nhu cầu Maslow nổi tiếng nhưng thứ bậc cứng của nó {.k-chip.k-chip--danger|Overturned}. Người ta vẫn tìm quan hệ và ý nghĩa ngay giữa lúc nghèo, và thứ tự khác nhau giữa các nền văn hoá."
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "willpower",
+              "text": "Willpower: what fell, what stands",
+              "toc": "Willpower"
+            },
+            "**Ego depletion** nói tự chủ là bình xăng cạn dần, uống đường thì đầy lại. {.k-chip.k-chip--danger|Overturned} Hai nghiên cứu nhiều phòng thí nghiệm, tổng cộng hơn 5,600 người, không thấy hiệu ứng đáng kể ([số liệu](#s-repl)).",
+            "Thứ còn đứng là [[Implementation intention]]: viết trước “**nếu** gặp X **thì** tôi làm Y”. Tổng hợp 94 nghiên cứu cho d khoảng 0.65[^gollwitzer2006]; đời thật có thể nhỏ hơn. {.k-chip.k-chip--ok|Holds up} Nó chuyển lúc quyết định sang khi còn tỉnh táo: “nếu 22 giờ mà tôi còn cầm điện thoại thì tôi cắm sạc ở phòng khách”."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-emo",
+          "title": "Emotion involves interpretation",
+          "toc": "Emotion",
+          "blocks": [
+            "Tim đập nhanh có thể là sợ, là hồi hộp, hay là vừa leo cầu thang. Phần lớn lý thuyết hiện nay coi **cách hiểu** là một khâu của cảm xúc. Vậy đổi cách hiểu thì đổi được cảm xúc, và đó là nền của [liệu pháp nhận thức](#s-tx).",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Theory",
+                "Proposed order",
+                "Evidence today"
+              ],
+              "rows": [
+                [
+                  "**James–Lange** (1884)",
+                  "Sự kiện, cơ thể phản ứng, rồi nhận ra phản ứng ấy là cảm xúc.",
+                  "Đúng một phần. Cố ý mỉm cười có làm vui hơn một chút; thí nghiệm ngậm bút nổi tiếng thì không rõ[^coles2022]."
+                ],
+                [
+                  "**Cannon–Bard** (1927)",
+                  "Cơ thể và cảm xúc xảy ra song song.",
+                  "Nhấn đúng rằng nhiều cảm xúc có phản ứng cơ thể khá giống nhau."
+                ],
+                [
+                  "**Two-factor** (Schachter–Singer, 1962)",
+                  "Cơ thể bị kích thích, rồi gán nhãn theo bối cảnh.",
+                  "Ý gán nhãn còn dùng; thí nghiệm gốc lặp lại kém. {.k-chip.k-chip--warn|Contested}"
+                ],
+                [
+                  "**Appraisal** (Lazarus)",
+                  "Đánh giá “cái này có đe doạ tôi không, tôi lo nổi không”, rồi cảm xúc.",
+                  "Được dùng rộng trong lâm sàng. {.k-chip.k-chip--ok|Holds up}"
+                ],
+                [
+                  "**Constructed emotion** (Barrett)",
+                  "Não đoán ý nghĩa tín hiệu cơ thể bằng khái niệm đã học; “sợ” không có một mạch riêng.",
+                  "Đang tranh luận sôi nổi. {.k-chip.k-chip--warn|Contested}"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "kind": "warn",
+              "title": "Pitfall · \"Nhìn mặt là biết cảm xúc\"",
+              "blocks": [
+                "Ý rằng sáu cảm xúc cơ bản có nét mặt giống nhau ở mọi nơi: {.k-chip.k-chip--warn|Contested}. Liên hệ giữa nét mặt và cảm xúc bên trong thay đổi theo người và bối cảnh, và cách đo cũ cho chọn đáp án có sẵn nên kết quả bị đẩy lên. Đừng tin phần mềm “đọc cảm xúc qua camera”."
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "regulation",
+              "text": "Four ways to regulate emotion",
+              "toc": "Regulating emotion"
+            },
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Strategy",
+                "What you do",
+                "How well it works"
+              ],
+              "rows": [
+                [
+                  "**[[Reappraisal]]**",
+                  "Hiểu tình huống theo cách khác, trước khi cảm xúc lên đỉnh.",
+                  "Tốt nhất trong nhóm, ở mức trung bình; khó dùng khi cảm xúc quá mạnh."
+                ],
+                [
+                  "**Affect labelling**",
+                  "Nói ra “tôi đang lo”, càng cụ thể càng tốt.",
+                  "Giảm nhẹ. Rẻ, làm được ngay."
+                ],
+                [
+                  "**Suppression**",
+                  "Giữ mặt bình thản.",
+                  "Kém: bên trong không dịu, cơ thể có khi căng hơn, người đối diện thấy xa cách."
+                ],
+                [
+                  "**Avoidance**",
+                  "Không nghĩ tới, không mở tin nhắn.",
+                  "Dịu ngay, nên được [củng cố âm](#s-learn). Về lâu dài nuôi lo âu."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-stress",
+          "title": "Stress is a gap you perceive",
+          "toc": "Stress and coping",
+          "blocks": [
+            "Cùng một deadline, người này căng, người kia không. Khác nhau ở [[Appraisal]]: việc này đòi gì, và **mình tin mình có đủ sức không**. Căng thẳng là khoảng cách giữa hai vế ấy. Vế sau là niềm tin nên sửa được, và căng thẳng kéo dài lại bào mòn chính nó.",
+            {
+              "type": "data-figure",
+              "name": "bio-cycle",
+              "id": "viz-stress-loop",
+              "label": "Vicious circle",
+              "title": "How avoidance feeds stress",
+              "goal": "Tìm chỗ dễ cắt vòng nhất.",
+              "data": {
+                "stages": [
+                  {
+                    "name": "Demands",
+                    "text": "Deadline, mâu thuẫn, bất định."
+                  },
+                  {
+                    "name": "Appraisal",
+                    "text": "“Mình có kham nổi không?”"
+                  },
+                  {
+                    "name": "Stress response",
+                    "text": "Cơ thể báo động, mất ngủ, khó tập trung."
+                  },
+                  {
+                    "name": "Avoidance",
+                    "text": "Hoãn việc, từ chối gặp bạn, nằm lướt điện thoại."
+                  },
+                  {
+                    "name": "Quick relief",
+                    "text": "Nhẹ người ngay, nên việc né được củng cố âm."
+                  },
+                  {
+                    "name": "Things pile up",
+                    "text": "Việc dồn lại, bạn bè xa dần: đòi hỏi tăng, sức chống đỡ giảm."
+                  }
+                ]
+              },
+              "caption": "Bấm Next để đi hết vòng. **Để ý:** chỗ dễ cắt nhất thường là **Avoidance**. Vì thế nhiều liệu pháp bắt đầu bằng việc làm dần những việc đang né.",
+              "alt": "Đòi hỏi, thẩm định, phản ứng căng thẳng, né tránh, nhẹ nhõm tức thì, việc dồn lại, rồi quay về đòi hỏi."
+            },
+            "Selye (1936) tả căng thẳng kéo dài qua ba chặng: **báo động, kháng cự, kiệt quệ**. Bức tranh ngày nay chi tiết hơn, nhưng cái giá thì rõ: căng thẳng mạn tính đi kèm miễn dịch kém hơn và nguy cơ tim mạch cao hơn.",
+            {
+              "type": "h3",
+              "id": "coping",
+              "text": "Match coping to control",
+              "toc": "Coping"
+            },
+            {
+              "type": "compare",
+              "items": [
+                {
+                  "blocks": [
+                    {
+                      "type": "h4",
+                      "text": "Problem-focused"
+                    },
+                    "Đổi **tình huống**: chia nhỏ việc, xin gia hạn, nói chuyện thẳng. Hợp với việc bạn đổi được."
+                  ]
+                },
+                {
+                  "blocks": [
+                    {
+                      "type": "h4",
+                      "text": "Emotion-focused"
+                    },
+                    "Đổi **phản ứng của mình**: đánh giá lại, nghỉ, tìm người chia sẻ. Hợp với việc bạn không đổi được."
+                  ]
+                }
+              ]
+            },
+            "Dùng nhầm thì bế tắc: cố kiểm soát cái không kiểm soát được, hoặc cam chịu cái đáng ra sửa được.",
+            "Đừng bỏ quên **hỗ trợ xã hội**. Tổng hợp 148 nghiên cứu với hơn 300,000 người: người có quan hệ xã hội tốt có khả năng sống sót qua thời gian theo dõi cao hơn khoảng 50% (tỉ số odds 1.50)[^holtlunstad2010]. Đây là dữ liệu quan sát, nhưng độ mạnh sánh được với nhiều yếu tố nguy cơ quen thuộc. Và đó là thứ An đang cắt đi trước tiên."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-dev",
+          "title": "Growing and changing for life",
+          "toc": "Development",
+          "blocks": [
+            "Piaget đúng ở ý lớn: trẻ **tự xây** hiểu biết, và cách nghĩ của trẻ khác người lớn chứ không chỉ ít kiến thức hơn. Ông thường **đánh giá thấp trẻ nhỏ**, vì bài kiểm đòi ngôn ngữ và trí nhớ mà trẻ chưa có.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Stage",
+                "Age",
+                "Main step",
+                "Later correction"
+              ],
+              "rows": [
+                [
+                  "**Sensorimotor**",
+                  "0–2",
+                  "Học qua hành động; biết vật vẫn còn khi bị che.",
+                  "Đo bằng thời gian nhìn thì thấy dấu hiệu từ 3–4 tháng; diễn giải thế nào còn tranh luận."
+                ],
+                [
+                  "**Preoperational**",
+                  "2–7",
+                  "Ngôn ngữ, tưởng tượng phát triển; chưa hiểu cốc cao và cốc thấp có thể chứa cùng lượng nước.",
+                  "Bài đơn giản hơn thì trẻ hiểu góc nhìn người khác sớm hơn."
+                ],
+                [
+                  "**Concrete operational**",
+                  "7–11",
+                  "Suy luận tốt trên vật cụ thể.",
+                  "Không chuyển đồng loạt: mỗi lĩnh vực một mức."
+                ],
+                [
+                  "**Formal operational**",
+                  "11+",
+                  "Suy luận trừu tượng, “nếu… thì…”.",
+                  "Không phải người lớn nào cũng dùng đều; phụ thuộc nhiều vào việc đi học."
+                ]
+              ]
+            },
+            "Vygotsky thêm phần xã hội: trẻ tiến bộ nhất ở khoảng giữa *tự làm được* và *làm được khi có người giúp*, gọi là [[Zone of proximal development]]. Dưới khoảng đó thì nhàm, trên thì nản.",
+            {
+              "type": "h3",
+              "id": "attachment",
+              "text": "Attachment",
+              "toc": "Attachment"
+            },
+            "Trong thí nghiệm của Ainsworth, mẹ rời phòng rồi quay lại. Khoảng 60–65% trẻ ở các mẫu phương Tây gắn bó **an toàn**: buồn khi mẹ đi, dịu nhanh khi mẹ về. Số còn lại **né tránh**, **mâu thuẫn**, hoặc **hỗn loạn**.",
+            "Kiểu gắn bó dự đoán quan hệ sau này ở mức vừa phải, và có thể đổi khi hoàn cảnh đổi. Bài trắc nghiệm “kiểu gắn bó” trên mạng không đủ để kết luận về bạn. {.k-chip.k-chip--warn|Contested}",
+            {
+              "type": "h3",
+              "id": "lifespan",
+              "text": "Adolescence to old age",
+              "toc": "Adolescence to old age"
+            },
+            {
+              "type": "ul",
+              "items": [
+                "**Tuổi teen:** thiếu niên hiểu rủi ro khá tốt, nhưng phần thưởng nặng ký hơn, nhất là trước mặt bạn bè. Vùng kiểm soát ở vỏ trán chín muộn hơn. Mốc “25 tuổi” chỉ là cách nói tròn; não không có ngày hoàn thành.",
+                "**Đạo đức (Kohlberg):** từ sợ hậu quả, tới theo quy tắc xã hội, tới nguyên tắc tự chọn. Thang này đo *lý lẽ*, không đo *hành vi*.",
+                "**Erikson:** tám chặng, mỗi chặng một xung đột: tin cậy, tự chủ, chủ động, chăm chỉ, bản sắc, thân mật, cống hiến cho thế hệ sau, toàn vẹn. Ít sức dự đoán, nhưng nhắc rằng ta còn đổi sau tuổi 20.",
+                "**Tuổi già:** tốc độ xử lý giảm, kiến thức và khả năng điều tiết cảm xúc giữ nguyên hoặc tăng. “Hài lòng với đời theo hình chữ U, đáy ở tuổi trung niên” thấy ở nhiều nước giàu, không thấy ở mọi dữ liệu. {.k-chip.k-chip--warn|Contested}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-pers",
+          "title": "Five dimensions, not sixteen boxes",
+          "toc": "Personality",
+          "blocks": [
+            "Cho nhiều người tự chấm mình trên hàng nghìn tính từ, rồi xem tính từ nào đi cùng nhau. Ở phần lớn nơi đã đo, chúng tụ thành năm cụm: [[Big Five]]. {.k-chip.k-chip--ok|Holds up} Vài cộng đồng nhỏ, ít tiếp xúc chữ viết thì không ra đủ năm cụm.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Trait",
+                "High scorers tend to be",
+                "What it predicts, for groups"
+              ],
+              "rows": [
+                [
+                  "**Openness** (cởi mở)",
+                  "Tò mò, thích ý tưởng mới, nghệ thuật.",
+                  "Sáng tạo; nghề nghệ thuật, nghiên cứu."
+                ],
+                [
+                  "**Conscientiousness** (tận tâm)",
+                  "Ngăn nắp, đúng hẹn, kiên trì.",
+                  "Hiệu suất công việc ở hầu hết nghề, điểm học, sức khoẻ, tuổi thọ."
+                ],
+                [
+                  "**Extraversion** (hướng ngoại)",
+                  "Thích chỗ đông, nhiều cảm xúc tích cực.",
+                  "Vai trò lãnh đạo, mạng quen biết, mức hài lòng tự báo cáo."
+                ],
+                [
+                  "**Agreeableness** (dễ chịu)",
+                  "Hợp tác, tin người.",
+                  "Quan hệ, làm việc nhóm. Tương quan âm nhẹ với thu nhập."
+                ],
+                [
+                  "**Neuroticism** (bất ổn cảm xúc)",
+                  "Dễ lo, dễ buồn, phản ứng mạnh với căng thẳng.",
+                  "Nguy cơ lo âu và trầm cảm. Nét liên quan nhất tới An."
+                ]
+              ]
+            },
+            {
+              "type": "viz",
+              "id": "lab-big5",
+              "title": "A ten-item sketch of the Big Five",
+              "label": "Interactive",
+              "goal": "Thấy một nét được đo thế nào: một câu thuận, một câu ngược.",
+              "texts": {
+                "q-E-1": "Tôi dễ bắt chuyện và thoải mái giữa đám đông.",
+                "q-E-2": "Sau khi gặp nhiều người, tôi cần ở một mình để lấy lại sức.",
+                "q-A-1": "Tôi hay để ý xem người xung quanh có thoải mái không.",
+                "q-A-2": "Tôi nói thẳng điều khó nghe, kể cả khi mất lòng.",
+                "q-C-1": "Tôi làm xong việc trước hạn và ít bỏ sót chi tiết.",
+                "q-C-2": "Tôi hay để mọi thứ tới sát hạn mới bắt đầu.",
+                "q-N-1": "Tôi hay lo về những chuyện chưa xảy ra.",
+                "q-N-2": "Tôi giữ được bình tĩnh khi mọi thứ rối tung.",
+                "q-O-1": "Tôi thích ý tưởng trừu tượng và những thứ chưa từng thử.",
+                "q-O-2": "Tôi thích cái quen thuộc hơn cái mới lạ.",
+                "n-O": "Openness",
+                "n-C": "Conscientious.",
+                "n-E": "Extraversion",
+                "n-A": "Agreeableness",
+                "n-N": "Neuroticism",
+                "wait": "Thanh của một nét hiện khi bạn trả lời đủ hai câu của nét ấy.",
+                "done": "Số là trung bình hai câu trên thang 1–5. Muốn biết mình cao hay thấp *so với người khác* thì phải có nhóm chuẩn, bài này không có."
+              },
+              "caption": [
+                "1 là rất không đúng với tôi, 5 là rất đúng. Câu ngược được đảo điểm để bù cho kiểu gật bừa mọi câu.",
+                "**Để ý:** hai câu một nét là quá ít để tin. Thang nghiên cứu thường dùng 44 tới 240 câu. Không nét nào là nét “đẹp”: mỗi mức hợp với những việc khác nhau. Câu trả lời không được lưu."
+              ],
+              "alt": "Mười câu tự chấm từ 1 tới 5, hai câu mỗi nét. Kết quả là năm thanh, thang 1–5."
+            },
+            {
+              "type": "h3",
+              "id": "stability",
+              "text": "How stable is personality?",
+              "toc": "Stability"
+            },
+            {
+              "type": "ul",
+              "items": [
+                "**Ổn định, không đóng băng:** thứ hạng giữa người với người khá bền. Theo tuổi, đa số tận tâm và dễ chịu hơn, bớt bất ổn hơn. Đổi có chủ đích được ở mức vừa phải, thường qua nhiều tuần tới nhiều tháng.",
+                "**Giỏi đoán xu hướng, kém đoán lần này:** tương quan giữa một nét và một hành vi trong một dịp thường chỉ quanh 0.2–0.3. Đừng kết luận về ai sau một lần gặp.",
+                "**Không phải cái hộp:** phần lớn người nằm gần giữa. Gọi ai là “người hướng nội” thường là làm tròn."
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "What each school left behind",
+              "blocks": [
+                {
+                  "type": "ul",
+                  "items": [
+                    "**Phân tâm học:** có xử lý ngoài ý thức, quan hệ sớm quan trọng; nay được nghiên cứu bằng phương pháp khác.",
+                    "**Nhân văn** (Rogers, Maslow): thấu cảm, chấp nhận vô điều kiện; nay là một phần của yếu tố chung trong mọi liệu pháp.",
+                    "**Hành vi:** các kỹ thuật ở [mục điều trị](#s-tx).",
+                    "**Nhận thức xã hội** (Bandura): tin vào năng lực của mình ({en|self-efficacy}) giúp dự đoán ai kiên trì với việc khó."
+                  ]
+                }
+              ],
+              "deep": true
+            },
+            {
+              "type": "quiz",
+              "q": "Ở một cuộc họp, một người im lặng suốt. Kết luận nào hợp với bằng chứng nhất?",
+              "options": [
+                "Người ấy hướng nội.",
+                "Người ấy thiếu tự tin.",
+                "Chưa đủ để nói về tính cách; một dịp chịu nhiều ảnh hưởng của hoàn cảnh.",
+                "Người ấy không đồng ý."
+              ],
+              "correct": 2,
+              "explain": "Một nét chỉ tương quan khoảng 0.2–0.3 với hành vi trong một dịp. Cần quan sát nhiều lần, ở nhiều hoàn cảnh. Ba câu kia đều gán một nguyên nhân bên trong từ một lần thấy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part",
+      "id": "social",
+      "title": "Social",
+      "desc": "Có người khác trong phòng thì ta đổi. Ta thường **đánh giá thấp vai trò của hoàn cảnh** khi xét người khác. Đây cũng là phần bị khủng hoảng lặp lại đánh mạnh, nên nhiều mục kể cả bản gốc lẫn bản đã sửa.",
+      "blocks": [
+        {
+          "type": "section",
+          "id": "s-attr",
+          "title": "We see character where there is circumstance",
+          "toc": "Attribution and the self",
+          "blocks": [
+            "Người tạt đầu xe bạn là “đồ mất dạy”. Bạn tạt đầu người khác vì đang vội vào viện. Khi giải thích **người khác**, ta hay gán cho tính cách và quên hoàn cảnh: [[Fundamental attribution error]]. {.k-chip.k-chip--ok|Holds up} Mức mạnh yếu thay đổi giữa các nền văn hoá.",
+            {
+              "type": "callout",
+              "kind": "note",
+              "title": "Note · Two overstatements to avoid",
+              "blocks": [
+                "“Ta luôn đổ cho hoàn cảnh khi nói về mình”: tổng hợp 173 nghiên cứu thấy chênh lệch giữa mình và người khác trung bình **gần bằng 0**, chỉ rõ trong vài điều kiện[^malle2006].",
+                "“Tình huống mạnh hơn tính cách”: không có quy luật chung ấy. Hiệu ứng trung bình của tâm lý xã hội khoảng r = 0.21, cùng cỡ với tương quan 0.2–0.3 giữa một nét nhân cách và một hành vi đơn lẻ. Cả hai đều đáng kể, và chúng tác động cùng lúc."
+              ]
+            },
+            {
+              "type": "ul",
+              "items": [
+                "**[[Self-serving bias]]:** thành công do tôi, thất bại do hoàn cảnh. Thiên vị này yếu hơn ở người trầm cảm, những người hay nhận thất bại về mình.",
+                "**[[Cognitive dissonance]]:** hành vi trái niềm tin thì ta hay chỉnh niềm tin cho khớp. Ý tưởng còn được dùng, nhưng thí nghiệm kinh điển được 39 phòng làm lại với 4,898 người không ủng hộ dự đoán chính: được *tự chọn* viết trái ý mình hay bị giao viết thì thái độ đổi như nhau[^vaidis2024]. {.k-chip.k-chip--warn|Contested}",
+                "**[[Self-fulfilling prophecy]]:** An tin bạn thấy mình phiền, nên nhắn ít đi, nên bạn rủ ít đi, nên niềm tin ấy “đúng”."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-infl",
+          "title": "Three famous experiments, corrected",
+          "toc": "Conformity and influence",
+          "blocks": [
+            "Ba thí nghiệm này thường được kể theo bản gốc. Một cái đứng vững, một cái có thật nhưng hay bị kể sai, một cái đã đổ.",
+            {
+              "type": "entry",
+              "id": "asch",
+              "no": "1951",
+              "title": "Asch: conformity",
+              "tocSkip": true,
+              "blocks": [
+                "So độ dài các đoạn thẳng, dễ tới mức khó nhầm. Khi những người trả lời trước (đều là người của thí nghiệm) cùng chọn sai, khoảng **75%** người tham gia hùa theo ít nhất một lần; tính trên mọi lượt có áp lực thì khoảng **một phần ba**. {.k-chip.k-chip--ok|Holds up}"
+              ],
+              "slots": [
+                [
+                  "Detail that matters",
+                  "Chỉ cần **một** người khác trả lời đúng, tỉ lệ hùa theo giảm còn khoảng một phần tư. Thứ đè nặng là sự đồng thuận tuyệt đối, hơn là số đông."
+                ],
+                [
+                  "Use it",
+                  "Trong cuộc họp, người dám nói khác đầu tiên mở đường cho người khác."
+                ]
+              ]
+            },
+            {
+              "type": "entry",
+              "id": "milgram",
+              "no": "1963",
+              "title": "Milgram: obedience",
+              "tocSkip": true,
+              "blocks": [
+                "Người tham gia được lệnh “giật điện” người khác mạnh dần (diễn viên, không có điện thật). **26 trong 40 người (65%)** đi tới mức cao nhất. Bản rút gọn hiện đại cho kết quả tương tự[^burger2009]; cách giải thích thì {.k-chip.k-chip--warn|Contested}."
+              ],
+              "slots": [
+                [
+                  "What is often left out",
+                  "65% là của **một** trong hơn 20 biến thể; các biến thể khác từ 0% tới trên 90%. Băng ghi âm cho thấy người điều hành nhiều lần ép ngoài kịch bản, và một phần người tham gia nghi điện là giả."
+                ],
+                [
+                  "Better conclusion",
+                  "Không phải “ai cũng thành đao phủ”. Người ta dễ làm theo khi tin mục đích là chính đáng, người ra lệnh có thẩm quyền ở ngay đó, và nạn nhân ở xa."
+                ]
+              ]
+            },
+            {
+              "type": "entry",
+              "id": "stanford",
+              "no": "1971",
+              "title": "Stanford prison: roles make people cruel",
+              "tocSkip": true,
+              "blocks": [
+                "Sinh viên được chia ngẫu nhiên làm cai ngục và tù nhân. Thí nghiệm dự kiến hai tuần, dừng sau sáu ngày vì cai ngục tàn nhẫn. {.k-chip.k-chip--danger|Overturned}"
+              ],
+              "slots": [
+                [
+                  "Why it fell",
+                  "Tài liệu lưu trữ cho thấy cai ngục **được hướng dẫn trước** phải làm gì[^letexier2019]; một “tù nhân” nói mình đã diễn cơn suy sụp; mẫu 24 người, không nhóm đối chứng. Một nghiên cứu tương tự ở Anh (2006) ra kết quả khác hẳn."
+                ],
+                [
+                  "Lesson",
+                  "Câu chuyện hay, dễ kể, hợp với điều ta muốn tin có thể sống trong sách hàng chục năm mà ít ai kiểm."
+                ]
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "persuasion",
+              "text": "Six levers of persuasion",
+              "toc": "Persuasion"
+            },
+            "Robert Cialdini gom các chiêu thuyết phục thành sáu nguyên tắc. Dùng chúng để **nhận ra khi bị tác động** thì hợp lý; đừng coi là công thức chắc thắng, vì độ mạnh thay đổi nhiều theo tình huống.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Principle",
+                "Why it works",
+                "Where you meet it"
+              ],
+              "rows": [
+                [
+                  "**Reciprocity**",
+                  "Nhận rồi thì thấy nợ, kể cả món không xin.",
+                  "Hàng mẫu; bữa ăn trước khi chào hàng."
+                ],
+                [
+                  "**Commitment**",
+                  "Đã gật việc nhỏ thì khó lắc việc lớn.",
+                  "Ký ủng hộ trước, xin tiền sau."
+                ],
+                [
+                  "**Social proof**",
+                  "Không chắc thì làm theo người khác.",
+                  "“1,200 người đã mua”; hàng dài trước quán."
+                ],
+                [
+                  "**Authority**",
+                  "Dấu hiệu chuyên môn được coi như chuyên môn.",
+                  "Áo blouse trong quảng cáo kem đánh răng."
+                ],
+                [
+                  "**Liking**",
+                  "Dễ đồng ý với người mình quý, người giống mình.",
+                  "Bán qua người quen, người nổi tiếng."
+                ],
+                [
+                  "**Scarcity**",
+                  "Sắp mất thì thấy quý hơn.",
+                  "“Chỉ còn 2 phòng”; đồng hồ đếm ngược."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-group",
+          "title": "Groups change effort and responsibility",
+          "toc": "Groups and helping",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Social facilitation:** có người xem thì làm **tốt hơn** việc đã thạo, **kém hơn** việc đang học.",
+                "**[[Social loafing]]:** việc chung mà không thấy ai góp gì thì mỗi người bớt sức. Cách sửa hay dùng: cho thấy phần đóng góp của từng người, và làm việc ấy có ý nghĩa với họ. {.k-chip.k-chip--ok|Holds up}",
+                "**Group polarization:** nhóm vốn cùng ý, bàn xong thì ý trung bình **cực đoan hơn**. Không cần thuật toán nào. {.k-chip.k-chip--ok|Holds up}",
+                "**[[Groupthink]]:** nhóm gắn kết, lãnh đạo mạnh, gấp gáp thì dễ chọn đồng thuận thay vì đánh giá đúng. Ý này đến từ phân tích các ca lịch sử, kiểm bằng thí nghiệm thì kết quả lẫn lộn. {.k-chip.k-chip--warn|Contested} Việc nên làm vẫn rẻ: thu ý kiến riêng trước khi họp, lãnh đạo nói sau cùng, bảo vệ người thật lòng phản đối (có ích hơn cử một người đóng vai phản biện)."
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "bystander",
+              "text": "The bystander effect, corrected",
+              "toc": "Bystander effect"
+            },
+            "**Bản hay kể:** càng đông người thấy, càng ít ai giúp. Kèm theo là vụ Kitty Genovese (1964) với “38 nhân chứng thờ ơ”. Chuyện ấy **sai về sự kiện**: nhiều người không thấy rõ, và có người nói đã gọi cảnh sát.",
+            "**Bản đã sửa** {.k-chip.k-chip--warn|Contested}:",
+            {
+              "type": "ul",
+              "items": [
+                "Trong thí nghiệm, *mỗi người* đúng là ít giúp hơn khi có người khác, và hiệu ứng **yếu đi khi nguy hiểm rõ ràng**[^fischer2011].",
+                "Ngoài đời, camera ghi 219 vụ xung đột ở ba nước: khoảng **9 trong 10 vụ có người can thiệp**, và càng đông thì càng dễ có *ít nhất một* người giúp[^philpot2020]."
+              ]
+            },
+            {
+              "type": "callout",
+              "kind": "tip",
+              "title": "Tip",
+              "blocks": [
+                "Cần giúp thì **chỉ đích danh một người**: “anh áo xanh, gọi 115 giúp tôi”. Câu đó biến đám đông thành một người có việc phải làm."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-prej",
+          "title": "Categories, prejudice, discrimination",
+          "toc": "Prejudice and stereotypes",
+          "blocks": [
+            "Não phân loại mọi thứ để đỡ tốn sức. Với người thì sinh chuyện: chỉ cần chia đội theo tiêu chí vô nghĩa là người ta đã chia phần nhiều hơn cho đội mình ({en|minimal group effect}). {.k-chip.k-chip--ok|Holds up}",
+            {
+              "type": "defs",
+              "items": [
+                [
+                  "Stereotype",
+                  "Niềm tin về một nhóm: “họ thì…”."
+                ],
+                [
+                  "Prejudice",
+                  "Thái độ, cảm xúc với nhóm ấy."
+                ],
+                [
+                  "Discrimination",
+                  "Hành vi: đối xử khác đi."
+                ]
+              ]
+            },
+            "Ba thứ này không luôn đi cùng nhau. Người có khuôn mẫu trong đầu chưa chắc hành xử theo nó.",
+            {
+              "type": "ul",
+              "items": [
+                "**Outgroup homogeneity:** “họ ai cũng giống nhau”, còn nhóm mình thì đa dạng. Một lý do là ta gặp ít người nhóm kia hơn.",
+                "**[[Stereotype threat]]:** nhắc khuôn mẫu xấu về nhóm mình ngay trước bài kiểm làm giảm điểm. Các thử nghiệm lớn đăng ký trước thấy hiệu ứng rất nhỏ hoặc không thấy. {.k-chip.k-chip--warn|Contested}",
+                "**[[IAT]]:** bài đo liên tưởng ngầm bằng tốc độ phản ứng. Làm lại thì điểm của một người thay đổi nhiều, và nó dự đoán hành vi rất yếu. Đừng dùng để kết luận về một người. {.k-chip.k-chip--warn|Contested}"
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "reduce-prejudice",
+              "text": "What reduces prejudice?",
+              "toc": "Reducing prejudice"
+            },
+            "**Tiếp xúc giữa hai nhóm** có nhiều bằng chứng nhất: tổng hợp 515 nghiên cứu cho r khoảng −0.21, tức tiếp xúc nhiều đi với định kiến ít[^pettigrew2006]. {.k-chip.k-chip--ok|Holds up} Hiệu quả hơn khi hai bên ngang hàng, chung mục tiêu, hợp tác và được tổ chức ủng hộ. Số thử nghiệm ngẫu nhiên đo tác dụng lâu dài vẫn ít.",
+            "**Tập huấn chống thiên kiến một buổi** thì ít có tác dụng bền lên hành vi. Tin rằng một buổi là đủ: {.k-chip.k-chip--danger|Overturned}."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-rel",
+          "title": "What keeps a relationship going",
+          "toc": "Relationships",
+          "blocks": [
+            "Sức hút ban đầu đến từ những thứ khá bình thường: **ở gần** (gặp nhiều thì dễ thích, [[Mere exposure effect]]), **giống nhau** (bằng chứng cho “trái dấu hút nhau” rất yếu), và **ngoại hình**.",
+            "Đường dài thì cách cư xử lúc bất đồng quan trọng hơn. Bốn kiểu hay gặp ở các cặp sau này tan vỡ, theo John Gottman:",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Pattern",
+                "What it sounds like",
+                "Try instead"
+              ],
+              "rows": [
+                [
+                  "**Criticism**",
+                  "“Em lúc nào cũng ích kỷ.” Đánh vào con người.",
+                  "Nói về một việc và điều mình cần."
+                ],
+                [
+                  "**Contempt**",
+                  "Mỉa mai, coi thường. Dấu hiệu xấu nhất.",
+                  "Nhắc lại điều mình trân trọng ở người kia."
+                ],
+                [
+                  "**Defensiveness**",
+                  "“Còn anh thì sao?”",
+                  "Nhận phần mình, dù nhỏ."
+                ],
+                [
+                  "**Stonewalling**",
+                  "Im lặng, bỏ ra ngoài.",
+                  "Xin nghỉ 20 phút rồi quay lại."
+                ]
+              ]
+            },
+            "Con số “đoán ly hôn đúng hơn 90%” thì {.k-chip.k-chip--warn|Contested}: mô hình được dựng và kiểm trên cùng dữ liệu, nên trông giỏi hơn thực tế.",
+            "**Cô đơn** không phải là ít gặp người, mà là **khoảng cách giữa quan hệ mình muốn và quan hệ mình có**. Nó dễ tự nuôi: cô đơn thì cảnh giác với dấu hiệu bị từ chối, đọc tín hiệu trung tính thành lạnh nhạt, rút lui trước, rồi càng cô đơn. Đó là [vòng né tránh](#s-stress) với nội dung khác."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-cult",
+          "title": "Whose psychology is it?",
+          "toc": "Culture and WEIRD samples",
+          "blocks": [
+            "Người tham gia nghiên cứu tâm lý chủ yếu là [[WEIRD]]: phương Tây, có học, công nghiệp hoá, giàu, dân chủ. Một thống kê các tạp chí hàng đầu thấy khoảng **96% mẫu đến từ những nước chỉ chiếm 12% dân số thế giới**[^henrich2010], và rất nhiều là sinh viên.",
+            {
+              "type": "units",
+              "cols": 25,
+              "label": "100 mẫu nghiên cứu trong các tạp chí tâm lý hàng đầu",
+              "runs": [
+                [
+                  "bad",
+                  96
+                ],
+                [
+                  "ok",
+                  4
+                ]
+              ],
+              "groups": [
+                {
+                  "tone": "bad",
+                  "label": "Từ các nước phương Tây công nghiệp hoá",
+                  "note": "12% dân số thế giới"
+                },
+                {
+                  "tone": "ok",
+                  "label": "Từ phần còn lại",
+                  "note": "88% dân số thế giới"
+                }
+              ],
+              "caption": "Mỗi ô là 1% số mẫu. Nguồn: Henrich, Heine và Norenzayan, 2010, dẫn khảo sát của Arnett, 2008."
+            },
+            "Ở nhiều phép đo, nhóm này lại nằm ở **rìa** chứ không ở giữa: mức mắc ảo giác đường thẳng, ý niệm công bằng, cách lập luận, mức hùa theo đám đông. Lấy rìa làm chuẩn rồi gọi là “bản chất con người” là lỗi lấy mẫu.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Dimension",
+                "What differs",
+                "When reading a study"
+              ],
+              "rows": [
+                [
+                  "**Individualism, collectivism**",
+                  "Xem mình là cá thể riêng hay là một phần của quan hệ.",
+                  "“Hãy là chính mình” không dịch thẳng sang nơi coi trọng hoà khí."
+                ],
+                [
+                  "**Analytic, holistic thinking**",
+                  "Để ý vật chính hay cả bối cảnh.",
+                  "Một lý do lỗi quy gán đổi theo văn hoá."
+                ],
+                [
+                  "**Power distance**",
+                  "Chấp nhận thứ bậc tới đâu.",
+                  "Nhân viên có dám nói khác sếp không."
+                ],
+                [
+                  "**Uncertainty avoidance**",
+                  "Khó chịu với điều mơ hồ tới đâu.",
+                  "Nơi viết quy trình dày, nơi để tuỳ cơ."
+                ]
+              ]
+            },
+            "Các chiều này là trung bình của cả nước, khác biệt giữa người trong một nước còn lớn hơn nhiều. Đừng dùng để đoán một người.",
+            {
+              "type": "callout",
+              "kind": "tip",
+              "title": "Tip",
+              "blocks": [
+                "Gặp câu “con người thường…”, hỏi: **đo trên ai, trong tình huống nào?**"
+              ]
+            },
+            {
+              "type": "quiz",
+              "q": "Báo viết: “Càng đông người chứng kiến, nạn nhân càng khó được giúp.” Câu nào đúng nhất?",
+              "options": [
+                "Đúng, vụ Genovese đã chứng minh.",
+                "Sai hoàn toàn, hiệu ứng người ngoài cuộc không tồn tại.",
+                "Mỗi người có thể ít giúp hơn, nhưng đông người thì khả năng có ít nhất một người giúp lại cao hơn.",
+                "Chỉ đúng ở phương Tây."
+              ],
+              "correct": 2,
+              "explain": "Phải tách hai câu hỏi: xác suất *một người cụ thể* giúp, và xác suất *có ai đó* giúp. Dữ liệu camera cho thấy vế sau tăng theo số người. Vụ Genovese bị kể sai; hiệu ứng ở mức cá nhân thì vẫn thấy trong thí nghiệm."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part",
+      "id": "clinical",
+      "title": "Clinical",
+      "desc": "Nơi năm tầng gặp nhau trong một con người. Đọc mô tả rối loạn rồi thấy mình trong đó là chuyện rất thường, và chưa nói lên điều gì.",
+      "blocks": [
+        {
+          "type": "section",
+          "id": "s-abn",
+          "title": "What counts as a disorder",
+          "toc": "What counts as a disorder",
+          "blocks": [
+            "Không xét nghiệm máu nào chẩn đoán được trầm cảm. Điều đó không có nghĩa trầm cảm không có thật. Chẩn đoán dựa vào **mẫu triệu chứng, thời gian kéo dài và mức cản trở cuộc sống**.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Criterion",
+                "Idea",
+                "Limit"
+              ],
+              "rows": [
+                [
+                  "**Rare**",
+                  "Ít gặp.",
+                  "Yếu nhất: IQ 145 cũng hiếm."
+                ],
+                [
+                  "**Breaks norms**",
+                  "Trái kỳ vọng xã hội.",
+                  "Nguy hiểm nhất: đồng tính nằm trong sổ tay chẩn đoán Mỹ tới năm 1973."
+                ],
+                [
+                  "**Distress**",
+                  "Người đó thấy khổ.",
+                  "Có trạng thái người bệnh không thấy mình có vấn đề."
+                ],
+                {
+                  "hl": true,
+                  "cells": [
+                    "**Impairment**",
+                    "Không còn làm việc, học, giữ quan hệ được như trước.",
+                    "Tiêu chí có ích nhất trong thực hành."
+                  ]
+                }
+              ]
+            },
+            "Hai hệ phân loại chính là **DSM-5-TR** của Mỹ, dùng nhiều trong nghiên cứu, và **ICD** của Tổ chức Y tế Thế giới. ICD-11 có hiệu lực từ 2022; ở Việt Nam, hồ sơ y tế vẫn mã hoá theo **ICD-10** (Thông tư 06/2026/TT-BYT).",
+            "Cả hai chia theo hộp: có hoặc không. Dữ liệu thì giống **thang liên tục** hơn: lo âu và trầm cảm hay đi cùng nhau và chuyển dần từ nhẹ tới nặng. Cách chia hộp vẫn dùng vì điều trị, bảo hiểm và pháp lý cần một ranh giới.",
+            {
+              "type": "callout",
+              "kind": "note",
+              "title": "Note · Too many diagnoses, or too few?",
+              "blocks": [
+                "Cả hai. Có lần sửa sổ tay bị phê phán là biến chuyện thường thành bệnh, ví dụ DSM-5 bỏ ngoại lệ tang chế khỏi chẩn đoán trầm cảm. Đồng thời, rất nhiều người có rối loạn thật không được chẩn đoán, không được điều trị."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-dis",
+          "title": "The major groups",
+          "toc": "Major categories",
+          "blocks": [
+            "Bảng để hiểu, không để tự chẩn đoán.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Group",
+                "Core",
+                "Common misreading"
+              ],
+              "rows": [
+                [
+                  "**Mood**: depression, bipolar",
+                  "Trầm cảm: buồn *hoặc* mất hứng thú gần như cả ngày, ít nhất 2 tuần, kèm đổi giấc ngủ, ăn uống, năng lượng, tập trung. Lưỡng cực: có thêm giai đoạn hưng phấn kéo dài nhiều ngày.",
+                  "“Trầm cảm là buồn.” Nhiều người thấy trống rỗng, không còn thích gì. Lưỡng cực không phải đổi tính trong ngày."
+                ],
+                [
+                  "**Anxiety**: generalized, panic, phobias, social",
+                  "Lo quá mức so với nguy cơ, dai dẳng, hay tự nuôi bằng né tránh.",
+                  "“Lo là yếu đuối.” Cơ chế chính là học tập, nên học lại được. Nhóm phổ biến nhất, đáp ứng điều trị tốt."
+                ],
+                [
+                  "**OCD**",
+                  "Ý nghĩ xâm nhập gây lo, và hành vi lặp để bớt lo.",
+                  "“Tôi hơi OCD vì thích gọn.” Nghi thức gây khổ, tốn nhiều giờ, và đa số biết nó vô lý."
+                ],
+                [
+                  "**Trauma-related**: PTSD",
+                  "Sau biến cố đe doạ tính mạng: ký ức xâm nhập, né tránh, cảnh giác quá mức, trên 1 tháng.",
+                  "“Ai bị sang chấn cũng PTSD.” Đa số tự hồi phục. Ép kể lại một buổi ngay sau thảm hoạ để phòng PTSD: {.k-chip.k-chip--danger|Overturned}, có thể gây hại[^rose2002]."
+                ],
+                [
+                  "**Schizophrenia spectrum**",
+                  "Hoang tưởng, ảo giác (thường là nghe tiếng nói); cùn cảm xúc, mất động lực; giảm nhận thức. Hay bắt đầu cuối tuổi teen tới ngoài 30.",
+                  "“Đa nhân cách.” Đó là một chẩn đoán khác. Người bệnh dễ là nạn nhân của bạo lực hơn là thủ phạm."
+                ],
+                [
+                  "**Personality disorders**",
+                  "Cách nghĩ, cảm xúc, quan hệ cứng nhắc lâu dài, gây hại rõ.",
+                  "“Không chữa được.” Liệu pháp DBT có bằng chứng tốt cho nhân cách ranh giới; triệu chứng thường giảm theo thời gian."
+                ],
+                [
+                  "**Neurodevelopmental**: autism, ADHD",
+                  "Khác biệt từ nhỏ, ảnh hưởng giao tiếp, chú ý, cảm giác.",
+                  "“Vắc-xin gây tự kỷ”: {.k-chip.k-chip--danger|Overturned}. Bài gốc bị rút, tác giả mất giấy phép; tổng hợp hơn 1.2 triệu trẻ không thấy liên hệ[^taylor2014]. ADHD có cả ở người lớn, thường là khó bắt đầu và giữ việc."
+                ],
+                [
+                  "**Eating disorders and addiction**",
+                  "Chán ăn tâm thần, cuồng ăn, ăn vô độ; lệ thuộc chất (xem [Reward](#s-reward)).",
+                  "“Chỉ là chuyện vóc dáng.” Chán ăn tâm thần và rối loạn dùng chất có tỉ lệ tử vong **thuộc nhóm cao nhất**[^chesney2014]."
+                ]
+              ]
+            },
+            "Số người từng mắc ít nhất một rối loạn trong đời thay đổi mạnh theo khảo sát: từ khoảng **một phần tư** tới **một nửa**, tuỳ nước, tiêu chí và cách hỏi. Lo âu và trầm cảm chiếm phần lớn; tâm thần phân liệt dưới 1%. Mắc cùng lúc nhiều rối loạn là chuyện thường."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-cause",
+          "title": "Why disorders start, and why they last",
+          "toc": "Causes",
+          "blocks": [
+            "Không rối loạn phổ biến nào có một nguyên nhân đơn. Khung hay dùng là [[Diathesis–stress model]]: mỗi người dễ tổn thương ở một mức, và rối loạn khởi phát khi căng thẳng vượt mức ấy.",
+            "Khung này thiếu một mảnh rất có ích cho điều trị: **yếu tố duy trì**. Thứ làm rối loạn *bắt đầu* và thứ làm nó *kéo dài* thường khác nhau.",
+            {
+              "type": "flow",
+              "arrows": true,
+              "class": "k-flow--rows",
+              "items": [
+                {
+                  "title": "Vulnerability",
+                  "text": "Gen, trải nghiệm sớm, dễ lo dễ buồn. **Đã có sẵn.**"
+                },
+                {
+                  "title": "Stress",
+                  "text": "Quá tải, mất mát, cô lập, thiếu ngủ kéo dài. **Đã xảy ra.**"
+                },
+                {
+                  "title": "Onset",
+                  "text": "Căng thẳng vượt mức chịu được."
+                },
+                {
+                  "title": "Maintaining factors",
+                  "on": true,
+                  "text": "Né tránh, nghĩ đi nghĩ lại, mất ngủ, rút khỏi bạn bè. **Đang chạy lúc này**, và tự nuôi nhau. Nhiều liệu pháp nhắm vào đây."
+                }
+              ]
+            },
+            "An có thể khởi phát vì một đợt việc quá tải. Ba tháng sau, thứ giữ An lại là mất ngủ, rút lui và nghĩ quẩn quanh.",
+            {
+              "type": "callout",
+              "kind": "warn",
+              "title": "Pitfall · \"Trầm cảm là do thiếu serotonin\"",
+              "blocks": [
+                "Quá đơn giản. Một tổng quan lớn năm 2022 kết luận bằng chứng cho giả thuyết này yếu và không nhất quán[^moncrieff2022].",
+                "Đừng suy tiếp hai điều sai: “vậy thuốc vô dụng” (thuốc được kiểm bằng thử nghiệm ngẫu nhiên, độc lập với việc giải thích cơ chế) và “vậy chỉ là tâm lý”. Aspirin làm giảm đau đầu không có nghĩa đau đầu do thiếu aspirin."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-tx",
+          "title": "Which treatment for which problem",
+          "toc": "Treatments and evidence",
+          "blocks": [
+            "Tâm lý trị liệu có hiệu quả {.k-chip.k-chip--ok|Holds up}. Lớn bao nhiêu thì tuỳ so với gì. Với trầm cảm, so với nhóm chờ thì trông khá lớn; so với chăm sóc thông thường và chỉnh sai lệch của nghiên cứu thì còn khoảng **g = 0.3**[^cuijpers2019].",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Therapy",
+                "How it works",
+                "Best evidence for"
+              ],
+              "rows": [
+                [
+                  "**[[CBT]]**",
+                  "Tìm và kiểm chứng các cách hiểu tự động; đổi hành vi để kiểm chứng ngoài đời.",
+                  "Trầm cảm, lo âu, hoảng sợ, ám ảnh sợ, mất ngủ (CBT-I). {.k-chip.k-chip--ok|Holds up}"
+                ],
+                [
+                  "**[[Exposure therapy]]**",
+                  "Tới gần dần thứ đang né, bỏ hành vi an toàn, để học rằng tai hoạ không đến.",
+                  "Ám ảnh sợ, OCD (kèm ngăn nghi thức), PTSD. {.k-chip.k-chip--ok|Holds up}"
+                ],
+                [
+                  "**Behavioural activation**",
+                  "Lên lịch lại việc có ý nghĩa **trước khi** có hứng. Hứng thường đến sau hành động.",
+                  "Trầm cảm; đơn giản hơn CBT, không kém trong thử nghiệm lớn. {.k-chip.k-chip--ok|Holds up}"
+                ],
+                [
+                  "**DBT, ACT, mindfulness**",
+                  "Đổi *quan hệ* với ý nghĩ; kỹ năng chịu đựng và điều tiết cảm xúc.",
+                  "DBT: nhân cách ranh giới, tự hại. Chánh niệm: phòng trầm cảm tái phát. ACT: đau mạn tính, lo âu. {.k-chip.k-chip--ok|Holds up}"
+                ],
+                [
+                  "**Psychodynamic**",
+                  "Các mẫu quan hệ lặp lại, xung đột ngoài ý thức.",
+                  "Bản ngắn hạn có cấu trúc có bằng chứng, ít thử nghiệm hơn CBT. {.k-chip.k-chip--warn|Contested}"
+                ],
+                [
+                  "**Medication**",
+                  "SSRI/SNRI cho trầm cảm, lo âu; ổn định khí sắc; chống loạn thần.",
+                  "Thuốc trầm cảm hơn giả dược, mức trung bình nhỏ, rõ hơn khi nặng[^stone2022]. Với lưỡng cực và loạn thần, thuốc là nền tảng. Bác sĩ kê, và không tự ngưng đột ngột."
+                ]
+              ]
+            },
+            {
+              "type": "h3",
+              "id": "common-factors",
+              "text": "What all good therapies share",
+              "toc": "Common factors"
+            },
+            "Các liệu pháp làm tử tế thường cho kết quả gần nhau. Phần chung gồm quan hệ tin cậy và đồng thuận về mục tiêu, kỳ vọng khá lên, một lời giải thích hợp lý, và bài tập giữa các buổi. Phần chung chiếm bao nhiêu: {.k-chip.k-chip--warn|Contested}. Đừng đẩy quá xa: với OCD và ám ảnh sợ, phơi nhiễm vẫn hơn trò chuyện chung chung.",
+            {
+              "type": "ul",
+              "items": [
+                "**Khoảng 5–10%** người trị liệu xấu đi. Vì vậy nên đo tiến triển bằng thang điểm lặp lại.",
+                "**Tập thể dục** giúp giảm triệu chứng trầm cảm trong nhiều thử nghiệm, dù chất lượng thử nghiệm không đều.",
+                "**Tái phát** thường gặp ở trầm cảm, nên phòng tái phát là một phần của điều trị, không phải dấu hiệu thất bại."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-help",
+          "title": "Screening tests and getting help",
+          "toc": "Screening and getting help",
+          "blocks": [
+            "Đọc mục trước xong, nhiều người thấy mình khớp vài triệu chứng. Một bài trắc nghiệm dương tính cũng thường **không** có nghĩa là bạn mắc. Lý do nằm ở [[Base rate]].",
+            {
+              "type": "viz",
+              "id": "lab-base",
+              "title": "1,000 people take a screening test",
+              "label": "Interactive",
+              "goal": "Đếm xem trong số người dương tính, bao nhiêu người mắc thật.",
+              "texts": {
+                "label": "1,000 ô vuông, mỗi ô một người, tô theo kết quả sàng lọc và tình trạng thật",
+                "few": "Đa số người dương tính **không** mắc. Bài kiểm không tồi; chỉ là nhóm không mắc quá đông.",
+                "most": "Ở tỉ lệ mắc này, đa số người dương tính mắc thật. Kéo tỉ lệ mắc xuống để thấy điều đó đảo ngược."
+              },
+              "caption": [
+                "**Độ nhạy:** bắt đúng bao nhiêu phần trăm người mắc. **Độ đặc hiệu:** cho qua đúng bao nhiêu phần trăm người không mắc.",
+                "**Để ý:** 3% người mắc, nhạy 90%, đặc hiệu 85%: 173 người dương tính mà chỉ 27 người mắc, tức 15.6%."
+              ],
+              "alt": "Trong 1,000 người, 30 người mắc. Dương tính đúng 27, bỏ sót 3, dương tính giả 146, âm tính đúng 824. Dương tính thì khả năng mắc là 15.6%."
+            },
+            "Vậy bài sàng lọc chỉ để quyết định *có nên đi khám không*. Chẩn đoán cần nói chuyện trực tiếp, xét thời gian, mức cản trở, và loại trừ nguyên nhân khác.",
+            {
+              "type": "h3",
+              "id": "when-to-go",
+              "text": "When to see someone",
+              "toc": "When to see someone"
+            },
+            {
+              "type": "ul",
+              "items": [
+                "**Thời gian:** triệu chứng kéo dài trên hai tuần, không có xu hướng tự nhẹ đi.",
+                "**Chức năng:** đã ảnh hưởng việc làm, học hành, quan hệ.",
+                "**Quỹ đạo:** đang xấu dần."
+              ]
+            },
+            "Có một điều đã đáng đi khám. An có cả ba, nên việc đúng không phải là đọc thêm về trầm cảm, mà là **gặp người có chuyên môn**: khoa tâm thần, khoa sức khoẻ tâm thần của bệnh viện, hoặc nhà tâm lý lâm sàng có giấy phép hành nghề.",
+            {
+              "type": "callout",
+              "kind": "danger",
+              "title": "Safety",
+              "blocks": [
+                "Nếu bạn có ý nghĩ làm hại mình, hãy nói ngay với một người bạn tin và liên hệ cơ sở y tế gần nhất. Đang nguy hiểm thì gọi **115**.",
+                "Nếu lo cho người khác, cứ **hỏi thẳng**: nghiên cứu không thấy việc hỏi về ý định tự tử làm tăng nguy cơ[^dazzi2014]. Ở lại cùng họ trong lúc tìm giúp đỡ."
+              ]
+            },
+            {
+              "type": "quiz",
+              "q": "Bạn làm một bài trắc nghiệm trầm cảm trên mạng và được “dương tính”. Bước tiếp theo hợp lý?",
+              "options": [
+                "Coi như đã được chẩn đoán.",
+                "Bỏ qua, vì trắc nghiệm toàn sai.",
+                "Xét thời gian, mức cản trở cuộc sống, và đi khám nếu có dấu hiệu.",
+                "Làm thêm vài bài khác cho chắc."
+              ],
+              "correct": 2,
+              "explain": "Dương tính làm tăng khả năng mắc so với trước khi làm, nên không nên bỏ qua; nhưng nó chưa phải chẩn đoán. Làm thêm bài tương tự ít giúp, vì chúng dễ sai cùng một kiểu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "part",
+      "id": "reference",
+      "title": "Reference",
+      "desc": "Để tra và ôn: việc áp dụng được ngay, bảng hiểu lầm, bảng tra, kế hoạch 12 tuần, nguồn.",
+      "blocks": [
+        {
+          "type": "section",
+          "id": "s-applied",
+          "title": "Six places to use this",
+          "toc": "Applied psychology",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Area",
+                "Idea",
+                "What to do"
+              ],
+              "rows": [
+                [
+                  "**Studying**",
+                  "[Truy xuất, giãn cách](#s-study)",
+                  "Thay “đọc lại” bằng “gấp sách, viết ra 5 ý”. Ôn sau 1 ngày, 3 ngày, 1 tuần, 3 tuần."
+                ],
+                [
+                  "**Work and management**",
+                  "[Ỷ lại, tư duy tập thể](#s-group); [ba nhu cầu](#s-mot)",
+                  "Cho thấy phần góp của từng người. Lãnh đạo nói sau cùng. Góp ý vào việc cụ thể, không vào con người."
+                ],
+                [
+                  "**Interface design**",
+                  "[Gestalt](#s-percep), [~4 mảnh](#s-mem), [đóng khung](#s-think)",
+                  "Nhóm bằng khoảng cách. Bớt thứ phải nhớ trong đầu ở mỗi bước. Chọn mặc định cẩn thận, vì đa số giữ nguyên."
+                ],
+                [
+                  "**Health and habits**",
+                  "[Nếu… thì…](#s-mot), dấu hiệu gợi nhớ",
+                  "Viết “nếu X thì Y”. Đổi **môi trường** trước khi trông vào ý chí: để điện thoại ngoài phòng ngủ."
+                ],
+                [
+                  "**Negotiating and buying**",
+                  "[Neo](#s-think), [có qua có lại](#s-infl)",
+                  "Viết sẵn mức của mình **trước khi** nghe giá. Để ý khan hiếm giả và quà tạo nợ."
+                ],
+                [
+                  "**Reading the news**",
+                  "[Phương pháp](#s-how), [WEIRD](#s-cult)",
+                  "Hỏi: ai được phân nhóm ngẫu nhiên, bao nhiêu người, hiệu ứng lớn cỡ nào, đã ai làm lại chưa?"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-myths",
+          "title": "Myths, checked",
+          "toc": "Myths",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Often heard",
+                "What the evidence says",
+                "Status"
+              ],
+              "rows": [
+                [
+                  "Ta chỉ dùng 10% não",
+                  "Hầu như toàn bộ não hoạt động trong ngày; tổn thương vùng nào cũng có thể gây hậu quả.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Người não trái lý trí, não phải sáng tạo",
+                  "Có phân công thật, như ngôn ngữ nghiêng trái. Không có *kiểu người* dùng một bên nhiều hơn.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Dạy đúng phong cách học tập thì học tốt hơn",
+                  "Sở thích có thật; dạy chiều theo nó không cải thiện kết quả.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Vắc-xin gây tự kỷ",
+                  "Bài gốc là gian lận và đã bị rút; hơn một triệu trẻ không cho thấy liên hệ.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Ý chí là bình xăng cạn dần",
+                  "Hai thử nghiệm nhiều phòng: gần như bằng 0.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Tư thế quyền lực đổi hormone",
+                  "Không lặp lại. Một tác giả của bài gốc đã công khai nói không còn tin hiệu ứng này.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Nhà tù Stanford chứng minh vai trò làm người ta ác",
+                  "Cai ngục được hướng dẫn, không có đối chứng.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Quảng cáo dưới ngưỡng điều khiển việc mua",
+                  "Thử nghiệm 1957 là chiêu quảng bá.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Đấm gối cho hả giận thì bớt giận",
+                  "Thường làm hung hăng hơn, không bớt.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Nghe Mozart làm trẻ thông minh",
+                  "Bài gốc (1993) đo **sinh viên**, không phải trẻ em: điểm một bài không gian tăng trong 10–15 phút. Tỉnh táo, vui hơn là đủ giải thích.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Trắc nghiệm 16 kiểu cho biết bạn là ai",
+                  "Cắt đôi thang liên tục; nhiều người đổi kiểu khi làm lại.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Người bệnh tâm thần thì nguy hiểm",
+                  "Đa số không bạo lực. Nguy cơ có tăng ở vài nhóm, nhất là khi kèm rượu, ma tuý, nhưng họ chỉ góp phần nhỏ vào bạo lực chung và dễ là nạn nhân hơn.",
+                  "{.k-chip.k-chip--danger|Overturned}"
+                ],
+                [
+                  "Đông người thì không ai giúp",
+                  "Từng người ít giúp hơn; cả nhóm thì dễ có người giúp hơn.",
+                  "{.k-chip.k-chip--warn|Contested}"
+                ],
+                [
+                  "Trẻ chờ được kẹo thì sau thành công",
+                  "Liên hệ nhỏ sau khi tính tới gia đình.",
+                  "{.k-chip.k-chip--warn|Contested}"
+                ],
+                [
+                  "Tư duy phát triển làm học giỏi lên",
+                  "Hiệu ứng nhỏ, chủ yếu ở học sinh đang yếu.",
+                  "{.k-chip.k-chip--warn|Contested}"
+                ],
+                [
+                  "Bài IAT đo được định kiến ẩn của một người",
+                  "Đo được gì đó ở mức nhóm; không đủ tin cho một cá nhân.",
+                  "{.k-chip.k-chip--warn|Contested}"
+                ]
+              ],
+              "sort": true,
+              "filter": "Filter myths…"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-cheat",
+          "title": "Cheat sheet",
+          "toc": "Cheat sheet",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Number",
+                "What it is"
+              ],
+              "rows": [
+                [
+                  "~4 mảnh",
+                  "Trí nhớ làm việc"
+                ],
+                [
+                  "86 tỉ",
+                  "Neuron trong não; não dùng khoảng 20% năng lượng lúc nghỉ"
+                ],
+                [
+                  "7–9 giờ",
+                  "Giấc ngủ thường cần ở người lớn; mỗi chu kỳ khoảng 90 phút"
+                ],
+                [
+                  "d = 0.2 / 0.5 / 0.8",
+                  "Hiệu ứng nhỏ / vừa / lớn"
+                ],
+                [
+                  "100 ± 15",
+                  "Thang IQ: trung bình và độ lệch chuẩn"
+                ],
+                [
+                  "97% → 36%",
+                  "Nghiên cứu đạt ý nghĩa thống kê, bản gốc và bản làm lại (2015)"
+                ]
+              ]
+            },
+            {
+              "type": "flashcards",
+              "q": "Lật thẻ: tên khái niệm, rồi một câu định nghĩa",
+              "cards": [
+                [
+                  "Tinbergen's four questions",
+                  "Cơ chế, phát triển, chức năng, tiến hoá: bốn lời giải thích cùng đúng."
+                ],
+                [
+                  "Random assignment",
+                  "Làm hai nhóm giống nhau về trung bình, kể cả ở biến chưa nghĩ ra."
+                ],
+                [
+                  "Winner's curse",
+                  "Lực thấp thì kết quả lọt ngưỡng bị thổi phồng."
+                ],
+                [
+                  "Reward prediction error",
+                  "Dopamine báo “tốt hơn mong đợi”, không báo “sướng”."
+                ],
+                [
+                  "Heritability",
+                  "Phần khác biệt trong một quần thể gắn với gen, không phải phần trăm của một người."
+                ],
+                [
+                  "Signal detection",
+                  "Tách năng lực phân biệt khỏi ngưỡng; mọi ngưỡng đều đánh đổi hai loại lỗi."
+                ],
+                [
+                  "Negative reinforcement",
+                  "Gỡ thứ khó chịu, hành vi tăng. Nó nuôi né tránh."
+                ],
+                [
+                  "Variable-ratio schedule",
+                  "Thưởng không đoán được: phản ứng dày và khó tắt."
+                ],
+                [
+                  "Reconstructive memory",
+                  "Nhớ lại là dựng lại; ký ức sai cũng thấy thật."
+                ],
+                [
+                  "Spacing effect",
+                  "Ôn khi ký ức đã phai một phần thì nhớ lâu hơn."
+                ],
+                [
+                  "Illusion of fluency",
+                  "Chữ quen mắt bị nhầm thành đã hiểu."
+                ],
+                [
+                  "Implementation intention",
+                  "Viết trước “nếu X thì Y”."
+                ],
+                [
+                  "Appraisal",
+                  "Căng thẳng là khoảng cách giữa đòi hỏi và sức mình tin là có."
+                ],
+                [
+                  "Big Five",
+                  "Cởi mở, tận tâm, hướng ngoại, dễ chịu, bất ổn cảm xúc: năm thang liên tục."
+                ],
+                [
+                  "Fundamental attribution error",
+                  "Thấy tính cách ở chỗ có hoàn cảnh, khi xét người khác."
+                ],
+                [
+                  "WEIRD samples",
+                  "Phần lớn dữ liệu đến từ nhóm nước chiếm 12% dân số."
+                ],
+                [
+                  "Diathesis–stress",
+                  "Dễ tổn thương cộng căng thẳng; yếu tố duy trì giữ nó kéo dài."
+                ],
+                [
+                  "Exposure",
+                  "Tới gần dần thứ đang né, bỏ hành vi an toàn."
+                ],
+                [
+                  "Base rate",
+                  "Bệnh hiếm thì đa số dương tính là dương tính giả."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-plan",
+          "title": "A 12-week study plan",
+          "toc": "12-week plan",
+          "blocks": [
+            "Khoảng 3 giờ mỗi tuần. Kế hoạch dùng chính [các kỹ thuật ở trên](#s-study): trộn phần, ôn cách quãng, và **nhớ lại trước khi mở trang**.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Week",
+                "Read",
+                "Recall first",
+                "Do"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Method",
+                  "",
+                  "[Mô hình 1](#lab-conf), [mô hình 2](#lab-power): tự giải thích vì sao p-hacking đẩy báo động giả lên quanh 23%."
+                ],
+                [
+                  "2",
+                  "Brain: neuron, vùng não, hoá chất",
+                  "Bốn câu hỏi Tinbergen",
+                  "Tìm một tin khoa học: tương quan hay thí nghiệm?"
+                ],
+                [
+                  "3",
+                  "Brain: gen, ngủ, tưởng thưởng",
+                  "Brain tuần 2",
+                  "[Di truyền](#lab-herit): giảng cho một người vì sao “50% di truyền” hay bị hiểu sai."
+                ],
+                [
+                  "4",
+                  "Mind: tri giác, chú ý, ý thức",
+                  "Method, Brain",
+                  "[Stroop](#lab-stroop): ghi chênh lệch của mình."
+                ],
+                [
+                  "5",
+                  "Mind: học tập, trí nhớ",
+                  "Mind tuần 4",
+                  "[Lịch củng cố](#lab-sched): một app bạn dùng giống lịch nào?"
+                ],
+                [
+                  "6",
+                  "Mind: cách học, thiên kiến",
+                  "Brain",
+                  "Làm [ba câu bẫy](#lab-bias) trước khi đọc bảng. Bắt đầu ôn bằng thẻ."
+                ],
+                [
+                  "7",
+                  "Mind: ngôn ngữ, trí thông minh",
+                  "Mind tuần 5–6",
+                  "Viết một đoạn: IQ đo gì, không đo gì."
+                ],
+                [
+                  "8",
+                  "Self: động lực, cảm xúc, căng thẳng",
+                  "Method, Mind",
+                  "Vẽ lại [vòng né tránh](#viz-stress-loop) từ trí nhớ."
+                ],
+                [
+                  "9",
+                  "Self: phát triển, nhân cách",
+                  "Self tuần 8",
+                  "[Big Five](#lab-big5): vì sao 10 câu là quá ít?"
+                ],
+                [
+                  "10",
+                  "Social",
+                  "Mind, Self",
+                  "Tìm ví dụ thật cho 3 nguyên tắc thuyết phục."
+                ],
+                [
+                  "11",
+                  "Clinical",
+                  "Social",
+                  "[Sàng lọc](#lab-base) với tỉ lệ mắc 1%, 3%, 20%."
+                ],
+                [
+                  "12",
+                  "",
+                  "Tất cả, chỉ dùng thẻ làm gợi ý",
+                  "Viết một trang giải thích An qua năm tầng, không mở trang."
+                ]
+              ]
+            },
+            "Sau đó ôn lại sau **1 tháng**, rồi **3 tháng**."
+          ]
+        },
+        {
+          "type": "section",
+          "id": "s-read",
+          "title": "Where to read more",
+          "toc": "Read more",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Giáo trình:** {en|*Psychology*} (Schacter, Gilbert, Nock, Wegner) hoặc {en|*Psychological Science*} (Gazzaniga). Lấy bản mới nhất; bản cũ thường kể nhà tù Stanford như một bằng chứng chắc.",
+                "**Miễn phí:** [Noba Project](https://nobaproject.com), [OpenStax Psychology 2e](https://openstax.org/details/books/psychology-2e).",
+                "**Khoá học:** {en|*Introduction to Psychology*} (Paul Bloom, Yale, Coursera); {en|*The Science of Well-Being*} (Laurie Santos).",
+                "**Về khủng hoảng lặp lại:** {en|*Science Fictions*} (Stuart Ritchie); blog [Data Colada](https://datacolada.org).",
+                "**Tìm bài gốc:** Google Scholar. Ưu tiên phân tích tổng hợp và thử nghiệm đăng ký trước hơn một nghiên cứu lẻ."
+              ]
+            },
+            "Trong Papers: [Probability & statistics](probability-statistics.html) cho phần số liệu, [Books in brief](books-in-brief.html) cho Kahneman, Cialdini và các sách cùng chủ đề, [Structured speaking](structured-speaking.html) cho phần giao tiếp.",
+            {
+              "type": "h3",
+              "id": "sources",
+              "text": "Sources",
+              "toc": "Sources"
+            },
+            {
+              "type": "details",
+              "summary": "All sources",
+              "blocks": [
+                {
+                  "type": "refs",
+                  "items": [
+                    [
+                      "bond2006",
+                      "Bond, C. F., DePaulo, B. M. (2006). Accuracy of deception judgments. *Personality and Social Psychology Review*, 10."
+                    ],
+                    [
+                      "weisberg2008",
+                      "Weisberg, D. S. et al. (2008). The seductive allure of neuroscience explanations. *Journal of Cognitive Neuroscience*, 20."
+                    ],
+                    [
+                      "richard2003",
+                      "Richard, F. D., Bond, C. F., Stokes-Zoota, J. J. (2003). One hundred years of social psychology quantitatively described. *Review of General Psychology*, 7."
+                    ],
+                    [
+                      "bakker2012",
+                      "Bakker, M., van Dijk, A., Wicherts, J. M. (2012). The rules of the game called psychological science. *Perspectives on Psychological Science*, 7."
+                    ],
+                    [
+                      "osc2015",
+                      "Open Science Collaboration (2015). Estimating the reproducibility of psychological science. *Science*, 349."
+                    ],
+                    [
+                      "hagger2016",
+                      "Hagger, M. S. et al. (2016). A multilab preregistered replication of the ego-depletion effect. *Perspectives on Psychological Science*, 11."
+                    ],
+                    [
+                      "vohs2021",
+                      "Vohs, K. D. et al. (2021). A multisite preregistered paradigmatic test of the ego-depletion effect. *Psychological Science*, 32."
+                    ],
+                    [
+                      "doyen2012",
+                      "Doyen, S. et al. (2012). Behavioral priming: it's all in the mind, but whose mind? *PLoS ONE*, 7."
+                    ],
+                    [
+                      "ranehill2015",
+                      "Ranehill, E. et al. (2015). Assessing the robustness of power posing. *Psychological Science*, 26."
+                    ],
+                    [
+                      "watts2018",
+                      "Watts, T. W., Duncan, G. J., Quan, H. (2018). Revisiting the marshmallow test. *Psychological Science*, 29."
+                    ],
+                    [
+                      "yeager2019",
+                      "Yeager, D. S. et al. (2019). A national experiment reveals where a growth mindset improves achievement. *Nature*, 573."
+                    ],
+                    [
+                      "begley2012",
+                      "Begley, C. G., Ellis, L. M. (2012). Raise standards for preclinical cancer research. *Nature*, 483."
+                    ],
+                    [
+                      "azevedo2009",
+                      "Azevedo, F. A. C. et al. (2009). Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain. *Journal of Comparative Neurology*, 513."
+                    ],
+                    [
+                      "simons2016",
+                      "Simons, D. J. et al. (2016). Do “brain-training” programs work? *Psychological Science in the Public Interest*, 17."
+                    ],
+                    [
+                      "tucker2016",
+                      "Tucker-Drob, E. M., Bates, T. C. (2016). Large cross-national differences in gene × socioeconomic status interaction on intelligence. *Psychological Science*, 27."
+                    ],
+                    [
+                      "hilker2018",
+                      "Hilker, R. et al. (2018). Heritability of schizophrenia and schizophrenia spectrum based on the nationwide Danish Twin Register. *Biological Psychiatry*, 83."
+                    ],
+                    [
+                      "border2019",
+                      "Border, R. et al. (2019). No support for historical candidate gene or candidate gene-by-interaction hypotheses for major depression. *American Journal of Psychiatry*, 176."
+                    ],
+                    [
+                      "miao2024",
+                      "Miao, A. et al. (2024). Brain clearance is reduced during sleep and anesthesia. *Nature Neuroscience*, 27."
+                    ],
+                    [
+                      "hall2017",
+                      "Hall, W., Weier, M. (2017). Lee Robins' studies of heroin use among US Vietnam veterans. *Addiction*, 112."
+                    ],
+                    [
+                      "zheng2024",
+                      "Zheng, J., Meister, M. (2024). [The unbearable slowness of being: why do we live at 10 bits/s?](https://arxiv.org/abs/2408.10234) *Neuron*."
+                    ],
+                    [
+                      "simons1999",
+                      "Simons, D. J., Chabris, C. F. (1999). Gorillas in our midst. *Perception*, 28."
+                    ],
+                    [
+                      "strayer2006",
+                      "Strayer, D. L., Drews, F. A., Crouch, D. J. (2006). A comparison of the cell phone driver and the drunk driver. *Human Factors*, 48."
+                    ],
+                    [
+                      "cowan2001",
+                      "Cowan, N. (2001). The magical number 4 in short-term memory. *Behavioral and Brain Sciences*, 24."
+                    ],
+                    [
+                      "loftus1974",
+                      "Loftus, E. F., Palmer, J. C. (1974). Reconstruction of automobile destruction. *Journal of Verbal Learning and Verbal Behavior*, 13."
+                    ],
+                    [
+                      "dunlosky2013",
+                      "Dunlosky, J. et al. (2013). Improving students' learning with effective learning techniques. *Psychological Science in the Public Interest*, 14."
+                    ],
+                    [
+                      "pashler2008",
+                      "Pashler, H. et al. (2008). Learning styles: concepts and evidence. *Psychological Science in the Public Interest*, 9."
+                    ],
+                    [
+                      "sackett2022",
+                      "Sackett, P. R. et al. (2022). Revisiting meta-analytic estimates of validity in personnel selection. *Journal of Applied Psychology*, 107."
+                    ],
+                    [
+                      "gollwitzer2006",
+                      "Gollwitzer, P. M., Sheeran, P. (2006). Implementation intentions and goal achievement. *Advances in Experimental Social Psychology*, 38."
+                    ],
+                    [
+                      "coles2022",
+                      "Coles, N. A. et al. (2022). A multi-lab test of the facial feedback hypothesis by the Many Smiles Collaboration. *Nature Human Behaviour*, 6."
+                    ],
+                    [
+                      "holtlunstad2010",
+                      "Holt-Lunstad, J., Smith, T. B., Layton, J. B. (2010). Social relationships and mortality risk. *PLoS Medicine*, 7."
+                    ],
+                    [
+                      "malle2006",
+                      "Malle, B. F. (2006). The actor–observer asymmetry in attribution: a (surprising) meta-analysis. *Psychological Bulletin*, 132."
+                    ],
+                    [
+                      "vaidis2024",
+                      "Vaidis, D. C. et al. (2024). A multilab replication of the induced-compliance paradigm of cognitive dissonance. *Advances in Methods and Practices in Psychological Science*, 7."
+                    ],
+                    [
+                      "burger2009",
+                      "Burger, J. M. (2009). Replicating Milgram: would people still obey today? *American Psychologist*, 64."
+                    ],
+                    [
+                      "letexier2019",
+                      "Le Texier, T. (2019). Debunking the Stanford prison experiment. *American Psychologist*, 74."
+                    ],
+                    [
+                      "fischer2011",
+                      "Fischer, P. et al. (2011). The bystander-effect: a meta-analytic review. *Psychological Bulletin*, 137."
+                    ],
+                    [
+                      "philpot2020",
+                      "Philpot, R. et al. (2020). Would I be helped? Cross-national CCTV footage shows that intervention is the norm in public conflicts. *American Psychologist*, 75."
+                    ],
+                    [
+                      "pettigrew2006",
+                      "Pettigrew, T. F., Tropp, L. R. (2006). A meta-analytic test of intergroup contact theory. *Journal of Personality and Social Psychology*, 90."
+                    ],
+                    [
+                      "henrich2010",
+                      "Henrich, J., Heine, S. J., Norenzayan, A. (2010). The weirdest people in the world? *Behavioral and Brain Sciences*, 33."
+                    ],
+                    [
+                      "rose2002",
+                      "Rose, S. et al. (2002). Psychological debriefing for preventing post traumatic stress disorder. *Cochrane Database of Systematic Reviews*."
+                    ],
+                    [
+                      "taylor2014",
+                      "Taylor, L. E., Swerdfeger, A. L., Eslick, G. D. (2014). Vaccines are not associated with autism. *Vaccine*, 32."
+                    ],
+                    [
+                      "chesney2014",
+                      "Chesney, E., Goodwin, G. M., Fazel, S. (2014). Risks of all-cause and suicide mortality in mental disorders: a meta-review. *World Psychiatry*, 13."
+                    ],
+                    [
+                      "moncrieff2022",
+                      "Moncrieff, J. et al. (2022). The serotonin theory of depression: a systematic umbrella review of the evidence. *Molecular Psychiatry*, 28."
+                    ],
+                    [
+                      "cuijpers2019",
+                      "Cuijpers, P. et al. (2019). Was Eysenck right after all? A reassessment of the effects of psychotherapy for adult depression. *Epidemiology and Psychiatric Sciences*, 28."
+                    ],
+                    [
+                      "stone2022",
+                      "Stone, M. B. et al. (2022). Response to acute monotherapy for major depressive disorder in randomized, placebo controlled trials. *BMJ*, 378."
+                    ],
+                    [
+                      "dazzi2014",
+                      "Dazzi, T. et al. (2014). Does asking about suicide and related behaviours induce suicidal ideation? *Psychological Medicine*, 44."
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

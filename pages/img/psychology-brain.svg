@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="psy-brain" viewBox="0 0 560 400">
+<!-- Nửa trái bộ não, mặt trước ở bên trái. Minh hoạ, không theo tỉ lệ; màu theo token của trang. -->
+<style>.psy-brain .a{fill:var(--viz-2)}.psy-brain .b{fill:var(--viz-1)}.psy-brain .d{fill:color-mix(in oklab,var(--viz-alt) 26%,var(--viz-card))}.psy-brain .e{fill:color-mix(in oklab,var(--viz-hot) 24%,var(--viz-card))}.psy-brain .g{fill:color-mix(in oklab,var(--c4) 22%,var(--viz-card))}.psy-brain .s{fill:var(--viz-mute)}.psy-brain .o{stroke:var(--viz-card);stroke-width:4;stroke-linejoin:round}.psy-brain .f{fill:none;stroke:var(--viz-ink);stroke-width:2;stroke-linecap:round;opacity:.28}.psy-brain .h{fill:none;stroke:var(--viz-ink);stroke-width:2;stroke-dasharray:5 5;opacity:.6}</style>
+<path class="s o" d="M322 282C334 300 338 340 332 392L380 392C376 350 384 320 392 290Z"/>
+<path class="g o" d="M384 268C430 256 490 262 500 296C504 336 452 352 412 338C386 328 374 292 384 268Z"/>
+<path class="f" d="M394 288C430 280 468 282 494 298M396 306C430 300 466 304 492 316M408 322C432 320 456 322 474 332"/>
+<path class="a o" d="M296 34C220 14 128 36 82 92C44 138 40 196 74 218C104 236 152 226 196 208C232 196 262 186 280 168C262 120 276 76 296 34Z"/>
+<path class="b o" d="M296 34C372 30 430 62 456 112C430 136 416 160 410 190C368 182 322 178 280 168C262 120 276 76 296 34Z"/>
+<path class="e o" d="M456 112C492 144 508 196 494 244C478 262 440 262 408 250C404 230 404 210 410 190C416 160 430 136 456 112Z"/>
+<path class="d o" d="M280 168C322 178 368 182 410 190C404 210 404 230 408 250C376 274 330 294 268 300C206 306 150 288 140 256C136 236 164 222 196 208C232 196 262 186 280 168Z"/>
+<path class="f" d="M120 96C146 82 172 96 164 122M92 150C116 140 138 152 132 176M196 66C216 62 236 74 230 98M184 142C204 132 226 140 226 162M322 74C344 66 366 78 360 100M386 104C404 100 418 114 408 134M328 128C348 120 366 130 364 150M450 168C466 166 476 180 468 196M438 218C452 214 466 222 462 238M200 256C226 262 252 258 270 248M300 262C326 260 350 252 364 240M320 210C340 206 358 214 360 226"/>
+<path class="h" d="M236 214C262 204 298 206 322 224C334 234 330 244 316 240C292 230 262 226 242 230C230 230 226 220 236 214Z"/>
+<ellipse class="h" cx="222" cy="236" rx="15" ry="11"/>
+</svg>

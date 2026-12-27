@@ -122,7 +122,7 @@
         "summary": "Thay thế câu hỏi, luật số nhỏ, và phép tính về anh Tùng",
         "blocks": [
          "Bộ máy nghĩ nhanh, sách gọi là **Hệ 1**, dựng câu chuyện mạch lạc nhất từ những gì đang có trước mắt và không hỏi còn thiếu gì. Kahneman gọi tắt là **WYSIATI**: cái bạn thấy là tất cả những gì có. **Hệ 2**, bộ máy nghĩ chậm, lẽ ra phải kiểm lại, nhưng nó lười và thường chỉ ký duyệt.",
-         "Gặp câu khó, Hệ 1 lặng lẽ trả lời một câu dễ hơn (**thay thế**): được hỏi có nên mua cổ phiếu của một hãng xe không, ta trả lời câu “mình có thích xe của hãng ấy không”. Hai hệ và các lối tắt cơ bản đã có ở trang [Psychology](https://vudat081299.github.io/pages/psychology.html#s-think).",
+         "Gặp câu khó, Hệ 1 lặng lẽ trả lời một câu dễ hơn (**thay thế**): được hỏi có nên mua cổ phiếu của một hãng xe không, ta trả lời câu “mình có thích xe của hãng ấy không”. Hai hệ và các lối tắt cơ bản đã có ở trang [Psychology](psychology.html#s-think).",
          "Hai lỗi theo sau. Quên **tỉ lệ nền**: đoán theo độ giống khuôn mẫu, quên nhóm ấy ít hay nhiều người. Và **luật số nhỏ**: mẫu nhỏ cho kết quả cực đoan, cả hai đầu."
         ],
         "slots": [
@@ -321,7 +321,7 @@
           {
            "type": "details", "summary": "Đọc chương nào, bỏ chương nào",
            "blocks": [
-            "Muốn thấy lối tắt tốn tiền thật: đọc **Phần 3**, “Tự tin quá mức” (chương 19–24), sáu chương ngắn dựa vào hồ sơ đời thật hơn thí nghiệm với sinh viên. Làm tài chính hay bảo hiểm thì đọc thêm Phần 4 (chương 25–34). Phần 1 (chương 1–9) bỏ được nếu đã đọc trang [Psychology](https://vudat081299.github.io/pages/psychology.html#s-think); chương 3 và 4 của nó dựa vào nghiên cứu đã lung lay."
+            "Muốn thấy lối tắt tốn tiền thật: đọc **Phần 3**, “Tự tin quá mức” (chương 19–24), sáu chương ngắn dựa vào hồ sơ đời thật hơn thí nghiệm với sinh viên. Làm tài chính hay bảo hiểm thì đọc thêm Phần 4 (chương 25–34). Phần 1 (chương 1–9) bỏ được nếu đã đọc trang [Psychology](psychology.html#s-think); chương 3 và 4 của nó dựa vào nghiên cứu đã lung lay."
            ]
           }
          ]
@@ -333,7 +333,7 @@
           {
            "type": "details", "summary": "Bằng chứng nào vững, bằng chứng nào yếu",
            "blocks": [
-            "Sách ra năm 2011, đúng lúc tâm lý học vào [khủng hoảng lặp lại](https://vudat081299.github.io/pages/psychology.html#s-repl). Thí nghiệm của chính Kahneman và Tversky đứng tốt; nghiên cứu tâm lý xã hội sách dẫn, dồn ở Phần 1, có nhiều chỗ hỏng.",
+            "Sách ra năm 2011, đúng lúc tâm lý học vào [khủng hoảng lặp lại](psychology.html#s-repl). Thí nghiệm của chính Kahneman và Tversky đứng tốt; nghiên cứu tâm lý xã hội sách dẫn, dồn ở Phần 1, có nhiều chỗ hỏng.",
             {
              "type": "ul",
              "items": [
@@ -1077,7 +1077,7 @@
           {
            "type": "details", "summary": "Đọc chương nào, bỏ chương nào",
            "blocks": [
-            "Làm marketing, bán hàng hay thiết kế sản phẩm: đọc **chương 1** (ngắn, chứa “click, whirr” và tương phản) và mục **cách nói không** (How to Say No) ở cuối chương 2–7. Chương đồng thuộc chỉ có ở bản 2021, không có trong bản tiếng Việt của Alpha Books. Giai thoại giữa chương và thư bạn đọc lặp cùng một cơ chế. Bảng sáu nguyên tắc có ở trang [Psychology](https://vudat081299.github.io/pages/psychology.html#s-infl)."
+            "Làm marketing, bán hàng hay thiết kế sản phẩm: đọc **chương 1** (ngắn, chứa “click, whirr” và tương phản) và mục **cách nói không** (How to Say No) ở cuối chương 2–7. Chương đồng thuộc chỉ có ở bản 2021, không có trong bản tiếng Việt của Alpha Books. Giai thoại giữa chương và thư bạn đọc lặp cùng một cơ chế. Bảng sáu nguyên tắc có ở trang [Psychology](psychology.html#s-infl)."
            ]
           }
          ]
@@ -1199,7 +1199,7 @@
        "more": {
         "summary": "WEIRD, và khác biệt giữa hai phe ở Mỹ",
         "blocks": [
-         "“Đừng làm hại ai” và “đối xử công bằng” là đạo đức của một nhóm người rất lạ trong loài người: phương Tây, có học, công nghiệp hoá, giàu, dân chủ, viết tắt **WEIRD** ([trang Psychology](https://vudat081299.github.io/pages/psychology.html#s-cult)). Trực giác đạo đức như cái lưỡi có sáu thụ thể; năm vị đầu ở chương 6–7, vị tự do thêm ở chương 8.",
+         "“Đừng làm hại ai” và “đối xử công bằng” là đạo đức của một nhóm người rất lạ trong loài người: phương Tây, có học, công nghiệp hoá, giàu, dân chủ, viết tắt **WEIRD** ([trang Psychology](psychology.html#s-cult)). Trực giác đạo đức như cái lưỡi có sáu thụ thể; năm vị đầu ở chương 6–7, vị tự do thêm ở chương 8.",
          "Qua bốn nghiên cứu, người Mỹ tự nhận cấp tiến dựa chủ yếu vào thương xót và công bằng, người tự nhận bảo thủ dựa vào cả năm vị đầu tương đối đều nhau (Graham, Haidt và Nosek, 2009). Công bằng còn có hai nghĩa: **chia đều**, và **ai góp nhiều hưởng nhiều**; bảng hỏi mới của nhóm (2023) tách chúng thành hai nền tảng.",
          "Tên gốc của sáu vị: thương xót là care, công bằng là fairness, trung thành là loyalty, tôn ti là authority, thiêng liêng là sanctity, tự do là liberty."
         ]
@@ -1640,7 +1640,7 @@
         "slots": [
          [
           "Ví dụ",
-          "Sagan hình dung quảng cáo cũng kèm thanh sai số: “giảm 5 kg trong 7 ngày”, cộng trừ bao nhiêu, trên bao nhiêu người? Cỗ máy cũng có lúc kẹt: nếm lại món của người khác ít được khen hơn nấu món mới, và [khủng hoảng lặp lại](https://vudat081299.github.io/pages/psychology.html#s-repl) trong tâm lý học là hậu quả."
+          "Sagan hình dung quảng cáo cũng kèm thanh sai số: “giảm 5 kg trong 7 ngày”, cộng trừ bao nhiêu, trên bao nhiêu người? Cỗ máy cũng có lúc kẹt: nếm lại món của người khác ít được khen hơn nấu món mới, và [khủng hoảng lặp lại](psychology.html#s-repl) trong tâm lý học là hậu quả."
          ]
         ]
        }
@@ -1720,7 +1720,7 @@
          "blocks": [
           "**Độ hiếm** là lời khẳng định hiếm tới đâu trước khi xét bằng chứng. Mỗi bằng chứng tốt dễ xuất hiện gấp 10 lần nếu lời khẳng định đúng so với khi nó sai: một giả định để minh hoạ.",
           "Mỗi nấc hiếm hơn gấp 10 lần cần thêm đúng một bằng chứng tốt, nên các đường chỉ trượt sang phải từng nấc. Với chuyện phi thường, mấy bằng chứng đầu gần như không nhích con số, rồi nó mới vọt lên. Và mười bài báo chép cùng một thông cáo vẫn chỉ là một bằng chứng.",
-          "Cách tính: tỉ lệ cược (khả năng đúng chia khả năng sai) nhân 10 sau mỗi bằng chứng độc lập, theo định lý Bayes. Lời cảm ơn của người đã khỏi yếu hơn ×10 nhiều, vì người tự khỏi vẫn cảm ơn dù sản phẩm vô tác dụng. Cùng phép tính, ở dạng đọc kết quả xét nghiệm: [trang Psychology](https://vudat081299.github.io/pages/psychology.html#s-help)."
+          "Cách tính: tỉ lệ cược (khả năng đúng chia khả năng sai) nhân 10 sau mỗi bằng chứng độc lập, theo định lý Bayes. Lời cảm ơn của người đã khỏi yếu hơn ×10 nhiều, vì người tự khỏi vẫn cảm ơn dù sản phẩm vô tác dụng. Cùng phép tính, ở dạng đọc kết quả xét nghiệm: [trang Psychology](psychology.html#s-help)."
          ]
         }
        ],

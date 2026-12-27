@@ -1361,7 +1361,7 @@
               "blocks": [
                 "{en|“Post hoc ergo propter hoc”} — tiếng Latin, “sau cái này, vậy là do cái này” — là tên Huff dùng cho mọi lần một **mối liên hệ** (tương quan) bị kể thành **nguyên nhân**.",
                 "Ông chia các tương quan bị hiểu sai thành bốn loại, ứng với bốn thẻ dưới đây, và nhắc: quan hệ vật lý như “càng xa bóng đèn càng tối” mới cho tương quan gần hoàn hảo; số liệu kinh doanh, xã hội, y tế hiếm khi gọn thế. Khi có nhiều lời giải thích hợp lý, không ai được chọn lời mình thích rồi khăng khăng.",
-                "Xem thêm: mô hình biến thứ ba ở [mục phương pháp của trang Tâm lý học](https://vudat081299.github.io/pages/psychology.html#s-how) (kéo tác động thật về 0 mà tương quan vẫn cao). Sáu bậc từ trùng hợp tới nhân quả có ở [nguyên tắc 30 của The Little Blue Reasoning Book](the-little-blue-reasoning-book.html#t30); cách tách nhân quả bằng thử nghiệm ngẫu nhiên có ở [mục Confounding](probability-statistics.html#confounding) của trang Probability & Statistics."
+                "Xem thêm: mô hình biến thứ ba ở [mục phương pháp của trang Tâm lý học](psychology.html#s-how) (kéo tác động thật về 0 mà tương quan vẫn cao). Sáu bậc từ trùng hợp tới nhân quả có ở [nguyên tắc 30 của The Little Blue Reasoning Book](the-little-blue-reasoning-book.html#t30); cách tách nhân quả bằng thử nghiệm ngẫu nhiên có ở [mục Confounding](probability-statistics.html#confounding) của trang Probability & Statistics."
               ]
             },
             "Huff gói tất cả thành năm câu hỏi ở chương cuối."
@@ -1604,7 +1604,7 @@
                   "items": [
                     "**Cắt trục.** Michael Correll, Enrico Bertini và Steven Franconeri (hội nghị CHI 2020) thấy trục bị cắt khiến người xem đánh giá hiệu ứng lớn hơn, kể cả khi hình có dấu hiệu rõ ràng báo trục đã bị cắt; với biểu đồ đường, cắt trục có khi là lựa chọn đúng, tuỳ mục đích.",
                     "**Mốc phát triển trẻ em.** Tháng 2/2022, CDC và Viện Hàn lâm Nhi khoa Hoa Kỳ (AAP) đổi mốc theo dõi từ mức một nửa số trẻ đạt được (bách phân vị 50) sang mức ba phần tư (bách phân vị 75): với mốc cũ, cứ hai trẻ có một trẻ “chưa đạt”, nên cảnh báo mất tác dụng — đúng điều Huff chê ở chuẩn Gesell. Hiệp hội Ngôn ngữ – Lời nói – Thính học Hoa Kỳ (ASHA) bày tỏ lo ngại rằng mốc mới khiến trẻ được đưa đi đánh giá muộn hơn.",
-                    "**Mẫu nhỏ, chọn kết quả đẹp.** Năm 2015, Open Science Collaboration làm lại 100 nghiên cứu tâm lý: 97% bản gốc có kết quả “có ý nghĩa thống kê”, bản làm lại chỉ 36%. Xem [mục khủng hoảng lặp lại](https://vudat081299.github.io/pages/psychology.html#s-repl) ở trang Tâm lý học.",
+                    "**Mẫu nhỏ, chọn kết quả đẹp.** Năm 2015, Open Science Collaboration làm lại 100 nghiên cứu tâm lý: 97% bản gốc có kết quả “có ý nghĩa thống kê”, bản làm lại chỉ 36%. Xem [mục khủng hoảng lặp lại](psychology.html#s-repl) ở trang Tâm lý học.",
                     "**Ai không trả lời.** Tỉ lệ trả lời khảo sát điện thoại của Pew Research Center giảm từ 36% năm 1997 xuống 6% năm 2018 — câu hỏi của mẹo 1.1a giờ quan trọng hơn năm 1954 nhiều."
                   ]
                 }
