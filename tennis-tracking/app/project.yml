@@ -112,6 +112,19 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.tennistracking.tests
         GENERATE_INFOPLIST_FILE: YES
 
+  # Opens every screen on a simulator; run by .github/workflows/tennis-tracking.yml.
+  TennisTrackingUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PhoneUITests
+    dependencies:
+      - target: TennisTracking
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tennistracking.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   TennisTracking:
     build:
@@ -119,10 +132,12 @@ schemes:
         TennisTracking: all
         TennisTrackingWatch: all
         TennisTrackingTests: [test]
+        TennisTrackingUITests: [test]
     test:
       config: Debug
       targets:
         - TennisTrackingTests
+        - TennisTrackingUITests
     run:
       config: Debug
   TennisTrackingWatch:

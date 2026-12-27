@@ -29,7 +29,7 @@ def cmd_fixtures(a):
 def cmd_synth(a):
     from . import synth
 
-    settings = synth.Settings(strokes=a.strokes, trial_effect=a.trial_effect, gap_at=a.gap_at)
+    settings = synth.Settings(strokes=a.strokes, trial_effect=a.trial_effect, gap_at=a.gap_at, video_fps=a.video_fps)
     for truth in synth.make_many(a.out, a.players, a.sessions, a.seed, settings):
         print(f"{truth['folder']}  {len(truth['strokes'])} strokes (synthetic)")
 
@@ -178,6 +178,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--trial-effect", type=float, help="adds old/new blocks; change of the miss logit with the new way")
     p.add_argument("--gap-at", type=float, help="drop 0.4 s of samples this many seconds after the start")
+    p.add_argument("--video-fps", type=int, default=60)
     p = add("recover", cmd_recover, "close chunks left open by a crash and rebuild the manifest")
     p.add_argument("sessions", nargs="+")
     p = add("analyse", cmd_analyse, "write strokes.json, sync.json and shots.csv")
