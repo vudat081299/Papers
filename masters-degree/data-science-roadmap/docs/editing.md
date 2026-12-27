@@ -200,20 +200,13 @@ Carousel trông và hành xử thế nào: [design.md §10](design.md).
 
 ## Class CSS hay dùng
 
-Token và component `wb-*` đến từ [web-builder](../../../web-builder/); `ds-*` là của riêng trang này.
+Class riêng của trang (`ds-*`). Component `wb-*` của kit: [design.md §3](design.md).
 
 | việc | class |
 |---|---|
 | khối code | `<div class="ds-code">` (nút sao chép tự thêm) |
-| nhãn trên khối code | `<p class="ds-codecap">` |
+| nhãn ngay dưới khối code | `<p class="ds-codecap">` |
 | chip mở popup, mở ngăn phải | `<button class="ds-math" data-math="…">`, `<button class="ds-aside" data-aside="…">` |
 | hình tương tác, mô tả bằng chữ | `<div class="ds-viz" data-viz="…">`, `<p class="ds-viz__alt">` |
-| chú thích nhạt | `<p class="wb-help">` |
-| cảnh báo | `<div class="wb-alert wb-alert--danger\|warning">` |
-| thẻ | `<div class="wb-card"><div class="wb-card__body">` |
-| bảng | bọc `<div class="wb-table-scroll">` |
 | loại phát biểu | `<span class="ds-claim ds-claim--fact\|quota\|judgment">` |
 | nguồn | `<ul class="ds-srclist">`, `<p class="ds-srcline">` |
-
-- Không đặt `max-width` mới (`G-MEASURE`); mép phải do `--ds-measure` quyết định.
-- Sửa phần bảng tràn ra hai bên: đọc ba cái bẫy ở design.md §2 trước.

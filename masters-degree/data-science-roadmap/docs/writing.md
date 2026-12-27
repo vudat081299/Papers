@@ -113,25 +113,19 @@ Hỏi: đoạn này nói một ý, hay đọc lại một bảng số?
 
 ## Tự kiểm trước khi nói xong
 
-- [ ] Đoạn đầu là câu trả lời hoặc vấn đề, chưa phải lời dẫn nhập; dừng sau đoạn đầu vẫn có điều cần biết.
-- [ ] Mọi thuật ngữ được giới thiệu trước khi dùng (CLAUDE.md §11).
-- [ ] Có ít nhất một thứ cụ thể: con số, ví dụ, tình huống.
-- [ ] Ví von nào cũng nêu chỗ nó hỏng; đã nói vấn đề nó giải quyết, không chỉ nó là gì.
-- [ ] Không câu nào chứa hai ý mới cùng lúc; cắt được 20% chữ mà không mất ý thì cắt.
-- [ ] Đã gỡ hiểu nhầm phổ biến trước khi xây.
-- [ ] Đơn giản nhưng không rỗng: mỗi đoạn có một câu kiểm chứng được.
-- [ ] Người đọc tự suy được sang tình huống mới mà bài chưa nói.
-- [ ] `PAYOFF[id][0]` là kết quả cầm được, không phải chủ đề.
+Qua đủ tám mục trên, rồi:
 
-## Lỗi hay gặp
+- [ ] Dừng sau đoạn đầu vẫn có điều cần biết.
+- [ ] Mọi thuật ngữ được giới thiệu trước khi dùng (CLAUDE.md §11).
+- [ ] Mỗi đoạn có một câu kiểm chứng được: đơn giản nhưng không rỗng.
+- [ ] Cắt được 20% chữ mà không mất ý thì cắt.
+- [ ] Người đọc tự suy được sang tình huống mới mà bài chưa nói.
+
+## Lỗi hay gặp ngoài tám mục
 
 | lỗi | biểu hiện | sửa |
 |---|---|---|
-| định nghĩa đi trước | mở bằng "X là…" | đảo lại: vấn đề hoặc ví von trước |
 | giải thích vòng tròn | giải thích A bằng B, mà hiểu B lại cần A | tìm điểm neo ngoài chủ đề |
 | kể hết mọi thứ mình biết | bài dài, không có trọng tâm | chọn 3 ý trụ, phần còn lại vào popup |
-| ví von thả trôi | ví von hay, không nói giới hạn | thêm câu "chỗ này khác ở…" |
-| đúng nhưng vô dụng | chính xác tuyệt đối, đầy ngoại lệ | nói cái đúng-95% trước |
 | dễ đọc nhưng rỗng | đọc dễ chịu, xong không nắm được gì | ép mỗi đoạn có một câu kiểm được |
-| đắp lên mô hình sai | người đọc gật đầu nhưng hiểu lệch | gỡ hiểu nhầm trước (mục 3) |
 | hứa quá | "master sau 2 tuần" | dùng nhãn `SCOPE`, nói thẳng phạm vi |

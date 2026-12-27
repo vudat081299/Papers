@@ -12,6 +12,17 @@ Mục cũ nhắc hook, `install-hooks.sh`, `launch.json`, CI, `deploy.yml`: nh�
 
 ---
 
+## Phiên 2026-12-27 (ak) — rà lại tài liệu: mỗi luật một chỗ
+
+- `CLAUDE.md` §6, §7, §9, §10, §11, §13: chi tiết đã có ở `docs/` thì chỉ còn trỏ tới; nói rõ ba tầng đọc là gì.
+- `docs/`: bỏ câu lặp lại `CLAUDE.md` hay file `docs/` khác; bảng class `wb-*` về một chỗ ở `design.md` §3.
+- `editing.md`: `.ds-codecap` là nhãn dưới khối code, không phải trên. `DECISIONS.md`: đường dẫn tính từ thư mục này.
+
+### Cố ý KHÔNG làm trong phiên này
+
+- Không đổi số mục của `CLAUDE.md` và `design.md`: chú thích trong HTML và `tools/` trỏ theo số.
+- Không chọn 47% hay 1/3 cho ngăn của roadmap: vẫn chờ chủ trang (`HANDOFF.md`).
+
 ## Phiên 2026-12-24 (aj) — thư mục đứng độc lập trong repo này
 
 - Bỏ tham chiếu tới công cụ, mã quyết định và trang không có ở đây (tài liệu, chú thích code, `session.mjs`). `tools/check.sh` chạy tay trước commit.

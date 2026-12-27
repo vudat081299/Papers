@@ -3,7 +3,7 @@
 File này trả lời: một khối nội dung hay một nút trông thế nào, nằm ở đâu. Chỉ ghi trạng thái hiện tại (DS-033).
 
 - Đổi cái này thì phải đổi gì nữa: [editing.md](editing.md). Giải thích cho người đọc hiểu: [writing.md](writing.md).
-- Luật bắt buộc: [../CLAUDE.md](../CLAUDE.md). File này không lặp lại §7 (ba tầng trình bày) và §10 (một mép phải).
+- Luật bắt buộc: [../CLAUDE.md](../CLAUDE.md), nhất là §7 (mạch chính, mạch phụ) và §10 (hình và khổ chữ).
 - Chủ trang chốt gì: mã `DS-…` ở [../DECISIONS.md](../DECISIONS.md).
 
 ## 0. Luật áp cho cả trang
@@ -25,8 +25,6 @@ Mọi con số nằm ở một khối `:root` duy nhất đầu `<style>`; mọi
 | `--ds-zoom` | 1 | không zoom; token giữ cho luật đơn vị viewport (§0.4) |
 | `--ds-vh` / `--ds-vw` | `1dvh` / `1dvw` ÷ zoom | 1% cửa sổ thật (§0.4) |
 
-Muốn nới trang thì sửa `--ds-measure` và `--ds-fs` cùng lúc, và hỏi chủ trang trước (DS-014).
-
 ### 0.1 Lớp vỏ trang: nói tiếng gì, cao bao nhiêu
 
 Thuật ngữ trong bài giữ tên gốc theo `CLAUDE.md` §11. Lớp vỏ chia vùng:
@@ -38,13 +36,11 @@ Thuật ngữ trong bài giữ tên gốc theo `CLAUDE.md` §11. Lớp vỏ chia
 | hero của `roadmap.html` | Anh | `.rm-hero__h`, `__sub`, `__stats`, `__note` (DS-017) |
 | lớp vỏ còn lại | Việt | thanh bên, `<title>`, `<meta description>`, nhãn ô tìm kiếm, tiêu đề popup và ngăn phụ, mọi `aria-label` ngoài thanh trên |
 
-- Vùng tiếng Anh của `roadmap.html` là thanh trên, hero và chân trang (`.rm-foot`). Đừng dịch hero sang tiếng Việt.
-- Sửa hero ở `tools/build-roadmap.mjs` rồi chạy lại nó; `roadmap.html` là file sinh.
+- Đừng dịch hero của `roadmap.html` sang tiếng Việt. Sửa nó ở `tools/build-roadmap.mjs` rồi chạy lại.
 - Số trong `__stats` dùng dấu thập phân kiểu Anh (dấu chấm).
 - Ngoại lệ duy nhất ngoài thanh trên: panel ghi chú tên là `Notes`, cả ở nút thanh trên lẫn tiêu đề dock.
 - Mọi câu nói về panel đó là tiếng Việt và dùng từ "ghi chú", không dùng "sổ" ("Tải ghi chú về máy").
 - Tên cơ chế (`LEARNING-LOG.md`, `## Sổ`, `learn.mjs --sync`) giữ nguyên: đó là đường dẫn và cú pháp file.
-- Đổi một từ ở lớp vỏ thì đổi luôn trong bài (`CLAUDE.md` §11). `khối lượng` kèm tên tiếng Anh đúng một lần ở trang chủ.
 - Tên ligature của icon (`search`, `edit_note`) được phép ở vùng tiếng Việt: đó là nội dung của font icon.
 - Tự kiểm trong console: `document.querySelector('.wb-navbar').innerText` không còn tiếng Việt,
   `document.querySelector('.ds-rail').innerText` không còn tiếng Anh.
@@ -106,7 +102,8 @@ mọi cỡ.
 - Cấu hình đang dùng ưu tiên, theo thứ tự: cột rộng hết chỗ (cột hẹp thì bảng tràn lệch hẳn sang trái), rồi chữ
   nhỏ (15px thân bài).
 - Hệ quả: 152 ký tự/dòng ở cửa sổ 1440px, vượt trần 90. Đó là lựa chọn có chủ ý (DS-014).
-- Đừng hẹp cột lại hay phóng chữ to để "sửa" con số đó. Muốn đổi thì hỏi chủ trang.
+- Đừng hẹp cột lại hay phóng chữ to để "sửa" con số đó. Muốn đổi thì hỏi chủ trang, và sửa `--ds-measure` cùng
+  `--ds-fs` một lúc.
 - Thứ duy nhất được nới để bù dòng dài: `line-height` của `p`/`li` = 1,8.
 - Ở 375px trang tự về trong khoảng 45–90; không cần luật riêng cho điện thoại.
 - Suy ra từ `--ds-measure` và `--ds-fs`: `--wb-container-max`; alias `--wb-measure` và `--wb-measure-tight`
@@ -164,8 +161,8 @@ console.log(lines.map(s => s.length), lines);   // đọc chuỗi, đừng chỉ
 
 ### 0.5 `Notes` là tầng thứ tư: dock, không phải lớp phủ
 
-Ba tầng ở `CLAUDE.md` §7 là chỗ đọc, nên là lớp phủ. `Notes` là chỗ viết về cái đang đọc: mở ra thì trang vẫn
-cuộn, bấm, chọn chữ được (DS-023). Ba việc giữ nó là dock, thiếu một là nó thành lớp phủ:
+Popup và ngăn phụ là chỗ đọc, nên là lớp phủ (`CLAUDE.md` §7). `Notes` là chỗ viết về cái đang đọc: mở ra thì
+trang vẫn cuộn, bấm, chọn chữ được (DS-023). Ba việc giữ nó là dock, thiếu một là nó thành lớp phủ:
 
 1. `wb-overlay--pass`: không làm tối nền, không nhận chuột (con của nó nhận lại).
 2. Không `inert` nền, không nhốt tiêu điểm, không `aria-modal`: ba thứ đó là định nghĩa của modal.
@@ -275,9 +272,7 @@ Dấu hiệu một khối là nội dung phụ:
 5. Paper, lịch sử, tên riêng để biết → popup.
 6. Code đầy đủ của một file mà mạch chính chỉ cần 5 dòng cốt lõi → popup.
 
-- Rút quá nhiều vào popup thì mạch chính rỗng. Ngoại lệ: hai bài tra cứu `s-lookup`, `r-stack` là index, có chủ ý.
-- Phép thử cuối: đọc hết mạch chính mà không mở popup nào. Đoạn nào chỉ hiểu được sau khi mở popup thì phần thiếu
-  thuộc mạch chính — kéo nó lên.
+- Chọn xong thì đọc lại mạch chính mà không mở popup nào: [writing.md](writing.md) mục 7.
 
 ### 1.1 Hình dạng của chip mở nhánh phụ
 
@@ -306,7 +301,7 @@ Hai loại chip cùng hình (viên nét đứt: bấm được, không bắt bu�
 - Thân `roadmap.html` nhường đúng bề rộng ngăn: `html.rm-open body { padding-right: var(--rm-drawer-w) }`, và
   `.rm-main` (`margin: 0 auto`) tự căn giữa trong phần còn thấy. Đặt trên `<body>` để navbar sticky cũng ngắn lại.
 - Ở ≤680px ngăn roadmap rộng `100vw`, nên rule nhường chỗ phải huỷ (`padding-right: 0`).
-- `--rm-drawer-w` đang là 47% cửa sổ, còn DS-026 ghi 1/3: đang chờ chủ trang chọn (`HANDOFF.md`).
+- `--rm-drawer-w` đang là 47% cửa sổ, lệch DS-026 (1/3): `HANDOFF.md`.
 - Trang chính giữ lớp phủ và khoá cuộn cho ngăn phụ: ở đó nhánh phụ đọc song song với một bài; ở roadmap, danh
   sách phía sau chính là thứ đang được duyệt.
 - Cả hai ngăn dùng đúng `wb-drawer` của kit (§33), kể cả đầu ngăn: `wb-drawer__head`, `wb-drawer__title`,
@@ -337,7 +332,6 @@ Luật ở `CLAUDE.md` §10 (DS-013). Token ở đầu §0, thang chữ §0.2, c
   dừng ở mép chữ.
 - Chỉ bảng, vì bảng rộng tự nhiên (trung vị ~844px) còn code hẹp (~587px): cho code tràn thì mất mép chung mà
   được rất ít.
-- Muốn nới trang: §0.3. Cỡ chữ trong `#main`: §0.2.
 
 Ba cái bẫy khi sửa phần tràn của bảng:
 
@@ -357,10 +351,11 @@ Trang dựng trên `../../web-builder/web-builder.css`. Tra kit trước khi t�
 | nút | `wb-btn` (+ `--sm` / `--ghost` / `--outline` / `--danger`) |
 | nút bật/tắt trong một nhóm | `wb-btn wb-btn--sm ds-lvlbtn`, bật thì thêm `is-active` (§4) |
 | hộp thông tin có màu trạng thái | `wb-alert wb-alert--info` / `--warning` / `--danger` |
-| thẻ | `wb-card`; `wb-card--flat` khi muốn nó đọc như chỗ nghỉ, không phải cảnh báo |
+| thẻ | `wb-card` bọc `wb-card__body`; `wb-card--flat` khi muốn nó đọc như chỗ nghỉ, không phải cảnh báo |
 | bảng | `wb-table-scroll` bọc `<table>` (khối duy nhất được tràn) |
 | icon | `wb-ico`, chữ bên trong là tên ligature Material Symbols (`content_copy`, `edit_note`, `download`) |
 | xếp ngang có khoảng cách | `wb-cluster` |
+| chú thích nhạt | `<p class="wb-help">` |
 | popup / drawer | `wb-modal` / `wb-drawer` trong một `wb-overlay` |
 | một chuỗi bước có thứ tự | `wb-steps` — luôn luôn |
 
