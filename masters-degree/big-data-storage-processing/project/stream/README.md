@@ -10,6 +10,7 @@
 | `submit_stream.sh` | nộp job luồng, cluster mode, cỡ RAM theo app |
 | `reset.sh` | xoá dấu vết mọi phiên phát cũ để diễn lại từ đầu |
 | `check_bq3.py` | so BQ3 trận tâm điểm với kết quả EDA |
+| `check_tracking.py` | so `player_load` của một phiên phát với phép tính lô |
 
 ## Diễn một vòng Lambda
 

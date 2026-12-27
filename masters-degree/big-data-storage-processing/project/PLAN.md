@@ -71,7 +71,7 @@ Lớp lô cộng lớp luồng gọi là kiến trúc Lambda (`docs/architecture
 - Sau trận, job lô tính lại từ tin thô ra `bq3_minute_batch`. Dashboard đọc bảng lô; chưa có thì đọc `bq3_minute` của luồng.
 - Job lô nhận `--as-of <ngày>`: chỉ ghi các trận trước ngày ấy. Diễn một vòng: `--as-of 2016-02-06` → phát trận 3754290 → `--as-of 2016-02-07`.
 
-**Trạng thái:** cả chuỗi Bronze → Silver → Gold → công bố → luồng → dashboard đã chạy trên đủ dữ liệu, số đo ở `README.md`. Còn lại: các phép đo ở `docs/test-matrix.md`.
+**Trạng thái** của bản đối chiếu trong repo gốc (đã chạy gì, còn thiếu gì, số đo): đầu file `README.md`.
 
 ## 2. Dữ liệu và giấy phép
 
@@ -185,7 +185,7 @@ flowchart LR
 | Trưởng nhóm | báo cáo, slide, chạy thử cả hệ | báo cáo, slide | checklist mục 11 xong |
 | Cả nhóm | tập bảo vệ hai lần | ghi chú câu trả lời | mỗi người trả lời được câu của mình không nhìn giấy |
 
-Ma trận thử chạy khoảng 2 giờ máy (ước lượng; `docs/test-matrix.md`): phép đúng/sai 1 lần (F2, F4 3 lần; F7 2 lần), phép đo thời gian 3 lần, M11 và M12 2 lần. Tính thêm thời gian viết script.
+Ma trận thử chạy khoảng 2 giờ máy (ước lượng), chưa tính thời gian viết script. Số lần chạy của từng phép: `docs/test-matrix.md`.
 
 ## 6. Hợp đồng giữa các phần
 
@@ -195,7 +195,7 @@ Ma trận thử chạy khoảng 2 giờ máy (ước lượng; `docs/test-matrix
 |---|---|---|
 | Đường dẫn HDFS | `/data/bronze/` (tin thô: `/data/bronze/stream_events/`), `/data/silver/events/competition_id=NN/`, `/data/gold/<bảng>/run_id=<mã>/`, `/data/gold/_pointer/current.json`, `/data/quarantine/`, `/data/checkpoint/` | `docs/architecture.md` mục 5 |
 | Profile và RAM | `publish`: worker 2048m, `NM_MEM_MB` 1536; `stream` thêm `archive-events` cần `NM_MEM_MB` 2560 | `docs/architecture.md` mục 7 |
-| Cột chính | `match_id`, `event_id` (không trùng), `event_index` (thứ tự trong trận), `period`, `timestamp`, `team`, `x`, `y`, `end_x`, `end_y` | `docs/bq.md` mục "Quy ước chung"; tên cột thật do A công bố cùng Silver |
+| Cột chính | `match_id`, `event_id` (không trùng), `event_index` (thứ tự trong trận), `period`, `timestamp`, `team`, `x`, `y`, `end_x`, `end_y` | nghĩa: `docs/eda.md` mục 2; tên cột của bản đối chiếu: `infra/trino/silver.sql`; tên cột thật do A công bố cùng Silver |
 | Topic | `match.events` (6 partition), `match.tracking` (6), `match.dlq` (1); key là `match_id` | `docs/infra-spec.md` mục 6, `topics.sh` |
 | Tin trong Kafka | `replay_id`, `match_id`, `event_time`, `e` (sự kiện gốc) hoặc khung tracking | `docs/infra-spec.md` mục 9.4 |
 | Bảng Cassandra | `current_run`, `pre_match_answer`, `evidence_match`, `bq_evidence`, `player_grid`, `player_grid_ref`, `bq3_minute`, `live_evidence`, `match_totals`, `player_load`, `stream_progress`, `bq2_zone`, `bq3_minute_batch` (13 bảng) | `infra/cassandra/schema.cql` |
@@ -209,14 +209,14 @@ Lệnh chạy từ `project/infra/`. `X` = `./c.sh exec -T`. Bảng đầy đủ
 | Phần | Lệnh hoặc phép | Phải ra | Ai |
 |---|---|---|---|
 | Tải | `python3 -I infra/download.py` (từ `project/`) | events 3.961; lineups 3.961; matches 80; three-sixty 426 (1 hỏng); tracking 20 | cả nhóm |
-| Image | lệnh nghiệm thu ở mục 5 | Hadoop 3.4.1, Java 17, Python 3.10.12, `ok` | A |
+| Image | lệnh ở `docs/infra-spec.md` mục 5 | Hadoop 3.4.1, Java 17, Python 3.10.12, `ok` | A |
 | Lô theo mốc | job lô với `--as-of <ngày>` | chỉ có trận trước ngày ấy trong `bq3_minute_batch`. Đã đạt | A |
 | HDFS | `X client hdfs dfsadmin -report` | `Live datanodes (3)` | A |
 | HDFS sức khoẻ | `X client hdfs fsck /data` | `HEALTHY`, 0 block thiếu bản sao | A |
 | YARN | `X client yarn node -list` | 3 dòng `RUNNING` | A |
 | Bronze | `_manifest.jsonl` của three-sixty | 425 tốt, 1 cách ly | A |
 | Silver | đếm dòng | 13.911.986, `event_id` không trùng; 576 dòng sửa timestamp; 0 trận lệch tỷ số | A |
-| MapReduce | lệnh mục 9.3 | 10.555 khoá, tổng 2.973.962 | A |
+| MapReduce | lệnh ở `docs/infra-spec.md` mục 9.3 | 10.555 khoá, tổng 2.973.962 | A |
 | Kafka | `kafka-topics.sh --describe` | 6, 6, 1 partition; `Isr` đủ ba | B |
 | Cassandra | `X cassandra1 nodetool status` | 3 dòng `UN`, ba rack | B |
 | Luồng BQ3 | phát `3754290`, so `results/eda/bq3_focus_timeline.csv` (180 dòng, 164 chấm được) | khớp 164/164; DLQ = số tin hỏng đã gửi | B |
@@ -250,7 +250,7 @@ Lệnh chạy từ `project/infra/`. `X` = `./c.sh exec -T`. Bảng đầy đủ
 | Luồng sai số | BQ3 không khớp CSV | đọc bẫy ở `docs/infra-spec.md` mục 10; bỏ tin làm bẩn, sửa đúng trước |
 | Trễ bàn giao Silver hoặc mức thường | quá hạn 2 ngày | dùng CSV trong `results/eda/` để đi tiếp, thay sau |
 | Một người nghỉ | không demo hai tuần liền | người kia nhận nhờ đã dựng lại được; trưởng nhóm cắt phần mở rộng |
-| Thiếu thời gian đo | tuần 4 chưa có số | chạy ưu tiên: F2, F4, F6, F7, F10; S1, S3; M2, M3, M4, M6, M9, M10, M11 |
+| Thiếu thời gian đo | tuần 4 chưa có số | chỉ chạy các phép ưu tiên ở cuối mục 5 của `docs/test-matrix.md` |
 
 ## 10. Thiếu giờ thì bỏ gì
 
