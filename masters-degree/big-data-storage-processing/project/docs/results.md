@@ -61,7 +61,7 @@ Các phép chính thức chạy hết khoảng 2 giờ 40 phút, chưa kể đ�
 | F4 | một Kafka broker | 0 lỗi, 0 lệch ở cả ba lần; tin chờ lâu nhất 7,9–9,4 giây; ISR về 3 sau 5–6 giây | đúng |
 | F5 | hai Kafka broker, 20 giây | tin chờ lâu nhất 36,5 giây, 0 lỗi, 0 lệch; ISR về 3 sau 17 giây | đúng |
 | F6 | lần lượt hai app luồng | BQ3 82 trên 82; lưu trữ đủ 3.528 tin, không lặp | đúng |
-| F7 | máy chạy driver luồng | driver mới sau 68 và 84 giây; đủ số sau 95 và 108 giây; 0 lệch | đúng |
+| F7 | máy chạy driver luồng | driver mới sau 68 và 83 giây; đủ số sau 95 và 108 giây; 0 lệch | đúng |
 | F8 | tin hỏng, trùng, trễ | 12 trận: 37 trên 37 tin hỏng vào DLQ; tin trùng bị bỏ đúng số; bỏ vì trễ 0 | đúng |
 | F9 | không sửa Q01 | luồng thiếu đúng 1 sự kiện; BQ3 vẫn 82 trên 82 | đúng ở lần hai |
 | F10 | chạy lại Gold; luật chặn trượt | con trỏ đứng yên; 8 trên 11 bảng giống hệt, 3 bảng lệch 10⁻¹⁵, đã sửa | sai một phần |
