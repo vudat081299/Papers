@@ -1025,6 +1025,7 @@ Dùng khi có một loạt nhiều mục cùng khuôn: nguyên tắc, lối ngu�
 | `.k-entry__no`, `.k-entry__alt` | số thứ tự; tên gốc, tên khác; bỏ được |
 | `dl.k-slots > div > dt + dd` | nhãn bên trái, nội dung bên phải; khung hẹp hơn 560px thì nhãn nằm trên |
 | `div.is-key` | ô ý chính: chữ to hơn |
+| `.k-entry > details.k-details` (con cuối) | phần gập ở đáy mục, phẳng trong thẻ |
 
 ### Train of thought — `think.css` (CSS only) <!-- #think -->
 

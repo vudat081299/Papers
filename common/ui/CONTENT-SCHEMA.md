@@ -167,6 +167,7 @@ Demo: [kit.html#entry](kit.html#entry)
 {"type": "slots", "items": [{"label": "Ý chính", "key": true, "blocks": ["…"]}, ["Lập luận", ["đoạn 1", "đoạn 2"]], ["Giới hạn", "…"]]}
 ```
 → `article.k-entry > header.k-entry__head (span.k-entry__no + h3#id + span.k-entry__alt) + khối… + dl.k-slots`; `dl.k-slots > div(.is-key) > dt + dd`.
+`more` (tuỳ chọn): `{"summary": "Cách gỡ, cách lạm dụng", "blocks": […], "slots": […]}` → `details.k-details` ở đáy mục; để lộ định nghĩa và một ví dụ, phần còn lại vào đây.
 `entry` là một mục trong loạt cùng khuôn; `level: 4` → h4; `toc`, `tocSkip` như `h3`. Ô của `slots`: chuỗi (một đoạn) hoặc mảng khối.
 
 ### `units` <!-- #units -->

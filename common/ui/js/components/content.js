@@ -431,6 +431,7 @@ Kit.define('content', function (Kit) {
       if (b.alt != null) h.appendChild(autoLang(fill(el('span', { class: 'k-entry__alt' }), b.alt), b.alt));
       body(b.blocks, e);
       if (b.slots) e.appendChild(R.slots({ items: b.slots }));
+      if (b.more) e.appendChild(details({ summary: b.more.summary, blocks: (b.more.blocks || []).concat(b.more.slots ? [{ type: 'slots', items: b.more.slots }] : []) }));
       return e;
     },
     /* Dòng suy nghĩ: mỗi bước {kind, text}; nhãn theo tiếng của trang, đổi bằng label. */

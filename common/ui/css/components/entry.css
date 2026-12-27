@@ -18,8 +18,20 @@
 .k-slots > .is-key > dd { color: var(--ink); font-size: var(--fs-lg); line-height: 1.6; }
 .k-entry > .k-slots { margin: var(--s4) 0 0; font-size: var(--fs-md); line-height: 1.65; }
 .k-entry > .k-slots:not(:last-child) { margin-bottom: var(--s4); }
+/* Phần gập ở đáy mục: một hàng phẳng chạm hai mép thẻ, không phải thẻ trong thẻ. */
+.k-entry > .k-details { margin: var(--s4) calc(-1 * var(--s5)) calc(-1 * var(--s5)); border: 0; border-top: 1px solid var(--line-2); border-radius: 0 0 var(--r) var(--r); background: none; box-shadow: none; }
+.k-entry > .k-details > summary { padding: var(--s1) var(--s5); border-radius: 0 0 var(--r) var(--r); color: var(--ink-2); font-size: var(--fs-sm); }
+.k-entry > .k-details[open] > summary { border-bottom: 0; border-radius: 0; }
+.k-entry > .k-details > .k-details__body { padding: var(--s1) var(--s5) var(--s4); }
+.k-entry .k-details__body > .k-slots { margin: var(--s3) 0 0; font-size: var(--fs-md); line-height: 1.65; }
+.k-entry .k-details__body > .k-slots:first-child > div:first-child { border-top: 0; padding-top: 0; }
 @container k-slots (min-width: 560px) {
   .k-slots > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: var(--s4); }
   .k-slots > div > dt { margin: 0; padding-top: .16em; }
 }
-@media (max-width: 560px) { .k-entry { padding: var(--s3) var(--s4) var(--s4); } }
+@media (max-width: 560px) {
+  .k-entry { padding: var(--s3) var(--s4) var(--s4); }
+  .k-entry > .k-details { margin: var(--s4) calc(-1 * var(--s4)) calc(-1 * var(--s4)); }
+  .k-entry > .k-details > summary { padding-inline: var(--s4); }
+  .k-entry > .k-details > .k-details__body { padding-inline: var(--s4); }
+}
