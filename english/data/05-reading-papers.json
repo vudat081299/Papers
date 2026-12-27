@@ -1,0 +1,400 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": ["Chapter 05", "Read and write papers"],
+      "title": "Reading papers",
+      "vi": "Đọc bài báo ba lượt",
+      "lead": "Đọc bài báo từ chữ đầu tới chữ cuối là cách chậm nhất. Người quen việc đọc phần nào trước, và bỏ phần nào?",
+      "meta": {"readtime": true}
+    },
+    {
+      "type": "tldr",
+      "big": "Đọc ba lượt: lướt để quyết định, đọc để hiểu ý, mổ để kiểm.",
+      "items": [
+        "Mỗi phần của bài trả lời một câu hỏi. Biết câu hỏi thì biết tìm ở đâu.",
+        "Câu dài: gỡ phần phụ, giữ chủ ngữ và động từ chính.",
+        "Đọc xong phải viết lại được: [[claim|luận điểm]], [[evidence|bằng chứng]], giới hạn."
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "analogy",
+      "title": "Analogy",
+      "blocks": [
+        "Bài báo giống căn nhà: xem mặt tiền trước, rồi mới quyết định có vào từng phòng.",
+        "**Chỗ ví von không khớp:** ở đây bạn được xem phòng cuối (kết luận) ngay từ đầu."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "imrad",
+      "title": "Four parts, four questions",
+      "toc": "The shape of a paper",
+      "blocks": [
+        "Khung [[imrad|IMRaD]] đi từ rộng vào hẹp, rồi mở rộng ra.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Part", "Question it answers", "Look for"],
+          "rows": [
+            ["**Introduction**", "Vì sao làm?", "{en|However, … / We ask whether …}"],
+            ["**Methods**", "Làm thế nào?", "{en|We trained … / Data were collected …}"],
+            ["**Results**", "Thấy gì?", "con số, bảng, hình"],
+            ["**Discussion**", "Nghĩa là gì?", "{en|These results suggest … / One limitation is …}"]
+          ]
+        },
+        "[[Abstract]] gói cả bốn phần vào một đoạn. Bấm từng câu để xem nó làm việc gì.",
+        {
+          "type": "data-figure",
+          "name": "lang-annotated",
+          "id": "fig-abstract",
+          "label": "Annotated text",
+          "title": "An abstract, sentence by sentence",
+          "data": {
+            "lang": "en",
+            "prose": true,
+            "every": 0,
+            "lines": [
+              "[City bus passengers rely on accurate arrival times.](1) [However, most timetables ignore the weather.](2) [We ask whether weather and traffic data improve delay predictions.](3) [We trained a gradient boosting model on 1.2 million trips from 12 routes over 18 months and compared it with a historical-average baseline.](4) [The model reduced the mean absolute error from 4.0 to 3.0 minutes, a 25% reduction.](5) [The gain was smaller in heavy rain.](6) [These results suggest that operators could give passengers better information using data they already collect.](7)"
+            ],
+            "notes": [
+              {"kind": "Why", "text": "Bối cảnh."},
+              {"kind": "Why", "text": "However báo khoảng trống."},
+              {"kind": "Why", "text": "Câu hỏi của bài."},
+              {"kind": "How", "text": "Làm gì, trên dữ liệu nào, so với gì."},
+              {"kind": "Found", "text": "Kết quả chính, có số."},
+              {"kind": "Found", "text": "Kết quả kém đẹp cũng nói."},
+              {"kind": "So what", "text": "Ý nghĩa, dùng suggest cho vừa mức."}
+            ]
+          },
+          "caption": "Bài báo mẫu, số minh hoạ: {en|*Predicting City Bus Delays from Weather and Traffic Data*}."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": ["Mở một abstract trong ngành của bạn. Đánh dấu câu nào là {en|*Why, How, Found, So what*}."]
+        },
+        {
+          "type": "details",
+          "summary": "When a paper does not follow IMRaD",
+          "blocks": [
+            "Nhiều bài khoa học máy tính dùng: {en|*Introduction, Related work, Method, Experiments, Conclusion*}. Bốn câu hỏi vẫn vậy: {en|*Experiments*} gồm cả cách đo lẫn kết quả.",
+            "Bài tổng quan ({en|*survey*}) thì chia theo chủ đề.",
+            "Nguồn: [Wikipedia, IMRAD](https://en.wikipedia.org/wiki/IMRAD)."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "three-passes",
+      "title": "Read in three passes",
+      "toc": "Three passes",
+      "blocks": [
+        "Lượt một chỉ để trả lời: bài này có đáng đọc tiếp không?",
+        {
+          "type": "viz",
+          "id": "viz-paper-map",
+          "title": "Which parts to read, in which order",
+          "goal": "Thấy thứ tự đọc khác thứ tự in.",
+          "texts": {
+            "q1": "Có đáng đọc tiếp không?",
+            "q2": "Bài nói gì, dựa vào đâu?",
+            "q3": "Tôi có tin không?",
+            "svg": "Bản đồ tám phần của một bài báo, đánh số theo thứ tự đọc"
+          },
+          "caption": "Bấm từng lượt. Khối rộng nói chuyện chung, khối hẹp nói chi tiết. **Để ý:** lượt một nhảy thẳng tới hình và kết luận.",
+          "alt": [
+            {
+              "type": "ul",
+              "items": [
+                "{en|*Pass 1 · Skim*}: Title, Abstract, Figures, Conclusion.",
+                "{en|*Pass 2 · Read*}: Introduction, Figures, Results, Discussion.",
+                "{en|*Pass 3 · Question*}: Methods, Results, Discussion."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "stepper",
+          "id": "pass-steps",
+          "label": "Three passes, step by step",
+          "steps": [
+            {"title": "1 · Skim", "text": "Đọc tiêu đề, abstract, tên các mục, hình, kết luận. Với phần lớn bài, dừng ở đây."},
+            {"title": "2 · Read", "text": "Đọc Introduction, xem kỹ hình và bảng, đọc Results rồi Discussion. Bỏ qua chứng minh. Ghi từ khoá."},
+            {"title": "3 · Question", "text": "Đọc Methods. Tự hỏi: nếu tôi làm lại, tôi có làm vậy không? Giả định nào chưa nói?"}
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · \"Bỏ qua phần nào là đọc dối\"",
+          "blocks": ["Bài báo viết để tra, không phải để đọc liền. Lượt ba chỉ dành cho bài sát đề tài của bạn."]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": ["Lấy một bài, đặt giờ 10 phút, chỉ làm lượt một. Viết một câu: bài hỏi gì, trả lời gì."]
+        },
+        {
+          "type": "details",
+          "summary": "Where this method comes from",
+          "blocks": ["Ý đọc ba lượt được biết nhiều qua bài {en|*How to Read a Paper*} của S. Keshav (2007). Bản ở đây viết lại cho người học tiếng Anh."]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "long-sentences",
+      "title": "Strip a long sentence",
+      "toc": "Long sentences",
+      "blocks": [
+        "Gỡ phần phụ từng lớp, cái còn lại là ý chính.",
+        {
+          "type": "viz",
+          "id": "viz-sentence-xray",
+          "title": "Strip a sentence down to its core",
+          "goal": "Thấy câu dài co về một câu ngắn.",
+          "texts": {
+            "s1-1": "The model",
+            "s1-2": "that we trained on 1.2 million trips from 12 routes",
+            "s1-3": "reduced",
+            "s1-4": "the average error",
+            "s1-5": "in all four seasons,",
+            "s1-6": "although the gain was smaller in heavy rain.",
+            "s2-1": "Despite the growing interest in weather-aware timetables,",
+            "s2-2": "the extent",
+            "s2-3": "to which rain affects passengers",
+            "s2-4": "who rely on a single route",
+            "s2-5": "remains",
+            "s2-6": "unclear.",
+            "core1": "Mô hình đã giảm sai số trung bình.",
+            "core2": "Mức độ vẫn chưa rõ.",
+            "wait": "Gỡ hết các lớp để xem."
+          },
+          "caption": "Kéo để gỡ từng lớp. **Để ý:** động từ chính có thể đứng rất xa chủ ngữ. Câu mẫu, số minh hoạ.",
+          "alt": [{"type": "ul", "items": ["Câu 1 còn lại: {en|The model reduced the average error.}", "Câu 2 còn lại: {en|The extent remains unclear.}"]}]
+        },
+        {
+          "type": "ol",
+          "items": [
+            "Tìm từ nối ({en|*although, while, because*}) và cắt câu ở đó.",
+            "Bỏ các đoạn mở bằng {en|*that, which, who, with, of*} hay {en|*trained on*}. Riêng {en|*show that, suggest that*}: ý chính nằm **sau** {en|*that*}.",
+            "Tìm động từ có chia thì còn lại: đó là động từ chính.",
+            "Hỏi: ai, cái gì làm việc ấy?"
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Ý chính của câu này là gì? {en|Models trained on data from large cities, where traffic is dense and buses are frequent, often fail in small towns.}",
+          "options": ["Mô hình thường hỏng ở thị trấn nhỏ", "Thành phố lớn có nhiều xe buýt", "Dữ liệu lấy từ thị trấn nhỏ"],
+          "correct": 0,
+          "explain": "Bỏ {en|*trained on …*} và {en|*where …*}, còn {en|Models often fail in small towns.} Xe buýt nhiều chỉ là chi tiết tả thành phố lớn; dữ liệu cũng lấy từ thành phố lớn."
+        },
+        {
+          "type": "details",
+          "summary": "Signals inside a sentence",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Hai dấu phẩy, ngoặc, gạch dài: phần chen, bỏ qua ở lượt đầu.",
+                "{en|*not only … but also*}: ý được nhấn ở vế sau.",
+                "{en|*rather than, instead of*}: thứ đứng sau là thứ bị bác.",
+                "{en|*respectively*}: ghép theo thứ tự. {en|The old and new errors were 4.0 and 3.0 minutes, respectively.}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "unknown-words",
+      "title": "Handle words you do not know",
+      "toc": "Unknown words",
+      "blocks": [
+        "Không phải từ lạ nào cũng cần tra.",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {"title": "Does it block the main idea?", "text": "Không thì đọc tiếp."},
+            {"title": "Can you guess?", "text": "Nhìn đuôi từ, từ đối lập, ví dụ đi sau."},
+            {"title": "Will you meet it again?", "text": "Có thì tra và ghi thẻ."}
+          ]
+        },
+        "{en|Delays were **sporadic**: they appeared on a few days and then vanished.} Phần sau dấu hai chấm giải nghĩa luôn: lúc có lúc không.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Clue", "Signal words"],
+          "rows": [
+            ["định nghĩa", "{en|that is, i.e., is defined as, refers to}"],
+            ["đối lập", "{en|unlike, whereas, however}"],
+            ["ví dụ", "{en|such as, for example, e.g.}"]
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "{en|Unlike the stable summer data, the winter data were **erratic**.} Từ {en|*erratic*} gần nghĩa nào?",
+          "options": ["lạnh", "thất thường", "đầy đủ"],
+          "correct": 1,
+          "explain": "{en|*Unlike*} báo đối lập với {en|*stable*} (ổn định). “Lạnh” đoán theo {en|*winter*}, không theo cấu trúc câu."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "critical-reading",
+      "title": "Write down the argument",
+      "toc": "Taking notes",
+      "blocks": [
+        "Ghi chú tốt là lời của bạn, không phải câu tô vàng.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Note", "Example"],
+          "rows": [
+            ["**Claim**", "Thêm thời tiết, giao thông thì dự đoán đúng hơn."],
+            ["**Evidence**", "Sai số 4.0 → 3.0 phút, trên 1.2 million chuyến."],
+            ["**Limit**", "Khi mưa to chỉ giảm 8%; chỉ một thành phố."],
+            ["**For my work**", "Có thể dùng lại cách so với {en|*historical average*}."],
+            ["**Source**", "tác giả, năm, trang"]
+          ],
+          "caption": "Ghi chú cho bài báo mẫu, số minh hoạ."
+        },
+        "Tách ba thứ: tác giả **đo được** gì, tác giả **nghĩ** gì, **tôi** nghĩ gì. Lẫn ba thứ này rất dễ thành [[plagiarism|đạo văn]] vô ý.",
+        {
+          "type": "match",
+          "q": "Câu nào thuộc loại nào?",
+          "pairs": [
+            ["{en|The error fell by 25%.}", "{en|Measured result}"],
+            ["{en|Operators should adopt the model.}", "{en|Author's opinion}"],
+            ["{en|This may not hold in small towns.}", "{en|Limit}"]
+          ],
+          "explain": "Có số đo là kết quả. {en|*should*} là lời khuyên của tác giả. {en|*may not hold*} nói phạm vi mà kết luận chưa chắc đúng."
+        },
+        {
+          "type": "details",
+          "summary": "Questions that test a paper",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "So với mốc nào? [[baseline|Mốc so sánh]] có yếu quá không?",
+                "Dữ liệu huấn luyện và dữ liệu kiểm thử có tách nhau không?",
+                "Kết luận có rộng hơn dữ liệu không?",
+                "Hình có cắt trục không?",
+                "Kết quả nào không đẹp mà bài vẫn nhắc?"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Compare papers in one table",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": ["compact"],
+              "head": ["Paper", "Data", "Method", "Result", "Limit"],
+              "rows": [
+                ["{en|Lee and Park (2019)}", "tàu điện, 1 thành phố", "hồi quy", "sai số giảm 10%", "không có dữ liệu mưa"],
+                ["{en|Osei et al. (2022)}", "xe buýt, 3 thành phố", "mạng neuron", "sai số giảm 18%", "chỉ 2 tháng dữ liệu"]
+              ],
+              "caption": "Nguồn giả, số minh hoạ."
+            },
+            "Đọc dọc từng cột là thấy [[research-gap|khoảng trống]]: ở đây chưa bài nào có dữ liệu mưa dài hơn một mùa."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "reading",
+      "title": "Slow reading and wide reading",
+      "toc": "Practice habits",
+      "blocks": [
+        "Đọc sâu để học, đọc rộng để nhanh. Đừng trộn.",
+        {
+          "type": "compare",
+          "items": [
+            {"blocks": [{"type": "h4", "text": "Intensive"}, "Một đoạn ngắn, khó. Mổ từng câu, ghi cụm. 15–20 phút."]},
+            {"blocks": [{"type": "h4", "text": "Extensive"}, "Nhiều trang, dễ, không tra. Chọn thứ bạn thích và đã biết khoảng 98% số từ."]}
+          ]
+        },
+        "Đọc rộng cho người làm dữ liệu: blog kỹ thuật, tài liệu thư viện, bản tin khoa học. Bạn đã biết nội dung nên dễ đoán từ mới.",
+        {"type": "callout", "kind": "tip", "title": "Try it", "blocks": ["Tuần này: 3 buổi đọc sâu một abstract, 3 buổi đọc rộng 15 phút."]},
+        {
+          "type": "details",
+          "summary": "Should you train speed reading?",
+          "blocks": [
+            "Người lớn bản xứ đọc thầm khoảng 240–260 từ một phút (Brysbaert 2019). Ép nhanh hơn thì hiểu kém đi (Rayner và cộng sự 2016).",
+            "Giọng đọc trong đầu là bình thường, đừng cố tắt."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Còn 10 phút, phải chọn 1 trong 5 bài. Đọc gì?",
+          "options": ["Abstract, hình, kết luận", "Methods của cả 5 bài", "Introduction của một bài"],
+          "correct": 0,
+          "explain": "Lượt một chỉ để quyết định. Methods là việc của lượt ba; đọc một Introduction thì chưa so được 5 bài."
+        },
+        {
+          "type": "quiz",
+          "q": "2. {en|However, no study has combined the two sources.} Câu này đứng ở đâu, làm gì?",
+          "options": ["Results, báo kết quả", "Introduction, chỉ khoảng trống", "Methods, tả dữ liệu"],
+          "correct": 1,
+          "explain": "{en|*However, no study has …*} nói điều chưa ai làm, tức là lý do để làm bài này. Câu không có số đo và cũng không tả cách làm."
+        },
+        {
+          "type": "quiz",
+          "q": "3. Động từ chính của câu này là gì? {en|The method proposed by Lee and Park, which relies on GPS data, performs poorly at night.}",
+          "options": ["{en|proposed}", "{en|relies}", "{en|performs}"],
+          "correct": 2,
+          "explain": "{en|*proposed by …*} và {en|*which relies on …*} đều tả {en|*the method*}. Còn lại: {en|The method performs poorly at night.}"
+        },
+        {
+          "type": "quiz",
+          "q": "4. Ghi chú nào an toàn nhất khi viết lại sau này?",
+          "options": ["Chép nguyên câu, không ghi trang", "Tô vàng cả đoạn", "Viết ý bằng lời mình, ghi nguồn và trang"],
+          "correct": 2,
+          "explain": "Câu chép không đánh dấu dễ lọt vào bài như câu của bạn. Tô vàng thì chưa có ghi chú nào."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {"title": "Previous", "text": "[04 Verbs and claims](04-verbs-and-claims.html): thì và mức chắc chắn."},
+            {"title": "This chapter", "text": "Đọc ba lượt, ghi lại lập luận.", "on": true},
+            {"title": "Next", "text": "[06 Clear paragraphs](06-clear-paragraphs.html): viết đoạn văn trôi."},
+            {"title": "Later", "text": "[07 Paraphrase](07-thesis-and-sources.html#paraphrase): dùng ghi chú mà không chép."}
+          ]
+        }
+      ]
+    }
+  ]
+}

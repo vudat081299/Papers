@@ -1,0 +1,450 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": ["Chapter 02", "Build the base"],
+      "title": "Academic vocabulary",
+      "vi": "Từ nào học trước",
+      "lead": "Tiếng Anh có hàng trăm nghìn từ. Để đọc bài báo, bạn cần học đúng vài nghìn từ, theo đúng thứ tự.",
+      "meta": {"readtime": true}
+    },
+    {
+      "type": "tldr",
+      "big": "Từ hay gặp trước, từ học thuật sau, từ của ngành cuối cùng; và luôn học cả cụm.",
+      "items": [
+        "3,000 [[word-family|họ từ]] đầu phủ hơn 93% chữ của một cuốn tiểu thuyết.",
+        "Một gốc từ cho bạn cả họ: {en|*analyze, analysis, analytical*}.",
+        "Ghi {en|*conduct a study*}, đừng ghi riêng {en|*study*}."
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "analogy",
+      "title": "Analogy",
+      "blocks": [
+        "Từ vựng giống đường đi trong thành phố: vài đại lộ chở gần hết xe. Học đại lộ trước.",
+        "**Chỗ ví von không khớp:** trong bài báo, vài \"ngõ nhỏ\" của ngành lại gặp ở mọi trang."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "frequency",
+      "title": "A few words do most of the work",
+      "toc": "Word frequency",
+      "blocks": [
+        "Từ càng hay gặp thì học càng lời.",
+        {
+          "type": "viz",
+          "id": "viz-coverage",
+          "title": "How much text you can read",
+          "goal": "Thấy đường cong bẻ gập sau 3,000 [[word-family|họ từ]].",
+          "caption": "Kéo số họ từ. **Để ý:** 1,000 → 3,000 thêm hơn 10 điểm phần trăm; 3,000 → 9,000 chỉ thêm gần 5.",
+          "alt": "Biết 1,000 họ từ thì nhận ra 82.9% số chữ của văn viết; 3,000: 93.3%; 5,000: 96.1%; 9,000: 98.2%. Hội thoại luôn cao hơn một chút: 3,000 họ từ đã phủ 96.3%.",
+          "texts": {"svg": "Phần chữ đọc được theo số họ từ đã biết"}
+        },
+        {
+          "type": "table",
+          "head": ["You know", "Learn next"],
+          "rows": [
+            ["dưới 2,000 họ từ", "danh sách tần suất: {en|*NGSL*} hoặc {en|*Oxford 3000*}"],
+            ["2,000–5,000", "[[academic-word-list|AWL]] và từ nhặt khi đọc bài báo"],
+            ["trên 5,000", "từ của ngành hẹp và [[collocation]]"]
+          ],
+          "variants": ["compact"],
+          "sheet": true
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · \"Đủ từ rồi mới đọc\"",
+          "blocks": ["98% là mức đọc mà không cần tra. Dưới mức ấy vẫn đọc được: chọn bài quen chủ đề và tra có chọn lọc."]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": ["Mở một bài trong ngành, đếm từ lạ trong 100 chữ đầu. Dưới 5: đọc tiếp. 5–10: đọc được, tra có chọn lọc. Trên 10: đọc bài dễ hơn trước."]
+        },
+        {
+          "type": "details",
+          "summary": "Where the numbers come from",
+          "deep": true,
+          "blocks": [
+            "Nation (2006), {en|*How Large a Vocabulary Is Needed for Reading and Listening?*}, tính cả tên riêng.",
+            {
+              "type": "ul",
+              "items": [
+                "**Văn viết:** đo trên tiểu thuyết {en|*Lady Chatterley's Lover*}.",
+                "**Hội thoại:** số ở 3,000, 6,000, 7,000 lấy từ bài; đoạn 4,000–5,000 nội suy, 8,000–10,000 ước lượng kéo dài.",
+                "Bài báo khoa học không nằm trong phép đo này."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "academic-words",
+      "title": "Words that papers share",
+      "toc": "Academic words",
+      "blocks": [
+        "Có một lớp từ ngành nào cũng dùng: chúng nói về nghiên cứu, không nói về chủ đề.",
+        "[[Academic Word List]] gom 570 họ từ như thế, ngoài 2,000 từ phổ thông nhất. Dưới đây là 10 từ hay gặp trong bài báo dữ liệu.",
+        {
+          "type": "table",
+          "head": ["Word", "In a paper it means", "Typical phrase"],
+          "rows": [
+            ["**approach**", "cách làm", "{en|a novel approach to…}"],
+            ["**assess**", "đánh giá, đo", "{en|assess the impact of…}"],
+            ["**assume**", "giả định", "{en|we assume that…}"],
+            ["**derive**", "rút ra từ", "{en|features derived from GPS data}"],
+            ["**indicate**", "cho thấy", "{en|the results indicate that…}"],
+            ["**obtain**", "thu được", "{en|obtain similar results}"],
+            ["**consistent**", "khớp, nhất quán", "{en|consistent with earlier work}"],
+            ["**estimate**", "ước lượng", "{en|estimate the average delay}"],
+            ["**subsequent**", "tiếp theo", "{en|in subsequent experiments}"],
+            ["**whereas**", "trong khi (đối lập)", "{en|A increased, whereas B fell}"]
+          ],
+          "variants": ["compact", "stack"],
+          "filter": "Filter words…",
+          "sheetStyle": "--k-sheet-max: 340px",
+          "sheet": true
+        },
+        {"type": "h3", "id": "everyday-academic", "toc": "Second meanings", "text": "Everyday words with a second meaning"},
+        "Những từ này bạn đã biết, nhưng trong bài báo chúng mang nghĩa khác.",
+        {
+          "type": "match",
+          "q": "Nối từ với nghĩa trong bài báo.",
+          "pairs": [
+            ["significant", "có ý nghĩa thống kê"],
+            ["literature", "các nghiên cứu đã có"],
+            ["argue", "lập luận"],
+            ["novel", "mới"],
+            ["discipline", "ngành học"],
+            ["address", "giải quyết (vấn đề)"]
+          ],
+          "explain": "Đọc {en|*significant*} trong {en|*Results*} thì nghĩ tới kiểm định trước, đừng dịch ngay là \"đáng kể\"."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": ["Tìm trong một [[abstract]] năm từ thuộc bảng trên hoặc trong danh sách AWL. Chép mỗi từ kèm cụm quanh nó."]
+        },
+        {
+          "type": "details",
+          "summary": "How to work through the AWL",
+          "blocks": [
+            "Danh sách chia mười nhóm, nhóm đầu gặp nhiều nhất. Mỗi ngày 6–7 họ từ thì hết 570 họ trong khoảng ba tháng. Từ nào bạn không gặp lại khi đọc thì để sau.",
+            "Nguồn: Wikipedia, [Academic Word List](https://en.wikipedia.org/wiki/Academic_Word_List) (Coxhead, 2000)."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "morphology",
+      "title": "One root, a whole family",
+      "toc": "Word building",
+      "blocks": [
+        "Nhìn đuôi từ là biết nó là danh từ, động từ hay tính từ.",
+        {
+          "type": "table",
+          "head": ["Verb", "Noun", "Adjective", "Adverb"],
+          "rows": [
+            ["{en|analyze}", "{en|analy**sis**}", "{en|analyt**ical**}", "{en|analytical**ly**}"],
+            ["{en|predict}", "{en|predic**tion**}", "{en|predict**ive**, predict**able**}", "{en|predictab**ly**}"],
+            ["{en|vary}", "{en|varia**tion**, variable}", "{en|vari**able**, varied}", "—"],
+            ["{en|rely}", "{en|reliabil**ity**, relian**ce**}", "{en|reli**able**}", "{en|reliab**ly**}"],
+            ["{en|signify}", "{en|significan**ce**}", "{en|significan**t**}", "{en|significant**ly**}"]
+          ],
+          "variants": ["compact", "stack"],
+          "sheet": true
+        },
+        {
+          "type": "compare",
+          "items": [
+            {"kind": "bad", "blocks": ["✗ {en|The analyze shows a significance difference.}"]},
+            {"kind": "good", "blocks": ["✓ {en|The **analysis** shows a **significant** difference.}"]}
+          ]
+        },
+        {
+          "type": "cloze",
+          "q": "Try it: chọn đúng dạng từ.",
+          "lang": "en",
+          "bank": true,
+          "extra": ["accurately", "variable"],
+          "text": "The model gave {{accurate}} predictions. Its {{accuracy}} did not {{vary}} much over time, but the {{variation}} between routes was large.",
+          "explain": "Trước danh từ là tính từ; sau {en|*its*} là danh từ; sau {en|*did not*} là động từ; sau {en|*the*} là danh từ."
+        },
+        {
+          "type": "details",
+          "summary": "Suffixes and prefixes",
+          "blocks": [
+            {
+              "type": "table",
+              "head": ["Turns into", "Ending or prefix", "Example"],
+              "rows": [
+                ["danh từ", "{en|-tion, -ment}", "{en|predict → predic**tion** · measure → measure**ment**}"],
+                ["danh từ", "{en|-ness, -ity}", "{en|robust → robust**ness** · valid → valid**ity**}"],
+                ["động từ", "{en|-ize, -ify}", "{en|normal → normal**ize** · class → class**ify**}"],
+                ["tính từ", "{en|-able, -ive, -al}", "{en|compare → compar**able** · predict → predict**ive** · statistic → statistic**al**}"],
+                ["nghĩa ngược lại", "{en|in-, un-, ir-}", "{en|**in**valid · **un**biased · **ir**relevant}"],
+                ["làm lại; làm sai", "{en|re-, mis-}", "{en|**re**produce · **mis**classify}"],
+                ["quá mức; dưới mức", "{en|over-, under-}", "{en|**over**fit · **under**estimate}"],
+                ["phần con; cùng nhau", "{en|sub-, co-}", "{en|**sub**set · **co**-author}"]
+              ],
+              "variants": ["compact", "stack"],
+              "sheet": true
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Stress moves with the suffix",
+          "blocks": ["{en|**AN**-a-lyze → a-**NAL**-y-sis → an-a-**LYT**-i-cal}. Học từ nào thì nghe cách đọc từ ấy: [Word stress](08-email-talks-listening.html#stress)."]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "chunks",
+      "title": "Learn the phrase, not the word",
+      "toc": "Collocations",
+      "blocks": [
+        "Người viết giỏi không ghép từng từ, họ dùng lại [[collocation|cụm có sẵn]].",
+        {
+          "type": "table",
+          "head": ["Noun", "Verbs that go with it ✓", "Not ✗"],
+          "rows": [
+            ["**study**", "{en|conduct, carry out}", "{en|make a study}"],
+            ["**research**", "{en|do, conduct}", "{en|make researches}"],
+            ["**experiment**", "{en|run, conduct, perform}", "{en|make an experiment}"],
+            ["**role**", "{en|play a key role in}", "{en|keep a key role in}"],
+            ["**conclusion**", "{en|draw, reach a conclusion}", "{en|give out a conclusion}"],
+            ["**evidence**", "{en|provide, find evidence}", "{en|give an evidence}"],
+            ["**problem**", "{en|address, tackle, solve}", "{en|tackle with a problem}"]
+          ],
+          "variants": ["compact"],
+          "sheet": true
+        },
+        {
+          "type": "match",
+          "q": "Try it: nối động từ với danh từ.",
+          "pairs": [["draw", "a conclusion"], ["conduct", "a survey"], ["raise", "a question"], ["meet", "a requirement"], ["play", "a key role"]],
+          "explain": "Sai động từ thì người đọc vẫn hiểu, nhưng thấy gợn."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "How to record a phrase",
+          "blocks": [
+            "Chép cả câu, gạch chân cụm, ghi nơi gặp. Không chắc động từ nào đi với danh từ thì tra {en|*ozdic.com*} hoặc mục {en|*Collocations*} của {en|*Oxford Learner's Dictionaries*}."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "More academic chunks",
+          "blocks": [
+            {
+              "type": "table",
+              "head": ["Pattern", "Phrases"],
+              "rows": [
+                ["Adjective + noun", "{en|a key finding · strong evidence · a wide range · a growing body of research · preliminary results}"],
+                ["Adverb + adjective", "{en|widely used · highly correlated · statistically significant · closely related}"],
+                ["Verb + preposition", "{en|account for · result in · consist of · focus on · differ from · contribute to · be based on}"],
+                ["Frames", "{en|in terms of · with respect to · as a result of · on the other hand · to the best of our knowledge}"]
+              ],
+              "variants": ["compact"],
+              "sheet": true
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Everyday sets: say or tell, make or do",
+          "blocks": [
+            {
+              "type": "table",
+              "head": ["Vietnamese", "English", "Example"],
+              "rows": [
+                ["nói", "{en|*say*} (nói cái gì) · {en|*tell*} (nói cho ai)", "{en|say something to me · tell me something}"],
+                ["nói", "{en|*speak*} (ngôn ngữ, trước đám đông) · {en|*talk*} (trò chuyện)", "{en|speak English · talk about the results}"],
+                ["mở, tắt", "{en|*turn on, turn off*} (đèn, máy) · {en|*open, close*} (cửa, file)", "{en|turn on the light} ✓ {en|open the light} ✗"],
+                ["nhớ", "{en|*remember*} (tự nhớ) · {en|*remind*} (nhắc người khác)", "{en|Please remind me to call.}"],
+                ["làm", "{en|make}", "{en|a decision · a mistake · progress · an effort · a difference · a suggestion}"],
+                ["làm", "{en|do}", "{en|homework · research · business · damage · your best · a job}"]
+              ],
+              "variants": ["compact", "stack"],
+              "sheet": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "phrasal",
+      "title": "Swap phrasal verbs in formal writing",
+      "toc": "Phrasal verbs",
+      "blocks": [
+        "Khi nói dùng {en|*look into*}; khi viết bài báo dùng {en|*investigate*}.",
+        {
+          "type": "table",
+          "head": ["When you speak", "In a paper"],
+          "rows": [
+            ["{en|find out}", "{en|discover, determine}"],
+            ["{en|look into}", "{en|investigate, examine}"],
+            ["{en|get rid of}", "{en|remove, eliminate}"],
+            ["{en|go up / go down}", "{en|increase / decrease}"],
+            ["{en|put off}", "{en|postpone}"],
+            ["{en|come up with}", "{en|propose, develop}"],
+            ["{en|set up}", "{en|establish}"]
+          ],
+          "variants": ["compact"],
+          "sheet": true
+        },
+        "Không phải mọi cụm động từ đều suồng sã. {en|*Carry out, account for, consist of, focus on*} dùng bình thường trong bài báo.",
+        {
+          "type": "cloze",
+          "q": "Try it: gõ một động từ trang trọng cho câu bên phải mũi tên.",
+          "lang": "en",
+          "text": "We looked into the problem. → We {{investigated|examined|studied|explored|analyzed}} the problem.\nErrors went down. → Errors {{decreased|declined|fell|dropped}}.",
+          "explain": "{en|*investigated*} hoặc {en|*examined*}; {en|*decreased*}, {en|*declined*} hoặc {en|*fell*}. Nhớ chia quá khứ như câu gốc."
+        },
+        {
+          "type": "details",
+          "summary": "Word order with phrasal verbs",
+          "blocks": [
+            "{en|*turn off the light*} = {en|*turn the light off*}. Tân ngữ là đại từ thì phải đứng giữa: {en|*turn it off*} ✓, {en|*turn off it*} ✗.",
+            "Loại không tách được: {en|*account for it, look into them*}. Nghĩa của từng tiểu từ: [Particles](../reference.html#particles)."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "idioms",
+      "title": "Idioms: understand, rarely use",
+      "toc": "Idioms",
+      "blocks": [
+        "Hiểu thành ngữ khi nghe là đủ. Đừng đưa vào bài báo, luận văn.",
+        "Thành ngữ dễ sai ngữ cảnh và khó hiểu với người đọc quốc tế.",
+        {
+          "type": "compare",
+          "items": [{"kind": "bad", "blocks": ["✗ {en|Our model hits the nail on the head.}"]}, {"kind": "good", "blocks": ["✓ {en|Our model predicts delays accurately.}"]}]
+        },
+        {"type": "callout", "kind": "tip", "title": "Try it", "blocks": ["Lần tới nghe một thành ngữ trong seminar, ghi lại cả câu và đoán nghĩa trước khi tra."]},
+        {
+          "type": "details",
+          "summary": "Images behind everyday phrases",
+          "blocks": [
+            {
+              "type": "table",
+              "head": ["Root image", "Phrases it gives"],
+              "rows": [
+                ["ý tưởng = toà nhà", "{en|the **foundation** of a theory · **support** a claim · a weak argument **collapses**}"],
+                ["lên = nhiều, xuống = ít", "{en|prices go **up** · sales are **down** · things are looking **up** · a **downturn**}"],
+                ["tranh luận = chiến tranh", "{en|**attack** an argument · **defend** a position · **shoot down** an idea}"],
+                ["thời gian = tiền", "{en|**spend** time · **save** time · **invest** two hours · time is **running out**}"],
+                ["ý tưởng = thức ăn", "{en|**food** for thought · a **half-baked** idea · **digest** the report}"]
+              ],
+              "variants": ["compact"],
+              "sheet": true
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Twenty idioms you may hear in meetings",
+          "blocks": [
+            {
+              "type": "table",
+              "head": ["Idiom", "Meaning"],
+              "rows": [
+                ["{en|on the same page}", "hiểu giống nhau, thống nhất cách hiểu"],
+                ["{en|circle back / touch base}", "quay lại chuyện này sau / liên lạc ngắn để cập nhật"],
+                ["{en|keep me in the loop}", "cho tôi biết diễn biến, đừng để tôi ngoài cuộc"],
+                ["{en|low-hanging fruit}", "việc dễ, tốn ít công mà thấy kết quả ngay"],
+                ["{en|move the needle}", "tạo ra thay đổi đủ lớn để đo được"],
+                ["{en|I don't have the bandwidth}", "tôi không còn đủ thời gian/sức để nhận thêm"],
+                ["{en|take it offline}", "chuyện này bàn riêng sau, không bàn trong cuộc họp này"],
+                ["{en|a ballpark figure}", "con số ước chừng, chưa chính xác"],
+                ["{en|back to the drawing board}", "hỏng rồi, phải làm lại từ đầu"],
+                ["{en|cut corners}", "làm tắt, bỏ bớt bước để nhanh — hàm ý tiêu cực"],
+                ["{en|bite the bullet}", "cắn răng làm việc khó chịu vì không tránh được"],
+                ["{en|the elephant in the room}", "vấn đề to đùng ai cũng thấy mà không ai dám nói"],
+                ["{en|get the ball rolling}", "khởi động, bắt đầu cho guồng chạy"],
+                ["{en|put it on the back burner}", "tạm gác lại, chưa ưu tiên"],
+                ["{en|a long shot}", "khả năng thành công thấp nhưng vẫn đáng thử"],
+                ["{en|play it by ear}", "chưa chốt, tuỳ tình hình rồi tính"],
+                ["{en|go the extra mile}", "làm hơn mức được yêu cầu"],
+                ["{en|learn the ropes}", "học việc, làm quen với quy trình"],
+                ["{en|red tape}", "thủ tục hành chính rườm rà"],
+                ["{en|it's not rocket science}", "chuyện này không khó đến thế đâu"]
+              ],
+              "variants": ["compact"],
+              "sheet": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Self-check",
+      "toc": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Bạn biết khoảng 3,000 họ từ và cần đọc bài báo. Học gì trước?",
+          "options": ["Từ học thuật dùng chung nhiều ngành", "500 thành ngữ", "Mọi từ lạ gặp trong tiểu thuyết"],
+          "correct": 0,
+          "explain": "Bài báo ngành nào cũng dùng từ học thuật. Thành ngữ hầu như không xuất hiện trong bài báo. Từ lạ trong tiểu thuyết phần lớn là từ hiếm, ít gặp lại."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Chọn câu đúng.",
+          "options": ["{en|We made a research.}", "{en|We did a study research.}", "{en|We conducted a study.}"],
+          "correct": 2,
+          "explain": "{en|*research*} không đếm được nên không có {en|*a*}, và không đi với {en|*make*}. {en|*study*} đi với {en|*conduct*}. Ghép {en|*study research*} là thừa một danh từ."
+        },
+        {
+          "type": "quiz",
+          "q": "3. {en|The difference was not significant.} trong mục {en|*Results*} thường nghĩa là gì?",
+          "options": ["Khác biệt không quan trọng", "Chưa đủ bằng chứng thống kê rằng có khác biệt", "Hai nhóm bằng nhau"],
+          "correct": 1,
+          "explain": "Không có ý nghĩa thống kê không có nghĩa là bằng nhau, cũng không nói về tầm quan trọng."
+        },
+        {
+          "type": "quiz",
+          "q": "4. Chọn dạng đúng: {en|The ___ of the results is unclear.}",
+          "options": ["{en|reliability}", "{en|reliable}", "{en|rely}"],
+          "correct": 0,
+          "explain": "Giữa {en|*the*} và {en|*of*} cần danh từ. {en|*reliable*} là tính từ, {en|*rely*} là động từ."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Connections",
+      "toc": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {"title": "Previous", "text": "[01 Getting started](01-getting-started.html): mức của bạn, cách ôn."},
+            {"title": "This chapter", "on": true, "text": "Từ nào học trước, ghi theo cụm."},
+            {"title": "Next", "text": "[03 Sentence structure](03-sentence-structure.html): ghép từ thành câu."},
+            {"title": "Later", "text": "[Meaning traps](../reference.html#vocab): từ dễ hiểu sai."}
+          ]
+        }
+      ]
+    }
+  ]
+}

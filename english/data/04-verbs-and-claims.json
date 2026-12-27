@@ -1,0 +1,1184 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": [
+        "Chapter 04",
+        "Build the base"
+      ],
+      "title": "Verbs and claims",
+      "vi": "Thì, bị động, mức chắc chắn",
+      "lead": "Vì sao Methods viết {en|*we trained*} mà Discussion viết {en|*the results suggest*}? Mỗi động từ trong bài báo trả lời hai câu: khi nào, và chắc tới đâu.",
+      "meta": {
+        "readtime": true
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Việc đã làm: quá khứ. Điều đúng chung và điều bạn kết luận: hiện tại. Chưa chắc: thêm {en|*may, suggest*}.",
+      "items": [
+        "Bốn ô thì lo gần hết một bài báo, không cần thuộc 12.",
+        "Bị động dùng khi việc quan trọng hơn người làm.",
+        "Đừng viết {en|*prove*} khi dữ liệu mới chỉ {en|*suggest*}."
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "analogy",
+      "title": "Analogy",
+      "blocks": [
+        "Thì giống góc máy quay: cùng một việc, máy đặt ở chỗ khác thì cảnh khác.",
+        "**Chỗ ví von không khớp:** trong bài báo, góc máy phần lớn do quy ước của ngành chọn sẵn."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "verbs",
+      "title": "Two axes, not twelve tenses",
+      "toc": "The tense grid",
+      "blocks": [
+        "[[tense|Thì]] là thời gian: quá khứ, hiện tại, tương lai. [[aspect|Thể]] là cách nhìn: trọn gói, đang chạy, đã có kết quả. Nhân hai trục thì ra cả bảng.",
+        {
+          "type": "viz",
+          "id": "viz-tense-grid",
+          "label": "Interactive",
+          "title": "Tense grid: time × view",
+          "goal": "Thấy 12 ô chỉ là hai trục nhân nhau, và bài báo dùng ít ô.",
+          "caption": "Bấm một ô. **Để ý:** cùng cột thì cùng thời gian, cùng hàng thì cùng cách nhìn. Ví dụ lấy từ bài báo mẫu, số minh hoạ.",
+          "alt": [
+            "Bốn ô hay gặp trong bài báo:",
+            {
+              "type": "ul",
+              "items": [
+                "{en|Past simple}: {en|We trained the model on 1.2 million trips.}",
+                "{en|Present simple}: {en|Rain slows traffic.}",
+                "{en|Present perfect}: {en|Few studies have combined these two sources.}",
+                "{en|Future simple}: {en|Future work will include trams.}"
+              ]
+            }
+          ],
+          "texts": {
+            "simple-past-e": "{en|We trained the model on 1.2 million trips.}",
+            "simple-past-n": "Việc đã xong. Dùng ở Methods, Results.",
+            "simple-present-e": "{en|Rain slows traffic.}",
+            "simple-present-n": "Điều đúng chung, nội dung hình bảng, điều bài đang làm.",
+            "simple-future-e": "{en|Future work will include trams.}",
+            "simple-future-n": "Việc chưa làm. Ít gặp; ở cuối bài.",
+            "cont-past-e": "{en|It was raining when the sensor failed.}",
+            "cont-past-n": "Việc làm nền cho việc khác.",
+            "cont-present-e": "{en|Cities are adding more bus lanes.}",
+            "cont-present-n": "Đang thay đổi trong giai đoạn này.",
+            "cont-future-e": "{en|The sensors will be recording during the trial.}",
+            "cont-future-n": "Đang chạy ở một lúc sau này. Hiếm.",
+            "perf-past-e": "{en|Buses had stopped before the storm arrived.}",
+            "perf-past-n": "Xong trước một mốc quá khứ khác.",
+            "perf-present-e": "{en|Few studies have combined these two sources.}",
+            "perf-present-n": "Từ trước tới nay. Dùng khi tóm tắt nghiên cứu đã có.",
+            "perf-future-e": "{en|By June, we will have tested all routes.}",
+            "perf-future-n": "Xong trước một mốc sau này. Hiếm.",
+            "pc-past-e": "{en|The sensors had been failing for weeks before we noticed.}",
+            "pc-past-n": "Quãng kéo dài tới một mốc quá khứ.",
+            "pc-present-e": "{en|Researchers have been working on this problem for years.}",
+            "pc-present-n": "Quãng kéo dài tới bây giờ.",
+            "pc-future-e": "{en|By 2030, the system will have been running for ten years.}",
+            "pc-future-n": "Biết để đọc, không cần dùng."
+          }
+        },
+        "Cặp hay lẫn nhất:",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Tense",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Past simple: có mốc đã đóng",
+              "{en|We **collected** the data **in 2024**.}"
+            ],
+            [
+              "Present perfect: tới nay, không nêu mốc",
+              "{en|Several studies **have examined** this question.}"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|Lee and Park **have reported** this effect in 2019.}",
+              "✓ {en|Lee and Park **reported** this effect in 2019.}"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "cloze",
+              "lang": "en",
+              "bank": true,
+              "extra": [
+                "have studied",
+                "looked"
+              ],
+              "q": "Chọn từ cho từng chỗ trống.",
+              "text": "In 2019, Lee and Park {{studied}} trains. Since then, few papers {{have looked}} at buses. We {{address}} this gap.",
+              "explain": "{en|*In 2019*} là mốc đã đóng nên dùng quá khứ. {en|*Since then*} kéo tới nay nên dùng {en|*have*} + V3. Điều bài đang làm thì dùng hiện tại."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Simple or continuous",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Nói chung: {en|The model **uses** weather data.}",
+                "Đang làm, tạm thời: {en|We **are** currently **collecting** more data.}",
+                "{en|*know, contain, consist, seem*} chỉ trạng thái, không dùng ở thì tiếp diễn."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Why there is no future tense",
+          "blocks": [
+            "Về hình thức, động từ tiếng Anh chỉ có hai thì: {en|*work*} và {en|*worked*}. Tương lai mượn {en|*will*}, một [[modal-verb|động từ khuyết thiếu]] cùng nhóm với {en|*may, must*}."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "tense-by-section",
+      "title": "Which tense in which section",
+      "toc": "Tense by section",
+      "blocks": [
+        "Mỗi phần của bài báo có [[tense|thì]] quen dùng.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Section",
+            "Tense",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Introduction: điều đã biết",
+              "present simple",
+              "{en|Passengers **rely** on arrival times.}"
+            ],
+            [
+              "Introduction: nghiên cứu trước nay",
+              "present perfect",
+              "{en|Few studies **have combined** these sources.}"
+            ],
+            [
+              "Methods",
+              "past simple, hay bị động",
+              "{en|Data **were collected** from 12 routes.}"
+            ],
+            [
+              "Results",
+              "past simple",
+              "{en|The error **fell** to 3.0 minutes.}"
+            ],
+            [
+              "Hình, bảng",
+              "present simple",
+              "{en|Table 2 **shows** the errors.}"
+            ],
+            [
+              "Discussion",
+              "present, thêm {en|*may, suggest*}",
+              "{en|This **suggests** that weather data help.}"
+            ]
+          ],
+          "caption": "Quy ước phổ biến, không phải luật cứng: nhiều bài khoa học máy tính tả mô hình bằng hiện tại ({en|*The encoder maps…*}). Mở ba bài của nơi bạn định nộp và làm theo."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "match",
+              "q": "Câu nằm ở phần nào?",
+              "pairs": [
+                [
+                  "{en|We removed trips shorter than one minute.}",
+                  "{en|Methods}"
+                ],
+                [
+                  "{en|The gain was smaller in heavy rain.}",
+                  "{en|Results}"
+                ],
+                [
+                  "{en|These results may not apply to trains.}",
+                  "{en|Discussion}"
+                ],
+                [
+                  "{en|Little is known about night buses.}",
+                  "{en|Introduction}"
+                ]
+              ],
+              "explain": "Việc đã làm là Methods, số đo được là Results. {en|*may not*} là dấu của Discussion; {en|*Little is known*} nêu khoảng trống ở Introduction."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Why one paragraph mixes tenses",
+          "blocks": [
+            "Mỗi câu nói về một thứ khác nhau, nên thì đổi theo.",
+            {
+              "type": "data-figure",
+              "name": "lang-annotated",
+              "id": "viz-mixed-tenses",
+              "label": "Annotated text",
+              "title": "Three sentences, two tenses",
+              "data": {
+                "lang": "en",
+                "prose": true,
+                "every": 0,
+                "lines": [
+                  "Table 2 [shows](1) the errors. The model [reduced](2) the error by 25%. This [suggests](3) that weather data are useful."
+                ],
+                "notes": [
+                  {
+                    "kind": "Present",
+                    "text": "Bảng vẫn nằm trong bài."
+                  },
+                  {
+                    "kind": "Past",
+                    "text": "Việc đo đã xong."
+                  },
+                  {
+                    "kind": "Present",
+                    "text": "Kết luận bây giờ của tác giả."
+                  }
+                ]
+              },
+              "caption": "Bấm một động từ để xem vì sao nó ở thì ấy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "passive",
+      "title": "Choose what comes first",
+      "toc": "Passive voice",
+      "blocks": [
+        "[[passive-voice|Bị động]] đưa thứ bạn đang nói tới lên đầu câu.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Active"
+                },
+                "{en|**We collected** the data in 2024.}",
+                "Ai làm là rõ, câu ngắn."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Passive"
+                },
+                "{en|**The data were collected** in 2024.}",
+                "Dữ liệu là chủ đề, ai thu không quan trọng."
+              ]
+            }
+          ]
+        },
+        "Dạng là {en|*be + V3*}, và thì nằm ở {en|*be*}: {en|**is** collected, **was** collected, **has been** collected, **can be** collected}.",
+        "Bài báo dùng cả hai. Dùng {en|*we*} cho lựa chọn của bạn ({en|*We chose…*}), bị động cho quy trình. Xem tạp chí, khoa của bạn quen kiểu nào.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|The error **was decreased**.}",
+              "✓ {en|The error **decreased**.}"
+            ]
+          ]
+        },
+        "Tự nó giảm thì để chủ động. {en|*occur, happen, appear, consist*} không có tân ngữ nên không bao giờ có bị động.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · \"Bị động mới là học thuật\"",
+          "blocks": [
+            "Câu bị động chồng nhau làm mờ ai chịu trách nhiệm.",
+            "✗ {en|It was decided that the outliers be removed.}\n✓ {en|We removed the outliers.}"
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "cloze",
+              "lang": "en",
+              "q": "Gõ dạng bị động, giữ nguyên thì.",
+              "text": "We tested the model on 12 routes. → The model {{was tested}} on 12 routes.\nResearchers have used this method widely. → This method {{has been}} widely {{used}}.",
+              "explain": "{en|*tested*} là quá khứ nên {en|*be*} thành {en|*was*}. {en|*have used*} thành {en|*has been used*}, vì chủ ngữ mới {en|*this method*} là số ít."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "have something done",
+          "blocks": [
+            "Nhờ hoặc thuê người khác làm thì không viết như tự làm.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Pattern",
+                "Example",
+                "Meaning"
+              ],
+              "rows": [
+                [
+                  "{en|*have*} + vật + V3",
+                  "{en|We **had** the questionnaire **translated**.}",
+                  "người khác dịch cho"
+                ],
+                [
+                  "{en|*get*} + vật + V3",
+                  "{en|We **got** the questionnaire **translated**.}",
+                  "như trên, thân mật hơn"
+                ],
+                [
+                  "{en|*have*} + người + V",
+                  "{en|We **had** an expert **review** it.}",
+                  "giao cho một người cụ thể"
+                ],
+                [
+                  "{en|*get*} + người + {en|*to V*}",
+                  "{en|We **got** an expert **to review** it.}",
+                  "thuyết phục được người ấy"
+                ]
+              ]
+            },
+            "{en|*We translated the questionnaire.*} nghĩa là chính nhóm tự dịch."
+          ],
+          "id": "v-causative"
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Verbs with two objects",
+          "blocks": [
+            "{en|*give, send, show, offer*} đi được hai cách. Phần dài hoặc mới thì để sau.",
+            {
+              "type": "ul",
+              "items": [
+                "{en|The operator **sent us the data**.}",
+                "{en|The operator **sent the data to us**.}"
+              ]
+            },
+            "{en|*explain, describe, suggest, mention*} chỉ đi cách thứ hai: nêu người nghe thì cần {en|*to*}.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Avoid",
+                "Write"
+              ],
+              "rows": [
+                [
+                  "✗ {en|explain **us** the method}",
+                  "✓ {en|explain the method **to us**}"
+                ],
+                [
+                  "✗ {en|describe **readers** the data}",
+                  "✓ {en|describe the data **to readers**}"
+                ]
+              ]
+            }
+          ],
+          "id": "v-objects"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "modals",
+      "title": "How sure, how strict",
+      "toc": "Modal verbs",
+      "blocks": [
+        "[[modal-verb|Động từ khuyết thiếu]] như {en|*may, might, should, must*} nói bạn chắc bao nhiêu.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Certainty",
+            "Sentence"
+          ],
+          "rows": [
+            [
+              "Sự thật",
+              "{en|Rain **is** the cause.}"
+            ],
+            [
+              "Gần như chắc, suy ra từ bằng chứng",
+              "{en|Rain **must be** the cause.}"
+            ],
+            [
+              "Có lý",
+              "{en|Rain **should** affect other cities too.}"
+            ],
+            [
+              "Có thể",
+              "{en|Rain **may / might / could** be the cause.}"
+            ],
+            [
+              "Gần như chắc là không",
+              "{en|Rain **cannot be** the only cause.}"
+            ]
+          ]
+        },
+        "Bài báo hay dùng nhất {en|*may, might, could, can*}. {en|*must*} dễ nói quá.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|This **maybe** because of rain.}",
+              "✓ {en|This **may be** because of rain.}"
+            ]
+          ]
+        },
+        "{en|*maybe*} là trạng từ, văn nói. {en|*may be*} là động từ.",
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "order",
+              "q": "Xếp từ ít chắc tới chắc nhất.",
+              "from": "Least sure",
+              "to": "Most sure",
+              "items": [
+                "{en|Rain might affect delays.}",
+                "{en|Rain probably affects delays.}",
+                "{en|Rain affects delays.}"
+              ],
+              "explain": "{en|*might*} chỉ nói có thể; {en|*probably*} nói nhiều khả năng; không thêm gì là khẳng định như sự thật."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Rules and advice: must, should, don't have to",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Meaning",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "Bắt buộc",
+                  "{en|Participants **must** sign the form.}"
+                ],
+                [
+                  "Khuyên",
+                  "{en|You **should** report the sample size.}"
+                ],
+                [
+                  "Được phép",
+                  "{en|You **may** use another template.}"
+                ],
+                [
+                  "Không cần, tuỳ bạn",
+                  "{en|You **don't have to** use this template.}"
+                ],
+                [
+                  "Cấm",
+                  "{en|You **must not** share the data.}"
+                ]
+              ]
+            },
+            "Bẫy khi dịch: {en|*must not*} là \"không được\", còn \"không phải làm\" là {en|*don't have to*}."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Talking about the past",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Pattern",
+                "Meaning",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "{en|must have + V3}",
+                  "chắc đã xảy ra",
+                  "{en|The sensor **must have failed**.}"
+                ],
+                [
+                  "{en|cannot have + V3}",
+                  "chắc đã không xảy ra",
+                  "{en|The bus **cannot have left** early.}"
+                ],
+                [
+                  "{en|may / might have + V3}",
+                  "có thể đã xảy ra",
+                  "{en|Rain **may have caused** the delay.}"
+                ],
+                [
+                  "{en|could have + V3}",
+                  "đã có thể, mà không; đôi khi như {en|*may have*}",
+                  "{en|This error **could have been** avoided.}"
+                ],
+                [
+                  "{en|should have + V3}",
+                  "lẽ ra phải làm",
+                  "{en|We **should have recorded** the wind speed.}"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "have to, used to, had better",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Phrase",
+                "Use",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "{en|have to}",
+                  "phải; dùng được ở mọi thì",
+                  "{en|We **had to** restart the sensors.}"
+                ],
+                [
+                  "{en|be able to}",
+                  "làm được; dùng được ở mọi thì",
+                  "{en|We **were able to** recover the data.}"
+                ],
+                [
+                  "{en|be supposed to}",
+                  "theo dự kiến, thường là thực tế khác",
+                  "{en|The sensor **was supposed to** run all night.}"
+                ],
+                [
+                  "{en|used to + V}",
+                  "trước kia có, nay không",
+                  "{en|The city **used to track** buses by hand.}"
+                ],
+                [
+                  "{en|be used to + V‑ing}",
+                  "đã quen",
+                  "{en|Drivers **are used to working** at night.}"
+                ],
+                [
+                  "{en|get used to + V‑ing}",
+                  "đang quen dần",
+                  "{en|Users **get used to checking** the app.}"
+                ],
+                ["{en|be allowed to}", "được phép; dùng được ở mọi thì", "{en|Visitors **were not allowed to** record.}"],
+                ["{en|had better + V}", "nên làm, không thì có chuyện", "{en|We **had better check** the data first.}"],
+                ["{en|would rather + V}", "thích cách này hơn", "{en|I **would rather use** a simple model **than** a slow one.}"]
+              ]
+            },
+            "Trong Methods, {en|*was used to*} + động từ là \"được dùng để\": {en|GPS **was used to track** buses.} Khác hẳn {en|*used to track*}."
+          ],
+          "id": "m-semi"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "conditionals",
+      "title": "Step back from reality",
+      "toc": "Conditionals",
+      "blocks": [
+        "Lùi thì một bước là nói chuyện không có thật. Lùi hai bước là chuyện không có thật và đã qua.",
+        {
+          "type": "viz",
+          "id": "viz-distance",
+          "label": "Interactive",
+          "title": "Distance from reality",
+          "goal": "Thấy các loại câu điều kiện là một ý: càng xa thực tế, thì càng lùi.",
+          "caption": "Bấm một tình huống. **Để ý:** ở Mixed, hai chấm đứng khác vạch.",
+          "layout": [
+            "ui",
+            "stage",
+            "ui2"
+          ],
+          "alt": [
+            {
+              "type": "ul",
+              "items": [
+                "{en|*If it rains, buses slow down.*} Đúng mọi lần: hai vế hiện tại.",
+                "{en|*If it rains tomorrow, buses will slow down.*} Có thể xảy ra: {en|*if*} + hiện tại, {en|*will*}.",
+                "{en|*If we had more data, the model would be more accurate.*} Không có thật bây giờ: quá khứ, {en|*would*}.",
+                "{en|*If we had recorded the wind, we would have found the cause.*} Chuyện đã rồi: {en|*had*} + V3, {en|*would have*} + V3.",
+                "{en|*If we had recorded the wind, we would know the cause now.*} Điều kiện đã qua, kết quả bây giờ: mỗi vế lùi theo mốc của nó."
+              ]
+            }
+          ],
+          "texts": {
+            "label": "Two dots, IF and RESULT, on an axis from Real to Two steps back",
+            "if-1": "{en|If it rains,}",
+            "result-1": "{en|buses slow down.}",
+            "n-1": "Đúng mọi lần: hai vế hiện tại.",
+            "if-2": "{en|If it rains tomorrow,}",
+            "result-2": "{en|buses will slow down.}",
+            "n-2": "Có thể xảy ra: {en|*if*} + hiện tại, {en|*will*}.",
+            "if-3": "{en|If we had more data,}",
+            "result-3": "{en|the model would be more accurate.}",
+            "n-3": "Không có thật bây giờ: quá khứ, {en|*would*}.",
+            "if-4": "{en|If we had recorded the wind,}",
+            "result-4": "{en|we would have found the cause.}",
+            "n-4": "Chuyện đã rồi: {en|*had*} + V3, {en|*would have*} + V3.",
+            "if-5": "{en|If we had recorded the wind,}",
+            "result-5": "{en|we would know the cause now.}",
+            "n-5": "Điều kiện đã qua, kết quả bây giờ: mỗi vế lùi theo mốc của nó."
+          }
+        },
+        "Phần hạn chế và hướng làm tiếp hay viết kiểu này: {en|If we **had** data from more cities, we **could** test this directly.}",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|If the model **will fail**, we retrain it.}",
+              "✓ {en|If the model **fails**, we retrain it.}"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "cloze",
+              "lang": "en",
+              "bank": true,
+              "extra": [
+                "includes",
+                "will"
+              ],
+              "q": "Sự thật: dữ liệu không có tốc độ gió. Chọn từ cho từng chỗ trống.",
+              "text": "If the dataset {{included}} wind speed, the error {{would}} probably be lower.",
+              "explain": "Lùi một bước vì dữ liệu thật không có tốc độ gió. {en|*includes*} và {en|*will*} chỉ dùng khi điều ấy còn có thể xảy ra."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "wish, as if, it is time",
+          "blocks": [
+            "Cùng một ý: lùi thì để nói điều không có thật. Điều còn có thể xảy ra thì dùng {en|*hope*}: {en|I hope the paper **is** accepted.}",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Pattern",
+                "Meaning",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "{en|*wish*} + quá khứ",
+                  "không có thật bây giờ",
+                  "{en|I wish we **had** more data.}"
+                ],
+                [
+                  "{en|wish} + {en|had + V3}",
+                  "tiếc chuyện đã rồi",
+                  "{en|I wish we **had recorded** the wind.}"
+                ],
+                [
+                  "{en|wish} + {en|would}",
+                  "muốn người khác đổi",
+                  "{en|I wish they **would share** the code.}"
+                ],
+                [
+                  "{en|*it is time*} + quá khứ",
+                  "nên làm rồi mà chưa",
+                  "{en|It is time we **updated** the model.}"
+                ],
+                [
+                  "{en|*as if*} + quá khứ",
+                  "như thể, mà không phải",
+                  "{en|They treat the estimate as if it **were** exact.}"
+                ]
+              ]
+            }
+          ],
+          "id": "c-wish"
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Formal were and be",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Điều không có thật, văn trang trọng dùng {en|*were*} cho mọi ngôi: {en|If this **were** true, delays would be shorter.}",
+                "Sau {en|*recommend that, essential that*} dùng động từ nguyên dạng: {en|We recommend that the model **be** retrained every month.}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "nonfinite",
+      "title": "to do or doing",
+      "toc": "to V and V‑ing",
+      "blocks": [
+        "Phần lớn trường hợp: [[infinitive|to V]] cho việc hướng tới, [[gerund|V‑ing]] cho việc đã có. Sau giới từ luôn là V‑ing.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Pattern",
+            "Verbs in papers"
+          ],
+          "rows": [
+            [
+              "+ to V",
+              "{en|aim, attempt, fail, tend, decide, plan, need, seem, appear}"
+            ],
+            [
+              "+ V‑ing",
+              "{en|avoid, consider, involve, suggest, recommend}"
+            ],
+            [
+              "+ người, vật + to V",
+              "{en|allow, enable, require, encourage, ask, advise}"
+            ],
+            [
+              "giới từ + V‑ing",
+              "{en|**by adding** weather data, **without using** GPS}"
+            ]
+          ]
+        },
+        "{en|*allow, enable*} cần nói rõ cho ai:",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|This method allows **to reduce** the error.}",
+              "✓ {en|This method allows **us to reduce** the error.}"
+            ]
+          ]
+        },
+        "Gọn hơn nữa: {en|This method **reduces** the error.}",
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "cloze",
+              "lang": "en",
+              "bank": true,
+              "extra": [
+                "predicting",
+                "combine",
+                "to collect"
+              ],
+              "q": "Chọn từ cho từng chỗ trống.",
+              "text": "We aim {{to predict}} delays by {{combining}} GPS with weather data. This avoids {{collecting}} new data.",
+              "explain": "{en|*aim*} đi với {en|*to V*}. {en|*by*} là giới từ nên sau nó là V‑ing. {en|*avoid*} luôn đi với V‑ing."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Four verbs that change meaning",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Verb",
+                "+ to V",
+                "+ V‑ing"
+              ],
+              "rows": [
+                [
+                  "{en|stop}",
+                  "{en|stop **to check** the sensor}: dừng để kiểm tra",
+                  "{en|stop **checking**}: thôi kiểm tra"
+                ],
+                [
+                  "{en|remember}",
+                  "{en|remember **to save**}: nhớ phải lưu",
+                  "{en|remember **saving**}: nhớ là đã lưu"
+                ],
+                [
+                  "{en|try}",
+                  "{en|try **to reduce**}: cố giảm, có thể không được",
+                  "{en|try **reducing**}: thử cách giảm xem sao"
+                ],
+                [
+                  "{en|mean}",
+                  "{en|mean **to delete**}: cố ý xoá",
+                  "{en|mean **deleting**}: đồng nghĩa với phải xoá"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "to as a preposition",
+          "blocks": [
+            "Chữ {en|*to*} trong các cụm này là giới từ, nên sau nó là V‑ing:",
+            {
+              "type": "ul",
+              "items": [
+                "{en|contribute to **improving** accuracy}",
+                "{en|be used to **working** at night}",
+                "{en|look forward to **hearing** from you}",
+                "{en|in addition to **reducing** the error}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "reported",
+      "title": "Report what a source says",
+      "toc": "Reporting",
+      "blocks": [
+        "Thuật nguồn trong bài báo thường dùng **hiện tại**, không lùi thì.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "You write",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "{en|Carter (2021) **argues** that rain matters.}",
+              "ý ấy vẫn đang bàn tới"
+            ],
+            [
+              "{en|Carter (2021) **found** that delays doubled in heavy rain.}",
+              "kết quả của một lần làm"
+            ],
+            [
+              "{en|Several authors **have argued** that rain matters.}",
+              "nhiều bài, tới nay"
+            ]
+          ],
+          "caption": "Carter (2021) là nguồn giả."
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|**According to** Carter (2021), **he said that** rain matters.}",
+              "✓ {en|**According to** Carter (2021), rain matters.}"
+            ],
+            [
+              "✗ {en|Carter suggests **us to use** rain data.}",
+              "✓ {en|Carter suggests **that we use** rain data.}"
+            ]
+          ]
+        },
+        "Mẫu đi sau động từ: {en|suggest **that**… / suggest **using**…, recommend **that**…, explain X **to** readers}. Chọn {en|*report, argue*} hay {en|*claim*}: xem [Reporting verbs](07-thesis-and-sources.html#reporting-verbs).",
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "quiz",
+              "q": "Tóm tắt nhiều bài, tính tới nay: {en|*___ that rain slows traffic.*}",
+              "options": [
+                "{en|Researchers show in many years}",
+                "{en|Researchers have shown}",
+                "{en|Researchers had showed}"
+              ],
+              "correct": 1,
+              "explain": "Tới nay thì dùng {en|*have*} + V3. {en|*show in many years*} dùng sai cả thì và giới từ. {en|*had*} chỉ dùng khi có một mốc quá khứ khác, và sau nó thường là {en|*shown*}."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Reporting speech: stepping back",
+          "blocks": [
+            "Khi kể lại lời nói, động từ thường lùi một bước.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Direct",
+                "Reported"
+              ],
+              "rows": [
+                [
+                  "{en|\"I **work** here.\"}",
+                  "{en|She said she **worked** there.}"
+                ],
+                [
+                  "{en|\"I **am testing** it.\"}",
+                  "{en|She said she **was testing** it.}"
+                ],
+                [
+                  "{en|\"I **finished**.\"}",
+                  "{en|She said she **had finished**.}"
+                ],
+                [
+                  "{en|\"I **will** check **tomorrow**.\"}",
+                  "{en|She said she **would** check **the next day**.}"
+                ]
+              ]
+            },
+            "Điều vẫn đúng lúc bạn kể thì không cần lùi. Động từ thuật ở hiện tại thì cũng không lùi.",
+            "Câu hỏi thuật lại bỏ đảo ngữ:",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Avoid",
+                "Write"
+              ],
+              "rows": [
+                [
+                  "✗ {en|She asked where **did he work**.}",
+                  "✓ {en|She asked where **he worked**.}"
+                ],
+                [
+                  "✗ {en|She asked **was I** ready.}",
+                  "✓ {en|She asked **whether I was** ready.}"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Self-check",
+      "toc": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Trong Methods: {en|We ___ short trips before training.}",
+          "options": [
+            "{en|remove}",
+            "{en|removed}",
+            "{en|have removed}"
+          ],
+          "correct": 1,
+          "explain": "Việc đã làm xong thì dùng quá khứ. {en|*remove*} nghe như thói quen; {en|*have removed*} dành cho việc tính tới nay."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Câu nào đúng mức với dữ liệu quan sát?",
+          "options": [
+            "{en|Rain proves delays.}",
+            "{en|Rain must cause every delay.}",
+            "{en|Rain may contribute to delays.}"
+          ],
+          "correct": 2,
+          "explain": "Dữ liệu quan sát chỉ cho thấy hai thứ đi cùng nhau. {en|*must… every*} nói quá; {en|*proves*} vừa quá vừa sai nghĩa, vì mưa không \"chứng minh\" gì."
+        },
+        {
+          "type": "quiz",
+          "q": "3. {en|*The number of errors was increased in winter.*} Số lỗi tự tăng. Sửa động từ thế nào?",
+          "options": [
+            "{en|increased}",
+            "{en|has been increased}",
+            "{en|was increasing by}"
+          ],
+          "correct": 0,
+          "explain": "Tự tăng thì không bị động. {en|*has been increased*} vẫn là bị động; {en|*was increasing by*} đòi một con số theo sau."
+        },
+        {
+          "type": "quiz",
+          "q": "4. {en|This feature enables ___ the delay earlier.}",
+          "options": [
+            "{en|to predict}",
+            "{en|predicting}",
+            "{en|us to predict}"
+          ],
+          "correct": 2,
+          "explain": "{en|*enable*} cần người hoặc vật rồi mới tới {en|*to V*}. Hai phương án kia thiếu \"ai\"."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Connections",
+      "toc": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Previous",
+              "text": "[03 Sentence structure](03-sentence-structure.html): tìm động từ chính của câu."
+            },
+            {
+              "title": "This chapter",
+              "on": true,
+              "text": "Chọn thì, bị động, mức chắc chắn."
+            },
+            {
+              "title": "Next",
+              "text": "[05 Reading papers](05-reading-papers.html): đọc một bài báo ba lượt."
+            },
+            {
+              "title": "Later",
+              "text": "[06 Hedging](06-clear-paragraphs.html#hedging): chọn mức chắc chắn theo bằng chứng."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

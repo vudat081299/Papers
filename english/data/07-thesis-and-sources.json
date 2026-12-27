@@ -1,0 +1,769 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Chapter 07",
+    "Read and write papers"
+   ],
+   "title": "Thesis and sources",
+   "vi": "Viết luận văn, dùng nguồn",
+   "lead": "Trang trắng đáng sợ vì bạn nghĩ phải viết từ câu đầu. Thật ra mỗi phần của luận văn có vài nước đi quen, và bạn viết phần dễ trước.",
+   "meta": {
+    "readtime": true
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Mở bài chỉ ra khoảng trống, thân bài lấp nó, kết bài nói lấp được bao nhiêu.",
+   "items": [
+    "Viết Methods và Results trước, Abstract sau cùng.",
+    "Nguồn nào cũng phải ghi, kể cả khi bạn viết lại bằng lời mình.",
+    "[[paraphrase|Diễn đạt lại]] là đổi cả khung câu, không phải thay vài từ."
+   ]
+  },
+  {
+   "type": "callout",
+   "kind": "analogy",
+   "title": "Analogy",
+   "blocks": [
+    "Tổng quan nghiên cứu giống kể lại một cuộc trò chuyện: ai nói gì, ai cãi ai, còn câu nào chưa trả lời.",
+    "**Chỗ ví von không khớp:** bạn phải ghi rõ từng người nói."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "introduction",
+   "title": "Three moves that open a paper",
+   "toc": "Introduction",
+   "blocks": [
+    "Mở bài đi ba bước: vùng đất → [[research-gap|chỗ trống]] → bạn bước vào.",
+    {
+     "type": "data-figure",
+     "name": "lang-annotated",
+     "label": "Annotated text",
+     "title": "An introduction in three moves",
+     "data": {
+      "lang": "en",
+      "prose": true,
+      "lines": [
+       "[City bus passengers rely on accurate arrival times.](1) [Several studies have used GPS data to predict delays (Lee & Park, 2019; Osei et al., 2022).](1) [However, few studies have included the weather, although rain slows traffic.](2) [This study examines whether weather and traffic data improve delay predictions.](3)"
+      ],
+      "notes": [
+       {
+        "kind": "Territory",
+        "text": "Đề tài quan trọng, người khác đã làm gì."
+       },
+       {
+        "kind": "Gap",
+        "text": "“However, few studies…”: chỗ còn trống."
+       },
+       {
+        "kind": "Your study",
+        "text": "Bài này làm gì."
+       }
+      ]
+     },
+     "caption": "Bấm một câu để thấy nó làm việc gì. Bài báo mẫu, nguồn giả."
+    },
+    "Khung này là bản rút gọn của mô hình CARS ({en|*Creating a Research Space*}) của John Swales.",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Move",
+      "Frames"
+     ],
+     "rows": [
+      [
+       "Territory",
+       "{en|X plays an important role in… · Several studies have…}"
+      ],
+      [
+       "Gap",
+       "{en|However, little is known about… · It remains unclear whether…}"
+      ],
+      [
+       "Your study",
+       "{en|This study examines… · We propose…}"
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": "Pitfall · \"Khoảng trống là 'chưa ai làm'\"",
+     "blocks": [
+      "Chưa ai làm có thể vì không đáng làm. Nói thêm vì sao cần: {en|*This matters because…*}"
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Try it",
+     "blocks": [
+      "Viết 3 câu cho đề tài của bạn, mỗi nước đi một câu."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Problem statement and research questions",
+     "blocks": [
+      "Câu hỏi tốt thì trả lời được bằng dữ liệu bạn có.",
+      {
+       "type": "ul",
+       "items": [
+        "✗ {en|How can we improve buses?}",
+        "✓ {en|To what extent do weather data reduce the error of bus delay predictions?}"
+       ]
+      },
+      "Mở câu hỏi bằng: {en|To what extent…? · How does X affect Y? · Which factors…?}"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "reporting-verbs",
+   "title": "Choose the verb for a source",
+   "toc": "Reporting verbs",
+   "blocks": [
+    "[[reporting-verb|Động từ thuật nguồn]] cho biết nguồn **làm gì** và bạn **tin tới đâu**.",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "The source",
+      "Verbs",
+      "Your distance"
+     ],
+     "rows": [
+      [
+       "báo kết quả",
+       "{en|report, find, observe, show}",
+       "trung tính"
+      ],
+      [
+       "nêu ý kiến",
+       "{en|argue, suggest, propose}",
+       "ý của họ"
+      ],
+      [
+       "chưa đủ bằng chứng",
+       "{en|claim, assume}",
+       "bạn hơi nghi"
+      ],
+      [
+       "củng cố",
+       "{en|confirm, demonstrate, establish}",
+       "bạn đồng ý"
+      ]
+     ]
+    },
+    {
+     "type": "ul",
+     "items": [
+      "✗ {en|Carter (2021) proves that rain is bad.}",
+      "✓ {en|Carter (2021) **reports** that rain increases delays.}"
+     ]
+    },
+    "**Sau động từ là gì?** Nhóm {en|*report, argue, find that*} đi với một câu. Nhóm {en|*examine, describe, compare*} đi với danh từ. Không viết ✗ {en|*discuss that*}.",
+    "Đừng kể từng bài. Gom theo ý, không theo tác giả:",
+    {
+     "type": "compare",
+     "items": [
+      {
+       "kind": "bad",
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "One author per sentence"
+        },
+        "{en|Lee and Park (2019) used GPS. Osei et al. (2022) used GPS. Carter (2021) used weather.}"
+       ]
+      },
+      {
+       "kind": "good",
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "One idea per sentence"
+        },
+        "{en|Most studies use GPS data (Lee & Park, 2019; Osei et al., 2022); only Carter (2021) adds the weather.}"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "exercise",
+     "title": "Try it",
+     "blocks": [
+      {
+       "type": "match",
+       "q": "Ghép câu với động từ còn thiếu.",
+       "pairs": [
+        [
+         "{en|Carter (2021) ___ delays before and after the storm.}",
+         "{en|compares}"
+        ],
+        [
+         "{en|The authors ___ that lanes should be shared.}",
+         "{en|argue}"
+        ],
+        [
+         "{en|The survey ___ 300 passengers.}",
+         "{en|includes}"
+        ]
+       ],
+       "explain": "{en|*that*} + câu đi với {en|*argue*}. {en|*compares*} cần hai thứ để so: trước và sau cơn bão."
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Agree, contrast, add",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Đồng ý: {en|*This view is supported by…*}",
+        "Trái lại: {en|*In contrast, …*}",
+        "Nối thêm: {en|*Extending this work, …*}",
+        "Chỉ ra điểm chung: {en|*These studies share one limitation: …*}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "paraphrase",
+   "title": "Rewrite the idea, not the words",
+   "toc": "Paraphrasing",
+   "blocks": [
+    "Đọc, che đi, viết lại từ trí nhớ, rồi so và ghi nguồn.",
+    "Câu gốc (nguồn giả, Carter 2021): {en|Heavy rain slows traffic, but its effect on bus arrival times is strongest on routes that share lanes with private cars.}",
+    {
+     "type": "compare",
+     "items": [
+      {
+       "kind": "bad",
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "Patchwriting"
+        },
+        "{en|Heavy rain slows down traffic, but its impact on bus arrival times is strongest on routes that share lanes with private vehicles (Carter, 2021).}",
+        "Khung câu y nguyên, chỉ thay ba chỗ. Có ghi nguồn vẫn không ổn."
+       ]
+      },
+      {
+       "kind": "good",
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "Paraphrase"
+        },
+        "{en|According to Carter (2021), heavy rain delays buses most where they have no lane of their own.}",
+        "Câu mới, ý giữ, có nguồn."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "viz",
+     "id": "viz-paraphrase-check",
+     "title": "Paraphrase check",
+     "goal": "Thấy câu “viết lại” còn dính gốc bao nhiêu.",
+     "layout": [
+      "ui",
+      "stage",
+      "ui2"
+     ],
+     "caption": "Dán câu gốc và câu của bạn. Đoạn gạch chân là chuỗi từ 4 từ liền trở lên giống hệt bản gốc. **Để ý:** thay vài từ thì chuỗi trùng vẫn dài. Đây là bài tập, không phải máy dò [[plagiarism|đạo văn]]: 0% trùng mà không ghi nguồn vẫn là đạo văn.",
+     "alt": "Mẫu Patchwriting: 13 trong 24 từ nằm trong một chuỗi trùng dài 13 từ, tức 54%. Mẫu Paraphrase: 0 trong 17 từ.",
+     "texts": {
+      "empty": "Dán hai câu để so.",
+      "none": "Không có chuỗi nào từ 4 từ trở lên trùng với bản gốc."
+     }
+    },
+    {
+     "type": "ol",
+     "items": [
+      "Đọc tới khi hiểu.",
+      "Che lại, chờ một phút.",
+      "Nói ý ấy bằng tiếng Việt.",
+      "Viết tiếng Anh, mở câu bằng chữ khác.",
+      "So với gốc: đúng ý chưa? Ghi nguồn."
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Try it",
+     "blocks": [
+      "Làm năm bước với một câu trong bài đang đọc, rồi dán hai bản vào hình trên."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "When to quote instead",
+     "blocks": [
+      "Trích nguyên văn khi chính cách nói là điều đáng bàn: định nghĩa, câu nổi tiếng. Bài kỹ thuật hiếm khi cần.",
+      "Thuật ngữ ({en|*gradient boosting*}) thì giữ, không đổi."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "citation",
+   "title": "Cite so the reader can check",
+   "toc": "Citations",
+   "blocks": [
+    "Ý, số, hình của người khác thì ghi nguồn. Kiến thức ai cũng biết thì không.",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Style",
+      "In the text",
+      "Common in"
+     ],
+     "rows": [
+      [
+       "tác giả–năm (APA)",
+       "{en|(Carter, 2021) · Carter (2021) reports…}",
+       "khoa học xã hội, giáo dục"
+      ],
+      [
+       "số (IEEE)",
+       "{en|\\[3\\] · as shown in \\[3\\]}",
+       "kỹ thuật, máy tính"
+      ]
+     ]
+    },
+    "Trường bắt kiểu nào thì theo kiểu ấy. Dùng phần mềm quản lý nguồn, nhưng vẫn soát tên và năm.",
+    {
+     "type": "ul",
+     "items": [
+      "✗ {en|(Carter, 2021) reports that…}",
+      "✓ {en|**Carter (2021)** reports that…}"
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": "Pitfall · \"Trích nguồn qua nguồn khác\"",
+     "blocks": [
+      "Chưa đọc bài gốc thì đừng trích như đã đọc. Tìm bài gốc, hoặc ghi {en|*(Lee, 2015, as cited in Carter, 2021)*}."
+     ]
+    },
+    {
+     "type": "exercise",
+     "title": "Try it",
+     "blocks": [
+      {
+       "type": "quiz",
+       "q": "Câu nào cần nguồn?",
+       "options": [
+        "Nước sôi ở 100 °C ở mực nước biển.",
+        "Mưa to làm xe buýt chậm thêm 40%.",
+        "Bài này dùng 12 tuyến xe."
+       ],
+       "correct": 1,
+       "explain": "Con số 40% là kết quả của ai đó, người đọc cần chỗ để kiểm. Nước sôi ở 100 °C ai cũng biết. 12 tuyến là việc bạn tự làm."
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Et al., and multiple sources",
+     "blocks": [
+      "{en|*et al.*} nghĩa là “và cộng sự”, động từ chia số nhiều: {en|Osei et al. (2022) **report**…}",
+      "APA 7: từ ba tác giả trở lên thì dùng {en|*et al.*} ngay lần đầu.",
+      "Nhiều nguồn trong một ngoặc ngăn bằng dấu chấm phẩy: {en|*(Lee & Park, 2019; Osei et al., 2022)*}."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "methods-results",
+   "title": "Methods and results: just say it",
+   "toc": "Methods and results",
+   "blocks": [
+    "Methods đủ để người khác làm lại. Results chỉ nói thấy gì.",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Methods answers",
+      "Example"
+     ],
+     "rows": [
+      [
+       "dữ liệu nào",
+       "{en|We collected 1.2 million trips from 12 routes.}"
+      ],
+      [
+       "xử lý ra sao",
+       "{en|Trips shorter than one minute were removed.}"
+      ],
+      [
+       "so với gì, đo bằng gì",
+       "{en|We compared the models using the mean absolute error.}"
+      ],
+      [
+       "vì sao chọn vậy",
+       "{en|We chose this metric because it is easy to interpret.}"
+      ]
+     ]
+    },
+    "Trong Results, mỗi đoạn trả lời một câu hỏi nghiên cứu. Kết quả trước, số trong ngoặc.",
+    {
+     "type": "ul",
+     "items": [
+      "✓ {en|The model was more accurate than the baseline (3.0 vs. 4.0 minutes).}",
+      "✗ {en|Surprisingly, the great model beat the terrible baseline.}"
+     ]
+    },
+    "Khen chê để dành cho Discussion, và nói bằng số.",
+    {
+     "type": "exercise",
+     "title": "Try it",
+     "blocks": [
+      {
+       "type": "order",
+       "q": "Xếp các bước Methods.",
+       "from": "Làm trước",
+       "to": "Làm sau",
+       "items": [
+        "{en|We collected GPS records from 12 routes.}",
+        "{en|We removed trips with missing data.}",
+        "{en|We split the remaining trips by date into training and test sets.}",
+        "{en|We trained the model on the training set.}",
+        "{en|We measured the error on the test set.}"
+       ],
+       "explain": "Phải chia dữ liệu trước khi huấn luyện, để phần kiểm tra là thứ mô hình chưa thấy."
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "Reporting a statistical test",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "{en|The difference was statistically significant (p = .03).}",
+        "{en|We found no significant difference between day and night (p = .41).}"
+       ]
+      },
+      "Không có ý nghĩa thống kê **không** phải là bằng chứng hai bên bằng nhau.",
+      "Viết {en|*p < .001*}, không viết {en|*p = .000*}. Số minh hoạ."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "discussion",
+   "title": "Say what it means, and where it stops",
+   "toc": "Discussion",
+   "blocks": [
+    "Trả lời câu hỏi ở mở bài, giải thích, so với bài khác, rồi nói giới hạn.",
+    {
+     "type": "flow",
+     "arrows": true,
+     "numbered": true,
+     "items": [
+      {
+       "title": "Answer",
+       "text": "{en|Weather and traffic data improved the predictions.}"
+      },
+      {
+       "title": "Explain",
+       "text": "{en|One possible reason is that rain slows cars and buses together.}"
+      },
+      {
+       "title": "Compare",
+       "text": "{en|This is consistent with Carter (2021).}"
+      },
+      {
+       "title": "Limit",
+       "text": "{en|Our data come from one city.}"
+      }
+     ]
+    },
+    "Viết giới hạn cho có ích: nói luôn nó ảnh hưởng tới điều gì.",
+    {
+     "type": "ul",
+     "items": [
+      "✗ {en|This study has many limitations.}",
+      "✓ {en|Our data come from one city, so the results may not apply to small towns.}"
+     ]
+    },
+    {
+     "type": "exercise",
+     "title": "Try it",
+     "blocks": [
+      {
+       "type": "cloze",
+       "q": "Điền cho đúng mức [[hedging|chừng mực]].",
+       "lang": "en",
+       "text": "These results {{suggest}} that weather data are useful. However, the study {{is limited to}} one city. Future work {{should}} test other cities.",
+       "bank": true,
+       "extra": [
+        "prove",
+        "must"
+       ],
+       "explain": "Một thành phố không đủ để nói {en|*prove*}. {en|*should*} là lời khuyên, {en|*must*} là bắt buộc nên quá mạnh."
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Conclusion and future work",
+     "blocks": [
+      "Kết luận trả lời câu hỏi, không thêm số mới. Hướng làm tiếp phải cụ thể.",
+      {
+       "type": "ul",
+       "items": [
+        "✗ {en|More research is needed.}",
+        "✓ {en|Future work should test whether wind data help on coastal routes.}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "abstract",
+   "title": "Write the abstract last",
+   "toc": "Abstract",
+   "blocks": [
+    "Mỗi phần của bài góp một hai câu vào [[abstract|abstract]], theo đúng thứ tự.",
+    {
+     "type": "order",
+     "q": "Xếp thành abstract.",
+     "from": "Câu đầu",
+     "to": "Câu cuối",
+     "items": [
+      [
+       "{en|City bus passengers rely on accurate arrival times.}",
+       "Why"
+      ],
+      [
+       "{en|However, most timetables ignore the weather.}",
+       "Gap"
+      ],
+      [
+       "{en|We trained a model on 1.2 million trips from 12 routes.}",
+       "How"
+      ],
+      [
+       "{en|It reduced the mean absolute error from 4.0 to 3.0 minutes.}",
+       "Found"
+      ],
+      [
+       "{en|These results suggest that operators could give passengers better information.}",
+       "So what"
+      ]
+     ],
+     "explain": "{en|*It*} phải đứng sau câu có {en|*a model*}. {en|*These results*} phải đứng sau câu có kết quả."
+    },
+    "Soát bằng ba câu hỏi:",
+    {
+     "type": "ul",
+     "items": [
+      "Đọc riêng có hiểu không? Thường không trích nguồn, không “xem Hình 1”.",
+      "Có ít nhất một con số ở kết quả?",
+      "Câu cuối có rộng hơn dữ liệu không?"
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Try it",
+     "blocks": [
+      "Viết abstract 6 câu cho đồ án gần nhất. Đếm: có đủ {en|*Why, How, Found, So what*} chưa?"
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "A full sample abstract",
+     "blocks": [
+      "{en|City bus passengers rely on accurate arrival times. However, most timetables ignore the weather. We ask whether weather and traffic data improve delay predictions. We trained a gradient boosting model on 1.2 million trips from 12 routes over 18 months and compared it with a historical-average baseline. The model reduced the mean absolute error from 4.0 to 3.0 minutes, a 25% reduction. The gain was smaller in heavy rain. These results suggest that operators could give passengers better information using data they already collect.}",
+      "Bài báo mẫu, số minh hoạ."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Titles that work",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "✗ {en|A study on buses}",
+        "✓ {en|Predicting City Bus Delays from Weather and Traffic Data}"
+       ]
+      },
+      "Nêu việc, đối tượng, dữ liệu. Bỏ {en|*A study of*}, {en|*An investigation into*}."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "ai-use",
+   "title": "Use AI as an editor, not a writer",
+   "toc": "AI tools",
+   "blocks": [
+    "Để AI chỉ lỗi; ý và câu là của bạn.",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Good use ✓",
+      "Bad use ✗"
+     ],
+     "rows": [
+      [
+       "chỉ lỗi ngữ pháp, giải thích ngắn",
+       "viết cả đoạn tổng quan"
+      ],
+      [
+       "hỏi “câu này có thể hiểu mấy cách”",
+       "tìm nguồn mà không mở nguồn ra đọc"
+      ],
+      [
+       "hỏi phản biện luận điểm",
+       "dán dữ liệu chưa công bố, thông tin người khác"
+      ]
+     ]
+    },
+    "Hỏi quy định của trường và tạp chí trước. Dùng tới đâu thì khai tới đó.",
+    {
+     "type": "code",
+     "lang": "text",
+     "text": "Correct only grammar and word choice in the text below.\nKeep my wording where it is already correct.\nShow each change as: original -> fix, with a reason under 10 words.\nDo not rewrite the paragraph."
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Try it",
+     "blocks": [
+      "Viết một đoạn 100 từ, tự soát trước, rồi mới chạy prompt. Chép ba lỗi lặp vào danh sách của bạn."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Why AI prose stands out",
+     "blocks": [
+      "Một nghiên cứu trên hơn 15 triệu abstract y sinh ước tính ít nhất 13.5% abstract năm 2024 đã qua mô hình ngôn ngữ. Cách đo: số lần các từ kiểu cách tăng vọt.",
+      "Câu hoa mỹ không làm bài mạnh hơn. Nguồn: [Kobak et al., 2024](https://arxiv.org/abs/2406.07016)."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "quiz",
+   "title": "Self-check",
+   "toc": "Self-check",
+   "blocks": [
+    {
+     "type": "quiz",
+     "q": "1. Câu gốc: “{en|Most passengers check arrival times on their phones.}” Câu nào là [[patchwriting|patchwriting]]?",
+     "options": [
+      "{en|Most travelers check arrival times on their mobiles.}",
+      "{en|Phones are now the main source of arrival information (Osei et al., 2022).}",
+      "{en|“Most passengers check arrival times on their phones” (Osei et al., 2022, p. 4).}"
+     ],
+     "correct": 0,
+     "explain": "Câu đầu giữ nguyên khung, chỉ đổi hai từ, lại không ghi nguồn. Câu hai là câu mới, có nguồn. Câu ba là trích nguyên văn đúng cách."
+    },
+    {
+     "type": "quiz",
+     "q": "2. {en|*However, few studies have examined night buses*} là nước đi nào?",
+     "options": [
+      "Territory",
+      "Gap",
+      "Your study"
+     ],
+     "correct": 1,
+     "explain": "{en|*However, few studies*} báo chỗ còn trống. Territory kể điều đã biết; Your study nói bài này làm gì."
+    },
+    {
+     "type": "quiz",
+     "q": "3. Viết phần nào cuối cùng?",
+     "options": [
+      "Methods",
+      "Results",
+      "Abstract"
+     ],
+     "correct": 2,
+     "explain": "Abstract tóm cả bài nên phải có bài trước. Methods và Results viết sớm vì chỉ cần kể việc đã làm và điều đã thấy."
+    },
+    {
+     "type": "quiz",
+     "q": "4. Câu nào đúng?",
+     "options": [
+      "{en|(Carter, 2021) argues that…}",
+      "{en|Carter (2021) argues that…}",
+      "{en|According to Carter (2021) argues that…}"
+     ],
+     "correct": 1,
+     "explain": "Tên tác giả là chủ ngữ nên đứng ngoài ngoặc. Đã có {en|*According to*} thì không thêm {en|*argues*}."
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "connections",
+   "title": "Connections",
+   "toc": "Connections",
+   "blocks": [
+    {
+     "type": "flow",
+     "arrows": true,
+     "numbered": false,
+     "items": [
+      {
+       "title": "Previous",
+       "text": "[06 Clear paragraphs](06-clear-paragraphs.html): viết một đoạn có mạch, gọn."
+      },
+      {
+       "title": "This chapter",
+       "on": true,
+       "text": "Ghép các đoạn thành bài, dùng nguồn mà không chép."
+      },
+      {
+       "title": "Next",
+       "text": "[08 Email, talks and listening](08-email-talks-listening.html): nói về bài ấy với người thật."
+      },
+      {
+       "title": "Later",
+       "text": "[Study plan: 30 days](../plan.html#sprint): biến chương này thành việc mỗi ngày."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

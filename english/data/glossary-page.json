@@ -1,0 +1,12 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Reference",
+      "title": "Glossary",
+      "lead": "Mọi thuật ngữ của khoá. Trong bài, chữ có gạch chấm là thuật ngữ: rê chuột hoặc chạm để xem nghĩa ngắn."
+    },
+    {"type": "mount", "name": "glossary-list", "variant": "page"}
+  ]
+}

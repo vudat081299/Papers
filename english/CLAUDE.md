@@ -1,0 +1,31 @@
+# `english/` — luật riêng của khoá
+
+Giao diện, ngôn ngữ, nội dung: `../common/ui/CLAUDE.md`. Git, tài liệu: `../CLAUDE.md`.
+
+## Người học
+
+- Người Việt học cao học, tự học. Mục tiêu số một: đọc bài báo và viết học thuật.
+- Phần hiện ra đọc được ở mức A2–B1; phần cho B2 trở lên nằm trong khối gập.
+
+## Khuôn một mục
+
+- Một câu ý chính, một hình hoặc bảng nhỏ, ví dụ đúng / sai, một việc luyện ngay (`callout` "Try it"), rồi khối gập.
+- Phần hiện ra tối đa khoảng 250 từ một mục; bảng hiện ra tối đa 7 hàng.
+- Câu sai có dấu ✗, câu đúng có ✓; không chỉ dùng màu.
+- Câu tiếng Anh trong thân bài bọc `{en|…}`. Chính tả kiểu Mỹ. Phiên âm giọng Mỹ, có ː và ˈ.
+
+## Bài báo mẫu
+
+- Ví dụ học thuật lấy từ một nghiên cứu giả về xe buýt trễ, bảng số ở `index.html#running-paper`. Đừng đổi số ở một trang riêng lẻ.
+- Lần đầu mỗi chương nhắc tới nó thì ghi số minh hoạ, nguồn giả.
+- Câu ví dụ tự viết, không chép từ sách có bản quyền.
+
+## Sentence bank
+
+- Đừng sửa chữ trong `content/sentences.md` khi không cần: tiến độ của người dùng băm theo chữ của câu.
+- Từ và ngữ pháp của câu ở `content/sentence-notes.txt`. Sửa xong chạy `tools/build-sentences.py`, không sửa tay `data/sentences.json`.
+- Không đổi khoá `localStorage`: `translation-drill`, `translation-drill:deck`, `english-sentences-learned`, `english-sprint-log`.
+
+## Địa chỉ cũ
+
+- `vudat081299.github.io/pages/english-from-the-ground-up.html` và `/translation-drill/` chuyển hướng về đây theo `id`. Đổi hoặc bỏ `id` của một mục thì sửa bảng ở file ấy.

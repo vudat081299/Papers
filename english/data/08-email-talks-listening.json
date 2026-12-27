@@ -1,0 +1,1770 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Chapter 08",
+    "Email and speech"
+   ],
+   "title": "Email, talks and listening",
+   "vi": "Email, trình bày, nghe nói",
+   "lead": "Viết email cho giảng viên thế nào để được trả lời? Nói 10 phút trước lớp mà không đọc slide? Nghe seminar mà không lạc?",
+   "meta": {
+    "readtime": true
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Nói rõ việc cần, chọn đúng mức trang trọng, và đọc đủ âm cuối.",
+   "items": [
+    "Email: một câu bối cảnh, một câu yêu cầu, một hạn.",
+    "Nói: báo trước đang ở đâu, chậm lại ở con số.",
+    "Nghe kém thường do tai chưa quen âm nối, không phải do thiếu từ."
+   ]
+  },
+  {
+   "type": "mount",
+   "name": "index",
+   "label": "Sections by part",
+   "attrs": {
+    "style": "--k-index-reserve: 230px; --k-index-reserve-narrow: 460px"
+   }
+  },
+  {
+   "type": "part",
+   "id": "part-write",
+   "title": "Write and speak to people",
+   "desc": "Email, họp, trình bày, trả lời câu hỏi.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "register",
+     "title": "Three levels of formality",
+     "toc": "Register",
+     "blocks": [
+      "[[register|Mức trang trọng]] nằm ở bốn thứ: viết tắt, cụm động từ, độ gián tiếp, độ dài.",
+      {
+       "type": "tabs",
+       "tabs": [
+        {
+         "label": "Ask for feedback",
+         "blocks": [
+          {
+           "type": "defs",
+           "items": [
+            [
+             "Casual",
+             "{en|Can you take a look at my draft?}"
+            ],
+            [
+             "Neutral",
+             "{en|Could you read my draft when you have time?}"
+            ],
+            [
+             "Formal",
+             "{en|I would be grateful if you could comment on the attached draft.}"
+            ]
+           ]
+          },
+          "{en|*can → could → would be grateful if*}: càng lùi thì càng nhẹ."
+         ]
+        },
+        {
+         "label": "Ask for more time",
+         "blocks": [
+          {
+           "type": "defs",
+           "items": [
+            [
+             "Casual",
+             "{en|Any chance I could get a few more days?}"
+            ],
+            [
+             "Neutral",
+             "{en|Could I submit the report on Friday instead?}"
+            ],
+            [
+             "Formal",
+             "{en|I would like to request an extension until Friday, March 14.}"
+            ]
+           ]
+          },
+          "Mức trang trọng nêu ngày cụ thể."
+         ]
+        },
+        {
+         "label": "Report a problem",
+         "blocks": [
+          {
+           "type": "defs",
+           "items": [
+            [
+             "Casual",
+             "{en|Heads up, the data's broken.}"
+            ],
+            [
+             "Neutral",
+             "{en|I found a problem in the data.}"
+            ],
+            [
+             "Formal",
+             "{en|I am writing to report an error in the dataset we submitted.}"
+            ]
+           ]
+          },
+          "Mức trang trọng mở bằng mục đích: {en|*I am writing to…*}"
+         ]
+        },
+        {
+         "label": "Disagree",
+         "blocks": [
+          {
+           "type": "defs",
+           "items": [
+            [
+             "Casual",
+             "{en|I don't buy that.}"
+            ],
+            [
+             "Neutral",
+             "{en|I'm not sure the data support that.}"
+            ],
+            [
+             "Formal",
+             "{en|I have some reservations about this conclusion.}"
+            ]
+           ]
+          },
+          "Từ mức giữa trở lên, câu nói về dữ liệu, không nói về người."
+         ]
+        }
+       ]
+      },
+      "Với giảng viên, đồng nghiệp: dùng mức giữa. Trang trọng quá nghe xa cách.",
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Try it",
+       "blocks": [
+        "Viết lại tin nhắn gần nhất của bạn cho giảng viên ở mức giữa."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "politeness",
+     "title": "Polite means indirect",
+     "toc": "Politeness",
+     "blocks": [
+      "Tiếng Việt lịch sự bằng {q|ạ, thưa}. Tiếng Anh lịch sự bằng cách hỏi gián tiếp. Bảng đi từ thẳng tới gián tiếp:",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "",
+        "Say",
+        "Use it with"
+       ],
+       "rows": [
+        [
+         "1",
+         "{en|Send me the file.}",
+         "chỉ khi rất thân"
+        ],
+        [
+         "2",
+         "{en|Can you send me the file?}",
+         "bạn cùng nhóm"
+        ],
+        {
+         "hl": true,
+         "cells": [
+          "3",
+          "{en|Could you send me the file?}",
+          "an toàn cho hầu hết"
+         ]
+        },
+        [
+         "4",
+         "{en|Would you mind sending me the file?}",
+         "nhờ việc phiền"
+        ],
+        [
+         "5",
+         "{en|I was wondering if you could send me the file.}",
+         "việc lớn, người chưa quen"
+        ]
+       ]
+      },
+      {
+       "type": "ul",
+       "items": [
+        "✗ {en|Please help me check my thesis soon.}",
+        "✓ {en|Could you please comment on Chapter 2 by Friday?}"
+       ]
+      },
+      "{en|*Please*} + mệnh lệnh vẫn là mệnh lệnh.",
+      {
+       "type": "exercise",
+       "title": "Try it",
+       "blocks": [
+        {
+         "type": "order",
+         "q": "Xếp từ thẳng tới gián tiếp.",
+         "from": "Thẳng nhất",
+         "to": "Gián tiếp nhất",
+         "items": [
+          "{en|Can you check my slides?}",
+          "{en|Could you check my slides?}",
+          "{en|Would you mind checking my slides?}",
+          "{en|I was wondering if you could check my slides.}"
+         ],
+         "explain": "{en|*can*} thẳng nhất. Mỗi bậc thêm một lớp: lùi về quá khứ, hỏi có phiền không, rồi chỉ kể là mình đang tự hỏi."
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Soften a disagreement",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Move",
+          "Phrase",
+          "In a seminar"
+         ],
+         "rows": [
+          [
+           "Giảm mức độ",
+           "{en|a bit, slightly, somewhat}",
+           "{en|The sample is a bit small.}"
+          ],
+          [
+           "Giảm mức chắc chắn",
+           "{en|I think, it seems, might}",
+           "{en|I think there might be a problem with the baseline.}"
+          ],
+          [
+           "Nhận mình có thể sai",
+           "{en|I may be missing something, but…}",
+           "{en|I may be missing something, but why is June excluded?}"
+          ],
+          [
+           "Ghi nhận trước",
+           "{en|That's a fair point, but… · I see it slightly differently.}",
+           "{en|That's a fair point, but the gain is small in heavy rain.}"
+          ],
+          ["Từ chối nhẹ", "{en|I'm afraid… · Unfortunately, …}", "{en|I'm afraid I can't share the raw data.}"]
+         ]
+        },
+        "Việc nghiêm trọng thì nói thẳng: {en|There is an error in the analysis. We need to correct it.}"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "supervisor-email",
+     "title": "Email a lecturer",
+     "toc": "Email a lecturer",
+     "blocks": [
+      "Người bận chỉ cần biết: bạn là ai, cần gì, trước khi nào.",
+      {
+       "type": "data-figure",
+       "name": "lang-annotated",
+       "label": "Annotated text",
+       "title": "An email that gets an answer",
+       "data": {
+        "lang": "en",
+        "every": 0,
+        "lines": [
+         "Subject: [Question about the methods section of my thesis](1)",
+         "",
+         "Dear Dr. Carter,",
+         "",
+         "[I am a master's student in your Data Mining course. I am writing the methods section of my thesis on bus delays.](2)",
+         "",
+         "[Could you tell me whether a historical average is a suitable baseline? If possible, I would like to know by Friday, as the draft is due next week.](3)",
+         "",
+         "[Thank you for your time.](4)",
+         "",
+         "[Best regards,](4)",
+         "[An Tran](4)"
+        ],
+        "notes": [
+         {
+          "kind": "Subject",
+          "text": "Nói chủ đề, không viết “Hello” hay “Urgent”."
+         },
+         {
+          "kind": "Context",
+          "text": "Bạn là ai, việc gì, một hai câu."
+         },
+         {
+          "kind": "Request",
+          "text": "Một câu hỏi rõ, một hạn, có lý do."
+         },
+         {
+          "kind": "Close",
+          "text": "Cảm ơn, tên đầy đủ."
+         }
+        ]
+       },
+       "caption": "Bấm một phần để xem nó làm việc gì. Nhân vật giả."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "✗ {en|Dear teacher,} · {en|Dear Dr. Emily,}",
+        "✓ {en|Dear Dr. Carter,} · {en|Dear Professor Lee,}"
+       ]
+      },
+      "Sau {en|*Dr.*} hoặc {en|*Professor*} là họ, không phải tên. Không chắc học vị thì xem trang của khoa.",
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Try it",
+       "blocks": [
+        "Viết email 5 câu xin hẹn 15 phút. Đọc riêng dòng tiêu đề: có biết việc gì không?"
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Three more templates",
+       "blocks": [
+        {
+         "type": "defs",
+         "items": [
+          [
+           "Ask for a meeting",
+           "{en|Could we meet for 15 minutes next week to discuss my results? I am free on Tuesday and Thursday afternoons.}"
+          ],
+          [
+           "Follow up",
+           "{en|I am following up on my email of March 3 about the baseline. I would appreciate your advice when you have time.}"
+          ],
+          [
+           "Reply to feedback",
+           "{en|Thank you for your comments. I have shortened the introduction and added a table of the datasets. I was not sure about your comment on page 12: did you mean the training set?}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Answer reviewers",
+       "blocks": [
+        "Mỗi góp ý: cảm ơn ngắn, nói đã sửa gì, ở đâu.",
+        {
+         "type": "ul",
+         "items": [
+          "Đồng ý: {en|We agree and have added this comparison (Section 4.2).}",
+          "Không đồng ý thì nêu lý do: {en|We kept this metric because it is easier to interpret.}"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "presentation",
+     "title": "Ten minutes, one message",
+     "toc": "Presentations",
+     "blocks": [
+      "Báo trước, nói, nhắc lại. Người nghe không lật lại được như người đọc.",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "sheet": true,
+       "head": [
+        "Moment",
+        "Say"
+       ],
+       "rows": [
+        [
+         "mở",
+         "{en|Today I'll show you how weather and traffic data can improve bus predictions.}"
+        ],
+        [
+         "dàn ý",
+         "{en|I'll start with the problem, then the method, and finish with two results.}"
+        ],
+        [
+         "chuyển",
+         "{en|Let's move on to the results.}"
+        ],
+        [
+         "chỉ hình",
+         "{en|This chart shows the error. The lower, the better.}"
+        ],
+        [
+         "nhấn",
+         "{en|The key point is this: the error fell by a quarter.}"
+        ],
+        [
+         "kết",
+         "{en|To sum up, these data help, but less in heavy rain. Thank you. I'm happy to take questions.}"
+        ]
+       ]
+      },
+      "Một slide một ý. Tiêu đề slide là một câu:",
+      {
+       "type": "ul",
+       "items": [
+        "✗ {en|Results}",
+        "✓ {en|Weather and traffic data cut the error by 25%}"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Try it",
+       "blocks": [
+        "Quay điện thoại, nói 2 phút về đồ án, chỉ nhìn ba từ khoá. Xem lại, đếm chỗ khựng."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Say numbers and symbols",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Written",
+          "Say"
+         ],
+         "rows": [
+          [
+           "3.5",
+           "{en|three point five}"
+          ],
+          [
+           "1,200,000",
+           "{en|one point two million}"
+          ],
+          [
+           "25%",
+           "{en|twenty-five percent}"
+          ],
+          [
+           "$p < .05$",
+           "{en|p is less than point zero five}"
+          ],
+          [
+           "$x^2$",
+           "{en|x squared}"
+          ],
+          [
+           "$n/2$",
+           "{en|n over two}"
+          ],
+          [
+           "2024",
+           "{en|twenty twenty-four}"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "questions",
+     "title": "Buy time, then answer",
+     "toc": "Questions",
+     "blocks": [
+      "Chưa hiểu thì hỏi lại. Chưa biết thì nói chưa biết.",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "You need to",
+        "Say"
+       ],
+       "rows": [
+        [
+         "nghe lại",
+         "{en|Sorry, could you repeat the question?}"
+        ],
+        [
+         "kiểm tra hiểu",
+         "{en|Do you mean the training data or the test data?}"
+        ],
+        [
+         "mua thời gian",
+         "{en|That's a good question. Let me think for a moment.}"
+        ],
+        [
+         "trả lời gọn",
+         "{en|In short, yes. We compared both models on the same routes.}"
+        ],
+        [
+         "nói chưa biết",
+         "{en|We haven't tested that yet, but I would expect a smaller gain.}"
+        ],
+        [
+         "hẹn sau",
+         "{en|Could we discuss this after the session?}"
+        ]
+       ]
+      },
+      {
+       "type": "ul",
+       "items": [
+        "✗ Im lặng, hoặc {en|*I don't know*} rồi dừng.",
+        "✓ {en|I'm not sure, but one possible reason is the small sample.}"
+       ]
+      },
+      {
+       "type": "exercise",
+       "title": "Try it",
+       "blocks": [
+        {
+         "type": "match",
+         "q": "Ghép tình huống với câu nên nói.",
+         "pairs": [
+          [
+           "Nghe không ra câu hỏi",
+           "{en|Sorry, could you repeat the question?}"
+          ],
+          [
+           "Câu hỏi có hai cách hiểu",
+           "{en|Do you mean the training data or the test data?}"
+          ],
+          [
+           "Cần vài giây để nghĩ",
+           "{en|Let me think for a moment.}"
+          ],
+          [
+           "Chưa làm phần ấy",
+           "{en|We haven't tested that yet.}"
+          ]
+         ],
+         "explain": "Hỏi lại và xin vài giây là chuyện thường. Im lặng mới làm người hỏi khó xử."
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Join a seminar discussion",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Xin nói: {en|Can I add something?}",
+          "Nối ý: {en|*Building on that point, …*}",
+          "Hỏi một chỗ: {en|I'd like to ask about the baseline.}",
+          "Hỏi lý do: {en|Why did you choose this metric?}"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "workplace",
+     "title": "English for meetings and small talk",
+     "toc": "Meetings",
+     "blocks": [
+      "Họp nhóm lặp lại vài câu. Thuộc khung, thay phần ruột.",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Báo tiến độ",
+         "{en|Yesterday I cleaned the data. Today I'm training the model. I'm stuck on the missing values.}"
+        ],
+        [
+         "Chốt việc",
+         "{en|So we agreed that An will write the methods section by Friday.}"
+        ],
+        [
+         "Hoãn chủ đề",
+         "{en|Can we come back to this later?}"
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Try it",
+       "blocks": [
+        "Viết cập nhật tiến độ ba câu cho nhóm: xong gì, đang làm gì, kẹt gì."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Phrases for meetings",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "You want to",
+          "Say"
+         ],
+         "rows": [
+          [
+           "Xin nói",
+           "{en|Can I jump in here? · Sorry, can I add something?}"
+          ],
+          [
+           "Nghe không rõ",
+           "{en|Sorry, could you say that again? · I didn't quite catch that.}"
+          ],
+          [
+           "Kiểm tra hiểu",
+           "{en|Just to make sure I've got this right: you're saying that…?}"
+          ],
+          [
+           "Hoãn chủ đề",
+           "{en|Can we park that for now? · Can we come back to that later?}"
+          ],
+          [
+           "Chốt việc",
+           "{en|So who's taking this on? · I'll follow up by Thursday.}"
+          ],
+          [
+           "Tóm tắt",
+           "{en|To recap where we are… · So the three things we agreed on are…}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Comments on code and drafts",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "You want to",
+          "Say"
+         ],
+         "rows": [
+          [
+           "Góp ý nhỏ",
+           "{en|Minor point: could we rename this column?}"
+          ],
+          [
+           "Chỉ ra lỗi",
+           "{en|I think there's a problem here when the list is empty. What happens then?}"
+          ],
+          [
+           "Hỏi thay vì phán",
+           "{en|Have you considered a simpler model? · What's the reasoning behind this threshold?}"
+          ],
+          [
+           "Nhận mình có thể sai",
+           "{en|I might be missing something, but why do we need both tables?}"
+          ]
+         ]
+        },
+        "Lời chê thường được gói thành câu hỏi hoặc gợi ý. Viết thẳng {en|*This is wrong*} nghe rất gắt."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Small talk",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**An toàn:** thời tiết, cuối tuần, đi lại, đồ ăn, phim, thể thao, du lịch.",
+          "**Tránh với người mới quen:** tuổi, lương, hôn nhân, con cái, ngoại hình, tôn giáo, chính trị."
+         ]
+        },
+        "Người Việt hỏi tuổi để biết cách xưng hô. Tiếng Anh không cần xưng hô theo tuổi, nên câu ấy thành tò mò chuyện riêng.",
+        "{en|How was your weekend?} · {en|Pretty good, thanks. How about you?}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-sound",
+   "title": "Sound, listening, speaking",
+   "desc": "Âm cuối, chỗ nhấn, nhịp, rồi luyện tai và miệng.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "inventory",
+     "title": "Say the ends of words",
+     "toc": "Endings and sounds",
+     "blocks": [
+      "Mất âm cuối là mất ngữ pháp: {en|*worked*} thành {en|*work*}.",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Ending",
+        "After",
+        "Examples"
+       ],
+       "rows": [
+        [
+         "-s → {.k-nb|/s/}",
+         "âm không rung: p, t, k, f",
+         "{en|results, graphs}"
+        ],
+        [
+         "-s → {.k-nb|/z/}",
+         "âm rung, nguyên âm",
+         "{en|models, trees, values}"
+        ],
+        [
+         "-s → {.k-nb|/ɪz/}",
+         "/s z ʃ tʃ dʒ/",
+         "{en|classes, indexes, changes}"
+        ],
+        [
+         "-ed → {.k-nb|/t/}",
+         "âm không rung",
+         "{en|worked, reduced, based}"
+        ],
+        [
+         "-ed → {.k-nb|/d/}",
+         "âm rung, nguyên âm",
+         "{en|trained, compared, showed}"
+        ],
+        [
+         "-ed → {.k-nb|/ɪd/}",
+         "/t d/",
+         "{en|tested, collected, added}"
+        ]
+       ]
+      },
+      "Đặt tay lên cổ: thấy rung là âm hữu thanh. Đuôi bắt chước âm đứng trước nó.",
+      {
+       "type": "exercise",
+       "title": "Try it",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "Đuôi của {en|*increased*} đọc là",
+         "options": [
+          "{.k-nb|/t/}",
+          "{.k-nb|/d/}",
+          "{.k-nb|/ɪd/}"
+         ],
+         "correct": 0,
+         "explain": "Âm trước là {.k-nb|/s/}, không rung, nên đuôi là {.k-nb|/t/}."
+        },
+        {
+         "type": "quiz",
+         "q": "Đuôi của {en|*predicted*} đọc là",
+         "options": [
+          "{.k-nb|/t/}",
+          "{.k-nb|/d/}",
+          "{.k-nb|/ɪd/}"
+         ],
+         "correct": 2,
+         "explain": "Âm trước là {.k-nb|/t/}. Phải thêm một âm tiết mới nghe ra đuôi."
+        },
+        {
+         "type": "quiz",
+         "q": "Đuôi của {en|*observed*} đọc là",
+         "options": [
+          "{.k-nb|/t/}",
+          "{.k-nb|/d/}",
+          "{.k-nb|/ɪd/}"
+         ],
+         "correct": 1,
+         "explain": "Âm trước là {.k-nb|/v/}, có rung, nên đuôi là {.k-nb|/d/}."
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Six sounds to fix first",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Sound",
+          "Examples",
+          "What to do"
+         ],
+         "rows": [
+          [
+           "{.k-nb|/θ/}",
+           "{en|think, method}",
+           "Tiếng Việt không có. Đặt đầu lưỡi giữa hai hàm răng rồi thổi, đừng đọc thành {.k-nb|/t/}."
+          ],
+          [
+           "{.k-nb|/iː/} – {.k-nb|/ɪ/}",
+           "{en|feel – fill}",
+           "{.k-nb|/ɪ/} mở và lỏng hơn, nằm giữa “i” và “ê”."
+          ],
+          [
+           "{.k-nb|/æ/} – {.k-nb|/e/}",
+           "{en|bad – bed}",
+           "{.k-nb|/æ/} há miệng rộng, gần “a”; {.k-nb|/e/} hẹp hơn, gần “e”."
+          ],
+          [
+           "{.k-nb|/l/} cuối từ",
+           "{en|model, small}",
+           "Tiếng Việt không có. Đầu lưỡi chạm sau răng trên, đừng nuốt."
+          ],
+          [
+           "{.k-nb|/s/} cuối từ",
+           "{en|nice, class}",
+           "Kéo hơi thêm một chút cho người nghe kịp thấy."
+          ],
+          ["Cụm phụ âm", "{en|strong, texts, asks}", "Đừng chèn “ơ” vào giữa, đừng bỏ âm nào. Tập dần: {en|*ask → asks → asks me*}."]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "The full sound chart",
+       "blocks": [
+        "Phụ âm:",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Group",
+          "Sounds",
+          "Watch out"
+         ],
+         "rows": [
+          [
+           "Tắc",
+           "{en|{.k-nb|/p/} pen · {.k-nb|/b/} bad · {.k-nb|/t/} tea · {.k-nb|/d/} did · {.k-nb|/k/} cat · {.k-nb|/g/} get}",
+           "Đầu từ, /p t k/ bật hơi: {en|*tea*} gần “thi” hơn “ti”. Cuối từ, nguyên âm trước âm rung kéo dài hơn: {en|*bad*} dài hơn {en|*bat*}."
+          ],
+          [
+           "Xát",
+           "{en|{.k-nb|/f/} fall · {.k-nb|/v/} van · {.k-nb|/θ/} think · {.k-nb|/ð/} this · {.k-nb|/s/} see · {.k-nb|/z/} zoo · {.k-nb|/ʃ/} she · {.k-nb|/ʒ/} measure · {.k-nb|/h/} how}",
+           "{.k-nb|/z/} cuối từ hay bị mất: {en|*is, was, does*}."
+          ],
+          [
+           "Tắc-xát",
+           "{en|{.k-nb|/tʃ/} church · {.k-nb|/dʒ/} judge}",
+           "{en|*cheap*}, {en|*sheep*}, {en|*jeep*} là ba từ khác nhau."
+          ],
+          [
+           "Mũi",
+           "{en|{.k-nb|/m/} man · {.k-nb|/n/} no · {.k-nb|/ŋ/} sing}",
+           "Tiếng Việt có sẵn cả ba."
+          ],
+          [
+           "Tiếp cận",
+           "{en|{.k-nb|/l/} leg · {.k-nb|/r/} red · {.k-nb|/w/} wet · {.k-nb|/j/} yes}",
+           "{.k-nb|/r/}: lưỡi cong lên, không rung."
+          ]
+         ]
+        },
+        "Nguyên âm:",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Sounds",
+          "How they differ",
+          "Examples"
+         ],
+         "rows": [
+          [
+           "{.k-nb|/iː/} – {.k-nb|/ɪ/}",
+           "{.k-nb|/ɪ/} mở và lỏng hơn.",
+           "{en|sheep–ship · leave–live · seat–sit}"
+          ],
+          [
+           "{.k-nb|/æ/} – {.k-nb|/e/}",
+           "{.k-nb|/æ/} miệng rộng, {.k-nb|/e/} hẹp hơn.",
+           "{en|bad–bed · man–men · sad–said}"
+          ],
+          [
+           "{.k-nb|/ʌ/} – {.k-nb|/ɑː/} – {.k-nb|/æ/}",
+           "Ba âm, người Việt hay gộp thành một “a”.",
+           "{en|cup–cop–cap · cut–cot–cat}"
+          ],
+          [
+           "{.k-nb|/uː/} – {.k-nb|/ʊ/}",
+           "{.k-nb|/ʊ/} ngắn, lỏng, môi không tròn hẳn.",
+           "{en|pool–pull · fool–full}"
+          ],
+          [
+           "{.k-nb|/ɝː/}",
+           "Gần “ơ” kéo dài, giọng Mỹ cong lưỡi. {en|*work*}, {en|*word*} đọc bằng âm này.",
+           "{en|bird · work · learn · nurse}"
+          ],
+          [
+           "{.k-nb|/ə/} [[Schwa]]",
+           "Âm phổ biến nhất, chỉ ở âm tiết không nhấn.",
+           "{en|about · problem · support}"
+          ],
+          [
+           "Nguyên âm đôi",
+           "Trượt từ âm này sang âm kia.",
+           "{en|{.k-nb|/eɪ/} day · {.k-nb|/aɪ/} my · {.k-nb|/ɔɪ/} boy · {.k-nb|/oʊ/} go · {.k-nb|/aʊ/} now}"
+          ]
+         ]
+        },
+        "Bảng theo giọng Mỹ. Giọng Anh: {en|*cop, cot*} là {.k-nb|/ɒ/}, {en|*go*} là {.k-nb|/əʊ/}."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Spelling patterns",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Spelling",
+          "Rule",
+          "Examples"
+         ],
+         "rows": [
+          [
+           "e câm cuối từ",
+           "đổi nguyên âm đứng trước",
+           "{en|hat → hate · kit → kite · not → note}"
+          ],
+          [
+           "Phụ âm đôi",
+           "giữ nguyên âm trước ở dạng ngắn",
+           "{en|hoping / hopping · diner / dinner}"
+          ],
+          [
+           "c, g trước e, i, y",
+           "c đọc {.k-nb|/s/}, g thường đọc {.k-nb|/dʒ/}",
+           "{en|*city, cell · age, gym*}; ngoại lệ {en|*get, give*}"
+          ],
+          [
+           "ch",
+           "{.k-nb|/k/} trong nhiều từ gốc Hy Lạp",
+           "{en|technique, architecture, psychology}"
+          ],
+          [
+           "-tion, -ture",
+           "{.k-nb|/ʃən/}, {.k-nb|/tʃɚ/}",
+           "{en|correlation, nation · future, nature}"
+          ],
+          [
+           "-sion",
+           "{.k-nb|/ʒən/} sau nguyên âm, {.k-nb|/ʃən/} sau phụ âm",
+           "{en|decision · tension}"
+          ],
+          [
+           "Chữ câm",
+           "viết mà không đọc",
+           "{en|know, write, sign, debt, hour}"
+          ],
+          [
+           "-ough",
+           "không có luật, học từng từ",
+           "{en|though {.k-nb|/oʊ/} · through {.k-nb|/uː/} · tough {.k-nb|/ʌf/} · cough {.k-nb|/ɑːf/}}"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "stress",
+     "title": "Find the strong syllable",
+     "toc": "Word stress",
+     "blocks": [
+      "Đuôi từ cho biết [[word-stress|chỗ nhấn]]: **-tion, -ic, -ity** nhấn ngay trước đuôi.",
+      {
+       "type": "viz",
+       "id": "viz-word-stress",
+       "title": "Word stress trainer",
+       "goal": "Đoán được chỗ nhấn từ đuôi từ.",
+       "caption": "Bấm âm tiết bạn nghĩ được nhấn. **Để ý:** ba từ đầu cùng gốc mà nhấn ba chỗ.",
+       "alt": "ANalyze · aNAlysis · anaLYTical · hyPOTHesis · paRAMeter · sigNIFicant · correLAtion · methodOLogy · probaBILity · deVELopment · engiNEER · ALgorithm.",
+       "texts": {
+        "ask": "Âm tiết nào được đọc rõ nhất?",
+        "w1": "Động từ đuôi -yze ba âm tiết: nhấn đầu.",
+        "w2": "Cùng gốc với {en|*analyze*}, chỗ nhấn nhảy sang âm hai.",
+        "w3": "-ical kéo chỗ nhấn về ngay trước nó.",
+        "w4": "Nhấn âm hai, không phải âm đầu.",
+        "w5": "Đuôi -meter: nhấn ngay trước, như {en|*thermometer*}.",
+        "w6": "Nhấn âm hai, dù {en|*SIGnify*} cùng họ lại nhấn đầu.",
+        "w7": "-tion kéo chỗ nhấn về ngay trước nó.",
+        "w8": "-ology: nhấn chữ o đầu của đuôi.",
+        "w9": "-ity kéo chỗ nhấn về ngay trước nó.",
+        "w10": "-ment không đổi chỗ nhấn: {en|*deVELop*} thành {en|*deVELopment*}.",
+        "w11": "-eer tự mang chỗ nhấn.",
+        "w12": "Danh từ này nhấn đầu."
+       }
+      },
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Ending",
+        "Stress",
+        "Examples"
+       ],
+       "rows": [
+        [
+         "{en|‑tion, ‑ic, ‑ical, ‑ity, ‑ial}",
+         "âm tiết ngay trước đuôi",
+         "{en|correLAtion, staTIStical, probaBILity}"
+        ],
+        [
+         "{en|‑ment, ‑ness, ‑ly, ‑able}",
+         "thường giữ như từ gốc",
+         "{en|deVELopment, roBUSTness}"
+        ],
+        [
+         "{en|‑ee, ‑eer, ‑ese}",
+         "chính đuôi ấy",
+         "{en|engiNEER, employEE}"
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Try it",
+       "blocks": [
+        "Tra và ghi trọng âm 10 từ hay dùng nhất trong đề tài của bạn. Đọc to mỗi từ ba lần."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "More patterns",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Word",
+          "Pattern",
+          "Examples"
+         ],
+         "rows": [
+          [
+           "Hai âm tiết",
+           "danh từ, tính từ thường nhấn đầu; động từ hay nhấn sau",
+           "{en|DAta, USEful · reDUCE, preDICT}"
+          ],
+          [
+           "Cùng mặt chữ",
+           "danh từ nhấn đầu, động từ nhấn sau",
+           "{en|INcrease / inCREASE · REcord / reCORD}"
+          ],
+          [
+           "Danh từ ghép",
+           "nhấn từ đầu",
+           "{en|DAta set · DEADline · KEYboard}"
+          ]
+         ]
+        },
+        "Dùng để đoán, không để chắc: luật đầu đúng với khoảng 94% danh từ nhưng chỉ 69% động từ hai âm tiết (Kelly & Bock, 1988)."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "rhythm",
+     "title": "Small words shrink",
+     "toc": "Rhythm and linking",
+     "blocks": [
+      "Từ mang nghĩa đọc rõ, từ ngữ pháp bị nén. Bạn nghe hụt chính các từ bị nén.",
+      {
+       "type": "tokens",
+       "label": "DOGS EAT BONES",
+       "items": [
+        {
+         "text": "DOGS",
+         "state": "active"
+        },
+        {
+         "text": "EAT",
+         "state": "active"
+        },
+        {
+         "text": "BONES",
+         "state": "active"
+        }
+       ]
+      },
+      {
+       "type": "tokens",
+       "label": "the DOGS have EAT en the BONES",
+       "items": [
+        {
+         "text": "the",
+         "kind": "plain"
+        },
+        {
+         "text": "DOGS",
+         "state": "active"
+        },
+        {
+         "text": "have",
+         "kind": "plain"
+        },
+        {
+         "text": "EAT",
+         "state": "active"
+        },
+        {
+         "text": "en",
+         "kind": "plain"
+        },
+        {
+         "text": "the",
+         "kind": "plain"
+        },
+        {
+         "text": "BONES",
+         "state": "active"
+        }
+       ]
+      },
+      {
+       "type": "tokens",
+       "label": "the DOGS must have been EAT ing the BONES",
+       "items": [
+        {
+         "text": "the",
+         "kind": "plain"
+        },
+        {
+         "text": "DOGS",
+         "state": "active"
+        },
+        {
+         "text": "must",
+         "kind": "plain"
+        },
+        {
+         "text": "have",
+         "kind": "plain"
+        },
+        {
+         "text": "been",
+         "kind": "plain"
+        },
+        {
+         "text": "EAT",
+         "state": "active"
+        },
+        {
+         "text": "ing",
+         "kind": "plain"
+        },
+        {
+         "text": "the",
+         "kind": "plain"
+        },
+        {
+         "text": "BONES",
+         "state": "active"
+        }
+       ]
+      },
+      "3, 7 rồi 9 âm tiết, nhưng cả ba câu đều 3 nhịp. Đọc to, gõ tay ba nhịp: câu dài hơn nhưng không lâu gấp ba.",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Written",
+        "You hear"
+       ],
+       "rows": [
+        [
+         "{en|and}",
+         "{.k-nb|/ən/}"
+        ],
+        [
+         "{en|of}",
+         "{.k-nb|/əv/}"
+        ],
+        [
+         "{en|to}",
+         "{.k-nb|/tə/}"
+        ],
+        [
+         "{en|can}",
+         "{.k-nb|/kən/}"
+        ],
+        [
+         "{en|for}",
+         "{.k-nb|/fɚ/}"
+        ]
+       ]
+      },
+      "{en|*can*} nén thành {.k-nb|/kən/}, còn {en|*can't*} rõ {.k-nb|/kænt/}. Nghe nguyên âm, đừng chờ chữ t.",
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Try it",
+       "blocks": [
+        "Nghe 30 giây một bài giảng, chép từng chữ. So với phụ đề người gõ. Khoanh từ bạn hụt: có phải từ nhỏ không?"
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Twenty weak forms",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Group",
+          "Alone → in a sentence"
+         ],
+         "rows": [
+          [
+           "Mạo từ",
+           "{en|a} → {.k-nb|/ə/} · {en|the} → {.k-nb|/ðə/}"
+          ],
+          [
+           "Nối",
+           "{en|and} → {.k-nb|/ən/} · {en|as} → {.k-nb|/əz/} · {en|than} → {.k-nb|/ðən/}"
+          ],
+          [
+           "Giới từ",
+           "{en|to} → {.k-nb|/tə/} · {en|of} → {.k-nb|/əv/} · {en|for} → {.k-nb|/fɚ/} · {en|at} → {.k-nb|/ət/} · {en|from} → {.k-nb|/frəm/}"
+          ],
+          [
+           "Trợ động từ",
+           "{en|can} → {.k-nb|/kən/} · {en|was} → {.k-nb|/wəz/} · {en|were} → {.k-nb|/wɚ/} · {en|are} → {.k-nb|/ɚ/} · {en|have} → {.k-nb|/həv/}, {.k-nb|/əv/} · {en|has} → {.k-nb|/həz/}, {.k-nb|/əz/}"
+          ],
+          [
+           "Đại từ",
+           "{en|you} → {.k-nb|/jə/} · {en|your} → {.k-nb|/jɚ/} · {en|them} → {.k-nb|/ðəm/}, {.k-nb|/əm/} · {en|him} → {.k-nb|/ɪm/}"
+          ]
+         ]
+        },
+        "Giọng Anh không cuốn lưỡi: {en|*for*} {.k-nb|/fə/}, {en|*were*} {.k-nb|/wə/}, {en|*are*} {.k-nb|/ə/}, {en|*your*} {.k-nb|/jə/}."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "How words link",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Change",
+          "What happens",
+          "Examples"
+         ],
+         "rows": [
+          [
+           "Nối phụ âm",
+           "phụ âm cuối nhảy sang từ sau",
+           "{en|an apple → a-napple · pick up → pi-cup}"
+          ],
+          [
+           "Chèn âm nối",
+           "hai nguyên âm gặp nhau thì có {.k-nb|/w/}, {.k-nb|/j/}",
+           "{en|go on → go-w-on · I am → I-y-am}"
+          ],
+          [
+           "Rụng âm",
+           "/t d/ kẹt giữa hai phụ âm thì mất",
+           "{en|next day → nex day · must be → mus be}"
+          ],
+          [
+           "Đồng hoá",
+           "{.k-nb|/d/} + {.k-nb|/j/} → {.k-nb|/dʒ/}, {.k-nb|/t/} + {.k-nb|/j/} → {.k-nb|/tʃ/}",
+           "{en|did you → didja · meet you → meetcha}"
+          ],
+          [
+           "Đập lưỡi (Mỹ)",
+           "{.k-nb|/t/} giữa hai nguyên âm nghe như {.k-nb|/d/} nhẹ",
+           "{en|water, better, data}"
+          ],
+          [
+           "Rụng {.k-nb|/h/}",
+           "{en|*he, him, her, his*} mất {.k-nb|/h/} khi không nhấn",
+           "{en|tell him → tellim · ask her → asker}"
+          ],
+          [
+           "Gói cố định",
+           "cụm hay dùng dính thành một khối",
+           "{en|going to → gonna · want to → wanna · let me → lemme}"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Decode real speech",
+       "blocks": [
+        {
+         "type": "tabs",
+         "tabs": [
+          {
+           "label": "Sentence 1",
+           "blocks": [
+            "Viết: {en|What are you going to do?}",
+            "Nghe: **{en|Whaddaya gonna do?}**",
+            {
+             "type": "ul",
+             "items": [
+              "{en|*what + are*} → “whadda”: {.k-nb|/t/} đập lưỡi thành {.k-nb|/d/}, {en|*are*} nén thành {.k-nb|/ə/}.",
+              "{en|*you*} nén thành {.k-nb|/jə/}, dính vào phía trước.",
+              "{en|*going to*} → {en|*gonna*}, gói cố định."
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Sentence 2",
+           "blocks": [
+            "Viết: {en|Did you get it?}",
+            "Nghe: **{en|Dijja GEDit?}**",
+            {
+             "type": "ul",
+             "items": [
+              "{en|*did + you*} → {.k-nb|/dɪdʒə/}: {.k-nb|/d/} + {.k-nb|/j/} thành {.k-nb|/dʒ/}.",
+              "{en|*get + it*} → “gedit”: nối âm, {.k-nb|/t/} đập lưỡi thành {.k-nb|/d/}."
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Sentence 3",
+           "blocks": [
+            "Viết: {en|Could you send me the last one?}",
+            "Nghe: **{en|Coojja sen me thuh lass one?}**",
+            {
+             "type": "ul",
+             "items": [
+              "{en|could + you} → {.k-nb|/kʊdʒə/}.",
+              "{en|*send me*} → /sen mi/: rụng {.k-nb|/d/} giữa hai phụ âm.",
+              "{en|*last one*} → /læs wʌn/: rụng {.k-nb|/t/}."
+             ]
+            }
+           ]
+          },
+          {
+           "label": "Sentence 4",
+           "blocks": [
+            "Viết: {en|I should have told you earlier.}",
+            "Nghe: **{en|I shoulda tole joo earlier.}**",
+            {
+             "type": "ul",
+             "items": [
+              "{en|*should have*} → {.k-nb|/ˈʃʊdəv/}, nhanh nữa thì mất {.k-nb|/v/}: “shoulda”. Vì vậy nhiều người viết sai thành ✗ {en|*should of*}.",
+              "{en|told you} → {.k-nb|/toʊldʒu/}."
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "intonation",
+     "title": "Rise, fall, and where you press",
+     "toc": "Intonation",
+     "blocks": [
+      "Xuống giọng là đã xong. Lên giọng là còn nữa, hoặc đang hỏi.",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Pattern",
+        "Use",
+        "Example"
+       ],
+       "rows": [
+        [
+         "↘",
+         "kể, kết luận, câu hỏi Wh-",
+         "{en|The error fell by a quarter. ↘}"
+        ],
+        [
+         "↗",
+         "câu hỏi yes/no, liệt kê chưa hết",
+         "{en|weather, ↗ traffic, ↗ and time ↘}"
+        ],
+        [
+         "↘↗",
+         "đồng ý một phần, sắp có {en|*but*}",
+         "{en|It works ↘↗ … but less well in heavy rain. ↘}"
+        ]
+       ]
+      },
+      "Nhấn vào chỗ đối lập: {en|The gain was **LARGE** on average, but **SMALL** in heavy rain.}",
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Try it",
+       "blocks": [
+        "Đọc câu kết bài nói của bạn, xuống giọng ở chữ cuối. Ghi âm nghe lại."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Seven meanings, one sentence",
+       "blocks": [
+        "Cùng một câu, nhấn chữ nào thì ngầm nói điều khác:",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Press",
+          "It implies"
+         ],
+         "rows": [
+          [
+           "{en|**I** didn't say he stole the money.}",
+           "người khác nói, không phải tôi"
+          ],
+          [
+           "{en|I **didn't** say he stole the money.}",
+           "tôi phủ nhận là mình đã nói"
+          ],
+          [
+           "{en|I didn't **say** he stole the money.}",
+           "tôi chỉ ám chỉ, không nói thẳng"
+          ],
+          [
+           "{en|I didn't say **he** stole the money.}",
+           "tôi nói người khác lấy"
+          ],
+          [
+           "{en|I didn't say he **stole** the money.}",
+           "có thể anh ta chỉ mượn"
+          ],
+          [
+           "{en|I didn't say he stole **the** money.}",
+           "tiền nào khác, không phải khoản đó"
+          ],
+          [
+           "{en|I didn't say he stole the **money**.}",
+           "anh ta lấy thứ khác"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "listening",
+     "title": "Train your ears, not just your vocabulary",
+     "toc": "Listening",
+     "blocks": [
+      "Nghe không ra mà đọc phụ đề lại hiểu thì bạn thiếu tai, không thiếu từ. Nghe 1 phút, rồi đọc phụ đề để biết mình ở hàng nào:",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Your result",
+        "What to do"
+       ],
+       "rows": [
+        [
+         "đọc hiểu, nghe không ra",
+         "[[dictation|chép chính tả]] mỗi ngày"
+        ],
+        [
+         "đọc cũng không hiểu",
+         "học từ, đọc thêm"
+        ],
+        [
+         "hiểu từng câu, mất mạch",
+         "nghe bài dễ hơn, nghe nhiều"
+        ]
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "dictation-steps",
+       "toc": "Dictation",
+       "text": "Dictation in five steps"
+      },
+      {
+       "type": "ol",
+       "items": [
+        "Chọn 30–60 giây có phụ đề người gõ.",
+        "Nghe, chép từng chữ, tua thoải mái.",
+        "Mở phụ đề so.",
+        "Mỗi chỗ sai, hỏi: nối âm, nén âm, hay từ lạ?",
+        "Nghe lại lần cuối."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Try it",
+       "blocks": [
+        "Hôm nay: chép 30 giây một bài giảng trong ngành."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Follow a lecture",
+       "blocks": [
+        "Ghi ý đứng sau tín hiệu, không ghi cả câu.",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Signal",
+          "What comes next"
+         ],
+         "rows": [
+          [
+           "{en|First of all…}",
+           "ý thứ nhất"
+          ],
+          [
+           "{en|The point here is…}",
+           "ý chính, phải ghi"
+          ],
+          [
+           "{en|Let me give you an example.}",
+           "ví dụ, ghi một chữ là đủ"
+          ],
+          [
+           "{en|What does this mean?}",
+           "lời giải thích"
+          ],
+          [
+           "{en|To wrap up…}",
+           "tóm tắt, so lại ghi chép"
+          ]
+         ]
+        },
+        {
+         "type": "ul",
+         "items": [
+          "**Nghe hẹp:** nghe nhiều bài của cùng một người, cùng một chủ đề, cho quen giọng và quen từ.",
+          "**Nghe, đọc, nghe lại:** lần hai bạn nghe ra chỗ lần đầu còn trống.",
+          "**Tăng tốc:** hiểu khoảng 90% rồi mới thử 1.25×, sau đó quay về 1.0×."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "speaking",
+     "title": "Practice alone, out loud",
+     "toc": "Speaking",
+     "blocks": [
+      "Mỗi buổi chọn một mục tiêu: nói trôi, hoặc nói đúng.",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Exercise",
+        "How",
+        "Trains"
+       ],
+       "rows": [
+        [
+         "[[Shadowing]]",
+         "nói đuổi theo một đoạn 1 phút",
+         "nhịp, nối âm"
+        ],
+        [
+         "4/3/2",
+         "kể cùng một chuyện trong 4, 3, rồi 2 phút",
+         "độ trôi"
+        ],
+        [
+         "Record and review",
+         "ghi 2 phút, chép lại, gạch lỗi",
+         "chính xác"
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Try it",
+       "blocks": [
+        "Làm 4/3/2 một lần với đề {en|*Explain your thesis to a friend*}. Lần ba trôi hơn không?"
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "When you forget a word",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Tả công dụng: {en|*It's the thing you use to…*}",
+          "Nêu loại và đặc điểm: {en|*It's a kind of chart that shows…*}",
+          "Hỏi thẳng: {en|What's the word for…?}",
+          "Mua thời gian: {en|How can I put this?}"
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Why repeat the same story",
+       "blocks": [
+        "Phải kể lại **cùng** một chuyện. de Jong và Perfetti (2011) thấy nhóm kể lại cùng chuyện giữ được độ trôi ở bài kiểm tra sau; nhóm mỗi lần một chuyện thì không."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "quiz",
+   "title": "Self-check",
+   "toc": "Self-check",
+   "blocks": [
+    {
+     "type": "quiz",
+     "q": "1. Chọn câu mở email cho giảng viên chưa quen.",
+     "options": [
+      "{en|Hey, I need help.}",
+      "{en|Send me the slides.}",
+      "{en|Could you tell me where I can find the slides?}"
+     ],
+     "correct": 2,
+     "explain": "{en|*Could you tell me…*} hỏi gián tiếp nên lịch sự. {en|*Hey*} quá thân; {en|*Send me*} là mệnh lệnh."
+    },
+    {
+     "type": "quiz",
+     "q": "2. Nghe không ra câu hỏi sau bài nói thì nên",
+     "options": [
+      "gật đầu",
+      "{en|Sorry, could you repeat the question?}",
+      "{en|What?}"
+     ],
+     "correct": 1,
+     "explain": "Xin nhắc lại là bình thường. Gật đầu thì trả lời lạc; “{en|What?}” nghe cộc."
+    },
+    {
+     "type": "quiz",
+     "q": "3. Đuôi của {en|*reduced*} đọc là",
+     "options": [
+      "{.k-nb|/t/}",
+      "{.k-nb|/d/}",
+      "{.k-nb|/ɪd/}"
+     ],
+     "correct": 0,
+     "explain": "Âm trước là {.k-nb|/s/}, không rung, nên là {.k-nb|/t/}. {.k-nb|/ɪd/} chỉ dùng sau {.k-nb|/t/} và {.k-nb|/d/}."
+    },
+    {
+     "type": "quiz",
+     "q": "4. Đọc phụ đề hiểu hết, nghe chỉ được nửa. Nên",
+     "options": [
+      "học thêm 1,000 từ",
+      "chép chính tả mỗi ngày",
+      "xem phim cả tối"
+     ],
+     "correct": 1,
+     "explain": "Bạn đã đủ từ, tai chưa quen âm nối. Xem phim cả tối thì dễ bỏ qua chỗ nghe hụt."
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "connections",
+   "title": "Connections",
+   "toc": "Connections",
+   "blocks": [
+    {
+     "type": "flow",
+     "arrows": true,
+     "numbered": false,
+     "items": [
+      {
+       "title": "Previous",
+       "text": "[07 Thesis and sources](07-thesis-and-sources.html): viết bài mà chương này đem ra nói."
+      },
+      {
+       "title": "This chapter",
+       "on": true,
+       "text": "Viết email, trình bày, nghe và trả lời."
+      },
+      {
+       "title": "Next",
+       "text": "[Study plan](../plan.html): hôm nay làm gì, tuần này tiến bao nhiêu."
+      },
+      {
+       "title": "Later",
+       "text": "[Reference](../reference.html): mở ra tra khi đang viết."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

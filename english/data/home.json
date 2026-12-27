@@ -1,0 +1,147 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Course · 8 chapters",
+      "title": "English From the Ground Up",
+      "vi": "Tiếng Anh để đọc bài báo và viết luận văn",
+      "lead": "Tám chương: cách học, từ vựng, câu, động từ, rồi đọc bài báo, viết luận văn, email và trình bày. Mỗi mục một ý, một ví dụ, một việc luyện ngay."
+    },
+    {
+      "type": "tldr",
+      "big": "Đọc được bài báo rồi mới viết được bài báo: khoá này dạy hai việc ấy bằng cùng một bộ ví dụ.",
+      "items": [
+        "Mỗi chương có câu đúng, câu sai lấy từ văn cảnh học thuật.",
+        "Phần cơ bản hiện sẵn; phần sâu gập lại.",
+        "Có lịch 30 ngày, lịch 12 tháng và nhật ký đo tiến bộ."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "start",
+      "title": "Where to start",
+      "toc": "Where to start",
+      "blocks": [
+        "Chọn đường theo mức hiện tại. Chưa biết mức thì làm bảng kiểm ở [Levels](chapters/01-getting-started.html#levels), mất năm phút.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "A2–B1"
+                },
+                "Đọc email được, đọc bài báo thì tra liên tục. Đi lần lượt từ [chương 01](chapters/01-getting-started.html) đến 08, bỏ qua mọi khối gập ở lần đầu."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "B2"
+                },
+                "Đọc bài báo được nhưng chậm, viết còn lủng củng. Bắt đầu ở [chương 05](chapters/05-reading-papers.html), rồi 06 và 07. Vấp ở câu dài thì quay về [chương 03](chapters/03-sentence-structure.html)."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Deadline soon"
+                },
+                "Đang phải nộp bài. Đọc [chương 07](chapters/07-thesis-and-sources.html), soát theo [danh sách kiểm](chapters/06-clear-paragraphs.html#revision), tra lỗi ở [Reference](reference.html#ref-errors)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "el",
+      "id": "roadmap",
+      "tag": "section",
+      "attrs": {
+        "aria-label": "Roadmap"
+      },
+      "blocks": [
+        {
+          "type": "mount",
+          "name": "roadmap"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "daily",
+      "title": "Study every day",
+      "toc": "Study every day",
+      "blocks": [
+        "Trang mở hằng ngày là [Sentence bank](sentences.html): 2,415 câu. **Học bảng câu trước, rồi mới kiểm tra.**",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Plan",
+              "text": "[Lịch 30 ngày, 12 tháng](plan.html) và nhật ký đo."
+            },
+            {
+              "title": "Practice",
+              "on": true,
+              "text": "[Sentence bank](sentences.html): đọc từ vựng và ngữ pháp của từng câu trong bảng. Thuộc rồi mới làm bài kiểm tra: đọc câu Việt, gõ câu Anh."
+            },
+            {
+              "title": "Look up",
+              "text": "[Reference](reference.html): lỗi hay gặp, từ dễ lẫn, khung câu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "running-paper",
+      "title": "One study, every chapter",
+      "toc": "The running study",
+      "blocks": [
+        "Câu ví dụ trong khoá lấy từ một bài báo giả về dự đoán xe buýt trễ. Gặp lại cùng một nghiên cứu thì bạn chỉ phải chú ý tới tiếng Anh.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "In the study",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Data",
+              "1.2 million trips, 12 routes, 18 months"
+            ],
+            [
+              "Model",
+              "gradient boosting"
+            ],
+            [
+              "[[Baseline]]",
+              "historical average"
+            ],
+            [
+              "Error ([[mean-absolute-error|MAE]])",
+              "4.0 → 3.0 minutes (−25%)"
+            ],
+            [
+              "Error in heavy rain",
+              "7.5 → 6.9 minutes (−8%)"
+            ]
+          ],
+          "caption": "Nghiên cứu và các nguồn được trích trong khoá đều là giả, số minh hoạ."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,555 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": ["Chapter 06", "Read and write papers"],
+      "title": "Clear paragraphs",
+      "vi": "Viết đoạn văn trôi",
+      "lead": "Từng câu đều đúng ngữ pháp mà cả đoạn vẫn khó đọc. Thiếu gì? Thiếu mối nối, và thừa chữ.",
+      "meta": {"readtime": true}
+    },
+    {
+      "type": "tldr",
+      "big": "Đầu câu đặt điều người đọc đã biết, cuối câu đặt điều mới.",
+      "items": [
+        "Mỗi đoạn một ý, nói ở câu đầu.",
+        "Đưa hành động về động từ: {en|*analyze*}, không {en|*perform an analysis of*}.",
+        "Nói chắc đúng bằng mức bằng chứng cho phép."
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "analogy",
+      "title": "Analogy",
+      "blocks": [
+        "Đoạn văn giống dây xích: mắt sau móc vào mắt trước.",
+        "**Chỗ ví von không khớp:** không cần câu nào cũng móc vào câu liền trước; vài câu cùng móc vào chủ đề cũng được."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "writing",
+      "title": "Known first, new last",
+      "toc": "Known to new",
+      "blocks": [
+        "Cái mới của câu trước trở thành cái đã biết của câu sau. Đó là gốc của [[cohesion|tính liên kết]].",
+        {
+          "type": "viz",
+          "id": "viz-known-new",
+          "title": "One paragraph, two orders",
+          "goal": "Thấy vì sao cùng một nội dung mà đoạn này trôi, đoạn kia vấp.",
+          "texts": {
+            "l1": "We trained the model on",
+            "l1-new": "bus records",
+            "l2-old": "These records",
+            "l2": "cover",
+            "l2-new": "twelve routes",
+            "l3-old": "Most of these routes",
+            "l3": "cross",
+            "l3-new": "the city center",
+            "l4-old": "The center",
+            "l4": "is where delays are longest.",
+            "b1": "We trained the model on",
+            "b1-new": "bus records",
+            "b2-new": "Twelve routes",
+            "b2": "are covered.",
+            "b3-new": "The city center",
+            "b3": "is crossed by most of them.",
+            "b4-new": "Delays",
+            "b4": "are longest there.",
+            "svg-l": "Bốn câu, đầu mỗi câu móc vào cuối câu trước",
+            "svg-b": "Bốn câu, đầu mỗi câu là thứ người đọc chưa gặp"
+          },
+          "caption": "Đổi giữa hai bản. **Để ý:** bản liền gần như chỉ đổi thứ tự trong câu, không thêm ý.",
+          "alt": [
+            {
+              "type": "ul",
+              "items": [
+                "Bản đứt: {en|We trained the model on bus records. Twelve routes are covered. The city center is crossed by most of them. Delays are longest there.}",
+                "Bản liền: {en|We trained the model on bus records. These records cover twelve routes. Most of these routes cross the city center. The center is where delays are longest.}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": ["Lấy một đoạn của bạn. Gạch chân 4 chữ đầu mỗi câu. Chỗ nào người đọc chưa gặp bao giờ? Đảo câu ấy."]
+        },
+        {
+          "type": "details",
+          "summary": "Three ways to link",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Lặp danh từ: {en|a model … **The model** …}",
+                "Từ chỉ định kèm danh từ: {en|**this result**, **these errors**}",
+                "Từ gần nghĩa: {en|the reduction … **the gain**}"
+              ]
+            },
+            "Tránh để {en|*This*} đứng một mình:",
+            {
+              "type": "compare",
+              "items": [
+                {"kind": "bad", "blocks": [{"type": "h4", "text": "Weak"}, "{en|This is important.}"]},
+                {"kind": "good", "blocks": [{"type": "h4", "text": "Better"}, "{en|This difference is important.}"]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "paragraphs",
+      "title": "One paragraph, one point",
+      "toc": "Paragraphs",
+      "blocks": [
+        "[[topic-sentence|Câu đầu]] nói ý của cả đoạn; các câu sau đỡ cho nó.",
+        {
+          "type": "data-figure",
+          "name": "lang-annotated",
+          "id": "fig-paragraph",
+          "label": "Annotated text",
+          "title": "A paragraph in four moves",
+          "data": {
+            "lang": "en",
+            "prose": true,
+            "every": 0,
+            "lines": [
+              "[Weather data helped most on long routes.](1) [On routes over 15 km, the error fell from 5.2 to 3.6 minutes, compared with a fall from 3.1 to 2.6 minutes on short routes.](2) [Long routes pass through more areas, so local rain affects them more often.](3) [We therefore examine route length in the next section.](4)"
+            ],
+            "notes": [
+              {"kind": "Point", "text": "Ý chính của cả đoạn."},
+              {"kind": "Evidence", "text": "Số đỡ cho ý, có so sánh."},
+              {"kind": "Explanation", "text": "Vì sao lại thế."},
+              {"kind": "Link", "text": "Nối sang đoạn sau."}
+            ]
+          },
+          "caption": "Bài báo mẫu, số minh hoạ."
+        },
+        "**Kiểm nhanh:** đọc riêng các câu đầu đoạn. Chúng phải kể được cả bài.",
+        {
+          "type": "order",
+          "q": "Xếp thành một đoạn.",
+          "from": "First",
+          "to": "Last",
+          "items": [
+            "{en|Night buses were harder to predict.}",
+            "{en|Their average error was 4.8 minutes, against 2.7 during the day.}",
+            "{en|Few passengers travel at night, so the model saw fewer examples.}",
+            "{en|More night data may close this gap.}"
+          ],
+          "explain": "Ý chính, số đo, lý do, rồi hướng đi tiếp. {en|*Their*} cần {en|*Night buses*} đứng trước; {en|*this gap*} cần số đo đứng trước."
+        },
+        {
+          "type": "details",
+          "summary": "How long should a paragraph be?",
+          "blocks": ["Không có số cứng. Đoạn một câu thường thiếu bằng chứng; đoạn quá nửa trang thường chứa hai ý. Tách ở chỗ đổi ý."]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "transitions",
+      "title": "Signal the logic",
+      "toc": "Transitions",
+      "blocks": [
+        "Từ nối nói quan hệ giữa hai ý. Chọn sai còn tệ hơn không có.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Relation", "Words", "Note"],
+          "rows": [
+            ["thêm", "{en|in addition, moreover}", "hai ý cùng phía"],
+            ["đối lập", "{en|however, in contrast, whereas}", "{en|*on the contrary*} là bác bỏ, không phải “mặt khác”"],
+            ["nguyên nhân", "{en|because, since, due to}", "{en|*due to*} + danh từ"],
+            ["kết quả", "{en|therefore, thus, as a result}", "chỉ khi thật sự suy ra được"],
+            ["ví dụ", "{en|for example, such as}", "{en|*such as*} không kèm {en|*etc.*}"],
+            ["thứ tự", "{en|first, next, finally}", "{en|*at last*} = mãi mới xong, đừng dùng"]
+          ]
+        },
+        {
+          "type": "compare",
+          "items": [
+            {"kind": "bad", "blocks": [{"type": "h4", "text": "Wrong"}, "{en|The model is fast. Moreover, it is inaccurate.}"]},
+            {"kind": "good", "blocks": [{"type": "h4", "text": "Right"}, "{en|The model is fast. **However**, it is inaccurate.}"]}
+          ]
+        },
+        {
+          "type": "cloze",
+          "q": "Chọn từ nối cho từng chỗ.",
+          "lang": "en",
+          "text": "Rain slowed traffic. {{However}}, trains were not affected. The sensor failed in May; {{therefore}}, we excluded that month. Errors rose {{due to}} missing data.",
+          "bank": true,
+          "extra": ["Moreover", "because"],
+          "explain": "Tàu không bị ảnh hưởng là ý ngược lại. Bỏ tháng 5 là hệ quả của cảm biến hỏng. {en|*missing data*} là cụm danh từ nên dùng {en|*due to*}, không {en|*because*}."
+        },
+        {
+          "type": "details",
+          "summary": "Too many transitions",
+          "blocks": ["Câu nào cũng mở bằng từ nối thì đoạn nghe như danh sách. Nếu câu sau đã móc bằng {en|*these results*}, bỏ từ nối."]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "concise",
+      "title": "Put the action in the verb",
+      "toc": "Concise sentences",
+      "blocks": [
+        "Biến động từ thành danh từ làm câu dài và giấu người làm.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Heavy ✗", "Light ✓"],
+          "rows": [
+            ["{en|We performed an evaluation of the model.}", "{en|We **evaluated** the model.}"],
+            ["{en|There was a decrease in the error.}", "{en|The error **decreased**.}"],
+            ["{en|due to the fact that}", "{en|because}"],
+            ["{en|in order to}", "{en|to}"],
+            ["{en|It is important to note that rain matters.}", "{en|Rain matters.}"],
+            ["{en|a large number of}", "{en|many}"]
+          ]
+        },
+        "[[nominalization|Danh từ hoá]] vẫn có ích khi bạn muốn nhắc lại cả câu trước: {en|We **reduced** the error. **This reduction** was largest in summer.}",
+        {
+          "type": "cloze",
+          "q": "Gõ động từ thay cho cụm danh từ.",
+          "lang": "en",
+          "text": "We carried out an analysis of the data. → We {{analyzed|analysed}} the data.\nThe method leads to an improvement in accuracy. → The method {{improves}} accuracy.",
+          "explain": "{en|*analysis → analyze*}, chia quá khứ như {en|*carried out*}. {en|*improvement → improve*}, thêm -s vì chủ ngữ là {en|*the method*}."
+        },
+        {
+          "type": "details",
+          "summary": "Keep subject and verb close",
+          "blocks": [
+            {
+              "type": "compare",
+              "items": [
+                {
+                  "kind": "bad",
+                  "blocks": [{"type": "h4", "text": "Weak"}, "{en|The dataset, which was collected over 18 months on 12 routes by three teams, is public.}"]
+                },
+                {
+                  "kind": "good",
+                  "blocks": [{"type": "h4", "text": "Better"}, "{en|The dataset is public. Three teams collected it over 18 months on 12 routes.}"]
+                }
+              ]
+            },
+            "Một câu trên 25 từ thì thử tách."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Parallel lists",
+          "blocks": [
+            "Các mục trong một danh sách phải cùng loại từ.",
+            {
+              "type": "compare",
+              "items": [
+                {"kind": "bad", "blocks": [{"type": "h4", "text": "Weak"}, "{en|The model is fast, accurate, and it costs little.}"]},
+                {"kind": "good", "blocks": [{"type": "h4", "text": "Better"}, "{en|The model is fast, accurate, and cheap.}"]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "hedging",
+      "title": "Claim what the evidence allows",
+      "toc": "Hedging",
+      "blocks": [
+        "[[Hedging]] không phải rụt rè. Đó là nói đúng mức bằng chứng.",
+        {
+          "type": "viz",
+          "id": "viz-claim-strength",
+          "title": "How strong is your claim?",
+          "goal": "Thấy động từ đổi theo bằng chứng.",
+          "texts": {
+            "e1": "Một tuyến, một tuần.",
+            "w1": "{en|Bus lanes **may** reduce delays.}",
+            "x1": "{en|Bus lanes reduce delays.}",
+            "e2": "12 tuyến, chỉ so hai nhóm.",
+            "w2": "{en|Routes with bus lanes **tended to** have shorter delays.}",
+            "x2": "{en|Bus lanes shorten delays.}",
+            "e3": "12 tuyến, đã xét giao thông và thời tiết.",
+            "w3": "{en|Bus lanes **were associated with** shorter delays.}",
+            "x3": "{en|Bus lanes caused the improvement.}",
+            "e4": "Thí nghiệm: chọn ngẫu nhiên tuyến có làn riêng.",
+            "w4": "{en|In our trial, bus lanes **reduced** delays.}",
+            "x4": "{en|Bus lanes reduce delays in every city.}",
+            "e5": "Nhiều thí nghiệm ở nhiều thành phố, kết quả giống nhau.",
+            "w5": "{en|Bus lanes **reduce** delays.}",
+            "x5": "{en|Bus lanes always eliminate delays.}",
+            "svg": "Thang mức bằng chứng từ yếu tới mạnh"
+          },
+          "caption": "Kéo mức bằng chứng. **Để ý:** từ mức 4 mới viết được {en|*reduce*} mà không cần {en|*may*}. Tình huống minh hoạ: làn đường riêng cho xe buýt.",
+          "alt": [
+            {
+              "type": "ul",
+              "items": [
+                "Mức 1: {en|*may reduce*}.",
+                "Mức 2: {en|*tended to have*}.",
+                "Mức 3: {en|*were associated with*}.",
+                "Mức 4: {en|*reduced*}, kèm {en|*in our trial*}.",
+                "Mức 5: {en|*reduce*}."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Tool", "Words"],
+          "rows": [
+            ["động từ", "{en|suggest, indicate, appear to, tend to}"],
+            ["[[modal-verb|modal]]", "{en|may, might, could}"],
+            ["trạng từ", "{en|probably, generally, in most cases}"],
+            ["giới hạn phạm vi", "{en|in our sample, on these routes, under heavy rain}"]
+          ]
+        },
+        {
+          "type": "compare",
+          "items": [
+            {"kind": "bad", "blocks": [{"type": "h4", "text": "Too strong"}, "{en|This proves that rain causes delays everywhere.}"]},
+            {"kind": "bad", "blocks": [{"type": "h4", "text": "Too vague"}, "{en|It might possibly suggest that rain could perhaps matter.}"]},
+            {
+              "kind": "good",
+              "blocks": [{"type": "h4", "text": "Right level"}, "{en|These results suggest that rain increases delays on these routes.}"]
+            }
+          ]
+        },
+        "Một câu một lần rào là đủ. Điều đo được thì nói thẳng: {en|The error fell by 25%.}",
+        {
+          "type": "match",
+          "q": "Bằng chứng nào cho phép viết câu nào?",
+          "pairs": [
+            ["Một tuần, một tuyến", "{en|Rain may affect delays.}"],
+            ["18 tháng, 12 tuyến, đã xét giao thông", "{en|Rain was associated with longer delays.}"],
+            ["Số đo trực tiếp", "{en|The error fell from 4.0 to 3.0 minutes.}"]
+          ],
+          "explain": "Dữ liệu ít thì {en|*may*}. Dữ liệu quan sát nhiều thì {en|*was associated with*}. Số đo được thì không cần rào."
+        },
+        {
+          "type": "details",
+          "summary": "Associated is not caused",
+          "blocks": [
+            "Dữ liệu quan sát chỉ cho phép {en|*is associated with, is correlated with, is linked to*}.",
+            "{en|*cause, lead to, effect of, reduce*} cần thí nghiệm hoặc lập luận nhân quả. Dùng nhầm là nói quá, dù ngữ pháp đúng."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "data-commentary",
+      "title": "Talk about a table or figure",
+      "toc": "Describing data",
+      "blocks": [
+        "Chỉ vào hình, nói điều đáng chú ý nhất, rồi giải thích.",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {"title": "Point", "text": "{en|Table 2 shows the errors by weather.}"},
+            {"title": "Highlight", "text": "{en|The gain was smaller in heavy rain (from 7.5 to 6.9 minutes).}"},
+            {"title": "Explain", "text": "{en|Few trips took place in heavy rain, so the model may have had too little to learn from.}"}
+          ]
+        },
+        {
+          "type": "chart",
+          "chart": "bar",
+          "title": "Error by weather",
+          "unit": "min",
+          "columns": ["Weather", "Baseline", "Model"],
+          "rows": [["All trips", "4.0", "3.0"], ["Heavy rain", "7.5", "6.9"]],
+          "caption": "Sai số tuyệt đối trung bình. Bài báo mẫu, số minh hoạ."
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Change", "Words"],
+          "rows": [
+            ["tăng", "{en|increase, rise, grow}"],
+            ["giảm", "{en|decrease, fall, decline}"],
+            ["ít đổi", "{en|remain stable, level off}"],
+            ["mức độ", "{en|sharply, steadily, slightly}"]
+          ]
+        },
+        {
+          "type": "compare",
+          "items": [
+            {"kind": "bad", "blocks": [{"type": "h4", "text": "Wrong"}, "{en|The error decreased **to** 8%, from 7.5 to 6.9 minutes.}"]},
+            {"kind": "good", "blocks": [{"type": "h4", "text": "Right"}, "{en|The error decreased **by** 8%, **from** 7.5 **to** 6.9 minutes.}"]}
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": ["Viết 3 câu cho một hình trong bài của bạn: chỉ, nêu, giải thích. Không đọc lại mọi con số."]
+        },
+        {
+          "type": "details",
+          "summary": "Numbers in sentences",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Mở câu bằng chữ, không bằng số: {en|*Twelve routes were …*}",
+                "Số và đơn vị cách nhau: {en|*3 km*}. Phần trăm viết liền: {en|25%}.",
+                "Các số trong một cột có cùng số chữ số thập phân.",
+                "{en|*percent*} khác {en|*percentage points*}: từ 20% lên 25% là tăng 5 {en|*percentage points*}, tức 25 {en|*percent*}."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "revision",
+      "title": "Revise in passes",
+      "toc": "Revision",
+      "blocks": [
+        "Mỗi lượt soát một thứ. Soát mọi thứ một lúc thì sót.",
+        {
+          "type": "ol",
+          "items": [
+            "**Ý:** đọc riêng câu đầu các đoạn. Có kể được bài không?",
+            "**Mạch:** đầu câu có móc vào câu trước không?",
+            "**Mức chắc:** có {en|*prove, always, obviously*} nào quá lời không?",
+            "**Gọn:** cắt câu trên 25 từ, bỏ {en|*it is important to note*}.",
+            "**Đuôi từ:** -s, -ed, mạo từ, động từ có khớp chủ ngữ không.",
+            "**Đọc to:** chỗ nào hụt hơi thì sửa."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            "Lấy đoạn cũ của bạn, chạy đủ sáu lượt, mỗi lượt 2 phút. Ghi 3 lỗi hay lặp vào danh sách của riêng bạn, theo mẫu [Common errors](../reference.html#ref-errors)."
+          ]
+        },
+        {
+          "type": "details",
+          "id": "variants",
+          "summary": "British or American English",
+          "blocks": [
+            "Theo tạp chí hoặc trường. Không có quy định thì chọn một kiểu và giữ suốt bài. Bật kiểm chính tả đúng loại.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": ["compact"],
+              "head": ["Difference", "British", "American"],
+              "rows": [
+                [
+                  "Chính tả",
+                  "{en|colour, centre, organise, travelling, catalogue, defence, analyse}",
+                  "{en|color, center, organize, traveling, catalog, defense, analyze}"
+                ],
+                ["Từ vựng", "{en|lift, flat, lorry, autumn}", "{en|elevator, apartment, truck, fall}"],
+                ["Ngữ pháp", "{en|The team are ready. · at the weekend}", "{en|The team is ready. · on the weekend}"],
+                ["Phân từ", "{en|get, got, got}", "{en|get, got, gotten}"],
+                ["Ngày tháng", "{en|5 June 2026 · 5/6/2026}", "{en|June 5, 2026 · 6/5/2026}"]
+              ]
+            },
+            "{en|*organize*} với -ize cũng dùng ở Anh (kiểu Oxford); {en|*organise*} thì không dùng ở Mỹ. Ngày viết toàn số dễ hiểu nhầm, nên ghi tên tháng."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Words to avoid in a paper",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": ["compact"],
+              "head": ["Avoid", "Use instead"],
+              "rows": [
+                ["{en|a lot of}", "{en|many, much}"],
+                ["{en|big}", "{en|large, substantial}"],
+                ["{en|get}", "{en|obtain, become}"],
+                ["{en|really, very}", "bỏ, hoặc nêu số"],
+                ["{en|don't}", "{en|do not}"],
+                ["{en|nowadays}", "{en|currently, in recent years}"],
+                ["{en|and so on, etc.}", "{en|*such as*} + ví dụ"]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. {en|We removed trips with missing GPS data.} Câu nào nối tiếp tốt nhất?",
+          "options": ["{en|Several cities have GPS.}", "{en|This step removed 4% of trips.}", "{en|GPS was invented long ago.}"],
+          "correct": 1,
+          "explain": "{en|*This step*} gọi lại cả câu trước, rồi mới thêm điều mới (4%, số minh hoạ). Hai câu kia chỉ trùng chữ {en|*GPS*}, không nối tiếp ý."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Viết gọn: {en|We made a comparison between the two models.}",
+          "options": [
+            "{en|We compared the two models.}",
+            "{en|A comparison was made between two models by us.}",
+            "{en|There was a comparison of the two models.}"
+          ],
+          "correct": 0,
+          "explain": "{en|*comparison → compared*}: 5 từ thay cho 8. Hai câu kia vẫn giữ danh từ {en|*comparison*}."
+        },
+        {
+          "type": "quiz",
+          "q": "3. Dữ liệu quan sát, một thành phố. Câu nào đúng mức?",
+          "options": [
+            "{en|Rain causes delays in all cities.}",
+            "{en|Rain was associated with longer delays in this city.}",
+            "{en|Rain might possibly perhaps matter.}"
+          ],
+          "correct": 1,
+          "explain": "Câu đầu quá cả về nhân quả lẫn phạm vi. Câu cuối rào ba lần nên không còn nói gì."
+        },
+        {
+          "type": "quiz",
+          "q": "4. Câu trước nói mô hình tốt. Điền: {en|___, the sample was small.}",
+          "options": ["{en|Therefore}", "{en|For example}", "{en|However}"],
+          "correct": 2,
+          "explain": "Mẫu nhỏ là điểm yếu, ngược phía với “mô hình tốt”. Nó không phải hệ quả, cũng không phải ví dụ."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {"title": "Previous", "text": "[05 Reading papers](05-reading-papers.html): đọc ba lượt, ghi lập luận."},
+            {"title": "This chapter", "text": "Viết một đoạn có mạch, gọn, đúng mức.", "on": true},
+            {"title": "Next", "text": "[07 Thesis and sources](07-thesis-and-sources.html): ghép đoạn thành bài."},
+            {"title": "Later", "text": "[Sentence frames](../reference.html#phrasebank): khung câu để chép."}
+          ]
+        }
+      ]
+    }
+  ]
+}

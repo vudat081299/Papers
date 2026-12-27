@@ -1,0 +1,679 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": ["Reference", "Look up while you write"],
+      "title": "Reference",
+      "vi": "Bảng tra khi viết",
+      "lead": "Mở khi cần, không đọc liền mạch. Bảng dài nào cũng có ô lọc."
+    },
+    {
+      "type": "section",
+      "id": "ref-errors",
+      "title": "30 errors to check before you submit",
+      "toc": "Common errors",
+      "blocks": [
+        "Lọc theo chữ bạn nghi, hoặc đọc cột trái một lượt trước khi nộp.",
+        {
+          "type": "table",
+          "head": ["Wrong ✗", "Right ✓", "Why"],
+          "rows": [
+            ["{en|There have many bugs.}", "{en|There are many bugs.}", "\"có\" vừa là {en|*have*} vừa là {en|*there is*}"],
+            ["{en|Is very difficult.}", "{en|It is very difficult.}", "Tiếng Việt bỏ được chủ ngữ"],
+            ["{en|I'm agree.}", "{en|I agree.}", "\"đồng ý\" giống tính từ; {en|*agree*} là động từ"],
+            ["{en|I very tired.}", "{en|I'm very tired.}", "Tiếng Việt không cần {en|*be*} trước tính từ"],
+            ["{en|Yesterday I go there.}", "{en|Yesterday I went there.}", "Tiếng Việt không đổi động từ theo thì, \"hôm qua\" gánh hết"],
+            ["{en|He work here.}", "{en|He works here.}", "Tiếng Việt không chia động từ theo ngôi; khi nói, {en|*-s*} còn hay bị nuốt"],
+            ["{en|two informations}", "{en|two pieces of information}", "Tiếng Việt đếm được mọi danh từ"],
+            ["{en|Although…, but…}", "{en|*Although…, …*} (bỏ {en|*but*})", "\"tuy… nhưng…\" đi thành cặp"],
+            ["{en|Because…, so…}", "{en|*Because…, …*} (bỏ {en|*so*})", "\"vì… nên…\" đi thành cặp"],
+            ["{en|He said me that…}", "{en|He told me that… / He said that…}", "{en|*say*} không nhận tân ngữ chỉ người"],
+            ["{en|Please explain me.}", "{en|Please explain it to me.}", "{en|*explain*} cần {en|*to*}"],
+            ["{en|discuss about it}", "{en|discuss it}", "\"bàn về\", nhưng {en|*discuss*} không có giới từ"],
+            ["{en|I suggest you to go.}", "{en|I suggest (that) you go. / I suggest going.}", "Dịch thẳng \"đề nghị ai làm gì\""],
+            ["{en|Where you work?}", "{en|Where do you work?}", "Tiếng Việt không đảo trợ động từ"],
+            ["{en|Can you tell me where is it?}", "{en|Can you tell me where it is?}", "Câu hỏi gián tiếp giữ trật tự câu kể"],
+            ["{en|I'm boring.}", "{en|I'm bored.}", "{en|*-ing*}: gây ra cảm giác; {en|*-ed*}: đang cảm thấy"],
+            ["{en|Everyone are ready.}", "{en|Everyone is ready.}", "{en|*everyone, everybody*} là số ít"],
+            ["{en|I look forward to hear from you.}", "{en|I look forward to hearing from you.}", "{en|*to*} ở đây là giới từ, nên theo sau là {en|*V-ing*}"],
+            [
+              "{en|She is more beautiful than me a lot.}",
+              "{en|She is much more beautiful than me.}",
+              "Từ nhấn mức so sánh ({en|*much, far, a lot*}) đứng ngay trước {en|*more*}, không đứng cuối câu"
+            ],
+            ["{en|According to me,…}", "{en|In my opinion,… / I think…}", "\"theo tôi\"; {en|*according to*} chỉ dùng cho nguồn khác"],
+            ["{en|We made a research on…}", "{en|We conducted a study on…}\n{en|We did research on…}", "{en|*research*} không đếm được, không đi với {en|*make*}"],
+            ["{en|The number of trips are large.}", "{en|The number of trips **is** large.}", "động từ theo {en|*number*}; {en|a number of trips **are**…} thì số nhiều"],
+            [
+              "{en|Data was collected from 12 route.}",
+              "{en|Data were collected from 12 route**s**.}",
+              "thiếu {en|*-s*} sau số đếm; {en|*data was*} cũng được chấp nhận, chọn một và giữ nhất quán"
+            ],
+            ["{en|The results shows that…}", "{en|The results **show** that…}", "{en|*results*} số nhiều"],
+            ["{en|Figure 2 is showed…}", "{en|Figure 2 **shows**…}\n{en|… is **shown** in Figure 2}", "V3 của {en|*show*} là {en|*shown*}"],
+            ["{en|It can be seen the error drops.}", "{en|Figure 2 shows **that** the error drops.}", "thiếu {en|*that*}, câu rỗng"],
+            [
+              "{en|Based on the results, the model is good.}",
+              "{en|The results suggest that the model performs well.}",
+              "{en|*based on*} không gắn với chủ ngữ; {en|*good*} quá chung"
+            ],
+            ["{en|This prove that rain cause delays.}", "{en|This **suggests** that rain **contributes to** delays.}", "thiếu {en|*-s*} và nói quá bằng chứng"],
+            ["{en|Comparing with the baseline, …}", "{en|**Compared with** the baseline, …}", "chủ ngữ được so sánh, dùng V3"],
+            ["{en|*Besides, …*} ở đầu mọi câu", "{en|In addition, …}\n{en|Moreover, …}", "không sai, nhưng {en|*besides*} nghe như văn nói"]
+          ],
+          "variants": ["stack"],
+          "filter": "Filter errors…",
+          "sheet": true,
+          "sheetStyle": "--k-sheet-max: 60vh"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "ref-confusables",
+      "title": "Words that look alike",
+      "toc": "Confusable words",
+      "blocks": [
+        "Nghĩa ghi theo đúng thứ tự của các từ, ngăn nhau bằng dấu chấm giữa.",
+        {
+          "type": "table",
+          "head": ["Pair", "Difference"],
+          "rows": [
+            ["**{en|accuracy / precision}**", "nghĩa thường: đúng với sự thật · đều tay, chi tiết. Trong {en|*classification*} là hai thước đo khác nhau"],
+            ["**{en|advice / advise}**", "{en|*advice*} /-s/: danh từ · {en|*advise*} /-z/: động từ"],
+            [
+              "**{en|affect / effect}**",
+              "{en|*affect*}: động từ, ảnh hưởng tới · {en|*effect*}: danh từ, tác động\n{en|Rain **affects** delays. Rain has an **effect on** delays.}"
+            ],
+            ["**{en|assure / ensure / insure}**", "trấn an người · bảo đảm việc xảy ra · mua bảo hiểm"],
+            ["**{en|compare to / compare with}**", "ví với · so từng điểm. Báo số liệu: dùng {en|*with*}"],
+            ["**{en|complement / compliment}**", "bổ sung cho đủ · lời khen"],
+            ["**{en|comprise / compose}**", "{en|*The set comprises 12 routes*} = {en|*The set is composed of 12 routes*}. Tránh {en|*is comprised of*} trong bài chặt chẽ"],
+            ["**{en|continual / continuous}**", "lặp lại, có quãng nghỉ · liền mạch, không ngắt"],
+            ["**{en|correlation / causation}**", "hai thứ cùng biến đổi · thứ này gây ra thứ kia"],
+            ["**{en|criterion / criteria}**", "số ít · số nhiều. Cùng kiểu: {en|*phenomenon / phenomena*}, {en|*hypothesis / hypotheses*}"],
+            ["**{en|e.g. / i.e.}**", "ví dụ, một vài trong số · tức là, nói lại cho rõ"],
+            ["**{en|economic / economical}**", "thuộc kinh tế · tiết kiệm"],
+            ["**{en|farther / further}**", "{en|*farther*}: khoảng cách đo được · {en|*further*}: cả khoảng cách lẫn mức độ. {en|*further research*} luôn là {en|*further*}"],
+            ["**{en|fewer / less}**", "{en|*fewer*} + đếm được · {en|*less*} + không đếm được"],
+            ["**{en|hear / listen}**", "âm lọt vào tai · chủ động nghe ({en|*listen to*})"],
+            ["**{en|historic / historical}**", "trọng đại, ghi vào lịch sử · thuộc về quá khứ"],
+            ["**{en|imply / infer}**", "dữ liệu, tác giả ngụ ý · người đọc suy ra"],
+            ["**{en|its / it's}**", "của nó · {en|*it is, it has*}. Có dấu lược thì luôn là viết tắt"],
+            ["**{en|lay / lie}**", "{en|*lay–laid–laid*}: đặt cái gì xuống, cần tân ngữ · {en|*lie–lay–lain*}: tự nằm. {en|*lie*} nghĩa nói dối: {en|*lie–lied–lied*}"],
+            ["**{en|lose / loose}**", "{en|*lose*} /luːz/: mất · {en|*loose*} /luːs/: lỏng"],
+            ["**{en|method / methodology}**", "cách làm · lý lẽ chọn cách làm"],
+            ["**{en|percent / percentage point}**", "từ 10% lên 12%: tăng 2 điểm phần trăm ({en|*percentage points*}), tức tăng 20 phần trăm ({en|*percent*})"],
+            ["**{en|principal / principle}**", "chính, hiệu trưởng · nguyên tắc"],
+            ["**{en|remember / remind}**", "tự nhớ · nhắc người khác"],
+            ["**{en|respectively / separately}**", "lần lượt theo đúng thứ tự đã kể · riêng từng cái"],
+            ["**{en|see / look / watch}**", "thấy · nhìn vào ({en|*look at*}) · theo dõi thứ đang diễn ra"],
+            ["**{en|sensitive / sensible}**", "nhạy cảm · hợp lý, biết điều"],
+            ["**{en|significant / important}**", "trong {en|*Results*}: có ý nghĩa thống kê · quan trọng"],
+            ["**{en|than / then}**", "so với · rồi, lúc đó"],
+            ["**{en|their / there / they're}**", "của họ · ở đó · {en|*they are*}"],
+            ["**{en|which / that}**", "xem [Joining clauses](chapters/03-sentence-structure.html#joining)"],
+            ["**{en|who / whom}**", "chủ ngữ · tân ngữ. Sau giới từ, văn trang trọng dùng {en|*whom*}: {en|*participants, most of whom…*}"]
+          ],
+          "filter": "Filter pairs…",
+          "sheet": true,
+          "sheetStyle": "--k-sheet-max: 60vh"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "vocab",
+      "title": "Words with a trap inside",
+      "toc": "Meaning traps",
+      "blocks": [
+        "Từ dễ dùng sai vì nghĩa đổi theo số nhiều, theo mạo từ, theo giới từ, hoặc khi vào bài báo.",
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Academic meaning",
+              "blocks": [
+                "Nghĩa thường ngày đứng trước mũi tên, nghĩa trong bài báo đứng sau.",
+                {
+                  "type": "table",
+                  "head": ["Word", "Meaning", "How to use"],
+                  "rows": [
+                    ["**{en|significant}**", "đáng kể → có ý nghĩa thống kê", "{en|The difference was **significant** (p < 0.05).}"],
+                    ["**{en|literature}**", "văn học → các nghiên cứu đã có", "{en|a review of the **literature**}"],
+                    ["**{en|argue}**", "cãi nhau → lập luận", "{en|The authors **argue** that weather matters.}"],
+                    ["**{en|discipline}**", "kỷ luật → ngành học", "{en|researchers from different **disciplines**}"],
+                    ["**{en|address}**", "địa chỉ → giải quyết", "{en|This study **addresses** two questions.}"],
+                    ["**{en|subject}**", "môn học → người tham gia", "{en|Twenty **subjects** took part.} Còn {en|*subject to*}: chịu, tuỳ thuộc vào"],
+                    ["**{en|critical}**", "chê bai → phân tích có lập luận", "{en|a **critical** review}. Cũng có nghĩa rất quan trọng: {en|a **critical** step}"],
+                    ["**{en|robust}**", "khoẻ → vẫn đúng khi đổi điều kiện", "{en|The result is **robust** to missing data.}"],
+                    ["**{en|trivial}**", "vặt vãnh → suy ra ngay, không đáng chứng minh", "{en|The proof is **trivial**.}"],
+                    ["**{en|bias}**", "thiên vị → sai lệch có hệ thống", "{en|Sampling **bias** affects the estimate.}"],
+                    ["**{en|figure}**", "vóc dáng, con số → hình trong bài", "{en|**Figure** 2 shows the error by route.}"],
+                    ["**{en|account for}**", "giải thích cho; chiếm (bao nhiêu phần trăm)", "{en|Rain **accounts for** part of the delays.}"]
+                  ],
+                  "variants": ["stack"],
+                  "filter": "Filter words…",
+                  "sheetStyle": "--k-sheet-max: 60vh",
+                  "sheet": true
+                }
+              ]
+            },
+            {
+              "label": "Plural changes meaning",
+              "blocks": [
+                "Thêm {en|*-s*} vào mấy từ này là đổi hẳn nghĩa, không chỉ đổi số lượng.",
+                {
+                  "type": "table",
+                  "head": ["Word", "Meaning", "How to use"],
+                  "rows": [
+                    [
+                      "**{en|work → works}**",
+                      "công việc → nhà máy / tác phẩm",
+                      "**work** (không đếm được) = công việc — không bao giờ thêm -s. **works** đổi nghĩa hẳn: **nhà máy / công trình** (a steel {en|*works*}) hoặc **tác phẩm** của một tác giả.\n**I have a lot of work.** — {en|*works*} ✗ ở đây là sai.\n**the complete works of Nam Cao** — toàn bộ tác phẩm."
+                    ],
+                    [
+                      "**{en|custom → customs}**",
+                      "phong tục → hải quan",
+                      "**custom** = phong tục, tập quán. **customs** ngoài nghĩa các phong tục còn = **hải quan** (luôn số nhiều).\n**go through customs** at the airport — làm thủ tục hải quan."
+                    ],
+                    [
+                      "**{en|arm → arms}**",
+                      "cánh tay → vũ khí",
+                      "**arm** = cánh tay. **arms** = **vũ khí** (trang trọng/quân sự): {en|*arms race*} = chạy đua vũ trang, {en|*bear arms*}. Nghĩa hai cánh tay vẫn là arms — ngữ cảnh phân biệt."
+                    ],
+                    [
+                      "**{en|content → contents}**",
+                      "nội dung / sự hài lòng → những thứ bên trong, mục lục",
+                      "**content** (không đếm) = nội dung (video {en|*content*}); là tính từ thì = hài lòng ({en|*content*} with…). **contents** = **thứ chứa bên trong** hoặc **mục lục**: table of {en|*contents*}.\n**the contents of the box** — đồ bên trong hộp."
+                    ],
+                    [
+                      "**{en|good → goods}**",
+                      "điều tốt → hàng hoá",
+                      "**good** = tốt / điều tốt. **goods** (luôn số nhiều) = **hàng hoá**: {en|*consumer goods*}, {en|*deliver the goods*}. Không có a goods."
+                    ],
+                    [
+                      "**{en|damage → damages}**",
+                      "thiệt hại → tiền bồi thường",
+                      "**damage** (không đếm) = thiệt hại, hư hại: {en|*cause damage*}. **damages** (số nhiều, pháp lý) = **tiền bồi thường**.\n**claim damages** — đòi bồi thường. Còn hư hại thì {en|*damages*} ✗ là sai."
+                    ],
+                    [
+                      "**{en|manner → manners}**",
+                      "cách thức → phép lịch sự",
+                      "**manner** = cách thức (in this {en|*manner*}) / phong thái. **manners** = **phép cư xử**: {en|*good manners*}, {en|*table manners*}."
+                    ],
+                    [
+                      "**{en|ground → grounds}**",
+                      "mặt đất → căn cứ (lý do), khuôn viên",
+                      "**ground** = mặt đất. **grounds** đổi nghĩa: **lý do chính đáng** ({en|*grounds for dismissal*} = căn cứ sa thải) và **khuôn viên** (the hospital {en|*grounds*}). Cũng là bã cà phê."
+                    ],
+                    [
+                      "**{en|pain → pains}**",
+                      "cơn đau → công sức bỏ ra",
+                      "**pain** = sự đau. {en|*take pains to do sth*} = **bỏ công sức** làm gì cẩn thận; {en|*go to great pains*} = rất cất công."
+                    ],
+                    [
+                      "**{en|force → forces}**",
+                      "lực, sức mạnh → lực lượng vũ trang",
+                      "**force** = lực, sức mạnh (by {en|*force*}). **forces** = **lực lượng vũ trang**: the armed {en|*forces*}. {en|*in force*} = (luật) đang có hiệu lực."
+                    ],
+                    [
+                      "**{en|minute → minutes}**",
+                      "phút → biên bản họp",
+                      "**minute** = phút. **minutes** ngoài các phút còn = **biên bản cuộc họp**.\n**take the minutes** — ghi biên bản. **send out the minutes** — gửi biên bản họp."
+                    ],
+                    [
+                      "**{en|quarter → quarters}**",
+                      "một phần tư / quý → nơi ăn ở",
+                      "**quarter** = 1/4, quý (Q3), khu phố. **quarters** = **nơi ăn ở** (nhất là quân đội): {en|*living quarters*}. {en|*at close quarters*} = ở cự ly rất gần."
+                    ],
+                    [
+                      "**{en|saving → savings}**",
+                      "khoản tiết kiệm được → tiền để dành",
+                      "**a saving** = một khoản tiết kiệm được (a {en|*saving*} of 20%). **savings** = **tiền để dành**: {en|*savings account*}, life {en|*savings*}. Nghĩa tiền để dành hay bị quên -s."
+                    ],
+                    ["**{en|look → looks}**", "cái nhìn → ngoại hình", "**a look** = cái nhìn (take a {en|*look*}). **looks** = **ngoại hình, nhan sắc**: {en|*good looks*}."],
+                    [
+                      "**{en|premise → premises}**",
+                      "tiền đề → mặt bằng, toà nhà",
+                      "**premise** = tiền đề, luận điểm cơ sở. **premises** (luôn số nhiều) = **mặt bằng / khuôn viên toà nhà**: {en|*on the premises*} = trong khuôn viên."
+                    ]
+                  ],
+                  "variants": ["stack"],
+                  "filter": "Filter words…",
+                  "sheetStyle": "--k-sheet-max: 60vh",
+                  "sheet": true
+                }
+              ]
+            },
+            {
+              "label": "Uncountable",
+              "blocks": [
+                "Tiếng Việt đếm được mọi thứ nên ta quen thêm {en|*-s*}. Những từ này **không có số nhiều**; muốn đếm thì mượn đơn vị, như {en|*a piece of*}.",
+                {
+                  "type": "table",
+                  "head": ["Word", "Meaning", "How to use"],
+                  "rows": [
+                    [
+                      "**{en|information}**",
+                      "thông tin",
+                      "Không đếm được. Đếm bằng {en|*a piece of information*}, {en|*two pieces of information*}.\n{en|*many informations*} ✗ → **a lot of information**."
+                    ],
+                    [
+                      "**{en|advice}**",
+                      "lời khuyên",
+                      "Không đếm. {en|*a piece of advice*}. Đừng nhầm với động từ **advise** /-z/.\n{en|*an advice*} ✗ → **a piece of advice**."
+                    ],
+                    [
+                      "**{en|news}**",
+                      "tin tức (có -s nhưng chia số ít)",
+                      "Nhìn như số nhiều nhưng **chia số ít**: {en|*the news is good*}, không phải {en|*are*} ✗. Đếm bằng {en|*a piece of news*}."
+                    ],
+                    ["**{en|furniture}**", "đồ đạc, nội thất", "Không đếm. {en|*a piece of furniture*}, {en|*some furniture*}. Không có furnitures."],
+                    ["**{en|equipment}**", "thiết bị", "Không đếm. {en|*a piece of equipment*}, {en|*a lot of equipment*}."],
+                    ["**{en|luggage / baggage}**", "hành lý", "Không đếm. {en|*two pieces of luggage*} hoặc {en|*two bags*}."],
+                    ["**{en|software}**", "phần mềm", "Không đếm. Dùng {en|*a piece of software*}, {en|*an app / a program*}, {en|*software tools*}. Không có softwares."],
+                    ["**{en|hardware}**", "phần cứng", "Không đếm được, như software: {en|*a piece of hardware*}."],
+                    ["**{en|feedback}**", "phản hồi", "Không đếm. {en|*some feedback*}, {en|*a piece of feedback*}, {en|*a few comments*}. Không có feedbacks."],
+                    [
+                      "**{en|research}**",
+                      "sự nghiên cứu",
+                      "Không đếm. {en|*do research*}, {en|*a piece of research*}, số nhiều dùng {en|*studies*}. Động từ: {en|*research sth*} (không about)."
+                    ],
+                    ["**{en|progress}**", "tiến độ, tiến bộ", "Không đếm. {en|*make progress*}, {en|*some progress*}.\n{en|*make a progress*} ✗ → **make progress**."],
+                    ["**{en|knowledge}**", "kiến thức", "Không đếm. {en|*a good knowledge of X*} được (a + tính từ + knowledge), nhưng vẫn không có knowledges."],
+                    [
+                      "**{en|staff}**",
+                      "nhân viên (cả tập thể)",
+                      "**staff** = toàn bộ nhân viên. Một người là {en|*a staff member*} / {en|*an employee*} — {en|*a staff*} ✗ nghe sai. Anh-Anh đi với động từ số nhiều ({en|*the staff are…*}), Anh-Mỹ thường số ít ({en|*the staff is…*}). Xem [British or American](chapters/06-clear-paragraphs.html#variants)."
+                    ],
+                    ["**{en|traffic}**", "giao thông", "Không đếm. {en|*heavy traffic*}, {en|*a lot of traffic*}. {en|*a traffic*} ✗."],
+                    ["**{en|homework}**", "bài tập về nhà", "Không đếm. {en|*do homework*} (không make), {en|*a piece of homework*}."],
+                    ["**{en|evidence}**", "bằng chứng", "Không đếm. {en|*a piece of evidence*}, {en|*strong evidence*}."],
+                    ["**{en|accommodation}**", "chỗ ở (Anh-Anh: không -s)", "Anh-Anh không đếm: {en|*find accommodation*}. Anh-Mỹ đôi khi dùng {en|*accommodations*}."],
+                    ["**{en|money}**", "tiền", "Không đếm. Đơn vị là {en|*a sum of money*}; các loại tiền tệ là {en|*currencies*}. {en|*moneys*} chỉ gặp trong văn bản pháp lý, tài chính."],
+                    ["**{en|vocabulary}**", "vốn từ", "Nói vốn từ thì không đếm: {en|*a wide vocabulary*}. Dạng vocabularies chỉ khi so nhiều bộ từ khác nhau."]
+                  ],
+                  "variants": ["stack"],
+                  "filter": "Filter words…",
+                  "sheetStyle": "--k-sheet-max: 60vh",
+                  "sheet": true
+                }
+              ]
+            },
+            {
+              "label": "With or without a/an",
+              "blocks": [
+                "Có {en|*a/an*} thì ra một thứ cụ thể; để trống thì ra nghĩa chung.",
+                {
+                  "type": "table",
+                  "head": ["Word", "Meaning", "How to use"],
+                  "rows": [
+                    [
+                      "**{en|a paper / paper}**",
+                      "bài báo, tờ báo, bài luận → giấy",
+                      "**paper** (không đếm) = giấy. **a paper** = một **bài báo khoa học**, một **tờ báo**, hoặc một **bài luận**. {en|*papers*} còn = giấy tờ tuỳ thân."
+                    ],
+                    [
+                      "**{en|a coffee / coffee}**",
+                      "một ly cà phê → cà phê (chất)",
+                      "**coffee** (không đếm) = cà phê nói chung. **a coffee / two coffees** = một/hai **ly** (rút gọn của a cup of coffee). Cùng kiểu: {en|*a beer*}, {en|*three teas*}."
+                    ],
+                    [
+                      "**{en|a room / room}**",
+                      "căn phòng → chỗ trống",
+                      "**a room** = một căn phòng. **room** (không đếm) = **chỗ trống, không gian**.\n**Is there room for one more?** — còn chỗ không? {en|*a room*} ✗ ở đây là sai."
+                    ],
+                    [
+                      "**{en|an experience / experience}**",
+                      "một trải nghiệm → kinh nghiệm",
+                      "**experience** (không đếm) = kinh nghiệm: {en|*work experience*}. **an experience** = một **trải nghiệm** cụ thể: a scary {en|*experience*}."
+                    ],
+                    [
+                      "**{en|a business / business}**",
+                      "một doanh nghiệp → việc kinh doanh",
+                      "**business** (không đếm) = việc làm ăn: {en|*do business*}. **a business** = một **doanh nghiệp** cụ thể: start a {en|*business*}."
+                    ],
+                    [
+                      "**{en|a glass / glass}**",
+                      "cái ly → thuỷ tinh",
+                      "**glass** (không đếm) = thuỷ tinh: made of {en|*glass*}. **a glass** = cái ly. (**glasses** = kính mắt — lại một nghĩa khác.)"
+                    ],
+                    ["**{en|a light / light}**", "cái đèn → ánh sáng", "**light** (không đếm) = ánh sáng. **a light** = một cái đèn: turn off the {en|*lights*}."],
+                    [
+                      "**{en|a time / time}**",
+                      "một lần / thời điểm → thời gian",
+                      "**time** (không đếm) = thời gian. **a time** = một lần / thời điểm; **times** = số lần (three {en|*times*}) hoặc thời kỳ (modern {en|*times*})."
+                    ]
+                  ],
+                  "variants": ["stack"],
+                  "filter": "Filter words…",
+                  "sheetStyle": "--k-sheet-max: 60vh",
+                  "sheet": true
+                }
+              ]
+            },
+            {
+              "label": "Two opposite meanings",
+              "blocks": [
+                "Một từ mang hai nghĩa **ngược nhau**. Đọc theo ngữ cảnh, đừng đoán từ mặt chữ.",
+                {
+                  "type": "table",
+                  "head": ["Word", "Meaning", "How to use"],
+                  "rows": [
+                    [
+                      "**{en|sanction}**",
+                      "phê chuẩn ↔ trừng phạt",
+                      "Động từ **to sanction** = **chính thức cho phép** (the plan was {en|*sanctioned*}). Danh từ số nhiều **sanctions** = **lệnh trừng phạt** (impose {en|*sanctions*}). Hai nghĩa trái ngược."
+                    ],
+                    [
+                      "**{en|oversight}**",
+                      "sự giám sát ↔ sự sơ suất",
+                      "**oversight** = **sự giám sát** (congressional {en|*oversight*}) nhưng cũng = **lỗi bỏ sót do sơ ý** (a clerical {en|*oversight*})."
+                    ],
+                    [
+                      "**{en|dust}**",
+                      "phủi bụi đi ↔ rắc bột lên",
+                      "**to dust** = **lau/phủi bụi đi** (dust the shelf) nhưng cũng = **rắc một lớp bột lên** (dust with sugar)."
+                    ],
+                    [
+                      "**{en|left}**",
+                      "còn lại ↔ đã rời đi",
+                      "**left** là quá khứ của leave theo hai hướng: **còn lại** (two seats {en|*left*}) và **đã rời đi** (he {en|*left*} early)."
+                    ],
+                    [
+                      "**{en|screen}**",
+                      "che khuất ↔ chiếu ra",
+                      "**to screen** = **che chắn** (screen from view) nhưng cũng = **chiếu (phim)** (screen a film) và **sàng lọc** (screen candidates)."
+                    ],
+                    [
+                      "**{en|overlook}**",
+                      "trông ra ↔ bỏ sót",
+                      "**overlook** = **nhìn ra, trông xuống** (the room overlooks the sea) nhưng cũng = **bỏ sót, ngó lơ** (overlook a mistake)."
+                    ],
+                    [
+                      "**{en|go off}**",
+                      "bật, kêu lên ↔ tắt",
+                      "**go off** = **bắt đầu kêu, nổ** (the alarm {en|*went off*} at six) nhưng cũng = **tắt** (the lights {en|*went off*}). Anh-Anh còn có nghĩa **ôi, hỏng**: the milk has {en|*gone off*}."
+                    ],
+                    [
+                      "**{en|clip}**",
+                      "kẹp vào ↔ cắt rời",
+                      "**to clip** = **kẹp/gắn vào** (clip papers together) nhưng cũng = **cắt bớt** (clip a coupon, clip the hedge)."
+                    ]
+                  ],
+                  "variants": ["stack"],
+                  "filter": "Filter words…",
+                  "sheetStyle": "--k-sheet-max: 60vh",
+                  "sheet": true
+                }
+              ]
+            },
+            {
+              "label": "Fixed preposition",
+              "blocks": [
+                "Những từ này đi với một giới từ cố định, hoặc không cần giới từ. Nhớ nguyên cụm.",
+                {
+                  "type": "table",
+                  "head": ["Word", "Meaning", "How to use"],
+                  "rows": [
+                    [
+                      "**{en|depend}**",
+                      "luôn: depend on",
+                      "Luôn có **on**: {en|*depend on sb/sth*}. {en|*depend of*} ✗, {en|*depend to*} ✗ đều sai. Nói tắt **It depends.** thì bỏ được on."
+                    ],
+                    ["**{en|rely}**", "luôn: rely on", "{en|*rely on sb/sth*} = trông cậy vào. Cùng khuôn với depend on."],
+                    [
+                      "**{en|marry}**",
+                      "marry sb (không with)",
+                      "{en|*marry someone*} — không giới từ.\n{en|*marry with her*} ✗ → **marry her**.\nBị động: {en|*get married to sb*}."
+                    ],
+                    [
+                      "**{en|arrive}**",
+                      "arrive at/in (không to)",
+                      "**arrive in** + thành phố/nước; **arrive at** + địa điểm cụ thể. {en|*arrive to*} ✗ + nơi chốn luôn sai. Nhưng {en|*get to*} thì đúng."
+                    ],
+                    ["**{en|succeed}**", "succeed in doing", "{en|*succeed in doing sth*} (+ V-ing). {en|*succeed to do*} ✗ sai. Danh từ: {en|*success in*}."],
+                    [
+                      "**{en|prevent}**",
+                      "prevent sb from doing",
+                      "{en|*prevent sb from doing sth*}. {en|*prevent sb to do*} ✗ sai. Cùng khuôn: {en|*stop/keep sb from doing*}."
+                    ],
+                    [
+                      "**{en|consist}**",
+                      "consist of (không bị động)",
+                      "{en|*consist of*} = gồm có. Không dùng bị động: {en|*is consisted of*} ✗ → **consists of** hoặc **is composed of**."
+                    ],
+                    [
+                      "**{en|result}**",
+                      "result in (gây ra) / result from (do bởi)",
+                      "**result in** = dẫn tới (X results {en|*in*} Y). **result from** = là hậu quả của (Y results {en|*from*} X). Hai chiều ngược nhau."
+                    ],
+                    ["**{en|apologize}**", "apologize to sb for sth", "{en|*apologize to someone for something*}. {en|*apologize sb*} ✗ sai. Danh từ: {en|*an apology*}."],
+                    [
+                      "**{en|congratulate}**",
+                      "congratulate sb on sth",
+                      "{en|*congratulate sb on sth*} — on là chuẩn; for cũng gặp, nhất là Anh-Mỹ, nhưng on an toàn hơn. {en|Congratulations on your promotion.}"
+                    ],
+                    ["**{en|blame}**", "blame sb for / blame sth on sb", "{en|*blame sb for sth*} hoặc {en|*blame sth on sb*}. {en|*be to blame*} = là người có lỗi."],
+                    [
+                      "**{en|apply}**",
+                      "apply for (xin) / apply to (nộp cho, áp dụng cho)",
+                      "**apply for** + việc/vị trí. **apply to** + nơi nhận (apply to a university) và = **áp dụng cho** (the rule applies to everyone)."
+                    ],
+                    ["**{en|insist}**", "insist on doing", "{en|*insist on doing sth*} hoặc {en|*insist that…*}. {en|*insist to do*} ✗ sai."],
+                    ["**{en|participate}**", "participate in", "{en|*participate in sth*}. {en|*participate to*} ✗ sai. Đời thường hay dùng {en|*take part in*}."],
+                    ["**{en|complain}**", "complain to sb about sth", "{en|*complain to sb about sth*}. Danh từ: {en|*a complaint about…*}"],
+                    [
+                      "**{en|remind}**",
+                      "remind sb of / remind sb to",
+                      "**remind sb of sth** = làm nhớ tới (you remind me of my brother). **remind sb to do** = nhắc ai làm gì. Khác **remember** = tự nhớ."
+                    ]
+                  ],
+                  "variants": ["stack"],
+                  "filter": "Filter words…",
+                  "sheetStyle": "--k-sheet-max: 60vh",
+                  "sheet": true
+                }
+              ]
+            },
+            {
+              "label": "Guessed wrong",
+              "blocks": [
+                "Nghĩa dễ đoán sai theo mặt chữ.",
+                {
+                  "type": "table",
+                  "head": ["Word", "Meaning", "How to use"],
+                  "rows": [
+                    [
+                      "**{en|actually}**",
+                      "thực ra (KHÔNG phải hiện nay)",
+                      "**actually** = thật ra, thực ra (dùng để đính chính). Hiện nay là {en|*currently / at the moment*}.\n**Actually, it is not finished yet.**"
+                    ],
+                    [
+                      "**{en|eventually}**",
+                      "cuối cùng thì (KHÔNG phải có thể)",
+                      "**eventually** = rốt cuộc, sau một hồi (they eventually agreed). Có khả năng là {en|*possibly / maybe*}."
+                    ],
+                    [
+                      "**{en|comprehensive}**",
+                      "toàn diện (KHÔNG phải dễ hiểu)",
+                      "**comprehensive** = đầy đủ, bao quát (a comprehensive guide). Dễ hiểu là {en|*comprehensible / clear*}."
+                    ],
+                    [
+                      "**{en|novel}**",
+                      "tiểu thuyết / mới lạ",
+                      "**a novel** (danh từ) = tiểu thuyết. **novel** (tính từ) = mới lạ (a novel approach). Truyện ngắn là {en|*a short story*}."
+                    ]
+                  ],
+                  "variants": ["stack"],
+                  "filter": "Filter words…",
+                  "sheetStyle": "--k-sheet-max: 60vh",
+                  "sheet": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "phrasebank",
+      "title": "Sentence frames for each part of a paper",
+      "toc": "Sentence frames",
+      "blocks": [
+        "Chọn khung, rồi điền nội dung của bạn vào chỗ X, Y và dấu ba chấm.",
+        {
+          "type": "table",
+          "head": ["Part", "Frame"],
+          "rows": [
+            ["Introduction, context", "{en|X plays an important role in Y.}\n{en|Interest in X has grown over the past decade.}"],
+            ["Introduction, gap", "{en|However, little is known about…}\n{en|Few studies have examined…}\n{en|It remains unclear whether…}"],
+            ["Introduction, aim", "{en|This study examines whether…}\n{en|We propose a method that…}"],
+            ["Review", "{en|Several studies report that…}\n{en|In contrast, Lee and Park (2019) argue that…}"],
+            ["Methods", "{en|We collected data from…}\n{en|X was measured using…}\n{en|To test whether…, we…}"],
+            ["Results", "{en|As Table 2 shows, …}\n{en|X was higher than Y (4.0 vs. 3.0 minutes).}\n{en|There was no significant difference between…}"],
+            ["Discussion", "{en|These results suggest that…}\n{en|One possible explanation is that…}\n{en|This finding is consistent with…}"],
+            ["Limits", "{en|This study has two limitations.}\n{en|These results may not apply to…}"],
+            ["Conclusion", "{en|This thesis has shown that…}\n{en|Future work should examine…}"]
+          ],
+          "filter": "Filter frames…",
+          "caption": "{en|*Lee and Park (2019)*} là nguồn giả, số 4.0 và 3.0 là số minh hoạ.",
+          "sheet": true,
+          "sheetStyle": "--k-sheet-max: 60vh"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "ref-verbs",
+      "title": "Irregular verbs by pattern",
+      "toc": "Irregular verbs",
+      "blocks": [
+        "Học theo khuôn dễ nhớ hơn học theo bảng chữ cái. Nơi ghi hai dạng thì V2 và V3 giống nhau.",
+        {
+          "type": "table",
+          "head": ["Pattern", "Verbs (V1 – V2 – V3)"],
+          "rows": [
+            [
+              "**Không đổi**\nA – A – A",
+              "{en|*cut · put · let · set · hit · cost · hurt · shut · spread · cast · burst · quit · split · read*} ({en|*read*} viết như nhau, V2 và V3 đọc /red/)"
+            ],
+            ["**V1 = V3**\nA – B – A", "{en|come–came–come · become–became–become · overcome–overcame–overcome · run–ran–run}"],
+            ["**Đuôi {en|*-ought, -aught*}**\nA – B – B", "{en|buy–bought · bring–brought · think–thought · fight–fought · seek–sought · catch–caught · teach–taught}"],
+            [
+              "**Đuôi {en|*-t*}**\nA – B – B",
+              "{en|keep–kept · sleep–slept · feel–felt · leave–left · mean–meant · deal–dealt · build–built · send–sent · spend–spent · lend–lent · lose–lost}"
+            ],
+            [
+              "**Đổi nguyên âm hoặc thêm {en|*-d*}**\nA – B – B",
+              "{en|*have–had · make–made · say–said · pay–paid · hold–held · tell–told · sell–sold · find–found · sit–sat · stand–stood · understand–understood · hear–heard · get–got · meet–met · lead–led · win–won*}. Tiếng Anh Mỹ: V3 của {en|*get*} thường là {en|*gotten*}"
+            ],
+            ["**{en|i – a – u}**\nA – B – C", "{en|begin–began–begun · drink–drank–drunk · sing–sang–sung · swim–swam–swum · ring–rang–rung}"],
+            [
+              "**{en|-o-} rồi {en|-en}**\nA – B – C",
+              "{en|drive–drove–driven · write–wrote–written · ride–rode–ridden · rise–rose–risen · arise–arose–arisen · break–broke–broken · speak–spoke–spoken · choose–chose–chosen · freeze–froze–frozen · steal–stole–stolen · wake–woke–woken}"
+            ],
+            ["**{en|-ew} rồi {en|-own}**\nA – B – C", "{en|know–knew–known · grow–grew–grown · throw–threw–thrown · fly–flew–flown · blow–blew–blown · draw–drew–drawn}"],
+            [
+              "**Riêng lẻ**\nA – B – C",
+              "{en|be–was/were–been · go–went–gone · do–did–done · see–saw–seen · eat–ate–eaten · take–took–taken · give–gave–given · fall–fell–fallen · forget–forgot–forgotten · hide–hid–hidden · show–showed–shown · lie–lay–lain}"
+            ]
+          ],
+          "filter": "Filter verbs…",
+          "sheet": true,
+          "sheetStyle": "--k-sheet-max: 60vh"
+        },
+        "Hay dùng trong bài báo: {en|*find, show, draw, choose, take, give, write, lead, hold, build*}."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "particles",
+      "title": "What the particle adds",
+      "toc": "Particles",
+      "blocks": [
+        "Gặp cụm lạ thì thử từng nghĩa của tiểu từ.",
+        {
+          "type": "table",
+          "head": ["Particle", "Core meaning", "Examples"],
+          "rows": [
+            ["**{en|up}**", "hướng lên / dựng lên", "{en|stand up · pick up · look up · set up}"],
+            ["**{en|up}**", "tăng lên", "{en|speed up · turn up · warm up · scale up}"],
+            ["**{en|up}**", "làm cho hết, cho xong", "{en|eat up · use up · finish up · wrap up · fill up}"],
+            ["**{en|up}**", "bỗng xuất hiện", "{en|show up · come up · turn up · pop up}"],
+            ["**{en|down}**", "hướng xuống", "{en|sit down · put down · look down}"],
+            ["**{en|down}**", "giảm bớt", "{en|slow down · calm down · cut down · turn down}"],
+            ["**{en|down}**", "ghi lại", "{en|write down · note down · take down · jot down}"],
+            ["**{en|down}**", "dừng hẳn, hỏng", "{en|shut down · break down · close down}"],
+            ["**{en|out}**", "ra khỏi", "{en|go out · take out · get out · move out}"],
+            ["**{en|out}**", "dùng cho hết sạch", "{en|run out · sell out · wear out · burn out}"],
+            ["**{en|out}**", "phân phát ra nhiều phía", "{en|hand out · give out · spread out}"],
+            ["**{en|out}**", "lộ ra, tìm ra", "{en|find out · turn out · work out · point out · figure out}"],
+            ["**{en|off}**", "tách rời khỏi", "{en|cut off · take off · break off · lay off}"],
+            ["**{en|off}**", "huỷ, hoãn", "{en|call off · put off}"],
+            ["**{en|off}**", "bắt đầu lên đường", "{en|set off · take off · kick off}"],
+            ["**{en|off}**", "ngắt nguồn", "{en|turn off · switch off · log off}"],
+            ["**{en|on}**", "tiếp tục không dừng", "{en|carry on · go on · keep on · move on}"],
+            ["**{en|on}**", "gắn vào, mặc vào", "{en|put on · try on · clip on}"],
+            ["**{en|on}**", "bật nguồn", "{en|turn on · switch on · log on}"],
+            ["**{en|in}**", "đi vào", "{en|come in · go in · move in · check in}"],
+            ["**{en|in}**", "nộp lại cho người có thẩm quyền", "{en|hand in · turn in · send in}"],
+            ["**{en|in}**", "điền, cắm vào đúng chỗ", "{en|fill in · plug in · log in}"],
+            ["**{en|in}**", "nhượng bộ", "{en|give in · cave in}"],
+            ["**{en|in}**", "tham gia cùng", "{en|join in · chip in}"],
+            ["**{en|over}**", "xem lại kỹ từ đầu tới cuối", "{en|go over · look over · think over · check over}"],
+            ["**{en|over}**", "chuyển giao quyền/vật", "{en|hand over · take over · turn over}"],
+            ["**{en|over}**", "vượt qua được", "{en|get over · blow over}"],
+            ["**{en|through}**", "đi hết một quá trình", "{en|go through · get through · see through · follow through · look through}"],
+            ["**{en|through}**", "xuyên qua rào cản", "{en|break through · come through}"],
+            ["**{en|back}**", "trở lại chỗ cũ", "{en|come back · go back · call back · bring back}"],
+            ["**{en|back}**", "đáp trả lại", "{en|pay back · answer back · fight back}"],
+            ["**{en|back}**", "kìm lại, bớt đi", "{en|hold back · cut back · keep back}"],
+            ["**{en|away}**", "cất đi, bỏ đi", "{en|put away · throw away · give away}"],
+            ["**{en|away}**", "rời xa khỏi", "{en|run away · get away · walk away}"],
+            ["**{en|away}**", "làm miệt mài không nghỉ", "{en|work away · type away}"]
+          ],
+          "variants": ["stack"],
+          "filter": "Filter particles…",
+          "sheet": true,
+          "sheetStyle": "--k-sheet-max: 60vh"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "ref-tools",
+      "title": "Tools worth keeping",
+      "toc": "Tools",
+      "blocks": [
+        "Mỗi việc một công cụ là đủ.",
+        {
+          "type": "table",
+          "head": ["Job", "Tool", "Note"],
+          "rows": [
+            [
+              "Look up a word",
+              "[Cambridge Dictionary](https://dictionary.cambridge.org/)\n[Oxford Learner's Dictionaries](https://www.oxfordlearnersdictionaries.com/)\n[Merriam-Webster](https://www.merriam-webster.com/)",
+              "chọn bản Anh–Anh cho người học, nghe cách đọc"
+            ],
+            ["Look up a phrase", "[ozdic.com](https://ozdic.com/); mục {en|*Collocations*} của Oxford", "khi không chắc động từ đi với danh từ"],
+            ["Academic phrases", "[Academic Phrasebank](https://www.phrasebank.manchester.ac.uk/) ({en|*University of Manchester*})", "khung câu theo từng phần bài báo"],
+            ["Word lists", "{en|*NGSL, Oxford 3000*}\n[[academic-word-list|AWL]]", "dưới 2,000 [[word-family|họ từ]]: hai danh sách đầu; trên 2,000: AWL"],
+            ["Hear a word in real speech", "[YouGlish](https://youglish.com/)", "nhiều giọng"],
+            ["Flashcards", "[Anki](https://apps.ankiweb.net/)", "tự viết thẻ"],
+            ["Test vocabulary size", "[Lextutor Vocabulary Size Test](https://www.lextutor.ca/tests/)", "mỗi quý một lần, cùng một bài"],
+            ["Manage references", "[Zotero](https://www.zotero.org/)", "miễn phí; vẫn phải soát tên, năm"],
+            ["Check grammar", "[LanguageTool](https://languagetool.org/)", "báo lỗi, bạn tự sửa"],
+            ["Grammar book", "{en|*English Grammar in Use*} (Murphy)", "để tra, không đọc liền"],
+            ["Practice sentences", "[Sentence bank](sentences.html)", "học 2,415 câu trong bảng, rồi tự kiểm tra"]
+          ],
+          "variants": ["stack"],
+          "sheet": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": [
+        "English",
+        "Vietnamese to English"
+      ],
+      "title": "Sentence bank",
+      "lead": "Học từng chủ đề. **1.** Đọc câu, từ và ngữ pháp. **2.** Bấm **Hide English**, nhìn câu Việt, tự nói câu Anh, rồi bấm vào ô trống để xem lại. **3.** Bấm **Test this topic** để tự dịch và xem điểm. Câu nào thuộc rồi thì đánh dấu **Learned**."
+    },
+    {
+      "type": "el",
+      "tag": "div",
+      "attrs": {
+        "id": "sb"
+      }
+    },
+    {
+      "type": "details",
+      "summary": "How scoring works",
+      "id": "sb-scoring",
+      "blocks": [
+        {
+          "type": "ol",
+          "items": [
+            "Không tính hoa thường, dấu câu. Dạng rút gọn được mở ra trước khi so: {en|don't} = {en|do not}, {en|it's} = {en|it is}, {en|I'd told} = {en|I had told}. Gõ thiếu dấu nháy ({en|dont}) vẫn được tính.",
+            "Hai câu được dóng từng từ theo thứ tự. Từ gõ sai nhẹ ({en|recieve}, {en|report} / {en|reports}) được tính một phần.",
+            "Điểm = 2 × số từ khớp ÷ (số từ bạn gõ + số từ câu mẫu). Thiếu từ, thừa từ, đảo thứ tự đều bị trừ.",
+            "Câu mẫu có nhiều cách nói thì lấy cách cho điểm cao nhất.",
+            "Câu mẫu chỉ là một cách nói. Điểm thấp chưa chắc là sai: đọc lại câu mẫu để so."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Trong câu mẫu: chữ thường là khớp, {.sb-near|gạch chấm} là gần đúng, {.sb-miss|đậm, gạch dưới} là thiếu, {.sb-extra|gạch ngang} là từ bạn gõ thừa."
+        }
+      ]
+    }
+  ],
+  "texts": {
+    "keys": "Enter: chấm và xuống câu sau. ↑ ↓: đổi câu. Esc: rời ô gõ.",
+    "studied": "Đã học {a} / {b} câu ở Study.",
+    "verdicts": [
+      "lệch",
+      "còn xa",
+      "gần đúng",
+      "rất sát",
+      "chuẩn"
+    ],
+    "empty": "Thử chữ ngắn hơn, hoặc bỏ bớt bộ lọc.",
+    "reset": "Xoá {n} câu đã làm ở đây?",
+    "deckLead": "Nạp file hai cột: trái tiếng Việt, phải tiếng Anh (Markdown, Excel .xlsx, CSV). Tiêu đề ## trong Markdown thành chủ đề. Cũng có thể kéo thả file vào trang.",
+    "deckPaste": "Hoặc dán hai cột từ Excel, Google Sheets",
+    "deckSample": "Rất vui được gặp bạn. | Nice to meet you.",
+    "imported": "Đã nạp {n} câu, {t} chủ đề.",
+    "skipped": "Bỏ {n} dòng thiếu cột.",
+    "noPairs": "Không tìm thấy cặp câu nào. Cần hai cột: tiếng Việt, tiếng Anh.",
+    "tooBig": "Bộ câu quá lớn để lưu lại; lần sau mở trang phải nạp lại file.",
+    "full": "Không lưu được tiến độ: bộ nhớ trình duyệt đầy.",
+    "xls": "File .xls kiểu cũ không đọc được. Mở bằng Excel rồi lưu thành .xlsx hoặc CSV.",
+    "badFile": "Không đọc được file này.",
+    "loadFail": "Không tải được bộ câu. Kiểm tra mạng rồi tải lại trang.",
+    "exportLead": "Các câu dưới 85%, dạng bảng Markdown. Chép bảng, hoặc chép kèm lời nhờ AI giải thích lỗi.",
+    "exportNone": "Không có câu nào dưới 85%.",
+    "copied": "Đã chép {n} câu.",
+    "copyBlocked": "Trình duyệt chặn chép: bôi đen bảng rồi bấm Ctrl+C.",
+    "exportHead": [
+      "Tiếng Việt",
+      "Tôi dịch",
+      "Câu mẫu"
+    ],
+    "prompt": "Đây là các câu tôi dịch từ tiếng Việt sang tiếng Anh bị sai. Hãy đọc từng câu, chỉ ra lỗi của tôi (ngữ pháp, từ vựng, cách diễn đạt), giải thích vì sao sai và đưa ra câu đúng, tự nhiên. Cuối cùng tóm tắt những lỗi tôi hay lặp lại.",
+    "promptSample": " Cột \"Câu mẫu\" chỉ là một cách dịch tham khảo: câu nào tôi dịch vẫn đúng thì nói rõ."
+  }
+}

@@ -15,6 +15,7 @@ Ba luật gốc:
 | `index.html` + `data/collection.js` | trang chủ | danh mục page theo mục, tìm kiếm, phím tắt |
 | `common/ui/` | UI Kit | thư viện dùng chung, đứng riêng được: component, khuôn trang, trang mẫu, công cụ. Bắt đầu ở `common/ui/CLAUDE.md` |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations; luật riêng ở `llm-foundations/CLAUDE.md` |
+| `english/` | page nhiều file | khoá tiếng Anh học thuật và Sentence bank; luật riêng ở `english/CLAUDE.md` |
 | `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), JS ở `pages/js/` |
 | `step-planner/` | app độc lập | Data Science Step Planner; luật riêng ở `step-planner/CLAUDE.md` |
 | `md-annotate/` | app độc lập | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
@@ -53,6 +54,9 @@ Mỗi file một việc. Điều file khác đã ghi thì trỏ tới, đừng c
 | `content/sources.md` | nguồn của từng con số trong khoá |
 | `content/glossary.md` | thuật ngữ; nguồn sinh `glossary.js` |
 | `content/verify/<bài báo>.md` | bằng chứng đối chiếu chương với bài báo gốc |
+| **Khoá tiếng Anh, `english/`** | |
+| `README.md`, `CLAUDE.md`, `HANDOFF.md` | cấu trúc và cách chạy; luật riêng; việc dở |
+| `content/sentences.md` | bộ câu Việt – Anh; nguồn sinh `data/sentences.json` |
 | **Phần độc lập** | có bộ file md riêng, xem `CLAUDE.md` của từng thư mục |
 
 Thư mục page nhiều file bắt buộc có đủ ba file `README.md`, `CLAUDE.md`, `HANDOFF.md`. Page một file không cần file nào.

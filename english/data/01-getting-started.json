@@ -1,0 +1,342 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": ["Chapter 01", "Build the base"],
+      "title": "Getting started",
+      "vi": "Học thế nào cho vào",
+      "lead": "Bạn học nhiều năm mà đọc bài báo vẫn chậm, viết vẫn sai? Chương này chỉ ra chỗ hỏng và cách ôn cho nhớ.",
+      "meta": {"readtime": true}
+    },
+    {
+      "type": "tldr",
+      "big": "Học tiếng Anh là lặp bốn bước: hiểu, để ý, tự lấy ra, làm tới khi quen tay.",
+      "items": [
+        "Biết luật chưa đủ: phải tự viết, tự nói ra được.",
+        "Phần lớn lỗi của người Việt lặp lại theo vài kiểu, nên soát được theo danh sách.",
+        "Ôn rải ra nhiều ngày nhớ lâu hơn học dồn một buổi."
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "analogy",
+      "title": "Analogy",
+      "blocks": [
+        "Học ngôn ngữ giống tập thể thao: đọc sách về bơi không làm bạn biết bơi.",
+        "**Chỗ ví von không khớp:** cơ bắp cần ngày nghỉ, còn tiếng Anh thì gặp mỗi ngày một ít là tốt nhất."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "how-english-works",
+      "title": "English hides grammar in word endings",
+      "toc": "How English works",
+      "blocks": [
+        "Tiếng Việt thêm một từ riêng; tiếng Anh đổi cái đuôi của từ.",
+        {
+          "type": "table",
+          "head": ["Meaning", "Vietnamese", "English"],
+          "rows": [
+            ["quá khứ", "**đã** phân tích", "{en|analyz**ed**}"],
+            ["nhiều", "**những** mô hình", "{en|model**s**}"],
+            ["đang làm", "**đang** thu thập", "{en|collect**ing**}"],
+            ["của ai", "dữ liệu **của** tác giả", "{en|the author**'s** data}"]
+          ],
+          "variants": ["compact"],
+          "sheet": true
+        },
+        "Đuôi từ nhỏ nên dễ bỏ sót, cả khi đọc lẫn khi viết. Vị trí thì hai thứ tiếng giống nhau: đổi chỗ là đổi nghĩa.",
+        {
+          "type": "compare",
+          "items": [{"kind": "bad", "blocks": ["✗ {en|We analyze three model last year.}"]}, {"kind": "good", "blocks": ["✓ {en|We analyz**ed** three model**s** last year.}"]}]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": ["Lấy một đoạn 5 câu bạn viết gần đây. Khoanh mọi đuôi {en|*-s, -ed, -ing*}. Chỗ nào đáng có mà thiếu?"]
+        },
+        {
+          "type": "details",
+          "summary": "Six skills that grow separately",
+          "blocks": [
+            {
+              "type": "table",
+              "head": ["Skill", "What it is", "Sign that it is weak"],
+              "rows": [
+                ["Receptive vocabulary", "thấy từ thì hiểu", "tra hơn 5 từ mỗi trang bài báo"],
+                ["Productive vocabulary", "tự lấy ra được từ đúng", "viết quanh quẩn {en|*good, big, do, thing*}"],
+                ["Grammar sense", "thấy câu sai là \"gợn\"", "phải nhẩm luật mới viết được một câu"],
+                ["Sound decoding", "nghe ra từng từ", "đọc phụ đề thì hiểu, nghe thì không"],
+                ["Fluency", "lấy ra đủ nhanh", "biết từ mà nghĩ ra quá muộn"],
+                ["[[Register]]", "biết câu hợp với ai", "email cho thầy cô nghe như tin nhắn"]
+              ],
+              "variants": ["compact", "stack"],
+              "sheet": true
+            },
+            "Giỏi ô này không tự kéo theo ô kia. Luyện đúng ô yếu."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "levels",
+      "title": "Find your level",
+      "toc": "Levels",
+      "blocks": [
+        "[[cefr|CEFR]] đo bằng việc làm được, nên bạn tự chấm được.",
+        {
+          "type": "table",
+          "head": ["Level", "With academic English you can", "Guided hours (total)"],
+          "rows": [
+            ["A2", "đọc email ngắn, hiểu tiêu đề bài", "180–200"],
+            ["B1", "hiểu ý chính một [[abstract]] quen chủ đề", "350–400"],
+            {"hl": true, "cells": ["**B2**", "đọc bài báo trong ngành, viết đoạn văn rõ", "500–600"]},
+            ["C1", "viết luận văn có lập luận, đọc nhanh", "700–800"]
+          ],
+          "variants": ["compact", "stack"],
+          "num": [2],
+          "caption": "A1: 90–100 giờ; C2: 1,000–1,200 giờ. Giờ học có hướng dẫn, cộng dồn, theo Cambridge.",
+          "sheet": true
+        },
+        "**B2 là mức đáng nhắm trước** cho cao học. Đây là ước tính cho lớp học, đừng dùng để chê mình học chậm.",
+        {
+          "type": "viz",
+          "id": "viz-level-check",
+          "title": "Level check",
+          "goal": "Biết mức của mình và mức kế tiếp cách bao nhiêu giờ.",
+          "caption": "Chỉ tick việc bạn **làm được thật**. Đạt một mức khi tick ít nhất 2 trong 3 việc. **Để ý:** thiếu mức dưới thì mức trên không được tính.",
+          "alt": "Sáu mức, mỗi mức ba việc. Số giờ tính từ điểm giữa của từng mức: A1 95, A2 190, B1 375, B2 550, C1 750, C2 1,100. Ví dụ đang ở B1: tới B2 còn 550 − 375 = 175 giờ, học 1 giờ mỗi ngày thì khoảng 6 tháng.",
+          "texts": {
+            "a1-1": "Giới thiệu mình và ngành học bằng câu ngắn",
+            "a1-2": "Hiểu biển báo, mẫu đơn quen thuộc",
+            "a1-3": "Hỏi giờ, phòng học",
+            "a2-1": "Đọc hiểu email ngắn của giảng viên",
+            "a2-2": "Kể việc đã làm tuần trước",
+            "a2-3": "Đoán được chủ đề một bài báo từ tiêu đề",
+            "b1-1": "Tóm tắt ý chính một abstract quen chủ đề",
+            "b1-2": "Viết email xin hẹn gặp rõ ràng",
+            "b1-3": "Theo được bài giảng nói chậm, có slide",
+            "b2-1": "Đọc một bài báo trong ngành, tra vài từ mỗi trang",
+            "b2-2": "Viết đoạn 150 từ có câu chủ đề và bằng chứng",
+            "b2-3": "Trình bày 10 phút, trả lời được câu hỏi đơn giản",
+            "c1-1": "Viết mục tổng quan so sánh nhiều nguồn",
+            "c1-2": "Nhận ra tác giả đang nói giảm hay nói quá",
+            "c1-3": "Phản biện một bài trong seminar mà không phải tìm từ",
+            "c2-1": "Viết bài báo mà người đọc không vướng về tiếng Anh",
+            "c2-2": "Hiểu cả lời đùa và hàm ý khi nghe thảo luận nhanh",
+            "c2-3": "Sửa bài tiếng Anh cho người khác và giải thích được vì sao",
+            "next-none": "**Việc nên làm:** bắt đầu với 1,000 từ hay gặp nhất và [chương 03, mục Clause](03-sentence-structure.html#clause).",
+            "next-A1": "**Việc nên làm:** học thêm từ theo tần suất; đọc chương 02, 03.",
+            "next-A2": "**Việc nên làm:** đi lần lượt chương 01 đến 04, mỗi ngày đọc một đoạn ngắn.",
+            "next-B1": "**Việc nên làm:** bắt đầu đọc abstract mỗi ngày; học chương 04, 05, 06.",
+            "next-B2": "**Việc nên làm:** vào chương 06, 07; viết mỗi tuần một đoạn tổng quan.",
+            "next-C1": "**Việc nên làm:** đọc sâu trong ngành hẹp của bạn, nhờ người sửa bài viết dài.",
+            "next-C2": "**Việc nên làm:** từ đây đo bằng công việc thật."
+          }
+        },
+        {"type": "callout", "kind": "tip", "title": "Try it", "blocks": ["Ghi mức của bạn và ngày hôm nay vào sổ. Ba tháng nữa chấm lại."]},
+        {
+          "type": "details",
+          "summary": "How many words each level needs",
+          "blocks": [
+            "Gợi ý của Paul Nation, tính theo [[word-family|họ từ]]: A2 khoảng 1,000; B1 2,000–3,000; B2 4,000; C1 5,000–6,000; C2 7,000–9,000. CEFR không quy định số từ, và người học thật thường biết ít hơn mức này."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "gaps",
+      "title": "Where Vietnamese speakers slip",
+      "toc": "Common gaps",
+      "blocks": [
+        "Nhiều lỗi là do mang khung tiếng Việt sang tiếng Anh.",
+        {
+          "type": "table",
+          "head": ["Vietnamese habit", "Wrong ✗", "Right ✓", "Learn it"],
+          "rows": [
+            ["không đổi đuôi từ", "{en|The model reduce error.}", "{en|The model reduce**s** error.}", "[Noun phrases](03-sentence-structure.html#long-nouns)"],
+            ["không có [[article|mạo từ]]", "{en|We propose new method.}", "{en|We propose **a** new method.}", "[Articles](03-sentence-structure.html#articles)"],
+            ["bỏ chủ ngữ, bỏ {en|*be*}", "{en|Is difficult to measure.}", "{en|**It is** difficult to measure.}", "[Clause](03-sentence-structure.html#clause)"],
+            ["\"có\" = {en|*have*}", "{en|There have two limits.}", "{en|**There are** two limits.}", "[Clause](03-sentence-structure.html#clause)"],
+            ["\"tuy… nhưng…\"", "{en|Although it rained, but…}", "{en|Although it rained, …}", "[Joining clauses](03-sentence-structure.html#joining)"],
+            ["dịch từng chữ", "{en|make a research}", "{en|**do research**}", "[Collocations](02-academic-vocabulary.html#chunks)"]
+          ],
+          "variants": ["stack"],
+          "sheet": true
+        },
+        {
+          "type": "cloze",
+          "q": "Try it: điền từ vào chỗ trống.",
+          "lang": "en",
+          "bank": true,
+          "extra": ["but", "there have", "a"],
+          "text": "Although the sample {{was}} small, we found {{an}} effect. {{There are}} two possible reasons.",
+          "explain": "{en|*Although*} đã đủ, không thêm {en|*but*}. {en|*an*} vì {en|*effect*} mở bằng nguyên âm. \"Có\" ở đây là {en|*there are*}."
+        },
+        {
+          "type": "details",
+          "summary": "Four more gaps, mostly in speech",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Âm cuối:** tiếng Việt chỉ có vài âm cuối, nên {en|*nice*} dễ thành \"nai\", {en|*bad*} dễ thành \"bát\".",
+                "**Chùm phụ âm:** tiếng Việt không có {en|*str-, -sks*}, nên dễ chèn nguyên âm hoặc bỏ bớt âm.",
+                "**Nhịp:** tiếng Việt đọc các âm tiết gần đều nhau; tiếng Anh kéo dài âm nhấn và nén âm còn lại.",
+                "**Cao độ:** tiếng Việt lên xuống giọng để đổi nghĩa từ; tiếng Anh dùng nó để hỏi, để nhấn ý."
+              ]
+            },
+            "Luyện bốn chỗ này ở [chương 08](08-email-talks-listening.html#inventory).",
+            "Không phải lỗi nào cũng do tiếng Việt. \"{en|Where you work?}\" là lỗi người học ở nhiều nước đều qua."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "engine",
+      "title": "Four steps from reading to using",
+      "toc": "The learning loop",
+      "blocks": [
+        "Hiểu → để ý → tự lấy ra → quen tay. Thiếu bước nào thì dừng ở bước ấy.",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {"title": "Input", "text": "Đọc, nghe thứ hiểu được phần lớn."},
+            {"title": "Notice", "text": "Thấy câu người ta khác câu mình sẽ viết."},
+            {"title": "Retrieve", "text": "Che lại, [[retrieval-practice|tự nhớ]] và viết ra."},
+            {"title": "Automate", "text": "Dùng nhiều lần, trong nhiều câu."}
+          ]
+        },
+        "Bạn đọc câu \"{en|The gain was smaller in heavy rain.}\" Bạn để ý tác giả viết {en|*gain*}, không viết {en|*good result*}. Hôm sau bạn che bài và viết lại câu ấy. Tuần sau bạn dùng {en|*gain*} trong đoạn của mình.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · \"Học chắc ngữ pháp thì tự khắc viết được\"",
+          "blocks": ["Biết luật giúp bạn **sửa** câu. Viết ra được câu thì phải tập viết."]
+        },
+        {"type": "callout", "kind": "tip", "title": "Try it", "blocks": ["Chọn một câu hay trong bài đang đọc. Đọc hai lần, che lại, viết ra. So từng chữ."]},
+        {
+          "type": "details",
+          "summary": "Where common methods stop",
+          "blocks": [
+            {
+              "type": "table",
+              "head": ["What you do", "Step it reaches"],
+              "rows": [
+                ["xem video liền mạch, không dừng", "{en|Input}"],
+                ["đọc sách ngữ pháp", "{en|Notice}"],
+                ["làm thẻ nhớ, viết lại từ trí nhớ", "{en|Retrieve}"],
+                ["mỗi tuần viết một đoạn, cùng một chủ đề", "{en|Automate}"]
+              ],
+              "variants": ["compact"],
+              "sheet": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "memory",
+      "title": "Review before it is gone",
+      "toc": "Spaced review",
+      "blocks": [
+        "Mỗi lần tự nhớ lại được, bạn quên chậm hơn.",
+        "Ta quên nhanh trong những ngày đầu, rồi chậm dần. Vì vậy hãy [[spaced-repetition|ôn lại vài lần]], lần sau cách xa lần trước: 1, 3, 7, 21, 60 ngày. Lịch này dễ nhớ, không phải lịch duy nhất đúng.",
+        {
+          "type": "viz",
+          "id": "viz-spacing",
+          "label": "Interactive · toy model",
+          "title": "Same five reviews, two schedules",
+          "goal": "Thấy năm lần ôn đặt khác chỗ cho kết quả khác hẳn.",
+          "caption": "Kéo số ngày. **Để ý:** hai đường cùng năm lần ôn. Mô hình đồ chơi: hình dạng đáng tin, con số thì không.",
+          "alt": "Ôn dồn cả năm lần trong ngày đầu: sau 30 ngày gần như quên hết. Ôn vào ngày 1, 3, 7, 21, 60: sau 30 ngày mới ôn bốn lần mà mô hình cho còn nhớ khoảng 86%.",
+          "texts": {"svg": "Phần còn nhớ theo số ngày, ôn giãn cách so với ôn dồn"}
+        },
+        {
+          "type": "table",
+          "head": ["Bad card ✗", "Good card ✓"],
+          "rows": [
+            ["{en|*significant*} = đáng kể", "{en|The difference was not statistically ___.} → {en|significant}"],
+            ["{en|*run*} = chạy, vận hành, ứng cử…", "{en|*run an experiment*} = làm thí nghiệm"],
+            ["chỉ hỏi Anh → Việt", "thêm chiều Việt → Anh"]
+          ],
+          "variants": ["compact"],
+          "sheet": true
+        },
+        {"type": "callout", "kind": "tip", "title": "Try it", "blocks": ["Viết 5 thẻ từ bài đang đọc. Mỗi thẻ một câu thật, một chỗ trống. Hẹn ôn ngày mai."]},
+        {
+          "type": "details",
+          "summary": "How many cards a day",
+          "blocks": [
+            "10 thẻ mới mỗi ngày là bền: một năm 3,650 thẻ. Thêm 50 thẻ một ngày rồi bỏ sau hai tuần thì gần như mất hết. Thẻ sai mãi thường do viết dở: xoá, viết lại.",
+            "Ứng dụng xếp lịch giùm: [Anki](https://apps.ankiweb.net/)."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "What research says about timing",
+          "deep": true,
+          "blocks": [
+            "Ebbinghaus đo đường quên từ năm 1885. Hàm mũ $R=e^{-t/S}$ chỉ là mô hình đơn giản, không khớp tốt với số liệu.",
+            "Với **một** lần ôn, thời điểm tốt nằm khoảng 10–20% quãng tới lúc cần nhớ: thi sau 30 ngày thì ôn sau 3–6 ngày.",
+            "Giãn dần và cách đều cho kết quả gần nhau; điều chắc chắn hơn là **có giãn** và **tự nhớ lại**.",
+            "Nguồn: Wikipedia, [Forgetting curve](https://en.wikipedia.org/wiki/Forgetting_curve); [Spaced repetition](https://en.wikipedia.org/wiki/Spaced_repetition)."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Self-check",
+      "toc": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Bạn giải thích được luật mà viết vẫn sai. Nên làm gì?",
+          "options": ["Tự viết nhiều câu rồi soát", "Đọc thêm sách ngữ pháp", "Học thêm từ mới"],
+          "correct": 0,
+          "explain": "Bạn đã qua bước để ý, còn thiếu bước tự lấy ra và lặp lại. Sách và từ mới chỉ thêm {en|*input*}."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Cách nào nhớ lâu nhất với cùng số lần ôn?",
+          "options": ["Ôn 5 lần trong một tối", "Ôn 5 lần rải ra nhiều tuần", "Đọc lại ghi chép 5 lần"],
+          "correct": 1,
+          "explain": "Rải ra buộc bạn phải nhớ lại lúc đã hơi quên. Ôn dồn thì chưa kịp quên đã ôn. Đọc lại chỉ tạo cảm giác quen."
+        },
+        {
+          "type": "quiz",
+          "q": "3. Câu nào đúng?",
+          "options": ["{en|There have three reasons.}", "{en|Have three reasons.}", "{en|There are three reasons.}"],
+          "correct": 2,
+          "explain": "\"Có\" chỉ sự tồn tại là {en|*there is, there are*}. {en|*Have*} cần một chủ ngữ là người hoặc vật sở hữu."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Connections",
+      "toc": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {"title": "This chapter", "on": true, "text": "Mức của bạn, lỗi gốc, cách ôn."},
+            {"title": "Next", "text": "[02 Academic vocabulary](02-academic-vocabulary.html): từ nào học trước."},
+            {"title": "Later", "text": "[Study plan](../plan.html): đưa vòng bốn bước vào lịch."}
+          ]
+        }
+      ]
+    }
+  ]
+}

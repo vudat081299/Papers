@@ -1,0 +1,527 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": ["Plan", "Study every day"],
+      "title": "Study plan",
+      "vi": "Lịch học và đo tiến bộ",
+      "lead": "Kế hoạch tốt là kế hoạch bạn còn làm được vào ngày bận. Bắt đầu từ một giờ mỗi ngày, có sàn 20 phút.",
+      "meta": {"readtime": true}
+    },
+    {
+      "type": "tldr",
+      "big": "Mỗi ngày đọc một ít, viết một ít, ôn thẻ; mỗi tuần đo một lần.",
+      "items": [
+        "Một tháng: đọc trọn một bài báo, viết được một đoạn tổng quan và một abstract.",
+        "Một năm: có bản thảo một chương luận văn bằng tiếng Anh.",
+        "Đo tốc độ đọc và số lỗi, đừng đo số giờ."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "routine",
+      "title": "One hour a day",
+      "toc": "Daily hour",
+      "blocks": [
+        "Năm khối, 60 phút. Ngày bận còn 20.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Minutes", "Block", "Do"],
+          "rows": [
+            ["20", "**Read**", "một đoạn bài báo: ý chính, câu khó, cụm hay"],
+            ["15", "**Write**", "3–8 câu về thứ vừa đọc, che bài"],
+            ["10", "**Cards**", "thẻ mới và thẻ tới hạn, có chiều Việt → Anh; hoặc một chủ đề của [Sentence bank](sentences.html): Study rồi Test"],
+            ["10", "**Listen or shadow**", "30–60 giây bài giảng, chép hoặc nói đuổi ([[shadowing]])"],
+            ["5", "**Fix**", "soát bài hôm qua, ghi lỗi lặp"],
+            {"hl": true, "cells": ["**60**", "**Total**", ""]}
+          ],
+          "num": [0]
+        },
+        {"type": "callout", "kind": "note", "title": "Note · Busy day", "blocks": ["Đọc 10 phút, thẻ 10 phút. Đừng để về 0."]},
+        {"type": "callout", "kind": "tip", "title": "Try it", "blocks": ["Chọn giờ cố định cho khối đọc ngay hôm nay. Đặt nhắc trên điện thoại."]}
+      ]
+    },
+    {
+      "type": "section",
+      "id": "sprint",
+      "title": "30-day plan",
+      "toc": "30 days",
+      "blocks": [
+        "Một tháng không lên được một bậc [[cefr|CEFR]], nhưng đủ để có thói quen và hai bài viết thật.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["After 30 days ✓", "Not yet ✗"],
+          "rows": [
+            ["đọc trọn một bài báo, có ghi chú", "lên một bậc CEFR"],
+            ["viết một đoạn tổng quan và một abstract", "viết không lỗi mạo từ"],
+            ["có danh sách lỗi riêng, giảm được vài lỗi lặp", "nghe seminar nhanh mà hiểu hết"]
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "How far one month takes you",
+          "blocks": ["Cả tháng là 40–75 giờ (80–150 phút mỗi ngày). Đi từ B1 lên B2 cần khoảng 150–200 giờ có hướng dẫn, nên một tháng là chừng 0.2–0.5 bậc."]
+        },
+        {"type": "h3", "id": "sprint-day", "toc": "Daily blocks", "text": "Three sizes of day"},
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Block", "Full", "Standard", "Busy"],
+          "rows": [
+            ["**Close reading:** đọc kỹ bài báo", "30", "20", "10"],
+            ["**Sentence work:** mổ câu, chép cụm", "15", "10", "—"],
+            ["**Writing:** bài của ngày", "35", "20", "10"],
+            ["**Revision:** soát bài hôm qua", "15", "10", "—"],
+            ["**Cards:** thẻ hoặc [Sentence bank](sentences.html)", "10", "10", "10"],
+            ["**Listening or shadowing**", "15", "10", "—"],
+            ["**Wide reading:** đọc rộng", "30", "—", "—"],
+            {"hl": true, "cells": ["**Total (minutes)**", "**150**", "**80**", "**30**"]}
+          ],
+          "num": [1, 2, 3]
+        },
+        "Chọn **một** bài báo trong ngành, 6–10 trang, dùng suốt tháng. Ngày đo: 1, 8, 15, 22, 29. Ngày ôn: 7, 14, 21, 28, không thêm từ mới.",
+        {"type": "h3", "id": "sprint-weeks", "toc": "Day by day", "text": "Week by week"},
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Week 1",
+              "blocks": [
+                "**{en|Structure and sentences}.** Xong khi: kể được bài báo hỏi gì, làm gì, thấy gì trong 5 câu.",
+                {
+                  "type": "table",
+                  "sheet": true,
+                  "variants": ["compact"],
+                  "head": ["Day", "Read", "Write"],
+                  "rows": [
+                    [
+                      "1",
+                      "**Đo.** Lượt một: tiêu đề, abstract, hình, kết luận ([Three passes](chapters/05-reading-papers.html#three-passes))",
+                      "Đo viết: 20 phút, “Đề tài của tôi là gì, vì sao quan trọng”"
+                    ],
+                    [
+                      "2",
+                      "Đánh dấu {en|*Why, How, Found, So what*} trong abstract ([IMRaD](chapters/05-reading-papers.html#imrad))",
+                      "4 câu tóm tắt abstract, che bài"
+                    ],
+                    ["3", "Introduction: tìm câu chứa {en|*however*}", "3 câu: bối cảnh, khoảng trống, mục đích"],
+                    ["4", "Mổ 5 câu dài ([Long sentences](chapters/05-reading-papers.html#long-sentences))", "Viết lại 5 câu ấy thành câu ngắn"],
+                    [
+                      "5",
+                      "Methods: gạch mọi động từ, ghi thì ([Tense by section](chapters/04-verbs-and-claims.html#tense-by-section))",
+                      "5 câu Methods cho một việc bạn đã làm"
+                    ],
+                    [
+                      "6",
+                      "Results: mỗi hình một câu",
+                      "3 câu cho hình quan trọng nhất ([Describing data](chapters/06-clear-paragraphs.html#data-commentary))"
+                    ],
+                    ["7", "**Ôn.** Đọc lại ghi chú, tra từ gặp lại", "Viết lại bài ngày 1 theo [danh sách lỗi](reference.html#ref-errors)"]
+                  ],
+                  "num": [0]
+                }
+              ]
+            },
+            {
+              "label": "Week 2",
+              "blocks": [
+                "**{en|Paragraphs}.** Xong khi: viết được một đoạn 120 từ, đọc riêng câu đầu vẫn hiểu ý.",
+                {
+                  "type": "table",
+                  "sheet": true,
+                  "variants": ["compact"],
+                  "head": ["Day", "Read", "Write"],
+                  "rows": [
+                    ["8", "**Đo.** Discussion: tìm {en|*may, suggest*}", "Đo viết 20 phút, “Một kết quả tôi thấy lạ”"],
+                    [
+                      "9",
+                      "Gạch câu đầu mỗi đoạn, đọc liền các câu ấy",
+                      "Một đoạn: ý, bằng chứng, giải thích, nối ([Paragraphs](chapters/06-clear-paragraphs.html#paragraphs))"
+                    ],
+                    ["10", "Nối cụm mới → cũ trong một đoạn hay ([Known to new](chapters/06-clear-paragraphs.html#writing))", "Sửa mạch đoạn ngày 9"],
+                    ["11", "Chép 10 cụm động từ + danh từ ([Collocations](chapters/02-academic-vocabulary.html#chunks))", "5 câu dùng 5 cụm"],
+                    [
+                      "12",
+                      "Tìm 5 danh từ hoá, đổi về động từ ([Concise sentences](chapters/06-clear-paragraphs.html#concise))",
+                      "Cắt đoạn ngày 9 còn 80%"
+                    ],
+                    ["13", "Tìm câu nói quá, câu nói đúng mức ([Hedging](chapters/06-clear-paragraphs.html#hedging))", "Một đoạn Discussion 5 câu"],
+                    ["14", "**Ôn.** Thẻ tới hạn, đọc rộng", "Soát đoạn ngày 13 đủ sáu lượt ([Revision](chapters/06-clear-paragraphs.html#revision))"]
+                  ],
+                  "num": [0]
+                }
+              ]
+            },
+            {
+              "label": "Week 3",
+              "blocks": [
+                "**{en|Sources}.** Xong khi: gom ba bài thành một đoạn, mọi ý có nguồn.",
+                {
+                  "type": "table",
+                  "sheet": true,
+                  "variants": ["compact"],
+                  "head": ["Day", "Read", "Write"],
+                  "rows": [
+                    ["15", "**Đo.** Chọn thêm hai bài cùng chủ đề, đọc lượt một", "Đo viết 20 phút, “Ba bài này khác nhau ở đâu”"],
+                    [
+                      "16",
+                      "Ghi luận điểm, bằng chứng, giới hạn bài thứ hai ([Taking notes](chapters/05-reading-papers.html#critical-reading))",
+                      "3 câu diễn đạt lại ([Paraphrasing](chapters/07-thesis-and-sources.html#paraphrase))"
+                    ],
+                    ["17", "Ghi luận điểm, bằng chứng, giới hạn bài thứ ba", "3 câu diễn đạt lại, có nguồn"],
+                    [
+                      "18",
+                      "Lập bảng so sánh ba bài",
+                      "5 câu dùng 5 động từ thuật nguồn ([Reporting verbs](chapters/07-thesis-and-sources.html#reporting-verbs))"
+                    ],
+                    ["19", "Đọc mục {en|*Related work*} của một bài, xem tác giả gom ý ra sao", "Đoạn tổng quan, bản một"],
+                    ["20", "So đoạn của bạn với một đoạn tổng quan đã đăng", "Đoạn tổng quan, bản hai"],
+                    ["21", "**Ôn.** Thẻ tới hạn, đọc rộng", "Soát trích dẫn: mỗi ý một nguồn, tên và năm đúng"]
+                  ],
+                  "num": [0]
+                }
+              ]
+            },
+            {
+              "label": "Week 4",
+              "blocks": [
+                "**{en|Draft and present}.** Xong khi: có abstract, đoạn tổng quan và 3 phút nói.",
+                {
+                  "type": "table",
+                  "sheet": true,
+                  "variants": ["compact"],
+                  "head": ["Day", "Read", "Write"],
+                  "rows": [
+                    ["22", "**Đo.** Đọc 3 abstract trong ngành", "Đo viết 20 phút, “Đồ án của tôi trong một trang”"],
+                    [
+                      "23",
+                      "Mổ một mở bài theo ba nước đi ([Introduction](chapters/07-thesis-and-sources.html#introduction))",
+                      "Mở bài 5–6 câu cho đề tài của bạn"
+                    ],
+                    ["24", "Đọc Methods của bài gần đề tài nhất", "Methods 6–8 câu"],
+                    ["25", "Tìm câu nói giới hạn trong hai bài", "Discussion ngắn, có một giới hạn cụ thể"],
+                    ["26", "Đọc lại toàn bộ bản nháp của bạn", "Abstract 6 câu ([Abstract](chapters/07-thesis-and-sources.html#abstract))"],
+                    [
+                      "27",
+                      "Nghe một bài nói 5 phút, chép câu chuyển ý",
+                      "Dàn ý nói 3 phút, tập và ghi âm ([Presentations](chapters/08-email-talks-listening.html#presentation))"
+                    ],
+                    [
+                      "28",
+                      "**Ôn.** Thẻ tới hạn, đọc rộng",
+                      "Email nhờ giảng viên góp ý bản nháp ([Email](chapters/08-email-talks-listening.html#supervisor-email))"
+                    ],
+                    ["29", "**Đo.** Đọc bài báo mới, lượt một", "Đo viết 20 phút, cùng loại đề với ngày 1"],
+                    ["30", "Đọc lại bài báo tháng này, không tra", "Bản cuối: đoạn tổng quan + abstract"]
+                  ],
+                  "num": [0]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "id": "sprint-ai",
+          "summary": "Four AI prompts",
+          "blocks": [
+            "**1. Sửa tối thiểu.** Prompt ở [AI tools](chapters/07-thesis-and-sources.html#ai-use).",
+            "**2. Hỏi để hiểu**",
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "I will paste one paragraph from a paper. Do not translate it.\nAsk me three questions that check whether I understood it, one at a time.\nThen tell me what I missed."
+            },
+            "**3. Phản biện**",
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "Act as a seminar audience. I will explain my study in three sentences.\nAsk one critical question at a time.\nDo not correct my English until I say: feedback time."
+            },
+            "**4. Đoán chỗ dễ hiểu lầm**",
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "Read my paragraph as a tired reviewer.\nList each sentence that could be read in two ways, and say what the two readings are.\nDo not rewrite anything."
+            },
+            "Không dán bản thảo chưa công bố hay thông tin của người khác nếu trường, nhóm chưa cho phép."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "sprint-log",
+      "title": "Progress log",
+      "blocks": [
+        "Đo năm lần, cách nhau một tuần, luôn cùng cách đo.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Measure", "How"],
+          "rows": [
+            ["**Reading speed**", "một đoạn khoảng 300 từ **chưa đọc**, cùng loại bài; bấm giờ"],
+            ["**Unknown words**", "đếm từ lạ trong chính đoạn ấy"],
+            ["**Writing**", "viết 20 phút không tra; đếm số từ"],
+            ["**Repeated errors**", "đếm lỗi có trong danh sách lỗi của bạn"]
+          ]
+        },
+        "Đọc xong phải tóm được một câu; không tóm được thì đọc nhanh cũng không tính.",
+        {
+          "type": "viz",
+          "id": "viz-sprint-log",
+          "attrs": {"data-k-dock": "off"},
+          "title": "Your five checkpoints",
+          "goal": "Thấy mình tiến ở đâu sau 30 ngày.",
+          "layout": ["ui", "stage"],
+          "texts": {
+            "none": "Nhập số đo ngày đầu để có chỗ so.",
+            "one": "Mới có một mốc. Bảy ngày nữa đo lại, cùng cách đo.",
+            "read-up": "Đọc nhanh hơn mà vẫn hiểu. Giữ cách học này.",
+            "read-risk": "Nhanh hơn nhưng đoạn này nhiều từ lạ hơn. Kiểm lại: có tóm được một câu không?",
+            "read-slow": "Đọc chậm hơn lần đầu. Kiểm lại: đoạn đọc có khó hơn không?",
+            "read-flat": "Chưa thấy đổi. Kiểm lại: đoạn đọc có cùng độ khó không?",
+            "write-up": "Ít lỗi lặp hơn trên cùng số từ. Thêm lỗi mới vào danh sách.",
+            "write-trade": "Viết nhiều hơn nhưng lỗi dày hơn. Tuần tới dành thêm phút cho khối soát bài.",
+            "write-down": "Lỗi dày hơn lần đầu. Tuần tới chọn một lỗi hay lặp nhất để sửa.",
+            "write-flat": "Tỷ lệ lỗi chưa đổi. Kiểm lại: hai bài có cùng loại đề không?",
+            "speak-up": "Nói nhanh hơn, lỗi không tăng.",
+            "speak-trade": "Nói nhanh hơn nhưng lỗi tăng.",
+            "speak-need": "Nói nhanh hơn. Nhập lỗi lặp của cả hai mốc để biết lỗi có tăng không.",
+            "speak-calm": "Tốc độ như cũ, ngập ít đi.",
+            "speak-slow": "Nói chậm hơn. Kiểm lại: đề có khó hơn không?",
+            "speak-flat": "Chưa thấy đổi. Kiểm lại: đề có phải đề chưa luyện không?",
+            "invalid": "Chỉ nhập số từ 0 trở lên. Số cũ được giữ nguyên.",
+            "saved": "Số chỉ lưu trong trình duyệt này.",
+            "clear": "Xoá mọi số đo của cả năm ngày?",
+            "nosave": "Trình duyệt không cho lưu. Số sẽ mất khi đóng trang."
+          },
+          "caption": "Chọn ngày, nhập số, xem bảng. **Để ý:** so với chính bạn ở ngày 1.",
+          "alt": [
+            {
+              "type": "ul",
+              "items": [
+                "Tốc độ đọc = số từ ÷ số phút. 300 từ trong 150 giây là 120 từ/phút.",
+                "Từ đã biết = 100% − từ lạ ÷ số từ. 12 từ lạ trong 300 từ là 96.0%.",
+                "Lỗi trên 100 từ = số lỗi ÷ số từ × 100. 8 lỗi trong 160 từ là 5.0."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Measure speaking and listening too",
+          "blocks": [
+            "Nói 2 phút về một đề chưa luyện, ghi âm, chép ra. Đếm số từ, số lần dừng từ 1 giây trở lên, số lỗi lặp.",
+            "Chép chính tả 1 phút ([[dictation]]): đếm từ sai. Nhập vào bốn ô sau nút {en|*Show speaking*}."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "roadmap",
+      "title": "Twelve months",
+      "toc": "12 months",
+      "blocks": [
+        "Mỗi quý một trọng tâm; mỗi ngày vẫn đủ đọc, viết, thẻ.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["stack"],
+          "head": ["Quarter", "Focus", "Every week", "Done when"],
+          "rows": [
+            [
+              "**Q1** · {en|months 1–3}",
+              "Đọc có cấu trúc, từ học thuật",
+              "2 bài báo lượt một, 1 bài lượt hai; mỗi ngày 6–7 họ từ trong [[academic-word-list|AWL]]",
+              "đọc một bài trong ngành, tra dưới 5 từ mỗi trang"
+            ],
+            [
+              "**Q2** · {en|months 4–6}",
+              "Đoạn văn và ngữ pháp",
+              "3 đoạn 120 từ; một mục của chương 03–04",
+              "đoạn văn có câu chủ đề, danh sách lỗi lặp còn dưới 5"
+            ],
+            ["**Q3** · {en|months 7–9}", "Dùng nguồn", "3 bài vào bảng so sánh, 1 đoạn tổng quan", "bản thảo tổng quan 1,000 từ, đủ nguồn"],
+            [
+              "**Q4** · {en|months 10–12}",
+              "Bản thảo và trình bày",
+              "1 mục luận văn, 1 lần nói 5 phút có ghi âm",
+              "bản thảo một chương; nói 10 phút, trả lời được câu hỏi"
+            ]
+          ]
+        },
+        "Nghe hoặc nói đuổi 10 phút mỗi ngày, suốt cả năm.",
+        {
+          "type": "details",
+          "summary": "If you start from another level",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": ["compact"],
+              "head": ["Start", "Change"],
+              "rows": [
+                ["**A2**", "Kéo Q1 thành 6 tháng. Học 2,000 họ từ thông dụng trước AWL. Đọc sách rút gọn, đọc abstract thay cả bài."],
+                ["**B2 or higher**", "Q1 còn 1 tháng, vào thẳng Q3."],
+                ["**IELTS, TOEIC**", "Theo lịch này trước, để vài tuần cuối cho dạng đề."],
+                [
+                  "**Deadline in 3 months**",
+                  "Chỉ làm [chương 06](chapters/06-clear-paragraphs.html) và [07](chapters/07-thesis-and-sources.html). Mỗi tuần một mục, gửi người đọc góp ý."
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "measure",
+      "title": "Measure results, not hours",
+      "toc": "Measure",
+      "blocks": [
+        "Chuỗi 300 ngày là công sức. Đọc nhanh hơn, ít lỗi hơn mới là kết quả.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["How often", "Measure", "Good sign"],
+          "rows": [
+            ["mỗi tháng", "đọc 300 từ có bấm giờ", "nhanh hơn mà vẫn tóm được ý"],
+            ["mỗi tháng", "viết 20 phút, đếm lỗi trên 100 từ", "lỗi lặp giảm"],
+            ["mỗi tháng", "chép chính tả 1 phút", "ít từ sai hơn"],
+            ["mỗi quý", "cùng một bài đo vốn từ ([Lextutor](https://www.lextutor.ca/tests/))", "tăng đều"],
+            ["mỗi quý", "[Level check](chapters/01-getting-started.html#levels)", "thêm việc làm được"]
+          ]
+        },
+        {"type": "callout", "kind": "tip", "title": "Try it", "blocks": ["Ghi ngày đo kế tiếp vào lịch."]}
+      ]
+    },
+    {
+      "type": "section",
+      "id": "traps",
+      "title": "Six traps",
+      "toc": "Traps",
+      "blocks": [
+        "Bẫy nguy hiểm nhất làm bạn thấy như đang học.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": ["compact"],
+          "head": ["Trap", "Way out"],
+          "rows": [
+            ["Chỉ đọc và nghe, không viết", "mỗi buổi viết ít nhất 3 câu"],
+            ["Bài quá khó, tra liên tục", "chọn bài quen chủ đề; đọc rộng thì dễ hơn nữa"],
+            ["Học thêm luật khi thiếu là luyện", "giải thích được luật mà vẫn sai → viết, soát, viết lại"],
+            ["Học từ rời", "chép cả cụm, cả câu"],
+            ["Để AI viết hộ", "tự viết trước, AI chỉ lỗi sau"],
+            ["Đổi cách học mỗi tháng", "giữ một cách ít nhất ba tháng rồi mới xét"]
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "When progress stops",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": ["compact"],
+              "head": ["Symptom", "Change"],
+              "rows": [
+                ["hiểu mà không viết được", "tăng viết, che bài khi tóm tắt"],
+                ["đọc được mà nghe kém", "chép chính tả mỗi ngày"],
+                ["từ mới không vào", "bớt thẻ mới còn 5 một ngày, viết lại thẻ"],
+                ["mọi thứ đứng im", "tăng độ khó một chút"]
+              ]
+            },
+            "Tiến bộ thường đi theo bậc: vài tuần phẳng rồi mới thấy khác."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "coursebooks",
+      "title": "Use a grammar book well",
+      "toc": "Grammar books",
+      "blocks": [
+        "Sách ngữ pháp để vá đúng lỗ, không để đọc từ trang 1.",
+        {
+          "type": "ol",
+          "items": [
+            "Lấy ba lỗi lặp nhiều nhất từ danh sách của bạn.",
+            "Tìm đúng unit về lỗi ấy, làm bài tập.",
+            "Viết 5 câu về đề tài của bạn dùng luật ấy.",
+            "Một tuần sau soát lại bài mới: lỗi còn không?"
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "If you own Destination B1, B2 or C1&C2",
+          "blocks": [
+            "Bộ này mạnh về ngữ pháp và từ vựng, có đáp án, không dạy phát âm hay viết học thuật. Dùng như trên. Không cần làm hết theo thứ tự, trừ khi thi Cambridge.",
+            "Bấm vào tên để đọc mục của khoá trước, rồi làm unit trong sách. Ba cột sau là số unit; dấu — là không có unit riêng. Số unit chép từ ghi chú cũ, nên xem lại ở mục lục sách của bạn.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": ["compact"],
+              "head": ["Grammar point", "B1", "B2", "C1&C2"],
+              "rows": [
+                ["[Present, present perfect](chapters/04-verbs-and-claims.html#verbs)", "1, 4", "1", "1"],
+                ["[Past, *used to*, past perfect](chapters/04-verbs-and-claims.html#verbs)", "2, 5", "3", "3"],
+                ["[Future](chapters/04-verbs-and-claims.html#verbs)", "7", "5", "5"],
+                ["[Passive](chapters/04-verbs-and-claims.html#passive)", "10, 11", "15", "7"],
+                ["[Causative: *have it done*](chapters/04-verbs-and-claims.html#v-causative)", "41", "15", "7"],
+                ["[Verbs with two objects](chapters/04-verbs-and-claims.html#v-objects)", "34", "15", "—"],
+                ["[Modals, past modals](chapters/04-verbs-and-claims.html#modals)", "19, 20, 22", "13", "9"],
+                ["[*had better*, *would rather*](chapters/04-verbs-and-claims.html#m-semi)", "—", "17", "9"],
+                ["[Conditionals](chapters/04-verbs-and-claims.html#conditionals)", "28, 29", "9", "11"],
+                ["[*wish*, unreal past](chapters/04-verbs-and-claims.html#c-wish)", "35", "25", "13"],
+                ["[Reported speech](chapters/04-verbs-and-claims.html#reported)", "31, 32", "21", "25"],
+                ["[*to* + verb or *-ing*](chapters/04-verbs-and-claims.html#nonfinite)", "37", "17", "23"],
+                ["[Countable nouns, quantifiers](chapters/03-sentence-structure.html#nouns)", "13", "7", "21"],
+                ["[Articles](chapters/03-sentence-structure.html#articles)", "14", "7", "21"],
+                ["[Pronouns, possessives](chapters/03-sentence-structure.html#n-pron)", "16", "27", "—"],
+                ["[*both*, *either*, *neither*](chapters/03-sentence-structure.html#n-both)", "38", "—", "—"],
+                ["[Comparison; *so*, *such*, *too*, *enough*](chapters/03-sentence-structure.html#degree)", "25, 26", "11", "15"],
+                ["[Relative clauses](chapters/03-sentence-structure.html#joining)", "17", "23", "17"],
+                ["[Participle clauses](chapters/03-sentence-structure.html#j-participle)", "—", "23", "17, 19"],
+                ["[Connectors](chapters/03-sentence-structure.html#joining)", "40", "25", "19"],
+                ["[Questions, question tags](chapters/03-sentence-structure.html#o-tags)", "23", "19", "—"],
+                ["[Inversion](chapters/03-sentence-structure.html#order)", "—", "27", "19"],
+                ["[Prepositions of time and place](chapters/03-sentence-structure.html#prepositions)", "8", "5", "—"],
+                ["[Adjectives and adverbs](chapters/03-sentence-structure.html#degree)", "—", "—", "15"],
+                ["[Noun phrases](chapters/03-sentence-structure.html#long-nouns)", "—", "—", "21"]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {"title": "Start", "text": "[01 Getting started](chapters/01-getting-started.html): biết mức của mình."},
+            {"title": "Write", "text": "[07 Thesis and sources](chapters/07-thesis-and-sources.html): ghép đoạn thành bài."},
+            {"title": "Look up", "text": "[Reference](reference.html): lỗi, cặp từ dễ lẫn, khung câu."}
+          ]
+        }
+      ]
+    }
+  ]
+}

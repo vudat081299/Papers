@@ -1,0 +1,1631 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": [
+        "Chapter 03",
+        "Build the base"
+      ],
+      "title": "Sentence structure",
+      "vi": "Câu dài cũng chỉ có một khung",
+      "lead": "Câu trong bài báo dài ba dòng thường vẫn chỉ có một chủ ngữ chính và một động từ chính. Tìm được hai thứ ấy là hiểu câu.",
+      "meta": {
+        "readtime": true
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Tìm động từ chính, hỏi ai làm việc ấy, phần còn lại là chi tiết.",
+      "items": [
+        "Mỗi câu cần chủ ngữ và động từ; mỗi quan hệ chỉ một từ nối.",
+        "Danh từ đếm được số ít hầu như luôn cần một từ đứng trước: {en|*a, the, this, our*}…",
+        "Hai câu đủ không nối với nhau bằng dấu phẩy."
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "analogy",
+      "title": "Analogy",
+      "blocks": [
+        "Câu giống cái cây: thân là chủ ngữ và động từ, cành là chi tiết.",
+        "**Chỗ ví von không khớp:** ở câu tiếng Anh, cành thường chen vào giữa thân."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "clause",
+      "title": "Every sentence has a skeleton",
+      "toc": "The clause",
+      "blocks": [
+        "Mỗi [[clause|mệnh đề]] có chủ ngữ và động từ. Động từ quyết định cần thêm gì phía sau.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Subject",
+            "Verb",
+            "Rest"
+          ],
+          "rows": [
+            [
+              "{en|Errors}",
+              "{en|**fell.**}",
+              "—"
+            ],
+            [
+              "{en|The error of the new model}",
+              "{en|**fell**}",
+              "{en|from 4.0 to 3.0 minutes.}"
+            ]
+          ],
+          "caption": "Hai câu cùng khung. Câu dưới chỉ nhồi thêm chữ vào từng ô. Số trong chương lấy từ bài báo mẫu, là số minh hoạ."
+        },
+        {
+          "type": "data-figure",
+          "name": "lang-tree",
+          "id": "viz-skeleton",
+          "label": "Syntax tree",
+          "title": "One long subject, one verb",
+          "data": {
+            "lang": "en",
+            "tree": "[Sentence [Subject^ The error of the new model] [Verb fell]]",
+            "names": {
+              "Sentence": "Whole sentence",
+              "Subject": "Who or what",
+              "Verb": "Main verb"
+            }
+          },
+          "caption": "**Để ý:** sáu chữ đầu chỉ là một chủ ngữ."
+        },
+        "Tiếng Việt bỏ được chủ ngữ, tiếng Anh thì không. Thiếu chủ ngữ thật thì mượn {en|*it*} hoặc {en|*there*}.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|Is difficult to predict delays.}",
+              "✓ {en|**It is** difficult to predict delays.}"
+            ],
+            [
+              "✗ {en|There have many reasons.}",
+              "✓ {en|**There are** many reasons.}"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            "Tìm động từ chính của câu này.",
+            {
+              "type": "quiz",
+              "q": "{en|The buses that run on route 7 every morning often arrive late.}",
+              "options": [
+                "run",
+                "arrive",
+                "late"
+              ],
+              "correct": 1,
+              "explain": "{en|*run*} nằm trong mệnh đề {en|*that…*} mô tả {en|*buses*}. Bỏ mệnh đề ấy đi, còn {en|*The buses often arrive late.*} {en|*late*} không phải động từ."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Seven skeletons",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Skeleton",
+                "What the verb needs",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "S + V",
+                  "không cần gì thêm",
+                  "{en|Errors fell.}"
+                ],
+                [
+                  "S + V + O",
+                  "một tân ngữ",
+                  "{en|We trained a model.}"
+                ],
+                [
+                  "S + V + C",
+                  "bổ ngữ mô tả chủ ngữ",
+                  "{en|The effect is small.}"
+                ],
+                [
+                  "S + V + A",
+                  "trạng ngữ, thường là nơi chốn",
+                  "{en|The data are in Table 1.}"
+                ],
+                [
+                  "S + V + O + O",
+                  "hai tân ngữ: ai, cái gì",
+                  "{en|The operator gave us the data.}"
+                ],
+                [
+                  "S + V + O + C",
+                  "tân ngữ và bổ ngữ mô tả nó",
+                  "{en|We consider this result reliable.}"
+                ],
+                [
+                  "S + V + O + A",
+                  "tân ngữ và trạng ngữ",
+                  "{en|We put the details in the appendix.}"
+                ]
+              ],
+              "caption": "S: chủ ngữ, V: động từ, O: tân ngữ, C: bổ ngữ, A: trạng ngữ. Theo Quirk và cộng sự (1985)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "long-nouns",
+      "title": "Unpack long noun phrases",
+      "toc": "Noun phrases",
+      "blocks": [
+        "Bài báo dồn thông tin vào [[noun-phrase|cụm danh từ]]. Danh từ chính thường đứng cuối cụm, ngay trước {en|*of, that, in*}. Tìm nó trước, rồi đọc ngược lại.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Phrase",
+            "Head noun",
+            "Read it as"
+          ],
+          "rows": [
+            [
+              "{en|bus delay prediction **model**}",
+              "{en|model}",
+              "mô hình để dự đoán độ trễ xe buýt"
+            ],
+            [
+              "{en|the **effect** of heavy rain on travel time}",
+              "{en|effect}",
+              "ảnh hưởng của mưa to tới thời gian đi"
+            ],
+            [
+              "{en|a large-scale, real-time traffic **dataset**}",
+              "{en|dataset}",
+              "bộ dữ liệu giao thông lớn, theo thời gian thực"
+            ]
+          ]
+        },
+        "Động từ chia theo [[head-noun|danh từ chính]], không theo chữ đứng sát nó. Ở hiện tại, danh từ chính số ít thì động từ thêm {en|*-s*}.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|The effect of these factors **are** small.}",
+              "✓ {en|The effect of these factors **is** small.}"
+            ],
+            ["✗ {en|The new model **reduce** the error.}", "✓ {en|The new model **reduces** the error.}"]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "cloze",
+              "lang": "en",
+              "bank": true,
+              "extra": [
+                "are",
+                "shows",
+                "has"
+              ],
+              "q": "Chọn từ cho từng chỗ trống.",
+              "text": "The quality of the images {{is}} low. The results in Table 3 {{show}} a clear trend. A number of studies {{have}} reported this effect. The number of studies {{is}} growing.",
+              "explain": "Danh từ chính là {en|*quality*} (số ít) và {en|*results*} (số nhiều). {en|*a number of*} = nhiều, chia số nhiều; {en|*the number of*} = con số, chia số ít."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Noun stacks: when to break them",
+          "blocks": [
+            "Chồng quá ba danh từ thì người đọc phải đoán. Tách bằng giới từ.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Avoid",
+                "Write"
+              ],
+              "rows": [
+                [
+                  "✗ {en|city bus arrival delay prediction error reduction}",
+                  "✓ {en|a reduction in the error of bus delay predictions}"
+                ]
+              ]
+            },
+            "Nhiều tính từ thì xếp theo thứ tự: ý kiến, kích thước, tuổi, hình dạng, màu, nguồn gốc, chất liệu, mục đích, rồi tới danh từ. Ví dụ: {en|a **large new public** dataset}. Hiếm khi cần quá ba tính từ."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "nouns",
+      "title": "Countable or not",
+      "toc": "Nouns",
+      "blocks": [
+        "Đếm được hay không là do từ, không do vật. [[uncountable-noun|Danh từ không đếm được]] không thêm -s, không đi với {en|*a / an*}.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Noun",
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "{en|research}",
+              "✗ {en|many researches}",
+              "✓ {en|much research, many **studies**}"
+            ],
+            [
+              "{en|evidence}",
+              "✗ {en|an evidence}",
+              "✓ {en|**a piece of** evidence}"
+            ],
+            [
+              "{en|information}",
+              "✗ {en|two informations}",
+              "✓ {en|two **pieces of** information}"
+            ],
+            [
+              "{en|software}",
+              "✗ {en|softwares}",
+              "✓ {en|software **tools**}"
+            ],
+            [
+              "{en|equipment}",
+              "✗ {en|equipments}",
+              "✓ {en|**pieces of** equipment}"
+            ],
+            [
+              "{en|literature}",
+              "✗ {en|many literatures}",
+              "✓ {en|**the** literature}"
+            ]
+          ],
+          "caption": "{en|*literature*} ở đây là các nghiên cứu đã có về một đề tài."
+        },
+        {
+          "type": "ul",
+          "items": [
+            "Đếm được: {en|*many, few, fewer*}. Không đếm được: {en|*much, little, less*}.",
+            "{en|**Few** studies} = gần như không có. {en|**A few** studies} = có vài bài."
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "quiz",
+              "q": "Muốn nói \"chưa có mấy nghiên cứu xem xét điều này\", viết câu nào?",
+              "options": [
+                "{en|A few studies have examined this.}",
+                "{en|Few studies have examined this.}",
+                "{en|Little studies have examined this.}"
+              ],
+              "correct": 1,
+              "explain": "{en|*A few*} là \"có vài bài\", ngược ý. {en|*Little*} chỉ đi với danh từ không đếm được, mà {en|*studies*} đếm được."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Irregular and Latin plurals",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "One",
+                "Many"
+              ],
+              "rows": [
+                [
+                  "{en|analysis}",
+                  "{en|analyses}"
+                ],
+                [
+                  "{en|hypothesis}",
+                  "{en|hypotheses}"
+                ],
+                [
+                  "{en|criterion}",
+                  "{en|criteria}"
+                ],
+                [
+                  "{en|phenomenon}",
+                  "{en|phenomena}"
+                ],
+                [
+                  "{en|matrix}",
+                  "{en|matrices}"
+                ],
+                [
+                  "{en|index}",
+                  "{en|indices, indexes}"
+                ],
+                [
+                  "{en|appendix}",
+                  "{en|appendices}"
+                ],
+                ["{en|series, species, means}", "không đổi: {en|*two series*}"]
+              ]
+            },
+            "{en|*data*}: chia số nhiều ({en|*data are*}) hay số ít ({en|*data is*}) đều gặp. Theo quy định của trường, tạp chí và giữ một kiểu."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Pronouns",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Subject",
+                "Object",
+                "Before a noun",
+                "Alone",
+                "Reflexive"
+              ],
+              "rows": [
+                [
+                  "{en|I}",
+                  "{en|me}",
+                  "{en|my}",
+                  "{en|mine}",
+                  "{en|myself}"
+                ],
+                [
+                  "{en|you}",
+                  "{en|you}",
+                  "{en|your}",
+                  "{en|yours}",
+                  "{en|yourself, yourselves}"
+                ],
+                [
+                  "{en|he}",
+                  "{en|him}",
+                  "{en|his}",
+                  "{en|his}",
+                  "{en|himself}"
+                ],
+                [
+                  "{en|she}",
+                  "{en|her}",
+                  "{en|her}",
+                  "{en|hers}",
+                  "{en|herself}"
+                ],
+                [
+                  "{en|it}",
+                  "{en|it}",
+                  "{en|its}",
+                  "—",
+                  "{en|itself}"
+                ],
+                [
+                  "{en|we}",
+                  "{en|us}",
+                  "{en|our}",
+                  "{en|ours}",
+                  "{en|ourselves}"
+                ],
+                [
+                  "{en|they}",
+                  "{en|them}",
+                  "{en|their}",
+                  "{en|theirs}",
+                  "{en|themselves}"
+                ]
+              ]
+            },
+            {
+              "type": "ul",
+              "items": [
+                "{en|*its*} (của nó) không có dấu lược; {en|*it's*} là {en|*it is*}.",
+                "Dạng phản thân dùng khi chủ ngữ và tân ngữ là một: {en|The model corrects **itself**.}",
+                "{en|*they*} dùng được cho một người khi chưa biết giới tính: {en|Each participant completed **their** survey.} Cẩm nang APA và Chicago nay chấp nhận."
+              ]
+            }
+          ],
+          "id": "n-pron"
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "both, either, neither",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Word",
+                "Followed by",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "{en|both}",
+                  "danh từ số nhiều",
+                  "{en|**Both models are** accurate.}"
+                ],
+                [
+                  "{en|either}",
+                  "danh từ số ít",
+                  "{en|**Either method works**.}"
+                ],
+                [
+                  "{en|neither}",
+                  "danh từ số ít, đã mang nghĩa phủ định",
+                  "{en|**Neither result is** significant.}"
+                ]
+              ]
+            },
+            "Đi theo cặp: {en|both A **and** B, either A **or** B, neither A **nor** B}. Trước {en|*the, these, them*} thì thêm {en|*of*}: {en|*neither of the models*}.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Avoid",
+                "Write"
+              ],
+              "rows": [
+                [
+                  "✗ {en|Neither of them **don't** work.}",
+                  "✓ {en|Neither of them **works**.}"
+                ]
+              ]
+            }
+          ],
+          "id": "n-both"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "articles",
+      "title": "a, the, or nothing",
+      "toc": "Articles",
+      "blocks": [
+        "Chọn [[article|mạo từ]] bằng một câu hỏi: người đọc biết tôi nói cái nào chưa? Biết rồi thì {en|*the*}.",
+        {
+          "type": "stepper",
+          "id": "article-steps",
+          "label": "Four questions, in order",
+          "steps": [
+            {
+              "title": "1 · Is it a name?",
+              "text": "Tên riêng thường để trống: {en|*Python, Vietnam*}. Vài tên có {en|*the*}: {en|*the United States*}."
+            },
+            {
+              "title": "2 · Does the reader know which one?",
+              "text": "Đã nhắc, chỉ có một, hoặc có phần sau xác định → {en|*the*}: {en|**the** model described above, **the** best result}."
+            },
+            {
+              "title": "3 · Is it one countable thing, not known yet?",
+              "text": "→ {en|*a / an*}, chọn theo **âm** đứng sau: {en|**a** unique method, **an** hour, **an** LSTM model}."
+            },
+            {
+              "title": "4 · Is it plural or uncountable, in general?",
+              "text": "→ để trống: {en|*Models need data.*}"
+            }
+          ]
+        },
+        "Mẫu hay gặp: {en|We propose **a** model. **The** model uses weather data.} Lần đầu {en|*a*}, từ lần hai {en|*the*}.",
+        {
+          "type": "exercise",
+          "title": "Article drill",
+          "blocks": [
+            {
+              "type": "quiz",
+              "q": "1. {en|We introduce ___ new dataset.}",
+              "options": [
+                "{en|a}",
+                "{en|an}",
+                "{en|the}",
+                "{en|no article}"
+              ],
+              "correct": 0,
+              "explain": "Lần đầu nhắc, đếm được số ít (câu hỏi 3). {en|*new*} mở bằng phụ âm nên không dùng {en|*an*}."
+            },
+            {
+              "type": "quiz",
+              "q": "2. {en|We introduce a new dataset. ___ dataset contains 1.2 million trips.}",
+              "options": [
+                "{en|a}",
+                "{en|an}",
+                "{en|the}",
+                "{en|no article}"
+              ],
+              "correct": 2,
+              "explain": "Đã nhắc ở câu trước (câu hỏi 2)."
+            },
+            {
+              "type": "quiz",
+              "q": "3. {en|This is ___ first study to use both sources.}",
+              "options": [
+                "{en|a}",
+                "{en|an}",
+                "{en|the}",
+                "{en|no article}"
+              ],
+              "correct": 2,
+              "explain": "Có số thứ tự: chỉ có một (câu hỏi 2)."
+            },
+            {
+              "type": "quiz",
+              "q": "4. {en|In general, ___ previous research has focused on trains.}",
+              "options": [
+                "{en|a}",
+                "{en|an}",
+                "{en|the}",
+                "{en|no article}"
+              ],
+              "correct": 3,
+              "explain": "{en|*research*} không đếm được, nói chung (câu hỏi 4)."
+            },
+            {
+              "type": "quiz",
+              "q": "5. {en|We used ___ LSTM network.}",
+              "options": [
+                "{en|a}",
+                "{en|an}",
+                "{en|the}",
+                "{en|no article}"
+              ],
+              "correct": 1,
+              "explain": "Đếm được số ít (câu hỏi 3). Chữ L đọc là /el/, mở bằng nguyên âm nên dùng {en|*an*}."
+            },
+            {
+              "type": "quiz",
+              "q": "6. {en|Heavy rain has ___ effect on travel time.}",
+              "options": [
+                "{en|a}",
+                "{en|an}",
+                "{en|the}",
+                "{en|no article}"
+              ],
+              "correct": 1,
+              "explain": "{en|*effect*} đếm được, chưa xác định, mở bằng nguyên âm (câu hỏi 3)."
+            },
+            {
+              "type": "quiz",
+              "q": "7. {en|___ results in Table 2 support this view.}",
+              "options": [
+                "{en|a}",
+                "{en|an}",
+                "{en|the}",
+                "{en|no article}"
+              ],
+              "correct": 2,
+              "explain": "Phần {en|*in Table 2*} chỉ rõ kết quả nào (câu hỏi 2)."
+            },
+            {
+              "type": "quiz",
+              "q": "8. {en|In general, ___ accurate predictions help passengers.}",
+              "options": [
+                "{en|a}",
+                "{en|an}",
+                "{en|the}",
+                "{en|no article}"
+              ],
+              "correct": 3,
+              "explain": "Số nhiều, nói chung (câu hỏi 4)."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            "Lấy một đoạn abstract, xoá hết {en|*a, an, the*}. Mai điền lại rồi so."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "The one mistake to catch first",
+          "blocks": [
+            "Danh từ đếm được số ít đứng trần hầu như luôn sai. Soát riêng lỗi này trước; mạo từ khác sai thì người đọc thường vẫn hiểu.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Avoid",
+                "Write"
+              ],
+              "rows": [
+                [
+                  "✗ {en|We train model on weather data.}",
+                  "✓ {en|We train **a** model on weather data.}"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Names with the",
+          "blocks": [
+            "Tên có {en|*of*}, có danh từ chung, ở dạng số nhiều, hoặc là sông, biển, dãy núi thì thường lấy {en|*the*}. Trường, hồ gọi thẳng bằng tên thì không: {en|*Hanoi University, Lake Michigan*}.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Kind of name",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "Có danh từ chung",
+                  "{en|the United Kingdom, the Transformer architecture}"
+                ],
+                [
+                  "Có {en|*of*}",
+                  "{en|the University of Danang}"
+                ],
+                [
+                  "Dạng số nhiều",
+                  "{en|the Netherlands, the Alps}"
+                ],
+                [
+                  "Sông, biển",
+                  "{en|the Nile, the Pacific}"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "joining",
+      "title": "One link per relation",
+      "toc": "Joining clauses",
+      "blocks": [
+        "Mỗi quan hệ giữa hai mệnh đề chỉ cần **một** từ nối. Ba cách nối khác nhau ở dấu câu.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Way",
+            "Words",
+            "Pattern"
+          ],
+          "rows": [
+            [
+              "Equal",
+              "{en|and, but, so, or}",
+              "{en|The model is fast**, but** it needs more data.}"
+            ],
+            [
+              "Dependent",
+              "{en|although, because, while, whereas, if}",
+              "{en|**Although** the model is fast**,** it needs more data.}"
+            ],
+            [
+              "Adverb",
+              "{en|however, therefore, moreover}",
+              "{en|The model is fast**; however,** it needs more data.}"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|**Although** the sample was small, **but** the effect was clear.}",
+              "✓ {en|**Although** the sample was small, the effect was clear.}"
+            ],
+            [
+              "✗ {en|The model is fast**,** however it needs more data.}",
+              "✓ {en|The model is fast**;** however, it needs more data.}"
+            ]
+          ]
+        },
+        "Với [[relative-clause|mệnh đề quan hệ]], có dấu phẩy hay không làm đổi nghĩa.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "No commas: only some"
+                },
+                "{en|The routes **that cross the center** were late.}",
+                "Chỉ những tuyến qua trung tâm bị trễ."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Commas: all of them"
+                },
+                "{en|The routes**, which cross the center,** were late.}",
+                "Mọi tuyến đều trễ, và tuyến nào cũng qua trung tâm."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "cloze",
+              "lang": "en",
+              "bank": true,
+              "extra": [
+                "but",
+                "so"
+              ],
+              "q": "Chọn từ cho từng chỗ trống.",
+              "text": "{{Although}} rain slowed traffic, most buses arrived on time. Traffic was heavy; {{therefore}}, we added a traffic feature. The model failed {{because}} the data were incomplete.",
+              "explain": "{en|*But*} và {en|*so*} không đứng ở đây: câu đầu cần từ nối mở đầu mệnh đề phụ; sau dấu chấm phẩy và trước dấu phẩy là chỗ của {en|*therefore*}."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Shorten with participles",
+          "blocks": [
+            "[[participle|Phân từ]] rút gọn được mệnh đề quan hệ hoặc nối thêm kết quả.",
+            {
+              "type": "ul",
+              "items": [
+                "{en|the data **that were** collected in 2024 → the data **collected** in 2024}",
+                "{en|buses **that run** at night → buses **running** at night}",
+                "{en|We added weather and traffic data, **reducing** the error by 25%.}"
+              ]
+            },
+            "Chủ ngữ ngầm của phân từ mở đầu phải là chủ ngữ của câu.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Avoid",
+                "Write"
+              ],
+              "rows": [
+                [
+                  "✗ {en|**Using** weather data, **the error** fell.} (ai dùng?)",
+                  "✓ {en|**Using** weather data, **we** reduced the error.}"
+                ]
+              ]
+            }
+          ],
+          "id": "j-participle"
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "that or which",
+          "blocks": [
+            "Có dấu phẩy: chỉ dùng {en|*which*}. Không dấu phẩy: cả hai đều gặp; nhiều cẩm nang Mỹ khuyên {en|*that*}.",
+            "Khi nó là tân ngữ thì bỏ được: {en|the model **(that)** we trained}."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "order",
+      "title": "Keep the order: subject, verb, object",
+      "toc": "Word order",
+      "blocks": [
+        "Đừng chen trạng từ ngắn vào giữa động từ và tân ngữ.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|We analyzed **carefully** the data.}",
+              "✓ {en|We **carefully** analyzed the data.}"
+            ]
+          ]
+        },
+        "Đặt trạng từ ở cuối cũng đúng: {en|We analyzed the data **carefully**.} Trạng từ chỉ mức thường xuyên có chỗ riêng:",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Where",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Trước động từ thường",
+              "{en|We **often** observe this pattern.}"
+            ],
+            [
+              "Sau {en|*be*}",
+              "{en|The effect is **usually** small.}"
+            ],
+            [
+              "Sau trợ động từ đầu tiên",
+              "{en|Rain has **rarely** been studied.}"
+            ]
+          ]
+        },
+        "Câu hỏi nằm trong câu kể thì theo trật tự câu kể, không đảo:",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|We ask how **does rain affect** delays.}",
+              "✓ {en|We ask how **rain affects** delays.}"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "order",
+              "q": "Xếp thành câu, trạng từ đứng ngay trước động từ.",
+              "from": "First",
+              "to": "Last",
+              "items": [
+                "{en|We}",
+                "{en|carefully}",
+                "{en|compared}",
+                "{en|the two models}",
+                "{en|in heavy rain}"
+              ],
+              "explain": "{en|*We carefully compared the two models in heavy rain.*} Động từ và tân ngữ đi liền; hoàn cảnh ở cuối."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Direct questions",
+          "blocks": [
+            "Hỏi trực tiếp thì trợ động từ đứng trước chủ ngữ. Từ hỏi chính là chủ ngữ thì không cần trợ động từ.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Avoid",
+                "Write"
+              ],
+              "rows": [
+                [
+                  "✗ {en|How rain **affects** delays?}",
+                  "✓ {en|How **does rain affect** delays?}"
+                ],
+                [
+                  "✗ {en|What **does cause** delays?}",
+                  "✓ {en|What **causes** delays?}"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "When the object is very long",
+          "blocks": [
+            "Tân ngữ dài thì được đẩy ra cuối, sau cụm giới từ: {en|We removed **from the dataset** all trips that lasted less than one minute.}"
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Inversion for emphasis",
+          "blocks": [
+            "Đưa cụm phủ định hoặc hạn chế lên đầu thì trợ động từ ra trước chủ ngữ. Mỗi bài dùng nhiều nhất một, hai lần.",
+            {
+              "type": "ul",
+              "items": [
+                "{en|Only in heavy rain **did the model** fail.}",
+                "{en|Not only **does the method** reduce error, but it also runs faster.}",
+                "{en|Never before **has this dataset** been used.}",
+                "Nhấn bằng {en|*do*}, không đảo: {en|The model **does** help in heavy rain, but less.}"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Question tags and short answers",
+          "blocks": [
+            "Dùng khi nói. Cả ba đều lặp lại trợ động từ thay cho cả câu.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Use",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "Câu khẳng định, đuôi phủ định",
+                  "{en|You've seen the data, **haven't you?**}"
+                ],
+                [
+                  "Câu phủ định, đuôi khẳng định",
+                  "{en|It doesn't run on Windows, **does it?**}"
+                ],
+                [
+                  "Trả lời ngắn",
+                  "{en|Does it scale? – No, **it doesn't**.}"
+                ],
+                [
+                  "Đồng ý với câu khẳng định",
+                  "{en|I like this paper. – **So do I.**}"
+                ],
+                [
+                  "Đồng ý với câu phủ định",
+                  "{en|I don't like it. – **Neither do I.**}"
+                ]
+              ]
+            }
+          ],
+          "id": "o-tags"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "prepositions",
+      "title": "Prepositions come with the word",
+      "toc": "Prepositions",
+      "blocks": [
+        "Học giới từ cùng danh từ, động từ hay tính từ đứng trước nó. Đừng dịch từng chữ.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "After a noun",
+            "After a verb",
+            "After an adjective"
+          ],
+          "rows": [
+            [
+              "{en|increase **in**}",
+              "{en|depend **on**}",
+              "{en|similar **to**}"
+            ],
+            [
+              "{en|effect **on**}",
+              "{en|consist **of**}",
+              "{en|different **from**}"
+            ],
+            [
+              "{en|reason **for**}",
+              "{en|result **in**}",
+              "{en|consistent **with**}"
+            ],
+            [
+              "{en|relationship **between**}",
+              "{en|result **from**}",
+              "{en|based **on**}"
+            ],
+            [
+              "{en|solution **to**}",
+              "{en|focus **on**}",
+              "{en|associated **with**}"
+            ]
+          ],
+          "caption": "{en|*result in*} = gây ra; {en|*result from*} = do… mà ra."
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|discuss **about** the results}",
+              "✓ {en|discuss the results}"
+            ],
+            [
+              "✗ {en|mention **about** the limits}",
+              "✓ {en|mention the limits}"
+            ],
+            [
+              "✗ {en|affect **to** travel time}",
+              "✓ {en|affect travel time}"
+            ]
+          ]
+        },
+        "Nói về số: {en|from 7.5 **to** 6.9} là từ đâu tới đâu; {en|**by** 8%} là thay đổi bao nhiêu.",
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "cloze",
+              "lang": "en",
+              "bank": true,
+              "extra": [
+                "at",
+                "of"
+              ],
+              "q": "Chọn từ cho từng chỗ trống.",
+              "text": "The error fell {{by}} 1.0 minute, {{from}} 4.0 {{to}} 3.0. This is consistent {{with}} earlier work {{on}} trains.",
+              "explain": "{en|*by*} đi với mức thay đổi, {en|*from… to…*} đi với hai mốc. {en|*consistent with*} và {en|*work on*} là cụm phải học liền."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "at, on, in",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Use",
+                "at: a point",
+                "on: a surface or line",
+                "in: inside"
+              ],
+              "rows": [
+                [
+                  "Place",
+                  "{en|at the station}",
+                  "{en|on route 7}",
+                  "{en|in the city}"
+                ],
+                [
+                  "Time",
+                  "{en|at 7 p.m.}",
+                  "{en|on Monday}",
+                  "{en|in 2024}"
+                ],
+                [
+                  "In papers",
+                  "{en|at the 5% level}",
+                  "{en|on page 12, on average}",
+                  "{en|in Table 2, in contrast}"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "degree",
+      "title": "Compare with care",
+      "toc": "Comparison",
+      "blocks": [
+        "So sánh phải nói rõ **so với gì** và **hơn bao nhiêu**.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|Our model is better.}",
+              "✓ {en|Our model had a **lower** error **than the baseline** (3.0 vs. 4.0 minutes).}"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Meaning",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Hơn nhiều, hơn ít",
+              "{en|**much** lower, **slightly** higher} (không {en|*very lower*})"
+            ],
+            [
+              "Bằng, không bằng",
+              "{en|**as** accurate **as**, **not as** accurate **as**}"
+            ],
+            [
+              "Cùng thay đổi",
+              "{en|**The more** data we add, **the lower** the error.}"
+            ],
+            [
+              "Nhất",
+              "{en|**one of the largest datasets**} (danh từ số nhiều)"
+            ],
+            [
+              "Gấp mấy lần",
+              "{en|**twice as** long **as**}; ghi kèm hai con số cho rõ"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            "Tìm câu có {en|*better*} trong bài của bạn. Thay bằng: tốt hơn ở điểm nào, so với gì, bao nhiêu."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "-er or more",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Adjective",
+                "Comparative",
+                "Superlative"
+              ],
+              "rows": [
+                [
+                  "1 âm tiết: {en|*fast*}",
+                  "{en|fast**er**}",
+                  "{en|the fast**est**}"
+                ],
+                [
+                  "2 âm tiết, đuôi ‑y: {en|*easy*}",
+                  "{en|eas**ier**}",
+                  "{en|the eas**iest**}"
+                ],
+                [
+                  "2 âm tiết khác: {en|*careful*}",
+                  "{en|**more** careful}",
+                  "{en|the **most** careful}"
+                ],
+                [
+                  "Từ 3 âm tiết: {en|*accurate*}",
+                  "{en|**more** accurate}",
+                  "{en|the **most** accurate}"
+                ],
+                [
+                  "Bất quy tắc: {en|*good*}",
+                  "{en|better}",
+                  "{en|the best}"
+                ],
+                [
+                  "Bất quy tắc: {en|*bad*}",
+                  "{en|worse}",
+                  "{en|the worst}"
+                ],
+                [
+                  "Bất quy tắc: {en|*little*}",
+                  "{en|less}",
+                  "{en|the least}"
+                ]
+              ]
+            },
+            "Vài từ đi được cả hai đường: {en|*simpler, more simple*}. Đừng dùng cả hai một lúc:",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Avoid",
+                "Write"
+              ],
+              "rows": [
+                [
+                  "✗ {en|**more easier**}",
+                  "✓ {en|**easier**}"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "so, such, too, enough",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Pattern",
+                "Example"
+              ],
+              "rows": [
+                [
+                  "{en|*so*} + tính từ",
+                  "{en|The sample is **so small that** the test fails.}"
+                ],
+                [
+                  "{en|*such (a)*} + tính từ + danh từ",
+                  "{en|It is **such a small sample that** the test fails.}"
+                ],
+                [
+                  "{en|*too*} + tính từ + {en|*to V*}",
+                  "{en|The dataset is **too small to** train a deep model.}"
+                ],
+                [
+                  "tính từ + {en|*enough to V*}",
+                  "{en|The dataset is large **enough to** train a deep model.}"
+                ],
+                [
+                  "{en|*enough*} + danh từ",
+                  "{en|We do not have **enough data**.}"
+                ]
+              ]
+            },
+            "{en|*too*} là quá mức, mang ý chê; khen thì dùng {en|*very*}."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "same as, similar to, different from",
+          "blocks": [
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Avoid",
+                "Write"
+              ],
+              "rows": [
+                [
+                  "✗ {en|the same **with** the baseline}",
+                  "✓ {en|the same **as** the baseline}"
+                ],
+                [
+                  "✗ {en|similar **with** earlier work}",
+                  "✓ {en|similar **to** earlier work}"
+                ],
+                [
+                  "✗ {en|different **with** the original}",
+                  "✓ {en|different **from** the original}"
+                ],
+                [
+                  "✗ {en|prefer A **than** B}",
+                  "✓ {en|prefer A **to** B}"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "punctuation",
+      "title": "Punctuation is grammar",
+      "toc": "Punctuation",
+      "blocks": [
+        "Lỗi rất hay gặp: nối hai câu đủ chỉ bằng dấu phẩy.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Avoid",
+            "Write"
+          ],
+          "rows": [
+            [
+              "✗ {en|The sample was small**,** the effect was clear.}",
+              "✓ {en|The sample was small**, but** the effect was clear.}"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Mark",
+            "Rule",
+            "Example"
+          ],
+          "rows": [
+            [
+              "`,` after an opening",
+              "phẩy sau phần mở đầu dài",
+              "{en|In heavy rain**,** the gain was smaller.}"
+            ],
+            [
+              "`,` in a list",
+              "phẩy trước {en|*and*} cuối: văn học thuật Mỹ thường dùng",
+              "{en|weather, traffic**,** and time}"
+            ],
+            [
+              "`;` semicolon",
+              "nối hai câu đủ gần nghĩa",
+              "{en|Rain matters**;** wind does not.}"
+            ],
+            [
+              "`:` colon",
+              "sau câu đủ, để liệt kê hoặc giải thích",
+              "{en|We used two sources**:** GPS logs and weather reports.}"
+            ],
+            [
+              "`'` apostrophe",
+              "sở hữu, không phải số nhiều",
+              "{en|the model**'s** error, the models**'** errors, the 1990s}"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Try it",
+          "blocks": [
+            {
+              "type": "quiz",
+              "q": "Câu nào đúng dấu?",
+              "options": [
+                "{en|The model is simple, it works well.}",
+                "{en|The model is simple, but it works well.}",
+                "{en|The model is simple however, it works well.}"
+              ],
+              "correct": 1,
+              "explain": "Câu đầu nối hai câu đủ chỉ bằng dấu phẩy. Câu cuối thiếu dấu chấm phẩy trước {en|*however*}."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Hyphens, dashes and abbreviations",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Gạch nối trước danh từ: {en|a **well-known** method}. Đứng sau thì không: {en|the method is **well known**}.",
+                "Gạch ngang ngắn cho khoảng số: {en|*pages 10–15*}.",
+                "{en|*e.g.*} = ví dụ, {en|*i.e.*} = tức là; văn Mỹ thường có phẩy sau.",
+                "{en|*et al.*}: có chấm sau {en|*al*}.",
+                "Không viết tắt {en|*don't, it's*} trong bài báo."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Self-check",
+      "toc": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Chọn câu đúng.",
+          "options": [
+            "{en|The accuracy of all models were high.}",
+            "{en|The accuracy of all models are high.}",
+            "{en|The accuracy of all models was high.}"
+          ],
+          "correct": 2,
+          "explain": "Danh từ chính là {en|*accuracy*}, số ít. {en|*were*} và {en|*are*} bị kéo theo {en|*models*} đứng sát bên."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Câu nào chỉ có một từ nối cho một quan hệ?",
+          "options": [
+            "{en|Because it rained, buses were late.}",
+            "{en|Because it rained, so buses were late.}",
+            "{en|Although it rained, but buses were on time.}"
+          ],
+          "correct": 0,
+          "explain": "Tiếng Việt nói \"vì… nên\", \"tuy… nhưng\". Tiếng Anh chỉ giữ một: {en|*because*} hoặc {en|*so*}, {en|*although*} hoặc {en|*but*}."
+        },
+        {
+          "type": "quiz",
+          "q": "3. {en|We propose ___ approach based on graphs.}",
+          "options": [
+            "{en|the}",
+            "{en|an}",
+            "để trống"
+          ],
+          "correct": 1,
+          "explain": "Lần đầu nhắc nên chưa dùng {en|*the*}. {en|*approach*} đếm được số ít nên không để trống được."
+        },
+        {
+          "type": "quiz",
+          "q": "4. {en|*Using a larger sample, the effect disappeared.*} Câu này sai ở đâu?",
+          "options": [
+            "sai thì",
+            "thiếu mạo từ",
+            "không rõ ai dùng mẫu lớn hơn"
+          ],
+          "correct": 2,
+          "explain": "Chủ ngữ là {en|*the effect*}, mà ảnh hưởng không \"dùng\" mẫu. Sửa: {en|Using a larger sample, **we found that** the effect disappeared.} Thì quá khứ và mạo từ đều đúng."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Connections",
+      "toc": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Previous",
+              "text": "[02 Academic vocabulary](02-academic-vocabulary.html): đủ từ để đọc."
+            },
+            {
+              "title": "This chapter",
+              "on": true,
+              "text": "Tìm khung câu, viết câu không lỗi khung."
+            },
+            {
+              "title": "Next",
+              "text": "[04 Verbs and claims](04-verbs-and-claims.html): chọn thì và mức chắc chắn."
+            },
+            {
+              "title": "Later",
+              "text": "[05 Long sentences](05-reading-papers.html#long-sentences): dùng khung câu để đọc bài báo."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

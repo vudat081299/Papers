@@ -237,6 +237,19 @@ window.HUB = {
       keywords: 'báo cáo quyết định chốt đề tài luận văn bán lẻ ngày bán 0 ngày hết hàng stockout sMAPE WAPE ARIMA Prophet LSTM LightGBM M5 VN1 FreshRetailNet kế hoạch 12 tháng bài báo hội nghị'
     },
     {
+      section: 'master-thesis',
+      href: 'english/',
+      key: 'g',
+      kind: 'Course · 8 chapters',
+      title: 'English From the Ground Up',
+      short: 'English',
+      hint: 'Đọc và viết học thuật',
+      desc: 'Khoá tiếng Anh cho người học cao học: từ vựng, câu, động từ, rồi đọc bài báo, viết luận văn, email và trình bày.',
+      tags: ['Academic English', 'Reading', 'Writing'],
+      keywords: 'tiếng Anh học thuật academic english từ vựng ngữ pháp phát âm paraphrase abstract hedging lịch học 30 ngày destination',
+      course: 'english/course.js'
+    },
+    {
       section: 'tools',
       href: 'step-planner/',
       key: '4',
@@ -258,6 +271,17 @@ window.HUB = {
       desc: 'Dán văn bản markdown, bôi đen từng đoạn để ghi nhận xét, rồi chép tất cả thành một prompt gửi cho AI.',
       tags: ['Markdown', 'Prompt', 'Review'],
       keywords: 'comment quote trích dẫn AI prompt gom nhận xét'
+    },
+    {
+      section: 'tools',
+      href: 'english/sentences.html',
+      key: 'i',
+      kind: 'Sentence practice',
+      title: 'Sentence Bank',
+      hint: 'Học, dịch 2,415 câu',
+      desc: 'Bảng 2,415 câu Việt – Anh kèm từ vựng và ngữ pháp của từng câu. Học trước, rồi gõ lại câu tiếng Anh, máy chấm độ sát.',
+      tags: ['Vietnamese to English', 'Vocabulary', 'Grammar'],
+      keywords: 'translation drill luyện dịch câu tiếng Anh từ vựng ngữ pháp kiểm tra test học câu spreadsheet'
     },
     {
       section: 'tools',
