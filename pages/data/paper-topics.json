@@ -21,7 +21,7 @@
    "type": "tldr",
    "big": "Dữ liệu có sẵn thì cái khó còn lại là đặt đúng câu hỏi.",
    "items": [
-    "**6 đề tài làm được ngay,** 93 đề tài còn một điểm phải kiểm trước, 11 đề tài đã loại.",
+    "**6 đề tài làm được ngay,** 94 đề tài còn một điểm phải kiểm trước, 11 đề tài đã loại.",
     "**38 đề tài mạnh nhất đã qua phản biện** từ bốn, năm góc nhìn; câu hỏi nào sai đã được viết lại.",
     "**Mỗi đề tài ghi bài gần nhất.** Đọc bài ấy trước khi bắt tay làm: trùng câu hỏi là phải đổi hướng."
    ]
@@ -32,7 +32,7 @@
    "title": "Five best picks",
    "toc": "Best picks",
    "blocks": [
-    "Năm đề tài này chưa thấy ai làm và đã đo thử ra tín hiệu. Bốn trong năm cần toán hoặc iOS nên khó bị làm trước.",
+    "Năm đề tài này chưa thấy ai làm và đã đo thử ra tín hiệu. Cả năm đều cần toán hoặc iOS nên khó bị làm trước.",
     {
      "type": "table",
      "sheet": "flow",
@@ -47,6 +47,12 @@
      ],
      "rows": [
       [
+       "**[Biến số đo tốc độ thành trận đấu Elo để xếp hạng điện thoại: khoảng tin cậy hẹp sai mấy lần?](#NEW-15)**",
+       "Dùng cả hai thứ khó có cùng lúc: một công thức chứng minh được và phép đo lặp trên điện thoại thật. Đích kiểm là một bảng xếp hạng đang chạy, nơi khoảng 95% có thể chỉ đúng khoảng một nửa số lần.",
+       "Người đọc sẽ hỏi vì sao không so thẳng tốc độ thay vì sửa Elo.",
+       "5"
+      ],
+      [
        "**[Cùng mô hình giọng nói, đổi iPhone hay đổi iOS thì chữ ra khác bao nhiêu, và máy nào hỏng mà không báo?](#NEW-06)**",
        "Có hiệu ứng lớn, lặp lại ở 8 đợt đo, trong khi bảng hỗ trợ vẫn đánh dấu đạt vì mô hình chạy xong. Cần viết app đo trên nhiều iPhone thật nên ít người làm theo được, và chưa thấy ai tách phần do chip với phần do hệ điều hành.",
        "Dữ liệu công khai chỉ có 101 đoạn âm thanh của 3 người nói, và chưa biết vì sao iPhone 11 hỏng.",
@@ -59,22 +65,16 @@
        "6"
       ],
       [
-       "**[Biến số đo tốc độ thành trận đấu Elo để xếp hạng điện thoại: khoảng tin cậy hẹp sai mấy lần?](#NEW-15)**",
-       "Dùng cả hai thứ khó có cùng lúc: một công thức chứng minh được và phép đo lặp trên điện thoại thật. Đích kiểm là một bảng xếp hạng đang chạy, nơi khoảng 95% có thể chỉ đúng khoảng một nửa số lần.",
-       "Người đọc sẽ hỏi vì sao không so thẳng tốc độ thay vì sửa Elo.",
-       "5"
-      ],
-      [
-       "**[Bộ dữ liệu chuẩn về dự báo chuỗi thời gian có bao nhiêu chỗ hỏng, và bảng điểm nào đã in bị sai theo?](#MD-02)**",
-       "Bằng chứng chắc nhất: lỗi nằm ngay trong file ai cũng tải được, và một cột trong bảng đã in của một bài nổi tiếng gần như không đo gì. Bài soi nhiều file có thể được nhiều người dùng lại.",
-       "Thứ hạng trung bình không đổi sau khi sửa, và ai cũng làm được nên dễ bị làm trước.",
-       "5"
-      ],
-      [
        "**[Chỉ có hai con số điểm in trong bài, khi nào chắc chắn được mô hình A hơn mô hình B?](#NEW-02)**",
        "Phần toán gọn, chứng minh được trọn vẹn, cho ra một bảng tra dùng ngay. Không cần máy mạnh hay dữ liệu riêng.",
        "Hai bài năm 2026 đã đứng sát, và phép so hai tỉ lệ quen dùng thường đã đủ tốt.",
        "4"
+      ],
+      [
+       "**[Gõ tiếng Việt không dấu, chỉ thêm dấu ở chữ máy không chắc: đỡ được bao nhiêu phím so với Telex?](#NEW-12)**",
+       "Cần cùng lúc tiếng Việt, toán quyết định và bàn phím iPhone nên khó ai làm bằng. Dữ liệu tải thẳng, và chỉ gõ dấu ở chữ máy không chắc đã giảm số phím thêm từ 1.30 xuống khoảng 0.50 mỗi tiếng.",
+       "Đếm số phím chưa phải đo thời gian gõ của người thật.",
+       "6"
       ]
      ]
     },
@@ -83,7 +83,7 @@
      "kind": "tip",
      "title": "Tip · Choose by what you have",
      "blocks": [
-      "**Chỉ có laptop:** [ST-08](#ST-08). **Mượn được vài iPhone khác đời:** [NEW-06](#NEW-06). **Thích chứng minh:** [NEW-15](#NEW-15) hoặc [NEW-02](#NEW-02). Mỗi đề tài có mốc dừng ở mục First week: làm hết tuần đầu mà chạm mốc ấy thì đổi đề tài."
+      "**Chỉ có laptop:** [ST-08](#ST-08) hoặc [NEW-02](#NEW-02). **Có một iPhone:** [NEW-15](#NEW-15) hoặc [NEW-12](#NEW-12). **Mượn được vài iPhone khác đời:** [NEW-06](#NEW-06). Mỗi đề tài có mốc dừng ở mục First week: làm hết tuần đầu mà chạm mốc ấy thì đổi đề tài."
      ]
     }
    ]
@@ -128,6 +128,7 @@
       ]
      ]
     },
+    "Thứ hạng là trung bình của hai lần xếp. Lần một theo độ trống và tín hiệu đo được. Lần hai do ba người chấm mù, không biết thứ hạng cũ, theo mức đề tài cần tới toán, iOS và tiếng Việt.",
     "Đề tài ghi Reviewed có điểm 1–5 của từng góc nhìn. Mỗi góc hỏi một câu riêng, nên điểm thấp ở một góc chưa phải là nên bỏ.",
     {
      "type": "table",
