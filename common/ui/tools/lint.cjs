@@ -62,7 +62,7 @@ function err(file, line, msg, fix, doc, caused) {
   if (CHANGED && !changed.has(file) && !caused) return;
   errors.push(`${file}:${line || 1}: ${msg}` + (fix ? `. Sửa: ${fix}` : '') + (doc ? `. Đọc: ${doc}` : '') + (loose.has(file) ? '. (File chưa được theo dõi: là nháp thì xoá hoặc thêm vào .gitignore)' : ''));
 }
-const D = { split: UI + 'CLAUDE.md, mục Content tách khỏi code', look: UI + 'CLAUDE.md, mục Giao diện', terms: UI + 'README.md, mục Glossary', page: 'CLAUDE.md, mục Page mới', alone: 'CLAUDE.md, mục Phần độc lập' };
+const D = { split: 'CLAUDE.md, mục Content tách khỏi code', look: UI + 'CLAUDE.md, mục Giao diện', terms: UI + 'README.md, mục Glossary', page: 'CLAUDE.md, mục Page mới', alone: 'CLAUDE.md, mục Phần độc lập' };
 
 const parse = (s, d) => { try { return Object.assign({ standalone: [] }, JSON.parse(s)); } catch (e) { return d; } };
 const conf0 = parse(baseRead('tools/lint.json'), null), conf = parse(has('tools/lint.json') ? read('tools/lint.json') : '{}', conf0 || { standalone: [] });

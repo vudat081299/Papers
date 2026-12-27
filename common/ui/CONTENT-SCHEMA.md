@@ -3,7 +3,7 @@
 Chữ của một trang nằm ở file JSON; trang HTML chỉ là khung. Module `js/components/content.js` tải file, dựng markup của kit,
 rồi kit mới chạy các component khác (glossary, KaTeX, mục lục, bảng, stepper, quiz, viz) và hàng đợi `KIT_READY`.
 
-- Luật dùng: `CLAUDE.md`, mục "Content tách khỏi code".
+- Luật dùng: `CLAUDE.md` ở gốc repo, mục Content tách khỏi code.
 - Mẫu chạy: [`kit.html#content`](kit.html#content). Mẫu đủ: `llm-foundations/data/06-transformer.json`.
 - API của từng component: [`README.md`](README.md). Cả hai file đọc được thành trang ở [`kit-reference.html`](kit-reference.html).
 

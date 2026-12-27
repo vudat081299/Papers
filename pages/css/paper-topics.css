@@ -22,8 +22,9 @@
 .pt-links > li { margin: 0; padding: var(--s2) 0; border-top: 1px solid var(--line-2); overflow-wrap: anywhere; }
 .pt-links > li:first-child { border-top: 0; padding-top: 0; }
 .pt-note { display: block; color: var(--ink-3); font-size: var(--fs-sm); }
-.pt-views { margin: 0; }
-.pt-views > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 var(--s4); padding: var(--s2) 0; border-top: 1px solid var(--line-2); }
+.pt-steps { margin: 0; padding-left: var(--s5); }
+.pt-views { margin: var(--s2) 0 0; font-size: var(--fs-md); line-height: 1.65; }
+.pt-views > div { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 0 var(--s4); padding: var(--s2) 0; border-top: 1px solid var(--line-2); }
 .pt-views > div:first-child { border-top: 0; padding-top: 0; }
 .pt-views dt { font-weight: 650; }
 .pt-views dd { margin: 0; }
