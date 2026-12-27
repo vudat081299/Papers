@@ -66,8 +66,11 @@ def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predi
         kinds = [before.get(e, k) for e, k in zip(ids, kinds)]
         model_version = stored.get("model_version")
     else:
-        windows = [window.make_window(t, motion["acc"], motion["gyro"], c) for c in times]
-        ready = [i for i, w in enumerate(windows) if w is not None]
+        force, gyro = window.channels(motion, session.info["racket_hand"])
+        windows = [window.make_window(t, force, gyro, c) for c in times]
+        # The model has only seen the racket arm.
+        worn = session.info["watch_wrist"] == session.info["racket_hand"]
+        ready = [i for i, w in enumerate(windows) if w is not None and worn]
         if ready:
             for i, p in zip(ready, predict(np.stack([windows[i] for i in ready]))):
                 kinds[i] = window.classify(p, classes)

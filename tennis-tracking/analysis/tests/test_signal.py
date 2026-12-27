@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.signal import find_peaks
 
-from tennis_tracking import config, detect, frames, sync, window
+from tennis_tracking import config, detect, formats, frames, sync, window
 
 
 @pytest.mark.parametrize("seed", range(5))
@@ -27,21 +27,32 @@ def _signal(n=300, rate=100.0):
 def test_window_interpolates_by_time():
     t, acc, gyro = _signal()
     w = window.make_window(t, acc, gyro, 11.5)
-    grid = 11.5 - 0.75 + np.arange(90) / 60
+    grid = 11.5 - 1.0 + np.arange(90) / 60
     assert w.shape == (6, 90) and w.dtype == np.float32
     np.testing.assert_allclose(w, [np.sin(grid * (k + 1)) for k in range(6)], atol=1e-3)
 
 
 def test_window_refuses_missing_data_and_gaps():
     t, acc, gyro = _signal()
-    assert window.make_window(t, acc, gyro, 10.7) is None
+    assert window.make_window(t, acc, gyro, 10.95) is None
     assert window.make_window(t, acc, gyro, 12.6) is None
     inside = np.r_[0:150, 156:300]
     assert window.make_window(t[inside], acc[inside], gyro[inside], 11.5) is None
     four = np.r_[0:150, 153:300]  # 40 ms is allowed
     assert window.make_window(t[four], acc[four], gyro[four], 11.5) is not None
-    before = np.r_[0:50, 60:300]  # a gap that ends before the window starts
+    before = np.r_[0:30, 40:300]  # a gap that ends before the window starts
     assert window.make_window(t[before], acc[before], gyro[before], 11.5) is not None
+
+
+def test_channels_are_specific_force_and_the_left_hand_is_mirrored():
+    s = np.zeros(3, dtype=formats.SAMPLE)
+    s["acc"], s["gravity"], s["gyro"] = (0.5, 0.25, 0), (0, 0, -1), (1, 2, 3)
+    force, gyro = window.channels(s, "right")
+    assert force[0].tolist() == [-0.5, -0.25, 1] and gyro[0].tolist() == [1, 2, 3]
+    left_force, left_gyro = window.channels(s, "left")
+    assert left_force[0].tolist() == [0.5, -0.25, 1] and left_gyro[0].tolist() == [1, -2, -3]
+    # A rotation in a mirrored world: cross products follow the mirror.
+    np.testing.assert_allclose(np.cross(left_gyro, left_force) * (-1, 1, 1), np.cross(gyro, force))
 
 
 def test_classification_threshold():

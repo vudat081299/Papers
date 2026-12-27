@@ -1,11 +1,12 @@
 import json
+import pickle
 import shutil
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from tennis_tracking import cli, config, datasets, evaluate, formats
+from tennis_tracking import cli, config, datasets, evaluate, formats, recordings, silent_impact
 
 
 def test_windows_from_sessions(small, tmp_path):
@@ -28,7 +29,7 @@ def test_labels_go_to_the_nearest_peak_once():
 
 
 MAPPING = {
-    "time": {"column": "ms", "unit": "ms"}, "acc": {"columns": ["ax", "ay", "-az"], "unit": "m/s2", "gravity_removed": True},
+    "time": {"column": "ms", "unit": "ms"}, "acc": {"columns": ["ax", "ay", "-az"], "unit": "m/s2", "at_rest": "up"},
     "gyro": {"columns": ["gx", "gy", "gz"], "unit": "deg/s"}, "label": {"column": "what", "map": {"FH": "forehand", "BH": "backhand", "idle": "none", "?": "skip"}},
     "person": "who",
 }
@@ -57,7 +58,7 @@ def test_continuous_csv(tmp_path):
     assert set(data.person) == {"p1"} and not data.synthetic
     x = data.X[0]
     np.testing.assert_allclose(x[:3, 0], [1, 0, -1], atol=1e-6)
-    assert x[3].max() == pytest.approx(np.radians(900), rel=0.01) and abs(int(x[3].argmax()) - 45) <= 1
+    assert x[3].max() == pytest.approx(np.radians(900), rel=0.01) and abs(int(x[3].argmax()) - 60) <= 1
 
 
 def test_segmented_csv(tmp_path):
@@ -70,7 +71,7 @@ def test_segmented_csv(tmp_path):
 
 
 @pytest.mark.parametrize("change,message", [
-    ({"person": None}, "person"), ({"acc": MAPPING["acc"] | {"gravity_removed": False}}, "gravity"),
+    ({"person": None}, "person"), ({"acc": MAPPING["acc"] | {"at_rest": "removed"}}, "at_rest"),
     ({"gyro": MAPPING["gyro"] | {"unit": "rpm"}}, "gyro.unit"), ({"label": {"column": "what", "map": {"FH": "smash"}}}, "smash"),
     ({"label": {"column": "what", "map": {"FH": "forehand"}}}, "no entry"), ({"time": {"column": "ms"}}, "time.unit"),
 ])
@@ -129,5 +130,74 @@ def test_sessions_without_labels_are_skipped_aloud(small, tmp_path, capsys):
     data = datasets.from_sessions(sessions)
     assert set(data.session) == {folders[1].name}
     assert f"{folders[0].name} has no labels" in capsys.readouterr().out
-    scores = evaluate.recordings(sessions, lambda x: np.tile([1.0, 0, 0, 0, 0, 0], (len(x), 1)), config.MODEL_CLASSES)
-    assert scores["sessions"] == 1 and "no labels" in capsys.readouterr().out
+    kept = recordings.usable(sessions, "scoring")
+    assert [k.id for k in kept] == [folders[1].name] and "no labels" in capsys.readouterr().out
+
+
+def test_the_other_wrist_is_left_out(small, tmp_path, capsys):
+    folder = shutil.copytree(small[0][0].path, tmp_path / "s")
+    info = json.loads((folder / "session.json").read_text())
+    (folder / "session.json").write_text(json.dumps(info | {"watch_wrist": "left" if info["racket_hand"] == "right" else "right"}))
+    assert recordings.usable(formats.find_sessions([folder]), "training") == []
+    assert "not on the racket hand" in capsys.readouterr().out
+
+
+def test_csv_sign_and_left_hand(tmp_path):
+    frame = _recording([(3, "FH")])
+    up, _ = _load(tmp_path, frame, MAPPING)
+    down, _ = _load(tmp_path, frame, MAPPING | {"acc": MAPPING["acc"] | {"at_rest": "down"}})
+    np.testing.assert_allclose(down.X[0, :3], -up.X[0, :3])
+    left, _ = _load(tmp_path, frame, MAPPING | {"left_handed": ["p1"]})
+    np.testing.assert_allclose(left.X[0], up.X[0] * np.array([-1, 1, 1, 1, -1, -1])[:, None])
+    with pytest.raises(ValueError, match="left_handed names nobody"):
+        _load(tmp_path, frame, MAPPING | {"left_handed": ["P1"]})
+
+
+def _silent(tmp_path):
+    """Arrays shaped like the published ones, with made-up motion."""
+    t = np.arange(180) / 120
+    swing = np.zeros((180, 6))
+    swing[:, 2], swing[:, 3] = 9.80665, 900 * np.exp(-(((t - 1.0) / 0.08) ** 2))
+    cut = np.zeros((3, 181, 6), np.float32)
+    cut[:, 1:] = swing
+    cut[:, 0, :2] = [[1, 3], [5, 3], [2, 4]]
+    cut[2, 1:, 3] = 0  # no swing
+    whole = np.zeros((1, 1201, 7), np.float32)
+    whole[0, 0, :2] = 1200, 4
+    whole[0, 1:, 2] = 9.80665
+    for start, code in ((120, 8), (500, 2), (900, 0)):
+        whole[0, 1 + start : 181 + start, :6], whole[0, 1 + start : 181 + start, 6] = swing, code
+    for name, a in (("cls", cut), ("det", whole)):
+        (tmp_path / f"{name}.pkl").write_bytes(pickle.dumps(a))
+    return tmp_path / "cls.pkl", tmp_path / "det.pkl"
+
+
+def test_silent_impact(tmp_path):
+    cut, whole = map(silent_impact.read_array, _silent(tmp_path))
+    data, dropped = silent_impact.clips(cut)
+    assert data.y.tolist() == ["backhand", "overhead"] and dropped == {"no_swing": 1, "too_short": 0}
+    assert set(data.person) == {"silent-03"} and data.credits == (silent_impact.CREDIT,)
+    np.testing.assert_allclose(data.X[0, 2], 1, rtol=1e-5)
+    assert data.X[0, 3].argmax() == 60 and data.X[0, 3].max() == pytest.approx(np.radians(900), rel=1e-3)
+    (r,) = silent_impact.sessions(whole)
+    assert r.person == "silent-04" and r.label_kinds == ["overhead", "other"]
+    assert datasets.from_recordings([r]).y.tolist() == ["overhead", "none"], "a stroke of unsure kind teaches nothing"
+    assert silent_impact.sessions(whole, guess=True)[0].label_kinds == ["overhead", "forehand"]
+    e = evaluate.end_to_end(r, lambda x: np.tile([0, 0, 0, 0, 1.0, 0], (len(x), 1)), config.MODEL_CLASSES)
+    assert (e["labels"], e["reported"], e["named_right"], e["other_labels"], e["other_reported"], e["peaks"]) == (1, 2, 1, 1, 1, 3)
+    assert e["kinds"]["overhead"] == {"labels": 1, "named": 2, "right": 1, "named_other": 1}
+    k = evaluate.total([e])["kinds"]["overhead"]
+    assert (k["recall"], k["precision"], k["precision_worst"]) == (1, 1 / 2, pytest.approx(1 / 3))
+
+
+def test_silent_impact_from_the_command_line(tmp_path, capsys):
+    cut, whole = _silent(tmp_path)
+    assert cli.main(["dataset", "--silent-impact", str(cut), str(whole), "--out", str(tmp_path / "w.npz")]) == 0
+    assert "5 windows, 2 people" in capsys.readouterr().out
+    assert datasets.Windows.load(tmp_path / "w.npz").credits == (silent_impact.CREDIT,)
+
+
+def test_a_pickle_that_runs_code_is_refused(tmp_path):
+    (tmp_path / "bad.pkl").write_bytes(pickle.dumps(print))
+    with pytest.raises(pickle.UnpicklingError, match="refused"):
+        silent_impact.read_array(tmp_path / "bad.pkl")

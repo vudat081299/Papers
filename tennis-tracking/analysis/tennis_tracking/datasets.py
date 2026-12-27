@@ -9,8 +9,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import config, detect, shots, window
+from . import config, detect, recordings, window
 from .formats import Session
+from .recordings import Recording, label_peaks
 
 UNITS_TIME = {"s": 1.0, "ms": 1e-3, "us": 1e-6, "ns": 1e-9}
 UNITS_ACC = {"g": 1.0, "m/s2": 1 / 9.80665}
@@ -24,79 +25,62 @@ class Windows:
     person: np.ndarray
     session: np.ndarray
     synthetic: bool = False
+    credits: tuple[str, ...] = ()  # who to name, and under which licence, wherever the model goes
 
     def __len__(self):
         return len(self.y)
 
     def take(self, index) -> "Windows":
-        return Windows(self.X[index], self.y[index], self.person[index], self.session[index], self.synthetic)
+        return Windows(self.X[index], self.y[index], self.person[index], self.session[index], self.synthetic, self.credits)
 
     def save(self, path) -> None:
-        np.savez_compressed(path, X=self.X, y=self.y, person=self.person, session=self.session, synthetic=self.synthetic)
+        np.savez_compressed(path, X=self.X, y=self.y, person=self.person, session=self.session, synthetic=self.synthetic,
+                            credits=np.array(self.credits, dtype=str))
 
     @staticmethod
     def load(path) -> "Windows":
         with np.load(path, allow_pickle=False) as f:
-            return Windows(f["X"], f["y"], f["person"], f["session"], bool(f["synthetic"]))
+            return Windows(f["X"], f["y"], f["person"], f["session"], bool(f["synthetic"]), tuple(map(str, f["credits"])))
 
 
-def _collect(items: list[tuple], synthetic: bool) -> Windows:
+def _collect(items: list[tuple], synthetic: bool, credits: tuple[str, ...] = ()) -> Windows:
     if not items:
         raise ValueError("no usable window found")
     x, y, person, session = zip(*items)
-    return Windows(np.stack(x), np.array(y, dtype=str), np.array(person, dtype=str), np.array(session, dtype=str), synthetic)
+    return Windows(np.stack(x), np.array(y, dtype=str), np.array(person, dtype=str), np.array(session, dtype=str), synthetic, credits)
 
 
 def join(parts: list[Windows]) -> Windows:
     return Windows(*(np.concatenate([getattr(p, k) for p in parts]) for k in ("X", "y", "person", "session")),
-                   synthetic=any(p.synthetic for p in parts))
+                   synthetic=any(p.synthetic for p in parts),
+                   credits=tuple(dict.fromkeys(c for p in parts for c in p.credits)))
 
 
-def label_peaks(times: np.ndarray, label_times, label_kinds) -> list:
-    """Nearest pairs first, one label per peak, within 0.5 s. A peak left over is None."""
-    found = shots.nearest_pairs(times, label_times, config.LABEL_MATCH_SECONDS)
-    return [label_kinds[found[i]] if i in found else None for i in range(len(times))]
-
-
-def labelled(sessions: list[Session], purpose: str) -> list[Session]:
-    """Sessions nobody has labelled would teach every real stroke as "none"."""
-    kept = [s for s in sessions if s.records("labels")]
-    for s in sessions:
-        if s not in kept:
-            print(f"skipped for {purpose}: {s.id} has no labels")
-    return kept
-
-
-def from_session(s: Session, unlabelled: str = "none") -> list[tuple]:
-    motion = s.motion()
-    t = motion["t"]
-    times = t[detect.stroke_peaks(t, detect.gyro_dps(motion["gyro"]))]
-    labels = sorted(shots.latest(s.records("labels")).values(), key=lambda r: r["t_watch"])
-    kinds = ["none" if r["deleted"] else r["kind"] for r in labels]
+def from_recording(r: Recording, unlabelled: str = "none") -> list[tuple]:
+    times = r.peaks()
     items = []
-    for c, kind in zip(times, label_peaks(times, [r["t_watch"] for r in labels], kinds)):
+    for c, kind in zip(times, label_peaks(times, r.label_times, r.label_kinds)):
         kind = kind or (unlabelled if unlabelled != "skip" else None)
-        x = window.make_window(t, motion["acc"], motion["gyro"], c) if kind in config.MODEL_CLASSES else None
+        x = r.window(c) if kind in config.MODEL_CLASSES else None
         if x is not None:
-            items.append((x, kind, s.info["player_id"], s.id))
+            items.append((x, kind, r.person, r.id))
     return items
 
 
-def from_sessions(sessions: list[Session], unlabelled: str = "none") -> Windows:
+def from_recordings(found: list[Recording], unlabelled: str = "none", synthetic: bool = False, credits: tuple[str, ...] = ()) -> Windows:
     """`unlabelled`: a peak with no label is a non-stroke ("none"), or left out ("skip")
     when the player has only corrected part of the session."""
-    items = []
-    for s in labelled(sessions, "training"):
-        if s.info["watch_wrist"] != s.info["racket_hand"]:
-            print(f"skipped {s.id}: the watch is not on the racket hand")
-            continue
-        items += from_session(s, unlabelled)
-    return _collect(items, any(s.synthetic for s in sessions))
+    return _collect([item for r in found for item in from_recording(r, unlabelled)], synthetic, credits)
+
+
+def from_sessions(sessions: list[Session], unlabelled: str = "none") -> Windows:
+    found = [recordings.from_session(s) for s in recordings.usable(sessions, "training")]
+    return from_recordings(found, unlabelled, any(s.synthetic for s in sessions))
 
 
 # CSV -------------------------------------------------------------------------------------
 
-REQUIRED = {"time": ("column", "unit"), "acc": ("columns", "unit", "gravity_removed"), "gyro": ("columns", "unit"), "label": ("column", "map")}
+REQUIRED = {"time": ("column", "unit"), "acc": ("columns", "unit", "at_rest"), "gyro": ("columns", "unit"), "label": ("column", "map")}
 
 
 def load_mapping(path) -> dict:
@@ -105,8 +89,8 @@ def load_mapping(path) -> dict:
         for key in keys:
             if key not in m.get(part, {}):
                 raise ValueError(f"mapping: missing {part}.{key}")
-    if m["acc"]["gravity_removed"] is not True:
-        raise ValueError("mapping: acceleration must have gravity removed, as CMDeviceMotion.userAcceleration does")
+    if m["acc"]["at_rest"] not in ("up", "down"):
+        raise ValueError("mapping: acc.at_rest must be up or down: where the acceleration, gravity included, points while the sensor lies still")
     for part, units in (("time", UNITS_TIME), ("acc", UNITS_ACC), ("gyro", UNITS_GYRO)):
         if m[part]["unit"] not in units:
             raise ValueError(f"mapping: {part}.unit must be one of {sorted(units)}")
@@ -162,6 +146,7 @@ def _segments(frame: pd.DataFrame, m: dict, name: str, path) -> np.ndarray:
 def from_csv(paths: list, mapping: dict) -> tuple[Windows, dict]:
     """Rows are samples. With `segment`, each segment is one stroke centred on its own peak;
     without it the rows are a continuous recording, cut at every detected peak."""
+    left_handed, seen = {str(p) for p in mapping.get("left_handed", [])}, set()
     items, dropped = [], {"too_short_or_gap": 0, "skipped_label": 0, "segment_without_label": 0}
     for path in paths:
         frame = _read(path, mapping)
@@ -170,8 +155,12 @@ def from_csv(paths: list, mapping: dict) -> tuple[Windows, dict]:
         segment = _segments(frame, mapping, "segment", path)
         kinds = _kinds(frame, mapping)
         t = frame[mapping["time"]["column"]].to_numpy(float) * UNITS_TIME[mapping["time"]["unit"]]
-        acc = _axis(frame, mapping["acc"]["columns"], UNITS_ACC[mapping["acc"]["unit"]])
+        upward = 1 if mapping["acc"]["at_rest"] == "up" else -1
+        force = _axis(frame, mapping["acc"]["columns"], upward * UNITS_ACC[mapping["acc"]["unit"]])
         gyro = _axis(frame, mapping["gyro"]["columns"], UNITS_GYRO[mapping["gyro"]["unit"]])
+        seen |= set(people)
+        left = np.isin(people, list(left_handed))
+        force[left], gyro[left] = window.mirror(force[left], gyro[left])
         for (p, s, _), group in pd.DataFrame({"p": people, "s": sessions, "g": segment}).groupby(["p", "s", "g"], sort=True):
             rows = group.index.to_numpy()
             rows = rows[np.argsort(t[rows], kind="stable")]
@@ -191,11 +180,13 @@ def from_csv(paths: list, mapping: dict) -> tuple[Windows, dict]:
                 if kind == "skip":
                     dropped["skipped_label"] += 1
                     continue
-                x = window.make_window(t[rows], acc[rows], gyro[rows], c)
+                x = window.make_window(t[rows], force[rows], gyro[rows], c)
                 if x is None:
                     dropped["too_short_or_gap"] += 1
                 else:
                     items.append((x, kind, p, s))
+    if left_handed - seen:
+        raise ValueError(f"mapping: left_handed names nobody in these files: {sorted(left_handed - seen)}; they have {sorted(seen)}")
     return _collect(items, bool(mapping.get("synthetic", False))), dropped
 
 

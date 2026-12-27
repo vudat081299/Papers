@@ -59,3 +59,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: app chạy không cần mạng, video không rời điện thoại; EDA và dạy model dùng công cụ quen của Python; một bên sai thì bên kia lộ ra ngay.
 - **Mất**: đổi thuật toán phải sửa hai chỗ và sinh lại đáp án.
 - **Xem lại khi**: có thêm nền tảng thứ ba (Android) cần cùng phép tính.
+
+## 8. Model loại cú của Tennis Tracking không dựa vào hướng trục cảm biến
+
+- **Chọn**: đưa vào lực riêng còn cả trọng lực; khi dạy, xoay mỗi đoạn theo một hướng ngẫu nhiên; người thuận trái được lật gương về tay phải.
+- **Phương án khác**: giữ nguyên trục của bộ dữ liệu; đo một phép đổi trục từ cảm biến của họ sang Apple Watch.
+- **Được**: dữ liệu ghi bằng cảm biến khác dùng được cho Apple Watch mà không phải đoán hướng đeo; đeo lệch, đeo ngược vẫn nhận ra.
+- **Mất**: bỏ đi thông tin về hướng cổ tay; phải dạy lâu hơn.
+- **Xem lại khi**: có đủ cú ghi bằng chính Apple Watch để dạy riêng.

@@ -108,7 +108,7 @@ struct AnalysisPipeline: Sendable {
             let reach = TennisConfig.windowBefore + 0.2
             let from = samples.partitioningIndex { $0.t >= time - reach }
             let to = samples.partitioningIndex { $0.t > time + reach }
-            let result = try classifier.classify(samples: Array(samples[from..<to]), center: time)
+            let result = try classifier.classify(samples: Array(samples[from..<to]), center: time, info: bundle.info)
             if position % 20 == 0 { progress(Double(position) / Double(peaks.count)) }
             return StrokeEvent(eventID: ids[position], tWatch: time, tVideo: bundle.sync.flatMap { $0.status == .failed ? nil : $0.toVideo(time) }, peakDPS: dps[index],
                                kind: result.kind, confidence: result.confidence)

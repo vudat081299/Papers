@@ -58,12 +58,29 @@ python -m tennis_tracking export --model out/run/model.pt --out out/StrokeClassi
 - `recover` từ chối khi thiếu chunk: chép lại từ iPhone trước. File bị thay thì giữ bản cũ `.bak`, chunk hỏng đổi tên `.corrupt`.
 - Hai thư mục cùng một `session_id` (ví dụ bản sao lưu để cạnh bản chính): lệnh dừng, vì mỗi cú sẽ bị đếm hai lần.
 
+## Dạy lại model đang nằm trong app
+
+Dữ liệu: [Silent Impact](https://github.com/jyp0802/Silent-Impact), CC BY 4.0. Tải hai file tay cầm vợt theo README của họ, để ngoài repo.
+
+```bash
+python -m tennis_tracking dataset --silent-impact Classification_Dominant.pkl Detection_Dominant.pkl --out out/silent.npz
+python -m tennis_tracking train --data out/silent.npz --silent-impact-sessions Detection_Dominant.pkl --out out/silent
+python -m tennis_tracking export --model out/silent/model.pt --out ../app/Phone/Resources/StrokeClassifier.mlpackage
+```
+
+- Bước dạy mất khoảng 5 phút trên máy 4 nhân, không cần card đồ hoạ.
+- File `.pkl` có thể chứa code. Bộ đọc ở đây chỉ dựng mảng số, gặp thứ khác thì từ chối.
+- Muốn thêm cú của bạn: `dataset sessions --silent-impact … --out out/all.npz`, rồi dạy như trên.
+- Trong buổi đánh của họ, nhãn 1, 3, 4, 6, 7, 8 chắc chắn: số lượng khớp bài báo. Nhãn 2, 5, 9 không có giải thích. Nhãn 2 và 5 được đoán là cú thuận và cú trái khác (cắt, bỏ nhỏ), chỉ dùng để dạy, không dùng để chấm. Nhãn 9 bỏ.
+- Gia tốc của họ còn cả trọng lực dù bài báo gọi là “linear”; người thuận trái đã được lật gương sẵn.
+
 ## Dạy và chấm model
 
 - Không bao giờ chia ngẫu nhiên: cú của một người chỉ nằm ở một bên. Từ 10 người trở xuống thì giữ lại từng người; nhiều hơn thì chia 10 nhóm người.
 - Chỉ có một người: giữ lại từng buổi. Chỉ có một buổi: không chấm, chỉ dạy.
+- Mỗi đoạn được xoay ngẫu nhiên khi dạy, vì không biết đồng hồ sẽ nằm trên cổ tay thế nào. `cnn_turned` là điểm khi đoạn chấm cũng bị xoay: thấp hơn `cnn` nhiều nghĩa là model bám vào hướng trục.
 - `metrics.json` có F1 từng loại, từng người, bảng nhầm lẫn, và Extra Trees để so.
-- `--sessions` chấm cả chuỗi tìm cú rồi gọi tên, khớp với nhãn trong 0.5 giây. Mỗi bản ghi do model chưa gặp người đó chấm.
+- `--sessions` chấm cả chuỗi tìm cú rồi gọi tên, khớp với nhãn trong 0.5 giây, có điểm từng loại. **Đây là con số nên tin**: cú cắt sẵn luôn dễ hơn cú trong buổi đánh. `precision_worst` tính mọi cú không rõ loại là gọi sai. Mỗi bản ghi do model chưa gặp người đó chấm.
 - `--personalise` so hai cách trên cùng buổi giữ lại: chỉ học người khác, và học thêm các buổi khác của chính người đó.
 - `--classes 5` bỏ lớp “không phải cú”. Chỉ dùng để so với bản thử cũ, không đưa vào app.
 - Đỉnh không có nhãn được coi là “không phải cú”. Buổi mới sửa nhãn một phần thì dùng `dataset --unlabelled skip`. Buổi chưa có nhãn nào thì bị bỏ qua, có báo.
@@ -80,20 +97,21 @@ python -m tennis_tracking dataset --csv data/*.csv --mapping my-mapping.json --o
 | Khoá | Nghĩa |
 |---|---|
 | `time` | `column`; `unit`: `s`, `ms`, `us`, `ns` |
-| `acc` | `columns` x, y, z; `unit`: `g`, `m/s2`; `gravity_removed` phải là `true` |
+| `acc` | `columns` x, y, z; `unit`: `g`, `m/s2`; gia tốc phải còn cả trọng lực; `at_rest`: `up` nếu lúc nằm yên nó chỉ lên trời (Xsens, Android), `down` nếu chỉ xuống đất (Core Motion) |
 | `gyro` | `columns` x, y, z; `unit`: `rad/s`, `deg/s` |
 | `label` | `column`; `map` từ nhãn gốc sang loại cú của spec, `none`, hoặc `skip` để bỏ |
 | `person` | cột người chơi, bắt buộc: thiếu thì không chia theo người được |
+| `left_handed` | danh sách người thuận trái chưa được lật gương, không bắt buộc; tên không có trong file thì lệnh dừng |
 | `session` | cột buổi, không bắt buộc; tên file luôn được ghép vào |
 | `segment` | cột mã đoạn, không bắt buộc: mỗi đoạn là một cú, lấy tâm ở đỉnh xoay. Bỏ khoá này nếu bản ghi liên tục |
 | `synthetic` | `true` nếu dữ liệu dựng sẵn |
 
 - Mỗi dòng CSV là một mẫu cảm biến. Ô nhãn trống nghĩa là không đánh.
-- Dấu trừ trước tên cột (`"-acc_z"`) đổi chiều trục đó. Trục phải trùng hướng với Apple Watch: vẽ chồng tín hiệu bằng `eda --windows` để kiểm trước khi trộn dữ liệu.
+- Dấu trừ trước tên cột (`"-acc_z"`) đổi chiều trục đó. Trục không cần trùng hướng với Apple Watch, nhưng ba trục phải theo quy tắc bàn tay phải và `at_rest` phải đúng. Sai một trong hai thì cú thuận trông như cú trái.
 - Nhãn lạ, đơn vị lạ, thiếu cột, ô tên người trống: lệnh dừng và nói rõ chỗ sai.
 - Có `segment` mà đoạn không có nhãn: đoạn đó bị bỏ, không coi là “không phải cú”.
 - Dữ liệu dưới 20 mẫu/giây bị loại hết, vì hai mẫu cách nhau quá 0.05 giây tính là khoảng trống.
-- Chưa thử với Silent Impact hay ML4SCS. Muốn dùng thì mở file của họ, xem tên cột, đơn vị, giấy phép, rồi viết mapping.
+- Bộ nhập CSV chưa thử với file thật nào.
 
 ## Kiểm
 

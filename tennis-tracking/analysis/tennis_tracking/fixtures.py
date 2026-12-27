@@ -81,11 +81,11 @@ def peaks(rng) -> dict:
 
 
 def window_case(rng) -> dict:
-    t = np.round(500.0 + np.arange(165) * 0.01 + rng.uniform(-0.002, 0.002, 165), 5)
+    t = np.round(499.7 + np.arange(165) * 0.01 + rng.uniform(-0.002, 0.002, 165), 5)
     s = _random_samples(rng, t)
     center = 500.82
-    values = window.make_window(s["t"], s["acc"], s["gyro"], center)
-    return {"samples": _samples_json(s), "center": center, "expected": _f32(values)}
+    right, left = (window.make_window(s["t"], *window.channels(s, hand), center) for hand in ("right", "left"))
+    return {"samples": _samples_json(s), "center": center, "expected": _f32(right), "expected_left": _f32(left)}
 
 
 def _pulses(t, times, height, width):

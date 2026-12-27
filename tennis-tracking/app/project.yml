@@ -37,6 +37,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.tennistracking
         TARGETED_DEVICE_FAMILY: "1"
+        # The model is loaded by name; the class Xcode would write for it is not used.
+        COREML_CODEGEN_LANGUAGE: None
     info:
       path: Phone/Info.plist
       properties:

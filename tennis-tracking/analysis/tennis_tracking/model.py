@@ -58,9 +58,9 @@ def version_of(net: StrokeNet, classes) -> str:
     return f"cnn{len(classes)}-{digest.hexdigest()[:8]}"
 
 
-def save(path, net: StrokeNet, classes, persons, sessions, synthetic: bool) -> str:
+def save(path, net: StrokeNet, classes, persons, sessions, synthetic: bool, credits=()) -> str:
     version = version_of(net, classes)
-    torch.save({"state": net.state_dict(), "classes": list(classes), "version": version, "synthetic": synthetic,
+    torch.save({"state": net.state_dict(), "classes": list(classes), "version": version, "synthetic": synthetic, "credits": list(credits),
                 "persons": sorted(set(map(str, persons))), "sessions": sorted(set(map(str, sessions)))}, path)
     return version
 

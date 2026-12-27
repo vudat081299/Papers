@@ -46,8 +46,13 @@ enum Peaks {
 }
 
 public enum MotionWindow {
-    /// 6 × 90 values, channel first (`acc x y z` in g, `gyro x y z` in rad/s), or `nil` when the data has a hole.
-    public static func make(samples: [MotionSample], center: Double) -> [Float]? {
+    /// 6 × 90 values, channel first (specific force `x y z` in g, `gyro x y z` in rad/s), or `nil` when the data has a hole.
+    ///
+    /// Specific force is `−(gravity + userAcceleration)`: Core Motion's sum points the other way. A left racket hand is
+    /// mirrored to a right one; a mirror flips one axis of a force and the other two axes of a rotation.
+    public static func make(samples: [MotionSample], center: Double, racketHand: Hand) -> [Float]? {
+        let mirror: Double = racketHand == .left ? -1 : 1
+        let signs = [-mirror, -1, -1, 1, mirror, mirror]
         let n = TennisConfig.windowSamples
         let start = center - TennisConfig.windowBefore
         let times = (0..<n).map { start + Double($0) / TennisConfig.windowRate }
@@ -74,13 +79,16 @@ public enum MotionWindow {
             // Landing exactly on a sample needs nothing from the interval after it.
             if span > TennisConfig.gapSeconds, time > a.t { return nil }
             let weight = span > 0 ? (time - a.t) / span : 0
-            let pairs = [(a.acc.x, b.acc.x), (a.acc.y, b.acc.y), (a.acc.z, b.acc.z),
-                         (a.gyro.x, b.gyro.x), (a.gyro.y, b.gyro.y), (a.gyro.z, b.gyro.z)]
-            for (channel, pair) in pairs.enumerated() {
-                output[channel * n + column] = Float(Double(pair.0) + weight * (Double(pair.1) - Double(pair.0)))
+            for (channel, pair) in zip(channels(a), channels(b)).enumerated() {
+                output[channel * n + column] = Float(signs[channel] * (pair.0 + weight * (pair.1 - pair.0)))
             }
         }
         return output
+    }
+
+    private static func channels(_ s: MotionSample) -> [Double] {
+        [Double(s.acc.x) + Double(s.gravity.x), Double(s.acc.y) + Double(s.gravity.y), Double(s.acc.z) + Double(s.gravity.z),
+         Double(s.gyro.x), Double(s.gyro.y), Double(s.gyro.z)]
     }
 }
 

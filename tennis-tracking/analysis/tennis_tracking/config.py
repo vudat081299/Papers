@@ -23,7 +23,7 @@ EVENT_MATCH_SECONDS = 0.25
 # Model window
 WINDOW_RATE = 60.0
 WINDOW_SAMPLES = 90
-WINDOW_BEFORE = 0.75
+WINDOW_BEFORE = 1.0
 WINDOW_CHANNELS = 6
 MIN_CONFIDENCE = 0.6
 STROKE_KINDS = ("forehand", "backhand", "forehand_volley", "backhand_volley", "overhead")

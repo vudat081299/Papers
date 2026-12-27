@@ -12,14 +12,15 @@ from sklearn.model_selection import GroupKFold
 from torch import nn
 
 from . import config, evaluate, model
-from .datasets import Windows, labelled
-from .formats import Session
+from .datasets import Windows
+from .recordings import Recording
 
-EPOCHS = 15
+EPOCHS = 25
 BATCH = 64
 LEARNING_RATE = 2e-3
 MAX_SHIFT = 3  # samples, 50 ms
 SCALE = 0.10
+MAX_HOLD = 7  # samples at either end
 MAX_FOLDS = 10
 
 
@@ -30,20 +31,38 @@ def class_weights(y: np.ndarray, classes: int) -> np.ndarray:
 
 
 def augment(x: torch.Tensor, rng: torch.Generator) -> torch.Tensor:
-    """Shift by up to 50 ms, repeating the edge sample, and scale by up to 10%."""
+    """Shift by up to 50 ms, freeze up to 7 samples at each end, scale by up to 10%, and turn
+    the sensor to a random direction: nobody knows how the next watch sits on the wrist."""
     n, _, size = x.shape
     shift = torch.randint(-MAX_SHIFT, MAX_SHIFT + 1, (n, 1), generator=rng)
-    index = (torch.arange(size)[None] + shift).clamp(0, size - 1)
+    first, last = (torch.randint(0, MAX_HOLD + 1, (n, 1), generator=rng) for _ in range(2))
+    index = torch.minimum(torch.maximum(torch.arange(size)[None] + shift, first), size - 1 - last)
     scale = 1 + SCALE * (2 * torch.rand(n, 1, 1, generator=rng) - 1)
-    return torch.gather(x, 2, index[:, None].expand_as(x)) * scale
+    return turn(torch.gather(x, 2, index[:, None].expand_as(x)) * scale, rng)
+
+
+def turn(x: torch.Tensor, rng: torch.Generator) -> torch.Tensor:
+    """One uniformly random rotation per window, the same for force and gyro."""
+    q = nn.functional.normalize(torch.randn(len(x), 4, generator=rng), dim=1)
+    w, v = q[:, :1, None], q[:, 1:, None]
+    cross = torch.zeros(len(x), 3, 3)
+    for i, j, k in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+        cross[:, i, j], cross[:, j, i] = -v[:, k, 0], v[:, k, 0]
+    r = torch.eye(3) + 2 * w * cross + 2 * cross @ cross
+    return torch.cat([r @ x[:, :3], r @ x[:, 3:]], dim=1)
+
+
+def spread(x: np.ndarray) -> np.ndarray:
+    """One root mean square for the three force channels and one for the three gyro channels,
+    so that scaling does not depend on how the sensor is turned."""
+    return np.repeat([max(float(np.sqrt((part.astype(np.float64) ** 2).mean())), 1e-6) for part in (x[:, :3], x[:, 3:])], 3)
 
 
 def train_cnn(x: np.ndarray, y: np.ndarray, classes: int, epochs: int = EPOCHS, seed: int = 0) -> model.StrokeNet:
-    """y holds class indices. The mean and deviation come from these training windows only."""
+    """y holds class indices. The scaling comes from these training windows only."""
     torch.manual_seed(seed)
     rng = torch.Generator().manual_seed(seed)
-    std = np.maximum(x.std(axis=(0, 2)), 1e-6)
-    net = model.StrokeNet(classes, x.mean(axis=(0, 2)), std)
+    net = model.StrokeNet(classes, None, spread(x))
     loss_of = nn.CrossEntropyLoss(weight=torch.tensor(class_weights(y, classes), dtype=torch.float32))
     steps = epochs * max(1, int(np.ceil(len(y) / BATCH)))
     optimiser = torch.optim.AdamW(net.parameters(), lr=LEARNING_RATE, weight_decay=1e-4)
@@ -81,36 +100,42 @@ def _indices(y: np.ndarray, classes) -> np.ndarray:
     return np.array([lookup[v] for v in y], dtype=np.int64)
 
 
-def cross_validate(data: Windows, classes, epochs: int, seed: int, by: str = "person", sessions: list[Session] = ()) -> dict:
-    """Every window is scored by models that never saw its group. `sessions` adds the
-    end-to-end score, each recording judged by the fold that held its group out."""
+def cross_validate(data: Windows, classes, epochs: int, seed: int, by: str = "person", recordings: list[Recording] = ()) -> dict:
+    """Every window is scored by models that never saw its group. `recordings` adds the
+    end-to-end score, each judged by the fold that held its group out."""
     groups = getattr(data, by)
     y = _indices(data.y, classes)
     names = np.array(classes)
     cnn, trees, confidence = np.empty(len(y), int), np.empty(len(y), int), np.empty(len(y))
-    of = lambda s: s.info["player_id"] if by == "person" else s.id  # noqa: E731
+    turned = np.empty(len(y), int)
+    rng = torch.Generator().manual_seed(seed)
+    of = lambda r: r.person if by == "person" else r.id  # noqa: E731
     known = set(groups)
-    for s in sessions:
-        if of(s) not in known:
-            print(f"skipped for end-to-end scoring: {s.id}, its {by} is not in the training data")
-    sessions = labelled([s for s in sessions if of(s) in known], "end-to-end scoring")
+    for r in recordings:
+        if of(r) not in known:
+            print(f"skipped for end-to-end scoring: {r.id}, its {by} is not in the training data")
     continuous = []
     for train, test in folds(groups):
         net = train_cnn(data.X[train], y[train], len(classes), epochs, seed)
         p = model.predict(net, data.X[test])
         cnn[test], confidence[test] = p.argmax(1), p.max(1)
+        turned[test] = model.predict(net, turn(torch.from_numpy(data.X[test]), rng).numpy()).argmax(1)
         forest = ExtraTreesClassifier(200, class_weight="balanced", random_state=seed, n_jobs=-1)
         trees[test] = forest.fit(simple_statistics(data.X[train]), y[train]).predict(simple_statistics(data.X[test]))
         held = set(groups[test])
-        for s in sessions:
-            if of(s) in held:
-                continuous.append(evaluate.end_to_end(s, lambda w, net=net: model.predict(net, w), classes))
+        for r in recordings:
+            if of(r) in held:
+                continuous.append(evaluate.end_to_end(r, lambda w, net=net: model.predict(net, w), classes))
     out = {
         "split": f"leave-one-{by}-out" if len(np.unique(groups)) <= MAX_FOLDS else f"{MAX_FOLDS} folds grouped by {by}",
         "groups": len(np.unique(groups)),
         "cnn": evaluate.window_scores(data.y, names[cnn], data.person, classes, confidence),
+        "cnn_turned": evaluate.window_scores(data.y, names[turned], data.person, classes),
         "extra_trees": evaluate.window_scores(data.y, names[trees], data.person, classes),
     }
+    cut = ~np.isin(data.session, [r.id for r in recordings])
+    if recordings and cut.any() and not cut.all():  # strokes cut out beforehand are easier than play
+        out["cnn_cut_strokes"] = evaluate.window_scores(data.y[cut], names[cnn[cut]], data.person[cut], classes)
     if continuous:
         out["end_to_end"] = evaluate.total(continuous)
     return out
@@ -142,23 +167,23 @@ def personalisation(data: Windows, classes, epochs: int, seed: int) -> dict | No
 
 
 def run(data: Windows, out: Path, classes=config.MODEL_CLASSES, epochs: int = EPOCHS, seed: int = 0,
-        personalise: bool = False, sessions: list[Session] = ()) -> dict:
+        personalise: bool = False, recordings: list[Recording] = ()) -> dict:
     """Evaluate, then train the kept model on everything. Writes model.pt and metrics.json."""
     data = data.take(np.isin(data.y, classes))
     if len(classes) == len(config.STROKE_KINDS):
-        if sessions:
+        if recordings:
             print("end-to-end scoring skipped: it needs the none class")
-        sessions = ()  # without the "none" class every racket twirl would be a false stroke
+        recordings = ()  # without the "none" class every racket twirl would be a false stroke
     by = "person" if len(np.unique(data.person)) > 1 else "session"
-    metrics = {"synthetic": data.synthetic, "windows": len(data), "epochs": epochs, "seed": seed, "evaluation": None}
+    metrics = {"synthetic": data.synthetic, "credits": list(data.credits), "windows": len(data), "epochs": epochs, "seed": seed, "evaluation": None}
     if len(np.unique(getattr(data, by))) > 1:
-        metrics["evaluation"] = cross_validate(data, classes, epochs, seed, by, sessions)
+        metrics["evaluation"] = cross_validate(data, classes, epochs, seed, by, recordings)
     if personalise:
         metrics["personalisation"] = personalisation(data, classes, epochs, seed)
     net = train_cnn(data.X, _indices(data.y, classes), len(classes), epochs, seed)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     metrics["parameters"] = model.parameter_count(net)
-    metrics["model_version"] = model.save(out / "model.pt", net, classes, data.person, data.session, data.synthetic)
+    metrics["model_version"] = model.save(out / "model.pt", net, classes, data.person, data.session, data.synthetic, data.credits)
     (out / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return metrics

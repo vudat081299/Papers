@@ -54,6 +54,7 @@ def from_sessions(sessions: list[Session]) -> Material:
     for s in sessions:
         motion = s.motion()
         t, dps = motion["t"], detect.gyro_dps(motion["gyro"])
+        force, gyro = window.channels(motion, s.info["racket_hand"])
         intervals.append(np.diff(t))
         peaks = t[detect.stroke_peaks(t, dps)]
         records = s.records("labels")
@@ -75,7 +76,7 @@ def from_sessions(sessions: list[Session]) -> Material:
                 top = detect.swing_dps(t, dps, at)
                 if top is not None:
                     dps_of[kind].append(top)
-            x = window.make_window(t, motion["acc"], motion["gyro"], at)
+            x = window.make_window(t, force, gyro, at)
             if x is not None:
                 items.append((x, kind, s.info["player_id"], s.id))
     m.windows = _collect(items, any(s.synthetic for s in sessions))
