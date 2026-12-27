@@ -341,6 +341,18 @@ window.HUB = {
       keywords: 'kinh tế tài chính đầu tư lãi suất thực NHNN tỷ giá vàng SJC VN-Index P/E margin bất động sản lạm phát CPI Fed room tín dụng Kelly rulebook'
     },
     {
+      section: 'money-music',
+      href: 'pages/jazz-piano-theory.html',
+      key: '0',
+      kind: 'Course',
+      title: 'Jazz Piano Theory',
+      short: 'Jazz Piano',
+      hint: 'Nhạc lý tới jazz',
+      desc: 'Từ 12 nốt tới jazz: nhạc lý, đệm hát, cảm âm, hoà thanh và ngẫu hứng. Hơn 60 hình nghe được, có luyện tai và phòng tập với nhạc nền.',
+      tags: ['Harmony', 'Ear Training', 'Improvisation'],
+      keywords: 'âm nhạc nhạc lý hợp âm đệm hát cảm âm luyện tai voicing ii-V-I blues bebop lick swing comping reharmonisation đọc bản nhạc music piano jazz'
+    },
+    {
       section: 'tools',
       href: 'step-planner/',
       key: '4',

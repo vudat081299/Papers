@@ -1,0 +1,4 @@
+{
+"landmarks": [["C2",14],["C3",21],["F3",24],["C4",28],["G4",32],["C5",35],["C6",42]],
+"roadmap": {"bars":[{"n":1,"tags":[]},{"n":2,"tags":["segno"]},{"n":3,"tags":["repStart"]},{"n":4,"tags":[]},{"n":5,"tags":["volta1","repEnd"]},{"n":6,"tags":["volta2","toCoda"]},{"n":7,"tags":[]},{"n":8,"tags":["dsAlCoda"]},{"n":9,"tags":["coda"]},{"n":10,"tags":["end"]}],"order":[1,2,3,4,5,3,4,6,7,8,2,3,4,6,9,10]}
+}
