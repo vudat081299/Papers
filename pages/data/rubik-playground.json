@@ -1,0 +1,372 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "title": "Rubik Greedy Lab",
+   "lead": "Mỗi bước, thuật toán xoay thử cả 18 cách, chấm điểm từng cách rồi đi cách điểm cao nhất. Trang này để xem nó đi tới đâu."
+  },
+  {
+   "type": "details",
+   "id": "settings",
+   "summary": "Experiment settings {.k-chip|Default algorithm}",
+   "blocks": [
+    {
+     "type": "el",
+     "tag": "div",
+     "attrs": {
+      "data-lab": "settings"
+     }
+    }
+   ]
+  },
+  {
+   "type": "el",
+   "tag": "dl",
+   "class": "rk-stats",
+   "attrs": {
+    "aria-label": "Statistics"
+   },
+   "blocks": [
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[current-step|Current step]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "current-step"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[current-score|Current score]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "current-score"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[initial-score|Initial score]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "initial-score"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[best-score|Best score]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "best-score"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[score-delta|Score delta]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "score-delta"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[solved-faces|Solved faces]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "solved-faces"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[unique-states|Unique states]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "unique-states"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[repeated-states|Repeated states]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "repeated-states"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[improving-moves|Improving moves]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "improving-moves"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[neutral-moves|Neutral moves]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "neutral-moves"
+       },
+       "text": "0"
+      }
+     ]
+    },
+    {
+     "type": "el",
+     "tag": "div",
+     "blocks": [
+      {
+       "type": "el",
+       "tag": "dt",
+       "text": "[[worsening-moves|Worsening moves]]"
+      },
+      {
+       "type": "el",
+       "tag": "dd",
+       "attrs": {
+        "data-stat": "worsening-moves"
+       },
+       "text": "0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "viz",
+   "id": "cube",
+   "class": "rk-cube-card",
+   "attrs": {
+    "data-k-dock": "off"
+   },
+   "label": "3 × 18 matrix",
+   "title": "Cube state"
+  },
+  {
+   "type": "el",
+   "tag": "div",
+   "class": "rk-pair",
+   "blocks": [
+    {
+     "type": "viz",
+     "id": "candidates",
+     "attrs": {
+      "data-k-dock": "off"
+     },
+     "label": "18 moves, one step ahead",
+     "title": "Candidate evaluation",
+     "caption": "Rê chuột để xem trước, bấm để giữ. Khối thật không đổi."
+    },
+    {
+     "type": "viz",
+     "id": "score-chart",
+     "attrs": {
+      "data-k-dock": "off"
+     },
+     "label": "One point per step",
+     "title": "Score history",
+     "caption": "Rê để đọc số, bấm một điểm để xem lại khối ở bước ấy."
+    }
+   ]
+  },
+  {
+   "type": "viz",
+   "id": "history",
+   "attrs": {
+    "data-k-dock": "off"
+   },
+   "label": "Newest first",
+   "title": "Move history",
+   "caption": "Bấm một dòng: ma trận hiện khối sau bước ấy, bảng 18 phương án hiện đúng lúc nước ấy được chọn.",
+   "texts": {
+    "empty": "Chưa có bước nào. Bấm **Shuffle** rồi **Next step**."
+   }
+  },
+  {
+   "type": "viz",
+   "id": "batch",
+   "attrs": {
+    "data-k-dock": "off"
+   },
+   "label": "Many runs, separate thread",
+   "title": "Batch experiment",
+   "caption": "Batch dùng luật đang đặt ở **Experiment settings** và không đụng tới thí nghiệm phía trên. Lần thử số 17 của seed `1` có seed `1#17`: nhập seed ấy với cùng số bước xáo rồi bấm **Shuffle** để xem lại từng bước. Trong đường trung bình, lần dừng sớm giữ điểm cuối của nó.",
+   "texts": {
+    "idle": "Chưa chạy. Bấm **Run batch** để có tỷ lệ, phân phối điểm và đường trung bình."
+   }
+  },
+  {
+   "type": "section",
+   "id": "how-it-works",
+   "title": "How it works",
+   "blocks": [
+    {
+     "type": "details",
+     "summary": "How the cube is stored",
+     "blocks": [
+      "Trạng thái là một dãy 54 số: 6 mặt theo thứ tự U R F D L B, mỗi mặt 9 ô. Ma trận 3 × 18 chỉ là cách bày dãy ấy ra màn hình.",
+      "Mỗi ô được gắn hai thứ: toạ độ 3D của viên chứa nó, và hướng nó quay mặt ra. Xoay một mặt là quay mọi viên thuộc lớp ấy 90° quanh trục của mặt. Toạ độ và hướng quay cùng nhau, nên hai hoặc ba ô của cùng một viên không bao giờ rời nhau.",
+      "Mỗi phép xoay vì thế thành một bảng 54 số: ô nào nhận giá trị từ ô nào. Đúng 20 ô đổi chỗ, 6 ô tâm đứng yên.",
+      "Mỗi mặt đọc như khi nhìn thẳng vào nó từ ngoài: U có B ở phía trên, D có F ở phía trên, bốn mặt bên có U ở phía trên."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Maximum score is not solved",
+     "blocks": [
+      "Điểm không đọc ô tâm, nên có trạng thái đạt 48/48 mà chưa giải: từ khối hoàn chỉnh, xoay `U D' R L' F B' U D'` thì mặt nào cũng có 8 ô ngoài giống nhau, chỉ ô tâm là khác. Vì vậy điều kiện dừng mặc định kiểm cả 9 ô của 6 mặt, không nhìn vào điểm."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "When a loop is certain",
+     "blocks": [
+      "Gặp lại trạng thái cũ chưa đủ để nói lặp mãi: khi phá hoà ngẫu nhiên, lần sau có thể rẽ hướng khác. Trang chỉ báo [[Confirmed cycle]] khi mọi thứ quyết định bước sau đều lặp lại: luật phá hoà là First, hoặc cả vòng không có bước nào phải chọn giữa hai phương án bằng điểm."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Where to change the algorithm",
+     "blocks": [
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "File in pages/js",
+        "Change it to"
+       ],
+       "rows": [
+        [
+         "`rubik-playground-scoring.js`",
+         "đổi cách tính điểm: `calculateFaceScore`, `maxFaceScore`"
+        ],
+        [
+         "`rubik-playground-decision.js`",
+         "đổi cách chọn nước: `decide`; đổi cách phá hoà: `selectCandidate`"
+        ],
+        [
+         "`rubik-playground-experiment.js`",
+         "đổi điều kiện dừng, thống kê, dò vòng lặp"
+        ],
+        [
+         "`rubik-playground-engine.js`",
+         "đổi khối, phép xoay, cách xáo"
+        ]
+       ]
+      },
+      "Sửa xong thì chạy `python3 pages/tools/verify-rubik-playground.py` từ gốc repo."
+     ]
+    }
+   ]
+  }
+ ]
+}
