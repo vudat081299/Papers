@@ -1,6 +1,6 @@
 # `english/` — luật riêng của khoá
 
-Giao diện, ngôn ngữ, nội dung: `../common/ui/CLAUDE.md`. Git, tài liệu: `../CLAUDE.md`.
+Giao diện, ngôn ngữ, nội dung: `../common/ui/CLAUDE.md`. Content tách khỏi code, git, tài liệu: `../CLAUDE.md`.
 
 ## Người học
 

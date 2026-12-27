@@ -16,20 +16,8 @@ Lệnh trong tài liệu của kit chạy từ gốc repo.
 ## Nguyên tắc
 
 - Tìm ở `CATALOG.md` trước khi viết UI. Có thì dùng, gần đúng thì thêm tuỳ chọn, không có thì thêm vào kit. Đừng viết component riêng trong một page.
-- Trang mới luôn gắn kit và tách content khỏi code. Không có ngoại lệ.
+- Trang mới luôn gắn kit. Không có ngoại lệ.
 - Người đọc thấy phần đơn giản trước, chi tiết sau.
-
-## Content tách khỏi code
-
-| File | Chứa | Không chứa |
-|---|---|---|
-| JSON trong `data/` của page | mọi chữ: đoạn văn, tiêu đề, bảng, quiz, lời của hình | HTML |
-| HTML | khung: `<head>`, thanh trên, chỗ gắn `data-k-content`, mục lục, chân trang, `<script>` | chữ nội dung, `<style>` |
-| JS | hành vi: vẽ hình, tính số, nhãn của nút, thanh trượt, readout | lời giải thích |
-
-- Lời đổi theo trạng thái của hình: đặt ở trường `texts` của khối `viz`, JS lấy bằng `Kit.viz.ui.text(fig, key)`.
-- Khối không khớp component nào thì dùng khối `el`; mẫu lặp lại thì thêm loại khối vào kit.
-- `node common/ui/tools/lint.cjs` kiểm các luật này.
 
 ## Giao diện
 

@@ -1,6 +1,6 @@
 # `cooking/` — luật riêng
 
-Giao diện, ngôn ngữ, nội dung: `../common/ui/CLAUDE.md`. Git, tài liệu: `../CLAUDE.md`.
+Giao diện, ngôn ngữ, nội dung: `../common/ui/CLAUDE.md`. Content tách khỏi code, git, tài liệu: `../CLAUDE.md`.
 
 ## Một công thức
 

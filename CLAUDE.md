@@ -5,7 +5,7 @@ Site tĩnh trên GitHub Pages (`https://vudat081299.github.io/Papers/`): một t
 Ba luật gốc:
 
 1. Mọi UI lấy từ UI Kit `common/ui/`. **Đọc `common/ui/CLAUDE.md` trước khi dựng hoặc sửa giao diện.**
-2. Content tách khỏi code: chữ ở JSON, khung ở HTML, hành vi ở JS.
+2. Content tách khỏi code: chữ ở JSON, khung ở HTML, hành vi ở JS. Chi tiết: mục Content tách khỏi code.
 3. Làm thẳng trên `main`; mỗi commit là một bản site chạy được.
 
 ## Bản đồ
@@ -100,6 +100,20 @@ Lệnh chạy từ gốc repo. `check <trang>` là `node tools/check.cjs <trang>
 | Sửa số, công thức một trang | page một file: sửa cả trang và phép tính ở `pages/tools/verify-<tên>.py`; khoá LLM: `llm-foundations/CLAUDE.md`, mục Thứ tự và nội dung | `check --quick <trang>` (tự chạy script ấy) |
 | Sửa code app tennis | `tennis-tracking/CLAUDE.md`, `tennis-tracking/docs/SPEC.md` | `bash tennis-tracking/tools/check.sh` |
 | Chụp, đo giao diện | `python3 -m http.server 8000`, rồi `node common/ui/tools/check-ui.cjs shot <trang> <out.png>`; phép đo khác: đầu file ấy | mở ảnh ra xem |
+
+## Content tách khỏi code
+
+Áp cho mọi trang mới, không có ngoại lệ. Cú pháp khối JSON: `common/ui/CONTENT-SCHEMA.md`.
+
+| File | Chứa | Không chứa |
+|---|---|---|
+| JSON trong `data/` của page | mọi chữ: đoạn văn, tiêu đề, bảng, quiz, lời của hình | HTML |
+| HTML | khung: `<head>`, thanh trên, chỗ gắn `data-k-content`, mục lục, chân trang, `<script>` | chữ nội dung, `<style>` |
+| JS | hành vi: vẽ hình, tính số, nhãn của nút, thanh trượt, readout | lời giải thích |
+
+- Lời đổi theo trạng thái của hình: đặt ở trường `texts` của khối `viz`, JS lấy bằng `Kit.viz.ui.text(fig, key)`.
+- Khối không khớp component nào thì dùng khối `el`; mẫu lặp lại thì thêm loại khối vào kit.
+- `node common/ui/tools/lint.cjs` kiểm các luật này.
 
 ## Page mới
 

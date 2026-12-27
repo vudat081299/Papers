@@ -4,7 +4,7 @@ Các bước làm. Luật: `CLAUDE.md`. Lệnh chạy từ gốc repo.
 
 ## Các file của một trang
 
-File nào chứa gì: `CLAUDE.md`, mục Content tách khỏi code.
+File nào chứa gì: `CLAUDE.md` ở gốc repo, mục Content tách khỏi code.
 
 | File | Khuôn |
 |---|---|
