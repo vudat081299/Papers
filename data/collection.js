@@ -22,6 +22,7 @@ window.HUB = {
     { id: 'master-courses', zone: 'coursework', title: 'Courses', desc: 'Lịch học, ghi chép, thi thử và đồ án, xếp theo môn.', keywords: 'cao học thạc sĩ master degree môn học coursework' },
     { id: 'master-thesis', zone: 'coursework', title: 'Thesis', desc: 'Chọn đề tài, nghiên cứu, viết luận văn.', keywords: 'cao học thạc sĩ master degree luận văn' },
     { id: 'data-science-ai', zone: 'beyond-class', title: 'Data Science & AI', desc: 'Khoá tự học từ con số 0.', keywords: 'khoa học dữ liệu trí tuệ nhân tạo artificial intelligence cao học' },
+    { id: 'science', zone: 'beyond-class', title: 'Science', desc: 'Hoá học, vật lý, mật mã, dạy lại từ số không.', keywords: 'khoa học tự nhiên hoá học vật lý mật mã' },
     { id: 'thinking', zone: 'beyond-class', title: 'Thinking & Speaking', desc: 'Lập luận, trình bày và hiểu tâm trí mình.', keywords: 'tư duy lập luận giao tiếp tâm lý thuyết trình' },
     { id: 'english', zone: 'beyond-class', title: 'English', desc: 'Đọc, viết học thuật và luyện dịch câu.', keywords: 'tiếng Anh ngoại ngữ luyện câu' },
     { id: 'tools', zone: 'beyond-class', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' },
@@ -227,6 +228,17 @@ window.HUB = {
       tags: ['Neural Network', 'Transformer', 'RLHF'],
       keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper pre-training con số 0 nền tảng hiểu LLM',
       course: 'llm-foundations/course.js'
+    },
+    {
+      section: 'science',
+      href: 'pages/relativity.html',
+      key: 'z',
+      kind: 'Guide',
+      title: 'Relativity',
+      hint: 'Thời gian co giãn',
+      desc: 'Thuyết tương đối từ số không: vì sao đồng hồ bay nhanh chạy chậm, vì sao hấp dẫn làm cong thời gian, lỗ đen và GPS.',
+      tags: ['Physics', 'Spacetime', 'Black Hole'],
+      keywords: 'thuyết tương đối einstein giãn thời gian time dilation tốc độ ánh sáng lorentz muon e=mc2 nghịch lý sinh đôi twin paradox doppler dịch chuyển đỏ redshift hấp dẫn gravity không-thời gian lỗ đen gps vật lý'
     },
     {
       section: 'thinking',

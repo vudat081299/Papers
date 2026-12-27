@@ -539,7 +539,7 @@
         {
          "type": "callout", "kind": "note", "title": "Sách 2003 → nay",
          "blocks": [
-          "Thuyết tương đối rộng dự đoán không-thời gian có thể gợn sóng. Ngày 14/9/2015, hai máy dò LIGO ở Mỹ bắt được gợn sóng ấy từ hai lỗ đen, nặng 36 và 29 lần Mặt Trời, nhập vào nhau (công bố 11/2/2016, giải Nobel 2017). Ngày 10/4/2019, kính Event Horizon Telescope công bố ảnh đầu tiên chụp bóng một lỗ đen. Muốn đi sâu vào thuyết tương đối, xem trang [Relativity](https://vudat081299.github.io/pages/relativity.html)."
+          "Thuyết tương đối rộng dự đoán không-thời gian có thể gợn sóng. Ngày 14/9/2015, hai máy dò LIGO ở Mỹ bắt được gợn sóng ấy từ hai lỗ đen, nặng 36 và 29 lần Mặt Trời, nhập vào nhau (công bố 11/2/2016, giải Nobel 2017). Ngày 10/4/2019, kính Event Horizon Telescope công bố ảnh đầu tiên chụp bóng một lỗ đen. Muốn đi sâu vào thuyết tương đối, xem trang [Relativity](relativity.html)."
          ]
         },
         {
@@ -1881,7 +1881,7 @@
          "type": "ul",
          "items": [
           "Nguyên tử và liên kết: trang [Chemistry](https://vudat081299.github.io/pages/chemistry.html)",
-          "Không-thời gian: trang [Relativity](https://vudat081299.github.io/pages/relativity.html)",
+          "Không-thời gian: trang [Relativity](relativity.html)",
           "Cách đọc con số: trang [{en|How to Lie with Statistics}](how-to-lie-with-statistics.html)",
           "Vì sao khoa học tự sửa được: mục Carl Sagan của trang [{en|Books in Brief}](books-in-brief.html#sagan)"
          ]
