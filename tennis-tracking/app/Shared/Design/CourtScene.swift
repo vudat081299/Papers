@@ -5,15 +5,20 @@ import SwiftUI
 struct CourtScene: View {
     var ball: UnitPoint? = UnitPoint(x: 0.63, y: 0.62)
 
+    private typealias Spot = (side: Double, depth: Double)
+    private static let lines: [(Spot, Spot)] = [
+        ((-1, 0), (-1, 1)), ((1, 0), (1, 1)), ((-0.75, 0), (-0.75, 1)), ((0.75, 0), (0.75, 1)), ((-0.75, 0.5), (0.75, 0.5)), ((0, 0.5), (0, 1)),
+    ]
+
     var body: some View {
         Canvas { context, size in
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.courtOutside))
             context.fill(polygon([(-1, 0), (1, 0), (1, 1), (-1, 1)], size), with: .color(Palette.courtInside))
             let line = max(1.5, size.height * 0.014)
-            for (a, b) in [((-1.0, 0.0), (-1.0, 1.0)), ((1, 0), (1, 1)), ((-0.75, 0), (-0.75, 1)), ((0.75, 0), (0.75, 1)), ((-0.75, 0.5), (0.75, 0.5)), ((0, 0.5), (0, 1))] {
+            for (a, b) in Self.lines {
                 var path = Path()
-                path.move(to: place(a.0, a.1, size))
-                path.addLine(to: place(b.0, b.1, size))
+                path.move(to: place(a.side, a.depth, size))
+                path.addLine(to: place(b.side, b.depth, size))
                 context.stroke(path, with: .color(.white.opacity(0.9)), lineWidth: line)
             }
             let (left, right) = (place(-1.12, 1, size), place(1.12, 1, size))
@@ -28,12 +33,14 @@ struct CourtScene: View {
     private func place(_ side: Double, _ depth: Double, _ size: CGSize) -> CGPoint {
         let scale = 1 / (1 + 1.15 * depth)
         let (near, horizon) = (1.02, -0.3)
-        return CGPoint(x: size.width / 2 + side * scale * size.height * 0.95, y: size.height * (horizon + (near - horizon) * scale))
+        let x: Double = size.width / 2 + side * scale * size.height * 0.95
+        let y: Double = size.height * (horizon + (near - horizon) * scale)
+        return CGPoint(x: x, y: y)
     }
 
-    private func polygon(_ corners: [(Double, Double)], _ size: CGSize) -> Path {
+    private func polygon(_ corners: [Spot], _ size: CGSize) -> Path {
         Path { path in
-            path.addLines(corners.map { place($0.0, $0.1, size) })
+            path.addLines(corners.map { place($0.side, $0.depth, size) })
             path.closeSubpath()
         }
     }

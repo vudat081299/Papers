@@ -80,11 +80,11 @@ struct Chip<Label: View>: View {
 /// Long explanations stay one tap away: the button opens them on a half sheet.
 @MainActor
 struct MoreText: View {
-    var title = "Cách tính"
     let paragraphs: [String]
+    let title: String
     @State private var isOpen = false
 
-    init(_ title: String = "Cách tính", _ paragraphs: [String]) {
+    init(_ paragraphs: [String], title: String = "Cách tính") {
         self.title = title
         self.paragraphs = paragraphs.filter { !$0.isEmpty }
     }

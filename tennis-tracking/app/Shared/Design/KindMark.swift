@@ -21,10 +21,12 @@ struct KindShape: Shape {
     /// First corner at the top. `inner` pulls in a point between two corners, which makes a star.
     private func polygon(in box: CGRect, corners: Int, inner: Double?, turn: Double) -> Path {
         let steps = inner == nil ? corners : corners * 2
+        let centre = CGPoint(x: box.midX, y: box.midY)
         let points = (0..<steps).map { step -> CGPoint in
-            let angle = turn - .pi / 2 + 2 * .pi * Double(step) / Double(steps)
-            let radius = box.width / 2 * (inner != nil && step % 2 == 1 ? inner! : 1)
-            return CGPoint(x: box.midX + cos(angle) * radius, y: box.midY + sin(angle) * radius)
+            let angle: Double = turn - .pi / 2 + 2 * .pi * Double(step) / Double(steps)
+            let pull: Double = step % 2 == 1 ? inner ?? 1 : 1
+            let radius: Double = box.width / 2 * pull
+            return CGPoint(x: centre.x + cos(angle) * radius, y: centre.y + sin(angle) * radius)
         }
         return Path { path in
             path.addLines(points)

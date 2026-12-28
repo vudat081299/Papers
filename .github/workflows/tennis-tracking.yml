@@ -187,6 +187,56 @@ jobs:
             code/tennis-tracking/app/*.log
             code/tennis-tracking/app/shots
 
+  # Từng màn hình của app iPhone, vẽ riêng với dữ liệu dựng sẵn: sáng, tối, chữ rất to.
+  gallery:
+    needs: demo-video
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
+      - name: Get the code
+        working-directory: .
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
+          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo
+          path: code/tennis-tracking/demo
+      - name: Sessions to draw
+        run: |
+          pip install -q -e ./analysis
+          python -m tennis_tracking synth --out gallery --players 1 --sessions 1 --strokes 24 --video-fps 30 --seed 3 > /dev/null
+          python -m tennis_tracking analyse gallery/* > /dev/null
+          sed -i '' 's/2026-01-01T/2026-01-12T/' gallery/*/session.json
+          cp demo/video/*/video.mov gallery/*/ && cp -R demo/answers/* gallery/ && ls gallery gallery/*/video.mov
+      - name: Take the pictures
+        run: |
+          brew install -q xcodegen && cd app && xcodegen -q && mkdir -p shots
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 1")][-1])')
+          set -o pipefail
+          TEST_RUNNER_TENNIS_GALLERY=$PWD/../gallery TEST_RUNNER_TENNIS_SHOTS=$PWD/shots xcodebuild -project TennisTracking.xcodeproj \
+            -scheme TennisTracking -destination "id=$id" -derivedDataPath build CODE_SIGN_IDENTITY=- \
+            -only-testing:TennisTrackingTests/GalleryTests test 2>&1 | tee gallery.log | grep --line-buffered -E "GALLERY|error:|Executed|crash|TEST "
+      - name: Pictures, small, in the log
+        if: always()
+        run: |
+          cd app/shots
+          for f in *.jpg; do
+            sips -Z 1000 -s formatOptions 45 "$f" > /dev/null
+            echo "SHOT ${f%.jpg} $(base64 -i "$f" | tr -d '\n')"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gallery
+          path: |
+            code/tennis-tracking/app/gallery.log
+            code/tennis-tracking/app/shots
+
   # Hơn nửa giờ, vì máy giả lập không có chip tăng tốc; chỉ chạy khi bấm Run workflow.
   video-on-simulator:
     needs: demo-video
