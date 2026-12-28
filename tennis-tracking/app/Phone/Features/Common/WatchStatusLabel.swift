@@ -16,13 +16,13 @@ struct WatchLineLabel: View {
     let line: WatchLine
 
     var body: some View {
-        Label {
+        // Not a `Label`: in a form its text runs around the symbol once the letters are very large.
+        HStack(alignment: .firstTextBaseline, spacing: Space.m) {
+            Image(systemName: line.symbol).font(.subheadline).foregroundStyle(Severity(line.readiness).ink)
             VStack(alignment: .leading, spacing: 2) {
                 Text(line.text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 if !line.detail.isEmpty { Text(line.detail).font(.footnote.monospacedDigit()).foregroundStyle(Palette.faint) }
             }
-        } icon: {
-            Image(systemName: line.symbol).foregroundStyle(Severity(line.readiness).ink)
         }
         .accessibilityElement(children: .combine)
     }

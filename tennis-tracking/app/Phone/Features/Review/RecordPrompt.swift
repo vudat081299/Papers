@@ -10,41 +10,51 @@ struct RecordPrompt: View {
     var isMain = true
     let start: (OutcomeWalkView.Purpose) -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
-        HStack(spacing: Space.s) {
-            if forehands > 0 {
-                row("Còn \(forehands) cú thuận tay chưa ghi", spoken: "Ghi kết quả \(forehands) cú thuận tay", .forehands)
-                if marked > 0 { flag }
-            } else {
-                row("Còn \(marked) cú đã đánh dấu chưa ghi", spoken: "Ghi kết quả \(marked) cú đã đánh dấu", .marked)
-            }
+        if isLarge { VStack(spacing: Space.s) { buttons } } else { HStack(spacing: Space.s) { buttons } }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if forehands > 0 {
+            row("Còn \(forehands) cú thuận tay chưa ghi", spoken: "Ghi kết quả \(forehands) cú thuận tay", .forehands)
+            if marked > 0 { flag }
+        } else {
+            row("Còn \(marked) cú đã đánh dấu chưa ghi", spoken: "Ghi kết quả \(marked) cú đã đánh dấu", .marked)
         }
     }
 
     @ViewBuilder private func row(_ text: String, spoken: String, _ purpose: OutcomeWalkView.Purpose) -> some View {
-        let button = Button { start(purpose) } label: {
-            HStack(spacing: Space.xs) {
-                Text(text).fontWeight(.medium).multilineTextAlignment(.leading)
-                Spacer(minLength: Space.s)
-                Text("Ghi")
-                Image(systemName: "chevron.right").font(.caption.weight(.bold))
-            }
-            .font(.subheadline.bold())
-        }
-        .accessibilityLabel(spoken)
+        let button = Button { start(purpose) } label: { rowLabel(text).font(.subheadline.bold()) }.accessibilityLabel(spoken)
         if isMain { button.buttonStyle(.primary) } else { button.buttonStyle(.secondary) }
     }
 
+    private func rowLabel(_ text: String) -> some View {
+        SideBySide(alignment: .center) {
+            Text(text).fontWeight(.medium).multilineTextAlignment(.leading)
+        } trailing: {
+            HStack(spacing: Space.xs) {
+                Text("Ghi")
+                Image(systemName: "chevron.right").font(.caption.weight(.bold))
+            }
+        }
+        .padding(.vertical, isLarge ? Space.s : 0)
+    }
+
+    /// Only a count next to the row; on a line of its own it has room for its name.
     private var flag: some View {
         Button { start(.marked) } label: {
             HStack(spacing: Space.xs) {
                 Image(systemName: "flag.fill")
-                Text("\(marked)").monospacedDigit()
+                Text(isLarge ? "\(marked) cú đã đánh dấu" : "\(marked)").monospacedDigit()
             }
             .font(.subheadline.bold())
         }
         .buttonStyle(.secondary)
-        .fixedSize(horizontal: true, vertical: false)
+        .fixedSize(horizontal: !isLarge, vertical: false)
         .accessibilityLabel("Ghi kết quả \(marked) cú đã đánh dấu")
     }
 }

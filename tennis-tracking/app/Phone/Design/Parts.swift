@@ -59,6 +59,8 @@ struct BigNumber: View {
 @MainActor
 struct Chip<Label: View>: View {
     let isOn: Bool
+    /// The background when not chosen; on a card it has to differ from the card.
+    var rest: Color = Palette.surface
     let action: () -> Void
     @ViewBuilder let label: Label
 
@@ -69,7 +71,7 @@ struct Chip<Label: View>: View {
                 .foregroundStyle(isOn ? Palette.onAccent : Palette.ink)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
-                .background(isOn ? Palette.accent : Palette.surface, in: Capsule())
+                .background(isOn ? Palette.accent : rest, in: Capsule())
                 .frame(minHeight: Touch.small)
                 .contentShape(Rectangle())
         }

@@ -75,10 +75,7 @@ struct SessionDetailView: View {
 
     /// Outside both scroll views, so it stays in place when the part changes.
     private var partPicker: some View {
-        Picker("Phần", selection: $part) {
-            ForEach(Part.allCases, id: \.self) { Text($0.title).tag($0) }
-        }
-        .pickerStyle(.segmented)
+        Choice("Phần", Part.allCases.map { ($0, $0.title) }, selection: $part)
         .padding(.horizontal, Space.l)
         .padding(.vertical, Space.s)
     }
