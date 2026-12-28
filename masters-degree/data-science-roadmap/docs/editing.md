@@ -27,6 +27,19 @@ Bài, popup và ngăn phải đều có trường `html`: mảng các dòng HTML
 - Sửa nhiều chỗ thì dùng script đọc JSON, nối, sửa, tách lại; đừng gõ escape bằng tay. Sai khuôn thì `G-DATA` chặn.
 - Mở trang qua `python3 -m http.server`: `file://` không nạp được `data/`.
 
+## Khuôn của `figures.json` và `ui.json`
+
+```text
+figures.json   "clock": { "label": "…", "distance": "Từ {a} tới {b} là …" }     code: VIZ.clock = (el, t) => … t.label, fill(t.distance, { a, b })
+ui.json        "home": { "title": "…", "hours": "{h} giờ" }                     code: UI.home.title, fill(UI.home.hours, { h })
+                                                                                  HTML tĩnh: <p data-ui="notes.hint"></p>
+```
+
+- Câu chữ trọn vẹn nằm trong JSON; code tính, định dạng con số rồi đưa vào chỗ `{khoá}` bằng `fill`. Câu có hai nhánh thì mỗi nhánh một khoá.
+- Khoá: tiếng Anh, nói nó là gì. Thẻ trong câu (`<b>`, `<code>`) ở JSON, khung (`<div>`, `<svg>`) ở code.
+- Khoảng trắng ở đầu, cuối một chuỗi là cố ý.
+- `G-DATA` chặn khi code và JSON lệch khoá; khoá chọn lúc chạy (`t.modes[k]`) thì nó chỉ thấy bậc một.
+
 ## Đổi cái này thì phải đổi cái kia
 
 Cột cuối cho biết ai bắt; "mắt" là không cổng nào canh.
@@ -52,6 +65,7 @@ Cột cuối cho biết ai bắt; "mắt" là không cổng nào canh.
 | nới cột, đổi khổ chữ | `--ds-measure` và `--ds-fs` cùng lúc, hỏi chủ trang trước (DS-014); sửa số đo ở chú thích đầu `<style>` và design.md §0.3 | `G-MEASURE`; đo lại, đừng chép số cũ |
 | đổi bề rộng dock `Notes` | `--ds-dock-w` ở `:root` là mặc định fluid; JS chỉ ghi đè khi người dùng kéo; reset là xoá `localStorage['ds.dockW']` | mở dock, kéo, F5 |
 | đổi tên file ghi chú tải về | `a.download` trong HTML và `PAT_EXPORT` trong `tools/learn.mjs` | `gate.test.mjs`; `learn.mjs --sync` sau khi tải |
+| đổi chữ của hình, hoặc mục `quiz` ở `ui.json` | sinh lại `roadmap.html`: nó nhúng các chữ này | `G-ROADMAP` |
 | đổi một từ ở lớp vỏ | cùng từ đó trong bài (CLAUDE.md §11) | `grep -rn '<từ cũ>' data-science-roadmap.html data/` ra 0 |
 | thêm ô vào thanh trên | `height: var(--ds-navctl)`, `box-sizing: border-box`, nhãn, `title`, `aria-label` tiếng Anh (design.md §0.1) | mắt: mọi ô cùng mép trên và mép dưới |
 
@@ -194,12 +208,13 @@ Popup là mặc định; ngăn phải chỉ khi người đọc cần thấy m�
 
 ## Việc 5 · Thêm một hình tương tác
 
-1. Đăng ký hàm vẽ trong `VIZ` (`grep -n "^const VIZ"`): `VIZ.tenhinh = (el) => { /* dựng SVG + nút vào el */ };`
-2. Gọi từ bài: `<div class="ds-viz" data-viz="tenhinh"></div>`.
-3. Bắt buộc có `.ds-viz__alt`: mô tả bằng chữ chứa mọi thông tin của hình, cho trình đọc màn hình và bản in.
-4. Mô tả nói hình dạng, hai đầu mút và kết luận, không đọc lại từng số (`G-DUMP`); số thô, nếu cần, để trong `<desc>` của SVG.
-5. Màu lấy từ token (`var(--wb-fg)`, `var(--wb-border-strong)`…), không gõ mã màu; SVG dùng `width:100%`.
-6. Chạy `node tools/viz-check.mjs`.
+1. Thêm mục `tenhinh` vào `data/figures.json`: mọi chữ người đọc thấy hoặc nghe (khuôn ở trên).
+2. Thêm hàm vẽ cạnh các hình khác (`grep -n "^VIZ\."`): `VIZ.tenhinh = (el, t) => { /* dựng SVG + nút vào el */ };`, kết bằng `};` ở đầu dòng.
+3. Gọi từ bài: `<div class="ds-viz" data-viz="tenhinh"></div>`.
+4. Bắt buộc có `.ds-viz__alt`: mô tả bằng chữ chứa mọi thông tin của hình, cho trình đọc màn hình và bản in.
+5. Mô tả nói hình dạng, hai đầu mút và kết luận, không đọc lại từng số (`G-DUMP`); số thô, nếu cần, để trong `<desc>` của SVG.
+6. Màu lấy từ token (`var(--wb-fg)`, `var(--wb-border-strong)`…), không gõ mã màu; SVG dùng `width:100%`.
+7. `node tools/gate.mjs --write`, rồi `node tools/viz-check.mjs`.
 
 ## Việc 6 · Thêm một cổng
 

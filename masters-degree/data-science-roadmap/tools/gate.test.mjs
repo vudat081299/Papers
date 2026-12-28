@@ -136,6 +136,13 @@ const CASES = [
   ['G-DATA', 'thiếu data/asides.json', () => rmSync(join(DS, 'data/asides.json'))],
   ['G-DATA', '`html` là một chuỗi, không phải mảng dòng', () =>
     editJson('data/lessons/m-bayes.json', j => { j.html = j.html.join('\n'); })],
+  ['G-DATA', 'thiếu data/figures.json', () => rmSync(join(DS, 'data/figures.json'))],
+  ['G-DATA', 'hình trong code thiếu mục ở figures.json', () => editJson('data/figures.json', j => { delete j.clock; })],
+  ['G-DATA', 'figures.json có mục mà code không có hình', () => editJson('data/figures.json', j => { j.khongco = { label: 'x' }; })],
+  ['G-DATA', 'hình dùng khoá mà figures.json thiếu', () => editJson('data/figures.json', j => { delete j.clock.label; })],
+  ['G-DATA', 'figures.json có khoá mà hình không dùng', () => editJson('data/figures.json', j => { j.clock.thua = 'x'; })],
+  ['G-DATA', 'code dùng khoá mà ui.json thiếu', () => editJson('data/ui.json', j => { delete j.home.title; })],
+  ['G-DATA', 'ui.json có khoá mà không chỗ nào dùng', () => editJson('data/ui.json', j => { j.home.thua = 'x'; })],
   ['G-NODE', 'bài có trong TREE mà thiếu file', () => rmSync(join(DS, 'data/lessons/m-bayes.json'))],
   ['G-NODE', 'có file bài mà TREE không có', () =>
     writeFileSync(join(DS, 'data/lessons/khong-co-trong-tree.json'), ORIG['data/lessons/m-bayes.json'])],

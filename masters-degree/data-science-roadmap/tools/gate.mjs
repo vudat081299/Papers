@@ -37,7 +37,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { readPage } from './read-html.mjs';
+import { readPage, textKeys } from './read-html.mjs';
 import { checkPlan } from './plan.mjs';
 import { checkLearn } from './learn.mjs';
 
@@ -203,7 +203,7 @@ const W = m => warn.push(m);
 const GATES = [
   ['G-TOC-STRUCT', 'chặn', 'cấu trúc mục lục trong TOC.md còn khớp data/course.json'],
   ['G-TOC-STALE',  'nhắc', 'chữ trong TOC.md đã cũ (chặn khi commit)'],
-  ['G-DATA',       'chặn', 'mọi file data/ của trang đọc được và đúng khuôn'],
+  ['G-DATA',       'chặn', 'mọi file data/ đọc được, đúng khuôn; lời của hình và lớp vỏ khớp khoá với code'],
   ['G-NODE',       'chặn', 'mỗi bài đúng một file, không thừa, không khoá trùng'],
   ['G-REF',        'chặn', 'mọi data-aside / data-math / data-goto / #/id giải được'],
   ['G-ORPHAN',     'chặn', 'không có nhánh phụ nào mà không bài nào mở'],
@@ -639,6 +639,10 @@ for (const l of LEAVES) {
   }
 }
 
+/* --- G-DATA (tiếp): chữ và code phải khớp khoá ---------------------------
+   Thiếu khoá thì trang in "undefined"; thừa khoá là chữ không ai đọc được. */
+for (const m of textKeys(src, P.FIGURES, P.UI)) F(`G-DATA: ${m}`);
+
 /* --- G-NO-DETAILS: kiến thức không được ẩn bằng gập tại chỗ -------------
    Trang rất dài. Một <details> mở ra làm nội dung nhảy xuống, người đọc phải cuộn
    ngược lên tìm lại chỗ đang đọc. Nhánh phụ đi vào popup (mặc định) hoặc ngăn phải. */
@@ -765,14 +769,14 @@ for (const t of tplBy('node')) {
          gần như chắc chắn của việc liệt kê thay vì tóm ý;
      (2) một đoạn văn trên mạch chính có mật độ CHỮ SỐ quá cao — bảng bị viết thành
          câu, hoặc câu bị nhồi số. */
-const DATA_ARRAYS = /\b(DAYS|WEEKS|LEAVES|TREE|COMPS|PORTFOLIO|COLS)\b/;
+const DATA_ARRAYS = /\b(DAYS|WEEKS|LEAVES|TREE|COMPS|PORTFOLIO|COLS)\.map\(/;   // cả mảng; đã .filter() thì là chọn ý
 const scriptBlock = src.slice(src.indexOf('<script>', src.indexOf('</style>')));
 for (const m of scriptBlock.matchAll(/([A-Za-z_$][\w$.\[\]"'-]*)\s*\.textContent\s*=([\s\S]{0,400}?);\n/g)) {
   const target = m[1], body = m[2];
   // Chỉ soi mô tả HIỆN RA (.ds-viz__alt). <desc> của SVG thì ngược lại: đó đúng là chỗ
   // để số liệu thô cho trình đọc màn hình, liệt kê ở đó là làm đúng.
   if (!/alt/i.test(target) || /desc/i.test(target)) continue;
-  if (!/\.map\(/.test(body) || !/\.join\(/.test(body)) continue;
+  if (!/\.join\(/.test(body)) continue;
   if (!DATA_ARRAYS.test(body)) continue;
   const at = scriptBlock.slice(0, m.index).split('\n').length
     + src.slice(0, src.indexOf('<script>', src.indexOf('</style>'))).split('\n').length - 1;

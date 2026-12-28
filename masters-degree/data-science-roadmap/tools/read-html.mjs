@@ -5,7 +5,7 @@
    Mọi công cụ trong tools/ đọc qua file này (gate, plan, session, learn, build-roadmap,
    viz-check). Mỗi bên tự đọc thì có nhiều bản luật đọc, và chúng sẽ lệch nhau.
 
-   Chữ ở data/ (course.json, lessons/<id>.json, asides.json, popups.json, quiz.json); HTML
+   Chữ ở data/ (course.json, lessons/<id>.json, asides.json, popups.json, figures.json, ui.json, quiz.json); HTML
    chỉ giữ khung, CSS và JS. Không dựng DOM, không dùng thư viện ngoài.
    ========================================================================== */
 
@@ -54,6 +54,42 @@ export function readQuiz(htmlPath) {
   catch (e) { throw new Error(`data/quiz.json không phải JSON hợp lệ: ${e.message}`); }
 }
 
+/* Khoá chữ mà code dùng nhưng JSON thiếu, và khoá JSON có mà code không dùng.
+     hình    hai chiều tên hình (VIZ.ten ↔ figures.json), rồi hai chiều khoá bậc một (t.khoá)
+     lớp vỏ  UI.a.b và data-ui="a.b" ↔ ui.json, tới tận lá
+   Khoá tính lúc chạy (t.modes[k]) thì chỉ thấy bậc một, nên không dò sâu hơn. Hình nào đưa
+   nguyên `t` cho hàm khác thì không dò khoá thừa của nó; hình nào đặt lại tên `t` cho biến khác thì
+   không dò khoá thiếu. */
+export function textKeys(src, FIGURES, UI) {
+  const bad = [];
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|\s)\/\/ .*$/gm, '$1');
+  const figs = {};
+  for (const m of code.matchAll(/^VIZ\.(\w+) = ([\s\S]*?)\n\};/gm)) figs[m[1]] = m[2];
+  for (const n of Object.keys(FIGURES)) if (!figs[n]) bad.push(`data/figures.json: "${n}" không có hình VIZ.${n} trong code`);
+  for (const [n, body] of Object.entries(figs)) {
+    const t = FIGURES[n];
+    if (!t) { bad.push(`data/figures.json: thiếu mục "${n}" cho hình VIZ.${n}`); continue; }
+    const used = new Set([...body.matchAll(/(?<![\w$.])t\.(\w+)/g)].map(m => m[1]));
+    for (const m of body.matchAll(/\{([^{}]*)\} = t;/g)) m[1].split(',').forEach(k => used.add(k.split(':')[0].trim()));
+    const shadow = /(?<![\w$.])t =>|\([^()]*(?<![\w$.])t\b[^()]*\) =>|\b(?:const|let|of) t\b|, t = /.test(body.replace(/^\(el, t\) =>/, ''));
+    if (!shadow) for (const k of used) if (k && !(k in t)) bad.push(`data/figures.json: VIZ.${n} dùng t.${k} mà mục "${n}" không có`);
+    if (/[(,]\s*t\s*[,)]|\.\.\.t\b|\bt\[/.test(body.replace(/^\(el, t\) =>/, ''))) continue;
+    for (const k of Object.keys(t)) if (!used.has(k)) bad.push(`data/figures.json: "${n}.${k}" không hình nào dùng`);
+  }
+  const paths = new Set([...code.matchAll(/\bUI((?:\.\w+)+)|data-ui(?:-placeholder)?="([\w.]+)"/g)].map(m => m[2] || m[1].slice(1)));
+  const at = p => p.split('.').reduce((o, k) => (o && typeof o === 'object' && !Array.isArray(o) && Object.hasOwn(o, k) ? o[k] : undefined), UI);
+  /* `.map` là hàm của mảng, không phải khoá */
+  const real = [...paths].map(p => p.replace(/\.map$/, ''));
+  for (const p of real) if (at(p) === undefined) bad.push(`data/ui.json: code dùng "${p}" mà file không có`);
+  const walk = (o, p) => {
+    if (real.includes(p)) return;
+    if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o)) walk(o[k], p ? `${p}.${k}` : k);
+    else bad.push(`data/ui.json: "${p}" không chỗ nào dùng`);
+  };
+  walk(UI, '');
+  return bad;
+}
+
 /* Đọc cả trang ra một object. Mọi công cụ trong tools/ đều bắt đầu từ đây. */
 export function readPage(htmlPath) {
   const root = dirname(htmlPath);
@@ -79,6 +115,8 @@ export function readPage(htmlPath) {
   const { TREE, WEEKS, DAYS, PAYOFF, COMPS, ACCEPT, SCOPE, PORTFOLIO,
           PHASE_OUTCOME, COMP_PHASE, DELIV_MIN } = course;
   const READONLY_OK = new Set(course.READONLY_OK);
+  const FIGURES = readData('data/figures.json').data;   // lời của hình, theo tên hình
+  const UI = readData('data/ui.json').data;             // câu chữ của lớp vỏ
   const QUIZ = readQuiz(htmlPath);
 
   /* Bài xếp theo TREE; file không có trong TREE đứng cuối, G-NODE sẽ báo. */
@@ -129,7 +167,7 @@ export function readPage(htmlPath) {
 
   return {
     src, lines, htmlPath, dups,
-    TREE, WEEKS, DAYS, PAYOFF, COMPS, ACCEPT, QUIZ, SCOPE, PORTFOLIO,
+    TREE, WEEKS, DAYS, PAYOFF, COMPS, ACCEPT, QUIZ, SCOPE, PORTFOLIO, FIGURES, UI,
     PHASE_OUTCOME, COMP_PHASE, DELIV_MIN, READONLY_OK,
     TPL, tplBy, nodeTpl, refsIn,
     LEAVES, byId, orderOf, FAST, weekOf, dayOf, nextOf,

@@ -36,7 +36,7 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 ## 1. Mô hình
 
 - Trang tĩnh, không cần build: HTML giữ khung, CSS, JS; chữ ở `data/`; router theo hash.
-- Trang nạp `course.json` rồi mới dựng. Thân bài nạp khi mở; bài còn lại, popup, ngăn phải nạp nền để tìm kiếm toàn văn.
+- Trang nạp `course.json`, `ui.json` rồi mới dựng. Thân bài nạp khi mở, bài có hình chờ thêm `figures.json`; bài còn lại, popup, ngăn phải nạp nền để tìm kiếm toàn văn.
 - Các khối viết HOA dưới đây nằm trong `data/course.json` (bảng đủ: editing.md).
 - `TREE` là mục lục nguồn: id, tiêu đề, `r` đọc, `x` thực hành, `d` deliverable, `p` ưu tiên. Mọi con số giờ tính từ `r`, `x`, `d`.
 - `PAYOFF[id]` = `[bạn có gì, nó dẫn đi đâu]`, hiện ở dải mục tiêu đầu bài và hộp kết bài.
@@ -52,10 +52,12 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 | `course.json` | mục lục, lịch, tiêu chí đạt và các bảng khác của khoá |
 | `lessons/<id>.json` | thân một bài; `home.json` là thân trang chủ |
 | `popups.json`, `asides.json` | popup (`data-math`), ngăn phải (`data-aside`), theo khoá |
+| `figures.json` | lời của hình tương tác, theo tên hình |
+| `ui.json` | câu chữ của lớp vỏ: trang chủ, hai lịch, khung bài, `Notes`, tìm kiếm, quiz |
 | `quiz.json` | câu hỏi; `roadmap.html` cũng fetch file này |
 
 - `TOC.md` và `roadmap.html` là sản phẩm của `node tools/gate.mjs --write`. Lệch thì nguồn đúng.
-- `tools/build-roadmap.mjs` dựng `roadmap.html` từ `data/`, CSS/JS trích ở trang chính, và `tools/roadmap-summaries.json`.
+- `tools/build-roadmap.mjs` dựng `roadmap.html` từ `data/` (nhúng lời của các hình nó vẽ), CSS/JS trích ở trang chính, và `tools/roadmap-summaries.json`.
 - `tools/read-html.mjs`: mọi script đọc HTML và `data/` qua file này.
 - `tools/concepts.json`: khái niệm nào được dạy ở bài nào, cho cổng `G-FWD`.
 - `tools/waivers.json`: lỗi chặn đã biết mà tạm hoãn, kèm lý do và cách sửa.
@@ -65,7 +67,8 @@ Luật:
 1. HTML không phụ thuộc `tools/` hay `docs/`: xoá hai thư mục đó thì trang vẫn chạy.
 2. Đừng sửa tay `TOC.md` hay `roadmap.html`.
 3. Mỗi nội dung chỉ có một nguồn; cần bản tra cứu thì sinh ra.
-4. Mọi nội dung chữ ở `data/` (DS-004), kể cả loại mới; đừng gõ chữ của bài vào HTML. Phần còn sót: `HANDOFF.md`.
+4. Mọi nội dung chữ ở `data/` (DS-004), kể cả loại mới. Trong HTML và JS chỉ còn tên nút, nhãn điều khiển, `aria-label`, thanh trên,
+   chân trang, `<noscript>`, thông báo lỗi, câu của `auditPlan()`.
 5. Một file `data/` tải hỏng thì trang báo ở đúng chỗ của nó, phần còn lại vẫn chạy.
 6. `LEARNING-LOG.md` là dữ liệu riêng ở máy, không phải nội dung trang (§13).
 

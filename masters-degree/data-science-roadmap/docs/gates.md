@@ -8,7 +8,7 @@ Cổng chặn:
 
 | cổng | kêu khi |
 |---|---|
-| `G-DATA` | một file `data/` của trang bị thiếu, không phải JSON, thiếu khối, hoặc `html` không phải mảng dòng; các cổng khác chưa chạy |
+| `G-DATA` | một file `data/` của trang bị thiếu, không phải JSON, thiếu khối, hoặc `html` không phải mảng dòng (các cổng khác chưa chạy); lời ở `figures.json`, `ui.json` lệch khoá với code, thiếu hay thừa |
 | `G-SYNTAX` | script chính không phân tích được; hay gặp nhất là backtick (CLAUDE.md §4) |
 | `G-TOC-STRUCT` | cấu trúc `TOC.md` khác `data/` |
 | `G-NODE` | bài thiếu file, file bài không có trong `TREE`, hoặc một khoá khai hai lần |

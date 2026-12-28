@@ -8,11 +8,7 @@ Không có.
 
 ## CHƯA LÀM
 
-### Chuyển lời trong code của hình `VIZ` ra `data/` (DS-004)
-
-Nhãn, câu dẫn, lời giải thích, `.ds-viz__alt` của các hình còn viết trong hàm `VIZ.*` ở `data-science-roadmap.html`.
-`build-roadmap.mjs` trích nguyên các hàm này sang `roadmap.html` (trang tự chứa), nên chuyển chữ đi thì phải sửa cả bộ trích.
-Chữ của lớp vỏ (`renderHome`, `renderPortfolio`, nhãn nút) cũng còn trong JS, có con số tính lúc chạy xen giữa.
+Không có.
 
 ## NỢ
 
