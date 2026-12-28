@@ -17,9 +17,9 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 
 | định làm | đọc | xong khi |
 |---|---|---|
-| sửa chữ một bài | `gate.mjs --show <id>`, writing.md; sửa ở `data/lessons/<id>.json` | cổng chặn qua, `--advice` không có nhắc mới |
+| sửa chữ một bài | `gate.mjs --show <id>`, writing.md, editing.md (*Khuôn của `html`*); sửa ở `data/lessons/<id>.json` | cổng chặn qua, `--advice` không có nhắc mới |
 | thêm, xoá, dời bài hay chặng | §6, editing.md việc 1–3 | `gate.mjs --write`, đọc lại `G-NEXT`; `id` của bài và chặng cũ không đổi |
-| thêm hình, bảng, code | §10, design.md | `node tools/viz-check.mjs` sạch; không cuộn ngang ở 1440, 1100, 375px |
+| thêm hình, bảng, code | §10, design.md; hình: editing.md việc 5 | `node tools/viz-check.mjs` sạch; không cuộn ngang ở 1440, 1100, 375px |
 | đổi giao diện, lớp vỏ, cỡ chữ, cột | design.md, §7, §10, §11 (cột: hỏi chủ trang) | xem cả sáng lẫn tối; đếm lại bằng script trong design.md |
 | sửa lịch 8 tuần, 14 ngày | §8, editing.md (bảng khối dữ liệu) | `G-PLAN` qua |
 | sửa trang Roadmap học nhanh | §2, gates.md (`G-ROADMAP*`) | `node tools/build-roadmap.mjs` |
@@ -31,7 +31,7 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 ## 0. Đừng đọc cả trang
 
 Đọc `TOC.md` (mỗi bài một dòng), rồi `node tools/gate.mjs --show <id>` (in bài) hoặc `--where <id>` (file, dải dòng).
-`data-science-roadmap.html` vẫn dài hơn 8.000 dòng: grep rồi đọc đúng đoạn. `data/quiz.json` hơn 1 MB, cũng vậy.
+`data-science-roadmap.html` rất dài: grep rồi đọc đúng đoạn. `data/quiz.json` hơn 1 MB, cũng vậy.
 
 ## 1. Mô hình
 
@@ -69,7 +69,7 @@ Luật:
 3. Mỗi nội dung chỉ có một nguồn; cần bản tra cứu thì sinh ra.
 4. Mọi nội dung chữ ở `data/` (DS-004), kể cả loại mới. Trong HTML và JS chỉ còn tên nút, nhãn điều khiển, `aria-label`, thanh trên,
    chân trang, `<noscript>`, thông báo lỗi, câu của `auditPlan()`.
-5. Một file `data/` tải hỏng thì trang báo ở đúng chỗ của nó, phần còn lại vẫn chạy.
+5. Một file `data/` tải hỏng thì trang báo ở đúng chỗ của nó, phần còn lại vẫn chạy. Riêng `quiz.json` hỏng thì phần quiz không hiện.
 6. `LEARNING-LOG.md` là dữ liệu riêng ở máy, không phải nội dung trang (§13).
 
 Định thêm một mục vào file này thì xem trước nó có thuộc một file trong `docs/` không.
@@ -118,7 +118,7 @@ Máy không kiểm được bài có làm người đọc hiểu không: tự so
 ## 7. Mạch chính và mạch phụ
 
 - Chính là thứ không biết thì không đi tiếp được: hiện đầy đủ trên trang.
-- Phụ là thứ bỏ qua vẫn học được bài: popup `data-mathdef` là mặc định; ngăn phải `data-aside` chỉ khi phải đọc
+- Phụ là thứ bỏ qua vẫn học được bài: popup `data-math` là mặc định; ngăn phải `data-aside` chỉ khi phải đọc
   song song với mạch chính, như bảng so sánh công cụ `cmp-*`.
 - Cách thử: xoá khối khỏi mạch chính, người học vẫn làm được `ACCEPT` thì khối là phụ.
 - Ba tầng đọc: mạch chính, popup, ngăn phải; hai tầng sau là lớp phủ. `Notes` là tầng thứ tư, dock không phủ

@@ -104,6 +104,9 @@ export function readPage(htmlPath) {
     let data;
     try { data = JSON.parse(text); }
     catch (e) { throw new Error(`${file} không phải JSON hợp lệ: ${e.message}`); }
+    /* `\nabla`, `\times` quên nhân đôi `\` vẫn là JSON hợp lệ nhưng thành xuống dòng, tab: công thức hỏng im lặng. */
+    const esc = /\\[bfnrt]\w*/.exec(text.replace(/\\\\/g, '  '));
+    if (esc) throw new Error(`${file}: "${esc[0]}" phải viết "\\${esc[0]}"`);
     for (const k of dupKeys(text)) dups.push(`${file}: khoá "${k}" khai hai lần`);
     return { data, lines: text.trimEnd().split('\n') };
   };

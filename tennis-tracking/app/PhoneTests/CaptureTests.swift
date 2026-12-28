@@ -99,4 +99,45 @@ final class CaptureTests: XCTestCase {
         try VideoParts.promoteLongest(in: folder)
         XCTAssertEqual(try Data(contentsOf: VideoParts.video(1, in: folder)), Data([2]))
     }
+
+    @MainActor
+    func testBlocksOfATrialFollowPressesOnTheWatch() async throws {
+        let fixture = try SessionFixture()
+        try await fixture.send()
+        var saved: [Trial] = []
+        let blocks = TrialBlocks(repository: fixture.repository) { saved.append($0) }
+        let trial = Trial.draw(name: "Đánh sâu", oldWay: "cũ", newWay: "mới", blocksPerArm: 3, strokesPerBlock: 10, seed: 1)
+        blocks.choose(trial)
+        let press = BlockPress(sessionID: fixture.id, blockID: trial.blockID(0), begin: 1000, end: nil)
+        // The press reaches the phone two seconds late.
+        XCTAssertNil(blocks.take(press, now: 502, unix: 1002))
+        XCTAssertEqual(blocks.current?.startedAt, 500)
+        XCTAssertEqual(blocks.cue?.isRunning, true)
+        // Its end also says when it began, but the phone knows that already.
+        let end = blocks.take(BlockPress(sessionID: fixture.id, blockID: trial.blockID(0), begin: 990, end: 1060), now: 561, unix: 1061)
+        XCTAssertEqual(end, 560)
+        let isFinished = try await blocks.finish(at: 560, session: fixture.id)
+        XCTAssertTrue(isFinished)
+        XCTAssertEqual(blocks.current?.index, 1)
+        XCTAssertEqual(saved.last?.runs.map(\.index), [0])
+        let written = try await fixture.repository.bundle(fixture.id).blocks
+        XCTAssertEqual(written.map(\.startT), [500])
+        // The same press again must not touch the next block.
+        XCTAssertNil(blocks.take(press, now: 570, unix: 1070))
+        XCTAssertNil(blocks.current?.startedAt)
+        let isAgain = try await blocks.finish(at: 580, session: fixture.id)
+        XCTAssertFalse(isAgain)
+    }
+
+    @MainActor
+    func testABlockThatIsSavedDuringStopDoesNotBringTheTrialBack() async throws {
+        let fixture = try SessionFixture()
+        try await fixture.send()
+        var blocks: TrialBlocks!
+        blocks = TrialBlocks(repository: fixture.repository) { _ in blocks.choose(nil) }
+        blocks.choose(.draw(name: "Đánh sâu", oldWay: "cũ", newWay: "mới", blocksPerArm: 3, strokesPerBlock: 10, seed: 1))
+        blocks.begin(at: 1)
+        _ = try await blocks.finish(at: 2, session: fixture.id)
+        XCTAssertNil(blocks.current)
+    }
 }

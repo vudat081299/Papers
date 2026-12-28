@@ -24,6 +24,9 @@ final class WatchLink {
         statusDate.map { now.timeIntervalSince($0) < TennisConfig.statusIntervalSeconds * 3 + 1 } ?? false
     }
 
+    /// As far as anyone can know now.
+    var isRecording: Bool { isFresh() && status?.state == .recording }
+
     func activate(inbox: TransferInbox) {
         guard WCSession.isSupported() else { availability = .unsupported; return }
         let bridge = Bridge(inbox: inbox) { [weak self] availability in

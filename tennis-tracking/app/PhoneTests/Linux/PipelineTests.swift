@@ -146,6 +146,45 @@ final class PipelineTests: XCTestCase {
         XCTAssertNil(center.current)
     }
 
+    @MainActor
+    func testTheAnalysisGoesOnAfterAnEditThatFailed() async throws {
+        let fixture = try await prepared()
+        let center = AnalysisCenter(repository: fixture.repository)
+        await center.refresh(fixture.id)
+        XCTAssertEqual(center.current, fixture.id)
+        do {
+            try await center.whilePaused(fixture.id) {
+                XCTAssertNil(center.current)
+                // Files that arrive meanwhile must not start it either.
+                await center.refresh(fixture.id)
+                center.start(fixture.id)
+                XCTAssertNil(center.current)
+                throw CocoaError(.fileWriteOutOfSpace)
+            }
+            XCTFail("the error must reach the screen")
+        } catch { XCTAssertEqual((error as? CocoaError)?.code, .fileWriteOutOfSpace) }
+        for _ in 0..<600 where center.states[fixture.id] != .done { try await Task.sleep(nanoseconds: 100_000_000) }
+        XCTAssertEqual(center.states[fixture.id], .done)
+    }
+
+    /// The app was closed between the two steps: the strokes on disk have the video times of the old match.
+    func testStrokesFollowANewMatchAlsoAfterARestart() async throws {
+        let fixture = try await prepared()
+        let (repository, id) = (fixture.repository, fixture.id)
+        let pipeline = AnalysisPipeline(repository: repository)
+        _ = try await pipeline.run(id) { _, _ in }
+        let times = try await repository.bundle(id).strokes?.strokes.map(\.tVideo)
+        try FileManager.default.removeItem(at: repository.folder(id).appendingPathComponent(SessionStore.File.sync))
+        for index in FakeMedia.sounds.claps.indices { FakeMedia.sounds.claps[index] = FakeMedia.sounds.claps[index].map { $0 + 1 } }
+        let run = Task {
+            try await pipeline.run(id) { step, _ in if step == .detect { withUnsafeCurrentTask { $0?.cancel() } } }
+        }
+        _ = try? await run.value
+        _ = try await pipeline.run(id) { _, _ in }
+        let moved = try await repository.bundle(id).strokes?.strokes.map(\.tVideo)
+        XCTAssertEqual(try XCTUnwrap(moved?.first ?? nil), try XCTUnwrap(times?.first ?? nil) + 1, accuracy: 0.02)
+    }
+
     func testFailedSyncKeepsStrokesWithoutVideo() async throws {
         let fixture = try SessionFixture(claps: false)
         try await fixture.send()
@@ -153,9 +192,9 @@ final class PipelineTests: XCTestCase {
         FakeMedia.sounds = .init()
         let pipeline = AnalysisPipeline(repository: fixture.repository)
         var state = try await pipeline.run(fixture.id) { _, _ in }
-        XCTAssertEqual(state, .blocked(AnalysisPipeline.message(for: .noVideoSound)))
+        XCTAssertEqual(state, .blocked(NextStep.message(for: .noVideoSound)))
         state = try await pipeline.state(fixture.id)
-        XCTAssertEqual(state, .blocked(AnalysisPipeline.message(for: .noVideoSound)))
+        XCTAssertEqual(state, .blocked(NextStep.message(for: .noVideoSound)))
         let blocked = try await fixture.repository.bundle(fixture.id)
         let strokes = try XCTUnwrap(blocked.strokes?.strokes)
         XCTAssertFalse(strokes.isEmpty)

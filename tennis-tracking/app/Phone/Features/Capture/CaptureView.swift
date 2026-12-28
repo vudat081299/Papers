@@ -23,7 +23,8 @@ struct CaptureView: View {
             switch model.phase {
             case .denied(let camera): denied(camera: camera)
             case .failed(let text): failed(text)
-            case .finished(let id): finished(id)
+            case .finished(let result):
+                FinishedView(model: model, finished: result) { onFinished($0); dismiss() }
             default: camera
             }
         }
@@ -42,7 +43,7 @@ struct CaptureView: View {
             case .background: model.leftApp()
             case .active: model.cameBack()
             // Brightness belongs to the whole phone, so give it back as soon as something covers the app.
-            default: model.setDimmed(false)
+            default: model.picture.setDimmed(false)
             }
         }
         .errorAlert("Có lỗi", message: $model.error)
@@ -69,7 +70,7 @@ struct CaptureView: View {
         }
         .background(.black)
         .overlay {
-            if model.isDimmed { dimmed }
+            if model.picture.isDimmed { dimmed }
         }
         .confirmationDialog("Dừng quay?", isPresented: $asksToStop, titleVisibility: .visible) {
             Button("Stop", role: .destructive) { Task { await model.stop() } }
@@ -88,7 +89,7 @@ struct CaptureView: View {
     private var picture: some View {
         ZStack {
             CameraPreview(model: model)
-            if model.isLandscape {
+            if model.picture.isLandscape {
                 if let calibration = model.calibration {
                     CourtLines(lines: CourtLines.projected(calibration), color: .green)
                 } else if showsGuide, !model.isBusy {
@@ -96,7 +97,7 @@ struct CaptureView: View {
                 }
             }
             if model.phase == .preparing { ProgressView().tint(.white).controlSize(.large) }
-            if !model.isLandscape, model.phase == .ready { turnPhone }
+            if !model.picture.isLandscape, model.phase == .ready { turnPhone }
         }
         .aspectRatio(16 / 9, contentMode: .fit)
         .accessibilityElement(children: .ignore)
@@ -120,7 +121,7 @@ struct CaptureView: View {
             .ignoresSafeArea()
             .overlay {
                 VStack(spacing: 12) {
-                    if model.pause == nil {
+                    if model.recording?.pause == nil {
                         Label("Vẫn đang quay", systemImage: "record.circle").foregroundStyle(.red)
                     }
                     if case .warn(let text) = model.monitor.verdict {
@@ -132,10 +133,10 @@ struct CaptureView: View {
                 .font(.subheadline)
                 .padding(24)
             }
-            .onTapGesture { model.setDimmed(false) }
+            .onTapGesture { model.picture.setDimmed(false) }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { model.setDimmed(false) }
+            .accessibilityAction { model.picture.setDimmed(false) }
     }
 
     private var panel: some View {
@@ -147,14 +148,14 @@ struct CaptureView: View {
                         .font(.headline)
                         .frame(width: Theme.minTouch, height: Theme.minTouch)
                 }
-                Text(!model.isBusy ? "Chuẩn bị quay" : model.pause == nil ? "Đang quay" : "Camera đang dừng").font(.headline)
+                Text(!model.isBusy ? "Chuẩn bị quay" : model.recording?.pause == nil ? "Đang quay" : "Camera đang dừng").font(.headline)
                 Spacer()
             }
             .padding(.horizontal, 8)
             .frame(minHeight: Theme.minTouch)
             ScrollView {
                 if model.isBusy {
-                    RecordingPanel(model: model, onCalibrate: calibrate, onDim: { model.setDimmed(true) })
+                    RecordingPanel(model: model, onCalibrate: calibrate, onDim: { model.picture.setDimmed(true) })
                 } else {
                     SetupPanel(model: model, showsGuide: $showsGuide, onCalibrate: calibrate)
                 }
@@ -188,7 +189,7 @@ struct CaptureView: View {
 
     private var hint: String? {
         guard model.phase == .ready else { return nil }
-        if !model.isLandscape { return "Xoay ngang iPhone để bắt đầu." }
+        if !model.picture.isLandscape { return "Xoay ngang iPhone để bắt đầu." }
         if !model.consentGiven { return "Xác nhận mọi người đã đồng ý để bắt đầu." }
         return nil
     }
@@ -221,17 +222,6 @@ struct CaptureView: View {
             Button("Đóng") { dismiss() }
         }
         .background(Color(.systemBackground))
-    }
-
-    private func finished(_ id: String) -> some View {
-        FinishedView(app: model.app, sessionID: id, hasFilmed: model.hasFilmed) {
-            onFinished($0)
-            dismiss()
-        } onNext: {
-            Task { await model.prepareNext() }
-        } onStopWatch: {
-            await model.stopWatch()
-        }
     }
 }
 

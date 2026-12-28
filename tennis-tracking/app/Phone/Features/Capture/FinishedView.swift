@@ -4,27 +4,23 @@ import TennisCore
 /// Right after Stop: is the recording whole, and what happens next.
 @MainActor
 struct FinishedView: View {
-    let app: AppModel
-    let sessionID: String
-    let hasFilmed: Bool
+    let model: CaptureModel
+    let finished: CaptureModel.Finished
     let onOpen: (String) -> Void
-    let onNext: () -> Void
-    let onStopWatch: () async -> Void
-    @State private var work: SessionWork?
 
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                Image(systemName: hasFilmed ? "checkmark.circle.fill" : "video.slash.fill").font(.system(size: 64))
-                    .foregroundStyle(hasFilmed ? .green : .red).accessibilityHidden(true)
-                Text(hasFilmed ? "Đã lưu buổi chơi" : "Không quay được video").font(.title.bold())
-                if let reason = work?.stopReason { Notice(level: .warning, text: reason) }
+                Image(systemName: finished.hasFilmed ? "checkmark.circle.fill" : "video.slash.fill").font(.system(size: 64))
+                    .foregroundStyle(finished.hasFilmed ? .green : .red).accessibilityHidden(true)
+                Text(finished.hasFilmed ? "Đã lưu buổi chơi" : "Không quay được video").font(.title.bold())
+                if let reason = finished.note { Notice(level: .warning, text: reason) }
                 // Ticks, because a Watch that falls silent must not be shown as recording.
                 TimelineView(.periodic(from: .now, by: 3)) { _ in
-                    if watchRecords {
+                    if isWatchRecording {
                         Card("Watch vẫn đang ghi") {
                             Text("Muốn quay tiếp buổi này, bấm Quay tiếp rồi bấm Start. Chơi xong thì dừng Watch.").font(.subheadline)
-                            Button("Dừng Watch") { Task { await onStopWatch() } }.buttonStyle(.primary(.red))
+                            Button("Dừng Watch") { Task { await model.stopWatch() } }.buttonStyle(.primary(.red))
                         }
                     }
                 }
@@ -34,25 +30,18 @@ struct FinishedView: View {
                     Label("App tự phân tích khi nhận đủ. Bạn mở lại lúc nào cũng được.", systemImage: "wand.and.stars")
                 }
                 .font(.subheadline)
-                WatchStatusLabel(link: app.link)
-                Button("Mở buổi này") { onOpen(openID) }.buttonStyle(.primary)
-                Button(watchRecords ? "Quay tiếp" : "Quay buổi khác", action: onNext).frame(minHeight: Theme.minTouch)
+                WatchStatusLabel(link: model.app.link)
+                Button("Mở buổi này") { onOpen(model.currentID(of: finished)) }.buttonStyle(.primary)
+                Button(isWatchRecording ? "Quay tiếp" : "Quay buổi khác", action: next).frame(minHeight: Theme.minTouch)
             }
             .padding(24)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
         .background(Color(.systemGroupedBackground))
-        .task {
-            work = try? await app.repository.work(sessionID)
-        }
     }
 
-    private var watchRecords: Bool { app.link.isFresh() && app.link.status?.state == .recording }
+    private var isWatchRecording: Bool { model.app.link.isRecording }
 
-    /// The recording may just have been joined with the one the Watch started alone.
-    private var openID: String {
-        if app.sessions?.contains(where: { $0.id == sessionID }) == true { return sessionID }
-        return work?.watchSessionID ?? sessionID
-    }
+    private func next() { Task { await model.prepareNext() } }
 }

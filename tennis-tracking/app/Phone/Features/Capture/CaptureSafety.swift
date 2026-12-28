@@ -56,7 +56,7 @@ enum CaptureSafety {
         case warn(String)
         /// Stop filming for now and go on when the reason is gone.
         case pause(CameraPause)
-        /// Close the file; the reason will not go away by itself.
+        /// Close the file; the reason, the first half of a sentence, will not go away by itself.
         case stop(String)
     }
 
@@ -72,9 +72,9 @@ enum CaptureSafety {
     }
 
     static func evaluate(_ now: CaptureConditions) -> Verdict {
-        if let free = now.freeBytes, free < reserveBytes { return .stop("Bộ nhớ iPhone sắp hết nên đã dừng quay. Video đã được lưu.") }
+        if let free = now.freeBytes, free < reserveBytes { return .stop("Bộ nhớ iPhone sắp hết") }
         if let battery = now.battery, battery <= 0.05, !now.isCharging {
-            return .stop("Pin iPhone còn dưới 5% nên đã dừng quay. Video đã được lưu.")
+            return .stop("Pin iPhone còn dưới 5%")
         }
         if now.heat == .critical { return .pause(.heat) }
         if now.heat == .hot { return .warn("iPhone đang nóng. Che nắng cho máy nếu được.") }

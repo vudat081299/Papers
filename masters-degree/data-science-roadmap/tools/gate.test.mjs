@@ -133,6 +133,8 @@ const DUMPY = '<p>Số giờ mỗi ngày: 1 là 5,8, 2 là 5,3, 3 là 5,9, 4 là
 const CASES = [
   ['G-DATA', 'một file bài không phải JSON hợp lệ', () =>
     editText('data/lessons/m-bayes.json', s => s.replace('[', '[,'))],
+  ['G-DATA', 'công thức quên nhân đôi dấu gạch chéo', () =>
+    editJson('data/popups.json', j => { Object.values(j)[0].html.push('$\nabla$'); })],
   ['G-DATA', 'thiếu data/asides.json', () => rmSync(join(DS, 'data/asides.json'))],
   ['G-DATA', '`html` là một chuỗi, không phải mảng dòng', () =>
     editJson('data/lessons/m-bayes.json', j => { j.html = j.html.join('\n'); })],

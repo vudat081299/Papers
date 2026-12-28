@@ -97,8 +97,16 @@ final class ReviewModel {
 
     private static let notSaved = "Chưa lưu được thay đổi. Kiểm tra bộ nhớ của máy rồi thử lại."
 
+    /// A change that the analysis has to follow.
     @discardableResult
-    private func edit(_ change: @Sendable (SessionRepository, String) async throws -> Void) async -> Bool {
+    private func rework(_ change: @Sendable (SessionRepository, String) async throws -> Void) async -> Bool {
+        await edit { repository, id in
+            try await app.analysis.whilePaused(id) { try await change(repository, id) }
+        }
+    }
+
+    @discardableResult
+    private func edit(_ change: (SessionRepository, String) async throws -> Void) async -> Bool {
         do {
             try await change(app.repository, sessionID)
         } catch {
@@ -113,49 +121,25 @@ final class ReviewModel {
     // MARK: Position questions
 
     func answerWearer(_ replies: [WearerReply]) async {
-        await app.analysis.release(sessionID)
-        guard await edit({ repository, id in try await repository.answerWearer(replies, session: id) }) else { return }
-        app.analysis.start(sessionID)
+        await rework { repository, id in try await repository.answerWearer(replies, session: id) }
     }
 
     func skipPositions() async {
-        await edit { repository, id in try await repository.updateWork(id) { $0.positionsSkipped = true } }
-        await app.analysis.refresh(sessionID)
+        await rework { repository, id in try await repository.updateWork(id) { $0.positionsSkipped = true } }
     }
 
-    /// A new calibration makes every later position wrong, so those are worked out again.
     func calibrate(_ record: CalibrationRecord) async {
-        await app.analysis.release(sessionID)
-        await edit { repository, id in
-            try await repository.appendCalibration(record, session: id)
-            let isFirst = (try await repository.bundle(id)).calibrations.count == 1
-            let from = isFirst ? -Double.infinity : record.validFrom
-            try await repository.updateWork(id) { work in
-                work.positionsDone = false
-                work.positionsSkipped = false
-                work.askingAt = nil
-                work.unsure.removeAll { $0.tVideo >= from }
-                work.wearer.removeAll { $0.tVideo >= from }
-                work.locatedUntil = isFirst ? nil : work.locatedUntil.map { min($0, record.validFrom) }
-            }
-        }
-        app.analysis.start(sessionID)
+        await rework { repository, id in try await repository.recalibrate(record, session: id) }
     }
 
     // MARK: Repairs
 
     func setClock(_ sync: SyncRecord) async -> Bool {
-        await app.analysis.release(sessionID)
-        let saved = await edit { repository, id in try await repository.setClock(sync, session: id) }
-        app.analysis.start(sessionID)
-        return saved
+        await rework { repository, id in try await repository.setClock(sync, session: id) }
     }
 
     func setHands(racket: Hand, watch: Hand) async -> Bool {
-        await app.analysis.release(sessionID)
-        let saved = await edit { repository, id in try await repository.setHands(racket: racket, watch: watch, session: id) }
-        app.analysis.start(sessionID)
-        return saved
+        await rework { repository, id in try await repository.setHands(racket: racket, watch: watch, session: id) }
     }
 
     // MARK: Curve

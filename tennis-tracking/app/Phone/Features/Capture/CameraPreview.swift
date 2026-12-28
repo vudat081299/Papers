@@ -10,7 +10,7 @@ struct CameraPreview: UIViewRepresentable {
         view.previewLayer.session = model.session
         // The whole frame is shown, so guide lines and picture share one scale.
         view.previewLayer.videoGravity = .resizeAspect
-        model.attach(view.previewLayer)
+        model.picture.attach(view.previewLayer)
         return view
     }
 

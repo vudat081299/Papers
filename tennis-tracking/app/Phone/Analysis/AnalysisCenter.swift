@@ -20,6 +20,8 @@ final class AnalysisCenter {
 
     /// Something new arrived for the running session; looked at when the run is over.
     @ObservationIgnored private var changed: Set<String> = []
+    /// Their files are being changed; nothing may start before that is over.
+    @ObservationIgnored private var editing: Set<String> = []
 
     init(repository: SessionRepository) { pipeline = AnalysisPipeline(repository: repository) }
 
@@ -30,6 +32,7 @@ final class AnalysisCenter {
 
     /// Reads where a session stands and continues it when nothing is asked of the player.
     func refresh(_ id: String) async {
+        guard !editing.contains(id) else { return }
         guard current != id else {
             changed.insert(id)
             return
@@ -58,8 +61,20 @@ final class AnalysisCenter {
         if current == id { task?.cancel() } else { states[id] = .paused }
     }
 
-    /// Before a session is deleted or merged: returns once nothing writes to it any more.
-    func release(_ id: String) async {
+    /// Changes files the analysis works with. It is stopped first and goes on afterwards, also when the change failed.
+    func whilePaused(_ ids: String..., edit: () async throws -> Void) async throws {
+        editing.formUnion(ids)
+        for id in ids { await release(id) }
+        let result: Result<Void, Error>
+        do { result = .success(try await edit()) } catch { result = .failure(error) }
+        editing.subtract(ids)
+        // A session that was deleted or joined with another has nothing left to look at.
+        for id in ids where await pipeline.exists(id) { await refresh(id) }
+        try result.get()
+    }
+
+    /// Returns once nothing writes to the session any more.
+    private func release(_ id: String) async {
         queue.removeAll { $0 == id }
         if current == id {
             stopped.insert(id)
@@ -82,7 +97,7 @@ final class AnalysisCenter {
     }
 
     private func enqueue(_ id: String) {
-        guard !stopped.contains(id), current != id, !queue.contains(id) else { return }
+        guard !stopped.contains(id), !editing.contains(id), current != id, !queue.contains(id) else { return }
         queue.append(id)
         next()
     }

@@ -30,6 +30,8 @@ Mục cũ nhắc hook, `install-hooks.sh`, `launch.json`, CI, `deploy.yml`: nh�
 ### Cố ý KHÔNG làm trong phiên này
 
 - Không sửa chữ nào của bài, không sửa sáu hình trên.
+- Review độc lập so lại từng ký tự: không mất chữ. Sửa theo review: theme đặt trước lần chờ mạng đầu (hết nháy sáng), tiến độ hiện ngay,
+  `G-DATA` bắt `\nabla` quên nhân đôi `\`, `viz-check.mjs` bắt khoá thiếu. Cố ý không làm gì với cache lệch sau deploy: tự hết sau 10 phút.
 - Tên nút, `aria-label`, thông báo lỗi, `<noscript>` ở lại HTML và JS: chúng gắn với điều khiển, hoặc phải hiện khi `data/` không tải được.
 - Không gộp các bài vào một file: mỗi bài một file thì mở bài chỉ tải bài ấy, và hai phiên sửa hai bài không đụng nhau.
 
