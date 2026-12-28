@@ -12,18 +12,20 @@ struct SessionRow: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Space.s) {
-                HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                    Text(card.title(showsTime: showsTime)).font(.headline)
-                    Spacer(minLength: Space.s)
-                    if !card.hasVideo { Image(systemName: "video.slash").font(.footnote).foregroundStyle(Palette.faint).accessibilityLabel("không có video") }
-                    if let count = card.strokeCount { Text("\(count) cú").font(.headline.monospacedDigit()) }
-                }
+                SideBySide { Text(card.title(showsTime: showsTime)).font(.headline) } trailing: { count }
                 if let facts = card.facts { Text(facts).font(.subheadline).foregroundStyle(Palette.faint) }
                 if let tally, !tally.isEmpty { SplitBar.kinds(tally, height: 6).padding(.top, 2) }
                 if let status = SessionStatus(state) { StatusPill(status) }
             }
         }
         .contentShape(Rectangle())
+    }
+
+    private var count: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+            if !card.hasVideo { Image(systemName: "video.slash").font(.footnote).foregroundStyle(Palette.faint).accessibilityLabel("không có video") }
+            if let count = card.strokeCount { Text("\(count) cú").font(.headline.monospacedDigit()) }
+        }
     }
 }
 

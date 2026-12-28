@@ -8,10 +8,10 @@ struct DataQualityView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Space.l) {
-                ForEach(quality.concerns, id: \.self) { Notice(.warning, text: $0) }
-                Card {
+                verdict
+                Card("Số đo") {
                     ForEach(quality.lines) { line in
-                        LabeledContent(line.title) { Text(line.value).monospacedDigit().foregroundStyle(Palette.faint) }
+                        SideBySide { Text(line.title) } trailing: { Text(line.value).monospacedDigit().foregroundStyle(Palette.faint) }
                             .font(.subheadline)
                             .accessibilityElement(children: .combine)
                     }
@@ -22,6 +22,18 @@ struct DataQualityView: View {
         .screenBackground()
         .navigationTitle("Dữ liệu của buổi")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var verdict: some View {
+        Card {
+            if quality.concerns.isEmpty {
+                StatusPill(severity: .good, text: "Dữ liệu tốt")
+                Text("Không thấy điều gì đáng lo trong số đo của buổi này.").font(.subheadline)
+            } else {
+                StatusPill(severity: .warning, text: "Cần xem \(quality.concerns.count) điều")
+                ForEach(quality.concerns, id: \.self) { Text($0).font(.subheadline) }
+            }
+        }
     }
 }
 

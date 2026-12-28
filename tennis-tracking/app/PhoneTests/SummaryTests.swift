@@ -35,13 +35,36 @@ final class SummaryTests: XCTestCase {
 
     func testStrokesOutsideTheDrawingArePinnedToItsEdge() {
         let map = CourtMap([item(0, Point2(x: -9, y: -4)), item(1, Point2(x: 11.8, y: 16))])
-        XCTAssertEqual(map.behind, 6)
+        XCTAssertEqual(map.window.behind, 6)
         XCTAssertEqual(map.strokes.count, 2)
         for spot in map.spots {
-            XCTAssertTrue(CourtMap.across.contains(spot.centre.y))
-            XCTAssertTrue((-map.behind...Court.length / 2).contains(spot.centre.x))
+            XCTAssertTrue((-map.window.beside...Court.width + map.window.beside).contains(spot.centre.y))
+            XCTAssertTrue((-map.window.behind...Court.length / 2).contains(spot.centre.x))
         }
         XCTAssertEqual(CourtMap.label(map.spots[1]), "Thuận tay, Sau vạch cuối 9,0 m, ngoài biên trái 4,0 m", "the words keep the true place")
+    }
+
+    func testTheCourtIsDrawnCloserWhenNobodyWentToTheNet() {
+        let back = CourtMap.Window([Point2(x: -1, y: 3), Point2(x: 5.4, y: 8)])
+        XCTAssertFalse(back.showsNet)
+        XCTAssertGreaterThan(back.ahead, 5.485)
+        XCTAssertLessThan(back.ahead, Court.length / 2)
+        XCTAssertTrue(CourtMap.Window([Point2(x: -1, y: 3), Point2(x: 5.5, y: 8)]).showsNet)
+        XCTAssertTrue(CourtMap.Window([]).showsNet)
+        let wide = CourtMap.Window([Point2(x: -1, y: 12)])
+        XCTAssertGreaterThan(wide.beside, back.beside, "a stroke beside the court needs the ground there")
+        XCTAssertEqual(wide.inside(Point2(x: -1, y: 12)), Point2(x: -1, y: 12))
+    }
+
+    func testChartMarksAreRoundAndInside() {
+        for values in [[57, 84.0], [1395, 1505], [73], [0, 100], [1404, 1405.2]] {
+            let scale = ChartScale(values, limits: 0...10_000)
+            XCTAssertTrue((2...4).contains(scale.marks.count), "\(values) \(scale)")
+            XCTAssertTrue(scale.marks.allSatisfy(scale.domain.contains))
+            XCTAssertTrue(values.allSatisfy(scale.domain.contains))
+        }
+        XCTAssertEqual(ChartScale([57, 84], limits: 0...100).marks, [60, 70, 80, 90])
+        XCTAssertEqual(ChartScale([90, 100], limits: 0...100).domain.upperBound, 100)
     }
 
     func testResults() {

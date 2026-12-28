@@ -15,11 +15,7 @@ struct Card<Content: View, Trailing: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             if let title {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.headline).accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: Space.s)
-                    trailing
-                }
+                SideBySide { Text(title).font(.headline).accessibilityAddTraits(.isHeader) } trailing: { trailing }
             }
             content
         }
@@ -40,5 +36,13 @@ extension View {
     /// The background of every indoor screen.
     func screenBackground() -> some View {
         background(Palette.background.ignoresSafeArea())
+    }
+}
+
+extension View {
+    /// A row of a form: our surface, and no more height than its 44-point content needs.
+    func formRow() -> some View {
+        listRowBackground(Palette.surface)
+            .listRowInsets(EdgeInsets(top: Space.xs, leading: Space.l, bottom: Space.xs, trailing: Space.l))
     }
 }

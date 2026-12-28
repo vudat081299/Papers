@@ -22,7 +22,7 @@ struct SwingCard: View {
                 Text("Không phải tốc độ bóng, và không nói cú đó hay hay dở.").font(.footnote).foregroundStyle(Palette.faint)
             }
         } trailing: {
-            if !scale.rows.isEmpty { MoreText(Self.reading, title: "Cách đọc").padding(.vertical, -Space.m) }
+            if !scale.rows.isEmpty { MoreText(Self.reading, title: "Cách đọc").tightInHeader() }
         }
     }
 
@@ -66,11 +66,13 @@ private struct SwingRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: Space.s) {
-                KindMark(row.kind)
-                Text(row.kind.title).font(.subheadline)
-                Text("\(row.spread.n) cú").font(.subheadline).foregroundStyle(Palette.faint)
-                Spacer(minLength: Space.s)
+            SideBySide {
+                HStack(spacing: Space.s) {
+                    KindMark(row.kind)
+                    Text(row.kind.title).font(.subheadline)
+                    Text("\(row.spread.n) cú").font(.subheadline).foregroundStyle(Palette.faint)
+                }
+            } trailing: {
                 Text(Format.swing(row.spread.median)).font(.headline.monospacedDigit())
             }
             bar
