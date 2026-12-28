@@ -15,6 +15,8 @@ struct SetupScreen: View {
         let layout = height == .compact ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         layout {
             overPicture
+                .padding(.top, height == .compact ? max(0, place.beside().minY - place.safe.minY) : 0)
+                .padding(.bottom, height == .compact ? max(0, place.safe.maxY - place.beside().maxY) : 0)
                 .frame(maxWidth: .infinity, maxHeight: height == .compact ? .infinity : place.above().height, alignment: .topLeading)
             VStack(alignment: .leading, spacing: Space.s) {
                 SetupPanel(state: state, showsGuide: $showsGuide, open: step, act: act)
