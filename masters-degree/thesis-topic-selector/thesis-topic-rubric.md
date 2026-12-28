@@ -200,7 +200,7 @@ Page không chứa hiện vật nào của `B1`, `B2`, `B4`, `B6`, `B7`: không 
 |---|---|---|
 | `VUOT` | Đã thử, có hiện vật | Không chặn |
 | `CHUA_THU` | Chưa thử, và **không có bằng chứng nào cho thấy nó sẽ fail** | **Không** đẩy về `CHAN`. Đây là trạng thái *bình thường* của lượt chấm hồ sơ. Nó biến thành checklist ngày 1–5 của spike |
-| `THAT_BAI` | Đã thử và fail, **hoặc** hồ sơ chứa bằng chứng dương rằng nó sẽ fail (không có đường hợp pháp; dữ liệu đã bị gỡ; nhãn cần chuyên gia mà không ai cam kết; câu hỏi không viết được thành một câu) | → `CHAN` |
+| `THAT_BAI` | Đã thử và fail, **hoặc** hồ sơ chứa bằng chứng dương rằng nó sẽ fail (không có đường hợp pháp; dữ liệu đã bị gỡ; nhãn cần chuyên gia mà không ai cam kết; câu hỏi không viết được thành một câu) | → `CHAN`; riêng `B8` → `PHAI_SIET_LAI`: đổi góc thành một câu hỏi khác rồi chấm lại |
 
 Phân biệt hai cái sau là toàn bộ giá trị của mục này. `CHUA_THU` nghĩa là "đi thử đi". `THAT_BAI` nghĩa là "đừng tốn 5 ngày". Gộp chúng lại là tự bỏ cả danh sách.
 
@@ -221,7 +221,7 @@ Với lượt chấm hồ sơ (không chạy spike), trạng thái mặc định
 | **B7** | **Vấn đề có thật** | Nói chuyện 30 phút với một người đang sống với vấn đề đó — không phải người quan tâm về mặt học thuật, mà người sẽ dùng kết quả | 1 tuần | Tên người, ngày, và **một câu họ nói mà bạn không tự nghĩ ra được**. Nếu cả 30 phút không có câu nào như vậy thì bạn đang giải một vấn đề tự tưởng tượng. Miễn khi `impact.s ≤ 3`, thay bằng: nêu tên **một** công trình cụ thể mà kết quả của bạn sẽ đổi cách đọc nó. |
 | **B8** | **Chưa có ai làm đúng cái này** | Tra công trình gần nhất — xem thủ tục ở 5b | 1 ngày | Hai công trình gần nhất, trích dẫn đủ để tra lại, cộng **một câu** nói bạn khác chúng ở đâu. "Chưa tìm thấy ai làm" không phải hiện vật; "đã tra 3 truy vấn này, đọc 10 abstract, gần nhất là hai bài này" mới là. |
 
-**Blocker nào ở `THAT_BAI` → `CHAN`.** `CHUA_THU` thì không. Trong cả hai ca vẫn phải xuất phần đề xuất sửa: blocker nào chặn hoặc chưa thử, cần gì để mở, và có phiên bản thu hẹp nào không cần mở nó.
+**Blocker nào ở `THAT_BAI` → `CHAN`, trừ `B8`** (mục 5b). `CHUA_THU` thì không. Trong cả hai ca vẫn phải xuất phần đề xuất sửa: blocker nào chặn hoặc chưa thử, cần gì để mở, và có phiên bản thu hẹp nào không cần mở nó.
 
 Lưu ý về `B1` và `B2`: với các đề tài `risk: cao`, spike ngày 1 thường **không phải viết code** mà là đọc điều khoản hoặc xác nhận đường dữ liệu. Đó là thiết kế đúng, không phải thiếu sót.
 
@@ -439,9 +439,9 @@ Logic giống hệt `CHUA_THU` ≠ `THAT_BAI` ở mục 3a: chưa biết không 
 |---|---|---|
 | `DI_DUOC` | Không blocker nào `THAT_BAI` · sáu trục ràng buộc đều `ĐI ĐƯỢC` · `B7` và `B8` đều `VUOT` · `V2` ≥ `DUOC` | Vào shortlist, chạy spike 5 ngày |
 | `DI_DUOC_CO_DIEU_KIEN` | Không blocker nào `THAT_BAI` · nhiều nhất **hai** trục `CĂNG` **có căn cứ** (xem 6a), mỗi trục có đường xoay ghi rõ · `V2` ≥ `DUOC` | Vào shortlist nhưng sửa các trường đã nêu trước khi chạy spike |
-| `PHAI_SIET_LAI` | Không blocker nào `THAT_BAI` · và một trong: từ **ba** trục `CĂNG` có căn cứ trở lên · `R5 = CHẶN` (đo sai nhưng lõi câu hỏi còn dùng được) · `V2 = YEU` · trường yêu cầu đóng góp mới mà `V2` chỉ ở `DUOC` | Có lõi. Viết lại `q`, `d.method`, đổi góc để tránh công trình đã có, hoặc thu hẹp phạm vi, rồi chấm lại |
+| `PHAI_SIET_LAI` | Không blocker nào `THAT_BAI`, trừ `B8` · và một trong: từ **ba** trục `CĂNG` có căn cứ trở lên · `R5 = CHẶN` (đo sai nhưng lõi câu hỏi còn dùng được) · `V2 = YEU` · trường yêu cầu đóng góp mới mà `V2` chỉ ở `DUOC` | Có lõi. Viết lại `q`, `d.method`, đổi góc để tránh công trình đã có, hoặc thu hẹp phạm vi, rồi chấm lại |
 | `QUA_NHO` | Đạt phép thử sàn ở mục 5d (≥2 trong 4 dấu hiệu) — kể cả khi mọi trục khác đều xanh | Không phải đề tài. Ghi `gop_vao: "#N"`, hoặc xuất trục thực nghiệm thứ hai để nâng nó lên |
-| `CHAN` | Ít nhất một blocker ở `THAT_BAI` · hoặc một trục trong `R1`/`R2`/`R3`/`R4`/`R6` ở `CHẶN` | Không chạy spike. Ghi rõ chặn ở đâu và cần gì để mở |
+| `CHAN` | Ít nhất một blocker khác `B8` ở `THAT_BAI` · hoặc một trục trong `R1`/`R2`/`R3`/`R4`/`R6` ở `CHẶN` | Không chạy spike. Ghi rõ chặn ở đâu và cần gì để mở |
 | `THIEU_THONG_TIN` | Theo bảng ở mục 1a — `src` chưa truy được, `data` không nêu được nguồn nào, hoặc `IMPACT[id]` là fallback | Hỏi lại đúng những trường đó. **Không tự điền giả định để chấm** |
 
 Sáu quy tắc bắt buộc:
@@ -629,7 +629,8 @@ BỘ TIÊU CHÍ được cung cấp. Không chấm theo cảm tính, không ch�
 QUY TẮC BẮT BUỘC
 
 1. Chạy tầng BLOCKER (mục 3) TRƯỚC, và gán một trong BA trạng thái: VUOT / CHUA_THU /
-   THAT_BAI (mục 3a). Chỉ THAT_BAI → verdict CHAN. CHUA_THU là trạng thái bình thường của
+   THAT_BAI (mục 3a). Chỉ THAT_BAI → verdict CHAN; riêng B8 THAT_BAI →
+   PHAI_SIET_LAI: đổi góc thành một câu hỏi khác. CHUA_THU là trạng thái bình thường của
    lượt chấm hồ sơ và đi vào viec_cua_spike — KHÔNG được biến nó thành CHAN. Nếu bạn thấy
    gần như mọi đề tài ra CHAN, bạn đang vi phạm đúng quy tắc này.
 

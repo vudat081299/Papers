@@ -15,7 +15,8 @@ Quyết định: [DECISIONS.md](DECISIONS.md).
 ## Luật
 
 1. Chấm theo `thesis-topic-rubric.md` trước khi thêm đề tài (THESIS-001), lần lượt:
-   - `B1`–`B8`, điều kiện chặn: trượt một cái là loại; chưa thử thì chưa phải trượt.
+   - `B1`–`B8`, điều kiện chặn: trượt một cái trong `B1`–`B7` là loại; chưa thử thì chưa phải trượt.
+     Trượt `B8` (đã có người làm y hệt) thì không loại: đổi góc thành một câu hỏi khác rồi chấm lại.
    - `R1`–`R6`, ràng buộc (dữ liệu, nền phải học, thời gian, người đỡ, cách đo, kết quả âm): lấy mức xấu nhất, không cộng điểm.
    - `V1`–`V3`, giá trị: tác động, đóng góp, tận dụng nền sẵn có.
    - `QUA_NHO`: đề tài có quá nhỏ cho một luận văn không.
