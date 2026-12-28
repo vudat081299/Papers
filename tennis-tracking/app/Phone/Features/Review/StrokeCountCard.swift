@@ -26,7 +26,7 @@ struct StrokeCountCard: View {
                         .buttonStyle(.plain)
                     }
                 }
-                MoreText(notes(tally), title: "Cách gọi loại cú").padding(.vertical, -Space.s)
+                MoreText(notes(tally), title: "Cách gọi loại cú")
             }
         }
     }

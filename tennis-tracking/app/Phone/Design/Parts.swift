@@ -100,6 +100,7 @@ struct MoreText: View {
             }
         }
         .buttonStyle(.text)
+        .tightTouch()
         .sheet(isPresented: $isOpen) {
             NavigationStack {
                 ScrollView {
@@ -154,7 +155,19 @@ extension EmptyState where Actions == EmptyView {
     init(_ title: String, text: String) { self.init(title, text: text) { EmptyView() } }
 }
 
+private struct TightTouch: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        // Very large text fills the 44 points by itself.
+        content.padding(.vertical, typeSize.isAccessibilitySize ? 0 : -Space.m)
+    }
+}
+
 extension View {
+    /// For a line of text that can be tapped: it keeps its 44 points to tap and takes only the room of the text.
+    func tightTouch() -> some View { modifier(TightTouch()) }
+
     /// Shows a one-button alert while `message` holds text.
     func errorAlert(_ title: String, message: Binding<String?>) -> some View {
         alert(title, isPresented: Binding(get: { message.wrappedValue != nil }, set: { if !$0 { message.wrappedValue = nil } })) {

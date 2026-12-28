@@ -49,11 +49,11 @@ struct RateBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text(detail).font(.subheadline).foregroundStyle(Palette.faint)
-                Spacer(minLength: Space.s)
-                Text(Format.percent(share)).font(.title.bold().monospacedDigit())
+            SideBySide {
+                // One text, so that large letters flow on to the next line instead of standing in two narrow columns.
+                Text(title).font(.subheadline.weight(.semibold)) + Text("  " + detail).font(.subheadline).foregroundStyle(Palette.faint)
+            } trailing: {
+                Text(Format.percent(share)).font(.title.bold().monospacedDigit()).fixedSize()
             }
             GeometryReader { proxy in
                 RoundedRectangle(cornerRadius: Radius.bar, style: .continuous)
@@ -79,7 +79,7 @@ struct GoalBar: View {
             HStack {
                 Text(title)
                 Spacer(minLength: Space.s)
-                Text("\(done)/\(goal)").monospacedDigit()
+                Text("\(done)/\(goal)").monospacedDigit().fixedSize()
             }
             .font(.footnote).foregroundStyle(Palette.faint)
             ProgressView(value: Double(min(done, goal)), total: Double(max(1, goal))).tint(Palette.accent)

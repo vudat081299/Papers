@@ -28,16 +28,8 @@ final class TrialModel {
 
     func load() async {
         guard let trial else { return }
-        progress = await Self.compute(trial, app.repository)
+        progress = await TrialProgress.load(trial, from: app.repository)
     }
 
     func delete() async { await app.deleteTrial(trialID) }
-
-    nonisolated private static func compute(_ trial: Trial, _ repository: SessionRepository) async -> TrialProgress {
-        var bundles: [SessionBundle] = []
-        for id in Set(trial.runs.map(\.sessionID)) {
-            if let bundle = try? await repository.bundle(id) { bundles.append(bundle) }
-        }
-        return TrialProgress.make(trial, bundles: bundles)
-    }
 }

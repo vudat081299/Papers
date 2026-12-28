@@ -43,6 +43,19 @@ struct TrialProgress: Equatable, Sendable {
     /// Together with `report`.
     var shares: TrialShares?
 
+    static func load(_ trial: Trial, from repository: SessionRepository) async -> TrialProgress {
+        var bundles: [SessionBundle] = []
+        for id in Set(trial.runs.map(\.sessionID)) {
+            if let bundle = try? await repository.bundle(id) { bundles.append(bundle) }
+        }
+        return make(trial, bundles: bundles)
+    }
+
+    /// `nil` before the end.
+    func answer(for trial: Trial) -> TrialAnswer? {
+        report.map { TrialAnswer($0, unverified: unverifiedSessions, change: trial.change, shares: shares) }
+    }
+
     static func make(_ trial: Trial, bundles: [SessionBundle]) -> TrialProgress {
         make(trial, sessions: bundles.filter { bundle in bundle.blocks.contains { $0.trialID == trial.id } }.map { PlayedSession($0) })
     }

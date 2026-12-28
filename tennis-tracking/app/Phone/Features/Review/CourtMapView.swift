@@ -43,7 +43,7 @@ struct CourtMapView: View {
             .contentShape(Rectangle())
         }
         .accessibilityLabel("Loại cú trên bản đồ: \(kind?.title ?? "Mọi loại")")
-        .tightInHeader()
+        .tightTouch()
     }
 
     private var nothing: some View {
@@ -83,7 +83,7 @@ struct CourtMapView: View {
     }
 
     private func caption(_ map: CourtMap) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Text(map.zones).font(.subheadline.weight(.semibold))
             SideBySide {
                 if map.isDensity { DensityLegend(largest: map.largest) } else {
@@ -92,7 +92,6 @@ struct CourtMapView: View {
             } trailing: {
                 MoreText(Self.reading, title: "Cách đọc")
             }
-            .padding(.bottom, -Space.s)
             if model.bundle?.sync?.status == .unverified {
                 Label("Buổi này chưa kiểm được giờ giữa Watch và video.", systemImage: Severity.warning.symbol)
                     .font(.footnote).foregroundStyle(Palette.warning)

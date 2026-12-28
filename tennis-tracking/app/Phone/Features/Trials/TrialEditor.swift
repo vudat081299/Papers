@@ -14,7 +14,7 @@ struct TrialEditor: View {
             VStack(spacing: Space.l) {
                 ChangePicker(change: $draft.change)
                 if draft.change == .technique {
-                    Notice(.warning, title: "Tập 3–4 tuần cho quen rồi mới thử",
+                    Notice(.warning, title: "Tập 3 đến 4 tuần cho quen rồi mới thử",
                            text: "Kỹ thuật mới thường làm bạn đánh kém đi lúc đầu, thử ngay thì dễ bị chấm oan. Tạo sẵn rồi để đó cũng được.")
                 }
                 TrialPlanCard(draft: $draft)

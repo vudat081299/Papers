@@ -15,8 +15,6 @@ struct WeeklyLoadCard: View {
             } trailing: {
                 MoreText(["Đếm mọi loại cú, chỉ trong những buổi có đeo Watch.",
                           "Mỗi cột là bảy ngày, đếm ngược từ hôm nay, không theo tuần của lịch."])
-                    // The taller tap area must not push the title down.
-                    .padding(.vertical, -Space.m)
             }
         }
     }

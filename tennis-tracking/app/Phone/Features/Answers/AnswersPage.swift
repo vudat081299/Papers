@@ -5,6 +5,8 @@ import TennisCore
 struct AnswersPage: View {
     let results: AnswersModel.Results
     let trials: [Trial]
+    /// Of the trials that are over.
+    var outcomes: [String: TrialAnswer] = [:]
     var onFilm: (() -> Void)?
     let onRecord: (SessionStrokes) -> Void
 
@@ -12,9 +14,10 @@ struct AnswersPage: View {
         ScrollView {
             VStack(spacing: Space.l) {
                 if results.strokes == 0 { empty } else { answers }
-                TrialListCard(trials: trials)
+                TrialListCard(trials: trials, outcomes: outcomes)
             }
-            .padding(Space.l)
+            // The large title brings its own room.
+            .padding([.horizontal, .bottom], Space.l)
         }
     }
 

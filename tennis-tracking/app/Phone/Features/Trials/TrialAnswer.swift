@@ -7,6 +7,8 @@ struct TrialAnswer: Answer, Equatable {
 
     let question = "Cách mới có đưa bóng vào sân nhiều hơn không?"
     let state: AnswerState
+    /// The new way did better, and not by chance.
+    let isGood: Bool
     let headline: String
     let symbol: String?
     let rates: [AnswerRate]
@@ -16,6 +18,7 @@ struct TrialAnswer: Answer, Equatable {
     let detail: String
 
     init(_ report: TrialReport, unverified: Int, change: Trial.Change? = nil, shares: TrialShares? = nil) {
+        isGood = report.verdict == .works
         let size = "\(report.newBlocks) lượt cách mới, \(report.oldBlocks) lượt cách cũ, \(report.newStrokes + report.oldStrokes) cú."
             + SessionRows.unverifiedNote(unverified)
         guard let diff = report.diff, let p = report.p, report.verdict != .notEnough else {
