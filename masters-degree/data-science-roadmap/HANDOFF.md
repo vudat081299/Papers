@@ -8,7 +8,10 @@ Không có.
 
 ## CHƯA LÀM
 
-Không có.
+### Chuyển nội dung chữ từ HTML ra `data/` (DS-004)
+
+Còn trong `data-science-roadmap.html`: 84 bài, 28 ngăn phải, 29 popup (`<template>`), và các khối `TREE`, `PAYOFF`,
+`WEEKS`, `DAYS`, `ACCEPT`, `COMPS`, `PORTFOLIO`… trong script.
 
 ## NỢ
 

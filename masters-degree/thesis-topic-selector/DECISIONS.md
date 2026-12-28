@@ -8,8 +8,8 @@
 ## THESIS-001 · Chấm theo rubric trước khi thêm đề tài
 31/07/2026 · `masters-degree/thesis-topic-selector/thesis-topic-selector.html`, `masters-degree/thesis-topic-selector/thesis-topic-rubric.md`
 
-Mỗi đề tài mới phải chấm theo `thesis-topic-rubric.md` trước khi vào danh sách, kể cả chạy `B8`. Vì: một
-blocker trượt là loại, nên chấm sau là muộn.
+Mỗi đề tài mới phải chấm theo `thesis-topic-rubric.md` trước khi vào danh sách, kể cả chạy `B8`. Vì: trượt
+`B1`–`B7` là loại, trượt `B8` là phải đổi câu hỏi, nên chấm sau là muộn.
 
 ## THESIS-002 · Ưu tiên đề tài có dữ liệu dễ lấy
 31/07/2026 · `masters-degree/thesis-topic-selector/thesis-topic-selector.html`

@@ -20,7 +20,7 @@
       "layer": "khung",
       "tpl": [1],
       "q": "Trang này, mẫu trong Step Planner và starter dùng thế nào?",
-      "in_html": "Tài liệu nhóm (bản chép <a href=\"https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker\"><code>project/premier-league-tracker/</code></a>), mẫu “Giám sát Premier League 2000–2026” (<code>epl-performance-monitoring</code>) của Step Planner, thư mục <a href=\"https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/starter\"><code>starter/</code></a>.",
+      "in_html": "Tài liệu nhóm, mẫu “Giám sát Premier League 2000–2026” (<code>epl-performance-monitoring</code>) của Step Planner, thư mục <a href=\"https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/starter\"><code>starter/</code></a>.",
       "out_html": "Máy có Docker, Python 3.13, git; starter chạy xong trên máy bạn và ra đúng bảng <a href=\"#so-phai-ra\">Số phải ra</a>; một dự án trong Step Planner tạo từ mẫu <code>epl-performance-monitoring</code>.",
       "learn": [
         {
@@ -82,7 +82,7 @@
       "layer": "khung",
       "tpl": [2],
       "q": "Đồ án trả lời câu hỏi tổng nào, qua bốn câu hỏi nghiệp vụ nào, và không trả lời điều gì?",
-      "in_html": "<code>EPL Part 1 Problem Statement.md</code> trong <a href=\"https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker\">bản chép tài liệu nhóm</a>.",
+      "in_html": "<code>EPL Part 1 Problem Statement.md</code> trong tài liệu nhóm.",
       "out_html": "<code>docs/questions.md</code> (câu hỏi tổng, bốn BQ nguyên văn), <code>docs/scope.md</code> (mùa, sản phẩm nộp, việc không làm).",
       "learn": [
         {
@@ -253,7 +253,7 @@
       "layer": "nen",
       "tpl": [4],
       "q": "Dữ liệu nằm ở đâu, ai được đọc ghi, cái gì chạy cái gì, và dựng cả hệ bằng một lệnh thế nào?",
-      "in_html": "<code>docs/03-architecture/architecture.md</code> trong <a href=\"https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker\">bản chép tài liệu nhóm</a>.",
+      "in_html": "<code>docs/03-architecture/architecture.md</code> trong tài liệu nhóm.",
       "out_html": "<code>infra/docker-compose.yml</code>, <code>infra/.env.example</code>, <code>infra/polaris/bootstrap.py</code>, <code>infra/smoke.py</code>, <code>Makefile</code> (<code>make up</code>, <code>make smoke</code>), ADR chọn stack, phiên bản ghim.",
       "learn": [
         {

@@ -57,7 +57,7 @@ Luật:
 1. HTML không phụ thuộc `tools/` hay `docs/`: xoá hai thư mục đó thì trang vẫn chạy.
 2. Đừng sửa tay `TOC.md` hay `roadmap.html`.
 3. Mỗi nội dung chỉ có một nguồn; cần bản tra cứu thì sinh ra.
-4. Bài học viết trong HTML; đừng tự tách ra file khác (DS-004).
+4. Mọi nội dung chữ phải ra `data/` (DS-004). Bài học đang chờ chuyển (`HANDOFF.md`); tới lúc đó vẫn sửa bài trong HTML.
 5. Loại nội dung mới, như quiz, đặt ở `data/`. File ấy tải hỏng thì trang vẫn phải chạy.
 6. `LEARNING-LOG.md` là dữ liệu riêng ở máy, không phải nội dung trang (§13).
 
