@@ -10,14 +10,6 @@ struct RecordPrompt: View {
     var isMain = true
     let start: (OutcomeWalkView.Purpose) -> Void
 
-    init?(_ model: ReviewModel, isMain: Bool = true, start: @escaping (OutcomeWalkView.Purpose) -> Void) {
-        forehands = model.bundle?.hasClips == true ? OutcomeQueue.forehands(model.rows).count : 0
-        marked = model.items.filter { $0.isMarked && $0.outcome == nil }.count
-        self.isMain = isMain
-        self.start = start
-        if forehands == 0, marked == 0 { return nil }
-    }
-
     var body: some View {
         HStack(spacing: Space.s) {
             if forehands > 0 {
@@ -54,5 +46,15 @@ struct RecordPrompt: View {
         .buttonStyle(.secondary)
         .fixedSize(horizontal: true, vertical: false)
         .accessibilityLabel("Ghi kết quả \(marked) cú đã đánh dấu")
+    }
+}
+
+extension RecordPrompt {
+    /// `nil` when nothing is left to record.
+    init?(_ model: ReviewModel, isMain: Bool = true, start: @escaping (OutcomeWalkView.Purpose) -> Void) {
+        let forehands = model.bundle?.hasClips == true ? OutcomeQueue.forehands(model.rows).count : 0
+        let marked = model.items.filter { $0.isMarked && $0.outcome == nil }.count
+        guard forehands + marked > 0 else { return nil }
+        self.init(forehands: forehands, marked: marked, isMain: isMain, start: start)
     }
 }

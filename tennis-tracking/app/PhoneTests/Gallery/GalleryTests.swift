@@ -49,6 +49,7 @@ final class GalleryTests: XCTestCase {
             .environment(data.app)
             .environment(\.locale, Format.vietnamese)
             .environment(\.dynamicTypeSize, look.textSize)
+            .tint(Palette.accent)
         window.rootViewController = UIHostingController(rootView: screen)
         window.isHidden = false
         defer { window.isHidden = true }

@@ -9,9 +9,9 @@ struct StrokeCountCard: View {
     var body: some View {
         let tally = SessionSummary.counts(model.rows)
         Card {
-            HStack(alignment: .lastTextBaseline) {
+            SideBySide(alignment: .lastTextBaseline) {
                 BigNumber(value: "\(model.items.count)", unit: "cú")
-                Spacer(minLength: Space.m)
+            } trailing: {
                 Text(facts).font(.subheadline).foregroundStyle(Palette.faint).multilineTextAlignment(.trailing)
             }
             if !tally.isEmpty {
@@ -26,7 +26,7 @@ struct StrokeCountCard: View {
                         .buttonStyle(.plain)
                     }
                 }
-                MoreText(notes(tally), title: "Cách gọi loại cú")
+                MoreText(notes(tally), title: "Cách gọi loại cú").padding(.vertical, -Space.s)
             }
         }
     }

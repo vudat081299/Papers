@@ -16,7 +16,7 @@ struct ClapRhythm: View {
                     pattern(time: context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: cycle))
                 }
             }
-            Text("Vỗ hai cái liền, đợi khoảng một giây, rồi vỗ cái thứ ba. Đứng cách iPhone dưới 2 m.")
+            Text("Vỗ hai cái liền, đợi khoảng một giây, rồi vỗ cái thứ ba. Đứng cách iPhone dưới 2\u{00A0}m.")
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -26,11 +26,11 @@ struct ClapRhythm: View {
 
     private func pattern(time: Double?) -> some View {
         ZStack(alignment: .leading) {
-            Capsule().fill(.quaternary).frame(width: 76, height: 3)
+            Capsule().fill(Palette.sunken).frame(width: 76, height: 3)
             ForEach(beats, id: \.self) { beat in
                 let isOn = time.map { $0 >= beat && $0 < beat + 0.2 } ?? false
                 Circle()
-                    .fill(isOn ? Color.yellow : Color.accentColor)
+                    .fill(isOn ? Palette.ball : Palette.accent)
                     .frame(width: 16, height: 16)
                     .scaleEffect(isOn ? 1.35 : 1)
                     .offset(x: beat / 1.75 * 60)

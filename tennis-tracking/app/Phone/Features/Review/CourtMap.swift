@@ -14,9 +14,36 @@ struct CourtMap: Equatable, Sendable {
         func hash(into hasher: inout Hasher) { hasher.combine(id) }
     }
 
-    /// Metres from the left doubles line.
-    static let across: ClosedRange<Double> = -2...13
-    private static let margin = 0.4
+    /// How much of the court the drawing needs. A session played from the baseline gets a closer look than one with strokes at the net.
+    struct Window: Equatable, Sendable {
+        /// Metres shown behind the baseline, in front of it, and beside each doubles line.
+        let behind: Double
+        let ahead: Double
+        let beside: Double
+        let showsNet: Bool
+
+        static let serviceLine = 5.485
+
+        init(_ places: [Point2]) {
+            let deepest: Double = places.map(\.x).min() ?? 0
+            let nearest: Double = places.map(\.x).max() ?? 0
+            let isInside = places.allSatisfy { (0...Court.width).contains($0.y) }
+            showsNet = places.isEmpty || nearest >= Self.serviceLine
+            behind = deepest < -5 ? 6 : 5
+            ahead = showsNet ? Court.length / 2 + 1 : Self.serviceLine + 1.5
+            // The half court is tall already: without its sides it would fill the whole screen.
+            beside = isInside && !showsNet ? 0.5 : 2
+        }
+
+        /// A player outside the drawing is pinned to its edge, never dropped.
+        func inside(_ place: Point2) -> Point2 {
+            let margin = 0.4
+            let x: Double = min(max(place.x, margin - behind), min(ahead, Court.length / 2) - margin)
+            let y: Double = min(max(place.y, margin - beside), Court.width + beside - margin)
+            return Point2(x: x, y: y)
+        }
+    }
+
     /// A finger is wider than a square metre of the drawing.
     private static let reach = 1.6
 
@@ -24,34 +51,25 @@ struct CourtMap: Equatable, Sendable {
     /// From the net back, left to right.
     let spots: [Spot]
     let withoutPlace: [StrokeItem]
-    /// Metres shown behind the baseline.
-    let behind: Double
+    let window: Window
 
     init(_ items: [StrokeItem]) {
         let placed = items.filter { $0.place != nil }
         withoutPlace = items.filter { $0.place == nil }
-        let farthest: Double = placed.compactMap { $0.place?.x }.min() ?? 0
-        let behind: Double = farthest < -5 ? 6 : 5
-        self.behind = behind
+        let window = Window(placed.compactMap(\.place))
+        self.window = window
         isDensity = placed.count >= TennisConfig.positionMinStrokes
-        let found = isDensity ? Self.squares(placed, behind: behind) : Self.single(placed, behind: behind)
+        let found = isDensity ? Self.squares(placed, in: window) : Self.single(placed, in: window)
         spots = found.sorted { ($1.centre.x, $0.centre.y) < ($0.centre.x, $1.centre.y) }
     }
 
-    private static func single(_ placed: [StrokeItem], behind: Double) -> [Spot] {
-        placed.compactMap { item in item.place.map { Spot(id: item.id, centre: inside($0, behind), strokes: [item]) } }
+    private static func single(_ placed: [StrokeItem], in window: Window) -> [Spot] {
+        placed.compactMap { item in item.place.map { Spot(id: item.id, centre: window.inside($0), strokes: [item]) } }
     }
 
-    private static func squares(_ placed: [StrokeItem], behind: Double) -> [Spot] {
-        let groups = Dictionary(grouping: placed) { HeatMap.Cell(containing: inside($0.place!, behind)) }
+    private static func squares(_ placed: [StrokeItem], in window: Window) -> [Spot] {
+        let groups = Dictionary(grouping: placed) { HeatMap.Cell(containing: window.inside($0.place!)) }
         return groups.map { cell, strokes in Spot(id: "\(cell.x)/\(cell.y)", centre: cell.centre, strokes: strokes) }
-    }
-
-    /// A player outside the drawing is pinned to its edge, never dropped.
-    private static func inside(_ place: Point2, _ behind: Double) -> Point2 {
-        let x: Double = min(max(place.x, margin - behind), Court.length / 2 - margin)
-        let y: Double = min(max(place.y, across.lowerBound + margin), across.upperBound - margin)
-        return Point2(x: x, y: y)
     }
 
     var strokes: [StrokeItem] { spots.flatMap(\.strokes) }

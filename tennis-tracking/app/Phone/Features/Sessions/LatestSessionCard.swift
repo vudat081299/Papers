@@ -22,8 +22,12 @@ struct LatestSessionCard: View {
     }
 
     private var overview: some View {
-        VStack(alignment: .leading, spacing: Space.l) {
-            HStack(alignment: .top, spacing: Space.l) {
+        VStack(alignment: .leading, spacing: Space.m) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Buổi gần nhất").font(.subheadline).foregroundStyle(Palette.faint)
+                Text(card.title(showsTime: showsTime)).font(.title3.bold())
+            }
+            HStack(alignment: .center, spacing: Space.l) {
                 words
                 Spacer(minLength: 0)
                 court
@@ -34,10 +38,8 @@ struct LatestSessionCard: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text("Buổi gần nhất").font(.subheadline).foregroundStyle(Palette.faint)
-            Text(card.title(showsTime: showsTime)).font(.title3.bold())
-            if let facts = card.facts { Text(facts).font(.subheadline).foregroundStyle(Palette.faint) }
             if let count = card.strokeCount { BigNumber(value: "\(count)", unit: "cú") }
+            if let facts = card.facts { Text(facts).font(.subheadline).foregroundStyle(Palette.faint) }
             if let status = SessionStatus(state) { StatusPill(status).padding(.top, Space.xs) }
         }
     }

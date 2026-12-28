@@ -18,7 +18,7 @@ struct ComparisonCard: View {
             if let comparisons { content(comparisons) } else { ProgressView().frame(maxWidth: .infinity) }
         } trailing: {
             if let comparisons, comparisons.contains(where: { !$0.earlier.isEmpty }) {
-                MoreText(reading(comparisons), title: "Cách so").padding(.vertical, -Space.m)
+                MoreText(reading(comparisons), title: "Cách so").tightInHeader()
             }
         }
         .task(id: Basis(rows: model.rows, drill: model.bundle?.info.drill)) {
@@ -40,7 +40,7 @@ struct ComparisonCard: View {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text(comparison.metric.title).font(.subheadline.weight(.semibold))
                         note(comparison.headline)
-                        ComparisonChart(comparison: comparison).padding(.top, Space.xs)
+                        ComparisonChart(comparison: comparison)
                     }
                 }
             }

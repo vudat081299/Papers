@@ -19,11 +19,13 @@ struct StrokeCourt: View {
     }
 
     private func paintMarks(_ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {
-        let side: CGFloat = max(5, frame.metre(in: size) * 0.55)
-        for spot in map.spots {
-            guard let kind = spot.strokes.first?.kind else { continue }
-            // A star has less body than the other shapes.
-            context.draw(kind, at: frame.place(spot.centre, in: size), side: kind == .overhead ? side * 1.3 : side)
+        let crowding: CGFloat = map.spots.count > 15 ? 0.42 : 0.5
+        let side: CGFloat = min(13, max(5, frame.metre(in: size) * crowding))
+        // The shapes with the least body last, so that no neighbour hides them.
+        for kind in [StrokeKind.backhand, .forehand, .forehandVolley, .unknown, .overhead, .backhandVolley] {
+            for spot in map.spots where spot.strokes.first?.kind == kind {
+                context.draw(kind, at: frame.place(spot.centre, in: size), side: kind == .overhead ? side * 1.3 : side)
+            }
         }
     }
 
@@ -47,11 +49,15 @@ struct StrokeCourt: View {
         return Path(roundedRect: box, cornerRadius: metre * 0.2)
     }
 
+    /// Says which way the net is; the small court of the list has no room for it.
     private func paintNetName(_ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {
         let metre = frame.metre(in: size)
         guard metre > 15 else { return }
-        let name = Text("Lưới").font(.system(size: 11)).foregroundStyle(.white.opacity(0.7))
-        context.draw(name, at: CGPoint(x: size.width / 2, y: metre * 0.45))
+        let name = Text(map.window.showsNet ? "Lưới" : "↑ Lưới").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+        guard !map.window.showsNet else { return context.draw(name, at: CGPoint(x: size.width / 2, y: metre * 0.45)) }
+        let box = CGRect(x: size.width / 2 - 28, y: 6, width: 56, height: 20)
+        context.fill(Path(roundedRect: box, cornerRadius: 10), with: .color(Palette.courtOutside))
+        context.draw(name, at: CGPoint(x: box.midX, y: box.midY))
     }
 }
 
@@ -59,5 +65,5 @@ extension CourtMap {
     static let faintest = 0.18
     static let brightest = 0.95
 
-    var frame: CourtFrame { CourtFrame(depth: -behind...(Court.length / 2 + 1), across: Self.across) }
+    var frame: CourtFrame { CourtFrame(depth: -window.behind...window.ahead, across: -window.beside...(Court.width + window.beside)) }
 }
