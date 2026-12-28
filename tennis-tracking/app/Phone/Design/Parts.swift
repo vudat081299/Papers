@@ -18,10 +18,11 @@ struct CountCell<Mark: View>: View {
     let title: String
     let count: Int
     @ViewBuilder let mark: Mark
+    @ScaledMetric(relativeTo: .body) private var markWidth: CGFloat = 18
 
     var body: some View {
         HStack(spacing: Space.s) {
-            mark.frame(width: 18)
+            mark.frame(width: markWidth)
             Text(title).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: Space.xs)
             Text("\(count)").font(.headline.monospacedDigit())
