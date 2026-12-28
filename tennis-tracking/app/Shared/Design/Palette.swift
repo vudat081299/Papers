@@ -76,6 +76,8 @@ extension Palette {
     static let jadeMid = Color(light: 0x5BA184, dark: 0x30A078)
     /// Balls in.
     static let jade = Color(light: 0x17805F, dark: 0x50D9A8)
+    /// Words on `jade` and `coral`.
+    static let onFill = Color(light: 0xFFFFFF, dark: 0x07150F)
     /// Misses.
     static let coral = Color(light: 0xD4512F, dark: 0xFF8A6B)
     static let coralSoft = Color(light: 0xF0B7A5, dark: 0x8F5643)

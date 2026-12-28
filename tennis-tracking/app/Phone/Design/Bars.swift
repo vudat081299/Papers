@@ -87,10 +87,10 @@ struct SplitBar: View {
     }
 
     private func count(_ part: Part) -> some View {
-        Text("\(part.count)").font(.system(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+        Text("\(part.count)").font(.system(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(part.swatch.pattern == .plain ? Palette.onFill : Palette.ink)
             .padding(.horizontal, Space.xs)
             // Stripes run through the number otherwise.
-            .background(part.swatch.pattern == .stripes ? Palette.surface.opacity(0.85) : .clear, in: Capsule())
+            .background(part.swatch.pattern == .stripes ? Palette.background.opacity(0.9) : .clear, in: Capsule())
     }
 
     static func kinds(_ tally: [StrokeKind: Int], height: CGFloat = 14) -> SplitBar {

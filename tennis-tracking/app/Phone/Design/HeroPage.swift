@@ -148,13 +148,14 @@ struct RingNumber: View {
 
     var body: some View {
         VStack(spacing: Space.xs) {
-            Text(value).font(.system(size: size, weight: .bold)).monospacedDigit().tracking(-3).contentTransition(.numericText())
+            Text(value).font(.system(size: size, weight: .bold)).tracking(-3).contentTransition(.numericText())
                 .lineLimit(1).minimumScaleFactor(0.4)
             Text(caption).font(.headline.weight(.medium)).foregroundStyle(Palette.onNightFaint).multilineTextAlignment(.center)
                 .lineLimit(2).minimumScaleFactor(0.6)
         }
         .foregroundStyle(Palette.onNight)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // The ring does not grow with the text.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .combine)
     }
 }
