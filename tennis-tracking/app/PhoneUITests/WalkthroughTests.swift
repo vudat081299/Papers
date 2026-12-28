@@ -66,7 +66,7 @@ final class WalkthroughTests: XCTestCase {
 
         tap(app.buttons["Các cú"], "the strokes", then: 3)
         shoot("05-strokes")
-        let stroke = app.cells.matching(NSPredicate(format: "label CONTAINS 'tay'")).firstMatch
+        let stroke = app.cells.matching(NSPredicate(format: "label CONTAINS ', lúc '")).firstMatch
         if tap(stroke.exists ? stroke : app.cells.firstMatch, "a stroke in the list", then: 5) {
             shoot("06-stroke")
             app.swipeUp()

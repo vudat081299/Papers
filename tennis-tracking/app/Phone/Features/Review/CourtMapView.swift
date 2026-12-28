@@ -95,7 +95,7 @@ struct CourtMapView: View {
             .padding(.bottom, -Space.s)
             if model.bundle?.sync?.status == .unverified {
                 Label("Buổi này chưa kiểm được giờ giữa Watch và video.", systemImage: Severity.warning.symbol)
-                    .labelStyle(.tight).font(.footnote).foregroundStyle(Palette.warning)
+                    .font(.footnote).foregroundStyle(Palette.warning)
             }
         }
     }
