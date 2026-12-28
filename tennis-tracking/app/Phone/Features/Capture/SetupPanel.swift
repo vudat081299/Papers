@@ -1,106 +1,120 @@
 import SwiftUI
-import TennisCore
 
+/// Four steps with their state, and Start. A tap opens a step in place of the list.
 @MainActor
 struct SetupPanel: View {
-    @Bindable var model: CaptureModel
+    let state: SetupState
     @Binding var showsGuide: Bool
-    let onCalibrate: () -> Void
+    let act: (CaptureAction) -> Void
+    @State private var open: SetupStep?
 
-    var body: some View {
-        @Bindable var settings = model.app.settings
-        VStack(spacing: 12) {
-            if case .warn(let text) = model.monitor.verdict { Notice(level: .warning, text: text) }
-            if case .pause(let reason) = model.monitor.verdict { Notice(level: .error, text: "Chưa quay được lúc này: \(reason.reason).") }
-            if case .stop(let text) = model.monitor.verdict { Notice(level: .error, text: "Chưa quay được lúc này: \(text).") }
-
-            Card("1 · Đặt máy") {
-                Text("Đặt sau góc sân phía thuận tay của bạn, cách vạch cuối khoảng 6 m, cao từ đầu người trở lên, chếch vào giữa sân. Dùng chân máy hoặc kẹp gắn hàng rào. Canh vạch sân gần trùng khung vàng.")
-                    .font(.subheadline)
-                Text("Nhiều sân chỉ có khoảng 5,5 m sau vạch cuối. Khi đó kẹp máy lên hàng rào và dùng ống 0,5×: ở 1× máy chỉ thấy khoảng 7 trong 11 m bề ngang sân ở vạch cuối.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                Toggle("Hiện khung sân mẫu", isOn: $showsGuide)
-                Picker("Góc đặt máy", selection: $settings.guideCorner) {
-                    Text("Góc trái").tag(CourtGuide.Corner.left.rawValue)
-                    Text("Góc phải").tag(CourtGuide.Corner.right.rawValue)
-                }
-                .pickerStyle(.segmented)
-                if settings.guideCorner != forehandCorner.rawValue {
-                    Text("Bạn cầm vợt tay \(settings.racketHand.title): góc \(forehandCorner == .right ? "phải" : "trái") là phía thuận tay.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-                if CaptureEngine.Lens.hasUltraWide {
-                    Picker("Ống kính", selection: Binding(get: { model.usesWideLens }, set: { wide in Task { await model.changeLens(wide: wide) } })) {
-                        Text("1×").tag(false)
-                        Text("0,5× (góc rộng)").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .disabled(model.phase != .ready)
-                }
-                Button {
-                    Task { await model.checkFraming() }
-                } label: {
-                    HStack {
-                        Label("Kiểm tra người trong hình", systemImage: "figure.tennis")
-                        if model.isCheckingFraming { Spacer(); ProgressView() }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: Theme.minTouch, alignment: .leading)
-                }
-                .disabled(model.isCheckingFraming || model.phase != .ready)
-                if let framing = model.framing { Notice(level: framing.isGood ? .info : .warning, text: framing.message) }
-            }
-
-            Card("2 · Đánh dấu vạch sân") {
-                if let calibration = model.calibration {
-                    Notice(level: .info, text: "Đã chạm \(calibration.points.count) điểm, lệch trung bình \(Format.number(calibration.rmsM * 100)) cm. Vạch xanh phải trùng vạch thật.")
-                } else {
-                    Text("Chạm vào các giao điểm vạch trên hình để app đổi được điểm ảnh ra mét.").font(.subheadline)
-                }
-                Button(model.calibration == nil ? "Đánh dấu vạch sân" : "Đánh dấu lại vạch sân", systemImage: "viewfinder", action: onCalibrate)
-                    .frame(minHeight: Theme.minTouch)
-                    .disabled(!model.picture.isLandscape || model.phase != .ready)
-                Toggle("Khoá nét", isOn: Binding(get: { model.isLocked }, set: { value in Task { await model.setLocked(value) } }))
-                    .disabled(model.phase != .ready)
-                if model.isLocked {
-                    Text("Mở khoá thì phải đánh dấu lại. Khi bấm Start, app luôn khoá nét. Sáng và màu vẫn tự chỉnh.").font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-
-            Card("3 · Apple Watch") {
-                WatchStatusLabel(link: model.app.link)
-                Text("Bấm Start ở đây thì iPhone mở app trên Watch và bảo Watch ghi. Chờ tới khi hết cảnh báo đỏ rồi hãy chơi. Lần đầu, mở app trên Watch một lần để cho phép.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                if model.watch.healthIsRefused { Notice(level: .warning, text: WatchLauncher.refusedText) }
-                if model.isOnWrongWrist {
-                    Notice(level: .warning, text: HandText.otherWrist + " " + HandText.howToChange)
-                }
-            }
-
-            Card("4 · Buổi này") {
-                TextField("Bài tập, ví dụ: thuận tay chéo sân", text: $settings.lastDrill)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(minHeight: Theme.minTouch)
-                    .submitLabel(.done)
-                Text("Đặt cùng một tên cho các buổi tập cùng bài để so được đầu và cuối buổi.").font(.footnote).foregroundStyle(.secondary)
-                trialPicker
-                Toggle("Mọi người trên sân đã biết và đồng ý bị quay, có cả tiếng", isOn: $model.consentGiven)
-            }
-
-            Card("5 · Vỗ tay sau khi bấm Start") { ClapRhythm() }
-        }
-        .padding(12)
+    /// `open`: the step to begin with.
+    init(state: SetupState, showsGuide: Binding<Bool>, open: SetupStep? = nil, act: @escaping (CaptureAction) -> Void) {
+        self.state = state
+        _showsGuide = showsGuide
+        self.act = act
+        _open = State(initialValue: open)
     }
 
-    private var forehandCorner: CourtGuide.Corner { model.app.settings.racketHand == .right ? .right : .left }
-
-    @ViewBuilder private var trialPicker: some View {
-        let open = model.openTrials
-        if !open.isEmpty {
-            Picker("Phiên thử nghiệm", selection: Binding(get: { model.blocks.current?.trial.id }, set: { id in model.blocks.choose(open.first { $0.id == id }) })) {
-                Text("Không").tag(String?.none)
-                ForEach(open) { Text($0.name).tag(String?.some($0.id)) }
-            }
-            .frame(minHeight: Theme.minTouch)
+    var body: some View {
+        if let open {
+            opened(open)
+        } else {
+            steps
+            start
         }
+    }
+
+    // MARK: The list
+
+    private var steps: some View {
+        ScrollView {
+            VStack(spacing: Space.s) {
+                if case .warn(let text) = state.safety { Notice(.warning, text: text) }
+                ForEach(SetupStep.allCases) { step in
+                    Button { open = step } label: { SetupRow(step: step, readiness: state.readiness(step), summary: state.summary(step)) }
+                        .buttonStyle(.plain)
+                }
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    @ViewBuilder private var start: some View {
+        if let blocker = state.blocker {
+            Button {
+                if case .step(let step) = blocker { open = step }
+            } label: {
+                Text(blocker.text).frame(minHeight: Touch.field)
+            }
+            .buttonStyle(.secondary(Palette.ball))
+            .disabled(!blocker.leadsSomewhere)
+        } else {
+            Button("Start") { act(.start) }.buttonStyle(.field)
+        }
+    }
+
+    // MARK: One step
+
+    @ViewBuilder private func opened(_ step: SetupStep) -> some View {
+        Button { open = nil } label: {
+            HStack(spacing: Space.s) {
+                Image(systemName: "chevron.left").accessibilityHidden(true)
+                Text(step.title)
+                Spacer(minLength: 0)
+            }
+            .font(.headline)
+            .frame(minHeight: Touch.small)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(step.title). Trở lại danh sách")
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.m) {
+                switch step {
+                case .place: PlaceStep(state: state, showsGuide: $showsGuide, act: act)
+                case .lines: LinesStep(state: state, act: act)
+                case .watch: WatchStep(state: state)
+                case .people: PeopleStep(state: state, act: act)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        Button(step == .lines && state.lines == nil ? "Để sau, trên video ở nhà" : "Xong") { open = nil }
+            .buttonStyle(.secondary(Palette.ink))
+    }
+}
+
+private extension SetupState.Blocker {
+    var leadsSomewhere: Bool { if case .step = self { return true } else { return false } }
+}
+
+@MainActor
+private struct SetupRow: View {
+    let step: SetupStep
+    let readiness: Readiness?
+    let summary: String
+
+    var body: some View {
+        HStack(spacing: Space.m) {
+            Image(systemName: readiness.map { Severity($0).symbol } ?? "\(step.rawValue + 1).circle")
+                .font(.title2)
+                .foregroundStyle(readiness.map { Severity($0).ink } ?? Palette.faint)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(step.title).font(.headline)
+                Text(summary).font(.footnote).foregroundStyle(Palette.faint).lineLimit(2)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
+        }
+        .padding(.horizontal, Space.m)
+        .padding(.vertical, Space.s)
+        .frame(maxWidth: .infinity, minHeight: Touch.button)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

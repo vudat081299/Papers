@@ -27,6 +27,18 @@ final class CalibrationModel {
 
     var isReady: Bool { CalibrationSolver.isReady(points, solution: solution) }
 
+    /// `nil` while any four points still fit perfectly, which says nothing.
+    var fit: LinesFit? {
+        guard points.count > TennisConfig.homographyMinPoints, let solution else { return nil }
+        return LinesFit(points: points.count, error: solution.rmsM)
+    }
+
+    /// Squares the camera sees, once the lines are known well enough.
+    var visible: [Point2] {
+        guard isReady, let solution else { return [] }
+        return CalibrationSolver.visibleCells(solution.homography, width: width, height: height)
+    }
+
     func point(_ name: String) -> CalibrationPoint? { points.first { $0.name == name } }
 
     func place(x: Double, y: Double) {
@@ -70,20 +82,20 @@ final class CalibrationModel {
     /// One short sentence: what is still missing, or how good the fit is.
     var advice: String {
         if let solution, CalibrationSolver.isMirrored(points, solution: solution) {
-            return "Bên trái và bên phải đang bị đổi chỗ. Hãy xoá mọi điểm rồi chạm lại, trái là bên trái khi nhìn từ máy."
+            return "Trái và phải đang bị đổi chỗ. Xoá mọi điểm rồi chạm lại, trái là bên trái khi nhìn từ máy."
         }
         let near = CalibrationSolver.nearBaselineCount(points)
         if near < TennisConfig.calibrationMinNearBaseline {
-            return "Cần ít nhất 2 điểm trên vạch cuối gần máy; chỉ chạm phía xa thì vị trí có thể lệch cả mét."
+            return "Cần ít nhất 2 điểm trên vạch cuối gần máy, nếu không vị trí lệch cả mét."
         }
         let missing = TennisConfig.calibrationMinPoints - points.count
-        if missing > 0 { return "Còn thiếu \(missing) điểm. Chạm mọi giao điểm nhìn thấy thì càng chắc." }
+        if missing > 0 { return "Còn thiếu \(missing) điểm. Càng nhiều điểm càng chắc." }
         guard let solution else { return "Các điểm này chưa đủ để tính. Hãy chạm thêm điểm ở chỗ khác trên sân." }
         switch CalibrationSolver.quality(solution.rmsM) {
-        case .good: return "Tốt. Hãy nhìn xem vạch xanh có trùng vạch thật không."
+        case .good: return "Vạch vàng phải trùng vạch thật."
         case .fair, .poor:
             guard let worst = solution.worst else { return "Các điểm chưa khớp nhau." }
-            return "Điểm lệch nhiều nhất: \(CourtNames.title(worst.name)). Hãy chạm lại điểm đó."
+            return "Chạm lại điểm lệch nhiều nhất: \(CourtNames.title(worst.name).lowercased())."
         }
     }
 
