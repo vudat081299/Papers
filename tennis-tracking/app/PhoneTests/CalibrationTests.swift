@@ -42,7 +42,7 @@ final class CalibrationTests: XCTestCase {
     }
 
     func testGuideShowsTheWholeCourtForBothCorners() {
-        for corner in CourtGuide.Corner.allCases { XCTAssertEqual(CourtGuide.lines(corner: corner, zoom: 1).count, Court.lines.count) }
+        for corner in CourtGuide.Corner.allCases { XCTAssertEqual(CourtGuide.lines(corner: corner, lens: .wide).count, Court.lines.count) }
     }
 
     func testEveryCrossingHasAVietnameseName() {

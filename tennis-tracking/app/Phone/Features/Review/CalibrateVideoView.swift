@@ -17,43 +17,31 @@ struct CalibrateVideoView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Group {
-                    if let still {
-                        Image(decorative: still.image, scale: 1).resizable()
-                            .overlay { CourtLines(lines: oldLines(still.time), color: .green) }
-                            .accessibilityLabel("Khung hình ở \(Format.clock(second))")
-                    } else if failed {
-                        ContentUnavailableView("Không đọc được hình ở lúc này", systemImage: "photo.badge.exclamationmark")
-                    } else {
-                        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            ScrollView {
+                VStack(spacing: Space.l) {
+                    picture
+                    VStack(spacing: Space.xs) {
+                        Text(Format.clock(second)).font(.title2.bold().monospacedDigit()).accessibilityHidden(true)
+                        Slider(value: $second, in: 0...duration) { Text("Thời điểm trong video") }
+                            .tint(Palette.accent)
+                            .accessibilityValue(Format.clock(second))
+                    }
+                    Text(isFirst ? "Chọn lúc không ai che vạch sân." : "Máy bị xê dịch? Chọn ngay sau lúc đó.").font(.subheadline)
+                    Button("Đánh dấu trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil)
+                    if !isFirst {
+                        MoreText(["Vạch vàng là lần đánh dấu đang dùng.", "Lần đánh dấu mới áp dụng từ thời điểm bạn chọn trở đi. Phần trước đó giữ như cũ."],
+                                 title: "Đánh dấu lại thì sao?")
                     }
                 }
-                .aspectRatio(16 / 9, contentMode: .fit)
-                VStack(spacing: 12) {
-                    Slider(value: $second, in: 0...duration) { Text("Thời điểm trong video") }
-                        .accessibilityValue(Format.clock(second))
-                    Text(Format.clock(second)).monospacedDigit()
-                    Text(isFirst ? "Chọn lúc không ai che vạch sân." : "Vạch xanh là lần đánh dấu đang dùng. Nếu máy bị xê dịch, chọn ngay sau lúc đó. Lần đánh dấu mới áp dụng từ thời điểm này trở đi.")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                    Button("Đánh dấu trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil)
-                }
-                .padding(.horizontal, 16)
-                Spacer()
+                .foregroundStyle(Palette.ink)
+                .padding(Space.l)
             }
+            .screenBackground()
             .navigationTitle("Đánh dấu vạch sân")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } } }
         }
-        .task(id: second) {
-            try? await Task.sleep(for: .milliseconds(200))
-            guard !Task.isCancelled else { return }
-            let (url, time, frames) = (url, model.videoStart + second, model.bundle?.frames ?? [])
-            let loaded = try? await Task.detached { try await VideoStill.load(url, at: time, frames: frames) }.value
-            guard !Task.isCancelled else { return }
-            still = loaded
-            failed = loaded == nil
-        }
+        .task(id: second) { await load() }
         .fullScreenCover(isPresented: $isTapping) {
             if let still {
                 CalibrationView(image: still.image, validFrom: isFirst ? model.videoStart : still.time) { record in
@@ -64,6 +52,35 @@ struct CalibrateVideoView: View {
                 }
             }
         }
+    }
+
+    private var picture: some View {
+        ZStack {
+            Color.black
+            if let still {
+                Image(decorative: still.image, scale: 1).resizable()
+                CourtLines(lines: oldLines(still.time))
+            } else if failed {
+                Label("Không đọc được hình ở lúc này. Kéo tới lúc khác.", systemImage: "photo.badge.exclamationmark")
+                    .font(.subheadline).foregroundStyle(.white).padding(Space.l)
+            } else {
+                ProgressView().tint(.white)
+            }
+        }
+        .aspectRatio(16 / 9, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.court, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(failed ? "Không đọc được hình ở lúc này" : "Khung hình ở \(Format.clock(second))")
+    }
+
+    private func load() async {
+        try? await Task.sleep(for: .milliseconds(200))
+        guard !Task.isCancelled else { return }
+        let (url, time, frames) = (url, model.videoStart + second, model.bundle?.frames ?? [])
+        let loaded = try? await Task.detached { try await VideoStill.load(url, at: time, frames: frames) }.value
+        guard !Task.isCancelled else { return }
+        still = loaded
+        failed = loaded == nil
     }
 
     private func oldLines(_ time: Double) -> [(Point2, Point2)] {

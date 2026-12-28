@@ -1,47 +1,82 @@
 import SwiftUI
-import TennisCore
 
-/// Right after Stop: is the recording whole, and what happens next.
+/// Right after Stop. One way on; the rest happens by itself.
 @MainActor
 struct FinishedView: View {
-    let model: CaptureModel
-    let finished: CaptureModel.Finished
-    let onOpen: (String) -> Void
+    let state: FinishedState
+    let onOpen: () -> Void
+    let onStopWatch: () -> Void
+    let onNext: () -> Void
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                Image(systemName: finished.hasFilmed ? "checkmark.circle.fill" : "video.slash.fill").font(.system(size: 64))
-                    .foregroundStyle(finished.hasFilmed ? .green : .red).accessibilityHidden(true)
-                Text(finished.hasFilmed ? "Đã lưu buổi chơi" : "Không quay được video").font(.title.bold())
-                if let reason = finished.note { Notice(level: .warning, text: reason) }
-                // Ticks, because a Watch that falls silent must not be shown as recording.
-                TimelineView(.periodic(from: .now, by: 3)) { _ in
-                    if isWatchRecording {
-                        Card("Watch vẫn đang ghi") {
-                            Text("Muốn quay tiếp buổi này, bấm Quay tiếp rồi bấm Start. Chơi xong thì dừng Watch.").font(.subheadline)
-                            Button("Dừng Watch") { Task { await model.stopWatch() } }.buttonStyle(.primary(.red))
-                        }
-                    }
+            VStack(spacing: Space.xl) {
+                Text(state.title)
+                    .font(.largeTitle.bold())
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                if let note = state.note { Notice(.warning, text: note) }
+                if state.isWatchRecording { watchGoesOn }
+                AfterStopSteps(steps: state.steps)
+                Text("Phân tích chỉ chạy khi app đang mở. Rời app thì tạm dừng, mở lại thì chạy tiếp.")
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                VStack(spacing: Space.s) {
+                    Button("Mở buổi này", action: onOpen).buttonStyle(.field)
+                    Button(state.isWatchRecording ? "Quay tiếp" : "Quay buổi khác", action: onNext).buttonStyle(.text(Palette.ink))
                 }
-                Card("Tiếp theo") {
-                    Label("Nhìn Watch: nếu Watch vẫn đang ghi thì bấm Stop trên Watch.", systemImage: "applewatch")
-                    Label("Để hai máy gần nhau. Watch gửi dữ liệu sang, có thể mất vài phút.", systemImage: "arrow.triangle.2.circlepath")
-                    Label("App tự phân tích khi nhận đủ. Bạn mở lại lúc nào cũng được.", systemImage: "wand.and.stars")
-                }
-                .font(.subheadline)
-                WatchStatusLabel(link: model.app.link)
-                Button("Mở buổi này") { onOpen(model.currentID(of: finished)) }.buttonStyle(.primary)
-                Button(isWatchRecording ? "Quay tiếp" : "Quay buổi khác", action: next).frame(minHeight: Theme.minTouch)
             }
-            .padding(24)
+            .padding(Space.xl)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(.systemGroupedBackground))
+        .scrollBounceBehavior(.basedOnSize)
+        .fieldScreen()
     }
 
-    private var isWatchRecording: Bool { model.app.link.isRecording }
+    private var watchGoesOn: some View {
+        Card("Watch vẫn đang ghi") {
+            Text("Muốn quay tiếp buổi này thì bấm Quay tiếp rồi Start. Chơi xong thì dừng Watch.").font(.subheadline)
+            Button("Dừng Watch", action: onStopWatch).buttonStyle(.stop)
+        }
+    }
+}
 
-    private func next() { Task { await model.prepareNext() } }
+/// Saved, sent, analysed: three marks on one line, or one below the other for large text.
+@MainActor
+private struct AfterStopSteps: View {
+    let steps: [FinishedState.Step]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(spacing: Space.m) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.m))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: Space.s))
+            layout {
+                ForEach(steps) { step in
+                    VStack(spacing: Space.xs) {
+                        mark(step.progress).frame(minHeight: 32)
+                        Text(step.title).font(.headline)
+                        Text(step.detail).font(.footnote.monospacedDigit()).foregroundStyle(Palette.faint).contentTransition(.numericText())
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            if waitsForWatch { Text("Để hai máy gần nhau và mở app trên Watch.").font(.footnote).foregroundStyle(Palette.faint) }
+        }
+        .padding(Space.l)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
+
+    private var waitsForWatch: Bool { steps.contains { $0.title == "Watch" && $0.progress == .active } }
+
+    @ViewBuilder private func mark(_ progress: FinishedState.Progress) -> some View {
+        switch progress {
+        case .done: Image(systemName: "checkmark.circle.fill").font(.title).foregroundStyle(Palette.good).accessibilityHidden(true)
+        case .active: ProgressView().controlSize(.large)
+        case .waiting: Image(systemName: "circle.dotted").font(.title).foregroundStyle(Palette.faint).accessibilityHidden(true)
+        case .failed: Image(systemName: "xmark.circle.fill").font(.title).foregroundStyle(Palette.danger).accessibilityHidden(true)
+        }
+    }
 }
