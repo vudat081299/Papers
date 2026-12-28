@@ -12,6 +12,23 @@ Mục cũ nhắc hook, `install-hooks.sh`, `launch.json`, CI, `deploy.yml`: nh�
 
 ---
 
+## Phiên 2026-12-28 (al) — chữ của trang chuyển hết sang `data/`, trừ lời trong code của hình
+
+- Thân 84 bài và trang chủ: `data/lessons/<id>.json`; 29 popup, 28 ngăn phải: `data/popups.json`, `data/asides.json`; 14 khối dữ liệu:
+  `data/course.json`. Tách bằng script; so lại thì khớp nguyên văn từng ký tự, và DOM của mọi route, popup, ngăn phải giống bản cũ.
+- Trang nạp `course.json` rồi mới dựng, bài nạp khi mở, phần còn lại nạp nền cho tìm kiếm. Tải hỏng thì báo tại chỗ; `file://` không mở được nữa.
+- `tools/` đọc `data/` qua `read-html.mjs`. Bỏ `G-ORDER` (mỗi bài một file, thứ tự chỉ còn ở `TREE`). Thêm `G-DATA`. `G-NODE` bắt
+  khoá khai hai lần. `G-TOC-STALE` canh chữ thay cho số dòng.
+- Vân tay trong `roadmap-summaries.json` đóng dấu lại vì không còn tính thẻ `<template>`; nội dung bài không đổi.
+- `viz-check.mjs` chạy qua server riêng nên có CSS của kit; trước đó nó đo trên trang thiếu CSS. Lộ ra sáu hình có nhãn đè hoặc tràn, bản cũ
+  cũng bị (`HANDOFF.md`, mục NỢ).
+- Chú thích trong khối dữ liệu (vì sao bài đứng ở đó, từng trường là gì) chuyển vào `docs/editing.md`.
+
+### Cố ý KHÔNG làm trong phiên này
+
+- Không sửa chữ nào của bài, không sửa sáu hình trên.
+- Không gộp các bài vào một file: mỗi bài một file thì mở bài chỉ tải bài ấy, và hai phiên sửa hai bài không đụng nhau.
+
 ## Phiên 2026-12-27 (ak) — rà lại tài liệu: mỗi luật một chỗ
 
 - `CLAUDE.md`: chi tiết đã có ở `docs/` thì chỉ còn trỏ tới; nói rõ cổng là gì, ba tầng đọc là gì, từng file dữ liệu để làm gì.

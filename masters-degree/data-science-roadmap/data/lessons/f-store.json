@@ -1,0 +1,26 @@
+{
+  "html": [
+    "",
+    "  <p>Bạn sẽ thấy \"Feature Store\" trong mọi roadmap MLOps. Bài này để bạn biết nó giải quyết vấn đề gì và <b>vì sao bạn gần như chắc chắn không cần nó</b>.</p>",
+    "",
+    "  <h2>Vấn đề nó sinh ra để giải quyết</h2>",
+    "  <p>Công ty có 12 mô hình. Tám trong số đó cần feature \"tổng chi tiêu 30 ngày của khách\". Mỗi đội tự viết một phiên bản. Một đội tính theo ngày lịch, đội khác theo 720 giờ. Kết quả khác nhau, không ai biết bản nào đúng, và không đội nào tái sử dụng được của đội nào.</p>",
+    "  <p>Feature store là một nơi tập trung để: <b>định nghĩa feature một lần</b>, phục vụ nó cho cả huấn luyện (dữ liệu lịch sử) và chạy thật (độ trễ thấp), và <b>đảm bảo hai đường đó cho cùng kết quả</b>.</p>",
+    "",
+    "  <h2>Bốn điều kiện để nó có ích — bạn thoả mấy điều?</h2>",
+    "  <table>",
+    "    <tr><th>Điều kiện để feature store có ích</th><th>Tình huống của bạn</th></tr>",
+    "    <tr><td>Nhiều mô hình dùng chung feature</td><td>Bạn có 1</td></tr>",
+    "    <tr><td>Nhiều đội cần khám phá feature của nhau</td><td>Bạn có 1 người</td></tr>",
+    "    <tr><td>Cần point-in-time correctness ở quy mô lớn</td><td><code>.shift(1)</code> trong pandas làm được</td></tr>",
+    "    <tr><td>Có hạ tầng để vận hành thêm một dịch vụ</td><td>Bạn còn 2 tuần</td></tr>",
+    "  </table>",
+    "  <p>Với một luận văn, <code>Pipeline</code> của sklearn + một bảng aggregate trong CSDL đã đảm bảo đúng tính chất quan trọng nhất (train và serve dùng cùng logic) mà không thêm gì để vận hành.</p>",
+    "",
+    "  <h2>Điều đáng nhớ: khái niệm point-in-time correctness</h2>",
+    "  <p>Đây mới là thứ có giá trị, và nó độc lập với công cụ: <b>khi tạo dữ liệu huấn luyện, mỗi dòng chỉ được chứa thông tin có sẵn tại đúng thời điểm của dòng đó.</b> Feature store tự động hoá việc này; bạn làm bằng tay với <code>.shift(1)</code>, <code>closed=\"left\"</code>, và chia tập theo thời gian.</p>",
+    "  <p>Nếu hội đồng hỏi \"sao không dùng feature store\", câu trả lời mạnh là: <i>\"Tính chất mà feature store bảo đảm là point-in-time correctness; trong phạm vi một mô hình, chúng tôi bảo đảm nó bằng cách [nêu cụ thể]. Feature store trở nên cần thiết khi số mô hình và số đội tăng lên — đó là hướng mở rộng ở mục 6.3.\"</i></p>",
+    "  <p class=\"wb-help\">Tên để biết, không cần dùng: Feast (mã nguồn mở), Tecton, Vertex AI Feature Store, Databricks Feature Store.</p>",
+    ""
+  ]
+}

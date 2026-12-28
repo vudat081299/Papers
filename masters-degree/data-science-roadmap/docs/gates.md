@@ -8,10 +8,10 @@ Cổng chặn:
 
 | cổng | kêu khi |
 |---|---|
+| `G-DATA` | một file `data/` của trang bị thiếu, không phải JSON, thiếu khối, hoặc `html` không phải mảng dòng; các cổng khác chưa chạy |
 | `G-SYNTAX` | script chính không phân tích được; hay gặp nhất là backtick (CLAUDE.md §4) |
-| `G-TOC-STRUCT` | cấu trúc `TOC.md` khác HTML |
-| `G-ORDER` | thứ tự `<template>` khác `TREE` |
-| `G-NODE` | bài thiếu template, hoặc template thừa, trùng |
+| `G-TOC-STRUCT` | cấu trúc `TOC.md` khác `data/` |
+| `G-NODE` | bài thiếu file, file bài không có trong `TREE`, hoặc một khoá khai hai lần |
 | `G-REF` | `data-aside`, `data-math`, `data-goto`, `#/id` trỏ tới chỗ không có |
 | `G-ORPHAN` | nhánh phụ không bài nào mở |
 | `G-PAYOFF` | bài thiếu `PAYOFF` |
@@ -25,7 +25,7 @@ Cổng nhắc:
 
 | cổng | kêu khi |
 |---|---|
-| `G-TOC-STALE` | số dòng trong `TOC.md` cũ; `--ci` thì chặn |
+| `G-TOC-STALE` | chữ trong `TOC.md` cũ (`PAYOFF`, `WEEKS`…); `--ci` thì chặn |
 | `G-ROADMAP` | `roadmap.html` khác bản sinh lại; `--ci` thì chặn |
 | `G-ROADMAP-SUM` | thiếu tóm tắt, hoặc bài đã đổi sau khi tóm tắt |
 | `G-ROADMAP-4` | bước `core` thiếu một trong bốn vật |
@@ -46,14 +46,14 @@ Cổng nhắc:
 
 ## Chạy ở đâu
 
-- `tools/check.sh` (khi nào chạy: CLAUDE.md §3) gọi `gate.mjs --ci`, đỏ khi commit sửa HTML mà `TOC.md` /
+- `tools/check.sh` (khi nào chạy: CLAUDE.md §3) gọi `gate.mjs --ci`, đỏ khi commit sửa HTML hay `data/` mà `TOC.md` /
   `roadmap.html` sinh lại chưa add, và chạy `gate.test.mjs` khi `tools/` đổi (luôn chạy khi đặt `CI=1`).
 - `viz-check.mjs` chạy riêng (CLAUDE.md §3). Không có Chrome thì nó in một dòng rồi thoát 0, không báo lỗi.
 
 ## Mục lục và tham chiếu
 
-- `G-TOC-STRUCT` so chữ ký cấu trúc (bài, tên, chặng, ưu tiên, thời lượng, tuần, tiêu chí đạt), không so số
-  dòng; số dòng cũ chỉ là `G-TOC-STALE`. Nổ thì trả lời bốn câu ở CLAUDE.md §6 rồi mới `gate.mjs --write`.
+- `G-TOC-STRUCT` so chữ ký cấu trúc (bài, tên, chặng, ưu tiên, thời lượng, tuần, tiêu chí đạt), không so
+  chữ; chữ cũ chỉ là `G-TOC-STALE`. Nổ thì trả lời bốn câu ở CLAUDE.md §6 rồi mới `gate.mjs --write`.
 - `G-NEXT` biết bài sau đã đổi nhưng không đọc được câu: đọc lại `PAYOFF[id][1]` của những bài nó nêu tên.
 
 ## Trang và nội dung
@@ -102,9 +102,9 @@ Cổng nhắc:
 
 ## viz-check.mjs
 
-- Tiêm script vào bản sao của trang, chạy Chrome headless, thử mọi trạng thái điều khiển của mọi mount
+- Mở một server riêng trả bản trang đã tiêm script, chạy Chrome headless, thử mọi trạng thái điều khiển của mọi mount
   hình: mỗi lựa chọn phân đoạn × min, giữa, max của mỗi thanh trượt.
-- Kiểm năm thứ: mount có render; hai nhãn đè nhau; nhãn tràn ngoài `viewBox`; `.ds-viz__alt` có chữ; nhãn
+- Bài không tải được thì báo lỗi. Với mỗi hình kiểm năm thứ: mount có render; hai nhãn đè nhau; nhãn tràn ngoài `viewBox`; `.ds-viz__alt` có chữ; nhãn
   dài hơn `<rect>` chứa nó (`chu-tran-hop`, khoảng hở < 0,5 đơn vị `viewBox`).
 - `chu-tran-hop` chỉ soi `<rect>`: nhãn đặt lên đúng thứ nó gọi tên (`"0"` trên đường 0) là direct
   labelling, không phải lỗi.
@@ -124,8 +124,8 @@ Mỗi thoát cửa kèm lý do nói vì sao cổng bắt sai ở chỗ đó, kh�
 | cách | viết ở đâu | dùng khi |
 |---|---|---|
 | `<!-- gate:main -->` | ngay trước `<h2>`/`<h3>` | tiêu đề trông như nhánh phụ nhưng mục nằm trên mạch chính |
-| `<!-- gate:long: lý do -->` | trong `<template>` của bài | bài dài hơn 200 dòng đã soát, và dài là đúng |
-| `<!-- gate:abs: lý do -->` | trong `<template>` của bài | con số thật sự là ràng buộc cứng (hạn mức, quy định) |
+| `<!-- gate:long: lý do -->` | trong thân bài | bài dài hơn 200 dòng đã soát, và dài là đúng |
+| `<!-- gate:abs: lý do -->` | trong thân bài | con số thật sự là ràng buộc cứng (hạn mức, quy định) |
 | `/* gate:sp: lý do */` | dòng đó hoặc ngay trên, trong `<style>` | `margin` dọc buộc phải là px trần |
 | `allowEarly` + `allowWhy` | `tools/concepts.json` | nhắc khái niệm trước bài dạy nó chỉ để định vị |
 | `tools/waivers.json` | `match`, `since`, `why`, `fix` | lỗi chặn thật, cách sửa là quyết định giáo trình cần phiên riêng |
