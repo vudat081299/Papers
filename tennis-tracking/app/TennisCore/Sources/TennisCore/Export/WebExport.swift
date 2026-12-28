@@ -198,6 +198,8 @@ public struct WebMiss: Codable, Equatable, Sendable {
     public var nextLook: Int?
     public var withoutPosition: Int
     public var unfinished: Int
+    public var runningCount: Int
+    public var standingCount: Int
     public var coefficient: Double?
     public var ciLow: Double?
     public var ciHigh: Double?
@@ -209,6 +211,7 @@ public struct WebMiss: Codable, Equatable, Sendable {
     public init(_ report: MissReport, unverified: Int) {
         verdict = report.verdict; n = report.n; available = report.available; nextLook = report.nextLook
         withoutPosition = report.withoutPosition; unfinished = report.unfinished
+        runningCount = report.runningCount; standingCount = report.standingCount
         coefficient = report.coefficient; ciLow = report.ciLow; ciHigh = report.ciHigh
         runningRate = report.runningRate; standingRate = report.standingRate; saved = report.saved
         unverifiedSessions = unverified
@@ -216,6 +219,7 @@ public struct WebMiss: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case verdict, n, available, nextLook = "next_look", withoutPosition = "without_position", unfinished, coefficient
+        case runningCount = "running_count", standingCount = "standing_count"
         case ciLow = "ci_low", ciHigh = "ci_high", runningRate = "running_rate", standingRate = "standing_rate", saved
         case unverifiedSessions = "unverified_sessions"
     }
@@ -228,6 +232,8 @@ public struct WebMiss: Codable, Equatable, Sendable {
         try box.encode(nextLook, forKey: .nextLook)
         try box.encode(withoutPosition, forKey: .withoutPosition)
         try box.encode(unfinished, forKey: .unfinished)
+        try box.encode(runningCount, forKey: .runningCount)
+        try box.encode(standingCount, forKey: .standingCount)
         try box.encode(coefficient, forKey: .coefficient)
         try box.encode(ciLow, forKey: .ciLow)
         try box.encode(ciHigh, forKey: .ciHigh)
