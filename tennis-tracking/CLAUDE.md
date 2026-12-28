@@ -4,8 +4,11 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 
 - `docs/SPEC.md` là hợp đồng chung: định dạng file, hằng số, API, fixture. Đổi ở đó trước, rồi sửa cả Swift lẫn Python trong cùng commit.
 - Tư duy, hình, EDA nằm ở trang trên: trỏ tới, không chép vào thư mục này.
-- Hằng số chỉ nằm ở `app/TennisCore/Sources/TennisCore/Config.swift` và `analysis/tennis_tracking/config.py`, cùng tên, cùng giá trị.
+- Hằng số chỉ nằm ở `app/TennisCore/Sources/TennisCore/Config.swift` và `analysis/tennis_tracking/config.py`, cùng tên, cùng giá trị. Ngưỡng chỉ app dùng thì nằm cạnh luật dùng nó.
 - Phép tính nằm ở `TennisCore`; `Watch/` và `Phone/` chỉ có giao diện và phần gọi thư viện của Apple.
+- `Phone/`: `App` dựng mọi thứ, `Features/<luồng>` có màn hình và model của nó, `Analysis` phân tích, `Data` là nơi duy nhất chạm đĩa và nối với Watch. Chỉ gọi theo chiều `Features → Analysis → Data → TennisCore`; feature này chỉ mở màn hình của feature kia. `Analysis` và `Data` không có View.
+- `Watch/`: `App`, `Services` (cảm biến, buổi tập, liên lạc), `Views`.
+- `*View` chỉ vẽ; `*Model` nạp, tính, ghi, một model cho một luồng màn hình; luật thuần là danh từ (`CaptureSafety`, `WearerPolicy`).
 - `app/Shared/` biên dịch thẳng vào cả hai app: log, máy, chữ và cách viết số dùng chung. Chữ hai app cùng nói chỉ viết ở `Shared/Text/`.
 - Lỗi của hệ thống ghi vào `Log`; người chơi đọc câu tiếng Việt, không hiện `localizedDescription`.
 - `TennisCore` chỉ import Foundation, để build và test được trên Linux.

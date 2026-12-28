@@ -1,10 +1,6 @@
 import Foundation
 import TennisCore
 
-enum SyncFailure: String, Codable, Equatable, Sendable {
-    case noClaps, clapsDisagree, noVideoSound
-}
-
 /// Claps first; the rhythm of the strokes only when the claps give no offset at all.
 enum SyncResolver {
     /// Both clocks count from a different boot, so strokes are aligned around the start of the two recordings.
