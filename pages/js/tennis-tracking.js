@@ -104,7 +104,7 @@
       var view = V.clip(svg, { x0: 0, x1: svg.W, y0: svg.H, y1: 0, w: svg.W, h: svg.H });
       D.fov.forEach(function (a) { seg(D.camera, [D.camera[0] + 30 * Math.cos(a), D.camera[1] + 30 * Math.sin(a)], { stroke: c.c1, 'stroke-dasharray': '5 5', 'stroke-width': 1 }, view); });
       V.el('rect', { x: px(D.camera[0]) - 6, y: py(D.camera[1]) - 6, width: 12, height: 12, rx: 3, fill: c.c1 }, svg);
-      V.text(svg, px(D.camera[0]) + 10, py(D.camera[1]) + 22, 'iPhone', { 'text-anchor': 'middle' });
+      V.text(svg, Math.min(px(D.camera[0]) + 10, svg.W - 24), py(D.camera[1]) + 22, 'iPhone', { 'text-anchor': 'middle' });
       var r = R[i];
       [[1, c.ink3, '3 3'], [3, c.c1, null]].forEach(function (t) {     // vệt 2 giây gần nhất
         V.line(svg, R.slice(Math.max(0, i - 10), i + 1).map(function (q) { return q.length > t[0] ? [q[t[0]], q[t[0] + 1]] : [NaN, NaN]; }), { x: px, y: py, color: t[1], width: 1.5, dash: t[2] });

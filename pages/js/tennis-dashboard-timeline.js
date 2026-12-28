@@ -25,8 +25,9 @@
       ses.blocks.forEach(function (b) {
         var p = Math.max(0, x(b.from)), q = Math.min(w, x(b.to));
         if (q <= 0 || p >= w) return;
-        c.fillStyle = b.arm === 'new' ? col.c1 : col.ink3; c.globalAlpha = .13; c.fillRect(p, 0, q - p, base); c.globalAlpha = 1;
-        c.fillStyle = col.ink3; c.textAlign = 'left'; if (q - p > 28) c.fillText(b.arm === 'new' ? 'new' : 'old', p + 5, 14);
+        c.fillStyle = b.arm === 'new' ? col.c1 : col.ink3; c.globalAlpha = b.arm ? .13 : .06; c.fillRect(p, 0, q - p, base); c.globalAlpha = 1;
+        c.fillStyle = col.ink3; c.textAlign = 'left'; var name = b.arm === 'new' || b.arm === 'old' ? b.arm : b.drill || '';                   // không có arm: lượt ngoài thử nghiệm
+        if (c.measureText(name).width < q - p - 8) c.fillText(name, p + 5, 14);
       });
       kinds.forEach(function (k, i) { var y = y0 + i * LANE + LANE / 2; c.strokeStyle = col.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); });
       var ticks = [10, 15, 30, 60, 120, 300, 600, 900, 1200, 1800, 3600].filter(function (s) { return x(win[0] + s) - x(win[0]) >= 58; })[0] || 3600;
@@ -61,7 +62,7 @@
       update: function (session, strokes) {
         var fresh = ses !== session;
         ses = session; list = strokes; kinds = U.kindsIn(list); sp = ses.track ? S.speed(ses.track) : null;
-        if (!list.length) { card.empty(U.T.noMatch); card.note(U.T.noMatchHint); [inn, out, all].forEach(function (b) { b.disabled = true; }); onSpan([0, ses.duration]); return; }
+        if (!list.length) { card.empty(TD.app.empty([ses])); card.note(ses.strokes.length ? U.T.noMatchHint : ''); [inn, out, all].forEach(function (b) { b.disabled = true; }); onSpan([0, ses.duration]); return; }
         if (card.stage.firstChild !== wrap) card.stage.replaceChildren(wrap);
         var n = S.countBy(list, 'kind');
         heads.replaceChildren.apply(heads, (blocks() ? [h('span', { class: 'td-heads__gap' })] : []).concat(kinds.map(function (k) { return h('div', null, [h('b', null, [U.dot(U.KIND[k].color), U.KIND[k].label]), h('small', null, U.int(n[k]))]); }), sp ? [h('div', { class: 'td-heads__run' }, [h('b', null, 'Run speed'), h('small', null, 'dashed: 2 m/s')])] : []));

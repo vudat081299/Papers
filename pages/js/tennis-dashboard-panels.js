@@ -1,4 +1,4 @@
-/* pages/js/tennis-dashboard-panels.js — hai kiểu hình theo hàng. TD.ui.bars(card) → {update([{label, color, strokes, on}], lọc theo kết quả?)}: kết quả của từng nhóm, thanh 100%.
+/* pages/js/tennis-dashboard-panels.js — hai kiểu hình theo hàng. TD.ui.bars(card) → {update([{label, color, strokes, on}], lọc theo kết quả?, lý do trống)}: kết quả của từng nhóm, thanh 100%.
    TD.ui.strip(card, {label, min, max, round, fmt, zones}) → {update([{label, color, list: [{s, v}]}]), draw()}: mỗi cú một chấm, dải là nửa giữa, vạch là trung vị khi đủ 30 cú. */
 (function () {
   'use strict';
@@ -12,8 +12,8 @@
       el.style.flexGrow = r[o];
       return el;
     }
-    return { update: function (rows, filtered) {
-      if (!rows.length) { card.empty(U.T.noMatch); return; }
+    return { update: function (rows, filtered, why) {
+      if (!rows.length) { card.empty(why); return; }
       if (card.stage.firstChild !== box) card.stage.replaceChildren(box);
       var seen = {};
       box.replaceChildren.apply(box, rows.map(function (g) {

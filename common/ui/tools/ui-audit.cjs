@@ -15,7 +15,8 @@ const argv = process.argv.slice(2), wi = argv.indexOf('--w'), W = wi < 0 ? 1280 
 /* selector → lý do */
 const OK = {
   '.k-md table, .k-prose table': 'bảng trong bài markdown: kiểu của bài',
-  '.k-code *, pre *': 'mã nguồn'
+  '.k-code *, pre *': 'mã nguồn',
+  '[data-k-device] *': 'màn hình của một app thật vẽ lại trong khung máy: nút, bo góc theo app ấy'
 };
 
 

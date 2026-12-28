@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-parse.js — đọc file xuất của Tennis Tracking (tennis-tracking/docs/SPEC.md, mục 7), kiểm, gói gọn, gộp nhiều file.
    TD.read(chữ, tên) → {name, at, source, synthetic, sessions, answers, skipped: {sessions, strokes}}; hỏng thì ném Error có .code: empty, binary, json, kind, schema, version, none, broken.
-   TD.open(File) → Promise của kết quả trên. TD.merge(kho, file) → {added, updated, same}; kho = {sessions: Map, answers}. Không đụng DOM, chạy được bằng Node. */
+   TD.open(File) → Promise của kết quả trên. TD.merge(kho, file) → {added, updated, same}; kho = {sessions: Map, answers}. TD.gone(kho) → các buổi vắng mặt trong lần xuất mọi buổi mới nhất. Không đụng DOM, chạy được bằng Node. */
 (function (root) {
   'use strict';
   var TD = root.TD = root.TD || {};
@@ -41,7 +41,7 @@
     var swing = raw.measures_swing !== false, last = good.length ? good[good.length - 1].t : 0;
     return {
       id: raw.session_id, start: start, drill: text(raw.drill), hand: text(raw.racket_hand), wrist: text(raw.watch_wrist), watch: text(raw.watch_model), phone: text(raw.phone_model),
-      synthetic: raw.synthetic === true, duration: Math.max(num(raw.duration_s) || 0, last), gap: num(raw.gap_s) || 0, swing: swing, sync: SYNC.indexOf(raw.sync_status) < 0 ? null : raw.sync_status,
+      synthetic: raw.synthetic === true, duration: Math.max(num(raw.duration_s) || 0, last), recorded: num(raw.duration_s), gap: num(raw.gap_s) || 0, swing: swing, sync: SYNC.indexOf(raw.sync_status) < 0 ? null : raw.sync_status,
       at: at, curves: swing ? curves(good) : null, curveFrom: num(raw.curve_from_s) == null ? -1 : raw.curve_from_s, curveStep: num(raw.curve_step_s) || .02, track: track(raw.track),
       blocks: list(raw.blocks).filter(function (b) { return b && num(b.start_s) != null && num(b.end_s) != null; }).map(function (b) { return { trial: text(b.trial_id), drill: text(b.drill), arm: text(b.arm), from: b.start_s, to: b.end_s }; }),
       strokes: good.map(function (s, i) {
@@ -69,7 +69,7 @@
     if (!ss.length) throw fail('broken');
     var a = data.answers && typeof data.answers === 'object' ? data.answers : null;
     return { name: name || '', at: at, source: text(data.source), synthetic: data.synthetic === true, sessions: ss, skipped: skip,
-      answers: a && { at: at, miss: a.miss || null, fatigue: a.fatigue || null, trials: list(a.trials).filter(Boolean) } };
+      answers: a && { at: at, ids: data.sessions.map(function (s) { return s && s.session_id; }).filter(Boolean), miss: a.miss || null, fatigue: a.fatigue || null, trials: list(a.trials).filter(Boolean) } };
   };
   TD.open = function (file) {
     if (!file.size) return Promise.reject(fail('empty'));
@@ -89,8 +89,13 @@
       if (old) r.updated++; else r.added++;
       box.sessions.set(s.id, s); r.put.push(s);
     });
-    if (file.answers && (!box.answers || file.answers.at > box.answers.at)) { box.answers = file.answers; r.answers = true; }
+    if (file.answers && (!box.answers || file.answers.at >= box.answers.at)) { box.answers = file.answers; r.answers = true; }
     return r;
+  };
+  /** File có answers là file mọi buổi. Buổi xuất trước đó mà không có trong file: đã xoá trong app, hoặc app chưa đọc được. */
+  TD.gone = function (box) {
+    var a = box.answers;
+    return a && a.ids ? TD.sorted(box).filter(function (s) { return s.at <= a.at && a.ids.indexOf(s.id) < 0; }) : [];
   };
   TD.sorted = function (box) { return Array.from(box.sessions.values()).sort(function (a, b) { return a.start - b.start || (a.id < b.id ? -1 : 1); }); };
 

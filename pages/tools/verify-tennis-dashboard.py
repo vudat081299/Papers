@@ -35,6 +35,14 @@ is('bản mới thắng', box.sessions.get('a').strokes.length, 2); is('answers 
 TD.merge(box, TD.read(file([ses('b', '2026-11-01T00:00:00Z', [])], { exported_at: '2026-12-04T00:00:00Z', answers: ans('more_misses') }), '3')); is('answers mới hơn thắng', box.answers.miss.verdict, 'more_misses');
 is('thứ tự buổi', TD.sorted(box).map(s => s.id), ['b', 'a', 'c']);
 
+/* Buổi vắng mặt trong lần xuất mọi buổi */
+const kho = { sessions: new Map(), answers: null }, day = d => '2026-12-0' + d + 'T00:00:00Z', put = (ids, d, a) => TD.merge(kho, TD.read(file(ids.map(i => ses(i, day(1), [stroke({})])), { exported_at: day(d), answers: a || null }), 'x')), gone = () => TD.gone(kho).map(s => s.id);
+put(['a', 'b', 'c'], 2, ans('not_enough')); is('đủ buổi', gone(), []); put(['b', 'c'], 3, ans('not_enough')); is('vắng a', gone(), ['a']);
+put(['d'], 4); is('buổi xuất sau không bị báo', gone(), ['a']); put(['b'], 5); is('xuất một buổi không báo gì thêm', gone(), ['a']);
+kho.sessions.delete('a'); is('bỏ rồi thì thôi', gone(), []); put(['a'], 2); is('mở lại file cũ thì báo lại', gone(), ['a']);
+const half = TD.read(file([ses('b', day(1), []), { session_id: 'z' }], { exported_at: day(6), answers: ans('x') }), 'x'); is('buổi hỏng trong file vẫn là có mặt', half.answers.ids, ['b', 'z']);
+is('kho cũ chưa có danh sách buổi', TD.gone({ sessions: kho.sessions, answers: { at: 1 } }), []);
+
 /* Phép đếm, so với số tính tay */
 is('trung vị, tứ phân vị', [.25, .5, .75].map(q => S.quantile([10, 20, 30, 40], q)), [17.5, 25, 32.5]); is('một số', S.quantile([7], .75), 7); is('rỗng', S.quantile([], .5), null);
 is('Wilson 8/10', S.wilson(8, 10), [.490162, .943318]); is('Wilson 0/10', S.wilson(0, 10), [0, .277533]); is('Wilson 0/0', S.wilson(0, 0), null);
@@ -44,7 +52,9 @@ is('dải trải bỏ ô trống', S.spread([null, 3, 1, 2]), { n: 3, q1: 1.5, m
 is('chỗ đứng', [-.1, 0, .99, 1, 2, null].map(d => S.zone({ depth: d })), ['inside', 'near', 'near', 'mid', 'far', null]); is('chạy', [.99, 1, 2, null].map(S.movement), ['standing', 'between', 'running', null]);
 is('gập nửa sân', [S.fold(-1, 2), S.fold(24.77, 2)], [[-1, 2], [-1, 8.97]]);
 is('ô 1 m', S.heat([{ x: -.2, y: 5.5 }, { x: -.9, y: 5.1 }, { x: .1, y: 5 }, { x: null }, { x: -9, y: 1 }]), { n: 4, without: 1, outside: 1, max: 2, cells: [{ x: -1, y: 5, n: 2 }, { x: 0, y: 5, n: 1 }] });
-const sp = S.speed({ step: .5, from: 0, x: [0, 1.5, NaN, 0], y: [0, 2, 0, 0] }); is('tốc độ chạy', [sp.v[1], sp.metres, sp.seen, isNaN(sp.v[2]) && isNaN(sp.v[3])], [5, 2.5, .75, true]);
+const tr = { step: .5, from: 0, x: [0, 1.5, NaN, 0], y: [0, 2, 0, 0] }, sp = S.speed(tr, 6); is('tốc độ chạy', [sp.v[1], sp.metres, isNaN(sp.v[2]) && isNaN(sp.v[3])], [5, 2.5, true]);
+is('thấy người: 3 điểm x 0.5 s trên cả buổi 6 s', sp.seen, .25); is('điểm ngoài giờ của buổi không tính', S.speed(tr, 1).seen, 1); is('không biết buổi dài bao lâu', [S.speed(tr, null).seen, S.speed(tr, undefined).seen, S.speed(tr, 0).seen], [null, null, null]);
+is('duration_s null: vẫn biết là trống', TD.read(file([ses('a', '2026-12-01T00:00:00Z', [stroke({ t: 9 })], { duration_s: null })]), 'x').sessions.map(s => [s.duration, s.recorded]), [[9, null]]);
 const at = d => new Date(d + 'T12:00:00+07:00').getTime(), w = S.weeks([['2026-12-06', 3], ['2026-12-07', 2], ['2026-12-22', 1]].map(([d, k]) => ({ session: { start: at(d) }, strokes: Array.from({ length: k }, () => ({ kind: 'forehand' })) })));
 is('tuần từ thứ Hai, có tuần trống', w.map(x => [new Date(x.start + 7 * 36e5).toISOString().slice(0, 10), x.n]), [['2026-11-30', 3], ['2026-12-07', 2], ['2026-12-14', 0], ['2026-12-21', 1]]);
 const cu = TD.read(file([ses('a', '2026-12-01T00:00:00Z', [[0, 10, null], [2, 20, 5], [4, 60, 7]].map((c, i) => stroke({ t: i, curve: c })))]), 'x').sessions[0]; cu.strokes.forEach(s => { s.s = cu; });
@@ -59,6 +69,7 @@ const raw = fs.readFileSync(root + 'data/tennis-dashboard-sample.json', 'utf8'),
 is('mẫu: không bỏ gì', D.skipped, { sessions: 0, strokes: 0 }); is('mẫu: buổi, cú', [D.sessions.length, all.length], [J.sessions.length, J2.length]); is('mẫu: có answers và là dữ liệu dựng sẵn', [!!D.answers, D.synthetic], [true, true]);
 is('mẫu: vào sân', S.results(all).in, J2.filter(s => s.outcome === 'in').length); is('mẫu: có vị trí', S.heat(all).n, J2.filter(s => s.x != null).length);
 is('mẫu: tổng theo tuần', S.weeks(D.sessions.map(s => ({ session: s, strokes: s.strokes }))).reduce((a, b) => a + b.n, 0), J2.length);
+is('mẫu: phần thời gian thấy người', D.sessions.map(s => S.speed(s.track, s.recorded).seen), J.sessions.map(s => s.track.x.filter((x, i) => x != null && s.track.from_s + i * s.track.step_s < s.duration_s).length * s.track.step_s / s.duration_s));
 const s0 = D.sessions[0]; is('mẫu: đường cong giữ nguyên', Array.from(s0.curves.v.subarray(0, 101)), J.sessions[0].strokes[0].curve.map(v => v == null ? -1 : v));
 
 /* Lời: mọi khoá JS gọi đều có trong JSON */

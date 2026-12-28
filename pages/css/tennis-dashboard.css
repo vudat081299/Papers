@@ -35,6 +35,8 @@
 .td-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); color: var(--ink-3); font-size: var(--fs-sm); }
 .td-what b { color: var(--ink); font: 700 var(--fs-h3)/1.35 var(--display); letter-spacing: -.01em; }
 .td-banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); padding-top: var(--s2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; }
+.td-banner--act { align-items: center; }
+.td-banner--act > p { flex: 0 1 auto; }
 .td-bar-top { position: sticky; z-index: 20; top: var(--nav-h); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: var(--s2) calc(-1 * var(--s3)) var(--s4); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); background: var(--bg); }
 .td-bar-top__main { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--s2); }
 .td-more { display: none; }
@@ -88,6 +90,7 @@
 .td-say { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; }
 .td-meter { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s3); margin-top: var(--s2); color: var(--ink-2); font-size: 13px; }
 .td-meter b { color: var(--ink); font: 650 13px/1.5 var(--mono); }
+.td-meter b small { color: var(--ink-3); font: 500 12px/1.5 var(--mono); }
 .td-meter__track { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: var(--r-pill); background: var(--surface-2); }
 .td-meter__track > i { display: block; height: 100%; border-radius: inherit; background: var(--viz-3); }
 .td-meter.is-miss .td-meter__track > i { background: var(--viz-hot); }

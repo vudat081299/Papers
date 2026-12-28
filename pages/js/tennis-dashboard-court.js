@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-court.js — nửa sân nhìn từ trên: lưới ở trên, vạch cuối ở dưới. Ba kiểu: từng cú, nhiệt đồ ô 1 m, đường chạy.
-   TD.ui.court(card, {mode, modes, label}) → {update({strokes, session, window: [từ, tới]}), draw(), span(đoạn)}. Khổ và ô giống HeatMap.swift, CourtMapView.swift của app. */
+   TD.ui.court(card, {mode, modes, label}) → {update({strokes, session, window: [từ, tới], max: số cú của màu đậm nhất, khi hai sân chung thang}), draw(), span(đoạn)}. Khổ và ô giống HeatMap.swift, CourtMapView.swift của app. */
 (function () {
   'use strict';
   var TD = window.TD, U = TD.ui, S = TD.stats;
@@ -37,7 +37,7 @@
       floor(c, u, col);
       if (mode === 'heat') heat.cells.forEach(function (q) {
         var p = place(u, q.x + 1, q.y);
-        c.fillStyle = U.V.seq(.12 + .88 * q.n / heat.max, card.el); c.beginPath(); c.roundRect(p[0] + 1, p[1] + 1, u - 2, u - 2, 3); c.fill();
+        c.fillStyle = U.V.seq(.12 + .88 * q.n / (d.max || heat.max), card.el); c.beginPath(); c.roundRect(p[0] + 1, p[1] + 1, u - 2, u - 2, 3); c.fill();
       });
       lines(c, u, col);
       c.lineJoin = 'round';
@@ -57,14 +57,14 @@
     }
     function show() {
       var T = U.T, h = U.h, one = d.session, track = one && one.track;
-      if (!heat.n && !track) { cv = null; card.empty(!d.strokes.length ? T.noMatch : one && one.sync === 'failed' ? T.courtFailed : T.courtNone); card.note(''); return; }
+      if (!heat.n && !track) { cv = null; card.empty(!d.strokes.length && one ? TD.app.empty([one]) : !d.strokes.length ? d.none : one && one.sync === 'failed' ? T.courtFailed : T.courtNone); card.note(''); return; }
       if (!cv) {
         cv = U.canvas(card.stage, { label: o.label || 'Court map: where you stood', h: function (w) { return Math.round(unit(w) * (S.X[1] - S.X[0])); }, draw: draw, near: function (x, y) { return U.nearest(pts, x, y, 14); }, at: function (s) { return U.spot(pts, s); } });
         cv.host.classList.add('td-court');
       }
       cv.draw();
-      card.note((mode !== 'path' ? U.say(heat.n < S.MIN ? T.courtFew : T.courtNote, { n: heat.n }) : track ? U.say(T.courtPath, { from: U.clock(d.window[0]), to: U.clock(d.window[1]) }) : T.pathNone) + (one && one.sync === 'unverified' ? ' ' + T.flags.unverified : ''));
-      if (mode === 'heat') card.foot.replaceChildren(h('div', { class: 'td-ramp', lang: 'en' }, ['Fewer', h('i', { 'aria-hidden': 'true' }), 'More, up to ' + U.count(heat.max, 'stroke') + ' in 1 m²']));
+      card.note((mode !== 'path' ? U.say(heat.n < S.MIN ? T.courtFew : T.courtNote, { n: heat.n }) : track ? U.say(T.courtPath, { from: U.clock(d.window[0]), to: U.clock(d.window[1]) }) : T.pathNone) + (d.max && heat.n ? ' ' + T.courtShared : '') + (one && one.sync === 'unverified' ? ' ' + T.flags.unverified : ''));
+      if (mode === 'heat') card.foot.replaceChildren(h('div', { class: 'td-ramp', lang: 'en' }, ['Fewer', h('i', { 'aria-hidden': 'true' }), 'More, up to ' + U.count(d.max || heat.max, 'stroke') + ' in 1 m²']));
       else card.foot.replaceChildren(U.legendKinds(U.kindsIn(d.strokes)), U.legendMarks(U.outsIn(d.strokes)));
     }
     return {

@@ -150,7 +150,9 @@ def answers(sessions: list[Session], tables: list[list[ShotRow]], seed: int = 1)
         trials.append({"trial_id": trial_id, "title": r["drill"] or None, "verdict": r["verdict"], "blocks_done": r["done"],
                        "blocks_planned": r["planned"], "diff": r["diff"], "p": r["p"]})
     return {
-        "miss": {k: miss[k] for k in MISS_KEYS} | {"unverified_sessions": _unverified(sessions, tables, miss["sessions"])},
+        "miss": {k: miss[k] for k in MISS_KEYS}
+        | {"running_count": miss["n_running"], "standing_count": miss["n_standing"],
+           "unverified_sessions": _unverified(sessions, tables, miss["sessions"])},
         "fatigue": {k: tired[k] for k in FATIGUE_KEYS}
         | {"unverified_sessions": _unverified([sessions[i] for i in same], [tables[i] for i in same], tired["sessions"])},
         "trials": trials,
