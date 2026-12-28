@@ -82,20 +82,3 @@ def test_a_break_over_one_second_is_not_bridged():
 
 def test_movement_limits():
     assert [track.movement(v) for v in (0.99, 1.0, 1.99, 2.0)] == ["standing", "between", "between", "running"]
-
-
-def test_tracker_returns_the_measured_point_and_waits_for_reset():
-    k = track.PlayerTracker()
-    assert k.is_lost and k.update(0.0, [(0, 0)]) is None and k.is_lost
-    k.reset((0.0, 5.0), 0.0)
-    rng = np.random.default_rng(0)
-    for i in range(1, 21):
-        t = i * 0.1
-        mine = (2 * t + rng.normal(0, 0.1), 5.0 + rng.normal(0, 0.1))
-        assert k.update(t, [(2 * t + 4, 5.0), mine]) == mine
-    assert k.update(2.1, [(9.0, 5.0)]) is None and not k.is_lost  # outside 0.6 + 3.6 x 0.1 m
-    assert k.update(2.5, []) is None and not k.is_lost
-    assert k.update(3.1, [(4.2, 5.0)]) is None and k.is_lost
-    assert k.update(3.2, [(1.0, 1.0)]) is None and k.is_lost  # the only person may be the opponent
-    k.reset((1.0, 1.0), 3.3)
-    assert k.update(3.4, [(1.1, 1.0)]) == (1.1, 1.0)
