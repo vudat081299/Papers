@@ -33,11 +33,6 @@ struct HandPickers: View {
     }
 
     private func choice(_ title: String, _ hand: Binding<Hand>) -> some View {
-        Picker(title, selection: hand) {
-            Text("Trái").tag(Hand.left)
-            Text("Phải").tag(Hand.right)
-        }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+        Choice(title, [(.left, "Trái"), (.right, "Phải")], selection: hand)
     }
 }

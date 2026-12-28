@@ -11,9 +11,7 @@ struct DataQualityView: View {
                 verdict
                 Card("Số đo") {
                     ForEach(quality.lines) { line in
-                        SideBySide { Text(line.title) } trailing: { Text(line.value).monospacedDigit().foregroundStyle(Palette.faint) }
-                            .font(.subheadline)
-                            .accessibilityElement(children: .combine)
+                        ValueRow(line.title, line.value).font(.subheadline)
                     }
                 }
             }

@@ -74,8 +74,12 @@ struct ComparisonChart: View {
             PointMark(x: .value("Buổi", current.date), y: .value("Số", shown(current.value)))
                 .foregroundStyle(Palette.accent)
                 .symbolSize(120)
-                .annotation(position: .top) {
-                    Text(comparison.metric.text(current.value)).font(.caption.bold().monospacedDigit()).foregroundStyle(Palette.accent)
+                .annotation(position: comesFromAbove ? .bottom : .top) {
+                    Text(comparison.metric.text(current.value))
+                        .font(.caption.bold().monospacedDigit())
+                        .foregroundStyle(Palette.accent)
+                        .padding(.horizontal, 3)
+                        .background(Palette.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: Space.xs))
                 }
         } else {
             // The day without a number: a mark at some height would look like one.
@@ -84,6 +88,12 @@ struct ComparisonChart: View {
                 .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                 .annotation(position: .top) { Text("Buổi này").font(.caption).foregroundStyle(Palette.accent) }
         }
+    }
+
+    /// The number stands on the side of the point that the line does not touch.
+    private var comesFromAbove: Bool {
+        guard let last = earlier.last, let current = comparison.current else { return false }
+        return last.value > current.value
     }
 
     private func shown(_ value: Double) -> Double { comparison.metric == .inRate ? value * 100 : value }
