@@ -399,7 +399,7 @@
        "head": [
         "Usable strokes",
         "Sessions",
-        "Simulated chance to detect 20% → 40%"
+        "Chance to see it"
        ],
        "rows": [
         [
@@ -423,7 +423,7 @@
         1,
         2
        ],
-       "caption": "Mô phỏng theo đúng luật của app, 60 cú dùng được mỗi buổi. Bốn buổi mới là mức tối thiểu; thường phải tới tám buổi mới thấy khác biệt."
+       "caption": "Mô phỏng theo đúng luật của app, 60 cú dùng được mỗi buổi. Cột cuối: cơ hội thấy mức tăng từ 20% lên 40%. Bốn buổi mới là mức tối thiểu; thường phải tới tám buổi mới thấy khác biệt."
       }
      ]
     },
@@ -2415,15 +2415,15 @@
      "rows": [
       [
        "Ready",
-       "Người đeo, tay cầm vợt, pin, dung lượng trống, nút Start"
+       "Nút Start chiếm gần cả màn hình; một dòng nhỏ: tay đeo, pin, iPhone đã nối chưa"
       ],
       [
        "Recording",
-       "Đồng hồ chạy, số mẫu/giây, nút Mark (đánh dấu cú muốn xem lại), nút Stop"
+       "Đồng hồ chạy và nút Mark (đánh dấu cú muốn xem lại). Vuốt sang trang hai: tình trạng ghi, pin, iPhone có đang quay không, nút Stop"
       ],
       [
        "Sync",
-       "File đang chờ gửi, đã gửi, iPhone đã nhận đủ"
+       "Từng buổi đã gửi mấy phần. Khi hiện “iPhone đã nhận đủ” mới có nút xoá khỏi Watch"
       ]
      ]
     },
@@ -2432,15 +2432,17 @@
      "id": "viz-watch-app",
      "label": "Interactive · app preview",
      "title": "Try the Watch app",
-     "goal": "Đi qua đủ ba màn hình của app Watch như khi ra sân.",
-     "caption": "Bấm Start, đợi vài giây rồi bấm Stop; đồng hồ ở đây chạy nhanh gấp 60 lần. **Để ý:** nút xoá chỉ mở khi iPhone báo đã nhận đủ.",
+     "goal": "Đi hết một buổi trên Watch: Start, Mark, Stop, rồi gửi sang iPhone.",
+     "caption": "Bấm Start, đánh dấu vài cú, rồi bấm Next page (trên Watch thật là vuốt) để tới nút Stop; đồng hồ ở đây chạy nhanh gấp 60 lần. **Để ý:** nút xoá chỉ hiện khi iPhone báo đã nhận đủ. Ngoài sân thường không phải chạm Watch lúc đầu: bấm Start trên iPhone thì Watch ghi theo.",
      "texts": {
-      "ready": "Kiểm tra pin và bộ nhớ trước, để không phải dừng giữa buổi.",
-      "recording": "Số mẫu tăng đều là đang ghi tốt. Mark đánh dấu cú muốn xem lại.",
-      "sync": "Gửi từng đoạn. Đứt kết nối thì lần sau gửi tiếp.",
-      "acked": "iPhone đã đếm đủ mẫu và kiểm tra file, nên mới được xoá."
+      "ready": "Nút Start to để bấm được khi tay ướt mồ hôi. Dòng dưới cho biết tay đeo, pin, và iPhone đã nối.",
+      "recording": "Bấm Mark sau cú muốn xem lại. Nút Stop ở trang sau, để không bấm nhầm giữa buổi.",
+      "status": "Trang thứ hai: đang ghi tốt không, pin còn bao nhiêu, iPhone có đang quay không. Stop phải bấm thêm một lần để chắc.",
+      "sync": "Mỗi phút ghi là một phần. Đứt kết nối thì lần sau gửi tiếp phần còn lại.",
+      "acked": "iPhone đã đếm đủ mẫu và kiểm tra từng phần, nên giờ mới được xoá. Chạm vào buổi để thấy nút xoá.",
+      "locked": "Chưa có nút xoá: iPhone chưa báo đã nhận đủ."
      },
-     "alt": "Ba màn hình. Sẵn sàng: người đeo, tay cầm vợt, pin, bộ nhớ, nút Start. Đang ghi: thời gian, số mẫu, khoảng trống, nút Mark và Stop. Gửi sang iPhone: tiến độ gửi, nút xoá khoá tới khi nhận đủ."
+     "alt": "Màn hình Watch. Trước khi ghi: nút Start to, một dòng tay đeo, pin và iPhone. Khi ghi: đồng hồ và nút Mark; trang sau có tình trạng, pin và nút Stop. Đồng bộ: từng buổi với thanh tiến độ gửi; nút xoá chỉ có khi iPhone đã nhận đủ."
     },
     {
      "type": "table",
@@ -2706,16 +2708,41 @@
      "type": "viz",
      "id": "viz-phone-app",
      "label": "Interactive · app preview, example data",
-     "title": "Try the review screens",
+     "title": "Try the iPhone app",
      "goal": "Xem lại một buổi: tìm cú, ghi kết quả, đọc câu trả lời.",
-     "caption": "Bấm một cú trong danh sách, chọn Vào, Lưới, Ngoài hoặc Không rõ; app tự sang cú kế. Rồi mở Tổng kết và Trả lời. **Để ý:** mới có một buổi thì app nói “chưa rõ” kèm số cú còn thiếu, không đoán.",
+     "caption": "Bấm **Ghi**, rồi chọn Vào, Lưới, Ngoài hoặc Không rõ; app tự sang cú kế. Kéo trên đường tốc độ để tua hình. Sau đó mở tab Trả lời, và bấm Nine sessions để xem khi đã đủ cú. **Để ý:** mới có một buổi thì app nói “Chưa đủ cú” kèm số còn thiếu, không đoán. Chỗ đứng lấy từ 45 giây đã đo; loại cú, kết quả và số của chín buổi là ví dụ.",
      "texts": {
-      "list": "Lọc theo loại, bấm vào một cú để xem.",
-      "stroke": "Bấm kết quả là sang cú kế. Loại cú sai thì sửa ngay bên dưới.",
-      "summary": "Bấm vào một con số để xem các cú tạo nên nó.",
-      "answer": "Dưới 240 cú thì chưa kết luận."
+      "home": "Buổi gần nhất ở trên cùng. Mỗi hình trên sân là một cú, đặt ở chỗ người chơi đứng.",
+      "summary": "Bấm vào một loại cú, hoặc một hình trên sân, để xem cú ấy.",
+      "strokes": "Mỗi loại cú có hình riêng, không chỉ khác màu. Bấm vào một cú để xem.",
+      "stroke": "Bấm kết quả là sang cú kế. Tốc độ chạy hiện sau khi ghi, để con số không ảnh hưởng tới người ghi.",
+      "answer": "App cần 240 cú thuận tay dùng được, trong ít nhất bốn buổi. Chưa đủ thì chưa kết luận.",
+      "found": "Số ví dụ. Đủ cú rồi, app vẫn chỉ nói hai điều đi cùng nhau, chưa nói cái nào gây ra.",
+      "film": "Trong app, nút này mở camera: đặt máy, chạm các điểm trên vạch sân, rồi bấm Start.",
+      "trial": "Trong app, nút này tạo một phiên thử nghiệm: bốc thăm lượt nào đánh cách cũ, lượt nào đánh cách mới.",
+      "rule": "Vào: bóng nảy trong sân đơn, chạm vạch cũng tính",
+      "need": "Còn thiếu %n cú thuận tay dùng được, trong ít nhất 4 buổi.",
+      "early": "Mới để xem, chưa phải kết luận.",
+      "fatigue": "Cần 4 buổi cùng một bài đã ghi kết quả.",
+      "practice": "App chỉ gợi ý khi đã biết bạn hỏng nhiều trong tình huống nào.",
+      "together": "Hai điều này đi cùng nhau, chưa chắc cái nào gây ra.",
+      "advice": "Gợi ý để thử. App chưa biết cách này có giúp bạn không.",
+      "tired": "Khác biệt nhỏ thì chừng này cú chưa thấy được.",
+      "kinds": "Thuận tay | Trái tay | Vô-lê thuận | Vô-lê trái | Giao, đập | Chưa rõ",
+      "zones": "Gần lưới | Trong sân | Sát vạch cuối | Sau vạch hơn 1 m",
+      "facts": "Phút trong buổi | Sau vạch cuối | Trong sân | Chạy trước cú | Tốc độ chạy, hiện sau khi ghi",
+      "goals": "Cú dùng được | Trong đó: đang chạy | Trong đó: đã đứng lại | Buổi dùng được",
+      "drill": "Thuận tay chéo sân",
+      "day": "Thứ Hai, 12 tháng 1",
+      "past": "Thứ Bảy, 10 tháng 1 | Thứ Năm, 8 tháng 1 | Thứ Ba, 6 tháng 1 | Chủ Nhật, 4 tháng 1 | Thứ Sáu, 2 tháng 1 | Thứ Ba, 30 tháng 12 | Chủ Nhật, 28 tháng 12 | Thứ Sáu, 26 tháng 12",
+      "q-miss": "Tôi hỏng cú thuận tay khi nào?",
+      "a-miss": "Nhiều hơn khi đang chạy",
+      "q-practice": "Tuần tới nên tập gì?",
+      "a-practice": "Đến sớm, bước nhỏ, giữ thăng bằng",
+      "q-tired": "Cuối buổi tôi có hỏng nhiều hơn không?",
+      "a-tired": "Chưa thấy khác biệt"
      },
-     "alt": "Bốn màn hình: danh sách cú có bộ lọc; một cú với vị trí trên sân, đường tốc độ xoay và bốn nút kết quả; tổng kết số cú từng loại và bản đồ vị trí; câu trả lời kèm số cú đã có trên 240 cú cần thiết."
+     "alt": "Các màn hình iPhone. Buổi chơi: buổi gần nhất với số cú, mặt sân và thanh loại cú. Một buổi: tổng kết và danh sách cú có bộ lọc. Một cú: hình, đường tốc độ xoay, bốn nút kết quả. Trả lời: khi mới có một buổi thì ghi chưa đủ cú và số còn thiếu; khi có chín buổi ví dụ thì so tỷ lệ hỏng lúc chạy 38% với lúc đứng 18%."
     },
     {
      "type": "h3",
