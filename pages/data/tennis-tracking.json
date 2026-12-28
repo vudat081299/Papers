@@ -178,7 +178,7 @@
         "label": "Data source"
        },
        {
-        "text": "Tập bước chân, dừng lại trước khi đánh",
+        "text": "Tập bước chân: đến sớm, bước nhỏ, giữ thăng bằng",
         "label": "What to practise if it differs"
        }
       ],
@@ -345,7 +345,7 @@
         "label": "Conclusion"
        },
        {
-        "text": "Thử “dừng hẳn rồi mới đánh”",
+        "text": "Thử “đến sớm, bước nhỏ, giữ thăng bằng”. Chưa biết chạy có phải nguyên nhân không",
         "label": "Next action"
        }
       ],
@@ -392,7 +392,7 @@
     {
      "type": "ol",
      "items": [
-      "Chọn **một** thay đổi và **một** con số để chấm, trước khi ra sân. Ví dụ: dừng hẳn trước khi đánh; chấm bằng tỷ lệ vào sân.",
+      "Chọn **một** thay đổi và **một** con số để chấm, trước khi ra sân. Ví dụ: đến sớm, thêm vài bước nhỏ, giữ thăng bằng; chấm bằng tỷ lệ vào sân.",
       "Đánh theo lượt 10 cú, xen kẽ cách cũ và cách mới, thứ tự bốc thăm. Nhờ vậy mệt mỏi và gió chia đều cho hai bên.",
       "Đủ số cú mới xem kết quả. Khác biệt nhỏ hơn dao động bình thường thì ghi “chưa rõ”, không cố kết luận.",
       "Giữ thay đổi nếu có tác dụng, rồi thử lại ở một ngày khác."
@@ -693,7 +693,7 @@
         "label": "Input"
        },
        {
-        "text": "Đỉnh gia tốc; đỉnh âm lượng",
+        "text": "Đỉnh gia tốc; đỉnh âm lượng sau khi lọc bỏ tiếng trầm (gió)",
         "label": "Algorithm / model"
        },
        {
@@ -701,7 +701,7 @@
         "label": "Kind"
        },
        {
-        "text": "Chưa",
+        "text": "Cảnh dựng: nghe ra 85–100% số cụm khi gió nhẹ, 40% khi gió giật mạnh",
         "label": "Tested?"
        }
       ],
@@ -712,7 +712,7 @@
         "label": "Input"
        },
        {
-        "text": "Đường thẳng khớp nhất; kiểm lại bằng trượt chuỗi cú",
+        "text": "Đường thẳng khớp nhất; đủ 20 cú thì phải hợp với chuỗi cú",
         "label": "Algorithm / model"
        },
        {
@@ -750,7 +750,7 @@
         "label": "Input"
        },
        {
-        "text": "1D CNN; mốc so sánh là Extra Trees",
+        "text": "1D CNN; mốc so sánh là [[Extra Trees]]",
         "label": "Algorithm / model"
        },
        {
@@ -826,7 +826,7 @@
         "label": "Input"
        },
        {
-        "text": "Chọn khung gần vị trí dự đoán nhất",
+        "text": "Ghép từng người với khung gần chỗ dự đoán nhất; lẫn người thì để trống và hỏi",
         "label": "Algorithm / model"
        },
        {
@@ -834,7 +834,7 @@
         "label": "Kind"
        },
        {
-        "text": "Một người: có, lấy khung to nhất trong vùng sân. Nhiều người: chưa",
+        "text": "Một người: có, lấy khung to nhất trong vùng sân. Nhiều người: mới trên cảnh dựng",
         "label": "Tested?"
        }
       ],
@@ -872,7 +872,7 @@
         "label": "Kind"
        },
        {
-        "text": "Đủ hai chân ở 88–99% số khung",
+        "text": "Đủ hai chân ở 88–99% số khung; app chưa dùng bước này",
         "label": "Tested?"
        }
       ],
@@ -936,12 +936,12 @@
      "rows": [
       [
        "Một người đeo Watch, một iPhone",
-       "Đánh đôi, nhiều người cùng khung",
+       "Đánh đôi, nhiều người cùng khung; app đã có bản đầu, biết hỏi khi lẫn người",
        "Đường vợt 3D"
       ],
       [
-       "Thuận tay, trái tay, giao bóng",
-       "Vô-lê, đập, cú cắt riêng",
+       "Thuận tay, trái tay, giao bóng; app có thêm vô-lê, nhưng còn yếu",
+       "Cú cắt, bỏ nhỏ, lob riêng; tách cú đập khỏi giao bóng",
        "Tốc độ đầu vợt"
       ],
       [
@@ -1222,7 +1222,8 @@
         "label": "Feature"
        }
       ]
-     ]
+     ],
+     "caption": "BQ là câu hỏi của người chơi ({en|business question}). P là chức năng của [app iPhone](#iphone-app), W là chức năng của [app Watch](#watch-app)."
     },
     {
      "type": "h3",
@@ -1247,7 +1248,7 @@
           "Lấy các cú thuận tay có kết quả rõ. Bỏ khoảng giữa 1–2 m/s.",
           "Mỗi cú có bốn yếu tố: đang chạy hay không, đứng sâu bao nhiêu, vung nhanh cỡ nào, đánh lúc nào trong buổi. Có nhiều buổi thì thêm yếu tố “buổi nào”.",
           "Khớp model. Đọc hệ số của “đang chạy” và [[Confidence Interval]] 95% của nó.",
-          "Khoảng tin cậy nằm hẳn trên 0 thì kết luận. Còn chứa 0 thì ghi “chưa rõ”.",
+          "Khoảng tin cậy nằm hẳn trên 0 thì kết luận. Còn chứa 0 thì ghi “chưa thấy khác biệt”; chưa đủ cú mới là “chưa rõ”.",
           "Đổi hệ số ra hai tỷ lệ hỏng dễ đọc: khi chạy và khi đứng, ở cùng một độ sâu."
          ]
         },
@@ -1355,7 +1356,7 @@
         {
          "type": "ol",
          "items": [
-          "Chỉ dùng các đoạn tập **cùng một bài**. Đổi bài thì so sánh hỏng ngay.",
+          "Chỉ dùng các buổi tập **cùng một bài**. Đổi bài giữa buổi thì so sánh hỏng ngay, mà app không tự biết được.",
           "Đưa vào phút thứ mấy của buổi, cùng chỗ đứng và tốc độ chạy.",
           "Đọc hệ số thời gian và khoảng tin cậy."
          ]
@@ -1365,10 +1366,10 @@
          "kind": "note",
          "title": "What the answer looks like",
          "blocks": [
-          "“Chưa rõ: tỷ lệ hỏng có tăng nhẹ nhưng nằm trong mức dao động bình thường.” (ví dụ)"
+          "“Chưa thấy khác biệt: tỷ lệ hỏng có tăng nhẹ nhưng nằm trong mức dao động bình thường.” (ví dụ)"
          ]
         },
-        "**Cần tối thiểu:** vài buổi có cùng bài tập ở đầu và cuối buổi."
+        "**Cần tối thiểu:** vài buổi có cùng bài tập ở đầu và cuối buổi; app đòi ít nhất bốn buổi đặt cùng tên bài."
        ]
       },
       {
@@ -1395,7 +1396,7 @@
           "“Tỷ lệ vào sân 71%, nằm trong mức thường thấy của bạn (62–75%).” (ví dụ)"
          ]
         },
-        "**Cần tối thiểu:** ít nhất năm buổi trước đó."
+        "**Cần tối thiểu:** ít nhất năm buổi trước đó. App chặt hơn: chờ đủ 10 buổi trước, cùng một bài, mỗi buổi từ 30 cú thuận tay."
        ]
       },
       {
@@ -1419,7 +1420,7 @@
          "kind": "note",
          "title": "What the answer looks like",
          "blocks": [
-          "“Dừng hẳn rồi mới đánh: vào sân 78%, cách cũ 61%. Xáo ngẫu nhiên chỉ ra mức này 2 trong 100 lần.” (ví dụ)"
+          "“Đến sớm, bước nhỏ: vào sân 78%, cách cũ 61%. Xáo ngẫu nhiên chỉ ra mức này 2 trong 100 lần.” (ví dụ)"
          ]
         },
         "**Cần tối thiểu:** 13 lượt mỗi cách để thấy 60% lên 80%."
@@ -1437,7 +1438,7 @@
          "type": "ol",
          "items": [
           "Chỉ xét yếu tố mà BQ4 đã kết luận rõ.",
-          "Tính số cú có thể cứu được: số cú trong tình huống đó nhân với mức hỏng thêm.",
+          "Tính số cú hỏng thêm: số cú trong tình huống đó nhân với mức hỏng thêm. Đây chưa phải số cú sẽ cứu được, vì mới thấy hai điều đi cùng nhau.",
           "Đề xuất một bài thử cho yếu tố đứng đầu, rồi kiểm bằng BQ7."
          ]
         },
@@ -1446,7 +1447,7 @@
          "kind": "note",
          "title": "What the answer looks like",
          "blocks": [
-          "“Tập dừng lại trước khi đánh: 72 cú thuận tay lúc chạy, hỏng nhiều hơn 20 điểm phần trăm, tức khoảng 14 cú.” (ví dụ)"
+          "“Đến sớm, bước nhỏ, giữ thăng bằng. 72 cú thuận tay lúc chạy, hỏng nhiều hơn 20 điểm phần trăm, tức khoảng 14 cú. Gợi ý để thử, chưa biết có giúp bạn không.” (ví dụ)"
          ]
         },
         "**Cần tối thiểu:** đã có kết luận từ BQ4."
@@ -1512,7 +1513,7 @@
       1,
       2
      ],
-     "caption": "3,000 lần mô phỏng mỗi dòng. Giả định: đang chạy chiếm khoảng 30% số cú, và người đang chạy thường cũng đang đứng sâu."
+     "caption": "3,000 lần mô phỏng mỗi dòng. Giả định: đang chạy chiếm khoảng 30% số cú, và người đang chạy thường cũng đang đứng sâu. Bảng này so hai cách tính **trong một buổi**, không phải luật kết luận của app: app cần nhiều buổi, xem [Decision rule](#decision-rule)."
     },
     "Dòng giữa là lý do chọn logistic regression. Người đang chạy thường cũng đứng sâu, nên so thẳng hai tỷ lệ dễ **đổ oan cho việc chạy**.",
     {
@@ -1521,7 +1522,7 @@
      "label": "Interactive · simulated strokes",
      "title": "When running gets the blame",
      "goal": "Thấy vì sao so thẳng hai tỷ lệ có thể kết luận sai, dù tính không sai chỗ nào.",
-     "caption": "Mỗi chấm là một cú, đặt theo độ sâu; chấm đặc là cú hỏng. Kéo để người đang chạy đứng sâu hơn, rồi đổi sự thật bằng ba nút. **Để ý:** ở “Only depth matters”, chạy hoàn toàn vô tội, nhưng càng đứng sâu hơn thì cách so thẳng càng hay đổ lỗi cho nó.",
+     "caption": "Mỗi chấm là một cú, đặt theo độ sâu; chấm đặc là cú hỏng. Kéo để người đang chạy đứng sâu hơn, rồi đổi sự thật bằng ba nút. **Để ý:** ở “Only depth matters”, chạy hoàn toàn vô tội, nhưng càng đứng sâu hơn thì cách so thẳng càng hay đổ lỗi cho nó. Mỗi lần mô phỏng ở đây là một buổi, không phải luật của app.",
      "texts": {
       "label": "Two hundred simulated strokes by depth, running and standing, and how often each method blames running",
       "t0": "Sự thật ở đây: chỉ đứng sâu làm hỏng cú. Người đang chạy hỏng nhiều hơn vì họ thường đứng sâu.",
@@ -1719,7 +1720,7 @@
          "type": "h4",
          "text": "To-be"
         },
-        "Đặt máy → bấm Start trên Watch → chơi → bấm Stop → app tự ra danh sách cú → xem, sửa nhãn."
+        "Đặt máy → bấm Start trên iPhone, Watch ghi theo → vỗ tay → chơi → vỗ tay, bấm Stop → app tự ra danh sách cú → ghi kết quả, sửa nhãn."
        ]
       }
      ]
@@ -1745,7 +1746,7 @@
      "rows": [
       [
        "US1",
-       "Bấm một nút trên cổ tay để ghi cả buổi",
+       "Bấm Start một lần để cả hai máy cùng ghi",
        "Hạ tay, tắt màn hình vẫn ghi; đủ ≥ 99% số mẫu",
        "Bắt buộc"
       ],
@@ -1888,12 +1889,12 @@
       [
        "Máy quay bị xê dịch",
        "Một camera trong bộ dữ liệu bị lệch: sai số tăng từ 0.15 lên 0.48 m",
-       "Đối chiếu vạch sân vài phút một lần; lệch thì hiệu chuẩn lại"
+       "Đối chiếu vạch sân vài phút một lần; lệch thì hiệu chuẩn lại. App chưa tự phát hiện, phải nhìn vạch vẽ đè lên hình"
       ],
       [
        "Người chạy ra khỏi hình",
        "Máy sau góc sân chỉ thấy người chơi 61% thời gian thử",
-       "Chọn chỗ đặt máy trước; app vẽ vùng nhìn thấy trên sân"
+       "Chọn chỗ đặt máy trước; app có khung sân mẫu và nút kiểm tra người có đủ trong hình"
       ],
       [
        "Máy nóng, hết pin",
@@ -1930,11 +1931,11 @@
        "steps": [
         {
          "title": "1 · Pair",
-         "text": "Mở app trên cả hai máy. iPhone gửi mã phiên, mã người đeo, tay cầm vợt sang Watch. Lúc này hai máy phải ở gần nhau."
+         "text": "Bấm Start trên iPhone. iPhone mở app trên Watch, gửi mã phiên, mã người đeo, tay cầm vợt, và Watch bắt đầu ghi. Lúc này hai máy phải ở gần nhau."
         },
         {
          "title": "2 · Clap",
-         "text": "Đứng trước camera, vỗ tay ba cái. Cú vỗ hiện ra ở cả video lẫn cảm biến, dùng để khớp giờ hai máy."
+         "text": "Đợi viền màn hình iPhone thành xanh, rồi đứng trước camera vỗ tay ba cái. Cú vỗ hiện ra ở cả video lẫn cảm biến, dùng để khớp giờ hai máy."
         },
         {
          "title": "3 · Record",
@@ -1942,7 +1943,7 @@
         },
         {
          "title": "4 · Transfer",
-         "text": "Bấm Stop và vỗ tay lần nữa. Watch gửi file sang iPhone. iPhone đếm mẫu, kiểm tra file rồi mới báo cho Watch được xoá."
+         "text": "Vỗ tay lần nữa rồi bấm Stop. Watch gửi file sang iPhone. iPhone đếm mẫu, kiểm tra file rồi mới báo cho Watch được xoá."
         },
         {
          "title": "5 · Analyse",
@@ -1994,7 +1995,7 @@
         "label": "Delivery method"
        },
        {
-        "text": "Báo lỗi ngay. Watch vẫn tự bắt đầu được, ghép phiên sau",
+        "text": "iPhone báo đỏ. Bấm Start trên Watch thì Watch vẫn ghi được, ghép phiên sau",
         "label": "If the connection drops"
        }
       ],
@@ -2083,7 +2084,7 @@
       {
        "type": "ul",
        "items": [
-        "**iPhone không tự đánh thức app Watch được** bằng `sendMessage`. Người chơi phải mở app trên Watch trước; chiều ngược lại thì Watch đánh thức được iPhone.",
+        "**iPhone không tự đánh thức app Watch được** bằng `sendMessage`; chiều ngược lại thì Watch đánh thức được iPhone. Muốn một nút Start cho cả hai máy, app này nhờ HealthKit (`startWatchApp`) mở app trên Watch. Không mở được thì iPhone báo đỏ, và người chơi bấm Start ngay trên Watch.",
         "**`transferFile` không tới ngay** và hệ thống có thể giảm tốc. Màn hình phải ghi “đang chờ file từ Watch”, đừng để người dùng tưởng mất dữ liệu.",
         "**Không gửi từng mẫu cảm biến qua sóng khi đang chơi.** File trong Watch mới là bản chính."
        ]
@@ -2355,7 +2356,7 @@
           ],
           [
            "P19",
-           "Chọn khung hình cần xem theo bốn mức",
+           "Chọn khung hình cần xem theo bốn mức (mức bóng để sau)",
            "Hai giờ video chỉ xem khoảng 10% số khung"
           ],
           [
@@ -2424,7 +2425,7 @@
           ],
           [
            "P17",
-           "So tỷ lệ hỏng khi đang chạy và khi đã đứng lại; sau đó tới chỗ đứng, tốc độ vung",
+           "So tỷ lệ hỏng khi đang chạy và khi đã đứng lại, ở cùng chỗ đứng và tốc độ vung. App chưa so riêng theo chỗ đứng hay tốc độ vung",
            "Mỗi nhóm hiện số cú; dưới mức cần thì không kết luận"
           ],
           [
@@ -2504,7 +2505,7 @@
        "2 · Stroke",
        "0.5 giây trước tới 0.5 giây sau mỗi cú do Watch báo",
        "30 khung/giây",
-       "Dáng người và tốc độ chạy lúc đánh"
+       "Tốc độ chạy lúc đánh; dáng người để sau"
       ],
       [
        "3 · Recover",
@@ -2631,7 +2632,7 @@
       [
        "Thông tin phiên",
        "iPhone",
-       "Người đeo (mã, không tên), tay thuận, tay đeo, hướng núm, đời máy, phiên bản app",
+       "Người đeo (mã, không tên), tay cầm vợt, tay đeo, đời máy, bài tập",
        "Vài KB"
       ],
       [
@@ -2847,7 +2848,7 @@
       },
       {
        "title": "2 · Find the claps",
-       "text": "Trên Watch, cú vỗ là đỉnh nhọn của gia tốc. Trên video, cú vỗ là đỉnh nhọn của tiếng. Ba cú vỗ cách nhau không đều (ngắn, dài) thì không nhầm với tiếng đánh bóng. Đứng cách iPhone dưới 2 m khi vỗ: ở 10 m, tiếng tới chậm 29 ms."
+       "text": "Trên Watch, cú vỗ là đỉnh nhọn của gia tốc. Trên video, cú vỗ là đỉnh nhọn của tiếng, tìm sau khi lọc bỏ tiếng trầm vì gió to hơn tiếng vỗ. Ba cú vỗ cách nhau không đều (ngắn, dài) thì không nhầm với tiếng đánh bóng. Đứng cách iPhone dưới 2 m khi vỗ: ở 10 m, tiếng tới chậm 29 ms."
       },
       {
        "title": "3 · Remove the offset",
@@ -2855,7 +2856,7 @@
       },
       {
        "title": "4 · Remove the drift",
-       "text": "Làm lại với cụm vỗ cuối buổi. Độ lệch ở cuối khác ở đầu bao nhiêu thì đó là độ trôi. Kẻ đường thẳng qua hai cụm; có thêm cụm giữa buổi thì nối từng đoạn."
+       "text": "Làm lại với cụm vỗ cuối buổi. Độ lệch ở cuối khác ở đầu bao nhiêu thì đó là độ trôi. Kẻ một đường thẳng qua hai cụm. Cụm giữa buổi thì để dành cho bước 6. Hai cụm cách nhau dưới 10 phút thì chỉ sửa độ lệch."
       },
       {
        "title": "5 · Refine with strokes",
@@ -2863,7 +2864,7 @@
       },
       {
        "title": "6 · Check on unused claps",
-       "text": "Giữ lại một cụm vỗ không dùng ở bước 3 và 4. Sai số ở cụm này mới là sai số thật. Trên 100 ms thì phiên bị đánh dấu “chưa khớp”, không đem phân tích."
+       "text": "Giữ lại một cụm vỗ không dùng ở bước 3 và 4. Sai số ở cụm này mới là sai số thật. Trên 100 ms thì phiên bị đánh dấu “chưa khớp”: không tính chỗ đứng cho tới khi người chơi tự khớp bằng tay."
       },
       {
        "title": "7 · Join the two",
@@ -2932,7 +2933,7 @@
      ],
      "caption": "Thử trên 6 bản ghi iPhone và Apple Watch thật, so với độ lệch mà người ghi đã đặt. Giờ các cú trên video do người gán; để app tự tìm trên video thì cần thử thêm."
     },
-    "Vậy nên: **vỗ tay là cách chính, cú đánh là cách kiểm tra và dự phòng**. Dưới 20 cú thì đừng chỉ dựa vào cú đánh.",
+    "Vậy nên: **vỗ tay là cách chính, cú đánh là cách kiểm tra và dự phòng**. Trong app, khi mỗi máy có đủ 20 cú thì vỗ tay chỉ được nhận nếu hợp với chuỗi cú; hai bên trái nhau rõ rệt thì theo chuỗi cú. Dưới 20 cú thì chỉ dựa vào vỗ tay.",
     {
      "type": "details",
      "deep": true,
@@ -3056,7 +3057,7 @@
      "id": "who",
      "toc": "Match the wearer"
     },
-    "Video có thể có nhiều người. Đầu buổi, app nhờ người đeo Watch giơ tay rồi chạm vào người đó trên hình. Sau đó app bám theo, và hỏi lại khi mất dấu lâu hoặc khi đổi sân."
+    "Video có thể có nhiều người. Sau buổi, app mở một khung hình và hỏi “Đâu là bạn?”; người chơi chạm vào mình. Sau đó app bám theo. Khi hai người đi sát nhau tới mức dễ lẫn, app để trống vị trí rồi hỏi lại, không đoán. Cách này mới thử trên cảnh dựng bằng máy tính."
    ]
   },
   {
@@ -3073,7 +3074,7 @@
      "label": "Interactive · 6,000 real shots",
      "title": "What a stroke looks like on the wrist",
      "goal": "Thấy mỗi loại cú để lại một hình dạng khác nhau trên cảm biến.",
-     "caption": "Bật tắt từng loại cú. Đường là mức giữa của 1,000 cú; bật đúng một loại thì hiện thêm vùng chứa nửa số cú ở giữa. **Để ý:** vô-lê thấp hẳn; giao bóng và đập bóng có hình dạng gần giống nhau, nên model hay nhầm hai loại này.",
+     "caption": "Bật tắt từng loại cú. Đường là mức giữa của 1,000 cú; bật đúng một loại thì hiện thêm vùng chứa nửa số cú ở giữa. Đỉnh của đường thấp hơn đỉnh ghi ở Text version, vì các cú không đạt đỉnh cùng một lúc. **Để ý:** vô-lê thấp hẳn; giao bóng và đập bóng có hình dạng gần giống nhau, nên model hay nhầm hai loại này.",
      "alt": "Đỉnh tốc độ xoay ở mức giữa: thuận tay 1,519 °/s, trái tay 1,538, vô-lê thuận 912, vô-lê trái 1,133, đập 1,676, giao 1,872."
     },
     {
@@ -3182,7 +3183,7 @@
    "title": "Models",
    "toc": "Models",
    "blocks": [
-    "Có năm việc cần model. Ba việc dùng lại thứ có sẵn. Hai việc còn lại, tìm cú và nhận loại cú, dùng chung một model phải tự dạy.",
+    "Có năm việc cần model. Ba việc dùng lại thứ có sẵn. Hai việc còn lại, tìm cú và nhận loại cú, dùng chung một model phải tự dạy. App hôm nay chưa dùng model dáng người và model bóng.",
     {
      "type": "table",
      "sheet": "flow",
@@ -3209,7 +3210,7 @@
        "`VNDetectHumanBodyPoseRequest`, tối đa 19 điểm",
        "Có sẵn trong iOS (Vision)",
        "Không",
-       "iPhone"
+       "Chưa dùng"
       ],
       [
        "Tìm lúc có cú",
@@ -3342,8 +3343,8 @@
        "items": [
         "**Tìm lần đầu:** chạy `VNDetectHumanRectanglesRequest` trên các mảnh ảnh đã phóng to gấp đôi. Kết quả là các khung chữ nhật quanh người.",
         "**Bỏ người ngoài sân:** đổi chân khung ra mét, ai đứng ngoài vùng sân thì bỏ.",
-        "**Bám theo:** Kalman Filter dự đoán người sẽ ở đâu, chọn khung gần chỗ đó nhất. Xa hơn 1.8 m sau 0.5 giây thì coi là người khác.",
-        "**Nhiều người:** ghép các khung với từng người sao cho tổng quãng đường ngắn nhất (thuật toán Hungarian). Phần này chưa thử.",
+        "**Bám theo:** Kalman Filter dự đoán người sẽ ở đâu, chọn khung gần chỗ đó nhất. Xa hơn 1.8 m sau 0.5 giây thì coi là người khác; app nới thêm 0.6 m cho phần đo rung, thành 2.4 m.",
+        "**Nhiều người:** ghép cặp người và khung gần nhau nhất trước. Hai cách ghép gần tốt như nhau thì coi là lẫn: để trống và hỏi. Mới thử trên cảnh dựng.",
         "**Mất dấu:** quay lại bước đầu, tối đa 1 giây, rồi ghi “không có vị trí”."
        ]
       },
@@ -3430,7 +3431,7 @@
       },
       {
        "title": "4 · Start simple",
-       "text": "Dạy một model đơn giản trước (Extra Trees trên các số thống kê: trung bình, đỉnh, độ dao động). Nó là mốc để biết model phức tạp có đáng không."
+       "text": "Dạy một model đơn giản trước ([[Extra Trees]] trên các số thống kê: trung bình, đỉnh, độ dao động). Nó là mốc để biết model phức tạp có đáng không."
       },
       {
        "title": "5 · Train the CNN",
@@ -3853,7 +3854,7 @@
         {
          "type": "ul",
          "items": [
-          "Ghi kết quả vào, lưới, ngoài cho tới khi hai nhóm “đang chạy” và “đã đứng lại” có tổng cộng khoảng 240 cú thuận tay, ở ít nhất ba buổi.",
+          "Ghi kết quả vào, lưới, ngoài cho tới khi hai nhóm “đang chạy” và “đã đứng lại” có tổng cộng khoảng 240 cú thuận tay, ở ít nhất ba buổi (app đòi bốn).",
           "Chạy logistic regression như BQ4 ở mục [Answers](#answers), kết luận theo bảng [Decision rule](#decision-rule).",
           "Nếu thấy khác rõ: đổi một điều, thử xen kẽ như mục [From why to how](#why-to-how)."
          ]
@@ -3916,7 +3917,7 @@
       ],
       [
        "Vị trí khi hai người đánh đôi, che nhau",
-       "Mới thử một người ở nửa sân gần máy",
+       "Video thật mới thử một người ở nửa sân gần máy; nhiều người mới thử trên cảnh dựng",
        "11"
       ],
       [
