@@ -20,7 +20,7 @@ struct DrillEditor: View {
                 } footer: {
                     Text("Các buổi cùng tên bài tập được so với nhau, và được gộp lại để xem cuối buổi có hỏng nhiều hơn không.")
                 }
-                .listRowBackground(Palette.surface)
+                .formRow()
             }
             .scrollContentBackground(.hidden)
             .screenBackground()

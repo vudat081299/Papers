@@ -2,13 +2,6 @@ import Foundation
 import Observation
 import TennisCore
 
-struct CurvePoint: Identifiable, Equatable, Sendable {
-    /// Seconds from the stroke, negative before it.
-    var time: Double
-    var dps: Double
-    var id: Double { time }
-}
-
 /// One session on screen. Edits go to `labels.json` and `outcomes.json` at once; model results are never touched.
 @MainActor
 @Observable
@@ -48,11 +41,6 @@ final class ReviewModel {
 
     func reel(_ items: [StrokeItem]) -> [ClipRange] {
         ClipPlanner.merged(items.compactMap { item in videoTime(of: item).map { (id: item.id, time: $0) } }, duration: duration)
-    }
-
-    /// The other strokes on the curve of this one, in seconds from it.
-    func neighbours(of item: StrokeItem) -> [Double] {
-        items.filter { $0.id != item.id }.map { $0.tWatch - item.tWatch }.filter { abs($0) <= ClipPlanner.before }
     }
 
     func load() async {
@@ -161,13 +149,5 @@ final class ReviewModel {
 
     func setHands(racket: Hand, watch: Hand) async -> Bool {
         await rework { repository, id in try await repository.setHands(racket: racket, watch: watch, session: id) }
-    }
-
-    // MARK: Curve
-
-    /// Wrist speed around one instant of the Watch clock.
-    func curve(around tWatch: Double) async -> [CurvePoint] {
-        let samples = try? await app.repository.motion(sessionID, from: tWatch - ClipPlanner.before, to: tWatch + ClipPlanner.after)
-        return (samples ?? []).map { CurvePoint(time: $0.t - tWatch, dps: $0.gyroDPS) }
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 import TennisCore
 
-/// Find a missed stroke on the full video and add it.
+/// Find a missed stroke on the full video and add it. The curve marks the strokes the app already has, so a high point without a mark is one it missed.
 @MainActor
 struct AddStrokeView: View {
     let model: ReviewModel
@@ -9,35 +9,34 @@ struct AddStrokeView: View {
     @State private var clip = ClipPlayer()
     @State private var kind: StrokeKind = .forehand
     @State private var added = 0
-    @State private var curve: [CurvePoint] = []
+    @State private var curve: ClipCurve?
+    /// The part of the video that the curve shows.
+    @State private var page: ClosedRange<Double>
     @Environment(\.dismiss) private var dismiss
+
+    init(model: ReviewModel, url: URL) {
+        self.model = model
+        self.url = url
+        _page = State(initialValue: ClipCurve.page(at: 0, of: model.duration))
+    }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    if clip.isOpen {
-                        ClipPlayerView(clip: clip)
-                        VStack(spacing: 12) {
-                            ScrubBar(clip: clip, duration: model.duration)
-                            SpeedCurve(points: curve, cursor: nil)
-                            Text("Dừng hình đúng lúc vung nhanh nhất rồi bấm thêm. Đường trên là tốc độ cổ tay quanh lúc đang xem.")
-                                .font(.footnote).foregroundStyle(.secondary)
-                            Picker("Loại cú", selection: $kind) {
-                                ForEach(StrokeKind.playable, id: \.self) { Text($0.title).tag($0) }
-                            }
-                            .frame(minHeight: Theme.minTouch)
-                            Button("Thêm cú ở đây") {
-                                clip.pause()
-                                Task { if await model.add(at: model.videoStart + clip.time, kind: kind) { added += 1 } }
-                            }
-                            .buttonStyle(.primary)
-                            if added > 0 { Notice(level: .info, text: "Đã thêm \(added) cú.") }
-                        }
-                        .padding(.horizontal, 16)
-                    }
+            ClipScreen(clip, frame: model.frameSeconds) {
+                SpeedCurve(curve: curve, clip: clip)
+            } side: {
+                VStack(spacing: Space.s) {
+                    KindMenu(title: kind.title, current: kind) { kind = $0 }
+                        .padding(.horizontal, Space.m)
+                        .background(Palette.surface.opacity(0.8), in: Capsule())
+                    add
                 }
-                .padding(.bottom, 24)
+                .frame(width: 180)
+            } details: { _ in
+                ScrollView { details.padding(Space.l) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        add.padding(Space.l).background(Palette.background.ignoresSafeArea(edges: .bottom))
+                    }
             }
             .navigationTitle("Thêm cú bị sót")
             .navigationBarTitleDisplayMode(.inline)
@@ -45,13 +44,40 @@ struct AddStrokeView: View {
         }
         .onAppear { clip.search(model.duration) }
         .plays(url, on: clip)
-        .task(id: Int((clip.time * 10).rounded())) {
-            guard !clip.isPlaying, let sync = model.bundle?.sync, sync.status != .failed else { return }
-            // Wait for the finger to rest before reading motion data.
-            try? await Task.sleep(for: .milliseconds(150))
-            guard !Task.isCancelled else { return }
-            curve = await model.curve(around: sync.toWatch(model.videoStart + clip.time))
-        }
+        // Only when the needle has left the page: turning it at the edge would run away under the finger.
+        .onChange(of: clip.time) { if !page.contains(clip.time) { page = ClipCurve.page(at: clip.time, of: model.duration) } }
+        .task(id: page) { await read() }
+        .sensoryFeedback(.success, trigger: added)
         .errorAlert("Có lỗi", message: Bindable(model).error)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            WholeVideoBar(clip: clip, duration: model.duration)
+            Text("Đỉnh nào chưa có dấu là cú app bỏ sót. Dừng đúng lúc vung nhanh nhất rồi thêm.").font(.subheadline).foregroundStyle(Palette.faint)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Loại cú").font(.headline).foregroundStyle(Palette.ink)
+                KindChips(selected: kind) { kind = $0 }
+            }
+            if added > 0 { StatusPill(severity: .good, text: "Đã thêm \(added) cú") }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var add: some View {
+        Button("Thêm cú ở đây") {
+            clip.pause()
+            Task {
+                guard await model.add(at: model.videoStart + clip.time, kind: kind) else { return }
+                added += 1
+                await read()
+            }
+        }
+        .buttonStyle(.primary)
+    }
+
+    private func read() async {
+        let loaded = await model.curve(over: page)
+        if !Task.isCancelled { curve = loaded }
     }
 }

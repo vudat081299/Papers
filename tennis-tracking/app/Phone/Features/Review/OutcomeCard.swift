@@ -23,11 +23,16 @@ struct OutcomeCard: View {
     }
 
     private func headline(_ share: Double, of known: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(Format.percent(share)).font(.title.bold().monospacedDigit()).contentTransition(.numericText())
-            Text("vào, trong \(known) cú rõ kết quả").font(.subheadline).foregroundStyle(Palette.faint)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) { rate(share, of: known) }
+            VStack(alignment: .leading, spacing: 0) { rate(share, of: known) }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func rate(_ share: Double, of known: Int) -> some View {
+        Text(Format.percent(share)).font(.title.bold().monospacedDigit()).contentTransition(.numericText())
+        Text("vào, trong \(known) cú rõ kết quả").font(.subheadline).foregroundStyle(Palette.faint)
     }
 
     private func counts(_ tally: OutcomeTally) -> some View {
@@ -39,15 +44,14 @@ struct OutcomeCard: View {
         }
     }
 
-    private func cell<Mark: View>(_ title: String, _ count: Int, _ result: StrokeFilter.Result, @ViewBuilder mark: () -> Mark) -> some View {
-        let mark = mark()
-        return NavigationLink {
-            StrokeListView(title: title, model: model, filter: StrokeFilter(results: [result]))
-        } label: {
-            CountCell(title: title, count: count) { mark }
+    @ViewBuilder private func cell<Mark: View>(_ title: String, _ count: Int, _ result: StrokeFilter.Result, @ViewBuilder mark: () -> Mark) -> some View {
+        let cell = CountCell(title: title, count: count, mark: mark)
+        if count == 0 { cell } else {
+            NavigationLink {
+                StrokeListView(title: title, model: model, filter: StrokeFilter(results: [result]))
+            } label: { cell }
+                .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
-        .disabled(count == 0)
     }
 
     private func misses(_ items: [StrokeItem]) -> some View {

@@ -23,8 +23,7 @@ struct IntroView: View {
                 consent.tag(Page.consent)
                 hands.tag(Page.hands)
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .never))
+            .tabViewStyle(.page(indexDisplayMode: .never))
             next.padding(Space.l)
         }
         .screenBackground()
@@ -35,15 +34,15 @@ struct IntroView: View {
 
     private var idea: some View {
         IntroPage("Xem lại từng cú đánh") { CourtScene() } content: {
-            IntroLine("iphone.gen3", "Đặt iPhone sau góc sân, đeo Watch, bấm Start")
-            IntroLine("figure.tennis", "App tìm từng cú, đoán loại cú, chỗ đứng")
+            IntroLine("iphone.gen3", "Đặt iPhone sau góc sân, đeo Watch")
+            IntroLine("figure.tennis", "Bấm Start rồi chơi, app tìm từng cú đánh")
             IntroLine("flag.fill", "Vừa hỏng một cú? Bấm Mark trên Watch")
         }
     }
 
     private var setup: some View {
         IntroPage("Đặt máy và vỗ tay") { CameraPlaceScene() } content: {
-            IntroLine("ruler", "Sau góc phía thuận tay, cao quá đầu người")
+            IntroLine("ruler", "Sau góc phía thuận tay, cao quá đầu")
             IntroLine("viewfinder", "Chạm các giao điểm vạch để app đo sân")
             IntroLine("hands.clap", "Đầu và cuối buổi, vỗ ba cái để khớp giờ")
             ClapRhythm()
@@ -55,12 +54,11 @@ struct IntroView: View {
 
     private var consent: some View {
         IntroPage("Hỏi trước khi quay người khác") { SymbolScene(symbol: "person.2.fill") } content: {
-            IntroLine("person.2", "Nói với người cùng sân, sân bên: quay để làm gì")
+            IntroLine("person.2", "Nói trước với người cùng sân, sân bên")
             IntroLine("lock.iphone", "Mọi thứ chỉ nằm trên iPhone và Watch")
             MoreText(PrivacyText.paragraphs, title: PrivacyText.title)
             Toggle("Tôi sẽ hỏi và chỉ quay khi mọi người đồng ý", isOn: $agreed)
                 .font(.body.weight(.semibold))
-                .tint(Palette.accent)
                 .padding(Space.l)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         }
@@ -78,7 +76,8 @@ struct IntroView: View {
 
     /// Pages can be swiped, so the last one can be reached without the consent of the third.
     private var next: some View {
-        VStack(spacing: Space.s) {
+        VStack(spacing: Space.m) {
+            PageDots(page: page.rawValue, count: Page.allCases.count)
             if page == .consent, !agreed { hint("Bật mục trên để tiếp") }
             if page == .hands, !agreed { hint("Còn một điều cần bạn đồng ý ở trang trước") }
             Button(nextTitle, action: goOn)
@@ -131,8 +130,7 @@ private struct IntroPage<Picture: View, Content: View>: View {
             .frame(maxWidth: 560, alignment: .leading)
             .padding(.horizontal, Space.l)
             .padding(.top, Space.xl)
-            // Room for the dots.
-            .padding(.bottom, 48)
+            .padding(.bottom, Space.l)
             .frame(maxWidth: .infinity)
         }
     }
@@ -142,6 +140,7 @@ private struct IntroPage<Picture: View, Content: View>: View {
 private struct IntroLine: View {
     let symbol: String
     let text: String
+    @ScaledMetric(relativeTo: .body) private var symbolWidth: CGFloat = 28
 
     init(_ symbol: String, _ text: String) {
         self.symbol = symbol
@@ -150,10 +149,27 @@ private struct IntroLine: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.m) {
-            Image(systemName: symbol).foregroundStyle(Palette.accent).frame(minWidth: 28).accessibilityHidden(true)
+            Image(systemName: symbol).foregroundStyle(Palette.accent).frame(width: symbolWidth).accessibilityHidden(true)
             Text(text)
         }
         .font(.body)
+    }
+}
+
+/// Below the pages, where they never cover text.
+@MainActor
+private struct PageDots: View {
+    let page: Int
+    let count: Int
+
+    var body: some View {
+        HStack(spacing: Space.s) {
+            ForEach(0..<count, id: \.self) { index in
+                Circle().fill(index == page ? Palette.accent : Palette.faint.opacity(0.35)).frame(width: 8, height: 8)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Trang \(page + 1) trên \(count)")
     }
 }
 

@@ -13,7 +13,7 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 | `fixtures/` | đáp án chung; Swift và Python phải ra cùng số |
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
 | `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
-| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
+| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `why-crashed.py`: in lý do app văng trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
 
 Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 

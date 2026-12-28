@@ -14,7 +14,7 @@ struct SettingsView: View {
                     devices
                     about
                 }
-                .listRowBackground(Palette.surface)
+                .formRow()
             }
             .scrollContentBackground(.hidden)
             .screenBackground()

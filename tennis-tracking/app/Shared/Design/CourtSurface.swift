@@ -34,6 +34,7 @@ struct CourtFrame: Equatable, Sendable {
 }
 
 /// The one drawing of a tennis court in the app. `under` is painted below the lines, `over` above them.
+/// When only one half is shown, the strip beyond the net is plain ground.
 @MainActor
 struct CourtSurface: View {
     typealias Paint = (inout GraphicsContext, CGSize) -> Void
@@ -46,12 +47,24 @@ struct CourtSurface: View {
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.courtOutside))
             context.fill(Path(rect(Point2(x: Court.length, y: 0), Point2(x: 0, y: Court.width), size)), with: .color(Palette.courtInside))
             under(&context, size)
-            lines(&context, size)
+            var half = context
+            if let beyond = beyondNet(size) {
+                context.fill(Path(beyond), with: .color(Palette.courtOutside))
+                context.fill(Path(beyond), with: .color(.black.opacity(0.2)))
+                half.clip(to: Path(CGRect(x: 0, y: beyond.maxY, width: size.width, height: size.height - beyond.maxY)))
+            }
+            lines(&half, size)
             net(&context, size)
             over(&context, size)
         }
         .aspectRatio(frame.ratio, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: Radius.court, style: .continuous))
+    }
+
+    private func beyondNet(_ size: CGSize) -> CGRect? {
+        guard frame.depth.upperBound < Court.length else { return nil }
+        let net = frame.place(Point2(x: Court.length / 2, y: 0), in: size).y
+        return net > 0 ? CGRect(x: 0, y: 0, width: size.width, height: net) : nil
     }
 
     private func rect(_ topLeft: Point2, _ bottomRight: Point2, _ size: CGSize) -> CGRect {
@@ -92,7 +105,7 @@ extension GraphicsContext {
     func draw(_ kind: StrokeKind, at centre: CGPoint, side: CGFloat) {
         let box = CGRect(x: centre.x - side / 2, y: centre.y - side / 2, width: side, height: side)
         let path = KindShape(kind: kind).path(in: box)
-        stroke(path, with: .color(Palette.courtOutside), style: StrokeStyle(lineWidth: max(1, side * 0.28), lineJoin: .round))
+        stroke(path, with: .color(Palette.courtOutside), style: StrokeStyle(lineWidth: max(1.5, side * 0.34), lineJoin: .round))
         fill(path, with: .color(kind.colorOnCourt))
     }
 }

@@ -6,14 +6,22 @@ import Observation
 @MainActor
 @Observable
 final class ClipPlayer {
+    enum Speed: Float, CaseIterable {
+        case normal = 1, half = 0.5, quarter = 0.25
+
+        var next: Speed { self == .normal ? .half : self == .half ? .quarter : .normal }
+        var title: String { Format.number(Double(rawValue), digits: self == .normal ? 0 : self == .half ? 1 : 2) + "×" }
+    }
+
     private(set) var player: AVPlayer?
     private(set) var time = 0.0
     private(set) var isPlaying = false
     private(set) var failed = false
-    var speed: Float = 1 { didSet { if isPlaying { player?.rate = speed } } }
+    /// Which of the ranges is on screen.
+    private(set) var index = 0
+    var speed = Speed.normal { didSet { if isPlaying { player?.rate = speed.rawValue } } }
 
     @ObservationIgnored private var ranges: [ClosedRange<Double>] = []
-    @ObservationIgnored private var index = 0
     @ObservationIgnored private var loops = true
     /// Asked to play before the player was there.
     @ObservationIgnored private var playsWhenOpen = false
@@ -22,8 +30,6 @@ final class ClipPlayer {
     /// Only the newest target matters while a finger is dragging.
     @ObservationIgnored private var isSeeking = false
     @ObservationIgnored private var wanted: Double?
-
-    var isOpen: Bool { player != nil }
 
     /// Goes on where the screen was left.
     func open(_ url: URL) {
@@ -61,9 +67,15 @@ final class ClipPlayer {
     func show(_ ranges: [ClosedRange<Double>], loops: Bool) {
         self.ranges = ranges
         self.loops = loops
-        index = 0
-        guard let first = ranges.first else { return pause() }
-        seek(to: first.lowerBound)
+        guard !ranges.isEmpty else { return pause() }
+        play(range: 0)
+    }
+
+    /// From its first frame.
+    func play(range: Int) {
+        guard ranges.indices.contains(range) else { return }
+        index = range
+        seek(to: ranges[range].lowerBound)
         play()
     }
 
@@ -78,7 +90,7 @@ final class ClipPlayer {
         guard let player else { return playsWhenOpen = true }
         if let last = ranges.last, time >= last.upperBound - 0.05 { index = 0; seek(to: ranges[0].lowerBound) }
         isPlaying = true
-        player.rate = speed
+        player.rate = speed.rawValue
     }
 
     func pause() {
@@ -89,10 +101,14 @@ final class ClipPlayer {
 
     func toggle() { if isPlaying { pause() } else { play() } }
 
+    /// Stands still at one moment of the range on screen.
     func scrub(to time: Double) {
         pause()
-        seek(to: time)
+        guard ranges.indices.contains(index) else { return }
+        seek(to: min(ranges[index].upperBound, max(ranges[index].lowerBound, time)))
     }
+
+    func step(_ seconds: Double) { scrub(to: time + seconds) }
 
     private func seek(to target: Double) {
         time = target

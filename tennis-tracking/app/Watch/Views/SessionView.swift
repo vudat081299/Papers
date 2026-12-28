@@ -12,7 +12,7 @@ struct SessionView: View {
         List {
             if let item { rows(item) }
         }
-        .navigationTitle(item?.title ?? "")
+        .navigationTitle("Buổi")
         .confirmsDeleting($deleting)
         .onChange(of: item == nil) { dismiss() }
     }
@@ -21,6 +21,7 @@ struct SessionView: View {
 
     @ViewBuilder
     private func rows(_ item: TransferQueue.Item) -> some View {
+        DetailRow(title: "Bắt đầu lúc", value: item.title)
         DetailRow(title: "Gửi sang iPhone", value: state(item))
         if item.state != .damaged {
             DetailRow(title: "Đã ghi", value: recorded(item))

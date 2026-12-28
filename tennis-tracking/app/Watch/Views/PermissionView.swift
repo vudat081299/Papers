@@ -19,7 +19,7 @@ struct PermissionView: View {
 
     @ViewBuilder
     private var question: some View {
-        Text("Cho phép để ghi cả khi tắt màn hình")
+        Text("Cho phép để ghi khi tắt màn hình")
             .font(.headline)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)

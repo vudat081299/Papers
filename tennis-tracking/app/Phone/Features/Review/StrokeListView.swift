@@ -16,11 +16,21 @@ struct StrokeListView: View {
     }
 
     var body: some View {
+        let shown = filter.apply(model.items)
         List { StrokeListSection(model: model, filter: $filter, picked: $picked) }
-            .safeAreaInset(edge: .bottom) { StrokePickBar(model: model, shown: filter.apply(model.items), picked: $picked) }
+            .scrollContentBackground(.hidden)
+            .screenBackground()
+            .safeAreaInset(edge: .bottom, spacing: 0) { StrokePickBar(model: model, shown: shown, picked: $picked) }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ReelLink(model: model, items: filter.apply(model.items)) }
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    ReelLink(model: model, items: shown)
+                    Menu("Thêm", systemImage: "ellipsis.circle") {
+                        Button(picked == nil ? "Chọn nhiều cú" : "Thôi chọn nhiều", systemImage: "checkmark.circle") { picked = picked == nil ? [] : nil }
+                    }
+                }
+            }
             .errorAlert("Có lỗi", message: Bindable(model).error)
     }
 }

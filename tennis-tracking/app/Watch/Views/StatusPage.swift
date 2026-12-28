@@ -20,7 +20,10 @@ struct StatusPage: View {
                     .buttonStyle(BigButtonStyle(role: .stop))
                     .frame(height: Touch.field)
             }
+            .padding(.horizontal, ScreenLayout.side)
+            .padding(.bottom, ScreenLayout.bottom)
         }
+        .ignoresSafeArea(.container, edges: .horizontal)
         .confirmationDialog("Dừng ghi?", isPresented: $isConfirmingStop) {
             Button("Stop", role: .destructive) { Task { await model.stop() } }
             Button("Ghi tiếp", role: .cancel) {}

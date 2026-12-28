@@ -43,7 +43,7 @@ struct CourtMapView: View {
             .contentShape(Rectangle())
         }
         .accessibilityLabel("Loại cú trên bản đồ: \(kind?.title ?? "Mọi loại")")
-        .padding(.vertical, -Space.m)
+        .tightInHeader()
     }
 
     private var nothing: some View {
@@ -85,16 +85,17 @@ struct CourtMapView: View {
     private func caption(_ map: CourtMap) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(map.zones).font(.subheadline.weight(.semibold))
-            HStack(spacing: Space.s) {
+            SideBySide {
                 if map.isDensity { DensityLegend(largest: map.largest) } else {
                     Text("\(map.strokes.count) cú · mỗi hình một cú").font(.footnote).foregroundStyle(Palette.faint)
                 }
-                Spacer(minLength: Space.s)
+            } trailing: {
                 MoreText(Self.reading, title: "Cách đọc")
             }
+            .padding(.bottom, -Space.s)
             if model.bundle?.sync?.status == .unverified {
                 Label("Buổi này chưa kiểm được giờ giữa Watch và video.", systemImage: Severity.warning.symbol)
-                    .labelStyle(.tight).font(.footnote).foregroundStyle(Palette.warning)
+                    .font(.footnote).foregroundStyle(Palette.warning)
             }
         }
     }
@@ -103,6 +104,7 @@ struct CourtMapView: View {
         "Lưới ở phía trên. Khi bạn đổi sân, chỗ đứng được xoay về cùng một nửa.",
         "Dưới \(TennisConfig.positionMinStrokes) cú, mỗi hình là một cú. Chạm vào hình để xem cú ấy.",
         "Từ \(TennisConfig.positionMinStrokes) cú, app đếm số cú trong từng ô 1 m: ô càng sáng thì càng nhiều cú. Chạm vào ô để xem các cú ở đó.",
+        "Không cú nào gần lưới thì app vẽ gần hơn, chỉ phần cuối sân.",
         "Đứng xa hơn khung hình thì được vẽ sát mép.",
     ]
 

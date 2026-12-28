@@ -6,6 +6,7 @@ import TennisCore
 struct HandPickers: View {
     @Binding var racket: Hand
     @Binding var watch: Hand
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         picker("Tay cầm vợt", $racket)
@@ -14,15 +15,18 @@ struct HandPickers: View {
     }
 
     private func picker(_ title: String, _ hand: Binding<Hand>) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack {
-                Text(title).fixedSize()
-                Spacer(minLength: Space.m)
-                choice(title, hand).fixedSize()
-            }
-            VStack(alignment: .leading, spacing: Space.s) {
-                Text(title)
-                choice(title, hand)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    Text(title)
+                    choice(title, hand)
+                }
+            } else {
+                HStack {
+                    Text(title)
+                    Spacer(minLength: Space.m)
+                    choice(title, hand).fixedSize()
+                }
             }
         }
         .frame(minHeight: Touch.small)

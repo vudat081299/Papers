@@ -42,6 +42,24 @@ extension Gallery {
             let quality = DataQuality((await data.review(data.filmed)).bundle!)
             screen { DataQualityView(quality: quality) }
         },
+        GalleryPage("home-quality-doubt") { data in
+            let quality = DataQuality(doubtful((await data.review(data.filmed)).bundle!))
+            screen { DataQualityView(quality: quality) }
+        },
+        GalleryPage("home-court-net") { data in
+            let model = await data.review(data.filmed)
+            cards { StrokeCourt(map: CourtMap(atNet(model.items))); StrokeCourt(map: CourtMap(atNet(model.items))).frame(width: 128) }
+        },
+        GalleryPage("home-rows") { data in
+            let bundle = (await data.review(data.filmed)).bundle!
+            cards {
+                RecordPrompt(forehands: 7, marked: 2) { _ in }
+                RecordPrompt(forehands: 0, marked: 2) { _ in }
+                RecordPrompt(forehands: 7, marked: 0, isMain: false) { _ in }
+                DataQualityRow(quality: DataQuality(bundle))
+                DataQualityRow(quality: DataQuality(doubtful(bundle)))
+            }
+        },
     ]
 
     private static let intro: [GalleryPage] = IntroView.Page.allCases.map { page in
@@ -53,6 +71,22 @@ extension Gallery {
         GalleryPage("home-hands") { data in HandsView(model: await data.review(data.filmed)) },
         GalleryPage("home-drill") { data in DrillEditor(model: await data.review(data.filmed)) },
     ]
+
+    private static func doubtful(_ bundle: SessionBundle) -> SessionBundle {
+        var bundle = bundle
+        bundle.sync?.status = .unverified
+        bundle.work.reducedDetail = true
+        return bundle
+    }
+
+    /// The same strokes with every volley played near the net.
+    private static func atNet(_ items: [StrokeItem]) -> [StrokeItem] {
+        items.map { item in
+            var item = item
+            if item.kind == .forehandVolley || item.kind == .backhandVolley { item.place?.x += 9 }
+            return item
+        }
+    }
 
     private static func screen<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         NavigationStack { content() }

@@ -33,7 +33,7 @@ enum OutcomeQueue {
         let waiting = SessionRows.unfinishedNote(report.unfinished)
         switch report.verdict {
         case .tooManyUnsure:
-            return "Bạn ghi “Không rõ” cho \(report.unsureCount) trên \(report.recordedCount) cú thuận tay, nên app chưa tính được “hỏng khi nào”. Ghi thêm những cú nhìn rõ kết quả." + waiting
+            return "Bạn ghi “Không rõ” cho \(report.unsureCount) trên \(report.recordedCount) cú thuận tay, nên app chưa tính được “hỏng khi nào”. Phóng to hình và xem chậm để ít cú “Không rõ” hơn; vẫn ghi mọi cú, đừng chỉ chọn cú dễ nhìn." + waiting
         case .notEnough:
             return "Cần thêm ít nhất \(max(1, needed(report) - report.unfinished)) cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào”." + waiting
         case .moreMisses, .fewerMisses, .noDifferenceSeen:

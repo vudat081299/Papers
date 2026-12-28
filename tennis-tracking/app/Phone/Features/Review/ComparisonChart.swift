@@ -7,17 +7,25 @@ import SwiftUI
 struct ComparisonChart: View {
     let comparison: SessionComparison
     @ScaledMetric private var height: CGFloat = 132
+    /// The number and the name of this session stand above the plot.
+    @ScaledMetric private var headroom: CGFloat = 16
 
     private var earlier: [SessionComparison.Entry] { Array(comparison.earlier.suffix(12)) }
     private var all: [SessionComparison.Entry] { earlier + (comparison.current.map { [$0] } ?? []) }
 
+    private var scale: ChartScale {
+        let values = all.map(\.value) + (comparison.middle.map { [$0] } ?? [])
+        return comparison.metric == .inRate ? ChartScale(values.map(shown), limits: 0...100) : ChartScale(values)
+    }
+
     var body: some View {
+        let scale = scale
         Chart {
             usual
             history
             thisSession
         }
-        .chartYScale(domain: .automatic(includesZero: false))
+        .chartYScale(domain: scale.domain)
         // Room for the number of this session at the right edge.
         .chartXScale(range: .plotDimension(padding: 28))
         .chartXAxis {
@@ -26,12 +34,15 @@ struct ComparisonChart: View {
             }
         }
         .chartYAxis {
-            AxisMarks(values: .automatic(desiredCount: 3)) { value in
+            AxisMarks(values: scale.marks) { value in
                 AxisGridLine()
                 AxisValueLabel { if let number = value.as(Double.self) { Text(tick(number)).font(.caption) } }
             }
         }
         .frame(height: height)
+        .padding(.top, headroom)
+        // The axes run out of room beyond this; the sentence above and VoiceOver say the same.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(comparison.metric.title), \(comparison.earlier.count) buổi trước và buổi này. \(comparison.sentence)")
         .accessibilityChartDescriptor(ComparisonSound(title: comparison.metric.title, summary: comparison.sentence, entries: all, text: comparison.metric.text))

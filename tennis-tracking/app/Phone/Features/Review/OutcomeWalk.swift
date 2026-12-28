@@ -18,11 +18,16 @@ final class OutcomeWalk {
         }
     }
 
+    /// How long a tapped button stays filled before the next stroke comes.
+    static let pause = Duration.milliseconds(150)
+
     let review: ReviewModel
     private(set) var purpose: Purpose
     /// `nil` until the session is read. Fixed then, so a recorded stroke can still be gone back to.
     private(set) var ids: [String]?
     private(set) var index = 0
+    /// The result just tapped, until the next stroke comes.
+    private(set) var chosen: ShotOutcome?
     /// The answer when the walk started, and now.
     private var before: MissReport?
     private var report: MissReport?
@@ -38,16 +43,26 @@ final class OutcomeWalk {
     /// `nil` at the end.
     var item: StrokeItem? { ids.flatMap { $0.indices.contains(index) ? review.item($0[index]) : nil } }
     var left: Int { (ids?.count ?? 0) - index }
+    var canGoBack: Bool { index > 0 }
+    /// Past the last stroke, or nothing to go through.
+    var isDone: Bool { ids != nil && item == nil }
     /// Strokes of any kind that could be recorded once this walk is over.
     var others: Int { purpose == .others ? 0 : queue(.others).count }
 
     var note: String {
-        guard let report, let before else { return " " }
+        guard let report, let before else { return "" }
         guard purpose == .forehands else { return "Kết quả lưu ngay khi bấm." }
         guard hasUsable else {
             return "Các cú này chưa có vị trí trên sân, nên chỉ dùng cho tỷ lệ vào sân, chưa giúp trả lời “hỏng khi nào”."
         }
         return OutcomeQueue.note(report, before: before)
+    }
+
+    /// Usable forehands on the way to the next answer. `nil` when recording more is not what is missing.
+    var goal: (done: Int, total: Int)? {
+        guard purpose == .forehands, hasUsable, let report, report.verdict != .tooManyUnsure, let next = report.nextLook else { return nil }
+        let done = report.available + report.unfinished
+        return done < next ? (done, next) : nil
     }
 
     func open() async {
@@ -87,6 +102,17 @@ final class OutcomeWalk {
 
     func next() { index += 1 }
     func back() { index = max(0, index - 1) }
+
+    /// Shows the tapped button for a moment, then records. Returns what VoiceOver says about it.
+    func choose(_ outcome: ShotOutcome) async -> String? {
+        guard chosen == nil, let item else { return nil }
+        chosen = outcome
+        try? await Task.sleep(for: Self.pause)
+        chosen = nil
+        guard self.item?.id == item.id else { return nil }
+        record(outcome)
+        return "Đã ghi \(outcome.title). " + (left > 0 ? "Còn \(left) cú." : "Đã đi hết.")
+    }
 
     /// The next stroke comes at once; saving goes on meanwhile.
     func record(_ outcome: ShotOutcome) {

@@ -4,165 +4,121 @@ import TennisCore
 /// One stroke: picture, wrist speed, result, correction. Works through the list it was opened from.
 @MainActor
 struct StrokeDetailView: View {
-    let model: ReviewModel
-    /// Fixed when the screen opens, so correcting a kind does not make the stroke jump out of a filtered list.
-    let ids: [String]
-    @State private var index: Int
+    @State private var browser: StrokeBrowser
     @State private var clip = ClipPlayer()
-    @State private var curve: [CurvePoint] = []
+    @State private var curve: ClipCurve?
     @State private var asksToReject = false
+    /// The place belongs to somebody else on court.
+    private let onNotMe: ((StrokeItem) -> Void)?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: ReviewModel, ids: [String], start: String) {
-        self.model = model
-        self.ids = ids
-        _index = State(initialValue: ids.firstIndex(of: start) ?? 0)
+    init(model: ReviewModel, ids: [String], start: String, onNotMe: ((StrokeItem) -> Void)? = nil) {
+        _browser = State(initialValue: StrokeBrowser(review: model, ids: ids, start: start))
+        self.onNotMe = onNotMe
     }
 
-    private var item: StrokeItem? { ids.indices.contains(index) ? model.item(ids[index]) : nil }
+    private var model: ReviewModel { browser.review }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                video
-                if let item { details(item).padding(.horizontal, 16) }
+        screen
+            .navigationTitle("Cú \(browser.index + 1) / \(browser.ids.count)")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .tabBar)
+            .plays(model.videoURL, on: clip)
+            .showsStroke(browser.item, of: model, on: clip, curve: $curve)
+            .onChange(of: browser.isDone) { dismiss() }
+            .sensoryFeedback(.selection, trigger: browser.chosen) { $1 != nil }
+            .sensoryFeedback(.success, trigger: browser.isDone)
+            .errorAlert("Có lỗi", message: Bindable(model).error)
+            .confirmationDialog("Không phải cú đánh?", isPresented: $asksToReject, titleVisibility: .visible) {
+                Button("Bỏ khỏi danh sách", role: .destructive) { Task { await browser.reject() } }
+            } message: {
+                Text("Bạn có thể lấy lại trong mục Nhịp bị loại.")
             }
-            .padding(.bottom, 24)
-        }
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle("Cú \(index + 1) trên \(ids.count)")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button("Cú trước", systemImage: "chevron.left") { index -= 1 }.disabled(index <= 0)
-                Spacer()
-                if let item { Text(item.kind.title).font(.subheadline.weight(.semibold)) }
-                Spacer()
-                Button("Cú sau", systemImage: "chevron.right") { index += 1 }.disabled(index + 1 >= ids.count)
+    }
+
+    private var screen: some View {
+        let isFilmed = browser.item.map(model.isFilmed) ?? false
+        return ClipScreen(clip, frame: model.frameSeconds, isFilmed: isFilmed) {
+            SpeedCurve(curve: curve, clip: isFilmed ? clip : nil)
+        } side: {
+            VStack(spacing: Space.s) {
+                pager(isOnPicture: true)
+                if let item = browser.item, item.kind != .none { outcomes(item, .column) }
             }
-        }
-        .plays(model.videoURL, on: clip)
-        .task(id: index) { await show() }
-        .errorAlert("Có lỗi", message: Bindable(model).error)
-        .confirmationDialog("Không phải cú đánh?", isPresented: $asksToReject, titleVisibility: .visible) {
-            Button("Bỏ khỏi danh sách", role: .destructive) {
-                guard let item else { return }
-                Task {
-                    await model.reject(item)
-                    advance()
-                }
-            }
-        } message: {
-            Text("Bạn có thể lấy lại trong mục Nhịp bị loại.")
+            .frame(width: 116)
+        } details: { _ in
+            ScrollView { if let item = browser.item { details(item).padding(Space.l) } }
+                .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         }
     }
 
-    // MARK: Parts
+    // MARK: Details
 
-    @ViewBuilder private var video: some View {
-        if clip.isOpen, range != nil {
-            ClipPlayerView(clip: clip)
-        } else {
-            ContentUnavailableView("Không có hình cho cú này", systemImage: "video.slash",
-                                   description: Text(model.videoURL == nil ? "Buổi này chỉ có dữ liệu từ Watch." : "Cú này nằm ngoài đoạn đã quay."))
-                .frame(maxWidth: .infinity)
-                .frame(height: 200)
-        }
-    }
-
-    @ViewBuilder private func details(_ item: StrokeItem) -> some View {
-        Card("Tốc độ xoay cổ tay") {
-            SpeedCurve(points: curve, cursor: cursor(item), others: model.neighbours(of: item), onScrub: range == nil ? nil : { scrub(item, $0) })
-            Text(item.peakDPS.map { "Đỉnh \(Format.swing($0)). Đây là tốc độ xoay cổ tay, không phải tốc độ bóng." }
-                 ?? HandText.noSwingSpeed)
-                .font(.footnote).foregroundStyle(.secondary)
-        }
-        if item.kind != .none {
-            Card("Kết quả") {
-                OutcomeButtons(selected: item.outcome) { outcome in
-                    UISelectionFeedbackGenerator().selectionChanged()
-                    Task {
-                        // Tapping the chosen one again clears it and stays here.
-                        let clears = item.outcome == outcome
-                        await model.setOutcome(clears ? nil : outcome, for: item)
-                        if !clears, model.error == nil { advance() }
-                    }
-                }
+    private func details(_ item: StrokeItem) -> some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            StrokeHeading(item: item, detail: item.namedBy) {
+                if isNamed(item) { KindMenu(title: "Sửa loại", current: item.kind) { kind in Task { await browser.rename(kind) } } }
             }
-        }
-        Card("Loại cú") {
-            HStack(spacing: 12) {
-                KindBadge(kind: item.kind)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.kind.title).font(.headline)
-                    Text(source(item)).font(.footnote).foregroundStyle(.secondary)
-                    if item.isMarked { Label("Bạn đã đánh dấu", systemImage: "flag.fill").font(.footnote).foregroundStyle(.orange) }
-                }
-                Spacer()
-                Menu("Sửa") {
-                    ForEach(StrokeKind.playable, id: \.self) { kind in
-                        Button(kind.title, systemImage: kind == item.kind ? "checkmark" : kind.symbol) {
-                            Task { await model.setKind(kind, for: [item]) }
-                        }
-                    }
-                }
-                .buttonStyle(.bordered)
-                .frame(minHeight: Theme.minTouch)
-            }
+            if !isNamed(item) { naming(item) }
+            StrokeFactRow(facts: StrokeFact.all(item))
             if item.kind != .none {
-                Button("Không phải cú đánh", systemImage: "nosign", role: .destructive) { asksToReject = true }
-                    .frame(minHeight: Theme.minTouch)
+                outcomes(item, .row)
+                OutcomeRuleLine(last: aboutTheCurve)
             }
-        }
-        Card("Chi tiết") {
-            row("Thời điểm", "phút \(Format.clock(item.minute * 60))")
-            row("Chỗ đứng", item.depth.map(Format.depth) ?? "Không thấy trong hình")
-            // Knowing it beforehand would colour the judgement of a doubtful ball.
-            row("Tốc độ chạy trước cú", item.outcome == nil ? "Hiện sau khi ghi kết quả"
-                : item.runMPS.map { Format.number($0, digits: 1) + " m/s" } ?? "Chưa rõ")
+            corrections(item)
         }
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
-        LabeledContent(title, value: value).font(.subheadline).accessibilityElement(children: .combine)
+    private func isNamed(_ item: StrokeItem) -> Bool { item.kind != .none && item.kind != .unknown }
+
+    private func naming(_ item: StrokeItem) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(item.kind == .none ? "Thật ra là cú đánh? Chọn loại để lấy lại." : "Cú này là loại gì?").font(.subheadline.weight(.semibold))
+            KindChips { kind in Task { await browser.rename(kind) } }
+        }
     }
 
-    private func source(_ item: StrokeItem) -> String {
-        if item.isAdded { return "Bạn đã thêm cú này" }
-        if item.isCorrected { return "Bạn đã sửa" }
-        if item.kind == .unknown { return "App chưa chắc, bạn chọn giúp" }
-        return "App đoán. Sai thì bấm Sửa."
+    private func outcomes(_ item: StrokeItem, _ arrangement: OutcomeButtons.Arrangement) -> some View {
+        OutcomeButtons(arrangement: arrangement, selected: browser.chosen ?? item.outcome) { outcome in Task { await browser.choose(outcome) } }
     }
 
-    // MARK: Playback
-
-    /// `nil` when the stroke was not filmed.
-    private var range: ClosedRange<Double>? { item.flatMap(model.clip) }
-
-    private func show() async {
-        guard let item else { return }
-        clip.show(range)
-        curve = []
-        let loaded = await model.curve(around: item.tWatch)
-        if !Task.isCancelled { curve = loaded }
+    private var aboutTheCurve: String {
+        model.bundle?.info.measuresSwing == false ? HandText.noSwingSpeed : "Đường cong là tốc độ xoay cổ tay, không phải tốc độ bóng."
     }
 
-    private func cursor(_ item: StrokeItem) -> Double? {
-        guard range != nil else { return nil }
-        return model.videoTime(of: item).map { clip.time - $0 }
+    /// Two ways to say that the app is wrong; next to each other when they fit.
+    private func corrections(_ item: StrokeItem) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack { correctionButtons(item) }
+            VStack(alignment: .leading, spacing: 0) { correctionButtons(item) }
+        }
     }
 
-    private func scrub(_ item: StrokeItem, _ offset: Double) {
-        guard let time = model.videoTime(of: item), let range else { return }
-        clip.scrub(to: min(range.upperBound, max(range.lowerBound, time + offset)))
+    @ViewBuilder private func correctionButtons(_ item: StrokeItem) -> some View {
+        if item.kind != .none {
+            Button("Không phải cú đánh") { asksToReject = true }.buttonStyle(.text(Palette.danger))
+        }
+        if let onNotMe, item.depth != nil {
+            Spacer(minLength: Space.l)
+            Button("Đây không phải tôi") { onNotMe(item) }.buttonStyle(.text)
+        }
     }
 
-    private func advance() {
-        if index + 1 < ids.count {
-            withAnimation { index += 1 }
-        } else {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
-            dismiss()
+    // MARK: Moving on
+
+    private var bottomBar: some View {
+        pager(isOnPicture: false)
+            .padding(.horizontal, Space.l)
+            .padding(.vertical, Space.xs)
+            .background(Palette.surface.ignoresSafeArea(edges: .bottom))
+    }
+
+    private func pager(isOnPicture: Bool) -> some View {
+        HStack(spacing: 0) {
+            PagerButton(.previous, isOnPicture: isOnPicture) { browser.previous() }.disabled(!browser.hasPrevious)
+            Spacer(minLength: 0)
+            PagerButton(.next, isOnPicture: isOnPicture) { browser.next() }.disabled(!browser.hasNext)
         }
     }
 }
