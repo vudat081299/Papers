@@ -14,15 +14,14 @@ struct DrillEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField("Ví dụ: thuận tay chéo sân", text: $drill).frame(minHeight: Touch.small)
-                } footer: {
+            ScrollView {
+                Card {
+                    TextField("Ví dụ: thuận tay chéo sân", text: $drill).inputField()
                     Text("Các buổi cùng tên bài tập được so với nhau, và được gộp lại để xem cuối buổi có hỏng nhiều hơn không.")
+                        .font(.footnote).foregroundStyle(Palette.faint)
                 }
-                .formRow()
+                .padding(Space.l)
             }
-            .scrollContentBackground(.hidden)
             .screenBackground()
             .navigationTitle("Tên bài tập")
             .navigationBarTitleDisplayMode(.inline)

@@ -66,10 +66,7 @@ private struct TrialField: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(label).font(.subheadline.weight(.semibold)).accessibilityHidden(true)
             TextField("Ví dụ: \(example)", text: $text, axis: .vertical)
-                .padding(.horizontal, Space.m)
-                .padding(.vertical, Space.s)
-                .frame(minHeight: Touch.small)
-                .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                .inputField()
                 .accessibilityLabel(label)
         }
     }

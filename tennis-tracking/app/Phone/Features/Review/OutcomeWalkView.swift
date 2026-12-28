@@ -65,9 +65,8 @@ struct OutcomeWalkView: View {
     // MARK: One stroke
 
     private func page(_ item: StrokeItem) -> some View {
-        let isFilmed = model.isFilmed(item)
-        return ClipScreen(clip, frame: model.frameSeconds, isFilmed: isFilmed) {
-            SpeedCurve(curve: curve, clip: isFilmed ? clip : nil)
+        ClipScreen(clip, frame: model.frameSeconds) {
+            SpeedCurve(curve: curve, clip: clip)
         } side: {
             VStack(spacing: Space.s) {
                 PagerButton(.previous, isOnPicture: true) { walk.back() }.disabled(!walk.canGoBack).frame(maxWidth: .infinity, alignment: .leading)
@@ -127,14 +126,33 @@ struct OutcomeWalkView: View {
 
     // MARK: The end
 
-    private var finished: some View {
-        EmptyState(walk.ids?.isEmpty == true ? "Không còn cú nào cần ghi" : "Đã đi hết", text: walk.note) {
-            if walk.others > 0 {
-                Button("Ghi tiếp \(walk.others) cú khác") { walk.start(.others) }.buttonStyle(.primary)
-                Button("Đóng") { dismiss() }.buttonStyle(.secondary)
-            } else {
-                Button("Đóng") { dismiss() }.buttonStyle(.primary)
+    /// What the taps have brought, and the missed strokes to watch: that is what the player came for.
+    @ViewBuilder private var finished: some View {
+        let tally = walk.tally
+        if tally.recorded == 0 {
+            EmptyState("Không còn cú nào cần ghi kết quả", text: walk.note) { more(isMain: true) }
+        } else {
+            VStack(spacing: Space.l) {
+                Card("\(walk.purpose.title): xong") {
+                    OutcomeSummary(tally: tally)
+                    if !walk.note.isEmpty { Text(walk.note).font(.footnote).foregroundStyle(Palette.faint) }
+                }
+                if !tally.misses.isEmpty {
+                    NavigationLink { ReelView(model: model, items: tally.misses) } label: {
+                        Label("Xem lại \(tally.misses.count) cú hỏng", systemImage: "play.fill")
+                    }
+                    .buttonStyle(.primary)
+                }
+                more(isMain: tally.misses.isEmpty)
             }
+            .frame(maxWidth: 560)
+            .padding(Space.l)
+            .frame(maxHeight: .infinity, alignment: .top)
         }
+    }
+
+    @ViewBuilder private func more(isMain: Bool) -> some View {
+        if walk.others > 0 { Button("Ghi kết quả \(walk.others) cú khác") { walk.start(.others) }.buttonStyle(.secondary) }
+        if isMain { Button("Đóng") { dismiss() }.buttonStyle(.primary) }
     }
 }

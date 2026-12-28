@@ -154,12 +154,23 @@ final class ReviewTests: XCTestCase {
         XCTAssertNil(before.report)
         XCTAssertNil(before.answer(for: trial), "played to the end, but a result is missing")
         XCTAssertEqual(before.ready, 25)
-        XCTAssertEqual(before.unrecorded, ["s1": 1])
+        XCTAssertEqual(before.unrecorded, ["s1": ["25-9"]])
         bundle.outcomes.append(last)
         let done = TrialProgress.make(trial, bundles: [bundle])
         XCTAssertEqual(done.report?.verdict, .works)
         XCTAssertEqual(done.answer(for: trial)?.isGood, true)
         XCTAssertTrue(TrialAnswer(done.report!, unverified: done.unverifiedSessions).detail.contains("1 buổi chưa kiểm được giờ"))
+
+        // A block in which nothing was hit can be played again; until then there is no report.
+        var quiet = bundle
+        quiet.events.removeAll { $0.eventID.hasPrefix("4-") }
+        quiet.outcomes.removeAll { $0.eventID.hasPrefix("4-") }
+        let stuck = TrialProgress.make(trial, bundles: [quiet])
+        XCTAssertNil(stuck.report)
+        XCTAssertEqual(stuck.void, [4])
+        var again = trial
+        again.replay(stuck.void)
+        XCTAssertEqual(again.nextIndex, 4)
 
         // A stroke added by hand belongs to its block and needs a result too.
         bundle.labels = [StrokeLabel(eventID: "mine", tWatch: 20, kind: .forehand, author: "player")]

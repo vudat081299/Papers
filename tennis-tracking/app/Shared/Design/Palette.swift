@@ -14,6 +14,8 @@ enum Palette {
     static let hairline = Color(light: 0xE6EBE7, dark: 0x1F2824)
     /// The edge of a button that is not filled.
     static let outline = Color(light: 0xB9C4BD, dark: 0x3F4B45)
+    /// The chosen one of a few segments.
+    static let pill = Color(light: 0xFFFFFF, dark: 0x2A3530)
     static let ink = Color(light: 0x0B0F0C, dark: 0xEEF2ED)
     static let faint = Color(light: 0x5A655F, dark: 0x9AA59E)
     static let accent = Color(light: 0x0B7453, dark: 0x50D9A8)
@@ -27,6 +29,10 @@ enum Palette {
     static let stop = Color(hex: 0xC03A22)
     /// Fills the whole recording screen, to be seen from the court.
     static let alarm = Color(hex: 0xB3261E)
+    /// Fills the screen when nobody knows whether the other device still records. White text on it can be read.
+    static let doubt = Color(hex: 0x8A4B00)
+    /// The dot of a running recording.
+    static let recording = Color(hex: 0xFF5A47)
 
     /// A tennis ball, and what is drawn over a picture from the camera: nothing on a court has this colour.
     static let ball = Color(hex: 0xD9F04A)
@@ -47,7 +53,7 @@ extension Palette {
     static let jadeMid = Color(light: 0x4DBD8C, dark: 0x30A078)
     static let jade = Color(light: 0x10936A, dark: 0x50D9A8)
     static let coral = Color(light: 0xF08066, dark: 0xFF9576)
-    static let coralSoft = Color(light: 0xF6B0A0, dark: 0xA56651)
+    static let coralSoft = Color(light: 0xF6B0A0, dark: 0x8F5643)
 
     /// Few to many. In both appearances "many" is what stands out from the ground.
     static func density(_ share: Double) -> Color { Color(light: blend(scale.light, share), dark: blend(scale.dark, share)) }

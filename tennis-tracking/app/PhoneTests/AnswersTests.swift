@@ -41,7 +41,7 @@ final class AnswersTests: XCTestCase {
         XCTAssertTrue(same.rates.isEmpty)
         XCTAssertTrue(few.rates.isEmpty)
         XCTAssertEqual(few.note, "Cần thêm ít nhất 160 cú thuận tay rõ kết quả.")
-        XCTAssertEqual(few.goals.map(\.done), [71, 12], "the group that is large enough is not asked for")
+        XCTAssertEqual(few.goals.map(\.done), [71])
     }
 
     func testAPlayerWhoIsNotSeenIsTold() {

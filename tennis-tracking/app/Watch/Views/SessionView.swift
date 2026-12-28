@@ -10,7 +10,7 @@ struct SessionView: View {
 
     var body: some View {
         List {
-            if let item { rows(item) }
+            if let item { Group { rows(item) }.cardRow() }
         }
         .navigationTitle("Buổi")
         .confirmsDeleting($deleting)
@@ -43,6 +43,6 @@ struct SessionView: View {
 
     private func recorded(_ item: TransferQueue.Item) -> String {
         let gaps = item.gapCount > 0 ? ", \(item.gapCount) khoảng trống" : ""
-        return "\(Format.spokenDuration(item.duration)), \(Format.number(Double(item.sampleCount))) mẫu\(gaps)"
+        return Format.spokenDuration(item.duration) + gaps
     }
 }

@@ -28,10 +28,10 @@ final class StrokeBrowser {
     func previous() { if hasPrevious { index -= 1 } }
     func next() { if hasNext { index += 1 } }
 
-    /// Tapping the chosen result again clears it and stays here.
+    /// A first result moves on to the next stroke. A corrected one stays, so that the change can be seen; tapping it again clears it.
     func choose(_ outcome: ShotOutcome) async {
         guard chosen == nil, let item else { return }
-        guard item.outcome != outcome else { return await review.setOutcome(nil, for: item) }
+        guard item.outcome == nil else { return await review.setOutcome(item.outcome == outcome ? nil : outcome, for: item) }
         chosen = outcome
         await review.setOutcome(outcome, for: item)
         try? await Task.sleep(for: OutcomeWalk.pause)

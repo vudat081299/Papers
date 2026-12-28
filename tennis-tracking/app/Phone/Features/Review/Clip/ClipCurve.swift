@@ -50,6 +50,12 @@ struct ClipCurve: Equatable, Sendable {
         return first...max(first + 1, min(duration, first + length))
     }
 
+    /// What the two ends of the time axis are called.
+    var ends: (first: String, last: String) {
+        guard let own = strokes.first(where: { $0.id == subject }) else { return (Format.clock(span.lowerBound), Format.clock(span.upperBound)) }
+        return ("\(Format.number(own.time - span.lowerBound, digits: 1)) giây trước cú", "\(Format.number(span.upperBound - own.time, digits: 1)) giây sau cú")
+    }
+
     /// Where the needle stands, for VoiceOver.
     func spoken(at time: Double) -> String {
         guard let own = strokes.first(where: { $0.id == subject }) else { return Format.clock(time) }

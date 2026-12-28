@@ -156,14 +156,16 @@ public struct TrialTally: Equatable, Sendable, Identifiable {
     /// Every stroke has a result and at least one of them is clear. In the order of play.
     public var finished: [TrialBlock]
     /// Strokes of played blocks still without a result, by session.
-    public var unrecorded: [String: Int]
+    public var unrecorded: [String: [String]]
+    /// Blocks that can never be finished: played in a session whose strokes are known, but without one clear result. They have to be played again.
+    public var void: [String]
 
     public var id: String { trialID }
     public var isComplete: Bool { plannedBlocks > 0 && finished.count >= plannedBlocks }
 
-    public init(trialID: String, plannedBlocks: Int, playedBlocks: Int, finished: [TrialBlock], unrecorded: [String: Int]) {
+    public init(trialID: String, plannedBlocks: Int, playedBlocks: Int, finished: [TrialBlock], unrecorded: [String: [String]], void: [String] = []) {
         self.trialID = trialID; self.plannedBlocks = plannedBlocks; self.playedBlocks = playedBlocks
-        self.finished = finished; self.unrecorded = unrecorded
+        self.finished = finished; self.unrecorded = unrecorded; self.void = void
     }
 }
 

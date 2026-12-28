@@ -118,13 +118,10 @@ private struct SecondsAxis: View {
     let curve: ClipCurve
 
     var body: some View {
-        ZStack {
-            HStack {
-                Text("\(Format.number(-curve.span.lowerBound)) giây trước")
-                Spacer()
-                Text("\(Format.number(curve.span.upperBound)) giây sau")
-            }
-            Text("lúc đánh")
+        HStack {
+            Text(curve.ends.first)
+            Spacer()
+            Text(curve.ends.last)
         }
         .font(.caption2)
         .foregroundStyle(Palette.faint)

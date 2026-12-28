@@ -8,7 +8,7 @@ struct EarlyLookCard: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        Card("Thuận tay đã ghi") {
+        Card("Cú thuận tay đã có kết quả") {
             if look.known > 0 { share }
             SplitBar.outcomes(look.tally, missing: 0)
             CountGrid {
@@ -17,7 +17,7 @@ struct EarlyLookCard: View {
                 }
             }
             if let places = look.places { StandingPlaces(places: places) }
-            Text("Chỉ là mô tả những cú đã ghi, chưa phải kết luận.").font(.footnote).foregroundStyle(Palette.faint)
+            Text("Chỉ là mô tả những cú ấy, chưa phải kết luận.").font(.footnote).foregroundStyle(Palette.faint)
             if let misses = look.misses { link(misses) }
         }
     }

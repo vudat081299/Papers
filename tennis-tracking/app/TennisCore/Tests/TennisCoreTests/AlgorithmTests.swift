@@ -612,7 +612,7 @@ final class AlgorithmTests: XCTestCase {
         // The order of the argument must not matter.
         let tallies = TrialAnalysis.tallies([other, second, first])
         XCTAssertEqual(tallies, [TrialTally(trialID: "t", plannedBlocks: 4, playedBlocks: 4,
-                                            finished: [TrialBlock(arm: "old", in: 2, total: 2)], unrecorded: ["s1": 2])])
+                                            finished: [TrialBlock(arm: "old", in: 2, total: 2)], unrecorded: ["s1": ["1-1", "1-2"]], void: ["b3", "b4"])])
         XCTAssertFalse(tallies[0].isComplete)
     }
 

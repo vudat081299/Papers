@@ -20,7 +20,6 @@ struct ChangePicker: View {
 
     private func card(_ kind: Trial.Change) -> some View {
         let isOn = change == kind
-        let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
         return Button { change = kind } label: {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .top) {
@@ -35,8 +34,7 @@ struct ChangePicker: View {
             .multilineTextAlignment(.leading)
             .padding(Space.l)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Palette.surface, in: shape)
-            .overlay { if isOn { shape.strokeBorder(Palette.accent, lineWidth: 2) } }
+            .cardSurface(radius: Radius.card, edge: isOn ? Palette.accent : Palette.line, width: isOn ? 2 : 1)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -48,7 +48,7 @@ extension WatchModel {
         let (severity, title, text): (Severity, String, String)
         switch issue {
         case .noSamples:
-            (severity, title) = (.error, "Không có mẫu")
+            (severity, title) = (.error, "Không đo được")
             text = "Watch không nhận được chuyển động. Nếu nửa phút nữa vẫn báo, bấm Stop rồi Start lại."
         case .camera(.paused(let reason)):
             (severity, title) = (.error, "iPhone ngừng")

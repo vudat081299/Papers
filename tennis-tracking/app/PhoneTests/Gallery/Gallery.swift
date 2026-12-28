@@ -36,8 +36,23 @@ struct GalleryData {
         return model
     }
 
-    /// The same session with only its first results recorded. In a folder of its own, because the other pages show the recorded one.
+    /// The same session with only its first results recorded.
     func unfinished(_ card: SessionCard) async throws -> ReviewModel {
+        let model = ReviewModel(app: try copy(card), sessionID: card.id)
+        await model.load()
+        for item in model.items.dropFirst(4) { await model.setOutcome(nil, for: item) }
+        return model
+    }
+
+    /// The same session after "Chỉ xoá video".
+    func withoutFilm(_ card: SessionCard) async throws -> AppModel {
+        let app = try copy(card)
+        await app.deleteVideo(card.id)
+        return app
+    }
+
+    /// The same session in a folder of its own, because the other pages show it as it is.
+    func copy(_ card: SessionCard) throws -> AppModel {
         let files = FileManager.default
         let folder = files.temporaryDirectory.appendingPathComponent("gallery-\(UUID().uuidString)", isDirectory: true)
         let sessions = folder.appendingPathComponent("Sessions", isDirectory: true)
@@ -46,10 +61,7 @@ struct GalleryData {
         try files.copyItem(at: app.repository.folder(card.id), to: sessions.appendingPathComponent(card.id, isDirectory: true))
         let copy = AppModel(repository: SessionRepository(sessions: sessions, work: work), support: folder)
         copy.analysis.hold("gallery")
-        let model = ReviewModel(app: copy, sessionID: card.id)
-        await model.load()
-        for item in model.items.dropFirst(4) { await model.setOutcome(nil, for: item) }
-        return model
+        return copy
     }
 }
 

@@ -45,9 +45,9 @@ struct SetupPanel: View {
             Button {
                 if case .step(let step) = blocker { open = step }
             } label: {
-                Text(blocker.text).frame(minHeight: Touch.field)
+                Text(blocker.text)
             }
-            .buttonStyle(.secondary(Palette.accent))
+            .buttonStyle(.secondary(Palette.accent, minHeight: Touch.field))
             .disabled(!blocker.leadsSomewhere)
         } else {
             Button("Start") { act(.start) }.buttonStyle(.field)
@@ -113,7 +113,7 @@ private struct SetupRow: View {
         .padding(.horizontal, Space.m)
         .padding(.vertical, Space.s)
         .frame(maxWidth: .infinity, minHeight: Touch.button)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+        .cardSurface(edge: Palette.outline)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

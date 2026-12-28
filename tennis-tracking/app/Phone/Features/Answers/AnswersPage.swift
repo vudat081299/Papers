@@ -33,17 +33,25 @@ struct AnswersPage: View {
         Text("\(Format.number(Double(results.strokes))) cú, \(results.sessions) buổi")
             .font(.subheadline).foregroundStyle(Palette.faint)
             .frame(maxWidth: .infinity, alignment: .leading)
-        AnswerCard(answer: results.miss, action: record)
-        if let early = results.early, !results.miss.isConclusive { EarlyLookCard(look: early) }
+        // What is already worth reading comes first; a question that still waits says how much is missing.
+        if results.miss.state == .waiting {
+            early
+            AnswerCard(answer: results.miss, action: record)
+        } else {
+            AnswerCard(answer: results.miss, action: record)
+            if let practice = results.practice { PracticeCard(suggestion: practice) }
+            early
+        }
         if results.fatigue.state != .waiting { AnswerCard(answer: results.fatigue) }
-        if let practice = results.practice { PracticeCard(suggestion: practice) }
         if !open.isEmpty { OpenQuestionsCard(questions: open) }
         WeeklyLoadCard(load: results.load)
     }
 
+    @ViewBuilder private var early: some View { if let look = results.early { EarlyLookCard(look: look) } }
+
     private var record: AnswerCard.Action? {
         results.toRecord.map { next in
-            AnswerCard.Action(title: "Ghi \(next.count) cú thuận tay, \(next.day)", short: "Ghi thêm \(next.count) cú") { onRecord(next) }
+            AnswerCard.Action(title: "Ghi kết quả \(next.count) cú, \(next.day)", short: "Ghi thêm \(next.count) cú") { onRecord(next) }
         }
     }
 

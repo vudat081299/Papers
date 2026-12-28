@@ -20,8 +20,8 @@ final class TrialModel {
 
     /// Sessions with strokes left to record, oldest first.
     var toRecord: [SessionStrokes] {
-        (progress?.unrecorded ?? [:]).map { id, count in
-            SessionStrokes(id: id, date: app.sessions?.first { $0.id == id }?.date, count: count)
+        (progress?.unrecorded ?? [:]).map { id, strokes in
+            SessionStrokes(id: id, date: app.sessions?.first { $0.id == id }?.date, count: strokes.count)
         }
         .sorted { ($0.date ?? .distantPast, $0.id) < ($1.date ?? .distantPast, $1.id) }
     }
@@ -29,6 +29,18 @@ final class TrialModel {
     func load() async {
         guard let trial else { return }
         progress = await TrialProgress.load(trial, from: app.repository)
+    }
+
+    /// Only the strokes of this trial.
+    func walk(_ session: SessionStrokes) -> OutcomeWalk {
+        OutcomeWalk(review: ReviewModel(app: app, sessionID: session.id), purpose: .trial(Set(progress?.unrecorded[session.id] ?? [])))
+    }
+
+    func replay() async {
+        guard var trial, let progress else { return }
+        trial.replay(progress.void)
+        await app.save(trial)
+        await load()
     }
 
     func delete() async { await app.deleteTrial(trialID) }

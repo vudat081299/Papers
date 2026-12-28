@@ -11,7 +11,7 @@ enum SetupStep: Int, CaseIterable, Identifiable, Sendable {
         case .place: return "Đặt máy"
         case .lines: return "Đánh dấu vạch"
         case .watch: return "Watch"
-        case .people: return "Đồng ý quay"
+        case .people: return "Đồng ý và bài tập"
         }
     }
 }
@@ -34,7 +34,7 @@ struct SetupState: Equatable, Sendable {
             case .camera: return "Đang mở camera…"
             case .turn: return "Xoay ngang iPhone"
             case .unsafe(let reason): return "Chưa quay được: \(reason)"
-            case .step(let step): return "Còn thiếu: \(step.title.lowercased())"
+            case .step(let step): return step == .people ? "Còn thiếu: mọi người đồng ý" : "Còn thiếu: \(step.title.lowercased())"
             }
         }
     }
@@ -95,8 +95,8 @@ struct SetupState: Equatable, Sendable {
         case .watch: return watch.text
         case .people:
             guard hasConsent else { return "Bắt buộc, vì quay cả tiếng" }
-            let trial = trials.first { $0.id == trialID }?.name
-            let play = [drill, trial.map { "Thử nghiệm: \($0)" } ?? ""].filter { !$0.isEmpty }
+            let trial = trials.first { $0.id == trialID }.map { "Thử nghiệm: \($0.name)" } ?? (trials.isEmpty ? "" : "Chưa chọn thử nghiệm")
+            let play = [trial, drill].filter { !$0.isEmpty }
             return play.isEmpty ? "Mọi người đã đồng ý" : play.joined(separator: " · ")
         }
     }

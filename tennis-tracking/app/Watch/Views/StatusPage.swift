@@ -27,6 +27,8 @@ struct StatusPage: View {
         .confirmationDialog("Dừng ghi?", isPresented: $isConfirmingStop) {
             Button("Stop", role: .destructive) { Task { await model.stop() } }
             Button("Ghi tiếp", role: .cancel) {}
+        } message: {
+            if model.hasPhoneCamera { Text("iPhone vẫn quay tiếp. Bấm Stop trên iPhone thì dừng cả hai.") }
         }
     }
 

@@ -23,7 +23,7 @@ enum RecorderProblem: Error, Equatable, Sendable {
         switch self {
         case .noMotionSensor, .healthUnavailable: return "Watch không ghi được"
         case .motionRefused, .healthNotAsked, .healthDenied: return "Thiếu quyền"
-        case .noSamples: return "Không có mẫu"
+        case .noSamples: return "Không đo được"
         case .workoutFailed, .alreadyRecorded: return "Chưa ghi được"
         case .workoutInterrupted, .storageFull, .writeFailed: return "Đã dừng sớm"
         case .storageLow: return "Sắp hết bộ nhớ"

@@ -10,7 +10,7 @@ struct RecordingHeader: View {
     var body: some View {
         HStack(spacing: Space.s) {
             Image(systemName: state.pause == nil ? "circle.fill" : "pause.circle.fill")
-                .foregroundStyle(state.pause == nil && !state.signal.isLoud ? Palette.danger : .white)
+                .foregroundStyle(state.pause == nil && !state.signal.isLoud ? Palette.recording : .white)
                 .symbolEffect(.pulse, isActive: state.stage == .filming && state.pause == nil && !reduceMotion)
                 .accessibilityHidden(true)
             Text(state.title).accessibilityAddTraits(.isHeader)
@@ -49,7 +49,7 @@ struct RecordingStrip: View {
                     battery
                     room
                 }
-                VStack(spacing: Space.xs) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     HStack(spacing: Space.l) {
                         running
                         battery
@@ -66,6 +66,7 @@ struct RecordingStrip: View {
             if let onMarkLines { MarkAgainButton(state: state, action: onMarkLines) }
         }
         .padding(.top, Space.xs)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private var running: some View {
@@ -87,7 +88,7 @@ struct RecordingStrip: View {
     private func check(_ name: String, _ isRunning: Bool) -> some View {
         HStack(spacing: Space.xs) {
             Text(name)
-            Image(systemName: isRunning ? "checkmark" : "xmark").font(.footnote.bold()).foregroundStyle(isRunning ? Palette.good : Palette.ink)
+            Image(systemName: isRunning ? "checkmark" : "xmark").font(.footnote.bold()).foregroundStyle(isRunning && !state.signal.isLoud ? Palette.good : Palette.ink)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name): \(isRunning ? "đang chạy" : "không chạy")")

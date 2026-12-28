@@ -1,13 +1,14 @@
 import SwiftUI
 import TennisCore
 
-/// The trial block being played. The iPhone stands too far away to press its buttons between blocks.
+/// The trial block being played: its words, and its button. The iPhone stands too far away to press its buttons between blocks.
+/// Two views without a stack around them, so that this button gets as much of the screen as Mark does.
 struct BlockPanel: View {
     let block: BlockCue
     @Environment(WatchModel.self) private var model
 
     var body: some View {
-        VStack(spacing: Space.xs) {
+        Group {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(block.title).font(.headline).foregroundStyle(Palette.ink)

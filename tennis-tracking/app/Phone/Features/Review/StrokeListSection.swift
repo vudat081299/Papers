@@ -12,18 +12,16 @@ struct StrokeListSection: View {
     var body: some View {
         let shown = filter.apply(model.items)
         let ids = shown.map(\.id)
-        Section {
-            if shown.isEmpty { empty }
-            ForEach(shown) { item in
-                Group {
-                    if let picked { choice(item, isOn: picked.contains(item.id)) } else { link(item, among: ids) }
-                }
-                .listRowBackground(Palette.surface)
+        StrokeFilterBar(model: model, filter: $filter, shown: shown.count)
+            // Borderless: otherwise a tap anywhere in the row presses every chip.
+            .buttonStyle(.borderless)
+            .bareRow()
+        if shown.isEmpty { empty }
+        ForEach(shown) { item in
+            Group {
+                if let picked { choice(item, isOn: picked.contains(item.id)) } else { link(item, among: ids) }
             }
-        } header: {
-            StrokeFilterBar(model: model, filter: $filter, shown: shown.count)
-                .textCase(nil)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: Space.s, trailing: 0))
+            .cardRow(isFirst: item.id == ids.first, isLast: item.id == ids.last)
         }
     }
 
@@ -31,7 +29,7 @@ struct StrokeListSection: View {
         NavigationLink {
             StrokeDetailView(model: model, ids: ids, start: item.id)
         } label: {
-            StrokeRow(item: item)
+            StrokeRow(item: item).padding(.vertical, Space.s)
         }
         .swipeActions(edge: .trailing) {
             Button("Không phải cú", systemImage: "nosign", role: .destructive) { Task { await model.reject(item) } }
@@ -42,7 +40,7 @@ struct StrokeListSection: View {
         Button { picked?.formSymmetricDifference([item.id]) } label: {
             HStack(spacing: Space.s) {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(isOn ? Palette.accent : Palette.faint)
-                StrokeRow(item: item)
+                StrokeRow(item: item).padding(.vertical, Space.s)
             }
         }
         .buttonStyle(.plain)
@@ -59,6 +57,6 @@ struct StrokeListSection: View {
         .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity)
         .padding(.vertical, Space.xl)
-        .listRowBackground(Color.clear)
+        .bareRow()
     }
 }

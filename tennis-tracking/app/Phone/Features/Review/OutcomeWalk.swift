@@ -8,12 +8,15 @@ import TennisCore
 final class OutcomeWalk {
     enum Purpose: Hashable, Sendable {
         case forehands, marked, others
+        /// The strokes of a trial.
+        case trial(Set<String>)
 
         var title: String {
             switch self {
             case .forehands: return "Cú thuận tay"
             case .marked: return "Cú đã đánh dấu"
             case .others: return "Các cú còn lại"
+            case .trial: return "Cú của thử nghiệm"
             }
         }
     }
@@ -49,6 +52,11 @@ final class OutcomeWalk {
     /// Strokes of any kind that could be recorded once this walk is over.
     var others: Int { purpose == .others ? 0 : queue(.others).count }
 
+    /// What has been recorded of the strokes this walk is about, for its end.
+    var tally: OutcomeTally {
+        OutcomeTally(review.items.filter { item in purpose == .forehands ? item.kind == .forehand : ids?.contains(item.id) == true })
+    }
+
     var note: String {
         guard let report, let before else { return "" }
         guard purpose == .forehands else { return "Kết quả lưu ngay khi bấm." }
@@ -82,11 +90,15 @@ final class OutcomeWalk {
         index = 0
     }
 
-    private func queue(_ purpose: Purpose) -> [String] {
+    /// Only strokes that can be watched: nobody remembers the others, and "not clear" for all of them would hold back the answer.
+    private func queue(_ purpose: Purpose) -> [String] { waiting(purpose).filter { review.item($0).map(review.isFilmed) ?? false } }
+
+    private func waiting(_ purpose: Purpose) -> [String] {
         switch purpose {
         case .forehands: return OutcomeQueue.forehands(review.rows)
         case .marked: return OutcomeQueue.open(review.rows, among: Set(review.items.filter(\.isMarked).map(\.id)))
         case .others: return OutcomeQueue.open(review.rows, among: Set(review.rows.map(\.eventID)))
+        case .trial(let strokes): return OutcomeQueue.open(review.rows, among: strokes)
         }
     }
 

@@ -105,9 +105,7 @@ struct SessionListView: View {
     /// A slice of the one card that holds all earlier sessions.
     private func earlier<Content: View>(_ card: SessionCard, isFirst: Bool, isLast: Bool, @ViewBuilder content: () -> Content) -> some View {
         content()
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 0, leading: Space.l * 2, bottom: 0, trailing: Space.l * 2))
-            .listRowBackground(CardRowBackground(isFirst: isFirst, isLast: isLast))
+            .cardRow(isFirst: isFirst, isLast: isLast)
             .swipeActions { delete(card) }
     }
 
@@ -136,14 +134,5 @@ struct NoSessions: View {
             }
             .padding(.top, Space.xl)
         }
-    }
-}
-
-private extension View {
-    /// A row that draws its own card.
-    func bareRow() -> some View {
-        listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: Space.xs, leading: Space.l, bottom: Space.xs, trailing: Space.l))
     }
 }

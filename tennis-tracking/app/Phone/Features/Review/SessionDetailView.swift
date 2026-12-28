@@ -19,6 +19,7 @@ struct SessionDetailView: View {
     @State private var picked: Set<String>?
     @State private var sheet: Sheet?
     @State private var asksToDelete = false
+    @State private var asksToDeleteVideo = false
     private let onReplaced: (String) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -44,6 +45,16 @@ struct SessionDetailView: View {
                 Text(card?.hasMotion == false
                      ? "Không lấy lại được. Watch chưa gửi xong dữ liệu của buổi này; phần còn trong Watch phải xoá trên Watch."
                      : "Không lấy lại được. Bản trong Watch, nếu còn, phải xoá trên Watch.")
+            }
+            .confirmationDialog("Chỉ xoá video?", isPresented: $asksToDeleteVideo, titleVisibility: .visible) {
+                Button("Xoá video, giữ số liệu", role: .destructive) {
+                    Task {
+                        await model.app.deleteVideo(model.sessionID)
+                        await model.load()
+                    }
+                }
+            } message: {
+                Text("Cú đánh, chỗ đứng và kết quả vẫn còn, vẫn được tính trong mục Trả lời. Bạn không xem lại hình được nữa.")
             }
             .errorAlert("Có lỗi", message: Bindable(model).error)
     }
@@ -84,7 +95,7 @@ struct SessionDetailView: View {
         ScrollView {
             VStack(spacing: Space.l) {
                 news
-                SummaryView(model: model) { sheet = .drill }
+                SummaryView(model: model, onNameDrill: { sheet = .drill }, onClock: { sheet = .clock })
             }
             .padding(.horizontal, Space.l)
             .padding(.top, Space.s)
@@ -95,18 +106,17 @@ struct SessionDetailView: View {
     private var strokes: some View {
         List {
             // Borderless: otherwise a tap anywhere in the row presses every plain button in it.
-            if let news { Section { news.buttonStyle(.borderless) }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
+            if let news { news.buttonStyle(.borderless).bareRow(bottom: Space.s) }
             StrokeListSection(model: model, filter: $filter, picked: $picked)
             if !model.rejected.isEmpty { RejectedSection(model: model) }
         }
-        .contentMargins(.top, Space.s, for: .scrollContent)
-        .listSectionSpacing(Space.m)
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .safeAreaInset(edge: .bottom) { StrokePickBar(model: model, shown: filter.apply(model.items), picked: $picked) }
     }
 
     private var news: SessionNews? {
-        SessionNews(model, banner: banner, onClock: { sheet = .clock }, onHands: { sheet = .hands }, onRecord: { sheet = .walk($0) })
+        SessionNews(model, banner: banner, onHands: { sheet = .hands }, onRecord: { sheet = .walk($0) })
     }
 
     private var banner: AnalysisBanner {
@@ -127,6 +137,10 @@ struct SessionDetailView: View {
                     Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(model.bundle?.strokes == nil)
                     Button("Gửi cả buổi sang Mac", systemImage: "square.and.arrow.up") { sheet = .share }
                     Button("Lưu vào Tệp", systemImage: "folder") { sheet = .export }
+                    // Before that the app still needs the film itself.
+                    if model.videoURL != nil, model.state == .done {
+                        Button("Chỉ xoá video, giữ số liệu", systemImage: "video.slash") { asksToDeleteVideo = true }
+                    }
                     Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { asksToDelete = true }
                 }
             }

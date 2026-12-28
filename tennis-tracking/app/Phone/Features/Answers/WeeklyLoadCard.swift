@@ -81,32 +81,11 @@ private struct WeekKey: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             if let usual = load.usual, !typeSize.isAccessibilitySize {
-                item("Trung bình các tuần trước: \(Format.number(usual)) cú") { DashedLine() }
+                KeyItem("Trung bình các tuần trước: \(Format.number(usual)) cú") { DashedLine() }
             }
-            if load.hasPartial { item("Tuần đầu chưa đủ 7 ngày, không tính vào trung bình") { SwatchBox(.partialWeek).frame(height: 12) } }
+            if load.hasPartial { KeyItem("Tuần đầu chưa đủ 7 ngày, không tính vào trung bình") { SwatchBox(.partialWeek).frame(height: 12) } }
         }
         .font(.footnote)
-        .foregroundStyle(Palette.faint)
-    }
-
-    private func item<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {
-        HStack(spacing: Space.s) {
-            mark().frame(width: 18).accessibilityHidden(true)
-            Text(text)
-        }
-    }
-}
-
-private struct DashedLine: View {
-    var body: some View {
-        GeometryReader { proxy in
-            Path { path in
-                path.move(to: CGPoint(x: 0, y: 0.75))
-                path.addLine(to: CGPoint(x: proxy.size.width, y: 0.75))
-            }
-            .stroke(Palette.net, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-        }
-        .frame(height: 1.5)
     }
 }
 

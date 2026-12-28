@@ -136,27 +136,27 @@ struct PictureControls: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: Space.s) {
-                corner
+                corner(fillsWidth: false)
                 Spacer(minLength: 0)
-                lens
+                lens(fillsWidth: false)
             }
             VStack(spacing: Space.s) {
-                corner
-                lens
+                corner(fillsWidth: true)
+                lens(fillsWidth: true)
             }
         }
         .disabled(!state.isCameraReady)
     }
 
-    private var corner: some View {
-        FieldChoice(title: "Góc đặt máy", options: CourtGuide.Corner.allCases.map { .init(value: $0, title: $0.title) }, selection: state.corner) {
+    private func corner(fillsWidth: Bool) -> some View {
+        FieldChoice(title: "Góc đặt máy", options: CourtGuide.Corner.allCases.map { .init(value: $0, title: $0.title) }, selection: state.corner, fillsWidth: fillsWidth) {
             act(.turnTo($0))
         }
     }
 
-    @ViewBuilder private var lens: some View {
+    @ViewBuilder private func lens(fillsWidth: Bool) -> some View {
         if state.hasLensChoice {
-            FieldChoice(title: "Ống kính", options: CameraLens.allCases.map { .init(value: $0, title: $0.title, detail: gain($0)) }, selection: state.lens) {
+            FieldChoice(title: "Ống kính", options: CameraLens.allCases.map { .init(value: $0, title: $0.title, detail: gain($0)) }, selection: state.lens, fillsWidth: fillsWidth) {
                 act(.use($0))
             }
         }

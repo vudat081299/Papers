@@ -36,7 +36,9 @@ struct TrialProgress: Equatable, Sendable {
     var ready = 0
     var planned = 0
     /// Strokes in played blocks that still need a result, by session.
-    var unrecorded: [String: Int] = [:]
+    var unrecorded: [String: [String]] = [:]
+    /// Played blocks without one clear result, by their place in the order.
+    var void: [Int] = []
     var unverifiedSessions = 0
     /// Only once every planned block is finished; looking earlier would invite stopping at a lucky moment.
     var report: TrialReport?
@@ -67,6 +69,7 @@ struct TrialProgress: Equatable, Sendable {
         guard let tally = TrialAnalysis.tallies(played.map(\.session)).first(where: { $0.trialID == trial.id }) else { return progress }
         progress.ready = tally.finished.count
         progress.unrecorded = tally.unrecorded
+        progress.void = trial.runs.map(\.index).filter { tally.void.contains(trial.blockID($0)) }.sorted()
         if tally.isComplete {
             progress.report = TrialAnalysis.run(tally, seed: trial.seed)
             progress.shares = TrialShares(tally.finished)

@@ -107,11 +107,21 @@ final class AppModel {
         await reload()
     }
 
+    func deleteVideo(_ id: String) async {
+        do {
+            try await analysis.whilePaused(id) { try await repository.deleteVideo(id) }
+        } catch {
+            Log.fail(.data, "delete the film", error)
+            self.error = "Chưa xoá được video. Số liệu vẫn còn nguyên."
+        }
+        await reload()
+    }
+
     /// Watch-only sessions that could belong to a video-only one: started within three hours of it.
     func watchPartners(of card: SessionCard) -> [SessionCard] {
         guard card.hasVideo, !card.hasMotion else { return [] }
         return (sessions ?? [])
-            .filter { $0.hasMotion && !$0.hasVideo && abs($0.date.timeIntervalSince(card.date)) < 3 * 3600 }
+            .filter { $0.hasMotion && !$0.hasVideo && !$0.videoRemoved && abs($0.date.timeIntervalSince(card.date)) < 3 * 3600 }
             .sorted { abs($0.date.timeIntervalSince(card.date)) < abs($1.date.timeIntervalSince(card.date)) }
     }
 

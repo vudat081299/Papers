@@ -129,6 +129,45 @@ final class ReviewFlowTests: XCTestCase {
         XCTAssertTrue(browser.isDone)
     }
 
+    func testACorrectedResultStaysOnScreen() async throws {
+        let model = try await open()
+        let browser = StrokeBrowser(review: model, ids: ["0", "2"], start: "0")
+        await browser.choose(.net)
+        browser.previous()
+        await browser.choose(.out)
+        XCTAssertEqual(model.item("0")?.outcome, .out)
+        XCTAssertEqual(browser.item?.id, "0", "the change can be seen")
+    }
+
+    func testResultsOutliveTheFilm() async throws {
+        let model = try await open()
+        let item = try XCTUnwrap(model.item("0"))
+        await model.setOutcome(.net, for: item)
+        let before = model.rows
+        let length = model.duration
+        await model.app.deleteVideo(model.sessionID)
+        await model.load()
+        XCTAssertNil(model.videoURL)
+        XCTAssertEqual(model.rows, before)
+        XCTAssertEqual(model.duration, length)
+        XCTAssertFalse(model.isFilmed(item))
+        let walk = OutcomeWalk(review: model, purpose: .others)
+        await walk.open()
+        XCTAssertEqual(walk.ids, [], "nobody is asked about strokes that cannot be watched")
+        XCTAssertEqual(model.bundle?.work.videoRemoved, true)
+    }
+
+    func testAWalkThroughATrialHasOnlyItsStrokes() async throws {
+        let model = try await open()
+        let walk = OutcomeWalk(review: model, purpose: .trial(["1", "2"]))
+        await walk.open()
+        XCTAssertEqual(walk.ids, ["1", "2"])
+        walk.record(.in)
+        for _ in 0..<100 where model.item("1")?.outcome == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertEqual(walk.tally.counts, [.in: 1])
+        XCTAssertEqual(walk.tally.missing, 1)
+    }
+
     func testAStrokeAddedByHandIsGoneFromTheListWhenRejected() async throws {
         let model = try await open()
         _ = await model.add(at: SessionFixture.videoStart + 100, kind: .forehand)

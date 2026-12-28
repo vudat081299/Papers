@@ -67,7 +67,6 @@ struct WatchStep: View {
         WatchLineLabel(line: state.watch)
         ForEach(state.watchAdvice, id: \.self) { Notice(.warning, text: $0) }
         Text("Bấm Start thì iPhone mở app trên Watch và bảo Watch ghi. Chờ viền màn hình thành xanh rồi hãy chơi.").font(.subheadline)
-        Text("Lần đầu, mở app trên Watch một lần để cho phép.").font(.footnote).foregroundStyle(Palette.faint)
         Text("Khi viền đã xanh, vỗ tay ba cái").font(.headline)
         ClapRhythm()
     }
@@ -82,16 +81,15 @@ struct PeopleStep: View {
         Toggle("Mọi người trên sân đã biết và đồng ý bị quay, có cả tiếng", isOn: Binding(get: { state.hasConsent }, set: { act(.consent($0)) }))
             .font(.headline)
             .tint(Palette.good)
-        Notice(.warning, title: "Đừng bấm nút khoá máy", text: "Khoá là ngừng quay, và app chỉ phân tích đoạn dài nhất. Cho đỡ nóng thì dùng Tắt màn hình của app.")
+        if !state.trials.isEmpty { trial }
         Text("Bài tập").font(.headline)
         TextField("Ví dụ: thuận tay chéo sân", text: Binding(get: { state.drill }, set: { act(.drill($0)) }))
             .submitLabel(.done)
             .padding(.horizontal, Space.m)
             .frame(minHeight: Touch.small)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+            .cardSurface(edge: Palette.outline)
         if !state.recentDrills.isEmpty { recent }
         Text("Cùng bài thì đặt cùng tên, để so được các buổi.").font(.footnote).foregroundStyle(Palette.faint)
-        if !state.trials.isEmpty { trial }
     }
 
     private var recent: some View {

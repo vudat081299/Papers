@@ -45,7 +45,7 @@ struct MissAnswer: Answer, Equatable {
             method = "Tỷ lệ hỏng của hai nhóm đã tính ở cùng độ sâu và tốc độ vung, trên \(size)."
         }
         rates = Self.rates(report)
-        goals = state == .waiting ? Self.missing(report) : AnswerGoal.next(report.nextLook, available: report.available)
+        goals = state == .waiting ? Self.progress(report) : AnswerGoal.next(report.nextLook, available: report.available)
         // The player must not read a cause into it: whoever runs is usually also given the harder ball.
         cautions = (state == .found ? ["Hai điều này đi cùng nhau, chưa chắc cái nào gây ra."] : []) + Self.lostWarning(report)
         detail = Self.paragraphs([
@@ -70,12 +70,9 @@ struct MissAnswer: Answer, Equatable {
         return report.unfinished > 0 ? "Ghi nốt những buổi đang ghi dở là có thể đủ." : "Cần có cả cú vào lẫn cú hỏng, trong nhiều buổi hơn."
     }
 
-    private static func missing(_ report: MissReport) -> [AnswerGoal] {
-        let group = TennisConfig.missMinGroup
-        return [AnswerGoal(title: "Cú dùng được", done: report.available, goal: report.nextLook ?? TennisConfig.missMinTotal),
-                AnswerGoal(title: "Trong đó: đang chạy", done: report.runningCount, goal: group),
-                AnswerGoal(title: "Trong đó: đã đứng lại", done: report.standingCount, goal: group),
-                AnswerGoal(title: "Buổi dùng được", done: report.sessions, goal: minSessions)].filter { $0.done < $0.goal }
+    /// One bar: `need` says what else is missing, and the numbers of both groups are one tap away.
+    private static func progress(_ report: MissReport) -> [AnswerGoal] {
+        [AnswerGoal(title: "Cú dùng được", done: report.available, goal: report.nextLook ?? TennisConfig.missMinTotal)].filter { $0.done < $0.goal }
     }
 
     private static func dropped(_ report: MissReport) -> String {

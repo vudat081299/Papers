@@ -21,6 +21,7 @@ struct FieldLayout<Main: View, Panel: View>: View {
                 VStack(spacing: Space.s) { panel }
                     .frame(width: isWide ? min(320, proxy.size.width * 0.4) : nil)
                     .frame(maxWidth: isWide ? nil : .infinity, maxHeight: .infinity)
+                    .dynamicTypeSize(...(isWide ? DynamicTypeSize.accessibility1 : .accessibility5))
             }
             .padding(isWide ? Space.m : Space.l)
         }
@@ -110,32 +111,37 @@ struct FieldChoice<Value: Hashable>: View {
     let title: String
     let options: [Option]
     let selection: Value
+    /// Equal parts over the whole width instead of as wide as the words.
+    var fillsWidth = false
     let onPick: (Value) -> Void
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 2) { buttons(isStacked: false) }
-            VStack(spacing: 2) { buttons(isStacked: true) }
+            HStack(spacing: 2) { buttons(isWide: fillsWidth) }
+            VStack(spacing: 2) { buttons(isWide: true) }
         }
+        .frame(maxWidth: fillsWidth ? .infinity : nil)
         .padding(2)
         .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
     }
 
-    private func buttons(isStacked: Bool) -> some View {
+    private func buttons(isWide: Bool) -> some View {
         ForEach(options) { option in
             let isOn = option.value == selection
+            let shape = RoundedRectangle(cornerRadius: Radius.button - 2, style: .continuous)
             Button { onPick(option.value) } label: {
                 VStack(spacing: 0) {
                     Text(option.title).font(.subheadline.weight(.semibold))
                     if let detail = option.detail { Text(detail).font(.caption) }
                 }
                 .multilineTextAlignment(.center)
-                .foregroundStyle(isOn ? Palette.background : Palette.ink)
+                .foregroundStyle(Palette.ink)
                 .padding(.horizontal, Space.m)
-                .frame(minWidth: Touch.small, maxWidth: isStacked ? .infinity : nil, minHeight: Touch.small)
-                .background(isOn ? Palette.ink : .clear, in: RoundedRectangle(cornerRadius: Radius.button - 2, style: .continuous))
+                .frame(minWidth: Touch.small, maxWidth: isWide ? .infinity : nil, minHeight: Touch.small)
+                .background(isOn ? Palette.pill : .clear, in: shape)
+                .overlay { shape.strokeBorder(isOn ? Palette.accent : .clear, lineWidth: 1.5) }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

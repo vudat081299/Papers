@@ -7,13 +7,16 @@ struct TrialListCard: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        Card("Thử nghiệm") {
+        CardFrame("Thử nghiệm") {
             if trials.isEmpty {
-                Text("Cách đánh mới có đỡ hỏng không? App bốc thăm lượt cách cũ, lượt cách mới, rồi so kết quả.").font(.subheadline)
-                NavigationLink { TrialEditor() } label: { Text("Tạo phiên thử nghiệm") }.buttonStyle(.secondary)
+                CardPart {
+                    Text("Cách đánh mới có đỡ hỏng không? App bốc thăm lượt cách cũ, lượt cách mới, rồi so kết quả.").font(.subheadline)
+                    NavigationLink { TrialEditor() } label: { Text("Tạo phiên thử nghiệm") }.buttonStyle(.secondary)
+                }
             }
             ForEach(trials) { trial in
-                NavigationLink { TrialDetailView(app: app, trialID: trial.id) } label: { TrialRow(trial: trial, outcome: outcomes[trial.id]) }.buttonStyle(.plain)
+                NavigationLink { TrialDetailView(app: app, trialID: trial.id) } label: { CardPart { TrialRow(trial: trial, outcome: outcomes[trial.id]) } }
+                    .buttonStyle(.plain)
             }
         } trailing: {
             if !trials.isEmpty { add }
@@ -49,6 +52,7 @@ private struct TrialRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
+
     private func result(_ outcome: TrialAnswer) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
             if let symbol = outcome.symbol { Image(systemName: symbol).accessibilityHidden(true) }

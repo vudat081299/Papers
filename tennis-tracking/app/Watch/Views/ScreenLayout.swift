@@ -10,6 +10,12 @@ enum ScreenLayout {
 }
 
 extension View {
+    /// A row of a list in our colours.
+    func cardRow() -> some View {
+        listRowBackground(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.surface)
+            .overlay { RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Palette.line, lineWidth: 1) })
+    }
+
     /// Uses the whole screen below the clock.
     func fillsScreen() -> some View {
         padding(.horizontal, ScreenLayout.side)

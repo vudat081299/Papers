@@ -48,6 +48,9 @@ struct Trial: Codable, Equatable, Identifiable, Sendable {
     func armTitle(_ index: Int) -> String { order[index] == "new" ? "Cách mới" : "Cách cũ" }
     func blockID(_ index: Int) -> String { "\(id)-\(index + 1)" }
 
+    /// Blocks that brought nothing are offered again.
+    mutating func replay(_ indices: [Int]) { runs.removeAll { indices.contains($0.index) } }
+
     mutating func record(index: Int, sessionID: String) {
         runs.removeAll { $0.index == index }
         runs.append(Run(index: index, sessionID: sessionID, blockID: blockID(index)))

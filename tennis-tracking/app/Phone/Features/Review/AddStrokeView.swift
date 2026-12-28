@@ -35,7 +35,7 @@ struct AddStrokeView: View {
             } details: { _ in
                 ScrollView { details.padding(Space.l) }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
-                        add.padding(Space.l).background(Palette.background.ignoresSafeArea(edges: .bottom))
+                        add.bottomBar()
                     }
             }
             .navigationTitle("Thêm cú bị sót")

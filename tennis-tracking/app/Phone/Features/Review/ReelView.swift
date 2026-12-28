@@ -21,7 +21,7 @@ struct ReelView: View {
             EmptyView()
         } details: { _ in
             VStack(spacing: 0) {
-                ReelHeading(reel: reel, clip: clip).padding(Space.l)
+                ReelHeading(model: model, reel: reel, clip: clip).padding(Space.l)
                 list
             }
         }
@@ -44,19 +44,18 @@ struct ReelView: View {
                 ForEach(reel.items) { item in
                     let range = reel.range(of: item)
                     let isOn = range == clip.index
+                    let isFirst = item.id == reel.items.first?.id
+                    let isLast = item.id == reel.items.last?.id
                     Button { if let range { clip.play(range: range) } } label: {
                         StrokeRow(item: item)
-                            .padding(.horizontal, Space.m)
+                            .padding(.horizontal, Space.l * 2)
                             .padding(.vertical, Space.s)
-                            .background(isOn ? Palette.jadePale : .clear, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                            .background(CardRowBackground(isFirst: isFirst, isLast: isLast, fill: isOn ? Palette.jadePale : Palette.surface))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
-            .padding(Space.s)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .padding(.horizontal, Space.l)
             .padding(.bottom, Space.l)
         }
     }
@@ -65,13 +64,14 @@ struct ReelView: View {
 /// Follows the video, so it is drawn again for every frame; the list is not.
 @MainActor
 private struct ReelHeading: View {
+    let model: ReviewModel
     let reel: Reel
     let clip: ClipPlayer
 
     var body: some View {
         if let item = reel.stroke(at: clip.time, in: clip.index) {
-            StrokeHeading(item: item, detail: Format.clock(item.minute * 60)) {
-                Text("Đoạn \(clip.index + 1) / \(reel.ranges.count)").font(.subheadline.monospacedDigit()).foregroundStyle(Palette.faint)
+            StrokeHeading(item: item, detail: "\(Format.clock(item.minute * 60)) · đoạn \(clip.index + 1)/\(reel.ranges.count)") {
+                NavigationLink("Sửa") { StrokeDetailView(model: model, ids: reel.items.map(\.id), start: item.id) }.buttonStyle(.text)
             }
         }
     }
