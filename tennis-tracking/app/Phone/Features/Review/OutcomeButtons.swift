@@ -1,32 +1,84 @@
 import SwiftUI
 import TennisCore
 
+/// In, net, out, not clear. The one just tapped is filled.
 @MainActor
 struct OutcomeButtons: View {
+    enum Arrangement {
+        /// Two by two, for the thumb.
+        case grid(height: CGFloat)
+        /// One row among other things.
+        case row
+        /// One above the other, on top of a picture.
+        case column
+    }
+
+    let arrangement: Arrangement
     let selected: ShotOutcome?
     let onTap: (ShotOutcome) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        // Four across is too narrow for large text.
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4)
-        LazyVGrid(columns: columns, spacing: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: columns), spacing: Space.s) {
             ForEach(ShotOutcome.buttons, id: \.self) { outcome in
-                let isOn = selected == outcome
-                Button { onTap(outcome) } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: outcome.symbol).font(.title3.weight(.semibold))
-                        Text(outcome.title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 60)
-                    .foregroundStyle(isOn ? Color.white : Theme.color(outcome))
-                    .background(isOn ? Theme.color(outcome) : Theme.color(outcome).opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Kết quả: \(outcome.title)")
-                .accessibilityAddTraits(isOn ? .isSelected : [])
+                Button { onTap(outcome) } label: { face(outcome) }
+                    .buttonStyle(OutcomeButtonStyle(outcome: outcome, isOn: selected == outcome, height: height, isOnPicture: isOnPicture))
+                    .accessibilityLabel("Kết quả: \(outcome.title)")
+                    .accessibilityAddTraits(selected == outcome ? .isSelected : [])
             }
         }
+    }
+
+    private var columns: Int {
+        switch arrangement {
+        case .grid: return 2
+        // Four across is too narrow for large text.
+        case .row: return typeSize.isAccessibilitySize ? 2 : 4
+        case .column: return 1
+        }
+    }
+
+    private var height: CGFloat {
+        switch arrangement {
+        case .grid(let height): return height
+        case .row: return 72
+        case .column: return 48
+        }
+    }
+
+    private var isOnPicture: Bool { if case .column = arrangement { return true } else { return false } }
+
+    @ViewBuilder private func face(_ outcome: ShotOutcome) -> some View {
+        switch arrangement {
+        case .grid:
+            HStack(spacing: Space.s) { symbol(outcome); name(outcome) }.font(.title3.bold())
+        case .row:
+            VStack(spacing: 6) { symbol(outcome).font(.title3.bold()); name(outcome).font(.subheadline.weight(.semibold)) }
+        case .column:
+            HStack(spacing: Space.s) { symbol(outcome); name(outcome); Spacer(minLength: 0) }.font(.subheadline.bold())
+        }
+    }
+
+    private func symbol(_ outcome: ShotOutcome) -> some View { Image(systemName: outcome.symbol).accessibilityHidden(true) }
+    private func name(_ outcome: ShotOutcome) -> some View { Text(outcome.title).lineLimit(1).minimumScaleFactor(0.7) }
+}
+
+private struct OutcomeButtonStyle: ButtonStyle {
+    let outcome: ShotOutcome
+    let isOn: Bool
+    let height: CGFloat
+    /// A picture behind it needs a darker ground than a card does.
+    let isOnPicture: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.button, style: .continuous)
+        let isFilled = isOn || configuration.isPressed
+        configuration.label
+            .foregroundStyle(isFilled ? outcome.onFill : outcome.ink)
+            .padding(.horizontal, Space.s)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(isFilled ? outcome.fill : outcome.ink.opacity(isOnPicture ? 0.2 : 0.12), in: shape)
+            .background(isOnPicture ? Palette.surface.opacity(0.8) : .clear, in: shape)
+            .contentShape(Rectangle())
     }
 }

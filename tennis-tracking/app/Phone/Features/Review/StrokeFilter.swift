@@ -36,3 +36,19 @@ struct StrokeFilter: Equatable, Hashable, Sendable {
 
     func apply(_ items: [StrokeItem]) -> [StrokeItem] { items.filter(matches) }
 }
+
+/// The two sliders of the time filter. One pushes the other along, so they never cross.
+struct MinuteSpan: Equatable, Sendable {
+    let last: Double
+    var from: Double { didSet { if to < from { to = from } } }
+    var to: Double { didSet { if from > to { from = to } } }
+
+    init(_ minutes: ClosedRange<Double>?, last: Double) {
+        self.last = max(1, last.rounded(.up))
+        from = minutes?.lowerBound ?? 0
+        to = minutes?.upperBound ?? self.last
+    }
+
+    /// `nil` for the whole session.
+    var filter: ClosedRange<Double>? { from <= 0 && to >= last ? nil : from...to }
+}

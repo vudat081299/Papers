@@ -62,6 +62,87 @@ final class ReviewFlowTests: XCTestCase {
         XCTAssertEqual(walk.ids, ["1", "2", "3"])
     }
 
+    func testTheCurveStandsUnderItsClip() async throws {
+        let model = try await open()
+        let item = try XCTUnwrap(model.item("0"))
+        XCTAssertTrue(model.isFilmed(item))
+        let curve = await model.curve(of: item)
+        XCTAssertEqual(curve.span, try XCTUnwrap(model.clip(of: item)))
+        let highest = try XCTUnwrap(curve.points.max { $0.dps < $1.dps })
+        XCTAssertEqual(highest.time, try XCTUnwrap(model.videoTime(of: item)), accuracy: 0.02)
+        XCTAssertEqual(curve.strokes.map(\.id), ["0"])
+        // By the Watch alone the same swing is at zero.
+        let alone = await model.curveOnWatch(of: item)
+        XCTAssertEqual(try XCTUnwrap(alone.points.max { $0.dps < $1.dps }).time, 0, accuracy: 0.02)
+        let page = await model.curve(over: 8...16)
+        XCTAssertEqual(page?.strokes.map(\.id), ["0", "1"])
+        XCTAssertEqual(model.frameSeconds, 1.0 / 60, accuracy: 0.001)
+    }
+
+    func testATappedResultIsShownThenSaidAndTheNextStrokeComes() async throws {
+        let model = try await open()
+        let walk = OutcomeWalk(review: model, purpose: .forehands)
+        await walk.open()
+        XCTAssertFalse(walk.isDone)
+        let tap = Task { await walk.choose(.in) }
+        while walk.chosen == nil { await Task.yield() }
+        XCTAssertEqual(walk.item?.id, "0", "the button stays filled for a moment")
+        let ignored = await walk.choose(.out)
+        XCTAssertNil(ignored, "a second tap in that moment counts for nothing")
+        let spoken = await tap.value
+        XCTAssertEqual(spoken, "Đã ghi Vào. Còn 2 cú.")
+        XCTAssertEqual(walk.item?.id, "1")
+        _ = await walk.choose(.net)
+        let last = await walk.choose(.unsure)
+        XCTAssertEqual(last, "Đã ghi Không rõ. Đã đi hết.")
+        XCTAssertTrue(walk.isDone)
+    }
+
+    func testTheRunningSpeedWaitsForTheResult() throws {
+        var item = StrokeItem(id: "a", tWatch: 1, kind: .forehand, confidence: 1, minute: 0.5, depth: 1.1, runMPS: 3.1, isCorrected: false)
+        XCTAssertEqual(StrokeFact.all(item).map(\.value), ["0:30", "1,1 m", "?"])
+        item.outcome = .in
+        XCTAssertEqual(StrokeFact.all(item).last?.value, "3,1 m/s")
+        item.depth = nil
+        XCTAssertEqual(StrokeFact.all(item).count, 2, "no place, no running speed")
+    }
+
+    func testTheListGoesOnAfterAResult() async throws {
+        let model = try await open()
+        let browser = StrokeBrowser(review: model, ids: ["0", "2"], start: "0")
+        XCTAssertFalse(browser.hasPrevious)
+        await browser.choose(.net)
+        XCTAssertEqual(browser.item?.id, "2")
+        browser.previous()
+        await browser.choose(.net)
+        XCTAssertNil(model.item("0")?.outcome, "the same result again clears it")
+        XCTAssertEqual(browser.item?.id, "0")
+        browser.next()
+        await browser.reject()
+        XCTAssertTrue(browser.isDone)
+    }
+
+    func testAStrokeAddedByHandIsGoneFromTheListWhenRejected() async throws {
+        let model = try await open()
+        _ = await model.add(at: SessionFixture.videoStart + 100, kind: .forehand)
+        let added = try XCTUnwrap(model.items.first(where: \.isAdded))
+        let browser = StrokeBrowser(review: model, ids: [added.id, "3"], start: added.id)
+        await browser.reject()
+        XCTAssertEqual(browser.ids, ["3"])
+        XCTAssertEqual(browser.item?.id, "3")
+        XCTAssertFalse(browser.isDone)
+    }
+
+    func testAReelNamesTheNearestStroke() async throws {
+        let model = try await open()
+        let reel = Reel(model.items, of: model)
+        // The first two strokes are five seconds apart, so every stroke has a clip of its own.
+        XCTAssertEqual(reel.ranges.count, 4)
+        XCTAssertEqual(reel.stroke(at: 14, in: 1)?.id, "1")
+        XCTAssertEqual(reel.range(of: model.items[2]), 2)
+        XCTAssertNil(reel.stroke(at: 14, in: 9))
+    }
+
     func testAStrokeAddedByHandLeavesTheWalkWhenItIsTakenBack() async throws {
         let model = try await open()
         let isAdded = await model.add(at: SessionFixture.videoStart + 100, kind: .forehand)
