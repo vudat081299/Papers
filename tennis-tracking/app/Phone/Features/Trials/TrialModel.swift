@@ -18,9 +18,12 @@ final class TrialModel {
     /// `nil` once it is deleted.
     var trial: Trial? { app.trials.first { $0.id == trialID } }
 
-    var answer: TrialAnswer? {
-        guard let trial, let progress, let report = progress.report else { return nil }
-        return TrialAnswer(report, unverified: progress.unverifiedSessions, change: trial.change)
+    /// Sessions with strokes left to record, oldest first.
+    var toRecord: [SessionStrokes] {
+        (progress?.unrecorded ?? [:]).map { id, count in
+            SessionStrokes(id: id, date: app.sessions?.first { $0.id == id }?.date, count: count)
+        }
+        .sorted { ($0.date ?? .distantPast, $0.id) < ($1.date ?? .distantPast, $1.id) }
     }
 
     func load() async {
@@ -29,9 +32,6 @@ final class TrialModel {
     }
 
     func delete() async { await app.deleteTrial(trialID) }
-
-    /// The day of a session with strokes left to record.
-    func date(of session: String) -> Date? { app.sessions?.first { $0.id == session }?.date }
 
     nonisolated private static func compute(_ trial: Trial, _ repository: SessionRepository) async -> TrialProgress {
         var bundles: [SessionBundle] = []

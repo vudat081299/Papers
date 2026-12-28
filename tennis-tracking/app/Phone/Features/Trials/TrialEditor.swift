@@ -10,65 +10,67 @@ struct TrialEditor: View {
     init(_ draft: TrialDraft = TrialDraft()) { _draft = State(initialValue: draft) }
 
     var body: some View {
-        Form {
-            Section {
-                ForEach(Trial.Change.allCases, id: \.self) { kind in
-                    Button { draft.change = kind } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(kind.title).foregroundStyle(Color.primary)
-                                Text(kind.detail).font(.footnote).foregroundStyle(Color.secondary)
-                            }
-                            Spacer()
-                            if draft.change == kind { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }
-                        }
-                        .frame(minHeight: Theme.minTouch)
-                        .contentShape(Rectangle())
-                    }
-                    .accessibilityAddTraits(draft.change == kind ? .isSelected : [])
-                }
-            } header: {
-                Text("Đổi chiến thuật hay đổi kỹ thuật?")
-            } footer: {
+        ScrollView {
+            VStack(spacing: Space.l) {
+                ChangePicker(change: $draft.change)
                 if draft.change == .technique {
-                    Text("Kỹ thuật mới thường làm bạn đánh kém đi lúc đầu. Hãy tập 3–4 tuần cho quen rồi mới thử nghiệm; thử ngay thì cách mới dễ bị chấm oan. Tạo sẵn ở đây rồi để đó cũng được.")
+                    Notice(.warning, title: "Tập 3–4 tuần cho quen rồi mới thử",
+                           text: "Kỹ thuật mới thường làm bạn đánh kém đi lúc đầu, thử ngay thì dễ bị chấm oan. Tạo sẵn rồi để đó cũng được.")
+                }
+                TrialPlanCard(draft: $draft)
+                if draft.change != nil {
+                    ways
+                    create
                 }
             }
-            if draft.change != nil { details }
+            .padding(Space.l)
         }
-        .navigationTitle("Phiên thử nghiệm mới")
+        .scrollDismissesKeyboard(.interactively)
+        .screenBackground()
+        .navigationTitle("Thử nghiệm mới")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    @ViewBuilder private var details: some View {
-        Section("Tên") { TextField("Ví dụ: đánh chéo sân khi bị ép", text: $draft.name) }
-        Section {
-            TextField("Cách cũ, ví dụ: đánh như thường lệ", text: $draft.oldWay, axis: .vertical)
-            TextField("Cách mới, ví dụ: đánh bóng cao và sâu hơn", text: $draft.newWay, axis: .vertical)
-        } header: {
-            Text("So hai cách")
-        } footer: {
-            Text("Chỉ đổi một thứ. Đổi nhiều thứ cùng lúc thì không biết thứ nào có tác dụng. \(TrialAnswer.countsOnlyIn) Hãy đánh hai cách với cùng một lực.")
-        }
-        Section {
-            Stepper("\(draft.blocksPerArm) lượt mỗi cách", value: $draft.blocksPerArm, in: TennisConfig.trialMinBlocks...30)
-            Stepper("\(draft.strokesPerBlock) cú mỗi lượt", value: $draft.strokesPerBlock, in: 5...20)
-        } footer: {
-            Text("Tổng cộng \(draft.strokes) cú, chia ra nhiều buổi được. \(TennisConfig.trialMinBlocks) lượt mỗi cách là mức ít nhất để thấy được khác biệt lớn, như từ 60% lên 80%. Trước lượt đầu mỗi buổi, hãy khởi động khoảng 10 phút; những cú ấy không tính.")
-        }
-        Section {
-            Button("Bốc thăm thứ tự và tạo") {
-                Task {
-                    await app.save(draft.draw())
-                    dismiss()
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: Theme.minTouch)
-            .disabled(!draft.isComplete || nameIsTaken)
-        } footer: {
-            Text(nameIsTaken ? "Tên này đã có. Hãy đặt tên khác." : "Thứ tự được bốc một lần và không đổi. Kết quả chỉ hiện khi xong mọi lượt, để không dừng lại đúng lúc may mắn.")
+    private var ways: some View {
+        Card("So hai cách") {
+            TrialField(label: "Tên", example: "đánh chéo sân khi bị ép", text: $draft.name)
+            TrialField(label: "Cách cũ", example: "đánh như thường lệ", text: $draft.oldWay)
+            TrialField(label: "Cách mới", example: "đánh bóng cao và sâu hơn", text: $draft.newWay)
+            Text("Chỉ đổi một thứ, và đánh hai cách với cùng một lực: app chỉ đếm bóng vào sân.").font(.footnote).foregroundStyle(Palette.faint)
         }
     }
 
-    private var nameIsTaken: Bool { draft.nameIsTaken(in: app.trials) }
+    @ViewBuilder private var create: some View {
+        let isTaken = draft.nameIsTaken(in: app.trials)
+        if isTaken { Notice(.warning, text: "Tên này đã có. Hãy đặt tên khác.") }
+        Button("Bốc thăm thứ tự và tạo") {
+            Task {
+                await app.save(draft.draw())
+                dismiss()
+            }
+        }
+        .buttonStyle(.primary)
+        .disabled(!draft.isComplete || isTaken)
+        Text("Thứ tự bốc một lần, không đổi. Kết quả chỉ hiện khi xong mọi lượt.")
+            .font(.footnote).foregroundStyle(Palette.faint).multilineTextAlignment(.center)
+    }
+}
+
+@MainActor
+private struct TrialField: View {
+    let label: String
+    let example: String
+    @Binding var text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(label).font(.subheadline.weight(.semibold)).accessibilityHidden(true)
+            TextField("Ví dụ: \(example)", text: $text, axis: .vertical)
+                .padding(.horizontal, Space.m)
+                .padding(.vertical, Space.s)
+                .frame(minHeight: Touch.small)
+                .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                .accessibilityLabel(label)
+        }
+    }
 }
