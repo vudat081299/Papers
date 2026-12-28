@@ -5,7 +5,7 @@ Site tĩnh trên GitHub Pages (`https://vudat081299.github.io/Papers/`): một t
 Bốn luật gốc (luật 1–3 không áp cho trang cũ ở mục Phần độc lập):
 
 1. **Dựng hoặc sửa một trang: dùng skill `build-page` trước**, hoặc đọc thẳng `.claude/skills/build-page/SKILL.md`.
-2. Trang mới luôn gắn UI Kit (`common/ui/`), mọi UI lấy từ kit.
+2. Trang mới luôn gắn UI Kit (`common/ui/`), mọi UI lấy từ kit. **Vẽ hình, biểu đồ, animation, sửa giao diện: dùng skill `ui-kit`**, không dùng skill thiết kế chung (dataviz, web-builder, create-visual-explainer, cashy-ui).
 3. Content tách khỏi code: chữ ở JSON, khung ở HTML, hành vi ở JS.
 4. Làm thẳng trên `main`; mỗi commit là một bản site chạy được.
 
@@ -26,7 +26,7 @@ Bốn luật gốc (luật 1–3 không áp cho trang cũ ở mục Phần độ
 | `web-builder/` | CSS độc lập | một file CSS, ba trang của `masters-degree/` dùng chung |
 | `tools/` | công cụ của repo | `check.cjs` kiểm trên trình duyệt mọi trang vừa đổi; `lint.json` cấu hình `common/ui/tools/lint.cjs` |
 | `.github/workflows/` | máy Mac của GitHub | `tennis-tracking.yml`: build hai app bằng Xcode, chạy test, so Core ML mỗi khi `tennis-tracking/` đổi |
-| `.claude/` | hook, skill | `hooks/guard-git.cjs` chặn commit có lỗi (mục Kiểm); `skills/build-page/` là luật và các bước dựng, sửa một trang |
+| `.claude/` | hook, skill | `hooks/guard-git.cjs` chặn commit có lỗi (mục Kiểm); `skills/build-page/` là luật và các bước dựng, sửa một trang; `skills/ui-kit/` chỉ đường tới luật vẽ hình, giao diện |
 | `404.html` | chuyển hướng | đưa địa chỉ cũ của kit (`kit.html`, `kits/…`) sang `common/ui/` |
 
 - Luật riêng của một thư mục nằm ở `CLAUDE.md` trong thư mục ấy. `masters-degree/` có một file cho mỗi thư mục con.
@@ -41,6 +41,7 @@ Bốn luật gốc (luật 1–3 không áp cho trang cũ ở mục Phần độ
 | `HANDOFF.md` | việc dở |
 | `DECISIONS.md` (ở gốc) | lựa chọn có đánh đổi, và khi nào xem lại |
 | `.claude/skills/build-page/SKILL.md` | luật và các bước dựng, sửa một trang; `chapter-outline.md` cạnh nó là khuôn một chương |
+| `.claude/skills/ui-kit/SKILL.md` | tự kích hoạt khi vẽ hình, sửa giao diện; chỉ trỏ tới file trong `common/ui/` |
 | file md khác trong `common/ui/` | xem bảng đầu `common/ui/CLAUDE.md` |
 | file md khác trong thư mục page, trong `tennis-tracking/` | xem `README.md` của thư mục ấy |
 | file md khác trong phần độc lập | xem `CLAUDE.md` của thư mục ấy |
@@ -66,9 +67,10 @@ Lệnh chạy từ gốc repo. Thư mục đang sửa có `CLAUDE.md` riêng th�
 | Việc | Đọc | Xong thì kiểm |
 |---|---|---|
 | Dựng, sửa một trang: chữ, số, hình, khung, thuật ngữ, chương | skill `build-page` | cột phải bảng đầu của skill |
+| Vẽ, sửa hình, biểu đồ, animation | skill `ui-kit`, `common/ui/FIGURE-GUIDE.md` | mục Xong khi của file ấy |
 | Sửa trang, app độc lập | `CLAUDE.md` của thư mục ấy | `node tools/check.cjs <trang>` |
 | Thêm, giấu, đổi mục ở trang chủ | ghi chú đầu file `data/collection.js` | `node tools/check.cjs index.html` |
-| Thêm, sửa component | `common/ui/CLAUDE.md`, `common/ui/COMPONENT-GUIDE.md` | `node tools/check.cjs --since HEAD`, mất vài phút nên chạy nền; sửa `js/viz/` thì thêm `--full` |
+| Thêm, sửa component | skill `ui-kit`, `common/ui/COMPONENT-GUIDE.md` | `node tools/check.cjs --since HEAD`, mất vài phút nên chạy nền; sửa `js/viz/` thì thêm `--full` |
 | Đổi màu, cỡ, token | `common/ui/CLAUDE.md`; `grep -n '#brand' common/ui/README.md`; file ở `common/ui/css/tokens/` | `node tools/check.cjs --full`, chạy nền |
 | Thêm thư viện, font ngoài | `grep -n '#libs' common/ui/README.md`; file `common/ui/js/core/libs.js` | `node tools/check.cjs <trang dùng nó>` |
 | Sửa code app tennis | `tennis-tracking/CLAUDE.md` | `bash tennis-tracking/tools/check.sh` |
@@ -89,7 +91,7 @@ Lệnh chạy từ gốc repo. Thư mục đang sửa có `CLAUDE.md` riêng th�
 
 - Khi agent `git commit`, `git push`, hook tự chạy `common/ui/tools/lint.cjs` và chặn nếu code mới có lỗi. Sửa rồi commit lại, đừng tìm cách tránh hook.
 - Lint không mở trình duyệt. Trước khi báo xong, chạy lệnh ở cột phải của bảng Bắt đầu một việc.
-- Đang sửa dở thì thêm `--quick` vào `tools/check.cjs` cho nhanh; nó bỏ qua phép đo nhảy trang và chữ đè nhau.
+- Đang sửa dở thì thêm `--quick` vào `tools/check.cjs` cho nhanh. Nó vẫn bắt hình rỗng; nó bỏ qua phép đo hình tự chạy, nhảy trang, chữ đè nhau.
 
 ## Git
 

@@ -92,3 +92,19 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: chỉ nạp khi dựng trang, `CLAUDE.md` nhẹ; UI Kit chỉ còn là thư viện giao diện.
 - **Mất**: agent có thể quên gọi skill; bù bằng luật cốt lõi ở `CLAUDE.md` và lint chặn lúc commit.
 - **Xem lại khi**: trang mới nhiều lần sai luật mà lint không bắt được.
+
+## 12. UI Kit phục vụ trang, không phải bộ sưu tập
+
+- **Chọn**: component ngành chỉ thêm khi một trang đang dựng cần nó; trang của ngành thứ hai cần thì mới chuyển lên bộ chung.
+- **Phương án khác**: dựng sẵn đủ component cho mọi ngành; mở thêm bộ ngành trước khi có trang.
+- **Được**: mỗi component được một trang thật thử; ít thứ phải nuôi, tìm ra nhanh.
+- **Mất**: trang đầu tiên của một ngành phải tự dựng component còn thiếu; vài bộ ngành trông chưa đủ.
+- **Xem lại khi**: kit được đưa cho người khác dùng, hoặc ba trang liền phải dừng để thêm component.
+
+## 13. Cách vẽ hình: tài liệu trong kit, skill mỏng ở gốc
+
+- **Chọn**: nội dung ở `common/ui/FIGURE-GUIDE.md`; `.claude/skills/ui-kit/` chỉ để tự kích hoạt và chỉ đường.
+- **Phương án khác**: ghi hết trong skill; chỉ có tài liệu, không skill; đặt skill trong `common/ui/`.
+- **Được**: chép kit đi là có đủ cách làm; agent chưa mở kit vẫn được nhắc, và không dùng nhầm skill thiết kế chung.
+- **Mất**: thêm một file phải giữ khớp; chép kit sang repo khác phải nhớ chép cả skill.
+- **Xem lại khi**: agent vẫn vẽ hình mà không mở `FIGURE-GUIDE.md`.

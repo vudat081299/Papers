@@ -29,6 +29,7 @@ Demo: [kit.html#setup](kit.html#setup)
   - `data-k-md-source` trong `kit-reference.html`
   - tên file luật trong dòng "Đọc:" của `tools/lint.cjs`: luật nội dung và cách dựng trang do repo chứa kit tự viết
   - đường `common/ui/` trong tài liệu, nếu đặt chỗ khác
+  - dùng Claude Code thì chép thêm `.claude/skills/ui-kit/`; bỏ dòng trỏ tới skill `build-page`, sửa danh sách thư mục trong `description`
 - Không dùng đường dẫn tuyệt đối `/…`: site có thể nằm trong một thư mục con (GitHub Pages: `/<tên repo>/`).
 - Chạy ở máy: `python3 -m http.server` ở gốc repo, mở `http://localhost:8000/`. Trang có `data-k-content` (nội dung ở JSON) cần HTTP;
   trang không có thì `file://` cũng chạy (module là script thường).
@@ -60,7 +61,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | Name | `detail` |
 |---|---|
 | `theme` | `{dark}` |
-| `step` | `{index, total, el}` |
+| `step` | `{index, total, el, initial}`; `initial: true` khi stepper vừa dựng, chưa ai bấm |
 | `tabs` | `{index, el}` |
 | `toggle` | `{el, value, pressed}` |
 | `modal` | `{open, el}` |
