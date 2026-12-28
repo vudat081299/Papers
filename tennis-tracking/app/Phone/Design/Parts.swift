@@ -1,0 +1,163 @@
+import SwiftUI
+import TennisCore
+
+/// Two columns of counts, one column for large text. Each cell opens the strokes it counts.
+@MainActor
+struct CountGrid<Cell: View>: View {
+    @ViewBuilder let cells: Cell
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: Space.xl), count: typeSize.isAccessibilitySize ? 1 : 2)
+        LazyVGrid(columns: columns, spacing: 0) { cells }
+    }
+}
+
+@MainActor
+struct CountCell<Mark: View>: View {
+    let title: String
+    let count: Int
+    @ViewBuilder let mark: Mark
+
+    var body: some View {
+        HStack(spacing: Space.s) {
+            mark.frame(width: 18)
+            Text(title).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: Space.xs)
+            Text("\(count)").font(.headline.monospacedDigit())
+        }
+        .foregroundStyle(count == 0 ? Palette.faint : Palette.ink)
+        .frame(minHeight: Touch.small)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): \(count) cú")
+    }
+}
+
+/// A number worth reading from across the room, with its unit.
+@MainActor
+struct BigNumber: View {
+    let value: String
+    var unit: String?
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 56
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(value)
+                .font(.system(size: size, weight: .bold, design: .rounded).monospacedDigit())
+                .contentTransition(.numericText())
+                .minimumScaleFactor(0.6).lineLimit(1)
+            if let unit { Text(unit).font(.headline) }
+        }
+        .foregroundStyle(Palette.ink)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A choice in a row of filters.
+@MainActor
+struct Chip<Label: View>: View {
+    let isOn: Bool
+    let action: () -> Void
+    @ViewBuilder let label: Label
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) { label }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(isOn ? Palette.onAccent : Palette.ink)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 36)
+                .background(isOn ? Palette.accent : Palette.surface, in: Capsule())
+                .frame(minHeight: Touch.small)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Long explanations stay one tap away: the button opens them on a half sheet.
+@MainActor
+struct MoreText: View {
+    var title = "Cách tính"
+    let paragraphs: [String]
+    @State private var isOpen = false
+
+    init(_ title: String = "Cách tính", _ paragraphs: [String]) {
+        self.title = title
+        self.paragraphs = paragraphs.filter { !$0.isEmpty }
+    }
+
+    var body: some View {
+        Button { isOpen = true } label: {
+            HStack(spacing: 2) {
+                Text(title)
+                Image(systemName: "chevron.right").font(.caption.weight(.bold)).accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(.text)
+        .sheet(isPresented: $isOpen) {
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Space.l) {
+                        ForEach(paragraphs, id: \.self) { Text($0).font(.body) }
+                    }
+                    .foregroundStyle(Palette.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Space.l)
+                }
+                .screenBackground()
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Đóng") { isOpen = false } } }
+            }
+            .presentationDetents([.medium, .large])
+        }
+    }
+}
+
+/// A screen with nothing to show yet, or nothing to show because something failed.
+@MainActor
+struct EmptyState<Actions: View>: View {
+    let title: String
+    let text: String
+    @ViewBuilder let actions: Actions
+
+    init(_ title: String, text: String, @ViewBuilder actions: () -> Actions) {
+        self.title = title
+        self.text = text
+        self.actions = actions()
+    }
+
+    var body: some View {
+        VStack(spacing: Space.l) {
+            CourtScene().frame(maxWidth: 240).frame(height: 160)
+            VStack(spacing: Space.s) {
+                Text(title).font(.title2.bold())
+                Text(text).font(.subheadline).foregroundStyle(Palette.faint)
+            }
+            .multilineTextAlignment(.center)
+            actions
+        }
+        .foregroundStyle(Palette.ink)
+        .padding(Space.xl)
+        .frame(maxWidth: 420)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+extension EmptyState where Actions == EmptyView {
+    init(_ title: String, text: String) { self.init(title, text: text) { EmptyView() } }
+}
+
+extension View {
+    /// Shows a one-button alert while `message` holds text.
+    func errorAlert(_ title: String, message: Binding<String?>) -> some View {
+        alert(title, isPresented: Binding(get: { message.wrappedValue != nil }, set: { if !$0 { message.wrappedValue = nil } })) {
+            Button("Đóng", role: .cancel) {}
+        } message: {
+            Text(message.wrappedValue ?? "")
+        }
+    }
+}

@@ -20,15 +20,16 @@ extension StrokeKind {
         }
     }
 
+    /// The same shapes as `KindShape`, for menus.
     var symbol: String {
         switch self {
-        case .forehand: return "arrow.up.right"
-        case .backhand: return "arrow.up.left"
-        case .forehandVolley: return "arrow.right.to.line"
-        case .backhandVolley: return "arrow.left.to.line"
-        case .overhead: return "arrow.down.right"
+        case .forehand: return "circle.fill"
+        case .backhand: return "square.fill"
+        case .forehandVolley: return "diamond.fill"
+        case .backhandVolley: return "arrowtriangle.down.fill"
+        case .overhead: return "star.fill"
         case .none: return "nosign"
-        case .unknown: return "questionmark"
+        case .unknown: return "circle.dashed"
         }
     }
 }
@@ -49,7 +50,7 @@ extension ShotOutcome {
         switch self {
         case .in: return "checkmark"
         case .net: return "squareshape.split.3x3"
-        case .out: return "arrow.up.forward"
+        case .out: return "arrow.right.to.line"
         case .unsure: return "questionmark"
         }
     }
