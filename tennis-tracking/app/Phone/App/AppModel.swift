@@ -79,9 +79,8 @@ final class AppModel {
     func allRows() async -> [SessionRows] { await SessionRows.all(in: repository) }
 
     func delete(_ id: String) async {
-        await analysis.release(id)
         do {
-            try await inbox.delete(id)
+            try await analysis.whilePaused(id) { try await inbox.delete(id) }
         } catch {
             Log.fail(.data, "delete a session", error)
             self.error = "Chưa xoá được buổi này. Hãy thử lại."
@@ -112,10 +111,8 @@ final class AppModel {
 
     @discardableResult
     func merge(video phoneID: String, intoWatch watchID: String) async -> Bool {
-        await analysis.release(phoneID)
-        await analysis.release(watchID)
         do {
-            try await repository.merge(video: phoneID, intoWatch: watchID)
+            try await analysis.whilePaused(phoneID, watchID) { try await repository.merge(video: phoneID, intoWatch: watchID) }
         } catch {
             Log.fail(.data, "join two recordings", error)
             self.error = "Chưa ghép được hai bản ghi. Dữ liệu vẫn còn nguyên."
@@ -124,7 +121,6 @@ final class AppModel {
         }
         await updateTrials(or: Self.trialIsBehind) { try await $0.renameSession(phoneID, to: watchID) }
         await reload()
-        await analysis.refresh(watchID)
         return true
     }
 

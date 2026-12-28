@@ -201,6 +201,21 @@ actor SessionRepository {
         try store.write(records, SessionStore.File.calibration, session: session)
     }
 
+    /// A calibration for a film that is already analysed makes every later position wrong, so those are worked out again.
+    func recalibrate(_ record: CalibrationRecord, session id: String) throws {
+        let isFirst = try read([CalibrationRecord].self, SessionStore.File.calibration, id)?.isEmpty ?? true
+        try appendCalibration(record, session: id)
+        let from = isFirst ? -Double.infinity : record.validFrom
+        try updateWork(id) { work in
+            work.positionsDone = false
+            work.positionsSkipped = false
+            work.askingAt = nil
+            work.unsure.removeAll { $0.tVideo >= from }
+            work.wearer.removeAll { $0.tVideo >= from }
+            work.locatedUntil = isFirst ? nil : work.locatedUntil.map { min($0, record.validFrom) }
+        }
+    }
+
     func saveLabel(_ label: StrokeLabel, session: String) throws -> [StrokeLabel] { try saveLabels([label], session: session) }
 
     @discardableResult

@@ -39,7 +39,7 @@ struct SessionWork: Codable, Equatable, Sendable {
     /// Frames looked at, and frames the phone could not decode.
     var readFrames = 0
     var unreadableFrames = 0
-    /// The hands were corrected or the recording got longer, so the strokes have to be worked out again.
+    /// The hands were corrected, the clocks matched anew, or the recording got longer, so the strokes have to be worked out again.
     var namesStale = false
     /// The player said which hand wore the Watch; files that still arrive must not undo it.
     var handsCorrected = false
