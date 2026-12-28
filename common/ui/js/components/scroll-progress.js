@@ -42,6 +42,7 @@ Kit.define('scroll-progress', function (Kit) {
       } else { fab = Kit.$(FAB); inNav = !!(fab && fab.closest('.k-nav')); }
       if (fab) { ring = Kit.$('.k-fab__val', fab); txt = Kit.$('.k-fab__txt', fab); if (ring) ring.style.strokeDasharray = String(C); }
       if (fab && (!ring || !txt)) fab = null;
+      Kit.on('lang', function () { if (fab) { fab.title = Kit.t('On this page'); measure(); } });
       var raf = 0;
       function on() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; measure(); }); }
       addEventListener('scroll', on, { passive: true });

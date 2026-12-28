@@ -10,6 +10,7 @@ Kit.define('theme', function (Kit) {
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
   function isDark() { return root.classList.contains('dark') || (!root.classList.contains('light') && mq.matches); }
   var last = null;
+  Kit.on('lang', sync);
   function sync() {
     var d = isDark();
     Kit.$$('[data-k-theme]').forEach(function (b) {

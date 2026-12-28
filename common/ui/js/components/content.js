@@ -758,6 +758,14 @@ Kit.define('content', function (Kit) {
     if (location.hash && Kit.anchor) Kit.anchor.start(4000);
     return Promise.resolve(mount);
   }
+  function read(src) {
+    return fetch(src, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + src); return r.json(); });
+  }
+  function shaped(data, mount) {
+    var shape = mount.getAttribute('data-k-content-shape'), fn = shape && (window.KIT_SHAPES || {})[shape];
+    if (shape && !fn) throw new Error('window.KIT_SHAPES.' + shape + ' is missing');
+    return fn ? fn(data) : data;
+  }
   function load(mount) {
     var src = mount.getAttribute('data-k-content').replace('{lang}', Kit.lang);
     mount.setAttribute('aria-busy', 'true');
@@ -767,20 +775,15 @@ Kit.define('content', function (Kit) {
       mount.removeAttribute('aria-busy');
       return Promise.resolve();
     }
-    return fetch(src, { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + src); return r.json(); })
-      .then(function (data) {
-        var shape = mount.getAttribute('data-k-content-shape'), fn = shape && (window.KIT_SHAPES || {})[shape];
-        if (shape && !fn) throw new Error('window.KIT_SHAPES.' + shape + ' is missing');
-        return render(fn ? fn(data) : data, mount);
-      })
+    return read(src)
+      .then(function (data) { return render(shaped(data, mount), mount); })
       .catch(function (e) {
         console.error('Kit.content:', e);
         message(mount, Kit.t('Could not load {src}. Reload the page; if it persists, check the file exists and is valid JSON.', { src: '`' + src.replace(/`/g, '') + '`' }));
         mount.removeAttribute('aria-busy');
       });
   }
-  var api = { inline: inline, blocks: blocks, block: block, render: render, load: load, renderers: R };
+  var api = { inline: inline, blocks: blocks, block: block, render: render, load: load, read: read, shaped: shaped, renderers: R };
   api.init = function (doc) {
     return Promise.all(Array.prototype.map.call((doc || document).querySelectorAll('[data-k-content]'), load));
   };

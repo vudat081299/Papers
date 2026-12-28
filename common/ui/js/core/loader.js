@@ -1,5 +1,5 @@
 /* core/loader.js — bản đồ "markup → module", nạp đúng thứ trang cần, gọi init theo thứ tự, rồi chạy hàng đợi KIT_READY.
-   Xuất: Kit.define(name, factory), Kit.use(name) → Promise, Kit.ready(fn), Kit.modules (đã nạp).
+   Xuất: Kit.define(name, factory), Kit.use(name) → Promise, Kit.ready(fn), Kit.rerun(pause) → Promise, Kit.modules (đã nạp).
    Thêm module: viết js/components/<tên>.js gọi Kit.define('<tên>', …), rồi thêm một dòng vào MANIFEST dưới đây.
    Bộ theo ngành (common/ui/fields/<ngành>/kit.js) tự khai module bằng window.KIT_FIELDS, không sửa MANIFEST; xem Kit.field bên dưới.
    Trang tự viết JS dùng kit: (window.KIT_READY = window.KIT_READY || []).push(function (Kit) { … });
@@ -148,6 +148,10 @@
   /** Nạp sẵn module mà một khối chưa chèn (nội dung <template>) sẽ cần, để lúc Kit.mount không phải đợi mạng. */
   Kit.prepare = function (root) { needs(root).reduce(function (p, m) { return p.then(function () { return Kit.use(m.name); }); }, Promise.resolve()); };
 
+  /** Chạy lại các hàm KIT_READY của trang: lang-switch.js vừa dựng nội dung bằng ngôn ngữ khác, hình của trang phải dựng theo. pause() → Promise: nghỉ giữa hai hàm. */
+  var pageFns = [];
+  Kit.rerun = function (pause) { return pageFns.reduce(function (p, fn) { return p.then(function () { safe(fn); return pause && pause(); }); }, Promise.resolve()); };
+
   var queue = [];
   Kit.ready = function (fn) { if (booted) safe(fn); else queue.push(fn); };
   function safe(fn) { try { fn(Kit); } catch (e) { console.error(e); } }
@@ -175,9 +179,10 @@
       .then(function () {
         booted = true;
         var q = window.KIT_READY || [];
+        pageFns = q.slice();
         queue.concat(q).forEach(safe);
         queue = [];
-        window.KIT_READY = { push: function (fn) { safe(fn); } };
+        window.KIT_READY = { push: function (fn) { pageFns.push(fn); safe(fn); } };
         document.documentElement.classList.add('k-ready');
         Kit.emit('ready', { modules: Object.keys(defined) });
       });

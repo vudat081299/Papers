@@ -3,15 +3,17 @@
    Trang thêm thuật ngữ bằng MỘT trong hai cách, đặt trước hay sau kit.js đều được (tra cứu đọc lại lúc rê chuột):
      window.GLOSSARY = Object.assign(window.GLOSSARY || {}, { "kv-cache": { en: "KV Cache", vi: "…", short: "…" } });
      Kit.glossary.add({ … })      // chỉ khi Kit đã sẵn sàng (trong KIT_READY)
-   Trang nhiều ngôn ngữ (html[data-k-langs]) đang ở tiếng khác tiếng Việt: bỏ qua tầng base, vì tầng ấy viết tiếng Việt.
+   Trang nhiều ngôn ngữ (html[data-k-langs]): mỗi mục viết đủ các bản, { capital: { en: { en, short }, vi: { en, vi, short } } }; chỉ bản đang chọn được dùng, chuyển ngôn ngữ thì đọc lại.
+   Đang ở tiếng khác tiếng Việt: bỏ qua tầng base, vì tầng ấy viết tiếng Việt.
    Khuôn một mục: README.md, mục Glossary. Xuất: Kit.glossary.get(key|text), add(obj), addBase(obj), all("page" = chỉ tầng page), href(entry). */
 Kit.define('glossary', function (Kit) {
   'use strict';
-  var base = {}, page = {}, alias = {}, seen = null, seenCount = -1;
+  var base = {}, page = {}, alias = {}, seen = null, seenCount = -1, lang = Kit.lang;
   function key(k) { return Kit.slug(String(k || '').replace(/\(.*?\)/g, '')); }
   function put(store, obj) {
     Object.keys(obj || {}).forEach(function (k) {
       var e = obj[k];
+      if (e && Kit.langs && typeof e[Kit.lang] === 'object') e = e[Kit.lang];                      // mục viết đủ các ngôn ngữ: {en: {…}, vi: {…}}
       if (!e || typeof e !== 'object') return;
       var id = key(k);
       store[id] = Object.assign({}, store[id] || {}, e, { key: id });
@@ -19,6 +21,7 @@ Kit.define('glossary', function (Kit) {
     });
   }
   function absorb() {
+    if (lang !== Kit.lang) { lang = Kit.lang; page = {}; alias = {}; seen = null; put(base, Object.assign({}, base)); }   // vừa chuyển ngôn ngữ: bỏ bản cũ, đọc lại window.GLOSSARY
     var g = window.GLOSSARY;
     if (!g || typeof g !== 'object') return;
     var n = Object.keys(g).length;

@@ -1,11 +1,7 @@
-/* philosophy-political-economy-glossary.js — thuật ngữ của trang philosophy-political-economy, mỗi mục đủ hai bản en và vi. Trang chỉ nhận bản của ngôn ngữ đang chọn (Kit.lang).
+/* philosophy-political-economy-glossary.js — thuật ngữ của trang philosophy-political-economy, mỗi mục đủ hai bản en và vi. Kit tự lấy bản của ngôn ngữ đang chọn.
    Khuôn một mục: { en: { en, short, more?, link?, aliases? }, vi: { en, vi, short, more?, link?, aliases? } } — trường như README của kit, mục Glossary.
    Bản en không có trường vi. aliases của bản nào thì viết bằng chữ của bản ấy. */
-window.GLOSSARY = (function (all) {
-  var out = {}, lang = Kit.lang === 'vi' ? 'vi' : 'en';
-  Object.keys(all).forEach(function (k) { if (all[k][lang]) out[k] = all[k][lang]; });
-  return out;
-})({
+window.GLOSSARY = {
   "capitalism": {
     "en": {
       "en": "Capitalism",
@@ -1018,4 +1014,4 @@ window.GLOSSARY = (function (all) {
       "more": "Giáo trình Việt Nam: p′ = m/(c + v). Sách tiếng Anh: p′ = s/(c + v)."
     }
   }
-});
+};
