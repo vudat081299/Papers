@@ -159,14 +159,14 @@ Dùng cho mạch một chiều nối tiếp, song song. Ký hiệu theo IEC 6061
 
 | Field | Effect |
 |---|---|
-| `battery` | `emf` (V); `internal`: điện trở trong (Ω), vẽ trong khung đứt cùng pin |
+| `battery` | `emf` (V); `internal`: điện trở trong (Ω), vẽ trong khung đứt cùng pin; ô số khi ấy là `External resistance`, không gồm nó |
 | `circuit` | danh sách phần tử nối tiếp, từ cực + tới cực − |
 | `{"parallel": […]}` | các nhánh; nhánh là một phần tử hoặc mảng phần tử nối tiếp. Lồng nhau được |
 | `{"name": "R_1", "R": 4}` | điện trở (Ω) |
 | `type` | `lamp` (cần `R`), `switch` (`closed`), `ammeter`, `voltmeter` |
 
 - Bấm khoá để đóng, mở. Bấm phần tử để tô hàng của nó trong bảng.
-- Dòng vẽ theo chiều quy ước. `Potential` tô dây theo điện thế, lấy cực − làm 0 V.
+- Mũi tên chỉ chiều dòng quy ước; `Play` cho chấm chạy, nhanh theo dòng. Quầng sáng của bóng tỉ lệ với công suất. `Potential` tô dây theo điện thế, lấy cực − làm 0 V.
 - Ampe kế, dây nối: 0 Ω. Vôn kế: điện trở vô cùng lớn; đặt nó như một nhánh song song với phần tử cần đo. Bóng đèn có điện trở không đổi.
 - Không vẽ được mạch cầu, mạch nhiều pin.
 
@@ -193,7 +193,7 @@ Dùng cho điện trường của một tới sáu điện tích điểm trong c
 | `lines` | số đường sức của điện tích nhỏ nhất (mặc định 12, màn hẹp 8); điện tích lớn gấp mấy thì nhiều đường gấp bấy nhiêu, cả đường ra lẫn đường vào; nhiều nhất 72 |
 | `potential` | `false`: tắt đường đẳng thế lúc mở |
 
-- Trường tính trong không gian ba chiều, vẽ mặt cắt chứa các điện tích. V = 0 ở vô cực. Hai đường đẳng thế liền nhau có V gấp đôi nhau; đường đậm là V = 0.
+- Trường tính trong không gian ba chiều, vẽ mặt cắt chứa các điện tích. V = 0 ở vô cực. Hai đường đẳng thế liền nhau cách nhau cùng một hiệu điện thế, ghi ở chú giải: chỗ sát nhau là chỗ trường mạnh. Bước này tự chọn theo điện tích lớn nhất và bề rộng khung; sát điện tích thì không vẽ nữa. Đường đậm là V = 0.
 - Độ dài mũi tên ở điểm đo nén theo thang log; độ lớn thật đọc ở số dưới hình.
 
 ### Ray diagram — `css/rays.css`, `js/rays.js` <!-- #rays -->

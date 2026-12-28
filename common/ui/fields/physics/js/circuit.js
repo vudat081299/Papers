@@ -1,7 +1,7 @@
 /* fields/physics/js/circuit.js — Circuit diagram: mạch một chiều nối tiếp / song song từ dữ liệu, ký hiệu IEC 60617, dòng và áp tính theo định luật Ohm. figure.k-viz.k-phys-circuit.
    JSON: { "battery": {"emf": V, "internal"?: Ω}, "circuit": [ phần tử nối tiếp… ] }
      phần tử: {"name": "R_1", "R": Ω}, {"type": "lamp", "R"}, {"type": "switch", "closed"}, {"type": "ammeter"}, {"type": "voltmeter"}, {"parallel": [nhánh…]}; nhánh: một phần tử hoặc mảng nối tiếp.
-   Số nào viết {"value", "min", "max"} thì có thanh trượt; bấm khoá để đóng / mở. Dòng vẽ theo chiều quy ước, từ cực + về cực −. Tính: js/calc.js (circuit). */
+   Số nào viết {"value", "min", "max"} thì có thanh trượt; bấm khoá để đóng / mở. Mũi tên chỉ chiều dòng quy ước, từ cực + về cực −; bấm Play thì chấm chạy theo chiều ấy, nhanh theo dòng. Tính: js/calc.js (circuit). */
 Kit.define('phys-circuit', function (Kit) {
   'use strict';
   var V = Kit.viz, P = Kit.phys, ROW = 86;
@@ -28,6 +28,16 @@ Kit.define('phys-circuit', function (Kit) {
     R = P.calc.circuit(d);
     var I0 = isFinite(R.I) && R.I ? R.I : d.battery.emf / 10;
     P.extremes(list, function () { var r = P.calc.circuit(d); if (isFinite(r.I)) I0 = Math.max(I0, r.I); });
+    /* Đèn sáng nhất: công suất lớn nhất của một bóng ở mọi trạng thái khoá (tới 5 khoá) và mọi đầu mút thanh trượt. */
+    var P0 = 0, keys = leaves.filter(function (n) { return n.type === 'switch'; }).slice(0, 5), lamps = leaves.filter(function (n) { return n.type === 'lamp'; });
+    if (lamps.length) P.extremes(list, function () {
+      var was = keys.map(function (n) { return n.closed; });
+      for (var m = 0; m < 1 << keys.length; m++) {
+        keys.forEach(function (n, i) { n.closed = !!(m >> i & 1); });
+        P.calc.circuit(d); lamps.forEach(function (n) { if (isFinite(n.P)) P0 = Math.max(P0, n.P); });
+      }
+      keys.forEach(function (n, i) { n.closed = was[i]; });
+    });
 
     var CW = Math.min(200, Math.max.apply(null, [66].concat(leaves.map(function (n) {   // ô đủ rộng cho "tên trị số" của mọi phần tử, ở mọi vị trí thanh trượt
       var p = list.filter(function (q) { return q.host === n; })[0], v = (p ? [p.min, p.max, p.value] : n.R ? [n.R] : []).map(function (r) { return P.si(r, 'Ω').length; });
@@ -35,8 +45,11 @@ Kit.define('phys-circuit', function (Kit) {
     }))));
     var box = Kit.h('div', { class: 'k-phys-circuit__pic', 'data-k-scroll-x': '' }), tab = P.table(['Element', 'V (V)', 'I (A)', 'P (W)'], 'Voltage, current and power of every element');
     f.stage.appendChild(box); f.stage.appendChild(tab);
-    var read = V.ui.readouts([['R', 'Total resistance'], ['I', 'Battery current'], ['U', 'Terminal voltage'], ['P', 'Battery power']]);
-    V.ui(f.fig, { head: f.choice({ label: 'Show', value: view, options: [['current', 'Current'], ['potential', 'Potential']], onChange: function (v) { view = v; paint(); } }), ui: [P.sliders(list, paint), read].filter(Boolean) });
+    var read = V.ui.readouts([['R', d.battery.internal ? 'External resistance' : 'Total resistance'], ['I', 'Battery current'], ['U', 'Terminal voltage'], ['P', 'Battery power']]);
+    var run = Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'data-act': 'play', onclick: function () { play(!f.fig.classList.contains('is-running')); } }, 'Play');
+    function play(v) { f.fig.classList.toggle('is-running', v); run.textContent = v ? 'Pause' : 'Play'; }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) play(false); });
+    V.ui(f.fig, { head: [run, f.choice({ label: 'Show', value: view, options: [['current', 'Current'], ['potential', 'Potential']], onChange: function (v) { view = v; run.disabled = v !== 'current'; paint(); } })], ui: [P.sliders(list, paint), read].filter(Boolean) });
 
     /* Cỡ theo ô: phần tử 1 ô; nối tiếp cộng ngang; song song chồng dọc, thêm nửa ô cho hai nút. */
     function size(n) {
@@ -67,12 +80,15 @@ Kit.define('phys-circuit', function (Kit) {
           e.style.animationDuration = Kit.clamp(22 / (70 * I / I0), .15, 90) + 's';
         }
       }
+      /** Mũi tên chỉ chiều dòng tại (x, y): sang phải (dir 1) hoặc sang trái (dir −1). */
+      function arrow(x, y, I, dir) { if (view === 'current' && I > 1e-9 && isFinite(I)) V.el('path', { class: 'k-phys-circuit__dir', d: 'M' + (x + 6 * dir) + ',' + y + 'l' + -11 * dir + ',-6v12Z' }, flow); }
       function node(x, y) { V.el('circle', { class: 'k-phys-circuit__node', cx: x, cy: y, r: 3.6 }, parts); }
       function volt(x, y, v) { if (view === 'potential' && v != null) V.chip(text, x, y, P.unit(v, 'V'), { color: 'c1', solid: true }); }
 
       function leaf(n, x, y, v) {
         var cx = x + cw / 2, h = /resistor/.test(n.type) ? 20 : 15, sel = leaves[on] === n, i = leaves.indexOf(n);
         wire([[x, y], [cx - h, y]], n.I, v); wire([[cx + h, y], [x + cw, y]], n.I, n.V == null ? null : v - n.V);
+        arrow((x + cx - h) / 2, y, n.I, 1);
         var g = V.el('g', { class: 'k-phys-circuit__part' + (sel ? ' is-on' : ''), 'data-i': i }, parts);
         if (n.type === 'resistor') V.el('rect', { x: cx - 20, y: y - 8.5, width: 40, height: 17 }, g);
         else if (n.type === 'switch') {
@@ -80,7 +96,7 @@ Kit.define('phys-circuit', function (Kit) {
           V.el('path', { d: 'M' + (cx - 15) + ',' + y + 'L' + (n.closed === false ? (cx + 11) + ',' + (y - 17) : (cx + 15) + ',' + y) }, g);
           V.el('circle', { cx: cx - 15, cy: y, r: 2.6, class: 'k-phys-circuit__pin' }, g); V.el('circle', { cx: cx + 15, cy: y, r: 2.6, class: 'k-phys-circuit__pin' }, g);
         } else {
-          if (n.type === 'lamp' && n.P > 0) V.el('circle', { class: 'k-phys-circuit__glow', cx: cx, cy: y, r: 24, 'fill-opacity': +(.08 + .3 * Math.min(1, n.P / (d.battery.emf * I0 || 1) * 1.6)).toFixed(3) }, wires);
+          if (n.type === 'lamp' && n.P > 0) V.el('circle', { class: 'k-phys-circuit__glow', cx: cx, cy: y, r: (17 + 7 * Math.min(1, n.P / P0)).toFixed(1), 'fill-opacity': (.62 * Math.min(1, n.P / P0)).toFixed(3) }, wires);
           V.el('circle', { cx: cx, cy: y, r: 15 }, g);
           if (n.type === 'lamp') V.el('path', { d: 'M' + (cx - 10.6) + ',' + (y - 10.6) + 'l21.2,21.2m0,-21.2l-21.2,21.2' }, g);
           else V.text(g, cx, y + 5, n.type === 'ammeter' ? 'A' : 'V', { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 15px' });
@@ -114,6 +130,7 @@ Kit.define('phys-circuit', function (Kit) {
       }
       var cx = w / 2, r = d.battery.internal, I = isFinite(R.I) ? R.I : 0, bx = r != null ? cx - 26 : cx, end = r != null ? bx + 64 : bx + 6;
       wire([[bx - 6, bot], [x0, bot], [x0, top], [x0 + pad, top]], I, R.U); wire([[x1 - pad, top], [x1, top], [x1, bot], [end, bot]], I, 0);
+      arrow((x0 + bx) / 2, bot, I, -1); arrow((x1 + end) / 2, bot, I, -1);
       net(d.circuit, x0 + pad, top, R.U, cw * d.circuit.w);
       /* Pin: vạch dài là cực + (bên trái), vạch ngắn là cực − */
       var bat = V.el('g', { class: 'k-phys-circuit__part' }, parts);
@@ -132,7 +149,7 @@ Kit.define('phys-circuit', function (Kit) {
       tab.fill(R.leaves.map(function (n) { return [[P.symH(n.name), n.R ? Kit.h('span', { class: 'k-muted' }, ' ' + P.si(n.R, 'Ω')) : Kit.h('span', { class: 'k-muted' }, ' ' + n.type)], P.num(n.V, 3, 0), P.num(n.I, 3, 0), P.num(n.P, 3, 0)]; }), { on: on == null ? null : R.leaves.indexOf(leaves[on]), pick: function (i) { pick(leaves.indexOf(R.leaves[i])); } });
       function put(k, s) { Kit.$('[data-k=' + k + ']', read).textContent = s; }
       put('R', R.R === Infinity ? 'open circuit' : P.si(R.R, 'Ω')); put('I', R.short ? 'short circuit' : P.si(R.I, 'A')); put('U', P.unit(R.U, 'V')); put('P', R.short ? '—' : P.si(R.P, 'W'));
-      svg.setAttribute('aria-label', 'Circuit: ' + P.unit(d.battery.emf, 'V') + ' battery, total resistance ' + P.unit(R.R, 'Ω') + ', current ' + P.unit(R.I, 'A'));
+      svg.setAttribute('aria-label', 'Circuit: ' + P.unit(d.battery.emf, 'V') + ' battery, ' + (r ? 'external' : 'total') + ' resistance ' + P.unit(R.R, 'Ω') + ', current ' + P.unit(R.I, 'A'));
       if (had != null) { var again = svg.querySelector('[data-i="' + had + '"]'); if (again) again.focus(); }
       if (Kit.scrollHint && Kit.scrollHint.scan) Kit.scrollHint.scan(f.stage);
     }

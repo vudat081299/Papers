@@ -60,7 +60,7 @@
           <div class="k-section__head"><h2 lang="en">Components</h2></div>
           <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
           <div data-k-gallery="calculus">
-            <template id="limit" data-title="Limit" data-thumb="calc-limit" data-keywords="gioi han epsilon delta lien tuc gian doan hai phia vo cuc limit continuity discontinuity jump removable squeeze">
+            <template id="limit" data-title="Limit" data-thumb="calc-limit" data-keywords="gioi han epsilon delta lien tuc gian doan hai phia vo cuc limit continuity discontinuity jump removable squeeze ham diem tiem can lan">
               <p>Giới hạn hai phía, giới hạn vô cực, giới hạn ở vô cực. Kéo ε: hình tự tìm δ lớn nhất còn dùng được.</p>
               <div class="k-specimen k-specimen--plain" data-label="Removable gap" data-files="fields/calculus/js/limit.js · fields/calculus/css/limit.css">
                 <figure class="k-viz k-calc-limit">
@@ -91,7 +91,7 @@
               </div>
               <p><a href="../kit-reference.html?field=calculus#limit" lang="en">Full API reference</a></p>
             </template>
-            <template id="graphs" data-title="Linked graphs" data-thumb="calc-graphs" data-keywords="dao ham do thi tiep tuyen cat tuyen ti so sai phan nguyen ham dinh ly co ban derivative secant tangent accumulation fundamental theorem">
+            <template id="graphs" data-title="Linked graphs" data-thumb="calc-graphs" data-keywords="dao ham do thi tiep tuyen cat tuyen ti so sai phan nguyen ham dinh ly co ban derivative secant tangent accumulation fundamental theorem doc he goc f phay line slope antiderivative">
               <p>f, f′, f″ hoặc F và f xếp chồng, chung một con trỏ. Độ dốc ở hàng trên là độ cao ở hàng dưới.</p>
               <div class="k-specimen k-specimen--plain" data-label="f, f′, f″" data-files="fields/calculus/js/graphs.js · fields/calculus/css/graphs.css">
                 <figure class="k-viz k-calc-graphs">
@@ -122,7 +122,7 @@
               </div>
               <p><a href="../kit-reference.html?field=calculus#graphs" lang="en">Full API reference</a></p>
             </template>
-            <template id="variation" data-title="Variation table" data-thumb="calc-variation" data-keywords="bang bien thien xet dau cuc tri tiem can loi lom gia tri lon nhat nho nhat khao sat ham so sign table extrema asymptote">
+            <template id="variation" data-title="Variation table" data-thumb="calc-variation" data-keywords="bang bien thien xet dau cuc tri tiem can loi lom gia tri lon nhat nho nhat khao sat ham so sign table extrema asymptote dong nghich dai tieu diem uon increasing decreasing maximum minimum inflection">
               <p>Bảng biến thiên tự lập từ công thức, kèm cực trị, tiệm cận và đồ thị. Tắt dấu hoặc mũi tên để học sinh tự điền.</p>
               <div class="k-specimen k-specimen--plain" data-label="Rational function" data-files="fields/calculus/js/variation.js · fields/calculus/css/variation.css">
                 <figure class="k-viz k-calc-variation">
@@ -153,7 +153,7 @@
               </div>
               <p><a href="../kit-reference.html?field=calculus#variation" lang="en">Full API reference</a></p>
             </template>
-            <template id="riemann" data-title="Riemann sums" data-thumb="calc-riemann" data-keywords="tong riemann tich phan xac dinh hinh thang simpson trung diem sai so dien tich integral trapezoid midpoint error">
+            <template id="riemann" data-title="Riemann sums" data-thumb="calc-riemann" data-keywords="tong riemann tich phan xac dinh hinh thang simpson trung diem sai so dien tich integral trapezoid midpoint error nguyen ham duoi duong cong trai phai area under curve">
               <p>Năm cách xấp xỉ một tích phân, so với giá trị đúng. Đổi cách thì cạnh trên trượt tới hình mới.</p>
               <div class="k-specimen k-specimen--plain" data-label="With error plot" data-files="fields/calculus/js/riemann.js · fields/calculus/css/riemann.css">
                 <figure class="k-viz k-calc-riemann">
@@ -175,7 +175,7 @@
               </div>
               <p><a href="../kit-reference.html?field=calculus#riemann" lang="en">Full API reference</a></p>
             </template>
-            <template id="taylor" data-title="Taylor polynomial" data-thumb="calc-taylor" data-keywords="chuoi taylor maclaurin da thuc xap xi ban kinh hoi tu sai so series radius of convergence">
+            <template id="taylor" data-title="Taylor polynomial" data-thumb="calc-taylor" data-keywords="chuoi taylor maclaurin da thuc xap xi ban kinh hoi tu sai so series radius of convergence khai trien luy thua phan ky approximation polynomial expansion">
               <p>Đa thức Taylor bậc n quanh a, sai số tại từng x và khoảng hội tụ.</p>
               <div class="k-specimen k-specimen--plain" data-label="Every x" data-files="fields/calculus/js/taylor.js · fields/calculus/css/taylor.css">
                 <figure class="k-viz k-calc-taylor">
@@ -192,7 +192,7 @@
                   <script type="application/json">
                   {"f": "ln(x)", "center": 1, "degree": 6, "x": [0.02, 3], "at": 2.4}
                   </script>
-                  <figcaption class="k-viz__caption">Ngoài khoảng (0, 2], tăng bậc chỉ làm sai số lớn thêm: chuỗi phân kỳ.</figcaption>
+                  <figcaption class="k-viz__caption">Ngoài khoảng (0, 2] chuỗi phân kỳ: cứ tăng bậc thì sớm muộn sai số cũng lớn dần.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Hidden cause" data-files="fields/calculus/js/taylor.js · fields/calculus/css/taylor.css">
@@ -206,15 +206,15 @@
               </div>
               <p><a href="../kit-reference.html?field=calculus#taylor" lang="en">Full API reference</a></p>
             </template>
-            <template id="revolve" data-title="Solid of revolution" data-thumb="calc-revolve" data-keywords="khoi tron xoay the tich dia vong vo tru quay quanh truc disk washer shell volume">
+            <template id="revolve" data-title="Solid of revolution" data-thumb="calc-revolve" data-keywords="khoi tron xoay the tich dia vong vo tru quay quanh truc disk washer shell volume vat rotation">
               <p>Quay miền phẳng quanh một trục, cắt thành đĩa, vòng hoặc vỏ trụ, so tổng với thể tích đúng. Kéo khối để xoay.</p>
               <div class="k-specimen k-specimen--plain" data-label="Disks" data-files="fields/calculus/js/revolve.js · fields/calculus/css/revolve.css">
                 <figure class="k-viz k-calc-revolve">
-                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Solid of revolution</span>√x around the x-axis</h3></header>
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Solid of revolution</span>x² around the x-axis</h3></header>
                   <script type="application/json">
-                  {"f": "sqrt(x)", "from": 0, "to": 4, "axis": "x", "slices": 8}
+                  {"f": "x^2", "from": 0, "to": 1.5, "axis": "x", "slices": 8}
                   </script>
-                  <figcaption class="k-viz__caption">Mỗi lát là một đĩa bán kính R = √x.</figcaption>
+                  <figcaption class="k-viz__caption">Mỗi lát là một đĩa bán kính R = x². Tăng số lát: tổng tiến tới thể tích đúng.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Washers" data-files="fields/calculus/js/revolve.js · fields/calculus/css/revolve.css">
@@ -237,7 +237,7 @@
               </div>
               <p><a href="../kit-reference.html?field=calculus#revolve" lang="en">Full API reference</a></p>
             </template>
-            <template id="slope" data-title="Slope field" data-thumb="calc-slope" data-keywords="truong huong phuong trinh vi phan euler runge kutta nghiem dieu kien dau differential equation ode initial value">
+            <template id="slope" data-title="Slope field" data-thumb="calc-slope" data-keywords="truong huong phuong trinh vi phan euler runge kutta nghiem dieu kien dau differential equation ode initial value duong cong tich rieng direction field">
               <p>Trường hướng của y′ = f(x, y). Kéo điểm đầu để đổi nghiệm, so Euler với Runge–Kutta 4.</p>
               <div class="k-specimen k-specimen--plain" data-label="Linear equation" data-files="fields/calculus/js/slope.js · fields/calculus/css/slope.css">
                 <figure class="k-viz k-calc-slope">
@@ -268,7 +268,7 @@
               </div>
               <p><a href="../kit-reference.html?field=calculus#slope" lang="en">Full API reference</a></p>
             </template>
-            <template id="contour" data-title="Contour map" data-thumb="calc-contour" data-keywords="ham hai bien duong muc gradient dao ham rieng dao ham theo huong diem yen ngua cuc tri lagrange level curve partial saddle surface">
+            <template id="contour" data-title="Contour map" data-thumb="calc-contour" data-keywords="ham hai bien duong muc gradient dao ham rieng dao ham theo huong diem yen ngua cuc tri lagrange level curve partial saddle surface co dieu kien nhan tu ban do dong multivariable constraint">
               <p>Đường mức và mặt z = f(x, y), gradient tại điểm kéo được, điểm tới hạn, điều kiện Lagrange.</p>
               <div class="k-specimen k-specimen--plain" data-label="Critical points" data-files="fields/calculus/js/contour.js · fields/calculus/css/contour.css">
                 <figure class="k-viz k-calc-contour">
@@ -299,7 +299,7 @@
               </div>
               <p><a href="../kit-reference.html?field=calculus#contour" lang="en">Full API reference</a></p>
             </template>
-            <template id="steps" data-title="Worked steps" data-thumb="calc-steps" data-keywords="loi giai tung buoc quy tac tich thuong ham hop day chuyen tich phan tung phan step by step product quotient chain rule integration by parts">
+            <template id="steps" data-title="Worked steps" data-thumb="calc-steps" data-keywords="loi giai tung buoc quy tac tich thuong ham hop day chuyen tich phan tung phan step by step product quotient chain rule integration by parts tinh dao nguyen bai tap derivative antiderivative substitution">
               <p>Lời giải từng dòng, mỗi bước gọi tên quy tắc. Đạo hàm thì tự lập từ công thức; bài khác thì viết các dòng, hình tự kiểm đáp số.</p>
               <div class="k-specimen k-specimen--plain" data-label="Derivative" data-files="fields/calculus/js/steps.js · fields/calculus/css/steps.css">
                 <figure class="k-viz k-calc-steps">

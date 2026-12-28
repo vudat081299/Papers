@@ -1,4 +1,4 @@
-/* CÂY PHÁT SINH — nhánh vuông góc, ngọn thẳng hàng. JS: js/phylo.js */
+/* CÂY PHÁT SINH — nhánh vuông góc; có độ dài nhánh thì vẽ theo tỉ lệ. JS: js/phylo.js */
 .k-bio-phylo { --k-reserve: 465px; }
 @media (max-width: 640px) { .k-bio-phylo { --k-reserve: 530px; } }
 .k-bio-phy > .k-svg { display: block; margin-inline: auto; }
@@ -6,6 +6,7 @@
 .k-bio-phy__e.is-on { stroke: var(--viz-hot); stroke-width: 4; }
 .k-bio-phy :is(.k-bio-phy__e, .k-bio-phy__t).is-dim { opacity: .45; }
 .k-bio-phy__grid { stroke: var(--viz-grid); stroke-width: 1; }
+.k-bio-phy__ruler { fill: none; stroke: var(--viz-ink); stroke-width: 1.6; }
 .k-bio-phy__n > circle { fill: var(--viz-card); stroke: var(--viz-4); stroke-width: 2.2; }
 .k-bio-phy__n:hover > circle { fill: var(--viz-2); }
 .k-bio-phy__n.is-path > circle { stroke: var(--viz-hot); }

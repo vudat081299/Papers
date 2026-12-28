@@ -60,7 +60,7 @@
           <div class="k-section__head"><h2 lang="en">Components</h2></div>
           <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
           <div data-k-gallery="physics">
-            <template id="forces" data-title="Free-body diagram" data-thumb="phys-forces" data-keywords="luc phan luc ma sat trong luc hop luc mat phang nghieng can bang newton free body diagram force friction incline tension">
+            <template id="forces" data-title="Free-body diagram" data-thumb="phys-forces" data-keywords="luc phan luc ma sat trong luc hop luc mat phang nghieng can bang newton free body diagram force friction incline tension so do bieu dinh luat luong cang day he gravity weight">
               <p>Vẽ mọi lực lên một vật theo đúng độ lớn và hướng, tách thành phần, cộng ra hợp lực. Bấm một lực để xem thành phần của nó.</p>
               <div class="k-specimen k-specimen--plain" data-label="Block on an incline" data-files="fields/physics/js/forces.js · fields/physics/css/forces.css">
                 <figure class="k-viz k-phys-forces">
@@ -99,7 +99,7 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#forces" lang="en">Full API reference</a></p>
             </template>
-            <template id="motion" data-title="Motion graphs" data-thumb="phys-motion" data-keywords="chuyen dong thang van toc gia toc quang duong do thi x t v t a t roi tu do duoi kip kinematics velocity acceleration position time">
+            <template id="motion" data-title="Motion graphs" data-thumb="phys-motion" data-keywords="chuyen dong thang van toc gia toc quang duong do thi x t v t a t roi tu do duoi kip kinematics velocity acceleration position time hoc deu nhanh dan cham doi displacement graph">
               <p>Vị trí, vận tốc, gia tốc theo thời gian, chung một con trỏ. Kéo trên đồ thị: độ dốc của x–t là v, diện tích dưới v–t là độ dời.</p>
               <div class="k-specimen k-specimen--plain" data-label="One body, three stages" data-files="fields/physics/js/motion.js · fields/physics/css/motion.css">
                 <figure class="k-viz k-phys-motion">
@@ -133,7 +133,7 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#motion" lang="en">Full API reference</a></p>
             </template>
-            <template id="projectile" data-title="Projectile motion" data-thumb="phys-projectile" data-keywords="nem xien nem ngang quy dao parabol tam xa do cao cuc dai van toc goc nem projectile trajectory range launch angle">
+            <template id="projectile" data-title="Projectile motion" data-thumb="phys-projectile" data-keywords="nem xien nem ngang quy dao parabol tam xa do cao cuc dai van toc goc nem projectile trajectory range launch angle chuyen dong ban phao parabola">
               <p>Quỹ đạo của vật bị ném, vận tốc và hai thành phần ở từng lúc. Các chấm cách đều nhau về thời gian.</p>
               <div class="k-specimen k-specimen--plain" data-label="Launch angles compared" data-files="fields/physics/js/projectile.js · fields/physics/css/projectile.css">
                 <figure class="k-viz k-phys-projectile">
@@ -164,7 +164,7 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#projectile" lang="en">Full API reference</a></p>
             </template>
-            <template id="energy" data-title="Energy bars" data-thumb="phys-energy" data-keywords="dong nang the nang co nang bao toan nang luong ma sat nhiet tau luon cong energy conservation kinetic potential friction roller coaster">
+            <template id="energy" data-title="Energy bars" data-thumb="phys-energy" data-keywords="dong nang the nang co nang bao toan nang luong ma sat nhiet tau luon cong energy conservation kinetic potential friction roller coaster dinh luat trong truong dan hoi">
               <p>Vẽ đường trượt bằng vài điểm; động năng, thế năng, nhiệt tính ở từng lúc. Tổng luôn bằng năng lượng lúc đầu.</p>
               <div class="k-specimen k-specimen--plain" data-label="Roller coaster with friction" data-files="fields/physics/js/energy.js · fields/physics/css/energy.css">
                 <figure class="k-viz k-phys-energy">
@@ -195,7 +195,7 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#energy" lang="en">Full API reference</a></p>
             </template>
-            <template id="circuit" data-title="Circuit diagram" data-thumb="phys-circuit" data-keywords="mach dien dien tro noi tiep song song dinh luat ohm cuong do dong dien hieu dien the ampe ke von ke pin bong den cong tac circuit resistor series parallel current voltage">
+            <template id="circuit" data-title="Circuit diagram" data-thumb="phys-circuit" data-keywords="mach dien dien tro noi tiep song song dinh luat ohm cuong do dong dien hieu dien the ampe ke von ke pin bong den cong tac circuit resistor series parallel current voltage so mot chieu trong nguon suat law battery lamp switch power">
               <p>Mạch một chiều vẽ từ danh sách phần tử, theo ký hiệu IEC. Đổi điện trở, đóng mở khoá: dòng, áp, công suất tính lại ngay.</p>
               <div class="k-specimen k-specimen--plain" data-label="Series and parallel" data-files="fields/physics/js/circuit.js · fields/physics/css/circuit.css">
                 <figure class="k-viz k-phys-circuit">
@@ -213,7 +213,7 @@
                     ]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Chấm chạy nhanh hơn ở chỗ dòng lớn hơn. Nhánh có điện trở nhỏ nhận phần dòng lớn; áp hai nhánh luôn bằng nhau.</figcaption>
+                  <figcaption class="k-viz__caption">Nhánh có điện trở nhỏ nhận phần dòng lớn, hiệu điện thế hai nhánh luôn bằng nhau. Ở Current, bấm Play: chỗ dòng lớn thì chấm chạy nhanh. Ở Potential, màu dây đổi theo điện thế.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Real battery, lamps, switch, voltmeter">
@@ -231,12 +231,12 @@
                     ]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Bấm khoá S. Dòng qua pin tăng, sụt áp trên điện trở trong r tăng theo, nên áp ở hai đầu đèn giảm.</figcaption>
+                  <figcaption class="k-viz__caption">Bấm khoá S. Dòng qua pin tăng, sụt áp trên điện trở trong r tăng theo, nên áp ở hai đầu đèn giảm và đèn tối đi.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=physics#circuit" lang="en">Full API reference</a></p>
             </template>
-            <template id="field" data-title="Field lines" data-thumb="phys-field" data-keywords="dien truong duong suc dien tich dang the dien the coulomb luong cuc electric field charge dipole equipotential potential">
+            <template id="field" data-title="Field lines" data-thumb="phys-field" data-keywords="dien truong duong suc dien tich dang the dien the coulomb luong cuc electric field charge dipole equipotential potential pho cuong do luc hieu electrostatics">
               <p>Đường sức và đường đẳng thế của các điện tích điểm. Kéo điện tích hoặc kéo điểm đo; phím mũi tên cũng được.</p>
               <div class="k-specimen k-specimen--plain" data-label="Dipole" data-files="fields/physics/js/field.js · fields/physics/css/field.css">
                 <figure class="k-viz k-phys-field">
@@ -250,7 +250,7 @@
                     "probe": { "x": 0, "y": 1.6 }
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Đường sức đi từ điện tích dương sang điện tích âm và luôn cắt vuông góc đường đẳng thế. Chỗ đường sức dày là chỗ trường mạnh.</figcaption>
+                  <figcaption class="k-viz__caption">Đường sức đi từ điện tích dương sang điện tích âm và luôn cắt vuông góc đường đẳng thế. Chỗ trường mạnh thì đường sức dày, và đường đẳng thế cũng sát nhau.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Unequal charges, with a slider">
@@ -272,7 +272,7 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#field" lang="en">Full API reference</a></p>
             </template>
-            <template id="rays" data-title="Ray diagram" data-thumb="phys-rays" data-keywords="thau kinh hoi tu phan ky guong cau lom loi tieu cu anh that anh ao tia sang quang hinh hoc lens mirror focal length image optics">
+            <template id="rays" data-title="Ray diagram" data-thumb="phys-rays" data-keywords="thau kinh hoi tu phan ky guong cau lom loi tieu cu anh that anh ao tia sang quang hinh hoc lens mirror focal length image optics khuc xa cua vat lup may refraction reflection magnifier">
               <p>Dựng ảnh qua thấu kính mỏng hoặc gương cầu bằng ba tia đặc biệt. Kéo vật dọc trục: ảnh đổi vị trí, chiều và cỡ.</p>
               <div class="k-specimen k-specimen--plain" data-label="Converging lens" data-files="fields/physics/js/rays.js · fields/physics/css/rays.css">
                 <figure class="k-viz k-phys-rays">
@@ -306,7 +306,7 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#rays" lang="en">Full API reference</a></p>
             </template>
-            <template id="wave" data-title="Wave" data-thumb="phys-wave" data-keywords="song co buoc song tan so chu ky bien do giao thoa song dung chong chat nut bung pha wavelength frequency interference standing wave superposition">
+            <template id="wave" data-title="Wave" data-thumb="phys-wave" data-keywords="song co buoc song tan so chu ky bien do giao thoa song dung chong chat nut bung pha wavelength frequency interference standing wave superposition dao dong van toc truyen hoc am ngang amplitude period">
               <p>Sóng sin chạy trên trục x, kèm dao động của một điểm trên sóng. Thêm sóng thứ hai thì thấy chồng chất.</p>
               <div class="k-specimen k-specimen--plain" data-label="One travelling wave" data-files="fields/physics/js/wave.js · fields/physics/css/wave.css">
                 <figure class="k-viz k-phys-wave">

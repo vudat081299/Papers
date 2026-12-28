@@ -1,6 +1,7 @@
 /* FIELD LINES — đường sức (có mũi tên), đường đẳng thế (nét mảnh), điện tích kéo được. JS: js/field.js */
-.k-phys-field { --k-reserve: 620px; }
-@media (max-width: 640px) { .k-phys-field { --k-reserve: 590px; } }
+.k-phys-field { --k-reserve: 644px; }
+@media (max-width: 640px) { .k-phys-field { --k-reserve: 650px; } }
+.k-phys-field > .k-legend { margin: var(--s3) var(--s4); }
 .k-phys-field__line { fill: none; stroke: var(--viz-4); stroke-width: 1.5; stroke-linejoin: round; }
 .k-phys-field__tip { fill: var(--viz-4); }
 .k-phys-field__equi { fill: none; stroke: var(--viz-axis); stroke-width: 1; stroke-opacity: .75; }

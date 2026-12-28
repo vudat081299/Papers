@@ -1,6 +1,6 @@
 /* fields/physics/js/field.js — Field lines: đường sức và đường đẳng thế của điện tích điểm; kéo điện tích, kéo điểm đo. figure.k-viz.k-phys-field.
    JSON: { "charges": [ {"q": nC, "x": cm, "y": cm} ], "probe"?: {"x", "y"}, "width"?: cm (bề rộng vùng nhìn, mặc định 12), "lines"?: 8 (số đường của điện tích nhỏ nhất) }
-   Số đường sức tỉ lệ với độ lớn điện tích. q viết {"value", "min", "max"} thì có thanh trượt. E tính bằng N/C, V bằng volt (V = 0 ở vô cực). Tính: js/calc.js (field, potential, fieldLines). */
+   Số đường sức tỉ lệ với độ lớn điện tích. q viết {"value", "min", "max"} thì có thanh trượt. Hai đường đẳng thế liền nhau cách nhau cùng một hiệu điện thế, ghi ở chú giải, nên chỗ đường sát nhau là chỗ trường mạnh. E tính bằng N/C, V bằng volt (V = 0 ở vô cực). Tính: js/calc.js (field, potential, fieldLines). */
 Kit.define('phys-field', function (Kit) {
   'use strict';
   var V = Kit.viz, P = Kit.phys, S = P.calc;
@@ -14,16 +14,22 @@ Kit.define('phys-field', function (Kit) {
     var list = P.params(d, function (o, k) { return { label: k === 'q' ? 'q_' + (Q.indexOf(o) + 1) : k, unit: 'nC' }; });
     Q.forEach(function (c) { f.need(typeof c.q === 'number' && typeof c.x === 'number' && typeof c.y === 'number', 'Mỗi điện tích cần "q" (nC), "x", "y" (cm).'); });
     var read = V.ui.readouts([['E', 'Field at the point'], ['dir', 'Direction'], ['V', 'Potential']]);
-    V.ui(f.fig, { head: V.ui.btns([]), ui: [P.sliders(list, paint), read].filter(Boolean) });
+    var key = V.legend(null, []);
+    V.ui(f.fig, { head: V.ui.btns([]), ui: [key.el, P.sliders(list, paint), read].filter(Boolean) });
+    var big = 0, dV = 0;
+    P.extremes(list, function () { big = Q.reduce(function (m, c) { return Math.max(m, Math.abs(c.q)); }, big); });   // ΔV theo điện tích lớn nhất có thể có: kéo thanh trượt không đổi ΔV
+    big = (big || 1) * 1e-9;
     var btns = Kit.$('.k-viz__head .k-btns', f.fig);
     btns.appendChild(f.toggle({ label: 'Field lines', on: true, onChange: function (v) { showLines = v; paint(); } }));
-    btns.appendChild(f.toggle({ label: 'Equipotentials', on: equi, onChange: function (v) { equi = v; paint(); } }));
+    btns.appendChild(f.toggle({ label: 'Equipotentials', on: equi, onChange: function (v) { equi = v; key.el.style.visibility = v ? '' : 'hidden'; paint(); } }));
 
     f.stage.classList.add('k-viz__stage--flush');
     var svg, pts, bg, fg, signs, w, H, k, x, y, B;
     function SI() { return Q.map(function (c) { return { q: c.q * 1e-9, x: c.x / 100, y: c.y / 100 }; }); }
     function build() {
       w = V.innerW(f.stage, 240, 860); H = Math.round(Kit.clamp(w * .56, 270, 400)); k = w / W0;
+      dV = nice(S.KE * big * 100 * k / 450);
+      key.update([{ label: 'Equipotentials, every ' + P.si(dV, 'V'), kind: 'line', color: 'viz-axis' }, { label: '0 V', kind: 'line', color: 'viz-ink' }]);
       if (svg) svg.remove();
       svg = V.svg(f.stage, { w: w, h: H, label: '', minFont: true });
       B = { x0: -W0 / 2, x1: W0 / 2, y0: -H / 2 / k, y1: H / 2 / k };
@@ -39,10 +45,14 @@ Kit.define('phys-field', function (Kit) {
       return Q.map(function (c, i) { return { id: String(i), x: c.x, y: c.y, r: 13, color: c.q > 0 ? 'c2' : c.q < 0 ? 'c3' : 'viz-axis', drag: true, label: (c.q > 0 ? '+' : c.q < 0 ? '−' : '') + P.num(Math.abs(c.q)) + ' nC', prefer: ['s', 'n'], aria: 'Charge ' + (i + 1) + ', ' + P.num(c.q) + ' nC' }; })
         .concat([{ id: 'p', x: probe.x, y: probe.y, r: 6, mark: 'ring', color: 'ink', drag: true, aria: 'Measuring point' }]);
     }
-    /** Đường mức của V bằng marching squares trên lưới 6 px; mức cách nhau gấp đôi. */
+    function nice(v) {   // số tròn gần nhất: 1, 2, 2.5, 5 × 10ⁿ
+      var e = Math.pow(10, Math.floor(Math.log10(v)));
+      return [1, 2, 2.5, 5, 10].map(function (m) { return +(m * e).toPrecision(2); }).sort(function (a, b) { return Math.abs(Math.log(a / v)) - Math.abs(Math.log(b / v)); })[0];
+    }
+    /** Đường mức của V bằng marching squares trên lưới 6 px, cách đều dV. Dừng ở mức mà hai đường quanh điện tích lớn nhất còn cách nhau 7 px: sát điện tích V tăng vô hạn. */
     function contours(q) {
-      var n = Math.ceil(w / 6), m = Math.ceil(H / 6), G = [], i, j, big = Math.max.apply(null, q.map(function (c) { return Math.abs(c.q); })) || 1e-9, v0 = S.KE * big / (W0 / 100) / 1.5, levels = [0];
-      for (i = -1; i < 5; i++) levels.push(v0 * Math.pow(2, i), -v0 * Math.pow(2, i));
+      var n = Math.ceil(w / 6), m = Math.ceil(H / 6), G = [], i, j, top = Math.sqrt(dV * S.KE * big * 100 * k / 7), levels = [0];
+      for (i = 1; i * dV <= top; i++) levels.push(i * dV, -i * dV);
       for (j = 0; j <= m; j++) { G.push([]); for (i = 0; i <= n; i++) G[j].push(S.potential(q, x.invert(i * 6) / 100, y.invert(j * 6) / 100)); }
       levels.forEach(function (L) {
         if (!L && q.every(function (c) { return c.q * q[0].q >= 0; })) return;
@@ -60,6 +70,7 @@ Kit.define('phys-field', function (Kit) {
       var q = SI(), px = probe.x / 100, py = probe.y / 100;
       if (onlyProbe !== true) {
         V.clear(bg);
+        key.el.lastChild.style.visibility = q.some(function (c) { return c.q > 0; }) && q.some(function (c) { return c.q < 0; }) ? '' : 'hidden';   // cùng dấu thì không có đường 0 V
         if (equi) contours(q);
         if (showLines) S.fieldLines(q, { box: { x0: B.x0 / 100, x1: B.x1 / 100, y0: B.y0 / 100, y1: B.y1 / 100 }, per: d.lines || (w < 520 ? 8 : 12), r: 13 / k / 100, step: 6 / k / 100 }).forEach(function (l) {
           var p = l.pts.map(function (a) { return [x(a[0] * 100), y(a[1] * 100)]; }), inb = p.filter(function (a) { return a[0] > 8 && a[0] < w - 8 && a[1] > 8 && a[1] < H - 8; });
