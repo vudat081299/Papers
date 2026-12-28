@@ -124,7 +124,12 @@ const langsOf = html => ((html.match(/<html\b[^>]*\sdata-k-langs="([^"]*)"/) || 
 const mountsOf = html => [...html.matchAll(/\sdata-k-content="([^"]*)"/g)].flatMap(m => (m[1].includes('{lang}') ? langsOf(html) : ['']).map(lang => ({ url: m[1].replace('{lang}', lang), index: m.index, lang })));
 function keysOf(text, f, fail, lang) {                                         // chữ của file glossary → các khoá, tên, alias
   const out = new Set(), box = { window: {}, Kit: { lang, langs: lang && [lang], glossary: { addBase: add } }, URL, document: { currentScript: { src: 'http://x/' + f } } };
-  function add(o) { for (const [k, e] of Object.entries(o || {})) [k, e.en, ...(e.aliases || [])].forEach(a => a && out.add(slug(a))); }
+  function add(o) {
+    for (let [k, e] of Object.entries(o || {})) {
+      if (lang && [e.en, e.vi].some(x => x && typeof x === 'object')) e = e[lang];   // mục đủ các bản; thiếu bản này thì coi như chưa có
+      if (e) [k, e.en, ...(e.aliases || [])].forEach(a => typeof a === 'string' && a && out.add(slug(a)));
+    }
+  }
   if (/GLOSSARY|addBase/.test(text)) try { vm.runInNewContext(text, box); add(box.window.GLOSSARY); } catch (e) { if (fail) fail(e); }
   return out;
 }

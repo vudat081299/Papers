@@ -594,10 +594,14 @@ Dùng cho trang viết đủ hai thứ tiếng: nút trên thanh trên đổi ng
 
 - Thứ tự chọn: `?lang=vi` trong địa chỉ, rồi `localStorage['hub-lang']` (chung cho mọi page), rồi mặc định.
 - `Kit.lang` (`'en'`, `'vi'`) có ngay sau thẻ `kit.js`, dùng được trong mọi script của trang. `Kit.langs`: danh sách, không có trên trang một ngôn ngữ. `Kit.langSwitch.set('vi')`: chuyển.
-- Chuyển ngôn ngữ là tải lại trang: mọi component, hình chạy lại bằng ngôn ngữ mới. Địa chỉ giữ `#neo`; chỗ đang đọc, khối gập đang mở được giữ; câu quiz đang làm dở thì không.
+- Bấm nút là đổi bài tại chỗ, không tải lại trang. File của ngôn ngữ kia tải sẵn khi trang rảnh; bài ấy dựng ở lần bấm đầu (chữ trước, hình sau) rồi được giữ lại, nên quiz, thanh trượt ở mỗi bản còn nguyên.
+- Khối đang đọc đứng yên trên màn hình, khối gập đang mở thì mở ở cả hai bản. Địa chỉ giữ `#neo`.
+- Hàm `KIT_READY` của trang chạy lại khi dựng bài thứ hai: chỉ dựng thứ nằm trong bài, đọc `Kit.lang` bên trong hàm, không gắn listener vào `document`.
+- Phần tử ngoài bài có chữ do JS viết: nghe `Kit.on('lang', …)` để viết lại.
+- Tải lại trang thay cho đổi tại chỗ khi trang có nhiều chỗ gắn nội dung, chưa tải xong, hoặc không tải được file.
 - Hai bản nội dung phải cùng thứ tự khối, cùng `id` (cả `id` của `h3`): chỗ đang đọc giữ theo id. `tools/lint.cjs` kiểm.
 - Ở tiếng Việt, mọi chữ của kit ra tiếng Việt (mục Kit wording). Nhãn viết sẵn trong hình của bộ ngành chưa qua `Kit.t`.
-- Glossary: trang tự khai đủ từng ngôn ngữ, `window.GLOSSARY` là bản của `Kit.lang`. Ở ngôn ngữ khác tiếng Việt kit không dùng `common-terms.js`. Mẫu: `pages/js/philosophy-political-economy-glossary.js`.
+- Glossary: mỗi mục viết đủ các bản, `{ capital: { en: {…}, vi: {…} } }`; kit lấy bản của `Kit.lang`. Ở ngôn ngữ khác tiếng Việt kit không dùng `common-terms.js`. Mẫu: `pages/js/philosophy-political-economy-glossary.js`.
 
 ### Table of contents — `toc.css`, `toc.js` <!-- #toc -->
 
