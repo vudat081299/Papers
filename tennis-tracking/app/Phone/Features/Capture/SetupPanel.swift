@@ -12,7 +12,7 @@ struct SetupPanel: View {
         VStack(spacing: 12) {
             if case .warn(let text) = model.monitor.verdict { Notice(level: .warning, text: text) }
             if case .pause(let reason) = model.monitor.verdict { Notice(level: .error, text: "Chưa quay được lúc này: \(reason.reason).") }
-            if case .stop(let text) = model.monitor.verdict { Notice(level: .error, text: "Chưa quay được lúc này. " + text.replacingOccurrences(of: " nên đã dừng quay. Video đã được lưu.", with: ".")) }
+            if case .stop(let text) = model.monitor.verdict { Notice(level: .error, text: "Chưa quay được lúc này: \(text).") }
 
             Card("1 · Đặt máy") {
                 Text("Đặt sau góc sân phía thuận tay của bạn, cách vạch cuối khoảng 6 m, cao từ đầu người trở lên, chếch vào giữa sân. Dùng chân máy hoặc kẹp gắn hàng rào. Canh vạch sân gần trùng khung vàng.")
@@ -58,7 +58,7 @@ struct SetupPanel: View {
                 }
                 Button(model.calibration == nil ? "Đánh dấu vạch sân" : "Đánh dấu lại vạch sân", systemImage: "viewfinder", action: onCalibrate)
                     .frame(minHeight: Theme.minTouch)
-                    .disabled(!model.isLandscape || model.phase != .ready)
+                    .disabled(!model.picture.isLandscape || model.phase != .ready)
                 Toggle("Khoá nét", isOn: Binding(get: { model.isLocked }, set: { value in Task { await model.setLocked(value) } }))
                     .disabled(model.phase != .ready)
                 if model.isLocked {
@@ -70,7 +70,7 @@ struct SetupPanel: View {
                 WatchStatusLabel(link: model.app.link)
                 Text("Bấm Start ở đây thì iPhone mở app trên Watch và bảo Watch ghi. Chờ tới khi hết cảnh báo đỏ rồi hãy chơi. Lần đầu, mở app trên Watch một lần để cho phép.")
                     .font(.footnote).foregroundStyle(.secondary)
-                if model.healthIsRefused { Notice(level: .warning, text: WatchLauncher.refusedText) }
+                if model.watch.healthIsRefused { Notice(level: .warning, text: WatchLauncher.refusedText) }
                 if model.isOnWrongWrist {
                     Notice(level: .warning, text: HandText.otherWrist + " " + HandText.howToChange)
                 }
@@ -94,9 +94,9 @@ struct SetupPanel: View {
     private var forehandCorner: CourtGuide.Corner { model.app.settings.racketHand == .right ? .right : .left }
 
     @ViewBuilder private var trialPicker: some View {
-        let open = model.app.trials.filter { $0.nextIndex != nil }
+        let open = model.openTrials
         if !open.isEmpty {
-            Picker("Phiên thử nghiệm", selection: Binding(get: { model.trialling?.trial.id }, set: { id in model.choose(open.first { $0.id == id }) })) {
+            Picker("Phiên thử nghiệm", selection: Binding(get: { model.blocks.current?.trial.id }, set: { id in model.blocks.choose(open.first { $0.id == id }) })) {
                 Text("Không").tag(String?.none)
                 ForEach(open) { Text($0.name).tag(String?.some($0.id)) }
             }

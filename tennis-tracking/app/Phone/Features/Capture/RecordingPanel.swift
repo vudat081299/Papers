@@ -9,7 +9,7 @@ struct RecordingPanel: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if let started = model.startedAt {
+            if let started = model.recording?.startedAt {
                 TimelineView(.periodic(from: started, by: 1)) { context in
                     let elapsed = context.date.timeIntervalSince(started)
                     HStack {
@@ -18,19 +18,19 @@ struct RecordingPanel: View {
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Đã quay \(Format.spokenDuration(elapsed))")
-                    if let since = model.watchSince, context.date.timeIntervalSince(since) < 60 { Card("Vỗ tay ba cái") { ClapRhythm() } }
+                    if let since = model.watch.recordsSince, context.date.timeIntervalSince(since) < 60 { Card("Vỗ tay ba cái") { ClapRhythm() } }
                 }
             }
             if case .warn(let text) = model.monitor.verdict { Notice(level: .warning, text: text) }
             if model.isOnWrongWrist {
                 Notice(level: .warning, text: HandText.otherWrist)
             }
-            if model.trialling != nil { TrialBlockCard(model: model) }
+            if model.blocks.current != nil { TrialBlockCard(model: model) }
 
             Card {
-                if model.watch.hasRecording {
+                if model.watch.verdict.hasRecording {
                     WatchStatusLabel(link: model.app.link)
-                    if case .separate = model.watch {
+                    if case .separate = model.watch.verdict {
                         Text("Watch ghi thành phiên riêng. App sẽ ghép hai bản ghi sau.").font(.footnote).foregroundStyle(.secondary)
                     }
                 } else {
@@ -43,7 +43,7 @@ struct RecordingPanel: View {
                 if let battery = model.monitor.conditions.battery {
                     row("Pin iPhone", Format.percent(battery), model.monitor.conditions.isCharging ? "battery.100percent.bolt" : "battery.50percent")
                 }
-                row("Khung hình bị rớt", Format.number(Double(model.dropped)), "film")
+                row("Khung hình bị rớt", Format.number(Double(model.recording?.dropped ?? 0)), "film")
             }
 
             Card {

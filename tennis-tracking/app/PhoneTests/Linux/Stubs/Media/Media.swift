@@ -65,3 +65,11 @@ extension ProcessInfo {
     enum ThermalState: Int { case nominal, fair, serious, critical }
     var thermalState: ThermalState { .nominal }
 }
+
+/// Stands in for the one that needs HealthKit.
+@MainActor
+final class WatchLauncher {
+    let isRefused = false
+    func ask() async {}
+    func launch() async -> String? { nil }
+}

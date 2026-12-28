@@ -7,7 +7,7 @@ struct TrialBlockCard: View {
     let model: CaptureModel
 
     var body: some View {
-        if let current = model.trialling {
+        if let current = model.blocks.current {
             Card("Lượt \(current.index + 1) trên \(current.trial.order.count)") {
                 Text(current.trial.armTitle(current.index)).font(.title2.bold())
                 Text(current.trial.way(current.index)).font(.body)

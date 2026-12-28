@@ -8,12 +8,12 @@ struct RecordingAlerts: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            if let pause = model.pause {
+            if let pause = model.recording?.pause {
                 box(.red, "video.slash.fill", "CAMERA ĐANG DỪNG", "Lý do: \(pause.reason). \(pause.advice)")
             }
-            switch model.watch {
+            switch model.watch.verdict {
             case .notRecording(let text):
-                box(.red, "applewatch.slash", model.watchHasRecorded ? "WATCH ĐÃ NGỪNG GHI" : "WATCH CHƯA GHI",
+                box(.red, "applewatch.slash", model.watch.hasRecorded ? "WATCH ĐÃ NGỪNG GHI" : "WATCH CHƯA GHI",
                     text + " Không có Watch thì buổi này không có số liệu cú đánh.", retries: true)
             case .lost:
                 box(.orange, "applewatch.slash", "MẤT LIÊN LẠC VỚI WATCH",
@@ -28,11 +28,11 @@ struct RecordingAlerts: View {
             Label(title, systemImage: symbol).font(.title3.bold())
             Text(text).font(.subheadline)
             if retries {
-                Button(model.isCallingWatch ? "Đang gọi Watch…" : "Thử lại") { Task { await model.retryWatch() } }
+                Button(model.watch.isCalling ? "Đang gọi Watch…" : "Thử lại") { Task { await model.watch.retry() } }
                     .buttonStyle(.borderedProminent)
                     .tint(.white)
                     .foregroundStyle(.red)
-                    .disabled(model.isCallingWatch)
+                    .disabled(model.watch.isCalling)
             }
         }
         .foregroundStyle(.white)
