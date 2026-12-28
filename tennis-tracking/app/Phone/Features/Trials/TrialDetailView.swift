@@ -3,17 +3,15 @@ import TennisCore
 
 @MainActor
 struct TrialDetailView: View {
-    let trialID: String
-    @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
-    @State private var progress: TrialProgress?
+    @State private var model: TrialModel
     @State private var asksToDelete = false
+    @Environment(\.dismiss) private var dismiss
 
-    private var trial: Trial? { app.trials.first { $0.id == trialID } }
+    init(app: AppModel, trialID: String) { _model = State(initialValue: TrialModel(app: app, trialID: trialID)) }
 
     var body: some View {
         Group {
-            if let trial { page(trial) } else { ContentUnavailableView("Phiên này đã bị xoá", systemImage: "trash") }
+            if let trial = model.trial { page(trial) } else { ContentUnavailableView("Phiên này đã bị xoá", systemImage: "trash") }
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -22,15 +20,15 @@ struct TrialDetailView: View {
         .confirmationDialog("Xoá phiên thử nghiệm?", isPresented: $asksToDelete, titleVisibility: .visible) {
             Button("Xoá", role: .destructive) {
                 Task {
-                    await app.deleteTrial(trialID)
+                    await model.delete()
                     dismiss()
                 }
             }
         } message: {
             Text("Các buổi đã quay vẫn còn. Chỉ mất thứ tự bốc thăm và kết quả so sánh.")
         }
-        .onAppear { Task { await load() } }
-        .onChange(of: app.analysis.revision) { Task { await load() } }
+        .onAppear { Task { await model.load() } }
+        .onChange(of: model.app.analysis.revision) { Task { await model.load() } }
     }
 
     private func page(_ trial: Trial) -> some View {
@@ -40,7 +38,7 @@ struct TrialDetailView: View {
                     LabeledContent("Cách cũ") { Text(trial.oldWay).multilineTextAlignment(.trailing) }
                     LabeledContent("Cách mới") { Text(trial.newWay).multilineTextAlignment(.trailing) }
                 }
-                if let progress { result(trial, progress) } else { ProgressView().frame(maxWidth: .infinity) }
+                if let progress = model.progress { result(trial, progress) } else { ProgressView().frame(maxWidth: .infinity) }
                 order(trial)
             }
             .padding(16)
@@ -50,10 +48,9 @@ struct TrialDetailView: View {
     }
 
     @ViewBuilder private func result(_ trial: Trial, _ progress: TrialProgress) -> some View {
-        if let report = progress.report {
-            let answer = TrialAnswer(report, unverified: progress.unverifiedSessions, change: trial.change)
+        if let answer = model.answer {
             Card("Kết quả") {
-                Label(answer.headline, systemImage: report.verdict == .works ? "checkmark.seal.fill" : "questionmark.circle")
+                Label(answer.headline, systemImage: progress.report?.verdict == .works ? "checkmark.seal.fill" : "questionmark.circle")
                     .font(.title3.weight(.semibold))
                 Text(answer.detail).font(.subheadline).foregroundStyle(.secondary)
             }
@@ -72,7 +69,7 @@ struct TrialDetailView: View {
                 }
                 ForEach(progress.unrecorded.sorted { $0.key < $1.key }, id: \.key) { id, count in
                     NavigationLink {
-                        SessionDetailView(app: app, sessionID: id) { _ in }
+                        SessionDetailView(app: model.app, sessionID: id) { _ in }
                     } label: {
                         Label("Ghi kết quả cho \(count) cú, buổi \(day(id))", systemImage: "square.and.pencil").frame(minHeight: Theme.minTouch)
                     }
@@ -102,20 +99,5 @@ struct TrialDetailView: View {
         }
     }
 
-    private func day(_ id: String) -> String {
-        app.sessions?.first { $0.id == id }.map { Format.shortDay($0.date) } ?? "cũ"
-    }
-
-    private func load() async {
-        guard let trial else { return }
-        progress = await Self.compute(trial, app.repository)
-    }
-
-    nonisolated private static func compute(_ trial: Trial, _ repository: SessionRepository) async -> TrialProgress {
-        var bundles: [SessionBundle] = []
-        for id in Set(trial.runs.map(\.sessionID)) {
-            if let bundle = try? await repository.bundle(id) { bundles.append(bundle) }
-        }
-        return TrialProgress.make(trial, bundles: bundles)
-    }
+    private func day(_ id: String) -> String { model.date(of: id).map(Format.shortDay) ?? "cũ" }
 }

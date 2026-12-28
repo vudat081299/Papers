@@ -10,7 +10,7 @@ struct RootView: View {
         TabView {
             SessionListView(path: $path) { isCapturing = true }
                 .tabItem { Label("Buổi chơi", systemImage: "figure.tennis") }
-            AnswersView()
+            AnswersView(app: app)
                 .tabItem { Label("Trả lời", systemImage: "questionmark.bubble") }
             TrialListView()
                 .tabItem { Label("Thử nghiệm", systemImage: "arrow.left.arrow.right") }

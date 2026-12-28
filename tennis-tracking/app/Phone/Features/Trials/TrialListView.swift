@@ -20,7 +20,7 @@ struct TrialListView: View {
                 } else {
                     List(app.trials) { trial in
                         NavigationLink {
-                            TrialDetailView(trialID: trial.id)
+                            TrialDetailView(app: app, trialID: trial.id)
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(trial.name).font(.headline)

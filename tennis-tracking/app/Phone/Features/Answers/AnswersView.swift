@@ -4,42 +4,21 @@ import TennisCore
 /// Answers that need several sessions: misses, tiredness, and what to practise next.
 @MainActor
 struct AnswersView: View {
-    /// The newest session with strokes: something to look at long before the answers are ready.
-    private struct Latest: Sendable {
-        var id: String
-        var date: Date
-        var counts: [StrokeKind: Int]
-        var hasClips: Bool
-        var marked: Int
-    }
-
     private struct Walk: Identifiable {
         var sessionID: String
-        var purpose: OutcomeWalkView.Purpose
+        var purpose: OutcomeWalk.Purpose
         var id: String { "\(sessionID)/\(purpose)" }
     }
 
-    private struct Results: Sendable {
-        var strokes: Int
-        var recorded: Int
-        var sessions: Int
-        var latest: Latest?
-        /// Sessions that still have forehands without a result, in the order of `OutcomeQueue.sessions`.
-        var open: [(id: String, date: Date, count: Int)]
-        var load: WeeklyLoad
-        var report: MissReport
-        var miss: MissAnswer
-        var fatigue: FatigueAnswer
-    }
-
-    @Environment(AppModel.self) private var app
-    @State private var results: Results?
+    @State private var model: AnswersModel
     @State private var walk: Walk?
+
+    init(app: AppModel) { _model = State(initialValue: AnswersModel(app: app)) }
 
     var body: some View {
         NavigationStack {
             Group {
-                if let results {
+                if let results = model.results {
                     if results.strokes == 0 { empty } else { answers(results) }
                 } else {
                     ProgressView("Đang tính…").frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -47,12 +26,12 @@ struct AnswersView: View {
             }
             .navigationTitle("Trả lời")
         }
-        .sheet(item: $walk, onDismiss: { Task { await load() } }) { walk in
-            OutcomeWalkView(model: ReviewModel(app: app, sessionID: walk.sessionID), purpose: walk.purpose)
+        .sheet(item: $walk, onDismiss: { Task { await model.load() } }) { walk in
+            OutcomeWalkView(walk: model.walk(walk.purpose, session: walk.sessionID))
         }
         // Appearing again after new results were tapped in must recompute too.
-        .onAppear { Task { await load() } }
-        .onChange(of: app.analysis.revision) { Task { await load() } }
+        .onAppear { Task { await model.load() } }
+        .onChange(of: model.app.analysis.revision) { Task { await model.load() } }
     }
 
     private var empty: some View {
@@ -60,13 +39,13 @@ struct AnswersView: View {
                                description: Text("Quay một buổi rồi ghi kết quả từng cú. Sau buổi đầu bạn đã có số cú, đoạn phim từng cú và những cú bạn đánh dấu. Muốn biết mình hay hỏng khi nào thì cần khoảng \(TennisConfig.missMinTotal) cú thuận tay có kết quả, thường là vài buổi."))
     }
 
-    private func answers(_ results: Results) -> some View {
+    private func answers(_ results: AnswersModel.Results) -> some View {
         ScrollView {
             VStack(spacing: 16) {
                 soFar(results)
                 missCard(results.report, results.miss)
                 fatigueCard(results.fatigue)
-                practiceCard(results.report)
+                practiceCard(results.practice, results.report)
                 loadCard(results.load)
             }
             .padding(16)
@@ -74,7 +53,7 @@ struct AnswersView: View {
         .background(Color(.systemGroupedBackground))
     }
 
-    private func soFar(_ results: Results) -> some View {
+    private func soFar(_ results: AnswersModel.Results) -> some View {
         Card("Đến nay") {
             Text("\(results.strokes) cú trong \(results.sessions) buổi, \(results.recorded) cú đã ghi kết quả.").font(.subheadline)
             if let latest = results.latest {
@@ -82,7 +61,7 @@ struct AnswersView: View {
                 Text((StrokeKind.playable + [.unknown]).compactMap { kind in latest.counts[kind].map { "\($0) \(kind.title.lowercased())" } }.joined(separator: " · "))
                     .font(.subheadline).foregroundStyle(.secondary)
                 NavigationLink {
-                    SessionDetailView(app: app, sessionID: latest.id) { _ in }
+                    SessionDetailView(app: model.app, sessionID: latest.id) { _ in }
                 } label: {
                     Label(latest.hasClips ? "Xem lại từng cú" : "Mở buổi này", systemImage: "play.rectangle").frame(minHeight: Theme.minTouch)
                 }
@@ -91,7 +70,7 @@ struct AnswersView: View {
                         .frame(minHeight: Theme.minTouch)
                 }
             }
-            if let next = results.open.first {
+            if let next = results.toRecord {
                 Button("Ghi kết quả \(next.count) cú thuận tay, buổi \(Format.shortDay(next.date))") { walk = Walk(sessionID: next.id, purpose: .forehands) }
                     .buttonStyle(.primary)
             }
@@ -151,13 +130,13 @@ struct AnswersView: View {
         }
     }
 
-    private func practiceCard(_ report: MissReport) -> some View {
+    private func practiceCard(_ suggestion: PracticeSuggestion?, _ report: MissReport) -> some View {
         Card("Tuần tới nên tập gì?") {
-            if let suggestion = PracticeSuggestion(report) {
+            if let suggestion {
                 headline(suggestion.title, isConclusive: true)
                 Text(suggestion.detail).font(.subheadline).foregroundStyle(.secondary)
                 NavigationLink("Tạo phiên thử nghiệm") {
-                    TrialEditor(name: suggestion.title, oldWay: PracticeSuggestion.oldWay, newWay: PracticeSuggestion.newWay)
+                    TrialEditor(TrialDraft(name: suggestion.title, oldWay: PracticeSuggestion.oldWay, newWay: PracticeSuggestion.newWay))
                 }
                 .buttonStyle(.borderedProminent)
                 .frame(minHeight: Theme.minTouch)
@@ -175,23 +154,5 @@ struct AnswersView: View {
         Label(text, systemImage: isConclusive ? "checkmark.seal.fill" : "questionmark.circle")
             .font(.title3.weight(.semibold))
             .foregroundStyle(isConclusive ? Color.accentColor : .primary)
-    }
-
-    private func load() async {
-        let sessions = await app.allRows()
-        results = await Self.compute(sessions)
-    }
-
-    nonisolated private static func compute(_ sessions: [SessionRows]) async -> Results {
-        let rows = sessions.flatMap(\.rows)
-        let latest = sessions.last { !$0.rows.isEmpty }.map { session in
-            Latest(id: session.info.sessionID, date: session.info.startedDate ?? .distantPast, counts: SessionSummary.counts(session.rows),
-                   hasClips: session.hasClips,
-                   marked: OutcomeQueue.open(session.rows, among: session.marked).count)
-        }
-        let open = OutcomeQueue.sessions(sessions)
-            .map { (id: $0.session.info.sessionID, date: $0.session.info.startedDate ?? .distantPast, count: $0.open) }
-        return Results(strokes: rows.count, recorded: rows.filter { $0.outcome != nil }.count, sessions: sessions.count, latest: latest, open: open,
-                       load: WeeklyLoad(sessions), report: MissAnalysis.run(rows), miss: MissAnswer(sessions), fatigue: FatigueAnswer(sessions))
     }
 }
