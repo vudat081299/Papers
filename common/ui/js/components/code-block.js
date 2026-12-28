@@ -27,7 +27,7 @@ Kit.define('code-block', function (Kit) {
     if (!pre || Kit.$('.k-codeblock__bar', box)) return;
     pre.tabIndex = 0;
     box.insertBefore(Kit.h('div', { class: 'k-codeblock__bar' }, [
-      Kit.h('span', { class: 'k-label' }, box.getAttribute('data-label') || 'Code'), copyButton(function () { return pre.textContent; })]), pre);
+      Kit.h('span', { class: 'k-label' }, box.getAttribute('data-label') || Kit.t('Code')), copyButton(function () { return pre.textContent; })]), pre);
   }
   return {
     init: function () { Kit.$$('.k-codeblock').forEach(enhance); },

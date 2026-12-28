@@ -54,7 +54,7 @@ Kit.define('hist-source', function (Kit) {
     function turn(i) { sheets.forEach(function (s, k) { s.classList.toggle('is-off', k !== i); s.inert = k !== i; }); }
     if (sheets.length) turn(sheets[1] && d.open !== 'original' ? 1 : 0);
 
-    var info = f.info(notes, d.hint || 'Bấm một chỗ có số để đọc chú giải.');
+    var info = f.info(notes, d.hint || Kit.t('Choose a numbered spot to read its note.'));
     info.classList.add('k-hist-source__note');
     function show(i) {
       cur = i;

@@ -41,7 +41,7 @@ Kit.define('hist-versions', function (Kit) {
       })))),
       Kit.h('tbody', null, rows)]));
 
-    var info = f.info(pts.map(function (p) { return { title: p.point, tag: VERDICT[p.verdict][0], text: p.note }; }), d.hint || 'Bấm một dòng để đọc cách cân nhắc chỗ ấy.');
+    var info = f.info(pts.map(function (p) { return { title: p.point, tag: VERDICT[p.verdict][0], text: p.note }; }), d.hint || Kit.t('Choose a row to read how that point is weighed.'));
     var have = ['agree', 'differ', 'silent'].filter(function (k) { return pts.some(function (p) { return p.verdict === k; }); }), ui = [info];
     if (have.length > 1) ui.unshift(V.ui.controls([f.choice({ label: 'Highlight', options: [[null, 'All']].concat(have.map(function (k) { return [k, { agree: 'Agree', differ: 'Differ', silent: 'Gaps' }[k]]; })), value: null, onChange: function (k) { only = k; paint(); } })]));
     V.ui(f.fig, { ui: ui });

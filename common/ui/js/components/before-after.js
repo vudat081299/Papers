@@ -6,7 +6,7 @@ Kit.define('before-after', function (Kit) {
   function setup(f) {
     var im = Kit.$$(':scope > img, :scope > svg, :scope > picture', f);
     if (im.length < 2 || Kit.$('.k-ba__frame', f)) return;
-    var a = f.getAttribute('data-before') || 'Before', b = f.getAttribute('data-after') || 'After', v = f.getAttribute('data-start') || '50';
+    var a = f.getAttribute('data-before') || Kit.t('Before'), b = f.getAttribute('data-after') || Kit.t('After'), v = f.getAttribute('data-start') || '50';
     var r = Kit.h('input', { class: 'k-ba__range', type: 'range', min: 0, max: 100, step: 1, value: v, 'aria-label': a + ' / ' + b });
     var frame = Kit.h('div', { class: 'k-ba__frame' });
     f.insertBefore(frame, im[0]);

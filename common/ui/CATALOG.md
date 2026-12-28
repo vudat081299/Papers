@@ -21,6 +21,7 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 | Component (`kit.html#…`) | Là gì, dùng khi nào | Khối JSON | README, hàm | File |
 |---|---|---|---|---|
 | Page shell `#shell` | Khung của mọi page, chạy thật ở ba khổ màn: thanh trên dính, vạch tiến độ, bài, mục lục, chân trang |  | `#shell` |  |
+| Language switch `#lang-switch` | Trang viết đủ hai thứ tiếng: nút trên thanh trên đổi ngôn ngữ của cả trang, giữ chỗ đang đọc |  | `#lang-switch` | `lang-switch.css` |
 | Table of contents `#toc` | Danh sách "On this page" dựng từ h2 / h3: tô mục đang đọc, chữ sẫm cho mục đã qua, bấm thì cuộn tới |  | `#toc` | `toc.css` |
 | Sidebar `#sidebar` | Hai loại: cột trái của cả trang, và cột trong một khung của bài |  | `#sidebar` | `sidebar.css` |
 | File tree `#tree` | Viết danh sách lồng nhau; mục có ul bên trong là folder | `tree` | `#tree` | `tree.css` |

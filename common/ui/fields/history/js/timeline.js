@@ -3,7 +3,7 @@
    Ngày: xem js/years.js. Chiều cao tính một lần theo lúc thu nhỏ hết cỡ (lúc chật nhất), nên phóng to không làm hình nhảy. */
 Kit.define('hist-timeline', function (Kit) {
   'use strict';
-  var V = Kit.viz, Y = Kit.histYears, ROW = 27, PAD = 7, R = 5.5;
+  var V = Kit.viz, Y = Kit.histYears, tr = Kit.t, ROW = 27, PAD = 7, R = 5.5;
 
   return Kit.dataFigure.module('k-hist-timeline', function (f) {
     var d = f.data, lanes = d.lanes, all = [];
@@ -29,15 +29,15 @@ Kit.define('hist-timeline', function (Kit) {
 
     var kinds = all.map(function (e) { return e.it.kind; }).filter(function (k, i, a) { return k && a.indexOf(k) === i; });
     var btn = function (label, name, fn) { return Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'aria-label': name, onclick: fn }, label); };
-    var zoomOut = btn('−', 'Zoom out', function () { zoom(1.8); }), zoomIn = btn('+', 'Zoom in', function () { zoom(1 / 1.8); });
-    var measure = f.toggle({ label: 'Measure', on: false, onChange: function (on) { measuring = on; if (!on) from = null; else if (sel != null) { from = sel; sel = null; } paint(); } });
+    var zoomOut = btn('−', tr('Zoom out'), function () { zoom(1.8); }), zoomIn = btn('+', tr('Zoom in'), function () { zoom(1 / 1.8); });
+    var measure = f.toggle({ label: tr('Measure'), on: false, onChange: function (on) { measuring = on; if (!on) from = null; else if (sel != null) { from = sel; sel = null; } paint(); } });
     var info = f.info(all.map(function (e) {
       var c = d.canChi && (!e.a.m || e.a.m > 2) && !e.span ? ' · ' + Y.canChi(e.a.y) : '';     // tháng 1, 2 có thể còn thuộc năm âm lịch trước
       return { title: e.it.title, tag: e.when + ' · ' + Y.centuryName(e.a.y) + c, text: e.it.text };
-    }), d.hint || 'Bấm một mốc để xem. Bật Measure rồi bấm hai mốc để đo khoảng cách.');
+    }), d.hint || Kit.t('Choose an event to read about it. Turn on Measure and choose two events to see the time between them.'));
     var ui = [info];
-    if (kinds.length > 1) ui.unshift(V.ui.controls([f.choice({ label: 'Filter', options: [[null, 'All']].concat(kinds.map(function (k) { return [k, k]; })), value: null, onChange: function (v) { kind = v; paint(); } })]));
-    V.ui(f.fig, { head: [Kit.h('div', { class: 'k-btns' }, [measure, Kit.h('div', { class: 'k-btn-group', role: 'group', 'aria-label': 'Zoom' }, [zoomOut, btn('Fit', 'Fit all', function () { move(full); }), zoomIn])])], ui: ui });
+    if (kinds.length > 1) ui.unshift(V.ui.controls([f.choice({ label: tr('Filter'), options: [[null, tr('All')]].concat(kinds.map(function (k) { return [k, k]; })), value: null, onChange: function (v) { kind = v; paint(); } })]));
+    V.ui(f.fig, { head: [Kit.h('div', { class: 'k-btns' }, [measure, Kit.h('div', { class: 'k-btn-group', role: 'group', 'aria-label': tr('Zoom') }, [zoomOut, btn(tr('Fit'), tr('Fit all'), function () { move(full); }), zoomIn])])], ui: ui });
 
     var svg, W, L, F, scene, tops, H, moved = false, over0 = null;
     function X(t) { return F.x + (t - view[0]) / (view[1] - view[0]) * F.width; }
@@ -74,7 +74,7 @@ Kit.define('hist-timeline', function (Kit) {
       if (svg) svg.remove();
       W = w; L = w >= 560 ? 104 : 0;
       F = { x: L + 4, y: 50, width: w - L - 20 };
-      svg = V.svg(f.stage, { w: w, h: 100, label: 'Timeline: ' + lanes.map(function (l) { return l.name; }).join(', ') });
+      svg = V.svg(f.stage, { w: w, h: 100, label: tr('Timeline: {names}', { names: lanes.map(function (l) { return l.name; }).join(', ') }) });
       svg.classList.add('k-hist-timeline__svg');
       svg.setAttribute('role', 'group');
       all.forEach(function (e) {              // tên dài hơn dải thì cắt bằng dấu …; tên đủ có ở vùng chữ dưới hình
@@ -164,11 +164,11 @@ Kit.define('hist-timeline', function (Kit) {
     }
     /* Dải tổng quan: cả dòng thời gian, khung sáng là phần đang nhìn. */
     function brush(y) {
-      var g = V.el('g', { class: 'k-hist-timeline__over', role: 'slider', tabindex: 0, 'aria-label': 'Visible part of the timeline', 'aria-valuemin': Math.round(full[0]), 'aria-valuemax': Math.round(full[1]), 'aria-valuenow': Math.round(view[0]),
-        'aria-valuetext': view.map(function (t) { return Y.fmt(Y.fromAstro(t), ce); }).join(' to ') }, scene);
+      var g = V.el('g', { class: 'k-hist-timeline__over', role: 'slider', tabindex: 0, 'aria-label': tr('Visible part of the timeline'), 'aria-valuemin': Math.round(full[0]), 'aria-valuemax': Math.round(full[1]), 'aria-valuenow': Math.round(view[0]),
+        'aria-valuetext': view.map(function (t) { return Y.fmt(Y.fromAstro(t), ce); }).join(' ' + tr('to') + ' ') }, scene);
       var k = F.width / (full[1] - full[0]), x = F.x + (view[0] - full[0]) * k, w = (view[1] - view[0]) * k;
       V.el('rect', { class: 'k-hist-timeline__rail', x: F.x, y: y, width: F.width, height: 16, rx: 5 }, g);
-      all.forEach(function (e) { V.el('rect', { x: F.x + (e.a.t - full[0]) * k, y: y + 4, width: Math.max(1.5, (e.b.t - e.a.t) * k), height: 8, rx: .75, class: 'k-hist-timeline__speck' }, g); });
+      all.forEach(function (e) { var a = Math.max(e.a.t, full[0]), b = Math.min(e.b.t, full[1]); if (b >= a) V.el('rect', { x: F.x + (a - full[0]) * k, y: y + 4, width: Math.max(1.5, (b - a) * k), height: 8, rx: .75, class: 'k-hist-timeline__speck' }, g); });
       V.el('rect', { class: 'k-hist-timeline__win', x: x + .75, y: y - 2, width: Math.max(10, w - 1.5), height: 20, rx: 6 }, g);
       V.el('rect', { class: 'k-hit', x: F.x, y: y - 13, width: F.width, height: 44, fill: 'transparent' }, g);
       g.addEventListener('keydown', key);

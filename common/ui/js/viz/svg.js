@@ -34,7 +34,7 @@
   V.svg = function (container, o) {
     o = o || {};
     var w = o.w || 640, h = o.h || 360;
-    var s = V.el('svg', { class: 'k-svg', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': o.label || 'Visualization', preserveAspectRatio: 'xMidYMid meet' });
+    var s = V.el('svg', { class: 'k-svg', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': o.label || Kit.t('Visualization'), preserveAspectRatio: 'xMidYMid meet' });
     s.style.width = '100%'; s.style.height = 'auto';
     if (o.maxH) s.style.maxHeight = o.maxH + 'px';
     if (o.palette) V.setPalette(s, o.palette);
@@ -46,7 +46,7 @@
     o = o || {};
     var c = document.createElement('canvas');
     c.setAttribute('role', 'img');
-    c.setAttribute('aria-label', o.label || 'Visualization');
+    c.setAttribute('aria-label', o.label || Kit.t('Visualization'));
     c.style.width = '100%';
     c.style.height = (o.h || 320) + 'px';
     container.appendChild(c);

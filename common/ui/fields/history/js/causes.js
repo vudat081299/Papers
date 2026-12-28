@@ -78,7 +78,7 @@ Kit.define('hist-causes', function (Kit) {
       paint();
     }, { min: 220, max: 1200 });
 
-    var info = f.info(all.map(function (n) { return { title: n.it.title, tag: n.it.when, text: n.it.text }; }), d.hint || 'Bấm một ô: nguyên nhân dẫn tới nó màu ngọc, hệ quả của nó màu cam.');
+    var info = f.info(all.map(function (n) { return { title: n.it.title, tag: n.it.when, text: n.it.text }; }), d.hint || Kit.t('Choose a box: its causes turn teal, its consequences turn orange.'));
     V.ui(f.fig, { ui: [info] });
     function paint() {
       if (!info) return;

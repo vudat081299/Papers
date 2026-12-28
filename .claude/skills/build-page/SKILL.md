@@ -41,6 +41,7 @@ Lệnh chạy và đường dẫn tính từ gốc repo.
 
 ## Ngôn ngữ trên trang
 
+- Trang song ngữ (`html[data-k-langs]`, README của kit, mục Language switch): mỗi bản viết trọn một ngôn ngữ, các luật dưới đây không áp; nội dung ở `pages/data/<tên>-en.json`, `<tên>-vi.json`.
 - Tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề mọi cấp, tiêu đề cột bảng, tiêu đề popup.
 - Tiêu đề tiếng Anh viết sentence case: chỉ hoa chữ đầu và tên riêng.
 - Trang tóm tắt sách: tiêu đề trong bài và mục lục viết tiếng Việt, vì mỗi tiêu đề là một luận điểm; tên sách giữ nguyên gốc.

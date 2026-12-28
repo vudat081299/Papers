@@ -6,6 +6,7 @@
    An toàn: không innerHTML; chữ đi qua textContent; chỉ thẻ / thuộc tính trong danh sách trắng; href lạ (javascript:…) bị bỏ.
    Cần HTTP (fetch): file:// không chạy — trang hiện hướng dẫn mở qua python3 -m http.server.
    Định dạng JSON (mọi loại khối, cú pháp chữ trong dòng): common/ui/CONTENT-SCHEMA.md.
+   Trang nhiều ngôn ngữ: "{lang}" trong đường dẫn đổi thành ngôn ngữ đang chọn (data/x-{lang}.json → data/x-en.json), chỉ tải file ấy.
    data-k-content-shape="tên": JSON là dữ liệu có cấu trúc riêng (danh sách bài học…), window.KIT_SHAPES[tên](data) → khối; gắn script của trang trước khi HTML đọc xong.
    Xuất: Kit.content.render(data, mount) → Promise, Kit.content.inline(str) → DocumentFragment, Kit.content.blocks(list) → DocumentFragment. */
 Kit.define('content', function (Kit) {
@@ -361,7 +362,7 @@ Kit.define('content', function (Kit) {
         });
         h.appendChild(e);
       }
-      h.appendChild(fill(el('h1', { lang: b.titleLang === undefined ? 'en' : b.titleLang }), b.title));
+      h.appendChild(fill(el('h1', { lang: b.titleLang === undefined ? (Kit.langs ? null : 'en') : b.titleLang }), b.title));
       if (b.vi != null) h.appendChild(fill(el('p', { class: 'k-hero__vi' }), b.vi));
       if (b.lead != null) h.appendChild(fill(el('p', { class: 'k-hero__lead' }), b.lead));
       if (b.meta) {
@@ -504,7 +505,7 @@ Kit.define('content', function (Kit) {
     },
     table: table,
     tree: function (b) {
-      var t = common(el('div', { class: cls('k-tree', b.card === false ? null : 'k-tree--card', (b.variants || []).map(function (v) { return 'k-tree--' + v; }).join(' ')), 'aria-label': b.label || 'Files',
+      var t = common(el('div', { class: cls('k-tree', b.card === false ? null : 'k-tree--card', (b.variants || []).map(function (v) { return 'k-tree--' + v; }).join(' ')), 'aria-label': b.label || Kit.t('Files'),
         'data-k-filter': b.filter === true ? 'Filter files…' : b.filter || null, 'data-k-multi': !!b.multi, 'data-k-store': b.store }), b);
       (function level(items, parent) {
         var ul = parent.appendChild(el('ul'));
@@ -758,7 +759,7 @@ Kit.define('content', function (Kit) {
     return Promise.resolve(mount);
   }
   function load(mount) {
-    var src = mount.getAttribute('data-k-content');
+    var src = mount.getAttribute('data-k-content').replace('{lang}', Kit.lang);
     mount.setAttribute('aria-busy', 'true');
     if (location.protocol === 'file:') {
       message(mount, Kit.t('This page loads its text from {src}, which browsers block on file://. Serve the repo over HTTP: run {cmd} at the repo root, then open {url}.',

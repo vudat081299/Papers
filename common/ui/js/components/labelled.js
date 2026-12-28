@@ -16,7 +16,7 @@ Kit.define('labelled', function (Kit) {
       Kit.$$('script, foreignObject', svg).forEach(function (n) { n.remove(); });
       if (d.alt) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', d.alt); } else svg.setAttribute('aria-hidden', 'true');
       art.prepend(document.importNode(svg, true));
-    }).catch(function (e) { console.error('Kit labelled: ' + d.src + ': ' + e.message); art.prepend(Kit.h('p', { class: 'k-muted' }, 'Image not loaded.')); });
+    }).catch(function (e) { console.error('Kit labelled: ' + d.src + ': ' + e.message); art.prepend(Kit.h('p', { class: 'k-muted' }, Kit.t('Image not loaded.'))); });
   }
 
   return Kit.dataFigure.module('k-labelled', function (f) {
@@ -40,7 +40,7 @@ Kit.define('labelled', function (Kit) {
     var rows = P.map(function (p, i) {
       return Kit.h('button', { type: 'button', onclick: function () { pick(i); } }, [Kit.h('span', { class: 'k-labelled__n' }, String(i + 1)), Kit.h('span', { class: 'k-labelled__t' }, p.label)]);
     });
-    var list = Kit.h('ol', { class: 'k-labelled__list', lang: 'en' }, rows.map(function (r) { return Kit.h('li', null, r); }));
+    var list = Kit.h('ol', { class: 'k-labelled__list', lang: Kit.langs ? null : 'en' }, rows.map(function (r) { return Kit.h('li', null, r); }));
     f.stage.appendChild(Kit.h('div', { class: 'k-labelled__in' }, [art, list]));
     [dots, rows].forEach(function (set) {
       set.forEach(function (b, i) {
@@ -52,7 +52,7 @@ Kit.define('labelled', function (Kit) {
 
     var info = f.info(P.map(function (p, i) { return { title: p.label, tag: String(i + 1), text: p.text }; }), d.hint || Kit.t('Choose a dot or a name.'));
     var ask = Kit.h('p', { class: 'k-labelled__ask', role: 'status' }), box = Kit.h('div', { class: 'k-labelled__foot' }, [info, ask]);
-    var mode = f.choice({ label: 'Mode', options: [['learn', 'Learn'], ['test', 'Test yourself']], value: 'learn', onChange: function (v) {
+    var mode = f.choice({ label: Kit.t('Mode'), options: [['learn', Kit.t('Learn')], ['test', Kit.t('Test yourself')]], value: 'learn', onChange: function (v) {
       test = v === 'test' ? { left: shuffle(P.length), miss: 0 } : null;
       cur = null;
       paint();
@@ -61,17 +61,17 @@ Kit.define('labelled', function (Kit) {
 
     function say(node) { ask.replaceChildren.apply(ask, [].concat(node)); }
     function next(lead) {
-      if (!test.left.length) { say([lead, Kit.h('b', null, 'Done. '), test.miss ? test.miss + (test.miss > 1 ? ' misses.' : ' miss.') : 'No misses.']); return; }
-      say([lead, 'Find: ', Kit.h('b', null, P[test.left[0]].label), ' ', Kit.h('span', { class: 'k-labelled__count' }, (P.length - test.left.length + 1) + ' / ' + P.length)]);
+      if (!test.left.length) { say([lead, Kit.h('b', null, Kit.t('Done.') + ' '), !test.miss ? Kit.t('No misses.') : Kit.langs && Kit.lang === 'vi' ? Kit.t('{n} missed', { n: test.miss }) + '.' : test.miss + (test.miss > 1 ? ' misses.' : ' miss.')]); return; }
+      say([lead, Kit.t('Find:') + ' ', Kit.h('b', null, P[test.left[0]].label), ' ', Kit.h('span', { class: 'k-labelled__count' }, (P.length - test.left.length + 1) + ' / ' + P.length)]);
     }
     function pick(i) {
       if (!test) { cur = cur === i ? null : i; paint(); return; }
       if (test.left.indexOf(i) < 0) return;
-      if (test.left[0] === i) { test.left.shift(); cur = i; paint('Correct. '); }
+      if (test.left[0] === i) { test.left.shift(); cur = i; paint(Kit.t('Correct.') + ' '); }
       else {
         test.miss++;
         dots[i].classList.remove('is-wrong'); void dots[i].offsetWidth; dots[i].classList.add('is-wrong');
-        next('Not that one. ');
+        next(Kit.t('Not that one.') + ' ');
       }
     }
     function paint(lead) {
@@ -81,10 +81,10 @@ Kit.define('labelled', function (Kit) {
         var hidden = !!test && test.left.indexOf(i) >= 0;
         dots[i].classList.remove('is-wrong');
         [dots[i], rows[i]].forEach(function (b) { b.classList.toggle('is-found', !!test && !hidden); b.setAttribute('aria-pressed', String(cur === i)); });
-        dots[i].setAttribute('aria-label', hidden ? 'Point ' + (i + 1) : (i + 1) + '. ' + p.label);
+        dots[i].setAttribute('aria-label', hidden ? Kit.t('Point {n}', { n: i + 1 }) : (i + 1) + '. ' + p.label);
         rows[i].disabled = !!test;
         rows[i].lastChild.classList.toggle('is-hidden', hidden);
-        rows[i].setAttribute('aria-label', hidden ? (i + 1) + ', hidden' : (i + 1) + '. ' + p.label);
+        rows[i].setAttribute('aria-label', hidden ? Kit.t('{n}, hidden', { n: i + 1 }) : (i + 1) + '. ' + p.label);
       });
       Kit.$$('.k-labelled__lines line', art).forEach(function (l, k) { l.classList.toggle('is-on', P.filter(function (p) { return p.to; })[k] === P[cur]); });
       info.show(test ? null : cur);
