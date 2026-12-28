@@ -85,6 +85,8 @@ public enum TennisConfig {
     public static let trackLostSeconds = 1.0
     /// Two readings of one frame whose misfits differ by less than this cannot be told apart. Set by simulation, see REPORT.
     public static let trackDoubt = 0.3
+    /// The same once in doubt, or with the player out of sight: people have had time to turn.
+    public static let trackDoubtAfterGap = 0.7
     /// How long somebody else out of sight may still be the one who shows up.
     public static let trackOthersSeconds = 3.0
     public static let trackNoiseM = 0.15

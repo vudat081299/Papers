@@ -6,6 +6,8 @@ import TennisCore
 enum FakeMedia {
     /// Boxes of the people in the picture at one movie time.
     nonisolated(unsafe) static var people: (Double) -> [CGRect] = { _ in [] }
+    /// Whether a person, given as a box, is noticed in one region of the picture at one movie time.
+    nonisolated(unsafe) static var isFound: (Double, CGRect, CGRect) -> Bool = { _, _, _ in true }
     nonisolated(unsafe) static var sounds = AudioTrackReader.Sounds()
     /// Real length of the video; frames after it, and those in `isBroken`, cannot be decoded.
     nonisolated(unsafe) static var duration = Double.infinity
@@ -13,6 +15,7 @@ enum FakeMedia {
 
     static func reset() {
         people = { _ in [] }
+        isFound = { _, _, _ in true }
         sounds = .init()
         duration = .infinity
         isBroken = { _ in false }
@@ -36,15 +39,15 @@ struct VideoFrameReader {
     }
 }
 
+/// Finds whoever is at least half inside a region, cut off at its edge as by Vision.
 struct PersonDetector {
     func detect(in image: CIImage, regions: [CGRect]) throws -> [CGRect] {
-        FakeMedia.people(image.time).filter { box in regions.contains { $0.contains(CGPoint(x: box.midX, y: box.midY)) } }
-    }
-    static func everywhere(_ size: CGSize) -> [CGRect] { [CGRect(origin: .zero, size: size)] }
-    /// As far around the person as the real one looks.
-    static func around(_ box: CGRect, in size: CGSize) -> [CGRect] {
-        let height = max(400, box.height * 3.2)
-        return [CGRect(x: box.midX - height * 0.625, y: box.midY - height / 2, width: height * 1.25, height: height)]
+        PersonBoxes.people(in: image.extent.size, regions: regions) { region in
+            FakeMedia.people(image.time).filter { FakeMedia.isFound(image.time, $0, region) }.compactMap { person in
+                let part = person.intersection(region)
+                return !part.isNull && part.width * part.height >= 0.5 * person.width * person.height ? part : nil
+            }
+        }
     }
 }
 

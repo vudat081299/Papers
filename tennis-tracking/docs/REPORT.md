@@ -81,11 +81,13 @@ Hai dòng cuối kiểm đường ống, không phải điểm của model: ngư
 
 Mọi số trong mục này đo trên cảnh dựng sẵn bằng máy tính, chưa phải trên sân thật.
 
-Theo dõi người chơi (12 buổi dựng, mỗi buổi 200 giây):
+Theo dõi người chơi (36 buổi dựng, mỗi buổi 160 giây, cứ 5 giây một cú):
 
 - Đánh đơn, hoặc bạn tập một mình: không cú nào gán nhầm người, app không hỏi câu nào.
-- Có người thứ hai cùng nửa sân: app để trống vị trí và hỏi, thay vì lặng lẽ theo nhầm người. Trả lời đúng rồi thì còn nhầm 0 trên 239 cú khi đánh đôi, 4 trên 239 cú khi hai người hay đi cắt nhau.
-- Đổi lại là nhiều câu hỏi: đánh đôi khoảng 5 câu mỗi buổi dựng, cắt nhau liên tục khoảng 9 câu. Không trả lời thì cú ở những đoạn ấy không có vị trí.
+- Có người thứ hai cùng nửa sân: app để trống vị trí và hỏi, thay vì lặng lẽ theo nhầm người. Trả lời đúng rồi thì còn nhầm 10 trên 805 cú khi đánh đôi, 2 trên 799 cú khi hai người hay đi cắt nhau.
+- Đổi lại là nhiều câu hỏi: đánh đôi khoảng 4 câu mỗi buổi dựng, cắt nhau liên tục khoảng 8 câu. Không trả lời thì cú ở những đoạn ấy không có vị trí.
+- Người thứ hai mà app chưa thấy, hoặc mấy giây rồi không thấy, hiện ra gần bạn đúng lúc bạn bị che thì app có thể theo nhầm mà không hỏi; chạm “Đây không phải tôi” để sửa.
+- Thêm nhiễu kiểu bộ tìm người của Apple (khung cụt, khung đôi, mất người tới 1.5 giây): đánh đơn vẫn không nhầm người, khoảng một câu hỏi thừa mỗi 6 buổi dựng; có người thứ hai thì nhầm khoảng 2% số cú.
 - App chỉ thấy khung người, không nhận ra mặt hay áo; hai người đổi chỗ khi cả hai ra khỏi hình thì chỉ có bạn phân biệt được.
 
 Khớp giờ:

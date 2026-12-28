@@ -16,6 +16,10 @@ enum WearerPolicy {
     static let lookAroundSeconds = 10.0
     /// Somebody seen on the wearer's half may still be around for this long.
     static let companySeconds = 300.0
+    /// Somebody new counts once seen again this long after the first time: one picture may show two boxes for one person.
+    static let confirmSeconds = 0.2
+    /// Not seen again for this long with the wearer in sight: there was nobody.
+    static let forgetSeconds = 1.0
 
     enum Decision: Equatable, Sendable {
         case keepLooking
@@ -25,16 +29,72 @@ enum WearerPolicy {
 
     /// Who else is on the wearer's half: the reason why the only person in the picture may be somebody else.
     struct Company: Codable, Equatable, Sendable {
+        /// More boxes than people known: somebody new, or two boxes for one person.
+        struct Suspicion: Codable, Equatable, Sendable {
+            /// Those who stand clear of each other. Two boxes closer than that may be one person.
+            var count: Int
+            /// First and last time seen.
+            var since: Double
+            var tVideo: Double
+            /// From here on the one followed may be the new one.
+            var mixedUpSince: Double?
+
+            /// With the wearer in sight and nobody else. Not so fast when the one in sight may be the newcomer,
+            /// unless that was only a flicker.
+            func isOver(at now: Double) -> Bool {
+                let mayBeInSight = mixedUpSince != nil && tVideo - since >= confirmSeconds
+                return now - tVideo > (mayBeInSight ? companySeconds : forgetSeconds)
+            }
+        }
+
         /// Most people seen at once, the wearer included.
         var count = 1
         var tVideo = 0.0
         /// The wearer and somebody else came together, and the one followed since then may be the other.
         var isMixedUp = false
+        var suspicion: Suspicion?
 
-        mutating func saw(_ people: [Point2], onHalfOf wearer: Point2, at now: Double) {
-            let count = people.filter { isNearCourt($0) && isNear($0) == isNear(wearer) }.count
-            if count >= self.count || now - tVideo > companySeconds { (self.count, tVideo) = (max(1, count), now) }
+        /// While in doubt somebody is there: better a blank than the wrong person.
+        var possible: Int { max(count, suspicion?.count ?? 1) }
+
+        /// The whole picture should be searched soon.
+        func needsLook(at now: Double) -> Bool { isMixedUp || suspicion.map { now - $0.tVideo <= forgetSeconds } ?? false }
+
+        /// `isWearerThere`: the wearer is one of `people`, so whoever is missing is really missing.
+        mutating func saw(_ people: [Point2], onHalfOf wearer: Point2, at now: Double, isWearerThere: Bool) {
+            let half = WearerPolicy.sameHalf(people, as: wearer)
+            let seen = max(1, half.count)
+            guard seen > count else {
+                if isWearerThere, suspicion?.isOver(at: now) ?? false { suspicion = nil }
+                if seen == count || now - tVideo > companySeconds { (count, tVideo) = (seen, now) }
+                return
+            }
+            let clear = WearerPolicy.clear(half)
+            guard var newcomer = suspicion else { return suspicion = Suspicion(count: clear, since: now, tVideo: now) }
+            (newcomer.count, newcomer.tVideo) = (max(clear, newcomer.count), now)
+            suspicion = newcomer
+            guard clear > count, now - newcomer.since >= confirmSeconds else { return }
+            (count, tVideo, suspicion) = (clear, now, nil)
+            isMixedUp = isMixedUp || newcomer.mixedUpSince != nil
         }
+
+        func isComplete(_ people: [Point2], onHalfOf wearer: Point2) -> Bool { WearerPolicy.sameHalf(people, as: wearer).count >= count }
+
+        /// The one followed may be somebody else, if there is anybody else.
+        mutating func doubt(at now: Double) {
+            if count > 1 { isMixedUp = true } else if suspicion?.mixedUpSince == nil { suspicion?.mixedUpSince = now }
+        }
+    }
+
+    private static func sameHalf(_ people: [Point2], as wearer: Point2) -> [Point2] {
+        people.filter { isNearCourt($0) && isNear($0) == isNear(wearer) }
+    }
+
+    /// How many of `people` stand clear of each other.
+    private static func clear(_ people: [Point2]) -> Int {
+        people.reduce(into: [Point2]()) { kept, person in
+            if kept.allSatisfy({ $0.distance(to: person) >= apart }) { kept.append(person) }
+        }.count
     }
 
     /// `known`: those of `people` who are surely not the wearer.
@@ -48,11 +108,12 @@ enum WearerPolicy {
         let sameHalf = playing.filter { isNear($0) == isNear(lastSeen.point) }
         if now - lastSeen.t > resumeWithinSeconds { return sameHalf.isEmpty ? .keepLooking : .ask }
         // While somebody is out of the picture, the only stranger may be anyone.
-        guard sameHalf.count >= company.count else { return .keepLooking }
+        guard sameHalf.count >= company.possible else { return .keepLooking }
         let reach = TennisConfig.trackGateBase + TennisConfig.trackGateSpeed * (now - lastSeen.t)
         let possible = sameHalf.filter { !known.contains($0) && $0.distance(to: lastSeen.point) <= reach }
         if possible.count == 1 { return .resume(possible[0]) }
-        return possible.isEmpty ? .keepLooking : .ask
+        // A second box on one picture is no second person yet.
+        return possible.isEmpty || company.count == 1 ? .keepLooking : .ask
     }
 
     /// Whom to follow, without counting it, while the player has not said who the wearer is.

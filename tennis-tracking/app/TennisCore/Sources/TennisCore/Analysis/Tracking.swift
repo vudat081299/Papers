@@ -59,10 +59,12 @@ public struct PlayerTracker: Sendable {
         /// Where and when this person was last seen; `state` is of the same moment.
         var point: Point2
         var seen: Double
-        /// Seen on one frame together with the player, so this is surely somebody else.
-        var isProven = false
+        /// Surely somebody else: seen on one frame together with the player, or where the player could not have been.
+        var isProven: Bool
 
-        init(at point: Point2, t: Double) { (state, self.point, seen) = (KalmanState(at: point), point, t) }
+        init(at point: Point2, t: Double, isProven: Bool = false) {
+            (state, self.point, seen, self.isProven) = (KalmanState(at: point), point, t, isProven)
+        }
 
         /// 0 on the predicted spot, 1 at the edge of where this person can be by now; `nil` beyond it.
         func misfit(_ point: Point2, at t: Double) -> Double? {
@@ -71,10 +73,23 @@ public struct PlayerTracker: Sendable {
             return share <= 1 ? share * share : nil
         }
 
+        /// Near enough to be mistaken for this person before the track is lost.
+        func couldReach(_ other: Point2) -> Bool {
+            other.distance(to: point) <= TennisConfig.trackGateBase + TennisConfig.trackGateSpeed * TennisConfig.trackLostSeconds
+        }
+
         mutating func see(_ point: Point2, at t: Double) {
             state = state.predicted(after: max(0, t - seen)).updated(with: point)
             (self.point, seen) = (point, t)
         }
+    }
+
+    /// While the tracks wait.
+    private struct Doubt: Sendable {
+        /// How many people there are to be told apart, the player included.
+        var crowd = 0
+        /// Everybody on the last frame, and the one who was more likely the player.
+        var guess: (t: Double, point: Point2, people: [Point2])?
     }
 
     private var own: Track?
@@ -82,8 +97,12 @@ public struct PlayerTracker: Sendable {
     private var others: [Track] = []
     private var now = 0.0
     public private(set) var isLost = true
-    /// In the last update, somebody could as well have been taken for somebody else.
+    /// In the last update, somebody could as well have been taken for somebody else. The tracks then wait where they are:
+    /// mostly the next frames tell the people apart again.
     public private(set) var isDoubtful = false
+    /// The doubt lasted too long: whoever is followed from the last update on may be somebody else.
+    public private(set) var isMixedUp = false
+    private var doubt: Doubt?
     /// Somebody else is around, even when nobody is in view.
     public var hasCompany = false
 
@@ -96,8 +115,8 @@ public struct PlayerTracker: Sendable {
         others += people.filter { person in person != point && !others.contains { $0.point == person } }.map { Track(at: $0, t: t) }
         proveOthers()
         now = t
-        isLost = false
-        isDoubtful = false
+        doubt = nil
+        (isLost, isDoubtful, isMixedUp) = (false, false, false)
     }
 
     /// The others who were recognised in the last update.
@@ -117,23 +136,53 @@ public struct PlayerTracker: Sendable {
     /// Calls must come in time order.
     public mutating func update(t: Double, candidates: [Point2]) -> Point2? {
         now = t
-        if let own, t - own.seen > TennisConfig.trackLostSeconds { (isLost, self.own) = (true, nil) }
+        isMixedUp = false
+        if let own, t - own.seen > TennisConfig.trackLostSeconds { giveUp() }
         others.removeAll { t - $0.seen > TennisConfig.trackOthersSeconds }
         let people = (own.map { [$0] } ?? []) + others
         let misfits = people.map { person in candidates.map { person.misfit($0, at: t) } }
         let taken = Self.assign(misfits, count: candidates.count)
-        isDoubtful = isDoubtful(misfits, taken)
+        // Once in doubt, only a frame with everybody on it settles it: whoever is missing may be the player.
+        let around = own.map { own in candidates.filter(own.couldReach).count } ?? 0
+        isDoubtful = isDoubtful(misfits, taken) || around < doubt?.crowd ?? 0
+        if isDoubtful, let own {
+            var waiting = doubt ?? Doubt()
+            waiting.crowd = max(waiting.crowd, around, 1 + others.filter { own.couldReach($0.point) }.count)
+            if let mine = taken[0] { waiting.guess = (t, candidates[mine], candidates) }
+            doubt = waiting
+            return taken[0].map { candidates[$0] }
+        }
         let first = people.count - others.count
         for index in others.indices {
-            if let candidate = taken[first + index] { others[index].see(candidates[candidate], at: t) }
+            guard let candidate = taken[first + index], let misfit = misfits[first + index][candidate] else { continue }
+            others[index].see(candidates[candidate], at: t)
+            // This far from where they were heading it may be the player coming back.
+            if own == nil, misfit > TennisConfig.trackDoubt { others[index].isProven = false }
         }
         // While the player is lost, a stranger may be the player.
         guard own != nil else { return nil }
-        others += candidates.indices.filter { !taken.contains($0) }.map { Track(at: candidates[$0], t: t) }
+        for index in candidates.indices where !taken.contains(index) {
+            // Out of the player's reach, so surely somebody else.
+            others.append(Track(at: candidates[index], t: t, isProven: misfits[0][index] == nil))
+        }
         guard let mine = taken[0] else { return nil }
         own?.see(candidates[mine], at: t)
-        if !isDoubtful { proveOthers() }
+        doubt = nil
+        proveOthers()
         return candidates[mine]
+    }
+
+    /// The player was not recognised for too long. After a doubt the more likely one is followed on.
+    private mutating func giveUp() {
+        if doubt != nil {
+            isMixedUp = true
+            for index in others.indices { others[index].isProven = false }
+        }
+        guard let guess = doubt?.guess else { return (isLost, own, doubt) = (true, nil, nil) }
+        doubt = nil
+        own = Track(at: guess.point, t: guess.t)
+        others = guess.people.filter { $0 != guess.point }.map { Track(at: $0, t: guess.t) }
+        if now - guess.t > TennisConfig.trackLostSeconds { giveUp() }
     }
 
     /// The candidate of each person, best fits first.
@@ -151,7 +200,8 @@ public struct PlayerTracker: Sendable {
     /// is lost, any of the others is.
     private func isDoubtful(_ misfits: [[Double?]], _ taken: [Int?]) -> Bool {
         let strangers = (misfits.first?.indices ?? 0..<0).filter { !taken.contains($0) }
-        func isClose(_ other: Double?, _ chosen: Double) -> Bool { other.map { $0 - chosen < TennisConfig.trackDoubt } ?? false }
+        let margin = own == nil || doubt != nil ? TennisConfig.trackDoubtAfterGap : TennisConfig.trackDoubt
+        func isClose(_ other: Double?, _ chosen: Double) -> Bool { other.map { $0 - chosen < margin } ?? false }
         /// `a` and `b` trade candidates; one of them may have none.
         func couldSwap(_ a: Int, _ b: Int) -> Bool {
             switch (taken[a], taken[b]) {

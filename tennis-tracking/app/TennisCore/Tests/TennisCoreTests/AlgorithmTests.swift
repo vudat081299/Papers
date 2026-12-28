@@ -372,6 +372,35 @@ final class AlgorithmTests: XCTestCase {
         XCTAssertFalse(tracker.isDoubtful, "apart again")
     }
 
+    /// Somebody runs past half a metre away and is missed just there: known again without asking.
+    func testAShortDoubtSettlesItself() {
+        var tracker = PlayerTracker()
+        let own = Point2(x: 0, y: 4)
+        tracker.reset(to: own, t: 0, among: [Point2(x: -3, y: 4.5)])
+        var doubts = 0
+        for step in 1...20 {
+            let t = Double(step) / 10, other = Point2(x: 3 * t - 3, y: 4.5)
+            XCTAssertEqual(tracker.update(t: t, candidates: step == 10 ? [own] : [other, own]), own)
+            XCTAssertFalse(tracker.isMixedUp)
+            if tracker.isDoubtful { doubts += 1 }
+        }
+        XCTAssertGreaterThan(doubts, 0)
+        XCTAssertFalse(tracker.isDoubtful)
+    }
+
+    /// The other one stays away, so the one in sight may be either.
+    func testADoubtThatLastsIsAMixUp() {
+        var tracker = PlayerTracker()
+        tracker.reset(to: Point2(x: 0, y: 4), t: 0, among: [Point2(x: 0, y: 4.6)])
+        var isMixedUp = false
+        for step in 1...15 {
+            tracker.update(t: Double(step) / 10, candidates: [Point2(x: 0, y: 4.3)])
+            isMixedUp = isMixedUp || tracker.isMixedUp
+        }
+        XCTAssertTrue(isMixedUp)
+        XCTAssertFalse(tracker.isLost, "the likelier one is followed on")
+    }
+
     func testSomebodyElseIsNotTakenForThePlayer() {
         var tracker = PlayerTracker()
         tracker.reset(to: Point2(x: 0, y: 2), t: 0, among: [Point2(x: 0, y: 5)])

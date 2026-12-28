@@ -137,7 +137,7 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 | Khớp giờ | `t_video = a·t_watch + b`. Vỗ tay phải hợp với chuỗi cú, xem “Chọn giờ” bên dưới. Từ các cụm vỗ tay: trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
 | Khớp bằng chuỗi cú | thử độ lệch mỗi 0.05 s, đếm cặp gần nhau < 0.15 s, lấy đỉnh cao nhất; rồi lấy trung vị độ lệch của các cặp. Mỗi bên cần ≥ 20 cú, và phải có ≥ 20 cặp trùng. **Rõ** khi `nhất − nhì ≥ 1.5·√nhì`; `nhì` là số cặp nhiều nhất ở độ lệch cách chỗ nhất trên 0.5 s | mô phỏng 150 buổi toàn nhiễu: `(nhất − nhì)/√nhì` cao nhất 1.03 |
 | Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện đòi ≥ 8 điểm, ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét), và `rms_m` ≤ 0.7 |
-| Bám người (chỉ app làm) | Kalman vận tốc không đổi (4 trạng thái) cho người chơi và cho từng người khác; ghép mỗi người với khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m (`Δt` tối đa 1 s); quá 1 s không thấy thì mất dấu; người khác được nhớ thêm 3 s | nhiễu đo 0.15 m, gia tốc 3 m/s²; phân vân 0.3 |
+| Bám người (chỉ app làm) | Kalman vận tốc không đổi (4 trạng thái) cho người chơi và cho từng người khác; ghép mỗi người với khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m (`Δt` tối đa 1 s); quá 1 s không thấy thì mất dấu; người khác được nhớ thêm 3 s | nhiễu đo 0.15 m, gia tốc 3 m/s²; phân vân 0.3, sau khi đứt quãng 0.7 |
 | Làm mượt | cùng Kalman ấy, chạy xuôi rồi ngược (Rauch–Tung–Striebel) | như trên |
 | Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between`; ở nửa sân xa (`x > 11.885`): trống |
 | Khung hình cần xem | mức 1: 2 khung/giây suốt buổi; mức 2: 30 khung/giây trong ±0.5 s quanh cú; mức 3: 10 khung/giây trong 1 s khi mất dấu | |
@@ -156,14 +156,22 @@ Chi tiết để hai bên ra cùng số:
   - Chuỗi cú không rõ (máy bắn bóng, sân bên ồn): nhận vỗ tay khi biết giờ Unix hoặc có ≥ 2 cặp, và số cú trùng ở độ lệch ấy không thua rõ chỗ nhiều nhất (cùng công thức 1.5·√).
   - Còn lại: ba cặp vỗ tay `ok` ở đúng giờ Unix thì nhận, vì micro có thể không nghe được cú nào; không thì `failed`, người chơi khớp bằng tay.
 - Kalman: tốc độ đầu là 0, độ lệch chuẩn 3 m/s; nhiễu là gia tốc không đổi trong mỗi bước. Đứt quãng trên 1 s thì bắt đầu đường mới, và không có tốc độ ở trong quãng đứt.
+- Khung người chạm mép vùng tìm mà mép ấy nằm trong hình (cách ≤ 2% bề rộng, bề cao của vùng) là khung bị cắt: không dùng để đo chỗ đứng. Người ấy được tìm lại một lần trong vùng quanh họ.
 - Mất dấu người:
   - Bộ bám đứng yên ở trạng thái mất dấu tới khi được gọi `reset`.
   - Trong 20 s, app bám lại khi mọi người từng thấy ở nửa sân ấy đều có trong hình và chỉ một người lạ đủ gần. Hai người lạ đủ gần thì hỏi. Thiếu người thì chờ: người duy nhất trong hình có thể là người kia.
   - Quá 20 s mà có người cùng nửa sân, hoặc quá 60 s mà có người trên sân: hỏi.
+  - Có người khác cách người được đoán dưới 1.5 m thì chưa hỏi: một câu trả lời sẽ hợp với cả hai.
   - “Từng thấy” là số người nhiều nhất thấy cùng lúc ở nửa sân ấy trong 300 s. Đang bám thì 10 s một lần app tìm trên cả khung hình để biết còn ai.
+  - Người mới chỉ được đếm khi thấy lại sau ≥ 0.2 s và cách mọi người khác ≥ 1.5 m: một khung hình có thể ra hai khung cho một người. Trong lúc chờ thấy lại, app coi như có người ấy; quá 1 s không thấy lại mà người đeo vẫn trong hình thì thôi, trừ khi người ấy đã thấy ≥ 0.2 s và đã lẫn (mục dưới).
+  - Mới chắc có một người thì hai khung cùng đủ gần chưa phải lý do để hỏi: chờ.
+  - Người chắc chắn không phải người đeo: thấy cùng một khung hình với người đeo, hoặc hiện ra ngoài bán kính của người đeo.
+  - Người khác được nhận lại mà độ lệch quá 0.3 trong lúc người đeo vắng thì không còn chắc là người khác.
 - Lẫn người:
   - Phân vân khi đổi khung giữa hai người mà tổng độ lệch chỉ tăng dưới 0.3; độ lệch của một người là (khoảng cách tới dự đoán / bán kính)².
-  - Đang bám mà phân vân: từ đó vị trí để trống. Khi hai người đã cách nhau ≥ 1.5 m thì hỏi, và bám người đang theo như một phỏng đoán.
+  - Đang bám mà phân vân: vị trí để trống và bộ bám đứng yên, chờ khung sau. Khung sau thấy đủ số người ở gần và đổi khung làm tổng độ lệch tăng ≥ 0.7 thì bám tiếp, không hỏi.
+  - Quá 1 s vẫn phân vân là lẫn. Khi thấy đủ người ở nửa sân ấy (hoặc đã quá 3 s) và họ cách nhau ≥ 1.5 m thì hỏi, rồi bám người đang theo như một phỏng đoán.
+  - Mới chắc có một người thì phân vân được ghi nhớ. Người thứ hai hoá ra có thật thì bỏ vị trí từ lúc phân vân và hỏi.
   - Đoạn chờ trả lời mà không có cú nào thì không hỏi.
   - “Đây không phải tôi” ở một thời điểm: bỏ mọi vị trí từ đó, hỏi lại ở đó, giữ các câu trả lời khác.
   - Chỉ câu hỏi đầu tiên của buổi làm phân tích dừng lại. Các chỗ sau, app bám theo người nó đoán nhưng chưa ghi vào `positions.json`, rồi hỏi gộp một lượt khi xong.

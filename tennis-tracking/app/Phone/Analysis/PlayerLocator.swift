@@ -41,6 +41,7 @@ final class PlayerLocator {
     /// Following someone the player has not confirmed: seen in the video, but written as unknown.
     private var isGuessing = false
     private var company: WearerPolicy.Company
+    private var mixedUpAt: Double?
     private var readFrames: Int
     private var unreadableFrames: Int
     private var failuresInARow = 0
@@ -204,10 +205,18 @@ final class PlayerLocator {
             }
         }
 
-        if !tracker.isLost, let lastBox, now - lastFullScan < WearerPolicy.lookAroundSeconds {
-            for area in PersonDetector.around(lastBox, in: size) {
+        /// The wearer among them. One frame may take several looks.
+        func wearer(among people: [(box: CGRect, point: Point2)]) -> Point2? {
+            let point = tracker.update(t: now, candidates: people.map(\.point))
+            if tracker.isMixedUp { company.doubt(at: now) }
+            return point
+        }
+
+        if !tracker.isLost, let lastBox,
+           now - lastFullScan < (company.needsLook(at: now) ? WearerPolicy.confirmSeconds : WearerPolicy.lookAroundSeconds) {
+            for area in PersonBoxes.around(lastBox, in: size) {
                 let near = try people([area])
-                if let point = tracker.update(t: now, candidates: near.map(\.point)) { return follow(near, point, now) }
+                if let point = wearer(among: near) { return follow(near, point, now) }
             }
         }
         if !tracker.isLost, lastBox != nil, now - lastFullScan < 0.1, now >= lastFullScan {
@@ -215,18 +224,20 @@ final class PlayerLocator {
             return
         }
         lastFullScan = now
-        let everyone = try people(PersonDetector.everywhere(size))
-        if let lastSeen { company.saw(everyone.map(\.point), onHalfOf: lastSeen.point, at: now) }
-        if let point = tracker.update(t: now, candidates: everyone.map(\.point)) { return follow(everyone, point, now) }
+        let everyone = try people(PersonBoxes.everywhere(size))
+        if let point = wearer(among: everyone) { return follow(everyone, point, now) }
+        if let lastSeen { company.saw(everyone.map(\.point), onHalfOf: lastSeen.point, at: now, isWearerThere: false) }
         records[now] = PositionRecord(tVideo: now, point: nil)
         guard tracker.isLost, !isAnswered(soonAfter: now, within: TennisConfig.trackLostSeconds) else { return }
         switch WearerPolicy.decide(lastSeen: lastSeen, absentSince: absentSince, now: now, people: everyone.map(\.point),
-                                    known: company.isMixedUp || tracker.isDoubtful ? [] : tracker.bystanders, company: company) {
+                                    known: company.isMixedUp || tracker.isDoubtful || company.possible == 1 ? [] : tracker.bystanders, company: company) {
         case .keepLooking: break
         case .ask:
             if isAnswered(soonAfter: now) { break }
             guard !bundle.work.wearer.isEmpty else { throw AskForWearer(time: now) }
-            guard let guess = WearerPolicy.guess(lastSeen: lastSeen?.point, people: everyone.map(\.point)) else { break }
+            // With somebody right beside the guess, an answer would fit both.
+            guard let guess = WearerPolicy.guess(lastSeen: lastSeen?.point, people: everyone.map(\.point)),
+                  everyone.allSatisfy({ $0.point == guess || $0.point.distance(to: guess) >= WearerPolicy.apart }) else { break }
             ask(at: now)
             pickUp(guess, among: everyone, now)
         case .resume(let point): pickUp(point, among: everyone, now)
@@ -242,7 +253,13 @@ final class PlayerLocator {
         dropIdleQuestions()
         unsure.append(SessionWork.UnsurePlace(tVideo: now, track: []))
         isGuessing = true
+        settle()
+    }
+
+    /// It is known again, or guessed, who is followed.
+    private func settle() {
         company.isMixedUp = false
+        mixedUpAt = nil
     }
 
     /// Places count only around strokes, so a stretch without one is not worth a question.
@@ -254,7 +271,7 @@ final class PlayerLocator {
     }
 
     private func pickUp(_ point: Point2, among people: [(box: CGRect, point: Point2)], _ now: Double) {
-        company.isMixedUp = false
+        settle()
         tracker.reset(to: point, t: now, among: people.map(\.point))
         follow(people, point, now)
     }
@@ -262,11 +279,21 @@ final class PlayerLocator {
     private func follow(_ people: [(box: CGRect, point: Point2)], _ point: Point2, _ now: Double) {
         lastBox = people.first { $0.point == point }?.box
         absentSince = nil
-        company.saw(people.map(\.point), onHalfOf: point, at: now)
-        if tracker.isDoubtful { company.isMixedUp = true }
+        let doubtful = company.suspicion?.mixedUpSince
+        company.saw(people.map(\.point), onHalfOf: point, at: now, isWearerThere: true)
+        if company.isMixedUp, let doubtful { forget(from: doubtful) }
+        if tracker.isDoubtful, !company.isMixedUp, company.count > 1 || company.suspicion != nil {
+            // The next frames tell who is who, or that nobody can.
+            records[now] = PositionRecord(tVideo: now, point: nil)
+            return
+        }
         if company.isMixedUp {
             // The question comes once the two have parted: on this frame the player could not tell them apart either.
-            guard !tracker.isDoubtful, tracker.clearance >= WearerPolicy.apart, !isAnswered(soonAfter: now) else {
+            // Somebody missing on this frame may still stand beside the one in sight.
+            let since = mixedUpAt ?? now
+            mixedUpAt = since
+            let isEverybodyThere = company.isComplete(people.map(\.point), onHalfOf: point) || now - since > TennisConfig.trackOthersSeconds
+            guard !tracker.isDoubtful, tracker.clearance >= WearerPolicy.apart, isEverybodyThere, !isAnswered(soonAfter: now) else {
                 records[now] = PositionRecord(tVideo: now, point: nil)
                 return
             }
@@ -277,12 +304,18 @@ final class PlayerLocator {
         if isGuessing { unsure[unsure.count - 1].track.append(PositionRecord(tVideo: now, point: point)) }
     }
 
+    /// Somebody else was there after all, so whoever was followed since then may not be the wearer.
+    private func forget(from time: Double) {
+        for seen in records.keys where seen >= time { records[seen] = PositionRecord(tVideo: seen, point: nil) }
+        if isGuessing { unsure[unsure.count - 1].track.removeAll { $0.tVideo >= time } }
+    }
+
     private func applyAnswers(until now: Double) {
         while let answer = answers.first, answer.tVideo <= now {
             answers.removeFirst()
             lastBox = nil
             isGuessing = false
-            company.isMixedUp = false
+            settle()
             tracker = PlayerTracker()
             if let position = answer.position {
                 tracker.reset(to: position, t: answer.tVideo)

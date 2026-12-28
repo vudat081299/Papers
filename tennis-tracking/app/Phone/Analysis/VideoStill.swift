@@ -17,6 +17,6 @@ struct VideoStill: @unchecked Sendable {
 
     func people() throws -> [CGRect] {
         let picture = CIImage(cgImage: image)
-        return try PersonDetector().detect(in: picture, regions: PersonDetector.everywhere(picture.extent.size))
+        return try PersonDetector().detect(in: picture, regions: PersonBoxes.everywhere(picture.extent.size))
     }
 }

@@ -368,6 +368,38 @@ final class PipelineTests: XCTestCase {
         XCTAssertTrue([44, 100, 150].allSatisfy { t in seen.contains { abs($0.tVideo - start - t) < 1 } })
     }
 
+    /// The tile that ends at 810 px cuts this player's feet off, and the whole picture does not always show them.
+    func testABoxCutOffByATileIsNobody() async throws {
+        let fixture = try await prepared()
+        let (repository, id, start) = (fixture.repository, fixture.id, SessionFixture.videoStart)
+        let whole = CGRect(x: 1300, y: 636, width: 90, height: 271)
+        let place = SessionFixture.camera().toCourt(Point2(x: whole.midX, y: whole.maxY))
+        FakeMedia.people = { t in t > 30 && t < 31.5 ? [] : [whole] }
+        FakeMedia.isFound = { t, _, region in region.minY == 270 || region.height < 540 || Int(t * 2) % 3 > 0 }
+        try await repository.updateWork(id) { $0.wearer = [.init(tVideo: start, position: place)] }
+        let state = try await AnalysisPipeline(repository: repository).run(id) { _, _ in }
+        XCTAssertEqual(state, .done)
+        let seen = try await repository.bundle(id).positions.filter(\.seen)
+        for record in seen { XCTAssertLessThan(record.point!.distance(to: place), 0.1) }
+        for (one, next) in zip(seen, seen.dropFirst()) { XCTAssertLessThan(next.tVideo - one.tVideo, 3) }
+    }
+
+    func testTwoBoxesForOnePersonNeedNoQuestion() async throws {
+        let fixture = try await prepared()
+        let (repository, id, start) = (fixture.repository, fixture.id, SessionFixture.videoStart)
+        // Now and then a second box a little further back; the player leaves the picture for three seconds.
+        let shadow = Point2(x: 1.3, y: 0.4)
+        FakeMedia.people = { t in
+            let own = Self.wearer(t)
+            if t > 30 && t < 33 { return [] }
+            return Int(t * 2) % 20 == 0 ? [self.box(own), self.box(Point2(x: own.x + shadow.x, y: own.y + shadow.y))] : [self.box(own)]
+        }
+        let state = try await AnalysisPipeline(repository: repository).run(id) { _, _ in }
+        XCTAssertEqual(state, .done)
+        let seen = try await repository.bundle(id).positions.filter(\.seen)
+        for (one, next) in zip(seen, seen.dropFirst()) { XCTAssertLessThan(next.tVideo - one.tVideo, 5, "blank after \(one.tVideo - start) s") }
+    }
+
     func testTwoWhoCrossAreAskedAbout() async throws {
         let fixture = try await prepared()
         let (repository, id, start) = (fixture.repository, fixture.id, SessionFixture.videoStart)

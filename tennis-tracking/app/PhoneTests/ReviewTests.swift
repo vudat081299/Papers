@@ -188,7 +188,8 @@ final class ReviewTests: XCTestCase {
             WearerPolicy.decide(lastSeen: (0, last), absentSince: absent, now: now, people: people, known: known, company: .init(count: company))
         }
         XCTAssertEqual(decide(8, [near, far]), .resume(near))
-        XCTAssertEqual(decide(8, [near, last]), .ask)
+        XCTAssertEqual(decide(8, [near, last]), .keepLooking, "one of them may be a second box for the same person")
+        XCTAssertEqual(decide(8, [near, last], company: 2), .ask)
         XCTAssertEqual(decide(8, [near, last], known: [last], company: 2), .resume(near))
         XCTAssertEqual(decide(8, [near, far], company: 2), .keepLooking, "the other one may be the one in the picture")
         XCTAssertEqual(decide(8, [near, last], known: [last], company: 3), .keepLooking)
@@ -200,11 +201,30 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(decide(70, [outside]), .keepLooking)
 
         var company = WearerPolicy.Company()
-        company.saw([last, near, far, outside], onHalfOf: last, at: 100)
+        func saw(_ people: [Point2], _ now: Double, wearer: Bool = true) { company.saw(people, onHalfOf: last, at: now, isWearerThere: wearer) }
+        let partner = Point2(x: 3, y: 8)
+        saw([last, partner, far, outside], 100)
+        XCTAssertEqual([company.count, company.possible], [1, 2], "one picture is not enough, but enough to be careful")
+        saw([last, partner, far, outside], 100.5)
         XCTAssertEqual(company.count, 2)
-        company.saw([last], onHalfOf: last, at: 300)
+        saw([last], 300)
         XCTAssertEqual(company.count, 2)
-        company.saw([last], onHalfOf: last, at: 401)
+        saw([last], 401)
         XCTAssertEqual(company.count, 1)
+
+        saw([last, near], 410)
+        saw([last, near], 410.5)
+        XCTAssertEqual([company.count, company.possible], [1, 1], "two boxes this close may be one person")
+        saw([last], 412)
+        XCTAssertNil(company.suspicion)
+        saw([last, partner], 420)
+        saw([partner], 425, wearer: false)
+        XCTAssertEqual(company.possible, 2, "the wearer has left, not the partner")
+        saw([last], 426)
+        XCTAssertEqual(company.possible, 1)
+        saw([last, partner], 430)
+        company.doubt(at: 430)
+        saw([last, partner], 430.5)
+        XCTAssertTrue(company.isMixedUp)
     }
 }
