@@ -1,4 +1,4 @@
-"""So bq3_minute của một phiên phát trận 3754290 với kết quả EDA. python3 check_bq3.py r1 < bq3_focus_timeline.csv
+"""So bq3_minute và phút của từng bàn thắng, một phiên phát trận 3754290, với kết quả EDA và diễn biến thật (0–3 rồi 1–3). python3 check_bq3.py r1 < bq3_focus_timeline.csv
 
 File có 180 dòng (90 phút × hai đội); 164 dòng chấm được, 16 dòng là phút 1–4 mỗi hiệp, chưa đủ cửa sổ 5 phút.
 """
@@ -7,6 +7,7 @@ import sys
 
 from sink import connect
 
+GOALS = {36: [87], 22: [3, 48, 60]}  # dashboard/goals.csv: đội 36 Manchester City, 22 Leicester City
 rid = sys.argv[1]
 c, s = connect()
 got = {(r.period, r.minute): r for r in s.execute("select * from bq3_minute where replay_id=%s and match_id=3754290", (rid,))}
@@ -27,6 +28,9 @@ for r in csv.DictReader(sys.stdin):
     bad += not ok
     if sig:
         signals.append(f"{side} phút {r['minute_end']} {sig}")
+goals = {r.team_id: r.goal_minutes for r in s.execute("select team_id, goal_minutes from match_totals where replay_id=%s and match_id=3754290", (rid,))}
+right = goals == GOALS
 c.shutdown()
+print("Phút bàn thắng:", goals, "khớp" if right else f"TRƯỢT, phải là {GOALS}")
 print(f"BQ3 {rid}: file {total} dòng, chấm được {n}, khớp {n - bad}, lệch {bad}; {'; '.join(signals)}")
-sys.exit(1 if bad or not n else 0)
+sys.exit(1 if bad or not n or not right else 0)

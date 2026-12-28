@@ -1,0 +1,31 @@
+{
+  "html": [
+    "",
+    "  <p>Bayes đáng một bài riêng không phải vì bạn sẽ code nó, mà vì nó là <b>công cụ tư duy duy nhất giải thích được vì sao một mô hình “chính xác 99%” vẫn có thể vô dụng</b> — và đó chính là bài toán gian lận của bạn.</p>",
+    "",
+    "  <h2>Ví dụ sẽ đi thẳng vào luận văn của bạn</h2>",
+    "  <p><button class=\"ds-math\" data-math=\"bayes\">Bayes — chạy hết bằng số, 100.000 giao dịch</button></p>",
+    "  <p>Kết quả trong popup, tóm lại: một hệ thống bắt đúng 99% gian lận và chỉ báo nhầm 1% giao dịch sạch, khi chạy trên dữ liệu có 0,2% gian lận, sẽ cho ra <b>precision chỉ 16,6%</b>. Cứ 6 lần báo động thì 5 lần làm phiền khách hàng thật.</p>",
+    "  <p>Đây không phải mô hình tệ. Đây là hệ quả toán học của việc <b>lớp dương quá hiếm</b>. Không kỹ thuật nào xoá được nó — bạn chỉ có thể đánh đổi.</p>",
+    "",
+    "  <div data-viz=\"baserate\"></div>",
+    "",
+    "  <h2>Ba cách nói lại cùng một ý, chọn cách hợp với người nghe</h2>",
+    "  <table>",
+    "    <tr><th>Người nghe</th><th>Cách nói</th></tr>",
+    "    <tr><td>Hội đồng luận văn</td><td>“Ở base rate 0,2%, PR-AUC là chỉ số trung thực (mốc tham chiếu của nó bằng chính base rate), còn ROC-AUC dễ trông cao một cách đánh lừa; nên chúng tôi báo cáo PR-AUC. Precision cao rất khó đạt khi lớp dương hiếm, nhưng nó <b>không</b> bị chặn trên bởi tỉ lệ dương — một mô hình xếp hạng tốt vẫn có thể đạt precision cao.”</td></tr>",
+    "    <tr><td>Trưởng phòng vận hành</td><td>“Muốn bắt thêm 10 vụ gian lận, đội anh phải gọi thêm khoảng 300 cuộc xác minh. Anh chọn con số nào?”</td></tr>",
+    "    <tr><td>Chính bạn, lúc debug</td><td>“Precision thấp không có nghĩa model hỏng. Kiểm tra base rate trước khi đi sửa model.”</td></tr>",
+    "  </table>",
+    "",
+    "  <h2>Naive Bayes — mô hình, chứ không phải định lý</h2>",
+    "  <p>Có một mô hình tên là Naive Bayes dùng định lý này trực tiếp. “Naive” (ngây thơ) vì nó giả định <b>các feature độc lập với nhau khi đã biết lớp</b> (độc lập có điều kiện) — tức là trong nhóm “gian lận”, biết số tiền rồi thì loại cửa hàng không nói thêm gì. Giả định này gần như luôn sai trong thực tế (số tiền và loại cửa hàng vẫn liên quan nhau ngay cả trong cùng một lớp).</p>",
+    "  <p>Vậy sao vẫn dùng? Vì nó cực nhanh, cần rất ít dữ liệu, và bất ngờ hiệu quả cho phân loại văn bản (lọc spam). Với dữ liệu bảng của bạn, nó chỉ đáng dùng làm <b>baseline rẻ tiền</b> — có một baseline \"ngây thơ\" trong bảng so sánh của luận văn là điểm cộng.</p>",
+    "  <div class=\"ds-code\"><b>from</b> sklearn.naive_bayes <b>import</b> GaussianNB",
+    "nb = GaussianNB().fit(X_train, y_train)</div>",
+    "",
+    "  <h2>Tư duy Bayes ngoài công thức</h2>",
+    "  <p>Ý cốt lõi đáng mang theo: <b>bằng chứng mới không thay thế niềm tin cũ, nó cập nhật niềm tin cũ</b>. Nếu bạn tin trước rằng gian lận rất hiếm, thì một tín hiệu yếu không đủ để lật niềm tin đó; cần tín hiệu rất mạnh. Đó chính là lý do trong hệ thống thật, người ta không chặn ngay mà <b>xếp hàng theo điểm rủi ro</b> rồi để người xác minh những ca cao nhất.</p>",
+    ""
+  ]
+}

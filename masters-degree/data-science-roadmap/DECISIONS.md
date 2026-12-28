@@ -51,9 +51,8 @@ trang chính, không vẽ bản riêng.
 ## DS-004 · Nội dung chữ nạp từ file ngoài, HTML chỉ còn giao diện
 14/08/2026 · `data-science-roadmap.html`, `data/`
 
-Hướng dài hạn: nội dung chữ nằm ở file dưới `data/`, HTML chỉ dựng design và layout; câu hỏi đã tách ra
-`data/quiz.json`. Nội dung mới đặt ra ngoài ngay từ đầu, nhưng đừng tự khởi động việc tách nội dung bài
-học ("tách content để tương lai tính").
+Mọi nội dung chữ nằm ở file dưới `data/`; HTML chỉ dựng design và layout. File nào giữ gì, chữ nào
+được ở lại code: CLAUDE.md §2.
 
 ## DS-005 · Tên file tiếng Anh, nội dung vẫn tiếng Việt
 04/08/2026 · cả thư mục

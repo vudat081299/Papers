@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /* build-roadmap.mjs — SINH trang roadmap.html (bản học nhanh, style khác) từ NGUỒN SỰ THẬT.
  *
- * Vì sao trang này được SINH chứ không viết tay: CLAUDE.md §2 luật 3 — "không thêm file thứ
- * hai chứa nội dung bài học". roadmap.html là một VIEW phái sinh (như TOC.md): cấu trúc 84
- * bài / 11 chặng + payoff + tiêu chí đạt đọc thẳng từ data-science-roadmap.html, còn bản
+ * Vì sao trang này được SINH chứ không viết tay: CLAUDE.md §2 luật 3 — mỗi nội dung một nguồn. roadmap.html là một VIEW phái sinh (như TOC.md): cấu trúc 84
+ * bài / 11 chặng + payoff + tiêu chí đạt đọc thẳng từ data/, còn bản
  * TÓM TẮT tinh gọn của mỗi bài nằm trong tools/roadmap-summaries.json (dữ liệu, sinh bằng
  * workflow tóm tắt). Nội dung đầy đủ vẫn CHỈ ở trang chính; mỗi node trỏ ngược `#/id`.
  *
@@ -57,7 +56,7 @@ function vizJs() {
   if (i < 0 || j < 0) throw new Error('build-roadmap: không tìm thấy mục 6 (khối tương tác) trong HTML nguồn');
   let src = RAW.slice(i, RAW.lastIndexOf('/* ===', j));
   for (const name of VIZ_SKIP) {
-    const p = src.indexOf(`VIZ.${name} = el => {`);
+    const p = src.search(new RegExp(`^VIZ\\.${name} = `, 'm'));
     if (p < 0) continue;
     const end = src.indexOf('\n};', p);
     src = src.slice(0, p) + src.slice(end + 3);
@@ -124,12 +123,20 @@ function quizJs() {
   return RAW.slice(i, j).trimEnd();
 }
 
-/* Bài nào có khối nào — đọc thẳng từ các <template data-node>. */
+/* `fill()` nguyên văn từ trang chính: hình và carousel đều gọi nó. */
+function fillJs() {
+  const m = /^function fill\(s, v\) .*$/m.exec(RAW);
+  if (!m) throw new Error('build-roadmap: không tìm thấy fill() trong HTML nguồn');
+  return m[0];
+}
+
+/* Dữ liệu nhúng thẳng vào <script>: `</` trong chữ sẽ đóng thẻ sớm, nên viết `<\/`. */
+const inScript = o => JSON.stringify(o).replace(/<\//g, '<\\/');
+
+/* Bài nào có khối nào — đọc từ thân bài. */
 function vizOfLesson() {
   const map = {};
-  for (const part of RAW.split('<template data-node="').slice(1)) {
-    const id = part.slice(0, part.indexOf('"'));
-    const body = part.slice(0, part.indexOf('</template>'));
+  for (const { key: id, body } of P.tplBy('node')) {
     /* Khớp data-viz ở BẤT KỲ vị trí nào trong thẻ mở, không đòi nó đứng ngay sau
        "div": mount viết kèm class vẫn phải được nhận. Bản trước đòi "div data-viz="
        nên một mount viết khác đi bị bỏ IM LẶNG — roadmap mất khối mà không báo gì. */
@@ -147,8 +154,13 @@ const VIZOF = vizOfLesson();
   const defined = [...vizJs().matchAll(/^VIZ\.([a-z0-9]+) = /gm)].map(m => m[1]);
   const mounted = new Set(Object.values(VIZOF).flat());
   const orphan = defined.filter(n => !mounted.has(n));
+  const noText = [...mounted].filter(n => !P.FIGURES[n]);
+  if (noText.length) throw new Error(`build-roadmap: data/figures.json thiếu lời của hình ${noText.join(', ')}`);
   if (orphan.length) console.warn(`build-roadmap: ⚠ ${orphan.length} khối không bài nào mount — ${orphan.join(', ')}`);
 }
+
+/* Lời của đúng những hình trang này vẽ. Nhúng, không fetch: roadmap.html tự chứa. */
+const FIG_TEXT = Object.fromEntries([...new Set(Object.values(VIZOF).flat())].map(n => [n, P.FIGURES[n]]));
 
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -425,6 +437,9 @@ ${SCRIPT()}
 
 /* ==== khối tương tác — TRÍCH nguyên văn từ data-science-roadmap.html lúc build.
    Đừng sửa ở đây: sửa ở trang chính rồi chạy lại node tools/build-roadmap.mjs. ==== */
+${fillJs()}
+const FIGURES = ${inScript(FIG_TEXT)};
+const QUIZ_TEXT = ${inScript(P.UI.quiz)};
 ${vizJs()}
 
 /* ==== carousel trắc nghiệm — cũng TRÍCH nguyên văn (module DSQuiz tự chứa). ==== */
@@ -964,7 +979,7 @@ function openQuiz(){
     /* Mount vào một div CON (không mount thẳng vào #quizModalBody): DSQuiz.mount gắn
        class .ds-quiz lên chính phần tử nhận, nên mount thẳng thì .ds-quiz nằm trên
        #quizModalBody và rule bỏ-khung "#quizModalBody .ds-quiz" (hậu duệ) không trúng. */
-    if(qs&&qs.length)DSQuiz.mount(b.firstElementChild,qs);
+    if(qs&&qs.length)DSQuiz.mount(b.firstElementChild,qs,QUIZ_TEXT);
     else b.innerHTML='<p class="rm-quizerr">Không nạp được data/quiz.json.</p>';
   });
 }

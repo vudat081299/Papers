@@ -7,10 +7,6 @@
 - Đồ án có một trang, `sports-monitoring-build.html` (DMV-006, DMV-007): trang học, bốn câu hỏi trên 26 mùa
   Premier League. Đoạn văn riêng và sơ đồ ở HTML; phần lặp cùng một khuôn (các bước, bốn câu hỏi, bảng, thuật ngữ) ở
   `data/sports-monitoring-build.json`. Đáp án tham chiếu: `starter/`.
-- `project/premier-league-tracker/`: bản chép repo của nhóm, không sửa ở đây. `CLAUDE.md`, `AGENTS.md` trong đó là luật của
-  repo nhóm, không áp ở đây.
-- `project/data-handoff/`: phần data giao cho BE ở môn làm theo nhóm, theo khuôn `02-data-layer` của tài liệu nhóm;
-  số và luật lấy từ `starter/`. Trang đồ án không nhắc tới nó.
 - `sports-monitoring-project.html` chỉ chuyển địa chỉ cũ sang trang đồ án. Đừng thêm nội dung vào đó, đừng link tới nó.
 - Chỉ nạp font Google. Không build. Trang môn, trang thi thử, trang đồ án mỗi trang có một mục ở trang chủ; hero trang môn
   có nút sang trang đồ án.
@@ -184,6 +180,6 @@ Từ dùng trong ba mục dưới:
 - Link sang trang môn dùng id bài (`b1`, `b2-2`, `b3`…) hoặc id mục (`b1-quy-trinh`, `b3-nifi`). Đổi id bên trang môn
   thì sửa `lessons` trong JSON và link trong HTML.
 - "Chưa ai làm" thì viết "chúng tôi không tìm thấy", không khẳng định là không có.
-- Câu hỏi chờ nhóm nằm ở ba chỗ: `#hoi-nhom`, `HANDOFF.md`, `starter/docs/scope.md` (O-01, O-02). Có câu trả lời thì sửa cả ba.
+- Câu hỏi cho nhóm nằm ở hai chỗ: `#hoi-nhom`, `starter/docs/scope.md` (O-01, O-02). Sửa một thì sửa cả hai.
 - Không ghi tên chủ trang, thành viên nhóm hay giảng viên; tên tác giả bài báo thì được.
 - Ngày kiểm link ở trường `checked` của JSON.

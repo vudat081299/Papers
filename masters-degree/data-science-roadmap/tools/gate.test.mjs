@@ -20,7 +20,7 @@
    gate.mjs trên đó. Không bao giờ chạm vào file thật.
    ========================================================================== */
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, mkdtempSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, mkdtempSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -40,8 +40,9 @@ mkdirSync(DS, { recursive: true });
    Ba file phiên (HANDOFF / HISTORY / DECISIONS) có mặt đủ để G-HANDOFF và session.mjs
    chạy trên đúng hình dạng thật của thư mục. */
 const COPIES = ['data-science-roadmap.html', 'roadmap.html', 'TOC.md', 'docs/gates.md', 'HANDOFF.md',
-  'HISTORY.md', 'DECISIONS.md', 'LEARNING-LOG.md', 'data/quiz.json'];
-for (const d of ['data', 'docs']) mkdirSync(join(DS, d), { recursive: true });
+  'HISTORY.md', 'DECISIONS.md', 'LEARNING-LOG.md',
+  ...readdirSync(join(REAL, 'data'), { recursive: true }).filter(f => f.endsWith('.json')).map(f => `data/${f}`)];
+for (const d of ['data/lessons', 'docs']) mkdirSync(join(DS, d), { recursive: true });
 /* LEARNING-LOG.md là sổ riêng ở máy (.gitignore), thường không có: để learn.mjs dựng sổ trống trong sân tạm. */
 for (const f of COPIES) if (f !== 'LEARNING-LOG.md' || existsSync(join(REAL, f))) cpSync(join(REAL, f), join(DS, f));
 cpSync(join(REAL, 'tools'), join(DS, 'tools'), { recursive: true });
@@ -65,18 +66,18 @@ let GIT_OK = true;
 try { execFileSync('git', ['-C', TMP, 'init', '-q'], { stdio: 'ignore' }); } catch { GIT_OK = false; }
 
 /* Nền của chiều IM phải là một trang TỰ NHẤT QUÁN, không phải "bản đang có trong
-   working tree". Nếu người chạy test vừa sửa HTML mà chưa `--write` thì TOC.md thật
+   working tree". Nếu người chạy test vừa sửa bài mà chưa `--write` thì TOC.md thật
    đang cũ — và G-TOC-STALE sẽ kêu ở chiều IM, tức test báo đỏ vì một lý do không
    liên quan gì tới cổng. Sinh lại TOC.md trong sân tạm một lần, rồi lấy nền từ ĐÓ. */
 execFileSync(process.execPath, [join(DS, 'tools', 'gate.mjs'), '--write'],
   { cwd: DS, stdio: 'ignore' });
 
 const ORIG = Object.fromEntries(COPIES.map(f => [f, readFileSync(join(DS, f), 'utf8')]));
-const HTML0 = ORIG['data-science-roadmap.html'];
-const TOC0  = ORIG['TOC.md'];
 const GM0   = ORIG['docs/gates.md'];
 
 function reset() {
+  rmSync(join(DS, 'data'), { recursive: true, force: true });     // ca trước có thể đã thêm file
+  mkdirSync(join(DS, 'data', 'lessons'), { recursive: true });
   for (const f of COPIES) writeFileSync(join(DS, f), ORIG[f]);
 }
 
@@ -103,26 +104,23 @@ function once(s, from, to) {
   return s.slice(0, i) + to + s.slice(i + from.length);
 }
 
-/* Đổi chỗ hai bài LIỀN NHAU trong TREE, không đụng thứ tự <template>. */
-function swapTwoInTree(s) {
-  const at = s.indexOf('\nconst TREE = [');
-  const re = /^(\s*)\{ id:'[^']+'[^\n]*\},\n/gm;
-  re.lastIndex = at;
-  const a = re.exec(s); const b = re.exec(s);
-  if (!a || !b) throw new Error('test tự hỏng: không tìm được hai dòng bài trong TREE');
-  return s.slice(0, a.index) + b[0] + a[0] + s.slice(b.index + b[0].length);
+/* Sửa một file trong sân tạm. `fn` nhận nội dung GỐC; ném lỗi nếu nó không đổi gì, để một ca
+   không âm thầm thành ca rỗng khi nội dung thật đổi. */
+function editText(f, fn) {
+  const out = fn(ORIG[f]);
+  if (out === ORIG[f]) throw new Error(`test tự hỏng: không đổi được ${f}`);
+  writeFileSync(join(DS, f), out);
 }
+const editJson = (f, fn) => editText(f, s => { const j = JSON.parse(s); fn(j); return JSON.stringify(j, null, 2) + '\n'; });
+const editHtml = fn => editText('data-science-roadmap.html', fn);
+const editCourse = fn => editJson('data/course.json', fn);
+const editLesson = (id, fn) => editJson(`data/lessons/${id}.json`, j => { j.html = fn(j.html.join('\n')).split('\n'); });
 
 /* Bỏ mọi thứ "nhìn được" ra khỏi một bài, để G-VIZ có cái mà báo. */
-function stripVisuals(s, id) {
-  const from = s.indexOf(`<template data-node="${id}"`);
-  const to = s.indexOf('</template>', from);
-  const body = s.slice(from, to)
-    .replace(/<table/g, '<x-tbl').replace(/ds-code/g, 'x-code')
-    .replace(/ds-viz/g, 'x-viz').replace(/data-viz=/g, 'x-viz=')
-    .replace(/<div id="plan/g, '<div id="x-plan');
-  return s.slice(0, from) + body + s.slice(to);
-}
+const stripVisuals = body => body
+  .replace(/<table/g, '<x-tbl').replace(/ds-code/g, 'x-code')
+  .replace(/ds-viz/g, 'x-viz').replace(/data-viz=/g, 'x-viz=')
+  .replace(/<div id="plan/g, '<div id="x-plan');
 
 /* Một đoạn văn đúng kiểu "bảng bị viết thành câu" — mật độ chữ số cao, nhiều
    cụm số ngăn bằng phẩy. Đây chính là dạng lỗi mà C8 trong tài liệu mô tả. */
@@ -133,64 +131,70 @@ const DUMPY = '<p>Số giờ mỗi ngày: 1 là 5,8, 2 là 5,3, 3 là 5,9, 4 là
 
 /* --- các ca test --------------------------------------------------------- */
 const CASES = [
-  ['G-ORDER', 'đổi chỗ hai data-node để lệch thứ tự TREE', h => {
-    const i = h.indexOf('<template data-node="s-intro"');
-    const j = h.indexOf('<template data-node="s-pipeline"');
-    return h.slice(0, i) + h.slice(i, j).replace('data-node="s-intro"', 'data-node="s-pipeline"')
-         + h.slice(j).replace('data-node="s-pipeline"', 'data-node="s-intro"');
-  }],
-  ['G-NODE', 'khai một data-node hai lần', h =>
-    once(h, '<template data-node="m-bayes"', '<template data-node="m-bayes" data-dup="1"></template><template data-node="m-bayes"')],
-  ['G-REF', 'trỏ data-math tới khoá không tồn tại', h =>
-    once(h, 'data-math="bayes"', 'data-math="khong-he-ton-tai"')],
-  ['G-ORPHAN', 'thêm popup không bài nào mở', h =>
-    once(h, '<template data-mathdef=', '<template data-mathdef="mo-coi-test" data-title="Mồ côi"><p>x</p></template>\n<template data-mathdef=')],
-  ['G-PAYOFF', 'xoá PAYOFF của một bài', h =>
-    once(h, "'m-bayes':    ['Lý do một mô hình", "'m-bayes-da-doi-ten':    ['Lý do một mô hình")],
-  ['G-NO-DETAILS', 'dùng <details> cho kiến thức', h =>
-    once(h, '<template data-node="m-bayes">', '<template data-node="m-bayes"><details><summary>x</summary><p>y</p></details>')],
-  ['G-FWD', 'tiêu chí đạt đòi PR-AUC trước bài dạy nó', h =>
-    once(h, 'const ACCEPT = {', "const ACCEPT = {\n  'm-vector':[{k:'result', v:'in ra PR-AUC của validation'}],")],
-  ['G-PLAN', 'DELIV_MIN đòi nhiều phút hơn bài có', h =>
-    once(h, "'th-topic':40", "'th-topic':400")],
-  ['G-LAYER', 'tiêu đề tự khai là không cần thiết', h =>
-    once(h, '<template data-node="m-bayes">', '<template data-node="m-bayes"><h2>Thứ bạn có thể bỏ qua</h2>')],
-  ['G-DUMP', 'đoạn văn đọc lại cả một bảng số', h =>
-    once(h, '<template data-node="m-bayes">', '<template data-node="m-bayes">' + DUMPY)],
-  ['G-MEASURE', 'thêm max-width cứng', h =>
-    once(h, '</style>', '.ds-test-mep-thu-ba { max-width: 500px; }\n</style>')],
+  ['G-DATA', 'một file bài không phải JSON hợp lệ', () =>
+    editText('data/lessons/m-bayes.json', s => s.replace('[', '[,'))],
+  ['G-DATA', 'thiếu data/asides.json', () => rmSync(join(DS, 'data/asides.json'))],
+  ['G-DATA', '`html` là một chuỗi, không phải mảng dòng', () =>
+    editJson('data/lessons/m-bayes.json', j => { j.html = j.html.join('\n'); })],
+  ['G-DATA', 'thiếu data/figures.json', () => rmSync(join(DS, 'data/figures.json'))],
+  ['G-DATA', 'hình trong code thiếu mục ở figures.json', () => editJson('data/figures.json', j => { delete j.clock; })],
+  ['G-DATA', 'figures.json có mục mà code không có hình', () => editJson('data/figures.json', j => { j.khongco = { label: 'x' }; })],
+  ['G-DATA', 'hình dùng khoá mà figures.json thiếu', () => editJson('data/figures.json', j => { delete j.clock.label; })],
+  ['G-DATA', 'figures.json có khoá mà hình không dùng', () => editJson('data/figures.json', j => { j.clock.thua = 'x'; })],
+  ['G-DATA', 'code dùng khoá mà ui.json thiếu', () => editJson('data/ui.json', j => { delete j.home.title; })],
+  ['G-DATA', 'ui.json có khoá mà không chỗ nào dùng', () => editJson('data/ui.json', j => { j.home.thua = 'x'; })],
+  ['G-NODE', 'bài có trong TREE mà thiếu file', () => rmSync(join(DS, 'data/lessons/m-bayes.json'))],
+  ['G-NODE', 'có file bài mà TREE không có', () =>
+    writeFileSync(join(DS, 'data/lessons/khong-co-trong-tree.json'), ORIG['data/lessons/m-bayes.json'])],
+  ['G-NODE', 'khai một popup hai lần', () =>
+    editText('data/popups.json', s => once(s, '{\n', '{\n  "bayes": { "title": "Trùng", "html": ["<p>x</p>"] },\n'))],
+  ['G-REF', 'trỏ data-math tới khoá không tồn tại', () =>
+    editLesson('s-intro', b => once(b, 'data-math="bayes"', 'data-math="khong-he-ton-tai"'))],
+  ['G-ORPHAN', 'thêm popup không bài nào mở', () =>
+    editJson('data/popups.json', j => { j['mo-coi-test'] = { title: 'Mồ côi', html: ['<p>x</p>'] }; })],
+  ['G-PAYOFF', 'xoá PAYOFF của một bài', () => editCourse(c => { delete c.PAYOFF['m-bayes']; })],
+  ['G-NO-DETAILS', 'dùng <details> cho kiến thức', () =>
+    editLesson('m-bayes', b => '<details><summary>x</summary><p>y</p></details>' + b)],
+  ['G-FWD', 'tiêu chí đạt đòi PR-AUC trước bài dạy nó', () =>
+    editCourse(c => { c.ACCEPT['m-vector'] = [{ k: 'result', v: 'in ra PR-AUC của validation' }]; })],
+  ['G-PLAN', 'DELIV_MIN đòi nhiều phút hơn bài có', () => editCourse(c => { c.DELIV_MIN['th-topic'] = 400; })],
+  ['G-PLAN', 'hai id trùng trong cùng một bài', () =>
+    editLesson('m-bayes', b => '<p id="trung">x</p><p id="trung">y</p>' + b)],
+  ['G-LAYER', 'tiêu đề tự khai là không cần thiết', () =>
+    editLesson('m-bayes', b => '<h2>Thứ bạn có thể bỏ qua</h2>' + b)],
+  ['G-DUMP', 'đoạn văn đọc lại cả một bảng số', () => editLesson('m-bayes', b => DUMPY + b)],
+  ['G-MEASURE', 'thêm max-width cứng', () => editHtml(h =>
+    once(h, '</style>', '.ds-test-mep-thu-ba { max-width: 500px; }\n</style>'))],
   /* Ba dòng, không phải một: dòng đầu là thứ PHẢI nổ, hai dòng sau là hai ngoại lệ mà
      §0.6 cho phép — nhích quang học ≤5px, và padding (hình dạng component, không phải
      nhịp trang). Nếu cổng bắt luôn hai dòng kia thì ca "im" ở dưới sẽ không đủ để lộ ra,
      vì ở đó không có margin px trần nào cả. */
-  ['G-SPACING', 'margin dọc viết px trần trong <style>', h =>
+  ['G-SPACING', 'margin dọc viết px trần trong <style>', () => editHtml(h =>
     once(h, '</style>', '.ds-test-nhip { margin-bottom: 17px; }\n'
       + '.ds-test-nhich { margin-top: 3px; }\n'
-      + '.ds-test-pad { padding: 12px 16px; margin: 0 12px; }\n</style>')],
-  ['G-VIZ', 'bài không còn gì để nhìn', h => stripVisuals(h, 'm-bayes')],
+      + '.ds-test-pad { padding: 12px 16px; margin: 0 12px; }\n</style>'))],
+  ['G-VIZ', 'bài không còn gì để nhìn', () => editLesson('m-bayes', stripVisuals)],
   /* Dựng lại đúng hình dạng câu đã có thật trên trang trước 2026-08-09 ("cột thiếu
      > 60% và không mang thông tin → bỏ cột"): ngưỡng % + mũi tên mệnh lệnh, không có
      từ nào hạ giọng. Ca "im" ở dưới đồng thời chứng minh cổng KHÔNG bắt những câu có
      nhãn điểm khởi đầu — đó mới là thứ giữ cho nó không thành tiếng ồn. */
-  ['G-ABS', 'ngưỡng % viết như quy luật, không gắn nhãn', h =>
-    once(h, '<template data-node="m-bayes">',
-      '<template data-node="m-bayes"><p>Cột nào thiếu &gt; 60% dữ liệu thì bỏ khỏi mô hình.</p>')],
-  ['G-TOC-STRUCT', 'đổi tên một bài trong TREE', h =>
-    once(h, "t:'Bayes & likelihood'", "t:'Bayes & likelihood (đổi tên)'")],
-  ['G-NEXT', 'đổi chỗ hai bài trong TREE', swapTwoInTree],
+  ['G-ABS', 'ngưỡng % viết như quy luật, không gắn nhãn', () =>
+    editLesson('m-bayes', b => '<p>Cột nào thiếu &gt; 60% dữ liệu thì bỏ khỏi mô hình.</p>' + b)],
+  ['G-TOC-STRUCT', 'đổi tên một bài trong TREE', () => editCourse(c => { c.TREE[0].kids[0].t += ' (đổi tên)'; })],
+  ['G-NEXT', 'đổi chỗ hai bài trong TREE', () => editCourse(c => { const k = c.TREE[0].kids; [k[0], k[1]] = [k[1], k[0]]; })],
+  ['G-ROADMAP-SUM', 'bài đã đổi sau khi tóm tắt', () => editLesson('m-bayes', b => b + '<p>Câu mới.</p>')],
   /* Ca này dựng lại ĐÚNG lỗi đã xảy ra 2026-08-04, không phải một lỗi cú pháp bất kỳ:
      một dấu backtick lọt vào comment HTML nằm TRONG template literal của renderHome().
      Dựng lại đúng hình dạng đó là cách duy nhất để biết cổng bắt được thứ nó sinh ra để
      bắt — một ca `let x = ;` cũng làm cổng nổ, nhưng không chứng minh được gì cả. */
-  ['G-SYNTAX', 'backtick trong comment HTML bên trong template literal', h =>
-    once(h, '<ol class="wb-steps ds-map">', '<!-- `wb-steps` -->\n      <ol class="wb-steps ds-map">')],
+  ['G-SYNTAX', 'backtick trong comment HTML bên trong template literal', () => editHtml(h =>
+    once(h, '<ol class="wb-steps ds-map">', '<!-- `wb-steps` -->\n      <ol class="wb-steps ds-map">'))],
 ];
 
-/* Các ca không sửa HTML mà sửa file khác. Mỗi ca tự dọn ở `after` nếu nó chạm vào
+/* Các ca trên quiz, tài liệu, sản phẩm và tools/. Mỗi ca tự dọn ở `after` nếu nó chạm vào
    thứ nằm NGOÀI những gì reset() phục hồi (ví dụ tools/). */
 const OTHER_CASES = [
-  /* Câu hỏi nằm ở data/quiz.json, không còn trong HTML — nên hai ca này sửa JSON.
-     Ghi đè khoá 's-how' bằng JSON.parse/stringify chứ không chèn text: không phụ
+  /* Ghi đè khoá 's-how' bằng JSON.parse/stringify chứ không chèn text: không phụ
      thuộc nội dung câu hỏi thật (sẽ đổi khi thêm bài) lẫn cách xuống dòng của file. */
   ['G-QUIZ', 'đáp án đúng (a) trỏ ra ngoài số lựa chọn', () => {
     writeQuiz({ 's-how': [{ q: 'x?', o: ['a', 'b'], a: 9, why: 'y' }] });
@@ -240,11 +244,7 @@ const OTHER_CASES = [
   ['G-QUIZ-TIE', 'distractor chênh đáp án đúng 1 ký tự', () => {
     writeQuiz({ 's-how': [{ q: 'x?', o: ['đáp án đúng dài hai mươi tám ký', 'distractor dài hai mươi bảy k'], a: 0, why: 'Phương án kia sai vì nó ngược chiều.' }] });
   }],
-  ['G-TOC-STALE', 'TOC.md còn số dòng cũ', () => {
-    // Dải dòng ĐẦU TIÊN trong bảng, tìm bằng khuôn chứ không bằng con số cụ thể —
-    // gõ số vào đây thì test tự hỏng mỗi lần trang dài ra vài dòng.
-    writeFileSync(join(DS, 'TOC.md'), TOC0.replace(/\| \d+–\d+ \|/, '| 1–2 |'));
-  }],
+  ['G-TOC-STALE', 'sửa một câu trong PAYOFF mà chưa sinh lại TOC.md', () => editCourse(c => { c.PAYOFF['m-bayes'][0] += ' Thêm một câu.'; })],
   ['G-DOC', 'docs/gates.md thiếu tên một cổng', () => {
     writeFileSync(join(DS, 'docs/gates.md'), GM0.replace(/G-ORPHAN/g, 'G-KHONG-CO-TEN-NAY'));
   }],
@@ -260,7 +260,7 @@ const OTHER_CASES = [
     writeFileSync(join(DS, 'roadmap.html'), ORIG['roadmap.html'] + '\n<!-- sửa tay -->\n');
   }],
   /* Chiều NỔ của G-ROADMAP-SUM: xoá vân tay nội dung của một bài. Đó là ca "chưa đóng dấu";
-     ca "bài đã đổi" thì mọi mutation HTML ở trên đã dựng ra rồi. tools/ nằm ngoài phạm vi
+     ca "bài đã đổi" nằm ở nhóm trên. tools/ nằm ngoài phạm vi
      reset() nên ca này tự trả file về. */
   ['G-ROADMAP-SUM', 'một bản tóm tắt chưa có vân tay nội dung', () => {
     const p = join(DS, 'tools', 'roadmap-summaries.json');
@@ -310,19 +310,10 @@ for (const g of ALL_GATES) {
 
 // --- chiều NỔ ------------------------------------------------------------
 console.log('\nchiều NỔ — mỗi cổng một vi phạm cố ý:\n');
-for (const [gate, what, mutate] of CASES) {
-  reset();
-  try {
-    writeFileSync(join(DS, 'data-science-roadmap.html'), mutate(HTML0));
-  } catch (e) { no(gate, `test tự hỏng: ${e.message}`); continue; }
-  const out = runGate();
-  if (out.includes(gate + ':')) ok(gate, what);
-  else no(gate, `KHÔNG kêu khi ${what}`);
-}
-for (const [gate, what, mutate, after] of OTHER_CASES) {
+for (const [gate, what, mutate, after] of [...CASES, ...OTHER_CASES]) {
   reset();
   if (gate === 'G-HANDOFF' && !GIT_OK) { console.log(`  · ${gate.padEnd(14)} bỏ qua — không gọi được git trong sân tạm`); continue; }
-  mutate();
+  try { mutate(); } catch (e) { no(gate, e.message); if (after) after(); continue; }
   const out = runGate();
   if (out.includes(gate + ':')) ok(gate, what);
   else no(gate, `KHÔNG kêu khi ${what}`);

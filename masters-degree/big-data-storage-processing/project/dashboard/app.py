@@ -16,8 +16,8 @@ C = ch.DARK if st.context.theme.type == "dark" else ch.LIGHT
 PLOT = {"displayModeBar": False, "scrollZoom": False}
 CREDIT = "Dữ liệu: StatsBomb Open Data. Mọi số trước trận chỉ dùng các trận đã đá trước ngày đấu."
 # số lần đúng trên 10 lần báo, theo mức: results/eda/bq_levels.csv, cột hit và hit_control, cả mùa
-TRUST = {"BQ1": ["", "Báo mức này thì gần 6 trên 10 lần đúng, nên chỉ nghiêng.", "Báo mức này thì khoảng 6 trên 10 lần đúng; không báo thì 5."],
-         "BQ4": ["", "Báo mức này thì hơn 5 trên 10 lần đúng; không báo thì 4.", "Báo mức này thì gần 6 trên 10 lần đúng; không báo thì 4."]}
+TRUST = {"BQ1": ["", "Báo mức này thì gần 6 trên 10 lần đúng, nên chỉ nghiêng.", "Báo mức này thì khoảng 6 trên 10 lần đúng; đem cùng lời khuyên cho đội khác thì 5."],
+         "BQ4": ["", "Báo mức này thì hơn 5 trên 10 lần đúng; đem cùng lời khuyên cho đội khác thì 4.", "Báo mức này thì gần 6 trên 10 lần đúng; đem cùng lời khuyên cho đội khác thì 4."]}
 
 
 @st.cache_resource
@@ -174,7 +174,7 @@ def before():
         st.caption("Số cú sút được thêm trên 100 lần ép. 0: ép cũng như không ép")
         plot(ch.press(C, p[p.scope == "bon_giai"].sort_values("zone")), "press")
     with right:
-        st.write("Đẩy đội hình lên ép khi bóng còn trong 18 m trước khung thành họ. Ra xa hơn 26 m thì giữ cự ly: chưa thấy ép có lợi.")
+        st.write("Đẩy đội hình lên ép khi bóng còn trong 18 m trước khung thành họ. Ra xa hơn 26 m thì chưa kết luận được: hai tập trận cho kết quả trái nhau.")
         st.write("Đây là luật chung rút từ 1,517 trận. Không đủ số để nói riêng cho một đối thủ, và chưa tính cái giá về thể lực.")
     st.caption(CREDIT)
 
@@ -211,7 +211,7 @@ def during():
                 st.success(f"**Phút {now}: giữ nguyên.** Không bên nào lấn sân hơn hẳn mức thường của hai đội này.", icon=":material/check_circle:")
             st.plotly_chart(ch.tilt(C, d, now, f.home, f.away, g), width="stretch", config=PLOT, theme=None, key="tilt")
             st.caption("Cột: 5 phút qua. Đường liền: 15 phút qua. Cao hay thấp là số đường chuyền ở 35 m cuối sân, so với mức thường của chính hai đội này."
-                       + (" Vạch chấm: bàn thắng, tỷ số nhà–khách; đậm là bàn của " + f.away + "." if g is not None and len(g) else ""))
+                       + (" Vạch chấm: bàn thắng, tỷ số nhà–khách; đậm là bàn của " + f.away + "." if len(g) else ""))
         e = S.live_plays(s, now)
         if e is None:
             st.caption("Bản lưu chỉ giữ từng đường chuyền của lúc báo đỏ: kéo tới phút 81." if S.name == "csv" else "Trận đã đá không giữ từng đường chuyền theo phút.")

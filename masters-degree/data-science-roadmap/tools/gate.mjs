@@ -2,14 +2,14 @@
 /* ============================================================================
    gate.mjs — cổng kiểm chất lượng cho data-science-roadmap.html
 
-   Vì sao có file này: trang là MỘT file HTML ~12k dòng. Không ai (người hay AI) đọc
-   hết được nó mỗi lần sửa một bài, nên mọi tính chất "toàn cục" — mục lục còn khớp
+   Vì sao có file này: trang có 84 bài. Không ai (người hay AI) đọc
+   hết được chúng mỗi lần sửa một bài, nên mọi tính chất "toàn cục" — mục lục còn khớp
    không, bài này có bị dạy sau thứ nó cần không, nhánh phụ có lọt lên mạch chính
    không — đều là thứ trôi đi trong im lặng. File này biến chúng thành lỗi to tiếng.
 
    Nguyên tắc kiến trúc (đọc kỹ trước khi thêm gate):
-     · HTML là NGUỒN SỰ THẬT DUY NHẤT. Script này chỉ ĐỌC nó.
-     · TOC.md là SẢN PHẨM SINH RA từ HTML — không bao giờ sửa tay, không bao giờ
+     · HTML (khung) và data/ (chữ) là NGUỒN. Script này chỉ ĐỌC chúng.
+     · TOC.md là SẢN PHẨM SINH RA từ data/ — không bao giờ sửa tay, không bao giờ
        được coi là nguồn sự thật. Gate sinh lại rồi so; lệch là lỗi.
      · HTML không được phụ thuộc ngược lại vào tools/ hay docs/. Bỏ cả thư mục
        tools/ đi thì trang vẫn chạy y nguyên.
@@ -18,14 +18,14 @@
    Dùng:
      node tools/gate.mjs              kiểm tất cả, thoát 1 nếu có lỗi cứng
      node tools/gate.mjs --write      sinh lại TOC.md rồi kiểm
-     node tools/gate.mjs --show <id>  in đúng một bài ra stdout (kèm số dòng)
-     node tools/gate.mjs --where <id> in dải dòng của một bài, để sed/Read đúng chỗ
+     node tools/gate.mjs --show <id>  in đúng một bài ra stdout (kèm số dòng trong file của nó)
+     node tools/gate.mjs --where <id> in file và dải dòng của một bài, để mở đúng chỗ
      node tools/gate.mjs --advice     in cả phần khuyến nghị (không chặn commit)
      node tools/gate.mjs --gates      in danh sách cổng đang chạy
      node tools/gate.mjs --ci         tools/check.sh dùng (trước commit): nghiêm hơn một bậc
 
    Các file đi kèm:
-     read-html.mjs   luật đọc dữ liệu ra khỏi HTML (dùng chung)
+     read-html.mjs   luật đọc trang và data/ (dùng chung)
      plan.mjs        luật kiểm lịch học — cổng G-PLAN, cũng là bản node của
                      auditPlan(). Chạy riêng được: node tools/audit.mjs
      learn.mjs       luật đọc LEARNING-LOG.md — cổng G-LEARN. Chạy riêng được:
@@ -37,7 +37,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { readPage } from './read-html.mjs';
+import { readPage, textKeys } from './read-html.mjs';
 import { checkPlan } from './plan.mjs';
 import { checkLearn } from './learn.mjs';
 
@@ -52,13 +52,17 @@ const has = f => argv.includes(f);
 const arg = f => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
 
 /* ---------------------------------------------------------------------------
-   1. Đọc dữ liệu ra khỏi HTML
+   1. Đọc trang và data/ — luật đọc ở tools/read-html.mjs
 
-   Luật đọc file nằm ở tools/read-html.mjs, dùng chung với plan.mjs. Trước đây
-   mỗi công cụ tự đọc, tức có hai bản luật đọc cùng một file — và hai bản thì sẽ
-   lệch nhau. Giờ chỉ còn một bản.
+   Một file JSON hỏng làm trang mất bài, hoặc trắng nếu đó là course.json. Không đọc được
+   thì không cổng nào khác chạy được, nên báo rồi dừng ngay.
    ------------------------------------------------------------------------- */
-const P = readPage(HTML);
+let P;
+try { P = readPage(HTML); }
+catch (e) {
+  console.error(`\n✗ 1 lỗi CHẶN:\n\n  ✗ G-DATA: ${e.message}`);
+  process.exit(1);
+}
 const {
   src, lines,
   TREE, WEEKS, DAYS, PAYOFF, COMPS, ACCEPT, QUIZ, SCOPE, PORTFOLIO, PHASE_OUTCOME,
@@ -67,20 +71,18 @@ const {
 } = P;
 
 /* ---------------------------------------------------------------------------
-   2. Sinh TOC.md — bản đồ để ĐỌC THAY CHO việc mở file 12k dòng
+   2. Sinh TOC.md — bản đồ để ĐỌC THAY CHO việc mở từng bài
 
    Mỗi bài một dòng bảng: đủ để một AI quyết định "bài này liên quan không, cần mở
-   không, mở thì sed từ dòng nào" mà không phải nạp cả file vào ngữ cảnh.
+   không" mà không phải nạp cả thư mục vào ngữ cảnh.
    ------------------------------------------------------------------------- */
 const PRIO_LABEL = { core: 'bắt buộc', good: 'nên biết', skim: 'định vị' };
 
 /* Chữ ký CẤU TRÚC của mục lục: chỉ những thứ mà đổi là đổi GIÁO TRÌNH — danh sách
    bài, tên, chặng, ưu tiên, thời lượng, tuần, có tiêu chí đạt hay không.
 
-   Cố ý KHÔNG gồm số dòng. Số dòng đổi mỗi lần sửa một câu bất kỳ trong file; nếu
-   trộn nó vào cổng chặn thì cổng nổ liên tục vì lý do máy móc, và người ta sẽ học
-   cách bỏ qua nó. Số dòng vẫn có trong TOC.md (nó là thứ hữu ích nhất để mở đúng
-   đoạn) — chỉ là được làm mới tự động, không phải thứ để chặn commit. */
+   Cố ý KHÔNG gồm chữ của PAYOFF, WEEKS… cũng in trong TOC.md: sửa một câu ở đó không đổi
+   giáo trình. Phần chữ ấy cũ thì G-TOC-STALE nhắc. */
 function tocSignature() {
   const parts = [];
   for (const p of TREE) {
@@ -101,36 +103,33 @@ const SIG_RE = /^<!-- toc-signature: (\S+) -->$/m;
 
 function buildToc() {
   const L = [];
-  L.push('# TOC — data-science-roadmap.html');
+  L.push('# TOC — data-science-roadmap');
   L.push('');
   L.push(`<!-- toc-signature: ${SIG} -->`);
   L.push('');
-  L.push('> **SINH TỰ ĐỘNG — đừng sửa tay.** Nguồn sự thật là `data-science-roadmap.html`.');
-  L.push('> Sinh lại: `node tools/gate.mjs --write`. `tools/check.sh` báo lỗi nếu file này lệch HTML.');
+  L.push('> **SINH TỰ ĐỘNG — đừng sửa tay.** Nguồn sự thật là `data/`.');
+  L.push('> Sinh lại: `node tools/gate.mjs --write`. `tools/check.sh` báo lỗi nếu file này lệch nguồn.');
   L.push('');
-  L.push('File này tồn tại để **đọc thay cho việc mở cả file HTML**. Muốn xem một bài:');
-  L.push('`node tools/gate.mjs --show <id>` (hoặc `--where <id>` để lấy dải dòng rồi đọc đúng đoạn).');
+  L.push('File này tồn tại để **đọc thay cho việc mở từng bài**. Bài `<id>` nằm ở `data/lessons/<id>.json`; popup ở');
+  L.push('`data/popups.json`, ngăn phải ở `data/asides.json`. Đọc một bài: `node tools/gate.mjs --show <id>`.');
   L.push('');
   L.push(`**Tổng:** ${LEAVES.length} bài · ${TREE.length} chặng · ${WEEKS.length} tuần · `
        + `${DAYS.length} ngày fast track · ${(sum(LEAVES.map(mins)) / 60).toFixed(1)} giờ `
        + `(fast ${(sum(LEAVES.filter(l => FAST.has(l.id)).map(mins)) / 60).toFixed(1)} giờ)`);
   L.push('');
   L.push('Cột: **ưu tiên** bắt buộc/nên biết/định vị · **r/x/d** phút đọc/thực hành/deliverable ·');
-  L.push('**F** có trong fast track 14 ngày · **T** tuần trong lộ trình 8 tuần · **A** có tiêu chí đạt ·');
-  L.push('**dòng** dải dòng trong HTML.');
+  L.push('**F** có trong fast track 14 ngày · **T** tuần trong lộ trình 8 tuần · **A** có tiêu chí đạt.');
   L.push('');
 
   for (const p of TREE) {
     L.push(`## ${p.t}`);
     L.push('');
     if (PHASE_OUTCOME[p.id]) { L.push(`**Xong chặng làm được gì.** ${PHASE_OUTCOME[p.id]}`); L.push(''); }
-    L.push('| id | bài | ưu tiên | r/x/d | F | T | A | dòng |');
-    L.push('|---|---|---|---|---|---|---|---|');
+    L.push('| id | bài | ưu tiên | r/x/d | F | T | A |');
+    L.push('|---|---|---|---|---|---|---|');
     for (const k of p.kids) {
-      const t = nodeTpl[k.id];
       L.push(`| \`${k.id}\` | ${esc(k.t)} | ${PRIO_LABEL[k.p]} | ${k.r}/${k.x}/${k.d} `
-           + `| ${FAST.has(k.id) ? '✓' : ''} | ${weekOf[k.id] || ''} | ${ACCEPT[k.id] ? ACCEPT[k.id].length : ''} `
-           + `| ${t ? t.from + '–' + t.to : '**THIẾU**'} |`);
+           + `| ${FAST.has(k.id) ? '✓' : ''} | ${weekOf[k.id] || ''} | ${ACCEPT[k.id] ? ACCEPT[k.id].length : ''} |`);
     }
     L.push('');
     for (const k of p.kids) {
@@ -149,18 +148,18 @@ function buildToc() {
   L.push('');
   L.push('## Nhánh phụ — popup toán (`data-mathdef`)');
   L.push('');
-  L.push('| khoá | tiêu đề | dòng | bài nào mở |');
-  L.push('|---|---|---|---|');
+  L.push('| khoá | tiêu đề | bài nào mở |');
+  L.push('|---|---|---|');
   for (const t of tplBy('mathdef')) {
-    L.push(`| \`${t.key}\` | ${esc(t.title || '')} | ${t.from}–${t.to} | ${openedBy('math', t.key).join(', ') || '—'} |`);
+    L.push(`| \`${t.key}\` | ${esc(t.title || '')} | ${openedBy('math', t.key).join(', ') || '—'} |`);
   }
   L.push('');
   L.push('## Nhánh phụ — ngăn bên phải (`data-aside`)');
   L.push('');
-  L.push('| khoá | tiêu đề | dòng | bài nào mở |');
-  L.push('|---|---|---|---|');
+  L.push('| khoá | tiêu đề | bài nào mở |');
+  L.push('|---|---|---|');
   for (const t of tplBy('aside')) {
-    L.push(`| \`${t.key}\` | ${esc(t.title || '')} | ${t.from}–${t.to} | ${openedBy('aside', t.key).join(', ') || '—'} |`);
+    L.push(`| \`${t.key}\` | ${esc(t.title || '')} | ${openedBy('aside', t.key).join(', ') || '—'} |`);
   }
   L.push('');
   L.push('## Lịch 8 tuần');
@@ -202,10 +201,10 @@ const W = m => warn.push(m);
    quên ghi vào tài liệu thì máy nhắc. Trước khi có nó, G-DUMP đã tồn tại trong
    code hơn một phiên mà bảng cổng trong tài liệu không có tên nó. */
 const GATES = [
-  ['G-TOC-STRUCT', 'chặn', 'cấu trúc mục lục trong TOC.md còn khớp HTML'],
-  ['G-TOC-STALE',  'nhắc', 'số dòng trong TOC.md đã cũ (chặn khi commit)'],
-  ['G-ORDER',      'chặn', 'thứ tự khối <template> trong file == thứ tự học'],
-  ['G-NODE',       'chặn', 'mỗi bài đúng một template, không thừa không trùng'],
+  ['G-TOC-STRUCT', 'chặn', 'cấu trúc mục lục trong TOC.md còn khớp data/course.json'],
+  ['G-TOC-STALE',  'nhắc', 'chữ trong TOC.md đã cũ (chặn khi commit)'],
+  ['G-DATA',       'chặn', 'mọi file data/ đọc được, đúng khuôn; lời của hình và lớp vỏ khớp khoá với code'],
+  ['G-NODE',       'chặn', 'mỗi bài đúng một file, không thừa, không khoá trùng'],
   ['G-REF',        'chặn', 'mọi data-aside / data-math / data-goto / #/id giải được'],
   ['G-ORPHAN',     'chặn', 'không có nhánh phụ nào mà không bài nào mở'],
   ['G-PAYOFF',     'chặn', 'mọi bài khai PAYOFF (thiếu = đầu bài không có mục tiêu)'],
@@ -259,14 +258,15 @@ function applyWaivers() {
    G-TOC-STRUCT (CHẶN)  — chữ ký cấu trúc lệch: bạn vừa thêm/xoá/đổi tên/dời/đổi vai
                           một bài. Đây là lúc PHẢI soi lại mục lục bằng đầu, nên nó
                           chặn và bắt bạn xác nhận có ý thức.
-   G-TOC-STALE (nhắc)   — chỉ số dòng cũ. Máy móc, tự làm mới, không đáng chặn ai. */
+   G-TOC-STALE (nhắc)   — cấu trúc đúng, chỉ chữ in lại từ PAYOFF, WEEKS… đã cũ. Máy móc,
+                          sinh lại là xong; `--ci` thì chặn, để bản commit mang mục lục đúng. */
 const tocWanted = buildToc();
 const tocOnDisk = existsSync(TOC) ? readFileSync(TOC, 'utf8') : null;
 const sigOnDisk = tocOnDisk ? (SIG_RE.exec(tocOnDisk) || [])[1] : null;
 
 if (has('--write')) {
   writeFileSync(TOC, tocWanted);
-  console.log(sigOnDisk === SIG ? '· TOC.md: làm mới số dòng' : `· TOC.md: sinh lại (chữ ký ${sigOnDisk || 'chưa có'} → ${SIG})`);
+  console.log(sigOnDisk === SIG ? '· TOC.md: làm mới' : `· TOC.md: sinh lại (chữ ký ${sigOnDisk || 'chưa có'} → ${SIG})`);
 } else if (!tocOnDisk) {
   F('G-TOC-STRUCT: chưa có TOC.md — chạy `node tools/gate.mjs --write`');
 } else if (sigOnDisk !== SIG) {
@@ -276,10 +276,7 @@ if (has('--write')) {
   + '    bài nào phía trước thành dư không · có dùng khái niệm chưa được dạy không.\n'
   + '    Rồi: node tools/gate.mjs --write && git add TOC.md');
 } else if (tocOnDisk !== tocWanted) {
-  // Lúc đang sửa thì số dòng cũ chỉ là nhắc nhở. Nhưng lúc COMMIT thì không: bản commit
-  // phải mang mục lục có số dòng đúng, nếu không thì phiên sau mở sai đoạn. `--ci` (tools/check.sh
-  // dùng, trước commit) nâng nó thành lỗi chặn.
-  (has('--ci') ? F : W)('G-TOC-STALE: TOC.md còn số dòng cũ (cấu trúc vẫn đúng) — `node tools/gate.mjs --write` rồi `git add TOC.md`');
+  (has('--ci') ? F : W)('G-TOC-STALE: TOC.md còn chữ cũ (cấu trúc vẫn đúng) — `node tools/gate.mjs --write` rồi `git add TOC.md`');
 }
 
 /* --- G-ROADMAP / G-ROADMAP-SUM: trang thứ hai cũng là SẢN PHẨM ------------
@@ -572,28 +569,13 @@ if (rmErr) {
     + '\n    Không phải mục nào cũng đáng một câu, nhưng lệch nhiều thì gần như chắc là bỏ sót.');
 }
 
-/* --- G-ORDER: thứ tự template trong file == thứ tự học ------------------- */
-const nodeOrder = tplBy('node').map(t => t.key);
-const wantOrder = ['home', ...LEAVES.map(l => l.id)];
-if (nodeOrder.join('|') !== wantOrder.join('|')) {
-  const firstBad = nodeOrder.findIndex((k, i) => k !== wantOrder[i]);
-  F(`G-ORDER: thứ tự khối <template data-node> trong file không khớp thứ tự TREE `
-  + `(lệch đầu tiên ở vị trí ${firstBad}: file có "${nodeOrder[firstBad]}", TREE cần "${wantOrder[firstBad]}").\n`
-  + '    Đọc file từ trên xuống PHẢI là đọc giáo trình theo đúng thứ tự học.');
-}
-
-/* --- G-NODE: mỗi bài đúng một template, mỗi template một bài ------------- */
-for (const l of LEAVES) if (!nodeTpl[l.id]) F(`G-NODE: bài "${l.id}" trong TREE nhưng không có <template data-node>`);
+/* --- G-NODE: mỗi bài đúng một file, mỗi file một bài --------------------- */
+for (const l of LEAVES) if (!nodeTpl[l.id]) F(`G-NODE: bài "${l.id}" có trong TREE nhưng thiếu data/lessons/${l.id}.json`);
+if (!nodeTpl.home) F('G-NODE: thiếu data/lessons/home.json (thân trang chủ)');
 for (const t of tplBy('node')) {
-  if (t.key !== 'home' && !byId[t.key]) F(`G-NODE: có <template data-node="${t.key}"> nhưng TREE không có bài đó`);
+  if (t.key !== 'home' && !byId[t.key]) F(`G-NODE: có ${t.file} nhưng TREE không có bài đó`);
 }
-for (const kind of ['node', 'aside', 'mathdef']) {
-  const seen = new Set();
-  for (const t of tplBy(kind)) {
-    if (seen.has(t.key)) F(`G-NODE: data-${kind}="${t.key}" khai hai lần (dòng ${t.from})`);
-    seen.add(t.key);
-  }
-}
+for (const d of P.dups) F(`G-NODE: ${d} — trang chỉ thấy bản sau`);
 
 /* --- G-REF: mọi tham chiếu phải giải được -------------------------------- */
 const asideKeys = new Set(tplBy('aside').map(t => t.key));
@@ -611,7 +593,7 @@ for (const t of TPL) {
 for (const t of [...tplBy('aside'), ...tplBy('mathdef')]) {
   const attr = t.kind === 'aside' ? 'aside' : 'math';
   if (!tplBy('node').some(n => refsIn(n.body, attr).includes(t.key)))
-    F(`G-ORPHAN: ${t.kind}="${t.key}" (dòng ${t.from}) không bài nào mở — hoặc nối vào một bài, hoặc xoá`);
+    F(`G-ORPHAN: ${t.kind}="${t.key}" (${t.file}:${t.start}) không bài nào mở — hoặc nối vào một bài, hoặc xoá`);
 }
 
 /* --- G-PAYOFF: mọi bài phải khai kết quả --------------------------------
@@ -656,6 +638,10 @@ for (const l of LEAVES) {
     }
   }
 }
+
+/* --- G-DATA (tiếp): chữ và code phải khớp khoá ---------------------------
+   Thiếu khoá thì trang in "undefined"; thừa khoá là chữ không ai đọc được. */
+for (const m of textKeys(src, P.FIGURES, P.UI)) F(`G-DATA: ${m}`);
 
 /* --- G-NO-DETAILS: kiến thức không được ẩn bằng gập tại chỗ -------------
    Trang rất dài. Một <details> mở ra làm nội dung nhảy xuống, người đọc phải cuộn
@@ -750,14 +736,14 @@ for (const t of tplBy('node')) {
   /* Bài quá dài là TÍN HIỆU, không phải lỗi: có bài dài vì catalogue lọt lên mạch chính
      (phải sửa), có bài dài vì nó thật sự là sáu file nguồn phải gõ (không sửa được mà
      không cắt mất nội dung). Cổng không phân biệt được hai ca đó, nên nó hỏi người.
-     Trả lời bằng <!-- gate:long: lý do --> trong template — cùng cơ chế với gate:main.
+     Trả lời bằng <!-- gate:long: lý do --> trong thân bài — cùng cơ chế với gate:main.
      Không có escape hatch thì bốn khuyến nghị này ở lại mãi, và một danh sách khuyến
      nghị không bao giờ về 0 sẽ bị bỏ qua toàn bộ. */
   const longOk = /<!--\s*gate:long:/.test(t.body);
   if (nlines > 200 && !longOk)
-    W(`G-LAYER: bài "${t.key}" dài ${nlines} dòng (${t.from}–${t.to}) — bài dài thường là chỗ catalogue/so sánh/đào sâu lọt lên mạch chính. Soát thủ công.\n`
+    W(`G-LAYER: bài "${t.key}" dài ${nlines} dòng (${t.file}) — bài dài thường là chỗ catalogue/so sánh/đào sâu lọt lên mạch chính. Soát thủ công.\n`
     + '    Soát rồi mà dài là đúng (ví dụ: bài đi qua nhiều file nguồn): ghi\n'
-    + '    <!-- gate:long: lý do cụ thể --> trong template để khuyến nghị này im.');
+    + '    <!-- gate:long: lý do cụ thể --> trong thân bài để khuyến nghị này im.');
   for (const m of t.body.matchAll(/<h([23])[^>]*>([\s\S]*?)<\/h\1>/g)) {
     const head = m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     const before = t.body.slice(Math.max(0, m.index - 120), m.index);
@@ -766,7 +752,7 @@ for (const t of tplBy('node')) {
     for (const test of OPTIONAL_HEAD) { const r = test(head); if (r) { why = r; break; } }
     if (!why) continue;
     const at = t.from + t.body.slice(0, m.index).split('\n').length - 1;
-    W(`G-LAYER: "${t.key}" dòng ~${at} — ${why}: "${head}"\n`
+    W(`G-LAYER: ${t.file}:${at} — ${why}: "${head}"\n`
     + '    → popup (data-math) nếu là đào sâu/công thức/catalogue; ngăn phải (data-aside) nếu là so sánh\n'
     + '      cần đọc song song với mạch chính; hoặc cắt. Nếu thật là mạch chính: <!-- gate:main --> trước tiêu đề.');
   }
@@ -783,14 +769,14 @@ for (const t of tplBy('node')) {
          gần như chắc chắn của việc liệt kê thay vì tóm ý;
      (2) một đoạn văn trên mạch chính có mật độ CHỮ SỐ quá cao — bảng bị viết thành
          câu, hoặc câu bị nhồi số. */
-const DATA_ARRAYS = /\b(DAYS|WEEKS|LEAVES|TREE|COMPS|PORTFOLIO|COLS)\b/;
+const DATA_ARRAYS = /\b(DAYS|WEEKS|LEAVES|TREE|COMPS|PORTFOLIO|COLS)\.map\(/;   // cả mảng; đã .filter() thì là chọn ý
 const scriptBlock = src.slice(src.indexOf('<script>', src.indexOf('</style>')));
 for (const m of scriptBlock.matchAll(/([A-Za-z_$][\w$.\[\]"'-]*)\s*\.textContent\s*=([\s\S]{0,400}?);\n/g)) {
   const target = m[1], body = m[2];
   // Chỉ soi mô tả HIỆN RA (.ds-viz__alt). <desc> của SVG thì ngược lại: đó đúng là chỗ
   // để số liệu thô cho trình đọc màn hình, liệt kê ở đó là làm đúng.
   if (!/alt/i.test(target) || /desc/i.test(target)) continue;
-  if (!/\.map\(/.test(body) || !/\.join\(/.test(body)) continue;
+  if (!/\.join\(/.test(body)) continue;
   if (!DATA_ARRAYS.test(body)) continue;
   const at = scriptBlock.slice(0, m.index).split('\n').length
     + src.slice(0, src.indexOf('<script>', src.indexOf('</style>'))).split('\n').length - 1;
@@ -806,7 +792,7 @@ for (const t of tplBy('node')) {
     const commaRuns = (txt.match(/\d[^,;.]{0,18},/g) || []).length;
     if (digits / txt.length > 0.14 && commaRuns >= 6) {
       const at = t.from + t.body.slice(0, m.index).split('\n').length - 1;
-      W(`G-DUMP: "${t.key}" dòng ~${at} — đoạn văn ${txt.length} ký tự với ${digits} chữ số và ${commaRuns} cụm số ngăn bằng phẩy.\n`
+      W(`G-DUMP: ${t.file}:${at} — đoạn văn ${txt.length} ký tự với ${digits} chữ số và ${commaRuns} cụm số ngăn bằng phẩy.\n`
       + `    Có mùi bảng bị viết thành câu: …${txt.slice(0, 70)}…\n`
       + '    Nếu là dữ liệu thì dùng <table>; nếu là ý thì nói ý rồi bỏ bớt số.');
     }
@@ -984,7 +970,7 @@ function gitLines(...args) {
     : (gitLines('status', '--porcelain', '-uall', '--', '.') || []).map(l => l.slice(3).trim());
   if (files) {
     const hit = s => files.some(f => f.includes(s));
-    const substantive = hit('data-science-roadmap.html') || hit('/tools/');
+    const substantive = hit('data-science-roadmap.html') || hit('/data/') || hit('/tools/');
     if (substantive && !hit('HISTORY.md') && !hit('HANDOFF.md')) {
       W('G-HANDOFF: có đổi trang hoặc bộ cổng, mà cả HISTORY.md lẫn HANDOFF.md đều không đổi.\n'
       + '    Khung điền trước cho HISTORY.md: node tools/session.mjs --close\n'
@@ -1040,10 +1026,10 @@ if (arg('--show') || arg('--where')) {
     if (SCOPE[id]) console.log(`phạm vi: ${SCOPE[id]}`);
     if (ACCEPT[id]) console.log(`tiêu chí đạt: ${ACCEPT[id].length} dòng`);
   }
-  console.log(`dòng ${t.from}–${t.to} trong data-science-roadmap.html`);
+  console.log(`${t.file} dòng ${t.from}–${t.to}`);
   if (arg('--show')) {
     console.log('---');
-    for (let i = t.from; i <= t.to; i++) console.log(String(i).padStart(5) + '  ' + (lines[i - 1] ?? ''));
+    t.body.split('\n').forEach((ln, i) => console.log(String(t.from + i).padStart(5) + '  ' + ln));
   }
   process.exit(0);
 }
@@ -1054,8 +1040,8 @@ if (arg('--show') || arg('--where')) {
 applyWaivers();
 
 const nodes = tplBy('node').length - 1;
-console.log(`gate · ${LEAVES.length} bài · ${nodes} template bài · ${tplBy('mathdef').length} popup · `
-  + `${tplBy('aside').length} ngăn phụ · ${lines.length} dòng · ${(src.length / 1024 / 1024).toFixed(2)} MB`);
+console.log(`gate · ${LEAVES.length} bài · ${nodes} file bài · ${tplBy('mathdef').length} popup · `
+  + `${tplBy('aside').length} ngăn phụ · khung ${lines.length} dòng`);
 
 if (held.length) {
   console.log(`\n⚠ ${held.length} lỗi THẬT đang được hoãn (waiver) — nợ giáo trình, không phải đã sửa:\n`);

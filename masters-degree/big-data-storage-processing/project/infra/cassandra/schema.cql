@@ -64,8 +64,9 @@ CREATE TABLE IF NOT EXISTS football.live_evidence (
   team_id int, player text, x double, y double, end_x double, end_y double,
   PRIMARY KEY ((replay_id, match_id), period, minute, event_index, event_id)) WITH default_time_to_live = 604800;
 CREATE TABLE IF NOT EXISTS football.match_totals (
-  replay_id text, match_id bigint, team_id int, events bigint, passes bigint, shots bigint, goals bigint, xg double,
+  replay_id text, match_id bigint, team_id int, events bigint, passes bigint, shots bigint, goals bigint, goal_minutes list<int>, xg double,
   last_event_time timestamp, PRIMARY KEY ((replay_id, match_id), team_id)) WITH default_time_to_live = 604800;
+ALTER TABLE football.match_totals ADD IF NOT EXISTS goal_minutes list<int>;  -- cụm dựng trước khi có cột này
 
 -- LUỒNG. Tải tracking: quãng đường và tốc độ theo phút
 CREATE TABLE IF NOT EXISTS football.player_load (
@@ -75,5 +76,6 @@ CREATE TABLE IF NOT EXISTS football.player_load (
 -- Màn hình sức khoẻ: một dòng mỗi micro-batch
 CREATE TABLE IF NOT EXISTS football.stream_progress (
   query text, day date, ts timestamp, batch_id bigint, input_rows bigint, rows_per_s double, trigger_ms bigint,
-  state_rows bigint, late_dropped bigint, dup_dropped bigint, max_lag bigint,
+  state_rows bigint, late_dropped bigint, dup_dropped bigint, max_lag bigint, output_rows bigint,
   PRIMARY KEY ((query, day), ts)) WITH CLUSTERING ORDER BY (ts DESC) AND default_time_to_live = 604800;
+ALTER TABLE football.stream_progress ADD IF NOT EXISTS output_rows bigint;

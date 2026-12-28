@@ -12,7 +12,10 @@ Không có.
 
 ## NỢ
 
-Không có.
+### Sáu hình có nhãn đè nhau hoặc tràn khung khi đo có CSS của kit
+
+`loop10`, `fitdag`, `confmat`, `textlevels`, `prodloop`, `causaldag`: `node tools/viz-check.mjs` in từng nhãn. Đo trên Linux, font
+Inter; máy có font hệ thống khác thì số chỗ có thể khác. Sửa bằng cách dời nhãn hoặc nới khung.
 
 ## CHỜ CHỦ TRANG
 
