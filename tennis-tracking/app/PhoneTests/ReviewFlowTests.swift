@@ -241,19 +241,19 @@ final class ReviewFlowTests: XCTestCase {
         XCTAssertFalse(isSaved)
     }
 
-    func testAnswersCountStrokesAndNameWhatIsLeftToRecord() async throws {
+    func testAnswersNameWhatIsLeftToRecord() async throws {
         let model = try await open()
         let answers = AnswersModel(app: model.app)
         XCTAssertNil(answers.results)
         await answers.load()
         let results = try XCTUnwrap(answers.results)
-        XCTAssertEqual(results.strokes, 4)
-        XCTAssertEqual(results.sessions, 1)
-        XCTAssertNil(results.early, "nothing is recorded yet")
-        XCTAssertNil(results.practice)
+        XCTAssertEqual(results.missed.total, 0, "nothing is recorded yet")
+        XCTAssertNil(results.suggestion)
+        XCTAssertEqual(Set(results.questions.map(\.question)).count, results.questions.count)
         let next = try XCTUnwrap(results.toRecord)
         XCTAssertEqual(next.id, model.sessionID)
         XCTAssertEqual(next.count, 3)
+        XCTAssertEqual(next.shareDone, 0)
         XCTAssertEqual(answers.walk(next).purpose, .forehands)
     }
 

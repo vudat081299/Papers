@@ -95,7 +95,6 @@ private struct DesignSheet: View {
                 } trailing: { Tag("Mới nhất") }
                 CourtScene().frame(height: 160)
                 Card {
-                    RateBar(title: "Đang chạy", detail: "91 cú", share: 0.37)
                     GoalBar(title: "Lần tính tới", done: 371, goal: 480)
                 }
                 HStack { StatusPill(severity: .good, text: "Đang ghi"); StatusPill(severity: .warning, text: "Chờ Watch"); StatusPill(severity: .error, text: "Lỗi") }

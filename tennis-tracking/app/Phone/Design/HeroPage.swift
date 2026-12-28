@@ -117,6 +117,20 @@ extension View {
     }
 }
 
+/// A main page before its first data: only the dark ground, so that nothing flashes and the clock of the phone can be read.
+@MainActor
+struct LoadingTop: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        ProgressView(text).tint(Palette.onNight).foregroundStyle(Palette.onNight)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { NightGround().ignoresSafeArea() }
+    }
+}
+
 /// The question a page answers, small, and the answer, as large as anything on it.
 @MainActor
 struct HeroTitle: View {
@@ -134,6 +148,27 @@ struct HeroTitle: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The same two lines once the top has scrolled away.
+@MainActor
+struct HeroStrip: View {
+    let question: String
+    let answer: String
+
+    init(_ question: String, _ answer: String) { (self.question, self.answer) = (question, answer) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(question).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint).lineLimit(1)
+            Text(answer).font(.title2.bold())
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Space.page)
+        .padding(.bottom, Space.s)
+        .accessibilityElement(children: .combine)
     }
 }
 

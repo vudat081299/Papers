@@ -120,28 +120,6 @@ struct ShareBar: View {
     }
 }
 
-/// A share of strokes: the number is the picture, the bar only compares it with the next one.
-@MainActor
-struct RateBar: View {
-    let title: String
-    let detail: String
-    let share: Double
-    var color: Color = Palette.coral
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            SideBySide {
-                // One text, so that large letters flow on to the next line instead of standing in two narrow columns.
-                Text(title).font(.subheadline.weight(.semibold)) + Text("  " + detail).font(.subheadline).foregroundStyle(Palette.faint)
-            } trailing: {
-                Text(Format.percent(share)).font(.title2.bold().monospacedDigit()).fixedSize()
-            }
-            ShareBar(share: share, color: color)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// How far a count is on its way to a goal. Thin and grey: it must not look like one more rate.
 @MainActor
 struct GoalBar: View {

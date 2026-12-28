@@ -1,79 +1,100 @@
 import Foundation
 import TennisCore
 
-/// Words for the miss analysis. No estimate is shown unless the statistics allow a conclusion.
-struct MissAnswer: Answer, Equatable {
-    static let minSessions = TennisConfig.missMinSessions
-
-    let question = "Tôi hỏng cú thuận tay khi nào?"
-    let state: AnswerState
-    let headline: String
-    let rates: [AnswerRate]
-    let note: String?
-    let cautions: [String]
-    let goals: [AnswerGoal]
-    let detail: String
-
-    init(_ sessions: [SessionRows]) {
-        let found = SessionRows.miss(sessions)
-        self.init(found.report, unverified: found.unverified)
+/// When the player misses forehands, in words. A rate exists only where the statistics allow a conclusion.
+struct MissAnswer: Equatable, Sendable {
+    struct Rate: Equatable, Sendable {
+        let strokes: Int
+        let missed: Double
     }
 
-    init(_ report: MissReport, unverified: Int) {
-        let method: String
+    struct Waiting: Equatable, Sendable {
+        let strokes: AnswerGoal
+        /// The other things that must come together, whether reached or not.
+        let conditions: [AnswerGoal]
+        let time: TimeToAnswer?
+    }
+
+    enum State: Equatable, Sendable {
+        case waiting(Waiting)
+        case found(running: Rate, standing: Rate)
+        case noDifference(running: Int, standing: Int)
+        case tooManyUnsure(unsure: Int, recorded: Int)
+    }
+
+    static let question = "Tôi hỏng cú thuận tay khi nào?"
+
+    let state: State
+    let headline: String
+    /// What the answer rests on, or why there is none.
+    let scope: String
+    /// Never hidden behind a tap: without it the player would go on recording in vain.
+    let warning: String?
+    let explanation: [String]
+    let milestones: Milestones
+
+    init(_ report: MissReport, unverified: Int = 0, time: TimeToAnswer? = nil) {
         let size = "\(report.n) cú trong \(report.sessions) buổi (\(report.runningCount) cú lúc đang chạy, \(report.standingCount) cú lúc đã đứng lại)"
+        let method: String
         switch report.verdict {
-        case .tooManyUnsure:
-            state = .unclear
-            headline = "Chưa rõ"
-            note = "\(report.unsureCount) trên \(report.recordedCount) cú ghi “Không rõ”. Quá \(Format.percent(TennisConfig.missMaxUnsure)) thì kết quả dễ lệch."
-            method = "Bạn ghi “Không rõ” cho \(report.unsureCount) trên \(report.recordedCount) cú thuận tay, nên app không kết luận. Phóng to và xem chậm để ít cú “Không rõ” hơn; vẫn ghi mọi cú."
         case .notEnough:
-            state = .waiting
-            headline = "Chưa đủ cú"
-            note = Self.need(report)
-            method = "Mới có \(size). Cần từ \(Self.minSessions) buổi, mỗi nhóm từ \(TennisConfig.missMinGroup) cú, và phải có cả cú vào lẫn cú hỏng."
+            state = .waiting(Self.waiting(report, time))
+            headline = Self.need(report)
+            scope = "Đủ cả thì app tính lần đầu. Lúc ấy vẫn có thể chưa rõ." + SessionRows.unfinishedNote(report.unfinished)
+            method = "Mới có \(size). Cần từ \(TennisConfig.missMinTotal) cú trong ít nhất \(TennisConfig.missMinSessions) buổi, mỗi nhóm từ \(TennisConfig.missMinGroup) cú, và phải có cả cú vào lẫn cú hỏng."
+        case .tooManyUnsure:
+            state = .tooManyUnsure(unsure: report.unsureCount, recorded: report.recordedCount)
+            headline = "Chưa rõ"
+            scope = "Nhiều cú “Không rõ” quá thì kết quả dễ lệch. Phóng to và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú."
+            method = "Bạn chấm “Không rõ” cho \(report.unsureCount) trên \(report.recordedCount) cú thuận tay, quá \(Format.percent(TennisConfig.missMaxUnsure)), nên app không kết luận."
         case .noDifferenceSeen:
-            state = .noDifference
+            state = .noDifference(running: report.runningCount, standing: report.standingCount)
             headline = "Chưa thấy khác biệt"
-            note = "Đã so \(report.runningCount) cú lúc chạy với \(report.standingCount) cú lúc đứng. Khác biệt nhỏ thì chừng này cú chưa thấy được."
+            scope = "Khác biệt nhỏ thì chừng này cú chưa thấy được."
             method = "Tính trên \(size), chưa thấy lúc chạy hỏng nhiều hay ít hơn lúc đứng."
         case .moreMisses, .fewerMisses:
-            state = .found
+            state = .found(running: Rate(strokes: report.runningCount, missed: report.runningRate ?? 0),
+                           standing: Rate(strokes: report.standingCount, missed: report.standingRate ?? 0))
             headline = report.verdict == .moreMisses ? "Nhiều hơn khi đang chạy" : "Ít hơn khi đang chạy"
-            note = nil
+            // The player must not read a cause into it: whoever runs is usually also given the harder ball.
+            scope = "\(Format.count(report.n)) cú, \(report.sessions) buổi. Đi cùng nhau, chưa chắc cái nào gây ra."
             method = "Tỷ lệ hỏng của hai nhóm đã tính ở cùng độ sâu và tốc độ vung, trên \(size)."
         }
-        rates = Self.rates(report)
-        goals = state == .waiting ? Self.progress(report) : AnswerGoal.next(report.nextLook, available: report.available)
-        // The player must not read a cause into it: whoever runs is usually also given the harder ball.
-        cautions = (state == .found ? ["Hai điều này đi cùng nhau, chưa chắc cái nào gây ra."] : []) + Self.lostWarning(report)
-        detail = Self.paragraphs([
+        warning = Self.lostWarning(report)
+        milestones = Milestones(available: report.available, next: report.nextLook)
+        explanation = [
             method,
-            state == .found ? "App chỉ thấy hai điều này đi cùng nhau, chưa biết cái nào gây ra: bóng làm bạn phải chạy thường cũng khó đánh hơn." : "",
+            state.isFound ? "App chỉ thấy hai điều này đi cùng nhau, chưa biết cái nào gây ra: bóng làm bạn phải chạy thường cũng khó đánh hơn." : "",
             "Chỉ tính cú thuận tay có kết quả rõ, có vị trí, và rõ là đang chạy hoặc đã đứng lại." + Self.dropped(report) + Self.lost(report),
-            SessionRows.nextLookNote(report.nextLook, available: report.available) + SessionRows.unfinishedNote(report.unfinished),
+            SessionRows.unfinishedNote(report.unfinished),
             SessionRows.unverifiedNote(unverified),
-        ])
+        ].paragraphs
     }
 
-    private static func rates(_ report: MissReport) -> [AnswerRate] {
-        guard let running = report.runningRate, let standing = report.standingRate else { return [] }
-        return [AnswerRate(title: "Đang chạy", strokes: report.runningCount, share: running, measure: .missed),
-                AnswerRate(title: "Đã đứng lại", strokes: report.standingCount, share: standing, measure: .missed)]
+    // MARK: Waiting
+
+    private static func waiting(_ report: MissReport, _ time: TimeToAnswer?) -> Waiting {
+        Waiting(strokes: AnswerGoal(title: "Cú dùng được", done: report.available, goal: report.nextLook ?? TennisConfig.missMinTotal),
+                conditions: [AnswerGoal(title: "Số buổi", done: report.sessions, goal: TennisConfig.missMinSessions, unit: "buổi"),
+                             AnswerGoal(title: "Cú lúc chạy", done: report.runningCount, goal: TennisConfig.missMinGroup),
+                             AnswerGoal(title: "Cú lúc đứng", done: report.standingCount, goal: TennisConfig.missMinGroup)],
+                time: time)
     }
 
     private static func need(_ report: MissReport) -> String {
-        let needed = OutcomeQueue.needed(report)
-        if needed > report.unfinished { return "Cần thêm ít nhất \(needed - report.unfinished) cú thuận tay rõ kết quả." }
-        if report.sessions < minSessions { return "Cần kết quả của ít nhất \(minSessions) buổi, đang có \(report.sessions)." }
-        return report.unfinished > 0 ? "Ghi nốt những buổi đang ghi dở là có thể đủ." : "Cần có cả cú vào lẫn cú hỏng, trong nhiều buổi hơn."
+        let running = max(0, TennisConfig.missMinGroup - report.runningCount)
+        let standing = max(0, TennisConfig.missMinGroup - report.standingCount)
+        let sessions = max(0, TennisConfig.missMinSessions - report.sessions)
+        if report.n >= TennisConfig.missMinTotal, running + standing + sessions == 0 { return "Cần cả cú vào lẫn cú hỏng" }
+        let strokes = max(0, (report.nextLook ?? 0) - report.available)
+        if strokes > 0, strokes >= running + standing { return "Cần thêm \(strokes) cú" }
+        if running > 0, standing > 0 { return "Cần thêm \(running + standing) cú" }
+        if running > 0 { return "Cần thêm \(running) cú lúc chạy" }
+        if standing > 0 { return "Cần thêm \(standing) cú lúc đứng" }
+        return "Cần thêm \(sessions) buổi"
     }
 
-    /// One bar: `need` says what else is missing, and the numbers of both groups are one tap away.
-    private static func progress(_ report: MissReport) -> [AnswerGoal] {
-        [AnswerGoal(title: "Cú dùng được", done: report.available, goal: report.nextLook ?? TennisConfig.missMinTotal)].filter { $0.done < $0.goal }
-    }
+    // MARK: Strokes left out
 
     private static func dropped(_ report: MissReport) -> String {
         report.droppedSessions == 0 ? "" : " Bỏ \(report.droppedSessions) buổi chỉ có cú lúc chạy hoặc chỉ có cú lúc đứng, vì ở đó không so được."
@@ -87,9 +108,13 @@ struct MissAnswer: Answer, Equatable {
     }
 
     /// Recording more results does not help a player whose camera does not see them.
-    private static func lostWarning(_ report: MissReport) -> [String] {
+    private static func lostWarning(_ report: MissReport) -> String? {
         let clear = report.recordedCount - report.unsureCount
-        guard report.withoutPosition * 2 > clear else { return [] }
-        return ["\(report.withoutPosition) trên \(clear) cú đã ghi không dùng được vì app không biết bạn chạy hay đứng. Hãy đánh dấu vạch sân, đặt máy thấy cả người, và đánh ở nửa sân gần máy."]
+        guard report.withoutPosition * 2 > clear else { return nil }
+        return "\(report.withoutPosition) trên \(clear) cú đã chấm không dùng được vì app không biết bạn chạy hay đứng. Hãy đánh dấu vạch sân, đặt máy thấy cả người, và đánh ở nửa sân gần máy."
     }
+}
+
+extension MissAnswer.State {
+    var isFound: Bool { if case .found = self { return true } else { return false } }
 }

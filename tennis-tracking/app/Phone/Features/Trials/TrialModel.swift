@@ -10,9 +10,10 @@ final class TrialModel {
     /// `nil` until the sessions are read.
     private(set) var progress: TrialProgress?
 
-    init(app: AppModel, trialID: String) {
+    init(app: AppModel, trialID: String, progress: TrialProgress? = nil) {
         self.app = app
         self.trialID = trialID
+        self.progress = progress
     }
 
     /// `nil` once it is deleted.

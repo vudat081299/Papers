@@ -1,39 +1,40 @@
 import SwiftUI
 
-/// Answers that need several sessions: misses, tiredness, what to practise next, and the trials that test it.
+/// The second main page: answers that need several sessions.
 @MainActor
 struct AnswersView: View {
     @State private var model: AnswersModel
     @State private var recording: SessionStrokes?
-    private let onFilm: (() -> Void)?
 
-    /// `onFilm`: opens the camera, for a player without any session.
-    init(app: AppModel, onFilm: (() -> Void)? = nil) {
-        _model = State(initialValue: AnswersModel(app: app))
-        self.onFilm = onFilm
-    }
+    init(app: AppModel) { _model = State(initialValue: AnswersModel(app: app)) }
 
     var body: some View {
         NavigationStack {
             content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .screenBackground()
-                .bandNavigation("Trả lời")
                 .mainBar()
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: AnswersRoute.self, destination: destination)
         }
-        .sheet(item: $recording, onDismiss: { Task { await model.load() } }) { forehands in
-            OutcomeWalkView(walk: model.walk(forehands))
-        }
+        .sheet(item: $recording, onDismiss: reload) { OutcomeWalkView(walk: model.walk($0)) }
         // Appearing again after new results were tapped in must recompute too.
-        .onAppear { Task { await model.load() } }
-        .onChange(of: model.app.analysis.revision) { Task { await model.load() } }
+        .onAppear(perform: reload)
+        .onChange(of: model.app.analysis.revision) { reload() }
     }
 
     @ViewBuilder private var content: some View {
         if let results = model.results {
-            AnswersPage(results: results, trials: model.app.trials, outcomes: model.outcomes, onFilm: onFilm) { recording = $0 }
+            AnswersPage(results: results) { recording = $0 }
         } else {
-            ProgressView("Đang tính…")
+            LoadingTop("Đang tính…")
         }
     }
+
+    @ViewBuilder private func destination(_ route: AnswersRoute) -> some View {
+        switch route {
+        case .sessions(let group): MissedSessionsView(group: group)
+        case .strokes(let session, let movement): MissedStrokesView(app: model.app, sessionID: session.id, movement: movement)
+        }
+    }
+
+    private func reload() { Task { await model.load() } }
 }

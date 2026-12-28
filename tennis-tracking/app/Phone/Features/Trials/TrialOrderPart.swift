@@ -1,21 +1,19 @@
 import SwiftUI
 
-/// Every block in the order that was drawn: which way, played (filled) or still to come (an outline), and the next one.
+/// The two ways in full, and every block in the order that was drawn.
 @MainActor
-struct TrialOrderCard: View {
+struct TrialOrderPart: View {
     let trial: Trial
     @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = Touch.small
 
     var body: some View {
         let played = Set(trial.runs.map(\.index))
-        Card("Thứ tự đã bốc thăm") {
-            way("Cũ", trial.oldWay, isNew: false)
+        PagePart("Thứ tự đã bốc thăm", remark: "Đã đánh \(played.count) trên \(trial.order.count) lượt, \(trial.strokesPerBlock) cú mỗi lượt") {
             way("Mới", trial.newWay, isNew: true)
+            way("Cũ", trial.oldWay, isNew: false)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: side), spacing: Space.s)], spacing: Space.s) {
                 ForEach(trial.order.indices, id: \.self) { index in cell(index, isPlayed: played.contains(index)) }
             }
-        } trailing: {
-            Text("\(played.count)/\(trial.order.count) đã chơi").font(.subheadline.monospacedDigit()).foregroundStyle(Palette.faint)
         }
     }
 
@@ -24,7 +22,7 @@ struct TrialOrderCard: View {
             Text(arm).font(.footnote.weight(.semibold))
                 .padding(.horizontal, Space.s)
                 .padding(.vertical, Space.xs)
-                .background(fill(isNew), in: RoundedRectangle(cornerRadius: Radius.bar, style: .continuous))
+                .background(fill(isNew), in: RoundedRectangle(cornerRadius: Space.s, style: .continuous))
             Text(text).font(.subheadline)
         }
         .accessibilityElement(children: .ignore)
@@ -32,9 +30,9 @@ struct TrialOrderCard: View {
     }
 
     private func cell(_ index: Int, isPlayed: Bool) -> some View {
-        let isNew = trial.order[index] == "new"
+        let isNew = trial.isNewWay(index)
         let isNext = index == trial.nextIndex
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Radius.picture, style: .continuous)
         return VStack(spacing: 0) {
             if isPlayed {
                 Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Palette.ink)
@@ -49,7 +47,7 @@ struct TrialOrderCard: View {
             if isNext { shape.strokeBorder(Palette.accent, lineWidth: 2) } else if !isPlayed { shape.strokeBorder(isNew ? Palette.jadeMid : Palette.outline, lineWidth: 1) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Lượt \(index + 1), \(trial.armTitle(index))\(isPlayed ? ", đã chơi" : isNext ? ", lượt kế" : "")")
+        .accessibilityLabel("Lượt \(index + 1), \(trial.armTitle(index))\(isPlayed ? ", đã đánh" : isNext ? ", lượt kế" : "")")
     }
 
     private func fill(_ isNew: Bool) -> Color { isNew ? Palette.jadeSoft : Palette.sunken }

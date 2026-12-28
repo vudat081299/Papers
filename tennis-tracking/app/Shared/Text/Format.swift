@@ -53,6 +53,8 @@ enum Format {
         return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
     }
 
+    /// 1062 becomes "1.062".
+    static func count(_ value: Int) -> String { number(Double(value)) }
     static func percent(_ fraction: Double) -> String { number(fraction * 100) + "%" }
     static func swing(_ dps: Double) -> String { number(dps) + " °/s" }
     static func metres(_ value: Double) -> String { number(value, digits: 1) + " m" }

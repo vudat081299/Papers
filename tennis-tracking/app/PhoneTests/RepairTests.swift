@@ -114,8 +114,8 @@ final class RepairTests: XCTestCase {
         let start = report(.notEnough, n: 100, next: 240, unfinished: 30)
         let note = OutcomeQueue.note(start, before: start)
         XCTAssertTrue(note.contains("ít nhất 110 cú"))
-        XCTAssertTrue(note.contains("30 cú nằm trong buổi chưa ghi đủ"))
-        XCTAssertFalse(OutcomeQueue.note(report(.notEnough, n: 100, next: 240), before: start).contains("chưa ghi đủ"))
+        XCTAssertTrue(note.contains("30 cú nằm trong buổi chưa chấm đủ"))
+        XCTAssertFalse(OutcomeQueue.note(report(.notEnough, n: 100, next: 240), before: start).contains("chưa chấm đủ"))
         XCTAssertTrue(OutcomeQueue.note(report(.notEnough, n: 100, next: 240, unfinished: 200), before: start).contains("ít nhất 1 cú"))
         let reached = report(.noDifferenceSeen, n: 250, next: 480)
         XCTAssertTrue(OutcomeQueue.note(reached, before: start).contains("Đã đủ cú"))
@@ -237,11 +237,13 @@ final class RepairTests: XCTestCase {
 
     func testNegativeTrialIsNoReasonToStop() {
         let report = TrialReport(verdict: .worse, oldBlocks: 13, newBlocks: 13, oldStrokes: 130, newStrokes: 130, diff: -0.2, p: 0.01)
-        let answer = TrialAnswer(report, unverified: 0, change: .technique)
+        let blocks = (0..<26).map { TrialBlock(arm: $0 % 2 == 0 ? "new" : "old", in: $0 % 2 == 0 ? 5 : 7, total: 10) }
+        let result = TrialProgress.Result(report: report, blocks: blocks)
+        let answer = TrialAnswer(result, change: .technique)
         XCTAssertEqual(answer.headline, "Cách mới chưa tốt hơn lúc này")
         XCTAssertTrue(answer.cautions[0].contains("trước khi tốt lên"))
         XCTAssertTrue(answer.cautions.contains(TrialAnswer.countsOnlyIn))
-        XCTAssertFalse(TrialAnswer(report, unverified: 0, change: .tactic).cautions[0].contains("kỹ thuật"))
+        XCTAssertFalse(TrialAnswer(result, change: .tactic).cautions[0].contains("kỹ thuật"))
     }
 
     func testWearerGuess() {

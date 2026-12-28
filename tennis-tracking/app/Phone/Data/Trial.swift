@@ -44,8 +44,11 @@ struct Trial: Codable, Equatable, Identifiable, Sendable {
         return order.indices.first { !done.contains($0) }
     }
 
-    func way(_ index: Int) -> String { order[index] == "new" ? newWay : oldWay }
-    func armTitle(_ index: Int) -> String { order[index] == "new" ? "Cách mới" : "Cách cũ" }
+    var blocksLeft: Int { order.count - Set(runs.map(\.index)).count }
+
+    func isNewWay(_ index: Int) -> Bool { order[index] == "new" }
+    func way(_ index: Int) -> String { isNewWay(index) ? newWay : oldWay }
+    func armTitle(_ index: Int) -> String { isNewWay(index) ? "Cách mới" : "Cách cũ" }
     func blockID(_ index: Int) -> String { "\(id)-\(index + 1)" }
 
     /// Blocks that brought nothing are offered again.

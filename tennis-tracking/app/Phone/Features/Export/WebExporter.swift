@@ -91,7 +91,7 @@ struct WebExporter: Sendable {
             guard !own.isEmpty else { return nil }
             let progress = TrialProgress.make(trial, sessions: own)
             return WebTrial(trialID: trial.id, title: trial.name, blocksDone: progress.ready, blocksPlanned: progress.planned,
-                            report: progress.report)
+                            report: progress.result?.report)
         }
         return WebAnswers(miss: WebMiss(miss.report, unverified: miss.unverified),
                           fatigue: WebFatigue(fatigue.report, unverified: fatigue.unverified), trials: answered)

@@ -6,11 +6,9 @@ struct TrialShares: Equatable, Sendable {
     let old: Double
     let new: Double
 
-    init(old: Double, new: Double) { (self.old, self.new) = (old, new) }
-
     init?(_ blocks: [TrialBlock]) {
         guard let old = Self.mean(blocks, arm: "old"), let new = Self.mean(blocks, arm: "new") else { return nil }
-        self.init(old: old, new: new)
+        (self.old, self.new) = (old, new)
     }
 
     private static func mean(_ blocks: [TrialBlock], arm: String) -> Double? {
@@ -32,6 +30,12 @@ struct PlayedSession: Sendable {
 }
 
 struct TrialProgress: Equatable, Sendable {
+    struct Result: Equatable, Sendable {
+        var report: TrialReport
+        var blocks: [TrialBlock]
+        var chance: TrialChance?
+    }
+
     /// Everything the trial screen may show before the end.
     var ready = 0
     var planned = 0
@@ -41,9 +45,7 @@ struct TrialProgress: Equatable, Sendable {
     var void: [Int] = []
     var unverifiedSessions = 0
     /// Only once every planned block is finished; looking earlier would invite stopping at a lucky moment.
-    var report: TrialReport?
-    /// Together with `report`.
-    var shares: TrialShares?
+    var result: Result?
 
     static func load(_ trial: Trial, from repository: SessionRepository) async -> TrialProgress {
         var bundles: [SessionBundle] = []
@@ -51,11 +53,6 @@ struct TrialProgress: Equatable, Sendable {
             if let bundle = try? await repository.bundle(id) { bundles.append(bundle) }
         }
         return make(trial, bundles: bundles)
-    }
-
-    /// `nil` before the end.
-    func answer(for trial: Trial) -> TrialAnswer? {
-        report.map { TrialAnswer($0, unverified: unverifiedSessions, change: trial.change, shares: shares) }
     }
 
     static func make(_ trial: Trial, bundles: [SessionBundle]) -> TrialProgress {
@@ -71,8 +68,8 @@ struct TrialProgress: Equatable, Sendable {
         progress.unrecorded = tally.unrecorded
         progress.void = trial.runs.map(\.index).filter { tally.void.contains(trial.blockID($0)) }.sorted()
         if tally.isComplete {
-            progress.report = TrialAnalysis.run(tally, seed: trial.seed)
-            progress.shares = TrialShares(tally.finished)
+            let (report, chance) = TrialAnalysis.compare(tally.finished, seed: trial.seed)
+            progress.result = Result(report: report, blocks: tally.finished, chance: chance)
         }
         return progress
     }

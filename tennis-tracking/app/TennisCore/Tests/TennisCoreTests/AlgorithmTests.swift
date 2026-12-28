@@ -681,6 +681,25 @@ final class AlgorithmTests: XCTestCase {
         XCTAssertEqual(report.oldBlocks, 12)
     }
 
+    func testChanceShowsTheShufflesBehindTheVerdict() throws {
+        let landed = [8, 7, 9, 8, 6, 8, 9, 7, 8, 9, 7, 8, 7, 6, 5, 7, 6, 8, 4, 6, 7, 5, 6, 7, 5, 7]
+        let blocks = landed.enumerated().map { TrialBlock(arm: $0.offset < 13 ? "new" : "old", in: $0.element, total: 10) }
+        let result = TrialAnalysis.compare(blocks, seed: 7)
+        let (chance, observed) = (try XCTUnwrap(result.chance), try XCTUnwrap(result.report.diff))
+        XCTAssertEqual(result.report, TrialAnalysis.run(blocks, seed: 7))
+        XCTAssertEqual(chance.counts.reduce(0, +), TennisConfig.trialPermutations)
+        XCTAssertLessThanOrEqual(chance.counts.count, TrialChance.maxColumns)
+        // The columns as far out as the trial itself hold exactly the shuffles that `p` counts.
+        let extreme = chance.counts.indices.filter { abs(chance.difference($0)) >= abs(observed) - 1e-9 }.reduce(0) { $0 + chance.counts[$1] }
+        XCTAssertEqual(Double(extreme + 1) / Double(TennisConfig.trialPermutations + 1), try XCTUnwrap(result.report.p), accuracy: 1e-12)
+        XCTAssertNil(TrialAnalysis.compare(Array(blocks.prefix(20)), seed: 7).chance)
+    }
+
+    func testChanceOfEqualBlocksIsOneColumn() throws {
+        let blocks = (0..<26).map { TrialBlock(arm: $0 % 2 == 0 ? "old" : "new", in: 5, total: 10) }
+        XCTAssertEqual(try XCTUnwrap(TrialAnalysis.compare(blocks, seed: 1).chance).counts, [TennisConfig.trialPermutations])
+    }
+
     func testSummary() {
         let rows = (0..<31).map {
             ShotRow(eventID: "\($0)", sessionID: "s", kind: .forehand, swingDPS: Double($0), runMPS: nil, depthM: nil,

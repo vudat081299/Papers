@@ -5,6 +5,8 @@ import TennisCore
 struct SessionRows: Sendable {
     var info: SessionInfo
     var rows: [ShotRow]
+    /// Where the player stood for each stroke that was seen, folded to one end of the court.
+    var places: [Point2]
     /// The two clocks were matched, but nothing confirmed it.
     var isUnverified: Bool
     /// Strokes the player marked on the Watch.
@@ -12,14 +14,23 @@ struct SessionRows: Sendable {
     /// Strokes can be shown: there is a video and a clock match.
     var hasClips: Bool
 
-    init(info: SessionInfo, rows: [ShotRow], isUnverified: Bool = false, marked: Set<String> = [], hasClips: Bool = true) {
-        self.info = info; self.rows = rows; self.isUnverified = isUnverified; self.marked = marked; self.hasClips = hasClips
+    init(info: SessionInfo, rows: [ShotRow], places: [Point2] = [], isUnverified: Bool = false, marked: Set<String> = [], hasClips: Bool = true) {
+        self.info = info; self.rows = rows; self.places = places; self.isUnverified = isUnverified; self.marked = marked; self.hasClips = hasClips
     }
 
     init(_ bundle: SessionBundle) {
         let rows = bundle.rows
-        self.init(info: bundle.info, rows: rows, isUnverified: bundle.sync?.status == .unverified, marked: Marks.strokes(bundle, rows: rows),
+        self.init(info: bundle.info, rows: rows, places: Self.places(bundle, rows), isUnverified: bundle.sync?.status == .unverified, marked: Marks.strokes(bundle, rows: rows),
                   hasClips: bundle.hasClips)
+    }
+
+    /// `ShotRow` keeps only the depth.
+    private static func places(_ bundle: SessionBundle, _ rows: [ShotRow]) -> [Point2] {
+        let real = Set(rows.map(\.eventID))
+        let (times, track) = TrackSmoother.track(bundle.positions)
+        return bundle.events.filter { real.contains($0.eventID) }.compactMap { event in
+            event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }.map(Court.fold)
+        }
     }
 
     /// Sessions with strokes, oldest first.
@@ -66,11 +77,7 @@ struct SessionRows: Sendable {
 
     /// Empty when no session is half recorded.
     static func unfinishedNote(_ count: Int) -> String {
-        count == 0 ? "" : " \(count) cú nằm trong buổi chưa ghi đủ: app chỉ tính buổi đã ghi từ \(Format.percent(TennisConfig.missMinRecorded)) số cú thuận tay dùng được."
-    }
-
-    static func nextLookNote(_ next: Int?, available: Int) -> String {
-        next.map { " Lần tính tiếp theo khi có \($0) cú, hiện có \(available)." } ?? ""
+        count == 0 ? "" : " \(count) cú nằm trong buổi chưa chấm đủ: app chỉ tính buổi đã chấm từ \(Format.percent(TennisConfig.missMinRecorded)) số cú thuận tay dùng được."
     }
 
     /// Added to every answer that rests on video times. Empty when all sessions were checked.

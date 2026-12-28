@@ -54,10 +54,13 @@ public enum TrialAnalysis {
     }
 
     /// The calculation alone. Blocks without a clear result are left out.
-    public static func run(_ blocks: [TrialBlock], seed: UInt64) -> TrialReport {
+    public static func run(_ blocks: [TrialBlock], seed: UInt64) -> TrialReport { compare(blocks, seed: seed).report }
+
+    /// The same calculation, and the differences it found by shuffling. `chance` is `nil` with `notEnough`.
+    public static func compare(_ blocks: [TrialBlock], seed: UInt64) -> (report: TrialReport, chance: TrialChance?) {
         let used = blocks.filter { $0.total > 0 && ($0.arm == "old" || $0.arm == "new") }
         var report = summary(used)
-        guard min(report.oldBlocks, report.newBlocks) >= TennisConfig.trialMinBlocks else { return report }
+        guard min(report.oldBlocks, report.newBlocks) >= TennisConfig.trialMinBlocks else { return (report, nil) }
 
         let rates = used.map { Double($0.in) / Double($0.total) }
         var isNew = used.map { $0.arm == "new" }
@@ -68,16 +71,20 @@ public enum TrialAnalysis {
         }
         let observed = difference()
         var generator = SplitMix64(seed: seed)
-        var extreme = 0
+        var shuffled: [Double] = []
+        shuffled.reserveCapacity(TennisConfig.trialPermutations)
         for _ in 0..<TennisConfig.trialPermutations {
             generator.shuffle(&isNew)
-            if abs(difference()) >= abs(observed) - 1e-12 { extreme += 1 }
+            shuffled.append(difference())
         }
+        let extreme = shuffled.filter { abs($0) >= abs(observed) - 1e-12 }.count
         let p = Double(extreme + 1) / Double(TennisConfig.trialPermutations + 1)
         report.diff = observed
         report.p = p
         report.verdict = p < TennisConfig.trialAlpha ? (observed > 0 ? .works : .worse) : .unclear
-        return report
+        // One ball more in one block changes the difference by this much.
+        let step = (1 / Double(report.newBlocks) + 1 / Double(report.oldBlocks)) / Double(used.map(\.total).max() ?? 1)
+        return (report, TrialChance(shuffled, around: observed, step: step))
     }
 }
 

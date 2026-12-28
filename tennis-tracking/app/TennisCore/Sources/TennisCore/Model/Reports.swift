@@ -15,6 +15,8 @@ public struct ShotRow: Codable, Equatable, Sendable, Identifiable {
     public var recordedAt: Double?
 
     public var id: String { sessionID + "/" + eventID }
+    /// `nil` when the player was not seen, or too far away to measure.
+    public var movement: Movement? { runMPS.map(TrackSmoother.movement) }
 
     public init(eventID: String, sessionID: String, kind: StrokeKind, swingDPS: Double, runMPS: Double?, depthM: Double?,
                 minute: Double, outcome: ShotOutcome?, recordedAt: Double? = nil) {

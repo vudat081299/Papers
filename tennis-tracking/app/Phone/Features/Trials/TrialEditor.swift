@@ -11,28 +11,28 @@ struct TrialEditor: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Space.l) {
+            VStack(alignment: .leading, spacing: Space.l) {
                 ChangePicker(change: $draft.change)
                 if draft.change == .technique {
                     Notice(.warning, title: "Tập 3 đến 4 tuần cho quen rồi mới thử",
                            text: "Kỹ thuật mới thường làm bạn đánh kém đi lúc đầu, thử ngay thì dễ bị chấm oan. Tạo sẵn rồi để đó cũng được.")
                 }
-                TrialPlanCard(draft: $draft)
+                TrialPlanPart(draft: $draft)
                 if draft.change != nil {
                     ways
                     create
                 }
             }
-            .padding(Space.l)
+            .foregroundStyle(Palette.ink)
+            .padding(Space.page)
         }
         .scrollDismissesKeyboard(.interactively)
         .screenBackground()
-        .navigationTitle("Thử nghiệm mới")
-        .navigationBarTitleDisplayMode(.inline)
+        .bandNavigation("Phiên thử mới")
     }
 
     private var ways: some View {
-        Card("So hai cách") {
+        PagePart("So hai cách") {
             TrialField(label: "Tên", example: "đánh chéo sân khi bị ép", text: $draft.name)
             TrialField(label: "Cách cũ", example: "đánh như thường lệ", text: $draft.oldWay)
             TrialField(label: "Cách mới", example: "đánh bóng cao và sâu hơn", text: $draft.newWay)
@@ -52,7 +52,7 @@ struct TrialEditor: View {
         .buttonStyle(.primary)
         .disabled(!draft.isComplete || isTaken)
         Text("Thứ tự bốc một lần, không đổi. Kết quả chỉ hiện khi xong mọi lượt.")
-            .font(.footnote).foregroundStyle(Palette.faint).multilineTextAlignment(.center)
+            .font(.footnote).foregroundStyle(Palette.faint).multilineTextAlignment(.center).frame(maxWidth: .infinity)
     }
 }
 
