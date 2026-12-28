@@ -67,8 +67,8 @@ struct SessionFixture {
         manifest = try writer.finish()
     }
 
-    /// `session`: what the Watch says about the session along with every file.
-    func send(chunks: [Int]? = nil, manifest sendsManifest: Bool = true, session: SessionInfo? = nil) async throws {
+    /// `session`: what the Watch says about the session along with every file. `through`: the inbox after a restart of the app.
+    func send(chunks: [Int]? = nil, manifest sendsManifest: Bool = true, session: SessionInfo? = nil, through restarted: TransferInbox? = nil) async throws {
         for chunk in manifest.chunks where chunks?.contains(chunk.index) ?? true {
             try give(SessionStore.File.chunk(chunk.index), .chunk, index: chunk.index, crc32: chunk.crc32, count: chunk.count, session: session)
         }
@@ -76,7 +76,7 @@ struct SessionFixture {
             let data = try Data(contentsOf: watchFolder.appendingPathComponent(SessionStore.File.manifest))
             try give(SessionStore.File.manifest, .manifest, index: manifest.chunks.count, crc32: CRC32.checksum(data), count: manifest.sampleCount, session: session)
         }
-        await inbox.drain()
+        await (restarted ?? inbox).drain()
     }
 
     private func give(_ name: String, _ kind: TransferMetadata.Kind, index: Int, crc32: UInt32, count: Int, session: SessionInfo?) throws {

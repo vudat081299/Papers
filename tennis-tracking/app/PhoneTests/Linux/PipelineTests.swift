@@ -84,7 +84,7 @@ final class PipelineTests: XCTestCase {
         XCTAssertGreaterThan(edited.first { $0.id == "mine" }?.peakDPS ?? 0, 800)
         XCTAssertEqual(StrokeFilter(kinds: [.backhand]).apply(edited).map(\.id), ["mine"])
         XCTAssertEqual(StrokeFilter(results: [.recorded(.in)]).apply(edited).map(\.id), [ids[1]])
-        let work = await repository.work(id)
+        let work = try await repository.work(id)
         XCTAssertNotNil(work.manualPeaks["mine"])
     }
 
@@ -109,7 +109,7 @@ final class PipelineTests: XCTestCase {
 
         // The same files once more change nothing.
         try await fixture.send()
-        let after = await repository.work(id)
+        let after = try await repository.work(id)
         XCTAssertEqual(after, second.work)
     }
 
@@ -121,7 +121,7 @@ final class PipelineTests: XCTestCase {
         try await fixture.send()
         // What a run that began before the second manifest writes at its end.
         try await repository.saveStrokes(StrokeFile(modelVersion: "m", strokes: []), from: before)
-        let work = await repository.work(id)
+        let work = try await repository.work(id)
         XCTAssertTrue(work.namesStale)
     }
 
@@ -136,7 +136,7 @@ final class PipelineTests: XCTestCase {
         try await fixture.send()
         await center.refresh(id)
         for _ in 0..<600 {
-            let work = await repository.work(id)
+            let work = try await repository.work(id)
             if center.current == nil, work.positionsDone, !work.namesStale { break }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
@@ -206,8 +206,34 @@ final class PipelineTests: XCTestCase {
             _ = try await AnalysisPipeline(repository: fixture.repository).run(fixture.id) { _, _ in }
             XCTFail("a video without readable frames must not count as done")
         } catch { XCTAssertTrue(error is PlayerLocator.Unreadable) }
-        let work = await fixture.repository.work(fixture.id)
+        let work = try await fixture.repository.work(fixture.id)
         XCTAssertFalse(work.positionsDone)
+        try await assertTheNextTryWorks(fixture)
+    }
+
+    func testAVideoThatBreaksOffHalfwayKeepsItsPlaceAndCanBeTriedAgain() async throws {
+        let fixture = try await prepared()
+        FakeMedia.isBroken = { $0 > 80 }
+        do {
+            _ = try await AnalysisPipeline(repository: fixture.repository).run(fixture.id) { _, _ in }
+            XCTFail("the second half was never seen")
+        } catch { XCTAssertTrue(error is PlayerLocator.Unreadable) }
+        let work = try await fixture.repository.work(fixture.id)
+        XCTAssertFalse(work.positionsDone)
+        XCTAssertEqual(try XCTUnwrap(work.locatedUntil), SessionFixture.videoStart + 80, accuracy: 1)
+        try await assertTheNextTryWorks(fixture)
+    }
+
+    /// The decoder was in trouble, not the file.
+    private func assertTheNextTryWorks(_ fixture: SessionFixture) async throws {
+        FakeMedia.isBroken = { _ in false }
+        let state = try await AnalysisPipeline(repository: fixture.repository).run(fixture.id) { _, _ in }
+        XCTAssertEqual(state, .done)
+        let bundle = try await fixture.repository.bundle(fixture.id)
+        XCTAssertEqual(bundle.work.unreadableFrames, 0)
+        for time in [1.0, 60, 100, 158] {
+            XCTAssertTrue(bundle.positions.contains { $0.seen && abs($0.tVideo - SessionFixture.videoStart - time) < 2 }, "nothing near \(time) s")
+        }
     }
 
     func testARightGuessCountsWithoutAnotherRun() async throws {

@@ -10,6 +10,7 @@ tennis-tracking/
   app/project.yml              XcodeGen: app iOS "TennisTracking", app watchOS "TennisTrackingWatch"
   app/TennisCore/              Swift package thuần Foundation; chạy và test được trên Linux
   app/Watch/  app/Phone/       SwiftUI của từng app
+  app/Shared/                  phần chung, biên dịch thẳng vào cả hai app
   app/PhoneTests/              test của app iPhone: Cmd-U trong Xcode, Linux/run.sh trên Linux
   app/PhoneUITests/            mở từng màn hình trên máy giả lập
   analysis/tennis_tracking/    package Python: đọc phiên, phân tích, EDA, dạy model, xuất Core ML
@@ -111,6 +112,8 @@ Video bị ngắt:
 Gửi file:
 
 - iPhone nhận trùng thì bỏ qua theo `(session_id, index, crc32)`. Chỉ ack khi đủ mọi chunk trong manifest và CRC đều đúng.
+- Mở app: buổi đã đủ mà chưa từng ack thì ack lại.
+- Buổi người chơi đã xoá trên iPhone: bỏ file đến sau, vẫn ack bằng `count` và `crc32` của manifest để Watch thôi gửi và cho xoá.
 - File không cất được hoặc hỏng: iPhone gửi `resend` khi còn trên 200 MB trống, tối đa 5 lần một phiên trong một lần mở app.
 - Watch chỉ cho xoá phiên sau khi nhận ack khớp `sample_count` và CRC của manifest. Nhận `resend` hoặc bấm "Gửi lại" thì gửi lại những phần chưa ack.
 - `crc32` của chunk tính trên phần mẫu (như trong header); của manifest tính trên nguyên file, `index` của manifest là số chunk. `session` là `session.json`, để iPhone biết phiên do Watch tự bắt đầu. `log` không cần ack.

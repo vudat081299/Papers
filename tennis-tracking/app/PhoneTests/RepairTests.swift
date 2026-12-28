@@ -219,7 +219,7 @@ final class RepairTests: XCTestCase {
         let folder = SessionFixture.temporary()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data(#"{"droppedFrames": 7, "positionsDone": true, "wearer": [{"tVideo": 12.25}]}"#.utf8).write(to: folder.appendingPathComponent("s.json"))
-        let work = await SessionRepository(sessions: SessionFixture.temporary(), work: folder).work("s")
+        let work = try await SessionRepository(sessions: SessionFixture.temporary(), work: folder).work("s")
         XCTAssertEqual(work.droppedFrames, 7)
         XCTAssertTrue(work.positionsDone)
         XCTAssertEqual(work.wearer.map(\.tVideo), [12.25])

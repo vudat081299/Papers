@@ -6,11 +6,12 @@ set -eu
 SOURCE=$(cd "$1" && pwd); mkdir -p "$2"; OUT=$(cd "$2" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd); APP=$(cd "$HERE/../../app" && pwd)
 BUILD=$(mktemp -d); mkdir -p "$BUILD/Sources/demo"
-grep -LE '^(@preconcurrency )?import (SwiftUI|UIKit)' "$APP"/Phone/Analysis/*.swift "$APP"/Phone/Shared/*.swift | while read -r file; do cp "$file" "$BUILD/Sources/demo/"; done
+# Only what macOS has too, and no screens.
+grep -rLE '^(@preconcurrency )?import (SwiftUI|UIKit|WatchConnectivity)' --include='*.swift' "$APP"/Phone/Analysis "$APP"/Phone/Data "$APP"/Shared \
+  | while read -r file; do cp "$file" "$BUILD/Sources/demo/"; done
 # Keeps the screen awake, which only an iPhone needs.
 rm "$BUILD/Sources/demo/AnalysisCenter.swift"
-cp "$APP"/Phone/Transfer/Log.swift "$APP"/Phone/Capture/VideoParts.swift "$APP"/Phone/Review/{OutcomeQueue,StrokeItem,HeatMap}.swift \
-   "$APP"/PhoneTests/DemoRun.swift "$BUILD/Sources/demo/"
+cp "$APP"/PhoneTests/DemoRun.swift "$BUILD/Sources/demo/"
 cat > "$BUILD/Sources/demo/main.swift" <<'S'
 import Foundation
 

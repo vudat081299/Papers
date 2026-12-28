@@ -51,6 +51,14 @@ struct AudioTrackReader {
 
 enum CoreMLClassifier { static func bundled(_ name: String) async throws -> any StrokeClassifying { NoClassifier() } }
 
+enum MovieRecorder {
+    /// A made-up film holds its length as text.
+    @Sendable static func playableSeconds(_ film: URL) async throws -> Double {
+        guard let seconds = Double(try String(contentsOf: film, encoding: .utf8)) else { throw CocoaError(.fileReadCorruptFile) }
+        return seconds
+    }
+}
+
 @MainActor enum ScreenAwake { static func set(_ reason: String, _ active: Bool) {} }
 
 extension ProcessInfo {

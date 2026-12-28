@@ -35,7 +35,7 @@ struct ReadyView: View {
                 } label: {
                     VStack(alignment: .leading) {
                         Text(model.profile.playerID).lineLimit(1)
-                        Text("Cầm vợt tay \(handName(model.profile.racketHand))").font(.footnote).foregroundStyle(.secondary)
+                        Text("Cầm vợt tay \(model.profile.racketHand.title)").font(.footnote).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -55,28 +55,13 @@ struct ReadyView: View {
 
     private var battery: String {
         guard let battery = model.device.battery else { return "Chưa rõ" }
-        return battery.formatted(.percent.precision(.fractionLength(0))) + (model.device.isCharging ? ", đang sạc" : "")
+        return Format.percent(battery) + (model.device.isCharging ? ", đang sạc" : "")
     }
 
     private var storage: String {
-        model.device.freeBytes.map { $0.formatted(.byteCount(style: .file)) } ?? "Chưa rõ"
+        model.device.freeBytes.map(Format.bytes) ?? "Chưa rõ"
     }
 }
-
-/// Said before play, on this screen and while recording.
-struct WristWarning: View {
-    var body: some View {
-        Label {
-            Text("Không đeo ở tay cầm vợt: vẫn ghi được, nhưng dễ sót cú và không có tốc độ vung.")
-                .font(.footnote)
-        } icon: {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-func handName(_ hand: Hand) -> String { hand == .right ? "phải" : "trái" }
 
 private struct StatusLine: View {
     let title: String
@@ -96,46 +81,5 @@ private struct StatusLine: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct ProfileView: View {
-    @Environment(WatchModel.self) private var model
-    @State private var playerID = ""
-
-    var body: some View {
-        Form {
-            Section {
-                TextField("Mã người chơi", text: $playerID)
-                    .onSubmit(save)
-                Picker("Tay cầm vợt", selection: hand) {
-                    Text("Tay phải").tag(Hand.right)
-                    Text("Tay trái").tag(Hand.left)
-                }
-            } footer: {
-                Text("Dùng khi bắt đầu từ Watch. Bắt đầu từ iPhone thì lấy theo iPhone. Đang đeo ở tay \(handName(DeviceStatus.wrist)), theo cài đặt của đồng hồ. Đổi tay thì đổi cả trong Cài đặt của Watch, mục Cài đặt chung, Hướng.")
-            }
-        }
-        .navigationTitle("Người đeo")
-        .onAppear { playerID = model.profile.playerID }
-        .onDisappear(perform: save)
-    }
-
-    private var hand: Binding<Hand> {
-        Binding {
-            model.profile.racketHand
-        } set: { new in
-            var profile = model.profile
-            profile.racketHand = new
-            model.updateProfile(profile)
-        }
-    }
-
-    private func save() {
-        let id = playerID.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !id.isEmpty else { return }
-        var profile = model.profile
-        profile.playerID = id
-        model.updateProfile(profile)
     }
 }

@@ -29,6 +29,7 @@ targets:
     platform: iOS
     sources:
       - path: Phone
+      - path: Shared
     dependencies:
       - package: TennisCore
       - target: TennisTrackingWatch
@@ -70,6 +71,7 @@ targets:
     platform: watchOS
     sources:
       - path: Watch
+      - path: Shared
     dependencies:
       - package: TennisCore
       - sdk: HealthKit.framework

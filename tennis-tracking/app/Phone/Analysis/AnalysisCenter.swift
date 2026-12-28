@@ -40,7 +40,8 @@ final class AnalysisCenter {
             states[id] = state == .queued && stopped.contains(id) ? .paused : state
             if state == .queued { enqueue(id) }
         } catch {
-            states[id] = .failed("Không đọc được dữ liệu của buổi này.")
+            Log.fail(.analysis, "read where a session stands", error)
+            states[id] = .failed("Không đọc được dữ liệu của buổi này. " + ErrorText.advice(error))
         }
     }
 
@@ -91,6 +92,8 @@ final class AnalysisCenter {
         let id = queue.removeFirst()
         current = id
         ScreenAwake.set("analysis", true)
+        Log.file.follow(pipeline.repository.folder(id))
+        Log.note(.analysis, "started")
         let pipeline = pipeline
         task = Task { [weak self] in
             let result: AnalysisState
@@ -101,7 +104,12 @@ final class AnalysisCenter {
             } catch is CancellationError {
                 result = .paused
             } catch {
-                result = Task.isCancelled ? .paused : .failed("Phân tích bị dừng: \(error.localizedDescription)")
+                if Task.isCancelled {
+                    result = .paused
+                } else {
+                    Log.fail(.analysis, "analyse", error)
+                    result = .failed((error as? PlayerLocator.Unreadable)?.message ?? "Phân tích bị dừng. " + ErrorText.advice(error))
+                }
             }
             self?.finish(id, result)
         }
@@ -117,6 +125,7 @@ final class AnalysisCenter {
         task = nil
         current = nil
         ScreenAwake.set("analysis", false)
+        Log.note(.analysis, "ended: \(result)")
         states[id] = result
         revision += 1
         if result == .paused, !stopped.contains(id) {

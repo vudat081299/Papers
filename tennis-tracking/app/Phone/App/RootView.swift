@@ -21,7 +21,6 @@ struct RootView: View {
         .fullScreenCover(isPresented: Binding(get: { !app.settings.introSeen }, set: { app.settings.introSeen = !$0 })) {
             IntroView(settings: app.settings)
         }
-        .task { await app.begin() }
         .errorAlert("Có lỗi", message: Bindable(app).error)
     }
 }
