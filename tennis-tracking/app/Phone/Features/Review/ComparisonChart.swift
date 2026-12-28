@@ -42,6 +42,7 @@ struct ComparisonChart: View {
         }
         .frame(height: height)
         .padding(.top, headroom)
+        .overlay(alignment: .topLeading) { key }
         // The axes run out of room beyond this; the sentence above and VoiceOver say the same.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .ignore)
@@ -53,12 +54,10 @@ struct ComparisonChart: View {
         if let usual = comparison.usual {
             RectangleMark(yStart: .value("Thấp", shown(usual.lowerBound)), yEnd: .value("Cao", shown(usual.upperBound)))
                 .foregroundStyle(Palette.jadePale)
-                .annotation(position: .overlay, alignment: .topLeading) { name("thường gặp") }
         } else if let middle = comparison.middle {
             RuleMark(y: .value("Mức giữa", shown(middle)))
                 .foregroundStyle(Palette.faint.opacity(0.6))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                .annotation(position: .top, alignment: .leading) { name("giữa các buổi trước") }
         }
     }
 
@@ -91,8 +90,13 @@ struct ComparisonChart: View {
         }
     }
 
-    private func name(_ text: String) -> some View {
-        Text(text).font(.caption2).foregroundStyle(Palette.faint).padding(.horizontal, Space.xs).padding(.vertical, 2)
+    /// Above the plot: inside it, a session would lie under the words.
+    @ViewBuilder private var key: some View {
+        if comparison.usual != nil {
+            KeyItem("Khoảng thường gặp") { SwatchBox(Swatch(Palette.jadePale)).frame(height: 10) }.font(.caption)
+        } else if comparison.middle != nil {
+            KeyItem("Mức giữa các buổi trước") { DashedLine() }.font(.caption)
+        }
     }
 
     private func shown(_ value: Double) -> Double { comparison.metric == .inRate ? value * 100 : value }

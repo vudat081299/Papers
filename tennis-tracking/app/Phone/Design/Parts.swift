@@ -53,6 +53,39 @@ struct KindKey: View {
     }
 }
 
+/// One line of a legend.
+@MainActor
+struct KeyItem<Mark: View>: View {
+    let text: String
+    let mark: Mark
+
+    init(_ text: String, @ViewBuilder mark: () -> Mark) {
+        self.text = text
+        self.mark = mark()
+    }
+
+    var body: some View {
+        HStack(spacing: Space.s) {
+            mark.frame(width: 18).accessibilityHidden(true)
+            Text(text).foregroundStyle(Palette.faint)
+        }
+    }
+}
+
+/// The mark of a dashed line in a legend.
+struct DashedLine: View {
+    var body: some View {
+        GeometryReader { proxy in
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: 0.75))
+                path.addLine(to: CGPoint(x: proxy.size.width, y: 0.75))
+            }
+            .stroke(Palette.net, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+        }
+        .frame(height: 1.5)
+    }
+}
+
 /// A number worth reading from across the room, with its unit.
 @MainActor
 struct BigNumber: View {

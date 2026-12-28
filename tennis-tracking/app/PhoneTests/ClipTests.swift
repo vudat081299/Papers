@@ -21,6 +21,12 @@ final class ClipTests: XCTestCase {
         XCTAssertEqual(curve.time(at: -1), 8)
     }
 
+    func testTheAxisCountsFromTheStroke() {
+        let ends = curve([], span: 7...11.5).ends
+        XCTAssertTrue(ends.first.hasPrefix("3"), ends.first)
+        XCTAssertTrue(ends.last.hasPrefix("1,5"), ends.last)
+    }
+
     func testAMarkSitsOnThePeakOfItsStroke() {
         let curve = curve([(9, 1600), (9.9, 300), (10.1, 800), (11, 100)])
         XCTAssertEqual(curve.height(of: curve.strokes[0]), 0.5, accuracy: 0.001)

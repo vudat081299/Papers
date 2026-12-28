@@ -34,6 +34,7 @@ extension Gallery {
         },
         GalleryPage("trial-untouched") { _ in trial(played: 0, TrialProgress(ready: 0, planned: 26)) },
         GalleryPage("trial-running") { _ in trial(played: 9, TrialProgress(ready: 7, planned: 26), toRecord: [SessionStrokes(id: "s", date: Samples.day, count: 12)]) },
+        GalleryPage("trial-empty-block") { _ in trial(played: 26, TrialProgress(ready: 24, planned: 26, void: [3, 9])) },
         GalleryPage("trial-works") { _ in trial(played: 26, Samples.finished(.works, old: 0.61, new: 0.78, p: 0.004)) },
         GalleryPage("trial-worse") { _ in trial(played: 26, Samples.finished(.worse, old: 0.72, new: 0.55, p: 0.02)) },
         GalleryPage("trial-unclear") { _ in trial(played: 26, Samples.finished(.unclear, old: 0.66, new: 0.7, p: 0.41)) },
