@@ -48,6 +48,7 @@ struct WearerPickView: View {
                     .font(.subheadline).foregroundStyle(Palette.faint)
                 if pick.canUndo { Button("Trả lời lại chỗ trước") { pick.undo() }.buttonStyle(.text).tightTouch() }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(isWide ? Space.m : Space.l)
         }
         .scrollBounceBehavior(.basedOnSize)

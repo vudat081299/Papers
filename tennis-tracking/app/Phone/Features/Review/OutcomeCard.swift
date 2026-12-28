@@ -69,7 +69,7 @@ struct OutcomeSummary<Strokes: View>: View {
     }
 
     @ViewBuilder private func cell(_ result: StrokeFilter.Result, _ count: Int) -> some View {
-        let cell = CountCell(title: result.title, count: count) { OutcomeMark(result.outcome) }
+        let cell = CountCell(title: result == .missing ? "Còn thiếu" : result.title, count: count) { OutcomeMark(result.outcome) }
         if count > 0, let strokes {
             NavigationLink { strokes(result) } label: { cell }.buttonStyle(.plain)
         } else {

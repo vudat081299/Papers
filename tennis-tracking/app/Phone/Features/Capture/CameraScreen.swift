@@ -91,6 +91,15 @@ struct CameraScreen<Camera: View>: View {
             CourtLines(lines: CourtLines.projected(calibration))
         } else if case .setup(let state) = stage, state.isLandscape, showsGuide {
             CourtLines(lines: CourtGuide.lines(corner: state.corner, lens: state.lens), isGuide: true)
+            Text("Xoay máy cho vạch sân trùng khung đứt nét")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .padding(.horizontal, Space.m)
+                .padding(.vertical, 6)
+                .background(.black.opacity(0.6), in: Capsule())
+                .frame(maxHeight: .infinity, alignment: .top)
+                .padding(Space.s)
         }
     }
 

@@ -68,6 +68,7 @@ private struct CurvePicture: View {
                 // On the side that the peak leaves free.
                 Text("Cổ tay xoay")
                     .font(.caption2).foregroundStyle(Palette.faint)
+                    .padding(.top, 3)
                     .frame(width: size.width, alignment: curve.share(of: own.time) < 0.4 ? .trailing : .leading)
             }
             ForEach(curve.strokes) { stroke in

@@ -47,7 +47,7 @@
   function open() { return S.filter(function (s) { return s.kind === 'forehand' && !s.out; }); }
   function body(label, kids) { return h('div', { class: 'tt-p__body', tabindex: '0', role: 'region', 'aria-label': label, 'data-home': '' }, kids); }
   function swatch(o) { return h('span', { class: 'tt-sw', style: '--c: var(--tt-' + o[0] + ')' }); }
-  function prompt() { var n = open().length; return n ? btn('tt-btn tt-btn--soft', [h('span', null, n + ' cú thuận tay chưa có kết quả'), 'Ghi', D.icon('next', 15, 2.8)], record, 'record') : null; }
+  function prompt() { var n = open().length; return n ? btn('tt-btn tt-btn--soft', [h('span', null, 'Ghi kết quả ' + n + ' cú thuận tay'), D.icon('next', 15, 2.8)], record, 'record') : null; }
   function record() { var list = open(); go('stroke', { walk: list.map(function (s) { return s.id; }), id: list[0].id, from: st.screen }); }
   function outcomes(list) { return OUT.map(function (o) { return [list.filter(function (s) { return s.out === o[0]; }).length, o[0]]; }); }
   function status(line) { return h('div', { class: 'tt-p__status' }, [h('span', { class: 'tt-num' }, '9:41'), h('i', { 'aria-hidden': 'true' })]); }

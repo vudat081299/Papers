@@ -44,13 +44,6 @@ struct GalleryData {
         return model
     }
 
-    /// The same session after "Chỉ xoá video".
-    func withoutFilm(_ card: SessionCard) async throws -> AppModel {
-        let app = try copy(card)
-        await app.deleteVideo(card.id)
-        return app
-    }
-
     /// The same session in a folder of its own, because the other pages show it as it is.
     func copy(_ card: SessionCard) throws -> AppModel {
         let files = FileManager.default

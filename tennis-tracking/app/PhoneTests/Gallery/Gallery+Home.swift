@@ -14,10 +14,6 @@ extension Gallery {
     private static let summary: [GalleryPage] = [
         GalleryPage("home-session-short", seconds: 4) { data in screen { SessionDetailView(app: data.app, sessionID: data.filmed.id) { _ in } } },
         GalleryPage("home-session-long", seconds: 4) { data in screen { SessionDetailView(app: data.app, sessionID: data.long.id) { _ in } } },
-        GalleryPage("home-session-film-deleted", seconds: 4) { data in
-            let app = try await data.withoutFilm(data.filmed)
-            screen { SessionDetailView(app: app, sessionID: data.filmed.id) { _ in } }
-        },
         GalleryPage("home-court-marks") { data in
             let model = await data.review(data.filmed)
             cards { CourtMapView(model: model) }

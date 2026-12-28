@@ -20,27 +20,25 @@ struct RecordPrompt: View {
 
     @ViewBuilder private var buttons: some View {
         if forehands > 0 {
-            row("\(forehands) cú thuận tay chưa có kết quả", spoken: "Ghi kết quả \(forehands) cú thuận tay", .forehands)
+            row("Ghi kết quả \(forehands) cú thuận tay", .forehands)
             if marked > 0 { flag }
         } else {
-            row("\(marked) cú đã đánh dấu chưa có kết quả", spoken: "Ghi kết quả \(marked) cú đã đánh dấu", .marked)
+            row("Ghi kết quả \(marked) cú đã đánh dấu", .marked)
         }
     }
 
-    @ViewBuilder private func row(_ text: String, spoken: String, _ purpose: OutcomeWalkView.Purpose) -> some View {
-        let button = Button { start(purpose) } label: { rowLabel(text).font(.subheadline.bold()) }.accessibilityLabel(spoken)
+    @ViewBuilder private func row(_ text: String, _ purpose: OutcomeWalkView.Purpose) -> some View {
+        let button = Button { start(purpose) } label: { rowLabel(text) }
         if isMain { button.buttonStyle(.primary) } else { button.buttonStyle(.secondary) }
     }
 
     private func rowLabel(_ text: String) -> some View {
-        SideBySide(alignment: .center) {
-            Text(text).fontWeight(.medium).multilineTextAlignment(.leading)
-        } trailing: {
-            HStack(spacing: Space.xs) {
-                Text("Ghi")
-                Image(systemName: "chevron.right").font(.caption.weight(.bold))
-            }
+        HStack(spacing: Space.s) {
+            Text(text).multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.caption.weight(.bold)).accessibilityHidden(true)
         }
+        .font(.subheadline.bold())
     }
 
     /// Only a count next to the row; on a line of its own it has room for its name.
