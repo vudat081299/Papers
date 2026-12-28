@@ -23,11 +23,6 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
     var isAdded: Bool { modelKind == nil }
     var zone: CourtZone { CourtZone(depth: depth) }
 
-    static func == (a: StrokeItem, b: StrokeItem) -> Bool {
-        a.id == b.id && a.kind == b.kind && a.outcome == b.outcome && a.isCorrected == b.isCorrected && a.tVideo == b.tVideo
-            && a.depth == b.depth && a.peakDPS == b.peakDPS
-    }
-
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
     static func build(_ bundle: SessionBundle, rows: [ShotRow]) -> [StrokeItem] {

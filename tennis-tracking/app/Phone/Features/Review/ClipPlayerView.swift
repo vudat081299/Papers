@@ -4,7 +4,7 @@ import SwiftUI
 /// Bare video surface; the app draws its own controls so chart and picture stay together.
 @MainActor
 struct PlayerSurface: UIViewRepresentable {
-    let player: AVPlayer
+    let player: AVPlayer?
 
     func makeUIView(context: Context) -> Surface {
         let view = Surface()
@@ -69,5 +69,15 @@ struct ClipPlayerView: View {
         .foregroundStyle(.white)
         .background(.black.opacity(0.45), in: Capsule())
         .padding(8)
+    }
+}
+
+extension View {
+    /// Gives `clip` the video while this screen is visible. The one place where a player is made and taken down.
+    func plays(_ url: URL?, on clip: ClipPlayer) -> some View {
+        onAppear { if let url { clip.open(url) } }
+            // Known only once the session is read.
+            .onChange(of: url) { if let url { clip.open(url) } }
+            .onDisappear { clip.close() }
     }
 }

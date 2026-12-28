@@ -213,6 +213,40 @@ final class PipelineTests: XCTestCase {
         XCTAssertTrue(saved.strokes?.strokes.allSatisfy { $0.tVideo != nil } == true)
     }
 
+    @MainActor
+    func testThePlayerAnswersEveryQuestionInOneGo() async throws {
+        let fixture = try await prepared(answered: false)
+        let start = SessionFixture.videoStart
+        let model = ReviewModel(app: AppModel(repository: fixture.repository, support: SessionFixture.temporary()), sessionID: fixture.id)
+        await model.load()
+        FakeMedia.people = { [self.box(Self.wearer($0 - start))] }
+        let pick = WearerPick(review: model, url: fixture.repository.videoURL(fixture.id), places: [start + 5, start + 50])
+        await pick.load()
+        let foot = WearerPick.foot(pick.people[0])
+        // The sky is no place to stand.
+        pick.tap(CGPoint(x: 5, y: 5), slack: 0)
+        await pick.confirm()
+        XCTAssertTrue(pick.isOffGround)
+        // Beside the box, but close enough.
+        pick.tap(CGPoint(x: pick.people[0].minX - 4, y: pick.people[0].midY), slack: 10)
+        XCTAssertEqual(pick.chosen, foot)
+        await pick.confirm()
+        XCTAssertEqual(pick.index, 1)
+        XCTAssertFalse(pick.isDone)
+        // Seen again two seconds later, so away until then.
+        pick.move(2)
+        await pick.load()
+        XCTAssertNil(pick.chosen, "a new picture needs a new answer")
+        pick.choose(WearerPick.foot(pick.people[0]))
+        await pick.confirm()
+        XCTAssertTrue(pick.isDone)
+        let answers = try await fixture.repository.work(fixture.id).wearer
+        XCTAssertEqual(answers.map(\.tVideo), [start + 5, start + 50, start + 52])
+        XCTAssertNil(answers[1].position)
+        XCTAssertLessThan(try XCTUnwrap(answers[0].position).distance(to: Self.wearer(5)), 0.1)
+        model.app.analysis.stop(fixture.id)
+    }
+
     /// A session matched by claps, answered once, with the wearer in the picture all the time unless `people` says otherwise.
     private func prepared(answered: Bool = true) async throws -> SessionFixture {
         let fixture = try SessionFixture()

@@ -6,22 +6,20 @@ import TennisCore
 struct AddStrokeView: View {
     let model: ReviewModel
     let url: URL
-    @State private var clip: ClipPlayer?
+    @State private var clip = ClipPlayer()
     @State private var kind: StrokeKind = .forehand
     @State private var added = 0
     @State private var curve: [CurvePoint] = []
     @Environment(\.dismiss) private var dismiss
 
-    private var duration: Double { model.bundle?.videoDuration ?? 0 }
-
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    if let clip {
+                    if clip.isOpen {
                         ClipPlayerView(clip: clip)
                         VStack(spacing: 12) {
-                            ScrubBar(clip: clip, duration: duration)
+                            ScrubBar(clip: clip, duration: model.duration)
                             SpeedCurve(points: curve, cursor: nil)
                             Text("Dừng hình đúng lúc vung nhanh nhất rồi bấm thêm. Đường trên là tốc độ cổ tay quanh lúc đang xem.")
                                 .font(.footnote).foregroundStyle(.secondary)
@@ -45,18 +43,14 @@ struct AddStrokeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
         }
-        .onAppear {
-            let player = ClipPlayer(url: url)
-            player.show([0...max(1, duration)], loops: false, autoplay: false)
-            clip = player
-        }
-        .onDisappear { clip?.close() }
-        .task(id: Int(((clip?.time ?? 0) * 10).rounded())) {
-            guard clip?.isPlaying == false, let time = clip?.time, let sync = model.bundle?.sync, sync.status != .failed else { return }
+        .onAppear { clip.search(model.duration) }
+        .plays(url, on: clip)
+        .task(id: Int((clip.time * 10).rounded())) {
+            guard !clip.isPlaying, let sync = model.bundle?.sync, sync.status != .failed else { return }
             // Wait for the finger to rest before reading motion data.
             try? await Task.sleep(for: .milliseconds(150))
             guard !Task.isCancelled else { return }
-            curve = await model.curve(around: sync.toWatch(model.videoStart + time))
+            curve = await model.curve(around: sync.toWatch(model.videoStart + clip.time))
         }
         .errorAlert("Có lỗi", message: Bindable(model).error)
     }

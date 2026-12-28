@@ -73,3 +73,12 @@ final class WatchLauncher {
     func ask() async {}
     func launch() async -> String? { nil }
 }
+
+struct VideoStill: Sendable {
+    struct Picture: Sendable { let width = 1920, height = 1080 }
+    let image = Picture()
+    let time: Double
+
+    static func load(_ url: URL, at host: Double, frames: [Double]) async throws -> VideoStill { VideoStill(time: host) }
+    func people() throws -> [CGRect] { FakeMedia.people(time) }
+}

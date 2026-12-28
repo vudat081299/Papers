@@ -30,9 +30,30 @@ final class ReviewModel {
     var state: AnalysisState? { app.analysis.states[sessionID] }
     var videoURL: URL? { bundle?.hasVideo == true ? app.repository.videoURL(sessionID) : nil }
     var videoStart: Double { bundle?.videoStart ?? 0 }
+    var duration: Double { bundle?.videoDuration ?? 0 }
     var lastMinute: Double { items.last?.minute ?? 0 }
 
     func item(_ id: String) -> StrokeItem? { items.first { $0.id == id } ?? rejected.first { $0.id == id } }
+
+    // MARK: Video
+
+    /// In movie seconds, as everything here that is about the video.
+    func videoTime(of item: StrokeItem) -> Double? { item.tVideo.map { $0 - videoStart } }
+
+    /// `nil` when the stroke was not filmed.
+    func clip(of item: StrokeItem) -> ClosedRange<Double>? {
+        guard bundle != nil, let time = videoTime(of: item) else { return nil }
+        return ClipPlanner.clip(id: item.id, at: time, duration: duration)?.span
+    }
+
+    func reel(_ items: [StrokeItem]) -> [ClipRange] {
+        ClipPlanner.merged(items.compactMap { item in videoTime(of: item).map { (id: item.id, time: $0) } }, duration: duration)
+    }
+
+    /// The other strokes on the curve of this one, in seconds from it.
+    func neighbours(of item: StrokeItem) -> [Double] {
+        items.filter { $0.id != item.id }.map { $0.tWatch - item.tWatch }.filter { abs($0) <= ClipPlanner.before }
+    }
 
     func load() async {
         do {

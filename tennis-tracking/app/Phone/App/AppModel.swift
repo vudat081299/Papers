@@ -20,10 +20,16 @@ final class AppModel {
     /// Closes the films that the last launch left open.
     @ObservationIgnored private(set) var recovery: Task<Void, Never>?
 
-    init() throws {
+    convenience init() throws {
+        let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        self.init(repository: try SessionRepository.onDevice(), support: support)
+    }
+
+    /// `support`: where everything is kept that is not part of a session.
+    init(repository: SessionRepository, support: URL) {
         settings = AppSettings()
-        repository = try SessionRepository.onDevice()
-        support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        self.repository = repository
+        self.support = support
         trialStore = TrialStore(url: support.appendingPathComponent("trials.json"))
         analysis = AnalysisCenter(repository: repository)
     }

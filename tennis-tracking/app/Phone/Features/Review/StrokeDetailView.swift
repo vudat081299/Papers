@@ -8,7 +8,7 @@ struct StrokeDetailView: View {
     /// Fixed when the screen opens, so correcting a kind does not make the stroke jump out of a filtered list.
     let ids: [String]
     @State private var index: Int
-    @State private var clip: ClipPlayer?
+    @State private var clip = ClipPlayer()
     @State private var curve: [CurvePoint] = []
     @State private var asksToReject = false
     @Environment(\.dismiss) private var dismiss
@@ -41,10 +41,7 @@ struct StrokeDetailView: View {
                 Button("Cú sau", systemImage: "chevron.right") { index += 1 }.disabled(index + 1 >= ids.count)
             }
         }
-        .onDisappear {
-            clip?.close()
-            clip = nil
-        }
+        .plays(model.videoURL, on: clip)
         .task(id: index) { await show() }
         .errorAlert("Có lỗi", message: Bindable(model).error)
         .confirmationDialog("Không phải cú đánh?", isPresented: $asksToReject, titleVisibility: .visible) {
@@ -63,7 +60,7 @@ struct StrokeDetailView: View {
     // MARK: Parts
 
     @ViewBuilder private var video: some View {
-        if let clip, item?.tVideo != nil, range != nil {
+        if clip.isOpen, range != nil {
             ClipPlayerView(clip: clip)
         } else {
             ContentUnavailableView("Không có hình cho cú này", systemImage: "video.slash",
@@ -75,7 +72,7 @@ struct StrokeDetailView: View {
 
     @ViewBuilder private func details(_ item: StrokeItem) -> some View {
         Card("Tốc độ xoay cổ tay") {
-            SpeedCurve(points: curve, cursor: cursor(item), others: others(item), onScrub: range == nil ? nil : { scrub(item, $0) })
+            SpeedCurve(points: curve, cursor: cursor(item), others: model.neighbours(of: item), onScrub: range == nil ? nil : { scrub(item, $0) })
             Text(item.peakDPS.map { "Đỉnh \(Format.swing($0)). Đây là tốc độ xoay cổ tay, không phải tốc độ bóng." }
                  ?? HandText.noSwingSpeed)
                 .font(.footnote).foregroundStyle(.secondary)
@@ -139,32 +136,25 @@ struct StrokeDetailView: View {
 
     // MARK: Playback
 
-    private var range: ClipRange? {
-        guard let item, let time = item.tVideo, let bundle = model.bundle else { return nil }
-        return ClipPlanner.clip(id: item.id, at: time - model.videoStart, duration: bundle.videoDuration)
-    }
+    /// `nil` when the stroke was not filmed.
+    private var range: ClosedRange<Double>? { item.flatMap(model.clip) }
 
     private func show() async {
         guard let item else { return }
-        if clip == nil, let url = model.videoURL { clip = ClipPlayer(url: url) }
-        if let range { clip?.show([range.start...max(range.start, range.end)]) } else { clip?.pause() }
+        clip.show(range)
         curve = []
         let loaded = await model.curve(around: item.tWatch)
         if !Task.isCancelled { curve = loaded }
     }
 
     private func cursor(_ item: StrokeItem) -> Double? {
-        guard range != nil, let clip, let time = item.tVideo else { return nil }
-        return clip.time - (time - model.videoStart)
+        guard range != nil else { return nil }
+        return model.videoTime(of: item).map { clip.time - $0 }
     }
 
     private func scrub(_ item: StrokeItem, _ offset: Double) {
-        guard let time = item.tVideo, let range else { return }
-        clip?.scrub(to: min(range.end, max(range.start, time - model.videoStart + offset)))
-    }
-
-    private func others(_ item: StrokeItem) -> [Double] {
-        model.items.filter { $0.id != item.id }.map { $0.tWatch - item.tWatch }.filter { abs($0) <= ClipPlanner.before }
+        guard let time = model.videoTime(of: item), let range else { return }
+        clip.scrub(to: min(range.upperBound, max(range.lowerBound, time + offset)))
     }
 
     private func advance() {

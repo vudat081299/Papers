@@ -6,11 +6,11 @@ import TennisCore
 struct ReelView: View {
     let model: ReviewModel
     let items: [StrokeItem]
-    @State private var clip: ClipPlayer?
+    @State private var clip = ClipPlayer()
 
     var body: some View {
         VStack(spacing: 16) {
-            if let clip {
+            if clip.isOpen {
                 ClipPlayerView(clip: clip)
                 if let item = current(clip.time) {
                     HStack(spacing: 12) {
@@ -30,25 +30,15 @@ struct ReelView: View {
         }
         .navigationTitle("Xem liền")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            guard clip == nil, let url = model.videoURL else { return }
-            let player = ClipPlayer(url: url)
-            player.show(ranges.map { $0.start...max($0.start, $0.end) }, loops: false)
-            clip = player
-        }
-        .onDisappear {
-            clip?.close()
-            clip = nil
-        }
+        .onAppear { clip.show(ranges.map(\.span), loops: false) }
+        .plays(model.videoURL, on: clip)
     }
 
-    private var ranges: [ClipRange] {
-        ClipPlanner.merged(items.compactMap { item in item.tVideo.map { (id: item.id, time: $0 - model.videoStart) } },
-                           duration: model.bundle?.videoDuration ?? 0)
-    }
+    private var ranges: [ClipRange] { model.reel(items) }
 
     private func current(_ time: Double) -> StrokeItem? {
-        items.filter { $0.tVideo != nil }.min { abs($0.tVideo! - model.videoStart - time) < abs($1.tVideo! - model.videoStart - time) }
+        func distance(_ item: StrokeItem) -> Double { model.videoTime(of: item).map { abs($0 - time) } ?? .infinity }
+        return items.filter { $0.tVideo != nil }.min { distance($0) < distance($1) }
     }
 }
 

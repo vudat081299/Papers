@@ -2,27 +2,34 @@
 import Observation
 
 /// Plays time ranges of the original video. Times are movie seconds.
+/// It holds a player only while its screen is visible: see `View.plays`.
 @MainActor
 @Observable
 final class ClipPlayer {
-    let player: AVPlayer
+    private(set) var player: AVPlayer?
     private(set) var time = 0.0
     private(set) var isPlaying = false
     private(set) var failed = false
-    var speed: Float = 1 { didSet { if isPlaying { player.rate = speed } } }
+    var speed: Float = 1 { didSet { if isPlaying { player?.rate = speed } } }
 
     @ObservationIgnored private var ranges: [ClosedRange<Double>] = []
     @ObservationIgnored private var index = 0
     @ObservationIgnored private var loops = true
+    /// Asked to play before the player was there.
+    @ObservationIgnored private var playsWhenOpen = false
     @ObservationIgnored private var observer: Any?
     @ObservationIgnored private var statusWatch: NSKeyValueObservation?
     /// Only the newest target matters while a finger is dragging.
     @ObservationIgnored private var isSeeking = false
     @ObservationIgnored private var wanted: Double?
 
-    init(url: URL) {
+    var isOpen: Bool { player != nil }
+
+    /// Goes on where the screen was left.
+    func open(_ url: URL) {
+        guard player == nil else { return }
         let item = AVPlayerItem(url: url)
-        player = AVPlayer(playerItem: item)
+        let player = AVPlayer(playerItem: item)
         player.actionAtItemEnd = .pause
         observer = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 30), queue: .main) { [weak self] time in
             MainActor.assumeIsolated { self?.tick(time.seconds) }
@@ -31,35 +38,53 @@ final class ClipPlayer {
             let failed = item.status == .failed
             Task { @MainActor in self?.failed = failed }
         }
+        self.player = player
+        failed = false
+        seek(to: time)
+        if playsWhenOpen { play() }
+        playsWhenOpen = false
     }
 
-    /// The observer must go before the player does.
     func close() {
-        player.pause()
-        isPlaying = false
-        if let observer { player.removeTimeObserver(observer) }
+        pause()
+        // The observer must go before the player does.
+        if let observer { player?.removeTimeObserver(observer) }
         observer = nil
         statusWatch = nil
+        player = nil
+        isSeeking = false
     }
 
-    func show(_ ranges: [ClosedRange<Double>], loops: Bool = true, autoplay: Bool = true) {
+    /// Plays one range again and again; `nil` when there is nothing to see.
+    func show(_ range: ClosedRange<Double>?) { show(range.map { [$0] } ?? [], loops: true) }
+
+    func show(_ ranges: [ClosedRange<Double>], loops: Bool) {
         self.ranges = ranges
         self.loops = loops
         index = 0
         guard let first = ranges.first else { return pause() }
         seek(to: first.lowerBound)
-        if autoplay { play() }
+        play()
+    }
+
+    /// The whole video, standing still, to look for one instant.
+    func search(_ duration: Double) {
+        guard ranges.isEmpty else { return }
+        ranges = [0...max(1, duration)]
+        loops = false
     }
 
     func play() {
+        guard let player else { return playsWhenOpen = true }
         if let last = ranges.last, time >= last.upperBound - 0.05 { index = 0; seek(to: ranges[0].lowerBound) }
         isPlaying = true
         player.rate = speed
     }
 
     func pause() {
+        playsWhenOpen = false
         isPlaying = false
-        player.pause()
+        player?.pause()
     }
 
     func toggle() { if isPlaying { pause() } else { play() } }
@@ -77,12 +102,13 @@ final class ClipPlayer {
     }
 
     private func runSeek() {
-        guard let target = wanted else { return }
+        guard let player, let target = wanted else { return }
         wanted = nil
         isSeeking = true
-        player.seek(to: CMTime(seconds: target, preferredTimescale: 90_000), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+        player.seek(to: CMTime(seconds: target, preferredTimescale: 90_000), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self, weak player] _ in
             Task { @MainActor in
-                guard let self else { return }
+                // An answer of the player before says nothing about this one.
+                guard let self, let player, self.player === player else { return }
                 self.isSeeking = false
                 self.runSeek()
             }

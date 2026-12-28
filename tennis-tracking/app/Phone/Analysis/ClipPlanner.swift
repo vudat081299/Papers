@@ -5,6 +5,7 @@ struct ClipRange: Equatable, Sendable {
     var end: Double
     var eventIDs: [String]
     var duration: Double { end - start }
+    var span: ClosedRange<Double> { start...max(start, end) }
 }
 
 /// Clips are time ranges into the original video; nothing is cut out or copied.
