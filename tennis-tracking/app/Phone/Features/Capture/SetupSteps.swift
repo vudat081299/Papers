@@ -1,0 +1,121 @@
+import SwiftUI
+
+@MainActor
+struct PlaceStep: View {
+    let state: SetupState
+    @Binding var showsGuide: Bool
+    let act: (CaptureAction) -> Void
+
+    var body: some View {
+        let forehand = CourtGuide.Corner.forehand(of: state.racketHand)
+        Text("Sau góc sân phía thuận tay, cách vạch cuối \(CourtGuide.distance(state.lens)) m, cao từ đầu người trở lên, chếch vào giữa sân.")
+            .font(.subheadline)
+        if state.corner != forehand {
+            Notice(.info, text: "Bạn cầm vợt tay \(state.racketHand.title): \(forehand.title.lowercased()) là phía thuận tay.")
+        }
+        Toggle("Khung sân mẫu", isOn: $showsGuide).tint(Palette.good).frame(minHeight: Touch.small)
+        Button { act(.checkFraming) } label: {
+            if state.isCheckingFraming { ProgressView() } else { Text("Kiểm tra người trong hình") }
+        }
+        .buttonStyle(.secondary)
+        .disabled(state.isCheckingFraming || !state.isCameraReady)
+        if let framing = state.framing {
+            Notice(framing.isGood ? .good : .warning, text: framing.message)
+        } else {
+            Text(FramingCheck.request).font(.footnote).foregroundStyle(Palette.faint)
+        }
+        MoreText(Self.advice, title: "Sân chật, chọn ống kính")
+    }
+
+    private static let advice = [
+        "0,5× thấy hết sân từ \(CourtGuide.distance(.ultraWide)) m sau vạch cuối. Đổi lại, bóng ở vạch xa rất nhỏ, khó nhìn ra Vào hay Ngoài.",
+        "1× thấy bóng to gần gấp đôi, nhưng phải lùi \(CourtGuide.distance(.wide)) m mới thấy đủ vạch cuối và chỗ đứng sau vạch.",
+        "Nhiều sân chỉ có khoảng 5,5 m sau vạch cuối. Khi đó dùng 0,5× và kẹp máy lên hàng rào.",
+        "Dùng chân máy hoặc kẹp gắn hàng rào, đừng tựa máy vào túi: máy xê dịch thì vạch sân lệch.",
+    ]
+}
+
+@MainActor
+struct LinesStep: View {
+    let state: SetupState
+    let act: (CaptureAction) -> Void
+
+    var body: some View {
+        if let lines = state.lines {
+            StatusPill(severity: Severity(lines.readiness), text: lines.text)
+            Text("Đã chạm \(lines.points) điểm. Vạch vàng phải trùng vạch thật.").font(.subheadline)
+        } else {
+            Text("App cần vạch sân để tính chỗ đứng.").font(.subheadline)
+            Notice(.info, title: "Máy gắn trên cao? Để sau", text: "Chạm nhiều lần dễ làm máy xê dịch. Ở nhà, bạn chạm trên một hình của video, kết quả như nhau.")
+        }
+        Button(state.lines == nil ? "Đánh dấu ngay" : "Đánh dấu lại") { act(.markLines) }
+            .buttonStyle(.secondary)
+            .disabled(!state.isLandscape || !state.isCameraReady)
+        Toggle("Khoá nét", isOn: Binding(get: { state.isFocusLocked }, set: { act(.lockFocus($0)) }))
+            .tint(Palette.good)
+            .frame(minHeight: Touch.small)
+            .disabled(!state.isCameraReady)
+        Text(state.isFocusLocked ? "Mở khoá thì phải đánh dấu lại." : "Bấm Start thì app tự khoá nét.").font(.footnote).foregroundStyle(Palette.faint)
+    }
+}
+
+@MainActor
+struct WatchStep: View {
+    let state: SetupState
+
+    var body: some View {
+        WatchLineLabel(line: state.watch)
+        ForEach(state.watchAdvice, id: \.self) { Notice(.warning, text: $0) }
+        Text("Bấm Start thì iPhone mở app trên Watch và bảo Watch ghi. Chờ viền màn hình thành xanh rồi hãy chơi.").font(.subheadline)
+        Text("Lần đầu, mở app trên Watch một lần để cho phép.").font(.footnote).foregroundStyle(Palette.faint)
+        Text("Khi viền đã xanh, vỗ tay ba cái").font(.headline)
+        ClapRhythm()
+    }
+}
+
+@MainActor
+struct PeopleStep: View {
+    let state: SetupState
+    let act: (CaptureAction) -> Void
+
+    var body: some View {
+        Toggle("Mọi người trên sân đã biết và đồng ý bị quay, có cả tiếng", isOn: Binding(get: { state.hasConsent }, set: { act(.consent($0)) }))
+            .font(.headline)
+            .tint(Palette.good)
+        Notice(.warning, title: "Đừng bấm nút khoá máy", text: "Khoá là ngừng quay, và app chỉ phân tích đoạn dài nhất. Cho đỡ nóng thì dùng Tắt màn hình của app.")
+        Text("Bài tập").font(.headline)
+        TextField("Ví dụ: thuận tay chéo sân", text: Binding(get: { state.drill }, set: { act(.drill($0)) }))
+            .submitLabel(.done)
+            .padding(.horizontal, Space.m)
+            .frame(minHeight: Touch.small)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+        if !state.recentDrills.isEmpty { recent }
+        Text("Cùng bài thì đặt cùng tên, để so được các buổi.").font(.footnote).foregroundStyle(Palette.faint)
+        if !state.trials.isEmpty { trial }
+    }
+
+    private var recent: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: Space.s) {
+                ForEach(state.recentDrills, id: \.self) { name in
+                    let isOn = name == state.drill
+                    Chip(isOn: isOn, action: { act(.drill(isOn ? "" : name)) }) { Text(name) }
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+    }
+
+    private var trial: some View {
+        HStack {
+            Text("Thử nghiệm").font(.headline)
+            Spacer(minLength: Space.s)
+            Picker("Thử nghiệm", selection: Binding(get: { state.trialID }, set: { act(.trial($0)) })) {
+                Text("Không").tag(String?.none)
+                ForEach(state.trials) { Text($0.name).tag(String?.some($0.id)) }
+            }
+            .labelsHidden()
+        }
+        .frame(minHeight: Touch.small)
+    }
+}

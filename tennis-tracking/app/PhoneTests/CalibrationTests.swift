@@ -35,6 +35,24 @@ final class CalibrationTests: XCTestCase {
         XCTAssertFalse(CalibrationSolver.isMirrored(taps(), solution: CalibrationSolver.solve(taps())!))
     }
 
+    /// One crossing tapped a metre and a half off: the fit exists, but the player would be placed wrongly.
+    @MainActor func testAWrongPointIsNotAccepted() {
+        let model = CalibrationModel(width: 1920, height: 1080)
+        for point in taps() where point.px > 0 && point.px < 1920 {
+            model.target = point.name
+            model.place(x: point.px, y: point.py)
+        }
+        XCTAssertTrue(model.isReady)
+        let wrong = "near_service_center"
+        model.target = wrong
+        let image = camera.toImage(Point2(x: 5.485, y: 8.5))
+        model.place(x: image.x, y: image.y)
+        XCTAssertGreaterThan(model.solution?.rmsM ?? 0, TennisConfig.calibrationMaxRMS)
+        XCTAssertFalse(model.isReady)
+        XCTAssertNil(model.record(validFrom: 1))
+        XCTAssertTrue(model.advice.contains("Chưa dùng được"))
+    }
+
     func testVisibleCells() {
         let cells = CalibrationSolver.visibleCells(camera, width: 1920, height: 1080)
         XCTAssertTrue(cells.contains(Point2(x: 11.5, y: 5.5)))
@@ -42,7 +60,7 @@ final class CalibrationTests: XCTestCase {
     }
 
     func testGuideShowsTheWholeCourtForBothCorners() {
-        for corner in CourtGuide.Corner.allCases { XCTAssertEqual(CourtGuide.lines(corner: corner, zoom: 1).count, Court.lines.count) }
+        for corner in CourtGuide.Corner.allCases { XCTAssertEqual(CourtGuide.lines(corner: corner, lens: .wide).count, Court.lines.count) }
     }
 
     func testEveryCrossingHasAVietnameseName() {

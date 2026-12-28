@@ -1,0 +1,43 @@
+import Foundation
+import Observation
+
+/// One trial on screen. The result stays hidden until every block is recorded: see `TrialProgress`.
+@MainActor
+@Observable
+final class TrialModel {
+    let app: AppModel
+    let trialID: String
+    /// `nil` until the sessions are read.
+    private(set) var progress: TrialProgress?
+
+    init(app: AppModel, trialID: String) {
+        self.app = app
+        self.trialID = trialID
+    }
+
+    /// `nil` once it is deleted.
+    var trial: Trial? { app.trials.first { $0.id == trialID } }
+
+    /// Sessions with strokes left to record, oldest first.
+    var toRecord: [SessionStrokes] {
+        (progress?.unrecorded ?? [:]).map { id, count in
+            SessionStrokes(id: id, date: app.sessions?.first { $0.id == id }?.date, count: count)
+        }
+        .sorted { ($0.date ?? .distantPast, $0.id) < ($1.date ?? .distantPast, $1.id) }
+    }
+
+    func load() async {
+        guard let trial else { return }
+        progress = await Self.compute(trial, app.repository)
+    }
+
+    func delete() async { await app.deleteTrial(trialID) }
+
+    nonisolated private static func compute(_ trial: Trial, _ repository: SessionRepository) async -> TrialProgress {
+        var bundles: [SessionBundle] = []
+        for id in Set(trial.runs.map(\.sessionID)) {
+            if let bundle = try? await repository.bundle(id) { bundles.append(bundle) }
+        }
+        return TrialProgress.make(trial, bundles: bundles)
+    }
+}

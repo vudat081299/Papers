@@ -1,0 +1,16 @@
+import Foundation
+
+/// Limits for starting and for going on. A recording takes about 23 MB an hour.
+enum RecorderLimits {
+    static let minFreeBytesToStart: Int64 = 100_000_000
+    static let minFreeBytesToContinue: Int64 = 20_000_000
+    static let minBatteryToStart = 0.10
+    static let lowBattery = 0.20
+    static let firstSampleTimeout = 3.0
+    static let transferRetrySeconds = 30.0
+    /// How long a launch by the iPhone waits for the session, and how old a stored request may be.
+    static let phoneRequestTimeout = 20.0
+    static let phoneRequestMaxAge = 120.0
+    /// Longer than this without a sample is worth a warning on the wrist.
+    static let stallSeconds = 5.0
+}

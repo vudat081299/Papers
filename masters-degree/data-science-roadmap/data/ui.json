@@ -1,0 +1,171 @@
+{
+  "home": {
+    "eyebrow": "Giáo trình + lộ trình",
+    "title": "Data Science: làm product demo và dựng thesis skeleton bằng bằng chứng",
+    "lead": "Mỗi khái niệm ở đây gắn với một thao tác và artifact thật: gõ ở đâu, file nào, lệnh/test nào phải chạy. Roadmap đưa bạn tới một product demo cùng bộ khung nghiên cứu; luận văn hoàn chỉnh và năng lực bảo vệ cần giai đoạn riêng có mentor feedback.",
+    "total": {
+      "label": "Tổng thời lượng",
+      "foot": "≈ {hours} giờ nếu Python là ngôn ngữ đầu tiên · {lessons} bài"
+    },
+    "core": {
+      "label": "Lộ trình chuẩn · phần bắt buộc",
+      "foot": "Đã biết lập trình: 6–8 tuần (~{perWeek} h/tuần).<br>Từ số 0: ~{hoursBeg} giờ → khoảng {weeksMin}–{weeksMax} tuần ở nhịp 8–10 h/tuần."
+    },
+    "fast": {
+      "label": "Fast track 14 ngày",
+      "foot": "≈ {perDay} h/ngày (đã biết lập trình) · từ số 0 ≈ {perDayBeg} h/ngày · hoãn {deferred} bài"
+    },
+    "done": {
+      "label": "Bạn đã đạt (theo khối lượng)",
+      "foot": "Tính theo phút đọc/thực hành/deliverable, không theo số tick · lưu trong trình duyệt này"
+    },
+    "split": {
+      "title": "{hours} giờ đó gồm những gì",
+      "read": "Đọc",
+      "readNote": "{pct}% — đọc hiểu, mở popup toán khi cần",
+      "practice": "Thực hành &amp; gỡ lỗi",
+      "practiceNote": "{pct}% — gõ lại code, đổi tham số, chạy, sửa khi hỏng",
+      "deliver": "Làm ra deliverable",
+      "deliverNote": "{pct}% — file .py, notebook, hình, bảng, đoạn văn",
+      "why": "<b>Vì sao tách ba cột:</b> phần lớn lộ trình tự học chỉ đếm cột đầu, rồi người học vỡ lịch ở tuần thứ hai mà không hiểu tại sao — vì hai cột sau <i>cộng lại còn lớn hơn</i> cột đọc. Đây cũng là lý do tiến độ ở trang này tính theo <b>phút của cả ba cột</b>: tick một bài đọc 10′ không thể bằng làm xong một bài code 150′. Con số nền giả định bạn đã lập trình được; nếu Python là ngôn ngữ đầu tiên, nhân {mult} lần (≈ {hoursBeg} giờ) — phần đội lên nằm gần hết ở hai cột sau. <b>Vì vậy “6–8 tuần” là cho người đã biết lập trình;</b> người từ số 0 nên tính theo cột giữa."
+    },
+    "hours": "{h} giờ",
+    "phases": {
+      "title": "Đi qua giáo trình: mỗi chặng cho bạn gì",
+      "desc": "Mười một chặng (đánh số 0–10), sắp theo phụ thuộc — bài sau cần bài trước, không phải xếp theo chủ đề. Dòng mô tả dưới mỗi tên chặng là thứ bạn <b>làm được sau khi học xong chặng đó</b>.",
+      "no": "Chặng {n}: "
+    },
+    "matrix": {
+      "title": "Bạn thật sự làm được gì — 9 nhóm năng lực",
+      "desc": "Mỗi nhóm có <b>trần</b> (mức cao nhất trang này đưa bạn tới — ô tròn rỗng, viền đậm ở cột cuối cùng đạt được) và <b>mức của bạn</b> (ô tròn đặc, suy từ trạng thái bạn tự đánh giá). Trang <b>không</b> tự gán “bằng chứng tự làm”: mức đó chỉ bật khi bạn đánh dấu <i>đạt deliverable</i> theo tiêu chí acceptance của bài. Hai nhóm <b>nghiên cứu</b> và <b>viết &amp; bảo vệ</b> có trần dừng ở “có deliverable/khung” — năng lực độc lập ở đó cần nhiều tuần/tháng + mentor, nằm ngoài phạm vi trang. Không nhóm nào ở đây biến bạn thành chuyên gia toàn nhánh chỉ sau một lượt.",
+      "columns": [
+        "Nhóm năng lực",
+        "Nhắc<br>tới",
+        "Giải<br>thích",
+        "Thực&nbsp;hành /<br>deliverable",
+        "Bằng chứng<br>tự làm",
+        "Bằng chứng cần có (artifact)"
+      ],
+      "legend": "● mức bạn đã đạt · ○ trang có thể đưa bạn tới (chưa đạt) · · ngoài phạm vi trang. Fast track 14 ngày chỉ đưa phần lớn nhóm tới mức <b>giải thích / thực hành</b>; lộ trình chuẩn 8 tuần mới chạm mức <b>có deliverable</b> ở các nhóm 1–6 và 9."
+    },
+    "portfolio": {
+      "title": "Portfolio bạn cầm về khi xong",
+      "desc": "Danh sách artifact cụ thể trang này hướng bạn tạo, tách ba nhãn: <b>có tiêu chí đạt</b> (bài có acceptance rõ ràng), <b>trang hướng dẫn tạo</b> (chỉ cách làm nhưng không chấm theo checklist cứng), và <b>chỉ là gợi ý</b> (tuỳ dự án). Ô vuông bên trái tick khi bài tạo ra artifact đó được bạn đánh dấu <i>đạt deliverable</i>."
+    }
+  },
+  "plan14": {
+    "day": "Ngày {n}: ",
+    "split": "{total} — đọc {read} · thực hành {practice} · deliverable {deliver}",
+    "beginner": " · từ số 0 ≈ {time}",
+    "output": "Nộp được: {out}",
+    "rest": "Cộng lại đúng <b>{hours} giờ</b> cho {lessons} bài bị hoãn (từ số 0 ≈ {hoursBeg} giờ) — khoảng {weeksMin}–{weeksMax} tuần nữa ở nhịp 10 giờ/tuần, và lúc đó bạn đã đi hết lộ trình chuẩn."
+  },
+  "plan8w": {
+    "heavy": "nặng",
+    "split": "{read} đọc · {practice} thực hành · {deliver} deliverable",
+    "beginner": "từ số 0 ≈ {hours} h",
+    "proof": "<b>Bài tạo bằng chứng:</b> {list}",
+    "next": "<b>Bước dùng tiếp:</b> {text}",
+    "columns": [
+      "Tuần",
+      "Nội dung",
+      "Chặng",
+      "Giờ (đã biết lập trình)",
+      "Nộp được gì (deliverable)"
+    ],
+    "total": "Tổng",
+    "totalNote": "≈ {perWeek} h/tuần · từ số 0 ≈ {hoursBeg} h",
+    "count": "{lessons} bài · {phases} chặng"
+  },
+  "lesson": {
+    "goal": "Xong bài này bạn có",
+    "gain": "Bạn vừa có",
+    "next": "Nó dẫn đi đâu",
+    "acceptTitle": "Tiêu chí đạt (acceptance)",
+    "acceptNote": "Đánh dấu <b>Đạt deliverable</b> nghĩa là bạn tự xác nhận đã qua tất cả các dòng dưới. Đây là ranh giới giữa “đã đọc” và “làm được”.",
+    "selfAssess": "Tự đánh giá:",
+    "position": "Bài {i}/{total}",
+    "keys": "<kbd>[</kbd> bài trước · <kbd>]</kbd> bài sau · <kbd>n</kbd> ghi chú · <kbd>Esc</kbd> đóng popup"
+  },
+  "labels": {
+    "prio": {
+      "core": "Bắt buộc",
+      "good": "Nên biết",
+      "skim": "Định vị là đủ"
+    },
+    "fast": {
+      "title": "Có trong fast track 14 ngày",
+      "text": "14 ngày"
+    },
+    "standard": {
+      "title": "Chỉ có trong lộ trình chuẩn 6–8 tuần",
+      "text": "6–8 tuần"
+    },
+    "competency": {
+      "title": "Nhóm năng lực {n}: {name}",
+      "text": "NL{n} · {name}"
+    },
+    "accept": {
+      "file": "File phải có",
+      "cmd": "Lệnh phải chạy được",
+      "test": "Test/assert phải pass",
+      "result": "Kết quả phải khớp",
+      "ask": "Tự giải thích được"
+    },
+    "portfolio": {
+      "accept": "Có tiêu chí đạt",
+      "guided": "Trang hướng dẫn tạo",
+      "suggest": "Chỉ là gợi ý"
+    },
+    "mileDone": "đã đạt",
+    "mileOpen": "chưa đạt checklist"
+  },
+  "progress": {
+    "rail": "{pct}% khối lượng · {done}/{total} bài đạt",
+    "none": "Chưa có bài nào được đánh dấu.",
+    "cleared": "Đã xoá {n} bài đã đánh dấu."
+  },
+  "quiz": {
+    "title": "Kiểm tra nhanh",
+    "score": "<b>{right}/{total}</b> câu đúng — ",
+    "high": "nắm chắc bài rồi",
+    "mid": "ổn — xem lại câu còn sai",
+    "low": "nên đọc lại bài một lượt"
+  },
+  "notes": {
+    "sub": "Lưu trong trình duyệt này.",
+    "for": "Ghi cho",
+    "hint": "Chọn <b>Chỗ tắc</b> cho chỗ đọc mà không hiểu — dòng đó làm trang tốt lên.<br><kbd>Enter</kbd> lưu · <kbd>Shift</kbd>+<kbd>Enter</kbd> xuống dòng.",
+    "twoSteps": "Trang tĩnh không ghi được vào <code>LEARNING-LOG.md</code>, nên phải qua hai bước:",
+    "syncNote": "Lệnh tự tìm file vừa tải và bỏ qua dòng đã có.",
+    "restoreNote": "Dùng khi bộ nhớ trình duyệt bị xoá, hoặc bạn sang máy khác. Thêm vào, không ghi đè: dòng đã có thì bỏ qua.",
+    "toRepo": "Đưa vào repo",
+    "restoreLabel": "Dán nội dung mục <code>## Sổ</code> vào đây",
+    "placeholder": "Chỗ nào đọc mà không hiểu?",
+    "empty": "Chưa có ghi chú nào.",
+    "now": "vừa xong",
+    "minutesAgo": "{n} phút trước",
+    "hoursAgo": "{n} giờ trước",
+    "count": "{n} ghi chú",
+    "stuck": " · {n} chỗ tắc",
+    "groupStuck": "{n} · {stuck} tắc",
+    "home": "Trang chủ lộ trình",
+    "restored": "Khôi phục xong: thêm {n} ghi chú",
+    "restoredSkipped": " · bỏ qua {n} dòng đã có",
+    "restoredLevels": " · nạp lại mức của {n} bài",
+    "downloaded": "Đã tải \"{file}\" về máy. Giờ chạy: node tools/learn.mjs --sync",
+    "saved": "Đã ghi"
+  },
+  "search": {
+    "loading": "Đang nạp nội dung các bài…",
+    "noneTitle": "Không tìm thấy",
+    "noneHint": "Thử một từ ngắn hơn, hoặc gõ đúng thông báo lỗi bạn đang thấy (“loss nan”, “ValueError shape”, “MemoryError”). Bài <b>Tra ngược</b> ở chặng 0 ánh xạ triệu chứng sang bước và công cụ.",
+    "count": "{n} bài khớp",
+    "top": " · 15 bài liên quan nhất"
+  },
+  "see": {
+    "see": "Điều cần thấy:",
+    "wrong": "Hiểu nhầm hay gặp:",
+    "code": "Trong code:"
+  }
+}

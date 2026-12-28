@@ -7,12 +7,13 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 |---|---|
 | `app/TennisCore/` | mọi phép tính của app, Swift thuần, chạy được trên Linux |
 | `app/Watch/`, `app/Phone/` | hai app SwiftUI |
+| `app/Shared/` | log, tên máy, chữ, cách viết số và ngày: biên dịch vào cả hai app |
 | `app/project.yml` | mô tả project Xcode cho XcodeGen |
 | `analysis/` | đọc phiên, EDA, báo cáo, dạy model, xuất Core ML (Python) |
 | `fixtures/` | đáp án chung; Swift và Python phải ra cùng số |
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
 | `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
-| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
+| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `why-crashed.py`: in lý do app văng trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
 
 Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 
@@ -52,7 +53,7 @@ App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích đư
 5. Mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
 6. Trên iPhone: chỉ ra mình trong hình, rồi ghi kết quả từng cú thuận tay, mỗi cú một chạm.
 
-App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú, để không kết luận sai do xem lại nhiều lần.
+App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú và từ bốn buổi trở lên, để không kết luận sai do xem lại nhiều lần hay do một hôm khác thường.
 
 Máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay cầm vợt của một buổi, chỉ lại người chơi, sửa loại cú, thêm hoặc bỏ cú. Cú model không chắc được ghi “chưa rõ loại” để bạn tự gán; nhãn ấy dùng để dạy thêm được.
 

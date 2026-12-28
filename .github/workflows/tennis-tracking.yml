@@ -187,6 +187,56 @@ jobs:
             code/tennis-tracking/app/*.log
             code/tennis-tracking/app/shots
 
+  # Từng màn hình của app iPhone, vẽ riêng với dữ liệu dựng sẵn: sáng, tối, chữ rất to.
+  gallery:
+    needs: demo-video
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
+      - name: Get the code
+        working-directory: .
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
+          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo
+          path: code/tennis-tracking/demo
+      - name: Sessions to draw
+        run: |
+          pip install -q -e ./analysis
+          python -m tennis_tracking synth --out gallery --players 1 --sessions 1 --strokes 24 --video-fps 30 --seed 3 > /dev/null
+          python -m tennis_tracking analyse gallery/* > /dev/null
+          sed -i '' 's/2026-01-01T/2026-01-12T/' gallery/*/session.json
+          cp demo/video/*/video.mov gallery/*/ && cp -R demo/answers/* gallery/ && ls gallery gallery/*/video.mov
+      - name: Take the pictures
+        run: |
+          brew install -q xcodegen && cd app && xcodegen -q && mkdir -p shots
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 1")][-1])')
+          set -o pipefail
+          TEST_RUNNER_TENNIS_GALLERY=$PWD/../gallery TEST_RUNNER_TENNIS_SHOTS=$PWD/shots xcodebuild -project TennisTracking.xcodeproj \
+            -scheme TennisTracking -destination "id=$id" -derivedDataPath build CODE_SIGN_IDENTITY=- \
+            -only-testing:TennisTrackingTests/GalleryTests test 2>&1 | tee gallery.log | grep --line-buffered -E "GALLERY|error:|Executed|crash|TEST "
+      - name: Pictures, small, in the log
+        if: always()
+        run: |
+          cd app/shots
+          for f in *.jpg; do
+            sips -Z 1000 -s formatOptions 45 "$f" > /dev/null
+            echo "SHOT ${f%.jpg} $(base64 -i "$f" | tr -d '\n')"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gallery
+          path: |
+            code/tennis-tracking/app/gallery.log
+            code/tennis-tracking/app/shots
+
   # Hơn nửa giờ, vì máy giả lập không có chip tăng tốc; chỉ chạy khi bấm Run workflow.
   video-on-simulator:
     needs: demo-video
@@ -222,7 +272,7 @@ jobs:
 
   watch-simulator:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
@@ -237,28 +287,73 @@ jobs:
           xcodebuild -project TennisTracking.xcodeproj -target TennisTrackingWatch -sdk watchsimulator -configuration Debug \
             SYMROOT="$PWD/build" CODE_SIGN_IDENTITY=- ARCHS=arm64 build > watch.log 2>&1 || { grep error: watch.log; tail -40 watch.log; exit 1; }
           find build -maxdepth 2 -name "*.app"
-      - name: Open the Watch app
+      - name: The smallest and the largest Watch
+        run: |
+          xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          devices = json.load(sys.stdin)["devices"]
+          newest = max((k for k in devices if "watchOS" in k and devices[k]), key=lambda k: [int(n) for n in re.findall(r"\d+", k)])
+          sizes = sorted((int(m[1]), x["udid"], x["name"]) for x in devices[newest] if (m := re.search(r"(\d\d)mm", x["name"])) and "Ultra" not in x["name"])
+          for name, (size, udid, title) in (("SMALL", sizes[0]), ("LARGE", sizes[-1])):
+              print(f"{name}={udid}\n{name}_MM={size}")
+              print(name, title, newest, file=sys.stderr)' >> "$GITHUB_ENV"
+          echo "APP=com.example.tennistracking.watchkitapp" >> "$GITHUB_ENV"
+      - name: Record a session on the large Watch
         timeout-minutes: 12
         run: |
           cd app && mkdir -p shots
-          watch=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "watchOS" in k for x in d[k] if "Ultra" not in x["name"]][-1])')
-          xcrun simctl boot "$watch"
-          xcrun simctl bootstatus "$watch" > /dev/null
-          xcrun simctl install "$watch" "$(find build -maxdepth 2 -name "*.app" | head -1)"
-          app=com.example.tennistracking.watchkitapp
-          shot() { xcrun simctl io "$watch" screenshot "shots/$1.png" > /dev/null 2>&1; }
-          xcrun simctl launch "$watch" $app
+          xcrun simctl boot "$LARGE"
+          xcrun simctl bootstatus "$LARGE" > /dev/null
+          xcrun simctl install "$LARGE" "$(find build -maxdepth 2 -name "*.app" | head -1)"
+          shot() {
+            xcrun simctl io "$LARGE" screenshot "shots/$1.png" > /dev/null 2>&1
+            xcrun simctl spawn "$LARGE" launchctl list | grep tennistracking && return
+            echo "::error::The app was not running at $1"
+            python3 ../tools/why-crashed.py "$LARGE" TennisTracking crashes
+            exit 1
+          }
+          xcrun simctl launch "$LARGE" $APP
           sleep 20; shot w1-first-launch
-          xcrun simctl spawn "$watch" launchctl list | grep tennistracking
-          xcrun simctl terminate "$watch" $app; sleep 3
+          xcrun simctl terminate "$LARGE" $APP; sleep 3
           # Cảm biến giả, code ghi file thật: Start, Mark hai lần, Stop.
           began=$(date +%s); at() { local left=$((began + $1 - $(date +%s))); [ $left -le 0 ] || sleep $left; }
-          xcrun simctl launch "$watch" $app -rehearse
+          xcrun simctl launch "$LARGE" $APP -rehearse
           at 11; shot w2-ready; at 40; shot w3-recording; at 125; shot w4-waiting
-          xcrun simctl spawn "$watch" launchctl list | grep tennistracking
-          data=$(xcrun simctl get_app_container "$watch" $app data)
+          data=$(xcrun simctl get_app_container "$LARGE" $APP data)
           cp -R "$data/Documents/Sessions" recorded && find recorded -type f | xargs ls -l
           python3 ../tools/check-recording.py recorded/*
+      # Mỗi trạng thái là dữ liệu dựng sẵn, xem Watch/App/RehearsalScene.swift. Ảnh: w-<trạng thái>-<cỡ đồng hồ>.
+      - name: Every screen in every state, on both
+        if: "!cancelled() && env.LARGE != ''"
+        timeout-minutes: 14
+        run: |
+          cd app && mkdir -p shots
+          failed=()
+          scene() { # <đồng hồ> <cỡ> <trạng thái> [-large-text]
+            xcrun simctl launch --terminate-running-process "$1" $APP -scene "$3" ${4:-} > /dev/null || true
+            sleep 4
+            xcrun simctl io "$1" screenshot "shots/w-$3${4:-}-$2.png" > /dev/null 2>&1 || true
+            if xcrun simctl spawn "$1" launchctl list | grep tennistracking > /dev/null; then return; fi
+            failed+=("$3${4:-}-$2")
+            # Vài lần đầu là đủ biết vì sao; mỗi lần tìm mất gần nửa phút.
+            [ ${#failed[@]} -gt 3 ] || { echo "$3 is not running"; python3 ../tools/why-crashed.py "$1" TennisTracking crashes; }
+          }
+          scenes="first ready warning details recording status lost nosamples trial dimmed sending received stuck session"
+
+          # Khởi động trong lúc chụp đồng hồ lớn.
+          xcrun simctl boot "$SMALL"
+          xcrun simctl bootstatus "$LARGE" -b > /dev/null
+          for s in $scenes; do scene "$LARGE" "$LARGE_MM" $s; done
+          xcrun simctl shutdown "$LARGE"
+
+          xcrun simctl bootstatus "$SMALL" > /dev/null
+          xcrun simctl install "$SMALL" "$(find build -maxdepth 2 -name "*.app" | head -1)"
+          # Lần mở đầu tiên sau khi khởi động rất chậm.
+          xcrun simctl launch "$SMALL" $APP -scene ready > /dev/null; sleep 15
+          for s in $scenes; do scene "$SMALL" "$SMALL_MM" $s; done
+          for s in first ready recording trial status sending; do scene "$SMALL" "$SMALL_MM" $s -large-text; done
+          ls shots
+          [ ${#failed[@]} -eq 0 ] || { echo "::error::Not running after launch: ${failed[*]}"; exit 1; }
       - name: Pictures, small, in the log
         if: always()
         run: |
@@ -274,6 +369,7 @@ jobs:
           path: |
             code/tennis-tracking/app/*.log
             code/tennis-tracking/app/shots
+            code/tennis-tracking/app/crashes
 
   model:
     runs-on: macos-15

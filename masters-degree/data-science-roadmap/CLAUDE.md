@@ -17,9 +17,9 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 
 | định làm | đọc | xong khi |
 |---|---|---|
-| sửa chữ một bài | `gate.mjs --show <id>`, writing.md | cổng chặn qua, `--advice` không có nhắc mới |
+| sửa chữ một bài | `gate.mjs --show <id>`, writing.md, editing.md (*Khuôn của `html`*); sửa ở `data/lessons/<id>.json` | cổng chặn qua, `--advice` không có nhắc mới |
 | thêm, xoá, dời bài hay chặng | §6, editing.md việc 1–3 | `gate.mjs --write`, đọc lại `G-NEXT`; `id` của bài và chặng cũ không đổi |
-| thêm hình, bảng, code | §10, design.md | `node tools/viz-check.mjs` sạch; không cuộn ngang ở 1440, 1100, 375px |
+| thêm hình, bảng, code | §10, design.md; hình: editing.md việc 5 | `node tools/viz-check.mjs` sạch; không cuộn ngang ở 1440, 1100, 375px |
 | đổi giao diện, lớp vỏ, cỡ chữ, cột | design.md, §7, §10, §11 (cột: hỏi chủ trang) | xem cả sáng lẫn tối; đếm lại bằng script trong design.md |
 | sửa lịch 8 tuần, 14 ngày | §8, editing.md (bảng khối dữ liệu) | `G-PLAN` qua |
 | sửa trang Roadmap học nhanh | §2, gates.md (`G-ROADMAP*`) | `node tools/build-roadmap.mjs` |
@@ -28,26 +28,36 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 | chủ trang chốt, hoặc nhắc tới việc học | §12, §13 | mục `DS-NNN`; `learn.mjs --check` im |
 | đóng phiên | §12 | `node tools/session.mjs --close`; `HISTORY.md` có mục của phiên |
 
-## 0. Đừng đọc cả file HTML
+## 0. Đừng đọc cả trang
 
-`data-science-roadmap.html` hơn 1 MB. Đọc `TOC.md` (mỗi bài một dòng, kèm dải dòng), rồi
-`node tools/gate.mjs --show <id>` hoặc `--where <id>`.
+Đọc `TOC.md` (mỗi bài một dòng), rồi `node tools/gate.mjs --show <id>` (in bài) hoặc `--where <id>` (file, dải dòng).
+`data-science-roadmap.html` rất dài: grep rồi đọc đúng đoạn. `data/quiz.json` hơn 1 MB, cũng vậy.
 
 ## 1. Mô hình
 
-- Một file HTML, không cần build; bài nằm trong `<template data-node="id">`, router theo hash.
+- Trang tĩnh, không cần build: HTML giữ khung, CSS, JS; chữ ở `data/`; router theo hash.
+- Trang nạp `course.json`, `ui.json` rồi mới dựng. Thân bài nạp khi mở, bài có hình chờ thêm `figures.json`; bài còn lại, popup, ngăn phải nạp nền để tìm kiếm toàn văn.
+- Các khối viết HOA dưới đây nằm trong `data/course.json` (bảng đủ: editing.md).
 - `TREE` là mục lục nguồn: id, tiêu đề, `r` đọc, `x` thực hành, `d` deliverable, `p` ưu tiên. Mọi con số giờ tính từ `r`, `x`, `d`.
 - `PAYOFF[id]` = `[bạn có gì, nó dẫn đi đâu]`, hiện ở dải mục tiêu đầu bài và hộp kết bài.
 - `ACCEPT[id]` là tiêu chí đạt, ranh giới giữa "đã đọc" và "làm được".
-- `auditPlan()` kiểm lịch mỗi lần tải trang; `tools/plan.mjs` là bản node của nó (`G-PLAN`).
+- `auditPlan()` kiểm lịch và tham chiếu mỗi lần trang nạp xong; `tools/plan.mjs` là bản node của nó (`G-PLAN`).
 
 ## 2. Nguồn và sản phẩm
 
-- `data-science-roadmap.html` là nguồn của bài học và layout. Trong repo nó chỉ cần `../../web-builder/web-builder.css`
-  và `data/quiz.json` (thiếu file sau thì mất quiz, trang vẫn chạy).
-- `data/quiz.json` là nguồn câu hỏi; cả hai trang fetch nó lúc chạy.
-- `TOC.md` và `roadmap.html` là sản phẩm của `node tools/gate.mjs --write`. Lệch thì HTML đúng.
-- `tools/build-roadmap.mjs` dựng `roadmap.html` từ trang chính (trích cả CSS/JS) và `tools/roadmap-summaries.json`.
+- `data-science-roadmap.html` là nguồn của khung, CSS, JS. Trong repo nó cần `../../web-builder/web-builder.css` và `data/`.
+
+| file ở `data/` | giữ gì |
+|---|---|
+| `course.json` | mục lục, lịch, tiêu chí đạt và các bảng khác của khoá |
+| `lessons/<id>.json` | thân một bài; `home.json` là thân trang chủ |
+| `popups.json`, `asides.json` | popup (`data-math`), ngăn phải (`data-aside`), theo khoá |
+| `figures.json` | lời của hình tương tác, theo tên hình |
+| `ui.json` | câu chữ của lớp vỏ: trang chủ, hai lịch, khung bài, `Notes`, tìm kiếm, quiz |
+| `quiz.json` | câu hỏi; `roadmap.html` cũng fetch file này |
+
+- `TOC.md` và `roadmap.html` là sản phẩm của `node tools/gate.mjs --write`. Lệch thì nguồn đúng.
+- `tools/build-roadmap.mjs` dựng `roadmap.html` từ `data/` (nhúng lời của các hình nó vẽ), CSS/JS trích ở trang chính, và `tools/roadmap-summaries.json`.
 - `tools/read-html.mjs`: mọi script đọc HTML và `data/` qua file này.
 - `tools/concepts.json`: khái niệm nào được dạy ở bài nào, cho cổng `G-FWD`.
 - `tools/waivers.json`: lỗi chặn đã biết mà tạm hoãn, kèm lý do và cách sửa.
@@ -57,8 +67,9 @@ Luật:
 1. HTML không phụ thuộc `tools/` hay `docs/`: xoá hai thư mục đó thì trang vẫn chạy.
 2. Đừng sửa tay `TOC.md` hay `roadmap.html`.
 3. Mỗi nội dung chỉ có một nguồn; cần bản tra cứu thì sinh ra.
-4. Bài học viết trong HTML; đừng tự tách ra file khác (DS-004).
-5. Loại nội dung mới, như quiz, đặt ở `data/`. File ấy tải hỏng thì trang vẫn phải chạy.
+4. Mọi nội dung chữ ở `data/` (DS-004), kể cả loại mới. Trong HTML và JS chỉ còn tên nút, nhãn điều khiển, `aria-label`, thanh trên,
+   chân trang, `<noscript>`, thông báo lỗi, câu của `auditPlan()`.
+5. Một file `data/` tải hỏng thì trang báo ở đúng chỗ của nó, phần còn lại vẫn chạy. Riêng `quiz.json` hỏng thì phần quiz không hiện.
 6. `LEARNING-LOG.md` là dữ liệu riêng ở máy, không phải nội dung trang (§13).
 
 Định thêm một mục vào file này thì xem trước nó có thuộc một file trong `docs/` không.
@@ -102,12 +113,12 @@ Máy không kiểm được bài có làm người đọc hiểu không: tự so
   3. Nó có làm bài nào phía trước thành dư không? Có thì gộp, hoặc hạ bài kia xuống `skim`.
   4. Nó có dùng khái niệm chưa được dạy ở vị trí đó không (§8)?
 - Xoá một bài: nói rõ mất gì, sửa mọi chỗ trỏ tới nó (danh sách: bảng đầu editing.md).
-- Xong: `node tools/gate.mjs --write`, commit `TOC.md` cùng HTML.
+- Xong: `node tools/gate.mjs --write`, commit `TOC.md`, `roadmap.html` cùng `data/`.
 
 ## 7. Mạch chính và mạch phụ
 
 - Chính là thứ không biết thì không đi tiếp được: hiện đầy đủ trên trang.
-- Phụ là thứ bỏ qua vẫn học được bài: popup `data-mathdef` là mặc định; ngăn phải `data-aside` chỉ khi phải đọc
+- Phụ là thứ bỏ qua vẫn học được bài: popup `data-math` là mặc định; ngăn phải `data-aside` chỉ khi phải đọc
   song song với mạch chính, như bảng so sánh công cụ `cmp-*`.
 - Cách thử: xoá khối khỏi mạch chính, người học vẫn làm được `ACCEPT` thì khối là phụ.
 - Ba tầng đọc: mạch chính, popup, ngăn phải; hai tầng sau là lớp phủ. `Notes` là tầng thứ tư, dock không phủ

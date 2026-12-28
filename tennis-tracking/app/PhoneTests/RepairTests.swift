@@ -203,9 +203,9 @@ final class RepairTests: XCTestCase {
         let report = TrialReport(verdict: .worse, oldBlocks: 13, newBlocks: 13, oldStrokes: 130, newStrokes: 130, diff: -0.2, p: 0.01)
         let answer = TrialAnswer(report, unverified: 0, change: .technique)
         XCTAssertEqual(answer.headline, "Cách mới chưa tốt hơn lúc này")
-        XCTAssertTrue(answer.detail.contains("trước khi tốt lên"))
-        XCTAssertTrue(answer.detail.contains(TrialAnswer.countsOnlyIn))
-        XCTAssertFalse(TrialAnswer(report, unverified: 0, change: .tactic).detail.contains("kỹ thuật"))
+        XCTAssertTrue(answer.cautions[0].contains("trước khi tốt lên"))
+        XCTAssertTrue(answer.cautions.contains(TrialAnswer.countsOnlyIn))
+        XCTAssertFalse(TrialAnswer(report, unverified: 0, change: .tactic).cautions[0].contains("kỹ thuật"))
     }
 
     func testWearerGuess() {
@@ -219,7 +219,7 @@ final class RepairTests: XCTestCase {
         let folder = SessionFixture.temporary()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data(#"{"droppedFrames": 7, "positionsDone": true, "wearer": [{"tVideo": 12.25}]}"#.utf8).write(to: folder.appendingPathComponent("s.json"))
-        let work = await SessionRepository(sessions: SessionFixture.temporary(), work: folder).work("s")
+        let work = try await SessionRepository(sessions: SessionFixture.temporary(), work: folder).work("s")
         XCTAssertEqual(work.droppedFrames, 7)
         XCTAssertTrue(work.positionsDone)
         XCTAssertEqual(work.wearer.map(\.tVideo), [12.25])

@@ -20,6 +20,8 @@ final class AnalysisCenter {
 
     /// Something new arrived for the running session; looked at when the run is over.
     @ObservationIgnored private var changed: Set<String> = []
+    /// Their files are being changed; nothing may start before that is over.
+    @ObservationIgnored private var editing: Set<String> = []
 
     init(repository: SessionRepository) { pipeline = AnalysisPipeline(repository: repository) }
 
@@ -30,6 +32,7 @@ final class AnalysisCenter {
 
     /// Reads where a session stands and continues it when nothing is asked of the player.
     func refresh(_ id: String) async {
+        guard !editing.contains(id) else { return }
         guard current != id else {
             changed.insert(id)
             return
@@ -40,7 +43,8 @@ final class AnalysisCenter {
             states[id] = state == .queued && stopped.contains(id) ? .paused : state
             if state == .queued { enqueue(id) }
         } catch {
-            states[id] = .failed("Không đọc được dữ liệu của buổi này.")
+            Log.fail(.analysis, "read where a session stands", error)
+            states[id] = .failed("Không đọc được dữ liệu của buổi này. " + ErrorText.advice(error))
         }
     }
 
@@ -57,8 +61,20 @@ final class AnalysisCenter {
         if current == id { task?.cancel() } else { states[id] = .paused }
     }
 
-    /// Before a session is deleted or merged: returns once nothing writes to it any more.
-    func release(_ id: String) async {
+    /// Changes files the analysis works with. It is stopped first and goes on afterwards, also when the change failed.
+    func whilePaused(_ ids: String..., edit: () async throws -> Void) async throws {
+        editing.formUnion(ids)
+        for id in ids { await release(id) }
+        let result: Result<Void, Error>
+        do { result = .success(try await edit()) } catch { result = .failure(error) }
+        editing.subtract(ids)
+        // A session that was deleted or joined with another has nothing left to look at.
+        for id in ids where await pipeline.exists(id) { await refresh(id) }
+        try result.get()
+    }
+
+    /// Returns once nothing writes to the session any more.
+    private func release(_ id: String) async {
         queue.removeAll { $0 == id }
         if current == id {
             stopped.insert(id)
@@ -81,7 +97,7 @@ final class AnalysisCenter {
     }
 
     private func enqueue(_ id: String) {
-        guard !stopped.contains(id), current != id, !queue.contains(id) else { return }
+        guard !stopped.contains(id), !editing.contains(id), current != id, !queue.contains(id) else { return }
         queue.append(id)
         next()
     }
@@ -91,6 +107,8 @@ final class AnalysisCenter {
         let id = queue.removeFirst()
         current = id
         ScreenAwake.set("analysis", true)
+        Log.file.follow(pipeline.repository.folder(id))
+        Log.note(.analysis, "started")
         let pipeline = pipeline
         task = Task { [weak self] in
             let result: AnalysisState
@@ -101,7 +119,12 @@ final class AnalysisCenter {
             } catch is CancellationError {
                 result = .paused
             } catch {
-                result = Task.isCancelled ? .paused : .failed("Phân tích bị dừng: \(error.localizedDescription)")
+                if Task.isCancelled {
+                    result = .paused
+                } else {
+                    Log.fail(.analysis, "analyse", error)
+                    result = .failed((error as? PlayerLocator.Unreadable)?.message ?? "Phân tích bị dừng. " + ErrorText.advice(error))
+                }
             }
             self?.finish(id, result)
         }
@@ -117,6 +140,7 @@ final class AnalysisCenter {
         task = nil
         current = nil
         ScreenAwake.set("analysis", false)
+        Log.note(.analysis, "ended: \(result)")
         states[id] = result
         revision += 1
         if result == .paused, !stopped.contains(id) {

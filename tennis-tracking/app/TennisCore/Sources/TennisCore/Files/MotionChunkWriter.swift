@@ -1,0 +1,268 @@
+import Foundation
+
+public enum MotionWriterError: Error, Equatable, Sendable {
+    /// The session folder already holds chunks; use `recover` instead of recording over them.
+    case alreadyRecorded
+    case finished
+    /// Chunk files exist but none of them holds a readable sample.
+    case nothingReadable
+}
+
+/// Writes the motion of one session as 60-second chunks into `<directory>/motion/`, where `directory` is the session folder.
+/// Not thread-safe: use it from one serial queue or actor.
+public final class MotionChunkWriter {
+    public let sessionID: String
+    public let sampleRate: Double
+    public private(set) var sampleCount = 0
+    public private(set) var firstT: Double?
+    public private(set) var lastT: Double?
+    public private(set) var gaps: [MotionGap] = []
+    public private(set) var marks: [Double] = []
+
+    private struct OpenChunk {
+        let index: Int
+        let handle: FileHandle
+        let firstT: Double
+        var count = 0
+        var crc: UInt32 = 0
+        var bytes: Int { MotionFile.headerSize + count * MotionFile.sampleSize }
+    }
+
+    private let folder: URL
+    private var open: OpenChunk?
+    private var chunks: [MotionChunkInfo] = []
+    private var lastSeq: UInt32 = 0
+    private var isFinished = false
+
+    public init(directory: URL, sessionID: String, sampleRate: Double) throws {
+        self.sessionID = sessionID
+        self.sampleRate = sampleRate
+        folder = Self.folder(in: directory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        guard try Self.chunkFiles(in: folder).isEmpty else { throw MotionWriterError.alreadyRecorded }
+    }
+
+    /// Goes on with a session that already has chunks, after a crash or a Stop: closes what is on disk, then writes new chunks.
+    /// The break shows up as a gap when the first new sample arrives.
+    public init(resuming directory: URL, sessionID: String, sampleRate: Double) throws {
+        self.sessionID = sessionID
+        self.sampleRate = sampleRate
+        folder = Self.folder(in: directory)
+        let manifest = try Self.recover(directory: directory, sessionID: sessionID, sampleRate: sampleRate)
+        chunks = manifest.chunks
+        gaps = manifest.gaps
+        marks = manifest.marks
+        sampleCount = manifest.sampleCount
+        if let chunk = manifest.chunks.last {
+            firstT = manifest.firstT
+            lastT = manifest.lastT
+            let data = try Data(contentsOf: folder.appendingPathComponent(MotionFile.fileName(chunk.index)))
+            lastSeq = try MotionFile.decode(data).last?.seq ?? 0
+        }
+        // The manifest says "finished", so it goes; the marks it held must be on disk before that.
+        try TennisJSON.write(marks, to: Self.marksFile(in: folder))
+        try FileManager.default.removeItem(at: Self.manifestFile(in: folder))
+    }
+
+    /// First free number for a new sample.
+    public var nextSeq: UInt32 { sampleCount == 0 ? 0 : lastSeq &+ 1 }
+
+    deinit { try? open?.handle.close() }
+
+    /// Writes the samples and waits for the disk, so after it returns they survive a crash.
+    /// If it throws, the open chunk still ends on a whole sample and `finish()` can still be called.
+    public func append(_ samples: [MotionSample]) throws {
+        guard !isFinished else { throw MotionWriterError.finished }
+        var pending: [MotionSample] = []
+        pending.reserveCapacity(samples.count)
+        for var sample in samples {
+            let previous = pending.last.map { ($0.t, $0.seq) } ?? lastT.map { ($0, lastSeq) }
+            // A repeated or backward timestamp cannot be placed on the clock and breaks every later lookup by time.
+            guard sample.t.isFinite, previous.map({ sample.t > $0.0 }) ?? true else { continue }
+            var gap: MotionGap?
+            if let (t, seq) = previous, sample.t - t > TennisConfig.gapSeconds {
+                sample.flags |= MotionSample.gapFlag
+                gap = MotionGap(afterSeq: seq, seconds: sample.t - t)
+            }
+            let chunkStart = open?.firstT ?? pending.first?.t
+            if let chunkStart, sample.t - chunkStart >= TennisConfig.chunkSeconds {
+                try write(pending)
+                pending.removeAll(keepingCapacity: true)
+                try closeChunk()
+            }
+            pending.append(sample)
+            if let gap { gaps.append(gap) }
+        }
+        try write(pending)
+    }
+
+    public func addMark(_ t: Double) {
+        guard !isFinished else { return }
+        marks.append(t)
+        // Marks reach the manifest only at the end, so keep a copy for `recover`.
+        try? TennisJSON.write(marks, to: Self.marksFile(in: folder))
+    }
+
+    public func finish() throws -> MotionManifest {
+        guard !isFinished else { throw MotionWriterError.finished }
+        try closeChunk()
+        let manifest = MotionManifest(sessionID: sessionID, sampleRate: sampleRate, sampleCount: sampleCount,
+                                      firstT: firstT ?? 0, lastT: lastT ?? 0,
+                                      gaps: gaps.filter { sampleCount > 0 && $0.afterSeq < lastSeq },
+                                      marks: marks, chunks: chunks, clockOffset: Self.clockOffset(beside: folder))
+        try TennisJSON.write(manifest, to: Self.manifestFile(in: folder))
+        try? FileManager.default.removeItem(at: Self.marksFile(in: folder))
+        isFinished = true
+        return manifest
+    }
+
+    private func write(_ samples: [MotionSample]) throws {
+        guard let first = samples.first, let last = samples.last else { return }
+        if open == nil { open = try createChunk(firstT: first.t) }
+        guard let chunk = open else { return }
+        let data = MotionFile.payload(samples)
+        do {
+            try chunk.handle.write(contentsOf: data)
+            try chunk.handle.synchronize()
+        } catch {
+            // A full disk can leave part of a sample behind; later writes must start on a sample boundary.
+            try? chunk.handle.truncate(atOffset: UInt64(chunk.bytes))
+            _ = try? chunk.handle.seekToEnd()
+            throw error
+        }
+        open?.count += samples.count
+        open?.crc = CRC32.update(chunk.crc, with: data)
+        sampleCount += samples.count
+        if firstT == nil { firstT = first.t }
+        lastT = last.t
+        lastSeq = last.seq
+    }
+
+    private func createChunk(firstT: Double) throws -> OpenChunk {
+        let index = (chunks.last?.index ?? -1) + 1
+        let url = folder.appendingPathComponent(MotionFile.fileName(index))
+        try MotionFile.header(index: index, count: 0, firstT: 0, crc32: 0).write(to: url)
+        let handle = try FileHandle(forUpdating: url)
+        try handle.seekToEnd()
+        return OpenChunk(index: index, handle: handle, firstT: firstT)
+    }
+
+    private func closeChunk() throws {
+        guard let chunk = open else { return }
+        if chunk.count > 0 {
+            try chunk.handle.seek(toOffset: 0)
+            try chunk.handle.write(contentsOf: MotionFile.header(index: chunk.index, count: chunk.count,
+                                                                 firstT: chunk.firstT, crc32: chunk.crc))
+            try chunk.handle.synchronize()
+            chunks.append(MotionChunkInfo(index: chunk.index, count: chunk.count, crc32: chunk.crc, bytes: chunk.bytes))
+        }
+        try chunk.handle.close()
+        open = nil
+        if chunk.count == 0 {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(MotionFile.fileName(chunk.index)))
+        }
+    }
+
+    // MARK: - After a crash
+
+    /// Closes the chunk that was open and rebuilds the manifest. Calling it on a finished session changes nothing.
+    /// A finished chunk that no longer matches its checksum is renamed to `.corrupt`; the hole it leaves is listed in `gaps`
+    /// and the chunks after it are renumbered, because readers expect no index to be missing.
+    public static func recover(directory: URL, sessionID: String, sampleRate: Double) throws -> MotionManifest {
+        let folder = folder(in: directory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let files = try chunkFiles(in: folder)
+        if let manifest = try? TennisJSON.read(MotionManifest.self, from: manifestFile(in: folder)),
+           matches(manifest, files: files, folder: folder) {
+            return manifest
+        }
+
+        var chunks: [MotionChunkInfo] = []
+        var gaps: [MotionGap] = []
+        var firstT: Double?
+        var last: (t: Double, seq: UInt32)?
+        var rejected = false
+        for file in files {
+            let url = folder.appendingPathComponent(file.name)
+            let data = try Data(contentsOf: url)
+            let samples: [MotionSample]
+            do {
+                samples = try data.count < MotionFile.headerSize ? [] : MotionFile.decode(data)
+            } catch is MotionFileError {
+                rejected = true
+                let aside = url.appendingPathExtension("corrupt")
+                try? FileManager.default.removeItem(at: aside)
+                try FileManager.default.moveItem(at: url, to: aside)
+                continue
+            }
+            guard !samples.isEmpty else {
+                try FileManager.default.removeItem(at: url)
+                continue
+            }
+            let index = chunks.count
+            if let info = try? MotionFile.info(data), info.index == index, file.index == index {
+                chunks.append(info)
+            } else {
+                let closed = MotionFile.encode(samples, chunkIndex: index)
+                try closed.write(to: folder.appendingPathComponent(MotionFile.fileName(index)), options: .atomic)
+                if file.index != index { try FileManager.default.removeItem(at: url) }
+                chunks.append(try MotionFile.info(closed))
+            }
+            for sample in samples {
+                if let last, sample.t - last.t > TennisConfig.gapSeconds {
+                    gaps.append(MotionGap(afterSeq: last.seq, seconds: sample.t - last.t))
+                }
+                last = (sample.t, sample.seq)
+            }
+            if firstT == nil { firstT = samples[0].t }
+        }
+        if chunks.isEmpty && rejected { throw MotionWriterError.nothingReadable }
+
+        let marks = (try? TennisJSON.read([Double].self, from: marksFile(in: folder)))
+            ?? (try? TennisJSON.read(MotionManifest.self, from: manifestFile(in: folder)))?.marks ?? []
+        let manifest = MotionManifest(sessionID: sessionID, sampleRate: sampleRate,
+                                      sampleCount: chunks.reduce(0) { $0 + $1.count },
+                                      firstT: firstT ?? 0, lastT: last?.t ?? 0, gaps: gaps, marks: marks, chunks: chunks,
+                                      clockOffset: clockOffset(beside: folder))
+        try TennisJSON.write(manifest, to: manifestFile(in: folder))
+        try? FileManager.default.removeItem(at: marksFile(in: folder))
+        return manifest
+    }
+
+    /// Time of the newest sample on disk, without changing anything.
+    public static func lastTime(directory: URL) -> Double? {
+        let folder = folder(in: directory)
+        for file in ((try? chunkFiles(in: folder)) ?? []).reversed() {
+            guard let data = try? Data(contentsOf: folder.appendingPathComponent(file.name)),
+                  let last = (try? MotionFile.decode(data))?.last else { continue }
+            return last.t
+        }
+        return nil
+    }
+
+    private static func matches(_ manifest: MotionManifest, files: [(name: String, index: Int)], folder: URL) -> Bool {
+        guard manifest.chunks.map(\.index) == files.map(\.index) else { return false }
+        return zip(manifest.chunks, files).allSatisfy { chunk, file in
+            guard let data = try? Data(contentsOf: folder.appendingPathComponent(file.name)) else { return false }
+            return (try? MotionFile.info(data)) == chunk
+        }
+    }
+
+    static func folder(in directory: URL) -> URL { directory.appendingPathComponent("motion", isDirectory: true) }
+    /// The Watch notes its clock in `recording.json` before the first sample.
+    private static func clockOffset(beside folder: URL) -> Double? {
+        let file = folder.deletingLastPathComponent().appendingPathComponent(RecordingState.fileName)
+        return (try? TennisJSON.read(RecordingState.self, from: file))?.clock.offset
+    }
+
+    static func manifestFile(in folder: URL) -> URL { folder.appendingPathComponent("manifest.json") }
+    private static func marksFile(in folder: URL) -> URL { folder.appendingPathComponent("marks.partial.json") }
+
+    static func chunkFiles(in folder: URL) throws -> [(name: String, index: Int)] {
+        try FileManager.default.contentsOfDirectory(atPath: folder.path).compactMap { name -> (name: String, index: Int)? in
+            guard name.hasPrefix("chunk-"), name.hasSuffix(".tmot"),
+                  let index = Int(name.dropFirst(6).dropLast(5)) else { return nil }
+            return (name, index)
+        }.sorted { $0.index < $1.index }
+    }
+}

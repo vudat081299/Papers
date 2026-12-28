@@ -110,9 +110,14 @@ final class FixtureTests: XCTestCase {
     func testSync() throws {
         struct Expected: Decodable { let a, b: Double; let status: SyncStatus; let holdout_error_s: Double? }
         struct Case: Decodable { let name: String; let watch, video: [[Double]]; let expected: Expected }
-        struct Match: Decodable { let offset: Double; let matches: Int }
+        struct Match: Decodable { let offset: Double; let matches, runner_up: Int }
         struct Strokes: Decodable { let watch, video: [Double]; let max_shift: Double; let expected: Match }
-        struct Fixture: Decodable { let cases: [Case]; let strokes: Strokes }
+        struct Clock: Decodable { let a, b: Double; let status: SyncStatus; let stroke_offset_s: Double?; let anchors: Int }
+        struct Everything: Decodable {
+            let name: String; let watch_claps, video_claps: [[Double]]; let watch_strokes, video_hits: [Double]
+            let expected_offset: Double; let knows_real_time: Bool; let expected: Clock
+        }
+        struct Fixture: Decodable { let cases: [Case]; let strokes: Strokes; let resolve: [Everything] }
         let fixture = try load(Fixture.self, "sync.json")
         XCTAssertFalse(fixture.cases.isEmpty)
         for item in fixture.cases {
@@ -125,7 +130,18 @@ final class FixtureTests: XCTestCase {
         let match = try XCTUnwrap(ClockSync.alignStrokes(watch: fixture.strokes.watch, video: fixture.strokes.video,
                                                          maxShift: fixture.strokes.max_shift))
         XCTAssertEqual(match.matches, fixture.strokes.expected.matches)
+        XCTAssertEqual(match.runnerUp, fixture.strokes.expected.runner_up)
         assertClose(match.offset, fixture.strokes.expected.offset, 1e-6, "offset")
+        XCTAssertFalse(fixture.resolve.isEmpty)
+        for item in fixture.resolve {
+            let record = ClockSync.resolve(watchClaps: item.watch_claps, videoClaps: item.video_claps, watchStrokes: item.watch_strokes,
+                                           videoHits: item.video_hits, expected: item.expected_offset, knowsRealTime: item.knows_real_time)
+            XCTAssertEqual(record.status, item.expected.status, item.name)
+            XCTAssertEqual(record.anchors.count, item.expected.anchors, item.name)
+            assertClose(record.a, item.expected.a, 1e-6, item.name + " a")
+            assertClose(record.b, item.expected.b, 1e-6, item.name + " b")
+            assertClose(record.strokeOffsetS, item.expected.stroke_offset_s, 1e-6, item.name + " stroke offset")
+        }
     }
 
     func testHomography() throws {

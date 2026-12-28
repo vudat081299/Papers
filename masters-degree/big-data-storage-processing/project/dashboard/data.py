@@ -1,6 +1,6 @@
 """Nơi dashboard lấy số. app.py và charts.py không biết số đến từ đâu.
 
-DATA_SOURCE=cluster (mặc định)  Cassandra cho mọi màn hình, Trino chỉ cho bảng kiểm chất lượng, NameNode và Kafka cho màn sức khoẻ
+DATA_SOURCE=cluster (mặc định)  Cassandra cho mọi màn hình, Trino chỉ cho bảng kiểm chất lượng, NameNode cho màn sức khoẻ. Không cần Kafka: luồng đã ghi số tin hỏng vào stream_progress
 DATA_SOURCE=csv                 đọc results/ của đồ án, không cần cụm. RESULTS_DIR đổi chỗ đọc (mặc định ../results)
 
 Hai nguồn trả về cùng một dạng:
@@ -12,7 +12,7 @@ Hai nguồn trả về cùng một dạng:
   grid(mid, opp, người)              (lưới số lần nhận bóng, lưới người cùng vị trí hoặc None): bảng x0 y0 n
   live()                             [{match_id, replay_id, label}] trận xem được theo phút
   minutes(phiên)                     phút 1..90 đã xong: minute r5 r15 signal, dương là ĐỐI THỦ của đội nhà lấn sân
-  goals(phiên)                       bàn thắng: minute home; trận đã đá lấy ở goals.csv (eda/18_goals.py ghi), trận đang phát trả None vì luồng chỉ cộng tổng bàn
+  goals(phiên)                       bàn thắng: minute home; trận đã đá lấy ở goals.csv (eda/18_goals.py ghi), trận đang phát lấy ở match_totals.goal_minutes do luồng ghi
   score(phiên, phút)                 (nhà, khách) TỚI phút ấy; trận đang phát: tỷ số hiện tại
   live_plays(phiên, phút)
   health()                           [{title, ok, value, note}], bảng luật, bảng bước, độ trễ theo thời gian
@@ -85,7 +85,7 @@ class Base:
         return pd.read_csv(f"{HERE}/goals.csv")
 
     def goals(self, s):
-        return None if s["replay_id"] else self._goals[self._goals.match_id == s["match_id"]][["minute", "home"]].reset_index(drop=True)
+        return self._goals[self._goals.match_id == s["match_id"]][["minute", "home"]].reset_index(drop=True)
 
     def score(self, s, minute):
         g = self.goals(s)
@@ -324,7 +324,14 @@ class Cluster(Base):
         return d[["period", "minute", "r5", "r15", "signal"]].sort_values("minute").reset_index(drop=True)
 
     def _totals(self, s):
-        return self.q("SELECT team_id, goals, shots, xg, last_event_time FROM match_totals WHERE replay_id=? AND match_id=?", s["replay_id"], s["match_id"])
+        return self.q("SELECT team_id, goals, goal_minutes, shots, xg, last_event_time FROM match_totals WHERE replay_id=? AND match_id=?", s["replay_id"], s["match_id"])
+
+    def goals(self, s):
+        if not s["replay_id"]:
+            return super().goals(s)
+        home = self.fixture(s["match_id"]).home_id
+        g = [(m, int(r.team_id == home)) for r in self._totals(s).itertuples() for m in r.goal_minutes or ()]
+        return pd.DataFrame(sorted(g), columns=["minute", "home"])
 
     def score(self, s, minute):
         if not s["replay_id"]:
@@ -361,9 +368,13 @@ class Cluster(Base):
             except Exception as e:  # một dịch vụ tắt không được làm hỏng cả màn hình
                 cards.append({"title": title, "ok": None, "value": "không đọc được", "note": type(e).__name__})
 
+        def batches(query):
+            today = dt.datetime.now(dt.timezone.utc).date()
+            return pd.concat([self.q("SELECT ts, trigger_ms, late_dropped, dup_dropped, output_rows FROM stream_progress WHERE query=? AND day=? LIMIT 300", query, today - dt.timedelta(days=i)) for i in (0, 1)])
+
         def speed():
             nonlocal lag
-            d = pd.concat([self.q("SELECT ts, trigger_ms, late_dropped, dup_dropped, max_lag FROM stream_progress WHERE query='bq3_minute' AND day=? LIMIT 300", dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=i)) for i in (0, 1)])
+            d = batches("bq3_minute")
             if d.empty:
                 return {"ok": None, "value": "–", "note": "Hai ngày nay chưa phát trận nào"}
             lag = d.sort_values("ts").assign(seconds=lambda x: x.trigger_ms / 1000)
@@ -375,14 +386,10 @@ class Cluster(Base):
             return {"ok": n == 0, "value": f"{n:,}", "note": f"Tin trùng đã bỏ: {int(lag.dup_dropped.sum()):,}"}
 
         def bad():
-            from confluent_kafka import Consumer, TopicPartition
-            c = Consumer({"bootstrap.servers": os.environ.get("KAFKA", "kafka1:9092,kafka2:9092,kafka3:9092"), "group.id": "dashboard"})
-            try:
-                ps = c.list_topics("match.dlq", timeout=4).topics["match.dlq"].partitions
-                n = sum(b - a for a, b in (c.get_watermark_offsets(TopicPartition("match.dlq", p), timeout=4) for p in ps))
-            finally:
-                c.close()
-            return {"ok": True, "value": f"{n:,}", "note": "Đã để riêng, không vào số nào"}
+            d = batches("dlq")
+            if d.empty or d.output_rows.isna().all():
+                return {"ok": None, "value": "–", "note": "Hai ngày nay chưa phát trận nào"}
+            return {"ok": True, "value": f"{int(d.output_rows.sum()):,}", "note": "Đã để riêng ở Kafka, không vào số nào"}
 
         def copies():
             u = os.environ.get("NAMENODE_HTTP", "http://namenode:9870") + "/jmx?qry=Hadoop:service=NameNode,name=FSNamesystem"

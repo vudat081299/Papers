@@ -259,27 +259,25 @@ async function start() {
    ĐÓNG PHIÊN
 
    Giá trị thật nằm ở bảng "dòng nào đổi → bài nào bị chạm". `git diff --stat` chỉ
-   nói "HTML +88/−39", mà đó là con số vô nghĩa cho một file 12k dòng: nó không cho
-   biết đã chạm vào bài NÀO, tức là không đủ để viết HANDOFF hay để biết phải đọc
+   cho số dòng mỗi file: với popup, ngăn phải (nhiều khối một file) nó không cho
+   biết đã chạm vào khối NÀO, tức là không đủ để viết HANDOFF hay để biết phải đọc
    lại `PAYOFF` của bài nào.
    ------------------------------------------------------------------------ */
 function touchedLessons(P) {
-  const d = git('diff', '-U0', '--', 'data-science-roadmap.html');
+  const d = git('diff', '-U0', '--', 'data-science-roadmap.html', 'data');
   if (!d) return null;
   const hit = new Map();
-  for (const m of d.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
+  const add = (k, n) => hit.set(k, (hit.get(k) || 0) + n);
+  let file = '';
+  for (const line of d.split('\n')) {
+    if (line.startsWith('+++ ')) { file = line.replace(/^\+\+\+ (b\/)?/, '').replace(REL + '/', ''); continue; }
+    const m = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
+    if (!m) continue;
     const from = +m[1], n = m[2] === undefined ? 1 : +m[2];
     if (!n) continue;
-    for (const t of P.TPL) {
-      if (from <= t.to && from + n - 1 >= t.from) {
-        const k = `${t.kind}:${t.key}`;
-        hit.set(k, (hit.get(k) || 0) + n);
-      }
-    }
-    // Dòng ngoài mọi template = phần khung: CSS, script, dữ liệu TREE/WEEKS/PAYOFF…
-    if (!P.TPL.some(t => from <= t.to && from + n - 1 >= t.from)) {
-      hit.set('(khung: CSS / script / dữ liệu)', (hit.get('(khung: CSS / script / dữ liệu)') || 0) + n);
-    }
+    const at = P.TPL.filter(t => t.file === file && from <= t.end && from + n - 1 >= t.start);
+    at.forEach(t => add(`${t.kind}:${t.key}`, n));
+    if (!at.length) add(file.endsWith('.html') ? '(khung: CSS / script)' : `(${file})`, n);
   }
   return [...hit.entries()].sort((a, b) => b[1] - a[1]);
 }
@@ -326,7 +324,7 @@ function close() {
   const changed = p => dirty.some(f => f.path === p || f.path.startsWith(p));
   need.push(['node tools/gate.mjs --advice', 'cổng CHẶN phải qua; đọc phần nhắc mới sinh ra']);
   if (changed('tools/')) need.push(['node tools/gate.test.mjs', 'bạn đã sửa tools/ — test cổng phải xanh']);
-  if (changed('data-science-roadmap.html')) need.push(['node tools/gate.mjs --write', 'sinh lại TOC.md rồi `git add TOC.md`']);
+  if (changed('data-science-roadmap.html') || changed('data/')) need.push(['node tools/gate.mjs --write', 'sinh lại TOC.md, roadmap.html rồi `git add` cả hai']);
   if (changed('LEARNING-LOG.md')) need.push(['node tools/learn.mjs --write', 'sinh lại khối summary của sổ học']);
   if (changed('DECISIONS.md')) need.push(['grep -n "^- DS-\\|^## DS-" DECISIONS.md', 'mục lục đầu file phải khớp các mục']);
   console.log(B('Chạy trước khi commit'));
@@ -373,7 +371,7 @@ function close() {
 
   // Câu commit. Loại suy ra từ file nào đổi; scope luôn là ds-roadmap.
   const onlyDocs = dirty.every(f => /\.md$/.test(f.path) || f.path.startsWith('docs/'));
-  const kind = onlyDocs ? 'docs' : (changed('tools/') && !changed('data-science-roadmap.html') ? 'chore' : 'feat');
+  const kind = onlyDocs ? 'docs' : (changed('tools/') && !changed('data-science-roadmap.html') && !changed('data/') ? 'chore' : 'feat');
   console.log(B('Câu commit') + DIM('  — quy ước: <loại>(ds-roadmap): <việc, tiếng Việt, không dấu chấm cuối>'));
   console.log(`    ${kind}(ds-roadmap): <việc>`);
   console.log(DIM('    loại: feat (thêm năng lực) · fix (sửa lỗi) · docs (chỉ tài liệu) · chore (công cụ, không đổi trang)'));

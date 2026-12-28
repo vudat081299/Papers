@@ -9,8 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SWIFT = (ROOT / 'app/TennisCore/Sources/TennisCore/Config.swift').read_text(encoding='utf-8')
 PYTHON = (ROOT / 'analysis/tennis_tracking/config.py').read_text(encoding='utf-8')
 
-# Chỉ một bên cần: giao diện app, giới hạn cảm biến, bit của file, khoảng ghép nhãn khi chấm điểm.
-ONE_SIDE = {'gyrolimitdps', 'statusintervalseconds', 'calibrationminpoints', 'calibrationminnearbaseline', 'flaggap', 'flagsaturated', 'labelmatchseconds', 'strokekinds'}
+# Chỉ một bên cần: giao diện app, bám người (chỉ app làm), giới hạn cảm biến, bit của file, khoảng ghép nhãn khi chấm điểm.
+ONE_SIDE = {'gyrolimitdps', 'statusintervalseconds', 'calibrationminpoints', 'calibrationminnearbaseline', 'calibrationmaxrms',
+            'trackgatebase', 'trackgatespeed', 'trackdoubt', 'trackothersseconds',
+            'flaggap', 'flagsaturated', 'labelmatchseconds', 'strokekinds'}
 
 
 def key(name):

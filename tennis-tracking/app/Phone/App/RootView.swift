@@ -2,26 +2,31 @@ import SwiftUI
 
 @MainActor
 struct RootView: View {
+    private enum Page { case sessions, answers }
+
     let app: AppModel
+    @State private var page = Page.sessions
     @State private var path: [String] = []
     @State private var isCapturing = false
 
     var body: some View {
-        TabView {
+        TabView(selection: $page) {
             SessionListView(path: $path) { isCapturing = true }
                 .tabItem { Label("Buổi chơi", systemImage: "figure.tennis") }
-            AnswersView()
+                .tag(Page.sessions)
+            AnswersView(app: app) { isCapturing = true }
                 .tabItem { Label("Trả lời", systemImage: "questionmark.bubble") }
-            TrialListView()
-                .tabItem { Label("Thử nghiệm", systemImage: "arrow.left.arrow.right") }
+                .tag(Page.answers)
         }
         .fullScreenCover(isPresented: $isCapturing) {
-            CaptureView(app: app) { path = [$0] }
+            CaptureView(app: app) { id in
+                page = .sessions
+                path = [id]
+            }
         }
         .fullScreenCover(isPresented: Binding(get: { !app.settings.introSeen }, set: { app.settings.introSeen = !$0 })) {
             IntroView(settings: app.settings)
         }
-        .task { await app.begin() }
         .errorAlert("Có lỗi", message: Bindable(app).error)
     }
 }

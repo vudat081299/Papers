@@ -41,7 +41,11 @@ struct PersonDetector {
         FakeMedia.people(image.time).filter { box in regions.contains { $0.contains(CGPoint(x: box.midX, y: box.midY)) } }
     }
     static func everywhere(_ size: CGSize) -> [CGRect] { [CGRect(origin: .zero, size: size)] }
-    static func around(_ box: CGRect, in size: CGSize) -> [CGRect] { [box.insetBy(dx: -200, dy: -200)] }
+    /// As far around the person as the real one looks.
+    static func around(_ box: CGRect, in size: CGSize) -> [CGRect] {
+        let height = max(400, box.height * 3.2)
+        return [CGRect(x: box.midX - height * 0.625, y: box.midY - height / 2, width: height * 1.25, height: height)]
+    }
 }
 
 struct AudioTrackReader {
@@ -51,9 +55,34 @@ struct AudioTrackReader {
 
 enum CoreMLClassifier { static func bundled(_ name: String) async throws -> any StrokeClassifying { NoClassifier() } }
 
+enum MovieRecorder {
+    /// A made-up film holds its length as text.
+    @Sendable static func playableSeconds(_ film: URL) async throws -> Double {
+        guard let seconds = Double(try String(contentsOf: film, encoding: .utf8)) else { throw CocoaError(.fileReadCorruptFile) }
+        return seconds
+    }
+}
+
 @MainActor enum ScreenAwake { static func set(_ reason: String, _ active: Bool) {} }
 
 extension ProcessInfo {
     enum ThermalState: Int { case nominal, fair, serious, critical }
     var thermalState: ThermalState { .nominal }
+}
+
+/// Stands in for the one that needs HealthKit.
+@MainActor
+final class WatchLauncher {
+    let isRefused = false
+    func ask() async {}
+    func launch() async -> String? { nil }
+}
+
+struct VideoStill: Sendable {
+    struct Picture: Sendable { let width = 1920, height = 1080 }
+    let image = Picture()
+    let time: Double
+
+    static func load(_ url: URL, at host: Double, frames: [Double]) async throws -> VideoStill { VideoStill(time: host) }
+    func people() throws -> [CGRect] { FakeMedia.people(time) }
 }

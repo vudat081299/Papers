@@ -1959,7 +1959,7 @@
            "width": 2560,
            "height": 1920,
            "alt": "Màn hình sức khoẻ: một câu kết luận, các thẻ số, đường độ trễ của phần luồng",
-           "caption": "Cho người vận hành: hệ có ổn không, chỗ nào cần xem. Mục nào không đọc được thì ghi là không đọc được, không ghi 0."
+           "caption": "Cho người vận hành: hệ có ổn không, chỗ nào cần xem. Mục nào chưa có số thì ghi là chưa có, không ghi 0."
           }
          ]
         }

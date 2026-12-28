@@ -19,10 +19,13 @@ final class TransferTests: XCTestCase {
         XCTAssertFalse(early)
 
         // The ledger is rebuilt from disk after a restart; chunk 0 arrives a second time.
-        await fixture.inbox.forget(fixture.id)
-        try await fixture.send(manifest: false)
+        let events = SessionFixture.EventLog()
+        let restarted = TransferInbox(folder: fixture.inbox.folder, repository: fixture.repository, freeBytes: { nil }, fallback: { _ in fatalError("known") }) {
+            events.add($0)
+        }
+        try await fixture.send(manifest: false, through: restarted)
         let raw = try Data(contentsOf: fixture.repository.folder(fixture.id).appendingPathComponent(SessionStore.File.manifest))
-        XCTAssertEqual(fixture.events.acks.last, SyncAck(sessionID: fixture.id, sampleCount: 16_000, manifestCRC32: CRC32.checksum(raw)))
+        XCTAssertEqual(events.acks.last, SyncAck(sessionID: fixture.id, sampleCount: 16_000, manifestCRC32: CRC32.checksum(raw)))
         let count = try await fixture.repository.motion(fixture.id).count
         XCTAssertEqual(count, 16_000)
     }

@@ -10,7 +10,7 @@
  * đây là phép kiểm phụ thuộc môi trường, không phải cổng chặn commit.
  *
  * Nó KHÔNG kiểm "hình có dạy được không" — thứ đó cần người đọc thật (DS-035). Nó kiểm
- * năm thứ máy thấy được, ở MỌI trạng thái điều khiển:
+ * sáu thứ máy thấy được, ở MỌI trạng thái điều khiển:
  *   1. mount có render ra svg không (mount rỗng = hình biến mất, im lặng)
  *   2. hai nhãn <text> có đè nhau không
  *   3. nhãn có tràn ra ngoài viewBox không
@@ -22,15 +22,17 @@
  *      train, "trung vị" trên đường trung vị, ★ chính là cái mốc. Đó là direct labelling,
  *      một kỹ thuật ĐÚNG, nên bắt cả chúng thì cổng thành tiếng ồn. Thu về <rect>: 0 chỗ
  *      ở trạng thái ổn định, mà vẫn bắt được lớp lỗi thật. Xem docs/gates.md.
+ *   6. chữ có in ra `undefined` hay `{khoá}` chưa điền không
  */
-import { readFileSync, writeFileSync, existsSync, mkdtempSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname, extname, relative } from 'node:path';
+import { execFile } from 'node:child_process';
+import { createServer } from 'node:http';
 import { readPage } from './read-html.mjs';
 
 const HERE = dirname(new URL(import.meta.url).pathname);
 const DS = join(HERE, '..');
+const SITE = join(DS, '..', '..');            // gốc repo: trang dùng ../../web-builder/web-builder.css
 const PAGE = join(DS, 'data-science-roadmap.html');
 const JSON_OUT = process.argv.includes('--json');
 
@@ -142,6 +144,9 @@ const AUDIT = `
   };
   const bad = [];
   const auditOne = (viz, name, state) => {
+    /* Khoá thiếu ở figures.json, hoặc {khoá} không được điền. */
+    const hole = /undefined|\\{\\w+\\}/.exec(viz.textContent);
+    if (hole) bad.push({ viz: name, state, kind: 'thieu-loi', a: hole[0] });
     const svgs = [...viz.querySelectorAll('svg')];
     /* KHÔNG đòi mọi hình phải là SVG. Đo 2026-08-20: 7 trong 50 mount dựng bằng HTML
        (families, leak, onehot, rollwin, thresh, shap, attn) — bản đầu của phép kiểm này
@@ -185,7 +190,11 @@ const AUDIT = `
   let nViz = 0, nState = 0;
   for (const id of IDS) {
     location.hash = '#/' + id;
-    await wait(40);
+    /* Thân bài nạp bằng fetch: đợi tới khi đúng bài này đã dựng, không đợi một số ms cố định. */
+    const ready = () => document.querySelector('#selfAssess')?.dataset.node === id;
+    for (let i = 0; i < 100 && !ready(); i++) await wait(40);
+    if (!ready() || document.querySelector('#prose .wb-alert[role="alert"]')) { bad.push({ viz: id, state: '-', kind: 'bai-khong-tai' }); continue; }
+    await wait(20);
     const mounts = [...document.querySelectorAll('#main [data-viz]')];
     for (const viz of mounts) {
       const name = viz.getAttribute('data-viz');
@@ -218,20 +227,29 @@ const AUDIT = `
 </script>
 `;
 
-const tmp = mkdtempSync(join(tmpdir(), 'vizcheck-'));
+/* Trang nạp chữ từ data/ bằng fetch, mà fetch bị chặn ở file://. Nên mở một server chỉ đọc trên
+   127.0.0.1, cổng do hệ điều hành chọn; riêng trang chính thì trả bản đã tiêm script. */
 const html = readFileSync(PAGE, 'utf8').replace('</body>', AUDIT + '</body>');
-const f = join(tmp, 'page.html');
-writeFileSync(f, html);
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const pageUrl = '/' + relative(SITE, PAGE).split('\\').join('/');
+const server = createServer((req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const file = join(SITE, path);              // URL đã chuẩn hoá '..' nên không ra khỏi SITE
+  let body;
+  try { body = path === pageUrl ? html : readFileSync(file); } catch { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'content-type': (TYPES[extname(path)] || 'application/octet-stream') + '; charset=utf-8' }).end(body);
+});
+await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 
 let dom = '';
 try {
-  dom = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox', '--allow-file-access-from-files',
-    '--virtual-time-budget=120000', '--dump-dom', 'file://' + f],
-    { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
+  dom = await new Promise((ok, fail) => execFile(chrome, ['--headless=new', '--disable-gpu', '--no-sandbox',
+    '--virtual-time-budget=120000', '--dump-dom', `http://127.0.0.1:${server.address().port}${pageUrl}`],
+    { encoding: 'utf8', maxBuffer: 1 << 28 }, (e, out) => (e ? fail(e) : ok(out))));
 } catch (e) {
   console.log('viz-check: Chrome không chạy được — bỏ qua.', e.message.slice(0, 120));
   process.exit(0);
-}
+} finally { server.close(); server.closeAllConnections(); }
 
 const m = dom.match(/@@VIZAUDIT@@([\s\S]*?)@@END@@/);
 if (!m) { console.error('viz-check: ✗ trang không chạy tới cuối phép kiểm (nghi SyntaxError trong script chính).'); process.exit(1); }
@@ -263,6 +281,8 @@ for (const v of [...g.values()].sort((a, b) => b.n - a.n)) {
   const what = v.kind === 'chong' ? `"${v.a}" đè "${v.b}"`
     : v.kind === 'vuot-khung' ? `"${v.a}" tràn ra ngoài viewBox`
     : v.kind === 'chu-tran-hop' ? `"${v.a}" tràn hộp: viền một <rect> cách hộp chữ ${String(v.box[0]).replace('.', ',')} đơn vị (nhãn dài hơn hộp chứa nó?)`
+    : v.kind === 'thieu-loi' ? `in ra "${v.a}": thiếu khoá ở data/figures.json, hoặc {khoá} không được điền`
+    : v.kind === 'bai-khong-tai' ? 'bài không tải được từ data/lessons/'
     : v.kind === 'mount-rong' ? 'mount không render svg nào'
     : v.kind === 'svg-rong' ? 'svg rỗng' : 'ds-viz__alt trống';
   console.log(`  ✗ ${v.viz.padEnd(14)} ${what}`);

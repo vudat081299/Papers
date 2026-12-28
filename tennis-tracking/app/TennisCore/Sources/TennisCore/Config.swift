@@ -40,6 +40,8 @@ public enum TennisConfig {
     public static let clapWatchG = 2.5
     public static let clapAudioRatio = 8.0
     public static let clapAudioFrame = 0.005
+    /// Wind is louder than a clap, but only below this.
+    public static let clapHighpassHz = 1000.0
     /// One clap rings for a while; peaks closer than this belong to the same clap.
     public static let clapMinDistance = 0.25
     public static let clapShort: ClosedRange<Double> = 0.35...0.75
@@ -58,6 +60,14 @@ public enum TennisConfig {
     public static let alignStep = 0.05
     public static let alignTolerance = 0.15
     public static let alignMinStrokes = 20
+    /// A peak further away than this is another answer.
+    public static let alignRivalSeconds = 0.5
+    /// The best peak beats every other one by this many square roots of its height.
+    public static let alignClear = 1.5
+    /// Both devices know the real time to about a second.
+    public static let syncWallWindow = 10.0
+    /// Without it, only that the two recordings began around the same time.
+    public static let syncStartWindow = 600.0
 
     // Court
     public static let courtLength = 23.77
@@ -66,11 +76,17 @@ public enum TennisConfig {
     public static let calibrationMinPoints = 8
     /// Of those, on the near baseline: points bunched at the far end leave errors of metres near the camera.
     public static let calibrationMinNearBaseline = 2
+    /// Metres. Simulated: stops 9 in 10 wrong taps that move the player by over a metre, and 1 in 150 fits of a steady hand.
+    public static let calibrationMaxRMS = 0.7
 
     // Player tracking
     public static let trackGateBase = 0.6
     public static let trackGateSpeed = 3.6
     public static let trackLostSeconds = 1.0
+    /// Two readings of one frame whose misfits differ by less than this cannot be told apart. Set by simulation, see REPORT.
+    public static let trackDoubt = 0.3
+    /// How long somebody else out of sight may still be the one who shows up.
+    public static let trackOthersSeconds = 3.0
     public static let trackNoiseM = 0.15
     public static let trackAccel = 3.0
     /// Standard deviation of the unknown speed at the start of a track, m/s.
@@ -95,14 +111,15 @@ public enum TennisConfig {
     public static let missMaxIter = 50
     public static let missTolerance = 1e-9
     public static let missRidge = 1e-6
-    /// 2.361 squared: the profile-likelihood level of one look, so that four looks together are wrong 5.6% of the time.
-    public static let missLRCutoff = 5.574321
+    /// Of one look; simulated four looks together are wrong 2–7% of the time.
+    public static let missLookAlpha = 0.025
+    /// Fewer cannot show how much a habit differs from day to day.
+    public static let missMinSessions = 4
     public static let missBetaLimit = 10.0
     public static let trialMinBlocks = 13
     public static let trialPermutations = 10_000
     public static let trialBlockStrokes = 10
     public static let trialAlpha = 0.05
-    public static let fatigueMinSessions = 3
     public static let positionMinStrokes = 30
     public static let swingMinStrokes = 30
     public static let unusualMinHistory = 10

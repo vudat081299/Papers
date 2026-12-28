@@ -56,9 +56,12 @@ def main():
          .withColumn("signal", F.expr("case when abs(r5)>=10 and r15*sign(r5)>=20 then 'do' when abs(r5)>=10 then 'vang' else '' end"))
          .withColumn("signal_side", F.expr("case when signal='' then '' when r5>0 then 'home' else 'away' end")).withColumn("baseline_run_id", F.lit(a.baseline_run_id)))
     ev = g.where("type_name='Pass' and x>=80 and period in (1,2)").withColumn("minute", F.expr(f"cast({clock('event_time')} as int)"))
+    goal = "period<5 and ((type_name='Shot' and shot_outcome='Goal') or type_name='Own Goal For')"
+    # phút của từng bàn đếm như dashboard/goals.csv: phút thứ n là [n-1, n), bàn ở phút bù giờ dồn vào 45 và 90
+    at = F.expr(f"case when period in (1,2) and {goal} then cast(least(floor({clock('event_time')})+1, 45) + case when period=2 then 45 else 0 end as int) end")
     tot = g.groupBy("replay_id", "match_id", "team_id").agg(
         F.count("*").alias("events"), F.expr("count_if(type_name='Pass')").alias("passes"), F.expr("count_if(type_name='Shot')").alias("shots"),
-        F.expr("count_if(period<5 and ((type_name='Shot' and shot_outcome='Goal') or type_name='Own Goal For'))").alias("goals"),
+        F.expr(f"count_if({goal})").alias("goals"), F.sort_array(F.collect_list(at)).alias("goal_minutes"),
         F.coalesce(F.sum("xg"), F.lit(0.0)).alias("xg"), F.max("event_time").alias("last_event_time"))
 
     def start(df, name, mode, cols=None):
@@ -68,7 +71,7 @@ def main():
     progress.watch([
         start(w, "bq3_minute", "update", ["replay_id", "match_id", "period", "minute", "home_id", "away_id", "d5", "d15", "e_home", "r5", "r15", "signal", "signal_side", "baseline_run_id", "window_end"]),
         start(ev, "live_evidence", "append", ["replay_id", "match_id", "period", "minute", "event_index", "event_id", "team_id", "player", "x", "y", "end_x", "end_y"]),
-        start(tot, "match_totals", "update", ["replay_id", "match_id", "team_id", "events", "passes", "shots", "goals", "xg", "last_event_time"]),
+        start(tot, "match_totals", "update", ["replay_id", "match_id", "team_id", "events", "passes", "shots", "goals", "goal_minutes", "xg", "last_event_time"]),
         start(bad, "dlq", "append"),
     ], a.seconds)
 

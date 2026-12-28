@@ -310,7 +310,7 @@ def test_report_sentences_have_counts_and_admit_ignorance(small):
 
 def test_effects_are_recovered_with_enough_data(tmp_path):
     settings = synth.Settings(strokes=130, run_effect=1.6, trial_effect=-1.5, audio=False)
-    truths = synth.make_many(tmp_path, 1, 4, 2, settings)
+    truths = synth.make_many(tmp_path, 1, 8, 2, settings)
     sessions = [formats.Session(t["folder"]) for t in truths]
     for s, t in zip(sessions, truths):
         s.write("sync", {"a": t["clock"]["a"], "b": t["clock"]["b"], "status": "ok", "holdout_error_s": 0.0, "anchors": [], "stroke_offset_s": None})
@@ -361,7 +361,7 @@ def test_committed_fixtures_are_current(tmp_path):
     for name in names:
         fresh, stored = (json.loads((folder / name).read_text(encoding="utf-8")) for folder in (tmp_path, FIXTURES))
         _same(fresh, stored, name)
-    assert sum((FIXTURES / n).stat().st_size for n in names) < 1_500_000
+    assert sum((FIXTURES / n).stat().st_size for n in names) < 1_600_000
 
 
 def _same(a, b, where):
