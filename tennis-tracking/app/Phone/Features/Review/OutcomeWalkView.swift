@@ -16,6 +16,8 @@ struct OutcomeWalkView: View {
 
     init(model: ReviewModel, purpose: Purpose) { self.init(walk: OutcomeWalk(review: model, purpose: purpose)) }
 
+    init(app: AppModel, sessionID: String, purpose: Purpose) { self.init(model: ReviewModel(app: app, sessionID: sessionID), purpose: purpose) }
+
     init(walk: OutcomeWalk) { _walk = State(initialValue: walk) }
 
     private var model: ReviewModel { walk.review }
@@ -44,13 +46,9 @@ struct OutcomeWalkView: View {
             OutcomeWalkEnd(title: walk.purpose.title, tally: walk.tally, note: walk.note, goal: walk.goal, others: walk.others,
                            onOthers: { walk.start(.others) }, onClose: { dismiss() }) { ReelView(model: model, items: walk.tally.misses) }
         case .unreadable:
-            onDark { EmptyState("Không đọc được buổi này", text: "Một file trong buổi có thể đã hỏng.") { Button("Đóng") { dismiss() }.buttonStyle(.onNight) } }
-        case .opening: onDark { ProgressView("Đang mở…") }
+            EmptyState("Không đọc được buổi này", text: "Một file trong buổi có thể đã hỏng.") { Button("Đóng") { dismiss() }.buttonStyle(.onNight) }.nightScreen()
+        case .opening: LoadingTop("Đang mở…")
         }
-    }
-
-    private func onDark<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        content().frame(maxWidth: .infinity, maxHeight: .infinity).background { NightGround().ignoresSafeArea() }.environment(\.colorScheme, .dark)
     }
 
     @ToolbarContentBuilder private var bar: some ToolbarContent {

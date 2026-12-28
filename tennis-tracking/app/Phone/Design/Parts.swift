@@ -35,36 +35,29 @@ struct CountCell<Mark: View>: View {
     }
 }
 
-/// One line of a legend.
+/// One thing to do: a small picture, what, and a few words about it.
 @MainActor
-struct KeyItem<Mark: View>: View {
-    let text: String
-    let mark: Mark
+struct StepRow<Picture: View>: View {
+    let title: String
+    let detail: String
+    let weight: Font.Weight
+    let picture: Picture
 
-    init(_ text: String, @ViewBuilder mark: () -> Mark) {
-        self.text = text
-        self.mark = mark()
+    init(_ title: String, _ detail: String, weight: Font.Weight = .medium, @ViewBuilder picture: () -> Picture) {
+        (self.title, self.detail, self.weight) = (title, detail, weight)
+        self.picture = picture()
     }
 
     var body: some View {
-        HStack(spacing: Space.s) {
-            mark.frame(width: 18).accessibilityHidden(true)
-            Text(text).foregroundStyle(Palette.faint)
-        }
-    }
-}
-
-/// The mark of a dashed line in a legend.
-struct DashedLine: View {
-    var body: some View {
-        GeometryReader { proxy in
-            Path { path in
-                path.move(to: CGPoint(x: 0, y: 0.75))
-                path.addLine(to: CGPoint(x: proxy.size.width, y: 0.75))
+        HStack(spacing: 14) {
+            picture.frame(width: 78, height: 58).clipShape(RoundedRectangle(cornerRadius: Radius.picture, style: .continuous)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline)
+                Text(detail).font(.footnote.weight(weight)).foregroundStyle(Palette.faint)
             }
-            .stroke(Palette.net, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(height: 1.5)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -92,21 +85,6 @@ struct Chip<Label: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-}
-
-/// One or two words about the thing beside it.
-@MainActor
-struct Tag: View {
-    let text: String
-
-    init(_ text: String) { self.text = text }
-
-    var body: some View {
-        Text(text).font(.caption.weight(.semibold)).foregroundStyle(Palette.good)
-            .padding(.horizontal, 10).padding(.vertical, Space.xs)
-            .background(Palette.jadePale, in: Capsule())
-            .fixedSize()
     }
 }
 
@@ -216,6 +194,15 @@ extension View {
             .padding(.vertical, Space.s)
             .background(Palette.background.ignoresSafeArea(edges: .bottom))
             .overlay(alignment: .top) { Hairline() }
+    }
+
+    /// Buttons that float over the end of a page, which fades out under them.
+    func fadesOutBelow() -> some View {
+        background {
+            LinearGradient(colors: [Palette.background.opacity(0), Palette.background, Palette.background], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .bottom)
+                .allowsHitTesting(false)
+        }
     }
 
     /// For a line of text that can be tapped: it keeps its 44 points to tap and takes only the room of the text.

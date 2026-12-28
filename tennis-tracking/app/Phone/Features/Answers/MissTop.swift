@@ -57,11 +57,9 @@ private struct WaitingRing: View {
 private struct ComparedCounts: View {
     let running: Int
     let standing: Int
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 9)) : AnyLayout(HStackLayout(spacing: 9))
-        layout {
+        LargeTextStack(spacing: 9) {
             box(running, "cú lúc chạy")
             box(standing, "cú lúc đứng")
         }

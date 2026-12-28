@@ -39,3 +39,38 @@ struct ValueRow: View {
             .accessibilityElement(children: .combine)
     }
 }
+
+/// Side by side from the leading edge; one below the other for very large text.
+@MainActor
+struct LargeTextStack<Content: View>: View {
+    var alignment: VerticalAlignment = .center
+    let spacing: CGFloat
+    /// Between the ones that stand below each other, when it differs.
+    var stacked: CGFloat?
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: stacked ?? spacing))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content }
+    }
+}
+
+/// A row that opens another page.
+@MainActor
+struct OpenRow<Content: View>: View {
+    var padding: CGFloat = Space.s
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        HStack(spacing: Space.m) {
+            content
+            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
+        }
+        .padding(.vertical, padding)
+        .frame(minHeight: Touch.button)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}

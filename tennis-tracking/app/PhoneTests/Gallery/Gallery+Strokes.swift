@@ -151,7 +151,7 @@ private struct PartsSheet: View {
     private var usual: [StrokeItem] { (0..<36).map { stroke($0, run: 1 + Double($0 * 7 % 36) / 20, outcome: .in) } }
 
     private func stroke(_ id: Int, run: Double, outcome: ShotOutcome?) -> StrokeItem {
-        StrokeItem(id: "\(id)", tWatch: Double(id), kind: .forehand, confidence: 1, peakDPS: 1500 + Double(id * 13 % 36) * 10, minute: Double(id), outcome: outcome,
+        StrokeItem(id: "\(id)", tWatch: Double(id), kind: .forehand, peakDPS: 1500 + Double(id * 13 % 36) * 10, minute: Double(id), outcome: outcome,
                    depth: 0.4 + Double(id * 11 % 36) / 30, runMPS: run, isCorrected: false)
     }
 }

@@ -34,18 +34,13 @@ private struct OtherTrialRow: View {
     let answer: TrialAnswer?
 
     var body: some View {
-        HStack(spacing: Space.m) {
+        OpenRow {
             VStack(alignment: .leading, spacing: 3) {
                 Text(trial.name).font(.headline)
                 Text(state).font(.footnote.weight(.medium)).foregroundStyle(answer?.verdict == .works ? Palette.good : Palette.faint)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
         }
-        .padding(.vertical, Space.s)
-        .frame(minHeight: Touch.button)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 
     private var state: String {

@@ -115,7 +115,7 @@ struct CalibrationView: View {
     private var result: some View {
         VStack(spacing: Space.xs) {
             if let fit = model.fit {
-                StatusPill(severity: Severity(fit.readiness), text: fit.text)
+                StatusPill(severity: fit.readiness, text: fit.text)
             } else {
                 Text("\(model.points.count)/\(TennisConfig.calibrationMinPoints) điểm").font(.headline.monospacedDigit()).contentTransition(.numericText())
             }

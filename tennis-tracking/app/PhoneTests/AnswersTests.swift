@@ -20,9 +20,9 @@ final class AnswersTests: XCTestCase {
         ShotRow(eventID: "\(id)", sessionID: "s", kind: kind, swingDPS: 1000, runMPS: 0, depthM: depth, minute: 0, outcome: outcome)
     }
 
-    private func session(_ day: Int, _ rows: [ShotRow], places: [Point2] = [], drill: String? = nil, wrist: Hand = .right, hasClips: Bool = true) -> SessionRows {
+    private func session(_ day: Int, _ rows: [ShotRow], places: [Point2] = [], drill: String? = nil, wrist: Hand = .right, filmed: Set<String>? = nil) -> SessionRows {
         SessionRows(info: SessionInfo(sessionID: "s\(day)", playerID: "p", racketHand: .right, watchWrist: wrist,
-                                      startedAt: "2026-01-\(day < 10 ? "0" : "")\(day)T08:00:00Z", drill: drill), rows: rows, places: places, hasClips: hasClips)
+                                      startedAt: "2026-01-\(day < 10 ? "0" : "")\(day)T08:00:00Z", drill: drill), rows: rows, places: places, filmed: filmed)
     }
 
     /// Usable forehands: `running` of them while running. Every fourth one is missed.
@@ -110,12 +110,12 @@ final class AnswersTests: XCTestCase {
 
     func testMissedStrokesAreFoundWhereTheyCanBeWatched() {
         let missed = MissedForehands([session(1, usable(running: 4, standing: 4)), session(2, usable(running: 4, standing: 8)),
-                                      session(3, usable(running: 4, standing: 4), hasClips: false)])
+                                      session(3, usable(running: 4, standing: 4), filmed: [])])
         XCTAssertEqual(missed.all.sessions.map(\.id), ["s2", "s1"], "newest first")
         XCTAssertEqual(missed.running.sessions.map(\.count), [1, 1])
         XCTAssertEqual(missed.standing.sessions.map(\.count), [2, 1])
         XCTAssertEqual(MissedForehands([session(1, usable(running: 4, standing: 4))]).running.route, .strokes(SessionStrokes(id: "s1", date: missed.all.sessions[1].date, count: 1), .running))
-        XCTAssertNil(MissedForehands([session(3, usable(running: 4, standing: 4), hasClips: false)]).all.route)
+        XCTAssertNil(MissedForehands([session(3, usable(running: 4, standing: 4), filmed: [])]).all.route)
     }
 
     // MARK: The other questions
@@ -136,8 +136,8 @@ final class AnswersTests: XCTestCase {
         XCTAssertTrue(EarlyLook([session(1, [row(0, nil), row(1, .net, kind: .backhand)])]).tally.isEmpty)
         let look = EarlyLook([session(1, [row(0, .in), row(1, .net), row(2, .unsure), row(3, nil), row(4, .out, kind: .overhead)])])
         XCTAssertEqual(look.tally, [.in: 1, .net: 1, .unsure: 1])
-        XCTAssertEqual(look.known, 2)
-        XCTAssertNil(look.shareIn, "a share of two strokes says nothing")
+        XCTAssertEqual(look.rate.known, 2)
+        XCTAssertNil(look.rate.share, "a share of two strokes says nothing")
         XCTAssertNil(look.places)
         XCTAssertTrue(PlayerQuestion.placesOfMisses(look).isWaiting)
     }
@@ -148,7 +148,7 @@ final class AnswersTests: XCTestCase {
         XCTAssertNil(EarlyLook([session(1, landed + missed(EarlyLook.minForPlace - 1))]).places)
         let look = EarlyLook([session(1, landed + missed(EarlyLook.minForPlace))])
         XCTAssertEqual(look.places, EarlyLook.Places(landed: .init(strokes: 20, depth: 1, half: 0...2), missed: .init(strokes: 10, depth: 4.5, half: 2.25...6.75)))
-        XCTAssertEqual(try XCTUnwrap(look.shareIn), 20.0 / 31, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(look.rate.share), 20.0 / 31, accuracy: 1e-9)
         let question = PlayerQuestion.placesOfMisses(look)
         XCTAssertEqual(question.answer, "Hỏng ở 4,5 m, vào ở 1,0 m")
         XCTAssertEqual(question.scope, "sau vạch cuối. 30 cú, chỉ đếm, chưa so")
@@ -164,7 +164,7 @@ final class AnswersTests: XCTestCase {
         let question = PlayerQuestion.usualPlace([session(1, [], places: behind), session(2, [], places: deep), session(3, [])])
         XCTAssertEqual(question.answer, "Ngay sau vạch cuối")
         XCTAssertEqual(question.scope, "32 cú, 2 buổi")
-        XCTAssertEqual(question.picture, .ground([HeatMap.Cell(x: -1, y: 5): 20, HeatMap.Cell(x: -6, y: 5): 12]), "far away is drawn at the edge")
+        XCTAssertEqual(question.picture, .ground([CourtCell(x: -1, y: 5): 20, CourtCell(x: -6, y: 5): 12]), "far away is drawn at the edge")
     }
 
     func testTheSwingComesFromTheNewestSessionThatMeasuredIt() {

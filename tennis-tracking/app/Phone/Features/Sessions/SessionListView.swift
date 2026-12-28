@@ -10,6 +10,7 @@ struct SessionListView: View {
     @State private var model = SessionListModel()
     @State private var sheet: Sheet?
     @State private var deleting: SessionCard?
+    @State private var refreshes = 0
     @State private var request: AnalysisRequest?
 
     private enum Sheet: Identifiable {
@@ -23,6 +24,11 @@ struct SessionListView: View {
             case .record(let review, _): return review.sessionID
             }
         }
+    }
+
+    private struct Basis: Equatable {
+        let sessions: [SessionCard]?
+        let refreshes: Int
     }
 
     var body: some View {
@@ -40,7 +46,7 @@ struct SessionListView: View {
         }
         .sheet(item: $sheet, onDismiss: { Task { await refresh() } }, content: content)
         .carriesOut($request, for: model.latest) { path = [$0] }
-        .task(id: app.sessions) { await model.load(app) }
+        .task(id: Basis(sessions: app.sessions, refreshes: refreshes)) { await model.load(app) }
         .onChange(of: app.analysis.revision) { Task { await refresh() } }
         // Kinds and results may have been changed inside the session.
         .onChange(of: path) { if path.isEmpty { Task { await refresh() } } }
@@ -48,7 +54,7 @@ struct SessionListView: View {
 
     private func refresh() async {
         await app.reload()
-        await model.load(app)
+        refreshes += 1
     }
 
     @ViewBuilder private var content: some View {
@@ -59,7 +65,7 @@ struct SessionListView: View {
                 home(sessions).mainBar()
             }
         } else {
-            ProgressView("Đang mở…")
+            LoadingTop("Đang mở…")
         }
     }
 
@@ -67,12 +73,7 @@ struct SessionListView: View {
         HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, menu: menu, onOpen: { path.append($0.id) },
                  onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record)
             .refreshable { await refresh() }
-            .confirmationDialog("Xoá cả buổi này?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                                titleVisibility: .visible, presenting: deleting) { card in
-                Button("Xoá video, dữ liệu và nhãn", role: .destructive) { Task { await app.delete(card.id) } }
-            } message: { card in
-                Text(card.hasMotion ? "Không lấy lại được." : "Không lấy lại được. Watch chưa gửi xong dữ liệu của buổi này.")
-            }
+            .asksToDelete($deleting) { card in Task { await app.delete(card.id) } }
     }
 
     private var menu: HomeMenu {

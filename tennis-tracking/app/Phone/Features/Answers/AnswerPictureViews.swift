@@ -38,7 +38,7 @@ struct LargePicture: View {
     }
 }
 
-private extension [HeatMap.Cell: Int] {
+private extension [CourtCell: Int] {
     var squares: [SquaresChart.Square] { map { .init(ahead: $0.key.x, across: $0.key.y, count: $0.value) } }
 }
 

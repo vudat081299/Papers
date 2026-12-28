@@ -21,7 +21,7 @@ struct PlayingFace: View {
 
     /// Without a true number of swings, the marks are what can be counted.
     private var line: String? {
-        if let swings = summary.swings { return "\(Format.number(Double(swings))) nhịp vung" }
+        if let swings = summary.swings { return "\(Format.count(swings)) nhịp vung" }
         return summary.marks > 0 ? "\(summary.marks) lần Mark" : nil
     }
 }

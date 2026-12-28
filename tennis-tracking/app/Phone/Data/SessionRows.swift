@@ -11,17 +11,18 @@ struct SessionRows: Sendable {
     var isUnverified: Bool
     /// Strokes the player marked on the Watch.
     var marked: Set<String>
-    /// Strokes can be shown: there is a video and a clock match.
-    var hasClips: Bool
+    /// Strokes that can be watched, see `SessionBundle.filmed`.
+    var filmed: Set<String>
 
-    init(info: SessionInfo, rows: [ShotRow], places: [Point2] = [], isUnverified: Bool = false, marked: Set<String> = [], hasClips: Bool = true) {
-        self.info = info; self.rows = rows; self.places = places; self.isUnverified = isUnverified; self.marked = marked; self.hasClips = hasClips
+    init(info: SessionInfo, rows: [ShotRow], places: [Point2] = [], isUnverified: Bool = false, marked: Set<String> = [], filmed: Set<String>? = nil) {
+        self.info = info; self.rows = rows; self.places = places; self.isUnverified = isUnverified; self.marked = marked
+        self.filmed = filmed ?? Set(rows.map(\.eventID))
     }
 
     init(_ bundle: SessionBundle) {
         let rows = bundle.rows
         self.init(info: bundle.info, rows: rows, places: Self.places(bundle, rows), isUnverified: bundle.sync?.status == .unverified, marked: Marks.strokes(bundle, rows: rows),
-                  hasClips: bundle.hasClips)
+                  filmed: bundle.filmed)
     }
 
     /// `ShotRow` keeps only the depth.
@@ -42,6 +43,9 @@ struct SessionRows: Sendable {
         }
         return result.sorted { ($0.info.startedAt, $0.info.sessionID) < ($1.info.startedAt, $1.info.sessionID) }
     }
+
+    /// The rows of the strokes that can be watched.
+    var filmedRows: [ShotRow] { rows.filter { filmed.contains($0.eventID) } }
 
     /// Without spaces around it; `nil` when the player named none.
     var drill: String? { info.drill.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 } }

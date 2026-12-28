@@ -10,8 +10,7 @@ struct TrialDetailView: View {
 
     var body: some View {
         content
-            .onAppear(perform: reload)
-            .onChange(of: model.app.analysis.revision) { reload() }
+            .task(id: model.app.analysis.revision) { await model.load() }
             .onChange(of: model.trial == nil) { if model.trial == nil { dismiss() } }
     }
 
@@ -28,6 +27,4 @@ struct TrialDetailView: View {
                 .bandNavigation("Phiên thử")
         }
     }
-
-    private func reload() { Task { await model.load() } }
 }

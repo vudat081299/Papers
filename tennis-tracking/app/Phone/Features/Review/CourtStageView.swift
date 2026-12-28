@@ -57,12 +57,9 @@ private struct CourtDrawing: View {
     let spots: [CourtMap.Spot]
     let selected: CourtMap.Spot?
 
-    /// The court goes on behind the navigation bar.
-    private static let above: CGFloat = 140
-
     var body: some View {
         Canvas { context, _ in
-            context.translateBy(x: 0, y: Self.above)
+            context.translateBy(x: 0, y: NightGround.above)
             drawCourt(&context)
             shadeTop(&context)
             // Misses last, so that no neighbour hides them.
@@ -70,7 +67,7 @@ private struct CourtDrawing: View {
             for spot in spots where spot.stroke.outcome?.isMiss == true { draw(spot, &context) }
             if let selected { drawPicked(selected, &context) }
         }
-        .padding(.top, -Self.above)
+        .padding(.top, -NightGround.above)
         .accessibilityHidden(true)
     }
 
@@ -91,7 +88,7 @@ private struct CourtDrawing: View {
 
     /// So that the words of the navigation bar can be read over the lines.
     private func shadeTop(_ context: inout GraphicsContext) {
-        let band = CGRect(x: 0, y: -Self.above, width: stage.size.width, height: Self.above + 24)
+        let band = CGRect(x: 0, y: -NightGround.above, width: stage.size.width, height: NightGround.above + 24)
         let colors = [Palette.nightEdge.opacity(0.85), Palette.nightEdge.opacity(0)]
         context.fill(Path(band), with: .linearGradient(Gradient(colors: colors), startPoint: CGPoint(x: 0, y: band.minY), endPoint: CGPoint(x: 0, y: band.maxY)))
     }

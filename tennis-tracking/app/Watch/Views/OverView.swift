@@ -20,7 +20,7 @@ struct OverView: View {
     }
 
     private var duration: String { Format.spokenDuration(summary.seconds) }
-    private var headline: String { summary.swings.map { Format.number(Double($0)) } ?? duration }
+    private var headline: String { summary.swings.map(Format.count) ?? duration }
 
     private var detail: String {
         if summary.swings != nil { return "nhịp vung · \(duration)" }

@@ -21,10 +21,9 @@ final class AnswersModel {
 
     init(app: AppModel) { self.app = app }
 
-    func load() async { results = await Self.results(app.allRows()) }
-
-    func walk(_ forehands: SessionStrokes) -> OutcomeWalk {
-        OutcomeWalk(review: ReviewModel(app: app, sessionID: forehands.id), purpose: .forehands)
+    func load() async {
+        let results = await Self.results(app.allRows())
+        if !Task.isCancelled { self.results = results }
     }
 
     /// `sessions`: oldest first.
@@ -42,9 +41,9 @@ final class AnswersModel {
         ] + (suggestion == nil ? [.noSuggestion(miss.state)] : []) + [.method(miss)])
     }
 
-    nonisolated private static func toRecord(_ sessions: [SessionRows]) -> SessionStrokes? {
+    nonisolated static func toRecord(_ sessions: [SessionRows]) -> SessionStrokes? {
         guard let next = OutcomeQueue.sessions(sessions).first else { return nil }
         let info = next.session.info
-        return SessionStrokes(id: info.sessionID, date: info.startedDate, count: next.open, total: next.session.rows.filter { $0.kind == .forehand }.count)
+        return SessionStrokes(id: info.sessionID, date: info.startedDate, count: next.open, total: next.total)
     }
 }

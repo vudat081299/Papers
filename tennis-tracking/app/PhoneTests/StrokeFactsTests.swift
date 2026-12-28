@@ -9,7 +9,7 @@ import XCTest
 
 final class StrokeFactsTests: XCTestCase {
     private func stroke(_ id: Int = 0, kind: StrokeKind = .forehand, run: Double? = 1, depth: Double? = 1, swing: Double? = 1500, outcome: ShotOutcome? = .in) -> StrokeItem {
-        StrokeItem(id: "\(id)", tWatch: Double(id), kind: kind, confidence: 1, peakDPS: swing, minute: 0.5, outcome: outcome, depth: depth, runMPS: run,
+        StrokeItem(id: "\(id)", tWatch: Double(id), kind: kind, peakDPS: swing, minute: 0.5, outcome: outcome, depth: depth, runMPS: run,
                    isCorrected: false)
     }
 

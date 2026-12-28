@@ -28,6 +28,7 @@ final class PracticeModel {
             progress[trial.id] = read
             if case .over(let result) = TrialStage(trial, read) { answers[trial.id] = result.answer }
         }
+        guard !Task.isCancelled else { return }
         self.answers = answers
         guard let current = Self.current(trials, over: Set(answers.keys)) else { state = .none; return }
         state = .trial(TrialModel(app: app, trialID: current.id, progress: progress[current.id]))

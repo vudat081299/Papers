@@ -29,12 +29,8 @@ final class TrialModel {
 
     func load() async {
         guard let trial else { return }
-        progress = await TrialProgress.load(trial, from: app.repository)
-    }
-
-    /// Only the strokes of this trial.
-    func walk(_ session: SessionStrokes) -> OutcomeWalk {
-        OutcomeWalk(review: ReviewModel(app: app, sessionID: session.id), purpose: .trial(Set(progress?.unrecorded[session.id] ?? [])))
+        let progress = await TrialProgress.load(trial, from: app.repository)
+        if !Task.isCancelled { self.progress = progress }
     }
 
     func replay() async {

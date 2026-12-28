@@ -60,7 +60,7 @@ struct HomePage: View {
     @ViewBuilder private var results: some View {
         let task = nextTask(among: sessions)
         if let task { PagePart(isFirst: true) { row(task) } }
-        if let comparison = model.comparison {
+        if let comparison = model.comparison, comparison.current?.sessionID == newest.id {
             ComparisonPart(comparison: comparison, isFirst: task == nil)
         } else if let share = digest(newest)?.shareIn {
             PagePart("Thuận tay vào sân", remark: "Đặt tên bài tập thì app so được với các buổi cùng bài.", isFirst: task == nil) {} trailing: {

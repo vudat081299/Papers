@@ -6,9 +6,9 @@ struct Loupe: View {
     let image: CGImage
     /// Pixel in the middle of the loupe.
     let center: CGPoint
-    var diameter: CGFloat = 140
+    private let diameter: CGFloat = 140
     /// Pixels of the picture across the loupe.
-    var span: CGFloat = 70
+    private let span: CGFloat = 70
 
     var body: some View {
         Canvas { context, size in

@@ -46,8 +46,5 @@ struct PlayPage: View {
     private var cautions: [Caution] { model.recordingCautions }
     private var alarm: Caution? { cautions.first { $0.isAlarm } }
 
-    private func mark() {
-        model.mark()
-        isJustMarked = true
-    }
+    private func mark() { if model.mark() { isJustMarked = true } }
 }

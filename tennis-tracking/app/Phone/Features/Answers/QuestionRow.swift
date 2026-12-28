@@ -9,7 +9,7 @@ struct QuestionRow: View {
 
     var body: some View {
         NavigationLink { QuestionPage(question: question) } label: {
-            HStack(spacing: Space.m) {
+            OpenRow(padding: Space.m) {
                 if typeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: Space.m) {
                         words
@@ -19,12 +19,7 @@ struct QuestionRow: View {
                     words
                     picture
                 }
-                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
             }
-            .padding(.vertical, Space.m)
-            .frame(minHeight: Touch.small)
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
     }

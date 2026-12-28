@@ -9,9 +9,8 @@ struct SessionDigest: Equatable, Sendable {
     let shareIn: Double?
 
     init(_ session: SessionRows) {
-        open = session.hasClips ? OutcomeQueue.forehands(session.rows).count : 0
-        let misses = session.rows.filter { $0.kind == .forehand }.compactMap { $0.outcome?.isMiss }
-        shareIn = misses.count < OutcomeTally.minForShare ? nil : Double(misses.filter { !$0 }.count) / Double(misses.count)
+        open = OutcomeQueue.forehands(session.filmedRows).count
+        shareIn = InRate(forehandsOf: session.rows).share
     }
 
     /// Results that are missing come first: they are what the player can change.

@@ -8,11 +8,9 @@ struct CourtFilterBar: View {
     let kinds: [StrokeKind]
     /// Without any result there is nothing to tell apart.
     let hasResults: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s)) : AnyLayout(HStackLayout(spacing: Space.s))
-        layout {
+        LargeTextStack(spacing: Space.s) {
             kindMenu
             if hasResults { results }
         }

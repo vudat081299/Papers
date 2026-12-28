@@ -34,6 +34,8 @@ struct PictureZoom: Equatable, Sendable {
         return result.kept(in: size)
     }
 
+    func pinched(by pinch: PicturePinch, in size: CGSize) -> PictureZoom { pinched(by: pinch.factor, at: pinch.point, in: size) }
+
     func moved(by step: CGSize, in size: CGSize) -> PictureZoom {
         var result = self
         result.offset.width += step.width
@@ -55,6 +57,21 @@ struct PictureZoom: Equatable, Sendable {
         result.offset.width = min(room.width, max(-room.width, offset.width))
         result.offset.height = min(room.height, max(-room.height, offset.height))
         return result
+    }
+}
+
+/// Two fingers on a picture.
+struct PicturePinch: Equatable, Sendable {
+    private(set) var factor: CGFloat = 1
+    /// From the centre of the frame.
+    private(set) var point = CGPoint.zero
+
+    init() {}
+
+    /// `place`: in the frame, from its corner.
+    init(_ factor: CGFloat, at place: CGPoint, in size: CGSize) {
+        self.factor = factor
+        point = CGPoint(x: place.x - size.width / 2, y: place.y - size.height / 2)
     }
 }
 

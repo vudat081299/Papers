@@ -7,19 +7,13 @@ struct FilmingButtons: View {
     /// The block, when an alarm covers the place where its button stands.
     var turn: TrialTurn?
     let act: (CaptureAction) -> Void
-    @State private var asksToStop = false
+    let onStop: () -> Void
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: Space.m) { buttons(dim: TitleAndIconLabelStyle()) }
             HStack(spacing: Space.m) { buttons(dim: IconOnlyLabelStyle()) }
             VStack(spacing: Space.s) { buttons(dim: TitleAndIconLabelStyle()) }
-        }
-        .confirmationDialog("Dừng quay?", isPresented: $asksToStop, titleVisibility: .visible) {
-            Button("Stop", role: .destructive) { act(.stop) }
-            Button("Quay tiếp", role: .cancel) {}
-        } message: {
-            Text("Máy vẫn đang quay. Vỗ tay ba cái trước máy ngay bây giờ rồi bấm Stop: hai cụm vỗ tay giúp khớp giờ chắc hơn.")
         }
     }
 
@@ -29,7 +23,7 @@ struct FilmingButtons: View {
             Button(state.isCallingWatch ? "Đang gọi…" : "Thử lại") { act(.callWatch) }.buttonStyle(.fieldGlass).disabled(state.isCallingWatch)
         }
         Button { act(.dim(true)) } label: { Label("Tắt màn hình", systemImage: "moon").labelStyle(style) }.buttonStyle(.fieldGlass)
-        Button { asksToStop = true } label: {
+        Button(action: onStop) {
             HStack(spacing: Space.s) {
                 RecordMark(isStop: true)
                 Text("Stop")

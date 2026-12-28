@@ -152,7 +152,8 @@ final class AppModel {
         return id
     }
 
-    func save(_ trial: Trial) async {
+    @discardableResult
+    func save(_ trial: Trial) async -> Bool {
         await updateTrials(or: "Chưa lưu được phiên thử.") { try await $0.save(trial) }
     }
 
@@ -163,12 +164,15 @@ final class AppModel {
     /// The session itself is already changed; only its trial is not.
     private static let trialIsBehind = "Chưa cập nhật được phiên thử có buổi này."
 
-    private func updateTrials(or message: String, _ change: (TrialStore) async throws -> [Trial]) async {
+    @discardableResult
+    private func updateTrials(or message: String, _ change: (TrialStore) async throws -> [Trial]) async -> Bool {
         do {
             trials = try await change(trialStore)
+            return true
         } catch {
             Log.fail(.data, "update the trials", error)
             self.error = message
+            return false
         }
     }
 

@@ -6,13 +6,11 @@ import TennisCore
 struct StandingPart: View {
     /// `nil` with too few strokes to count.
     let squares: StandingSquares?
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let squares {
             PagePart {
-                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.m)) : AnyLayout(HStackLayout(alignment: .top, spacing: Space.l))
-                layout {
+                LargeTextStack(alignment: .top, spacing: Space.l, stacked: Space.m) {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text("Đứng ở đâu").font(.headline).accessibilityAddTraits(.isHeader)
                         Text("Ô càng đậm càng nhiều cú, mỗi ô 1 m. Vạch đậm là vạch cuối. \(squares.zones).")

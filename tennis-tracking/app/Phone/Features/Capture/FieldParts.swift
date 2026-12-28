@@ -15,7 +15,7 @@ struct FieldPill<Mark: View>: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 15)
         .padding(.vertical, Space.s)
-        .background(Palette.scrim.opacity(0.66), in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+        .background(Palette.scrimPanel, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -54,7 +54,7 @@ struct FieldGlassStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? Palette.onNight : Palette.onNightFaint)
             .padding(.horizontal, Space.page)
             .frame(maxWidth: .infinity, minHeight: Touch.field)
-            .background { Capsule().fill(Palette.scrim.opacity(0.66)).overlay { Capsule().fill(Palette.nightGlass) } }
+            .background { Capsule().fill(Palette.scrimPanel).overlay { Capsule().fill(Palette.nightGlass) } }
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
     }

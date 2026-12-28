@@ -370,7 +370,7 @@ Một cú:
 | `corrected`, `marked` | có nhãn của người; được bấm Mark trên Watch |
 | `outcome` | `in` / `net` / `out` / `unsure` / `null` |
 | `swing_dps`, `run_mps`, `depth_m` | như `ShotRow`; cú tự thêm mà không có mẫu trong ±0.25 s thì `swing_dps` là `null` |
-| `x`, `y` | chỗ đứng đã gập về một nửa sân theo phép gập của app (`HeatMap.fold`); `null` khi không thấy |
+| `x`, `y` | chỗ đứng đã gập về một nửa sân theo phép gập của app (`Court.fold`); `null` khi không thấy |
 | `curve` | tốc độ xoay cổ tay (°/s) nội suy tuyến tính mỗi 0.02 s từ −1.0 tới +1.0 s quanh cú, 101 số; điểm không có mẫu trong ±0.05 s là `null`, ngoài hai đầu bản ghi mà còn trong ±0.05 s thì lấy mẫu ngoài cùng; cả mảng `null` khi `measures_swing` sai hoặc không đọc được mẫu |
 
 `track`: điểm thứ i ở giây `from_s + i · step_s`; `from_s` là bội của 0.5 đầu tiên không nhỏ hơn giờ của điểm thấy đầu tiên. Có giá trị khi hai điểm thấy kề hai bên cách nhau không quá 1.0 s (nội suy tuyến tính), còn lại `null`. Điểm cuối không muộn hơn điểm thấy cuối cùng; không có điểm nào thì cả `track` là `null`.

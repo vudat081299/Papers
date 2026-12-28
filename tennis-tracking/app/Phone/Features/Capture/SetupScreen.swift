@@ -34,7 +34,7 @@ struct SetupScreen: View {
             Button { act(.close) } label: {
                 Image(systemName: "xmark").font(.headline).foregroundStyle(.white)
                     .frame(width: Touch.small, height: Touch.small)
-                    .background(Palette.scrim.opacity(0.66), in: Circle())
+                    .background(Palette.scrimPanel, in: Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)

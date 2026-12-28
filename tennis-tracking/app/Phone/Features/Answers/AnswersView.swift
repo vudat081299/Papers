@@ -5,6 +5,8 @@ import SwiftUI
 struct AnswersView: View {
     @State private var model: AnswersModel
     @State private var recording: SessionStrokes?
+    /// How often results were tapped in from here.
+    @State private var walks = 0
 
     init(app: AppModel) { _model = State(initialValue: AnswersModel(app: app)) }
 
@@ -14,11 +16,10 @@ struct AnswersView: View {
                 .mainBar()
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: AnswersRoute.self, destination: destination)
+                // Also when the player comes back from a page behind this one, where results can change too.
+                .task(id: [model.app.analysis.revision, walks]) { await model.load() }
         }
-        .sheet(item: $recording, onDismiss: reload) { OutcomeWalkView(walk: model.walk($0)) }
-        // Appearing again after new results were tapped in must recompute too.
-        .onAppear(perform: reload)
-        .onChange(of: model.app.analysis.revision) { reload() }
+        .sheet(item: $recording, onDismiss: { walks += 1 }) { OutcomeWalkView(app: model.app, sessionID: $0.id, purpose: .forehands) }
     }
 
     @ViewBuilder private var content: some View {
@@ -35,6 +36,4 @@ struct AnswersView: View {
         case .strokes(let session, let movement): MissedStrokesView(app: model.app, sessionID: session.id, movement: movement)
         }
     }
-
-    private func reload() { Task { await model.load() } }
 }

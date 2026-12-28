@@ -3,27 +3,22 @@ import SwiftUI
 /// The video. A tap stops and starts it, a drag to the side goes through it, two fingers or a double tap come closer.
 @MainActor
 struct ClipPicture: View {
-    private struct Pinch: Equatable {
-        var factor: CGFloat = 1
-        var point = CGPoint.zero
-    }
-
     /// Seconds of video for a drag over the whole width.
     private static let secondsAcross = 4.0
 
     let clip: ClipPlayer
     let focus: PictureFocus?
     @Binding var framing: PictureFraming
-    @GestureState private var pinch = Pinch()
+    @GestureState private var pinch = PicturePinch()
     @GestureState private var pan = CGSize.zero
     /// Where in the video the drag began.
-    @State private var dragStart: Double?
+    @GestureState private var dragStart: Double?
 
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
             let zoom = framing.zoom(on: focus, in: size)
-            let shown = zoom.moved(by: pan, in: size).pinched(by: pinch.factor, at: pinch.point, in: size)
+            let shown = zoom.moved(by: pan, in: size).pinched(by: pinch, in: size)
             ZStack {
                 Color.black
                 PlayerSurface(player: clip.player)
@@ -37,7 +32,7 @@ struct ClipPicture: View {
             .simultaneousGesture(pinching(zoom, in: size))
             .onTapGesture(count: 2) { point in
                 withAnimation(.snappy) {
-                    framing = zoom.isOn ? .whole : PictureFraming(zoom.pinched(by: PictureZoom.doubleTap, at: Self.fromCentre(point, size), in: size))
+                    framing = zoom.isOn ? .whole : PictureFraming(zoom.pinched(by: PicturePinch(PictureZoom.doubleTap, at: point, in: size), in: size))
                 }
             }
             .onTapGesture { clip.toggle() }
@@ -62,29 +57,22 @@ struct ClipPicture: View {
 
     private func pinching(_ zoom: PictureZoom, in size: CGSize) -> some Gesture {
         MagnifyGesture()
-            .updating($pinch) { value, state, _ in state = Pinch(factor: value.magnification, point: Self.fromCentre(value.startLocation, size)) }
-            .onEnded { value in framing = PictureFraming(zoom.pinched(by: value.magnification, at: Self.fromCentre(value.startLocation, size), in: size)) }
+            .updating($pinch) { value, state, _ in state = PicturePinch(value.magnification, at: value.startLocation, in: size) }
+            .onEnded { value in framing = PictureFraming(zoom.pinched(by: PicturePinch(value.magnification, at: value.startLocation, in: size), in: size)) }
     }
 
     /// Moves a picture that is close; goes through the video when all of it is in sight.
     private func dragging(_ zoom: PictureZoom, in size: CGSize) -> some Gesture {
         DragGesture()
             .updating($pan) { value, state, _ in if zoom.isOn { state = value.translation } }
-            .onChanged { value in if !zoom.isOn { scrub(by: value.translation, across: size.width) } }
-            .onEnded { value in
-                dragStart = nil
-                if zoom.isOn { framing = PictureFraming(zoom.moved(by: value.translation, in: size)) }
-            }
+            .updating($dragStart) { value, start, _ in if abs(value.translation.width) > abs(value.translation.height) { start = start ?? clip.time } }
+            // The first of two fingers is no drag.
+            .onChanged { value in if !zoom.isOn, pinch == PicturePinch() { scrub(by: value.translation, across: size.width) } }
+            .onEnded { value in if zoom.isOn { framing = PictureFraming(zoom.moved(by: value.translation, in: size)) } }
     }
 
     private func scrub(by step: CGSize, across width: CGFloat) {
         guard dragStart != nil || abs(step.width) > abs(step.height) else { return }
-        let start = dragStart ?? clip.time
-        dragStart = start
-        clip.scrub(to: start + Double(step.width / max(1, width)) * Self.secondsAcross)
-    }
-
-    private static func fromCentre(_ point: CGPoint, _ size: CGSize) -> CGPoint {
-        CGPoint(x: point.x - size.width / 2, y: point.y - size.height / 2)
+        clip.scrub(to: (dragStart ?? clip.time) + Double(step.width / max(1, width)) * Self.secondsAcross)
     }
 }

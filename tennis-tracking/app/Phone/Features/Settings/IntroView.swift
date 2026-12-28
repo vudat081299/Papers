@@ -129,18 +129,12 @@ private struct IntroStep: View {
     init(_ symbol: String, _ title: String, _ detail: String) { (self.symbol, self.title, self.detail) = (symbol, title, detail) }
 
     var body: some View {
-        HStack(spacing: 14) {
+        StepRow(title, detail, weight: .regular) {
             Image(systemName: symbol).font(.system(size: 24, weight: .semibold)).foregroundStyle(Palette.nightJade)
-                .frame(width: 78, height: 58)
-                .background(Palette.night, in: RoundedRectangle(cornerRadius: Radius.picture, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(detail).font(.footnote).foregroundStyle(Palette.faint)
-            }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Palette.night)
         }
         .padding(.vertical, Space.s)
-        .accessibilityElement(children: .combine)
     }
 }
 

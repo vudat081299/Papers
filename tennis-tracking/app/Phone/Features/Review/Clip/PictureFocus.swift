@@ -22,8 +22,8 @@ struct PictureFocus: Equatable, Sendable {
 
     /// The back of the court on the other side of the net, where most doubtful balls land.
     static func landing(isPlayerFar: Bool, seenBy calibration: CalibrationRecord) -> PictureFocus? {
-        let serviceLine = Court.length / 2 - 5.485
-        let depth = isPlayerFar ? [-1, serviceLine] : [Court.length - serviceLine, Court.length + 1]
+        let reach = Court.length / 2 - Court.serviceLine
+        let depth = isPlayerFar ? [-1, reach] : [Court.length - reach, Court.length + 1]
         let corners = depth.flatMap { x in [Point2(x: x, y: 0), Point2(x: x, y: Court.width)] }
         guard let box = CourtView(calibration)?.box(around: corners)?.intersection(CGRect(x: 0, y: 0, width: 1, height: 1)), !box.isEmpty, box.width <= widest else { return nil }
         return PictureFocus(box: box)

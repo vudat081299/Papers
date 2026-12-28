@@ -44,7 +44,7 @@ enum AnswerPicture: Equatable, Sendable {
     case places(EarlyLook.Places)
     case results([ShotOutcome: Int])
     /// Strokes on each square metre.
-    case ground([HeatMap.Cell: Int])
+    case ground([CourtCell: Int])
     case goals([AnswerGoal])
     case milestones(Milestones)
     /// One number per session, the last one being the session in question.

@@ -5,7 +5,7 @@ struct ShareBar: View {
     let share: Double
 
     var body: some View {
-        Capsule().fill(Palette.outline)
+        Capsule().fill(Palette.muted)
             .overlay(alignment: .leading) {
                 GeometryReader { proxy in
                     Capsule().fill(Palette.accent).frame(width: proxy.size.width * share)

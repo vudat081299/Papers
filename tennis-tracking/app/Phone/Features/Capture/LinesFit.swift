@@ -14,7 +14,7 @@ struct LinesFit: Equatable, Sendable {
 
     init(_ record: CalibrationRecord) { self.init(points: record.points.count, error: record.rmsM) }
 
-    var readiness: Readiness {
+    var readiness: Severity {
         switch CalibrationSolver.quality(error) {
         case .good: return .good
         case .fair, .poor: return .warning

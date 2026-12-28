@@ -17,7 +17,7 @@ struct Swatch: Equatable {
         switch outcome {
         case .net: self.init(ShotOutcome.net.fill, .stripes)
         case .some(let outcome): self.init(outcome.fill)
-        case nil: self.init(Palette.outline, .empty)
+        case nil: self.init(Palette.muted, .empty)
         }
     }
 }
@@ -93,10 +93,6 @@ struct SplitBar: View {
             .background(part.swatch.pattern == .stripes ? Palette.background.opacity(0.9) : .clear, in: Capsule())
     }
 
-    static func kinds(_ tally: [StrokeKind: Int], height: CGFloat = 14) -> SplitBar {
-        SplitBar(parts: (StrokeKind.playable + [.unknown]).map { Part(id: $0.rawValue, count: tally[$0] ?? 0, swatch: Swatch($0.color)) }, height: height)
-    }
-
     static func outcomes(_ tally: [ShotOutcome: Int], missing: Int) -> SplitBar {
         SplitBar(parts: ShotOutcome.buttons.map { Part(id: $0.rawValue, count: tally[$0] ?? 0, swatch: Swatch($0)) }
             + [Part(id: "missing", count: missing, swatch: Swatch(nil))], height: 26, showsCounts: true)
@@ -107,7 +103,7 @@ struct SplitBar: View {
 @MainActor
 struct ShareBar: View {
     let share: Double
-    var color: Color = Palette.jadeMid
+    var color: Color
     var height: CGFloat = 10
 
     var body: some View {

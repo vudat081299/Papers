@@ -3,14 +3,9 @@ import SwiftUI
 /// The whole frame with everyone on it numbered from left to right. Two fingers bring a small player closer.
 @MainActor
 struct WearerPicture: View {
-    private struct Pinch: Equatable {
-        var factor: CGFloat = 1
-        var point = CGPoint.zero
-    }
-
     let pick: WearerPick
     @State private var zoom = PictureZoom()
-    @GestureState private var pinch = Pinch()
+    @GestureState private var pinch = PicturePinch()
     @GestureState private var pan = CGSize.zero
 
     var body: some View {
@@ -20,7 +15,7 @@ struct WearerPicture: View {
     private func picture(_ image: CGImage) -> some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let shown = zoom.moved(by: pan, in: size).pinched(by: pinch.factor, at: pinch.point, in: size)
+            let shown = zoom.moved(by: pan, in: size).pinched(by: pinch, in: size)
             let scale = size.width / CGFloat(image.width)
             ZStack(alignment: .topLeading) {
                 Image(decorative: image, scale: 1).resizable().scaleEffect(shown.scale).offset(shown.offset)
@@ -63,8 +58,8 @@ struct WearerPicture: View {
 
     private func pinching(in size: CGSize) -> some Gesture {
         MagnifyGesture()
-            .updating($pinch) { value, state, _ in state = Pinch(factor: value.magnification, point: Self.fromCentre(value.startLocation, size)) }
-            .onEnded { value in zoom = zoom.pinched(by: value.magnification, at: Self.fromCentre(value.startLocation, size), in: size) }
+            .updating($pinch) { value, state, _ in state = PicturePinch(value.magnification, at: value.startLocation, in: size) }
+            .onEnded { value in zoom = zoom.pinched(by: PicturePinch(value.magnification, at: value.startLocation, in: size), in: size) }
     }
 
     private func dragging(in size: CGSize) -> some Gesture {
@@ -72,8 +67,6 @@ struct WearerPicture: View {
             .updating($pan) { value, state, _ in state = value.translation }
             .onEnded { value in zoom = zoom.moved(by: value.translation, in: size) }
     }
-
-    private static func fromCentre(_ point: CGPoint, _ size: CGSize) -> CGPoint { CGPoint(x: point.x - size.width / 2, y: point.y - size.height / 2) }
 
     /// Never smaller than a finger, however far away the player is.
     private func frame(_ number: Int, _ box: CGRect, _ scale: CGFloat) -> some View {

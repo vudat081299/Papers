@@ -36,7 +36,7 @@ struct OutcomeWalkEnd<Misses: View>: View {
 
     private var answer: String {
         if tally.recorded == 0 { return "Không còn cú nào cần chấm" }
-        return tally.shareIn.map { "\(Format.percent($0)) vào sân" } ?? "Đã chấm \(tally.recorded) cú"
+        return tally.rate.share.map { "\(Format.percent($0)) vào sân" } ?? "Đã chấm \(tally.recorded) cú"
     }
 
     @ViewBuilder private var next: some View {

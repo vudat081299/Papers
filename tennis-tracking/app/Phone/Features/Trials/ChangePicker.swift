@@ -4,13 +4,11 @@ import SwiftUI
 @MainActor
 struct ChangePicker: View {
     @Binding var change: Trial.Change?
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: Space.m)) : AnyLayout(HStackLayout(spacing: Space.m))
         VStack(alignment: .leading, spacing: Space.m) {
             Text("Bạn muốn đổi gì?").font(.title2.bold()).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            layout { ForEach(Trial.Change.allCases, id: \.self) { tile($0) } }
+            LargeTextStack(spacing: Space.m) { ForEach(Trial.Change.allCases, id: \.self) { tile($0) } }
                 // Both as tall as the taller one.
                 .fixedSize(horizontal: false, vertical: true)
         }

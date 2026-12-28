@@ -70,7 +70,7 @@ struct FilmingNotes: View {
             FieldPrompt("Vỗ tay ba cái trước máy")
             ClapRhythm()
                 .padding(Space.m)
-                .background(Palette.scrim.opacity(0.66), in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                .background(Palette.scrimPanel, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         case .busy, .filming, .alarm, .doubt: EmptyView()
         }
     }

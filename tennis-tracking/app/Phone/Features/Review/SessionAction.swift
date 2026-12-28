@@ -8,11 +8,10 @@ enum SessionAction: Hashable {
     case watchMissedForehands([String])
     case watchMisses([String])
 
-    /// The first one is the button of the page, the others are rows. None without clips to look at.
-    static func all(_ items: [StrokeItem], hasClips: Bool) -> [SessionAction] {
-        guard hasClips else { return [] }
-        let toRecord = items.filter { $0.kind == .forehand && $0.outcome == nil }.count
-        let marked = items.filter { $0.isMarked && $0.outcome == nil }.count
+    /// The first one is the button of the page, the others are rows. Only about strokes that can be watched.
+    static func all(_ items: [StrokeItem]) -> [SessionAction] {
+        let toRecord = items.filter { $0.kind == .forehand && $0.isToRecord }.count
+        let marked = items.filter { $0.isMarked && $0.isToRecord }.count
         let misses = OutcomeTally(items).misses
         let missedForehands = misses.filter { $0.kind == .forehand }
         var actions: [SessionAction] = []

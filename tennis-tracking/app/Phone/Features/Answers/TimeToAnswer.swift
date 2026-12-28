@@ -52,7 +52,7 @@ private struct Supply {
 
     init(_ session: SessionRows) {
         // A result that is still open can only be recorded with the film.
-        let usable = session.rows.filter { OutcomeQueue.countsForMisses($0) && ($0.outcome.map { $0 != .unsure } ?? session.hasClips) }
+        let usable = session.rows.filter { OutcomeQueue.countsForMisses($0) && ($0.outcome.map { $0 != .unsure } ?? session.filmed.contains($0.eventID)) }
         let running = usable.filter { $0.movement == .running }.count
         // Without both groups the analysis leaves the session out.
         guard running > 0, running < usable.count else { return }

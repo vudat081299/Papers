@@ -6,6 +6,7 @@ struct TrialEditor: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var draft: TrialDraft
+    @State private var isSaving = false
 
     init(_ draft: TrialDraft = TrialDraft()) { _draft = State(initialValue: draft) }
 
@@ -41,16 +42,17 @@ struct TrialEditor: View {
     }
 
     @ViewBuilder private var create: some View {
-        let isTaken = draft.nameIsTaken(in: app.trials)
+        // Once saved, the trial stands in the list itself.
+        let isTaken = !isSaving && draft.nameIsTaken(in: app.trials)
         if isTaken { Notice(.warning, text: "Tên này đã có. Hãy đặt tên khác.") }
         Button("Bốc thăm thứ tự và tạo") {
+            isSaving = true
             Task {
-                await app.save(draft.draw())
-                dismiss()
+                if await app.save(draft.draw()) { dismiss() } else { isSaving = false }
             }
         }
         .buttonStyle(.primary)
-        .disabled(!draft.isComplete || isTaken)
+        .disabled(!draft.isComplete || isTaken || isSaving)
         Text("Thứ tự bốc một lần, không đổi. Kết quả chỉ hiện khi xong mọi lượt.")
             .font(.footnote).foregroundStyle(Palette.faint).multilineTextAlignment(.center).frame(maxWidth: .infinity)
     }

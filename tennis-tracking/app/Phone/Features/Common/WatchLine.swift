@@ -1,18 +1,15 @@
 import Foundation
 import TennisCore
 
-/// How well something is prepared or going. `Severity` gives it a colour and a symbol.
-enum Readiness: Equatable, Sendable { case good, info, warning, error }
-
 /// The state of the Watch in a few words a player understands.
 struct WatchLine: Equatable, Sendable {
     let text: String
     /// Rate and battery, when the Watch has just said them.
     var detail = ""
     var symbol = "applewatch"
-    let readiness: Readiness
+    let readiness: Severity
 
-    init(_ text: String, detail: String = "", symbol: String = "applewatch", _ readiness: Readiness) {
+    init(_ text: String, detail: String = "", symbol: String = "applewatch", _ readiness: Severity) {
         self.text = text
         self.detail = detail
         self.symbol = symbol

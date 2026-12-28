@@ -8,9 +8,9 @@ import XCTest
 #endif
 
 final class SummaryTests: XCTestCase {
-    private func item(_ id: Int, _ place: Point2?, kind: StrokeKind = .forehand, outcome: ShotOutcome? = nil, tVideo: Double? = 1) -> StrokeItem {
-        StrokeItem(id: "\(id)", tWatch: Double(id), tVideo: tVideo, kind: kind, modelKind: kind, confidence: 1, peakDPS: nil, minute: 0, outcome: outcome,
-                   depth: place.map { Court.depth(x: $0.x) }, runMPS: nil, place: place, isCorrected: false)
+    private func item(_ id: Int, _ place: Point2?, kind: StrokeKind = .forehand, outcome: ShotOutcome? = nil, isFilmed: Bool = true) -> StrokeItem {
+        StrokeItem(id: "\(id)", tWatch: Double(id), tVideo: 1, kind: kind, modelKind: kind, peakDPS: nil, minute: 0, outcome: outcome,
+                   depth: place.map { Court.depth(x: $0.x) }, runMPS: nil, place: place, isFilmed: isFilmed, isCorrected: false)
     }
 
     private func all(_ items: [StrokeItem]) -> CourtMap {
@@ -92,7 +92,7 @@ final class SummaryTests: XCTestCase {
         let items = (0..<count).map { item($0, Point2(x: $0 % 3 == 0 ? 2.5 : -0.5, y: 5.5)) }
         XCTAssertNil(StandingSquares(Array(items.dropLast()) + [item(99, nil)]))
         let squares = StandingSquares(items)
-        XCTAssertEqual(squares?.counts, [HeatMap.Cell(x: 2, y: 5): count / 3, HeatMap.Cell(x: -1, y: 5): count - count / 3])
+        XCTAssertEqual(squares?.counts, [CourtCell(x: 2, y: 5): count / 3, CourtCell(x: -1, y: 5): count - count / 3])
         XCTAssertEqual(squares?.zones, "\(count - count / 3) cú sau vạch cuối")
     }
 
@@ -118,18 +118,23 @@ final class SummaryTests: XCTestCase {
         var marked = item(0, nil, kind: .backhand)
         marked.isMarked = true
         let items = [marked, item(1, nil), item(2, nil, outcome: .net), item(3, nil, kind: .backhand, outcome: .out)]
-        XCTAssertEqual(SessionAction.all(items, hasClips: true), [.recordForehands(1), .recordMarked(1), .watchMissedForehands(["2"]), .watchMisses(["2", "3"])])
-        XCTAssertEqual(SessionAction.all([items[2]], hasClips: true), [.watchMissedForehands(["2"])])
-        XCTAssertEqual(SessionAction.all(items, hasClips: false), [])
+        XCTAssertEqual(SessionAction.all(items), [.recordForehands(1), .recordMarked(1), .watchMissedForehands(["2"]), .watchMisses(["2", "3"])])
+        XCTAssertEqual(SessionAction.all([items[2]]), [.watchMissedForehands(["2"])])
+        let unseen = items.map { item in
+            var item = item
+            item.isFilmed = false
+            return item
+        }
+        XCTAssertEqual(SessionAction.all(unseen), [])
     }
 
     func testResults() {
-        let few = OutcomeTally([item(0, nil, outcome: .net), item(1, nil, outcome: .out, tVideo: nil), item(2, nil, outcome: .in), item(3, nil, outcome: .unsure), item(4, nil)])
-        XCTAssertEqual([few.recorded, few.missing, few.known], [4, 1, 3])
-        XCTAssertEqual(few.misses.map(\.id), ["0"], "a miss without a place in the video cannot be watched")
-        XCTAssertNil(few.shareIn)
-        let enough = OutcomeTally((0..<OutcomeTally.minForShare).map { item($0, nil, outcome: $0 % 3 == 0 ? .net : .in) } + [item(99, nil, outcome: .unsure)])
-        XCTAssertEqual(enough.shareIn!, 2.0 / 3, accuracy: 1e-9)
+        let few = OutcomeTally([item(0, nil, outcome: .net), item(1, nil, outcome: .out, isFilmed: false), item(2, nil, outcome: .in), item(3, nil, outcome: .unsure), item(4, nil)])
+        XCTAssertEqual([few.recorded, few.missing, few.rate.known], [4, 1, 3])
+        XCTAssertEqual(few.misses.map(\.id), ["0"], "a miss outside the film cannot be watched")
+        XCTAssertNil(few.rate.share)
+        let enough = OutcomeTally((0..<TennisConfig.unusualMinStrokes).map { item($0, nil, outcome: $0 % 3 == 0 ? .net : .in) } + [item(99, nil, outcome: .unsure)])
+        XCTAssertEqual(enough.rate.share!, 2.0 / 3, accuracy: 1e-9)
     }
 
     func testSwingSpeeds() {

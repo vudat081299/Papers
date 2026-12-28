@@ -42,11 +42,7 @@ struct MainBar: View {
         .padding(.horizontal, Space.l)
         .padding(.top, Space.xl)
         .padding(.bottom, Space.xs)
-        .background {
-            LinearGradient(colors: [Palette.background.opacity(0), Palette.background, Palette.background], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
-        }
+        .fadesOutBelow()
     }
 
     private func tab(_ item: MainPage) -> some View {

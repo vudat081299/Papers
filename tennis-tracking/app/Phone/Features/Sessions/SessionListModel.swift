@@ -18,8 +18,11 @@ final class SessionListModel {
         guard let newest = app.sessions?.first else { return latest = nil }
         let review = latest.flatMap { $0.sessionID == newest.id ? $0 : nil } ?? ReviewModel(app: app, sessionID: newest.id)
         await review.load()
+        guard !Task.isCancelled else { return }
         latest = review
-        rows = await app.allRows()
+        let rows = await app.allRows()
+        guard !Task.isCancelled else { return }
+        self.rows = rows
         digests = Dictionary(rows.map { ($0.info.sessionID, SessionDigest($0)) }, uniquingKeysWith: { $1 })
         load = rows.isEmpty ? nil : WeeklyLoad(rows)
         comparison = SessionComparison.make(current: newest.id, sessions: rows).first { $0.metric == .inRate && $0.current != nil }

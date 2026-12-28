@@ -18,9 +18,6 @@ struct MissedForehands: Equatable, Sendable {
         }
     }
 
-    /// Fewer would make a share jump with every new stroke.
-    static let minForShare = TennisConfig.unusualMinStrokes
-
     let out: Int
     let net: Int
     let sessions: Int
@@ -37,8 +34,8 @@ struct MissedForehands: Equatable, Sendable {
         self.sessions = missed.count
 
         func group(_ movement: Movement?) -> Group {
-            Group(movement: movement, sessions: missed.reversed().filter(\.session.hasClips).compactMap { session, rows in
-                let count = rows.filter { movement == nil || $0.movement == movement }.count
+            Group(movement: movement, sessions: missed.reversed().compactMap { session, rows in
+                let count = rows.filter { session.filmed.contains($0.eventID) && (movement == nil || $0.movement == movement) }.count
                 return count == 0 ? nil : SessionStrokes(id: session.info.sessionID, date: session.info.startedDate, count: count)
             })
         }
@@ -50,7 +47,8 @@ struct MissedForehands: Equatable, Sendable {
     private static func isOne(_ row: ShotRow) -> Bool { row.kind == .forehand && row.outcome?.isMiss == true }
 
     var total: Int { out + net }
-    var isShare: Bool { total >= Self.minForShare }
+    /// Fewer would make a share jump with every new stroke.
+    var isShare: Bool { total >= TennisConfig.unusualMinStrokes }
 
     /// Dots to draw: out of a hundred, or one for each stroke while there are few.
     var dots: (out: Int, net: Int) {

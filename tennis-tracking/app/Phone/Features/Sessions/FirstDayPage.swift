@@ -26,26 +26,15 @@ struct FirstDayPage: View {
             .padding(.top, Space.s)
         } content: {
             VStack(alignment: .leading, spacing: Space.l) {
-                step("Đặt iPhone sau góc sân", "App chỉ chỗ đặt và vạch sân") { CourtGlyph(showsPhone: true) }
-                step("Đeo Watch rồi chơi", "App tự tìm ra từng cú") {
+                StepRow("Đặt iPhone sau góc sân", "App chỉ chỗ đặt và vạch sân") { CourtGlyph(showsPhone: true) }
+                StepRow("Đeo Watch rồi chơi", "App tự tìm ra từng cú") {
                     SessionRing(series: Self.example, showsRest: false).padding(5).frame(maxWidth: .infinity).background(Palette.night)
                 }
-                step("Chấm vào hay hỏng", "Mỗi cú thuận tay một chạm") { ResultKeys() }
+                StepRow("Chấm vào hay hỏng", "Mỗi cú thuận tay một chạm") { ResultKeys() }
                 Button("Đặt máy và quay", action: onFilm).buttonStyle(.primary)
             }
         }
         .tint(Palette.accent)
-    }
-
-    private func step<Picture: View>(_ title: String, _ detail: String, @ViewBuilder picture: () -> Picture) -> some View {
-        HStack(spacing: 14) {
-            picture().frame(width: 78, height: 58).clipShape(RoundedRectangle(cornerRadius: Radius.picture, style: .continuous)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(detail).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -12,11 +12,11 @@ import XCTest
 final class ReviewFlowTests: XCTestCase {
     private static let shift = SessionFixture.videoStart - 5000
 
-    private func open(kinds: [StrokeKind] = [.forehand, .forehand, .backhand, .forehand]) async throws -> ReviewModel {
+    private func open(kinds: [StrokeKind] = [.forehand, .forehand, .backhand, .forehand], last: Double = 5140) async throws -> ReviewModel {
         let fixture = try SessionFixture()
         try await fixture.send()
         try await fixture.addVideo()
-        let strokes = zip(kinds, [5010.0, 5015, 5080, 5140]).enumerated().map { index, stroke in
+        let strokes = zip(kinds, [5010.0, 5015, 5080, last]).enumerated().map { index, stroke in
             StrokeEvent(eventID: "\(index)", tWatch: stroke.1, tVideo: stroke.1 + Self.shift, peakDPS: 900, kind: stroke.0, confidence: 1)
         }
         try await fixture.repository.saveStrokes(StrokeFile(modelVersion: "m", strokes: strokes), from: fixture.repository.bundle(fixture.id))
@@ -72,7 +72,7 @@ final class ReviewFlowTests: XCTestCase {
     func testTheCurveStandsUnderItsClip() async throws {
         let model = try await open()
         let item = try XCTUnwrap(model.item("0"))
-        XCTAssertTrue(model.isFilmed(item))
+        XCTAssertTrue(item.isFilmed)
         let curve = await model.curve(of: item)
         XCTAssertEqual(curve.span, try XCTUnwrap(model.clip(of: item)))
         let highest = try XCTUnwrap(curve.points.max { $0.dps < $1.dps })
@@ -154,11 +154,64 @@ final class ReviewFlowTests: XCTestCase {
         XCTAssertNil(model.videoURL)
         XCTAssertEqual(model.rows, before)
         XCTAssertEqual(model.duration, length)
-        XCTAssertFalse(model.isFilmed(item))
+        XCTAssertEqual(model.item("0")?.isFilmed, false)
         let walk = OutcomeWalk(review: model, purpose: .others)
         await walk.open()
         XCTAssertEqual(walk.ids, [], "nobody is asked about strokes that cannot be watched")
         XCTAssertEqual(model.bundle?.work.videoRemoved, true)
+    }
+
+    func testAStrokeAfterTheLastFrameIsNeverAskedAbout() async throws {
+        // The film ends at 5160 on the Watch clock.
+        let model = try await open(last: 5165)
+        XCTAssertEqual(model.items.map(\.isFilmed), [true, true, true, false])
+        XCTAssertEqual(model.forehandsToRecord, 2)
+        XCTAssertEqual(SessionAction.all(model.items), [.recordForehands(2)])
+        let walk = OutcomeWalk(review: model, purpose: .forehands)
+        await walk.open()
+        XCTAssertEqual(walk.ids, ["0", "1"])
+        let next = await AnswersModel.results(model.app.allRows()).toRecord
+        XCTAssertEqual([next?.count, next?.total], [2, 2])
+        for item in model.items { await model.setOutcome(.net, for: item) }
+        XCTAssertEqual(OutcomeTally(model.items).misses.count, 3)
+        let rows = await model.app.allRows()
+        XCTAssertEqual(MissedForehands(rows).all.sessions.map(\.count), [2])
+        XCTAssertEqual(MissedForehands(rows).total, 3, "it still counts as a miss")
+        XCTAssertNil(AnswersModel.toRecord(rows))
+        await model.setOutcome(nil, for: model.items[3])
+        let open = await model.app.allRows()
+        XCTAssertEqual(SessionDigest(open[0]).open, 0, "a row that nobody can finish")
+    }
+
+    func testAnOldMessageDoesNotHoldUpTheNextStroke() async throws {
+        let model = try await open()
+        let browser = StrokeBrowser(review: model, ids: ["0", "1", "2"], start: "0")
+        model.error = "from an earlier edit"
+        await browser.choose(.net)
+        XCTAssertEqual(browser.item?.id, "1")
+        await browser.reject()
+        XCTAssertEqual(browser.item?.id, "2")
+        let walk = OutcomeWalk(review: model, purpose: .forehands)
+        await walk.open()
+        await walk.change(to: .backhand)
+        XCTAssertNil(walk.item)
+    }
+
+    func testALoadThatWasOvertakenChangesNothing() async throws {
+        let app = try await open().app
+        await app.reload()
+        let (home, answers) = (SessionListModel(), AnswersModel(app: app))
+        let late = Task {
+            await home.load(app)
+            await answers.load()
+        }
+        late.cancel()
+        await late.value
+        XCTAssertNil(home.latest)
+        XCTAssertNil(answers.results)
+        await home.load(app)
+        XCTAssertEqual(home.latest?.sessionID, app.sessions?.first?.id)
+        XCTAssertEqual(home.rows.count, 1)
     }
 
     func testAWalkThroughATrialHasOnlyItsStrokes() async throws {
@@ -254,7 +307,17 @@ final class ReviewFlowTests: XCTestCase {
         XCTAssertEqual(next.id, model.sessionID)
         XCTAssertEqual(next.count, 3)
         XCTAssertEqual(next.shareDone, 0)
-        XCTAssertEqual(answers.walk(next).purpose, .forehands)
+    }
+
+    func testATrialThatWasNotWrittenIsNotCalledSaved() async throws {
+        let support = SessionFixture.temporary()
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        try Data("not a list".utf8).write(to: support.appendingPathComponent("trials.json"))
+        let app = AppModel(repository: try SessionFixture().repository, support: support)
+        let isSaved = await app.save(.draw(name: "a", oldWay: "o", newWay: "n", blocksPerArm: 6, strokesPerBlock: 2, seed: 1))
+        XCTAssertFalse(isSaved)
+        XCTAssertTrue(app.trials.isEmpty)
+        XCTAssertNotNil(app.error)
     }
 
     func testATrialKnowsItsProgress() async throws {

@@ -20,18 +20,13 @@ struct MissedSessionsView: View {
     }
 
     private func row(_ session: SessionStrokes) -> some View {
-        HStack(spacing: Space.m) {
+        OpenRow {
             SideBySide {
                 Text(session.date.map(Format.day) ?? "Buổi cũ").font(.headline)
             } trailing: {
                 Text("\(session.count) cú hỏng").font(.subheadline.monospacedDigit()).foregroundStyle(Palette.faint)
             }
-            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
         }
         .foregroundStyle(Palette.ink)
-        .padding(.vertical, Space.s)
-        .frame(minHeight: Touch.button)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 }

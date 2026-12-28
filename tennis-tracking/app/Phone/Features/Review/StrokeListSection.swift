@@ -1,7 +1,7 @@
 import SwiftUI
 import TennisCore
 
-/// Rows with the filter bar, used on the session screen and behind every number of the summary.
+/// The rows of `StrokeListView` below their filter bar.
 @MainActor
 struct StrokeListSection: View {
     let model: ReviewModel

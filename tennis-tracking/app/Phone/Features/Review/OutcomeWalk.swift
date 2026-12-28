@@ -110,7 +110,7 @@ final class OutcomeWalk {
     }
 
     /// Only strokes that can be watched: nobody remembers the others, and "not clear" for all of them would hold back the answer.
-    private func queue(_ purpose: Purpose) -> [String] { waiting(purpose).filter { review.item($0).map(review.isFilmed) ?? false } }
+    private func queue(_ purpose: Purpose) -> [String] { waiting(purpose).filter { review.item($0)?.isFilmed == true } }
 
     private func waiting(_ purpose: Purpose) -> [String] {
         switch purpose {
@@ -155,8 +155,8 @@ final class OutcomeWalk {
     /// `nil`: not a stroke at all.
     func change(to kind: StrokeKind?) async {
         guard let item else { return }
-        if let kind { await review.setKind(kind, for: [item]) } else { await review.reject(item) }
-        guard review.error == nil else { return }
+        let isSaved = if let kind { await review.setKind(kind, for: [item]) } else { await review.reject(item) }
+        guard isSaved else { return }
         if kind == nil, item.isAdded, let place = ids?.firstIndex(of: item.id) {
             // Nothing is left of a stroke added by hand, so there is nothing to come back to.
             ids?.remove(at: place)

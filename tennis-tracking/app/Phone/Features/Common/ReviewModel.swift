@@ -66,12 +66,14 @@ final class ReviewModel {
 
     // MARK: Labels
 
-    func setKind(_ kind: StrokeKind, for items: [StrokeItem]) async {
+    @discardableResult
+    func setKind(_ kind: StrokeKind, for items: [StrokeItem]) async -> Bool {
         let labels = items.map { StrokeLabel(eventID: $0.id, tWatch: $0.tWatch, kind: kind, author: "player") }
-        await edit { repository, id in try await repository.saveLabels(labels, session: id) }
+        return await edit { repository, id in try await repository.saveLabels(labels, session: id) }
     }
 
-    func reject(_ item: StrokeItem) async {
+    @discardableResult
+    func reject(_ item: StrokeItem) async -> Bool {
         await edit { repository, id in
             if item.isAdded {
                 _ = try await repository.removeLabel(item.id, session: id)
@@ -90,7 +92,8 @@ final class ReviewModel {
     }
 
     /// Changes the screen at once: with hundreds of strokes to go through, reading the session again after each tap is too slow.
-    func setOutcome(_ outcome: ShotOutcome?, for item: StrokeItem) async {
+    @discardableResult
+    func setOutcome(_ outcome: ShotOutcome?, for item: StrokeItem) async -> Bool {
         do {
             bundle?.outcomes = try await app.repository.saveOutcome(outcome, eventID: item.id, tWatch: item.tWatch, session: sessionID)
             if let index = items.firstIndex(where: { $0.id == item.id }) { items[index].outcome = outcome }
@@ -98,9 +101,11 @@ final class ReviewModel {
                 rows[index].outcome = outcome
                 rows[index].recordedAt = bundle?.outcomes.first { $0.eventID == item.id }?.updatedAt
             }
+            return true
         } catch {
             Log.fail(.data, "save an edit", error)
             self.error = Self.notSaved
+            return false
         }
     }
 

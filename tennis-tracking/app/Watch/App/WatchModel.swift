@@ -76,7 +76,7 @@ final class WatchModel {
         await launch()
         let deadline = Date().addingTimeInterval(RecorderLimits.phoneRequestTimeout)
         while isIdle, Date() < deadline {
-            if phase == .ready, let session = phone.isWaiting, !exists(session.sessionID) {
+            if phase == .ready, let session = phone.awaitedSession, !exists(session.sessionID) {
                 _ = await start(from: session, byPlayer: false)
                 return
             }
@@ -128,7 +128,7 @@ final class WatchModel {
 
     func start() async {
         // While the iPhone films, the button joins its session instead of making a second one.
-        if let session = phone.isFilming {
+        if let session = phone.filmingSession {
             _ = await start(from: session, byPlayer: true)
             return
         }
@@ -223,11 +223,14 @@ final class WatchModel {
 
     // MARK: - While recording
 
-    func mark() {
-        guard phase == .recording, let time = recorder.mark() else { return }
+    /// `false` when nothing was recorded to mark.
+    @discardableResult
+    func mark() -> Bool {
+        guard phase == .recording, let time = recorder.mark() else { return false }
         recording?.marks.append(time)
         // `.click` is too faint for an arm that has just swung.
         play(.directionUp)
+        return true
     }
 
     /// Worst first.
@@ -337,6 +340,8 @@ final class WatchModel {
     }
 
     var hasPhoneCamera: Bool { recording.map { phone.isPart(of: $0.info.sessionID) } ?? false }
+
+    // MARK: - The block of a trial
 
     var block: BlockCue? { recording.flatMap { phone.block(during: $0.info.sessionID) } }
 

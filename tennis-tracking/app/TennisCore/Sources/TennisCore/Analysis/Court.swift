@@ -5,7 +5,8 @@ public enum Court {
     public static let length = TennisConfig.courtLength
     public static let width = TennisConfig.courtWidth
     private static let singlesInset = 1.372
-    private static let nearService = 5.485
+    /// From the baseline.
+    public static let serviceLine = 5.485
     private static let farService = 18.285
     private static let net = 11.885
 
@@ -15,7 +16,7 @@ public enum Court {
         let center = [("center", width / 2)]
         let rows: [(String, Double, [(String, Double)])] = [
             ("near_base", 0, doubles + singles),
-            ("near_service", nearService, singles + center),
+            ("near_service", serviceLine, singles + center),
             ("net", net, doubles + singles + center),
             ("far_service", farService, singles + center),
             ("far_base", length, doubles + singles)
@@ -33,8 +34,8 @@ public enum Court {
         let right = width - singlesInset
         return [line(0, 0, 0, width), line(length, 0, length, width), line(0, 0, length, 0), line(0, width, length, width),
                 line(0, left, length, left), line(0, right, length, right),
-                line(nearService, left, nearService, right), line(farService, left, farService, right),
-                line(nearService, width / 2, farService, width / 2), line(net, 0, net, width)]
+                line(serviceLine, left, serviceLine, right), line(farService, left, farService, right),
+                line(serviceLine, width / 2, farService, width / 2), line(net, 0, net, width)]
     }()
 
     /// Beyond the net one pixel is many centimetres, so a player who stands still seems to run.

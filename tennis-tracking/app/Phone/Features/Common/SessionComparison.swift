@@ -60,9 +60,8 @@ struct SessionComparison: Identifiable, Sendable {
 
     private static func rate(_ now: SessionRows, _ before: [SessionRows]) -> SessionComparison {
         func share(_ session: SessionRows) -> (value: Double, n: Int)? {
-            let known = session.rows.filter { $0.kind == .forehand }.compactMap { $0.outcome?.isMiss }
-            guard known.count >= TennisConfig.unusualMinStrokes else { return nil }
-            return (Double(known.filter { !$0 }.count) / Double(known.count), known.count)
+            let rate = InRate(forehandsOf: session.rows)
+            return rate.share.map { ($0, rate.known) }
         }
         let pairs = before.compactMap { session in share(session).map { (session, $0) } }
         var result = SessionComparison(metric: .inRate, earlier: pairs.map { entry($0.0, $0.1.value, $0.1.n) }, verdict: .notEnough)

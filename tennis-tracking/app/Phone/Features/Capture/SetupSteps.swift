@@ -43,7 +43,7 @@ struct LinesStep: View {
 
     var body: some View {
         if let lines = state.lines {
-            StatusPill(severity: Severity(lines.readiness), text: lines.text)
+            StatusPill(severity: lines.readiness, text: lines.text)
             Text("Đã chạm \(lines.points) điểm. Vạch vàng phải trùng vạch thật.").font(.subheadline)
         } else {
             Text("App cần vạch sân để tính chỗ đứng.").font(.subheadline)

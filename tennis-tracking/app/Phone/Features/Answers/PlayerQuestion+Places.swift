@@ -22,8 +22,8 @@ extension PlayerQuestion {
     }
 
     private static func remark(_ look: EarlyLook) -> String {
-        let count = "\(look.landed) trên \(look.known) cú rõ kết quả vào sân"
-        return look.shareIn.map { "\(count), \(Format.percent($0))" } ?? count
+        let count = "\(look.rate.landed) trên \(look.rate.known) cú rõ kết quả vào sân"
+        return look.rate.share.map { "\(count), \(Format.percent($0))" } ?? count
     }
 
     /// The side of the baseline is said once when both stand on the same one.

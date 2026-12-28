@@ -37,14 +37,6 @@ extension View {
             .environment(\.colorScheme, .dark)
     }
 
-    /// Before and after filming, where there is no picture to show.
-    func nightScreen() -> some View {
-        frame(maxWidth: .infinity, maxHeight: .infinity)
-            .foregroundStyle(Palette.onNight)
-            .background { NightGround().ignoresSafeArea() }
-            .environment(\.colorScheme, .dark)
-    }
-
     /// A coloured rim around the whole display.
     func edgeFrame(_ color: Color?) -> some View {
         overlay {

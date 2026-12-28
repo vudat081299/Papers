@@ -44,7 +44,7 @@ struct TrialOrderPart: View {
         .frame(maxWidth: .infinity, minHeight: side)
         .background(isPlayed ? fill(isNew) : .clear, in: shape)
         .overlay {
-            if isNext { shape.strokeBorder(Palette.accent, lineWidth: 2) } else if !isPlayed { shape.strokeBorder(isNew ? Palette.jadeMid : Palette.outline, lineWidth: 1) }
+            if isNext { shape.strokeBorder(Palette.accent, lineWidth: 2) } else if !isPlayed { shape.strokeBorder(isNew ? Palette.jadeMid : Palette.muted, lineWidth: 1) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Lượt \(index + 1), \(trial.armTitle(index))\(isPlayed ? ", đã đánh" : isNext ? ", lượt kế" : "")")

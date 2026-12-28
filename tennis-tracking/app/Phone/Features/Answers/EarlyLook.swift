@@ -16,7 +16,6 @@ struct EarlyLook: Equatable, Sendable {
         let missed: Place
     }
 
-    static let minForShare = TennisConfig.unusualMinStrokes
     /// A middle of fewer strokes jumps with every new one.
     static let minForPlace = 10
 
@@ -37,10 +36,7 @@ struct EarlyLook: Equatable, Sendable {
         if let landed, let missed { places = Places(landed: landed, missed: missed) } else { places = nil }
     }
 
-    /// Without the ones the player could not see.
-    var known: Int { landed + (tally[.net] ?? 0) + (tally[.out] ?? 0) }
-    var landed: Int { tally[.in] ?? 0 }
-    var shareIn: Double? { known >= Self.minForShare ? Double(landed) / Double(known) : nil }
+    var rate: InRate { InRate(tally) }
 
     private static func place(_ rows: [ShotRow]) -> Place? {
         let depths = rows.compactMap(\.depthM)

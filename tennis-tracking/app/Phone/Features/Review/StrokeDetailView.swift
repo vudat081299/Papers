@@ -49,7 +49,7 @@ struct StrokeDetailView: View {
             .sheet(item: $question, content: sheet)
     }
 
-    private var isFilmed: Bool { browser.item.map(model.isFilmed) ?? false }
+    private var isFilmed: Bool { browser.item?.isFilmed == true }
 
     private var screen: some View {
         ClipScreen(clip, frame: model.frameSeconds, picture: isFilmed ? .tall : .missing, focus: browser.item.flatMap(model.playerFocus), framing: $framing) {
@@ -99,7 +99,7 @@ struct StrokeDetailView: View {
         Menu {
             if let item = browser.item {
                 if item.kind != .none { Button("Không phải cú đánh", systemImage: "nosign", role: .destructive) { asksToReject = true } }
-                if item.depth != nil, model.isFilmed(item) { Button("Đây không phải tôi", systemImage: "person.fill.questionmark") { asksToDeny = true } }
+                if item.depth != nil, item.isFilmed { Button("Đây không phải tôi", systemImage: "person.fill.questionmark") { asksToDeny = true } }
             }
             Button(OutcomeRules.title, systemImage: "questionmark.circle") { question = .rules }
         } label: { BarIcon("ellipsis") }

@@ -79,7 +79,7 @@ struct SetupState: Equatable, Sendable {
     }
 
     /// The colour of a step; `nil` until something is known about it.
-    func readiness(_ step: SetupStep) -> Readiness? {
+    func readiness(_ step: SetupStep) -> Severity? {
         switch step {
         case .place: return framing.map { $0.isGood ? .good : .warning }
         case .lines: return lines?.readiness

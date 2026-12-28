@@ -76,23 +76,12 @@ private struct DesignSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Space.l) {
-                CardFrame("Thứ Hai, 12 tháng 1") {
-                    StatPart([Stat(name: "Cú", value: "24"), Stat(name: "Vào sân", value: "71", unit: "%"), Stat(name: "Tốc độ chạy", value: "?", note: "hiện sau khi ghi")])
-                    FigurePart {
-                        CourtSurface(isPlain: true, over: { context, size in
-                            for (index, kind) in StrokeKind.playable.enumerated() {
-                                context.draw(kind, at: CourtFrame.half.place(Point2(x: Double(index) * 2 - 1, y: Double(index) * 2 + 1), in: size), side: 11)
-                            }
-                        }).frame(height: 220)
+                Card("Thứ Hai, 12 tháng 1") {
+                    CountGrid {
+                        ForEach(StrokeKind.playable, id: \.self) { kind in CountCell(title: kind.shortTitle, count: kinds[kind] ?? 0) { KindMark(kind) } }
                     }
-                    CardPart {
-                        SplitBar.kinds(kinds)
-                        CountGrid {
-                            ForEach(StrokeKind.playable, id: \.self) { kind in CountCell(title: kind.shortTitle, count: kinds[kind] ?? 0) { KindMark(kind) } }
-                        }
-                        SplitBar.outcomes([.in: 60, .net: 12, .out: 16, .unsure: 5], missing: 9)
-                    }
-                } trailing: { Tag("Mới nhất") }
+                    SplitBar.outcomes([.in: 60, .net: 12, .out: 16, .unsure: 5], missing: 9)
+                }
                 CourtScene().frame(height: 160)
                 Card {
                     GoalBar(title: "Lần tính tới", done: 371, goal: 480)
@@ -106,7 +95,7 @@ private struct DesignSheet: View {
                     Button {} label: { HStack { RecordMark(isStop: true); Text("Stop") } }.buttonStyle(.stop)
                     Button("Đặt máy và quay") {}.buttonStyle(.onNight)
                 }
-                .padding(Space.l).nightPanel()
+                .padding(Space.l).background { NightGround() }
                 Button("Xoá buổi này") {}.buttonStyle(.delete)
                 Button("Chưa bấm được") {}.buttonStyle(.primary).disabled(true)
             }
@@ -169,7 +158,7 @@ private struct TopSheet: View {
                         SegmentRing(segments: (0..<10).map { .init(color: $0 < 7 ? Palette.nightJade : .white.opacity(0.2)) })
                         SegmentRing(segments: (0..<26).map { .init(color: ($0 * 7 % 3 == 0 ? Palette.nightJade : .white).opacity($0 > 16 ? 0.32 : 1), isCurrent: $0 == 16) })
                     }
-                    .padding(Space.m).nightPanel()
+                    .padding(Space.m).background { NightGround() }
                 }
                 .id("end")
             }

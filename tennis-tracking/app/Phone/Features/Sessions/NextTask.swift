@@ -20,7 +20,7 @@ enum NextTask: Equatable, Sendable {
     }
 
     case answer(Question, SessionCard)
-    /// Forehands without a result, out of all of the session.
+    /// Filmed forehands without a result, out of these and the ones that have one.
     case recordForehands(open: Int, of: Int, SessionCard)
     /// Strokes marked on the Watch without a result.
     case recordMarked(open: Int, of: Int, SessionCard)
@@ -42,12 +42,13 @@ enum NextTask: Equatable, Sendable {
     private static func recording(_ cards: [SessionCard], _ rows: [SessionRows]) -> NextTask? {
         func card(_ session: SessionRows) -> SessionCard? { cards.first { $0.id == session.info.sessionID } }
         if let next = OutcomeQueue.sessions(rows).first, let card = card(next.session) {
-            return .recordForehands(open: next.open, of: next.session.rows.filter { $0.kind == .forehand }.count, card)
+            return .recordForehands(open: next.open, of: next.total, card)
         }
         // Newest first: a mark is a thought from the court, and it fades.
-        for session in rows.reversed() where session.hasClips {
-            let open = session.rows.filter { session.marked.contains($0.eventID) && $0.outcome == nil }.count
-            if open > 0, let card = card(session) { return .recordMarked(open: open, of: session.marked.count, card) }
+        for session in rows.reversed() {
+            let open = OutcomeQueue.open(session.filmedRows, among: session.marked).count
+            let recorded = session.rows.filter { session.marked.contains($0.eventID) && $0.outcome != nil }.count
+            if open > 0, let card = card(session) { return .recordMarked(open: open, of: open + recorded, card) }
         }
         return nil
     }

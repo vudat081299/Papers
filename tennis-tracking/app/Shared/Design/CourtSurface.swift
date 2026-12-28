@@ -8,8 +8,6 @@ struct CourtFrame: Equatable, Sendable {
     /// Metres from the left doubles line.
     var across: ClosedRange<Double>
 
-    /// The near half with room behind the baseline, where most strokes are hit.
-    static let half = CourtFrame(depth: -5...(Court.length / 2 + 0.7), across: -1.6...(Court.width + 1.6))
     static let whole = CourtFrame(depth: -3...(Court.length + 3), across: -3...(Court.width + 3))
 
     var ratio: CGFloat { (across.upperBound - across.lowerBound) / (depth.upperBound - depth.lowerBound) }
@@ -20,35 +18,20 @@ struct CourtFrame: Equatable, Sendable {
         let metre = metre(in: size)
         return CGPoint(x: (point.y - across.lowerBound) * metre, y: (depth.upperBound - point.x) * metre)
     }
-
-    func point(at location: CGPoint, in size: CGSize) -> Point2 {
-        let metre = metre(in: size)
-        return Point2(x: depth.upperBound - location.y / metre, y: across.lowerBound + location.x / metre)
-    }
-
-    /// A stroke outside the drawing is pinned to its edge, never dropped.
-    func clamped(_ point: Point2, margin: Double = 0.4) -> Point2 {
-        Point2(x: min(max(point.x, depth.lowerBound + margin), depth.upperBound - margin),
-               y: min(max(point.y, across.lowerBound + margin), across.upperBound - margin))
-    }
 }
 
-/// The one drawing of a tennis court in the app: thin lines on a pale floor, so that what is painted on it stands out.
+/// The court from above: thin lines on a pale floor, so that what is painted on it stands out.
 /// `under` is painted below the lines, `over` above them. When only one half is shown, nothing is drawn beyond the net.
 @MainActor
 struct CourtSurface: View {
     typealias Paint = (inout GraphicsContext, CGSize) -> Void
-    var frame: CourtFrame = .half
-    /// Inside a card the drawing stands on the ground of its `FigurePart`; elsewhere it brings its own, with an edge.
-    var isPlain = false
+    let frame: CourtFrame
     var under: Paint = { _, _ in }
     var over: Paint = { _, _ in }
 
     var body: some View {
-        if isPlain { drawing } else {
-            let shape = RoundedRectangle(cornerRadius: Radius.court, style: .continuous)
-            drawing.background(FigureGround()).clipShape(shape).overlay { shape.strokeBorder(Palette.line, lineWidth: 1) }
-        }
+        let shape = RoundedRectangle(cornerRadius: Radius.court, style: .continuous)
+        drawing.background(Palette.background).clipShape(shape).overlay { shape.strokeBorder(Palette.line, lineWidth: 1) }
     }
 
     private var drawing: some View {
@@ -93,20 +76,5 @@ struct CourtSurface: View {
         let thickness = max(2, frame.metre(in: size) * 0.14)
         let band = CGRect(x: left.x, y: left.y - thickness / 2, width: right.x - left.x, height: thickness)
         context.fill(Path(roundedRect: band, cornerRadius: thickness / 2), with: .color(Palette.net))
-    }
-}
-
-/// The ground under every drawing and chart.
-struct FigureGround: View {
-    var body: some View { LinearGradient(colors: [Palette.figure, Palette.figureEnd], startPoint: .top, endPoint: .bottom) }
-}
-
-extension GraphicsContext {
-    /// A stroke on the court, with a rim in the colour of the ground so neighbours stay apart.
-    func draw(_ kind: StrokeKind, at centre: CGPoint, side: CGFloat) {
-        let box = CGRect(x: centre.x - side / 2, y: centre.y - side / 2, width: side, height: side)
-        let path = KindShape(kind: kind).path(in: box)
-        stroke(path, with: .color(Palette.figure), style: StrokeStyle(lineWidth: max(1.5, side * 0.3), lineJoin: .round))
-        fill(path, with: .color(kind.color))
     }
 }

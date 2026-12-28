@@ -6,7 +6,7 @@ import TennisCore
 struct TapPicture: View {
     let image: CGImage
     let model: CalibrationModel
-    @State private var finger: CGPoint?
+    @GestureState private var finger: CGPoint?
 
     var body: some View {
         GeometryReader { proxy in
@@ -24,10 +24,9 @@ struct TapPicture: View {
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { finger = clamp($0.location, proxy.size) }
+                .updating($finger) { value, finger, _ in finger = clamp(value.location, proxy.size) }
                 .onEnded { value in
                     let location = clamp(value.location, proxy.size)
-                    finger = nil
                     model.place(x: location.x / scale, y: location.y / scale)
                     UISelectionFeedbackGenerator().selectionChanged()
                 })

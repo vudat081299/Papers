@@ -35,7 +35,7 @@ struct Choice<Value: Hashable>: View {
                         .lineLimit(1)
                         .padding(.horizontal, Space.m)
                         .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(isOn ? Palette.pill : .clear, in: shape)
+                        .background(isOn ? Palette.surface : .clear, in: shape)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -89,7 +89,7 @@ struct CountStepper: View {
         Button { change(to: next) } label: {
             Image(systemName: symbol)
                 .font(.subheadline.weight(.bold))
-                .foregroundStyle(range.contains(next) ? Palette.ink : Palette.outline)
+                .foregroundStyle(range.contains(next) ? Palette.ink : Palette.muted)
                 .frame(width: Touch.small, height: 36)
                 .background(Palette.tile, in: Capsule())
                 .contentShape(Rectangle())

@@ -9,9 +9,6 @@ extension ReviewModel {
         return frames > 1 && duration > 0 ? duration / Double(frames - 1) : 1.0 / 60
     }
 
-    /// Whether the clip of this stroke can be shown.
-    func isFilmed(_ item: StrokeItem) -> Bool { videoURL != nil && clip(of: item) != nil }
-
     /// Under the clip of one stroke, from its first frame to its last.
     func curve(of item: StrokeItem) async -> ClipCurve {
         if let span = clip(of: item), let curve = await curve(over: span, about: item) { return curve }

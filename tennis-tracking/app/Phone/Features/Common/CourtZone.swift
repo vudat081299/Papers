@@ -7,8 +7,7 @@ enum CourtZone: String, CaseIterable, Sendable {
 
     init(depth: Double?) {
         guard let depth else { self = .unknown; return }
-        // The service line is 5.485 m inside the baseline.
-        if depth <= -5.485 { self = .net } else if depth <= 0 { self = .inside } else { self = depth <= 1 ? .baseline : .deep }
+        if depth <= -Court.serviceLine { self = .net } else if depth <= 0 { self = .inside } else { self = depth <= 1 ? .baseline : .deep }
     }
 
     var title: String {

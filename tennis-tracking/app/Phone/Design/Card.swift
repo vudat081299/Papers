@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A panel a little lighter than the page, for sheets and settings. The main pages put their parts straight on the page, see `PagePart`. `content` is made of parts, each with its own
-/// padding: `CardPart` for words, `FigurePart` for a drawing, `StatPart` for numbers.
+/// padding.
 @MainActor
 struct CardFrame<Content: View, Trailing: View>: View {
     let title: String?
@@ -74,65 +74,8 @@ struct CardPart<Content: View>: View {
     }
 }
 
-/// A drawing from edge to edge.
-@MainActor
-struct FigurePart<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        content
-            .frame(maxWidth: .infinity)
-            .background(FigureGround())
-            .overlay(alignment: .top) { Hairline() }
-    }
-}
-
 struct Hairline: View {
-    var body: some View { Palette.hairline.frame(height: 1) }
-}
-
-/// Numbers next to each other between thin lines, one below the other for large text.
-@MainActor
-struct StatPart: View {
-    let stats: [Stat]
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    init(_ stats: [Stat]) { self.stats = stats }
-
-    var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                VStack(spacing: 0) {
-                    ForEach(stats) { stat in cell(stat).overlay(alignment: .top) { Hairline() } }
-                }
-            } else {
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(stats) { stat in
-                        cell(stat)
-                            .frame(maxHeight: .infinity, alignment: .top)
-                            .overlay(alignment: .leading) { if stat != stats.first { Palette.hairline.frame(width: 1) } }
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .overlay(alignment: .top) { Hairline() }
-            }
-        }
-    }
-
-    private func cell(_ stat: Stat) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(stat.name).font(.footnote).foregroundStyle(Palette.faint).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
-            (Text(stat.value).font(.title.bold().monospacedDigit()) + Text(stat.unit.isEmpty ? "" : "\u{00A0}" + stat.unit).font(.subheadline.weight(.semibold)))
-                .contentTransition(.numericText())
-                .lineLimit(1).minimumScaleFactor(0.6)
-            if !stat.note.isEmpty { Text(stat.note).font(.caption).foregroundStyle(Palette.faint) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, Space.l)
-        .padding(.trailing, Space.s)
-        .padding(.vertical, Space.m)
-        .accessibilityElement(children: .combine)
-    }
+    var body: some View { Palette.line.frame(height: 1) }
 }
 
 // MARK: Screens and rows
@@ -140,12 +83,6 @@ struct StatPart: View {
 extension View {
     /// The background of every indoor screen.
     func screenBackground() -> some View { background(Palette.background.ignoresSafeArea()) }
-
-    /// The surface of a card, for what has no title; an edge only for what is chosen.
-    func cardSurface(radius: CGFloat = Radius.button, edge: Color = .clear, width: CGFloat = 1) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return background(Palette.surface, in: shape).overlay { shape.strokeBorder(edge, lineWidth: width) }
-    }
 
     /// What is typed into.
     func inputField() -> some View {
@@ -175,14 +112,13 @@ extension View {
 struct CardRowBackground: View {
     let isFirst: Bool
     let isLast: Bool
-    var fill = Palette.surface
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
         // The edge of a taller card, of which this row shows a slice.
         Color.clear
             .overlay {
-                shape.fill(fill)
+                shape.fill(Palette.surface)
                     .padding(.top, isFirst ? 0 : -Radius.card * 2)
                     .padding(.bottom, isLast ? 0 : -Radius.card * 2)
             }

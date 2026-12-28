@@ -9,7 +9,7 @@ enum SessionSamples {
             let turn = Double(index)
             let place = index < atNet ? Point2(x: 9, y: 3 + turn * 0.6) : Point2(x: -1.2 + 1.6 * sin(turn * 2.3), y: 5.5 + 4 * sin(turn * 1.7) * cos(turn * 0.3))
             let outcome: ShotOutcome? = index % 11 == 0 ? nil : index % 7 == 0 ? .net : index % 4 == 0 ? .out : .in
-            return StrokeItem(id: "\(index)", tWatch: turn, tVideo: nil, kind: index % 6 == 5 ? .backhand : .forehand, modelKind: .forehand, confidence: 1,
+            return StrokeItem(id: "\(index)", tWatch: turn, tVideo: nil, kind: index % 6 == 5 ? .backhand : .forehand, modelKind: .forehand,
                               peakDPS: 1540 + 260 * sin(turn * 1.7) * cos(turn * 0.31), minute: 48 * turn / Double(count), outcome: outcome,
                               depth: Court.depth(x: place.x), runMPS: 1, place: place, isCorrected: false)
         }

@@ -5,11 +5,9 @@ import SwiftUI
 struct DotPiles: View {
     let out: Int
     let net: Int
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.l)) : AnyLayout(HStackLayout(alignment: .top, spacing: Space.page))
-        layout {
+        LargeTextStack(alignment: .top, spacing: Space.page, stacked: Space.l) {
             if out > 0 { pile(out, "ra ngoài", isHollow: false) }
             if net > 0 { pile(net, "lưới", isHollow: true) }
         }

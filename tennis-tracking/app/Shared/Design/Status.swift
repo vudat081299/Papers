@@ -1,18 +1,6 @@
 import SwiftUI
 
-/// How serious a message is; decides its colour and symbol everywhere.
-enum Severity {
-    case good, info, warning, error
-
-    var symbol: String {
-        switch self {
-        case .good: return "checkmark.circle.fill"
-        case .info: return "info.circle.fill"
-        case .warning: return "exclamationmark.triangle.fill"
-        case .error: return "xmark.octagon.fill"
-        }
-    }
-
+extension Severity {
     var ink: Color {
         switch self {
         case .good: return Palette.good

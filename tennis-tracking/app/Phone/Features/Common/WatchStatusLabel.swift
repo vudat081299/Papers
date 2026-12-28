@@ -18,7 +18,7 @@ struct WatchLineLabel: View {
     var body: some View {
         // Not a `Label`: in a form its text runs around the symbol once the letters are very large.
         HStack(alignment: .firstTextBaseline, spacing: Space.m) {
-            Image(systemName: line.symbol).font(.subheadline).foregroundStyle(Severity(line.readiness).ink)
+            Image(systemName: line.symbol).font(.subheadline).foregroundStyle(line.readiness.ink)
             VStack(alignment: .leading, spacing: 2) {
                 Text(line.text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                 if !line.detail.isEmpty { Text(line.detail).font(.footnote.monospacedDigit()).foregroundStyle(Palette.faint) }
@@ -30,15 +30,4 @@ struct WatchLineLabel: View {
 
 extension WatchLink {
     func line(now: Date) -> WatchLine { WatchLine(availability: availability, status: isFresh(now: now) ? status : nil) }
-}
-
-extension Severity {
-    init(_ readiness: Readiness) {
-        switch readiness {
-        case .good: self = .good
-        case .info: self = .info
-        case .warning: self = .warning
-        case .error: self = .error
-        }
-    }
 }

@@ -17,7 +17,7 @@ extension PlayerQuestion {
         let zones = Dictionary(grouping: places) { CourtZone(depth: Court.depth(x: $0.x)) }.mapValues(\.count)
         let ranked = CourtZone.allCases.filter { zones[$0] != nil }.sorted { zones[$0]! > zones[$1]! }
         let shares = ranked.map { "\($0.title): \(Format.percent(Double(zones[$0]!) / Double(places.count)))" }.joined(separator: ". ")
-        let ground = AnswerPicture.ground(Dictionary(grouping: places.map(onDrawing), by: HeatMap.Cell.init(containing:)).mapValues(\.count))
+        let ground = AnswerPicture.ground(Dictionary(grouping: places.map(onDrawing), by: CourtCell.init(containing:)).mapValues(\.count))
         let count = sessions.filter { !$0.places.isEmpty }.count
         return PlayerQuestion(question, answer: ranked[0].habit, scope: "\(Format.count(places.count)) cú, \(count) buổi", picture: ground,
                               page: Page(title: "Chỗ hay đứng", figures: [Figure(remark: shares + ".", picture: ground)], explanation: explanation))

@@ -25,8 +25,7 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
                     .foregroundStyle(Palette.onNight)
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, Radius.page + Space.l)
-                    // Up behind the status bar.
-                    .background { NightGround().padding(.top, -140) }
+                    .background { NightGround().padding(.top, -NightGround.above) }
                 page
             }
         }
@@ -102,6 +101,9 @@ private struct InnerCorners: Shape {
 }
 
 struct NightGround: View {
+    /// How far it goes on behind the navigation bar and the clock of the phone.
+    static let above: CGFloat = 140
+
     var body: some View {
         GeometryReader { proxy in
             RadialGradient(stops: [.init(color: Palette.nightGlow, location: 0), .init(color: Palette.night, location: 0.48), .init(color: Palette.nightEdge, location: 1)],
@@ -111,24 +113,23 @@ struct NightGround: View {
 }
 
 extension View {
-    /// The dark ground of the top, as a panel inside a page.
-    func nightPanel(radius: CGFloat = Radius.card) -> some View {
-        background { NightGround().clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous)) }
+    /// A whole screen on the dark ground, in both appearances of the phone.
+    func nightScreen() -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(Palette.onNight)
+            .background { NightGround().ignoresSafeArea() }
+            .environment(\.colorScheme, .dark)
     }
 }
 
-/// A main page before its first data: only the dark ground, so that nothing flashes and the clock of the phone can be read.
+/// A page before its first data: only the dark ground, so that nothing flashes and the clock of the phone can be read.
 @MainActor
 struct LoadingTop: View {
     let text: String
 
     init(_ text: String) { self.text = text }
 
-    var body: some View {
-        ProgressView(text).tint(Palette.onNight).foregroundStyle(Palette.onNight)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { NightGround().ignoresSafeArea() }
-    }
+    var body: some View { ProgressView(text).tint(Palette.onNight).nightScreen() }
 }
 
 /// The question a page answers, small, and the answer, as large as anything on it.

@@ -13,7 +13,7 @@ struct SessionDetailView: View {
     @State private var route: SessionRoute?
     @State private var request: AnalysisRequest?
     @State private var sheet: Sheet?
-    @State private var asksToDelete = false
+    @State private var deleting: SessionCard?
     @State private var asksToDeleteVideo = false
     private let onReplaced: (String) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -36,17 +36,13 @@ struct SessionDetailView: View {
             .navigationDestination(item: $route, destination: destination)
             .sheet(item: $sheet, content: sheetContent)
             .carriesOut($request, for: model, onReplaced: onReplaced)
-            .confirmationDialog("Xoá cả buổi này?", isPresented: $asksToDelete, titleVisibility: .visible) {
-                Button("Xoá video, dữ liệu và nhãn", role: .destructive, action: delete)
-            } message: {
-                Text(model.card?.hasMotion == false
-                     ? "Không lấy lại được. Watch chưa gửi xong dữ liệu của buổi này; phần còn trong Watch phải xoá trên Watch."
-                     : "Không lấy lại được. Bản trong Watch, nếu còn, phải xoá trên Watch.")
-            }
+            .asksToDelete($deleting) { _ in delete() }
             .confirmationDialog("Chỉ xoá video?", isPresented: $asksToDeleteVideo, titleVisibility: .visible) {
                 Button("Xoá video, giữ số liệu", role: .destructive, action: deleteVideo)
             } message: {
-                Text("Cú đánh, chỗ đứng và kết quả vẫn còn, vẫn được tính trong mục Trả lời. Bạn không xem lại hình được nữa.")
+                let open = model.items.filter(\.isToRecord).count
+                Text("Cú đánh, chỗ đứng và kết quả vẫn còn, vẫn được tính trong mục Trả lời. Bạn không xem lại hình được nữa."
+                     + (open == 0 ? "" : " Còn \(open) cú chưa chấm, xoá rồi thì không xem lại để chấm được."))
             }
             .errorAlert("Có lỗi", message: Bindable(model).error)
     }
@@ -55,11 +51,10 @@ struct SessionDetailView: View {
 
     @ViewBuilder private var content: some View {
         if model.loadFailed {
-            onNight {
-                EmptyState("Không đọc được buổi này", text: "Một file trong buổi có thể đã hỏng. Các buổi khác không bị ảnh hưởng.") {
-                    Button("Thử lại") { Task { await model.load() } }.buttonStyle(.primary)
-                }
+            EmptyState("Không đọc được buổi này", text: "Một file trong buổi có thể đã hỏng. Các buổi khác không bị ảnh hưởng.") {
+                Button("Thử lại") { Task { await model.load() } }.buttonStyle(.onNight)
             }
+            .nightScreen()
         } else if let bundle = model.bundle, bundle.strokes != nil {
             SessionPage(model: model, bundle: bundle, onOpen: { route = $0 }, onRecord: { sheet = .walk($0) }, onRequest: { request = $0 },
                         onHands: { sheet = .hands }, onNameDrill: { sheet = .drill })
@@ -74,15 +69,8 @@ struct SessionDetailView: View {
                 AnalysisPage(story: story, toRecord: 0, onRequest: { request = $0 }, onRecord: {})
             }
         } else {
-            onNight { ProgressView("Đang mở…") }
+            LoadingTop("Đang mở…")
         }
-    }
-
-    /// Without a dark top of its own, the white words of the navigation bar need one.
-    private func onNight<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        content()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(Palette.night.ignoresSafeArea(edges: .top)) }
     }
 
     @ViewBuilder private func destination(_ route: SessionRoute) -> some View {
@@ -109,7 +97,7 @@ struct SessionDetailView: View {
                 if model.videoURL != nil, model.state == .done {
                     Button("Chỉ xoá video, giữ số liệu", systemImage: "video.slash") { asksToDeleteVideo = true }
                 }
-                Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { asksToDelete = true }
+                Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { deleting = model.card }
             }
         }
     }

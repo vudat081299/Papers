@@ -19,7 +19,7 @@ extension ReviewModel {
     }
 
     /// Forehands whose clip can be watched and that have no result yet.
-    var forehandsToRecord: Int { bundle?.hasClips == true ? OutcomeQueue.forehands(rows).count : 0 }
+    var forehandsToRecord: Int { items.filter { $0.kind == .forehand && $0.isToRecord }.count }
 
     /// This session among the earlier ones of its drill; empty without a drill.
     func comparisons() async -> [SessionComparison] { SessionComparison.make(current: sessionID, sessions: await app.allRows()) }

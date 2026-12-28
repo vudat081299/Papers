@@ -96,14 +96,14 @@ private extension SetupState.Blocker {
 private struct SetupCheck: View {
     let title: String
     /// `nil` until something is known about it.
-    let readiness: Readiness?
+    let readiness: Severity?
     let summary: String
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: readiness.map { Severity($0).symbol } ?? "circle")
+            Image(systemName: readiness?.symbol ?? "circle")
                 .font(.title2)
-                .foregroundStyle(readiness.map { Severity($0).ink } ?? Palette.faint)
+                .foregroundStyle(readiness?.ink ?? Palette.faint)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).font(.subheadline.weight(.semibold))

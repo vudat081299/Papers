@@ -18,9 +18,9 @@ struct NoTrialPage: View {
             HeroStrip("Sửa một điều", "Đổi cách đánh có đỡ hỏng không?")
         } content: {
             VStack(alignment: .leading, spacing: Space.l) {
-                Step("arrow.triangle.branch", "Đổi đúng một điều", "Ví dụ: đánh bóng cao và sâu hơn")
-                Step("shuffle", "App bốc thăm từng lượt", "Lượt cách cũ, lượt cách mới xen nhau, để may rủi chia đều")
-                Step("checkmark", "Đếm bóng vào sân", "Đủ \(Self.example.count) lượt thì app cho biết hai cách khác nhau không")
+                step("arrow.triangle.branch", "Đổi đúng một điều", "Ví dụ: đánh bóng cao và sâu hơn")
+                step("shuffle", "App bốc thăm từng lượt", "Lượt cách cũ, lượt cách mới xen nhau, để may rủi chia đều")
+                step("checkmark", "Đếm bóng vào sân", "Đủ \(Self.example.count) lượt thì app cho biết hai cách khác nhau không")
                 NavigationLink("Tạo phiên thử") { TrialEditor() }.buttonStyle(.primary)
             }
         }
@@ -32,28 +32,12 @@ struct NoTrialPage: View {
             Text("Chưa có\nphiên nào").font(.title2.bold()).multilineTextAlignment(.center).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
-}
 
-@MainActor
-private struct Step: View {
-    let symbol: String
-    let title: String
-    let text: String
-
-    init(_ symbol: String, _ title: String, _ text: String) { (self.symbol, self.title, self.text) = (symbol, title, text) }
-
-    var body: some View {
-        HStack(spacing: 14) {
+    private func step(_ symbol: String, _ title: String, _ detail: String) -> some View {
+        StepRow(title, detail) {
             Image(systemName: symbol).font(.title2.weight(.semibold)).foregroundStyle(Palette.onNight)
-                .frame(width: 78, height: 58)
-                .nightPanel(radius: Radius.picture)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(text).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
-            }
-            .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background { NightGround() }
         }
-        .accessibilityElement(children: .combine)
     }
 }

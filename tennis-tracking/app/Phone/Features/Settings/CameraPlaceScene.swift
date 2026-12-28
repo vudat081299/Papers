@@ -68,7 +68,7 @@ struct CameraPlaceScene: View {
         turned.translateBy(x: centre.x, y: centre.y)
         turned.rotate(by: direction(frame, size))
         let body = Path(roundedRect: CGRect(x: -5, y: -14, width: 10, height: 28), cornerRadius: 3)
-        turned.stroke(body, with: .color(Palette.figure), lineWidth: 4)
+        turned.stroke(body, with: .color(Palette.background), lineWidth: 4)
         turned.fill(body, with: .color(Palette.accent))
         let label = Text("iPhone").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
         context.draw(label, at: CGPoint(x: centre.x + (isRight ? 18 : -18), y: centre.y), anchor: isRight ? .leading : .trailing)
@@ -77,7 +77,7 @@ struct CameraPlaceScene: View {
     private func paintPlayer(_ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {
         let centre = frame.place(player, in: size)
         let dot = Path(ellipseIn: CGRect(x: centre.x - 7, y: centre.y - 7, width: 14, height: 14))
-        context.stroke(dot, with: .color(Palette.figure), lineWidth: 4)
+        context.stroke(dot, with: .color(Palette.background), lineWidth: 4)
         context.fill(dot, with: .color(Palette.coral))
         let label = Text("Bạn").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
         context.draw(label, at: CGPoint(x: centre.x, y: centre.y + 18))

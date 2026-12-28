@@ -7,21 +7,33 @@ struct FilmingScreen: View {
     let now: Date
     let place: PicturePlace
     let act: (CaptureAction) -> Void
+    @State private var asksToStop = false
     @Environment(\.verticalSizeClass) private var height
 
     private var isWide: Bool { height == .compact }
 
     var body: some View {
         let scene = state.scene(at: now)
-        if let signal = scene.loud {
-            AlarmView(signal: signal, remark: state.stillFilming(at: now)) { FilmingButtons(state: state, turn: state.turn, act: act) }
-                .padding(EdgeInsets(field: place))
-        } else if isWide {
-            wide(scene)
-        } else {
-            tall(scene)
+        // The question stays open while an alarm comes or goes behind it.
+        ZStack {
+            if let signal = scene.loud {
+                AlarmView(signal: signal, remark: state.stillFilming(at: now)) { FilmingButtons(state: state, turn: state.turn, act: act, onStop: askToStop) }
+                    .padding(EdgeInsets(field: place))
+            } else if isWide {
+                wide(scene)
+            } else {
+                tall(scene)
+            }
+        }
+        .confirmationDialog("Dừng quay?", isPresented: $asksToStop, titleVisibility: .visible) {
+            Button("Stop", role: .destructive) { act(.stop) }
+            Button("Quay tiếp", role: .cancel) {}
+        } message: {
+            Text("Máy vẫn đang quay. Vỗ tay ba cái trước máy ngay bây giờ rồi bấm Stop: hai cụm vỗ tay giúp khớp giờ chắc hơn.")
         }
     }
+
+    private func askToStop() { asksToStop = true }
 
     // MARK: On its side
 
@@ -97,7 +109,7 @@ struct FilmingScreen: View {
         if case .busy = scene {
             ProgressView().controlSize(.large).frame(minWidth: Touch.field, minHeight: Touch.field)
         } else {
-            FilmingButtons(state: state, act: act)
+            FilmingButtons(state: state, act: act, onStop: askToStop)
         }
     }
 }

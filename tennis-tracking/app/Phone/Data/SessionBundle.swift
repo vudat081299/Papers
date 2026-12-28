@@ -20,6 +20,11 @@ struct SessionBundle: Sendable {
 
     var videoStart: Double? { frames.first }
     var hasClips: Bool { hasVideo && (sync?.status ?? .failed) != .failed }
+    /// Strokes inside the film. Only these can be watched, so only these can still be given a result.
+    var filmed: Set<String> {
+        guard hasClips, let first = frames.first, let last = frames.last else { return [] }
+        return Set(events.filter { event in event.tVideo.map { $0 >= first && $0 <= last } ?? false }.map(\.eventID))
+    }
     var videoDuration: Double { (frames.last ?? 0) - (frames.first ?? 0) }
 
     /// Session start on the Watch clock, the one stroke times are counted from.

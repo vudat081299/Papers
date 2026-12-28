@@ -27,12 +27,12 @@ struct OutcomeSummary: View {
     private var headline: some View {
         SideBySide {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                Text(tally.shareIn.map(Format.percent) ?? "\(tally.counts[.in] ?? 0)/\(tally.known)")
+                Text(tally.rate.share.map(Format.percent) ?? "\(tally.rate.landed)/\(tally.rate.known)")
                     .font(.largeTitle.bold().monospacedDigit()).tracking(-1).contentTransition(.numericText())
                 Text(kind == nil ? "vào sân" : "\(name) vào sân").font(.headline)
             }
         } trailing: {
-            Text(tally.known == tally.total ? "\(tally.total) cú" : "\(tally.known) cú rõ kết quả").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            Text(tally.rate.known == tally.total ? "\(tally.total) cú" : "\(tally.rate.known) cú rõ kết quả").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
         }
         .accessibilityElement(children: .combine)
     }
@@ -49,18 +49,5 @@ struct OutcomeSummary: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         if let onOpen { Button { onOpen(result) } label: { face }.buttonStyle(.plain) } else { face }
-    }
-}
-
-/// One part of the bar, small.
-@MainActor
-struct OutcomeMark: View {
-    let outcome: ShotOutcome?
-    @ScaledMetric private var side: CGFloat = 14
-
-    init(_ outcome: ShotOutcome?) { self.outcome = outcome }
-
-    var body: some View {
-        SwatchBox(Swatch(outcome)).frame(width: side, height: side).accessibilityHidden(true)
     }
 }

@@ -95,12 +95,12 @@ final class RepairTests: XCTestCase {
     }
 
     func testBegunSessionsComeFirst() {
-        func session(_ id: String, open: Int, done: Int, hasClips: Bool = true) -> SessionRows {
+        func session(_ id: String, open: Int, done: Int, filmed: Set<String>? = nil) -> SessionRows {
             let rows = (0..<open + done).map { row("\(id)\($0)", minute: Double($0), outcome: $0 < done ? .in : nil) }
-            return SessionRows(info: SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right), rows: rows, hasClips: hasClips)
+            return SessionRows(info: SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right), rows: rows, filmed: filmed)
         }
         let all = [session("full", open: 0, done: 5), session("small", open: 3, done: 0), session("big", open: 90, done: 0),
-                   session("nearly", open: 10, done: 90), session("begun", open: 20, done: 10), session("noVideo", open: 50, done: 10, hasClips: false)]
+                   session("nearly", open: 10, done: 90), session("begun", open: 20, done: 10), session("noVideo", open: 50, done: 10, filmed: [])]
         let order = OutcomeQueue.sessions(all)
         XCTAssertEqual(order.map(\.session.info.sessionID), ["begun", "big", "nearly", "small"])
         XCTAssertEqual(order.map(\.open), [20, 90, 10, 3])
@@ -168,7 +168,7 @@ final class RepairTests: XCTestCase {
 
     func testSwappedNamesAreNoticed() {
         func item(_ model: StrokeKind, _ kind: StrokeKind, corrected: Bool = true) -> StrokeItem {
-            StrokeItem(id: UUID().uuidString, tWatch: 0, kind: kind, modelKind: model, confidence: 1, minute: 0, isCorrected: corrected)
+            StrokeItem(id: UUID().uuidString, tWatch: 0, kind: kind, modelKind: model, minute: 0, isCorrected: corrected)
         }
         let swaps = [item(.forehand, .backhand), item(.backhand, .forehand), item(.forehandVolley, .backhandVolley)]
         let info = SessionInfo(sessionID: "s", playerID: "p", racketHand: .right, watchWrist: .right)

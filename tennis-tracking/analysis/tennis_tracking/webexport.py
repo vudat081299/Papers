@@ -33,7 +33,7 @@ def rounded(value: float | None, digits: int) -> float | int | None:
 
 
 def fold(point) -> tuple[float, float]:
-    """`HeatMap.fold` of the app: a point of the far end is turned around."""
+    """`Court.fold` of the app: a point of the far end is turned around."""
     x, y = float(point[0]), float(point[1])
     return (x, y) if x <= config.COURT_LENGTH / 2 else (config.COURT_LENGTH - x, config.COURT_WIDTH - y)
 

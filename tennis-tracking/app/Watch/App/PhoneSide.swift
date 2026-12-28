@@ -33,13 +33,13 @@ struct PhoneSide {
     }
 
     /// Filming at this moment, as far as the Watch can tell.
-    var isFilming: SessionInfo? {
+    var filmingSession: SessionInfo? {
         guard let state, state.wantsRecording, silence < PhoneState.silentAfterSeconds else { return nil }
         return state.session
     }
 
     /// The session a launch by the iPhone was meant for.
-    var isWaiting: SessionInfo? {
+    var awaitedSession: SessionInfo? {
         guard let state, state.wantsRecording, Date().timeIntervalSince1970 - state.sentAt < RecorderLimits.phoneRequestMaxAge else { return nil }
         return state.session
     }

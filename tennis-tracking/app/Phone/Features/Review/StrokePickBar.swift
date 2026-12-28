@@ -32,9 +32,6 @@ struct StrokePickBar: View {
     }
 
     private func rename(_ items: [StrokeItem], to kind: StrokeKind) {
-        Task {
-            await model.setKind(kind, for: items)
-            if model.error == nil { picked = nil }
-        }
+        Task { if await model.setKind(kind, for: items) { picked = nil } }
     }
 }

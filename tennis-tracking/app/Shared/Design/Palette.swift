@@ -11,11 +11,8 @@ enum Palette {
     /// Tracks of bars, squares of the court without a stroke.
     static let sunken = Color(light: 0xD3DBD2, dark: 0x2B3530)
     static let line = Color(light: 0xD0D8CF, dark: 0x2B3530)
-    static let hairline = line
-    static let outline = Color(light: 0xA9BBB0, dark: 0x53645B)
-    /// Parts of a chart that are not the point of it.
+    /// Edges, and parts of a chart that are not the point of it.
     static let muted = Color(light: 0xA9BBB0, dark: 0x53645B)
-    static let pill = surface
     static let ink = Color(light: 0x0D1512, dark: 0xF1F5F2)
     static let faint = Color(light: 0x4F5B55, dark: 0xA9B6AF)
     /// The main button and what is chosen.
@@ -60,6 +57,7 @@ extension Palette {
     static let bar = Color(light: 0x0A2B21, dark: 0x26312C)
     /// Behind words over a picture.
     static let scrim = Color(hex: 0x04100C)
+    static let scrimPanel = scrim.opacity(0.66)
 }
 
 /// The light behind the dial of the Watch. It fades to black at the edge, except when something is wrong.
@@ -75,9 +73,6 @@ extension Palette {
 
 /// The colours of drawings and charts.
 extension Palette {
-    /// The ground under a drawing, from top to bottom.
-    static let figure = background
-    static let figureEnd = background
     static let courtFloor = Color(light: 0xDCE4DB, dark: 0x1C2521)
     static let courtLine = Color(light: 0x8FA096, dark: 0x5B6B62)
     static let net = Color(light: 0x3E4F46, dark: 0xB5C5BD)
@@ -95,7 +90,6 @@ extension Palette {
 
     /// Few to many. In both appearances "many" is what stands out from the ground.
     static func density(_ share: Double) -> Color { Color(light: blend(scale.light, share), dark: blend(scale.dark, share)) }
-    static let densities = [0, 0.25, 0.5, 0.75, 1].map(density)
 
     private static let scale: (light: [UInt32], dark: [UInt32]) = ([0xBAD3C5, 0x92BDA9, 0x68A68B, 0x3D9074, 0x17805F], [0x1F3D32, 0x235443, 0x2F7E62, 0x3FAB85, 0x50D9A8])
 
@@ -120,7 +114,6 @@ enum Space {
     /// From the edge of the screen to the words of a main page.
     static let page: CGFloat = 20
     static let xl: CGFloat = 24
-    static let xxl: CGFloat = 32
 }
 
 enum Radius {

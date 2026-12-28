@@ -47,7 +47,7 @@ struct SessionPage: View {
 
     var body: some View {
         let map = CourtMap(model.items, showing: choice)
-        let actions = SessionAction.all(model.items, hasClips: bundle.hasClips)
+        let actions = SessionAction.all(model.items)
         HeroPage {
             if model.items.contains(where: { $0.place != nil }) { court(map) } else { ring }
         } content: {
@@ -58,7 +58,11 @@ struct SessionPage: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let action = actions.first {
-                Button { run(action) } label: { Label(action.title, systemImage: action.symbol) }.buttonStyle(.primary).pageButton()
+                Button { run(action) } label: { Label(action.title, systemImage: action.symbol) }.buttonStyle(.primary)
+                    .padding(.horizontal, Space.page)
+                    .padding(.top, Space.xl)
+                    .padding(.bottom, Space.s)
+                    .fadesOutBelow()
             }
         }
         .task(id: Basis(rows: model.rows, drill: bundle.info.drill)) { comparisons = await model.comparisons() }
@@ -82,7 +86,7 @@ struct SessionPage: View {
     }
 
     private func film(_ item: StrokeItem) -> StrokePreview.Film? {
-        guard let url = model.videoURL, let second = model.videoTime(of: item) else { return nil }
+        guard item.isFilmed, let url = model.videoURL, let second = model.videoTime(of: item) else { return nil }
         return StrokePreview.Film(url: url, second: second)
     }
 
@@ -121,19 +125,5 @@ struct SessionPage: View {
         case .recordMarked: onRecord(.marked)
         case .watchMissedForehands(let ids), .watchMisses(let ids): onOpen(.reel(ids))
         }
-    }
-}
-
-private extension View {
-    /// The main button at the bottom of a page, which fades out under it.
-    func pageButton() -> some View {
-        padding(.horizontal, Space.page)
-            .padding(.top, Space.xl)
-            .padding(.bottom, Space.s)
-            .background {
-                LinearGradient(colors: [Palette.background.opacity(0), Palette.background, Palette.background], startPoint: .top, endPoint: .bottom)
-                    .ignoresSafeArea(edges: .bottom)
-                    .allowsHitTesting(false)
-            }
     }
 }

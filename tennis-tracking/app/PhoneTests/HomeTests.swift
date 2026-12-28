@@ -15,11 +15,11 @@ final class HomeTests: XCTestCase {
     }
 
     /// `recorded` of the strokes are in; places and speeds let the miss analysis use them.
-    private func rows(_ id: String, _ count: Int, recorded: Int, kind: StrokeKind = .forehand, marked: Set<String> = [], hasClips: Bool = true) -> SessionRows {
+    private func rows(_ id: String, _ count: Int, recorded: Int, kind: StrokeKind = .forehand, marked: Set<String> = [], filmed: Set<String>? = nil) -> SessionRows {
         let rows = (0..<count).map { index in
             ShotRow(eventID: "\(id)\(index)", sessionID: id, kind: kind, swingDPS: 1000, runMPS: 0, depthM: 1, minute: Double(index), outcome: index < recorded ? .in : nil)
         }
-        return SessionRows(info: info(id), rows: rows, marked: marked, hasClips: hasClips)
+        return SessionRows(info: info(id), rows: rows, marked: marked, filmed: filmed)
     }
 
     // MARK: What to do next
@@ -44,11 +44,13 @@ final class HomeTests: XCTestCase {
         let cards = [card("new")]
         let marked = rows("new", 4, recorded: 1, kind: .backhand, marked: ["new0", "new2"])
         XCTAssertEqual(NextTask(cards: cards, states: [:], rows: [marked]), .recordMarked(open: 1, of: 2, cards[0]))
+        let partlyFilmed = rows("new", 4, recorded: 1, kind: .backhand, marked: ["new0", "new2", "new3"], filmed: ["new0", "new1", "new2"])
+        XCTAssertEqual(NextTask(cards: cards, states: [:], rows: [partlyFilmed]), .recordMarked(open: 1, of: 2, cards[0]))
         let waiting = NextTask(cards: cards, states: ["new": .waitingForWatch(received: 3, total: 12)], rows: [])
         XCTAssertEqual(waiting, .waitForWatch(received: 3, of: 12, cards[0]))
         XCTAssertEqual(waiting?.share, 0.25)
         XCTAssertNil(NextTask(cards: cards, states: ["new": .running(.locate, 0.5)], rows: [rows("new", 40, recorded: 40)]))
-        XCTAssertNil(NextTask(cards: cards, states: [:], rows: [rows("new", 40, recorded: 0, hasClips: false)]), "without a clip nobody can say what became of a stroke")
+        XCTAssertNil(NextTask(cards: cards, states: [:], rows: [rows("new", 40, recorded: 0, filmed: [])]), "without a clip nobody can say what became of a stroke")
     }
 
     func testDigestOfARow() {
@@ -61,7 +63,7 @@ final class HomeTests: XCTestCase {
 
     func testTheRingCountsMinutesMissesAndMarks() {
         let items = [(0.5, ShotOutcome.in), (0.7, .out), (2.2, .net)].enumerated().map { index, stroke in
-            StrokeItem(id: "\(index)", tWatch: 0, tVideo: nil, kind: .forehand, modelKind: nil, confidence: 1, peakDPS: nil, minute: stroke.0, outcome: stroke.1,
+            StrokeItem(id: "\(index)", tWatch: 0, tVideo: nil, kind: .forehand, modelKind: nil, peakDPS: nil, minute: stroke.0, outcome: stroke.1,
                        depth: nil, runMPS: nil, place: nil, isCorrected: false)
         }
         let minutes = SessionMinutes(items: items, marks: [2.3], seconds: 180)

@@ -87,6 +87,6 @@ struct ReelLink: View {
         } label: {
             Label("Xem liền", systemImage: "play.rectangle.on.rectangle")
         }
-        .disabled(model.videoURL == nil || !items.contains { $0.tVideo != nil })
+        .disabled(!items.contains(where: \.isFilmed))
     }
 }

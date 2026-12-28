@@ -13,7 +13,9 @@ struct TrialScreen<More: View>: View {
 
     var body: some View {
         TrialPage(trial: trial, stage: TrialStage(trial, model.progress), toRecord: model.toRecord, isMainPage: isMainPage, act: act) { more }
-            .sheet(item: $recording, onDismiss: { Task { await model.load() } }) { OutcomeWalkView(walk: model.walk($0)) }
+            .sheet(item: $recording, onDismiss: { Task { await model.load() } }) { session in
+                OutcomeWalkView(app: model.app, sessionID: session.id, purpose: .trial(Set(model.progress?.unrecorded[session.id] ?? [])))
+            }
     }
 
     private func act(_ action: TrialAction) {
