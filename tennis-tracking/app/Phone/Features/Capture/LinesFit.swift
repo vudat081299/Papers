@@ -17,8 +17,8 @@ struct LinesFit: Equatable, Sendable {
     var readiness: Readiness {
         switch CalibrationSolver.quality(error) {
         case .good: return .good
-        case .fair: return .warning
-        case .poor: return .error
+        case .fair, .poor: return .warning
+        case .bad: return .error
         }
     }
 
@@ -26,7 +26,8 @@ struct LinesFit: Equatable, Sendable {
         switch CalibrationSolver.quality(error) {
         case .good: return "Tốt"
         case .fair: return "Tạm"
-        case .poor: return "Chưa đạt"
+        case .poor: return "Kém"
+        case .bad: return "Chưa đạt"
         }
     }
 

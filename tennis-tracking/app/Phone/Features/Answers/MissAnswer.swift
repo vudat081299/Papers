@@ -3,8 +3,7 @@ import TennisCore
 
 /// Words for the miss analysis. No estimate is shown unless the statistics allow a conclusion.
 struct MissAnswer: Answer, Equatable {
-    /// The least the analysis asks for; see `MissAnalysis.run`.
-    static let minSessions = 1
+    static let minSessions = TennisConfig.missMinSessions
 
     let question = "Tôi hỏng cú thuận tay khi nào?"
     let state: AnswerState
@@ -28,12 +27,12 @@ struct MissAnswer: Answer, Equatable {
             state = .unclear
             headline = "Chưa rõ"
             note = "\(report.unsureCount) trên \(report.recordedCount) cú ghi “Không rõ”. Quá \(Format.percent(TennisConfig.missMaxUnsure)) thì kết quả dễ lệch."
-            method = "Bạn ghi “Không rõ” cho \(report.unsureCount) trên \(report.recordedCount) cú thuận tay, nên app không kết luận. Ghi thêm những cú nhìn rõ kết quả."
+            method = "Bạn ghi “Không rõ” cho \(report.unsureCount) trên \(report.recordedCount) cú thuận tay, nên app không kết luận. Phóng to và xem chậm để ít cú “Không rõ” hơn; vẫn ghi mọi cú."
         case .notEnough:
             state = .waiting
             headline = "Chưa đủ cú"
             note = Self.need(report)
-            method = "Mới có \(size). Mỗi nhóm cần từ \(TennisConfig.missMinGroup) cú, và phải có cả cú vào lẫn cú hỏng."
+            method = "Mới có \(size). Cần từ \(Self.minSessions) buổi, mỗi nhóm từ \(TennisConfig.missMinGroup) cú, và phải có cả cú vào lẫn cú hỏng."
         case .noDifferenceSeen:
             state = .noDifference
             headline = "Chưa thấy khác biệt"
@@ -67,6 +66,7 @@ struct MissAnswer: Answer, Equatable {
     private static func need(_ report: MissReport) -> String {
         let needed = OutcomeQueue.needed(report)
         if needed > report.unfinished { return "Cần thêm ít nhất \(needed - report.unfinished) cú thuận tay rõ kết quả." }
+        if report.sessions < minSessions { return "Cần kết quả của ít nhất \(minSessions) buổi, đang có \(report.sessions)." }
         return report.unfinished > 0 ? "Ghi nốt những buổi đang ghi dở là có thể đủ." : "Cần có cả cú vào lẫn cú hỏng, trong nhiều buổi hơn."
     }
 
@@ -86,13 +86,13 @@ struct MissAnswer: Answer, Equatable {
         let clear = report.recordedCount - report.unsureCount
         guard report.withoutPosition > 0, clear > 0 else { return "" }
         let share = Format.percent(Double(report.withoutPosition) / Double(clear))
-        return " \(report.withoutPosition) trên \(clear) cú thuận tay rõ kết quả (\(share)) không dùng được vì không thấy bạn trong hình."
+        return " \(report.withoutPosition) trên \(clear) cú thuận tay rõ kết quả (\(share)) không dùng được: không thấy bạn trong hình, hoặc bạn ở nửa sân xa, nơi app không đo được tốc độ chạy."
     }
 
     /// Recording more results does not help a player whose camera does not see them.
     private static func lostWarning(_ report: MissReport) -> [String] {
         let clear = report.recordedCount - report.unsureCount
         guard report.withoutPosition * 2 > clear else { return [] }
-        return ["\(report.withoutPosition) trên \(clear) cú đã ghi không dùng được vì app không biết bạn đứng đâu. Hãy đánh dấu vạch sân và đặt máy thấy cả người."]
+        return ["\(report.withoutPosition) trên \(clear) cú đã ghi không dùng được vì app không biết bạn chạy hay đứng. Hãy đánh dấu vạch sân, đặt máy thấy cả người, và đánh ở nửa sân gần máy."]
     }
 }

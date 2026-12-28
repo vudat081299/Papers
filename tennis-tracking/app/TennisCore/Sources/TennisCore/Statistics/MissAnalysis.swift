@@ -3,7 +3,7 @@ import Foundation
 public enum MissAnalysis {
     /// BQ4 and BQ8, on the rows of any number of sessions, in any order.
     public static func run(_ rows: [ShotRow]) -> MissReport {
-        let selection = Selection(rows, minSessions: 1)
+        let selection = Selection(rows)
         let shots = selection.shots
         var report = MissReport(verdict: .notEnough, n: shots.count, runningCount: selection.running,
                                 standingCount: shots.count - selection.running, sessions: selection.sessions.count,
@@ -14,7 +14,7 @@ public enum MissAnalysis {
             report.verdict = reason
             return report
         }
-        guard let model = selection.fit(), let effect = model.interval(Selection.runningColumn) else { return report }
+        guard let model = selection.fit(), let effect = model.interval(Selection.runningColumn, groups: selection.groups) else { return report }
         report.verdict = verdict(effect)
         report.coefficient = effect.coefficient
         report.ciLow = effect.low
@@ -33,15 +33,15 @@ public enum MissAnalysis {
     /// BQ5 on rows of one drill only: another drill late in the session would look like fatigue.
     /// Use `fatigue(sessions:)` to have the drill chosen.
     public static func fatigue(_ rows: [ShotRow]) -> FatigueReport {
-        let selection = Selection(rows, minSessions: TennisConfig.fatigueMinSessions)
+        let selection = Selection(rows)
         var report = FatigueReport(verdict: .notEnough, n: selection.shots.count, sessions: selection.sessions.count,
                                    available: selection.available, nextLook: selection.nextLook, unfinished: selection.unfinished)
-        guard selection.sessions.count >= TennisConfig.fatigueMinSessions else { return report }
+        guard selection.sessions.count >= TennisConfig.missMinSessions else { return report }
         if let reason = selection.refusal {
             report.verdict = reason
             return report
         }
-        guard let effect = selection.fit()?.interval(Selection.minuteColumn) else { return report }
+        guard let effect = selection.fit()?.interval(Selection.minuteColumn, groups: selection.groups) else { return report }
         report.verdict = verdict(effect)
         report.coefficient = effect.coefficient
         report.ciLow = effect.low
@@ -57,7 +57,7 @@ public enum MissAnalysis {
             drills[drill, default: []] += session.rows
         }
         let ranked = drills.map { name, rows in
-            (name: name, usable: Selection(rows, minSessions: .max).sessions.count, forehands: rows.filter { $0.kind == .forehand }.count)
+            (name: name, usable: Selection(rows).usableSessions, forehands: rows.filter { $0.kind == .forehand }.count)
         }
         // The name only settles a full tie, so that the answer does not depend on dictionary order.
         let best = ranked.max { ($0.usable, $0.forehands, $1.name) < ($1.usable, $1.forehands, $0.name) }
@@ -91,9 +91,15 @@ public enum MissAnalysis {
         let nextLook: Int?
         let withoutPosition: Int
         let unfinished: Int
+        let usableSessions: Int
         private let hasLook: Bool
 
         var running: Int { shots.filter(\.running).count }
+        /// Which session each shot belongs to, as an index into `sessions`.
+        var groups: [Int] {
+            let index = Dictionary(uniqueKeysWithValues: sessions.enumerated().map { ($1, $0) })
+            return shots.map { index[$0.session] ?? 0 }
+        }
 
         /// Sessions in which most usable forehands have a result, in the order the results were entered. A session half
         /// recorded would change the answer with every tap, and it holds the strokes that are easiest to remember.
@@ -115,7 +121,7 @@ public enum MissAnalysis {
         }
 
         /// Before the first milestone everything usable is kept, to be counted.
-        init(_ rows: [ShotRow], minSessions: Int) {
+        init(_ rows: [ShotRow]) {
             let recorded = rows.filter { $0.kind == .forehand && $0.outcome != nil }
             let known = recorded.compactMap { row -> Shot? in
                 guard let miss = row.outcome?.isMiss, let run = row.runMPS, let depth = row.depthM else { return nil }
@@ -137,13 +143,14 @@ public enum MissAnalysis {
             for (index, session) in order.enumerated() {
                 taken += all.filter { $0.session == session }
                 let running = taken.filter(\.running).count
-                guard taken.count >= goal, min(running, taken.count - running) >= TennisConfig.missMinGroup, index + 1 >= minSessions else { continue }
+                guard taken.count >= goal, min(running, taken.count - running) >= TennisConfig.missMinGroup, index + 1 >= TennisConfig.missMinSessions else { continue }
                 look = taken
                 while goal <= taken.count { goal *= 2 }
             }
             shots = look ?? all
             hasLook = look != nil
             available = all.count
+            usableSessions = order.count
             nextLook = goal > all.count ? goal : nil
             sessions = Set(shots.map(\.session)).sorted()
             dropped = withRunning.union(withStanding).count - usable.count

@@ -96,6 +96,9 @@ final class CalibrationModel {
         case .fair, .poor:
             guard let worst = solution.worst else { return "Các điểm chưa khớp nhau." }
             return "Chạm lại điểm lệch nhiều nhất: \(CourtNames.title(worst.name).lowercased())."
+        case .bad:
+            guard let worst = solution.worst else { return "Các điểm chưa khớp nhau." }
+            return "Chưa dùng được. Chạm lại \(CourtNames.title(worst.name).lowercased()) và các điểm quanh nó."
         }
     }
 

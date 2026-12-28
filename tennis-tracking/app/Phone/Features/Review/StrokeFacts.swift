@@ -20,6 +20,7 @@ struct StrokeFact: Identifiable, Equatable, Sendable {
     /// Knowing it beforehand would colour the judgement of a doubtful ball.
     private static func run(_ item: StrokeItem) -> StrokeFact {
         guard item.outcome != nil else { return StrokeFact(value: "?", meaning: "Tốc độ chạy, hiện sau khi ghi") }
+        guard !item.isFar else { return StrokeFact(value: "–", meaning: "Nửa sân xa, không đo được tốc độ chạy") }
         return StrokeFact(value: item.runMPS.map { Format.number($0, digits: 1) + " m/s" } ?? "–", meaning: "Chạy trước cú")
     }
 }

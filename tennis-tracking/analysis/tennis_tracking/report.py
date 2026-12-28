@@ -71,7 +71,7 @@ def _next_look(r: dict) -> str:
 def _without_position(r: dict) -> str:
     clear = r.get("n_recorded", 0) - r.get("n_unsure", 0)
     lost = r.get("without_position", 0)
-    return f" {lost} trên {clear} cú thuận tay rõ kết quả không dùng được vì không thấy người trong hình." if lost else ""
+    return f" {lost} trên {clear} cú thuận tay rõ kết quả không dùng được: không thấy người trong hình, hoặc người ở nửa sân xa." if lost else ""
 
 
 def bq4(r: dict) -> str:
@@ -83,8 +83,8 @@ def _bq4(r: dict) -> str:
     if r["verdict"] == "too_many_unsure":
         return f"Chưa rõ: {r['n_unsure']} trên {r['n_recorded']} cú thuận tay ghi “Không rõ”, quá 10%."
     if r["verdict"] == "not_enough":
-        return (f"Chưa rõ: mới có {size} ở những buổi có cả hai nhóm; mỗi nhóm cần {config.MISS_MIN_GROUP} cú, "
-                f"có cả cú vào lẫn cú hỏng.")
+        return (f"Chưa rõ: mới có {size}, {r['sessions']} buổi có cả hai nhóm; cần {config.MISS_MIN_SESSIONS} buổi, "
+                f"mỗi nhóm {config.MISS_MIN_GROUP} cú, có cả cú vào lẫn cú hỏng.")
     deep = {"more_misses": "đi cùng nhiều cú hỏng hơn", "fewer_misses": "đi cùng ít cú hỏng hơn",
             "no_difference_seen": "chưa thấy ảnh hưởng rõ"}[stats.interval_verdict(r["depth"])]
     tail = f"Tính trên {size}. Đứng sâu {deep} (gợi ý, không phải so sánh chính)."
@@ -95,8 +95,12 @@ def _bq4(r: dict) -> str:
             f"Mới thấy hai điều này đi cùng nhau, chưa biết cái nào gây ra: bóng làm bạn phải chạy thường cũng khó đánh hơn. {tail}")
 
 
+SAME_DRILL = " Chỉ đúng khi mỗi buổi tập một bài từ đầu tới cuối: đổi bài giữa buổi cũng làm tỷ lệ hỏng đổi."
+
+
 def bq5(drill: str | None, r: dict, miss: dict) -> str:
-    return _bq5(drill, r, miss) + _next_look(r)
+    caution = SAME_DRILL if r["verdict"] in ("more_misses", "fewer_misses") else ""
+    return _bq5(drill, r, miss) + caution + _next_look(r)
 
 
 def _bq5(drill: str | None, r: dict, miss: dict) -> str:
@@ -106,7 +110,7 @@ def _bq5(drill: str | None, r: dict, miss: dict) -> str:
     if r["verdict"] == "too_many_unsure":
         return f"Chưa rõ: {miss['n_unsure']} trên {miss['n_recorded']} cú thuận tay ở bài “{drill}” ghi “Không rõ”, quá 10%."
     if r["verdict"] == "not_enough":
-        return f"Chưa rõ: mới có {size}; cần {config.FATIGUE_MIN_SESSIONS} buổi có cả cú đang chạy lẫn đã đứng lại."
+        return f"Chưa rõ: mới có {size}; cần {config.MISS_MIN_SESSIONS} buổi có cả cú đang chạy lẫn đã đứng lại."
     return {"more_misses": "Càng về cuối buổi, bạn hỏng nhiều hơn", "fewer_misses": "Càng về cuối buổi, bạn hỏng ít hơn",
             "no_difference_seen": "Chưa thấy tỷ lệ hỏng đổi theo thời gian trong buổi"}[r["verdict"]] + f". Tính trên {size}."
 

@@ -28,7 +28,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 |---|---|---|
 | `session.json` | iPhone (Watch tự tạo khi mất kết nối) | `schema: 1, session_id, player_id, racket_hand: "right"/"left", watch_wrist: "right"/"left", started_at` (ISO 8601 UTC)`, watch_model, phone_model, drill` |
 | `motion/chunk-00000.tmot` … | Watch | mẫu cảm biến, 100 mẫu/giây, mỗi file 60 giây |
-| `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]` |
+| `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]`; có thể có `clock_offset`: giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên, chép từ `recording.json` |
 | `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p60 có tiếng; giờ từng khung hình |
 | `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m}` |
 | `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
@@ -133,26 +133,39 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 | Loại cú | 1D CNN: ba lớp `Conv1d(k=7, pad=3) → BatchNorm → ReLU → MaxPool(2)`, 6→32→64→64 kênh; trung bình theo thời gian; `Linear(64, 6)`. Đầu vào chia cho độ lớn trung bình bình phương của tập dạy, một số cho ba kênh lực, một số cho ba kênh gyro; phép chia nằm trong model. Khi dạy, mỗi đoạn được xoay theo một hướng ngẫu nhiên trong không gian, để model không phụ thuộc cách đeo. Thứ tự lớp: 5 loại cú rồi `none` | xác suất cao nhất < 0.6, hoặc là vô lê mà < 0.85: `unknown` |
 | Watch đeo tay không cầm vợt | tay ấy không có đỉnh xoay rõ lúc đánh, nên không tìm đỉnh. Model riêng (`StrokeClassifierOtherWrist`, cùng kiến trúc) được hỏi mỗi 0.1 s một cửa sổ; xác suất từng lớp lấy trung bình trượt 5 điểm (ngoài hai đầu và chỗ không có cửa sổ coi là `none`); cực đại của `1 − p(none)` theo luật Tìm cú. Loại là lớp cú cao nhất, độ chắc là phần của nó trong tổng năm lớp cú; dưới 0.6 hoặc là vô lê: `unknown` | bước 0.1 s; ngưỡng 0.5; 0.8 s |
 | Khi chưa có model | mọi đỉnh thành `unknown`, người dùng tự gán | |
-| Tìm vỗ tay | Watch: đỉnh của `‖acc‖`; video: đỉnh của năng lượng tiếng theo khung 5 ms. Ba đỉnh có khoảng cách khớp nhịp ngắn–dài (0.35–0.75 s rồi 0.85–1.6 s) thành một cụm | acc ≥ 2.5 g; tiếng ≥ 8 × trung vị |
-| Khớp giờ | `t_video = a·t_watch + b`. Ghép cụm trước, xem bên dưới. Các cụm trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
-| Khớp bằng chuỗi cú | thử độ lệch mỗi 0.05 s, đếm cặp gần nhau < 0.15 s, lấy đỉnh cao nhất; rồi lấy trung vị độ lệch của các cặp. Mỗi bên cần ≥ 20 cú, và phải có ≥ 20 cặp trùng | |
-| Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện đòi ≥ 8 điểm, trong đó ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét) |
-| Bám người | Kalman vận tốc không đổi (4 trạng thái); chọn khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m; quá 1 s không thấy thì mất dấu | nhiễu đo 0.15 m, gia tốc 3 m/s² |
+| Tìm vỗ tay | Watch: đỉnh của `‖acc‖`; video: lọc bỏ tiếng trầm (gió), rồi lấy đỉnh của năng lượng tiếng theo khung 5 ms. Ba đỉnh có khoảng cách khớp nhịp ngắn–dài (0.35–0.75 s rồi 0.85–1.6 s) thành một cụm | acc ≥ 2.5 g; tiếng ≥ 8 × trung vị; lọc thông cao 1 kHz |
+| Khớp giờ | `t_video = a·t_watch + b`. Vỗ tay phải hợp với chuỗi cú, xem “Chọn giờ” bên dưới. Từ các cụm vỗ tay: trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
+| Khớp bằng chuỗi cú | thử độ lệch mỗi 0.05 s, đếm cặp gần nhau < 0.15 s, lấy đỉnh cao nhất; rồi lấy trung vị độ lệch của các cặp. Mỗi bên cần ≥ 20 cú, và phải có ≥ 20 cặp trùng. **Rõ** khi `nhất − nhì ≥ 1.5·√nhì`; `nhì` là số cặp nhiều nhất ở độ lệch cách chỗ nhất trên 0.5 s | mô phỏng 150 buổi toàn nhiễu: `(nhất − nhì)/√nhì` cao nhất 1.03 |
+| Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện đòi ≥ 8 điểm, ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét), và `rms_m` ≤ 0.7 |
+| Bám người (chỉ app làm) | Kalman vận tốc không đổi (4 trạng thái) cho người chơi và cho từng người khác; ghép mỗi người với khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m (`Δt` tối đa 1 s); quá 1 s không thấy thì mất dấu; người khác được nhớ thêm 3 s | nhiễu đo 0.15 m, gia tốc 3 m/s²; phân vân 0.3 |
 | Làm mượt | cùng Kalman ấy, chạy xuôi rồi ngược (Rauch–Tung–Striebel) | như trên |
-| Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between` |
+| Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between`; ở nửa sân xa (`x > 11.885`): trống |
 | Khung hình cần xem | mức 1: 2 khung/giây suốt buổi; mức 2: 30 khung/giây trong ±0.5 s quanh cú; mức 3: 10 khung/giây trong 1 s khi mất dấu | |
 
 Chi tiết để hai bên ra cùng số:
 
 - Tìm cú: hai đỉnh cao bằng nhau thì giữ đỉnh sau; đỉnh cách nhau đúng 0.8 s thì giữ cả hai.
-- Vỗ tay: đỉnh gần hơn 0.25 s là cùng một cái vỗ; chỉ xét ba đỉnh liền nhau; mỗi đỉnh dùng một lần. Năng lượng tiếng là trung bình bình phương của từng khung 5 ms, giờ lấy ở giữa khung.
+- Vỗ tay: đỉnh gần hơn 0.25 s là cùng một cái vỗ; chỉ xét ba đỉnh liền nhau; mỗi đỉnh dùng một lần. Lọc thông cao: Butterworth bậc hai, 1 kHz, coi mẫu trước mẫu đầu bằng mẫu đầu; tần số lấy mẫu ≤ 2 kHz thì không lọc. Năng lượng tiếng là trung bình bình phương của từng khung 5 ms, giờ lấy ở giữa khung.
 - Ghép cụm vỗ tay: hai cụm chỉ được ghép khi cả hai khoảng cách giữa ba cái vỗ lệch nhau ≤ 0.06 s; độ lệch giờ của một cặp là trung vị của ba hiệu. Hai cặp hợp nhau khi độ lệch của chúng khác nhau ≤ `0.25 + 2e-4 × |Δt|` s, `Δt` là thời gian giữa hai cặp theo Watch: đồng hồ được phép trôi, càng xa càng lệch. Lấy từng cặp làm mốc, gom các cặp hợp với mốc; mỗi cụm chỉ dùng một lần trong nhóm, trùng thì giữ cặp có độ lệch gần mốc nhất. Chọn nhóm nhiều cặp nhất; bằng nhau mà mốc hợp nhau thì chọn nhóm có tổng khác biệt so với mốc nhỏ nhất. Có hai nhóm cùng số cặp nhiều nhất mà mốc không hợp nhau: `failed`, không đoán. Không ghép được cặp nào: `a = 1, b = 0, failed`. Độ trải tính từ cái vỗ đầu của cụm đầu tới cái vỗ đầu của cụm cuối, theo Watch.
 - Cụm để dành là cụm thứ `n / 2` (đếm từ 0) trong các cặp đã ghép, không dùng khi khớp lần cuối; sai số là độ lệch lớn nhất của ba cái vỗ.
 - Khớp bằng chuỗi cú: số cặp bằng nhau thì chọn tổng lệch nhỏ nhất.
+- Chọn giờ, xét lần lượt:
+  - Độ lệch dự kiến là hiệu hai giờ Unix (`clock_offset` và đồng hồ của iPhone lúc Start), cho phép sai 10 s. Thiếu một trong hai thì là hiệu lúc bắt đầu hai bản ghi, cho phép sai 600 s. Cặp vỗ tay ngoài khoảng ấy bị loại; chuỗi cú cũng chỉ tìm trong khoảng ấy.
+  - Không đủ cú để khớp chuỗi: chỉ dùng vỗ tay.
+  - Chuỗi cú rõ: dùng những cặp vỗ tay lệch ≤ 0.25 s so với nó; không có cặp nào như vậy thì lấy độ lệch của chuỗi cú, `unverified`.
+  - Chuỗi cú không rõ (máy bắn bóng, sân bên ồn): nhận vỗ tay khi biết giờ Unix hoặc có ≥ 2 cặp, và số cú trùng ở độ lệch ấy không thua rõ chỗ nhiều nhất (cùng công thức 1.5·√).
+  - Còn lại: ba cặp vỗ tay `ok` ở đúng giờ Unix thì nhận, vì micro có thể không nghe được cú nào; không thì `failed`, người chơi khớp bằng tay.
 - Kalman: tốc độ đầu là 0, độ lệch chuẩn 3 m/s; nhiễu là gia tốc không đổi trong mỗi bước. Đứt quãng trên 1 s thì bắt đầu đường mới, và không có tốc độ ở trong quãng đứt.
 - Mất dấu người:
   - Bộ bám đứng yên ở trạng thái mất dấu tới khi được gọi `reset`.
-  - App quyết định khi nào bám lại (cùng nửa sân, đủ gần, dưới 60 s) hoặc hỏi người dùng.
+  - Trong 20 s, app bám lại khi mọi người từng thấy ở nửa sân ấy đều có trong hình và chỉ một người lạ đủ gần. Hai người lạ đủ gần thì hỏi. Thiếu người thì chờ: người duy nhất trong hình có thể là người kia.
+  - Quá 20 s mà có người cùng nửa sân, hoặc quá 60 s mà có người trên sân: hỏi.
+  - “Từng thấy” là số người nhiều nhất thấy cùng lúc ở nửa sân ấy trong 300 s. Đang bám thì 10 s một lần app tìm trên cả khung hình để biết còn ai.
+- Lẫn người:
+  - Phân vân khi đổi khung giữa hai người mà tổng độ lệch chỉ tăng dưới 0.3; độ lệch của một người là (khoảng cách tới dự đoán / bán kính)².
+  - Đang bám mà phân vân: từ đó vị trí để trống. Khi hai người đã cách nhau ≥ 1.5 m thì hỏi, và bám người đang theo như một phỏng đoán.
+  - Đoạn chờ trả lời mà không có cú nào thì không hỏi.
+  - “Đây không phải tôi” ở một thời điểm: bỏ mọi vị trí từ đó, hỏi lại ở đó, giữ các câu trả lời khác.
   - Chỉ câu hỏi đầu tiên của buổi làm phân tích dừng lại. Các chỗ sau, app bám theo người nó đoán nhưng chưa ghi vào `positions.json`, rồi hỏi gộp một lượt khi xong.
   - Đoán đúng thì đoạn ấy được ghi. Đoán sai thì xem lại video từ chỗ sai. “Không có tôi trong hình” thì bỏ cả đoạn app đã đoán.
   - Không tự bám người duy nhất trong khung: có thể là đối thủ.
@@ -169,18 +182,21 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 
 ### Thống kê
 
-- Bảng cú (`ShotRow`): `event_id, session_id, kind, swing_dps, run_mps` (hoặc trống)`, depth_m` (hoặc trống)`, minute, outcome, recorded_at` (giây Unix). Nhãn của người thắng nhãn của model. `kind` là `none` hoặc đã xoá thì không vào bảng.
+- Bảng cú (`ShotRow`): `event_id, session_id, kind, swing_dps, run_mps` (hoặc trống; luôn trống ở nửa sân xa)`, depth_m` (hoặc trống)`, minute, outcome, recorded_at` (giây Unix). Nhãn của người thắng nhãn của model. `kind` là `none` hoặc đã xoá thì không vào bảng.
 - BQ4: lấy cú thuận tay có kết quả `in`/`net`/`out`, `run_mps` thuộc `standing` hoặc `running`, có `depth_m`. Bỏ phiên chỉ có một trong hai nhóm: ở đó không tách được “do chạy” khỏi “do hôm ấy”. `y = 1` khi hỏng. Yếu tố: `running` 0/1, `depth_m`, `swing_z` và `minute_z` (chuẩn hoá trên tập đang xét), và biến giả cho từng phiên trừ phiên đầu (sắp theo id). Khớp bằng Newton có chia đôi bước, tối đa 50 vòng, dừng khi bước < 1e-9, ridge 1e-6 trên mọi hệ số trừ hệ số chặn; `ℓ` ở dưới gồm cả phần ridge.
 - Lúc tính BQ4, BQ5:
   - Chỉ tính ở các mốc 240, 480, 960… cú dùng được. Xem lại sau từng buổi thì khoảng 20% người chơi sẽ thấy một kết luận sai.
   - Chỉ tính buổi đã có kết quả ở ≥ 80% số cú thuận tay dùng được (`unsure` cũng là kết quả).
   - Xếp buổi theo lúc ghi kết quả (trung vị `recorded_at` của buổi). Xếp theo ngày chơi, hay tính cả buổi đang ghi dở, thì kết luận đổi sau từng lần bấm và mô phỏng cho 9% sai thay vì 2.4%.
-  - Lấy nguyên từng buổi theo thứ tự ấy tới buổi đầu tiên làm tổng đạt mốc và mỗi nhóm có ≥ 30 cú (BQ5: thêm điều kiện ≥ 3 buổi). Buổi sau đó chờ mốc kế.
-- Số đi kèm BQ4, BQ5: `available` là số cú dùng được tới nay, `next_look` là mốc kế (trống khi đã đủ cú mà thiếu nhóm hoặc thiếu buổi), `unfinished` là số cú đang chờ trong các buổi chưa ghi đủ, `without_position` là số cú thuận tay có kết quả rõ mà không thấy vị trí.
-- Khoảng tin cậy của một hệ số: profile likelihood, ở mức 98.2% để bốn mốc cộng lại sai khoảng 5.6%. Hai đầu là chỗ `2·(ℓ_max − ℓ(β cố định)) = 5.574321`, tìm bằng chia đôi trong [−10, 10] tới 1e-9; không cắt trong khoảng ấy thì đầu đó trống (vô hạn). Không dùng Wald: khi một nhóm hỏng 0% hay 100%, khoảng Wald rộng vô lý và che mất khác biệt rõ nhất.
+  - Lấy nguyên từng buổi theo thứ tự ấy tới buổi đầu tiên làm tổng đạt mốc và mỗi nhóm có ≥ 30 cú, và có ≥ 4 buổi. Buổi sau đó chờ mốc kế.
+- Số đi kèm BQ4, BQ5: `available` là số cú dùng được tới nay, `next_look` là mốc kế (trống khi đã đủ cú mà thiếu nhóm hoặc thiếu buổi), `unfinished` là số cú đang chờ trong các buổi chưa ghi đủ, `without_position` là số cú thuận tay có kết quả rõ mà thiếu `run_mps` hoặc `depth_m` (không thấy người, hoặc người ở nửa sân xa).
+- Khoảng tin cậy của một hệ số: profile likelihood, ở mức 97.5% cho một mốc. Hai đầu là chỗ `2·(ℓ_max − ℓ(β cố định)) = max(1, q)·t²`, tìm bằng chia đôi trong [−10, 10] tới 1e-9; không cắt trong khoảng ấy thì đầu đó trống (vô hạn). Không dùng Wald: khi một nhóm hỏng 0% hay 100%, khoảng Wald rộng vô lý và che mất khác biệt rõ nhất.
+  - Thói quen của mỗi buổi một khác, nên số buổi mới nói kết luận chắc tới đâu. `t` là phân vị hai phía 2.5% của Student với `S − 1` bậc tự do, `S` là số buổi.
+  - `q = Σ_s(U_s²/I_s)/(S − 1)`, đo các buổi khác nhau nhiều hơn may rủi bao nhiêu lần. `U_s = Σ x̃(y − p)`, `I_s = Σ p(1 − p)x̃²` trên các cú của buổi `s`; `x̃ = X·v/v_j` với `v` là cột `j` của nghịch đảo ma trận thông tin (gồm ridge).
+  - Mô phỏng bốn mốc, 60 cú dùng được mỗi buổi: báo nhầm tổng cộng 2–5% (BQ4) và 4–7% (BQ5) khi thói quen dao động theo buổi; 2% khi không dao động. Tỷ lệ hỏng tăng 20% lên 40% khi chạy: thấy ra 12% số lần ở 240 cú / 4 buổi, 82% ở 480 / 8, gần như luôn ở 960 / 16.
 - Tỷ lệ hỏng khi chạy, khi đứng: trung bình xác suất dự đoán trên mọi cú của tập, lần lượt đặt `running` = 1 và 0. Chỉ hiện khi kết luận là `more_misses` hoặc `fewer_misses`.
 - Kết luận, xét lần lượt: `too_many_unsure` (cú thuận tay ghi `unsure` > 10% số cú thuận tay đã ghi kết quả); `not_enough` (chưa tới mốc đầu, hoặc hai kết quả hỏng / vào không cùng xuất hiện); `more_misses` (cận dưới có và > 0); `fewer_misses` (cận trên có và < 0); `no_difference_seen`.
-- BQ5: hệ số của `minute_z` trong chính phép khớp của BQ4, trên các phiên cùng một bài tập. Bỏ phiên không ghi `drill`; so tên sau khi cắt khoảng trắng; chọn bài có nhiều phiên dùng được nhất (bằng nhau thì nhiều cú thuận tay hơn). Dưới 3 phiên dùng được: `not_enough`, kể cả khi nhiều cú “Không rõ”. BQ4 của tập ấy không khớp được thì BQ5 nhận nguyên lý do của BQ4 (`too_many_unsure` hoặc `not_enough`).
+- BQ5: hệ số của `minute_z` trong chính phép khớp của BQ4, trên các phiên cùng một bài tập. Bỏ phiên không ghi `drill`; so tên sau khi cắt khoảng trắng; chọn bài có nhiều phiên dùng được nhất (bằng nhau thì nhiều cú thuận tay hơn). Đổi bài giữa buổi thì máy không biết, nên câu kết luận phải nhắc điều ấy. Dưới 4 phiên dùng được: `not_enough`, kể cả khi nhiều cú “Không rõ”. BQ4 của tập ấy không khớp được thì BQ5 nhận nguyên lý do của BQ4 (`too_many_unsure` hoặc `not_enough`).
 - BQ7: gom lượt theo `trial_id`, mỗi `block_id` lấy bản ghi sau cùng; cú của lượt lấy từ bảng cú, gồm cả cú người chơi tự thêm. Một lượt xong khi mọi cú trong lượt đã có kết quả và có ít nhất một cú rõ. Các bản ghi ghi `planned_blocks` khác nhau thì lấy số lớn nhất; không ghi thì không bao giờ kết luận. Chưa xong đủ `planned_blocks` lượt: `not_enough`, chỉ hiện số lượt; xem sớm rồi dừng lúc đẹp sẽ thấy tác dụng không có thật.
 - BQ7, thứ tự lượt trước khi xáo: theo lúc chơi, tức phiên xếp theo `started_at`, trong phiên theo vị trí trong `blocks.json`; lượt đánh lại nằm ở chỗ bản ghi sau cùng.
 - BQ7, phép tính: thống kê là hiệu trung bình tỷ lệ vào sân theo lượt (`new − old`). Xáo nhãn giữa các lượt 10,000 lần, `p = (số lần |hiệu| ≥ |hiệu thật| − 1e-12, cộng 1) / 10,001`. Số ngẫu nhiên: SplitMix64, xáo Fisher–Yates từ cuối về đầu, `j = next() % (i + 1)`. Chưa đủ 13 lượt mỗi cách: `not_enough`, không hiện hiệu số. `p` < 0.05: `works` hoặc `worse`; còn lại `unclear`.
@@ -227,11 +243,14 @@ public enum Classification { static func kind(probabilities: [Double]) -> (kind:
 public enum ClapFinder { static func watch(samples: [MotionSample]) -> [[Double]]
   static func audio(samples: [Float], sampleRate: Double, startTime: Double) -> [[Double]] }
 public enum ClockSync { static func fit(watch: [[Double]], video: [[Double]]) -> SyncRecord
-  static func alignStrokes(watch: [Double], video: [Double], maxShift: Double) -> (offset: Double, matches: Int)? }
+  static func alignStrokes(watch: [Double], video: [Double], maxShift: Double) -> StrokeMatch?   // offset, matches, runnerUp, isClear
+  static func resolve(watchClaps: [[Double]], videoClaps: [[Double]], watchStrokes: [Double], videoHits: [Double],
+                      expected: Double, knowsRealTime: Bool) -> SyncRecord }
 public struct Homography { static func fit(image: [Point2], court: [Point2]) -> Homography?
   func toCourt(_: Point2) -> Point2;  func toImage(_: Point2) -> Point2;  let m: [Double] }
-public enum Court { static let points: [(name: String, position: Point2)];  static let lines: [(Point2, Point2)];  static func depth(x: Double) -> Double }
-public struct PlayerTracker { init();  mutating func update(t: Double, candidates: [Point2]) -> Point2?;  var isLost: Bool;  mutating func reset(to: Point2, t: Double) }
+public enum Court { static let points: [(name: String, position: Point2)];  static let lines: [(Point2, Point2)];  static func depth(x: Double) -> Double;  static func isFar(x: Double) -> Bool }
+public struct PlayerTracker { init();  mutating func reset(to: Point2, t: Double, among: [Point2]);  mutating func update(t: Double, candidates: [Point2]) -> Point2?
+  var isLost: Bool;  var isDoubtful: Bool;  var hasCompany: Bool;  var bystanders: [Point2];  var clearance: Double }
 public enum TrackSmoother { static func smooth(t: [Double], points: [Point2]) -> [Point2]
   static func runSpeed(at: Double, t: [Double], points: [Point2]) -> Double?;  static func movement(_ mps: Double) -> Movement }
 public enum FrameSampler { static func plan(duration: Double, strokes: [Double]) -> [(time: Double, level: Int)] }
@@ -257,7 +276,7 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `peaks.json` | `cases: [{t, dps, expected}]` |
 | `window.json` | `samples` (như trên), `center`, `expected`, `expected_left` (540 số; tay phải, tay trái) |
 | `claps.json` | `watch: {samples: [{t, acc}], expected}`, `audio: {sample_rate, start_time, samples, expected}` |
-| `sync.json` | `cases: [{watch, video, expected: {a, b, status, holdout_error_s}}]`, `strokes: {watch, video, max_shift, expected: {offset, matches}}` |
+| `sync.json` | `cases: [{watch, video, expected: {a, b, status, holdout_error_s}}]`, `strokes: {watch, video, max_shift, expected: {offset, matches, runner_up}}`, `resolve: [{watch_claps, video_claps, watch_strokes, video_hits, expected_offset, knows_real_time, expected: {a, b, status, stroke_offset_s, anchors}}]` (`anchors` là số neo) |
 | `homography.json` | `image, court, expected_m` (chuẩn hoá cho số cuối bằng 1)`, probes: [{image, court}]` |
 | `track.json` | `t, points, smoothed, speeds: [{at, expected}]` |
 | `miss.json` | `cases: [{rows, expected: {verdict, n, available, next_look, without_position, unfinished, coefficient, ci_low, ci_high, running_rate, standing_rate, saved}, fatigue}]`; phải có ca một nhóm hỏng 100%, ca phiên chỉ có một nhóm; số trống khi không khớp hoặc cận vô hạn |

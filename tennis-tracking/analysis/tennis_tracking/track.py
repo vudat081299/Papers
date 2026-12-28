@@ -1,4 +1,4 @@
-"""Constant-velocity Kalman tracking, RTS smoothing and running speed.
+"""Constant-velocity Kalman, RTS smoothing and running speed. Which person is the player is decided in the app only.
 
 Both axes share the same model and noise, so one 2 x 2 covariance serves both and the
 state is a 2 x 2 array: rows position and velocity, columns x and y.
@@ -27,39 +27,6 @@ def _correct(x, p, point):
     gain = p[:, 0] / (p[0, 0] + _R)
     x = x + np.outer(gain, np.asarray(point, float) - x[0])
     return x, p - np.outer(gain, p[0])
-
-
-class PlayerTracker:
-    """Follows one player among the detected boxes. Points are court metres."""
-
-    def __init__(self):
-        self._x = self._p = None
-        self._t = self._seen = None
-        self.is_lost = True
-
-    def reset(self, point, t: float) -> None:
-        self._x, self._p = _start(point)
-        self._t = self._seen = t
-        self.is_lost = False
-
-    def update(self, t: float, candidates) -> tuple[float, float] | None:
-        """The chosen candidate as measured, or None. Once lost it stays lost until `reset`:
-        the only person in view may be the opponent."""
-        if self.is_lost:
-            return None
-        candidates = np.asarray(candidates, float).reshape(-1, 2)
-        f, q = _step(t - self._t)
-        self._x, self._p, self._t = f @ self._x, f @ self._p @ f.T + q, t
-        since = t - self._seen
-        if len(candidates) and since <= config.TRACK_LOST_SECONDS:
-            distance = np.linalg.norm(candidates - self._x[0], axis=1)
-            best = int(np.argmin(distance))
-            if distance[best] <= config.TRACK_GATE_BASE + config.TRACK_GATE_SPEED * since:
-                self._x, self._p = _correct(self._x, self._p, candidates[best])
-                self._seen = t
-                return float(candidates[best][0]), float(candidates[best][1])
-        self.is_lost = since > config.TRACK_LOST_SECONDS
-        return None
 
 
 def _smooth_segment(t: np.ndarray, z: np.ndarray) -> np.ndarray:

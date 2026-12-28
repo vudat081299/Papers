@@ -3,7 +3,7 @@ import TennisCore
 
 /// BQ5. The library picks the drill with the most usable sessions: another drill late in a session would look like tiredness.
 struct FatigueAnswer: Answer, Equatable {
-    static let minSessions = TennisConfig.fatigueMinSessions
+    static let minSessions = TennisConfig.missMinSessions
 
     let question = "Cuối buổi tôi có hỏng nhiều hơn không?"
     let state: AnswerState

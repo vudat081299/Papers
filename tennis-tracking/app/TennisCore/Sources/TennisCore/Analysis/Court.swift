@@ -37,6 +37,9 @@ public enum Court {
                 line(nearService, width / 2, farService, width / 2), line(net, 0, net, width)]
     }()
 
+    /// Beyond the net one pixel is many centimetres, so a player who stands still seems to run.
+    public static func isFar(x: Double) -> Bool { x > net }
+
     /// Distance behind the nearer baseline; negative inside the court.
     public static func depth(x: Double) -> Double { max(-x, x - length) }
 

@@ -56,7 +56,7 @@ struct SignalView: View {
 /// The screen while it is switched off to stay cool: almost nothing, or the alarm.
 @MainActor
 struct DimmedView: View {
-    let state: RecordingState
+    let state: FilmingState
     let onWake: () -> Void
 
     var body: some View {

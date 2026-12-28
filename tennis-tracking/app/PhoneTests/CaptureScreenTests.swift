@@ -129,7 +129,7 @@ final class CaptureScreenTests: XCTestCase {
     }
 
     func testClapsAreAskedForOnlyAtFirst() {
-        var state = RecordingState(watch: .recording)
+        var state = FilmingState(watch: .recording)
         let now = Date()
         XCTAssertFalse(state.asksForClaps(at: now))
         state.watchSince = now

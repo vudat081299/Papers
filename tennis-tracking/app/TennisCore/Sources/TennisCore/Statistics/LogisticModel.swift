@@ -30,16 +30,38 @@ struct LogisticModel {
         }
     }
 
+    /// How far twice the log-likelihood may drop inside the interval of a coefficient. A habit that differs from day to day
+    /// makes every stroke of a session wrong in the same way, so the sessions, not the strokes, say how sure the answer is:
+    /// Student's t over sessions, times how much more they differ than chance alone explains.
+    private func cutoff(_ column: Int, groups: [Int]) -> Double? {
+        guard let row = Cholesky(lower: curvature(at: beta).hessian)?.solve((0..<size).map { $0 == column ? 1 : 0 }) else { return nil }
+        var pull = [Double](repeating: 0, count: (groups.max() ?? 0) + 1)
+        var information = pull
+        for (index, entries) in rows.enumerated() {
+            let p = Self.logistic(entries.reduce(0) { $0 + $1.value * beta[$1.column] })
+            // The part of the column that no other column explains.
+            let own = entries.reduce(0) { $0 + $1.value * row[$1.column] } / row[column]
+            pull[groups[index]] += own * ((isOne[index] ? 1 : 0) - p)
+            information[groups[index]] += p * (1 - p) * own * own
+        }
+        let known = information.indices.filter { information[$0] > 0 }
+        guard known.count > 1 else { return .infinity }
+        let excess = known.reduce(0) { $0 + pull[$1] * pull[$1] / information[$1] } / Double(known.count - 1)
+        let t = StudentT.quantile(twoSided: TennisConfig.missLookAlpha, freedom: known.count - 1)
+        return max(1, excess) * t * t
+    }
+
     /// Profile-likelihood interval at the level of one look: where fixing the coefficient costs more than chance would, with all others refitted.
-    /// An end is `nil` when the search range ends first. `nil` as a whole when a refit breaks down.
-    func interval(_ column: Int) -> Interval? {
+    /// `groups`: the session of each row. An end is `nil` when the search range ends first. `nil` as a whole when a refit breaks down.
+    func interval(_ column: Int, groups: [Int]) -> Interval? {
+        guard let cutoff = cutoff(column, groups: groups) else { return nil }
         let limit = TennisConfig.missBetaLimit
         let center = min(max(beta[column], -limit), limit)
 
         func isOutside(_ value: Double) -> Bool? {
             var start = beta
             start[column] = value
-            return maximise(from: start, holding: column).map { 2 * (top - $0.value) > TennisConfig.missLRCutoff }
+            return maximise(from: start, holding: column).map { 2 * (top - $0.value) > cutoff }
         }
         // Outer `nil`: a refit failed. Inner `nil`: unbounded.
         func end(_ edge: Double) -> Double?? {
@@ -72,27 +94,33 @@ struct LogisticModel {
         return sum - TennisConfig.missRidge / 2 * beta.dropFirst().reduce(0) { $0 + $1 * $1 }
     }
 
+    /// Lower triangle of the negative second derivative of `objective`, and the first derivative.
+    private func curvature(at beta: [Double]) -> (hessian: [[Double]], gradient: [Double]) {
+        var hessian = [[Double]](repeating: [Double](repeating: 0, count: size), count: size)
+        var gradient = [Double](repeating: 0, count: size)
+        for (row, one) in zip(rows, isOne) {
+            let p = Self.logistic(row.reduce(0) { $0 + $1.value * beta[$1.column] })
+            let residual = (one ? 1 : 0) - p
+            let weight = p * (1 - p)
+            // Columns ascend within a row, so this fills the lower triangle only.
+            for (position, a) in row.enumerated() {
+                gradient[a.column] += a.value * residual
+                for b in row[...position] { hessian[a.column][b.column] += weight * a.value * b.value }
+            }
+        }
+        for i in 1..<max(1, size) {
+            hessian[i][i] += TennisConfig.missRidge
+            gradient[i] -= TennisConfig.missRidge * beta[i]
+        }
+        return (hessian, gradient)
+    }
+
     /// Newton's method, halving a step that would make the fit worse.
     private func maximise(from start: [Double], holding fixed: Int?) -> (beta: [Double], value: Double)? {
         var beta = start
         var value = objective(beta)
         for _ in 0..<TennisConfig.missMaxIter {
-            var hessian = [[Double]](repeating: [Double](repeating: 0, count: size), count: size)
-            var gradient = [Double](repeating: 0, count: size)
-            for (row, one) in zip(rows, isOne) {
-                let p = Self.logistic(row.reduce(0) { $0 + $1.value * beta[$1.column] })
-                let residual = (one ? 1 : 0) - p
-                let weight = p * (1 - p)
-                // Columns ascend within a row, so this fills the lower triangle only.
-                for (position, a) in row.enumerated() {
-                    gradient[a.column] += a.value * residual
-                    for b in row[...position] { hessian[a.column][b.column] += weight * a.value * b.value }
-                }
-            }
-            for i in 1..<max(1, size) {
-                hessian[i][i] += TennisConfig.missRidge
-                gradient[i] -= TennisConfig.missRidge * beta[i]
-            }
+            var (hessian, gradient) = curvature(at: beta)
             if let fixed {
                 for i in 0..<size { hessian[max(i, fixed)][min(i, fixed)] = i == fixed ? 1 : 0 }
                 gradient[fixed] = 0

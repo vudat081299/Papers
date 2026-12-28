@@ -27,8 +27,8 @@ extension CaptureModel {
         return state
     }
 
-    func filming() -> RecordingState {
-        var state = RecordingState(watch: watch.verdict)
+    func filming() -> FilmingState {
+        var state = FilmingState(watch: watch.verdict)
         state.stage = phase == .recording ? .filming : phase == .starting ? .starting : .finishing
         state.startedAt = recording?.startedAt
         state.pause = recording?.pause

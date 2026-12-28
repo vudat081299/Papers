@@ -67,7 +67,7 @@ private enum Samples {
                                  places: .init(landed: .init(strokes: 38, depth: 0.7), missed: .init(strokes: 26, depth: 1.9)),
                                  misses: SessionStrokes(id: "s", date: day, count: 9))
     static let firstLook = EarlyLook(tally: [.in: 8, .net: 4, .out: 2, .unsure: 1], misses: SessionStrokes(id: "s", date: day, count: 6))
-    static let open = [OpenQuestionsCard.Question(text: "Cuối buổi tôi có hỏng nhiều hơn không?", need: "Cần 3 buổi cùng một bài đã ghi kết quả. Bài “chéo sân” có 1.")]
+    static let open = [OpenQuestionsCard.Question(text: "Cuối buổi tôi có hỏng nhiều hơn không?", need: "Cần 4 buổi cùng một bài đã ghi kết quả. Bài “chéo sân” có 1.")]
 
     static func miss(_ verdict: MissVerdict) -> MissReport {
         switch verdict {

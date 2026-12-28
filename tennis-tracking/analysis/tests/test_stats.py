@@ -5,6 +5,7 @@ import pytest
 from scipy.optimize import minimize
 from scipy.special import expit
 from scipy.stats import permutation_test
+from scipy.stats import t as student
 
 from tennis_tracking import config, shots, stats
 from tennis_tracking.fixtures import miss_rows
@@ -37,20 +38,40 @@ def _penalised(x, y):
 
 
 def test_logistic_and_interval_equal_direct_optimisation():
-    rows = stats._miss_rows(miss_rows(np.random.default_rng(1), 400, sessions=3, run_effect=1.0))
+    rows = stats._miss_rows(miss_rows(np.random.default_rng(1), 400, sessions=4, run_effect=1.0))
     x, y = stats._design(rows)
     beta, top = stats.logistic(x, y)
     loss, slope = _penalised(x, y)
     direct = minimize(loss, np.zeros(x.shape[1]), jac=slope, method="BFGS", options={"gtol": 1e-9})
     np.testing.assert_allclose(beta, direct.x, atol=1e-5)
     assert top == pytest.approx(-direct.fun)
-    interval = stats.profile_interval(x, y, beta, top, 1)
+    session = np.array([r.session_id for r in rows])
+    cutoff = stats.likelihood_cutoff(x, y, beta, 1, session)
+    interval = stats.profile_interval(x, y, beta, top, 1, session)
     others = np.delete(np.arange(len(beta)), 1)
     for end in ("ci_low", "ci_high"):
         put = lambda b, held=interval[end]: np.insert(b, 1, held)  # noqa: E731
         fit = minimize(lambda b: loss(put(b)), beta[others], jac=lambda b: slope(put(b))[others], method="BFGS", options={"gtol": 1e-9})
-        assert 2 * (top + fit.fun) == pytest.approx(config.MISS_LR_CUTOFF, abs=1e-6)
+        assert 2 * (top + fit.fun) == pytest.approx(cutoff, abs=1e-6)
     assert interval["ci_low"] < beta[1] < interval["ci_high"]
+
+
+def test_sessions_that_disagree_widen_the_interval():
+    """One stroke column and nothing else: the session sums can be written down by hand."""
+    share = {"a": (10, 5), "b": (10, 5), "c": (10, 5), "d": (10, 5)}
+
+    def cutoff(misses):
+        session = np.repeat(list(misses), 20)
+        x = np.stack([np.ones(80), np.tile(np.repeat([1.0, 0.0], 10), 4)], axis=1)
+        y = np.concatenate([np.r_[np.arange(10) < run, np.arange(10) < stand] for run, stand in misses.values()]).astype(float)
+        beta, _ = stats.logistic(x, y)
+        return stats.likelihood_cutoff(x, y, beta, 1, session)
+
+    quantile = student.isf(config.MISS_LOOK_ALPHA / 2, 3) ** 2
+    assert cutoff({k: (7, 5) for k in share}) == pytest.approx(quantile)  # less spread than chance is not rewarded
+    # Overall 5 in 10 for both: each stroke pulls by y - 0.5; the column minus its mean is +-0.5, so I = 20 / 16, U = run - stand over 2.
+    uneven = {"a": (9, 1), "b": (1, 9), "c": (9, 1), "d": (1, 9)}
+    assert cutoff(uneven) == pytest.approx(4 * 4.0**2 / (20 / 16) / 3 * quantile, rel=1e-4)
 
 
 def test_newton_converges_on_hard_data():
@@ -72,7 +93,7 @@ def test_newton_converges_on_hard_data():
 def test_a_group_that_always_or_never_misses_is_seen(outcome, verdict, empty):
     rng = np.random.default_rng(2)
     rows = [row(event_id=str(i), run_mps=3.0 if i < 40 else 0.3, outcome=outcome if i < 40 else str(rng.choice(["in", "out"], p=[0.6, 0.4])),
-                swing_dps=rng.normal(1400, 200), depth_m=rng.normal(0.5, 0.8), minute=rng.uniform(0, 60)) for i in range(300)]
+                swing_dps=rng.normal(1400, 200), depth_m=rng.normal(0.5, 0.8), minute=rng.uniform(0, 60), session_id="abcd"[i % 4]) for i in range(300)]
     r = stats.miss_analysis(rows)
     assert r["verdict"] == verdict and r[empty] is None
     assert r["running_rate"] == pytest.approx(float(outcome == "net"), abs=0.01)
@@ -89,22 +110,37 @@ def test_sessions_with_one_group_only_are_left_out():
     apart = day("a", 150, 0.3, 0.2) + day("b", 150, 3.0, 0.6)
     r = stats.miss_analysis(apart)
     assert r["verdict"] == "not_enough" and r["n"] == 0 and r["coefficient"] is None
-    both = day("c", 200, 0.3, 0.2) + day("c", 100, 3.0, 0.5)
+    both = [r for name in "cdef" for r in day(name, 50, 0.3, 0.2) + day(name, 25, 3.0, 0.5)]
     alone, joined = stats.miss_analysis(both), stats.miss_analysis(both + apart)
     assert joined["n_recorded"] == 600 and joined | {"n_recorded": 300} == alone
 
 
 def test_false_alarms_and_power():
-    """3 000 simulations per case on the web page; fewer here, so the limits are wide."""
+    """One look at four or six sessions; few simulations, so the limits are wide."""
     rng = np.random.default_rng(5)
-    none = [stats.miss_analysis(miss_rows(rng, 330))["verdict"] for _ in range(200)]
-    assert 0.01 <= np.mean([v in ("more_misses", "fewer_misses") for v in none if v != "not_enough"]) <= 0.10
-    effect = [stats.miss_analysis(miss_rows(rng, 330, run_effect=1.0))["verdict"] for _ in range(60)]
+    none = [stats.miss_analysis(miss_rows(rng, 330, sessions=4))["verdict"] for _ in range(200)]
+    assert np.mean([v in ("more_misses", "fewer_misses") for v in none if v != "not_enough"]) <= 0.03
+    effect = [stats.miss_analysis(miss_rows(rng, 700, sessions=8, run_effect=1.0))["verdict"] for _ in range(60)]
     assert np.mean([v == "more_misses" for v in effect if v != "not_enough"]) > 0.7
 
 
+def test_a_habit_that_changes_from_day_to_day_is_no_false_alarm():
+    """The effect of running and of time differs between sessions, and is zero on average."""
+    rng = np.random.default_rng(11)
+    found = []
+    for _ in range(150):
+        rows = [r for s in range(6) for r in miss_rows(rng, 70, run_effect=rng.normal(0, 0.6), prefix=s)]
+        for k, slope in enumerate(rng.normal(0, 0.04, 6)):
+            for r in rows[70 * k : 70 * (k + 1)]:
+                if r.outcome in stats.CLEAR and rng.random() < abs(np.tanh(slope * (r.minute - 9))):
+                    r.outcome = "out" if slope * (r.minute - 9) > 0 else "in"
+        found.append([stats.miss_analysis(rows)["verdict"], stats.fatigue(rows)["verdict"]])
+    alarms = np.isin(found, ("more_misses", "fewer_misses")).mean(axis=0)
+    assert (alarms <= 0.06).all(), alarms
+
+
 def test_rates_only_with_a_conclusion():
-    r = stats.miss_analysis(miss_rows(np.random.default_rng(7), 400))
+    r = stats.miss_analysis(miss_rows(np.random.default_rng(7), 400, sessions=4))
     assert r["verdict"] == "no_difference_seen" and r["coefficient"] is not None
     assert r["running_rate"] is None and r["standing_rate"] is None and r["saved"] is None
 
@@ -113,7 +149,7 @@ def _many(n_run, n_stand, outcome_every=4, **k):
     out = []
     for i in range(n_run + n_stand):
         out.append(row(event_id=str(i), run_mps=3.0 if i < n_run else 0.2, outcome="net" if i % outcome_every == 0 else "in",
-                       swing_dps=1000 + 37 * (i % 11), depth_m=(i % 7) / 5, minute=i % 13, **k))
+                       swing_dps=1000 + 37 * (i % 11), depth_m=(i % 7) / 5, minute=i % 13, session_id="abcd"[i % 4], **k))
     return out
 
 
@@ -140,7 +176,7 @@ def test_rows_left_out_of_the_comparison():
 
 
 def test_saved_is_counted_on_the_running_strokes():
-    rows = miss_rows(np.random.default_rng(3), 500, run_effect=2.0)
+    rows = miss_rows(np.random.default_rng(3), 420, sessions=4, run_effect=2.5)
     r = stats.miss_analysis(rows)
     x, y = stats._design(stats._miss_rows(rows))
     beta, _ = stats.logistic(x, y)
@@ -155,10 +191,10 @@ def test_saved_is_counted_on_the_running_strokes():
 
 def test_fatigue_reason_and_sessions():
     rng = np.random.default_rng(4)
-    assert stats.fatigue(miss_rows(rng, 420, sessions=3))["coefficient"] is not None
-    assert stats.fatigue(miss_rows(rng, 420, sessions=2))["verdict"] == "not_enough"
-    assert stats.fatigue(miss_rows(rng, 420, sessions=3, unsure=0.3))["verdict"] == "too_many_unsure"
-    assert stats.fatigue(miss_rows(rng, 420, sessions=2, unsure=0.3))["verdict"] == "not_enough"
+    assert stats.fatigue(miss_rows(rng, 420, sessions=4))["coefficient"] is not None
+    assert stats.fatigue(miss_rows(rng, 420, sessions=3))["verdict"] == "not_enough"
+    assert stats.fatigue(miss_rows(rng, 420, sessions=4, unsure=0.3))["verdict"] == "too_many_unsure"
+    assert stats.fatigue(miss_rows(rng, 420, sessions=3, unsure=0.3))["verdict"] == "not_enough"
 
 
 def test_fatigue_drill_is_the_one_with_most_usable_sessions():
