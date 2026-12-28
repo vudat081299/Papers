@@ -93,6 +93,7 @@ async function raw(p, page, id) {
   await q.waitForSelector('dialog.k-gallery-sheet[open]');
   let gap = [];
   for (let i = 0; i < 6; i++) {
+    await p.mouse.move(1 + i % 2, 1);                    // tấm trượt lên dưới con trỏ lúc bấm: nhả hiệu ứng rê của hình rồi mới so
     await q.waitForTimeout(400);
     const x = await parts(p), y = (await parts(q)).n;
     gap = [...new Set([...Object.keys(x.n), ...Object.keys(y)])].filter(k => (x.n[k] || 0) !== (y[k] || 0));

@@ -10,6 +10,7 @@
 - UI Kit, `chart`: vẽ được khoảng tin cậy, đặt được `max` cho trục.
 - UI Kit, bộ statistics: component kéo ngưỡng, thấy confusion matrix, precision, recall, ROC cùng đổi. Phải vẽ thay được `lab-sdt` ở `pages/psychology.html` và `viz-threshold` ở `pages/tennis-tracking.html`.
 - Trang nhiều hình (Jazz, Cryptography, Finance) vẽ hết mọi hình lúc mở nên tải nặng: hình ở xa màn thì vẽ khi sắp cuộn tới; `V.hold`, `V.innerW` gom phép đo trước rồi mới ghi.
+- UI Kit, khối `viz` nằm ngay màn đầu làm trang nhảy lúc tải (0.08 ở 1280, tới 0.19 ở 390): `--k-reserve` chưa có tác dụng với hình do JS vẽ.
 
 ## NỢ
 
