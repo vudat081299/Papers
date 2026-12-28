@@ -125,7 +125,7 @@ Vị trí và tốc độ:
 - Nửa sân xa không đo được tốc độ chạy: khung người rung 3 điểm ảnh đã làm người đứng yên bị xếp là đang chạy ở khoảng một phần ba số cú. Cú ở đó không vào câu “hỏng khi đang chạy”.
 - Nới nhiễu đo theo khoảng cách sửa được chuyện ấy trên cảnh dựng, nhưng phải biết khung người thật rung bao nhiêu điểm ảnh rồi mới dùng.
 - Máy bị xê dịch sau khi chạm vạch sân: app không tự biết. Cúi thêm 1 độ thì chỗ đứng gần máy lệch 0.5–0.9 m, vạch cuối phía xa lệch hơn 10 m; phải chạm lại vạch.
-- Chạm vạch: app chặn 9 trên 10 lần chạm nhầm làm chỗ đứng gần máy lệch trên 1 m; phần còn lại phải nhìn vạch xanh có trùng vạch thật không.
+- Chạm vạch: app chặn 9 trên 10 lần chạm nhầm làm chỗ đứng gần máy lệch trên 1 m; phần còn lại phải nhìn vạch vàng có trùng vạch thật không.
 
 Thống kê:
 
