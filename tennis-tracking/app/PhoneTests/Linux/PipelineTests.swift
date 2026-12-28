@@ -247,6 +247,32 @@ final class PipelineTests: XCTestCase {
         model.app.analysis.stop(fixture.id)
     }
 
+    @MainActor
+    func testThePictureDoesNotWaitForThePeopleInIt() async throws {
+        let fixture = try await prepared(answered: false)
+        let start = SessionFixture.videoStart
+        let model = ReviewModel(app: AppModel(repository: fixture.repository, support: SessionFixture.temporary()), sessionID: fixture.id)
+        await model.load()
+        let queue = DispatchQueue(label: "slow")
+        let pick = WearerPick(review: model, url: fixture.repository.videoURL(fixture.id), places: [start + 5]) { _ in
+            await BlockingWork.run(on: queue, for: 60) { goesOn in
+                while goesOn() { usleep(1000) }
+                return nil
+            } ?? [CGRect(x: 1, y: 1, width: 1, height: 1)]
+        }
+        let load = Task { await pick.load() }
+        while pick.stage != .searching { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertNotNil(pick.still)
+        // Pointing works before anybody was found.
+        pick.tap(CGPoint(x: 900, y: 800), slack: 0)
+        XCTAssertEqual(pick.chosen, CGPoint(x: 900, y: 800))
+        // The screen closes: nothing is waited for, and nothing changes any more.
+        load.cancel()
+        await load.value
+        XCTAssertEqual(pick.stage, .searching)
+        XCTAssertEqual(pick.people, [])
+    }
+
     /// A session matched by claps, answered once, with the wearer in the picture all the time unless `people` says otherwise.
     private func prepared(answered: Bool = true) async throws -> SessionFixture {
         let fixture = try SessionFixture()

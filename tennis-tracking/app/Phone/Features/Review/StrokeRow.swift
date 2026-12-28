@@ -8,10 +8,12 @@ struct StrokeRow: View {
     /// Instead of where it was hit.
     var note: String?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var markWidth: CGFloat = 28
 
     var body: some View {
-        HStack(spacing: Space.s) {
-            KindMark(item.kind).frame(width: 28)
+        // Beside the name once the text takes several lines, not halfway down.
+        HStack(alignment: typeSize.isAccessibilitySize ? .firstTextBaseline : .center, spacing: Space.s) {
+            KindMark(item.kind).frame(width: markWidth)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(item.kind.title).font(.headline).foregroundStyle(item.kind == .unknown ? Palette.faint : Palette.ink)
@@ -37,9 +39,12 @@ struct StrokeRow: View {
         if let note {
             Text(note)
         } else if item.kind == .unknown {
-            HStack(spacing: Space.xs) {
-                Text("\(time) ·")
-                Text("Chọn loại").fontWeight(.semibold).foregroundStyle(Palette.accent)
+            let choose = Text("Chọn loại").fontWeight(.semibold).foregroundStyle(Palette.accent)
+            if typeSize.isAccessibilitySize {
+                Text(time)
+                choose
+            } else {
+                HStack(spacing: Space.xs) { Text("\(time) ·"); choose }
             }
         } else {
             Text(item.depth == nil ? time : "\(time) · \(item.zone.title)")

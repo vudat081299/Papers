@@ -11,7 +11,7 @@ extension Gallery {
             screen { StrokeListView(title: "Các cú", model: model, filter: StrokeFilter()) }
         },
         GalleryPage("strokes-list-filtered") { data in
-            let model = await data.review(data.long)
+            let model = try await data.unfinished(data.long)
             screen { StrokeListView(title: "Các cú", model: model, filter: StrokeFilter(kinds: [.forehand], results: [.missing])) }
         },
         GalleryPage("strokes-list-nothing") { data in
@@ -38,11 +38,12 @@ extension Gallery {
     ]
 
     private static let walk: [GalleryPage] = [
-        GalleryPage("walk", seconds: 4) { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .forehands) },
-        GalleryPage("walk-wide", isWide: true, seconds: 4) { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .forehands) },
-        GalleryPage("walk-watch-only", seconds: 4) { data in OutcomeWalkView(model: await data.review(data.long), purpose: .others) },
+        GalleryPage("walk", seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands) },
+        GalleryPage("walk-wide", isWide: true, seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands) },
+        GalleryPage("walk-watch-only", seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.long), purpose: .others) },
+        GalleryPage("walk-nothing-wide", isWide: true) { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .forehands) },
         GalleryPage("walk-done", seconds: 4) { data in
-            let model = await data.review(data.filmed)
+            let model = try await data.unfinished(data.filmed)
             let walk = OutcomeWalk(review: model, purpose: .forehands)
             await walk.open()
             while walk.item != nil { walk.next() }
@@ -68,16 +69,24 @@ extension Gallery {
             match.chosen = match.candidates.first
             return ManualClockView(match: match, url: match.review.videoURL!)
         },
-        GalleryPage("wearer", seconds: 5) { data in
-            let model = await data.review(data.filmed)
-            WearerPickView(model: model, url: model.videoURL!, places: [model.videoStart + 10, model.videoStart + 40])
-        },
-        GalleryPage("wearer-wide", isWide: true, seconds: 5) { data in
-            let model = await data.review(data.filmed)
-            WearerPickView(model: model, url: model.videoURL!, places: [model.videoStart + 10])
+        GalleryPage("wearer", seconds: 3) { data in WearerPickView(pick: pick(await data.review(data.filmed)) { _ in [player] }) },
+        GalleryPage("wearer-wide", isWide: true, seconds: 3) { data in WearerPickView(pick: pick(await data.review(data.filmed)) { _ in [player] }) },
+        GalleryPage("wearer-searching", seconds: 3) { data in
+            WearerPickView(pick: pick(await data.review(data.filmed)) { _ in
+                try? await Task.sleep(for: .seconds(60))
+                return []
+            })
         },
         GalleryPage("merge") { data in MergeView(partners: data.app.sessions!) { _ in } },
     ]
+
+    /// Without Vision, which takes minutes on a simulator.
+    private static func pick(_ model: ReviewModel, find: @escaping @Sendable (VideoStill) async -> [CGRect]) -> WearerPick {
+        WearerPick(review: model, url: model.videoURL!, places: [model.videoStart + 10, model.videoStart + 40], find: find)
+    }
+
+    /// Where the player of the rendered video stands ten seconds in.
+    private static let player = CGRect(x: 1350, y: 620, width: 180, height: 360)
 
     private static let analysis: [GalleryPage] = [
         AnalysisSheet("analysis-going", [.waitingForWatch(received: 3, total: 12), .queued, .running(.detect, 0.6), .running(.locate, 0.42), .paused]),

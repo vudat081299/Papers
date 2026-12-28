@@ -76,6 +76,7 @@ private struct OutcomeButtonStyle: ButtonStyle {
         configuration.label
             .foregroundStyle(isFilled ? outcome.onFill : outcome.ink)
             .padding(.horizontal, Space.s)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(isFilled ? outcome.fill : outcome.ink.opacity(isOnPicture ? 0.2 : 0.12), in: shape)
             .background(isOnPicture ? Palette.surface.opacity(0.8) : .clear, in: shape)

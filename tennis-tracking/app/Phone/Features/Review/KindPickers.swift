@@ -40,11 +40,26 @@ struct KindChips: View {
             ForEach(StrokeKind.playable, id: \.self) { kind in
                 let isOn = kind == selected
                 Chip(isOn: isOn) { onPick(kind) } label: {
-                    KindShape(kind: kind).fill(isOn ? Palette.onAccent : kind.color).frame(width: 12, height: 12)
+                    KindChipMark(kind: kind, isOn: isOn)
                     Text(kind.shortTitle)
                 }
                 .accessibilityLabel(kind.title)
             }
         }
+    }
+}
+
+/// The shape of a kind inside a chip. It grows with the name next to it.
+@MainActor
+struct KindChipMark: View {
+    let kind: StrokeKind
+    let isOn: Bool
+    @ScaledMetric(relativeTo: .subheadline) private var side: CGFloat = 12
+
+    var body: some View {
+        KindShape(kind: kind).fill(isOn ? Palette.onAccent : kind.color)
+            .frame(width: side, height: side)
+            // The chip itself leaves 6 points at every text size.
+            .padding(.trailing, side - 12)
     }
 }

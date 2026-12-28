@@ -15,6 +15,8 @@ struct SpeedCurve: View {
                 if let curve {
                     CurvePicture(curve: curve, size: proxy.size)
                     if let clip { CurveNeedle(clip: clip, curve: curve, size: proxy.size) }
+                    // Last, so the needle passes behind the number.
+                    PeakLabel(curve: curve, size: proxy.size)
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
@@ -59,28 +61,41 @@ private struct CurvePicture: View {
                 let isSubject = curve.subject == nil || stroke.id == curve.subject
                 KindMark(stroke.kind, side: isSubject ? 12 : 9)
                     .opacity(isSubject ? 1 : 0.55)
-                    .position(place(of: stroke))
+                    .position(Self.place(of: stroke, on: curve, in: size))
             }
-            if let peak = curve.peak, let own = curve.strokes.first(where: { $0.id == curve.subject }) { label(peak, beside: place(of: own)) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Đường tốc độ xoay cổ tay" + (curve.peak.map { ", đỉnh \(Format.number($0)) độ mỗi giây" } ?? ""))
     }
 
-    private func place(of stroke: ClipCurve.Stroke) -> CGPoint {
-        let height: CGFloat = (size.height - Self.head) * CGFloat(curve.height(of: stroke))
+    static func place(of stroke: ClipCurve.Stroke, on curve: ClipCurve, in size: CGSize) -> CGPoint {
+        let height: CGFloat = (size.height - head) * CGFloat(curve.height(of: stroke))
         return CGPoint(x: size.width * CGFloat(curve.share(of: stroke.time)), y: max(8, size.height - height - 8))
     }
+}
 
-    private func label(_ peak: Double, beside mark: CGPoint) -> some View {
-        let isLeft = mark.x > size.width * 0.6
-        let room: CGFloat = isLeft ? mark.x - 12 : size.width - mark.x - 12
-        return Text(Format.swing(peak))
-            .font(.caption.weight(.semibold).monospacedDigit())
-            .foregroundStyle(Palette.ink)
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .frame(width: max(0, room), height: 16, alignment: isLeft ? .trailing : .leading)
-            .offset(x: isLeft ? 0 : mark.x + 12, y: mark.y - 8)
+/// The top speed next to the mark of the stroke, on the side with more room.
+@MainActor
+private struct PeakLabel: View {
+    let curve: ClipCurve
+    let size: CGSize
+
+    var body: some View {
+        if let peak = curve.peak, let own = curve.strokes.first(where: { $0.id == curve.subject }) {
+            let mark = CurvePicture.place(of: own, on: curve, in: size)
+            let isLeft = mark.x > size.width * 0.6
+            let room: CGFloat = isLeft ? mark.x - 9 : size.width - mark.x - 9
+            Text(Format.swing(peak))
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, 3)
+                .background(Palette.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .frame(width: max(0, room), height: 16, alignment: isLeft ? .trailing : .leading)
+                .offset(x: isLeft ? 0 : mark.x + 9, y: mark.y - 8)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 }
 

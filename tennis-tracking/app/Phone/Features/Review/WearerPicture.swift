@@ -20,7 +20,7 @@ struct WearerPicture: View {
             .aspectRatio(CGFloat(still.image.width) / CGFloat(still.image.height), contentMode: .fit)
         } else {
             Group {
-                if pick.hasFailed {
+                if pick.stage == .failed {
                     Text("Không đọc được hình ở lúc này. Thử tiến hoặc lùi vài giây.")
                         .font(.subheadline).multilineTextAlignment(.center).foregroundStyle(.white).padding(Space.l)
                 } else {
@@ -59,29 +59,47 @@ struct WearerPicture: View {
 @MainActor
 struct WearerFaces: View {
     let pick: WearerPick
-    let picture: CGImage
     @ScaledMetric private var width: CGFloat = 84
 
     var body: some View {
+        switch pick.stage {
+        case .opening, .searching: searching
+        case .ready: if let still = pick.still, !pick.people.isEmpty { faces(in: still.image) }
+        case .failed: EmptyView()
+        }
+    }
+
+    private func faces(in picture: CGImage) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.m) {
                 ForEach(Array(pick.leftToRight.enumerated()), id: \.offset) { index, box in
                     let foot = WearerPick.foot(box)
-                    Button { pick.choose(foot) } label: { face(index + 1, box, isChosen: pick.chosen == foot) }
+                    Button { pick.choose(foot) } label: { face(index + 1, box, in: picture, isChosen: pick.chosen == foot) }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Người \(index + 1), ở \(side(of: box)) hình")
+                        .accessibilityLabel("Người \(index + 1), ở \(side(of: box, in: picture)) hình")
                         .accessibilityAddTraits(pick.chosen == foot ? .isSelected : [])
                 }
             }
         }
     }
 
-    private func side(of box: CGRect) -> String {
+    /// As high as the faces, so nothing below moves when they come.
+    private var searching: some View {
+        HStack(spacing: Space.m) {
+            RoundedRectangle(cornerRadius: Radius.court, style: .continuous).fill(Palette.sunken)
+                .frame(width: width, height: width * 4 / 3)
+                .overlay { ProgressView() }
+            Text("Đang tìm người trong hình").font(.subheadline).foregroundStyle(Palette.faint)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func side(of box: CGRect, in picture: CGImage) -> String {
         let share = box.midX / CGFloat(picture.width)
         return share < 0.4 ? "bên trái" : share > 0.6 ? "bên phải" : "giữa"
     }
 
-    private func face(_ number: Int, _ box: CGRect, isChosen: Bool) -> some View {
+    private func face(_ number: Int, _ box: CGRect, in picture: CGImage, isChosen: Bool) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radius.court, style: .continuous)
         return Color.black
             .overlay {
