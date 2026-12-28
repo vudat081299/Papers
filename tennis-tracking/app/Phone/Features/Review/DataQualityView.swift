@@ -28,7 +28,7 @@ struct DataQualityView: View {
         Card {
             if quality.concerns.isEmpty {
                 StatusPill(severity: .good, text: "Dữ liệu tốt")
-                Text("Không thiếu mẫu, giờ hai máy khớp. Các con số của buổi này dùng được.").font(.subheadline)
+                Text("Không thấy điều gì đáng lo trong số đo của buổi này.").font(.subheadline)
             } else {
                 StatusPill(severity: .warning, text: "Cần xem \(quality.concerns.count) điều")
                 ForEach(quality.concerns, id: \.self) { Text($0).font(.subheadline) }
