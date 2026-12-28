@@ -201,11 +201,14 @@ public struct MotionManifest: Codable, Equatable, Sendable {
     public var gaps: [MotionGap]
     public var marks: [Double]
     public var chunks: [MotionChunkInfo]
+    /// Unix time minus the sensor clock at the start; missing in recordings of older versions.
+    public var clockOffset: Double?
 
     public init(sessionID: String, sampleRate: Double, sampleCount: Int, firstT: Double, lastT: Double,
-                gaps: [MotionGap], marks: [Double], chunks: [MotionChunkInfo]) {
+                gaps: [MotionGap], marks: [Double], chunks: [MotionChunkInfo], clockOffset: Double? = nil) {
         self.sessionID = sessionID; self.sampleRate = sampleRate; self.sampleCount = sampleCount
         self.firstT = firstT; self.lastT = lastT; self.gaps = gaps; self.marks = marks; self.chunks = chunks
+        self.clockOffset = clockOffset
     }
 
     public var measuredRate: Double? {
@@ -220,7 +223,7 @@ public struct MotionManifest: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case sessionID = "session_id", sampleRate = "sample_rate", sampleCount = "sample_count"
-        case firstT = "first_t", lastT = "last_t", gaps, marks, chunks
+        case firstT = "first_t", lastT = "last_t", gaps, marks, chunks, clockOffset = "clock_offset"
     }
 }
 

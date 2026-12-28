@@ -147,7 +147,7 @@ final class PipelineTests: XCTestCase {
     }
 
     func testFailedSyncKeepsStrokesWithoutVideo() async throws {
-        let fixture = try SessionFixture(claps: false)
+        let fixture = try SessionFixture(claps: false, strokes: SessionFixture.rallies)
         try await fixture.send()
         try await fixture.addVideo(calibrated: false)
         FakeMedia.sounds = .init()
@@ -163,7 +163,7 @@ final class PipelineTests: XCTestCase {
         XCTAssertTrue(blocked.positions.isEmpty)
 
         // The rhythm of the strokes can still save it.
-        for (index, time) in SessionFixture.strokeTimes.enumerated() {
+        for (index, time) in SessionFixture.rallies.enumerated() {
             FakeMedia.sounds.hits.append(SessionFixture.videoStart + 7.3 + time + Double(index % 3) * 0.02)
         }
         state = try await pipeline.run(fixture.id) { _, _ in }

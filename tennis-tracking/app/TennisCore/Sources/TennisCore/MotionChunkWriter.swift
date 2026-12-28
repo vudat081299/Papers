@@ -109,7 +109,7 @@ public final class MotionChunkWriter {
         let manifest = MotionManifest(sessionID: sessionID, sampleRate: sampleRate, sampleCount: sampleCount,
                                       firstT: firstT ?? 0, lastT: lastT ?? 0,
                                       gaps: gaps.filter { sampleCount > 0 && $0.afterSeq < lastSeq },
-                                      marks: marks, chunks: chunks)
+                                      marks: marks, chunks: chunks, clockOffset: Self.clockOffset(beside: folder))
         try TennisJSON.write(manifest, to: Self.manifestFile(in: folder))
         try? FileManager.default.removeItem(at: Self.marksFile(in: folder))
         isFinished = true
@@ -222,7 +222,8 @@ public final class MotionChunkWriter {
             ?? (try? TennisJSON.read(MotionManifest.self, from: manifestFile(in: folder)))?.marks ?? []
         let manifest = MotionManifest(sessionID: sessionID, sampleRate: sampleRate,
                                       sampleCount: chunks.reduce(0) { $0 + $1.count },
-                                      firstT: firstT ?? 0, lastT: last?.t ?? 0, gaps: gaps, marks: marks, chunks: chunks)
+                                      firstT: firstT ?? 0, lastT: last?.t ?? 0, gaps: gaps, marks: marks, chunks: chunks,
+                                      clockOffset: clockOffset(beside: folder))
         try TennisJSON.write(manifest, to: manifestFile(in: folder))
         try? FileManager.default.removeItem(at: marksFile(in: folder))
         return manifest
@@ -248,6 +249,12 @@ public final class MotionChunkWriter {
     }
 
     static func folder(in directory: URL) -> URL { directory.appendingPathComponent("motion", isDirectory: true) }
+    /// The Watch notes its clock in `recording.json` before the first sample.
+    private static func clockOffset(beside folder: URL) -> Double? {
+        let file = folder.deletingLastPathComponent().appendingPathComponent(RecordingState.fileName)
+        return (try? TennisJSON.read(RecordingState.self, from: file))?.clock.offset
+    }
+
     static func manifestFile(in folder: URL) -> URL { folder.appendingPathComponent("manifest.json") }
     private static func marksFile(in folder: URL) -> URL { folder.appendingPathComponent("marks.partial.json") }
 

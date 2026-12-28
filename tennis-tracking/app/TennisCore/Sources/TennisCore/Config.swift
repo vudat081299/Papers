@@ -40,6 +40,8 @@ public enum TennisConfig {
     public static let clapWatchG = 2.5
     public static let clapAudioRatio = 8.0
     public static let clapAudioFrame = 0.005
+    /// Wind is louder than a clap, but only below this.
+    public static let clapHighpassHz = 1000.0
     /// One clap rings for a while; peaks closer than this belong to the same clap.
     public static let clapMinDistance = 0.25
     public static let clapShort: ClosedRange<Double> = 0.35...0.75
@@ -58,6 +60,14 @@ public enum TennisConfig {
     public static let alignStep = 0.05
     public static let alignTolerance = 0.15
     public static let alignMinStrokes = 20
+    /// A peak further away than this is another answer.
+    public static let alignRivalSeconds = 0.5
+    /// The best peak beats every other one by this many square roots of its height.
+    public static let alignClear = 1.5
+    /// Both devices know the real time to about a second.
+    public static let syncWallWindow = 10.0
+    /// Without it, only that the two recordings began around the same time.
+    public static let syncStartWindow = 600.0
 
     // Court
     public static let courtLength = 23.77

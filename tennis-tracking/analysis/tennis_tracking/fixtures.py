@@ -99,17 +99,18 @@ def claps(rng) -> dict:
     x = _pulses(t, hits, [4.2, 3.9, 4.6, 5, 5, 5, 3.1, 3.4, 3.0], 0.025) + _pulses(t, [812.0], [2.3], 0.03)
     acc = np.round(np.c_[0.8 * x, 0.6 * x, np.zeros_like(x)] + rng.normal(0, 0.05, (len(t), 3)), 4)
     acc = acc.astype(np.float32)
-    rate, start = 2000.0, 60.25
-    n = int(rate * 9)
+    rate, start = 4000.0, 60.25
+    n = int(rate * 5)
     at = np.arange(n) / rate
     audio = rng.normal(0, 0.004, n)
-    for c, h in ((1.0, 0.8), (1.55, 0.6), (2.75, 0.7), (4.2, 0.5), (6.0, 0.4), (6.45, 0.9), (7.9, 0.5)):
+    for c, h in ((0.3, 0.5), (1.2, 0.5), (1.75, 0.4), (2.95, 0.6), (4.2, 0.5)):
         after = at - c
         audio += np.where(after >= 0, h * np.exp(-np.clip(after, 0, None) / 0.012), 0) * rng.uniform(-1, 1, n)
+    audio += 0.3 * np.sin(2 * np.pi * 9 * at) * (1 + np.sin(2 * np.pi * 0.7 * at)) / 2  # gusts of wind: loud and low
     audio = np.round(np.clip(audio, -1, 1), 4).astype(np.float32)
     return {
         "note": "Peaks: same rule as strokes, at least 0.25 s apart. Consecutive triples only, each peak used once. "
-                "Audio: mean square of whole 5 ms frames, threshold 8 x median, time = middle of the frame.",
+                "Audio: 1 kHz high-pass, mean square of whole 5 ms frames, threshold 8 x median, time = middle of the frame.",
         "watch": {"samples": [{"t": float(a), "acc": _f32(b)} for a, b in zip(t, acc)], "expected": sync.watch_claps(t, acc)},
         "audio": {"sample_rate": rate, "start_time": start, "samples": _f32(audio),
                   "onsets": sync.audio_onsets(audio, rate, start).tolist(),
@@ -171,7 +172,42 @@ def clocks(rng) -> dict:
         "cases": cases,
         "strokes": {"watch": watch.tolist(), "video": video.tolist(), "max_shift": 10.0,
                     "expected": sync.align_strokes(watch, video, 10.0)},
+        "resolve": _clocks_from_everything(rng),
     }
+
+
+def _clocks_from_everything(rng) -> list[dict]:
+    """Claps against strokes: which of them the clock is taken from."""
+    cases = []
+    rallies = np.round(1000 + np.cumsum(rng.uniform(1.5, 7.0, 60)), 3)
+    even = np.round(1000 + np.arange(60) * 5.0, 3)
+    offset, same = -900.0, [0, 0.5, 1.7]
+
+    def at(*starts):
+        return [[round(s + d, 3) for d in same] for s in starts]
+
+    def heard(strokes):
+        kept = strokes[rng.random(len(strokes)) > 0.2]
+        return np.sort(np.round(np.r_[kept + offset + rng.normal(0, 0.02, len(kept)), rng.uniform(100, 500, 10)], 3))
+
+    def add(name, status, right, watch, video, strokes, hits, expected=offset + 2, knows_real_time=False):
+        r = sync.resolve(watch, video, strokes, hits, expected, knows_real_time)
+        assert r["status"] == status and (status == "failed" or abs(r["b"] + (r["a"] - 1) * 1000 - offset) < 0.1) == right, (name, r)
+        cases.append({"name": name, "watch_claps": watch, "video_claps": video, "watch_strokes": np.asarray(strokes).tolist(),
+                      "video_hits": np.asarray(hits).tolist(), "expected_offset": expected, "knows_real_time": knows_real_time,
+                      "expected": {k: r[k] for k in ("a", "b", "status", "stroke_offset_s")} | {"anchors": len(r["anchors"])}})
+
+    three, moved = at(990, 1130, 1290), at(90, 230, 390)
+    add("claps and strokes agree", "ok", True, three, moved, rallies, heard(rallies))
+    add("one pair of claps that are not the same claps", "unverified", True, at(990), at(230), rallies, heard(rallies))
+    add("no claps", "unverified", True, [], [], rallies, heard(rallies))
+    add("even strokes say nothing alone", "failed", True, [], [], even, even[3:] + offset)
+    add("even strokes with claps that suit them", "unverified", True, at(992, 1132), at(92, 232), even, even[3:] + offset)
+    add("noise only", "failed", True, [], [], rallies, np.sort(np.round(rng.uniform(100, 400, 70), 3)))
+    add("few strokes: claps alone", "ok", True, three, moved, rallies[:10], rallies[:10] + offset)
+    add("few strokes, the clocks rule the claps out", "failed", True, at(990), at(230), rallies[:10], rallies[:10] + offset, knows_real_time=True)
+    add("no hit heard, three claps at the right time of day", "ok", True, three, moved, rallies, np.sort(np.round(rng.uniform(100, 400, 70), 3)), knows_real_time=True)
+    return cases
 
 
 def _camera() -> np.ndarray:

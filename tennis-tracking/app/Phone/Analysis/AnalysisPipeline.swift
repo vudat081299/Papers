@@ -101,7 +101,8 @@ struct AnalysisPipeline: Sendable {
         let sounds = try await AudioTrackReader.sounds(in: repository.videoURL(bundle.info.sessionID), startTime: videoStart, progress: progress)
         try Task.checkCancellation()
         return SyncResolver.resolve(watchClaps: watchClaps, videoClaps: sounds.claps, watchStrokes: strokes, videoHits: sounds.hits,
-                                    watchStart: watchStart, videoStart: videoStart)
+                                    starts: .init(watch: watchStart, video: videoStart, watchClock: bundle.manifest?.clockOffset,
+                                                  videoClock: bundle.work.clock))
     }
 
     /// Finds and names the strokes; how depends on the wrist the Watch was on.

@@ -333,6 +333,21 @@ final class AlgorithmTests: XCTestCase {
         XCTAssertNil(rows[1].depthM)
     }
 
+    func testClapsThroughWind() {
+        let (rate, claps) = (8000.0, [1.0, 1.5, 2.7])
+        let samples = (0..<Int(6 * rate)).map { index -> Float in
+            let t = Double(index) / rate
+            let turn = 2 * Double.pi * t
+            let gust = 0.4 * sin(12 * turn) * sin(0.3 * turn)
+            guard let clap = claps.last(where: { $0 <= t }) else { return Float(gust) }
+            let fading = 0.3 * exp((clap - t) / 0.01)
+            return Float(gust + fading * sin(2500 * turn))
+        }
+        let found = ClapFinder.audio(samples: samples, sampleRate: rate, startTime: 0)
+        XCTAssertEqual(found.count, 1)
+        for (time, expected) in zip(found.first ?? [], claps) { XCTAssertEqual(time, expected, accuracy: 0.01) }
+    }
+
     /// Two people of the same half pass each other: nobody can tell from boxes alone who is who.
     func testCrossingIsDoubtful() {
         var tracker = PlayerTracker()

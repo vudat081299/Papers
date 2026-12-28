@@ -13,6 +13,12 @@ struct SessionFixture {
     static let videoStart = 90_000.0
     static let strokeTimes = stride(from: 10.0, to: 145, by: 5).filter { abs($0 - 70) > 3 }
 
+    /// Strokes with the uneven rhythm of play; the even ones above fit a clock that is five seconds off nearly as well.
+    static let rallies: [Double] = (0..<30).map { (index: Int) -> Double in
+        let wobble = Double(index * index * 37 % 101) * 0.028
+        return 10 + Double(index) * 4.4 + wobble
+    }
+
     let repository: SessionRepository
     let inbox: TransferInbox
     let events = EventLog()
@@ -34,7 +40,7 @@ struct SessionFixture {
     final class Disk: @unchecked Sendable { var freeBytes: Int64? = 10_000_000_000 }
     let disk = Disk()
 
-    init(claps: Bool = true) throws {
+    init(claps: Bool = true, strokes: [Double] = strokeTimes) throws {
         let repository = SessionRepository(sessions: Self.temporary(), work: Self.temporary())
         let (events, disk) = (events, disk)
         self.repository = repository
@@ -44,7 +50,7 @@ struct SessionFixture {
 
         let clapTimes = [3.0, 3.5, 4.7, 70, 70.5, 71.7, 150, 150.5, 151.7]
         let samples = (0..<16_000).map { index -> MotionSample in
-            Self.sample(UInt32(index), at: Double(index) / 100, claps: claps ? clapTimes : [], strokes: Self.strokeTimes)
+            Self.sample(UInt32(index), at: Double(index) / 100, claps: claps ? clapTimes : [], strokes: strokes)
         }
         watchFolder = Self.temporary()
         let writer = try MotionChunkWriter(directory: watchFolder, sessionID: id, sampleRate: 100)

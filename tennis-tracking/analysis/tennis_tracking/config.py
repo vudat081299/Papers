@@ -40,6 +40,7 @@ SCAN_THRESHOLD = 0.5
 CLAP_WATCH_G = 2.5
 CLAP_AUDIO_RATIO = 8.0
 CLAP_AUDIO_FRAME = 0.005
+CLAP_HIGHPASS_HZ = 1000.0  # wind is louder than a clap, but only below this
 CLAP_MIN_DISTANCE = 0.25
 CLAP_SHORT = (0.35, 0.75)
 CLAP_LONG = (0.85, 1.6)
@@ -53,6 +54,10 @@ SYNC_MIN_SPAN = 600.0
 ALIGN_STEP = 0.05
 ALIGN_TOLERANCE = 0.15
 ALIGN_MIN_STROKES = 20
+ALIGN_RIVAL_SECONDS = 0.5  # a peak further away than this is another answer
+ALIGN_CLEAR = 1.5  # the best peak beats every other one by this many square roots of its height
+SYNC_WALL_WINDOW = 10.0  # both devices know the real time to about a second
+SYNC_START_WINDOW = 600.0  # without it, only that the two recordings began around the same time
 
 # Court
 COURT_LENGTH = 23.77

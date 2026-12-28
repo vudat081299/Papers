@@ -2,7 +2,7 @@
 
 import numpy as np
 import pytest
-from scipy.signal import find_peaks
+from scipy.signal import butter, find_peaks, lfilter
 
 from tennis_tracking import config, detect, scan, formats, frames, sync, window
 
@@ -159,6 +159,32 @@ def test_align_strokes():
     r = sync.align_strokes(w, v, 8)
     assert r["offset"] == pytest.approx(4.62, abs=0.01) and r["matches"] >= 45
     assert sync.align_strokes(w[:19], v, 8) is None
+
+
+def test_wind_does_not_drown_the_claps():
+    """Gusts are loud and low, claps are short and bright."""
+    rng, rate = np.random.default_rng(8), 16000
+    at = np.arange(12 * rate) / rate
+    wind = lfilter(*butter(2, 150, fs=rate), rng.normal(0, 1, len(at)))
+    x = 0.02 * wind / wind.std() * np.exp(np.interp(at, np.arange(0, 13, 0.3), rng.normal(0, 0.5, 44)))
+    claps = [5.0, 5.55, 6.75]
+    for c in claps:
+        x += np.where(at >= c, 0.5 * np.exp(-np.clip(at - c, 0, None) / 0.012), 0) * rng.uniform(-1, 1, len(at))
+    found = sync.audio_claps(np.clip(x, -1, 1), rate, 0.0)
+    assert len(found) == 1 and np.abs(np.subtract(found[0], claps)).max() < 0.02
+
+
+def test_claps_are_checked_against_the_strokes():
+    rng = np.random.default_rng(3)
+    strokes = 1000 + np.cumsum(rng.uniform(1.5, 7, 80))
+    hits = strokes + 500 + rng.normal(0, 0.02, 80)
+    claps = _clusters([990, 1200])
+    wrong = sync.resolve(claps, _moved(claps, 1, 620), strokes, hits, 501, False)
+    assert wrong["b"] == pytest.approx(500, abs=0.02) and wrong["status"] == "unverified" and not wrong["anchors"]
+    right = sync.resolve(claps, _moved(claps, 1, 500), strokes, hits, 501, False)
+    assert right["b"] == pytest.approx(500, abs=0.02) and len(right["anchors"]) == 6
+    far = sync.resolve(claps, _moved(claps, 1, 620), [], [], 501, True)
+    assert far["status"] == "failed"
 
 
 def test_frame_plan():
