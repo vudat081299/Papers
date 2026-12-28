@@ -10,8 +10,9 @@ struct CaptureView: View {
     @Environment(\.scenePhase) private var scenePhase
     private let onFinished: (String) -> Void
 
-    init(app: AppModel, onFinished: @escaping (String) -> Void) {
-        _model = State(initialValue: CaptureModel(app: app))
+    /// `trialID`: its next block is chosen from the start.
+    init(app: AppModel, trialID: String? = nil, onFinished: @escaping (String) -> Void) {
+        _model = State(initialValue: CaptureModel(app: app, trialID: trialID))
         self.onFinished = onFinished
     }
 

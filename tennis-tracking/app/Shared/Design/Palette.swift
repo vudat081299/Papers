@@ -1,65 +1,90 @@
 import SwiftUI
 import TennisCore
 
-/// Every colour of both apps: the colours of the web pages (`common/ui/css/tokens/colors.css`), so the phone, the Watch and the dashboard look
-/// like one product. Outdoors (the Watch, the recording screen) is the dark appearance on black; indoors follows the phone.
+/// Every colour of both apps. Indoors the phone is a warm grey page under a dark green top; the Watch and the camera screens are always dark.
 enum Palette {
-    static let background = Color(light: 0xF5F6F3, dark: 0x090B0A)
-    static let surface = Color(light: 0xFFFFFF, dark: 0x101412)
-    /// Tracks of bars, chips that are not chosen.
-    static let sunken = Color(light: 0xECF0ED, dark: 0x212A26)
-    /// The edge of a card.
-    static let line = Color(light: 0xD5DDD7, dark: 0x27312C)
-    /// Between the parts of a card.
-    static let hairline = Color(light: 0xE6EBE7, dark: 0x1F2824)
-    /// The edge of a button that is not filled.
-    static let outline = Color(light: 0xB9C4BD, dark: 0x3F4B45)
-    /// The chosen one of a few segments.
-    static let pill = Color(light: 0xFFFFFF, dark: 0x2A3530)
-    static let ink = Color(light: 0x0B0F0C, dark: 0xEEF2ED)
-    static let faint = Color(light: 0x5A655F, dark: 0x9AA59E)
-    static let accent = Color(light: 0x0B7453, dark: 0x50D9A8)
-    static let onAccent = Color(light: 0xFFFFFF, dark: 0x04261A)
+    static let background = Color(light: 0xE9EEE7, dark: 0x111715)
+    /// A panel of a sheet or a settings screen, a little lighter than the page.
+    static let surface = Color(light: 0xF2F5F0, dark: 0x1A211E)
+    /// Large things to tap and the buttons that are not the main one.
+    static let tile = Color(light: 0xD6DFD5, dark: 0x222B27)
+    /// Tracks of bars, squares of the court without a stroke.
+    static let sunken = Color(light: 0xD3DBD2, dark: 0x2B3530)
+    static let line = Color(light: 0xD0D8CF, dark: 0x2B3530)
+    static let hairline = line
+    static let outline = Color(light: 0xA9BBB0, dark: 0x53645B)
+    /// Parts of a chart that are not the point of it.
+    static let muted = Color(light: 0xA9BBB0, dark: 0x53645B)
+    static let pill = surface
+    static let ink = Color(light: 0x0D1512, dark: 0xF1F5F2)
+    static let faint = Color(light: 0x4F5B55, dark: 0xA9B6AF)
+    /// The main button and what is chosen.
+    static let accent = Color(light: 0x0A382B, dark: 0xF1F5F2, watch: 0x50D9A8)
+    static let onAccent = Color(light: 0xFFFFFF, dark: 0x07150F, watch: 0x04261A)
 
-    static let good = accent
-    static let warning = Color(light: 0x8F5A08, dark: 0xF0C063)
-    static let warningFill = Color(light: 0xF7F0E4, dark: 0x282518)
-    static let danger = Color(light: 0xC03A22, dark: 0xFF9576)
-    static let dangerFill = Color(light: 0xFBEDEA, dark: 0x2B1D18)
-    static let stop = Color(hex: 0xC03A22)
+    static let good = Color(light: 0x146B50, dark: 0x50D9A8)
+    static let warning = Color(light: 0x7D4D05, dark: 0xF0C063)
+    static let warningFill = Color(light: 0xEFE3C8, dark: 0x332B17)
+    static let danger = Color(light: 0xAF3818, dark: 0xFF8A6B, watch: 0xFF9576)
+    static let dangerFill = Color(light: 0xF3DAD1, dark: 0x3A211A)
+    /// A button that ends or deletes something. White text on it can be read.
+    static let stop = Color(hex: 0xBF4322)
     /// Fills the whole recording screen, to be seen from the court.
-    static let alarm = Color(hex: 0xB3261E)
+    static let alarm = Color(hex: 0x8E2415)
     /// Fills the screen when nobody knows whether the other device still records. White text on it can be read.
-    static let doubt = Color(hex: 0x8A4B00)
-    /// The dot of a running recording.
-    static let recording = Color(hex: 0xFF5A47)
+    static let doubt = Color(hex: 0x7A4300)
+    /// The red dot of every button and label about recording.
+    static let recording = Color(hex: 0xFF3B30)
 
-    /// A tennis ball, and what is drawn over a picture from the camera: nothing on a court has this colour.
+    /// A tennis ball, for strokes marked on the Watch, and what is drawn over a picture from the camera: nothing on a court has this colour.
     static let ball = Color(hex: 0xD9F04A)
     static let onBall = Color(hex: 0x10140A)
+}
+
+/// On the dark green top of a page, over the camera and on the Watch: the same in both appearances.
+extension Palette {
+    static let night = Color(hex: 0x0A382B)
+    static let nightGlow = Color(hex: 0x115541)
+    static let nightEdge = Color(hex: 0x051F17)
+    static let onNight = Color.white
+    static let onNightFaint = Color.white.opacity(0.78)
+    /// Round buttons and segments on the dark top.
+    static let nightGlass = Color.white.opacity(0.13)
+    static let nightJade = Color(hex: 0x50D9A8)
+    static let nightCoral = Color(hex: 0xFF8A6B)
+    static let nightAmber = Color(hex: 0xF0C063)
+    static let onNightCoral = Color(hex: 0x2F0C03)
+    /// Text on white or on `nightJade`.
+    static let nightInk = Color(hex: 0x07291F)
+    /// The floating bar at the bottom.
+    static let bar = Color(light: 0x0A2B21, dark: 0x26312C)
+    /// Behind words over a picture.
+    static let scrim = Color(hex: 0x04100C)
 }
 
 /// The colours of drawings and charts.
 extension Palette {
     /// The ground under a drawing, from top to bottom.
-    static let figure = Color(light: 0xFFFFFF, dark: 0x121916)
-    static let figureEnd = Color(light: 0xF1F8F4, dark: 0x0C110F)
-    static let courtFloor = Color(light: 0xF0F4F1, dark: 0x18201C)
-    static let courtLine = Color(light: 0xA3B0A9, dark: 0x55655D)
-    static let net = Color(light: 0x51635A, dark: 0xB5C5BD)
+    static let figure = background
+    static let figureEnd = background
+    static let courtFloor = Color(light: 0xDCE4DB, dark: 0x1C2521)
+    static let courtLine = Color(light: 0x8FA096, dark: 0x5B6B62)
+    static let net = Color(light: 0x3E4F46, dark: 0xB5C5BD)
 
-    static let jadePale = Color(light: 0xE0F4E9, dark: 0x153025)
-    static let jadeSoft = Color(light: 0xA4DFC2, dark: 0x22614A)
-    static let jadeMid = Color(light: 0x4DBD8C, dark: 0x30A078)
-    static let jade = Color(light: 0x10936A, dark: 0x50D9A8)
-    static let coral = Color(light: 0xF08066, dark: 0xFF9576)
-    static let coralSoft = Color(light: 0xF6B0A0, dark: 0x8F5643)
+    static let jadePale = Color(light: 0xCADDD1, dark: 0x1B332A)
+    static let jadeSoft = Color(light: 0x9DC4B0, dark: 0x22614A)
+    static let jadeMid = Color(light: 0x5BA184, dark: 0x30A078)
+    /// Balls in.
+    static let jade = Color(light: 0x17805F, dark: 0x50D9A8)
+    /// Misses.
+    static let coral = Color(light: 0xD4512F, dark: 0xFF8A6B)
+    static let coralSoft = Color(light: 0xF0B7A5, dark: 0x8F5643)
 
     /// Few to many. In both appearances "many" is what stands out from the ground.
     static func density(_ share: Double) -> Color { Color(light: blend(scale.light, share), dark: blend(scale.dark, share)) }
     static let densities = [0, 0.25, 0.5, 0.75, 1].map(density)
 
-    private static let scale: (light: [UInt32], dark: [UInt32]) = ([0xC9EBDA, 0xA4DFC2, 0x4DBD8C, 0x10936A, 0x0A5A44], [0x1B4535, 0x22614A, 0x30A078, 0x50D9A8, 0xBCF7DE])
+    private static let scale: (light: [UInt32], dark: [UInt32]) = ([0xBAD3C5, 0x92BDA9, 0x68A68B, 0x3D9074, 0x17805F], [0x1F3D32, 0x235443, 0x2F7E62, 0x3FAB85, 0x50D9A8])
 
     private static func blend(_ colors: [UInt32], _ share: Double) -> UInt32 {
         let place: Double = min(1, max(0, share)) * Double(colors.count - 1)
@@ -79,19 +104,27 @@ enum Space {
     static let s: CGFloat = 8
     static let m: CGFloat = 12
     static let l: CGFloat = 16
+    /// From the edge of the screen to the words of a main page.
+    static let page: CGFloat = 20
     static let xl: CGFloat = 24
     static let xxl: CGFloat = 32
 }
 
 enum Radius {
-    static let card: CGFloat = 16
-    static let court: CGFloat = 12
-    static let button: CGFloat = 12
+    /// The page under the dark top.
+    static let page: CGFloat = 28
+    static let card: CGFloat = 22
+    static let tile: CGFloat = 24
+    static let court: CGFloat = 14
+    static let picture: CGFloat = 12
+    static let button: CGFloat = 18
     static let bar: CGFloat = 4
 }
 
 enum Touch {
     static let small: CGFloat = 44
+    /// The bar at the bottom of the three main pages.
+    static let bar: CGFloat = 64
     static let button: CGFloat = 52
     /// For a wet hand in the sun.
     static let field: CGFloat = 64
@@ -112,16 +145,16 @@ extension StrokeKind {
 }
 
 extension ShotOutcome {
-    /// For parts of bars, never for text. "Out" is a miss like "net", so it has the same colour, in stripes.
+    /// For parts of bars, never for text. "Net" is a miss like "out", so it has the same colour, in stripes.
     var fill: Color {
         switch self {
-        case .in: return Palette.jadeSoft
-        case .net, .out: return Palette.coralSoft
-        case .unsure: return Color(light: 0xC3CEC8, dark: 0x45534C)
+        case .in: return Palette.jade
+        case .net, .out: return Palette.coral
+        case .unsure: return Palette.muted
         }
     }
 
-    /// Readable as text on a card. Both misses look alike here too; amber is kept for warnings.
+    /// Readable as text on the page. Both misses look alike here too; amber is kept for warnings.
     var ink: Color {
         switch self {
         case .in: return Palette.good
@@ -137,9 +170,9 @@ extension Color {
     }
 
     /// The Watch has no light appearance.
-    init(light: UInt32, dark: UInt32) {
+    init(light: UInt32, dark: UInt32, watch: UInt32? = nil) {
         #if os(watchOS)
-        self.init(hex: dark)
+        self.init(hex: watch ?? dark)
         #else
         self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(hex: dark)) : UIColor(Color(hex: light)) })
         #endif

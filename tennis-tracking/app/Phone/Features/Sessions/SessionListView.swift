@@ -5,7 +5,7 @@ import TennisCore
 struct SessionListView: View {
     @Environment(AppModel.self) private var app
     @Binding var path: [String]
-    let onCapture: () -> Void
+    @Environment(\.mainNavigation) private var navigation
     @State private var model = SessionListModel()
     @State private var showsSettings = false
     @State private var showsExport = false
@@ -23,7 +23,7 @@ struct SessionListView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .screenBackground()
-                .navigationTitle("Buổi chơi")
+                .bandNavigation("Buổi chơi")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Xuất cho máy tính", systemImage: "square.and.arrow.up") { showsExport = true }
@@ -55,16 +55,10 @@ struct SessionListView: View {
 
     @ViewBuilder private var content: some View {
         if let sessions = app.sessions {
-            if sessions.isEmpty { NoSessions(onCapture: onCapture) } else { list(sessions).safeAreaInset(edge: .bottom) { captureBar } }
+            if sessions.isEmpty { NoSessions { navigation.film(nil) } } else { list(sessions).mainBar() }
         } else {
             ProgressView("Đang mở…")
         }
-    }
-
-    private var captureBar: some View {
-        Button(action: onCapture) { Label("Quay buổi mới", systemImage: "video.fill") }
-            .buttonStyle(.primary)
-            .bottomBar()
     }
 
     private func list(_ sessions: [SessionCard]) -> some View {

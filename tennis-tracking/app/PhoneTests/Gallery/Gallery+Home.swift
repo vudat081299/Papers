@@ -6,7 +6,7 @@ extension Gallery {
     static let home: [GalleryPage] = [sessions, summary, intro, settings].flatMap { $0 }
 
     private static let sessions: [GalleryPage] = [
-        GalleryPage("home-sessions", seconds: 4) { data in SessionListView(path: .constant([])) {}.environment(data.app) },
+        GalleryPage("home-sessions", seconds: 4) { data in SessionListView(path: .constant([])).environment(data.app) },
         GalleryPage("home-sessions-none") { _ in NoSessions {}.screenBackground() },
         GalleryPage("home-sessions-states") { data in StatesSheet(card: data.long) },
     ]

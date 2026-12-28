@@ -18,7 +18,8 @@ struct AnswersView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .screenBackground()
-                .navigationTitle("Trả lời")
+                .bandNavigation("Trả lời")
+                .mainBar()
         }
         .sheet(item: $recording, onDismiss: { Task { await model.load() } }) { forehands in
             OutcomeWalkView(walk: model.walk(forehands))

@@ -63,9 +63,10 @@ final class CaptureModel {
     /// Changes when the screen is opened or closed, so that an opening still under way knows that it is out of date.
     @ObservationIgnored private var visit = 0
 
-    init(app: AppModel) {
+    init(app: AppModel, trialID: String? = nil) {
         self.app = app
         blocks = TrialBlocks(repository: app.repository) { [weak app] in await app?.save($0) }
+        blocks.choose(app.trials.first { $0.id == trialID })
     }
 
     var session: AVCaptureSession { engine.session }

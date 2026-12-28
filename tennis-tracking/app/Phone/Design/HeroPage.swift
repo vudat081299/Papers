@@ -1,0 +1,286 @@
+import SwiftUI
+
+/// The three main pages and the pages behind them: one scroll, dark green at the top with the answer or the picture, the page below it. Once the
+/// top has scrolled away, `compact` stands in for it in a strip that keeps the round corners of the page.
+@MainActor
+struct HeroPage<Hero: View, Compact: View, Content: View>: View {
+    private let hero: Hero
+    private let compact: Compact
+    private let content: Content
+    @State private var pageTop = CGFloat.infinity
+    @State private var stripBottom = CGFloat.zero
+
+    init(@ViewBuilder hero: () -> Hero, @ViewBuilder compact: () -> Compact, @ViewBuilder content: () -> Content) {
+        self.hero = hero()
+        self.compact = compact()
+        self.content = content()
+    }
+
+    private var isScrolled: Bool { pageTop <= stripBottom }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                hero
+                    .foregroundStyle(Palette.onNight)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, Radius.page + Space.l)
+                    // Up behind the status bar.
+                    .background { NightGround().padding(.top, -140) }
+                page
+            }
+        }
+        .background(ground)
+        .overlay(alignment: .top) { strip }
+        .onPreferenceChange(PageTop.self) { top in Task { @MainActor in pageTop = top } }
+        .onPreferenceChange(StripBottom.self) { bottom in Task { @MainActor in stripBottom = bottom } }
+    }
+
+    private var page: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .foregroundStyle(Palette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Space.page)
+            .padding(.top, 22)
+            .padding(.bottom, Space.xl)
+            .background(Palette.background, in: UnevenRoundedRectangle(topLeadingRadius: Radius.page, topTrailingRadius: Radius.page, style: .continuous))
+            .background { GeometryReader { proxy in Color.clear.preference(key: PageTop.self, value: proxy.frame(in: .global).minY) } }
+            .padding(.top, -Radius.page)
+    }
+
+    /// Seen only when the page is pulled past one of its ends.
+    private var ground: some View {
+        VStack(spacing: 0) {
+            Palette.nightEdge
+            Palette.background
+        }
+        .ignoresSafeArea()
+    }
+
+    private var strip: some View {
+        VStack(spacing: 0) {
+            compact
+                .foregroundStyle(Palette.onNight)
+                .frame(maxWidth: .infinity)
+                .background { GeometryReader { proxy in Color.clear.preference(key: StripBottom.self, value: proxy.frame(in: .global).maxY) } }
+                .background { Palette.nightEdge.ignoresSafeArea(edges: .top) }
+            InnerCorners().fill(Palette.nightEdge, style: FillStyle(eoFill: true)).frame(height: Radius.page).clipped()
+        }
+        .opacity(isScrolled ? 1 : 0)
+        .animation(.easeOut(duration: 0.15), value: isScrolled)
+        .allowsHitTesting(isScrolled)
+        .accessibilityHidden(!isScrolled)
+    }
+}
+
+extension HeroPage where Compact == NoStrip {
+    /// For a page behind another: its navigation bar already says where the player is.
+    init(@ViewBuilder hero: () -> Hero, @ViewBuilder content: () -> Content) { self.init(hero: hero, compact: { NoStrip() }, content: content) }
+}
+
+struct NoStrip: View {
+    var body: some View { Color.clear.frame(height: 0) }
+}
+
+private struct PageTop: PreferenceKey {
+    static let defaultValue = CGFloat.infinity
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
+}
+
+private struct StripBottom: PreferenceKey {
+    static let defaultValue = CGFloat.zero
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+/// A band and the round top of the page over it. Filled by the even-odd rule, only the two corners are left.
+private struct InnerCorners: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        path.addPath(Path(roundedRect: CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height * 3), cornerRadius: Radius.page, style: .continuous))
+        return path
+    }
+}
+
+struct NightGround: View {
+    var body: some View {
+        GeometryReader { proxy in
+            RadialGradient(stops: [.init(color: Palette.nightGlow, location: 0), .init(color: Palette.night, location: 0.48), .init(color: Palette.nightEdge, location: 1)],
+                           center: UnitPoint(x: 0.5, y: 0.56), startRadius: 0, endRadius: max(proxy.size.width, proxy.size.height * 0.56))
+        }
+    }
+}
+
+extension View {
+    /// The dark ground of the top, as a panel inside a page.
+    func nightPanel(radius: CGFloat = Radius.card) -> some View {
+        background { NightGround().clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous)) }
+    }
+}
+
+/// The question a page answers, small, and the answer, as large as anything on it.
+@MainActor
+struct HeroTitle: View {
+    let question: String
+    let answer: String
+
+    init(_ question: String, _ answer: String) { (self.question, self.answer) = (question, answer) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(question).font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint)
+            Text(answer).font(.largeTitle.bold()).tracking(-0.8)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// What stands in the middle of a ring. It shrinks before it touches the ticks.
+@MainActor
+struct RingNumber: View {
+    let value: String
+    let caption: String
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 76
+
+    init(_ value: String, _ caption: String) { (self.value, self.caption) = (value, caption) }
+
+    var body: some View {
+        VStack(spacing: Space.xs) {
+            Text(value).font(.system(size: size, weight: .bold)).monospacedDigit().tracking(-3).contentTransition(.numericText())
+                .lineLimit(1).minimumScaleFactor(0.4)
+            Text(caption).font(.headline.weight(.medium)).foregroundStyle(Palette.onNightFaint).multilineTextAlignment(.center)
+                .lineLimit(2).minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(Palette.onNight)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A coloured dot and what it stands for, in a row under a drawing.
+@MainActor
+struct LegendRow: View {
+    struct Entry: Identifiable {
+        let color: Color
+        let text: String
+        var id: String { text }
+        init(_ color: Color, _ text: String) { (self.color, self.text) = (color, text) }
+    }
+    let entries: [Entry]
+
+    init(_ entries: [Entry]) { self.entries = entries }
+
+    var body: some View {
+        ChipFlow(spacing: Space.l) {
+            ForEach(entries) { entry in
+                HStack(spacing: 6) {
+                    Circle().fill(entry.color).frame(width: 9, height: 9).accessibilityHidden(true)
+                    Text(entry.text)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .font(.subheadline.weight(.medium))
+    }
+}
+
+// MARK: Parts of the page below
+
+/// A part of a main page: a heading, a remark, its content, and a thin line above it unless it is the first.
+@MainActor
+struct PagePart<Content: View, Trailing: View>: View {
+    let title: String?
+    let remark: String?
+    let isFirst: Bool
+    let content: Content
+    let trailing: Trailing
+
+    init(_ title: String? = nil, remark: String? = nil, isFirst: Bool = false, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing) {
+        self.title = title
+        self.remark = remark
+        self.isFirst = isFirst
+        self.content = content()
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            if !isFirst { Hairline().padding(.vertical, Space.xs) }
+            if title != nil || remark != nil {
+                VStack(alignment: .leading, spacing: 2) {
+                    if let title { SideBySide { Text(title).font(.headline).accessibilityAddTraits(.isHeader) } trailing: { trailing } }
+                    if let remark { Text(remark).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
+                }
+            }
+            content
+        }
+        .padding(.bottom, Space.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension PagePart where Trailing == EmptyView {
+    init(_ title: String? = nil, remark: String? = nil, isFirst: Bool = false, @ViewBuilder content: () -> Content) {
+        self.init(title, remark: remark, isFirst: isFirst, content: content, trailing: { EmptyView() })
+    }
+}
+
+/// Something left to do, how far it is, and the button that goes on with it.
+@MainActor
+struct TaskRow: View {
+    let title: String
+    let share: Double
+    let remark: String
+    let button: String
+    let action: () -> Void
+
+    var body: some View {
+        SideBySide(alignment: .center) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title).font(.headline).fixedSize(horizontal: false, vertical: true)
+                ShareBar(share: share, color: Palette.jade, height: 8)
+                Text(remark).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            }
+            .frame(minWidth: 190)
+            .padding(.trailing, Space.xs)
+        } trailing: {
+            Button(button, action: action).buttonStyle(.compact)
+        }
+    }
+}
+
+// MARK: Navigation
+
+private struct NightNavigation: ViewModifier {
+    let title: String
+
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title).font(.headline).foregroundStyle(Palette.onNight).lineLimit(1).accessibilityAddTraits(.isHeader)
+                }
+            }
+            .tint(Palette.onNight)
+    }
+}
+
+extension View {
+    /// The navigation bar of a page with a dark top: white words straight on it. Set `.tint(Palette.accent)` again on the page itself.
+    func nightNavigation(_ title: String) -> some View { modifier(NightNavigation(title: title)) }
+
+    /// The navigation bar of a page without one: a dark band, so that the clock of the phone can be read on every page.
+    func bandNavigation(_ title: String) -> some View {
+        navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Palette.night, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+}

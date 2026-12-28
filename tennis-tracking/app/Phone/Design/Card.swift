@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// White, with an edge and a title above a thin line, like the panels of the dashboard. `content` is made of parts, each with its own
+/// A panel a little lighter than the page, for sheets and settings. The main pages put their parts straight on the page, see `PagePart`. `content` is made of parts, each with its own
 /// padding: `CardPart` for words, `FigurePart` for a drawing, `StatPart` for numbers.
 @MainActor
 struct CardFrame<Content: View, Trailing: View>: View {
@@ -27,9 +27,9 @@ struct CardFrame<Content: View, Trailing: View>: View {
         .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface)
+        // Hides the line on top of the first part when there is no title.
+        .overlay(alignment: .top) { if title == nil { Palette.surface.frame(height: 1) } }
         .clipShape(shape)
-        // Above the content: it hides the line on top of the first part when there is no title.
-        .overlay { shape.strokeBorder(Palette.line, lineWidth: 1) }
     }
 }
 
@@ -74,7 +74,7 @@ struct CardPart<Content: View>: View {
     }
 }
 
-/// A drawing from edge to edge, on the pale ground of every drawing.
+/// A drawing from edge to edge.
 @MainActor
 struct FigurePart<Content: View>: View {
     @ViewBuilder let content: Content
@@ -141,8 +141,8 @@ extension View {
     /// The background of every indoor screen.
     func screenBackground() -> some View { background(Palette.background.ignoresSafeArea()) }
 
-    /// Our surface with its edge, for what is no card with a title.
-    func cardSurface(radius: CGFloat = Radius.button, edge: Color = Palette.line, width: CGFloat = 1) -> some View {
+    /// The surface of a card, for what has no title; an edge only for what is chosen.
+    func cardSurface(radius: CGFloat = Radius.button, edge: Color = .clear, width: CGFloat = 1) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return background(Palette.surface, in: shape).overlay { shape.strokeBorder(edge, lineWidth: width) }
     }
@@ -183,7 +183,6 @@ struct CardRowBackground: View {
         Color.clear
             .overlay {
                 shape.fill(fill)
-                    .overlay { shape.strokeBorder(Palette.line, lineWidth: 1) }
                     .padding(.top, isFirst ? 0 : -Radius.card * 2)
                     .padding(.bottom, isLast ? 0 : -Radius.card * 2)
             }

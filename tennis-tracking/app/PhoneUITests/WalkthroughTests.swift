@@ -93,7 +93,7 @@ final class WalkthroughTests: XCTestCase {
 
     func test3AnswersTrialsSettings() throws {
         try open()
-        tap(app.tabBars.buttons["Trả lời"], "the answers", then: 8)
+        tap(app.buttons["Trả lời"], "the answers", then: 8)
         shoot("20-answers")
         for part in 1...3 {
             app.swipeUp()
@@ -105,7 +105,7 @@ final class WalkthroughTests: XCTestCase {
             shoot("23-new-trial")
             tap(app.navigationBars.buttons.firstMatch, "the way out of the trial")
         }
-        tap(app.tabBars.buttons["Buổi chơi"], "the sessions")
+        tap(app.buttons["Buổi chơi"], "the sessions")
         tap(app.buttons["Cài đặt"], "the settings")
         shoot("24-settings")
         XCTAssertEqual(app.state, .runningForeground)

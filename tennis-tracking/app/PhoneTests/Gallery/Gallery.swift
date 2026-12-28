@@ -63,7 +63,9 @@ enum Gallery {
     static let pages: [GalleryPage] = parts + home + capture + answers + strokes
 
     static let parts = [
-        GalleryPage("design") { _ in DesignSheet() }
+        GalleryPage("design") { _ in DesignSheet() },
+        GalleryPage("design-top") { _ in NavigationStack { TopSheet() } },
+        GalleryPage("design-scrolled") { _ in TopSheet(startsBelow: true) }
     ]
 }
 
@@ -100,12 +102,73 @@ private struct DesignSheet: View {
                 Notice(.warning, title: "Chưa kiểm được giờ", text: "Mở ba cú để xem có đúng lúc không.")
                 Button("Quay buổi mới") {}.buttonStyle(.primary)
                 Button("Thử cách này") {}.buttonStyle(.secondary)
-                Button("Start") {}.buttonStyle(.field)
-                Button("Stop") {}.buttonStyle(.stop)
+                VStack(spacing: Space.m) {
+                    Button {} label: { HStack { RecordMark(); Text("Start") } }.buttonStyle(.field)
+                    Button {} label: { HStack { RecordMark(isStop: true); Text("Stop") } }.buttonStyle(.stop)
+                    Button("Đặt máy và quay") {}.buttonStyle(.onNight)
+                }
+                .padding(Space.l).nightPanel()
+                Button("Xoá buổi này") {}.buttonStyle(.delete)
                 Button("Chưa bấm được") {}.buttonStyle(.primary).disabled(true)
             }
             .padding(Space.l)
         }
         .screenBackground()
+    }
+}
+
+/// The frame of the main pages, with every ring and chart.
+private struct TopSheet: View {
+    /// Shows the page scrolled, with the strip in place of the top.
+    var startsBelow = false
+
+    static let series = MinuteSeries(minutes: 48, strokes: (0..<214).map { index in
+        (minute: Double(index * 37 % 480) / 10 * (index % 5 == 0 ? 0.6 : 1), isMiss: index % 6 == 0)
+    }, marks: [9.5, 30.5, 43.5])
+    private let speeds = (0..<118).map { 1540 + 260 * sin(Double($0) * 1.7) * cos(Double($0) * 0.31) }
+
+    var body: some View {
+        ScrollViewReader { reader in
+            HeroPage {
+                VStack(spacing: Space.l) {
+                    HeroTitle("Tôi hỏng cú thuận tay khi nào?", "Nhiều hơn khi đang chạy")
+                    ZStack {
+                        SessionRing(series: Self.series)
+                        RingNumber("214", "cú trong 48 phút").frame(width: 170)
+                    }
+                    .frame(width: 307, height: 307)
+                    LegendRow([.init(Palette.nightJade, "mỗi vạch 1 phút"), .init(Palette.nightCoral, "38 hỏng"), .init(Palette.ball, "3 đánh dấu")])
+                }
+                .padding(.horizontal, Space.page)
+            } compact: {
+                HStack {
+                    SessionRing(series: Self.series, showsRest: false).frame(width: 52, height: 52)
+                    Text("Thứ Hai, 12 tháng 1").font(.headline)
+                    Spacer()
+                }
+                .padding(.horizontal, Space.page)
+            } content: {
+                PagePart(isFirst: true) { TaskRow(title: "Buổi 10/1 còn 21 cú chưa chấm", share: 0.82, remark: "Chừng 2 phút, mỗi cú một chạm", button: "Chấm") {} }
+                PagePart("Thuận tay vào sân", remark: "Chưa thấy khác thường so với 10 buổi cùng bài") {
+                    BandChart(values: [66, 71, 64, 70, 68, 62, 72, 67, 74, 69, 68], band: 53...80, label: { Format.number($0) + "%" })
+                } trailing: { Text("68%").font(.title2.bold()) }
+                PagePart("Vung nhanh cỡ nào") { Histogram(speeds, quartiles: 1430...1650).map { HistogramChart(histogram: $0, label: { Format.number($0) }) } }
+                PagePart("Đứng ở đâu") {
+                    SquaresChart(squares: (0..<40).map { .init(ahead: $0 % 7 - 3, across: 2 + $0 % 8, count: $0 % 9) }).frame(width: 200)
+                }
+                PagePart("Các vòng khác") {
+                    HStack {
+                        GoalRing(share: 0.3)
+                        SegmentRing(segments: (0..<10).map { .init(color: $0 < 7 ? Palette.nightJade : .white.opacity(0.2)) })
+                        SegmentRing(segments: (0..<26).map { .init(color: ($0 * 7 % 3 == 0 ? Palette.nightJade : .white).opacity($0 > 16 ? 0.32 : 1), isCurrent: $0 == 16) })
+                    }
+                    .padding(Space.m).nightPanel()
+                }
+                .id("end")
+            }
+            .mainBar()
+            .onAppear { if startsBelow { reader.scrollTo("end", anchor: .bottom) } }
+        }
+        .toolbar(.hidden, for: .navigationBar)
     }
 }

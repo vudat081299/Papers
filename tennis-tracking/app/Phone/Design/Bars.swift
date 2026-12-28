@@ -15,7 +15,7 @@ struct Swatch: Equatable {
     /// `nil`: not recorded.
     init(_ outcome: ShotOutcome?) {
         switch outcome {
-        case .out: self.init(ShotOutcome.out.fill, .stripes)
+        case .net: self.init(ShotOutcome.net.fill, .stripes)
         case .some(let outcome): self.init(outcome.fill)
         case nil: self.init(Palette.outline, .empty)
         }
@@ -37,7 +37,7 @@ struct SwatchBox: View {
         switch swatch.pattern {
         case .plain: shape.fill(swatch.color)
         case .stripes:
-            Stripes().stroke(swatch.color, lineWidth: 3).background(swatch.color.opacity(0.28)).clipShape(shape)
+            Stripes().stroke(swatch.color, lineWidth: 3).background(Palette.coralSoft).clipShape(shape)
         case .empty: shape.strokeBorder(swatch.color, lineWidth: 1)
         }
     }

@@ -111,7 +111,7 @@ struct BigNumber: View {
 struct Chip<Label: View>: View {
     let isOn: Bool
     /// The background when not chosen; on a card it has to differ from the card.
-    var rest: Color = Palette.surface
+    var rest: Color = Palette.tile
     let action: () -> Void
     @ViewBuilder let label: Label
 
@@ -125,7 +125,6 @@ struct Chip<Label: View>: View {
                 .padding(.vertical, 6)
                 .frame(minHeight: 36)
                 .background(isOn ? Palette.accent : rest, in: Capsule())
-                .overlay { Capsule().strokeBorder(isOn ? .clear : Palette.outline, lineWidth: 1) }
                 .frame(minHeight: Touch.small)
                 .contentShape(Rectangle())
         }
@@ -142,7 +141,7 @@ struct Tag: View {
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Text(text).font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+        Text(text).font(.caption.weight(.semibold)).foregroundStyle(Palette.good)
             .padding(.horizontal, 10).padding(.vertical, Space.xs)
             .background(Palette.jadePale, in: Capsule())
             .fixedSize()

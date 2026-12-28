@@ -36,7 +36,6 @@ struct Choice<Value: Hashable>: View {
                         .padding(.horizontal, Space.m)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background(isOn ? Palette.pill : .clear, in: shape)
-                        .overlay { shape.strokeBorder(isOn ? Palette.line : .clear, lineWidth: 1) }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -92,7 +91,7 @@ struct CountStepper: View {
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(range.contains(next) ? Palette.ink : Palette.outline)
                 .frame(width: Touch.small, height: 36)
-                .cardSurface(edge: Palette.outline)
+                .background(Palette.tile, in: Capsule())
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
