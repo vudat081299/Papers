@@ -153,7 +153,8 @@
     "restored": "Khôi phục xong: thêm {n} ghi chú",
     "restoredSkipped": " · bỏ qua {n} dòng đã có",
     "restoredLevels": " · nạp lại mức của {n} bài",
-    "downloaded": "Đã tải \"{file}\" về máy. Giờ chạy: node tools/learn.mjs --sync"
+    "downloaded": "Đã tải \"{file}\" về máy. Giờ chạy: node tools/learn.mjs --sync",
+    "saved": "Đã ghi"
   },
   "search": {
     "loading": "Đang nạp nội dung các bài…",
@@ -161,5 +162,10 @@
     "noneHint": "Thử một từ ngắn hơn, hoặc gõ đúng thông báo lỗi bạn đang thấy (“loss nan”, “ValueError shape”, “MemoryError”). Bài <b>Tra ngược</b> ở chặng 0 ánh xạ triệu chứng sang bước và công cụ.",
     "count": "{n} bài khớp",
     "top": " · 15 bài liên quan nhất"
+  },
+  "see": {
+    "see": "Điều cần thấy:",
+    "wrong": "Hiểu nhầm hay gặp:",
+    "code": "Trong code:"
   }
 }

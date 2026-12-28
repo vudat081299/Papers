@@ -104,8 +104,8 @@ Cổng nhắc:
 
 - Mở một server riêng trả bản trang đã tiêm script, chạy Chrome headless, thử mọi trạng thái điều khiển của mọi mount
   hình: mỗi lựa chọn phân đoạn × min, giữa, max của mỗi thanh trượt.
-- Bài không tải được thì báo lỗi. Với mỗi hình kiểm năm thứ: mount có render; hai nhãn đè nhau; nhãn tràn ngoài `viewBox`; `.ds-viz__alt` có chữ; nhãn
-  dài hơn `<rect>` chứa nó (`chu-tran-hop`, khoảng hở < 0,5 đơn vị `viewBox`).
+- Bài không tải được thì báo lỗi. Với mỗi hình kiểm sáu thứ: mount có render; hai nhãn đè nhau; nhãn tràn ngoài `viewBox`; `.ds-viz__alt` có chữ; nhãn
+  dài hơn `<rect>` chứa nó (`chu-tran-hop`, khoảng hở < 0,5 đơn vị `viewBox`); chữ in ra `undefined` hoặc `{khoá}` chưa điền.
 - `chu-tran-hop` chỉ soi `<rect>`: nhãn đặt lên đúng thứ nó gọi tên (`"0"` trên đường 0) là direct
   labelling, không phải lỗi.
 - Khi sửa nó:

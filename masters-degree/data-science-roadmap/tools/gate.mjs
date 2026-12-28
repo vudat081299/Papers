@@ -146,7 +146,7 @@ function buildToc() {
 
   L.push('---');
   L.push('');
-  L.push('## Nhánh phụ — popup toán (`data-mathdef`)');
+  L.push('## Nhánh phụ — popup toán (`data-math`)');
   L.push('');
   L.push('| khoá | tiêu đề | bài nào mở |');
   L.push('|---|---|---|');

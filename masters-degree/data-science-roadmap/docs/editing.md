@@ -38,7 +38,7 @@ ui.json        "home": { "title": "…", "hours": "{h} giờ" }                 
 - Câu chữ trọn vẹn nằm trong JSON; code tính, định dạng con số rồi đưa vào chỗ `{khoá}` bằng `fill`. Câu có hai nhánh thì mỗi nhánh một khoá.
 - Khoá: tiếng Anh, nói nó là gì. Thẻ trong câu (`<b>`, `<code>`) ở JSON, khung (`<div>`, `<svg>`) ở code.
 - Khoảng trắng ở đầu, cuối một chuỗi là cố ý.
-- `G-DATA` chặn khi code và JSON lệch khoá; khoá chọn lúc chạy (`t.modes[k]`) thì nó chỉ thấy bậc một.
+- `G-DATA` chặn khi code và JSON lệch khoá; khoá sâu hơn bậc một, hoặc `{khoá}` không được điền, thì `tools/viz-check.mjs` bắt.
 
 ## Đổi cái này thì phải đổi cái kia
 

@@ -10,7 +10,7 @@
  * đây là phép kiểm phụ thuộc môi trường, không phải cổng chặn commit.
  *
  * Nó KHÔNG kiểm "hình có dạy được không" — thứ đó cần người đọc thật (DS-035). Nó kiểm
- * năm thứ máy thấy được, ở MỌI trạng thái điều khiển:
+ * sáu thứ máy thấy được, ở MỌI trạng thái điều khiển:
  *   1. mount có render ra svg không (mount rỗng = hình biến mất, im lặng)
  *   2. hai nhãn <text> có đè nhau không
  *   3. nhãn có tràn ra ngoài viewBox không
@@ -22,6 +22,7 @@
  *      train, "trung vị" trên đường trung vị, ★ chính là cái mốc. Đó là direct labelling,
  *      một kỹ thuật ĐÚNG, nên bắt cả chúng thì cổng thành tiếng ồn. Thu về <rect>: 0 chỗ
  *      ở trạng thái ổn định, mà vẫn bắt được lớp lỗi thật. Xem docs/gates.md.
+ *   6. chữ có in ra `undefined` hay `{khoá}` chưa điền không
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, extname, relative } from 'node:path';
@@ -143,6 +144,9 @@ const AUDIT = `
   };
   const bad = [];
   const auditOne = (viz, name, state) => {
+    /* Khoá thiếu ở figures.json, hoặc {khoá} không được điền. */
+    const hole = /undefined|\\{\\w+\\}/.exec(viz.textContent);
+    if (hole) bad.push({ viz: name, state, kind: 'thieu-loi', a: hole[0] });
     const svgs = [...viz.querySelectorAll('svg')];
     /* KHÔNG đòi mọi hình phải là SVG. Đo 2026-08-20: 7 trong 50 mount dựng bằng HTML
        (families, leak, onehot, rollwin, thresh, shap, attn) — bản đầu của phép kiểm này
@@ -277,6 +281,7 @@ for (const v of [...g.values()].sort((a, b) => b.n - a.n)) {
   const what = v.kind === 'chong' ? `"${v.a}" đè "${v.b}"`
     : v.kind === 'vuot-khung' ? `"${v.a}" tràn ra ngoài viewBox`
     : v.kind === 'chu-tran-hop' ? `"${v.a}" tràn hộp: viền một <rect> cách hộp chữ ${String(v.box[0]).replace('.', ',')} đơn vị (nhãn dài hơn hộp chứa nó?)`
+    : v.kind === 'thieu-loi' ? `in ra "${v.a}": thiếu khoá ở data/figures.json, hoặc {khoá} không được điền`
     : v.kind === 'bai-khong-tai' ? 'bài không tải được từ data/lessons/'
     : v.kind === 'mount-rong' ? 'mount không render svg nào'
     : v.kind === 'svg-rong' ? 'svg rỗng' : 'ds-viz__alt trống';
