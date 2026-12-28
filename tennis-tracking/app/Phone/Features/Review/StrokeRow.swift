@@ -1,50 +1,72 @@
 import SwiftUI
 import TennisCore
 
+/// One stroke in a list. The swing speed is left to the screen of the stroke.
 @MainActor
 struct StrokeRow: View {
     let item: StrokeItem
+    /// Instead of where it was hit.
+    var note: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
-            KindBadge(kind: item.kind)
+        HStack(spacing: Space.s) {
+            KindMark(item.kind).frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.kind.title).font(.body.weight(.medium))
-                Text(facts)
-                    .font(.footnote).foregroundStyle(.secondary)
-                if item.depth != nil { Text(item.zone.title).font(.footnote).foregroundStyle(.secondary) }
+                HStack(spacing: 6) {
+                    Text(item.kind.title).font(.headline).foregroundStyle(item.kind == .unknown ? Palette.faint : Palette.ink)
+                    if item.isMarked { Image(systemName: "flag.fill").font(.caption).foregroundStyle(Palette.ink) }
+                }
+                line.font(.subheadline.monospacedDigit()).foregroundStyle(Palette.faint)
+                if typeSize.isAccessibilitySize { result }
             }
-            Spacer(minLength: 8)
-            if item.isMarked { Image(systemName: "flag.fill").font(.footnote).foregroundStyle(.orange) }
-            if item.isCorrected { Image(systemName: "pencil").font(.footnote).foregroundStyle(.secondary) }
-            if let outcome = item.outcome {
-                Label(outcome.title, systemImage: outcome.symbol)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.color(outcome))
-                    .labelStyle(.titleOnly)
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Theme.color(outcome).opacity(0.14), in: Capsule())
-            }
+            Spacer(minLength: Space.s)
+            if !typeSize.isAccessibilitySize { result }
         }
-        .frame(minHeight: Theme.minTouch)
+        .frame(minHeight: Touch.small)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
     }
 
-    private var facts: String {
-        var parts = [Format.clock(item.minute * 60)]
-        if let peak = item.peakDPS { parts.append(Format.swing(peak)) }
-        return parts.joined(separator: " · ")
+    @ViewBuilder private var result: some View { if let outcome = item.outcome { OutcomeTag(outcome: outcome) } }
+
+    private var time: String { Format.clock(item.minute * 60) }
+
+    @ViewBuilder private var line: some View {
+        if let note {
+            Text(note)
+        } else if item.kind == .unknown {
+            HStack(spacing: Space.xs) {
+                Text("\(time) ·")
+                Text("Chọn loại").fontWeight(.semibold).foregroundStyle(Palette.accent)
+            }
+        } else {
+            Text(item.depth == nil ? time : "\(time) · \(item.zone.title)")
+        }
     }
 
     private var spoken: String {
-        var parts = [item.kind.title, "phút \(Int(item.minute))"]
-        if let peak = item.peakDPS { parts.append("tốc độ xoay \(Format.number(peak)) độ mỗi giây") }
-        if item.depth != nil { parts.append(item.zone.title) }
-        parts.append(item.outcome.map { "kết quả " + $0.title } ?? "chưa ghi kết quả")
-        if item.isCorrected { parts.append("bạn đã sửa") }
+        var parts = [item.kind.title, "lúc \(time)"]
+        if let note { parts.append(note) } else if item.depth != nil { parts.append(item.zone.title) }
+        if item.kind != .none { parts.append(item.outcome.map { "kết quả " + $0.title } ?? "chưa ghi kết quả") }
         if item.isMarked { parts.append("đã đánh dấu") }
         return parts.joined(separator: ", ")
+    }
+}
+
+/// The result of one stroke at the end of its row.
+@MainActor
+struct OutcomeTag: View {
+    let outcome: ShotOutcome
+
+    var body: some View {
+        HStack(spacing: Space.xs) {
+            Text(outcome.title)
+            Image(systemName: outcome.symbol).font(.caption.weight(.bold))
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(outcome.ink)
+        .fixedSize()
     }
 }

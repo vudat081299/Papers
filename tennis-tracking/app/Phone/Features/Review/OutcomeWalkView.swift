@@ -1,3 +1,4 @@
+import Accessibility
 import SwiftUI
 import TennisCore
 
@@ -8,7 +9,9 @@ struct OutcomeWalkView: View {
 
     @State private var walk: OutcomeWalk
     @State private var clip = ClipPlayer()
+    @State private var curve: ClipCurve?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: ReviewModel, purpose: Purpose) {
         self.init(walk: OutcomeWalk(review: model, purpose: purpose))
@@ -20,83 +23,114 @@ struct OutcomeWalkView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if let item = walk.item {
-                    page(item)
-                } else if walk.ids != nil {
-                    finished
-                } else if model.loadFailed {
-                    ContentUnavailableView("Không đọc được buổi này", systemImage: "exclamationmark.triangle")
-                } else {
-                    ProgressView("Đang mở…").frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-            }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle(walk.purpose.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .screenBackground()
+                .navigationTitle(walk.item == nil ? walk.purpose.title : "Còn \(walk.left)")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { bar }
         }
         .task { await walk.open() }
-        .onChange(of: walk.item?.id) { clip.show(walk.item.flatMap(model.clip)) }
         .task(id: model.rows) { await walk.count() }
+        .showsStroke(walk.item, of: model, on: clip, curve: $curve)
         .plays(model.videoURL, on: clip)
+        .sensoryFeedback(.selection, trigger: walk.chosen) { $1 != nil }
+        .sensoryFeedback(.success, trigger: walk.isDone) { $1 }
         .errorAlert("Có lỗi", message: Bindable(model).error)
     }
 
-    private func page(_ item: StrokeItem) -> some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                if clip.isOpen, model.clip(of: item) != nil {
-                    ClipPlayerView(clip: clip)
-                } else {
-                    ContentUnavailableView("Không có hình cho cú này", systemImage: "video.slash").frame(height: 200)
-                }
-                VStack(spacing: 16) {
-                    HStack(spacing: 12) {
-                        KindBadge(kind: item.kind)
-                        VStack(alignment: .leading) {
-                            Text(item.kind.title).font(.headline)
-                            Text("phút \(Format.clock(item.minute * 60))").font(.subheadline).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Text("Còn \(walk.left) cú").font(.title3.weight(.semibold).monospacedDigit())
-                    }
-                    .accessibilityElement(children: .combine)
-                    OutcomeButtons(selected: item.outcome) { outcome in
-                        UISelectionFeedbackGenerator().selectionChanged()
-                        walk.record(outcome)
-                    }
-                    HStack {
-                        Button("Cú trước", systemImage: "chevron.left") { walk.back() }.disabled(walk.index == 0)
-                        Spacer()
-                        Menu("Sai loại cú") {
-                            ForEach(StrokeKind.playable.filter { $0 != item.kind }, id: \.self) { kind in
-                                Button(kind.title, systemImage: kind.symbol) { Task { await walk.change(to: kind) } }
-                            }
-                            Button("Không phải cú đánh", systemImage: "nosign", role: .destructive) { Task { await walk.change(to: nil) } }
-                        }
-                        Spacer()
-                        Button("Bỏ qua") { walk.next() }
-                    }
-                    .frame(minHeight: Theme.minTouch)
-                    Text(walk.note).font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 16)
+    @ViewBuilder private var content: some View {
+        if let item = walk.item {
+            page(item)
+        } else if walk.isDone {
+            finished
+        } else if model.loadFailed {
+            EmptyState("Không đọc được buổi này", text: "Một file trong buổi có thể đã hỏng.") {
+                Button("Đóng") { dismiss() }.buttonStyle(.primary)
             }
-            .padding(.bottom, 24)
+        } else {
+            ProgressView("Đang mở…")
         }
     }
 
-    private var finished: some View {
-        ContentUnavailableView {
-            Label(walk.ids?.isEmpty == true ? "Không còn cú nào cần ghi" : "Đã đi hết", systemImage: "checkmark.circle")
-        } description: {
-            Text(walk.note)
-        } actions: {
-            if walk.others > 0 {
-                Button("Ghi tiếp \(walk.others) cú khác") { walk.start(.others) }.buttonStyle(.borderedProminent)
+    @ToolbarContentBuilder private var bar: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) { Button("Xong") { dismiss() } }
+        ToolbarItem(placement: .topBarTrailing) { if walk.item != nil { Button("Bỏ qua") { walk.next() } } }
+    }
+
+    // MARK: One stroke
+
+    private func page(_ item: StrokeItem) -> some View {
+        let isFilmed = model.isFilmed(item)
+        return ClipScreen(clip, frame: model.frameSeconds, isFilmed: isFilmed) {
+            SpeedCurve(curve: curve, clip: isFilmed ? clip : nil)
+        } side: {
+            VStack(spacing: Space.s) {
+                PagerButton(.previous, isOnPicture: true) { walk.back() }.disabled(!walk.canGoBack).frame(maxWidth: .infinity, alignment: .leading)
+                buttons(item, .column)
             }
-            Button("Đóng") { dismiss() }
+            .frame(width: 116)
+        } details: { size in
+            ScrollView {
+                about(item)
+                    .padding(Space.l)
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: item.id)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    // The tallest buttons that still leave room for the words on a small phone.
+                    buttons(item, .grid(height: size.height < 620 ? Touch.field : 80))
+                    PagerButton(.previous) { walk.back() }.disabled(!walk.canGoBack)
+                }
+                .padding(.horizontal, Space.l)
+                .padding(.top, Space.s)
+                .background(Palette.background.ignoresSafeArea(edges: .bottom))
+            }
+        }
+    }
+
+    private func about(_ item: StrokeItem) -> some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            StrokeHeading(item: item, detail: "\(Format.clock(item.minute * 60)) · \(item.namedBy)") {
+                KindMenu(title: "Sai loại", current: item.kind, onReject: { change(to: nil) }, onPick: { change(to: $0) })
+            }
+            .id(item.id)
+            .transition(.opacity)
+            if let goal = walk.goal {
+                GoalBar(title: "Tới lần tính sau", done: goal.done, goal: goal.total)
+            } else if walk.purpose == .forehands, !walk.note.isEmpty {
+                Text(walk.note).font(.footnote)
+            }
+            OutcomeRuleLine(first: walk.note)
+        }
+    }
+
+    private func buttons(_ item: StrokeItem, _ arrangement: OutcomeButtons.Arrangement) -> some View {
+        OutcomeButtons(arrangement: arrangement, selected: walk.chosen ?? item.outcome) { outcome in
+            Task { if let spoken = await walk.choose(outcome) { announce(spoken) } }
+        }
+    }
+
+    private func change(to kind: StrokeKind?) { Task { await walk.change(to: kind) } }
+
+    /// The next stroke comes by itself, so VoiceOver has to say that it did.
+    private func announce(_ text: String) {
+        var words = AttributedString(text)
+        words.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(words).post()
+    }
+
+    // MARK: The end
+
+    private var finished: some View {
+        EmptyState(walk.ids?.isEmpty == true ? "Không còn cú nào cần ghi" : "Đã đi hết", text: walk.note) {
+            if walk.others > 0 {
+                Button("Ghi tiếp \(walk.others) cú khác") { walk.start(.others) }.buttonStyle(.primary)
+                Button("Đóng") { dismiss() }.buttonStyle(.secondary)
+            } else {
+                Button("Đóng") { dismiss() }.buttonStyle(.primary)
+            }
         }
     }
 }

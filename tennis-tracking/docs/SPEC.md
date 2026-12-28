@@ -154,7 +154,7 @@ Chi tiết để hai bên ra cùng số:
   - Bộ bám đứng yên ở trạng thái mất dấu tới khi được gọi `reset`.
   - App quyết định khi nào bám lại (cùng nửa sân, đủ gần, dưới 60 s) hoặc hỏi người dùng.
   - Chỉ câu hỏi đầu tiên của buổi làm phân tích dừng lại. Các chỗ sau, app bám theo người nó đoán nhưng chưa ghi vào `positions.json`, rồi hỏi gộp một lượt khi xong.
-  - Đoán đúng thì đoạn ấy được ghi. Đoán sai thì xem lại video từ chỗ sai. “Tôi không có trong hình” thì bỏ cả đoạn app đã đoán.
+  - Đoán đúng thì đoạn ấy được ghi. Đoán sai thì xem lại video từ chỗ sai. “Không có tôi trong hình” thì bỏ cả đoạn app đã đoán.
   - Không tự bám người duy nhất trong khung: có thể là đối thủ.
 - Bộ bám trả về đúng vị trí đo được đã chọn, không phải vị trí đã lọc; `positions.json` giữ vị trí đo, làm mượt ở bước sau.
 - BQ4: `swing_z` dùng độ lệch chuẩn của cả tập (chia n). BQ7: mỗi lần xáo tiếp từ thứ tự của lần trước; lượt không có cú rõ kết quả thì bỏ.
