@@ -38,6 +38,8 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
     var runMPS: Double?
     /// Folded to one end, because players change ends: see `HeatMap.fold`.
     var place: Point2?
+    /// Beyond the net, where running cannot be measured.
+    var isFar = false
     var isCorrected: Bool
     /// The player tapped Mark on the Watch right after it.
     var isMarked = false
@@ -62,10 +64,11 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
         return rows.compactMap { row in
             guard let event = events[row.eventID] else { return nil }
             // `ShotRow` keeps only the depth; the map also needs the sideways place.
-            let place = event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }.map(HeatMap.fold)
+            let place = event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }
             return StrokeItem(id: row.eventID, tWatch: event.tWatch, tVideo: event.tVideo, kind: row.kind, modelKind: model[row.eventID],
                               confidence: event.confidence, peakDPS: bundle.info.measuresSwing ? row.swingDPS : nil, minute: row.minute, outcome: row.outcome,
-                              depth: row.depthM, runMPS: row.runMPS, place: place, isCorrected: labelled.contains(row.eventID),
+                              depth: row.depthM, runMPS: row.runMPS, place: place.map(HeatMap.fold),
+                              isFar: place.map { Court.isFar(x: $0.x) } ?? false, isCorrected: labelled.contains(row.eventID),
                               isMarked: marked.contains(row.eventID))
         }
     }

@@ -136,7 +136,7 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 | Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện đòi ≥ 8 điểm, trong đó ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét) |
 | Bám người (chỉ app làm) | Kalman vận tốc không đổi (4 trạng thái) cho người chơi và cho từng người khác; ghép mỗi người với khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m (`Δt` tối đa 1 s); quá 1 s không thấy thì mất dấu; người khác được nhớ thêm 3 s | nhiễu đo 0.15 m, gia tốc 3 m/s²; phân vân 0.3 |
 | Làm mượt | cùng Kalman ấy, chạy xuôi rồi ngược (Rauch–Tung–Striebel) | như trên |
-| Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between` |
+| Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between`; ở nửa sân xa (`x > 11.885`): trống |
 | Khung hình cần xem | mức 1: 2 khung/giây suốt buổi; mức 2: 30 khung/giây trong ±0.5 s quanh cú; mức 3: 10 khung/giây trong 1 s khi mất dấu | |
 
 Chi tiết để hai bên ra cùng số:
@@ -179,7 +179,7 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 
 ### Thống kê
 
-- Bảng cú (`ShotRow`): `event_id, session_id, kind, swing_dps, run_mps` (hoặc trống)`, depth_m` (hoặc trống)`, minute, outcome, recorded_at` (giây Unix). Nhãn của người thắng nhãn của model. `kind` là `none` hoặc đã xoá thì không vào bảng.
+- Bảng cú (`ShotRow`): `event_id, session_id, kind, swing_dps, run_mps` (hoặc trống; luôn trống ở nửa sân xa)`, depth_m` (hoặc trống)`, minute, outcome, recorded_at` (giây Unix). Nhãn của người thắng nhãn của model. `kind` là `none` hoặc đã xoá thì không vào bảng.
 - BQ4: lấy cú thuận tay có kết quả `in`/`net`/`out`, `run_mps` thuộc `standing` hoặc `running`, có `depth_m`. Bỏ phiên chỉ có một trong hai nhóm: ở đó không tách được “do chạy” khỏi “do hôm ấy”. `y = 1` khi hỏng. Yếu tố: `running` 0/1, `depth_m`, `swing_z` và `minute_z` (chuẩn hoá trên tập đang xét), và biến giả cho từng phiên trừ phiên đầu (sắp theo id). Khớp bằng Newton có chia đôi bước, tối đa 50 vòng, dừng khi bước < 1e-9, ridge 1e-6 trên mọi hệ số trừ hệ số chặn; `ℓ` ở dưới gồm cả phần ridge.
 - Lúc tính BQ4, BQ5:
   - Chỉ tính ở các mốc 240, 480, 960… cú dùng được. Xem lại sau từng buổi thì khoảng 20% người chơi sẽ thấy một kết luận sai.

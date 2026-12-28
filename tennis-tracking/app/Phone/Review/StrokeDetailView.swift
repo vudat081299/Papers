@@ -122,7 +122,7 @@ struct StrokeDetailView: View {
             row("Chỗ đứng", item.depth.map(Format.depth) ?? "Không thấy trong hình")
             // Knowing it beforehand would colour the judgement of a doubtful ball.
             row("Tốc độ chạy trước cú", item.outcome == nil ? "Hiện sau khi ghi kết quả"
-                : item.runMPS.map { Format.number($0, digits: 1) + " m/s" } ?? "Chưa rõ")
+                : item.runMPS.map { Format.number($0, digits: 1) + " m/s" } ?? (item.isFar ? "Không đo được ở nửa sân xa" : "Chưa rõ"))
         }
     }
 

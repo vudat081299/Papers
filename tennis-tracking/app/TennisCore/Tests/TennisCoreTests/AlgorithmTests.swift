@@ -333,6 +333,16 @@ final class AlgorithmTests: XCTestCase {
         XCTAssertNil(rows[1].depthM)
     }
 
+    /// One pixel is many centimetres there, so standing still looks like running.
+    func testRunningIsUnknownBeyondTheNet() {
+        let positions = (0...100).map { PositionRecord(tVideo: Double($0) / 10, point: Point2(x: 24.8, y: Double($0) / 5)) }
+        let stroke = StrokeEvent(eventID: "a", tWatch: 5, tVideo: 5, peakDPS: 900, kind: .forehand, confidence: 1)
+        let rows = ShotTable.build(session: SessionInfo(playerID: "p", racketHand: .right, watchWrist: .right), strokes: [stroke], labels: [],
+                                   outcomes: [], positions: positions, startT: 0)
+        XCTAssertNil(rows[0].runMPS)
+        XCTAssertEqual(rows[0].depthM ?? 0, 1.03, accuracy: 0.01)
+    }
+
     func testClapsThroughWind() {
         let (rate, claps) = (8000.0, [1.0, 1.5, 2.7])
         let samples = (0..<Int(6 * rate)).map { index -> Float in

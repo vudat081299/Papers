@@ -40,7 +40,7 @@ struct MissAnswer: Equatable, Sendable {
         }
         let clear = report.recordedCount - report.unsureCount
         if report.withoutPosition > 0, clear > 0 {
-            detail += " \(report.withoutPosition) trên \(clear) cú thuận tay rõ kết quả (\(Format.percent(Double(report.withoutPosition) / Double(clear)))) không dùng được vì không thấy bạn trong hình."
+            detail += " \(report.withoutPosition) trên \(clear) cú thuận tay rõ kết quả (\(Format.percent(Double(report.withoutPosition) / Double(clear)))) không dùng được: không thấy bạn trong hình, hoặc bạn ở nửa sân xa, nơi app không đo được tốc độ chạy."
         }
         detail += SessionRows.nextLookNote(report.nextLook, available: report.available)
         detail += SessionRows.unfinishedNote(report.unfinished)

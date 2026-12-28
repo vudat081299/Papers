@@ -71,7 +71,7 @@ def _next_look(r: dict) -> str:
 def _without_position(r: dict) -> str:
     clear = r.get("n_recorded", 0) - r.get("n_unsure", 0)
     lost = r.get("without_position", 0)
-    return f" {lost} trên {clear} cú thuận tay rõ kết quả không dùng được vì không thấy người trong hình." if lost else ""
+    return f" {lost} trên {clear} cú thuận tay rõ kết quả không dùng được: không thấy người trong hình, hoặc người ở nửa sân xa." if lost else ""
 
 
 def bq4(r: dict) -> str:
