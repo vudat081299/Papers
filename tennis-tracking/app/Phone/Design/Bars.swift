@@ -1,16 +1,72 @@
 import SwiftUI
 import TennisCore
 
-/// One bar cut into parts, longest story in one line: strokes by kind, results of a session.
+/// How a part of a bar is painted. Stripes and an empty box tell results apart without colour.
+struct Swatch: Equatable {
+    enum Pattern { case plain, stripes, empty }
+    let color: Color
+    var pattern = Pattern.plain
+
+    init(_ color: Color, _ pattern: Pattern = .plain) {
+        self.color = color
+        self.pattern = pattern
+    }
+
+    /// `nil`: not recorded.
+    init(_ outcome: ShotOutcome?) {
+        switch outcome {
+        case .out: self.init(ShotOutcome.out.fill, .stripes)
+        case .some(let outcome): self.init(outcome.fill)
+        case nil: self.init(Palette.outline, .empty)
+        }
+    }
+}
+
+@MainActor
+struct SwatchBox: View {
+    let swatch: Swatch
+    var radius: CGFloat = Radius.bar
+
+    init(_ swatch: Swatch, radius: CGFloat = Radius.bar) {
+        self.swatch = swatch
+        self.radius = radius
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        switch swatch.pattern {
+        case .plain: shape.fill(swatch.color)
+        case .stripes:
+            Stripes().stroke(swatch.color, lineWidth: 3).background(swatch.color.opacity(0.28)).clipShape(shape)
+        case .empty: shape.strokeBorder(swatch.color, lineWidth: 1)
+        }
+    }
+}
+
+/// Rising lines, 7 points apart.
+private struct Stripes: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for start in stride(from: rect.minX - rect.height, through: rect.maxX, by: 7) {
+            path.move(to: CGPoint(x: start, y: rect.maxY))
+            path.addLine(to: CGPoint(x: start + rect.height, y: rect.minY))
+        }
+        return path
+    }
+}
+
+/// One bar cut into parts: strokes by kind, results of a session.
 @MainActor
 struct SplitBar: View {
     struct Part: Identifiable {
         let id: String
         let count: Int
-        let color: Color
+        let swatch: Swatch
     }
     let parts: [Part]
-    var height: CGFloat = 20
+    var height: CGFloat = 14
+    /// Counts stand inside the parts that have room for them.
+    var showsCounts = false
 
     var body: some View {
         let shown = parts.filter { $0.count > 0 }
@@ -19,23 +75,44 @@ struct SplitBar: View {
             let room = proxy.size.width - CGFloat(max(0, shown.count - 1)) * 2
             HStack(spacing: 2) {
                 ForEach(shown) { part in
-                    part.color.frame(width: max(2, room * CGFloat(part.count) / total))
+                    let width = max(3, room * CGFloat(part.count) / total)
+                    SwatchBox(part.swatch, radius: min(Radius.bar, height / 2))
+                        .overlay { if showsCounts, width > 26 { count(part.count) } }
+                        .frame(width: width)
                 }
             }
         }
         .frame(height: height)
-        .background(Palette.sunken)
-        .clipShape(RoundedRectangle(cornerRadius: min(Radius.bar, height / 2), style: .continuous))
         .accessibilityHidden(true)
     }
 
-    static func kinds(_ tally: [StrokeKind: Int], height: CGFloat = 20) -> SplitBar {
-        SplitBar(parts: (StrokeKind.playable + [.unknown]).map { Part(id: $0.rawValue, count: tally[$0] ?? 0, color: $0.color) }, height: height)
+    private func count(_ value: Int) -> some View {
+        Text("\(value)").font(.system(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
     }
 
-    static func outcomes(_ tally: [ShotOutcome: Int], missing: Int, height: CGFloat = 20) -> SplitBar {
-        SplitBar(parts: ShotOutcome.buttons.map { Part(id: $0.rawValue, count: tally[$0] ?? 0, color: $0.fill) }
-            + [Part(id: "missing", count: missing, color: Palette.sunken)], height: height)
+    static func kinds(_ tally: [StrokeKind: Int], height: CGFloat = 14) -> SplitBar {
+        SplitBar(parts: (StrokeKind.playable + [.unknown]).map { Part(id: $0.rawValue, count: tally[$0] ?? 0, swatch: Swatch($0.color)) }, height: height)
+    }
+
+    static func outcomes(_ tally: [ShotOutcome: Int], missing: Int) -> SplitBar {
+        SplitBar(parts: ShotOutcome.buttons.map { Part(id: $0.rawValue, count: tally[$0] ?? 0, swatch: Swatch($0)) }
+            + [Part(id: "missing", count: missing, swatch: Swatch(nil))], height: 26, showsCounts: true)
+    }
+}
+
+/// A share of the whole width.
+@MainActor
+struct ShareBar: View {
+    let share: Double
+    var color: Color = Palette.jadeMid
+
+    var body: some View {
+        GeometryReader { proxy in
+            Capsule().fill(color).frame(width: max(10, proxy.size.width * min(1, max(0, share)))).opacity(share > 0 ? 1 : 0)
+        }
+        .frame(height: 10)
+        .background(Palette.sunken, in: Capsule())
+        .accessibilityHidden(true)
     }
 }
 
@@ -45,7 +122,7 @@ struct RateBar: View {
     let title: String
     let detail: String
     let share: Double
-    var color: Color = ShotOutcome.net.fill
+    var color: Color = Palette.coral
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -53,15 +130,9 @@ struct RateBar: View {
                 // One text, so that large letters flow on to the next line instead of standing in two narrow columns.
                 Text(title).font(.subheadline.weight(.semibold)) + Text("  " + detail).font(.subheadline).foregroundStyle(Palette.faint)
             } trailing: {
-                Text(Format.percent(share)).font(.title.bold().monospacedDigit()).fixedSize()
+                Text(Format.percent(share)).font(.title2.bold().monospacedDigit()).fixedSize()
             }
-            GeometryReader { proxy in
-                RoundedRectangle(cornerRadius: Radius.bar, style: .continuous)
-                    .fill(color)
-                    .frame(width: max(4, proxy.size.width * min(1, max(0, share))))
-            }
-            .frame(height: 14)
-            .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.bar, style: .continuous))
+            ShareBar(share: share, color: color)
         }
         .accessibilityElement(children: .combine)
     }
@@ -82,7 +153,7 @@ struct GoalBar: View {
                 Text("\(done)/\(goal)").monospacedDigit().fixedSize()
             }
             .font(.footnote).foregroundStyle(Palette.faint)
-            ProgressView(value: Double(min(done, goal)), total: Double(max(1, goal))).tint(Palette.accent)
+            ShareBar(share: Double(done) / Double(max(1, goal)))
         }
         .accessibilityElement(children: .combine)
     }

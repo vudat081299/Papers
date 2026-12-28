@@ -1,7 +1,7 @@
 import SwiftUI
 import TennisCore
 
-/// The strokes of a session on the court, only to look at.
+/// The strokes of a session on the court, only to look at. Stands on the ground of a `FigurePart`.
 @MainActor
 struct StrokeCourt: View {
     let map: CourtMap
@@ -9,7 +9,7 @@ struct StrokeCourt: View {
 
     var body: some View {
         let frame = map.frame
-        CourtSurface(frame: frame) { context, size in
+        CourtSurface(frame: frame, isPlain: true) { context, size in
             if map.isDensity { paintSquares(&context, frame, size) }
         } over: { context, size in
             if !map.isDensity { paintMarks(&context, frame, size) }
@@ -33,12 +33,12 @@ struct StrokeCourt: View {
         let largest = Double(max(1, map.largest))
         for spot in map.spots {
             let share: Double = Double(spot.strokes.count) / largest
-            context.fill(square(spot, frame, size), with: .color(Palette.ball.opacity(CourtMap.faintest + (CourtMap.brightest - CourtMap.faintest) * share)))
+            context.fill(square(spot, frame, size), with: .color(Palette.density(share)))
         }
     }
 
     private func paintRing(around spot: CourtMap.Spot, _ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {
-        context.stroke(square(spot, frame, size), with: .color(.white), lineWidth: 2)
+        context.stroke(square(spot, frame, size), with: .color(Palette.ink), lineWidth: 2)
     }
 
     private func square(_ spot: CourtMap.Spot, _ frame: CourtFrame, _ size: CGSize) -> Path {
@@ -53,17 +53,11 @@ struct StrokeCourt: View {
     private func paintNetName(_ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {
         let metre = frame.metre(in: size)
         guard metre > 15 else { return }
-        let name = Text(map.window.showsNet ? "Lưới" : "↑ Lưới").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
-        guard !map.window.showsNet else { return context.draw(name, at: CGPoint(x: size.width / 2, y: metre * 0.45)) }
-        let box = CGRect(x: size.width / 2 - 28, y: 6, width: 56, height: 20)
-        context.fill(Path(roundedRect: box, cornerRadius: 10), with: .color(Palette.courtOutside))
-        context.draw(name, at: CGPoint(x: box.midX, y: box.midY))
+        let name = Text(map.window.showsNet ? "Lưới" : "↑ Lưới").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.faint)
+        context.draw(name, at: map.window.showsNet ? CGPoint(x: size.width / 2, y: metre * 0.45) : CGPoint(x: size.width / 4, y: metre))
     }
 }
 
 extension CourtMap {
-    static let faintest = 0.18
-    static let brightest = 0.95
-
     var frame: CourtFrame { CourtFrame(depth: -window.behind...window.ahead, across: -window.beside...(Court.width + window.beside)) }
 }

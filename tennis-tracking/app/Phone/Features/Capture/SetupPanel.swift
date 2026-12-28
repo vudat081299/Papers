@@ -47,7 +47,7 @@ struct SetupPanel: View {
             } label: {
                 Text(blocker.text).frame(minHeight: Touch.field)
             }
-            .buttonStyle(.secondary(Palette.ball))
+            .buttonStyle(.secondary(Palette.accent))
             .disabled(!blocker.leadsSomewhere)
         } else {
             Button("Start") { act(.start) }.buttonStyle(.field)

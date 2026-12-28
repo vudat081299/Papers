@@ -9,8 +9,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     private var fill: Color {
         guard isEnabled else { return Palette.sunken }
         switch role {
-        case .indoor: return Palette.accent
-        case .field: return Palette.ball
+        case .indoor, .field: return Palette.accent
         case .stop: return Palette.stop
         }
     }
@@ -18,8 +17,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     private var ink: Color {
         guard isEnabled else { return Palette.faint }
         switch role {
-        case .indoor: return Palette.onAccent
-        case .field: return Palette.onBall
+        case .indoor, .field: return Palette.onAccent
         case .stop: return .white
         }
     }
@@ -38,9 +36,11 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
+/// White with an edge, like the second button of the web pages.
 struct SecondaryButtonStyle: ButtonStyle {
-    var tint: Color = Palette.accent
+    var tint: Color = Palette.ink
     @Environment(\.isEnabled) private var isEnabled
+    private let shape = RoundedRectangle(cornerRadius: Radius.button, style: .continuous)
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -50,7 +50,8 @@ struct SecondaryButtonStyle: ButtonStyle {
             .padding(.vertical, Space.s)
             .frame(maxWidth: .infinity, minHeight: Touch.button)
             .padding(.horizontal, Space.l)
-            .background(isEnabled ? tint.opacity(0.12) : Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+            .background(isEnabled ? Palette.surface : Palette.sunken, in: shape)
+            .overlay { shape.strokeBorder(isEnabled ? Palette.outline : .clear, lineWidth: 1) }
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.7 : 1)
     }

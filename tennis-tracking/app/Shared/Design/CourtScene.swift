@@ -12,19 +12,19 @@ struct CourtScene: View {
 
     var body: some View {
         Canvas { context, size in
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.courtOutside))
-            context.fill(polygon([(-1, 0), (1, 0), (1, 1), (-1, 1)], size), with: .color(Palette.courtInside))
+            context.fill(polygon([(-1, 0), (1, 0), (1, 1), (-1, 1)], size), with: .color(Palette.jadeSoft))
             let line = max(1.5, size.height * 0.014)
             for (a, b) in Self.lines {
                 var path = Path()
                 path.move(to: place(a.side, a.depth, size))
                 path.addLine(to: place(b.side, b.depth, size))
-                context.stroke(path, with: .color(.white.opacity(0.9)), lineWidth: line)
+                context.stroke(path, with: .color(Palette.figure), lineWidth: line)
             }
             let (left, right) = (place(-1.12, 1, size), place(1.12, 1, size))
-            context.fill(Path(roundedRect: CGRect(x: left.x, y: left.y - line * 1.4, width: right.x - left.x, height: line * 2), cornerRadius: line), with: .color(.white))
+            context.fill(Path(roundedRect: CGRect(x: left.x, y: left.y - line * 1.4, width: right.x - left.x, height: line * 2), cornerRadius: line), with: .color(Palette.jade))
             if let ball { draw(ball: CGPoint(x: ball.x * size.width, y: ball.y * size.height), radius: size.height * 0.15, in: &context) }
         }
+        .background(Palette.jadePale)
         .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .accessibilityHidden(true)
     }
@@ -47,7 +47,7 @@ struct CourtScene: View {
 
     private func draw(ball centre: CGPoint, radius: CGFloat, in context: inout GraphicsContext) {
         let shadow = CGRect(x: centre.x - radius * 0.9, y: centre.y + radius * 0.86, width: radius * 1.8, height: radius * 0.34)
-        context.fill(Path(ellipseIn: shadow), with: .color(.black.opacity(0.22)))
+        context.fill(Path(ellipseIn: shadow), with: .color(.black.opacity(0.18)))
         let disc = Path(ellipseIn: CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2))
         context.fill(disc, with: .color(Palette.ball))
         var seams = context

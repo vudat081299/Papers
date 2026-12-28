@@ -61,6 +61,6 @@ private struct TrialRow: View {
     @ViewBuilder private var progress: some View {
         let (played, all) = (trial.runs.count, trial.order.count)
         Text(played < all ? "Đã chơi \(played) trên \(all) lượt" : "Đã chơi đủ \(all) lượt").font(.subheadline).foregroundStyle(Palette.faint)
-        ProgressView(value: Double(min(played, all)), total: Double(max(1, all))).tint(Palette.accent).accessibilityHidden(true)
+        ShareBar(share: Double(played) / Double(max(1, all)))
     }
 }

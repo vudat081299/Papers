@@ -64,9 +64,7 @@ struct SessionListView: View {
     private var captureBar: some View {
         Button(action: onCapture) { Label("Quay buổi mới", systemImage: "video.fill") }
             .buttonStyle(.primary)
-            .padding(.horizontal, Space.l)
-            .padding(.vertical, Space.s)
-            .background(.bar)
+            .bottomBar()
     }
 
     private func list(_ sessions: [SessionCard]) -> some View {
@@ -81,7 +79,7 @@ struct SessionListView: View {
                     .bareRow()
             }
             ForEach(sessions.dropFirst()) { card in
-                row(card) {
+                earlier(card, isFirst: card.id == sessions[1].id, isLast: card.id == sessions.last?.id) {
                     Button { path.append(card.id) } label: {
                         SessionRow(card: card, state: app.analysis.states[card.id], tally: model.tallies[card.id], showsTime: sameDay.contains(card.id))
                     }
@@ -101,9 +99,20 @@ struct SessionListView: View {
     }
 
     private func row<Content: View>(_ card: SessionCard, @ViewBuilder content: () -> Content) -> some View {
+        content().bareRow().swipeActions { delete(card) }
+    }
+
+    /// A slice of the one card that holds all earlier sessions.
+    private func earlier<Content: View>(_ card: SessionCard, isFirst: Bool, isLast: Bool, @ViewBuilder content: () -> Content) -> some View {
         content()
-            .bareRow()
-            .swipeActions { Button("Xoá", systemImage: "trash") { deleting = card }.tint(Palette.stop) }
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 0, leading: Space.l * 2, bottom: 0, trailing: Space.l * 2))
+            .listRowBackground(CardRowBackground(isFirst: isFirst, isLast: isLast))
+            .swipeActions { delete(card) }
+    }
+
+    private func delete(_ card: SessionCard) -> some View {
+        Button("Xoá", systemImage: "trash") { deleting = card }.tint(Palette.stop)
     }
 
     private func latest(_ card: SessionCard, showsTime: Bool) -> some View {

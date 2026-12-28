@@ -52,9 +52,9 @@ private struct CurvePicture: View {
                     .font(.footnote).foregroundStyle(Palette.faint)
                     .frame(width: size.width, height: size.height)
             } else {
-                CurveShape(curve: curve, isClosed: true).fill(Palette.accent.opacity(0.18)).padding(.top, Self.head)
+                CurveShape(curve: curve, isClosed: true).fill(Palette.jadeSoft.opacity(0.5)).padding(.top, Self.head)
                 CurveShape(curve: curve, isClosed: false)
-                    .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .stroke(Palette.jade, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .padding(.top, Self.head)
             }
             ForEach(curve.strokes) { stroke in

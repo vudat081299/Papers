@@ -1,32 +1,71 @@
 import SwiftUI
 import TennisCore
 
-/// Every colour of both apps. Outdoors (the Watch, the recording screen) is black with a ball-yellow button; indoors follows the phone.
+/// Every colour of both apps: the colours of the web pages (`common/ui/css/tokens/colors.css`), so the phone, the Watch and the dashboard look
+/// like one product. Outdoors (the Watch, the recording screen) is the dark appearance on black; indoors follows the phone.
 enum Palette {
-    static let background = Color(light: 0xF3F5F2, dark: 0x0E1210)
-    static let surface = Color(light: 0xFFFFFF, dark: 0x1B1F1D)
+    static let background = Color(light: 0xF5F6F3, dark: 0x090B0A)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x101412)
     /// Tracks of bars, chips that are not chosen.
-    static let sunken = Color(light: 0xE6EAE7, dark: 0x2A302D)
-    static let ink = Color(light: 0x111613, dark: 0xF1F5F2)
-    static let faint = Color(light: 0x5A625E, dark: 0xA3ADA8)
-    static let accent = Color(light: 0x0B6B55, dark: 0x5CD4AE)
-    static let onAccent = Color(light: 0xFFFFFF, dark: 0x06231B)
+    static let sunken = Color(light: 0xECF0ED, dark: 0x212A26)
+    /// The edge of a card.
+    static let line = Color(light: 0xD5DDD7, dark: 0x27312C)
+    /// Between the parts of a card.
+    static let hairline = Color(light: 0xE6EBE7, dark: 0x1F2824)
+    /// The edge of a button that is not filled.
+    static let outline = Color(light: 0xB9C4BD, dark: 0x3F4B45)
+    static let ink = Color(light: 0x0B0F0C, dark: 0xEEF2ED)
+    static let faint = Color(light: 0x5A655F, dark: 0x9AA59E)
+    static let accent = Color(light: 0x0B7453, dark: 0x50D9A8)
+    static let onAccent = Color(light: 0xFFFFFF, dark: 0x04261A)
 
-    /// Only on black or on the court: too pale to read on white.
-    static let ball = Color(hex: 0xD9F04A)
-    static let onBall = Color(hex: 0x10140A)
-    static let stop = Color(hex: 0xC62828)
+    static let good = accent
+    static let warning = Color(light: 0x8F5A08, dark: 0xF0C063)
+    static let warningFill = Color(light: 0xF7F0E4, dark: 0x282518)
+    static let danger = Color(light: 0xC03A22, dark: 0xFF9576)
+    static let dangerFill = Color(light: 0xFBEDEA, dark: 0x2B1D18)
+    static let stop = Color(hex: 0xC03A22)
     /// Fills the whole recording screen, to be seen from the court.
     static let alarm = Color(hex: 0xB3261E)
 
-    static let good = Color(light: 0x127A45, dark: 0x5FD38D)
-    static let warning = Color(light: 0x8A4B00, dark: 0xFFC24D)
-    static let warningFill = Color(light: 0xFFF3DC, dark: 0x332813)
-    static let danger = Color(light: 0xB3261E, dark: 0xFF8A80)
-    static let dangerFill = Color(light: 0xFCE8E6, dark: 0x3A1C1A)
+    /// A tennis ball, and what is drawn over a picture from the camera: nothing on a court has this colour.
+    static let ball = Color(hex: 0xD9F04A)
+    static let onBall = Color(hex: 0x10140A)
+}
 
-    static let courtOutside = Color(hex: 0x0F3D31)
-    static let courtInside = Color(hex: 0x17503F)
+/// The colours of drawings and charts.
+extension Palette {
+    /// The ground under a drawing, from top to bottom.
+    static let figure = Color(light: 0xFFFFFF, dark: 0x121916)
+    static let figureEnd = Color(light: 0xF1F8F4, dark: 0x0C110F)
+    static let courtFloor = Color(light: 0xF0F4F1, dark: 0x18201C)
+    static let courtLine = Color(light: 0xA3B0A9, dark: 0x55655D)
+    static let net = Color(light: 0x51635A, dark: 0xB5C5BD)
+
+    static let jadePale = Color(light: 0xE0F4E9, dark: 0x153025)
+    static let jadeSoft = Color(light: 0xA4DFC2, dark: 0x22614A)
+    static let jadeMid = Color(light: 0x4DBD8C, dark: 0x30A078)
+    static let jade = Color(light: 0x10936A, dark: 0x50D9A8)
+    static let coral = Color(light: 0xF08066, dark: 0xFF9576)
+    static let coralSoft = Color(light: 0xF6B0A0, dark: 0xA56651)
+
+    /// Few to many. In both appearances "many" is what stands out from the ground.
+    static func density(_ share: Double) -> Color { Color(light: blend(scale.light, share), dark: blend(scale.dark, share)) }
+    static let densities = [0, 0.25, 0.5, 0.75, 1].map(density)
+
+    private static let scale: (light: [UInt32], dark: [UInt32]) = ([0xC9EBDA, 0xA4DFC2, 0x4DBD8C, 0x10936A, 0x0A5A44], [0x1B4535, 0x22614A, 0x30A078, 0x50D9A8, 0xBCF7DE])
+
+    private static func blend(_ colors: [UInt32], _ share: Double) -> UInt32 {
+        let place: Double = min(1, max(0, share)) * Double(colors.count - 1)
+        let index = min(Int(place), colors.count - 2)
+        let rest: Double = place - Double(index)
+        func channel(_ shift: UInt32) -> UInt32 {
+            let from = Double(colors[index] >> shift & 0xFF)
+            let to = Double(colors[index + 1] >> shift & 0xFF)
+            return UInt32((from + (to - from) * rest).rounded()) << shift
+        }
+        return channel(16) | channel(8) | channel(0)
+    }
 }
 
 enum Space {
@@ -39,10 +78,10 @@ enum Space {
 }
 
 enum Radius {
-    static let card: CGFloat = 20
-    static let court: CGFloat = 14
-    static let button: CGFloat = 14
-    static let bar: CGFloat = 6
+    static let card: CGFloat = 16
+    static let court: CGFloat = 12
+    static let button: CGFloat = 12
+    static let bar: CGFloat = 4
 }
 
 enum Touch {
@@ -53,59 +92,36 @@ enum Touch {
 }
 
 extension StrokeKind {
-    /// Always drawn with `KindMark`, so colour is never the only sign. Pairs stay apart for red-blind and green-blind eyes.
+    /// The same colours as on the dashboard. Always drawn with `KindMark`, so colour is never the only sign.
     var color: Color {
         switch self {
-        case .forehand: return Color(light: 0x1A3FBF, dark: 0x4F9BF0)
-        case .backhand: return Color(light: 0xDB6106, dark: 0xFFA23F)
-        case .forehandVolley: return Color(light: 0x1A9A95, dark: 0x7CF2DC)
-        case .backhandVolley: return Color(light: 0x8C1A3F, dark: 0xF56BA6)
-        case .overhead: return Color(light: 0xB067E6, dark: 0xCDBBFF)
+        case .forehand: return Color(light: 0x1F7FA8, dark: 0x3FA9C8)
+        case .backhand: return Color(light: 0xDD5535, dark: 0xF58464)
+        case .forehandVolley: return Color(light: 0x10936A, dark: 0x50D9A8)
+        case .backhandVolley: return Color(light: 0xB04A86, dark: 0xF4BCE2)
+        case .overhead: return Color(light: 0x6C69E0, dark: 0xA3A0FF)
         case .none, .unknown: return Palette.faint
-        }
-    }
-
-    /// The court is dark in both appearances.
-    var colorOnCourt: Color {
-        switch self {
-        case .forehand: return Color(hex: 0x4F9BF0)
-        case .backhand: return Color(hex: 0xFFA23F)
-        case .forehandVolley: return Color(hex: 0x7CF2DC)
-        case .backhandVolley: return Color(hex: 0xF56BA6)
-        case .overhead: return Color(hex: 0xCDBBFF)
-        case .none, .unknown: return Color(hex: 0xA3ADA8)
         }
     }
 }
 
 extension ShotOutcome {
-    /// For bars and buttons, never for text.
+    /// For parts of bars, never for text. "Out" is a miss like "net", so it has the same colour, in stripes.
     var fill: Color {
         switch self {
-        case .in: return Color(light: 0x0A5C46, dark: 0x7FE3B0)
-        case .net: return Color(light: 0xE8574A, dark: 0xF0563F)
-        case .out: return Color(light: 0xF2C14E, dark: 0xFFD166)
-        case .unsure: return Color(light: 0xC9D0CC, dark: 0x5A625E)
+        case .in: return Palette.jadeSoft
+        case .net, .out: return Palette.coralSoft
+        case .unsure: return Color(light: 0xC3CEC8, dark: 0x45534C)
         }
     }
 
-    /// Readable as text on a card and on `fill` at 12 %.
+    /// Readable as text on a card.
     var ink: Color {
         switch self {
         case .in: return Palette.good
         case .net: return Palette.danger
         case .out: return Palette.warning
         case .unsure: return Palette.faint
-        }
-    }
-
-    /// Readable on `fill`.
-    var onFill: Color {
-        switch self {
-        case .in: return Color(light: 0xFFFFFF, dark: 0x06231B)
-        case .net: return Color(hex: 0x1A0503)
-        case .out: return Color(hex: 0x241800)
-        case .unsure: return Color(light: 0x111613, dark: 0xF1F5F2)
         }
     }
 }

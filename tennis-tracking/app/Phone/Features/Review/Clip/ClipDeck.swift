@@ -57,7 +57,7 @@ struct ClipDeck<Track: View>: View {
                 .foregroundStyle(clip.speed == .normal ? Palette.accent : Palette.onAccent)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .frame(width: 44, height: 28)
-                .background(clip.speed == .normal ? Palette.accent.opacity(0.12) : Palette.accent, in: Capsule())
+                .background(clip.speed == .normal ? Palette.jadePale : Palette.accent, in: Capsule())
         }
         .accessibilityValue(clip.speed.title)
     }

@@ -27,8 +27,8 @@ struct SwingCard: View {
     }
 
     private static let reading = [
-        "Chấm trắng là cú ở giữa: một nửa số cú nhanh hơn, một nửa chậm hơn.",
-        "Thanh màu là khoảng của một nửa số cú nằm gần giữa nhất. Thanh ngắn nghĩa là các cú đều tay.",
+        "Vạch đậm là cú ở giữa: một nửa số cú nhanh hơn, một nửa chậm hơn.",
+        "Dải nhạt là khoảng của một nửa số cú nằm gần giữa nhất. Dải ngắn nghĩa là các cú đều tay.",
         "Watch đo cổ tay xoay nhanh tới đâu, tính bằng độ mỗi giây. Đây không phải tốc độ bóng.",
     ]
 
@@ -90,13 +90,14 @@ private struct SwingRow: View {
             let end: CGFloat = width * scale.position(row.spread.q3)
             let middle: CGFloat = width * scale.position(row.spread.median)
             ZStack(alignment: .leading) {
-                Capsule().fill(Palette.sunken).frame(height: 4)
-                Capsule().fill(row.kind.color).frame(width: max(12, end - start), height: 12).offset(x: start)
-                Circle().fill(.white).frame(width: 8, height: 8).offset(x: middle - 4)
+                Capsule().fill(Palette.sunken).frame(height: 2)
+                RoundedRectangle(cornerRadius: Radius.bar, style: .continuous).fill(row.kind.color.opacity(0.28))
+                    .frame(width: max(12, end - start), height: 16).offset(x: start)
+                Capsule().fill(row.kind.color).frame(width: 4, height: 16).offset(x: middle - 2)
             }
             .frame(height: proxy.size.height)
         }
-        .frame(height: 12)
+        .frame(height: 16)
     }
 
     private var spoken: String {

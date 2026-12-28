@@ -36,7 +36,7 @@ struct TrialOrderCard: View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return VStack(spacing: 0) {
             if isPlayed {
-                Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Palette.good)
+                Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Palette.ink)
             } else {
                 Text("\(index + 1)").font(.caption.monospacedDigit()).foregroundStyle(Palette.faint)
             }
@@ -49,5 +49,5 @@ struct TrialOrderCard: View {
         .accessibilityLabel("Lượt \(index + 1), \(trial.armTitle(index))\(isPlayed ? ", đã chơi" : index == trial.nextIndex ? ", lượt kế" : "")")
     }
 
-    private func fill(_ isNew: Bool) -> Color { isNew ? Palette.accent.opacity(0.15) : Palette.sunken }
+    private func fill(_ isNew: Bool) -> Color { isNew ? Palette.jadeSoft : Palette.sunken }
 }

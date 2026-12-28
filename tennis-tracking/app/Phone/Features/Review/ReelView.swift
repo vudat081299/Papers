@@ -48,7 +48,7 @@ struct ReelView: View {
                         StrokeRow(item: item)
                             .padding(.horizontal, Space.m)
                             .padding(.vertical, Space.s)
-                            .background(isOn ? Palette.accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                            .background(isOn ? Palette.jadePale : .clear, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])

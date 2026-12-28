@@ -9,8 +9,8 @@ struct StandingPlaces: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             Text("Bạn thường đứng").font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
-            row("Khi vào", places.landed, ShotOutcome.in.fill)
-            row("Khi hỏng", places.missed, ShotOutcome.net.fill)
+            row("Khi vào", places.landed, Palette.jade)
+            row("Khi hỏng", places.missed, Palette.coral)
         }
     }
 
@@ -33,7 +33,7 @@ struct StandingPlaces: View {
             let room = proxy.size.width - dot
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.sunken).frame(height: 6)
-                Rectangle().fill(Palette.ink).frame(width: 2).offset(x: room * share(0) + dot / 2 - 1)
+                Rectangle().fill(Palette.net).frame(width: 2).offset(x: room * share(0) + dot / 2 - 1)
                 Circle().fill(color).frame(width: dot, height: dot).offset(x: room * share(depth))
             }
         }

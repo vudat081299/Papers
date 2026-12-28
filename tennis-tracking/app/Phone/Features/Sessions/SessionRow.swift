@@ -1,7 +1,7 @@
 import SwiftUI
 import TennisCore
 
-/// An earlier session, small enough to compare many.
+/// An earlier session, small enough to compare many. The rows together are one card, drawn by the list.
 @MainActor
 struct SessionRow: View {
     let card: SessionCard
@@ -10,14 +10,17 @@ struct SessionRow: View {
     let showsTime: Bool
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: Space.s) {
+        HStack(spacing: Space.m) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 SideBySide { Text(card.title(showsTime: showsTime)).font(.headline) } trailing: { count }
                 if let facts = card.facts { Text(facts).font(.subheadline).foregroundStyle(Palette.faint) }
-                if let tally, !tally.isEmpty { SplitBar.kinds(tally, height: 6).padding(.top, 2) }
-                if let status = SessionStatus(state) { StatusPill(status) }
+                if let tally, !tally.isEmpty { SplitBar.kinds(tally, height: 6).padding(.top, Space.xs) }
+                if let status = SessionStatus(state) { StatusPill(status).padding(.top, Space.xs) }
             }
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
         }
+        .foregroundStyle(Palette.ink)
+        .padding(.vertical, Space.m)
         .contentShape(Rectangle())
     }
 

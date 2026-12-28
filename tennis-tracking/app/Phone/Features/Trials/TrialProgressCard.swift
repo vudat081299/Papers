@@ -9,12 +9,12 @@ struct TrialProgressCard: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        Card {
+        Card(trial.nextIndex.map { "Lượt kế, \($0 + 1) trên \(trial.order.count)" } ?? "Đã chơi đủ \(trial.order.count) lượt") {
             if let next = trial.nextIndex {
-                AnswerHeading(question: "Lượt kế, \(next + 1) trên \(trial.order.count)", headline: "\(trial.armTitle(next)): \(trial.way(next))")
+                Verdict("\(trial.armTitle(next)): \(trial.way(next))")
                 Text("Khi quay buổi mới, chọn phiên này trước khi bấm Start.").font(.subheadline)
             } else {
-                AnswerHeading(question: "Đã chơi đủ \(trial.order.count) lượt", headline: "Còn cú chưa ghi kết quả")
+                Verdict("Còn cú chưa ghi kết quả")
             }
             if trial.change == .technique, trial.runs.isEmpty {
                 Notice(.warning, text: "Đây là kỹ thuật mới: hãy tập 3 đến 4 tuần cho quen rồi mới chơi lượt đầu.")

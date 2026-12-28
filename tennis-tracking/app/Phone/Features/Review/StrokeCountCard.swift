@@ -8,32 +8,25 @@ struct StrokeCountCard: View {
 
     var body: some View {
         let tally = SessionSummary.counts(model.rows)
-        Card {
-            SideBySide(alignment: .lastTextBaseline) {
-                BigNumber(value: "\(model.items.count)", unit: "cú")
-            } trailing: {
-                Text(facts).font(.subheadline).foregroundStyle(Palette.faint).multilineTextAlignment(.trailing)
-            }
-            if !tally.isEmpty {
-                SplitBar.kinds(tally)
-                CountGrid {
-                    ForEach(SessionSummary.kinds(model.rows), id: \.self) { kind in
-                        NavigationLink {
-                            StrokeListView(title: kind.title, model: model, filter: StrokeFilter(kinds: [kind]))
-                        } label: {
-                            CountCell(title: kind.shortTitle, count: tally[kind] ?? 0) { KindMark(kind) }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                MoreText(notes(tally), title: "Cách gọi loại cú")
-            }
+        CardFrame(model.bundle?.info.drill) {
+            StatPart(SessionStats.all(strokes: model.items.count, results: OutcomeTally(model.items), seconds: model.bundle?.videoDuration ?? 0))
+            if !tally.isEmpty { CardPart { kinds(tally) } }
         }
     }
 
-    private var facts: String {
-        let seconds = model.bundle?.videoDuration ?? 0
-        return [model.bundle?.info.drill, seconds > 0 ? Format.spokenDuration(seconds) : nil].compactMap { $0 }.joined(separator: "\n")
+    @ViewBuilder private func kinds(_ tally: [StrokeKind: Int]) -> some View {
+        SplitBar.kinds(tally)
+        CountGrid {
+            ForEach(SessionSummary.kinds(model.rows), id: \.self) { kind in
+                NavigationLink {
+                    StrokeListView(title: kind.title, model: model, filter: StrokeFilter(kinds: [kind]))
+                } label: {
+                    CountCell(title: kind.shortTitle, count: tally[kind] ?? 0) { KindMark(kind) }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        MoreText(notes(tally), title: "Cách gọi loại cú")
     }
 
     private func notes(_ tally: [StrokeKind: Int]) -> [String] {

@@ -1,7 +1,7 @@
 import SwiftUI
 import TennisCore
 
-/// In, net, out, not clear. The one just tapped is filled.
+/// In, net, out, not clear. The one chosen has a coloured edge and ground.
 @MainActor
 struct OutcomeButtons: View {
     enum Arrangement {
@@ -61,7 +61,7 @@ struct OutcomeButtons: View {
         }
     }
 
-    private func symbol(_ outcome: ShotOutcome) -> some View { Image(systemName: outcome.symbol).accessibilityHidden(true) }
+    private func symbol(_ outcome: ShotOutcome) -> some View { Image(systemName: outcome.symbol).foregroundStyle(outcome.ink).accessibilityHidden(true) }
     private func name(_ outcome: ShotOutcome) -> some View { Text(outcome.title).lineLimit(1).minimumScaleFactor(0.6) }
 }
 
@@ -69,19 +69,20 @@ private struct OutcomeButtonStyle: ButtonStyle {
     let outcome: ShotOutcome
     let isOn: Bool
     let height: CGFloat
-    /// A picture behind it needs a darker ground than a card does.
+    /// The picture behind it shows through.
     let isOnPicture: Bool
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: Radius.button, style: .continuous)
-        let isFilled = isOn || configuration.isPressed
+        let isLit = isOn || configuration.isPressed
         configuration.label
-            .foregroundStyle(isFilled ? outcome.onFill : outcome.ink)
+            .foregroundStyle(isLit ? outcome.ink : Palette.ink)
             .padding(.horizontal, Space.s)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(isFilled ? outcome.fill : outcome.ink.opacity(isOnPicture ? 0.2 : 0.12), in: shape)
-            .background(isOnPicture ? Palette.surface.opacity(0.8) : .clear, in: shape)
+            .background(isLit ? outcome.ink.opacity(0.14) : .clear, in: shape)
+            .background(Palette.surface.opacity(isOnPicture ? 0.8 : 1), in: shape)
+            .overlay { shape.strokeBorder(isLit ? outcome.ink : Palette.outline, lineWidth: isLit ? 2 : 1) }
             .contentShape(Rectangle())
     }
 }

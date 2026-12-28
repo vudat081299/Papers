@@ -1,7 +1,7 @@
 import SwiftUI
 import TennisCore
 
-/// The session just played: how many strokes, where they were hit, and the results still to record.
+/// The session just played: its numbers, where the strokes were hit, and the results still to record.
 @MainActor
 struct LatestSessionCard: View {
     let card: SessionCard
@@ -12,43 +12,36 @@ struct LatestSessionCard: View {
     let review: ReviewModel?
     let onOpen: () -> Void
     let onRecord: (OutcomeWalkView.Purpose) -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Card {
+        CardFrame(card.title(showsTime: showsTime)) {
             Button(action: onOpen) { overview.contentShape(Rectangle()) }.buttonStyle(.plain)
-            if let review { RecordPrompt(review, isMain: false, start: onRecord) }
+            if let review, let prompt = RecordPrompt(review, isMain: false, start: onRecord) { CardPart { prompt } }
+        } trailing: {
+            Tag("Mới nhất")
         }
     }
 
     private var overview: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Buổi gần nhất").font(.subheadline).foregroundStyle(Palette.faint)
-                Text(card.title(showsTime: showsTime)).font(.title3.bold())
+        VStack(alignment: .leading, spacing: 0) {
+            StatPart(SessionStats.all(strokes: card.strokeCount, results: review.map { OutcomeTally($0.items) }, seconds: card.videoSeconds))
+            if let status = SessionStatus(state) { CardPart { StatusPill(status) } }
+            court
+            if let tally, !tally.isEmpty {
+                CardPart(spacing: Space.s) {
+                    if let drill = card.info.drill { Text(drill).font(.subheadline).foregroundStyle(Palette.faint) }
+                    SplitBar.kinds(tally)
+                }
             }
-            HStack(alignment: .center, spacing: Space.l) {
-                words
-                Spacer(minLength: 0)
-                court
-            }
-            if let tally, !tally.isEmpty { SplitBar.kinds(tally) }
         }
     }
 
-    private var words: some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            if let count = card.strokeCount { BigNumber(value: "\(count)", unit: "cú") }
-            if let facts = card.facts { Text(facts).font(.subheadline).foregroundStyle(Palette.faint) }
-            if let status = SessionStatus(state) { StatusPill(status).padding(.top, Space.xs) }
-        }
-    }
-
-    /// Left out for very large text, where the words need the room.
     @ViewBuilder private var court: some View {
-        if let review, !typeSize.isAccessibilitySize {
+        if let review {
             let map = CourtMap(review.items)
-            if !map.spots.isEmpty { StrokeCourt(map: map).frame(width: 128).accessibilityHidden(true) }
+            if !map.spots.isEmpty {
+                FigurePart { StrokeCourt(map: map).frame(height: 190).padding(.vertical, Space.s) }.accessibilityHidden(true)
+            }
         }
     }
 }

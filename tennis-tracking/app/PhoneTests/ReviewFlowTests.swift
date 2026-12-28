@@ -107,11 +107,11 @@ final class ReviewFlowTests: XCTestCase {
 
     func testTheRunningSpeedWaitsForTheResult() throws {
         var item = StrokeItem(id: "a", tWatch: 1, kind: .forehand, confidence: 1, minute: 0.5, depth: 1.1, runMPS: 3.1, isCorrected: false)
-        XCTAssertEqual(StrokeFact.all(item).map(\.value), ["0:30", "1,1 m", "?"])
+        XCTAssertEqual(StrokeFacts.all(item).map(\.value), ["0:30", "1,1", "?"])
         item.outcome = .in
-        XCTAssertEqual(StrokeFact.all(item).last?.value, "3,1 m/s")
+        XCTAssertEqual(StrokeFacts.all(item).last?.value, "3,1")
         item.depth = nil
-        XCTAssertEqual(StrokeFact.all(item).count, 2, "no place, no running speed")
+        XCTAssertEqual(StrokeFacts.all(item).count, 2, "no place, no running speed")
     }
 
     func testTheListGoesOnAfterAResult() async throws {

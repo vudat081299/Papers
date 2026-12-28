@@ -26,7 +26,7 @@ struct BigButtonStyle: ButtonStyle {
     private var fill: Color {
         guard isEnabled else { return Palette.sunken }
         switch role {
-        case .main: return Palette.ball
+        case .main: return Palette.accent
         case .quiet: return Palette.sunken
         case .stop: return Palette.stop
         }
@@ -35,7 +35,7 @@ struct BigButtonStyle: ButtonStyle {
     private var ink: Color {
         guard isEnabled else { return Palette.faint }
         switch role {
-        case .main: return Palette.onBall
+        case .main: return Palette.onAccent
         case .quiet: return Palette.ink
         case .stop: return .white
         }
@@ -43,7 +43,7 @@ struct BigButtonStyle: ButtonStyle {
 
     private var outline: Color {
         switch role {
-        case .main: return Palette.ball
+        case .main: return Palette.accent
         case .quiet: return Palette.faint
         case .stop: return Palette.danger
         }

@@ -24,7 +24,7 @@ enum Severity {
 
     var fill: Color {
         switch self {
-        case .good, .info: return ink.opacity(0.12)
+        case .good, .info: return Palette.jadePale
         case .warning: return Palette.warningFill
         case .error: return Palette.dangerFill
         }
@@ -77,6 +77,7 @@ struct Notice: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Space.m)
         .background(severity.fill, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: Radius.button, style: .continuous).strokeBorder(severity.ink.opacity(0.25), lineWidth: 1) }
         .accessibilityElement(children: .combine)
     }
 }

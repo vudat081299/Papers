@@ -45,7 +45,8 @@ struct ClipScreen<Track: View, Side: View, Details: View>: View {
                     track.frame(height: 96).padding(.horizontal, Space.l).padding(.top, Space.s)
                 }
             }
-            .background(Palette.surface)
+            .background(FigureGround())
+            .overlay(alignment: .bottom) { Hairline() }
             details(size).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
     }

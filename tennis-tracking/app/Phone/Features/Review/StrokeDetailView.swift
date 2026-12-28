@@ -50,7 +50,7 @@ struct StrokeDetailView: View {
             SpeedCurve(curve: curve, clip: isFilmed ? clip : nil)
         } side: {
             VStack(spacing: Space.s) {
-                pager(isOnPicture: true)
+                pagerOnPicture
                 if let item = browser.item, item.kind != .none { outcomes(item, .column) }
             }
             .frame(width: 116)
@@ -68,7 +68,7 @@ struct StrokeDetailView: View {
                 if isNamed(item) { KindMenu(title: "Sửa loại", current: item.kind) { kind in Task { await browser.rename(kind) } } }
             }
             if !isNamed(item) { naming(item) }
-            StrokeFactRow(facts: StrokeFact.all(item))
+            CardFrame { StatPart(StrokeFacts.all(item)) }
             if item.kind != .none {
                 outcomes(item, .row)
                 OutcomeRuleLine(last: aboutTheCurve)
@@ -121,17 +121,18 @@ struct StrokeDetailView: View {
     // MARK: Moving on
 
     private var bottomBar: some View {
-        pager(isOnPicture: false)
-            .padding(.horizontal, Space.l)
-            .padding(.vertical, Space.xs)
-            .background(Palette.surface.ignoresSafeArea(edges: .bottom))
+        HStack(spacing: Space.s) {
+            Button { browser.previous() } label: { Label("Cú trước", systemImage: "chevron.left") }.buttonStyle(.secondary).disabled(!browser.hasPrevious)
+            Button { browser.next() } label: { Label("Cú sau", systemImage: "chevron.right") }.buttonStyle(.primary).disabled(!browser.hasNext)
+        }
+        .bottomBar()
     }
 
-    private func pager(isOnPicture: Bool) -> some View {
+    private var pagerOnPicture: some View {
         HStack(spacing: 0) {
-            PagerButton(.previous, isOnPicture: isOnPicture) { browser.previous() }.disabled(!browser.hasPrevious)
+            PagerButton(.previous, isOnPicture: true) { browser.previous() }.disabled(!browser.hasPrevious)
             Spacer(minLength: 0)
-            PagerButton(.next, isOnPicture: isOnPicture) { browser.next() }.disabled(!browser.hasNext)
+            PagerButton(.next, isOnPicture: true) { browser.next() }.disabled(!browser.hasNext)
         }
     }
 }

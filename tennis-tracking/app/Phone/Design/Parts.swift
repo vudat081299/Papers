@@ -45,7 +45,7 @@ struct BigNumber: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(value)
-                .font(.system(size: size, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: size, weight: .bold).monospacedDigit())
                 .contentTransition(.numericText())
                 .minimumScaleFactor(0.6).lineLimit(1)
             if let unit { Text(unit).font(.headline) }
@@ -74,11 +74,27 @@ struct Chip<Label: View>: View {
                 .padding(.vertical, 6)
                 .frame(minHeight: 36)
                 .background(isOn ? Palette.accent : rest, in: Capsule())
+                .overlay { Capsule().strokeBorder(isOn ? .clear : Palette.outline, lineWidth: 1) }
                 .frame(minHeight: Touch.small)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// One or two words about the thing beside it.
+@MainActor
+struct Tag: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.caption.weight(.semibold)).foregroundStyle(Palette.accent)
+            .padding(.horizontal, 10).padding(.vertical, Space.xs)
+            .background(Palette.jadePale, in: Capsule())
+            .fixedSize()
     }
 }
 
@@ -167,6 +183,14 @@ private struct TightTouch: ViewModifier {
 }
 
 extension View {
+    /// Buttons that stay at the bottom of a screen while the rest scrolls.
+    func bottomBar() -> some View {
+        padding(.horizontal, Space.l)
+            .padding(.vertical, Space.s)
+            .background(Palette.background.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { Hairline() }
+    }
+
     /// For a line of text that can be tapped: it keeps its 44 points to tap and takes only the room of the text.
     func tightTouch() -> some View { modifier(TightTouch()) }
 

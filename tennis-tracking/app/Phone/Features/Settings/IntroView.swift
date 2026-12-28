@@ -183,9 +183,9 @@ private struct SymbolScene: View {
             .overlay {
                 Image(systemName: symbol)
                     .font(.system(size: 56, weight: .semibold))
-                    .foregroundStyle(Palette.ball)
+                    .foregroundStyle(Palette.accent)
                     .frame(width: 124, height: 124)
-                    .background(Palette.courtOutside, in: Circle())
+                    .background(Palette.surface, in: Circle())
             }
             .accessibilityHidden(true)
     }

@@ -57,7 +57,7 @@ private struct WeekBars: View {
     }
 
     private func bar(_ week: Int) -> some View {
-        RoundedRectangle(cornerRadius: Radius.bar, style: .continuous).fill(week == 0 ? Palette.accent : Palette.faint.opacity(0.35))
+        RoundedRectangle(cornerRadius: Radius.bar, style: .continuous).fill(week == 0 ? Palette.jade : Palette.jadeSoft)
     }
 
     private func share(_ week: Int) -> CGFloat { CGFloat(load.counts[week]) / CGFloat(max(1, load.counts.max() ?? 1)) }

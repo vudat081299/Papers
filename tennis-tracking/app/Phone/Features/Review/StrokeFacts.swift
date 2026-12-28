@@ -1,27 +1,23 @@
 import Foundation
 
-/// What is known about one stroke besides its kind: a value and what it means.
-struct StrokeFact: Identifiable, Equatable, Sendable {
-    var value: String
-    var meaning: String
-    var id: String { meaning }
-
-    static func all(_ item: StrokeItem) -> [StrokeFact] {
-        let time = StrokeFact(value: Format.clock(item.minute * 60), meaning: "Phút trong buổi")
+/// What is known about one stroke besides its kind.
+enum StrokeFacts {
+    static func all(_ item: StrokeItem) -> [Stat] {
+        let time = Stat(name: "Trong buổi", value: Format.clock(item.minute * 60))
         // Without a place there is no running speed either.
         return item.depth == nil || item.kind == .none ? [time, place(item)] : [time, place(item), run(item)]
     }
 
-    private static func place(_ item: StrokeItem) -> StrokeFact {
-        guard let depth = item.depth else { return StrokeFact(value: "–", meaning: "Không thấy chỗ đứng") }
-        return StrokeFact(value: Format.metres(abs(depth)), meaning: depth <= 0 ? "Trong sân" : "Sau vạch cuối")
+    private static func place(_ item: StrokeItem) -> Stat {
+        guard let depth = item.depth else { return Stat(name: "Chỗ đứng", value: "–", note: "không thấy") }
+        return Stat(name: depth <= 0 ? "Trong sân" : "Sau vạch cuối", value: Format.number(abs(depth), digits: 1), unit: "m")
     }
 
     /// Knowing it beforehand would colour the judgement of a doubtful ball.
-    private static func run(_ item: StrokeItem) -> StrokeFact {
-        guard item.outcome != nil else { return StrokeFact(value: "?", meaning: "Tốc độ chạy, hiện sau khi ghi") }
-        guard !item.isFar else { return StrokeFact(value: "–", meaning: "Nửa sân xa, không đo được tốc độ chạy") }
-        return StrokeFact(value: item.runMPS.map { Format.number($0, digits: 1) + " m/s" } ?? "–", meaning: "Chạy trước cú")
+    private static func run(_ item: StrokeItem) -> Stat {
+        guard item.outcome != nil else { return Stat(name: "Tốc độ chạy", value: "?", note: "hiện sau khi ghi") }
+        guard !item.isFar else { return Stat(name: "Tốc độ chạy", value: "–", note: "nửa sân xa, không đo được") }
+        return item.runMPS.map { Stat(name: "Tốc độ chạy", value: Format.number($0, digits: 1), unit: "m/s") } ?? Stat(name: "Tốc độ chạy", value: "–")
     }
 }
 

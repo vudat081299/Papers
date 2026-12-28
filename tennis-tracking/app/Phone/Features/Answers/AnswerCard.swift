@@ -16,19 +16,25 @@ struct AnswerCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Card {
-            AnswerHeading(question: answer.question, headline: answer.headline, symbol: answer.symbol, tint: tint)
-            ForEach(answer.rates) { rate in
-                RateBar(title: rate.title, detail: "\(rate.strokes)\u{00A0}cú", share: rate.share, color: color(rate.measure))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(rate.spoken)
+        CardFrame(answer.question) {
+            CardPart { result }
+            CardPart(spacing: Space.s) {
+                ForEach(answer.cautions, id: \.self) { Text($0).font(.footnote).foregroundStyle(Palette.faint) }
+                footer
             }
-            if let note = answer.note { Text(note).font(.subheadline) }
-            ForEach(answer.cautions, id: \.self) { Text($0).font(.footnote).foregroundStyle(Palette.faint) }
-            ForEach(answer.goals) { GoalBar(title: $0.title, done: $0.done, goal: $0.goal) }
-            if let action, needsStrokes { Button(action.title, action: action.run).buttonStyle(.primary) }
-            footer
         }
+    }
+
+    @ViewBuilder private var result: some View {
+        Verdict(answer.headline, symbol: answer.symbol, tint: tint)
+        ForEach(answer.rates) { rate in
+            RateBar(title: rate.title, detail: "\(rate.strokes)\u{00A0}cú", share: rate.share, color: rate.measure == .missed ? Palette.coral : Palette.jadeMid)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(rate.spoken)
+        }
+        if let note = answer.note { Text(note).font(.subheadline) }
+        ForEach(answer.goals) { GoalBar(title: $0.title, done: $0.done, goal: $0.goal) }
+        if let action, needsStrokes { Button(action.title, action: action.run).buttonStyle(.primary) }
     }
 
     private var needsStrokes: Bool { answer.state == .waiting || answer.state == .unclear }
@@ -50,9 +56,5 @@ struct AnswerCard: View {
         case .noDifference: return Palette.accent
         case .unclear, .waiting: return Palette.faint
         }
-    }
-
-    private func color(_ measure: AnswerRate.Measure) -> Color {
-        measure == .missed ? ShotOutcome.net.fill : ShotOutcome.in.fill
     }
 }

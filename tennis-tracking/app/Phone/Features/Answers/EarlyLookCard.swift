@@ -13,7 +13,7 @@ struct EarlyLookCard: View {
             SplitBar.outcomes(look.tally, missing: 0)
             CountGrid {
                 ForEach(ShotOutcome.buttons, id: \.self) { outcome in
-                    CountCell(title: outcome.title, count: look.tally[outcome] ?? 0) { mark(outcome) }
+                    CountCell(title: outcome.title, count: look.tally[outcome] ?? 0) { OutcomeMark(outcome) }
                 }
             }
             if let places = look.places { StandingPlaces(places: places) }
@@ -29,10 +29,6 @@ struct EarlyLookCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(look.landed) trên \(look.known) cú vào sân")
-    }
-
-    private func mark(_ outcome: ShotOutcome) -> some View {
-        Image(systemName: outcome.symbol).font(.subheadline.weight(.bold)).foregroundStyle(outcome.ink).accessibilityHidden(true)
     }
 
     private func link(_ misses: SessionStrokes) -> some View {

@@ -69,18 +69,23 @@ private struct DesignSheet: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Space.l) {
-                Card("Loại cú") {
-                    BigNumber(value: "24", unit: "cú")
-                    SplitBar.kinds(kinds)
-                    CountGrid {
-                        ForEach(StrokeKind.playable, id: \.self) { kind in CountCell(title: kind.shortTitle, count: kinds[kind] ?? 0) { KindMark(kind) } }
+                CardFrame("Thứ Hai, 12 tháng 1") {
+                    StatPart([Stat(name: "Cú", value: "24"), Stat(name: "Vào sân", value: "71", unit: "%"), Stat(name: "Tốc độ chạy", value: "?", note: "hiện sau khi ghi")])
+                    FigurePart {
+                        CourtSurface(isPlain: true, over: { context, size in
+                            for (index, kind) in StrokeKind.playable.enumerated() {
+                                context.draw(kind, at: CourtFrame.half.place(Point2(x: Double(index) * 2 - 1, y: Double(index) * 2 + 1), in: size), side: 11)
+                            }
+                        }).frame(height: 220)
                     }
-                } trailing: { MoreText(["Một đoạn giải thích."]) }
-                CourtSurface(over: { context, size in
-                    for (index, kind) in StrokeKind.playable.enumerated() {
-                        context.draw(kind, at: CourtFrame.half.place(Point2(x: Double(index) * 2 - 1, y: Double(index) * 2 + 1), in: size), side: 11)
+                    CardPart {
+                        SplitBar.kinds(kinds)
+                        CountGrid {
+                            ForEach(StrokeKind.playable, id: \.self) { kind in CountCell(title: kind.shortTitle, count: kinds[kind] ?? 0) { KindMark(kind) } }
+                        }
+                        SplitBar.outcomes([.in: 60, .net: 12, .out: 16, .unsure: 5], missing: 9)
                     }
-                })
+                } trailing: { Tag("Mới nhất") }
                 CourtScene().frame(height: 160)
                 Card {
                     RateBar(title: "Đang chạy", detail: "91 cú", share: 0.37)

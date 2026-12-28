@@ -47,7 +47,7 @@ struct CameraPlaceScene: View {
         cone.move(to: centre)
         cone.addArc(center: centre, radius: size.width * 2, startAngle: .degrees(middle - halfView), endAngle: .degrees(middle + halfView), clockwise: false)
         cone.closeSubpath()
-        context.fill(cone, with: .color(Palette.ball.opacity(0.2)))
+        context.fill(cone, with: .color(Palette.jadeSoft.opacity(0.45)))
     }
 
     private func paintDistance(_ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {
@@ -55,8 +55,8 @@ struct CameraPlaceScene: View {
         var line = Path()
         line.move(to: from)
         line.addLine(to: to)
-        context.stroke(line, with: .color(Palette.ball), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-        let label = Text("6 m").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ball)
+        context.stroke(line, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+        let label = Text("6 m").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.accent)
         context.draw(label, at: CGPoint(x: from.x + 10, y: (from.y + to.y) / 2), anchor: .leading)
     }
 
@@ -66,16 +66,16 @@ struct CameraPlaceScene: View {
         turned.translateBy(x: centre.x, y: centre.y)
         turned.rotate(by: direction(frame, size))
         let body = Path(roundedRect: CGRect(x: -5, y: -14, width: 10, height: 28), cornerRadius: 3)
-        turned.stroke(body, with: .color(Palette.courtOutside), lineWidth: 4)
-        turned.fill(body, with: .color(Palette.ball))
+        turned.stroke(body, with: .color(Palette.figure), lineWidth: 4)
+        turned.fill(body, with: .color(Palette.accent))
     }
 
     private func paintPlayer(_ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {
         let centre = frame.place(player, in: size)
         let dot = Path(ellipseIn: CGRect(x: centre.x - 7, y: centre.y - 7, width: 14, height: 14))
-        context.stroke(dot, with: .color(Palette.courtOutside), lineWidth: 4)
-        context.fill(dot, with: .color(.white))
-        let label = Text("Bạn").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+        context.stroke(dot, with: .color(Palette.figure), lineWidth: 4)
+        context.fill(dot, with: .color(Palette.coral))
+        let label = Text("Bạn").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
         context.draw(label, at: CGPoint(x: centre.x, y: centre.y + 18))
     }
 }

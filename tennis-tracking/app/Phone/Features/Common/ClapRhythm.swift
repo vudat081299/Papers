@@ -30,7 +30,7 @@ struct ClapRhythm: View {
             ForEach(beats, id: \.self) { beat in
                 let isOn = time.map { $0 >= beat && $0 < beat + 0.2 } ?? false
                 Circle()
-                    .fill(isOn ? Palette.ball : Palette.accent)
+                    .fill(isOn ? Palette.accent : Palette.jadeSoft)
                     .frame(width: 16, height: 16)
                     .scaleEffect(isOn ? 1.35 : 1)
                     .offset(x: beat / 1.75 * 60)

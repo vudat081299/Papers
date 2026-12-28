@@ -14,12 +14,14 @@ struct CourtMapView: View {
 
     var body: some View {
         let map = CourtMap(model.items.filter { kind == nil || $0.kind == kind })
-        Card("Chỗ đứng") {
-            if map.spots.isEmpty { nothing } else {
-                court(map)
-                caption(map)
+        CardFrame("Chỗ đứng") {
+            if map.spots.isEmpty { CardPart { nothing } } else {
+                FigurePart { court(map) }
+                CardPart {
+                    caption(map)
+                    if !map.withoutPlace.isEmpty { missing(map.withoutPlace) }
+                }
             }
-            if !map.withoutPlace.isEmpty, !map.spots.isEmpty { missing(map.withoutPlace) }
         } trailing: {
             if !map.spots.isEmpty || kind != nil { kindMenu }
         }
@@ -59,8 +61,9 @@ struct CourtMapView: View {
             .accessibilityElement()
             .accessibilityLabel("Mặt sân. \(map.summary)")
             .overlay { touch(map) }
-            .frame(maxWidth: 440)
-            .frame(maxWidth: .infinity)
+            // Beside the court there is room to scroll; a taller one would fill the screen.
+            .frame(maxHeight: 340)
+            .padding(.vertical, Space.s)
     }
 
     /// Marks are smaller than a fingertip: a tap goes to the nearest one, VoiceOver to each.
@@ -102,7 +105,7 @@ struct CourtMapView: View {
     private static let reading = [
         "Lưới ở phía trên. Khi bạn đổi sân, chỗ đứng được xoay về cùng một nửa.",
         "Dưới \(TennisConfig.positionMinStrokes) cú, mỗi hình là một cú. Chạm vào hình để xem cú ấy.",
-        "Từ \(TennisConfig.positionMinStrokes) cú, app đếm số cú trong từng ô 1 m: ô càng sáng thì càng nhiều cú. Chạm vào ô để xem các cú ở đó.",
+        "Từ \(TennisConfig.positionMinStrokes) cú, app đếm số cú trong từng ô 1 m: màu càng đậm thì càng nhiều cú. Chạm vào ô để xem các cú ở đó.",
         "Không cú nào gần lưới thì app vẽ gần hơn, chỉ phần cuối sân.",
         "Đứng xa hơn khung hình thì được vẽ sát mép.",
     ]
@@ -132,8 +135,7 @@ private struct DensityLegend: View {
     var body: some View {
         HStack(spacing: 6) {
             Text("Ít")
-            LinearGradient(colors: [Palette.ball.opacity(CourtMap.faintest), Palette.ball.opacity(CourtMap.brightest)], startPoint: .leading, endPoint: .trailing)
-                .background(Palette.courtInside)
+            LinearGradient(colors: Palette.densities, startPoint: .leading, endPoint: .trailing)
                 .frame(width: 56, height: 10)
                 .clipShape(Capsule())
             Text("Nhiều nhất \(largest) cú một ô")

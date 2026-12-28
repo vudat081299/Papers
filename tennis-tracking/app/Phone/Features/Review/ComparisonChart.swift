@@ -35,7 +35,7 @@ struct ComparisonChart: View {
         }
         .chartYAxis {
             AxisMarks(values: scale.marks) { value in
-                AxisGridLine()
+                AxisGridLine().foregroundStyle(Palette.hairline)
                 AxisValueLabel { if let number = value.as(Double.self) { Text(tick(number)).font(.caption) } }
             }
         }
@@ -59,13 +59,13 @@ struct ComparisonChart: View {
     @ChartContentBuilder private var history: some ChartContent {
         ForEach(all) { entry in
             LineMark(x: .value("Buổi", entry.date), y: .value("Số", shown(entry.value)))
-                .foregroundStyle(Palette.faint.opacity(0.4))
-                .lineStyle(StrokeStyle(lineWidth: 1))
+                .foregroundStyle(Palette.jadeSoft)
+                .lineStyle(StrokeStyle(lineWidth: 1.5))
         }
         ForEach(earlier) { entry in
             PointMark(x: .value("Buổi", entry.date), y: .value("Số", shown(entry.value)))
-                .foregroundStyle(Palette.faint)
-                .symbolSize(28)
+                .foregroundStyle(Palette.jadeMid)
+                .symbolSize(32)
         }
     }
 

@@ -64,23 +64,15 @@ struct OutcomeCard: View {
     }
 }
 
-/// The colour of one part of the bar with the symbol of its result.
+/// One part of the bar, small.
 @MainActor
-private struct OutcomeMark: View {
+struct OutcomeMark: View {
     let outcome: ShotOutcome?
-    @ScaledMetric private var side: CGFloat = 18
+    @ScaledMetric private var side: CGFloat = 16
 
     init(_ outcome: ShotOutcome?) { self.outcome = outcome }
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 5, style: .continuous)
-            .fill(outcome?.fill ?? Palette.sunken)
-            .frame(width: side, height: side)
-            .overlay {
-                if let outcome {
-                    Image(systemName: outcome.symbol).font(.system(size: side * 0.55, weight: .bold)).foregroundStyle(outcome.onFill)
-                }
-            }
-            .accessibilityHidden(true)
+        SwatchBox(Swatch(outcome)).frame(width: side, height: side).accessibilityHidden(true)
     }
 }
