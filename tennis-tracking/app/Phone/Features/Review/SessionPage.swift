@@ -1,0 +1,139 @@
+import SwiftUI
+import TennisCore
+
+/// What opens from the page of a session.
+enum SessionRoute: Hashable {
+    case strokes(title: String, StrokeFilter)
+    /// One stroke, and the ones to page through from it.
+    case stroke(String, among: [String])
+    case reel([String])
+    case rejected, quality
+
+    static func strokes(of kind: StrokeKind) -> SessionRoute { .strokes(title: kind.title, StrokeFilter(kinds: [kind])) }
+}
+
+/// One session: every stroke on the court, the share of balls in, and below when, where and how fast.
+@MainActor
+struct SessionPage: View {
+    let model: ReviewModel
+    let bundle: SessionBundle
+    let onOpen: (SessionRoute) -> Void
+    let onRecord: (OutcomeWalkView.Purpose) -> Void
+    let onRequest: (AnalysisRequest) -> Void
+    let onHands: () -> Void
+    let onNameDrill: () -> Void
+
+    @State private var choice: CourtChoice
+    @State private var selected: String?
+    @State private var comparisons: [SessionComparison]?
+
+    init(model: ReviewModel, bundle: SessionBundle, selected: String? = nil, onOpen: @escaping (SessionRoute) -> Void, onRecord: @escaping (OutcomeWalkView.Purpose) -> Void,
+         onRequest: @escaping (AnalysisRequest) -> Void, onHands: @escaping () -> Void, onNameDrill: @escaping () -> Void) {
+        self.model = model
+        self.bundle = bundle
+        self.onOpen = onOpen
+        self.onRecord = onRecord
+        self.onRequest = onRequest
+        self.onHands = onHands
+        self.onNameDrill = onNameDrill
+        _choice = State(initialValue: CourtChoice(for: model.items))
+        _selected = State(initialValue: selected)
+    }
+
+    private struct Basis: Equatable {
+        let rows: [ShotRow]
+        let drill: String?
+    }
+
+    var body: some View {
+        let map = CourtMap(model.items, showing: choice)
+        let actions = SessionAction.all(model.items, hasClips: bundle.hasClips)
+        HeroPage {
+            if model.items.contains(where: { $0.place != nil }) { court(map) } else { ring }
+        } content: {
+            news(isMain: actions.isEmpty)
+            SessionResultsPart(items: model.items, map: map, choice: choice, facts: model.card?.facts, isFirst: model.story == nil,
+                               isUnverified: bundle.hasVideo && bundle.sync?.status == .unverified, otherActions: Array(actions.dropFirst()), onOpen: onOpen, onAction: run)
+            details
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let action = actions.first {
+                Button { run(action) } label: { Label(action.title, systemImage: action.symbol) }.buttonStyle(.primary).pageButton()
+            }
+        }
+        .task(id: Basis(rows: model.rows, drill: bundle.info.drill)) { comparisons = await model.comparisons() }
+        .onChange(of: SessionSummary.counts(model.rows)) { _, counts in
+            // A correction can empty the chosen kind.
+            if let kind = choice.kind, counts[kind] == nil { choice = CourtChoice(for: model.items) }
+        }
+    }
+
+    // MARK: Top
+
+    private func court(_ map: CourtMap) -> some View {
+        VStack(spacing: Space.m) {
+            CourtStageView(map: map, selected: $selected, film: film) { item in onOpen(.stroke(item.id, among: map.spots.map(\.id))) }
+            CourtFilterBar(choice: $choice, kinds: StrokeKind.occurring(in: model.items), hasResults: model.items.contains { $0.outcome != nil })
+        }
+    }
+
+    private var ring: some View {
+        SessionRingHero(minutes: SessionMinutes(bundle, items: model.items)).padding(.top, Space.s)
+    }
+
+    private func film(_ item: StrokeItem) -> StrokePreview.Film? {
+        guard let url = model.videoURL, let second = model.videoTime(of: item) else { return nil }
+        return StrokePreview.Film(url: url, second: second)
+    }
+
+    // MARK: Page
+
+    /// What the analysis or the declared hands ask. Nothing when all is well.
+    @ViewBuilder private func news(isMain: Bool) -> some View {
+        if let story = model.story { AnalysisPart(story: story, isMain: isMain, onRequest: onRequest) }
+        if let check = HandCheck(info: bundle.info, work: bundle.work, items: model.items) {
+            HandQuestion(check: check, onOpen: onHands) { Task { await model.confirmHands() } }.padding(.bottom, Space.m)
+        }
+    }
+
+    @ViewBuilder private var details: some View {
+        let shown = choice.ofKind(model.items)
+        if let columns = MinuteColumns(shown, minutes: bundle.playedSeconds / 60) {
+            MinutesPart(title: "\(choice.kind?.title ?? "Cú") theo phút", columns: columns)
+        }
+        if model.items.contains(where: { $0.place != nil }) { StandingPart(squares: StandingSquares(shown)) }
+        if bundle.info.measuresSwing, !model.items.isEmpty { SwingPart(speeds: SwingSpeeds(model.rows, chosen: choice.kind)) { onOpen(.strokes(of: $0)) } }
+        if !model.items.isEmpty { ComparisonsSection(comparisons: comparisons, onNameDrill: onNameDrill) }
+        PagePart {
+            let quality = DataQuality(bundle)
+            Button { onOpen(.quality) } label: { DataQualityLabel(quality: quality) }.buttonStyle(.plain)
+            if !model.rejected.isEmpty {
+                Button { onOpen(.rejected) } label: { RowLabel("\(model.rejected.count) nhịp không tính là cú", symbol: "nosign") }.buttonStyle(.plain)
+            }
+        }
+    }
+
+    // MARK: Actions
+
+    private func run(_ action: SessionAction) {
+        switch action {
+        case .recordForehands: onRecord(.forehands)
+        case .recordMarked: onRecord(.marked)
+        case .watchMissedForehands(let ids), .watchMisses(let ids): onOpen(.reel(ids))
+        }
+    }
+}
+
+private extension View {
+    /// The main button at the bottom of a page, which fades out under it.
+    func pageButton() -> some View {
+        padding(.horizontal, Space.page)
+            .padding(.top, Space.xl)
+            .padding(.bottom, Space.s)
+            .background {
+                LinearGradient(colors: [Palette.background.opacity(0), Palette.background, Palette.background], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea(edges: .bottom)
+                    .allowsHitTesting(false)
+            }
+    }
+}

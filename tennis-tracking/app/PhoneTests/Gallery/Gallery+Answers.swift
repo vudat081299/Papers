@@ -19,13 +19,6 @@ extension Gallery {
         GalleryPage("answers-missed-sessions") { _ in
             NavigationStack { MissedSessionsView(group: .init(movement: .running, sessions: (0..<4).map { SessionStrokes(id: "\($0)", date: Samples.day, count: 14 - $0) })) }
         },
-        GalleryPage("answers-weeks") { _ in
-            ScrollView {
-                VStack(spacing: Space.l) { WeeklyLoadCard(load: Samples.load([310, 0, 96, 140])); WeeklyLoadCard(load: Samples.jump); WeeklyLoadCard(load: Samples.load([])) }
-                    .padding(Space.l)
-            }
-            .screenBackground()
-        },
     ]
 
     private static let questionPages: [GalleryPage] = Samples.known.enumerated().map { index, question in
@@ -159,7 +152,7 @@ private enum Samples {
         return Point2(x: -0.6 + back * 1.3, y: 5.5 + across * 2.2)
     })
 
-    private static let usual = SessionComparison(metric: .inRate, date: day, current: .init(sessionID: "s", date: day, value: 0.68, count: 118),
+    private static let usual = SessionComparison(metric: .inRate, current: .init(sessionID: "s", date: day, value: 0.68, count: 118),
                                                  earlier: [0.66, 0.71, 0.64, 0.7, 0.68, 0.62, 0.72, 0.67, 0.74, 0.69].map { .init(sessionID: "\($0)", date: day, value: $0, count: 90) },
                                                  verdict: .usual, usual: 0.53...0.8)
 
@@ -182,15 +175,6 @@ private enum Samples {
         .swingSpeed([]),
         .method(MissAnswer(miss(.waiting))),
     ]
-
-    static func load(_ counts: [Int]) -> WeeklyLoad {
-        let sessions = counts.enumerated().map { (date: day.addingTimeInterval(-Double($0.offset) * 7 * 86_400 - 86_400), strokes: $0.element) }
-        return WeeklyLoad(sessions, now: day)
-    }
-
-    /// Two sessions this week after three quiet weeks: enough for the warning.
-    static let jump = WeeklyLoad([(1, 300), (3, 300), (9, 200), (15, 200), (25, 200), (40, 200)].map { (date: day.addingTimeInterval(-$0.0 * 86_400), strokes: $0.1) },
-                                 now: day)
 
     static func trial(played: Int, name: String = "Đến sớm, bước nhỏ") -> Trial {
         var trial = Trial.draw(name: name, oldWay: "Đánh như thường lệ", newWay: "Đến sớm, bước nhỏ chỉnh chỗ đứng, giữ thăng bằng khi đánh", blocksPerArm: 13, strokesPerBlock: 10,

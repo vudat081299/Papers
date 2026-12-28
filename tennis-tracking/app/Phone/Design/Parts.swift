@@ -35,24 +35,6 @@ struct CountCell<Mark: View>: View {
     }
 }
 
-/// What the marks and colours of the kinds mean, right where they are seen, with how many there are of each.
-@MainActor
-struct KindKey: View {
-    let counts: [StrokeKind: Int]
-
-    var body: some View {
-        ChipFlow(spacing: Space.m) {
-            ForEach((StrokeKind.playable + [.unknown]).filter { (counts[$0] ?? 0) > 0 }, id: \.self) { kind in
-                HStack(spacing: 5) {
-                    KindMark(kind, side: 9)
-                    Text("\(kind.shortTitle) \(counts[kind] ?? 0)").font(.caption.monospacedDigit()).foregroundStyle(Palette.faint)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-}
-
 /// One line of a legend.
 @MainActor
 struct KeyItem<Mark: View>: View {

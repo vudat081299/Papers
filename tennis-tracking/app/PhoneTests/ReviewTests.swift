@@ -111,9 +111,6 @@ final class ReviewTests: XCTestCase {
         XCTAssertNil(made[2].current)
         XCTAssertEqual(made[2].headline, "Buổi này chưa đủ \(TennisConfig.unusualMinStrokes) cú")
         XCTAssertTrue(made[1].headline.contains("cao hơn"))
-        XCTAssertEqual(made[2].date, made[0].current?.date)
-        let swings = made[1].earlier.map(\.value).sorted()
-        XCTAssertEqual(made[1].middle!, (swings[needed / 2 - 1] + swings[needed / 2]) / 2, accuracy: 1e-9)
         // Backhands have no part in the share of balls in.
         var more = now
         more.rows += rows("s20", missRunning: 0, missStanding: 0).map { row in

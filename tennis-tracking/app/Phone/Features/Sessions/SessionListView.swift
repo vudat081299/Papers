@@ -1,21 +1,28 @@
 import SwiftUI
 import TennisCore
 
+/// The home page and the sessions behind it.
 @MainActor
 struct SessionListView: View {
     @Environment(AppModel.self) private var app
-    @Binding var path: [String]
     @Environment(\.mainNavigation) private var navigation
+    @Binding var path: [String]
     @State private var model = SessionListModel()
-    @State private var showsSettings = false
-    @State private var showsExport = false
+    @State private var sheet: Sheet?
     @State private var deleting: SessionCard?
-    @State private var recording: Recording?
+    @State private var request: AnalysisRequest?
 
-    private struct Recording: Identifiable {
-        let review: ReviewModel
-        let purpose: OutcomeWalkView.Purpose
-        var id: String { "\(review.sessionID)/\(purpose)" }
+    private enum Sheet: Identifiable {
+        case settings, export
+        case record(ReviewModel, OutcomeWalkView.Purpose)
+
+        var id: String {
+            switch self {
+            case .settings: return "settings"
+            case .export: return "export"
+            case .record(let review, _): return review.sessionID
+            }
+        }
     }
 
     var body: some View {
@@ -23,27 +30,18 @@ struct SessionListView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .screenBackground()
-                .bandNavigation("Buổi chơi")
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Xuất cho máy tính", systemImage: "square.and.arrow.up") { showsExport = true }
-                            .disabled(app.sessions?.isEmpty ?? true)
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Cài đặt", systemImage: "gearshape") { showsSettings = true }
-                    }
-                }
+                .navigationTitle(MainPage.sessions.title)
+                .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: String.self) { id in
                     SessionDetailView(app: app, sessionID: id) { path = [$0] }
                         // A joined session has a new id and needs a fresh screen.
                         .id(id)
                 }
         }
-        .sheet(isPresented: $showsSettings) { SettingsView() }
-        .sheet(isPresented: $showsExport) { WebExportView(app: app) }
-        .sheet(item: $recording) { OutcomeWalkView(model: $0.review, purpose: $0.purpose) }
+        .sheet(item: $sheet, onDismiss: { Task { await refresh() } }, content: content)
+        .carriesOut($request, for: model.latest) { path = [$0] }
         .task(id: app.sessions) { await model.load(app) }
-        .onChange(of: app.analysis.revision) { Task { await app.reload() } }
+        .onChange(of: app.analysis.revision) { Task { await refresh() } }
         // Kinds and results may have been changed inside the session.
         .onChange(of: path) { if path.isEmpty { Task { await refresh() } } }
     }
@@ -55,78 +53,42 @@ struct SessionListView: View {
 
     @ViewBuilder private var content: some View {
         if let sessions = app.sessions {
-            if sessions.isEmpty { NoSessions { navigation.film(nil) } } else { list(sessions).mainBar() }
+            if sessions.isEmpty {
+                FirstDayPage(menu: menu) { navigation.film(nil) }.mainBar(filmsItself: true)
+            } else {
+                home(sessions).mainBar()
+            }
         } else {
             ProgressView("Đang mở…")
         }
     }
 
-    private func list(_ sessions: [SessionCard]) -> some View {
-        let sameDay = SessionListModel.sameDay(sessions.map { ($0.id, $0.date) })
-        return List {
-            if let newest = sessions.first {
-                row(newest) { latest(newest, showsTime: sameDay.contains(newest.id)) }
+    private func home(_ sessions: [SessionCard]) -> some View {
+        HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, menu: menu, onOpen: { path.append($0.id) },
+                 onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record)
+            .refreshable { await refresh() }
+            .confirmationDialog("Xoá cả buổi này?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                                titleVisibility: .visible, presenting: deleting) { card in
+                Button("Xoá video, dữ liệu và nhãn", role: .destructive) { Task { await app.delete(card.id) } }
+            } message: { card in
+                Text(card.hasMotion ? "Không lấy lại được." : "Không lấy lại được. Watch chưa gửi xong dữ liệu của buổi này.")
             }
-            if sessions.count > 1 {
-                Text("Trước đó").font(.headline).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                    .padding(.top, Space.m)
-                    .bareRow()
-            }
-            ForEach(sessions.dropFirst()) { card in
-                earlier(card, isFirst: card.id == sessions[1].id, isLast: card.id == sessions.last?.id) {
-                    Button { path.append(card.id) } label: {
-                        SessionRow(card: card, state: app.analysis.states[card.id], tally: model.tallies[card.id], showsTime: sameDay.contains(card.id))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .refreshable { await refresh() }
-        .confirmationDialog("Xoá cả buổi này?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                            titleVisibility: .visible, presenting: deleting) { card in
-            Button("Xoá video, dữ liệu và nhãn", role: .destructive) { Task { await app.delete(card.id) } }
-        } message: { card in
-            Text(card.hasMotion ? "Không lấy lại được." : "Không lấy lại được. Watch chưa gửi xong dữ liệu của buổi này.")
-        }
     }
 
-    private func row<Content: View>(_ card: SessionCard, @ViewBuilder content: () -> Content) -> some View {
-        content().bareRow().swipeActions { delete(card) }
+    private var menu: HomeMenu {
+        HomeMenu(canExport: app.sessions?.isEmpty == false, onSettings: { sheet = .settings }, onExport: { sheet = .export })
     }
 
-    /// A slice of the one card that holds all earlier sessions.
-    private func earlier<Content: View>(_ card: SessionCard, isFirst: Bool, isLast: Bool, @ViewBuilder content: () -> Content) -> some View {
-        content()
-            .cardRow(isFirst: isFirst, isLast: isLast)
-            .swipeActions { delete(card) }
+    private func record(_ card: SessionCard, _ purpose: OutcomeWalkView.Purpose) {
+        let review = model.latest.flatMap { $0.sessionID == card.id ? $0 : nil } ?? ReviewModel(app: app, sessionID: card.id)
+        sheet = .record(review, purpose)
     }
 
-    private func delete(_ card: SessionCard) -> some View {
-        Button("Xoá", systemImage: "trash") { deleting = card }.tint(Palette.stop)
-    }
-
-    private func latest(_ card: SessionCard, showsTime: Bool) -> some View {
-        let review = model.latest?.sessionID == card.id ? model.latest : nil
-        return LatestSessionCard(card: card, state: app.analysis.states[card.id], tally: model.tallies[card.id], showsTime: showsTime, review: review) {
-            path.append(card.id)
-        } onRecord: { purpose in
-            if let review { recording = Recording(review: review, purpose: purpose) }
-        }
-    }
-}
-
-@MainActor
-struct NoSessions: View {
-    let onCapture: () -> Void
-
-    var body: some View {
-        ScrollView {
-            EmptyState("Chưa có buổi nào", text: "Đặt iPhone sau góc sân, đeo Watch, rồi quay. App tìm từng cú cho bạn xem lại.") {
-                Button(action: onCapture) { Label("Quay buổi mới", systemImage: "video.fill") }.buttonStyle(.primary)
-            }
-            .padding(.top, Space.xl)
+    @ViewBuilder private func content(_ sheet: Sheet) -> some View {
+        switch sheet {
+        case .settings: SettingsView()
+        case .export: WebExportView(app: app)
+        case .record(let review, let purpose): OutcomeWalkView(model: review, purpose: purpose)
         }
     }
 }

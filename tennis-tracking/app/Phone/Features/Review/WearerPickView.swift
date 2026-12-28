@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 struct WearerPickView: View {
     @State private var pick: WearerPick
+    @State private var asksToSkip = false
     @Environment(\.dismiss) private var dismiss
 
     init(model: ReviewModel, url: URL, places: [Double]) {
@@ -15,19 +16,8 @@ struct WearerPickView: View {
     var body: some View {
         NavigationStack {
             GeometryReader { proxy in
-                let isWide = proxy.size.width > proxy.size.height
-                let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
-                layout {
-                    WearerPicture(pick: pick).frame(maxHeight: isWide ? .infinity : nil)
-                        // Not under the title, which would be black on black.
-                        .background(.black, ignoresSafeAreaEdges: isWide ? [.leading, .bottom] : [])
-                    panel(isWide: isWide).frame(maxWidth: isWide ? 340 : .infinity)
-                        .dynamicTypeSize(...(isWide ? DynamicTypeSize.xxxLarge : .accessibility5))
-                }
+                if proxy.size.width > proxy.size.height { lying } else { upright }
             }
-            .screenBackground()
-            .navigationTitle(pick.places.count > 1 ? "Đâu là bạn? \(pick.index + 1) / \(pick.places.count)" : "Đâu là bạn?")
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(pick.hasReplies ? "Lưu và để sau" : "Để sau") { Task { await pick.finish() } } } }
         }
         // Answers already given are kept through the button, not lost with a swipe.
@@ -35,36 +25,84 @@ struct WearerPickView: View {
         .task(id: [Double(pick.index), pick.time]) { await pick.load() }
         .sensoryFeedback(.selection, trigger: pick.chosen) { $1 != nil }
         .onChange(of: pick.isDone) { dismiss() }
+        .asksToSkipPlaces($asksToSkip) { await pick.skip() }
     }
 
-    private func panel(isWide: Bool) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: isWide ? Space.m : Space.l) {
-                if pick.isOffGround {
-                    Notice(.warning, title: "Chỗ này không nằm trên mặt sân", text: "Hãy chạm vào hai bàn chân.")
+    private var place: String { pick.places.count > 1 ? "Đâu là bạn? \(pick.index + 1) trên \(pick.places.count)" : "Đâu là bạn?" }
+
+    private var upright: some View {
+        HeroPage {
+            VStack(spacing: Space.m) {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    Text(pick.holdsUpAnalysis ? "Chạm vào bạn để app làm tiếp" : "Chạm vào bạn").font(.largeTitle.bold()).tracking(-0.8).accessibilityAddTraits(.isHeader)
+                    Text(pick.holdsUpAnalysis ? "App đang dừng để chờ bạn." : "Tới khi bạn trả lời, vị trí ở những chỗ này để trống.")
+                        .font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint)
                 }
-                WearerFaces(pick: pick, width: isWide ? 60 : 84)
-                Text(pick.people.isEmpty ? "Chạm vào chỗ hai bàn chân của bạn." : "Chạm vào bạn. Không có khung quanh bạn thì chạm vào chỗ hai bàn chân.")
-                    .font(.subheadline).foregroundStyle(Palette.faint)
-                if pick.canUndo { Button("Trả lời lại chỗ trước") { pick.undo() }.buttonStyle(.text).tightTouch() }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Space.page)
+                WearerPicture(pick: pick)
+                Text("Người nhỏ quá thì chụm hai ngón để phóng to").font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
+                    .padding(.horizontal, Space.page)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(isWide ? Space.m : Space.l)
+            .padding(.top, Space.s)
+        } content: {
+            answers(faceWidth: 84)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            // On its side the phone has no height for two rows of buttons.
-            let layout = isWide ? AnyLayout(HStackLayout(spacing: Space.s)) : AnyLayout(VStackLayout(spacing: Space.s))
             VStack(spacing: Space.s) {
                 clock
-                layout {
-                    Button("Đây là tôi") { Task { await pick.confirm() } }.buttonStyle(.primary).disabled(pick.chosen == nil)
-                    Button(isWide ? "Không có tôi" : "Không có tôi trong hình") { Task { await pick.answerAbsent() } }.buttonStyle(.secondary)
-                        .accessibilityLabel("Không có tôi trong hình")
-                }
+                confirm
             }
             .bottomBar()
         }
+        .tint(Palette.accent)
+        .nightNavigation(place)
+    }
+
+    /// The picture as large as it gets, everything else beside it.
+    private var lying: some View {
+        HStack(spacing: 0) {
+            // Not under the title, which would be black on black.
+            WearerPicture(pick: pick).frame(maxHeight: .infinity).background(.black, ignoresSafeAreaEdges: [.leading, .bottom])
+            ScrollView { VStack(alignment: .leading, spacing: 0) { answers(faceWidth: 60) }.padding(Space.m) }
+                .scrollBounceBehavior(.basedOnSize)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    VStack(spacing: Space.s) {
+                        clock
+                        confirm
+                    }
+                    .bottomBar()
+                }
+                .frame(maxWidth: 340)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        }
+        .foregroundStyle(Palette.ink)
+        .screenBackground()
+        .bandNavigation(place)
+    }
+
+    @ViewBuilder private func answers(faceWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            if pick.isOffGround {
+                Notice(.warning, title: "Chỗ này không nằm trên mặt sân", text: "Hãy chạm vào hai bàn chân.")
+            }
+            WearerFaces(pick: pick, width: faceWidth)
+            Text(pick.people.isEmpty ? "Chạm vào chỗ hai bàn chân của bạn." : "Không có khung quanh bạn thì chạm vào chỗ hai bàn chân.")
+                .font(.subheadline).foregroundStyle(Palette.faint)
+            Button("Không có tôi trong hình này") { Task { await pick.answerAbsent() } }.buttonStyle(.secondary)
+            if pick.canUndo { Button("Trả lời lại chỗ trước") { pick.undo() }.buttonStyle(.text).frame(maxWidth: .infinity) }
+        }
+        .padding(.bottom, Space.m)
+        PagePart("Vì sao phải hỏi?") {
+            Text("Trong hình có thể có nhiều người. App chỉ đo chỗ đứng của đúng bạn, chỗ nào không chắc thì hỏi.")
+                .font(.subheadline).foregroundStyle(Palette.faint)
+            Button("Bỏ qua, chỉ xem các cú") { asksToSkip = true }.buttonStyle(.text).frame(maxWidth: .infinity)
+        }
+    }
+
+    private var confirm: some View {
+        Button("Đây là tôi") { Task { await pick.confirm() } }.buttonStyle(.primary).disabled(pick.chosen == nil)
     }
 
     /// Other moments of the video, when the players cannot be told apart in this one.

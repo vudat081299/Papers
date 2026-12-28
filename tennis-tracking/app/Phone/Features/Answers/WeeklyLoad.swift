@@ -7,7 +7,9 @@ struct WeeklyLoad: Equatable, Sendable {
     static let jump = 1.5
     static let weeks = 4
 
-    var counts: [Int]
+    /// The strokes of each session, week by week, in the order the sessions were given.
+    let sessions: [[Int]]
+    var counts: [Int] { sessions.map { $0.reduce(0, +) } }
     /// Average of the earlier weeks that lie wholly after the first session; `nil` with fewer than two of them.
     var usual: Double?
     /// Average session of those weeks. Even a steady rhythm puts one session more in some weeks than in others.
@@ -24,7 +26,7 @@ struct WeeklyLoad: Equatable, Sendable {
                 return session.strokes > 0 && age >= Double(index) && age < Double(index + 1)
             }.map(\.strokes)
         }
-        counts = byWeek.map { $0.reduce(0, +) }
+        self.sessions = byWeek
         let first = sessions.filter { $0.strokes > 0 }.map(\.date).min() ?? now
         // A week the player started in the middle of would make the habit look smaller than it is.
         known = min(Self.weeks, Int(now.timeIntervalSince(first) / week))

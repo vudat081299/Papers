@@ -2,20 +2,27 @@ import Foundation
 import Observation
 import TennisCore
 
-/// What the list shows beyond the cards of `AppModel`: the kinds of strokes in each session, and the newest session as a whole.
+/// What the home page shows beyond the cards of `AppModel`: the newest session as a whole, and what the sessions say together.
 @MainActor
 @Observable
 final class SessionListModel {
-    private(set) var tallies: [String: [StrokeKind: Int]] = [:]
     private(set) var latest: ReviewModel?
+    private(set) var digests: [String: SessionDigest] = [:]
+    private(set) var load: WeeklyLoad?
+    /// The forehands of the newest session among the earlier ones of its drill; `nil` when there are too few of them, or no drill.
+    private(set) var comparison: SessionComparison?
+    /// Of every session, oldest first.
+    private(set) var rows: [SessionRows] = []
 
     func load(_ app: AppModel) async {
-        guard let newest = app.sessions?.first else { return }
-        let review = latest?.sessionID == newest.id ? latest! : ReviewModel(app: app, sessionID: newest.id)
+        guard let newest = app.sessions?.first else { return latest = nil }
+        let review = latest.flatMap { $0.sessionID == newest.id ? $0 : nil } ?? ReviewModel(app: app, sessionID: newest.id)
         await review.load()
         latest = review
-        let rows = await app.allRows()
-        tallies = Dictionary(rows.map { ($0.info.sessionID, SessionSummary.counts($0.rows)) }, uniquingKeysWith: { $1 })
+        rows = await app.allRows()
+        digests = Dictionary(rows.map { ($0.info.sessionID, SessionDigest($0)) }, uniquingKeysWith: { $1 })
+        load = rows.isEmpty ? nil : WeeklyLoad(rows)
+        comparison = SessionComparison.make(current: newest.id, sessions: rows).first { $0.metric == .inRate && $0.current != nil }
     }
 
     /// Sessions that share their day with another one; only those need the time next to the date.

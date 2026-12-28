@@ -22,6 +22,9 @@ final class WalkthroughTests: XCTestCase {
 
     private func button(_ text: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch }
 
+    /// The heading of the first page opens its session.
+    private var newest: XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Buổi gần nhất'")).firstMatch }
+
     /// Taps and waits for the screen to come to rest.
     @discardableResult
     private func tap(_ element: XCUIElement, _ name: String, then seconds: Double = 2) -> Bool {
@@ -37,9 +40,9 @@ final class WalkthroughTests: XCTestCase {
     private func open() throws {
         app.launchArguments = ["-introSeen", "YES"]
         app.launch()
-        XCTAssertTrue(app.navigationBars["Buổi chơi"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["Buổi chơi"].waitForExistence(timeout: 30))
         settle(3)
-        guard app.cells.firstMatch.waitForExistence(timeout: 20) else { throw XCTSkip("no sessions on this simulator") }
+        guard newest.waitForExistence(timeout: 20) else { throw XCTSkip("no sessions on this simulator") }
     }
 
     func test1Intro() {
@@ -53,18 +56,21 @@ final class WalkthroughTests: XCTestCase {
     func test2SessionWithVideo() throws {
         try open()
         shoot("02-sessions")
-        // The lower part of the card has a button of its own.
-        app.cells.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.15)).tap()
-        XCTAssertTrue(app.buttons["Tổng kết"].waitForExistence(timeout: 60), "a session with a video opens")
-        settle(3)
-        shoot("03-summary")
+        app.swipeUp()
+        settle()
+        shoot("02-sessions-more")
+        app.swipeDown()
+        tap(newest, "the newest session", then: 4)
+        XCTAssertTrue(button("Tất cả").waitForExistence(timeout: 60), "a session with a video opens")
+        shoot("03-session")
         for part in 1...4 {
             app.swipeUp()
             settle()
-            shoot("04-summary-\(part)")
+            shoot("04-session-\(part)")
         }
+        for _ in 1...4 { app.swipeDown() }
 
-        tap(app.buttons["Các cú"], "the strokes", then: 3)
+        tap(button("Tất cả"), "the strokes", then: 3)
         shoot("05-strokes")
         let stroke = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', lúc '")).firstMatch
         if tap(stroke, "a stroke in the list", then: 5) {
@@ -72,13 +78,13 @@ final class WalkthroughTests: XCTestCase {
             app.swipeUp()
             settle()
             shoot("07-stroke-more")
-            tap(app.navigationBars.buttons.firstMatch, "the way back")
+            tap(app.navigationBars.buttons.firstMatch, "the way back to the strokes")
         }
+        tap(app.navigationBars.buttons.firstMatch, "the way back to the session")
 
-        tap(app.buttons["Tổng kết"], "the summary", then: 2)
-        if tap(button("Ghi kết quả"), "the button to record results", then: 5) {
+        if tap(button("Chấm "), "the button to give results", then: 5) {
             shoot("08-results")
-            for _ in 0..<2 { tap(button("Vào"), "the button In") }
+            for _ in 0..<2 { tap(button("Kết quả: Vào"), "the button In") }
             shoot("09-results-next")
             tap(app.buttons["Đóng"], "the button to close the results")
         }
@@ -107,6 +113,7 @@ final class WalkthroughTests: XCTestCase {
             tap(app.navigationBars.buttons.firstMatch, "the way out of the trial")
         }
         tap(app.buttons["Buổi chơi"], "the sessions")
+        tap(app.buttons["Cài đặt và xuất"], "the gear")
         tap(app.buttons["Cài đặt"], "the settings")
         shoot("24-settings")
         XCTAssertEqual(app.state, .runningForeground)
@@ -115,7 +122,8 @@ final class WalkthroughTests: XCTestCase {
     /// The file for the computer; ends at the share sheet, which opens by itself.
     func test5Export() throws {
         try open()
-        tap(app.navigationBars.buttons["Xuất cho máy tính"], "the button to export")
+        tap(app.buttons["Cài đặt và xuất"], "the gear")
+        tap(app.buttons["Xuất cho máy tính"], "the button to export")
         shoot("40-export")
         _ = app.otherElements["ActivityListView"].waitForExistence(timeout: 60)
         settle(3)
@@ -126,7 +134,7 @@ final class WalkthroughTests: XCTestCase {
     /// The simulator has no camera, so this ends at the screen that says so.
     func test4Record() throws {
         try open()
-        tap(button("Quay buổi mới"), "the button to film", then: 4)
+        tap(app.buttons["Quay buổi mới"], "the button to film", then: 4)
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         for _ in 0..<4 {
             let allow = system.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK', 'Cho phép', 'Allow While Using App'}")).firstMatch

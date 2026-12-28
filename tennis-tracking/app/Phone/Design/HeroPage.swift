@@ -267,7 +267,8 @@ extension PagePart where Trailing == EmptyView {
 @MainActor
 struct TaskRow: View {
     let title: String
-    let share: Double
+    /// `nil` when nothing is counted.
+    var share: Double?
     let remark: String
     let button: String
     let action: () -> Void
@@ -276,7 +277,7 @@ struct TaskRow: View {
         SideBySide(alignment: .center) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(.headline).fixedSize(horizontal: false, vertical: true)
-                ShareBar(share: share, color: Palette.jade, height: 8)
+                if let share { ShareBar(share: share, color: Palette.jade, height: 8) }
                 Text(remark).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
             }
             .frame(minWidth: 190)

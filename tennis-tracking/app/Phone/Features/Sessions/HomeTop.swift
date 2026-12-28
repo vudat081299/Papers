@@ -1,0 +1,84 @@
+import SwiftUI
+
+/// Behind the gear: what belongs to the app rather than to a session.
+@MainActor
+struct HomeMenu: View {
+    let canExport: Bool
+    let onSettings: () -> Void
+    let onExport: () -> Void
+
+    var body: some View {
+        Menu {
+            Button("Cài đặt", systemImage: "gearshape", action: onSettings)
+            Button("Xuất cho máy tính", systemImage: "square.and.arrow.up", action: onExport).disabled(!canExport)
+        } label: {
+            Image(systemName: "gearshape").font(.system(size: 19, weight: .medium)).foregroundStyle(Palette.onNight)
+                .frame(width: Touch.small, height: Touch.small)
+                .background(Palette.nightGlass, in: Circle())
+        }
+        .accessibilityLabel("Cài đặt và xuất")
+    }
+}
+
+/// Which session the top of the page is about. The words open it.
+@MainActor
+struct HomeHeading: View {
+    let eyebrow: String
+    let title: String
+    let menu: HomeMenu
+    let onOpen: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Space.m) {
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(eyebrow).font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint)
+                    // One text, so that the arrow stays with the last word.
+                    (Text(title) + Text("\u{00A0}") + Text(Image(systemName: "chevron.right")).font(.title3.bold())).font(.title.bold()).tracking(-0.6)
+                        .multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(eyebrow), \(title)")
+            .accessibilityHint("Mở buổi này")
+            menu
+        }
+        .padding(.horizontal, Space.page)
+    }
+}
+
+/// The heading once the top has scrolled away.
+@MainActor
+struct HomeStrip: View {
+    /// `nil` until strokes are found.
+    let minutes: SessionMinutes?
+    let title: String
+    let detail: String
+    let menu: HomeMenu
+    let onOpen: () -> Void
+
+    var body: some View {
+        HStack(spacing: Space.m) {
+            Button(action: onOpen) {
+                HStack(spacing: Space.m) {
+                    if let minutes { SessionRing(series: minutes.series, showsRest: false).frame(width: 52, height: 52) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.headline)
+                        Text(detail).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint)
+                    }
+                    .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            menu
+        }
+        // It covers the page, so it may not grow with it.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, Space.page)
+        .padding(.bottom, Space.s)
+    }
+}

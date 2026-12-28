@@ -1,6 +1,6 @@
 import Foundation
 
-/// How long the rest of a step will take, from how fast it has really gone while the screen was open.
+/// How long the rest of a step will take, from how fast it has really gone since the app began or resumed it.
 struct AnalysisPace: Equatable, Sendable {
     /// Before this the speed says little.
     static let minimumSeconds = 8.0

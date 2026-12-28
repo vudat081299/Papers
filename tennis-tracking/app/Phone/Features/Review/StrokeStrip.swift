@@ -11,6 +11,7 @@ struct StrokeStrip: View {
     let time: (StrokeItem) -> Double?
     let onPick: (String) -> Void
 
+    private static let size = CGSize(width: 92, height: 56)
     private let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
 
     var body: some View {
@@ -18,7 +19,7 @@ struct StrokeStrip: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 11) { ForEach(items) { cell($0) } }.padding(.horizontal, Space.page)
             }
-            .frame(height: StrokePicture.size.height + 12)
+            .frame(height: Self.size.height + 12)
             .onAppear { reader.scrollTo(current, anchor: .center) }
             .onChange(of: current) { withAnimation { reader.scrollTo(current, anchor: .center) } }
         }
@@ -45,14 +46,14 @@ struct StrokeStrip: View {
 
     @ViewBuilder private func picture(_ item: StrokeItem) -> some View {
         if let videoURL, let time = time(item) {
-            StrokePicture(url: videoURL, time: time)
+            VideoThumbnail(url: videoURL, second: time).frame(width: Self.size.width, height: Self.size.height)
         } else {
             VStack(spacing: Space.xs) {
                 KindMark(item.kind)
                 Text(Format.clock(item.minute * 60)).font(.caption.monospacedDigit())
             }
             .foregroundStyle(Palette.ink)
-            .frame(width: StrokePicture.size.width, height: StrokePicture.size.height)
+            .frame(width: Self.size.width, height: Self.size.height)
             .background(Palette.tile)
         }
     }

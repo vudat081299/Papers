@@ -69,8 +69,10 @@ final class PipelineTests: XCTestCase {
         let items = StrokeItem.build(bundle, rows: bundle.rows)
         XCTAssertEqual(items.count, ids.count)
         XCTAssertEqual(items[0].place!.distance(to: Self.wearer(items[0].tVideo! - start)), 0, accuracy: 0.3)
-        let map = CourtMap(items)
-        XCTAssertEqual(map.strokes.count + map.withoutPlace.count, items.count)
+        var everyKind = CourtChoice(for: items)
+        everyKind.kind = nil
+        let map = CourtMap(items, showing: everyKind)
+        XCTAssertEqual(map.spots.count + map.withoutPlace.count, items.count)
         XCTAssertEqual(map.withoutPlace.count, items.filter { $0.depth == nil }.count)
 
         // Labels and results sit beside the model's file.

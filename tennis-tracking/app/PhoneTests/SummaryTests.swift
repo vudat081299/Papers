@@ -13,58 +13,114 @@ final class SummaryTests: XCTestCase {
                    depth: place.map { Court.depth(x: $0.x) }, runMPS: nil, place: place, isCorrected: false)
     }
 
-    func testFewStrokesAreShownOneByOne() {
-        let map = CourtMap([item(0, Point2(x: -1.1, y: 4)), item(1, Point2(x: 8, y: 5), kind: .forehandVolley), item(2, nil)])
-        XCTAssertFalse(map.isDensity)
-        XCTAssertEqual(map.spots.map(\.id), ["1", "0"], "from the net back")
-        XCTAssertEqual(map.withoutPlace.map(\.id), ["2"])
-        XCTAssertEqual(map.summary, "2 cú, 1 cú sau vạch cuối, 1 cú gần lưới")
-        XCTAssertEqual(CourtMap.label(map.spots[1]), "Thuận tay, Sau vạch cuối 1,1 m, cách biên trái 4,0 m")
-        XCTAssertEqual(map.nearest(to: Point2(x: -1.5, y: 4.5))?.id, "0")
-        XCTAssertNil(map.nearest(to: Point2(x: 3, y: 5)), "a tap far from every stroke opens nothing")
+    private func all(_ items: [StrokeItem]) -> CourtMap {
+        var choice = CourtChoice(for: items)
+        choice.kind = nil
+        return CourtMap(items, showing: choice)
     }
 
-    func testManyStrokesAreCounted() {
-        let count = TennisConfig.positionMinStrokes
-        let map = CourtMap((0..<count).map { item($0, Point2(x: $0 % 3 == 0 ? 2.5 : -0.5, y: 5.5)) })
-        XCTAssertTrue(map.isDensity)
-        XCTAssertEqual(map.spots.map(\.strokes.count), [count / 3, count - count / 3])
-        XCTAssertEqual(map.largest, count - count / 3)
-        XCTAssertEqual(map.spots[0].centre, Point2(x: 2.5, y: 5.5))
+    func testEveryStrokeHasItsPlaceOnTheCourt() {
+        let map = all([item(0, Point2(x: -1.1, y: 4)), item(1, Point2(x: 8, y: 5), kind: .forehandVolley), item(2, nil)])
+        XCTAssertEqual(map.spots.map(\.id), ["0", "1"])
+        XCTAssertEqual(map.withoutPlace.map(\.id), ["2"])
+        XCTAssertEqual(map.spots[0].stroke.courtLabel, "Thuận tay, phút 0:00, chưa chấm, sau vạch cuối 1,1 m, cách biên trái 4,0 m")
+        XCTAssertEqual(map.nearest(to: Point2(x: -1.5, y: 4.5))?.id, "0")
+        XCTAssertNil(map.nearest(to: Point2(x: 3, y: 5)), "a tap far from every stroke picks nothing")
+        XCTAssertEqual(all((0..<200).map { item($0, Point2(x: -1, y: 5)) }).spots.count, 200)
+    }
+
+    func testVoiceOverGoesFromStrokeToStroke() {
+        let map = all((0..<3).map { item($0, Point2(x: -1, y: Double($0))) })
+        XCTAssertEqual(map.neighbour(of: nil, by: 1)?.id, "0")
+        XCTAssertEqual(map.neighbour(of: "0", by: 1)?.id, "1")
+        XCTAssertEqual(map.neighbour(of: "2", by: 1)?.id, "2")
+        XCTAssertNil(all([]).neighbour(of: nil, by: 1))
+    }
+
+    func testTheCourtShowsWhatIsChosen() {
+        let place = Point2(x: -1, y: 4)
+        let items = [item(0, place, outcome: .in), item(1, place, outcome: .net), item(2, place), item(3, place, kind: .backhand, outcome: .out), item(4, place, outcome: .unsure)]
+        var choice = CourtChoice(for: items)
+        XCTAssertEqual(choice.kind, .forehand)
+        XCTAssertEqual(choice.apply(items).map(\.id), ["0", "1", "2", "4"])
+        choice.result = .made
+        XCTAssertEqual(choice.apply(items).map(\.id), ["0"])
+        (choice.kind, choice.result) = (nil, .missed)
+        XCTAssertEqual(choice.apply(items).map(\.id), ["1", "3"])
+        XCTAssertNil(CourtChoice(for: [items[3]]).kind, "a session without forehands shows every kind")
+    }
+
+    func testChoosingDoesNotMoveTheCourt() {
+        let items = [item(0, Point2(x: -5, y: 4)), item(1, Point2(x: 9, y: 4), kind: .backhand)]
+        XCTAssertEqual(CourtMap(items, showing: CourtChoice(for: items)).window, all(items).window)
     }
 
     func testStrokesOutsideTheDrawingArePinnedToItsEdge() {
-        let map = CourtMap([item(0, Point2(x: -9, y: -4)), item(1, Point2(x: 11.8, y: 16))])
+        let map = all([item(0, Point2(x: -9, y: -4)), item(1, Point2(x: 11.8, y: 16))])
         XCTAssertEqual(map.window.behind, 6)
-        XCTAssertEqual(map.strokes.count, 2)
         for spot in map.spots {
             XCTAssertTrue((-map.window.beside...Court.width + map.window.beside).contains(spot.centre.y))
             XCTAssertTrue((-map.window.behind...Court.length / 2).contains(spot.centre.x))
         }
-        XCTAssertEqual(CourtMap.label(map.spots[1]), "Thuận tay, Sau vạch cuối 9,0 m, ngoài biên trái 4,0 m", "the words keep the true place")
+        XCTAssertTrue(map.spots[0].stroke.courtLabel.hasSuffix("sau vạch cuối 9,0 m, ngoài biên trái 4,0 m"), "the words keep the true place")
     }
 
     func testTheCourtIsDrawnCloserWhenNobodyWentToTheNet() {
         let back = CourtMap.Window([Point2(x: -1, y: 3), Point2(x: 5.4, y: 8)])
-        XCTAssertFalse(back.showsNet)
-        XCTAssertLessThan(back.ahead, 5.485, "the service line is not cut off at the edge")
-        XCTAssertEqual(CourtMap.Window([Point2(x: -1, y: 3)]).ahead, 2.5)
-        XCTAssertTrue(CourtMap.Window([Point2(x: -1, y: 3), Point2(x: 5.5, y: 8)]).showsNet)
-        XCTAssertTrue(CourtMap.Window([]).showsNet)
-        let wide = CourtMap.Window([Point2(x: -1, y: 12)])
-        XCTAssertGreaterThan(wide.beside, back.beside, "a stroke beside the court needs the ground there")
-        XCTAssertEqual(wide.inside(Point2(x: -1, y: 12)), Point2(x: -1, y: 12))
+        XCTAssertEqual(back.ahead, CourtMap.Window.closeView)
+        XCTAssertGreaterThan(CourtMap.Window([Point2(x: 8, y: 8)]).ahead, Court.length / 2)
+        XCTAssertGreaterThan(CourtMap.Window([Point2(x: -1, y: 12)]).beside, back.beside, "a stroke beside the court needs the ground there")
     }
 
-    func testChartMarksAreRoundAndInside() {
-        for values in [[57, 84.0], [1395, 1505], [73], [0, 100], [1404, 1405.2]] {
-            let scale = ChartScale(values, limits: 0...10_000)
-            XCTAssertTrue((2...4).contains(scale.marks.count), "\(values) \(scale)")
-            XCTAssertTrue(scale.marks.allSatisfy(scale.domain.contains))
-            XCTAssertTrue(values.allSatisfy(scale.domain.contains))
+    func testStagePlacesAndPreview() {
+        let stage = CourtStage(CourtMap.Window([Point2(x: -1, y: 3)]), in: CGSize(width: 390, height: 334))
+        let place = stage.place(Point2(x: -1.5, y: 7))
+        let back = stage.point(at: place)
+        XCTAssertEqual(back.x, -1.5, accuracy: 1e-9)
+        XCTAssertEqual(back.y, 7, accuracy: 1e-9)
+        XCTAssertGreaterThan(place.y, stage.place(Point2(x: 0, y: 7)).y, "behind the baseline is further down")
+        let screen = CGRect(origin: .zero, size: stage.size)
+        for stroke in [CGPoint(x: 5, y: 300), CGPoint(x: 385, y: 250), CGPoint(x: 200, y: 60)] {
+            let box = stage.preview(CGSize(width: 200, height: 112), for: stroke)
+            XCTAssertTrue(box.minX >= 0 && box.maxX <= screen.maxX && box.minY >= 0 && box.maxY <= screen.maxY)
+            XCTAssertFalse(box.minY <= stroke.y && stroke.y <= box.maxY, "the preview does not hide its stroke")
         }
-        XCTAssertEqual(ChartScale([57, 84], limits: 0...100).marks, [60, 70, 80, 90])
-        XCTAssertEqual(ChartScale([90, 100], limits: 0...100).domain.upperBound, 100)
+    }
+
+    func testSquaresNeedEnoughStrokes() {
+        let count = TennisConfig.positionMinStrokes
+        let items = (0..<count).map { item($0, Point2(x: $0 % 3 == 0 ? 2.5 : -0.5, y: 5.5)) }
+        XCTAssertNil(StandingSquares(Array(items.dropLast()) + [item(99, nil)]))
+        let squares = StandingSquares(items)
+        XCTAssertEqual(squares?.counts, [HeatMap.Cell(x: 2, y: 5): count / 3, HeatMap.Cell(x: -1, y: 5): count - count / 3])
+        XCTAssertEqual(squares?.zones, "\(count - count / 3) cú sau vạch cuối")
+    }
+
+    func testColumnsOfFiveMinutes() {
+        func hit(_ minute: Double, _ outcome: ShotOutcome?) -> StrokeItem {
+            var stroke = item(0, nil, outcome: outcome)
+            stroke.minute = minute
+            return stroke
+        }
+        let columns = MinuteColumns([hit(0, .in), hit(4.9, .net), hit(5, .unsure), hit(12, nil), hit(30, .out)], minutes: 12)!
+        XCTAssertEqual(columns.minutesPerColumn, 5)
+        XCTAssertEqual(columns.columns.count, 6, "up to the last stroke, also when the length is wrong")
+        XCTAssertEqual(columns.columns[0], .init(made: 1, missed: 1))
+        XCTAssertEqual(columns.columns[1], .init(unclear: 1))
+        XCTAssertEqual(columns.columns[5].missed, 1)
+        XCTAssertEqual(columns.tallest.above, 1)
+        XCTAssertNil(MinuteColumns([hit(1, .in)], minutes: 4), "one column compares nothing")
+        XCTAssertNil(MinuteColumns([], minutes: 40))
+        XCTAssertEqual(MinuteColumns([hit(1, .in)], minutes: 150)?.minutesPerColumn, 10)
+    }
+
+    func testWhatASessionOffers() {
+        var marked = item(0, nil, kind: .backhand)
+        marked.isMarked = true
+        let items = [marked, item(1, nil), item(2, nil, outcome: .net), item(3, nil, kind: .backhand, outcome: .out)]
+        XCTAssertEqual(SessionAction.all(items, hasClips: true), [.recordForehands(1), .recordMarked(1), .watchMissedForehands(["2"]), .watchMisses(["2", "3"])])
+        XCTAssertEqual(SessionAction.all([items[2]], hasClips: true), [.watchMissedForehands(["2"])])
+        XCTAssertEqual(SessionAction.all(items, hasClips: false), [])
     }
 
     func testResults() {
@@ -76,21 +132,21 @@ final class SummaryTests: XCTestCase {
         XCTAssertEqual(enough.shareIn!, 2.0 / 3, accuracy: 1e-9)
     }
 
-    func testSwingScale() {
+    func testSwingSpeeds() {
         func rows(_ kind: StrokeKind, _ count: Int, _ speed: Double) -> [ShotRow] {
             (0..<count).map { ShotRow(eventID: "\(kind)\($0)", sessionID: "s", kind: kind, swingDPS: speed + Double($0 % 5) * 20, runMPS: nil, depthM: nil, minute: 0, outcome: nil) }
         }
-        let none = SwingScale(rows(.forehand, 9, 1400) + rows(.backhand, 6, 1200))
-        XCTAssertTrue(none.rows.isEmpty)
+        let none = SwingSpeeds(rows(.forehand, 9, 1400) + rows(.backhand, 6, 1200), chosen: .forehand)
+        XCTAssertNil(none.shown)
         XCTAssertEqual(none.most?.kind, .forehand)
         XCTAssertEqual(none.most?.count, 9)
-        let some = SwingScale(rows(.forehand, 40, 1400) + rows(.overhead, 40, 1700) + rows(.backhand, 6, 1200))
-        XCTAssertEqual(some.rows.map(\.kind), [.forehand, .overhead])
-        XCTAssertTrue(some.isPartial)
-        for row in some.rows {
-            XCTAssertGreaterThan(some.position(row.spread.q1), 0)
-            XCTAssertLessThan(some.position(row.spread.q3), 1)
-        }
+        XCTAssertNil(SwingSpeeds([], chosen: nil).most)
+        let strokes = rows(.forehand, 40, 1400) + rows(.overhead, 40, 1700) + rows(.backhand, 6, 1200)
+        let some = SwingSpeeds(strokes, chosen: .overhead)
+        XCTAssertEqual(some.shown?.kind, .overhead)
+        XCTAssertEqual(some.shown?.values.count, 40)
+        XCTAssertEqual(some.others.map(\.kind), [.forehand])
+        XCTAssertEqual(SwingSpeeds(strokes, chosen: .backhand).shown?.kind, .forehand, "the chosen kind has too few")
     }
 
     func testDataQuality() {

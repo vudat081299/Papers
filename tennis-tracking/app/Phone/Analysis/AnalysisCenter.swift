@@ -9,6 +9,7 @@ final class AnalysisCenter {
     /// Grows whenever a session has new results to show.
     private(set) var revision = 0
     private(set) var current: String?
+    private var pace = AnalysisPace()
 
     @ObservationIgnored private let pipeline: AnalysisPipeline
     @ObservationIgnored private var queue: [String] = []
@@ -24,6 +25,9 @@ final class AnalysisCenter {
     @ObservationIgnored private var editing: Set<String> = []
 
     init(repository: SessionRepository) { pipeline = AnalysisPipeline(repository: repository) }
+
+    /// How long the running step still takes; `nil` while that cannot be said.
+    func timeLeft(_ id: String) -> String? { current == id ? pace.text : nil }
 
     func progress(received: Int, total: Int?, for id: String) {
         guard current != id else { return }
@@ -134,11 +138,13 @@ final class AnalysisCenter {
         guard current == id else { return }
         if case .running(let old, _) = states[id], old != step { revision += 1 }
         states[id] = .running(step, fraction)
+        pace.note(states[id], at: Date())
     }
 
     private func finish(_ id: String, _ result: AnalysisState) {
         task = nil
         current = nil
+        pace = AnalysisPace()
         ScreenAwake.set("analysis", false)
         Log.note(.analysis, "ended: \(result)")
         states[id] = result

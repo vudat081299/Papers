@@ -3,64 +3,43 @@ import TennisCore
 @testable import TennisTracking
 
 extension Gallery {
-    static let home: [GalleryPage] = [sessions, summary, intro, settings].flatMap { $0 }
+    static let home: [GalleryPage] = [homePages, intro, settings].flatMap { $0 }
 
-    private static let sessions: [GalleryPage] = [
-        GalleryPage("home-sessions", seconds: 4) { data in SessionListView(path: .constant([])).environment(data.app) },
-        GalleryPage("home-sessions-none") { _ in NoSessions {}.screenBackground() },
-        GalleryPage("home-sessions-states") { data in StatesSheet(card: data.long) },
+    private static let homePages: [GalleryPage] = [
+        GalleryPage("home", seconds: 4) { data in SessionListView(path: .constant([])).environment(data.app) },
+        GalleryPage("home-first-day") { _ in FirstDayPage(menu: menu) {}.mainBar(filmsItself: true) },
+        GalleryPage("home-parts") { data in PartsSheet(sessions: data.app.sessions!) },
+        GalleryPage("home-rows") { data in RowsSheet(card: data.long, filmed: data.filmed, videoURL: data.app.repository.videoURL(data.filmed.id)) },
+        analysing("home-waiting", .waitingForWatch(received: 3, total: 12), hasStrokes: false),
+        analysing("home-finding", .running(.detect, 0.6), hasStrokes: false),
+        analysing("home-locating", .running(.locate, 0.42), hasStrokes: true),
+        analysing("home-paused", .paused, hasStrokes: true),
+        analysing("home-asked", .needsWearer([95]), hasStrokes: true),
+        analysing("home-blocked", .blocked(NextStep.message(for: .noClaps)), hasStrokes: true),
+        analysing("home-failed", .failed("Phân tích bị dừng. " + ErrorText.advice(nil)), hasStrokes: false),
     ]
 
-    private static let summary: [GalleryPage] = [
-        GalleryPage("home-session-short", seconds: 4) { data in screen { SessionDetailView(app: data.app, sessionID: data.filmed.id) { _ in } } },
-        GalleryPage("home-session-long", seconds: 4) { data in screen { SessionDetailView(app: data.app, sessionID: data.long.id) { _ in } } },
-        GalleryPage("home-court-marks") { data in
+    fileprivate static let menu = HomeMenu(canExport: false, onSettings: {}, onExport: {})
+
+    /// The top and the page of a session that is still worked on.
+    private static func analysing(_ name: String, _ state: AnalysisState, hasStrokes: Bool) -> GalleryPage {
+        GalleryPage(name) { data in
             let model = await data.review(data.filmed)
-            cards { CourtMapView(model: model) }
-        },
-        GalleryPage("home-court-squares") { data in
-            let model = await data.review(data.long)
-            cards { CourtMapView(model: model) }
-        },
-        GalleryPage("home-results") { data in
-            let (short, long) = (await data.review(data.filmed), await data.review(data.long))
-            cards { OutcomeCard(model: short); OutcomeCard(model: long) }
-        },
-        GalleryPage("home-swing") { data in
-            let (short, long) = (await data.review(data.filmed), await data.review(data.long))
-            cards { SwingCard(model: long); SwingCard(model: short); StrokeCountCard(model: long) }
-        },
-        GalleryPage("home-comparison-short", seconds: 4) { data in
-            let model = await data.review(data.filmed)
-            cards { ComparisonCard(model: model) {} }
-        },
-        GalleryPage("home-comparison-long", seconds: 4) { data in
-            let model = await data.review(data.long)
-            cards { ComparisonCard(model: model) {} }
-        },
-        GalleryPage("home-quality") { data in
-            let quality = DataQuality((await data.review(data.filmed)).bundle!)
-            screen { DataQualityView(quality: quality) }
-        },
-        GalleryPage("home-quality-doubt") { data in
-            let quality = DataQuality(doubtful((await data.review(data.filmed)).bundle!))
-            screen { DataQualityView(quality: quality) }
-        },
-        GalleryPage("home-court-net") { data in
-            let model = await data.review(data.filmed)
-            cards { CardFrame("Có cú gần lưới") { FigurePart { StrokeCourt(map: CourtMap(atNet(model.items))) } } }
-        },
-        GalleryPage("home-rows") { data in
-            let bundle = (await data.review(data.filmed)).bundle!
-            cards {
-                RecordPrompt(forehands: 7, marked: 2) { _ in }
-                RecordPrompt(forehands: 0, marked: 2) { _ in }
-                RecordPrompt(forehands: 7, marked: 0, isMain: false) { _ in }
-                DataQualityRow(quality: DataQuality(bundle))
-                DataQualityRow(quality: DataQuality(doubtful(bundle)))
+            let isMatched = hasStrokes && !(NextTask.Question(state) == .clocks)
+            let session = AnalysisStory.Session(hasVideo: true, strokes: hasStrokes ? model.items.count : nil, isClockMatched: isMatched)
+            let story = AnalysisStory(state, session: session, timeLeft: "Còn khoảng 4 phút")!
+            HeroPage {
+                VStack(spacing: Space.l) {
+                    HomeHeading(eyebrow: data.filmed.title(showsTime: false), title: story.title, menu: menu) {}
+                    AnalysisRing(story: story, minutes: hasStrokes ? model.minutes : nil)
+                }
+                .padding(.top, Space.s)
+            } content: {
+                AnalysisPage(story: story, toRecord: isMatched ? 118 : 0, onRequest: { _ in }, onRecord: {})
             }
-        },
-    ]
+            .mainBar()
+        }
+    }
 
     private static let intro: [GalleryPage] = IntroView.Page.allCases.map { page in
         GalleryPage("home-intro-\(page.rawValue + 1)") { data in IntroView(settings: data.app.settings, page: page) }
@@ -72,36 +51,8 @@ extension Gallery {
         GalleryPage("home-hands-asked") { data in HandsSheet(model: await data.review(data.filmed)) },
         GalleryPage("home-drill") { data in DrillEditor(model: await data.review(data.filmed)) },
     ]
-
-    private static func doubtful(_ bundle: SessionBundle) -> SessionBundle {
-        var bundle = bundle
-        bundle.sync?.status = .unverified
-        bundle.work.reducedDetail = true
-        return bundle
-    }
-
-    /// The same strokes with every volley played near the net.
-    private static func atNet(_ items: [StrokeItem]) -> [StrokeItem] {
-        items.map { item in
-            var item = item
-            if item.kind == .forehandVolley || item.kind == .backhandVolley { item.place?.x += 9 }
-            return item
-        }
-    }
-
-    private static func screen<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        NavigationStack { content() }
-    }
-
-    private static func cards<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        let content = content()
-        return NavigationStack {
-            ScrollView { VStack(spacing: Space.l) { content }.padding(Space.l) }.screenBackground()
-        }
-    }
 }
 
-/// One row for each thing a session can wait for.
 /// Every question about the declared hands.
 private struct HandsSheet: View {
     let model: ReviewModel
@@ -138,20 +89,51 @@ private struct HandsSheet: View {
     }
 }
 
-private struct StatesSheet: View {
+/// What stands under the ring: each task, the usual range, the weeks.
+private struct PartsSheet: View {
+    let sessions: [SessionCard]
+
+    var body: some View {
+        HeroPage {
+            HomeHeading(eyebrow: "Buổi gần nhất", title: "Thứ Hai, 12 tháng 1", menu: Gallery.menu) {}
+        } content: {
+            ForEach(tasks.indices, id: \.self) { index in
+                let task = tasks[index]
+                PagePart(isFirst: index == 0) {
+                    TaskRow(title: task.title(isNewest: index == 1), share: task.share, remark: task.remark, button: task.button) {}
+                }
+            }
+            ComparisonPart(comparison: SessionSamples.comparison(earlier: 10))
+            ComparisonPart(comparison: SessionSamples.comparison(earlier: 4))
+            WeeklyLoadPart(load: SessionSamples.weeks([[241, 126, 188, 214], [210, 215, 230], [280, 260], [205, 190, 215]]))
+            WeeklyLoadPart(load: SessionSamples.weeks([[300, 300, 200], [200], [200], [200, 100]]))
+            WeeklyLoadPart(load: SessionSamples.weeks([]))
+        }
+        .tint(Palette.accent)
+    }
+
+    private var tasks: [NextTask] {
+        let card = sessions[0]
+        return [.recordForehands(open: 21, of: 118, card), .recordMarked(open: 2, of: 3, card), .answer(.wearer(places: 3), card), .waitForWatch(received: 3, of: 12, card)]
+    }
+}
+
+/// Earlier sessions with a film and without one, and one row for each thing a session can wait for.
+private struct RowsSheet: View {
     let card: SessionCard
+    let filmed: SessionCard
+    let videoURL: URL
     private let states: [AnalysisState] = [
         .waitingForWatch(received: 3, total: 12), .queued, .running(.locate, 0.42), .needsCalibration, .needsWearer([12]), .blocked(""), .paused, .failed(""),
     ]
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Space.s) {
-                ForEach(states.indices, id: \.self) { index in
-                    SessionRow(card: card, state: states[index], tally: index % 2 == 0 ? [.forehand: 24, .backhand: 18, .overhead: 9] : nil, showsTime: index == 0)
-                }
+            VStack(spacing: 0) {
+                SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: true)
+                ForEach(states.indices, id: \.self) { index in SessionRow(card: card, state: states[index], digest: nil, videoURL: nil, showsTime: false) }
             }
-            .padding(Space.l)
+            .padding(Space.page)
         }
         .screenBackground()
     }

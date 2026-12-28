@@ -113,11 +113,35 @@ final class WearerPick {
         time = askedAt
     }
 
+    /// The strokes can be watched without places. Answers already given stay.
+    func skip() async {
+        guard !isFinishing else { return }
+        isFinishing = true
+        if hasReplies { await review.answerWearer(replies) }
+        await review.skipPositions()
+        isDone = true
+    }
+
+    /// The analysis has not gone past the first question; later ones only leave gaps.
+    var holdsUpAnalysis: Bool { review.bundle?.work.positionsDone != true }
+
     /// Places left for later keep their question.
     func finish() async {
         guard !isFinishing else { return }
         isFinishing = true
         if hasReplies { await review.answerWearer(replies) }
         isDone = true
+    }
+}
+
+extension PictureZoom {
+    /// Where a point of the whole picture is seen, both measured from its upper left corner.
+    func shown(_ point: CGPoint, in size: CGSize) -> CGPoint {
+        CGPoint(x: size.width / 2 + (point.x - size.width / 2) * scale + offset.width, y: size.height / 2 + (point.y - size.height / 2) * scale + offset.height)
+    }
+
+    /// The point of the whole picture that is seen here.
+    func source(of point: CGPoint, in size: CGSize) -> CGPoint {
+        CGPoint(x: size.width / 2 + (point.x - offset.width - size.width / 2) / scale, y: size.height / 2 + (point.y - offset.height - size.height / 2) / scale)
     }
 }

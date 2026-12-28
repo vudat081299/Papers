@@ -22,8 +22,7 @@ struct DataQualityView: View {
             .padding(Space.l)
         }
         .screenBackground()
-        .navigationTitle("Dữ liệu của buổi")
-        .navigationBarTitleDisplayMode(.inline)
+        .bandNavigation("Dữ liệu của buổi")
     }
 
     private var clocks: some View {
@@ -53,22 +52,13 @@ struct DataQualityView: View {
     }
 }
 
-/// One line at the end of the summary.
+/// One line at the end of the session page.
 @MainActor
-struct DataQualityRow: View {
+struct DataQualityLabel: View {
     let quality: DataQuality
-    var onClock: (() -> Void)?
 
     var body: some View {
         let severity: Severity = quality.concerns.isEmpty ? .good : .warning
-        NavigationLink {
-            DataQualityView(quality: quality, onClock: onClock)
-        } label: {
-            Card {
-                RowLabel(quality.concerns.isEmpty ? "Dữ liệu tốt" : "Dữ liệu cần xem: \(quality.concerns.count) điều", symbol: severity.symbol, tint: severity.ink)
-                    .padding(.vertical, -Space.s)
-            }
-        }
-        .buttonStyle(.plain)
+        RowLabel(quality.concerns.isEmpty ? "Dữ liệu tốt" : "Dữ liệu cần xem: \(quality.concerns.count) điều", symbol: severity.symbol, tint: severity.ink)
     }
 }

@@ -3,7 +3,7 @@ import TennisCore
 @testable import TennisTracking
 
 extension Gallery {
-    static let strokes: [GalleryPage] = [lists, single, walk, finding, export, analysis].flatMap { $0 }
+    static let strokes: [GalleryPage] = [lists, single, walk, finding, export].flatMap { $0 }
 
     private static let lists: [GalleryPage] = [
         GalleryPage("strokes-list") { data in
@@ -75,14 +75,6 @@ extension Gallery {
             match.chosen = match.candidates.first
             return ManualClockView(match: match, url: match.review.videoURL!)
         },
-        GalleryPage("wearer", seconds: 3) { data in WearerPickView(pick: pick(await data.review(data.filmed)) { _ in [player] }) },
-        GalleryPage("wearer-wide", isWide: true, seconds: 3) { data in WearerPickView(pick: pick(await data.review(data.filmed)) { _ in [player] }) },
-        GalleryPage("wearer-searching", seconds: 3) { data in
-            WearerPickView(pick: pick(await data.review(data.filmed)) { _ in
-                try? await Task.sleep(for: .seconds(60))
-                return []
-            })
-        },
         GalleryPage("merge") { data in MergeView(partners: data.app.sessions!) { _ in } },
     ]
 
@@ -99,20 +91,6 @@ extension Gallery {
             }
         }
     }
-
-    /// Without Vision, which takes minutes on a simulator.
-    private static func pick(_ model: ReviewModel, find: @escaping @Sendable (VideoStill) async -> [CGRect]) -> WearerPick {
-        WearerPick(review: model, url: model.videoURL!, places: [model.videoStart + 10, model.videoStart + 40], find: find)
-    }
-
-    /// Where the player of the rendered video stands ten seconds in.
-    private static let player = CGRect(x: 1350, y: 620, width: 180, height: 360)
-
-    private static let analysis: [GalleryPage] = [
-        AnalysisSheet("analysis-going", [.waitingForWatch(received: 3, total: 12), .queued, .running(.detect, 0.6), .running(.locate, 0.42), .paused]),
-        AnalysisSheet("analysis-asking", [.needsCalibration, .needsWearer([95]), .noVideo]),
-        AnalysisSheet("analysis-stuck", [.blocked(NextStep.message(for: .noClaps)), .failed("Phân tích bị dừng. " + ErrorText.advice(nil))]),
-    ].map { sheet in GalleryPage(sheet.name) { _ in sheet } }
 
     private static func detail(_ model: ReviewModel, _ isWanted: (StrokeItem) -> Bool) -> some View {
         let start = model.items.first(where: isWanted) ?? model.items[0]
@@ -175,27 +153,5 @@ private struct PartsSheet: View {
     private func stroke(_ id: Int, run: Double, outcome: ShotOutcome?) -> StrokeItem {
         StrokeItem(id: "\(id)", tWatch: Double(id), kind: .forehand, confidence: 1, peakDPS: 1500 + Double(id * 13 % 36) * 10, minute: Double(id), outcome: outcome,
                    depth: 0.4 + Double(id * 11 % 36) / 30, runMPS: run, isCorrected: false)
-    }
-}
-
-private struct AnalysisSheet: View {
-    let name: String
-    let states: [AnalysisState]
-
-    init(_ name: String, _ states: [AnalysisState]) {
-        self.name = name
-        self.states = states
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: Space.l) {
-                ForEach(states.indices, id: \.self) { index in
-                    AnalysisCard(state: states[index], timeLeft: "Còn khoảng 4 phút", session: .init(hasStrokes: true, hasVideo: true), act: .init())
-                }
-            }
-            .padding(Space.l)
-        }
-        .screenBackground()
     }
 }

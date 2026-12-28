@@ -1,22 +1,17 @@
 import SwiftUI
 import TennisCore
 
+/// The page of one session with its menu, and the screens behind both.
 @MainActor
 struct SessionDetailView: View {
-    private enum Part: String, CaseIterable {
-        case summary, strokes
-        var title: String { self == .strokes ? "Các cú" : "Tổng kết" }
-    }
-
     private enum Sheet: Identifiable {
-        case wearer([Double]), calibrate, add, share, export, web, merge, drill, clock, hands, walk(OutcomeWalkView.Purpose)
+        case add, share, export, web, drill, hands, walk(OutcomeWalkView.Purpose)
         var id: String { String(describing: self) }
     }
 
     @State private var model: ReviewModel
-    @State private var part = Part.summary
-    @State private var filter = StrokeFilter()
-    @State private var picked: Set<String>?
+    @State private var route: SessionRoute?
+    @State private var request: AnalysisRequest?
     @State private var sheet: Sheet?
     @State private var asksToDelete = false
     @State private var asksToDeleteVideo = false
@@ -33,130 +28,99 @@ struct SessionDetailView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .screenBackground()
-            .navigationTitle(model.bundle?.info.startedDate.map(Format.day) ?? "Buổi chơi")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { actions }
+            .tint(Palette.accent)
+            .nightNavigation(model.bundle?.info.startedDate.map(Format.day) ?? "Buổi chơi")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
             .task(id: model.app.analysis.revision) { await model.load() }
             .task { await model.app.analysis.refresh(model.sessionID) }
+            .navigationDestination(item: $route, destination: destination)
             .sheet(item: $sheet, content: sheetContent)
+            .carriesOut($request, for: model, onReplaced: onReplaced)
             .confirmationDialog("Xoá cả buổi này?", isPresented: $asksToDelete, titleVisibility: .visible) {
                 Button("Xoá video, dữ liệu và nhãn", role: .destructive, action: delete)
             } message: {
-                Text(card?.hasMotion == false
+                Text(model.card?.hasMotion == false
                      ? "Không lấy lại được. Watch chưa gửi xong dữ liệu của buổi này; phần còn trong Watch phải xoá trên Watch."
                      : "Không lấy lại được. Bản trong Watch, nếu còn, phải xoá trên Watch.")
             }
             .confirmationDialog("Chỉ xoá video?", isPresented: $asksToDeleteVideo, titleVisibility: .visible) {
-                Button("Xoá video, giữ số liệu", role: .destructive) {
-                    Task {
-                        await model.app.deleteVideo(model.sessionID)
-                        await model.load()
-                    }
-                }
+                Button("Xoá video, giữ số liệu", role: .destructive, action: deleteVideo)
             } message: {
                 Text("Cú đánh, chỗ đứng và kết quả vẫn còn, vẫn được tính trong mục Trả lời. Bạn không xem lại hình được nữa.")
             }
             .errorAlert("Có lỗi", message: Bindable(model).error)
     }
 
-    private var card: SessionCard? { model.app.sessions?.first { $0.id == model.sessionID } }
-    private var partners: [SessionCard] { card.map(model.app.watchPartners) ?? [] }
-
     // MARK: Content
 
     @ViewBuilder private var content: some View {
         if model.loadFailed {
-            EmptyState("Không đọc được buổi này", text: "Một file trong buổi có thể đã hỏng. Các buổi khác không bị ảnh hưởng.") {
-                Button("Thử lại") { Task { await model.load() } }.buttonStyle(.primary)
+            onNight {
+                EmptyState("Không đọc được buổi này", text: "Một file trong buổi có thể đã hỏng. Các buổi khác không bị ảnh hưởng.") {
+                    Button("Thử lại") { Task { await model.load() } }.buttonStyle(.primary)
+                }
             }
-        } else if model.bundle == nil {
-            ProgressView("Đang mở…")
-        } else if model.bundle?.strokes == nil {
-            ScrollView { banner.padding(Space.l) }
+        } else if let bundle = model.bundle, bundle.strokes != nil {
+            SessionPage(model: model, bundle: bundle, onOpen: { route = $0 }, onRecord: { sheet = .walk($0) }, onRequest: { request = $0 },
+                        onHands: { sheet = .hands }, onNameDrill: { sheet = .drill })
+        } else if model.bundle != nil, let story = model.story {
+            HeroPage {
+                VStack(spacing: Space.l) {
+                    Text(story.title).font(.title.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader).padding(.horizontal, Space.page)
+                    AnalysisRing(story: story, minutes: nil)
+                }
+                .padding(.top, Space.s)
+            } content: {
+                AnalysisPage(story: story, toRecord: 0, onRequest: { request = $0 }, onRecord: {})
+            }
         } else {
-            VStack(spacing: 0) {
-                partPicker
-                switch part {
-                case .summary: summary
-                case .strokes: strokes
+            onNight { ProgressView("Đang mở…") }
+        }
+    }
+
+    /// Without a dark top of its own, the white words of the navigation bar need one.
+    private func onNight<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(Palette.night.ignoresSafeArea(edges: .top)) }
+    }
+
+    @ViewBuilder private func destination(_ route: SessionRoute) -> some View {
+        switch route {
+        case .strokes(let title, let filter): StrokeListView(title: title, model: model, filter: filter)
+        case .stroke(let id, let ids): StrokeDetailView(model: model, ids: ids, start: id)
+        case .reel(let ids): ReelView(model: model, items: ids.compactMap(model.item))
+        case .rejected: RejectedView(model: model)
+        case .quality:
+            if let bundle = model.bundle { DataQualityView(quality: DataQuality(bundle), onClock: model.videoURL == nil ? nil : { request = .matchClock }) }
+        }
+    }
+
+    // MARK: Menu
+
+    private var menu: some View {
+        Menu("Thêm", systemImage: "ellipsis.circle") {
+            Section { corrections }
+            Section(model.card.map { "Dung lượng \(Format.bytes($0.bytes))" } ?? "") {
+                Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(model.bundle?.strokes == nil)
+                Button("Gửi cả buổi sang Mac", systemImage: "square.and.arrow.up") { sheet = .share }
+                Button("Lưu vào Tệp", systemImage: "folder") { sheet = .export }
+                // Before that the app still needs the film itself.
+                if model.videoURL != nil, model.state == .done {
+                    Button("Chỉ xoá video, giữ số liệu", systemImage: "video.slash") { asksToDeleteVideo = true }
                 }
-            }
-        }
-    }
-
-    /// Outside both scroll views, so it stays in place when the part changes.
-    private var partPicker: some View {
-        Choice("Phần", Part.allCases.map { ($0, $0.title) }, selection: $part)
-        .padding(.horizontal, Space.l)
-        .padding(.vertical, Space.s)
-    }
-
-    private var summary: some View {
-        ScrollView {
-            VStack(spacing: Space.l) {
-                news
-                SummaryView(model: model, onNameDrill: { sheet = .drill }, onClock: { sheet = .clock })
-            }
-            .padding(.horizontal, Space.l)
-            .padding(.top, Space.s)
-            .padding(.bottom, Space.xl)
-        }
-    }
-
-    private var strokes: some View {
-        List {
-            // Borderless: otherwise a tap anywhere in the row presses every plain button in it.
-            if let news { news.buttonStyle(.borderless).bareRow(bottom: Space.s) }
-            StrokeListSection(model: model, filter: $filter, picked: $picked)
-            if !model.rejected.isEmpty { RejectedSection(model: model) }
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .safeAreaInset(edge: .bottom) { StrokePickBar(model: model, shown: filter.apply(model.items), picked: $picked) }
-    }
-
-    private var news: SessionNews? {
-        SessionNews(model, banner: banner, onHands: { sheet = .hands }, onRecord: { sheet = .walk($0) })
-    }
-
-    private var banner: AnalysisBanner {
-        AnalysisBanner(model: model, onCalibrate: { sheet = .calibrate }, onPickWearer: { sheet = .wearer($0) }, onMatchClock: { sheet = .clock },
-                       onMerge: partners.isEmpty ? nil : { sheet = .merge })
-    }
-
-    // MARK: Actions
-
-    @ToolbarContentBuilder private var actions: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            if part == .strokes { ReelLink(model: model, items: filter.apply(model.items)) }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu("Thêm", systemImage: "ellipsis.circle") {
-                Section { corrections }
-                Section(card.map { "Dung lượng \(Format.bytes($0.bytes))" } ?? "") {
-                    Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(model.bundle?.strokes == nil)
-                    Button("Gửi cả buổi sang Mac", systemImage: "square.and.arrow.up") { sheet = .share }
-                    Button("Lưu vào Tệp", systemImage: "folder") { sheet = .export }
-                    // Before that the app still needs the film itself.
-                    if model.videoURL != nil, model.state == .done {
-                        Button("Chỉ xoá video, giữ số liệu", systemImage: "video.slash") { asksToDeleteVideo = true }
-                    }
-                    Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { asksToDelete = true }
-                }
+                Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { asksToDelete = true }
             }
         }
     }
 
     @ViewBuilder private var corrections: some View {
-        if part == .strokes {
-            Button(picked == nil ? "Chọn nhiều cú" : "Thôi chọn nhiều", systemImage: "checkmark.circle") { picked = picked == nil ? [] : nil }
-        }
         Button("Thêm cú bị sót", systemImage: "plus") { sheet = .add }
             .disabled(model.videoURL == nil || model.bundle?.strokes == nil || (model.bundle?.sync?.status ?? .failed) == .failed)
-        Button("Khớp giờ bằng tay", systemImage: "clock.arrow.2.circlepath") { sheet = .clock }
+        Button("Khớp giờ bằng tay", systemImage: "clock.arrow.2.circlepath") { request = .matchClock }
             .disabled(model.videoURL == nil || model.items.isEmpty)
         Button("Tay cầm vợt, tay đeo Watch", systemImage: "hand.raised") { sheet = .hands }.disabled(model.bundle == nil)
-        Button("Đánh dấu lại vạch sân", systemImage: "viewfinder") { sheet = .calibrate }.disabled(model.videoURL == nil)
+        Button("Đánh dấu lại vạch sân", systemImage: "viewfinder") { request = .calibrate }.disabled(model.videoURL == nil)
         Button("Tên bài tập", systemImage: "tag") { sheet = .drill }.disabled(model.bundle == nil)
     }
 
@@ -167,31 +131,21 @@ struct SessionDetailView: View {
         }
     }
 
-    private func merge(_ partner: SessionCard) {
+    private func deleteVideo() {
         Task {
-            sheet = nil
-            if await model.app.merge(video: model.sessionID, intoWatch: partner.id) { onReplaced(partner.id) }
+            await model.app.deleteVideo(model.sessionID)
+            await model.load()
         }
     }
 
-    // MARK: Sheets
-
     @ViewBuilder private func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
-        case .wearer(let times):
-            if let url = model.videoURL { WearerPickView(model: model, url: url, places: times) }
-        case .clock:
-            if let url = model.videoURL { ManualClockView(model: model, url: url) }
         case .hands: HandsView(model: model)
         case .walk(let purpose): OutcomeWalkView(model: model, purpose: purpose)
-        case .calibrate:
-            if let url = model.videoURL { CalibrateVideoView(model: model, url: url) }
-        case .add:
-            if let url = model.videoURL { AddStrokeView(model: model, url: url) }
+        case .add: if let url = model.videoURL { AddStrokeView(model: model, url: url) }
         case .share: ShareSheet(item: model.app.repository.folder(model.sessionID)).presentationDetents([.medium, .large])
         case .export: FolderExporter(folder: model.app.repository.folder(model.sessionID))
         case .web: WebExportView(app: model.app, session: model.sessionID)
-        case .merge: MergeView(partners: partners, onPick: merge)
         case .drill: DrillEditor(model: model)
         }
     }
