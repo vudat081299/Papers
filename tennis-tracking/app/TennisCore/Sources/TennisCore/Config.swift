@@ -110,4 +110,14 @@ public enum TennisConfig {
     public static let unusualNoise = 2.0
     public static let unusualMinStrokes = 30
     public static let madScale = 1.4826
+
+    // The export for the web page
+    public static let webSchema = 1
+    /// The curve goes as far after the stroke as before it.
+    public static let webCurveFromS = -1.0
+    public static let webCurveStepS = 0.02
+    /// Without a sample this near, a point of the curve stays empty.
+    public static let webCurveReachS = 0.05
+    public static let webTrackStepS = 0.5
+    public static let webTrackMaxGapS = 1.0
 }

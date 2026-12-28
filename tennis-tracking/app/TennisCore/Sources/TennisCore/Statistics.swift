@@ -7,9 +7,7 @@ public enum ShotTable {
                              positions: [PositionRecord], startT: Double) -> [ShotRow] {
         let label = Dictionary(labels.map { ($0.eventID, $0) }, uniquingKeysWith: { $1.updatedAt >= $0.updatedAt ? $1 : $0 })
         let outcome = attach(outcomes, to: strokes)
-        let seen = positions.compactMap { record in record.point.map { (t: record.tVideo, point: $0) } }.sorted { $0.t < $1.t }
-        let t = seen.map(\.t)
-        let track = TrackSmoother.smooth(t: t, points: seen.map(\.point))
+        let (t, track) = TrackSmoother.track(positions)
         return strokes.sorted { $0.tWatch < $1.tWatch }.compactMap { stroke in
             let own = label[stroke.eventID]
             let kind = own?.kind ?? stroke.kind

@@ -357,7 +357,7 @@ def test_eda_on_a_windows_file_says_what_it_cannot_know(small, tmp_path):
 
 def test_committed_fixtures_are_current(tmp_path):
     names = [p.name for p in fixtures.write_all(tmp_path)]
-    assert names == [f"{k}.json" for k in ("motion", "peaks", "window", "claps", "sync", "homography", "track", "miss", "trial", "unusual", "scan")]
+    assert names == [f"{k}.json" for k in ("motion", "peaks", "window", "claps", "sync", "homography", "track", "miss", "trial", "unusual", "scan", "web-export")]
     for name in names:
         fresh, stored = (json.loads((folder / name).read_text(encoding="utf-8")) for folder in (tmp_path, FIXTURES))
         _same(fresh, stored, name)

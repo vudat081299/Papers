@@ -41,6 +41,19 @@ struct SessionRows: Sendable {
             .prefix(used).filter(\.isUnverified).count
     }
 
+    /// BQ4, and how many of the sessions behind it have an unchecked clock.
+    static func miss(_ sessions: [SessionRows]) -> (report: MissReport, unverified: Int) {
+        let report = MissAnalysis.run(sessions.flatMap(\.rows))
+        return (report, unverified(sessions, used: report.sessions))
+    }
+
+    /// BQ5, likewise.
+    static func fatigue(_ sessions: [SessionRows]) -> (report: FatigueReport, unverified: Int) {
+        let report = MissAnalysis.fatigue(sessions: sessions.map { (info: $0.info, rows: $0.rows) })
+        let same = report.drill == nil ? [] : sessions.filter { $0.drill == report.drill }
+        return (report, unverified(same, used: report.sessions))
+    }
+
     /// Empty when no session is half recorded.
     static func unfinishedNote(_ count: Int) -> String {
         count == 0 ? "" : " \(count) cú nằm trong buổi chưa ghi đủ: app chỉ tính buổi đã ghi từ \(Format.percent(TennisConfig.missMinRecorded)) số cú thuận tay dùng được."

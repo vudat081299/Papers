@@ -7,6 +7,7 @@ struct SessionListView: View {
     @Binding var path: [String]
     let onCapture: () -> Void
     @State private var showsSettings = false
+    @State private var showsExport = false
     @State private var deleting: SessionCard?
 
     var body: some View {
@@ -16,6 +17,10 @@ struct SessionListView: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Cài đặt", systemImage: "gearshape") { showsSettings = true }
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Xuất cho máy tính", systemImage: "square.and.arrow.up") { showsExport = true }
+                            .disabled(app.sessions?.isEmpty ?? true)
                     }
                 }
                 .safeAreaInset(edge: .bottom) {
@@ -32,6 +37,7 @@ struct SessionListView: View {
                 }
         }
         .sheet(isPresented: $showsSettings) { SettingsView() }
+        .sheet(isPresented: $showsExport) { WebExportView(app: app) }
     }
 
     @ViewBuilder private var content: some View {

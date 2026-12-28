@@ -8,8 +8,8 @@ struct MissAnswer: Equatable, Sendable {
     var isConclusive: Bool
 
     init(_ sessions: [SessionRows]) {
-        let report = MissAnalysis.run(sessions.flatMap(\.rows))
-        self.init(report, unverified: SessionRows.unverified(sessions, used: report.sessions))
+        let found = SessionRows.miss(sessions)
+        self.init(found.report, unverified: found.unverified)
     }
 
     init(_ report: MissReport, unverified: Int) {
@@ -70,9 +70,8 @@ struct FatigueAnswer: Equatable, Sendable {
     var isConclusive: Bool
 
     init(_ sessions: [SessionRows]) {
-        let report = MissAnalysis.fatigue(sessions: sessions.map { (info: $0.info, rows: $0.rows) })
-        let same = report.drill == nil ? [] : sessions.filter { $0.drill == report.drill }
-        self.init(report, unverified: SessionRows.unverified(same, used: report.sessions))
+        let found = SessionRows.fatigue(sessions)
+        self.init(found.report, unverified: found.unverified)
     }
 
     init(_ report: FatigueReport, unverified: Int) {

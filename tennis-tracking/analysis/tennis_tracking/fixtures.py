@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import base64
 import json
+import tempfile
 import uuid
 import zlib
 from pathlib import Path
 
 import numpy as np
 
-from . import config, court, detect, formats, scan, stats, sync, track, window
+from . import config, court, detect, formats, scan, stats, sync, track, webexport, window
 from .shots import ShotRow
 
 
@@ -384,8 +385,106 @@ def scans(rng) -> dict:
             "expected": [{"t": t, "kind": k, "confidence": c} for t, k, c in found]}
 
 
+WEB_FILES = ("session", "sync", "strokes", "labels", "outcomes", "positions", "blocks")
+
+
+def web_folder(given: dict, root: Path) -> formats.Session:
+    """The session folder that one element of `input.sessions` of web-export.json stands for."""
+    folder = Path(root) / given["session"]["session_id"]
+    s = np.zeros(len(given["samples"]["t"]), dtype=formats.SAMPLE)
+    s["t"], s["seq"] = given["samples"]["t"], np.arange(len(s))
+    s["gyro"] = np.stack([given["samples"][k] for k in ("gyro_x", "gyro_y", "gyro_z")], axis=1)
+    formats.write_motion(folder, folder.name, s, given["manifest"]["sample_rate"], given["manifest"]["marks"])
+    for name in WEB_FILES:
+        formats.write_json(folder / f"{name}.json", given[name])
+    return formats.Session(folder)
+
+
+def _web_input(rng, number: int, t0: float, length: float, strokes: list, holes, *, wrist: str, clock: dict, away=(), marks=()) -> dict:
+    """`strokes`: (seconds, kind of the model or None when the player added it, confidence, label, outcome).
+    Label: a kind, "deleted" or None. `holes`: no samples there. `away`: nobody seen there."""
+    session_id = str(uuid.UUID(int=0x3EB_000 + number))
+    t = np.round(t0 + np.arange(0, length, 0.025) + rng.uniform(-0.003, 0.003, int(np.ceil(length / 0.025))), 5)
+    t[0] = t0
+    swing = _pulses(t, [t0 + s[0] for s in strokes], rng.uniform(14, 30, len(strokes)), 0.08)
+    gyro = np.round(rng.normal(0, 0.4, (len(t), 3)) + swing[:, None] * [0.4, -0.5, 0.77], 2)
+    keep = ~np.any([(t > t0 + a) & (t < t0 + b) for a, b in holes], axis=0)
+    t, gyro = t[keep], gyro[keep]
+    dps = detect.gyro_dps(gyro)
+
+    def to_video(at):
+        return clock["a"] * at + clock["b"]
+
+    ids = [f"w{number}-{i:02d}" for i in range(len(strokes))]
+    at = [round(t0 + s[0], 3) for s in strokes]
+    found = [{"event_id": e, "t_watch": w, "t_video": None if clock["status"] == "failed" else to_video(w), "peak_dps": detect.swing_dps(t, dps, w), "kind": s[1], "confidence": s[2]}
+             for e, w, s in zip(ids, at, strokes) if s[1]]
+    labels = [{"event_id": e, "t_watch": w, "kind": "forehand" if s[3] == "deleted" else s[3], "deleted": s[3] == "deleted", "author": "player", "updated_at": 1.8e9 + i}
+              for i, (e, w, s) in enumerate(zip(ids, at, strokes)) if s[3]]
+    outcomes = [{"event_id": e, "t_watch": w, "outcome": s[4], "updated_at": 1.8e9 + 100 + i} for i, (e, w, s) in enumerate(zip(ids, at, strokes)) if s[4]]
+    outcomes[-1] |= {"event_id": "of-an-earlier-analysis", "t_watch": outcomes[-1]["t_watch"] + 0.1}
+    # Two strokes on the run, one standing, and so on; the far end in the second half.
+    q = np.arange(0.137, length - 1, 0.25)
+    x = np.where(q < length / 2, -0.8 - 0.05 * q, 24.4 + 0.02 * q)
+    pace = [0.2 if i % 3 == 1 else 3.0 for i in range(len(strokes))]
+    y = np.interp(q, [s[0] + d for s in strokes for d in (-1.1, 0.5)], [5.1 + d * v for v in pace for d in (-1.1, 0.5)])
+    positions = [{"t_video": round(to_video(t0 + a), 4), "x": round(float(b), 3), "y": round(float(c), 3), "seen": True}
+                 if not any(lo < a < hi for lo, hi in away) else {"t_video": round(to_video(t0 + a), 4), "x": None, "y": None, "seen": False}
+                 for a, b, c in zip(q, x + rng.normal(0, 0.05, len(q)), y + rng.normal(0, 0.05, len(q)))]
+    trial = str(uuid.UUID(int=0x7A1))
+    blocks = [{"block_id": f"{trial}-{2 * number + k}", "trial_id": trial, "start_t": to_video(t0 + a), "end_t": to_video(t0 + b), "drill": "Đánh cao qua lưới",
+               "arm": arm, "planned_strokes": 10, "planned_blocks": 26} for k, (a, b, arm) in enumerate(((0.2, length * 0.3, "old"), (length * 0.5, length - 0.4, "new")))]
+    blocks.append({"block_id": f"plain-{number}", "trial_id": None, "start_t": to_video(t0 + 1.25), "end_t": to_video(t0 + 2.5), "drill": None, "arm": None,
+                   "planned_strokes": None, "planned_blocks": None})
+    s = np.zeros(len(t), dtype=formats.SAMPLE)
+    s["t"], s["seq"] = t, np.arange(len(t))
+    return {
+        "session": {"schema": config.SCHEMA, "session_id": session_id, "player_id": "synthetic-1", "racket_hand": "right", "watch_wrist": wrist,
+                    "started_at": f"2026-01-0{number}T08:00:00Z", "watch_model": "synthetic", "phone_model": "synthetic", "drill": "synthetic"},
+        "manifest": {"session_id": session_id, "sample_rate": 40.0, "sample_count": len(t), "first_t": float(t[0]), "last_t": float(t[-1]),
+                     "gaps": formats.find_gaps(s), "marks": [round(t0 + m, 3) for m in marks], "chunks": []},
+        "sync": clock | {"holdout_error_s": None, "anchors": [], "stroke_offset_s": None},
+        "strokes": {"model_version": "synthetic", "config": {}, "strokes": found},
+        "labels": labels, "outcomes": outcomes, "positions": positions, "blocks": blocks,
+        "samples": {"t": t.tolist(), **{f"gyro_{k}": _f32(gyro[:, i]) for i, k in enumerate("xyz")}},
+    }
+
+
+def web_export(rng) -> dict:
+    first = _web_input(rng, 1, 5000.25, 52.0, [
+        (0.62, "forehand", 0.912, None, "in"),  # the curve starts before the recording
+        (4.104, "backhand", 0.704, "forehand", "net"), (7.31, "forehand", 0.655, None, "in"),
+        (10.52, "none", 0.88, None, None), (13.25, "forehand_volley", 0.861, "deleted", None),
+        (16.733, None, None, "overhead", "out"),  # added by the player
+        (19.9, "unknown", 0.482, None, "unsure"), (23.417, "forehand", 0.973, "forehand", "in"),
+        (37.05, "none", 0.61, "backhand", "in"),  # the player says it was a stroke
+        (40.226, "backhand_volley", 0.9, None, None), (43.5, "forehand", 0.78, "none", None),
+        (46.81, "forehand", 0.83, None, "out"),
+    ], holes=[(7.7, 8.05), (22.9, 22.965), (26.3, 35.2), (40.9, 41.6)], wrist="right", clock={"a": 1.00002, "b": 731.4, "status": "unverified"},
+        away=[(19.1, 21.6), (30.0, 30.8), (33.2, 35.9)], marks=[5.2, 14.0, 34.5, 45.1])
+    second = _web_input(rng, 2, 9100.5, 14.0, [(3.2, "forehand", 0.71, None, "in"), (6.75, "unknown", 0.44, "backhand", "net"), (10.4, None, None, "forehand", "out")],
+                        holes=[(8.0, 8.4)], wrist="left", clock={"a": 1.0, "b": 0.0, "status": "failed"}, marks=[7.5])
+    with tempfile.TemporaryDirectory() as root:
+        sessions = [web_folder(given, root) for given in (first, second)]
+        expected = webexport.export(sessions, exported_at="2026-01-03T08:00:00Z")
+    a, b = expected["sessions"]
+    curves = [s["curve"] for s in a["strokes"]]
+    assert curves[0][0] is None and curves[0][-1] is not None and any(None in c for c in curves[1:])
+    assert None in [s["x"] for s in a["strokes"]] and None in a["track"]["x"] and max(v or 0 for v in a["track"]["x"]) > 20
+    assert [s["marked"] for s in a["strokes"]].count(True) == 3 and a["blocks"][0]["start_s"] is not None
+    assert not b["measures_swing"] and b["track"] is None and {s["curve"] for s in b["strokes"]} == {None} == {k["start_s"] for k in b["blocks"]}
+    assert expected["answers"]["miss"]["n"] > 0 and expected["answers"]["trials"][0]["blocks_done"] > 0
+    return {
+        "note": "Synthetic. input.sessions[i]: `session`, `manifest`, `sync`, `strokes`, `labels`, `outcomes`, `positions`, `blocks` are the whole JSON files of one "
+                "folder; `samples` holds columns t (s, Watch clock) and gyro_x, gyro_y, gyro_z (rad/s), every other channel is 0 and `manifest.chunks` is empty. "
+                "`expected` is the exported file for all of input.sessions; `exported_at` and `source` differ by writer.",
+        "input": {"sessions": [first, second]}, "expected": expected,
+    }
+
+
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
-            "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans}
+            "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans,
+            "web-export": web_export}
 
 
 def write_all(directory: Path) -> list[Path]:
