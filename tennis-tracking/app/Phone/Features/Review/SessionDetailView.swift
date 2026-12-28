@@ -87,7 +87,7 @@ struct SessionDetailView: View {
     // MARK: Menu
 
     private var menu: some View {
-        Menu("Thêm", systemImage: "ellipsis.circle") {
+        Menu {
             Section { corrections }
             Section(model.card.map { "Dung lượng \(Format.bytes($0.bytes))" } ?? "") {
                 Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(model.bundle?.strokes == nil)
@@ -99,7 +99,8 @@ struct SessionDetailView: View {
                 }
                 Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { deleting = model.card }
             }
-        }
+        } label: { BarIcon("ellipsis") }
+            .accessibilityLabel("Thêm")
     }
 
     @ViewBuilder private var corrections: some View {

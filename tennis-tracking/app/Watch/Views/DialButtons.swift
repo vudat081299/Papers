@@ -51,8 +51,8 @@ struct PillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline.bold())
-            .padding(.horizontal, Space.l)
-            .frame(minHeight: 32)
+            .padding(.horizontal, Space.m)
+            .frame(minHeight: 32 * ScreenLayout.scale)
             .modifier(DialButtonFace(shape: Capsule(), role: role, isPressed: configuration.isPressed))
             .contentShape(Rectangle().inset(by: -Space.s))
     }

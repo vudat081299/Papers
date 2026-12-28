@@ -4,14 +4,13 @@ import TennisCore
 /// An empty dial with Start on it. What should be put right before play is said below Start.
 struct ReadyView: View {
     @Environment(WatchModel.self) private var model
+    @State private var showsDetails = false
 
     var body: some View {
         Dial(mood: .ready, ring: .empty) {
             start.layoutPriority(-1)
             if let caution = model.readyCautions.first {
-                NavigationLink {
-                    DetailsView()
-                } label: {
+                Button { showsDetails = true } label: {
                     Text("\(Image(systemName: caution.severity.symbol)) \(caution.title)")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(caution.severity.ink)
@@ -22,16 +21,18 @@ struct ReadyView: View {
                 .accessibilityHint("Xem chi tiết")
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                NavigationLink {
-                    DetailsView()
-                } label: {
-                    PhoneSign(isThere: model.isPhoneReachable)
-                }
-                .accessibilityLabel("Chi tiết. iPhone \(model.isPhoneReachable ? "đã nối" : "chưa nối")")
+        // Not a toolbar: in a page of a vertical TabView it brings the app down.
+        .besideClock {
+            Button { showsDetails = true } label: {
+                PhoneSign(isThere: model.isPhoneReachable)
+                    .padding(Space.m)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .padding(-Space.m)
+            .accessibilityLabel("Chi tiết. iPhone \(model.isPhoneReachable ? "đã nối" : "chưa nối")")
         }
+        .sheet(isPresented: $showsDetails) { NavigationStack { DetailsView() } }
     }
 
     private var isStarting: Bool { model.phase == .starting }

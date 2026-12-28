@@ -36,9 +36,10 @@ struct ClapFace: View {
 
     private func dot(_ number: Int) -> some View {
         let isLit = number <= felt
+        let side = 22 * ScreenLayout.scale
         return Circle()
             .fill(isLit ? Palette.accent : .clear)
-            .frame(width: 22, height: 22)
+            .frame(width: side, height: side)
             .overlay {
                 if !isLit { Circle().strokeBorder(Palette.accent, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, dash: [1, 5])) }
             }

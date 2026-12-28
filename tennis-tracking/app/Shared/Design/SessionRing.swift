@@ -44,8 +44,8 @@ struct SessionRing: View {
                     context.stroke(ring.tick(index, from: 0, to: length), with: .color(ink), style: ring.style)
                 }
             }
-            for mark in series.marks { context.drawBall(at: ring.inside(mark), radius: max(2.5, size.width * 0.021)) }
-            if showsNewMark, let mark = series.marks.last { canvas.drawBall(at: ring.inside(mark), radius: size.width * 0.038) }
+            for mark in series.marks { context.drawBall(at: ring.foot(mark), radius: max(2.5, size.width * 0.021)) }
+            if showsNewMark, let mark = series.marks.last { canvas.drawBall(at: ring.foot(mark), radius: size.width * 0.038) }
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
@@ -145,7 +145,8 @@ private struct RingShape {
         return Path(ellipseIn: CGRect(x: place.x - radius, y: place.y - radius, width: radius * 2, height: radius * 2))
     }
 
-    func inside(_ index: Int) -> CGPoint { point(index, base - width * 1.7) }
+    /// Where a tick begins. A ball there keeps clear of the words inside the ring.
+    func foot(_ index: Int) -> CGPoint { point(index, base + width * 0.3) }
 }
 
 extension GraphicsContext {

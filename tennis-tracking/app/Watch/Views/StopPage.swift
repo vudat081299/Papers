@@ -22,8 +22,6 @@ struct StopPage: View {
         }
         .besideClock {
             PhoneSign(isThere: isFilming)
-                .font(.footnote)
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 .accessibilityLabel(isFilming ? "iPhone đang quay" : "iPhone không quay")
         }
         .sheet(isPresented: $showsStatus) {

@@ -20,7 +20,7 @@ enum DialMood {
     }
 
     /// How far the light reaches. An alarm is seen from the corner of the eye.
-    fileprivate var reach: CGFloat { tint == nil ? 0.62 : 0.95 }
+    fileprivate var reach: CGFloat { tint == nil ? 0.8 : 0.95 }
 
     var tint: Color? {
         switch self {

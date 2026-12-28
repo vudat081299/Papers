@@ -21,7 +21,7 @@ struct WebExportView: View {
             WebExportPage(phase: model.phase, isWholeCollection: session == nil, unfinishedNote: unfinishedNote, onSend: { isSharing = true }, onRetry: { model.start() })
                 .nightNavigation("Xuất cho máy tính")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button(isRunning ? "Huỷ" : "Đóng") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button(isRunning ? "Huỷ" : "Đóng") { dismiss() }.tint(Palette.onNight) }
             }
         }
         .sheet(isPresented: $isSharing) {

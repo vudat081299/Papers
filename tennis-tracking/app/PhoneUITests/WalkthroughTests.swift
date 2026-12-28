@@ -25,6 +25,13 @@ final class WalkthroughTests: XCTestCase {
     /// The heading of the first page opens its session.
     private var newest: XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Buổi gần nhất'")).firstMatch }
 
+    /// The top of the first page and the strip that stands in for it each have one.
+    private var gear: XCUIElement {
+        let all = app.buttons.matching(identifier: "Cài đặt và xuất")
+        _ = all.firstMatch.waitForExistence(timeout: 15)
+        return all.allElementsBoundByIndex.first(where: \.isHittable) ?? all.firstMatch
+    }
+
     /// Taps and waits for the screen to come to rest.
     @discardableResult
     private func tap(_ element: XCUIElement, _ name: String, then seconds: Double = 2) -> Bool {
@@ -113,7 +120,7 @@ final class WalkthroughTests: XCTestCase {
             tap(app.navigationBars.buttons.firstMatch, "the way out of the trial")
         }
         tap(app.buttons["Buổi chơi"], "the sessions")
-        tap(app.buttons["Cài đặt và xuất"], "the gear")
+        tap(gear, "the gear")
         tap(app.buttons["Cài đặt"], "the settings")
         shoot("24-settings")
         XCTAssertEqual(app.state, .runningForeground)
@@ -122,7 +129,7 @@ final class WalkthroughTests: XCTestCase {
     /// The file for the computer; ends at the share sheet, which opens by itself.
     func test5Export() throws {
         try open()
-        tap(app.buttons["Cài đặt và xuất"], "the gear")
+        tap(gear, "the gear")
         tap(app.buttons["Xuất cho máy tính"], "the button to export")
         shoot("40-export")
         _ = app.otherElements["ActivityListView"].waitForExistence(timeout: 60)

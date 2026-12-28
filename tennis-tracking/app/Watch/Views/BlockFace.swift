@@ -15,6 +15,7 @@ struct BlockFace: View {
         Dial(mood: mood, ring: ring) {
             news
                 .font(.footnote.weight(.medium))
+                .accessibilityLabel(isUnconfirmed ? Text("Chưa báo được iPhone") : news)
             if let counted {
                 Text(block.title).font(.title3.bold()).foregroundStyle(Palette.ink)
                 count(counted)
@@ -36,9 +37,14 @@ struct BlockFace: View {
         return .block(done: counted ?? 0, of: block.strokes)
     }
 
+    private var isUnconfirmed: Bool { alarm == nil && press == .startUnconfirmed }
+
     private var news: Text {
         if let alarm { return Text(alarm.title).foregroundStyle(mood.tint ?? Palette.warning) }
-        if press == .startUnconfirmed { return Text("Chưa báo được iPhone").foregroundStyle(Palette.warning) }
+        if isUnconfirmed {
+            // A picture instead of the word: there is little room so high in the circle.
+            return Text("Chưa báo \(Image(systemName: "iphone"))").foregroundStyle(Palette.warning)
+        }
         return Text("Lượt \(block.number) trên \(block.total)").foregroundStyle(Palette.faint)
     }
 

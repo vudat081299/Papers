@@ -44,7 +44,8 @@ struct OutcomeButtons: View {
 
     private var heights: ClosedRange<CGFloat> {
         switch arrangement {
-        case .grid: return 64...98
+        // A sign above a large word.
+        case .grid: return typeSize.isAccessibilitySize ? 112...132 : 64...98
         case .row: return 72...72
         case .column: return 48...56
         }

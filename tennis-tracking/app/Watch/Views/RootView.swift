@@ -21,7 +21,7 @@ struct RootView: View {
     private var pages: some View {
         @Bindable var model = model
         return TabView(selection: $model.page) {
-            NavigationStack { ReadyView() }.tag(WatchModel.Page.ready)
+            ReadyView().tag(WatchModel.Page.ready)
             if let finished = model.finished {
                 OverView(summary: finished.summary, transfer: model.outbox.items.first { $0.id == finished.id }, isStuck: model.outbox.isStuck) {
                     model.page = .sync

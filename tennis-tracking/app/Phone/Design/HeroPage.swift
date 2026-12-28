@@ -68,6 +68,8 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
         .opacity(isScrolled ? 1 : 0)
         .animation(.easeOut(duration: 0.15), value: isScrolled)
         .allowsHitTesting(isScrolled)
+        // Hiding alone leaves the menu in the strip readable.
+        .accessibilityElement(children: isScrolled ? .contain : .ignore)
         .accessibilityHidden(!isScrolled)
     }
 }
@@ -275,16 +277,15 @@ struct TaskRow: View {
     let action: () -> Void
 
     var body: some View {
-        SideBySide(alignment: .center) {
+        LargeTextStack(spacing: Space.l, stacked: Space.s) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(.headline).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(.headline)
                 if let share { ShareBar(share: share, color: Palette.jade, height: 8) }
                 Text(remark).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
             }
-            .frame(minWidth: 190)
-            .padding(.trailing, Space.xs)
-        } trailing: {
-            Button(button, action: action).buttonStyle(.compact)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button(button, action: action).buttonStyle(.compact).fixedSize()
         }
     }
 }
@@ -298,7 +299,9 @@ private struct NightNavigation: ViewModifier {
         content
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
+            // Clear but there: the colour scheme of the bar, and with it the way back, only counts while the bar has a background.
+            .toolbarBackground(Color.clear, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {

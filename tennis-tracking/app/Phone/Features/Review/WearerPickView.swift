@@ -18,7 +18,7 @@ struct WearerPickView: View {
             GeometryReader { proxy in
                 if proxy.size.width > proxy.size.height { lying } else { upright }
             }
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(pick.hasReplies ? "Lưu và để sau" : "Để sau") { Task { await pick.finish() } } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(pick.hasReplies ? "Lưu và để sau" : "Để sau") { Task { await pick.finish() } }.tint(Palette.onNight) } }
         }
         // Answers already given are kept through the button, not lost with a swipe.
         .interactiveDismissDisabled(pick.hasReplies)

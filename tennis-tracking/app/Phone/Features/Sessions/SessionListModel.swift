@@ -24,7 +24,8 @@ final class SessionListModel {
         guard !Task.isCancelled else { return }
         self.rows = rows
         digests = Dictionary(rows.map { ($0.info.sessionID, SessionDigest($0)) }, uniquingKeysWith: { $1 })
-        load = rows.isEmpty ? nil : WeeklyLoad(rows)
+        let weeks = WeeklyLoad(rows)
+        load = weeks.isEmpty ? nil : weeks
         comparison = SessionComparison.make(current: newest.id, sessions: rows).first { $0.metric == .inRate && $0.current != nil }
     }
 

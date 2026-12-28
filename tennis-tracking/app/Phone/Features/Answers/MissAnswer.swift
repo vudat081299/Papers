@@ -110,7 +110,7 @@ struct MissAnswer: Equatable, Sendable {
     /// Recording more results does not help a player whose camera does not see them.
     private static func lostWarning(_ report: MissReport) -> String? {
         let clear = report.recordedCount - report.unsureCount
-        guard report.withoutPosition * 2 > clear else { return nil }
+        guard clear > 0, report.withoutPosition * 2 > clear else { return nil }
         return "\(report.withoutPosition) trên \(clear) cú đã chấm không dùng được vì app không biết bạn chạy hay đứng. Hãy đánh dấu vạch sân, đặt máy thấy cả người, và đánh ở nửa sân gần máy."
     }
 }

@@ -45,11 +45,13 @@ struct HomePage: View {
                 AnalysisPage(story: story, toRecord: review?.forehandsToRecord ?? 0, onRequest: onRequest) { onRecord(newest, .forehands) }
                 // Nothing to do in this session: maybe in an earlier one.
                 if review?.forehandsToRecord == 0, !story.isStopped, let task = nextTask(among: Array(sessions.dropFirst())) { PagePart { row(task) } }
+                history(isFirst: false)
             } else {
-                results
+                let task = nextTask(among: sessions)
+                let share = digest(newest)?.shareIn
+                results(task, share)
+                history(isFirst: task == nil && comparison == nil && share == nil)
             }
-            if let load = model.load { WeeklyLoadPart(load: load) }
-            if sessions.count > 1 { earlier }
         }
         .tint(Palette.accent)
     }
@@ -57,12 +59,13 @@ struct HomePage: View {
     private func openNewest() { onOpen(newest) }
     private func digest(_ card: SessionCard) -> SessionDigest? { model.digests[card.id] }
 
-    @ViewBuilder private var results: some View {
-        let task = nextTask(among: sessions)
+    private var comparison: SessionComparison? { model.comparison.flatMap { $0.current?.sessionID == newest.id ? $0 : nil } }
+
+    @ViewBuilder private func results(_ task: NextTask?, _ share: Double?) -> some View {
         if let task { PagePart(isFirst: true) { row(task) } }
-        if let comparison = model.comparison, comparison.current?.sessionID == newest.id {
+        if let comparison {
             ComparisonPart(comparison: comparison, isFirst: task == nil)
-        } else if let share = digest(newest)?.shareIn {
+        } else if let share {
             PagePart("Thuận tay vào sân", remark: "Đặt tên bài tập thì app so được với các buổi cùng bài.", isFirst: task == nil) {} trailing: {
                 Text(Format.percent(share)).font(.title2.bold().monospacedDigit())
             }
@@ -83,8 +86,13 @@ struct HomePage: View {
         }
     }
 
-    private var earlier: some View {
-        PagePart("Trước đó") {
+    @ViewBuilder private func history(isFirst: Bool) -> some View {
+        if let load = model.load { WeeklyLoadPart(load: load, isFirst: isFirst) }
+        if sessions.count > 1 { earlier(isFirst: isFirst && model.load == nil) }
+    }
+
+    private func earlier(isFirst: Bool) -> some View {
+        PagePart("Trước đó", isFirst: isFirst) {
             LazyVStack(spacing: 0) {
                 ForEach(sessions.dropFirst()) { card in
                     Button { onOpen(card) } label: {

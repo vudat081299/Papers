@@ -21,6 +21,8 @@ struct PhoneSign: View {
 
     var body: some View {
         Image(systemName: isThere ? "iphone" : "iphone.slash")
+            .font(.footnote)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .foregroundStyle(isThere ? Palette.accent : Palette.faint)
     }
 }

@@ -32,7 +32,7 @@ struct ManualClockView: View {
                 }
             }
             .nightNavigation("Khớp giờ bằng tay")
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Huỷ") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Huỷ") { dismiss() }.tint(Palette.onNight) } }
         }
         .interactiveDismissDisabled(match.first != nil)
         .onAppear { clip.search(model.duration) }

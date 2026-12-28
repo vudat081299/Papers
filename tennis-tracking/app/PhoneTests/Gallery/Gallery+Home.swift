@@ -107,7 +107,6 @@ private struct PartsSheet: View {
             ComparisonPart(comparison: SessionSamples.comparison(earlier: 4))
             WeeklyLoadPart(load: SessionSamples.weeks([[241, 126, 188, 214], [210, 215, 230], [280, 260], [205, 190, 215]]))
             WeeklyLoadPart(load: SessionSamples.weeks([[300, 300, 200], [200], [200], [200, 100]]))
-            WeeklyLoadPart(load: SessionSamples.weeks([]))
         }
         .tint(Palette.accent)
     }

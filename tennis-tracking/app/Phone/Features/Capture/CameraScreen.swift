@@ -30,7 +30,8 @@ struct CameraScreen<Camera: View>: View {
                     .offset(x: frame.minX - place.safe.minX, y: frame.minY - place.safe.minY)
                     .opacity(loud == nil ? 1 : 0)
                     .accessibilityHidden(loud != nil)
-                controls(place)
+                // Its own size: the stack is as large as the picture, which can be larger than the display.
+                controls(place).frame(width: proxy.size.width, height: proxy.size.height)
             }
             // The picture may be larger than the display, which must not move the rest.
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)

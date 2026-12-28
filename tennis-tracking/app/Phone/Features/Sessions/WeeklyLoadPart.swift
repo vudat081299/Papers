@@ -4,10 +4,11 @@ import SwiftUI
 @MainActor
 struct WeeklyLoadPart: View {
     let load: WeeklyLoad
+    var isFirst = false
 
     var body: some View {
-        PagePart("Cú mỗi tuần", remark: load.isEmpty ? "Bốn tuần qua chưa có cú nào." : "Mỗi khúc là một buổi.") {
-            if !load.isEmpty { WeekBlocks(load: load) }
+        PagePart("Cú mỗi tuần", remark: "Mỗi khúc là một buổi.", isFirst: isFirst) {
+            WeekBlocks(load: load)
             if let average { Text(average).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
             if let note = load.note {
                 Notice(.warning, text: note)
