@@ -19,10 +19,10 @@
 .k-fab__txt { position: relative; font: 600 10px/1 var(--mono); }
 /* Trong thanh trên: không nổi, không bóng; vòng 30px trong vùng bấm 44px. */
 .k-nav .k-fab {
-  position: relative; right: auto; bottom: auto; z-index: auto;
+  position: relative; right: auto; bottom: auto; z-index: auto; flex: none;   /* thanh chật thì tên trang co, nút không co */
   border: 0; background: transparent; box-shadow: none; opacity: 1; transform: none; pointer-events: auto;
 }
-.k-nav .k-fab svg { inset: 7px; width: 30px; height: 30px; }
+.k-nav .k-fab svg { inset: 0; width: 30px; height: 30px; margin: auto; }
 .k-nav .k-fab__txt { font-size: 9px; letter-spacing: -.02em; }
 @media (hover: hover) { .k-nav .k-fab:hover { background: var(--chip); } }
 @media (max-width: 1099px) {

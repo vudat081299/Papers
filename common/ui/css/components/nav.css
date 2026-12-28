@@ -60,3 +60,5 @@
   .k-brand__sub { max-width: 34vw; font-size: var(--fs-sm); }
 }
 @media (max-width: 380px) { .k-brand__sub { display: none; } }
+/* Màn rất hẹp: bớt khe để nút không đè lên tên trang. */
+@media (max-width: 359px) { .k-nav__in { gap: 2px; } .k-brand { margin-right: 0; } }
