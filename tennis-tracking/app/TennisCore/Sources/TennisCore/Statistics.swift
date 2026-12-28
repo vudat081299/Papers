@@ -51,7 +51,7 @@ public enum ShotTable {
 public enum MissAnalysis {
     /// BQ4 and BQ8, on the rows of any number of sessions, in any order.
     public static func run(_ rows: [ShotRow]) -> MissReport {
-        let selection = Selection(rows, minSessions: 1)
+        let selection = Selection(rows)
         let shots = selection.shots
         var report = MissReport(verdict: .notEnough, n: shots.count, runningCount: selection.running,
                                 standingCount: shots.count - selection.running, sessions: selection.sessions.count,
@@ -62,7 +62,7 @@ public enum MissAnalysis {
             report.verdict = reason
             return report
         }
-        guard let model = selection.fit(), let effect = model.interval(Selection.runningColumn) else { return report }
+        guard let model = selection.fit(), let effect = model.interval(Selection.runningColumn, groups: selection.groups) else { return report }
         report.verdict = verdict(effect)
         report.coefficient = effect.coefficient
         report.ciLow = effect.low
@@ -81,15 +81,15 @@ public enum MissAnalysis {
     /// BQ5 on rows of one drill only: another drill late in the session would look like fatigue.
     /// Use `fatigue(sessions:)` to have the drill chosen.
     public static func fatigue(_ rows: [ShotRow]) -> FatigueReport {
-        let selection = Selection(rows, minSessions: TennisConfig.fatigueMinSessions)
+        let selection = Selection(rows)
         var report = FatigueReport(verdict: .notEnough, n: selection.shots.count, sessions: selection.sessions.count,
                                    available: selection.available, nextLook: selection.nextLook, unfinished: selection.unfinished)
-        guard selection.sessions.count >= TennisConfig.fatigueMinSessions else { return report }
+        guard selection.sessions.count >= TennisConfig.missMinSessions else { return report }
         if let reason = selection.refusal {
             report.verdict = reason
             return report
         }
-        guard let effect = selection.fit()?.interval(Selection.minuteColumn) else { return report }
+        guard let effect = selection.fit()?.interval(Selection.minuteColumn, groups: selection.groups) else { return report }
         report.verdict = verdict(effect)
         report.coefficient = effect.coefficient
         report.ciLow = effect.low
@@ -105,7 +105,7 @@ public enum MissAnalysis {
             drills[drill, default: []] += session.rows
         }
         let ranked = drills.map { name, rows in
-            (name: name, usable: Selection(rows, minSessions: .max).sessions.count, forehands: rows.filter { $0.kind == .forehand }.count)
+            (name: name, usable: Selection(rows).usableSessions, forehands: rows.filter { $0.kind == .forehand }.count)
         }
         // The name only settles a full tie, so that the answer does not depend on dictionary order.
         let best = ranked.max { ($0.usable, $0.forehands, $1.name) < ($1.usable, $1.forehands, $0.name) }
@@ -139,9 +139,15 @@ public enum MissAnalysis {
         let nextLook: Int?
         let withoutPosition: Int
         let unfinished: Int
+        let usableSessions: Int
         private let hasLook: Bool
 
         var running: Int { shots.filter(\.running).count }
+        /// Which session each shot belongs to, as an index into `sessions`.
+        var groups: [Int] {
+            let index = Dictionary(uniqueKeysWithValues: sessions.enumerated().map { ($1, $0) })
+            return shots.map { index[$0.session] ?? 0 }
+        }
 
         /// Sessions in which most usable forehands have a result, in the order the results were entered. A session half
         /// recorded would change the answer with every tap, and it holds the strokes that are easiest to remember.
@@ -163,7 +169,7 @@ public enum MissAnalysis {
         }
 
         /// Before the first milestone everything usable is kept, to be counted.
-        init(_ rows: [ShotRow], minSessions: Int) {
+        init(_ rows: [ShotRow]) {
             let recorded = rows.filter { $0.kind == .forehand && $0.outcome != nil }
             let known = recorded.compactMap { row -> Shot? in
                 guard let miss = row.outcome?.isMiss, let run = row.runMPS, let depth = row.depthM else { return nil }
@@ -185,13 +191,14 @@ public enum MissAnalysis {
             for (index, session) in order.enumerated() {
                 taken += all.filter { $0.session == session }
                 let running = taken.filter(\.running).count
-                guard taken.count >= goal, min(running, taken.count - running) >= TennisConfig.missMinGroup, index + 1 >= minSessions else { continue }
+                guard taken.count >= goal, min(running, taken.count - running) >= TennisConfig.missMinGroup, index + 1 >= TennisConfig.missMinSessions else { continue }
                 look = taken
                 while goal <= taken.count { goal *= 2 }
             }
             shots = look ?? all
             hasLook = look != nil
             available = all.count
+            usableSessions = order.count
             nextLook = goal > all.count ? goal : nil
             sessions = Set(shots.map(\.session)).sorted()
             dropped = withRunning.union(withStanding).count - usable.count
@@ -255,16 +262,38 @@ struct LogisticModel {
         }
     }
 
+    /// How far twice the log-likelihood may drop inside the interval of a coefficient. A habit that differs from day to day
+    /// makes every stroke of a session wrong in the same way, so the sessions, not the strokes, say how sure the answer is:
+    /// Student's t over sessions, times how much more they differ than chance alone explains.
+    private func cutoff(_ column: Int, groups: [Int]) -> Double? {
+        guard let row = Cholesky(lower: curvature(at: beta).hessian)?.solve((0..<size).map { $0 == column ? 1 : 0 }) else { return nil }
+        var pull = [Double](repeating: 0, count: (groups.max() ?? 0) + 1)
+        var information = pull
+        for (index, entries) in rows.enumerated() {
+            let p = Self.logistic(entries.reduce(0) { $0 + $1.value * beta[$1.column] })
+            // The part of the column that no other column explains.
+            let own = entries.reduce(0) { $0 + $1.value * row[$1.column] } / row[column]
+            pull[groups[index]] += own * ((isOne[index] ? 1 : 0) - p)
+            information[groups[index]] += p * (1 - p) * own * own
+        }
+        let known = information.indices.filter { information[$0] > 0 }
+        guard known.count > 1 else { return .infinity }
+        let excess = known.reduce(0) { $0 + pull[$1] * pull[$1] / information[$1] } / Double(known.count - 1)
+        let t = StudentT.quantile(twoSided: TennisConfig.missLookAlpha, freedom: known.count - 1)
+        return max(1, excess) * t * t
+    }
+
     /// Profile-likelihood interval at the level of one look: where fixing the coefficient costs more than chance would, with all others refitted.
-    /// An end is `nil` when the search range ends first. `nil` as a whole when a refit breaks down.
-    func interval(_ column: Int) -> Interval? {
+    /// `groups`: the session of each row. An end is `nil` when the search range ends first. `nil` as a whole when a refit breaks down.
+    func interval(_ column: Int, groups: [Int]) -> Interval? {
+        guard let cutoff = cutoff(column, groups: groups) else { return nil }
         let limit = TennisConfig.missBetaLimit
         let center = min(max(beta[column], -limit), limit)
 
         func isOutside(_ value: Double) -> Bool? {
             var start = beta
             start[column] = value
-            return maximise(from: start, holding: column).map { 2 * (top - $0.value) > TennisConfig.missLRCutoff }
+            return maximise(from: start, holding: column).map { 2 * (top - $0.value) > cutoff }
         }
         // Outer `nil`: a refit failed. Inner `nil`: unbounded.
         func end(_ edge: Double) -> Double?? {
@@ -297,27 +326,33 @@ struct LogisticModel {
         return sum - TennisConfig.missRidge / 2 * beta.dropFirst().reduce(0) { $0 + $1 * $1 }
     }
 
+    /// Lower triangle of the negative second derivative of `objective`, and the first derivative.
+    private func curvature(at beta: [Double]) -> (hessian: [[Double]], gradient: [Double]) {
+        var hessian = [[Double]](repeating: [Double](repeating: 0, count: size), count: size)
+        var gradient = [Double](repeating: 0, count: size)
+        for (row, one) in zip(rows, isOne) {
+            let p = Self.logistic(row.reduce(0) { $0 + $1.value * beta[$1.column] })
+            let residual = (one ? 1 : 0) - p
+            let weight = p * (1 - p)
+            // Columns ascend within a row, so this fills the lower triangle only.
+            for (position, a) in row.enumerated() {
+                gradient[a.column] += a.value * residual
+                for b in row[...position] { hessian[a.column][b.column] += weight * a.value * b.value }
+            }
+        }
+        for i in 1..<max(1, size) {
+            hessian[i][i] += TennisConfig.missRidge
+            gradient[i] -= TennisConfig.missRidge * beta[i]
+        }
+        return (hessian, gradient)
+    }
+
     /// Newton's method, halving a step that would make the fit worse.
     private func maximise(from start: [Double], holding fixed: Int?) -> (beta: [Double], value: Double)? {
         var beta = start
         var value = objective(beta)
         for _ in 0..<TennisConfig.missMaxIter {
-            var hessian = [[Double]](repeating: [Double](repeating: 0, count: size), count: size)
-            var gradient = [Double](repeating: 0, count: size)
-            for (row, one) in zip(rows, isOne) {
-                let p = Self.logistic(row.reduce(0) { $0 + $1.value * beta[$1.column] })
-                let residual = (one ? 1 : 0) - p
-                let weight = p * (1 - p)
-                // Columns ascend within a row, so this fills the lower triangle only.
-                for (position, a) in row.enumerated() {
-                    gradient[a.column] += a.value * residual
-                    for b in row[...position] { hessian[a.column][b.column] += weight * a.value * b.value }
-                }
-            }
-            for i in 1..<max(1, size) {
-                hessian[i][i] += TennisConfig.missRidge
-                gradient[i] -= TennisConfig.missRidge * beta[i]
-            }
+            var (hessian, gradient) = curvature(at: beta)
             if let fixed {
                 for i in 0..<size { hessian[max(i, fixed)][min(i, fixed)] = i == fixed ? 1 : 0 }
                 gradient[fixed] = 0
@@ -374,6 +409,32 @@ struct LogisticModel {
             }
             return x
         }
+    }
+}
+
+enum StudentT {
+    /// The value that |t| exceeds with probability `alpha`.
+    static func quantile(twoSided alpha: Double, freedom: Int) -> Double {
+        var (low, high) = (0.0, 1.0)
+        while inside(high, freedom) < 1 - alpha { (low, high) = (high, 2 * high) }
+        while high - low > 1e-12 * high {
+            let middle = (low + high) / 2
+            if inside(middle, freedom) < 1 - alpha { low = middle } else { high = middle }
+        }
+        return (low + high) / 2
+    }
+
+    /// P(|T| ≤ t), the finite sum for a whole number of degrees of freedom (Abramowitz and Stegun 26.7.3 and 26.7.4).
+    private static func inside(_ t: Double, _ freedom: Int) -> Double {
+        let angle = atan(t / Double(freedom).squareRoot())
+        let isOdd = freedom % 2 == 1
+        var term = isOdd ? cos(angle) : 1
+        var sum = freedom == 1 ? 0 : term
+        for k in stride(from: isOdd ? 3 : 2, to: freedom, by: 2) {
+            term *= Double(k - 1) / Double(k) * cos(angle) * cos(angle)
+            sum += term
+        }
+        return isOdd ? 2 / .pi * (angle + sin(angle) * sum) : sin(angle) * sum
     }
 }
 

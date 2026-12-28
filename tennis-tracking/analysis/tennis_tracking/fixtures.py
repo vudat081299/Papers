@@ -295,13 +295,14 @@ def misses(rng) -> dict:
         cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video" and (k, v) != ("recorded_at", None)} for r in rows],
                       "expected": {k: report[k] for k in MISS_KEYS}, "fatigue": stats.fatigue(rows)})
 
-    add("run effect, three sessions", "more_misses", miss_rows(rng, 420, sessions=3, run_effect=1.6))
-    add("running helps", "fewer_misses", miss_rows(rng, 400, base=0.6, run_effect=-2.0, prefix=1))
-    add("no effect", "no_difference_seen", miss_rows(rng, 400, sessions=2, prefix=2))
-    add("too few strokes", "not_enough", miss_rows(rng, 60, run_effect=3.0, prefix=3))
-    add("too few running", "not_enough", miss_rows(rng, 380, run_share=0.03, prefix=4))
+    add("run effect, five sessions", "more_misses", miss_rows(rng, 420, sessions=5, run_effect=2.2))
+    add("running helps", "fewer_misses", miss_rows(rng, 400, sessions=4, base=0.8, run_effect=-3.0, prefix=1))
+    add("no effect", "no_difference_seen", miss_rows(rng, 400, sessions=4, prefix=2))
+    add("too few sessions", "not_enough", miss_rows(rng, 400, sessions=3, run_effect=3.0, prefix=15))
+    add("too few strokes", "not_enough", miss_rows(rng, 60, sessions=4, run_effect=3.0, prefix=3))
+    add("too few running", "not_enough", miss_rows(rng, 380, sessions=4, run_share=0.05, prefix=4))
     add("over 10% unsure comes before not_enough", "too_many_unsure", miss_rows(rng, 80, unsure=0.3, prefix=5))
-    all_in = miss_rows(rng, 370, unsure=0.0, prefix=6)
+    all_in = miss_rows(rng, 370, sessions=4, unsure=0.0, prefix=6)
     for r in all_in:
         r.outcome = "in"
     add("never missed", "not_enough", all_in)
@@ -311,26 +312,26 @@ def misses(rng) -> dict:
         for i in range(280):
             running = i % 7 == 0
             missed = rng.random() < p
-            rows.append(ShotRow(f"q{i}", str(uuid.UUID(int=90_000)), "forehand", round(rng.normal(1450, 220), 1), 3.0 if running else 0.4,
+            rows.append(ShotRow(f"q{i}", str(uuid.UUID(int=90_000 + i // 70)), "forehand", round(rng.normal(1450, 220), 1), 3.0 if running else 0.4,
                                 round(rng.normal(0.5, 0.8), 3), round(i * 0.2, 3), out if running else "out" if missed else "in"))
         add(name, wanted, rows)
-    mixed = miss_rows(rng, 420, sessions=2, run_effect=1.6, prefix=8)
+    mixed = miss_rows(rng, 420, sessions=4, run_effect=2.4, prefix=8)
     alone = miss_rows(rng, 150, base=2.5, run_share=0.0, prefix=9)
     for r in alone:  # a bad day on which the player never ran
         r.event_id = "x" + r.event_id
         r.run_mps = r.run_mps and min(r.run_mps, 0.9)
     add("a session with standing strokes only is left out", "more_misses", mixed + alone)
-    halves = miss_rows(rng, 700, sessions=2, run_share=0.5, prefix=10)
+    halves = miss_rows(rng, 300, sessions=2, run_share=0.5, prefix=10)
     add("two sessions with one group each", "not_enough",
         [r for r in halves if r.run_mps is None or (r.run_mps >= 1) == (r.session_id == halves[0].session_id)])
-    add("over 10% unsure in three sessions: BQ5 gives the same reason", "too_many_unsure", miss_rows(rng, 150, sessions=3, unsure=0.3, prefix=11))
-    late = miss_rows(rng, 420, sessions=3, prefix=12)
+    add("over 10% unsure in four sessions: BQ5 gives the same reason", "too_many_unsure", miss_rows(rng, 160, sessions=4, unsure=0.3, prefix=11))
+    late = miss_rows(rng, 420, sessions=4, prefix=12)
     for r in late:  # misses become likelier with time
         if r.outcome in stats.CLEAR:
-            r.outcome = "out" if rng.random() < 0.05 + 0.6 * r.minute / 35 else "in"
+            r.outcome = "out" if rng.random() < 0.05 + 0.8 * r.minute / 26 else "in"
     add("misses rise with time", "no_difference_seen", late)
     assert cases[-1]["fatigue"]["verdict"] == "more_misses"
-    long = miss_rows(rng, 1500, sessions=12, run_effect=0.4, prefix=13)
+    long = miss_rows(rng, 1650, sessions=12, run_effect=0.4, prefix=13)
     add("only the sessions up to the last milestone count", stats.miss_analysis(long)["verdict"], long)
     assert stats.miss_analysis(long)["n"] < stats.miss_analysis(long)["available"]
     # Entered newest session first, and one session only half entered.

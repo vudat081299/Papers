@@ -57,7 +57,7 @@ struct AnswersView: View {
 
     private var empty: some View {
         ContentUnavailableView("Chưa có gì để trả lời", systemImage: "questionmark.bubble",
-                               description: Text("Quay một buổi rồi ghi kết quả từng cú. Sau buổi đầu bạn đã có số cú, đoạn phim từng cú và những cú bạn đánh dấu. Muốn biết mình hay hỏng khi nào thì cần khoảng \(TennisConfig.missMinTotal) cú thuận tay có kết quả, thường là vài buổi."))
+                               description: Text("Quay một buổi rồi ghi kết quả từng cú. Sau buổi đầu bạn đã có số cú, đoạn phim từng cú và những cú bạn đánh dấu. Muốn biết mình hay hỏng khi nào thì cần từ \(TennisConfig.missMinTotal) cú thuận tay có kết quả, trong ít nhất \(TennisConfig.missMinSessions) buổi; càng nhiều buổi càng dễ thấy."))
     }
 
     private func answers(_ results: Results) -> some View {

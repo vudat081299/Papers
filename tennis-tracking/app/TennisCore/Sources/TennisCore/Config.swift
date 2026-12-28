@@ -109,14 +109,15 @@ public enum TennisConfig {
     public static let missMaxIter = 50
     public static let missTolerance = 1e-9
     public static let missRidge = 1e-6
-    /// 2.361 squared: the profile-likelihood level of one look, so that four looks together are wrong 5.6% of the time.
-    public static let missLRCutoff = 5.574321
+    /// Of one look; simulated four looks together are wrong 2–7% of the time.
+    public static let missLookAlpha = 0.025
+    /// Fewer cannot show how much a habit differs from day to day.
+    public static let missMinSessions = 4
     public static let missBetaLimit = 10.0
     public static let trialMinBlocks = 13
     public static let trialPermutations = 10_000
     public static let trialBlockStrokes = 10
     public static let trialAlpha = 0.05
-    public static let fatigueMinSessions = 3
     public static let positionMinStrokes = 30
     public static let swingMinStrokes = 30
     public static let unusualMinHistory = 10

@@ -417,13 +417,23 @@ final class AlgorithmTests: XCTestCase {
         (0..<sessions).flatMap { shots("s\($0)", seed: UInt64($0) + 5) { minute, _ in 20 + minute * 0.8 } }
     }
 
+    func testStudentQuantiles() {
+        // Printed tables, two-sided.
+        for (alpha, freedom, expected) in [(0.05, 1, 12.706), (0.05, 2, 4.303), (0.05, 3, 3.182), (0.01, 4, 4.604), (0.05, 30, 2.042)] {
+            XCTAssertEqual(StudentT.quantile(twoSided: alpha, freedom: freedom), expected, accuracy: 6e-4)
+        }
+    }
+
     /// With only the intercept and one 0/1 column the likelihood is a product of two binomials, so the interval can be
     /// found by a plain grid search that shares nothing with the model.
     func testProfileIntervalAgainstDirectSearch() throws {
         let (missA, nA, missB, nB) = (12, 60, 30, 80)
         let design = (0..<nA).map { _ in [1.0, 0] } + (0..<nB).map { _ in [1.0, 1] }
+        // Five sessions that miss alike, so only chance is left: t with four degrees of freedom.
+        let groups = (0..<nA).map { $0 % 5 } + (0..<nB).map { $0 % 5 }
         let model = try XCTUnwrap(LogisticModel(design, (0..<nA).map { $0 < missA } + (0..<nB).map { $0 < missB }))
-        let interval = try XCTUnwrap(model.interval(1))
+        let interval = try XCTUnwrap(model.interval(1, groups: groups))
+        let cutoff = pow(StudentT.quantile(twoSided: TennisConfig.missLookAlpha, freedom: 4), 2)
         func logit(_ p: Double) -> Double { log(p / (1 - p)) }
         XCTAssertEqual(interval.coefficient, logit(30.0 / 80) - logit(12.0 / 60), accuracy: 1e-5)
 
@@ -440,7 +450,7 @@ final class AlgorithmTests: XCTestCase {
         }
         let top = profile(interval.coefficient)
         for end in [interval.low, interval.high] {
-            XCTAssertEqual(2 * (top - profile(try XCTUnwrap(end))), TennisConfig.missLRCutoff, accuracy: 1e-4)
+            XCTAssertEqual(2 * (top - profile(try XCTUnwrap(end))), cutoff, accuracy: 1e-4)
         }
         XCTAssertLessThan(try XCTUnwrap(interval.low), interval.coefficient)
         XCTAssertGreaterThan(try XCTUnwrap(interval.high), interval.coefficient)
@@ -448,7 +458,7 @@ final class AlgorithmTests: XCTestCase {
 
     /// Missing every ball on the run is the clearest effect there is; the interval must not hide it.
     func testMissAnalysisWhenOneGroupAlwaysMisses() throws {
-        let rows = (0..<2).flatMap { shots("s\($0)", seed: UInt64($0)) { _, running in running ? 100 : 30 } }
+        let rows = (0..<4).flatMap { shots("s\($0)", seed: UInt64($0)) { _, running in running ? 100 : 30 } }
         let report = MissAnalysis.run(rows)
         XCTAssertEqual(report.verdict, .moreMisses)
         XCTAssertGreaterThan(try XCTUnwrap(report.ciLow), 0)
@@ -458,7 +468,7 @@ final class AlgorithmTests: XCTestCase {
         let share = Double(standing.filter { $0.outcome != .in }.count) / Double(standing.count)
         XCTAssertEqual(try XCTUnwrap(report.standingRate), share, accuracy: 0.02)
 
-        let opposite = MissAnalysis.run((0..<2).flatMap { shots("s\($0)", seed: UInt64($0)) { _, running in running ? 0 : 60 } })
+        let opposite = MissAnalysis.run((0..<4).flatMap { shots("s\($0)", seed: UInt64($0)) { _, running in running ? 0 : 60 } })
         XCTAssertEqual(opposite.verdict, .fewerMisses)
         XCTAssertNil(opposite.ciLow)
         XCTAssertLessThan(try XCTUnwrap(opposite.ciHigh), 0)
@@ -466,18 +476,18 @@ final class AlgorithmTests: XCTestCase {
     }
 
     func testMissAnalysisDropsSessionsWithOneGroup() {
-        let good = (0..<2).flatMap { shots("s\($0)", seed: UInt64($0) + 3) { _, _ in 40 } }
+        let good = (0..<4).flatMap { shots("s\($0)", seed: UInt64($0) + 3) { _, _ in 40 } }
         let onlyRunning = shots("a", 200, seed: 9, run: { _ in 3 }) { _, _ in 90 }
         let report = MissAnalysis.run(good + onlyRunning)
-        XCTAssertEqual(report, { var r = MissAnalysis.run(good); r.droppedSessions = 1; r.recordedCount = 480; return r }())
-        XCTAssertEqual(report.n, 280)
-        XCTAssertEqual(report.sessions, 2)
+        XCTAssertEqual(report, { var r = MissAnalysis.run(good); r.droppedSessions = 1; r.recordedCount = 760; return r }())
+        XCTAssertEqual(report.n, 560)
+        XCTAssertEqual(report.sessions, 4)
         let onlyStanding = shots("b", 200, seed: 9, run: { _ in 0 }) { _, _ in 10 }
         XCTAssertEqual(MissAnalysis.run(onlyRunning + onlyStanding).verdict, .notEnough)
     }
 
     func testMissRatesOnlyWithAConclusion() {
-        let report = MissAnalysis.run((0..<2).flatMap { shots("s\($0)", seed: UInt64($0) + 3) { _, _ in 40 } })
+        let report = MissAnalysis.run((0..<4).flatMap { shots("s\($0)", seed: UInt64($0) + 3) { _, _ in 40 } })
         XCTAssertEqual(report.verdict, .noDifferenceSeen)
         XCTAssertNotNil(report.coefficient)
         XCTAssertNotNil(report.ciLow)
@@ -488,7 +498,10 @@ final class AlgorithmTests: XCTestCase {
 
     /// The effect of running is not the same on every stroke, so the sum over running strokes is not count × mean difference.
     func testSavedIsSummedOverRunningStrokes() throws {
-        let report = MissAnalysis.run(shots("a", seed: 1) { _, r in r ? 95 : 60 } + shots("b", 300, seed: 2, run: { $0 % 10 == 0 ? 3 : 0.5 }) { _, r in r ? 60 : 10 })
+        let report = MissAnalysis.run((0..<2).flatMap { (day: Int) -> [ShotRow] in
+            shots("a\(day)", seed: UInt64(day)) { _, r in r ? 95 : 60 }
+                + shots("b\(day)", 300, seed: UInt64(day) + 2, run: { $0 % 10 == 0 ? 3 : 0.5 }) { _, r in r ? 60 : 10 }
+        })
         XCTAssertEqual(report.verdict, .moreMisses)
         let naive = Double(report.runningCount) * (try XCTUnwrap(report.runningRate) - (try XCTUnwrap(report.standingRate)))
         XCTAssertGreaterThan(abs(try XCTUnwrap(report.saved) - naive), 0.5)
@@ -496,16 +509,16 @@ final class AlgorithmTests: XCTestCase {
     }
 
     func testFatigue() throws {
-        let tired = MissAnalysis.fatigue(tiring(3))
+        let tired = MissAnalysis.fatigue(tiring(4))
         XCTAssertEqual(tired.verdict, .moreMisses)
-        XCTAssertEqual(tired.n, 420)
-        XCTAssertEqual(tired.sessions, 3)
+        XCTAssertEqual(tired.n, 560)
+        XCTAssertEqual(tired.sessions, 4)
         XCTAssertGreaterThan(try XCTUnwrap(tired.ciLow), 0)
-        XCTAssertEqual(MissAnalysis.fatigue(tiring(2)), FatigueReport(verdict: .notEnough, n: 280, sessions: 2, available: 280))
-        XCTAssertNotNil(MissAnalysis.run(tiring(2)).coefficient, "BQ4 itself has enough")
+        XCTAssertEqual(MissAnalysis.fatigue(tiring(3)), FatigueReport(verdict: .notEnough, n: 420, sessions: 3, available: 420))
+        XCTAssertEqual(MissAnalysis.run(tiring(3)).verdict, .notEnough)
         XCTAssertEqual(MissAnalysis.fatigue([]), FatigueReport(verdict: .notEnough, n: 0, sessions: 0, nextLook: 240))
-        var unsure = tiring(3)
-        for i in 0..<20 { for session in 0..<3 { unsure[session * 140 + i].outcome = .unsure } }
+        var unsure = tiring(4)
+        for i in 0..<20 { for session in 0..<4 { unsure[session * 140 + i].outcome = .unsure } }
         XCTAssertEqual(MissAnalysis.fatigue(unsure).verdict, .tooManyUnsure)
         XCTAssertNil(MissAnalysis.fatigue(unsure).coefficient)
     }

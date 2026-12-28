@@ -21,7 +21,7 @@ struct MissAnswer: Equatable, Sendable {
             detail = "Bạn ghi “Không rõ” cho \(report.unsureCount) trên \(report.recordedCount) cú thuận tay. Trên \(Format.percent(TennisConfig.missMaxUnsure)) thì kết quả dễ lệch, nên app không kết luận."
         case .notEnough:
             headline = "Chưa rõ"
-            detail = "Mới có \(size). Mỗi nhóm cần từ \(TennisConfig.missMinGroup) cú, và phải có cả cú vào lẫn cú hỏng."
+            detail = "Mới có \(size). Cần từ \(TennisConfig.missMinSessions) buổi, mỗi nhóm từ \(TennisConfig.missMinGroup) cú, và phải có cả cú vào lẫn cú hỏng."
         case .noDifferenceSeen:
             headline = "Chưa thấy khác biệt"
             detail = "Tính trên \(size), chưa thấy lúc chạy hỏng nhiều hay ít hơn lúc đứng. Có thể có khác biệt nhỏ mà chừng này cú chưa thấy được."
@@ -75,6 +75,9 @@ struct FatigueAnswer: Equatable, Sendable {
         self.init(report, unverified: SessionRows.unverified(same, used: report.sessions))
     }
 
+    /// Nothing in the recording shows where one drill ends and the next begins.
+    private static let sameDrill = " Chỉ đúng khi mỗi buổi bạn tập một bài từ đầu tới cuối: đổi bài giữa buổi cũng làm tỷ lệ hỏng đổi."
+
     init(_ report: FatigueReport, unverified: Int) {
         isConclusive = report.verdict == .moreMisses || report.verdict == .fewerMisses
         guard let drill = report.drill else {
@@ -98,8 +101,9 @@ struct FatigueAnswer: Equatable, Sendable {
             detail = "Bạn ghi “Không rõ” cho hơn \(Format.percent(TennisConfig.missMaxUnsure)) số cú thuận tay của bài “\(drill)”, nên app không kết luận. Hiện có \(size) dùng được."
         case .notEnough:
             headline = "Chưa rõ"
-            detail = "Mới có \(size) dùng được. Cần ít nhất \(TennisConfig.fatigueMinSessions) buổi cùng bài, có cả lúc chạy lẫn lúc đứng."
+            detail = "Mới có \(size) dùng được. Cần ít nhất \(TennisConfig.missMinSessions) buổi cùng bài, có cả lúc chạy lẫn lúc đứng."
         }
+        if isConclusive { detail += Self.sameDrill }
         detail += SessionRows.nextLookNote(report.nextLook, available: report.available)
         detail += SessionRows.unfinishedNote(report.unfinished)
         detail += SessionRows.unverifiedNote(unverified)
