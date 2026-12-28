@@ -22,3 +22,20 @@ struct SideBySide<Leading: View, Trailing: View>: View {
         }
     }
 }
+
+/// A name and its value.
+@MainActor
+struct ValueRow: View {
+    let title: String
+    let value: String
+
+    init(_ title: String, _ value: String) {
+        self.title = title
+        self.value = value
+    }
+
+    var body: some View {
+        SideBySide { Text(title).foregroundStyle(Palette.ink) } trailing: { Text(value).monospacedDigit().foregroundStyle(Palette.faint) }
+            .accessibilityElement(children: .combine)
+    }
+}

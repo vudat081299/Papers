@@ -28,7 +28,7 @@ struct SettingsView: View {
     private var devices: some View {
         Section("Máy") {
             WatchStatusLabel(link: app.link)
-            LabeledContent("Dung lượng các buổi", value: Format.bytes((app.sessions ?? []).reduce(0) { $0 + $1.bytes }))
+            ValueRow("Dung lượng các buổi", Format.bytes((app.sessions ?? []).reduce(0) { $0 + $1.bytes }))
             MoreText(PrivacyText.paragraphs, title: PrivacyText.title)
         }
     }
@@ -36,7 +36,7 @@ struct SettingsView: View {
     private var about: some View {
         Section("App") {
             if let model {
-                LabeledContent("Bản đoán loại cú", value: model.version)
+                ValueRow("Bản đoán loại cú", model.version)
                 if let credit = model.credit {
                     MoreText(["Phần đoán loại cú được dạy từ dữ liệu: \(credit).", "Tín hiệu đã được cắt, đổi đơn vị và lấy mẫu lại."], title: "Nguồn dữ liệu dạy")
                 }

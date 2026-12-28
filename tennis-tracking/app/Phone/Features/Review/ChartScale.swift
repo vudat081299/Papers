@@ -11,7 +11,7 @@ struct ChartScale: Equatable, Sendable {
         let high: Double = values.max() ?? 1
         // Equal values still need a height.
         let spread: Double = max(high - low, abs(high) * 0.1, 5)
-        let bottom: Double = max(limits.lowerBound, low - spread * 0.15)
+        let bottom: Double = max(limits.lowerBound, low - spread * 0.25)
         let top: Double = min(limits.upperBound, high + spread * 0.25)
         domain = bottom...top
         marks = Self.marks(in: domain)
