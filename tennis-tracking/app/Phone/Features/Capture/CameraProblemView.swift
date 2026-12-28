@@ -12,25 +12,40 @@ struct CameraProblemView: View {
     let onRetry: () -> Void
     let onClose: () -> Void
     @Environment(\.openURL) private var openURL
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            content
-            ScrollView { content }
+        Group {
+            if height == .compact {
+                // Too low for the buttons to stand under the picture.
+                HStack(spacing: Space.l) {
+                    fitting { EmptyState(title, text: text) }
+                    actions.frame(maxWidth: 260)
+                }
+                .padding(Space.m)
+            } else {
+                fitting { EmptyState(title, text: text) { actions } }
+            }
         }
         .fieldScreen()
     }
 
-    private var content: some View {
-        EmptyState(title, text: text) {
-            VStack(spacing: Space.s) {
-                if case .failed = problem {
-                    Button("Thử lại", action: onRetry).buttonStyle(.field)
-                } else {
-                    Button("Mở Cài đặt") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }.buttonStyle(.field)
-                }
-                Button("Đóng", action: onClose).buttonStyle(.text(Palette.ink))
+    private func fitting(@ViewBuilder _ content: () -> some View) -> some View {
+        let content = content()
+        return ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: Space.s) {
+            if case .failed = problem {
+                Button("Thử lại", action: onRetry).buttonStyle(.field)
+            } else {
+                Button("Mở Cài đặt") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }.buttonStyle(.field)
             }
+            Button("Đóng", action: onClose).buttonStyle(.text(Palette.ink))
         }
     }
 

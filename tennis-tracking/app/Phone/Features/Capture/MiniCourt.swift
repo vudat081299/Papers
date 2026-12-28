@@ -66,11 +66,13 @@ struct MiniCourt: View {
     }
 
     private func dots(_ context: inout GraphicsContext, _ size: CGSize) {
+        // The singles and doubles lines are 1.4 m apart; their marks must not touch.
+        let radius: CGFloat = min(6, frame.metre(in: size) * 0.6)
         for point in Court.points where point.name != target {
             let centre = frame.place(point.position, in: size)
             let isDone = done.contains(point.name)
-            circle(&context, centre, isDone ? 5 : 3.5, isDone ? Palette.good : .white.opacity(0.5))
-            if isDone { tick(&context, centre) }
+            circle(&context, centre, isDone ? radius : radius * 0.7, isDone ? Palette.good : .white.opacity(0.5))
+            if isDone { tick(&context, centre, radius) }
         }
         guard let point = Court.position(named: target) else { return }
         let centre = frame.place(point, in: size)
@@ -85,11 +87,11 @@ struct MiniCourt: View {
         context.fill(Path(ellipseIn: box), with: .color(color))
     }
 
-    private func tick(_ context: inout GraphicsContext, _ centre: CGPoint) {
+    private func tick(_ context: inout GraphicsContext, _ centre: CGPoint, _ radius: CGFloat) {
         var path = Path()
-        path.move(to: CGPoint(x: centre.x - 2.4, y: centre.y + 0.2))
-        path.addLine(to: CGPoint(x: centre.x - 0.6, y: centre.y + 2))
-        path.addLine(to: CGPoint(x: centre.x + 2.6, y: centre.y - 1.8))
-        context.stroke(path, with: .color(Palette.onBall), style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+        path.move(to: CGPoint(x: centre.x - radius * 0.48, y: centre.y + radius * 0.04))
+        path.addLine(to: CGPoint(x: centre.x - radius * 0.12, y: centre.y + radius * 0.4))
+        path.addLine(to: CGPoint(x: centre.x + radius * 0.52, y: centre.y - radius * 0.36))
+        context.stroke(path, with: .color(Palette.onBall), style: StrokeStyle(lineWidth: radius * 0.28, lineCap: .round, lineJoin: .round))
     }
 }

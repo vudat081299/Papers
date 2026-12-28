@@ -27,9 +27,9 @@ final class CalibrationModel {
 
     var isReady: Bool { CalibrationSolver.isReady(points, solution: solution) }
 
-    /// `nil` while any four points still fit perfectly, which says nothing.
+    /// `nil` until there are enough points: a few always fit well, which says nothing.
     var fit: LinesFit? {
-        guard points.count > TennisConfig.homographyMinPoints, let solution else { return nil }
+        guard points.count >= TennisConfig.calibrationMinPoints, let solution else { return nil }
         return LinesFit(points: points.count, error: solution.rmsM)
     }
 
