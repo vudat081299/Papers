@@ -39,6 +39,7 @@ struct PrimaryButtonStyle: ButtonStyle {
 /// White with an edge, like the second button of the web pages.
 struct SecondaryButtonStyle: ButtonStyle {
     var tint: Color = Palette.ink
+    var minHeight = Touch.button
     @Environment(\.isEnabled) private var isEnabled
     private let shape = RoundedRectangle(cornerRadius: Radius.button, style: .continuous)
 
@@ -48,7 +49,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .foregroundStyle(isEnabled ? tint : Palette.faint)
             .padding(.vertical, Space.s)
-            .frame(maxWidth: .infinity, minHeight: Touch.button)
+            .frame(maxWidth: .infinity, minHeight: minHeight)
             .padding(.horizontal, Space.l)
             .background(isEnabled ? Palette.surface : Palette.sunken, in: shape)
             .overlay { shape.strokeBorder(isEnabled ? Palette.outline : .clear, lineWidth: 1) }
@@ -80,7 +81,7 @@ extension ButtonStyle where Self == PrimaryButtonStyle {
 
 extension ButtonStyle where Self == SecondaryButtonStyle {
     static var secondary: SecondaryButtonStyle { SecondaryButtonStyle() }
-    static func secondary(_ tint: Color) -> SecondaryButtonStyle { SecondaryButtonStyle(tint: tint) }
+    static func secondary(_ tint: Color, minHeight: CGFloat = Touch.button) -> SecondaryButtonStyle { SecondaryButtonStyle(tint: tint, minHeight: minHeight) }
 }
 
 extension ButtonStyle where Self == TextButtonStyle {

@@ -21,11 +21,18 @@ public enum TrialAnalysis {
                 let inside = Set(item.session.strokes.filter { stroke in
                     stroke.tVideo.map { $0 >= item.block.startT && $0 <= item.block.endT } ?? false
                 }.map(\.eventID))
-                let outcomes = item.session.rows.filter { inside.contains($0.eventID) }.map(\.outcome)
-                let missing = outcomes.filter { $0 == nil }.count
-                if missing > 0 { tally.unrecorded[item.session.info.sessionID, default: 0] += missing }
-                let clear = outcomes.compactMap { $0?.isMiss }
-                guard missing == 0, !clear.isEmpty, let arm = item.block.arm else { continue }
+                let rows = item.session.rows.filter { inside.contains($0.eventID) }
+                let missing = rows.filter { $0.outcome == nil }.map(\.eventID)
+                let clear = rows.compactMap { $0.outcome?.isMiss }
+                guard missing.isEmpty else {
+                    tally.unrecorded[item.session.info.sessionID, default: []] += missing
+                    continue
+                }
+                guard !clear.isEmpty, let arm = item.block.arm else {
+                    // A session without any stroke may only not be analysed yet.
+                    if !item.session.strokes.isEmpty { tally.void.append(item.block.blockID) }
+                    continue
+                }
                 tally.finished.append(TrialBlock(arm: arm, in: clear.filter { !$0 }.count, total: clear.count))
             }
             return tally

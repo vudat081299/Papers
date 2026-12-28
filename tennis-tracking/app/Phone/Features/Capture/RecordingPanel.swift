@@ -79,10 +79,7 @@ struct RecordingPanel: View {
         // A trial has one button more, so these two share a row.
         let layout = state.block != nil && !typeSize.isAccessibilitySize ? AnyLayout(HStackLayout(spacing: Space.s)) : AnyLayout(VStackLayout(spacing: Space.s))
         layout {
-            Button { act(.dim(true)) } label: {
-                Text("Tắt màn hình").frame(minHeight: state.block == nil ? Touch.button : Touch.field)
-            }
-            .buttonStyle(.secondary(.white))
+            Button("Tắt màn hình") { act(.dim(true)) }.buttonStyle(.secondary(.white, minHeight: state.block == nil ? Touch.button : Touch.field))
             stop
         }
         if !typeSize.isAccessibilitySize { lockAdvice.multilineTextAlignment(.center) }
@@ -101,7 +98,7 @@ struct RecordingPanel: View {
                 Button("Stop", role: .destructive) { act(.stop) }
                 Button("Quay tiếp", role: .cancel) {}
             } message: {
-                Text("Nhớ vỗ tay ba cái trước máy một lần nữa rồi hãy dừng. Hai cụm vỗ tay giúp khớp giờ chắc hơn.")
+                Text("Máy vẫn đang quay. Vỗ tay ba cái trước máy ngay bây giờ rồi bấm Stop: hai cụm vỗ tay giúp khớp giờ chắc hơn.")
             }
     }
 }

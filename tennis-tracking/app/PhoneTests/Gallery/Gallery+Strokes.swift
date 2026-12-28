@@ -40,7 +40,6 @@ extension Gallery {
     private static let walk: [GalleryPage] = [
         GalleryPage("walk", seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands) },
         GalleryPage("walk-wide", isWide: true, seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands) },
-        GalleryPage("walk-watch-only", seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.long), purpose: .others) },
         GalleryPage("walk-nothing-wide", isWide: true) { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .forehands) },
         GalleryPage("walk-done", seconds: 4) { data in
             let model = try await data.unfinished(data.filmed)

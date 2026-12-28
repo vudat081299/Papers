@@ -20,7 +20,7 @@ struct MarkPage: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
             }
-            MarkButton(count: recording.markCount, role: model.block == nil ? .main : .quiet) { model.mark() }
+            MarkButton(count: recording.markCount, role: role) { model.mark() }
         }
         .fillsScreen()
         .besideClock {
@@ -32,8 +32,16 @@ struct MarkPage: View {
     private var startedAt: Date { recording.startedAt ?? Date() }
 
     private var background: Color {
-        guard !isDimmed, let caution = model.recordingCautions.first, caution.isAlarm else { return .black }
-        return caution.severity == .error ? Palette.stop : Palette.warningFill
+        guard let alarm else { return .black }
+        return alarm.severity == .error ? Palette.stop : Palette.doubt
+    }
+
+    /// `nil` in Always On, which stays black.
+    private var alarm: Caution? { isDimmed ? nil : model.recordingCautions.first.flatMap { $0.isAlarm ? $0 : nil } }
+
+    private var role: BigButtonStyle.Role {
+        if model.block != nil { return .quiet }
+        return alarm == nil ? .main : .onAlarm
     }
 }
 

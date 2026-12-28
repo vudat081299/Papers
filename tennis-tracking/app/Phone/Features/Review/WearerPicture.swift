@@ -59,7 +59,12 @@ struct WearerPicture: View {
 @MainActor
 struct WearerFaces: View {
     let pick: WearerPick
-    @ScaledMetric private var width: CGFloat = 84
+    @ScaledMetric private var width: CGFloat
+
+    init(pick: WearerPick, width: CGFloat) {
+        self.pick = pick
+        _width = ScaledMetric(wrappedValue: width)
+    }
 
     var body: some View {
         switch pick.stage {

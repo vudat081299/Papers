@@ -18,9 +18,9 @@ struct SyncView: View {
                     .listRowBackground(Color.clear)
             }
             ForEach(model.outbox.items) { item in
-                row(item)
+                row(item).cardRow()
                 // A row of its own: a button inside the link would also open the link.
-                if model.outbox.isStuck, item.isOnItsWay { SendAgainButton(id: item.id) }
+                if model.outbox.isStuck, item.isOnItsWay { SendAgainButton(id: item.id).cardRow() }
             }
         }
         .navigationTitle("Đồng bộ")

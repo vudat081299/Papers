@@ -329,6 +329,16 @@ actor SessionRepository {
         try? FileManager.default.removeItem(at: workURL(id))
     }
 
+    /// The films alone: they are nearly all of the size. Frame times stay, because the length of the session comes from them.
+    func deleteVideo(_ id: String) throws {
+        // First the note, so that a session cut off half-way never waits for a film that is gone.
+        try updateWork(id) { $0.videoRemoved = true }
+        for part in VideoParts.existing(in: folder(id)) {
+            let film = VideoParts.video(part, in: folder(id))
+            if FileManager.default.fileExists(atPath: film.path) { try FileManager.default.removeItem(at: film) }
+        }
+    }
+
     /// Joins a Watch-only session with a video-only one. The Watch id wins: a chunk sent again later still finds its session.
     func merge(video phoneID: String, intoWatch watchID: String) throws {
         guard phoneID != watchID, var info = try info(watchID), let phone = try self.info(phoneID) else { return }

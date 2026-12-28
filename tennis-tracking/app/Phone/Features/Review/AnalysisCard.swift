@@ -82,7 +82,7 @@ struct AnalysisCard: View {
         HStack(alignment: .firstTextBaseline) {
             words(progress(step))
             Spacer(minLength: Space.s)
-            Button("Tạm dừng", action: act.stop).buttonStyle(.text)
+            Button("Tạm dừng", action: act.stop).buttonStyle(.text).tightTouch()
         }
     }
 
@@ -118,7 +118,7 @@ struct AnalysisCard: View {
 
     private func words(_ text: String) -> some View { Text(text).font(.subheadline).foregroundStyle(Palette.faint) }
 
-    private var skip: some View { Button("Bỏ qua vị trí", action: act.skip).buttonStyle(.text).frame(maxWidth: .infinity) }
+    private var skip: some View { Button("Bỏ qua vị trí", action: act.skip).buttonStyle(.text).tightTouch().frame(maxWidth: .infinity) }
 }
 
 extension AnalysisCard.Session {

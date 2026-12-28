@@ -2,14 +2,23 @@ import SwiftUI
 
 /// Fills the space it is given, to be hit without looking. Always On leaves the outline, which saves the battery and the screen.
 struct BigButtonStyle: ButtonStyle {
-    enum Role { case main, quiet, stop }
+    /// `onAlarm`: over a red or amber screen, where jade would flicker.
+    enum Role { case main, quiet, stop, onAlarm }
     var role = Role.main
+
+    func makeBody(configuration: Configuration) -> some View { BigButtonFace(configuration: configuration, role: role) }
+}
+
+/// A view of its own: a style does not hear of Always On.
+private struct BigButtonFace: View {
+    let configuration: ButtonStyleConfiguration
+    let role: BigButtonStyle.Role
     @Environment(\.isLuminanceReduced) private var isDimmed
     @Environment(\.isEnabled) private var isEnabled
 
     private let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
 
-    func makeBody(configuration: Configuration) -> some View {
+    var body: some View {
         configuration.label
             .font(.title.bold())
             .lineLimit(1)
@@ -29,6 +38,7 @@ struct BigButtonStyle: ButtonStyle {
         case .main: return Palette.accent
         case .quiet: return Palette.sunken
         case .stop: return Palette.stop
+        case .onAlarm: return Palette.ink
         }
     }
 
@@ -38,6 +48,7 @@ struct BigButtonStyle: ButtonStyle {
         case .main: return Palette.onAccent
         case .quiet: return Palette.ink
         case .stop: return .white
+        case .onAlarm: return Palette.background
         }
     }
 
@@ -46,6 +57,7 @@ struct BigButtonStyle: ButtonStyle {
         case .main: return Palette.accent
         case .quiet: return Palette.faint
         case .stop: return Palette.danger
+        case .onAlarm: return Palette.ink
         }
     }
 }

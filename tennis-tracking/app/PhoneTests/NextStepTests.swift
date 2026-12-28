@@ -33,6 +33,7 @@ final class NextStepTests: XCTestCase {
         check(.rest(.needsCalibration)) { $0.calibrations = [] }
         check(.findStrokes) { $0.hasVideo = false; $0.sync = nil; $0.strokes = nil }
         check(.rest(.noVideo)) { $0.hasVideo = false; $0.sync = nil }
+        check(.rest(.done)) { $0.hasVideo = false; $0.work.videoRemoved = true }
     }
 
     func testAFailedMatchStillGetsItsStrokesNamed() {

@@ -18,6 +18,7 @@ struct StrokeListView: View {
     var body: some View {
         let shown = filter.apply(model.items)
         List { StrokeListSection(model: model, filter: $filter, picked: $picked) }
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .screenBackground()
             .safeAreaInset(edge: .bottom, spacing: 0) { StrokePickBar(model: model, shown: shown, picked: $picked) }

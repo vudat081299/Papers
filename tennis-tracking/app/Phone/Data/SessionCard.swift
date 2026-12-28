@@ -6,6 +6,7 @@ struct SessionCard: Identifiable, Equatable, Sendable {
     var info: SessionInfo
     var hasVideo: Bool
     var hasMotion: Bool
+    var videoRemoved = false
     var videoSeconds: Double
     var strokeCount: Int?
     var recordedCount: Int
@@ -23,7 +24,7 @@ struct SessionCard: Identifiable, Equatable, Sendable {
                 continue
             }
             let rows = bundle.rows
-            cards.append(SessionCard(info: info, hasVideo: bundle.hasVideo, hasMotion: bundle.manifest != nil,
+            cards.append(SessionCard(info: info, hasVideo: bundle.hasVideo, hasMotion: bundle.manifest != nil, videoRemoved: bundle.work.videoRemoved,
                                      videoSeconds: bundle.videoDuration, strokeCount: bundle.strokes == nil ? nil : rows.count,
                                      recordedCount: rows.filter { $0.outcome != nil }.count, bytes: await repository.size(info.sessionID)))
         }

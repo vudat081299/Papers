@@ -30,7 +30,7 @@ struct RecordingTitle: View {
 
     private var ink: Color {
         guard let caution else { return Palette.good }
-        if caution.isAlarm, caution.severity == .error, !isDimmed { return .white }
+        if caution.isAlarm, !isDimmed { return .white }
         return caution.severity.ink
     }
 }

@@ -15,7 +15,7 @@ enum NextStep: Equatable, Sendable {
         } else if Self.areNamesOld(bundle, model: model) {
             self = .findStrokes
         } else if !bundle.hasVideo {
-            self = .rest(.noVideo)
+            self = .rest(work.videoRemoved ? .done : .noVideo)
         } else if bundle.sync?.status == .failed {
             self = .rest(.blocked(Self.message(for: work.syncFailure ?? .clapsDisagree)))
         } else if work.positionsDone || work.positionsSkipped {

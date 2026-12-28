@@ -68,11 +68,11 @@ struct StrokeDetailView: View {
                 if isNamed(item) { KindMenu(title: "Sửa loại", current: item.kind) { kind in Task { await browser.rename(kind) } } }
             }
             if !isNamed(item) { naming(item) }
-            CardFrame { StatPart(StrokeFacts.all(item)) }
             if item.kind != .none {
                 outcomes(item, .row)
                 OutcomeRuleLine(last: aboutTheCurve)
             }
+            CardFrame { StatPart(StrokeFacts.all(item)) }
             corrections(item)
         }
     }
@@ -129,7 +129,7 @@ struct StrokeDetailView: View {
                     Image(systemName: "chevron.right").accessibilityHidden(true)
                 }
             }
-            .buttonStyle(.primary).disabled(!browser.hasNext)
+            .buttonStyle(.secondary).disabled(!browser.hasNext)
         }
         .bottomBar()
     }

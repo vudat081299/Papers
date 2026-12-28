@@ -62,7 +62,7 @@ private struct TransferBar: View {
 
     var body: some View {
         HStack(spacing: Space.s) {
-            Capsule().fill(Palette.sunken)
+            Capsule().fill(Palette.outline)
                 .overlay(alignment: .leading) {
                     GeometryReader { proxy in
                         Capsule().fill(Palette.accent).frame(width: proxy.size.width * share)

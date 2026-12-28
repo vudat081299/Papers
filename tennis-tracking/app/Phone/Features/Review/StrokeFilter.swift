@@ -5,6 +5,11 @@ struct StrokeFilter: Equatable, Hashable, Sendable {
     enum Result: Hashable, Sendable {
         case recorded(ShotOutcome)
         case missing
+
+        static let misses: Set<Result> = [.recorded(.net), .recorded(.out)]
+
+        var outcome: ShotOutcome? { if case .recorded(let outcome) = self { return outcome } else { return nil } }
+        var title: String { outcome?.title ?? "Chưa có kết quả" }
     }
 
     var kinds: Set<StrokeKind> = []

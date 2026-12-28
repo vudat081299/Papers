@@ -21,7 +21,7 @@ struct WearerPickView: View {
                     WearerPicture(pick: pick).frame(maxHeight: isWide ? .infinity : nil)
                         // Not under the title, which would be black on black.
                         .background(.black, ignoresSafeAreaEdges: isWide ? [.leading, .bottom] : [])
-                    panel.frame(maxWidth: isWide ? 340 : .infinity)
+                    panel(isWide: isWide).frame(maxWidth: isWide ? 340 : .infinity)
                         .dynamicTypeSize(...(isWide ? DynamicTypeSize.xxxLarge : .accessibility5))
                 }
             }
@@ -37,27 +37,32 @@ struct WearerPickView: View {
         .onChange(of: pick.isDone) { dismiss() }
     }
 
-    private var panel: some View {
+    private func panel(isWide: Bool) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.l) {
+            VStack(alignment: .leading, spacing: isWide ? Space.m : Space.l) {
                 if pick.isOffGround {
                     Notice(.warning, title: "Chỗ này không nằm trên mặt sân", text: "Hãy chạm vào hai bàn chân.")
                 }
-                WearerFaces(pick: pick)
+                WearerFaces(pick: pick, width: isWide ? 60 : 84)
                 Text(pick.people.isEmpty ? "Chạm vào chỗ hai bàn chân của bạn." : "Chạm vào bạn. Không có khung quanh bạn thì chạm vào chỗ hai bàn chân.")
                     .font(.subheadline).foregroundStyle(Palette.faint)
-                clock
+                if pick.canUndo { Button("Trả lời lại chỗ trước") { pick.undo() }.buttonStyle(.text).tightTouch() }
             }
-            .padding(Space.l)
+            .padding(isWide ? Space.m : Space.l)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
+            // On its side the phone has no height for two rows of buttons.
+            let layout = isWide ? AnyLayout(HStackLayout(spacing: Space.s)) : AnyLayout(VStackLayout(spacing: Space.s))
             VStack(spacing: Space.s) {
-                Button("Đây là tôi") { Task { await pick.confirm() } }.buttonStyle(.primary).disabled(pick.chosen == nil)
-                Button("Không có tôi trong hình") { Task { await pick.answerAbsent() } }.buttonStyle(.secondary)
+                clock
+                layout {
+                    Button("Đây là tôi") { Task { await pick.confirm() } }.buttonStyle(.primary).disabled(pick.chosen == nil)
+                    Button(isWide ? "Không có tôi" : "Không có tôi trong hình") { Task { await pick.answerAbsent() } }.buttonStyle(.secondary)
+                        .accessibilityLabel("Không có tôi trong hình")
+                }
             }
-            .padding(Space.l)
-            .background(Palette.background.ignoresSafeArea(edges: .bottom))
+            .bottomBar()
         }
     }
 
@@ -65,13 +70,17 @@ struct WearerPickView: View {
     private var clock: some View {
         HStack(spacing: 0) {
             jump("gobackward.10", "Lùi 10 giây", -10).disabled(!pick.canGoBack)
-            jump("gobackward", "Lùi 1 giây", -1).disabled(!pick.canGoBack)
+            step("−1 giây", -1).disabled(!pick.canGoBack)
             Spacer(minLength: 0)
             Text(Format.clock(pick.time - pick.review.videoStart)).font(.title3.weight(.semibold).monospacedDigit()).foregroundStyle(Palette.ink)
             Spacer(minLength: 0)
-            jump("goforward", "Tiến 1 giây", 1)
+            step("+1 giây", 1)
             jump("goforward.10", "Tiến 10 giây", 10)
         }
+    }
+
+    private func step(_ title: String, _ seconds: Double) -> some View {
+        Button(title) { pick.move(seconds) }.buttonStyle(.text)
     }
 
     private func jump(_ symbol: String, _ title: String, _ seconds: Double) -> some View {

@@ -33,6 +33,7 @@ struct TapPicture: View {
                 })
         }
         .aspectRatio(CGFloat(image.width) / CGFloat(image.height), contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.court, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ảnh sân để chạm giao điểm. Đang chờ: \(CourtNames.title(model.target))")
         .accessibilityHint("Giữ và kéo để ngắm bằng kính phóng, thả tay để đặt điểm")

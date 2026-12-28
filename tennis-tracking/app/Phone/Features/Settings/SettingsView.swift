@@ -8,15 +8,14 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Group {
-                    Section("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
+            ScrollView {
+                VStack(spacing: Space.l) {
+                    Card("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
                     devices
                     about
                 }
-                .formRow()
+                .padding(Space.l)
             }
-            .scrollContentBackground(.hidden)
             .screenBackground()
             .navigationTitle("Cài đặt")
             .navigationBarTitleDisplayMode(.inline)
@@ -26,26 +25,29 @@ struct SettingsView: View {
     }
 
     private var devices: some View {
-        Section("Máy") {
-            WatchStatusLabel(link: app.link)
-            ValueRow("Dung lượng các buổi", Format.bytes((app.sessions ?? []).reduce(0) { $0 + $1.bytes }))
-            MoreText(PrivacyText.paragraphs, title: PrivacyText.title)
+        CardFrame("Máy") {
+            CardPart { WatchStatusLabel(link: app.link) }
+            CardPart(spacing: Space.xs) {
+                ValueRow("Dung lượng các buổi", Format.bytes((app.sessions ?? []).reduce(0) { $0 + $1.bytes }))
+                Text("Gần hết chỗ? Mở một buổi cũ, bấm nút ba chấm, chọn Chỉ xoá video. Số liệu vẫn còn.").font(.footnote).foregroundStyle(Palette.faint)
+            }
+            CardPart { MoreText(PrivacyText.paragraphs, title: PrivacyText.title) }
         }
     }
 
     private var about: some View {
-        Section("App") {
-            if let model {
-                ValueRow("Bản đoán loại cú", model.version)
-                if let credit = model.credit {
+        CardFrame("App") {
+            CardPart { Button("Xem lại phần giới thiệu", action: showIntro).buttonStyle(.text).tightTouch() }
+            if let credit = model?.credit {
+                CardPart {
                     MoreText(["Phần đoán loại cú được dạy từ dữ liệu: \(credit).", "Tín hiệu đã được cắt, đổi đơn vị và lấy mẫu lại."], title: "Nguồn dữ liệu dạy")
                 }
             }
-            Button("Xem lại phần giới thiệu") {
-                dismiss()
-                app.settings.introSeen = false
-            }
-            .buttonStyle(.text)
         }
+    }
+
+    private func showIntro() {
+        dismiss()
+        app.settings.introSeen = false
     }
 }

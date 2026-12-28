@@ -12,17 +12,21 @@ struct DetailsView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
-            NavigationLink {
-                ProfileView()
-            } label: {
-                DetailRow(title: "Người đeo", value: "\(model.profile.playerID), cầm vợt tay \(model.profile.racketHand.title)")
-            }
-            DetailRow(title: "Đang đeo", value: "Tay \(DeviceStatus.wrist.title), theo cài đặt của Watch")
-            DetailRow(title: "Pin", value: battery)
-            DetailRow(title: "iPhone", value: model.isPhoneReachable ? "Đã nối" : "Chưa nối, vẫn ghi được")
-            DetailRow(title: "Bộ nhớ trống", value: model.device.freeBytes.map(Format.bytes) ?? "Chưa rõ")
+            Group { facts }.cardRow()
         }
         .navigationTitle("Chi tiết")
+    }
+
+    @ViewBuilder private var facts: some View {
+        NavigationLink {
+            ProfileView()
+        } label: {
+            DetailRow(title: "Người đeo", value: "\(model.profile.playerID), cầm vợt tay \(model.profile.racketHand.title)")
+        }
+        DetailRow(title: "Đang đeo", value: "Tay \(DeviceStatus.wrist.title), theo cài đặt của Watch")
+        DetailRow(title: "Pin", value: battery)
+        DetailRow(title: "iPhone", value: model.isPhoneReachable ? "Đã nối" : "Chưa nối, vẫn ghi được")
+        DetailRow(title: "Bộ nhớ trống", value: model.device.freeBytes.map(Format.bytes) ?? "Chưa rõ")
     }
 
     private var battery: String {

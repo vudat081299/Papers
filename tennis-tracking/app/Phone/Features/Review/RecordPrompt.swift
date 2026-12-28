@@ -20,10 +20,10 @@ struct RecordPrompt: View {
 
     @ViewBuilder private var buttons: some View {
         if forehands > 0 {
-            row("Còn \(forehands) cú thuận tay chưa ghi", spoken: "Ghi kết quả \(forehands) cú thuận tay", .forehands)
+            row("\(forehands) cú thuận tay chưa có kết quả", spoken: "Ghi kết quả \(forehands) cú thuận tay", .forehands)
             if marked > 0 { flag }
         } else {
-            row("Còn \(marked) cú đã đánh dấu chưa ghi", spoken: "Ghi kết quả \(marked) cú đã đánh dấu", .marked)
+            row("\(marked) cú đã đánh dấu chưa có kết quả", spoken: "Ghi kết quả \(marked) cú đã đánh dấu", .marked)
         }
     }
 
@@ -61,7 +61,9 @@ struct RecordPrompt: View {
 extension RecordPrompt {
     /// `nil` when nothing is left to record.
     init?(_ model: ReviewModel, isMain: Bool = true, start: @escaping (OutcomeWalkView.Purpose) -> Void) {
-        let forehands = model.bundle?.hasClips == true ? OutcomeQueue.forehands(model.rows).count : 0
+        // Without its clip nobody can say what became of a stroke.
+        guard model.bundle?.hasClips == true else { return nil }
+        let forehands = OutcomeQueue.forehands(model.rows).count
         let marked = model.items.filter { $0.isMarked && $0.outcome == nil }.count
         guard forehands + marked > 0 else { return nil }
         self.init(forehands: forehands, marked: marked, isMain: isMain, start: start)

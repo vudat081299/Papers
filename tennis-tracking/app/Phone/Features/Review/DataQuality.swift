@@ -16,8 +16,11 @@ struct DataQuality: Sendable {
 
     private(set) var lines: [Line] = []
     private(set) var concerns: [String] = []
+    /// The player can check the clocks on three strokes.
+    let hasUnverifiedClocks: Bool
 
     init(_ bundle: SessionBundle) {
+        hasUnverifiedClocks = bundle.hasVideo && bundle.sync?.status == .unverified
         if let reason = bundle.work.stopReason { concerns.append(reason) }
         watch(bundle)
         if bundle.hasVideo { video(bundle) }

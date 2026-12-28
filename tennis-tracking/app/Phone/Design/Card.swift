@@ -147,10 +147,26 @@ extension View {
         return background(Palette.surface, in: shape).overlay { shape.strokeBorder(edge, lineWidth: width) }
     }
 
-    /// A row of a form: our surface, and no more height than its 44-point content needs.
-    func formRow() -> some View {
-        listRowBackground(Palette.surface)
-            .listRowInsets(EdgeInsets(top: Space.xs, leading: Space.l, bottom: Space.xs, trailing: Space.l))
+    /// What is typed into.
+    func inputField() -> some View {
+        padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
+            .frame(minHeight: Touch.small)
+            .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+    }
+
+    /// A row of a plain list that draws its own card, or none.
+    func bareRow(top: CGFloat = Space.xs, bottom: CGFloat = Space.xs) -> some View {
+        listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: top, leading: Space.l, bottom: bottom, trailing: Space.l))
+    }
+
+    /// A row of a plain list: a slice of the one card that all its neighbours share.
+    func cardRow(isFirst: Bool, isLast: Bool) -> some View {
+        listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 0, leading: Space.l * 2, bottom: 0, trailing: Space.l * 2))
+            .listRowBackground(CardRowBackground(isFirst: isFirst, isLast: isLast))
     }
 }
 
@@ -159,13 +175,14 @@ extension View {
 struct CardRowBackground: View {
     let isFirst: Bool
     let isLast: Bool
+    var fill = Palette.surface
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
         // The edge of a taller card, of which this row shows a slice.
         Color.clear
             .overlay {
-                shape.fill(Palette.surface)
+                shape.fill(fill)
                     .overlay { shape.strokeBorder(Palette.line, lineWidth: 1) }
                     .padding(.top, isFirst ? 0 : -Radius.card * 2)
                     .padding(.bottom, isLast ? 0 : -Radius.card * 2)

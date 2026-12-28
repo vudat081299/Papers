@@ -1,10 +1,5 @@
 import SwiftUI
 
-extension Palette {
-    /// Fills the screen when nobody knows whether the Watch still records. White text on it can be read.
-    static let doubt = Color(hex: 0x8A4B00)
-}
-
 extension CourtSignal {
     var background: Color {
         switch tone {

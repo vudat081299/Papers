@@ -94,6 +94,16 @@ final class WearerPick {
         await answer(answers)
     }
 
+    var canUndo: Bool { index > 0 }
+
+    /// Back to the place before, whose answer is asked for again.
+    func undo() {
+        guard canUndo else { return }
+        replies.removeLast()
+        index -= 1
+        time = askedAt
+    }
+
     func answerAbsent() async { await answer([SessionWork.WearerAnswer(tVideo: askedAt, position: nil)]) }
 
     private func answer(_ answers: [SessionWork.WearerAnswer]) async {

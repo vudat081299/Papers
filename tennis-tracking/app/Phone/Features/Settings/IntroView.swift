@@ -23,7 +23,7 @@ struct IntroView: View {
                 consent.tag(Page.consent)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            next.padding(Space.l)
+            next.bottomBar()
         }
         .screenBackground()
         .interactiveDismissDisabled()

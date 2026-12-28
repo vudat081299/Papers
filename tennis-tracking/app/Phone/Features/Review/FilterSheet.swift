@@ -88,7 +88,7 @@ struct FilterSheet: View {
             ForEach(ShotOutcome.buttons, id: \.self) { outcome in
                 result(outcome.title, .recorded(outcome)) { Image(systemName: outcome.symbol).font(.caption.weight(.bold)) }
             }
-            result("Chưa ghi", .missing) { EmptyView() }
+            result(StrokeFilter.Result.missing.title, .missing) { EmptyView() }
         }
     }
 

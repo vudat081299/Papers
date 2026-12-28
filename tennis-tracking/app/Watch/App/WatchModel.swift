@@ -323,6 +323,8 @@ final class WatchModel {
 
     private func sendStatus() {
         let state: WatchState
+        // Without the permission a Start from the iPhone fails, so the iPhone has to say so before it.
+        let problem = problem ?? (needsPermission ? .healthNotAsked : nil)
         switch phase {
         case .launching, .ready: state = problem == nil ? .ready : .failed
         case .starting: state = .starting

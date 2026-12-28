@@ -11,7 +11,7 @@ enum SessionStats {
             if let share = results.shareIn {
                 stats.append(Stat(name: "Vào sân", value: Format.number(share * 100), unit: "%"))
             } else {
-                stats.append(Stat(name: "Đã ghi", value: "\(results.recorded)", unit: "cú"))
+                stats.append(Stat(name: "Có kết quả", value: "\(results.recorded)", unit: "cú"))
             }
         }
         if seconds > 0 { stats.append(length(seconds)) }

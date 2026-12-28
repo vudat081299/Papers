@@ -38,7 +38,12 @@ struct FinishedView: View {
     private var buttons: some View {
         let layout = height == .compact ? AnyLayout(HStackLayout(spacing: Space.l)) : AnyLayout(VStackLayout(spacing: Space.s))
         return layout {
-            Button("Mở buổi này", action: onOpen).buttonStyle(.field)
+            // While the Watch still records, stopping it comes first.
+            if state.isWatchRecording {
+                Button("Mở buổi này", action: onOpen).buttonStyle(.secondary(Palette.ink, minHeight: Touch.field))
+            } else {
+                Button("Mở buổi này", action: onOpen).buttonStyle(.field)
+            }
             Button(state.isWatchRecording ? "Quay tiếp" : "Quay buổi khác", action: onNext).buttonStyle(.text(Palette.ink))
         }
     }
@@ -77,7 +82,7 @@ private struct AfterStopSteps: View {
             if waitsForWatch { Text("Để hai máy gần nhau và mở app trên Watch.").font(.footnote).foregroundStyle(Palette.faint) }
         }
         .padding(Space.l)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .cardSurface(radius: Radius.card)
     }
 
     private var waitsForWatch: Bool { steps.contains { $0.title == "Watch" && $0.progress == .active } }

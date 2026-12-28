@@ -23,21 +23,19 @@ struct HandsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    HandPickers(racket: $racket, watch: $watch)
-                } footer: {
-                    Text("Khai nhầm tay thì gần như mọi cú thuận tay và trái tay bị đổi chỗ cho nhau.")
+            ScrollView {
+                VStack(spacing: Space.l) {
+                    Card {
+                        HandPickers(racket: $racket, watch: $watch)
+                        note("Khai nhầm tay thì gần như mọi cú thuận tay và trái tay bị đổi chỗ cho nhau.")
+                    }
+                    Card {
+                        Toggle("Dùng cho cả những buổi sau", isOn: $alsoLater).tint(Palette.accent)
+                        note("Lưu xong app đoán lại loại của mọi cú trong buổi này. Những cú bạn đã tự sửa và kết quả đã có thì giữ nguyên.")
+                    }
                 }
-                .formRow()
-                Section {
-                    Toggle("Dùng cho cả những buổi sau", isOn: $alsoLater)
-                } footer: {
-                    Text("Lưu xong app đoán lại loại của mọi cú trong buổi này. Những cú bạn đã tự sửa và kết quả đã ghi giữ nguyên.")
-                }
-                .formRow()
+                .padding(Space.l)
             }
-            .scrollContentBackground(.hidden)
             .screenBackground()
             .navigationTitle("Tay cầm vợt")
             .navigationBarTitleDisplayMode(.inline)
@@ -48,6 +46,8 @@ struct HandsView: View {
         }
         .presentationDetents([.medium, .large])
     }
+
+    private func note(_ text: String) -> some View { Text(text).font(.footnote).foregroundStyle(Palette.faint) }
 
     private func save() {
         isSaving = true
