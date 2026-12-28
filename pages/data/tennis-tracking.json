@@ -59,8 +59,9 @@
      "items": [
       "**Đã có**: app iPhone, app Watch, phần phân tích và hai model loại cú, một cho tay cầm vợt, một cho tay kia. Hai app build được bằng Xcode. Trên máy giả lập, app Watch ghi được một buổi ngắn bằng cảm biến giả, app iPhone phân tích trọn một buổi **dựng bằng máy tính** có video: tìm đủ 24 cú, chỗ đứng lệch khoảng 0.3 m.",
       "**Điểm của model trong app**, chấm trên người chưa gặp, trong 368 phút đánh thật của 10 người: thuận tay 0.96, trái tay 0.95, giao bóng và đập 0.97, vô-lê 0.68–0.74 ([[F1 Score]]). Đeo tay kia: 0.86, 0.94, 0.88, và không nhận được vô-lê.",
+      "**Điểm ấy chưa tính cú cắt, bỏ nhỏ và lob**: 433 trên 2,259 cú (19%), vì bộ dữ liệu không ghi rõ loại. Xấu nhất, nếu app gọi sai hết số này, thì khi app nói “thuận tay” còn 83% đúng, “trái tay” còn 69%.",
       "**Chưa có**: chưa ai chạy app trên iPhone và Watch thật, chưa ra sân buổi nào. Model dạy bằng cảm biến khác, chưa thử trên Apple Watch.",
-      "Các mục dưới kể cách nghĩ và các phép thử **trước khi** làm app, nên số ở đó là của bản thử, không phải của model trong app."
+      "Các mục dưới kể cách nghĩ và các phép thử **trước khi** làm app, nên số ở đó là của bản thử, không phải của model trong app. App làm khác kế hoạch ở đâu: xem [Plan vs. app today](#app-today)."
      ]
     }
    ]
@@ -1715,6 +1716,216 @@
       }
      ]
     }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "app-today",
+   "level": 1,
+   "title": "Plan vs. app today",
+   "toc": "Plan vs. app today",
+   "blocks": [
+    "Trang này là kế hoạch viết trước khi có app. App làm xong thì vài chỗ đã khác. **Chưa ai chạy app trên iPhone và Watch thật**, nên cột cuối mới nói phép thử đã tới đâu, chưa nói app đúng bao nhiêu ngoài sân.",
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Dữ liệu thật",
+       "Người thật đánh thật, lấy từ các bộ dữ liệu công khai."
+      ],
+      [
+       "Cảnh dựng",
+       "Video, tiếng và cảm biến do máy tính tạo ra, đã biết trước đáp án."
+      ],
+      [
+       "Mô phỏng",
+       "Chỉ có số: tạo rất nhiều bảng cú rồi xem app kết luận đúng mấy lần."
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Part",
+      "Plan on this page",
+      "App today",
+      "Tested so far"
+     ],
+     "rows": [
+      [
+       "**Start**",
+       {
+        "text": "Bấm Start trên Watch",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "Bấm Start trên iPhone, Watch tự ghi theo. Không có iPhone thì Watch vẫn ghi một mình",
+        "label": "App today"
+       },
+       {
+        "text": "Chưa thử máy thật; máy giả lập ghi được từng app riêng",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**Khớp giờ**",
+       {
+        "text": "Vỗ tay, rồi kiểm lại bằng cú đánh",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "Đủ 20 cú thì vỗ tay phải hợp với chuỗi cú. Không chắc thì cảnh báo, hoặc để người chơi khớp bằng tay",
+        "label": "App today"
+       },
+       {
+        "text": "Cảnh dựng, có tiếng gió",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**Gọi tên cú**",
+       {
+        "text": "Thuận tay, trái tay, giao bóng. **Vô-lê để sau**",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "**Đã có vô-lê**, còn yếu. Thêm một model cho người đeo Watch ở tay kia",
+        "label": "App today"
+       },
+       {
+        "text": "Dữ liệu thật công khai, 10 người; chưa thử bằng Apple Watch",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**Chỗ đứng**",
+       {
+        "text": "Tìm người, đổi ra mét",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "Như kế hoạch. Nửa sân xa có chỗ đứng nhưng không có tốc độ chạy",
+        "label": "App today"
+       },
+       {
+        "text": "Kế hoạch: 45 giây video thật. App: video dựng, lệch 0.27 m ở mức giữa",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**Nhiều người**",
+       {
+        "text": "**Để sau**",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "**Đã có**: dễ lẫn thì để trống vị trí và hỏi “Đâu là bạn?”",
+        "label": "App today"
+       },
+       {
+        "text": "Cảnh dựng, 12 buổi",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**Dáng người**",
+       {
+        "text": "Xem quanh mỗi cú",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "**Chưa dùng**, chỉ lấy khung bao người",
+        "label": "App today"
+       },
+       {
+        "text": "Model của Apple đã thử trên video thật",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**Vào hay hỏng**",
+       {
+        "text": "Người chơi bấm",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "Như kế hoạch, một chạm mỗi cú. Tốc độ chạy chỉ hiện sau khi bấm, để không ảnh hưởng tới người chấm",
+        "label": "App today"
+       },
+       {
+        "text": "Chưa có người chơi thử",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**Hỏng khi nào**",
+       {
+        "text": "Khoảng 240 cú",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "240 cú trong ít nhất bốn buổi, tính lại ở 480 và 960. Chỉ so lúc chạy với lúc đứng",
+        "label": "App today"
+       },
+       {
+        "text": "Mô phỏng",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**So các buổi**",
+       {
+        "text": "Từ năm buổi trước",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "Từ 10 buổi trước cùng một bài. Câu “cuối buổi có hỏng hơn không” cần bốn buổi cùng bài",
+        "label": "App today"
+       },
+       {
+        "text": "Mô phỏng",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**Thử nghiệm**",
+       {
+        "text": "Xen kẽ cách cũ và cách mới",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "Như kế hoạch: app bốc thăm, từ 13 lượt mỗi cách. Hỏi trước đang đổi chiến thuật hay kỹ thuật, vì kỹ thuật mới thường kém đi trước khi tốt lên",
+        "label": "App today"
+       },
+       {
+        "text": "Mới kiểm phép tính",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**Đường bóng**",
+       {
+        "text": "**Để sau**",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "Chưa có. Bóng gần vạch cuối bên kia chỉ lệch khoảng một điểm ảnh, nên người chơi phải tự bấm",
+        "label": "App today"
+       },
+       {
+        "text": "Model bóng đã thử trên video thật",
+        "label": "Tested so far"
+       }
+      ]
+     ],
+     "caption": "Nguồn: [báo cáo đã kiểm tới đâu](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/docs/REPORT.md). Mỗi dòng còn phải kiểm lại ngoài sân."
+    },
+    "Có trong app mà kế hoạch không nói tới: đếm cú mỗi tuần, và nhắc khi số cú tăng nhanh. Có trong kế hoạch mà app chưa làm: mời người chơi đánh 5 cú mỗi loại để app làm quen."
    ]
   },
   {
