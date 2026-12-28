@@ -79,5 +79,34 @@ Hai dòng cuối kiểm đường ống, không phải điểm của model: ngư
 
 ## Giới hạn đã biết
 
-- Mỗi máy nghe được một cụm vỗ tay, nhưng là hai lần vỗ khác nhau, cùng nhịp: giờ lệch đúng bằng khoảng cách hai lần vỗ. Phiên được ghi `unverified`, câu trả lời có cảnh báo, nhưng máy không tự phát hiện được.
+Mọi số trong mục này đo trên cảnh dựng sẵn bằng máy tính, chưa phải trên sân thật.
+
+Theo dõi người chơi (12 buổi dựng, mỗi buổi 200 giây):
+
+- Đánh đơn, hoặc bạn tập một mình: không cú nào gán nhầm người, app không hỏi câu nào.
+- Có người thứ hai cùng nửa sân: app để trống vị trí và hỏi, thay vì lặng lẽ theo nhầm người. Trả lời đúng rồi thì còn nhầm 0 trên 239 cú khi đánh đôi, 4 trên 239 cú khi hai người hay đi cắt nhau.
+- Đổi lại là nhiều câu hỏi: đánh đôi khoảng 5 câu mỗi buổi dựng, cắt nhau liên tục khoảng 9 câu. Không trả lời thì cú ở những đoạn ấy không có vị trí.
+- App chỉ thấy khung người, không nhận ra mặt hay áo; hai người đổi chỗ khi cả hai ra khỏi hình thì chỉ có bạn phân biệt được.
+
+Khớp giờ:
+
+- Vỗ tay trái với chuỗi cú thì bị bỏ. Vỗ tay không có gì để đối chiếu (chưa đủ 20 cú, hoặc bản ghi cũ không có giờ Unix) vẫn có thể ghép nhầm hai lần vỗ khác nhau; phiên ấy là `unverified` và câu trả lời có cảnh báo.
+- Máy bắn bóng đều nhịp thì chuỗi cú không nói được gì, cần vỗ tay. Micro không nghe được cú của bạn mà lại thiếu vỗ tay thì phải khớp bằng tay.
+- Một cụm vỗ tay lệch dưới 0.25 s so với chuỗi cú vẫn được nhận, nên giờ có thể lệch tới khoảng 0.3 s.
+- Gió giật mạnh vẫn che tiếng vỗ: nghe ra 40% số cụm, gió vừa 68–80%, gió nhẹ 85–100%.
+
+Vị trí và tốc độ:
+
+- Nửa sân xa không đo được tốc độ chạy: khung người rung 3 điểm ảnh đã làm người đứng yên bị xếp là đang chạy ở khoảng một phần ba số cú. Cú ở đó không vào câu “hỏng khi đang chạy”.
+- Nới nhiễu đo theo khoảng cách sửa được chuyện ấy trên cảnh dựng, nhưng phải biết khung người thật rung bao nhiêu điểm ảnh rồi mới dùng.
+- Máy bị xê dịch sau khi chạm vạch sân: app không tự biết. Cúi thêm 1 độ thì chỗ đứng gần máy lệch 0.5–0.9 m, vạch cuối phía xa lệch hơn 10 m; phải chạm lại vạch.
+- Chạm vạch: app chặn 9 trên 10 lần chạm nhầm làm chỗ đứng gần máy lệch trên 1 m; phần còn lại phải nhìn vạch xanh có trùng vạch thật không.
+
+Thống kê:
+
+- Thói quen của bạn mỗi buổi một khác, nên phải có nhiều buổi. Khi tỷ lệ hỏng tăng từ khoảng 20% lên 40% lúc chạy: 240 cú trong 4 buổi chỉ thấy ra 12% số lần, 480 cú trong 8 buổi 82%, 960 cú trong 16 buổi gần như luôn.
+- Đổi bài tập giữa buổi thì câu “cuối buổi có hỏng nhiều hơn không” sai, và app không phát hiện được. Câu trả lời có nhắc.
+
+Bóng:
+
 - Cú bóng gần vạch cuối sân bên kia chỉ lệch khoảng 1 pixel, nên app không tự phân biệt trong hay ngoài; người chơi phải bấm.

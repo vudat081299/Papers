@@ -79,9 +79,9 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 
 ## 10. “Tôi hỏng khi nào” chỉ tính ở các mốc 240, 480, 960 cú
 
-- **Chọn**: tính lại ở mốc, khoảng tin cậy chặt hơn 95%, chỉ gồm những buổi đã ghi kết quả gần đủ.
-- **Phương án khác**: tính lại sau mỗi buổi; một lần duy nhất rồi thôi.
-- **Được**: chừng 5–6% người chơi thấy một kết luận sai qua bốn mốc, thay vì khoảng 20% nếu xem lại sau từng buổi (mô phỏng).
+- **Chọn**: tính lại ở mốc, từ bốn buổi trở lên, khoảng tin cậy chặt hơn 95% và rộng ra khi các buổi khác nhau; chỉ gồm những buổi đã ghi kết quả gần đủ.
+- **Phương án khác**: tính lại sau mỗi buổi; một lần duy nhất rồi thôi; coi mọi cú là độc lập, không kể buổi.
+- **Được**: chừng 2–7% người chơi thấy một kết luận sai qua bốn mốc, kể cả khi thói quen mỗi buổi một khác; coi mọi cú là độc lập thì tới 26% (mô phỏng).
 - **Mất**: phải chờ lâu hơn giữa hai lần trả lời; khác biệt nhỏ cần nhiều cú hơn mới thấy.
 - **Xem lại khi**: có vài chục người dùng thật để đo hiệu ứng thường lớn chừng nào.
 
