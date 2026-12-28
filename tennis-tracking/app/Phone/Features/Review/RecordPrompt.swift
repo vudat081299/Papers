@@ -41,7 +41,6 @@ struct RecordPrompt: View {
                 Image(systemName: "chevron.right").font(.caption.weight(.bold))
             }
         }
-        .padding(.vertical, isLarge ? Space.s : 0)
     }
 
     /// Only a count next to the row; on a line of its own it has room for its name.
