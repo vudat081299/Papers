@@ -1712,7 +1712,7 @@
              trình học nên vẫn hiện HẾT — gom nhóm chỉ đổi cách xếp, không lọc bớt. -->
         <div class="ds-notes__sec">
           <h5 class="ds-notes__sech">
-            Đã ghi
+            <span data-ui="notes.saved"></span>
             <span class="ds-notes__spacer"></span>
             <span class="ds-notes__when" id="notesTotal"></span>
           </h5>
@@ -1755,6 +1755,15 @@
 
 <script>
 (async () => {
+/* Đặt theme trước lần chờ mạng đầu tiên, nếu không trang tối nháy nền sáng. Bọc try/catch vì
+   storage bị chặn thì chạm localStorage ném lỗi, và cả script dừng ở đây. */
+const readTheme = () => { try { return localStorage.getItem('ds-theme'); } catch { return null; } };
+const _theme = readTheme();
+if (_theme === 'dark' ||
+   (!_theme && matchMedia('(prefers-color-scheme: dark)').matches)) {
+  document.documentElement.classList.add('dark');
+}
+
 /* ============================================================
    1. NẠP NỘI DUNG — chữ ở data/, file này chỉ giữ khung và hành vi
 
@@ -1790,6 +1799,8 @@ const READONLY_OK = new Set(COURSE.READONLY_OK);
 /* Câu có số tính lúc chạy: `{khoá}` trong câu thay bằng v.khoá; `{…}` không có trong v thì để nguyên.
    build-roadmap.mjs trích hàm này sang roadmap.html. */
 function fill(s, v) { return s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
+
+const SEE_TEXT = UI.see;                       // nhãn của seeBlock (mục 6); roadmap.html nhúng bản của nó
 
 /* Câu trong phần HTML tĩnh: data-ui="notes.hint" lấy UI.notes.hint. */
 const uiText = path => path.split('.').reduce((o, k) => o[k], UI);
@@ -3611,9 +3622,9 @@ VIZ.attn = (el, t) => {
    người đọc học một lần là biết đọc mọi khối sau. */
 const seeBlock = ({ see, wrong, code }) => `
   <div class="ds-viz__see">
-    <p><b>Điều cần thấy:</b> ${see}</p>
-    <p><b>Hiểu nhầm hay gặp:</b> ${wrong}</p>
-    ${code ? `<p><b>Trong code:</b> ${code}</p>` : ''}
+    <p><b>${SEE_TEXT.see}</b> ${see}</p>
+    <p><b>${SEE_TEXT.wrong}</b> ${wrong}</p>
+    ${code ? `<p><b>${SEE_TEXT.code}</b> ${code}</p>` : ''}
   </div>`;
 /* Nhóm nút loại trừ nhau. Dùng aria-pressed nên trạng thái đọc được bằng
    trình đọc màn hình, không chỉ nhìn thấy bằng màu. */
@@ -6880,12 +6891,6 @@ sidenav.addEventListener('click', e => {
 // Vượt qua mốc 900px làm ngăn đổi vai (cột ↔ drawer); giữ cho inert/aria đúng.
 window.addEventListener('resize', syncSideA11y);
 syncSideA11y();
-/* Đọc/ghi theme phải bọc try/catch: ở chế độ riêng tư (Safari cũ) hoặc khi
-   cookie/storage bị chặn, chạm localStorage NÉM lỗi. Không bọc thì cả khối khởi
-   động dừng ngay đây — trước cả buildTree()/render() — và người dùng thấy trang
-   trắng, không phải chỉ mất theme. loadDone() đã phòng chỗ đọc tiến độ; chỗ theme
-   là đường thứ hai chạm storage nên cũng phải phòng. */
-const readTheme = () => { try { return localStorage.getItem('ds-theme'); } catch { return null; } };
 /* Capsule emoji + nhãn, HAI trạng thái (Sáng/Tối) — KHÔNG có chế độ "theo hệ
    thống". Hệ thống chỉ quyết định lần mở ĐẦU TIÊN (khi chưa có lựa chọn lưu);
    sau đó luôn theo đúng lựa chọn người dùng đã bấm, kể cả khi OS đổi giao diện. */
@@ -6902,11 +6907,6 @@ $('#themeBtn').addEventListener('click', () => {
   catch { /* storage bị chặn: theme không nhớ được giữa các lần mở, nhưng vẫn đổi được ngay bây giờ */ }
   syncThemeBtn();
 });
-const _theme = readTheme();
-if (_theme === 'dark' ||
-   (!_theme && matchMedia('(prefers-color-scheme: dark)').matches)) {
-  document.documentElement.classList.add('dark');
-}
 syncThemeBtn();
 /* Xoá tiến độ là hành động không hoàn tác được và nút nằm ngay cạnh thanh tiến
    độ — quá dễ bấm nhầm. Thay vì hộp confirm() (chặn trang, dễ bấm bừa), giữ lại
@@ -7815,6 +7815,7 @@ function auditPlan(verbose) {
 window.auditPlan = auditPlan;                  // gọi được từ Console
 
 buildTree();
+syncProgress();                                // tiến độ đã lưu hiện ngay, không đợi bài đầu tiên
 addEventListener('hashchange', render);
 loadFigures().catch(() => {});                 // xin sớm, song song với bài đầu tiên
 /* Lần dựng đầu có thể chạy trước khi KaTeX (defer) về; DOMContentLoaded chỉ tới sau KaTeX, nên

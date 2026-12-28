@@ -408,7 +408,7 @@ Cột: **ưu tiên** bắt buộc/nên biết/định vị · **r/x/d** phút đ
 
 ---
 
-## Nhánh phụ — popup toán (`data-mathdef`)
+## Nhánh phụ — popup toán (`data-math`)
 
 | khoá | tiêu đề | bài nào mở |
 |---|---|---|

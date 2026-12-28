@@ -440,6 +440,7 @@ ${SCRIPT()}
 ${fillJs()}
 const FIGURES = ${inScript(FIG_TEXT)};
 const QUIZ_TEXT = ${inScript(P.UI.quiz)};
+const SEE_TEXT = ${inScript(P.UI.see)};
 ${vizJs()}
 
 /* ==== carousel trắc nghiệm — cũng TRÍCH nguyên văn (module DSQuiz tự chứa). ==== */
