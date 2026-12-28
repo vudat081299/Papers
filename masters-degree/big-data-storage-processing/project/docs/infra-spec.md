@@ -289,6 +289,7 @@ Lệnh chạy cả lớp luồng (9.4 tới 9.6) theo thứ tự: `stream/README
 Hai truy vấn chính, thêm hai truy vấn phụ, chung một app. Mỗi truy vấn một checkpoint, trigger 10 giây.
 
 1. `bq3_minute`, update. 2. `live_evidence`, append. 3. `match_totals`, update. 4. `match.dlq`, append, sink Kafka.
+- `match_totals.goal_minutes`: phút từng bàn, để màn hình đánh dấu bàn khi trận đang phát mà không phải nhìn trước vào lịch sử.
 
 Đo thật: trận tâm điểm có 180 dòng (90 phút × hai đội), **164 dòng chấm được**, khớp cả 164. 16 dòng còn lại là phút 1–4 mỗi hiệp, chưa đủ cửa sổ 5 phút. Tổng đối chiếu (D13) 0 lệch; DLQ 6 trên 6 tin hỏng.
 
@@ -318,7 +319,7 @@ w = (g.where('period in (1,2)').withColumn('f3', tilt)
 
 Sink Cassandra: `foreachBatch` → `df.foreachPartition(ghi)`. Trong `ghi`: mở `Cluster` với `TokenAwarePolicy(DCAwareRoundRobinPolicy('dc1'))`, `prepare` câu `INSERT`, `execute_concurrent_with_args(..., concurrency=32, raise_on_first_error=True)`, đóng. Partition rỗng thì thoát trước khi mở kết nối.
 
-`stream_progress` (`stream/progress.py`): driver đọc `query.recentProgress` mỗi 3 giây và ghi mọi batch chưa ghi. `lastProgress` bỏ sót batch ngắn. Lấy `numRowsDroppedByWatermark`, `numDroppedDuplicateRows` từ `stateOperators`.
+`stream_progress` (`stream/progress.py`): driver đọc `query.recentProgress` mỗi 3 giây và ghi mọi batch chưa ghi. `lastProgress` bỏ sót batch ngắn. Lấy `numRowsDroppedByWatermark`, `numDroppedDuplicateRows` từ `stateOperators`, `numOutputRows` từ `sink`. Với truy vấn `dlq`, `output_rows` là số tin hỏng: màn sức khoẻ đọc cột này nên Kafka tắt vẫn có số.
 
 **App lưu trữ, `stream/archive_events.py`.** App riêng, checkpoint riêng, không có Python ở executor. Mỗi 60 giây ghi một file Parquet: `key`, `value` nguyên văn, `topic`, `partition`, `offset`, `kafka_time`. Không lọc, không khử trùng: việc ấy để job lô.
 
