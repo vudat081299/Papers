@@ -10,8 +10,8 @@ struct RecordingView: View {
     var body: some View {
         if model.phase != .saving, let recording = model.recording {
             TabView(selection: $page) {
-                NavigationStack { MarkPage(recording: recording) }.tag(Page.mark)
-                NavigationStack { StatusPage() }.tag(Page.status)
+                MarkPage(recording: recording).tag(Page.mark)
+                StatusPage().tag(Page.status)
             }
             .tabViewStyle(.verticalPage)
         } else {

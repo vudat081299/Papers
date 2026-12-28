@@ -9,18 +9,17 @@ struct RecordingClock: View {
         Group {
             if isDimmed {
                 TimelineView(.periodic(from: startedAt, by: 60)) { context in
-                    Text(Self.minutes(from: startedAt, to: context.date)).foregroundStyle(Palette.faint)
+                    Text(minutes(from: startedAt, to: context.date))
                 }
             } else {
-                Text(startedAt, style: .timer).foregroundStyle(Palette.ink)
+                Text(startedAt, style: .timer)
             }
         }
         .monospacedDigit()
         .lineLimit(1)
-        .multilineTextAlignment(.center)
     }
 
-    static func minutes(from start: Date, to now: Date) -> String {
+    private func minutes(from start: Date, to now: Date) -> String {
         let whole = Int(max(0, now.timeIntervalSince(start)) / 60)
         return whole == 0 ? "0 phút" : Format.spokenDuration(Double(whole * 60))
     }

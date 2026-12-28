@@ -49,13 +49,3 @@ struct BigButtonStyle: ButtonStyle {
         }
     }
 }
-
-extension View {
-    /// Uses the whole screen below the clock, with room at the right for the dots of the pages.
-    func fillsScreen() -> some View {
-        padding(.horizontal, 10)
-            .padding(.bottom, Space.s)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .ignoresSafeArea(.container, edges: [.horizontal, .bottom])
-    }
-}
