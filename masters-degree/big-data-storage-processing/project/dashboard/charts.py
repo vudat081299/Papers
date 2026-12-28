@@ -76,7 +76,7 @@ def press(c, d):
     f.add_trace(go.Bar(x=d.zone, y=d.net, width=.62, marker=dict(color=[c["hot"] if z < 2 else c["maybe"] if z == 2 else c["mute"] for z in d.zone], line_width=0), error_y=dict(type="data", array=d.hi - d.net, arrayminus=d.net - d.lo, color=c["ink"], thickness=1.5, width=5),
                        hovertemplate="thêm %{y:.1f} cú sút<extra></extra>"))
     f.add_shape(type="line", x0=-.5, x1=7.5, y0=0, y1=0, line=dict(color=c["ink"], width=1.75))
-    for x, t, w in ((.5, "<b>lợi rõ</b>", c["ink"]), (2, "chưa chắc", c["ink3"]), (4.5, "chưa thấy lợi", c["ink3"]), (7, "sát gôn ta", c["ink3"])):
+    for x, t, w in ((.5, "<b>lợi rõ</b>", c["ink"]), (2, "chỉ chắc<br>cú sút", c["ink3"]), (4.5, "chưa kết luận", c["ink3"]), (7, "sát gôn ta", c["ink3"])):
         f.add_annotation(x=x, y=3.2, text=t, showarrow=False, font=dict(color=w, size=14))
     f.update_xaxes(visible=True, tickvals=[i - .5 for i in range(9)], ticktext=[f"{int(i * 10 * M + .5)}" + (" m" if i == 8 else "") for i in range(9)], showgrid=False, zeroline=False, range=[-.55, 7.75], title=dict(text="Bóng cách khung thành họ", font_size=13))
     f.update_yaxes(visible=True, tickvals=[0, 1, 2, 3], gridcolor=c["grid"], zeroline=False)
@@ -131,7 +131,7 @@ def plays(c, d, sel=None, live=False):
     return f
 
 
-def tilt(c, d, now, us, them, goals=None):
+def tilt(c, d, now, us, them, goals):
     """BQ3: cột là 5 phút qua, đường là 15 phút qua; trên vạch giữa là đối thủ lấn sân. goals: bảng minute home (data.goals), chỉ vẽ bàn tới phút now."""
     d = d[d.minute <= now]
     f = base(c, 420, [.2, 91], [-52, 52], bargap=.15)
@@ -150,7 +150,7 @@ def tilt(c, d, now, us, them, goals=None):
     f.add_annotation(x=1, y=49, xanchor="left", text=f"<b>↑ {them} lấn sân</b>", showarrow=False)
     f.add_annotation(x=1, y=-49, xanchor="left", text=f"<b>↓ {us} lấn sân</b>", showarrow=False)
     n, at = [0, 0], -9
-    for r in ([] if goals is None else goals[goals.minute <= now].itertuples()):
+    for r in goals[goals.minute <= now].itertuples():
         n[1 - r.home] += 1
         col = c["ink3"] if r.home else c["ink"]
         up = 5 if r.minute - at < 4 else 0  # hai bàn sát nhau: nhãn sau nhích lên
