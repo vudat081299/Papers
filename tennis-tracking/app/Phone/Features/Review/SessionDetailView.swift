@@ -102,6 +102,8 @@ struct SessionDetailView: View {
             StrokeListSection(model: model, filter: $filter, picked: $picked)
             if !model.rejected.isEmpty { RejectedSection(model: model) }
         }
+        .contentMargins(.top, Space.s, for: .scrollContent)
+        .listSectionSpacing(Space.m)
         .scrollContentBackground(.hidden)
         .safeAreaInset(edge: .bottom) { StrokePickBar(model: model, shown: filter.apply(model.items), picked: $picked) }
     }

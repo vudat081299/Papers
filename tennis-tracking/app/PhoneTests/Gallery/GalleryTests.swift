@@ -15,8 +15,9 @@ final class GalleryTests: XCTestCase {
         let environment = ProcessInfo.processInfo.environment
         guard let sessions = environment["TENNIS_GALLERY"], let shots = environment["TENNIS_SHOTS"] else { throw XCTSkip("only on the workflow") }
         let data = try await prepare(from: URL(fileURLWithPath: sessions, isDirectory: true))
-        let wanted = environment["TENNIS_PAGES"].map { $0.split(separator: ",").map(String.init) } ?? []
-        for page in Gallery.pages where wanted.isEmpty || wanted.contains(where: page.name.hasPrefix) {
+        // "2/3": the second of three machines takes every third page.
+        let part = (environment["TENNIS_PART"] ?? "1/1").split(separator: "/").compactMap { Int($0) }
+        for (index, page) in Gallery.pages.enumerated() where index % part[1] == part[0] - 1 {
             for look in Look.allCases {
                 let picture = try await picture(of: page, look, data)
                 try XCTUnwrap(picture.jpegData(compressionQuality: 0.6)).write(to: URL(fileURLWithPath: "\(shots)/\(page.name)-\(look.rawValue).jpg"))
