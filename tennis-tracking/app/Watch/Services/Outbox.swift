@@ -7,8 +7,11 @@ import TennisCore
 @Observable
 final class Outbox {
     private(set) var items: [TransferQueue.Item] = []
+    /// Sessions wait and nothing has moved for a while.
+    private(set) var isStuck = false
     @ObservationIgnored private let queue: TransferQueue
     @ObservationIgnored private var retry: Task<Void, Never>?
+    @ObservationIgnored private var stall = TransferStall()
 
     init(store: SessionStore, sender: FileSender) { queue = TransferQueue(store: store, sender: sender) }
 
@@ -22,7 +25,7 @@ final class Outbox {
     func refresh() async -> [String] {
         var rescued: [String] = []
         do { rescued = try await queue.refresh() } catch { Log.fail(.transfer, "read the sessions on disk", error) }
-        items = await queue.items()
+        await show()
         return rescued
     }
 
@@ -30,28 +33,40 @@ final class Outbox {
     func send() async {
         await refresh()
         await queue.pump()
-        items = await queue.items()
+        await show()
     }
 
     func sendAgain(_ id: String) async {
         await queue.sendAgain(id)
-        items = await queue.items()
+        stall.restart(now: Date().timeIntervalSince1970)
+        await show()
     }
 
     func delete(_ id: String) async throws {
         try await queue.delete(id)
-        items = await queue.items()
+        await show()
     }
 
     func acknowledge(_ ack: SyncAck) async {
         await queue.acknowledge(ack)
-        items = await queue.items()
+        await show()
     }
 
     func finished(_ metadata: TransferMetadata, delivered: Bool) async {
         await queue.finished(metadata, delivered: delivered)
-        items = await queue.items()
+        await show()
         if !delivered { retryLater() }
+    }
+
+    /// Also called every few seconds, because a transfer that stands still sends no event.
+    func checkForStall() {
+        let isStuckNow = stall.check(items, now: Date().timeIntervalSince1970)
+        if isStuckNow != isStuck { isStuck = isStuckNow }
+    }
+
+    private func show() async {
+        items = await queue.items()
+        checkForStall()
     }
 
     private func retryLater() {
@@ -63,3 +78,13 @@ final class Outbox {
         }
     }
 }
+
+#if targetEnvironment(simulator)
+extension Outbox {
+    /// A list put together by hand, for pictures.
+    func pose(_ items: [TransferQueue.Item], isStuck: Bool) {
+        self.items = items
+        self.isStuck = isStuck
+    }
+}
+#endif
