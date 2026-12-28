@@ -26,8 +26,8 @@ Kit.define('econ-cashflow', function (Kit) {
     V.hold(read, turns ? { total: money(-88888888), irr: turns > 1 ? irrText() : '88.8%' } : { total: money(-88888888) });
 
     function paint(svg, w, h) {
-      /* Một thang cho cả hai mốc, nên cùng một số tiền thì cột dài bằng nhau; chừa sẵn chỗ cho lãi suất lớn nhất, tới gấp đôi */
-      var r = solve(rate, at), all = F.concat(solve(rate, 'end').rows.map(function (q) { return q.value; }), solve(maxR, 'end').rows.map(function (q) { return Math.min(Math.abs(q.value), Math.abs(q.flow) * 2) * Math.sign(q.flow); }));
+      /* Một thang cho cả hai mốc, nên cùng một số tiền thì cột dài bằng nhau */
+      var r = solve(rate, at), all = F.concat(solve(rate, 'end').rows.map(function (q) { return q.value; }));
       var top = Math.max.apply(null, all.concat(0)), bot = Math.min.apply(null, all.concat(0)), t0 = 88, b0 = h - 62, x0 = 24, x1 = w - 24, step = (x1 - x0) / T;
       if (!bot) b0 = h - 40;
       var y = V.linear([bot, top], [b0, t0]), Y0 = y(0), X = function (t) { return x0 + t * step; }, goal = at === 'end' ? T : 0, bw = Math.min(26, step * .52);

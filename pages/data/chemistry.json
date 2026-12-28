@@ -1129,7 +1129,7 @@
        "title": "Gas under a piston",
        "goal": "Tự tìm lại các định luật Boyle, Charles, Avogadro.",
        "caption": [
-        "Kéo một thanh và giữ hai thanh kia. **Để ý:** gấp đôi áp suất thì thể tích còn một nửa (Boyle); gấp đôi nhiệt độ kelvin thì thể tích gấp đôi (Charles). Số chấm tỉ lệ với số mol, chấm chạy nhanh hơn khi nóng."
+        "Kéo một thanh và giữ hai thanh kia. **Để ý:** gấp đôi áp suất thì thể tích còn một nửa (Boyle); gấp đôi nhiệt độ kelvin thì thể tích gấp đôi (Charles). Số chấm tỉ lệ với số mol. Bấm **Play**: chấm chạy nhanh hơn khi nóng."
        ],
        "alt": "Ở 1 atm, 273 K, 1 mol: V = 22.4 L."
       },

@@ -121,7 +121,7 @@ const find = process.argv.indexOf('--find');
 if (find > 0) {
   general(); fields();
   const Q = fold(process.argv.slice(find + 1).join(' ')).split(' ').filter(Boolean), got = r => Q.filter(w => (' ' + fold(r[2]) + ' ' + r[3]).includes(' ' + w)).length;
-  const top = Math.max(0, ...index.map(got)), hit = top ? index.filter(r => got(r) === top) : [];
+  const top = Math.max(0, ...index.map(got)), whole = r => (' ' + r[3] + ' ').includes(' ' + Q.join(' ') + ' '), hit = top ? index.filter(r => got(r) === top).sort((a, b) => whole(b) - whole(a)) : [];   // ô có nguyên cụm đứng trước
   if (hit.length && top < Q.length) console.log(`không ô nào có đủ ${Q.length} từ; gần nhất (${top} từ):`);
   hit.forEach(([kit, id, title]) => console.log(`${title}  ${kit === 'general' ? 'kit.html' : 'kits/' + kit + '.html'}#${id}\n    ${more.get(kit + '#' + id).filter(Boolean).join(' · ')}`));
   if (!hit.length) console.log('không có component nào: thử từ đồng nghĩa');

@@ -78,8 +78,7 @@ V.onResize(stage, draw);                                              // gọi d
 ```
 
 - Đi tới một đích rồi dừng: `V.tween`. Bấm Reset, Next, kéo thanh trượt giữa chừng thì gọi `cancel()` trước.
-- Chạy liên tục: `V.loop(fn, fig)`. Luôn truyền `fig`: hình cuộn khuất thì vòng lặp tự nghỉ.
-- Tab ẩn thì `V.loop` dừng hẳn: nghe `visibilitychange` để nút về lại Play.
+- Chạy liên tục: `V.loop(fn, fig)`. Luôn truyền `fig`: hình cuộn khuất hay tab ẩn thì vòng lặp tự nghỉ, hiện lại thì chạy tiếp.
 - Mẫu đủ Play, Pause, thanh thời gian, phím mũi tên: `P.play` ở `fields/physics/js/base.js`.
 
 ### Nút điều khiển

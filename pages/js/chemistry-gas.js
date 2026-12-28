@@ -6,12 +6,12 @@
   var V = C.V, s = C.s;
   var R = .082057, N = 200, rng = V.rng(7), dots = [], els = [], area = null;
   for (var i = 0; i < N; i++) { var a = rng() * 2 * Math.PI; dots.push({ x: rng(), y: rng(), u: Math.cos(a), v: Math.sin(a) }); }
-  C.mount({ head: V.ui.btns([{ label: 'Play', act: 'play', pressed: false, attrs: { style: 'min-width: 4.5em' } }, { label: 'Reset', act: 'reset', ghost: true }]), sliders: [
+  C.mount({ head: V.ui.btns([{ label: 'Play', act: 'play', pressed: false, attrs: { style: 'min-width: 5em' } }, { label: 'Reset', act: 'reset', ghost: true }]), sliders: [
     { key: 'P', label: 'Pressure', min: .5, max: 4, step: .1, value: 1, fmt: function (v) { return V.fmt(v, 1) + ' atm'; } },
     { key: 'T', label: 'Temperature', min: 100, max: 800, step: 1, value: 273, fmt: function (v) { return v + ' K'; } },
     { key: 'n', label: 'Amount', min: .2, max: 2, step: .1, value: 1, fmt: function (v) { return V.fmt(v, 1) + ' mol'; } }],
     readouts: [['V', 'Volume'], ['c', 'In Celsius']] });
-  C.fig.querySelector('[data-act=reset]').addEventListener('click', function () { C.set('P', 1); C.set('T', 273); C.set('n', 1); });
+  C.fig.querySelector('[data-act=reset]').addEventListener('click', function () { loop.stop(); label(); C.set('P', 1); C.set('T', 273); C.set('n', 1); });
   function place() { if (area) els.forEach(function (e, i) { e.setAttribute('cx', area.x + 5 + dots[i].x * (area.w - 10)); e.setAttribute('cy', area.y + 5 + dots[i].y * (area.h - 10)); }); }
   C.run(function () {
     var vol = s.n * R * s.T / s.P, svg = C.svg(300), w = Math.min(260, svg.W - 120), x0 = (svg.W - w - 60) / 2 + 50, H = 256, y1 = 280;

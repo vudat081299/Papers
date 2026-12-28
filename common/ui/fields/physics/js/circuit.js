@@ -77,7 +77,7 @@ Kit.define('phys-circuit', function (Kit) {
         V.el('path', { class: 'k-phys-circuit__wire', d: p, style: view === 'potential' && v != null ? 'stroke: ' + hue(v) + '; stroke-width: 3.5' : null }, wires);
         if (view === 'current' && I > 1e-9 && isFinite(I)) {
           var e = V.el('path', { class: 'k-phys-circuit__flow', d: p }, flow);
-          e.style.animationDuration = Kit.clamp(22 / (70 * I / I0), .15, 90) + 's';
+          e.style.setProperty('animation-duration', Kit.clamp(22 / (70 * I / I0), .15, 90) + 's', 'important');   // chỉ chạy khi bấm Play, nên thắng cả luật giảm chuyển động
         }
       }
       /** Mũi tên chỉ chiều dòng tại (x, y): sang phải (dir 1) hoặc sang trái (dir −1). */

@@ -21,7 +21,9 @@ Kit.define('phys-field', function (Kit) {
     big = (big || 1) * 1e-9;
     var btns = Kit.$('.k-viz__head .k-btns', f.fig);
     btns.appendChild(f.toggle({ label: 'Field lines', on: true, onChange: function (v) { showLines = v; paint(); } }));
-    btns.appendChild(f.toggle({ label: 'Equipotentials', on: equi, onChange: function (v) { equi = v; key.el.style.visibility = v ? '' : 'hidden'; paint(); } }));
+    btns.appendChild(f.toggle({ label: 'Equipotentials', on: equi, onChange: function (v) { equi = v; showKey(); paint(); } }));
+    function showKey() { key.el.style.visibility = equi ? '' : 'hidden'; }
+    showKey();
 
     f.stage.classList.add('k-viz__stage--flush');
     var svg, pts, bg, fg, signs, w, H, k, x, y, B;

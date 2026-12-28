@@ -2,7 +2,7 @@
    const loop = V.loop((dt, t) => { …; return false để dừng }, el); loop.start(), stop(), toggle(), running.
      el: khung của hình; hình khuất (cuộn khỏi màn, popup đóng, đã gỡ khỏi trang) thì ngừng xin khung, hiện lại thì chạy tiếp
        từ chỗ đang đứng; running vẫn là true. Luôn truyền el.
-     Tự dừng khi tab ẩn; dt tính bằng giây, chặn tối đa 0,1 s. Người dùng bật "giảm chuyển động" (V.reduced) thì đừng tự chạy:
+     Tab ẩn cũng nghỉ rồi chạy tiếp như vậy. dt tính bằng giây, chặn tối đa 0,1 s. Người dùng bật "giảm chuyển động" (V.reduced) thì đừng tự chạy:
      chỉ start khi họ bấm Play.
    V.reduced: true / false, theo cài đặt của máy ngay lúc đọc.
    V.tween(from, to, ms, fn, ease) → Promise có thêm cancel(); fn(giá trị) mỗi khung hình. V.ease.linear / out / inOut (mặc định), hoặc hàm t → t.
@@ -44,7 +44,7 @@
     };
     api.stop = function () { api.running = false; rest(); if (eye) eye.disconnect(); return api; };
     api.toggle = function () { return api.running ? api.stop() : api.start(); };
-    document.addEventListener('visibilitychange', function () { if (document.hidden) api.stop(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) rest(); else ask(); });
     return api;
   };
   V.tween = function (from, to, ms, fn, ease) {

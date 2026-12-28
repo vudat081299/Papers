@@ -54,8 +54,8 @@ Kit.define('stat-frequency', function (Kit) {
       });
       var P1 = parts[0] + parts[2], N1 = parts[1] + parts[3], c1 = k[0] + k[2];
       function n(v) { return S.num(v, 0); }
-      function cell(i) { return { num: parts[i] > 0 && !k[i] ? '< 1' : n(k[i]) }; }   // bệnh rất hiếm: có người, nhưng chưa đủ một chấm
-      tab.fill([{ cells: [L.yes, cell(0), cell(1), { num: n(k[0] + k[1]) }] }, { cells: [L.no, cell(2), cell(3), { num: n(k[2] + k[3]) }] }, { cells: ['All', { num: n(c1) }, { num: n(k[1] + k[3]) }, { num: n(N) }]}]);
+      function cell(i, j) { var many = k[i] + (j == null ? 0 : k[j]), some = parts[i] + (j == null ? 0 : parts[j]); return { num: some > 0 && !many ? '< 1' : n(many) }; }   // bệnh rất hiếm: có người, nhưng chưa đủ một chấm
+      tab.fill([{ cells: [L.yes, cell(0), cell(1), cell(0, 1)] }, { cells: [L.no, cell(2), cell(3), cell(2, 3)] }, { cells: ['All', cell(0, 2), cell(1, 3), { num: n(N) }]}]);
       line.say(parts[0] > 0 && !k[0] ? [L.yes + ', ' + L.positive + ': ', Kit.h('b', null, 'fewer than 1 in ' + n(N))] : c1 ? [L.yes + ': ', Kit.h('b', null, n(k[0]) + ' of ' + n(c1)), ' ' + L.positive] : L.positive + ': 0');
       facts.fill([['P(' + L.yes + ' | ' + L.positive + ')', P1 > 0 ? S.pct(parts[0] / P1) : '—'], ['P(' + L.no + ' | ' + L.negative + ')', N1 > 0 ? S.pct(parts[3] / N1, 2) : '—']]);
       leg.update([{ label: L.yes + ' · ' + L.positive, kind: 'dot', color: 'c2' }, { label: L.yes + ' · ' + L.negative, kind: 'ring', color: 'c2' }, { label: L.no + ' · ' + L.positive, kind: 'dot', color: 'c1' }, { label: L.no + ' · ' + L.negative, kind: 'ring', color: 'c1' }]);

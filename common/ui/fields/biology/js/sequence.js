@@ -25,8 +25,8 @@ Kit.define('bio-sequence', function (Kit) {
     var marks = vars.some(function (v) { return v.indel; });
     function indel(v, i) {   // phần của đoạn mất / thêm rơi vào codon i → {k: base có dấu, bases: base mới thêm, text} hoặc null
       var g = v.indel, k = g ? g.at - 3 * i : -1, last = i === v.codons.length - 1, bases = g && g.add ? [0, 1, 2].filter(function (j) { return j >= k && j < k + g.s.length; }) : [];
-      if (!g || !bases.length && (k < 0 || k > (last ? 3 : 2))) return null;
-      return { k: k >= 0 && k <= (last ? 3 : 2) ? k : null, bases: bases, tag: (g.add ? '+' : '−') + (g.s.length > 4 ? g.s.length + ' bases' : g.s), text: (g.add ? 'Thêm ' : 'Mất ') + (g.s.length > 4 ? g.s.length + ' base' : g.s) + (k > 2 ? ' ở cuối.' : ' ở đây.') };
+      if (!g || !bases.length && (k < 0 || k > (last ? 5 : 2))) return null;   // codon cuối nhận cả đoạn cụt đứng sau nó
+      return { k: k >= 0 ? Math.min(k, 3) : null, bases: bases, tag: (g.add ? '+' : '−') + (g.s.length > 4 ? g.s.length + ' bases' : g.s), text: (g.add ? 'Thêm ' : 'Mất ') + (g.s.length > 4 ? g.s.length + ' base' : g.s) + (k > 2 ? ' ở cuối.' : ' ở đây.') };
     }
     function change(v, i) {     // so với bản đầu → null | {bases: [vị trí khác], aa: bool, text}
       var x = v.codons[i], r = ref.codons[i];

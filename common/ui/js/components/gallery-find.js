@@ -2,13 +2,13 @@
    <div class="k-search" data-k-gallery-find data-k-slash><input class="k-input" type="search" …></div>
    So tên ô và data-keywords của template, bỏ dấu tiếng Việt; mọi từ gõ vào đều phải có mặt. Nhóm (.k-section--group) không còn ô nào thì ẩn.
    Enter mở ô khớp nhất. Phần tử data-k-find-hide ẩn khi đang tìm. Không có kết quả: khối .k-empty có nút xoá chữ.
-   Trang của kit (có trong Kit.fieldSwitch.list): ít kết quả thì chỉ sang ô khớp ở các bộ khác. Dữ liệu: kits/index.json (tools/kit-catalog.cjs sinh), tải khi gõ lần đầu. */
+   Trang của kit (có trong Kit.fieldSwitch.list): ít kết quả, hoặc bộ khác khớp hơn hẳn, thì chỉ sang ô khớp ở các bộ khác. Dữ liệu: kits/index.json (tools/kit-catalog.cjs sinh), tải khi gõ lần đầu. */
 Kit.define('gallery-find', function (Kit) {
   'use strict';
   var FEW = 3, MORE = 6;                          // còn từ FEW ô trở xuống thì gợi ý, nhiều nhất MORE ô
   var fold, box, status, empty, more, index, best = null;
   /* Điểm của một ô = trung bình điểm các từ: đúng từ trong tên 6, đúng từ khoá 5 (từ khoá đứng trước hơn một chút), đầu từ trong tên 4,
-     đầu từ khoá 3, giữa từ 1. Thiếu một từ: 0. Tên trùng cả câu: 9. */
+     đầu từ khoá 3, giữa từ 1. Thiếu một từ: 0. Từ khoá có nguyên cụm nhiều từ: thêm 1. Tên trùng cả câu: 9. */
   function score(name, words, q) {
     var N = name.split(' '), K = words.split(' '), Q = q.split(' '), sum = 0, mid = false;
     function head(list, w) { return list.some(function (t) { return t.indexOf(w) === 0; }); }
@@ -20,7 +20,7 @@ Kit.define('gallery-find', function (Kit) {
       if (s === 1) mid = true;
       sum += s;
     }
-    return mid ? 1 : sum / Q.length + (name.indexOf(q) === 0 ? .1 : 0);
+    return mid ? 1 : sum / Q.length + (name.indexOf(q) === 0 ? .1 : 0) + (Q.length > 1 && (' ' + words + ' ').indexOf(' ' + q + ' ') >= 0 ? 1 : 0);
   }
   /* Ô khớp ở bộ khác: [[bộ, id, tên, từ khoá]] → link, khớp nhất trước. */
   function others(q) {
@@ -51,7 +51,8 @@ Kit.define('gallery-find', function (Kit) {
       n += hit;
     });
     if (q) load();
-    var far = q && n <= FEW ? others(q) : [];
+    var far = q ? others(q) : [], beat = far.length && far[0].s > top + .5;   // bộ khác khớp hơn hẳn thì chỉ sang, Enter cũng mở ô ấy
+    if (beat) best = null; else if (n > FEW) far = [];
     more.replaceChildren.apply(more, far.length ? [Kit.h('p', { class: 'k-gallery-more__t' }, 'In other kits'), Kit.h('ul', null, far.map(function (o) {
       return Kit.h('li', null, [Kit.h('a', { href: Kit.base + o.f.page + '#' + o.r[1] }, o.r[2]), Kit.h('span', null, o.f.title)]);
     }))] : []);

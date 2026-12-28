@@ -158,7 +158,7 @@ const near = (s, all) => {                                              // tên 
 };
 /* Trường của khối chart: hai danh sách trong chart.js, cộng phần content.js đọc. */
 const chartJs = read(UI + 'js/components/chart.js'), words = re => [...((chartJs.match(re) || [])[1] || '').matchAll(/'([\w]+)'|(\w+):/g)].map(m => m[1] || m[2]);
-const CHART = { kinds: words(/\bKIND = \{([^}]*)\}/).filter(Boolean), fields: ['type', 'chart', 'id', 'class', 'attrs', 'caption', 'src', 'columns', 'rows', 'labels', 'series', 'x', ...words(/\bFLAGS = \[([^\]]*)\]/), ...words(/\bOPTS = \[([^\]]*)\]/)] };
+const CHART = { kinds: [...((chartJs.match(/\bKIND = \{([^}]*)\}/) || [])[1] || '').matchAll(/(\w+):/g)].map(m => m[1]), fields: ['type', 'chart', 'id', 'class', 'attrs', 'caption', 'src', 'columns', 'rows', 'labels', 'series', 'x', ...words(/\bFLAGS = \[([^\]]*)\]/), ...words(/\bOPTS = \[([^\]]*)\]/)] };
 function drawnFrom(page, html, js, f, data) {
   const text = read(f), caused = changed.has(page), doc = UI + 'CONTENT-SCHEMA.md, mục ', bad = (mark, msg, fix, d) => err(f, lineWith(text, mark), msg, fix, d, caused), told = new Set();
   (function walk(v) {
