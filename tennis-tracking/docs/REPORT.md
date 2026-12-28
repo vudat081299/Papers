@@ -58,6 +58,7 @@ Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán
 | Chính app trên iPhone giả lập phân tích buổi ấy, mất 21 phút | workflow, khi chạy bằng tay | tìm đủ 24 / 24 cú; thấy người ở 95% số khung; chỗ đứng lệch trung vị 0.28 m |
 | Bấm qua từng màn hình của app iPhone trên máy giả lập, chụp 23 ảnh; màn hình quay chỉ tới chỗ báo không có camera | workflow | đạt |
 | App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | đạt: 7016 mẫu trong 70 giây, không mất mẫu nào |
+| File xuất cho Tennis Dashboard: Swift và Python cùng ra đáp án trong `fixtures/web-export.json`; trang so với số tính lại riêng từ file mẫu | workflow, `check.sh`, `pages/tools/verify-tennis-dashboard.py` | đạt với dữ liệu dựng sẵn; chưa thử file từ iPhone thật, chưa thử Safari |
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
