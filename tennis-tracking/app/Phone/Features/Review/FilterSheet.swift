@@ -68,8 +68,9 @@ struct FilterSheet: View {
                 let isOn = filter.kinds.contains(kind)
                 Chip(isOn: isOn) { filter.kinds.formSymmetricDifference([kind]) } label: {
                     KindShape(kind: kind).fill(isOn ? Palette.onAccent : kind.color).frame(width: 12, height: 12)
-                    Text(kind.title)
+                    Text(kind.shortTitle)
                 }
+                .accessibilityLabel(kind.title)
             }
         }
     }
