@@ -17,6 +17,7 @@ struct FinishedState: Equatable, Sendable {
     /// What the player should know about the film.
     var note: String?
     var isWatchRecording = false
+    var trial: PlayedTrial?
     var analysis: AnalysisState?
 
     var title: String {
@@ -29,6 +30,8 @@ struct FinishedState: Equatable, Sendable {
          transfer,
          Step(title: "Phân tích", detail: work.detail, progress: work.progress)]
     }
+
+    var waitsForWatch: Bool { transfer.progress == .active }
 
     private var transfer: Step {
         guard case .waitingForWatch(let received, let total) = analysis else {

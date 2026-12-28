@@ -17,8 +17,8 @@ struct CaptureView: View {
     }
 
     var body: some View {
-        // Ticks because a Watch that falls silent must stop being shown as ready or recording.
-        TimelineView(.periodic(from: .now, by: 3)) { context in screen(now: context.date) }
+        // Ticks for the clock, and because a Watch that falls silent must stop being shown as ready or recording.
+        TimelineView(.periodic(from: .now, by: 1)) { context in screen(now: context.date) }
             .preferredColorScheme(.dark)
             .task { if model.phase == .preparing { await model.open() } }
             .onDisappear {
@@ -33,7 +33,7 @@ struct CaptureView: View {
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background: model.leftApp()
-                case .active: model.cameBack()
+                case .active: model.keeper.cameBack()
                 // Brightness belongs to the whole phone, so give it back as soon as something covers the app.
                 default: model.picture.setDimmed(false)
                 }
@@ -57,8 +57,8 @@ struct CaptureView: View {
                 Task { await model.prepareNext() }
             }
         case .preparing, .ready, .starting, .recording, .finishing:
-            CameraScreen(stage: model.isBusy ? .filming(model.filming()) : .setup(model.setup(now: now)),
-                         calibration: model.calibration, isDimmed: model.picture.isDimmed, act: act) {
+            CameraScreen(stage: model.isBusy ? .filming(model.filming()) : .setup(model.setup(now: now)), now: now,
+                         calibration: model.camera.calibration, isDimmed: model.picture.isDimmed, act: act) {
                 CameraPreview(model: model)
             }
         }
@@ -71,7 +71,7 @@ struct CaptureView: View {
     private func act(_ action: CaptureAction) {
         switch action {
         case .close: dismiss()
-        case .markLines: Task { snapshot = await model.freezeForCalibration() }
+        case .markLines: Task { snapshot = await model.camera.still() }
         default: model.act(action)
         }
     }

@@ -8,10 +8,10 @@ enum SetupStep: Int, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .place: return "Đặt máy"
-        case .lines: return "Đánh dấu vạch"
+        case .place: return "Chỗ đặt"
+        case .lines: return "Vạch sân"
         case .watch: return "Watch"
-        case .people: return "Đồng ý và bài tập"
+        case .people: return "Người và bài"
         }
     }
 }
@@ -64,6 +64,8 @@ struct SetupState: Equatable, Sendable {
     var recentDrills: [String] = []
     var trials: [TrialChoice] = []
     var trialID: String?
+    /// The next block of the chosen trial.
+    var turn: TrialTurn?
 
     var blocker: Blocker? {
         if !isCameraReady { return .camera }
@@ -86,18 +88,31 @@ struct SetupState: Equatable, Sendable {
         }
     }
 
+    /// Start works without the Watch, but then nobody should read that everything is ready.
+    var title: String { blocker == nil && readiness(.watch) == .good ? "Sẵn sàng" : "Chuẩn bị quay" }
+
+    /// Over the picture: the last thing known about it, or how to turn the phone. `hasGuide`: the dashed lines are drawn.
+    func pictureNote(hasGuide: Bool) -> String? {
+        guard isCameraReady, isLandscape else { return nil }
+        if let framing {
+            guard framing.isGood else { return "Xem lại chỗ đặt" }
+            return lines?.readiness == .good ? "Thấy đủ người, vạch sân đã khớp" : "Thấy đủ người chơi"
+        }
+        return lines == nil && hasGuide ? "Xoay máy cho vạch sân trùng khung đứt nét" : nil
+    }
+
     func summary(_ step: SetupStep) -> String {
         switch step {
         case .place:
             if let framing { return framing.isGood ? "Thấy đủ người chơi" : "Xem lại chỗ đặt" }
             return "Sau \(corner.title.lowercased()), cách vạch cuối \(CourtGuide.distance(lens)) m"
         case .lines: return lines?.text ?? "Để sau, trên video ở nhà"
-        case .watch: return watch.text
+        case .watch: return watch.readiness == .good && !watch.detail.isEmpty ? "\(watch.text), \(watch.detail.lowercased())" : watch.text
         case .people:
             guard hasConsent else { return "Bắt buộc, vì quay cả tiếng" }
             let trial = trials.first { $0.id == trialID }.map { "Thử nghiệm: \($0.name)" } ?? (trials.isEmpty ? "" : "Chưa chọn thử nghiệm")
             let play = [trial, drill].filter { !$0.isEmpty }
-            return play.isEmpty ? "Mọi người đã đồng ý" : play.joined(separator: " · ")
+            return play.isEmpty ? "Mọi người đã đồng ý" : play.joined(separator: ", ")
         }
     }
 

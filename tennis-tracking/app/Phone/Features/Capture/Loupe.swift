@@ -22,7 +22,7 @@ struct Loupe: View {
                 Rectangle().frame(width: 1, height: diameter)
                 Rectangle().frame(width: diameter, height: 1)
             }
-            .foregroundStyle(.yellow.opacity(0.9))
+            .foregroundStyle(Palette.ball)
         }
         .frame(width: diameter, height: diameter)
         .background(.black)

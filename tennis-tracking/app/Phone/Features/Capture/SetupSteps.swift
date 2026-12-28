@@ -8,6 +8,7 @@ struct PlaceStep: View {
 
     var body: some View {
         let forehand = CourtGuide.Corner.forehand(of: state.racketHand)
+        CameraChoices(state: state, act: act)
         Text("Sau góc sân phía thuận tay, cách vạch cuối \(CourtGuide.distance(state.lens)) m, cao từ đầu người trở lên, chếch vào giữa sân.")
             .font(.subheadline)
         if state.corner != forehand {
@@ -17,7 +18,7 @@ struct PlaceStep: View {
         Button { act(.checkFraming) } label: {
             if state.isCheckingFraming { ProgressView() } else { Text("Kiểm tra người trong hình") }
         }
-        .buttonStyle(.secondary)
+        .buttonStyle(.fieldGlass)
         .disabled(state.isCheckingFraming || !state.isCameraReady)
         if let framing = state.framing {
             Notice(framing.isGood ? .good : .warning, text: framing.message)
@@ -49,7 +50,7 @@ struct LinesStep: View {
             Notice(.info, title: "Máy gắn trên cao? Để sau", text: "Chạm nhiều lần dễ làm máy xê dịch. Ở nhà, bạn chạm trên một hình của video, kết quả như nhau.")
         }
         Button(state.lines == nil ? "Đánh dấu ngay" : "Đánh dấu lại") { act(.markLines) }
-            .buttonStyle(.secondary)
+            .buttonStyle(.fieldGlass)
             .disabled(!state.isLandscape || !state.isCameraReady)
         Toggle("Khoá nét", isOn: Binding(get: { state.isFocusLocked }, set: { act(.lockFocus($0)) }))
             .tint(Palette.good)
@@ -87,7 +88,7 @@ struct PeopleStep: View {
             .submitLabel(.done)
             .padding(.horizontal, Space.m)
             .frame(minHeight: Touch.small)
-            .cardSurface(edge: Palette.outline)
+            .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         if !state.recentDrills.isEmpty { recent }
         Text("Cùng bài thì đặt cùng tên, để so được các buổi.").font(.footnote).foregroundStyle(Palette.faint)
     }
@@ -104,7 +105,7 @@ struct PeopleStep: View {
         .scrollIndicators(.hidden)
     }
 
-    private var trial: some View {
+    @ViewBuilder private var trial: some View {
         HStack {
             Text("Thử nghiệm").font(.headline)
             Spacer(minLength: Space.s)
@@ -115,5 +116,31 @@ struct PeopleStep: View {
             .labelsHidden()
         }
         .frame(minHeight: Touch.small)
+        if let turn = state.turn { Text("\(turn.place): \(turn.cue.title), \(turn.cue.way)").font(.subheadline) }
+    }
+}
+
+/// Which corner, which lens.
+@MainActor
+private struct CameraChoices: View {
+    let state: SetupState
+    let act: (CaptureAction) -> Void
+
+    var body: some View {
+        VStack(spacing: Space.s) {
+            FieldChoice(title: "Góc đặt máy", options: CourtGuide.Corner.allCases.map { .init(value: $0, title: $0.title) }, selection: state.corner) {
+                act(.turnTo($0))
+            }
+            if state.hasLensChoice {
+                FieldChoice(title: "Ống kính", options: CameraLens.allCases.map { .init(value: $0, title: $0.title, detail: gain($0)) }, selection: state.lens) {
+                    act(.use($0))
+                }
+            }
+        }
+        .disabled(!state.isCameraReady)
+    }
+
+    private func gain(_ lens: CameraLens) -> String {
+        lens == .ultraWide ? "thấy hết sân" : "rõ bóng, lùi \(CourtGuide.distance(lens)) m"
     }
 }

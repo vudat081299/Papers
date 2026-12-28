@@ -7,6 +7,8 @@ struct CameraScreen<Camera: View>: View {
     enum Stage { case setup(SetupState), filming(FilmingState) }
 
     let stage: Stage
+    /// The claps are asked for only at first, and the clock runs.
+    let now: Date
     /// Drawn over the picture once the lines are marked.
     var calibration: CalibrationRecord?
     var isDimmed = false
@@ -15,57 +17,51 @@ struct CameraScreen<Camera: View>: View {
     let act: (CaptureAction) -> Void
     @ViewBuilder let camera: Camera
     @State private var showsGuide = true
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
-        FieldLayout {
-            header
-            ZStack {
+        GeometryReader { proxy in
+            let place = PicturePlace(proxy)
+            let frame = pictureFrame(place)
+            ZStack(alignment: .topLeading) {
                 // Hidden, not removed: the camera's view has to outlive an alarm.
-                picture.opacity(loud == nil ? 1 : 0).accessibilityHidden(loud != nil)
-                if let loud { SignalView(signal: loud).frame(maxHeight: isCrowded ? 240 : 320) }
+                picture
+                    .frame(width: frame.width, height: frame.height)
+                    .offset(x: frame.minX - place.safe.minX, y: frame.minY - place.safe.minY)
+                    .opacity(loud == nil ? 1 : 0)
+                    .accessibilityHidden(loud != nil)
+                controls(place)
             }
-            if !isCrowded { controls }
-        } panel: {
-            switch stage {
-            case .setup(let state): SetupPanel(state: state, showsGuide: $showsGuide, open: step, holdsControls: isCrowded, act: act)
-            case .filming(let state): RecordingPanel(state: state, holdsStrip: isCrowded, act: act)
-            }
+            // The picture may be larger than the display, which must not move the rest.
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
-        .fieldScreen(signal?.background ?? .black)
-        .edgeFrame(signal?.rim)
+        .fieldScreen(loud?.background ?? Palette.scrim)
+        .edgeFrame(rim)
         .overlay {
-            if isDimmed, case .filming(let state) = stage { DimmedView(state: state) { act(.dim(false)) } }
+            if isDimmed, case .filming(let state) = stage { DimmedView(state: state, now: now) { act(.dim(false)) } }
         }
     }
 
-    /// Very large text on an upright phone: what stands under the picture moves into the part that scrolls.
-    private var isCrowded: Bool { typeSize.isAccessibilitySize && height != .compact }
+    private var isWide: Bool { height == .compact }
 
-    private var signal: CourtSignal? {
-        guard case .filming(let state) = stage, state.stage == .filming else { return nil }
-        return state.signal
+    private func pictureFrame(_ place: PicturePlace) -> CGRect {
+        guard isWide else { return place.above() }
+        if case .setup = stage { return place.beside() }
+        return place.behind()
     }
 
-    /// Takes the place of the picture.
-    private var loud: CourtSignal? { signal.flatMap { $0.isLoud ? $0 : nil } }
+    private var scene: FilmingScene? {
+        if case .filming(let state) = stage { return state.scene(at: now) }
+        return nil
+    }
 
-    // MARK: Above the picture
+    private var loud: CourtSignal? { scene?.loud }
+    private var rim: Color? { scene?.rim }
 
-    @ViewBuilder private var header: some View {
+    @ViewBuilder private func controls(_ place: PicturePlace) -> some View {
         switch stage {
-        case .setup:
-            HStack(spacing: Space.xs) {
-                Button { act(.close) } label: {
-                    Image(systemName: "xmark").font(.headline).frame(width: Touch.small, height: Touch.small).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Đóng")
-                Text("Chuẩn bị quay").font(.headline).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-            }
-        case .filming(let state): RecordingHeader(state: state, onMarkLines: isCrowded ? nil : { act(.markLines) })
+        case .setup(let state): SetupScreen(state: state, place: place, showsGuide: $showsGuide, step: step, act: act)
+        case .filming(let state): FilmingScreen(state: state, now: now, place: place, act: act)
         }
     }
 
@@ -80,41 +76,31 @@ struct CameraScreen<Camera: View>: View {
                 if !state.isCameraReady { ProgressView().tint(.white).controlSize(.large) } else if !state.isLandscape { TurnPhone() }
             }
         }
-        .aspectRatio(16 / 9, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.court, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(pictureLabel)
     }
 
     @ViewBuilder private var lines: some View {
         if let calibration {
-            CourtLines(lines: CourtLines.projected(calibration))
+            CourtLines(lines: CourtLines.projected(calibration), taps: CourtLines.taps(calibration))
         } else if case .setup(let state) = stage, state.isLandscape, showsGuide {
             CourtLines(lines: CourtGuide.lines(corner: state.corner, lens: state.lens), isGuide: true)
-            Text("Xoay máy cho vạch sân trùng khung đứt nét")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .padding(.horizontal, Space.m)
-                .padding(.vertical, 6)
-                .background(.black.opacity(0.6), in: Capsule())
-                .frame(maxHeight: .infinity, alignment: .top)
-                .padding(Space.s)
         }
     }
 
     private var pictureLabel: String {
         if case .setup(let state) = stage, !state.isLandscape { return TurnPhone.title }
-        return calibration == nil ? "Hình từ camera, có khung sân mẫu để canh" : "Hình từ camera, có vạch sân đã đánh dấu"
+        if calibration != nil { return "Hình từ camera, có vạch sân đã đánh dấu" }
+        if case .setup = stage, showsGuide { return "Hình từ camera, có khung sân mẫu để canh" }
+        return "Hình từ camera"
     }
+}
 
-    // MARK: Under the picture
-
-    @ViewBuilder private var controls: some View {
-        switch stage {
-        case .setup(let state): PictureControls(state: state, act: act)
-        case .filming(let state): RecordingStrip(state: state)
-        }
+private extension PicturePlace {
+    init(_ proxy: GeometryProxy) {
+        let (size, insets) = (proxy.size, proxy.safeAreaInsets)
+        self.init(safe: CGRect(origin: CGPoint(x: insets.leading, y: insets.top), size: size),
+                  display: CGSize(width: size.width + insets.leading + insets.trailing, height: size.height + insets.top + insets.bottom))
     }
 }
 
@@ -132,46 +118,6 @@ private struct TurnPhone: View {
         .foregroundStyle(.white)
         .padding(Space.m)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.black.opacity(0.75))
-    }
-}
-
-/// Which corner, which lens: chosen next to the picture they change.
-@MainActor
-struct PictureControls: View {
-    let state: SetupState
-    let act: (CaptureAction) -> Void
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Space.s) {
-                corner(fillsWidth: false)
-                Spacer(minLength: 0)
-                lens(fillsWidth: false)
-            }
-            VStack(spacing: Space.s) {
-                corner(fillsWidth: true)
-                lens(fillsWidth: true)
-            }
-        }
-        .disabled(!state.isCameraReady)
-    }
-
-    private func corner(fillsWidth: Bool) -> some View {
-        FieldChoice(title: "Góc đặt máy", options: CourtGuide.Corner.allCases.map { .init(value: $0, title: $0.title) }, selection: state.corner, fillsWidth: fillsWidth) {
-            act(.turnTo($0))
-        }
-    }
-
-    @ViewBuilder private func lens(fillsWidth: Bool) -> some View {
-        if state.hasLensChoice {
-            FieldChoice(title: "Ống kính", options: CameraLens.allCases.map { .init(value: $0, title: $0.title, detail: gain($0)) }, selection: state.lens, fillsWidth: fillsWidth) {
-                act(.use($0))
-            }
-        }
-    }
-
-    private func gain(_ lens: CameraLens) -> String {
-        lens == .ultraWide ? "thấy hết sân" : "rõ bóng, lùi \(CourtGuide.distance(lens)) m"
+        .background(Palette.scrim.opacity(0.75))
     }
 }

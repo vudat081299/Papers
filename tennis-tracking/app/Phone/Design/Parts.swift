@@ -86,26 +86,6 @@ struct DashedLine: View {
     }
 }
 
-/// A number worth reading from across the room, with its unit.
-@MainActor
-struct BigNumber: View {
-    let value: String
-    var unit: String?
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 56
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(value)
-                .font(.system(size: size, weight: .bold).monospacedDigit())
-                .contentTransition(.numericText())
-                .minimumScaleFactor(0.6).lineLimit(1)
-            if let unit { Text(unit).font(.headline) }
-        }
-        .foregroundStyle(Palette.ink)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// A choice in a row of filters.
 @MainActor
 struct Chip<Label: View>: View {

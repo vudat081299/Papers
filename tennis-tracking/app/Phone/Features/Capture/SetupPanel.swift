@@ -1,20 +1,17 @@
 import SwiftUI
 
-/// Four steps with their state, and Start. A tap opens a step in place of the list.
+/// Four checks with their state, and Start. A tap opens a check in place of the list.
 @MainActor
 struct SetupPanel: View {
     let state: SetupState
     @Binding var showsGuide: Bool
-    /// Corner and lens are chosen in the first step, because there is no room for them under the picture.
-    let holdsControls: Bool
     let act: (CaptureAction) -> Void
     @State private var open: SetupStep?
 
     /// `open`: the step to begin with.
-    init(state: SetupState, showsGuide: Binding<Bool>, open: SetupStep? = nil, holdsControls: Bool = false, act: @escaping (CaptureAction) -> Void) {
+    init(state: SetupState, showsGuide: Binding<Bool>, open: SetupStep?, act: @escaping (CaptureAction) -> Void) {
         self.state = state
         _showsGuide = showsGuide
-        self.holdsControls = holdsControls
         self.act = act
         _open = State(initialValue: open)
     }
@@ -23,38 +20,46 @@ struct SetupPanel: View {
         if let open {
             opened(open)
         } else {
-            steps
+            checks
             start
         }
     }
 
     // MARK: The list
 
-    private var steps: some View {
+    private var checks: some View {
         PanelScroll {
+            Text(state.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            if let turn = state.turn { Text("\(turn.place): \(turn.cue.title)").font(.subheadline.weight(.semibold)) }
             if case .warn(let text) = state.safety { Notice(.warning, text: text) }
-            ForEach(SetupStep.allCases) { step in
-                Button { open = step } label: { SetupRow(step: step, readiness: state.readiness(step), summary: state.summary(step)) }
-                    .buttonStyle(.plain)
+            VStack(spacing: 0) {
+                ForEach(SetupStep.allCases) { step in
+                    Button { open = step } label: { SetupCheck(title: step.title, readiness: state.readiness(step), summary: state.summary(step)) }
+                        .buttonStyle(.plain)
+                }
             }
         }
     }
 
     @ViewBuilder private var start: some View {
         if let blocker = state.blocker {
-            Button {
+            Button(blocker.text) {
                 if case .step(let step) = blocker { open = step }
-            } label: {
-                Text(blocker.text)
             }
-            .buttonStyle(.secondary(Palette.accent, minHeight: Touch.field))
+            .buttonStyle(.fieldGlass)
             .disabled(!blocker.leadsSomewhere)
         } else {
-            Button("Start") { act(.start) }.buttonStyle(.field)
+            Button { act(.start) } label: {
+                HStack(spacing: Space.m) {
+                    RecordMark()
+                    Text("Start")
+                }
+            }
+            .buttonStyle(.field)
         }
     }
 
-    // MARK: One step
+    // MARK: One check
 
     @ViewBuilder private func opened(_ step: SetupStep) -> some View {
         Button { open = nil } label: {
@@ -72,17 +77,14 @@ struct SetupPanel: View {
         PanelScroll {
             VStack(alignment: .leading, spacing: Space.m) {
                 switch step {
-                case .place:
-                    if holdsControls { PictureControls(state: state, act: act) }
-                    PlaceStep(state: state, showsGuide: $showsGuide, act: act)
+                case .place: PlaceStep(state: state, showsGuide: $showsGuide, act: act)
                 case .lines: LinesStep(state: state, act: act)
                 case .watch: WatchStep(state: state)
                 case .people: PeopleStep(state: state, act: act)
                 }
             }
         }
-        Button(step == .lines && state.lines == nil ? "Để sau, trên video ở nhà" : "Xong") { open = nil }
-            .buttonStyle(.secondary(Palette.ink))
+        Button(step == .lines && state.lines == nil ? "Để sau, trên video ở nhà" : "Xong") { open = nil }.buttonStyle(.fieldGlass)
     }
 }
 
@@ -91,29 +93,27 @@ private extension SetupState.Blocker {
 }
 
 @MainActor
-private struct SetupRow: View {
-    let step: SetupStep
+private struct SetupCheck: View {
+    let title: String
+    /// `nil` until something is known about it.
     let readiness: Readiness?
     let summary: String
 
     var body: some View {
-        HStack(spacing: Space.m) {
-            Image(systemName: readiness.map { Severity($0).symbol } ?? "\(step.rawValue + 1).circle")
+        HStack(spacing: 10) {
+            Image(systemName: readiness.map { Severity($0).symbol } ?? "circle")
                 .font(.title2)
                 .foregroundStyle(readiness.map { Severity($0).ink } ?? Palette.faint)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(step.title).font(.headline)
-                Text(summary).font(.footnote).foregroundStyle(Palette.faint)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(summary).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
         }
-        .padding(.horizontal, Space.m)
-        .padding(.vertical, Space.s)
-        .frame(maxWidth: .infinity, minHeight: Touch.button)
-        .cardSurface(edge: Palette.outline)
+        .frame(maxWidth: .infinity, minHeight: 46)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

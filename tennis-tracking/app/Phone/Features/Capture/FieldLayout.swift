@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The camera screens: the picture with its controls on one side, the panel on the other; one above the other when the phone stands upright.
+/// A picture that is worked on with its tools on one side, the panel on the other; one above the other when the phone stands upright.
 @MainActor
 struct FieldLayout<Main: View, Panel: View>: View {
     @ViewBuilder let main: Main
@@ -10,7 +10,7 @@ struct FieldLayout<Main: View, Panel: View>: View {
     var body: some View {
         GeometryReader { proxy in
             let isWide = height == .compact
-            // One layout that changes its axis keeps the camera's view alive while the phone turns.
+            // One layout that changes its axis keeps the state of both while the phone turns.
             let layout = isWide ? AnyLayout(HStackLayout(spacing: Space.l)) : AnyLayout(VStackLayout(spacing: Space.m))
             layout {
                 VStack(spacing: Space.s) { main }
@@ -29,11 +29,19 @@ struct FieldLayout<Main: View, Panel: View>: View {
 }
 
 extension View {
-    /// Outdoors: black in both appearances of the phone.
-    func fieldScreen(_ background: Color = .black) -> some View {
+    /// Outdoors: dark in both appearances of the phone.
+    func fieldScreen(_ background: Color = Palette.scrim) -> some View {
         foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(background.ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
+    }
+
+    /// Before and after filming, where there is no picture to show.
+    func nightScreen() -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(Palette.onNight)
+            .background { NightGround().ignoresSafeArea() }
             .environment(\.colorScheme, .dark)
     }
 
@@ -50,7 +58,7 @@ extension View {
 
 /// Round inside and square outside, so that the corners of the display are filled too.
 private struct EdgeFrame: Shape {
-    private let width: CGFloat = 8
+    private let width: CGFloat = 9
 
     func path(in rect: CGRect) -> Path {
         var path = Path(rect)
@@ -111,23 +119,20 @@ struct FieldChoice<Value: Hashable>: View {
     let title: String
     let options: [Option]
     let selection: Value
-    /// Equal parts over the whole width instead of as wide as the words.
-    var fillsWidth = false
     let onPick: (Value) -> Void
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 2) { buttons(isWide: fillsWidth) }
-            VStack(spacing: 2) { buttons(isWide: true) }
+            HStack(spacing: 2) { buttons }
+            VStack(spacing: 2) { buttons }
         }
-        .frame(maxWidth: fillsWidth ? .infinity : nil)
         .padding(2)
         .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
     }
 
-    private func buttons(isWide: Bool) -> some View {
+    private var buttons: some View {
         ForEach(options) { option in
             let isOn = option.value == selection
             let shape = RoundedRectangle(cornerRadius: Radius.button - 2, style: .continuous)
@@ -137,11 +142,10 @@ struct FieldChoice<Value: Hashable>: View {
                     if let detail = option.detail { Text(detail).font(.caption) }
                 }
                 .multilineTextAlignment(.center)
-                .foregroundStyle(Palette.ink)
-                .padding(.horizontal, Space.m)
-                .frame(minWidth: Touch.small, maxWidth: isWide ? .infinity : nil, minHeight: Touch.small)
-                .background(isOn ? Palette.pill : .clear, in: shape)
-                .overlay { shape.strokeBorder(isOn ? Palette.accent : .clear, lineWidth: 1.5) }
+                .foregroundStyle(isOn ? Palette.onAccent : Palette.ink)
+                .padding(.horizontal, Space.s)
+                .frame(minWidth: Touch.small, maxWidth: .infinity, minHeight: Touch.small)
+                .background(isOn ? Palette.accent : .clear, in: shape)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

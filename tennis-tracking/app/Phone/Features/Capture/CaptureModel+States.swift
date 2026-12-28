@@ -13,10 +13,10 @@ extension CaptureModel {
         state.racketHand = app.settings.racketHand
         state.lens = lens
         state.hasLensChoice = CaptureEngine.hasUltraWide
-        state.framing = framing
-        state.isCheckingFraming = isCheckingFraming
-        state.lines = calibration.map(LinesFit.init)
-        state.isFocusLocked = isLocked
+        state.framing = camera.framing
+        state.isCheckingFraming = camera.isCheckingFraming
+        state.lines = camera.calibration.map(LinesFit.init)
+        state.isFocusLocked = camera.isLocked
         if watch.healthIsRefused { state.watchAdvice.append(WatchLauncher.refusedText) }
         if isOnWrongWrist { state.watchAdvice.append(HandText.otherWrist + " " + HandText.howToChange) }
         state.hasConsent = consentGiven
@@ -24,6 +24,7 @@ extension CaptureModel {
         state.recentDrills = SetupState.recentDrills((app.sessions ?? []).map(\.info.drill))
         state.trials = openTrials.map { SetupState.TrialChoice(id: $0.id, name: $0.name) }
         state.trialID = blocks.current?.trial.id
+        state.turn = blocks.turn
         return state
     }
 
@@ -31,13 +32,13 @@ extension CaptureModel {
         var state = FilmingState(watch: watch.verdict)
         state.stage = phase == .recording ? .filming : phase == .starting ? .starting : .finishing
         state.startedAt = recording?.startedAt
-        state.pause = recording?.pause
+        state.pause = keeper.pause
         state.watchHasRecorded = watch.hasRecorded
         state.isWatchMissing = watch.isMissing
         state.isCallingWatch = watch.isCalling
         state.watchSince = watch.recordsSince
         state.isOnWrongWrist = isOnWrongWrist
-        state.block = blocks.cue
+        state.turn = blocks.turn
         if case .warn(let text) = monitor.verdict { state.warning = text }
         state.battery = monitor.conditions.battery
         state.minutesLeft = monitor.conditions.freeBytes.map(CaptureSafety.minutesLeft)
@@ -49,7 +50,7 @@ extension CaptureModel {
         let id = currentID(of: finished)
         let length = app.sessions?.first { $0.id == id }?.videoSeconds
         return FinishedState(hasFilmed: finished.hasFilmed, seconds: length.flatMap { $0 > 0 ? $0 : nil }, note: finished.note,
-                             isWatchRecording: app.link.isRecording, analysis: app.analysis.states[id])
+                             isWatchRecording: app.link.isRecording, trial: finished.trial, analysis: app.analysis.states[id])
     }
 
     private var corner: CourtGuide.Corner { app.settings.guideCorner.flatMap(CourtGuide.Corner.init) ?? .forehand(of: app.settings.racketHand) }
@@ -63,11 +64,11 @@ extension CaptureModel {
         case .stop: Task { await stop() }
         case .turnTo(let corner): app.settings.guideCorner = corner.rawValue
         case .use(let lens): Task { await changeLens(lens) }
-        case .checkFraming: Task { await checkFraming() }
-        case .lockFocus(let isOn): Task { await setLocked(isOn) }
+        case .checkFraming: Task { await camera.checkFraming(lens: lens) }
+        case .lockFocus(let isOn): Task { await camera.setLocked(isOn) }
         case .consent(let isGiven): consentGiven = isGiven
         case .drill(let name): drill = name
-        case .trial(let id): blocks.choose(openTrials.first { $0.id == id })
+        case .trial(let id): blocks.choose(id, from: openTrials)
         case .dim(let isOn): picture.setDimmed(isOn)
         case .callWatch: Task { await watch.retry() }
         case .beginBlock: beginBlock()

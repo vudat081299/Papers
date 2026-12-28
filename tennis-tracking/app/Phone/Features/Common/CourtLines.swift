@@ -7,6 +7,8 @@ struct CourtLines: View {
     let lines: [(Point2, Point2)]
     /// Where the lines should come, not where they are.
     var isGuide = false
+    /// Crossings that were tapped, in the same units.
+    var taps: [Point2] = []
 
     var body: some View {
         Canvas { context, size in
@@ -18,6 +20,11 @@ struct CourtLines: View {
             let dash: [CGFloat] = isGuide ? [8, 6] : []
             context.stroke(path, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: isGuide ? 3.5 : 5, lineCap: .round, dash: dash))
             context.stroke(path, with: .color(isGuide ? .white : Palette.ball), style: StrokeStyle(lineWidth: isGuide ? 2 : 2.5, lineCap: .round, dash: dash))
+            for tap in taps {
+                let dot = Path(ellipseIn: CGRect(x: tap.x * size.width - 4, y: tap.y * size.height - 4, width: 8, height: 8))
+                context.fill(dot, with: .color(.white))
+                context.stroke(dot, with: .color(Palette.ball), lineWidth: 2.5)
+            }
         }
         .clipped()
         .allowsHitTesting(false)
@@ -42,5 +49,9 @@ struct CourtLines: View {
     static func projected(_ record: CalibrationRecord) -> [(Point2, Point2)] {
         guard let homography = Homography(m: record.homography) else { return [] }
         return projected(homography, width: record.imageWidth, height: record.imageHeight)
+    }
+
+    static func taps(_ record: CalibrationRecord) -> [Point2] {
+        record.points.map { Point2(x: $0.px / record.imageWidth, y: $0.py / record.imageHeight) }
     }
 }

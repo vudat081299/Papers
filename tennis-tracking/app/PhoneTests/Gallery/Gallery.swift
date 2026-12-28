@@ -122,10 +122,18 @@ private struct TopSheet: View {
     /// Shows the page scrolled, with the strip in place of the top.
     var startsBelow = false
 
-    static let series = MinuteSeries(minutes: 48, strokes: (0..<214).map { index in
-        (minute: Double(index * 37 % 480) / 10 * (index % 5 == 0 ? 0.6 : 1), isMiss: index % 6 == 0)
-    }, marks: [9.5, 30.5, 43.5])
-    private let speeds = (0..<118).map { 1540 + 260 * sin(Double($0) * 1.7) * cos(Double($0) * 0.31) }
+    private static let series: MinuteSeries = {
+        let strokes = (0..<214).map { index -> (minute: Double, isMiss: Bool) in
+            let minute = Double(index * 37 % 480) / 10
+            return (index % 5 == 0 ? minute * 0.6 : minute, index % 6 == 0)
+        }
+        return MinuteSeries(minutes: 48, strokes: strokes, marks: [9.5, 30.5, 43.5])
+    }()
+
+    private static let speeds: [Double] = (0..<118).map { index in
+        let turn = Double(index)
+        return 1540 + 260 * sin(turn * 1.7) * cos(turn * 0.31)
+    }
 
     var body: some View {
         ScrollViewReader { reader in
@@ -152,7 +160,7 @@ private struct TopSheet: View {
                 PagePart("Thuận tay vào sân", remark: "Chưa thấy khác thường so với 10 buổi cùng bài") {
                     BandChart(values: [66, 71, 64, 70, 68, 62, 72, 67, 74, 69, 68], band: 53...80, label: { Format.number($0) + "%" })
                 } trailing: { Text("68%").font(.title2.bold()) }
-                PagePart("Vung nhanh cỡ nào") { Histogram(speeds, quartiles: 1430...1650).map { HistogramChart(histogram: $0, label: { Format.number($0) }) } }
+                PagePart("Vung nhanh cỡ nào") { Histogram(Self.speeds, quartiles: 1430...1650).map { HistogramChart(histogram: $0, label: { Format.number($0) }) } }
                 PagePart("Đứng ở đâu") {
                     SquaresChart(squares: (0..<40).map { .init(ahead: $0 % 7 - 3, across: 2 + $0 % 8, count: $0 % 9) }).frame(width: 200)
                 }

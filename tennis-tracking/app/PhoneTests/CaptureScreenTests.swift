@@ -88,6 +88,26 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(state.summary(.people), "Giao bóng")
     }
 
+    func testReadyMeansTheWatchToo() {
+        var state = SetupState(watch: WatchLine("Đã kết nối với Watch", .good), hasConsent: true)
+        XCTAssertEqual(state.title, "Sẵn sàng")
+        state.watch = WatchLine(availability: .unreachable, status: nil)
+        XCTAssertNil(state.blocker)
+        XCTAssertEqual(state.title, "Chuẩn bị quay")
+    }
+
+    func testTheRemarkOverThePicture() {
+        var state = SetupState(watch: WatchLine("Đã kết nối với Watch", .good))
+        XCTAssertEqual(state.pictureNote(hasGuide: true), "Xoay máy cho vạch sân trùng khung đứt nét")
+        XCTAssertNil(state.pictureNote(hasGuide: false))
+        state.framing = FramingCheck(heights: [0.3], feetCut: false, lens: .ultraWide)
+        XCTAssertEqual(state.pictureNote(hasGuide: true), "Thấy đủ người chơi")
+        state.lines = LinesFit(points: 9, error: 0.04)
+        XCTAssertEqual(state.pictureNote(hasGuide: true), "Thấy đủ người, vạch sân đã khớp")
+        state.isLandscape = false
+        XCTAssertNil(state.pictureNote(hasGuide: true))
+    }
+
     func testLinesThatDoNotFitAreNotCalledGood() {
         XCTAssertEqual(LinesFit(points: 9, error: 0.3).text, "Tạm · lệch 30 cm")
         XCTAssertEqual(LinesFit(points: 9, error: 0.3).readiness, .warning)
@@ -119,22 +139,76 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(signal(.lost).tone, .doubt)
         // The first seconds, while the Watch is being called.
         XCTAssertEqual(signal(.notRecording("Đang gọi")).tone, .waiting)
-        XCTAssertEqual(signal(.notRecording("Đang gọi")).problems.map(\.words), ["WATCH CHƯA GHI"])
+        XCTAssertEqual(signal(.notRecording("Đang gọi")).problems.map(\.title), ["Watch chưa ghi"])
         XCTAssertEqual(signal(.notRecording("hỏng"), isMissing: true).tone, .alarm)
-        XCTAssertEqual(signal(.notRecording("hỏng"), hasRecorded: true, isMissing: true).problems.map(\.words), ["WATCH ĐÃ NGỪNG GHI"])
+        XCTAssertEqual(signal(.notRecording("hỏng"), hasRecorded: true, isMissing: true).problems.map(\.title), ["Watch đã ngừng ghi"])
         let both = signal(.lost, pause: .heat)
         XCTAssertEqual(both.tone, .alarm)
         XCTAssertEqual(both.problems.count, 2)
         XCTAssertTrue(both.problems[0].text.contains("quá nóng"))
     }
 
+    private let now = Date(timeIntervalSince1970: 1_000_000)
+    private let turn = TrialTurn(cue: BlockCue(id: "a-3", number: 3, total: 16, title: "Cách mới", way: "sâu", strokes: 10, isRunning: false), next: "Cách cũ")
+
     func testClapsAreAskedForOnlyAtFirst() {
         var state = FilmingState(watch: .recording)
-        let now = Date()
-        XCTAssertFalse(state.asksForClaps(at: now))
+        XCTAssertEqual(state.scene(at: now), .filming(nil, nil))
         state.watchSince = now
-        XCTAssertTrue(state.asksForClaps(at: now.addingTimeInterval(30)))
-        XCTAssertFalse(state.asksForClaps(at: now.addingTimeInterval(61)))
+        XCTAssertEqual(state.scene(at: now.addingTimeInterval(30)), .filming(.clap, nil))
+        XCTAssertEqual(state.scene(at: now.addingTimeInterval(61)), .filming(nil, nil))
+        state.turn = turn
+        XCTAssertEqual(state.scene(at: now.addingTimeInterval(61)), .filming(nil, turn))
+    }
+
+    func testTheSceneClaimsNothingTheWatchDidNotSay() {
+        var state = FilmingState(watch: .notRecording("Đang gọi Watch…"))
+        state.turn = turn
+        guard case .filming(.waitForWatch, turn) = state.scene(at: now) else { return XCTFail("called a moment ago") }
+        state.isWatchMissing = true
+        guard case .alarm = state.scene(at: now) else { return XCTFail("the Watch does not record") }
+        XCTAssertNil(state.scene(at: now).turn, "the alarm comes first")
+        state.watch = .lost
+        guard case .doubt = state.scene(at: now) else { return XCTFail("nobody knows") }
+        state.stage = .finishing
+        XCTAssertEqual(state.scene(at: now), .busy("Đang đóng file video…"))
+    }
+
+    func testBelowTheAlarmStandsWhatStillWorks() {
+        var state = FilmingState(startedAt: now, watch: .notRecording("hỏng"))
+        let later = now.addingTimeInterval(14)
+        XCTAssertEqual(state.stillFilming(at: later), "iPhone vẫn quay, 0:14. Có Watch thì mới tìm được từng cú.")
+        state.watch = .lost
+        XCTAssertEqual(state.stillFilming(at: later), "iPhone vẫn quay, 0:14.")
+        state.pause = .heat
+        XCTAssertNil(state.stillFilming(at: later), "the camera stands still")
+    }
+
+    func testOnlyTheStorageSaysHowLongTheFilmCanBe() {
+        var state = FilmingState(watch: .recording)
+        XCTAssertNil(state.supply)
+        state.battery = 0.74
+        XCTAssertEqual(state.supply, "Pin 74%")
+        state.minutesLeft = 190
+        XCTAssertEqual(state.supply, "Pin 74%, bộ nhớ đủ quay 3 giờ 10 phút")
+        state.battery = nil
+        state.droppedFrames = 3
+        XCTAssertEqual(state.supply, "Bộ nhớ đủ quay 3 giờ 10 phút, rớt 3 hình")
+    }
+
+    // MARK: Where the picture stands
+
+    func testThePictureKeepsItsShapeAndLeavesRoomForTheWords() {
+        let phones = [PicturePlace(safe: CGRect(x: 59, y: 0, width: 734, height: 372), display: CGSize(width: 852, height: 393)),
+                      PicturePlace(safe: CGRect(x: 0, y: 0, width: 667, height: 375), display: CGSize(width: 667, height: 375))]
+        for place in phones {
+            for picture in [place.beside(), place.behind(), place.above()] {
+                XCTAssertEqual(picture.width / picture.height, 16 / 9, accuracy: 0.001)
+            }
+            XCTAssertLessThanOrEqual(place.beside().maxX + place.panelWidth, place.safe.maxX)
+            XCTAssertGreaterThan(place.beside().width, place.panelWidth)
+            XCTAssertTrue(place.behind().contains(CGRect(origin: .zero, size: place.display)), "no black at the edges")
+        }
     }
 
     // MARK: After Stop
@@ -150,5 +224,11 @@ final class CaptureScreenTests: XCTestCase {
         state.analysis = .done
         XCTAssertEqual(progress(state), [.done, .done, .done])
         XCTAssertEqual(progress(FinishedState(hasFilmed: false)), [.failed, .waiting, .waiting])
+    }
+
+    func testATrialSaysWhatIsLeftAndNeverHowItGoes() {
+        XCTAssertNil(PlayedTrial(id: "a", name: "Đánh sâu", played: 0, left: 12).text)
+        XCTAssertTrue(PlayedTrial(id: "a", name: "Đánh sâu", played: 4, left: 8).text!.contains("Còn 8 lượt"))
+        XCTAssertTrue(PlayedTrial(id: "a", name: "Đánh sâu", played: 4, left: 0).text!.contains("đủ lượt"))
     }
 }

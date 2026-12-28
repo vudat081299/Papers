@@ -81,14 +81,17 @@ struct CalibrationView: View {
 
     @ViewBuilder private var pointTools: some View {
         if model.point(model.target) == nil {
-            Button("Không thấy? Bỏ qua điểm này") { model.skip() }.buttonStyle(.text)
+            Button("Không thấy? Bỏ qua điểm này") { model.skip() }.buttonStyle(.text(Palette.ink))
         } else {
-            HStack(spacing: Space.s) {
-                nudge("arrow.left", "Sang trái", -1, 0)
-                nudge("arrow.up", "Lên", 0, -1)
-                nudge("arrow.down", "Xuống", 0, 1)
-                nudge("arrow.right", "Sang phải", 1, 0)
-                Button("Xoá điểm") { model.removeTarget() }.buttonStyle(.text(Palette.danger)).padding(.leading, Space.s)
+            SideBySide(alignment: .center) {
+                HStack(spacing: Space.s) {
+                    nudge("arrow.left", "Sang trái", -1, 0)
+                    nudge("arrow.up", "Lên", 0, -1)
+                    nudge("arrow.down", "Xuống", 0, 1)
+                    nudge("arrow.right", "Sang phải", 1, 0)
+                }
+            } trailing: {
+                Button("Xoá điểm") { model.removeTarget() }.buttonStyle(.text(Palette.danger))
             }
         }
     }
@@ -97,7 +100,7 @@ struct CalibrationView: View {
         Button { model.nudge(dx: dx, dy: dy) } label: {
             Image(systemName: symbol)
                 .font(.headline)
-                .frame(width: Touch.small, height: Touch.small)
+                .frame(width: Touch.button, height: Touch.button)
                 .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
                 .contentShape(Rectangle())
         }

@@ -13,6 +13,8 @@ final class TrialBlocks {
         var startedAt: Double?
     }
 
+    /// The trial that is played, also once all its blocks are.
+    @ObservationIgnored private var trial: Trial?
     /// The block being played, or the next one.
     private(set) var current: Block?
     @ObservationIgnored private var isSaving = false
@@ -25,7 +27,27 @@ final class TrialBlocks {
     }
 
     /// `nil`: play without a trial.
-    func choose(_ trial: Trial?) { current = trial.flatMap { trial in trial.nextIndex.map { Block(trial: trial, index: $0) } } }
+    func choose(_ trial: Trial?) {
+        self.trial = trial
+        current = trial.flatMap { trial in trial.nextIndex.map { Block(trial: trial, index: $0) } }
+    }
+
+    func choose(_ id: String?, from trials: [Trial]) { choose(trials.first { $0.id == id }) }
+
+    /// What was played for the trial in one session.
+    func played(in session: String) -> PlayedTrial? {
+        guard let trial else { return nil }
+        return PlayedTrial(id: trial.id, name: trial.name, played: trial.runs.filter { $0.sessionID == session }.count,
+                           left: trial.order.count - trial.runs.count)
+    }
+
+    /// `nil` without a trial.
+    var turn: TrialTurn? {
+        guard let cue, let block = current else { return nil }
+        let done = Set(block.trial.runs.map(\.index))
+        let next = block.trial.order.indices.first { $0 != block.index && !done.contains($0) }
+        return TrialTurn(cue: cue, next: next.map(block.trial.armTitle))
+    }
 
     /// The block as the Watch shows it.
     var cue: BlockCue? {
@@ -55,6 +77,7 @@ final class TrialBlocks {
             throw error
         }
         block.trial.record(index: block.index, sessionID: session)
+        trial = block.trial
         await save(block.trial)
         // Stop may have ended the trial meanwhile.
         if current != nil { choose(block.trial) }

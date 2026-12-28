@@ -15,27 +15,18 @@ struct CameraProblemView: View {
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
-        Group {
-            if height == .compact {
-                // Too low for the buttons to stand under the picture.
-                HStack(spacing: Space.l) {
-                    fitting { EmptyState(title, text: text) }
-                    actions.frame(maxWidth: 260)
-                }
-                .padding(Space.m)
-            } else {
-                fitting { EmptyState(title, text: text) { actions } }
+        // On its side the phone is too low for the buttons to stand below the words.
+        let layout = height == .compact ? AnyLayout(HStackLayout(spacing: Space.xl)) : AnyLayout(VStackLayout(spacing: Space.l))
+        layout {
+            PanelScroll {
+                Image(systemName: symbol).font(.system(size: 56, weight: .light)).padding(.bottom, Space.s).accessibilityHidden(true)
+                Text(title).font(.largeTitle.bold()).tracking(-0.8).accessibilityAddTraits(.isHeader)
+                Text(text).font(.body)
             }
+            actions.frame(maxWidth: height == .compact ? 260 : .infinity)
         }
-        .fieldScreen()
-    }
-
-    private func fitting(@ViewBuilder _ content: () -> some View) -> some View {
-        let content = content()
-        return ViewThatFits(in: .vertical) {
-            content
-            ScrollView { content }
-        }
+        .padding(height == .compact ? Space.l : Space.page)
+        .nightScreen()
     }
 
     private var actions: some View {
@@ -45,7 +36,14 @@ struct CameraProblemView: View {
             } else {
                 Button("Mở Cài đặt") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }.buttonStyle(.field)
             }
-            Button("Đóng", action: onClose).buttonStyle(.text(Palette.ink))
+            Button("Đóng", action: onClose).buttonStyle(.fieldGlass)
+        }
+    }
+
+    private var symbol: String {
+        switch problem {
+        case .noCameraAccess, .failed: return "video.slash"
+        case .noMicrophoneAccess: return "mic.slash"
         }
     }
 

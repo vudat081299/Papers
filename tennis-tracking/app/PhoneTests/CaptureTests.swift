@@ -129,6 +129,36 @@ final class CaptureTests: XCTestCase {
         XCTAssertFalse(isAgain)
     }
 
+    /// From the button of a trial to the film after the next one, with the trials read from the disk again each time.
+    @MainActor
+    func testTheNextBlockIsFoundAgainAfterEveryFilm() async throws {
+        let fixture = try SessionFixture()
+        try await fixture.send()
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = TrialStore(url: folder.appendingPathComponent("trials.json"))
+        let trial = Trial.draw(name: "Đánh sâu", oldWay: "cũ", newWay: "mới", blocksPerArm: 1, strokesPerBlock: 10, seed: 1)
+        _ = try await store.save(trial)
+
+        for index in trial.order.indices {
+            let trials = try await store.load()
+            let blocks = TrialBlocks(repository: fixture.repository) { _ = try? await store.save($0) }
+            blocks.choose(trial.id, from: trials)
+            XCTAssertEqual(blocks.turn?.cue.number, index + 1)
+            XCTAssertEqual(blocks.turn?.cue.way, trial.way(index))
+            let isLast = index == trial.order.count - 1
+            XCTAssertEqual(blocks.turn?.next, isLast ? nil : trial.armTitle(index + 1))
+            blocks.begin(at: Double(index) * 100)
+            _ = try await blocks.finish(at: Double(index) * 100 + 60, session: fixture.id)
+            XCTAssertEqual(blocks.played(in: fixture.id)?.left, trial.order.count - index - 1)
+        }
+        let blocks = TrialBlocks(repository: fixture.repository) { _ in }
+        blocks.choose(trial.id, from: try await store.load())
+        XCTAssertNil(blocks.turn, "every block is played")
+        blocks.choose("gone", from: [])
+        XCTAssertNil(blocks.played(in: fixture.id))
+    }
+
     @MainActor
     func testABlockThatIsSavedDuringStopDoesNotBringTheTrialBack() async throws {
         let fixture = try SessionFixture()
