@@ -294,6 +294,16 @@ window.HUB = {
       keywords: 'quần vợt thể thao sport business analysis phân tích nghiệp vụ cảm biến IMU camera homography Kalman 1D CNN Core ML Vision EDA đồng bộ thời gian clock sync'
     },
     {
+      section: 'data-science-ai',
+      href: 'pages/tennis-dashboard.html',
+      kind: 'Dashboard',
+      title: 'Tennis Dashboard',
+      hint: 'Xem số liệu buổi tennis',
+      desc: 'Thả file xuất từ app iPhone vào là thấy mọi buổi đánh: tỉ lệ vào sân, tốc độ vung, chỗ đứng, từng cú. Có dữ liệu mẫu để thử.',
+      tags: ['Dashboard', 'Visualization', 'Tennis'],
+      keywords: 'quần vợt thống kê buổi tập import JSON export iPhone Apple Watch biểu đồ nhiệt đồ forehand backhand CSV so sánh buổi'
+    },
+    {
       section: 'science',
       href: 'pages/chemistry.html',
       key: 'c',

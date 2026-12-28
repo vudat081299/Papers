@@ -1,0 +1,195 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "title": "Tennis Dashboard",
+   "lead": "Thả file xuất từ app trên iPhone vào đây là thấy mọi buổi đánh trên một màn hình rộng. File không rời khỏi máy bạn."
+  },
+  { "type": "el", "tag": "div", "attrs": { "id": "td" } },
+  {
+   "type": "section",
+   "id": "guide",
+   "title": "How to read it",
+   "toc": "Guide",
+   "blocks": [
+    {
+     "type": "details",
+     "summary": "What the numbers mean",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**In rate**: số cú vào sân chia cho số cú rõ kết quả (vào, lưới, ngoài). Cú “Không rõ” và cú chưa ghi không được tính.",
+        "**Swing**: [[Swing Speed]] do Watch đo, không phải tốc độ bóng, và không nói cú đó hay hay dở. Chỉ có khi Watch đeo ở tay cầm vợt.",
+        "**Vạch dọc quanh một điểm**: [[Confidence Interval]] 95% của tỉ lệ. **Dải nhạt**: [[Middle Half]] của các cú, vạch giữa là [[Median]].",
+        "**Chưa rõ**: con số dựa trên dưới 30 cú. Điểm vẫn được vẽ, nhưng để rỗng và không ghi kết luận.",
+        "**Đứng**: chạy dưới 1 m/s lúc đánh. **Chạy**: từ 2 m/s."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Move around",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Bấm một buổi ở biểu đồ hay bảng để mở buổi ấy. Bấm một cú thì mọi hình tô cùng cú ấy.",
+        "Kéo ngang trên Timeline để phóng to một đoạn. Đường chạy trên sân đi theo đoạn đang xem.",
+        "Bàn phím: Tab tới hình, {kbd|←} {kbd|→} để đi từng cú hoặc từng buổi, {kbd|Enter} để mở buổi, {kbd|Esc} để bỏ chọn."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Your data",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Trang đọc file ngay trong trình duyệt và nhớ ở máy này để lần sau mở lại là thấy. Không có gì được gửi đi.",
+        "Thêm file mới lúc nào cũng được: buổi trùng nhau thì bản xuất sau được giữ.",
+        "**Clear data** xoá hết khỏi trình duyệt. File gốc và dữ liệu trên iPhone không bị đụng tới."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "texts": {
+  "drop": "Thả ở bất kỳ đâu trên trang, nhiều file một lúc cũng được.",
+  "privacy": "File được đọc ngay trong trình duyệt và không gửi đi đâu.",
+  "sampleNote": "Dữ liệu mẫu do máy dựng sẵn, không phải buổi đánh thật.",
+  "sampleOn": "Bạn đang xem dữ liệu dựng sẵn, không phải buổi đánh thật. Trang không lưu dữ liệu này.",
+  "madeUpAll": "Mọi buổi ở đây là dữ liệu dựng sẵn để thử, không phải buổi đánh thật.",
+  "madeUp": "{n} trên {all} buổi là dữ liệu dựng sẵn để thử, và đang được tính chung với các buổi khác.",
+  "steps": [
+   ["Mở app Tennis trên iPhone", "Buổi vừa đánh phải được phân tích xong rồi mới có trong file."],
+   ["Bấm “Xuất cho máy tính”", "Nút ở góc trên bên phải danh sách Buổi chơi. Xuất từ trong một buổi thì file không có phần kết luận."],
+   ["Đưa file sang máy tính", "AirDrop sang Mac, hoặc lưu vào Tệp rồi mở trên máy tính. Tên file dạng tennis-2026-12-28.json."]
+  ],
+  "reading": "Đang đọc {name}…",
+  "readOk": "{name}: thêm {added} buổi, cập nhật {updated}, giữ nguyên {same}.",
+  "skippedSessions": "Bỏ {n} buổi thiếu ngày giờ hoặc thiếu danh sách cú.",
+  "skippedStrokes": "Bỏ {n} cú thiếu giờ.",
+  "notSaved": "Trình duyệt không cho lưu, nên đóng trang là phải mở lại file.",
+  "cleared": "Đã xoá dữ liệu khỏi trình duyệt này.",
+  "clearAsk": "Xoá {n} buổi khỏi trình duyệt này? File gốc và dữ liệu trên iPhone vẫn còn.",
+  "sampleFail": "Chưa tải được dữ liệu mẫu. Hãy kiểm tra mạng rồi bấm lại.",
+  "errors": {
+   "empty": "{name} trống. Hãy xuất lại từ app rồi chờ AirDrop chạy xong.",
+   "binary": "{name} không phải file dữ liệu. Hãy chọn file có đuôi .json do nút “Xuất cho máy tính” tạo ra.",
+   "json": "{name} bị hỏng hoặc chưa tải xong. Hãy gửi lại file từ iPhone.",
+   "kind": "{name} là file JSON khác, không phải file xuất của app Tennis. Hãy chọn file tên dạng tennis-2026-12-28.json.",
+   "schema": "{name} thiếu phần bắt buộc nên trang không đọc được. Hãy xuất lại từ app.",
+   "version": "{name} do bản app mới hơn trang này tạo ra (định dạng {theirs}, trang đọc tới {ours}). Hãy tải lại trang để lấy bản mới, rồi mở lại file.",
+   "none": "{name} chưa có buổi nào. Hãy phân tích xong ít nhất một buổi trên iPhone rồi xuất lại.",
+   "broken": "{name}: mọi buổi đều thiếu ngày giờ hoặc danh sách cú. Hãy cập nhật app rồi xuất lại.",
+   "size": "{name} lớn hơn 400 MB. Hãy xuất ít buổi hơn mỗi lần.",
+   "unreadable": "Trình duyệt không mở được {name}. Hãy chép file về máy (không để trên iCloud hay ổ mạng) rồi thử lại.",
+   "other": "Chưa mở được {name}. Hãy xuất lại từ app rồi thử lại."
+  },
+  "noMatch": "Không có cú nào khớp bộ lọc.",
+  "noMatchHint": "Bỏ bớt điều kiện, hoặc bấm Reset filters.",
+  "unclear": "chưa rõ",
+  "answersNote": "Do app tính trên cả lịch sử, lúc xuất file ngày {date}. Bộ lọc không làm đổi phần này.",
+  "answersNone": "File này không kèm kết luận, vì chỉ xuất vài buổi. Trên iPhone, bấm “Xuất cho máy tính” và chọn mọi buổi.",
+  "answersOlder": "Có buổi mới hơn lần tính này.",
+  "miss": {
+   "unclear": "Chưa rõ",
+   "more_misses": "Bạn hỏng nhiều hơn khi đang chạy",
+   "fewer_misses": "Bạn hỏng ít hơn khi đang chạy",
+   "no_difference_seen": "Chưa thấy khác biệt",
+   "moreText": "Đã tính ở cùng độ sâu và tốc độ vung, trên {n} cú thuận tay. App chỉ thấy hai điều này đi cùng nhau, chưa biết cái nào gây ra: bóng làm bạn phải chạy thường cũng khó đánh hơn.",
+   "sameText": "Tính trên {n} cú thuận tay, chưa thấy lúc chạy hỏng nhiều hay ít hơn lúc đứng. Có thể có khác biệt nhỏ mà chừng này cú chưa thấy được.",
+   "fewText": "Mới có {available} cú thuận tay dùng được. Mỗi nhóm chạy và đứng cần từ 30 cú, và phải có cả cú vào lẫn cú hỏng.",
+   "unsureText": "Hơn 10% số cú thuận tay được ghi “Không rõ”. Như thế kết quả dễ lệch, nên app không kết luận. Hiện có {available} cú dùng được.",
+   "without": "{n} cú rõ kết quả không dùng được vì không thấy bạn trong hình.",
+   "tryNext": "Để thử buổi tới: đến sớm, thêm vài bước nhỏ, giữ thăng bằng tới khi đánh xong. App chưa biết cách này có giúp bạn không."
+  },
+  "fatigue": {
+   "unclear": "Chưa rõ",
+   "more_misses": "Có, càng về cuối càng hỏng nhiều hơn",
+   "fewer_misses": "Không, càng về cuối càng ít hỏng",
+   "no_difference_seen": "Chưa thấy khác biệt",
+   "noDrill": "Hãy đặt tên bài tập cho các buổi. App chỉ so những buổi tập cùng một bài, vì đổi bài thì tỉ lệ hỏng cũng đổi.",
+   "moreText": "Đã tính ở cùng độ sâu, tốc độ vung và mức chạy, trên {n} cú thuận tay trong {sessions} buổi tập “{drill}”.",
+   "sameText": "Tính trên {n} cú thuận tay trong {sessions} buổi tập “{drill}”, chưa thấy cuối buổi hỏng nhiều hay ít hơn đầu buổi. Có thể có khác biệt nhỏ mà chừng này cú chưa thấy được.",
+   "fewText": "Bài “{drill}” mới có {available} cú thuận tay dùng được. Cần ít nhất 3 buổi cùng bài, có cả lúc chạy lẫn lúc đứng.",
+   "unsureText": "Hơn 10% số cú thuận tay của bài “{drill}” được ghi “Không rõ”, nên app không kết luận. Hiện có {available} cú dùng được."
+  },
+  "nextLook": "App tính tiếp khi có {next} cú, hiện có {available}.",
+  "unfinished": "{n} cú nằm trong buổi chưa ghi đủ kết quả: app chỉ tính buổi đã ghi từ 80% số cú thuận tay dùng được.",
+  "unverified": "Trong đó {n} buổi chưa kiểm được giờ giữa Watch và video.",
+  "interval": "Hệ số {coef}, khoảng tin cậy 98.2%: {range}. Khoảng chứa số 0 thì chưa phân biệt được với may rủi.",
+  "range": "{low} tới {high}",
+  "rangeUp": "từ {low} trở lên",
+  "rangeDown": "từ {high} trở xuống",
+  "trials": {
+   "none": "Chưa có thử nghiệm nào. Tạo trên iPhone: app chia lượt cách cũ và cách mới ngẫu nhiên rồi so tỉ lệ vào sân.",
+   "works": "Cách mới có tác dụng",
+   "worse": "Cách mới chưa tốt hơn lúc này",
+   "unclear": "Chưa rõ",
+   "not_enough": "Chưa rõ",
+   "clearText": "Tỉ lệ vào sân {dir} {points} điểm phần trăm. Xáo ngẫu nhiên chỉ ra mức này {chance}.",
+   "unclearText": "Tỉ lệ vào sân của cách mới {dir} {points} điểm phần trăm, nhưng xáo ngẫu nhiên cũng ra mức này {chance}.",
+   "fewText": "Mới xong {done} trên {planned} lượt. App chỉ mở kết quả khi xong mọi lượt.",
+   "fewText0": "Mới xong {done} lượt. App chỉ mở kết quả khi xong mọi lượt.",
+   "higher": "cao hơn",
+   "lower": "thấp hơn",
+   "rare": "dưới 1 trong 100 lần",
+   "chance": "khoảng {n} trong 100 lần",
+   "blocks": "Tính trên {done} lượt.",
+   "onlyIn": "App chỉ đếm bóng vào sân, nên đánh nhẹ cho an toàn cũng được điểm cao."
+  },
+  "rateBySession": "Mỗi điểm là một buổi, vạch dọc là khoảng tin cậy 95%. Điểm rỗng: dưới 30 cú rõ kết quả, chưa rõ. Đổi bài tập thì con số cũng đổi.",
+  "swingBySession": "Vạch ngang là trung vị, dải là nửa giữa của các cú. Điểm rỗng: dưới 30 cú, chưa rõ. Đây là tốc độ xoay cổ tay, không phải tốc độ bóng.",
+  "weeksNote": "Tuần bắt đầu từ thứ Hai. Chỉ tính buổi có trong file.",
+  "mixNote": "Mỗi cột là một buổi, chia theo loại cú. Unknown: app chưa đủ chắc.",
+  "rateFiltered": "Đang lọc theo kết quả nên tỉ lệ vào sân không còn nghĩa. Bỏ lọc Result để xem.",
+  "kindNote": "Phần xanh là vào sân. Dưới 30 cú rõ kết quả thì không ghi tỉ lệ.",
+  "placeNote": "Chia theo chỗ đứng khi đánh so với vạch cuối. {without}",
+  "placeWithout": "{n} cú không có vị trí nên không nằm trong hình.",
+  "notRecorded": "Chưa ghi kết quả cú nào, nên chưa có tỉ lệ. Ghi trên iPhone: mở buổi, bấm Vào, Lưới hoặc Ngoài cho từng cú.",
+  "courtNote": "Lưới ở phía trên. Hai đầu sân được gộp về một nửa. Tính trên {n} cú thấy được chỗ đứng.",
+  "courtFew": "Mới có {n} cú thấy được chỗ đứng, dưới 30 nên chưa rõ bạn hay đứng đâu.",
+  "courtPath": "Đường chạy trong đoạn {from}–{to}, gộp về một nửa sân. Kéo trên Timeline để chọn đoạn ngắn hơn.",
+  "courtNone": "Không có vị trí. Cần quay video, đánh dấu vạch sân và phân tích xong trên iPhone.",
+  "courtFailed": "Buổi này không có vị trí: app chưa khớp được giờ giữa Watch và video.",
+  "pathNone": "Buổi này không có đường chạy.",
+  "curveNote": "{n} cú {kind}, chồng ở lúc chạm bóng. Đường đậm là trung vị, dải là nửa giữa.",
+  "curveFew": "Mới có {n} cú {kind}, dưới 30 nên chưa vẽ trung vị.",
+  "curveNone": "Không có đường cong cổ tay cho các cú đang xem.",
+  "noSwing": "Watch không đeo ở tay cầm vợt, nên không có tốc độ vung và đường cong cổ tay.",
+  "noSwingAny": "Không buổi nào đang xem có tốc độ vung: Watch không đeo ở tay cầm vợt.",
+  "swingNote": "Mỗi chấm là một cú. Dải là nửa giữa, vạch là trung vị; dưới 30 cú thì chưa vẽ.",
+  "runNote": "Tốc độ chạy lúc đánh. Hình chỉ đếm; muốn biết chạy có đi cùng hỏng không, xem câu trả lời ở Overview.",
+  "runNone": "Không có tốc độ chạy vì buổi này không có vị trí.",
+  "timelineNote": "Mỗi dấu là một cú. Kéo ngang để phóng to.",
+  "pick": "Bấm một cú ở bất kỳ hình nào để xem chi tiết và tô nó ở mọi hình.",
+  "flags": {
+   "synthetic": "Buổi dựng sẵn để thử, không phải buổi đánh thật.",
+   "noSwing": "Watch không đeo ở tay cầm vợt: không có tốc độ vung.",
+   "unverified": "Chưa kiểm được giờ giữa Watch và video, nên chỗ đứng và tốc độ chạy có thể lệch.",
+   "failed": "Chưa khớp được giờ giữa Watch và video: không có vị trí.",
+   "noVideo": "Buổi chỉ có Watch, không có video: không có vị trí.",
+   "noPlace": "Chưa thấy chỗ đứng ở cú nào.",
+   "partPlace": "Thấy chỗ đứng ở {n} trên {all} cú.",
+   "noResult": "Chưa ghi kết quả cú nào: chưa có tỉ lệ vào sân.",
+   "partResult": "Đã ghi kết quả {n} trên {all} cú.",
+   "gap": "Watch mất {n} giây dữ liệu."
+  },
+  "compareNote": "Bảng chỉ đặt hai buổi cạnh nhau. Hai buổi lệch nhau chưa nói được là bạn tiến bộ hay do hôm ấy.",
+  "compareDrill": "Hai buổi tập bài khác nhau ({a} và {b}): đổi bài thì con số cũng đổi.",
+  "compareNoName": "chưa đặt tên",
+  "compareOne": "Cần ít nhất hai buổi để so. Thêm file, hoặc bỏ bớt bộ lọc.",
+  "compareRate": "Vạch ngang là khoảng tin cậy 95%. Hai vạch chồng lên nhau nhiều thì chưa thấy khác. Dưới 30 cú: điểm rỗng, chưa rõ.",
+  "compareCurve": "Trung vị của từng buổi, cùng loại cú. Mỗi buổi cần 30 cú.",
+  "tableNote": "Bấm tên cột để sắp xếp, bấm giờ của cú để xem cú ấy trong buổi. File CSV gồm đúng những cú đang lọc.",
+  "saved": "Đã tải {name}: {n} cú."
+ }
+}
