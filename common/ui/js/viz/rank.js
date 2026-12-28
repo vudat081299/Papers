@@ -1,7 +1,7 @@
 /* viz/rank.js — danh sách xếp hạng: kéo hàng tới chỗ mới, hoặc bấm nút ↑ ↓ (người chấm xếp câu trả lời, độ ưu tiên…).
    const r = V.rank(parent, items, {label, onChange, perCol, hot});  r.get() → [id…];  r.set(items)
      perCol: n — màn rộng thì xếp thành cột, n mục một cột (chỉ còn nút, không kéo).
-     items: chuỗi, hoặc {id, label, note, color, score}; label là phần tử DOM thì thêm name (chữ, cho trình đọc màn hình). score: 0…1 — thanh điểm trong hàng. hot(id, ids) → true: hàng cần chú ý (màu --c2).
+     items: chuỗi, hoặc {id, label, note, color, score}; label là phần tử DOM thì thêm name (chữ, cho trình đọc màn hình). score: 0…1 — thanh điểm trong hàng; danh sách có số âm (−1…1) thì mọi thanh mọc từ vạch 0 ở giữa, âm sang trái. hot(id, ids) → true: hàng cần chú ý (màu --c2).
      onChange(ids) gọi sau mỗi lần đổi chỗ; focus đi theo mục vừa chuyển. Chuột kéo cả hàng; ngón tay kéo ở số thứ hạng (phần còn lại để cuộn trang). CSS: .k-rank ở viz-marks.css. */
 (function (Kit) {
   'use strict';
@@ -10,6 +10,11 @@
     o = o || {};
     var ol = h('ol', { class: 'k-rank' + (o.perCol ? ' k-rank--cols' : ' k-rank--drag'), style: o.perCol ? '--k-rank-rows: ' + o.perCol : null, 'aria-label': o.label || 'Ranking, best first' });
     function norm(l) { return l.map(function (x) { return typeof x === 'object' ? x : { id: x, label: x }; }); }
+    /** Thanh điểm; signed: danh sách có số âm, vạch 0 nằm giữa. */
+    function meter(v, signed) {
+      var k = 100 * Kit.clamp(v, signed ? -1 : 0, 1), w = Math.abs(k) / (signed ? 2 : 1);
+      return h('span', { class: 'k-rank__m' + (signed ? ' k-rank__m--signed' : ''), 'aria-hidden': 'true' }, h('i', { class: k < 0 ? 'is-neg' : null, style: 'width: ' + w.toFixed(1) + '%' }));
+    }
     function ids() { return items.map(function (x) { return x.id; }); }
     function calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
     function swap(i, j) { var t = items[i]; items[i] = items[j]; items[j] = t; }
@@ -38,11 +43,12 @@
       li.classList.toggle('is-hot', !!(o.hot && o.hot(li.__id, ids())));
     }
     function paint() {
+      var signed = items.some(function (x) { return x.score < 0; });
       V.clear(ol);
       items.forEach(function (x, i) {
         var li = h('li', { class: 'k-rank__item', style: x.color ? '--c: ' + V.css(x.color) : null }, [
           h('span', { class: 'k-num k-rank__n' }), h('span', { class: 'k-rank__t' }, [h('span', { class: 'k-rank__w' }, [h('b', null, x.label == null ? x.id : x.label), x.note ? h('span', null, x.note) : null]),
-            x.score == null ? null : h('span', { class: 'k-rank__m', 'aria-hidden': 'true' }, h('i', { style: 'width: ' + (100 * Kit.clamp(x.score, 0, 1)).toFixed(1) + '%' }))]), btn(i, -1), btn(i, 1)]);
+            x.score == null ? null : meter(x.score, signed)]), btn(i, -1), btn(i, 1)]);
         li.__id = x.id; dress(li, i); ol.appendChild(li);
       });
     }

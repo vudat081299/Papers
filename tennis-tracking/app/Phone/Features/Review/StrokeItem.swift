@@ -32,9 +32,7 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
         let model = Dictionary((bundle.strokes?.strokes ?? []).map { ($0.eventID, $0.kind) }, uniquingKeysWith: { first, _ in first })
         let marked = Marks.strokes(bundle, rows: rows)
         let labelled = Set(bundle.labels.map(\.eventID))
-        let seen = bundle.positions.compactMap { record in record.point.map { (t: record.tVideo, point: $0) } }.sorted { $0.t < $1.t }
-        let times = seen.map(\.t)
-        let track = TrackSmoother.smooth(t: times, points: seen.map(\.point))
+        let (times, track) = TrackSmoother.track(bundle.positions)
         return rows.compactMap { row in
             guard let event = events[row.eventID] else { return nil }
             // `ShotRow` keeps only the depth; the map also needs the sideways place.

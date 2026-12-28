@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-/* common/ui/tools/check-ui.cjs — chụp và đo UI trong trình duyệt thật (Playwright, Chromium). smoke.cjs lo lỗi console và tràn ngang; file này lo dáng và độ đứng yên.
+/* common/ui/tools/check-ui.cjs — chụp và đo UI trong trình duyệt thật (Playwright, Chromium). smoke.cjs lo lỗi console lúc mở trang và tràn ngang; file này lo dáng và độ đứng yên.
+   Mọi lệnh đều báo lỗi JS, lỗi console gặp trên đường đi.
      node common/ui/tools/check-ui.cjs shot  <trang[#id]> <out.png> [--w 1280] [--h 900] [--dark] [--full] [--sheet]
-     node common/ui/tools/check-ui.cjs sheet <trang…> [--w 1280] [--only id,id]   mở từng ô của lưới, bấm mọi nút: tấm và hình không đổi chiều cao, nút không rời chỗ
+     node common/ui/tools/check-ui.cjs sheet <trang…> [--w 1280] [--only id,id]   mở từng ô của lưới bằng chuột, bấm mọi nút: tấm và hình không đổi chiều cao, nút không rời chỗ;
+                                                                       ô nào cũng được dựng, không hình nào tự chạy khi chưa bấm
+     node common/ui/tools/check-ui.cjs still <trang…> [--w 1280]                  hình trên trang không tự chạy khi người đọc chưa bấm gì
      node common/ui/tools/check-ui.cjs cls   <trang…> [--w 1280] [--slow]         tổng layout shift lúc tải ≤ 0.05
      node common/ui/tools/check-ui.cjs drag  <trang…> [--only id,id]              ngón tay kéo mọi tay cầm của hình: tay cầm đi, trang không cuộn
      node common/ui/tools/check-ui.cjs text  <trang…> [--w 1280] [--only id,id]   chữ trong SVG đè lên nhau, kể cả khi kéo thanh trượt (thử năm mức)
@@ -24,7 +27,7 @@ const WAIT = 60000;
 let browser, bad = 0;
 
 function usage(msg) {
-  console.log((msg ? msg + '\n' : '') + require('fs').readFileSync(__filename, 'utf8').split('\n').slice(2, 9).map(s => s.trim()).join('\n'));
+  console.log((msg ? msg + '\n' : '') + require('fs').readFileSync(__filename, 'utf8').split('\n').slice(3, 12).map(s => s.trim()).join('\n'));
   process.exit(2);
 }
 function report(name, lines, note) {
@@ -36,7 +39,9 @@ async function open(page, o) {
   const ctx = await (o.real || browser).newContext(o.real ? { viewport: null, colorScheme: opt.dark ? 'dark' : 'light' } : { viewport: { width: o.w, height: o.h }, deviceScaleFactor: o.dpr || 1, hasTouch: touch, isMobile: touch, colorScheme: opt.dark ? 'dark' : 'light' });
   const p = await ctx.newPage();
   p.errs = [];
-  p.on('pageerror', e => p.errs.push('js: ' + e.message));
+  p.at = '';                                             // ô đang mở, ghi kèm lỗi
+  p.on('pageerror', e => p.errs.push(p.at + 'js: ' + e.message.split('\n')[0]));
+  p.on('console', m => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && p.errs.push(p.at + 'console: ' + m.text().split('\n')[0].slice(0, 200)));
   p.on('response', r => r.status() >= 400 && p.errs.push(r.status() + ' ' + r.url()));
   if (o.before) await o.before(p, ctx);
   await p.goto(new URL(page, BASE).href, { waitUntil: 'load', timeout: WAIT });
@@ -47,25 +52,73 @@ async function pool(list, n, fn) {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, list.length) }, async (_, k) => { while (i < list.length) await fn(list[i++], k); }));
 }
-/* Mở ô id trong lưới gallery, đợi tấm đứng yên. */
-const openSheet = (p, id) => p.evaluate(async id => {
-  const frame = () => new Promise(r => requestAnimationFrame(r)), wait = t => new Promise(r => setTimeout(r, t));
-  document.querySelectorAll('dialog[open]').forEach(x => x.close());
-  await wait(60);
-  const shown = new Promise(r => Kit.on('gallery', d => { if (d.open && d.id === id) r(); }));
-  Kit.gallery.open(id);
-  await Promise.race([shown, wait(20000)]);
-  const d = document.querySelector('dialog.k-gallery-sheet[open]');
-  if (!d) throw new Error('không mở được tấm');
-  const panel = d.querySelector('.k-modal__panel'), body = d.querySelector('.k-modal__body');
-  let last = '', t = performance.now();
-  const start = t;
-  while (performance.now() - t < 300 && performance.now() - start < 6000) {
-    await frame();
-    const v = [panel.offsetHeight, body.scrollHeight, panel.getBoundingClientRect().top].join();
-    if (v !== last) { last = v; t = performance.now(); }
+/* Mở ô id trong lưới gallery bằng chuột, như người đọc: lúc ấy module đã nạp sẵn mà ô chưa dựng, khác với mở thẳng bằng #id. Đợi tấm đứng yên. */
+const openSheet = async (p, id) => {
+  p.at = '#' + id + '  ';
+  await p.evaluate(async id => {
+    document.querySelectorAll('dialog[open]').forEach(x => x.close());
+    await new Promise(r => setTimeout(r, 80));
+    window.__shown = new Promise(r => Kit.on('gallery', d => { if (d.open && d.id === id) r(); }));
+  }, id);
+  await p.locator(`[id="${id}"]`).click({ timeout: 20000 });
+  await p.mouse.move(0, 0);                              // không để con trỏ nằm trên hình: hiệu ứng khi rê
+  await p.evaluate(async () => {
+    const frame = () => new Promise(r => requestAnimationFrame(r)), wait = t => new Promise(r => setTimeout(r, t));
+    await Promise.race([window.__shown, wait(20000)]);
+    const d = document.querySelector('dialog.k-gallery-sheet[open]');
+    if (!d) throw new Error('không mở được tấm');
+    const panel = d.querySelector('.k-modal__panel'), body = d.querySelector('.k-modal__body');
+    let last = '', t = performance.now();
+    const start = t;
+    while (performance.now() - t < 300 && performance.now() - start < 6000) {
+      await frame();
+      const v = [panel.offsetHeight, body.scrollHeight, panel.getBoundingClientRect().top].join();
+      if (v !== last) { last = v; t = performance.now(); }
+    }
+  });
+};
+/* Module nào tìm phần tử bằng selector: đọc từ MANIFEST của loader.js. */
+const MODULES = [...require('fs').readFileSync(require('path').join(__dirname, '../js/core/loader.js'), 'utf8').matchAll(/\{ name: '([\w-]+)', files: [^\]]*\], sel: '([^']+)'/g)].map(m => [m[1], m[2]]);
+/* Ô mở bằng cú bấm phải dựng ra giống hệt khi mở thẳng bằng #id. Chỉ so ô dùng module có init() mà không có mount(root):
+   init chạy lúc nạp sẵn, khi ô chưa có trong trang, nên phần ấy dễ bị bỏ trống. */
+const parts = p => p.evaluate(mods => {
+  const v = document.querySelector('dialog.k-gallery-sheet[open] .k-gallery__view:not([hidden])'), n = {};
+  v.querySelectorAll('*').forEach(e => { const k = e.nodeName.toLowerCase() + (e.classList[0] ? '.' + e.classList[0] : ''); n[k] = (n[k] || 0) + 1; });
+  return { n, bare: mods.filter(m => { const a = window.Kit.modules[m[0]]; return a && a.init && !a.mount && v.querySelector(m[1]); }).map(m => m[0]) };
+}, MODULES);
+async function raw(p, page, id) {
+  const a = await parts(p);
+  if (!a.bare.length) return [];
+  const q = await open(page.replace(/#.*/, '') + '#' + id);
+  await q.waitForSelector('dialog.k-gallery-sheet[open]');
+  let gap = [];
+  for (let i = 0; i < 6; i++) {
+    await p.mouse.move(1 + i % 2, 1);                    // tấm trượt lên dưới con trỏ lúc bấm: nhả hiệu ứng rê của hình rồi mới so
+    await q.waitForTimeout(400);
+    const x = await parts(p), y = (await parts(q)).n;
+    gap = [...new Set([...Object.keys(x.n), ...Object.keys(y)])].filter(k => (x.n[k] || 0) !== (y[k] || 0));
+    if (!gap.length) break;
   }
-}, id);
+  await q.context().close();
+  return gap.length ? [`mở bằng cú bấm khác mở thẳng bằng link (${gap.slice(0, 4).join(', ')}): module ${a.bare.join(', ')} có init() mà thiếu mount(root)`] : [];
+}
+/* Chạy trong trang: hình đang thấy mà còn đổi sau 3 giây dù không ai bấm. Đứng yên trọn 250 ms là đạt. Quầng (…halo) được phép. */
+const restless = async () => {
+  const top = document.querySelector('dialog.k-gallery-sheet[open]') || document, wait = t => new Promise(r => setTimeout(r, t));
+  let figs = [...top.querySelectorAll('figure.k-viz')].filter(f => { const r = f.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && f.checkVisibility(); });
+  const halo = e => /halo/.test(e.getAttribute('class') || ''), all = figs;
+  const print = f => [...f.querySelectorAll('canvas')].map(c => { const s = document.createElement('canvas'); s.width = s.height = 48; const x = s.getContext('2d', { willReadFrequently: true }); try { x.drawImage(c, 0, 0, 48, 48); return x.getImageData(0, 0, 48, 48).data.join(); } catch (e) { return ''; } }).join();
+  const start = performance.now(), why = new Map();
+  while (figs.length && performance.now() - start < 3000) {
+    const hits = new Map(figs.map(f => [f, 0])), pic = new Map(figs.map(f => [f, print(f)]));
+    const obs = new MutationObserver(l => { const seen = new Set(); l.forEach(m => { if (!halo(m.target)) { const f = m.target.closest && m.target.closest('figure.k-viz'); if (hits.has(f)) seen.add(f); } }); seen.forEach(f => hits.set(f, hits.get(f) + 1)); });
+    figs.forEach(f => obs.observe(f, { subtree: true, childList: true, attributes: true }));
+    await wait(250); obs.disconnect();
+    const css = new Set(document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && !halo(a.effect.target)).map(a => a.effect.target.closest('figure.k-viz')));
+    figs = figs.filter(f => hits.get(f) > 2 || css.has(f) || pic.get(f) !== print(f));      // một hai lần đổi: vẽ xong muộn, không phải đang chạy
+  }
+  return figs.map(f => `hình ${f.id ? '#' + f.id : [...all].indexOf(f) + 1} “${((f.querySelector('.k-viz__title') || {}).textContent || '').trim().slice(0, 50)}” tự chạy khi chưa bấm gì. Sửa: chỉ chạy sau khi bấm Play`);
+};
 const itemIds = p => p.$$eval('.k-gallery__item', e => e.map(x => x.id)).then(ids => only.length ? ids.filter(i => only.includes(i)) : ids);
 
 const CMD = {
@@ -91,7 +144,7 @@ const CMD = {
         const p = tabs[k];
         let r;
         for (let turn = 0; turn < 2; turn++) {           // máy bận thì hình dựng muộn, đo lệch: chỉ báo khi lần hai vẫn dời
-          try { await openSheet(p, id); r = await p.evaluate(pressAll); } catch (e) { r = { n: 0, moved: [e.message.split('\n')[0]] }; }
+          try { await openSheet(p, id); if (!turn) for (const m of [...await raw(p, page, id), ...await p.evaluate(restless)]) out.push('#' + id + '  ' + m); r = await p.evaluate(pressAll); } catch (e) { r = { n: 0, moved: [e.message.split('\n')[0]] }; }
           if (!r.moved.length) break;
           await p.waitForTimeout(400);
         }
@@ -138,6 +191,19 @@ const CMD = {
       }
       return { n, moved };
     }
+  },
+
+  async still(pages) {
+    await pool(pages, 3, async page => {
+      const p = await open(page, { h: 3000 }), out = [];      // màn cao: xét nhiều hình một lượt
+      await p.mouse.move(0, 0);
+      for (let y = 0, end = 1; y < end; y += 2600) {
+        end = await p.evaluate(async y => { scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 300)); return document.documentElement.scrollHeight; }, y);
+        out.push(...await p.evaluate(restless));
+      }
+      report(`${page} ${W}px`, [...new Set(out.concat(p.errs))], 'đứng yên');
+      await p.context().close();
+    });
   },
 
   async cls(pages) {

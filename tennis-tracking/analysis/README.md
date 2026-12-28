@@ -43,6 +43,7 @@ python -m tennis_tracking export --model out/run/model.pt --out out/StrokeClassi
 | `recover <phiên>` | đóng các chunk dở sau khi app bị tắt đột ngột | `motion/` |
 | `analyse <phiên> [--model model.pt] [--other-wrist-model model.pt]` | tìm cú, khớp giờ, gọi tên cú, lập bảng cú | `strokes.json`, `sync.json`, `shots.csv` |
 | `report <phiên>` | trả lời BQ1–BQ8, mỗi người chơi một phần | in ra màn hình; `--out` ghi `report.md`, `answers.json` |
+| `export-web <phiên> --out <file.json> [--player <mã>]` | gom các buổi đã `analyse` của một người cho trang web; `answers` chỉ có khi đưa đủ mọi buổi | một file `.json` |
 | `eda <phiên> --out <thư mục>` | trả lời tám câu EDA | PNG, `numbers.json`, `numbers.csv`, `report.md` có sẵn hình |
 | `eda --windows <file.npz> --out …` | như trên, cho file đoạn đã cắt | như trên |
 | `dataset <phiên> --out <file.npz>` | cắt cửa sổ, gắn nhãn | một file `.npz` |

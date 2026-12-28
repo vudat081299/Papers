@@ -26,9 +26,7 @@ Kit.define('stat-distribution', function (Kit) {
     function near() { return dom; }
     function tick() { return D.discrete ? 1 : S.step(dom[1] - dom[0], 200); }
     function fromP(p) { var c = D.cut(find, p); if (c[0] != null) a = c[0]; if (c[1] != null) b = c[1]; }
-    a = b = null; range();
-    if (d.p != null) { fromP(d.p); asked = d.p; }
-    (function () { var c = D.cut(find, find === 'left' || find === 'between' ? .95 : .05); if (a == null) a = d.a != null ? d.a : c[0] != null ? c[0] : D.inv(.025); if (b == null) b = d.b != null ? d.b : c[1] != null ? c[1] : D.inv(.975); if (b < a) { if (d.a != null) b = a; else a = b; } })();
+    (function () { var c = D.open(find, d); a = c[0]; b = c[1]; if (d.p != null) asked = d.p; })();
     range();
 
     var line = S.line(f.stage), pic = Kit.h('div', { class: 'k-stat-pic' }); f.stage.appendChild(pic);
@@ -109,7 +107,7 @@ Kit.define('stat-distribution', function (Kit) {
         S.handle(svg, { key: c[0], x: px, y0: fr.y0, y1: fr.y1, color: 'c2', value: c[1], label: (c[0] === 'a' ? 'Lower' : 'Upper') + ' cut-off, arrow keys move it', text: off === '← ' ? off + S.num(c[1], disc ? 0 : null) : S.num(c[1], disc ? 0 : c[1] >= 10 ? 2 : 3) + off });
       });
       var P = D.P(find, a, b), rest = D.Q(find, a, b), A = S.num(a), B = S.num(b), ev = find === 'left' ? 'P(X ≤ ' + B + ')' : find === 'right' ? 'P(X ≥ ' + A + ')' : find === 'between' ? 'P(' + A + ' ≤ X ≤ ' + B + ')' : 'P(X ≤ ' + A + ') + P(X ≥ ' + B + ')';
-      line.say([ev + (P > .99995 && rest > 0 ? ' ' : ' = '), Kit.h('b', null, P > .99995 && rest > 0 ? '> 0.9999' : S.sig(P, 4)), disc && asked != null && Math.abs(P - asked) > 1e-9 ? Kit.h('small', null, 'closest to ' + S.num(asked)) : '']);
+      line.say([ev + (P > .99995 && rest > 0 ? ' ' : ' = '), Kit.h('b', null, P > .99995 && rest > 0 ? '> 0.9999' : S.sig(P, 4)), disc && asked != null && Math.abs(P - asked) > 1e-9 ? Kit.h('small', null, find === 'between' ? 'at least ' + S.num(asked) : find === 'outside' ? 'each ≤ ' + S.num(asked / 2) : 'at most ' + S.num(asked)) : '']);
       var put1 = function (k, t) { V.put(Kit.$('[data-k=' + k + ']', out), t); };
       put1('mean', S.num(D.mean)); put1('sd', S.num(D.sd)); put1('median', S.num(D.inv(.5))); put1('rest', rest > .99995 && P > 0 ? '> 0.9999' : S.sig(rest, 4));
       svg.setAttribute('aria-label', D.name + ' distribution. ' + ev + ' = ' + S.sig(P, 4));

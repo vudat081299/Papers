@@ -9,7 +9,7 @@ struct SessionDetailView: View {
     }
 
     private enum Sheet: Identifiable {
-        case wearer([Double]), calibrate, add, share, export, merge, drill, clock, hands, walk(OutcomeWalkView.Purpose)
+        case wearer([Double]), calibrate, add, share, export, web, merge, drill, clock, hands, walk(OutcomeWalkView.Purpose)
         var id: String { String(describing: self) }
     }
 
@@ -125,6 +125,7 @@ struct SessionDetailView: View {
             Menu("Thêm", systemImage: "ellipsis.circle") {
                 Section { corrections }
                 Section(card.map { "Dung lượng \(Format.bytes($0.bytes))" } ?? "") {
+                    Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(model.bundle?.strokes == nil)
                     Button("Gửi cả buổi sang Mac", systemImage: "square.and.arrow.up") { sheet = .share }
                     Button("Lưu vào Tệp", systemImage: "folder") { sheet = .export }
                     Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { asksToDelete = true }
@@ -174,8 +175,9 @@ struct SessionDetailView: View {
             if let url = model.videoURL { CalibrateVideoView(model: model, url: url) }
         case .add:
             if let url = model.videoURL { AddStrokeView(model: model, url: url) }
-        case .share: ShareSheet(folder: model.app.repository.folder(model.sessionID)).presentationDetents([.medium, .large])
+        case .share: ShareSheet(item: model.app.repository.folder(model.sessionID)).presentationDetents([.medium, .large])
         case .export: FolderExporter(folder: model.app.repository.folder(model.sessionID))
+        case .web: WebExportView(app: model.app, session: model.sessionID)
         case .merge: MergeView(partners: partners, onPick: merge)
         case .drill: DrillEditor(model: model)
         }

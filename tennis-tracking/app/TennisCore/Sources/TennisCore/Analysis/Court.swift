@@ -43,6 +43,11 @@ public enum Court {
     /// Distance behind the nearer baseline; negative inside the court.
     public static func depth(x: Double) -> Double { max(-x, x - length) }
 
+    /// Turns a point of the far end around, so both ends land on the same half.
+    public static func fold(_ point: Point2) -> Point2 {
+        point.x <= length / 2 ? point : Point2(x: length - point.x, y: width - point.y)
+    }
+
     public static func position(named name: String) -> Point2? { points.first { $0.name == name }?.position }
 }
 

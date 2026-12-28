@@ -31,4 +31,13 @@ function pages() {
   })('');
   return out.sort();
 }
-module.exports = { KIT, ROOT, UI, BASE, rel, usesKit, pages };
+/* Component dựng từ dữ liệu: tên khối data-figure → ngành ('' là bộ chung). Đọc từ chỗ đăng ký: Kit.dataFigure.module('k-<tên>', …). */
+function figures() {
+  const out = new Map(), scan = (dir, field) => {
+    for (const f of fs.readdirSync(dir)) if (f.endsWith('.js')) for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/dataFigure\.module\(\s*['"]k-([\w-]+)['"]/g)) out.set(m[1], field);
+  };
+  scan(path.join(KIT, 'js/components'), '');
+  for (const d of fs.readdirSync(path.join(KIT, 'fields'))) if (fs.existsSync(path.join(KIT, 'fields', d, 'js'))) scan(path.join(KIT, 'fields', d, 'js'), d);
+  return out;
+}
+module.exports = { KIT, ROOT, UI, BASE, rel, usesKit, pages, figures };

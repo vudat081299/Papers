@@ -7,6 +7,34 @@ public enum StrokeDetector {
     }
 }
 
+/// A tap on Mark points back at the stroke just played.
+public enum Marks {
+    public static let reach = 10.0
+
+    /// The last stroke before each mark. `marks` and `t` are on the Watch clock.
+    public static func strokes(_ marks: [Double], in strokes: [(id: String, t: Double)]) -> Set<String> {
+        let sorted = strokes.sorted { $0.t < $1.t }
+        return Set(marks.compactMap { mark in
+            let next = sorted.partitioningIndex { $0.t > mark }
+            guard next > 0, mark - sorted[next - 1].t <= reach else { return nil }
+            return sorted[next - 1].id
+        })
+    }
+}
+
+extension RandomAccessCollection where Index == Int {
+    /// First index for which `belongs` holds, given that it holds for every later one too.
+    @inlinable
+    public func partitioningIndex(where belongs: (Element) -> Bool) -> Int {
+        var (low, high) = (startIndex, endIndex)
+        while low < high {
+            let middle = low + (high - low) / 2
+            if belongs(self[middle]) { high = middle } else { low = middle + 1 }
+        }
+        return low
+    }
+}
+
 enum Peaks {
     /// Same rule as `scipy.signal.find_peaks(height:distance:)`, with the distance measured in seconds.
     static func find(t: [Double], values: [Double], minHeight: Double, minSeparation: Double) -> [Int] {

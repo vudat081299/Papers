@@ -63,6 +63,14 @@ Máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay 
 
 Mọi việc chạy trên máy của bạn, không cần mạng, không gửi video đi đâu.
 
+## Xem trên máy tính
+
+1. Ở danh sách Buổi chơi trên iPhone, bấm “Xuất cho máy tính”. App gom mọi buổi vào một file rồi mở bảng chia sẻ.
+2. Gửi file sang máy tính bằng AirDrop, hoặc lưu vào Tệp.
+3. Mở [Tennis Dashboard](https://vudat081299.github.io/Papers/pages/tennis-dashboard.html), thả file vào. Trang đọc file ngay trong trình duyệt, không gửi đi đâu.
+
+File chỉ có số liệu, không có video. Buổi chưa tìm xong cú thì chưa vào file. Định dạng: mục 7 của `docs/SPEC.md`.
+
 ## Phân tích trên máy tính, model
 
 Chạy phân tích, dạy lại model: `analysis/README.md`. Hai model loại cú có sẵn ở `app/Phone/Resources/`: `StrokeClassifier` cho tay cầm vợt, `StrokeClassifierOtherWrist` cho tay kia; điểm và giới hạn ở `docs/REPORT.md`. Bỏ hai file ấy đi, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.

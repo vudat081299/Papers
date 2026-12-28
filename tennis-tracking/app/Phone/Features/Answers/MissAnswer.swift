@@ -15,8 +15,8 @@ struct MissAnswer: Answer, Equatable {
     let detail: String
 
     init(_ sessions: [SessionRows]) {
-        let report = MissAnalysis.run(sessions.flatMap(\.rows))
-        self.init(report, unverified: SessionRows.unverified(sessions, used: report.sessions))
+        let found = SessionRows.miss(sessions)
+        self.init(found.report, unverified: found.unverified)
     }
 
     init(_ report: MissReport, unverified: Int) {

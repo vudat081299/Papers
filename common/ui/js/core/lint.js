@@ -39,4 +39,10 @@
     }
     return { data: wrap(root), report: function () { walk(Array.isArray(root) ? root : root.blocks, Array.isArray(root) ? '' : 'blocks'); } };
   };
+  // Hình dựng từ dữ liệu mà không component nào nhận: gõ sai "name", hoặc trang chưa gắn kit.js của ngành. Trang chỉ hiện khung trắng nên phải nói ra.
+  document.addEventListener('k:ready', function () {
+    document.querySelectorAll('figure.k-viz:not(.is-ready) > script[type="application/json"]').forEach(function (s) {
+      console.error('Kit: no component built this figure (' + s.parentNode.className + '). Wrong "name", or the page lacks the field kit: fields/<field>/kit.css and kit.js', s.parentNode);
+    });
+  });
 })(window.Kit);

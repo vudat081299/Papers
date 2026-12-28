@@ -11,7 +11,9 @@ Mỗi thư mục là một bộ component cho một ngành. Luật chung: `../CL
 
 ## Cái gì được vào đây
 
-- Chỉ thứ người dạy ngành ấy không thể thiếu và bộ chung chưa có. Nhiều ngành dùng được thì đưa vào bộ chung.
+- Chỉ thứ người dạy ngành ấy không thể thiếu và bộ chung chưa có.
+- Chỉ thêm component khi một trang đang dựng cần nó.
+- Trang của ngành thứ hai cần thì chuyển lên bộ chung; trước đó chỉ mượn, bằng cách gắn hai file của ngành.
 - Nút, thẻ, ô nhập, bảng, chip, mục lục: luôn dùng của bộ chung, cả trong trang `kits/`.
 - Không sửa file nền của kit để phục vụ riêng một ngành.
 
@@ -39,6 +41,7 @@ Mỗi thư mục là một bộ component cho một ngành. Luật chung: `../CL
 - Màu: `V.css('c1')`, `V.tint('c1', 16)`; không mã màu thô, không `V.colors()` cho màu tĩnh.
 - Phần tử SVG bấm được luôn qua `f.hot`. Vẽ lại mà nút đang có focus thì trả focus.
 - Vẽ SVG ở bề rộng thật `w`, đừng co một viewBox cố định. Dài hơn khung thì bọc `div[data-k-scroll-x]` có `overflow-x: auto`.
+- Mô phỏng chỉ chạy khi bấm Play; `V.loop` luôn nhận `f.fig` làm tham số thứ hai.
 - Hình đổi số phần tử thì khung giữ cỡ cố định; chữ đổi độ dài thì dùng `f.info` hoặc `V.hold`.
 - `.k-article` tự thêm lề và kiểu cho `p ul li h3 table`: đặt lại trong CSS của component.
 - ≤ 760px `.k-controls` dính đáy màn: tối đa hai hàng.

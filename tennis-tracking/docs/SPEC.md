@@ -39,7 +39,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `video-2.mov`, `frames-2.tfrm`, … | iPhone | phần quay sau khi app bị rời khỏi màn hình; không phân tích |
 | `log.txt`, `watch-log.txt` | iPhone, Watch | nhật ký lỗi, không có dữ liệu cá nhân |
 | `recording.json` | Watch | chỉ nằm trên Watch, để ghi tiếp khi app bị tắt |
-| `blocks.json` | iPhone | mảng `{block_id, trial_id, start_t, end_t, drill, arm: "old"/"new"/null, planned_strokes, planned_blocks}`; `planned_blocks` là tổng số lượt đã bốc thăm của thử nghiệm |
+| `blocks.json` | iPhone | mảng `{block_id, trial_id, start_t, end_t, drill, arm: "old"/"new"/null, planned_strokes, planned_blocks}`; `planned_blocks` là tổng số lượt đã bốc thăm của thử nghiệm; `drill`, `planned_strokes` được phép trống |
 
 - Giờ gốc của Watch là đồng hồ của `CMDeviceMotion.timestamp`; của video là host time của khung hình. Hai giờ này chỉ nối với nhau qua `sync.json`.
 - Mẫu gốc không bao giờ bị sửa.
@@ -284,3 +284,62 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `scan.json` | `first, last, times, probabilities` (trống khi không có cửa sổ), `expected: [{t, kind, confidence}]` |
 | `model.json` | `windows` (540 số mỗi cửa sổ), `models: {<tên gói>: {version, probabilities}}`; sinh lại bằng lệnh `reference` mỗi khi đổi model trong app |
 | `trial.json` | `cases: [{blocks: [{arm, in, total}], seed, expected: {verdict, diff, p}}]` |
+| `web-export.json` | `note`, `input: {sessions: [{session, manifest, sync, strokes, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so |
+
+## 7. File xuất cho web
+
+Một file JSON gồm nhiều buổi **đã phân tích**, để mở ở `pages/tennis-dashboard.html`. App iPhone ghi (`source: "iphone"`), lệnh Python `export-web` ghi cùng định dạng (`source: "python"`). Tên file: `tennis-<yyyy-mm-dd>.json`, theo ngày xuất.
+
+- Không có video, tiếng, mẫu cảm biến gốc, `player_id`, nhật ký.
+- Trang web chỉ hiển thị và đếm; kết luận BQ4, BQ5, BQ7 lấy từ `answers`, không tính lại bằng JS.
+- `t` trong file này là giây tính từ mẫu Watch đầu tiên của buổi (`first_t`). Giờ video đổi sang giờ Watch qua `sync.json`.
+- Buổi chưa có `strokes.json` không vào file; nơi ghi báo số buổi bị bỏ lại.
+- Trường trống ghi `null`. Số làm tròn (nửa thì ra xa 0): `t` và mọi khoá `…_s` 3 chữ số thập phân; mét, m/s, `confidence` 2 chữ số (`confidence` 3); `swing_dps`, `curve` số nguyên. Số trong `answers` không làm tròn.
+- Người đọc bỏ qua khoá lạ. `schema` lớn hơn bản mình biết thì báo cập nhật, không đoán.
+
+```text
+{
+  kind: "tennis-tracking-export", schema: 1,
+  exported_at,                    ISO 8601 UTC
+  source: "iphone" / "python",
+  synthetic,                      true khi có buổi dựng sẵn (drill "synthetic" hoặc có truth.json)
+  sessions: [ ... ],              cũ trước, mới sau, theo started_at rồi session_id
+  answers: { miss, fatigue, trials } / null
+}
+```
+
+Một phần tử của `sessions`:
+
+| Khoá | Nội dung |
+|---|---|
+| `session_id`, `started_at`, `drill`, `racket_hand`, `watch_wrist`, `watch_model`, `phone_model` | như `session.json` |
+| `synthetic` | buổi dựng sẵn |
+| `duration_s` | `last_t − first_t` của manifest; `null` khi không có dữ liệu Watch |
+| `gap_s` | tổng `seconds` của `gaps`; `null` khi không có manifest |
+| `measures_swing` | Watch ở tay cầm vợt; `false` thì mọi `swing_dps`, `curve` là `null` |
+| `sync_status` | `ok` / `unverified` / `failed` / `null` |
+| `strokes` | mảng cú, theo thứ tự `t`; đúng các cú có trong bảng cú (`ShotRow`), nhãn của người thắng nhãn model |
+| `curve_from_s`, `curve_step_s` | −1.0 và 0.02 |
+| `track` | `{step_s: 0.5, from_s, x: [...], y: [...]}` hoặc `null`: đường chạy đã làm mượt, toạ độ sân thật (chưa gập); chỗ không thấy người là `null` ở cả hai |
+| `blocks` | mảng `{block_id, trial_id, drill, arm, start_s, end_s}`; giờ `null` khi không đổi được |
+
+Một cú:
+
+| Khoá | Nội dung |
+|---|---|
+| `id`, `t` | `event_id`; giây trong buổi |
+| `kind`, `model_kind`, `confidence` | loại sau khi người sửa; loại model đoán (`null`: cú người chơi tự thêm); độ chắc của model, `null` khi `model_kind` là `null` |
+| `corrected`, `marked` | có nhãn của người; được bấm Mark trên Watch |
+| `outcome` | `in` / `net` / `out` / `unsure` / `null` |
+| `swing_dps`, `run_mps`, `depth_m` | như `ShotRow`; cú tự thêm mà không có mẫu trong ±0.25 s thì `swing_dps` là `null` |
+| `x`, `y` | chỗ đứng đã gập về một nửa sân theo phép gập của app (`HeatMap.fold`); `null` khi không thấy |
+| `curve` | tốc độ xoay cổ tay (°/s) nội suy tuyến tính mỗi 0.02 s từ −1.0 tới +1.0 s quanh cú, 101 số; điểm không có mẫu trong ±0.05 s là `null`, ngoài hai đầu bản ghi mà còn trong ±0.05 s thì lấy mẫu ngoài cùng; cả mảng `null` khi `measures_swing` sai hoặc không đọc được mẫu |
+
+`track`: điểm thứ i ở giây `from_s + i · step_s`; `from_s` là bội của 0.5 đầu tiên không nhỏ hơn giờ của điểm thấy đầu tiên. Có giá trị khi hai điểm thấy kề hai bên cách nhau không quá 1.0 s (nội suy tuyến tính), còn lại `null`. Điểm cuối không muộn hơn điểm thấy cuối cùng; không có điểm nào thì cả `track` là `null`.
+
+`answers`: chỉ có khi xuất **mọi buổi**; xuất vài buổi thì `null`, vì kết luận phải dựa trên cả lịch sử. `export-web` coi là thiếu buổi khi cạnh các thư mục được đưa còn buổi khác của cùng người chơi.
+
+- `miss`, `fatigue`: nguyên các trường của kết quả BQ4, BQ5 trong `fixtures/miss.json` (`verdict, n, available, next_look, without_position, unfinished, coefficient, ci_low, ci_high, running_rate, standing_rate, saved`); `miss` có thêm `running_count`, `standing_count`: số cú của mỗi nhóm trong `n`; `fatigue` có thêm `sessions`, `drill`, không có `without_position`, `running_rate`, `standing_rate`, `saved`. Cận vô hạn là `null`. Hai phần này có thêm `unverified_sessions`: số buổi `unverified` trong các buổi phép tính đã dùng (`SessionRows.unverified` của app).
+- `trials`: mảng `{trial_id, title, verdict, blocks_done, blocks_planned, diff, p}`; `diff`, `p` là `null` khi `verdict` là `not_enough`. Chỉ thử nghiệm đã chơi ít nhất một lượt, xếp theo `trial_id`; `title` là `drill` của lượt, nơi app ghi tên thử nghiệm.
+
+Đáp án chung: `fixtures/web-export.json` = `{input: {...}, expected: {...}}`, do Python sinh; Swift dựng cùng `input` phải ra cùng `expected`. `input` chứa nguyên nội dung các file JSON của hai buổi nhỏ, cùng mẫu cảm biến rút gọn, để test không cần thư mục phiên.

@@ -456,5 +456,5 @@ Kit.define('dropdown', function (Kit) {
     }).observe(document.body, { childList: true, subtree: true });
   }
 
-  return { init: init, enhance: enhance, sync: sync, menu: menu, close: function () { close(false); } };
+  return { init: init, mount: init, enhance: enhance, sync: sync, menu: menu, close: function () { close(false); } };
 });

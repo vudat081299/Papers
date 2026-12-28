@@ -8,6 +8,7 @@ struct SessionListView: View {
     let onCapture: () -> Void
     @State private var model = SessionListModel()
     @State private var showsSettings = false
+    @State private var showsExport = false
     @State private var deleting: SessionCard?
     @State private var recording: Recording?
 
@@ -25,6 +26,10 @@ struct SessionListView: View {
                 .navigationTitle("Buổi chơi")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
+                        Button("Xuất cho máy tính", systemImage: "square.and.arrow.up") { showsExport = true }
+                            .disabled(app.sessions?.isEmpty ?? true)
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button("Cài đặt", systemImage: "gearshape") { showsSettings = true }
                     }
                 }
@@ -35,6 +40,7 @@ struct SessionListView: View {
                 }
         }
         .sheet(isPresented: $showsSettings) { SettingsView() }
+        .sheet(isPresented: $showsExport) { WebExportView(app: app) }
         .sheet(item: $recording) { OutcomeWalkView(model: $0.review, purpose: $0.purpose) }
         .task(id: app.sessions) { await model.load(app) }
         .onChange(of: app.analysis.revision) { Task { await app.reload() } }

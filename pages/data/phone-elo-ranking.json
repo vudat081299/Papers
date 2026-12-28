@@ -1,0 +1,1255 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Master's thesis",
+    "Paper topic"
+   ],
+   "title": "Phone Elo ranking, explained",
+   "vi": "Đo một lần, thắng mấy chục trận: bảng xếp hạng đang tự tin quá mức?",
+   "lead": "Trọn một đề tài paper: bảng xếp hạng làm gì, sai ở đâu, bằng chứng nào, và có nên chọn không.",
+   "meta": {
+    "readtime": true
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Một bảng xếp hạng điện thoại đổi số đo tốc độ thành trận đấu. Ít số đo thành rất nhiều trận, và các trận được coi là [[independent|độc lập]]. Vì vậy sai số nó báo thường nhỏ hơn sai số thật.",
+   "items": [
+    "**Sai ở đâu:** 40 máy, mỗi máy một số đo, thành 780 trận. Một số đo may mắn thắng thêm nhiều trận cùng lúc.",
+    "**Bằng chứng:** chạy mã của bảng trên 40 máy giả lập ngang sức, rồi dựng [[confidence-interval|khoảng tin cậy 95%]] cho hiệu hai máy từ sai số nó báo: chỉ đúng 51% số lần. Trận độc lập thật thì đúng 99%.",
+    "**Phần yếu:** máy cách nhau xa thì khoảng lại rộng quá. Trên số đo thật, nếu chỉ đo lại cùng bộ mô hình AI, cách tính của bảng lệch quá mức ở 6–13% số cặp, không xa mức 5% cho phép. Thứ hạng cũng ít khi đảo.",
+    "**Lớn hơn một bảng điện thoại:** cùng giả định ấy có trong một cách so sánh thuật toán đã đăng ở tạp chí JMLR năm 2023.",
+    "**Có nên chọn không:** chỉ nên nếu lấy cách so sánh thuật toán làm trung tâm, còn bảng điện thoại là ví dụ mở đầu. Riêng bảng điện thoại thì chưa đủ nặng."
+   ]
+  },
+  {
+   "type": "callout",
+   "kind": "analogy",
+   "title": "Analogy · One race, 780 wins",
+   "blocks": [
+    "40 người chạy chung một cuộc đua, đúng một lần. Ban tổ chức chỉ ghi từng cặp: ai về trước ai. Sổ có 780 “trận thắng”.",
+    "Một người hôm ấy mất ngủ nên thua thêm 15 trận. Nhưng bằng chứng chỉ có một: **một đêm mất ngủ**.",
+    "**Chỗ ví von không khớp:** bảng điện thoại có nhiều cuộc đua, mỗi mô hình AI một cuộc. Thêm cuộc đua là thêm bằng chứng thật; chỉ các trận trong cùng một cuộc mới dính nhau."
+   ]
+  },
+  {
+   "type": "mount",
+   "name": "index",
+   "label": "Sections by part",
+   "attrs": {
+    "style": "--k-index-reserve: 270px; --k-index-reserve-narrow: 520px"
+   }
+  },
+  {
+   "type": "part",
+   "id": "part-problem",
+   "title": "The problem",
+   "desc": "Bảng xếp hạng tính điểm thế nào, và nó đếm trùng ở đâu.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "board",
+     "title": "What the leaderboard does",
+     "toc": "The leaderboard",
+     "blocks": [
+      "AI Phone Leaderboard là bảng xếp hạng mã mở trên Hugging Face[^leaderboard]. Người dùng chạy mô hình AI trên điện thoại rồi gửi lên hai số đo: tốc độ đọc đề và tốc độ viết câu trả lời, tính bằng [[token]] mỗi giây.",
+      "Thử với bốn máy và một mô hình AI. Số minh hoạ, cách tính theo mã của bảng.",
+      {
+       "type": "stepper",
+       "id": "board-steps",
+       "label": "From four measurements to a ranking",
+       "steps": [
+        {
+         "title": "1 · Measure",
+         "blocks": [
+          {
+           "type": "table",
+           "sheet": true,
+           "variants": [
+            "compact"
+           ],
+           "num": [
+            1,
+            2
+           ],
+           "head": [
+            "Phone",
+            "Write",
+            "Read"
+           ],
+           "rows": [
+            [
+             "A",
+             "30",
+             "300"
+            ],
+            [
+             "B",
+             "28",
+             "320"
+            ],
+            [
+             "C",
+             "20",
+             "200"
+            ],
+            [
+             "D",
+             "12",
+             "120"
+            ]
+           ]
+          },
+          "Máy có nhiều dòng cho cùng mô hình AI thì mã chỉ lấy **dòng đầu tiên**. Đo thêm không làm bảng chắc hơn."
+         ]
+        },
+        {
+         "title": "2 · Combine",
+         "blocks": [
+          "Co mỗi cột về thang 0–1, chậm nhất là 0, nhanh nhất là 1. Rồi cộng 60% viết với 40% đọc.",
+          {
+           "type": "table",
+           "sheet": true,
+           "variants": [
+            "compact"
+           ],
+           "num": [
+            1,
+            2,
+            3
+           ],
+           "head": [
+            "Phone",
+            "Write 0–1",
+            "Read 0–1",
+            "Combined"
+           ],
+           "rows": [
+            [
+             "A",
+             "1.000",
+             "0.900",
+             "**0.960**"
+            ],
+            [
+             "B",
+             "0.889",
+             "1.000",
+             "**0.933**"
+            ],
+            [
+             "C",
+             "0.444",
+             "0.400",
+             "**0.427**"
+            ],
+            [
+             "D",
+             "0.000",
+             "0.000",
+             "**0.000**"
+            ]
+           ]
+          }
+         ]
+        },
+        {
+         "title": "3 · Match",
+         "blocks": [
+          "Mọi cặp máy đấu một trận, điểm gộp cao hơn thì thắng. Sáu trận: A thắng 3, B thắng 2, C thắng 1, D thắng 0.",
+          "A hơn B có 0.027, C hơn D tới 0.427. Cả hai đều chỉ ghi là **một trận thắng**."
+         ]
+        },
+        {
+         "title": "4 · Rate",
+         "blocks": [
+          "Từ thắng thua, tính cho mỗi máy một điểm và một mức sai số. Sang mô hình AI khác thì cập nhật tiếp."
+         ]
+        },
+        {
+         "title": "5 · Rank",
+         "blocks": [
+          "Xếp theo điểm. Quanh mỗi điểm vẽ một thanh dài cộng trừ một lần sai số."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "scores",
+       "text": "How wins become scores",
+       "toc": "Elo, Glicko-2"
+      },
+      "Chỉ biết ai thắng ai, vẫn đoán được máy nào mạnh. Cho mỗi máy một điểm, sao cho chênh điểm càng lớn thì xác suất thắng càng gần 1: đó là điểm [[Elo]]. Hơn 400 điểm thì thắng khoảng 10 trên 11 trận.",
+      "Tìm một lượt bộ điểm khớp nhất với mọi trận là cách [[Bradley–Terry]][^bt].",
+      "Chỉ có điểm thì chưa đủ: máy đấu 3 trận không đáng tin bằng máy đấu 300 trận. [[Glicko-2]][^glicko] cho mỗi máy thêm một con số là [[RD]], tức sai số của điểm. Đấu càng nhiều, RD càng nhỏ. Bảng điện thoại dùng Glicko-2.",
+      {
+       "type": "details",
+       "summary": "The win probability, by hand",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Elo scale",
+         "tex": "P(i \\text{ thắng } j) = \\frac{1}{1 + 10^{-(R_i - R_j)/400}}",
+         "legend": [
+          [
+           "$R_i, R_j$",
+           "điểm của hai máy"
+          ]
+         ],
+         "say": "Đọc thành lời: chỉ hiệu điểm quyết định; cộng cho mọi máy cùng một số thì không đổi gì."
+        },
+        "Hơn 400 điểm: $1/(1 + 0.1) = 0.909$. Hơn 100 điểm: $0.640$. Bằng điểm: $0.5$."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "shown",
+       "text": "What the page shows, and what it does not",
+       "toc": "What it shows"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Có hiện:** điểm, và thanh dài ±1 RD, không ghi mức phần trăm. Theo nghĩa thường của RD, thanh ấy phải chứa điểm thật khoảng 68% số lần.",
+        "**Không hiện:** khoảng 95%. Mã có tính “cận dưới 95%”, nhưng không dùng để xếp hạng."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Why the author chose this, and more from the code",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Vì sao so thắng thua:** từng có người gửi số giả, một iPhone 11 Pro đọc 226,935 token mỗi giây. So thắng thua thì một số giả khó phá bảng hơn. Tác giả tự nhận cái giá là mất độ chênh[^choice], nhưng chưa thấy nhắc tới các trận dính nhau.",
+          "“Một máy” là một đời máy, không phải một chiếc. Android tính thêm hãng và dung lượng RAM.",
+          "Tài liệu của bảng viết rằng phải nhanh hơn ở cả hai tốc độ mới thắng. Mã thật dùng điểm gộp 60/40. Trang này theo mã, bản `ae89749a`.",
+          "Vì co về 0–1 theo máy nhanh nhất và chậm nhất, một máy thứ ba có thể làm đổi người thắng giữa hai máy cũ.",
+          "App PocketPal nay trỏ tới một địa chỉ khác cho bảng xếp hạng. Chưa mở được địa chỉ ấy, nên không biết nó còn dùng cách này không."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "shared",
+     "title": "The flaw: one measurement, many matches",
+     "toc": "The flaw",
+     "blocks": [
+      "Cho máy M gặp 11 máy khác trên cùng một mô hình AI. M chỉ có **một** số đo, và số ấy được dùng lại trong cả 11 trận.",
+      {
+       "type": "viz",
+       "id": "viz-matches",
+       "label": "Interactive · illustrative numbers",
+       "title": "Move one measurement, flip several matches",
+       "goal": "Thấy một số đo đổi thì nhiều trận đổi theo cùng một lúc.",
+       "texts": {
+        "label": "Máy M ở trên, 11 đối thủ ở dưới, xếp theo tốc độ. Đường nối là một trận đấu.",
+        "zero": "Đây là lần đo đầu: M đạt 25.0 token mỗi giây, thắng 6 và thua 5 trận.",
+        "none": "Số đo đã đổi nhưng chưa vượt qua máy nào, nên chưa trận nào đổi.",
+        "one": "Một trận đổi kết quả. Kéo thêm chút nữa để thấy nhiều trận đổi cùng lúc.",
+        "many": "Chỉ **một** số đo đổi, mà nhiều trận đổi theo. Bảng lại đếm chúng như những bằng chứng riêng."
+       },
+       "caption": [
+        "Kéo thanh trượt, hoặc bấm **Measure again** để đo lại máy M với nhiễu 10%, cỡ nhiễu của iPhone trong [dữ liệu thật](#real).",
+        "**Để ý:** không đối thủ nào được đo lại."
+       ],
+       "alt": "M đo được 25.0 thì thắng 6 trong 11 trận. Đo lại được 22.0 thì chỉ thắng 3 trận: ba trận đổi cùng lúc chỉ vì một số đo. Đo được 29.0 thì thắng 9 trận, cũng ba trận đổi cùng lúc."
+      },
+      "Hôm đo máy M đang nóng thì M thua thêm vài trận một lượt. Ta nói các trận ấy **dính nhau**.",
+      "Glicko-2 không biết điều đó. Cứ thêm một trận, nó lại giảm RD như vừa có bằng chứng mới. Lấy bảng mới tinh, RD của mọi máy là 350, rồi cho đấu đúng một mô hình AI:",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "4 machines",
+         "mỗi máy đấu 3 trận, RD còn khoảng **228**"
+        ],
+        [
+         "40 machines",
+         "mỗi máy đấu 39 trận, RD còn khoảng **81**"
+        ]
+       ]
+      },
+      "Cả hai trường hợp, **mỗi máy vẫn chỉ được đo một lần**. Thống kê gọi lỗi này là [[pseudoreplication|đếm lặp bằng chứng]].",
+      {
+       "type": "details",
+       "summary": "How strongly are two matches tied?",
+       "blocks": [
+        "Lấy các máy ngang sức. Kết quả một trận là 0 hoặc 1, phương sai $1/4$. Hai trận chung một máy có hiệp phương sai $1/12$. Chia ra, tương quan là $1/3$.",
+        "Mức $1/3$ nghe nhỏ. Nhưng mỗi máy có rất nhiều trận chung số đo với nó, nên cộng lại thành lớn."
+       ],
+       "deep": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-evidence",
+   "title": "The evidence",
+   "desc": "Hẹp bao nhiêu, khi nào lại rộng, dữ liệu thật nói gì.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "factor",
+     "title": "How much too narrow?",
+     "toc": "How much",
+     "blocks": [
+      "Lấy trường hợp dễ tính nhất: mọi máy mạnh y như nhau. Ta so hai con số:",
+      {
+       "type": "ul",
+       "items": [
+        "**Sai số báo ra:** tính khi coi mọi trận là độc lập.",
+        "**Sai số thật:** hiệu điểm của hai máy xê dịch bao nhiêu nếu đo lại từ đầu."
+       ]
+      },
+      {
+       "type": "ol",
+       "items": [
+        "**Số trận thắng chính là thứ hạng.** Trong 40 máy, máy nhanh thứ ba thắng đúng 37 trận.",
+        "**Bradley–Terry nghĩ gì.** Nó coi mỗi trận là một lần tung đồng xu riêng. Khi ấy hiệu số trận thắng của hai máy có phương sai $n/2$, với $n$ là số máy.",
+        "**Sự thật là gì.** Cả vòng chỉ là một lần xếp $n$ máy thành hàng theo thứ tự ngẫu nhiên. Hiệu hai hạng có phương sai $n(n+1)/6$, lớn hơn hẳn.",
+        "**Chia hai số cho nhau.** Phương sai thật lớn gấp $(n+1)/3$ lần. Lấy căn bậc hai thì ra tỉ số của hai sai số."
+       ]
+      },
+      {
+       "type": "formula",
+       "label": "Equal machines, one measurement each",
+       "tex": "\\frac{\\text{sai số thật}}{\\text{sai số báo ra}} = \\sqrt{\\frac{n+1}{3}}",
+       "legend": [
+        [
+         "$n$",
+         "số máy cùng đấu trên một mô hình AI"
+        ]
+       ],
+       "say": "Đọc thành lời: bảng càng đông máy ngang sức, sai số báo ra càng nhỏ hơn sai số thật."
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "num": [
+        1,
+        2,
+        3
+       ],
+       "head": [
+        "Machines",
+        "Theory",
+        "Simulated",
+        "“95%” holds"
+       ],
+       "rows": [
+        [
+         "10",
+         "1.91",
+         "1.92",
+         "69%"
+        ],
+        [
+         "20",
+         "2.65",
+         "2.66",
+         "54%"
+        ],
+        {
+         "hl": true,
+         "cells": [
+          "40",
+          "3.70",
+          "3.70",
+          "40%"
+         ]
+        },
+        [
+         "80",
+         "5.20",
+         "5.21",
+         "29%"
+        ]
+       ],
+       "caption": "Bradley–Terry, máy ngang sức, 20 mô hình AI. Cột cuối, từ mô phỏng: khoảng 95% của **hiệu hai máy** đúng bao nhiêu phần số lần."
+      },
+      {
+       "type": "details",
+       "summary": "The algebra behind steps 2 and 3",
+       "blocks": [
+        "**Bước 2.** Trận trực tiếp giữa hai máy góp 1. Mỗi máy trong $n-2$ máy còn lại góp $1/4 + 1/4$. Cộng lại: $1 + (n-2)/2 = n/2$.",
+        "**Bước 3.** Hạng là một cách xếp ngẫu nhiên của $1, \\dots, n$. Một hạng có phương sai $(n^2-1)/12$; hai hạng có hiệp phương sai $-(n+1)/12$. Vậy:",
+        {
+         "type": "math",
+         "tex": "\\frac{2(n^2-1)}{12} + \\frac{2(n+1)}{12} = \\frac{n(n+1)}{6}"
+        },
+        "**Thử với bốn máy.** Có 24 cách xếp hạng. Tính hết 24 cách thì phương sai là $20/6 \\approx 3.33$; coi các trận độc lập thì chỉ là $4/2 = 2$. Tỉ số $5/3$, căn bậc hai là 1.29. Với hai máy, tỉ số là 1: chỉ có một trận, không có gì để dính.",
+        "Bradley–Terry gần điểm ngang sức chỉ là phép đếm số trận thắng, nên tỉ số trên chuyển thẳng sang điểm."
+       ],
+       "deep": true
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Not a new theorem",
+       "blocks": [
+        "Cả hai phương sai đều có trong sách[^ranks]. Ở đây chỉ chia chúng cho nhau, và paper phải nói thẳng như vậy."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "wide",
+       "text": "Not always too narrow",
+       "toc": "When it is too wide"
+      },
+      "Máy thật không ngang sức. Hai máy cách nhau xa thì một số đo xê dịch cũng không làm trận nào đổi. Lúc ấy khoảng báo ra lại **rộng** hơn mức cần.",
+      {
+       "type": "viz",
+       "id": "viz-width",
+       "label": "Interactive · simulated data",
+       "title": "Too narrow here, too wide there",
+       "goal": "Thấy khoảng tin cậy hẹp quá khi máy chen nhau, và rộng quá khi máy cách xa.",
+       "texts": {
+        "label": "Hệ số giữa sai số thật và sai số báo ra, theo độ chênh giữa các máy. Trên vạch 1 là hẹp quá, dưới vạch 1 là rộng quá.",
+        "bothNarrow": "Cả hai cách đều **hẹp quá**: các máy đứng gần nhau tới mức nhiễu đo có thể đổi thứ tự.",
+        "mixed": "Hai cách rẽ hướng: Bradley–Terry còn **hẹp quá**, Glicko-2 của bảng đã **rộng quá**.",
+        "bothWide": "Cả hai cách đều **rộng quá**: máy cách xa, trận nào cũng gần như biết trước.",
+        "near": "Glicko-2 của bảng tình cờ gần đúng ở đây, vì hai cái sai bù nhau. Bradley–Terry thì vẫn **hẹp quá**.",
+        "error": "Không tải được số liệu của hình. Đọc các số chính ở phần Text version."
+       },
+       "caption": [
+        "0× là mọi máy ngang nhau; 5× là tốc độ các máy tản ra gấp 5 lần nhiễu của một lần đo. Dải dưới cùng vẽ các máy trên trục tốc độ. Số là trung vị mọi cặp, mô phỏng 20 mô hình AI, nên lệch công thức vài phần trăm.",
+        "**Để ý:** cùng độ chênh, bảng 80 máy hẹp hơn bảng 10 máy, vì máy đứng sát nhau hơn."
+       ],
+       "alt": "Hệ số, Bradley–Terry rồi Glicko-2 của bảng. 40 máy: độ chênh 0 là 3.79 và 2.86; độ chênh 3 là 2.11 và 1.32; độ chênh 5 là 1.66 và 0.87; độ chênh 10 là 1.18 và 0.44. 10 máy, độ chênh 5: 0.72 và 0.43, cả hai đều rộng quá."
+      },
+      "Vậy đừng nhân mọi cặp với 3.7. Điều quyết định là có bao nhiêu máy đứng sát nhau.",
+      {
+       "type": "details",
+       "summary": "A rule of thumb for unequal machines",
+       "blocks": [
+        "Gọi $k$ là số máy nằm gọn trong một độ nhiễu. Với Bradley–Terry và hai máy đứng kề nhau, khi có nhiều mô hình AI, hệ số xấp xỉ $\\sqrt{1.25k + 0.5}$, và không vượt quá $\\sqrt{(n+1)/3}$.",
+        "Số 1.25 dẫn ra được từ toán. Số 0.5 chỉ là khớp với kết quả tính số, chưa chứng minh. Công thức đúng trong khoảng 4% khi máy tản ra từ 2 lần nhiễu và $k$ từ 0.6 trở lên."
+       ],
+       "deep": true
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "coverage",
+     "title": "Does the 95% interval hold 95%?",
+     "toc": "Coverage",
+     "blocks": [
+      "Khoảng 95% hứa rằng: làm lại nhiều lần, 95% số lần nó chứa giá trị thật. Tỉ lệ đúng trên thực tế gọi là [[coverage|độ phủ]].",
+      "Chỉ máy giả lập mới cho biết giá trị thật. Nên thí nghiệm chạy **đúng cách tính của bảng** trên máy giả lập ngang sức, 20 mô hình AI.",
+      {
+       "type": "chart",
+       "chart": "bar",
+       "title": "How often the 95% interval is right",
+       "unit": "%",
+       "colors": "c2 viz-3",
+       "ref": "95: Promised",
+       "xLabel": "Machines",
+       "columns": [
+        "Machines",
+        "Matches share data",
+        "Independent matches"
+       ],
+       "rows": [
+        [
+         "10",
+         "80.2",
+         "98.9"
+        ],
+        [
+         "20",
+         "66.9",
+         "99.2"
+        ],
+        [
+         "40",
+         "51.0",
+         "99.3"
+        ],
+        [
+         "80",
+         "25.9",
+         "99.2"
+        ]
+       ],
+       "caption": "Mô phỏng, khoảng 95% của **hiệu hai máy**. Trang gốc chỉ vẽ ±1 RD; thí nghiệm dựng khoảng này từ RD của hai máy. 5,000 lần lặp, riêng 80 máy là 3,000."
+      },
+      "Chuỗi thứ hai là phép đối chứng: vẫn mã ấy, nhưng mỗi trận có hai số đo riêng. Khoảng ấy đúng 99% số lần. Vậy lỗi chính không nằm ở Glicko-2, mà ở chỗ đưa cho nó **những trận dính nhau**.",
+      "Thanh ±1 RD trên trang nói về **một máy**, và đáng lẽ đúng khoảng 68% số lần. Với 10, 20, 40, 80 máy, nó chỉ đúng **49%, 38%, 27%, 13%**.",
+      {
+       "type": "details",
+       "summary": "Why the board does better than the formula, until 80 machines",
+       "blocks": [
+        "Với 40 máy, công thức cho 3.70 lần, còn mã của bảng chỉ hẹp 2.85 lần. Glicko-2 vốn dành cho người chơi có phong độ thay đổi, nên sau mỗi kỳ nó luôn cộng thêm một chút sai số, theo một mức gọi là [[volatility|độ dao động]]. Bỏ khoản cộng ấy thì hệ số về 3.67, gần đúng công thức.",
+        "Cũng vì khoản ấy mà trận độc lập đúng 99% chứ không phải 95%. Bỏ đi thì đúng 96%.",
+        "Với 80 máy ngang sức thì khoản cộng mất kiểm soát: độ dao động tăng từ 0.06 lên 0.29, điểm văng rất xa. Vì vậy ô 80 máy tệ hơn cả công thức.",
+        "**Một lỗi trong thư viện.** Thư viện `glicko2` 2.1.0 mà bảng dùng viết khác công thức Glicko-2 ở bước tính độ dao động: dùng điểm ở chỗ đáng lẽ là RD. Sửa lại thì 40 máy đúng 43% thay vì 51%, nên kết luận không đổi hướng. Với 80 máy, sửa xong điểm còn văng xa hơn."
+       ],
+       "deep": true
+      },
+      {
+       "type": "details",
+       "summary": "What counts as the true score?",
+       "blocks": [
+        "Với máy ngang sức thì rõ: hiệu thật bằng 0. Với máy chênh nhau thì có hai cách hiểu.",
+        {
+         "type": "ul",
+         "items": [
+          "**Cách dễ:** lấy trung bình của chính cách tính ấy qua rất nhiều lần lặp.",
+          "**Cách khó:** lấy điểm Bradley–Terry khớp với xác suất thắng thật."
+         ]
+        },
+        "Glicko-2 chạy 20 mô hình AI thì điểm chưa kịp rời xa mốc 1500, nên theo cách khó, độ phủ thấp hơn nhiều. Các số dùng cho máy chênh nhau ở trang này lấy cách dễ, trừ chỗ ghi khác."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "real",
+     "title": "On real measurements: overconfident, but rarely upside down",
+     "toc": "Real data",
+     "blocks": [
+      "Số liệu gốc của bảng điện thoại không tải được. Thay vào đó là bộ đo công khai của WhisperKit[^wk], phần mềm nhận giọng nói chạy trên máy Apple: 4,991 phiên đo, 40 máy (16 iPhone, 11 iPad, 13 Mac), 22 mô hình AI.",
+      "Ở đây không biết máy nào nhanh hơn thật. Nên tính bảng trên hai phần số đo rồi so. Mức lệch cho phép tính từ sai số của cả hai phần; khoảng tin cậy đúng thì chỉ khoảng 5% số cặp **lệch quá mức** ấy. Có hai kiểu chia:",
+      {
+       "type": "ul",
+       "items": [
+        "**Đổi mô hình AI:** mỗi phần giữ một nửa, để nói về mô hình AI nói chung.",
+        "**Chỉ đo lại:** cùng bộ mô hình AI, hai đợt đo, để nói về đúng các mô hình ấy."
+       ]
+      },
+      "Cách sửa trong bảng là **bốc lại theo mô hình AI**: rút ngẫu nhiên lại cả từng mô hình nhiều lần, xem kết quả xê dịch bao nhiêu.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Method",
+        "Misses, other models",
+        "Misses, re-measured",
+        "Wrong side, close pairs"
+       ],
+       "rows": [
+        {
+         "hl": true,
+         "cells": [
+          "**Glicko-2** của bảng",
+          "**16–28%**",
+          "**6–13%**",
+          "9–12%"
+         ]
+        },
+        [
+         "**Bradley–Terry**, coi trận độc lập",
+         "**24–57%**",
+         "**13–28%**",
+         "11–14%"
+        ],
+        [
+         "**Bradley–Terry**, bốc lại theo mô hình AI",
+         "**4–6%**",
+         "**1–5%**",
+         "3–5%"
+        ],
+        [
+         "**So thẳng tốc độ** bằng log tỉ số",
+         "**3–4%**",
+         "**1–2%**",
+         "3–5%"
+        ]
+       ],
+       "caption": "Dữ liệu thật: hai tập âm thanh, mỗi tập tính cho mọi máy và cho riêng iPhone, iPad. “Misses”: phần trăm số cặp lệch quá mức, đáng lẽ khoảng 5%. “Wrong side”: trong mọi cặp chênh dưới 10%, phần trăm bị kết luận ngược chiều nửa kia; nửa kia chấm bằng log tốc độ."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Bất lợi cho đề tài:** chỉ đo lại thì chính mã của bảng lệch 6–13%, không xa mức 5%.",
+        "**Thứ hạng thì phần lớn ổn định.** Trong các cặp bị kết luận là khác, chỉ 2–7% bị nửa kia cho chiều ngược lại.",
+        "**Ở các cặp sát nhau,** Elo kết luận ngược chiều 9–14% số cặp, so thẳng tốc độ 3–5%. Elo đã sửa sai số cũng xuống 3–5%, vì nó chịu nói “chưa biết” nhiều hơn."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Resampling by model, and how many pairs survive",
+       "blocks": [
+        "[[Bootstrap]] là bốc lại dữ liệu nhiều lần để xem kết quả xê dịch bao nhiêu. Ở đây phải bốc **cả một mô hình AI**, vì mọi trận trong một mô hình AI dính nhau. Bốc từng trận thì lặp lại đúng lỗi cũ.",
+        "Nửa kia chấm bằng chính cách đang xét thay vì log tốc độ thì Elo vẫn kết luận ngược chiều ở 8–12% cặp sát nhau.",
+        "Bốc lại theo mô hình AI với Glicko-2, số cặp máy tách được giảm nhưng không sụp: từ 457 xuống 413 trong 528 cặp ở tập âm thanh thứ nhất, từ 495 xuống 469 trong 561 cặp ở tập thứ hai."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "How noisy is one measurement?",
+       "blocks": [
+        "Chỉ hai đời iPhone được đo lặp trong cùng đợt, mỗi đời 28 cặp: một đời lệch 5.6%, đời kia 14.4%, gộp lại 10.9%. Hai đời thì chưa đủ để tính khoảng tin cậy. Nếu bỏ qua các lần lệch rất to thì cỡ 5.5%.",
+        "Còn một nguồn khác lớn hơn: máy này hợp mô hình AI này, máy kia hợp mô hình AI khác. Phần ấy cỡ 23–24% trên iPhone và iPad. Đo lại bao nhiêu lần cũng không mất."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "speed",
+     "title": "Elo, or just compare speeds?",
+     "toc": "Elo or speed?",
+     "blocks": [
+      "**Đã có tốc độ thì so thẳng tốc độ.** Đổi ra thắng thua là vứt đi thông tin “hơn bao nhiêu”.",
+      "Với mỗi mô hình AI, lấy tốc độ máy A chia cho tốc độ máy B, lấy log, rồi tính trung bình. Nhờ log, “nhanh gấp đôi” và “chậm một nửa” bù nhau vừa đúng.",
+      "Điểm yếu: một lần đo hỏng kéo lệch cả trung bình. Khi đó dùng log cùng phép thử [[Wilcoxon]], tức xếp hạng các mức chênh thay vì cộng thẳng.",
+      {
+       "type": "viz",
+       "id": "viz-repeats",
+       "label": "Interactive · simulated data",
+       "title": "How many times must you measure?",
+       "goal": "Thấy cần đo bao nhiêu lần để tách hai máy, và khi nào Elo có lợi.",
+       "texts": {
+        "label": "Số lần đo mỗi máy cần có của ba cách so sánh, thanh càng ngắn càng tốt.",
+        "normal": "Nhiễu nhỏ và đều, cỡ 5.5%. So thẳng tốc độ cần ít lần nhất; Elo phải đo thêm.",
+        "wk_iphone": "Mức nhiễu lấy từ các cặp lần đo iPhone của WhisperKit. Ba cách gần bằng nhau, khác biệt nằm trong sai số của mô phỏng.",
+        "slow5pct": "5% số lần đo tụt còn 60% tốc độ, như khi máy bị nóng. Lúc này Elo đã sửa sai số **thắng** trung bình log. Nhưng log cùng Wilcoxon vẫn cần ít nhất.",
+        "tiny": "Chênh 20% thì dễ tách: khoảng chục lần đo là đủ, cách nào cũng gần như nhau.",
+        "error": "Không tải được số liệu của hình. Đọc các số chính ở phần Text version."
+       },
+       "caption": [
+        "Số lần đo **mỗi máy** để phát hiện mức chênh ấy trong 80% trường hợp, trên **một mô hình AI**, các lần đo độc lập. Sai số mô phỏng khoảng ±10%.",
+        "**Để ý:** “Elo, corrected” là Elo với sai số đã sửa, mượn thêm số đo của 28 máy khác, mỗi máy cũng đo bằng ấy lần. Nhiễu đều mà chỉ có hai máy thì Elo cần nhiều hơn so thẳng khoảng 60–80%."
+       ],
+       "alt": "Số lần đo, theo thứ tự: trung bình log, log với Wilcoxon, Elo đã sửa sai số. Nhiễu iPhone thật: chênh 10% cần 24, 24, 25; chênh 5% cần 80, 76, 87. Nhiễu đều 5.5%, chênh 5%: 23, 24, 28. Có 5% lần đo bị tụt tốc độ, chênh 5%: 110, 39, 72."
+      },
+      "Hai iPhone chênh **10%** cần đo **8 tới 40 lần** mỗi máy, vào những ngày khác nhau; chênh **5%** thì **24 tới 150 lần**. Hai đầu là đời máy êm và đời máy rung; gộp lại thì ra 24 và 80 lần như trong hình. Mới có hai đời được đo lặp, nên số này rất thô.",
+      "**Đo lại chỉ giúp cho đúng mô hình AI ấy.** Muốn nói về mô hình AI nói chung thì phải thêm mô hình AI: chênh 20% cần khoảng 40 mô hình AI, chênh 10% cần khoảng 150.",
+      "Chỉ khi không có số đo, chỉ biết ai thắng ai, mới cần **Elo** hoặc Bradley–Terry, với sai số bốc lại theo mô hình AI."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "wainer",
+     "title": "Beyond phones: comparing algorithms",
+     "toc": "Beyond phones",
+     "blocks": [
+      "Thay “máy” bằng “thuật toán”, “mô hình AI” bằng “bộ dữ liệu”, ta được một việc rất quen trong học máy, và là phần chính của đề tài.",
+      "Paper của Wainer, đăng ở JMLR năm 2023[^bbt], dùng Bradley–Terry cho việc ấy, và coi số trận thắng của từng cặp là độc lập với cặp khác. **Giả định độc lập ấy không giữ**: các cặp dùng chung kết quả trên cùng một bộ dữ liệu.",
+      {
+       "type": "ul",
+       "items": [
+        "**Trên dữ liệu giả lập**, với đúng cách tính của tác giả: 10 thuật toán ngang sức, 20 bộ dữ liệu, khoảng 95% của hiệu hai thuật toán chỉ đúng 71%. Trận độc lập thật thì đúng 97%.",
+        "**Thêm thuật toán không liên quan** vào bảng, từ 2 lên 30: sai số báo ra cho cùng một cặp giảm 3.9 lần, còn sai số thật chỉ giảm 1.25 lần."
+       ]
+      },
+      "**Trên chính bộ kết quả của paper ấy**, 16 thuật toán và 132 bộ dữ liệu, chia bộ dữ liệu thành hai phần rời nhau rồi so:",
+      {
+       "type": "chart",
+       "chart": "line",
+       "title": "Misses grow with the number of algorithms",
+       "unit": "%",
+       "colors": "c2 viz-3",
+       "ref": "5: Expected",
+       "xLabel": "Algorithms compared",
+       "yLabel": "Pairs that miss",
+       "columns": [
+        "Algorithms",
+        "Published method",
+        "Resampling datasets"
+       ],
+       "rows": [
+        [
+         3,
+         "4",
+         "5"
+        ],
+        [
+         5,
+         "10",
+         "5"
+        ],
+        [
+         10,
+         "26",
+         "6"
+        ],
+        [
+         16,
+         "35",
+         "6"
+        ]
+       ],
+       "caption": "Dữ liệu thật của paper, học trên 50 bộ, kiểm trên 82 bộ còn lại, 100 cách chia. Tính hoà theo mặc định của gói."
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Fair reading",
+       "blocks": [
+        "Paper ấy đã **tự cảnh báo** rằng cách tính hơi quá tự tin, và càng thêm thuật toán càng chắc chắn. Chưa thấy paper nêu nguyên nhân là các trận chung bộ dữ liệu.",
+        "Paper đưa hai cách dùng: kết luận khi ít nhất 95% khả năng nghiêng về một bên, hoặc khi xác suất thắng trung bình trên 0.70. Cách đầu vẫn dựa vào chính độ chắc chắn ấy: 10 thuật toán ngang sức mà nó gọi **37%** số cặp là khác nhau, đáng lẽ khoảng 10%.",
+        "Trên dữ liệu thật thì kết luận sai chiều chỉ **3–4%**, vì các thuật toán khác nhau thật; tính lại sai số thì **9 trong 120** cặp đổi kết luận."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "others",
+       "text": "Who else does this?",
+       "toc": "Other users"
+      },
+      "**Cũng coi trận độc lập:** một paper năm 2025 chấm bộ phân loại bằng Glicko-2, gần y hệt bảng điện thoại[^classifiers]; một paper năm 2026 về hệ gợi ý dùng lại cách tính của Wainer, nhưng chỉ xếp hạng theo điểm[^recsys].",
+      "**Đã làm đúng:** TabArena[^tabarena] và CalArena[^calarena] tính sai số của Elo bằng cách bốc lại cả bộ dữ liệu. Chỗ nào ít bộ dữ liệu thì CalArena bốc theo thí nghiệm."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-paper",
+   "title": "The paper",
+   "desc": "Người khác đã làm gì, phản biện hỏi gì, khi nào dừng, làm gì tiếp.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "prior-work",
+     "title": "What others did, and what is still open",
+     "toc": "Prior work",
+     "blocks": [
+      "Từng mảnh đã có người làm. Chưa tìm thấy ai kiểm các công cụ đang dùng.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Work",
+        "What it showed",
+        "What is left"
+       ],
+       "rows": [
+        [
+         "**Kiểm định dựa trên hạng trung bình**, 2015[^ranks]",
+         "Có đúng công thức phương sai của hiệu hạng",
+         "Không so với sai số của Elo"
+        ],
+        [
+         "**Tổng quan so sánh cặp**, 2012[^cattelan]",
+         "Trận chung một đối tượng thì phụ thuộc nhau; nêu cách sửa",
+         "Không nói hẹp mấy lần"
+        ],
+        [
+         "**RankJudge**, 2026[^rankjudge]",
+         "Gom các trận chung một cặp hội thoại khi tính sai số",
+         "Không đo cách cũ hẹp bao nhiêu"
+        ],
+        [
+         "**Cách tính của Wainer**, 2023[^bbt]",
+         "Tự thấy khoảng quá tự tin",
+         "Chưa thấy nêu nguyên nhân"
+        ]
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Two more related papers",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Tách thứ hạng thành cặp**, 2016[^breaking]: coi các cặp là độc lập thì điểm ước lượng có thể sai. Paper nói về điểm, không nói về khoảng tin cậy.",
+          "**Sai số cho dữ liệu theo cặp**, 2013[^dyadic]: hai cặp chung một thành viên thì sai số dính nhau, và có công thức sửa. Nó đến từ khoa học chính trị, chưa áp vào bảng xếp hạng."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "claims",
+       "text": "What the paper may and may not say",
+       "toc": "Claims"
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Safe to say"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "“Giả định độc lập không giữ, và chúng tôi đo hậu quả trên các công cụ đang dùng.”",
+            "“Chúng tôi **chưa tìm thấy** paper nào ghi ra mức hẹp này.” Đã tìm trên arXiv, OpenAlex và web."
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Do not say"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "“Chúng tôi chứng minh một định lý mới.” Đó là hệ quả của kết quả cũ.",
+            "“Khoảng luôn hẹp quá.” Có cả vùng rộng quá.",
+            "“Paper của Wainer sai.” Chỉ một giả định không giữ."
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · “Chưa tìm thấy nghĩa là chưa ai làm”",
+       "blocks": [
+        "Hai nguồn chưa đọc được toàn văn: sách {en|The Method of Paired Comparisons} của David, và một paper năm 1991[^critchlow]. Phải đọc trước khi viết câu ấy vào paper."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "objections",
+     "title": "What reviewers will ask",
+     "toc": "Objections",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Question",
+        "Answer"
+       ],
+       "rows": [
+        [
+         "**Đã có tốc độ thật, cần gì Elo?**",
+         "Đúng, và paper khuyên như vậy. Nhưng nhiều nơi vẫn đổi số đo thành trận, nên cần biết sai bao nhiêu."
+        ],
+        [
+         "**Các trận dính nhau thì ai cũng biết. Mới ở đâu?**",
+         "Nguyên lý thì cũ. Phần mới là số đo trên công cụ đang chạy, và vùng hẹp, vùng rộng."
+        ],
+        [
+         "**Đo lại thì bảng điện thoại lệch có 6–13%, vậy có quan trọng không?**",
+         "Riêng bảng ấy thì ít. Vì vậy trung tâm phải là cách so sánh thuật toán, nơi mức lệch lên tới 35%."
+        ]
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "limits",
+       "text": "Real limits",
+       "toc": "Limits"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Không có số liệu gốc của bảng điện thoại.** Phải mượn WhisperKit: nhận giọng nói, không phải chat.",
+        "**Nhiễu iPhone dựa trên rất ít số đo.** Chỉ 56 cặp, từ 2 đời máy.",
+        "**Chưa có phép đo liên tiếp.** Máy nóng dần thì các lần đo liền nhau cũng dính nhau, và số lần đo cần có sẽ lớn hơn."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Two smaller limits",
+       "blocks": [
+        "Mô phỏng chỉ dùng một tốc độ, còn bảng thật gộp hai, nên con số có thể khác.",
+        "Nhiều mô hình AI là bản nén của cùng một bản gốc, nên 22 mô hình AI không hẳn độc lập. Sai số đã sửa vì vậy vẫn có thể hơi hẹp."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "stop",
+     "title": "When to drop the topic",
+     "toc": "Stop rule",
+     "blocks": [
+      "**Tiêu chí lúc đầu:** giả lập với độ chênh thật giữa các máy, khoảng 95% vẫn đúng trên 90% số lần thì bỏ. Khoảng ấy đúng **59–84%**, không chạm ngưỡng.",
+      "**Nhưng có một tình huống chạm ngưỡng.** Nếu chỉ quan tâm đúng 22 mô hình AI ấy, **và** nhiễu đo chỉ bằng một nửa mức ước lượng, tức 6–9%, thì khoảng đúng **94–96%**.",
+      "Đổi cách hiểu “điểm thật” thì độ phủ lại chỉ còn 46–64%. Một tiêu chí dễ đổi kết quả như vậy là tiêu chí yếu.",
+      {
+       "type": "h3",
+       "id": "stop-new",
+       "text": "A better rule",
+       "toc": "A better rule"
+      },
+      "Dùng phép chia đôi ở [phần dữ liệu thật](#real). Ngưỡng 10% do trang này đặt **sau khi đã thấy số liệu**, nên chỉ có giá trị trên bộ số đo mới.",
+      {
+       "type": "ol",
+       "items": [
+        "**Phần điện thoại:** cùng bộ mô hình AI, đo ở hai đợt, chạy chính mã Glicko-2. Dưới 10% số cặp lệch quá mức thì chỉ giữ làm ví dụ mở đầu. Trên WhisperKit con số ấy là **6–13%**, tức sát ngưỡng: có thể trượt.",
+        "**Phần thuật toán, trung tâm của paper:** chạy cách tính của Wainer trên một bộ kết quả khác, từ 10 thuật toán trở lên. Dưới 10% thì **bỏ đề tài**. Trên bộ của chính paper là 26–35%.",
+        "**Lời tuyên bố:** nếu ở các cặp sát nhau, cách coi trận độc lập không kết luận ngược nhiều hơn cách đã sửa, thì chỉ được nói về độ rộng của khoảng."
+       ]
+      },
+      "**Chưa tìm thấy** bộ số đo điện thoại thứ hai đủ dùng: cần khoảng 8 mô hình AI trở lên trên mỗi máy, đo ở hai đợt. Bộ thuật toán thì có ứng viên: TabArena[^tabarena] công bố sẵn kết quả trên 51 bộ dữ liệu."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "paper",
+     "title": "Turning it into a paper",
+     "toc": "The paper",
+     "blocks": [
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Research question",
+       "blocks": [
+        "Khi đổi kết quả đo thành trận đấu, khoảng tin cậy sai bao nhiêu, theo chiều nào, và sửa thế nào cho đơn giản?"
+       ]
+      },
+      "**Trung tâm là cách so sánh thuật toán của Wainer.** Ở đó có dữ liệu gốc và mức lệch lớn. Bảng điện thoại chỉ là ví dụ mở đầu, vì không có số liệu gốc và đo lại thì lệch ít.",
+      {
+       "type": "h3",
+       "id": "missing",
+       "text": "Experiments still missing",
+       "toc": "Missing experiments"
+      },
+      {
+       "type": "ol",
+       "items": [
+        "**Cách tính của Wainer trên một bộ kết quả khác.** Trang này mới chạy trên bộ của chính paper ấy.",
+        "**Glicko-2 chấm bộ phân loại**[^classifiers]. Chưa chạy.",
+        "**Đo trên iPhone thật.** Đo 30 lần liền, ghi mức nóng (`thermalState`), rồi đo lại vào mười ngày khác nhau. Câu hỏi: 30 lần đo liền đáng giá mấy lần đo độc lập?"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "plan",
+       "text": "A five-week plan",
+       "toc": "Plan"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Week",
+        "Work",
+        "Go on when"
+       ],
+       "rows": [
+        [
+         "**1**",
+         "Đọc hai nguồn cổ điển. Chốt tiêu chí dừng. Tải bộ kết quả thuật toán thứ hai, xin bản xuất của bảng điện thoại",
+         "Có bộ thuật toán thứ hai. Không có bộ điện thoại thì phần ấy chỉ là ví dụ"
+        ],
+        [
+         "**2**",
+         "Chạy cách tính của Wainer trên bộ ấy. Bắt đầu đo iPhone, mỗi ngày một lần",
+         "Lệch từ 10% số cặp trở lên; dưới mức ấy thì bỏ đề tài"
+        ],
+        [
+         "**3**",
+         "Chạy Glicko-2 chấm bộ phân loại. Đo iPhone cho đủ mười ngày, thêm buổi đo 30 lần liền",
+         "Biết các lần đo liền nhau dính tới đâu"
+        ],
+        [
+         "**4**",
+         "Viết hàm tính sai số đúng cho người khác dùng, và bản nháp",
+         "Người khác chạy lại ra cùng số"
+        ],
+        [
+         "**5**",
+         "Gửi bản nháp cho tác giả các công cụ được kiểm, sửa, nộp",
+         "Không còn câu nào nói quá bằng chứng"
+        ]
+       ],
+       "caption": "Ước lượng, làm bán thời gian, có laptop và một iPhone."
+      },
+      {
+       "type": "h3",
+       "id": "venues",
+       "text": "Where to submit",
+       "toc": "Venues"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Venue",
+        "Why it fits"
+       ],
+       "rows": [
+        [
+         "**TMLR**, tạp chí học máy[^tmlr]",
+         "Không bắt buộc phải mới, nên hợp nhất với một paper kiểm lại"
+        ],
+        [
+         "**NeurIPS, nhánh Evaluations & Datasets**[^neurips]",
+         "Nhận paper phân tích, phê bình cách đánh giá. Năm 2026 nhận 970 trên 3,757 paper, tức 25.8%; hạn nộp là đầu tháng 5"
+        ],
+        [
+         "**JMLR**, tạp chí đăng paper của Wainer[^bbt]",
+         "Đúng người đọc. Chưa rõ có nhận paper bàn lại paper cũ không"
+        ]
+       ],
+       "caption": "Hai nơi đầu đọc qua kết quả tìm kiếm, chưa mở được trang gốc. Chưa thấy hạn nộp 2027. Chỉ có phần điện thoại thì chưa đủ nặng để nộp."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-decision",
+   "title": "The decision",
+   "desc": "Có nên chọn không, và tự kiểm lại.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "verdict",
+     "title": "Should you pick it?",
+     "toc": "Verdict",
+     "blocks": [
+      "**Nên, với một điều kiện: lấy cách so sánh thuật toán làm trung tâm, bảng điện thoại chỉ là ví dụ mở đầu.** Chỉ làm bảng điện thoại, hoặc cần một công thức mới, thì không nên.",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Strong points"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Lỗi rõ, kể được trong một phút, mã công khai.",
+            "Chạm tới công cụ đang được dùng, không chỉ một bảng điện thoại.",
+            "Có đối chứng sạch: cùng mã, trận độc lập thì đúng 99%."
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Weak points"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Nguyên lý cũ, công thức cũ.",
+            "Hậu quả khiêm tốn: thứ hạng ít đảo, và đo lại thì bảng điện thoại chỉ lệch 6–13%.",
+            "Dễ bị hỏi: đã khuyên đừng dùng Elo, sao còn viết về Elo?"
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "instead",
+       "text": "Two topics to consider instead",
+       "toc": "Alternatives"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Cùng ý đếm lặp, có dữ liệu cuộc thi thật:** [ST-08](paper-topics.html#ST-08) tính lại khoảng tin cậy của ba loại cuộc thi theo số mẫu thật sự độc lập, xem đội đầu có còn hơn hẳn không.",
+        "**Muốn iOS là chính:** [NEW-06](paper-topics.html#NEW-06) đo xem cùng một mô hình giọng nói, đổi iPhone hay đổi iOS thì chữ ra khác bao nhiêu."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Tell it in one minute",
+       "blocks": [
+        {
+         "type": "ol",
+         "items": [
+          "Một bảng xếp hạng điện thoại đổi tốc độ thành trận đấu: 40 máy, mỗi máy một số đo, thành 780 trận dính nhau mà coi như độc lập.",
+          "Với 40 máy giả lập ngang sức, dựng khoảng 95% từ sai số bảng báo ra thì chỉ đúng 51% số lần.",
+          "Nhưng máy cách nhau xa thì khoảng rộng quá, và đo lại thật thì bảng chỉ lệch ở 6–13% số cặp.",
+          "Một cách so sánh thuật toán đã đăng ở JMLR dùng cùng giả định ấy, và lệch nặng hơn: 16 thuật toán thì 35% số cặp.",
+          "Paper lấy cách ấy làm trung tâm, và khuyên: có số đo thì so thẳng, còn dùng Elo thì bốc lại theo mô hình AI."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "quiz",
+     "title": "Self-check",
+     "toc": "Self-check",
+     "blocks": [
+      {
+       "type": "quiz",
+       "q": "1. 40 máy, mỗi máy đo một lần trên một mô hình AI, cho 780 trận. Có bao nhiêu số đo độc lập?",
+       "options": [
+        "780",
+        "40",
+        "39",
+        "1"
+       ],
+       "correct": 1,
+       "explain": "Mỗi máy một số đo nên có 40. 780 là số cặp ghép từ 40 số ấy, không phải bằng chứng mới. 39 là số trận của mỗi máy."
+      },
+      {
+       "type": "quiz",
+       "q": "2. Khi trận độc lập thật, mã của bảng đúng 99%. Điều đó cho biết gì?",
+       "options": [
+        "Glicko-2 luôn dùng tốt cho mọi bảng",
+        "Lỗi chính nằm ở các trận dính nhau",
+        "Máy giả lập không đáng tin",
+        "Bảng nên có nhiều máy hơn"
+       ],
+       "correct": 1,
+       "explain": "Đó là phép đối chứng: cùng mã, chỉ đổi chuyện trận có chung số đo hay không. Thêm máy ngang sức còn làm tệ hơn."
+      },
+      {
+       "type": "quiz",
+       "q": "3. Bạn có tốc độ của hai iPhone, thỉnh thoảng có lần đo hỏng. Nên dùng gì?",
+       "options": [
+        "Elo, coi mỗi trận là một bằng chứng",
+        "Glicko-2 với thật nhiều máy khác",
+        "Log tỉ số cùng Wilcoxon",
+        "Chỉ lấy lần đo đầu tiên"
+       ],
+       "correct": 2,
+       "explain": "Có số đo thì so thẳng; Wilcoxon chịu được lần đo hỏng. Elo bỏ mất độ chênh; chỉ lấy lần đầu thì bỏ phí các lần sau."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "sources",
+     "title": "Sources",
+     "toc": "Sources",
+     "blocks": [
+      {
+       "type": "details",
+       "summary": "How the numbers on this page were made",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Mô phỏng bảng:** bản viết lại bằng C cho cùng điểm với mã gốc, lệch lớn nhất 0.000005 điểm trên 8 cấu hình.",
+          "**Dữ liệu thật:** 4,991 phiên đo WhisperKit đã tải. Kho dữ liệu nay đã nhiều file hơn, nên khi viết paper phải khoá phiên bản. Hai tập âm thanh được tính riêng, vì tốc độ của chúng lệch nhau hơn 2 lần.",
+          "**Phép đo lại:** chỉ dùng máy có từ 8 mô hình AI đo ở hai đợt trở lên, và đã trừ phần nhanh chậm chung của mỗi đợt.",
+          "**Cách tính của Wainer:** dùng nguyên file mã của tác giả, chạy một chuỗi thay vì bốn. Paper gốc báo khoảng 89%; trang này báo mức 95% để so với các phần khác.",
+          "**Số trong hình:** [file số liệu](data/phone-elo-ranking-results.json)."
+         ]
+        }
+       ]
+      },
+      "Nguồn ghi “đọc qua tóm tắt” thì cần đọc toàn văn trước khi trích vào paper.",
+      {
+       "type": "refs",
+       "items": [
+        [
+         "leaderboard",
+         "{en|[AI Phone Leaderboard](https://huggingface.co/spaces/a-ghorbani/ai-phone-leaderboard)}. Mã nguồn, bản `ae89749a`, giấy phép MIT."
+        ],
+        [
+         "choice",
+         "{en|[Thảo luận số 1 của AI Phone Leaderboard](https://huggingface.co/spaces/a-ghorbani/ai-phone-leaderboard/discussions/1)} (2025). Tác giả giải thích vì sao so thắng thua."
+        ],
+        [
+         "bt",
+         "{en|[Rank Analysis of Incomplete Block Designs: I. The Method of Paired Comparisons](https://doi.org/10.2307/2334029)} (1952). {en|Biometrika}. Chỉ dẫn tên, chưa đọc."
+        ],
+        [
+         "glicko",
+         "{en|[Parameter Estimation in Large Dynamic Paired Comparison Experiments](https://doi.org/10.1111/1467-9876.00159)} (1999). {en|Applied Statistics}. Đọc qua tóm tắt; công thức Glicko-2 lấy từ mã thư viện `glicko2` 2.1.0."
+        ],
+        [
+         "ranks",
+         "{en|[Should we really use post-hoc tests based on mean-ranks?](https://arxiv.org/abs/1505.02288)} (2015). Có công thức phương sai của hiệu hạng và dẫn về Nemenyi."
+        ],
+        [
+         "wk",
+         "{en|[whisperkit-evals-dataset](https://huggingface.co/datasets/argmaxinc/whisperkit-evals-dataset)}. Giấy phép MIT."
+        ],
+        [
+         "bbt",
+         "{en|[A Bayesian Bradley-Terry model to compare multiple ML algorithms on multiple data sets](https://arxiv.org/abs/2208.04935)} (2023). {en|JMLR}. Đọc bản arXiv."
+        ],
+        [
+         "classifiers",
+         "{en|[Enhancing Classifier Evaluation: A Fairer Benchmarking Strategy Based on Ability and Robustness](https://arxiv.org/abs/2504.09759)} (2025)."
+        ],
+        [
+         "recsys",
+         "{en|[Bradley-Terry Rankings for Recommender Systems Across Dataset Taxonomies](https://arxiv.org/abs/2606.07492)} (2026)."
+        ],
+        [
+         "tabarena",
+         "{en|[TabArena: A Living Benchmark for Machine Learning on Tabular Data](https://arxiv.org/abs/2506.16791)} (2025)."
+        ],
+        [
+         "calarena",
+         "{en|[CalArena: A Large-Scale Post-Hoc Calibration Benchmark](https://arxiv.org/abs/2605.30188)} (2026)."
+        ],
+        [
+         "cattelan",
+         "{en|[Models for Paired Comparison Data: A Review with Emphasis on Dependent Data](https://arxiv.org/abs/1210.1016)} (2012). {en|Statistical Science}."
+        ],
+        [
+         "breaking",
+         "{en|[Data-driven Rank Breaking for Efficient Rank Aggregation](https://arxiv.org/abs/1601.05495)} (2016)."
+        ],
+        [
+         "dyadic",
+         "{en|[Cluster-Robust Variance Estimation for Dyadic Data](https://arxiv.org/abs/1312.3398)} (2013)."
+        ],
+        [
+         "rankjudge",
+         "{en|[RankJudge: A Multi-Turn LLM-as-a-Judge Synthetic Benchmark Generator](https://arxiv.org/abs/2605.21748)} (2026)."
+        ],
+        [
+         "critchlow",
+         "{en|[Paired Comparison, Triple Comparison, and Ranking Experiments as Generalized Linear Models, and Their Implementation on GLIM](https://doi.org/10.1007/bf02294488)} (1991). {en|Psychometrika}. Đọc qua tóm tắt."
+        ],
+        [
+         "tmlr",
+         "{en|[TMLR: Acceptance criteria](https://jmlr.org/tmlr/acceptance-criteria.html)}. Đọc qua kết quả tìm kiếm."
+        ],
+        [
+         "neurips",
+         "{en|[NeurIPS 2026: Call for Evaluations & Datasets](https://neurips.cc/Conferences/2026/CallForEvaluationsDatasets)} và {en|[bài tổng kết của ban tổ chức](https://blog.neurips.cc/2026/12/04/reflections-on-the-neurips-2026-evaluations-datasets-track/)}. Đọc qua kết quả tìm kiếm."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

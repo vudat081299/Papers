@@ -111,6 +111,17 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
     }
 
+    /// The file for the computer; ends at the share sheet, which opens by itself.
+    func test5Export() throws {
+        try open()
+        tap(app.navigationBars.buttons["Xuất cho máy tính"], "the button to export")
+        shoot("40-export")
+        _ = app.otherElements["ActivityListView"].waitForExistence(timeout: 60)
+        settle(3)
+        shoot("41-export-share")
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
     /// The simulator has no camera, so this ends at the screen that says so.
     func test4Record() throws {
         try open()

@@ -1,13 +1,13 @@
 import SwiftUI
 import UIKit
 
-/// The session folder as it is on disk, so a Mac reads it without any change.
+/// Hands over a file, or a session folder as it is on disk, so a Mac reads it without any change.
 @MainActor
 struct ShareSheet: UIViewControllerRepresentable {
-    let folder: URL
+    let item: URL
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [folder], applicationActivities: nil)
+        UIActivityViewController(activityItems: [item], applicationActivities: nil)
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}

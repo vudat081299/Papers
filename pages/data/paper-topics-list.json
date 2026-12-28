@@ -65,7 +65,7 @@
   {
    "id": "NEW-15",
    "rank": 1,
-   "title": "Biến số đo tốc độ thành trận đấu Elo để xếp hạng điện thoại: khoảng tin cậy hẹp sai mấy lần?",
+   "title": "Biến số đo tốc độ thành trận đấu Elo để xếp hạng điện thoại: khoảng tin cậy sai mấy lần?",
    "field": "Mobile and on-device",
    "verdict": "go",
    "deep": 2,
@@ -74,17 +74,17 @@
     "math",
     "mobile"
    ],
-   "question": "n máy cho n số đo nhưng sinh ra n(n−1)/2 trận đấu dính nhau. Coi các trận là độc lập thì khoảng tin cậy hẹp đi mấy lần, tuỳ số máy và độ chênh giữa chúng? Cần đo lại mấy lần để tách được hai máy? So thẳng tỉ số tốc độ có tốt hơn Elo không?",
-   "why": "Bảng xếp hạng điện thoại chạy AI đang dùng đúng cách này, và mã của họ gọi \"điểm trừ hai lần sai số\" là cận dưới 95%. Nếu mức 95% ấy sai xa thì nhiều cặp máy đang được xếp trên dưới mà không có căn cứ.",
-   "gap": "Bảng TabArena đã lấy mẫu lại theo bộ dữ liệu cho Elo. Một bài 2026 đã sửa cho các trận dùng chung một cặp hội thoại. Chưa thấy ai cho công thức mức hẹp theo số máy, cũng chưa thấy ai kiểm một bảng xếp hạng điện thoại đang chạy.",
-   "risk": "Người đọc sẽ hỏi: đã có tốc độ thật thì cần gì Elo; bài phải có mục trả lời. Số liệu gốc của bảng điện thoại không tải được, phải mượn số đo WhisperKit. Người làm thống kê có thể thấy công thức quen, nên giá trị nằm ở việc kiểm một bảng đang chạy.",
+   "question": "n máy cho n số đo nhưng sinh ra n(n−1)/2 trận đấu dính nhau. Coi các trận là độc lập thì khoảng tin cậy sai mấy lần, khi nào hẹp quá, khi nào rộng quá? Nếu gộp số đo đúng cách thì cần đo mấy lần để tách được hai máy? So thẳng tỉ số tốc độ có tốt hơn Elo không?",
+   "why": "Bảng xếp hạng điện thoại chạy AI đang dùng đúng cách này: xếp theo điểm giữa, vẽ thanh cộng trừ một lần sai số. Cùng giả định ấy nằm trong mô hình so sánh thuật toán của Wainer, đăng ở JMLR năm 2023 và đang được dùng tiếp, nên đề tài lớn hơn một bảng nhỏ.",
+   "gap": "TabArena đã lấy mẫu lại theo bộ dữ liệu cho Elo. RankJudge, 2026, đã sửa cho các trận dùng chung một cặp hội thoại. Mức hẹp suy ra được từ kiểm định Friedman và Nemenyi, nên không phải công thức mới. Chưa tìm thấy ai đo mức sai trên các công cụ đang chạy, kể cả mô hình của Wainer.",
+   "risk": "Người đọc sẽ hỏi: đã có tốc độ thật thì cần gì Elo; bài phải có mục trả lời. Thứ hạng thật ít khi đảo, cái sai dồn vào các cặp sát nhau. Số liệu gốc của bảng điện thoại không tải được, phải mượn số đo WhisperKit. Người làm thống kê sẽ thấy công thức quen, nên giá trị nằm ở việc kiểm các công cụ đang chạy.",
    "first": [
-    "Chứng minh công thức cho máy ngang sức, rồi mở ra trường hợp máy chênh nhau",
-    "Chạy đúng mã MIT của bảng xếp hạng trên dữ liệu giả lập 10, 20, 40, 80 máy",
-    "Đo 30 lần liền trên một iPhone, ghi nhiệt độ máy, để lấy độ rung thật"
+    "Đọc hai nguồn cổ điển về so sánh cặp, rồi chốt tiêu chí dừng trước khi xem số liệu mới",
+    "Tìm bộ kết quả thuật toán thứ hai, ví dụ TabArena, rồi chạy cách tính của Wainer, so với lấy mẫu lại theo bộ dữ liệu",
+    "Xin bản xuất số liệu của bảng điện thoại, và bắt đầu đo một iPhone mỗi ngày, ghi mức nóng (thermalState)"
    ],
-   "ev": "Khi n máy ngang sức, lý thuyết cho khoảng tin cậy hẹp căn bậc hai của (n+1)/3 lần; 40 máy là 3.7 lần. Chạy cách tính của bảng ấy trên 40 máy giả lập ngang sức: khoảng 95% của hiệu hai máy chỉ đúng 50% số lần. Trên số đo WhisperKit của 34 máy, số cặp tách được giảm từ 418 xuống 207 trên 561 khi lấy mẫu lại theo mô hình.",
-   "stop": "Nếu với độ chênh thật giữa các máy, khoảng 95% vẫn đúng trên 90% thì bỏ.",
+   "ev": "Khi n máy ngang sức, sai số báo ra nhỏ hơn thật căn bậc hai của (n+1)/3 lần; 40 máy là 3.7 lần. Chạy cách tính của bảng ấy trên 40 máy giả lập ngang sức: khoảng 95% của hiệu hai máy chỉ đúng 51% số lần, còn khi trận độc lập thì đúng 99%. Trên số đo WhisperKit, số cặp tách được giảm từ 457 xuống 413 trên 528 khi lấy mẫu lại theo mô hình.",
+   "stop": "Chạy cách tính của Wainer trên một bộ kết quả thuật toán chưa xem: nếu số cặp lệch quá mức dưới 10% (đúng ra là 5%) thì bỏ; trên bộ của chính paper là 26–35%. Phần điện thoại cũng dùng ngưỡng ấy, với mã Glicko-2 và cùng bộ mô hình đo ở hai đợt; trên WhisperKit là 6–13%, tức sát ngưỡng, nên có thể chỉ còn là ví dụ mở đầu.",
    "reviews": {
     "critic": {
      "s": 2,
@@ -92,7 +92,7 @@
     },
     "math": {
      "s": 4,
-     "t": "Số 124 so với 83 là lỗi tính: 124 gần như chỉ là phần phạt trên mức chung mà Elo không xác định được. Tính đúng thì cách ngây thơ cho 19, bootstrap cho 82, tức hẹp quá 4 lần. Bù lại có một công thức gọn đáng viết."
+     "t": "Số 124 so với 83 là lỗi tính: 124 gần như chỉ là phần phạt trên mức chung mà Elo không xác định được. Tính riêng từng tập âm thanh, lấy mẫu lại theo mô hình, thì cách ngây thơ hẹp khoảng 1.9–3.1 lần. Bù lại có một công thức gọn đáng viết, dù nó suy ra được từ kết quả cũ."
     },
     "ios": {
      "s": 3,
@@ -104,7 +104,7 @@
     },
     "trial": {
      "s": 4,
-     "t": "Kết quả cũ sai hướng: khoảng ngây thơ hẹp quá, không phải rộng quá. Con số 124 điểm Elo gần như toàn bộ là mức chung của cả bảng, thứ không ảnh hưởng thứ hạng. So hai máy với nhau: sai số ngây thơ 27, bootstrap 124, hẹp khoảng 4.7 lần. Đo lặp càng nhiều thì càng hẹp sai."
+     "t": "Kết quả cũ sai hướng: máy chen nhau thì khoảng ngây thơ hẹp quá, chỉ rộng quá khi máy cách xa. Con số 124 điểm Elo gần như toàn bộ là mức chung của cả bảng, thứ không ảnh hưởng thứ hạng. So hai máy với nhau, tính riêng từng tập âm thanh: hẹp khoảng 1.9–3.1 lần. Đo lặp không làm bảng chắc hơn, vì mã của bảng chỉ lấy dòng đầu."
     }
    },
    "revised": 1,
@@ -112,11 +112,26 @@
     {
      "n": "argmaxinc/whisperkit-evals-dataset",
      "u": "https://huggingface.co/datasets/argmaxinc/whisperkit-evals-dataset",
-     "s": "đã tải 4,991 file; 40 máy, 22 mô hình, 17 đợt đo",
+     "s": "đã tải 4,991 phiên đo, kho nay có hơn 5,100 file; 40 máy, 22 mô hình, 17 đợt đo",
      "l": "MIT"
     }
    ],
    "near": [
+    {
+     "c": "A Bayesian Bradley-Terry model to compare multiple ML algorithms on multiple data sets, 2023",
+     "u": "https://arxiv.org/abs/2208.04935",
+     "r": "Cách so sánh thuật toán đăng ở JMLR, coi số trận thắng của từng cặp là độc lập. Tự thấy hơi quá tự tin; chưa thấy nêu nguyên nhân là các trận chung bộ dữ liệu."
+    },
+    {
+     "c": "Enhancing Classifier Evaluation: A Fairer Benchmarking Strategy Based on Ability and Robustness, 2025",
+     "u": "https://arxiv.org/abs/2504.09759",
+     "r": "Chấm bộ phân loại bằng Glicko-2, mỗi bộ dữ liệu là một kỳ đấu, gần y hệt bảng điện thoại. Không xét các trận dính nhau."
+    },
+    {
+     "c": "RankJudge: A Multi-Turn LLM-as-a-Judge Synthetic Benchmark Generator, 2026",
+     "u": "https://arxiv.org/abs/2605.21748",
+     "r": "Gom các trận chung một cặp hội thoại khi tính sai số. Không đo cách cũ hẹp bao nhiêu."
+    },
     {
      "c": "TabArena, 2025",
      "u": "https://arxiv.org/abs/2506.16791",

@@ -60,7 +60,7 @@
           <div class="k-section__head"><h2 lang="en">Components</h2></div>
           <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
           <div data-k-gallery="biology">
-              <template id="cell" data-title="Cell diagram" data-thumb="bio-cell" data-keywords="te bao bao quan organelle dong vat thuc vat animal plant labelled diagram hinh co nhan">
+              <template id="cell" data-title="Cell diagram" data-thumb="bio-cell" data-keywords="te bao bao quan organelle dong vat thuc vat animal plant labelled diagram hinh co nhan cau truc ty the luc lap mang thanh nucleus mitochondria chloroplast membrane">
                 <p>Hai hình tế bào vẽ sẵn, theo theme của trang. Chấm và chế độ tự kiểm: <a href="../kit.html#labelled" lang="en">Labelled diagram</a> của bộ General.</p>
                 <div class="k-specimen k-specimen--plain" data-label="Animal cell" data-files="fields/biology/img/animal-cell.svg">
                   <figure class="k-viz k-labelled">
@@ -110,13 +110,14 @@
                 </div>
                 <p><a href="../kit-reference.html?field=biology#cell" lang="en">Full API reference</a></p>
               </template>
-              <template id="punnett" data-title="Punnett square" data-thumb="bio-punnett" data-keywords="lai di truyen mendel gene allele kieu hinh kieu gene ti le genetics cross nhom mau blood abo dihybrid x linked">
+              <template id="punnett" data-title="Punnett square" data-thumb="bio-punnett" data-keywords="lai di truyen mendel gene allele kieu hinh kieu gene ti le genetics cross nhom mau blood abo dihybrid x linked bang phep troi lan tinh trang dong hop phan li giao tu dominant recessive genotype phenotype">
                 <p>Chọn kiểu gene của bố mẹ, ra các tổ hợp và tỉ lệ ở đời con. Bấm một kiểu hình để thấy nó nằm ở những ô nào.</p>
                 <div class="k-specimen k-specimen--plain" data-label="One gene, complete dominance" data-files="fields/biology/js/punnett.js · fields/biology/css/punnett.css">
                   <figure class="k-viz k-bio-punnett">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Punnett square</span>Flower colour in peas</h3></header>
                     <script type="application/json">
-                    { "parents": ["Aa", "Aa"], "traits": [{ "name": "Flower colour", "dominant": "Purple", "recessive": "White" }] }
+                    { "parents": ["Aa", "Aa"], "traits": [{ "name": "Flower colour", "dominant": "Purple", "recessive": "White" }],
+                      "colors": { "Purple": "color-mix(in oklab, var(--c3), var(--c6))", "White": "light-dark(var(--viz-mute), var(--ink))" } }
                     </script>
                     <figcaption class="k-viz__caption">Mỗi ô nhận một allele từ mỗi bên. Hoa trắng chỉ xuất hiện khi cây con nhận allele lặn từ cả hai.</figcaption>
                   </figure>
@@ -172,7 +173,8 @@
                       "traits": [
                         { "name": "Shape", "dominant": "Round", "recessive": "Wrinkled" },
                         { "name": "Colour", "dominant": "Yellow", "recessive": "Green" }
-                      ]
+                      ],
+                      "colors": { "Round, Yellow": "oklch(from var(--c4) .82 .15 92)", "Round, Green": "c1", "Wrinkled, Yellow": "color-mix(in oklab, oklch(from var(--c4) .82 .15 92) 45%, var(--viz-card))", "Wrinkled, Green": "color-mix(in oklab, var(--c1) 45%, var(--viz-card))" }
                     }
                     </script>
                     <figcaption class="k-viz__caption">Hai gene phân li độc lập: 9 : 3 : 3 : 1.</figcaption>
@@ -180,7 +182,7 @@
                 </div>
                 <p><a href="../kit-reference.html?field=biology#punnett" lang="en">Full API reference</a></p>
               </template>
-              <template id="pedigree" data-title="Pedigree chart" data-thumb="bio-pedigree" data-keywords="pha he gia dinh benh di truyen hereditary family tree carrier x linked recessive lien ket gioi tinh haemophilia">
+              <template id="pedigree" data-title="Pedigree chart" data-thumb="bio-pedigree" data-keywords="pha he gia dinh benh di truyen hereditary family tree carrier x linked recessive lien ket gioi tinh haemophilia so do cay mang gene mau kho dong autosomal dominant">
                 <p>Ký hiệu chuẩn của di truyền người. <span lang="en">Genotypes</span> suy ra kiểu gene của từng người từ chính phả hệ.</p>
                 <div class="k-specimen k-specimen--plain" data-label="X-linked recessive" data-files="fields/biology/js/pedigree.js · fields/biology/css/pedigree.css">
                   <figure class="k-viz k-bio-pedigree">
@@ -249,7 +251,7 @@
                 </div>
                 <p><a href="../kit-reference.html?field=biology#pedigree" lang="en">Full API reference</a></p>
               </template>
-              <template id="sequence" data-title="Sequence viewer" data-thumb="bio-sequence" data-keywords="dna rna mrna protein amino acid codon dich ma phien ma dot bien translation transcription mutation gene">
+              <template id="sequence" data-title="Sequence viewer" data-thumb="bio-sequence" data-keywords="dna rna mrna protein amino acid codon dich ma phien ma dot bien translation transcription mutation gene adn arn axit amin trinh tu nucleotide base lech khung doc mat them frameshift deletion insertion missense nonsense silent point">
                 <p>DNA, mRNA và protein thẳng hàng theo codon. Khai nhiều biến thể thì chỗ khác bản đầu được đánh dấu.</p>
                 <div class="k-specimen k-specimen--plain" data-files="fields/biology/js/sequence.js · fields/biology/css/sequence.css">
                   <figure class="k-viz k-bio-sequence">
@@ -270,7 +272,7 @@
                 </div>
                 <p><a href="../kit-reference.html?field=biology#sequence" lang="en">Full API reference</a></p>
               </template>
-              <template id="codons" data-title="Codon table" data-thumb="bio-codons" data-keywords="bang ma di truyen genetic code amino acid 64 bo ba aug stop">
+              <template id="codons" data-title="Codon table" data-thumb="bio-codons" data-keywords="bang ma di truyen genetic code amino acid 64 bo ba aug stop adn arn axit amin mo dau ket thuc triplet start codon">
                 <p>Mã di truyền chuẩn, 64 codon. Bấm một codon, các codon cùng nghĩa sáng theo.</p>
                 <div class="k-specimen k-specimen--plain" data-files="fields/biology/js/codons.js · fields/biology/css/codons.css">
                   <figure class="k-viz k-bio-codons">
@@ -283,7 +285,7 @@
                 </div>
                 <p><a href="../kit-reference.html?field=biology#codons" lang="en">Full API reference</a></p>
               </template>
-              <template id="phylo" data-title="Phylogenetic tree" data-thumb="bio-phylo" data-keywords="cay phat sinh tien hoa cladogram newick to tien chung evolution mrca loai">
+              <template id="phylo" data-title="Phylogenetic tree" data-thumb="bio-phylo" data-keywords="cay phat sinh tien hoa cladogram newick to tien chung evolution mrca loai phan ho hang phylogram phylogeny common ancestor">
                 <p>Cây dựng từ chuỗi Newick. Bấm hai loài để thấy tổ tiên chung gần nhất.</p>
                 <div class="k-specimen k-specimen--plain" data-label="Cladogram" data-files="fields/biology/js/phylo.js · fields/biology/css/phylo.css">
                   <figure class="k-viz k-bio-phylo">
@@ -323,7 +325,7 @@
                 </div>
                 <p><a href="../kit-reference.html?field=biology#phylo" lang="en">Full API reference</a></p>
               </template>
-              <template id="cycle" data-title="Life cycle" data-thumb="bio-cycle" data-keywords="vong doi chu trinh song giai doan meiosis fertilisation giam phan thu tinh duong xi buom fern butterfly">
+              <template id="cycle" data-title="Life cycle" data-thumb="bio-cycle" data-keywords="vong doi chu trinh song giai doan meiosis fertilisation giam phan thu tinh duong xi buom fern butterfly ky bien thai sinh san life cycle metamorphosis">
                 <p>Các giai đoạn đi theo chiều kim đồng hồ; màu cung cho biết lưỡng bội hay đơn bội.</p>
                 <div class="k-specimen k-specimen--plain" data-label="With ploidy" data-files="fields/biology/js/cycle.js · fields/biology/css/cycle.css">
                   <figure class="k-viz k-bio-cycle">
@@ -370,7 +372,7 @@
                 </div>
                 <p><a href="../kit-reference.html?field=biology#cycle" lang="en">Full API reference</a></p>
               </template>
-              <template id="foodweb" data-title="Food web" data-thumb="bio-foodweb" data-keywords="luoi thuc an chuoi thuc an sinh thai ecology he sinh thai trophic bac dinh duong nam cuc antarctic">
+              <template id="foodweb" data-title="Food web" data-thumb="bio-foodweb" data-keywords="luoi thuc an chuoi thuc an sinh thai ecology he sinh thai trophic bac dinh duong nam cuc antarctic vat san xuat tieu thu con moi thit food chain producer consumer predator prey">
                 <p>Mũi tên đi từ thức ăn tới kẻ ăn. Bấm một loài để thấy nó ăn gì và loài nào chỉ sống nhờ nó.</p>
                 <div class="k-specimen k-specimen--plain" data-files="fields/biology/js/foodweb.js · fields/biology/css/foodweb.css">
                   <figure class="k-viz k-bio-foodweb">
@@ -405,7 +407,7 @@
                 </div>
                 <p><a href="../kit-reference.html?field=biology#foodweb" lang="en">Full API reference</a></p>
               </template>
-              <template id="taxa" data-title="Species card" data-thumb="bio-taxa" data-keywords="phan loai sinh vat classification taxonomy loai ho su tu soi saola iucn sach do red list bac phan loai">
+              <template id="taxa" data-title="Species card" data-thumb="bio-taxa" data-keywords="phan loai sinh vat classification taxonomy loai ho su tu soi saola iucn sach do red list bac phan loai the gioi nganh lop bo chi danh phap ten khoa hoc bao ton kingdom phylum genus species conservation">
                 <p>Bậc phân loại và tình trạng bảo tồn. Hai, ba loài đứng cạnh nhau thì bậc chung được tô màu.</p>
                 <div class="k-specimen k-specimen--plain" data-label="Compare species" data-files="fields/biology/js/taxa.js · fields/biology/css/taxa.css">
                   <figure class="k-viz k-bio-taxa">

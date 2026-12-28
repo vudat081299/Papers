@@ -125,6 +125,7 @@ Dùng cho chiến dịch, tuyến thương mại, sự lan truyền theo thời 
 - Vùng tự cắt theo bờ biển nên đa giác vẽ thô, lấn ra biển cũng được. Ghi trong caption phạm vi vùng là ước lượng.
 - Bờ biển thời xưa có thể khác hiện nay; khác nhiều thì nói trong caption.
 - Khung hẹp dưới khoảng 4 độ thì đường bờ bị thô.
+- Qua kinh tuyến 180 (Thái Bình Dương): ghi kinh độ tây cộng 360, ví dụ `"view": [100, -20, 270, 50]`, Acapulco `[260.1, 16.86]`. Hai điểm liền nhau của tuyến hay vùng cách quá 180 độ thì hình báo lỗi.
 
 ### Primary source — `css/source.css`, `js/source.js` <!-- #source -->
 
@@ -206,7 +207,7 @@ Dùng khi một sự kiện có nhiều nguyên nhân, xa và gần, rồi kéo 
 |---|---|
 | `stages[]` | các chặng theo thứ tự thời gian: `title`, `items` (một đến ba), `event: true` cho chặng sự kiện chính |
 | `items[]` | `id` (riêng), `title` (ngắn), `when`, `text` (hiện khi bấm) |
-| `links[]` | `[id nguyên nhân, id hệ quả]`; nguyên nhân phải đứng trước |
+| `links[]` | `[id nguyên nhân, id hệ quả]`; nguyên nhân phải đứng trước. Mũi tên không có chữ: lời giải thích ghi vào `text` của mục, thêm phần tử thứ ba thì hình báo lỗi |
 | `open` | `id` sáng sẵn lúc mở |
 
 - Hai mục trong một chặng nối nhau được, nếu nằm sát nhau.
@@ -234,7 +235,7 @@ Dùng khi cần cho thấy ngôi vị chuyển đi trong một dòng họ: cha t
 |---|---|
 | `people[]` | cha mẹ đứng trước con; con cùng cha xếp từ trái sang theo thứ tự trong danh sách |
 | `id`, `name`, `parent` | `parent`: `id` của cha hoặc mẹ thuộc dòng họ |
-| `with` | tên người cha hoặc mẹ còn lại; hai con khác `with` được gọi là `half-brother` / `half-sister` |
+| `with` | tên người cha hoặc mẹ còn lại; hai con khác `with` được gọi là `half-brother` / `half-sister`; một trong hai thiếu `with` thì ghi `brother or half-brother` |
 | `female` | `true` để gọi đúng quan hệ: `daughter`, `sister`, `niece`… |
 | `reign` | `[từ, đến]`; có `reign` thì có số thứ tự và nền màu. Cùng năm thì ghi tới ngày |
 | `when` | chữ thay cho năm trị vì |

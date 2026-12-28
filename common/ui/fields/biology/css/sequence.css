@@ -1,5 +1,5 @@
 /* TRÌNH TỰ — mỗi codon một nút năm hàng: số, mạch mã hoá, mạch khuôn, mRNA, amino acid. JS: js/sequence.js. Chip amino acid dùng chung với css/codons.css. */
-.k-bio-sequence { --k-reserve: 360px; }
+.k-bio-sequence { --k-reserve: 373px; }
 @media (max-width: 640px) { .k-bio-sequence { --k-reserve: 660px; } }
 .k-bio-seq { display: grid; gap: var(--s4); }
 .k-bio-seq__line { display: flex; justify-content: flex-start; }
@@ -8,6 +8,11 @@
 .k-bio-seq__codon { flex: 0 0 var(--cw, 50px); width: var(--cw, 50px); justify-items: center; border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink); transition: background var(--dur) var(--ease); }
 .k-bio-seq__codon:hover { background: var(--chip); }
 .k-bio-seq__codon[aria-pressed=true] { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 14%, var(--viz-card)); }
+.k-bio-seq.has-marks :is(.k-bio-seq__side, .k-bio-seq__codon) { grid-template-rows: 16px 16px 20px 20px 24px 24px; }
+/* Dấu mất / thêm base: chữ và vạch dọc đứng đúng khe giữa hai base, đi qua ba hàng trình tự */
+.k-bio-seq__mark { position: relative; width: 39px; height: 16px; }
+.k-bio-seq__mark > b { position: absolute; left: calc(var(--k) * 13px); top: 0; translate: -50%; color: var(--danger); font: 700 12px/14px var(--mono); white-space: nowrap; }
+.k-bio-seq__mark > b::after { content: ""; position: absolute; left: calc(50% - 1px); top: 15px; width: 2px; height: 64px; border-radius: 1px; background: var(--viz-hot); }
 .k-bio-seq__n { color: var(--ink-3); font: 500 11px/1 var(--mono); }
 .k-bio-seq__b { display: flex; }
 .k-bio-seq__b i { width: 13px; font: 600 13px/18px var(--mono); text-align: center; border-radius: var(--r-2xs); }

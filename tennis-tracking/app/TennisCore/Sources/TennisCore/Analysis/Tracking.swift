@@ -178,6 +178,13 @@ extension KalmanState: Sendable {}
 extension AxisState: Sendable {}
 
 public enum TrackSmoother {
+    /// The sightings of `positions.json` in time order, smoothed. `t` is on the video clock.
+    public static func track(_ positions: [PositionRecord]) -> (t: [Double], points: [Point2]) {
+        let seen = positions.compactMap { record in record.point.map { (t: record.tVideo, point: $0) } }.sorted { $0.t < $1.t }
+        let t = seen.map(\.t)
+        return (t, smooth(t: t, points: seen.map(\.point)))
+    }
+
     /// Rauch–Tung–Striebel smoothing. `t` must increase. A break longer than one second starts a new track,
     /// so nothing is carried across a stretch where the player was lost.
     public static func smooth(t: [Double], points: [Point2]) -> [Point2] {

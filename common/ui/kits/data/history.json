@@ -2,7 +2,7 @@
   "format": "kit-content/1",
   "blocks": [
     { "type": "h3", "text": "Twenty-eight years of a wall" },
-    "Đêm 13 tháng 8 năm 1961, Đông Đức giăng dây thép gai cắt đôi Berlin. Từ năm 1949 tới lúc ấy, khoảng **2.7 triệu người** đã bỏ sang phía Tây. Bức tường đứng tới năm 1989.",
+    "Đêm 12 rạng 13 tháng 8 năm 1961, Đông Đức giăng dây thép gai cắt đôi Berlin. Từ năm 1949 tới lúc ấy, khoảng **2.7 triệu người** đã bỏ sang phía Tây. Bức tường đứng tới năm 1989.",
     {
       "type": "data-figure", "name": "hist-timeline", "label": "Timeline", "title": "Germany divided, 1945–1990",
       "data": {
