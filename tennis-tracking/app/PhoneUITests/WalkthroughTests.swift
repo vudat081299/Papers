@@ -53,20 +53,21 @@ final class WalkthroughTests: XCTestCase {
     func test2SessionWithVideo() throws {
         try open()
         shoot("02-sessions")
-        app.cells.firstMatch.tap()
+        // The lower part of the card has a button of its own.
+        app.cells.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.15)).tap()
         XCTAssertTrue(app.buttons["Tổng kết"].waitForExistence(timeout: 60), "a session with a video opens")
         settle(3)
-        shoot("03-video-session")
-
-        if tap(button("Ghi kết quả"), "the button to record results", then: 5) {
-            shoot("04-results")
-            for _ in 0..<2 { tap(button("Vào"), "the button In") }
-            shoot("05-results-next")
-            tap(app.navigationBars.buttons["Xong"], "the button to close the results")
+        shoot("03-summary")
+        for part in 1...4 {
+            app.swipeUp()
+            settle()
+            shoot("04-summary-\(part)")
         }
 
-        let stroke = app.buttons.matching(NSPredicate(format: "label CONTAINS 'độ mỗi giây'")).firstMatch
-        if tap(stroke, "a stroke in the list", then: 5) {
+        tap(app.buttons["Các cú"], "the strokes", then: 3)
+        shoot("05-strokes")
+        let stroke = app.cells.matching(NSPredicate(format: "label CONTAINS 'tay'")).firstMatch
+        if tap(stroke.exists ? stroke : app.cells.firstMatch, "a stroke in the list", then: 5) {
             shoot("06-stroke")
             app.swipeUp()
             settle()
@@ -74,12 +75,12 @@ final class WalkthroughTests: XCTestCase {
             tap(app.navigationBars.buttons.firstMatch, "the way back")
         }
 
-        tap(app.buttons["Tổng kết"], "the summary", then: 3)
-        shoot("08-summary")
-        for part in 1...3 {
-            app.swipeUp()
-            settle()
-            shoot("09-summary-\(part)")
+        tap(app.buttons["Tổng kết"], "the summary", then: 2)
+        if tap(button("Ghi kết quả"), "the button to record results", then: 5) {
+            shoot("08-results")
+            for _ in 0..<2 { tap(button("Vào"), "the button In") }
+            shoot("09-results-next")
+            tap(app.navigationBars.buttons["Xong"], "the button to close the results")
         }
 
         for (item, name) in [("Đánh dấu lại vạch sân", "10-calibrate"), ("Khớp giờ bằng tay", "11-clock")] {
