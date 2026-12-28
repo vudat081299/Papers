@@ -66,19 +66,26 @@ Kit.define('econ-market', function (Kit) {
       V.axes(svg, { x: x, y: y, frame: fr, grid: 'both', xTicks: w < 420 ? 4 : 6, fmtX: E.ticks(Qm), fmtY: E.ticks(Pm), xLabel: E.axisName('Quantity', d.unit, w) });
       V.text(svg, 0, 12, E.axisName('Price' + (d.per ? ' per ' + d.per : '') + (cur === '' ? '' : ' (' + String(cur || '$').trim() + ')'), '', w), { class: 'k-t-muted' });
       var g = V.clip(svg, fr);
-      function poly(top, bot, q0, q1, fill, cls) {   // vùng giữa hai đường, gãy khúc ở chỗ đường cung chạm 0
-        var qs = [q0, q1].concat(r.supply.b && r.supply.a < 0 ? [-r.supply.a / r.supply.b] : []).filter(function (q) { return q >= q0 && q <= q1; }).sort(function (a, b) { return a - b; });
+      function poly(top, bot, q0, q1, fill, bend) {   // vùng giữa hai đường, gãy khúc ở chỗ đường cung chạm 0 và ở các lượng trong bend
+        var qs = [q0, q1].concat(bend || [], r.supply.b && r.supply.a < 0 ? [-r.supply.a / r.supply.b] : []).filter(function (q) { return q >= q0 && q <= q1; }).sort(function (a, b) { return a - b; });
         var P = qs.map(function (q) { return [x(q), y(top(q))]; }).concat(qs.slice().reverse().map(function (q) { return [x(q), y(bot(q))]; }));
-        V.el('path', { class: 'k-econ-market__area' + (cls || ''), d: 'M' + P.map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join('L') + 'Z', fill: fill }, g);
+        V.el('path', { class: 'k-econ-market__area', d: 'M' + P.map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join('L') + 'Z', fill: fill }, g);
       }
       function c(v) { return function () { return v; }; }
+      function stripes(cols, size) {   // mỗi màu một sọc, trên nền thẻ
+        var id = Kit.uid('k-econ-s'), one = size / cols.length, pat = V.el('pattern', { id: id, width: size, height: size, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, V.defs(svg));
+        V.el('rect', { width: size, height: size, fill: V.css('viz-card') }, pat);
+        cols.forEach(function (q, i) { V.el('rect', { x: i * one, width: one, height: size, fill: V.tint(q[0], q[1]) }, pat); });
+        return 'url(#' + id + ')';
+      }
+      var aid = k === 'subsidy' && r.binding;
       var top = vert ? c(Pm * 1.1) : r.D;   // cầu thẳng đứng: thặng dư không có trần
       if (areas && r.Q > 0) {
         var pb = r.buyers, ps = r.sellers;
-        if (k !== 'subsidy' || !r.binding) { poly(top, c(pb), 0, r.Q, V.tint('c1', 26)); poly(c(ps), r.S, 0, r.Q, V.tint('c2', 24)); if (k === 'tax' && r.binding) poly(c(pb), c(ps), 0, r.Q, V.tint('c3', 22)); }
-        else {   // trợ cấp: hai thặng dư chồng lên nhau nên chỉ tô phần ngân sách trả
-          poly(top, c(r.free.P), 0, r.free.Q, V.tint('c1', 26)); poly(c(r.free.P), r.S, 0, r.free.Q, V.tint('c2', 24));
-          V.el('rect', { x: x(0), y: y(ps), width: x(r.Q) - x(0), height: y(pb) - y(ps), fill: V.css('c3'), 'fill-opacity': .16 }, g);
+        poly(top, c(pb), 0, r.Q, V.tint('c1', 26)); poly(c(ps), r.S, 0, r.Q, V.tint('c2', 24)); if (k === 'tax' && r.binding) poly(c(pb), c(ps), 0, r.Q, V.tint('c3', 22));
+        if (aid) {   // trợ cấp: phần nằm trong cả hai thặng dư vẽ sọc hai màu, không để màu trộn; khoản ngân sách chi là khung đứt
+          var both = stripes([['c1', 26], ['c2', 24]], 12);
+          poly(function (q) { return Math.min(ps, top(q)); }, function (q) { return Math.max(pb, r.S(q)); }, 0, r.free.Q, both, [r.demand.b ? (ps - r.demand.a) / r.demand.b : 0, r.supply.b ? (pb - r.supply.a) / r.supply.b : 0]);
         }
       }
       if (areas && r.dwl > 1e-9) {
@@ -87,6 +94,7 @@ Kit.define('econ-market', function (Kit) {
         V.el('rect', { width: 6, height: 6, fill: V.css('viz-card') }, pat); V.el('line', { x1: 1, y1: 0, x2: 1, y2: 6, stroke: V.css('viz-ink'), 'stroke-width': 1.6 }, pat);
         if (r.Q < r.free.Q) poly(top, r.S, a, b, 'url(#' + id + ')'); else poly(r.S, function (q) { return Math.max(0, r.D(q)); }, a, b, 'url(#' + id + ')');
       }
+      if (areas && aid && r.Q > 0) V.el('rect', { x: x(0) + 1, y: y(r.sellers), width: x(r.Q) - x(0) - 1, height: y(r.buyers) - y(r.sellers), fill: 'none', stroke: V.css('c3'), 'stroke-width': 1.8, 'stroke-dasharray': '6 4' }, g);
       /* Hai đường; bản gốc nét đứt khi đã dịch */
       var labels = [], segs = [];
       ['supply', 'demand'].forEach(function (key) {
@@ -132,9 +140,11 @@ Kit.define('econ-market', function (Kit) {
       else if (k === 'none' || !r.binding) { if (moved) V.marker(g, 'ring', x(base.Q), y(base.P), { r: 4.5, color: 'viz-ink' }); V.marker(g, 'dot', X, y(r.free.P), { r: 5.5, color: 'ink', halo: true }); }
       /* Chữ trong vùng, khi vùng đủ rộng */
       function tag(s, q, p, area) { if (areas && area / (Qm * Pm) * fr.w * fr.h > 1100) V.text(svg, x(q), y(p) + 4, s, { 'text-anchor': 'middle', class: 'k-t-strong k-t-halo' }); }
-      if (r.Q > 0 && !(k === 'subsidy' && r.binding)) {
-        tag('CS', r.Q * (vert ? .5 : .27), r.buyers + (Math.min(r.D(0), Pm) - r.buyers) * (vert ? .5 : .3), Math.min(r.cs, Pm * Qm / 4)); tag('PS', r.Q * (r.supply.q ? .5 : .27), r.sellers - (r.sellers - r.S(0)) * (r.supply.q ? .5 : .3), r.ps);
+      if (r.Q > 0) {   // trợ cấp: đặt nhãn ở phần chỉ thuộc một bên, phía trên giá người bán nhận và phía dưới giá người mua trả
+        var cp = aid ? r.sellers : r.buyers, pp = aid ? r.buyers : r.sellers, band = (r.sellers - r.buyers) * r.Q, qc = aid ? r.free.Q : r.Q, csA = aid ? (r.D(0) - cp) * r.qd(cp) / (vert ? 1 : 2) : r.cs, psA = aid ? (pp - r.S(0)) * r.qs(pp) / (r.supply.q ? 1 : 2) : r.ps;
+        tag('CS', qc * (vert ? .5 : .27), cp + (Math.min(r.D(0), Pm) - cp) * (vert ? .5 : .3), Math.min(csA, Pm * Qm / 4)); tag('PS', qc * (r.supply.q ? .5 : .27), pp - (pp - r.S(0)) * (r.supply.q ? .5 : .3), psA);
         if (r.gov > 0) tag('Tax', r.Q * .42, (r.buyers + r.sellers) / 2, r.gov);
+        if (aid && y(r.buyers) - y(r.sellers) > 17) tag('Subsidy cost', r.free.Q * .42, (r.buyers + r.sellers) / 2, band);
       }
       V.labels(svg, labels, { box: { x0: fr.x0 + 2, x1: fr.x1, y0: fr.y1 - 14, y1: fr.y0 - 3 }, segs: segs });
       if (chips.length === 2 && Math.abs(Pb - Ps) < 21) { var mid = (Pb + Ps) / 2; Pb = mid + (Pb < Ps ? -10.5 : 10.5); Ps = mid + (Pb < mid ? 10.5 : -10.5); }

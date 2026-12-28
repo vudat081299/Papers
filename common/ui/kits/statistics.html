@@ -59,7 +59,7 @@
           <div class="k-section__head"><h2 lang="en">Components</h2></div>
           <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
           <div data-k-gallery="statistics">
-            <template id="tree" data-title="Probability tree" data-thumb="stat-tree" data-keywords="cay xac suat xac suat co dieu kien quy tac nhan cong xac suat toan phan bayes rut bi khong hoan lai conditional total probability monty hall branch">
+            <template id="tree" data-title="Probability tree" data-thumb="stat-tree" data-keywords="cay xac suat xac suat co dieu kien quy tac nhan cong xac suat toan phan bayes rut bi khong hoan lai conditional total probability monty hall branch so do cay cay quyet dinh decision tree probability tree">
               <p>Nhân dọc nhánh, cộng các lá. Bấm một lá để thấy phép nhân; chọn một kết quả để cộng các lá và hỏi ngược về nhánh đầu.</p>
               <div class="k-specimen k-specimen--plain" data-label="Fractions, without replacement" data-files="fields/statistics/js/tree.js · fields/statistics/css/tree.css">
                 <figure class="k-viz k-stat-tree">
@@ -111,7 +111,7 @@
               </div>
               <p><a href="../kit-reference.html?field=statistics#tree" lang="en">Full API reference</a></p>
             </template>
-            <template id="frequency" data-title="Natural frequencies" data-thumb="stat-frequency" data-keywords="tan suat tu nhien bayes sang loc xet nghiem duong tinh gia am tinh gia do nhay do dac hieu bang 2x2 confusion matrix ma tran nham lan prevalence sensitivity specificity ppv npv base rate">
+            <template id="frequency" data-title="Natural frequencies" data-thumb="stat-frequency" data-keywords="tan suat tu nhien bayes sang loc xet nghiem duong tinh gia am tinh gia do nhay do dac hieu bang 2x2 confusion matrix ma tran nham lan prevalence sensitivity specificity ppv npv base rate bieu do cham dem nguoi ti le mac benh dot plot icon array screening test diagnostic">
               <p>Đếm người thay cho nhân phần trăm. Trong những ai dương tính, bao nhiêu người thật sự có bệnh: chỉ cần nhìn số chấm.</p>
               <div class="k-specimen k-specimen--plain" data-label="1,000 people and one test" data-files="fields/statistics/js/frequency.js · fields/statistics/css/frequency.css">
                 <figure class="k-viz k-stat-frequency">
@@ -140,7 +140,7 @@
               </div>
               <p><a href="../kit-reference.html?field=statistics#frequency" lang="en">Full API reference</a></p>
             </template>
-            <template id="venn" data-title="Venn diagram" data-thumb="stat-venn" data-keywords="venn bien co giao hop phan bu xung khac doc lap co dieu kien khong gian mau tap hop bao ham loai tru sample space union intersection complement conditional independent mutually exclusive inclusion exclusion">
+            <template id="venn" data-title="Venn diagram" data-thumb="stat-venn" data-keywords="venn bien co giao hop phan bu xung khac doc lap co dieu kien khong gian mau tap hop bao ham loai tru sample space union intersection complement conditional independent mutually exclusive inclusion exclusion so do ven bieu do ven vong tron euler diagram set theory">
               <p>Hai hoặc ba biến cố. Chọn phép toán, chọn điều kiện, hoặc bấm thẳng vào từng vùng để tự ghép biến cố.</p>
               <div class="k-specimen k-specimen--plain" data-label="Outcomes written inside" data-files="fields/statistics/js/venn.js · fields/statistics/css/venn.css">
                 <figure class="k-viz k-stat-venn">
@@ -179,15 +179,24 @@
               </div>
               <p><a href="../kit-reference.html?field=statistics#venn" lang="en">Full API reference</a></p>
             </template>
-            <template id="distribution" data-title="Distribution tables" data-thumb="stat-distribution" data-keywords="phan phoi bang tra gia tri toi han xac suat duoi normal chuan student t chi-square chi binh phuong f binomial nhi thuc poisson geometric hypergeometric sieu boi exponential mu uniform deu gamma beta lognormal critical value cdf quantile phan vi z table p-value">
+            <template id="distribution" data-title="Distribution tables" data-thumb="stat-distribution" data-keywords="phan phoi bang tra gia tri toi han xac suat duoi normal chuan student t chi-square chi binh phuong f binomial nhi thuc poisson geometric hypergeometric sieu boi exponential mu uniform deu gamma beta lognormal critical value cdf quantile phan vi z table p-value phan phoi xac suat probability distribution density mat do ham phan phoi duoi trai duoi phai hai duoi one tailed two tailed percentile p value">
               <p>Thay cho bảng tra ở cuối sách. Kéo ngưỡng để đọc xác suất; gõ xác suất để ra giá trị tới hạn. Có 14 phân phối.</p>
               <div class="k-specimen k-specimen--plain" data-label="Critical values, two tails" data-files="fields/statistics/js/distribution.js · fields/statistics/css/distribution.css">
                 <figure class="k-viz k-stat-distribution">
                   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Distribution tables</span>Where the middle 95% of z ends</h3></header>
                   <script type="application/json">
-                  { "dist": "normal", "find": "outside", "p": 0.05, "choices": ["normal", "t", "chi2", "f"] }
+                  { "dist": "normal", "find": "outside", "p": 0.05, "choices": ["normal", "t"] }
                   </script>
-                  <figcaption class="k-viz__caption">Phần tô là vùng bác bỏ của kiểm định hai phía ở mức 5%. Đổi sang <b lang="en">Student’s t</b> với bậc tự do nhỏ: ngưỡng lùi ra xa hơn 1.96.</figcaption>
+                  <figcaption class="k-viz__caption">Ở <b lang="en">Two tails</b>, phần tô là vùng bác bỏ của kiểm định hai phía ở mức 5%. Đổi sang <b lang="en">Student’s t</b> với bậc tự do nhỏ: ngưỡng lùi ra xa hơn 1.96.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Critical values, right tail of χ² and F" data-files="fields/statistics/js/distribution.js · fields/statistics/css/distribution.css">
+                <figure class="k-viz k-stat-distribution">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Distribution tables</span>Where the top 5% of χ² starts</h3></header>
+                  <script type="application/json">
+                  { "dist": "chi2", "params": {"df": 4}, "find": "right", "p": 0.05, "choices": ["chi2", "f"] }
+                  </script>
+                  <figcaption class="k-viz__caption">Kiểm định tính độc lập, độ khớp (χ²) và ANOVA (F) chỉ bác bỏ khi thống kê lớn, nên cả 5% nằm ở đuôi phải. Với 4 bậc tự do, ngưỡng là 9.488.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="A discrete variable, the lady tasting tea" data-files="fields/statistics/js/distribution.js · fields/statistics/css/distribution.css">
@@ -216,7 +225,7 @@
               </div>
               <p><a href="../kit-reference.html?field=statistics#distribution" lang="en">Full API reference</a></p>
             </template>
-            <template id="sampling" data-title="Sampling distribution" data-thumb="stat-sampling" data-keywords="dinh ly gioi han trung tam clt luat so lon lay mau trung binh mau phan phoi mau sai so chuan standard error simulation mo phong law of large numbers central limit theorem running mean">
+            <template id="sampling" data-title="Sampling distribution" data-thumb="stat-sampling" data-keywords="dinh ly gioi han trung tam clt luat so lon lay mau trung binh mau phan phoi mau sai so chuan standard error simulation mo phong law of large numbers central limit theorem running mean phan bo mau dinh li gioi han trung tam histogram bell curve hinh chuong sampling">
               <p>Tổng thể ở trên, một mẫu ở giữa, trung bình của mọi mẫu ở dưới. Lấy thêm mẫu thì hình dưới rõ dần; tăng cỡ mẫu n thì nó mới gần hình chuông, dù tổng thể méo.</p>
               <div class="k-specimen k-specimen--plain" data-label="A skewed population" data-files="fields/statistics/js/sampling.js · fields/statistics/css/sampling.css">
                 <figure class="k-viz k-stat-sampling">
@@ -227,7 +236,7 @@
                     "xLabel": "Minutes"
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Số minh hoạ. Đường đứt là phân phối chuẩn có độ lệch σ/√n. Kéo <b lang="en">Sample size n</b> xuống 1: hình dưới trở lại méo như tổng thể.</figcaption>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Ở <b lang="en">Many samples</b>, thống kê <b lang="en">Mean</b>: đường đứt là phân phối chuẩn có độ lệch σ/√n; kéo <b lang="en">Sample size n</b> xuống 1 thì hình dưới trở lại méo như tổng thể. Ở <b lang="en">One growing sample</b>: trung bình chạy của một mẫu lớn dần, càng về sau càng sát μ.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="One growing sample, a mean that settles" data-files="fields/statistics/js/sampling.js · fields/statistics/css/sampling.css">
@@ -236,7 +245,7 @@
                   <script type="application/json">
                   { "population": {"values": [1, 2, 3, 4, 5, 6]}, "view": "one", "start": 1000, "seed": 5 }
                   </script>
-                  <figcaption class="k-viz__caption">Luật số lớn: trung bình tiến về 3.5 khi số lần gieo tăng. Bấm <b lang="en">New run</b> để so nhiều lượt; dải nhạt hẹp dần theo 1/√n.</figcaption>
+                  <figcaption class="k-viz__caption">Luật số lớn, ở <b lang="en">One growing sample</b>: trung bình tiến về 3.5 khi số lần gieo tăng. Bấm <b lang="en">New run</b> để so nhiều lượt; dải nhạt hẹp dần theo 1/√n.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="A mean that never settles" data-files="fields/statistics/js/sampling.js · fields/statistics/css/sampling.css">
@@ -250,7 +259,7 @@
               </div>
               <p><a href="../kit-reference.html?field=statistics#sampling" lang="en">Full API reference</a></p>
             </template>
-            <template id="intervals" data-title="Confidence intervals" data-thumb="stat-intervals" data-keywords="khoang tin cay lap lai 100 lan do phu coverage margin of error sai so t z wald wilson ti le trung binh confidence level">
+            <template id="intervals" data-title="Confidence intervals" data-thumb="stat-intervals" data-keywords="khoang tin cay lap lai 100 lan do phu coverage margin of error sai so t z wald wilson ti le trung binh confidence level khoang uoc luong uoc luong khoang confidence interval ci error bar">
               <p>Làm cùng một nghiên cứu 100 lần. Mỗi vạch là một khoảng tin cậy; vạch đỏ cam có dấu × là khoảng trượt giá trị thật.</p>
               <div class="k-specimen k-specimen--plain" data-label="A mean, σ unknown" data-files="fields/statistics/js/intervals.js · fields/statistics/css/intervals.css">
                 <figure class="k-viz k-stat-intervals">
@@ -272,7 +281,7 @@
               </div>
               <p><a href="../kit-reference.html?field=statistics#intervals" lang="en">Full API reference</a></p>
             </template>
-            <template id="power" data-title="Power and errors" data-thumb="stat-power" data-keywords="kiem dinh gia thuyet power do manh sai lam loai 1 loai 2 alpha beta co mau h0 h1 mien bac bo muc y nghia type i type ii error sample size effect size cohen">
+            <template id="power" data-title="Power and errors" data-thumb="stat-power" data-keywords="kiem dinh gia thuyet power do manh sai lam loai 1 loai 2 alpha beta co mau h0 h1 mien bac bo muc y nghia type i type ii error sample size effect size cohen luc kiem dinh hypothesis testing power analysis duong tinh gia am tinh gia ab test a/b test">
               <p>Hai thế giới: H₀ đúng và H₁ đúng. Kéo mức khác biệt, cỡ mẫu, α để thấy báo nhầm đổi lấy bỏ sót ra sao, và cần bao nhiêu mẫu.</p>
               <div class="k-specimen k-specimen--plain" data-label="Two groups, two-sided" data-files="fields/statistics/js/power.js · fields/statistics/css/power.css">
                 <figure class="k-viz k-stat-power">
@@ -298,7 +307,7 @@
               </div>
               <p><a href="../kit-reference.html?field=statistics#power" lang="en">Full API reference</a></p>
             </template>
-            <template id="test" data-title="Hypothesis test" data-thumb="stat-test" data-keywords="kiem dinh gia thuyet t test welch paired bat cap anova chi binh phuong ti le p value p-value khoang tin cay co hieu ung cohen fisher q-q plot bac tu do doc lap goodness of fit significance">
+            <template id="test" data-title="Hypothesis test" data-thumb="stat-test" data-keywords="kiem dinh gia thuyet t test welch paired bat cap anova chi binh phuong ti le p value p-value khoang tin cay co hieu ung cohen fisher q-q plot bac tu do doc lap goodness of fit significance kiem dinh thong ke hypothesis testing ab test a/b test t-test so sanh hai nhom phan tich phuong sai ket qua thi nghiem statistical test">
               <p>Đưa số liệu, chọn tên kiểm định. Hình tính thống kê, p-value, khoảng tin cậy, cỡ hiệu ứng, rồi đọc kết quả thành một câu.</p>
               <div class="k-specimen k-specimen--plain" data-label="Paired t test" data-files="fields/statistics/js/test.js · fields/statistics/css/test.css">
                 <figure class="k-viz k-stat-test">
@@ -352,7 +361,7 @@
               </div>
               <p><a href="../kit-reference.html?field=statistics#test" lang="en">Full API reference</a></p>
             </template>
-            <template id="bayes" data-title="Bayesian updating" data-thumb="stat-bayes" data-keywords="bayes prior likelihood posterior tien nghiem hau nghiem beta binomial normal khoang kha tin credible interval cap nhat conjugate">
+            <template id="bayes" data-title="Bayesian updating" data-thumb="stat-bayes" data-keywords="bayes prior likelihood posterior tien nghiem hau nghiem beta binomial normal khoang kha tin credible interval cap nhat conjugate dinh ly bayes bayesian inference suy luan bayes niem tin">
               <p>Điều tin trước, bằng chứng, điều tin sau. Thêm từng dữ kiện để thấy posterior trượt dần về phía dữ liệu và hẹp lại.</p>
               <div class="k-specimen k-specimen--plain" data-label="A proportion, one observation at a time" data-files="fields/statistics/js/bayes.js · fields/statistics/css/bayes.css">
                 <figure class="k-viz k-stat-bayes">
@@ -390,7 +399,7 @@
               </div>
               <p><a href="../kit-reference.html?field=statistics#bayes" lang="en">Full API reference</a></p>
             </template>
-            <template id="resample" data-title="Resampling" data-thumb="stat-resample" data-keywords="permutation test hoan vi xao tron bootstrap rut lai co hoan lai khoang tin cay p value mo phong phi tham so randomization">
+            <template id="resample" data-title="Resampling" data-thumb="stat-resample" data-keywords="permutation test hoan vi xao tron bootstrap rut lai co hoan lai khoang tin cay p value mo phong phi tham so randomization lay mau lai kiem dinh hoan vi monte carlo shuffle resampling">
               <p>Không cần công thức phân phối: xáo nhãn hai nhóm nhiều lần để có p-value, hoặc rút lại từ chính mẫu nhiều lần để có khoảng tin cậy.</p>
               <div class="k-specimen k-specimen--plain" data-label="Permutation test" data-files="fields/statistics/js/resample.js · fields/statistics/css/resample.css">
                 <figure class="k-viz k-stat-resample">

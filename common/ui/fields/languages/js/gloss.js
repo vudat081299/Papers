@@ -15,7 +15,7 @@ Kit.define('lang-gloss', function (Kit) {
         return Kit.h('span', { class: 'k-lang-gloss__word' }, w.map(function (s) {
           var i = facts.length, gram = P.abbr(s.g, d.abbr);
           facts.push({ title: s.m, tag: s.g, text: (gram.length ? gram.join(', ') : 'nghĩa từ vựng') + '.' + (s.sep === '=' ? ' Phụ từ bám (clitic).' : s.sep === '-' ? ' Phụ tố hoặc thành tố ghép.' : s.sep === '~' ? ' Phần láy.' : '') });
-          var c = B.press(Kit.h('span', { class: 'k-lang-gloss__m' + (gram.length ? ' is-gram' : ''), 'aria-pressed': 'false', 'aria-label': s.m + ': ' + s.g }, [
+          var c = B.press(Kit.h('span', { class: 'k-lang-gloss__m' + (gram.length && !/[a-z]{2}/.test(s.g) ? ' is-gram' : ''), 'aria-pressed': 'false', 'aria-label': s.m + ': ' + s.g }, [
             Kit.h('span', { class: 'k-lang-gloss__s', lang: latin }, [s.sep ? Kit.h('i', null, s.sep) : null, s.m]),
             Kit.h('span', { class: 'k-lang-gloss__g', lang: 'en' }, [s.sep ? Kit.h('i', null, s.sep) : null].concat(s.g.split(/([.<>:\\\/])/).map(function (t) { return P.abbr(t, d.abbr).length || /^[A-Z0-9]{2,}$/.test(t) ? Kit.h('span', { class: 'k-lang-gloss__sc' }, t) : t; })))]), function () { pick(i); });
           c.__t = [s.sep + s.m, s.sep + s.g]; cells.push(c); return c;

@@ -1,7 +1,9 @@
 /* fields/statistics/js/calc.js — phần tính của bộ Statistics, không đụng DOM: Kit.statCalc. So với scipy: node common/ui/fields/statistics/tools/check.cjs
-   C.dist(tên, tham số) → {id, name, discrete, lo, hi, mean, sd, f(x), tails(x), inv(p, q), P(kiểu, a, b), cut(kiểu, p)}; ném {bad: 'câu báo'} khi tham số sai.
+   C.dist(tên, tham số) → {id, name, discrete, lo, hi, mean, sd, f(x), tails(x), inv(p, q), P(kiểu, a, b), cut(kiểu, p), open(kiểu, {a, b, p})}; ném {bad: 'câu báo'} khi tham số sai.
      tails(x) = [P(X ≤ x), P(X > x)], mỗi đuôi tính riêng nên đuôi xa vẫn đủ chữ số. inv(p, q): x nhỏ nhất có P(X ≤ x) ≥ p (q = 1 − p, đưa vào khi biết chính xác).
      kiểu: 'left' P(X ≤ b) · 'right' P(X ≥ a) · 'between' P(a ≤ X ≤ b) · 'outside' P(X ≤ a) + P(X ≥ b). Q(kiểu, a, b) = 1 − P, tính riêng nên không mất chữ số. cut: [a, b] ứng với xác suất p, outside chia đều hai đuôi.
+     Rời rạc hiếm khi có đúng p: left, right, outside lấy vùng lớn nhất có xác suất ≤ p (mỗi đuôi ≤ p / 2 với outside), between lấy khoảng có xác suất ≥ p.
+     open: [a, b] lúc mở hình; thiếu cả a, b, p thì giữa 95% hoặc đuôi 5%. Đầu không dùng (a của left, b của right) chỉ để điền ô, không được đổi đầu đang dùng.
    C.DISTS   danh mục: {id: {name, params: [{key, label, value, min, max, step, int}], …}}
    C.sampler(d) → rút(u): phân vị nhanh để mô phỏng, u ngẫu nhiên trong (0, 1)
    C.known(obj, [tên…], chỗ): ném {bad} khi có trường không biết, để gõ nhầm tên thì hình báo chứ không lặng lẽ dùng mặc định
@@ -232,10 +234,16 @@ Kit.define('stat-calc', function () {
     d.cut = function (kind, p) {
       function up(q) { var x = d.inv(1 - q, q); return disc && d.P('right', x) > q * (1 + 1e-12) ? x + 1 : x; }   // ngưỡng nhỏ nhất có P(X ≥ x) ≤ q
       function down(q) { var x = d.inv(q); return disc && d.tails(x)[0] > q * (1 + 1e-12) ? x - 1 : x; }          // ngưỡng lớn nhất có P(X ≤ x) ≤ q
-      if (kind === 'left') return [null, d.inv(p)];
+      if (kind === 'left') return [null, down(p)];
       if (kind === 'right') return [disc ? up(p) : d.inv(1 - p, p), null];
       if (kind === 'between') { var h = (1 - p) / 2; return [d.inv(h), d.inv(1 - h, h)]; }
       return [down(p / 2), up(p / 2)];
+    };
+    d.open = function (kind, o) {
+      var two = kind === 'between' || kind === 'outside', c = d.cut(kind, o.p != null ? o.p : kind === 'left' || kind === 'between' ? .95 : .05);
+      function end(i, k, q) { return o.p != null && c[i] != null ? c[i] : o[k] != null ? o[k] : c[i] != null ? c[i] : d.inv(q); }
+      var a = end(0, 'a', .025), b = end(1, 'b', .975);
+      return !two || a <= b ? [a, b] : o.a != null ? [a, a] : [b, b];
     };
     return d;
   };
