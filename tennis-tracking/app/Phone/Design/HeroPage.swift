@@ -17,6 +17,8 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
         self.content = content()
     }
 
+    private static var below: CGFloat { 1000 }
+
     private var isScrolled: Bool { pageTop <= stripBottom }
 
     var body: some View {
@@ -44,7 +46,11 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
             .padding(.horizontal, Space.page)
             .padding(.top, 22)
             .padding(.bottom, Space.xl)
-            .background(Palette.background, in: UnevenRoundedRectangle(topLeadingRadius: Radius.page, topTrailingRadius: Radius.page, style: .continuous))
+            .background {
+                // Further down than the words, so that a short page does not end above the dark ground.
+                UnevenRoundedRectangle(topLeadingRadius: Radius.page, topTrailingRadius: Radius.page, style: .continuous)
+                    .fill(Palette.background).padding(.bottom, -Self.below)
+            }
             .background { GeometryReader { proxy in Color.clear.preference(key: PageTop.self, value: proxy.frame(in: .global).minY) } }
             .padding(.top, -Radius.page)
     }

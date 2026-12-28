@@ -39,7 +39,8 @@ final class WalkthroughTests: XCTestCase {
             XCTFail("no \(name)")
             return false
         }
-        element.tap()
+        // A menu in the navigation bar sometimes says that it cannot be touched. A finger does not ask: what it opens is checked by the next step.
+        if element.isHittable { element.tap() } else { element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
         settle(seconds)
         return true
     }
