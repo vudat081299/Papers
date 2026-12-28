@@ -1,0 +1,3316 @@
+{
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "top",
+      "eyebrow": [
+        "Chính trị & kinh tế",
+        "Tự học"
+      ],
+      "title": "Các hệ tư tưởng chính trị: chủ nghĩa tư bản, chủ nghĩa Mác và các trường phái khác",
+      "lead": "Ai nên sở hữu, ai nên cầm quyền, và thế nào là công bằng? Trang này đi qua những câu trả lời lớn, từ Locke và Adam Smith, qua Marx và Lênin, tới công cuộc Đổi Mới ở Việt Nam, mỗi lần một ý.",
+      "meta": {
+        "items": [
+          "Khoảng 70 phút; các mục gập có thêm phần đào sâu"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "label": "Tóm tắt",
+      "big": "Mỗi hệ tư tưởng chính trị lớn là một bộ câu trả lời cho cùng vài câu hỏi về sở hữu, quyền lực và công bằng.",
+      "items": [
+        "**[[liberalism|Chủ nghĩa tự do]]** bắt đầu từ cá nhân và quyền sở hữu. Nó lớn lên cùng với [[capitalism|chủ nghĩa tư bản]], một hệ thống đem lại của cải lớn và cũng có những cái giá nặng nề.",
+        "**Marx** bắt đầu từ cách một xã hội sản xuất: vật chất có trước ý thức, mâu thuẫn làm sự vật biến đổi, lợi nhuận đến từ lao động không được trả công. Những người đi theo ông đã dựng nên các nhà nước dựa trên học thuyết này, với những thành tựu lớn và những cái giá khủng khiếp.",
+        "**Dân chủ xã hội, Hayek, chủ nghĩa bảo thủ, chủ nghĩa vô chính phủ và chủ nghĩa phát xít** trả lời cùng những câu hỏi ấy, mỗi bên một cách. [Mục 7](#compare) đặt tất cả cạnh nhau."
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "note",
+      "title": "Cách đọc trang này",
+      "blocks": [
+        "Những gì ta quen gọi là “sách của Marx” thật ra do nhiều người viết trong nhiều thập kỷ. Trang này luôn nói rõ ý nào là của ai:",
+        {
+          "type": "ul",
+          "items": [
+            "**Marx viết**: có trong văn bản Marx đã xuất bản hoặc để lại ở dạng bản thảo.",
+            "**Engels hệ thống hoá**, hoặc **giáo trình Liên Xô hệ thống hoá**: người khác về sau xếp các ý thành một hệ thống.",
+            "**Giáo trình Việt Nam dạy**: cách liệt kê và cách diễn đạt dùng trong môn học ở đại học."
+          ]
+        },
+        "Với mỗi hệ tư tưởng, trang trình bày lập luận mạnh nhất trước, rồi tới phê phán, rồi tới những gì đã xảy ra. Riêng với chủ nghĩa phát xít, trang giải thích vì sao nó từng lôi kéo được nhiều người. Trang không đứng về bên nào."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "questions",
+      "level": 1,
+      "title": "Sáu câu hỏi đằng sau mọi hệ tư tưởng",
+      "toc": "Sáu câu hỏi",
+      "blocks": [
+        "Một ngôi làng có một cái giếng. Nhiều năm trước, một gia đình đã đào nó, và cả làng cùng uống. Rồi một mùa hè hạn hán, nước cạn dần. Giếng ấy là của ai, của gia đình kia hay của cả làng? Ai quyết định mỗi nhà được múc bao nhiêu? Và thế nào là công bằng: mỗi nhà một xô như nhau, người đào được nhiều hơn, hay người khát nhất được nhiều hơn?",
+        "Các câu trả lời kéo theo nhau. Nếu giếng là của gia đình kia, họ có thể định giá nước. Nếu giếng là của làng thì phải họp, và phải có người đứng ra điều hành. Một **hệ tư tưởng** là một bộ câu trả lời gắn với nhau như thế, cộng với một cách kể vì sao thế giới thành ra như hôm nay và một chương trình cho việc cần làm tiếp theo.",
+        "Hệ tư tưởng nào trong trang này cũng trả lời sáu câu hỏi. Chúng sẽ trở lại, theo đúng thứ tự này, trong phần so sánh ở [mục 7](#compare).",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Câu hỏi",
+            "Trong chuyện cái giếng",
+            "Tên ngắn"
+          ],
+          "rows": [
+            [
+              "Ai sở hữu những thứ dùng để sản xuất?",
+              "Giếng là của ai?",
+              "**Sở hữu**"
+            ],
+            [
+              "Ai cầm quyền, và điều gì giới hạn họ?",
+              "Ai ra lệnh khi hạn hán, và có thay được người ấy không?",
+              "**Quyền lực**"
+            ],
+            [
+              "Phần chia thế nào là công bằng?",
+              "Chia đều, theo công sức, hay theo cơn khát?",
+              "**Công bằng**"
+            ],
+            [
+              "Sản xuất cái gì thì quyết định bằng cách nào?",
+              "Ai quyết định có đào giếng thứ hai hay không?",
+              "**Điều phối**"
+            ],
+            [
+              "Con người trước hết là gì: một cá nhân, thành viên một giai cấp, hay một phần của dân tộc?",
+              "Ở cuộc họp, bạn nói cho mình, cho nhóm thợ đào giếng, hay cho cả làng?",
+              "**Con người**"
+            ],
+            [
+              "Điều gì làm lịch sử chuyển động?",
+              "Điều gì làm làng thay đổi: một cái máy bơm mới, một ý tưởng mới, hay một cuộc tranh chấp?",
+              "**Biến đổi**"
+            ]
+          ]
+        },
+        "Có ba từ hay bị dùng lẫn cho nhau, trong khi chúng trả lời những câu hỏi khác nhau.",
+        {
+          "type": "defs",
+          "items": [
+            [
+              "[[capitalism|Chủ nghĩa tư bản]]",
+              "Một cách tổ chức kinh tế: tư nhân sở hữu, lao động làm thuê, sản xuất để kiếm lợi nhuận."
+            ],
+            [
+              "[[liberalism|Chủ nghĩa tự do]]",
+              "Một tư tưởng chính trị: con người có các quyền, và chính quyền phải bị giới hạn."
+            ],
+            [
+              "Dân chủ",
+              "Một cách chọn ra người cầm quyền và thay họ."
+            ]
+          ]
+        },
+        "Ba thứ này có phần chung, nhưng có cái này không có nghĩa là có cái kia. Chile từ năm 1973 đến 1990 là một ví dụ: cải cách theo thị trường tự do dưới một chế độ độc tài quân sự[^wiki-neoliberalism].",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Dễ nhầm · “Tả là tốt, hữu là xấu” (hoặc ngược lại)",
+          "blocks": [
+            "Một trục từ tả sang hữu không chứa nổi sáu câu hỏi. Người theo chủ nghĩa vô chính phủ và người theo chủ nghĩa Mác – Lênin đều bác bỏ sở hữu tư nhân đối với nhà máy, nên đều được gọi là “tả”. Nhưng về nhà nước thì họ trái ngược hẳn: một bên muốn xoá bỏ ngay, bên kia muốn giành lấy và sử dụng nó."
+          ]
+        },
+        "Vậy là có sáu câu hỏi. Hệ tư tưởng hiện đại đầu tiên trả lời cả sáu bằng *cá nhân* là chủ nghĩa tự do."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "liberalism",
+      "level": 1,
+      "title": "Chủ nghĩa tự do và sự ra đời của chủ nghĩa tư bản",
+      "toc": "Tự do và tư bản",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "locke",
+          "text": "Locke: quyền có trước nhà cầm quyền",
+          "toc": "Locke"
+        },
+        "Bạn đi trong khu rừng chung, nhặt mấy hạt sồi rồi ăn. Chẳng ai bảo bạn ăn cắp. Nhưng hạt sồi trở thành của bạn từ lúc nào: lúc ăn, lúc nấu, hay lúc nhặt lên? Triết gia người Anh John Locke đặt câu hỏi này năm 1689[^locke-1689]. Ông trả lời: từ lúc nhặt. Công sức của bạn là của bạn, nên khi bạn trộn công sức của mình vào một thứ chưa thuộc về ai, thứ ấy thành của bạn.",
+        {
+          "type": "quote",
+          "lang": "vi",
+          "text": "Bất cứ thứ gì con người lấy ra khỏi trạng thái mà tự nhiên đã tạo ra và để lại, người ấy đã trộn lao động của mình vào đó, đã gắn thêm vào đó một cái gì của riêng mình, và nhờ vậy biến nó thành tài sản của mình.",
+          "by": "John Locke",
+          "work": "Hai khảo luận về chính quyền",
+          "where": "1689, Khảo luận thứ hai, §27"
+        },
+        "Locke kèm một điều kiện: phải chừa lại cho người khác đủ dùng và cũng tốt như thế. Dù vậy, đây là một bước rất xa. Nếu tài sản đến từ lao động chứ không phải do vua ban, thì con người có quyền từ trước khi có chính quyền. Chính quyền chỉ là bên được uỷ thác. Người dân lập ra nó để bảo vệ tính mạng, tự do và [[private-property|tài sản]] của mình, và có thể thay nó khi nó phản lại sự uỷ thác ấy.",
+        "Đó là cốt lõi của [[liberalism|chủ nghĩa tự do]]: cá nhân đứng trước, quyền lực phải có giới hạn. Ở Mỹ ngày nay, từ “liberal” thường chỉ phe trung tả. Trang này dùng nghĩa cũ hơn và rộng hơn.",
+        {
+          "type": "h3",
+          "id": "birth",
+          "text": "Chủ nghĩa tư bản sinh ra ở đâu"
+        },
+        "Nước Anh thời Locke còn thay đổi theo một hướng khác. Ở châu Âu phong kiến, phần lớn người dân sống nhờ một mảnh ruộng. Ruộng ấy không hẳn là của họ, họ phải nộp cho lãnh chúa một phần hoa lợi hoặc đi làm không công một số ngày, nhưng họ tự nuôi được mình. Ít ai phải đi làm thuê mới sống nổi.",
+        "[[capitalism|Chủ nghĩa tư bản]] không đồng nghĩa với mua bán. Chợ búa đã có từ hàng nghìn năm. Cái mới là lao động làm thuê và sản xuất để kiếm lời trở thành cách làm ra của cải thông thường. Muốn vậy, hai nhóm người phải gặp nhau: người có tiền để đầu tư, và người không có gì để bán ngoài khả năng làm việc của mình. Nước Anh là trường hợp điển hình. Bốn dòng chảy đã gặp nhau ở đó.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Dòng chảy",
+            "Chuyện gì đã xảy ra",
+            "Ai nhấn mạnh"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "**Ruộng đất**",
+                "[[enclosure|Rào đất]]: ruộng chung, bãi chung biến thành trang trại tư. Từ 1604 đến 1914, hơn 5,200 đạo luật rào đất áp dụng cho 6.8 triệu mẫu Anh, khoảng một phần năm nước Anh[^wiki-enclosure].",
+                "Marx"
+              ]
+            },
+            [
+              "**Buôn bán, thuộc địa, nô lệ**",
+              "Lợi nhuận đến từ buôn bán đường biển và đồn điền. Khoảng 12.5 triệu người châu Phi bị chở qua Đại Tây Dương, 10.7 triệu người sống sót sau chuyến đi[^wiki-slavetrade].",
+              "Marx; một phần là Acemoglu, Johnson và Robinson"
+            ],
+            [
+              "**Máy móc**",
+              "Cách mạng công nghiệp, từ khoảng 1760: máy kéo sợi, máy hơi nước, nhà máy[^wiki-industrial].",
+              "Các nhà sử học về công nghệ"
+            ],
+            [
+              "**Thể chế**",
+              "Tài sản được bảo đảm, có tín dụng, và nhà vua không được tuỳ ý tịch thu.",
+              "Acemoglu, Johnson và Robinson; họ cho rằng buôn bán qua Đại Tây Dương đã củng cố các giới hạn này[^ajr2005]"
+            ]
+          ]
+        },
+        "Các nhà sử học vẫn còn tranh luận mỗi dòng nặng bao nhiêu. Hãy nhớ hai dòng đầu: lời giải thích của Marx về nguồn gốc của tư bản, ở [mục 4](#primitive-accumulation), dựa trên chúng.",
+        {
+          "type": "h3",
+          "id": "smith",
+          "text": "Smith: những người xa lạ hợp tác với nhau",
+          "toc": "Smith"
+        },
+        "Năm 1776, Adam Smith kể về một xưởng nhỏ làm đinh ghim[^smith-1776]. Một người chưa học nghề, làm một mình, có khi cả ngày không xong nổi 20 chiếc. Mười người chia nhau việc, người kéo dây thép, người cắt, người mài nhọn, làm được khoảng 48,000 chiếc, tức 4,800 chiếc mỗi người. Chia công việc thành từng khâu như thế gọi là phân công lao động. Smith coi đó là nguồn lớn nhất của sự giàu có.",
+        "Nhưng nếu bạn chỉ làm đinh ghim, bạn phải nhờ người lạ để có bánh mì, giày dép và mọi thứ khác. Ai bảo người thợ bánh phải nướng bao nhiêu? Không ai cả. Khi thiếu bánh, giá bánh tăng, và giá tăng kéo thêm người vào nghề làm bánh. Nhờ giá cả, hàng triệu người xa lạ khớp được việc của mình với nhau mà không cần ai lập kế hoạch, dù mỗi người chỉ lo kiếm sống cho mình.",
+        {
+          "type": "quote",
+          "lang": "vi",
+          "text": "Chúng ta có bữa tối không phải nhờ lòng tốt của người bán thịt, người nấu bia hay người làm bánh, mà nhờ họ quan tâm đến lợi ích của chính họ.",
+          "by": "Adam Smith",
+          "work": "Của cải của các dân tộc",
+          "where": "1776, quyển I, chương 2"
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Dễ nhầm · “Smith bảo lòng tham là tốt”",
+          "blocks": [
+            "Smith không phải người cổ vũ cho giới kinh doanh. “Bàn tay vô hình” chỉ xuất hiện một lần trong cuốn sách rất dày này, ở đoạn nói về những nhà đầu tư thích giữ vốn trong nước. Ông còn cảnh báo rằng người thợ cả đời lặp lại vài thao tác đơn giản “thường trở nên ngu dốt đến mức một con người có thể ngu dốt” (quyển V, chương 1), và muốn có trường học công để chữa điều đó. Ý ông hẹp hơn nhiều: khi có cạnh tranh, lợi ích riêng *có thể* phục vụ người khác."
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ricardo",
+          "text": "Ricardo: câu hỏi còn bỏ ngỏ",
+          "toc": "Ricardo"
+        },
+        "Giá cả lên xuống hằng ngày, nhưng xoay quanh cái gì? Vì sao một chiếc áo thường đắt hơn một ổ bánh mì? David Ricardo trả lời năm 1817[^ricardo-1817]. Với những thứ có thể làm ra hết lần này đến lần khác, giá trị chủ yếu tuỳ vào lượng lao động cần để làm ra chúng, so với các hàng khác. Trồng bông tốn lao động, dệt vải tốn lao động, may áo tốn lao động. Tranh quý hiếm là chuyện khác, vì không ai làm thêm được.",
+        "Ricardo còn thấy thu nhập được chia cho ba nhóm: địa tô cho chủ đất, lợi nhuận cho chủ tư bản, tiền công cho người lao động. Phần này phình ra thì phần kia có thể teo lại, nên lợi ích của họ có thể xung đột. Từ đó nảy ra một câu hỏi khó. Nếu lao động là nguồn gốc của giá trị, thì lợi nhuận từ đâu ra, và vì sao người lao động vẫn nghèo?",
+        {
+          "type": "h3",
+          "id": "capitalism-record",
+          "text": "Chủ nghĩa tư bản: được gì, mất gì",
+          "toc": "Được gì, mất gì"
+        },
+        "Trước khi đi theo câu hỏi ấy, hãy nhìn lại những gì đã xảy ra. Cả hai khung dưới đây cùng đúng.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Những gì nó mang lại"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "Mức tăng sản lượng và tuổi thọ lớn nhất trong lịch sử. Người ủng hộ cho rằng đó là nhờ cạnh tranh: doanh nghiệp phải liên tục tìm cách làm tốt hơn, rẻ hơn.",
+                    "Ở dạng tự do của nó, con người được đổi việc, nói ra ý kiến, mở doanh nghiệp và bỏ phiếu thay người cầm quyền.",
+                    "Tỷ lệ người cực nghèo trên thế giới, tức sống dưới \\$2.15 một ngày, giảm từ khoảng 38% năm 1990 xuống khoảng 8.5% năm 2024[^wb-poverty]. (Năm 2025 Ngân hàng Thế giới nâng chuẩn lên \\$3, nên các con số mới cao hơn.) Phần lớn mức giảm ấy diễn ra ở Trung Quốc, và Việt Nam cũng là một trường hợp rõ rệt. Cả hai nước kết hợp thị trường với sự cầm quyền của một đảng, nên bên nào cũng nhận thành công ấy về mình."
+                  ]
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Cái giá của nó"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "Chế độ nô lệ và chinh phục thuộc địa đi cùng với quá trình đi lên ấy. Chỉ riêng trên đường vượt Đại Tây Dương, khoảng 1.8 triệu người châu Phi đã chết[^wiki-slavetrade]. Dưới sự cai trị của Anh, nạn đói làm chết khoảng một triệu người ở Ireland (1845–52) và ước tính 0.8–3.8 triệu người ở Bengal (1943); mất mùa hoặc chiến tranh góp phần gây ra, và chính sách của chính quyền cũng vậy[^wiki-irish][^wiki-bengal]. Tăng trưởng dựa vào chinh phục thuộc địa đến mức nào thì vẫn còn tranh luận.",
+                    "Ở nước Anh thời đầu công nghiệp, sản lượng trên mỗi người thợ tăng suốt mấy chục năm mà tiền công thực tế gần như đứng yên, theo số liệu của nhà sử học kinh tế Robert Allen. Ông gọi đó là “quãng lặng Engels”[^allen2009]. Một số nhà sử học khác ngờ rằng tiền công không đứng yên đến thế.",
+                    "Khủng hoảng lớn cứ trở lại. Năm 1929 và năm 2008, đổ vỡ tài chính làm hàng triệu người khắp thế giới mất việc."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Locke và chế độ nô lệ",
+          "blocks": [
+            "Locke viết rằng con người sinh ra tự do. Ông cũng có cổ phần trong Công ty Hoàng gia châu Phi, một công ty buôn nô lệ, và tham gia soạn hiến pháp cho thuộc địa Carolina, văn bản trao cho chủ nô quyền tuyệt đối với nô lệ[^wiki-locke].",
+            "Các nhà sử học chưa thống nhất hai điều ấy đi với nhau thế nào. Có người coi ông là đồng tác giả của bản hiến pháp và kết luận rằng tự do của ông chỉ dành cho một số người. Người khác nhắc rằng ông là thư ký ăn lương, ghi lại điều các chủ thuộc địa muốn, và một phần lương được trả bằng cổ phần công ty. Họ nói thêm rằng lý thuyết ông viết về sau bác bỏ việc cha mẹ là nô lệ thì con cũng thành nô lệ.",
+            "Dù theo cách nào, câu chuyện này đặt ra một câu hỏi mà người phê phán chủ nghĩa tự do đến nay vẫn hỏi: khi một lý thuyết nói “mọi người”, ai được tính vào đó?"
+          ]
+        },
+        "Câu hỏi của Ricardo vẫn còn đó: lao động là nguồn gốc của giá trị, mà người lao động vẫn nghèo. Một triết gia trẻ người Đức đã nhận lấy câu hỏi ấy. Trước khi đến với kinh tế học của ông, cần xem ông nhìn thế giới như thế nào."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "philosophy",
+      "level": 2,
+      "title": "Triết học Mác – Lênin: vật chất, biến đổi và lịch sử",
+      "toc": "Triết học Mác – Lênin",
+      "blocks": [
+        "Marx nổi tiếng nhất vì kinh tế học, nhưng phần kinh tế ấy dựa trên một cách nhìn thế giới. Mục này dựng lại cách nhìn đó qua bốn bước: thế giới là gì, nó biến đổi ra sao, ta hiểu được nó bằng cách nào, và từ đó nói được gì về xã hội.",
+        {
+          "type": "h3",
+          "id": "which-book",
+          "toc": "Sách nào nói điều gì",
+          "text": "Sách nào nói điều gì"
+        },
+        "Cái mà sinh viên Việt Nam nhớ là “triết học Mác” không phải do một mình Marx viết. Nhiều người viết ra nó trong khoảng chín mươi năm, và vài phần nổi tiếng nhất lại không có trong sách của chính Marx. Cột cuối của bảng dẫn tới chỗ trên trang này dùng đến từng cuốn.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Sách",
+            "Tác giả, năm",
+            "Cho ta điều gì",
+            "Ở đâu trên trang này"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "*Luận cương về Feuerbach*",
+                "Marx, viết 1845, in 1888",
+                "Thực tiễn là phép thử của chân lý",
+                "[Thực tiễn](#practice)"
+              ]
+            },
+            {
+              "cells": [
+                "*Tuyên ngôn của Đảng Cộng sản*",
+                "Marx và Engels, 1848",
+                "Đấu tranh giai cấp; khen và phê phán chủ nghĩa tư bản",
+                "[Lịch sử](#historical-materialism), [Nhà nước](#states)"
+              ]
+            },
+            {
+              "cells": [
+                "*Góp phần phê phán khoa kinh tế chính trị*, Lời tựa",
+                "Marx, 1859",
+                "Cơ sở hạ tầng, kiến trúc thượng tầng, phương thức sản xuất",
+                "[Lịch sử](#historical-materialism)"
+              ]
+            },
+            {
+              "cells": [
+                "*Tư bản*, quyển I",
+                "Marx, 1867",
+                "Hàng hoá, giá trị, giá trị thặng dư, tích luỹ",
+                "[Kinh tế](#economics)"
+              ]
+            },
+            {
+              "cells": [
+                "*Tư bản*, quyển II",
+                "Marx, Engels biên tập, 1885",
+                "Lưu thông và chu chuyển của tư bản",
+                "[Chu chuyển](#turnover)"
+              ]
+            },
+            {
+              "cells": [
+                "*Tư bản*, quyển III",
+                "Marx, Engels biên tập, 1894",
+                "Lợi nhuận, lợi tức, địa tô, tỷ suất lợi nhuận giảm dần",
+                "[Lợi nhuận](#profit)"
+              ]
+            },
+            {
+              "cells": [
+                "*Phê phán Cương lĩnh Gotha*",
+                "Marx, viết 1875, in 1891",
+                "Hai giai đoạn của chủ nghĩa cộng sản",
+                "[Nhà nước](#states)"
+              ]
+            },
+            {
+              "cells": [
+                "*Chống Dühring*",
+                "Engels, 1878",
+                "Thế giới quan trình bày thành hệ thống; các quy luật kèm ví dụ",
+                "[Ba quy luật](#principles-laws)"
+              ]
+            },
+            {
+              "cells": [
+                "*Biện chứng của tự nhiên*",
+                "Engels, bản thảo, in 1925",
+                "“Ba quy luật” xếp thành danh sách",
+                "[Ba quy luật](#principles-laws)"
+              ]
+            },
+            {
+              "cells": [
+                "*Ludwig Feuerbach và sự cáo chung của triết học cổ điển Đức*",
+                "Engels, 1886",
+                "“Vấn đề cơ bản của triết học”",
+                "[Thế giới quan](#worldview)"
+              ]
+            },
+            {
+              "cells": [
+                "*Chủ nghĩa duy vật và chủ nghĩa kinh nghiệm phê phán*",
+                "Lênin, 1909",
+                "Định nghĩa vật chất",
+                "[Vật chất](#matter)"
+              ]
+            },
+            {
+              "cells": [
+                "*Chủ nghĩa đế quốc*; *Nhà nước và cách mạng*",
+                "Lênin, 1917; 1918",
+                "Giai đoạn độc quyền; nhà nước",
+                "[Nhà nước](#states)"
+              ]
+            }
+          ]
+        },
+        "Ngay cả cái tên cũng có sau. Marx chưa bao giờ dùng cụm từ “[[dialectical-materialism|chủ nghĩa duy vật biện chứng]]”. Joseph Dietzgen đặt ra nó năm 1887, rồi Georgi Plekhanov phổ biến trong thập niên 1890[^wiki-diamat]. Năm 1938, một tập sách mỏng của Stalin đưa nó vào khuôn sách giáo khoa chính thức[^wiki-stalin1938].",
+        {
+          "type": "h3",
+          "id": "worldview",
+          "toc": "Thế giới quan",
+          "text": "Thế giới quan"
+        },
+        "Một trận lũ cuốn sạch ngôi làng. Người hàng xóm này nói thần sông nổi giận. Người kia nói đập ở thượng nguồn xả nước sai lúc. Cả hai nhìn thấy cùng một dòng nước. Nhưng ngày mai, người thứ nhất sẽ sắm lễ cúng, còn người thứ hai sẽ đi hỏi xem ai vận hành cái đập.",
+        "Họ khác nhau không phải ở một chi tiết. Họ khác nhau ở cả bức tranh mà mỗi người dùng để xếp các chi tiết vào. Bức tranh ấy gọi là **[[worldview|thế giới quan]]**. Ai cũng có một thế giới quan, kể cả người chưa từng đọc triết học. Nó trả lời ba câu hỏi: Thế giới này như thế nào? Mình đứng ở đâu trong đó? Vậy mình nên làm gì?",
+        "Giáo trình Việt Nam dạy một định nghĩa đầy đủ hơn: thế giới quan là toàn bộ hệ thống tri thức, tình cảm, niềm tin và lý tưởng về thế giới và về vị trí của con người trong thế giới ấy; nó định hướng việc ta làm. Trong lịch sử có ba hình thức. Thế giới quan *huyền thoại* giải thích thế giới bằng những câu chuyện, thế giới quan *tôn giáo* bằng đức tin, thế giới quan *triết học* bằng khái niệm và lập luận. Triết học là hạt nhân lý luận của thế giới quan: phần nói rõ mình giả định điều gì và đưa ra lý lẽ.",
+        "Giả định nào quan trọng nhất? Engels trả lời bằng điều ông gọi là [[basic-question-of-philosophy|vấn đề cơ bản của triết học]]:",
+        {
+          "type": "quote",
+          "text": "Vấn đề cơ bản lớn của mọi triết học, đặc biệt là của triết học thời gần đây, là vấn đề quan hệ giữa tư duy và tồn tại.",
+          "by": "Friedrich Engels",
+          "work": "Ludwig Feuerbach và sự cáo chung của triết học cổ điển Đức",
+          "where": "phần 2, 1886"
+        },
+        "Vấn đề này có hai mặt. Mặt thứ nhất: thế giới có trước hay tinh thần có trước? Câu trả lời chia các nhà triết học thành hai phe lớn.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Câu trả lời",
+            "Cái gì có trước",
+            "Ví dụ"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "[[materialism|Chủ nghĩa duy vật]]",
+                "Vật chất. Tinh thần là sản phẩm của bộ não và của đời sống xã hội.",
+                "Feuerbach, Marx"
+              ]
+            },
+            {
+              "cells": [
+                "[[idealism|Chủ nghĩa duy tâm]] khách quan",
+                "Một tinh thần hay Ý niệm tồn tại bên ngoài đầu óc con người",
+                "Platon, Hegel"
+              ]
+            },
+            {
+              "cells": [
+                "Chủ nghĩa duy tâm chủ quan",
+                "Cảm giác của chính tôi; sự vật là cái tôi cảm thấy",
+                "Berkeley"
+              ]
+            }
+          ]
+        },
+        "Mặt thứ hai: con người có nhận thức được thế giới không? Phần lớn triết gia ở cả hai phe nói có. *Thuyết bất khả tri* nói không, hoặc nói ta chỉ biết được sự vật hiện ra với ta như thế nào.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Dễ nhầm · “Duy vật là thực dụng, duy tâm là mê tín”",
+          "blocks": [
+            "Ngày thường, người ta hay gọi người ham tiền là duy vật, người tin bói toán là duy tâm. Trong triết học, hai từ này chỉ nói cái gì có trước. Một người duy vật vẫn có thể sống giản dị và chết vì lý tưởng."
+          ]
+        },
+        "Nguồn: Engels, *Ludwig Feuerbach*, phần 2[^engels-lf]. Định nghĩa thế giới quan và ba hình thức của nó theo giáo trình Việt Nam[^gt-triet].",
+        {
+          "type": "h3",
+          "id": "dialectics",
+          "toc": "Hai cách nhìn",
+          "text": "Hai cách nhìn: siêu hình và biện chứng"
+        },
+        "Hãy lấy một tấm ảnh chụp đứa trẻ, và một cuốn phim quay chính đứa trẻ ấy suốt mười năm. Tấm ảnh không sai. Nhưng nhìn vào ảnh, bạn không thấy được sự lớn lên. Theo những người mác-xít, tư duy cũng có thể giống tấm ảnh hoặc giống cuốn phim.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Siêu hình: tấm ảnh"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "Sự vật tách rời nhau và đứng yên.",
+                    "Thay đổi chỉ là nhiều lên hay ít đi.",
+                    "Nguyên nhân thay đổi đến từ bên ngoài."
+                  ]
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Biện chứng: cuốn phim"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "Sự vật liên hệ với nhau và luôn biến đổi.",
+                    "Thay đổi có thể sinh ra cái mới.",
+                    "Nguyên nhân chính là sự giằng co bên trong sự vật."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Cách thứ nhất là [[metaphysical-method|phương pháp siêu hình]], cách thứ hai là [[dialectics|phép biện chứng]]. Tấm ảnh vẫn có ích: muốn đếm hay phân loại, ta phải giữ sự vật đứng yên một lát. Sai lầm là quên mất mình vừa dừng phim. Cũng cần cẩn thận với từ này. Ngoài chủ nghĩa Mác, *siêu hình học* thường chỉ ngành nghiên cứu những gì tồn tại ở mức khái quát nhất, và đó không phải lời chê.",
+        "Marx ghép lại hai ý vốn nằm ở hai nơi:",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Hegel",
+              "text": "Biện chứng: mọi thứ phát triển nhờ mâu thuẫn của chính nó. Nhưng cái phát triển là Ý niệm, còn thế giới đi theo sau."
+            },
+            {
+              "title": "Feuerbach",
+              "text": "Duy vật: tự nhiên có trước, và con người tạo ra Chúa chứ không phải ngược lại. Nhưng con người ở đây chủ yếu đứng nhìn, và thiếu mất lịch sử."
+            },
+            {
+              "title": "Marx và Engels",
+              "on": true,
+              "text": "Vừa duy vật vừa biện chứng: một thế giới có thật và đang phát triển, cùng những con người thay đổi nó bằng hành động."
+            }
+          ]
+        },
+        "Triết học chỉ là một trong ba nguồn gốc. Lênin gọi học thuyết của Marx là người kế thừa “triết học Đức, kinh tế chính trị học Anh và chủ nghĩa xã hội Pháp”[^lenin-three]. Phần của nước Anh sẽ trở lại ở mục [Kinh tế chính trị Mác](#economics).",
+        "Nguồn: Engels, *Ludwig Feuerbach*[^engels-lf]; Lênin, *Ba nguồn gốc và ba bộ phận cấu thành của chủ nghĩa Mác*.",
+        {
+          "type": "h3",
+          "id": "matter",
+          "toc": "Vật chất",
+          "text": "Vật chất"
+        },
+        "Khoảng năm 1900, vật lý học gặp chuyện khó. Nhiều nhà khoa học từng hình dung thế giới xây bằng những nguyên tử nhỏ, cứng, không thể phá vỡ. Rồi người ta tìm ra tia X, hiện tượng phóng xạ và electron. Hoá ra nguyên tử gồm nhiều phần, và có loại tự vỡ ra. Một số người viết kết luận rằng chính vật chất đã biến mất.",
+        "Năm 1909, Lênin đáp lại: chỉ có *hình dung* cũ về vật chất là biến mất. Nếu định nghĩa vật chất là “những nguyên tử nhỏ và cứng” thì mỗi phát hiện mới lại có thể làm đổ định nghĩa. Vì vậy ông không nói vật chất làm bằng gì. Ông để việc đó cho vật lý, và định nghĩa [[matter|vật chất]] qua quan hệ của nó với ý thức chúng ta:",
+        {
+          "type": "quote",
+          "text": "Vật chất là một phạm trù triết học dùng để chỉ thực tại khách quan được đem lại cho con người trong cảm giác, được cảm giác của chúng ta chép lại, chụp lại, phản ánh, và tồn tại không lệ thuộc vào cảm giác.",
+          "by": "V. I. Lênin",
+          "work": "Chủ nghĩa duy vật và chủ nghĩa kinh nghiệm phê phán",
+          "where": "chương 2 §4, 1909"
+        },
+        "Câu này dài, nhưng chỉ nói ba điều:",
+        {
+          "type": "ul",
+          "items": [
+            "**“Một phạm trù triết học.”** Vật chất không phải một thứ nằm bên cạnh những thứ khác, như nước hay sắt. Đó là từ khái quát nhất để gọi tất cả những gì có thật ở bên ngoài ý thức.",
+            "**“Thực tại khách quan … tồn tại không lệ thuộc vào cảm giác.”** [[objective-reality|Thực tại khách quan]] là cái vẫn ở đó dù bạn có biết, có thích, có tin hay không. Đây là phần cốt lõi của định nghĩa.",
+            "**“Được đem lại cho con người trong cảm giác.”** Nó không bị giấu kín mãi mãi. Nó tác động lên giác quan của ta, trực tiếp hoặc qua dụng cụ, nên ta có thể hiểu được nó."
+          ]
+        },
+        "Vậy có một phép thử đơn giản: **khi tôi thôi không tin vào nó nữa, nó có còn đó không?**",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Trường hợp",
+            "Theo nghĩa này, có phải vật chất không?",
+            "Vì sao"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Hòn đá",
+                "Có",
+                "Nó có đó từ trước khi có ai nhìn thấy."
+              ]
+            },
+            {
+              "cells": [
+                "Ánh sáng, trọng lực, sóng radio",
+                "Có",
+                "Không cầm được, nhưng chúng vẫn tác động dù bạn biết hay không."
+              ]
+            },
+            {
+              "cells": [
+                "Giá cà phê thế giới",
+                "Người mác-xít nói có",
+                "Khác hòn đá, giá cả cần có con người. Nhưng nó không nghe theo ý nghĩ của riêng ai: nó có thể làm phá sản một người trồng cà phê ở Đắk Lắk chưa từng đồng ý với nó. Theo nghĩa đó, người mác-xít coi cả quan hệ xã hội là khách quan."
+              ]
+            },
+            {
+              "cells": [
+                "Con kỳ lân",
+                "Không",
+                "Chỉ có *ý nghĩ* về nó tồn tại, trong đầu con người."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Dễ nhầm · Ba điều “vật chất” không có nghĩa là",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Không phải tiền bạc, của cải.** Ngày thường ta nói “đời sống vật chất” để chỉ thu nhập và tiện nghi. Từ của triết học rộng hơn nhiều: các vì sao và vi khuẩn cũng là vật chất.",
+                "**Không chỉ là thứ sờ được.** Ánh sáng và trọng lực cũng tính.",
+                "**Không phải “chất”.** Hai từ trông giống nhau. *Vật chất* là tất cả những gì có thật bên ngoài ý thức. *[Chất](#quantity-quality)* là cái làm cho một sự vật là loại sự vật này."
+              ]
+            }
+          ]
+        },
+        "Theo cách nhìn này, vật chất không bao giờ đứng yên. Engels viết: “Vận động là phương thức tồn tại của vật chất. Chưa bao giờ và chưa ở đâu có vật chất mà không có vận động, và cũng không thể có”[^engels-ad]. [[motion|Vận động]] ở đây là mọi kiểu biến đổi, từ hòn đá rơi tới một xã hội đang thay đổi. Không gian và thời gian là hình thức tồn tại của vật chất. Đứng yên là có thật nhưng tương đối: bạn ngồi yên trên ghế, trên một hành tinh đang quay.",
+        "Nguồn: Lênin, *Chủ nghĩa duy vật và chủ nghĩa kinh nghiệm phê phán*, chương 2 §4[^lenin-mec]; Engels, *Chống Dühring*, phần I, chương 6.",
+        {
+          "type": "h3",
+          "id": "consciousness",
+          "toc": "Ý thức",
+          "text": "Ý thức, và cách nó tác động trở lại"
+        },
+        "Một kiến trúc sư vẽ một ngôi nhà. Bản vẽ nói gì thì nói, ngôi nhà vẫn phải tuân theo trọng lực. Nhưng không có bản vẽ thì cũng không có ngôi nhà. Ví dụ này chứa đủ hai nửa của quan điểm mác-xít về ý thức.",
+        "[[consciousness|Ý thức]] là sự phản ánh năng động thế giới khách quan vào bộ não con người. “Phản ánh” nghĩa là nội dung của nó lấy từ thế giới. “Năng động” nghĩa là nó không phải tấm gương: nó chọn lọc, kết nối, và hình dung ra cái chưa có. Giáo trình Việt Nam nêu hai nguồn gốc. Nguồn gốc tự nhiên là bộ não và thế giới tác động lên nó. Nguồn gốc xã hội là lao động và ngôn ngữ: con người học cách suy nghĩ khi cùng làm việc và nói với nhau về việc ấy.",
+        "Vậy vật chất có trước và xét đến cùng là cái quyết định. Nhưng ý thức có tính độc lập tương đối và tác động trở lại thế giới. Nó chỉ làm được thế thông qua việc con người làm. Bản kế hoạch nằm trong ngăn kéo không nhấc nổi viên gạch nào.",
+        "Từ đó giáo trình Việt Nam rút ra một quy tắc: xuất phát từ thực tế, tôn trọng quy luật khách quan, và phát huy tính năng động của mình. Sai lầm ngược lại là tin rằng chỉ cần ý chí là đủ, gọi là “chủ quan duy ý chí”. Tại Đại hội VI năm 1986, Đảng Cộng sản Việt Nam đã dùng cụm từ này để phê bình chính sách trước đó của mình[^baolaocai-dh6].",
+        "Nguồn: Giáo trình Việt Nam dạy danh sách và cách diễn đạt này[^gt-triet]; ý “vật chất có trước” là của Engels và Lênin.",
+        {
+          "type": "h3",
+          "id": "principles-laws",
+          "toc": "Nguyên lý và quy luật",
+          "text": "Hai nguyên lý và ba quy luật: tấm bản đồ"
+        },
+        "Hạn hán ở Brazil làm giá cà phê ở Đắk Lắk tăng. Đó là nguyên lý thứ nhất của phép biện chứng, [[universal-connection|mối liên hệ phổ biến]]: mọi sự vật phụ thuộc và tác động lẫn nhau. Nguyên lý thứ hai là *sự phát triển*: theo thời gian có sự đi lên từ thấp đến cao, từ đơn giản đến phức tạp, có lúc đi vòng, có lúc thụt lùi. Bài học là nhìn sự vật trong toàn thể, trong hoàn cảnh của nó, và trong vận động.",
+        "Ba quy luật nói kỹ hơn về sự biến đổi. Mỗi quy luật trả lời một câu hỏi khác nhau.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Quy luật",
+            "Trả lời câu hỏi",
+            "Nói ngắn"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "[Lượng và chất](#quantity-quality)",
+                "Biến đổi diễn ra **như thế nào**?",
+                "Từ từ, từ từ, rồi nhảy vọt"
+              ]
+            },
+            {
+              "cells": [
+                "[Thống nhất và đấu tranh của các mặt đối lập](#contradiction)",
+                "**Vì sao** nó diễn ra?",
+                "Vì có sự giằng co bên trong"
+              ]
+            },
+            {
+              "cells": [
+                "[Phủ định của phủ định](#negation)",
+                "Nó đi **về đâu**?",
+                "Về lại chỗ đầu, nhưng cao hơn"
+              ]
+            }
+          ]
+        },
+        "Ai lập ra danh sách này? Engels. Ông lấy ba quy luật từ Hegel và đặt chúng cạnh nhau trong *Biện chứng của tự nhiên*[^engels-dn]. Marx dùng các ý ấy ở chỗ này chỗ kia và chưa bao giờ viết một danh sách như vậy. Còn cặp hai nguyên lý là cách sắp xếp của giáo trình.",
+        {
+          "type": "h3",
+          "id": "quantity-quality",
+          "toc": "Quy luật 1: lượng, chất",
+          "text": "Quy luật 1: lượng đổi thành chất"
+        },
+        "Hãy đun một nồi nước. Ở 20 °C, 50 °C, 90 °C, nước nóng dần lên nhưng vẫn ở thể lỏng: vẫn rót được, vẫn rửa được. Đến 100 °C, nó bắt đầu hoá hơi. Hơi nước lan khắp phòng, đẩy nắp nồi và có thể chạy cả một cỗ máy. Suốt một thời gian dài chỉ có *nhiều* nhiệt hơn. Rồi xuất hiện một cái *khác*.",
+        "“Nhiều hơn” thuộc về [[quantity|lượng]]: bao nhiêu, mấy cái, nhanh chậm thế nào. “Khác đi” thuộc về [[quality|chất]]: những đặc điểm làm cho sự vật là loại này chứ không phải loại khác. Muốn tìm chất, hãy hỏi “**Nó là cái gì?**” Muốn tìm lượng, hãy hỏi “**Nó có bao nhiêu?**”",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Dễ nhầm · Hai điều “chất” không có nghĩa là",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Không phải chất lượng tốt hay xấu.** “Hàng này chất” là khen hàng tốt. Ở đây chất không phải điểm số. Nước đá không tốt hơn nước lỏng; nó là một loại khác. Áo xấu và áo đẹp có cùng một chất theo nghĩa này: cả hai đều là áo.",
+                "**Không phải một chất liệu, một hoá chất.** Ta quen nói chất đạm, chất độc, hoá chất. Nhưng nước đá, nước lỏng và hơi nước đều là một chất hoá học, H₂O. Chất hoá học ấy giữ nguyên, còn “chất” của triết học thì đổi: từ rắn sang lỏng, rồi sang khí."
+              ]
+            }
+          ]
+        },
+        "Thêm ba từ nữa để mô tả đường đi từ chất này sang chất kia. Cột cuối kể chuyện An, người may áo, dành dụm tiền và thuê ngày càng nhiều người phụ.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Khái niệm",
+            "Nghĩa là",
+            "Nồi nước",
+            "An"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Chất",
+                "Cái làm nên loại sự vật này",
+                "Ở thể lỏng",
+                "Thợ thủ công, sống bằng đường may của mình"
+              ]
+            },
+            {
+              "cells": [
+                "Lượng",
+                "Bao nhiêu, mấy cái, nhanh chậm",
+                "Nhiệt lượng, nhiệt độ",
+                "Tiền dành dụm, số người phụ"
+              ]
+            },
+            {
+              "cells": [
+                "[[measure|Độ]]",
+                "Khoảng mà lượng thay đổi nhưng chất còn nguyên",
+                "Từ 0 đến 100 °C",
+                "Một, hai người phụ; An vẫn may cả ngày"
+              ]
+            },
+            {
+              "cells": [
+                "[[node|Điểm nút]]",
+                "Mép của khoảng ấy",
+                "0 °C và 100 °C",
+                "Đủ người phụ để An không cần may nữa"
+              ]
+            },
+            {
+              "cells": [
+                "[[leap|Bước nhảy]]",
+                "Sự chuyển sang chất mới",
+                "Tan chảy, sôi",
+                "An thành nhà tư bản, sống nhờ lao động của người khác"
+              ]
+            }
+          ]
+        },
+        "Cột cuối là cách chính Marx dùng quy luật này. Trong *Tư bản*, ông nói một người chủ phải có một số tiền tối thiểu mới trở thành nhà tư bản, và ở đây “những khác biệt chỉ về lượng, khi vượt quá một điểm nào đó, sẽ chuyển thành những thay đổi về chất”[^capital1]. Quy luật cũng có chiều ngược lại: chất mới mở ra lượng mới. Hơi nước lan đi theo cách nước lỏng không làm được, và một hãng lớn lên với tốc độ mà một đôi tay không theo kịp.",
+        {
+          "type": "viz",
+          "id": "viz-water",
+          "title": "Lượng đổi thành chất: đun 1 kg nước",
+          "goal": "Cấp nhiệt từng chút một, xem khi nào chỉ con số thay đổi và khi nào chính sự vật thay đổi.",
+          "caption": [
+            "Kéo thanh nhiệt, rồi đổi địa điểm và kéo lại.",
+            "**Để ý:** giữa hai [[node|điểm nút]], nhiệt chỉ làm thay đổi con số. Đến điểm nút, nhiệt độ đứng yên dù bạn vẫn đun. Làm sôi hết 1 kg nước tốn nhiệt gấp hơn năm lần đun nó từ 0 lên 100 °C: 2,256 so với 418 kJ. Lên núi thì điểm nút dời chỗ, vì điểm nút thuộc về sự vật *trong điều kiện của nó*.",
+            "**Giới hạn:** hình giả định nước được đun đều ở áp suất không đổi. Nước có thể lạnh dưới 0 °C mà chưa đóng băng, và ở áp suất rất cao thì không còn điểm sôi nữa. Xã hội không có nhiệt kế như vậy: hình minh hoạ các khái niệm, không chứng minh quy luật. Nguồn của các số về nhiệt[^etb-water]."
+          ],
+          "alt": [
+            "Ở mặt biển, nước đá −20 °C lên tới 0 °C sau 42 kJ. Nhiệt độ sau đó đứng ở 0 °C cho đến khi đá tan hết, lúc đã cấp 376 kJ. Nước lỏng nóng dần từ 0 lên 100 °C và bắt đầu sôi ở 794 kJ. Nhiệt độ lại đứng ở 100 °C cho đến khi nước hoá hơi hết, ở 3,050 kJ. Từ đó hơi nước mới nóng thêm.",
+            "Lúc mới mở hình, đã cấp 500 kJ: nước ở thể lỏng, 29.6 °C. Ở Đà Lạt nước sôi ở khoảng 95 °C, trên đỉnh Fansipan (3,143 m) ở khoảng 90 °C."
+          ],
+          "texts": {
+            "in-measure": "Chỉ có lượng thay đổi: nóng hơn, nhưng chất vẫn như cũ.",
+            "in-leap": "Nhiệt kế đứng yên. Nhiệt đang được dùng để biến nước thành thể khác.",
+            "new-quality": "Một chất mới, với độ riêng của nó: hơi nước lan ra khắp chỗ trống.",
+            "chart": "Nhiệt độ của 1 kg nước theo nhiệt đã cấp",
+            "shares": "Phần rắn, lỏng, khí"
+          }
+        },
+        "Hãy nhìn những đoạn nằm ngang của đường vẽ. Nhiệt vẫn vào mà nhiệt kế đứng yên, vì lúc này nhiệt đang chuyển nước từ thể này sang thể khác. Bước nhảy không nhất thiết xảy ra trong chớp mắt. Chính Engels cũng dùng ví dụ nước, và nói thêm rằng nó đúng ở áp suất không khí bình thường[^engels-ad].",
+        "Giáo trình rút ra bài học hai chiều. Chưa tích đủ thì đừng cố nhảy. Đã tích đủ thì đừng chần chừ. Người học ngoại ngữ cần nhiều ngày học nhỏ, rồi cần can đảm mở miệng nói.",
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Quy luật này có thể sai không?",
+          "blocks": [
+            "Quy luật nói rằng lượng có thể đổi thành chất. Nó không nói [[node|điểm nút]] nằm *ở đâu*, hay có điểm nút nào không. Muốn biết, phải nghiên cứu chính sự vật ấy.",
+            "Nước cho thấy rõ điều này. Trên núi cao, nước sôi ở dưới 100 °C, tức là điểm nút dời theo áp suất. Còn ở trên khoảng 374 °C và 218 atm, gọi là điểm tới hạn, ranh giới giữa lỏng và khí không còn nữa. Nếu đưa nước đi vòng qua điểm ấy, nó có thể chuyển từ gần như lỏng sang gần như khí một cách êm ả, không sôi, không bước nhảy.",
+            "Vì vậy quy luật này không giống các định luật Newton. Nó không cho một con số để tính ra rồi kiểm tra. Người bảo vệ dùng nó như lời nhắc khi quan sát: thấy cái gì đang tăng, hãy hỏi đến đâu thì nó đổi loại. Người phê phán đáp rằng một lời nhắc chấp nhận mọi kết cục thì không nên gọi là quy luật. Cuộc tranh luận này trở lại ở [cuối mục](#philosophy-critics)."
+          ]
+        },
+        "Nguồn: Marx, *Tư bản* I, chương 11 (theo cách đánh số bản tiếng Anh); Engels, *Chống Dühring*, phần I, chương 12. Bộ năm khái niệm là cách giáo trình Việt Nam dạy; tên đầy đủ của quy luật trong giáo trình là “quy luật từ những thay đổi về lượng dẫn đến những thay đổi về chất và ngược lại”[^gt-triet].",
+        {
+          "type": "h3",
+          "id": "contradiction",
+          "toc": "Quy luật 2: mâu thuẫn",
+          "text": "Quy luật 2: thống nhất và đấu tranh của các mặt đối lập"
+        },
+        "An có một xưởng may áo nhỏ, Minh làm thuê ở đó. Minh muốn lương cao hơn. An muốn lương thấp hơn. Thế nhưng không bên nào thiếu bên kia mà được: không có chủ thì không có người làm thuê, không có người làm thuê thì cũng không có chủ.",
+        "Hai mặt vừa cần nhau vừa đẩy nhau như thế tạo thành một [[contradiction|mâu thuẫn]]. Cần nhau là *thống nhất*, đẩy nhau là *đấu tranh*. Theo học thuyết này, thống nhất là tạm thời, còn đấu tranh là thường xuyên. Chính sự đẩy ấy làm sự vật đi tới: hai bên có thể chốt một mức lương mới, An có thể mua máy, người làm có thể lập công đoàn. Mỗi kết quả gỡ một chỗ căng và mở ra chỗ căng khác. Đó là quy luật [[unity-and-struggle-of-opposites|thống nhất và đấu tranh của các mặt đối lập]].",
+        "Có hai từ dễ gây hiểu lầm. Mâu thuẫn kiểu này không phải lỗi lập luận như “cửa vừa mở vừa không mở”. Và “đấu tranh” không nhất thiết là bạo lực. Mặc cả cũng là đấu tranh.",
+        "Nguồn: Engels gọi quy luật này là “sự thâm nhập lẫn nhau của các mặt đối lập”[^engels-dn]. Lênin, trong *Bút ký triết học*, coi nó là hạt nhân của phép biện chứng, và giáo trình nhắc lại ý này.",
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Các loại mâu thuẫn, với ví dụ trong một công ty",
+          "blocks": [
+            "Giáo trình xếp [[contradiction|mâu thuẫn]] thành từng cặp. Khái niệm “mâu thuẫn chủ yếu” được biết đến nhiều nhất qua bài *Mâu thuẫn luận* (1937) của Mao Trạch Đông.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Cặp",
+                "Khác nhau ở đâu",
+                "Ví dụ"
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "Bên trong / bên ngoài",
+                    "Nằm trong sự vật, hay giữa nó với cái khác",
+                    "Phòng bán hàng cần nhanh, phòng kỹ thuật cần kỹ / công ty và đối thủ"
+                  ]
+                },
+                {
+                  "cells": [
+                    "Cơ bản / không cơ bản",
+                    "Còn chừng nào sự vật còn, hay đến rồi đi",
+                    "Chủ và nhân viên về cách chia thu nhập / hai nhóm tranh một phòng họp"
+                  ]
+                },
+                {
+                  "cells": [
+                    "Chủ yếu / thứ yếu",
+                    "Phải giải quyết trước ở giai đoạn này, hay chờ được",
+                    "Quý này đơn hàng tăng nhanh hơn tiền mặt / trang web đã cũ"
+                  ]
+                },
+                {
+                  "cells": [
+                    "Đối kháng / không đối kháng",
+                    "Lợi ích cơ bản đối lập, hay cùng chung",
+                    "Với người mác-xít, tư bản và lao động làm thuê / nhân viên cũ và mới"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "negation",
+          "toc": "Quy luật 3: phủ định",
+          "text": "Quy luật 3: phủ định của phủ định"
+        },
+        "Gieo một hạt đại mạch xuống đất. Hạt không còn, thay vào đó là một cây non. Cây ra hoa, chín, rồi chết, để lại một bông đầy hạt mới. Đây là ví dụ của Engels[^engels-ad]. Cây “phủ định” hạt, rồi những hạt mới phủ định cây. Ta trở về với hạt, nhưng là nhiều hạt thay vì một, và có thể đã hơi khác đi.",
+        "Đó là [[negation-of-the-negation|phủ định của phủ định]]. Hình ảnh của nó là đường xoắn ốc: đi qua lại đúng chỗ cũ, nhưng cao hơn một tầng. Phủ định ở đây không phải là phá bỏ. Nếu nghiền nát hạt thì chẳng có gì tiếp theo. Trong phủ định biện chứng, cái mới mọc ra từ cái cũ và giữ lại những gì còn dùng được.",
+        "Marx dùng ý này ở một chỗ then chốt trong *Tư bản*. Ban đầu, người sản xuất nhỏ có công cụ của riêng mình. Rồi sở hữu tư bản đẩy sở hữu của họ ra. Sau đó, ông cho rằng chính sở hữu tư bản cũng sẽ bị thay bằng sở hữu chung về ruộng đất và [[means-of-production|tư liệu sản xuất]], và sở hữu chung ấy trả lại cho con người sở hữu cá nhân trên một cơ sở mới. Ông viết: “Đó là phủ định của phủ định”[^capital1]. Bước thứ ba là dự báo, không phải điều ông đã thấy.",
+        "Nguồn: Engels, *Chống Dühring*, phần I, chương 13; Marx, *Tư bản* I, chương 32 (theo bản tiếng Anh). Bản trình bày năm 1938 của Stalin bỏ quy luật này[^wiki-stalin1938]; giáo trình Việt Nam có dạy.",
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Sáu cặp phạm trù",
+          "blocks": [
+            "Sau các nguyên lý và quy luật, giáo trình Việt Nam dạy sáu cặp phạm trù. Mỗi cặp là một câu hỏi để đặt ra khi nghiên cứu một điều gì đó. Các ví dụ ở đây lấy từ công việc dữ liệu.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Cặp",
+                "Câu hỏi",
+                "Ví dụ"
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "Cái riêng – cái chung",
+                    "Các trường hợp riêng lẻ có gì giống nhau?",
+                    "Mỗi khách một khác, nhưng phần lớn mua hàng ngay sau ngày lĩnh lương. Nếp chung ấy chỉ có trong từng khách hàng, không đứng riêng bên cạnh họ."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Nguyên nhân – kết quả",
+                    "Cái gì gây ra điều này?",
+                    "Trang web chậm làm khách bỏ đi. Ít khách thì ít tiền để sửa trang: kết quả lại thành nguyên nhân."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Tất nhiên – ngẫu nhiên",
+                    "Cái gì phải xảy ra, cái gì tình cờ xảy ra?",
+                    "Gieo xúc xắc một lần là ngẫu nhiên. Gieo 6,000 lần, mặt sáu sẽ ra gần 1,000 lần."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Nội dung – hình thức",
+                    "Bên trong có gì, và được sắp xếp ra sao?",
+                    "Kết quả phân tích là nội dung của báo cáo, cách trình bày là hình thức. Hình thức dở có thể che mất một kết quả hay."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Bản chất – hiện tượng",
+                    "Đằng sau điều ta thấy là gì?",
+                    "Doanh số tăng vọt. Đó là hiện tượng. Đằng sau là một ngày lễ, không phải quảng cáo mới."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Khả năng – hiện thực",
+                    "Cái gì có thể có, cái gì đã có?",
+                    "Một mô hình đã huấn luyện có thể giảm thua lỗ. Điều đó chỉ thành hiện thực khi có người dùng nó, trong điều kiện phù hợp."
+                  ]
+                }
+              ]
+            },
+            "Sáu cặp có chung một bài học: đừng dừng lại ở mặt dễ thấy nhất.",
+            "Bản thân các cặp này có trước Marx. Nhiều cặp có từ Aristotle và Hegel. Danh sách cố định gồm sáu cặp là cách giáo trình sắp xếp[^gt-triet]."
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "practice",
+          "toc": "Thực tiễn và nhận thức",
+          "text": "Thực tiễn và nhận thức"
+        },
+        "Bạn có thể đọc mười cuốn sách dạy bơi. Nhưng xuống nước mới biết bạn có bơi được không.",
+        "[[practice|Thực tiễn]] là hoạt động vật chất có mục đích, qua đó con người cải biến tự nhiên và xã hội. Nghĩ về cây cầu chưa phải là thực tiễn; xây cầu mới là thực tiễn. Giáo trình nêu ba hình thức cơ bản: sản xuất vật chất, hoạt động chính trị – xã hội, và thực nghiệm khoa học. Thực tiễn có bốn vai trò đối với nhận thức: là cơ sở sinh ra câu hỏi, là động lực đẩy ta tìm câu trả lời mới, là mục đích của hiểu biết, và là tiêu chuẩn để kiểm tra điều ta tưởng là mình biết.",
+        "Chính Marx nói về vai trò kiểm tra một cách sắc gọn nhất, trong những ghi chép ông không hề xuất bản:",
+        {
+          "type": "quote",
+          "text": "Con người phải chứng minh chân lý, tức là chứng minh tính hiện thực và sức mạnh, tính trần thế của tư duy mình, trong thực tiễn.",
+          "by": "Karl Marx",
+          "work": "Luận cương về Feuerbach",
+          "where": "luận cương 2, viết 1845"
+        },
+        {
+          "type": "quote",
+          "text": "Các nhà triết học chỉ mới giải thích thế giới bằng nhiều cách khác nhau; song vấn đề là cải tạo thế giới.",
+          "by": "Karl Marx",
+          "work": "Luận cương về Feuerbach",
+          "where": "luận cương 11, bản in 1888"
+        },
+        "Vậy nhận thức đi theo một vòng: từ cảm giác, đến tư duy trừu tượng, rồi trở về thực tiễn. Lênin mô tả con đường này trong *Bút ký triết học*. Nếu làm việc với dữ liệu, bạn đã quen vòng này. Một mô hình khớp với số liệu năm ngoái vẫn chỉ là một ý nghĩ. Thử nghiệm A/B mới là thực tiễn.",
+        "Theo cách nhìn này, chân lý có tính *khách quan* (không tuỳ thuộc vào ai nói ra), vừa *tương đối* vừa *tuyệt đối* (mỗi kết quả chỉ là một phần, và các phần cộng dồn lại), và *cụ thể* (đúng trong điều kiện nhất định: nước chỉ sôi ở 100 °C khi áp suất bình thường).",
+        "Một điều cần dè chừng: “làm thấy được” chưa chứng minh được lý thuyết. Lý thuyết sai vẫn có thể cho kết quả tốt nhờ may mắn. Vì vậy hãy thử lại, bằng một phép thử mà lý thuyết ấy có thể trượt.",
+        "Nguồn: Marx, *Luận cương về Feuerbach*, 2 và 11[^marx-theses]; các hình thức và vai trò theo giáo trình Việt Nam[^gt-triet].",
+        {
+          "type": "h3",
+          "id": "historical-materialism",
+          "toc": "Chủ nghĩa duy vật lịch sử",
+          "text": "Chủ nghĩa duy vật lịch sử"
+        },
+        "Điện thoại thông minh ra đời. Rồi có những tài xế nhận cuốc qua ứng dụng. Rồi có những vụ kiện xem họ có phải là nhân viên hay không, có quy định mới, và có tên gọi mới cho nghề ấy. Công cụ đổi trước, rồi đến cách người ta làm việc với nhau, rồi đến luật pháp và ý nghĩ.",
+        "[[historical-materialism|Chủ nghĩa duy vật lịch sử]] biến trình tự này thành một luận điểm chung. Muốn hiểu một xã hội, đừng bắt đầu từ những gì xã hội ấy nói về mình. Hãy bắt đầu từ cách nó làm ra của cải để sống. Marx gói lại trong một câu:",
+        {
+          "type": "quote",
+          "text": "Không phải ý thức của con người quyết định tồn tại của họ; trái lại, tồn tại xã hội của họ quyết định ý thức của họ.",
+          "by": "Karl Marx",
+          "work": "Góp phần phê phán khoa kinh tế chính trị",
+          "where": "Lời tựa, 1859"
+        },
+        "Giáo trình gọi hai vế ấy là [[social-being|tồn tại xã hội]] (đời sống vật chất của một xã hội, trước hết là sản xuất) và [[social-consciousness|ý thức xã hội]] (những tư tưởng, tình cảm, lý luận chung của xã hội ấy). Khi đó, xã hội giống như một toà nhà. Hãy đọc bảng từ hàng dưới cùng lên.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Tầng",
+            "Là gì",
+            "Trong xưởng của An"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "[[superstructure|Kiến trúc thượng tầng]]",
+                "Nhà nước, luật pháp, đạo đức, tôn giáo, nghệ thuật, và những tư tưởng đi cùng",
+                "Luật hợp đồng, toà án, quan niệm “làm ngày nào hưởng công ngày ấy cho xứng”"
+              ]
+            },
+            {
+              "cells": [
+                "[[base|Cơ sở hạ tầng]]",
+                "Toàn bộ [[relations-of-production|quan hệ sản xuất]] của xã hội: ai sở hữu, ai điều hành, kết quả chia ra sao",
+                "An sở hữu, An điều hành, Minh nhận tiền công"
+              ]
+            },
+            {
+              "cells": [
+                "[[productive-forces|Lực lượng sản xuất]]",
+                "Con người cùng tay nghề, cộng với công cụ và nguyên liệu họ dùng",
+                "Minh, máy may, vải"
+              ]
+            }
+          ]
+        },
+        "Lực lượng sản xuất và quan hệ sản xuất gộp lại thành [[mode-of-production|phương thức sản xuất]]. Cơ sở hạ tầng ở đây không phải là đường sá, điện nước, dù tiếng Việt dùng cùng một cụm từ cho cả hai. Và kiến trúc thượng tầng có tác động trở lại: một đạo luật có thể thúc đẩy hoặc kìm hãm sản xuất.",
+        "Điều gì làm toà nhà thay đổi? Lực lượng sản xuất không ngừng lớn lên. Lúc đầu, quan hệ sản xuất giúp nó. Về sau, chính những quan hệ ấy lại kìm nó. Theo lời Marx: “Từ chỗ là những hình thức phát triển của các lực lượng sản xuất, những quan hệ ấy trở thành xiềng xích của chúng. Khi đó bắt đầu một thời đại cách mạng xã hội”[^marx-preface]. Giáo trình Việt Nam gọi đây là quy luật quan hệ sản xuất phù hợp với trình độ phát triển của lực lượng sản xuất. Quy luật 1 và 2 có mặt ở đây: lớn lên từ từ, giằng co bên trong, rồi bước nhảy.",
+        "Một kiểu xã hội với cơ sở hạ tầng và kiến trúc thượng tầng riêng gọi là một [[socio-economic-formation|hình thái kinh tế – xã hội]]. Giáo trình dạy năm hình thái theo thứ tự:",
+        {
+          "type": "flow",
+          "arrows": true,
+          "class": "k-flow--rows",
+          "items": [
+            {
+              "title": "Cộng sản nguyên thuỷ",
+              "text": "Của chung, gần như không có của dư"
+            },
+            {
+              "title": "Chiếm hữu nô lệ",
+              "text": "Chủ nô sở hữu cả đất lẫn người làm trên đất"
+            },
+            {
+              "title": "Phong kiến",
+              "text": "Lãnh chúa, địa chủ nắm ruộng đất; nông dân nộp lao dịch hoặc địa tô"
+            },
+            {
+              "title": "Tư bản chủ nghĩa",
+              "text": "Chủ thuê người làm công và sản xuất để lấy lợi nhuận"
+            },
+            {
+              "title": "Cộng sản chủ nghĩa",
+              "text": "Sở hữu chung, với chủ nghĩa xã hội là giai đoạn đầu"
+            }
+          ]
+        },
+        "Danh sách của chính Marx năm 1859 là “các phương thức sản xuất châu Á, cổ đại, phong kiến và tư sản hiện đại”, và chỉ nêu “trên những nét lớn”. Giáo trình Liên Xô đã hệ thống hoá thành năm bậc cố định[^wiki-stalin1938].",
+        "Ai thực hiện sự thay đổi? Theo học thuyết này là các giai cấp. [[class|Giai cấp]] là một tập đoàn người lớn có chỗ đứng riêng trong sản xuất: họ sở hữu gì, giữ vai trò nào trong công việc, và được hưởng phần nào (theo ý Lênin, 1919). Khi lợi ích của các giai cấp đối lập nhau thì có [[class-struggle|đấu tranh giai cấp]]. *Tuyên ngôn* mở đầu chương một bằng ý này: “Lịch sử của tất cả các xã hội tồn tại từ trước đến nay là lịch sử đấu tranh giai cấp”[^manifesto]. Marx không nhận mình phát hiện ra giai cấp. Trong một lá thư năm 1852, ông nói người khác đã mô tả giai cấp trước ông.",
+        "Theo cách nhìn này, [[state|nhà nước]] không phải trọng tài trung lập đứng trên các giai cấp. *Tuyên ngôn* gọi chính quyền thời ấy là “một uỷ ban quản lý những công việc chung của toàn thể giai cấp tư sản”, tức là [[bourgeoisie|giai cấp những người sở hữu]]. Giáo trình nói thêm rằng lịch sử do quần chúng nhân dân làm nên, những người sản xuất và những người nổi dậy, hơn là do các vĩ nhân.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Dễ nhầm · “Chủ nghĩa Mác nói kinh tế quyết định tất cả”",
+          "blocks": [
+            "Engels bác bỏ điều này trong một lá thư năm 1890. Ông viết rằng sản xuất là “nhân tố xét đến cùng quyết định trong lịch sử”, nhưng “nếu có ai xuyên tạc điều đó thành ra nhân tố kinh tế là nhân tố quyết định duy nhất, thì người ấy biến luận điểm này thành một câu trống rỗng, trừu tượng, vô nghĩa”[^engels-bloch]. Luận điểm chỉ nói về cái nặng ký nhất trong dài hạn."
+          ]
+        },
+        "Nguồn: Marx, *Góp phần phê phán khoa kinh tế chính trị*, Lời tựa; Marx và Engels, *Tuyên ngôn của Đảng Cộng sản*, chương 1.",
+        {
+          "type": "h3",
+          "id": "philosophy-critics",
+          "toc": "Phê phán và bảo vệ",
+          "text": "Người phê phán nói gì, người bảo vệ đáp gì"
+        },
+        "Có ba phản bác thường gặp.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Người phê phán",
+            "Phản bác",
+            "Người bảo vệ đáp"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Karl Popper[^popper1940]",
+                "Một quy luật khớp với mọi kết cục thì không kiểm tra được. Có bước nhảy thì phép biện chứng đúng; không có thì bảo là chưa tới điểm nút.",
+                "Phép biện chứng là cách đặt câu hỏi, không phải cỗ máy dự báo."
+              ]
+            },
+            {
+              "cells": [
+                "Max Weber[^weber] và nhiều nhà sử học",
+                "Tôn giáo, tư tưởng và chính trị có sức mạnh riêng. Weber nối tinh thần của chủ nghĩa tư bản với đạo đức Tin Lành.",
+                "Engels chưa bao giờ phủ nhận sức mạnh ấy. Kinh tế chỉ quyết định trong dài hạn."
+              ]
+            },
+            {
+              "cells": [
+                "Thực tế lịch sử",
+                "Cách mạng nổ ra trước ở những nước nông nghiệp nghèo, không phải ở những nước công nghiệp nhất.",
+                "Một câu trả lời bắt nguồn từ Lênin và được Stalin nêu thành công thức: dây chuyền chủ nghĩa tư bản thế giới đứt ở mắt xích yếu nhất. Xem mục [Từ lý luận đến nhà nước](#states)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Marx viết gì, Engels và giáo trình Liên Xô thêm gì",
+          "blocks": [
+            "Nên hình dung học thuyết này như nhiều lớp, lớp sau chồng lên lớp trước.",
+            {
+              "type": "ul",
+              "items": [
+                "**Marx** dùng [[dialectics|phép biện chứng]] để nghiên cứu xã hội, trước hết là kinh tế. *Tư bản* là ví dụ chính. Ông không viết giáo trình triết học nào, còn *Luận cương về Feuerbach* chỉ là hai, ba trang ghi chép riêng.",
+                "**Engels** mở rộng phép biện chứng sang tự nhiên. *Chống Dühring* là bản trình bày tổng thể đầu tiên về thế giới quan này. *Biện chứng của tự nhiên*, có danh sách ba quy luật, còn dang dở và được in năm 1925, ba mươi năm sau khi ông mất.",
+                "**Plekhanov và Lênin** biến nó thành học thuyết của một phong trào. Plekhanov phổ biến tên gọi “[[dialectical-materialism|chủ nghĩa duy vật biện chứng]]”; Lênin thêm định nghĩa vật chất và nhấn mạnh mâu thuẫn.",
+                "**Tập sách năm 1938 của Stalin** chốt một bản chính thức ngắn gọn. Nó có chiếc thang năm bậc, và bỏ quy luật phủ định của phủ định.",
+                "**Giáo trình Việt Nam** theo cách sắp xếp của Liên Xô thời sau, có lại quy luật thứ ba, và có những chỉnh sửa của riêng mình."
+              ]
+            },
+            "Engels có trung thành với Marx không? Giới nghiên cứu chưa thống nhất. Một bên nói Engels đã biến một phương pháp nghiên cứu xã hội thành lý thuyết về cả vũ trụ, điều Marx không hề đòi hỏi. Nếu đúng vậy thì không nên gọi “ba quy luật” là của Marx.",
+            "Bên kia chỉ vào quan hệ cộng tác của hai người. Họ làm việc cùng nhau gần bốn mươi năm. Marx viết cho *Chống Dühring* một chương về lịch sử kinh tế học, và sau khi Marx mất, Engels kể rằng ông đã đọc cho Marx nghe toàn bộ bản thảo trước khi in. Chưa thấy ông phản đối rõ ràng phần triết học của cuốn sách.",
+            "Người đọc cẩn thận có thể giữ cả hai ý. Gặp một luận điểm, hãy hỏi nó thuộc lớp nào. “Phương thức sản xuất định hình chính trị” là Marx. “Tự nhiên tuân theo ba quy luật biện chứng” là Engels. “Có đúng năm hình thái” là giáo trình Liên Xô. Bác được một lớp chưa có nghĩa là bác được các lớp còn lại."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Khi triết học ra lệnh cho khoa học",
+          "blocks": [
+            "Ở Liên Xô, [[dialectical-materialism|chủ nghĩa duy vật biện chứng]] là học thuyết chính thức, và người ta dùng nó để phán xét các lý thuyết khoa học. Trường hợp nổi tiếng nhất là sinh học.",
+            "Nhà nông học Trofim Lysenko cho rằng môi trường có thể làm cây trồng thay đổi nhanh và cây truyền được thay đổi ấy cho đời sau. Ông bác bỏ di truyền học, gọi nó là “tư sản” và duy tâm. Ông được Stalin ủng hộ, và năm 1948 quan điểm của ông trở thành quan điểm duy nhất được phép. Hơn 3,000 nhà sinh học bị sa thải hoặc bỏ tù, một số bị xử tử[^wiki-lysenko]. Di truyền học Liên Xô bị kéo lùi nhiều năm.",
+            "Chuyện này cho thấy điều gì? Những người phê phán như Popper thấy mối nguy ở mọi triết học tự nhận là biết quy luật của tất cả: lúc nào cũng có thể dùng nó để gạt đi một kết quả bất tiện[^popper1945]. Người bảo vệ đáp rằng Lysenko đã phá chính quy tắc của học thuyết. Nếu [[practice|thực tiễn]] là tiêu chuẩn của chân lý thì mùa màng và thí nghiệm quyết định, không phải câu trích từ sách kinh điển.",
+            "Cả hai câu trả lời dẫn tới cùng một quy tắc làm việc: thế giới quan có thể gợi ra câu hỏi, nhưng không thay được bằng chứng."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Một cách bảo vệ hiện đại",
+          "blocks": [
+            "Năm 1978, nhà triết học G. A. Cohen xuất bản *Karl Marx’s Theory of History: A Defence*[^cohen1978]. Ông muốn phát biểu [[historical-materialism|chủ nghĩa duy vật lịch sử]] rõ đến mức người khác có thể tranh luận với nó.",
+            "Cohen thấy một chỗ khó. Nếu [[productive-forces|lực lượng sản xuất]] có trước, vì sao [[relations-of-production|quan hệ sản xuất]] lại giúp được nó lớn lên? Ông trả lời bằng kiểu giải thích *theo chức năng*. Chim có xương rỗng *vì* xương rỗng giúp chúng bay. Cũng vậy, một xã hội có những quan hệ sản xuất nhất định *vì* chúng hợp với sự lớn lên của lực lượng sản xuất ở trình độ ấy. Khi không còn hợp, chúng có xu hướng bị thay thế.",
+            "Những người phê phán như Jon Elster hỏi về cơ chế còn thiếu. Ở loài chim, đó là chọn lọc tự nhiên. Trong lịch sử, cái gì làm việc đó? Câu hỏi này vẫn đang được tranh luận. Nhưng luận điểm giờ đã đủ rõ để có thể sai, và đó là điều Cohen muốn[^wiki-histmat]."
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Đun nước ở áp suất bình thường từ 20 °C lên 90 °C, nước vẫn lỏng. Khái niệm nào gọi tên khoảng mà nó đang đi trong đó?",
+          "options": [
+            "Bước nhảy",
+            "Độ",
+            "Điểm nút",
+            "Chất mới"
+          ],
+          "correct": 1,
+          "explain": "**Độ** là khoảng mà lượng thay đổi nhưng chất còn nguyên: nước nóng lên và vẫn lỏng. **Bước nhảy** là chính sự sôi, mà 90 °C thì chưa tới. **Điểm nút** là một điểm ở mép, ở đây là 0 °C hoặc 100 °C, không phải quãng nằm giữa. Chưa có **chất mới** nào, vì nước nóng vẫn ở thể lỏng; chỉ có lượng là mới."
+        },
+        "Vậy muốn hiểu một xã hội, hãy nhìn cách nó sản xuất. Marx làm đúng như thế. Ông dành mấy chục năm cho một bộ sách về một phương thức sản xuất: chủ nghĩa tư bản."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "economics",
+      "level": 2,
+      "title": "Kinh tế chính trị Mác: lợi nhuận từ đâu ra?",
+      "toc": "Kinh tế chính trị Mác",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "puzzle",
+          "text": "Câu đố trong một xưởng may",
+          "toc": "Câu đố"
+        },
+        "An có một xưởng may nhỏ. Minh làm việc ở đó. An mua vải đúng giá, mua máy may đúng giá, trả Minh đúng mức tiền công chung ngoài chợ lao động. Áo cũng bán đúng giá. Không ai lừa ai. Vậy mà An bắt đầu ngày với \\$160 và kết thúc ngày với \\$200. \\$40 thêm ấy từ đâu ra?",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Một ngày, 8 giờ, 8 chiếc áo",
+            "Số tiền"
+          ],
+          "rows": [
+            [
+              "Vải, chỉ",
+              "\\$96"
+            ],
+            [
+              "Hao mòn máy",
+              "\\$24"
+            ],
+            [
+              "Tiền công của Minh",
+              "\\$40"
+            ],
+            [
+              "**An bỏ ra**",
+              "**\\$160**"
+            ],
+            [
+              "Bán 8 áo, mỗi áo \\$25",
+              "**\\$200**"
+            ],
+            {
+              "hl": true,
+              "cells": [
+                "**Dôi ra**",
+                "**\\$40**"
+              ]
+            }
+          ],
+          "num": [
+            1
+          ],
+          "caption": "Các con số là tự đặt. Cách lập luận lấy từ bộ *Tư bản*. Xưởng may này đi cùng ta suốt cả phần."
+        },
+        "Để trả lời, Marx lùi lại một bước và hỏi một câu đơn giản hơn: nói chiếc áo “đáng giá” \\$25 nghĩa là gì?",
+        {
+          "type": "h3",
+          "id": "commodity",
+          "text": "Hàng hoá và giá trị"
+        },
+        "Chiếc áo may cho con mình mặc thì có ích, nhưng chưa phải [[commodity|hàng hoá]]. Chiếc áo may để bán mới là hàng hoá: sản phẩm của lao động, có ích, làm ra để trao đổi. Bộ *Tư bản* mở đầu từ đây, vì trong xã hội tư bản, của cải hiện ra như “một đống hàng hoá khổng lồ”.",
+        "Hàng hoá nào cũng có hai mặt. [[use-value|Giá trị sử dụng]] là công dụng của nó: áo để mặc cho ấm. [[value|Giá trị]] thì chỉ lộ ra khi đem trao đổi. Nếu một chiếc áo đổi được 5 kg gạo, tỷ lệ ấy là [[exchange-value|giá trị trao đổi]]. Gạo không mặc được, áo không ăn được. Chúng có gì chung mà đặt được dấu bằng ở giữa? Marx trả lời: cả hai đều là sản phẩm của lao động con người. Đó là [[labour-theory-of-value|học thuyết giá trị lao động]], ông tiếp nhận từ Smith và Ricardo rồi làm lại.",
+        "Vì vậy bản thân lao động cũng có hai mặt. Là [[concrete-labour|lao động cụ thể]], nó là một việc nhất định, may áo hay cấy lúa, và làm ra một thứ có ích nhất định. Là [[abstract-labour|lao động trừu tượng]], nó là sự hao phí sức người nói chung, bất kể nghề gì, và tạo ra giá trị. Marx coi sự phân biệt này là phát hiện của riêng mình.",
+        "Vậy giá trị lớn bao nhiêu? Không phải là số giờ mà riêng người thợ này đã bỏ ra, nếu thế thì thợ chậm nhất sẽ may ra chiếc áo đắt nhất. Cái được tính là [[socially-necessary-labour-time|thời gian lao động xã hội cần thiết]]: thời gian cần có trong điều kiện bình thường, với tay nghề và cường độ trung bình. Có hai thay đổi dễ lẫn với nhau:",
+        {
+          "type": "ul",
+          "items": [
+            "**Năng suất** tăng: máy tốt hơn, cùng một giờ may được nhiều áo hơn. Mỗi chiếc áo chứa ít lao động hơn nên giá trị của nó giảm.",
+            "**Cường độ** tăng: Minh làm gắng sức hơn trong cùng một giờ. Ngày hôm đó chứa nhiều lao động hơn nên tạo ra nhiều giá trị hơn, còn giá trị mỗi chiếc áo vẫn như cũ."
+          ]
+        },
+        "Giá cả thực tế lên xuống quanh giá trị theo cung và cầu. Quy luật đứng sau sự lên xuống ấy, Marx gọi là [[law-of-value|quy luật giá trị]]. Không cần ai ra lệnh, nó làm ba việc: kéo người sản xuất về phía mặt hàng đang thiếu, thúc họ cải tiến kỹ thuật, và phân hoá họ thành kẻ thắng người thua.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Dễ nhầm · “Marx bảo cứ lao động là tạo ra giá trị”",
+          "blocks": [
+            "Ngay những trang đầu ông đã nói ngược lại. Nếu vật làm ra không ai cần, lao động bỏ vào đó không được tính. Mười giờ đào một cái hố rồi lấp lại chẳng đáng một đồng."
+          ]
+        },
+        "{small|Nguồn: Marx, *Tư bản* I, chương 1 §1–3[^capital1].}",
+        {
+          "type": "h3",
+          "id": "money",
+          "text": "Tiền: thứ hàng hoá ai cũng nhận",
+          "toc": "Tiền"
+        },
+        "Đổi áo lấy gạo chỉ xong khi đúng hôm nay người trồng lúa cần áo. Trao đổi dần dần vượt qua cái khó ấy.",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Đổi một lần",
+              "text": "1 áo = 5 kg gạo."
+            },
+            {
+              "title": "Đổi nhiều thứ",
+              "text": "1 áo = 5 kg gạo, hoặc một con dao, hoặc ít muối."
+            },
+            {
+              "title": "Một vật chung",
+              "text": "Cả vùng cùng nhận một thứ, ví dụ muối."
+            },
+            {
+              "title": "Tiền",
+              "text": "Vàng giữ hẳn vai trò ấy, rồi đến tiền đúc, tiền giấy."
+            }
+          ]
+        },
+        "Giáo trình Việt Nam dạy năm chức năng của tiền, lấy từ Marx:",
+        {
+          "type": "ul",
+          "items": [
+            "**Thước đo giá trị**: nhãn trên áo ghi \\$25.",
+            "**Phương tiện lưu thông**: bạn đưa tiền mặt và cầm áo về.",
+            "**Phương tiện cất trữ**: vàng cất trong tủ phòng khi khó khăn.",
+            "**Phương tiện thanh toán**: An lấy vải hôm nay, cuối tháng mới trả.",
+            "**Tiền tệ thế giới**: nước này trả nợ nước kia bằng vàng hoặc đồng tiền được chấp nhận."
+          ]
+        },
+        "Tiền còn che đi một điều. Ta nói “giá cà phê tăng” như thể cà phê tự làm việc ấy, trong khi đứng sau cái giá là người trồng, người buôn và người mua. Marx gọi đó là [[commodity-fetishism|sùng bái hàng hoá]]: quan hệ giữa người với người hiện ra như quan hệ giữa vật với vật.",
+        "{small|Nguồn: Marx, *Tư bản* I, chương 1 §3–4 và chương 3[^capital1]; danh sách năm chức năng theo giáo trình[^gt-ktct].}",
+        {
+          "type": "h3",
+          "id": "circuits",
+          "text": "Lưu thông: hai cách dùng tiền",
+          "toc": "Hai công thức lưu thông"
+        },
+        "Giờ đã có hàng và tiền, ta nhìn chúng chuyển từ tay người này sang tay người khác. Thế giới mua và bán ấy gọi là [[circulation|lưu thông]]. Cùng một tờ tiền có thể đi trong lưu thông theo hai cách rất khác nhau. Ta viết H là hàng, T là tiền.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "H–T–H: bán để mua"
+                },
+                "Một nông dân bán \\$25 gạo rồi mua chiếc áo \\$25. Tiền chỉ đứng giữa. Cuối cùng người ấy có một thứ khác, có ích, mặc vào là xong, vận động dừng lại. Chẳng có gì lớn lên, mà cũng không cần lớn lên."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "T–H–T′: mua để bán được nhiều hơn"
+                },
+                "An bỏ \\$160 mua hàng và cuối cùng có \\$200. Bắt đầu bằng tiền, kết thúc cũng bằng tiền, nên chỉ có lý khi số tiền sau lớn hơn. Có \\$200 rồi, lý do ấy vẫn còn nguyên. Vận động này không có điểm dừng tự nhiên."
+              ]
+            }
+          ]
+        },
+        "T–H–T′ là [[general-formula-for-capital|công thức chung của tư bản]]. Dấu phẩy trên T′ nghĩa là “nhiều hơn T”. Tiền dùng theo cách này là [[capital|tư bản]], còn phần tăng thêm, ở đây là \\$40, là [[surplus-value|giá trị thặng dư]].",
+        "Vậy tư bản không phải là một loại đồ vật. Chiếc máy may trong bảo tàng không phải tư bản. Cũng chiếc máy ấy đặt trong xưởng của An thì là tư bản, vì ở đó nó là một phần của giá trị đang vận động để lớn lên, giữa người sở hữu và người làm thuê.",
+        "{small|Nguồn: Marx, *Tư bản* I, chương 4[^capital1].}",
+        {
+          "type": "h3",
+          "id": "contradiction-formula",
+          "text": "Tư bản sinh ra ở đâu? Không phải từ mua rẻ bán đắt",
+          "toc": "Không từ mua rẻ bán đắt"
+        },
+        "T′ lớn hơn T. Cách đoán dễ nghĩ nhất là phần tăng sinh ra ngay trong lưu thông, nhờ mua rẻ bán đắt. Marx thử điều này bằng một ví dụ. A bán cho B số rượu vang đáng giá 40 bảng, đổi lại được số lúa mì đáng giá 50 bảng. A giàu thêm 10 bảng. Nhưng hãy đếm mọi thứ trên bàn. Trước khi đổi có 40 bảng rượu và 50 bảng lúa mì, tổng cộng 90 bảng. Đổi xong vẫn là 90 bảng. A được đúng bằng phần B mất. Giá trị chạy từ túi này sang túi kia, không có thêm chút nào.",
+        "Nếu ai cũng bán đắt thêm 10% thì sao? Khi bán, mỗi người được lợi 10%, rồi khi đi mua của người khác lại mất đúng khoản ấy. Một tay buôn khôn khéo có thể sống nhờ những người còn lại. Nhưng cả một giai cấp chủ sở hữu không thể giàu lên bằng cách bán đắt cho chính mình.",
+        "Vậy bỏ lưu thông ra ngoài? Cũng không được. Nếu An không hề ra chợ, \\$160 nằm trong ngăn kéo vẫn cứ là \\$160. Phải mua được vải, phải bán được áo, tiền mới có thể thành nhiều tiền hơn. Cả hai lối đều bị chặn, và Marx nêu câu đố bằng câu mà nhiều sinh viên còn nhớ mang máng:",
+        {
+          "type": "quote",
+          "lang": "vi",
+          "text": "Vậy tư bản không thể sinh ra từ lưu thông, và cũng không thể sinh ra ở bên ngoài lưu thông. Nó phải sinh ra trong lưu thông, đồng thời lại không phải trong lưu thông.",
+          "by": "Karl Marx",
+          "work": "Tư bản, quyển I",
+          "where": "1867, chương 5"
+        },
+        "Bạn hãy tự thử. Ở thẻ thứ nhất, bạn mặc cả bao nhiêu tuỳ thích. Thẻ thứ hai đi theo \\$160 của An trọn một ngày.",
+        {
+          "type": "viz",
+          "id": "viz-circuit",
+          "label": "Tương tác · số minh hoạ",
+          "title": "Chỉ mua bán có làm ra \\$40 không?",
+          "goal": "Thử tạo ra giá trị bằng cách mặc cả, rồi bằng sản xuất, và so hai tổng.",
+          "caption": [
+            "Trước hết, kéo giá bán. Sau đó mở “Mua bán và sản xuất” và bấm Tiếp.",
+            "**Để ý:** mặc cả chỉ chuyển giá trị từ túi này sang túi kia, tổng không bao giờ đổi. Khi có sản xuất, tổng chỉ tăng ở một chỗ là bước 3. Nhưng trước đó An phải mua trên thị trường, và sau đó phải bán ở thị trường. Đó là câu đố của Marx: [[surplus-value|giá trị thặng dư]] sinh ra trong [[circulation|lưu thông]] mà lại không phải trong lưu thông.",
+            "**Giới hạn:** hình *giả định* rằng chỉ lao động mới thêm giá trị mới. Hình cho thấy điều gì suy ra từ giả định ấy, không cho thấy giả định ấy đúng. Hình cũng bỏ qua việc hai bên mua bán thường đều thích thứ mình nhận về hơn: đó là được lợi về công dụng, điều Marx thừa nhận, chứ không phải được thêm giá trị."
+          ],
+          "alt": [
+            "Chỉ mua bán: An có chiếc áo trị giá \\$25, người mua có \\$50 tiền mặt, tổng là \\$75. Bán giá \\$30 thì An được \\$5, người mua mất \\$5, tổng vẫn là \\$75. Nếu ai cũng bán đắt thêm 10%, An được \\$2.50 khi bán và mất \\$2.50 khi mua.",
+            "Mua bán và sản xuất: \\$160 tiền mặt đổi thành vải và hao mòn máy (\\$120) cùng một ngày sức lao động (\\$40). Trong sản xuất, Minh thêm \\$80 giá trị mới, nên tổng thành \\$200. Tám chiếc áo bán đúng giá trị, mỗi chiếc \\$25, thu về \\$200, tức \\$160 cộng \\$40."
+          ],
+          "texts": {
+            "trade-gain": "An bán cao hơn giá trị. An được bao nhiêu thì người mua mất bấy nhiêu: không có gì mới được tạo ra.",
+            "trade-loss": "An bán thấp hơn giá trị. Người mua được bao nhiêu thì An mất bấy nhiêu: không có gì mới được tạo ra.",
+            "trade-even": "Áo bán đúng giá trị. Hai bên vẫn giữ lượng giá trị như trước, chỉ khác hình thái.",
+            "ten-percent": "An được lợi khi bán, rồi mất đúng chừng ấy khi mua, vì người khác cũng đã tăng giá.",
+            "step-1": "An bắt đầu với \\$160 tiền mặt.",
+            "step-2": "An mua vải và chịu hao mòn máy hết \\$120, mua một ngày sức lao động của Minh hết \\$40, đúng giá trị của nó. Tiền đổi hình thái, tổng vẫn như cũ.",
+            "step-3": "Minh làm 8 giờ và thêm \\$80 giá trị mới, trong khi sức lao động chỉ tốn \\$40. Tổng tăng ở đây, và chỉ ở đây.",
+            "step-4": "Tám chiếc áo, mỗi chiếc trị giá \\$25. \\$40 thặng dư đã nằm trong áo, nhưng An chưa tiêu được.",
+            "step-5": "Áo bán đúng giá trị. Không ai bị lừa, và An cầm về \\$160 + \\$40.",
+            "chart-trade": "Tổng giá trị trước và sau khi mua bán",
+            "chart-make": "Giá trị trong tay An qua năm bước",
+            "value": "Giá trị trong tay An",
+            "start": "ban đầu",
+            "fresh": "giá trị mới",
+            "goods": "vải, máy",
+            "power": "sức lao động",
+            "surplus": "thặng dư",
+            "wage": "bù tiền công",
+            "shirts": "8 áo",
+            "name-1": "Tiền",
+            "name-2": "Tiền thành hàng",
+            "name-3": "Sản xuất",
+            "name-4": "Hàng mới",
+            "name-5": "Hàng thành tiền"
+          }
+        },
+        "{small|Nguồn: Marx, *Tư bản* I, chương 5[^capital1].}",
+        {
+          "type": "h3",
+          "id": "labour-power",
+          "text": "Lời giải: hàng hoá sức lao động",
+          "toc": "Lời giải: sức lao động"
+        },
+        "Muốn cả hai vế của câu ấy cùng đúng, An phải tìm được trên thị trường một thứ rất khác thường. Nó phải được bày bán như mọi hàng hoá, để An mua nó *trong* lưu thông. Và khi đem dùng, nó phải tạo ra giá trị mới, để phần tăng thêm nảy ra *ngoài* lưu thông, tức là trong xưởng. Vải không làm được điều đó. Vải dùng hết thì giá trị của nó chỉ hiện lại trong chiếc áo.",
+        "Có một hàng hoá như thế: [[labour-power|sức lao động]], tức khả năng làm việc của con người. Nó chỉ mua bán được khi có đủ hai điều kiện. Người lao động phải được tự do về thân thể để đem bán nó, khác với nô lệ hay nông nô. Và họ còn phải “tự do” theo nghĩa thứ hai, cay đắng hơn: không có ruộng đất, không có xưởng, không có công cụ, chẳng còn gì khác để bán.",
+        "Như mọi hàng hoá, nó có hai mặt, và toàn bộ lời giải nằm ở khoảng chênh giữa hai mặt ấy.",
+        {
+          "type": "ul",
+          "items": [
+            "**Giá trị** của nó, tức cái giá phải trả, là những gì Minh cần để sống và mai lại đi làm: ăn, ở, mặc, nuôi con. Thế nào là đủ sống thì mỗi nước, mỗi thời một khác, nên Marx nói giá trị này chứa “một yếu tố lịch sử và đạo đức”. Ở đây là \\$40 một ngày, bằng 4 giờ làm việc.",
+            "**Giá trị sử dụng** của nó, tức cái An nhận được, là chính việc làm: 8 giờ, mỗi giờ thêm \\$10 giá trị mới, tổng cộng \\$80."
+          ]
+        },
+        "An trả \\$40, đúng bằng giá trị, và nhận về việc làm tạo thêm \\$80. Khoản chênh \\$40 thuộc về An. Câu đố được giải mà không ai phải lừa ai. Sức lao động được mua trong lưu thông, giá trị lớn lên trong sản xuất, áo lại được bán trong lưu thông. Tư bản sinh ra trong lưu thông mà đồng thời không phải trong lưu thông.",
+        "Giờ \\$160 của An tách thành hai phần. \\$120 cho vải và hao mòn máy chỉ chuyển nguyên giá trị của mình sang áo: đó là [[constant-capital|tư bản bất biến]], *c*. \\$40 mua sức lao động thì quay về thành \\$80: đó là [[variable-capital|tư bản khả biến]], *v*. Theo Marx, chỉ phần thứ hai làm tư bản lớn lên.",
+        "Vì sao đến ngày lĩnh lương chẳng ai thấy điều này? Vì [[wage|tiền công]] trông như trả cho cả tám giờ *lao động*. Marx nói nó là giá của *sức lao động*. Bảng lương che mất chỗ ngày làm việc bị chia đôi.",
+        "{small|Nguồn: Marx, *Tư bản* I, chương 6, 8 và 19[^capital1].}",
+        {
+          "type": "h3",
+          "id": "surplus-value",
+          "text": "Giá trị thặng dư: ngày làm việc chia đôi",
+          "toc": "Giá trị thặng dư"
+        },
+        "Hãy theo Minh trong một ngày. 4 giờ đầu, Minh tạo thêm \\$40, đúng bằng tiền công. Marx gọi đó là thời gian lao động tất yếu. 4 giờ sau, Minh tạo thêm \\$40 nữa, và An giữ. Đó là thời gian lao động thặng dư. Nếu ngày làm dừng ở giờ thứ 4, An bỏ ra \\$100 và có số áo đáng giá \\$100: không có giá trị thặng dư.",
+        {
+          "type": "formula",
+          "label": "Giá trị hàng hoá, tỷ suất giá trị thặng dư",
+          "tex": [
+            "G = c + v + m = 120 + 40 + 40 = 200",
+            "m' = \\frac{m}{v}\\times 100\\% = \\frac{40}{40}\\times 100\\% = 100\\%"
+          ],
+          "legend": [
+            [
+              "*G*",
+              "giá trị số áo làm trong ngày"
+            ],
+            [
+              "*c*",
+              "tư bản bất biến"
+            ],
+            [
+              "*v*",
+              "tư bản khả biến"
+            ],
+            [
+              "*m*",
+              "giá trị thặng dư"
+            ]
+          ],
+          "say": "Cứ mỗi giờ làm bù tiền công của mình, Minh làm thêm một giờ cho An."
+        },
+        "[[rate-of-surplus-value|Tỷ suất giá trị thặng dư]] đo xem ngày làm việc được chia thế nào. An có hai cách để nâng nó. Cách thứ nhất là kéo dài ngày làm: [[absolute-surplus-value|giá trị thặng dư tuyệt đối]]. Cách thứ hai giữ nguyên 8 giờ nhưng rút ngắn phần tất yếu. Nếu làm ra đồ ăn, nhà ở tốn ít lao động hơn, \\$20 đã mua được cho Minh cuộc sống y như cũ, và chỉ 2 giờ là bù đủ: [[relative-surplus-value|giá trị thặng dư tương đối]].",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Trường hợp",
+            "Tất yếu + thặng dư",
+            "*v*",
+            "*m*",
+            "*m*/*v*"
+          ],
+          "rows": [
+            [
+              "Gốc: 8 giờ",
+              "4 + 4 giờ",
+              "\\$40",
+              "\\$40",
+              "100%"
+            ],
+            [
+              "Kéo dài: 10 giờ",
+              "4 + 6 giờ",
+              "\\$40",
+              "\\$60",
+              "150%"
+            ],
+            [
+              "Đồ sinh hoạt rẻ đi: 8 giờ",
+              "2 + 6 giờ",
+              "\\$20",
+              "\\$60",
+              "300%"
+            ]
+          ],
+          "num": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "viz",
+          "id": "viz-day",
+          "label": "Tương tác · số minh hoạ",
+          "title": "Một ngày làm, chia làm hai phần",
+          "goal": "Tăng giá trị thặng dư bằng hai cách khác nhau rồi so sánh.",
+          "caption": [
+            "Kéo độ dài ngày làm, hoặc bấm Tuyệt đối rồi Tương đối. Dải nét đứt là ngày gốc.",
+            "**Để ý:** ngày làm 10 giờ và năng suất tăng gấp đôi đều cho \\$60. Cách thứ nhất làm Minh mệt hơn. Cách thứ hai giữ nguyên giờ làm, và với \\$20 Minh vẫn mua được chừng ấy đồ vì chúng rẻ đi một nửa; nhưng tỷ lệ chia ngày làm đã khác. Vậy mức sống và [[rate-of-surplus-value|tỷ suất giá trị thặng dư]] có thể thay đổi độc lập với nhau.",
+            "**Giới hạn:** chỉ có một người làm và giá cả là số tự đặt. Tiền công được giữ đúng bằng giá trị [[labour-power|sức lao động]], còn tiền công thực tế phụ thuộc cả vào công đoàn, luật pháp và cạnh tranh. Hình không tính tiền làm thêm giờ."
+          ],
+          "alt": [
+            "Mỗi giờ làm thêm \\$10 giá trị mới và dùng hết \\$15 vải, hao mòn máy. Ngày gốc dài 8 giờ: Minh bù đủ \\$40 tiền công trong 4 giờ và làm thêm 4 giờ cho An. Giá trị thặng dư là \\$40, tỷ suất 100%.",
+            "Ngày 10 giờ chia thành 4 + 6 giờ: thặng dư \\$60, tỷ suất 150%. Nếu những thứ Minh cần để sống được làm ra rẻ đi một nửa, ngày 8 giờ chia thành 2 + 6: tiền công \\$20, thặng dư \\$60, tỷ suất 300%. Ngày 4 giờ thì không có thặng dư."
+          ],
+          "texts": {
+            "base": "Ngày gốc: 4 giờ bù tiền công, 4 giờ là thặng dư.",
+            "no-surplus": "Ngày làm kết thúc đúng lúc Minh bù đủ tiền công. An không được thêm gì.",
+            "longer": "Giá trị thặng dư tuyệt đối: ngày làm dài ra, phần tất yếu giữ nguyên.",
+            "shorter": "Ngày làm ngắn lại thì chỉ phần thặng dư bị cắt. Tiền công vẫn phải được bù trước.",
+            "cheaper": "Giá trị thặng dư tương đối: ngày làm vẫn dài như cũ, nhưng tiền công được bù xong sớm hơn.",
+            "both": "Cả hai cách cùng tác động: độ dài ngày làm đã đổi, và phần tất yếu đã co lại.",
+            "chart": "Ngày làm chia theo giờ và giá trị sản phẩm",
+            "productivity": "Năng suất ở ngành làm đồ ăn, nhà ở"
+          }
+        },
+        "Ngày làm được phép dài bao lâu? Người mua sức lao động đòi quyền dùng thứ mình đã mua. Người bán đòi quyền không bị vắt kiệt. “Giữa hai quyền ngang nhau thì sức mạnh quyết định”, Marx viết, ý nói đình công, công đoàn và luật pháp. Đạo luật Mười giờ của Anh năm 1847, áp dụng cho phụ nữ và thiếu niên trong nhà máy dệt, ra đời sau nhiều năm đấu tranh như thế.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Dễ nhầm · “Bóc lột nghĩa là chủ xấu”",
+          "blocks": [
+            "Ở Marx, [[exploitation|bóc lột]] là một thuật ngữ: lấy phần lao động thặng dư mà không trả công, kể cả khi người chủ tử tế và trả đủ tiền công. Điều đó có bất công hay không lại là câu hỏi khác, và ngay những người chấp nhận phân tích này cũng trả lời khác nhau."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Giá trị thặng dư siêu ngạch: vì sao doanh nghiệp đua nhau mua máy mới",
+          "blocks": [
+            "Giả sử chỉ mình An tìm được loại máy giúp may nhanh gấp đôi: 8 giờ được 16 chiếc áo. Giá thị trường vẫn do các xưởng cũ quyết định, \\$25. An thu được [[extra-surplus-value|giá trị thặng dư siêu ngạch]].",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Trường hợp",
+                "*c*",
+                "*v*",
+                "*m*",
+                "Giá trị sản phẩm",
+                "*m*/*v*",
+                "Tỷ suất lợi nhuận"
+              ],
+              "rows": [
+                [
+                  "Trước đó",
+                  "\\$120",
+                  "\\$40",
+                  "\\$40",
+                  "\\$200",
+                  "100%",
+                  "25.0%"
+                ],
+                [
+                  "Chỉ An có máy",
+                  "\\$240",
+                  "\\$40",
+                  "\\$120",
+                  "\\$400",
+                  "300%",
+                  "42.9%"
+                ],
+                [
+                  "Xưởng nào cũng có, áo xuống \\$20",
+                  "\\$240",
+                  "\\$40",
+                  "\\$40",
+                  "\\$320",
+                  "100%",
+                  "14.3%"
+                ]
+              ],
+              "num": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            "Các xưởng khác phải làm theo An hoặc đóng cửa. Khi ai cũng có máy, mỗi chiếc áo chỉ cần nửa giờ may thay vì một giờ, và giá xuống còn \\$20: \\$15 vải và máy, \\$5 giá trị mới. Khoản lời thêm biến mất.",
+            "Không ai định trước kết quả này, nhưng kỹ thuật ở đâu cũng tiến lên. Marx thấy trong cuộc đua ấy lý do khiến chủ nghĩa tư bản sáng tạo đến vậy. Khi cuộc đua lan tới các ngành làm đồ ăn, quần áo, nó làm sức lao động rẻ đi và do đó thành giá trị thặng dư tương đối cho mọi chủ tư bản (*Tư bản* I, chương 12[^capital1]). Cột cuối còn cho thấy một điều bất ngờ sẽ gặp lại [ở dưới](#profit): bước đi hợp lý với từng xưởng có thể kéo tỷ suất lợi nhuận của tất cả xuống."
+          ]
+        },
+        {
+          "type": "numeric",
+          "q": "Đến lượt bạn. Ngày làm 9 giờ, thời gian lao động tất yếu là 3 giờ. Mỗi giờ tạo thêm \\$10 giá trị mới. Tỷ suất giá trị thặng dư là bao nhiêu phần trăm?",
+          "answer": 200,
+          "tol": "1%",
+          "unit": "%",
+          "explain": "Tiền công là 3 × \\$10 = \\$30. 6 giờ còn lại cho \\$60. \\$60 / \\$30 = 200%. Nếu bạn ra 67%, bạn đã chia cho cả ngày (6 trên 9 giờ). Nếu ra 300%, bạn đã lấy toàn bộ giá trị mới, \\$90, so với tiền công."
+        },
+        "{small|Nguồn: Marx, *Tư bản* I, chương 7, 9, 10 và 12[^capital1].}",
+        {
+          "type": "h3",
+          "id": "accumulation",
+          "text": "Tích luỹ: lợi nhuận biến thành tư bản",
+          "toc": "Tích luỹ"
+        },
+        "An làm gì với \\$40? Nếu tiêu hết vào ăn uống, nhà cửa, ngày mai sẽ y như hôm nay. Marx gọi đó là tái sản xuất giản đơn. Nếu An đưa \\$20 trở lại xưởng, \\$15 mua thêm vải và giờ máy, \\$5 mua thêm sức lao động, thì ngày sau bắt đầu với \\$180 thay vì \\$160. Ngày ấy kết thúc với chín chiếc áo đáng giá \\$225 và giá trị thặng dư \\$45. Đó là [[accumulation-of-capital|tích luỹ tư bản]]: giá trị thặng dư biến thành tư bản mới. Cạnh tranh đẩy mọi chủ xưởng vào con đường này, vì ai đứng yên sẽ tụt lại.",
+        "Tư bản lớn lên theo hai cách. [[concentration-of-capital|Tích tụ]] là một doanh nghiệp lớn lên từ lợi nhuận của chính nó. [[centralisation-of-capital|Tập trung]] là các doanh nghiệp có sẵn sáp nhập hoặc nuốt nhau, như khi một chuỗi thời trang mua lại xưởng của An. Cách đầu làm tổng tư bản của xã hội tăng. Cách sau chỉ gom nó vào ít tay hơn.",
+        "Khi doanh nghiệp mua thêm máy, tỷ lệ giữa tư bản bất biến và tư bản khả biến tăng lên. Marx gọi tỷ lệ ấy là [[organic-composition-of-capital|cấu tạo hữu cơ của tư bản]], c/v. Ở xưởng của An nó là 120/40 = 3; khi xưởng nào cũng có máy nhanh hơn, nó là 240/40 = 6. Mỗi đồng tư bản lúc ấy thuê ít người hơn, và một số người mất việc. Marx gọi họ là [[reserve-army-of-labour|đội quân lao động dự bị]]: có họ đứng chờ, tiền công khó tăng. Ông cho rằng của cải sẽ dồn về một cực, khốn cùng dồn về cực kia của xã hội. Ở các nước giàu, về sau tiền công thực tế đã tăng rất nhiều; [những người phê phán](#economics-critics) nhấn mạnh điều này.",
+        "{small|Nguồn: Marx, *Tư bản* I, chương 23–25[^capital1].}",
+        {
+          "type": "h3",
+          "id": "primitive-accumulation",
+          "text": "Tư bản đầu tiên từ đâu mà có",
+          "toc": "Tư bản đầu tiên"
+        },
+        "Lợi nhuận sinh ra tư bản, tư bản lại sinh ra lợi nhuận. Vậy vòng ấy bắt đầu từ đâu? Câu chuyện dễ nghe là ngày xưa có người chăm chỉ, tằn tiện nên giàu, có người lười biếng nên phải đi làm thuê. Marx gọi quá trình thật là [[primitive-accumulation|tích luỹ nguyên thuỷ]] và mô tả một điều khắc nghiệt hơn: “quá trình lịch sử tách người sản xuất ra khỏi tư liệu sản xuất”.",
+        "Hãy nhớ lại hai nhóm người phải gặp nhau: người có tiền, và người chỉ còn sức lao động để bán. Nhóm thứ hai sinh ra khi [[enclosure|rào đất]] và việc đuổi dân đẩy nông dân khỏi ruộng đồng. Nhóm thứ nhất giàu lên nhờ cướp bóc thuộc địa, buôn nô lệ, nợ nhà nước và buôn bán được bảo hộ. Vì thế, Marx viết, tư bản ra đời “từ đầu đến chân, từ mọi lỗ chân lông, đều rỉ máu và bùn nhơ”. Đó chính là hai dòng chảy đầu ở [mục 2](#birth).",
+        "Nhiều nhà sử học kinh tế thừa nhận bạo lực ấy là có thật, nhưng khi giải thích vì sao tăng trưởng bùng lên, họ coi trọng phát minh, than đá rẻ và thể chế hơn.",
+        "{small|Nguồn: Marx, *Tư bản* I, chương 26–31[^capital1].}",
+        {
+          "type": "h3",
+          "id": "turnover",
+          "text": "Lưu thông lần nữa: tư bản quay vòng nhanh hay chậm",
+          "toc": "Tuần hoàn, chu chuyển"
+        },
+        "Ta đã biết phần tăng thêm nảy ra ở đâu. Nhưng tư bản của An còn phải vận động không ngừng. Trên đường đi, nó khoác lần lượt ba bộ áo, và vòng đi ấy là [[circuit-of-capital|tuần hoàn của tư bản]].",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Tư bản tiền tệ",
+              "text": "\\$160 tiền mặt. An đi mua. (lưu thông)"
+            },
+            {
+              "title": "Tư bản sản xuất",
+              "text": "Vải, máy, Minh làm việc. Giá trị lớn lên. (sản xuất)"
+            },
+            {
+              "title": "Tư bản hàng hoá",
+              "text": "8 chiếc áo đáng giá \\$200, chờ bán. (lưu thông)"
+            },
+            {
+              "title": "Lại là tiền",
+              "text": "\\$200 tiền mặt, sẵn sàng cho vòng sau."
+            }
+          ]
+        },
+        "Một khâu dừng thì tất cả cùng dừng. An không thể lấy áo ế trả tiền vải. Một cuộc khủng hoảng nhỏ đã bắt đầu.",
+        "Tuần hoàn lặp đi lặp lại, xét theo thời gian mỗi vòng, gọi là [[turnover-of-capital|chu chuyển của tư bản]]. Một vòng gồm thời gian sản xuất cộng thời gian mua và bán. Giả sử An có \\$4,800 để trang trải chi phí hằng ngày, mỗi ngày tiêu \\$160 và làm 300 ngày một năm.",
+        {
+          "type": "formula",
+          "label": "Số vòng chu chuyển trong một năm",
+          "tex": "n = \\frac{CH}{ch} = \\frac{300}{30} = 10",
+          "legend": [
+            [
+              "*CH*",
+              "số ngày làm việc trong năm"
+            ],
+            [
+              "*ch*",
+              "số ngày của một vòng"
+            ]
+          ],
+          "say": "Mỗi vòng càng ngắn, một năm càng quay được nhiều vòng."
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Tiền quay về sau",
+            "Vốn dùng mỗi ngày",
+            "Số vòng một năm",
+            "Giá trị thặng dư một năm"
+          ],
+          "rows": [
+            [
+              "30 ngày",
+              "\\$160",
+              "10",
+              "\\$12,000"
+            ],
+            [
+              "60 ngày",
+              "\\$80",
+              "5",
+              "\\$6,000"
+            ]
+          ],
+          "num": [
+            1,
+            2,
+            3
+          ],
+          "caption": "Vẫn \\$4,800, vẫn tỷ suất giá trị thặng dư ấy. Để phép tính gọn, ở đây chưa kể tiền mua chính chiếc máy."
+        },
+        "Nếu khách trả tiền sau 60 ngày thay vì 30, cùng số tiền ấy chỉ nuôi được một nửa lượng công việc. Theo học thuyết này, lưu thông không tạo ra giá trị, nhưng lưu thông chậm làm khoản An thu về giảm một nửa. Vì thế doanh nghiệp giành giật từng ngày trong khâu giao hàng, tồn kho và thanh toán.",
+        "Chu chuyển còn cho một cách phân loại mới. Máy móc chuyển giá trị sang áo từng chút một qua nhiều năm: [[fixed-capital|tư bản cố định]]. Vải và tiền công thì dùng hết và thu về ngay trong một vòng: [[circulating-capital|tư bản lưu động]]. Đừng lẫn với bất biến và khả biến.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "An trả tiền cho",
+            "Có tạo ra giá trị mới không?",
+            "Giá trị quay về thế nào?"
+          ],
+          "rows": [
+            [
+              "Máy",
+              "Không: bất biến",
+              "Từng chút: cố định"
+            ],
+            [
+              "Vải",
+              "Không: bất biến",
+              "Một lần: lưu động"
+            ],
+            [
+              "Sức lao động",
+              "Có: khả biến",
+              "Một lần: lưu động"
+            ]
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Cả nền kinh tế có chạy đều được không? Sơ đồ tái sản xuất",
+          "blocks": [
+            "Ngày mai An chỉ làm tiếp được nếu hôm nay có người đã làm ra vải và máy, còn Minh chỉ sống được nếu có người làm ra đồ ăn. Marx hỏi: xét cả xã hội, những gì phải khớp với nhau? Ông chia sản xuất thành hai khu vực.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Khu vực",
+                "*c*",
+                "*v*",
+                "*m*",
+                "Tổng"
+              ],
+              "rows": [
+                [
+                  "I: máy móc, nguyên liệu",
+                  "4,000",
+                  "1,000",
+                  "1,000",
+                  "6,000"
+                ],
+                [
+                  "II: hàng tiêu dùng",
+                  "2,000",
+                  "500",
+                  "500",
+                  "3,000"
+                ]
+              ],
+              "num": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "Khu vực I cần hàng tiêu dùng cho người làm và người chủ của mình: 1,000 + 1,000 = 2,000. Khu vực II cần máy móc, nguyên liệu mới: 2,000. Hai bên đổi cho nhau là làm lại được với quy mô cũ. Vậy tái sản xuất giản đơn đòi hỏi v + m của khu vực I bằng c của khu vực II. Muốn tái sản xuất mở rộng, v + m của khu vực I phải lớn hơn c của khu vực II, để còn dư máy móc mà dùng thêm.",
+            "Sự cân đối ấy có thể đạt được, nhưng trên thị trường không ai chịu trách nhiệm giữ nó. Ý của Marx là nó chỉ giữ được nhờ điều chỉnh liên tục, và có lúc gãy (*Tư bản* II, chương 20–21[^capital2])."
+          ]
+        },
+        "{small|Nguồn: Marx, *Tư bản* II, phần 1–2[^capital2].}",
+        {
+          "type": "h3",
+          "id": "profit",
+          "text": "Lợi nhuận, lợi tức, địa tô, và một tỷ suất có xu hướng giảm",
+          "toc": "Lợi nhuận và tỷ suất"
+        },
+        "An không giữ trọn \\$40. Cửa hàng bán áo muốn một phần, ngân hàng muốn một phần, chủ đất cũng thế. Theo Marx, tất cả đang chia nhau cùng một khối giá trị thặng dư, chỉ là nó mang bốn cái tên.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Tên gọi",
+            "Ai nhận",
+            "Vì sao họ đòi được phần"
+          ],
+          "rows": [
+            [
+              "Lợi nhuận công nghiệp",
+              "Chủ xưởng",
+              "Tổ chức sản xuất và nắm sản phẩm"
+            ],
+            [
+              "Lợi nhuận thương nghiệp",
+              "Nhà buôn",
+              "Mua của nhà sản xuất dưới giá trị rồi bán đúng giá trị"
+            ],
+            [
+              "Lợi tức",
+              "Người cho vay, ngân hàng",
+              "Cho vay tiền để dùng làm tư bản"
+            ],
+            [
+              "Địa tô",
+              "Chủ đất",
+              "Sở hữu mảnh đất người khác cần"
+            ]
+          ]
+        },
+        "An nhìn \\$40 ấy theo cách khác: bỏ ra \\$160 mới có nó. [[rate-of-profit|Tỷ suất lợi nhuận]] so giá trị thặng dư với *toàn bộ* tư bản, không chỉ với tiền công. Cùng \\$40 ấy, so với tiền công là 100%, so với số tiền An bỏ ra chỉ là 25%.",
+        {
+          "type": "formula",
+          "label": "Tỷ suất lợi nhuận",
+          "tex": "p' = \\frac{m}{c+v}\\times 100\\% = \\frac{40}{160}\\times 100\\% = 25\\%"
+        },
+        "Giờ hãy để máy móc lan rộng. Nếu c/v tăng từ 3 lên 6 mà tỷ suất giá trị thặng dư vẫn là 100%, tỷ suất lợi nhuận giảm từ 25% xuống 14.3%. Marx cho rằng sức ép này nằm sẵn trong chủ nghĩa tư bản, vì giá trị mới chỉ do lao động tạo ra, mà phần dành cho lao động trong tư bản ngày càng nhỏ. Nhưng ông gọi nó là một *xu hướng* và kể ra những lực chống lại nó.",
+        {
+          "type": "viz",
+          "id": "viz-profit-rate",
+          "label": "Tương tác · số minh hoạ",
+          "title": "Càng nhiều máy, tỷ suất lợi nhuận càng thấp?",
+          "goal": "Xem khi nào xu hướng mà Marx nêu xảy ra, và điều gì cản nó lại.",
+          "caption": [
+            "Kéo c/v sang phải, rồi tăng tỷ suất giá trị thặng dư. Hai nút là hai nửa của lập luận.",
+            "**Để ý:** đi sang phải trên cùng một đường, [[rate-of-profit|tỷ suất lợi nhuận]] giảm. Tăng m/v thì cả đường được nâng lên: từ 100% lên 175% là bù vừa đủ cho bước đi từ c/v = 3 đến c/v = 6. Vậy sự giảm này là một *xu hướng*, có những lực cản. Các điểm rỗng là bảng số của chính Marx (*Tư bản* III, chương 13)[^capital3].",
+            "**Giới hạn:** ở đây c/v và m/v là hai thanh trượt tự do. Trong thực tế, máy mới làm cả hai cùng thay đổi, và còn làm chính máy móc rẻ đi. Về lâu dài tỷ suất này có nhất thiết giảm hay không thì vẫn còn tranh cãi[^wiki-trpf][^heinrich2013]. Hình không phân xử điều đó."
+          ],
+          "alt": [
+            "Tỷ suất lợi nhuận = (m/v) ÷ (1 + c/v). Với m/v bằng 100%, tỷ suất là 66.7% khi c/v = 0.5, 50.0% khi c/v = 1, 33.3% khi bằng 2, 25.0% khi bằng 3, 20.0% khi bằng 4, 14.3% khi bằng 6 và 11.1% khi bằng 8.",
+            "Điểm lúc mới mở hình là xưởng của An: c/v = 3, m/v = 100%, tỷ suất lợi nhuận 25.0%, tức \\$40 trên \\$160. Khi c/v = 6 và m/v = 175%, tỷ suất trở lại 25.0%."
+          ],
+          "texts": {
+            "chart": "Tỷ suất lợi nhuận theo cấu tạo hữu cơ"
+          }
+        },
+        {
+          "type": "details",
+          "summary": "Sáu cái phanh, và định lý Okishio",
+          "blocks": [
+            "Marx kể những thứ có thể làm chậm hoặc đảo ngược đà giảm: bóc lột nặng hơn, tiền công bị ép xuống dưới giá trị sức lao động, máy móc rẻ đi, dư người tìm việc, ngoại thương, và tư bản cổ phần. Điều thứ ba được bàn nhiều nhất về sau. Nếu chính máy móc cũng rẻ đi, c/v chưa chắc tăng dù xưởng đầy máy.",
+            "Năm 1961, nhà kinh tế Nhật Bản Nobuo Okishio đi xa hơn. Giả sử doanh nghiệp chỉ dùng phương pháp mới khi nó giảm được chi phí, và tiền công thực tế giữ nguyên. Khi ấy, ông chứng minh, tỷ suất lợi nhuận bình quân không thể vì thế mà giảm; nó có xu hướng tăng[^wiki-trpf]. Người bảo vệ Marx phản bác các giả định, ví dụ giả định rằng giá cả ổn định lại ngay.",
+            "Michael Heinrich, người nghiên cứu các bản thảo, cho rằng những năm cuối đời chính Marx cũng ngờ vực quy luật này[^heinrich2013]. Trên thực tế tỷ suất lợi nhuận có giảm trong dài hạn hay không vẫn còn tranh cãi."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Lợi nhuận bình quân, và bài toán chuyển hoá",
+          "blocks": [
+            "Đây là một chỗ khó mà chính Marx đã thấy. Hai ngành cùng dùng \\$160 tư bản, cùng tỷ suất giá trị thặng dư 100%. May áo cần nhiều nguyên liệu. Dịch vụ may đo thì chủ yếu cần người.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Ngành",
+                "*c*",
+                "*v*",
+                "*m*",
+                "Giá trị",
+                "Tỷ suất lợi nhuận riêng",
+                "Giá có lợi nhuận bình quân"
+              ],
+              "rows": [
+                [
+                  "Áo",
+                  "\\$120",
+                  "\\$40",
+                  "\\$40",
+                  "\\$200",
+                  "25%",
+                  "\\$240"
+                ],
+                [
+                  "May đo",
+                  "\\$40",
+                  "\\$120",
+                  "\\$120",
+                  "\\$280",
+                  "75%",
+                  "\\$240"
+                ],
+                {
+                  "hl": true,
+                  "cells": [
+                    "Cộng lại",
+                    "\\$160",
+                    "\\$160",
+                    "\\$160",
+                    "\\$480",
+                    "50%",
+                    "\\$480"
+                  ]
+                }
+              ],
+              "num": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            "Chẳng ai chịu ở lại ngành áo với 25% khi may đo cho 75%. Tư bản dịch chuyển cho tới khi cả hai cùng hưởng mức bình quân, 160/320 = 50%. Khi ấy mỗi ngành bán theo 160 + 80 = \\$240, gọi là giá cả sản xuất. Tổng vẫn khớp, 480 và 480, nhưng từng giá riêng lẻ không còn bằng giá trị.",
+            "Vấn đề nằm ở một bước trước đó. Vải và đồ sinh hoạt cũng được mua theo giá mới, vậy mà bảng trên vẫn tính c và v theo giá trị. Từ Bortkiewicz đầu thế kỷ 20 trở đi, các nhà kinh tế chỉ ra rằng khi sửa lại đầu vào, hai đẳng thức tổng của Marx, tổng giá cả bằng tổng giá trị và tổng lợi nhuận bằng tổng giá trị thặng dư, nói chung không thể cùng đúng[^wiki-transform].",
+            "Một số nhà mác-xít đáp lại bằng cách đọc khác, trong đó cả hai đẳng thức đều giữ được. Số khác theo hướng của Piero Sraffa, bỏ giá trị lao động và giữ phần phân tích giai cấp, phân chia sản phẩm. Người phê phán coi đây là lý do để từ bỏ học thuyết giá trị."
+          ]
+        },
+        "{small|Nguồn: Marx, *Tư bản* III, chương 9 và 13–15[^capital3].}",
+        {
+          "type": "h3",
+          "id": "crises",
+          "text": "Khủng hoảng vì thừa",
+          "toc": "Khủng hoảng"
+        },
+        "Kho đầy áo ấm trong khi người đang rét không có tiền mua. *Tuyên ngôn* gọi đó là “nạn dịch sản xuất thừa”[^manifesto], điều mà các thời trước hẳn thấy là vô lý. Marx tìm gốc rễ ở một chỗ lệch: sản xuất đã mang tính xã hội, nhưng sở hữu vẫn là của tư nhân. Chủ nào cũng ghìm tiền công và mở rộng sản lượng, rồi tất cả cùng cần người mua.",
+        "Người mác-xít đọc các cuộc khủng hoảng 1929 và 2008 theo hướng này. Kinh tế học dòng chính thì chỉ vào tiền tệ, ngân hàng và niềm tin; một trong các câu trả lời của họ, của [Keynes](#keynes), nằm ở mục 6.",
+        {
+          "type": "h3",
+          "id": "economics-critics",
+          "text": "Người phê phán nói gì, người bảo vệ đáp gì",
+          "toc": "Phê phán và đáp lại"
+        },
+        "Mọi điều ở trên đều dựa vào một giả định: chỉ lao động mới tạo ra giá trị mới. Phần lớn người phê phán bắt đầu từ đây.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Ai phê phán",
+            "Phản bác",
+            "Đáp lại"
+          ],
+          "rows": [
+            [
+              "Jevons, Menger, Walras, thập niên 1870[^wiki-marginalism]; Böhm-Bawerk, 1896[^bohm1896]",
+              "Giá trị đến từ sự khan hiếm và từ việc có thêm một đơn vị thì ích lợi thêm bao nhiêu. Nước rất cần mà rẻ vì có nhiều; kim cương thì ngược lại.",
+              "Marx giải thích những hàng hoá có thể làm ra thêm, và quan hệ giữa các giai cấp. Ông không định giải thích từng cái giá."
+            ],
+            [
+              "Nhiều nhà kinh tế từ thế kỷ 19 đến nay",
+              "An phải chờ tiền về, chịu rủi ro và tổ chức công việc. Lợi nhuận là phần trả cho những điều đó.",
+              "Tổ chức là lao động, và Marx có tính. Sở hữu thì không. Một cổ đông chưa từng đến xưởng vẫn được chia tiền."
+            ],
+            [
+              "Các nhà sử học, kinh tế học đối chiếu với thực tế",
+              "Tiền công thực tế ở các nước giàu tăng gấp nhiều lần và tầng lớp trung lưu lớn lên. Đó không phải là khốn cùng dồn về một cực.",
+              "Một phần là nhờ công đoàn và luật pháp giành được. Và mấy chục năm gần đây bất bình đẳng về của cải lại tăng, như Piketty ghi nhận[^piketty2014]."
+            ]
+          ]
+        },
+        "Phần lớn nhà kinh tế ngày nay không dùng học thuyết giá trị lao động. Những câu hỏi của Marx thì sống lâu hơn: ai có quyền lực ở nơi làm việc, vì sao khủng hoảng trở lại, và vì sao tư bản dồn vào ít tay.",
+        {
+          "type": "details",
+          "summary": "Những gì còn lại dưới hình thức khác",
+          "blocks": [
+            "Một số chủ đề của Marx nay được nghiên cứu bằng công cụ khác, bởi những người không tự nhận là mác-xít.",
+            {
+              "type": "ul",
+              "items": [
+                "**Quyền lực đối với tiền công.** Nếu cả thị trấn chỉ có một chủ lớn, người lao động khó bỏ đi, và doanh nghiệp có thể trả ít hơn phần họ làm ra. Kinh tế học gọi đó là độc quyền mua, thị trường chỉ có một người mua chính. Kết luận nghe giống Marx, nhưng lý do thì khác: nó đến từ cạnh tranh yếu, không phải từ mọi hợp đồng làm thuê.",
+                "**Bất bình đẳng.** Hồ sơ thuế và các cuộc khảo sát được dùng để theo dõi ai sở hữu gì suốt cả thế kỷ. Loại nghiên cứu này đo sự tập trung của cải mà không cần học thuyết giá trị.",
+                "**Khủng hoảng.** Một số mô hình cho thấy thời bùng nổ tự nuôi dưỡng cú sụp của nó qua nợ và đầu cơ. Tinh thần ấy gần với Marx: khủng hoảng đến từ bên trong hệ thống, không phải từ vận rủi."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Tự kiểm tra. An mua gì cũng trả đúng giá và bán áo đúng giá trị. Câu nào là lời giải thích của Marx về \\$40?",
+          "options": [
+            "Áo được bán đắt hơn giá trị một chút, và người mua trả phần chênh lệch.",
+            "Máy may khi chạy tạo ra giá trị mới, ngoài phần chi phí của chính nó.",
+            "Một ngày làm việc của Minh tạo thêm nhiều giá trị hơn giá của sức lao động trong ngày đó.",
+            "Minh bị trả thấp hơn mức tiền công chung, nên một phần tiền công nằm lại với An."
+          ],
+          "correct": 2,
+          "explain": "Sức lao động giá \\$40, còn ngày làm việc tạo thêm \\$80. Bán đắt hơn giá trị chỉ chuyển tiền từ người mua sang An, tính chung mọi người bán và người mua thì triệt tiêu. Theo học thuyết của Marx, máy chỉ chuyển \\$24 hao mòn sang áo, không hơn. Trả thiếu tiền công thì ngoài đời có thật, nhưng khẳng định của Marx mạnh hơn: \\$40 vẫn xuất hiện ngay cả khi tiền công được trả đủ."
+        },
+        "Còn một câu hỏi để ngỏ. Marx dành mấy chục năm phân tích chủ nghĩa tư bản, nhưng nói rất ít về cách vận hành xã hội đến sau nó. Lênin phải trả lời câu hỏi ấy, ở một nước nông nghiệp nghèo."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "states",
+      "level": 2,
+      "title": "Từ lý luận đến nhà nước: Lênin, Liên Xô, Trung Quốc, Việt Nam",
+      "toc": "Từ lý luận đến nhà nước",
+      "blocks": [
+        "Marx dành hàng chục năm để tìm hiểu chủ nghĩa tư bản vận hành ra sao, và chỉ vài trang cho xã hội sẽ đến sau nó. Trong *Phê phán Cương lĩnh Gotha*, ông phác ra hai giai đoạn. Ban đầu, mỗi người hưởng theo lao động của mình. Về sau, khi của cải dồi dào, nguyên tắc sẽ là một khẩu hiệu có từ trước mà ông dùng lại: “Làm theo năng lực, hưởng theo nhu cầu”[^gotha]. Ông không để lại chỉ dẫn nào về cách điều hành một bộ, định một mức giá hay chọn một người lãnh đạo.",
+        "Lênin phải tự trả lời những việc đó, ở một nước nông nghiệp nghèo. Những điều ông thêm vào, ghép với học thuyết của Marx và được cố định thành học thuyết chính thức dưới thời Stalin, gọi là [[marxism-leninism|chủ nghĩa Mác – Lênin]]. Vậy mô hình Liên Xô không phải do Marx vẽ ra. Học thuyết của ông dẫn tới mô hình ấy đến mức nào thì đến nay vẫn còn tranh cãi.",
+        {
+          "type": "h3",
+          "id": "lenin",
+          "text": "Ba điều Lênin thêm vào",
+          "toc": "Ba điều Lênin thêm vào"
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Điều thêm vào",
+            "Lập luận",
+            "Dẫn tới điều gì"
+          ],
+          "rows": [
+            [
+              "**[[vanguard-party|Đảng tiên phong]]**. *Làm gì?*, 1902[^lenin-witbd]",
+              "Nếu chỉ tự mình, công nhân sẽ đấu tranh đòi lương và giờ làm tốt hơn. Ý thức chính trị giai cấp “chỉ có thể được đưa đến cho công nhân từ bên ngoài”, bởi những người nghiên cứu toàn bộ xã hội.",
+              "Một đảng có kỷ luật, gồm những nhà cách mạng chuyên nghiệp, lãnh đạo giai cấp."
+            ],
+            [
+              "**[[imperialism|Chủ nghĩa đế quốc]]**. *Chủ nghĩa đế quốc, giai đoạn tột cùng của chủ nghĩa tư bản*, 1917[^lenin-imp]",
+              "Không chỉ là “có thuộc địa”, mà là “giai đoạn độc quyền của chủ nghĩa tư bản”. Năm đặc điểm: các tổ chức độc quyền; ngân hàng và công nghiệp hợp lại thành [[finance-capital|tư bản tài chính]]; xuất khẩu tư bản; các liên minh quốc tế chia nhau thị trường; lãnh thổ thế giới đã bị các cường quốc chia xong.",
+              "Chủ nghĩa tư bản là một sợi xích trên toàn thế giới. Những người theo Lênin, trước hết là Stalin, rút ra rằng cách mạng có thể nổ ra ở mắt xích yếu nhất, kể cả ở một nước nghèo như Nga."
+            ],
+            [
+              "**Nhà nước**. *Nhà nước và cách mạng*, viết năm 1917[^lenin-state]",
+              "Nhà nước phục vụ giai cấp thống trị, nên công nhân không thể cứ thế tiếp quản nhà nước cũ. Họ phải đập tan nó và lập ra quyền lực của mình, gọi là [[dictatorship-of-the-proletariat|chuyên chính vô sản]].",
+              "Khi không còn giai cấp, nhà nước này được dự kiến sẽ tự tiêu vong. Trên thực tế, nó lớn thêm."
+            ]
+          ]
+        },
+        "Trong những người phê phán đầu tiên có cả người cùng phe. Năm 1918, nhà mác-xít Đức Rosa Luxemburg ủng hộ Cách mạng Nga nhưng cảnh báo: không có tranh luận tự do thì đời sống công cộng sẽ lụi tàn, và chỉ còn bộ máy quan liêu cầm quyền[^wiki-luxemburg].",
+        "Dòng thời gian dưới đây xếp sách và sự kiện cạnh nhau. Khi đọc tiếp mục này, bạn hãy đối chiếu với hàng Việt Nam.",
+        {
+          "type": "data-figure",
+          "name": "hist-timeline",
+          "id": "viz-timeline",
+          "label": "Dòng thời gian",
+          "title": "Tư tưởng và sự kiện, 1680–2025",
+          "goal": "Xem tư tưởng nào có trước sự kiện nào, và lúc ấy ở Việt Nam đang diễn ra điều gì.",
+          "data": {
+            "range": [
+              1670,
+              2030
+            ],
+            "hint": "Chọn một mốc để đọc. Bật Đo rồi chọn hai mốc để xem chúng cách nhau bao lâu.",
+            "lanes": [
+              {
+                "name": "Tư tưởng",
+                "items": [
+                  {
+                    "title": "Hai khảo luận (Locke)",
+                    "kind": "Sách",
+                    "date": 1689,
+                    "text": "Chính quyền dựa trên sự đồng thuận và phải bảo vệ tính mạng, tự do, tài sản."
+                  },
+                  {
+                    "title": "Của cải của các dân tộc (Smith)",
+                    "kind": "Sách",
+                    "date": 1776,
+                    "text": "Phân công lao động và trao đổi tự do có thể làm cho một dân tộc giàu có."
+                  },
+                  {
+                    "title": "Suy ngẫm (Burke)",
+                    "kind": "Sách",
+                    "date": 1790,
+                    "text": "Một năm sau khi Cách mạng Pháp nổ ra, Burke bênh vực sự thay đổi chậm và các thể chế được kế thừa."
+                  },
+                  {
+                    "title": "Tuyên ngôn",
+                    "kind": "Sách",
+                    "date": 1848,
+                    "text": "Marx và Engels: lịch sử là đấu tranh giai cấp. Cuốn sách mỏng viết cho một liên đoàn công nhân nhỏ."
+                  },
+                  {
+                    "title": "Tư bản I",
+                    "kind": "Sách",
+                    "date": 1867,
+                    "text": "Marx phân tích hàng hoá, giá trị thặng dư và tích luỹ tư bản."
+                  },
+                  {
+                    "title": "Tư bản III",
+                    "kind": "Sách",
+                    "date": 1894,
+                    "text": "Engels biên tập từ bản thảo, mười một năm sau khi Marx mất."
+                  },
+                  {
+                    "title": "Bernstein và cải lương",
+                    "kind": "Sách",
+                    "date": 1899,
+                    "text": "Một nhà mác-xít Đức chủ trương đi tới chủ nghĩa xã hội bằng bầu cử và cải cách."
+                  },
+                  {
+                    "title": "Chủ nghĩa đế quốc (Lênin)",
+                    "kind": "Sách",
+                    "date": 1917,
+                    "text": "Chủ nghĩa đế quốc là giai đoạn độc quyền của chủ nghĩa tư bản. Viết năm 1916, in năm 1917."
+                  },
+                  {
+                    "title": "Lý thuyết tổng quát (Keynes)",
+                    "kind": "Sách",
+                    "date": 1936,
+                    "text": "Khi kinh tế suy sụp, nhà nước có thể khôi phục việc làm bằng cách tăng cầu."
+                  },
+                  {
+                    "title": "Đường về nô lệ (Hayek)",
+                    "kind": "Sách",
+                    "date": 1944,
+                    "text": "Lời cảnh báo rằng kế hoạch hoá tập trung đe doạ tự do chính trị."
+                  }
+                ]
+              },
+              {
+                "name": "Thế giới",
+                "items": [
+                  {
+                    "title": "Cách mạng công nghiệp",
+                    "kind": "Kinh tế",
+                    "from": 1760,
+                    "to": 1840,
+                    "text": "Bắt đầu ở Anh: nhà máy và hơi nước thay đổi cách con người làm việc. Hai mốc năm chỉ là ước lệ thường dùng."
+                  },
+                  {
+                    "title": "Cách mạng Pháp",
+                    "kind": "Chính trị",
+                    "from": 1789,
+                    "to": 1799,
+                    "text": "Chế độ quân chủ sụp đổ; các quyền được tuyên bố; tiếp đó là thời khủng bố, rồi một vị tướng lên cầm quyền."
+                  },
+                  {
+                    "title": "Cách mạng Tháng Mười",
+                    "kind": "Chính trị",
+                    "date": "1917-11-07",
+                    "text": "Những người Bolshevik giành chính quyền ở Nga: ngày 25 tháng 10 theo lịch Nga cũ."
+                  },
+                  {
+                    "title": "Liên Xô",
+                    "kind": "Chính trị",
+                    "from": 1922,
+                    "to": 1991,
+                    "text": "Nhà nước đầu tiên lấy chủ nghĩa Mác – Lênin làm học thuyết chính thức."
+                  },
+                  {
+                    "title": "Nước Ý phát xít",
+                    "kind": "Chính trị",
+                    "from": 1922,
+                    "to": 1943,
+                    "text": "Thời Mussolini: một lãnh tụ, không có đối lập."
+                  },
+                  {
+                    "title": "Đại khủng hoảng",
+                    "kind": "Kinh tế",
+                    "from": 1929,
+                    "to": 1939,
+                    "text": "Thất nghiệp hàng loạt làm lung lay niềm tin rằng thị trường tự điều chỉnh được."
+                  },
+                  {
+                    "title": "Đức Quốc xã",
+                    "kind": "Chính trị",
+                    "from": 1933,
+                    "to": 1945,
+                    "text": "Chế độ độc tài của Hitler, dựng trên thuyết chủng tộc; gây ra chiến tranh ở châu Âu."
+                  },
+                  {
+                    "title": "CHND Trung Hoa",
+                    "kind": "Chính trị",
+                    "date": "1949-10-01",
+                    "text": "Đảng Cộng sản Trung Quốc thắng nội chiến và lập nhà nước mới."
+                  },
+                  {
+                    "title": "Trung Quốc cải cách",
+                    "kind": "Kinh tế",
+                    "date": 1978,
+                    "text": "Thị trường trở lại từng bước, dưới sự lãnh đạo của cùng một đảng."
+                  },
+                  {
+                    "title": "Đại suy thoái",
+                    "kind": "Kinh tế",
+                    "from": 2007,
+                    "to": 2009,
+                    "text": "Khủng hoảng ngân hàng bắt đầu ở Mỹ rồi lan ra thế giới."
+                  }
+                ]
+              },
+              {
+                "name": "Cái giá con người",
+                "items": [
+                  {
+                    "title": "Buôn bán nô lệ",
+                    "kind": "Chết hàng loạt",
+                    "from": 1501,
+                    "to": 1867,
+                    "text": "Khoảng 12.5 triệu người châu Phi bị đưa lên tàu qua Đại Tây Dương; khoảng 10.7 triệu sống sót qua chuyến đi. Thanh này bắt đầu từ trước mép trái."
+                  },
+                  {
+                    "title": "Nạn đói ở Ireland",
+                    "kind": "Chết hàng loạt",
+                    "from": 1845,
+                    "to": 1852,
+                    "text": "Khoảng một triệu người chết dưới sự cai trị của Anh: bệnh khoai tây, và chính sách của chính quyền làm nặng thêm."
+                  },
+                  {
+                    "title": "Nạn đói ở Liên Xô",
+                    "kind": "Chết hàng loạt",
+                    "from": 1930,
+                    "to": 1933,
+                    "text": "Khoảng 5.7–8.7 triệu người chết, trong thời kỳ tập thể hoá cưỡng bức."
+                  },
+                  {
+                    "title": "Đại thanh trừng",
+                    "kind": "Chết hàng loạt",
+                    "from": 1937,
+                    "to": 1938,
+                    "text": "681,692 vụ hành quyết được ghi nhận ở Liên Xô."
+                  },
+                  {
+                    "title": "Holocaust",
+                    "kind": "Chết hàng loạt",
+                    "from": 1941,
+                    "to": 1945,
+                    "text": "Khoảng sáu triệu người Do Thái bị Đức Quốc xã và đồng loã sát hại."
+                  },
+                  {
+                    "title": "Nạn đói ở Bengal",
+                    "kind": "Chết hàng loạt",
+                    "from": 1943,
+                    "to": 1944,
+                    "text": "Ước tính 0.8–3.8 triệu người chết dưới sự cai trị của Anh, trong thời chiến."
+                  },
+                  {
+                    "title": "Nạn đói ở Trung Quốc",
+                    "kind": "Chết hàng loạt",
+                    "from": 1959,
+                    "to": 1961,
+                    "text": "Phần lớn ước tính: 15 đến 46 triệu người chết, sau khi Đại nhảy vọt bắt đầu."
+                  }
+                ]
+              },
+              {
+                "name": "Việt Nam",
+                "items": [
+                  {
+                    "title": "Thành lập Đảng",
+                    "kind": "Chính trị",
+                    "date": "1930-02-03",
+                    "text": "Thành lập trong thời Pháp thuộc, tại hội nghị ở Hương Cảng do Nguyễn Ái Quốc, tức Hồ Chí Minh, chủ trì."
+                  },
+                  {
+                    "title": "Nạn đói",
+                    "kind": "Chết hàng loạt",
+                    "from": 1944,
+                    "to": 1945,
+                    "text": "Ước tính từ 400,000 đến 2 triệu người chết, dưới sự cai trị của Pháp và sự chiếm đóng của Nhật."
+                  },
+                  {
+                    "title": "Tuyên ngôn Độc lập",
+                    "kind": "Chính trị",
+                    "date": "1945-09-02",
+                    "text": "Hồ Chí Minh đọc Tuyên ngôn Độc lập ở Hà Nội."
+                  },
+                  {
+                    "title": "Cải cách ruộng đất",
+                    "kind": "Chính trị",
+                    "from": 1953,
+                    "to": 1956,
+                    "text": "Nông dân nghèo được chia ruộng; hàng nghìn người bị xử tử. Năm 1956, chính phủ thừa nhận sai lầm."
+                  },
+                  {
+                    "title": "Chiến tranh Việt Nam",
+                    "kind": "Chết hàng loạt",
+                    "from": 1955,
+                    "to": 1975,
+                    "text": "Ước tính từ khoảng 1 triệu đến hơn 3 triệu người chết. Năm bắt đầu tuỳ cách tính của mỗi bên."
+                  },
+                  {
+                    "title": "Kết thúc chiến tranh",
+                    "kind": "Chính trị",
+                    "date": "1975-04-30",
+                    "text": "Quân miền Bắc và Quân Giải phóng tiến vào Sài Gòn, chiến tranh kết thúc. Đất nước thống nhất về mặt nhà nước năm 1976."
+                  },
+                  {
+                    "title": "Thuyền nhân",
+                    "kind": "Chết hàng loạt",
+                    "from": 1975,
+                    "to": 1995,
+                    "text": "Gần 800,000 người vượt biển đến được nước khác. Số người chết trên đường không rõ, các ước tính từ 30,000 đến 250,000."
+                  },
+                  {
+                    "title": "Đổi Mới",
+                    "kind": "Kinh tế",
+                    "date": "1986-12",
+                    "text": "Đại hội VI của Đảng mở đường cho kinh tế hộ nông dân, kinh doanh tư nhân và ngoại thương."
+                  },
+                  {
+                    "title": "“Kinh tế thị trường định hướng XHCN”",
+                    "kind": "Kinh tế",
+                    "date": 2001,
+                    "text": "Đại hội IX của Đảng xác định đây là mô hình kinh tế tổng quát."
+                  },
+                  {
+                    "title": "Nghị quyết 68",
+                    "kind": "Kinh tế",
+                    "date": "2025-05-04",
+                    "text": "Kinh tế tư nhân được gọi là một động lực quan trọng nhất của nền kinh tế."
+                  }
+                ]
+              }
+            ]
+          },
+          "caption": [
+            "Kéo ngang để di chuyển, dùng + và − để phóng to, thu nhỏ, và lọc theo loại.",
+            "**Để ý:** *Tư bản* ra đời năm mươi năm trước nhà nước đầu tiên được dựng lên nhân danh nó. Chết chóc hàng loạt đã xảy ra dưới chế độ nô lệ và đế quốc, dưới chủ nghĩa Quốc xã, và dưới các nhà nước cộng sản. Hàng Việt Nam có nạn đói năm 1945, trước mọi thử nghiệm của chính nước này.",
+            "**Giới hạn:** đây là 37 mốc chọn từ hàng nghìn mốc, và việc chọn đã là một phán đoán. Số người chết là ước tính, có khoảng dao động[^wiki-slavetrade][^wiki-sovfamine][^wiki-purge][^wiki-holocaust][^wiki-chinafamine][^wiki-vnfamine][^wiki-irish][^wiki-bengal][^wiki-vnwar][^wiki-boat]. Hai việc nằm gần nhau về thời gian không có nghĩa là việc này gây ra việc kia."
+          ],
+          "alt": [
+            {
+              "type": "ul",
+              "items": [
+                "**Tư tưởng:** 1689 Hai khảo luận (Locke); 1776 Của cải của các dân tộc (Smith); 1790 Suy ngẫm (Burke); 1848 Tuyên ngôn; 1867 Tư bản I; 1894 Tư bản III; 1899 Bernstein và cải lương; 1917 Chủ nghĩa đế quốc (Lênin); 1936 Lý thuyết tổng quát (Keynes); 1944 Đường về nô lệ (Hayek).",
+                "**Thế giới:** 1760–1840 Cách mạng công nghiệp; 1789–1799 Cách mạng Pháp; 1917 Cách mạng Tháng Mười; 1922–1991 Liên Xô; 1922–1943 Nước Ý phát xít; 1929–1939 Đại khủng hoảng; 1933–1945 Đức Quốc xã; 1949 CHND Trung Hoa; 1978 Trung Quốc cải cách; 2007–2009 Đại suy thoái.",
+                "**Cái giá con người:** 1501–1867 Buôn bán nô lệ; 1845–1852 Nạn đói ở Ireland; 1930–1933 Nạn đói ở Liên Xô; 1937–1938 Đại thanh trừng; 1941–1945 Holocaust; 1943–1944 Nạn đói ở Bengal; 1959–1961 Nạn đói ở Trung Quốc.",
+                "**Việt Nam:** 1930 Thành lập Đảng; 1944–1945 Nạn đói; 1945 Tuyên ngôn Độc lập; 1953–1956 Cải cách ruộng đất; 1955–1975 Chiến tranh Việt Nam; 1975 Kết thúc chiến tranh; 1975–1995 Thuyền nhân; 1986 Đổi Mới; 2001 “Kinh tế thị trường định hướng XHCN”; 2025 Nghị quyết 68."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ussr",
+          "text": "Liên Xô, 1922–1991",
+          "toc": "Liên Xô"
+        },
+        "Nhà nước đầu tiên dựng trên học thuyết này ra đời từ Cách mạng Tháng Mười năm 1917. Những gì nó để lại có hai cột, và không cột nào xoá được cột kia.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Những gì đã xây dựng được"
+                },
+                "Một đế quốc nông nghiệp nghèo trở thành cường quốc công nghiệp trong vài thập kỷ. Trường học và y tế đến được với phần lớn dân chúng.",
+                "Liên Xô gánh phần chính của cuộc chiến trên bộ chống Đức Quốc xã và mất khoảng 27 triệu người trong Thế chiến thứ hai[^wiki-ussrww2]."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Cái giá phải trả"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "Chế độ một đảng ngay từ đầu.",
+                    "Nạn đói 1930–33 làm chết khoảng 5.7–8.7 triệu người. Nguyên nhân chính là tập thể hoá cưỡng bức và trưng thu lương thực; mất mùa năm 1931 và 1932 làm nạn đói nặng thêm[^wiki-sovfamine][^davies-wheatcroft].",
+                    "681,692 vụ hành quyết được ghi nhận trong hai năm 1937–38, thời Đại thanh trừng. Ước tính tổng số người chết là từ khoảng 700,000 đến 1.2 triệu[^wiki-purge].",
+                    "Khoảng 18 triệu người đã qua các trại Gulag; ước tính 1.5–1.76 triệu người chết ở đó[^wiki-gulag]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Các nhà sử học vẫn tranh luận liệu nạn đói ở Ukraine có phải là tội ác diệt chủng hay không. Trong những thập kỷ cuối, kinh tế Liên Xô tăng trưởng chậm và cửa hàng thường thiếu hàng. Năm 1991, nhà nước này tan rã.",
+        {
+          "type": "h3",
+          "id": "china",
+          "text": "Trung Quốc: từ Đại nhảy vọt đến thị trường",
+          "toc": "Trung Quốc"
+        },
+        "Nước Cộng hoà Nhân dân Trung Hoa thành lập năm 1949. Từ năm 1958, phong trào Đại nhảy vọt dồn nông dân vào các công xã khổng lồ để đẩy nhanh cùng lúc công nghiệp và nông nghiệp. Tiếp đó là nạn đói 1959–61. Phần lớn ước tính nằm trong khoảng 15 đến 46 triệu người chết[^wiki-chinafamine]. Một nguyên nhân mà các nhà kinh tế chỉ ra là hệ thống chỉ tiêu thu lương thực không phản ứng được với tin xấu: nhà nước vẫn thu thóc như thể được mùa[^meng2015]. Từ 1966 đến 1976, Cách mạng Văn hoá gây ra các cuộc đàn áp và làm trường học đóng cửa; ước tính số người chết là từ hàng trăm nghìn đến 2 triệu[^wiki-cultrev].",
+        "Từ năm 1978, vẫn đảng ấy mở cửa kinh tế cho thị trường và giữ quyền lực chính trị trong tay mình. Đến năm 2018, khoảng 800 triệu người đã thoát cảnh cực nghèo[^wiki-chinareform]. Bất bình đẳng tăng lên, còn chính trị thì không mở ra tương ứng.",
+        {
+          "type": "h3",
+          "id": "ho-chi-minh",
+          "text": "Tư tưởng Hồ Chí Minh",
+          "toc": "Tư tưởng Hồ Chí Minh"
+        },
+        "Hồ Chí Minh đến với Lênin từ một câu hỏi thực tế: làm sao một thuộc địa có thể tự giải phóng? Nhiều người xã hội chủ nghĩa châu Âu ít bàn về thuộc địa. Tháng 7 năm 1920, ông đọc luận cương của Lênin về vấn đề này và tìm thấy câu trả lời ở đó. Đường lối chính của ông là gắn độc lập dân tộc với [[socialism|chủ nghĩa xã hội]]:",
+        {
+          "type": "quote",
+          "lang": "vi",
+          "text": "Muốn cứu nước và giải phóng dân tộc không có con đường nào khác con đường cách mạng vô sản.",
+          "by": "Hồ Chí Minh",
+          "where": "được dẫn trong giáo trình"
+        },
+        "Giáo trình Việt Nam dạy thêm ba chủ đề: đại đoàn kết toàn dân tộc; nhà nước của dân, do dân, vì dân; và đạo đức cách mạng (cần, kiệm, liêm, chính). Năm 1991, Đại hội VII của Đảng xác định [[ho-chi-minh-thought|tư tưởng Hồ Chí Minh]], cùng với chủ nghĩa Mác – Lênin, là nền tảng tư tưởng của Đảng[^wiki-hcm].",
+        {
+          "type": "h3",
+          "id": "vietnam",
+          "text": "Việt Nam trước năm 1986",
+          "toc": "Việt Nam trước năm 1986"
+        },
+        "Việt Nam nằm dưới sự cai trị của Pháp, và từ năm 1940 còn bị Nhật chiếm đóng. Nạn đói 1944–45 làm chết khoảng 400,000 đến 2 triệu người, theo các ước tính; chính sách thời chiến của Pháp và Nhật, lũ lụt và các thiên tai khác đều góp phần gây ra[^wiki-vnfamine]. Tháng 9 năm 1945, nước Việt Nam tuyên bố độc lập. Hai cuộc chiến dài nối tiếp nhau: cuộc thứ nhất chống Pháp, cuộc thứ hai có Mỹ là một bên tham chiến chính. Ước tính số người chết trong cuộc thứ hai là từ khoảng 1 triệu đến hơn 3 triệu[^wiki-vnwar]. Cuộc chiến ấy kết thúc tháng 4 năm 1975, và đất nước chính thức thống nhất năm 1976.",
+        "Ở miền Bắc, cải cách ruộng đất 1953–56 chia ruộng cho nông dân nghèo. Nhiều người bị xử tử. Nhà sử học Edwin Moïse ước tính khoảng 13,500 người; các ước tính khác đi từ 800 đến 200,000, và một số nhà nghiên cứu cho rằng những con số cao nhất đã bị thổi phồng. Chính phủ thừa nhận sai lầm vào năm 1956[^wiki-vnland][^moise1976].",
+        "Sau năm 1975, kinh tế kế hoạch hoá tập trung được áp dụng trên cả nước. Hàng hoá thiếu và phải phân phối theo tem phiếu; ngay trước đổi mới, lạm phát vượt 700% một năm[^wiki-doimoi]. Ít nhất 200,000–300,000 sĩ quan và viên chức của chính quyền miền Nam cũ bị giam trong các trại cải tạo, có người hơn mười năm[^wiki-reeducation]. Nhiều người rời đất nước bằng đường biển, để thoát cảnh bị đàn áp, cảnh nghèo đói, hoặc cả hai. Gần 800,000 người đến được nước khác. Không rõ bao nhiêu người đã chết trên đường đi: con số được cho là của Cao uỷ Liên Hợp Quốc về người tị nạn (UNHCR) là 200,000–250,000, còn một nhà báo năm 1981 ước tính 30,000[^wiki-boat].",
+        {
+          "type": "h3",
+          "id": "doi-moi",
+          "text": "Đổi Mới: thị trường dưới sự lãnh đạo của Đảng",
+          "toc": "Đổi Mới"
+        },
+        "Tháng 12 năm 1986, Đại hội VI của Đảng khởi xướng [[doi-moi|Đổi Mới]]. Hộ gia đình được tự canh tác, kinh doanh tư nhân được thừa nhận, và đất nước mở cửa buôn bán với bên ngoài. Năm 2001, Đại hội IX xác định mô hình tổng quát của con đường này[^moit-dh9]:",
+        {
+          "type": "defs",
+          "items": [
+            [
+              "[[socialist-oriented-market-economy|Kinh tế thị trường định hướng xã hội chủ nghĩa]]",
+              "Nghĩa chính thức, theo cách diễn đạt dùng từ năm 2016: nền kinh tế vận hành đầy đủ theo các quy luật của thị trường, do Nhà nước pháp quyền xã hội chủ nghĩa quản lý và Đảng lãnh đạo, nhằm mục tiêu “dân giàu, nước mạnh, dân chủ, công bằng, văn minh”[^plo-dh12]."
+            ]
+          ]
+        },
+        "Tháng 5 năm 2025, Nghị quyết 68 của Bộ Chính trị đi thêm một bước, gọi kinh tế tư nhân là “một động lực quan trọng nhất” của nền kinh tế[^res68]. Trong những năm đổi mới, tỷ lệ người sống dưới 2.15 đô la Mỹ một ngày giảm từ 45% năm 1992 xuống dưới 1% năm 2022[^oecd-vn].",
+        "Như vậy có phải là chủ nghĩa xã hội không? Dù sao Marx cũng mô tả giai đoạn đầu sau chủ nghĩa tư bản là giai đoạn sở hữu chung. Có ba cách hiểu đang tranh luận với nhau.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Cách hiểu chính thức"
+                },
+                "Đây là một thời kỳ quá độ lâu dài. Lực lượng sản xuất phải phát triển trước; chính Marx viết năm 1859 rằng một xã hội không mất đi khi nó còn chỗ để phát triển[^marx-preface]."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Phê phán từ phía tự do"
+                },
+                "Đây là chủ nghĩa tư bản với một đảng duy nhất: có tự do trên thị trường mà không có tự do chính trị."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Phê phán từ phía tả"
+                },
+                "Người lao động không kiểm soát phần thặng dư do mình làm ra, cả ở doanh nghiệp tư nhân lẫn doanh nghiệp nhà nước."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Kế hoạch hoá có thể thành công không? Cuộc tranh luận về tính toán kinh tế",
+          "blocks": [
+            "Giả sử bạn lập kế hoạch làm một tuyến đường sắt. Có thể đào xuyên đồi, tốn nhiều công, hoặc đi vòng, tốn nhiều thép hơn. Cách nào ít lãng phí hơn? Doanh nghiệp tư nhân thì so giá. Năm 1920, Ludwig von Mises lập luận rằng khi nhà nước sở hữu mọi máy móc và đất đai thì không ai mua bán chúng, nên chúng không có giá thật, và người lập kế hoạch không có gì để so[^wiki-calculation].",
+            "Nhà kinh tế xã hội chủ nghĩa Oskar Lange đáp lại: người lập kế hoạch có thể định giá bằng cách thử và sửa. Thép thiếu thì tăng giá, thép ế thì hạ giá. Năm 1945, Hayek đưa cuộc tranh luận đi tiếp. Theo ông, vấn đề sâu hơn là những thông tin người lập kế hoạch cần nằm rải rác ở hàng triệu người và thay đổi từng ngày[^hayek1945].",
+            "Có hai điều khiến cuộc tranh luận chưa khép lại. Các công ty lớn vẫn lập kế hoạch rất nhiều trong nội bộ, vậy kế hoạch có thể chạy tốt ở một quy mô nào đó; vấn đề là quy mô nào. Và máy tính ngày nay xử lý được nhiều dữ liệu hơn hẳn mọi nhà kế hoạch năm 1945. Người lạc quan cho rằng điều này làm câu trả lời thay đổi. Người phê phán nói rằng nhiều hiểu biết không bao giờ thành dữ liệu, và con người có lý do để báo cáo số sai."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Giáo trình Việt Nam nói gì về kinh tế thị trường định hướng xã hội chủ nghĩa",
+          "blocks": [
+            "Môn *Kinh tế chính trị Mác – Lênin* mô tả mô hình này qua năm đặc trưng[^gt-ktct]:",
+            {
+              "type": "ul",
+              "items": [
+                "**Mục tiêu:** phát triển lực lượng sản xuất, nâng cao đời sống nhân dân, hướng tới “dân giàu, nước mạnh, dân chủ, công bằng, văn minh”.",
+                "**Sở hữu:** nhiều hình thức cùng tồn tại. Kinh tế nhà nước giữ vai trò chủ đạo; kinh tế tư nhân là một động lực quan trọng.",
+                "**Quản lý:** Nhà nước pháp quyền xã hội chủ nghĩa quản lý nền kinh tế, dưới sự lãnh đạo của Đảng.",
+                "**Phân phối:** chủ yếu theo lao động và hiệu quả kinh tế, ngoài ra theo vốn góp, cùng với phúc lợi xã hội.",
+                "**Tăng trưởng và công bằng:** tăng trưởng kinh tế gắn với tiến bộ và công bằng xã hội trong từng bước phát triển."
+              ]
+            },
+            "Phần lớn các đặc trưng này cũng có ở những nền kinh tế hỗn hợp khác. Theo chính cách trình bày của mô hình, điểm riêng nằm ở vai trò chủ đạo của kinh tế nhà nước và vai trò lãnh đạo của Đảng."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Vì sao nhiều người chết đến vậy? Ba cách giải thích",
+          "blocks": [
+            "Các nhà sử học đồng ý rằng số người chết dưới thời Stalin và Mao là rất lớn. Họ cân nhắc các nguyên nhân khác nhau.",
+            {
+              "type": "ul",
+              "items": [
+                "**Bản thân tư tưởng** (nhà sử học Martin Malia nhấn mạnh). Một học thuyết chia con người thành giai cấp, với lịch sử đứng về một phía, có thể biến cả một nhóm người thành kẻ thù. Khi đảng nắm chân lý duy nhất, nghi ngờ trở thành phản bội.",
+                "**Hoàn cảnh** (Isaac Deutscher, người viết tiểu sử Stalin, nhấn mạnh). Các nhà nước này ra đời trong chiến tranh và nghèo đói, bị các cường quốc thù địch bao quanh. Lãnh đạo vội vã công nghiệp hoá và lấy lương thực từ nông thôn để làm việc đó.",
+                "**Thể chế** (nhà kinh tế Amartya Sen nhấn mạnh). Không có báo chí tự do, không có đối lập, không có bầu cử, nên cán bộ địa phương báo cáo sản lượng sai mà không ai có thể sửa một cách an toàn."
+              ]
+            },
+            "Sen lập luận rằng nạn đói hiếm xảy ra ở nơi có bầu cử và báo chí tự do, vì ở đó người cầm quyền buộc phải phản ứng. Ba cách giải thích này không loại trừ nhau."
+          ]
+        },
+        "Chủ nghĩa Mác – Lênin là một câu trả lời cho những vấn đề của chủ nghĩa tư bản thế kỷ 19. Từ cùng ngã rẽ ấy, có những người đi theo các con đường khác."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "branches",
+      "level": 1,
+      "title": "Những con đường khác từ cùng một ngã rẽ",
+      "toc": "Các nhánh khác",
+      "blocks": [
+        "Năm 1899, Eduard Bernstein, một nhà xã hội chủ nghĩa hàng đầu ở Đức, xem lại số liệu và thấy chủ nghĩa tư bản không sụp đổ. Công nhân được đi bầu, công đoàn lớn mạnh, doanh nghiệp nhỏ vẫn sống. Nếu vậy thì chờ cách mạng làm gì? Câu hỏi của ông làm phong trào xã hội chủ nghĩa chia đôi. Đó là một trong sáu con đường ở mục này.",
+        {
+          "type": "entry",
+          "id": "social-democracy",
+          "no": "1",
+          "title": "Dân chủ xã hội",
+          "toc": "Dân chủ xã hội",
+          "slots": [
+            [
+              "Ý cốt lõi",
+              "Giữ thị trường và bầu cử, rồi dùng chính chúng để thay đổi chủ nghĩa tư bản từng bước: công đoàn, trường công, bảo hiểm y tế, lương hưu. Đó là [[social-democracy|dân chủ xã hội]]."
+            ],
+            [
+              "Lập luận mạnh nhất",
+              "Nó cải thiện cuộc sống ngay từ bây giờ, không cần nội chiến, và cử tri có thể sửa những sai lầm của nó."
+            ],
+            [
+              "Phê phán",
+              "Từ phía tả, Rosa Luxemburg: nó chỉ làm chủ nghĩa tư bản dễ chịu hơn, còn giới chủ vẫn nắm quyền. Từ phía hữu, Hayek và những người khác: thuế cao và nhiều quy định làm tăng trưởng chậm lại."
+            ],
+            [
+              "Thực tế",
+              "Bernstein trình bày lập luận này năm 1899[^wiki-bernstein]. Năm 1959, tại Bad Godesberg, Đảng Dân chủ Xã hội Đức chính thức chấp nhận thị trường[^wiki-godesberg]. Nhà nước phúc lợi lan khắp Tây Âu; các nước Bắc Âu đi xa nhất."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "keynes",
+          "no": "2",
+          "title": "Keynes",
+          "toc": "Keynes",
+          "slots": [
+            [
+              "Ý cốt lõi",
+              "Nếu mọi gia đình cùng lúc tiết kiệm, cửa hàng nào cũng bán được ít hơn, và thu nhập của mọi gia đình đều giảm. Tổng chi tiêu có thể ở mức quá thấp trong nhiều năm, kéo theo thất nghiệp. Vì vậy nhà nước nên chi nhiều hơn khi kinh tế suy thoái. [[keynesianism|Chủ nghĩa Keynes]] là lý thuyết để quản lý chủ nghĩa tư bản, không phải một hệ tư tưởng trọn vẹn."
+            ],
+            [
+              "Lập luận mạnh nhất",
+              "Nó giải thích vì sao hàng triệu người muốn làm việc mà vẫn thất nghiệp, và đưa ra cách chữa vẫn giữ được cả thị trường lẫn tự do."
+            ],
+            [
+              "Phê phán",
+              "Milton Friedman cho rằng chính sách như thế rốt cuộc chỉ gây lạm phát mà không tạo được việc làm lâu dài. Người khác nói thêm rằng chính phủ thích chi tiêu lúc khó khăn và quên tiết kiệm lúc thuận lợi, nên nợ công tăng lên."
+            ],
+            [
+              "Thực tế",
+              "*Lý thuyết tổng quát* ra đời năm 1936[^keynes-1936]. Các ý tưởng của sách dẫn dắt chính sách trong thời kỳ tăng trưởng dài sau năm 1945, gặp khó vào thập niên 1970, khi giá cả và thất nghiệp cùng tăng, rồi trở lại vào các năm 2008–09 và 2020."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "hayek",
+          "no": "3",
+          "title": "Hayek và chủ nghĩa tân tự do",
+          "toc": "Hayek",
+          "slots": [
+            [
+              "Ý cốt lõi",
+              "Những điều một nền kinh tế cần biết không bao giờ nằm ở một chỗ. Chúng chỉ tồn tại “dưới dạng những mẩu hiểu biết phân tán, không đầy đủ và thường mâu thuẫn nhau mà từng cá nhân riêng rẽ nắm giữ”[^hayek1945]. Khi thiếc khan hiếm, giá thiếc tăng, và hàng triệu người dùng ít thiếc đi mà không cần ai giải thích lý do."
+            ],
+            [
+              "Lập luận mạnh nhất",
+              "Giá cả làm được việc mà không cơ quan nào làm nổi. Hơn nữa, ai lập kế hoạch cho toàn bộ nền kinh tế thì nắm phương tiện sống của mọi người, nên kế hoạch hoá đe doạ cả tự do (*Đường về nô lệ*, 1944)[^wiki-serfdom]."
+            ],
+            [
+              "Phê phán",
+              "Những nhà kinh tế như Joseph Stiglitz đáp rằng thị trường bỏ sót những thứ không có giá, như không khí sạch, và cho người nhiều tiền tiếng nói lớn hơn."
+            ],
+            [
+              "Thực tế",
+              "Chương trình này (tư nhân hoá, giảm quy định, mở cửa thương mại, kiềm chế lạm phát) được thực hiện dưới thời Thatcher và Reagan trong thập niên 1980, và ở Chile dưới một chế độ độc tài. Lạm phát giảm xuống; bất bình đẳng tăng ở nhiều nước. Từ [[neoliberalism|“tân tự do”]] chủ yếu do người phê phán dùng[^wiki-neoliberalism]."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "conservatism",
+          "no": "4",
+          "title": "Chủ nghĩa bảo thủ",
+          "toc": "Chủ nghĩa bảo thủ",
+          "slots": [
+            [
+              "Ý cốt lõi",
+              "Trước khi phá một bức tường cũ, hãy tìm hiểu xem nó đang đỡ cái gì. Với [[conservatism|chủ nghĩa bảo thủ]], các thể chế cất giữ kinh nghiệm của nhiều thế hệ. Edmund Burke gọi xã hội là “sự chung phần…giữa những người đang sống, những người đã chết và những người sẽ ra đời”[^burke]."
+            ],
+            [
+              "Lập luận mạnh nhất",
+              "Không ai đủ thông minh để thiết kế lại một xã hội từ con số không. Thay đổi là cần, nhưng bằng cách sửa chữa: “một nhà nước không có phương tiện để thay đổi thì cũng không có phương tiện để tự bảo tồn”."
+            ],
+            [
+              "Phê phán",
+              "Năm 1791, Thomas Paine đáp lại Burke rằng người chết không có quyền cai trị người sống. Và đó là truyền thống của ai? Những phong tục đáng giữ và đặc quyền của một số ít người thường đi chung một gói."
+            ],
+            [
+              "Thực tế",
+              "Burke viết năm 1790, trước giai đoạn đẫm máu nhất của Cách mạng Pháp, và thường được coi là đã lường trước điều đó. Người bảo thủ từng bảo vệ những hiến pháp ổn định. Họ cũng từng bảo vệ giới quý tộc và sự bất bình đẳng về quyền."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "anarchism",
+          "no": "5",
+          "title": "Chủ nghĩa vô chính phủ",
+          "toc": "Chủ nghĩa vô chính phủ",
+          "slots": [
+            [
+              "Ý cốt lõi",
+              "Không phải hỗn loạn, mà là trật tự không có người cai trị. Người theo [[anarchism|chủ nghĩa vô chính phủ]] muốn mọi người tự điều hành nơi làm việc, nơi ở và liên kết thành các liên bang tự do. Năm 1840, Proudhon viết “sở hữu là trộm cắp!”[^proudhon], ý nói thu nhập có được nhờ sở hữu thứ mà người khác dùng để làm việc."
+            ],
+            [
+              "Lập luận mạnh nhất",
+              "Bakunin cảnh báo những người theo Marx rằng “nhà nước công nhân” sẽ trở thành một giai cấp thống trị mới. Kropotkin chỉ ra sự tương trợ: con người và loài vật sống sót nhờ giúp nhau, không chỉ nhờ cạnh tranh."
+            ],
+            [
+              "Phê phán",
+              "Engels hỏi làm sao một tuyến đường sắt chạy được nếu không ai có quyền ra lệnh. Người khác hỏi: khi ấy ai ngăn kẻ bạo lực, ai điều phối một chương trình tiêm chủng?"
+            ],
+            [
+              "Thực tế",
+              "Nhóm của Bakunin bị khai trừ khỏi Quốc tế thứ nhất năm 1872[^wiki-anarchism]. Năm 1936, những người vô chính phủ điều hành nhà máy và nông trại ở một số vùng của Tây Ban Nha. Chưa có xã hội lớn nào tồn tại lâu dài theo cách này."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "fascism",
+          "no": "6",
+          "title": "Chủ nghĩa phát xít",
+          "toc": "Chủ nghĩa phát xít",
+          "slots": [
+            [
+              "Ý cốt lõi",
+              "Dân tộc hoặc chủng tộc đứng trên cá nhân và trên giai cấp, dưới quyền một lãnh tụ, và tự khẳng định qua chiến tranh. [[fascism|Chủ nghĩa phát xít]] bác bỏ cả chủ nghĩa tự do lẫn chủ nghĩa Mác. Cuốn *Học thuyết* năm 1932 của Mussolini viết về nhà nước: “bên ngoài nó, không giá trị con người hay tinh thần nào có thể tồn tại, càng không thể có giá trị”[^wiki-fascism]."
+            ],
+            [
+              "Vì sao nó lôi kéo được",
+              "Nó lớn lên sau Thế chiến thứ nhất, giữa những người thấy mình bị sỉ nhục, đã mất tiền tiết kiệm hoặc việc làm, và lo sợ một cuộc cách mạng cộng sản. Nó hứa hẹn sự gắn bó, trật tự và một kẻ để đổ lỗi. Điều đó giải thích vì sao nó thành công, chứ không biện minh cho nó."
+            ],
+            [
+              "Phê phán",
+              "Nó phủ nhận việc mọi người có giá trị ngang nhau, xoá bỏ mọi phương tiện để sửa sai cho lãnh tụ, và cần có kẻ thù để giữ được sự gắn kết."
+            ],
+            [
+              "Thực tế",
+              "Ý 1922–43; Đức Quốc xã 1933–45. Cả hai kết thúc bằng thất bại trong cuộc chiến mà chính họ góp phần gây ra."
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "danger",
+          "title": "Thực tế · diệt chủng và chiến tranh thế giới",
+          "blocks": [
+            "Đức Quốc xã và những kẻ cộng tác đã sát hại khoảng sáu triệu người Do Thái trong cuộc diệt chủng Holocaust, cùng hàng triệu nạn nhân khác, trong đó có người Roma, người khuyết tật, người Ba Lan và tù binh Liên Xô[^wiki-holocaust]. Cuộc chiến mà Đức khơi mào ở châu Âu năm 1939 còn làm chết thêm hàng chục triệu người."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Chủ nghĩa Quốc xã có phải là chủ nghĩa xã hội?",
+          "blocks": [
+            "Tên đầy đủ của đảng do Hitler lãnh đạo là Đảng Công nhân Đức Quốc gia Xã hội chủ nghĩa, nên câu hỏi này có lý. Hãy nhìn vào việc họ làm khi nắm quyền. Họ đập tan công đoàn và bỏ tù người cộng sản, người dân chủ xã hội trước tiên. Họ để phần lớn doanh nghiệp trong tay tư nhân, miễn là phục vụ mục tiêu của nhà nước. Và họ đặt chủng tộc vào chỗ mà Marx đặt giai cấp: kẻ thù không phải là giới chủ mà là người Do Thái.",
+            "Hayek nhìn khác. Theo ông, chủ nghĩa phát xít và chủ nghĩa xã hội nhà nước có chung một gốc: kế hoạch hoá tập trung, vốn đặt nhà nước lên trên con người[^wiki-serfdom]. Phần lớn các nhà sử học về chủ nghĩa phát xít xếp nó vào phe cực hữu[^wiki-fascism]. Hai cách nhìn này chú ý đến những câu hỏi khác nhau trong [mục 1](#questions): Hayek hỏi ai quyết định, còn các nhà sử học chủ yếu hỏi ai được coi là con người."
+          ]
+        },
+        "Không hệ tư tưởng nào ở đây trả lời cả sáu câu hỏi mà không phải trả giá. Đặt cạnh nhau, ta dễ thấy những cái giá ấy hơn."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "compare",
+      "level": 1,
+      "title": "Đặt cạnh nhau: chín hệ tư tưởng, sáu câu hỏi",
+      "toc": "So sánh",
+      "blocks": [
+        "Đây lại là sáu câu hỏi của [mục 1](#questions), lần này kèm câu trả lời của chín hệ tư tưởng. Hãy bắt đầu với chủ nghĩa tự do và Marx, rồi thử một cặp mà bạn nghĩ là giống nhau.",
+        {
+          "type": "viz",
+          "id": "viz-compare",
+          "title": "Chọn hai hệ tư tưởng để so",
+          "goal": "Đọc hai hệ tư tưởng bất kỳ cạnh nhau, trên cùng sáu câu hỏi.",
+          "texts": {
+            "name-liberal": "Chủ nghĩa tự do cổ điển",
+            "name-marx": "Marx",
+            "name-ml": "Chủ nghĩa Mác – Lênin (Liên Xô)",
+            "name-vn": "Việt Nam từ Đổi Mới (quan điểm chính thức)",
+            "name-socdem": "Dân chủ xã hội",
+            "name-hayek": "Hayek, chủ nghĩa tân tự do",
+            "name-conserv": "Chủ nghĩa bảo thủ",
+            "name-anarch": "Chủ nghĩa vô chính phủ",
+            "name-fascism": "Chủ nghĩa phát xít",
+            "q-own": "Ai sở hữu những thứ dùng để sản xuất?",
+            "q-rule": "Ai cầm quyền, và điều gì giới hạn họ?",
+            "q-fair": "Phần chia thế nào là công bằng?",
+            "q-decide": "Sản xuất cái gì thì quyết định bằng cách nào?",
+            "q-person": "Con người trước hết là gì?",
+            "q-change": "Điều gì làm lịch sử chuyển động?",
+            "liberal-own": "Tư nhân",
+            "liberal-rule": "Chính quyền do dân bầu, bị giới hạn bởi luật và các quyền",
+            "liberal-fair": "Những gì trao đổi tự do mang lại, dưới luật pháp bình đẳng",
+            "liberal-decide": "Giá cả trên thị trường cạnh tranh",
+            "liberal-person": "Một cá nhân có các quyền",
+            "liberal-change": "Tự do tìm hiểu, buôn bán, thể chế tốt hơn",
+            "marx-own": "Những người sản xuất liên hiệp lại, sở hữu chung",
+            "marx-rule": "Giai cấp công nhân, cho đến khi không cần nhà nước nữa",
+            "marx-fair": "Lúc đầu theo lao động, về sau theo nhu cầu",
+            "marx-decide": "Kế hoạch chung của những người sản xuất",
+            "marx-person": "Một thực thể xã hội, do quan hệ giai cấp nhào nặn",
+            "marx-change": "Lực lượng sản xuất mâu thuẫn với quan hệ sản xuất; đấu tranh giai cấp",
+            "ml-own": "Nhà nước, cùng các nông trang tập thể",
+            "ml-rule": "Một đảng tiên phong duy nhất",
+            "ml-fair": "Trả công theo lao động; ai cũng có việc làm và nhu cầu cơ bản",
+            "ml-decide": "Kế hoạch năm năm của trung ương",
+            "ml-person": "Thành viên của giai cấp đang xây dựng chủ nghĩa xã hội",
+            "ml-change": "Đấu tranh giai cấp do đảng lãnh đạo",
+            "vn-own": "Nhiều hình thức; kinh tế nhà nước chủ đạo, kinh tế tư nhân là một động lực chính",
+            "vn-rule": "Đảng Cộng sản, thông qua Nhà nước pháp quyền",
+            "vn-fair": "Theo lao động, hiệu quả và vốn góp, cùng với phúc lợi",
+            "vn-decide": "Thị trường, có nhà nước định hướng",
+            "vn-person": "Công dân của một dân tộc do Đảng đoàn kết",
+            "vn-change": "Phát triển lực lượng sản xuất trong thời kỳ quá độ lâu dài",
+            "socdem-own": "Phần lớn là tư nhân, một phần là công",
+            "socdem-rule": "Nghị viện, cùng công đoàn mạnh",
+            "socdem-fair": "Cơ hội ngang nhau, thuế cao, phúc lợi chung",
+            "socdem-decide": "Thị trường, có nhà nước điều chỉnh",
+            "socdem-person": "Công dân có quyền dân sự và quyền xã hội",
+            "socdem-change": "Cải cách qua bầu cử và thương lượng",
+            "hayek-own": "Tư nhân, càng rộng khắp càng tốt",
+            "hayek-rule": "Chính quyền bị ràng buộc bởi những quy tắc chung",
+            "hayek-fair": "Quy tắc đối xử như nhau với mọi người, không phải kết quả ngang nhau",
+            "hayek-decide": "Giá cả; không nhà kế hoạch nào biết đủ",
+            "hayek-person": "Người tự do lựa chọn, với hiểu biết có hạn",
+            "hayek-change": "Thử và sai; trật tự không do ai thiết kế",
+            "conserv-own": "Tài sản riêng, của gia đình và thừa kế",
+            "conserv-rule": "Thể chế đã qua thử thách và người lãnh đạo có kinh nghiệm",
+            "conserv-fair": "Bổn phận và phần thưởng được tập quán chấp nhận",
+            "conserv-decide": "Chủ yếu là thị trường, trong giới hạn đạo đức",
+            "conserv-person": "Thành viên của gia đình, tín ngưỡng và dân tộc",
+            "conserv-change": "Truyền thống lớn lên chậm rãi; sửa chữa, không thiết kế lại",
+            "anarch-own": "Người sử dụng và cộng đồng; không địa chủ, không ông chủ",
+            "anarch-rule": "Không ai cả; các liên bang tự do",
+            "anarch-fair": "Theo nhu cầu và tương trợ, hoặc theo lao động",
+            "anarch-decide": "Hội nghị địa phương và thoả thuận tự do",
+            "anarch-person": "Một người tự do biết hợp tác",
+            "anarch-change": "Con người tự tổ chức, chống lại mọi sự cai trị",
+            "fascism-own": "Tư nhân, nhưng theo lệnh nhà nước",
+            "fascism-rule": "Một lãnh tụ, không có đối lập",
+            "fascism-fair": "Thứ bậc định theo dân tộc hoặc chủng tộc",
+            "fascism-decide": "Nhà nước, vì quyền lực và chiến tranh",
+            "fascism-person": "Kẻ phục vụ dân tộc hoặc chủng tộc",
+            "fascism-change": "Đấu tranh giữa các dân tộc hoặc chủng tộc"
+          },
+          "caption": "Chọn một hệ tư tưởng ở mỗi danh sách, hoặc mở bảng đủ cả chín. **Để ý:** Marx và chủ nghĩa vô chính phủ giống nhau về sở hữu, khác nhau về nhà nước. Hayek và chủ nghĩa bảo thủ giống nhau về thị trường, khác nhau về truyền thống. Chủ nghĩa Mác – Lênin và Việt Nam từ Đổi Mới đều do một đảng cầm quyền, nhưng quyết định sản xuất cái gì theo hai cách rất khác. **Giới hạn:** mỗi ô chỉ có một dòng nên che mất những tranh cãi trong nội bộ từng trường phái. Hàng Việt Nam ghi quan điểm chính thức. Chủ nghĩa phát xít không có một học thuyết duy nhất; hàng của nó mô tả Ý và Đức giữa hai cuộc thế chiến.",
+          "alt": "Chủ nghĩa tự do cổ điển: tư nhân sở hữu, chính quyền dân bầu có giới hạn, giá cả quyết định. Marx: những người sản xuất sở hữu chung, có kế hoạch chung, đấu tranh giai cấp làm lịch sử chuyển động. Chủ nghĩa Mác – Lênin: nhà nước sở hữu, một đảng, kế hoạch năm năm. Việt Nam từ Đổi Mới, theo quan điểm chính thức: nhiều hình thức sở hữu, một đảng, thị trường có nhà nước định hướng. Dân chủ xã hội: phần lớn là tư nhân, nghị viện và công đoàn, thị trường có nhà nước điều chỉnh. Hayek: tư nhân sở hữu, chính quyền bị ràng buộc bởi quy tắc chung, dựa vào giá cả vì không nhà kế hoạch nào biết đủ. Chủ nghĩa bảo thủ: tài sản riêng và thừa kế, thể chế đã qua thử thách, thay đổi chậm. Chủ nghĩa vô chính phủ: người sử dụng và cộng đồng sở hữu, không ai cai trị, thoả thuận tự do. Chủ nghĩa phát xít: tư nhân dưới lệnh nhà nước, một lãnh tụ, đấu tranh giữa các dân tộc hoặc chủng tộc."
+        },
+        {
+          "type": "h3",
+          "id": "disagree",
+          "text": "Họ thật sự bất đồng ở đâu",
+          "toc": "Họ thật sự bất đồng ở đâu"
+        },
+        "Phần lớn tranh cãi giữa các hệ tư tưởng này quy về ba chỗ rẽ.",
+        {
+          "type": "ul",
+          "items": [
+            "**Nhà máy có được thuộc về tư nhân không?** Người theo chủ nghĩa tự do cổ điển, Hayek và người bảo thủ nói có. Marx, người theo chủ nghĩa Mác – Lênin và người vô chính phủ nói không, rồi lại khác nhau về việc ai sẽ sở hữu thay. Dân chủ xã hội và Việt Nam ngày nay kết hợp sở hữu tư nhân với sở hữu công.",
+            "**Nhà nước là người bảo vệ, công cụ hay kẻ thù?** Với chủ nghĩa tự do cổ điển và Hayek, nhà nước bảo vệ các quyền và phải được giữ ở mức nhỏ. Với người dân chủ xã hội và người theo chủ nghĩa Mác – Lênin, nó là công cụ để thay đổi xã hội, bằng lá phiếu hoặc bằng một đảng. Với người vô chính phủ, nó là kẻ thù. Marx coi nó là công cụ của giai cấp thống trị, một ngày kia sẽ mất đi.",
+            "**Có thể thiết kế ra một xã hội không?** Người theo chủ nghĩa Mác – Lênin nói có, và viết kế hoạch năm năm. Hayek và Burke nói không: quá nhiều hiểu biết nằm trong giá cả, hoặc trong tập quán, không nhà thiết kế nào nắm hết được."
+          ]
+        },
+        "Dữ kiện giải quyết được một phần. Một chính sách có làm lương tăng hay không là câu hỏi dành cho dữ liệu. Nhưng hai người có thể cùng chấp nhận một con số mà vẫn bất đồng, vì người này coi trọng tự do hơn, người kia coi trọng bình đẳng hơn. Ngược lại cũng vậy: hai người có chung giá trị vẫn có thể bất đồng về cách làm nào hiệu quả. Khi gặp một cuộc tranh luận chính trị, hãy hỏi trước tiên: đây là bất đồng loại nào?",
+        {
+          "type": "h3",
+          "id": "self-check",
+          "text": "Tự kiểm tra",
+          "toc": "Tự kiểm tra"
+        },
+        {
+          "type": "exercise",
+          "title": "Tám câu hỏi cho cả trang",
+          "blocks": [
+            {
+              "type": "match",
+              "q": "1. Ý nào được trình bày trong cuốn nào?",
+              "pairs": [
+                [
+                  "Định nghĩa vật chất",
+                  "*Chủ nghĩa duy vật và chủ nghĩa kinh nghiệm phê phán* (Lênin)"
+                ],
+                [
+                  "Danh sách ba quy luật",
+                  "*Biện chứng của tự nhiên* (Engels)"
+                ],
+                [
+                  "Giá trị thặng dư",
+                  "*Tư bản*, quyển I (Marx)"
+                ],
+                [
+                  "Chu chuyển của tư bản",
+                  "*Tư bản*, quyển II (Marx)"
+                ],
+                [
+                  "Đảng tiên phong",
+                  "*Làm gì?* (Lênin)"
+                ]
+              ],
+              "explain": "Quyển I của *Tư bản* theo dõi sản xuất, nơi giá trị thặng dư sinh ra. Quyển II theo dõi lưu thông, và cùng với nó là chu chuyển. Định nghĩa vật chất quen thuộc nhất và danh sách ba quy luật không phải của Marx: cái đầu là của Lênin, cái sau là của Engels."
+            },
+            {
+              "type": "order",
+              "q": "2. Xếp theo thứ tự thời gian.",
+              "from": "Sớm nhất",
+              "to": "Muộn nhất",
+              "items": [
+                [
+                  "*Của cải của các dân tộc*",
+                  "1776"
+                ],
+                [
+                  "*Tuyên ngôn của Đảng Cộng sản*",
+                  "1848"
+                ],
+                [
+                  "*Tư bản*, quyển I",
+                  "1867"
+                ],
+                [
+                  "Cách mạng Tháng Mười",
+                  "1917"
+                ],
+                [
+                  "Keynes, *Lý thuyết tổng quát*",
+                  "1936"
+                ],
+                [
+                  "Đổi Mới",
+                  "1986"
+                ]
+              ],
+              "explain": "*Tư bản* ra đời năm mươi năm trước nhà nước đầu tiên lấy nó làm kim chỉ nam. Keynes viết trong thời Đại khủng hoảng, khi mô hình kế hoạch hoá của Liên Xô đã tồn tại như một đối thủ."
+            },
+            {
+              "type": "quiz",
+              "q": "3. Nước ở ngang mực nước biển được đun tới 100 °C. Theo ngôn ngữ của quy luật thứ nhất, điểm này gọi là gì?",
+              "options": [
+                "Độ",
+                "Chất",
+                "Điểm nút",
+                "Bước nhảy"
+              ],
+              "correct": 2,
+              "explain": "Điểm nút là ranh giới mà tại đó lượng thay đổi thêm thì sinh ra chất mới. Độ là cả khoảng từ 0 đến 100 °C. Bước nhảy là chính quá trình sôi, tức sự chuyển từ lỏng sang hơi. Chất là trạng thái lỏng hoặc trạng thái hơi."
+            },
+            {
+              "type": "quiz",
+              "q": "4. Theo học thuyết của Marx, phần nào của tư bản tạo ra giá trị mới?",
+              "options": [
+                "Phần bỏ ra mua sức lao động",
+                "Phần bỏ ra mua máy móc",
+                "Phần bỏ ra mua nguyên liệu",
+                "Phần giữ dưới dạng tiền mặt"
+              ],
+              "correct": 0,
+              "explain": "Sức lao động là hàng hoá duy nhất mà khi sử dụng thì tạo ra giá trị, nên phần này gọi là tư bản khả biến. Máy móc và nguyên liệu chỉ chuyển giá trị sẵn có của chúng sang sản phẩm; máy tốt hơn làm lao động có năng suất cao hơn, nhưng theo học thuyết này, bản thân máy không thêm giá trị mới. Tiền mặt nằm yên không tạo ra gì."
+            },
+            {
+              "type": "numeric",
+              "q": "5. Một xưởng dùng \\$200 tư bản bất biến và \\$50 tư bản khả biến. Tỷ suất giá trị thặng dư là 100%. Tỷ suất lợi nhuận là bao nhiêu phần trăm?",
+              "answer": 20,
+              "unit": "%",
+              "explain": "Giá trị thặng dư bằng 100% của 50, tức \\$50. Tỷ suất lợi nhuận so nó với toàn bộ tư bản: 50 / (200 + 50) = 20%. Nếu bạn ra 100% thì bạn chỉ chia cho tư bản khả biến; đó là tỷ suất giá trị thặng dư. Nếu bạn ra 25% thì bạn đã bỏ tiền công ra khỏi tư bản."
+            },
+            {
+              "type": "quiz",
+              "q": "6. Những ý nào có trong văn bản do chính Marx viết?",
+              "options": [
+                "Phép biện chứng có đúng ba quy luật",
+                "Tồn tại xã hội quyết định ý thức",
+                "Tên gọi “chủ nghĩa duy vật biện chứng”",
+                "Các nhà triết học đã giải thích thế giới; vấn đề là cải tạo nó",
+                "Năm đặc điểm của chủ nghĩa đế quốc"
+              ],
+              "correct": [
+                1,
+                3
+              ],
+              "explain": "Ý thứ hai nằm trong Lời tựa năm 1859, ý thứ tư trong *Luận cương về Feuerbach*. Danh sách ba quy luật là của Engels. Tên gọi “chủ nghĩa duy vật biện chứng” do Dietzgen đặt và Plekhanov phổ biến. Năm đặc điểm của chủ nghĩa đế quốc là của Lênin."
+            },
+            {
+              "type": "quiz",
+              "q": "7. Ai lập luận rằng hiểu biết mà nền kinh tế cần nằm rải rác ở mọi người, nên không nhà kế hoạch nào nắm hết được?",
+              "options": [
+                "Keynes",
+                "Burke",
+                "Bernstein",
+                "Hayek"
+              ],
+              "correct": 3,
+              "explain": "Đó là Hayek, năm 1945; theo ông, giá cả gom những hiểu biết rải rác ấy lại. Burke là phương án sai gần nhất: ông cũng không tin người thiết kế, nhưng kho hiểu biết của ông là truyền thống, không phải giá cả. Keynes muốn nhà nước điều tiết tổng chi tiêu. Bernstein muốn cải cách qua bầu cử."
+            },
+            {
+              "type": "quiz",
+              "q": "8. Trong cuốn sách năm 1917 của Lênin, “chủ nghĩa đế quốc” nghĩa là gì?",
+              "options": [
+                "Mọi nước lớn đi chinh phục láng giềng",
+                "Giai đoạn chủ nghĩa tư bản do độc quyền chi phối",
+                "Thời kỳ những nhà máy đầu tiên xuất hiện",
+                "Chính sách của một ông vua muốn thêm thuộc địa"
+              ],
+              "correct": 1,
+              "explain": "Với Lênin, đó là một giai đoạn của nền kinh tế: các tổ chức độc quyền và tư bản tài chính xuất khẩu tư bản và chia nhau thế giới. Những đế quốc đi chinh phục láng giềng có từ rất lâu trước chủ nghĩa tư bản. Những nhà máy đầu tiên thuộc giai đoạn trước đó, giai đoạn cạnh tranh tự do. Còn chính sách của một người cầm quyền thì có thể bỏ, trong khi Lênin nói về một giai đoạn nảy sinh từ chính nền kinh tế."
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "reading",
+          "text": "Đọc thêm",
+          "toc": "Đọc thêm"
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Nếu bạn muốn",
+            "Hãy đọc",
+            "Mức độ"
+          ],
+          "rows": [
+            [
+              "Nghe chính Marx và Engels nói",
+              "*Tuyên ngôn của Đảng Cộng sản*, chương 1–2[^manifesto]",
+              "Ngắn; nên đọc đầu tiên"
+            ],
+            [
+              "Bản đồ của cả học thuyết",
+              "Lênin, *Ba nguồn gốc và ba bộ phận cấu thành của chủ nghĩa Mác*[^lenin-three]",
+              "Vài trang; do một người ủng hộ viết"
+            ],
+            [
+              "Người dẫn đường qua bộ *Tư bản*",
+              "Michael Heinrich, {en|*An Introduction to the Three Volumes of Karl Marx’s Capital*}",
+              "Trung bình"
+            ],
+            [
+              "Lập luận mạnh nhất chống kế hoạch hoá",
+              "Hayek, {en|“The Use of Knowledge in Society”}[^hayek1945]",
+              "Trung bình; một bài báo"
+            ],
+            [
+              "Quan điểm bảo thủ từ gốc",
+              "Burke, *Suy ngẫm về Cách mạng Pháp*[^burke]",
+              "Khó; văn phong cổ"
+            ],
+            [
+              "Tổng quan ngắn về các hệ tư tưởng",
+              "Michael Freeden, {en|*Ideology: A Very Short Introduction*}",
+              "Trung bình"
+            ],
+            [
+              "Môn học ở đại học Việt Nam",
+              "Hai giáo trình năm 2021: *Triết học Mác – Lênin*[^gt-triet] và *Kinh tế chính trị Mác – Lênin*[^gt-ktct]",
+              "Trung bình; quan điểm chính thức"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "sources",
+      "title": "Nguồn",
+      "toc": "Nguồn",
+      "blocks": [
+        "Lời trích Marx, Engels và Lênin dựa trên các bản dịch tiếng Anh thông dụng. Phần tiếng Việt do trang này tự dịch, trừ hai câu có sẵn lời văn tiếng Việt quen thuộc: định nghĩa vật chất của Lênin và câu của Hồ Chí Minh về con đường cách mạng vô sản.",
+        {
+          "type": "details",
+          "summary": "Toàn bộ nguồn",
+          "blocks": [
+            {
+              "type": "refs",
+              "items": [
+                {
+                  "id": "locke-1689",
+                  "text": "Locke, J. (1689). *Two Treatises of Government*. Ed. P. Laslett, Cambridge University Press, 1988. [doi.org/10.1017/cbo9780511810268](https://doi.org/10.1017/cbo9780511810268)"
+                },
+                {
+                  "id": "smith-1776",
+                  "text": "Smith, A. (1776). *The Wealth of Nations*. [Wikipedia](https://en.wikipedia.org/wiki/The_Wealth_of_Nations)"
+                },
+                {
+                  "id": "ricardo-1817",
+                  "text": "Ricardo, D. (1817). *On the Principles of Political Economy and Taxation*."
+                },
+                {
+                  "id": "burke",
+                  "text": "Burke, E. (1790). *Reflections on the Revolution in France*. [Wikipedia](https://en.wikipedia.org/wiki/Reflections_on_the_Revolution_in_France)"
+                },
+                {
+                  "id": "proudhon",
+                  "text": "Proudhon, P.-J. (1840). *What Is Property?* [Wikipedia](https://en.wikipedia.org/wiki/What_Is_Property%3F)"
+                },
+                {
+                  "id": "marx-theses",
+                  "text": "Marx, K. (viết 1845, xuất bản 1888). *Theses on Feuerbach* (Luận cương về Feuerbach). [Wikipedia](https://en.wikipedia.org/wiki/Theses_on_Feuerbach)"
+                },
+                {
+                  "id": "manifesto",
+                  "text": "Marx, K., Engels, F. (1848). *The Communist Manifesto* (Tuyên ngôn của Đảng Cộng sản). Bản dịch tiếng Anh: S. Moore, 1888. [Wikipedia](https://en.wikipedia.org/wiki/The_Communist_Manifesto)"
+                },
+                {
+                  "id": "marx-preface",
+                  "text": "Marx, K. (1859). *A Contribution to the Critique of Political Economy* (Góp phần phê phán khoa kinh tế chính trị), Lời tựa. [Wikipedia](https://en.wikipedia.org/wiki/A_Contribution_to_the_Critique_of_Political_Economy)"
+                },
+                {
+                  "id": "capital1",
+                  "text": "Marx, K. (1867). *Capital* (Tư bản), quyển I. Bản dịch tiếng Anh: S. Moore, E. Aveling, 1887. [marxists.org](https://www.marxists.org/archive/marx/works/1867-c1/ch05.htm)"
+                },
+                {
+                  "id": "capital2",
+                  "text": "Marx, K. (1885, F. Engels biên tập). *Capital* (Tư bản), quyển II. [marxists.org](https://www.marxists.org/archive/marx/works/1885-c2/ch20_02.htm)"
+                },
+                {
+                  "id": "capital3",
+                  "text": "Marx, K. (1894, F. Engels biên tập). *Capital* (Tư bản), quyển III. [Wikipedia](https://en.wikipedia.org/wiki/Das_Kapital)"
+                },
+                {
+                  "id": "gotha",
+                  "text": "Marx, K. (viết 1875, xuất bản 1891). *Critique of the Gotha Programme* (Phê phán Cương lĩnh Gotha). [Wikipedia](https://en.wikipedia.org/wiki/Critique_of_the_Gotha_Programme)"
+                },
+                {
+                  "id": "engels-ad",
+                  "text": "Engels, F. (1878). *Anti-Dühring* (Chống Dühring), phần I. [Wikipedia](https://en.wikipedia.org/wiki/Anti-D%C3%BChring)"
+                },
+                {
+                  "id": "engels-lf",
+                  "text": "Engels, F. (1886). *Ludwig Feuerbach and the End of Classical German Philosophy* (Ludwig Feuerbach và sự cáo chung của triết học cổ điển Đức). [Wikipedia](https://en.wikipedia.org/wiki/Ludwig_Feuerbach_and_the_End_of_Classical_German_Philosophy)"
+                },
+                {
+                  "id": "engels-dn",
+                  "text": "Engels, F. (bản thảo 1873–86, xuất bản 1925). *Dialectics of Nature* (Biện chứng của tự nhiên). [Wikipedia](https://en.wikipedia.org/wiki/Dialectics_of_Nature)"
+                },
+                {
+                  "id": "engels-bloch",
+                  "text": "Engels, F. (1890). Thư gửi J. Bloch, 21–22 tháng 9."
+                },
+                {
+                  "id": "lenin-witbd",
+                  "text": "Lenin, V. I. (1902). *What Is to Be Done?* (Làm gì?) [Wikipedia](https://en.wikipedia.org/wiki/What_Is_to_Be_Done%3F)"
+                },
+                {
+                  "id": "lenin-mec",
+                  "text": "Lenin, V. I. (1909). *Materialism and Empirio-criticism* (Chủ nghĩa duy vật và chủ nghĩa kinh nghiệm phê phán), chương 2 §4. [marxists.org](https://www.marxists.org/archive/lenin/works/1908/mec/two4.htm)"
+                },
+                {
+                  "id": "lenin-three",
+                  "text": "Lenin, V. I. (1913). *The Three Sources and Three Component Parts of Marxism* (Ba nguồn gốc và ba bộ phận cấu thành của chủ nghĩa Mác)."
+                },
+                {
+                  "id": "lenin-imp",
+                  "text": "Lenin, V. I. (viết 1916, xuất bản 1917). *Imperialism, the Highest Stage of Capitalism* (Chủ nghĩa đế quốc, giai đoạn tột cùng của chủ nghĩa tư bản), chương 7. [Wikipedia](https://en.wikipedia.org/wiki/Imperialism,_the_Highest_Stage_of_Capitalism)"
+                },
+                {
+                  "id": "lenin-state",
+                  "text": "Lenin, V. I. (viết 1917, xuất bản 1918). *The State and Revolution* (Nhà nước và cách mạng). [Wikipedia](https://en.wikipedia.org/wiki/The_State_and_Revolution)"
+                },
+                {
+                  "id": "keynes-1936",
+                  "text": "Keynes, J. M. (1936). *The General Theory of Employment, Interest, and Money*. Bản in lại 2018. [doi.org/10.1007/978-3-319-70344-2](https://doi.org/10.1007/978-3-319-70344-2)"
+                },
+                {
+                  "id": "hayek1945",
+                  "text": "Hayek, F. A. (1945). The Use of Knowledge in Society. *American Economic Review* 35(4), 519–530. [Wikipedia](https://en.wikipedia.org/wiki/The_Use_of_Knowledge_in_Society)"
+                },
+                {
+                  "id": "gt-triet",
+                  "text": "Bộ Giáo dục và Đào tạo (2021). *Giáo trình Triết học Mác – Lênin* (dành cho bậc đại học hệ không chuyên lý luận chính trị). Hà Nội: NXB Chính trị quốc gia Sự thật."
+                },
+                {
+                  "id": "gt-ktct",
+                  "text": "Bộ Giáo dục và Đào tạo (2021). *Giáo trình Kinh tế chính trị Mác – Lênin* (cùng bộ). Hà Nội: NXB Chính trị quốc gia Sự thật."
+                },
+                {
+                  "id": "weber",
+                  "text": "Weber, M. (1905). *The Protestant Ethic and the Spirit of Capitalism*."
+                },
+                {
+                  "id": "bohm1896",
+                  "text": "Böhm-Bawerk, E. von (1896). *Karl Marx and the Close of His System*. [Wikipedia](https://en.wikipedia.org/wiki/Karl_Marx_and_the_Close_of_His_System)"
+                },
+                {
+                  "id": "popper1940",
+                  "text": "Popper, K. (1940). What is Dialectic? *Mind* 49. [doi.org/10.1093/mind/xlix.194.403](https://doi.org/10.1093/mind/xlix.194.403)"
+                },
+                {
+                  "id": "popper1945",
+                  "text": "Popper, K. (1945). *The Open Society and Its Enemies*."
+                },
+                {
+                  "id": "moise1976",
+                  "text": "Moise, E. (1976). Land Reform and Land Reform Errors in North Vietnam. *Pacific Affairs*. [doi.org/10.2307/2756362](https://doi.org/10.2307/2756362)"
+                },
+                {
+                  "id": "cohen1978",
+                  "text": "Cohen, G. A. (1978). *Karl Marx’s Theory of History: A Defence*. Oxford. [Wikipedia](https://en.wikipedia.org/wiki/Historical_materialism)"
+                },
+                {
+                  "id": "ajr2005",
+                  "text": "Acemoglu, D., Johnson, S., Robinson, J. (2005). The Rise of Europe: Atlantic Trade, Institutional Change, and Economic Growth. *American Economic Review*. [doi.org/10.1257/0002828054201305](https://doi.org/10.1257/0002828054201305)"
+                },
+                {
+                  "id": "allen2009",
+                  "text": "Allen, R. C. (2009). Engels’ pause: Technical change, capital accumulation, and inequality in the British industrial revolution. *Explorations in Economic History*. [doi.org/10.1016/j.eeh.2009.04.004](https://doi.org/10.1016/j.eeh.2009.04.004)"
+                },
+                {
+                  "id": "davies-wheatcroft",
+                  "text": "Davies, R. W., Wheatcroft, S. G. *The Years of Hunger: Soviet Agriculture, 1931–1933*. Palgrave. [doi.org/10.1057/9780230273979](https://doi.org/10.1057/9780230273979)"
+                },
+                {
+                  "id": "heinrich2013",
+                  "text": "Heinrich, M. (2013). Crisis Theory, the Law of the Tendency of the Profit Rate to Fall, and Marx’s Studies in the 1870s. *Monthly Review* 64(11). [doi.org/10.14452/mr-064-11-2013-04_2](https://doi.org/10.14452/mr-064-11-2013-04_2)"
+                },
+                {
+                  "id": "piketty2014",
+                  "text": "Piketty, T. (2014). *Capital in the Twenty-First Century*. Harvard University Press. [doi.org/10.4159/9780674369542](https://doi.org/10.4159/9780674369542)"
+                },
+                {
+                  "id": "meng2015",
+                  "text": "Meng, X., Qian, N., Yared, P. (2015). The Institutional Causes of China’s Great Famine, 1959–1961. *Review of Economic Studies* 82(4), 1568–1611. [doi.org/10.1093/restud/rdv016](https://doi.org/10.1093/restud/rdv016)"
+                },
+                {
+                  "id": "wb-poverty",
+                  "text": "World Bank Data Blog. [Progress and challenges in ending extreme poverty](https://blogs.worldbank.org/en/opendata/progress-challenges-ending-extreme-poverty)."
+                },
+                {
+                  "id": "oecd-vn",
+                  "text": "OECD (2025). [*OECD Economic Surveys: Viet Nam 2025*](https://www.oecd.org/en/publications/2025/06/oecd-economic-surveys-viet-nam-2025_f2511b78/full-report/towards-more-inclusive-growth_0f09c63a.html), “Towards more inclusive growth”."
+                },
+                {
+                  "id": "res68",
+                  "text": "Bộ Chính trị (4/5/2025). [Nghị quyết 68-NQ/TW về phát triển kinh tế tư nhân](https://en.nhandan.vn/special/resolution-no-68-nq-tw-of-the-politburo-dated-may-4-2025-on-the-development-of-the-private-economy/index.html). Báo Nhân Dân, bản tiếng Anh."
+                },
+                {
+                  "id": "moit-dh9",
+                  "text": "Bộ Công Thương. [Kinh tế thị trường định hướng xã hội chủ nghĩa Việt Nam](https://moit.gov.vn/bao-ve-nen-tang-tu-tuong-cua-dang/kinh-te-thi-truong-dinh-huong-xa-hoi-chu-nghia-viet-nam-la-nen-kinh-te-thi-truong-hien-dai-hoi-nhap-quoc-te-theo-dinh-hu.html) (có dẫn Đại hội IX, 2001)."
+                },
+                {
+                  "id": "plo-dh12",
+                  "text": "Báo Pháp Luật TP.HCM. [Đảng sẽ ra định nghĩa mới về kinh tế thị trường định hướng XHCN](https://plo.vn/dang-se-ra-dinh-nghia-moi-ve-kinh-te-thi-truong-dinh-huong-xhcn-post323832.html) (về định nghĩa trong dự thảo văn kiện Đại hội XII, 2016)."
+                },
+                {
+                  "id": "baolaocai-dh6",
+                  "text": "Báo Lào Cai. [Đại hội VI của Đảng: Khởi xướng và lãnh đạo sự nghiệp đổi mới đất nước](https://baolaocai.vn/dai-hoi-vi-cua-dang-khoi-xuong-va-lanh-dao-su-nghiep-doi-moi-dat-nuoc-post891126.html)."
+                },
+                {
+                  "id": "etb-water",
+                  "text": "Engineering Toolbox. Water: thermophysical properties."
+                },
+                {
+                  "id": "wiki-diamat",
+                  "text": "Wikipedia. [*Dialectical materialism*](https://en.wikipedia.org/wiki/Dialectical_materialism)."
+                },
+                {
+                  "id": "wiki-stalin1938",
+                  "text": "Wikipedia. [*Dialectical and Historical Materialism*](https://en.wikipedia.org/wiki/Dialectical_and_Historical_Materialism)."
+                },
+                {
+                  "id": "wiki-histmat",
+                  "text": "Wikipedia. [*Historical materialism*](https://en.wikipedia.org/wiki/Historical_materialism)."
+                },
+                {
+                  "id": "wiki-lysenko",
+                  "text": "Wikipedia. [*Lysenkoism*](https://en.wikipedia.org/wiki/Lysenkoism)."
+                },
+                {
+                  "id": "wiki-locke",
+                  "text": "Wikipedia. [*John Locke*](https://en.wikipedia.org/wiki/John_Locke)."
+                },
+                {
+                  "id": "wiki-enclosure",
+                  "text": "Wikipedia. [*Enclosure*](https://en.wikipedia.org/wiki/Enclosure)."
+                },
+                {
+                  "id": "wiki-slavetrade",
+                  "text": "Wikipedia. [*Atlantic slave trade*](https://en.wikipedia.org/wiki/Atlantic_slave_trade)."
+                },
+                {
+                  "id": "wiki-industrial",
+                  "text": "Wikipedia. [*Industrial Revolution*](https://en.wikipedia.org/wiki/Industrial_Revolution)."
+                },
+                {
+                  "id": "wiki-trpf",
+                  "text": "Wikipedia. [*Tendency of the rate of profit to fall*](https://en.wikipedia.org/wiki/Tendency_of_the_rate_of_profit_to_fall)."
+                },
+                {
+                  "id": "wiki-transform",
+                  "text": "Wikipedia. [*Transformation problem*](https://en.wikipedia.org/wiki/Transformation_problem)."
+                },
+                {
+                  "id": "wiki-calculation",
+                  "text": "Wikipedia. [*Economic calculation problem*](https://en.wikipedia.org/wiki/Economic_calculation_problem)."
+                },
+                {
+                  "id": "wiki-marginalism",
+                  "text": "Wikipedia. [*Marginalism*](https://en.wikipedia.org/wiki/Marginalism)."
+                },
+                {
+                  "id": "wiki-luxemburg",
+                  "text": "Wikipedia. [*The Russian Revolution (pamphlet)*](https://en.wikipedia.org/wiki/The_Russian_Revolution_%28pamphlet%29)."
+                },
+                {
+                  "id": "wiki-ussrww2",
+                  "text": "Wikipedia. [*World War II casualties of the Soviet Union*](https://en.wikipedia.org/wiki/World_War_II_casualties_of_the_Soviet_Union)."
+                },
+                {
+                  "id": "wiki-sovfamine",
+                  "text": "Wikipedia. [*Soviet famine of 1930–1933*](https://en.wikipedia.org/wiki/Soviet_famine_of_1930%E2%80%931933)."
+                },
+                {
+                  "id": "wiki-purge",
+                  "text": "Wikipedia. [*Great Purge*](https://en.wikipedia.org/wiki/Great_Purge)."
+                },
+                {
+                  "id": "wiki-gulag",
+                  "text": "Wikipedia. [*Gulag*](https://en.wikipedia.org/wiki/Gulag)."
+                },
+                {
+                  "id": "wiki-chinafamine",
+                  "text": "Wikipedia. [*Great Chinese Famine*](https://en.wikipedia.org/wiki/Great_Chinese_Famine)."
+                },
+                {
+                  "id": "wiki-chinareform",
+                  "text": "Wikipedia. [*Reform and opening up*](https://en.wikipedia.org/wiki/Reform_and_opening_up)."
+                },
+                {
+                  "id": "wiki-hcm",
+                  "text": "Wikipedia. [*Ho Chi Minh Thought*](https://en.wikipedia.org/wiki/Ho_Chi_Minh_Thought)."
+                },
+                {
+                  "id": "wiki-vnfamine",
+                  "text": "Wikipedia. [*Vietnamese famine of 1944–1945*](https://en.wikipedia.org/wiki/Vietnamese_famine_of_1944%E2%80%931945)."
+                },
+                {
+                  "id": "wiki-boat",
+                  "text": "Wikipedia. [*Vietnamese boat people*](https://en.wikipedia.org/wiki/Vietnamese_boat_people)."
+                },
+                {
+                  "id": "wiki-doimoi",
+                  "text": "Wikipedia. [*Đổi Mới*](https://en.wikipedia.org/wiki/%C4%90%E1%BB%95i_M%E1%BB%9Bi)."
+                },
+                {
+                  "id": "wiki-bernstein",
+                  "text": "Wikipedia. [*Eduard Bernstein*](https://en.wikipedia.org/wiki/Eduard_Bernstein)."
+                },
+                {
+                  "id": "wiki-godesberg",
+                  "text": "Wikipedia. [*Godesberg Program*](https://en.wikipedia.org/wiki/Godesberg_Program)."
+                },
+                {
+                  "id": "wiki-neoliberalism",
+                  "text": "Wikipedia. [*Neoliberalism*](https://en.wikipedia.org/wiki/Neoliberalism)."
+                },
+                {
+                  "id": "wiki-serfdom",
+                  "text": "Wikipedia. [*The Road to Serfdom*](https://en.wikipedia.org/wiki/The_Road_to_Serfdom)."
+                },
+                {
+                  "id": "wiki-anarchism",
+                  "text": "Wikipedia. [*Anarchism*](https://en.wikipedia.org/wiki/Anarchism)."
+                },
+                {
+                  "id": "wiki-fascism",
+                  "text": "Wikipedia. [*Fascism*](https://en.wikipedia.org/wiki/Fascism)."
+                },
+                {
+                  "id": "wiki-holocaust",
+                  "text": "Wikipedia. [*The Holocaust*](https://en.wikipedia.org/wiki/The_Holocaust)."
+                },
+                {
+                  "id": "wiki-vnland",
+                  "text": "Wikipedia. [*Land reform in Vietnam*](https://en.wikipedia.org/wiki/Land_reform_in_Vietnam); [*Land reform in North Vietnam*](https://en.wikipedia.org/wiki/Land_reform_in_North_Vietnam)."
+                },
+                {
+                  "id": "wiki-irish",
+                  "text": "Wikipedia. [*Great Famine (Ireland)*](https://en.wikipedia.org/wiki/Great_Famine_%28Ireland%29)."
+                },
+                {
+                  "id": "wiki-bengal",
+                  "text": "Wikipedia. [*Bengal famine of 1943*](https://en.wikipedia.org/wiki/Bengal_famine_of_1943)."
+                },
+                {
+                  "id": "wiki-cultrev",
+                  "text": "Wikipedia. [*Cultural Revolution*](https://en.wikipedia.org/wiki/Cultural_Revolution)."
+                },
+                {
+                  "id": "wiki-vnwar",
+                  "text": "Wikipedia. [*Vietnam War casualties*](https://en.wikipedia.org/wiki/Vietnam_War_casualties)."
+                },
+                {
+                  "id": "wiki-reeducation",
+                  "text": "Wikipedia. [*Re-education camp (Vietnam)*](https://en.wikipedia.org/wiki/Re-education_camp_%28Vietnam%29)."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
