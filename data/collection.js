@@ -214,6 +214,16 @@ window.HUB = {
     },
     {
       section: 'master-thesis',
+      href: 'pages/phone-elo-ranking.html',
+      kind: 'Report',
+      title: 'Phone Elo Ranking',
+      hint: 'Đề tài hạng 1',
+      desc: 'Giải thích trọn một đề tài paper: đổi số đo tốc độ điện thoại thành trận đấu làm khoảng tin cậy sai bao nhiêu. Có công thức, mô phỏng, số đo thật, hình kéo thử, kế hoạch và có nên chọn không.',
+      tags: ['Papers', 'Statistics', 'Benchmark'],
+      keywords: 'đề tài bài báo paper Elo Bradley–Terry Glicko-2 RD bảng xếp hạng điện thoại iPhone leaderboard khoảng tin cậy độ phủ bootstrap Wilcoxon log tỉ số WhisperKit PocketPal Wainer JMLR phản biện kế hoạch NEW-15'
+    },
+    {
+      section: 'master-thesis',
       href: 'masters-degree/research-proposal-project/research-proposal-project.html',
       key: 'r',
       kind: 'Guide',
