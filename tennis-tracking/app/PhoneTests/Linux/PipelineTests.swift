@@ -546,6 +546,26 @@ final class PipelineTests: XCTestCase {
         XCTAssertFalse(bundle.positions.contains { $0.seen && $0.tVideo > start + 31 })
     }
 
+    func testTheHandsAreCheckedWithTheRacketModel() async throws {
+        struct Sure: StrokeClassifying {
+            let version = "racket"
+            func probabilities(window: [Float]) throws -> [Double]? { [0.98, 0, 0, 0, 0, 0.02] }
+        }
+        FakeMedia.models = [Wrist.racket: Sure()]
+        let fixture = try SessionFixture(claps: false)
+        try await fixture.send()
+        let pipeline = AnalysisPipeline(repository: fixture.repository)
+        _ = try await pipeline.run(fixture.id) { _, _ in }
+        var bundle = try await fixture.repository.bundle(fixture.id)
+        XCTAssertEqual(bundle.events.count, SessionFixture.strokeTimes.count)
+        XCTAssertEqual(bundle.work.hands, .fine, "both versions are equally sure")
+        try await fixture.repository.setHands(racket: .left, watch: .right, session: fixture.id)
+        _ = try await pipeline.run(fixture.id) { _, _ in }
+        bundle = try await fixture.repository.bundle(fixture.id)
+        XCTAssertEqual(bundle.work.hands, .tooFew)
+        XCTAssertEqual(bundle.strokes?.modelVersion, "none", "the strokes come from the other model")
+    }
+
     func testHandsAreCorrectedAndLabelsStay() async throws {
         let fixture = try await prepared()
         let (repository, id) = (fixture.repository, fixture.id)

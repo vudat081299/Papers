@@ -54,6 +54,7 @@ python -m tennis_tracking export --model out/run/model.pt --out out/StrokeClassi
 | `reference --model <model.pt> --other-wrist-model <model.pt>` | ghi đáp án của hai model trong app, để test trong app so | `../fixtures/model.json` |
 
 - `analyse` không sửa mẫu gốc, `labels.json`, `outcomes.json`. Chạy lại thì mỗi cú giữ nguyên `event_id`.
+- Có `--model` thì `analyse` xét luôn các cú có hợp với tay đã khai không, và cảnh báo khi không hợp. Nó không đổi `session.json`.
 - `sync.json` có sẵn thì giữ, trừ khi nó là `failed`: lúc đó thử khớp lại. Muốn khớp lại từ tiếng vỗ tay và chuỗi cú: `--redo-sync`. Kết quả kém hơn không bao giờ thay kết quả tốt hơn.
 - Không đọc được tiếng thì không ghi `sync.json`, và lệnh báo rõ.
 - Chạy `analyse` không kèm model: cú đã có giữ nguyên loại cú, cú mới là `unknown`.

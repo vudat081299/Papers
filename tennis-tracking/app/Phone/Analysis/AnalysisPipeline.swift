@@ -80,8 +80,10 @@ struct AnalysisPipeline: Sendable {
         let classifier = try await CoreMLClassifier.bundled(bundle.info.measuresSwing ? Wrist.racket : Wrist.other)
         let samples = try await repository.motion(bundle.info.sessionID)
         let events = try strokes(samples: samples, bundle: bundle, classifier: classifier, progress: progress)
-        try await repository.saveStrokes(StrokeFile(modelVersion: classifier.version, strokes: events), from: bundle)
-        Log.note(.analysis, "\(events.count) strokes, model \(classifier.version)")
+        let racket = bundle.info.measuresSwing ? classifier : try await CoreMLClassifier.bundled(Wrist.racket)
+        let hands = try racket.handVerdict(samples: samples, info: bundle.info)
+        try await repository.saveStrokes(StrokeFile(modelVersion: classifier.version, strokes: events), hands: hands, from: bundle)
+        Log.note(.analysis, "\(events.count) strokes, model \(classifier.version), hands \(hands.rawValue)")
     }
 
     /// Finds and names the strokes; how depends on the wrist the Watch was on.

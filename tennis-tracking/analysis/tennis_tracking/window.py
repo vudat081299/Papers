@@ -22,6 +22,11 @@ def mirror(force: np.ndarray, gyro: np.ndarray) -> tuple[np.ndarray, np.ndarray]
     return force * (-1, 1, 1), gyro * (1, -1, -1)
 
 
+def mirrored(windows: np.ndarray) -> np.ndarray:
+    """The same windows, n x 6 x 90, of a player with the other hand."""
+    return windows * np.array([-1, 1, 1, 1, -1, -1], dtype=np.float32)[:, None]
+
+
 def window_times(center: float) -> np.ndarray:
     return center - config.WINDOW_BEFORE + np.arange(config.WINDOW_SAMPLES) / config.WINDOW_RATE
 

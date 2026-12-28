@@ -31,6 +31,22 @@ extension StrokeClassifying {
 }
 
 extension StrokeClassifying {
+    /// Asked of the racket-hand model, whichever wrist was declared: do the strokes fit the declared hands?
+    func handVerdict(samples: [MotionSample], info: SessionInfo) throws -> HandVerdict {
+        var declared: [[Double]] = [], mirrored: [[Double]] = []
+        for index in StrokeDetector.peaks(t: samples.map(\.t), dps: samples.map(\.gyroDPS)) {
+            try Task.checkCancellation()
+            let time = samples[index].t
+            guard let window = MotionWindow.make(samples: samples, center: time, racketHand: info.racketHand) else { continue }
+            guard let ours = try probabilities(window: window), let theirs = try probabilities(window: MotionWindow.mirrored(window)) else { return .tooFew }
+            declared.append(ours)
+            mirrored.append(theirs)
+        }
+        return HandVerdict(declared: declared, mirrored: mirrored, wornOnRacketHand: info.measuresSwing)
+    }
+}
+
+extension StrokeClassifying {
     /// Strokes from a watch on the wrist without the racket: the model is asked every 0.1 s (`StrokeScanner`).
     /// `nil` when there is no model to ask.
     func scan(samples: [MotionSample], info: SessionInfo, progress: (Double) -> Void) throws -> [(t: Double, kind: StrokeKind, confidence: Double)]? {

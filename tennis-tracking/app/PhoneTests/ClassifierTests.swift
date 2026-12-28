@@ -33,6 +33,30 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(try kind(racket: .right, wrist: .right, center: 1.8), .unknown)
     }
 
+    func testAWrongHandIsNoticed() throws {
+        /// Surer of a turn to the right than of its mirror image, but only while it is strong.
+        struct RightHander: StrokeClassifying {
+            let version = "test"
+            func probabilities(window: [Float]) throws -> [Double]? {
+                let sure = (window[(5 * 90)...].max() ?? 0) > 6 ? 0.98 : 0.7
+                return [sure, 0, 0, 0, 0, 1 - sure]
+            }
+        }
+        func verdict(_ racket: Hand, _ wrist: Hand, strokes: Int = 24) throws -> HandVerdict {
+            let samples = (0..<(300 * strokes + 300)).map { i in
+                let t = Double(i) / 100, near = (t / 3).rounded() * 3
+                let turn = near >= 3 && near <= Double(3 * strokes) ? 12 * exp(-pow((t - near) / 0.1, 2)) : 0
+                return MotionSample(t: t, seq: UInt32(i), acc: .zero, gyro: Vec3(x: 0, y: 0, z: Float(turn)), gravity: Vec3(x: 0, y: 0, z: -1), quat: .zero)
+            }
+            return try RightHander().handVerdict(samples: samples, info: SessionInfo(sessionID: "s", playerID: "p", racketHand: racket, watchWrist: wrist))
+        }
+        XCTAssertEqual(try verdict(.right, .right), .fine)
+        XCTAssertEqual(try verdict(.left, .left), .racketHandSwapped)
+        XCTAssertEqual(try verdict(.left, .right), .tooFew, "which arm it was needs more peaks")
+        XCTAssertEqual(try verdict(.left, .right, strokes: 101), .onRacketHand)
+        XCTAssertEqual(try NoClassifier().handVerdict(samples: samples, info: SessionInfo(sessionID: "s", playerID: "p", racketHand: .right, watchWrist: .right)), .tooFew)
+    }
+
     func testTheOtherWristIsScanned() throws {
         /// A stroke is centred when the strongest turn is in the middle of the window.
         struct ByMiddle: StrokeClassifying {

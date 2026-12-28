@@ -132,6 +132,7 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 | Cửa sổ cho model | 90 mẫu, 60 mẫu/giây, từ −1.0 s tới trước +0.5 s quanh đỉnh; nội suy tuyến tính theo giờ; 6 kênh: lực riêng `−(gravity + acc)` x y z (g), `gyro x y z` (rad/s). `racket_hand` là `left`: lật gương về tay phải, đổi dấu lực riêng x và gyro y, z. Thiếu dữ liệu hoặc có khoảng trống > 0.05 s trong cửa sổ: `unknown` | 1.5 s |
 | Loại cú | 1D CNN: ba lớp `Conv1d(k=7, pad=3) → BatchNorm → ReLU → MaxPool(2)`, 6→32→64→64 kênh; trung bình theo thời gian; `Linear(64, 6)`. Đầu vào chia cho độ lớn trung bình bình phương của tập dạy, một số cho ba kênh lực, một số cho ba kênh gyro; phép chia nằm trong model. Khi dạy, mỗi đoạn được xoay theo một hướng ngẫu nhiên trong không gian, để model không phụ thuộc cách đeo. Thứ tự lớp: 5 loại cú rồi `none` | xác suất cao nhất < 0.6, hoặc là vô lê mà < 0.85: `unknown` |
 | Watch đeo tay không cầm vợt | tay ấy không có đỉnh xoay rõ lúc đánh, nên không tìm đỉnh. Model riêng (`StrokeClassifierOtherWrist`, cùng kiến trúc) được hỏi mỗi 0.1 s một cửa sổ; xác suất từng lớp lấy trung bình trượt 5 điểm (ngoài hai đầu và chỗ không có cửa sổ coi là `none`); cực đại của `1 − p(none)` theo luật Tìm cú. Loại là lớp cú cao nhất, độ chắc là phần của nó trong tổng năm lớp cú; dưới 0.6 hoặc là vô lê: `unknown` | bước 0.1 s; ngưỡng 0.5; 0.8 s |
+| Khai nhầm tay | chấm mỗi đỉnh của Tìm cú hai lần bằng model tay cầm vợt, dù khai đeo tay nào: cửa sổ theo tay đã khai và cửa sổ ấy lật gương. Độ chắc của một bản là xác suất cao nhất trong năm lớp cú. Kết luận: xem “Khai nhầm tay” bên dưới. App chỉ hỏi, không tự đổi tay | ≥ 20 cú, bản lật chắc hơn ở > 55%; ≥ 100 đỉnh, chắc từ 0.9 ở ≤ 10% hoặc ≥ 22% số đỉnh |
 | Khi chưa có model | mọi đỉnh thành `unknown`, người dùng tự gán | |
 | Tìm vỗ tay | Watch: đỉnh của `‖acc‖`; video: lọc bỏ tiếng trầm (gió), rồi lấy đỉnh của năng lượng tiếng theo khung 5 ms. Ba đỉnh có khoảng cách khớp nhịp ngắn–dài (0.35–0.75 s rồi 0.85–1.6 s) thành một cụm | acc ≥ 2.5 g; tiếng ≥ 8 × trung vị; lọc thông cao 1 kHz |
 | Khớp giờ | `t_video = a·t_watch + b`. Vỗ tay phải hợp với chuỗi cú, xem “Chọn giờ” bên dưới. Từ các cụm vỗ tay: trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
@@ -145,6 +146,11 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 Chi tiết để hai bên ra cùng số:
 
 - Tìm cú: hai đỉnh cao bằng nhau thì giữ đỉnh sau; đỉnh cách nhau đúng 0.8 s thì giữ cả hai.
+- Khai nhầm tay, xét lần lượt; “đỉnh rõ” là đỉnh có ít nhất một bản chắc ≥ 0.9; đỉnh thiếu cửa sổ thì bỏ:
+  - Khai Watch ở tay kia: dưới 100 đỉnh là `too_few`; đỉnh rõ ≥ 22% là `on_racket_hand`; còn lại `fine`.
+  - Khai Watch ở tay cầm vợt: từ 100 đỉnh mà đỉnh rõ ≤ 10% là `not_on_racket_hand`.
+  - Không thì xét các cú có ít nhất một bản chắc ≥ 0.6: dưới 20 cú là `too_few`; bản lật chắc hơn hẳn (bằng nhau không tính) ở > 55% số cú là `racket_hand_swapped`; còn lại `fine`.
+  - Giữa 10% và 22% là vùng không biết: không hỏi về tay đeo.
 - Vỗ tay: đỉnh gần hơn 0.25 s là cùng một cái vỗ; chỉ xét ba đỉnh liền nhau; mỗi đỉnh dùng một lần. Lọc thông cao: Butterworth bậc hai, 1 kHz, coi mẫu trước mẫu đầu bằng mẫu đầu; tần số lấy mẫu ≤ 2 kHz thì không lọc. Năng lượng tiếng là trung bình bình phương của từng khung 5 ms, giờ lấy ở giữa khung.
 - Ghép cụm vỗ tay: hai cụm chỉ được ghép khi cả hai khoảng cách giữa ba cái vỗ lệch nhau ≤ 0.06 s; độ lệch giờ của một cặp là trung vị của ba hiệu. Hai cặp hợp nhau khi độ lệch của chúng khác nhau ≤ `0.25 + 2e-4 × |Δt|` s, `Δt` là thời gian giữa hai cặp theo Watch: đồng hồ được phép trôi, càng xa càng lệch. Lấy từng cặp làm mốc, gom các cặp hợp với mốc; mỗi cụm chỉ dùng một lần trong nhóm, trùng thì giữ cặp có độ lệch gần mốc nhất. Chọn nhóm nhiều cặp nhất; bằng nhau mà mốc hợp nhau thì chọn nhóm có tổng khác biệt so với mốc nhỏ nhất. Có hai nhóm cùng số cặp nhiều nhất mà mốc không hợp nhau: `failed`, không đoán. Không ghép được cặp nào: `a = 1, b = 0, failed`. Độ trải tính từ cái vỗ đầu của cụm đầu tới cái vỗ đầu của cụm cuối, theo Watch.
 - Cụm để dành là cụm thứ `n / 2` (đếm từ 0) trong các cặp đã ghép, không dùng khi khớp lần cuối; sai số là độ lệch lớn nhất của ba cái vỗ.
@@ -236,9 +242,12 @@ public struct TransferLedger { mutating func receiveChunk(index: Int, data: Data
   mutating func receiveManifest(_: MotionManifest);  var isComplete: Bool;  var missing: [Int] }
 
 public enum StrokeDetector { static func peaks(t: [Double], dps: [Double]) -> [Int] }
-public enum MotionWindow { static func make(samples: [MotionSample], center: Double, racketHand: Hand) -> [Float]? }   // 6 × 90, theo kênh trước
+public enum MotionWindow { static func make(samples: [MotionSample], center: Double, racketHand: Hand) -> [Float]?   // 6 × 90, theo kênh trước
+  static func mirrored(_: [Float]) -> [Float] }   // cùng cửa sổ, của người cầm vợt tay kia
 public enum StrokeScanner { static func times(first: Double, last: Double) -> [Double]   // tay không cầm vợt
   static func pick(times: [Double], probabilities: [[Double]?]) -> [(t: Double, kind: StrokeKind, confidence: Double)] }
+public enum HandVerdict { case fine, racketHandSwapped, notOnRacketHand, onRacketHand, tooFew
+  init(declared: [[Double]], mirrored: [[Double]], wornOnRacketHand: Bool) }
 public enum Classification { static func kind(probabilities: [Double]) -> (kind: StrokeKind, confidence: Double) }
 public enum ClapFinder { static func watch(samples: [MotionSample]) -> [[Double]]
   static func audio(samples: [Float], sampleRate: Double, startTime: Double) -> [[Double]] }
@@ -282,6 +291,7 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `miss.json` | `cases: [{rows, expected: {verdict, n, available, next_look, without_position, unfinished, coefficient, ci_low, ci_high, running_rate, standing_rate, saved}, fatigue}]`; phải có ca một nhóm hỏng 100%, ca phiên chỉ có một nhóm; số trống khi không khớp hoặc cận vô hạn |
 | `unusual.json` | `cases: [{value, noise, history, expected}]` |
 | `scan.json` | `first, last, times, probabilities` (trống khi không có cửa sổ), `expected: [{t, kind, confidence}]` |
+| `hands.json` | `cases: [{name, declared, mirrored, worn, expected}]`; `declared`, `mirrored`: mỗi đỉnh một dòng xác suất |
 | `model.json` | `windows` (540 số mỗi cửa sổ), `models: {<tên gói>: {version, probabilities}}`; sinh lại bằng lệnh `reference` mỗi khi đổi model trong app |
 | `trial.json` | `cases: [{blocks: [{arm, in, total}], seed, expected: {verdict, diff, p}}]` |
 | `web-export.json` | `note`, `input: {sessions: [{session, manifest, sync, strokes, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so |

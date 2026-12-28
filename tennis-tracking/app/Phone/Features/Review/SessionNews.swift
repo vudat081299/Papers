@@ -6,7 +6,7 @@ import TennisCore
 struct SessionNews: View {
     let model: ReviewModel
     let isUnverified: Bool
-    let looksSwapped: Bool
+    let handCheck: HandCheck?
     let banner: AnalysisBanner?
     let onClock: () -> Void
     let onHands: () -> Void
@@ -16,12 +16,12 @@ struct SessionNews: View {
           onRecord: @escaping (OutcomeWalkView.Purpose) -> Void) {
         self.model = model
         isUnverified = model.bundle?.sync?.status == .unverified
-        looksSwapped = HandCheck.looksSwapped(model.items)
+        handCheck = model.bundle.flatMap { HandCheck(info: $0.info, work: $0.work, items: model.items) }
         self.banner = model.state == nil || model.state == .done ? nil : banner
         self.onClock = onClock
         self.onHands = onHands
         prompt = RecordPrompt(model, start: onRecord)
-        if self.banner == nil, prompt == nil, !isUnverified, !looksSwapped { return nil }
+        if self.banner == nil, prompt == nil, !isUnverified, handCheck == nil { return nil }
     }
 
     var body: some View {
@@ -32,9 +32,8 @@ struct SessionNews: View {
                       "Mở 3 cú, ở đầu, giữa và cuối buổi: lúc vung nhanh nhất trong hình phải trùng đỉnh của đường tốc độ. Nếu lệch, hãy khớp giờ bằng tay.",
                       "Khớp giờ bằng tay", onClock)
             }
-            if looksSwapped {
-                doubt("Có thể buổi này khai nhầm tay cầm vợt", "Bạn đã đổi nhiều cú thuận tay thành trái tay hoặc ngược lại.",
-                      "Kiểm tra tay cầm vợt", onHands)
+            if let handCheck {
+                HandQuestion(check: handCheck, onOpen: onHands) { Task { await model.confirmHands() } }
             }
             prompt
         }
