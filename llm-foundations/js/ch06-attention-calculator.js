@@ -39,7 +39,7 @@
 
   var calc = compute();
   var hmS = V.heatmap(pS, calc.Sview, { rows: TOK, cols: TOK, values: true, diverging: true, cell: tight ? 52 : cell, labelW: 36, labelH: 22, label: 'Score matrix S', fmt: function (x) { return V.fmt(x, Math.abs(x) < 10 ? 3 : 1); },
-    onHover: hover, onClick: pin, onLeave: unhover });
+    onHover: hover, onClick: pin, onLeave: unhover, keys: false });   // chọn ô bằng phím ở hmA
   var hmA = V.heatmap(pA, calc.A, { rows: TOK, cols: TOK, min: 0, max: 1, values: true, cell: cell, labelW: 36, labelH: 22, label: 'Attention weight matrix A', fmt: function (x) { return V.fmt(x, 3); },
     onHover: hover, onClick: pin, onLeave: unhover });
   var hmO = V.heatmap(pO, calc.Out, { rows: TOK, cols: cols2, min: 0, max: 1, values: true, cell: cell, labelW: 36, labelH: 22, label: 'Output matrix', fmt: function (x) { return V.fmt(x, 3); },

@@ -65,11 +65,8 @@ Kit.define('cover', function (Kit) {
       Kit.h('span', { class: 'k-cover__title' }, o.title), o.by ? Kit.h('span', { class: 'k-cover__by' }, o.by) : null,
       Kit.h('span', { class: 'k-cover__art', 'aria-hidden': 'true', html: '<svg viewBox="0 0 120 84" preserveAspectRatio="xMidYMax slice">' + art + '</svg>' })]);
   }
-  return {
-    el: el,
-    arts: Object.keys(ART),
-    init: function () {
-      Kit.$$('[data-k-cover]').forEach(function (n) { n.replaceWith(el({ title: n.getAttribute('data-title') || '', by: n.getAttribute('data-by'), tone: n.getAttribute('data-tone'), art: n.getAttribute('data-art') })); });
-    }
-  };
+  function all(root) {
+    Kit.$$('[data-k-cover]', root).forEach(function (n) { n.replaceWith(el({ title: n.getAttribute('data-title') || '', by: n.getAttribute('data-by'), tone: n.getAttribute('data-tone'), art: n.getAttribute('data-art') })); });
+  }
+  return { el: el, arts: Object.keys(ART), init: function () { all(); }, mount: all };
 });

@@ -131,7 +131,7 @@
 
   var stepBtn = q('[data-act=step]'), playBtn = q('[data-act=play]');
   var acc = 0, run = 0;   // run: đổi trạng thái giữa chừng thì chuyển động cũ dừng
-  var loop = V.loop(function (dt) { acc += dt; if (acc < 0.5) return; acc = 0; if (!step()) { stop(); return false; } });
+  var loop = V.loop(function (dt) { acc += dt; if (acc < 0.5) return; acc = 0; if (!step()) { stop(); return false; } }, fig);
   function stop() { loop.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.textContent = 'Play'; }
   playBtn.addEventListener('click', function () {
     if (loop.running) { stop(); return; }

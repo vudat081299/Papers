@@ -105,7 +105,7 @@
     acc = 0;
     if (st.t >= st.T) { setPlay(false); return false; }
     st.t++; paint();
-  });
+  }, fig);
   function setPlay(on) {
     playBtn.setAttribute('aria-pressed', String(on));
     playBtn.textContent = on ? 'Pause' : 'Play';

@@ -1,4 +1,4 @@
-/* Hình viz-gas: V = nRT/P, R = 0.082057 L·atm/(mol·K). Chấm chạy với tốc độ tỉ lệ √T. */
+/* Hình viz-gas: V = nRT/P, R = 0.082057 L·atm/(mol·K). Chấm chạy với tốc độ tỉ lệ √T, chỉ khi bấm Play. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var C = window.CHEM(Kit, 'viz-gas');
@@ -6,7 +6,7 @@
   var V = C.V, s = C.s;
   var R = .082057, N = 200, rng = V.rng(7), dots = [], els = [], area = null;
   for (var i = 0; i < N; i++) { var a = rng() * 2 * Math.PI; dots.push({ x: rng(), y: rng(), u: Math.cos(a), v: Math.sin(a) }); }
-  C.mount({ head: V.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]), sliders: [
+  C.mount({ head: V.ui.btns([{ label: 'Play', act: 'play', pressed: false, attrs: { style: 'min-width: 4.5em' } }, { label: 'Reset', act: 'reset', ghost: true }]), sliders: [
     { key: 'P', label: 'Pressure', min: .5, max: 4, step: .1, value: 1, fmt: function (v) { return V.fmt(v, 1) + ' atm'; } },
     { key: 'T', label: 'Temperature', min: 100, max: 800, step: 1, value: 273, fmt: function (v) { return v + ' K'; } },
     { key: 'n', label: 'Amount', min: .2, max: 2, step: .1, value: 1, fmt: function (v) { return V.fmt(v, 1) + ' mol'; } }],
@@ -27,7 +27,7 @@
     if (vol > MAX) V.text(svg, x0 + w / 2, y1 - H + 22, 'Off the scale', { 'text-anchor': 'middle', class: 'k-t-strong k-t-halo' });
     C.put('V', V.fmt(vol, 1) + ' L'); C.put('c', V.fmt(s.T - 273.15, 0) + ' °C');
   }, { V: '262.6 L', c: '−173 °C' });
-  if (!V.reduced) V.loop(function (dt) {
+  var play = C.fig.querySelector('[data-act=play]'), loop = V.loop(function (dt) {
     if (!area) return;
     var v = 70 * Math.sqrt(s.T / 273) * dt;
     dots.forEach(function (d) {
@@ -36,5 +36,8 @@
       if (d.y < 0 || d.y > 1) { d.v = -d.v; d.y = Kit.clamp(d.y, 0, 1); }
     });
     place();
-  }, C.fig).start();
+  }, C.fig);
+  function label() { play.textContent = loop.running ? 'Pause' : 'Play'; play.setAttribute('aria-pressed', String(loop.running)); }
+  play.addEventListener('click', function () { loop.toggle(); label(); });
+  document.addEventListener('visibilitychange', label);
 });

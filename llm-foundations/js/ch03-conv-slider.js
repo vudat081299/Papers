@@ -121,7 +121,7 @@
     acc = 0;
     if (st.pos < 8) { st.pos++; paint(); }
     if (st.pos >= 8) { stop(); return false; }
-  });
+  }, fig);
   function stop() { loop.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.textContent = 'Play'; }
   playBtn.addEventListener('click', function () {
     if (loop.running) { stop(); return; }

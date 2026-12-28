@@ -175,7 +175,7 @@
     acc -= n;
     for (var i = 0; i < n; i++) step();
     paint();
-  });
+  }, fig);
   function stop() { loop.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.textContent = 'Play'; }
   playBtn.addEventListener('click', function () {
     if (loop.running) { stop(); return; }

@@ -74,9 +74,9 @@
       var u = w * x, y = u + b, L = (y - t) * (y - t), dy = 2 * (y - t), F = V.fmt, s = step;
       var f = function (a, c, k, txt) { return { from: a, to: c, text2: txt && s >= k ? txt : null, color2: 'c1', on: s === k, color: s === k ? 'c1' : 'viz-axis', width: 1.5 }; };
       var back = [['l', 'p', 'ŷ', dy, 4], ['p', 'm', 'u', dy, 5], ['p', 'b', 'b', dy, 5], ['m', 'x', 'x', dy * w, 6], ['m', 'w', 'w', dy * x, 6]].filter(function (e) { return s >= e[4]; });
-      g.update({ nodes: { w: { text: F(w), on: s === 6 }, m: { on: s === 1 }, p: { on: s === 2 }, l: { on: s === 3 } } });
+      g.update({ nodes: { w: { text: F(w) }, m: { on: s === 1 || s === 6 }, p: { on: s === 2 || s === 5 }, l: { on: s === 3 || s === 4, color: s === 4 ? 'c2' : 'c1' } } });
       g.setEdges([f('x', 'm', 1), f('w', 'm', 1), f('m', 'p', 1, 'u = ' + F(u)), f('b', 'p', 2), f('p', 'l', 2, 'ŷ = ' + F(y)), f('t', 'l', 3)]
-        .concat(back.map(function (e) { return { id: 'back-' + e[2], from: e[0], to: e[1], bend: P.bend[e[2]], dash: '4 3', color: 'c2', width: 1.9 }; })));
+        .concat(back.map(function (e) { return { id: 'back-' + e[2], from: e[0], to: e[1], bend: P.bend[e[2]], dash: '4 3', color: 'c2', width: s === e[4] ? 2.6 : 1.5, opacity: s === e[4] ? null : .5 }; })));
       V.clear(over);
       back.forEach(function (e) {
         var p = P[e[0]], q = P[e[1]], k = P.bend[e[2]], D0 = Math.hypot(q[0] - p[0], q[1] - p[1]);
@@ -671,7 +671,7 @@
       d.out('n', String(P.length)); d.out('bad', String(P.filter(function (p) { return R[p[0]] < R[p[1]]; }).length));
       d.out('loss', V.fmt(-V.sum(P.map(function (p) { return Math.log(sig(R[p[0]] - R[p[1]])); })) / P.length, 3));
     }
-    var r = V.rank(d.stage, ['B', 'A', 'C', 'D'].map(function (k) { return { id: k, label: 'Answer ' + k, note: note[k] + ' · r\u00a0=\u00a0' + V.fmt(R[k], 1), score: (R[k] + 1.5) / 3 }; }), {
+    var r = V.rank(d.stage, ['B', 'A', 'C', 'D'].map(function (k) { return { id: k, label: 'Answer ' + k, note: note[k] + ' · r\u00a0=\u00a0' + V.fmt(R[k], 1), score: R[k] / 1.2 }; }), {
       label: 'Answers, best first', onChange: sync, hot: function (id, ids) { return ids.slice(ids.indexOf(id) + 1).some(function (b) { return R[b] > R[id]; }); } });
     d.stage.appendChild(pairs);
     V.legend(d.stage, [{ label: 'reward model agrees' }, { label: 'reward model disagrees', kind: 'masked', color: 'c2' }]);
@@ -749,7 +749,7 @@
         });
         var L = count(s.words), top = V.range(4).map(function (i) { return L[i]; });
         V.clear(pairs);
-        V.bars(pairs, top.map(function (p) { return p ? p.n : 0; }), { labels: top.map(function (p) { return p ? p.a + ' + ' + p.b : ''; }), max: 9, highlight: L.length ? 0 : null, color: 'viz-3', w: V.innerW(pairs, 260), rowH: 26, barH: 13, labelW: 104, fmt: function (v) { return v ? '× ' + v : ''; }, label: 'Most frequent pairs' });
+        V.bars(pairs, top.map(function (p) { return p ? p.n : 0; }), { labels: top.map(function (p) { return p ? p.a + ' + ' + p.b : ''; }), max: 9, highlight: L.length ? 0 : null, accent: 'viz-5', color: 'viz-3', w: V.innerW(pairs, 260), rowH: 26, barH: 13, labelW: 104, fmt: function (v) { return v ? '× ' + v : ''; }, label: 'Most frequent pairs' });
         next.disabled = !L.length;
         d.out('rule', s.rule); d.out('vocab', String(s.vocab));
         d.out('tokens', String(V.sum(s.words.map(function (w, i) { return w.length * F[i][1]; }))));
@@ -874,7 +874,7 @@
     op('×');
     V.matrix(part(), K[0].map(function (_, j) { return K.map(function (k) { return k[j]; }); }), { name: 'Kᵀ', cols: tk, digits: 1, label: 'K transposed' });
     op('→', 'softmax');
-    var hm = V.heatmap(part(), wts(), { rows: tk, cols: tk, min: 0, max: 1, values: true, masked: 'plain', cell: 42, labelW: 46, maxW: 216, label: 'Masked weights', onClick: function (r) { sel = r; upd(); } });
+    var hm = V.heatmap(part(), wts(), { rows: tk, cols: tk, min: 0, max: 1, values: true, masked: 'plain', cell: 42, labelW: 46, maxW: 216, label: 'Masked weights', keys: false, onClick: function (r) { sel = r; upd(); } });   // phím: hàng token của cung ngay dưới
     var ar = V.arcs(low, tk, { gap: 100, h: 140, maxW: 440, label: 'Arcs from the asking token to the tokens it reads' });
     function upd() { var W = wts(); hm.update(W); hm.focus(sel); mq.mark(null); mq.mark(sel); ar.update(sel, W[sel], { values: true }); }
     ar.onPick(function (i) { sel = i; upd(); });

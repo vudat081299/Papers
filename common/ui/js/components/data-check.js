@@ -74,7 +74,7 @@ Kit.define('data-check', function (Kit) {
     }
     function to(th) {
       var x = th.offsetLeft - (wrap.clientWidth - th.offsetWidth) / 2;
-      wrap.scrollTo({ left: Math.max(0, x), behavior: V.reduced && V.reduced() ? 'auto' : 'smooth' });
+      wrap.scrollTo({ left: Math.max(0, x), behavior: V.reduced ? 'auto' : 'smooth' });
     }
 
     f.stage.classList.add('k-viz__stage--flush');
