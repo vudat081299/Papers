@@ -2415,11 +2415,23 @@
      "rows": [
       [
        "Ready",
-       "Nút Start chiếm gần cả màn hình; một dòng nhỏ: tay đeo, pin, iPhone đã nối chưa"
+       "Vòng trống và nút Start ở giữa; góc trên cho biết iPhone đã nối chưa"
       ],
       [
-       "Recording",
-       "Đồng hồ chạy và nút Mark (đánh dấu cú muốn xem lại). Vuốt sang trang hai: tình trạng ghi, pin, iPhone có đang quay không, nút Stop"
+       "Clap",
+       "Ngay sau Start: nhắc vỗ tay ba cái gần iPhone, Watch cảm thấy cái nào thì chấm ấy sáng"
+      ],
+      [
+       "Playing",
+       "Vòng mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark (đánh dấu cú muốn xem lại); chạm chỗ nào trên màn cũng là Mark"
+      ],
+      [
+       "Stop",
+       "Vuốt ngang sang: nút Stop, pin, iPhone có đang quay không"
+      ],
+      [
+       "Session over",
+       "Vòng của cả buổi và thanh gửi sang iPhone"
       ],
       [
        "Sync",
@@ -2433,16 +2445,21 @@
      "label": "Interactive · app preview",
      "title": "Try the Watch app",
      "goal": "Đi hết một buổi trên Watch: Start, Mark, Stop, rồi gửi sang iPhone.",
-     "caption": "Bấm Start, đánh dấu vài cú, rồi bấm Next page (trên Watch thật là vuốt) để tới nút Stop; đồng hồ ở đây chạy nhanh gấp 60 lần. **Để ý:** nút xoá chỉ hiện khi iPhone báo đã nhận đủ. Ngoài sân thường không phải chạm Watch lúc đầu: bấm Start trên iPhone thì Watch ghi theo.",
+     "caption": "Bấm Start, đợi ba cái vỗ tay, đánh dấu vài cú, rồi vuốt ngang trên mặt đồng hồ hoặc bấm Next page để tới nút Stop; đồng hồ ở đây chạy nhanh gấp 60 lần, số nhịp vung là ví dụ. **Để ý:** nút xoá chỉ hiện khi iPhone báo đã nhận đủ. Ngoài sân thường không phải chạm Watch lúc đầu: bấm Start trên iPhone thì Watch ghi theo.",
      "texts": {
-      "ready": "Nút Start to để bấm được khi tay ướt mồ hôi. Dòng dưới cho biết tay đeo, pin, và iPhone đã nối.",
-      "recording": "Bấm Mark sau cú muốn xem lại. Nút Stop ở trang sau, để không bấm nhầm giữa buổi.",
-      "status": "Trang thứ hai: đang ghi tốt không, pin còn bao nhiêu, iPhone có đang quay không. Stop phải bấm thêm một lần để chắc.",
+      "ready": "Nút Start to để bấm được khi tay ướt mồ hôi. Góc trên cho biết iPhone đã nối.",
+      "claps": "Tiếng vỗ có trong cả bản ghi của Watch lẫn video, nên app khớp được giờ hai máy. Ở đây ba cái vỗ tự tới.",
+      "playing": "Mỗi vạch là một phút, càng dài càng vung nhiều. Chạm mặt đồng hồ sau cú muốn xem lại là Mark.",
+      "marked": "Bóng rơi vào đúng phút vừa đánh dấu, rồi màn đang chơi trở lại.",
+      "stop": "Stop ở trang riêng, để không bấm nhầm giữa buổi, và phải bấm thêm một lần để chắc.",
+      "over": "Vòng đầy đủ là hình của cả buổi. Watch đang gửi sang iPhone; bấm vào dòng gửi để xem từng buổi.",
       "sync": "Mỗi phút ghi là một phần. Đứt kết nối thì lần sau gửi tiếp phần còn lại.",
       "acked": "iPhone đã đếm đủ mẫu và kiểm tra từng phần, nên giờ mới được xoá. Chạm vào buổi để thấy nút xoá.",
-      "locked": "Chưa có nút xoá: iPhone chưa báo đã nhận đủ."
+      "locked": "Chưa có nút xoá: iPhone chưa báo đã nhận đủ.",
+      "ask-stop": "iPhone vẫn quay tiếp. Bấm Stop trên iPhone thì dừng cả hai.",
+      "ask-delete": "iPhone đã nhận đủ dữ liệu của buổi này."
      },
-     "alt": "Màn hình Watch. Trước khi ghi: nút Start to, một dòng tay đeo, pin và iPhone. Khi ghi: đồng hồ và nút Mark; trang sau có tình trạng, pin và nút Stop. Đồng bộ: từng buổi với thanh tiến độ gửi; nút xoá chỉ có khi iPhone đã nhận đủ."
+     "alt": "Màn hình Watch, đều có một vòng quanh mép. Sẵn sàng: vòng trống và nút Start. Vỗ tay ba cái: ba chấm sáng dần. Đang chơi: mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark. Vừa Mark: quả bóng và số lần đánh dấu. Vuốt ngang: nút Stop và pin. Xong buổi: tổng số nhịp vung và thanh gửi. Đồng bộ: từng buổi đã gửi mấy phần; nút xoá chỉ có khi iPhone đã nhận đủ."
     },
     {
      "type": "table",
@@ -2675,7 +2692,7 @@
           ],
           [
            "P14",
-           "Tổng kết buổi: số cú từng loại, bản đồ vị trí",
+           "Tổng kết buổi: mọi cú trên mặt sân, tỷ lệ vào sân, số cú từng loại",
            "Mỗi con số bấm vào ra được các cú tạo nên nó"
           ],
           [
@@ -2685,7 +2702,7 @@
           ],
           [
            "P16",
-           "Bốn nút kết quả: Vào, Lưới, Ngoài, Không rõ",
+           "Bốn nút kết quả: Vào, Ngoài, Lưới, Không rõ",
            "Bấm xong tự sang cú kế tiếp"
           ],
           [
@@ -2709,40 +2726,87 @@
      "id": "viz-phone-app",
      "label": "Interactive · app preview, example data",
      "title": "Try the iPhone app",
-     "goal": "Xem lại một buổi: tìm cú, ghi kết quả, đọc câu trả lời.",
-     "caption": "Bấm **Ghi**, rồi chọn Vào, Lưới, Ngoài hoặc Không rõ; app tự sang cú kế. Kéo trên đường tốc độ để tua hình. Sau đó mở tab Trả lời, và bấm Nine sessions để xem khi đã đủ cú. **Để ý:** mới có một buổi thì app nói “Chưa đủ cú” kèm số còn thiếu, không đoán. Chỗ đứng lấy từ 45 giây đã đo; loại cú, kết quả và số của chín buổi là ví dụ.",
+     "goal": "Xem lại một buổi: tìm cú, chấm kết quả, đọc câu trả lời.",
+     "caption": "Bấm **Chấm**, rồi chọn Vào, Ngoài, Lưới hoặc Không rõ; app tự sang cú kế. Bấm vào ngày để mở mặt sân của buổi, chạm một cú rồi mở ra xem. Sau đó mở tab Trả lời, và bấm Nine sessions để xem khi đã đủ cú. **Để ý:** mới có một buổi thì app chỉ nói còn thiếu bao nhiêu cú, không đoán. Chỗ đứng lấy từ 45 giây đã đo, hình cú đánh là hình vẽ; loại cú, kết quả và số của chín buổi là ví dụ.",
      "texts": {
-      "home": "Buổi gần nhất ở trên cùng. Mỗi hình trên sân là một cú, đặt ở chỗ người chơi đứng.",
-      "summary": "Bấm vào một loại cú, hoặc một hình trên sân, để xem cú ấy.",
+      "home": "Buổi gần nhất ở trên cùng: mỗi vạch của vòng là một phút, đầu san hô là phần đã chấm là hỏng.",
+      "session": "Mỗi dấu là một cú, đặt ở chỗ người chơi đứng. Chạm một dấu để xem trước, chạm hình để mở.",
       "strokes": "Mỗi loại cú có hình riêng, không chỉ khác màu. Bấm vào một cú để xem.",
-      "stroke": "Bấm kết quả là sang cú kế. Tốc độ chạy hiện sau khi ghi, để con số không ảnh hưởng tới người ghi.",
+      "stroke": "Tốc độ chạy hiện sau khi chấm, để con số không ảnh hưởng tới người chấm.",
+      "walk": "Chỉ có hình, giờ và bốn nút: không số nào gợi ý trước kết quả. Bấm xong là sang cú kế.",
+      "done": "Chấm xong thì app nói còn thiếu bao nhiêu cú nữa mới tính.",
       "answer": "App cần 240 cú thuận tay dùng được, trong ít nhất bốn buổi. Chưa đủ thì chưa kết luận.",
       "found": "Số ví dụ. Đủ cú rồi, app vẫn chỉ nói hai điều đi cùng nhau, chưa nói cái nào gây ra.",
+      "practice": "Chưa có phiên thử nào. Phiên thử so hai cách đánh theo thứ tự bốc thăm.",
+      "practice-many": "Chưa có phiên thử nào. Tab Trả lời có một gợi ý để thử: đến sớm, bước nhỏ.",
+      "trial": "Phiên thử so cách cũ với cách mới. Mở từ gợi ý thì tên và hai cách đã điền sẵn.",
       "film": "Trong app, nút này mở camera: đặt máy, chạm các điểm trên vạch sân, rồi bấm Start.",
-      "trial": "Trong app, nút này tạo một phiên thử nghiệm: bốc thăm lượt nào đánh cách cũ, lượt nào đánh cách mới.",
-      "rule": "Vào: bóng nảy trong sân đơn, chạm vạch cũng tính",
-      "need": "Còn thiếu %n cú thuận tay dùng được, trong ít nhất 4 buổi.",
-      "early": "Mới để xem, chưa phải kết luận.",
-      "fatigue": "Cần 4 buổi cùng một bài đã ghi kết quả.",
-      "practice": "App chỉ gợi ý khi đã biết bạn hỏng nhiều trong tình huống nào.",
-      "together": "Hai điều này đi cùng nhau, chưa chắc cái nào gây ra.",
-      "advice": "Gợi ý để thử. App chưa biết cách này có giúp bạn không.",
-      "tired": "Khác biệt nhỏ thì chừng này cú chưa thấy được.",
-      "kinds": "Thuận tay | Trái tay | Vô-lê thuận | Vô-lê trái | Giao, đập | Chưa rõ",
-      "zones": "Gần lưới | Trong sân | Sát vạch cuối | Sau vạch hơn 1 m",
-      "facts": "Phút trong buổi | Sau vạch cuối | Trong sân | Chạy trước cú | Tốc độ chạy, hiện sau khi ghi",
-      "goal": "Cú dùng được",
-      "drill": "Thuận tay chéo sân",
+      "settings": "Trong app, nút này mở Cài đặt và Xuất cho máy tính.",
+      "drawn": "Trong app, nút này bốc thăm lượt nào đánh cách cũ, lượt nào đánh cách mới, rồi chờ bạn quay lượt đầu.",
       "day": "Thứ Hai, 12 tháng 1",
+      "short-day": "12/1",
+      "drill": "Thuận tay chéo sân",
       "past": "Thứ Bảy, 10 tháng 1 | Thứ Năm, 8 tháng 1 | Thứ Ba, 6 tháng 1 | Chủ Nhật, 4 tháng 1 | Thứ Sáu, 2 tháng 1 | Thứ Ba, 30 tháng 12 | Chủ Nhật, 28 tháng 12 | Thứ Sáu, 26 tháng 12",
+      "kinds": "Thuận tay | Trái tay | Vô-lê thuận tay | Vô-lê trái tay | Giao bóng, đập | Chưa rõ",
+      "kinds-short": "Thuận tay | Trái tay | Vô-lê thuận | Vô-lê trái | Giao, đập | Chưa rõ",
+      "zones": "Gần lưới | Trong sân | Sát vạch cuối | Sau vạch hơn 1 m",
+      "court-legend": "Trên sân, dấu × là cú hỏng, chấm trắng nhỏ là cú chưa rõ kết quả. Chạm vào một cú để xem.",
+      "standing": "Cần 30 cú có chỗ đứng thì app mới đếm theo từng ô.",
+      "swings": "Cần 30 cú cùng loại. Nhiều nhất: thuận tay, %a cú.",
+      "no-band": "Cần 30 cú %a trong buổi để biết thế nào là hay gặp. Buổi này có %b.",
+      "no-kind": "Chọn loại cú để so với các cú cùng loại.",
+      "wrist": "Watch đo cổ tay, không phải tốc độ bóng.",
+      "rule": "chạm vạch là vào",
+      "saved": "Kết quả lưu ngay khi bấm.",
+      "walk-first": "Cần thêm ít nhất %a cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào”.",
+      "walk-next": "Cần thêm ít nhất %a cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào” lần tiếp theo.",
+      "walk-unsure": "Bạn chấm “Không rõ” cho %a trên %b cú thuận tay, nên app chưa tính được “hỏng khi nào”. Phóng to hình và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú, đừng chỉ chọn cú dễ nhìn.",
+      "need": "Cần thêm %a cú",
+      "scope": "Đủ cả thì app tính lần đầu. Lúc ấy vẫn có thể chưa rõ.",
+      "unfinished": "%a cú nằm trong buổi chưa chấm đủ: app chỉ tính buổi đã chấm từ 80% số cú thuận tay dùng được.",
+      "unsure": "trên %a cú đã chấm là “Không rõ”",
+      "unsure-limit": "Nhiều nhất 10% thì app mới tính.",
+      "unsure-why": "Nhiều cú “Không rõ” quá thì kết quả dễ lệch. Phóng to và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú.",
+      "together": "%a cú, %b buổi. Đi cùng nhau, chưa chắc cái nào gây ra.",
+      "soon": "Chừng 1 phút, mỗi cú một chạm",
+      "advice": "Gợi ý tập 3 đến 4 tuần, rồi thử xem có đỡ hỏng",
+      "misses": "Cứ 100 cú thuận tay hỏng, đếm từ %a cú, %b buổi",
+      "few-misses": "%a cú thuận tay hỏng, %b buổi. Còn ít nên chưa tính tỷ lệ",
       "q-miss": "Tôi hỏng cú thuận tay khi nào?",
       "a-miss": "Nhiều hơn khi đang chạy",
-      "q-practice": "Tuần tới nên tập gì?",
-      "a-practice": "Đến sớm, bước nhỏ, giữ thăng bằng",
+      "a-practice": "Đến sớm, bước nhỏ",
       "q-tired": "Cuối buổi tôi có hỏng nhiều hơn không?",
-      "a-tired": "Chưa thấy khác biệt"
+      "a-tired": "Chưa thấy khác biệt",
+      "s-tired": "%a cú, 8 buổi bài “Thuận tay chéo sân”. Chỉ đúng khi cả buổi tập một bài.",
+      "a-first-tired": "Chưa đủ buổi",
+      "s-first-tired": "Cần 4 buổi cùng một bài đã chấm. Bài “Thuận tay chéo sân” có %a.",
+      "q-last": "Buổi gần nhất có khác thường không?",
+      "a-last": "Chưa so được",
+      "s-last": "Buổi 12/1 chưa đủ 30 cú cùng loại đã chấm hoặc đo được.",
+      "q-place": "Khi hỏng tôi đứng ở đâu?",
+      "a-first-place": "Chưa đủ cú",
+      "s-first-place": "Cần 10 cú vào và 10 cú hỏng thấy được chỗ đứng.",
+      "q-practice": "Tôi nên tập gì?",
+      "a-first-practice": "Chưa gợi ý được",
+      "s-first-practice": "App chỉ gợi ý khi đã biết bạn hỏng nhiều trong tình huống nào.",
+      "q-method": "Câu trả lời trên từ đâu ra?",
+      "a-method": "Tính lại khi có 960 cú",
+      "s-method": "Đang có %a cú thuận tay dùng được.",
+      "a-first-method": "Tính lại khi có 240 cú",
+      "s-first-method": "Đang có %a cú thuận tay dùng được.",
+      "q-trial": "Đổi cách đánh có đỡ hỏng không?",
+      "no-trial": "Chưa có phiên nào",
+      "step-one": "Đổi đúng một điều | Ví dụ: đánh bóng cao và sâu hơn",
+      "step-draw": "App bốc thăm từng lượt | Lượt cách cũ, lượt cách mới xen nhau, để may rủi chia đều",
+      "step-count": "Đếm bóng vào sân | Đủ 26 lượt thì app cho biết hai cách khác nhau không",
+      "old-way": "Đánh như thường lệ",
+      "new-way": "Đến sớm, bước nhỏ chỉnh chỗ đứng, giữ thăng bằng khi đánh",
+      "example": "đánh chéo sân khi bị ép | đánh như thường lệ | đánh bóng cao và sâu hơn",
+      "one-change": "Chỉ đổi một thứ, và đánh hai cách với cùng một lực: app chỉ đếm bóng vào sân.",
+      "learn-first": "Tập 3 đến 4 tuần cho quen rồi mới thử. Kỹ thuật mới thường làm bạn đánh kém đi lúc đầu, thử ngay thì dễ bị chấm oan.",
+      "draw-once": "Thứ tự bốc một lần, không đổi. Kết quả chỉ hiện khi xong mọi lượt."
      },
-     "alt": "Các màn hình iPhone. Buổi chơi: buổi gần nhất với số cú, mặt sân và thanh loại cú. Một buổi: tổng kết và danh sách cú có bộ lọc. Một cú: hình, đường tốc độ xoay, bốn nút kết quả. Trả lời: khi mới có một buổi thì ghi chưa đủ cú và số còn thiếu; khi có chín buổi ví dụ thì so tỷ lệ hỏng lúc chạy 38% với lúc đứng 18%."
+     "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: vòng của buổi gần nhất, 24 cú trong 6 phút, và việc cần làm. Một buổi: mặt sân với mọi cú, lọc theo loại và vào hay hỏng, số cú từng loại. Một cú: hình, ba số đo, nút sửa kết quả, dải các cú bên cạnh. Chấm: hình và bốn nút Vào, Ngoài, Lưới, Không rõ. Trả lời: khi mới có một buổi thì ghi số cú còn thiếu; khi có chín buổi ví dụ thì so tỷ lệ hỏng lúc đang chạy 38% với lúc đã đứng lại 18%. Tập: cách làm một phiên thử."
     },
     {
      "type": "h3",

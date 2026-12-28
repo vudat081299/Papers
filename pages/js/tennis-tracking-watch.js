@@ -1,71 +1,135 @@
 /* pages/js/tennis-tracking-watch.js — viz-watch-app: bản bấm thử của app Watch. Vẽ theo tennis-tracking/app/Watch/Views.
-   Hai trang trước khi ghi (Start, Đồng bộ), hai trang khi ghi (Mark, tình trạng và Stop); ghi xong thì tới Đồng bộ, chạm một buổi để xem và xoá. */
+   Trước khi ghi: Start, buổi vừa xong, danh sách buổi. Khi ghi: vỗ tay, đang chơi, vừa Mark; vuốt ngang sang trang Stop. Số nhịp vung là ví dụ. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
-  var V = Kit.viz, h = Kit.h, fig = document.getElementById('viz-watch-app'), D = window.TENNIS.device;
+  var V = Kit.viz, h = Kit.h, T = window.TENNIS, D = T.device, btn = D.btn, fig = document.getElementById('viz-watch-app');
   if (!fig) return;
   V.ui(fig, { head: V.ui.btns([{ label: 'Next page', act: 'page' }]) });
   var stage = fig.querySelector('[data-stage]'), swap = fig.querySelector('[data-act=page]');
-  var dev = h('div', { class: 'tt-w tt-dark', role: 'group', 'aria-label': 'Apple Watch' }), note = h('p', { class: 'tt-note', 'aria-live': 'polite' });
+  var dev = h('div', { class: 'tt-w tt-dark', role: 'group', 'aria-label': 'Apple Watch', tabindex: '-1' }), note = h('p', { class: 'tt-note', 'aria-live': 'polite' });
   stage.append(h('div', { class: 'tt tt-watch', 'data-k-device': '' }, h('div', { class: 'tt-watch__case' }, dev)), note);
+  function say(key) { return V.ui.text(fig, key).textContent; }
+
+  var FAST = 60, CLAPS = [1.1, 1.7, 3.2, 3.9], MARKED = 1.6;      // đồng hồ chạy nhanh 60 lần; giây của ba cái vỗ, rồi lúc sang màn đang chơi; màn vừa Mark giữ 1.6 giây
   /* chunks: mỗi phút một phần, cộng một phần ghi danh sách */
-  var OLD = { id: 'old', when: '26/12, 08:10', secs: 2520, chunks: 43, sent: 43 }, st = { screen: 'ready', t: 0, marks: 0, open: null }, runs = [OLD], live = {};
-  function time(s) { s = Math.floor(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  function spoken(s) { var m = Math.max(1, Math.round(s / 60)); return m < 60 ? m + ' phút' : Math.floor(m / 60) + ' giờ ' + m % 60 + ' phút'; }
-  function btn(cls, label, fn, key, more) { return h('button', Object.assign({ type: 'button', class: cls, 'data-key': key, onclick: fn }, more), label); }
-  function got(r) { return h('span', { class: 'tt-w__got' }, [D.icon('check', 15, 2.6), 'iPhone đã nhận đủ']); }
+  var OLD = { id: 'old', when: '26/12, 08:10', secs: 2520, chunks: 43, sent: 43 }, runs = [OLD], over = null, st = { screen: 'ready', t: 0, wait: 0, marks: [], open: null }, live = {};
+
+  /* ---------- Nhịp vung ví dụ ---------- */
+  var seed = T.rng(7), minutes = [];
+  function perMinute(i) { while (minutes.length <= i) { var k = minutes.length; minutes.push(k % 14 > 11 ? 1 : Math.round(3 + 3 * Math.sin(k / 5) + 4 * seed())); } return minutes[i]; }
+  function swings(t) { var m = Math.floor(t / 60), n = Math.floor(perMinute(m) * (t % 60) / 60); for (var i = 0; i < m; i++) n += perMinute(i); return n; }
+  /* Quá một giờ thì hai phút chung một vạch, như app. */
+  function ring(o) {
+    var last = Math.floor(st.t / 60), per = Math.ceil((last + 1) / 60), ticks = [];
+    for (var i = 0; i <= last; i++) { var k = Math.floor(i / per); ticks[k] = ticks[k] || { n: 0, miss: 0 }; ticks[k].n += i < last ? perMinute(i) : swings(st.t) - swings(last * 60); }
+    return D.ring(Object.assign({ ticks: ticks, reach: 0.1, marks: st.marks.map(function (t) { return Math.floor(t / 60 / per); }) }, o));
+  }
+  function empty() { return D.ring({ ticks: [], reach: 0.02 }); }
 
   var loop = V.loop(function (dt) {
-    if (st.screen === 'recording' || st.screen === 'status' || st.screen === 'stop') { st.t += dt * 60; if (live.clock) live.clock.textContent = time(st.t); return; }
+    if (st.screen === 'claps') { st.wait += dt; var felt = CLAPS.filter(function (c) { return st.wait >= c; }).length; if (felt === 4) play(); else if (felt !== live.felt) show('claps'); return; }
+    if (st.screen === 'playing' || st.screen === 'marked' || st.screen === 'stop') { record(dt); return; }
     var r = runs[0]; if (!r || r.sent >= r.chunks) return false;
     r.sent = Math.min(r.chunks, r.sent + dt * Math.max(1.4, r.chunks / 5));
-    if (r.sent >= r.chunks && (st.screen === 'sync' || st.screen === 'session')) return show(st.screen);      // vẽ lại: dấu đã nhận, nút xoá mở
-    if (live.bar) { live.bar.style.width = r.sent / r.chunks * 100 + '%'; live.count.textContent = Math.floor(r.sent) + '/' + r.chunks; }
-    if (live.sent) live.sent.textContent = 'Đã gửi ' + Math.floor(r.sent) + '/' + r.chunks + ' phần';
+    if (r.sent >= r.chunks && st.screen !== 'ready') return show(st.screen);      // vẽ lại: dấu đã nhận, nút xoá mở
+    if (live.sending) live.sending(r);
   }, dev);
-
-  function top(rec) { return h('div', { class: 'tt-w__top' }, [rec ? h('span', { class: 'tt-w__rec' }, 'Đang ghi') : h('span'), h('span', { class: 'tt-num' }, '10:09')]); }
-  function dots(i) { return h('span', { class: 'tt-w__dots', 'aria-hidden': 'true' }, [h('i', { class: i ? '' : 'is-on' }), h('i', { class: i ? 'is-on' : '' })]); }
-  function start() { Object.assign(st, { t: 0, marks: 0 }); show('recording'); loop.start(); }
-  function stop() {
-    runs = [{ id: 'new', when: '27/12, 10:09', secs: st.t, chunks: Math.max(1, Math.ceil(st.t / 60)) + 1, sent: 0 }].concat(runs.filter(function (x) { return x === OLD; }));
-    show('sync'); loop.start();
+  function record(dt) {
+    var before = Math.floor(st.t / 60);
+    st.t += dt * FAST;
+    if (st.screen === 'marked' && (st.wait -= dt) <= 0) { show('playing'); return; }
+    if (st.screen !== 'playing') return;
+    live.clock.textContent = D.clock(st.t); live.count.textContent = swings(st.t) + ' nhịp vung';
+    if (Math.floor(st.t / 60) !== before) { var next = ring({ live: true }); live.ring.replaceWith(next); live.ring = next; }
   }
+
+  /* ---------- Việc ---------- */
+  function start() { Object.assign(st, { t: 0, wait: 0, marks: [] }); show('claps'); loop.start(); }
+  function play() { show('playing'); loop.start(); }
+  function mark() { st.marks.push(st.t); st.wait = MARKED; show('marked'); }
+  function stop() {
+    var n = Math.max(1, Math.ceil(st.t / 60)) + 1;
+    over = { id: 'new', when: '27/12, 10:09', secs: st.t, chunks: n, sent: 0, swings: swings(st.t), ring: ring({}) };
+    runs = [over].concat(runs.filter(function (r) { return r === OLD; }));
+    show('over'); loop.start();
+  }
+  function remove() { var gone = st.open; runs = runs.filter(function (r) { return r !== gone; }); if (gone === over) over = null; show('sync'); }
+
+  /* ---------- Màn hình ---------- */
+  function top(sign) { return h('div', { class: 'tt-w__top' }, [sign || h('span'), h('span', { class: 'tt-num' }, '10:09')]); }
+  function rec() { return h('i', { class: 'tt-w__rec', role: 'img', 'aria-label': 'Đang ghi' }); }
+  function phone(label) { return h('span', { class: 'tt-w__phone', role: 'img', 'aria-label': label }, D.icon('phone', 21, 1.9)); }
+  function dial(mood, picture, kids) { dev.setAttribute('data-mood', mood); live.ring = picture; return h('div', { class: 'tt-w__dial' }, [picture, h('div', { class: 'tt-w__lines tt-num' }, kids)]); }
+  function dots(on, n, cls) { return h('span', { class: 'tt-w__dots ' + (cls || ''), 'aria-hidden': 'true' }, V.range(n).map(function (i) { return h('i', { class: i === on ? 'is-on' : '' }); })); }
+  function pages(name) { var all = over ? ['ready', 'over', 'sync'] : ['ready', 'sync']; return dots(all.indexOf(name), all.length, 'tt-w__dots--side'); }
+  function page(title, kids) { dev.setAttribute('data-mood', 'list'); return h('div', { class: 'tt-w__page', role: 'region', 'aria-label': title, tabindex: '0', 'data-home': '' }, [h('p', { class: 'tt-w__title' }, title)].concat(kids)); }
+  function ask(title, text, yes, act, no, back) { return h('div', { class: 'tt-w__ask', role: 'dialog', 'aria-label': title }, [h('b', null, title), h('p', null, text), btn('is-stop', yes, act, 'main'), btn('', no, back, 'keep')]); }
+  function share(r) { return Math.floor(r.sent / r.chunks * 100); }
+  function got(r) { return r.sent >= r.chunks; }
   var SCREEN = {
-    ready: function () { dev.append(top(), btn('tt-w__big', 'Start', start, 'main'), h('div', { class: 'tt-w__line' }, ['Tay phải · Pin 82%', D.icon('phone', 15)]), dots(0)); },
-    recording: function () {
-      var n = h('small', { class: 'tt-num' }, st.marks ? String(st.marks) : '');
-      live.clock = h('div', { class: 'tt-w__time tt-num' }, time(st.t));
-      dev.append(top(true), live.clock, btn('tt-w__big', ['Mark', n], function () { n.textContent = String(++st.marks); }, 'main', { 'aria-label': 'Mark' }), dots(0));
+    ready: function () { return [dial('ready', empty(), btn('tt-w__round', 'Start', start, 'main')), top(phone('iPhone đã nối')), pages('ready')]; },
+    claps: function () {
+      live.felt = CLAPS.filter(function (c) { return st.wait >= c; }).length;
+      return [dial('ready', empty(), [h('span', null, 'Đứng gần iPhone'), h('div', { class: 'tt-w__claps', role: 'img', 'aria-label': 'Watch cảm thấy ' + live.felt + ' trên 3 cái vỗ' }, V.range(3).map(function (i) { return h('i', { class: i < live.felt ? 'is-on' : '' }); })),
+        h('b', { class: 'tt-w__say' }, 'Vỗ tay ba cái'), h('span', { class: 'tt-w__tiny' }, 'hai cái liền, đợi, cái nữa'), btn('tt-w__text', 'Bỏ qua', play, 'main')]), top(rec())];
     },
-    status: function () {
-      dev.append(top(), h('div', { class: 'tt-w__page' }, [h('div', { class: 'tt-w__ok' }, [D.icon('check', 19, 2.8), 'Đang ghi tốt']), h('div', { class: 'tt-w__facts' }, [h('p', null, 'Pin 82%'), h('p', null, 'iPhone đang quay')]), btn('tt-w__big tt-w__big--stop', 'Stop', function () { show('stop'); }, 'main')]), dots(1));
+    playing: function () {
+      live.clock = h('b', { class: 'tt-w__big' }, D.clock(st.t)); live.count = h('span', null, swings(st.t) + ' nhịp vung');
+      return [dial('play', ring({ live: true }), [live.clock, live.count, btn('tt-w__pill', 'Mark', null, 'main', { 'aria-description': 'Đã đánh dấu ' + st.marks.length + ' lần' })]), top(rec()), dots(0, 2)];
     },
-    stop: function () { SCREEN.status(); var under = dev.querySelector('.tt-w__page'); under.inert = true; under.querySelector('button').removeAttribute('data-key'); dev.append(h('div', { class: 'tt-w__ask' }, ['Dừng ghi?', btn('', 'Stop', stop, 'main'), btn('', 'Ghi tiếp', function () { show('status'); }, 'keep')])); },
+    marked: function () {
+      var ball = V.el('svg', { viewBox: '0 0 160 160', class: 'tt-w__ball', 'aria-hidden': 'true' });
+      [1, 2, 3].forEach(function (i) { V.el('circle', { cx: 80, cy: 80, r: 34 + i * 11.5, fill: 'none', stroke: 'var(--tt-ball)', 'stroke-width': 2, 'stroke-opacity': 0.66 - 0.16 * i }, ball); });
+      D.ball(ball, 80, 80, 34);
+      return [dial('mark', ring({ live: true, newMark: true }), [ball, h('b', null, 'Đã đánh dấu ' + st.marks.length)]), top()];
+    },
+    stop: function (asks) {
+      if (asks) return [ask('Dừng ghi?', say('ask-stop'), 'Stop', stop, 'Ghi tiếp', function () { show('stop'); })];
+      return [dial('stop', ring({}), [h('b', { class: 'tt-w__hint' }, 'Vỗ tay ba cái'), btn('tt-w__round tt-w__round--stop', 'Stop', function () { show('stop', true); }, 'main'), h('span', null, 'Pin 82%')]), top(phone('iPhone đang quay')), dots(1, 2)];
+    },
+    over: function () {
+      var bar = D.bar(share(over) / 100), news = h('b', { class: 'tt-w__news' }, got(over) ? 'iPhone đã nhận đủ' : 'Đang gửi ' + share(over) + '%');
+      live.sending = function (r) { bar.firstChild.style.setProperty('--w', share(r) + '%'); news.textContent = 'Đang gửi ' + share(r) + '%'; };
+      return [dial('over', over.ring, [h('b', { class: 'tt-w__big' }, D.count(over.swings)), h('span', null, 'nhịp vung · ' + D.spoken(over.secs)), btn('tt-w__text', [!got(over) && bar, news], function () { show('sync'); }, 'main', { 'aria-description': 'Xem các buổi trên Watch' })]), top(), pages('over')];
+    },
     sync: function () {
-      dev.append(top(), h('div', { class: 'tt-w__page' }, [h('p', { class: 'tt-w__title' }, 'Đồng bộ'), !runs.length && h('p', { class: 'tt-w__facts' }, 'Chưa có buổi nào trên Watch.')].concat(runs.map(function (r) {
-        var state = got(r);
-        if (r.sent < r.chunks) state = h('span', null, [h('span', { class: 'tt-w__bar' }, live.bar = h('i', { style: 'width: ' + r.sent / r.chunks * 100 + '%' })), live.count = h('span', { class: 'tt-num' }, Math.floor(r.sent) + '/' + r.chunks)]);
-        return btn('tt-w__card', [h('span', null, [h('b', null, r.when), spoken(r.secs)]), state], function () { st.open = r; show('session'); }, r.id);
-      }))), dots(1));
+      return [page('Đồng bộ', [!runs.length && h('p', null, 'Chưa có buổi nào trên Watch.')].concat(runs.map(function (r) {
+        var bar = D.bar(r.sent / r.chunks), n = h('span', { class: 'tt-num' }, Math.floor(r.sent) + '/' + r.chunks);
+        if (!got(r)) live.sending = function () { bar.firstChild.style.setProperty('--w', r.sent / r.chunks * 100 + '%'); n.textContent = Math.floor(r.sent) + '/' + r.chunks; };
+        return btn('tt-w__card', [h('span', null, [h('b', null, r.when), D.spoken(r.secs)]), got(r) ? h('span', { class: 'tt-w__got' }, [D.icon('check', 14, 2.8), 'iPhone đã nhận đủ']) : h('span', null, [bar, n])], function () { st.open = r; show('session'); }, r.id);
+      }))), top(), pages('sync')];
     },
-    session: function () {
-      var r = st.open, all = r.sent >= r.chunks;
-      dev.append(top(), h('div', { class: 'tt-w__page' }, [h('p', { class: 'tt-w__title' }, 'Buổi'),
-        h('div', { class: 'tt-w__card' }, [h('span', null, 'Gửi sang iPhone'), live.sent = h('b', { class: 'tt-num' }, all ? 'iPhone đã nhận đủ' : 'Đã gửi ' + Math.floor(r.sent) + '/' + r.chunks + ' phần')]),
-        h('div', { class: 'tt-w__card' }, [h('span', null, 'Đã ghi'), h('b', { class: 'tt-num' }, spoken(r.secs))]),
-        all && btn('tt-w__card tt-w__card--del', 'Xoá khỏi Watch', function () { runs = runs.filter(function (x) { return x !== r; }); show(runs.length ? 'sync' : 'ready'); }, 'main')]));
+    session: function (asks) {
+      var r = st.open, sent = h('b', { class: 'tt-num' }, got(r) ? 'iPhone đã nhận đủ' : 'Đã gửi ' + Math.floor(r.sent) + '/' + r.chunks + ' phần');
+      if (asks) return [ask('Xoá buổi này khỏi Watch?', say('ask-delete'), 'Xoá', remove, 'Giữ lại', function () { show('session'); })];
+      if (!got(r)) live.sending = function () { sent.textContent = 'Đã gửi ' + Math.floor(r.sent) + '/' + r.chunks + ' phần'; };
+      function row(name, value) { return h('div', { class: 'tt-w__card' }, [h('span', null, name), value]); }
+      return [page('Buổi', [row('Bắt đầu lúc', h('b', null, r.when)), row('Gửi sang iPhone', sent), row('Đã ghi', h('b', null, D.spoken(r.secs))), got(r) && btn('tt-w__card tt-w__card--del', 'Xoá khỏi Watch', function () { show('session', true); }, 'main')]), top()];
     }
   };
-  var NEXT = { ready: 'sync', sync: 'ready', recording: 'status', status: 'recording', stop: 'recording', session: 'sync' };
-  function say(s) { return s === 'stop' ? 'status' : s === 'sync' ? runs[0] && runs[0].sent < runs[0].chunks ? 'sync' : 'acked' : s === 'session' ? st.open.sent < st.open.chunks ? 'locked' : 'acked' : s; }
-  function show(s) {
+
+  /* ---------- Đi giữa các màn ---------- */
+  function next() { return { ready: over ? 'over' : 'sync', over: 'sync', sync: 'ready', session: 'sync', claps: 'stop', playing: 'stop', marked: 'stop', stop: 'playing' }[st.screen]; }
+  function about(s) { return s === 'sync' || s === 'session' ? got((s === 'sync' ? runs[0] : st.open) || OLD) ? 'acked' : s === 'sync' ? 'sync' : 'locked' : s; }
+  function show(s, asks) {
     st.screen = s; live = {};
-    D.keepFocus(dev, function () { dev.textContent = ''; SCREEN[s](); });
+    D.keepFocus(dev, function () { dev.replaceChildren.apply(dev, SCREEN[s](asks).filter(Boolean)); });
     swap.textContent = s === 'session' ? 'Back' : 'Next page';
-    var k = say(s); if (note.getAttribute('data-now') !== k) { note.setAttribute('data-now', k); note.replaceChildren(V.ui.text(fig, k)); }
+    var k = about(s); if (note.getAttribute('data-now') !== k) { note.setAttribute('data-now', k); note.replaceChildren(V.ui.text(fig, k)); }
   }
-  swap.addEventListener('click', function () { show(NEXT[st.screen]); });
+  swap.addEventListener('click', function () { show(next()); });
+
+  /* Khi ghi: vuốt ngang để đổi trang; chạm bất cứ đâu trên màn đang chơi, hoặc bấm nút, là Mark. */
+  var from = null, swiped = false;
+  dev.addEventListener('pointerdown', function (e) { from = [e.clientX, e.clientY]; });
+  window.addEventListener('pointerup', function (e) {
+    if (!from) return;
+    var dx = e.clientX - from[0], dy = e.clientY - from[1], left = dx < 0; from = null;
+    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) || (st.screen !== 'playing' || !left) && (st.screen !== 'stop' || left)) return;
+    swiped = true; setTimeout(function () { swiped = false; }, 60); show(next());
+  });
+  dev.addEventListener('click', function (e) { if (swiped) { e.stopPropagation(); return; } if (st.screen === 'playing' || st.screen === 'marked') mark(); }, true);
+
   show('ready');
-  V.hold(note, ['ready', 'recording', 'status', 'sync', 'acked', 'locked'].map(function (k) { return V.ui.text(fig, k).textContent; }));
+  V.hold(note, ['ready', 'claps', 'playing', 'marked', 'stop', 'over', 'sync', 'acked', 'locked'].map(function (k) { return V.ui.text(fig, k).textContent; }));
 });

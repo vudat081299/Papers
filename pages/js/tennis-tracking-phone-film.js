@@ -1,0 +1,110 @@
+/* pages/js/tennis-tracking-phone-film.js — cảnh vẽ thay cho video của viz-phone-app: P.still (một hình), P.clip (hình chạy, nút điều khiển, đường tốc độ).
+   Sân nhìn qua đúng góc máy của bản thử, người chạy đúng đoạn đã đo; hình dạng đường tốc độ từ TENNIS_MEASURED.strokes. */
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  'use strict';
+  var V = Kit.viz, h = Kit.h, T = window.TENNIS, M = window.TENNIS_MEASURED, D = T.device, P = T.phone, R = M.court.rows, CAM = T.CAMERA, L = T.L, W = T.W, END = 0.72;
+  if (!P) return;
+  var CURVE = { forehand: 'Forehand', backhand: 'Backhand', fvolley: 'Forehand volley', bvolley: 'Backhand volley', overhead: 'Serve', unknown: 'Backhand volley' };
+  function speeds(s) { return M.strokes.cls[CURVE[s.kind]].med; }
+
+  /* ---------- Sân ---------- */
+  function px(x, y) { return T.apply(CAM, [x, y]); }
+  function depth(x, y) { return CAM[2][0] * x + CAM[2][1] * y + CAM[2][2]; }
+  function up(x, y, z) { var p = px(x, y); return [p[0], p[1] - 1800 * z / depth(x, y)]; }
+  function points(a) { return a.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+  function poly(svg, a, color, opacity) { V.el('polygon', { points: points(a), fill: 'var(--tt-' + color + ')', 'fill-opacity': opacity }, svg); }
+  function court(svg) {
+    var a = px(-6.4, 0), b = px(-6.4, W), slope = (b[1] - a[1]) / (b[0] - a[0]), N = L / 2;      // chân rào sau nửa sân xa
+    function fence(x) { return a[1] + (x - a[0]) * slope; }
+    V.el('rect', { x: -60, y: -400, width: 2040, height: 1900, fill: 'var(--tt-film-ground)' }, svg);
+    poly(svg, [[-60, fence(-60)], [1980, fence(1980)], [1980, -400], [-60, -400]], 'film-fence');
+    V.range(15).forEach(function (i) { V.el('ellipse', { cx: i * 142 - 30, cy: 10 + i * 37 % 40, rx: 120, ry: 74 + i * 29 % 34, fill: 'var(--tt-film-' + (i % 3 ? 'tree' : 'leaf') + ')' }, svg); });
+    poly(svg, [px(0, 0), px(0, W), px(L, W), px(L, 0)], 'film-court');
+    T.LINES.forEach(function (l) {
+      var far = px(l[0][0], l[0][1]), near = px(l[1][0], l[1][1]), wa = 45 / depth(l[0][0], l[0][1]) + 1, wb = 45 / depth(l[1][0], l[1][1]) + 1, d = Math.hypot(near[0] - far[0], near[1] - far[1]), nx = -(near[1] - far[1]) / d, ny = (near[0] - far[0]) / d;
+      poly(svg, [[far[0] + nx * wa, far[1] + ny * wa], [near[0] + nx * wb, near[1] + ny * wb], [near[0] - nx * wb, near[1] - ny * wb], [far[0] - nx * wa, far[1] - ny * wa]], 'white', 0.92);
+    });
+    poly(svg, [px(N, -0.9), px(N, W + 0.9), up(N, W + 0.9, 1), up(N, -0.9, 1)], 'black', 0.42);
+    poly(svg, [up(N, -0.9, 0.94), up(N, W + 0.9, 0.94), up(N, W + 0.9, 1.05), up(N, -0.9, 1.05)], 'white');
+  }
+
+  /* ---------- Người chơi ---------- */
+  /* Vung tới đâu (0…1): diện tích dưới đường tốc độ xoay tới lúc t. */
+  function swing(s, t) { var v = speeds(s), i, a = 0, all = 0; for (i = 12; i < 36; i++) { all += v[i]; if (M.strokes.t[i] <= t) a += v[i]; } return V.ease.inOut(a / all); }
+  function player(g, s, t) {
+    var k = s.row + t / 0.2, a = R[Math.floor(k)], b = R[Math.ceil(k)], f = k - Math.floor(k), p = a.length > 2 && b.length > 2 ? [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f] : [s.x, s.y], foot = px(p[0], p[1]);
+    V.clear(g);
+    figure(g, foot[0], foot[1], 1800 * 1.78 / depth(p[0], p[1]), swing(s, t), Math.sin(k * 1.8) * 0.09, s.kind);
+  }
+  function figure(g, x, y, H, w, stride, kind) {
+    var side = kind === 'backhand' || kind === 'bvolley' ? -1 : 1, high = kind === 'overhead', lift = high ? 1 : 0.55, angle = high ? 2.7 - w * 3.1 : side > 0 ? 0.35 + w * 2.5 : 2.8 - w * 2.5, dx = Math.cos(angle), dy = Math.sin(angle) * lift;
+    function at(a, b) { return [x + H * a, y - H * b]; }
+    var hip = at(0, 0.5), neck = at(-0.03, 0.82), arm = [neck[0] + side * H * 0.05, neck[1] + H * 0.05], hand = [arm[0] + dx * H * 0.3, arm[1] + H * 0.14 - dy * H * 0.3], tip = [hand[0] + dx * H * 0.2, hand[1] - dy * H * 0.2 - H * 0.05], head = [tip[0] + dx * H * 0.08, tip[1] - dy * H * 0.08 - H * 0.01];
+    function limb(a, width, color) { V.el('polyline', { points: points(a), fill: 'none', stroke: 'var(--tt-' + color + ')', 'stroke-width': H * width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g); }
+    function dot(p, r, color) { V.el('circle', { cx: p[0], cy: p[1], r: H * r, fill: 'var(--tt-' + color + ')' }, g); }
+    V.el('ellipse', { cx: x + H * 0.12, cy: y + H * 0.005, rx: H * 0.34, ry: H * 0.045, fill: 'var(--tt-black)', 'fill-opacity': 0.3 }, g);
+    [-1, 1].forEach(function (d) {
+      limb([hip, at(d * (0.1 + stride), 0.27), at(d * (0.145 + stride * 1.5), 0.05)], 0.105, 'white');
+      limb([at(d * (0.145 + stride * 1.5), 0.015), at(d * (0.145 + stride * 1.5) + 0.05, 0.01)], 0.045, 'film-shoe');
+    });
+    limb([neck, [neck[0] - side * H * 0.14, neck[1] + H * 0.17], [neck[0] - side * H * 0.06, neck[1] + H * 0.27]], 0.05, 'film-skin');
+    limb([[neck[0], neck[1] + H * 0.06], at(0, 0.53)], 0.17, 'film-shirt');
+    limb([arm, [(arm[0] + hand[0]) / 2, (arm[1] + hand[1]) / 2 + H * 0.05], hand], 0.05, 'film-skin');
+    limb([hand, tip], 0.02, 'case');
+    V.el('ellipse', { cx: head[0], cy: head[1], rx: H * 0.1, ry: H * 0.072, fill: 'var(--tt-white)', 'fill-opacity': 0.22, stroke: 'var(--tt-case)', 'stroke-width': H * 0.018, transform: 'rotate(' + (-Math.atan2(dy, dx) * 57.3).toFixed(1) + ' ' + head[0].toFixed(1) + ' ' + head[1].toFixed(1) + ')' }, g);
+    dot([neck[0] - H * 0.055, neck[1] - H * 0.15], 0.042, 'film-hair'); dot([neck[0] - H * 0.008, neck[1] - H * 0.105], 0.068, 'film-hair'); dot([neck[0] + H * 0.014, neck[1] - H * 0.08], 0.056, 'film-skin');
+  }
+
+  /* ---------- Khung hình ---------- */
+  /* Vùng quanh người, tỷ lệ ngang trên dọc là ratio, cao bằng size lần người. */
+  function near(s, ratio, size) {
+    var c = px(s.x, s.y), H = 1800 * 1.78 / depth(s.x, s.y), tall = H * size, wide = tall * ratio;
+    return [c[0] - wide * 0.5 + H * 0.12, c[1] - tall * 0.66, wide, tall].map(Math.round).join(' ');
+  }
+  function scene(box, s, view, label) {
+    var svg = V.svg(box, { w: 1920, h: 1080, label: label || 'Player' });
+    svg.setAttribute('viewBox', view); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    if (!label) { svg.removeAttribute('role'); svg.removeAttribute('aria-label'); svg.setAttribute('aria-hidden', 'true'); }
+    court(svg);
+    return svg;
+  }
+  P.still = function (s) { var box = h('span', { class: 'tt-still' }), svg = scene(box, s, near(s, 1.65, 2.3)); player(V.el('g', null, svg), s, 0); return box; };
+
+  /** Hình chạy của một cú. o.tall: khung cao, mở ra đã phóng gần. → {picture, controls, curve()}; curve() dựng đường tốc độ, cũng là thanh tua. */
+  P.clip = function (s, o) {
+    var on = !V.reduced, slow = false, close = !!o.tall, t = -END, pins = [];
+    var box = h('div', { class: 'tt-film' }), svg = scene(box, s, '0 0 1920 1080', 'Player on court, seen from the phone'), g = V.el('g', null, svg);
+    function put() { player(g, s, t); pins.forEach(function (f) { f(t); }); }
+    function hold(v) { t = v; on = false; face(); put(); }
+    function key(name, icon, fn, more) { return D.btn('tt-key', icon, fn, name, more); }
+    var play = key('play', '', function () { on = !on; face(); if (on) P.loop.start(); }), zoom = key('zoom', '', function () { close = !close; frame(); });
+    play.classList.add('tt-key--main');
+    function face() { play.replaceChildren(D.icon(on ? 'pause' : 'play', 22, 2.6)); play.setAttribute('aria-label', on ? 'Tạm dừng' : 'Phát'); }
+    function frame() {
+      svg.setAttribute('viewBox', close ? near(s, o.tall ? 0.9 : 1.78, o.tall ? 2.35 : 2) : '0 0 1920 1080');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid ' + (close ? 'slice' : 'meet'));
+      zoom.replaceChildren(D.icon(close ? 'wider' : 'closer', 19)); zoom.setAttribute('aria-label', close ? 'Xem cả hình' : 'Phóng to');
+    }
+    var controls = h('div', { class: 'tt-keys' }, [
+      key('slow', '¼×', function (e) { slow = !slow; e.currentTarget.setAttribute('aria-pressed', String(slow)); }, { 'aria-label': 'Xem chậm bốn lần', 'aria-pressed': 'false' }),
+      h('span', null, [key('stepback', D.icon('stepback', 19), function () { hold(Math.max(-END, t - 1 / 60)); }, { 'aria-label': 'Lùi một khung hình' }), play, key('step', D.icon('step', 19), function () { hold(Math.min(END, t + 1 / 60)); }, { 'aria-label': 'Tiến một khung hình' })]), zoom]);
+    P.play = function (dt) { if (!on) return false; t += dt * (slow ? 0.25 : 1); if (t > END) t = -END; put(); };
+    face(); frame(); put(); if (on) P.loop.start();
+    return { picture: box, controls: controls, curve: function () { return curve(s, t, hold, pins); } };
+  };
+
+  function curve(s, now, hold, pins) {
+    var w = 320, H = 96, v = speeds(s), at = M.strokes.t, top = Math.max.apply(null, v), k = v.indexOf(top), x = V.linear([-END, END], [0, w]), y = V.linear([0, 1], [H, 22]), box = h('div', { class: 'tt-curve' });
+    var svg = V.svg(box, { w: w, h: H, label: 'Wrist rotation during this stroke, peak ' + D.count(s.dps) + ' degrees per second' }), pts = v.map(function (q, i) { return [at[i], q / top]; });
+    V.el('path', { d: V.path(pts, x, y) + 'L' + w + ',' + H + 'L0,' + H + 'Z', fill: 'var(--tt-jade)', 'fill-opacity': 0.2 }, svg);
+    V.el('path', { d: V.path(pts, x, y), fill: 'none', stroke: 'var(--tt-jade)', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
+    var m = D.mark(s.kind, 12); m.setAttribute('x', x(at[k]) - 6); m.setAttribute('y', 5); svg.appendChild(m);
+    V.text(svg, x(at[k]) + 11, 16, D.count(s.dps) + ' °/s', { 'font-size': 12.5, 'font-weight': 650 });
+    var pin = V.el('g', null, svg), tool = h('input', { type: 'range', min: -END, max: END, step: 0.02, value: now, 'aria-label': 'Tua video', 'data-key': 'scrub' });
+    V.el('line', { y1: 2, y2: H, stroke: 'var(--tt-ink)', 'stroke-width': 2 }, pin); V.el('circle', { cy: H - 6, r: 6, fill: 'var(--tt-ink)' }, pin);
+    function put(t) { pin.setAttribute('transform', 'translate(' + x(t).toFixed(1) + ' 0)'); tool.value = t; }
+    tool.addEventListener('input', function () { hold(+tool.value); });
+    pins.push(put); put(now); box.append(tool);
+    return box;
+  }
+});
