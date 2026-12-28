@@ -27,7 +27,7 @@ public enum TennisConfig {
     public static let windowBefore = 1.0
     public static let windowChannels = 6
     public static let minConfidence = 0.6
-    /// Slices look like volleys; at 0.6 volleys are counted almost twice.
+    /// Slices look like volleys; at 0.6 volleys are counted 1.5 times.
     public static let minConfidenceVolley = 0.85
 
     // The other wrist: score a window every step, smooth, take the peaks
@@ -35,6 +35,16 @@ public enum TennisConfig {
     public static let scanSmooth = 5
     public static let scanThreshold = 0.5
     public static let modelClasses: [StrokeKind] = [.forehand, .backhand, .forehandVolley, .backhandVolley, .overhead, .none]
+
+    // Are the declared hands right? Asked after the session, never changed by itself
+    public static let handMinStrokes = 20
+    /// Of the strokes: where the mirrored version is the surer one.
+    public static let handSwappedShare = 0.55
+    public static let handMinPeaks = 100
+    public static let handSure = 0.9
+    /// Of the peaks that are sure: hardly ever this few on the racket arm, hardly ever that many on the other one.
+    public static let handOtherArmUpto = 0.10
+    public static let handRacketArmFrom = 0.22
 
     // Claps
     public static let clapWatchG = 2.5

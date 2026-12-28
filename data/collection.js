@@ -370,6 +370,17 @@ window.HUB = {
       keywords: 'tâm lý học não trí nhớ thiên kiến cognitive bias replication crisis Stroop Big Five heritability CBT p-hacking cách học'
     },
     {
+      section: 'thinking',
+      href: 'pages/philosophy-political-economy.html',
+      kind: 'Guide',
+      title: 'Philosophy & Political Economy',
+      short: 'Political Economy',
+      hint: 'Triết học, Mác, tư bản',
+      desc: 'Từ Locke, Adam Smith tới triết học và kinh tế chính trị Mác – Lênin, Đổi Mới, rồi so chín hệ tư tưởng trên cùng sáu câu hỏi. Đọc được bằng tiếng Anh hoặc tiếng Việt.',
+      tags: ['Philosophy', 'Political Economy', 'Marxism'],
+      keywords: 'tư tưởng chính trị triết học kinh tế chính trị mác lênin marx lenin engels chủ nghĩa tư bản xã hội cộng sản tự do vật chất ý thức chất lượng thế giới quan biện chứng duy vật lưu thông giá trị thặng dư tư tưởng hồ chí minh đổi mới keynes hayek bảo thủ vô chính phủ phát xít song ngữ bilingual capitalism socialism liberalism'
+    },
+    {
       section: 'english',
       href: 'english/',
       key: 'g',

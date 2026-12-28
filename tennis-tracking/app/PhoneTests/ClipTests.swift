@@ -65,6 +65,9 @@ final class ClipTests: XCTestCase {
         let sizes = [120.0, 100, 90, 300].map { CGSize(width: $0, height: 44) }
         let places = ChipRows.places(sizes, within: 240, spacing: 8)
         XCTAssertEqual(places, [CGPoint(x: 0, y: 0), CGPoint(x: 128, y: 0), CGPoint(x: 0, y: 44), CGPoint(x: 0, y: 88)])
+        // Large text fills the chip up to its edge.
+        let tall = [200.0, 200].map { CGSize(width: $0, height: 60) }
+        XCTAssertEqual(ChipRows.places(tall, within: 240, spacing: 8), [.zero, CGPoint(x: 0, y: 68)])
     }
 
     func testTheSlidersOfTheTimeFilterPushEachOther() {

@@ -115,6 +115,13 @@ breaks(JS, s => s + '\n// TODO sửa sau\n', /khuôn còn sót/);
 breaks(JS, s => s + '\nvar kho = ' + JSON.stringify(Array(200).fill({ name: 'Ha Long', vi: 'Hạ Long', brief: 'Vịnh biển đẹp có nhiều đảo đá' })) + ';', /dữ liệu nằm trong JS: 1\d{3} từ/);
 breaks(DATA, s => s.replace('"title": "', '"goal": "Xem [bài kia](khong-co.html#x).", "title": "'), /epl-data-thinking\.json:\d+: không có file khong-co\.html/);
 
+/* ---- Trang song ngữ ---- */
+const BI = 'pages/philosophy-political-economy.html', biData = lang => `pages/data/philosophy-political-economy-${lang}.json`;
+breaks(biData('vi'), s => s.replace(/"id": "([^"]*)"/, '"id": "$1-khac"'), /philosophy-political-economy-vi\.json:\d+: khác khung với philosophy-political-economy-en\.json/);
+breaks(biData('en'), s => s.replace(/("title": ")/, '$1[[neuron]] '), /philosophy-political-economy-en\.json:\d+: thuật ngữ chưa có trong glossary của trang, bản en: "neuron"/);
+breaks(BI, s => s.replace(/data-k-langs="[^"]*"/, 'data-k-langs="en vi fr"'), /không có file nội dung data\/philosophy-political-economy-fr\.json/);
+breaks(BI, s => s.replace(' data-k-in="vi"', ''), /chữ nội dung nằm trong HTML/);
+
 /* ---- Danh mục ---- */
 const entry = (key, to) => s => s.split('\n    {').map(e => e.includes("href: 'pages/probability-statistics.html'") ? e.replace(new RegExp(`\\n( +)${key}: '[^']*',`), to === null ? '' : `\n$1${key}: '${to}',`) : e).join('\n    {');
 breaks('data/collection.js', entry('section', 'khong-co'), /collection\.js:\d+: mục .* section "khong-co" không có/);

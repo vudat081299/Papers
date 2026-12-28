@@ -1,0 +1,19 @@
+/* CHUYỂN NGÔN NGỮ — .k-btn-group.k-lang[data-k-lang] trên thanh trên. Dáng viên của nhóm chọn một (button.css). JS: js/components/lang-switch.js.
+   Nút đang chọn tô theo <html lang>, mà kit.js đặt trước lần vẽ đầu, nên không đợi JS và không chớp. Thêm ngôn ngữ thứ ba thì thêm vào hai luật theo [lang]. */
+.k-lang { flex: none; flex-wrap: nowrap !important; }
+.k-lang__short { display: none; }
+@media (max-width: 480px) {
+  .k-lang__full { display: none; }
+  .k-lang__short { display: inline; }
+  .k-lang > .k-btn { min-width: 40px; padding-inline: var(--s2); }
+  .k-nav__in:has(> .k-lang) .k-brand__sub { display: none; }      /* chỉ còn chỗ cho vài chữ cắt cụt; tên trang có ở tiêu đề */
+  .k-nav__in:has(> .k-lang) { gap: var(--s1); }
+  .k-nav__in:has(> .k-lang) .k-brand { margin-right: 0; }
+}
+@media (pointer: coarse) { .k-lang > .k-btn { min-width: var(--h-touch); } }
+html[data-k-langs][lang=en] .k-lang > [data-k-lang-to=en], html[data-k-langs][lang=vi] .k-lang > [data-k-lang-to=vi] { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
+.k-brand__sub[data-k-in] { line-height: 1.5; }      /* dấu tiếng Việt không bị cắt */
+/* Chữ của khung viết sẵn đủ các bản, mỗi bản một phần tử [data-k-in]: chỉ bản của ngôn ngữ đang chọn hiện ra. */
+html[data-k-langs]:not([lang=en]) [data-k-in=en], html[data-k-langs]:not([lang=vi]) [data-k-in=vi] { display: none !important; }
+/* Vừa chuyển: bài ẩn tới khi dựng xong đúng chỗ đang đọc (kit.js giới hạn 1.5 giây), thanh trên vẫn đứng yên. */
+.k-lang-hold :is(.k-page, .k-footer) { visibility: hidden; }

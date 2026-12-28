@@ -58,11 +58,13 @@ struct ClipScreen<Track: View, Side: View, Details: View>: View {
                     .background(Palette.surface.opacity(0.8), in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
                 side
             }
-            .padding(.bottom, Space.s)
+            .padding([.horizontal, .bottom], Space.s)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .environment(\.colorScheme, .dark)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        // The dark scheme only reaches a bar with a background; without it the title is black on the video.
+        .toolbarBackground(Color.black.opacity(0.5), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }

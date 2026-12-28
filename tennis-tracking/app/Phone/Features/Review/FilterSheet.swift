@@ -67,7 +67,7 @@ struct FilterSheet: View {
             ForEach(StrokeKind.playable + [.unknown], id: \.self) { kind in
                 let isOn = filter.kinds.contains(kind)
                 Chip(isOn: isOn) { filter.kinds.formSymmetricDifference([kind]) } label: {
-                    KindShape(kind: kind).fill(isOn ? Palette.onAccent : kind.color).frame(width: 12, height: 12)
+                    KindChipMark(kind: kind, isOn: isOn)
                     Text(kind.shortTitle)
                 }
                 .accessibilityLabel(kind.title)

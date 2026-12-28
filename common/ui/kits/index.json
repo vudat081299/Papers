@@ -4,6 +4,7 @@
 ["general","content","Content from JSON","noi dung json renderer du lieu schema viet bai"],
 ["general","markdown","Markdown","md tai lieu readme docs van ban"],
 ["general","shell","Page shell","layout khung trang header nav thanh tren toc muc luc progress theme responsive"],
+["general","lang-switch","Language switch","ngon ngu tieng anh tieng viet song ngu bilingual translation segmented tab"],
 ["general","toc","Table of contents","muc luc toc on this page scroll spy scrollspy outline contents dang doc muc dang xem"],
 ["general","sidebar","Sidebar","cot ben folder explorer thu gon collapse drawer menu trai navigation danh sach chuong side bar"],
 ["general","tree","File tree","folder cay thu muc file explorer directory nested so do cay phan cap hierarchy"],

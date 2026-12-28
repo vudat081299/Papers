@@ -1,0 +1,3316 @@
+{
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "top",
+      "eyebrow": [
+        "Politics & economics",
+        "Self-study"
+      ],
+      "title": "Philosophy, politics and economics: from capitalism to socialism",
+      "lead": "Who should own things, who should rule, and what is fair? This page follows the big answers, from Locke and Adam Smith through Marx and Lenin to Vietnam’s Đổi Mới, one idea at a time.",
+      "meta": {
+        "items": [
+          "About 70 minutes; the folds hold more depth"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "label": "TL;DR",
+      "big": "Every big political system is a set of answers to the same few questions about ownership, power and fairness.",
+      "items": [
+        "**[[liberalism|Liberalism]]** starts from the individual and property. It grew up together with [[capitalism|capitalism]], which brought great wealth and heavy costs of its own.",
+        "**Marx** starts from how a society produces: matter before ideas, change through contradiction, profit from unpaid labour. His followers built states on this theory, with large achievements and terrible costs.",
+        "**Social democracy, Hayek, conservatism, anarchism and fascism** each answer the same questions differently. [Section 7](#compare) puts them side by side."
+      ]
+    },
+    {
+      "type": "callout",
+      "kind": "note",
+      "title": "How to read this page",
+      "blocks": [
+        "What people call “Marx’s books” was written by several people over many decades. The page says each time whose idea it is:",
+        {
+          "type": "ul",
+          "items": [
+            "**Marx wrote**: it is in a text Marx published or left in manuscript.",
+            "**Engels systematised**, or **Soviet textbooks systematised**: others ordered the ideas into a system later.",
+            "**Vietnamese textbooks teach**: the list and wording used in the university course."
+          ]
+        },
+        "Each system gets its strongest case first, then the criticisms, then what happened. Fascism is the exception: there the page explains its appeal. The page takes no side."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "questions",
+      "level": 1,
+      "title": "Six questions behind every system",
+      "toc": "Six questions",
+      "blocks": [
+        "A village has one well. One family dug it years ago, and the whole village drinks from it. Then comes a dry summer and the water runs low. Whose well is it now, the family’s or everybody’s? Who decides how much each house may draw? And what is fair: one bucket for every house, more for those who dug, or more for those who are thirstiest?",
+        "The answers hang together. If the well belongs to the family, they may set a price for the water. If it belongs to the village, there has to be a meeting, and someone has to run it. An **ideology** is a linked set of answers like these, plus a story about how the world got here and a programme for what to do next.",
+        "Every system on this page answers six questions. They come back, in the same order, in the comparison in [section 7](#compare).",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Question",
+            "In the well story",
+            "Short name"
+          ],
+          "rows": [
+            [
+              "Who owns what is used to produce?",
+              "Whose well is it?",
+              "**Ownership**"
+            ],
+            [
+              "Who rules, and what limits them?",
+              "Who gives orders in the drought, and can they be replaced?",
+              "**Power**"
+            ],
+            [
+              "What is a fair share?",
+              "Equal buckets, by effort, or by thirst?",
+              "**Fairness**"
+            ],
+            [
+              "How is it decided what gets produced?",
+              "Who decides whether to dig a second well?",
+              "**Coordination**"
+            ],
+            [
+              "What is a person first: an individual, a class member, part of a nation?",
+              "Do you speak at the meeting for yourself, for the well-diggers, or for the village?",
+              "**The person**"
+            ],
+            [
+              "What makes history move?",
+              "What changes the village: a new pump, a new idea, or a quarrel?",
+              "**Change**"
+            ]
+          ]
+        },
+        "Three words are often used as if they meant the same thing. They answer different questions.",
+        {
+          "type": "defs",
+          "items": [
+            [
+              "[[capitalism|Capitalism]]",
+              "A way of organising the economy: private owners, wage labour, production for profit."
+            ],
+            [
+              "[[liberalism|Liberalism]]",
+              "A political idea: people have rights, and government must be limited."
+            ],
+            [
+              "Democracy",
+              "A way of choosing rulers and removing them."
+            ]
+          ]
+        },
+        "They overlap, but one does not bring the others with it. Chile from 1973 to 1990 is an example: free-market reforms under a military dictatorship[^wiki-neoliberalism].",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · “Left is good, right is bad” (or the reverse)",
+          "blocks": [
+            "One line from left to right cannot hold six questions. Anarchists and Marxist–Leninists both reject private ownership of factories, so both are called “left”. Yet they disagree completely about the state: one wants to abolish it at once, the other to seize it and use it."
+          ]
+        },
+        "Six questions, then. The first modern system to answer all six with *the individual* was liberalism."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "liberalism",
+      "level": 1,
+      "title": "Liberalism and the birth of capitalism",
+      "toc": "Liberalism, capitalism",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "locke",
+          "text": "Locke: rights before rulers",
+          "toc": "Locke"
+        },
+        "You walk through common woodland, pick up some acorns and eat them. Nobody would say you stole them. But at what moment did they become yours: when you ate them, when you cooked them, or when you picked them up? The English philosopher John Locke asked this in 1689[^locke-1689]. His answer was the picking. Your work belongs to you, so when you mix it with something that belonged to nobody, the thing becomes yours.",
+        {
+          "type": "quote",
+          "lang": "en",
+          "text": "Whatsoever then he removes out of the state that nature hath provided, and left it in, he hath mixed his labour with, and joined to it something that is his own, and thereby makes it his property.",
+          "by": "John Locke",
+          "work": "Two Treatises of Government",
+          "where": "1689, Second Treatise, §27"
+        },
+        "Locke added a condition: enough, and as good, must be left for others. Still, the step was a large one. If property comes from work and not from a king’s gift, then people have rights before any government exists. Government becomes a kind of trust. People set it up to protect their life, liberty and [[private-property|property]], and they may remove it when it breaks that trust.",
+        "This is the core of [[liberalism]]: the individual comes first, and power must be limited. In the United States today “liberal” usually means centre-left. This page uses the older and wider meaning.",
+        {
+          "type": "h3",
+          "id": "birth",
+          "text": "Where capitalism was born"
+        },
+        "Locke’s England was changing in another way too. In feudal Europe most people lived from a piece of land. They did not own it freely and owed a lord part of the harvest, or days of work, but they could feed themselves from it. Few of them needed a wage to stay alive.",
+        "[[capitalism|Capitalism]] is not the same as buying and selling. Markets are thousands of years old. What was new was that wage labour and production for profit became the normal way to make things. For that, two groups have to meet: people with money to invest, and people with nothing to sell except their ability to work. England is the classic case. Four streams met there.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Stream",
+            "What happened",
+            "Who stresses it"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "**Land**",
+                "[[enclosure|Enclosure]]: shared fields and commons became private farms. Between 1604 and 1914 more than 5,200 enclosure acts covered 6.8 million acres, about a fifth of England[^wiki-enclosure].",
+                "Marx"
+              ]
+            },
+            [
+              "**Trade, empire, slavery**",
+              "Profits came from overseas trade and plantations. About 12.5 million Africans were shipped across the Atlantic, and 10.7 million survived the voyage[^wiki-slavetrade].",
+              "Marx; partly Acemoglu, Johnson and Robinson"
+            ],
+            [
+              "**Machines**",
+              "The Industrial Revolution, from about 1760: spinning machines, steam engines, factories[^wiki-industrial].",
+              "Historians of technology"
+            ],
+            [
+              "**Institutions**",
+              "Secure property, credit, and limits on what a king could seize.",
+              "Acemoglu, Johnson and Robinson, who argue that Atlantic trade strengthened these limits[^ajr2005]"
+            ]
+          ]
+        },
+        "Historians still argue about how much weight each stream deserves. Keep the first two in mind: Marx’s own account of where capital came from, in [section 4](#primitive-accumulation), is built on them.",
+        {
+          "type": "h3",
+          "id": "smith",
+          "text": "Smith: strangers who cooperate",
+          "toc": "Smith"
+        },
+        "In 1776 Adam Smith described a small pin workshop[^smith-1776]. One untrained person working alone might not make 20 pins in a day. Ten people who split the work, one drawing the wire, one cutting it, one sharpening the point, made about 48,000. That is 4,800 each. Splitting the work into steps, the division of labour, was for Smith the great source of wealth.",
+        "But if you make only pins, you depend on strangers for bread, shoes and everything else. Who tells the baker how much to bake? No one. When bread is short its price rises, and that calls in more bakers. Prices let millions of strangers fit their work together without a planner, even though each of them is thinking of their own living.",
+        {
+          "type": "quote",
+          "lang": "en",
+          "text": "It is not from the benevolence of the butcher, the brewer, or the baker, that we expect our dinner, but from their regard to their own interest.",
+          "by": "Adam Smith",
+          "work": "The Wealth of Nations",
+          "where": "1776, book I, ch. 2"
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · “Smith said greed is good”",
+          "blocks": [
+            "Smith was no cheerleader for business. The “invisible hand” appears once in this large book, in a passage about investors who prefer to keep their money at home. He also warned that a worker who repeats a few simple operations for life “generally becomes as stupid and ignorant as it is possible for a human creature to become” (book V, ch. 1), and he wanted public schooling as a remedy. His claim is narrower: under competition, self-interest *can* serve other people."
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ricardo",
+          "text": "Ricardo: the question left open",
+          "toc": "Ricardo"
+        },
+        "Prices move every day, but around what? Why does a shirt usually cost more than a loaf of bread? David Ricardo answered in 1817[^ricardo-1817]. For goods that can be made again and again, value depends mainly on how much labour they need, compared with other goods. Growing the cotton took labour, weaving the cloth took labour, sewing the shirt took labour. Rare paintings are another matter, because nobody can make more of them.",
+        "Ricardo also saw that income is divided among three groups: rent for landowners, profit for owners of capital, wages for workers. When one share grows, another may shrink, so their interests can clash. That leaves an awkward question. If labour is the source of value, where does profit come from, and why do those who labour stay poor?",
+        {
+          "type": "h3",
+          "id": "capitalism-record",
+          "text": "What capitalism delivered, what it cost",
+          "toc": "Record of capitalism"
+        },
+        "Before following that question, look at the record so far. Both boxes below are true at once.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "What it delivered"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "The largest rise in output and life expectancy in history. Its defenders credit competition: firms must keep finding better and cheaper ways to make things.",
+                    "In its liberal form, freedom to change jobs, speak, start a business and vote rulers out.",
+                    "The share of humanity in extreme poverty, below \\$2.15 a day, fell from about 38% in 1990 to about 8.5% in 2024[^wb-poverty]. (In 2025 the World Bank raised its line to \\$3, so newer figures are higher.) Much of that fall took place in China, and Vietnam is a clear case too. Both mix markets with the rule of one party, so every side claims the success."
+                  ]
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "What it cost"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "Slavery and colonial conquest went along with the rise. About 1.8 million Africans died on the Atlantic crossing alone[^wiki-slavetrade]. Under British rule, famine killed about a million people in Ireland (1845–52) and an estimated 0.8–3.8 million in Bengal (1943); crop failure or war played a part, and so did government policy[^wiki-irish][^wiki-bengal]. How much of the growth depended on conquest is still debated.",
+                    "In early industrial Britain output per worker grew for decades while real wages hardly moved, by the figures of the economic historian Robert Allen. He calls this “Engels’ pause”[^allen2009]. Some other historians doubt that wages were so flat.",
+                    "Deep crises keep returning. In 1929 and in 2008 a crash in finance threw millions out of work around the world."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Locke and slavery",
+          "blocks": [
+            "Locke wrote that people are born free. He also held shares in the Royal African Company, which traded in enslaved people, and he worked on the constitution of the colony of Carolina, which gave masters absolute power over their slaves[^wiki-locke].",
+            "Historians disagree about how the two fit together. Some treat him as a co-author of that constitution and conclude that his liberty was meant for some people only. Others point out that he was a paid secretary who wrote down what the owners of the colony wanted, and that part of his pay came as company stock. They add that his later theory rejects slavery passed from parent to child.",
+            "Either way the case raises a question that critics of liberalism still ask: when a theory says “everyone”, who is counted?"
+          ]
+        },
+        "Ricardo’s question stayed open: labour is the source of value, yet the worker stays poor. A young German philosopher took it up. Before his economics comes his way of looking at the world."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "philosophy",
+      "level": 2,
+      "title": "Marxist philosophy: matter, change and history",
+      "toc": "Marxist philosophy",
+      "blocks": [
+        "Marx is best known for his economics, but the economics rests on a way of looking at the world. This section builds that view in four steps: what the world is, how it changes, how we come to know it, and what all this says about society.",
+        {
+          "type": "h3",
+          "id": "which-book",
+          "toc": "Which book says what",
+          "text": "Which book says what"
+        },
+        "What a Vietnamese student remembers as “Marx’s philosophy” was not written by Marx alone. Several people wrote it over about ninety years, and some of the best-known parts are not in Marx’s own books. The last column of the table links to the place on this page where each book is used.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Book",
+            "Author, year",
+            "What it gives you",
+            "Where on this page"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "*Theses on Feuerbach*",
+                "Marx, written 1845, published 1888",
+                "Practice as the test of truth",
+                "[Practice](#practice)"
+              ]
+            },
+            {
+              "cells": [
+                "*The Communist Manifesto*",
+                "Marx and Engels, 1848",
+                "Class struggle; praise and criticism of capitalism",
+                "[History](#historical-materialism), [States](#states)"
+              ]
+            },
+            {
+              "cells": [
+                "*A Contribution to the Critique of Political Economy*, Preface",
+                "Marx, 1859",
+                "Base, superstructure, modes of production",
+                "[History](#historical-materialism)"
+              ]
+            },
+            {
+              "cells": [
+                "*Capital*, vol. I",
+                "Marx, 1867",
+                "Commodity, value, surplus value, accumulation",
+                "[Economics](#economics)"
+              ]
+            },
+            {
+              "cells": [
+                "*Capital*, vol. II",
+                "Marx, edited by Engels, 1885",
+                "Circulation and turnover of capital",
+                "[Turnover](#turnover)"
+              ]
+            },
+            {
+              "cells": [
+                "*Capital*, vol. III",
+                "Marx, edited by Engels, 1894",
+                "Profit, interest, rent, the falling rate of profit",
+                "[Profit](#profit)"
+              ]
+            },
+            {
+              "cells": [
+                "*Critique of the Gotha Programme*",
+                "Marx, written 1875, published 1891",
+                "Two phases of communism",
+                "[States](#states)"
+              ]
+            },
+            {
+              "cells": [
+                "*Anti-Dühring*",
+                "Engels, 1878",
+                "The worldview set out as a system; the laws with examples",
+                "[Three laws](#principles-laws)"
+              ]
+            },
+            {
+              "cells": [
+                "*Dialectics of Nature*",
+                "Engels, manuscripts, published 1925",
+                "The “three laws” as a list",
+                "[Three laws](#principles-laws)"
+              ]
+            },
+            {
+              "cells": [
+                "*Ludwig Feuerbach and the End of Classical German Philosophy*",
+                "Engels, 1886",
+                "The “basic question of philosophy”",
+                "[Worldview](#worldview)"
+              ]
+            },
+            {
+              "cells": [
+                "*Materialism and Empirio-criticism*",
+                "Lenin, 1909",
+                "The definition of matter",
+                "[Matter](#matter)"
+              ]
+            },
+            {
+              "cells": [
+                "*Imperialism*; *The State and Revolution*",
+                "Lenin, 1917; 1918",
+                "The monopoly stage; the state",
+                "[States](#states)"
+              ]
+            }
+          ]
+        },
+        "Even the name came later. Marx never used the phrase “[[dialectical-materialism|dialectical materialism]]”. Joseph Dietzgen coined it in 1887, and Georgi Plekhanov spread it in the 1890s[^wiki-diamat]. In 1938 a pamphlet by Stalin gave it the official schoolbook form[^wiki-stalin1938].",
+        {
+          "type": "h3",
+          "id": "worldview",
+          "toc": "Worldview",
+          "text": "Worldview"
+        },
+        "A flood destroys a village. One neighbour says the river god is angry. Another says a dam upstream was opened at the wrong time. Both saw the same water. But tomorrow the first will prepare an offering, and the second will go and ask who runs the dam.",
+        "The difference between them is not one fact. It is the whole picture into which each of them fits the facts. That picture is a **[[worldview]]** (*thế giới quan*). Everyone has one, even people who have never read philosophy. It answers three questions: What is the world like? What is my place in it? So what should I do?",
+        "Vietnamese textbooks teach a fuller definition: a worldview is the whole system of knowledge, feelings, beliefs and ideals about the world and about our place in it, and it guides what we do. They name three forms that appeared in history. The *mythological* form explains the world through stories, the *religious* form through faith, the *philosophical* form through concepts and arguments. Philosophy is the theoretical core of a worldview: the part that states its assumptions openly and gives reasons for them.",
+        "Which assumption matters most? Engels answered with what he called the [[basic-question-of-philosophy|basic question of philosophy]]:",
+        {
+          "type": "quote",
+          "text": "The great basic question of all philosophy, especially of more recent philosophy, is that concerning the relation of thinking and being.",
+          "by": "Friedrich Engels",
+          "work": "Ludwig Feuerbach and the End of Classical German Philosophy",
+          "where": "part 2, 1886"
+        },
+        "The question has two sides. The first: which comes first, the world or the mind? The answers divide philosophers into two large camps.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Answer",
+            "What comes first",
+            "Example"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "[[materialism|Materialism]]",
+                "Matter. The mind is a product of the brain and of life in society.",
+                "Feuerbach, Marx"
+              ]
+            },
+            {
+              "cells": [
+                "Objective [[idealism]]",
+                "A spirit or Idea that exists outside human heads",
+                "Plato, Hegel"
+              ]
+            },
+            {
+              "cells": [
+                "Subjective idealism",
+                "My own sensations; a thing is what I perceive",
+                "Berkeley"
+              ]
+            }
+          ]
+        },
+        "The second side: can we know the world? Most philosophers in both camps say yes. *Agnostics* say that we cannot, or that we can know only how things appear to us.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · “Materialists love money, idealists have ideals”",
+          "blocks": [
+            "In everyday speech a materialist wants possessions and an idealist has high hopes. In philosophy the two words only say what exists first. A philosophical materialist can live simply and die for a cause."
+          ]
+        },
+        "Source: Engels, *Ludwig Feuerbach*, part 2[^engels-lf]. The definition of worldview and its three forms follow the Vietnamese textbook[^gt-triet].",
+        {
+          "type": "h3",
+          "id": "dialectics",
+          "toc": "Two ways of looking",
+          "text": "Two ways of looking: metaphysical and dialectical"
+        },
+        "Take a photograph of a child, and a film of the same child over ten years. The photograph is true. But you cannot see growing in it. Thinking, say Marxists, can work like either one.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Metaphysical: the photograph"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "Things are separate and fixed.",
+                    "Change means only more or less of the same.",
+                    "The cause of change comes from outside."
+                  ]
+                }
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Dialectical: the film"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "Things are connected and always changing.",
+                    "Change can bring something new.",
+                    "The main cause of change is a tension inside the thing."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "The first is the [[metaphysical-method|metaphysical method]], the second is [[dialectics]]. The photograph is useful: to count or sort things, you must hold them still for a moment. The mistake is to forget that you stopped the film. Be careful with the word, too. Outside Marxism, *metaphysics* usually means the study of what exists in the most general sense, and it is not an insult.",
+        "Marx put together two ideas that had been apart:",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Hegel",
+              "text": "Dialectical: everything develops through its own tensions. But what develops is the Idea, and the world follows it."
+            },
+            {
+              "title": "Feuerbach",
+              "text": "Materialist: nature comes first, and people made God, not the reverse. But people mostly look on, and history is missing."
+            },
+            {
+              "title": "Marx and Engels",
+              "on": true,
+              "text": "Materialist and dialectical: a real world that develops, and people who change it by acting."
+            }
+          ]
+        },
+        "Philosophy was one of three sources. Lenin called Marx’s teaching the successor to “German philosophy, English political economy and French socialism”[^lenin-three]. The English part returns in [Marx’s economics](#economics).",
+        "Source: Engels, *Ludwig Feuerbach*[^engels-lf]; Lenin, *The Three Sources and Three Component Parts of Marxism*.",
+        {
+          "type": "h3",
+          "id": "matter",
+          "toc": "Matter",
+          "text": "Matter"
+        },
+        "Around 1900 physics was in trouble. Many scientists had pictured the world as built of small, hard atoms that could not be broken. Then came X-rays, radioactivity and the electron. Atoms had parts, and some of them fell apart by themselves. Some writers concluded that matter itself had disappeared.",
+        "Lenin replied in 1909: only the old *picture* of matter had disappeared. If you define matter as “small hard atoms”, each new discovery can destroy your definition. So he did not say what matter is made of. He left that to physics, and defined [[matter]] by its relation to our minds:",
+        {
+          "type": "quote",
+          "text": "Matter is a philosophical category denoting the objective reality which is given to man by his sensations, and which is copied, photographed and reflected by our sensations, while existing independently of them.",
+          "by": "V. I. Lenin",
+          "work": "Materialism and Empirio-criticism",
+          "where": "ch. 2 §4, 1909"
+        },
+        "The sentence is long, but it says three things:",
+        {
+          "type": "ul",
+          "items": [
+            "**“A philosophical category.”** Matter is not one substance beside others, like water or iron. It is the most general word for everything that is real outside the mind.",
+            "**“Objective reality … existing independently.”** [[objective-reality|Objective reality]] is what is there whether or not you know it, like it or believe in it. This is the heart of the definition.",
+            "**“Given to man by his sensations.”** It is not hidden for ever. It acts on our senses, directly or through instruments, so we can come to know it."
+          ]
+        },
+        "So there is one simple test: **does it stay there when I stop believing in it?**",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Case",
+            "Is it matter in this sense?",
+            "Why"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "A stone",
+                "Yes",
+                "It was there before anyone saw it."
+              ]
+            },
+            {
+              "cells": [
+                "Light, gravity, a radio wave",
+                "Yes",
+                "You cannot hold them, but they act whether or not you know about them."
+              ]
+            },
+            {
+              "cells": [
+                "The world price of coffee",
+                "Marxists say yes",
+                "It needs people, unlike a stone. But it does not obey what any one of them thinks: it can ruin a farmer in Đắk Lắk who never agreed to it. In this sense Marxists count social relations as objective too."
+              ]
+            },
+            {
+              "cells": [
+                "A unicorn",
+                "No",
+                "Only the *idea* of it exists, in people’s heads."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · Three things “vật chất” does not mean",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Not money and possessions.** Everyday Vietnamese says *đời sống vật chất* for income and comfort. The philosophical word covers stars and bacteria as well.",
+                "**Not only stuff you can touch.** Light and gravity count too.",
+                "**Not *chất*.** The two Vietnamese words look alike. *Vật chất* is matter: everything real outside the mind. *Chất* is [quality](#quantity-quality): what makes one thing this kind of thing."
+              ]
+            }
+          ]
+        },
+        "Matter in this view never stands still. Engels wrote: “Motion is the mode of existence of matter. Never anywhere has there been matter without motion, nor can there be”[^engels-ad]. [[motion|Motion]] here means every kind of change, from a falling stone to a changing society. Space and time are the forms in which matter exists. Rest is real but relative: you sit still on your chair, on a planet that is turning.",
+        "Source: Lenin, *Materialism and Empirio-criticism*, ch. 2 §4[^lenin-mec]; Engels, *Anti-Dühring*, part I, ch. 6.",
+        {
+          "type": "h3",
+          "id": "consciousness",
+          "toc": "Consciousness",
+          "text": "Consciousness, and how it pushes back"
+        },
+        "An architect draws a house. The house must obey gravity, whatever the drawing says. But without the drawing there is no house. This example holds both halves of the Marxist view of mind.",
+        "[[consciousness|Consciousness]] is the active reflection of the objective world in the human brain. “Reflection” means that its content comes from the world. “Active” means that it is not a mirror: it selects, connects, and imagines what does not exist yet. Vietnamese textbooks give it two origins. The natural origin is a brain and a world that acts on it. The social origin is labour and language: people learned to think by working together and talking about it.",
+        "So matter comes first and decides in the end. But consciousness has some independence, and it acts back on the world. It can do so only through what people do. A plan in a drawer moves no bricks.",
+        "Vietnamese textbooks draw a practical rule from this: start from reality, respect objective laws, and use your initiative. The opposite mistake is to believe that will alone is enough, *chủ quan duy ý chí* in Vietnamese. The Communist Party of Vietnam used this phrase at its Sixth Congress in 1986 to criticise its own earlier policy[^baolaocai-dh6].",
+        "Source: Vietnamese textbooks teach this list and wording[^gt-triet]; the idea that matter comes first is in Engels and Lenin.",
+        {
+          "type": "h3",
+          "id": "principles-laws",
+          "toc": "Principles and laws",
+          "text": "Two principles and three laws: the map"
+        },
+        "A drought in Brazil raises the price of coffee in Đắk Lắk. This is the first principle of dialectics, [[universal-connection|universal connection]]: things depend on one another and affect one another. The second principle is *development*: over time there is movement from lower to higher, from simple to complex, with detours and steps back on the way. The lesson is to look at a thing whole, in its context, and in motion.",
+        "Three laws then say more about change. Each answers a different question.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Law",
+            "What it answers",
+            "In short"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "[Quantity and quality](#quantity-quality)",
+                "**How** does change happen?",
+                "Slowly, slowly, then a jump"
+              ]
+            },
+            {
+              "cells": [
+                "[Unity and struggle of opposites](#contradiction)",
+                "**Why** does it happen?",
+                "Because of a tension inside"
+              ]
+            },
+            {
+              "cells": [
+                "[Negation of the negation](#negation)",
+                "**Where** is it heading?",
+                "Back to the start, but higher"
+              ]
+            }
+          ]
+        },
+        "Who made this list? Engels did. He took the three laws from Hegel and set them side by side in *Dialectics of Nature*[^engels-dn]. Marx used the ideas here and there and never wrote such a list. The two principles, as a pair, are the way textbooks teach it.",
+        {
+          "type": "h3",
+          "id": "quantity-quality",
+          "toc": "Law 1: quantity, quality",
+          "text": "Law 1: quantity becomes quality"
+        },
+        "Heat a pot of water. At 20 °C, 50 °C and 90 °C it gets hotter, but it is still a liquid: you can pour it and wash in it. At 100 °C it starts to become steam. Steam fills the room, lifts the lid and can drive an engine. For a long time there was only *more* heat. Then there was something *different*.",
+        "“More” is [[quantity]] (*lượng*): how much, how many, how fast. “Different” is [[quality]] (*chất*): the features that make a thing this kind of thing and not another. To find the quality, ask “**What is it?**” To find the quantity, ask “**How much of it is there?**”",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · Two things “chất” does not mean",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Not good or bad quality.** A “quality product” is a good one. Here quality is not a grade. Ice is not better than water; it is a different kind of thing. A bad shirt and a good shirt have the same quality in this sense: both are shirts.",
+                "**Not a substance.** Everyday Vietnamese uses *chất* for substances, as in *chất đạm* (protein) or *hoá chất* (chemicals). But ice, water and steam are one substance, H₂O. The substance stays the same while the quality changes from solid to liquid to gas."
+              ]
+            }
+          ]
+        },
+        "Three more words describe the way from one quality to the next. The last column uses An, who sews shirts, saves money, and hires more and more helpers.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Term",
+            "Meaning",
+            "Water",
+            "An"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Quality (*chất*)",
+                "What makes it this kind of thing",
+                "Being liquid",
+                "A craftsperson, living from their own sewing"
+              ]
+            },
+            {
+              "cells": [
+                "Quantity (*lượng*)",
+                "How much, how many, how fast",
+                "Heat, temperature",
+                "Savings, number of helpers"
+              ]
+            },
+            {
+              "cells": [
+                "[[measure|Measure]] (*độ*)",
+                "The range in which quantity changes and the quality stays",
+                "Between 0 and 100 °C",
+                "One or two helpers; An still sews all day"
+              ]
+            },
+            {
+              "cells": [
+                "[[node|Node]] (*điểm nút*)",
+                "The edge of that range",
+                "0 °C and 100 °C",
+                "Enough helpers that An no longer needs to sew"
+              ]
+            },
+            {
+              "cells": [
+                "[[leap|Leap]] (*bước nhảy*)",
+                "The passage to a new quality",
+                "Melting, boiling",
+                "An becomes a capitalist, living from the work of others"
+              ]
+            }
+          ]
+        },
+        "The last column is Marx’s own use of the law. In *Capital* he says that a master needs a certain minimum of money before becoming a capitalist, and that here “merely quantitative differences beyond a certain point pass into qualitative changes”[^capital1]. The law also works in the other direction: the new quality opens new quantities. Steam spreads in a way that water cannot, and a firm grows at a pace that one pair of hands cannot.",
+        {
+          "type": "viz",
+          "id": "viz-water",
+          "title": "Quantity turns into quality: heating 1 kg of water",
+          "goal": "Add heat little by little and see when only the number changes, and when the thing itself changes.",
+          "caption": [
+            "Drag the heat slider, then change the place and drag again.",
+            "**Notice:** between two [[node|nodes]], heat changes only a number. At a node the temperature stops although you keep heating. Boiling 1 kg takes over five times the heat of warming it from 0 to 100 °C: 2,256 against 418 kJ. Up the mountain the node moves, because it belongs to the thing *in its conditions*.",
+            "**Limits:** the figure assumes even heating at constant pressure. Water can be cooled below 0 °C without freezing, and at very high pressure there is no boiling point at all. Society has no such thermometer: the figure illustrates the words, it does not prove the law. Source of the heat figures[^etb-water]."
+          ],
+          "alt": [
+            "At sea level, ice at −20 °C reaches 0 °C after 42 kJ. The temperature then stays at 0 °C until all the ice has melted, at 376 kJ. Liquid water warms from 0 to 100 °C and reaches the boiling point at 794 kJ. It stays at 100 °C until all of it is steam, at 3,050 kJ. After that the steam gets hotter.",
+            "At the opening value, 500 kJ, the water is liquid at 29.6 °C. In Đà Lạt it boils at about 95 °C, on Fansipan (3,143 m) at about 90 °C."
+          ],
+          "texts": {
+            "in-measure": "Only the quantity changes: hotter, still the same quality.",
+            "in-leap": "The thermometer stands still. The heat goes into changing what the water is.",
+            "new-quality": "A new quality, with its own measure: steam fills any space.",
+            "chart": "Temperature of 1 kg of water against heat added",
+            "shares": "Solid, liquid and gas shares"
+          }
+        },
+        "Look at the flat parts of the line. Heat keeps going in, but the thermometer stands still, because the heat is now changing the water from one state to another. A leap need not be instant. Engels used the water example himself, and added that it holds at normal air pressure[^engels-ad].",
+        "Textbooks draw a double lesson. Do not try to leap before enough has been built up. And when enough has been built up, do not keep waiting. A language learner needs many small days, and then the courage to speak.",
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Can the law be wrong?",
+          "blocks": [
+            "The law says that quantity can turn into quality. It does not say *where* the [[node]] is, or whether there is one at all. For that you must study the thing itself.",
+            "Water shows this well. On a high mountain it boils below 100 °C, so the node moves with the pressure. And above about 374 °C and 218 atmospheres, called the critical point, the difference between liquid and gas is gone. If you take water around that point, it can pass from liquid-like to gas-like smoothly, with no boiling and no leap.",
+            "So the law is not like Newton’s laws. It gives no number that you can calculate and check. Defenders use it as a guide for looking: when something grows, ask where its kind might change. Critics answer that a guide which allows every outcome should not be called a law. That debate returns at the [end of this section](#philosophy-critics)."
+          ]
+        },
+        "Source: Marx, *Capital* I, ch. 11 (chapter numbers follow the English edition); Engels, *Anti-Dühring*, part I, ch. 12. The five-term scheme is how Vietnamese textbooks teach it; their full name for the law is “the law of the passage from quantitative changes to qualitative changes and the reverse”[^gt-triet].",
+        {
+          "type": "h3",
+          "id": "contradiction",
+          "toc": "Law 2: contradiction",
+          "text": "Law 2: unity and struggle of opposites"
+        },
+        "An owns a small shirt workshop, and Minh works there. Minh wants a higher wage. An wants a lower one. Yet neither can do without the other: with no employer there is no employee, and with no employee there is no employer.",
+        "Two sides that need each other and push against each other form a [[contradiction]]. That they need each other is their *unity*; that they push is their *struggle*. In this theory the unity is temporary and the struggle is constant. The push is what moves things: the two may agree on a new wage, An may buy a machine, the workers may form a union. Each result settles one tension and opens another. This is the law of the [[unity-and-struggle-of-opposites|unity and struggle of opposites]].",
+        "Two words can mislead here. A contradiction of this kind is not a mistake in logic, such as “the door is open and not open”. And “struggle” need not mean violence. Bargaining is struggle too.",
+        "Source: Engels calls the law the “interpenetration of opposites”[^engels-dn]. Lenin, in his *Philosophical Notebooks*, treats it as the core of dialectics, and textbooks repeat this.",
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Kinds of contradiction, with examples from one company",
+          "blocks": [
+            "Textbooks sort [[contradiction|contradictions]] into pairs. The “principal contradiction” is best known from Mao’s essay *On Contradiction* (1937).",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Pair",
+                "Difference",
+                "Example"
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "Internal / external",
+                    "Inside the thing, or between it and others",
+                    "Sales wants speed and engineering wants care / the company and its rival"
+                  ]
+                },
+                {
+                  "cells": [
+                    "Basic / non-basic",
+                    "Lasts as long as the thing exists, or comes and goes",
+                    "Owners and staff over how income is shared / two teams over a meeting room"
+                  ]
+                },
+                {
+                  "cells": [
+                    "Principal / secondary",
+                    "The one to solve first at this stage, or one that can wait",
+                    "Orders grow faster than cash this quarter / the old website"
+                  ]
+                },
+                {
+                  "cells": [
+                    "Antagonistic / non-antagonistic",
+                    "Basic interests are opposed, or shared",
+                    "For Marxists, capital and wage labour / senior and junior staff"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "negation",
+          "toc": "Law 3: negation",
+          "text": "Law 3: negation of the negation"
+        },
+        "Put a grain of barley in the soil. The grain is gone, and a plant stands in its place. The plant flowers, ripens and dies, and leaves a stalk full of new grains. This is Engels’s example[^engels-ad]. The plant “negates” the grain, and then the new grains negate the plant. You are back at grain, but with many grains instead of one, and perhaps slightly changed.",
+        "That is the [[negation-of-the-negation|negation of the negation]]. Its picture is a spiral: you pass over the same point again, one floor higher. Negation here is not plain destruction. If you crush the grain, nothing comes next. In dialectical negation the new grows out of the old and keeps what still works.",
+        "Marx used the idea at a key place in *Capital*. First, small producers own their own tools. Then capitalist property pushes theirs aside. Then, he expected, capitalist property would itself be replaced by common ownership of land and [[means-of-production|means of production]], which would give people individual property again on a new basis. “It is the negation of negation,” he wrote[^capital1]. The third step was a forecast, not something he had seen.",
+        "Source: Engels, *Anti-Dühring*, part I, ch. 13; Marx, *Capital* I, ch. 32. Stalin’s account of 1938 left this law out[^wiki-stalin1938]; Vietnamese textbooks teach it.",
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Six pairs of categories",
+          "blocks": [
+            "After the principles and laws, Vietnamese textbooks teach six pairs of concepts. Each pair is a question to ask when you study something. The examples here come from data work.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact",
+                "stack"
+              ],
+              "head": [
+                "Pair",
+                "Question it asks",
+                "Example"
+              ],
+              "rows": [
+                {
+                  "cells": [
+                    "Particular – general (*cái riêng – cái chung*)",
+                    "What do single cases share?",
+                    "Each customer is different, yet most of them buy just after payday. The pattern exists only in the customers, not beside them."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Cause – effect (*nguyên nhân – kết quả*)",
+                    "What brought this about?",
+                    "A slow page makes buyers leave. Fewer buyers mean less money to fix the page: an effect can become a cause."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Necessity – chance (*tất nhiên – ngẫu nhiên*)",
+                    "What had to happen, and what just happened?",
+                    "One roll of a die is chance. In 6,000 rolls, a six will come up close to 1,000 times."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Content – form (*nội dung – hình thức*)",
+                    "What is in it, and how is it arranged?",
+                    "The findings are the content of a report, the layout is its form. A bad form can hide a good finding."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Essence – appearance (*bản chất – hiện tượng*)",
+                    "What lies behind what I see?",
+                    "Sales jump. That is the appearance. Behind it is a public holiday, not the new advertisement."
+                  ]
+                },
+                {
+                  "cells": [
+                    "Possibility – reality (*khả năng – hiện thực*)",
+                    "What could be, and what already is?",
+                    "A trained model could reduce losses. It becomes reality only when people use it, under the right conditions."
+                  ]
+                }
+              ]
+            },
+            "The pairs have a common lesson: do not stop at the side that is easiest to see.",
+            "The pairs themselves are older than Marx. Many go back to Aristotle and to Hegel. The fixed list of six is how the textbooks arrange them[^gt-triet]."
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "practice",
+          "toc": "Practice and knowledge",
+          "text": "Practice and knowledge"
+        },
+        "You can read ten books about swimming. The water decides whether you can swim.",
+        "[[practice|Practice]] (*thực tiễn*) is purposeful material activity by which people change nature and society. Thinking about a bridge is not practice; building it is. Textbooks name three basic forms: producing goods, social and political activity, and scientific experiment. They give practice four roles in knowledge. It is the source of our questions, the force that drives us to new answers, the purpose of knowing, and the test of what we think we know.",
+        "Marx himself stated the test most sharply, in notes he never published:",
+        {
+          "type": "quote",
+          "text": "Man must prove the truth, i.e. the reality and power, the this-worldliness of his thinking in practice.",
+          "by": "Karl Marx",
+          "work": "Theses on Feuerbach",
+          "where": "thesis 2, written 1845"
+        },
+        {
+          "type": "quote",
+          "text": "The philosophers have only interpreted the world, in various ways; the point, however, is to change it.",
+          "by": "Karl Marx",
+          "work": "Theses on Feuerbach",
+          "where": "thesis 11, 1888 edition"
+        },
+        "Knowledge then moves in a loop: from what we sense, to abstract thought, and back to practice. Lenin describes this path in his *Philosophical Notebooks*. If you work with data, you know the loop. A model that fits last year’s numbers is still a thought. The A/B test is the practice.",
+        "Truth, in this view, is *objective* (it does not depend on who says it), both *relative and absolute* (each result is partial, and the parts add up), and *concrete* (true under given conditions: water boils at 100 °C only at normal pressure).",
+        "One caution: “it worked” does not prove a theory. A wrong theory can give a good result by luck. So test again, with a test the theory could fail.",
+        "Source: Marx, *Theses on Feuerbach*, 2 and 11[^marx-theses]; the forms and roles follow the Vietnamese textbook[^gt-triet].",
+        {
+          "type": "h3",
+          "id": "historical-materialism",
+          "toc": "Historical materialism",
+          "text": "Historical materialism"
+        },
+        "Smartphones came. Then came drivers who take orders from an app. Then came court cases about whether they are employees, new rules, and new words for the job. The tools changed first, then the way people work together, then law and ideas.",
+        "[[historical-materialism|Historical materialism]] turns this order into a general claim. To understand a society, do not start with what it says about itself. Start with how it produces its living. Marx put it in one sentence:",
+        {
+          "type": "quote",
+          "text": "It is not the consciousness of men that determines their existence, but their social existence that determines their consciousness.",
+          "by": "Karl Marx",
+          "work": "A Contribution to the Critique of Political Economy",
+          "where": "Preface, 1859"
+        },
+        "Textbooks call the two sides [[social-being|social being]] (the material life of a society, above all production) and [[social-consciousness|social consciousness]] (its shared ideas, feelings and theories). A society then looks like a building. Read the table from the bottom row up.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Layer",
+            "What it is",
+            "In An’s workshop"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "[[superstructure|Superstructure]]",
+                "The state, law, morals, religion, art, and the ideas that go with them",
+                "Contract law, courts, the idea of “a fair day’s wage”"
+              ]
+            },
+            {
+              "cells": [
+                "[[base|Base]]",
+                "The [[relations-of-production|relations of production]] of the society as a whole: who owns, who directs, how the result is shared",
+                "An owns, An directs, Minh gets a wage"
+              ]
+            },
+            {
+              "cells": [
+                "[[productive-forces|Productive forces]]",
+                "People with their skills, plus the tools and materials they use",
+                "Minh, the machines, the cloth"
+              ]
+            }
+          ]
+        },
+        "Productive forces and relations of production together form a [[mode-of-production|mode of production]]. The base is not “infrastructure” such as roads and power lines, although Vietnamese uses the same words, *cơ sở hạ tầng*, for both. And the superstructure acts back: a law can speed up or slow down production.",
+        "What makes the building change? The productive forces keep growing. At first the relations of production help them. Later the same relations hold them back. In Marx’s words: “From forms of development of the productive forces these relations turn into their fetters. Then begins an era of social revolution”[^marx-preface]. Vietnamese textbooks call this the law that relations of production must suit the level of the productive forces. Laws 1 and 2 are at work here: slow growth, a tension inside, then a leap.",
+        "A type of society with its own base and superstructure is called a [[socio-economic-formation|socio-economic formation]]. Textbooks teach five of them in order:",
+        {
+          "type": "flow",
+          "arrows": true,
+          "class": "k-flow--rows",
+          "items": [
+            {
+              "title": "Primitive community",
+              "text": "Shared property, very little surplus"
+            },
+            {
+              "title": "Slave society",
+              "text": "Masters own the land and the people who work it"
+            },
+            {
+              "title": "Feudalism",
+              "text": "Lords control the land; peasants owe them labour or rent"
+            },
+            {
+              "title": "Capitalism",
+              "text": "Owners hire wage workers and produce for profit"
+            },
+            {
+              "title": "Communism",
+              "text": "Common ownership, with socialism as its first phase"
+            }
+          ]
+        },
+        "Marx’s own list in 1859 was “the Asiatic, ancient, feudal and modern bourgeois modes of production”, given only “in broad outline”. Soviet textbooks systematised the fixed five steps[^wiki-stalin1938].",
+        "Who carries out the change? In this theory, classes. A [[class]] is a large group with its own place in production: what it owns, what role it plays in the work, and what share it gets (after Lenin, 1919). When the interests of classes are opposed, there is [[class-struggle|class struggle]]. The *Manifesto* opens its first chapter with it: “The history of all hitherto existing societies is the history of class struggles”[^manifesto]. Marx did not claim to have discovered classes. In a letter of 1852 he said that others had described them before him.",
+        "The [[state]], in this view, is not a neutral judge above the classes. The *Manifesto* calls the government of its day “a committee for managing the common affairs of the whole bourgeoisie”, meaning the [[bourgeoisie|class of owners]]. Textbooks add that history is made by the masses, who produce and who rise up, more than by great individuals.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · “Marxism says the economy decides everything”",
+          "blocks": [
+            "Engels rejected this in a letter of 1890. Production, he wrote, is the “ultimately determining element in history”, but “if somebody twists this into saying that the economic element is the only determining one, he transforms that proposition into a meaningless, abstract, senseless phrase”[^engels-bloch]. The claim is about what weighs most in the long run."
+          ]
+        },
+        "Source: Marx, *A Contribution to the Critique of Political Economy*, Preface; Marx and Engels, *The Communist Manifesto*, ch. 1.",
+        {
+          "type": "h3",
+          "id": "philosophy-critics",
+          "toc": "Critics and defenders",
+          "text": "What critics say, what defenders answer"
+        },
+        "Three objections come up often.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Critic",
+            "Objection",
+            "Reply from defenders"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "Karl Popper[^popper1940]",
+                "A law that fits every outcome cannot be tested. If a leap comes, dialectics is right; if not, the node has not been reached yet.",
+                "Dialectics is a way of asking questions, not a machine for predictions."
+              ]
+            },
+            {
+              "cells": [
+                "Max Weber[^weber] and many historians",
+                "Religion, ideas and politics have a force of their own. Weber linked the spirit of capitalism to Protestant ethics.",
+                "Engels never denied that force. The economy decides only in the long run."
+              ]
+            },
+            {
+              "cells": [
+                "The historical record",
+                "The revolutions came in poor farming countries first, not in the most industrial ones.",
+                "An answer that goes back to Lenin and that Stalin made into a formula: the chain of world capitalism breaks at its weakest link. See [From theory to states](#states)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "What Marx wrote, what Engels and Soviet textbooks added",
+          "blocks": [
+            "It helps to see the doctrine as layers, added one after another.",
+            {
+              "type": "ul",
+              "items": [
+                "**Marx** used [[dialectics]] to study society and above all the economy. *Capital* is his main example. He wrote no textbook of philosophy, and the *Theses on Feuerbach* are two or three pages of private notes.",
+                "**Engels** extended dialectics to nature. *Anti-Dühring* gave the first overall account of the worldview. *Dialectics of Nature*, with the list of three laws, stayed unfinished and came out in 1925, thirty years after his death.",
+                "**Plekhanov and Lenin** made it the doctrine of a movement. Plekhanov spread the name “[[dialectical-materialism|dialectical materialism]]”; Lenin added the definition of matter and the stress on contradiction.",
+                "**Stalin’s pamphlet of 1938** fixed a short official version. It had the five-stage ladder, and it left out the negation of the negation.",
+                "**Vietnamese textbooks** follow the later Soviet arrangement, with the third law restored, and with revisions of their own."
+              ]
+            },
+            "Was Engels faithful to Marx? Scholars disagree. One side says that Engels turned a method for studying society into a theory of the whole universe, which Marx never asked for. If that is so, the “three laws” should not be called Marx’s.",
+            "The other side points to the facts of their partnership. The two worked together for almost forty years. Marx wrote a chapter for *Anti-Dühring*, on the history of economics, and Engels reported, after Marx’s death, that he had read him the whole manuscript before it was printed. No clear objection from him to its philosophy is known.",
+            "A careful reader can keep both points in mind. When you meet a claim, ask which layer it comes from. “The mode of production shapes politics” is Marx. “Nature follows three dialectical laws” is Engels. “There are exactly five stages” is the Soviet textbook. An argument against one layer does not automatically defeat the others."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "When philosophy ruled science",
+          "blocks": [
+            "In the Soviet Union [[dialectical-materialism|dialectical materialism]] was official doctrine, and it was used to judge scientific theories. The best-known case is biology.",
+            "Trofim Lysenko, an agronomist, claimed that plants could be changed quickly by their environment and pass on the change. He rejected genetics as “bourgeois” and idealist. He had Stalin’s support, and in 1948 his view became the only one allowed. More than 3,000 biologists were dismissed or imprisoned, and some were executed[^wiki-lysenko]. Soviet genetics was set back for many years.",
+            "What does the case show? Critics such as Popper see a danger in any philosophy that claims to know the laws of everything: it can always be used to overrule an inconvenient result[^popper1945]. Defenders answer that Lysenko broke the doctrine’s own rule. If [[practice]] is the test of truth, then the harvest and the experiment decide, not the quotation from a classic.",
+            "Both answers lead to the same working rule: a worldview may suggest questions, but it cannot replace evidence."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "A modern defence",
+          "blocks": [
+            "In 1978 the philosopher G. A. Cohen published *Karl Marx’s Theory of History: A Defence*[^cohen1978]. He wanted to state [[historical-materialism|historical materialism]] so clearly that people could argue with it.",
+            "Cohen saw a puzzle. If the [[productive-forces|productive forces]] come first, how can the [[relations-of-production|relations of production]] also help them grow? His answer was a *functional* explanation. Birds have hollow bones *because* hollow bones help them fly. In the same way, a society has certain relations of production *because* they suit the growth of its productive forces at that level. When they stop suiting it, they tend to be replaced.",
+            "Critics such as Jon Elster asked for the missing mechanism. In birds it is natural selection. What does the same work in history? The question is still debated. But the claim is now clear enough to be wrong, and that is what Cohen wanted[^wiki-histmat]."
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Water at normal pressure is heated from 20 °C to 90 °C and stays liquid. Which term names the range it is moving in?",
+          "options": [
+            "Leap",
+            "Measure",
+            "Node",
+            "New quality"
+          ],
+          "correct": 1,
+          "explain": "**Measure** (*độ*) is the range in which quantity changes while the quality stays the same: the water gets hotter and is still liquid. A **leap** would be the boiling itself, and 90 °C has not got there. A **node** is a single edge point, here 0 °C or 100 °C, not the stretch between them. There is no **new quality**, because hot water is still a liquid; only the quantity is new."
+        },
+        "To understand a society, then, look at how it produces. Marx took his own advice. He spent decades on one book about one mode of production: capitalism."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "economics",
+      "level": 2,
+      "title": "Marx’s economics: where does profit come from?",
+      "toc": "Marx’s economics",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "puzzle",
+          "text": "The puzzle in a shirt workshop",
+          "toc": "The puzzle"
+        },
+        "An owns a small shirt workshop. Minh works there. An pays the full price for cloth, a fair price for the sewing machine, and the going wage to Minh. The shirts are sold at a fair price. Nobody cheats anybody. Yet An starts the day with \\$160 and ends it with \\$200. Where did the extra \\$40 come from?",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "One day, 8 hours, 8 shirts",
+            "Amount"
+          ],
+          "rows": [
+            [
+              "Cloth and thread",
+              "\\$96"
+            ],
+            [
+              "Wear of the machine",
+              "\\$24"
+            ],
+            [
+              "Minh’s wage",
+              "\\$40"
+            ],
+            [
+              "**An pays out**",
+              "**\\$160**"
+            ],
+            [
+              "8 shirts sold at \\$25",
+              "**\\$200**"
+            ],
+            {
+              "hl": true,
+              "cells": [
+                "**Left over**",
+                "**\\$40**"
+              ]
+            }
+          ],
+          "num": [
+            1
+          ],
+          "caption": "The numbers are made up. The logic is from *Capital*. This workshop stays with us through the whole section."
+        },
+        "To answer, Marx starts one step earlier, with a simpler question: what does it mean that a shirt is “worth” \\$25?",
+        {
+          "type": "h3",
+          "id": "commodity",
+          "text": "Commodity and value"
+        },
+        "A shirt sewn for your own child is useful, but it is not a [[commodity]]. A shirt sewn to be sold is one: a useful product of labour, made for exchange. *Capital* opens with it, because in a capitalist society wealth appears as “an immense accumulation of commodities”.",
+        "Every commodity has two sides. Its [[use-value|use value]] is what it is good for: a shirt keeps you warm. Its [[value]] shows itself when it is exchanged. If one shirt swaps for 5 kg of rice, that ratio is its [[exchange-value|exchange value]]. You cannot wear rice or eat a shirt. What do they have in common that lets us put an equals sign between them? Marx’s answer: both are products of human labour. This is the [[labour-theory-of-value|labour theory of value]], which he took over from Smith and Ricardo and reworked.",
+        "Labour itself therefore has two sides. As [[concrete-labour|concrete labour]] it is a particular activity, sewing or planting, and makes a particular useful thing. As [[abstract-labour|abstract labour]] it is human effort in general, whatever the trade, and creates value. Marx regarded this distinction as his own discovery.",
+        "How much value, then? Not the hours this one worker happened to take, or the slowest tailor would make the dearest shirt. What counts is [[socially-necessary-labour-time|socially necessary labour time]]: the time needed under normal conditions, with average skill and intensity. Two changes are easy to confuse:",
+        {
+          "type": "ul",
+          "items": [
+            "**Productivity** rises: a better machine, more shirts in the same hour. Each shirt holds less labour, so its value falls.",
+            "**Intensity** rises: Minh works harder in the same hour. More labour goes into the day, so the day yields more value, but each shirt keeps the same value."
+          ]
+        },
+        "Actual prices swing around value as supply and demand change. Marx calls the rule behind them the [[law-of-value|law of value]]. It does three things without anyone giving orders: it moves producers towards goods that are short, it pushes them to improve their methods, and it separates winners from losers.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · “Marx says any labour creates value”",
+          "blocks": [
+            "He says the opposite in the first pages. If nobody has a use for the thing, the labour in it does not count. A hole dug and filled in again for ten hours is worth nothing."
+          ]
+        },
+        "{small|Source: Marx, *Capital* I, ch. 1 §1–3[^capital1].}",
+        {
+          "type": "h3",
+          "id": "money",
+          "text": "Money: the commodity everyone accepts",
+          "toc": "Money"
+        },
+        "Swapping a shirt for rice works only if the rice farmer wants a shirt today. Step by step, trade finds a way round this.",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "One swap",
+              "text": "1 shirt = 5 kg of rice."
+            },
+            {
+              "title": "Many swaps",
+              "text": "1 shirt = 5 kg of rice, or a knife, or some salt."
+            },
+            {
+              "title": "One common good",
+              "text": "Everyone in the area accepts the same good, for example salt."
+            },
+            {
+              "title": "Money",
+              "text": "Gold takes over that role for good; coins and notes follow."
+            }
+          ]
+        },
+        "Vietnamese textbooks teach five functions of money, taken from Marx:",
+        {
+          "type": "ul",
+          "items": [
+            "**Measure of value**: the tag on the shirt says \\$25.",
+            "**Means of circulation**: you hand over cash and take the shirt.",
+            "**Store of value**: gold kept in a drawer for bad times.",
+            "**Means of payment**: An takes cloth today and pays at the end of the month.",
+            "**World money**: a country settles its debts to another in gold or an accepted currency."
+          ]
+        },
+        "Money also hides something. We say “the price of coffee rose” as if coffee had done it, when behind the price stand farmers, traders and buyers. Marx calls this [[commodity-fetishism|commodity fetishism]]: relations between people look like relations between things.",
+        "{small|Source: Marx, *Capital* I, ch. 1 §3–4 and ch. 3[^capital1]; Vietnamese textbook for the list of five[^gt-ktct].}",
+        {
+          "type": "h3",
+          "id": "circuits",
+          "text": "Circulation: two ways to use money",
+          "toc": "Two circuits"
+        },
+        "Now we have goods and money, and we can watch them change hands. Marx calls this world of buying and selling [[circulation]]. The same banknote can move through it in two very different ways. Write C for commodity and M for money.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "C–M–C: selling in order to buy"
+                },
+                "A farmer sells \\$25 of rice and buys a shirt for \\$25. Money is only a go-between. The farmer ends with something different and useful, puts it on, and the movement stops. Nothing has grown, and nothing needed to."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "M–C–M′: buying in order to sell dearer"
+                },
+                "An lays out \\$160 on goods and ends with \\$200. It starts with money and ends with money, so the only sensible reason to do it is that the second sum is larger. And once An has \\$200, the same reason applies again. There is no natural end."
+              ]
+            }
+          ]
+        },
+        "M–C–M′ is the [[general-formula-for-capital|general formula for capital]]. The small mark in M′ means “more than M”. Money used in this way is [[capital]], and the increase, here \\$40, is [[surplus-value|surplus value]].",
+        "So capital is not a kind of object. A sewing machine in a museum is not capital. The same machine in An’s workshop is, because there it is part of value moving in order to grow, between people who own and people who work for them.",
+        "{small|Source: Marx, *Capital* I, ch. 4[^capital1].}",
+        {
+          "type": "h3",
+          "id": "contradiction-formula",
+          "text": "Where does capital come from? Not from haggling",
+          "toc": "Not from haggling"
+        },
+        "M′ is larger than M. The obvious guess is that the gain is made in circulation, by buying cheap and selling dear. Marx tests the guess with an example. A sells B wine worth £40 and gets corn worth £50 for it. A is £10 richer. But count everything on the table. Before the deal there was £40 of wine and £50 of corn, £90 in all. After the deal there is still £90. A gained exactly what B lost. Value has moved from one pocket to another, and none has been created.",
+        "What if everyone sells 10% too dear? Then each seller gains 10%, and loses it again when buying from the others. One clever trader can live off the rest. A whole class of owners cannot get rich by overcharging itself.",
+        "So leave circulation out? That fails too. If An never went to market, the \\$160 would lie in a drawer and stay \\$160. Cloth must be bought and shirts must be sold, or no money can become more money. Both exits are closed, and Marx states the puzzle in the sentence most students half-remember:",
+        {
+          "type": "quote",
+          "lang": "en",
+          "text": "It is therefore impossible for capital to be produced by circulation, and it is equally impossible for it to originate apart from circulation. It must have its origin both in circulation and yet not in circulation.",
+          "by": "Karl Marx",
+          "work": "Capital, volume I",
+          "where": "1867, ch. 5"
+        },
+        "Try it yourself. The first tab lets you haggle as hard as you like. The second follows An’s \\$160 through a whole day.",
+        {
+          "type": "viz",
+          "id": "viz-circuit",
+          "label": "Interactive · illustrative numbers",
+          "title": "Can trade alone make $40?",
+          "goal": "Try to create value by haggling, then by production, and compare the totals.",
+          "caption": [
+            "First move the selling price. Then open “Trade plus production” and press Next.",
+            "**Notice:** haggling only moves value from one pocket to the other; the total never changes. With production the total grows at one place only, step 3. Yet An had to buy on the market first and sell there last. That is Marx’s puzzle: [[surplus-value|surplus value]] arises in [[circulation|circulation]] and yet not in circulation.",
+            "**Limits:** the figure *assumes* that only labour adds new value. It shows what follows from that, not that it is true. It also leaves out that both sides of a trade usually prefer what they get: a gain in usefulness, which Marx accepts, but not a gain in value."
+          ],
+          "alt": [
+            "Only trade: An has a shirt worth \\$25 and a buyer has \\$50 in cash, \\$75 together. At a price of \\$30 An gains \\$5 and the buyer loses \\$5; the total is still \\$75. If everyone charges 10% more, An gains \\$2.50 as a seller and loses \\$2.50 as a buyer.",
+            "Trade plus production: \\$160 in cash becomes cloth and machine wear (\\$120) and a day of labour power (\\$40). In production Minh adds \\$80 of new value, so the total becomes \\$200. Eight shirts are sold at \\$25 each: \\$200, which is \\$160 plus \\$40."
+          ],
+          "texts": {
+            "trade-gain": "An sells above value. What An gains, the buyer loses: nothing new has been made.",
+            "trade-loss": "An sells below value. What the buyer gains, An loses: nothing new has been made.",
+            "trade-even": "The shirt sells at its value. Both sides hold the same value as before, in another form.",
+            "ten-percent": "An gains as a seller and loses the same as a buyer, because everyone else has raised prices too.",
+            "step-1": "An starts with \\$160 in cash.",
+            "step-2": "An buys cloth and machine wear for \\$120, and one day of Minh’s labour power for \\$40, its full value. The money has changed form; the total is the same.",
+            "step-3": "Minh works 8 hours and adds \\$80 of new value. The labour power cost \\$40. The total grows here, and only here.",
+            "step-4": "Eight shirts worth \\$25 each. The \\$40 of surplus is already inside them, but An cannot spend it yet.",
+            "step-5": "The shirts sell at full value. Nobody was cheated, and An holds \\$160 + \\$40.",
+            "chart-trade": "Total value before and after a sale",
+            "chart-make": "Value in An’s hands over five steps",
+            "value": "Value in An’s hands",
+            "start": "start",
+            "fresh": "new value",
+            "goods": "cloth, wear",
+            "power": "labour power",
+            "surplus": "surplus",
+            "wage": "covers the wage",
+            "shirts": "8 shirts",
+            "name-1": "Money",
+            "name-2": "Money into goods",
+            "name-3": "Production",
+            "name-4": "New goods",
+            "name-5": "Goods into money"
+          }
+        },
+        "{small|Source: Marx, *Capital* I, ch. 5[^capital1].}",
+        {
+          "type": "h3",
+          "id": "labour-power",
+          "text": "The answer: labour power",
+          "toc": "The answer: labour power"
+        },
+        "For both halves of that sentence to be true, An must find something quite unusual on the market. It must be on sale like any other good, so that it is bought *in* circulation. And using it must create new value, so that the growth happens *outside* circulation, in the workshop. Cloth cannot do this. When it is used up, its value simply reappears in the shirt.",
+        "There is one such commodity: [[labour-power|labour power]], a person’s ability to work. It can be bought and sold only under two conditions. The worker must be legally free to sell it, unlike a slave or a serf. And the worker must be “free” in a second, bitter sense: free of land, workshop and tools, with nothing else to sell.",
+        "Like every commodity it has two sides, and the whole answer lies in the gap between them.",
+        {
+          "type": "ul",
+          "items": [
+            "**Its value**, what it costs, is what Minh needs to live and return to work: food, housing, clothes, raising children. What counts as normal differs by country and time, so Marx says this value contains “a historical and moral element”. Here it is \\$40 a day. That equals 4 hours of work.",
+            "**Its use value**, what An gets, is the work itself: 8 hours, and each hour adds \\$10 of new value. That makes \\$80."
+          ]
+        },
+        "An pays \\$40, the full value, and receives work that adds \\$80. The difference, \\$40, belongs to An. The puzzle is solved without a single act of cheating. Labour power is bought in circulation, value grows in production, and the shirts are sold in circulation again. Capital arises in circulation and yet not in circulation.",
+        "Now An’s \\$160 falls into two parts. The \\$120 for cloth and machine wear only passes on its own value: this is [[constant-capital|constant capital]], *c*. The \\$40 for labour power comes back as \\$80: this is [[variable-capital|variable capital]], *v*. In Marx’s account only the second part makes capital grow.",
+        "Why does nobody see this on payday? Because the [[wage]] looks like payment for all eight hours of *labour*. Marx says it is the price of *labour power*. The payslip hides the point where the day splits in two.",
+        "{small|Source: Marx, *Capital* I, ch. 6, 8 and 19[^capital1].}",
+        {
+          "type": "h3",
+          "id": "surplus-value",
+          "text": "Surplus value: the day splits in two",
+          "toc": "Surplus value"
+        },
+        "Follow Minh through the day. In the first 4 hours Minh adds \\$40, exactly the wage. Marx calls this necessary labour time. In the next 4 hours Minh adds another \\$40, which An keeps. That is surplus labour time. If the day stopped at 4 hours, An would pay out \\$100 and own shirts worth \\$100: no surplus value.",
+        {
+          "type": "formula",
+          "label": "Value of the product, rate of surplus value",
+          "tex": [
+            "W = c + v + s = 120 + 40 + 40 = 200",
+            "s' = \\frac{s}{v}\\times 100\\% = \\frac{40}{40}\\times 100\\% = 100\\%"
+          ],
+          "legend": [
+            [
+              "*W*",
+              "value of the day’s shirts"
+            ],
+            [
+              "*c*",
+              "constant capital"
+            ],
+            [
+              "*v*",
+              "variable capital"
+            ],
+            [
+              "*s*",
+              "surplus value"
+            ]
+          ],
+          "say": "For every hour Minh works for the wage, Minh works another hour for An."
+        },
+        "The [[rate-of-surplus-value|rate of surplus value]] measures how the day is divided. An can raise it in two ways. One is to make the day longer: [[absolute-surplus-value|absolute surplus value]]. The other keeps the 8 hours but shortens the necessary part. If food and housing become cheaper to produce, \\$20 buys Minh the same life, and 2 hours are enough to earn it: [[relative-surplus-value|relative surplus value]].",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Case",
+            "Necessary + surplus",
+            "*v*",
+            "*s*",
+            "*s*/*v*"
+          ],
+          "rows": [
+            [
+              "Base: 8 hours",
+              "4 h + 4 h",
+              "\\$40",
+              "\\$40",
+              "100%"
+            ],
+            [
+              "Longer day: 10 hours",
+              "4 h + 6 h",
+              "\\$40",
+              "\\$60",
+              "150%"
+            ],
+            [
+              "Cheaper living: 8 hours",
+              "2 h + 6 h",
+              "\\$20",
+              "\\$60",
+              "300%"
+            ]
+          ],
+          "num": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "type": "viz",
+          "id": "viz-day",
+          "label": "Interactive · illustrative numbers",
+          "title": "One working day, split in two",
+          "goal": "Raise surplus value in two different ways and compare.",
+          "caption": [
+            "Drag the length of the day, or press Absolute and then Relative. The dashed strip is the base day.",
+            "**Notice:** the 10-hour day and doubled productivity both give \\$60. The first tires Minh more. The second leaves the hours alone, and Minh can still buy the same goods with \\$20 because they cost half as much; yet the split of the day has shifted. So living standards and the [[rate-of-surplus-value|rate of surplus value]] can move separately.",
+            "**Limits:** one worker and made-up prices. The wage is held at the value of [[labour-power|labour power]], while real wages also depend on unions, law and competition. Overtime pay is left out."
+          ],
+          "alt": [
+            "One hour of work adds \\$10 of new value and uses \\$15 of cloth and machine wear. In the base day of 8 hours, Minh makes up the \\$40 wage in 4 hours and works 4 more for An: surplus value \\$40, rate 100%.",
+            "A 10-hour day gives 4 + 6 hours: surplus \\$60, rate 150%. If the goods Minh lives on become twice as cheap to make, an 8-hour day splits into 2 + 6: wage \\$20, surplus \\$60, rate 300%. A 4-hour day gives no surplus."
+          ],
+          "texts": {
+            "base": "The base day: 4 hours make up the wage, 4 hours are surplus.",
+            "no-surplus": "The day ends exactly when Minh has made up the wage. An gets nothing extra.",
+            "longer": "Absolute surplus value: the day is longer, the necessary part is the same.",
+            "shorter": "A shorter day cuts only the surplus part. The wage still has to be made up first.",
+            "cheaper": "Relative surplus value: the day is as long as before, but the wage is made up sooner.",
+            "both": "Both levers are in use: the length of the day has changed, and the necessary part has shrunk.",
+            "chart": "The working day in hours and the value of its product",
+            "productivity": "Productivity where food and housing are made"
+          }
+        },
+        "How long may the day be? The buyer claims the right to use what was bought. The seller claims the right not to be worn out. “Between equal rights force decides”, Marx writes, meaning strikes, unions and laws. Britain’s Ten Hours Act of 1847, for women and young people in textile mills, came after years of such struggle.",
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · “Exploitation means a bad boss”",
+          "blocks": [
+            "In Marx [[exploitation]] is a technical word: surplus labour taken without payment, even by a kind owner who pays the full wage. Whether that is also unjust is a further question, and people who accept the analysis answer it differently."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Extra surplus value: why firms race for new machines",
+          "blocks": [
+            "Suppose An alone finds a machine that doubles output: 16 shirts in 8 hours. The market price is still set by the old workshops, \\$25. An collects [[extra-surplus-value|extra surplus value]].",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Case",
+                "*c*",
+                "*v*",
+                "*s*",
+                "Product",
+                "*s*/*v*",
+                "Rate of profit"
+              ],
+              "rows": [
+                [
+                  "Before",
+                  "\\$120",
+                  "\\$40",
+                  "\\$40",
+                  "\\$200",
+                  "100%",
+                  "25.0%"
+                ],
+                [
+                  "Only An has the machine",
+                  "\\$240",
+                  "\\$40",
+                  "\\$120",
+                  "\\$400",
+                  "300%",
+                  "42.9%"
+                ],
+                [
+                  "Every workshop has it, a shirt falls to \\$20",
+                  "\\$240",
+                  "\\$40",
+                  "\\$40",
+                  "\\$320",
+                  "100%",
+                  "14.3%"
+                ]
+              ],
+              "num": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            "The others must copy An or close. Once all have the machine, each shirt needs half an hour of sewing instead of one, and it falls to \\$20: \\$15 for cloth and machine, \\$5 of new value. The extra gain is gone.",
+            "Nobody planned this result, yet technology advanced everywhere. Marx saw in this race the reason why capitalism is so inventive. When it reaches the trades that produce food and clothes, it cheapens labour power and so turns into relative surplus value for all owners (*Capital* I, ch. 12[^capital1]). The last column also shows a surprise that returns [below](#profit): a step that is sensible for each firm can lower the rate of profit for all."
+          ]
+        },
+        {
+          "type": "numeric",
+          "q": "Your turn. The day is 9 hours and necessary labour time is 3 hours. Each hour adds \\$10 of new value. What is the rate of surplus value, in percent?",
+          "answer": 200,
+          "tol": "1%",
+          "unit": "%",
+          "explain": "The wage is 3 × \\$10 = \\$30. The other 6 hours give \\$60. \\$60 / \\$30 = 200%. If you got 67%, you divided by the whole day (6 of 9 hours). If you got 300%, you compared all the new value, \\$90, with the wage."
+        },
+        "{small|Source: Marx, *Capital* I, ch. 7, 9, 10 and 12[^capital1].}",
+        {
+          "type": "h3",
+          "id": "accumulation",
+          "text": "Accumulation: profit becomes capital",
+          "toc": "Accumulation"
+        },
+        "What does An do with the \\$40? If all of it goes on dinners and rent, tomorrow looks just like today. Marx calls this simple reproduction. If An puts \\$20 back into the workshop, \\$15 for more cloth and machine time and \\$5 for more labour power, the next day starts with \\$180 instead of \\$160. It ends with nine shirts worth \\$225, and surplus value of \\$45. This is the [[accumulation-of-capital|accumulation of capital]]: surplus value turned into new capital. Competition pushes every owner this way, because whoever stands still falls behind.",
+        "Capital grows large in two ways. In [[concentration-of-capital|concentration]] one firm grows out of its own profit. In [[centralisation-of-capital|centralisation]] existing firms merge or swallow one another, as when a clothing chain buys An’s workshop. The first adds to total capital. The second only gathers it in fewer hands.",
+        "As firms buy more machines, the ratio of constant to variable capital rises. Marx calls it the [[organic-composition-of-capital|organic composition of capital]], c/v. In the workshop it is 120/40 = 3; once every workshop has the faster machine, it is 240/40 = 6. Each dollar of capital then employs fewer people, and some are left without work. Marx calls them the [[reserve-army-of-labour|reserve army of labour]]: their presence holds wages down. He expected wealth to pile up at one end of society and misery at the other. In the rich countries real wages later rose a great deal; [the critics](#economics-critics) make much of that.",
+        "{small|Source: Marx, *Capital* I, ch. 23–25[^capital1].}",
+        {
+          "type": "h3",
+          "id": "primitive-accumulation",
+          "text": "Where the very first capital came from",
+          "toc": "The first capital"
+        },
+        "Profit makes capital, and capital makes profit. But then how did the circle start? The comfortable story is that long ago some people were thrifty and grew rich, while others were lazy and had to work for them. Marx calls the real process [[primitive-accumulation|primitive accumulation]] and describes something harsher: “the historical process of divorcing the producer from the means of production”.",
+        "Remember the two groups that had to meet: people with money, and people with nothing to sell but labour power. The second group was made when [[enclosure]] and eviction drove peasants off the land. The first grew rich through colonial plunder, the slave trade, state debt and protected trade. So capital, Marx writes, “comes dripping from head to foot, from every pore, with blood and dirt”. These are the first two streams in [section 2](#birth).",
+        "Many economic historians agree that the violence was real but give more weight to inventions, cheap coal and institutions in explaining why growth took off.",
+        "{small|Source: Marx, *Capital* I, ch. 26–31[^capital1].}",
+        {
+          "type": "h3",
+          "id": "turnover",
+          "text": "Circulation again: how fast capital goes round",
+          "toc": "Circuit and turnover"
+        },
+        "We know where the growth happens. But An’s capital must also keep moving. On its way round it wears three costumes, and this round trip is the [[circuit-of-capital|circuit of capital]].",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Money capital",
+              "text": "\\$160 in cash. An buys. (circulation)"
+            },
+            {
+              "title": "Productive capital",
+              "text": "Cloth, machine, Minh at work. Value grows. (production)"
+            },
+            {
+              "title": "Commodity capital",
+              "text": "8 shirts worth \\$200, waiting to be sold. (circulation)"
+            },
+            {
+              "title": "Money again",
+              "text": "\\$200 in cash, ready for the next round."
+            }
+          ]
+        },
+        "If one stage stops, all stop. An cannot pay for cloth with unsold shirts. A small crisis has begun.",
+        "The circuit repeated again and again, seen by how long each round takes, is the [[turnover-of-capital|turnover of capital]]. One round takes the time to produce plus the time to buy and sell. Suppose An has \\$4,800 for running costs, spends \\$160 a day and works 300 days a year.",
+        {
+          "type": "formula",
+          "label": "Number of turnovers in a year",
+          "tex": "n = \\frac{T}{t} = \\frac{300}{30} = 10",
+          "legend": [
+            [
+              "*T*",
+              "working days in a year"
+            ],
+            [
+              "*t*",
+              "days for one round"
+            ]
+          ],
+          "say": "The shorter each round, the more rounds fit into a year."
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "Money comes back after",
+            "Capital used per day",
+            "Turnovers a year",
+            "Surplus value a year"
+          ],
+          "rows": [
+            [
+              "30 days",
+              "\\$160",
+              "10",
+              "\\$12,000"
+            ],
+            [
+              "60 days",
+              "\\$80",
+              "5",
+              "\\$6,000"
+            ]
+          ],
+          "num": [
+            1,
+            2,
+            3
+          ],
+          "caption": "Same \\$4,800, same rate of surplus value. The price of the machine itself is left out to keep the sum simple."
+        },
+        "If customers pay after 60 days instead of 30, the same money keeps only half as much work going. Circulation creates no value in this theory, yet slow circulation halves what An earns. That is why firms fight for days in delivery, stock and payment.",
+        "Turnover also sorts capital in a new way. The machine passes on its value bit by bit over years: [[fixed-capital|fixed capital]]. Cloth and wages are used up and paid back in one round: [[circulating-capital|circulating capital]]. Do not mix this with constant and variable.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact"
+          ],
+          "head": [
+            "What An pays for",
+            "Does it create new value?",
+            "How does its value come back?"
+          ],
+          "rows": [
+            [
+              "Machine",
+              "No: constant",
+              "Bit by bit: fixed"
+            ],
+            [
+              "Cloth",
+              "No: constant",
+              "All at once: circulating"
+            ],
+            [
+              "Labour power",
+              "Yes: variable",
+              "All at once: circulating"
+            ]
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Can the whole economy keep going? The reproduction schemes",
+          "blocks": [
+            "An can restart tomorrow only if someone else has produced cloth and machines today, and Minh can live only if someone has produced food. Marx asks what must fit together for a whole society. He divides production into two departments.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Department",
+                "*c*",
+                "*v*",
+                "*s*",
+                "Total"
+              ],
+              "rows": [
+                [
+                  "I: machines, materials",
+                  "4,000",
+                  "1,000",
+                  "1,000",
+                  "6,000"
+                ],
+                [
+                  "II: consumer goods",
+                  "2,000",
+                  "500",
+                  "500",
+                  "3,000"
+                ]
+              ],
+              "num": [
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "Department I needs consumer goods for its workers and owners: 1,000 + 1,000 = 2,000. Department II needs new machines and materials: 2,000. The two can trade and start again at the same size. So simple reproduction requires that v + s of I equal c of II. For the economy to grow, v + s of I must be larger than c of II, so that extra machines are left over.",
+            "The balance is possible, but nobody in a market is in charge of it. Marx’s point is that it holds only by constant correction, and sometimes breaks (*Capital* II, ch. 20–21[^capital2])."
+          ]
+        },
+        "{small|Source: Marx, *Capital* II, parts 1–2[^capital2].}",
+        {
+          "type": "h3",
+          "id": "profit",
+          "text": "Profit, interest, rent, and a falling rate",
+          "toc": "Profit and its rate"
+        },
+        "An does not keep the whole \\$40. The shop that sells the shirts wants a share, so does the bank, so does the landlord. In Marx’s account they all divide the same surplus value, which appears under four names.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Name",
+            "Who gets it",
+            "Why they can claim it"
+          ],
+          "rows": [
+            [
+              "Industrial profit",
+              "The owner of the workshop",
+              "Organises production and holds the product"
+            ],
+            [
+              "Commercial profit",
+              "The merchant",
+              "Buys from the producer below value and sells at value"
+            ],
+            [
+              "Interest",
+              "The lender, the bank",
+              "Lends money that will be used as capital"
+            ],
+            [
+              "Ground rent",
+              "The landowner",
+              "Owns land that others need"
+            ]
+          ]
+        },
+        "An looks at the \\$40 in another way: it came from laying out \\$160. The [[rate-of-profit|rate of profit]] compares surplus value with *all* the capital, not only with wages. The same \\$40 is 100% of the wage but only 25% of An’s outlay.",
+        {
+          "type": "formula",
+          "label": "Rate of profit",
+          "tex": "p' = \\frac{s}{c+v}\\times 100\\% = \\frac{40}{160}\\times 100\\% = 25\\%"
+        },
+        "Now let machines spread. If c/v rises from 3 to 6 and the rate of surplus value stays at 100%, the rate of profit falls from 25% to 14.3%. Marx thought this pressure was built into capitalism, since new value comes only from labour and labour becomes a smaller part of capital. But he called it a *tendency* and listed forces that work against it.",
+        {
+          "type": "viz",
+          "id": "viz-profit-rate",
+          "label": "Interactive · illustrative numbers",
+          "title": "More machines, lower rate of profit?",
+          "goal": "See when Marx’s tendency holds and what stops it.",
+          "caption": [
+            "Drag c/v to the right, then raise the rate of surplus value. The two buttons play the two halves of the argument.",
+            "**Notice:** moving right along one curve, the [[rate-of-profit|rate of profit]] falls. Raising s/v lifts the whole curve: going from 100% to 175% exactly cancels the step from c/v = 3 to c/v = 6. So the fall is a *tendency* with brakes. The hollow points are Marx’s own table (*Capital* III, ch. 13)[^capital3].",
+            "**Limits:** c/v and s/v are free sliders here. In reality new machines change both together, and also make machines cheaper. Whether the rate must fall in the long run is disputed[^wiki-trpf][^heinrich2013]. The figure does not settle it."
+          ],
+          "alt": [
+            "Rate of profit = (s/v) ÷ (1 + c/v). With s/v at 100%, the rate is 66.7% at c/v = 0.5, 50.0% at 1, 33.3% at 2, 25.0% at 3, 20.0% at 4, 14.3% at 6 and 11.1% at 8.",
+            "The opening point is An’s workshop: c/v = 3, s/v = 100%, rate of profit 25.0%, or \\$40 on \\$160. With c/v = 6 and s/v = 175% the rate is again 25.0%."
+          ],
+          "texts": {
+            "chart": "Rate of profit against organic composition"
+          }
+        },
+        {
+          "type": "details",
+          "summary": "Six brakes, and Okishio",
+          "blocks": [
+            "Marx lists what can slow or reverse the fall: harder exploitation, wages pushed below the value of labour power, cheaper machines, a surplus of workers for hire, foreign trade, and share capital. The third matters most in later debate. If machines themselves become cheaper to make, c/v need not rise even when a workshop is full of them.",
+            "In 1961 the Japanese economist Nobuo Okishio went further. Suppose firms adopt a new method only when it cuts their costs, and the real wage stays the same. Then, he showed, the average rate of profit cannot fall as a result; it tends to rise[^wiki-trpf]. Defenders of Marx attack the assumptions, for example that prices settle at once.",
+            "Michael Heinrich, who works on the manuscripts, argues that Marx himself grew doubtful about the law in his last years[^heinrich2013]. Whether actual profit rates have fallen over the long run is still disputed."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Average profit, and the transformation problem",
+          "blocks": [
+            "Here is a difficulty Marx saw himself. Two branches each use \\$160 of capital with a rate of surplus value of 100%. Sewing shirts needs many materials. A tailoring service needs mostly people.",
+            {
+              "type": "table",
+              "sheet": true,
+              "variants": [
+                "compact"
+              ],
+              "head": [
+                "Branch",
+                "*c*",
+                "*v*",
+                "*s*",
+                "Value",
+                "Own rate of profit",
+                "Price with average profit"
+              ],
+              "rows": [
+                [
+                  "Shirts",
+                  "\\$120",
+                  "\\$40",
+                  "\\$40",
+                  "\\$200",
+                  "25%",
+                  "\\$240"
+                ],
+                [
+                  "Tailoring",
+                  "\\$40",
+                  "\\$120",
+                  "\\$120",
+                  "\\$280",
+                  "75%",
+                  "\\$240"
+                ],
+                {
+                  "hl": true,
+                  "cells": [
+                    "Together",
+                    "\\$160",
+                    "\\$160",
+                    "\\$160",
+                    "\\$480",
+                    "50%",
+                    "\\$480"
+                  ]
+                }
+              ],
+              "num": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            "Nobody would stay in shirts at 25% when tailoring pays 75%. Capital moves until both earn the average, 160/320 = 50%. Each branch then sells at 160 + 80 = \\$240, its price of production. The totals still match, 480 and 480, but single prices no longer equal values.",
+            "The problem lies one step back. Cloth and wage goods are bought at these new prices too, yet the table still counts c and v at their values. From Bortkiewicz in the early 1900s on, economists showed that once the inputs are corrected, Marx’s two totals, prices equal to values and profit equal to surplus value, cannot in general both hold[^wiki-transform].",
+            "Some Marxists answer with other readings of the theory in which both totals hold. Others, following Piero Sraffa, drop labour values and keep the analysis of classes and of how the product is divided. Critics take the problem as a reason to give up the theory of value."
+          ]
+        },
+        "{small|Source: Marx, *Capital* III, ch. 9 and 13–15[^capital3].}",
+        {
+          "type": "h3",
+          "id": "crises",
+          "text": "Crises of too much",
+          "toc": "Crises"
+        },
+        "Warehouses are full of coats while people who are cold cannot pay for one. The *Manifesto* calls this “the epidemic of over-production”[^manifesto], something earlier ages would have found absurd. Marx saw the root in a mismatch: production has become social, but ownership stays private. Each owner holds wages down and expands output, and then all of them need customers.",
+        "Marxists read 1929 and 2008 in this light. Mainstream economists point instead to money, banks and confidence; one of their answers, from [Keynes](#keynes), comes in section 6.",
+        {
+          "type": "h3",
+          "id": "economics-critics",
+          "text": "What critics say, what defenders answer",
+          "toc": "Critics and replies"
+        },
+        "Everything above rests on one assumption: only labour adds new value. This is where most critics begin.",
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Critic",
+            "Objection",
+            "Reply"
+          ],
+          "rows": [
+            [
+              "Jevons, Menger, Walras in the 1870s[^wiki-marginalism]; Böhm-Bawerk, 1896[^bohm1896]",
+              "Value comes from scarcity and from how useful one more unit is. Water is vital but cheap, because there is plenty; diamonds are the reverse.",
+              "Marx explains goods that can be reproduced, and the relation between classes. He does not try to explain every single price."
+            ],
+            [
+              "Many economists since the 1800s",
+              "An waited for the money, took a risk and organised the work. Profit pays for that.",
+              "Organising is labour, and Marx counts it. Owning is not. A shareholder who never visits the workshop still gets paid."
+            ],
+            [
+              "Historians and economists looking at the record",
+              "Real wages in rich countries rose many times over and a large middle class grew. That is not misery at one pole.",
+              "Unions and laws won part of that. And inequality of wealth has grown again in recent decades, as Piketty documents[^piketty2014]."
+            ]
+          ]
+        },
+        "Most economists today do not use the labour theory of value. Marx’s questions have lasted better: who has power at work, why crises return, and why capital gathers in few hands.",
+        {
+          "type": "details",
+          "summary": "What survives in other forms",
+          "blocks": [
+            "Some of Marx’s themes are now studied with other tools, by people who would not call themselves Marxists.",
+            {
+              "type": "ul",
+              "items": [
+                "**Power over wages.** If a town has one big employer, workers cannot easily leave, and the firm can pay less than their work brings in. Economists call this monopsony, a market with one main buyer. The conclusion sounds like Marx, but the reason is different: it comes from weak competition, not from every wage contract.",
+                "**Inequality.** Tax records and surveys are used to follow who owns what over a century or more. The research measures concentration without needing a theory of value.",
+                "**Crises.** Some models let booms breed their own busts through debt and speculation. That is close in spirit to Marx, for whom crises come from inside the system and not from bad luck."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Check yourself. An pays full price for everything and sells at full value. Which sentence is Marx’s explanation of the \\$40?",
+          "options": [
+            "The shirts are priced a little above what they are worth, and the buyers pay the difference.",
+            "The sewing machine makes new value while it runs, on top of its own cost.",
+            "Minh’s work adds more value in a day than Minh’s labour power costs for that day.",
+            "Minh is paid less than the going wage, so part of the wage stays with An."
+          ],
+          "correct": 2,
+          "explain": "Labour power costs \\$40 and the day’s work adds \\$80. Selling above value only moves money from the buyer to An, and across all sellers and buyers it cancels out. In Marx’s theory the machine passes on its \\$24 of wear and nothing more. Underpaying Minh does happen in real life, but Marx’s claim is stronger: the \\$40 appears even when the full wage is paid."
+        },
+        "One question stays open. Marx spent decades analysing capitalism, and said little about how to run what comes after it. Lenin had to answer that, in a poor farming country."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "states",
+      "level": 2,
+      "title": "From theory to states: Lenin, the USSR, China, Vietnam",
+      "toc": "Theory to states",
+      "blocks": [
+        "Marx spent decades on how capitalism works and only a few pages on what comes after it. In the *Critique of the Gotha Programme* he sketched two phases. At first people would be paid according to the work they do. Later, when there is plenty, the rule would be an older slogan that he took up: “From each according to his ability, to each according to his needs”[^gotha]. He left no manual for running a ministry, setting a price or choosing a leader.",
+        "Lenin had to answer that, in a poor farming country. His additions, joined to Marx’s theory and fixed into an official doctrine under Stalin, are called [[marxism-leninism|Marxism–Leninism]]. So the Soviet system was not drawn up by Marx. How far his theory led towards it is still argued over.",
+        {
+          "type": "h3",
+          "id": "lenin",
+          "text": "Lenin’s three additions",
+          "toc": "Lenin’s three additions"
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "Addition",
+            "The argument",
+            "What followed from it"
+          ],
+          "rows": [
+            [
+              "**The [[vanguard-party|vanguard party]]**. *What Is to Be Done?*, 1902[^lenin-witbd]",
+              "Left to themselves, workers fight for better wages and hours. Political class consciousness “can be brought to the workers only from without”, by people who study the whole of society.",
+              "A disciplined party of professional revolutionaries leads the class."
+            ],
+            [
+              "**[[imperialism|Imperialism]]**. *Imperialism, the Highest Stage of Capitalism*, 1917[^lenin-imp]",
+              "Not just “having an empire”, but “the monopoly stage of capitalism”. Five features: monopolies; banks and industry merged into [[finance-capital|finance capital]]; export of capital; international cartels that share out markets; a world whose territory the great powers have already divided.",
+              "Capitalism is one world chain. Lenin’s followers, Stalin above all, concluded that revolution can start where a link is weakest, even in a poor country such as Russia."
+            ],
+            [
+              "**The state**. *The State and Revolution*, written 1917[^lenin-state]",
+              "A state serves the ruling class, so workers cannot simply take over the old one. They must smash it and build their own rule, the [[dictatorship-of-the-proletariat|dictatorship of the proletariat]].",
+              "When classes disappear, this state was expected to wither away. In practice it grew."
+            ]
+          ]
+        },
+        "Some of the first critics stood on the same side. In 1918 the German Marxist Rosa Luxemburg supported the Russian Revolution but warned that without free debate, public life would die out and a bureaucracy would be left to rule[^wiki-luxemburg].",
+        "The timeline shows how the books and the events line up. Look at the lane for Vietnam while you read the rest of this section.",
+        {
+          "type": "data-figure",
+          "name": "hist-timeline",
+          "id": "viz-timeline",
+          "label": "Timeline",
+          "title": "Ideas and events, 1680–2025",
+          "goal": "See which idea came before which event, and what was happening in Vietnam at the same time.",
+          "data": {
+            "range": [
+              1670,
+              2030
+            ],
+            "hint": "Choose an item to read about it. Turn on Measure and choose two items to see the time between them.",
+            "lanes": [
+              {
+                "name": "Ideas",
+                "items": [
+                  {
+                    "title": "Two Treatises (Locke)",
+                    "kind": "Book",
+                    "date": 1689,
+                    "text": "Government rests on consent and must protect life, liberty and property."
+                  },
+                  {
+                    "title": "Wealth of Nations (Smith)",
+                    "kind": "Book",
+                    "date": 1776,
+                    "text": "Division of labour and free exchange can make a nation rich."
+                  },
+                  {
+                    "title": "Reflections (Burke)",
+                    "kind": "Book",
+                    "date": 1790,
+                    "text": "A year into the French Revolution, Burke defends slow change and inherited institutions."
+                  },
+                  {
+                    "title": "Manifesto",
+                    "kind": "Book",
+                    "date": 1848,
+                    "text": "Marx and Engels: history as class struggle. A pamphlet for a small workers’ league."
+                  },
+                  {
+                    "title": "Capital I",
+                    "kind": "Book",
+                    "date": 1867,
+                    "text": "Marx’s analysis of commodities, surplus value and accumulation."
+                  },
+                  {
+                    "title": "Capital III",
+                    "kind": "Book",
+                    "date": 1894,
+                    "text": "Edited by Engels from Marx’s manuscripts, eleven years after Marx’s death."
+                  },
+                  {
+                    "title": "Bernstein’s reformism",
+                    "kind": "Book",
+                    "date": 1899,
+                    "text": "A German Marxist argues for reaching socialism through elections and reforms."
+                  },
+                  {
+                    "title": "Lenin’s Imperialism",
+                    "kind": "Book",
+                    "date": 1917,
+                    "text": "Imperialism as the monopoly stage of capitalism. Written in 1916, printed in 1917."
+                  },
+                  {
+                    "title": "General Theory (Keynes)",
+                    "kind": "Book",
+                    "date": 1936,
+                    "text": "In a slump the state can restore jobs by raising demand."
+                  },
+                  {
+                    "title": "Road to Serfdom (Hayek)",
+                    "kind": "Book",
+                    "date": 1944,
+                    "text": "A warning that central planning threatens political freedom."
+                  }
+                ]
+              },
+              {
+                "name": "World",
+                "items": [
+                  {
+                    "title": "Industrial Revolution in Britain",
+                    "kind": "Economy",
+                    "from": 1760,
+                    "to": 1840,
+                    "text": "Factories and steam change how people work. The years are the usual approximate limits."
+                  },
+                  {
+                    "title": "French Revolution",
+                    "kind": "Politics",
+                    "from": 1789,
+                    "to": 1799,
+                    "text": "The monarchy falls; rights are declared; terror and then a general follow."
+                  },
+                  {
+                    "title": "October Revolution",
+                    "kind": "Politics",
+                    "date": "1917-11-07",
+                    "text": "The Bolsheviks take power in Russia: 25 October in the old Russian calendar."
+                  },
+                  {
+                    "title": "USSR",
+                    "kind": "Politics",
+                    "from": 1922,
+                    "to": 1991,
+                    "text": "The first state to call Marxism–Leninism its doctrine."
+                  },
+                  {
+                    "title": "Fascist Italy",
+                    "kind": "Politics",
+                    "from": 1922,
+                    "to": 1943,
+                    "text": "Mussolini’s rule: one leader, no opposition."
+                  },
+                  {
+                    "title": "Great Depression",
+                    "kind": "Economy",
+                    "from": 1929,
+                    "to": 1939,
+                    "text": "Mass unemployment shakes faith in markets that correct themselves."
+                  },
+                  {
+                    "title": "Nazi Germany",
+                    "kind": "Politics",
+                    "from": 1933,
+                    "to": 1945,
+                    "text": "Hitler’s dictatorship, built on racial doctrine; it starts the war in Europe."
+                  },
+                  {
+                    "title": "People’s Republic of China",
+                    "kind": "Politics",
+                    "date": "1949-10-01",
+                    "text": "The Communist Party of China wins the civil war and founds a new state."
+                  },
+                  {
+                    "title": "China’s reforms",
+                    "kind": "Economy",
+                    "date": 1978,
+                    "text": "Markets return step by step, under the same party."
+                  },
+                  {
+                    "title": "Great Recession",
+                    "kind": "Economy",
+                    "from": 2007,
+                    "to": 2009,
+                    "text": "A banking crisis that began in the United States spreads across the world."
+                  }
+                ]
+              },
+              {
+                "name": "Human cost",
+                "items": [
+                  {
+                    "title": "Atlantic slave trade",
+                    "kind": "Mass death",
+                    "from": 1501,
+                    "to": 1867,
+                    "text": "About 12.5 million Africans shipped; about 10.7 million survived the crossing. The bar starts before the left edge."
+                  },
+                  {
+                    "title": "Irish famine",
+                    "kind": "Mass death",
+                    "from": 1845,
+                    "to": 1852,
+                    "text": "About a million deaths under British rule: potato blight, made worse by government policy."
+                  },
+                  {
+                    "title": "Soviet famine",
+                    "kind": "Mass death",
+                    "from": 1930,
+                    "to": 1933,
+                    "text": "About 5.7–8.7 million deaths, during forced collectivisation."
+                  },
+                  {
+                    "title": "Great Purge",
+                    "kind": "Mass death",
+                    "from": 1937,
+                    "to": 1938,
+                    "text": "681,692 recorded executions in the USSR."
+                  },
+                  {
+                    "title": "Holocaust",
+                    "kind": "Mass death",
+                    "from": 1941,
+                    "to": 1945,
+                    "text": "About six million Jews murdered by Nazi Germany and its helpers."
+                  },
+                  {
+                    "title": "Bengal famine",
+                    "kind": "Mass death",
+                    "from": 1943,
+                    "to": 1944,
+                    "text": "An estimated 0.8–3.8 million deaths under British rule, in wartime."
+                  },
+                  {
+                    "title": "Chinese famine",
+                    "kind": "Mass death",
+                    "from": 1959,
+                    "to": 1961,
+                    "text": "Most estimates: 15 to 46 million deaths, after the Great Leap Forward began."
+                  }
+                ]
+              },
+              {
+                "name": "Vietnam",
+                "items": [
+                  {
+                    "title": "Communist Party founded",
+                    "kind": "Politics",
+                    "date": "1930-02-03",
+                    "text": "Founded under French rule, at a meeting in Hong Kong led by the future Hồ Chí Minh."
+                  },
+                  {
+                    "title": "Famine",
+                    "kind": "Mass death",
+                    "from": 1944,
+                    "to": 1945,
+                    "text": "Estimates from 400,000 to 2 million deaths, under French rule and Japanese occupation."
+                  },
+                  {
+                    "title": "Independence declared",
+                    "kind": "Politics",
+                    "date": "1945-09-02",
+                    "text": "Hồ Chí Minh reads the Declaration of Independence in Hanoi."
+                  },
+                  {
+                    "title": "Land reform",
+                    "kind": "Politics",
+                    "from": 1953,
+                    "to": 1956,
+                    "text": "Land goes to poor peasants; thousands are executed. The government admits errors in 1956."
+                  },
+                  {
+                    "title": "Vietnam War",
+                    "kind": "Mass death",
+                    "from": 1955,
+                    "to": 1975,
+                    "text": "Estimates from about 1 million to more than 3 million deaths. The start year depends on who is counting."
+                  },
+                  {
+                    "title": "War ends",
+                    "kind": "Politics",
+                    "date": "1975-04-30",
+                    "text": "North Vietnamese and Liberation Army forces enter Saigon and the war ends. The country is formally reunified in 1976."
+                  },
+                  {
+                    "title": "Boat people",
+                    "kind": "Mass death",
+                    "from": 1975,
+                    "to": 1995,
+                    "text": "Nearly 800,000 reach other countries by sea. Deaths on the way: unknown, estimates from 30,000 to 250,000."
+                  },
+                  {
+                    "title": "Đổi Mới",
+                    "kind": "Economy",
+                    "date": "1986-12",
+                    "text": "The 6th Party Congress opens the economy to household farming, private business and foreign trade."
+                  },
+                  {
+                    "title": "“Socialist-oriented market economy”",
+                    "kind": "Economy",
+                    "date": 2001,
+                    "text": "The 9th Party Congress names it the general model of the economy."
+                  },
+                  {
+                    "title": "Resolution 68",
+                    "kind": "Economy",
+                    "date": "2025-05-04",
+                    "text": "The private sector is called one of the most important driving forces of the economy."
+                  }
+                ]
+              }
+            ]
+          },
+          "caption": [
+            "Drag sideways to move, use + and − to zoom, and filter by kind.",
+            "**Notice:** *Capital* came fifty years before the first state built in its name. Deaths on a mass scale happened under slavery and empire, under Nazism, and under communist states. Vietnam’s lane has the famine of 1945 before any of its own experiments.",
+            "**Limits:** these are 37 items out of thousands, and choosing is already a judgement. Death tolls are estimates with ranges[^wiki-slavetrade][^wiki-sovfamine][^wiki-purge][^wiki-holocaust][^wiki-chinafamine][^wiki-vnfamine][^wiki-irish][^wiki-bengal][^wiki-vnwar][^wiki-boat]. Two things standing near each other in time does not mean that one caused the other."
+          ],
+          "alt": [
+            {
+              "type": "ul",
+              "items": [
+                "**Ideas:** 1689 Two Treatises (Locke); 1776 Wealth of Nations (Smith); 1790 Reflections (Burke); 1848 Manifesto; 1867 Capital I; 1894 Capital III; 1899 Bernstein’s reformism; 1917 Lenin’s Imperialism; 1936 General Theory (Keynes); 1944 Road to Serfdom (Hayek).",
+                "**World:** 1760–1840 Industrial Revolution in Britain; 1789–1799 French Revolution; 1917 October Revolution; 1922–1991 USSR; 1922–1943 Fascist Italy; 1929–1939 Great Depression; 1933–1945 Nazi Germany; 1949 People’s Republic of China; 1978 China’s reforms; 2007–2009 Great Recession.",
+                "**Human cost:** 1501–1867 Atlantic slave trade; 1845–1852 Irish famine; 1930–1933 Soviet famine; 1937–1938 Great Purge; 1941–1945 Holocaust; 1943–1944 Bengal famine; 1959–1961 Chinese famine.",
+                "**Vietnam:** 1930 Communist Party founded; 1944–1945 Famine; 1945 Independence declared; 1953–1956 Land reform; 1955–1975 Vietnam War; 1975 War ends; 1975–1995 Boat people; 1986 Đổi Mới; 2001 “Socialist-oriented market economy”; 2025 Resolution 68."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ussr",
+          "text": "The USSR, 1922–1991",
+          "toc": "The USSR"
+        },
+        "The first state built on this doctrine grew out of the October Revolution of 1917. Its record has two columns, and neither cancels the other.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "What was built"
+                },
+                "A poor farming empire became an industrial power within a few decades. Schooling and health care reached most of the population.",
+                "It carried the main land war against Nazi Germany and lost about 27 million people in the Second World War[^wiki-ussrww2]."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "What it cost"
+                },
+                {
+                  "type": "ul",
+                  "items": [
+                    "One-party rule from the start.",
+                    "The famine of 1930–33 killed about 5.7–8.7 million people. Forced collectivisation and grain seizure drove it; poor harvests in 1931 and 1932 made it worse[^wiki-sovfamine][^davies-wheatcroft].",
+                    "681,692 executions were recorded in 1937–38, the Great Purge. Estimates of all its deaths run from about 700,000 to 1.2 million[^wiki-purge].",
+                    "About 18 million people passed through the Gulag camps; an estimated 1.5–1.76 million died there[^wiki-gulag]."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Historians still debate whether the famine in Ukraine was genocide. In its last decades the Soviet economy grew slowly and shops were often short of goods. In 1991 the state fell apart.",
+        {
+          "type": "h3",
+          "id": "china",
+          "text": "China: from the Great Leap to markets",
+          "toc": "China"
+        },
+        "The People’s Republic was founded in 1949. From 1958 the Great Leap Forward pushed peasants into huge communes to speed up industry and farming at once. The famine of 1959–61 followed. Most estimates run from 15 to 46 million deaths[^wiki-chinafamine]. One cause that economists point to is a system of grain quotas that could not react to bad news: the state went on taking grain as if the harvest had been good[^meng2015]. From 1966 to 1976 the Cultural Revolution brought persecution and closed schools; estimates of the dead run from hundreds of thousands to 2 million[^wiki-cultrev].",
+        "From 1978 the same party opened the economy to markets and kept political power for itself. By 2018 about 800 million people had left extreme poverty[^wiki-chinareform]. Inequality rose, and there was no political opening to match.",
+        {
+          "type": "h3",
+          "id": "ho-chi-minh",
+          "text": "Ho Chi Minh Thought",
+          "toc": "Ho Chi Minh Thought"
+        },
+        "Hồ Chí Minh came to Lenin through a practical question: how can a colony become free? Many European socialists had little to say about colonies. In July 1920 he read Lenin’s theses on the subject and found an answer there. His main line ties national independence to [[socialism|socialism]]:",
+        {
+          "type": "quote",
+          "lang": "en",
+          "text": "To save the country and free the nation there is no other road than the road of proletarian revolution.",
+          "by": "Hồ Chí Minh",
+          "where": "quoted in Vietnamese textbooks; our translation"
+        },
+        "Vietnamese textbooks teach three more themes: the great unity of the whole nation, a state of the people, by the people and for the people, and revolutionary ethics (hard work, thrift, integrity, uprightness). In 1991 the 7th Party Congress named [[ho-chi-minh-thought|Ho Chi Minh Thought]], together with Marxism–Leninism, as the Party’s foundation[^wiki-hcm].",
+        {
+          "type": "h3",
+          "id": "vietnam",
+          "text": "Vietnam before 1986",
+          "toc": "Vietnam before 1986"
+        },
+        "Vietnam was under French rule, and from 1940 under Japanese occupation as well. The famine of 1944–45 killed an estimated 400,000 to 2 million people; French and Japanese wartime policy, floods and other natural disasters all had a part in it[^wiki-vnfamine]. Independence was declared in September 1945. Two long wars followed: the first against France, the second with the United States as a main party. Estimates of the dead in the second run from about 1 million to more than 3 million[^wiki-vnwar]. It ended in April 1975, and the country was formally unified in 1976.",
+        "In the North, the land reform of 1953–56 gave land to poor peasants. Many people were executed. The historian Edwin Moïse estimated about 13,500; other estimates run from 800 to 200,000, and several scholars consider the highest exaggerated. The government admitted errors in 1956[^wiki-vnland][^moise1976].",
+        "After 1975 central planning covered the whole country. Goods were rationed and short, and inflation passed 700% a year before the reforms[^wiki-doimoi]. At least 200,000–300,000 officers and officials of the former southern government were held in re-education camps, some of them for more than ten years[^wiki-reeducation]. Many people left by sea, to escape persecution, poverty or both. Nearly 800,000 reached other countries. How many died on the way is not known: 200,000–250,000 is the figure attributed to the UN refugee agency (UNHCR), while a journalist’s estimate in 1981 was 30,000[^wiki-boat].",
+        {
+          "type": "h3",
+          "id": "doi-moi",
+          "text": "Đổi Mới: markets under the Party",
+          "toc": "Đổi Mới"
+        },
+        "In December 1986 the 6th Party Congress launched [[doi-moi|Đổi Mới]], “renovation”. Families could farm for themselves, private business became legal, and the country opened to foreign trade. In 2001 the 9th Congress named the general model of this path[^moit-dh9]:",
+        {
+          "type": "defs",
+          "items": [
+            [
+              "[[socialist-oriented-market-economy|Socialist-oriented market economy]]",
+              "The official meaning, in the wording used since 2016: an economy that runs fully on market laws, is managed by a law-based socialist state and led by the Party, and aims at “rich people, strong country, democracy, justice, civilisation”[^plo-dh12]."
+            ]
+          ]
+        },
+        "In May 2025 the Politburo’s Resolution 68 went a step further and called the private sector one of the most important driving forces of the economy[^res68]. Over the reform years, the share of people living on less than \\$2.15 a day fell from 45% in 1992 to under 1% in 2022[^oecd-vn].",
+        "Is the result socialist? Marx, after all, described the first phase after capitalism as one of common ownership. Three readings compete.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "The official reading"
+                },
+                "A long transition. Productive forces must grow first; Marx himself wrote in 1859 that a society does not pass away before it has used up its room to develop[^marx-preface]."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Liberal critics"
+                },
+                "It is capitalism with a single party: freedom in the market without freedom in politics."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Left critics"
+                },
+                "Workers do not control the surplus they produce, neither in private firms nor in state ones."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Could planning have worked? The calculation debate",
+          "blocks": [
+            "Suppose you plan a railway. You can cut through a hill with many workers, or go around it with more steel. Which wastes less? A private firm compares prices. In 1920 Ludwig von Mises argued that where the state owns all machines and land, nobody buys or sells them, so they have no real prices, and the planner cannot compare[^wiki-calculation].",
+            "Oskar Lange, a socialist economist, replied that planners can set prices by trial and error: if steel runs short, raise its price; if it piles up, lower it. In 1945 Hayek moved the argument on. The deeper problem is that the facts a planner needs are scattered among millions of people and change every day[^hayek1945].",
+            "Two questions keep the debate open. Large firms plan a great deal inside their own walls, so planning can work at some scale; the question is which. And computers now process far more data than any planner of 1945 could. Optimists say this changes the answer. Critics say that much of the knowledge never becomes data, and that people have reasons to report false numbers."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "What Vietnamese textbooks say about the socialist-oriented market economy",
+          "blocks": [
+            "The course *Kinh tế chính trị Mác – Lênin* describes the model by five features[^gt-ktct]:",
+            {
+              "type": "ul",
+              "items": [
+                "**Goal:** develop the productive forces and raise living standards, towards “rich people, strong country, democracy, justice, civilisation”.",
+                "**Ownership:** many forms side by side. The state sector plays the leading role; the private sector is an important driver.",
+                "**Management:** a law-based socialist state manages the economy, under the leadership of the Party.",
+                "**Distribution:** mainly by work and economic results, also by capital contributed, plus social welfare.",
+                "**Growth and justice:** each step of growth should go together with social progress and fairness."
+              ]
+            },
+            "Most of these features also describe mixed economies elsewhere. What sets the model apart, in its own terms, is the leading role of the state sector and of the Party."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Why did so many die? Three explanations",
+          "blocks": [
+            "Historians agree that the deaths under Stalin and Mao were on a huge scale. They weigh the causes differently.",
+            {
+              "type": "ul",
+              "items": [
+                "**The idea itself** (stressed by the historian Martin Malia). A doctrine that divides people into classes with history on one side can turn whole groups into enemies. If the party holds the one truth, doubt becomes betrayal.",
+                "**The situation** (stressed by Isaac Deutscher, a biographer of Stalin). These states were born in war and poverty and surrounded by hostile powers. Leaders rushed to industrialise and took the grain for it from the villages.",
+                "**The institutions** (stressed by the economist Amartya Sen). With no free press, no opposition and no elections, local officials reported false harvests, and no one could safely correct them."
+              ]
+            },
+            "Sen argued that famine is rare where there are elections and a free press, because rulers there have to react. The three do not exclude each other."
+          ]
+        },
+        "Marxism–Leninism was one answer to the troubles of 1800s capitalism. Others left the same crossroads by different roads."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "branches",
+      "level": 1,
+      "title": "Other roads from the same crossroads",
+      "toc": "Other branches",
+      "blocks": [
+        "In 1899 Eduard Bernstein, a leading German socialist, looked at the figures and saw that capitalism was not collapsing. Workers could vote, unions were growing, small firms were surviving. If so, why wait for a revolution? His question split the socialist movement. It is one of six roads in this section.",
+        {
+          "type": "entry",
+          "id": "social-democracy",
+          "no": "1",
+          "title": "Social democracy",
+          "toc": "Social democracy",
+          "slots": [
+            [
+              "Core idea",
+              "Keep markets and elections, and use them to change capitalism step by step: unions, public schools, health insurance, pensions. This is [[social-democracy|social democracy]]."
+            ],
+            [
+              "Strongest case",
+              "It improves lives now, without civil war, and voters can undo its mistakes."
+            ],
+            [
+              "Criticism",
+              "From the left, Rosa Luxemburg: it softens capitalism and leaves the owners in charge. From the right, Hayek and others: high taxes and heavy rules slow growth."
+            ],
+            [
+              "Record",
+              "Bernstein set out the argument in 1899[^wiki-bernstein]. In 1959, at Bad Godesberg, Germany’s Social Democrats formally accepted the market[^wiki-godesberg]. Welfare states spread across Western Europe; the Nordic countries went furthest."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "keynes",
+          "no": "2",
+          "title": "Keynes",
+          "toc": "Keynes",
+          "slots": [
+            [
+              "Core idea",
+              "If every family saves at once, every shop sells less, and every family’s income falls. Total spending can stay too low for years, and unemployment with it. So the state should spend more in a slump. [[keynesianism|Keynesianism]] is a theory for managing capitalism, not a full ideology."
+            ],
+            [
+              "Strongest case",
+              "It explains why millions who want to work can stay jobless, and offers a remedy that keeps both markets and freedom."
+            ],
+            [
+              "Criticism",
+              "Milton Friedman held that such policy ends in inflation without lasting jobs. Others add that governments like to spend in bad times and forget to save in good ones, so debt grows."
+            ],
+            [
+              "Record",
+              "The *General Theory* appeared in 1936[^keynes-1936]. Its ideas guided policy in the long boom after 1945, ran into trouble in the 1970s, when prices and unemployment rose together, and came back in 2008–09 and 2020."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "hayek",
+          "no": "3",
+          "title": "Hayek and neoliberalism",
+          "toc": "Hayek",
+          "slots": [
+            [
+              "Core idea",
+              "What an economy needs to know is never in one place. It exists “solely as the dispersed bits of incomplete and frequently contradictory knowledge which all the separate individuals possess”[^hayek1945]. When tin becomes scarce its price rises, and millions of people use less of it without being told why."
+            ],
+            [
+              "Strongest case",
+              "Prices do a job no office can do. And whoever plans the whole economy controls everyone’s means of living, so planning endangers freedom too (*The Road to Serfdom*, 1944)[^wiki-serfdom]."
+            ],
+            [
+              "Criticism",
+              "Economists such as Joseph Stiglitz answer that markets leave out what has no price, such as clean air, and give more voice to those with more money."
+            ],
+            [
+              "Record",
+              "The programme (privatise, deregulate, open trade, tame inflation) was carried out under Thatcher and Reagan in the 1980s, and in Chile under a dictatorship. Inflation came down; inequality rose in many countries. The word [[neoliberalism|neoliberal]] is mostly used by critics[^wiki-neoliberalism]."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "conservatism",
+          "no": "4",
+          "title": "Conservatism",
+          "toc": "Conservatism",
+          "slots": [
+            [
+              "Core idea",
+              "Before you pull down an old wall, find out what it holds up. For [[conservatism|conservatism]], institutions store the experience of generations. Edmund Burke called society a “partnership…between those who are living, those who are dead, and those who are to be born”[^burke]."
+            ],
+            [
+              "Strongest case",
+              "No one is clever enough to redesign a society from zero. Change is needed, but by repair: “a state without the means of some change is without the means of its conservation”."
+            ],
+            [
+              "Criticism",
+              "Thomas Paine replied to Burke in 1791 that the dead have no right to rule the living. And whose tradition is it? The customs worth keeping and the privileges of a few often come in the same package."
+            ],
+            [
+              "Record",
+              "Burke wrote in 1790, before the worst violence of the French Revolution, and is often credited with foreseeing it. Conservatives have defended stable constitutions. They have also defended aristocracy and unequal rights."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "anarchism",
+          "no": "5",
+          "title": "Anarchism",
+          "toc": "Anarchism",
+          "slots": [
+            [
+              "Core idea",
+              "Not chaos, but order without rulers. [[anarchism|Anarchists]] want people to run workplaces and towns themselves and to join in free federations. Proudhon wrote in 1840 that “property is theft!”[^proudhon]: he meant income from owning what others work with."
+            ],
+            [
+              "Strongest case",
+              "Bakunin warned Marx’s followers that a “workers’ state” would become a new ruling class. Kropotkin pointed to mutual aid: people and animals survive by helping each other, not only by competing."
+            ],
+            [
+              "Criticism",
+              "Engels asked how a railway could run without anyone’s authority. Others ask who stops the violent, or coordinates a vaccine programme, if nobody may give orders."
+            ],
+            [
+              "Record",
+              "Bakunin’s group was expelled from the First International in 1872[^wiki-anarchism]. In 1936 anarchists ran factories and farms in parts of Spain. No large society has lasted on these lines."
+            ]
+          ]
+        },
+        {
+          "type": "entry",
+          "id": "fascism",
+          "no": "6",
+          "title": "Fascism",
+          "toc": "Fascism",
+          "slots": [
+            [
+              "Core idea",
+              "The nation or race stands above the person and above class, under one leader, and proves itself in war. [[fascism|Fascism]] rejects liberalism and Marxism alike. Mussolini’s *Doctrine* of 1932 says of the state: “outside of it no human or spiritual values can exist, much less have value”[^wiki-fascism]."
+            ],
+            [
+              "Why it appealed",
+              "It grew after the First World War, among people who felt humiliated, had lost savings or jobs, and feared a communist revolution. It offered belonging, order and someone to blame. That explains its success; it does not justify it."
+            ],
+            [
+              "Criticism",
+              "It denies that all people have equal worth, removes every means of correcting the leader, and needs enemies to hold together."
+            ],
+            [
+              "Record",
+              "Italy 1922–43; Nazi Germany 1933–45. Both ended in defeat in a war they had helped to start."
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "danger",
+          "title": "Record · genocide and world war",
+          "blocks": [
+            "Nazi Germany and its collaborators murdered about six million Jews in the Holocaust, and millions of other victims, among them Roma, disabled people, Poles and Soviet prisoners of war[^wiki-holocaust]. The war Germany began in Europe in 1939 killed tens of millions more."
+          ]
+        },
+        {
+          "type": "details",
+          "deep": true,
+          "summary": "Was Nazism socialist?",
+          "blocks": [
+            "The full name of Hitler’s party was the National Socialist German Workers’ Party, so the question is fair. Look at what it did in power. It crushed the trade unions and jailed communists and social democrats first. It left most firms in private hands, as long as they served the state’s goals. And it put race where Marx had put class: the enemy was not the owner but the Jew.",
+            "Hayek saw it differently. For him fascism and state socialism shared a root: central planning, which places the state above the person[^wiki-serfdom]. Most historians of fascism place it on the far right[^wiki-fascism]. The two views look at different questions from [section 1](#questions): Hayek at who decides, the historians mostly at who counts as a person."
+          ]
+        },
+        "None of these systems answers all six questions without a cost. Laid side by side, the costs are easier to see."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "compare",
+      "level": 1,
+      "title": "Side by side: nine systems, six questions",
+      "toc": "Side by side",
+      "blocks": [
+        "Here are the six questions from [section 1](#questions) again, this time with the answers of nine systems. Begin with liberalism and Marx, then try a pair you expect to be similar.",
+        {
+          "type": "viz",
+          "id": "viz-compare",
+          "title": "Pick two systems and compare",
+          "goal": "Read any two systems side by side on the same six questions.",
+          "texts": {
+            "name-liberal": "Classical liberalism",
+            "name-marx": "Marx",
+            "name-ml": "Marxism–Leninism (USSR)",
+            "name-vn": "Vietnam since Đổi Mới (official view)",
+            "name-socdem": "Social democracy",
+            "name-hayek": "Hayek, neoliberalism",
+            "name-conserv": "Conservatism",
+            "name-anarch": "Anarchism",
+            "name-fascism": "Fascism",
+            "q-own": "Who owns what is used to produce?",
+            "q-rule": "Who rules, and what limits them?",
+            "q-fair": "What is a fair share?",
+            "q-decide": "How is it decided what gets produced?",
+            "q-person": "What is a person first?",
+            "q-change": "What makes history move?",
+            "liberal-own": "Private owners",
+            "liberal-rule": "Elected government, limited by law and rights",
+            "liberal-fair": "What free exchange gives, under equal law",
+            "liberal-decide": "Prices in a competitive market",
+            "liberal-person": "An individual with rights",
+            "liberal-change": "Free inquiry, trade, better institutions",
+            "marx-own": "The associated producers, in common",
+            "marx-rule": "The working class, until the state is no longer needed",
+            "marx-fair": "First by work, later by need",
+            "marx-decide": "A common plan of the producers",
+            "marx-person": "A social being shaped by class relations",
+            "marx-change": "Productive forces against relations of production; class struggle",
+            "ml-own": "The state, plus collective farms",
+            "ml-rule": "One vanguard party",
+            "ml-fair": "Pay by work, jobs and basics for all",
+            "ml-decide": "Central five-year plans",
+            "ml-person": "A member of a class building socialism",
+            "ml-change": "Class struggle led by the party",
+            "vn-own": "Many forms; state sector leads, private sector a main driver",
+            "vn-rule": "The Communist Party, through a law-based state",
+            "vn-fair": "By work, results and capital, plus welfare",
+            "vn-decide": "The market, steered by the state",
+            "vn-person": "A citizen of a nation united by the Party",
+            "vn-change": "Developing productive forces in a long transition",
+            "socdem-own": "Mostly private, some public",
+            "socdem-rule": "Parliament, with strong unions",
+            "socdem-fair": "Equal chances, high taxes, shared welfare",
+            "socdem-decide": "Markets, corrected by the state",
+            "socdem-person": "A citizen with civil and social rights",
+            "socdem-change": "Reform through elections and bargaining",
+            "hayek-own": "Private owners, as widely as possible",
+            "hayek-rule": "Government bound by general rules",
+            "hayek-fair": "Rules that treat all alike, not equal results",
+            "hayek-decide": "Prices; no planner knows enough",
+            "hayek-person": "A free chooser with limited knowledge",
+            "hayek-change": "Trial and error; order nobody designed",
+            "conserv-own": "Private, family and inherited property",
+            "conserv-rule": "Tested institutions and experienced leaders",
+            "conserv-fair": "Duties and rewards that custom accepts",
+            "conserv-decide": "Mostly markets, within moral limits",
+            "conserv-person": "A member of family, faith and nation",
+            "conserv-change": "Slow growth of tradition; repair, not redesign",
+            "anarch-own": "Users and communities; no landlords or bosses",
+            "anarch-rule": "Nobody; free federations",
+            "anarch-fair": "By need and mutual aid, or by work",
+            "anarch-decide": "Local assemblies and free agreement",
+            "anarch-person": "A free person who cooperates",
+            "anarch-change": "People organising themselves against all rule",
+            "fascism-own": "Private, but commanded by the state",
+            "fascism-rule": "One leader, no opposition",
+            "fascism-fair": "Rank decided by nation or race",
+            "fascism-decide": "The state, for power and war",
+            "fascism-person": "A servant of nation or race",
+            "fascism-change": "Struggle between nations or races"
+          },
+          "caption": "Choose a system in each list, or open the full table of nine. **Notice:** Marx and anarchism agree on ownership and split on the state. Hayek and conservatism agree on markets and split on tradition. Marxism–Leninism and Vietnam since Đổi Mới share the rule of one party and decide very differently what gets produced. **Limits:** one line per cell hides the quarrels inside each family. The Vietnam row gives the official view. Fascism had no single doctrine; its row describes Italy and Germany between the wars.",
+          "alt": "Classical liberalism: private owners, limited elected government, prices decide. Marx: common ownership by the producers, a common plan, class struggle moves history. Marxism–Leninism: state ownership, one party, five-year plans. Vietnam since Đổi Mới, in the official view: many forms of ownership, one party, a market steered by the state. Social democracy: mostly private owners, parliament and unions, markets corrected by the state. Hayek: private owners, government bound by general rules, prices because no planner knows enough. Conservatism: private and inherited property, tested institutions, slow change. Anarchism: ownership by users and communities, no rulers, free agreement. Fascism: private owners under state command, one leader, struggle between nations or races."
+        },
+        {
+          "type": "h3",
+          "id": "disagree",
+          "text": "Where they really disagree",
+          "toc": "Where they really disagree"
+        },
+        "Most quarrels between these systems come down to three splits.",
+        {
+          "type": "ul",
+          "items": [
+            "**May a factory have a private owner?** Classical liberals, Hayek and conservatives say yes. Marx, Marxist–Leninists and anarchists say no, then differ on who should own it instead. Social democracy and today’s Vietnam mix private and public ownership.",
+            "**Is the state a protector, a tool or an enemy?** For classical liberals and Hayek it protects rights and must be kept small. For social democrats and Marxist–Leninists it is a tool to change society, by votes or by one party. For anarchists it is the enemy. Marx saw a tool of the ruling class that should one day fade.",
+            "**Can a society be designed?** Marxist–Leninists said yes and wrote five-year plans. Hayek and Burke said no: too much knowledge lies in prices, or in customs, for any designer to hold."
+          ]
+        },
+        "Facts can settle part of this. Whether a policy raised wages is a question for data. But two people can accept the same figures and still disagree, because one cares more about freedom and the other about equality. It also works the other way round: people with the same values may disagree about what works. When you meet a political argument, first ask which kind of disagreement it is.",
+        {
+          "type": "h3",
+          "id": "self-check",
+          "text": "Self-check",
+          "toc": "Self-check"
+        },
+        {
+          "type": "exercise",
+          "title": "Eight questions across the whole page",
+          "blocks": [
+            {
+              "type": "match",
+              "q": "1. Which idea is set out in which book?",
+              "pairs": [
+                [
+                  "Definition of matter",
+                  "*Materialism and Empirio-criticism* (Lenin)"
+                ],
+                [
+                  "List of three laws",
+                  "*Dialectics of Nature* (Engels)"
+                ],
+                [
+                  "Surplus value",
+                  "*Capital*, vol. I (Marx)"
+                ],
+                [
+                  "Turnover of capital",
+                  "*Capital*, vol. II (Marx)"
+                ],
+                [
+                  "Vanguard party",
+                  "*What Is to Be Done?* (Lenin)"
+                ]
+              ],
+              "explain": "Volume I of *Capital* follows production, where surplus value arises. Volume II follows circulation, and with it turnover. The best-known definition of matter and the list of three laws are not Marx’s: the first is Lenin’s, the second Engels’s."
+            },
+            {
+              "type": "order",
+              "q": "2. Put these in order of time.",
+              "from": "Earliest",
+              "to": "Latest",
+              "items": [
+                [
+                  "*The Wealth of Nations*",
+                  "1776"
+                ],
+                [
+                  "*The Communist Manifesto*",
+                  "1848"
+                ],
+                [
+                  "*Capital*, vol. I",
+                  "1867"
+                ],
+                [
+                  "October Revolution",
+                  "1917"
+                ],
+                [
+                  "Keynes, *General Theory*",
+                  "1936"
+                ],
+                [
+                  "Đổi Mới",
+                  "1986"
+                ]
+              ],
+              "explain": "*Capital* came fifty years before the first state that claimed it as its guide. Keynes wrote during the Great Depression, when Soviet planning already existed as a rival model."
+            },
+            {
+              "type": "quiz",
+              "q": "3. Water at sea level is heated and reaches 100 °C. In the language of the first law, what is this point?",
+              "options": [
+                "A measure",
+                "A quality",
+                "A node",
+                "A leap"
+              ],
+              "correct": 2,
+              "explain": "A node is the edge at which a further change in quantity brings a new quality. The measure is the whole range from 0 to 100 °C. The leap is the boiling itself, the passage from liquid to steam. The quality is being liquid or being steam."
+            },
+            {
+              "type": "quiz",
+              "q": "4. In Marx’s theory, which part of capital creates new value?",
+              "options": [
+                "The part spent on labour power",
+                "The part spent on machines",
+                "The part spent on raw materials",
+                "The part held as cash"
+              ],
+              "correct": 0,
+              "explain": "Labour power is the one commodity whose use creates value, so this part is called variable capital. Machines and materials pass on the value they already have; a better machine makes labour more productive, but in this theory it adds no new value itself. Cash that lies idle creates nothing."
+            },
+            {
+              "type": "numeric",
+              "q": "5. A workshop uses constant capital of \\$200 and variable capital of \\$50. The rate of surplus value is 100%. What is the rate of profit, in percent?",
+              "answer": 20,
+              "unit": "%",
+              "explain": "Surplus value is 100% of 50, so \\$50. The rate of profit compares it with all the capital: 50 / (200 + 50) = 20%. If you got 100%, you divided by variable capital only; that is the rate of surplus value. If you got 25%, you left the wages out of the capital."
+            },
+            {
+              "type": "quiz",
+              "q": "6. Which of these can be found in Marx’s own texts?",
+              "options": [
+                "Dialectics has exactly three laws",
+                "Social existence determines consciousness",
+                "The name “dialectical materialism”",
+                "Philosophers interpreted the world; the point is to change it",
+                "The five features of imperialism"
+              ],
+              "correct": [
+                1,
+                3
+              ],
+              "explain": "The second is in the Preface of 1859, the fourth in the *Theses on Feuerbach*. The list of three laws is Engels’s. The name “dialectical materialism” came from Dietzgen and was spread by Plekhanov. The five features of imperialism are Lenin’s."
+            },
+            {
+              "type": "quiz",
+              "q": "7. Who argued that the knowledge an economy needs is scattered among all its people, so no planner can hold it?",
+              "options": [
+                "Keynes",
+                "Burke",
+                "Bernstein",
+                "Hayek"
+              ],
+              "correct": 3,
+              "explain": "Hayek, in 1945; for him prices gather the scattered knowledge. Burke is the closest wrong answer: he also distrusted designers, but his store of wisdom was tradition, not prices. Keynes wanted the state to steer total spending. Bernstein wanted reform through elections."
+            },
+            {
+              "type": "quiz",
+              "q": "8. What does “imperialism” mean in Lenin’s book of 1917?",
+              "options": [
+                "Any large state that conquers its neighbours",
+                "The stage of capitalism ruled by monopolies",
+                "The period when the first factories appeared",
+                "The policy of a king who wants more colonies"
+              ],
+              "correct": 1,
+              "explain": "For Lenin it is a stage of the economy: monopolies and finance capital export capital and divide the world. Empires that conquer neighbours are far older than capitalism. The first factories belong to the earlier stage of free competition. And a ruler’s policy could be dropped, while Lenin saw a stage that grows out of the economy itself."
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "reading",
+          "text": "Further reading",
+          "toc": "Further reading"
+        },
+        {
+          "type": "table",
+          "sheet": true,
+          "variants": [
+            "compact",
+            "stack"
+          ],
+          "head": [
+            "If you want",
+            "Read",
+            "Level"
+          ],
+          "rows": [
+            [
+              "Marx and Engels in their own words",
+              "*The Communist Manifesto*, ch. 1–2[^manifesto]",
+              "Short; start here"
+            ],
+            [
+              "A map of the whole doctrine",
+              "Lenin, *The Three Sources and Three Component Parts of Marxism*[^lenin-three]",
+              "A few pages; written by a supporter"
+            ],
+            [
+              "A guide through *Capital*",
+              "Michael Heinrich, *An Introduction to the Three Volumes of Karl Marx’s Capital*",
+              "Medium"
+            ],
+            [
+              "The best case against planning",
+              "Hayek, “The Use of Knowledge in Society”[^hayek1945]",
+              "Medium; one article"
+            ],
+            [
+              "The conservative view at its source",
+              "Burke, *Reflections on the Revolution in France*[^burke]",
+              "Hard; old prose"
+            ],
+            [
+              "A short survey of all the ideologies",
+              "Michael Freeden, *Ideology: A Very Short Introduction*",
+              "Medium"
+            ],
+            [
+              "The Vietnamese university course",
+              "The two textbooks of 2021, on philosophy[^gt-triet] and political economy[^gt-ktct] (in Vietnamese)",
+              "Medium; the official view"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "sources",
+      "title": "Sources",
+      "toc": "Sources",
+      "blocks": [
+        "Quotations from Marx, Engels and Lenin follow the standard English translations; Vietnamese renderings are ours unless noted.",
+        {
+          "type": "details",
+          "summary": "All sources",
+          "blocks": [
+            {
+              "type": "refs",
+              "items": [
+                {
+                  "id": "locke-1689",
+                  "text": "Locke, J. (1689). *Two Treatises of Government*. Ed. P. Laslett, Cambridge University Press, 1988. [doi.org/10.1017/cbo9780511810268](https://doi.org/10.1017/cbo9780511810268)"
+                },
+                {
+                  "id": "smith-1776",
+                  "text": "Smith, A. (1776). *The Wealth of Nations*. [Wikipedia](https://en.wikipedia.org/wiki/The_Wealth_of_Nations)"
+                },
+                {
+                  "id": "ricardo-1817",
+                  "text": "Ricardo, D. (1817). *On the Principles of Political Economy and Taxation*."
+                },
+                {
+                  "id": "burke",
+                  "text": "Burke, E. (1790). *Reflections on the Revolution in France*. [Wikipedia](https://en.wikipedia.org/wiki/Reflections_on_the_Revolution_in_France)"
+                },
+                {
+                  "id": "proudhon",
+                  "text": "Proudhon, P.-J. (1840). *What Is Property?* [Wikipedia](https://en.wikipedia.org/wiki/What_Is_Property%3F)"
+                },
+                {
+                  "id": "marx-theses",
+                  "text": "Marx, K. (written 1845, published 1888). *Theses on Feuerbach*. [Wikipedia](https://en.wikipedia.org/wiki/Theses_on_Feuerbach)"
+                },
+                {
+                  "id": "manifesto",
+                  "text": "Marx, K., Engels, F. (1848). *The Communist Manifesto*. Trans. S. Moore, 1888. [Wikipedia](https://en.wikipedia.org/wiki/The_Communist_Manifesto)"
+                },
+                {
+                  "id": "marx-preface",
+                  "text": "Marx, K. (1859). *A Contribution to the Critique of Political Economy*, Preface. [Wikipedia](https://en.wikipedia.org/wiki/A_Contribution_to_the_Critique_of_Political_Economy)"
+                },
+                {
+                  "id": "capital1",
+                  "text": "Marx, K. (1867). *Capital*, vol. I. Trans. S. Moore, E. Aveling, 1887. [marxists.org](https://www.marxists.org/archive/marx/works/1867-c1/ch05.htm)"
+                },
+                {
+                  "id": "capital2",
+                  "text": "Marx, K. (1885, ed. F. Engels). *Capital*, vol. II. [marxists.org](https://www.marxists.org/archive/marx/works/1885-c2/ch20_02.htm)"
+                },
+                {
+                  "id": "capital3",
+                  "text": "Marx, K. (1894, ed. F. Engels). *Capital*, vol. III. [Wikipedia](https://en.wikipedia.org/wiki/Das_Kapital)"
+                },
+                {
+                  "id": "gotha",
+                  "text": "Marx, K. (written 1875, published 1891). *Critique of the Gotha Programme*. [Wikipedia](https://en.wikipedia.org/wiki/Critique_of_the_Gotha_Programme)"
+                },
+                {
+                  "id": "engels-ad",
+                  "text": "Engels, F. (1878). *Anti-Dühring*, part I. [Wikipedia](https://en.wikipedia.org/wiki/Anti-D%C3%BChring)"
+                },
+                {
+                  "id": "engels-lf",
+                  "text": "Engels, F. (1886). *Ludwig Feuerbach and the End of Classical German Philosophy*. [Wikipedia](https://en.wikipedia.org/wiki/Ludwig_Feuerbach_and_the_End_of_Classical_German_Philosophy)"
+                },
+                {
+                  "id": "engels-dn",
+                  "text": "Engels, F. (manuscripts 1873–86, published 1925). *Dialectics of Nature*. [Wikipedia](https://en.wikipedia.org/wiki/Dialectics_of_Nature)"
+                },
+                {
+                  "id": "engels-bloch",
+                  "text": "Engels, F. (1890). Letter to J. Bloch, 21–22 September."
+                },
+                {
+                  "id": "lenin-witbd",
+                  "text": "Lenin, V. I. (1902). *What Is to Be Done?* [Wikipedia](https://en.wikipedia.org/wiki/What_Is_to_Be_Done%3F)"
+                },
+                {
+                  "id": "lenin-mec",
+                  "text": "Lenin, V. I. (1909). *Materialism and Empirio-criticism*, ch. 2 §4. [marxists.org](https://www.marxists.org/archive/lenin/works/1908/mec/two4.htm)"
+                },
+                {
+                  "id": "lenin-three",
+                  "text": "Lenin, V. I. (1913). *The Three Sources and Three Component Parts of Marxism*."
+                },
+                {
+                  "id": "lenin-imp",
+                  "text": "Lenin, V. I. (written 1916, published 1917). *Imperialism, the Highest Stage of Capitalism*, ch. 7. [Wikipedia](https://en.wikipedia.org/wiki/Imperialism,_the_Highest_Stage_of_Capitalism)"
+                },
+                {
+                  "id": "lenin-state",
+                  "text": "Lenin, V. I. (written 1917, published 1918). *The State and Revolution*. [Wikipedia](https://en.wikipedia.org/wiki/The_State_and_Revolution)"
+                },
+                {
+                  "id": "keynes-1936",
+                  "text": "Keynes, J. M. (1936). *The General Theory of Employment, Interest, and Money*. Reprint 2018. [doi.org/10.1007/978-3-319-70344-2](https://doi.org/10.1007/978-3-319-70344-2)"
+                },
+                {
+                  "id": "hayek1945",
+                  "text": "Hayek, F. A. (1945). The Use of Knowledge in Society. *American Economic Review* 35(4), 519–530. [Wikipedia](https://en.wikipedia.org/wiki/The_Use_of_Knowledge_in_Society)"
+                },
+                {
+                  "id": "gt-triet",
+                  "text": "Bộ Giáo dục và Đào tạo (2021). *Giáo trình Triết học Mác – Lênin* \\[Textbook of Marxist–Leninist philosophy, for students of other majors\\]. Hà Nội: NXB Chính trị quốc gia Sự thật."
+                },
+                {
+                  "id": "gt-ktct",
+                  "text": "Bộ Giáo dục và Đào tạo (2021). *Giáo trình Kinh tế chính trị Mác – Lênin* \\[Textbook of Marxist–Leninist political economy, same series\\]. Hà Nội: NXB Chính trị quốc gia Sự thật."
+                },
+                {
+                  "id": "weber",
+                  "text": "Weber, M. (1905). *The Protestant Ethic and the Spirit of Capitalism*."
+                },
+                {
+                  "id": "bohm1896",
+                  "text": "Böhm-Bawerk, E. von (1896). *Karl Marx and the Close of His System*. [Wikipedia](https://en.wikipedia.org/wiki/Karl_Marx_and_the_Close_of_His_System)"
+                },
+                {
+                  "id": "popper1940",
+                  "text": "Popper, K. (1940). What is Dialectic? *Mind* 49. [doi.org/10.1093/mind/xlix.194.403](https://doi.org/10.1093/mind/xlix.194.403)"
+                },
+                {
+                  "id": "popper1945",
+                  "text": "Popper, K. (1945). *The Open Society and Its Enemies*."
+                },
+                {
+                  "id": "moise1976",
+                  "text": "Moise, E. (1976). Land Reform and Land Reform Errors in North Vietnam. *Pacific Affairs*. [doi.org/10.2307/2756362](https://doi.org/10.2307/2756362)"
+                },
+                {
+                  "id": "cohen1978",
+                  "text": "Cohen, G. A. (1978). *Karl Marx’s Theory of History: A Defence*. Oxford. [Wikipedia](https://en.wikipedia.org/wiki/Historical_materialism)"
+                },
+                {
+                  "id": "ajr2005",
+                  "text": "Acemoglu, D., Johnson, S., Robinson, J. (2005). The Rise of Europe: Atlantic Trade, Institutional Change, and Economic Growth. *American Economic Review*. [doi.org/10.1257/0002828054201305](https://doi.org/10.1257/0002828054201305)"
+                },
+                {
+                  "id": "allen2009",
+                  "text": "Allen, R. C. (2009). Engels’ pause: Technical change, capital accumulation, and inequality in the British industrial revolution. *Explorations in Economic History*. [doi.org/10.1016/j.eeh.2009.04.004](https://doi.org/10.1016/j.eeh.2009.04.004)"
+                },
+                {
+                  "id": "davies-wheatcroft",
+                  "text": "Davies, R. W., Wheatcroft, S. G. *The Years of Hunger: Soviet Agriculture, 1931–1933*. Palgrave. [doi.org/10.1057/9780230273979](https://doi.org/10.1057/9780230273979)"
+                },
+                {
+                  "id": "heinrich2013",
+                  "text": "Heinrich, M. (2013). Crisis Theory, the Law of the Tendency of the Profit Rate to Fall, and Marx’s Studies in the 1870s. *Monthly Review* 64(11). [doi.org/10.14452/mr-064-11-2013-04_2](https://doi.org/10.14452/mr-064-11-2013-04_2)"
+                },
+                {
+                  "id": "piketty2014",
+                  "text": "Piketty, T. (2014). *Capital in the Twenty-First Century*. Harvard University Press. [doi.org/10.4159/9780674369542](https://doi.org/10.4159/9780674369542)"
+                },
+                {
+                  "id": "meng2015",
+                  "text": "Meng, X., Qian, N., Yared, P. (2015). The Institutional Causes of China’s Great Famine, 1959–1961. *Review of Economic Studies* 82(4), 1568–1611. [doi.org/10.1093/restud/rdv016](https://doi.org/10.1093/restud/rdv016)"
+                },
+                {
+                  "id": "wb-poverty",
+                  "text": "World Bank Data Blog. [Progress and challenges in ending extreme poverty](https://blogs.worldbank.org/en/opendata/progress-challenges-ending-extreme-poverty)."
+                },
+                {
+                  "id": "oecd-vn",
+                  "text": "OECD (2025). [*OECD Economic Surveys: Viet Nam 2025*](https://www.oecd.org/en/publications/2025/06/oecd-economic-surveys-viet-nam-2025_f2511b78/full-report/towards-more-inclusive-growth_0f09c63a.html), “Towards more inclusive growth”."
+                },
+                {
+                  "id": "res68",
+                  "text": "Politburo of the Communist Party of Vietnam (4 May 2025). [Resolution 68-NQ/TW on the development of the private economy](https://en.nhandan.vn/special/resolution-no-68-nq-tw-of-the-politburo-dated-may-4-2025-on-the-development-of-the-private-economy/index.html). Nhân Dân."
+                },
+                {
+                  "id": "moit-dh9",
+                  "text": "Bộ Công Thương. [Kinh tế thị trường định hướng xã hội chủ nghĩa Việt Nam](https://moit.gov.vn/bao-ve-nen-tang-tu-tuong-cua-dang/kinh-te-thi-truong-dinh-huong-xa-hoi-chu-nghia-viet-nam-la-nen-kinh-te-thi-truong-hien-dai-hoi-nhap-quoc-te-theo-dinh-hu.html) (Ministry of Industry and Trade, in Vietnamese; quotes the 9th Congress, 2001)."
+                },
+                {
+                  "id": "plo-dh12",
+                  "text": "Báo Pháp Luật TP.HCM. [Đảng sẽ ra định nghĩa mới về kinh tế thị trường định hướng XHCN](https://plo.vn/dang-se-ra-dinh-nghia-moi-ve-kinh-te-thi-truong-dinh-huong-xhcn-post323832.html) (in Vietnamese; on the definition drafted for the 12th Congress, 2016)."
+                },
+                {
+                  "id": "baolaocai-dh6",
+                  "text": "Báo Lào Cai. [Đại hội VI của Đảng: Khởi xướng và lãnh đạo sự nghiệp đổi mới đất nước](https://baolaocai.vn/dai-hoi-vi-cua-dang-khoi-xuong-va-lanh-dao-su-nghiep-doi-moi-dat-nuoc-post891126.html) (in Vietnamese; on the 6th Congress, 1986)."
+                },
+                {
+                  "id": "etb-water",
+                  "text": "Engineering Toolbox. Water: thermophysical properties."
+                },
+                {
+                  "id": "wiki-diamat",
+                  "text": "Wikipedia. [*Dialectical materialism*](https://en.wikipedia.org/wiki/Dialectical_materialism)."
+                },
+                {
+                  "id": "wiki-stalin1938",
+                  "text": "Wikipedia. [*Dialectical and Historical Materialism*](https://en.wikipedia.org/wiki/Dialectical_and_Historical_Materialism)."
+                },
+                {
+                  "id": "wiki-histmat",
+                  "text": "Wikipedia. [*Historical materialism*](https://en.wikipedia.org/wiki/Historical_materialism)."
+                },
+                {
+                  "id": "wiki-lysenko",
+                  "text": "Wikipedia. [*Lysenkoism*](https://en.wikipedia.org/wiki/Lysenkoism)."
+                },
+                {
+                  "id": "wiki-locke",
+                  "text": "Wikipedia. [*John Locke*](https://en.wikipedia.org/wiki/John_Locke)."
+                },
+                {
+                  "id": "wiki-enclosure",
+                  "text": "Wikipedia. [*Enclosure*](https://en.wikipedia.org/wiki/Enclosure)."
+                },
+                {
+                  "id": "wiki-slavetrade",
+                  "text": "Wikipedia. [*Atlantic slave trade*](https://en.wikipedia.org/wiki/Atlantic_slave_trade)."
+                },
+                {
+                  "id": "wiki-industrial",
+                  "text": "Wikipedia. [*Industrial Revolution*](https://en.wikipedia.org/wiki/Industrial_Revolution)."
+                },
+                {
+                  "id": "wiki-trpf",
+                  "text": "Wikipedia. [*Tendency of the rate of profit to fall*](https://en.wikipedia.org/wiki/Tendency_of_the_rate_of_profit_to_fall)."
+                },
+                {
+                  "id": "wiki-transform",
+                  "text": "Wikipedia. [*Transformation problem*](https://en.wikipedia.org/wiki/Transformation_problem)."
+                },
+                {
+                  "id": "wiki-calculation",
+                  "text": "Wikipedia. [*Economic calculation problem*](https://en.wikipedia.org/wiki/Economic_calculation_problem)."
+                },
+                {
+                  "id": "wiki-marginalism",
+                  "text": "Wikipedia. [*Marginalism*](https://en.wikipedia.org/wiki/Marginalism)."
+                },
+                {
+                  "id": "wiki-luxemburg",
+                  "text": "Wikipedia. [*The Russian Revolution (pamphlet)*](https://en.wikipedia.org/wiki/The_Russian_Revolution_%28pamphlet%29)."
+                },
+                {
+                  "id": "wiki-ussrww2",
+                  "text": "Wikipedia. [*World War II casualties of the Soviet Union*](https://en.wikipedia.org/wiki/World_War_II_casualties_of_the_Soviet_Union)."
+                },
+                {
+                  "id": "wiki-sovfamine",
+                  "text": "Wikipedia. [*Soviet famine of 1930–1933*](https://en.wikipedia.org/wiki/Soviet_famine_of_1930%E2%80%931933)."
+                },
+                {
+                  "id": "wiki-purge",
+                  "text": "Wikipedia. [*Great Purge*](https://en.wikipedia.org/wiki/Great_Purge)."
+                },
+                {
+                  "id": "wiki-gulag",
+                  "text": "Wikipedia. [*Gulag*](https://en.wikipedia.org/wiki/Gulag)."
+                },
+                {
+                  "id": "wiki-chinafamine",
+                  "text": "Wikipedia. [*Great Chinese Famine*](https://en.wikipedia.org/wiki/Great_Chinese_Famine)."
+                },
+                {
+                  "id": "wiki-chinareform",
+                  "text": "Wikipedia. [*Reform and opening up*](https://en.wikipedia.org/wiki/Reform_and_opening_up)."
+                },
+                {
+                  "id": "wiki-hcm",
+                  "text": "Wikipedia. [*Ho Chi Minh Thought*](https://en.wikipedia.org/wiki/Ho_Chi_Minh_Thought)."
+                },
+                {
+                  "id": "wiki-vnfamine",
+                  "text": "Wikipedia. [*Vietnamese famine of 1944–1945*](https://en.wikipedia.org/wiki/Vietnamese_famine_of_1944%E2%80%931945)."
+                },
+                {
+                  "id": "wiki-boat",
+                  "text": "Wikipedia. [*Vietnamese boat people*](https://en.wikipedia.org/wiki/Vietnamese_boat_people)."
+                },
+                {
+                  "id": "wiki-doimoi",
+                  "text": "Wikipedia. [*Đổi Mới*](https://en.wikipedia.org/wiki/%C4%90%E1%BB%95i_M%E1%BB%9Bi)."
+                },
+                {
+                  "id": "wiki-bernstein",
+                  "text": "Wikipedia. [*Eduard Bernstein*](https://en.wikipedia.org/wiki/Eduard_Bernstein)."
+                },
+                {
+                  "id": "wiki-godesberg",
+                  "text": "Wikipedia. [*Godesberg Program*](https://en.wikipedia.org/wiki/Godesberg_Program)."
+                },
+                {
+                  "id": "wiki-neoliberalism",
+                  "text": "Wikipedia. [*Neoliberalism*](https://en.wikipedia.org/wiki/Neoliberalism)."
+                },
+                {
+                  "id": "wiki-serfdom",
+                  "text": "Wikipedia. [*The Road to Serfdom*](https://en.wikipedia.org/wiki/The_Road_to_Serfdom)."
+                },
+                {
+                  "id": "wiki-anarchism",
+                  "text": "Wikipedia. [*Anarchism*](https://en.wikipedia.org/wiki/Anarchism)."
+                },
+                {
+                  "id": "wiki-fascism",
+                  "text": "Wikipedia. [*Fascism*](https://en.wikipedia.org/wiki/Fascism)."
+                },
+                {
+                  "id": "wiki-holocaust",
+                  "text": "Wikipedia. [*The Holocaust*](https://en.wikipedia.org/wiki/The_Holocaust)."
+                },
+                {
+                  "id": "wiki-vnland",
+                  "text": "Wikipedia. [*Land reform in Vietnam*](https://en.wikipedia.org/wiki/Land_reform_in_Vietnam); [*Land reform in North Vietnam*](https://en.wikipedia.org/wiki/Land_reform_in_North_Vietnam)."
+                },
+                {
+                  "id": "wiki-irish",
+                  "text": "Wikipedia. [*Great Famine (Ireland)*](https://en.wikipedia.org/wiki/Great_Famine_%28Ireland%29)."
+                },
+                {
+                  "id": "wiki-bengal",
+                  "text": "Wikipedia. [*Bengal famine of 1943*](https://en.wikipedia.org/wiki/Bengal_famine_of_1943)."
+                },
+                {
+                  "id": "wiki-cultrev",
+                  "text": "Wikipedia. [*Cultural Revolution*](https://en.wikipedia.org/wiki/Cultural_Revolution)."
+                },
+                {
+                  "id": "wiki-vnwar",
+                  "text": "Wikipedia. [*Vietnam War casualties*](https://en.wikipedia.org/wiki/Vietnam_War_casualties)."
+                },
+                {
+                  "id": "wiki-reeducation",
+                  "text": "Wikipedia. [*Re-education camp (Vietnam)*](https://en.wikipedia.org/wiki/Re-education_camp_%28Vietnam%29)."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

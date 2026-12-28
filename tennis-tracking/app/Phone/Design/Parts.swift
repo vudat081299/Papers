@@ -59,6 +59,8 @@ struct BigNumber: View {
 @MainActor
 struct Chip<Label: View>: View {
     let isOn: Bool
+    /// The background when not chosen; on a card it has to differ from the card.
+    var rest: Color = Palette.surface
     let action: () -> Void
     @ViewBuilder let label: Label
 
@@ -68,8 +70,10 @@ struct Chip<Label: View>: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(isOn ? Palette.onAccent : Palette.ink)
                 .padding(.horizontal, 14)
+                // Only felt once large text is higher than the chip.
+                .padding(.vertical, 6)
                 .frame(minHeight: 36)
-                .background(isOn ? Palette.accent : Palette.surface, in: Capsule())
+                .background(isOn ? Palette.accent : rest, in: Capsule())
                 .frame(minHeight: Touch.small)
                 .contentShape(Rectangle())
         }
@@ -98,6 +102,7 @@ struct MoreText: View {
             }
         }
         .buttonStyle(.text)
+        .tightTouch()
         .sheet(isPresented: $isOpen) {
             NavigationStack {
                 ScrollView {
@@ -152,7 +157,19 @@ extension EmptyState where Actions == EmptyView {
     init(_ title: String, text: String) { self.init(title, text: text) { EmptyView() } }
 }
 
+private struct TightTouch: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        // Very large text fills the 44 points by itself.
+        content.padding(.vertical, typeSize.isAccessibilitySize ? 0 : -Space.m)
+    }
+}
+
 extension View {
+    /// For a line of text that can be tapped: it keeps its 44 points to tap and takes only the room of the text.
+    func tightTouch() -> some View { modifier(TightTouch()) }
+
     /// Shows a one-button alert while `message` holds text.
     func errorAlert(_ title: String, message: Binding<String?>) -> some View {
         alert(title, isPresented: Binding(get: { message.wrappedValue != nil }, set: { if !$0 { message.wrappedValue = nil } })) {

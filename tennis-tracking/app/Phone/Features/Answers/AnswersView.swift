@@ -30,7 +30,7 @@ struct AnswersView: View {
 
     @ViewBuilder private var content: some View {
         if let results = model.results {
-            AnswersPage(results: results, trials: model.app.trials, onFilm: onFilm) { recording = $0 }
+            AnswersPage(results: results, trials: model.app.trials, outcomes: model.outcomes, onFilm: onFilm) { recording = $0 }
         } else {
             ProgressView("Đang tính…")
         }

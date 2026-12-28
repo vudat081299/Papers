@@ -13,7 +13,11 @@ enum FakeMedia {
     nonisolated(unsafe) static var duration = Double.infinity
     nonisolated(unsafe) static var isBroken: (Double) -> Bool = { _ in false }
 
+    /// Which model the app carries under each name; none unless a test puts one there.
+    nonisolated(unsafe) static var models: [String: any StrokeClassifying] = [:]
+
     static func reset() {
+        models = [:]
         people = { _ in [] }
         isFound = { _, _, _ in true }
         sounds = .init()
@@ -56,7 +60,7 @@ struct AudioTrackReader {
     static func sounds(in url: URL, startTime: Double, progress: (Double) -> Void) async throws -> Sounds { FakeMedia.sounds }
 }
 
-enum CoreMLClassifier { static func bundled(_ name: String) async throws -> any StrokeClassifying { NoClassifier() } }
+enum CoreMLClassifier { static func bundled(_ name: String) async throws -> any StrokeClassifying { FakeMedia.models[name] ?? NoClassifier() } }
 
 enum MovieRecorder {
     /// A made-up film holds its length as text.
@@ -87,5 +91,5 @@ struct VideoStill: Sendable {
     let time: Double
 
     static func load(_ url: URL, at host: Double, frames: [Double]) async throws -> VideoStill { VideoStill(time: host) }
-    func people() throws -> [CGRect] { FakeMedia.people(time) }
+    func people() async -> [CGRect] { FakeMedia.people(time) }
 }

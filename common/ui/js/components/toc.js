@@ -55,7 +55,7 @@ Kit.define('toc', function (Kit) {
     }
     var list = Kit.h('ol', { class: 'k-toc__list' }), title = box.getAttribute('data-title') || Kit.t('On this page'), part = null;
     items.forEach(function (x) {
-      if (x.part && x.part !== part) list.appendChild(Kit.h('li', { class: 'k-toc__part', lang: 'en' }, x.part));
+      if (x.part && x.part !== part) list.appendChild(Kit.h('li', { class: 'k-toc__part', lang: Kit.langs ? null : 'en' }, x.part));
       part = x.part;
       list.appendChild(Kit.h('li', null, Kit.h('a', { href: x.href, class: x.sub ? 'is-sub' : null }, x.text)));
     });

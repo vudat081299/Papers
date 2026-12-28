@@ -7,8 +7,10 @@ struct WearerPickView: View {
     @Environment(\.dismiss) private var dismiss
 
     init(model: ReviewModel, url: URL, places: [Double]) {
-        _pick = State(initialValue: WearerPick(review: model, url: url, places: places))
+        self.init(pick: WearerPick(review: model, url: url, places: places))
     }
+
+    init(pick: WearerPick) { _pick = State(initialValue: pick) }
 
     var body: some View {
         NavigationStack {
@@ -16,8 +18,11 @@ struct WearerPickView: View {
                 let isWide = proxy.size.width > proxy.size.height
                 let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
                 layout {
-                    WearerPicture(pick: pick).frame(maxHeight: isWide ? .infinity : nil).background(.black)
+                    WearerPicture(pick: pick).frame(maxHeight: isWide ? .infinity : nil)
+                        // Not under the title, which would be black on black.
+                        .background(.black, ignoresSafeAreaEdges: isWide ? [.leading, .bottom] : [])
                     panel.frame(maxWidth: isWide ? 340 : .infinity)
+                        .dynamicTypeSize(...(isWide ? DynamicTypeSize.xxxLarge : .accessibility5))
                 }
             }
             .screenBackground()
@@ -38,7 +43,7 @@ struct WearerPickView: View {
                 if pick.isOffGround {
                     Notice(.warning, title: "Chỗ này không nằm trên mặt sân", text: "Hãy chạm vào hai bàn chân.")
                 }
-                if let still = pick.still, !pick.people.isEmpty { WearerFaces(pick: pick, picture: still.image) }
+                WearerFaces(pick: pick)
                 Text(pick.people.isEmpty ? "Chạm vào chỗ hai bàn chân của bạn." : "Chạm vào bạn. Không có khung quanh bạn thì chạm vào chỗ hai bàn chân.")
                     .font(.subheadline).foregroundStyle(Palette.faint)
                 clock

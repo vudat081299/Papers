@@ -13,8 +13,10 @@
      ticks(t0, t1, n, ce) → [{t, text, major}]   vạch chia tròn theo năm lịch sử, tới tháng và ngày khi phóng to
      lock(nút, bool) → khoá nút tới hạn bằng aria-disabled, giữ focus
      crosses(list) → true khi danh sách ngày có năm trước Công nguyên (thì nên ghi CE) */
-Kit.define('hist-years', function () {
+Kit.define('hist-years', function (Kit) {
   'use strict';
+  /* Chữ của ngày tháng đi qua Kit.t (bản tiếng Việt: viUi ở core/strings.js); years.test.cjs chạy không có Kit.t thì điền thẳng vào khuôn. */
+  function tr(key, vars) { return Kit.t ? Kit.t(key, vars) : key.replace(/\{(\w+)\}/g, function (m, k) { return vars[k]; }); }
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'], CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
   var CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365];
@@ -38,17 +40,19 @@ Kit.define('hist-years', function () {
     if (mo > 12 || (m[4] && !mo) || (m[5] && !d) || (mo && d > days(mo, a))) return null;
     return { y: y, m: mo, d: d, approx: !!m[1], t: a + (mo ? yday(a, mo, d || 1) / (leap(a) ? 366 : 365) : 0) };
   }
-  function era(y, ce) { return y < 0 ? ' BCE' : ce ? ' CE' : ''; }
+  function era(y, ce) { return y < 0 ? ' ' + tr('BCE') : ce ? ' ' + tr('CE') : ''; }
   function fmt(v, ce) {
     var p = parse(v);
-    return p ? (p.approx ? 'c. ' : '') + (p.d ? p.d + ' ' : '') + (p.m ? MON[p.m - 1] + ' ' : '') + Math.abs(p.y) + era(p.y, ce) : '?';
+    if (!p) return '?';
+    var part = { day: p.d, month: p.m ? MON[p.m - 1] : '', n: p.m, year: Math.abs(p.y) };
+    return (p.approx ? tr('c.') + ' ' : '') + (p.d ? tr('{day} {month} {year}', part) : p.m ? tr('{month} {year}', part) : part.year) + era(p.y, ce);
   }
   function range(a, b, ce) {
     var p = parse(a), q = parse(b);
     if (!q) return fmt(p, ce);
     if (!p) return '? – ' + fmt(q, ce);
     var same = p.y < 0 === q.y < 0, l = fmt(p, ce);
-    if (same) l = l.replace(/ (BCE|CE)$/, '');
+    if (same && era(p.y, ce)) l = l.slice(0, -era(p.y, ce).length);
     return l + (same && !p.m && !q.m && !p.approx && !q.approx ? '–' : ' – ') + fmt(q, ce);
   }
   /** Số thứ tự ngày liên tục (chỉ để trừ hai ngày cùng một lịch). */
@@ -66,18 +70,18 @@ Kit.define('hist-years', function () {
   }
   function distance(a, b) {
     var r = between(a, b), days = r.years < 2 && r.days != null, n = days ? r.days : r.years;
-    return (r.exact ? '' : 'about ') + group(n) + (days ? ' day' : ' year') + (n === 1 ? '' : 's');
+    return (r.exact ? '' : tr('about') + ' ') + tr('{n} ' + (days ? 'day' : 'year') + (n === 1 ? '' : 's'), { n: group(n) });
   }
   function century(y) { return y > 0 ? Math.ceil(y / 100) : -Math.ceil(-y / 100); }
   function ord(n) { var u = n % 100; return n + (u > 10 && u < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
-  function centuryName(y) { var c = century(y); return ord(Math.abs(c)) + ' century' + (c < 0 ? ' BCE' : ''); }
+  function centuryName(y) { var c = century(y); return tr('{nth} century', { nth: ord(Math.abs(c)), n: Math.abs(c) }) + (c < 0 ? ' ' + tr('BCE') : ''); }
   function age(born, at) {
     var p = parse(born), q = parse(at), n = toAstro(q.y) - toAstro(p.y);
     if (p.m && q.m && p.m !== q.m) { if (q.m < p.m) n--; return { min: n, max: n }; }
     if (p.d && q.d) { if (p.m === q.m && q.d < p.d) n--; return { min: n, max: n }; }
     return { min: Math.max(0, n - 1), max: n };                    // thiếu ngày sinh: chưa hoặc đã qua sinh nhật
   }
-  function ageText(born, at) { var a = age(born, at), c = parse(born).approx || parse(at).approx; return c ? 'about ' + a.max : a.min === a.max ? String(a.max) : a.min + '–' + a.max; }
+  function ageText(born, at) { var a = age(born, at), c = parse(born).approx || parse(at).approx; return c ? tr('about') + ' ' + a.max : a.min === a.max ? String(a.max) : a.min + '–' + a.max; }
   function mod(a, n) { return ((a % n) + n) % n; }
   function canChi(y) { var k = toAstro(y) - 4; return CAN[mod(k, 10)] + ' ' + CHI[mod(k, 12)]; }
 
@@ -99,7 +103,7 @@ Kit.define('hist-years', function () {
     }
     function push(a, m, d) {
       var q = parse((fromAstro(a) < 0 ? '-' : '') + Math.abs(fromAstro(a)) + '-' + m + (d ? '-' + d : ''));
-      if (q && q.t >= t0 && q.t <= t1) out.push({ t: q.t, text: m === 1 && !d ? fmt({ y: q.y }, ce) : (d ? d + ' ' : '') + MON[m - 1], major: m === 1 && (!d || d === 1) });
+      if (q && q.t >= t0 && q.t <= t1) out.push({ t: q.t, text: m === 1 && !d ? fmt({ y: q.y }, ce) : (d ? tr('{day} {month}', { day: d, month: MON[m - 1], n: m }) : tr(MON[m - 1])), major: m === 1 && (!d || d === 1) });
     }
     return out;
   }

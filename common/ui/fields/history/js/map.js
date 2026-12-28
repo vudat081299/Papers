@@ -36,7 +36,7 @@ Kit.define('hist-map', function (Kit) {
 
     /* Vùng chữ: các mốc, rồi các địa điểm có lời riêng. */
     var said = places.filter(function (q) { return q.p.text; });
-    var info = f.info(stops.map(function (s) { return { title: s.s.title, tag: Y.fmt(s.d, ce), text: s.s.text }; }).concat(said.map(function (q) { return { title: q.p.name, tag: q.d ? Y.fmt(q.d, ce) : null, text: q.p.text }; })), d.hint || 'Bấm một địa điểm để xem.');
+    var info = f.info(stops.map(function (s) { return { title: s.s.title, tag: Y.fmt(s.d, ce), text: s.s.text }; }).concat(said.map(function (q) { return { title: q.p.name, tag: q.d ? Y.fmt(q.d, ce) : null, text: q.p.text }; })), d.hint || Kit.t('Choose a place to read about it.'));
     var ui = [info], slider, bind, back, next;
     if (stops.length) {
       slider = V.ui.range({ label: 'Date', min: 0, max: stops.length - 1, step: 1, value: 0 });

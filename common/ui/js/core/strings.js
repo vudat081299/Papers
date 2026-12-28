@@ -3,6 +3,7 @@
    Hai loại chữ:
    - Lời nói với người đọc (kết quả quiz, thông báo, báo lỗi): theo <html lang>. Trang lang="vi" ra tiếng Việt, trang khác ra tiếng Anh.
    - Nhãn (nút, tên vùng, tiêu đề bảng tra, "On this page"): tiếng Anh ở mọi trang. Muốn nhãn tiếng Việt: <html lang="vi" data-k-ui="vi">.
+   Trang nhiều ngôn ngữ (data-k-langs): kit.js đặt cả hai thuộc tính, nên cả hai loại chữ theo ngôn ngữ đang chọn.
    Đổi lẻ một câu, hoặc dịch sang thứ tiếng khác, đặt trước hay sau kit.js đều được:
      <script>window.KIT_STRINGS = { 'Try again': 'Làm lại', 'Correct!': 'Đúng rồi!' };</script>
    Thêm chữ mới vào component: viết Kit.t('câu tiếng Anh'); là lời nói thì thêm bản dịch vào vi, là nhãn thì thêm vào viUi.
@@ -22,6 +23,16 @@
     'Not quite, the answer is larger': 'Chưa đúng, số cần tìm lớn hơn', 'Not quite, the answer is smaller': 'Chưa đúng, số cần tìm nhỏ hơn',
     'linked to {name}': 'nối với {name}', '{n} left to match.': 'Còn {n} cặp chưa nối.', 'In the right place': 'Đúng chỗ', 'Right place: {n}': 'Chỗ đúng: {n}',
     'Blank {n}': 'Chỗ trống {n}', '{n} left to fill.': 'Còn {n} chỗ trống.', '{n} of {total} cards remembered.': 'Đã nhớ {n} / {total} thẻ.',
+    'Choose a box: its causes turn teal, its consequences turn orange.': 'Bấm một ô: nguyên nhân dẫn tới nó màu ngọc, hệ quả của nó màu cam.',
+    'Drag the year line to see who lived at the same time; choose a band to read about it.': 'Kéo vạch năm để xem ai cùng thời với ai; bấm một dải để đọc về đời ấy.',
+    'Choose a person to see ancestors and descendants, or step through the order of succession.': 'Bấm một người để xem tổ tiên và con cháu, hoặc đi lần lượt theo thứ tự nối ngôi.',
+    'Choose a place to read about it.': 'Bấm một địa điểm để xem.',
+    'Choose an event to read about it.': 'Bấm một mốc để đọc.',
+    'Choose a numbered spot to read its note.': 'Bấm một chỗ có số để đọc chú giải.',
+    'Choose an event to read about it. Turn on Measure and choose two events to see the time between them.': 'Bấm một mốc để xem. Bật Measure rồi bấm hai mốc để đo khoảng cách.',
+    'Choose a row to read how that point is weighed.': 'Bấm một dòng để đọc cách cân nhắc chỗ ấy.',
+    'Choose a sector to see what flows in and out.': 'Bấm một khu vực để xem dòng vào, dòng ra.',
+    'Choose a total to see what it is made of.': 'Bấm một dòng tổng để xem nó gồm những gì.',
     'No glossary entry yet.': 'Chưa có giải thích cho từ này.',
     'Math renderer could not load; formulas are shown as TeX source.': 'Không tải được bộ vẽ công thức; công thức tạm hiện ở dạng TeX.',
     'This page loads its text from {src}, which browsers block on file://. Serve the repo over HTTP: run {cmd} at the repo root, then open {url}.':
@@ -50,7 +61,17 @@
     'Play': 'Phát', 'Pause': 'Dừng', 'Position': 'Vị trí', 'Audio not available': 'Không phát được', 'Loads from {host}': 'Tải từ {host}',
     'Sort by {name}': 'Sắp xếp theo {name}', 'this column': 'cột này',
     'Raw': 'Thô', 'Errors': 'Chỗ sai', 'Fixed': 'Đã sửa', 'Layer': 'Lớp', 'Data table': 'Bảng dữ liệu',
-    'Wrong': 'Sai', 'From the future': 'Biết trước', 'Suspicious': 'Đáng ngờ', 'Empty': 'Trống', 'Checked': 'Đã kiểm'
+    'Wrong': 'Sai', 'From the future': 'Biết trước', 'Suspicious': 'Đáng ngờ', 'Empty': 'Trống', 'Checked': 'Đã kiểm',
+    'Menu': 'Menu', 'Before': 'Trước', 'After': 'Sau', 'Code': 'Mã', 'Files': 'File', 'Chapter navigation': 'Chuyển chương', 'Language': 'Ngôn ngữ',
+    'Bar chart': 'Biểu đồ cột', 'Line chart': 'Biểu đồ đường', 'Area chart': 'Biểu đồ miền', 'Scatter plot': 'Biểu đồ phân tán', 'Pie chart': 'Biểu đồ tròn', 'Donut chart': 'Biểu đồ vành', 'Histogram': 'Biểu đồ tần suất',
+    'Box plot': 'Biểu đồ hộp', 'arrow keys read the values': 'dùng phím mũi tên để đọc giá trị', 'Table': 'Bảng', 'Share': 'Tỉ lệ', 'Total': 'Tổng', 'Point': 'Điểm', 'Count': 'Số lượng',
+    'Highest': 'Cao nhất', 'Upper quartile': 'Tứ phân vị trên', 'Median': 'Trung vị', 'Lower quartile': 'Tứ phân vị dưới', 'Lowest': 'Thấp nhất', 'Values': 'Số giá trị', 'Other': 'Khác',
+    'Mode': 'Chế độ', 'Learn': 'Học', 'Test yourself': 'Tự kiểm tra', 'Done.': 'Xong.', '{n} missed': 'sai {n} lần', 'No misses.': 'Không sai lần nào.', 'Find:': 'Tìm:',
+    'Correct.': 'Đúng.', 'Not that one.': 'Chưa phải.', 'Point {n}': 'Điểm {n}', '{n}, hidden': '{n}, đang giấu', 'Image not loaded.': 'Không tải được ảnh.', 'Visualization': 'Hình',
+    'Filter': 'Lọc', 'All': 'Tất cả', 'Measure': 'Đo', 'Zoom': 'Thu phóng', 'Zoom in': 'Phóng to', 'Zoom out': 'Thu nhỏ', 'Fit': 'Vừa khung', 'Fit all': 'Xem toàn bộ', 'Timeline: {names}': 'Dòng thời gian: {names}', 'Visible part of the timeline': 'Phần đang xem của dòng thời gian', 'to': 'đến',
+    'BCE': 'TCN', 'CE': 'SCN', 'c.': 'khoảng', 'about': 'khoảng', '{nth} century': 'thế kỷ {n}', '{n} day': '{n} ngày', '{n} days': '{n} ngày', '{n} year': '{n} năm', '{n} years': '{n} năm',
+    '{day} {month} {year}': '{day}/{n}/{year}', '{month} {year}': '{n}/{year}', '{day} {month}': '{day}/{n}',
+    'Jan': 'thg 1', 'Feb': 'thg 2', 'Mar': 'thg 3', 'Apr': 'thg 4', 'May': 'thg 5', 'Jun': 'thg 6', 'Jul': 'thg 7', 'Aug': 'thg 8', 'Sep': 'thg 9', 'Oct': 'thg 10', 'Nov': 'thg 11', 'Dec': 'thg 12'
   };
   var html = document.documentElement;
   function is(attr) { return /^vi\b/i.test(html.getAttribute(attr) || ''); }

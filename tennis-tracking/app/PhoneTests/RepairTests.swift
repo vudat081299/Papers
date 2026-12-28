@@ -171,9 +171,45 @@ final class RepairTests: XCTestCase {
             StrokeItem(id: UUID().uuidString, tWatch: 0, kind: kind, modelKind: model, confidence: 1, minute: 0, isCorrected: corrected)
         }
         let swaps = [item(.forehand, .backhand), item(.backhand, .forehand), item(.forehandVolley, .backhandVolley)]
-        XCTAssertTrue(HandCheck.looksSwapped(swaps))
-        XCTAssertFalse(HandCheck.looksSwapped(Array(swaps.prefix(2))))
-        XCTAssertFalse(HandCheck.looksSwapped(swaps + (0..<3).map { _ in item(.forehand, .forehandVolley) }))
+        let info = SessionInfo(sessionID: "s", playerID: "p", racketHand: .right, watchWrist: .right)
+        func asks(_ items: [StrokeItem], _ work: SessionWork = SessionWork()) -> Bool { HandCheck(info: info, work: work, items: items) != nil }
+        XCTAssertTrue(asks(swaps))
+        XCTAssertFalse(asks(Array(swaps.prefix(2))))
+        XCTAssertFalse(asks(swaps + (0..<3).map { _ in item(.forehand, .forehandVolley) }))
+        var answered = SessionWork()
+        answered.handsConfirmed = true
+        XCTAssertFalse(asks(swaps, answered))
+    }
+
+    func testTheQuestionSaysWhatToChoose() throws {
+        func text(_ hands: HandVerdict?, racket: Hand = .right, watch: Hand = .right) -> String? {
+            var work = SessionWork()
+            work.hands = hands
+            return HandCheck(info: SessionInfo(sessionID: "s", playerID: "p", racketHand: racket, watchWrist: watch), work: work, items: [])?.text
+        }
+        XCTAssertTrue(try XCTUnwrap(text(.racketHandSwapped)).contains("chọn tay trái"))
+        XCTAssertTrue(try XCTUnwrap(text(.racketHandSwapped, racket: .left, watch: .left)).contains("chọn tay phải"))
+        XCTAssertTrue(try XCTUnwrap(text(.onRacketHand, racket: .left)).contains("cùng một tay"))
+        XCTAssertTrue(try XCTUnwrap(text(.notOnRacketHand)).contains("hai tay khác nhau"))
+        for quiet in [HandVerdict.fine, .tooFew, nil] { XCTAssertNil(text(quiet)) }
+    }
+
+    func testTheAnswerAboutTheHandsIsKept() async throws {
+        let fixture = try SessionFixture(claps: false)
+        let (repository, id) = (fixture.repository, fixture.id)
+        try await fixture.send()
+        let file = StrokeFile(modelVersion: "m", strokes: [])
+        try await repository.saveStrokes(file, hands: .racketHandSwapped, from: repository.bundle(id))
+        try await repository.updateWork(id) { $0.handsConfirmed = true }
+        try await repository.saveStrokes(file, hands: .racketHandSwapped, from: repository.bundle(id))
+        var work = try await repository.work(id)
+        XCTAssertEqual(work.hands, .racketHandSwapped)
+        XCTAssertTrue(work.handsConfirmed)
+        // Other hands are another question.
+        try await repository.setHands(racket: .left, watch: .left, session: id)
+        work = try await repository.work(id)
+        XCTAssertNil(work.hands)
+        XCTAssertFalse(work.handsConfirmed)
     }
 
     func testWeeklyLoad() {

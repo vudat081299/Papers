@@ -13,6 +13,8 @@
      [[Term]], data-term phải có trong glossary/common-terms.js hoặc file glossary trang ấy gắn;
      khối data-figure: name có thật, trang gắn kit.js và kit.css của ngành ấy; khối chart: tên loại, tên trường có thật;
      link và script trong repo phải có thật, cả [chữ](url) trong JSON, không bắt đầu bằng '/', không gọi CDN; kit.js không defer; id không trùng; không sót chữ của khuôn.
+     trang nhiều ngôn ngữ (html data-k-langs="en vi", mount data/x-{lang}.json): kiểm file của từng ngôn ngữ; thuật ngữ phải có ở glossary của trang, đủ mỗi bản;
+       các bản cùng thứ tự khối, cùng id. Chữ trong [data-k-in], [data-k-lang-to] được viết bằng ngôn ngữ của nó.
    Trang mẫu trong thư mục của kit được viết chữ trong HTML. File dữ liệu gán window.COURSE, GLOSSARY, HUB được có câu.
    Trang mới (chưa có ở mốc), khi repo có data/collection.js: đúng chỗ, đúng tên, đủ file, có trong danh mục; xem mục Kiến trúc của trang mới.
    data/collection.js: section có thật, đủ trường bắt buộc, key không trùng, thumb có hình.
@@ -117,15 +119,19 @@ function gone(file, line, to, url, what) {
 /* Thuật ngữ: chuẩn hoá khoá như Kit.slug, bỏ phần trong ngoặc. */
 const slug = s => String(s || '').replace(/\(.*?\)/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const keys = new Map();
-function keysOf(text, f, fail) {                                         // chữ của file glossary → các khoá, tên, alias
-  const out = new Set(), box = { window: {}, Kit: { glossary: { addBase: add } }, URL, document: { currentScript: { src: 'http://x/' + f } } };
+/* Trang nhiều ngôn ngữ: <html data-k-langs="en vi">, {lang} trong data-k-content là một file cho mỗi ngôn ngữ. */
+const langsOf = html => ((html.match(/<html\b[^>]*\sdata-k-langs="([^"]*)"/) || [])[1] || '').split(/\s+/).filter(Boolean);
+const mountsOf = html => [...html.matchAll(/\sdata-k-content="([^"]*)"/g)].flatMap(m => (m[1].includes('{lang}') ? langsOf(html) : ['']).map(lang => ({ url: m[1].replace('{lang}', lang), index: m.index, lang })));
+function keysOf(text, f, fail, lang) {                                         // chữ của file glossary → các khoá, tên, alias
+  const out = new Set(), box = { window: {}, Kit: { lang, langs: lang && [lang], glossary: { addBase: add } }, URL, document: { currentScript: { src: 'http://x/' + f } } };
   function add(o) { for (const [k, e] of Object.entries(o || {})) [k, e.en, ...(e.aliases || [])].forEach(a => a && out.add(slug(a))); }
   if (/GLOSSARY|addBase/.test(text)) try { vm.runInNewContext(text, box); add(box.window.GLOSSARY); } catch (e) { if (fail) fail(e); }
   return out;
 }
-function known(f) {
-  if (!keys.has(f)) keys.set(f, keysOf(read(f), f, e => err(f, 1, e.message, 'chạy file này phải ra window.GLOSSARY', D.terms)));
-  return keys.get(f);
+function known(f, lang) {
+  const k = f + ' ' + (lang || '');
+  if (!keys.has(k)) keys.set(k, keysOf(read(f), f, e => err(f, 1, e.message, 'chạy file này phải ra window.GLOSSARY', D.terms), lang));
+  return keys.get(k);
 }
 /* Các khoá trang này thấy được ở mốc: thuật ngữ có trong đó mà nay thiếu là do thay đổi này. */
 const before = new Map();
@@ -148,6 +154,18 @@ function inline(s) {
   const out = [];
   if (s.includes('](')) for (const m of s.matchAll(/\\[\s\S]|`[^`]*`|\$\$[\s\S]*?\$\$|\$(?=\S)[^$\n]*?\S\$(?!\d)|\]\(((?:\\\)|[^)])*)\)/g)) if (m[1] != null && s.lastIndexOf('[', m.index) >= 0) out.push(m[1].replace(/\\\)/g, ')'));
   return out;
+}
+/* Khung của một file nội dung: loại và id của từng khối, theo thứ tự đọc. Hai bản dịch phải giống nhau: chuyển ngôn ngữ giữ chỗ đang đọc theo id. */
+function outline(v, out = []) {
+  if (Array.isArray(v)) v.forEach(x => outline(x, out));
+  else if (v && typeof v === 'object') { if (v.type || v.id) out.push((v.type || 'mục') + (v.id ? '#' + v.id : '')); Object.values(v).forEach(x => outline(x, out)); }
+  return out;
+}
+function same(a, b) {
+  const i = Array.from({ length: Math.max(a.o.length, b.o.length) }, (_, k) => k).find(k => a.o[k] !== b.o[k]);
+  if (i === undefined) return;
+  const id = (b.o[i] || '').split('#')[1], text = read(b.f);
+  err(b.f, id ? lineWith(text, `"${id}"`) : 1, `khác khung với ${path.posix.basename(a.f)} ở khối thứ ${i + 1}: ${b.o[i] || 'hết'}, bản kia là ${a.o[i] || 'hết'}` + (i ? ` (ngay sau ${b.o[i - 1]})` : ''), 'hai bản dịch dùng cùng thứ tự khối, cùng id', UI + 'README.md, mục Language switch');
 }
 /* ---- Hình dựng từ JSON: sai tên, thiếu bộ ngành, sai trường thì trang chỉ ra khung trống ---- */
 const FIGS = figures();
@@ -185,18 +203,21 @@ function drawnFrom(page, html, js, f, data) {
 }
 let termCount = 0;
 function terms(page, html, js) {
-  const sets = [UI + 'glossary/common-terms.js', ...js].filter(has).map(known), look = (file, text, t, mark) => {
+  const base = [UI + 'glossary/common-terms.js', ...js].filter(has).map(f => known(f)), look = (file, text, t, mark, lang) => {
     termCount++;
+    const sets = lang ? js.filter(has).map(f => known(f, lang)) : base;    // glossary chung viết tiếng Việt: trang nhiều ngôn ngữ không dựa vào nó
     if (sets.some(s => s.has(slug(t)))) return;
     const i = text.indexOf(mark + t);
-    err(file, i < 0 ? 1 : lineOf(text, i), `thuật ngữ chưa có trong glossary: "${t}"`, `thêm vào file glossary của trang, hoặc ${UI}glossary/common-terms.js khi nhiều trang dùng; viết nhầm tên thì sửa [[…]]`, D.terms, CHANGED && !changed.has(file) && knewBefore(page, t));
+    err(file, i < 0 ? 1 : lineOf(text, i), `thuật ngữ chưa có trong glossary${lang ? ' của trang, bản ' + lang : ''}: "${t}"`, lang ? `thêm mục có đủ các bản ngôn ngữ vào file glossary của trang; viết nhầm tên thì sửa [[…]]` : `thêm vào file glossary của trang, hoặc ${UI}glossary/common-terms.js khi nhiều trang dùng; viết nhầm tên thì sửa [[…]]`, D.terms, CHANGED && !changed.has(file) && knewBefore(page, t));
   };
   for (const m of html.matchAll(/data-term="([^"]*)"|<span class="term"(?![^>]*data-term)[^>]*>([^<]*)</g)) look(page, html, m[1] || m[2], '');
-  for (const m of html.matchAll(/\sdata-k-content="([^"]*)"/g)) {
-    const f = path.posix.join(path.posix.dirname(page), m[1]);
-    if (!has(f)) { gone(page, lineOf(html, m.index + 1), f, m[1], 'file nội dung'); continue; }
+  let first = null;
+  for (const m of mountsOf(html)) {
+    const f = path.posix.join(path.posix.dirname(page), m.url);
+    if (!has(f)) { gone(page, lineOf(html, m.index + 1), f, m.url, 'file nội dung'); continue; }
     let data; try { data = JSON.parse(read(f)); } catch (e) { continue; }   // đã báo ở phần cú pháp
-    inJson(data, []).forEach(t => look(f, read(f), t, '[['));
+    inJson(data, []).forEach(t => look(f, read(f), t, '[[', m.lang));
+    if (m.lang) { const o = outline(data); if (first && first.index === m.index) same(first, { f, o }); else first = { index: m.index, f, o }; }
     drawnFrom(page, html, js, f, data);
     const text = read(f), link = (x, mark) => {
       if (/^([a-z][a-z0-9+.-]*:|#|$|\/\/)/i.test(x) || has(beside(page, x))) return;
@@ -245,10 +266,10 @@ function pageJs(f) {
   if (added(f) && !moved.has(f) && total >= DATA_FILE) err(f, 1, `quá nhiều chữ trong JS: ${total} từ tiếng Việt`, 'JS chỉ giữ nhãn của nút, thanh trượt, readout; lời và dữ liệu chuyển sang JSON; mỗi hình một file', D.split);
 }
 function separated(page, html) {
-  const bare = blank(html, /<!--[\s\S]*?-->|<noscript>[\s\S]*?<\/noscript>/g), bad = (i, msg, fix) => err(page, lineOf(bare, i), msg, fix, D.split), at = m => m.index + 1 + m[1].search(/\S/);
-  const mounts = [...bare.matchAll(/\sdata-k-content="([^"]*)"/g)];
+  const bare = blank(html, /<!--[\s\S]*?-->|<noscript>[\s\S]*?<\/noscript>|<(button|span|a|b|p)\b[^>]*\sdata-k-(?:in|lang-to)="[^"]*"[^>]*>[\s\S]*?<\/\1>/g), bad = (i, msg, fix) => err(page, lineOf(bare, i), msg, fix, D.split), at = m => m.index + 1 + m[1].search(/\S/);
+  const mounts = mountsOf(bare);
   if (!mounts.length) err(page, lineWith(bare, '<main'), 'không có mount data-k-content: chữ của trang phải ở file JSON', 'đặt <article class="k-article" data-k-content="data/<trang>.json"></article> trong <main>', D.split);
-  for (const m of mounts) { const f = path.posix.join(path.posix.dirname(page), m[1]); if (has(f)) leftovers(f); }
+  for (const m of mounts) { const f = path.posix.join(path.posix.dirname(page), m.url); if (has(f)) leftovers(f); }
   for (const m of bare.matchAll(/<style\b|\sstyle\s*=|\son[a-z]+\s*=|<script(?![^>]*\ssrc=)/gi)) bad(m.index + 1, 'CSS hoặc JS viết tại chỗ trong HTML: ' + m[0].trim(), 'dùng component của kit; JS đưa vào file js/ của trang, CSS riêng vào file css/');
   const a = bare.search(/<body\b/), body = blank(bare, /<script[\s\S]*?<\/script>/g), m0 = body.search(/<main\b/), m1 = body.indexOf('</main>');
   for (const m of body.matchAll(/>([^<>]+)</g)) {
@@ -307,7 +328,7 @@ function placed(page, html, js) {
   if (m0 < 0 || m1 < 0 || (at >= 0 && (at < m0 || at > m1))) bad('không có <main> chứa mount data-k-content', `đặt mount trong <main class="k-main" id="main">…</main>, chép từ khuôn ${UI}templates/page.html`, lineWith(html, '<body'));
   const rest = blank(blank(html, /<noscript>[\s\S]*?<\/noscript>|<(header|footer|nav|aside|main|script|svg|title)\b[\s\S]*?<\/\1>/gi), /<[^>]*>/g), said = rest.search(/\S/);
   if (count(rest) >= PROSE) bad('có chữ ngoài <main>: ' + short(rest), 'đưa vào file JSON của mount data-k-content', lineOf(html, said));
-  const mounts = [...html.matchAll(/\sdata-k-content="([^"]*)"/g)].map(m => [path.posix.join(path.posix.dirname(page), m[1]), lineOf(html, m.index + 1)]);
+  const mounts = mountsOf(html).map(m => [path.posix.join(path.posix.dirname(page), m.url), lineOf(html, m.index + 1)]);
   if (top === 'pages' && seg.length === 1) {
     for (const [f, line] of mounts) if (!mine('pages/data/', f, 'json')) bad('lấy nội dung sai chỗ: ' + f, `đặt nội dung ở pages/data/${name}.json, mount data-k-content="data/${name}.json"`, line);
     const css = [...html.matchAll(/<link\b[^>]*?\shref="([^":]+\.css)"/g)].map(m => path.posix.join('pages', m[1]));

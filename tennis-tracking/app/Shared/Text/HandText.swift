@@ -10,4 +10,5 @@ enum HandText {
 extension Hand {
     /// Follows the word "tay".
     var title: String { self == .right ? "phải" : "trái" }
+    var other: Hand { self == .right ? .left : .right }
 }

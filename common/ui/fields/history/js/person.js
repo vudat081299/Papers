@@ -86,7 +86,7 @@ Kit.define('hist-person', function (Kit) {
       paint();
     }, { min: 240, max: 1100 });
 
-    var info = f.info(ev.map(function (e) { return { title: e.e.title, tag: Y.fmt(e.p, ce) + ' · ' + when(e.p), text: e.e.text }; }), d.hint || 'Bấm một mốc để đọc.');
+    var info = f.info(ev.map(function (e) { return { title: e.e.title, tag: Y.fmt(e.p, ce) + ' · ' + when(e.p), text: e.e.text }; }), d.hint || Kit.t('Choose an event to read about it.'));
     V.ui(f.fig, { ui: [info] });
     function paint() {
       if (!info) return;

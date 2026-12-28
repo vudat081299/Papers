@@ -192,6 +192,11 @@ jobs:
     needs: demo-video
     runs-on: macos-15
     timeout-minutes: 30
+    # Mỗi máy chụp một phần ba số trang.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
@@ -218,7 +223,7 @@ jobs:
           brew install -q xcodegen && cd app && xcodegen -q && mkdir -p shots
           id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 1")][-1])')
           set -o pipefail
-          TEST_RUNNER_TENNIS_GALLERY=$PWD/../gallery TEST_RUNNER_TENNIS_SHOTS=$PWD/shots xcodebuild -project TennisTracking.xcodeproj \
+          TEST_RUNNER_TENNIS_PART=${{ matrix.part }}/3 TEST_RUNNER_TENNIS_GALLERY=$PWD/../gallery TEST_RUNNER_TENNIS_SHOTS=$PWD/shots xcodebuild -project TennisTracking.xcodeproj \
             -scheme TennisTracking -destination "id=$id" -derivedDataPath build CODE_SIGN_IDENTITY=- \
             -only-testing:TennisTrackingTests/GalleryTests test 2>&1 | tee gallery.log | grep --line-buffered -E "GALLERY|error:|Executed|crash|TEST "
       - name: Pictures, small, in the log
@@ -232,7 +237,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gallery
+          name: gallery-${{ matrix.part }}
           path: |
             code/tennis-tracking/app/gallery.log
             code/tennis-tracking/app/shots

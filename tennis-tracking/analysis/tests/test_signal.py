@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.signal import butter, find_peaks, lfilter
 
-from tennis_tracking import config, detect, scan, formats, frames, sync, window
+from tennis_tracking import config, detect, scan, formats, frames, hands, sync, window
 
 
 @pytest.mark.parametrize("seed", range(5))
@@ -222,3 +222,35 @@ def test_scan_finds_strokes_on_the_other_wrist():
     assert scan.scan(t[:50], np.zeros((50, 3)), np.zeros((50, 3)), predict) == []
     keep = (t < 12) | (t > 18)  # a gap: no window there, no stroke there
     assert len(scan.scan(t[keep], np.zeros((keep.sum(), 3)), gyro[keep], predict)) == 2
+
+
+def test_mirrored_windows_are_those_of_the_other_hand():
+    rng = np.random.default_rng(0)
+    force, gyro = rng.normal(size=(200, 3)), rng.normal(size=(200, 3))
+    t = np.arange(200) / 100
+    ours, theirs = (window.make_window(t, *pair, 1.2) for pair in ((force, gyro), window.mirror(force, gyro)))
+    np.testing.assert_allclose(window.mirrored(ours[None])[0], theirs, atol=1e-6)
+
+
+def _swings(count: int) -> dict:
+    """Turns about z only: positive for this player, so negative once mirrored."""
+    t = np.arange(0, 3 * count + 3, 0.01)
+    gyro = np.zeros((len(t), 3))
+    gyro[:, 2] = sum(12 * np.exp(-(((t - 3 * (k + 1)) / 0.1) ** 2)) for k in range(count))
+    return {"t": t, "acc": np.zeros((len(t), 3)), "gravity": np.tile([0, 0, -1.0], (len(t), 1)), "gyro": gyro}
+
+
+def _likes_right_handers(x):
+    sure = np.where(x[:, 5].max(axis=1) > 6, 0.98, 0.7)
+    return np.stack([sure, *np.zeros((4, len(x))), 1 - sure], axis=1)
+
+
+def test_a_wrong_hand_is_noticed():
+    motion = _swings(24)
+    check = lambda racket, wrist, m=motion: hands.check(m, {"racket_hand": racket, "watch_wrist": wrist}, _likes_right_handers)  # noqa: E731
+    assert check("right", "right") == "fine"
+    assert check("left", "left") == "racket_hand_swapped"
+    assert check("left", "right") == "too_few"  # which arm it was needs more peaks
+    assert check("left", "right", _swings(101)) == "on_racket_hand"
+    assert check("left", "left", _swings(8)) == "too_few"
+    assert hands.check({k: v[:50] for k, v in motion.items()}, {"racket_hand": "right", "watch_wrist": "right"}, _likes_right_handers) == "too_few"

@@ -49,7 +49,7 @@ Kit.define('hist-eras', function (Kit) {
     var info = f.info(all.map(function (e) {
       var n = Y.between(e.a, e.b).years;
       return { title: e.e.name, tag: Y.range(e.a, e.b, ce) + ' · ' + (e.a.approx || e.b.approx ? 'about ' : '') + n + (n === 1 ? ' year' : ' years'), text: e.e.text };
-    }), d.hint || 'Kéo vạch năm để xem ai cùng thời với ai; bấm một dải để đọc về đời ấy.');
+    }), d.hint || Kit.t('Drag the year line to see who lived at the same time; choose a band to read about it.'));
     var slider = V.ui.range({ label: 'Year', min: full[0], max: full[1], step: 1, value: now });
     V.ui(f.fig, { ui: [cut, V.ui.controls([slider]), info] });
 

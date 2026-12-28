@@ -132,6 +132,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | labelled | `.k-labelled` | `js/components/labelled.js` |
 | data-check | `.k-data-check` | `js/components/data-check.js` |
 | field-switch | `[data-k-fields]` | `js/components/field-switch.js` |
+| lang-switch | `[data-k-lang]`; trang có `html[data-k-langs]` thì chạy ngay khi DOM sẵn sàng, trước nội dung JSON | `js/components/lang-switch.js` |
 | card-grid | `[data-k-roadmap]`, `[data-k-collection]` | `js/components/card-grid.js` |
 | hub | `[data-k-hub]` | `js/components/hub.js` |
 | pager | `[data-k-pager]` | `js/components/pager.js` |
@@ -355,6 +356,8 @@ Mọi chữ kit tự viết ra trang đi qua `Kit.t('câu tiếng Anh', {n: 2})`
 | Lời nói với người đọc: kết quả quiz, thông báo, báo lỗi | theo `<html lang>`: `vi` ra tiếng Việt, còn lại ra tiếng Anh |
 | Nhãn: nút, tên vùng, tiêu đề bảng tra, "On this page" | tiếng Anh ở mọi trang; `<html lang="vi" data-k-ui="vi">` thì ra tiếng Việt |
 
+Trang có `data-k-langs` (mục Language switch): cả hai loại theo ngôn ngữ đang chọn.
+
 Đổi lẻ một câu, hoặc dịch sang tiếng khác (đặt trước `kit.js`):
 
 ```html
@@ -560,6 +563,41 @@ Dùng cho nút sáng / tối trên thanh trên. Chưa chọn thì theo hệ đi�
 - `data-k-theme`: nút theme (để trống thì kit tự vẽ icon). Kit đặt tên cố định "Dark theme" và `aria-pressed` = đang tối.
 - Khoá `localStorage['hub-theme']`, chung cho mọi page, đồng bộ giữa các tab.
 - API: `Kit.theme.isDark()`, `set('dark' | 'light' | null)`, `toggle()`. Theme đổi thì phát `theme {dark}`.
+
+### Language switch — `lang-switch.css`, `lang-switch.js` <!-- #lang-switch -->
+
+Demo: [kit.html#lang-switch](kit.html#lang-switch)
+
+Dùng cho trang viết đủ hai thứ tiếng: nút trên thanh trên đổi ngôn ngữ của cả trang.
+
+```html
+<html lang="en" data-k-langs="en vi">
+<title data-k-in-vi="Quang hợp — Sinh học">Photosynthesis — Biology</title>
+
+<span class="k-brand__sub" data-k-in="en">/ Plants</span><span class="k-brand__sub" data-k-in="vi">/ Thực vật</span>
+
+<div class="k-btn-group k-lang" role="group" data-k-lang aria-label="Language" data-k-in-vi="Ngôn ngữ">
+  <button class="k-btn k-btn--sm" type="button" data-k-lang-to="en" lang="en" aria-pressed="false"><span class="k-lang__full">English</span><span class="k-lang__short">EN</span></button>
+  <button class="k-btn k-btn--sm" type="button" data-k-lang-to="vi" lang="vi" aria-pressed="false"><span class="k-lang__full">Tiếng Việt</span><span class="k-lang__short">VI</span></button>
+</div>
+
+<article class="k-article" data-k-content="data/photosynthesis-{lang}.json"></article>
+```
+
+| Markup | Effect |
+|---|---|
+| `html[data-k-langs="en vi"]` | các ngôn ngữ của trang; đứng đầu là mặc định, không xét ngôn ngữ của trình duyệt |
+| `data-k-lang-to="vi"` | nút chuyển sang ngôn ngữ ấy; ≤ 480px hiện `.k-lang__short` |
+| `data-k-in="vi"` | phần tử chỉ hiện ở ngôn ngữ ấy; dùng cho chữ của khung |
+| `data-k-in-vi="…"` | chữ thay thế khi ở tiếng Việt: của `<title>`, `content` của `<meta>`, `aria-label` của phần tử khác |
+| `{lang}` trong `data-k-content` | đổi thành ngôn ngữ đang chọn; chỉ tải file ấy |
+
+- Thứ tự chọn: `?lang=vi` trong địa chỉ, rồi `localStorage['hub-lang']` (chung cho mọi page), rồi mặc định.
+- `Kit.lang` (`'en'`, `'vi'`) có ngay sau thẻ `kit.js`, dùng được trong mọi script của trang. `Kit.langs`: danh sách, không có trên trang một ngôn ngữ. `Kit.langSwitch.set('vi')`: chuyển.
+- Chuyển ngôn ngữ là tải lại trang: mọi component, hình chạy lại bằng ngôn ngữ mới. Địa chỉ giữ `#neo`; chỗ đang đọc, khối gập đang mở được giữ; câu quiz đang làm dở thì không.
+- Hai bản nội dung phải cùng thứ tự khối, cùng `id` (cả `id` của `h3`): chỗ đang đọc giữ theo id. `tools/lint.cjs` kiểm.
+- Ở tiếng Việt, mọi chữ của kit ra tiếng Việt (mục Kit wording). Nhãn viết sẵn trong hình của bộ ngành chưa qua `Kit.t`.
+- Glossary: trang tự khai đủ từng ngôn ngữ, `window.GLOSSARY` là bản của `Kit.lang`. Ở ngôn ngữ khác tiếng Việt kit không dùng `common-terms.js`. Mẫu: `pages/js/philosophy-political-economy-glossary.js`.
 
 ### Table of contents — `toc.css`, `toc.js` <!-- #toc -->
 

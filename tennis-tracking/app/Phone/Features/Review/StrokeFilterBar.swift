@@ -14,7 +14,14 @@ struct StrokeFilterBar: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Space.s) {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Space.s) { chips }
+                    HStack(spacing: Space.s) { chips }.padding(.trailing, Space.l)
+                }
+                // Chips fade out where more of them follow, instead of being cut.
+                .mask {
+                    HStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: Space.l)
+                    }
                 }
                 more
             }
@@ -43,7 +50,7 @@ struct StrokeFilterBar: View {
         ForEach((StrokeKind.playable + [.unknown]).filter { counts[$0] != nil }, id: \.self) { kind in
             let isOn = filter.kinds == [kind]
             chip(kind.title, counts[kind] ?? 0, isOn: isOn) { filter.kinds = isOn ? [] : [kind] } mark: {
-                KindShape(kind: kind).fill(isOn ? Palette.onAccent : kind.color).frame(width: 12, height: 12)
+                KindChipMark(kind: kind, isOn: isOn)
             }
         }
     }

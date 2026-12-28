@@ -35,6 +35,22 @@ struct GalleryData {
         await model.load()
         return model
     }
+
+    /// The same session with only its first results recorded. In a folder of its own, because the other pages show the recorded one.
+    func unfinished(_ card: SessionCard) async throws -> ReviewModel {
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appendingPathComponent("gallery-\(UUID().uuidString)", isDirectory: true)
+        let sessions = folder.appendingPathComponent("Sessions", isDirectory: true)
+        let work = folder.appendingPathComponent("Work", isDirectory: true)
+        for place in [sessions, work] { try files.createDirectory(at: place, withIntermediateDirectories: true) }
+        try files.copyItem(at: app.repository.folder(card.id), to: sessions.appendingPathComponent(card.id, isDirectory: true))
+        let copy = AppModel(repository: SessionRepository(sessions: sessions, work: work), support: folder)
+        copy.analysis.hold("gallery")
+        let model = ReviewModel(app: copy, sessionID: card.id)
+        await model.load()
+        for item in model.items.dropFirst(4) { await model.setOutcome(nil, for: item) }
+        return model
+    }
 }
 
 @MainActor

@@ -32,15 +32,37 @@ Tìm ra 88% số cú (khoảng 80–93%); 90% thứ app báo là cú thật. Kh�
 Đọc các số này thế nào:
 
 - Khoảng 95% lấy bằng cách bốc lại theo người. Chỉ có 10 người, một người chiếm một phần ba số cú, nên khoảng rộng.
+- **Người thấp nhất.** Tay cầm vợt: thuận tay 71% (58 cú), trái tay 79% (48 cú). Tay kia: thuận tay 26% (53 cú), người kế 45% (31 cú); trái tay 86% (22 cú).
 - “Tìm ra 99.6%” là so với những cú tác giả đã đánh dấu. Họ tìm cú bằng một bộ dò rồi mới gán nhãn, nên cú mà bộ dò ấy sót thì không ai biết.
-- **Vô-lê và cú cắt hay lẫn nhau.** 433 cú khác (cắt, bỏ nhỏ, bóng bổng) không có nhãn rõ nên không nằm trong bảng. Xấu nhất, tính mọi cú ấy là gọi sai, thì “gọi tên này thì đúng” ở tay cầm vợt còn 83% thuận tay, 69% trái tay, 65% vô-lê thuận, 56% vô-lê trái.
-- App chỉ gọi vô-lê khi chắc từ 85%; loại khác từ 60%. Để 60% cho vô-lê thì app đếm gần gấp đôi số vô-lê thật.
+- **Vô-lê và cú cắt hay lẫn nhau.** 433 cú khác (cắt, bỏ nhỏ, bóng bổng) không có nhãn rõ nên không nằm trong bảng. Xấu nhất, tính mọi cú ấy là gọi sai, thì “gọi tên này thì đúng” ở tay cầm vợt còn 83% thuận tay, 69% trái tay, 65% vô-lê thuận, 56% vô-lê trái. F1 cả chuỗi, tính chung mọi loại, từ 0.90 còn 0.74; ở tay kia từ 0.78 còn 0.67.
+- App chỉ gọi vô-lê khi chắc từ 85%; loại khác từ 60%. Để 60% cho vô-lê thì app đếm khoảng 1.5 lần số vô-lê thật.
 - Mức 85%, bước quét và ngưỡng 0.5 của tay kia được chọn trên chính những buổi này, nên điểm có thể nhỉnh hơn thực tế một chút.
 - Trên cú cắt sẵn, model tay cầm vợt đạt F1 0.989; model tay kia đúng 88.5%, bài báo gốc 88.2%. Cú cắt sẵn dễ hơn nhiều, đừng dùng để đoán ngoài sân.
 - Cảm biến của họ là Xsens DOT, không phải Apple Watch. Trên trang, một model cũ hơn thử với bản ghi Apple Watch của 4 người chỉ đạt F1 0.80 thuận tay, 0.88 trái tay, 0.36 giao bóng (đều là giao tay thấp). Model này **chưa thử trên Apple Watch**; hãy coi khoảng cách ấy là rủi ro lớn nhất.
 - Mười người trong buổi đánh thật đều thuận phải. Người thuận trái mới chấm trên cú cắt sẵn.
+- **Vung nhẹ thì kém hẳn.** Nhân nhỏ tốc độ xoay và lực (×0.8 / ×0.7; ×0.7 / ×0.6; ×0.6 / ×0.5) thì F1 cả chuỗi từ 0.90 còn 0.87; 0.80; 0.61. Đây là tín hiệu biến đổi, không phải người đánh nhẹ thật. Đã dạy lại hai cách với cú nhỏ đi, chấm 3 lần mỗi cách: mức nhẹ nhất lên 0.87–0.89, nhưng tín hiệu gốc giảm 0.011 và 0.016, quá mức cho phép 0.010 đặt trước. Giữ model cũ.
 
 Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán. Những nhãn ấy dạy thêm được cho model.
+
+## Khai nhầm tay
+
+Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoảng 0.2. Chỉ khai nhầm tay cầm vợt thì app dùng model của tay kia: còn 0.06, ba phần tư số cú app báo mang tên sai. App xét các cú có hợp với tay đã khai không (`SPEC.md`, “Khai nhầm tay”) rồi hỏi, không tự đổi.
+
+Đo trên 21 buổi của 10 người, mỗi buổi chấm bằng ba model chưa gặp người ấy, nên mỗi dòng có 63 lượt:
+
+| Thật ra | Đã khai | App hỏi |
+|---|---|---|
+| Watch ở tay cầm vợt | đúng | 0 / 63 |
+| Watch ở tay kia | đúng | 0 / 63 |
+| Watch ở tay cầm vợt | ngược cả hai tay | 61 / 63 |
+| Watch ở tay cầm vợt | chỉ nhầm tay cầm vợt | 60 / 63 |
+| Watch ở tay kia | Watch ở tay cầm vợt | 58 / 63, trong đó 3 lần hỏi sai kiểu |
+
+- Các mốc được chọn trên chính những buổi này, nên ngoài sân sẽ kém hơn.
+- **Người vung nhẹ dễ bị hỏi oan:** tín hiệu ×0.6 / ×0.5 thì 11 / 63 lượt khai đúng vẫn bị hỏi; ×0.7 / ×0.6 thì 1 / 63.
+- Dưới 100 đỉnh, chừng 10 phút đánh, app chưa xét được Watch ở tay nào.
+- Watch ở tay kia mà khai ngược cả hai tay thì app không nhận ra.
+- Chưa thử với Apple Watch, với người thuận trái trong buổi đánh thật.
 
 ## Đã kiểm
 
@@ -58,6 +80,7 @@ Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán
 | Chính app trên iPhone giả lập phân tích buổi ấy, mất 21 phút | workflow, khi chạy bằng tay | tìm đủ 24 / 24 cú; thấy người ở 95% số khung; chỗ đứng lệch trung vị 0.28 m |
 | Bấm qua từng màn hình của app iPhone trên máy giả lập, chụp 23 ảnh; màn hình quay chỉ tới chỗ báo không có camera | workflow | đạt |
 | App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | đạt: 7016 mẫu trong 70 giây, không mất mẫu nào |
+| File xuất cho Tennis Dashboard: Swift và Python cùng ra đáp án trong `fixtures/web-export.json`; trang so với số tính lại riêng từ file mẫu | workflow, `check.sh`, `pages/tools/verify-tennis-dashboard.py` | đạt với dữ liệu dựng sẵn; chưa thử file từ iPhone thật, chưa thử Safari |
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |

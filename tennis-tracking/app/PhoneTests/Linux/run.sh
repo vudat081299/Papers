@@ -19,6 +19,8 @@ grep -rLE '^(@preconcurrency )?import (SwiftUI|UIKit|AVFoundation|Charts|Vision|
 cp "$APP/Phone/Analysis/PlayerLocator.swift" "$HERE/Stubs/Media/Media.swift" "$SOURCES/"
 for name in CoreImage CoreGraphics WatchConnectivity os CShim; do cp -R "$HERE/Stubs/$name" "$OUT/Sources/$name"; done
 cp "$APP"/PhoneTests/*.swift "$HERE"/*.swift "$OUT/Tests/PhoneLogicTests/"
+# The tests find the shared fixtures two folders above themselves, as in the repo.
+rm -rf "$OUT/fixtures" && cp -R "$APP/../fixtures" "$OUT/fixtures"
 
 cat > "$OUT/Package.swift" <<P
 // swift-tools-version: 5.9

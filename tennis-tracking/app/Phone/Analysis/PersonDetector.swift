@@ -8,8 +8,9 @@ struct PersonDetector {
     private static let targetHeight: CGFloat = 960
     private static let minimumConfidence: Float = 0.4
 
-    func detect(in image: CIImage, regions: [CGRect]) throws -> [CGRect] {
-        try PersonBoxes.people(in: image.extent.size, regions: regions) { try detect(in: image, region: $0) }
+    /// Stops between two regions once `goesOn` says no.
+    func detect(in image: CIImage, regions: [CGRect], while goesOn: () -> Bool = { true }) throws -> [CGRect] {
+        try PersonBoxes.people(in: image.extent.size, regions: regions) { goesOn() ? try detect(in: image, region: $0) : [] }
     }
 
     private func detect(in image: CIImage, region: CGRect) throws -> [CGRect] {

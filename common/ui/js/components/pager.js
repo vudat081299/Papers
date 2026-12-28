@@ -12,7 +12,7 @@ Kit.define('pager', function (Kit) {
       var C = window.COURSE;
       Kit.$$('[data-k-pager]', root).forEach(function (nav) {
         if (nav.children.length || !C || !C.chapters) return;
-        nav.setAttribute('aria-label', 'Chapter navigation');
+        nav.setAttribute('aria-label', Kit.t('Chapter navigation'));
         var list = C.chapters.filter(function (c) { return c.ready !== false; });
         var i = -1;
         list.forEach(function (c, j) { if (Kit.isCurrent(new URL(c.href, C.root).href)) i = j; });

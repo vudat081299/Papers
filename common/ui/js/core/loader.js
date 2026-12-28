@@ -22,6 +22,7 @@
     { name: 'ui-thumbs', files: ['js/components/gallery-thumbs.js', 'js/components/ui-thumbs.js'], sel: '[data-k-gallery], [data-k-index=tiles]' },
     { name: 'section-index', files: ['js/components/section-index.js'], sel: '[data-k-index]' },
     { name: 'field-switch', files: ['js/components/field-switch.js'], sel: '[data-k-fields]' },
+    { name: 'lang-switch', files: ['js/components/lang-switch.js'], sel: '[data-k-lang]' },
     { name: 'theme', files: ['js/components/theme.js'], always: true },
     { name: 'glossary', files: ['glossary/core.js', 'glossary/common-terms.js'], sel: '.term, [data-term], [data-k-glossary-list]' },
     { name: 'math', files: ['js/components/math.js'], sel: hasMath },
@@ -153,6 +154,7 @@
 
   function boot() {
     if (document.querySelector('body > .k-sidebar[data-k-page]')) Kit.use('sidebar');   // cột trái của trang: nút phải bấm được ngay, không đợi nội dung
+    if (Kit.langs) Kit.use('lang-switch');                                              // trang nhiều ngôn ngữ: tiêu đề, nút, chỗ đang đọc phải sẵn trước nội dung
     if (document.querySelector('[data-k-fields]')) Kit.use('field-switch');             // nút chuyển ngành nằm đầu trang: dựng ngay
     // Trang có nội dung ở file JSON (data-k-content): tải và dựng nó trước, rồi mới quét markup → module.
     var pre = document.querySelector('[data-k-content]') ? Kit.use('content') : Promise.resolve();

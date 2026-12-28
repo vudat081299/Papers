@@ -111,7 +111,7 @@ Kit.define('hist-lineage', function (Kit) {
 
     var info = f.info(all.map(function (n) {
       return { title: n.name, tag: [n.r ? when(n) : null, n.r && n.r[1] && n.r[1].y !== n.r[0].y ? Y.distance({ y: n.r[0].y, t: n.r[0].t }, { y: n.r[1].y, t: n.r[1].t }) : null, n.rel || null].filter(Boolean).join(' · '), text: n.p.text };
-    }), d.hint || 'Bấm một người để xem tổ tiên và con cháu, hoặc đi lần lượt theo thứ tự nối ngôi.');
+    }), d.hint || Kit.t('Choose a person to see ancestors and descendants, or step through the order of succession.'));
     var what = d.title || 'ruler', prev = Kit.h('button', { type: 'button', class: 'k-btn k-btn--sm', onclick: function () { step(-1); } }, 'Previous'), next = Kit.h('button', { type: 'button', class: 'k-btn k-btn--sm', onclick: function () { step(1); } }, 'Next ' + what);
     V.ui(f.fig, { ui: line.length > 1 ? [V.ui.controls([Kit.h('div', { class: 'k-hist-lineage__ctl' }, [prev, next])]), info] : [info] });
     function step(k) {

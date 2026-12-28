@@ -5,10 +5,11 @@ import SwiftUI
 struct FieldLayout<Main: View, Panel: View>: View {
     @ViewBuilder let main: Main
     @ViewBuilder let panel: Panel
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         GeometryReader { proxy in
-            let isWide = proxy.size.width > proxy.size.height
+            let isWide = height == .compact
             // One layout that changes its axis keeps the camera's view alive while the phone turns.
             let layout = isWide ? AnyLayout(HStackLayout(spacing: Space.l)) : AnyLayout(VStackLayout(spacing: Space.m))
             layout {
@@ -57,7 +58,46 @@ private struct EdgeFrame: Shape {
     }
 }
 
-/// Two or three choices side by side, each as tall as a finger.
+/// What does not fit into a panel, with a fade and an arrow as long as there is more below.
+@MainActor
+struct PanelScroll<Content: View>: View {
+    @ViewBuilder let content: Content
+    /// How far the content reaches below the edge.
+    @State private var rest: CGFloat = 0
+    private static var space: String { "panel" }
+
+    var body: some View {
+        GeometryReader { panel in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.s) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background {
+                        GeometryReader { inside in
+                            let below: CGFloat = inside.frame(in: .named(Self.space)).maxY - panel.size.height
+                            Color.clear.onChange(of: below, initial: true) { _, below in rest = below }
+                        }
+                    }
+            }
+            .coordinateSpace(.named(Self.space))
+            .scrollBounceBehavior(.basedOnSize)
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, hasMore ? .clear : .black], startPoint: .top, endPoint: .bottom).frame(height: 32)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if hasMore {
+                    Image(systemName: "chevron.compact.down").font(.system(size: 20, weight: .bold)).allowsHitTesting(false).accessibilityHidden(true)
+                }
+            }
+        }
+    }
+
+    private var hasMore: Bool { rest > Space.s }
+}
+
+/// Two or three choices, each as tall as a finger: side by side, or one below the other when their words need the room.
 @MainActor
 struct FieldChoice<Value: Hashable>: View {
     struct Option: Identifiable {
@@ -73,28 +113,33 @@ struct FieldChoice<Value: Hashable>: View {
     let onPick: (Value) -> Void
 
     var body: some View {
-        HStack(spacing: 2) {
-            ForEach(options) { option in
-                let isOn = option.value == selection
-                Button { onPick(option.value) } label: {
-                    VStack(spacing: 0) {
-                        Text(option.title).font(.subheadline.weight(.semibold))
-                        if let detail = option.detail { Text(detail).font(.caption) }
-                    }
-                    .lineLimit(1)
-                    .foregroundStyle(isOn ? Palette.background : Palette.ink)
-                    .padding(.horizontal, Space.m)
-                    .frame(minWidth: Touch.small, minHeight: Touch.small)
-                    .background(isOn ? Palette.ink : .clear, in: RoundedRectangle(cornerRadius: Radius.button - 2, style: .continuous))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 2) { buttons(isStacked: false) }
+            VStack(spacing: 2) { buttons(isStacked: true) }
         }
         .padding(2)
         .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
+    }
+
+    private func buttons(isStacked: Bool) -> some View {
+        ForEach(options) { option in
+            let isOn = option.value == selection
+            Button { onPick(option.value) } label: {
+                VStack(spacing: 0) {
+                    Text(option.title).font(.subheadline.weight(.semibold))
+                    if let detail = option.detail { Text(detail).font(.caption) }
+                }
+                .multilineTextAlignment(.center)
+                .foregroundStyle(isOn ? Palette.background : Palette.ink)
+                .padding(.horizontal, Space.m)
+                .frame(minWidth: Touch.small, maxWidth: isStacked ? .infinity : nil, minHeight: Touch.small)
+                .background(isOn ? Palette.ink : .clear, in: RoundedRectangle(cornerRadius: Radius.button - 2, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+        }
     }
 }

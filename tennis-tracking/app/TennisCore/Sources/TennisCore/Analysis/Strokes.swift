@@ -151,6 +151,12 @@ public enum MotionWindow {
         return output
     }
 
+    /// The same window of a player with the other hand.
+    public static func mirrored(_ window: [Float]) -> [Float] {
+        let signs: [Float] = [-1, 1, 1, 1, -1, -1]
+        return window.enumerated().map { signs[$0.offset / TennisConfig.windowSamples] * $0.element }
+    }
+
     private static func channels(_ s: MotionSample) -> [Double] {
         [Double(s.acc.x) + Double(s.gravity.x), Double(s.acc.y) + Double(s.gravity.y), Double(s.acc.z) + Double(s.gravity.z),
          Double(s.gyro.x), Double(s.gyro.y), Double(s.gyro.z)]

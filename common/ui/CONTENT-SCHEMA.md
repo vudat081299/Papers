@@ -22,6 +22,8 @@ rồi kit mới chạy các component khác (glossary, KaTeX, mục lục, bản
 - Xong phát `k:content-ready {mount, data}`. Mở bằng `#neo`: kit canh lại đích sau khi dựng.
 - `<title>`, `<meta name="description">` vẫn ở `<head>` của HTML (cần có trước khi JS chạy).
 
+Trang nhiều ngôn ngữ: `data-k-content="data/x-{lang}.json"`, mỗi ngôn ngữ một file, cùng thứ tự khối, cùng `id` (README, mục Language switch).
+
 ## File format <!-- #file -->
 
 ```json

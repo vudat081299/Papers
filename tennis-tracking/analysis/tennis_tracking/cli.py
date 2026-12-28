@@ -35,7 +35,7 @@ def cmd_synth(a):
 
 
 def cmd_analyse(a):
-    from . import pipeline
+    from . import hands, pipeline
 
     predict, info = _load_model(a.model) if a.model else (None, {"classes": config.MODEL_CLASSES, "version": None})
     other = None
@@ -45,6 +45,8 @@ def cmd_analyse(a):
     for s in formats.find_sessions(a.sessions):
         rows = pipeline.analyse(s, predict, info["classes"], info["version"], a.redo_sync, other)
         print(f"{s.id}: {len(rows)} shots, clock {(s.sync() or {'status': 'not matched'})['status']}")
+        if predict and "none" in info["classes"] and (found := hands.check(s.motion(), s.info, predict)) not in (hands.FINE, hands.TOO_FEW):
+            pipeline.warn(f"{s.id}: the declared hands may be wrong ({found}); ask the player")
 
 
 def cmd_recover(a):

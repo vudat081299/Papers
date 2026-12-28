@@ -22,6 +22,7 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 | Component (`kit.html#…`) | Là gì, dùng khi nào | Khối JSON | README, hàm | File | Từ khoá |
 |---|---|---|---|---|---|
 | Page shell `#shell` | Khung của mọi page, chạy thật ở ba khổ màn: thanh trên dính, vạch tiến độ, bài, mục lục, chân trang |  | `#shell` |  | layout khung trang header nav thanh tren toc muc luc progress theme responsive |
+| Language switch `#lang-switch` | Trang viết đủ hai thứ tiếng: nút trên thanh trên đổi ngôn ngữ của cả trang, giữ chỗ đang đọc |  | `#lang-switch` | `lang-switch.css` | ngon ngu tieng anh tieng viet song ngu bilingual translation segmented tab |
 | Table of contents `#toc` | Danh sách "On this page" dựng từ h2 / h3: tô mục đang đọc, chữ sẫm cho mục đã qua, bấm thì cuộn tới |  | `#toc` | `toc.css` | muc luc toc on this page scroll spy scrollspy outline contents dang doc muc dang xem |
 | Sidebar `#sidebar` | Hai loại: cột trái của cả trang, và cột trong một khung của bài |  | `#sidebar` | `sidebar.css` | cot ben folder explorer thu gon collapse drawer menu trai navigation danh sach chuong side bar |
 | File tree `#tree` | Viết danh sách lồng nhau; mục có ul bên trong là folder | `tree` | `#tree` | `tree.css` | folder cay thu muc file explorer directory nested so do cay phan cap hierarchy |

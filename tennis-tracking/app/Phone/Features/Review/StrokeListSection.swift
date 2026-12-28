@@ -52,9 +52,8 @@ struct StrokeListSection: View {
     private var empty: some View {
         VStack(spacing: Space.s) {
             Text(model.items.isEmpty ? "Chưa có cú nào" : "Không có cú nào khớp").font(.headline)
-            Text(model.items.isEmpty ? "App không thấy nhịp vung nào đủ nhanh. Bạn có thể tự thêm cú trên video." : "Thử bỏ bớt điều kiện.")
+            Text(model.items.isEmpty ? "App không thấy nhịp vung nào đủ nhanh. Bạn có thể tự thêm cú trên video." : "Bỏ bớt điều kiện lọc để thấy thêm.")
                 .font(.subheadline).foregroundStyle(Palette.faint)
-            if !filter.isEmpty { Button("Bỏ lọc") { filter = StrokeFilter() }.buttonStyle(.text) }
         }
         .multilineTextAlignment(.center)
         .foregroundStyle(Palette.ink)

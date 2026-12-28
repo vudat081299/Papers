@@ -52,6 +52,8 @@ struct OutcomeButtons: View {
         switch arrangement {
         case .grid:
             HStack(spacing: Space.s) { symbol(outcome); name(outcome) }.font(.title3.bold())
+                // Larger, "Không rõ" has no room beside its sign.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         case .row:
             VStack(spacing: 6) { symbol(outcome).font(.title3.bold()); name(outcome).font(.subheadline.weight(.semibold)) }
         case .column:
@@ -60,7 +62,7 @@ struct OutcomeButtons: View {
     }
 
     private func symbol(_ outcome: ShotOutcome) -> some View { Image(systemName: outcome.symbol).accessibilityHidden(true) }
-    private func name(_ outcome: ShotOutcome) -> some View { Text(outcome.title).lineLimit(1).minimumScaleFactor(0.7) }
+    private func name(_ outcome: ShotOutcome) -> some View { Text(outcome.title).lineLimit(1).minimumScaleFactor(0.6) }
 }
 
 private struct OutcomeButtonStyle: ButtonStyle {
@@ -76,6 +78,7 @@ private struct OutcomeButtonStyle: ButtonStyle {
         configuration.label
             .foregroundStyle(isFilled ? outcome.onFill : outcome.ink)
             .padding(.horizontal, Space.s)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(isFilled ? outcome.fill : outcome.ink.opacity(isOnPicture ? 0.2 : 0.12), in: shape)
             .background(isOnPicture ? Palette.surface.opacity(0.8) : .clear, in: shape)

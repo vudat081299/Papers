@@ -183,9 +183,9 @@ Kit.define('chart', function (Kit) {
         head = h('header', { class: 'k-viz__head' }); fig.insertBefore(head, fig.firstChild);
         head.appendChild(h('h3', { class: 'k-viz__title', 'data-k-toc-skip': '' }));
       }
-      if (o.title) { var t = $('.k-viz__title', head); t.replaceChildren(h('span', { class: 'k-label' }, o.label || KIND[o.type]), o.title); }
+      if (o.title) { var t = $('.k-viz__title', head); t.replaceChildren(h('span', { class: 'k-label' }, o.label || Kit.t(KIND[o.type])), o.title); }
       if (!btn) {
-        btn = h('button', { class: 'k-btn k-btn--sm k-chart__toggle', type: 'button', 'aria-pressed': 'false', lang: 'en' }, 'Table');
+        btn = h('button', { class: 'k-btn k-btn--sm k-chart__toggle', type: 'button', 'aria-pressed': 'false', lang: Kit.langs ? null : 'en' }, Kit.t('Table'));
         btn.addEventListener('click', function () { var on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', String(on)); wrapT.className = on ? 'k-chart__data' : 'k-chart__data k-sr'; if (on) { wrapT.tabIndex = 0; hide(); } else wrapT.removeAttribute('tabindex'); });
         head.appendChild(btn);
       }
@@ -232,14 +232,14 @@ Kit.define('chart', function (Kit) {
     function speak(it) { live.textContent = it.title + ': ' + it.rows.map(function (r) { return (r.name ? r.name + ' ' : '') + r.value; }).join(', '); }
     function hide() { if (at < 0) return; at = -1; tip.hidden = true; live.textContent = ''; if (over) V.clear(over); if (items.rest) items.rest(over); }
     function table() {
-      wrapT.replaceChildren(h('table', { class: 'k-table k-table--compact' }, [h('caption', { class: 'k-sr' }, o.title || KIND[o.type]),
+      wrapT.replaceChildren(h('table', { class: 'k-table k-table--compact' }, [h('caption', { class: 'k-sr' }, o.title || Kit.t(KIND[o.type])),
         h('thead', null, h('tr', null, m.cols.map(function (c, j) { return h('th', { scope: 'col', class: m.isNum[j] && (j || o.type === 'box') ? 'num' : null }, c); }))),
         h('tbody', null, m.rows.map(function (r) { return h('tr', null, m.cols.map(function (_, j) { var c = r[j], n = m.isNum[j] && (j || o.type === 'box'); return h('td', { class: n ? 'num' : null }, blank(c) ? '—' : n ? raw(c, m.dec) : String(c)); })); }))]));
     }
     function draw() {
       var W = V.innerW(stage, 220, 900), box = stage.box, r;
       at = -1; tip.hidden = true; V.clear(box); box.className = 'k-chart__plot';
-      var c = { W: W, box: box, o: o, m: m, svg: function (H) { svg = V.svg(box, { w: W, h: H, label: o.title || KIND[o.type] }); svg.setAttribute('aria-hidden', 'true'); return svg; } };
+      var c = { W: W, box: box, o: o, m: m, svg: function (H) { svg = V.svg(box, { w: W, h: H, label: o.title || Kit.t(KIND[o.type]) }); svg.setAttribute('aria-hidden', 'true'); return svg; } };
       items = []; pick = null;
       r = DRAW[o.type](c);
       items = r.items; pick = r.pick; svg = r.svg || svg;
@@ -252,7 +252,7 @@ Kit.define('chart', function (Kit) {
       if (o.type === 'stacked') { o.type = 'bar'; o.stacked = o.stacked || true; }
       if (!KIND[o.type]) throw new Error('unknown chart type "' + o.type + '"');
       m = model(o); headLine(); table(); draw();
-      stage.setAttribute('aria-label', (o.title || KIND[o.type]) + '. ' + KIND[o.type] + ', arrow keys read the values');
+      stage.setAttribute('aria-label', (o.title || Kit.t(KIND[o.type])) + '. ' + Kit.t(KIND[o.type]) + ', ' + Kit.t('arrow keys read the values'));
       fig.classList.add('is-ready');
     }
     build(); set(spec);
@@ -302,7 +302,7 @@ Kit.define('chart', function (Kit) {
     var tot = m.labels.map(function (_, i) { return V.sum(S.map(function (s) { return Math.abs(s.values[i]) || 0; })); });
     var segs = m.labels.map(function (_, i) { var a = 0, b = 0; return S.map(function (s) { var v = s.values[i]; if (isNaN(v)) return null; if (pct) v = tot[i] ? v / tot[i] * 100 : 0; if (!st) return [0, v]; if (v < 0) { b += v; return [b - v, b]; } a += v; return [a - v, a]; }); });
     var vals = [].concat.apply([], segs.map(function (r) { return [].concat.apply([], r.filter(Boolean)); })).concat(pct ? [100] : refs(o).map(function (r) { return r.v; }));
-    var name = o.yLabel || (pct ? 'Share' : k === 1 ? S[0].name : ''), head = axisName(pct ? { unit: '%' } : o, name), all = o.values !== 'off' && o.values !== false && k === 1 && !st;
+    var name = o.yLabel || (pct ? Kit.t('Share') : k === 1 ? S[0].name : ''), head = axisName(pct ? { unit: '%' } : o, name), all = o.values !== 'off' && o.values !== false && k === 1 && !st;
     var lab = function (i) { return withUnit(Math.abs(S[0].values[i]) < 1e5 ? raw(S[0].raw[i], 2) : short(S[0].values[i]), u === '%' || /^[$€£¥]$/.test(u) ? u : ''); }, wide = all ? Math.max.apply(null, m.labels.map(function (_, i) { return tw(lab(i), 11, true); })) : 0;
     var f, v, B, svg, w, gap = 3, H, fmt, bw, cat;
     if (!hor) {
@@ -358,7 +358,7 @@ Kit.define('chart', function (Kit) {
     var items = m.labels.map(function (l, i) {
       var ends = segs[i].filter(Boolean).map(function (q) { return v(q[1]); }), e = ends.length ? (hor ? Math.max.apply(null, ends.concat(base)) : Math.min.apply(null, ends.concat(base))) : base;
       return { title: l, v: hor, x: hor ? (base + e) / 2 : cat.center(i) + bw / 2 - 6, y: hor ? cat.center(i) : e + 8, mark: function () { V.clear(under); band(under, hor, f, cat.center(i) - cat.step / 2 + 1, cat.step - 2); },
-        rows: S.map(function (s, j) { var x = s.values[i]; return { name: k > 1 ? s.name : '', color: k > 1 ? (on === i && !st ? 'c2' : col[j]) : null, value: withUnit(raw(s.raw[i], dec), u) + (st && !isNaN(x) && tot[i] ? ' · ' + say(x / tot[i] * 100, 1) + '%' : '') }; }).concat(st && !pct ? [{ name: 'Total', value: withUnit(say(V.sum(S.map(function (s) { return s.values[i] || 0; })), dec), u) }] : []) };
+        rows: S.map(function (s, j) { var x = s.values[i]; return { name: k > 1 ? s.name : '', color: k > 1 ? (on === i && !st ? 'c2' : col[j]) : null, value: withUnit(raw(s.raw[i], dec), u) + (st && !isNaN(x) && tot[i] ? ' · ' + say(x / tot[i] * 100, 1) + '%' : '') }; }).concat(st && !pct ? [{ name: Kit.t('Total'), value: withUnit(say(V.sum(S.map(function (s) { return s.values[i] || 0; })), dec), u) }] : []) };
     });
     return { items: items, rest: function () { V.clear(under); }, legend: legend(S.map(function (s, j) { return { label: s.name, color: col[j] }; }), ref),
       pick: function (x, y) { var i = Math.floor(((hor ? y : x) - (hor ? f.y1 : f.x0)) / cat.step); return i < 0 || i >= n || (hor ? false : y > svg.H) ? -1 : i; } };
@@ -410,7 +410,7 @@ Kit.define('chart', function (Kit) {
     var ref = refLines(svg, o, { y: y, frame: f });
     var items = m.labels.map(function (l, i) {
       var ys = Y.map(function (q) { return isFinite(q[i][1]) ? y(q[i][1]) : f.y0; }), rows = S.map(function (s, j) { return { name: k > 1 ? s.name : '', color: k > 1 ? col[j] : null, kind: stacked ? 'fill' : 'line', value: withUnit(raw(s.raw[i], m.dec), u) }; });
-      if (stacked && k > 1) { rows.reverse(); rows.push({ name: 'Total', value: withUnit(say(acc[i], m.dec), u) }); }
+      if (stacked && k > 1) { rows.reverse(); rows.push({ name: Kit.t('Total'), value: withUnit(say(acc[i], m.dec), u) }); }
       return { title: l, x: pos[i], y: Math.min.apply(null, ys) + 6, rows: rows, mark: function (over) {
         V.el('line', { x1: pos[i], x2: pos[i], y1: f.y0, y2: f.y1, class: 'k-cursor__line' }, over);
         ys.forEach(function (v, j) { if (isFinite(Y[j][i][1]) && isFinite(S[j].values[i])) V.marker(over, 'dot', pos[i], v, { r: 5, color: col[j], halo: !(stacked && k > 1) }); });
@@ -443,7 +443,7 @@ Kit.define('chart', function (Kit) {
     G.forEach(function (q, j) { q.points.forEach(function (p) {
       var on = o.highlight != null && p.label.toLowerCase() === String(o.highlight).toLowerCase(), e = V.marker(g, MARKS[j % MARKS.length], x(p.x), y(p.y), { r: on ? r + 1.5 : r, color: on ? 'c2' : col[j], halo: on, class: many ? 'k-mark--mini' : '' });
       if (!many) e.setAttribute('fill-opacity', .9);
-      items.push({ title: p.label || q.name || 'Point', x: x(p.x), y: y(p.y), rows: (p.label && q.name ? [{ name: q.name, value: '', color: col[j], kind: MARKS[j % MARKS.length] }] : []).concat([{ name: o.xLabel || m.xName, value: say(p.x, m.dec) }, { name: o.yLabel || m.yName, value: withUnit(say(p.y, m.dec), o.unit) }]), mark: function (over) { V.marker(over, MARKS[j % MARKS.length], x(p.x), y(p.y), { r: r + 1.5, color: on ? 'c2' : col[j], halo: true }); }, on: on, label: p.label });
+      items.push({ title: p.label || q.name || Kit.t('Point'), x: x(p.x), y: y(p.y), rows: (p.label && q.name ? [{ name: q.name, value: '', color: col[j], kind: MARKS[j % MARKS.length] }] : []).concat([{ name: o.xLabel || m.xName, value: say(p.x, m.dec) }, { name: o.yLabel || m.yName, value: withUnit(say(p.y, m.dec), o.unit) }]), mark: function (over) { V.marker(over, MARKS[j % MARKS.length], x(p.x), y(p.y), { r: r + 1.5, color: on ? 'c2' : col[j], halo: true }); }, on: on, label: p.label });
     }); });
     var named = items.filter(function (i) { return i.label; });
     if (named.length && (named.length <= 16 || o.highlight != null)) V.labels(svg, (named.length <= 16 ? named : named.filter(function (i) { return i.on; })).map(function (i, q) { return { key: q, x: i.x, y: i.y, r: r + 1, text: i.label, class: i.on ? 'k-t-strong' : 'k-t-plain', prefer: ['ne', 'e', 'nw', 's'] }; }), { box: f, segs: segs, boxes: items.map(function (i) { return { x: i.x, y: i.y, r: r + 1 }; }) });
@@ -462,12 +462,12 @@ Kit.define('chart', function (Kit) {
     var H = +o.height || Kit.clamp(W * .46, 260, 340), svg = c.svg(H), pre = scale(cnt, [1, 0], 4, false, true), fmt = tick(pre.list), f = V.frame(svg, { m: { l: left(pre.list, fmt), r: 14, t: 24, b: 44 } }), y = scale(cnt, [f.y0, f.y1], 4, false, true), x = V.linear([t[0], t[t.length - 1]], [f.x0, f.x1]);
     var skip = Math.ceil((tw(say(t[t.length - 1], 4), 11, true) + 16) / (x(t[1]) - x(t[0]))), xt = t.filter(function (_, i) { return i % skip === 0; });
     V.axes(svg, { x: x, y: y, frame: f, xTicks: xt, yTicks: y.list, fmtX: tick(xt), fmtY: fmt, xLabel: o.xLabel || axisName(o, m.name) });
-    title(svg, o.yLabel || 'Count');
+    title(svg, o.yLabel || Kit.t('Count'));
     var g = V.el('g', null, svg), col = colors(o, 1)[0];
     var items = cnt.map(function (q, i) {
       var a = x(t[i]) + 1, b = x(t[i + 1]) - 1;
       if (q) bar(g, false, f.y0, y(q), a, b - a, V.tone(g, col, 'y'));
-      return { title: withUnit(say(t[i], 4) + ' to < ' + say(t[i + 1], 4), o.unit), x: (a + b) / 2, y: y(q), rows: [{ name: 'Count', value: say(q, 0) }, { name: 'Share', value: say(q / N * 100, 1) + '%' }], mark: function (over) { if (q) bar(over, false, f.y0, y(q), a, b - a, V.css('viz-5')); else band(over, false, f, a, b - a); } };
+      return { title: withUnit(say(t[i], 4) + ' to < ' + say(t[i + 1], 4), o.unit), x: (a + b) / 2, y: y(q), rows: [{ name: Kit.t('Count'), value: say(q, 0) }, { name: Kit.t('Share'), value: say(q / N * 100, 1) + '%' }], mark: function (over) { if (q) bar(over, false, f.y0, y(q), a, b - a, V.css('viz-5')); else band(over, false, f, a, b - a); } };
     });
     return { items: items, legend: refLines(svg, o, { x: x, frame: f }), pick: function (px, py) { var i = Math.floor((px - f.x0) / (x(t[1]) - x(t[0]))); return i < 0 || i >= cnt.length || py > svg.H ? -1 : i; } };
   };
@@ -495,7 +495,7 @@ Kit.define('chart', function (Kit) {
       ln(x - bw / 2, y(s.med), x + bw / 2, y(s.med), { 'stroke-width': 3, 'stroke-linecap': 'butt' });
       s.out.forEach(function (v) { V.marker(g, 'ring', x, y(v), { r: 3.4, color: q }).style.strokeWidth = 1.5; });
       var v = function (z) { return withUnit(say(z, Math.max(m.dec, 1)), o.unit); };
-      return { title: G[i].name, x: x + bw / 2, y: y(s.med), mark: function () { V.clear(under); band(under, false, f, x - B.step / 2 + 1, B.step - 2); }, rows: [{ name: 'Highest', value: v(s.a[s.a.length - 1]) }, { name: 'Upper quartile', value: v(s.q3) }, { name: 'Median', value: v(s.med) }, { name: 'Lower quartile', value: v(s.q1) }, { name: 'Lowest', value: v(s.a[0]) }, { name: 'Values', value: String(s.a.length) }] };
+      return { title: G[i].name, x: x + bw / 2, y: y(s.med), mark: function () { V.clear(under); band(under, false, f, x - B.step / 2 + 1, B.step - 2); }, rows: [{ name: Kit.t('Highest'), value: v(s.a[s.a.length - 1]) }, { name: Kit.t('Upper quartile'), value: v(s.q3) }, { name: Kit.t('Median'), value: v(s.med) }, { name: Kit.t('Lower quartile'), value: v(s.q1) }, { name: Kit.t('Lowest'), value: v(s.a[0]) }, { name: Kit.t('Values'), value: String(s.a.length) }] };
     });
     return { items: items, legend: ref, rest: function () { V.clear(under); }, pick: function (px, py) { var i = Math.floor((px - f.x0) / B.step); return i < 0 || i >= n || py > svg.H ? -1 : i; } };
   };
@@ -505,7 +505,7 @@ Kit.define('chart', function (Kit) {
     if (!L.length || m.series[0].values.some(function (v) { return v < 0; })) throw new Error('a ' + (donut ? 'donut' : 'pie') + ' needs positive numbers');
     if (L.length > MAXS) {   // quá sáu phần: gộp các phần nhỏ nhất thành Other, bảng số vẫn đủ
       var keep = L.slice().sort(function (a, b) { return b.v - a.v; }).slice(0, MAXS - 1), rest = L.filter(function (p) { return keep.indexOf(p) < 0; });
-      L = L.filter(function (p) { return keep.indexOf(p) >= 0; }).concat({ name: 'Other', v: V.sum(rest.map(function (p) { return p.v; })), of: rest });
+      L = L.filter(function (p) { return keep.indexOf(p) >= 0; }).concat({ name: Kit.t('Other'), v: V.sum(rest.map(function (p) { return p.v; })), of: rest });
     }
     var n = L.length, col = o.colors ? colors(o, n, true) : n < 4 ? ['viz-5', 'viz-3', 'viz-2'].slice(0, n) : RAMP.slice(0, n), hi = hit(o, L.map(function (p) { return p.name; }));
     if (hi >= 0 && !o.colors) col[hi] = 'viz-hot';

@@ -45,6 +45,10 @@ struct SessionWork: Codable, Equatable, Sendable {
     var namesStale = false
     /// The player said which hand wore the Watch; files that still arrive must not undo it.
     var handsCorrected = false
+    /// Do the strokes fit the declared hands? `nil`: analysed by a version that did not look.
+    var hands: HandVerdict?
+    /// "Đã đúng" to the question about the hands of this session.
+    var handsConfirmed = false
     /// Strokes of an earlier analysis that the last one did not find. Those with a label are still shown.
     var orphans: Set<String> = []
     /// The phone's clock at the first Start; every later part of the film is put on the same time axis.

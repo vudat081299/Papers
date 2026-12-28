@@ -15,20 +15,22 @@ struct CameraScreen<Camera: View>: View {
     let act: (CaptureAction) -> Void
     @ViewBuilder let camera: Camera
     @State private var showsGuide = true
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         FieldLayout {
-            if loud == nil { header }
+            header
             ZStack {
                 // Hidden, not removed: the camera's view has to outlive an alarm.
                 picture.opacity(loud == nil ? 1 : 0).accessibilityHidden(loud != nil)
-                if let loud { SignalView(signal: loud).frame(maxHeight: 340) }
+                if let loud { SignalView(signal: loud).frame(maxHeight: isCrowded ? 240 : 320) }
             }
-            controls
+            if !isCrowded { controls }
         } panel: {
             switch stage {
-            case .setup(let state): SetupPanel(state: state, showsGuide: $showsGuide, open: step, act: act)
-            case .filming(let state): RecordingPanel(state: state, act: act)
+            case .setup(let state): SetupPanel(state: state, showsGuide: $showsGuide, open: step, holdsControls: isCrowded, act: act)
+            case .filming(let state): RecordingPanel(state: state, holdsStrip: isCrowded, act: act)
             }
         }
         .fieldScreen(signal?.background ?? .black)
@@ -37,6 +39,9 @@ struct CameraScreen<Camera: View>: View {
             if isDimmed, case .filming(let state) = stage { DimmedView(state: state) { act(.dim(false)) } }
         }
     }
+
+    /// Very large text on an upright phone: what stands under the picture moves into the part that scrolls.
+    private var isCrowded: Bool { typeSize.isAccessibilitySize && height != .compact }
 
     private var signal: CourtSignal? {
         guard case .filming(let state) = stage, state.stage == .filming else { return nil }
@@ -60,7 +65,7 @@ struct CameraScreen<Camera: View>: View {
                 Text("Chuẩn bị quay").font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
             }
-        case .filming(let state): RecordingHeader(state: state)
+        case .filming(let state): RecordingHeader(state: state, onMarkLines: isCrowded ? nil : { act(.markLines) })
         }
     }
 
@@ -99,7 +104,7 @@ struct CameraScreen<Camera: View>: View {
     @ViewBuilder private var controls: some View {
         switch stage {
         case .setup(let state): PictureControls(state: state, act: act)
-        case .filming(let state): RecordingStrip(state: state) { act(.markLines) }
+        case .filming(let state): RecordingStrip(state: state)
         }
     }
 }
@@ -124,7 +129,7 @@ private struct TurnPhone: View {
 
 /// Which corner, which lens: chosen next to the picture they change.
 @MainActor
-private struct PictureControls: View {
+struct PictureControls: View {
     let state: SetupState
     let act: (CaptureAction) -> Void
 

@@ -171,6 +171,17 @@
                 </table></div></div>
                 <p><a href="kit-reference.html#shell" lang="en">Full API reference</a></p>
               </template>
+              <template id="lang-switch" data-title="Language switch" data-thumb="lang-switch" data-keywords="ngon ngu tieng anh tieng viet song ngu bilingual translation segmented tab">
+                <p>Trang viết đủ hai thứ tiếng: nút trên thanh trên đổi ngôn ngữ của cả trang, giữ chỗ đang đọc.</p>
+                <div class="k-specimen" data-files="css/components/lang-switch.css · js/components/lang-switch.js">
+                  <div class="k-btn-group k-lang" role="group" data-k-lang aria-label="Language">
+                    <button class="k-btn k-btn--sm" type="button" data-k-lang-to="en" lang="en" aria-pressed="true"><span class="k-lang__full">English</span><span class="k-lang__short">EN</span></button>
+                    <button class="k-btn k-btn--sm" type="button" data-k-lang-to="vi" lang="vi" aria-pressed="false"><span class="k-lang__full">Tiếng Việt</span><span class="k-lang__short">VI</span></button>
+                  </div>
+                </div>
+                <p>Trang khai báo <code>data-k-langs</code> trên thẻ <code>html</code>; ở ô mẫu này nút chỉ đổi trạng thái.</p>
+                <p><a href="kit-reference.html#lang-switch" lang="en">Full API reference</a></p>
+              </template>
               <template id="toc" data-title="Table of contents" data-thumb="toc" data-keywords="muc luc toc on this page scroll spy scrollspy outline contents dang doc muc dang xem">
                 <p>Danh sách "On this page" dựng từ h2 / h3: tô mục đang đọc, chữ sẫm cho mục đã qua, bấm thì cuộn tới. Mỗi trang đọc có một cái bên phải; một khung trong bài cũng có thể có mục lục riêng.</p>
                 <div class="k-specimen" data-files="css/components/toc.css · js/components/toc.js">
