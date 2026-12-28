@@ -7,7 +7,7 @@ Sửa hình đang có: file JS của nó là `grep -rln '<id của khối viz>' 
 ## Các bước
 
 1. Viết một câu: "Xem xong, người đọc trả lời được câu …". Câu ấy thành `goal`. Không viết được thì không vẽ.
-2. Chọn loại hình ở bảng dưới, rồi tìm component có sẵn ở mọi bộ, tiếng Việt hoặc tiếng Anh: `node common/ui/tools/kit-catalog.cjs --find '<từ khoá>'`.
+2. Chọn loại hình ở bảng dưới, rồi tìm component có sẵn ở mọi bộ, tiếng Việt hoặc tiếng Anh: `node common/ui/tools/kit-catalog.cjs --find '<từ khoá>'`, kết quả ghi sẵn khối JSON hoặc `name`.
    - Component vẽ từ dữ liệu (`chart`, `data-figure`, khối nội dung): viết JSON là xong, sang bước 6.
    - Hình `demo-…`: chép phần JS trong `<script>` của file `demo/snippets/…` ghi ở `CATALOG.md`.
    - Không có gì gần giống: chép `templates/viz.js`.
@@ -35,7 +35,7 @@ Tên có tiền tố ngành (`stat-`, `hist-`…) là `name` của khối `data-
 | Các bước là gì? | `flow` để thấy cả chuỗi; `stepper` khi mỗi bước cần đọc kỹ | chuyển động tự chạy |
 | Khi nào xảy ra? | `flow` khi vài mốc; `hist-timeline` khi khoảng cách giữa các mốc có nghĩa | line |
 | Cái gì gây ra cái gì? | `hist-causes`, mỗi chặng tối đa ba mục | `flow` |
-| Ai gửi gì cho ai? | `crypto-protocol`; tin bị mất, chờ lâu thì vẽ riêng | `flow` |
+| Ai gửi gì cho ai? | `crypto-protocol`, mọi tin đều tới nơi; tin bị mất, tới trễ: tự vẽ bằng `Kit.viz` | `flow` |
 | Hệ thống gồm khối nào? | `demo-arch`, `demo-blocks` | ảnh chụp |
 | Lặp lại theo vòng? | `bio-cycle` | `flow` |
 | Các nhóm chồng nhau ra sao? | `stat-venn` | bảng |

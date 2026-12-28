@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), UI = ROOT;                     // mọi đường dưới đây tính từ thư mục của kit
 const { figures } = require('./root.cjs');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const problems = [], index = [];                                          // index: các dòng của kits/index.json
+const problems = [], index = [], more = new Map();                       // index: các dòng của kits/index.json; more: khối, mô tả cho --find
 const FIGS = figures();                                                    // tên khối data-figure → ngành
 /* Như Kit.search.fold: chữ thường, bỏ dấu. */
 const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -87,6 +87,7 @@ function general() {
     const file = demo && fs.existsSync(path.join(UI, snip)) ? snip : t.files.filter(f => !/\*/.test(f))[0] || '';
     rows.push(`| ${t.title} \`#${t.id}\` | ${t.need} | ${json} | ${t.uses && !t.ref ? t.uses : '`' + doc + '`'} | ${file ? '`' + file.replace(/^css\/components\/(.*)\.css$/, '$1.css') + '`' : ''} | ${t.words} |`);
     index.push(['general', t.id, t.title, t.words]);
+    more.set('general#' + t.id, [json, t.need]);
   }
   for (const f of fs.readdirSync(path.join(UI, 'css/components'))) {
     const n = f.replace(/\.css$/, '');
@@ -110,6 +111,7 @@ function fields() {
       if (!t.name) problems.push(`${page}#${t.id}: không có figure.k-viz.k-<tên> nào ứng với một component của kit`);
       rows.push(`| ${t.title} \`${id}.html#${t.id}\` | ${t.need} | \`${t.name}\` | ${t.words} |`);
       index.push([id, t.id, t.title, t.words]);
+      more.set(id + '#' + t.id, ['`' + t.name + '`, gắn thêm bộ ' + id, t.need]);
     }
   }
   return rows.slice(1).join('\n');
@@ -121,7 +123,7 @@ if (find > 0) {
   const Q = fold(process.argv.slice(find + 1).join(' ')).split(' ').filter(Boolean), got = r => Q.filter(w => (' ' + fold(r[2]) + ' ' + r[3]).includes(' ' + w)).length;
   const top = Math.max(0, ...index.map(got)), hit = top ? index.filter(r => got(r) === top) : [];
   if (hit.length && top < Q.length) console.log(`không ô nào có đủ ${Q.length} từ; gần nhất (${top} từ):`);
-  hit.forEach(([kit, id, title]) => console.log(`${title}  ${kit === 'general' ? 'kit.html' : 'kits/' + kit + '.html'}#${id}`));
+  hit.forEach(([kit, id, title]) => console.log(`${title}  ${kit === 'general' ? 'kit.html' : 'kits/' + kit + '.html'}#${id}\n    ${more.get(kit + '#' + id).filter(Boolean).join(' · ')}`));
   if (!hit.length) console.log('không có component nào: thử từ đồng nghĩa');
   process.exit(hit.length ? 0 : 1);
 }
