@@ -76,6 +76,8 @@ public enum TennisConfig {
     public static let calibrationMinPoints = 8
     /// Of those, on the near baseline: points bunched at the far end leave errors of metres near the camera.
     public static let calibrationMinNearBaseline = 2
+    /// Metres. Simulated: stops 9 in 10 wrong taps that move the player by over a metre, and 1 in 150 fits of a steady hand.
+    public static let calibrationMaxRMS = 0.7
 
     // Player tracking
     public static let trackGateBase = 0.6

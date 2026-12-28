@@ -167,7 +167,7 @@ struct CalibrationView: View {
         switch CalibrationSolver.quality(rms) {
         case .good: return .green
         case .fair: return .orange
-        case .poor: return .red
+        case .poor, .bad: return .red
         }
     }
 

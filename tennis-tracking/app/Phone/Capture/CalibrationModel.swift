@@ -84,6 +84,9 @@ final class CalibrationModel {
         case .fair, .poor:
             guard let worst = solution.worst else { return "Các điểm chưa khớp nhau." }
             return "Điểm lệch nhiều nhất: \(CourtNames.title(worst.name)). Hãy chạm lại điểm đó."
+        case .bad:
+            guard let worst = solution.worst else { return "Các điểm chưa khớp nhau." }
+            return "Các điểm chưa khớp nhau nên chưa dùng được. Lệch nhiều nhất: \(CourtNames.title(worst.name)). Hãy chạm lại điểm đó và các điểm quanh nó."
         }
     }
 
