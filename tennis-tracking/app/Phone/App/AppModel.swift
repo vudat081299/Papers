@@ -54,6 +54,7 @@ final class AppModel {
             await recovery.value
             await inbox.drain()
             await reload()
+            Log.note(.app, "opened, \(sessions?.count ?? 0) sessions")
             for card in sessions ?? [] { await analysis.refresh(card.id) }
             await inbox.acknowledgeWholeSessions()
         }
@@ -74,18 +75,14 @@ final class AppModel {
     }
 
     private func loadTrials() async {
-        do {
-            trials = try await trialStore.load()
-        } catch {
-            Log.fail(.session, "read the trials", error)
-            self.error = "Không đọc được các phiên thử nghiệm. File vẫn còn nguyên trong máy; app sẽ không ghi đè lên nó."
-        }
+        await updateTrials(or: "Không đọc được các phiên thử nghiệm. File vẫn còn nguyên trong máy; app sẽ không ghi đè lên nó.") { try await $0.load() }
     }
 
     func reload() async {
         do {
             sessions = try await Self.cards(repository)
         } catch {
+            Log.fail(.data, "read the list of sessions", error)
             sessions = sessions ?? []
             self.error = "Không đọc được danh sách buổi chơi."
         }
@@ -99,10 +96,11 @@ final class AppModel {
         do {
             try await inbox.delete(id)
         } catch {
+            Log.fail(.data, "delete a session", error)
             self.error = "Chưa xoá được buổi này. Hãy thử lại."
             return await reload()
         }
-        await updateTrials { try await $0.forgetSession(id) }
+        await updateTrials(or: Self.trialIsBehind) { try await $0.forgetSession(id) }
         await reload()
     }
 
@@ -111,6 +109,7 @@ final class AppModel {
             let name = drill.trimmingCharacters(in: .whitespacesAndNewlines)
             try await repository.updateInfo(id) { $0.drill = name.isEmpty ? nil : name }
         } catch {
+            Log.fail(.data, "save the drill", error)
             self.error = "Chưa lưu được tên bài tập."
         }
         await reload()
@@ -131,11 +130,12 @@ final class AppModel {
         do {
             try await repository.merge(video: phoneID, intoWatch: watchID)
         } catch {
+            Log.fail(.data, "join two recordings", error)
             self.error = "Chưa ghép được hai bản ghi. Dữ liệu vẫn còn nguyên."
             await reload()
             return false
         }
-        await updateTrials { try await $0.renameSession(phoneID, to: watchID) }
+        await updateTrials(or: Self.trialIsBehind) { try await $0.renameSession(phoneID, to: watchID) }
         await reload()
         await analysis.refresh(watchID)
         return true
@@ -154,20 +154,22 @@ final class AppModel {
     }
 
     func save(_ trial: Trial) async {
-        do { trials = try await trialStore.save(trial) } catch { self.error = "Chưa lưu được phiên thử nghiệm." }
+        await updateTrials(or: "Chưa lưu được phiên thử nghiệm.") { try await $0.save(trial) }
     }
 
     func deleteTrial(_ id: String) async {
-        do { trials = try await trialStore.delete(id) } catch { self.error = "Chưa xoá được phiên thử nghiệm." }
+        await updateTrials(or: "Chưa xoá được phiên thử nghiệm.") { try await $0.delete(id) }
     }
 
-    /// The session itself is already changed, so a failure here is only about its trial.
-    private func updateTrials(_ change: (TrialStore) async throws -> [Trial]) async {
+    /// The session itself is already changed; only its trial is not.
+    private static let trialIsBehind = "Chưa cập nhật được phiên thử nghiệm có buổi này."
+
+    private func updateTrials(or message: String, _ change: (TrialStore) async throws -> [Trial]) async {
         do {
             trials = try await change(trialStore)
         } catch {
-            Log.fail(.session, "update the trials", error)
-            self.error = "Chưa cập nhật được phiên thử nghiệm có buổi này."
+            Log.fail(.data, "update the trials", error)
+            self.error = message
         }
     }
 

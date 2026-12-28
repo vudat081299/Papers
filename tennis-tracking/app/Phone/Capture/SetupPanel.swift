@@ -26,7 +26,7 @@ struct SetupPanel: View {
                 }
                 .pickerStyle(.segmented)
                 if settings.guideCorner != forehandCorner.rawValue {
-                    Text("Bạn cầm vợt tay \(settings.racketHand == .right ? "phải" : "trái"): góc \(forehandCorner == .right ? "phải" : "trái") là phía thuận tay.")
+                    Text("Bạn cầm vợt tay \(settings.racketHand.title): góc \(forehandCorner == .right ? "phải" : "trái") là phía thuận tay.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 if CaptureEngine.Lens.hasUltraWide {
@@ -72,7 +72,7 @@ struct SetupPanel: View {
                     .font(.footnote).foregroundStyle(.secondary)
                 if model.healthIsRefused { Notice(level: .warning, text: WatchLauncher.refusedText) }
                 if model.isOnWrongWrist {
-                    Notice(level: .warning, text: "Watch không ở tay cầm vợt. Đeo tay này app vẫn tìm ra phần lớn cú, nhưng không có tốc độ vung và không phân biệt được vô-lê. Muốn đủ thì đổi tay đeo trước khi chơi, rồi đổi cổ tay trong Cài đặt của Watch, mục Cài đặt chung, Hướng.")
+                    Notice(level: .warning, text: HandText.otherWrist + " " + HandText.howToChange)
                 }
             }
 

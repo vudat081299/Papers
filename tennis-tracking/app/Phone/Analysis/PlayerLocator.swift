@@ -15,8 +15,8 @@ final class PlayerLocator {
         var unreadableFrames: Int
     }
 
-    struct Unreadable: LocalizedError {
-        var errorDescription: String? { "iPhone không đọc được hình của một đoạn dài trong video, nên chưa tìm xong vị trí. Các cú đã tìm được vẫn còn." }
+    struct Unreadable: Error {
+        let message = "iPhone không đọc được hình của một đoạn dài trong video, nên chưa tìm xong vị trí. Các cú đã tìm được vẫn còn."
     }
 
     /// Below this share of readable frames the result would be a guess.

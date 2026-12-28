@@ -71,6 +71,7 @@ struct AnalysisPipeline: Sendable {
             let result = try await synchronise(bundle, samples: samples, strokes: peaks.map { t[$0] }) { progress(.sync, $0) }
             try await repository.write(result.record, SessionStore.File.sync, session: id)
             try await repository.updateWork(id) { $0.syncFailure = result.failure }
+            Log.note(.analysis, "clocks \(result.record.status.rawValue), \(result.record.anchors.count) anchors" + (result.failure.map { ", \($0.rawValue)" } ?? ""))
             bundle.sync = result.record
             clockChanged = true
         }
@@ -81,6 +82,7 @@ struct AnalysisPipeline: Sendable {
             progress(.detect, 0)
             let events = try strokes(peaks: peaks, samples: samples, dps: dps, bundle: bundle, classifier: classifier) { progress(.detect, $0) }
             try await repository.saveStrokes(StrokeFile(modelVersion: classifier.version, strokes: events), from: bundle)
+            Log.note(.analysis, "\(events.count) strokes, model \(classifier.version)")
         }
         await repository.releaseMotion()
         guard bundle.hasVideo else { return .noVideo }
@@ -161,6 +163,7 @@ struct AnalysisPipeline: Sendable {
                 $0.unreadableFrames = point.unreadableFrames
             }
         }
+        Log.note(.analysis, ask == nil ? "positions done" : "asking who the wearer is")
         if let ask {
             try await repository.updateWork(id) { $0.askingAt = ask }
             return .needsWearer([ask])

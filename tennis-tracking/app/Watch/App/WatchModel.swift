@@ -188,7 +188,7 @@ final class WatchModel {
         problem = nil
         notice = nil
         var info = given
-        info.watchModel = DeviceStatus.modelIdentifier
+        info.watchModel = Device.model
         // Only the Watch knows this; the iPhone sends what the player once chose there.
         info.watchWrist = DeviceStatus.wrist
         do {

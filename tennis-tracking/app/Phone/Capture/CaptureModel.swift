@@ -113,7 +113,7 @@ final class CaptureModel {
             phase = .failed(failure.message)
         } catch {
             Log.fail(.capture, "open the camera", error)
-            phase = .failed("Không mở được camera: \(error.localizedDescription)")
+            phase = .failed("Không mở được camera. " + ErrorText.advice(error))
         }
         monitor.start { [weak self] verdict in self?.follow(verdict) }
         ScreenAwake.set("camera", true)
@@ -181,6 +181,7 @@ final class CaptureModel {
             isLocked = locked
             if !locked { calibration = nil }
         } catch {
+            Log.fail(.capture, "lock the focus", error)
             self.error = "Chưa khoá được nét. Hãy thử lại."
         }
     }
@@ -192,6 +193,7 @@ final class CaptureModel {
             let snapshot = try await engine.snapshot()
             framing = try await Task.detached { try FramingCheck.run(snapshot) }.value
         } catch {
+            Log.fail(.capture, "check the picture", error)
             self.error = "Chưa kiểm tra được khung hình. Hãy thử lại."
         }
     }
@@ -202,6 +204,7 @@ final class CaptureModel {
         do {
             return try await engine.snapshot()
         } catch {
+            Log.fail(.capture, "take a still", error)
             self.error = "Chưa chụp được khung hình. Hãy thử lại."
             return nil
         }
@@ -249,7 +252,7 @@ final class CaptureModel {
         if app.link.isFresh(), let status = app.link.status, status.state == .recording {
             known = (try? await app.repository.info(status.sessionID)) ?? nil
         }
-        let info = known ?? app.settings.newSession(phoneModel: PhoneModel.identifier)
+        let info = known ?? app.settings.newSession(phoneModel: Device.model)
         do {
             if !isLocked { try await engine.setLocked(true); isLocked = true }
             if known == nil {
@@ -280,7 +283,7 @@ final class CaptureModel {
                 try? await app.repository.updateWork(info.sessionID) { $0.recordingOpen = false }
             }
             phase = .ready
-            self.error = "Chưa bắt đầu quay được: \(error.localizedDescription)"
+            self.error = "Chưa bắt đầu quay được. " + ErrorText.advice(error)
             return
         }
         Log.note(.session, (known == nil ? "filming" : "filming again") + ", \(usesWideLens ? "ultra wide" : "wide") lens")
@@ -372,25 +375,26 @@ final class CaptureModel {
             pause = nil
             restarts = 0
             push(stored: true)
-        case .cameraFailed(let text):
+        case .cameraFailed:
             engine.cancelSnapshots()
             if isRecording || phase == .starting {
-                Task { await restartCamera(text) }
+                Task { await restartCamera() }
             } else if phase == .ready {
-                phase = .failed("Camera gặp lỗi: \(text)")
+                phase = .failed("Camera gặp lỗi. " + ErrorText.advice(nil))
             }
-        case .writerFailed(let text):
-            if isRecording { Task { await stop(reason: "iPhone không ghi được video nên đã dừng quay: \(text)") } }
+        case .writerFailed(let isFull):
+            let reason = isFull ? "Bộ nhớ iPhone đã đầy nên đã dừng quay. Phần đã quay vẫn còn." : "iPhone không ghi được video nên đã dừng quay. Phần đã quay vẫn còn."
+            if isRecording { Task { await stop(reason: reason) } }
         }
     }
 
-    private func restartCamera(_ text: String) async {
+    private func restartCamera() async {
         pause = pause ?? .unknown
         push(stored: true)
         restarts += 1
         guard restarts <= 3 else {
             // Its own task, because `stop` cancels the one this may run in.
-            Task { await stop(reason: "Camera gặp lỗi nên đã dừng quay: \(text)") }
+            Task { await stop(reason: "Camera gặp lỗi nên đã dừng quay. Phần đã quay vẫn còn.") }
             return
         }
         try? await Task.sleep(for: .seconds(2))
@@ -409,7 +413,7 @@ final class CaptureModel {
                 Log.note(.capture, "no frames")
                 self.engine.halt()
                 self.engine.pause(.unknown)
-                await self.restartCamera("không nhận được hình")
+                await self.restartCamera()
             }
         }
     }

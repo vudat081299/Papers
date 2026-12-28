@@ -40,9 +40,7 @@ final class DeviceMonitor {
         case .critical: heat = .critical
         @unknown default: heat = .warm
         }
-        let home = URL(fileURLWithPath: NSHomeDirectory())
-        let free = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage
         return CaptureConditions(heat: heat, battery: device.batteryLevel >= 0 ? Double(device.batteryLevel) : nil,
-                                 isCharging: device.batteryState == .charging || device.batteryState == .full, freeBytes: free)
+                                 isCharging: device.batteryState == .charging || device.batteryState == .full, freeBytes: Device.freeBytes)
     }
 }

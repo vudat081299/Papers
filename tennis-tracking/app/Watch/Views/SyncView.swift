@@ -59,13 +59,12 @@ private struct SyncRow: View {
     }
 
     private var title: String {
-        item.session.startedDate?.formatted(.dateTime.day().month(.defaultDigits).hour().minute().locale(Locale(identifier: "vi_VN"))) ?? item.session.startedAt
+        item.session.startedDate.map(Format.dayAndTime) ?? item.session.startedAt
     }
 
     private var details: String {
-        let minutes = (item.duration / 60).formatted(.number.precision(.fractionLength(0...1)))
         let gaps = item.gapCount > 0 ? " · \(item.gapCount) khoảng trống" : ""
-        return "\(minutes) phút · \(item.sampleCount.formatted()) mẫu\(gaps)"
+        return "\(Format.spokenDuration(item.duration)) · \(Format.number(Double(item.sampleCount))) mẫu\(gaps)"
     }
 
     @ViewBuilder

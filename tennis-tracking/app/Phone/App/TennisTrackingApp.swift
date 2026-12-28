@@ -65,7 +65,7 @@ final class Launch {
             app.begin()
             self.app = app
         } catch {
-            Log.fail(.session, "open the app's folders", error)
+            Log.fail(.app, "open the app's folders", error)
         }
     }
 }

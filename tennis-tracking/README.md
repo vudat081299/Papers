@@ -7,6 +7,7 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 |---|---|
 | `app/TennisCore/` | mọi phép tính của app, Swift thuần, chạy được trên Linux |
 | `app/Watch/`, `app/Phone/` | hai app SwiftUI |
+| `app/Shared/` | log, tên máy, chữ, cách viết số và ngày: biên dịch vào cả hai app |
 | `app/project.yml` | mô tả project Xcode cho XcodeGen |
 | `analysis/` | đọc phiên, EDA, báo cáo, dạy model, xuất Core ML (Python) |
 | `fixtures/` | đáp án chung; Swift và Python phải ra cùng số |

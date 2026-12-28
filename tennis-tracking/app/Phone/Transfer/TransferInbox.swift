@@ -39,17 +39,13 @@ actor TransferInbox {
     static let minFreeBytes: Int64 = 200_000_000
     private static let maxRequests = 5
 
-    init(folder: URL, repository: SessionRepository, freeBytes: @escaping @Sendable () -> Int64? = TransferInbox.freeBytesOnDevice, fallback: @escaping @Sendable (String) -> SessionInfo,
+    init(folder: URL, repository: SessionRepository, freeBytes: @escaping @Sendable () -> Int64? = { Device.freeBytes }, fallback: @escaping @Sendable (String) -> SessionInfo,
          onEvent: @escaping @Sendable (TransferEvent) -> Void) {
         self.folder = folder
         self.repository = repository
         self.freeBytes = freeBytes
         self.fallback = fallback
         self.onEvent = onEvent
-    }
-
-    static let freeBytesOnDevice: @Sendable () -> Int64? = {
-        ((try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory()))?[.systemFreeSize] as? NSNumber)?.int64Value
     }
 
     /// Must finish before the WatchConnectivity callback returns: the system deletes its file right after.

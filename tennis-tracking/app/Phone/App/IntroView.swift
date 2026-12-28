@@ -55,7 +55,7 @@ struct IntroView: View {
     private var hands: some View {
         pageBody("applewatch", "Bạn cầm vợt tay nào?") {
             HandPickers(racket: $settings.racketHand, watch: $settings.watchWrist)
-            Text("Đeo Watch ở tay cầm vợt là tốt nhất. Đeo tay kia app vẫn tìm ra phần lớn cú, nhưng không có tốc độ vung và không phân biệt được vô-lê. Một buổi chỉ một người đeo; đổi người thì mở buổi mới.")
+            Text("Đeo Watch ở tay cầm vợt là tốt nhất. Một buổi chỉ một người đeo; đổi người thì mở buổi mới.")
                 .foregroundStyle(.secondary)
         }
     }
@@ -90,7 +90,7 @@ struct HandPickers: View {
             Text("Tay trái").tag(Hand.left)
         }
         if racket != watch {
-            Notice(level: .info, text: "Watch ở tay không cầm vợt: app vẫn đoán loại cú nhưng kém đúng hơn, và không đo được tốc độ vung.")
+            Notice(level: .info, text: HandText.otherWrist)
         }
     }
 }

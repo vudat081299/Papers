@@ -31,18 +31,10 @@ struct DeviceStatus: Equatable, Sendable {
         var status = DeviceStatus()
         if device.batteryLevel >= 0 { status.battery = Double(device.batteryLevel) }
         status.isCharging = device.batteryState == .charging || device.batteryState == .full
-        let attributes = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())
-        status.freeBytes = (attributes?[.systemFreeSize] as? NSNumber)?.int64Value
+        status.freeBytes = Device.freeBytes
         return status
     }
 
     @MainActor
     static var wrist: Hand { WKInterfaceDevice.current().wristLocation == .right ? .right : .left }
-
-    /// Hardware name such as `Watch7,5`: sensor ranges differ between models.
-    static var modelIdentifier: String {
-        var info = utsname()
-        uname(&info)
-        return withUnsafeBytes(of: info.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-    }
 }

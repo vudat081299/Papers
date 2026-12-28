@@ -30,9 +30,9 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         /// Pictures arrive again after an interruption.
         case resumed
         /// The camera itself failed; starting it again may help.
-        case cameraFailed(String)
-        /// No file can be written any more.
-        case writerFailed(String)
+        case cameraFailed
+        /// No file can be written any more, perhaps because the disk is full.
+        case writerFailed(isFull: Bool)
     }
 
     enum Lens: Sendable {
@@ -101,7 +101,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                     self?.away = .unknown
                     self?.isInterrupted = true
                 }
-                onEvent(.cameraFailed(error?.localizedDescription ?? "Camera dừng đột ngột."))
+                onEvent(.cameraFailed)
             },
         ]
     }
@@ -334,8 +334,9 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         Log.fail(.writer, "write part \(old.part)", error)
         run?.recorder = nil
         // A file that never took a picture means the next one will not either.
-        let mayGoOn = old.frameCount > 0 && !isDiskFull(error) && (error as? AVError)?.code != .diskFull
-        close(old) { if !mayGoOn { self.onEvent(.writerFailed(error.localizedDescription)) } }
+        let isFull = isDiskFull(error) || (error as? AVError)?.code == .diskFull
+        let mayGoOn = old.frameCount > 0 && !isFull
+        close(old) { if !mayGoOn { self.onEvent(.writerFailed(isFull: isFull)) } }
         if mayGoOn { openRecorder() } else { hasGivenUp = true }
     }
 
@@ -349,7 +350,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             Log.fail(.writer, "start another part", error)
             // Otherwise every following frame would try again.
             hasGivenUp = true
-            onEvent(.writerFailed(error.localizedDescription))
+            onEvent(.writerFailed(isFull: isDiskFull(error)))
         }
     }
 

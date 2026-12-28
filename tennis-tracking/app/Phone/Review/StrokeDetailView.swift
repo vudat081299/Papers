@@ -77,7 +77,7 @@ struct StrokeDetailView: View {
         Card("Tốc độ xoay cổ tay") {
             SpeedCurve(points: curve, cursor: cursor(item), others: others(item), onScrub: range == nil ? nil : { scrub(item, $0) })
             Text(item.peakDPS.map { "Đỉnh \(Format.swing($0)). Đây là tốc độ xoay cổ tay, không phải tốc độ bóng." }
-                 ?? "Watch không đeo ở tay cầm vợt, nên đường này không phải tốc độ vung.")
+                 ?? HandText.noSwingSpeed)
                 .font(.footnote).foregroundStyle(.secondary)
         }
         if item.kind != .none {

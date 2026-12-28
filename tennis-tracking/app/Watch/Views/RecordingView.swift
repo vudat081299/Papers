@@ -72,15 +72,15 @@ struct RecordingView: View {
             if model.isStalled {
                 Label("Không nhận được mẫu", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
             } else {
-                Text("\(progress.rateHz.formatted(.number.precision(.fractionLength(0)))) mẫu/giây")
+                Text("\(Format.number(progress.rateHz)) mẫu/giây")
                     .foregroundStyle(progress.sampleCount == 0 || progress.rateHz >= 0.95 * TennisConfig.sampleRate ? Color.primary : Color.orange)
             }
             if progress.gapCount > 0 {
-                Text("\(progress.gapCount) khoảng trống, tổng \(progress.gapSeconds.formatted(.number.precision(.fractionLength(1)))) giây")
+                Text("\(progress.gapCount) khoảng trống, tổng \(Format.number(progress.gapSeconds, digits: 1)) giây")
                     .foregroundStyle(.orange)
             }
             if let battery = model.device.battery, battery <= RecorderLimits.lowBattery {
-                Label(battery.formatted(.percent.precision(.fractionLength(0))), systemImage: "battery.25percent")
+                Label(Format.percent(battery), systemImage: "battery.25percent")
                     .foregroundStyle(.orange)
                     .accessibilityLabel("Pin yếu")
             }

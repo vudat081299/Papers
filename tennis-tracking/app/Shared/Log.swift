@@ -4,7 +4,7 @@ import TennisCore
 
 /// Goes to the system log and to `log.txt` of the session being recorded. No personal data.
 enum Log {
-    enum Area: String { case session, workout, sensor, writer, transfer }
+    enum Area: String { case app, data, session, capture, writer, analysis, watch, transfer, workout, sensor }
 
     static let file = SessionLog()
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Checks app/Phone without Xcode: parses every file, then type-checks and tests the parts that do not draw or capture.
+# Checks app/Phone and app/Shared without Xcode: parses every file, then type-checks and tests the parts that do not draw or capture.
 # The Apple modules those parts mention are replaced by Stubs/. Usage: run.sh [build folder]
 set -eu
 [ "$(uname)" = Linux ] || { echo "Trên Mac hãy chạy test trong Xcode (Cmd-U)."; exit 1; }
@@ -10,11 +10,11 @@ SOURCES="$OUT/Sources/PhoneLogic"
 rm -rf "$OUT/Sources" "$OUT/Tests"
 mkdir -p "$SOURCES" "$OUT/Tests/PhoneLogicTests"
 
-find "$APP/Phone" "$APP/PhoneTests" -name '*.swift' -print0 | xargs -0 swiftc -parse -swift-version 5
+find "$APP/Phone" "$APP/Shared" "$APP/PhoneTests" -name '*.swift' -print0 | xargs -0 swiftc -parse -swift-version 5
 echo "parse: ok"
 
 # Files without Apple frameworks, plus those whose frameworks have a stub.
-grep -rLE '^(@preconcurrency )?import (SwiftUI|UIKit|AVFoundation|Charts|Vision|CoreML|CoreImage|HealthKit)' --include='*.swift' "$APP/Phone" \
+grep -rLE '^(@preconcurrency )?import (SwiftUI|UIKit|AVFoundation|Charts|Vision|CoreML|CoreImage|HealthKit)' --include='*.swift' "$APP/Phone" "$APP/Shared" \
   | while read -r file; do cp "$file" "$SOURCES/"; done
 cp "$APP/Phone/Analysis/PlayerLocator.swift" "$HERE/Stubs/Media/Media.swift" "$SOURCES/"
 for name in CoreImage CoreGraphics WatchConnectivity os CShim; do cp -R "$HERE/Stubs/$name" "$OUT/Sources/$name"; done

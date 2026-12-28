@@ -127,7 +127,7 @@ struct SummaryView: View {
         Card("Chất lượng dữ liệu") {
             if let bundle = model.bundle {
                 if !bundle.info.measuresSwing {
-                    Text("Watch không đeo ở tay cầm vợt, nên app không hiện tốc độ vung của buổi này.").font(.footnote).foregroundStyle(.secondary)
+                    Text(HandText.noSwingSpeed).font(.footnote).foregroundStyle(.secondary)
                 }
                 if let manifest = bundle.manifest {
                     line("Mẫu từ Watch", manifest.completeness.map { "đủ \(Format.number($0 * 100, digits: 1))%" } ?? "\(manifest.sampleCount) mẫu")

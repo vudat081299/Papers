@@ -25,6 +25,8 @@ enum Format {
         return formatter.string(from: date)
     }
 
+    static func dayAndTime(_ date: Date) -> String { "\(shortDay(date)), \(time(date))" }
+
     /// 75 becomes "1:15"; 3,675 becomes "1:01:15".
     static func clock(_ seconds: Double) -> String {
         guard seconds.isFinite else { return "–" }

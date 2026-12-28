@@ -23,7 +23,7 @@ struct RecordingPanel: View {
             }
             if case .warn(let text) = model.monitor.verdict { Notice(level: .warning, text: text) }
             if model.isOnWrongWrist {
-                Notice(level: .warning, text: "Watch không ở tay cầm vợt. Đeo tay này app vẫn tìm ra phần lớn cú, nhưng không có tốc độ vung và không phân biệt được vô-lê.")
+                Notice(level: .warning, text: HandText.otherWrist)
             }
             if model.trialling != nil { TrialBlockCard(model: model) }
 

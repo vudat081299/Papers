@@ -43,6 +43,7 @@ final class ReviewModel {
             rejected = result.rejected
             loadFailed = false
         } catch {
+            Log.fail(.data, "read a session", error)
             loadFailed = true
         }
     }
@@ -89,6 +90,7 @@ final class ReviewModel {
                 rows[index].recordedAt = bundle?.outcomes.first { $0.eventID == item.id }?.updatedAt
             }
         } catch {
+            Log.fail(.data, "save an edit", error)
             self.error = Self.notSaved
         }
     }
@@ -100,6 +102,7 @@ final class ReviewModel {
         do {
             try await change(app.repository, sessionID)
         } catch {
+            Log.fail(.data, "save an edit", error)
             self.error = Self.notSaved
             return false
         }

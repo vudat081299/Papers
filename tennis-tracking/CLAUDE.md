@@ -6,6 +6,8 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 - Tư duy, hình, EDA nằm ở trang trên: trỏ tới, không chép vào thư mục này.
 - Hằng số chỉ nằm ở `app/TennisCore/Sources/TennisCore/Config.swift` và `analysis/tennis_tracking/config.py`, cùng tên, cùng giá trị.
 - Phép tính nằm ở `TennisCore`; `Watch/` và `Phone/` chỉ có giao diện và phần gọi thư viện của Apple.
+- `app/Shared/` biên dịch thẳng vào cả hai app: log, máy, chữ và cách viết số dùng chung. Chữ hai app cùng nói chỉ viết ở `Shared/Text/`.
+- Lỗi của hệ thống ghi vào `Log`; người chơi đọc câu tiếng Việt, không hiện `localizedDescription`.
 - `TennisCore` chỉ import Foundation, để build và test được trên Linux.
 - Đổi thuật toán: trong `analysis/` chạy `python -m tennis_tracking fixtures`, rồi chạy test của cả hai bên.
 - Không bịa số đo. Số từ dữ liệu dựng sẵn phải ghi là dựng sẵn.
