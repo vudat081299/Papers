@@ -12,15 +12,15 @@ Các bước làm. Luật: `CLAUDE.md`, `fields/CLAUDE.md`. Lệnh chạy từ g
 
 1. CSS: `css/components/<tên>.css`, thêm một dòng `@import` ở `kit.css`.
 2. JS, nếu có hành vi:
-   - `js/components/<tên>.js` gọi `Kit.define`.
+   - `js/components/<tên>.js` gọi `Kit.define`, trả về `{init, mount}`. `mount(root)` dựng component nằm trong `root`; thiếu nó thì component chèn sau (popup, tấm của lưới) không chạy. `Kit.dataFigure.module` có sẵn cả hai.
    - Thêm một dòng vào `MANIFEST` ở `js/core/loader.js` (tên, file, selector, `deps`) và một dòng vào bảng README `#loader`.
    - Chữ do kit viết ra trang đi qua `Kit.t` (README `#strings`).
    - Hình nhận dữ liệu thì dựng bằng `Kit.dataFigure` (README `#data-figure`).
 3. Khối JSON, nếu trang viết được component ấy trong file nội dung:
    - Ở `js/components/content.js`: thêm hàm dựng vào bảng `R`, thêm trường bắt buộc vào `NEED`.
    - Thêm một mục ở `CONTENT-SCHEMA.md` và một khối mẫu ở `demo/content-demo.json`.
-4. Ô mẫu trong `kit.html`: một `<template id data-title data-thumb data-keywords>`, đặt trong nhóm hợp với nó (hình thì vào nhóm Visualization).
-   - Câu đầu nói dùng khi nào.
+4. Ô mẫu trong `kit.html`: một `<template id data-title data-thumb data-keywords>`, đặt trong nhóm hợp với nó (hình: Visualization, hình về neural network, token: Machine learning; bài tập: Practice).
+   - `data-keywords`: từ người ta hay gọi, tiếng Việt và tiếng Anh, không dấu. Câu đầu nói dùng khi nào. Cả hai đi vào `CATALOG.md`, và là thứ `--find` tìm.
    - Bản chạy nằm trong `.k-specimen[data-files]`.
    - Có link tới `kit-reference.html#<neo>`.
 5. Hình thu nhỏ của ô, cùng tên với `data-thumb`: vẽ ở `js/components/ui-thumbs.js` (giao diện) hoặc `gallery-thumbs.js` (hình vẽ).
@@ -30,6 +30,8 @@ Các bước làm. Luật: `CLAUDE.md`, `fields/CLAUDE.md`. Lệnh chạy từ g
 9. Chạy `node common/ui/tools/kit-catalog.cjs`: nó ghi lại `CATALOG.md` và báo bước còn thiếu.
 
 ## Bộ ngành
+
+Hình trong component theo `FIGURE-GUIDE.md`: chọn loại hình, chuyển động, giữ vết.
 
 ### Thêm một ngành
 
@@ -92,7 +94,7 @@ Kit.define('<p>-<tên>', function (Kit) {
 - Phần tính ra file riêng (mẫu: `fields/physics/js/calc.js`), `fields/<ngành>/tools/check.cjs` thoát mã 1 khi sai.
 - Chữ có màu: class `k-t-c` + `--c`.
 
-Ô trong `kits/<ngành>.html`: theo mẫu trong ghi chú của `templates/field.html`. Hai, ba `.k-specimen` với dữ liệu khác hẳn nhau; `data-label` đặt tên từng mẫu.
+Ô trong `kits/<ngành>.html`: theo mẫu trong ghi chú của `templates/field.html`. Hai, ba `.k-specimen` với dữ liệu khác hẳn nhau; `data-label` đặt tên từng mẫu. `data-keywords`, câu đầu: như bước 4 của component chung.
 
 Hình thu nhỏ, `js/thumbs.js`: bản thu nhỏ của hình thật, khung 200 × 128, vẽ trong 14…186 × 12…116. Hàm vẽ và tên màu: đầu file `js/components/gallery-thumbs.js`.
 

@@ -29,5 +29,7 @@
   .k-units { forced-color-adjust: none; border-color: CanvasText; background: Canvas; --viz-bg: Canvas; --ink: CanvasText; --ink-3: CanvasText; }
   .k-units [data-tone][data-tone] { --m: CanvasText; --m-bg: CanvasText; --m-line: CanvasText; }
   .k-units [data-tone]:is([data-tone=leak], [data-tone=mute]) { --m-bg: Canvas; }
+  /* Màu là dữ liệu: ô màu của chú giải, token theo trạng thái, ô bảng tuần hoàn giữ màu của theme (nền và chữ trong ô cùng của theme nên vẫn đọc được). SVG không bị đổi màu, không cần khai. */
+  .k-swatch, .k-token:not([aria-pressed=true]), .k-rank__m, .k-chem-periodic__el, .k-chem-periodic__f, .k-chem-periodic__tile, .k-chem-periodic__fams i, .k-chem-periodic__scale i { forced-color-adjust: none; }
   .k-hub__go { border: 1px solid ButtonText; }
 }

@@ -3,6 +3,7 @@
    matrix: mảng hai chiều [hàng][cột]. diverging: âm (san hô) ← 0 → dương (ngọc); mặc định tuần tự trên thang ngọc (V.seq). color: thang nền → màu ấy; accent: màu khung hàng / ô đang chọn (mặc định c3).
    Ô null / NaN / ±Infinity = ô bị che (ví dụ causal mask): xám viền đứt, không màu, không số, không tính vào min / max. masked: 'plain' — ô xám trơn, cho ma trận lớn.
    values: true để in số trong ô (chữ đen / trắng tự chọn theo nền). onHover(i, j, v), onLeave(), onClick(i, j).
+   Có onClick thì bấm được cả bằng phím: Tab vào ma trận (một điểm dừng), mũi tên, Home, End đi từng ô, Enter / Space chọn. keys: false — tắt, khi hình đã có đường phím khác cho cùng việc (hàng token của V.arcs).
    hm.update(matrix), hm.focus(r, c) (c bỏ trống = cả hàng), hm.focus(null) bỏ tô. hm.layout = {left, top, cell, cellH, w, h} (viewBox).
    bars: true hoặc {w, gap, labels, fmt} — bên phải là các thanh của hàng đang chọn (hm.focus), thanh j ứng với cột j, nối với hàng bằng một dải nhạt;
      thanh lớn nhất mang màu accent. w: bề rộng cả cột thanh, gap: bề rộng dải nối, labels: false bỏ tên cột cạnh thanh. Hợp nhất khi số hàng = số cột.
@@ -52,16 +53,18 @@
     fitLabels();
     if (o.minFont) V.minFont(svg, Object.assign({ onChange: fitLabels }, typeof o.minFont === 'object' ? o.minFont : {}));
     else if (labels.length) new ResizeObserver(function () { fitLabels(); }).observe(svg);
-    var rects = [], texts = [];
+    var rects = [], texts = [], keys = !!o.onClick && o.keys !== false, cur = null;   // cur: ô nhận Tab
     for (var i = 0; i < R; i++) {
       rects.push([]); texts.push([]);
       for (var j = 0; j < C; j++) {
         var r = V.el('rect', { class: 'k-cell' + (o.masked === 'plain' ? ' k-cell--plain' : '') + (o.onClick ? ' k-hot' : ''), x: lw + j * cell + gap / 2, y: th + i * ch + gap / 2, width: cell - gap, height: ch - gap, rx: rx }, svg);
         r.dataset.r = i; r.dataset.c = j;
+        if (keys) { r.setAttribute('tabindex', '-1'); r.setAttribute('role', 'button'); }
         rects[i].push(r);
         texts[i].push(o.values ? V.text(svg, lw + j * cell + cell / 2, th + i * ch + ch / 2 + 4, '', { 'text-anchor': 'middle', class: 'k-t-mono k-t-fixed', 'pointer-events': 'none' }) : null);
       }
     }
+    var ring = keys ? V.el('rect', { class: 'k-cell-ring', rx: rx + 1, width: cell, height: ch, visibility: 'hidden' }, svg) : null;   // vòng focus: vẽ sau mọi ô để không bị ô bên cạnh che
     var sel = V.el('rect', { class: 'k-cell-sel', rx: rx + 1, visibility: 'hidden', style: o.accent ? '--c: ' + V.css(o.accent) : null }, svg);   // một khung quanh cả hàng / ô đang chọn
     /* Thanh của hàng đang chọn: dải nối từ mép phải hàng mở ra hết chiều cao cột thanh. */
     var side = null, at = null;
@@ -116,8 +119,14 @@
         rects[i][j].setAttribute('fill', fill);
         if (texts[i][j]) { texts[i][j].__v = V.minus((o.fmt || function (x) { return V.fmt(x, 2); })(v)); texts[i][j].style.fill = V.inkOn(fill); }
       }
+      if (keys) rects.forEach(function (row, i) { row.forEach(function (r, j) { r.setAttribute('aria-label', name(i, j)); }); });
       fitValues();
       paintSide();
+    }
+    function name(i, j) { return (o.rows ? o.rows[i] : i) + ' → ' + (o.cols ? o.cols[j] : j) + ': ' + (ok(M[i][j]) ? V.minus((o.fmt || function (x) { return V.fmt(x, 3); })(M[i][j])) : 'masked'); }
+    function tipAt(x, y, i, j) {
+      var cr = container.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+      tip.show(x + sr.left - cr.left, y + sr.top - cr.top, name(i, j));
     }
     function point(e) {
       if (!Kit.follow(e, svg)) return;
@@ -125,13 +134,40 @@
       if (!t) { tip.hide(); return; }
       var i = +t.dataset.r, j = +t.dataset.c, p = V.point(svg, e);
       if (!ok(M[i][j])) { tip.hide(); return; }
-      var cr = container.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-      tip.show(p.px + sr.left - cr.left, p.py + sr.top - cr.top, (o.rows ? o.rows[i] : i) + ' → ' + (o.cols ? o.cols[j] : j) + ': ' + V.minus((o.fmt || function (x) { return V.fmt(x, 3); })(M[i][j])));
+      tipAt(p.px, p.py, i, j);
       if (o.onHover) o.onHover(i, j, M[i][j]);
     }
     svg.addEventListener('pointermove', point); svg.addEventListener('pointerdown', point);
     svg.addEventListener('pointerleave', function () { tip.hide(); if (o.onLeave) o.onLeave(); });
-    if (o.onClick) svg.addEventListener('click', function (e) { var t = e.target.closest('.k-cell'); if (t) o.onClick(+t.dataset.r, +t.dataset.c); });
+    if (o.onClick) svg.addEventListener('click', function (e) { var t = e.target.closest('.k-cell'); if (!t) return; if (keys) stop(+t.dataset.r, +t.dataset.c); o.onClick(+t.dataset.r, +t.dataset.c); });
+    /** Ô (i, j) là chỗ Tab dừng. */
+    function stop(i, j) {
+      if (cur) rects[cur[0]][cur[1]].setAttribute('tabindex', '-1');
+      cur = [i, j];
+      rects[i][j].setAttribute('tabindex', '0');
+    }
+    if (keys && R && C) {
+      V.live(rects[0][0]); stop(0, 0);
+      /* Nghe ở từng ô, không ở svg: Chromium cho Tab dừng ở mọi phần tử SVG có listener focus. */
+      rects.forEach(function (row, i) { row.forEach(function (r, j) {
+        r.addEventListener('focus', function () {
+          if (!r.matches(':focus-visible')) return;
+          var b = r.getBoundingClientRect(), s = svg.getBoundingClientRect();
+          ring.setAttribute('x', lw + j * cell); ring.setAttribute('y', th + i * ch); ring.setAttribute('visibility', 'visible');
+          tipAt(b.left + b.width / 2 - s.left, b.top - s.top, i, j);
+        });
+        r.addEventListener('blur', function () { ring.setAttribute('visibility', 'hidden'); tip.hide(); });
+      }); });
+      svg.addEventListener('keydown', function (e) {
+        var d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], Home: [0, -C], End: [0, C] }[e.key];
+        if (!e.target.classList.contains('k-cell') || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.onClick(cur[0], cur[1]); return; }
+        if (!d) return;
+        e.preventDefault();
+        stop(Kit.clamp(cur[0] + d[0], 0, R - 1), Kit.clamp(cur[1] + d[1], 0, C - 1));
+        rects[cur[0]][cur[1]].focus();
+      });
+    }
     paint();
     V.onTheme(paint);
     return {
@@ -142,6 +178,7 @@
         labels.forEach(function (L, i) { var n = named ? C : 0; L[0].classList.toggle('k-t-on', r != null && (i >= n ? i - n === r : c != null && i === c)); });
         at = r == null || r < 0 || r >= R ? null : r;
         paintSide();
+        if (keys && at != null && !svg.contains(document.activeElement)) stop(r, c == null ? cur[1] : c);   // Tab vào thì đứng ở hàng, ô đang chọn
         if (at == null) { sel.setAttribute('visibility', 'hidden'); return; }
         var one = c != null;
         [['x', lw + (one ? c * cell : 0)], ['y', th + r * ch], ['width', one ? cell : C * cell], ['height', ch], ['visibility', 'visible']].forEach(function (a) { sel.setAttribute(a[0], a[1]); });

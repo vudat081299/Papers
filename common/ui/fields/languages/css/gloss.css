@@ -8,7 +8,7 @@
 .k-lang-gloss__list > li:has(.k-lang-gloss__top) > .k-lang-gloss__no { padding-top: 10px; }
 .k-lang-gloss__top { display: flex; align-items: center; gap: var(--s1); margin-bottom: var(--s2); }
 .k-lang-gloss .k-lang-gloss__text { margin: 0; color: var(--ink); font-size: var(--fs-lg); font-weight: 600; line-height: 1.6; }
-.k-lang-gloss__words { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); }
+.k-lang-gloss__words { display: flex; flex-wrap: wrap; gap: var(--s3) 48px; }   /* gấp đôi khe trong từ (cột rộng theo gloss dài): câu tách thành từ ngay khi nhìn */
 .k-lang-gloss__word { display: flex; flex-wrap: wrap; gap: 3px 0; }
 .k-lang-gloss__m { display: grid; justify-items: start; gap: 1px; min-width: 24px; padding: 5px 5px 4px; border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink); text-align: left; font-family: var(--sans); cursor: pointer; --ring-gap: 0px; }
 .k-lang-gloss__m:first-child { margin-left: -5px; }

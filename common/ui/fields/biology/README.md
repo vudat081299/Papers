@@ -53,7 +53,7 @@ Dùng cho phép lai một hoặc hai gene: chọn kiểu gene bố mẹ, ra bả
 | `traits[]` | mỗi gene một mục, đúng thứ tự gene. Trội hoàn toàn: `dominant`, `recessive`; trội không hoàn toàn: thêm `heterozygous` |
 | `traits[].phenotypes` | kiểu gene → kiểu hình, khi có nhiều allele hoặc gene nằm trên X |
 | `parentLabels` | tên hai bên |
-| `colors` | kiểu hình → màu (token hoặc màu CSS) |
+| `colors` | kiểu hình → màu (token hoặc màu CSS). Kiểu hình là tên màu thì phải khai, để ô không trái với tên |
 
 - Hai gene coi như phân li độc lập. Bên có `Y` của cặp XY (`"X^B Y"`) hay `W` của cặp ZW (`"Z^B W"`) chỉ chọn được kiểu gene có nó.
 
@@ -104,7 +104,7 @@ DNA, mRNA, amino acid thẳng hàng theo codon; so một đột biến với b�
 | Field | Effect |
 |---|---|
 | `dna` | một trình tự: mạch mã hoá, viết 5′ → 3′, `T` hay `U` đều nhận |
-| `variants[]` | nhiều trình tự `{label, dna}`; mục đầu là bản gốc, chỗ khác nó được đánh dấu và gọi tên (silent, missense, nonsense, start-loss, stop-loss, lệch khung đọc) |
+| `variants[]` | nhiều trình tự `{label, dna}`; mục đầu là bản gốc, chỗ khác nó được đánh dấu và gọi tên (silent, missense, nonsense, start-loss, stop-loss, lệch khung đọc). Mất hoặc thêm một đoạn liền nhau thì có vạch và chữ `−T`, `+T` ở đúng chỗ |
 | `start` | base đầu tiên của khung đọc, mặc định 1 |
 | `numbering` | số của codon đầu, mặc định 1; đặt 0 khi đếm theo protein đã cắt Met |
 
@@ -144,10 +144,10 @@ Cây từ chuỗi Newick; bấm hai loài thì sáng đường tới tổ tiên 
 
 | Field | Effect |
 |---|---|
-| `newick` | cây; dấu cách trong tên viết bằng `_`. Mọi nhánh có độ dài (`Human:3.5`) thì vẽ theo tỉ lệ, có trục |
+| `newick` | cây; dấu cách trong tên viết bằng `_`. Mọi nhánh có độ dài (`Human:3.5`) thì vẽ theo tỉ lệ: ngọn thẳng hàng thì có trục đếm ngược, ngọn lệch nhau (số thay thế) thì chỉ có thước |
 | `species` | tên → `latin`, `text` |
 | `traits[]` | `{on, label}`: đặc điểm xuất hiện trên nhánh dẫn tới nút hay loài `on`; hiện thành số trên nhánh |
-| `scale` | tên trục, ví dụ `Million years ago` |
+| `scale` | tên trục hoặc thước, ví dụ `Million years ago`, `Substitutions per site` |
 
 ### Life cycle — `css/cycle.css`, `js/cycle.js` <!-- #cycle -->
 

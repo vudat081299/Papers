@@ -7,7 +7,7 @@ Kit.define('chem-phase', function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, ATM = 101325, K0 = 273.15;
   var DATA = {
-    water: { formula: 'H2O', triple: [273.16, 611.657], critical: [647.096, 22.064e6], range: { T: [-100, 450], P: [10, 2e8] },
+    water: { formula: 'H2O', solid: 'Phân tử giữ chỗ cố định, chỉ rung. Khác phần lớn các chất, nước đá thưa hơn nước lỏng.', triple: [273.16, 611.657], critical: [647.096, 22.064e6], range: { T: [-100, 450], P: [10, 2e8] },
       sublimation: [[200, .1626], [210, .7017], [220, 2.654], [230, 8.947], [240, 27.27], [250, 76.01], [260, 195.8], [268, 396.6]],
       melting: [[272.5, 8.726e6], [271, 27.49e6], [269, 50.66e6], [266, 82.4e6], [263, 111.4e6], [260, 138.3e6], [257, 163.4e6], [254, 187.2e6], [251.165, 208.6e6]],
       vapour: [[280, 991.82], [290, 1920], [298.15, 3169.9], [320, 10546], [340, 27188], [360, 62194], [373.124, 101325], [400, 245770], [425, 500250], [450, 932200], [475, 1.616e6], [500, 2.6392e6], [525, 4.1019e6], [550, 6.1172e6], [575, 8.814e6], [600, 1.2345e7], [620, 1.5901e7], [635, 1.9086e7]] },
@@ -17,7 +17,7 @@ Kit.define('chem-phase', function (Kit) {
       vapour: [[220, 599130], [230, 892910], [240, 1.2825e6], [250, 1.785e6], [260, 2.4188e6], [270, 3.2033e6], [280, 4.1607e6], [290, 5.3177e6], [298.15, 6.4342e6]] }
   };
   var NAMES = ['Solid', 'Liquid', 'Gas', 'Supercritical fluid', 'Triple point'];
-  var ABOUT = ['Hạt xếp chặt, chỉ rung tại chỗ.', 'Hạt sát nhau nhưng trượt qua nhau được: có thể tích riêng, không có hình riêng.', 'Hạt cách xa nhau, chiếm hết bình chứa.', 'Quá điểm tới hạn thì lỏng và khí không còn phân biệt: đặc gần như lỏng, lan toả như khí.', 'Rắn, lỏng, khí cùng tồn tại cân bằng.'];
+  var ABOUT = ['Hạt giữ chỗ cố định, chỉ rung.', 'Hạt sát nhau nhưng trượt qua nhau được: có thể tích riêng, không có hình riêng.', 'Hạt cách xa nhau, chiếm hết bình chứa.', 'Quá điểm tới hạn thì lỏng và khí không còn phân biệt: đặc gần như lỏng, lan toả như khí.', 'Rắn, lỏng, khí cùng tồn tại cân bằng.'];
 
   function pTxt(p) { return p < 1000 ? V.fmt(p, 0) + ' Pa' : p < 1e6 ? V.fmt(+(p / 1e3).toPrecision(3)) + ' kPa' : V.fmt(+(p / 1e6).toPrecision(3)) + ' MPa'; }
 
@@ -46,7 +46,8 @@ Kit.define('chem-phase', function (Kit) {
 
     var at = d.at ? [d.at[0] + K0, d.at[1]] : [298.15, ATM], pts = d.points || [], exact = null, note = null;
     f.need(at[0] >= T0[0] + K0 && at[0] <= T0[1] + K0 && at[1] >= P0[0] && at[1] <= P0[1], '"at": [°C, Pa] phải nằm trong "range".');
-    var info = f.info(NAMES.map(function (n, i) { return { title: n, text: ABOUT[i] }; }).concat(pts.map(function (q) { return { title: q.label, tag: phase(q.at[0] + K0, q.at[1]) === 4 ? null : NAMES[phase(q.at[0] + K0, q.at[1])], text: q.text || ABOUT[phase(q.at[0] + K0, q.at[1])] }; })), '');
+    function about(i) { return i ? ABOUT[i] : pre && pre.solid || ABOUT[0]; }
+    var info = f.info(NAMES.map(function (n, i) { return { title: n, text: about(i) }; }).concat(pts.map(function (q) { return { title: q.label, tag: phase(q.at[0] + K0, q.at[1]) === 4 ? null : NAMES[phase(q.at[0] + K0, q.at[1])], text: q.text || about(phase(q.at[0] + K0, q.at[1])) }; })), '');
     var ctl = V.ui.controls([
       V.ui.range({ label: 'Temperature', min: T0[0], max: T0[1], step: 1, value: at[0] - K0 }),
       V.ui.range({ label: 'Pressure', min: Math.log10(P0[0]).toFixed(2), max: Math.log10(P0[1]).toFixed(2), step: .01, value: Math.log10(at[1]), attrs: { 'aria-label': 'Pressure, log scale' } })]), inp = Kit.$$('input', ctl);

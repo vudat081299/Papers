@@ -60,12 +60,12 @@ Kit.define('crypto-shamir', function (Kit) {
         if (!ok) V.el('rect', { x: x(0) - 4, y: Y(P - 1), width: 8, height: Y(0) - Y(P - 1), rx: 4, style: { fill: 'var(--c2)', opacity: .28 } }, g);
       } else if (ok) V.line(g, V.fn(real, [-.35, xm], 90), { x: x, y: Y, color: 'c1', width: 2.5, area: true });
       else {      // các đa thức khác cũng qua những mảnh đang có, mỗi cái một bí mật
-        var fixed = on.concat(V.range(n).filter(function (i) { return !use[i]; })).slice(0, k - 1).map(function (i) { return [i + 1, real(i + 1)]; });
-        [.12, .3, .48, .66, .84].forEach(function (t) { var s = t * top, fn = through([[0, s]].concat(fixed)); V.line(g, V.fn(fn, [-.35, xm], 90), { x: x, y: Y, color: 'viz-3', width: 1.5, dash: '5 4' }); V.marker(g, 'ring', x(0), Y(s), { r: 4, color: 'c2' }); });
+        var held = on.map(function (i) { return [i + 1, real(i + 1)]; }), free = V.range(n).filter(function (i) { return !use[i]; }).reverse().slice(0, k - 1 - on.length);      // còn thiếu điểm thì tự đặt, lệch hẳn mảnh thật: hình không được lộ mảnh chưa góp
+        [[.12, 1.6], [.3, 1.35], [.48, .6], [.66, .5], [.84, .3]].forEach(function (q) { var s = Math.round(q[0] * Math.min(top, P - 1)), fn = through([[0, s]].concat(held, free.map(function (i) { return [i + 1, real(i + 1) * q[1]]; }))); V.line(g, V.fn(fn, [-.35, xm], 90), { x: x, y: Y, color: 'viz-3', width: 1.5, dash: '5 4' }); V.marker(g, 'ring', x(0), Y(s), { r: 4, color: 'c2' }); });
       }
       if (ok) { var s0 = Y(Number(sec)); V.halo(svg, x(0), s0, { r: 7, color: 'c2' }); V.marker(svg, 'dot', x(0), s0, { r: 7, color: 'c2' }); lab.push({ key: 's', x: x(0), y: s0, r: 11, text: 'secret ' + sec, color: 'c2', prefer: field ? ['ne', 'e', 'se'] : ['se', 'ne', 'n'] }); }
       else V.text(svg, x(0) + 10, fr.y1 + 10, '?', { class: 'k-t-c', style: '--c: var(--c2); font-size: 18px; font-weight: 700' });
-      V.range(n).forEach(function (i) { var cx = x(i + 1), cy = Y(yv(i)); if (field && P > 40 && !use[i]) { V.marker(svg, 'ring', cx, cy, { r: 4, color: 'viz-axis' }); return; } if (use[i]) V.halo(svg, cx, cy, { r: 6, color: 'c1' }); V.marker(svg, use[i] ? 'dot' : 'ring', cx, cy, { r: use[i] ? 6 : 5, color: use[i] ? 'c1' : 'viz-axis' }); if (!field) lab.push({ key: 'k' + i, x: cx, y: cy, r: 9, text: yv(i) >= 1e5 ? V.compact(yv(i)) : String(yv(i)), prefer: ['n', 'nw', 'ne', 's'] }); });
+      V.range(n).forEach(function (i) { var cx = x(i + 1), cy = Y(yv(i)); if (field && P > 40 && !use[i]) { V.marker(svg, 'ring', cx, cy, { r: 4, color: 'viz-axis' }); return; } if (use[i]) V.halo(svg, cx, cy, { r: 6, color: 'c1' }); V.marker(svg, use[i] ? 'dot' : 'ring', cx, cy, { r: use[i] ? 6 : 5, color: use[i] ? 'c1' : 'viz-axis' }); if (!field) lab.push({ key: 'k' + i, x: cx, y: cy, r: 9, text: (yv(i) >= 1e5 ? V.compact(yv(i)) : String(yv(i))) + (yv(i) >= P ? ' → ' + y[i] : ''), prefer: ['n', 'nw', 'ne', 's'] }); });
       V.labels(svg, lab, { box: fr });
     }
     f.draw(function (w) { W = w; paint(); });

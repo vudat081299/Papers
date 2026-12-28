@@ -19,6 +19,7 @@ Kit.define('read-mark', function (Kit) {
     });
   }
   function build(box) {
+    if (box.__kRead) return;
     var sec = box.closest('.k-section[id]'), key = box.getAttribute('data-store') || 'k-read:' + location.pathname;
     if (!sec) { console.warn('Kit.readMark: put [data-k-read-mark] inside a section.k-section with an id'); return; }
     var l = lists[key] || (lists[key] = { done: load(key), items: [] }), id = sec.id;
@@ -32,12 +33,13 @@ Kit.define('read-mark', function (Kit) {
     var count = Kit.h('span', { class: 'k-readmark__count' });
     box.textContent = '';
     box.append(btn, count);
+    box.__kRead = true;
+    l.items = l.items.filter(function (x) { return x.id !== id && x.btn.isConnected; });   // tấm đáy mở lại: bản của lần trước thôi đếm
     l.items.push({ id: id, btn: btn, count: count });
   }
-  return {
-    init: function () {
-      Kit.$$('[data-k-read-mark]').forEach(build);
-      Object.keys(lists).forEach(function (k) { sync(lists[k]); });
-    }
-  };
+  function all(root) {
+    Kit.$$('[data-k-read-mark]', root).forEach(build);
+    Object.keys(lists).forEach(function (k) { sync(lists[k]); });
+  }
+  return { init: function () { all(); }, mount: all };
 });

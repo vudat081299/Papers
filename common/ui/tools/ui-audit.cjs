@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-/* common/ui/tools/ui-audit.cjs — tìm UI không lấy từ kit, trong trình duyệt thật (Playwright, Chromium).
+/* common/ui/tools/ui-audit.cjs — tìm UI không lấy từ kit, hình rỗng, lỗi khi mở ô, trong trình duyệt thật (Playwright, Chromium).
      node common/ui/tools/ui-audit.cjs [trang…] [--w 1280] [-v]      mặc định: mọi trang dùng kit
    Mở trang, cuộn hết, mở từng ô của lưới gallery, rồi xét nút, ô nhập, bảng, thẻ có vai trò điều khiển đang hiện:
      - không mang class của kit (k-…) và không nằm trong thành phần nào của kit;
      - ô tích, nút chọn, công tắc không dùng đúng hộp chung (css/components/marks.css, choice.css);
+     - hình rỗng: khung hình không có nét vẽ nào (thiếu JS vẽ, sai name, chưa gắn bộ ngành), kể cả hình nằm sâu dưới trang;
+     - lỗi console, lỗi JS lúc cuộn trang và lúc mở từng ô;
      - nút, ô nhập có bo góc ngoài thang --r-*, hoặc nút có chữ cao ngoài khoảng 22px tới 44px mà không phải thẻ / ô hình.
    Khác có chủ ý thì thêm vào OK, kèm lý do. BASE đổi gốc URL (mặc định http://127.0.0.1:8000/). Thoát mã 1 khi có lỗi. */
 'use strict';
@@ -49,31 +51,56 @@ function audit(okSel) {
   return [...out];
 }
 
+/* Chạy trong trang: các hình còn rỗng sau khi đã đưa vào màn và đợi tới 2 giây. */
+async function blanks() {
+  const top = document.querySelector('dialog.k-gallery-sheet[open] .k-gallery__view:not([hidden])') || document;
+  const drawn = f => { const s = f.querySelector('.k-viz__stage'); return !f.querySelector(':scope > script[type="application/json"]') && (!s || !!s.textContent.trim() || !!s.querySelector('canvas, img, video, iframe, input, button, svg :not(title, desc, defs, defs *, g)')); };
+  const list = [...top.querySelectorAll('figure.k-viz')].filter(f => !drawn(f)), out = [];
+  for (const f of list) {
+    for (let d = f.parentElement; d; d = d.parentElement) if (d.nodeName === 'DETAILS') d.open = true;
+    f.scrollIntoView({ block: 'center', behavior: 'instant' });
+    for (let i = 0; i < 40 && !drawn(f); i++) await new Promise(r => setTimeout(r, 50));
+    if (drawn(f)) continue;
+    const t = f.querySelector('.k-viz__title'), kind = [...f.classList].filter(c => /^k-/.test(c) && c !== 'k-viz').map(c => c.slice(2))[0];
+    out.push(`hình rỗng${f.id ? ' #' + f.id : ''} “${t ? t.textContent.trim().replace(/\s+/g, ' ').slice(0, 60) : ''}”. Sửa: ` + (kind ? `name "${kind}" có trong CATALOG.md, và trang đã gắn kit.css, kit.js của bộ ngành ấy chưa` : `trang phải gắn file JS vẽ vào .k-viz__stage của ${f.id ? '#' + f.id : 'hình này'} (KIT_READY), id trong JS khớp id trong JSON`));
+  }
+  return out;
+}
+
 (async () => {
   const browser = await chromium.launch(), okSel = Object.keys(OK).join(', ');
   let bad = 0;
   for (const pg of argv.length ? argv : pages().filter(usesKit)) {
     const ctx = await browser.newContext({ viewport: { width: W, height: 1200 }, reducedMotion: 'reduce' }), p = await ctx.newPage(), found = new Map();
+    let at = '';                                                         // ô đang mở
+    const heard = m => { const k = 'lỗi console: ' + m.split('\n')[0].slice(0, 200); if (!found.has(k)) found.set(k, k + '  ' + at); };
+    p.on('pageerror', e => heard(e.message));
+    p.on('console', m => m.type() === 'error' && heard(m.text()));
     try {
       await p.goto(new URL(pg, BASE).href, { waitUntil: 'load', timeout: 60000 });
       await p.waitForFunction(() => document.documentElement.classList.contains('k-ready'), null, { timeout: 60000 });
       await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 900) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } });
       const take = async at => (await p.evaluate(audit, okSel)).forEach(([k, t]) => { if (!found.has(k)) found.set(k, `${k}  “${t}”  ${at}`); });
       await take('');
+      const empty = async () => (await p.evaluate(blanks)).forEach(t => found.set(t, t + '  ' + at));
+      await empty();
       for (const id of await p.$$eval('.k-gallery__item[id]', a => a.map(e => e.id))) {
+        at = '#' + id;
         await p.evaluate(async id => {
           document.querySelectorAll('dialog[open]').forEach(d => d.close());
-          window.Kit.gallery.open(id);
+          await new Promise(r => setTimeout(r, 30));
+          document.getElementById(id).click();                           // như người đọc bấm: module đã nạp sẵn, ô dựng sau
           for (let i = 0; i < 50; i++) { await new Promise(r => setTimeout(r, 40)); if (i > 4 && document.querySelector('dialog.k-gallery-sheet[open]:not(.is-wait)')) break; }
           await new Promise(r => setTimeout(r, 150));
         }, id);
-        await take('#' + id);
+        await take(at);
+        await empty();
       }
     } catch (e) { found.set('x', 'không đo được: ' + e.message.split('\n')[0]); }
     if (found.size) { bad++; console.log(`✗ ${pg}\n   ${[...found.values()].join('\n   ')}`); } else if (verbose || argv.length) console.log('· ' + pg);
     await ctx.close();
   }
   await browser.close();
-  console.log(bad ? `${bad} trang có UI ngoài kit` : 'all from the kit');
+  console.log(bad ? `${bad} trang có UI ngoài kit, hình rỗng hoặc lỗi console` : 'all from the kit');
   process.exit(bad ? 1 : 0);
 })();

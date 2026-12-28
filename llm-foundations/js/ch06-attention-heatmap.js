@@ -33,7 +33,7 @@
     var W = V.innerW(stage, 240, 760), narrow = W < 520, lab = narrow ? 46 : 54;
     var cellH = Math.floor(narrow ? (W - lab - 86) / n : Math.min(46, (W - lab - 250) / n)), full = narrow && showNums && cellH < 25;   // 25px: chỗ vừa cho ".64" ở cỡ 11px
     var cell = full ? Math.floor((W - lab - 2) / n) : cellH, used = lab + n * cell + 2;
-    hm = V.heatmap(hmBox, A, { rows: TOK, cols: TOK, masked: 'plain', colLabels: !narrow, min: 0, max: 1, values: showNums, cell: cell, cellH: cellH, labelW: lab, labelH: 26,
+    hm = V.heatmap(hmBox, A, { rows: TOK, cols: TOK, keys: false, masked: 'plain', colLabels: !narrow, min: 0, max: 1, values: showNums, cell: cell, cellH: cellH, labelW: lab, labelH: 26,
       bars: full ? null : { gap: narrow ? 16 : 44, w: W - used - (narrow ? 16 : 44), labels: !narrow },
       fmt: function (x) { return V.fmt(x, 2); }, label: 'Causal attention weights, 8 by 8, illustrative; bars: weights of the selected row',
       onHover: function (i) { select(i, true); }, onClick: function (i) { pinned = i; select(i); }, onLeave: function () { select(pinned); } });

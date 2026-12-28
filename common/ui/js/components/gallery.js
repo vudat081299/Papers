@@ -5,11 +5,12 @@
      data-alias="id-cu id-khac": link #id cũ cũng mở ô này. Nhiều lưới cùng tên bộ dùng chung một tấm, Previous / Next đi qua hết các lưới.
    Nội dung nằm trong <template> nên không chạy gì khi tải trang. Mở lần đầu mới dựng (Kit.mount), lúc tấm đã hiện nên hình đo đúng bề rộng;
    các lần sau hiện lại đúng trạng thái đang dở. Link sâu: #id mở thẳng tấm.
+   Nút Back đóng tấm, không rời trang; Close, Esc trả lịch sử về như lúc chưa mở (mục Lịch sử bên dưới).
    JS của hình: nghe Kit.on('mount', ({root}) => …) để vẽ những hình nằm trong root.
    Xuất: Kit.gallery.open(id), close(). Phát k:gallery {open, id, view}. */
 Kit.define('gallery', function (Kit) {
   'use strict';
-  var ROOM = 240, sets = {}, byId = {}, last = null;
+  var ROOM = 240, sets = {}, byId = {}, last = null, tops = [];   // tops: các tấm đang mở, tấm trên cùng đứng cuối
 
   function pic(name) { return (Kit.uiThumbs && Kit.uiThumbs.svg(name)) || Kit.thumbs.svg(name) || ''; }
   function item(tpl, set) {
@@ -45,6 +46,35 @@ Kit.define('gallery', function (Kit) {
     new ResizeObserver(function () { if (set.w && set.dlg.open && set.w !== set.body.offsetWidth) fit(set); }).observe(set.body);
     return set.dlg;
   }
+  /** Lịch sử. Mở tấm thêm một mục (pushState); Previous / Next thay mục ấy. history.state.kGallery: đã đi mấy mục tính từ lúc chưa mở tấm nào
+      (0: trang mở thẳng bằng #id, không có gì để lùi). Đóng bằng Close, Esc: lùi đúng số mục đã thêm, nên Back sau đó không phải bấm hai lần. */
+  var at = 0, leaving = 0;
+  function depth() { return (history.state && history.state.kGallery) || 0; }
+  function write(how, d, hash) { history[how](Object.assign({}, history.state, { kGallery: d }), '', hash || location.pathname + location.search); at = d; }
+  function enter(set, id, was) {
+    if (leaving) return;                                  // đang lùi dở: ghi khi lùi xong (landed)
+    if (byId[here()] === byId[id]) { if (location.hash !== '#' + id) write('replaceState', depth(), '#' + id); return; }   // mở bằng link; tên cũ (data-alias) thì đổi sang tên mới
+    if (was) write('replaceState', depth(), '#' + id); else { set.base = depth(); write('pushState', set.base + 1, '#' + id); }
+  }
+  function leave(set, it) {
+    if (leaving || byId[here()] !== it) return;           // người đọc bấm Back: địa chỉ đã đổi rồi
+    var n = depth() - (set.base || 0);
+    if (n > 0) go(n);
+    else write('replaceState', depth(), tops.length ? '#' + tops[tops.length - 1].cur.id : '');
+  }
+  function go(n) { leaving = setTimeout(landed, 600); history.go(-n); }
+  function landed() {
+    if (!leaving) return;
+    clearTimeout(leaving); leaving = 0; at = depth();
+    var top = tops[tops.length - 1];
+    if (!top) {
+      if (byId[here()] && at) return go(at);              // mục vừa về cũng là một ô (link nối từ ô này sang ô kia)
+      if (byId[here()]) write('replaceState', 0, '');
+      if (last) back(last);
+    }
+    else if (byId[here()] !== top.cur) { if (tops.length < 2) top.base = at; write('pushState', at + 1, '#' + top.cur.id); }   // tấm khác đã mở trong lúc lùi
+  }
+  function back(set) { set.cur.btn.scrollIntoView({ block: 'nearest', behavior: 'instant' }); set.cur.btn.focus({ preventScroll: true }); }
   /** Tấm cao vừa nội dung của hình đang xem (tối thiểu, tối đa ở gallery.css), đo một lần cho mỗi hình ở mỗi bề rộng rồi giữ nguyên.
       Khối gập, tab mở ra thì cuộn trong tấm; khung HTML / JS là lớp nổi (specimen.js). Chừa sẵn chỗ cho khối gập đang đóng và cho khung HTML cuối cùng. */
   function fit(set, again) {
@@ -76,7 +106,11 @@ Kit.define('gallery', function (Kit) {
     set.cur = it;
     if (Kit.dropdown) Kit.dropdown.close();   // danh sách đang xổ của hình trước
     set.title.textContent = it.title;
-    set.count.textContent = String(i + 1).padStart(String(n).length, '\u2007') + ' / ' + n;   // dấu cách rộng bằng chữ số: nút hai bên không xê dịch khi số thêm chữ số
+    // Đếm trong nhóm đang xem, Next đi tiếp sang nhóm sau. Cả bộ nằm trong một nhóm: ghi tên trang.
+    var g = it.btn.closest('.k-section--group'), mates = set.items.filter(function (x) { return x.btn.closest('.k-section--group') === g; }), m = mates.length;
+    var h = g && (m < n ? Kit.$('h2', g) : Kit.$('h1'));
+    set.count.replaceChildren(h ? Kit.h('span', { class: 'k-gallery__set', lang: 'en' }, h.firstChild.textContent + ' ') : '',
+      String(mates.indexOf(it) + 1).padStart(String(m).length, '\u2007') + ' / ' + m);   // dấu cách rộng bằng chữ số: nút hai bên không xê dịch khi số thêm chữ số
     [[set.prev, -1, 'Previous'], [set.next, 1, 'Next']].forEach(function (s) {
       var t = set.items[(i + s[1] + n) % n].title;
       Kit.$('.k-gallery__to', s[0]).textContent = t; s[0].setAttribute('aria-label', s[2] + ': ' + t);
@@ -93,7 +127,9 @@ Kit.define('gallery', function (Kit) {
     Kit.modal.open(dlg);
     set.body.scrollTop = it.top || 0;
     if (!was) it.btn.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    if (location.hash !== '#' + it.id) history.replaceState(history.state, '', '#' + it.id);
+    var kept = tops.indexOf(set) >= 0;
+    if (!kept) tops.push(set);
+    enter(set, it.id, kept);
     if (first) Kit.mount(it.view).then(function () { fit(set); setTimeout(function () { if (set.cur === it) fit(set, true); }, 450); if (!it.top) set.body.scrollTop = 0; Kit.emit('gallery', { open: true, id: it.id, view: it.view }); });
     else {
       if (it.stale) { it.stale = false; Kit.emit('theme', { dark: document.documentElement.getAttribute('data-theme') === 'dark' }); }   // theme đã đổi lúc hình đang ẩn: vẽ lại khi đo được
@@ -102,7 +138,8 @@ Kit.define('gallery', function (Kit) {
     }
     last = set;
   }
-  function find() { var id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* hash hỏng */ } return byId[id]; }
+  function here() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ''; /* hash hỏng */ } }
+  function find() { return byId[here()]; }
 
   function build(root) {
     Kit.$$('[data-k-gallery]', root).forEach(function (g) {
@@ -120,21 +157,25 @@ Kit.define('gallery', function (Kit) {
     init: function () {
       build();
       Kit.on('modal', function (d) {
-        var set = null, outer = null;
-        Object.keys(sets).forEach(function (k) { var s = sets[k]; if (s.dlg && s.dlg === d.el) set = s; else if (s.dlg && s.dlg.open) outer = s; });   // lưới nằm trong một tấm khác: đóng tấm trong thì về tấm ngoài
-        if (d.open || !set) return;
-        if (byId[location.hash.slice(1)] === set.cur) history.replaceState(history.state, '', outer ? '#' + outer.cur.id : location.pathname + location.search);
-        last = outer || set;
-        set.cur.btn.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-        set.cur.btn.focus({ preventScroll: true });
+        var set = tops.filter(function (s) { return s.dlg === d.el; })[0];
+        if (d.open || !set || d.el.open) return;           // d.el.open: vừa đóng đã mở lại
+        tops.splice(tops.indexOf(set), 1);
+        last = tops[tops.length - 1] || set;              // lưới nằm trong một tấm khác: đóng tấm trong thì về tấm ngoài
+        leave(set, set.cur);
+        back(set);
         Kit.emit('gallery', { open: false, id: set.cur.id, view: set.cur.view });
       });
       Kit.on('theme', function () {
         Object.keys(byId).forEach(function (k) { var it = byId[k]; if (it.view && !it.view.getClientRects().length) it.stale = true; });
       });
+      addEventListener('popstate', landed);
       addEventListener('hashchange', function () {
-        var it = find();
-        if (it) show(it); else if (last && last.dlg.open) Kit.modal.close(last.dlg);
+        if (leaving) return;
+        var it = find(), known = history.state && history.state.kGallery != null;
+        if (it && !known) write('replaceState', at + 1, '#' + here());   // link #id trong trang: trình duyệt đã tự thêm một mục
+        at = depth();
+        tops.slice().reverse().forEach(function (s) { if (!it || (s !== it.set && tops.indexOf(it.set) >= 0)) Kit.modal.close(s.dlg); });
+        if (it && !(tops.indexOf(it.set) >= 0 && it.set.cur === it)) { if (tops.indexOf(it.set) < 0) it.set.base = tops.length ? Math.max(0, at - 1) : 0; show(it); }
       });
       // Link #id bấm khi hash đang đúng là id ấy (không có hashchange).
       document.addEventListener('click', function (e) {
@@ -144,6 +185,8 @@ Kit.define('gallery', function (Kit) {
       // Link sâu: đợi trang chạy xong JS của hình (KIT_READY) rồi mới mở.
       Kit.on('ready', function () {
         var it = find();
+        if (it && !(history.state && history.state.kGallery != null)) write('replaceState', 0, '#' + here());
+        at = depth();
         if (it) show(it);
         // Lúc rảnh: nạp sẵn module các hình cần, để lần bấm đầu mở ngay.
         (window.requestIdleCallback || setTimeout)(function () { Object.keys(byId).forEach(function (k) { if (!byId[k].view) Kit.prepare(byId[k].tpl.content); }); });

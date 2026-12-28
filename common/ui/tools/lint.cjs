@@ -11,6 +11,7 @@
        không <style>, style="…", script viết tại chỗ, on…="…"; JS của trang không có câu tiếng Việt (chữ dài từ PROSE từ, kể cả câu cắt bằng +),
        không chứa dữ liệu (một mảng, object thuần chữ có từ DATA từ tiếng Việt; cả file JS mới có từ DATA_FILE từ);
      [[Term]], data-term phải có trong glossary/common-terms.js hoặc file glossary trang ấy gắn;
+     khối data-figure: name có thật, trang gắn kit.js và kit.css của ngành ấy; khối chart: tên loại, tên trường có thật;
      link và script trong repo phải có thật, cả [chữ](url) trong JSON, không bắt đầu bằng '/', không gọi CDN; kit.js không defer; id không trùng; không sót chữ của khuôn.
    Trang mẫu trong thư mục của kit được viết chữ trong HTML. File dữ liệu gán window.COURSE, GLOSSARY, HUB được có câu.
    Trang mới (chưa có ở mốc), khi repo có data/collection.js: đúng chỗ, đúng tên, đủ file, có trong danh mục; xem mục Kiến trúc của trang mới.
@@ -21,7 +22,7 @@
    Thoát mã 1 khi có lỗi. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync, spawnSync } = require('child_process');
-const { KIT, ROOT, UI, usesKit, pages } = require('./root.cjs');
+const { KIT, ROOT, UI, usesKit, pages, figures } = require('./root.cjs');
 /* Đo trên JS đang có: mảng nhiều chữ nhất 35 từ, file một hình nhiều chữ nhất 22 từ. */
 const PROSE = 9, DATA = 80, DATA_FILE = 200, VI = /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i;
 const LEFT = /\bTODO\b|\bPAGE\b|\bFIELD\b|NN-slug|chNN|KHUÔN |Dùng khi nào, một câu|prefix-name|>Component name</;
@@ -148,6 +149,40 @@ function inline(s) {
   if (s.includes('](')) for (const m of s.matchAll(/\\[\s\S]|`[^`]*`|\$\$[\s\S]*?\$\$|\$(?=\S)[^$\n]*?\S\$(?!\d)|\]\(((?:\\\)|[^)])*)\)/g)) if (m[1] != null && s.lastIndexOf('[', m.index) >= 0) out.push(m[1].replace(/\\\)/g, ')'));
   return out;
 }
+/* ---- Hình dựng từ JSON: sai tên, thiếu bộ ngành, sai trường thì trang chỉ ra khung trống ---- */
+const FIGS = figures();
+const near = (s, all) => {                                              // tên gần nhất: ít lần sửa chữ nhất, không kể hoa thường
+  const far = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; } return p[b.length]; };
+  const best = [...all].map(n => [n.endsWith('-' + s) ? .5 : far(s.toLowerCase(), n.toLowerCase()), n]).sort((a, b) => a[0] - b[0])[0];
+  return best && best[0] <= Math.max(1, s.length / 3) && best[1].length > 2 ? best[1] : '';
+};
+/* Trường của khối chart: hai danh sách trong chart.js, cộng phần content.js đọc. */
+const chartJs = read(UI + 'js/components/chart.js'), words = re => [...((chartJs.match(re) || [])[1] || '').matchAll(/'([\w]+)'|(\w+):/g)].map(m => m[1] || m[2]);
+const CHART = { kinds: [...((chartJs.match(/\bKIND = \{([^}]*)\}/) || [])[1] || '').matchAll(/(\w+):/g)].map(m => m[1]), fields: ['type', 'chart', 'id', 'class', 'attrs', 'caption', 'src', 'columns', 'rows', 'labels', 'series', 'x', ...words(/\bFLAGS = \[([^\]]*)\]/), ...words(/\bOPTS = \[([^\]]*)\]/)] };
+function drawnFrom(page, html, js, f, data) {
+  const text = read(f), caused = changed.has(page), doc = UI + 'CONTENT-SCHEMA.md, mục ', bad = (mark, msg, fix, d) => err(f, lineWith(text, mark), msg, fix, d, caused), told = new Set();
+  (function walk(v) {
+    if (!v || typeof v !== 'object') return;
+    if (v.type === 'data-figure' && typeof v.name === 'string') {
+      const field = FIGS.get(v.name), at = JSON.stringify(v.name);
+      if (field === undefined) { const n = near(v.name, FIGS.keys()); bad(at, `hình "${v.name}" không có, trang sẽ ra khung trống`, (n ? `đổi name thành "${n}"` : 'chọn name') + `; tra ở ${UI}CATALOG.md, cột name`, doc + 'data-figure'); }
+      else if (field && !told.has(field)) {
+        told.add(field);
+        const dir = `${UI}fields/${field}/`, up = path.posix.relative(path.posix.dirname(page), dir) + '/', miss = [];
+        if (![...html.matchAll(/<link\b[^>]*?\shref="([^"]*)"/g)].some(m => beside(page, m[1]) === dir + 'kit.css')) miss.push(`<link rel="stylesheet" href="${up}kit.css">`);
+        if (!js.includes(dir + 'kit.js')) miss.push(`<script src="${up}kit.js"></script>`);
+        if (miss.length) bad(at, `hình "${v.name}" thuộc bộ ${field} mà ${page} chưa gắn bộ ấy, trang sẽ ra khung trống`, `thêm vào <head> của ${page}, dưới kit.css và kit.js: ${miss.join(' ')}`, UI + 'README.md, mục Field kits');
+      }
+      return;
+    }
+    if (v.type === 'chart') {
+      const mark = v.title && text.includes(JSON.stringify(v.title)) ? JSON.stringify(v.title) : '"chart"', name = v.title ? ` ${short(v.title)}` : '';
+      if (v.chart && !CHART.kinds.includes(v.chart)) bad(mark, `biểu đồ${name}: không có loại "${v.chart}"`, 'dùng một trong: ' + CHART.kinds.join(', '), doc + 'chart');
+      for (const k of Object.keys(v)) if (!CHART.fields.includes(k)) { const n = near(k, CHART.fields); bad(mark, `biểu đồ${name}: không có tuỳ chọn "${k}", kit bỏ qua`, n ? `đổi thành "${n}", hoặc bỏ` : 'bỏ trường này; các tuỳ chọn có thật: ' + UI + 'README.md, mục Chart from data', doc + 'chart'); }
+    }
+    Object.values(v).forEach(walk);
+  })(data);
+}
 let termCount = 0;
 function terms(page, html, js) {
   const sets = [UI + 'glossary/common-terms.js', ...js].filter(has).map(known), look = (file, text, t, mark) => {
@@ -162,6 +197,7 @@ function terms(page, html, js) {
     if (!has(f)) { gone(page, lineOf(html, m.index + 1), f, m[1], 'file nội dung'); continue; }
     let data; try { data = JSON.parse(read(f)); } catch (e) { continue; }   // đã báo ở phần cú pháp
     inJson(data, []).forEach(t => look(f, read(f), t, '[['));
+    drawnFrom(page, html, js, f, data);
     const text = read(f), link = (x, mark) => {
       if (/^([a-z][a-z0-9+.-]*:|#|$|\/\/)/i.test(x) || has(beside(page, x))) return;
       gone(f, lineWith(text, mark), beside(page, x), x);
