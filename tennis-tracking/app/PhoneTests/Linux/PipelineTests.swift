@@ -137,13 +137,14 @@ final class PipelineTests: XCTestCase {
         try fixture.goOn(strokes: [180, 190])
         try await fixture.send()
         await center.refresh(id)
-        for _ in 0..<600 {
-            let work = try await repository.work(id)
-            if center.current == nil, work.positionsDone, !work.namesStale { break }
+        let expected = SessionFixture.strokeTimes.count + 2
+        var bundle = try await repository.bundle(id)
+        // For a moment between the two runs nothing runs either, so only the strokes tell that the second one is over.
+        for _ in 0..<600 where center.current != nil || !bundle.work.positionsDone || bundle.strokes?.strokes.count != expected {
             try await Task.sleep(nanoseconds: 100_000_000)
+            bundle = try await repository.bundle(id)
         }
-        let bundle = try await repository.bundle(id)
-        XCTAssertEqual(bundle.strokes?.strokes.count, SessionFixture.strokeTimes.count + 2)
+        XCTAssertEqual(bundle.strokes?.strokes.count, expected)
         XCTAssertTrue(bundle.work.positionsDone)
         XCTAssertNil(center.current)
     }
