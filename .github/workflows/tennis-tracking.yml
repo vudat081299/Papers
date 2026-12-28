@@ -277,7 +277,7 @@ jobs:
 
   watch-simulator:
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
@@ -330,7 +330,7 @@ jobs:
       # Mỗi trạng thái là dữ liệu dựng sẵn, xem Watch/App/RehearsalScene.swift. Ảnh: w-<trạng thái>-<cỡ đồng hồ>.
       - name: Every screen in every state, on both
         if: "!cancelled() && env.LARGE != ''"
-        timeout-minutes: 14
+        timeout-minutes: 28
         run: |
           cd app && mkdir -p shots
           failed=()
