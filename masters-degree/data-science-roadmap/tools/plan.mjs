@@ -13,7 +13,7 @@
    Không cần trình duyệt và không cần thư viện: mọi thứ hàm này kiểm đều nằm
    trong dữ liệu (TREE / DAYS / WEEKS / COMPS…) chứ không cần trang được vẽ ra.
    Phần duy nhất từng cần DOM là "id trùng" — làm được bằng cách đọc thuộc tính
-   id trong phần HTML, bỏ qua <script> và <style>.
+   id trong khung HTML (bỏ qua <script> và <style>) và trong từng khối ở data/.
 
    Ai gọi file này:
      · gate.mjs   — chạy như cổng G-PLAN (chặn commit)
@@ -34,28 +34,18 @@ function codeRanges(src) {
   return out;
 }
 
-/* Mọi thuộc tính id trong phần HTML, chia thành hai giỏ:
-     doc  — id nằm ngoài mọi <template>: chúng cùng tồn tại trên trang một lúc,
-            nên trùng là lỗi thật.
-     tpl  — id nằm trong một <template>: mỗi lúc chỉ một bài được dựng ra, nên
-            hai bài dùng cùng id thì KHÔNG sao; chỉ trùng TRONG một template
-            mới là lỗi.
-   Đây là chỗ duy nhất auditPlan() cần DOM, và cũng là chỗ dễ báo sai nhất nếu
-   quét cả file — nên bỏ hẳn code ra khỏi phạm vi quét. */
+/* Mọi thuộc tính id, chia thành hai giỏ:
+     doc  — id trong khung HTML: chúng cùng tồn tại trên trang một lúc, nên trùng là lỗi thật.
+     tpl  — id trong một bài, popup hay ngăn phải: mỗi lúc chỉ một bài được dựng ra, nên hai
+            bài dùng cùng id thì KHÔNG sao; chỉ trùng TRONG một khối mới là lỗi. */
 function scanIds(P) {
   const skip = codeRanges(P.src);
   const inCode = i => skip.some(([a, b]) => i >= a && i < b);
-  const doc = [];
-  const perTpl = new Map();
-  for (const m of P.src.matchAll(/\sid="([^"]+)"/g)) {
-    if (inCode(m.index)) continue;
-    const t = P.TPL.find(t => m.index > t.at && m.index < t.closeAt);
-    if (t) {
-      if (!perTpl.has(t.key)) perTpl.set(t.key, []);
-      perTpl.get(t.key).push(m[1]);
-    } else doc.push(m[1]);
-  }
-  return { doc, perTpl };
+  const idsIn = s => [...s.matchAll(/\sid="([^"]+)"/g)];
+  return {
+    doc: idsIn(P.src).filter(m => !inCode(m.index)).map(m => m[1]),
+    perTpl: P.TPL.map(t => [t.key, idsIn(t.body).map(m => m[1])]),
+  };
 }
 
 const dups = arr => arr.filter((v, i) => arr.indexOf(v) !== i);
@@ -75,9 +65,9 @@ export function checkPlan(P) {
   for (const id of new Set(dups(TREE.map(p => p.id))))   bad.push(`TREE: id chặng trùng "${id}"`);
 
   const ids = scanIds(P);
-  for (const id of new Set(dups(ids.doc))) bad.push(`HTML: id trùng "${id}" (ngoài template — cùng tồn tại một lúc)`);
+  for (const id of new Set(dups(ids.doc))) bad.push(`HTML: id trùng "${id}" (trong khung — cùng tồn tại một lúc)`);
   for (const [key, list] of ids.perTpl) {
-    for (const id of new Set(dups(list))) bad.push(`template ${key}: id trùng "${id}"`);
+    for (const id of new Set(dups(list))) bad.push(`${key}: id trùng "${id}"`);
   }
 
   /* --- Fast track 14 ngày ------------------------------------------------ */

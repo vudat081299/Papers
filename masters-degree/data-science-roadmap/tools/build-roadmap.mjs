@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /* build-roadmap.mjs — SINH trang roadmap.html (bản học nhanh, style khác) từ NGUỒN SỰ THẬT.
  *
- * Vì sao trang này được SINH chứ không viết tay: CLAUDE.md §2 luật 3 — "không thêm file thứ
- * hai chứa nội dung bài học". roadmap.html là một VIEW phái sinh (như TOC.md): cấu trúc 84
- * bài / 11 chặng + payoff + tiêu chí đạt đọc thẳng từ data-science-roadmap.html, còn bản
+ * Vì sao trang này được SINH chứ không viết tay: CLAUDE.md §2 luật 3 — mỗi nội dung một nguồn. roadmap.html là một VIEW phái sinh (như TOC.md): cấu trúc 84
+ * bài / 11 chặng + payoff + tiêu chí đạt đọc thẳng từ data/, còn bản
  * TÓM TẮT tinh gọn của mỗi bài nằm trong tools/roadmap-summaries.json (dữ liệu, sinh bằng
  * workflow tóm tắt). Nội dung đầy đủ vẫn CHỈ ở trang chính; mỗi node trỏ ngược `#/id`.
  *
@@ -124,12 +123,10 @@ function quizJs() {
   return RAW.slice(i, j).trimEnd();
 }
 
-/* Bài nào có khối nào — đọc thẳng từ các <template data-node>. */
+/* Bài nào có khối nào — đọc từ thân bài. */
 function vizOfLesson() {
   const map = {};
-  for (const part of RAW.split('<template data-node="').slice(1)) {
-    const id = part.slice(0, part.indexOf('"'));
-    const body = part.slice(0, part.indexOf('</template>'));
+  for (const { key: id, body } of P.tplBy('node')) {
     /* Khớp data-viz ở BẤT KỲ vị trí nào trong thẻ mở, không đòi nó đứng ngay sau
        "div": mount viết kèm class vẫn phải được nhận. Bản trước đòi "div data-viz="
        nên một mount viết khác đi bị bỏ IM LẶNG — roadmap mất khối mà không báo gì. */

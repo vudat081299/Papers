@@ -14,8 +14,8 @@ node tools/gate.mjs --ci
 # đứng bị coi là gốc và mọi đường dẫn tương đối trỏ trượt.
 g() { git -C "$TOP" "$@"; }
 
-# Lúc commit: sửa HTML mà TOC.md / roadmap.html sinh lại chưa add thì bản commit mang bản cũ.
-if ! g diff --cached --quiet -- "$DIR/data-science-roadmap.html"; then
+# Lúc commit: sửa HTML hay data/ mà TOC.md / roadmap.html sinh lại chưa add thì bản commit mang bản cũ.
+if ! g diff --cached --quiet -- "$DIR/data-science-roadmap.html" "$DIR/data"; then
   for f in TOC.md roadmap.html; do
     g diff --quiet -- "$DIR/$f" || { echo "check: $DIR/$f đã sinh lại mà chưa add" >&2; exit 1; }
   done

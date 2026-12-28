@@ -8,14 +8,18 @@ Không có.
 
 ## CHƯA LÀM
 
-### Chuyển nội dung chữ từ HTML ra `data/` (DS-004)
+### Chuyển lời trong code của hình `VIZ` ra `data/` (DS-004)
 
-Còn trong `data-science-roadmap.html`: 84 bài, 28 ngăn phải, 29 popup (`<template>`), và các khối `TREE`, `PAYOFF`,
-`WEEKS`, `DAYS`, `ACCEPT`, `COMPS`, `PORTFOLIO`… trong script.
+Nhãn, câu dẫn, lời giải thích, `.ds-viz__alt` của các hình còn viết trong hàm `VIZ.*` ở `data-science-roadmap.html`.
+`build-roadmap.mjs` trích nguyên các hàm này sang `roadmap.html` (trang tự chứa), nên chuyển chữ đi thì phải sửa cả bộ trích.
+Chữ của lớp vỏ (`renderHome`, `renderPortfolio`, nhãn nút) cũng còn trong JS, có con số tính lúc chạy xen giữa.
 
 ## NỢ
 
-Không có.
+### Sáu hình có nhãn đè nhau hoặc tràn khung khi đo có CSS của kit
+
+`loop10`, `fitdag`, `confmat`, `textlevels`, `prodloop`, `causaldag`: `node tools/viz-check.mjs` in từng nhãn. Đo trên Linux, font
+Inter; máy có font hệ thống khác thì số chỗ có thể khác. Sửa bằng cách dời nhãn hoặc nới khung.
 
 ## CHỜ CHỦ TRANG
 

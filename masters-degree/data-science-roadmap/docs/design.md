@@ -226,10 +226,11 @@ Chỗ dùng hỏi "hai khối này liên quan thế nào", không hỏi "mấy p
 - Sửa nhịp xong thì đếm lại. Mục tiêu: ≤ 7 nhịp, không có nhịp 0px.
 
 ```js
-const ids = [...document.querySelectorAll('template[data-node]')].map(t => t.dataset.node);
+const ids = [...document.querySelectorAll('#tree [data-leaf]')].map(li => li.dataset.leaf);
 const hist = {};   // mọi cặp khối anh em liền nhau trong cột bài, gom theo khoảng cách thật
 for (const id of ids) {
-  location.hash = '#/' + id; render();
+  location.hash = '#/' + id;
+  while (document.querySelector('#selfAssess')?.dataset.node !== id) await new Promise(r => setTimeout(r, 30));
   const k = [...document.querySelectorAll('#main .ds-prose > *')];
   for (let i = 0; i < k.length - 1; i++) {
     const a = k[i].getBoundingClientRect(), b = k[i + 1].getBoundingClientRect();
