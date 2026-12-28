@@ -34,7 +34,7 @@ struct ClipPicture: View {
             .onTapGesture { clip.toggle() }
         }
         .clipped()
-        .overlay(alignment: .topTrailing) { if zoom.isOn { wholePicture } }
+        .overlay(alignment: .bottomTrailing) { if zoom.isOn { wholePicture } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Video")
     }

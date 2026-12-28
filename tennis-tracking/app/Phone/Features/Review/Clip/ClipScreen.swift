@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A screen about a clip. Upright: the picture, its timeline, then everything else. On its side: the picture fills the screen,
-/// with the timeline and `side` on top of it. Without a picture there is no black box, only the timeline.
+/// A screen about a clip. Upright: the picture, its timeline, then everything else. On its side: the picture with `side`
+/// next to it, so that no button lies over the lines, and the timeline over its sky. Without a picture there is no black box, only the timeline.
 @MainActor
 struct ClipScreen<Track: View, Side: View, Details: View>: View {
     let clip: ClipPlayer
@@ -52,19 +52,24 @@ struct ClipScreen<Track: View, Side: View, Details: View>: View {
     }
 
     private var lying: some View {
-        ZStack(alignment: .bottom) {
-            ClipPicture(clip: clip).ignoresSafeArea()
-            HStack(alignment: .bottom, spacing: Space.s) {
-                ClipDeck(clip: clip, frame: frame, isFlat: true) { track }
-                    .background(Palette.surface.opacity(0.8), in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
-                side
-            }
-            .padding([.horizontal, .bottom], Space.s)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        HStack(spacing: Space.s) {
+            ClipPicture(clip: clip)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .overlay(alignment: .top) {
+                    ClipDeck(clip: clip, frame: frame, isFlat: true) { track }
+                        .background(Palette.surface.opacity(0.8), in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                        .padding(Space.s)
+                }
+                .layoutPriority(1)
+            side
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.ignoresSafeArea())
+        .ignoresSafeArea(edges: .bottom)
         .environment(\.colorScheme, .dark)
         // The dark scheme only reaches a bar with a background; without it the title is black on the video.
-        .toolbarBackground(Color.black.opacity(0.5), for: .navigationBar)
+        .toolbarBackground(Color.black, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
     }

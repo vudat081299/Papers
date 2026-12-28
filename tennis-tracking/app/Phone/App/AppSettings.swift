@@ -9,7 +9,8 @@ final class AppSettings {
     var racketHand: Hand { didSet { store.set(racketHand.rawValue, forKey: "racketHand") } }
     var watchWrist: Hand { didSet { store.set(watchWrist.rawValue, forKey: "watchWrist") } }
     var introSeen: Bool { didSet { store.set(introSeen, forKey: "introSeen") } }
-    var guideCorner: String { didSet { store.set(guideCorner, forKey: "guideCorner") } }
+    /// `nil` until the player has chosen one: then it follows the racket hand.
+    var guideCorner: String? { didSet { store.set(guideCorner, forKey: "guideCorner") } }
     var wideLens: Bool { didSet { store.set(wideLens, forKey: "wideLens") } }
     /// Random, so shared sessions carry no name.
     let playerID: String
@@ -21,7 +22,7 @@ final class AppSettings {
         racketHand = store.string(forKey: "racketHand").flatMap(Hand.init(rawValue:)) ?? .right
         watchWrist = store.string(forKey: "watchWrist").flatMap(Hand.init(rawValue:)) ?? .right
         introSeen = store.bool(forKey: "introSeen")
-        guideCorner = store.string(forKey: "guideCorner") ?? (store.string(forKey: "racketHand") == Hand.left.rawValue ? "left" : "right")
+        guideCorner = store.string(forKey: "guideCorner")
         // The wide lens sees the whole baseline from 6 m; at 1x only about 7 of 11 m.
         wideLens = store.object(forKey: "wideLens") as? Bool ?? true
         if let known = store.string(forKey: "playerID") {

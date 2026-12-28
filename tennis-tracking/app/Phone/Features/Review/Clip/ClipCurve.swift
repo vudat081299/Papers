@@ -24,6 +24,8 @@ struct ClipCurve: Equatable, Sendable {
     var subject: String?
     /// Its swing speed; `nil` when the Watch was not on the racket hand.
     var peak: Double?
+    /// The fastest swing of the session, so that a slow one looks slow.
+    var ceiling = 0.0
 
     var length: Double { max(0.001, span.upperBound - span.lowerBound) }
 
@@ -31,8 +33,8 @@ struct ClipCurve: Equatable, Sendable {
     func share(of time: Double) -> Double { min(1, max(0, (time - span.lowerBound) / length)) }
     func time(at share: Double) -> Double { span.lowerBound + min(1, max(0, share)) * length }
 
-    /// 0 at rest, 1 for the fastest moment. A clip without a swing stays low instead of filling the picture with noise.
-    func height(of dps: Double) -> Double { min(1, max(0, dps / max(Self.quiet, fastest))) }
+    /// 0 at rest, 1 for the fastest swing of the session. A clip without a swing stays low instead of filling the picture with noise.
+    func height(of dps: Double) -> Double { min(1, max(0, dps / max(Self.quiet, ceiling, fastest))) }
 
     /// How high the curve is around one stroke. The stroke itself is stored a few samples beside the highest one.
     func height(of stroke: Stroke) -> Double {

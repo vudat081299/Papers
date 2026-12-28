@@ -48,7 +48,7 @@ extension Gallery {
         },
         GalleryPage("home-court-net") { data in
             let model = await data.review(data.filmed)
-            cards { StrokeCourt(map: CourtMap(atNet(model.items))); StrokeCourt(map: CourtMap(atNet(model.items))).frame(width: 128) }
+            cards { CardFrame("Có cú gần lưới") { FigurePart { StrokeCourt(map: CourtMap(atNet(model.items))) } } }
         },
         GalleryPage("home-rows") { data in
             let bundle = (await data.review(data.filmed)).bundle!

@@ -1,14 +1,13 @@
 import SwiftUI
 import TennisCore
 
-/// First run: what the app does, how to set up, whose consent is needed, which hand wears the Watch.
+/// First run: what the app does, which hand holds the racket, how to set up, whose consent every session needs.
 @MainActor
 struct IntroView: View {
-    enum Page: Int, CaseIterable { case idea, setup, consent, hands }
+    enum Page: Int, CaseIterable { case idea, hands, setup, consent }
 
     @Bindable var settings: AppSettings
     @State private var page: Page
-    @State private var agreed = false
 
     init(settings: AppSettings, page: Page = .idea) {
         self.settings = settings
@@ -19,9 +18,9 @@ struct IntroView: View {
         VStack(spacing: 0) {
             TabView(selection: $page) {
                 idea.tag(Page.idea)
+                hands.tag(Page.hands)
                 setup.tag(Page.setup)
                 consent.tag(Page.consent)
-                hands.tag(Page.hands)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             next.padding(Space.l)
@@ -40,30 +39,6 @@ struct IntroView: View {
         }
     }
 
-    private var setup: some View {
-        IntroPage("Đặt máy và vỗ tay") { CameraPlaceScene() } content: {
-            IntroLine("ruler", "Sau góc phía thuận tay, cao quá đầu")
-            IntroLine("viewfinder", "Chạm các giao điểm vạch để app đo sân")
-            IntroLine("hands.clap", "Đầu và cuối buổi, vỗ ba cái để khớp giờ")
-            ClapRhythm()
-                .padding(Space.m)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
-        }
-    }
-
-    private var consent: some View {
-        IntroPage("Hỏi trước khi quay người khác") { SymbolScene(symbol: "person.2.fill") } content: {
-            IntroLine("person.2", "Nói trước với người cùng sân, sân bên")
-            IntroLine("lock.iphone", "Mọi thứ chỉ nằm trên iPhone và Watch")
-            MoreText(PrivacyText.paragraphs, title: PrivacyText.title)
-            Toggle("Tôi sẽ hỏi và chỉ quay khi mọi người đồng ý", isOn: $agreed)
-                .font(.body.weight(.semibold))
-                .padding(Space.l)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
-        }
-    }
-
     private var hands: some View {
         IntroPage("Bạn cầm vợt tay nào?") { SymbolScene(symbol: "applewatch") } content: {
             Card { HandPickers(racket: $settings.racketHand, watch: $settings.watchWrist) }
@@ -72,35 +47,38 @@ struct IntroView: View {
         }
     }
 
+    private var setup: some View {
+        IntroPage("Đặt máy và vỗ tay") { CameraPlaceScene(hand: settings.racketHand) } content: {
+            IntroLine("ruler", "Sau \(CourtGuide.Corner.forehand(of: settings.racketHand).title.lowercased()), phía thuận tay, cao quá đầu")
+            IntroLine("viewfinder", "Chạm các giao điểm vạch để app đo sân")
+            IntroLine("hands.clap", "Đầu và cuối buổi, vỗ ba cái để khớp giờ")
+            ClapRhythm()
+                .padding(Space.m)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardSurface()
+        }
+    }
+
+    private var consent: some View {
+        IntroPage("Hỏi trước khi quay người khác") { SymbolScene(symbol: "person.2.fill") } content: {
+            IntroLine("person.2", "Nói trước với người cùng sân, sân bên")
+            IntroLine("checkmark.circle", "Trước mỗi buổi, app hỏi lại bạn điều này")
+            IntroLine("lock.iphone", "Mọi thứ chỉ nằm trên iPhone và Watch")
+            MoreText(PrivacyText.paragraphs, title: PrivacyText.title)
+        }
+    }
+
     // MARK: Going on
 
-    /// Pages can be swiped, so the last one can be reached without the consent of the third.
     private var next: some View {
         VStack(spacing: Space.m) {
             PageDots(page: page.rawValue, count: Page.allCases.count)
-            if page == .consent, !agreed { hint("Bật mục trên để tiếp") }
-            if page == .hands, !agreed { hint("Còn một điều cần bạn đồng ý ở trang trước") }
-            Button(nextTitle, action: goOn)
-                .buttonStyle(.primary)
-                .disabled(page == .consent && !agreed)
+            Button(page == .consent ? "Bắt đầu dùng" : "Tiếp", action: goOn).buttonStyle(.primary)
         }
-    }
-
-    private var nextTitle: String {
-        guard page == .hands else { return "Tiếp" }
-        return agreed ? "Bắt đầu dùng" : "Về trang trước"
-    }
-
-    private func hint(_ text: String) -> some View {
-        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.warning).multilineTextAlignment(.center)
     }
 
     private func goOn() {
-        switch page {
-        case .hands where agreed: settings.introSeen = true
-        case .hands: withAnimation { page = .consent }
-        default: withAnimation { page = Page(rawValue: page.rawValue + 1) ?? .hands }
-        }
+        if let next = Page(rawValue: page.rawValue + 1) { withAnimation { page = next } } else { settings.introSeen = true }
     }
 }
 

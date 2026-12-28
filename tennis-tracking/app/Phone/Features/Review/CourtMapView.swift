@@ -63,7 +63,6 @@ struct CourtMapView: View {
             .overlay { touch(map) }
             // Beside the court there is room to scroll; a taller one would fill the screen.
             .frame(maxHeight: 340)
-            .padding(.vertical, Space.s)
     }
 
     /// Marks are smaller than a fingertip: a tap goes to the nearest one, VoiceOver to each.
@@ -88,9 +87,10 @@ struct CourtMapView: View {
     private func caption(_ map: CourtMap) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(map.zones).font(.subheadline.weight(.semibold))
+            if !map.isDensity { KindKey(counts: Dictionary(grouping: map.strokes, by: \.kind).mapValues(\.count)) }
             SideBySide {
                 if map.isDensity { DensityLegend(largest: map.largest) } else {
-                    Text("\(map.strokes.count) cú · mỗi hình một cú").font(.footnote).foregroundStyle(Palette.faint)
+                    Text("Mỗi hình một cú").font(.footnote).foregroundStyle(Palette.faint)
                 }
             } trailing: {
                 MoreText(Self.reading, title: "Cách đọc")

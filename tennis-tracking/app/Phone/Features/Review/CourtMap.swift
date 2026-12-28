@@ -14,7 +14,7 @@ struct CourtMap: Equatable, Sendable {
         func hash(into hasher: inout Hasher) { hasher.combine(id) }
     }
 
-    /// How much of the court the drawing needs. A session played from the baseline gets a closer look than one with strokes at the net.
+    /// How much of the court the drawing needs. A session played from the baseline gets a close look at the ground around it, one with strokes at the net the whole half.
     struct Window: Equatable, Sendable {
         /// Metres shown behind the baseline, in front of it, and beside each doubles line.
         let behind: Double
@@ -29,10 +29,10 @@ struct CourtMap: Equatable, Sendable {
             let nearest: Double = places.map(\.x).max() ?? 0
             let isInside = places.allSatisfy { (0...Court.width).contains($0.y) }
             showsNet = places.isEmpty || nearest >= Self.serviceLine
-            behind = deepest < -5 ? 6 : 5
-            ahead = showsNet ? Court.length / 2 + 1 : Self.serviceLine + 1.5
-            // The half court is tall already: without its sides it would fill the whole screen.
-            beside = isInside && !showsNet ? 0.5 : 2
+            behind = min(6, max(3, 1 - deepest))
+            // Up to the service line at most: a line cut off at the edge would say nothing.
+            ahead = showsNet ? Court.length / 2 + 1 : min(Self.serviceLine - 0.1, max(2.5, nearest + 1))
+            beside = isInside ? 0.7 : 2
         }
 
         /// A player outside the drawing is pinned to its edge, never dropped.

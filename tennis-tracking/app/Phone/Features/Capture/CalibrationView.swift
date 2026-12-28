@@ -42,7 +42,7 @@ struct CalibrationView: View {
     }
 
     private var court: some View {
-        MiniCourt(done: Set(model.points.map(\.name)), target: model.target, visible: model.visible) { model.target = $0 }
+        MiniCourt(done: Set(model.points.map(\.name)), target: model.target, worst: model.worst, visible: model.visible) { model.target = $0 }
             .frame(maxWidth: .infinity)
     }
 
@@ -116,7 +116,7 @@ struct CalibrationView: View {
             } else {
                 Text("\(model.points.count)/\(TennisConfig.calibrationMinPoints) điểm").font(.headline.monospacedDigit()).contentTransition(.numericText())
             }
-            Text(model.advice).font(.footnote).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Text(model.advice + (model.visible.isEmpty ? "" : " Vùng sáng trên sân là chỗ máy thấy.")).font(.footnote).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

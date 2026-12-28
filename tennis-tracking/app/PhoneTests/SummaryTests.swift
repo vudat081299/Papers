@@ -47,8 +47,8 @@ final class SummaryTests: XCTestCase {
     func testTheCourtIsDrawnCloserWhenNobodyWentToTheNet() {
         let back = CourtMap.Window([Point2(x: -1, y: 3), Point2(x: 5.4, y: 8)])
         XCTAssertFalse(back.showsNet)
-        XCTAssertGreaterThan(back.ahead, 5.485)
-        XCTAssertLessThan(back.ahead, Court.length / 2)
+        XCTAssertLessThan(back.ahead, 5.485, "the service line is not cut off at the edge")
+        XCTAssertEqual(CourtMap.Window([Point2(x: -1, y: 3)]).ahead, 2.5)
         XCTAssertTrue(CourtMap.Window([Point2(x: -1, y: 3), Point2(x: 5.5, y: 8)]).showsNet)
         XCTAssertTrue(CourtMap.Window([]).showsNet)
         let wide = CourtMap.Window([Point2(x: -1, y: 12)])

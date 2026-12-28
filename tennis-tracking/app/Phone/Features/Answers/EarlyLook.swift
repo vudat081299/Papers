@@ -7,6 +7,8 @@ struct EarlyLook: Equatable, Sendable {
         let strokes: Int
         /// Metres behind the baseline, the middle one of all.
         let depth: Double
+        /// Where the middle half of them were hit.
+        let half: ClosedRange<Double>
     }
 
     struct Places: Equatable, Sendable {
@@ -55,10 +57,8 @@ struct EarlyLook: Equatable, Sendable {
     private static func isMissedForehand(_ row: ShotRow) -> Bool { row.kind == .forehand && row.outcome?.isMiss == true }
 
     private static func place(_ rows: [ShotRow]) -> Place? {
-        let depths = rows.compactMap(\.depthM).sorted()
+        let depths = rows.compactMap(\.depthM)
         guard depths.count >= minForPlace else { return nil }
-        let half = depths.count / 2
-        let middle = depths.count.isMultiple(of: 2) ? (depths[half - 1] + depths[half]) / 2 : depths[half]
-        return Place(strokes: depths.count, depth: middle)
+        return Place(strokes: depths.count, depth: Stats.median(depths), half: Stats.quantile(depths, 0.25)...Stats.quantile(depths, 0.75))
     }
 }

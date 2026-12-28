@@ -31,6 +31,7 @@ struct LatestSessionCard: View {
                 CardPart(spacing: Space.s) {
                     if let drill = card.info.drill { Text(drill).font(.subheadline).foregroundStyle(Palette.faint) }
                     SplitBar.kinds(tally)
+                    KindKey(counts: tally)
                 }
             }
         }
@@ -40,7 +41,7 @@ struct LatestSessionCard: View {
         if let review {
             let map = CourtMap(review.items)
             if !map.spots.isEmpty {
-                FigurePart { StrokeCourt(map: map).frame(height: 190).padding(.vertical, Space.s) }.accessibilityHidden(true)
+                FigurePart { StrokeCourt(map: map).frame(maxHeight: 200) }.accessibilityHidden(true)
             }
         }
     }

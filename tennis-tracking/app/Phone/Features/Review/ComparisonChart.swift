@@ -2,7 +2,8 @@ import Accessibility
 import Charts
 import SwiftUI
 
-/// The sessions of one drill in time order, this one standing out.
+/// The sessions of one drill in time order, this one standing out against the range that is usual for the player.
+/// No line joins the sessions: from one to the next the number mostly moves by chance.
 @MainActor
 struct ComparisonChart: View {
     let comparison: SessionComparison
@@ -14,7 +15,7 @@ struct ComparisonChart: View {
     private var all: [SessionComparison.Entry] { earlier + (comparison.current.map { [$0] } ?? []) }
 
     private var scale: ChartScale {
-        let values = all.map(\.value) + (comparison.middle.map { [$0] } ?? [])
+        let values = all.map(\.value) + (comparison.usual.map { [$0.lowerBound, $0.upperBound] } ?? comparison.middle.map { [$0] } ?? [])
         return comparison.metric == .inRate ? ChartScale(values.map(shown), limits: 0...100) : ChartScale(values)
     }
 
@@ -49,19 +50,19 @@ struct ComparisonChart: View {
     }
 
     @ChartContentBuilder private var usual: some ChartContent {
-        if let middle = comparison.middle {
+        if let usual = comparison.usual {
+            RectangleMark(yStart: .value("Thấp", shown(usual.lowerBound)), yEnd: .value("Cao", shown(usual.upperBound)))
+                .foregroundStyle(Palette.jadePale)
+                .annotation(position: .overlay, alignment: .topLeading) { name("thường gặp") }
+        } else if let middle = comparison.middle {
             RuleMark(y: .value("Mức giữa", shown(middle)))
                 .foregroundStyle(Palette.faint.opacity(0.6))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                .annotation(position: .top, alignment: .leading) { name("giữa các buổi trước") }
         }
     }
 
     @ChartContentBuilder private var history: some ChartContent {
-        ForEach(all) { entry in
-            LineMark(x: .value("Buổi", entry.date), y: .value("Số", shown(entry.value)))
-                .foregroundStyle(Palette.jadeSoft)
-                .lineStyle(StrokeStyle(lineWidth: 1.5))
-        }
         ForEach(earlier) { entry in
             PointMark(x: .value("Buổi", entry.date), y: .value("Số", shown(entry.value)))
                 .foregroundStyle(Palette.jadeMid)
@@ -74,7 +75,7 @@ struct ComparisonChart: View {
             PointMark(x: .value("Buổi", current.date), y: .value("Số", shown(current.value)))
                 .foregroundStyle(Palette.accent)
                 .symbolSize(120)
-                .annotation(position: comesFromAbove ? .bottom : .top) {
+                .annotation(position: .top) {
                     Text(comparison.metric.text(current.value))
                         .font(.caption.bold().monospacedDigit())
                         .foregroundStyle(Palette.accent)
@@ -90,10 +91,8 @@ struct ComparisonChart: View {
         }
     }
 
-    /// The number stands on the side of the point that the line does not touch.
-    private var comesFromAbove: Bool {
-        guard let last = earlier.last, let current = comparison.current else { return false }
-        return last.value > current.value
+    private func name(_ text: String) -> some View {
+        Text(text).font(.caption2).foregroundStyle(Palette.faint).padding(.horizontal, Space.xs).padding(.vertical, 2)
     }
 
     private func shown(_ value: Double) -> Double { comparison.metric == .inRate ? value * 100 : value }

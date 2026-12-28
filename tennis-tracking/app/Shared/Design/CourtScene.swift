@@ -18,7 +18,7 @@ struct CourtScene: View {
                 var path = Path()
                 path.move(to: place(a.side, a.depth, size))
                 path.addLine(to: place(b.side, b.depth, size))
-                context.stroke(path, with: .color(Palette.figure), lineWidth: line)
+                context.stroke(path, with: .color(.white.opacity(0.95)), lineWidth: line)
             }
             let (left, right) = (place(-1.12, 1, size), place(1.12, 1, size))
             context.fill(Path(roundedRect: CGRect(x: left.x, y: left.y - line * 1.4, width: right.x - left.x, height: line * 2), cornerRadius: line), with: .color(Palette.jade))

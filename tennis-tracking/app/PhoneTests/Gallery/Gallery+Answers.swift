@@ -70,7 +70,7 @@ private enum Samples {
     static let day = Date(timeIntervalSince1970: 1_768_200_000)
     static let next = SessionStrokes(id: "s", date: day, count: 21)
     static let early = EarlyLook(tally: [.in: 41, .net: 17, .out: 12, .unsure: 3],
-                                 places: .init(landed: .init(strokes: 38, depth: 0.7), missed: .init(strokes: 26, depth: 1.9)),
+                                 places: .init(landed: .init(strokes: 38, depth: 0.7, half: 0.2...1.3), missed: .init(strokes: 26, depth: 1.9, half: 1.1...2.6)),
                                  misses: SessionStrokes(id: "s", date: day, count: 9))
     static let firstLook = EarlyLook(tally: [.in: 8, .net: 4, .out: 2, .unsure: 1], misses: SessionStrokes(id: "s", date: day, count: 6))
     static let open = [OpenQuestionsCard.Question(text: "Cuối buổi tôi có hỏng nhiều hơn không?", need: "Cần 4 buổi cùng một bài đã ghi kết quả. Bài “chéo sân” có 1.")]

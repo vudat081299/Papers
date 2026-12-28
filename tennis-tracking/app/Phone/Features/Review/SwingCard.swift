@@ -12,7 +12,7 @@ struct SwingCard: View {
             if scale.rows.isEmpty {
                 Text(needed(scale)).font(.subheadline).foregroundStyle(Palette.faint)
             } else {
-                VStack(spacing: Space.s) {
+                VStack(spacing: Space.m) {
                     ForEach(scale.rows) { row in link(row, scale) }
                     ends(scale)
                 }
@@ -76,6 +76,8 @@ private struct SwingRow: View {
                 Text(Format.swing(row.spread.median)).font(.headline.monospacedDigit())
             }
             bar
+            Text("Một nửa số cú: \(Format.number(row.spread.q1)) đến \(Format.number(row.spread.q3))")
+                .font(.caption.monospacedDigit()).foregroundStyle(Palette.faint)
         }
         .frame(minHeight: Touch.small)
         .contentShape(Rectangle())

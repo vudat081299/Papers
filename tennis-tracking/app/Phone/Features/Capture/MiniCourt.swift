@@ -6,6 +6,8 @@ import TennisCore
 struct MiniCourt: View {
     let done: Set<String>
     let target: String
+    /// Fits the others worst: it needs another tap.
+    var worst: String?
     /// Squares the camera can see, when known.
     var visible: [Point2] = []
     let onPick: (String) -> Void
@@ -26,7 +28,7 @@ struct MiniCourt: View {
         .accessibilityRepresentation {
             Picker("Điểm đang chạm", selection: Binding(get: { target }, set: { onPick($0) })) {
                 ForEach(CalibrationModel.order, id: \.self) { name in
-                    Text(CourtNames.title(name) + (done.contains(name) ? ", đã chạm" : "")).tag(name)
+                    Text(CourtNames.title(name) + (name == worst ? ", lệch nhiều nhất" : done.contains(name) ? ", đã chạm" : "")).tag(name)
                 }
             }
         }
@@ -44,7 +46,7 @@ struct MiniCourt: View {
         let side = frame.metre(in: size)
         for cell in visible {
             let corner = frame.place(Point2(x: cell.x + 0.5, y: cell.y - 0.5), in: size)
-            context.fill(Path(CGRect(x: corner.x, y: corner.y, width: side, height: side)), with: .color(Palette.ball.opacity(0.2)))
+            context.fill(Path(CGRect(x: corner.x, y: corner.y, width: side, height: side)), with: .color(.white.opacity(0.14)))
         }
     }
 
@@ -71,6 +73,11 @@ struct MiniCourt: View {
         for point in Court.points where point.name != target {
             let centre = frame.place(point.position, in: size)
             let isDone = done.contains(point.name)
+            if point.name == worst {
+                circle(&context, centre, radius * 1.4, Palette.danger)
+                context.draw(Text("!").font(.system(size: radius * 2.2, weight: .heavy)).foregroundStyle(Palette.onAccent), at: centre)
+                continue
+            }
             circle(&context, centre, isDone ? radius : radius * 0.7, isDone ? Palette.good : .white.opacity(0.5))
             if isDone { tick(&context, centre, radius) }
         }

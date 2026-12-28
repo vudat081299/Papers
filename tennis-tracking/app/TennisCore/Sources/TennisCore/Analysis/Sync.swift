@@ -244,13 +244,13 @@ public enum ClockSync {
     }
 }
 
-enum Stats {
+public enum Stats {
     static func mean(_ values: [Double]) -> Double { values.isEmpty ? .nan : values.reduce(0, +) / Double(values.count) }
 
-    static func median(_ values: [Double]) -> Double { quantile(values, 0.5) }
+    public static func median(_ values: [Double]) -> Double { quantile(values, 0.5) }
 
     /// Linear interpolation between order statistics, the default of `numpy.quantile`.
-    static func quantile(_ values: [Double], _ q: Double) -> Double {
+    public static func quantile(_ values: [Double], _ q: Double) -> Double {
         guard !values.isEmpty else { return .nan }
         let sorted = values.sorted()
         let position = q * Double(sorted.count - 1)

@@ -141,6 +141,12 @@ extension View {
     /// The background of every indoor screen.
     func screenBackground() -> some View { background(Palette.background.ignoresSafeArea()) }
 
+    /// Our surface with its edge, for what is no card with a title.
+    func cardSurface(radius: CGFloat = Radius.button, edge: Color = Palette.line, width: CGFloat = 1) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return background(Palette.surface, in: shape).overlay { shape.strokeBorder(edge, lineWidth: width) }
+    }
+
     /// A row of a form: our surface, and no more height than its 44-point content needs.
     func formRow() -> some View {
         listRowBackground(Palette.surface)

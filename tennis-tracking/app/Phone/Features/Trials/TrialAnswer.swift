@@ -44,7 +44,7 @@ struct TrialAnswer: Answer, Equatable {
             : "Cách mới \(direction) \(points) điểm phần trăm, nhưng chênh chừng ấy có thể chỉ do may."
         rates = shares.map { shares in
             [AnswerRate(title: "Cách mới", strokes: report.newStrokes, share: shares.new, measure: .landed),
-             AnswerRate(title: "Cách cũ", strokes: report.oldStrokes, share: shares.old, measure: .landed)]
+             AnswerRate(title: "Cách cũ", strokes: report.oldStrokes, share: shares.old, measure: .landed, isReference: true)]
         } ?? []
         cautions = (report.verdict == .worse ? [Self.onlyNow(change)] : []) + [Self.countsOnlyIn]
         detail = Self.paragraphs([

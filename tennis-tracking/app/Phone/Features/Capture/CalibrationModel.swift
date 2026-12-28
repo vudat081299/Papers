@@ -33,6 +33,12 @@ final class CalibrationModel {
         return LinesFit(points: points.count, error: solution.rmsM)
     }
 
+    /// The point to tap again, while the fit is not good.
+    var worst: String? {
+        guard let fit, fit.readiness != .good else { return nil }
+        return solution?.worst?.name
+    }
+
     /// Squares the camera sees, once the lines are known well enough.
     var visible: [Point2] {
         guard isReady, let solution else { return [] }

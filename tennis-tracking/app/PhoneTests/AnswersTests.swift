@@ -80,7 +80,7 @@ final class AnswersTests: XCTestCase {
         func missed(_ count: Int) -> [ShotRow] { (0..<count).map { row(100 + $0, .out, depth: Double($0)) } + [row(999, .net, depth: nil)] }
         XCTAssertNil(EarlyLook([session(1, landed + missed(EarlyLook.minForPlace - 1))])?.places)
         let look = try XCTUnwrap(EarlyLook([session(1, landed + missed(EarlyLook.minForPlace))]))
-        XCTAssertEqual(look.places, EarlyLook.Places(landed: .init(strokes: 20, depth: 1), missed: .init(strokes: 10, depth: 4.5)))
+        XCTAssertEqual(look.places, EarlyLook.Places(landed: .init(strokes: 20, depth: 1, half: 0...2), missed: .init(strokes: 10, depth: 4.5, half: 2.25...6.75)))
         XCTAssertEqual(try XCTUnwrap(look.shareIn), 20.0 / 31, accuracy: 1e-9)
     }
 

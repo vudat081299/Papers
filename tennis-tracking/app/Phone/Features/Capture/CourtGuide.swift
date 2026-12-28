@@ -36,14 +36,21 @@ enum CourtGuide {
     /// How tall a small adult in the middle of the near baseline looks from the recommended place. Smaller means standing further away.
     static func leastShare(_ lens: CameraLens) -> Double { camera(lens).share(of: 1.5, at: Point2(x: 0, y: Court.width / 2)) }
 
-    /// Line ends in 0…1 image units.
+    private static let outline: [(Point2, Point2)] = {
+        let (length, width) = (Court.length, Court.width)
+        return [(Point2(x: 0, y: 0), Point2(x: 0, y: width)), (Point2(x: 0, y: 0), Point2(x: length, y: 0)),
+                (Point2(x: 0, y: width), Point2(x: length, y: width)), (Point2(x: length, y: 0), Point2(x: length, y: width)),
+                (Point2(x: length / 2, y: 0), Point2(x: length / 2, y: width))]
+    }()
+
+    /// Line ends in 0…1 image units. Only what a player lines up: beyond the net the lines lie too close together to tell apart.
     static func lines(corner: Corner, lens: CameraLens) -> [(Point2, Point2)] {
         let camera = camera(lens)
         func place(_ point: Point2) -> Point2? {
             guard corner == .right else { return camera.image(of: point) }
             return camera.image(of: Point2(x: point.x, y: Court.width - point.y)).map { Point2(x: 1 - $0.x, y: $0.y) }
         }
-        return Court.lines.compactMap { line in
+        return outline.compactMap { line in
             guard let from = place(line.0), let to = place(line.1) else { return nil }
             return (from, to)
         }

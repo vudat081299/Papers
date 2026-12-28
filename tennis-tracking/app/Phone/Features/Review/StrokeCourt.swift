@@ -54,7 +54,7 @@ struct StrokeCourt: View {
         let metre = frame.metre(in: size)
         guard metre > 15 else { return }
         let name = Text(map.window.showsNet ? "Lưới" : "↑ Lưới").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.faint)
-        context.draw(name, at: map.window.showsNet ? CGPoint(x: size.width / 2, y: metre * 0.45) : CGPoint(x: size.width / 4, y: metre))
+        context.draw(name, at: map.window.showsNet ? CGPoint(x: size.width / 2, y: metre * 0.45) : CGPoint(x: size.width / 2, y: metre * 0.6))
     }
 }
 

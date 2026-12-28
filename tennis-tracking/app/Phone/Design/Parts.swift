@@ -35,6 +35,24 @@ struct CountCell<Mark: View>: View {
     }
 }
 
+/// What the marks and colours of the kinds mean, right where they are seen, with how many there are of each.
+@MainActor
+struct KindKey: View {
+    let counts: [StrokeKind: Int]
+
+    var body: some View {
+        ChipFlow(spacing: Space.m) {
+            ForEach((StrokeKind.playable + [.unknown]).filter { (counts[$0] ?? 0) > 0 }, id: \.self) { kind in
+                HStack(spacing: 5) {
+                    KindMark(kind, side: 9)
+                    Text("\(kind.shortTitle) \(counts[kind] ?? 0)").font(.caption.monospacedDigit()).foregroundStyle(Palette.faint)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
 /// A number worth reading from across the room, with its unit.
 @MainActor
 struct BigNumber: View {
@@ -145,6 +163,7 @@ struct EmptyState<Actions: View>: View {
     let title: String
     let text: String
     @ViewBuilder let actions: Actions
+    @Environment(\.verticalSizeClass) private var height
 
     init(_ title: String, text: String, @ViewBuilder actions: () -> Actions) {
         self.title = title
@@ -153,18 +172,22 @@ struct EmptyState<Actions: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: Space.l) {
+        // A phone on its side has no height for the picture above the words.
+        let layout = height == .compact ? AnyLayout(HStackLayout(spacing: Space.xl)) : AnyLayout(VStackLayout(spacing: Space.l))
+        layout {
             CourtScene().frame(maxWidth: 240).frame(height: 160)
-            VStack(spacing: Space.s) {
-                Text(title).font(.title2.bold())
-                Text(text).font(.subheadline).foregroundStyle(Palette.faint)
+            VStack(spacing: Space.l) {
+                VStack(spacing: Space.s) {
+                    Text(title).font(.title2.bold())
+                    Text(text).font(.subheadline).foregroundStyle(Palette.faint)
+                }
+                .multilineTextAlignment(.center)
+                actions
             }
-            .multilineTextAlignment(.center)
-            actions
         }
         .foregroundStyle(Palette.ink)
-        .padding(Space.xl)
-        .frame(maxWidth: 420)
+        .padding(height == .compact ? Space.l : Space.xl)
+        .frame(maxWidth: height == .compact ? 640 : 420)
         .frame(maxWidth: .infinity)
     }
 }

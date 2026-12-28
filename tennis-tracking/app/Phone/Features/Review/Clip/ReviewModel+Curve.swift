@@ -36,6 +36,6 @@ extension ReviewModel {
         let known = items + (item?.kind == StrokeKind.none ? [item].compactMap { $0 } : [])
         let strokes = known.map { ClipCurve.Stroke(id: $0.id, time: toAxis($0.tWatch), kind: $0.kind) }.filter { span.contains($0.time) }
         return ClipCurve(span: span, points: samples.map { CurvePoint(time: toAxis($0.t), dps: $0.gyroDPS) }, strokes: strokes,
-                         subject: item?.id, peak: item?.peakDPS)
+                         subject: item?.id, peak: item?.peakDPS, ceiling: items.compactMap(\.peakDPS).max() ?? 0)
     }
 }

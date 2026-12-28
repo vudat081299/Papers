@@ -28,7 +28,7 @@ struct AnswerCard: View {
     @ViewBuilder private var result: some View {
         Verdict(answer.headline, symbol: answer.symbol, tint: tint)
         ForEach(answer.rates) { rate in
-            RateBar(title: rate.title, detail: "\(rate.strokes)\u{00A0}cú", share: rate.share, color: rate.measure == .missed ? Palette.coral : Palette.jadeMid)
+            RateBar(title: rate.title, detail: "\(rate.strokes)\u{00A0}cú", share: rate.share, color: Self.color(rate))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(rate.spoken)
         }
@@ -48,6 +48,11 @@ struct AnswerCard: View {
                 Button(action.short, action: action.run).buttonStyle(.text).tightTouch().accessibilityLabel(action.title)
             }
         }
+    }
+
+    private static func color(_ rate: AnswerRate) -> Color {
+        if rate.isReference { return Palette.courtLine }
+        return rate.measure == .missed ? Palette.coral : Palette.jadeMid
     }
 
     private var tint: Color {

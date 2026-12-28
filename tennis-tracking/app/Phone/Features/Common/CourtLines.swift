@@ -16,8 +16,8 @@ struct CourtLines: View {
                 path.addLine(to: CGPoint(x: b.x * size.width, y: b.y * size.height))
             }
             let dash: [CGFloat] = isGuide ? [8, 6] : []
-            context.stroke(path, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: dash))
-            context.stroke(path, with: .color(isGuide ? .white : Palette.ball), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: dash))
+            context.stroke(path, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: isGuide ? 3.5 : 5, lineCap: .round, dash: dash))
+            context.stroke(path, with: .color(isGuide ? .white : Palette.ball), style: StrokeStyle(lineWidth: isGuide ? 2 : 2.5, lineCap: .round, dash: dash))
         }
         .clipped()
         .allowsHitTesting(false)

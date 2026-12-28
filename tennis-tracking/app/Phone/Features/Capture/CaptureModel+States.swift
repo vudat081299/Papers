@@ -52,7 +52,7 @@ extension CaptureModel {
                              isWatchRecording: app.link.isRecording, analysis: app.analysis.states[id])
     }
 
-    private var corner: CourtGuide.Corner { CourtGuide.Corner(rawValue: app.settings.guideCorner) ?? .left }
+    private var corner: CourtGuide.Corner { app.settings.guideCorner.flatMap(CourtGuide.Corner.init) ?? .forehand(of: app.settings.racketHand) }
     private var openTrials: [Trial] { app.trials.filter { $0.nextIndex != nil } }
 
     /// The taps that need nothing but the model.

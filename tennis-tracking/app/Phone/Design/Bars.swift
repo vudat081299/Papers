@@ -77,7 +77,7 @@ struct SplitBar: View {
                 ForEach(shown) { part in
                     let width = max(3, room * CGFloat(part.count) / total)
                     SwatchBox(part.swatch, radius: min(Radius.bar, height / 2))
-                        .overlay { if showsCounts, width > 26 { count(part.count) } }
+                        .overlay { if showsCounts, width > 26 { count(part) } }
                         .frame(width: width)
                 }
             }
@@ -86,8 +86,11 @@ struct SplitBar: View {
         .accessibilityHidden(true)
     }
 
-    private func count(_ value: Int) -> some View {
-        Text("\(value)").font(.system(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+    private func count(_ part: Part) -> some View {
+        Text("\(part.count)").font(.system(size: 12, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+            .padding(.horizontal, Space.xs)
+            // Stripes run through the number otherwise.
+            .background(part.swatch.pattern == .stripes ? Palette.surface.opacity(0.85) : .clear, in: Capsule())
     }
 
     static func kinds(_ tally: [StrokeKind: Int], height: CGFloat = 14) -> SplitBar {
@@ -105,12 +108,13 @@ struct SplitBar: View {
 struct ShareBar: View {
     let share: Double
     var color: Color = Palette.jadeMid
+    var height: CGFloat = 10
 
     var body: some View {
         GeometryReader { proxy in
-            Capsule().fill(color).frame(width: max(10, proxy.size.width * min(1, max(0, share)))).opacity(share > 0 ? 1 : 0)
+            Capsule().fill(color).frame(width: max(height, proxy.size.width * min(1, max(0, share)))).opacity(share > 0 ? 1 : 0)
         }
-        .frame(height: 10)
+        .frame(height: height)
         .background(Palette.sunken, in: Capsule())
         .accessibilityHidden(true)
     }
@@ -138,7 +142,7 @@ struct RateBar: View {
     }
 }
 
-/// How far a count is on its way to a goal.
+/// How far a count is on its way to a goal. Thin and grey: it must not look like one more rate.
 @MainActor
 struct GoalBar: View {
     let title: String
@@ -153,7 +157,7 @@ struct GoalBar: View {
                 Text("\(done)/\(goal)").monospacedDigit().fixedSize()
             }
             .font(.footnote).foregroundStyle(Palette.faint)
-            ShareBar(share: Double(done) / Double(max(1, goal)))
+            ShareBar(share: Double(done) / Double(max(1, goal)), color: Palette.faint, height: 4)
         }
         .accessibilityElement(children: .combine)
     }

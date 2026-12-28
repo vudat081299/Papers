@@ -1,11 +1,13 @@
 import SwiftUI
 import TennisCore
 
-/// The court from above with the phone in its recommended place: behind a corner, 6 m from the baseline, turned to the middle.
+/// The court from above with the phone in its recommended place: behind the corner on the forehand side, 6 m from the baseline, turned to the middle.
 @MainActor
 struct CameraPlaceScene: View {
-    private let phone = Point2(x: -6, y: Court.width)
-    private let corner = Point2(x: 0, y: Court.width)
+    let hand: Hand
+    private var isRight: Bool { hand == .right }
+    private var phone: Point2 { Point2(x: -6, y: corner.y) }
+    private var corner: Point2 { Point2(x: 0, y: isRight ? Court.width : 0) }
     private let halfView = 52.0
     private let player = Point2(x: -0.9, y: 4.6)
 
@@ -21,7 +23,7 @@ struct CameraPlaceScene: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("Mặt sân nhìn từ trên. iPhone đứng sau góc sân, cách vạch cuối 6 mét, hướng vào giữa sân.")
+        .accessibilityLabel("Mặt sân nhìn từ trên. iPhone đứng sau \(isRight ? "góc phải" : "góc trái"), cách vạch cuối 6 mét, hướng vào giữa sân.")
     }
 
     /// Always the same depth of court; a wider picture shows more ground on both sides.
@@ -57,7 +59,7 @@ struct CameraPlaceScene: View {
         line.addLine(to: to)
         context.stroke(line, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
         let label = Text("6 m").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.accent)
-        context.draw(label, at: CGPoint(x: from.x + 10, y: (from.y + to.y) / 2), anchor: .leading)
+        context.draw(label, at: CGPoint(x: from.x + (isRight ? 10 : -10), y: (from.y + to.y) / 2), anchor: isRight ? .leading : .trailing)
     }
 
     private func paintPhone(_ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {
@@ -68,6 +70,8 @@ struct CameraPlaceScene: View {
         let body = Path(roundedRect: CGRect(x: -5, y: -14, width: 10, height: 28), cornerRadius: 3)
         turned.stroke(body, with: .color(Palette.figure), lineWidth: 4)
         turned.fill(body, with: .color(Palette.accent))
+        let label = Text("iPhone").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
+        context.draw(label, at: CGPoint(x: centre.x + (isRight ? 18 : -18), y: centre.y), anchor: isRight ? .leading : .trailing)
     }
 
     private func paintPlayer(_ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {

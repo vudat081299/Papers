@@ -21,6 +21,8 @@ struct AnswerRate: Equatable, Sendable, Identifiable {
     let strokes: Int
     let share: Double
     let measure: Measure
+    /// What the other rate is measured against.
+    var isReference = false
 
     var id: String { title }
     var spoken: String { "\(title): \(measure == .missed ? "hỏng" : "vào") \(Format.percent(share)), \(strokes) cú" }

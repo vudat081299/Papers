@@ -123,7 +123,13 @@ struct StrokeDetailView: View {
     private var bottomBar: some View {
         HStack(spacing: Space.s) {
             Button { browser.previous() } label: { Label("Cú trước", systemImage: "chevron.left") }.buttonStyle(.secondary).disabled(!browser.hasPrevious)
-            Button { browser.next() } label: { Label("Cú sau", systemImage: "chevron.right") }.buttonStyle(.primary).disabled(!browser.hasNext)
+            Button { browser.next() } label: {
+                HStack(spacing: Space.s) {
+                    Text("Cú sau")
+                    Image(systemName: "chevron.right").accessibilityHidden(true)
+                }
+            }
+            .buttonStyle(.primary).disabled(!browser.hasNext)
         }
         .bottomBar()
     }

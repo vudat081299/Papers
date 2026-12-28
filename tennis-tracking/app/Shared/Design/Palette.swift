@@ -115,12 +115,11 @@ extension ShotOutcome {
         }
     }
 
-    /// Readable as text on a card.
+    /// Readable as text on a card. Both misses look alike here too; amber is kept for warnings.
     var ink: Color {
         switch self {
         case .in: return Palette.good
-        case .net: return Palette.danger
-        case .out: return Palette.warning
+        case .net, .out: return Palette.danger
         case .unsure: return Palette.faint
         }
     }

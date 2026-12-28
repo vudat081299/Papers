@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Every block in the order that was drawn: which way, played or not, and the next one.
+/// Every block in the order that was drawn: which way, played (filled) or still to come (an outline), and the next one.
 @MainActor
 struct TrialOrderCard: View {
     let trial: Trial
@@ -33,20 +33,23 @@ struct TrialOrderCard: View {
 
     private func cell(_ index: Int, isPlayed: Bool) -> some View {
         let isNew = trial.order[index] == "new"
+        let isNext = index == trial.nextIndex
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return VStack(spacing: 0) {
             if isPlayed {
                 Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(Palette.ink)
             } else {
-                Text("\(index + 1)").font(.caption.monospacedDigit()).foregroundStyle(Palette.faint)
+                Text(isNext ? "Kế" : "\(index + 1)").font(.caption.monospacedDigit()).foregroundStyle(isNext ? Palette.accent : Palette.faint)
             }
             Text(isNew ? "Mới" : "Cũ").font(.footnote.weight(.semibold))
         }
         .frame(maxWidth: .infinity, minHeight: side)
-        .background(fill(isNew), in: shape)
-        .overlay { if index == trial.nextIndex { shape.strokeBorder(Palette.accent, lineWidth: 2) } }
+        .background(isPlayed ? fill(isNew) : .clear, in: shape)
+        .overlay {
+            if isNext { shape.strokeBorder(Palette.accent, lineWidth: 2) } else if !isPlayed { shape.strokeBorder(isNew ? Palette.jadeMid : Palette.outline, lineWidth: 1) }
+        }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Lượt \(index + 1), \(trial.armTitle(index))\(isPlayed ? ", đã chơi" : index == trial.nextIndex ? ", lượt kế" : "")")
+        .accessibilityLabel("Lượt \(index + 1), \(trial.armTitle(index))\(isPlayed ? ", đã chơi" : isNext ? ", lượt kế" : "")")
     }
 
     private func fill(_ isNew: Bool) -> Color { isNew ? Palette.jadeSoft : Palette.sunken }

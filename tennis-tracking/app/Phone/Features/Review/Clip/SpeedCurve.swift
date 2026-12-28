@@ -10,6 +10,16 @@ struct SpeedCurve: View {
     var clip: ClipPlayer?
 
     var body: some View {
+        VStack(spacing: 2) {
+            plot
+            if clip == nil, let curve, !curve.points.isEmpty { SecondsAxis(curve: curve) }
+        }
+        // The strip has one height for every text size.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var plot: some View {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
                 if let curve {
@@ -23,9 +33,6 @@ struct SpeedCurve: View {
             .contentShape(Rectangle())
             .gesture(drag(over: proxy.size.width), including: clip == nil ? .none : .all)
         }
-        // The strip has one height for every text size.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .accessibilityElement(children: .contain)
     }
 
     private func drag(over width: CGFloat) -> some Gesture {
@@ -56,6 +63,12 @@ private struct CurvePicture: View {
                 CurveShape(curve: curve, isClosed: false)
                     .stroke(Palette.jade, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .padding(.top, Self.head)
+            }
+            if let own = curve.strokes.first(where: { $0.id == curve.subject }) {
+                // On the side that the peak leaves free.
+                Text("Cổ tay xoay")
+                    .font(.caption2).foregroundStyle(Palette.faint)
+                    .frame(width: size.width, alignment: curve.share(of: own.time) < 0.4 ? .trailing : .leading)
             }
             ForEach(curve.strokes) { stroke in
                 let isSubject = curve.subject == nil || stroke.id == curve.subject
@@ -90,12 +103,32 @@ private struct PeakLabel: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, 3)
-                .background(Palette.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                 .frame(width: max(0, room), height: 16, alignment: isLeft ? .trailing : .leading)
                 .offset(x: isLeft ? 0 : mark.x + 9, y: mark.y - 8)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+    }
+}
+
+/// Without a video nothing else says how long the curve is.
+@MainActor
+private struct SecondsAxis: View {
+    let curve: ClipCurve
+
+    var body: some View {
+        ZStack {
+            HStack {
+                Text("\(Format.number(-curve.span.lowerBound)) giây trước")
+                Spacer()
+                Text("\(Format.number(curve.span.upperBound)) giây sau")
+            }
+            Text("lúc đánh")
+        }
+        .font(.caption2)
+        .foregroundStyle(Palette.faint)
+        .accessibilityHidden(true)
     }
 }
 

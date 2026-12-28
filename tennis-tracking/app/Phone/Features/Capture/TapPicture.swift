@@ -13,11 +13,12 @@ struct TapPicture: View {
             let scale = proxy.size.width / CGFloat(image.width)
             ZStack(alignment: .topLeading) {
                 Image(decorative: image, scale: 1).resizable()
-                if let solution = model.solution {
+                // Lines through a few points can run anywhere, which looks like a wrong tap.
+                if model.fit != nil, let solution = model.solution {
                     CourtLines(lines: CourtLines.projected(solution.homography, width: model.width, height: model.height))
                 }
                 ForEach(model.points, id: \.name) { point in
-                    TapMark(isTarget: point.name == model.target).position(x: point.px * scale, y: point.py * scale)
+                    TapMark(isTarget: point.name == model.target, isOff: point.name == model.worst).position(x: point.px * scale, y: point.py * scale)
                 }
                 if let finger { loupe(finger, scale, proxy.size) }
             }
@@ -50,11 +51,13 @@ struct TapPicture: View {
 
 private struct TapMark: View {
     let isTarget: Bool
+    /// Fits the other points worst.
+    let isOff: Bool
 
     var body: some View {
-        let color = isTarget ? Palette.ball : .white
+        let color = isOff ? Palette.danger : isTarget ? Palette.ball : .white
         Circle()
-            .strokeBorder(color, lineWidth: 2)
+            .strokeBorder(color, lineWidth: isOff ? 3 : 2)
             .background(Circle().fill(.black.opacity(0.35)))
             .frame(width: isTarget ? 24 : 18, height: isTarget ? 24 : 18)
             .overlay(Circle().fill(color).frame(width: 3, height: 3))
