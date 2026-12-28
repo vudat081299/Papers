@@ -31,7 +31,7 @@ struct ManualClockView: View {
                     choosing
                 }
             }
-            .nightNavigation("Khớp giờ bằng tay")
+            .nightNavigation("Khớp giờ bằng tay", band: match.chosen != nil && match.checked == nil ? Palette.scrim : Palette.nightEdge)
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Huỷ") { dismiss() }.tint(Palette.onNight) } }
         }
         .interactiveDismissDisabled(match.first != nil)

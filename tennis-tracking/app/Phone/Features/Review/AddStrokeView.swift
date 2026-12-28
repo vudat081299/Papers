@@ -35,7 +35,7 @@ struct AddStrokeView: View {
                 ScrollView { details.padding(Space.page) }
                     .safeAreaInset(edge: .bottom, spacing: 0) { add.bottomBar() }
             }
-            .nightNavigation("Thêm cú bị sót")
+            .nightNavigation("Thêm cú bị sót", band: Palette.scrim)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Xong") { dismiss() }.tint(Palette.onNight) } }
         }
         .onAppear { clip.search(model.duration) }

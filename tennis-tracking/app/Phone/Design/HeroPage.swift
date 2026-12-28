@@ -9,6 +9,7 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
     private let content: Content
     @State private var pageTop = CGFloat.infinity
     @State private var stripBottom = CGFloat.zero
+    @Environment(\.isBelowBand) private var isBelowBand
 
     init(@ViewBuilder hero: () -> Hero, @ViewBuilder compact: () -> Compact, @ViewBuilder content: () -> Content) {
         self.hero = hero()
@@ -25,6 +26,7 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
                     .foregroundStyle(Palette.onNight)
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, Radius.page + Space.l)
+                    .background(alignment: .top) { if isBelowBand { BandFade() } }
                     .background { NightGround().padding(.top, -NightGround.above) }
                 page
             }
@@ -99,6 +101,23 @@ private struct InnerCorners: Shape {
         var path = Path(rect)
         path.addPath(Path(roundedRect: CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height * 3), cornerRadius: Radius.page, style: .continuous))
         return path
+    }
+}
+
+/// Out of the colour of the band above, instead of a line where the page begins.
+private struct BandFade: View {
+    var body: some View { LinearGradient(colors: [Palette.nightEdge, .clear], startPoint: .top, endPoint: .bottom).frame(height: 96) }
+}
+
+private struct BelowBandKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// A band of the darkest green ends where the page begins: a navigation bar, or what is behind the clock of the phone.
+    var isBelowBand: Bool {
+        get { self[BelowBandKey.self] }
+        set { self[BelowBandKey.self] = newValue }
     }
 }
 
@@ -294,13 +313,15 @@ struct TaskRow: View {
 
 private struct NightNavigation: ViewModifier {
     let title: String
+    let band: Color
 
     func body(content: Content) -> some View {
         content
+            .environment(\.isBelowBand, true)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            // Clear but there: the colour scheme of the bar, and with it the way back, only counts while the bar has a background.
-            .toolbarBackground(Color.clear, for: .navigationBar)
+            // Without a background of its own the bar ignores its colour scheme, and the way back is dark on dark.
+            .toolbarBackground(band, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
@@ -313,8 +334,9 @@ private struct NightNavigation: ViewModifier {
 }
 
 extension View {
-    /// The navigation bar of a page with a dark top: white words straight on it. Set `.tint(Palette.accent)` again on the page itself.
-    func nightNavigation(_ title: String) -> some View { modifier(NightNavigation(title: title)) }
+    /// The navigation bar of a page with a dark top: white words on the colour the page begins with, `Palette.scrim` above a video.
+    /// Set `.tint(Palette.accent)` again on the page itself.
+    func nightNavigation(_ title: String, band: Color = Palette.nightEdge) -> some View { modifier(NightNavigation(title: title, band: band)) }
 
     /// The navigation bar of a page without one: a dark band, so that the clock of the phone can be read on every page.
     func bandNavigation(_ title: String) -> some View {

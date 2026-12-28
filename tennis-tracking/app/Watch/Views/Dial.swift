@@ -51,7 +51,7 @@ enum DialRing: Equatable {
     fileprivate var margin: CGFloat {
         switch self {
         case .empty: return 0.05
-        case .session: return 0.13
+        case .session: return 0.15
         case .block: return 0.09
         }
     }

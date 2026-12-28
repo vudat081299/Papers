@@ -18,7 +18,7 @@ struct CalibrateVideoView: View {
     var body: some View {
         NavigationStack {
             PictureStage { chooser } page: { ScrollView { next.padding(Space.page) } }
-                .nightNavigation("Đánh dấu vạch sân")
+                .nightNavigation("Đánh dấu vạch sân", band: Palette.scrim)
                 .toolbar { ToolbarItem(placement: .topBarLeading) { Button { dismiss() } label: { BarIcon("xmark") }.accessibilityLabel("Đóng") } }
         }
         .task(id: second) { await load() }

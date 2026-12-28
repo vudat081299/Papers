@@ -26,7 +26,7 @@ struct OutcomeWalkView: View {
         NavigationStack {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .nightNavigation(walk.item == nil ? "" : "Còn \(walk.left) cú")
+                .nightNavigation(walk.item == nil ? "" : "Còn \(walk.left) cú", band: walk.item == nil ? Palette.nightEdge : Palette.scrim)
                 .toolbar { bar }
         }
         .task { await walk.open() }

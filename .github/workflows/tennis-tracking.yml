@@ -335,7 +335,9 @@ jobs:
           cd app && mkdir -p shots
           failed=()
           scene() { # <đồng hồ> <cỡ> <trạng thái> [-large-text]
-            xcrun simctl launch --terminate-running-process "$1" $APP -scene "$3" ${4:-} > /dev/null || true
+            # Máy vừa khởi động có khi từ chối lần mở đầu; từ chối thì chờ rồi mở lại một lần. App tự văng vẫn bị tính là hỏng.
+            xcrun simctl launch --terminate-running-process "$1" $APP -scene "$3" ${4:-} > /dev/null ||
+              { sleep 10; xcrun simctl launch --terminate-running-process "$1" $APP -scene "$3" ${4:-} > /dev/null || true; }
             sleep 4
             xcrun simctl io "$1" screenshot "shots/w-$3${4:-}-$2.png" > /dev/null 2>&1 || true
             if xcrun simctl spawn "$1" launchctl list | grep tennistracking > /dev/null; then return; fi

@@ -26,7 +26,7 @@ struct StrokeDetailView: View {
 
     var body: some View {
         screen
-            .nightNavigation(browser.title)
+            .nightNavigation(browser.title, band: isFilmed ? Palette.scrim : Palette.nightEdge)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
             .toolbar(.hidden, for: .tabBar)
             .plays(model.videoURL, on: clip)

@@ -26,7 +26,7 @@ struct ReelView: View {
                 list
             }
         }
-        .nightNavigation("Xem liền")
+        .nightNavigation("Xem liền", band: Palette.scrim)
         .toolbar(.hidden, for: .tabBar)
         .onAppear { clip.show(reel.ranges.map(\.span), loops: false) }
         .plays(model.videoURL, on: clip)

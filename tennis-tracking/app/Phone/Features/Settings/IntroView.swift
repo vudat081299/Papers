@@ -25,6 +25,7 @@ struct IntroView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { next.bottomBar() }
         // Behind the clock of the phone, which the pages do not reach.
         .background { VStack(spacing: 0) { Palette.nightEdge; Palette.background }.ignoresSafeArea() }
+        .environment(\.isBelowBand, true)
         .interactiveDismissDisabled()
     }
 
@@ -113,8 +114,6 @@ private struct IntroPage<Picture: View, Content: View>: View {
             }
             .padding(.horizontal, Space.page)
             .padding(.top, Space.l)
-            // Out of the colour behind the clock, instead of a line where the page begins.
-            .background(alignment: .top) { LinearGradient(colors: [Palette.nightEdge, .clear], startPoint: .top, endPoint: .bottom).frame(height: 96) }
         } content: {
             content
         }
