@@ -8,6 +8,9 @@ final class AppDelegate: NSObject, WKApplicationDelegate {
     let model = WatchModel()
 
     func applicationDidFinishLaunching() {
+        #if targetEnvironment(simulator)
+        if let scene = RehearsalScene.current { return model.show(scene) }
+        #endif
         Task { await model.launch() }
     }
 

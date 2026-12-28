@@ -19,5 +19,6 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 - `app/PhoneTests/` là test của app iPhone; file mới đụng thư viện Apple thì thêm bản giả ở `app/PhoneTests/Linux/Stubs/`.
 - Thay model trong app: chạy lệnh `reference` (`analysis/README.md`) để sinh lại `fixtures/model.json`; test trong app so với file ấy.
 - Đổi `app/`: xem kết quả workflow Tennis Tracking trên GitHub sau khi push; chỉ ở đó mới có Xcode và máy giả lập.
-- `Watch/App/Rehearsal.swift`: cảm biến giả, chỉ biên dịch cho máy giả lập; đừng để nó lọt vào bản cho máy thật.
+- `Watch/App/Rehearsal*.swift`: cảm biến giả và màn hình dựng sẵn để chụp ảnh, chỉ biên dịch cho máy giả lập; đừng để nó lọt vào bản cho máy thật.
+- Thêm màn hình, trạng thái cho Watch thì thêm vào `RehearsalScene` và danh sách `scenes` của workflow.
 - Kiểm: `bash tennis-tracking/tools/check.sh`.
