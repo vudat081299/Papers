@@ -28,22 +28,19 @@
   /** Nửa sân gần máy, lưới ở trên. list: [{x, y, kind}]; o: {w, size, label, words, onPick}. */
   D.court = function (list, o) {
     var top = T.L / 2 - 0.9, end = T.L + 4.4, left = -1.6, m = o.w / (T.W + 3.2), H = Math.round((end - top) * m);
-    var box = h('div', { class: 'tt-court tt-dark' }), svg = V.svg(box, { w: o.w, h: H, label: o.label }), X = function (y) { return (y - left) * m; }, Y = function (x) { return (x - top) * m; }, net = Y(T.L / 2), lw = Math.max(1, m * 0.065);
-    V.el('rect', { width: o.w, height: H, fill: 'var(--tt-court-out)' }, svg);
-    V.el('rect', { x: X(0), y: net, width: T.W * m, height: Y(T.L) - net, fill: 'var(--tt-court-in)' }, svg);
+    var box = h('div', { class: 'tt-court' }), svg = V.svg(box, { w: o.w, h: H, label: o.label }), X = function (y) { return (y - left) * m; }, Y = function (x) { return (x - top) * m; }, net = Y(T.L / 2), lw = Math.max(1, m * 0.065);
+    V.el('rect', { x: X(0), y: net, width: T.W * m, height: Y(T.L) - net, fill: 'var(--tt-floor)' }, svg);
     T.LINES.concat([[[T.L - 0.35, T.W / 2], [T.L, T.W / 2]]]).forEach(function (l) {
       if (l[1][0] < T.L / 2) return;
       var base = l[0][0] === T.L;
-      V.el('line', { x1: X(l[0][1]), y1: Y(Math.max(l[0][0], T.L / 2)), x2: X(l[1][1]), y2: Y(l[1][0]), stroke: 'var(--tt-white)', 'stroke-opacity': 0.9, 'stroke-width': base ? lw * 1.7 : lw, 'stroke-linecap': 'square' }, svg);
+      V.el('line', { x1: X(l[0][1]), y1: Y(Math.max(l[0][0], T.L / 2)), x2: X(l[1][1]), y2: Y(l[1][0]), stroke: 'var(--tt-court-line)', 'stroke-width': base ? lw * 1.7 : lw, 'stroke-linecap': 'square' }, svg);
     });
-    V.el('rect', { width: o.w, height: net, fill: 'var(--tt-black)', 'fill-opacity': 0.25 }, svg);
-    V.el('rect', { x: X(-0.9), y: net + 1, width: (T.W + 1.8) * m, height: Math.max(3, m * 0.2), rx: 2, fill: 'var(--tt-black)', 'fill-opacity': 0.35 }, svg);
-    V.el('rect', { x: X(-0.9), y: net - 1.5, width: (T.W + 1.8) * m, height: Math.max(2.5, m * 0.17), rx: 1.5, fill: 'var(--tt-white)' }, svg);
-    if (o.words) V.text(svg, o.w / 2, net - 6, o.words, { style: '--c: var(--tt-white)', 'fill-opacity': 0.8, 'text-anchor': 'middle', 'font-size': 12 });
+    V.el('rect', { x: X(-0.9), y: net - 1.5, width: (T.W + 1.8) * m, height: Math.max(2.5, m * 0.17), rx: 1.5, fill: 'var(--tt-net-band)' }, svg);
+    if (o.words) V.text(svg, o.w / 2, net - 6, o.words, { style: '--c: var(--tt-faint)', 'text-anchor': 'middle', 'font-size': 12 });
     var at = list.map(function (s) { return [X(s.y), Math.min(H - 6, Y(s.x)), s]; });
     at.forEach(function (p) {
       var d = D.shape(p[2].kind, p[0], p[1], p[2].kind === 'overhead' ? o.size * 1.15 : o.size);
-      V.el('path', { d: d, fill: 'none', stroke: 'var(--tt-court-out)', 'stroke-width': o.size * 0.36, 'stroke-linejoin': 'round' }, svg);
+      V.el('path', { d: d, fill: 'none', stroke: 'var(--tt-floor)', 'stroke-width': o.size * 0.36, 'stroke-linejoin': 'round' }, svg);
       V.el('path', Object.assign({ d: d }, paint(p[2].kind)), svg);
     });
     if (o.onPick) svg.addEventListener('click', function (e) {
