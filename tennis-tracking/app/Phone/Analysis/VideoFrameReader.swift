@@ -17,7 +17,8 @@ struct VideoFrameReader {
     private let track: AVAssetTrack
     private let generator: AVAssetImageGenerator
 
-    init(url: URL) async throws {
+    /// `largest`: how large the key frames may be; `.zero` leaves them as they were filmed.
+    init(url: URL, largest: CGSize = .zero) async throws {
         asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
         guard let track = try await asset.loadTracks(withMediaType: .video).first else { throw Failure.noVideo }
         self.track = track
@@ -28,6 +29,13 @@ struct VideoFrameReader {
         generator.requestedTimeToleranceBefore = CMTime(value: 1, timescale: 4)
         generator.requestedTimeToleranceAfter = CMTime(value: 1, timescale: 4)
         generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = largest
+    }
+
+    /// A small picture for a list. `nil` when the video cannot be read there.
+    static func thumbnail(of url: URL, near time: Double, largest: CGSize) async -> CGImage? {
+        guard let reader = try? await VideoFrameReader(url: url, largest: largest) else { return nil }
+        return try? await reader.generator.image(at: CMTime(seconds: time, preferredTimescale: 90_000)).image
     }
 
     func keyFrame(near time: Double) async throws -> Frame {

@@ -22,14 +22,16 @@ struct StrokeListView: View {
             .scrollContentBackground(.hidden)
             .screenBackground()
             .safeAreaInset(edge: .bottom, spacing: 0) { StrokePickBar(model: model, shown: shown, picked: $picked) }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .bandNavigation(title)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    ReelLink(model: model, items: shown)
-                    Menu("Thêm", systemImage: "ellipsis.circle") {
-                        Button(picked == nil ? "Chọn nhiều cú" : "Thôi chọn nhiều", systemImage: "checkmark.circle") { picked = picked == nil ? [] : nil }
+                    Group {
+                        ReelLink(model: model, items: shown)
+                        Menu("Thêm", systemImage: "ellipsis.circle") {
+                            Button(picked == nil ? "Chọn nhiều cú" : "Thôi chọn nhiều", systemImage: "checkmark.circle") { picked = picked == nil ? [] : nil }
+                        }
                     }
+                    .tint(Palette.onNight)
                 }
             }
             .errorAlert("Có lỗi", message: Bindable(model).error)

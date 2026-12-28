@@ -1,76 +1,111 @@
 import SwiftUI
 
-/// A screen about a clip. Upright: the picture, its timeline, then everything else. On its side: the picture with `side`
-/// next to it, so that no button lies over the lines, and the timeline over its sky. Without a picture there is no black box, only the timeline.
+/// A screen about a clip. Upright: the picture and its controls, then the page. On its side: the picture as large as it can be, with the controls
+/// on one side and `side` on the other, so that nothing lies over the lines.
 @MainActor
-struct ClipScreen<Track: View, Side: View, Details: View>: View {
-    let clip: ClipPlayer
-    let frame: Double
-    let isFilmed: Bool
-    let track: Track
-    let side: Side
-    let details: (CGSize) -> Details
+struct ClipScreen<Track: View, Side: View, Page: View>: View {
+    enum Picture {
+        /// Nothing was filmed: only the timeline is drawn.
+        case missing
+        /// From edge to edge, with the controls and the timeline under it.
+        case wide
+        /// Up behind the navigation bar, with the controls on its lower part. The page shows the timeline itself.
+        case tall
+    }
 
-    /// `details` receives the size of the whole screen.
-    init(_ clip: ClipPlayer, frame: Double, isFilmed: Bool = true, @ViewBuilder track: () -> Track, @ViewBuilder side: () -> Side,
-         @ViewBuilder details: @escaping (CGSize) -> Details) {
+    let clip: ClipPlayer
+    /// Length of one frame, seconds.
+    let frame: Double
+    let picture: Picture
+    /// What the button to come closer goes to.
+    let focus: PictureFocus?
+    private let track: Track
+    private let side: Side
+    private let page: Page
+    @Binding private var framing: PictureFraming
+
+    init(_ clip: ClipPlayer, frame: Double, picture: Picture = .wide, focus: PictureFocus? = nil, framing: Binding<PictureFraming>,
+         @ViewBuilder track: () -> Track, @ViewBuilder side: () -> Side, @ViewBuilder page: () -> Page) {
         self.clip = clip
         self.frame = frame
-        self.isFilmed = isFilmed
+        self.picture = picture
+        self.focus = focus
+        _framing = framing
         self.track = track()
         self.side = side()
-        self.details = details
+        self.page = page()
     }
+
+    private static var hasTrack: Bool { Track.self != EmptyView.self }
 
     var body: some View {
         GeometryReader { proxy in
-            if isFilmed, proxy.size.width > proxy.size.height {
-                lying
-            } else {
-                upright(proxy.size)
+            switch picture {
+            case .missing: unfilmed
+            case .wide, .tall:
+                if proxy.size.width > proxy.size.height { lying } else if picture == .wide { wide } else { tall(proxy) }
             }
         }
-        .screenBackground()
+        .background(Palette.scrim.ignoresSafeArea())
     }
 
-    private func upright(_ size: CGSize) -> some View {
-        VStack(spacing: 0) {
-            Group {
-                if isFilmed {
-                    VStack(spacing: 0) {
-                        ClipPicture(clip: clip).aspectRatio(16 / 9, contentMode: .fit)
-                        ClipDeck(clip: clip, frame: frame) { track }
-                    }
-                } else {
-                    track.frame(height: 96).padding(.horizontal, Space.l).padding(.top, Space.s)
-                }
-            }
-            .background(FigureGround())
-            .overlay(alignment: .bottom) { Hairline() }
-            details(size).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
+    private var video: some View { ClipPicture(clip: clip, focus: focus, framing: $framing) }
+
+    // MARK: Upright
+
+    private var unfilmed: some View {
+        PictureStage {
+            track.frame(height: 120)
+                .padding(.horizontal, Space.page).padding(.top, Space.s).padding(.bottom, Radius.page + Space.l)
+                .background { NightGround().ignoresSafeArea(edges: .top) }
+        } page: { page }
     }
+
+    private var wide: some View {
+        PictureStage {
+            VStack(spacing: Space.m) {
+                video.aspectRatio(16 / 9, contentMode: .fit)
+                ClipControls(clip: clip, frame: frame, framing: $framing).padding(.horizontal, Space.l)
+                if Self.hasTrack { track.frame(maxHeight: 76).padding(.horizontal, Space.page) }
+            }
+            .padding(.bottom, Radius.page + Space.m)
+        } page: { page }
+    }
+
+    private func tall(_ proxy: GeometryProxy) -> some View {
+        let whole = proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
+        // The page needs 396 points for the facts of a stroke; the picture takes what is left.
+        let height: CGFloat = min(460, max(280, whole - 368))
+        return PictureStage {
+            video
+                .overlay(alignment: .top) {
+                    LinearGradient(colors: [Palette.scrim.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom).frame(height: 140).allowsHitTesting(false)
+                }
+                .overlay(alignment: .bottom) {
+                    ClipControls(clip: clip, frame: frame, framing: $framing).padding(.horizontal, Space.l).padding(.bottom, Radius.page + 14)
+                }
+                .frame(height: height)
+        } page: { page }
+        .ignoresSafeArea(edges: .top)
+    }
+
+    // MARK: On its side
 
     private var lying: some View {
         HStack(spacing: Space.s) {
-            ClipPicture(clip: clip)
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay(alignment: .top) {
-                    ClipDeck(clip: clip, frame: frame, isFlat: true) { track }
-                        .background(Palette.surface.opacity(0.8), in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
-                        .padding(Space.s)
-                }
-                .layoutPriority(1)
+            ClipControls(clip: clip, frame: frame, framing: $framing, isUpright: true)
+            VStack(spacing: Space.xs) {
+                video.aspectRatio(16 / 9, contentMode: .fit)
+                if Self.hasTrack { track.frame(height: 48) }
+            }
+            .frame(maxWidth: .infinity)
             side
         }
+        .padding(.horizontal, Space.s)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .foregroundStyle(Palette.onNight)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.ignoresSafeArea())
-        .ignoresSafeArea(edges: .bottom)
         .environment(\.colorScheme, .dark)
-        // The dark scheme only reaches a bar with a background; without it the title is black on the video.
-        .toolbarBackground(Color.black, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        .tint(Palette.onNight)
     }
 }

@@ -149,23 +149,33 @@ struct MoreText: View {
         }
         .buttonStyle(.text)
         .tightTouch()
-        .sheet(isPresented: $isOpen) {
-            NavigationStack {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Space.l) {
-                        ForEach(paragraphs, id: \.self) { Text($0).font(.body) }
-                    }
-                    .foregroundStyle(Palette.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(Space.l)
+        .sheet(isPresented: $isOpen) { TextSheet(title: title, paragraphs: paragraphs) }
+    }
+}
+
+/// An explanation on a half sheet.
+@MainActor
+struct TextSheet: View {
+    let title: String
+    let paragraphs: [String]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.l) {
+                    ForEach(paragraphs, id: \.self) { Text($0).font(.body) }
                 }
-                .screenBackground()
-                .navigationTitle(title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Đóng") { isOpen = false } } }
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Space.l)
             }
-            .presentationDetents([.medium, .large])
+            .screenBackground()
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Đóng") { dismiss() } } }
         }
+        .presentationDetents([.medium, .large])
     }
 }
 

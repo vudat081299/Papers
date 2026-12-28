@@ -45,7 +45,7 @@ extension StrokeKind {
 }
 
 extension ShotOutcome {
-    static let buttons: [ShotOutcome] = [.in, .net, .out, .unsure]
+    static let buttons: [ShotOutcome] = [.in, .out, .net, .unsure]
 
     var title: String {
         switch self {

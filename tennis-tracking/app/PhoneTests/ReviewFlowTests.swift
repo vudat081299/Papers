@@ -90,41 +90,33 @@ final class ReviewFlowTests: XCTestCase {
         let model = try await open()
         let walk = OutcomeWalk(review: model, purpose: .forehands)
         await walk.open()
-        XCTAssertFalse(walk.isDone)
+        XCTAssertNotEqual(walk.stage, .done)
+        XCTAssertEqual(walk.share, 0)
         let tap = Task { await walk.choose(.in) }
         while walk.chosen == nil { await Task.yield() }
         XCTAssertEqual(walk.item?.id, "0", "the button stays filled for a moment")
         let ignored = await walk.choose(.out)
         XCTAssertNil(ignored, "a second tap in that moment counts for nothing")
         let spoken = await tap.value
-        XCTAssertEqual(spoken, "Đã ghi Vào. Còn 2 cú.")
+        XCTAssertEqual(spoken, "Đã chấm Vào. Còn 2 cú.")
         XCTAssertEqual(walk.item?.id, "1")
         _ = await walk.choose(.net)
         let last = await walk.choose(.unsure)
-        XCTAssertEqual(last, "Đã ghi Không rõ. Đã đi hết.")
-        XCTAssertTrue(walk.isDone)
-    }
-
-    func testTheRunningSpeedWaitsForTheResult() throws {
-        var item = StrokeItem(id: "a", tWatch: 1, kind: .forehand, confidence: 1, minute: 0.5, depth: 1.1, runMPS: 3.1, isCorrected: false)
-        XCTAssertEqual(StrokeFacts.all(item).map(\.value), ["0:30", "1,1", "?"])
-        item.outcome = .in
-        XCTAssertEqual(StrokeFacts.all(item).last?.value, "3,1")
-        item.depth = nil
-        XCTAssertEqual(StrokeFacts.all(item).count, 2, "no place, no running speed")
+        XCTAssertEqual(last, "Đã chấm Không rõ. Đã đi hết.")
+        XCTAssertEqual(walk.stage, .done)
     }
 
     func testTheListGoesOnAfterAResult() async throws {
         let model = try await open()
         let browser = StrokeBrowser(review: model, ids: ["0", "2"], start: "0")
-        XCTAssertFalse(browser.hasPrevious)
+        XCTAssertEqual(browser.title, "Cú 1 trên 2")
         await browser.choose(.net)
         XCTAssertEqual(browser.item?.id, "2")
-        browser.previous()
-        await browser.choose(.net)
-        XCTAssertNil(model.item("0")?.outcome, "the same result again clears it")
+        browser.go(to: "0")
+        await browser.clearResult()
+        XCTAssertNil(model.item("0")?.outcome)
         XCTAssertEqual(browser.item?.id, "0")
-        browser.next()
+        browser.go(to: "2")
         await browser.reject()
         XCTAssertTrue(browser.isDone)
     }
@@ -133,10 +125,22 @@ final class ReviewFlowTests: XCTestCase {
         let model = try await open()
         let browser = StrokeBrowser(review: model, ids: ["0", "2"], start: "0")
         await browser.choose(.net)
-        browser.previous()
+        browser.go(to: "0")
         await browser.choose(.out)
         XCTAssertEqual(model.item("0")?.outcome, .out)
         XCTAssertEqual(browser.item?.id, "0", "the change can be seen")
+    }
+
+    func testAListIsNamedAfterWhatItsStrokesShare() async throws {
+        let model = try await open()
+        XCTAssertEqual(StrokeBrowser.name(of: model.items), "Cú")
+        XCTAssertEqual(StrokeBrowser.name(of: model.items.filter { $0.kind == .forehand }), "Thuận tay")
+        await model.setOutcome(.net, for: model.items[0])
+        await model.setOutcome(.out, for: model.items[2])
+        let browser = StrokeBrowser(review: model, ids: ["0", "2"], start: "2")
+        XCTAssertEqual(browser.title, "Cú hỏng 2 trên 2")
+        await browser.choose(.in)
+        XCTAssertEqual(browser.title, "Cú hỏng 2 trên 2", "the list stays the one the player came from")
     }
 
     func testResultsOutliveTheFilm() async throws {

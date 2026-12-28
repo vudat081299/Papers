@@ -6,20 +6,15 @@ import Observation
 @MainActor
 @Observable
 final class ClipPlayer {
-    enum Speed: Float, CaseIterable {
-        case normal = 1, half = 0.5, quarter = 0.25
-
-        var next: Speed { self == .normal ? .half : self == .half ? .quarter : .normal }
-        var title: String { Format.number(Double(rawValue), digits: self == .normal ? 0 : self == .half ? 1 : 2) + "×" }
-    }
-
     private(set) var player: AVPlayer?
     private(set) var time = 0.0
     private(set) var isPlaying = false
     private(set) var failed = false
     /// Which of the ranges is on screen.
     private(set) var index = 0
-    var speed = Speed.normal { didSet { if isPlaying { player?.rate = speed.rawValue } } }
+    /// A quarter of the real speed.
+    var isSlow = false { didSet { if isPlaying { player?.rate = rate } } }
+    private var rate: Float { isSlow ? 0.25 : 1 }
 
     @ObservationIgnored private var ranges: [ClosedRange<Double>] = []
     @ObservationIgnored private var loops = true
@@ -90,7 +85,7 @@ final class ClipPlayer {
         guard let player else { return playsWhenOpen = true }
         if let last = ranges.last, time >= last.upperBound - 0.05 { index = 0; seek(to: ranges[0].lowerBound) }
         isPlaying = true
-        player.rate = speed.rawValue
+        player.rate = rate
     }
 
     func pause() {

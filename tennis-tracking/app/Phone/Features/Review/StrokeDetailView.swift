@@ -1,15 +1,21 @@
 import SwiftUI
 import TennisCore
 
-/// One stroke: picture, wrist speed, result, correction. Works through the list it was opened from.
+/// One stroke: the picture, close on the player, and the page about it. Goes through the list it was opened from.
 @MainActor
 struct StrokeDetailView: View {
+    private enum Question: Identifiable {
+        case edit, rules, wearer(at: Double)
+        var id: String { String(describing: self) }
+    }
+
     @State private var browser: StrokeBrowser
     @State private var clip = ClipPlayer()
     @State private var curve: ClipCurve?
+    @State private var framing = PictureFraming.whole
+    @State private var question: Question?
     @State private var asksToReject = false
     @State private var asksToDeny = false
-    @State private var wearer: WearerQuestion?
     @Environment(\.dismiss) private var dismiss
 
     init(model: ReviewModel, ids: [String], start: String) {
@@ -20,11 +26,12 @@ struct StrokeDetailView: View {
 
     var body: some View {
         screen
-            .navigationTitle("Cú \(browser.index + 1) / \(browser.ids.count)")
-            .navigationBarTitleDisplayMode(.inline)
+            .nightNavigation(browser.title)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
             .toolbar(.hidden, for: .tabBar)
             .plays(model.videoURL, on: clip)
             .showsStroke(browser.item, of: model, on: clip, curve: $curve)
+            .onChange(of: browser.item?.id, initial: true) { framing = browser.item.flatMap(model.playerFocus) == nil ? .whole : .close }
             .onChange(of: browser.isDone) { dismiss() }
             .sensoryFeedback(.selection, trigger: browser.chosen) { $1 != nil }
             .sensoryFeedback(.success, trigger: browser.isDone)
@@ -39,112 +46,84 @@ struct StrokeDetailView: View {
             } message: {
                 Text("App bỏ chỗ đứng từ lúc này tới cuối buổi, hỏi đâu là bạn rồi tìm lại.")
             }
-            .sheet(item: $wearer) { question in
-                if let url = model.videoURL { WearerPickView(model: model, url: url, places: [question.time]) }
-            }
+            .sheet(item: $question, content: sheet)
     }
 
+    private var isFilmed: Bool { browser.item.map(model.isFilmed) ?? false }
+
     private var screen: some View {
-        let isFilmed = browser.item.map(model.isFilmed) ?? false
-        return ClipScreen(clip, frame: model.frameSeconds, isFilmed: isFilmed) {
+        ClipScreen(clip, frame: model.frameSeconds, picture: isFilmed ? .tall : .missing, focus: browser.item.flatMap(model.playerFocus), framing: $framing) {
             SpeedCurve(curve: curve, clip: isFilmed ? clip : nil)
         } side: {
             VStack(spacing: Space.s) {
-                pagerOnPicture
-                if let item = browser.item, item.kind != .none { outcomes(item, .column) }
+                if let item = browser.item, item.kind != .none {
+                    OutcomeButtons(arrangement: .column, selected: browser.chosen ?? item.outcome, onTap: choose)
+                }
+                HStack(spacing: Space.s) {
+                    arrow("chevron.left", "Cú trước", -1)
+                    arrow("chevron.right", "Cú sau", 1)
+                }
             }
-            .frame(width: 116)
-        } details: { _ in
-            ScrollView { if let item = browser.item { details(item).padding(Space.l) } }
-                .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+            .frame(width: 124)
+        } page: {
+            ScrollView { if let item = browser.item { page(item) } }
+                .safeAreaInset(edge: .bottom, spacing: 0) { strip }
         }
     }
 
-    // MARK: Details
-
-    private func details(_ item: StrokeItem) -> some View {
-        VStack(alignment: .leading, spacing: Space.l) {
-            StrokeHeading(item: item, detail: item.namedBy) {
-                if isNamed(item) { KindMenu(title: "Sửa loại", current: item.kind) { kind in Task { await browser.rename(kind) } } }
-            }
-            if !isNamed(item) { naming(item) }
-            if item.kind != .none {
-                outcomes(item, .row)
-                OutcomeRuleLine(last: aboutTheCurve)
-            }
-            CardFrame { StatPart(StrokeFacts.all(item)) }
-            corrections(item)
-        }
-    }
-
-    private func isNamed(_ item: StrokeItem) -> Bool { item.kind != .none && item.kind != .unknown }
-
-    private func naming(_ item: StrokeItem) -> some View {
-        VStack(alignment: .leading, spacing: Space.xs) {
-            Text(item.kind == .none ? "Thật ra là cú đánh? Chọn loại để lấy lại." : "Cú này là loại gì?").font(.subheadline.weight(.semibold))
-            KindChips { kind in Task { await browser.rename(kind) } }
-        }
-    }
-
-    private func outcomes(_ item: StrokeItem, _ arrangement: OutcomeButtons.Arrangement) -> some View {
-        OutcomeButtons(arrangement: arrangement, selected: browser.chosen ?? item.outcome) { outcome in Task { await browser.choose(outcome) } }
+    private func page(_ item: StrokeItem) -> some View {
+        StrokePage(item: item, facts: StrokeFacts(item, among: model.items), chosen: browser.chosen, curve: curve, clip: isFilmed ? clip : nil,
+                   aboutTheCurve: aboutTheCurve, onResult: choose, onKind: rename, onEdit: { question = .edit })
     }
 
     private var aboutTheCurve: String {
-        model.bundle?.info.measuresSwing == false ? HandText.noSwingSpeed : "Đường cong là tốc độ xoay cổ tay, không phải tốc độ bóng."
+        model.bundle?.info.measuresSwing == false ? HandText.noSwingSpeed : "Watch đo cổ tay, không phải tốc độ bóng."
     }
 
-    /// Two ways to say that the app is wrong; next to each other when they fit.
-    private func corrections(_ item: StrokeItem) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack { correctionButtons(item) }
-            VStack(alignment: .leading, spacing: 0) { correctionButtons(item) }
+    /// On a phone on its side, where the strip has no room.
+    private func arrow(_ symbol: String, _ title: String, _ step: Int) -> some View {
+        Button { browser.move(by: step) } label: { BarIcon(symbol) }
+            .disabled(!browser.canMove(by: step))
+            .accessibilityLabel(title)
+    }
+
+    @ViewBuilder private var strip: some View {
+        if browser.ids.count > 1 {
+            StrokeStrip(items: browser.items, current: browser.item?.id, videoURL: model.videoURL, time: model.videoTime) { browser.go(to: $0) }
+                .padding(.vertical, Space.s)
+                .background(Palette.background.ignoresSafeArea(edges: .bottom))
         }
     }
 
-    @ViewBuilder private func correctionButtons(_ item: StrokeItem) -> some View {
-        if item.kind != .none {
-            Button("Không phải cú đánh") { asksToReject = true }.buttonStyle(.text(Palette.danger))
-        }
-        if item.depth != nil, model.isFilmed(item) {
-            Spacer(minLength: Space.l)
-            Button("Đây không phải tôi") { asksToDeny = true }.buttonStyle(.text)
+    private var menu: some View {
+        Menu {
+            if let item = browser.item {
+                if item.kind != .none { Button("Không phải cú đánh", systemImage: "nosign", role: .destructive) { asksToReject = true } }
+                if item.depth != nil, model.isFilmed(item) { Button("Đây không phải tôi", systemImage: "person.fill.questionmark") { asksToDeny = true } }
+            }
+            Button(OutcomeRules.title, systemImage: "questionmark.circle") { question = .rules }
+        } label: { BarIcon("ellipsis") }
+            .accessibilityLabel("Thêm")
+    }
+
+    @ViewBuilder private func sheet(_ question: Question) -> some View {
+        switch question {
+        case .edit:
+            if let item = browser.item {
+                StrokeEditor(item: item, onResult: choose, onClear: { Task { await browser.clearResult() } }, onKind: rename)
+            }
+        case .rules: TextSheet(title: OutcomeRules.title, paragraphs: OutcomeRules.paragraphs)
+        case .wearer(let time):
+            if let url = model.videoURL { WearerPickView(model: model, url: url, places: [time]) }
         }
     }
+
+    private func choose(_ outcome: ShotOutcome) { Task { await browser.choose(outcome) } }
+    private func rename(_ kind: StrokeKind) { Task { await browser.rename(kind) } }
 
     /// The place belongs to somebody else on court.
     private func denyWearer() async {
         guard let time = browser.item?.tVideo else { return }
-        wearer = await model.denyWearer(at: time).map(WearerQuestion.init)
+        question = await model.denyWearer(at: time).map { .wearer(at: $0) }
     }
-
-    // MARK: Moving on
-
-    private var bottomBar: some View {
-        HStack(spacing: Space.s) {
-            Button { browser.previous() } label: { Label("Cú trước", systemImage: "chevron.left") }.buttonStyle(.secondary).disabled(!browser.hasPrevious)
-            Button { browser.next() } label: {
-                HStack(spacing: Space.s) {
-                    Text("Cú sau")
-                    Image(systemName: "chevron.right").accessibilityHidden(true)
-                }
-            }
-            .buttonStyle(.secondary).disabled(!browser.hasNext)
-        }
-        .bottomBar()
-    }
-
-    private var pagerOnPicture: some View {
-        HStack(spacing: 0) {
-            PagerButton(.previous, isOnPicture: true) { browser.previous() }.disabled(!browser.hasPrevious)
-            Spacer(minLength: 0)
-            PagerButton(.next, isOnPicture: true) { browser.next() }.disabled(!browser.hasNext)
-        }
-    }
-}
-
-/// The moment of the video at which the app asks "which one is you?".
-private struct WearerQuestion: Identifiable {
-    let time: Double
-    var id: Double { time }
 }

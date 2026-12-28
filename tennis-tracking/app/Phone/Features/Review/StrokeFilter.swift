@@ -9,7 +9,7 @@ struct StrokeFilter: Equatable, Hashable, Sendable {
         static let misses: Set<Result> = [.recorded(.net), .recorded(.out)]
 
         var outcome: ShotOutcome? { if case .recorded(let outcome) = self { return outcome } else { return nil } }
-        var title: String { outcome?.title ?? "Chưa có kết quả" }
+        var title: String { outcome?.title ?? "Chưa chấm" }
     }
 
     var kinds: Set<StrokeKind> = []

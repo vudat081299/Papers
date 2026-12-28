@@ -28,7 +28,7 @@ struct StrokeRow: View {
         .frame(minHeight: Touch.small)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
+        .accessibilityLabel(item.spoken(note: note))
     }
 
     @ViewBuilder private var result: some View { if let outcome = item.outcome { OutcomeTag(outcome: outcome) } }
@@ -50,12 +50,15 @@ struct StrokeRow: View {
             Text(item.depth == nil ? time : "\(time) · \(item.zone.title)")
         }
     }
+}
 
-    private var spoken: String {
-        var parts = [item.kind.title, "lúc \(time)"]
-        if let note { parts.append(note) } else if item.depth != nil { parts.append(item.zone.title) }
-        if item.kind != .none { parts.append(item.outcome.map { "kết quả " + $0.title } ?? "chưa ghi kết quả") }
-        if item.isMarked { parts.append("đã đánh dấu") }
+extension StrokeItem {
+    /// The whole line for VoiceOver. `note`: instead of where it was hit.
+    func spoken(note: String? = nil) -> String {
+        var parts = [kind.title, "lúc \(Format.clock(minute * 60))"]
+        if let note { parts.append(note) } else if depth != nil { parts.append(zone.title) }
+        if kind != .none { parts.append(outcome.map { "kết quả " + $0.title } ?? "chưa chấm") }
+        if isMarked { parts.append("đã đánh dấu") }
         return parts.joined(separator: ", ")
     }
 }

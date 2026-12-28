@@ -1,43 +1,79 @@
 import Foundation
+import TennisCore
 
-/// What is known about one stroke besides its kind.
-enum StrokeFacts {
-    static func all(_ item: StrokeItem) -> [Stat] {
-        let time = Stat(name: "Trong buổi", value: Format.clock(item.minute * 60))
-        // Without a place there is no running speed either.
-        return item.depth == nil || item.kind == .none ? [time, place(item)] : [time, place(item), run(item)]
-    }
+/// One number about a stroke and how it stands to what is usual for the player.
+struct StrokeFact: Identifiable, Equatable, Sendable {
+    let name: String
+    let value: String
+    var unit = ""
+    var remark = ""
+    /// `nil` when there is nothing to compare with.
+    var usual: UsualRange.Picture?
+    var id: String { name }
+}
 
-    private static func place(_ item: StrokeItem) -> Stat {
-        guard let depth = item.depth else { return Stat(name: "Chỗ đứng", value: "–", note: "không thấy") }
-        return Stat(name: depth <= 0 ? "Trong sân" : "Sau vạch cuối", value: Format.number(abs(depth), digits: 1), unit: "m")
+/// What is known about one stroke besides its kind and result, next to the other strokes of its kind in the session.
+struct StrokeFacts: Equatable, Sendable {
+    let facts: [StrokeFact]
+    /// What the bands mean, or what is missing for them.
+    let legend: String
+
+    init(_ item: StrokeItem, among items: [StrokeItem]) {
+        let isNamed = item.kind != .none && item.kind != .unknown
+        let alike = isNamed ? items.filter { $0.kind == item.kind } : []
+        facts = [Self.run(item, alike), Self.place(item, alike), Self.swing(item, alike)].compactMap { $0 }
+        legend = Self.legend(item.kind, hasBand: facts.contains { $0.usual != nil }, count: alike.count)
     }
 
     /// Knowing it beforehand would colour the judgement of a doubtful ball.
-    private static func run(_ item: StrokeItem) -> Stat {
-        guard item.outcome != nil else { return Stat(name: "Tốc độ chạy", value: "?", note: "hiện sau khi ghi") }
-        guard !item.isFar else { return Stat(name: "Tốc độ chạy", value: "–", note: "nửa sân xa, không đo được") }
-        return item.runMPS.map { Stat(name: "Tốc độ chạy", value: Format.number($0, digits: 1), unit: "m/s") } ?? Stat(name: "Tốc độ chạy", value: "–")
+    private static func run(_ item: StrokeItem, _ alike: [StrokeItem]) -> StrokeFact? {
+        let name = "Tốc độ chạy"
+        guard item.depth != nil, item.kind != .none else { return nil }
+        guard item.outcome != nil else { return StrokeFact(name: name, value: "?", remark: "hiện sau khi chấm") }
+        guard !item.isFar, let speed = item.runMPS else { return StrokeFact(name: name, value: "–", remark: item.isFar ? "nửa sân xa, không đo được" : "không đo được") }
+        return compared(name, speed, Format.number(speed, digits: 1), "m/s", with: alike.filter { !$0.isFar }.compactMap(\.runMPS),
+                        below: "chậm hơn hay gặp", above: "nhanh hơn hay gặp")
+    }
+
+    private static func place(_ item: StrokeItem, _ alike: [StrokeItem]) -> StrokeFact {
+        guard let depth = item.depth else { return StrokeFact(name: "Chỗ đứng", value: "–", remark: "không thấy trong hình") }
+        return compared(depth <= 0 ? "Trong sân" : "Sau vạch cuối", depth, Format.number(abs(depth), digits: 1), "m", with: alike.compactMap(\.depth),
+                        below: "gần lưới hơn hay gặp", above: "lùi xa hơn hay gặp")
+    }
+
+    /// `nil` when the Watch was on the other wrist.
+    private static func swing(_ item: StrokeItem, _ alike: [StrokeItem]) -> StrokeFact? {
+        guard item.kind != .none, let speed = item.peakDPS else { return nil }
+        return compared("Tốc độ vung", speed, Format.number(speed), "°/s", with: alike.compactMap(\.peakDPS),
+                        below: "chậm hơn hay gặp", above: "nhanh hơn hay gặp")
+    }
+
+    private static func compared(_ name: String, _ value: Double, _ text: String, _ unit: String, with others: [Double],
+                                 below: String, above: String) -> StrokeFact {
+        guard let range = UsualRange(others) else { return StrokeFact(name: name, value: text, unit: unit) }
+        let remark: String
+        switch range.place(of: value) {
+        case .below: remark = below
+        case .inside: remark = "như hay gặp"
+        case .above: remark = above
+        }
+        return StrokeFact(name: name, value: text, unit: unit, remark: remark, usual: range.picture(of: value))
+    }
+
+    private static func legend(_ kind: StrokeKind, hasBand: Bool, count: Int) -> String {
+        if kind == .none { return "" }
+        if kind == .unknown { return "Chọn loại cú để so với các cú cùng loại." }
+        let name = kind.title.lowercased()
+        if hasBand { return "Vệt đậm: một nửa số cú \(name) của bạn trong buổi này. Khác hay gặp chưa chắc là lý do hỏng." }
+        return "Cần \(TennisConfig.swingMinStrokes) cú \(name) trong buổi để biết thế nào là hay gặp. Buổi này có \(count)."
     }
 }
 
 extension StrokeItem {
     /// Who named the stroke, so that a guess is never taken for a fact.
     var namedBy: String {
-        if isAdded { return "Bạn đã thêm" }
-        if isCorrected { return kind == .none ? "Bạn đã bỏ" : "Bạn đã chọn loại" }
-        return kind == .unknown ? "App chưa chắc loại" : "App đoán loại"
+        if isAdded { return "bạn đã thêm" }
+        if isCorrected { return kind == .none ? "bạn đã bỏ" : "bạn đã chọn loại" }
+        return kind == .unknown ? "app chưa chắc loại" : "app đoán loại"
     }
-}
-
-/// How to judge a stroke. The same words wherever results are recorded.
-enum OutcomeRules {
-    static let short = "Vào: bóng nảy trong sân đơn, chạm vạch cũng tính"
-
-    static let paragraphs = [
-        "Vào là bóng qua lưới và nảy trong sân đơn; chạm vạch là vào. Đánh đôi cũng tính theo sân đơn, để buổi nào cũng so được với nhau.",
-        "Lưới là bóng vướng lưới. Ngoài là bóng nảy ngoài sân đơn.",
-        "Bóng ở vạch xa rất nhỏ: chụm hai ngón hoặc chạm hai lần để phóng to, bấm 1× để xem chậm, bấm nút khung hình để đi từng hình.",
-        "Hãy ghi mọi cú, kể cả cú khó nhìn. Chỉ ghi những cú dễ nhìn thì tỷ lệ hỏng không còn đúng với cả buổi. Xem kỹ rồi vẫn không thấy thì mới chọn Không rõ.",
-    ]
 }

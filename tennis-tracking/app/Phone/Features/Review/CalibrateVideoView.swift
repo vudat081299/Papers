@@ -17,29 +17,9 @@ struct CalibrateVideoView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: Space.l) {
-                    picture
-                    VStack(spacing: Space.xs) {
-                        Text(Format.clock(second)).font(.title2.bold().monospacedDigit()).accessibilityHidden(true)
-                        Slider(value: $second, in: 0...duration) { Text("Thời điểm trong video") }
-                            .tint(Palette.accent)
-                            .accessibilityValue(Format.clock(second))
-                    }
-                    Text(isFirst ? "Chọn lúc không ai che vạch sân." : "Máy bị xê dịch? Chọn ngay sau lúc đó.").font(.subheadline)
-                    Button("Đánh dấu trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil)
-                    if !isFirst {
-                        MoreText(["Vạch vàng là lần đánh dấu đang dùng.", "Lần đánh dấu mới áp dụng từ thời điểm bạn chọn trở đi. Phần trước đó giữ như cũ."],
-                                 title: "Đánh dấu lại thì sao?")
-                    }
-                }
-                .foregroundStyle(Palette.ink)
-                .padding(Space.l)
-            }
-            .screenBackground()
-            .navigationTitle("Đánh dấu vạch sân")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } } }
+            PictureStage { chooser } page: { ScrollView { next.padding(Space.page) } }
+                .nightNavigation("Đánh dấu vạch sân")
+                .toolbar { ToolbarItem(placement: .topBarLeading) { Button { dismiss() } label: { BarIcon("xmark") }.accessibilityLabel("Đóng") } }
         }
         .task(id: second) { await load() }
         .fullScreenCover(isPresented: $isTapping) {
@@ -52,6 +32,31 @@ struct CalibrateVideoView: View {
                 }
             }
         }
+    }
+
+    /// The moment of the video to mark the lines on.
+    private var chooser: some View {
+        VStack(spacing: Space.xs) {
+            picture
+            Text(Format.clock(second)).font(.title2.bold().monospacedDigit()).accessibilityHidden(true).padding(.top, Space.s)
+            Slider(value: $second, in: 0...duration) { Text("Thời điểm trong video") }
+                .tint(Palette.onNight)
+                .padding(.horizontal, Space.page)
+                .accessibilityValue(Format.clock(second))
+        }
+        .padding(.bottom, Radius.page + Space.s)
+    }
+
+    private var next: some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            Text(isFirst ? "Chọn lúc không ai che vạch sân" : "Máy bị xê dịch? Chọn ngay sau lúc đó").font(.title2.bold())
+            Button("Đánh dấu trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil)
+            if !isFirst {
+                MoreText(["Vạch vàng là lần đánh dấu đang dùng.", "Lần đánh dấu mới áp dụng từ thời điểm bạn chọn trở đi. Phần trước đó giữ như cũ."],
+                         title: "Đánh dấu lại thì sao?")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var picture: some View {
@@ -68,7 +73,6 @@ struct CalibrateVideoView: View {
             }
         }
         .aspectRatio(16 / 9, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.court, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(failed ? "Không đọc được hình ở lúc này" : "Khung hình ở \(Format.clock(second))")
     }

@@ -4,8 +4,6 @@ import TennisCore
 /// Makes the file at once and opens the share sheet when it is ready. `session` is `nil` for every session.
 @MainActor
 struct WebExportView: View {
-    private static let page = "https://vudat081299.github.io/Papers/pages/tennis-dashboard.html"
-
     private let app: AppModel
     private let session: String?
     @State private var model: WebExportModel
@@ -20,22 +18,10 @@ struct WebExportView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: Space.l) {
-                    Card { status }
-                    if let unfinishedNote { Notice(.info, text: unfinishedNote) }
-                    if let output = model.output, output.unreadable > 0 {
-                        Notice(.warning, text: "\(output.unreadable) buổi không có trong file vì không đọc được. Các buổi khác không bị ảnh hưởng.")
-                    }
-                    guide
-                }
-                .padding(Space.l)
-            }
-            .screenBackground()
-            .navigationTitle("Xuất cho máy tính")
-            .navigationBarTitleDisplayMode(.inline)
+            WebExportPage(phase: model.phase, isWholeCollection: session == nil, unfinishedNote: unfinishedNote, onSend: { isSharing = true }, onRetry: { model.start() })
+                .nightNavigation("Xuất cho máy tính")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(isRunning ? "Huỷ" : "Đóng") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button(isRunning ? "Huỷ" : "Đóng") { dismiss() } }
             }
         }
         .sheet(isPresented: $isSharing) {
@@ -51,39 +37,6 @@ struct WebExportView: View {
             }
         }
         .onDisappear { model.close() }
-    }
-
-    @ViewBuilder private var status: some View {
-        switch model.phase {
-        case .idle, .running:
-            if case .running(let done, let total) = model.phase, total > 1 {
-                ProgressView(value: Double(done), total: Double(total)) {
-                    Text(done < total ? "Đang gom số liệu, buổi \(done + 1) trên \(total)" : "Đang tính câu trả lời từ \(total) buổi").font(.subheadline)
-                }
-            } else {
-                ProgressView("Đang gom số liệu…").frame(maxWidth: .infinity)
-            }
-        case .ready(let output):
-            Label("File đã sẵn sàng", systemImage: "checkmark.circle.fill").font(.headline)
-            Text("\(output.sessions) buổi, \(output.strokes) cú.").font(.subheadline)
-            Button("Gửi file") { isSharing = true }.buttonStyle(.primary)
-        case .failed(let text):
-            Label("Chưa tạo được file", systemImage: "xmark.octagon").font(.headline)
-            Text(text).font(.subheadline).foregroundStyle(Palette.faint)
-            Button("Thử lại") { model.start() }.buttonStyle(.primary)
-        }
-    }
-
-    private var guide: some View {
-        Card("Xem trên máy tính") {
-            Text("Gửi file sang máy tính bằng AirDrop, hoặc lưu vào Tệp. Trên máy tính, mở trang Tennis Dashboard rồi chọn file này:").font(.subheadline)
-            Text(Self.page).font(.subheadline.monospaced()).textSelection(.enabled)
-            Text("File chỉ có số liệu của các cú, không có video và tiếng.").font(.subheadline)
-            if session != nil {
-                Text("File của một buổi không có phần Trả lời, vì phần ấy cần mọi buổi. Muốn có, hãy xuất từ danh sách buổi chơi.")
-                    .font(.footnote).foregroundStyle(Palette.faint)
-            }
-        }
     }
 
     private var isRunning: Bool { if case .running = model.phase { return true } else { return false } }

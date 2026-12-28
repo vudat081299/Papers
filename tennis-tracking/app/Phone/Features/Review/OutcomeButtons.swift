@@ -1,15 +1,15 @@
 import SwiftUI
 import TennisCore
 
-/// In, net, out, not clear. The one chosen has a coloured edge and ground.
+/// In, out, net, not clear.
 @MainActor
 struct OutcomeButtons: View {
     enum Arrangement {
-        /// Two by two, for the thumb.
-        case grid(height: CGFloat)
+        /// Two by two, for the thumb. They grow with the room they get.
+        case grid
         /// One row among other things.
         case row
-        /// One above the other, on top of a picture.
+        /// One above the other, beside a picture.
         case column
     }
 
@@ -19,14 +19,18 @@ struct OutcomeButtons: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: columns), spacing: Space.s) {
-            ForEach(ShotOutcome.buttons, id: \.self) { outcome in
-                Button { onTap(outcome) } label: { face(outcome) }
-                    .buttonStyle(OutcomeButtonStyle(outcome: outcome, isOn: selected == outcome, height: height, isOnPicture: isOnPicture))
-                    .accessibilityLabel("Kết quả: \(outcome.title)")
-                    .accessibilityAddTraits(selected == outcome ? .isSelected : [])
+        VStack(spacing: gap) {
+            ForEach(rows, id: \.self) { row in
+                HStack(spacing: gap) { ForEach(row, id: \.self) { button($0) } }
             }
         }
+        // Larger, "Không rõ" has no room in half the width.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private var rows: [[ShotOutcome]] {
+        let all = ShotOutcome.buttons
+        return stride(from: 0, to: all.count, by: columns).map { Array(all[$0..<min($0 + columns, all.count)]) }
     }
 
     private var columns: Int {
@@ -38,51 +42,48 @@ struct OutcomeButtons: View {
         }
     }
 
-    private var height: CGFloat {
+    private var heights: ClosedRange<CGFloat> {
         switch arrangement {
-        case .grid(let height): return height
-        case .row: return 72
-        case .column: return 48
+        case .grid: return 64...98
+        case .row: return 72...72
+        case .column: return 48...56
         }
     }
 
-    private var isOnPicture: Bool { if case .column = arrangement { return true } else { return false } }
+    private var gap: CGFloat { arrangement == .grid ? 10 : Space.s }
+
+    private func button(_ outcome: ShotOutcome) -> some View {
+        let isOn = selected == outcome
+        return Button { onTap(outcome) } label: { face(outcome) }
+            .buttonStyle(TileButtonStyle(isOn: isOn, heights: heights, radius: arrangement == .grid ? Radius.tile : Radius.button))
+            .accessibilityLabel("Kết quả: \(outcome.title)")
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
 
     @ViewBuilder private func face(_ outcome: ShotOutcome) -> some View {
+        let symbol = Image(systemName: outcome.symbol).accessibilityHidden(true)
+        let name = Text(outcome.title).lineLimit(1).minimumScaleFactor(0.6)
         switch arrangement {
-        case .grid:
-            HStack(spacing: Space.s) { symbol(outcome); name(outcome) }.font(.title3.bold())
-                // Larger, "Không rõ" has no room beside its sign.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        case .row:
-            VStack(spacing: 6) { symbol(outcome).font(.title3.bold()); name(outcome).font(.subheadline.weight(.semibold)) }
-        case .column:
-            HStack(spacing: Space.s) { symbol(outcome); name(outcome); Spacer(minLength: 0) }.font(.subheadline.bold())
+        case .grid: VStack(spacing: Space.s) { symbol.font(.title2.bold()); name.font(.headline) }
+        case .row: VStack(spacing: 6) { symbol.font(.headline); name.font(.subheadline.weight(.semibold)) }
+        case .column: HStack(spacing: Space.s) { symbol; name; Spacer(minLength: 0) }.font(.subheadline.weight(.semibold))
         }
     }
-
-    private func symbol(_ outcome: ShotOutcome) -> some View { Image(systemName: outcome.symbol).foregroundStyle(outcome.ink).accessibilityHidden(true) }
-    private func name(_ outcome: ShotOutcome) -> some View { Text(outcome.title).lineLimit(1).minimumScaleFactor(0.6) }
 }
 
-private struct OutcomeButtonStyle: ButtonStyle {
-    let outcome: ShotOutcome
+private struct TileButtonStyle: ButtonStyle {
     let isOn: Bool
-    let height: CGFloat
-    /// The picture behind it shows through.
-    let isOnPicture: Bool
+    let heights: ClosedRange<CGFloat>
+    let radius: CGFloat
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.button, style: .continuous)
         let isLit = isOn || configuration.isPressed
         configuration.label
-            .foregroundStyle(isLit ? outcome.ink : Palette.ink)
+            .foregroundStyle(isLit ? Palette.onAccent : Palette.ink)
             .padding(.horizontal, Space.s)
             .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: height)
-            .background(isLit ? outcome.ink.opacity(0.14) : .clear, in: shape)
-            .background(Palette.surface.opacity(isOnPicture ? 0.8 : 1), in: shape)
-            .overlay { shape.strokeBorder(isLit ? outcome.ink : Palette.outline, lineWidth: isLit ? 2 : 1) }
+            .frame(maxWidth: .infinity, minHeight: heights.lowerBound, idealHeight: heights.lowerBound, maxHeight: heights.upperBound)
+            .background(isLit ? Palette.accent : Palette.tile, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .contentShape(Rectangle())
     }
 }

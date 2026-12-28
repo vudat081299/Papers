@@ -9,6 +9,7 @@ struct AddStrokeView: View {
     @State private var clip = ClipPlayer()
     @State private var kind: StrokeKind = .forehand
     @State private var added = 0
+    @State private var framing = PictureFraming.whole
     @State private var curve: ClipCurve?
     /// The part of the video that the curve shows.
     @State private var page: ClosedRange<Double>
@@ -22,25 +23,20 @@ struct AddStrokeView: View {
 
     var body: some View {
         NavigationStack {
-            ClipScreen(clip, frame: model.frameSeconds) {
+            ClipScreen(clip, frame: model.frameSeconds, framing: $framing) {
                 SpeedCurve(curve: curve, clip: clip)
             } side: {
                 VStack(spacing: Space.s) {
                     KindMenu(title: kind.title, current: kind) { kind = $0 }
-                        .padding(.horizontal, Space.m)
-                        .background(Palette.surface.opacity(0.8), in: Capsule())
                     add
                 }
-                .frame(width: 180)
-            } details: { _ in
-                ScrollView { details.padding(Space.l) }
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        add.bottomBar()
-                    }
+                .frame(width: 170)
+            } page: {
+                ScrollView { details.padding(Space.page) }
+                    .safeAreaInset(edge: .bottom, spacing: 0) { add.bottomBar() }
             }
-            .navigationTitle("Thêm cú bị sót")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            .nightNavigation("Thêm cú bị sót")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Xong") { dismiss() } } }
         }
         .onAppear { clip.search(model.duration) }
         .plays(url, on: clip)

@@ -104,7 +104,7 @@ private struct PeakLabel: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .padding(.horizontal, 3)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .background(Palette.background, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                 .frame(width: max(0, room), height: 16, alignment: isLeft ? .trailing : .leading)
                 .offset(x: isLeft ? 0 : mark.x + 9, y: mark.y - 8)
                 .allowsHitTesting(false)

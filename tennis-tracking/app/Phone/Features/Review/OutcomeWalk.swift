@@ -21,6 +21,13 @@ final class OutcomeWalk {
         }
     }
 
+    enum Stage: Equatable {
+        case opening, unreadable
+        case asking(StrokeItem)
+        /// Past the last stroke, or nothing to go through.
+        case done
+    }
+
     /// How long a tapped button stays filled before the next stroke comes.
     static let pause = Duration.milliseconds(150)
 
@@ -47,8 +54,20 @@ final class OutcomeWalk {
     var item: StrokeItem? { ids.flatMap { $0.indices.contains(index) ? review.item($0[index]) : nil } }
     var left: Int { (ids?.count ?? 0) - index }
     var canGoBack: Bool { index > 0 }
-    /// Past the last stroke, or nothing to go through.
-    var isDone: Bool { ids != nil && item == nil }
+
+    var stage: Stage {
+        if let item { return .asking(item) }
+        if ids != nil { return .done }
+        return review.loadFailed ? .unreadable : .opening
+    }
+
+    /// Of all strokes this walk is about, also those given a result on another day.
+    var share: Double {
+        let open = (ids ?? []).filter { review.item($0)?.outcome == nil }.count
+        let recorded = tally.recorded
+        return recorded + open == 0 ? 0 : Double(recorded) / Double(recorded + open)
+    }
+
     /// Strokes of any kind that could be recorded once this walk is over.
     var others: Int { purpose == .others ? 0 : queue(.others).count }
 
@@ -123,7 +142,7 @@ final class OutcomeWalk {
         chosen = nil
         guard self.item?.id == item.id else { return nil }
         record(outcome)
-        return "Đã ghi \(outcome.title). " + (left > 0 ? "Còn \(left) cú." : "Đã đi hết.")
+        return "Đã chấm \(outcome.title). " + (left > 0 ? "Còn \(left) cú." : "Đã đi hết.")
     }
 
     /// The next stroke comes at once; saving goes on meanwhile.

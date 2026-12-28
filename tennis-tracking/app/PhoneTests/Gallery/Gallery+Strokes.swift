@@ -3,7 +3,7 @@ import TennisCore
 @testable import TennisTracking
 
 extension Gallery {
-    static let strokes: [GalleryPage] = [lists, single, walk, finding, analysis].flatMap { $0 }
+    static let strokes: [GalleryPage] = [lists, single, walk, finding, export, analysis].flatMap { $0 }
 
     private static let lists: [GalleryPage] = [
         GalleryPage("strokes-list") { data in
@@ -34,12 +34,19 @@ extension Gallery {
         GalleryPage("stroke-recorded", seconds: 3) { data in detail(await data.review(data.filmed)) { $0.outcome != nil } },
         GalleryPage("stroke-wide", isWide: true, seconds: 3) { data in detail(await data.review(data.filmed)) { _ in true } },
         GalleryPage("stroke-watch-only", seconds: 3) { data in detail(await data.review(data.long)) { _ in true } },
-        GalleryPage("stroke-unknown") { _ in NamingSheet() },
+        GalleryPage("stroke-parts") { _ in PartsSheet() },
+        GalleryPage("stroke-editor") { data in
+            let item = await data.review(data.filmed).items.first { $0.outcome != nil }!
+            StrokeEditor(item: item, onResult: { _ in }, onClear: {}, onKind: { _ in })
+        },
+        GalleryPage("stroke-small", seconds: 3) { data in small(detail(await data.review(data.filmed)) { $0.outcome != nil }) },
     ]
 
     private static let walk: [GalleryPage] = [
         GalleryPage("walk", seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands) },
+        GalleryPage("walk-small", seconds: 4) { data in small(OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands)) },
         GalleryPage("walk-wide", isWide: true, seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands) },
+        GalleryPage("walk-nothing") { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .forehands) },
         GalleryPage("walk-nothing-wide", isWide: true) { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .forehands) },
         GalleryPage("walk-done", seconds: 4) { data in
             let model = try await data.unfinished(data.filmed)
@@ -79,6 +86,20 @@ extension Gallery {
         GalleryPage("merge") { data in MergeView(partners: data.app.sessions!) { _ in } },
     ]
 
+    private static let export: [GalleryPage] = [
+        exportPage("export-running", .running(done: 3, total: 9)),
+        exportPage("export-ready", .ready(WebExporter.Output(url: URL(fileURLWithPath: "/tennis.json"), sessions: 9, strokes: 1204, unreadable: 1))),
+        exportPage("export-failed", .failed(WebExportModel.message(WebExporter.Failure.noStrokes))),
+    ]
+
+    private static func exportPage(_ name: String, _ phase: WebExportModel.Phase) -> GalleryPage {
+        GalleryPage(name) { _ in
+            screen {
+                WebExportPage(phase: phase, isWholeCollection: true, unfinishedNote: nil, onSend: {}, onRetry: {}).nightNavigation("Xuất cho máy tính")
+            }
+        }
+    }
+
     /// Without Vision, which takes minutes on a simulator.
     private static func pick(_ model: ReviewModel, find: @escaping @Sendable (VideoStill) async -> [CGRect]) -> WearerPick {
         WearerPick(review: model, url: model.videoURL!, places: [model.videoStart + 10, model.videoStart + 40], find: find)
@@ -98,6 +119,9 @@ extension Gallery {
         return screen { StrokeDetailView(model: model, ids: model.items.map(\.id), start: start.id) }
     }
 
+    /// The smallest phone.
+    private static func small<Content: View>(_ content: Content) -> some View { content.frame(width: 375, height: 667) }
+
     private static func screen<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         NavigationStack { content() }
     }
@@ -109,7 +133,7 @@ private struct RowSheet: View {
 
     var body: some View {
         List {
-            ForEach(looks) { StrokeRow(item: $0).listRowBackground(Palette.surface) }
+            ForEach(looks) { StrokeRow(item: $0).listRowBackground(Color.clear) }
         }
         .scrollContentBackground(.hidden)
         .screenBackground()
@@ -128,19 +152,29 @@ private struct RowSheet: View {
     }
 }
 
-/// The parts for a stroke without a name, and the result buttons in their other states.
-private struct NamingSheet: View {
+/// The parts of the page of a stroke in the states that the synthetic sessions do not have.
+private struct PartsSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
+                StrokeFactRows(facts: StrokeFacts(stroke(40, run: 3.2, outcome: .out), among: usual))
+                StrokeFactRows(facts: StrokeFacts(stroke(40, run: 3.2, outcome: nil), among: usual))
+                StrokeFactRows(facts: StrokeFacts(stroke(40, run: 3.2, outcome: .in), among: Array(usual.prefix(9))))
                 KindChips { _ in }
                 KindChips(selected: .backhand) { _ in }
                 ForEach(ShotOutcome.buttons, id: \.self) { OutcomeButtons(arrangement: .row, selected: $0) { _ in } }
-                OutcomeButtons(arrangement: .grid(height: 80), selected: .in) { _ in }
+                OutcomeButtons(arrangement: .grid, selected: .in) { _ in }
             }
-            .padding(Space.l)
+            .padding(Space.page)
         }
         .screenBackground()
+    }
+
+    private var usual: [StrokeItem] { (0..<36).map { stroke($0, run: 1 + Double($0 * 7 % 36) / 20, outcome: .in) } }
+
+    private func stroke(_ id: Int, run: Double, outcome: ShotOutcome?) -> StrokeItem {
+        StrokeItem(id: "\(id)", tWatch: Double(id), kind: .forehand, confidence: 1, peakDPS: 1500 + Double(id * 13 % 36) * 10, minute: Double(id), outcome: outcome,
+                   depth: 0.4 + Double(id * 11 % 36) / 30, runMPS: run, isCorrected: false)
     }
 }
 

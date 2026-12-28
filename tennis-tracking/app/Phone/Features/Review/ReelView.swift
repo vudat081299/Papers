@@ -8,6 +8,7 @@ struct ReelView: View {
     @State private var reel: Reel
     @State private var clip = ClipPlayer()
     @State private var curve: ClipCurve?
+    @State private var framing = PictureFraming.whole
 
     init(model: ReviewModel, items: [StrokeItem]) {
         self.model = model
@@ -15,18 +16,17 @@ struct ReelView: View {
     }
 
     var body: some View {
-        ClipScreen(clip, frame: model.frameSeconds) {
+        ClipScreen(clip, frame: model.frameSeconds, framing: $framing) {
             SpeedCurve(curve: curve, clip: clip)
         } side: {
             EmptyView()
-        } details: { _ in
+        } page: {
             VStack(spacing: 0) {
-                ReelHeading(model: model, reel: reel, clip: clip).padding(Space.l)
+                ReelHeading(model: model, reel: reel, clip: clip).padding(.horizontal, Space.page).padding(.top, 18).padding(.bottom, Space.s)
                 list
             }
         }
-        .navigationTitle("Xem liền")
-        .navigationBarTitleDisplayMode(.inline)
+        .nightNavigation("Xem liền")
         .toolbar(.hidden, for: .tabBar)
         .onAppear { clip.show(reel.ranges.map(\.span), loops: false) }
         .plays(model.videoURL, on: clip)
@@ -44,18 +44,17 @@ struct ReelView: View {
                 ForEach(reel.items) { item in
                     let range = reel.range(of: item)
                     let isOn = range == clip.index
-                    let isFirst = item.id == reel.items.first?.id
-                    let isLast = item.id == reel.items.last?.id
                     Button { if let range { clip.play(range: range) } } label: {
                         StrokeRow(item: item)
-                            .padding(.horizontal, Space.l * 2)
+                            .padding(.horizontal, Space.m)
                             .padding(.vertical, Space.s)
-                            .background(CardRowBackground(isFirst: isFirst, isLast: isLast, fill: isOn ? Palette.jadePale : Palette.surface))
+                            .background(isOn ? Palette.jadePale : .clear, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
+            .padding(.horizontal, Space.s)
             .padding(.bottom, Space.l)
         }
     }
@@ -70,7 +69,7 @@ private struct ReelHeading: View {
 
     var body: some View {
         if let item = reel.stroke(at: clip.time, in: clip.index) {
-            StrokeHeading(item: item, detail: "\(Format.clock(item.minute * 60)) · đoạn \(clip.index + 1)/\(reel.ranges.count)") {
+            StrokeHeading(item: item, detail: "phút \(Format.clock(item.minute * 60)), đoạn \(clip.index + 1) trên \(reel.ranges.count)") {
                 NavigationLink("Sửa") { StrokeDetailView(model: model, ids: reel.items.map(\.id), start: item.id) }.buttonStyle(.text)
             }
         }

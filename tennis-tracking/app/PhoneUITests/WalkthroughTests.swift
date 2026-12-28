@@ -80,7 +80,7 @@ final class WalkthroughTests: XCTestCase {
             shoot("08-results")
             for _ in 0..<2 { tap(button("Vào"), "the button In") }
             shoot("09-results-next")
-            tap(app.navigationBars.buttons["Xong"], "the button to close the results")
+            tap(app.buttons["Đóng"], "the button to close the results")
         }
 
         for (item, name) in [("Đánh dấu lại vạch sân", "10-calibrate"), ("Khớp giờ bằng tay", "11-clock")] {

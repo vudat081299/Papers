@@ -21,7 +21,7 @@ struct StrokeListSection: View {
             Group {
                 if let picked { choice(item, isOn: picked.contains(item.id)) } else { link(item, among: ids) }
             }
-            .cardRow(isFirst: item.id == ids.first, isLast: item.id == ids.last)
+            .pageRow(isFirst: item.id == ids.first)
         }
     }
 
@@ -58,5 +58,14 @@ struct StrokeListSection: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, Space.xl)
         .bareRow()
+    }
+}
+
+private extension View {
+    /// A row straight on the page, with a thin line above it.
+    func pageRow(isFirst: Bool) -> some View {
+        listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 0, leading: Space.l, bottom: 0, trailing: Space.l))
+            .listRowBackground(Color.clear.overlay(alignment: .top) { if !isFirst { Hairline().padding(.leading, Space.l) } })
     }
 }

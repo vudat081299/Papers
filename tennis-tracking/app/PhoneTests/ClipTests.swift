@@ -49,7 +49,7 @@ final class ClipTests: XCTestCase {
     }
 
     func testWhatIsUnderTheFingersStays() {
-        let size = CGSize(width: 400, height: 200)
+        let size = CGSize(width: 400, height: 225)
         let point = CGPoint(x: 50, y: -20)
         let zoom = PictureZoom().pinched(by: 2, at: point, in: size)
         XCTAssertEqual(zoom.scale, 2)
@@ -59,9 +59,9 @@ final class ClipTests: XCTestCase {
     }
 
     func testNoEdgeComesInsideTheFrame() {
-        let size = CGSize(width: 400, height: 200)
+        let size = CGSize(width: 400, height: 225)
         let zoom = PictureZoom().pinched(by: 2, at: .zero, in: size)
-        XCTAssertEqual(zoom.moved(by: CGSize(width: 900, height: -900), in: size).offset, CGSize(width: 200, height: -100))
+        XCTAssertEqual(zoom.moved(by: CGSize(width: 900, height: -900), in: size).offset, CGSize(width: 200, height: -112.5))
         XCTAssertEqual(zoom.pinched(by: 0.1, at: CGPoint(x: 100, y: 0), in: size), PictureZoom())
         XCTAssertEqual(PictureZoom().pinched(by: 90, at: .zero, in: size).scale, PictureZoom.largest)
         XCTAssertEqual(PictureZoom().moved(by: CGSize(width: 30, height: 0), in: size), PictureZoom())

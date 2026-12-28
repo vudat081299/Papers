@@ -1,14 +1,28 @@
 import CoreGraphics
 
-/// Two fingers on the picture. Points are measured from its centre.
+/// A wide picture inside a frame of any shape, brought closer or moved with the fingers. Points are measured from the centre of the frame.
 struct PictureZoom: Equatable, Sendable {
     static let largest: CGFloat = 5
     static let doubleTap: CGFloat = 2.5
 
+    /// 1 shows the whole picture.
     private(set) var scale: CGFloat = 1
     private(set) var offset: CGSize = .zero
 
     var isOn: Bool { scale > 1.01 }
+
+    /// As close as `focus` allows, and without empty ground around the picture.
+    static func on(_ focus: PictureFocus, in size: CGSize) -> PictureZoom {
+        let picture = whole(in: size)
+        guard picture.width > 0, focus.box.width > 0, focus.box.height > 0 else { return PictureZoom() }
+        let filling = max(size.width / picture.width, size.height / picture.height)
+        let fitting = min(size.width / (picture.width * focus.box.width), size.height / (picture.height * focus.box.height))
+        var result = PictureZoom()
+        result.scale = min(largest, max(filling, fitting, 1))
+        result.offset.width = (0.5 - focus.box.midX) * picture.width * result.scale
+        result.offset.height = (0.5 - focus.box.midY) * picture.height * result.scale
+        return result.kept(in: size)
+    }
 
     /// What is under the fingers stays there.
     func pinched(by factor: CGFloat, at point: CGPoint, in size: CGSize) -> PictureZoom {
@@ -27,12 +41,38 @@ struct PictureZoom: Equatable, Sendable {
         return result.kept(in: size)
     }
 
-    /// No edge of the picture comes inside the frame.
+    /// The videos are 16:9.
+    private static func whole(in size: CGSize) -> CGSize {
+        let width = min(size.width, size.height * 16 / 9)
+        return CGSize(width: width, height: width * 9 / 16)
+    }
+
+    /// No edge of the picture comes inside the frame, and a side that is smaller than the frame stays in the middle.
     private func kept(in size: CGSize) -> PictureZoom {
-        let room = CGSize(width: size.width * (scale - 1) / 2, height: size.height * (scale - 1) / 2)
+        let picture = Self.whole(in: size)
+        let room = CGSize(width: max(0, picture.width * scale - size.width) / 2, height: max(0, picture.height * scale - size.height) / 2)
         var result = self
         result.offset.width = min(room.width, max(-room.width, offset.width))
         result.offset.height = min(room.height, max(-room.height, offset.height))
         return result
+    }
+}
+
+/// How the picture is shown now.
+enum PictureFraming: Equatable, Sendable {
+    case whole
+    /// On the focus of the screen, or on the middle when it has none.
+    case close
+    /// Where the fingers left it.
+    case free(PictureZoom)
+
+    init(_ zoom: PictureZoom) { self = zoom.isOn ? .free(zoom) : .whole }
+
+    func zoom(on focus: PictureFocus?, in size: CGSize) -> PictureZoom {
+        switch self {
+        case .whole: return PictureZoom()
+        case .close: return focus.map { PictureZoom.on($0, in: size) } ?? PictureZoom().pinched(by: PictureZoom.doubleTap, at: .zero, in: size)
+        case .free(let zoom): return zoom
+        }
     }
 }

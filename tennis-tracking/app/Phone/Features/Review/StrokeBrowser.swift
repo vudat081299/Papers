@@ -14,29 +14,45 @@ final class StrokeBrowser {
     private(set) var chosen: ShotOutcome?
     /// The player went past the last stroke.
     private(set) var isDone = false
+    /// What the strokes of the list have in common, as it was when the screen opened.
+    private let name: String
 
     init(review: ReviewModel, ids: [String], start: String) {
         self.review = review
         self.ids = ids
         index = ids.firstIndex(of: start) ?? 0
+        name = Self.name(of: ids.compactMap(review.item))
     }
 
     var item: StrokeItem? { ids.indices.contains(index) ? review.item(ids[index]) : nil }
-    var hasPrevious: Bool { index > 0 }
-    var hasNext: Bool { index + 1 < ids.count }
+    var items: [StrokeItem] { ids.compactMap(review.item) }
+    var title: String { "\(name) \(index + 1) trên \(ids.count)" }
 
-    func previous() { if hasPrevious { index -= 1 } }
-    func next() { if hasNext { index += 1 } }
+    static func name(of items: [StrokeItem]) -> String {
+        guard let first = items.first else { return "Cú" }
+        if first.kind == .none { return "Nhịp bị loại" }
+        if items.allSatisfy({ $0.outcome?.isMiss == true }) { return "Cú hỏng" }
+        if items.allSatisfy(\.isMarked) { return "Cú đánh dấu" }
+        return first.kind != .unknown && items.allSatisfy { $0.kind == first.kind } ? first.kind.shortTitle : "Cú"
+    }
 
-    /// A first result moves on to the next stroke. A corrected one stays, so that the change can be seen; tapping it again clears it.
+    func canMove(by step: Int) -> Bool { ids.indices.contains(index + step) }
+    func move(by step: Int) { if canMove(by: step) { index += step } }
+    func go(to id: String) { if let place = ids.firstIndex(of: id) { index = place } }
+
+    /// A first result moves on to the next stroke. A corrected one stays, so that the change can be seen.
     func choose(_ outcome: ShotOutcome) async {
         guard chosen == nil, let item else { return }
-        guard item.outcome == nil else { return await review.setOutcome(item.outcome == outcome ? nil : outcome, for: item) }
+        guard item.outcome == nil else { return await review.setOutcome(outcome, for: item) }
         chosen = outcome
         await review.setOutcome(outcome, for: item)
         try? await Task.sleep(for: OutcomeWalk.pause)
         chosen = nil
         if review.error == nil, self.item?.id == item.id { advance() }
+    }
+
+    func clearResult() async {
+        if let item { await review.setOutcome(nil, for: item) }
     }
 
     func rename(_ kind: StrokeKind) async {
@@ -56,5 +72,5 @@ final class StrokeBrowser {
         }
     }
 
-    private func advance() { if hasNext { next() } else { isDone = true } }
+    private func advance() { if canMove(by: 1) { move(by: 1) } else { isDone = true } }
 }
