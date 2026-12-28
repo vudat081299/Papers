@@ -183,7 +183,8 @@ final class RecordingTests: XCTestCase {
         try Data(repeating: 1, count: 200).write(to: store.url(SessionStore.File.chunk(0), session: broken.sessionID))
 
         let queue = TransferQueue(store: store, sender: FakeSender())
-        let rescued = try await queue.refresh(active: active.sessionID)
+        await queue.setRecording(active.sessionID)
+        let rescued = try await queue.refresh()
         XCTAssertEqual(rescued, [crashed.sessionID])
         let items = await queue.items()
         XCTAssertEqual(items.map(\.id), [broken.sessionID, crashed.sessionID])
@@ -199,13 +200,13 @@ final class RecordingTests: XCTestCase {
         try record(running, seconds: 3, close: false)
         let queue = TransferQueue(store: store, sender: FakeSender())
         await queue.setRecording(running.sessionID)
-        let rescued = try await queue.refresh(active: nil)
+        let rescued = try await queue.refresh()
         XCTAssertEqual(rescued, [])
         XCTAssertTrue(FileManager.default.fileExists(atPath: store.directory(running.sessionID).path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.url(SessionStore.File.manifest, session: running.sessionID).path))
 
         await queue.setRecording(nil)
-        let later = try await queue.refresh(active: nil)
+        let later = try await queue.refresh()
         XCTAssertEqual(later, [running.sessionID])
     }
 

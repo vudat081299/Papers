@@ -8,7 +8,9 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 - Phép tính nằm ở `TennisCore`; `Watch/` và `Phone/` chỉ có giao diện và phần gọi thư viện của Apple.
 - `Phone/`: `App` dựng mọi thứ, `Features/<luồng>` có màn hình và model của nó, `Analysis` phân tích, `Data` là nơi duy nhất chạm đĩa và nối với Watch. Chỉ gọi theo chiều `Features → Analysis → Data → TennisCore`; feature này chỉ mở màn hình của feature kia. `Analysis` và `Data` không có View.
 - `Watch/`: `App`, `Services` (cảm biến, buổi tập, liên lạc), `Views`.
-- `*View` chỉ vẽ; `*Model` nạp, tính, ghi, một model cho một luồng màn hình; luật thuần là danh từ (`CaptureSafety`, `WearerPolicy`).
+- `*View` chỉ vẽ. Nạp, tính, ghi nằm ở model của luồng ấy: `*Model`, hoặc tên của việc (`OutcomeWalk`, `ClockMatch`). Luật thuần là danh từ (`CaptureSafety`, `WearerPolicy`).
+- Sửa file mà phân tích đang dùng thì gọi qua `AnalysisCenter.whilePaused`. Bước kế tiếp của phân tích chỉ quyết ở `NextStep`.
+- Màn hình có video: gắn `.plays(_:on:)`, đừng tự mở hay đóng `ClipPlayer`.
 - `app/Shared/` biên dịch thẳng vào cả hai app: log, máy, chữ và cách viết số dùng chung. Chữ hai app cùng nói chỉ viết ở `Shared/Text/`.
 - Lỗi của hệ thống ghi vào `Log`; người chơi đọc câu tiếng Việt, không hiện `localizedDescription`.
 - `TennisCore` chỉ import Foundation, để build và test được trên Linux.

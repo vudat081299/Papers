@@ -60,11 +60,10 @@ public actor TransferQueue {
     }
 
     /// Reads the sessions on disk and closes those a crash left open. Returns the ids that had to be rescued.
-    /// `active` is the session being recorded now, which must not be touched.
     @discardableResult
-    public func refresh(active: String? = nil) throws -> [String] {
+    public func refresh() throws -> [String] {
         var rescued: [String] = []
-        for session in try store.list() where session.sessionID != active && session.sessionID != recording {
+        for session in try store.list() where session.sessionID != recording {
             let id = session.sessionID
             if entries[id]?.outbox != nil { continue }
             let wasClosed = FileManager.default.fileExists(atPath: store.url(SessionStore.File.manifest, session: id).path)
