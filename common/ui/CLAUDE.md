@@ -5,8 +5,8 @@ Luật ở đây áp cho code của kit và giao diện của trang gắn kit. C
 
 | Cần | Đọc |
 |---|---|
-| Chọn component | `CATALOG.md`: `grep -in '<từ khoá tiếng Anh>' common/ui/CATALOG.md` |
-| Vẽ một hình tương tác | `FIGURE-GUIDE.md` |
+| Tìm component, cả bộ chung lẫn bộ ngành | `node common/ui/tools/kit-catalog.cjs --find '<từ khoá>'`, tiếng Việt hoặc tiếng Anh, có dấu hay không đều được; bảng đủ: `CATALOG.md` |
+| Vẽ một hình: chọn loại hình, làm chuyển động, kiểm | `FIGURE-GUIDE.md` |
 | Thêm, sửa component của kit, thêm bộ ngành | `COMPONENT-GUIDE.md` |
 | Cú pháp khối của file nội dung | `CONTENT-SCHEMA.md`: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` |
 | HTML, thuộc tính, hàm JS của một component | `README.md`: `grep -n '#<neo>' common/ui/README.md` rồi đọc hết mục ấy, đừng đọc cả file |
@@ -17,7 +17,7 @@ Lệnh trong tài liệu của kit chạy từ gốc repo.
 
 ## Nguyên tắc
 
-- Tìm ở `CATALOG.md` trước khi viết UI. Có thì dùng. Gần đúng thì thêm tuỳ chọn cho component ấy.
+- Tìm component có sẵn trước khi viết UI. Có thì dùng. Gần đúng thì thêm tuỳ chọn cho component ấy.
 - Không có, mà trang khác cũng dùng được: thêm component mới vào kit, đừng viết riêng trong trang.
 - Không có, và chỉ một trang cần: ghép từ class, token của kit; thiếu nữa mới viết CSS riêng của trang.
 
@@ -43,10 +43,12 @@ Lệnh trong tài liệu của kit chạy từ gốc repo.
 - Mọi con số trong hình tính thật, và hình làm đúng điều lời văn hứa.
 - Hình ở giá trị mặc định chiếm ít nhất nửa khung, và vẫn vừa khung ở giá trị lớn nhất của thanh trượt.
 - Trên điện thoại chữ SVG ≥ 11px thật, điều khiển vẫn thấy được khi kéo.
-- Hình có dòng chảy, hướng đi, trạng thái thì nên chuyển động.
-- Chuyển động phải nói một điều của nội dung, và không đẩy phần tử khác.
-- Chuyển động trang trí chỉ chạy khi rê chuột. Mô phỏng dài chỉ chạy khi bấm Play.
-- Máy đặt `prefers-reduced-motion` thì hình đứng yên vẫn đủ nghĩa.
+- Chỉ cho chuyển động khi chính sự vận động là điều phải thấy; so sánh trạng thái thì đặt cạnh nhau hoặc để vết.
+- Không gì tự chạy khi mở trang: mô phỏng chờ bấm Play, chuyển động trang trí chờ rê chuột. Chuyển động không đẩy phần tử khác.
+- Máy đặt `prefers-reduced-motion` thì vẫn xem được mọi kết quả của hình.
+- Bấm nút sang trạng thái khác thì trạng thái cũ còn vết, hoặc vật chạy sang chỗ mới.
+- Tiêu đề, caption, chú giải đúng ở mọi trạng thái của hình.
+- Thanh, cột bắt đầu từ 0.
 - Cách làm từng điều: `FIGURE-GUIDE.md`.
 
 ## Glossary

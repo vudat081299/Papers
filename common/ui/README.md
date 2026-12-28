@@ -29,6 +29,7 @@ Demo: [kit.html#setup](kit.html#setup)
   - `data-k-md-source` trong `kit-reference.html`
   - tên file luật trong dòng "Đọc:" của `tools/lint.cjs`: luật nội dung và cách dựng trang do repo chứa kit tự viết
   - đường `common/ui/` trong tài liệu, nếu đặt chỗ khác
+  - dùng Claude Code thì chép thêm `.claude/skills/ui-kit/`; bỏ dòng trỏ tới skill `build-page`, sửa danh sách thư mục trong `description`
 - Không dùng đường dẫn tuyệt đối `/…`: site có thể nằm trong một thư mục con (GitHub Pages: `/<tên repo>/`).
 - Chạy ở máy: `python3 -m http.server` ở gốc repo, mở `http://localhost:8000/`. Trang có `data-k-content` (nội dung ở JSON) cần HTTP;
   trang không có thì `file://` cũng chạy (module là script thường).
@@ -60,7 +61,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | Name | `detail` |
 |---|---|
 | `theme` | `{dark}` |
-| `step` | `{index, total, el}` |
+| `step` | `{index, total, el, initial}`; `initial: true` khi stepper vừa dựng, chưa ai bấm |
 | `tabs` | `{index, el}` |
 | `toggle` | `{el, value, pressed}` |
 | `modal` | `{open, el}` |
@@ -183,7 +184,7 @@ Khung chung của mọi component nhận dữ liệu người dùng. Trang chỉ
 
 - Trong file nội dung JSON: khối [`data-figure`](CONTENT-SCHEMA.md#data-figure).
 - Chỗ giữ trước khi dựng: `--k-reserve` trên class của component, hoặc `style="--k-reserve: 480px"` trên `figure`.
-- Dữ liệu sai: hiện khung báo trong hình, console có lỗi.
+- Dữ liệu sai: hiện khung báo trong hình, console có lỗi. Sai `name`, quên gắn bộ ngành: khung trống; `lint.cjs`, `ui-audit.cjs` báo.
 
 | `f.…` | Output |
 |---|---|
@@ -265,13 +266,15 @@ Chạy từ gốc repo, cần Node. Trừ `lint.cjs`, `kit-catalog.cjs`: cần t
 
 | Command | Checks |
 |---|---|
-| `node common/ui/tools/lint.cjs` | cú pháp, link, thuật ngữ, chữ nằm sai chỗ; vài giây |
-| `node common/ui/tools/kit-catalog.cjs --check` | `CATALOG.md` khớp `kit.html`, `kits/` và tài liệu; bỏ `--check` thì ghi lại bảng |
+| `node common/ui/tools/lint.cjs` | cú pháp, link, thuật ngữ, chữ nằm sai chỗ; `data-figure` sai `name` hay thiếu bộ ngành, tuỳ chọn lạ của `chart`; vài giây |
+| `node common/ui/tools/kit-catalog.cjs --check` | `CATALOG.md`, `kits/index.json` khớp `kit.html`, `kits/` và tài liệu; bỏ `--check` thì ghi lại |
+| `node common/ui/tools/kit-catalog.cjs --find '<từ khoá>'` | tìm component ở mọi bộ, có dấu hay không đều được |
 | `node common/ui/tools/smoke.cjs <trang…>` | lỗi console, request hỏng, tràn ngang ở 320 / 390 / 1280, sáng và tối |
-| `node common/ui/tools/ui-audit.cjs <trang…>` | nút, ô nhập, bảng không lấy từ kit |
+| `node common/ui/tools/ui-audit.cjs <trang…>` | nút, ô nhập, bảng không lấy từ kit; hình rỗng; lỗi console khi cuộn trang, khi mở từng ô |
 | `node common/ui/tools/check-ui.cjs cls <trang…>` | trang nhảy lúc tải |
 | `node common/ui/tools/check-ui.cjs text <trang…>` | chữ trong SVG đè nhau, kể cả khi kéo thanh trượt |
-| `node common/ui/tools/check-ui.cjs sheet <trang…>`, `drag <trang…>` | trang có lưới gallery: tấm không đổi chiều cao khi bấm; tay cầm kéo được bằng ngón tay |
+| `node common/ui/tools/check-ui.cjs still <trang…>` | hình trên trang tự chạy khi chưa bấm gì |
+| `node common/ui/tools/check-ui.cjs sheet <trang…>`, `drag <trang…>` | trang có lưới gallery: ô mở bằng chuột được dựng đủ, hình không tự chạy, tấm không đổi chiều cao khi bấm; tay cầm kéo được bằng ngón tay |
 | `node common/ui/tools/check-ui.cjs shot <trang> <out.png>` | chụp ảnh để xem bằng mắt |
 
 `cls`, `text`, `sheet`: chạy ở 1280 (mặc định) và thêm một lần `--w 390`. Tuỳ chọn khác: ghi chú đầu mỗi file.
@@ -376,7 +379,7 @@ Mở trang ở `localhost`, `127.0.0.1` hoặc `file://` thì kit báo ở conso
 
 - In: luôn theme sáng, mở mọi `details`, hiện mọi bước của stepper và mọi tab (kèm tên tab), bảng cuộn trải hết, bỏ nút và điều hướng. Đáp án quiz chưa trả lời vẫn giấu.
 - Component có phần bị ẩn bằng JS: thêm luật hiện ra vào `print.css`.
-- `forced-colors` (chế độ tương phản cao của hệ điều hành) bỏ hết màu nền: trạng thái "đang chọn" chỉ phân biệt bằng nền thì thêm vào `forced-colors.css`.
+- `forced-colors` (chế độ tương phản cao của hệ điều hành) bỏ hết màu nền: trạng thái "đang chọn" chỉ phân biệt bằng nền thì thêm vào `forced-colors.css`. Ô HTML mà màu là dữ liệu (chú giải, token) thì đặt `forced-color-adjust: none` ở cùng file.
 
 ### Text styles — `elements.css`, `layout.css` <!-- #text -->
 
@@ -1335,11 +1338,12 @@ Dùng cho nhiều hình, mẫu cùng loại: lưới ô nhỏ, bấm một ô m�
 </div>
 ```
 - Mỗi `template` thành một ô bấm được: hình thu nhỏ + tên. 4 cột, 2 cột ở ≤ 640px. Bấm thì mở nội dung trong tấm đáy, có Previous / Next.
-- Nhiều lưới cùng tên `data-k-gallery` dùng chung một tấm; Previous / Next đi qua hết.
+- Nhiều lưới cùng tên `data-k-gallery` dùng chung một tấm; Previous / Next đi qua hết. Giữa hai nút ghi tên nhóm (`.k-section--group`) và thứ tự trong nhóm ấy.
+- Nút Back của trình duyệt đóng tấm, không rời trang. Close, Esc trả lịch sử về như lúc chưa mở; Previous / Next không thêm mục lịch sử.
 - Tấm cao vừa nội dung của ô đang xem; hàng Previous / Next đứng yên ở đáy màn. Bấm trong tấm (HTML, khối gập, tab) không làm tấm đổi chiều cao, nút vừa bấm đứng yên.
 - `#id` mở thẳng tấm; `data-alias` giữ link cũ. Nội dung chỉ dựng khi mở lần đầu, sau đó giữ trạng thái.
 - Ô tìm: `div.k-search[data-k-gallery-find]` lọc mọi lưới của trang theo tên ô và `data-keywords` (từ đồng nghĩa, tiếng Việt không dấu); Enter mở ô khớp nhất.
-  Phần tử `data-k-find-hide` ẩn khi đang tìm.
+  Phần tử `data-k-find-hide` ẩn khi đang tìm. Trên trang của kit, còn ba ô khớp trở xuống, hoặc bộ khác khớp hơn hẳn, thì chỉ sang ô khớp ở bộ khác; dữ liệu ở `kits/index.json`, do `kit-catalog.cjs` sinh.
 - `data-thumb`: tên trong `gallery-thumbs.js` (diagram, `Kit.thumbs.names()`) hoặc `ui-thumbs.js` (component giao diện, `Kit.uiThumbs.names()`); hai file không trùng tên. Tự vẽ: `<svg data-thumb viewBox="0 0 200 128">` là con đầu của template.
 - Thêm hình: `T['tên'] = function () { return …; }` trong `gallery-thumbs.js` hoặc `ui-thumbs.js`, ghép từ hàm có sẵn (`card`, `tb`, `axes`, `curve`, `cells`, `halo`…).
   Khung 200 × 128, vẽ trong 14…186 × 12…116; là bản thu nhỏ của diagram thật, không chữ (`tb` = vạch giả chữ); đường cong tính bằng công thức.
@@ -1675,15 +1679,15 @@ Biểu đồ chỉ cần số liệu, không viết JS. Demo: [kit.html#demo-cha
 | `data-k-chart` | Data |
 |---|---|
 | `bar` | cột 1: tên mục; mỗi cột sau: một chuỗi (từ hai chuỗi: cột theo nhóm) |
-| `line`, `area` | cột 1: trục x (toàn số tăng dần thì đúng tỉ lệ, không thì cách đều); mỗi cột sau: một đường. `area` nhiều chuỗi thì xếp chồng |
+| `line`, `area` | cột 1: trục x (toàn số tăng dần thì đúng tỉ lệ, không thì cách đều); mỗi cột sau: một đường. `area` nhiều chuỗi thì xếp chồng: ô trống hoặc số âm thì báo lỗi |
 | `scatter` | `[tên,] x, y [, nhóm]`; có cột tên thì ghi tên cạnh điểm (tối đa 16 điểm) |
 | `pie`, `donut` | tên phần, giá trị (không âm); quá 6 phần thì các phần nhỏ nhất gộp thành Other |
-| `histogram` | một cột số đo thô; tự chia khoảng, khoảng là `[a, b)` |
+| `histogram` | một cột số đo thô; tự chia khoảng, khoảng là `[a, b)`, số nguyên thì khoảng rộng ít nhất 1; từ hai cột số thì báo lỗi |
 | `box` | mỗi cột một nhóm, ô là từng số đo; tứ phân vị nội suy tuyến tính, râu tới điểm xa nhất trong 1.5 × IQR, ngoài đó vẽ vòng nhỏ |
 
 Số liệu đặt ở một trong ba chỗ: `<table>`; `<script type="application/json">` trong figure (mảng các hàng có hàng đầu là tên cột, mảng object, hoặc
-spec đầy đủ); `data-src="data/ten.csv"` (`.csv`, `.tsv`, `.json`, tính từ trang). Ô trống, `—`, `n/a`: thiếu số liệu. Đọc được `1,250` (hàng nghìn)
-và `8,5` (phẩy thập phân); ô kèm đơn vị (`12 km`) thì báo lỗi, đơn vị đặt ở `data-unit`.
+spec đầy đủ); `data-src="data/ten.csv"` (`.csv`, `.tsv`, `.json`, tính từ trang). Ô trống, `—`, `n/a`: thiếu số liệu. Đọc được `1,250` (hàng nghìn),
+`8,5` và `0,125` (phẩy thập phân); ô kèm đơn vị (`12 km`) thì báo lỗi, đơn vị đặt ở `data-unit`.
 
 | Attribute | Effect |
 |---|---|
@@ -1696,9 +1700,9 @@ và `8,5` (phẩy thập phân); ô kèm đơn vị (`12 km`) thì báo lỗi, �
 | `data-ref="25: Limit; 40: Max"` | vạch mốc, tên ở chú giải |
 | `data-values="off"` | không ghi số trên cột |
 | `data-min` | đáy trục y của line, scatter, box (cột và vùng luôn từ 0) |
-| `data-log="x\|y\|xy"`, `data-trend` | trục log (line: `x`, `y`; scatter: cả ba), đường bình phương tối thiểu (khớp trên log khi trục là log) |
+| `data-log="x\|y\|xy"`, `data-trend` | trục log (line: `x`, `y`; scatter: cả ba), đường bình phương tối thiểu (khớp trên log khi trục là log); trục log gặp số ≤ 0 thì báo lỗi |
 | `data-bins`, `data-height` | số khoảng gợi ý, chiều cao hình (px) |
-| `data-colors="c2 viz-3"`, `data-k-palette` | màu từng chuỗi bằng tên token, hoặc đổi cả bảng màu |
+| `data-colors="c2 viz-3"`, `data-k-palette` | màu từng chuỗi bằng tên token, hoặc đổi cả bảng màu; quá 6 chuỗi mà không đặt thì console cảnh báo, phần dư cùng màu xám |
 
 - Đọc số: rê chuột, chạm, hoặc Tab vào hình rồi ← → Home End, Esc để thôi. Nút Table đổi hình thành bảng số tại chỗ, figure không đổi chiều cao.
 - Bảng số luôn có trong trang cho trình đọc màn hình. File số liệu hỏng thì hiện khung báo và giữ nguyên bảng.
@@ -1784,11 +1788,11 @@ V.graph(svg, [{ id: 'a', x: 40, y: 40, text: '1', on: true, color: '#b04a86' }],
 | `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, flow, area, halo})` (`area`: vùng tô nhạt dần xuống đáy), `circle(parent, cx, cy, {r, color, ring, halo})` (chấm tròn), `fn(f, [a, b], n)` |
 | `bar.js` | `bars(box, values, {labels, max, fmt, w, color, colors, highlight, accent, card})` → `{update(values, {highlight, marks})}`; `card: 'Tiêu đề'`: các thanh trong một thẻ, nhãn phía trên thanh; `marks`: giá trị thứ hai, vòng tròn trên thanh; khung hẹp hơn `w` (560) thì vẽ lại ở bề rộng thật |
 | `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, colors, highlight, accent, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi; hai chuỗi: chuỗi sau là bản nhạt có viền |
-| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, cellH, maxW, fmt, bars, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; `cellH`: ô thấp hơn hoặc cao hơn bề rộng; `bars: true`: bên phải là các thanh của hàng đang chọn, nối bằng dải nhạt; ô `null` / `±Infinity` = bị che (viền đứt, không số; `masked: 'plain'`: ô xám trơn, cho ma trận lớn); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
+| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, cellH, maxW, fmt, bars, keys, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; `cellH`: ô thấp hơn hoặc cao hơn bề rộng; `bars: true`: bên phải là các thanh của hàng đang chọn, nối bằng dải nhạt; ô `null` / `±Infinity` = bị che (viền đứt, không số; `masked: 'plain'`: ô xám trơn, cho ma trận lớn); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ; có `onClick` thì chọn ô được bằng phím (Tab, mũi tên, Enter); `keys: false`: tắt, khi hình đã có đường phím khác |
 | `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, color, accent, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight; cung nặng nhất và token đang hỏi mang màu `accent`; số trên cung tự tránh cung khác, luôn gần cung của nó nhất |
 | `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, fit, heat, onChange})` → `{get(), set(M), mark(r, c, cls)}`; `matrixRow(box, [panel, '×', panel, '=', panel])`: phép tính trên một hàng — bảng HTML có ngoặc, CSS ở `matrix.css`; `fit: true`: ô hẹp lại theo khung; không có `rows` thì không có cột nhãn; ô tô nhạt theo độ lớn (`heat: false` để tắt) |
 | `slider-bind.js` | `bind(input, fn, {output, fmt})` → `{get, set}`, `control(parent, {label, min, max, step, value, onInput})` |
-| `animate.js` | `loop(fn(dt, t), el)` → `{start, stop, toggle, running}` (có `el` thì tạm dừng khi `el` bị ẩn), `tween(from, to, ms, fn)`, `ease`, `reduced` |
+| `animate.js` | `loop(fn(dt, t), el)` → `{start, stop, toggle, running}` (`el` khuất (cuộn khỏi màn, popup đóng, bị gỡ khỏi trang) hay tab ẩn thì ngừng xin khung hình, hiện lại thì chạy tiếp, `running` vẫn `true`; luôn truyền `el`). `tween(from, to, ms, fn, ease)` → Promise có `cancel()`: chạy hết trả `true`, huỷ thì đứng ở giá trị đang có và trả `false`; `ease`: `ease.inOut` (mặc định), `ease.out`, `ease.linear` hoặc hàm; khi `reduced` hay `ms = 0` thì gọi `fn(to)` một lần, ngay lập tức. `reduced`: `true` / `false` theo cài đặt của máy lúc đọc |
 | `numeric.js` | `softmax(z, T)`, `dot(a, b)` (tích vô hướng), `matvec`, `matmul`, `transpose`, `rng(seed)`, `randn(rng)`, `range`, `sum`, `argmax`, `round` |
 | `marker.js` | `arrow(svg, {color, size, orient})` → `'url(#id)'` cho `marker-end` / `marker-start` |
 | `clip.js` | `clip(svg, frame \| {x, y, width, height}, parent, rx)` → `<g>` bị cắt trong vùng vẽ (`rx`: bo góc), gắn vào DOM lúc gọi |
@@ -1866,7 +1870,7 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 | `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)`, `V.put(el, text)` | cột theo layer trên trục log; `dir: 'down'` / `'up'`: chỉ một phía của mốc 1, kèm `ticks`; `pow10`: chữ "10⁻⁸" cho SVG; `put`: ghi readout, số mũ thành `<sup>` cho dễ đọc | `log-bars.js` |
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
 | `V.arch.box(…) / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper; `box(…, {hot: true})`: khối mang màu điểm; `build(…, {slim: true})`: một cột hẹp ở giữa | `arch.js` |
-| `V.rank(parent, items, {onChange, perCol, hot})` | danh sách xếp hạng: kéo hàng, hoặc ↑ ↓; mục có `score: 0…1` thì có thanh điểm; `hot(id, ids)`: hàng cần chú ý; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng, chỉ còn nút | `rank.js` |
+| `V.rank(parent, items, {onChange, perCol, hot})` | danh sách xếp hạng: kéo hàng, hoặc ↑ ↓; mục có `score: 0…1` thì có thanh điểm; có số âm (−1…1) thì mọi thanh mọc từ vạch 0 ở giữa; `hot(id, ids)`: hàng cần chú ý; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng, chỉ còn nút | `rank.js` |
 | `table.k-viz-table` | bảng số bên cạnh hình; `--k-name` bề rộng cột tên, `--k-row` chiều cao hàng, `--k-on` màu hàng đang chọn | `viz-marks.css` |
 | `ul.k-legend.k-legend--center` | chú giải canh giữa | `viz-marks.css` |
 | `V.clipSeg(seg, frame)`, `V.normal(x, mu, s)`, `V.innerW(el)`, `V.onFontK(svg, node, fn)` | phần tính dùng chung | `clip`, `numeric`, `resize`, `mobile` |

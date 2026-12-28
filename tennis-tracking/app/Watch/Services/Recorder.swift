@@ -16,9 +16,11 @@ final class Recorder {
 
     // MARK: Before
 
-    /// Asked when the first screen appears, not at Start: a request from the iPhone cannot wait for an answer.
+    /// Asked on the first screen, not at Start: a request from the iPhone cannot wait for an answer.
+    var needsPermission: Bool { workout.isAvailable && workout.permission == .notDetermined }
+
     func askPermission() async {
-        guard workout.isAvailable, workout.permission == .notDetermined else { return }
+        guard needsPermission else { return }
         do { try await workout.requestPermission() } catch { Log.fail(.workout, "ask for Health", error) }
     }
 

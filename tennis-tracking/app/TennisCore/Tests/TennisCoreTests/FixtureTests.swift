@@ -110,9 +110,14 @@ final class FixtureTests: XCTestCase {
     func testSync() throws {
         struct Expected: Decodable { let a, b: Double; let status: SyncStatus; let holdout_error_s: Double? }
         struct Case: Decodable { let name: String; let watch, video: [[Double]]; let expected: Expected }
-        struct Match: Decodable { let offset: Double; let matches: Int }
+        struct Match: Decodable { let offset: Double; let matches, runner_up: Int }
         struct Strokes: Decodable { let watch, video: [Double]; let max_shift: Double; let expected: Match }
-        struct Fixture: Decodable { let cases: [Case]; let strokes: Strokes }
+        struct Clock: Decodable { let a, b: Double; let status: SyncStatus; let stroke_offset_s: Double?; let anchors: Int }
+        struct Everything: Decodable {
+            let name: String; let watch_claps, video_claps: [[Double]]; let watch_strokes, video_hits: [Double]
+            let expected_offset: Double; let knows_real_time: Bool; let expected: Clock
+        }
+        struct Fixture: Decodable { let cases: [Case]; let strokes: Strokes; let resolve: [Everything] }
         let fixture = try load(Fixture.self, "sync.json")
         XCTAssertFalse(fixture.cases.isEmpty)
         for item in fixture.cases {
@@ -125,7 +130,18 @@ final class FixtureTests: XCTestCase {
         let match = try XCTUnwrap(ClockSync.alignStrokes(watch: fixture.strokes.watch, video: fixture.strokes.video,
                                                          maxShift: fixture.strokes.max_shift))
         XCTAssertEqual(match.matches, fixture.strokes.expected.matches)
+        XCTAssertEqual(match.runnerUp, fixture.strokes.expected.runner_up)
         assertClose(match.offset, fixture.strokes.expected.offset, 1e-6, "offset")
+        XCTAssertFalse(fixture.resolve.isEmpty)
+        for item in fixture.resolve {
+            let record = ClockSync.resolve(watchClaps: item.watch_claps, videoClaps: item.video_claps, watchStrokes: item.watch_strokes,
+                                           videoHits: item.video_hits, expected: item.expected_offset, knowsRealTime: item.knows_real_time)
+            XCTAssertEqual(record.status, item.expected.status, item.name)
+            XCTAssertEqual(record.anchors.count, item.expected.anchors, item.name)
+            assertClose(record.a, item.expected.a, 1e-6, item.name + " a")
+            assertClose(record.b, item.expected.b, 1e-6, item.name + " b")
+            assertClose(record.strokeOffsetS, item.expected.stroke_offset_s, 1e-6, item.name + " stroke offset")
+        }
     }
 
     func testHomography() throws {
@@ -233,6 +249,132 @@ final class FixtureTests: XCTestCase {
         }
         for plan in fixture.plans {
             XCTAssertEqual(TrialPlan.make(blocksPerArm: plan.blocks_per_arm, seed: plan.seed), plan.expected)
+        }
+    }
+
+    func testWebExport() throws {
+        struct Samples: Decodable { let t: [Double]; let gyro_x, gyro_y, gyro_z: [Float] }
+        struct Session: Decodable {
+            let session: SessionInfo; let manifest: MotionManifest; let sync: SyncRecord?; let strokes: StrokeFile; let labels: [StrokeLabel]
+            let outcomes: [OutcomeRecord]; let positions: [PositionRecord]; let blocks: [BlockRecord]; let samples: Samples
+        }
+        struct Input: Decodable { let sessions: [Session] }
+        struct Fixture: Decodable { let input: Input; let expected: JSONValue }
+        let fixture = try load(Fixture.self, "web-export.json")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let writer = try WebExportWriter(url: file, source: "python", date: XCTUnwrap(Timestamp.date("2026-01-03T08:00:00Z")))
+        var history: [TrialSession] = []
+        for item in fixture.input.sessions {
+            let gyro = item.samples
+            let samples = gyro.t.indices.map { i in
+                MotionSample(t: gyro.t[i], seq: UInt32(i), acc: .zero, gyro: Vec3(x: gyro.gyro_x[i], y: gyro.gyro_y[i], z: gyro.gyro_z[i]),
+                             gravity: .zero, quat: .zero)
+            }
+            let found = Set(item.strokes.strokes.map(\.eventID))
+            let added = item.labels.filter { !found.contains($0.eventID) && !$0.deleted }
+                .map { StrokeEvent.manual($0, samples: samples, sync: item.sync) }
+            let events = item.strokes.strokes + added
+            try writer.append(WebSession(info: item.session, manifest: item.manifest, found: item.strokes.strokes, events: events, labels: item.labels,
+                                         outcomes: item.outcomes, positions: item.positions, sync: item.sync, blocks: item.blocks,
+                                         samples: samples, synthetic: item.session.drill == "synthetic"))
+            let rows = ShotTable.build(session: item.session, strokes: events, labels: item.labels, outcomes: item.outcomes,
+                                       positions: item.positions, startT: item.manifest.firstT)
+            history.append(TrialSession(info: item.session, blocks: item.blocks, strokes: events, rows: rows))
+        }
+        // Which sessions an answer rests on is counted by the app, and tested there.
+        let miss = WebMiss(MissAnalysis.run(history.flatMap(\.rows)), unverified: 1)
+        let fatigue = WebFatigue(MissAnalysis.fatigue(sessions: history.map { (info: $0.info, rows: $0.rows) }), unverified: 1)
+        let trials = TrialAnalysis.tallies(history).map { tally in
+            WebTrial(trialID: tally.trialID, title: "Đánh cao qua lưới", blocksDone: tally.finished.count, blocksPlanned: tally.plannedBlocks,
+                     report: tally.isComplete ? TrialAnalysis.run(tally, seed: 1) : nil)
+        }
+        try writer.finish(answers: WebAnswers(miss: miss, fatigue: fatigue, trials: trials))
+
+        // `exported_at` and `source` belong to the writer; everything else must be the same.
+        guard case .object(var made) = try TennisJSON.read(JSONValue.self, from: file),
+              case .object(var expected) = fixture.expected else { return XCTFail("not an object") }
+        for key in ["exported_at", "source"] {
+            XCTAssertNotNil(made.removeValue(forKey: key), key)
+            expected[key] = nil
+        }
+        compare(.object(made), .object(expected), "file", key: "")
+        XCTAssertEqual(try TennisJSON.read(WebExport.self, from: file).sessions.count, fixture.input.sessions.count)
+    }
+
+    func testWebExportWithoutAnswers() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let info = SessionInfo(sessionID: "s", playerID: "somebody", racketHand: .right, watchWrist: .right)
+        // Added by hand where the Watch recorded nothing.
+        let label = StrokeLabel(eventID: "mine", tWatch: 50, kind: .forehand, author: "player")
+        let sample = MotionSample(t: 40, seq: 0, acc: .zero, gyro: Vec3(x: 1, y: 0, z: 0), gravity: .zero, quat: .zero)
+        let session = WebSession(info: info, manifest: nil, found: [], events: [StrokeEvent.manual(label, samples: [sample], sync: nil)], labels: [label],
+                                 outcomes: [], positions: [], sync: nil, blocks: [], samples: [sample], synthetic: false)
+        XCTAssertEqual(session.strokes.map(\.t), [10])
+        XCTAssertNil(session.strokes[0].swingDPS, "0 would be a made-up measurement")
+        XCTAssertNil(session.strokes[0].confidence)
+        XCTAssertEqual(session.strokes[0].curve, [Int?](repeating: nil, count: 101))
+        XCTAssertNil(session.track)
+
+        let writer = try WebExportWriter(url: file, source: "iphone")
+        try writer.append(session)
+        try writer.append(session)
+        try writer.finish(answers: nil)
+        XCTAssertFalse(try String(contentsOf: file, encoding: .utf8).contains("somebody"))
+        guard case .object(let top) = try TennisJSON.read(JSONValue.self, from: file), case .list(let sessions)? = top["sessions"],
+              case .object(let first)? = sessions.first else { return XCTFail("not a file of the format") }
+        XCTAssertEqual(sessions.count, 2)
+        XCTAssertEqual(first["duration_s"], .null)
+        XCTAssertEqual(first["sync_status"], .null)
+        XCTAssertEqual(top["answers"], .null)
+        XCTAssertEqual(top["synthetic"], .bool(false))
+        XCTAssertEqual(top["source"], .text("iphone"))
+        XCTAssertEqual(top["schema"], .number(1))
+    }
+
+    /// Any JSON, so that a missing key and `null` are not taken for the same thing.
+    private enum JSONValue: Decodable, Equatable {
+        case null, bool(Bool), number(Double), text(String), list([JSONValue]), object([String: JSONValue])
+
+        init(from decoder: Decoder) throws {
+            let box = try decoder.singleValueContainer()
+            if box.decodeNil() {
+                self = .null
+            } else if let value = try? box.decode(Bool.self) {
+                self = .bool(value)
+            } else if let value = try? box.decode(Double.self) {
+                self = .number(value)
+            } else if let value = try? box.decode(String.self) {
+                self = .text(value)
+            } else if let value = try? box.decode([JSONValue].self) {
+                self = .list(value)
+            } else {
+                self = .object(try box.decode([String: JSONValue].self))
+            }
+        }
+    }
+
+    /// One unit in the last place kept: a number near a half may land on either side.
+    private static let lastPlace: [String: Double] = [
+        "curve": 1, "swing_dps": 1, "x": 0.01, "y": 0.01, "run_mps": 0.01, "depth_m": 0.01, "t": 0.001, "confidence": 0.001,
+        "duration_s": 0.001, "gap_s": 0.001, "start_s": 0.001, "end_s": 0.001
+    ]
+
+    private func compare(_ value: JSONValue, _ expected: JSONValue, _ path: String, key: String) {
+        switch (value, expected) {
+        case (.number(let mine), .number(let theirs)):
+            XCTAssertEqual(mine, theirs, accuracy: (Self.lastPlace[key] ?? 0) + 1e-6, path)
+        case (.list(let mine), .list(let theirs)):
+            XCTAssertEqual(mine.count, theirs.count, path)
+            for (index, pair) in zip(mine, theirs).enumerated() { compare(pair.0, pair.1, "\(path)[\(index)]", key: key) }
+        case (.object(let mine), .object(let theirs)):
+            XCTAssertEqual(mine.keys.sorted(), theirs.keys.sorted(), path)
+            for (name, item) in theirs {
+                if let own = mine[name] { compare(own, item, "\(path).\(name)", key: name) }
+            }
+        default:
+            XCTAssertEqual(value, expected, path)
         }
     }
 }

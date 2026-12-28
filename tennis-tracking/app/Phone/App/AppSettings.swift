@@ -11,7 +11,6 @@ final class AppSettings {
     var introSeen: Bool { didSet { store.set(introSeen, forKey: "introSeen") } }
     var guideCorner: String { didSet { store.set(guideCorner, forKey: "guideCorner") } }
     var wideLens: Bool { didSet { store.set(wideLens, forKey: "wideLens") } }
-    var lastDrill: String { didSet { store.set(lastDrill, forKey: "lastDrill") } }
     /// Random, so shared sessions carry no name.
     let playerID: String
 
@@ -25,7 +24,6 @@ final class AppSettings {
         guideCorner = store.string(forKey: "guideCorner") ?? (store.string(forKey: "racketHand") == Hand.left.rawValue ? "left" : "right")
         // The wide lens sees the whole baseline from 6 m; at 1x only about 7 of 11 m.
         wideLens = store.object(forKey: "wideLens") as? Bool ?? true
-        lastDrill = store.string(forKey: "lastDrill") ?? ""
         if let known = store.string(forKey: "playerID") {
             playerID = known
         } else {
@@ -34,8 +32,8 @@ final class AppSettings {
         }
     }
 
-    func newSession(id: String = SessionInfo.newID(), phoneModel: String?) -> SessionInfo {
-        let drill = lastDrill.trimmingCharacters(in: .whitespacesAndNewlines)
+    func newSession(id: String = SessionInfo.newID(), phoneModel: String?, drill: String = "") -> SessionInfo {
+        let drill = drill.trimmingCharacters(in: .whitespacesAndNewlines)
         return SessionInfo(sessionID: id, playerID: playerID, racketHand: racketHand, watchWrist: watchWrist, phoneModel: phoneModel,
                            drill: drill.isEmpty ? nil : drill)
     }

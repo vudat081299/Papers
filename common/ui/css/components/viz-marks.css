@@ -135,6 +135,11 @@
 .k-rank__w > b { margin-right: var(--s2); color: var(--ink); font-weight: 650; }
 .k-rank__m { flex: 0 1 180px; height: 8px; margin-right: var(--s2); border-radius: var(--r-xs); background: var(--viz-grid); }   /* thanh điểm */
 .k-rank__m > i { display: block; height: 100%; min-width: 8px; border-radius: inherit; background: linear-gradient(90deg, var(--viz-3), var(--viz-4)); }
+/* Có số âm: vạch 0 ở giữa rãnh, thanh dương mọc sang phải, thanh âm sang trái */
+.k-rank__m--signed { position: relative; }
+.k-rank__m--signed::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: calc(50% - .75px); width: 1.5px; background: var(--ink-3); }
+.k-rank__m--signed > i { min-width: 0; margin-left: 50%; border-radius: 0 var(--r-xs) var(--r-xs) 0; }
+.k-rank__m--signed > i.is-neg { margin: 0 50% 0 auto; border-radius: var(--r-xs) 0 0 var(--r-xs); background: linear-gradient(270deg, var(--viz-3), var(--viz-4)); }
 .k-rank__item.is-hot { border-color: var(--c2); background: color-mix(in oklab, var(--c2) 13%, var(--viz-card)); }
 .k-rank__item.is-hot .k-rank__n { --num-bg: color-mix(in oklab, var(--c2) 82%, var(--ink)); --num-ink: var(--viz-card); }
 .k-rank__item.is-hot .k-rank__m > i { background: var(--c2); }

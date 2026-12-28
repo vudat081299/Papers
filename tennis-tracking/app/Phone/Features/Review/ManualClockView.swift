@@ -4,160 +4,143 @@ import TennisCore
 /// Matches the two clocks by hand: a stroke from the Watch, and the same swing on the video.
 @MainActor
 struct ManualClockView: View {
-    let model: ReviewModel
     let url: URL
-    @State private var clip: ClipPlayer?
-    @State private var chosen: StrokeItem?
-    @State private var first: ManualClock.Pick?
-    /// Set once the second stroke is confirmed too.
-    @State private var checked: SyncRecord?
-    @State private var showsAll = false
-    @State private var curve: [CurvePoint] = []
-    @State private var isSaving = false
+    @State private var match: ClockMatch
+    @State private var clip = ClipPlayer()
+    @State private var curve: ClipCurve?
     @Environment(\.dismiss) private var dismiss
 
-    private var duration: Double { model.bundle?.videoDuration ?? 0 }
+    init(model: ReviewModel, url: URL) { self.init(match: ClockMatch(review: model), url: url) }
+
+    init(match: ClockMatch, url: URL) {
+        self.url = url
+        _match = State(initialValue: match)
+    }
+
+    private var model: ReviewModel { match.review }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    if let checked { result(checked) } else { picking }
+            Group {
+                if let checked = match.checked {
+                    ScrollView { result(checked).padding(Space.l) }
+                } else if let chosen = match.chosen {
+                    search(chosen)
+                } else {
+                    ScrollView { choosing.padding(Space.l) }
                 }
-                .padding(.bottom, 24)
             }
-            .background(Color(.systemGroupedBackground))
+            .screenBackground()
             .navigationTitle("Khớp giờ bằng tay")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { dismiss() } } }
         }
-        .interactiveDismissDisabled(first != nil)
-        .onAppear {
-            guard clip == nil else { return }
-            let player = ClipPlayer(url: url)
-            player.show([0...max(1, duration)], loops: false, autoplay: false)
-            clip = player
-        }
-        .onDisappear { clip?.close() }
-        .task(id: chosen?.id) {
-            curve = []
-            guard let chosen else { return }
-            let loaded = await model.curve(around: chosen.tWatch)
+        .interactiveDismissDisabled(match.first != nil)
+        .onAppear { clip.search(model.duration) }
+        .plays(url, on: clip)
+        .task(id: match.chosen?.id) {
+            curve = nil
+            guard let chosen = match.chosen else { return }
+            let loaded = await model.curveOnWatch(of: chosen)
             if !Task.isCancelled { curve = loaded }
         }
         .errorAlert("Có lỗi", message: Bindable(model).error)
     }
 
-    // MARK: Steps
+    // MARK: Which stroke
 
-    @ViewBuilder private var picking: some View {
-        if let first {
-            Notice(level: .info, text: "Đã khớp bằng một cú. Nên kiểm lại bằng một cú nữa ở xa: nếu hai cú khớp nhau thì giờ đáng tin.")
-                .padding(.horizontal, 16)
-            Button("Chỉ dùng một cú này") { save(ManualClock.record(first)) }
-                .frame(minHeight: Theme.minTouch)
-                .disabled(isSaving)
-        }
-        if let chosen {
-            if let clip {
-                ClipPlayerView(clip: clip)
-                VStack(spacing: 12) { ScrubBar(clip: clip, duration: duration) }.padding(.horizontal, 16)
+    private var choosing: some View {
+        VStack(spacing: Space.l) {
+            if match.first != nil {
+                Notice(.good, title: "Đã khớp bằng một cú", text: "Kiểm lại bằng một cú nữa ở xa. Hai cú khớp nhau thì giờ mới đáng tin.")
             }
-            VStack(spacing: 16) {
-                Card("Tìm cú này trên video") {
-                    StrokeRow(item: chosen)
-                    Text(hint(chosen)).font(.subheadline)
-                    SpeedCurve(points: curve, cursor: nil, others: model.items.filter { $0.id != chosen.id }.map { $0.tWatch - chosen.tWatch }.filter { abs($0) <= ClipPlanner.before })
-                    Text("Kéo video tới đúng khung hình cánh tay vung nhanh nhất, thường là lúc vợt chạm bóng.").font(.subheadline).foregroundStyle(.secondary)
-                }
-                Button("Đúng khung hình này") { confirm(chosen) }.buttonStyle(.primary).disabled(isSaving)
-                Button("Chọn cú khác") { self.chosen = nil }.frame(minHeight: Theme.minTouch)
+            Card(match.first == nil ? "Chọn một cú dễ nhận ra" : "Chọn cú thứ hai") {
+                Text("Giao bóng, hoặc cú đầu tiên sau một lúc nghỉ, là dễ tìm nhất trên video.").font(.subheadline).foregroundStyle(Palette.faint)
+                candidates
+                Toggle("Hiện mọi cú", isOn: Bindable(match).showsAll).tint(Palette.accent).frame(minHeight: Touch.small)
             }
-            .padding(.horizontal, 16)
-        } else {
-            Card(first == nil ? "Chọn một cú dễ nhận ra" : "Chọn cú thứ hai") {
-                Text("Giao bóng, hoặc cú đầu tiên sau một lúc nghỉ, là dễ tìm nhất trên video.").font(.subheadline).foregroundStyle(.secondary)
-                let shown = candidates
-                if shown.isEmpty { Text("Buổi này không có cú nào khác cách đủ xa để kiểm lại.").font(.subheadline) }
-                LazyVStack(spacing: 10) {
-                    ForEach(shown) { item in
-                        Divider()
-                        Button { pick(item) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                StrokeRow(item: item)
-                                Text(hint(item)).font(.footnote).foregroundStyle(Color.secondary)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                Toggle("Hiện mọi cú", isOn: $showsAll).frame(minHeight: Theme.minTouch)
+            if match.first != nil {
+                Button("Chỉ dùng một cú, ghi là chưa kiểm") { save() }.buttonStyle(.text).disabled(match.isSaving)
             }
-            .padding(16)
         }
     }
+
+    @ViewBuilder private var candidates: some View {
+        let shown = match.candidates
+        if shown.isEmpty { Text("Buổi này không có cú nào khác cách đủ xa để kiểm lại.").font(.subheadline) }
+        LazyVStack(spacing: Space.s) {
+            ForEach(shown) { item in
+                Button { pick(item) } label: { StrokeRow(item: item, note: "\(Format.clock(item.minute * 60)) · \(match.hint(item))") }
+                    .buttonStyle(.plain)
+                Divider()
+            }
+        }
+    }
+
+    // MARK: Where on the video
+
+    /// The clocks are not matched yet, so the curve cannot stand under the video: it only shows what the Watch felt.
+    private func search(_ item: StrokeItem) -> some View {
+        ClipScreen(clip, frame: model.frameSeconds) {
+            WholeVideoBar(clip: clip, duration: model.duration)
+        } side: {
+            confirm.frame(width: 160).padding(.trailing, Space.s)
+        } details: { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.l) {
+                    Text("Tìm cú này trên video, dừng đúng lúc tay vung nhanh nhất.").font(.headline).foregroundStyle(Palette.ink)
+                    Card {
+                        StrokeRow(item: item, note: match.hint(item))
+                        SpeedCurve(curve: curve).frame(height: 88)
+                    }
+                }
+                .padding(Space.l)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    confirm
+                    Button("Chọn cú khác") { match.chosen = nil }.buttonStyle(.text)
+                }
+                .padding(.horizontal, Space.l)
+                .padding(.top, Space.s)
+                .background(Palette.background.ignoresSafeArea(edges: .bottom))
+            }
+        }
+    }
+
+    private var confirm: some View {
+        Button("Đúng khung hình này") {
+            clip.pause()
+            match.confirm(at: clip.time)
+        }
+        .buttonStyle(.primary)
+        .disabled(match.isSaving)
+    }
+
+    // MARK: Whether they agree
 
     private func result(_ record: SyncRecord) -> some View {
         let error = Format.number((record.holdoutErrorS ?? 0) * 1000)
-        return Card(record.status == .ok ? "Hai cú khớp nhau" : "Hai cú chưa khớp nhau") {
-            if record.status == .ok {
-                Text("Lệch \(error) ms. Giờ hai máy coi như đã kiểm.").font(.subheadline)
-                Button("Lưu") { save(record) }.buttonStyle(.primary).disabled(isSaving)
+        let isGood = record.status == .ok
+        return Card {
+            StatusPill(severity: isGood ? .good : .warning, text: "Lệch \(error) ms")
+            Text(isGood ? "Hai cú khớp nhau" : "Hai cú chưa khớp nhau").font(.title2.bold())
+            if isGood {
+                Text("Giờ hai máy coi như đã kiểm.").font(.subheadline)
+                Button("Lưu") { save() }.buttonStyle(.primary).disabled(match.isSaving)
             } else {
-                Text("Lệch \(error) ms, quá \(Format.number(TennisConfig.syncMaxHoldout * 1000)) ms. Thường là do một trong hai cú được ghép với một lần vung khác. Hãy chọn lại.")
-                    .font(.subheadline)
-                Button("Chọn lại cú thứ hai") { checked = nil }.buttonStyle(.primary)
-                Button("Làm lại từ đầu") {
-                    checked = nil
-                    first = nil
-                }
-                .frame(maxWidth: .infinity, minHeight: Theme.minTouch)
-                Button("Vẫn lưu theo cú thứ nhất, ghi là chưa kiểm") { save(record) }
-                    .frame(maxWidth: .infinity, minHeight: Theme.minTouch)
-                    .disabled(isSaving)
+                Text("Quá \(Format.number(TennisConfig.syncMaxHoldout * 1000)) ms thì thường là một trong hai cú đã ghép với một lần vung khác.").font(.subheadline)
+                Button("Chọn lại cú thứ hai") { match.retrySecond() }.buttonStyle(.primary)
+                Button("Làm lại từ đầu") { match.startOver() }.buttonStyle(.secondary)
+                Button("Vẫn lưu theo cú thứ nhất, ghi là chưa kiểm") { save() }.buttonStyle(.text).disabled(match.isSaving)
             }
         }
-        .padding(16)
-    }
-
-    // MARK: Work
-
-    private var candidates: [StrokeItem] {
-        let far = model.items.filter { item in first.map { abs(item.tWatch - $0.tWatch) >= ManualClock.minimumSpan } ?? true }
-        guard !showsAll else { return far }
-        let ids = Set(ManualClock.suggestions(far.map { ($0.id, $0.tWatch, $0.peakDPS ?? 0) }))
-        return far.filter { ids.contains($0.id) }
-    }
-
-    /// The pauses around a stroke are what the player can recognise on the video.
-    private func hint(_ item: StrokeItem) -> String {
-        guard let index = model.items.firstIndex(where: { $0.id == item.id }) else { return "" }
-        let before = index == 0 ? "cú đầu tiên" : "sau cú trước \(Format.number(item.tWatch - model.items[index - 1].tWatch, digits: 1)) giây"
-        let after = index + 1 == model.items.count ? "cú cuối cùng" : "trước cú sau \(Format.number(model.items[index + 1].tWatch - item.tWatch, digits: 1)) giây"
-        return "\(before.prefix(1).uppercased())\(before.dropFirst()), \(after)."
     }
 
     private func pick(_ item: StrokeItem) {
-        chosen = item
-        // Without any match yet, both devices most likely started together.
-        let known = first.map { ManualClock.record($0).toVideo(item.tWatch) - model.videoStart } ?? item.tVideo.map { $0 - model.videoStart }
-        clip?.scrub(to: min(duration, max(0, known ?? item.minute * 60)))
+        match.chosen = item
+        clip.scrub(to: match.guess(item))
     }
 
-    private func confirm(_ item: StrokeItem) {
-        guard let clip else { return }
-        clip.pause()
-        let host = model.videoStart + clip.time
-        let pick = ManualClock.Pick(tWatch: item.tWatch, tVideo: FrameSchedule.nearest(host, in: model.bundle?.frames ?? []) ?? host)
-        if let first { checked = ManualClock.record(first, check: pick) } else { first = pick }
-        chosen = nil
-    }
-
-    private func save(_ record: SyncRecord) {
-        isSaving = true
-        Task {
-            if await model.setClock(record) { dismiss() }
-            isSaving = false
-        }
-    }
+    private func save() { Task { if await match.save() { dismiss() } } }
 }

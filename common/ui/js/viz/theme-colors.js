@@ -21,7 +21,7 @@ Kit.define('viz', function (Kit) {
     raw = String(raw).trim();
     if (!raw) return 'rgb(128, 128, 128)';
     if (done[raw]) return done[raw];
-    if (!probe) { probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe); }
+    if (!probe) { probe = document.createElement('span'); probe.style.cssText = 'display: none; forced-color-adjust: none'; document.body.appendChild(probe); }
     probe.style.color = ''; probe.style.color = raw;
     var v = V.rgb(getComputedStyle(probe).color);
     return (done[raw] = v[3] < 1 ? 'rgba(' + v.map(function (n, i) { return i < 3 ? Math.round(n) : +n.toFixed(3); }).join(', ') + ')' : 'rgb(' + v.slice(0, 3).map(Math.round).join(', ') + ')');

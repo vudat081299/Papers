@@ -76,7 +76,7 @@ Dùng cho bài toán xét nghiệm, bộ lọc: đếm người trong 1,000 thay
 | `of` | 1000 (mặc định) hoặc 100 chấm |
 | `sort` | `"truth"` hoặc `"result"`: cách gom lúc mở trang |
 
-- Số chấm được làm tròn sao cho tổng luôn đúng 1,000 (hoặc 100); phần trăm tính từ số chưa làm tròn.
+- Số chấm được làm tròn sao cho tổng luôn đúng 1,000 (hoặc 100); phần trăm tính từ số chưa làm tròn. Nhóm có người mà chưa đủ một chấm thì ghi "fewer than 1 in 1,000".
 
 ### Venn diagram — `css/venn.css`, `js/venn.js` <!-- #venn -->
 
@@ -116,7 +116,7 @@ Thay cho bảng tra cuối sách: kéo ngưỡng để đọc xác suất, gõ x
 <figure class="k-viz k-stat-distribution">
   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Distribution tables</span>Where the middle 95% of z ends</h3></header>
   <script type="application/json">
-  { "dist": "normal", "find": "outside", "p": 0.05, "choices": ["normal", "t", "chi2", "f"] }
+  { "dist": "normal", "find": "outside", "p": 0.05, "choices": ["normal", "t"] }
   </script>
 </figure>
 ```
@@ -127,10 +127,12 @@ Thay cho bảng tra cuối sách: kéo ngưỡng để đọc xác suất, gõ x
 | `params` | `{"mean", "sd"}` · `{"df"}` · `{"df1", "df2"}` · `{"n", "p"}` · `{"mean"}` · `{"p"}` · `{"r", "p"}` · `{"N", "K", "n"}` · `{"rate"}` · `{"min", "max"}` · `{"shape", "rate"}` · `{"a", "b"}` · `{"mu", "sigma"}`, theo thứ tự ở dòng trên; tên khác thì hình báo lỗi |
 | `find` | `"left"` P(X ≤ b), `"right"` P(X ≥ a), `"between"`, `"outside"` (hai đuôi) |
 | `a`, `b` | ngưỡng lúc mở trang |
-| `p` | thay cho `a`, `b`: tìm ngưỡng ứng với xác suất này |
+| `p` | thay cho `a`, `b`: tìm ngưỡng ứng với xác suất này. Với `outside`, mỗi đuôi nhận một nửa |
 | `choices` | chỉ cho chọn những phân phối này |
 | `xLabel` | tên trục ngang |
 
+- Kiểm định χ² về tính độc lập, độ khớp và ANOVA bác bỏ ở đuôi phải: dùng `"find": "right"` cho `chi2`, `f`.
+- Biến rời rạc hiếm khi có đúng `p`: `left`, `right`, `outside` lấy vùng lớn nhất có xác suất không quá `p`; `between` lấy khoảng có xác suất ít nhất `p`.
 - Biến rời rạc: hai đầu mút đều được tính vào. `geometric` đếm số lần thử tới lần thành công đầu, `negbinomial` tới lần thành công thứ `r`.
 
 ### Sampling distribution — `css/sampling.css`, `js/sampling.js` <!-- #sampling -->

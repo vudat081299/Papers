@@ -7,16 +7,15 @@ public enum ShotTable {
                              positions: [PositionRecord], startT: Double) -> [ShotRow] {
         let label = Dictionary(labels.map { ($0.eventID, $0) }, uniquingKeysWith: { $1.updatedAt >= $0.updatedAt ? $1 : $0 })
         let outcome = attach(outcomes, to: strokes)
-        let seen = positions.compactMap { record in record.point.map { (t: record.tVideo, point: $0) } }.sorted { $0.t < $1.t }
-        let t = seen.map(\.t)
-        let track = TrackSmoother.smooth(t: t, points: seen.map(\.point))
+        let (t, track) = TrackSmoother.track(positions)
         return strokes.sorted { $0.tWatch < $1.tWatch }.compactMap { stroke in
             let own = label[stroke.eventID]
             let kind = own?.kind ?? stroke.kind
             guard own?.deleted != true, kind != .none else { return nil }
             let place = stroke.tVideo.flatMap { TrackSmoother.position(at: $0, t: t, points: track) }
+            let isFar = place.map { Court.isFar(x: $0.x) } ?? false
             return ShotRow(eventID: stroke.eventID, sessionID: session.sessionID, kind: kind, swingDPS: stroke.peakDPS,
-                           runMPS: stroke.tVideo.flatMap { TrackSmoother.runSpeed(at: $0, t: t, points: track) },
+                           runMPS: isFar ? nil : stroke.tVideo.flatMap { TrackSmoother.runSpeed(at: $0, t: t, points: track) },
                            depthM: place.map { Court.depth(x: $0.x) },
                            minute: (stroke.tWatch - startT) / 60, outcome: outcome[stroke.eventID]?.outcome,
                            recordedAt: outcome[stroke.eventID]?.updatedAt)

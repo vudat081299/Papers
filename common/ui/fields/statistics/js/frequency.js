@@ -25,10 +25,10 @@ Kit.define('stat-frequency', function (Kit) {
     var box = S.split(f.stage, 312), tab = S.table(['', { num: L.positive }, { num: L.negative }, { num: 'All' }], 'Counts in ' + N + ' ' + who), line = S.line(box.pic), leg = V.legend(null, []);
     box.side.appendChild(tab.el);
     var facts = S.facts(box.side);
-    function sl(label, v, step, on) { return S.slider({ label: label, min: 0, max: 100, step: step, value: +(v * 100).toFixed(4), fmt: function (x) { return S.num(x, 2) + '%'; }, on: function (x) { on(x / 100); real = null; board.paint(); } }); }
+    function sl(label, v, step, on) { return S.slider({ label: label, min: 0, max: 100, step: step, value: +(v * 100).toFixed(4), fmt: function (x) { return (x < .1 ? S.num(x) : S.num(x, 2)) + '%'; }, on: function (x) { on(x / 100); real = null; board.paint(); } }); }
     f.need(String(L.yes).length < 40 && String(L.no).length < 40, '"labels": nhãn tối đa 39 ký tự.');
     V.ui(f.fig, { head: f.choice({ label: 'Group dots', value: sort, options: [['truth', 'By truth'], ['result', 'By result']], onChange: function (k) { sort = k; board.paint(); } }),
-      ui: [V.ui.controls([sl('Prevalence', p, .1, function (v) { p = v; }).el, sl('Sensitivity', se, .5, function (v) { se = v; }).el, sl('Specificity', sp, .5, function (v) { sp = v; }).el])] });
+      ui: [V.ui.controls([sl('Prevalence', p, p > 0 && p < .001 ? Math.pow(10, Math.floor(Math.log10(p)) + 1) : .1, function (v) { p = v; }).el, sl('Sensitivity', se, .5, function (v) { se = v; }).el, sl('Specificity', sp, .5, function (v) { sp = v; }).el])] });
 
     var dots = [], board = S.board(f, box.pic, { h: function (w) { return N === 100 ? Kit.px(Math.min(w, 300) / 10) * 11 + 20 : Kit.px(w / 40) * 26 + 18; }, label: 'Natural frequencies', paint: paint, keep: true });
     box.pic.appendChild(leg.el);
@@ -54,8 +54,9 @@ Kit.define('stat-frequency', function (Kit) {
       });
       var P1 = parts[0] + parts[2], N1 = parts[1] + parts[3], c1 = k[0] + k[2];
       function n(v) { return S.num(v, 0); }
-      tab.fill([{ cells: [L.yes, { num: n(k[0]) }, { num: n(k[1]) }, { num: n(k[0] + k[1]) }] }, { cells: [L.no, { num: n(k[2]) }, { num: n(k[3]) }, { num: n(k[2] + k[3]) }] }, { cells: ['All', { num: n(c1) }, { num: n(k[1] + k[3]) }, { num: n(N) }]}]);
-      line.say(c1 ? [L.yes + ': ', Kit.h('b', null, n(k[0]) + ' of ' + n(c1)), ' ' + L.positive] : L.positive + ': 0');
+      function cell(i, j) { var many = k[i] + (j == null ? 0 : k[j]), some = parts[i] + (j == null ? 0 : parts[j]); return { num: some > 0 && !many ? '< 1' : n(many) }; }   // bệnh rất hiếm: có người, nhưng chưa đủ một chấm
+      tab.fill([{ cells: [L.yes, cell(0), cell(1), cell(0, 1)] }, { cells: [L.no, cell(2), cell(3), cell(2, 3)] }, { cells: ['All', cell(0, 2), cell(1, 3), { num: n(N) }]}]);
+      line.say(parts[0] > 0 && !k[0] ? [L.yes + ', ' + L.positive + ': ', Kit.h('b', null, 'fewer than 1 in ' + n(N))] : c1 ? [L.yes + ': ', Kit.h('b', null, n(k[0]) + ' of ' + n(c1)), ' ' + L.positive] : L.positive + ': 0');
       facts.fill([['P(' + L.yes + ' | ' + L.positive + ')', P1 > 0 ? S.pct(parts[0] / P1) : '—'], ['P(' + L.no + ' | ' + L.negative + ')', N1 > 0 ? S.pct(parts[3] / N1, 2) : '—']]);
       leg.update([{ label: L.yes + ' · ' + L.positive, kind: 'dot', color: 'c2' }, { label: L.yes + ' · ' + L.negative, kind: 'ring', color: 'c2' }, { label: L.no + ' · ' + L.positive, kind: 'dot', color: 'c1' }, { label: L.no + ' · ' + L.negative, kind: 'ring', color: 'c1' }]);
       svg.setAttribute('aria-label', N + ' ' + who + ': ' + k[0] + ' ' + L.yes + ' and ' + L.positive + ', ' + k[1] + ' ' + L.yes + ' and ' + L.negative + ', ' + k[2] + ' ' + L.no + ' and ' + L.positive + ', ' + k[3] + ' ' + L.no + ' and ' + L.negative);

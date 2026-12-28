@@ -14,16 +14,20 @@ Kit.define('hist-map', function (Kit) {
     function when(v, what) { return v == null ? null : f.need(Y.parse(v), what + ': ngày "' + v + '" không đọc được (không có năm 0).'); }
     function ll(p) { return Array.isArray(p) && p.length === 2 && p.every(function (v) { return typeof v === 'number' && isFinite(v); }) && Math.abs(p[1]) <= 90; }
     f.need(Array.isArray(B) && B.length === 4 && B[2] > B[0] && B[3] > B[1], '"view" cần [kinh tây, vĩ nam, kinh đông, vĩ bắc], ví dụ [-10, 30, 30, 50].');
+    /* Hai điểm liền nhau cách quá 180 độ kinh là đi qua kinh tuyến 180: vẽ thẳng thì vòng ngược cả trái đất. */
+    function hop(P, what) { P.forEach(function (p, i) { f.need(!i || Math.abs(p[0] - P[i - 1][0]) <= 180, what + ' nhảy từ kinh độ ' + (i && P[i - 1][0]) + ' sang ' + p[0] + ', qua kinh tuyến 180. Cộng 360 vào các kinh độ tây (−99.9 thành 260.1) và nới "view" tới đó, ví dụ [100, -20, 270, 50].'); }); }
     places = places.map(function (p) { f.need(ll(p.at), 'Địa điểm "' + p.name + '" cần "at": [kinh, vĩ], kinh độ trước (Hà Nội: [105.85, 21.03]).'); f.need(p.at[0] >= B[0] - 1e-6 && p.at[0] <= B[2] + 1e-6 && p.at[1] >= B[1] - 1e-6 && p.at[1] <= B[3] + 1e-6, 'Địa điểm "' + p.name + '" nằm ngoài "view": nới "view", hoặc xem lại kinh độ và vĩ độ.'); return (byName[p.name] = { p: p, at: p.at, d: when(p.date, p.name) }); });
     routes = routes.map(function (r) {
       f.need(Array.isArray(r.via) && r.via.length > 1, 'Tuyến "' + r.name + '" cần "via" có ít nhất hai điểm.');
-      return { r: r, via: r.via.map(function (v) {
+      var via = r.via.map(function (v) {
         if (typeof v === 'string') { f.need(byName[v], 'Tuyến "' + r.name + '": không có địa điểm tên "' + v + '".'); return { at: byName[v].at, d: byName[v].d }; }
         f.need(ll(Array.isArray(v) ? v : v && v.at), 'Tuyến "' + r.name + '": mỗi điểm của "via" là tên địa điểm, [kinh, vĩ] hoặc { "at": [kinh, vĩ], "date" }.');
         return Array.isArray(v) ? { at: v, d: null } : { at: v.at, d: when(v.date, r.name) };
-      }) };
+      });
+      hop(via.map(function (v) { return v.at; }), 'Tuyến "' + r.name + '"');
+      return { r: r, via: via };
     });
-    regions = regions.map(function (r) { f.need((r.areas || [r.area]).every(function (a) { return Array.isArray(a) && a.length > 2 && a.every(ll); }), 'Vùng "' + r.name + '" cần "area": ít nhất ba điểm [kinh, vĩ].'); return { r: r, a: when(r.from, r.name), b: when(r.to, r.name), areas: r.areas || [r.area] }; });
+    regions = regions.map(function (r) { f.need((r.areas || [r.area]).every(function (a) { return Array.isArray(a) && a.length > 2 && a.every(ll); }), 'Vùng "' + r.name + '" cần "area": ít nhất ba điểm [kinh, vĩ].'); (r.areas || [r.area]).forEach(function (a) { hop(a.concat([a[0]]), 'Vùng "' + r.name + '"'); }); return { r: r, a: when(r.from, r.name), b: when(r.to, r.name), areas: r.areas || [r.area] }; });
     var stops = (d.stops || []).map(function (s) { return { s: s, d: f.need(when(s.date, s.title), 'Mỗi mục "stops" cần "date".') }; });
     stops.forEach(function (s, i) { f.need(!i || s.d.t >= stops[i - 1].d.t, '"stops" phải xếp theo thứ tự thời gian: ' + s.s.title + '.'); f.need(!s.s.place || byName[s.s.place], '"stops": không có địa điểm tên "' + s.s.place + '".'); });
     var years = !stops.length && d.years ? d.years.map(function (v) { return Y.toAstro(when(v, 'years').y); }) : null;

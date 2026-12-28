@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import base64
 import json
+import tempfile
 import uuid
 import zlib
 from pathlib import Path
 
 import numpy as np
 
-from . import config, court, detect, formats, scan, stats, sync, track, window
+from . import config, court, detect, formats, scan, stats, sync, track, webexport, window
 from .shots import ShotRow
 
 
@@ -99,17 +100,18 @@ def claps(rng) -> dict:
     x = _pulses(t, hits, [4.2, 3.9, 4.6, 5, 5, 5, 3.1, 3.4, 3.0], 0.025) + _pulses(t, [812.0], [2.3], 0.03)
     acc = np.round(np.c_[0.8 * x, 0.6 * x, np.zeros_like(x)] + rng.normal(0, 0.05, (len(t), 3)), 4)
     acc = acc.astype(np.float32)
-    rate, start = 2000.0, 60.25
-    n = int(rate * 9)
+    rate, start = 4000.0, 60.25
+    n = int(rate * 5)
     at = np.arange(n) / rate
     audio = rng.normal(0, 0.004, n)
-    for c, h in ((1.0, 0.8), (1.55, 0.6), (2.75, 0.7), (4.2, 0.5), (6.0, 0.4), (6.45, 0.9), (7.9, 0.5)):
+    for c, h in ((0.3, 0.5), (1.2, 0.5), (1.75, 0.4), (2.95, 0.6), (4.2, 0.5)):
         after = at - c
         audio += np.where(after >= 0, h * np.exp(-np.clip(after, 0, None) / 0.012), 0) * rng.uniform(-1, 1, n)
+    audio += 0.3 * np.sin(2 * np.pi * 9 * at) * (1 + np.sin(2 * np.pi * 0.7 * at)) / 2  # gusts of wind: loud and low
     audio = np.round(np.clip(audio, -1, 1), 4).astype(np.float32)
     return {
         "note": "Peaks: same rule as strokes, at least 0.25 s apart. Consecutive triples only, each peak used once. "
-                "Audio: mean square of whole 5 ms frames, threshold 8 x median, time = middle of the frame.",
+                "Audio: 1 kHz high-pass, mean square of whole 5 ms frames, threshold 8 x median, time = middle of the frame.",
         "watch": {"samples": [{"t": float(a), "acc": _f32(b)} for a, b in zip(t, acc)], "expected": sync.watch_claps(t, acc)},
         "audio": {"sample_rate": rate, "start_time": start, "samples": _f32(audio),
                   "onsets": sync.audio_onsets(audio, rate, start).tolist(),
@@ -171,7 +173,42 @@ def clocks(rng) -> dict:
         "cases": cases,
         "strokes": {"watch": watch.tolist(), "video": video.tolist(), "max_shift": 10.0,
                     "expected": sync.align_strokes(watch, video, 10.0)},
+        "resolve": _clocks_from_everything(rng),
     }
+
+
+def _clocks_from_everything(rng) -> list[dict]:
+    """Claps against strokes: which of them the clock is taken from."""
+    cases = []
+    rallies = np.round(1000 + np.cumsum(rng.uniform(1.5, 7.0, 60)), 3)
+    even = np.round(1000 + np.arange(60) * 5.0, 3)
+    offset, same = -900.0, [0, 0.5, 1.7]
+
+    def at(*starts):
+        return [[round(s + d, 3) for d in same] for s in starts]
+
+    def heard(strokes):
+        kept = strokes[rng.random(len(strokes)) > 0.2]
+        return np.sort(np.round(np.r_[kept + offset + rng.normal(0, 0.02, len(kept)), rng.uniform(100, 500, 10)], 3))
+
+    def add(name, status, right, watch, video, strokes, hits, expected=offset + 2, knows_real_time=False):
+        r = sync.resolve(watch, video, strokes, hits, expected, knows_real_time)
+        assert r["status"] == status and (status == "failed" or abs(r["b"] + (r["a"] - 1) * 1000 - offset) < 0.1) == right, (name, r)
+        cases.append({"name": name, "watch_claps": watch, "video_claps": video, "watch_strokes": np.asarray(strokes).tolist(),
+                      "video_hits": np.asarray(hits).tolist(), "expected_offset": expected, "knows_real_time": knows_real_time,
+                      "expected": {k: r[k] for k in ("a", "b", "status", "stroke_offset_s")} | {"anchors": len(r["anchors"])}})
+
+    three, moved = at(990, 1130, 1290), at(90, 230, 390)
+    add("claps and strokes agree", "ok", True, three, moved, rallies, heard(rallies))
+    add("one pair of claps that are not the same claps", "unverified", True, at(990), at(230), rallies, heard(rallies))
+    add("no claps", "unverified", True, [], [], rallies, heard(rallies))
+    add("even strokes say nothing alone", "failed", True, [], [], even, even[3:] + offset)
+    add("even strokes with claps that suit them", "unverified", True, at(992, 1132), at(92, 232), even, even[3:] + offset)
+    add("noise only", "failed", True, [], [], rallies, np.sort(np.round(rng.uniform(100, 400, 70), 3)))
+    add("few strokes: claps alone", "ok", True, three, moved, rallies[:10], rallies[:10] + offset)
+    add("few strokes, the clocks rule the claps out", "failed", True, at(990), at(230), rallies[:10], rallies[:10] + offset, knows_real_time=True)
+    add("no hit heard, three claps at the right time of day", "ok", True, three, moved, rallies, np.sort(np.round(rng.uniform(100, 400, 70), 3)), knows_real_time=True)
+    return cases
 
 
 def _camera() -> np.ndarray:
@@ -259,13 +296,14 @@ def misses(rng) -> dict:
         cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video" and (k, v) != ("recorded_at", None)} for r in rows],
                       "expected": {k: report[k] for k in MISS_KEYS}, "fatigue": stats.fatigue(rows)})
 
-    add("run effect, three sessions", "more_misses", miss_rows(rng, 420, sessions=3, run_effect=1.6))
-    add("running helps", "fewer_misses", miss_rows(rng, 400, base=0.6, run_effect=-2.0, prefix=1))
-    add("no effect", "no_difference_seen", miss_rows(rng, 400, sessions=2, prefix=2))
-    add("too few strokes", "not_enough", miss_rows(rng, 60, run_effect=3.0, prefix=3))
-    add("too few running", "not_enough", miss_rows(rng, 380, run_share=0.03, prefix=4))
+    add("run effect, five sessions", "more_misses", miss_rows(rng, 420, sessions=5, run_effect=2.2))
+    add("running helps", "fewer_misses", miss_rows(rng, 400, sessions=4, base=0.8, run_effect=-3.0, prefix=1))
+    add("no effect", "no_difference_seen", miss_rows(rng, 400, sessions=4, prefix=2))
+    add("too few sessions", "not_enough", miss_rows(rng, 400, sessions=3, run_effect=3.0, prefix=15))
+    add("too few strokes", "not_enough", miss_rows(rng, 60, sessions=4, run_effect=3.0, prefix=3))
+    add("too few running", "not_enough", miss_rows(rng, 380, sessions=4, run_share=0.05, prefix=4))
     add("over 10% unsure comes before not_enough", "too_many_unsure", miss_rows(rng, 80, unsure=0.3, prefix=5))
-    all_in = miss_rows(rng, 370, unsure=0.0, prefix=6)
+    all_in = miss_rows(rng, 370, sessions=4, unsure=0.0, prefix=6)
     for r in all_in:
         r.outcome = "in"
     add("never missed", "not_enough", all_in)
@@ -275,26 +313,26 @@ def misses(rng) -> dict:
         for i in range(280):
             running = i % 7 == 0
             missed = rng.random() < p
-            rows.append(ShotRow(f"q{i}", str(uuid.UUID(int=90_000)), "forehand", round(rng.normal(1450, 220), 1), 3.0 if running else 0.4,
+            rows.append(ShotRow(f"q{i}", str(uuid.UUID(int=90_000 + i // 70)), "forehand", round(rng.normal(1450, 220), 1), 3.0 if running else 0.4,
                                 round(rng.normal(0.5, 0.8), 3), round(i * 0.2, 3), out if running else "out" if missed else "in"))
         add(name, wanted, rows)
-    mixed = miss_rows(rng, 420, sessions=2, run_effect=1.6, prefix=8)
+    mixed = miss_rows(rng, 420, sessions=4, run_effect=2.4, prefix=8)
     alone = miss_rows(rng, 150, base=2.5, run_share=0.0, prefix=9)
     for r in alone:  # a bad day on which the player never ran
         r.event_id = "x" + r.event_id
         r.run_mps = r.run_mps and min(r.run_mps, 0.9)
     add("a session with standing strokes only is left out", "more_misses", mixed + alone)
-    halves = miss_rows(rng, 700, sessions=2, run_share=0.5, prefix=10)
+    halves = miss_rows(rng, 300, sessions=2, run_share=0.5, prefix=10)
     add("two sessions with one group each", "not_enough",
         [r for r in halves if r.run_mps is None or (r.run_mps >= 1) == (r.session_id == halves[0].session_id)])
-    add("over 10% unsure in three sessions: BQ5 gives the same reason", "too_many_unsure", miss_rows(rng, 150, sessions=3, unsure=0.3, prefix=11))
-    late = miss_rows(rng, 420, sessions=3, prefix=12)
+    add("over 10% unsure in four sessions: BQ5 gives the same reason", "too_many_unsure", miss_rows(rng, 160, sessions=4, unsure=0.3, prefix=11))
+    late = miss_rows(rng, 420, sessions=4, prefix=12)
     for r in late:  # misses become likelier with time
         if r.outcome in stats.CLEAR:
-            r.outcome = "out" if rng.random() < 0.05 + 0.6 * r.minute / 35 else "in"
+            r.outcome = "out" if rng.random() < 0.05 + 0.8 * r.minute / 26 else "in"
     add("misses rise with time", "no_difference_seen", late)
     assert cases[-1]["fatigue"]["verdict"] == "more_misses"
-    long = miss_rows(rng, 1500, sessions=12, run_effect=0.4, prefix=13)
+    long = miss_rows(rng, 1650, sessions=12, run_effect=0.4, prefix=13)
     add("only the sessions up to the last milestone count", stats.miss_analysis(long)["verdict"], long)
     assert stats.miss_analysis(long)["n"] < stats.miss_analysis(long)["available"]
     # Entered newest session first, and one session only half entered.
@@ -384,8 +422,106 @@ def scans(rng) -> dict:
             "expected": [{"t": t, "kind": k, "confidence": c} for t, k, c in found]}
 
 
+WEB_FILES = ("session", "sync", "strokes", "labels", "outcomes", "positions", "blocks")
+
+
+def web_folder(given: dict, root: Path) -> formats.Session:
+    """The session folder that one element of `input.sessions` of web-export.json stands for."""
+    folder = Path(root) / given["session"]["session_id"]
+    s = np.zeros(len(given["samples"]["t"]), dtype=formats.SAMPLE)
+    s["t"], s["seq"] = given["samples"]["t"], np.arange(len(s))
+    s["gyro"] = np.stack([given["samples"][k] for k in ("gyro_x", "gyro_y", "gyro_z")], axis=1)
+    formats.write_motion(folder, folder.name, s, given["manifest"]["sample_rate"], given["manifest"]["marks"])
+    for name in WEB_FILES:
+        formats.write_json(folder / f"{name}.json", given[name])
+    return formats.Session(folder)
+
+
+def _web_input(rng, number: int, t0: float, length: float, strokes: list, holes, *, wrist: str, clock: dict, away=(), marks=()) -> dict:
+    """`strokes`: (seconds, kind of the model or None when the player added it, confidence, label, outcome).
+    Label: a kind, "deleted" or None. `holes`: no samples there. `away`: nobody seen there."""
+    session_id = str(uuid.UUID(int=0x3EB_000 + number))
+    t = np.round(t0 + np.arange(0, length, 0.025) + rng.uniform(-0.003, 0.003, int(np.ceil(length / 0.025))), 5)
+    t[0] = t0
+    swing = _pulses(t, [t0 + s[0] for s in strokes], rng.uniform(14, 30, len(strokes)), 0.08)
+    gyro = np.round(rng.normal(0, 0.4, (len(t), 3)) + swing[:, None] * [0.4, -0.5, 0.77], 2)
+    keep = ~np.any([(t > t0 + a) & (t < t0 + b) for a, b in holes], axis=0)
+    t, gyro = t[keep], gyro[keep]
+    dps = detect.gyro_dps(gyro)
+
+    def to_video(at):
+        return clock["a"] * at + clock["b"]
+
+    ids = [f"w{number}-{i:02d}" for i in range(len(strokes))]
+    at = [round(t0 + s[0], 3) for s in strokes]
+    found = [{"event_id": e, "t_watch": w, "t_video": None if clock["status"] == "failed" else to_video(w), "peak_dps": detect.swing_dps(t, dps, w), "kind": s[1], "confidence": s[2]}
+             for e, w, s in zip(ids, at, strokes) if s[1]]
+    labels = [{"event_id": e, "t_watch": w, "kind": "forehand" if s[3] == "deleted" else s[3], "deleted": s[3] == "deleted", "author": "player", "updated_at": 1.8e9 + i}
+              for i, (e, w, s) in enumerate(zip(ids, at, strokes)) if s[3]]
+    outcomes = [{"event_id": e, "t_watch": w, "outcome": s[4], "updated_at": 1.8e9 + 100 + i} for i, (e, w, s) in enumerate(zip(ids, at, strokes)) if s[4]]
+    outcomes[-1] |= {"event_id": "of-an-earlier-analysis", "t_watch": outcomes[-1]["t_watch"] + 0.1}
+    # Two strokes on the run, one standing, and so on; the far end in the second half.
+    q = np.arange(0.137, length - 1, 0.25)
+    x = np.where(q < length / 2, -0.8 - 0.05 * q, 24.4 + 0.02 * q)
+    pace = [0.2 if i % 3 == 1 else 3.0 for i in range(len(strokes))]
+    y = np.interp(q, [s[0] + d for s in strokes for d in (-1.1, 0.5)], [5.1 + d * v for v in pace for d in (-1.1, 0.5)])
+    positions = [{"t_video": round(to_video(t0 + a), 4), "x": round(float(b), 3), "y": round(float(c), 3), "seen": True}
+                 if not any(lo < a < hi for lo, hi in away) else {"t_video": round(to_video(t0 + a), 4), "x": None, "y": None, "seen": False}
+                 for a, b, c in zip(q, x + rng.normal(0, 0.05, len(q)), y + rng.normal(0, 0.05, len(q)))]
+    trial = str(uuid.UUID(int=0x7A1))
+    blocks = [{"block_id": f"{trial}-{2 * number + k}", "trial_id": trial, "start_t": to_video(t0 + a), "end_t": to_video(t0 + b), "drill": "Đánh cao qua lưới",
+               "arm": arm, "planned_strokes": 10, "planned_blocks": 26} for k, (a, b, arm) in enumerate(((0.2, length * 0.3, "old"), (length * 0.5, length - 0.4, "new")))]
+    blocks.append({"block_id": f"plain-{number}", "trial_id": None, "start_t": to_video(t0 + 1.25), "end_t": to_video(t0 + 2.5), "drill": None, "arm": None,
+                   "planned_strokes": None, "planned_blocks": None})
+    s = np.zeros(len(t), dtype=formats.SAMPLE)
+    s["t"], s["seq"] = t, np.arange(len(t))
+    return {
+        "session": {"schema": config.SCHEMA, "session_id": session_id, "player_id": "synthetic-1", "racket_hand": "right", "watch_wrist": wrist,
+                    "started_at": f"2026-01-0{number}T08:00:00Z", "watch_model": "synthetic", "phone_model": "synthetic", "drill": "synthetic"},
+        "manifest": {"session_id": session_id, "sample_rate": 40.0, "sample_count": len(t), "first_t": float(t[0]), "last_t": float(t[-1]),
+                     "gaps": formats.find_gaps(s), "marks": [round(t0 + m, 3) for m in marks], "chunks": []},
+        "sync": clock | {"holdout_error_s": None, "anchors": [], "stroke_offset_s": None},
+        "strokes": {"model_version": "synthetic", "config": {}, "strokes": found},
+        "labels": labels, "outcomes": outcomes, "positions": positions, "blocks": blocks,
+        "samples": {"t": t.tolist(), **{f"gyro_{k}": _f32(gyro[:, i]) for i, k in enumerate("xyz")}},
+    }
+
+
+def web_export(rng) -> dict:
+    first = _web_input(rng, 1, 5000.25, 52.0, [
+        (0.62, "forehand", 0.912, None, "in"),  # the curve starts before the recording
+        (4.104, "backhand", 0.704, "forehand", "net"), (7.31, "forehand", 0.655, None, "in"),
+        (10.52, "none", 0.88, None, None), (13.25, "forehand_volley", 0.861, "deleted", None),
+        (16.733, None, None, "overhead", "out"),  # added by the player
+        (19.9, "unknown", 0.482, None, "unsure"), (23.417, "forehand", 0.973, "forehand", "in"),
+        (37.05, "none", 0.61, "backhand", "in"),  # the player says it was a stroke
+        (40.226, "backhand_volley", 0.9, None, None), (43.5, "forehand", 0.78, "none", None),
+        (46.81, "forehand", 0.83, None, "out"),
+    ], holes=[(7.7, 8.05), (22.9, 22.965), (26.3, 35.2), (40.9, 41.6)], wrist="right", clock={"a": 1.00002, "b": 731.4, "status": "unverified"},
+        away=[(19.1, 21.6), (30.0, 30.8), (33.2, 35.9)], marks=[5.2, 14.0, 34.5, 45.1])
+    second = _web_input(rng, 2, 9100.5, 14.0, [(3.2, "forehand", 0.71, None, "in"), (6.75, "unknown", 0.44, "backhand", "net"), (10.4, None, None, "forehand", "out")],
+                        holes=[(8.0, 8.4)], wrist="left", clock={"a": 1.0, "b": 0.0, "status": "failed"}, marks=[7.5])
+    with tempfile.TemporaryDirectory() as root:
+        sessions = [web_folder(given, root) for given in (first, second)]
+        expected = webexport.export(sessions, exported_at="2026-01-03T08:00:00Z")
+    a, b = expected["sessions"]
+    curves = [s["curve"] for s in a["strokes"]]
+    assert curves[0][0] is None and curves[0][-1] is not None and any(None in c for c in curves[1:])
+    assert None in [s["x"] for s in a["strokes"]] and None in a["track"]["x"] and max(v or 0 for v in a["track"]["x"]) > 20
+    assert [s["marked"] for s in a["strokes"]].count(True) == 3 and a["blocks"][0]["start_s"] is not None
+    assert not b["measures_swing"] and b["track"] is None and {s["curve"] for s in b["strokes"]} == {None} == {k["start_s"] for k in b["blocks"]}
+    assert expected["answers"]["miss"]["n"] > 0 and expected["answers"]["trials"][0]["blocks_done"] > 0
+    return {
+        "note": "Synthetic. input.sessions[i]: `session`, `manifest`, `sync`, `strokes`, `labels`, `outcomes`, `positions`, `blocks` are the whole JSON files of one "
+                "folder; `samples` holds columns t (s, Watch clock) and gyro_x, gyro_y, gyro_z (rad/s), every other channel is 0 and `manifest.chunks` is empty. "
+                "`expected` is the exported file for all of input.sessions; `exported_at` and `source` differ by writer.",
+        "input": {"sessions": [first, second]}, "expected": expected,
+    }
+
+
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
-            "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans}
+            "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans,
+            "web-export": web_export}
 
 
 def write_all(directory: Path) -> list[Path]:

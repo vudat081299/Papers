@@ -214,6 +214,16 @@ window.HUB = {
     },
     {
       section: 'master-thesis',
+      href: 'pages/phone-elo-ranking.html',
+      kind: 'Report',
+      title: 'Phone Elo Ranking',
+      hint: 'Đề tài hạng 1',
+      desc: 'Giải thích trọn một đề tài paper: đổi số đo tốc độ điện thoại thành trận đấu làm khoảng tin cậy sai bao nhiêu. Có công thức, mô phỏng, số đo thật, hình kéo thử, kế hoạch và có nên chọn không.',
+      tags: ['Papers', 'Statistics', 'Benchmark'],
+      keywords: 'đề tài bài báo paper Elo Bradley–Terry Glicko-2 RD bảng xếp hạng điện thoại iPhone leaderboard khoảng tin cậy độ phủ bootstrap Wilcoxon log tỉ số WhisperKit PocketPal Wainer JMLR phản biện kế hoạch NEW-15'
+    },
+    {
+      section: 'master-thesis',
       href: 'masters-degree/research-proposal-project/research-proposal-project.html',
       key: 'r',
       kind: 'Guide',
@@ -282,6 +292,16 @@ window.HUB = {
       desc: 'Bản BA để làm app theo dõi tennis bằng Apple Watch và iPhone: câu hỏi cần trả lời, dữ liệu, thuật toán từng khâu, các bước làm.',
       tags: ['Apple Watch', 'Computer Vision', 'Logistic Regression'],
       keywords: 'quần vợt thể thao sport business analysis phân tích nghiệp vụ cảm biến IMU camera homography Kalman 1D CNN Core ML Vision EDA đồng bộ thời gian clock sync'
+    },
+    {
+      section: 'data-science-ai',
+      href: 'pages/tennis-dashboard.html',
+      kind: 'Dashboard',
+      title: 'Tennis Dashboard',
+      hint: 'Xem số liệu buổi tennis',
+      desc: 'Thả file xuất từ app iPhone vào là thấy mọi buổi đánh: tỉ lệ vào sân, tốc độ vung, chỗ đứng, từng cú. Có dữ liệu mẫu để thử.',
+      tags: ['Dashboard', 'Visualization', 'Tennis'],
+      keywords: 'quần vợt thống kê buổi tập import JSON export iPhone Apple Watch biểu đồ nhiệt đồ forehand backhand CSV so sánh buổi'
     },
     {
       section: 'science',

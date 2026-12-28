@@ -1,4 +1,5 @@
 import Foundation
+import TennisCore
 
 /// One read of the video: a single frame, or a dense run around a stroke that is cheaper to decode in one go.
 struct FrameBatch: Equatable, Sendable {

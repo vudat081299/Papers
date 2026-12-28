@@ -303,6 +303,16 @@ actor SessionRepository {
         try saveWork(work, id)
     }
 
+    /// See `SessionWork.denyWearer`.
+    func denyWearer(at tVideo: Double, session id: String) throws -> Double {
+        var positions = try read([PositionRecord].self, SessionStore.File.positions, id) ?? []
+        var work = try work(id)
+        let place = work.denyWearer(at: tVideo, positions: &positions)
+        try store.write(positions, SessionStore.File.positions, session: id)
+        try saveWork(work, id)
+        return place
+    }
+
     func appendBlock(_ block: BlockRecord, session: String) throws {
         var blocks = try read([BlockRecord].self, SessionStore.File.blocks, session) ?? []
         blocks.removeAll { $0.blockID == block.blockID }

@@ -59,7 +59,7 @@
           <div class="k-section__head"><h2 lang="en">Components</h2></div>
           <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
           <div data-k-gallery="cryptography">
-            <template id="xor" data-title="XOR rows" data-thumb="crypto-xor" data-keywords="xor one time pad otp khoa dung mot lan stream cipher prg ma hoa dong dung lai khoa two time pad malleability sua ban ma bit byte hex nhi phan vigenere">
+            <template id="xor" data-title="XOR rows" data-thumb="crypto-xor" data-keywords="xor one time pad otp khoa dung mot lan stream cipher prg ma hoa dong dung lai khoa two time pad malleability sua ban ma bit byte hex nhi phan vigenere phep xor cong bit ma dong exclusive or keystream bitwise">
               <p>Các hàng byte xếp thẳng cột, XOR tính thật. Chọn một byte để xem tám bit của nó.</p>
               <div class="k-specimen k-specimen--plain" data-label="One-time pad" data-files="fields/cryptography/js/xor.js · fields/cryptography/css/xor.css">
                 <figure class="k-viz k-crypto-xor">
@@ -121,7 +121,7 @@
               </div>
               <p><a href="../kit-reference.html?field=cryptography#xor" lang="en">Full API reference</a></p>
             </template>
-            <template id="modes" data-title="Block cipher modes" data-thumb="crypto-modes" data-keywords="che do ma hoa khoi block cipher mode ecb cbc ctr gcm aead iv nonce counter toan ven lat bit malleability anh lo hinh padding pkcs7 dem aes">
+            <template id="modes" data-title="Block cipher modes" data-thumb="crypto-modes" data-keywords="che do ma hoa khoi block cipher mode ecb cbc ctr gcm aead iv nonce counter toan ven lat bit malleability anh lo hinh padding pkcs7 dem aes ma hoa khoi so do khoi encryption mode block diagram">
               <p>Bốn chế độ chạy AES thật. Bấm một khối để lật một bit rồi xem khối nào đổi, cả khi mã hoá lẫn khi giải mã.</p>
               <div class="k-specimen k-specimen--plain" data-label="Flip a bit, follow the change" data-files="fields/cryptography/js/modes.js · fields/cryptography/css/modes.css">
                 <figure class="k-viz k-crypto-modes">
@@ -156,7 +156,7 @@
               </div>
               <p><a href="../kit-reference.html?field=cryptography#modes" lang="en">Full API reference</a></p>
             </template>
-            <template id="aes" data-title="AES state" data-thumb="crypto-aes" data-keywords="aes rijndael fips 197 trang thai state subbytes shiftrows mixcolumns addroundkey s-box vong round key khoa vong ma khoi">
+            <template id="aes" data-title="AES state" data-thumb="crypto-aes" data-keywords="aes rijndael fips 197 trang thai state subbytes shiftrows mixcolumns addroundkey s-box vong round key khoa vong ma khoi tieu chuan ma hoa tien tien advanced encryption standard ma hoa doi xung symmetric cipher tung buoc">
               <p>Trạng thái 16 byte đi qua từng bước của từng vòng AES. Bấm một ô để xem nó được tính từ những byte nào.</p>
               <div class="k-specimen k-specimen--plain" data-label="The FIPS 197 example" data-files="fields/cryptography/js/aes.js · fields/cryptography/css/aes.css">
                 <figure class="k-viz k-crypto-aes">
@@ -190,7 +190,7 @@
               </div>
               <p><a href="../kit-reference.html?field=cryptography#aes" lang="en">Full API reference</a></p>
             </template>
-            <template id="hash" data-title="Hash function" data-thumb="crypto-hash" data-keywords="ham bam sha 256 hieu ung tuyet lo avalanche merkle damgard length extension noi dai hmac mac dem padding khoi digest birthday">
+            <template id="hash" data-title="Hash function" data-thumb="crypto-hash" data-keywords="ham bam sha 256 hieu ung tuyet lo avalanche merkle damgard length extension noi dai hmac mac dem padding khoi digest birthday bam ma bam sha256 sha-256 checksum fingerprint dau van tay hash function">
               <p>SHA-256 tính thật trong trang. So hai đầu vào gần giống nhau, hoặc mở chuỗi khối bên trong.</p>
               <div class="k-specimen k-specimen--plain" data-label="Two inputs, one letter apart" data-files="fields/cryptography/js/hash.js · fields/cryptography/css/hash.css">
                 <figure class="k-viz k-crypto-hash">
@@ -220,7 +220,7 @@
               </div>
               <p><a href="../kit-reference.html?field=cryptography#hash" lang="en">Full API reference</a></p>
             </template>
-            <template id="modular" data-title="Modular arithmetic" data-thumb="crypto-modular" data-keywords="so hoc mo dun modulo dong ho dong du cong nhan luy thua phan tu sinh generator order cap cua phan tu nghich dao logarit roi rac discrete log">
+            <template id="modular" data-title="Modular arithmetic" data-thumb="crypto-modular" data-keywords="so hoc mo dun modulo dong ho dong du cong nhan luy thua phan tu sinh generator order cap cua phan tu nghich dao logarit roi rac discrete log phep chia lay du chia du mod clock arithmetic vong tron so">
               <p>Cộng, nhân, luỹ thừa trên mặt đồng hồ n số. Kéo a và k, xem đường đi và dãy giá trị.</p>
               <div class="k-specimen k-specimen--plain" data-label="Powers: easy forward, hard back" data-files="fields/cryptography/js/modular.js · fields/cryptography/css/modular.css">
                 <figure class="k-viz k-crypto-modular">
@@ -254,7 +254,7 @@
               </div>
               <p><a href="../kit-reference.html?field=cryptography#modular" lang="en">Full API reference</a></p>
             </template>
-            <template id="pubkey" data-title="Public-key arithmetic" data-thumb="crypto-pubkey" data-keywords="rsa diffie hellman elgamal khoa cong khai khoa bi mat euclid mo rong nghich dao luy thua mo dun binh phuong va nhan chu ky so square and multiply phi">
+            <template id="pubkey" data-title="Public-key arithmetic" data-thumb="crypto-pubkey" data-keywords="rsa diffie hellman elgamal khoa cong khai khoa bi mat euclid mo rong nghich dao luy thua mo dun binh phuong va nhan chu ky so square and multiply phi mat ma khoa cong khai ma hoa bat doi xung asymmetric public key signature trao doi khoa">
               <p>RSA, Diffie–Hellman, ElGamal tính từng dòng với số nhỏ. Bấm một dòng để mở bảng tính của nó; sửa số ngay bên dưới.</p>
               <div class="k-specimen k-specimen--plain" data-label="RSA: encrypt or sign" data-files="fields/cryptography/js/pubkey.js · fields/cryptography/css/pubkey.css">
                 <figure class="k-viz k-crypto-pubkey">
@@ -307,7 +307,7 @@
               </div>
               <p><a href="../kit-reference.html?field=cryptography#pubkey" lang="en">Full API reference</a></p>
             </template>
-            <template id="protocol" data-title="Protocol" data-thumb="crypto-protocol" data-keywords="giao thuc alice bob eve ke nghe len server trao doi khoa diffie hellman tls bat tay man in the middle schnorr sigma zero knowledge so do tuan tu sequence diagram handshake">
+            <template id="protocol" data-title="Protocol" data-thumb="crypto-protocol" data-keywords="giao thuc alice bob eve ke nghe len server trao doi khoa diffie hellman tls bat tay man in the middle schnorr sigma zero knowledge so do tuan tu sequence diagram handshake tcp ip three way handshake bat tay ba buoc ssl https oauth api request response message flow luong tin nhan so do trinh tu bieu do tuan tu client server uml mang network">
               <p>Thông điệp đi qua kênh công khai và mỗi bên biết gì sau từng bước. Bấm một bước, hoặc kéo thanh Step.</p>
               <div class="k-specimen k-specimen--plain" data-label="Diffie–Hellman, with an eavesdropper" data-files="fields/cryptography/js/protocol.js · fields/cryptography/css/protocol.css">
                 <figure class="k-viz k-crypto-protocol">
@@ -496,7 +496,7 @@
               </div>
               <p><a href="../kit-reference.html?field=cryptography#protocol" lang="en">Full API reference</a></p>
             </template>
-            <template id="curve" data-title="Elliptic curve" data-thumb="crypto-curve" data-keywords="duong cong elliptic ecc ecdh ecdsa cong diem tiep tuyen truong huu han logarit roi rac nhan vo huong scalar multiplication secp256k1 x25519">
+            <template id="curve" data-title="Elliptic curve" data-thumb="crypto-curve" data-keywords="duong cong elliptic ecc ecdh ecdsa cong diem tiep tuyen truong huu han logarit roi rac nhan vo huong scalar multiplication secp256k1 x25519 duong cong elip elliptic curve cryptography mat ma duong cong finite field">
               <p>Cộng hai điểm trên đường cong, trước trên số thực cho dễ thấy, rồi trên trường hữu hạn như dùng thật. Kéo P và Q.</p>
               <div class="k-specimen k-specimen--plain" data-label="One curve, three views" data-files="fields/cryptography/js/curve.js · fields/cryptography/css/curve.css">
                 <figure class="k-viz k-crypto-curve">
@@ -534,7 +534,7 @@
               </div>
               <p><a href="../kit-reference.html?field=cryptography#curve" lang="en">Full API reference</a></p>
             </template>
-            <template id="shamir" data-title="Secret sharing" data-thumb="crypto-shamir" data-keywords="chia se bi mat shamir da thuc noi suy lagrange threshold k tren n manh nguong tinh toan nhieu ben mpc">
+            <template id="shamir" data-title="Secret sharing" data-thumb="crypto-shamir" data-keywords="chia se bi mat shamir da thuc noi suy lagrange threshold k tren n manh nguong tinh toan nhieu ben mpc chia khoa bi mat shamir secret sharing nguong k n da thuc noi suy polynomial interpolation">
               <p>Chia một bí mật thành n mảnh, góp đủ k mảnh mới mở được. Đánh dấu các mảnh đang có.</p>
               <div class="k-specimen k-specimen--plain" data-label="Any 3 of 5" data-files="fields/cryptography/js/shamir.js · fields/cryptography/css/shamir.css">
                 <figure class="k-viz k-crypto-shamir">
@@ -550,7 +550,7 @@
                     "names": ["Ann", "Bao", "Chi", "Dan", "Ha"]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">f(x) = 42 + 7x + 3x². Đường cong chỉ để dễ hình dung; an toàn thật nằm ở phép mod 97: chọn Mod 97 để thấy các điểm rải khắp nơi. Hệ số thật phải chọn ngẫu nhiên.</figcaption>
+                  <figcaption class="k-viz__caption">f(x) = 42 + 7x + 3x². Ở <b lang="en">As a curve</b>, 118 → 21 là giá trị trước và sau khi lấy mod 97; mảnh thật là số sau. Đường cong chỉ để dễ hình dung; an toàn thật nằm ở phép mod 97: chọn Mod 97 để thấy các điểm rải khắp nơi. Hệ số thật phải chọn ngẫu nhiên.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="One share short" data-files="fields/cryptography/js/shamir.js · fields/cryptography/css/shamir.css">

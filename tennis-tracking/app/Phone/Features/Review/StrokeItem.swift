@@ -17,16 +17,13 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
     var runMPS: Double?
     /// Folded to one end, because players change ends: see `HeatMap.fold`.
     var place: Point2?
+    /// Beyond the net, where running cannot be measured.
+    var isFar = false
     var isCorrected: Bool
     /// The player tapped Mark on the Watch right after it.
     var isMarked = false
     var isAdded: Bool { modelKind == nil }
     var zone: CourtZone { CourtZone(depth: depth) }
-
-    static func == (a: StrokeItem, b: StrokeItem) -> Bool {
-        a.id == b.id && a.kind == b.kind && a.outcome == b.outcome && a.isCorrected == b.isCorrected && a.tVideo == b.tVideo
-            && a.depth == b.depth && a.peakDPS == b.peakDPS
-    }
 
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
@@ -35,16 +32,15 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
         let model = Dictionary((bundle.strokes?.strokes ?? []).map { ($0.eventID, $0.kind) }, uniquingKeysWith: { first, _ in first })
         let marked = Marks.strokes(bundle, rows: rows)
         let labelled = Set(bundle.labels.map(\.eventID))
-        let seen = bundle.positions.compactMap { record in record.point.map { (t: record.tVideo, point: $0) } }.sorted { $0.t < $1.t }
-        let times = seen.map(\.t)
-        let track = TrackSmoother.smooth(t: times, points: seen.map(\.point))
+        let (times, track) = TrackSmoother.track(bundle.positions)
         return rows.compactMap { row in
             guard let event = events[row.eventID] else { return nil }
             // `ShotRow` keeps only the depth; the map also needs the sideways place.
-            let place = event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }.map(HeatMap.fold)
+            let place = event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }
             return StrokeItem(id: row.eventID, tWatch: event.tWatch, tVideo: event.tVideo, kind: row.kind, modelKind: model[row.eventID],
                               confidence: event.confidence, peakDPS: bundle.info.measuresSwing ? row.swingDPS : nil, minute: row.minute, outcome: row.outcome,
-                              depth: row.depthM, runMPS: row.runMPS, place: place, isCorrected: labelled.contains(row.eventID),
+                              depth: row.depthM, runMPS: row.runMPS, place: place.map(HeatMap.fold),
+                              isFar: place.map { Court.isFar(x: $0.x) } ?? false, isCorrected: labelled.contains(row.eventID),
                               isMarked: marked.contains(row.eventID))
         }
     }

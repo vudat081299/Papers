@@ -48,7 +48,7 @@
      "rows": [
       [
        "**[Biến số đo tốc độ thành trận đấu Elo để xếp hạng điện thoại: khoảng tin cậy hẹp sai mấy lần?](#NEW-15)**",
-       "Dùng cả hai thứ khó có cùng lúc: một công thức chứng minh được và phép đo lặp trên điện thoại thật. Đích kiểm là một bảng xếp hạng đang chạy, nơi khoảng 95% có thể chỉ đúng khoảng một nửa số lần.",
+       "Ghép được một lỗi thống kê rõ ràng với phép đo lặp trên điện thoại thật. Trung tâm là một cách so sánh thuật toán đã đăng ở JMLR; bảng xếp hạng điện thoại là ví dụ mở đầu. Với 40 máy giả lập ngang sức, khoảng 95% dựng từ sai số bảng ấy báo ra chỉ đúng khoảng một nửa số lần.",
        "Người đọc sẽ hỏi vì sao không so thẳng tốc độ thay vì sửa Elo.",
        "5"
       ],

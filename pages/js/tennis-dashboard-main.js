@@ -1,0 +1,171 @@
+/* pages/js/tennis-dashboard-main.js — khung của Tennis Dashboard: nhận file (thả, chọn), nhớ dữ liệu, bộ lọc chung, đổi trang con, cú đang chọn.
+   TD.app: {sel, pick(cú), step(±1), open(buổi, cú)}. Lời: texts trong pages/data/tennis-dashboard.json. Không gửi dữ liệu đi đâu. */
+(function () {
+  'use strict';
+  var TD = window.TD, HERE = document.currentScript.src, DAY = 864e5;
+  function json(u) { return fetch(new URL(u, HERE).href).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+  var data = json('../data/tennis-dashboard.json');
+  data.catch(function () { /* báo ở dưới, khi kit đã sẵn sàng */ });
+  var kept = TD.store.load().catch(function (e) { console.info('Tennis Dashboard: no saved data,', e && e.message); return null; });
+
+  (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+    var host = document.getElementById('td');
+    Promise.all([data, kept, Kit.use('viz'), Kit.use('tooltip'), Kit.use('dropdown'), Kit.use('modal'), Kit.use('table-sheet')]).then(function (a) { TD.ui.init(Kit, a[0].texts); start(Kit, host, a[0].texts, a[1]); }, function (e) { host.textContent = 'Page data not loaded: ' + e.message; console.error(e); });
+  });
+
+  function start(Kit, host, T, saved) {
+    var U = TD.ui, S = TD.stats, h = Kit.h, mine = saved || { sessions: new Map(), answers: null }, sample = null, view = 'overview', sid = null, st = null, views = {}, deep = 0;
+    var F = { period: 'all', fromDay: '', toDay: '', drill: 'all', kinds: [], outcomes: [] };
+    var app = TD.app = { sel: null, pick: pick, step: step, open: open };
+    link(mine);
+
+    function box() { return sample || mine; }
+    function link(b) { b.sessions.forEach(function (s) { s.strokes.forEach(function (q) { q.s = s; }); }); }
+    var file = h('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: function () { var f = Array.from(file.files); file.value = ''; if (f.length) take(f); } });
+    function choose() { file.click(); }
+
+    /* ---------- lời báo ---------- */
+    var says = h('div', { class: 'td-says', 'aria-live': 'polite' });
+    function tell(list) {                                                                     // [[loại, chữ]]
+      says.replaceChildren.apply(says, list.map(function (m) { return h('p', { class: 'td-msg is-' + m[0], role: m[0] === 'bad' ? 'alert' : null }, [h('span', { class: 'k-chip k-chip--' + ({ bad: 'danger', warn: 'warn', ok: 'ok' }[m[0]] || 'outline'), lang: 'en' }, { bad: 'Not opened', warn: 'Note', ok: 'Done' }[m[0]] || 'Working'), m[1]]); }));
+      if (list.length) says.append(h('button', { class: 'k-icbtn k-icbtn--ghost k-icbtn--sm td-says__close', type: 'button', 'aria-label': 'Close message', onclick: function () { tell([]); }, html: Kit.icon('close') }));
+    }
+
+    /* ---------- chưa có dữ liệu ---------- */
+    var zone = h('div', { class: 'td-empty' }, [
+      h('div', { class: 'k-empty td-zone' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'Drop your export here'), h('p', null, T.drop),
+        h('div', { class: 'k-btns' }, [h('button', { class: 'k-btn k-btn--primary', type: 'button', onclick: choose }, 'Choose files'), h('button', { class: 'k-btn', type: 'button', onclick: demo }, 'Try sample data')]), h('p', { class: 'td-fine' }, T.sampleNote), h('p', { class: 'td-fine' }, T.privacy)]),
+      h('div', { class: 'td-steps' }, [h('h2', { lang: 'en' }, 'Get the file from your iPhone'), h('ol', null, T.steps.map(function (s, i) { return h('li', null, [h('span', { class: 'k-num', 'aria-hidden': 'true' }, i + 1), h('div', null, [h('b', null, s[0]), h('p', null, s[1])])]); }))])]);
+
+    /* ---------- thanh dữ liệu, thanh lọc ---------- */
+    var what = h('p', { class: 'td-what', lang: 'en' }), wipe = U.btn('Clear data', ask, { cls: 'k-btn--ghost' }), quit = U.btn('Close sample', function () { sample = null; fresh(); }), notice = h('p', { class: 'td-banner' });
+    var top = h('div', { class: 'td-top' }, [what, h('div', { class: 'k-btns' }, [U.btn('Add files', choose), quit, wipe])]);
+    var tabs = U.seg('View', [['overview', 'Overview'], ['session', 'Session'], ['compare', 'Compare'], ['table', 'Strokes']], view, function (v) { go(v); });
+    var period = U.select('Period', function (v) { F.period = v; if (v === 'custom' && !F.fromDay) range(); sync(); }), drill = U.select('Drill', function (v) { F.drill = v; sync(); });
+    var from = h('input', { class: 'k-input k-input--sm', type: 'date', 'aria-label': 'From date', onchange: function () { F.fromDay = from.value; sync(); } }), to = h('input', { class: 'k-input k-input--sm', type: 'date', 'aria-label': 'To date', onchange: function () { F.toDay = to.value; sync(); } });
+    var dates = h('div', { class: 'td-dates' }, [from, h('span', { 'aria-hidden': 'true' }, '–'), to]);
+    var kindBox = chips('Stroke type', TD.KINDS.map(function (k) { return [k, U.KIND[k].label, U.KIND[k].color]; }), 'kinds'), outBox = chips('Result', TD.OUTCOMES.map(function (o) { return [o, U.OUT[o]]; }), 'outcomes');
+    var count = h('span', { class: 'td-count', role: 'status', lang: 'en' }), reset = U.btn('Reset filters', function () { F.period = 'all'; F.fromDay = F.toDay = ''; F.drill = 'all'; F.kinds = []; F.outcomes = []; sync(); }, { cls: 'k-btn--ghost' });
+    var more = U.btn('Filters', function () { var on = bar.classList.toggle('is-open'); more.setAttribute('aria-expanded', String(on)); }, { cls: 'td-more', attrs: { 'aria-expanded': 'false' } });
+    var bar = h('div', { class: 'td-bar-top', role: 'group', 'aria-label': 'Views and filters' }, [h('div', { class: 'td-bar-top__main' }, [tabs, more]), h('div', { class: 'td-filters' }, [period, dates, drill, reset, count]), h('div', { class: 'td-filters td-filters--chips' }, [kindBox, outBox])]);
+    var stage = h('div', { class: 'td-stage' }), page = h('div', { hidden: true }, [top, notice, bar, stage]);
+    host.replaceChildren(file, says, zone, page);
+
+    function chips(name, items, key) {
+      var el = h('div', { class: 'td-chipset', role: 'group', 'aria-label': name }, items.map(function (i) {
+        return h('button', { class: 'k-btn k-btn--sm k-btn--pill', type: 'button', 'aria-pressed': 'false', 'data-v': i[0], onclick: function () { var a = F[key], at = a.indexOf(i[0]); if (at < 0) a.push(i[0]); else a.splice(at, 1); sync(); } }, [i[2] ? U.dot(i[2]) : null, i[1]]);
+      }));
+      el.sync = function (has) { Kit.$$('button', el).forEach(function (b) { var v = b.dataset.v, on = F[key].indexOf(v) >= 0; b.setAttribute('aria-pressed', String(on)); b.hidden = !has[v] && !on; }); };
+      return el;
+    }
+    function ymd(ms) { var d = new Date(ms); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    function midnight(s, add) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2] + (add || 0)).getTime(); }
+    function range() { var all = TD.sorted(box()); F.fromDay = ymd(all[0].start); F.toDay = ymd(all[all.length - 1].start); }
+
+    /* ---------- tính lại theo bộ lọc rồi vẽ trang con đang mở ---------- */
+    function sync() {
+      var all = TD.sorted(box()), newest = all[all.length - 1], f, rows, has = { kinds: {}, outs: {} }, names = {};
+      var now = all.every(function (s) { return s.synthetic; }) ? newest.start : Date.now();      // buổi dựng sẵn: tính "7 ngày qua" từ buổi mới nhất, để hình không trống dần theo năm tháng
+      f = { from: null, to: null, drill: F.drill === 'all' ? null : F.drill.slice(2), kinds: F.kinds, outcomes: F.outcomes };
+      if (F.period === 'custom') { if (F.fromDay) f.from = midnight(F.fromDay); if (F.toDay) f.to = midnight(F.toDay, 1); } else if (F.period !== 'all') f.from = now - F.period * DAY;
+      rows = all.filter(function (s) { return S.inScope(s, f); }).map(function (s) { var q = S.filter(s, f); return { session: s, strokes: q, res: S.results(q), kinds: S.countBy(q, 'kind') }; });
+      all.forEach(function (s) { names[s.drill || ''] = (names[s.drill || ''] || 0) + 1; s.strokes.forEach(function (q) { has.kinds[q.kind] = has.outs[q.outcome] = true; }); });
+      var strokes = [], total = 0;
+      rows.forEach(function (r) { total += r.session.strokes.length; r.strokes.forEach(function (q) { strokes.push(q); }); });
+      if (app.sel && strokes.indexOf(app.sel) < 0) app.sel = null;
+      st = { rows: rows, strokes: strokes, filter: f, answers: box().answers, now: now, newest: Math.max.apply(null, all.map(function (s) { return s.at; })), one: null };
+      st.one = rows.filter(function (r) { return r.session.id === sid; })[0] || rows[rows.length - 1] || null;
+      sid = st.one ? st.one.session.id : sid;
+
+      period.fill([['all', 'All dates'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['365', 'Last 12 months'], ['custom', 'Choose dates…']], F.period);
+      dates.hidden = F.period !== 'custom'; from.value = F.fromDay; to.value = F.toDay;
+      drill.fill([['all', 'All drills']].concat(Object.keys(names).sort().map(function (n) { return ['d:' + n, n || 'No name', U.count(names[n], 'session')]; })), F.drill);
+      kindBox.sync(has.kinds); outBox.sync(has.outs);
+      var on = (F.period !== 'all') + (F.drill !== 'all') + F.kinds.length + F.outcomes.length;
+      reset.disabled = !on; more.textContent = on ? 'Filters (' + on + ')' : 'Filters';
+      count.textContent = U.int(strokes.length) + (strokes.length === total && rows.length === all.length ? '' : ' of ' + U.int(all.reduce(function (n, s) { return n + s.strokes.length; }, 0))) + ' strokes · ' + U.count(rows.length, 'session');
+      what.replaceChildren(h('b', null, all.length > 1 ? U.date(all[0].start) + ' – ' + U.date(newest.start) : U.date(newest.start)), h('span', null, U.count(all.length, 'session') + ', exported ' + U.date(st.newest)));
+      var made = all.filter(function (s) { return s.synthetic; }).length;
+      notice.hidden = !made;
+      notice.replaceChildren(h('span', { class: 'k-chip k-chip--warn', lang: 'en' }, sample ? 'Sample data' : 'Made-up data'), sample ? T.sampleOn : made === all.length ? T.madeUpAll : U.say(T.madeUp, { n: made, all: all.length }));
+      paint();
+    }
+    var none = h('div', { class: 'k-empty td-none-match' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'No sessions match'), h('p', null, T.noMatchHint)]);
+    function paint() {
+      if (!st.rows.length) { stage.replaceChildren(none); return; }
+      var v = views[view] || (views[view] = TD.views[view]());
+      if (stage.firstChild !== v.el) stage.replaceChildren(v.el);
+      v.update(st);
+      Kit.scrollHint && Kit.scrollHint.scan && Kit.scrollHint.scan(v.el);
+    }
+    function go(v, stay) {
+      view = v; tabs.set(v); paint();
+      var edge = page.getBoundingClientRect().top + scrollY;
+      if (!stay && scrollY > edge) scrollTo({ top: Math.max(0, bar.offsetTop + host.offsetTop - 64), behavior: 'instant' });
+    }
+
+    /* ---------- cú đang chọn ---------- */
+    function pick(s) { if (app.sel === s) return; app.sel = s; if (view === 'compare' && s) { sid = s.s.id; } if (views[view] && views[view].draw) views[view].draw(); }
+    function step(d) {
+      var list = view === 'session' && st.one ? st.one.strokes : app.sel ? st.strokes.filter(function (s) { return s.s === app.sel.s; }) : [], i = list.indexOf(app.sel);
+      if (list.length) pick(list[i < 0 ? (d > 0 ? 0 : list.length - 1) : Kit.clamp(i + d, 0, list.length - 1)]);
+    }
+    function open(id, s) { sid = id; app.sel = s || null; st.one = st.rows.filter(function (r) { return r.session.id === id; })[0] || st.one; go('session'); if (s) views.session.draw(); }
+
+    /* ---------- mở file ---------- */
+    function fresh() {
+      var some = box().sessions.size > 0;
+      app.sel = null; sid = null; F.period = 'all'; F.fromDay = F.toDay = ''; F.drill = 'all'; F.kinds = []; F.outcomes = [];
+      zone.hidden = some; page.hidden = !some; quit.hidden = !sample; wipe.hidden = !!sample;
+      document.getElementById('main').classList.toggle('is-loaded', some);
+      host.setAttribute('aria-busy', 'false'); host.classList.add('is-ready');
+      if (some) { view = 'overview'; tabs.set(view); sync(); }
+    }
+    function take(files) {
+      var out = [], changed = [], good = 0;
+      host.setAttribute('aria-busy', 'true');
+      files.reduce(function (p, f) {
+        return p.then(function () { tell(out.concat([['busy', U.say(T.reading, { name: f.name })]])); return new Promise(function (ok) { setTimeout(ok, 20); }); }).then(function () { return TD.open(f); }).then(function (d) {
+          var r = TD.merge(mine, d);
+          good++; changed = changed.concat(r.put);
+          out.push(['ok', U.say(T.readOk, { name: f.name, added: r.added, updated: r.updated, same: r.same })]);
+          if (d.skipped.sessions) out.push(['warn', U.say(T.skippedSessions, { n: d.skipped.sessions })]);
+          if (d.skipped.strokes) out.push(['warn', U.say(T.skippedStrokes, { n: d.skipped.strokes })]);
+        }, function (e) {
+          if (!e.code) console.error(e);
+          out.push(['bad', U.say(T.errors[e.code] || T.errors.other, Object.assign({ name: f.name }, e.info))]);
+        });
+      }, Promise.resolve()).then(function () {
+        host.setAttribute('aria-busy', 'false'); tell(out);
+        if (!good) return;
+        link(mine); sample = null; fresh();
+        return TD.store.save(changed, mine.answers).catch(function (e) { console.info('Tennis Dashboard: not saved,', e && e.message); out.push(['warn', T.notSaved]); tell(out); });
+      });
+    }
+    function demo(e) {
+      var b = e.currentTarget;
+      b.disabled = true; b.setAttribute('aria-busy', 'true');
+      fetch(new URL('../data/tennis-dashboard-sample.json', HERE).href).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (s) {
+        var d = TD.read(s, 'sample');
+        sample = { sessions: new Map(), answers: null }; TD.merge(sample, d); link(sample); tell([]); fresh();
+      }).catch(function (x) { console.info('Tennis Dashboard:', x.message); tell([['bad', T.sampleFail]]); }).then(function () { b.disabled = false; b.removeAttribute('aria-busy'); });
+    }
+    function ask() {
+      var yes = h('button', { class: 'k-btn k-btn--danger k-btn--primary', type: 'button', onclick: function () {
+        Kit.modal.close(d);
+        TD.store.clear().catch(function (e) { console.info('Tennis Dashboard: not cleared,', e && e.message); }).then(function () { mine = { sessions: new Map(), answers: null }; fresh(); tell([['ok', T.cleared]]); Kit.$('.td-zone .k-btn', zone).focus(); });
+      } }, 'Clear data'), no = h('button', { class: 'k-btn', type: 'button', onclick: function () { Kit.modal.close(d); } }, 'Keep it');
+      var d = Kit.modal.create({ title: 'Clear data', body: h('p', null, U.say(T.clearAsk, { n: mine.sessions.size })), center: true, foot: h('div', { class: 'k-btns' }, [yes, no]) });
+      Kit.modal.open(d);
+    }
+
+    /* ---------- thả file ở bất kỳ đâu trên trang ---------- */
+    function files(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0; }
+    addEventListener('dragenter', function (e) { if (files(e)) { e.preventDefault(); deep++; document.body.classList.add('td-drop'); } });
+    addEventListener('dragleave', function (e) { if (files(e) && --deep <= 0) { deep = 0; document.body.classList.remove('td-drop'); } });
+    addEventListener('dragover', function (e) { if (files(e)) e.preventDefault(); });
+    addEventListener('drop', function (e) { if (!files(e)) return; e.preventDefault(); deep = 0; document.body.classList.remove('td-drop'); var f = Array.from(e.dataTransfer.files); if (f.length) take(f); });
+    Kit.viz.onTheme(function () { if (st && !page.hidden) paint(); });
+    fresh();
+  }
+})();

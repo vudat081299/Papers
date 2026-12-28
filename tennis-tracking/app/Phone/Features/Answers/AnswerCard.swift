@@ -1,0 +1,58 @@
+import SwiftUI
+import TennisCore
+
+@MainActor
+struct AnswerCard: View {
+    struct Action {
+        let title: String
+        /// Next to “Cách tính”.
+        let short: String
+        let run: () -> Void
+    }
+
+    let answer: any Answer
+    /// The filled button of the screen while strokes are missing, a line of text once there is an answer.
+    var action: Action?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Card {
+            AnswerHeading(question: answer.question, headline: answer.headline, symbol: answer.symbol, tint: tint)
+            ForEach(answer.rates) { rate in
+                RateBar(title: rate.title, detail: "\(rate.strokes) cú", share: rate.share, color: color(rate.measure))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(rate.spoken)
+            }
+            if let note = answer.note { Text(note).font(.subheadline) }
+            ForEach(answer.cautions, id: \.self) { Text($0).font(.footnote).foregroundStyle(Palette.faint) }
+            ForEach(answer.goals) { GoalBar(title: $0.title, done: $0.done, goal: $0.goal) }
+            if let action, needsStrokes { Button(action.title, action: action.run).buttonStyle(.primary) }
+            footer
+        }
+    }
+
+    private var needsStrokes: Bool { answer.state == .waiting || answer.state == .unclear }
+
+    private var footer: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: Space.m))
+        return layout {
+            MoreText([answer.detail])
+            if let action, !needsStrokes {
+                Spacer(minLength: 0)
+                Button(action.short, action: action.run).buttonStyle(.text).accessibilityLabel(action.title)
+            }
+        }
+    }
+
+    private var tint: Color {
+        switch answer.state {
+        case .found: return Palette.good
+        case .noDifference: return Palette.accent
+        case .unclear, .waiting: return Palette.faint
+        }
+    }
+
+    private func color(_ measure: AnswerRate.Measure) -> Color {
+        measure == .missed ? ShotOutcome.net.fill : ShotOutcome.in.fill
+    }
+}

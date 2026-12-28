@@ -32,6 +32,8 @@ struct SessionWork: Codable, Equatable, Sendable {
     var askingAt: Double?
     /// Later questions, collected while the analysis goes on and answered in one go.
     var unsure: [UnsurePlace] = []
+    /// Who else was around where the analysis stopped.
+    var company: WearerPolicy.Company?
     var positionsDone = false
     var positionsSkipped = false
     /// The phone was warm, so fewer frames around each stroke were looked at.
@@ -59,7 +61,21 @@ struct SessionWork: Codable, Equatable, Sendable {
         positionsDone = false
         askingAt = nil
         unsure = []
+        company = nil
         locatedUntil = nil
+    }
+
+    /// "This is not me" at one moment of the video: nothing found from there on counts, and the analysis waits for the question
+    /// "which one is you?" at that moment. Every other answer stays. Returns the moment to ask about.
+    mutating func denyWearer(at tVideo: Double, positions: inout [PositionRecord]) -> Double {
+        let from = min(tVideo, locatedUntil ?? tVideo)
+        (locatedUntil, askingAt) = (from, from)
+        (positionsDone, positionsSkipped) = (false, false)
+        wearer.removeAll { $0.tVideo == from }
+        for index in unsure.indices { unsure[index].track.removeAll { $0.tVideo >= from } }
+        unsure.removeAll { $0.track.isEmpty }
+        positions.removeAll { $0.tVideo >= from }
+        return from
     }
 }
 

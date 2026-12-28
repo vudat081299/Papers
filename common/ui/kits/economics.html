@@ -60,7 +60,7 @@
           <div class="k-section__head"><h2 lang="en">Components</h2></div>
           <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
           <div data-k-gallery="economics">
-            <template id="market" data-title="Supply and demand" data-thumb="econ-market" data-keywords="cung cau can bang gia thi truong thue tro cap gia tran gia san thang du ton that vo ich equilibrium tax subsidy price ceiling floor deadweight loss elasticity market">
+            <template id="market" data-title="Supply and demand" data-thumb="econ-market" data-keywords="cung cau can bang gia thi truong thue tro cap gia tran gia san thang du ton that vo ich equilibrium tax subsidy price ceiling floor deadweight loss elasticity market cung va cau duong cung duong cau do co gian tran gia supply demand curve thang du tieu dung thang du san xuat">
               <p>Kéo hai đường, hoặc bật thuế, trợ cấp, giá trần, giá sàn. Điểm cân bằng, thặng dư và tổn thất vô ích tính lại theo từng bước kéo.</p>
               <div class="k-specimen k-specimen--plain" data-label="A tax on every cup" data-files="fields/economics/js/market.js · fields/economics/css/market.css">
                 <figure class="k-viz k-econ-market">
@@ -73,7 +73,7 @@
                     "policy": { "kind": "tax", "amount": 1 }
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Số minh hoạ. Hai bên chia nhau tiền thuế; đường của bên nào dốc hơn thì bên ấy chịu nhiều hơn, ở đây người mua chịu 0.60 trong 1 đô la. Tam giác gạch chéo là phần lợi ích không ai nhận được.</figcaption>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Vùng gạch chéo, ở mọi chính sách, là phần lợi ích mất đi. Ở <b lang="en">Tax</b>, hai bên chia nhau tiền thuế: đường của bên nào dốc hơn thì bên ấy chịu nhiều hơn, với thuế 1 đô la người mua chịu 0.60. Ở <b lang="en">Subsidy</b>, khung đứt là tiền ngân sách chi; vùng sọc hai màu tính vào cả hai thặng dư.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="A price ceiling, curves from two points" data-files="fields/economics/js/market.js · fields/economics/css/market.css">
@@ -88,12 +88,12 @@
                     "policy": { "kind": "ceiling", "amount": 700 }
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Số minh hoạ. Trần thấp hơn giá cân bằng thì lượng cầu vượt lượng cung. Thặng dư ở đây giả định nhà về tay người cần nhất; thực tế phần mất đi có thể lớn hơn.</figcaption>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Ở <b lang="en">Ceiling</b>, trần thấp hơn giá cân bằng thì lượng cầu vượt lượng cung. Thặng dư khi có trần giả định nhà về tay người cần nhất; thực tế phần mất đi có thể lớn hơn.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=economics#market" lang="en">Full API reference</a></p>
             </template>
-            <template id="ppf" data-title="Production possibilities" data-thumb="econ-ppf" data-keywords="ppf duong gioi han kha nang san xuat chi phi co hoi loi the so sanh opportunity cost comparative advantage ricardo trade thuong mai tang truong">
+            <template id="ppf" data-title="Production possibilities" data-thumb="econ-ppf" data-keywords="ppf duong gioi han kha nang san xuat chi phi co hoi loi the so sanh opportunity cost comparative advantage ricardo trade thuong mai tang truong duong gioi han kha nang san xuat trade-off danh doi production possibility frontier curve">
               <p>Muốn thêm một thứ thì phải bỏ bao nhiêu thứ kia. Kéo chấm vào trong, ra ngoài, hoặc dọc theo đường.</p>
               <div class="k-specimen k-specimen--plain" data-label="One economy, from a table" data-files="fields/economics/js/ppf.js · fields/economics/css/ppf.css">
                 <figure class="k-viz k-econ-ppf">
@@ -126,7 +126,7 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#ppf" lang="en">Full API reference</a></p>
             </template>
-            <template id="costs" data-title="Cost curves" data-thumb="econ-costs" data-keywords="chi phi bien trung binh mc atc avc mr doanh thu loi nhuan toi da canh tranh hoan hao doc quyen monopoly perfect competition shut down dong cua hang firm">
+            <template id="costs" data-title="Cost curves" data-thumb="econ-costs" data-keywords="chi phi bien trung binh mc atc avc mr doanh thu loi nhuan toi da canh tranh hoan hao doc quyen monopoly perfect competition shut down dong cua hang firm duong chi phi chi phi co dinh chi phi bien doi hoa von break even marginal cost average cost revenue profit">
               <p>Hãng nên làm bao nhiêu: tới chỗ MR = MC, miễn là giá còn bù được AVC. Kéo vạch sản lượng, hoặc đổi giá và chi phí cố định.</p>
               <div class="k-specimen k-specimen--plain" data-label="A price taker" data-files="fields/economics/js/costs.js · fields/economics/css/costs.css">
                 <figure class="k-viz k-econ-costs">
@@ -156,7 +156,7 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#costs" lang="en">Full API reference</a></p>
             </template>
-            <template id="payoff" data-title="Payoff matrix" data-thumb="econ-payoff" data-keywords="ly thuyet tro choi game theory nash equilibrium can bang best response chien luoc troi dominant tu nhan prisoners dilemma mixed strategy hon hop">
+            <template id="payoff" data-title="Payoff matrix" data-thumb="econ-payoff" data-keywords="ly thuyet tro choi game theory nash equilibrium can bang best response chien luoc troi dominant tu nhan prisoners dilemma mixed strategy hon hop ma tran loi ich the luong nan nguoi tu tro choi chicken game strategy matrix decision">
               <p>Hai người cùng chọn một lúc. Hình tô phản ứng tốt nhất của từng bên và tìm cân bằng Nash; bấm một ô để xem ai muốn đổi ý.</p>
               <div class="k-specimen k-specimen--plain" data-label="A price war" data-files="fields/economics/js/payoff.js · fields/economics/css/payoff.css">
                 <figure class="k-viz k-econ-payoff">
@@ -192,7 +192,7 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#payoff" lang="en">Full API reference</a></p>
             </template>
-            <template id="lorenz" data-title="Lorenz curve" data-thumb="econ-lorenz" data-keywords="lorenz gini bat binh dang thu nhap phan phoi inequality income distribution quintile thue tax redistribution">
+            <template id="lorenz" data-title="Lorenz curve" data-thumb="econ-lorenz" data-keywords="lorenz gini bat binh dang thu nhap phan phoi inequality income distribution quintile thue tax redistribution duong cong lorenz he so gini gini coefficient giau ngheo phan phoi thu nhap wealth">
               <p>Nhóm nghèo nhất giữ bao nhiêu phần của tổng thu nhập. Đường càng võng xa đường chéo, hệ số Gini càng lớn.</p>
               <div class="k-specimen k-specimen--plain" data-label="Published quintile shares" data-files="fields/economics/js/lorenz.js · fields/economics/css/lorenz.css">
                 <figure class="k-viz k-econ-lorenz">
@@ -223,7 +223,7 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#lorenz" lang="en">Full API reference</a></p>
             </template>
-            <template id="statement" data-title="Financial statement" data-thumb="econ-statement" data-keywords="bao cao tai chinh ket qua kinh doanh bang can doi ke toan luu chuyen tien income statement balance sheet cash flow profit loss assets liabilities equity loi nhuan gop">
+            <template id="statement" data-title="Financial statement" data-thumb="econ-statement" data-keywords="bao cao tai chinh ket qua kinh doanh bang can doi ke toan luu chuyen tien income statement balance sheet cash flow profit loss assets liabilities equity loi nhuan gop bao cao thu nhap lai lo p&amp;l bctc bang can doi bao cao luu chuyen tien te accounting">
               <p>Ghi các dòng, trang tự cộng tổng. Số âm nằm trong ngoặc, bảng cân đối tự đối chiếu hai vế. Bấm một dòng tổng để thấy nó cộng từ đâu.</p>
               <div class="k-specimen k-specimen--plain" data-label="Income statement" data-files="fields/economics/js/statement.js · fields/economics/css/statement.css">
                 <figure class="k-viz k-econ-statement">
@@ -290,7 +290,7 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#statement" lang="en">Full API reference</a></p>
             </template>
-            <template id="cashflow" data-title="Cash-flow timeline" data-thumb="econ-cashflow" data-keywords="dong tien gia tri hien tai tuong lai lai kep chiet khau npv irr pv fv present value future value compound interest discount annuity du an tiet kiem time value of money">
+            <template id="cashflow" data-title="Cash-flow timeline" data-thumb="econ-cashflow" data-keywords="dong tien gia tri hien tai tuong lai lai kep chiet khau npv irr pv fv present value future value compound interest discount annuity du an tiet kiem time value of money gia tri thoi gian cua tien so do dong tien lai suat interest rate net present value savings dau tu investment vay tra gop loan">
               <p>Tiền ở hai thời điểm khác nhau không cộng thẳng được. Hình dời mọi khoản về cùng một mốc rồi mới cộng.</p>
               <div class="k-specimen k-specimen--plain" data-label="Is the project worth it" data-files="fields/economics/js/cashflow.js · fields/economics/css/cashflow.css">
                 <figure class="k-viz k-econ-cashflow">
@@ -301,7 +301,7 @@
                     "rate": 0.08, "currency": "$", "period": "Year"
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Số minh hoạ. Mũi tên là số tiền ghi trên giấy, cột đặc là giá trị quy về hôm nay. Kéo lãi suất qua IRR, khoảng 11.5%, thì NPV đổi từ dương sang âm.</figcaption>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Mũi tên là số tiền ghi trên giấy, cột đặc là giá trị sau khi dời về mốc đang chọn: hôm nay hoặc cuối kỳ. Kéo lãi suất qua IRR, khoảng 11.5%, thì tổng đổi từ dương sang âm, ở mốc nào cũng vậy.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Compound interest" data-files="fields/economics/js/cashflow.js · fields/economics/css/cashflow.css">
@@ -314,12 +314,12 @@
                     "currency": "€", "period": "Year"
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Số minh hoạ, lãi nhập hằng tháng. Khoản gửi sớm nhất lớn nhất: nó có nhiều năm sinh lãi trên lãi hơn cả.</figcaption>
+                  <figcaption class="k-viz__caption">Số minh hoạ, lãi nhập hằng tháng. Ở <b lang="en">Value at the end</b>, khoản gửi sớm nhất lớn nhất: nó có nhiều năm sinh lãi trên lãi hơn cả.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=economics#cashflow" lang="en">Full API reference</a></p>
             </template>
-            <template id="circular" data-title="Circular flow" data-thumb="econ-circular" data-keywords="vong chu chuyen kinh te vi mo ho gia dinh doanh nghiep chinh phu gdp tieu dung dau tu xuat khau nhap khau households firms government macro income expenditure">
+            <template id="circular" data-title="Circular flow" data-thumb="econ-circular" data-keywords="vong chu chuyen kinh te vi mo ho gia dinh doanh nghiep chinh phu gdp tieu dung dau tu xuat khau nhap khau households firms government macro income expenditure so do vong tuan hoan kinh te luong tien flow diagram dong chay tien te tong san pham circular flow of income">
               <p>Chi tiêu của người này là thu nhập của người kia. Bấm một khu vực để xem tiền vào, tiền ra có bằng nhau không.</p>
               <div class="k-specimen k-specimen--plain" data-label="Two sectors, money and goods" data-files="fields/economics/js/circular.js · fields/economics/css/circular.css">
                 <figure class="k-viz k-econ-circular">

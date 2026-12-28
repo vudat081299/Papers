@@ -1747,7 +1747,9 @@
         ]
        ],
        "caption": "Tổng 100 triệu thành 120.6 triệu. Làm mỗi năm một lần, hoặc khi lệch quá 5 điểm; làm dày hơn thì tốn phí. Tiện nhất là dùng tiền mới nạp vào để kéo tỷ trọng về.",
-       "style": "--k-reserve: 330px"
+       "attrs": {
+        "style": "--k-reserve: 330px"
+       }
       }
      ]
     },

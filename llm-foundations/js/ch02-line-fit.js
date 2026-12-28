@@ -110,7 +110,7 @@
   var loop = V.loop(function (dt) {
     acc += dt; if (acc < 0.12) return; acc = 0;
     if (!step(st.n < 20 ? 1 : 3)) { stop(); return false; }
-  });
+  }, fig);
   function stop() { loop.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.textContent = 'Play'; }
   playBtn.addEventListener('click', function () {
     if (loop.running) { stop(); return; }

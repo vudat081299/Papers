@@ -26,6 +26,11 @@ def depth(x):
     return np.maximum(-np.asarray(x, float), np.asarray(x, float) - config.COURT_LENGTH)
 
 
+def is_far(x: float) -> bool:
+    """Beyond the net one pixel is many centimetres, so a player who stands still seems to run."""
+    return x > _X["net"]
+
+
 def _normaliser(p: np.ndarray) -> np.ndarray | None:
     """Hartley: centroid at the origin, mean distance sqrt(2)."""
     c = p.mean(axis=0)

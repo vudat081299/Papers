@@ -4004,7 +4004,7 @@
     {
      "type": "ul",
      "items": [
-      "Bản làm ra của dự án này: [app Watch, app iPhone, phần phân tích](https://github.com/vudat081299/Papers/tree/main/tennis-tracking) và [báo cáo đã kiểm tới đâu](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/docs/REPORT.md).",
+      "Bản làm ra của dự án này: [app Watch, app iPhone, phần phân tích](https://github.com/vudat081299/Papers/tree/main/tennis-tracking) và [báo cáo đã kiểm tới đâu](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/docs/REPORT.md). Xem số liệu các buổi trên máy tính: [Tennis Dashboard](tennis-dashboard.html).",
       "[ML4SCS](https://github.com/Marcel-vgl/ML4SCS): bản ghi Apple Watch trên sân và mã app Watch của một nhóm sinh viên; nguồn của các số về tìm cú, mất mẫu, tài khoản miễn phí.",
       "Apple: [phiên tập chạy nền](https://developer.apple.com/documentation/healthkit/running-workout-sessions), [WCSession](https://developer.apple.com/documentation/watchconnectivity/wcsession), [tần số cảm biến, WWDC23](https://developer.apple.com/videos/play/wwdc2023/10179/), [dáng người với Vision](https://developer.apple.com/documentation/vision/detecting-human-body-poses-in-images), [đồng hồ của camera](https://developer.apple.com/documentation/avfoundation/avcapturesession/synchronizationclock), [giới hạn tài khoản miễn phí](https://developer.apple.com/help/account/basics/about-your-developer-account/).",
       "MacRumors: [các đời Watch không lên watchOS 27](https://www.macrumors.com/2026/06/19/apple-explains-why-watchOS-27-drops-support/).",

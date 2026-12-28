@@ -41,6 +41,7 @@ ref.tests.forEach((t) => {
 });
 ref.prop.forEach((q) => C.wilson(q.k, q.n, q.conf).forEach((v, i) => { n++; if (Math.abs(v - q.wilson[i]) > 1e-12) { bad++; console.log('SAI  Wilson', q, v); } }));
 ref.scores.forEach((q) => C.scores(q.n).forEach((v, i) => { n++; if (Math.abs(v - q.z[i]) > 1e-12) { bad++; console.log('SAI  Q–Q', q.n, i, v); } }));
+console.log(`Giá trị tới hạn: ${ref.critical.length} ca trái, phải, giữa, hai đuôi`);
 console.log(`Kiểm định: ${ref.tests.length} bộ, lệch lớn nhất ${wt.toExponential(1)}`);
 
 /* Số trong sách, tài liệu của R */
@@ -55,10 +56,18 @@ near('Laplace', C.dist('beta', { a: 241946, b: 251528 }).tails(.5)[1] * 1e42, 1.
 [['normal', {}], ['t', { df: 3 }], ['chi2', { df: 5 }], ['f', { df1: 4, df2: 9 }], ['beta', { a: 2, b: 7 }], ['uniform', { min: 2, max: 5 }]].forEach(([k, q]) => { const d = C.dist(k, q); ['left', 'right', 'between', 'outside'].forEach((s) => [.001, .05, .3, .9].forEach((p) => { const c = d.cut(s, p); eq(`cut ${k} ${s} ${p}`, d.P(s, c[0], c[1]), p, 1e-9); })); });
 [['binomial', { n: 20, p: .3 }], ['poisson', { mean: 6 }], ['hypergeometric', { N: 60, K: 20, n: 15 }], ['geometric', { p: .3 }], ['negbinomial', { r: 4, p: .5 }]].forEach(([k, q]) => { const d = C.dist(k, q); [.01, .05, .3].forEach((p) => {
   const ok = (name, v) => { n++; if (!v) { bad++; console.log('SAI  cut', k, name, p); } };
-  let c = d.cut('left', p)[1]; ok('left', d.P('left', 0, c) >= p - 1e-12 && (c <= d.lo || d.P('left', 0, c - 1) < p));
+  let c = d.cut('left', p)[1]; ok('left', d.P('left', 0, c) <= p + 1e-12 && d.P('left', 0, c + 1) > p);
   c = d.cut('right', p)[0]; ok('right', d.P('right', c) <= p + 1e-12 && d.P('right', c - 1) > p);
   c = d.cut('outside', p); ok('outside', d.P('outside', c[0], c[1]) <= p + 1e-12 && d.P('left', 0, c[0] + 1) > p / 2 && d.P('right', c[1] - 1) > p / 2);
   c = d.cut('between', 1 - p); ok('between', d.P('between', c[0], c[1]) >= 1 - p - 1e-12); }); });
+/* open: đúng điều hình hiện ra khi khai "find" và "p" (js/distribution.js không tự tính ngưỡng). ref.critical: scipy, tìm thẳng theo định nghĩa */
+for (const r of ref.critical) {
+  const d = C.dist(r.d, r.q), c = d.open(r.find, { p: r.p }), tag = `open ${r.d} ${JSON.stringify(r.q)} ${r.find} ${r.p}`;
+  if (r.a !== null) eq(tag + ' a', c[0], r.a, 1e-9); if (r.b !== null) eq(tag + ' b', c[1], r.b, 1e-9);
+  eq(tag + ' P', d.P(r.find, c[0], c[1]), r.P, 1e-8);
+}
+{ const z = C.dist('normal'), is = (name, c, want) => want.forEach((v, i) => v !== null && eq('open ' + name, c[i], v, 1e-9));
+  is('right a = 3', z.open('right', { a: 3 }), [3, null]); is('left b = −3', z.open('left', { b: -3 }), [null, -3]); is('between a > b', z.open('between', { a: 2, b: 1 }), [2, 2]); is('outside chỉ có a', z.open('outside', { a: 5 }), [5, 5]); is('mặc định right', z.open('right', {}), [1.6448536269514722, null]); }
 /* P(a ≤ X ≤ b) của biến rời rạc gồm cả hai đầu: xúc xắc gieo 10 lần, 2 tới 4 mặt sáu */
 const b10 = C.dist('binomial', { n: 10, p: 1 / 6 }); eq('between rời rạc', b10.P('between', 2, 4), b10.f(2) + b10.f(3) + b10.f(4)); eq('outside rời rạc', b10.P('outside', 1, 5), 1 - b10.f(2) - b10.f(3) - b10.f(4));
 

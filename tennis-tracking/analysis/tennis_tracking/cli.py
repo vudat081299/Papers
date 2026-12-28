@@ -67,6 +67,17 @@ def cmd_report(a):
         formats.write_json(out / "answers.json", answers)
 
 
+def cmd_export_web(a):
+    from . import webexport
+
+    found = webexport.export(formats.find_sessions(a.sessions), a.player, a.seed)
+    size = webexport.write(found, a.out)
+    if found["answers"] is None:
+        print("no answers in the file: other sessions of this player lie beside the given ones, and an answer needs all of them")
+    print(f"{a.out}  {len(found['sessions'])} sessions, {sum(len(s['strokes']) for s in found['sessions'])} strokes, {size:,} bytes"
+          + (" (synthetic)" if found["synthetic"] else ""))
+
+
 def cmd_eda(a):
     from . import datasets, eda, figures
 
@@ -208,6 +219,11 @@ def parser() -> argparse.ArgumentParser:
     p = add("report", cmd_report, "answer BQ1-BQ8 in Vietnamese")
     p.add_argument("sessions", nargs="+")
     p.add_argument("--out")
+    p.add_argument("--seed", type=int, default=1, help="of the permutation test")
+    p = add("export-web", cmd_export_web, "write the file that pages/tennis-dashboard.html opens")
+    p.add_argument("sessions", nargs="+")
+    p.add_argument("--out", required=True, help="for example tennis-2026-01-31.json")
+    p.add_argument("--player", help="player_id; needed when the sessions belong to several players")
     p.add_argument("--seed", type=int, default=1, help="of the permutation test")
     p = add("eda", cmd_eda, "answer the eight EDA questions with figures")
     p.add_argument("sessions", nargs="*")

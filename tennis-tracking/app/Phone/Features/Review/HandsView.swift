@@ -29,12 +29,16 @@ struct HandsView: View {
                 } footer: {
                     Text("Khai nhầm tay thì gần như mọi cú thuận tay và trái tay bị đổi chỗ cho nhau.")
                 }
+                .formRow()
                 Section {
                     Toggle("Dùng cho cả những buổi sau", isOn: $alsoLater)
                 } footer: {
                     Text("Lưu xong app đoán lại loại của mọi cú trong buổi này. Những cú bạn đã tự sửa và kết quả đã ghi giữ nguyên.")
                 }
+                .formRow()
             }
+            .scrollContentBackground(.hidden)
+            .screenBackground()
             .navigationTitle("Tay cầm vợt")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

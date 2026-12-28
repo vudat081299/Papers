@@ -199,7 +199,7 @@ Dùng cho bảng chia động từ, biến cách.
 | `""` | ô không có dạng |
 | `headLang` | ngôn ngữ của tên hàng, tên cột; mặc định như `lang` |
 
-- Các ô trùng dạng tự tìm khi bấm. Chữ trong bảng bôi đen, chép được.
+- Các ô trùng dạng tự tìm khi bấm, kể cả ở bảng khác: dòng chữ ghi tên bảng. Chữ trong bảng bôi đen, chép được.
 
 ### Tone contours — `css/tones.css`, `js/tones.js` <!-- #tones -->
 

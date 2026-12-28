@@ -35,6 +35,17 @@ def _event_ids(session: Session, times: np.ndarray, model_version: str | None) -
     return [ids[pairs[i]] if i in pairs else str(uuid.uuid5(space, str(round(t * 1000)))) for i, t in enumerate(times)]
 
 
+def _is_racket_wrist(session: Session) -> bool:
+    return session.info["watch_wrist"] == session.info["racket_hand"]
+
+
+def _watch_strokes(session: Session, motion: np.ndarray) -> np.ndarray:
+    """The other wrist shows no peaks of its own; there only the strokes found before can help."""
+    if _is_racket_wrist(session):
+        return motion["t"][detect.stroke_peaks(motion["t"], detect.gyro_dps(motion["gyro"]))]
+    return np.array([s["t_watch"] for s in (session.strokes() or {"strokes": []})["strokes"]])
+
+
 def match_clocks(session: Session, motion: np.ndarray, redo: bool = False) -> dict | None:
     """The stored match is kept unless it failed or `redo`; a worse one never replaces it.
     None: nothing stored and no sound to work with, so there is no result to store."""
@@ -45,7 +56,10 @@ def match_clocks(session: Session, motion: np.ndarray, redo: bool = False) -> di
     if audio is None or frames is None or not len(frames):
         warn(f"{session.id}: no readable sound or frame times, clocks not matched")
         return existing
-    found = sync.fit(sync.watch_claps(motion["t"], motion["acc"]), sync.audio_claps(*audio, float(frames[0])))
+    hits = sync.audio_onsets(*audio, float(frames[0]))
+    # The shared folder does not say what time of day either clock showed, only that both devices started together.
+    found = sync.resolve(sync.watch_claps(motion["t"], motion["acc"]), sync.rhythm_clusters(hits), _watch_strokes(session, motion), hits,
+                         expected=float(frames[0]) - float(motion["t"][0]), knows_real_time=False)
     if existing and CLOCK_RANK[found["status"]] < CLOCK_RANK[existing["status"]]:
         warn(f"{session.id}: new clock match is {found['status']}, keeping the stored one ({existing['status']})")
         return existing
@@ -61,7 +75,7 @@ def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predi
     wrist without the racket, which also finds the strokes itself. Without a model for the wrist of
     this session a stroke that was already there keeps its kind, and a new one is unknown."""
     t, dps = motion["t"], detect.gyro_dps(motion["gyro"])
-    worn = session.info["watch_wrist"] == session.info["racket_hand"]
+    worn = _is_racket_wrist(session)
     if not worn:
         predict, model_version = other or (None, None)
     force, gyro = window.channels(motion, session.info["racket_hand"])

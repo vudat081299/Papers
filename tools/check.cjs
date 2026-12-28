@@ -7,7 +7,7 @@
      node tools/check.cjs --full                # sửa kit chung: đo dáng cả trang chỉ bị ảnh hưởng gián tiếp
      node tools/check.cjs --all                 # mọi trang, mọi script kiểm của repo; kèm --quick được
    Kiểm tĩnh: common/ui/tools/lint.cjs, phần tính của ngành, tools/check.sh của phần độc lập.
-   Trên trình duyệt, mỗi trang: smoke.cjs, ui-audit.cjs (nếu có), check-ui.cjs cls; trang đổi trực tiếp thêm text; có lưới gallery thêm sheet, drag.
+   Trên trình duyệt, mỗi trang: smoke.cjs, ui-audit.cjs (nếu có), check-ui.cjs cls; trang đổi trực tiếp thêm text, still; có lưới gallery thêm sheet, drag.
    Sửa kit chung: kit.html là trang đổi trực tiếp, mọi trang khác gắn kit.js là gián tiếp. Mất vài phút: chạy nền.
    BASE: dùng server đang chạy thay vì tự mở. --jobs <n>: số việc cùng lúc (mặc định 3). Thoát mã 1 khi có lỗi. */
 'use strict';
@@ -106,6 +106,7 @@ if (P.length) {
     if (own.length) for (const w of ['1280', '390']) web.push([`cls ${w}px`, [process.execPath, 'common/ui/tools/check-ui.cjs', 'cls', ...own, '--w', w]]);
     const drawn = shape.filter(kitPage);
     if (drawn.length) for (const w of ['1280', '390']) web.push([`text ${w}px`, [process.execPath, 'common/ui/tools/check-ui.cjs', 'text', ...drawn, '--w', w]]);
+    if (drawn.length) web.push(['still', [process.execPath, 'common/ui/tools/check-ui.cjs', 'still', ...drawn]]);
     for (const p of gallery) for (const w of ['1280', '390']) web.push([`sheet ${w}px ${p}`, [process.execPath, 'common/ui/tools/check-ui.cjs', 'sheet', p, '--w', w]]);
     for (const p of gallery) web.push(['drag ' + p, [process.execPath, 'common/ui/tools/check-ui.cjs', 'drag', p]]);
   }

@@ -21,8 +21,8 @@
 .k-lead { font-size: var(--fs-lg); line-height: 1.6; color: var(--ink-2); }
 .k-muted { color: var(--ink-3); }
 .k-label { margin: 0; color: var(--ink-3); font: 500 var(--fs-xs)/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-/* Thẻ hai cột: thuật ngữ | nghĩa, mỗi cặp một hàng; màn hẹp thì nghĩa xuống dưới thuật ngữ. */
-.k-defs { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: var(--s4) 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1); }
+/* Thẻ hai cột: thuật ngữ | nghĩa, mỗi cặp một hàng; thuật ngữ dài thì xuống dòng ở 38% bề ngang, nghĩa luôn đủ chỗ; màn hẹp thì nghĩa xuống dưới thuật ngữ. */
+.k-defs { display: grid; grid-template-columns: fit-content(38%) minmax(0, 1fr); margin: var(--s4) 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1); }
 .k-defs > :is(dt, dd) { padding: 9px var(--s4); }
 .k-defs > dt { border-right: 1px solid var(--line-2); color: var(--accent-strong); font-weight: 650; }
 .k-defs > dd { margin: 0; color: var(--ink-2); }

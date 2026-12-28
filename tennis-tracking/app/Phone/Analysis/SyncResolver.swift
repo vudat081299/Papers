@@ -1,26 +1,22 @@
 import Foundation
 import TennisCore
 
-/// Claps first; the rhythm of the strokes only when the claps give no offset at all.
+/// What the two devices know about each other's clock, and why no match was found.
 enum SyncResolver {
-    /// Both clocks count from a different boot, so strokes are aligned around the start of the two recordings.
-    static let strokeSearchSeconds = 600.0
-    /// Chance alone matches some hits. Counted against the Watch strokes, because the video also hears the other player.
-    static let minimumMatchShare = 0.5
+    /// The first sample and the first frame, and the real time of each clock where it is known.
+    struct Starts: Sendable {
+        var watch: Double
+        var video: Double
+        var watchClock: Double?
+        var videoClock: ClockAnchor?
+    }
 
     static func resolve(watchClaps: [[Double]], videoClaps: [[Double]], watchStrokes: [Double], videoHits: [Double],
-                        watchStart: Double, videoStart: Double) -> (record: SyncRecord, failure: SyncFailure?) {
-        var record = ClockSync.fit(watch: watchClaps, video: videoClaps)
-        guard record.anchors.isEmpty else {
-            guard record.status != .failed else { return (record, .clapsDisagree) }
-            record.strokeOffsetS = ClockSync.alignStrokes(watch: watchStrokes.map(record.toVideo), video: videoHits, maxShift: 1)?.offset
-            return (record, nil)
-        }
-        let coarse = videoStart - watchStart
-        if let result = ClockSync.alignStrokes(watch: watchStrokes.map { $0 + coarse }, video: videoHits, maxShift: strokeSearchSeconds),
-           Double(result.matches) >= minimumMatchShare * Double(watchStrokes.count) {
-            return (SyncRecord(a: 1, b: coarse + result.offset, status: .unverified), nil)
-        }
+                        starts: Starts) -> (record: SyncRecord, failure: SyncFailure?) {
+        let known = starts.watchClock.flatMap { watch in starts.videoClock.map { watch - $0.offset } }
+        let record = ClockSync.resolve(watchClaps: watchClaps, videoClaps: videoClaps, watchStrokes: watchStrokes, videoHits: videoHits,
+                                       expected: known ?? starts.video - starts.watch, knowsRealTime: known != nil)
+        guard record.status == .failed else { return (record, nil) }
         if !watchClaps.isEmpty, !videoClaps.isEmpty { return (record, .clapsDisagree) }
         return (record, videoHits.isEmpty ? .noVideoSound : .noClaps)
     }

@@ -79,9 +79,9 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 
 ## 10. “Tôi hỏng khi nào” chỉ tính ở các mốc 240, 480, 960 cú
 
-- **Chọn**: tính lại ở mốc, khoảng tin cậy chặt hơn 95%, chỉ gồm những buổi đã ghi kết quả gần đủ.
-- **Phương án khác**: tính lại sau mỗi buổi; một lần duy nhất rồi thôi.
-- **Được**: chừng 5–6% người chơi thấy một kết luận sai qua bốn mốc, thay vì khoảng 20% nếu xem lại sau từng buổi (mô phỏng).
+- **Chọn**: tính lại ở mốc, từ bốn buổi trở lên, khoảng tin cậy chặt hơn 95% và rộng ra khi các buổi khác nhau; chỉ gồm những buổi đã ghi kết quả gần đủ.
+- **Phương án khác**: tính lại sau mỗi buổi; một lần duy nhất rồi thôi; coi mọi cú là độc lập, không kể buổi.
+- **Được**: chừng 2–7% người chơi thấy một kết luận sai qua bốn mốc, kể cả khi thói quen mỗi buổi một khác; coi mọi cú là độc lập thì tới 26% (mô phỏng).
 - **Mất**: phải chờ lâu hơn giữa hai lần trả lời; khác biệt nhỏ cần nhiều cú hơn mới thấy.
 - **Xem lại khi**: có vài chục người dùng thật để đo hiệu ứng thường lớn chừng nào.
 
@@ -92,3 +92,19 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: chỉ nạp khi dựng trang, `CLAUDE.md` nhẹ; UI Kit chỉ còn là thư viện giao diện.
 - **Mất**: agent có thể quên gọi skill; bù bằng luật cốt lõi ở `CLAUDE.md` và lint chặn lúc commit.
 - **Xem lại khi**: trang mới nhiều lần sai luật mà lint không bắt được.
+
+## 12. UI Kit phục vụ trang, không phải bộ sưu tập
+
+- **Chọn**: component ngành chỉ thêm khi một trang đang dựng cần nó; trang của ngành thứ hai cần thì mới chuyển lên bộ chung.
+- **Phương án khác**: dựng sẵn đủ component cho mọi ngành; mở thêm bộ ngành trước khi có trang.
+- **Được**: mỗi component được một trang thật thử; ít thứ phải nuôi, tìm ra nhanh.
+- **Mất**: trang đầu tiên của một ngành phải tự dựng component còn thiếu; vài bộ ngành trông chưa đủ.
+- **Xem lại khi**: kit được đưa cho người khác dùng, hoặc ba trang liền phải dừng để thêm component.
+
+## 13. Cách vẽ hình: tài liệu trong kit, skill mỏng ở gốc
+
+- **Chọn**: nội dung ở `common/ui/FIGURE-GUIDE.md`; `.claude/skills/ui-kit/` chỉ để tự kích hoạt và chỉ đường.
+- **Phương án khác**: ghi hết trong skill; chỉ có tài liệu, không skill; đặt skill trong `common/ui/`.
+- **Được**: chép kit đi là có đủ cách làm; agent chưa mở kit vẫn được nhắc, và không dùng nhầm skill thiết kế chung.
+- **Mất**: thêm một file phải giữ khớp; chép kit sang repo khác phải nhớ chép cả skill.
+- **Xem lại khi**: agent vẫn vẽ hình mà không mở `FIGURE-GUIDE.md`.

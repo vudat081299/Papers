@@ -46,6 +46,8 @@ final class CaptureModel {
     private(set) var framing: FramingCheck?
     private(set) var isCheckingFraming = false
     var consentGiven = false
+    /// Empty for every new session: a name left over from the last one would spoil the comparison between sessions.
+    var drill = ""
     var error: String?
 
     let app: AppModel
@@ -69,18 +71,9 @@ final class CaptureModel {
     var session: AVCaptureSession { engine.session }
     var isRecording: Bool { phase == .recording }
     var isBusy: Bool { [.starting, .recording, .finishing].contains(phase) }
-    var canStart: Bool { phase == .ready && picture.isLandscape && consentGiven && !isStopVerdict }
-    private var isStopVerdict: Bool {
-        switch monitor.verdict {
-        case .stop, .pause: return true
-        case .fine, .warn: return false
-        }
-    }
-    var usesWideLens: Bool { app.settings.wideLens && CaptureEngine.Lens.hasUltraWide }
+    var lens: CameraLens { app.settings.wideLens && CaptureEngine.hasUltraWide ? .ultraWide : .wide }
     /// The Watch's own word when it is there, the player's choice otherwise.
     var isOnWrongWrist: Bool { (app.link.status?.wrist ?? app.settings.watchWrist) != (recording?.info.racketHand ?? app.settings.racketHand) }
-
-    var openTrials: [Trial] { app.trials.filter { $0.nextIndex != nil } }
 
     // MARK: Opening and closing the screen
 
@@ -109,7 +102,7 @@ final class CaptureModel {
         guard await Self.allowed(.video) else { return .denied(camera: true) }
         guard await Self.allowed(.audio) else { return .denied(camera: false) }
         do {
-            let camera = try await engine.configure(lens: usesWideLens ? .ultraWide : .wide)
+            let camera = try await engine.configure(lens: lens)
             isLocked = false
             calibration = nil
             picture.show(camera)
@@ -147,9 +140,10 @@ final class CaptureModel {
 
     // MARK: Set-up
 
-    func changeLens(wide: Bool) async {
-        guard phase == .ready, wide != usesWideLens else { return }
-        app.settings.wideLens = wide
+    func changeLens(_ lens: CameraLens) async {
+        guard phase == .ready, lens != self.lens else { return }
+        app.settings.wideLens = lens == .ultraWide
+        framing = nil
         await open()
     }
 
@@ -169,7 +163,8 @@ final class CaptureModel {
         defer { isCheckingFraming = false }
         do {
             let snapshot = try await engine.snapshot()
-            framing = try await Task.detached { try FramingCheck.run(snapshot) }.value
+            let lens = lens
+            framing = try await Task.detached { try FramingCheck.run(snapshot, lens: lens) }.value
         } catch {
             Log.fail(.capture, "check the picture", error)
             self.error = "Chưa kiểm tra được khung hình. Hãy thử lại."
@@ -202,11 +197,11 @@ final class CaptureModel {
     // MARK: Recording
 
     func start() async {
-        guard canStart else { return }
+        guard setup().blocker == nil else { return }
         phase = .starting
         if let wrist = app.link.status?.wrist { app.settings.watchWrist = wrist }
         let known = await sessionOnTheWatch()
-        let info = known ?? app.settings.newSession(phoneModel: Device.model)
+        let info = known ?? app.settings.newSession(phoneModel: Device.model, drill: drill)
         recording = Recording(info: info)
         do {
             if !isLocked { try await engine.setLocked(true); isLocked = true }
@@ -230,7 +225,7 @@ final class CaptureModel {
             self.error = "Chưa bắt đầu quay được. " + ErrorText.advice(error)
             return
         }
-        Log.note(.session, (known == nil ? "filming" : "filming again") + ", \(usesWideLens ? "ultra wide" : "wide") lens")
+        Log.note(.session, (known == nil ? "filming" : "filming again") + ", \(lens.rawValue) lens")
         recording?.startedAt = Date()
         phase = .recording
         do {
@@ -330,6 +325,7 @@ final class CaptureModel {
     func prepareNext() async {
         recording = nil
         consentGiven = false
+        drill = ""
         framing = nil
         await open()
     }
@@ -351,6 +347,8 @@ final class CaptureModel {
             guard isFilming else { return }
             // Leaving the app during a call reports twice; the first reason is the real one.
             if recording?.pause == nil { recording?.pause = reason }
+            // Bright again, to be seen from the court. A phone that is too hot stays dark.
+            if reason != .heat { picture.setDimmed(false) }
             push(stored: true)
         case .resumed:
             guard isFilming else { return }

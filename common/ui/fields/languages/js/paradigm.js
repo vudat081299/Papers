@@ -9,10 +9,13 @@ Kit.define('lang-paradigm', function (Kit) {
     f.need(list.every(function (t) { return t && Array.isArray(t.cols) && Array.isArray(t.rows); }), 'Mỗi bảng cần "cols" và "rows".');
     list.forEach(function (t, i) { t.rows.forEach(function (r) { f.need(r.length === t.cols.length + 1, 'Bảng ' + (t.label || i + 1) + ', hàng "' + r[0] + '": cần tên hàng và ' + t.cols.length + ' ô.'); }); });
     var marked = JSON.stringify(list).indexOf('|') >= 0;
+    var where = new Map(), many = list.length > 1;      // gom dạng qua mọi bảng: trùng ở bảng khác (hablamos) cũng phải nói ra
+    list.forEach(function (t, n) { t.rows.forEach(function (r) { r.slice(1).forEach(function (s, c) { var w = plain(s); if (w) where.set(w, (where.get(w) || []).concat({ n: n, at: r[0] + ' · ' + t.cols[c] })); }); }); });
+    where.forEach(function (q, w) {
+      var by = list.map(function (t, n) { var in1 = q.filter(function (x) { return x.n === n; }).map(function (x) { return x.at; }).join('; '); return in1 && (many ? (t.label || 'Table ' + (n + 1)) + ': ' : '') + in1; }).filter(Boolean);
+      at[w] = facts.length; facts.push({ title: w, tag: q.length > 1 ? q.length + ' cells' : q[0].at, text: q.length > 1 ? 'Cùng một dạng. ' + by.join('. ') + '.' : 'Dạng này chỉ có ở một ô' + (many ? ', tính cả các bảng khác.' : '.') });
+    });
     var pages = list.map(function (t, n) {
-      var where = {};
-      t.rows.forEach(function (r) { r.slice(1).forEach(function (s, c) { var w = plain(s); if (w) (where[w] = where[w] || []).push(r[0] + ' · ' + t.cols[c]); }); });
-      Object.keys(where).forEach(function (w) { at[n + w] = facts.length; facts.push({ title: w, tag: where[w].length > 1 ? where[w].length + ' cells' : where[w][0], text: where[w].length > 1 ? 'Cùng một dạng: ' + where[w].join('; ') + '.' : 'Dạng này chỉ có ở một ô.' }); });
       return Kit.h('div', { class: 'k-lang-paradigm__page' + (n ? '' : ' is-on') }, [
         Kit.h('div', { class: 'k-lang-paradigm__scroll', 'data-k-scroll-x': '' }, Kit.h('table', { 'aria-label': t.label || 'Paradigm' }, [
           Kit.h('thead', null, Kit.h('tr', null, [Kit.h('td', null, t.corner || '')].concat(t.cols.map(function (c) { return Kit.h('th', { scope: 'col', lang: hl }, c); })))),
@@ -38,7 +41,7 @@ Kit.define('lang-paradigm', function (Kit) {
         c.setAttribute('aria-pressed', String(c === cur));
         c.classList.toggle('is-same', !!cur && c !== cur && c.__n === cur.__n && c.__w === cur.__w && (!test || c.classList.contains('is-seen')));
       });
-      info.show(cur && !test ? at[cur.__n + cur.__w] : null);
+      info.show(cur && !test ? at[cur.__w] : null);
     }
     var wrap = Kit.h('div', { class: 'k-lang-paradigm__pages is-marked' }, pages), info = f.info(facts, 'Bấm một ô để thấy các ô khác có cùng dạng.');
     f.stage.appendChild(wrap);

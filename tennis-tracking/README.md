@@ -7,13 +7,13 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 |---|---|
 | `app/TennisCore/` | mọi phép tính của app, Swift thuần, chạy được trên Linux |
 | `app/Watch/`, `app/Phone/` | hai app SwiftUI |
-| `app/Shared/` | log, tên máy, chữ, cách viết số và ngày: biên dịch vào cả hai app |
+| `app/Shared/` | log, tên máy, chữ, cách viết số và ngày, màu, mặt sân, nút: biên dịch vào cả hai app |
 | `app/project.yml` | mô tả project Xcode cho XcodeGen |
 | `analysis/` | đọc phiên, EDA, báo cáo, dạy model, xuất Core ML (Python) |
 | `fixtures/` | đáp án chung; Swift và Python phải ra cùng số |
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
 | `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
-| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
+| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `why-crashed.py`: in lý do app văng trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
 
 Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 
@@ -35,12 +35,16 @@ cd tennis-tracking/app && sed -i '' 's/com\.example\.tennistracking/com.ten-cua-
 xcodegen && open TennisTracking.xcodeproj
 ```
 
-Trong Xcode:
+Làm theo đúng thứ tự:
 
-1. Chọn từng target, mục Signing & Capabilities, chọn Team của bạn. Để khỏi chọn lại sau mỗi lần `xcodegen`, điền mã Team vào `DEVELOPMENT_TEAM` trong `project.yml`.
-2. Bật Developer Mode trên **cả hai máy**: Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển, rồi khởi động lại. Mục này chỉ hiện sau khi máy đã nối với Xcode một lần.
-3. Cắm iPhone, chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install.
-4. iPhone báo chưa tin nhà phát triển: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.
+1. Cắm iPhone vào Mac, bấm Tin cậy. Mở Window → Devices and Simulators trong Xcode, chờ thấy cả iPhone lẫn Watch.
+2. Bật Developer Mode trên **cả hai máy**: Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển, rồi khởi động lại. Mục này chỉ hiện sau bước 1.
+3. Chọn từng target, mục Signing & Capabilities, chọn Team của bạn. Để khỏi chọn lại sau mỗi lần `xcodegen`, điền mã Team vào `DEVELOPMENT_TEAM` trong `project.yml`.
+4. Chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install. Install báo lỗi thì chọn scheme TennisTrackingWatch và bấm Run thẳng lên Watch.
+5. iPhone báo chưa tin nhà phát triển: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.
+6. Mở app trên Watch một lần **ở nhà** và cho phép quyền. Chưa làm bước này thì ra sân bấm Start trên iPhone, Watch không tự ghi được.
+
+Dùng tài khoản miễn phí thì bấm Run lại trước khi hết 7 ngày. Đừng xoá app để cài lại: xoá app là mất mọi buổi đã ghi.
 
 App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích được trọn một buổi dựng sẵn có video, app Watch ghi được một buổi ngắn; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục CHỜ CHỦ TRANG trong `HANDOFF.md`.
 
@@ -51,13 +55,21 @@ App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích đư
 3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “WATCH CHƯA GHI” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba lần trước ống kính: nhịp ngắn, rồi nhịp dài.
 4. Chơi. Cú nào muốn xem lại thì bấm Mark trên Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối rồi Stop.
 5. Mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
-6. Trên iPhone: chỉ ra mình trong hình, rồi ghi kết quả từng cú thuận tay, mỗi cú một chạm.
+6. Trên iPhone: chỉ ra mình trong hình, rồi ghi kết quả từng cú thuận tay, mỗi cú một chạm. “Vào” là bóng nảy trong sân đơn, chạm vạch cũng tính.
 
-App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú, để không kết luận sai do xem lại nhiều lần.
+App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú và từ bốn buổi trở lên, để không kết luận sai do xem lại nhiều lần hay do một hôm khác thường.
 
-Máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay cầm vợt của một buổi, chỉ lại người chơi, sửa loại cú, thêm hoặc bỏ cú. Cú model không chắc được ghi “chưa rõ loại” để bạn tự gán; nhãn ấy dùng để dạy thêm được.
+Máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay cầm vợt của một buổi, bấm “Đây không phải tôi” khi app bám nhầm người, sửa loại cú, thêm hoặc bỏ cú. Cú model không chắc được ghi “chưa rõ loại” để bạn tự gán; nhãn ấy dùng để dạy thêm được.
 
 Mọi việc chạy trên máy của bạn, không cần mạng, không gửi video đi đâu.
+
+## Xem trên máy tính
+
+1. Ở danh sách Buổi chơi trên iPhone, bấm “Xuất cho máy tính”. App gom mọi buổi vào một file rồi mở bảng chia sẻ.
+2. Gửi file sang máy tính bằng AirDrop, hoặc lưu vào Tệp.
+3. Mở [Tennis Dashboard](https://vudat081299.github.io/Papers/pages/tennis-dashboard.html), thả file vào. Trang đọc file ngay trong trình duyệt, không gửi đi đâu.
+
+File chỉ có số liệu, không có video. Buổi chưa tìm xong cú thì chưa vào file. Định dạng: mục 7 của `docs/SPEC.md`.
 
 ## Phân tích trên máy tính, model
 

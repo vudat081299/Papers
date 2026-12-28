@@ -1,54 +1,79 @@
 import SwiftUI
 import TennisCore
 
-/// Plays many strokes one after another. Overlapping clips are shown once, with every stroke in them named.
+/// Plays many strokes one after another, with the list of them to jump in.
 @MainActor
 struct ReelView: View {
     let model: ReviewModel
-    let items: [StrokeItem]
-    @State private var clip: ClipPlayer?
+    @State private var reel: Reel
+    @State private var clip = ClipPlayer()
+    @State private var curve: ClipCurve?
+
+    init(model: ReviewModel, items: [StrokeItem]) {
+        self.model = model
+        _reel = State(initialValue: Reel(items, of: model))
+    }
 
     var body: some View {
-        VStack(spacing: 16) {
-            if let clip {
-                ClipPlayerView(clip: clip)
-                if let item = current(clip.time) {
-                    HStack(spacing: 12) {
-                        KindBadge(kind: item.kind)
-                        VStack(alignment: .leading) {
-                            Text(item.kind.title).font(.headline)
-                            Text("phút \(Format.clock(item.minute * 60))" + (item.peakDPS.map { " · " + Format.swing($0) } ?? "")).font(.subheadline).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                    }
-                    .padding(.horizontal)
-                    .accessibilityElement(children: .combine)
-                }
-                Text("\(ranges.count) đoạn, \(ranges.reduce(0) { $0 + $1.eventIDs.count }) cú").font(.footnote).foregroundStyle(.secondary)
+        ClipScreen(clip, frame: model.frameSeconds) {
+            SpeedCurve(curve: curve, clip: clip)
+        } side: {
+            EmptyView()
+        } details: { _ in
+            VStack(spacing: 0) {
+                ReelHeading(reel: reel, clip: clip).padding(Space.l)
+                list
             }
-            Spacer()
         }
         .navigationTitle("Xem liền")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            guard clip == nil, let url = model.videoURL else { return }
-            let player = ClipPlayer(url: url)
-            player.show(ranges.map { $0.start...max($0.start, $0.end) }, loops: false)
-            clip = player
-        }
-        .onDisappear {
-            clip?.close()
-            clip = nil
+        .toolbar(.hidden, for: .tabBar)
+        .onAppear { clip.show(reel.ranges.map(\.span), loops: false) }
+        .plays(model.videoURL, on: clip)
+        .task(id: clip.index) {
+            curve = nil
+            guard reel.ranges.indices.contains(clip.index) else { return }
+            let loaded = await model.curve(over: reel.ranges[clip.index].span)
+            if !Task.isCancelled { curve = loaded }
         }
     }
 
-    private var ranges: [ClipRange] {
-        ClipPlanner.merged(items.compactMap { item in item.tVideo.map { (id: item.id, time: $0 - model.videoStart) } },
-                           duration: model.bundle?.videoDuration ?? 0)
+    private var list: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(reel.items) { item in
+                    let range = reel.range(of: item)
+                    let isOn = range == clip.index
+                    Button { if let range { clip.play(range: range) } } label: {
+                        StrokeRow(item: item)
+                            .padding(.horizontal, Space.m)
+                            .padding(.vertical, Space.s)
+                            .background(isOn ? Palette.accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+            .padding(Space.s)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .padding(.horizontal, Space.l)
+            .padding(.bottom, Space.l)
+        }
     }
+}
 
-    private func current(_ time: Double) -> StrokeItem? {
-        items.filter { $0.tVideo != nil }.min { abs($0.tVideo! - model.videoStart - time) < abs($1.tVideo! - model.videoStart - time) }
+/// Follows the video, so it is drawn again for every frame; the list is not.
+@MainActor
+private struct ReelHeading: View {
+    let reel: Reel
+    let clip: ClipPlayer
+
+    var body: some View {
+        if let item = reel.stroke(at: clip.time, in: clip.index) {
+            StrokeHeading(item: item, detail: Format.clock(item.minute * 60)) {
+                Text("Đoạn \(clip.index + 1) / \(reel.ranges.count)").font(.subheadline.monospacedDigit()).foregroundStyle(Palette.faint)
+            }
+        }
     }
 }
 

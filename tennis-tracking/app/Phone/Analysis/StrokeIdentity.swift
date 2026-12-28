@@ -1,4 +1,5 @@
 import Foundation
+import TennisCore
 
 /// Keeps the id of a stroke across runs, so labels and results still point at it.
 enum StrokeIdentity {

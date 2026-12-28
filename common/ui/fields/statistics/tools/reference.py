@@ -37,6 +37,22 @@ for name, (make, params) in D.items():
         rows = [[x, g(d.pmf(x) if disc else d.pdf(x)), g(d.cdf(x)), g(d.sf(x))] for x in sorted(xs) if name != 't' or min(d.cdf(x), d.sf(x)) > 0]   # đuôi t: scipy tràn số thành 0
         out['dist'].append({'d': name, 'q': q, 'mean': g(float(d.mean())), 'sd': g(float(d.std())), 'x': rows, 'inv': inv})
 
+# Giá trị tới hạn. Liên tục: phân vị. Rời rạc: dò từng số nguyên theo định nghĩa ghi ở đầu js/calc.js, không dùng ppf.
+out['critical'] = []
+P = [.001, .005, .01, .02, .025, .03, .05, .1, .2, .5, .8, .95, .99]
+for name, params in {'normal': [dict(mean=0, sd=1), dict(mean=170, sd=6.5)], 't': [dict(df=1), dict(df=9)], 'chi2': [dict(df=1), dict(df=4)], 'f': [dict(df1=2, df2=27)], 'gamma': [dict(shape=3, rate=.5)], 'beta': [dict(a=3, b=5)], 'exponential': [dict(rate=1)], 'lognormal': [dict(mu=0, sigma=.5)],
+                     'binomial': [dict(n=20, p=.5), dict(n=20, p=.05), dict(n=100, p=.37)], 'poisson': [dict(mean=.61), dict(mean=6)], 'geometric': [dict(p=.2)], 'negbinomial': [dict(r=3, p=.4)], 'hypergeometric': [dict(N=8, K=4, n=4), dict(N=52, K=13, n=5)]}.items():
+    for q in params:
+        d = D[name][0](**q)
+        if name in ('binomial', 'poisson', 'geometric', 'negbinomial', 'hypergeometric'):
+            lo = int(d.support()[0]); X = range(lo - 1, int(min(d.support()[1], d.ppf(1 - 1e-9))) + 2); L = lambda x: float(d.cdf(x)); R = lambda x: float(d.sf(x - 1)); e = 1 + 1e-12
+            down = lambda p: max(x for x in X if L(x) <= p * e); up = lambda p: min(x for x in X if R(x) <= p * e); least = lambda p: min(x for x in X if L(x) >= p / e)
+        else: L = lambda x: float(d.cdf(x)); R = lambda x: float(d.sf(x)); down = least = lambda p: float(d.ppf(p)); up = lambda p: float(d.isf(p))
+        for p in P:
+            h = (1 - p) / 2; b = down(p); a = up(p); m = (least(h), least(1 - h)); o = (down(p / 2), up(p / 2))
+            for find, u, v, pr in (('left', None, b, L(b)), ('right', a, None, R(a)), ('between', *m, 1 - (L(m[0]) - float(d.pmf(m[0])) if isinstance(m[0], int) else L(m[0])) - float(d.sf(m[1]))), ('outside', *o, L(o[0]) + R(o[1]))):
+                out['critical'].append({'d': name, 'q': q, 'find': find, 'p': p, 'a': u, 'b': v, 'P': pr})
+
 sleep1 = [.7, -1.6, -.2, -1.2, -.1, 3.4, 3.7, .8, 0, 2]; sleep2 = [1.9, .8, 1.1, .1, -.1, 4.4, 5.5, 1.6, 4.6, 3.4]
 vc = [4.2, 11.5, 7.3, 5.8, 6.4, 10, 11.2, 11.2, 5.2, 7]; oj = [15.2, 21.5, 17.6, 9.7, 14.5, 10, 8.2, 9.4, 16.5, 9.7]
 plant = [[4.17, 5.58, 5.18, 6.11, 4.5, 4.61, 5.17, 4.53, 5.33, 5.14], [4.81, 4.17, 4.41, 3.59, 5.87, 3.83, 6.03, 4.89, 4.32, 4.69], [6.31, 5.12, 5.54, 5.5, 5.37, 5.29, 4.92, 6.15, 5.8, 5.26]]

@@ -18,7 +18,7 @@ Lệnh chạy và đường dẫn tính từ gốc repo.
 | Việc | Đọc thêm | Xong thì kiểm |
 |---|---|---|
 | Sửa chữ | chỗ cần sửa: `grep -rn '<vài chữ liền nhau>' */data --include='*.json'`, tránh chữ đậm, thuật ngữ, công thức vì JSON có ký hiệu chen vào | `node common/ui/tools/lint.cjs` |
-| Thêm một khối: bảng, quiz, callout… | chọn khối: `grep -in '<từ khoá tiếng Anh>' common/ui/CATALOG.md`; cách viết: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` | `node tools/check.cjs <trang>` |
+| Thêm một khối: bảng, quiz, callout… | chọn khối: `node common/ui/tools/kit-catalog.cjs --find '<từ khoá Việt hoặc Anh>'`, rồi xem cột Khối JSON ở `common/ui/CATALOG.md`; cách viết: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` | `node tools/check.cjs <trang>` |
 | Sửa số, công thức | page một file: sửa trang, sửa cả `pages/tools/verify-<tên>.py` nếu có | `node tools/check.cjs --quick <trang>` |
 | Thêm, sửa công thức nấu ăn | `cooking/CLAUDE.md` | `node tools/check.cjs cooking/<trang>.html` |
 | Thêm thuật ngữ | cách viết một mục: `grep -n '#glossary' common/ui/README.md`; đặt ở đâu: mục Thuật ngữ | `node common/ui/tools/lint.cjs` |

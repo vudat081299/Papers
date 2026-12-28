@@ -2,13 +2,6 @@ import Foundation
 import Observation
 import TennisCore
 
-struct CurvePoint: Identifiable, Equatable, Sendable {
-    /// Seconds from the stroke, negative before it.
-    var time: Double
-    var dps: Double
-    var id: Double { time }
-}
-
 /// One session on screen. Edits go to `labels.json` and `outcomes.json` at once; model results are never touched.
 @MainActor
 @Observable
@@ -30,9 +23,25 @@ final class ReviewModel {
     var state: AnalysisState? { app.analysis.states[sessionID] }
     var videoURL: URL? { bundle?.hasVideo == true ? app.repository.videoURL(sessionID) : nil }
     var videoStart: Double { bundle?.videoStart ?? 0 }
+    var duration: Double { bundle?.videoDuration ?? 0 }
     var lastMinute: Double { items.last?.minute ?? 0 }
 
     func item(_ id: String) -> StrokeItem? { items.first { $0.id == id } ?? rejected.first { $0.id == id } }
+
+    // MARK: Video
+
+    /// In movie seconds, as everything here that is about the video.
+    func videoTime(of item: StrokeItem) -> Double? { item.tVideo.map { $0 - videoStart } }
+
+    /// `nil` when the stroke was not filmed.
+    func clip(of item: StrokeItem) -> ClosedRange<Double>? {
+        guard bundle != nil, let time = videoTime(of: item) else { return nil }
+        return ClipPlanner.clip(id: item.id, at: time, duration: duration)?.span
+    }
+
+    func reel(_ items: [StrokeItem]) -> [ClipRange] {
+        ClipPlanner.merged(items.compactMap { item in videoTime(of: item).map { (id: item.id, time: $0) } }, duration: duration)
+    }
 
     func load() async {
         do {
@@ -124,6 +133,13 @@ final class ReviewModel {
         await rework { repository, id in try await repository.answerWearer(replies, session: id) }
     }
 
+    /// "Đây không phải tôi" at a video time (`StrokeItem.tVideo`). Returns the place to open `WearerPickView` with, `nil` when
+    /// nothing was saved. The question also stays in the banner until it is answered.
+    func denyWearer(at tVideo: Double) async -> Double? {
+        let isSaved = await rework { repository, id in _ = try await repository.denyWearer(at: tVideo, session: id) }
+        return isSaved ? bundle?.work.askingAt : nil
+    }
+
     func skipPositions() async {
         await rework { repository, id in try await repository.updateWork(id) { $0.positionsSkipped = true } }
     }
@@ -140,13 +156,5 @@ final class ReviewModel {
 
     func setHands(racket: Hand, watch: Hand) async -> Bool {
         await rework { repository, id in try await repository.setHands(racket: racket, watch: watch, session: id) }
-    }
-
-    // MARK: Curve
-
-    /// Wrist speed around one instant of the Watch clock.
-    func curve(around tWatch: Double) async -> [CurvePoint] {
-        let samples = try? await app.repository.motion(sessionID, from: tWatch - ClipPlanner.before, to: tWatch + ClipPlanner.after)
-        return (samples ?? []).map { CurvePoint(time: $0.t - tWatch, dps: $0.gyroDPS) }
     }
 }

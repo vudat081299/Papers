@@ -52,35 +52,125 @@ struct KalmanState {
     }
 }
 
-/// Follows one player. Lost at first: `reset(to:t:)` says who to follow, and is needed again once `isLost`.
+/// Follows one player among others. Lost at first: `reset(to:t:among:)` says who to follow, and is needed again once `isLost`.
 public struct PlayerTracker: Sendable {
-    private var state: KalmanState?
-    private var stateT = 0.0
-    private var lastSeen = 0.0
+    private struct Track: Sendable {
+        var state: KalmanState
+        /// Where and when this person was last seen; `state` is of the same moment.
+        var point: Point2
+        var seen: Double
+        /// Seen on one frame together with the player, so this is surely somebody else.
+        var isProven = false
+
+        init(at point: Point2, t: Double) { (state, self.point, seen) = (KalmanState(at: point), point, t) }
+
+        /// 0 on the predicted spot, 1 at the edge of where this person can be by now; `nil` beyond it.
+        func misfit(_ point: Point2, at t: Double) -> Double? {
+            let gate = TennisConfig.trackGateBase + TennisConfig.trackGateSpeed * min(t - seen, TennisConfig.trackLostSeconds)
+            let share = point.distance(to: state.predicted(after: max(0, t - seen)).point) / gate
+            return share <= 1 ? share * share : nil
+        }
+
+        mutating func see(_ point: Point2, at t: Double) {
+            state = state.predicted(after: max(0, t - seen)).updated(with: point)
+            (self.point, seen) = (point, t)
+        }
+    }
+
+    private var own: Track?
+    /// People who are not the player. Also followed while the player is lost, so that the one who comes back stands out.
+    private var others: [Track] = []
+    private var now = 0.0
     public private(set) var isLost = true
+    /// In the last update, somebody could as well have been taken for somebody else.
+    public private(set) var isDoubtful = false
+    /// Somebody else is around, even when nobody is in view.
+    public var hasCompany = false
 
     public init() {}
 
-    public mutating func reset(to point: Point2, t: Double) {
-        state = KalmanState(at: point)
-        stateT = t
-        lastSeen = t
+    /// `people`: everybody seen at `t`. Those the tracker already knew stay known.
+    public mutating func reset(to point: Point2, t: Double, among people: [Point2] = []) {
+        own = Track(at: point, t: t)
+        others.removeAll { $0.point == point }
+        others += people.filter { person in person != point && !others.contains { $0.point == person } }.map { Track(at: $0, t: t) }
+        proveOthers()
+        now = t
         isLost = false
+        isDoubtful = false
+    }
+
+    /// The others who were recognised in the last update.
+    public var bystanders: [Point2] { others.filter { $0.seen == now && $0.isProven }.map(\.point) }
+
+    private mutating func proveOthers() {
+        for index in others.indices where others[index].seen == now { others[index].isProven = true }
+    }
+
+    /// Metres between the player and the nearest other person seen lately.
+    public var clearance: Double {
+        guard let own else { return .infinity }
+        return others.map { $0.state.point.distance(to: own.state.point) }.min() ?? .infinity
     }
 
     /// The candidate that belongs to the player, unsmoothed, or `nil` when none is near enough.
     /// Calls must come in time order.
     public mutating func update(t: Double, candidates: [Point2]) -> Point2? {
-        guard !isLost, let current = state else { return nil }
-        guard t - lastSeen <= TennisConfig.trackLostSeconds else { isLost = true; return nil }
-        let predicted = current.predicted(after: max(0, t - stateT))
-        let gate = TennisConfig.trackGateBase + TennisConfig.trackGateSpeed * (t - lastSeen)
-        let nearest = candidates.min { $0.distance(to: predicted.point) < $1.distance(to: predicted.point) }
-        guard let nearest, nearest.distance(to: predicted.point) <= gate else { return nil }
-        state = predicted.updated(with: nearest)
-        stateT = t
-        lastSeen = t
-        return nearest
+        now = t
+        if let own, t - own.seen > TennisConfig.trackLostSeconds { (isLost, self.own) = (true, nil) }
+        others.removeAll { t - $0.seen > TennisConfig.trackOthersSeconds }
+        let people = (own.map { [$0] } ?? []) + others
+        let misfits = people.map { person in candidates.map { person.misfit($0, at: t) } }
+        let taken = Self.assign(misfits, count: candidates.count)
+        isDoubtful = isDoubtful(misfits, taken)
+        let first = people.count - others.count
+        for index in others.indices {
+            if let candidate = taken[first + index] { others[index].see(candidates[candidate], at: t) }
+        }
+        // While the player is lost, a stranger may be the player.
+        guard own != nil else { return nil }
+        others += candidates.indices.filter { !taken.contains($0) }.map { Track(at: candidates[$0], t: t) }
+        guard let mine = taken[0] else { return nil }
+        own?.see(candidates[mine], at: t)
+        if !isDoubtful { proveOthers() }
+        return candidates[mine]
+    }
+
+    /// The candidate of each person, best fits first.
+    private static func assign(_ misfits: [[Double?]], count: Int) -> [Int?] {
+        let pairs = misfits.enumerated().flatMap { person, row in
+            row.enumerated().compactMap { candidate, misfit in misfit.map { (misfit: $0, person: person, candidate: candidate) } }
+        }
+        var result = [Int?](repeating: nil, count: misfits.count)
+        for pair in pairs.sorted(by: { ($0.misfit, $0.person, $0.candidate) < ($1.misfit, $1.person, $1.candidate) })
+        where result[pair.person] == nil && !result.contains(pair.candidate) { result[pair.person] = pair.candidate }
+        return result
+    }
+
+    /// Whether another reading of the same candidates fits nearly as well: the player is somebody else or, while the player
+    /// is lost, any of the others is.
+    private func isDoubtful(_ misfits: [[Double?]], _ taken: [Int?]) -> Bool {
+        let strangers = (misfits.first?.indices ?? 0..<0).filter { !taken.contains($0) }
+        func isClose(_ other: Double?, _ chosen: Double) -> Bool { other.map { $0 - chosen < TennisConfig.trackDoubt } ?? false }
+        /// `a` and `b` trade candidates; one of them may have none.
+        func couldSwap(_ a: Int, _ b: Int) -> Bool {
+            switch (taken[a], taken[b]) {
+            case (let x?, let y?):
+                guard let ay = misfits[a][y], let bx = misfits[b][x], let ax = misfits[a][x], let by = misfits[b][y] else { return false }
+                return isClose(ay + bx, ax + by)
+            case (let x?, nil): return misfits[a][x].map { isClose(misfits[b][x], $0) } ?? false
+            case (nil, let y?): return misfits[b][y].map { isClose(misfits[a][y], $0) } ?? false
+            case (nil, nil): return false
+            }
+        }
+        return (own == nil ? misfits.indices : 0..<1).contains { person in
+            if let mine = taken[person], let fit = misfits[person][mine] {
+                if strangers.contains(where: { isClose(misfits[person][$0], fit) }) { return true }
+                // Nobody expected so far from where the player was heading: more likely whoever else is around.
+                if hasCompany, own != nil, isClose(1, fit) { return true }
+            }
+            return misfits.indices.contains { $0 != person && couldSwap(person, $0) }
+        }
     }
 }
 
@@ -88,6 +178,13 @@ extension KalmanState: Sendable {}
 extension AxisState: Sendable {}
 
 public enum TrackSmoother {
+    /// The sightings of `positions.json` in time order, smoothed. `t` is on the video clock.
+    public static func track(_ positions: [PositionRecord]) -> (t: [Double], points: [Point2]) {
+        let seen = positions.compactMap { record in record.point.map { (t: record.tVideo, point: $0) } }.sorted { $0.t < $1.t }
+        let t = seen.map(\.t)
+        return (t, smooth(t: t, points: seen.map(\.point)))
+    }
+
     /// Rauch–Tung–Striebel smoothing. `t` must increase. A break longer than one second starts a new track,
     /// so nothing is carried across a stretch where the player was lost.
     public static func smooth(t: [Double], points: [Point2]) -> [Point2] {

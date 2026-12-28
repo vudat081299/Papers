@@ -69,7 +69,7 @@ Kit.define('bio-punnett', function (Kit) {
     f.stage.appendChild(Kit.h('div', { class: 'k-bio-punnett__in' }, [grid, side]));
 
     function mark(p, r, c) {      // tô: một kiểu hình, hoặc một ô và hai giao tử của nó
-      Kit.$$('td', grid).forEach(function (td) { td.classList.toggle('is-dim', p != null && td.__p !== p); td.classList.toggle('is-on', td.__r === r && td.__c === c); });
+      Kit.$$('td', grid).forEach(function (td) { td.classList.toggle('is-dim', p != null && td.__p !== p); td.classList.toggle('is-on', r != null && td.__r === r && td.__c === c); });
       Kit.$$('th[data-i]', grid).forEach(function (th) { th.classList.toggle('is-on', r != null && (th.dataset.i === 'r' + r || th.dataset.i === 'c' + c)); });
       Kit.$$('button', side).forEach(function (b) { b.setAttribute('aria-pressed', String(b.__p === pin)); });
     }

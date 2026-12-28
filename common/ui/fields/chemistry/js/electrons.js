@@ -54,7 +54,7 @@ Kit.define('chem-electrons', function (Kit) {
     if (cols === 4) rows = Math.max(rows, 6);
 
     var info = f.info(facts, d.hint || 'Điền từ dưới lên. Trong một phân lớp, mỗi ô nhận một electron trước rồi mới ghép đôi.');
-    var line = h('p', { class: 'k-chem-electrons__conf' }), out = V.ui.readouts([['e', 'Electrons'], ['u', 'Unpaired'], ['m', 'Magnetism']]), dd = {};
+    var line = h('p', { class: 'k-chem-electrons__conf' }), out = V.ui.readouts([['e', 'Electrons'], ['u', 'Unpaired'], ['m', 'Magnetism, free atom']]), dd = {};
     Kit.$$('dd', out).forEach(function (n) { dd[n.dataset.k] = n; });
     var form = f.choice({ label: 'Notation', options: [[false, 'Short'], [true, 'Full']], value: false, onChange: function (v) { full = v; write(list[at]); } }), ctl, input;
     if (d.species) ctl = h('div', { class: 'k-chem-electrons__pick' }, f.choice({ label: 'Species', options: list.map(function (s, i) { return [i, C.html(s.f)]; }), value: 0, onChange: go }));
@@ -67,6 +67,7 @@ Kit.define('chem-electrons', function (Kit) {
       var c = full ? C.conf(s.a) : C.conf((s.core.sym ? ['[' + s.core.sym + ']'] : []).concat(s.core.rest.map(function (x) { return x[0] + C.L[x[1]] + x[2]; })).join(' ') || '1s0');
       line.replaceChildren(h('b', null, s.f ? C.html(s.f) : s.e.sym), c);
       dd.e.textContent = s.n; dd.u.textContent = s.un; dd.m.textContent = s.un ? 'paramagnetic' : 'diamagnetic';
+      dd.m.previousSibling.textContent = 'Magnetism, free ' + (s.q ? 'ion' : 'atom');   // từ tính của kim loại, hợp chất là chuyện khác: sắt khối sắt từ
     }
     function go(i) { at = i; if (G) paint(); }
     function paint() {

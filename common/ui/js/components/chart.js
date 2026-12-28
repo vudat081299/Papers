@@ -18,12 +18,16 @@ Kit.define('chart', function (Kit) {
 
   /* ---------- số liệu ---------- */
   function blank(s) { return s == null || /^\s*(—|–|-|n\/?a|null|nan)?\s*$/i.test(s); }
+  /** Chữ số người viết ghi → dạng máy đọc: '1,250' → '1250' (hàng nghìn), '8,5' và '0,125' → '8.5', '0.125' (phẩy thập phân: không số hàng nghìn nào bắt đầu bằng 0). */
+  function digits(v) {
+    var s = String(v == null ? '' : v).trim().replace(/−/g, '-').replace(/[%\s]+$/, '').replace(/^[$€£¥]\s*/, '');
+    if (/^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) return s.replace(/,/g, '');
+    return /^[+-]?\d+,\d+$/.test(s) ? s.replace(',', '.') : s;
+  }
   function num(v) {
     if (typeof v === 'number') return isFinite(v) ? v : NaN;
     if (blank(v)) return NaN;
-    var s = String(v).trim().replace(/−/g, '-').replace(/[%\s]+$/, '').replace(/^[$€£¥]\s*/, '');
-    if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
-    else if (/^[+-]?\d+,\d+$/.test(s)) s = s.replace(',', '.');   // 8,5: phẩy thập phân
+    var s = digits(v);
     return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? +s : NaN;
   }
   function numeric(col) { var some = col.some(function (v) { return !blank(v); }); return some && col.every(function (v) { return blank(v) || !isNaN(num(v)); }); }
@@ -64,13 +68,12 @@ Kit.define('chart', function (Kit) {
   }
   /** Số trong bảng và thẻ số: đúng chữ số người viết ghi (40.0 vẫn là 40.0), thêm dấu phẩy hàng nghìn. */
   function raw(c, d) {
-    var s = String(c == null ? '' : c).trim().replace(/−/g, '-').replace(/\s*%$/, '');
-    s = /^-?\d+,\d+$/.test(s) && !/^-?\d{1,3},\d{3}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
+    var s = digits(c);
     return typeof c === 'string' && /^-?\d+(\.\d+)?$/.test(s) && !/^-?0\d/.test(s) ? (s[0] === '-' ? '−' : '') + group(s.replace('-', '')) : say(num(c), d);
   }
   function short(v) { var a = Math.abs(v); return a >= 1000 ? (a >= 1e5 ? V.compact(v, 3) : say(v, 0)) : (v < 0 ? '−' : '') + String(+a.toPrecision(3)); }   // số ghi trên cột
   function tick(list) {   // một kiểu cho cả trục
-    var big = Math.max.apply(null, list.map(Math.abs)) >= 1e4;
+    var big = Math.max.apply(null, list.map(Math.abs)) >= 1e4 && list.every(function (v) { return Math.abs(+v.toPrecision(4) - v) <= Math.abs(v) * 1e-9; });   // 10,010 và 10,012 cùng ra "10.01K": ghi đủ số
     return function (v) { return big ? V.compact(v, 4) : say(v, 6); };
   }
   function withUnit(s, u) { return !u || s === 'no data' ? s : /^[$€£¥]$/.test(u) ? u + s : u === '%' || u === '°' ? s + u : s + ' ' + u; }
@@ -118,7 +121,7 @@ Kit.define('chart', function (Kit) {
     }
     var col = function (j) { return rows.map(function (r) { return r[j]; }); }, isNum = cols.map(function (_, j) { return numeric(col(j)); });
     m.isNum = isNum;
-    var dec = 0; rows.forEach(function (r) { r.forEach(function (c, j) { if (isNum[j] && !blank(c)) dec = Math.max(dec, (String(c).split(/\.|,(?=\d{1,2}$|\d{4,}$)/)[1] || '').replace(/\D/g, '').length); }); });
+    var dec = 0; rows.forEach(function (r) { r.forEach(function (c, j) { if (isNum[j] && !blank(c)) dec = Math.max(dec, (digits(c).split('.')[1] || '').replace(/\D/g, '').length); }); });
     m.dec = Math.min(dec, 6);
     if (t === 'scatter') {
       var lab = isNum[0] ? -1 : 0, g = cols.findIndex(function (_, j) { return j > lab + 2 && !isNum[j]; }), seen = {};
@@ -130,7 +133,8 @@ Kit.define('chart', function (Kit) {
         seen[k].points.push({ x: x, y: y, label: lab < 0 ? '' : String(r[0]) });
       });
     } else if (t === 'histogram') {
-      var j = isNum.lastIndexOf(true); m.name = cols[j] || ''; m.values = (o.data || col(j)).map(num).filter(isFinite);
+      var j = isNum.lastIndexOf(true), nums = cols.filter(function (_, j) { return isNum[j]; });
+      if (!o.data && nums.length > 1) throw new Error('a histogram takes one column of numbers, found ' + nums.length + ': ' + nums.join(', ') + '. Draw one chart per column, or use a box plot.'); m.name = cols[j] || ''; m.values = (o.data || col(j)).map(num).filter(isFinite);
     } else if (t === 'box') {
       m.groups = cols.map(function (c, j) { return { name: c, values: isNum[j] ? col(j).map(num).filter(isFinite) : [] }; }).filter(function (g) { return g.values.length; });
     } else {
@@ -141,7 +145,25 @@ Kit.define('chart', function (Kit) {
       m.number = m.xs.every(function (v, i) { return !isNaN(v) && (!i || v > m.xs[i - 1]); });
     }
     if (o.type === 'histogram' ? !m.values.length : m.groups ? !m.groups.length : !m.series.length) throw new Error('no numbers found in the data');
+    check(o, m);
     return m;
+  }
+
+  /** Số liệu đọc được nhưng hình sẽ vẽ sai: báo lỗi, đừng vẽ. */
+  function check(o, m) {
+    var S = m.series || [], n = (m.groups && o.type === 'scatter' ? m.groups : S).length, log = String(o.log || '');
+    if (o.type === 'area' && S.length > 1) S.forEach(function (s) { s.values.forEach(function (v, i) {
+      if (!(v >= 0)) throw new Error('stacked areas need a number ≥ 0 in every row: "' + s.name + '" at "' + m.labels[i] + '" is ' + (isNaN(v) ? 'empty' : say(v)) + '. Use a line chart instead.');
+    }); });
+    if (log && /^(line|area|scatter)$/.test(o.type)) {
+      var P = o.type === 'scatter' ? [].concat.apply([], m.groups.map(function (g) { return g.points; })) : [], x = P.map(function (p) { return p.x; }), y = P.map(function (p) { return p.y; });
+      if (!P.length) { x = m.number ? m.xs : []; y = [].concat.apply([], S.map(function (s) { return s.values; })); }
+      [['x', x, m.xName], ['y', y, m.yName || (S.length === 1 ? S[0].name : 'the data')], ['y', refs(o).map(function (r) { return r.v; }), 'data-ref']].forEach(function (a) {
+        var bad = log.indexOf(a[0]) < 0 ? [] : a[1].filter(function (v) { return v <= 0; });
+        if (bad.length) throw new Error('a log axis needs numbers above 0: ' + a[2] + ' has ' + say(bad[0]) + '. Remove data-log="' + log + '", or leave the cell empty.');
+      });
+    }
+    if (n > MAXS && !o.colors && /^(bar|line|area|scatter)$/.test(o.type)) console.warn('Kit.chart ' + (o.title || o.type) + ': ' + n + ' series, but only ' + MAXS + ' colours: the rest are all grey. Split the chart, or set data-colors.');
   }
 
   /* Màu: hai chuỗi đứng cạnh nhau phân biệt được cả khi không thấy màu (kèm nhãn, nét, dấu). Cột chồng, vùng chồng: bậc ngọc, phần trên cùng màu điểm. Tròn: bậc ngọc đậm → nhạt, phần highlight màu điểm. */
@@ -433,6 +455,7 @@ Kit.define('chart', function (Kit) {
 
   DRAW.histogram = function (c) {
     var o = c.o, m = c.m, W = c.W, v = m.values, N = v.length, lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), n = +o.bins || Kit.clamp(Math.ceil(Math.sqrt(N)), 5, 24), t = nice(lo, hi, n).ticks;
+    if (t[1] - t[0] < 1 && v.every(function (q) { return q % 1 === 0; })) t = V.range(hi - lo + 2).map(function (i) { return lo + i; });   // số nguyên: khoảng hẹp hơn 1 thì có khoảng rỗng giả
     if (t[t.length - 1] <= hi) t.push(+(2 * t[t.length - 1] - t[t.length - 2]).toFixed(10));   // khoảng [a, b): giá trị lớn nhất cũng có chỗ
     var w = t[1] - t[0], cnt = t.slice(0, -1).map(function () { return 0; });
     v.forEach(function (q) { cnt[Kit.clamp(Math.floor((q - t[0]) / w + 1e-9), 0, cnt.length - 1)]++; });

@@ -23,6 +23,8 @@ final class WatchCaller {
     private(set) var hasRecorded = false
     /// When it began: claps count only from then on.
     private(set) var recordsSince: Date?
+    /// It had time to answer and does not record. The player has been alarmed, and is again only after it recorded in between.
+    private(set) var isMissing = false
 
     @ObservationIgnored private let link: WatchLink
     @ObservationIgnored private let launcher = WatchLauncher()
@@ -37,7 +39,6 @@ final class WatchCaller {
     @ObservationIgnored private var isWanted = false
     /// The player pressed "Thử lại", which also undoes an earlier Stop on the Watch.
     @ObservationIgnored private var playerAsked = false
-    @ObservationIgnored private var hasAlerted = false
 
     init(link: WatchLink, onEvent: @escaping @MainActor (Event) async -> Void) {
         self.link = link
@@ -60,7 +61,7 @@ final class WatchCaller {
         problem = nil
         isWanted = true
         playerAsked = false
-        hasAlerted = false
+        isMissing = false
         loop = Task { [weak self] in
             var round = 0
             while !Task.isCancelled {
@@ -132,11 +133,11 @@ final class WatchCaller {
             if !old.hasRecording { recordsSince = Date() }
             isWanted = false
             playerAsked = false
-            hasAlerted = false
+            isMissing = false
             if case .separate(let id) = verdict, isFirst { await onEvent(.separate(id)) }
             if verdict == .recording, let wrist = status?.wrist { await onEvent(.worn(wrist)) }
-        } else if case .notRecording = verdict, !hasAlerted, hasRecorded || Date().timeIntervalSince(startedAt) > 10 {
-            hasAlerted = true
+        } else if case .notRecording = verdict, !isMissing, hasRecorded || Date().timeIntervalSince(startedAt) > 10 {
+            isMissing = true
             await onEvent(.missing)
         }
     }

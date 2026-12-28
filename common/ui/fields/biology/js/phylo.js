@@ -2,7 +2,7 @@
    JSON: { "newick": "((Human,Chimpanzee)Hominini,Gorilla);",  tên có dấu cách: gạch dưới hoặc 'nháy đơn'; ":12.5" sau tên là độ dài nhánh
            "species"?: { "Human": { "latin": "Homo sapiens", "text": "…" } },
            "traits"?: [{ "on": "Hominini", "label": "…" }]   đặc điểm mới xuất hiện trên nhánh dẫn tới nút hay loài ấy
-           "scale"?: "Million years ago" }                   mọi nhánh có độ dài thì cây vẽ theo tỉ lệ, trục đếm ngược từ các ngọn; trục có tên này */
+           "scale"?: "Million years ago" }                   mọi nhánh có độ dài thì cây vẽ theo tỉ lệ. Ngọn thẳng hàng (cây thời gian): trục đếm ngược từ các ngọn. Ngọn lệch nhau: không có trục, chỉ một thước đo độ dài nhánh. Trục, thước mang tên này */
 Kit.define('bio-phylo', function (Kit) {
   'use strict';
   var V = Kit.viz, ROW = 38;
@@ -27,11 +27,12 @@ Kit.define('bio-phylo', function (Kit) {
       n.tips = n.kids.length ? [].concat.apply([], n.kids.map(function (k) { return k.tips; })) : [n];
       if (n.kids.length) { n.y = (n.kids[0].y + n.kids[n.kids.length - 1].y) / 2; inner.push(n); } else { n.y = tips.length; tips.push(n); }
     })(root, null);
-    var nodes = tips.concat(inner), scaled = nodes.every(function (n) { return n === root || n.len != null; }), far = Math.max.apply(null, tips.map(function (t) { return t.depth; }));
+    var nodes = tips.concat(inner), scaled = nodes.every(function (n) { return n === root || n.len != null; }), far = Math.max.apply(null, tips.map(function (t) { return t.depth; })), even = tips.every(function (t) { return far - t.depth <= far * .01; });   // 1%: số trong Newick hay bị làm tròn
     traits.forEach(function (t) { t.node = nodes.filter(function (n) { return n.name === t.on; })[0]; f.need(t.node, 'traits: không có nút hay loài tên "' + t.on + '" trong cây.'); });
-    function unit(v) { return +v.toFixed(1) + ' ' + (d.scale ? d.scale.replace(/^[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); }) : 'units'); }
+    function unitName() { return d.scale.replace(/^[A-Z](?=[a-z])/, function (c) { return c.toLowerCase(); }); }
+    function unit(v) { return +v.toFixed(1) + ' ' + unitName(); }
     var info = f.info(inner.map(function (n) {
-      return { title: n.name || 'Common ancestor', tag: scaled && d.scale ? unit(far - n.depth) : n.tips.length + ' species', text: 'Tổ tiên chung gần nhất của ' + n.tips.map(function (t) { return t.name; }).join(', ') + '.' };
+      return { title: n.name || 'Common ancestor', tag: scaled && even && d.scale ? unit(far - n.depth) : n.tips.length + ' species', text: 'Tổ tiên chung gần nhất của ' + n.tips.map(function (t) { return t.name; }).join(', ') + '.' };
     }).concat(tips.map(function (t) { return { title: t.name, tag: (sp[t.name] || {}).latin, text: ((sp[t.name] || {}).text ? sp[t.name].text + ' ' : '') + 'Bấm thêm một loài để tìm tổ tiên chung.' }; })), 'Bấm hai loài để tìm tổ tiên chung gần nhất.');
     var box = Kit.h('div', { class: 'k-bio-phy' });
     f.stage.appendChild(box);
@@ -48,8 +49,12 @@ Kit.define('bio-phylo', function (Kit) {
       var svg = V.svg(box, { w: w, h: H, label: 'Phylogenetic tree of ' + tips.map(function (t) { return t.name; }).join(', '), minFont: true });
       if (scaled) {
         var step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].map(function (m) { return m * Math.pow(10, Math.floor(Math.log10(far / 4)) - (far / 4 >= 100 ? 2 : far / 4 >= 10 ? 1 : 0)); }).filter(function (s) { return far / s <= (w < 480 ? 4 : 7); })[0] || far, yb = H - 34;
-        for (var a = 0; a <= far + 1e-9; a += step) { var gx = x1 - (x1 - x0) * a / far; V.el('line', { class: 'k-bio-phy__grid', x1: gx, y1: 6, x2: gx, y2: yb }, svg); V.text(svg, gx, yb + 14, a >= 1000 ? String(Math.round(a)).replace(/\B(?=(\d{3})+$)/g, ',') : String(+a.toFixed(4)), { class: 'k-t-muted', 'text-anchor': 'middle' }); }
-        if (d.scale) V.text(svg, x0, yb + 29, d.scale, { class: 'k-t-muted' });
+        if (!even) {
+          var sx = x0 + (x1 - x0) * step / far;
+          V.el('path', { class: 'k-bio-phy__ruler', d: 'M' + x0 + ' ' + (yb + 5) + 'v8M' + x0 + ' ' + (yb + 9) + 'H' + sx + 'M' + sx + ' ' + (yb + 5) + 'v8' }, svg);
+          V.text(svg, x0, yb + 28, +step.toPrecision(3) + (d.scale ? ' ' + unitName() : ''), { class: 'k-t-muted' });
+        } else for (var a = 0; a <= far + 1e-9; a += step) { var gx = x1 - (x1 - x0) * a / far; V.el('line', { class: 'k-bio-phy__grid', x1: gx, y1: 6, x2: gx, y2: yb }, svg); V.text(svg, gx, yb + 14, a >= 1000 ? String(Math.round(a)).replace(/\B(?=(\d{3})+$)/g, ',') : String(+a.toFixed(4)), { class: 'k-t-muted', 'text-anchor': 'middle' }); }
+        if (even && d.scale) V.text(svg, x0, yb + 29, d.scale, { class: 'k-t-muted' });
       }
       var edges = nodes.map(function (n) { return V.el('path', { class: 'k-bio-phy__e', d: n.up ? 'M' + X(n.up) + ' ' + Y(n.up) + 'V' + Y(n) + 'H' + X(n) : 'M' + (x0 === 40 ? 6 : 8) + ' ' + Y(n) + 'H' + X(n) }, svg); });
       var over = V.el('g', null, svg), dots = inner.map(function (n) {
@@ -64,7 +69,7 @@ Kit.define('bio-phylo', function (Kit) {
       });
       var leaves = tips.map(function (t) {
         var g = V.el('g', { class: 'k-bio-phy__t' }, svg), s = sp[t.name] || {}; g.__n = t;
-        f.hot(g, { label: t.name + (s.latin ? ', ' + s.latin : ''), pressed: false, x: x1 + LW / 2 + 4, y: Y(t), w: LW - 12, h: ROW - 4, on: function () { var i = sel.indexOf(t); if (mrca() && sel.length === 2 && i < 0) sel = [sel[1], t]; else if (i >= 0) sel.splice(i, 1); else sel.push(t); paint(); } });
+        f.hot(g, { label: t.name + (s.latin ? ', ' + s.latin : ''), pressed: false, x: X(t) + LW / 2 + 4, y: Y(t), w: LW - 12, h: ROW - 4, on: function () { var i = sel.indexOf(t); if (mrca() && sel.length === 2 && i < 0) sel = [sel[1], t]; else if (i >= 0) sel.splice(i, 1); else sel.push(t); paint(); } });
         V.el('circle', { cx: X(t), cy: Y(t), r: 5.5 }, g);
         V.text(g, X(t) + 14, Y(t) + (s.latin ? -2 : 4.5), t.name, { class: 'k-bio-phy__name' });
         if (s.latin) V.text(g, X(t) + 14, Y(t) + 12, s.latin.length * 5.9 > LW - 16 ? s.latin.replace(/^(\S)\S+ /, '$1. ') : s.latin, { class: 'k-t-muted k-bio-phy__latin' });

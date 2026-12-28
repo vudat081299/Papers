@@ -32,17 +32,17 @@ public struct BlockRecord: Codable, Equatable, Sendable, Identifiable {
     public var trialID: String?
     public var startT: Double
     public var endT: Double
-    public var drill: String
+    public var drill: String?
     /// `"old"`, `"new"`, or `nil` outside a trial.
     public var arm: String?
-    public var plannedStrokes: Int
+    public var plannedStrokes: Int?
     /// Blocks drawn for the whole trial; `nil` outside a trial.
     public var plannedBlocks: Int?
 
     public var id: String { blockID }
 
-    public init(blockID: String, trialID: String?, startT: Double, endT: Double, drill: String, arm: String?,
-                plannedStrokes: Int, plannedBlocks: Int?) {
+    public init(blockID: String, trialID: String?, startT: Double, endT: Double, drill: String?, arm: String?,
+                plannedStrokes: Int?, plannedBlocks: Int?) {
         self.blockID = blockID; self.trialID = trialID; self.plannedBlocks = plannedBlocks
         self.startT = startT; self.endT = endT
         self.drill = drill; self.arm = arm; self.plannedStrokes = plannedStrokes

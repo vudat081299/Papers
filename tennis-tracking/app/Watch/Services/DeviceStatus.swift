@@ -9,6 +9,9 @@ struct DeviceStatus: Equatable, Sendable {
     /// `nil` when it cannot be read.
     var freeBytes: Int64?
 
+    var isBatteryLow: Bool { (battery ?? 1) <= RecorderLimits.lowBattery && !isCharging }
+    var isStorageLow: Bool { (freeBytes ?? .max) < RecorderLimits.minFreeBytesToStart }
+
     @MainActor
     static func current() -> DeviceStatus {
         let device = WKInterfaceDevice.current()

@@ -8,7 +8,9 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 - Phép tính nằm ở `TennisCore`; `Watch/` và `Phone/` chỉ có giao diện và phần gọi thư viện của Apple.
 - `Phone/`: `App` dựng mọi thứ, `Features/<luồng>` có màn hình và model của nó, `Analysis` phân tích, `Data` là nơi duy nhất chạm đĩa và nối với Watch. Chỉ gọi theo chiều `Features → Analysis → Data → TennisCore`; feature này chỉ mở màn hình của feature kia. `Analysis` và `Data` không có View.
 - `Watch/`: `App`, `Services` (cảm biến, buổi tập, liên lạc), `Views`.
-- `*View` chỉ vẽ; `*Model` nạp, tính, ghi, một model cho một luồng màn hình; luật thuần là danh từ (`CaptureSafety`, `WearerPolicy`).
+- `*View` chỉ vẽ. Nạp, tính, ghi nằm ở model của luồng ấy: `*Model`, hoặc tên của việc (`OutcomeWalk`, `ClockMatch`). Luật thuần là danh từ (`CaptureSafety`, `WearerPolicy`).
+- Sửa file mà phân tích đang dùng thì gọi qua `AnalysisCenter.whilePaused`. Bước kế tiếp của phân tích chỉ quyết ở `NextStep`.
+- Màn hình có video: gắn `.plays(_:on:)`, đừng tự mở hay đóng `ClipPlayer`.
 - `app/Shared/` biên dịch thẳng vào cả hai app: log, máy, chữ và cách viết số dùng chung. Chữ hai app cùng nói chỉ viết ở `Shared/Text/`.
 - Lỗi của hệ thống ghi vào `Log`; người chơi đọc câu tiếng Việt, không hiện `localizedDescription`.
 - `TennisCore` chỉ import Foundation, để build và test được trên Linux.
@@ -18,6 +20,9 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 - Chữ trong app: tiếng Việt cho người chơi đọc, trừ Start, Stop, Mark. Comment trong code: tiếng Anh, chỉ khi cần nói vì sao.
 - `app/PhoneTests/` là test của app iPhone; file mới đụng thư viện Apple thì thêm bản giả ở `app/PhoneTests/Linux/Stubs/`.
 - Thay model trong app: chạy lệnh `reference` (`analysis/README.md`) để sinh lại `fixtures/model.json`; test trong app so với file ấy.
+- Màn hình, trạng thái mới của app iPhone: thêm trang vào `app/PhoneTests/Gallery/`; workflow chụp mọi trang ở nền sáng, tối và chữ rất to.
+- Màu, khoảng cách, cỡ chữ, nút lấy từ `app/Shared/Design/` và `app/Phone/Design/`; không viết màu, số lẻ trong màn hình.
 - Đổi `app/`: xem kết quả workflow Tennis Tracking trên GitHub sau khi push; chỉ ở đó mới có Xcode và máy giả lập.
-- `Watch/App/Rehearsal.swift`: cảm biến giả, chỉ biên dịch cho máy giả lập; đừng để nó lọt vào bản cho máy thật.
+- `Watch/App/Rehearsal*.swift`: cảm biến giả và màn hình dựng sẵn để chụp ảnh, chỉ biên dịch cho máy giả lập; đừng để nó lọt vào bản cho máy thật.
+- Thêm màn hình, trạng thái cho Watch thì thêm vào `RehearsalScene` và danh sách `scenes` của workflow.
 - Kiểm: `bash tennis-tracking/tools/check.sh`.

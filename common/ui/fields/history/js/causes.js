@@ -17,6 +17,7 @@ Kit.define('hist-causes', function (Kit) {
       });
     });
     var links = (d.links || []).map(function (l) {
+      f.need(Array.isArray(l) && l.length === 2, 'Mỗi mục "links" chỉ gồm hai "id": [nguyên nhân, hệ quả]. Lời giải thích mũi tên thì ghi vào "text" của mục: ' + JSON.stringify(l));
       var a = f.need(by[l[0]], 'Không có mục "' + l[0] + '".'), b = f.need(by[l[1]], 'Không có mục "' + l[1] + '".');
       f.need(a.s < b.s || (a.s === b.s && a.i < b.i), '"' + l[0] + '" → "' + l[1] + '": nguyên nhân phải đứng trước hệ quả.');
       var k = { a: a, b: b }; a.out.push(k); b.into.push(k); return k;

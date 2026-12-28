@@ -60,7 +60,7 @@
           <div class="k-section__head"><h2 lang="en">Components</h2></div>
           <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
           <div data-k-gallery="chemistry">
-            <template id="periodic" data-title="Periodic table" data-thumb="chem-periodic" data-keywords="bang tuan hoan nguyen to hoa hoc nhom chu ki do am dien ban kinh nang luong ion hoa element electronegativity family group period">
+            <template id="periodic" data-title="Periodic table" data-thumb="chem-periodic" data-keywords="bang tuan hoan nguyen to hoa hoc nhom chu ki do am dien ban kinh nang luong ion hoa element electronegativity family group period he thong mendeleev kim loai phi khi hiem periodic table metal noble gas">
               <p>Bấm một nguyên tố để xem số liệu. Đổi <b lang="en">Colour by</b> để thấy độ âm điện, năng lượng ion hoá, bán kính thay đổi theo chu kì và nhóm.</p>
               <div class="k-specimen k-specimen--plain" data-label="All 118 elements" data-files="fields/chemistry/js/periodic.js · fields/chemistry/css/periodic.css">
                 <figure class="k-viz k-chem-periodic">
@@ -90,7 +90,7 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#periodic" lang="en">Full API reference</a></p>
             </template>
-            <template id="molecule" data-title="Molecule" data-thumb="chem-molecule" data-keywords="phan tu cong thuc cau tao khung lewis smiles nhom chuc dong phan lien ket electron huu co structure skeletal functional group isomer">
+            <template id="molecule" data-title="Molecule" data-thumb="chem-molecule" data-keywords="phan tu cong thuc cau tao khung lewis smiles nhom chuc dong phan lien ket electron huu co structure skeletal functional group isomer hoa hoc cuc molecular bond polar">
               <p>Viết phân tử bằng SMILES, kit tự vẽ công thức khung và công thức Lewis, tính khối lượng mol và điện tích hình thức.</p>
               <div class="k-specimen k-specimen--plain" data-label="Functional groups" data-files="fields/chemistry/js/molecule.js · fields/chemistry/js/smiles.js · fields/chemistry/css/molecule.css">
                 <figure class="k-viz k-chem-molecule">
@@ -143,7 +143,7 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#molecule" lang="en">Full API reference</a></p>
             </template>
-            <template id="equation" data-title="Reaction equation" data-thumb="chem-equation" data-keywords="phuong trinh phan ung can bang he so nguyen tu dien tich oxi hoa khu thuan nghich balance balancer stoichiometry">
+            <template id="equation" data-title="Reaction equation" data-thumb="chem-equation" data-keywords="phuong trinh phan ung can bang he so nguyen tu dien tich oxi hoa khu thuan nghich balance balancer stoichiometry hoc cong thuc dinh luat bao toan khoi luong chemical reaction redox">
               <p>Bấm − + để chỉnh hệ số. Bảng dưới đếm từng nguyên tố ở hai vế.</p>
               <div class="k-specimen k-specimen--plain" data-label="Combustion" data-files="fields/chemistry/js/equation.js · fields/chemistry/css/equation.css">
                 <figure class="k-viz k-chem-equation">
@@ -160,7 +160,7 @@
                   {
                     "equations": [
                       { "name": "Ammonia synthesis", "equation": "N2(g) + H2(g) <=> NH3(g)", "conditions": "Fe, 450 °C" },
-                      { "name": "Rusting iron", "equation": "Fe(s) + O2(g) -> Fe2O3(s)" },
+                      { "name": "Iron and oxygen", "equation": "Fe(s) + O2(g) -> Fe2O3(s)" },
                       { "name": "Limestone in acid", "equation": "CaCO3(s) + HCl(aq) -> CaCl2(aq) + CO2(g) + H2O(l)" }
                     ]
                   }
@@ -177,8 +177,8 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#equation" lang="en">Full API reference</a></p>
             </template>
-            <template id="electrons" data-title="Electron configuration" data-thumb="chem-electrons" data-keywords="cau hinh electron orbital o luong tu phan lop spin hund aufbau pauli ngoai le cr cu ion shell subshell">
-              <p>Ô orbital theo mức năng lượng, điền theo cấu hình thật. Electron độc thân màu cam.</p>
+            <template id="electrons" data-title="Electron configuration" data-thumb="chem-electrons" data-keywords="cau hinh electron orbital o luong tu phan lop spin hund aufbau pauli ngoai le cr cu ion shell subshell obitan hoa tri doc than thuan nghich valence unpaired">
+              <p>Ô orbital xếp theo thứ tự điền, điền theo cấu hình thật. Electron độc thân màu cam.</p>
               <div class="k-specimen k-specimen--plain" data-label="Slide through Z" data-files="fields/chemistry/js/electrons.js · fields/chemistry/css/electrons.css">
                 <figure class="k-viz k-chem-electrons">
                   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Electron configuration</span>Hydrogen to krypton</h3></header>
@@ -206,7 +206,7 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#electrons" lang="en">Full API reference</a></p>
             </template>
-            <template id="energy" data-title="Energy profile" data-thumb="chem-energy" data-keywords="gian do nang luong hoat hoa xuc tac enthalpy entanpi toa nhiet thu nhiet trang thai chuyen tiep activation energy catalyst transition state arrhenius">
+            <template id="energy" data-title="Energy profile" data-thumb="chem-energy" data-keywords="gian do nang luong hoat hoa xuc tac enthalpy entanpi toa nhiet thu nhiet trang thai chuyen tiep activation energy catalyst transition state arrhenius toc phan ung bieu exothermic endothermic reaction rate">
               <p>Từ chất đầu lên đỉnh là Ea, chênh hai đầu là ΔH. Kit tính cả hai từ các mức năng lượng.</p>
               <div class="k-specimen k-specimen--plain" data-label="With and without a catalyst" data-files="fields/chemistry/js/energy.js · fields/chemistry/css/energy.css">
                 <figure class="k-viz k-chem-energy">
@@ -228,11 +228,11 @@
                   <script type="application/json">
                   {
                     "paths": [{ "label": "SN1", "points": [
-                      { "e": 0, "label": "R–Br" },
+                      { "e": 0, "label": "R–Br + OH⁻" },
                       { "e": 90, "text": "Liên kết C–Br đứt. Đỉnh cao nhất, nên bước này quyết định tốc độ." },
-                      { "e": 65, "label": "R⁺ + Br⁻", "text": "Carbocation: chất trung gian, nằm ở đáy giữa hai đỉnh." },
+                      { "e": 65, "label": "R⁺", "text": "Carbocation R⁺, cạnh nó là Br⁻ vừa tách ra và OH⁻ chưa phản ứng: chất trung gian, nằm ở đáy giữa hai đỉnh." },
                       { "e": 78, "text": "OH⁻ gắn vào carbocation. Đỉnh thấp, bước này nhanh." },
-                      { "e": -30, "label": "R–OH" }
+                      { "e": -30, "label": "R–OH + Br⁻" }
                     ] }]
                   }
                   </script>
@@ -241,7 +241,7 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#energy" lang="en">Full API reference</a></p>
             </template>
-            <template id="titration" data-title="Titration curve" data-thumb="chem-titration" data-keywords="duong cong chuan do ph axit bazo diem tuong duong chi thi mau dem buffer pka phenolphtalein metyl da cam indicator equivalence">
+            <template id="titration" data-title="Titration curve" data-thumb="chem-titration" data-keywords="duong cong chuan do ph axit bazo diem tuong duong chi thi mau dem buffer pka phenolphtalein metyl da cam indicator equivalence trung hoa manh yeu acid base strong weak curve">
               <p>pH tính thật tại từng giọt. Đổi chỉ thị để xem nó đổi màu ở đâu so với điểm tương đương.</p>
               <div class="k-specimen k-specimen--plain" data-label="Weak acid, strong base" data-files="fields/chemistry/js/titration.js · fields/chemistry/css/titration.css">
                 <figure class="k-viz k-chem-titration">
@@ -283,7 +283,7 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#titration" lang="en">Full API reference</a></p>
             </template>
-            <template id="hazard" data-title="Hazard label" data-thumb="chem-hazard" data-keywords="nhan hoa chat ghs hinh do canh bao nguy hiem doc an mon de chay an toan phong thi nghiem pictogram safety clp sds">
+            <template id="hazard" data-title="Hazard label" data-thumb="chem-hazard" data-keywords="nhan hoa chat ghs hinh do canh bao nguy hiem doc an mon de chay an toan phong thi nghiem pictogram safety clp sds bieu tuong ky hieu hai no warning symbol">
               <p>Nhãn theo GHS. Bấm hình đồ để xem nghĩa và câu H đi cùng nó.</p>
               <div class="k-specimen k-specimen--plain" data-label="One bottle" data-files="fields/chemistry/js/hazard.js · fields/chemistry/js/ghs.js · fields/chemistry/css/hazard.css">
                 <figure class="k-viz k-chem-hazard">
@@ -323,7 +323,7 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#hazard" lang="en">Full API reference</a></p>
             </template>
-            <template id="phase" data-title="Phase diagram" data-thumb="chem-phase" data-keywords="gian do pha trang thai ran long khi diem ba diem toi han soi nong chay thang hoa ap suat nhiet do triple critical supercritical">
+            <template id="phase" data-title="Phase diagram" data-thumb="chem-phase" data-keywords="gian do pha trang thai ran long khi diem ba diem toi han soi nong chay thang hoa ap suat nhiet do triple critical supercritical bieu su chuyen the bay hoi ngung tu dong dac nuoc da kho melting boiling sublimation">
               <p>Kéo điểm trên hình, hoặc hai thanh trượt, để đi qua các pha.</p>
               <div class="k-specimen k-specimen--plain" data-label="Water" data-files="fields/chemistry/js/phase.js · fields/chemistry/css/phase.css">
                 <figure class="k-viz k-chem-phase">

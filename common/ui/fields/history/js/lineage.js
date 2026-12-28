@@ -15,7 +15,7 @@ Kit.define('hist-lineage', function (Kit) {
     var b = B.indexOf(A[a]), f = q.female, g = function (n, w) { return n > 1 ? 'great-'.repeat(n - 2) + 'grand' + w : w; }, r;
     if (b === 0) r = g(a, f ? 'mother' : 'father');
     else if (a === 0) r = g(b, f ? 'daughter' : 'son');
-    else if (a === 1 && b === 1) r = (p.with && q.with && p.with !== q.with ? 'half-' : '') + (f ? 'sister' : 'brother');
+    else if (a === 1 && b === 1) { r = f ? 'sister' : 'brother'; if (!p.with || !q.with) r += ' or half-' + r; else if (p.with !== q.with) r = 'half-' + r; }   // chỉ biết một bên cha mẹ thì không khẳng định
     else if (a === 1) r = (b > 2 ? 'great-'.repeat(b - 3) + 'grand-' : '') + (f ? 'niece' : 'nephew');
     else if (b === 1) r = (a > 2 ? 'great-'.repeat(a - 2) : '') + (f ? 'aunt' : 'uncle');
     else { var k = Math.min(a, b) - 1, m = Math.abs(a - b); r = ORD[k] && REM[m] != null ? ORD[k] + ' cousin' + REM[m] : 'distant cousin'; }

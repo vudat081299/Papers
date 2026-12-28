@@ -102,9 +102,10 @@ def build(session: dict, strokes: list[dict], labels: list[dict], outcomes: list
             continue
         at = s.get("t_video")
         here = track.position_at(at, t, points) if at is not None else None
+        far = here is not None and court.is_far(here[0])
         rows.append(ShotRow(
             event_id=s["event_id"], session_id=session["session_id"], kind=kind, swing_dps=s.get("peak_dps"),
-            run_mps=track.run_speed(at, t, points) if at is not None else None,
+            run_mps=track.run_speed(at, t, points) if at is not None and not far else None,
             depth_m=float(court.depth(here[0])) if here is not None else None,
             minute=(s["t_watch"] - start_t) / 60.0, outcome=result.get("outcome"),
             recorded_at=result.get("updated_at"), t_video=at,

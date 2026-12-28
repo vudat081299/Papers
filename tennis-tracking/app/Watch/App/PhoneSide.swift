@@ -37,6 +37,9 @@ struct PhoneSide {
 
     func hasStopped(_ id: String) -> Bool { state?.session.sessionID == id && state?.wantsRecording == false }
 
+    /// It has spoken of this session, so a camera belongs to it.
+    func isPart(of id: String) -> Bool { state?.session.sessionID == id }
+
     func warning(during id: String) -> PhoneState.Warning? { state?.warning(sessionID: id, silence: silence) }
 
     /// The block to show, with a press the iPhone has not confirmed already applied.

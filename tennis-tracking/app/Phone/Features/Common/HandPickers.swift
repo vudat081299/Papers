@@ -1,22 +1,43 @@
 import SwiftUI
 import TennisCore
 
+/// Which hand holds the racket and which wears the Watch. Left stands on the left.
 @MainActor
 struct HandPickers: View {
     @Binding var racket: Hand
     @Binding var watch: Hand
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Picker("Tay cầm vợt", selection: $racket) {
-            Text("Tay phải").tag(Hand.right)
-            Text("Tay trái").tag(Hand.left)
+        picker("Tay cầm vợt", $racket)
+        picker("Tay đeo Watch", $watch)
+        if racket != watch { Notice(.info, text: HandText.otherWrist) }
+    }
+
+    private func picker(_ title: String, _ hand: Binding<Hand>) -> some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    Text(title)
+                    choice(title, hand)
+                }
+            } else {
+                HStack {
+                    Text(title)
+                    Spacer(minLength: Space.m)
+                    choice(title, hand).fixedSize()
+                }
+            }
         }
-        Picker("Tay đeo Watch", selection: $watch) {
-            Text("Tay phải").tag(Hand.right)
-            Text("Tay trái").tag(Hand.left)
+        .frame(minHeight: Touch.small)
+    }
+
+    private func choice(_ title: String, _ hand: Binding<Hand>) -> some View {
+        Picker(title, selection: hand) {
+            Text("Trái").tag(Hand.left)
+            Text("Phải").tag(Hand.right)
         }
-        if racket != watch {
-            Notice(level: .info, text: HandText.otherWrist)
-        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
     }
 }

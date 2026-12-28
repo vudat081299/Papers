@@ -196,7 +196,7 @@ Thông điệp đi giữa hai tới bốn bên, và mỗi bên biết gì sau t�
 | `public` | những gì ai cũng biết |
 | `steps[]`, gửi | `from`, `to`, `send`, `name`; `sealed`: tên khoá, chỉ bên nhận và các id trong `opens` đọc được |
 | `steps[]`, tính tại chỗ | `at`, `learn`; `at` là danh sách id khi nhiều bên cùng tính ra một thứ |
-| `title`, `text` | lời của bước |
+| `title`, `text` | lời của bước, chữ thường: không đọc `[[Term]]` |
 | `step` | bước mở sẵn, từ 0 |
 
 - Chữ nhận chỉ số: `g^{ab}`, `k_e`. Tối đa 24 bước.
