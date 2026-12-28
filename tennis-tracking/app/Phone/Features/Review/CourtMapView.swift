@@ -1,102 +1,144 @@
 import SwiftUI
 import TennisCore
 
-/// Where the player stood at each stroke, on one half of the court. Every square opens its strokes.
+/// Where the player stood at each stroke. Every mark, and every square of a long session, opens its strokes.
 @MainActor
 struct CourtMapView: View {
     let model: ReviewModel
-    let items: [StrokeItem]
-    @State private var selected: HeatMap.Cell?
+    @State private var chosen: StrokeKind?
+    @State private var opened: CourtMap.Spot?
+
+    private var kinds: [StrokeKind] { SessionSummary.kinds(model.rows) }
+    /// A correction can empty the chosen kind.
+    private var kind: StrokeKind? { chosen.flatMap { kinds.contains($0) ? $0 : nil } }
 
     var body: some View {
-        let map = HeatMap(items)
-        let located = items.count - map.withoutPlace
-        VStack(alignment: .leading, spacing: 10) {
-            if map.counts.isEmpty {
-                ContentUnavailableView("Chưa có vị trí nào", systemImage: "mappin.slash",
-                                       description: Text("Cần đánh dấu vạch sân và phân tích xong video."))
-            } else if located < TennisConfig.positionMinStrokes {
-                Text("Chưa rõ: mới có \(located) cú thấy được chỗ đứng, cần \(TennisConfig.positionMinStrokes) cú.")
-                    .font(.subheadline).foregroundStyle(.secondary)
-            } else {
+        let map = CourtMap(model.items.filter { kind == nil || $0.kind == kind })
+        Card("Chỗ đứng") {
+            if map.spots.isEmpty { nothing } else {
                 court(map)
-                Text("Tính trên \(located) cú." + (isUnverified ? " Buổi này chưa kiểm được giờ giữa Watch và video." : "")).font(.subheadline)
-                HStack(spacing: 6) {
-                    Text("Ít")
-                    LinearGradient(colors: [.accentColor.opacity(0.15), .accentColor], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: 80, height: 10).clipShape(Capsule())
-                    Text("Nhiều, tối đa \(map.largest) cú một ô")
-                }
-                .font(.footnote).foregroundStyle(.secondary)
-                .accessibilityElement(children: .combine)
-                Text("Lưới ở phía trên. Hai đầu sân được gộp về một nửa. Chạm vào ô để xem các cú.").font(.footnote).foregroundStyle(.secondary)
+                caption(map)
             }
-            if map.withoutPlace > 0 {
-                NavigationLink {
-                    StrokeListView(title: "Không có vị trí", model: model, filter: ids(items.filter { $0.place == nil }))
-                } label: {
-                    Label("\(map.withoutPlace) cú không có vị trí", systemImage: "eye.slash").frame(minHeight: Theme.minTouch)
-                }
-            }
+            if !map.withoutPlace.isEmpty, !map.spots.isEmpty { missing(map.withoutPlace) }
+        } trailing: {
+            if !map.spots.isEmpty || kind != nil { kindMenu }
         }
-        .navigationDestination(item: $selected) { cell in
-            StrokeListView(title: "Các cú ở ô này", model: model, filter: ids(items.filter { $0.place.map(HeatMap.Cell.init(containing:)) == cell }))
-        }
+        .navigationDestination(item: $opened, destination: strokes)
     }
 
-    private var isUnverified: Bool { model.bundle?.sync?.status == .unverified }
+    private var kindMenu: some View {
+        Menu {
+            Picker("Loại cú trên bản đồ", selection: $chosen) {
+                Text("Mọi loại").tag(StrokeKind?.none)
+                ForEach(kinds, id: \.self) { Label($0.title, systemImage: $0.symbol).tag(StrokeKind?.some($0)) }
+            }
+        } label: {
+            HStack(spacing: Space.xs) {
+                Text(kind?.title ?? "Mọi loại")
+                Image(systemName: "chevron.down").font(.caption.weight(.bold)).accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Palette.accent)
+            .frame(minHeight: Touch.small)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Loại cú trên bản đồ: \(kind?.title ?? "Mọi loại")")
+        .padding(.vertical, -Space.m)
+    }
 
-    private func ids(_ items: [StrokeItem]) -> StrokeFilter { StrokeFilter(ids: Set(items.map(\.id))) }
+    private var nothing: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Label("Chưa có chỗ đứng nào", systemImage: "mappin.slash").font(.subheadline.weight(.semibold))
+            Text("Cần đánh dấu vạch sân và phân tích xong video.").font(.subheadline).foregroundStyle(Palette.faint)
+        }
+        .accessibilityElement(children: .combine)
+    }
 
-    private func court(_ map: HeatMap) -> some View {
-        let (rows, columns) = (HeatMap.xRange, HeatMap.yRange)
-        return GeometryReader { proxy in
-            let unit = proxy.size.width / CGFloat(columns.count)
-            ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    func place(_ p: Point2) -> CGPoint {
-                        CGPoint(x: (p.y - Double(columns.lowerBound)) * unit, y: (Double(rows.upperBound) - p.x) * unit)
-                    }
-                    for (cell, count) in map.counts where rows.contains(cell.x) && columns.contains(cell.y) {
-                        let corner = place(Point2(x: Double(cell.x + 1), y: Double(cell.y)))
-                        let share = Double(count) / Double(max(1, map.largest))
-                        context.fill(Path(CGRect(x: corner.x + 0.5, y: corner.y + 0.5, width: unit - 1, height: unit - 1)),
-                                     with: .color(.accentColor.opacity(0.15 + 0.85 * share)))
-                    }
-                    var lines = Path()
-                    for (a, b) in Court.lines where min(a.x, b.x) < Court.length / 2 + 0.01 {
-                        lines.move(to: place(Point2(x: min(a.x, Court.length / 2), y: a.y)))
-                        lines.addLine(to: place(Point2(x: min(b.x, Court.length / 2), y: b.y)))
-                    }
-                    context.stroke(lines, with: .color(.secondary), lineWidth: 1.5)
-                }
-                ForEach(map.counts.sorted { $0.key.x != $1.key.x ? $0.key.x > $1.key.x : $0.key.y < $1.key.y }, id: \.key) { cell, count in
-                    if rows.contains(cell.x), columns.contains(cell.y) {
-                        // The square is smaller than a fingertip; the gesture below picks the nearest one.
-                        Color.clear
-                            .frame(width: unit, height: unit)
-                            .offset(x: CGFloat(cell.y - columns.lowerBound) * unit, y: CGFloat(rows.upperBound - 1 - cell.x) * unit)
-                            .accessibilityElement()
-                            .accessibilityLabel("\(count) cú, \(Format.depth(-Double(cell.x) - 0.5)), cách biên trái \(cell.y) mét")
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityAction { selected = cell }
-                    }
+    private func court(_ map: CourtMap) -> some View {
+        StrokeCourt(map: map, selected: opened)
+            .accessibilityElement()
+            .accessibilityLabel("Mặt sân. \(map.summary)")
+            .overlay { touch(map) }
+            .frame(maxWidth: 440)
+            .frame(maxWidth: .infinity)
+    }
+
+    /// Marks are smaller than a fingertip: a tap goes to the nearest one, VoiceOver to each.
+    private func touch(_ map: CourtMap) -> some View {
+        GeometryReader { proxy in
+            ZStack {
+                ForEach(map.spots) { spot in
+                    Color.clear
+                        .frame(width: Touch.small / 2, height: Touch.small / 2)
+                        .accessibilityElement()
+                        .accessibilityLabel(CourtMap.label(spot))
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { opened = spot }
+                        .position(map.frame.place(spot.centre, in: proxy.size))
                 }
             }
             .contentShape(Rectangle())
-            .onTapGesture { location in
-                let x = Double(rows.upperBound) - location.y / unit - 0.5
-                let y = Double(columns.lowerBound) + location.x / unit - 0.5
-                func gap(_ cell: HeatMap.Cell) -> Double { hypot(Double(cell.x) - x, Double(cell.y) - y) }
-                if let nearest = map.counts.keys.min(by: { gap($0) < gap($1) }), gap(nearest) < 1.6 { selected = nearest }
+            .onTapGesture { location in opened = map.nearest(to: map.frame.point(at: location, in: proxy.size)) }
+        }
+    }
+
+    private func caption(_ map: CourtMap) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(map.zones).font(.subheadline.weight(.semibold))
+            HStack(spacing: Space.s) {
+                if map.isDensity { DensityLegend(largest: map.largest) } else {
+                    Text("\(map.strokes.count) cú · mỗi hình một cú").font(.footnote).foregroundStyle(Palette.faint)
+                }
+                Spacer(minLength: Space.s)
+                MoreText(Self.reading, title: "Cách đọc")
+            }
+            if model.bundle?.sync?.status == .unverified {
+                Label("Buổi này chưa kiểm được giờ giữa Watch và video.", systemImage: Severity.warning.symbol)
+                    .labelStyle(.tight).font(.footnote).foregroundStyle(Palette.warning)
             }
         }
-        .aspectRatio(CGFloat(columns.count) / CGFloat(rows.count), contentMode: .fit)
-        .frame(maxWidth: 420)
-        .frame(maxWidth: .infinity)
+    }
+
+    private static let reading = [
+        "Lưới ở phía trên. Khi bạn đổi sân, chỗ đứng được xoay về cùng một nửa.",
+        "Dưới \(TennisConfig.positionMinStrokes) cú, mỗi hình là một cú. Chạm vào hình để xem cú ấy.",
+        "Từ \(TennisConfig.positionMinStrokes) cú, app đếm số cú trong từng ô 1 m: ô càng sáng thì càng nhiều cú. Chạm vào ô để xem các cú ở đó.",
+        "Đứng xa hơn khung hình thì được vẽ sát mép.",
+    ]
+
+    private func missing(_ items: [StrokeItem]) -> some View {
+        NavigationLink {
+            StrokeListView(title: "Không có vị trí", model: model, filter: StrokeFilter(ids: Set(items.map(\.id))))
+        } label: {
+            RowLabel("\(items.count) cú không có vị trí", symbol: "eye.slash")
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private func strokes(at spot: CourtMap.Spot) -> some View {
+        if spot.strokes.count == 1 {
+            StrokeDetailView(model: model, ids: model.items.filter { $0.place != nil && (kind == nil || $0.kind == kind) }.map(\.id), start: spot.strokes[0].id)
+        } else {
+            StrokeListView(title: "Các cú ở ô này", model: model, filter: StrokeFilter(ids: Set(spot.strokes.map(\.id))))
+        }
     }
 }
 
-extension HeatMap.Cell: Identifiable {
-    var id: String { "\(x)/\(y)" }
+@MainActor
+private struct DensityLegend: View {
+    let largest: Int
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text("Ít")
+            LinearGradient(colors: [Palette.ball.opacity(CourtMap.faintest), Palette.ball.opacity(CourtMap.brightest)], startPoint: .leading, endPoint: .trailing)
+                .background(Palette.courtInside)
+                .frame(width: 56, height: 10)
+                .clipShape(Capsule())
+            Text("Nhiều nhất \(largest) cú một ô")
+        }
+        .font(.footnote)
+        .foregroundStyle(Palette.faint)
+        .accessibilityElement(children: .combine)
+    }
 }

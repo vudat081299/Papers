@@ -22,11 +22,13 @@ struct KindShape: Shape {
     private func polygon(in box: CGRect, corners: Int, inner: Double?, turn: Double) -> Path {
         let steps = inner == nil ? corners : corners * 2
         let points = (0..<steps).map { step -> CGPoint in
-            let share = Double(step) / Double(steps)
-            let angle = turn - Double.pi / 2 + share * 2 * Double.pi
-            let pull = step.isMultiple(of: 2) ? 1.0 : inner ?? 1.0
-            let radius = Double(box.width) / 2 * pull
-            return CGPoint(x: Double(box.midX) + cos(angle) * radius, y: Double(box.midY) + sin(angle) * radius)
+            let share: Double = Double(step) / Double(steps)
+            let angle: Double = turn - Double.pi / 2 + share * 2 * Double.pi
+            let pull: Double = step.isMultiple(of: 2) ? 1 : inner ?? 1
+            let radius: Double = Double(box.width) / 2 * pull
+            let across: CGFloat = CGFloat(cos(angle) * radius)
+            let down: CGFloat = CGFloat(sin(angle) * radius)
+            return CGPoint(x: box.midX + across, y: box.midY + down)
         }
         return Path { path in
             path.addLines(points)

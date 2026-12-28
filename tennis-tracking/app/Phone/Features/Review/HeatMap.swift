@@ -1,8 +1,8 @@
 import Foundation
 import TennisCore
 
-/// Strokes counted per square metre of one court end.
-struct HeatMap: Equatable, Sendable {
+/// One end of the court in square metres.
+enum HeatMap {
     struct Cell: Hashable, Sendable {
         /// Whole metres from the baseline (negative is behind it) and from the left doubles line.
         var x: Int
@@ -10,20 +10,8 @@ struct HeatMap: Equatable, Sendable {
 
         init(x: Int, y: Int) { self.x = x; self.y = y }
         init(containing point: Point2) { self.init(x: Int(point.x.rounded(.down)), y: Int(point.y.rounded(.down))) }
-    }
 
-    static let xRange = -6..<12
-    static let yRange = -3..<14
-
-    var counts: [Cell: Int] = [:]
-    var withoutPlace = 0
-    var largest: Int { counts.values.max() ?? 0 }
-
-    init(_ items: [StrokeItem]) {
-        for item in items {
-            guard let place = item.place else { withoutPlace += 1; continue }
-            counts[Cell(containing: place), default: 0] += 1
-        }
+        var centre: Point2 { Point2(x: Double(x) + 0.5, y: Double(y) + 0.5) }
     }
 
     /// Turns a point of the far end around, so both ends land on the same half.

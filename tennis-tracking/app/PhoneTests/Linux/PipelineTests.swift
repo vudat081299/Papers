@@ -69,9 +69,9 @@ final class PipelineTests: XCTestCase {
         let items = StrokeItem.build(bundle, rows: bundle.rows)
         XCTAssertEqual(items.count, ids.count)
         XCTAssertEqual(items[0].place!.distance(to: Self.wearer(items[0].tVideo! - start)), 0, accuracy: 0.3)
-        let map = HeatMap(items)
-        XCTAssertEqual(map.counts.values.reduce(0, +) + map.withoutPlace, items.count)
-        XCTAssertEqual(map.withoutPlace, items.filter { $0.depth == nil }.count)
+        let map = CourtMap(items)
+        XCTAssertEqual(map.strokes.count + map.withoutPlace.count, items.count)
+        XCTAssertEqual(map.withoutPlace.count, items.filter { $0.depth == nil }.count)
 
         // Labels and results sit beside the model's file.
         _ = try await repository.saveLabel(StrokeLabel(eventID: ids[0], tWatch: 5010, kind: .none, deleted: true, author: "player"), session: id)
