@@ -5,13 +5,16 @@ import SwiftUI
 struct SetupPanel: View {
     let state: SetupState
     @Binding var showsGuide: Bool
+    /// Corner and lens are chosen in the first step, because there is no room for them under the picture.
+    let holdsControls: Bool
     let act: (CaptureAction) -> Void
     @State private var open: SetupStep?
 
     /// `open`: the step to begin with.
-    init(state: SetupState, showsGuide: Binding<Bool>, open: SetupStep? = nil, act: @escaping (CaptureAction) -> Void) {
+    init(state: SetupState, showsGuide: Binding<Bool>, open: SetupStep? = nil, holdsControls: Bool = false, act: @escaping (CaptureAction) -> Void) {
         self.state = state
         _showsGuide = showsGuide
+        self.holdsControls = holdsControls
         self.act = act
         _open = State(initialValue: open)
     }
@@ -28,16 +31,13 @@ struct SetupPanel: View {
     // MARK: The list
 
     private var steps: some View {
-        ScrollView {
-            VStack(spacing: Space.s) {
-                if case .warn(let text) = state.safety { Notice(.warning, text: text) }
-                ForEach(SetupStep.allCases) { step in
-                    Button { open = step } label: { SetupRow(step: step, readiness: state.readiness(step), summary: state.summary(step)) }
-                        .buttonStyle(.plain)
-                }
+        PanelScroll {
+            if case .warn(let text) = state.safety { Notice(.warning, text: text) }
+            ForEach(SetupStep.allCases) { step in
+                Button { open = step } label: { SetupRow(step: step, readiness: state.readiness(step), summary: state.summary(step)) }
+                    .buttonStyle(.plain)
             }
         }
-        .scrollBounceBehavior(.basedOnSize)
     }
 
     @ViewBuilder private var start: some View {
@@ -69,18 +69,18 @@ struct SetupPanel: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(step.title). Trở lại danh sách")
-        ScrollView {
+        PanelScroll {
             VStack(alignment: .leading, spacing: Space.m) {
                 switch step {
-                case .place: PlaceStep(state: state, showsGuide: $showsGuide, act: act)
+                case .place:
+                    if holdsControls { PictureControls(state: state, act: act) }
+                    PlaceStep(state: state, showsGuide: $showsGuide, act: act)
                 case .lines: LinesStep(state: state, act: act)
                 case .watch: WatchStep(state: state)
                 case .people: PeopleStep(state: state, act: act)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollBounceBehavior(.basedOnSize)
         Button(step == .lines && state.lines == nil ? "Để sau, trên video ở nhà" : "Xong") { open = nil }
             .buttonStyle(.secondary(Palette.ink))
     }
@@ -104,7 +104,7 @@ private struct SetupRow: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(step.title).font(.headline)
-                Text(summary).font(.footnote).foregroundStyle(Palette.faint).lineLimit(2)
+                Text(summary).font(.footnote).foregroundStyle(Palette.faint)
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)

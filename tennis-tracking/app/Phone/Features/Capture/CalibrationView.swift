@@ -9,6 +9,7 @@ struct CalibrationView: View {
     let onDone: (CalibrationRecord) -> Void
     @State private var model: CalibrationModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// `model`: points tapped before; `nil` starts from nothing.
     init(image: CGImage, validFrom: Double, model: CalibrationModel? = nil, onDone: @escaping (CalibrationRecord) -> Void) {
@@ -24,13 +25,25 @@ struct CalibrationView: View {
             TapPicture(image: image, model: model)
             pointTools
         } panel: {
-            MiniCourt(done: Set(model.points.map(\.name)), target: model.target, visible: model.visible) { model.target = $0 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            result
+            if typeSize.isAccessibilitySize {
+                // The court would shrink to a stamp between lines this tall.
+                PanelScroll {
+                    court.frame(height: 240)
+                    result
+                }
+            } else {
+                court.frame(maxHeight: .infinity)
+                result
+            }
             Button("Tiếp tục", action: finish).buttonStyle(.field).disabled(!model.isReady)
         }
         .fieldScreen()
         .preferredColorScheme(.dark)
+    }
+
+    private var court: some View {
+        MiniCourt(done: Set(model.points.map(\.name)), target: model.target, visible: model.visible) { model.target = $0 }
+            .frame(maxWidth: .infinity)
     }
 
     private func finish() {
@@ -44,8 +57,12 @@ struct CalibrationView: View {
         HStack(spacing: Space.m) {
             Button("Huỷ") { dismiss() }.buttonStyle(.text(Palette.ink))
             VStack(spacing: 0) {
-                Text("Chạm vào").font(.footnote).foregroundStyle(Palette.faint)
-                Text(CourtNames.title(model.target)).font(.headline).foregroundStyle(Palette.ball).lineLimit(2).minimumScaleFactor(0.7)
+                if !typeSize.isAccessibilitySize { Text("Chạm vào").font(.footnote).foregroundStyle(Palette.faint) }
+                Text(CourtNames.title(model.target))
+                    .font(.headline)
+                    .foregroundStyle(Palette.ball)
+                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -64,7 +81,7 @@ struct CalibrationView: View {
 
     @ViewBuilder private var pointTools: some View {
         if model.point(model.target) == nil {
-            Button("Không thấy điểm này, bỏ qua") { model.skip() }.buttonStyle(.text)
+            Button("Không thấy? Bỏ qua điểm này") { model.skip() }.buttonStyle(.text)
         } else {
             HStack(spacing: Space.s) {
                 nudge("arrow.left", "Sang trái", -1, 0)
@@ -99,8 +116,9 @@ struct CalibrationView: View {
             } else {
                 Text("\(model.points.count)/\(TennisConfig.calibrationMinPoints) điểm").font(.headline.monospacedDigit()).contentTransition(.numericText())
             }
-            Text(model.advice).font(.footnote).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.8)
+            Text(model.advice).font(.footnote).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 }
