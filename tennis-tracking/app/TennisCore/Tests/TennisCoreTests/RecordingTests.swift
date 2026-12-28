@@ -183,7 +183,8 @@ final class RecordingTests: XCTestCase {
         try Data(repeating: 1, count: 200).write(to: store.url(SessionStore.File.chunk(0), session: broken.sessionID))
 
         let queue = TransferQueue(store: store, sender: FakeSender())
-        let rescued = try await queue.refresh(active: active.sessionID)
+        await queue.setRecording(active.sessionID)
+        let rescued = try await queue.refresh()
         XCTAssertEqual(rescued, [crashed.sessionID])
         let items = await queue.items()
         XCTAssertEqual(items.map(\.id), [broken.sessionID, crashed.sessionID])
@@ -199,13 +200,13 @@ final class RecordingTests: XCTestCase {
         try record(running, seconds: 3, close: false)
         let queue = TransferQueue(store: store, sender: FakeSender())
         await queue.setRecording(running.sessionID)
-        let rescued = try await queue.refresh(active: nil)
+        let rescued = try await queue.refresh()
         XCTAssertEqual(rescued, [])
         XCTAssertTrue(FileManager.default.fileExists(atPath: store.directory(running.sessionID).path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.url(SessionStore.File.manifest, session: running.sessionID).path))
 
         await queue.setRecording(nil)
-        let later = try await queue.refresh(active: nil)
+        let later = try await queue.refresh()
         XCTAssertEqual(later, [running.sessionID])
     }
 
@@ -304,6 +305,43 @@ final class RecordingTests: XCTestCase {
         XCTAssertNil(state.warning(sessionID: SessionInfo.newID(), silence: 0))
         state.wantsRecording = false
         XCTAssertNil(state.warning(sessionID: info.sessionID, silence: 100))
+    }
+
+    func testIssuesOfARunningRecordingWorstFirst() {
+        func issues(_ progress: RecordingProgress, isStalled: Bool = false, camera: PhoneState.Warning? = nil, isBatteryLow: Bool = false,
+                    isOnOtherWrist: Bool = false) -> [RecordingIssue] {
+            RecordingIssue.all(progress: progress, isStalled: isStalled, camera: camera, isBatteryLow: isBatteryLow, isOnOtherWrist: isOnOtherWrist)
+        }
+        XCTAssertEqual(issues(RecordingProgress()), [], "no rate to judge before the first batch")
+        var progress = RecordingProgress()
+        progress.sampleCount = 1000
+        progress.rateHz = 95
+        XCTAssertEqual(issues(progress), [])
+        progress.rateHz = 80
+        progress.gapCount = 1
+        XCTAssertEqual(issues(progress, isOnOtherWrist: true), [.slowSamples, .gaps, .otherWrist])
+        XCTAssertFalse(issues(progress, isOnOtherWrist: true).contains(where: \.isAlarm))
+        progress.rateHz = 0
+        let all = issues(progress, isStalled: true, camera: .silent, isBatteryLow: true)
+        XCTAssertEqual(all, [.noSamples, .camera(.silent), .batteryLow, .gaps])
+        XCTAssertEqual(all.filter(\.isAlarm).count, 3)
+    }
+
+    func testATransferIsStuckOnlyWhenNothingMoves() {
+        func item(_ id: String, _ state: TransferQueue.State, sent: Int) -> TransferQueue.Item {
+            TransferQueue.Item(session: SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right), state: state,
+                               sentFiles: sent, totalFiles: 3, sampleCount: 9000, duration: 90, gapCount: 0)
+        }
+        var stall = TransferStall()
+        XCTAssertFalse(stall.check([item("a", .sending, sent: 0), item("b", .sending, sent: 0)], now: 1000))
+        XCTAssertFalse(stall.check([item("a", .sending, sent: 1), item("b", .sending, sent: 0)], now: 1119))
+        XCTAssertFalse(stall.check([item("a", .sending, sent: 1), item("b", .sending, sent: 0)], now: 1230), "b waits behind a")
+        XCTAssertTrue(stall.check([item("a", .sending, sent: 1), item("b", .sending, sent: 0)], now: 1239))
+        stall.restart(now: 1240)
+        XCTAssertFalse(stall.check([item("a", .sending, sent: 1), item("b", .sending, sent: 0)], now: 1300))
+        XCTAssertFalse(stall.check([item("a", .waitingForAck, sent: 3), item("b", .acknowledged, sent: 3)], now: 1310))
+        XCTAssertTrue(stall.check([item("a", .waitingForAck, sent: 3), item("b", .acknowledged, sent: 3)], now: 1430))
+        XCTAssertFalse(stall.check([item("a", .acknowledged, sent: 3), item("c", .damaged, sent: 0)], now: 9000), "nothing left to send")
     }
 
     func testBlockPressIsSentUntilThePhoneShowsIt() {

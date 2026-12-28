@@ -16,7 +16,7 @@
      · mục `## Sổ` là NGUỒN, và chỉ-thêm-vào-cuối (append-only). Không lệnh nào
        trong file này xoá hay sửa lại một dòng đã có ở đó.
      · khối giữa hai dấu `<!-- learn:summary -->` là SẢN PHẨM, sinh lại toàn bộ
-       mỗi lần `--write`. Nó là hàm thuần của (Sổ + HTML), nên chạy hai lần cho
+       mỗi lần `--write`. Nó là hàm thuần của (Sổ + trang), nên chạy hai lần cho
        ra đúng một kết quả — không có dấu thời gian, không churn.
 
    Trạng thái hiện tại của một bài = dòng `mức N` MỚI NHẤT của bài đó. Nghĩa là

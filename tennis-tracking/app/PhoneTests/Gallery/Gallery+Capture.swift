@@ -1,0 +1,183 @@
+import SwiftUI
+import TennisCore
+@testable import TennisTracking
+
+/// The simulator has no camera, so a frame of the synthetic film stands in for the live picture.
+extension Gallery {
+    static let capture: [GalleryPage] = setup + recording + after + marking
+
+    // MARK: Before Start
+
+    private static let setup: [GalleryPage] = [
+        GalleryPage("capture-setup-wide", isWide: true) { try await camera($0, .setup(fresh)) },
+        GalleryPage("capture-setup-tall") { data in
+            var state = fresh
+            state.isLandscape = false
+            return try await camera(data, .setup(state))
+        },
+        // The phone lies on its side while the screen is locked upright.
+        GalleryPage("capture-setup-locked") { try await camera($0, .setup(prepared), marked: true) },
+        GalleryPage("capture-setup-ready", isWide: true) { try await camera($0, .setup(prepared), marked: true) },
+        GalleryPage("capture-setup-hot", isWide: true) { data in
+            var state = prepared
+            state.safety = .pause(.heat)
+            state.framing = FramingCheck(heights: [0.09], feetCut: false, lens: .ultraWide)
+            state.lines = LinesFit(points: 9, error: 0.42)
+            return try await camera(data, .setup(state))
+        },
+        step("place", .place), step("lines", .lines), step("watch", .watch), step("people", .people),
+        GalleryPage("capture-step-place-tall") { try await camera($0, .setup(troubled), step: .place) },
+        GalleryPage("capture-step-watch-tall") { try await camera($0, .setup(troubled), step: .watch) },
+        GalleryPage("capture-step-people-tall") { try await camera($0, .setup(prepared), step: .people) },
+    ]
+
+    private static func step(_ name: String, _ step: SetupStep) -> GalleryPage {
+        GalleryPage("capture-step-\(name)", isWide: true) { try await camera($0, .setup(fresh), step: step) }
+    }
+
+    private static let fresh = SetupState(watch: WatchLine("Đã kết nối với Watch", .good), recentDrills: ["Thuận tay chéo sân", "Giao bóng"])
+
+    private static var prepared: SetupState {
+        var state = fresh
+        state.framing = FramingCheck(heights: [0.18], feetCut: false, lens: .ultraWide)
+        state.lines = LinesFit(points: 11, error: 0.04)
+        state.isFocusLocked = true
+        state.hasConsent = true
+        state.drill = "Thuận tay chéo sân"
+        state.trials = [SetupState.TrialChoice(id: "a", name: "Đánh sâu")]
+        state.trialID = "a"
+        return state
+    }
+
+    private static var troubled: SetupState {
+        var state = fresh
+        state.corner = .left
+        state.lens = .wide
+        state.framing = FramingCheck(heights: [0.12], feetCut: false, lens: .wide)
+        state.watch = WatchLine(availability: .unreachable, status: nil)
+        state.watchAdvice = [WatchLauncher.refusedText]
+        return state
+    }
+
+    // MARK: Filming
+
+    private static let recording: [GalleryPage] = [
+        GalleryPage("capture-recording-wide", isWide: true) { try await camera($0, .filming(filming()), marked: true) },
+        GalleryPage("capture-recording-tall") { try await camera($0, .filming(filming()), marked: true) },
+        GalleryPage("capture-recording-claps", isWide: true) { data in
+            var state = filming(seconds: 20)
+            state.watchSince = Date()
+            return try await camera(data, .filming(state))
+        },
+        GalleryPage("capture-recording-calling", isWide: true) { try await camera($0, .filming(silent(isMissing: false))) },
+        GalleryPage("capture-no-watch-wide", isWide: true) { try await camera($0, .filming(silent(isMissing: true))) },
+        GalleryPage("capture-no-watch-tall") { try await camera($0, .filming(silent(isMissing: true))) },
+        GalleryPage("capture-watch-lost", isWide: true) { data in
+            var state = filming()
+            state.watch = .lost
+            return try await camera(data, .filming(state))
+        },
+        GalleryPage("capture-hot", isWide: true) { data in
+            var state = filming()
+            state.pause = .heat
+            return try await camera(data, .filming(state))
+        },
+        GalleryPage("capture-trial", isWide: true) { try await camera($0, .filming(trial(isRunning: false))) },
+        GalleryPage("capture-trial-tall") { try await camera($0, .filming(trial(isRunning: true))) },
+        GalleryPage("capture-dimmed", isWide: true) { try await camera($0, .filming(filming()), isDimmed: true) },
+        GalleryPage("capture-dimmed-alarm", isWide: true) { try await camera($0, .filming(silent(isMissing: true)), isDimmed: true) },
+    ]
+
+    private static func filming(seconds: Double = 754) -> RecordingState {
+        var state = RecordingState(startedAt: Date().addingTimeInterval(-seconds), watch: .recording)
+        state.battery = 0.74
+        state.minutesLeft = 190
+        return state
+    }
+
+    private static func silent(isMissing: Bool) -> RecordingState {
+        var state = filming(seconds: isMissing ? 40 : 4)
+        state.watch = .notRecording(isMissing ? "Chưa liên lạc được với Watch. Hãy mở app Tennis Tracking trên Watch." : "Đang gọi Watch…")
+        state.watchHasRecorded = false
+        state.isWatchMissing = isMissing
+        state.isCallingWatch = !isMissing
+        return state
+    }
+
+    private static func trial(isRunning: Bool) -> RecordingState {
+        var state = filming()
+        state.block = BlockCue(id: "a-3", number: 3, total: 16, title: "Cách mới", way: "Đánh cao qua lưới, nhắm sâu giữa sân", strokes: 10, isRunning: isRunning)
+        return state
+    }
+
+    // MARK: After Stop, or without a camera
+
+    private static let after: [GalleryPage] = [
+        GalleryPage("capture-finished") { _ in finished(FinishedState(seconds: 2880, analysis: .waitingForWatch(received: 3, total: 12))) },
+        GalleryPage("capture-finished-wide", isWide: true) { _ in finished(FinishedState(seconds: 2880, analysis: .running(.detect, 0.4))) },
+        GalleryPage("capture-finished-watch-on") { _ in
+            finished(FinishedState(seconds: 1260, note: "Camera gặp lỗi nên đã dừng quay. Phần đã quay vẫn còn.", isWatchRecording: true,
+                                   analysis: .waitingForWatch(received: 0, total: nil)))
+        },
+        GalleryPage("capture-no-film") { _ in
+            finished(FinishedState(hasFilmed: false, note: "Lần quay này không có hình nào. Số đo của Watch vẫn còn nếu Watch đã ghi."))
+        },
+        GalleryPage("capture-denied") { _ in problem(.noCameraAccess) },
+        GalleryPage("capture-denied-wide", isWide: true) { _ in problem(.noMicrophoneAccess) },
+        GalleryPage("capture-failed") { _ in problem(.failed("Không mở được camera sau của máy.")) },
+    ]
+
+    private static func finished(_ state: FinishedState) -> FinishedView { FinishedView(state: state, onOpen: {}, onStopWatch: {}, onNext: {}) }
+    private static func problem(_ problem: CameraProblemView.Problem) -> CameraProblemView { CameraProblemView(problem: problem, onRetry: {}, onClose: {}) }
+
+    // MARK: Marking the lines
+
+    private static let marking: [GalleryPage] = [
+        GalleryPage("capture-lines-first", isWide: true) { try await lines($0, count: 0) },
+        GalleryPage("capture-lines-half", isWide: true) { try await lines($0, count: 5) },
+        GalleryPage("capture-lines-half-tall") { try await lines($0, count: 5) },
+        GalleryPage("capture-lines-done", isWide: true) { try await lines($0, count: 12) },
+        GalleryPage("capture-lines-done-tall") { try await lines($0, count: 12) },
+        GalleryPage("capture-lines-off", isWide: true) { try await lines($0, count: 12, slip: 45) },
+        GalleryPage("capture-lines-video", seconds: 4) { data in
+            let model = await data.review(data.filmed)
+            return CalibrateVideoView(model: model, url: try found(model.videoURL))
+        },
+    ]
+
+    /// `slip`: pixels by which two of the taps miss.
+    private static func lines(_ data: GalleryData, count: Int, slip: Double = 0) async throws -> CalibrationView {
+        let (still, record) = try await film(data)
+        let model = CalibrationModel(width: Double(still.image.width), height: Double(still.image.height))
+        let view = try found(Homography(m: record.homography))
+        for (index, name) in CalibrationModel.order.prefix(count).enumerated() {
+            let place = view.toImage(try found(Court.position(named: name)))
+            model.target = name
+            model.place(x: place.x + (index == 2 ? slip : 1), y: place.y + (index == 7 ? slip : 1))
+        }
+        return CalibrationView(image: still.image, validFrom: 0, model: model) { _ in }
+    }
+
+    // MARK: The picture
+
+    private static func camera(_ data: GalleryData, _ stage: CameraScreen<Image>.Stage, marked: Bool = false, isDimmed: Bool = false,
+                               step: SetupStep? = nil) async throws -> CameraScreen<Image> {
+        let (still, record) = try await film(data)
+        return CameraScreen(stage: stage, calibration: marked ? record : nil, isDimmed: isDimmed, step: step, act: { _ in }) {
+            Image(decorative: still.image, scale: 1).resizable()
+        }
+    }
+
+    private static func film(_ data: GalleryData) async throws -> (still: VideoStill, record: CalibrationRecord) {
+        let model = await data.review(data.filmed)
+        let still = try await VideoStill.load(try found(model.videoURL), at: model.videoStart + 2, frames: model.bundle?.frames ?? [])
+        return (still, try found(model.bundle?.calibrations.first))
+    }
+
+    private struct Missing: Error {}
+
+    private static func found<Value>(_ value: Value?) throws -> Value {
+        guard let value else { throw Missing() }
+        return value
+    }
+}

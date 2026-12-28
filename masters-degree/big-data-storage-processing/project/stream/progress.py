@@ -5,7 +5,7 @@ import time
 
 from sink import connect, insert
 
-COLS = ["query", "day", "ts", "batch_id", "input_rows", "rows_per_s", "trigger_ms", "state_rows", "late_dropped", "dup_dropped", "max_lag"]
+COLS = ["query", "day", "ts", "batch_id", "input_rows", "rows_per_s", "trigger_ms", "state_rows", "late_dropped", "dup_dropped", "max_lag", "output_rows"]
 
 
 def lag(p):
@@ -15,11 +15,17 @@ def lag(p):
     return max(v) if v else None
 
 
+def written(p):
+    """Số dòng đã ghi ra, None nếu đích không báo (foreachBatch). Với truy vấn dlq đây là số tin hỏng."""
+    n = p["sink"]["numOutputRows"]
+    return n if n is not None and n >= 0 else None
+
+
 def row(name, p):
     ops, now = p["stateOperators"], dt.datetime.now(dt.timezone.utc)
     return (name, now.date(), now, p["batchId"], p["numInputRows"], float(p["processedRowsPerSecond"] or 0), p["durationMs"].get("triggerExecution"),
             sum(o["numRowsTotal"] for o in ops), sum(o["numRowsDroppedByWatermark"] for o in ops),
-            sum((o["customMetrics"] or {}).get("numDroppedDuplicateRows", 0) for o in ops), lag(p))
+            sum((o["customMetrics"] or {}).get("numDroppedDuplicateRows", 0) for o in ops), lag(p), written(p))
 
 
 def watch(queries, seconds=None):

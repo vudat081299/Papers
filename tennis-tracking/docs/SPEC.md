@@ -10,6 +10,7 @@ tennis-tracking/
   app/project.yml              XcodeGen: app iOS "TennisTracking", app watchOS "TennisTrackingWatch"
   app/TennisCore/              Swift package thuần Foundation; chạy và test được trên Linux
   app/Watch/  app/Phone/       SwiftUI của từng app
+  app/Shared/                  phần chung, biên dịch thẳng vào cả hai app
   app/PhoneTests/              test của app iPhone: Cmd-U trong Xcode, Linux/run.sh trên Linux
   app/PhoneUITests/            mở từng màn hình trên máy giả lập
   analysis/tennis_tracking/    package Python: đọc phiên, phân tích, EDA, dạy model, xuất Core ML
@@ -111,6 +112,8 @@ Video bị ngắt:
 Gửi file:
 
 - iPhone nhận trùng thì bỏ qua theo `(session_id, index, crc32)`. Chỉ ack khi đủ mọi chunk trong manifest và CRC đều đúng.
+- Mở app: buổi đã đủ mà chưa từng ack thì ack lại.
+- Buổi người chơi đã xoá trên iPhone: bỏ file đến sau, vẫn ack bằng `count` và `crc32` của manifest để Watch thôi gửi và cho xoá.
 - File không cất được hoặc hỏng: iPhone gửi `resend` khi còn trên 200 MB trống, tối đa 5 lần một phiên trong một lần mở app.
 - Watch chỉ cho xoá phiên sau khi nhận ack khớp `sample_count` và CRC của manifest. Nhận `resend` hoặc bấm "Gửi lại" thì gửi lại những phần chưa ack.
 - `crc32` của chunk tính trên phần mẫu (như trong header); của manifest tính trên nguyên file, `index` của manifest là số chunk. `session` là `session.json`, để iPhone biết phiên do Watch tự bắt đầu. `log` không cần ack.
@@ -184,7 +187,7 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 - Khối lượng tuần: nhắc khi số cú 7 ngày qua, bớt đi một buổi trung bình, vượt 1.5 × trung bình các tuần trọn trước đó.
 - BQ6: chỉ so các buổi cùng một bài tập (tên bài cắt khoảng trắng); buổi không ghi bài thì không so. So tỷ lệ vào sân của cú thuận tay và tốc độ vung trung vị của cú thuận tay (app iPhone thêm trái tay). Mỗi buổi, kể cả buổi đang xét, cần ≥ 30 cú cho con số ấy; dưới 10 buổi trước: `not_enough`. Khác thường khi lệch khỏi trung vị các buổi trước quá `max(3 × 1.4826 × MAD, 2 × noise)`. `noise` của một tỷ lệ: `√(p(1−p)·(1/n + 1/N))`, `p` là trung vị cũ kẹp trong [0.01, 0.99], `n` cú buổi này, `N` tổng số cú các buổi trước. `noise` của tốc độ vung: `1.2533 × (q3 − q1)/1.349 × √(1/n + 1/N)` với q1, q3 của buổi này. Mô phỏng 10 buổi trước: phong độ không đổi thì báo nhầm 2–4% số buổi; phong độ từng ngày dao động 5–10 điểm % thì 4–5%.
 - BQ8: chỉ khi BQ4 ra `more_misses`: `saved` = tổng của `p(running = 1) − p(running = 0)` trên các cú đang chạy.
-- BQ2, BQ3: dưới 30 cú cùng loại thì ghi “chưa rõ”. Watch không đeo ở tay cầm vợt thì không hiện tốc độ vung và không so buổi bằng tốc độ vung; BQ4 vẫn dùng nó làm yếu tố điều chỉnh.
+- BQ2: dưới 30 cú có vị trí thì vẽ từng cú trên sân, không vẽ mật độ. BQ3: dưới 30 cú cùng loại thì ghi “chưa rõ”. Watch không đeo ở tay cầm vợt thì không hiện tốc độ vung và không so buổi bằng tốc độ vung; BQ4 vẫn dùng nó làm yếu tố điều chỉnh.
 - Phiên có `sync` là `unverified` vẫn được tính vị trí, nhưng câu trả lời dùng tới nó phải ghi ngay trong câu: bao nhiêu buổi chưa kiểm được giờ. `failed`: không có vị trí, không có giờ video.
 - Không thấy khác biệt không có nghĩa là không có: viết “chưa thấy”, không viết “bình thường” hay “không ảnh hưởng”.
 - Mọi con số hiện ra đều kèm số cú. Không đủ thì ghi "chưa rõ", không hiện số ước lượng.

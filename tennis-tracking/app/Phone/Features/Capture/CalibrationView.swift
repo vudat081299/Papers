@@ -1,0 +1,106 @@
+import SwiftUI
+import TennisCore
+
+/// Tap the crossings of the court lines on a still picture (feature P5).
+@MainActor
+struct CalibrationView: View {
+    let image: CGImage
+    let validFrom: Double
+    let onDone: (CalibrationRecord) -> Void
+    @State private var model: CalibrationModel
+    @Environment(\.dismiss) private var dismiss
+
+    /// `model`: points tapped before; `nil` starts from nothing.
+    init(image: CGImage, validFrom: Double, model: CalibrationModel? = nil, onDone: @escaping (CalibrationRecord) -> Void) {
+        self.image = image
+        self.validFrom = validFrom
+        self.onDone = onDone
+        _model = State(initialValue: model ?? CalibrationModel(width: Double(image.width), height: Double(image.height)))
+    }
+
+    var body: some View {
+        FieldLayout {
+            header
+            TapPicture(image: image, model: model)
+            pointTools
+        } panel: {
+            MiniCourt(done: Set(model.points.map(\.name)), target: model.target, visible: model.visible) { model.target = $0 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            result
+            Button("Tiếp tục", action: finish).buttonStyle(.field).disabled(!model.isReady)
+        }
+        .fieldScreen()
+        .preferredColorScheme(.dark)
+    }
+
+    private func finish() {
+        guard let record = model.record(validFrom: validFrom) else { return }
+        onDone(record)
+        dismiss()
+    }
+
+    /// What to tap now is the title of the screen.
+    private var header: some View {
+        HStack(spacing: Space.m) {
+            Button("Huỷ") { dismiss() }.buttonStyle(.text(Palette.ink))
+            VStack(spacing: 0) {
+                Text("Chạm vào").font(.footnote).foregroundStyle(Palette.faint)
+                Text(CourtNames.title(model.target)).font(.headline).foregroundStyle(Palette.ball).lineLimit(2).minimumScaleFactor(0.7)
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+            Menu {
+                Button("Xoá mọi điểm", systemImage: "trash", role: .destructive) { model.removeAll() }
+            } label: {
+                Image(systemName: "ellipsis.circle").font(.title3).frame(width: Touch.small, height: Touch.small).contentShape(Rectangle())
+            }
+            .tint(Palette.ink)
+            .accessibilityLabel("Thêm")
+        }
+    }
+
+    // MARK: Under the picture
+
+    @ViewBuilder private var pointTools: some View {
+        if model.point(model.target) == nil {
+            Button("Không thấy điểm này, bỏ qua") { model.skip() }.buttonStyle(.text)
+        } else {
+            HStack(spacing: Space.s) {
+                nudge("arrow.left", "Sang trái", -1, 0)
+                nudge("arrow.up", "Lên", 0, -1)
+                nudge("arrow.down", "Xuống", 0, 1)
+                nudge("arrow.right", "Sang phải", 1, 0)
+                Button("Xoá điểm") { model.removeTarget() }.buttonStyle(.text(Palette.danger)).padding(.leading, Space.s)
+            }
+        }
+    }
+
+    private func nudge(_ symbol: String, _ title: String, _ dx: Double, _ dy: Double) -> some View {
+        Button { model.nudge(dx: dx, dy: dy) } label: {
+            Image(systemName: symbol)
+                .font(.headline)
+                .frame(width: Touch.small, height: Touch.small)
+                .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .buttonRepeatBehavior(.enabled)
+        .accessibilityLabel(title)
+        .accessibilityHint("Nhích một điểm ảnh")
+    }
+
+    // MARK: How well the points fit
+
+    private var result: some View {
+        VStack(spacing: Space.xs) {
+            if let fit = model.fit {
+                StatusPill(severity: Severity(fit.readiness), text: fit.text)
+            } else {
+                Text("\(model.points.count)/\(TennisConfig.calibrationMinPoints) điểm").font(.headline.monospacedDigit()).contentTransition(.numericText())
+            }
+            Text(model.advice).font(.footnote).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.8)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}

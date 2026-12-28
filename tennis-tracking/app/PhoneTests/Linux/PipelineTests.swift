@@ -69,9 +69,9 @@ final class PipelineTests: XCTestCase {
         let items = StrokeItem.build(bundle, rows: bundle.rows)
         XCTAssertEqual(items.count, ids.count)
         XCTAssertEqual(items[0].place!.distance(to: Self.wearer(items[0].tVideo! - start)), 0, accuracy: 0.3)
-        let map = HeatMap(items)
-        XCTAssertEqual(map.counts.values.reduce(0, +) + map.withoutPlace, items.count)
-        XCTAssertEqual(map.withoutPlace, items.filter { $0.depth == nil }.count)
+        let map = CourtMap(items)
+        XCTAssertEqual(map.strokes.count + map.withoutPlace.count, items.count)
+        XCTAssertEqual(map.withoutPlace.count, items.filter { $0.depth == nil }.count)
 
         // Labels and results sit beside the model's file.
         _ = try await repository.saveLabel(StrokeLabel(eventID: ids[0], tWatch: 5010, kind: .none, deleted: true, author: "player"), session: id)
@@ -84,7 +84,7 @@ final class PipelineTests: XCTestCase {
         XCTAssertGreaterThan(edited.first { $0.id == "mine" }?.peakDPS ?? 0, 800)
         XCTAssertEqual(StrokeFilter(kinds: [.backhand]).apply(edited).map(\.id), ["mine"])
         XCTAssertEqual(StrokeFilter(results: [.recorded(.in)]).apply(edited).map(\.id), [ids[1]])
-        let work = await repository.work(id)
+        let work = try await repository.work(id)
         XCTAssertNotNil(work.manualPeaks["mine"])
     }
 
@@ -109,7 +109,7 @@ final class PipelineTests: XCTestCase {
 
         // The same files once more change nothing.
         try await fixture.send()
-        let after = await repository.work(id)
+        let after = try await repository.work(id)
         XCTAssertEqual(after, second.work)
     }
 
@@ -121,7 +121,7 @@ final class PipelineTests: XCTestCase {
         try await fixture.send()
         // What a run that began before the second manifest writes at its end.
         try await repository.saveStrokes(StrokeFile(modelVersion: "m", strokes: []), from: before)
-        let work = await repository.work(id)
+        let work = try await repository.work(id)
         XCTAssertTrue(work.namesStale)
     }
 
@@ -136,7 +136,7 @@ final class PipelineTests: XCTestCase {
         try await fixture.send()
         await center.refresh(id)
         for _ in 0..<600 {
-            let work = await repository.work(id)
+            let work = try await repository.work(id)
             if center.current == nil, work.positionsDone, !work.namesStale { break }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
@@ -146,6 +146,45 @@ final class PipelineTests: XCTestCase {
         XCTAssertNil(center.current)
     }
 
+    @MainActor
+    func testTheAnalysisGoesOnAfterAnEditThatFailed() async throws {
+        let fixture = try await prepared()
+        let center = AnalysisCenter(repository: fixture.repository)
+        await center.refresh(fixture.id)
+        XCTAssertEqual(center.current, fixture.id)
+        do {
+            try await center.whilePaused(fixture.id) {
+                XCTAssertNil(center.current)
+                // Files that arrive meanwhile must not start it either.
+                await center.refresh(fixture.id)
+                center.start(fixture.id)
+                XCTAssertNil(center.current)
+                throw CocoaError(.fileWriteOutOfSpace)
+            }
+            XCTFail("the error must reach the screen")
+        } catch { XCTAssertEqual((error as? CocoaError)?.code, .fileWriteOutOfSpace) }
+        for _ in 0..<600 where center.states[fixture.id] != .done { try await Task.sleep(nanoseconds: 100_000_000) }
+        XCTAssertEqual(center.states[fixture.id], .done)
+    }
+
+    /// The app was closed between the two steps: the strokes on disk have the video times of the old match.
+    func testStrokesFollowANewMatchAlsoAfterARestart() async throws {
+        let fixture = try await prepared()
+        let (repository, id) = (fixture.repository, fixture.id)
+        let pipeline = AnalysisPipeline(repository: repository)
+        _ = try await pipeline.run(id) { _, _ in }
+        let times = try await repository.bundle(id).strokes?.strokes.map(\.tVideo)
+        try FileManager.default.removeItem(at: repository.folder(id).appendingPathComponent(SessionStore.File.sync))
+        for index in FakeMedia.sounds.claps.indices { FakeMedia.sounds.claps[index] = FakeMedia.sounds.claps[index].map { $0 + 1 } }
+        let run = Task {
+            try await pipeline.run(id) { step, _ in if step == .detect { withUnsafeCurrentTask { $0?.cancel() } } }
+        }
+        _ = try? await run.value
+        _ = try await pipeline.run(id) { _, _ in }
+        let moved = try await repository.bundle(id).strokes?.strokes.map(\.tVideo)
+        XCTAssertEqual(try XCTUnwrap(moved?.first ?? nil), try XCTUnwrap(times?.first ?? nil) + 1, accuracy: 0.02)
+    }
+
     func testFailedSyncKeepsStrokesWithoutVideo() async throws {
         let fixture = try SessionFixture(claps: false)
         try await fixture.send()
@@ -153,9 +192,9 @@ final class PipelineTests: XCTestCase {
         FakeMedia.sounds = .init()
         let pipeline = AnalysisPipeline(repository: fixture.repository)
         var state = try await pipeline.run(fixture.id) { _, _ in }
-        XCTAssertEqual(state, .blocked(AnalysisPipeline.message(for: .noVideoSound)))
+        XCTAssertEqual(state, .blocked(NextStep.message(for: .noVideoSound)))
         state = try await pipeline.state(fixture.id)
-        XCTAssertEqual(state, .blocked(AnalysisPipeline.message(for: .noVideoSound)))
+        XCTAssertEqual(state, .blocked(NextStep.message(for: .noVideoSound)))
         let blocked = try await fixture.repository.bundle(fixture.id)
         let strokes = try XCTUnwrap(blocked.strokes?.strokes)
         XCTAssertFalse(strokes.isEmpty)
@@ -172,6 +211,40 @@ final class PipelineTests: XCTestCase {
         XCTAssertEqual(saved.sync?.status, .unverified)
         XCTAssertEqual(saved.strokes?.strokes.map(\.eventID), strokes.map(\.eventID))
         XCTAssertTrue(saved.strokes?.strokes.allSatisfy { $0.tVideo != nil } == true)
+    }
+
+    @MainActor
+    func testThePlayerAnswersEveryQuestionInOneGo() async throws {
+        let fixture = try await prepared(answered: false)
+        let start = SessionFixture.videoStart
+        let model = ReviewModel(app: AppModel(repository: fixture.repository, support: SessionFixture.temporary()), sessionID: fixture.id)
+        await model.load()
+        FakeMedia.people = { [self.box(Self.wearer($0 - start))] }
+        let pick = WearerPick(review: model, url: fixture.repository.videoURL(fixture.id), places: [start + 5, start + 50])
+        await pick.load()
+        let foot = WearerPick.foot(pick.people[0])
+        // The sky is no place to stand.
+        pick.tap(CGPoint(x: 5, y: 5), slack: 0)
+        await pick.confirm()
+        XCTAssertTrue(pick.isOffGround)
+        // Beside the box, but close enough.
+        pick.tap(CGPoint(x: pick.people[0].minX - 4, y: pick.people[0].midY), slack: 10)
+        XCTAssertEqual(pick.chosen, foot)
+        await pick.confirm()
+        XCTAssertEqual(pick.index, 1)
+        XCTAssertFalse(pick.isDone)
+        // Seen again two seconds later, so away until then.
+        pick.move(2)
+        await pick.load()
+        XCTAssertNil(pick.chosen, "a new picture needs a new answer")
+        pick.choose(WearerPick.foot(pick.people[0]))
+        await pick.confirm()
+        XCTAssertTrue(pick.isDone)
+        let answers = try await fixture.repository.work(fixture.id).wearer
+        XCTAssertEqual(answers.map(\.tVideo), [start + 5, start + 50, start + 52])
+        XCTAssertNil(answers[1].position)
+        XCTAssertLessThan(try XCTUnwrap(answers[0].position).distance(to: Self.wearer(5)), 0.1)
+        model.app.analysis.stop(fixture.id)
     }
 
     /// A session matched by claps, answered once, with the wearer in the picture all the time unless `people` says otherwise.
@@ -206,8 +279,34 @@ final class PipelineTests: XCTestCase {
             _ = try await AnalysisPipeline(repository: fixture.repository).run(fixture.id) { _, _ in }
             XCTFail("a video without readable frames must not count as done")
         } catch { XCTAssertTrue(error is PlayerLocator.Unreadable) }
-        let work = await fixture.repository.work(fixture.id)
+        let work = try await fixture.repository.work(fixture.id)
         XCTAssertFalse(work.positionsDone)
+        try await assertTheNextTryWorks(fixture)
+    }
+
+    func testAVideoThatBreaksOffHalfwayKeepsItsPlaceAndCanBeTriedAgain() async throws {
+        let fixture = try await prepared()
+        FakeMedia.isBroken = { $0 > 80 }
+        do {
+            _ = try await AnalysisPipeline(repository: fixture.repository).run(fixture.id) { _, _ in }
+            XCTFail("the second half was never seen")
+        } catch { XCTAssertTrue(error is PlayerLocator.Unreadable) }
+        let work = try await fixture.repository.work(fixture.id)
+        XCTAssertFalse(work.positionsDone)
+        XCTAssertEqual(try XCTUnwrap(work.locatedUntil), SessionFixture.videoStart + 80, accuracy: 1)
+        try await assertTheNextTryWorks(fixture)
+    }
+
+    /// The decoder was in trouble, not the file.
+    private func assertTheNextTryWorks(_ fixture: SessionFixture) async throws {
+        FakeMedia.isBroken = { _ in false }
+        let state = try await AnalysisPipeline(repository: fixture.repository).run(fixture.id) { _, _ in }
+        XCTAssertEqual(state, .done)
+        let bundle = try await fixture.repository.bundle(fixture.id)
+        XCTAssertEqual(bundle.work.unreadableFrames, 0)
+        for time in [1.0, 60, 100, 158] {
+            XCTAssertTrue(bundle.positions.contains { $0.seen && abs($0.tVideo - SessionFixture.videoStart - time) < 2 }, "nothing near \(time) s")
+        }
     }
 
     func testARightGuessCountsWithoutAnotherRun() async throws {

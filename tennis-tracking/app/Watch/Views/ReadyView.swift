@@ -5,137 +5,64 @@ struct ReadyView: View {
     @Environment(WatchModel.self) private var model
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Button {
-                    Task { await model.start() }
-                } label: {
-                    if model.phase == .starting {
-                        ProgressView().frame(maxWidth: .infinity)
-                    } else {
-                        Label("Start", systemImage: "record.circle").frame(maxWidth: .infinity)
-                    }
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
-                .controlSize(.large)
-                .disabled(model.phase != .ready)
-
-                if let problem = model.problem {
-                    Banner(text: problem.message, symbol: "exclamationmark.triangle.fill", tint: .orange) { model.dismissProblem() }
-                }
-                if let notice = model.notice {
-                    Banner(text: notice, symbol: "info.circle.fill", tint: .blue) { model.dismissNotice() }
-                }
-
-                if model.isOnWrongWrist { WristWarning() }
-
-                NavigationLink {
-                    ProfileView()
-                } label: {
-                    VStack(alignment: .leading) {
-                        Text(model.profile.playerID).lineLimit(1)
-                        Text("Cầm vợt tay \(handName(model.profile.racketHand))").font(.footnote).foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .buttonBorderShape(.roundedRectangle)
-
-                StatusLine(title: "Pin", value: battery, symbol: "battery.75percent",
-                           isWarning: (model.device.battery ?? 1) <= RecorderLimits.lowBattery && !model.device.isCharging)
-                StatusLine(title: "Bộ nhớ trống", value: storage, symbol: "internaldrive",
-                           isWarning: (model.device.freeBytes ?? .max) < RecorderLimits.minFreeBytesToStart)
-                StatusLine(title: "iPhone", value: model.isPhoneReachable ? "Đã kết nối" : "Chưa kết nối, vẫn ghi được",
-                           symbol: "iphone", isWarning: false)
+        VStack(spacing: Space.xs) {
+            Button {
+                Task { await model.start() }
+            } label: {
+                if model.phase == .starting { ProgressView() } else { Text("Start") }
             }
+            .buttonStyle(BigButtonStyle())
+            .disabled(model.phase != .ready)
+            .accessibilityLabel(model.phase == .starting ? "Đang bắt đầu" : "Start")
+            NavigationLink {
+                DetailsView()
+            } label: {
+                ReadyLine(caution: model.readyCautions.first, device: model.device, isPhoneReachable: model.isPhoneReachable)
+                    .frame(maxWidth: .infinity, minHeight: Touch.small)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Xem chi tiết")
         }
-        .navigationTitle("Tennis")
-        .task { await model.askPermission() }
-    }
-
-    private var battery: String {
-        guard let battery = model.device.battery else { return "Chưa rõ" }
-        return battery.formatted(.percent.precision(.fractionLength(0))) + (model.device.isCharging ? ", đang sạc" : "")
-    }
-
-    private var storage: String {
-        model.device.freeBytes.map { $0.formatted(.byteCount(style: .file)) } ?? "Chưa rõ"
+        .fillsScreen()
     }
 }
 
-/// Said before play, on this screen and while recording.
-struct WristWarning: View {
-    var body: some View {
-        Label {
-            Text("Không đeo ở tay cầm vợt: vẫn ghi được, nhưng dễ sót cú và không có tốc độ vung.")
-                .font(.footnote)
-        } icon: {
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-func handName(_ hand: Hand) -> String { hand == .right ? "phải" : "trái" }
-
-private struct StatusLine: View {
-    let title: String
-    let value: String
-    let symbol: String
-    let isWarning: Bool
+/// One line under Start: the first thing to put right, or that all is well.
+private struct ReadyLine: View {
+    let caution: Caution?
+    let device: DeviceStatus
+    let isPhoneReachable: Bool
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Image(systemName: isWarning ? "exclamationmark.triangle.fill" : symbol)
-                .foregroundStyle(isWarning ? Color.orange : Color.secondary)
-                .accessibilityHidden(!isWarning)
-                .accessibilityLabel("Cảnh báo")
-            VStack(alignment: .leading) {
-                Text(title).font(.caption2).foregroundStyle(.secondary)
-                Text(value).font(.footnote)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct ProfileView: View {
-    @Environment(WatchModel.self) private var model
-    @State private var playerID = ""
-
-    var body: some View {
-        Form {
-            Section {
-                TextField("Mã người chơi", text: $playerID)
-                    .onSubmit(save)
-                Picker("Tay cầm vợt", selection: hand) {
-                    Text("Tay phải").tag(Hand.right)
-                    Text("Tay trái").tag(Hand.left)
-                }
-            } footer: {
-                Text("Dùng khi bắt đầu từ Watch. Bắt đầu từ iPhone thì lấy theo iPhone. Đang đeo ở tay \(handName(DeviceStatus.wrist)), theo cài đặt của đồng hồ. Đổi tay thì đổi cả trong Cài đặt của Watch, mục Cài đặt chung, Hướng.")
-            }
-        }
-        .navigationTitle("Người đeo")
-        .onAppear { playerID = model.profile.playerID }
-        .onDisappear(perform: save)
-    }
-
-    private var hand: Binding<Hand> {
-        Binding {
-            model.profile.racketHand
-        } set: { new in
-            var profile = model.profile
-            profile.racketHand = new
-            model.updateProfile(profile)
+        if let caution {
+            StatusPill(severity: caution.severity, text: caution.title)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        } else {
+            calm
         }
     }
 
-    private func save() {
-        let id = playerID.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !id.isEmpty else { return }
-        var profile = model.profile
-        profile.playerID = id
-        model.updateProfile(profile)
+    private var calm: some View {
+        ViewThatFits(in: .horizontal) {
+            line(wrist + " · " + battery)
+            line(battery)
+        }
+        .font(.footnote)
+        .foregroundStyle(Palette.faint)
+        .accessibilityElement()
+        .accessibilityLabel("Đeo \(wrist), \(battery), iPhone \(isPhoneReachable ? "đã nối" : "chưa nối")")
     }
+
+    private func line(_ text: String) -> some View {
+        HStack(spacing: Space.xs) {
+            Text(text)
+            Image(systemName: isPhoneReachable ? "iphone" : "iphone.slash")
+        }
+        .lineLimit(1)
+    }
+
+    private var wrist: String { "Tay \(DeviceStatus.wrist.title)" }
+    private var battery: String { device.battery.map { "Pin \(Format.percent($0))" } ?? "Pin chưa rõ" }
 }

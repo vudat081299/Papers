@@ -1,0 +1,2178 @@
+{
+  "clock": {
+    "label": "Kéo hai giờ bất kỳ, xem máy tính “thấy” chúng cách nhau bao xa",
+    "see": "<b>Điều cần thấy:</b> đặt A = 23 và B = 0. Trên trục thẳng chúng ở hai đầu, xa nhất có thể. Trên vòng tròn chúng dính sát nhau — đúng như thực tế. Mã hoá sin/cos chính là “bẻ trục thẳng thành vòng tròn”.",
+    "hourA": "Giờ A",
+    "hourB": "Giờ B",
+    "rawTitle": "Nếu để nguyên số giờ",
+    "rawNote": "khoảng cách máy tính tính được",
+    "cycTitle": "Nếu mã hoá sin/cos",
+    "cycNote": "khoảng cách trên vòng tròn",
+    "circle": "vòng tròn giờ",
+    "line": "trục số thẳng",
+    "alt": "Giờ A = {a}, giờ B = {b}. Trên trục số thẳng, khoảng cách là {raw}. Sau khi mã hoá sin/cos, khoảng cách trên vòng tròn là {cyc}.",
+    "altFar": "Trên trục thẳng hai giờ cách nhau {raw}, nhưng đi vòng qua nửa đêm thì chỉ cách {short} giờ — vòng tròn đo đúng khoảng ngắn đó.",
+    "altNear": "Hai giờ cách nhau không quá 12 giờ nên hai cách đo xếp xa gần như nhau; trên vòng tròn, cặp cách nhau đúng 12 giờ là xa nhất (khoảng cách 2, bằng đường kính)."
+  },
+  "gd": {
+    "label": "Kéo “bước học” và xem quả bóng lăn xuống đáy — hoặc văng ra",
+    "see": "<b>Điều cần thấy:</b> hình chạy đúng ví dụ chạy tay, J(w) = w², nên mỗi bước nhân w với (1 − 2α). α dưới 0,5 → lăn thẳng xuống đáy, α càng nhỏ càng chậm. α từ 0,5 tới 1 → nảy qua lại hai bên đáy nhưng vẫn tới. α = 1 → nảy mãi giữa hai điểm, không xuống được. α trên 1 (kéo về cuối) → mỗi bước nhảy qua đáy xa hơn bước trước, sai số to dần rồi bay ra ngoài. Đây đúng là cảnh “loss = nan” khi bạn train model.",
+    "rate": "Bước học (learning rate α)",
+    "steps": "Số bước",
+    "result": "Sai số cuối: {err}",
+    "resultStuck": "Sai số cuối: {err} — nảy mãi, không xuống",
+    "resultGrowing": "Sai số cuối: {err} — đang to dần",
+    "resultOut": "Sai số cuối: văng ra ngoài ✗",
+    "alt": "Bước học {lr}, chạy {n} bước trên parabol J(w) = w², xuất phát bên trái đáy.",
+    "altRoll": "Quả bóng lăn thẳng về đáy, sai số cuối {err}.",
+    "altBounce": "Quả bóng nảy qua lại hai bên đáy nhưng biên độ nhỏ dần, sai số cuối {err}.",
+    "altStuck": "Quả bóng nảy mãi giữa hai điểm đối xứng, sai số đứng yên ở mức ban đầu.",
+    "altDiverge": "Quả bóng nhảy qua đáy mỗi bước và xa hơn bước trước, sai số to dần rồi văng ra ngoài khung — đây là cảnh loss = nan."
+  },
+  "thresh": {
+    "label": "100.000 giao dịch · 200 vụ gian lận thật (0,2%) · kéo ngưỡng chặn",
+    "see": "<b>Điều cần thấy:</b> không có ngưỡng “đúng”. Hạ ngưỡng thì bắt được nhiều gian lận hơn nhưng chặn nhầm khách thật nhiều hơn. Chọn ngưỡng là <b>quyết định kinh doanh</b>, và cách chọn có cơ sở là tìm điểm tổng thiệt hại thấp nhất — không phải điểm F1 cao nhất.",
+    "threshold": "Ngưỡng chặn (điểm rủi ro ≥)",
+    "tp": "Bắt đúng (TP)",
+    "fn": "Bỏ lọt (FN)",
+    "fp": "Báo nhầm (FP)",
+    "precision": "Precision — trong số bị chặn, bao nhiêu đúng là gian lận",
+    "recall": "Recall — trong số gian lận thật, bắt được bao nhiêu",
+    "costTitle": "Quy ra tiền",
+    "costRule": "Mỗi vụ bỏ lọt mất 3.000.000 ₫ · mỗi lần báo nhầm tốn 40.000 ₫ (nhân viên gọi xác minh + khách bực).",
+    "costTotal": "→ tổng thiệt hại {million} triệu ₫",
+    "alt": "Ở ngưỡng {th}: bắt đúng {tp} vụ, bỏ lọt {fn} vụ, báo nhầm {fp} giao dịch hợp lệ. Precision {pr}%, recall {rc}%. Tổng thiệt hại {million} triệu đồng."
+  },
+  "overfit": {
+    "label": "Kéo “độ phức tạp” — mô hình đi từ ngu tới thuộc lòng",
+    "see": "<b>Điều cần thấy:</b> sai số train không bao giờ tăng khi tăng độ phức tạp. Sai số test giảm tới đáy ở bậc 4 rồi <b>quay đầu tăng</b>. Điểm quay đầu là chỗ bạn nên dừng. Nếu chỉ nhìn train, bạn sẽ chọn bậc 11 — đường cong đi qua đúng cả 12 điểm, sai số train bằng 0 — và tin rằng mình vừa làm ra mô hình tuyệt vời.",
+    "degree": "Bậc đa thức (độ phức tạp)",
+    "trainError": "Sai số trên tập train",
+    "testError": "Sai số trên tập test",
+    "alt": "Đa thức bậc {d} khớp qua 12 điểm dữ liệu. Sai số trên tập train {tr}, trên tập test {te}.",
+    "altMemorize": "Đường cong đi qua (gần) đúng từng điểm và vọt khỏi khung ở khoảng trống giữa chúng — mô hình đang học thuộc nhiễu.",
+    "altNoise": "Đường cong bắt đầu uốn theo nhiễu: train vẫn giảm nhẹ, test đã tăng gấp bốn lần so với đáy.",
+    "altLine": "Đường thẳng không bám được quy luật cong.",
+    "altFit": "Đường cong bám quy luật mà không đuổi theo từng điểm."
+  },
+  "attn": {
+    "label": "Bấm một từ — xem nó “nhìn” những từ nào để hiểu chính nó",
+    "see": "<b>Điều cần thấy:</b> bấm vào <b>“Đà Nẵng”</b>. Nó nhìn mạnh sang “Hà Nội” — vì để biết giao dịch này có bất thường không, mô hình cần đặt hai địa điểm cạnh nhau. Đó là toàn bộ ý tưởng của attention: mỗi từ tự đi hỏi các từ khác, và <b>trọng số hỏi ai nhiều là do học ra</b>, không phải do người viết luật.",
+    "tokens": [
+      "Thẻ",
+      "này",
+      "vừa",
+      "quẹt",
+      "ở",
+      "Hà Nội",
+      "và",
+      "Đà Nẵng"
+    ],
+    "alt": "Đang chọn từ “{token}”. Trọng số chú ý của nó tới từng từ, từ cao xuống thấp: {ranking}."
+  },
+  "families": {
+    "label": "Bấm một họ — xem hồ sơ đầy đủ của nó",
+    "see": {
+      "see": "bấm lần lượt <b>Phân loại nhị phân</b> rồi <b>Forecasting</b>. Bốn dòng đầu (đầu vào/đầu ra, baseline) đổi ít; hai dòng <b>Chia tập</b> và <b>Metric</b> đổi hoàn toàn. Đó là quy luật của cả chặng 8: phần lớn quy trình chuyển giao được, chỗ vỡ luôn nằm ở chia tập và đo lường.",
+      "wrong": "“đổi họ bài toán thì phải học lại từ đầu”. Không — bước 1 tới 5 gần như giữ nguyên. Cái phải học lại là <i>cách kiểm chứng</i>, không phải cách xây.",
+      "code": "trả lời tám câu hỏi định vị trong <code>docs/problem-statement.md</code> trước khi mở notebook."
+    },
+    "families": {
+      "clf": {
+        "name": "Phân loại nhị phân",
+        "io": "Một dòng dữ liệu → xác suất thuộc lớp dương (0–1)",
+        "base": "Đoán theo tỉ lệ nền, cộng một luật thủ công của nghiệp vụ",
+        "split": "Theo thời gian nếu có thời gian; theo nhóm nếu có thực thể lặp; còn lại stratified",
+        "metric": "Lệch nhãn → PR-AUC. Cân bằng → ROC-AUC. Luôn kèm một chỉ số quy ra tiền",
+        "leak": "Cột chỉ tồn tại sau khi sự việc xảy ra; cửa sổ đếm chứa chính dòng hiện tại",
+        "dl": "Gần như không cần",
+        "trap": "Báo cáo accuracy trên dữ liệu lệch; để ngưỡng mặc định 0,5"
+      },
+      "multi": {
+        "name": "Multiclass / multilabel",
+        "io": "Một dòng → một lớp trong N, hoặc một tập lớp",
+        "base": "Luôn đoán lớp phổ biến nhất",
+        "split": "Stratified theo lớp hiếm nhất — nếu không, lớp đó có thể vắng mặt ở tập test",
+        "metric": "macro-F1 + bảng F1 từng lớp. Không dừng ở con số gộp",
+        "leak": "Như phân loại nhị phân, cộng thêm: nhãn bị gán lại sau khi đã biết kết quả",
+        "dl": "Chỉ khi đầu vào là chữ hoặc ảnh",
+        "trap": "Dùng weighted-F1 rồi tưởng mô hình tốt trên mọi lớp"
+      },
+      "reg": {
+        "name": "Hồi quy",
+        "io": "Một dòng → một số thực có đơn vị (phút, đồng, kWh)",
+        "base": "Luôn đoán trung vị của tập train",
+        "split": "Như phân loại. Biến mục tiêu lệch mạnh thì phân tầng theo nhóm phân vị",
+        "metric": "MAE (mặc định) · RMSE nếu sai số lớn đắt hơn nhiều · R² chỉ để báo cáo học thuật",
+        "leak": "Feature chứa thành phần của chính biến mục tiêu (ví dụ tổng có chứa nó)",
+        "dl": "Hiếm khi cần",
+        "trap": "Chỉ báo R² nên không ai biết mô hình có dùng được không; bỏ qua phần dư"
+      },
+      "fc": {
+        "name": "Forecasting",
+        "io": "Lịch sử một chuỗi → giá trị của chính chuỗi đó ở tương lai",
+        "base": "Naive (giá trị gần nhất) và seasonal-naive (cùng kỳ chu kỳ trước)",
+        "split": "CHỈ theo thời gian. Backtest walk-forward, có gap bằng độ trễ dữ liệu thật",
+        "metric": "MASE (so trực tiếp với naive) · MAE · sMAPE. Kèm độ lệch chuẩn giữa các fold",
+        "leak": "Chuẩn hoá bằng thống kê của cả chuỗi; rolling quên shift; dùng biến ngoại sinh chưa có tại thời điểm dự báo",
+        "dl": "Chỉ khi có rất nhiều chuỗi để học chung",
+        "trap": "Bỏ qua baseline naive; dùng mô hình cây rồi ngạc nhiên vì nó không ngoại suy được xu hướng"
+      },
+      "uns": {
+        "name": "Không giám sát",
+        "io": "Dữ liệu không nhãn → cụm, điểm bất thường, hoặc chiều rút gọn",
+        "base": "Gán ngẫu nhiên, hoặc một luật ngưỡng thủ công",
+        "split": "Theo thời gian nếu có drift. Nhãn (nếu có) chỉ dùng để ĐÁNH GIÁ, không để train",
+        "metric": "Không có metric “thật”. Đánh giá gián tiếp: dùng nhãn giữ riêng, chuyên gia soi top-N, hoặc mức cải thiện khi thêm vào mô hình có giám sát",
+        "leak": "Scale/PCA fit trên toàn bộ dữ liệu gồm cả phần đánh giá",
+        "dl": "Autoencoder khi rất nhiều chiều",
+        "trap": "Chọn số cụm bằng chỉ số rồi tuyên bố nó khách quan"
+      },
+      "nlp": {
+        "name": "NLP",
+        "io": "Văn bản → nhãn, chuỗi, hoặc vector",
+        "base": "TF-IDF + logistic regression. Bắt buộc, và thường khó thắng hơn bạn tưởng",
+        "split": "Theo thời gian hoặc theo tác giả/nguồn. Khử trùng lặp gần đúng TRƯỚC khi chia",
+        "metric": "Theo tác vụ: macro-F1 · F1 mức span cho NER · ROUGE kèm đánh giá người cho sinh văn bản",
+        "leak": "Văn bản trùng lặp giữa train và test; vectorizer fit trên toàn bộ dữ liệu",
+        "dl": "Thường có ích, nhưng chỉ sau khi TF-IDF chạm trần",
+        "trap": "Nhảy thẳng vào fine-tune mà không có baseline để biết mình cải thiện được bao nhiêu"
+      },
+      "cv": {
+        "name": "Computer vision",
+        "io": "Ảnh → nhãn, hộp bao, hoặc mặt nạ từng pixel",
+        "base": "Mô hình pretrained đóng băng + logistic regression trên đặc trưng (linear probe)",
+        "split": "Theo NHÓM: cùng vật thể, cùng bệnh nhân, cùng camera phải nằm cùng một bên",
+        "metric": "Accuracy/macro-F1 · mAP cho detection · IoU hoặc Dice cho segmentation",
+        "leak": "Ảnh gần trùng nằm cả hai bên; tương quan giả với nền hoặc thiết bị chụp",
+        "dl": "Có — nhưng là fine-tune mô hình pretrained, gần như không bao giờ train từ đầu",
+        "trap": "Augmentation làm đổi nghĩa nhãn (lật ảnh chữ số, lật ảnh X-quang)"
+      },
+      "rec": {
+        "name": "Gợi ý & xếp hạng",
+        "io": "Người dùng + ngữ cảnh → một DANH SÁCH mục đã xếp hạng",
+        "base": "Popularity — gợi ý mục phổ biến nhất cho mọi người",
+        "split": "Leave-last-out theo thời gian, hoặc cắt tại một mốc thời gian chung",
+        "metric": "Recall@K, NDCG@K, MAP@K — với K bằng số mục giao diện thật sự hiện ra",
+        "leak": "Chia ngẫu nhiên các tương tác; dùng tương tác tương lai của chính người dùng đó",
+        "dl": "Khi quy mô lớn và có nhiều tín hiệu phụ",
+        "trap": "Offline tốt nhưng online tệ — vì vòng phản hồi và thiên lệch vị trí"
+      },
+      "causal": {
+        "name": "Nhân quả & thí nghiệm",
+        "io": "Nhóm can thiệp + nhóm đối chứng → ước lượng TÁC ĐỘNG của can thiệp",
+        "base": "So sánh trước–sau (và hiểu vì sao nó thường sai)",
+        "split": "Không phải train/test. Là phân nhóm treatment/control, tốt nhất bằng ngẫu nhiên hoá",
+        "metric": "Chênh lệch trung bình + khoảng tin cậy. Cỡ mẫu tính TRƯỚC khi chạy",
+        "leak": "Biến gây nhiễu; rò rỉ giữa hai nhóm; dừng thí nghiệm sớm khi thấy số đẹp",
+        "dl": "Không liên quan",
+        "trap": "Dùng tầm quan trọng feature của mô hình dự đoán để kết luận nhân quả"
+      }
+    },
+    "pick": "Chọn họ bài toán",
+    "fields": {
+      "io": "Vào → ra",
+      "base": "Baseline",
+      "split": "Chia tập",
+      "metric": "Metric",
+      "leak": "Rò rỉ",
+      "dl": "Cần DL?",
+      "trap": "Sai lầm"
+    },
+    "alt": "Họ bài toán {name}. Vào ra: {io}. Baseline: {base}. Chia tập: {split}. Metric: {metric}. Rò rỉ hay gặp: {leak}. Cần deep learning: {dl}. Sai lầm phổ biến: {trap}."
+  },
+  "split": {
+    "label": "24 giao dịch xếp theo thời gian — đổi cách chia và xem ô nào rơi vào đâu",
+    "see": {
+      "see": "ở chế độ <b>Ngẫu nhiên</b>, ô train và ô test trộn lẫn nhau dọc trục thời gian — nghĩa là mô hình được học từ tương lai để đoán quá khứ. Ở chế độ <b>Theo thời gian</b>, ba khối tách rời và mọi ô train đều nằm bên trái. Ở chế độ <b>Theo nhóm</b>, không thẻ nào xuất hiện ở hai bên.",
+      "wrong": "“chia ngẫu nhiên là khách quan nhất”. Ngẫu nhiên chỉ đúng khi các dòng độc lập. Có thời gian hoặc có thực thể lặp thì ngẫu nhiên là cách rò rỉ dữ liệu nhanh nhất — và điểm số sẽ <i>đẹp lên</i>, nên nó không tự lộ.",
+      "code": "<code>train_test_split(..., shuffle=False)</code> · <code>TimeSeriesSplit</code> · <code>GroupShuffleSplit(groups=df[\"card_id\"])</code>"
+    },
+    "modes": {
+      "rand": "Ngẫu nhiên",
+      "time": "Theo thời gian",
+      "group": "Theo nhóm (card_id)"
+    },
+    "pick": "Cách chia",
+    "oldest": "cũ nhất",
+    "newest": "mới nhất",
+    "cardRow": "thẻ (card_id) của từng giao dịch",
+    "keyTrain": "TR = train",
+    "keyValid": "VA = valid",
+    "keyTest": "TE = test",
+    "futureYes": "<b>Rò rỉ tương lai:</b> <b>CÓ</b> — có ô train nằm sau ô test trên trục thời gian",
+    "futureNo": "<b>Rò rỉ tương lai:</b> không",
+    "sharedYes": "<b>Thẻ nằm ở cả hai bên:</b> <b>{n}/6 thẻ</b> — mô hình học thuộc thói quen của chính thẻ đó",
+    "sharedNo": "<b>Thẻ nằm ở cả hai bên:</b> không có",
+    "altFuture": "Chế độ {mode}: dải 24 ô theo thứ tự thời gian, mỗi ô ghi TR/VA/TE. Rò rỉ tương lai: có. Số thẻ xuất hiện ở nhiều hơn một tập: {n} trên 6.",
+    "altNoFuture": "Chế độ {mode}: dải 24 ô theo thứ tự thời gian, mỗi ô ghi TR/VA/TE. Rò rỉ tương lai: không. Số thẻ xuất hiện ở nhiều hơn một tập: {n} trên 6."
+  },
+  "leak": {
+    "label": "Kéo thời điểm dự đoán — xem cột nào thật sự đã tồn tại lúc đó",
+    "see": {
+      "see": "ở mốc <b>0 giờ</b> — đúng lúc hệ thống thật phải trả lời — chỉ 4 trong 7 cột tồn tại. Ba cột còn lại sinh ra hàng ngày tới hàng tháng sau. Kéo thanh trượt sang phải là bạn đang <i>giả vờ</i> mình được đứng ở tương lai.",
+      "wrong": "“cột này có trong bảng dữ liệu nên dùng được”. Bảng dữ liệu là ảnh chụp <b>hôm nay</b>, đã chứa mọi thứ xảy ra sau đó. Câu hỏi đúng không phải “tôi có cột này không” mà là <b>“cột này có giá trị đó tại đúng mốc dự đoán không”</b>.",
+      "code": "với mỗi cột, viết một dòng vào <code>data/README.md</code>: nó được ghi vào lúc nào so với sự kiện. Cột nào không trả lời được thì loại."
+    },
+    "columns": [
+      {
+        "name": "amount",
+        "at": 0,
+        "desc": "số tiền — có ngay lúc quẹt"
+      },
+      {
+        "name": "hour_sin/cos",
+        "at": 0,
+        "desc": "giờ giao dịch — có ngay lúc quẹt"
+      },
+      {
+        "name": "n_tx_1h",
+        "at": 0,
+        "desc": "đếm giao dịch 1h trước — có, NẾU cửa sổ không chứa chính nó"
+      },
+      {
+        "name": "hist_mean",
+        "at": 0,
+        "desc": "trung bình lịch sử — có, nếu tính bằng shift(1)"
+      },
+      {
+        "name": "is_chargeback",
+        "at": 720,
+        "desc": "khách khiếu nại — trung bình 30 ngày SAU"
+      },
+      {
+        "name": "investigator_note",
+        "at": 48,
+        "desc": "ghi chú điều tra viên — 2 ngày sau"
+      },
+      {
+        "name": "account_closed",
+        "at": 2160,
+        "desc": "tài khoản bị đóng — 90 ngày sau"
+      }
+    ],
+    "moment": "Dự đoán tại thời điểm",
+    "atSwipe": "lúc quẹt thẻ",
+    "hoursLater": "{h} giờ sau",
+    "daysLater": "{d} ngày sau",
+    "slider": "Số giờ kể từ lúc quẹt thẻ",
+    "usable": "{ok} / {n} cột dùng được",
+    "usableNote": "số cột hợp lệ để đưa vào mô hình",
+    "altAll": "Đã kéo tới mốc {h} giờ sau khi quẹt: cả {n} cột đều tồn tại — nhưng hệ thống thật không bao giờ được đứng ở mốc này.",
+    "alt": "Ở mốc {when}: {ok} trên {n} cột tồn tại. {missing} cột đánh dấu ✕ chỉ sinh ra muộn hơn, nên đưa chúng vào mô hình là dự đoán bằng thông tin bạn chưa có.",
+    "altWhen": "{h} giờ sau khi quẹt"
+  },
+  "walkforward": {
+    "label": "Mô phỏng lại đúng cái bạn làm ngoài đời: đứng ở một mốc, chỉ nhìn quá khứ",
+    "see": {
+      "see": "mọi khối test đều nằm <b>bên phải</b> khối train của cùng fold, và mốc test trượt dần sang phải. Tăng <b>gap</b> lên: một khoảng trống xuất hiện giữa train và test — đó là mô phỏng việc dữ liệu mới nhất chưa về kịp lúc bạn phải dự báo.",
+      "wrong": "“cross-validation k-fold thông thường cũng được, miễn là nhiều fold”. K-fold trộn thứ tự thời gian, nên fold nào cũng có train nằm sau test. Với chuỗi thời gian, số fold nhiều không cứu được cách chia sai.",
+      "code": "<code>TimeSeriesSplit(n_splits=4, test_size=28, gap=7)</code> — đặt <code>gap</code> bằng đúng độ trễ dữ liệu ngoài đời."
+    },
+    "pick": "Kiểu cửa sổ",
+    "expanding": "Cửa sổ mở rộng",
+    "sliding": "Cửa sổ trượt",
+    "folds": "Số fold",
+    "gap": "Gap — độ trễ dữ liệu thật",
+    "weeks": "{g} tuần",
+    "gapSlider": "Gap tính bằng tuần",
+    "keyTrain": "train",
+    "keyGap": "gap (bỏ trống)",
+    "keyTest": "test",
+    "axisX": "thời gian →",
+    "altExpanding": "{k} fold, kiểu cửa sổ mở rộng, gap {g} tuần.",
+    "altSliding": "{k} fold, kiểu cửa sổ trượt, gap {g} tuần.",
+    "altGap": "Mỗi fold: một khối train ở bên trái, một khoảng trống gap, rồi một khối test ở bên phải. Khối test của fold sau nằm sau khối test của fold trước.",
+    "altNoGap": "Mỗi fold: một khối train ở bên trái, rồi một khối test ở bên phải. Khối test của fold sau nằm sau khối test của fold trước."
+  },
+  "decomp": {
+    "label": "Bật/tắt từng thành phần — chuỗi bạn quan sát được là tổng của chúng",
+    "see": {
+      "see": "tắt <b>Mùa vụ</b> — đường thẳng ra ngay, và bạn thấy xu hướng vốn bị mẫu hình 7 ngày che đi. Tắt <b>Xu hướng</b>, bật lại mùa vụ — giờ chỉ còn dao động quanh một mức. Chuỗi thật của bạn là cả ba cộng lại, và việc đầu tiên phải làm là tách chúng ra để nhìn.",
+      "wrong": "“chuỗi trông nhiễu quá, chắc không dự báo được”. Phần lớn cái trông như nhiễu là mùa vụ chưa được tách. Chạy STL trước khi kết luận.",
+      "code": "<code>STL(y, period=7).fit().plot()</code> — <code>period</code> đặt bằng độ dài chu kỳ (7 cho dữ liệu ngày có mẫu hình tuần)."
+    },
+    "pick": "Thành phần",
+    "trend": "Xu hướng",
+    "season": "Mùa vụ (7 ngày)",
+    "noise": "Nhiễu",
+    "axisX": "70 ngày →",
+    "altParts": {
+      "trend": "xu hướng",
+      "seas": "mùa vụ 7 ngày",
+      "noise": "nhiễu"
+    },
+    "alt": "Chuỗi 70 ngày, đang gồm: {parts}.",
+    "altNone": "Đã tắt hết thành phần — chuỗi phẳng, đúng bằng đường mức 0."
+  },
+  "lag": {
+    "label": "Điểm đang dự đoán nhìn được những điểm nào — và điều gì xảy ra khi quên shift(1)",
+    "see": {
+      "see": "ở chế độ <b>đúng</b>, ô sẫm nhất (điểm t) nằm <i>ngoài</i> vùng cửa sổ. Chuyển sang <b>rò rỉ</b>: cửa sổ nuốt luôn chính điểm t — feature “trung bình 7 ngày” giờ chứa đáp án bạn đang cố đoán.",
+      "wrong": "“<code>rolling</code> chỉ nhìn về quá khứ nên an toàn”. pandas tính cửa sổ <b>kết thúc tại</b> dòng hiện tại, tức là bao gồm nó. Phải <code>shift(1)</code> trước, hoặc dùng <code>closed=\"left\"</code>.",
+      "code": "<code>df[\"y\"].shift(1).rolling(7).mean()</code> — kiểm bằng một test: dòng đầu tiên của mỗi thực thể phải là <code>NaN</code>."
+    },
+    "width": "Độ rộng cửa sổ",
+    "pick": "Cách viết",
+    "writeOk": "shift(1).rolling(w) — đúng",
+    "writeLeak": "rolling(w) — rò rỉ",
+    "keyPoint": "điểm đang dự đoán (t)",
+    "keyWindow": "nằm trong cửa sổ",
+    "keyUnused": "không dùng",
+    "verdictLeak": "RÒ RỈ — cửa sổ chứa chính điểm t",
+    "verdictOk": "hợp lệ — cửa sổ dừng trước t",
+    "altLeak": "Dãy {n} điểm. Điểm đang dự đoán là điểm thứ {at}. Cửa sổ rộng {w}, phủ các điểm {from} tới {to}. Cửa sổ có chứa điểm t — đây là rò rỉ.",
+    "altOk": "Dãy {n} điểm. Điểm đang dự đoán là điểm thứ {at}. Cửa sổ rộng {w}, phủ các điểm {from} tới {to}. Cửa sổ không chứa điểm t — hợp lệ."
+  },
+  "cvfolds": {
+    "label": "Cùng 20 dòng, bốn cách chia fold — chọn kiểu và xem fold nào hỏng",
+    "see": {
+      "see": "chọn <b>KFold</b> với k = 4: chỉ 4 dòng dương trong 20, lại dồn ở hai đầu, nên 2 fold validation <i>không chứa dòng dương nào</i> — mọi chỉ số của fold đó vô nghĩa. <b>StratifiedKFold</b> rải chúng ra, mỗi fold một dòng. <b>TimeSeriesSplit</b> thì fold đầu train rất ít, và không fold nào nhìn thấy tương lai.",
+      "wrong": "“cross-validation luôn đáng tin hơn một lần chia”. Chỉ đúng nếu <i>kiểu</i> fold khớp với cấu trúc dữ liệu. Chia sai kiểu nhưng chạy 10 fold thì bạn chỉ nhận được một con số sai với sai số chuẩn nhỏ.",
+      "code": "<code>StratifiedKFold(5, shuffle=True, random_state=42)</code> · <code>TimeSeriesSplit(5)</code> · <code>GroupKFold(5).split(X, y, groups=df[\"card_id\"])</code>"
+    },
+    "kinds": {
+      "kf": "KFold",
+      "st": "StratifiedKFold",
+      "ts": "TimeSeriesSplit",
+      "gp": "GroupKFold"
+    },
+    "pick": "Kiểu fold",
+    "folds": "Số fold (k)",
+    "foldSlider": "Số fold",
+    "keyTrain": "train",
+    "keyValid": "validation",
+    "keyPositive": "▲ = dòng thuộc lớp dương",
+    "emptyYes": "<b>Fold validation không có dòng dương nào:</b> <b>{n}/{k}</b> — chỉ số của các fold đó vô nghĩa",
+    "emptyNo": "<b>Fold validation không có dòng dương nào:</b> không có",
+    "splitYes": "<b>Nhóm bị tách ra nhiều fold:</b> <b>{n}/5 nhóm</b> — mô hình học thuộc thực thể",
+    "splitNo": "<b>Nhóm bị tách ra nhiều fold:</b> không có",
+    "noFuture": "<b>Nhìn thấy tương lai:</b> không — mỗi fold chỉ train trên phần bên trái",
+    "tooManyFolds": "<b>k = {k} lớn hơn số dòng dương ({pos}):</b> phân tầng cũng không tạo thêm dòng dương được — sklearn in cảnh báo đúng chuyện này",
+    "alt": "{kind} với k = {k}. {empty} trên {k} fold validation không chứa dòng dương nào; {shared} trên 5 nhóm bị tách ra nhiều fold."
+  },
+  "learncurve": {
+    "label": "Thêm dữ liệu hay đổi mô hình — đường cong học nói cho bạn biết cái nào",
+    "see": {
+      "see": "với mô hình <b>quá phức tạp</b>, hai đường cách xa nhau và khoảng cách thu hẹp <i>chậm</i> khi thêm dữ liệu → thêm dữ liệu có ích. Với mô hình <b>quá đơn giản</b>, hai đường chụm sát nhau nhưng <i>cả hai đều cao</i> → thêm dữ liệu không giúp gì, phải đổi mô hình hoặc thêm feature.",
+      "wrong": "“sai số cao thì cứ thêm dữ liệu”. Hai đường đã chụm và cùng cao nghĩa là mô hình <b>không đủ sức</b> biểu diễn quy luật — thêm mười lần dữ liệu cũng đứng yên. Hình dạng khoảng cách mới là thứ chỉ đường, không phải độ cao.",
+      "code": "<code>sklearn.model_selection.learning_curve(model, X, y, cv=5)</code> — vẽ hình này trước khi quyết định thu thập thêm dữ liệu."
+    },
+    "pick": "Mô hình",
+    "simple": "Quá đơn giản (bias cao)",
+    "good": "Vừa",
+    "complex": "Quá phức tạp (variance cao)",
+    "samples": "Số mẫu huấn luyện",
+    "sampleSlider": "Số mẫu huấn luyện, đơn vị 500",
+    "axisX": "số mẫu →",
+    "axisY": "sai số ↑ (trục dọc)",
+    "keyTrain": "── train",
+    "keyValid": "– – validation",
+    "gap": "Khoảng cách train–valid",
+    "next": "Việc nên làm tiếp",
+    "adviceData": "Thêm dữ liệu, hoặc regularize mạnh hơn",
+    "adviceModel": "Thêm feature / mô hình mạnh hơn",
+    "adviceStop": "Đang cân bằng — dừng lại được",
+    "altModel": {
+      "simple": "quá đơn giản",
+      "good": "vừa",
+      "complex": "quá phức tạp"
+    },
+    "alt": "Mô hình {model}, tại {n} mẫu: sai số train {tr}, sai số validation {va}, khoảng cách {gap}. Đề xuất: {advice}."
+  },
+  "drift": {
+    "label": "Phân phối lúc train so với phân phối tháng này — kéo để đi tới các tháng sau",
+    "see": {
+      "see": "phân phối trôi dần sang phải, nhưng PSI ở tháng 1–2 vẫn rất nhỏ. Nó chỉ vượt các ngưỡng cảnh báo thông dụng sau vài tháng — <b>drift là thứ tích tụ, không phải thứ nổ ra</b>. Nếu bạn chỉ kiểm một lần mỗi quý, bạn sẽ phát hiện muộn.",
+      "wrong": "“mô hình vẫn chạy, không báo lỗi, nên vẫn tốt”. Mô hình cũ đi <b>hoàn toàn im lặng</b>: nó vẫn trả về xác suất, vẫn đúng định dạng, chỉ là ngày càng sai. Không có gì tự báo, trừ khi bạn đo.",
+      "code": "hàm <code>psi()</code> khoảng 6 dòng numpy ở bài <b>Giám sát</b>, chạy hằng tuần trên log của bước 10."
+    },
+    "month": "Tháng kể từ khi triển khai",
+    "monthSlider": "Số tháng kể từ khi triển khai",
+    "axisX": "số tiền giao dịch (đã chia nhóm) →",
+    "keyTrain": "lúc train (tham chiếu)",
+    "keyNow": "tháng này",
+    "psi": "PSI",
+    "reading": "Diễn giải thông dụng",
+    "levelStable": "ổn định",
+    "levelWatch": "cần theo dõi",
+    "levelRetrain": "đáng huấn luyện lại",
+    "alt": "Tháng {m}: PSI = {psi}, mức \"{level}\". Phân phối tháng này lệch sang phải so với phân phối lúc train."
+  },
+  "prcurve": {
+    "label": "Cùng MỘT mô hình, chỉ đổi tỉ lệ lớp dương — xem chỉ số nào phản ứng",
+    "see": {
+      "see": "kéo tỉ lệ dương từ 10% xuống 0,1%. <b>ROC-AUC đứng yên</b>, còn <b>PR-AUC tụt gần một nửa</b>, từ 0,75 xuống 0,41. Mô hình không hề đổi — chỉ bài toán khó hơn. Đường đứt trong hình PR là mức của một mô hình đoán bừa, và nó tụt xuống sát đáy: đó là lý do PR-AUC 0,4 trên dữ liệu 0,2% dương là một kết quả <i>tốt</i>.",
+      "wrong": "“ROC-AUC 0,95 nghĩa là mô hình rất tốt”. Với lớp dương cực hiếm, ROC-AUC cao là chuyện bình thường vì mẫu số của FPR là số ca âm khổng lồ. Luôn báo cáo PR-AUC <b>kèm tỉ lệ nền</b>, vì không có tỉ lệ nền thì PR-AUC cũng không đọc được.",
+      "code": "<code>average_precision_score(y, p)</code> cho PR-AUC · <code>roc_auc_score(y, p)</code> · và luôn in kèm <code>y.mean()</code>."
+    },
+    "rate": "Tỉ lệ lớp dương trong dữ liệu",
+    "rateAria": "Tỉ lệ lớp dương, phần nghìn",
+    "rocTitle": "Đường ROC",
+    "axisFpr": "FPR →",
+    "prTitle": "Đường Precision–Recall",
+    "axisRecall": "Recall →",
+    "rocAuc": "ROC-AUC {v}",
+    "prAuc": "PR-AUC {v}",
+    "alt": "Với tỉ lệ lớp dương {rate}%: ROC-AUC = {auc}, PR-AUC = {ap}, mức đoán bừa của PR-AUC = {chance}. Mô hình không đổi giữa các mức."
+  },
+  "pipeline": {
+    "label": "Đổi bộ dữ liệu — xem đúng một ô trong đường ống phải sửa",
+    "see": {
+      "see": "chuyển giữa ba bộ: <b>chỉ cột bên trái đổi</b>. Ô “schema chuẩn” và mọi thứ bên phải nó — feature, pipeline, train, API, test — đứng yên. Đó là toàn bộ lý do adapter tồn tại. Chọn <b>ULB</b> để thấy trường hợp hỏng: <code>card_id</code> không map được, nên nhóm feature lịch sử và cách chia theo nhóm mất chỗ dựa.",
+      "wrong": "“đổi dataset thì phải viết lại pipeline”. Không — nếu bạn có schema chuẩn thì đổi dataset là viết <i>thêm một hàm</i>. Nếu bạn <b>không</b> có, thì đúng là phải viết lại, và đó chính là lý do nên có.",
+      "code": "mỗi hàm trong <code>src/adapters.py</code> kết thúc bằng <code>_finalize()</code> — nó ép đúng 8 cột và chạy 3 dòng <code>assert</code>. Không adapter nào được bỏ qua bước đó."
+    },
+    "sources": {
+      "ieee": {
+        "name": "IEEE-CIS",
+        "cols": [
+          {
+            "from": "TransactionID",
+            "to": "tx_id",
+            "how": "ép sang chuỗi"
+          },
+          {
+            "from": "TransactionDT",
+            "to": "timestamp",
+            "how": "mốc gốc + số giây"
+          },
+          {
+            "from": "card1",
+            "to": "card_id",
+            "how": "tiền tố IEEE- · <b>xấp xỉ</b>"
+          },
+          {
+            "from": "TransactionAmt",
+            "to": "amount",
+            "how": "giữ nguyên"
+          },
+          {
+            "from": "ProductCD",
+            "to": "merchant_type",
+            "how": "giữ nguyên"
+          },
+          {
+            "from": "addr1",
+            "to": "city",
+            "how": "tiền tố addr"
+          },
+          {
+            "from": "DeviceType",
+            "to": "device_type",
+            "how": "nối bảng identity · thiếu → unknown"
+          },
+          {
+            "from": "isFraud",
+            "to": "is_fraud",
+            "how": "giữ nguyên"
+          }
+        ]
+      },
+      "sim": {
+        "name": "Bộ mô phỏng",
+        "cols": [
+          {
+            "from": "(sinh ra)",
+            "to": "tx_id",
+            "how": "S00000000…"
+          },
+          {
+            "from": "(sinh ra)",
+            "to": "timestamp",
+            "how": "180 ngày"
+          },
+          {
+            "from": "(sinh ra)",
+            "to": "card_id",
+            "how": "4.000 thẻ, mở dần theo thời gian"
+          },
+          {
+            "from": "(sinh ra)",
+            "to": "amount",
+            "how": "log-chuẩn"
+          },
+          {
+            "from": "(sinh ra)",
+            "to": "merchant_type",
+            "how": "5 giá trị"
+          },
+          {
+            "from": "(sinh ra)",
+            "to": "city",
+            "how": "5 giá trị"
+          },
+          {
+            "from": "(sinh ra)",
+            "to": "device_type",
+            "how": "3 giá trị"
+          },
+          {
+            "from": "(sinh ra)",
+            "to": "is_fraud",
+            "how": "logit: đêm + tiền + chiến dịch"
+          }
+        ]
+      },
+      "ulb": {
+        "name": "ULB creditcard.csv",
+        "cols": [
+          {
+            "from": "(không có)",
+            "to": "tx_id",
+            "how": "dùng chỉ số dòng"
+          },
+          {
+            "from": "Time",
+            "to": "timestamp",
+            "how": "chỉ là số giây tương đối"
+          },
+          {
+            "from": "<b>KHÔNG CÓ</b>",
+            "to": "card_id",
+            "how": "<b>không map được</b>",
+            "broken": true
+          },
+          {
+            "from": "Amount",
+            "to": "amount",
+            "how": "giữ nguyên"
+          },
+          {
+            "from": "(không có)",
+            "to": "merchant_type",
+            "how": "unknown"
+          },
+          {
+            "from": "(không có)",
+            "to": "city",
+            "how": "unknown"
+          },
+          {
+            "from": "(không có)",
+            "to": "device_type",
+            "how": "unknown"
+          },
+          {
+            "from": "Class",
+            "to": "is_fraud",
+            "how": "đổi tên"
+          }
+        ]
+      }
+    },
+    "segLabel": "Bộ dữ liệu thô",
+    "svgAria": "Bốn ô nối tiếp: dữ liệu thô, adapter, schema chuẩn, phần còn lại của repo",
+    "countNote": "số cột của schema chuẩn có nguồn thật",
+    "boxes": [
+      [
+        "dữ liệu thô",
+        "đổi theo bộ"
+      ],
+      [
+        "adapter",
+        "1 hàm"
+      ],
+      [
+        "schema chuẩn",
+        "8 cột"
+      ],
+      [
+        "features → model → API",
+        "không đổi"
+      ]
+    ],
+    "boxNote": "chỉ ô ngoài cùng bên trái phụ thuộc vào bộ dữ liệu",
+    "head": [
+      "Cột gốc",
+      "→ schema chuẩn",
+      "Adapter làm gì"
+    ],
+    "count": "{ok} / 8 cột map được",
+    "alt": "Bộ {name}: {ok} trên 8 cột của schema chuẩn có nguồn thật. {cols}."
+  },
+  "splitgate": {
+    "label": "Ba câu hỏi khác nhau — và cùng một mô hình cho ba con số khác nhau",
+    "see": {
+      "see": "ba chế độ dùng <b>cùng một mô hình</b> và cho ba con số khác nhau. Con số thấp hơn ở chế độ khắc nghiệt <i>không</i> nghĩa là mô hình tệ đi — nó nghĩa là bạn vừa hỏi một câu khó hơn. Điều sai duy nhất là báo cáo một con số mà không nói nó trả lời câu nào.",
+      "wrong": "“cứ chia khắc nghiệt nhất cho chắc”. Không — chế độ thứ ba làm tập test co lại tới mức mất hết ca dương, và một con số tính trên 3 ca dương thì tệ hơn là không có con số nào. Báo cáo (1) làm chính, (3) làm kiểm tra độ bền, và nói rõ cỡ mẫu của (3).",
+      "code": "<code>SPLITTERS[kind](df)</code> trong <code>src/split.py</code>, rồi <code>describe(tr, va, te)</code> in ra bảng số dòng và số ca dương của từng tập — chạy nó SAU MỖI lần chia."
+    },
+    "questions": {
+      "time": {
+        "name": "Giao dịch mới",
+        "q": "Khách hàng đã biết, chỉ giao dịch là mới. Câu hỏi mặc định của một hệ thống chống gian lận đang chạy.",
+        "fn": "split_time()",
+        "rows": "valid 57.722 · test 60.000",
+        "pr": "0,029 / 0,048",
+        "note": "Con số cao nhất trong ba cách — và là con số nên báo cáo làm kết quả chính, vì nó khớp với cách hệ thống thật được dùng."
+      },
+      "group": {
+        "name": "Khách mới",
+        "q": "Thẻ chưa từng xuất hiện trong tập train. Trả lời câu “mô hình có học thuộc thói quen của từng thẻ không”.",
+        "fn": "split_group()",
+        "rows": "chia theo card_id, không theo thời gian",
+        "pr": "thấp hơn",
+        "note": "Nếu con số này tụt <i>rất</i> sâu so với cách trên, mô hình của bạn đang dựa nhiều vào việc nhận ra từng thẻ — dùng được, nhưng phải nói ra."
+      },
+      "both": {
+        "name": "Giai đoạn tương lai + khách mới",
+        "q": "Vừa muộn hơn về thời gian, vừa là khách chưa từng thấy. Gần production nhất sau vài tháng chạy.",
+        "fn": "split_time_group()",
+        "rows": "test co lại còn vài trăm dòng",
+        "pr": "không đủ dòng dương để ước lượng",
+        "note": "Khắc nghiệt nhất, và <b>tốn dữ liệu nhất</b>. Trên bộ 400 nghìn dòng với 0,2% gian lận, tập test còn quá ít ca dương để con số có nghĩa. Kết luận đúng là nói thẳng điều đó, không phải báo cáo một PR-AUC tính trên 3 dòng."
+      }
+    },
+    "segLabel": "Câu hỏi tổng quát hoá",
+    "svgAria": "Dải thời gian chia thành train, valid, test theo cách đã chọn",
+    "legend": {
+      "TR": "TR = train",
+      "VA": "VA = valid",
+      "TE": "TE = test",
+      "X": "bị loại"
+    },
+    "terms": {
+      "q": "Câu hỏi",
+      "fn": "Hàm",
+      "rows": "Còn lại",
+      "pr": "PR-AUC",
+      "note": "Đọc sao"
+    },
+    "oldest": "cũ nhất",
+    "newest": "mới nhất →",
+    "tags": {
+      "TR": "TR",
+      "VA": "VA",
+      "TE": "TE",
+      "X": "–"
+    },
+    "cardNote": "số dưới mỗi ô = card_id",
+    "dropNote": "ô gạch đứt = thẻ đã thấy trong train, bị loại khỏi valid/test",
+    "alt": "Chế độ {name}: trong 26 giao dịch xếp theo thời gian có {train} ô train, {valid} ô valid, {test} ô test. Hàm tương ứng: {fn}.",
+    "altDropped": "Chế độ {name}: trong 26 giao dịch xếp theo thời gian có {train} ô train, {valid} ô valid, {test} ô test, và {dropped} ô bị loại vì thẻ đã xuất hiện trong train. Hàm tương ứng: {fn}."
+  },
+  "testgate": {
+    "label": "Kéo qua vòng lặp phát triển — xem lúc nào tập test mới được mở",
+    "see": {
+      "see": "kéo từ bước 1 tới bước 6, hộp <b>test</b> vẫn khoá. Nó chỉ mở ở bước 7, sau khi cấu hình đã đóng băng — và mở <b>đúng một lần</b>. Sáu bước đầu đều chạy trên validation, và bạn được lặp chúng bao nhiêu lần cũng được.",
+      "wrong": "“liếc điểm test một cái cho biết thì có sao đâu”. Có: từ lúc đó mọi quyết định sau của bạn đều bị con số ấy ảnh hưởng, kể cả khi bạn tin là không. Cái nguy hiểm không phải một lần liếc, mà là <b>bạn không còn đo được</b> con số cuối lạc quan hơn thực tế bao nhiêu.",
+      "code": "<code>src/train.py</code> đọc valid và ghi <code>\"test_metrics\": None</code>. Chỉ <code>src/final_eval.py --confirm-freeze</code> điền ô đó, và nó từ chối chạy lần thứ hai cho cùng một model_version."
+    },
+    "steps": [
+      "Thêm/bớt feature",
+      "Dò siêu tham số",
+      "Ablation từng nhóm",
+      "Chạy nhiều seed",
+      "Chọn ngưỡng theo chi phí",
+      "Chốt cấu hình cuối",
+      "Báo cáo kết quả cuối"
+    ],
+    "step": "Bạn đang ở bước",
+    "stepAria": "Bước trong vòng lặp phát triển, từ 1 tới 7",
+    "svgAria": "Ba hộp dữ liệu: train, validation, test — hộp test có khoá",
+    "stepNow": "{n} / 7 — {step}",
+    "boxes": {
+      "train": [
+        "train",
+        "277.753 dòng"
+      ],
+      "valid": [
+        "validation",
+        "57.722 dòng"
+      ],
+      "test": [
+        "test",
+        "60.000 dòng"
+      ]
+    },
+    "testOpen": "MỞ · 1 lần",
+    "testLocked": "KHOÁ",
+    "inUse": "đang dùng",
+    "notUsed": "không dùng",
+    "verdictTest": "MỞ TẬP TEST — và đây là lần duy nhất",
+    "verdictFreeze": "ĐÓNG BĂNG cấu hình — chưa đọc gì cả",
+    "verdictValid": "Dùng VALIDATION · lặp lại bao nhiêu lần cũng được",
+    "whyTest": "Ngưỡng đã chọn xong trên validation và nằm trong artifact — final_eval chỉ đọc lại, không chọn lại.",
+    "whyFreeze": "Ghi lại hash của config + mã sinh feature. Sau bước này mà sửa gì thì hash đổi, và bạn thấy ngay.",
+    "whyValid": "Số lần được phép chạy: {n}.",
+    "altTestOpen": "MỞ, một lần duy nhất",
+    "altTestLocked": "khoá",
+    "alt": "Bước {n} trên 7 — {step}. Tập train: đang dùng. Tập validation: {valid}. Tập test: {test}. {verdict}."
+  },
+  "thgate": {
+    "label": "Hai cách nối ngưỡng với API — chọn “viết cứng” rồi huấn luyện lại và xem chuyện gì xảy ra",
+    "see": {
+      "see": "ở chế độ <b>artifact</b>, kéo số lần huấn luyện lại lên: hai con số luôn bằng nhau. Ở chế độ <b>viết cứng</b>, ngưỡng offline trôi theo mỗi lần train còn API đứng im ở 0,40/0,90 — và <b>không có gì báo lỗi</b>. API vẫn trả 200, log vẫn sạch, chỉ là bảng trong luận văn đang mô tả một hệ thống không tồn tại.",
+      "wrong": "“nhớ sửa service mỗi lần train lại là được”. Đó là một quy trình dựa vào trí nhớ, và nó hỏng đúng vào lúc bận nhất. Cách chặn là làm cho việc viết cứng <i>không viết ra được</i>: ngưỡng đi cùng model trong một file, cộng một test đọc mã nguồn service và báo lỗi nếu thấy hằng số ngưỡng.",
+      "code": "<code>train.py</code> ghi <code>meta[\"thresholds\"]</code> vào .joblib · <code>serve.py</code> đọc từ đó · <code>test_api_matches_offline_decisions</code> so 60 quyết định · <code>test_no_hardcoded_thresholds_in_service</code> quét chính file service."
+    },
+    "segLabel": "Cách nối",
+    "modes": {
+      "art": "Ngưỡng trong artifact",
+      "hard": "Ngưỡng viết cứng trong service"
+    },
+    "retrains": "Số lần đã huấn luyện lại",
+    "retrainsAria": "Số lần huấn luyện lại kể từ khi dựng service",
+    "svgAria": "Chuỗi: chọn ngưỡng trên validation, lưu vào artifact, API đọc ngưỡng",
+    "offline": "Ngưỡng đo được (offline)",
+    "api": "Ngưỡng API đang dùng",
+    "flow": [
+      [
+        "validation",
+        "chọn ngưỡng"
+      ],
+      [
+        "artifact .joblib",
+        "model + ngưỡng"
+      ],
+      [
+        "API /score",
+        "đọc ngưỡng"
+      ]
+    ],
+    "broken": "✕ mắt xích đứt — service giữ hằng số của riêng nó",
+    "noError": "không có lỗi nào được ném ra",
+    "oneSource": "✔ một nguồn sự thật · test so từng dòng quyết định",
+    "match": "<b>Khớp.</b> Ngưỡng trong luận văn đúng bằng ngưỡng hệ thống đang chạy.",
+    "mismatch": "<b>LỆCH.</b> Luận văn viết {offline}, hệ thống chạy {api}. Mọi con số recall / chi phí bạn báo cáo đều thuộc về một hệ thống khác với hệ thống đang phục vụ khách.",
+    "altModes": {
+      "art": "ngưỡng trong artifact",
+      "hard": "ngưỡng viết cứng"
+    },
+    "altMatch": "Hai bên khớp.",
+    "altMismatch": "Hai bên lệch nhau.",
+    "alt": "Chế độ {mode}, sau {v} lần huấn luyện lại: ngưỡng đo được {offline}, ngưỡng API dùng {api}. {verdict}"
+  },
+  "shap": {
+    "label": "Điểm gốc + đóng góp từng feature = điểm của giao dịch này",
+    "see": {
+      "see": "các thanh cộng dồn từ <b>điểm gốc</b> (tỉ lệ nền 0,002) tới <b>điểm cuối</b>, và tổng luôn khớp chính xác. Đổi sang giao dịch <b>Cho qua</b>: cùng bộ feature, nhưng gần như mọi thanh đổi chiều và độ dài nhỏ hơn hai bậc.",
+      "wrong": "“feature có SHAP lớn nhất là feature quan trọng nhất của mô hình”. Không — nó quan trọng nhất <i>với giao dịch này</i>. SHAP là giải thích cục bộ. Muốn nói về toàn mô hình thì phải lấy trung bình trị tuyệt đối trên nhiều dòng, và đó là một hình khác.",
+      "code": "<code>shap.TreeExplainer(pipe[\"model\"], bg, model_output=\"probability\").shap_values(X)</code>. <b>Bẫy:</b> mặc định (bỏ <code>model_output</code>) TreeExplainer cho mô hình nhị phân trả SHAP trong không gian <i>log-odds</i>, cộng lại ra raw margin chứ <b>không</b> ra xác suất — vẽ waterfall theo xác suất từ giá trị đó là sai. Muốn đúng đẳng thức \"điểm gốc + đóng góp = xác suất\" như hình thì phải yêu cầu <code>model_output=\"probability\"</code> kèm một tập nền <code>bg</code> (hoặc để log-odds rồi tự đổi qua sigmoid). Nhớ đưa <code>X</code> qua đúng phần tiền xử lý (<code>pipe[:-1].transform(row)</code>), và nhờ <code>set_output(transform=\"pandas\")</code> mà tên feature hiện ra thay vì Column_0…"
+    },
+    "cases": {
+      "block": {
+        "name": "Bị chặn (0,374)",
+        "base": 0.002,
+        "features": [
+          {
+            "name": "n_tx_1h = 6",
+            "shap": 0.21,
+            "why": "thẻ vừa quẹt 6 lần trong 1 giờ"
+          },
+          {
+            "name": "hour_sin/cos ≈ 3h",
+            "shap": 0.092,
+            "why": "rạng sáng"
+          },
+          {
+            "name": "amount_log = 16,0",
+            "shap": 0.061,
+            "why": "8,5 triệu — gấp 40 lần trung bình của thẻ"
+          },
+          {
+            "name": "secs_since_last=42",
+            "shap": 0.024,
+            "why": "cách lần trước 42 giây"
+          },
+          {
+            "name": "device = mobile",
+            "shap": -0.008,
+            "why": "thiết bị quen thuộc, kéo điểm xuống một chút"
+          },
+          {
+            "name": "city = HN",
+            "shap": -0.007,
+            "why": "thành phố quen"
+          }
+        ]
+      },
+      "allow": {
+        "name": "Cho qua (0,0002)",
+        "base": 0.002,
+        "features": [
+          {
+            "name": "n_tx_1h = 0",
+            "shap": -0.0009,
+            "why": "không có giao dịch nào trong 1 giờ qua"
+          },
+          {
+            "name": "hour_sin/cos ≈ 14h",
+            "shap": -0.0005,
+            "why": "giữa trưa"
+          },
+          {
+            "name": "amount_log = 11,9",
+            "shap": -0.0003,
+            "why": "150 nghìn — dưới mức trung bình của thẻ"
+          },
+          {
+            "name": "secs_since_last=86400",
+            "shap": -0.0001,
+            "why": "cách lần trước một ngày"
+          },
+          {
+            "name": "merchant = grocery",
+            "shap": -5e-05,
+            "why": "nhóm ít rủi ro"
+          },
+          {
+            "name": "device = pos",
+            "shap": 5e-05,
+            "why": "gần như không ảnh hưởng"
+          }
+        ]
+      }
+    },
+    "segLabel": "Giao dịch",
+    "sumNote": "điểm gốc + tổng đóng góp = điểm dự đoán — <i>đẳng thức</i> (không phải xấp xỉ) khi explainer chấm điểm trong <b>không gian xác suất</b>. Hai nhãn “chặn / cho qua” ở đây đọc theo <b>ngưỡng trong artifact</b> (CHẶN ≥ 0,0806, đo trên bộ mô phỏng ở bài Đánh giá), không phải số tròn 0,90 minh hoạ trong sơ đồ kiến trúc",
+    "warnTitle": "SHAP không phải tác động nhân quả",
+    "warn": "Dòng “<code>n_tx_1h = 6</code> đóng góp +0,21” nghĩa là: <b>trong mô hình này</b>, feature đó đẩy điểm lên chừng ấy so với điểm gốc. Nó <b>không</b> nghĩa là “nếu ép thẻ quẹt ít lại thì rủi ro giảm 0,21”. Mô hình học tương quan; SHAP giải thích trung thực cái mô hình đã học, kể cả khi cái đó là một tương quan giả. Muốn nói về nhân quả thì cần thiết kế thí nghiệm — xem bài A/B testing.",
+    "base": "điểm gốc (tỉ lệ nền)",
+    "total": "= điểm dự đoán",
+    "alt": "Giao dịch {name}. Điểm gốc {base}. {parts}. Tổng lại bằng điểm dự đoán {total}.",
+    "altPart": "{name} đóng góp {shap} ({why})"
+  },
+  "costmatrix": {
+    "label": "Vặn ba con số chi phí — xem ngưỡng tối ưu và tổng thiệt hại đi theo",
+    "see": {
+      "see": "kéo <b>COST_FN</b> lên: ngưỡng chặn tụt xuống — bỏ lọt càng đắt thì càng nên chặn sớm. Kéo <b>COST_FP_BLOCK</b> lên: ngưỡng chặn dâng lên. Ngưỡng “tốt” <b>không</b> là thuộc tính của mô hình; nó là thuộc tính của <i>bảng chi phí</i>. Đổi giả định kinh doanh mà không đổi ngưỡng là bỏ tiền ra ngoài cửa sổ. Để ý chấm tròn (đáy đường chi phí) luôn nằm đúng trên vạch <b>ngưỡng hoà vốn</b>: điều đó chỉ đúng vì điểm đã được <b>hiệu chỉnh</b> — mất hiệu chỉnh thì hai chỗ tách nhau và công thức hoà vốn hết dùng được (đây là chỗ Brier-thấp-nhưng-lệch-hiệu-chỉnh cắn lại).",
+      "wrong": "“ngưỡng mặc định 0,5 là trung lập nên an toàn”. 0,5 chỉ tối ưu khi bỏ lọt và báo nhầm tốn <i>bằng nhau</i>. Ở đây chúng lệch nhau 20 lần, nên 0,5 không trung lập — nó là một lựa chọn kinh doanh rất tệ mà không ai chọn một cách có ý thức.",
+      "code": "<code>breakeven()</code> trong <code>src/thresholds.py</code> cho công thức đóng; <code>pick_thresholds()</code> quét lưới trên validation kèm ràng buộc sức chứa. So hai con số là bài kiểm tra tỉnh táo rẻ nhất của cả dự án."
+    },
+    "sliders": {
+      "fn": "Bỏ lọt một vụ gian lận (COST_FN)",
+      "fnAria": "Chi phí bỏ lọt, đơn vị trăm nghìn đồng",
+      "fp": "Chặn nhầm một khách thật (COST_FP_BLOCK)",
+      "fpAria": "Chi phí chặn nhầm, đơn vị chục nghìn đồng",
+      "review": "Một lần gọi xác minh (COST_REVIEW)",
+      "reviewAria": "Chi phí xác minh, đơn vị chục nghìn đồng"
+    },
+    "actions": [
+      "ALLOW",
+      "REVIEW",
+      "BLOCK"
+    ],
+    "rowFraud": "gian lận",
+    "rowLegit": "hợp lệ",
+    "svgAria": "Đường tổng chi phí theo ngưỡng chặn, có đánh dấu điểm thấp nhất",
+    "axisLow": "ngưỡng chặn thấp",
+    "axisHigh": "ngưỡng chặn cao →",
+    "blockBest": "Ngưỡng chặn tối ưu",
+    "blockNote": "công thức hoà vốn",
+    "reviewBest": "Ngưỡng xác minh tối ưu",
+    "loss": "Tổng thiệt hại / 60.000 giao dịch",
+    "million": "{n} triệu ₫",
+    "thousand": "{n} nghìn ₫",
+    "reviewOff": "không áp dụng",
+    "reviewIf": "nếu đội đủ sức chứa",
+    "reviewOut": "REVIEW bị loại khỏi bài toán",
+    "saving": "rẻ hơn {pct}% so với không làm gì",
+    "altReview": "Với bỏ lọt {fn}, chặn nhầm {fp}, xác minh {review}: ngưỡng xác minh hoà vốn {tReview}, ngưỡng chặn hoà vốn {tBlock} (biên REVIEW→BLOCK, không phải biên hai hành động cFP/(cFN+cFP)). Đường tổng chi phí có đáy tại ngưỡng {best}, tổng {total} triệu đồng trên 60.000 giao dịch, rẻ hơn {pct}% so với cho qua tất.",
+    "altNoReview": "Với bỏ lọt {fn}, chặn nhầm {fp}, xác minh {review}: REVIEW không tối ưu ở bảng chi phí này nên không dùng; ngưỡng chặn hoà vốn {tBlock} (biên ALLOW→BLOCK cFP/(cFN+cFP) — REVIEW bị loại vì một lần xác minh đắt hơn cả chặn nhầm). Đường tổng chi phí có đáy tại ngưỡng {best}, tổng {total} triệu đồng trên 60.000 giao dịch, rẻ hơn {pct}% so với cho qua tất."
+  },
+  "plan14": {
+    "see": {
+      "see": "chuyển sang <b>Loại thời gian</b>: dải <i>deliverable</i> trên cùng không phải phần lẻ — ở ba ngày mốc nó chiếm từ một phần tư tới gần một nửa thời gian của ngày. Đó là phần mà lịch học tự làm thường quên tính, và là lý do người ta trượt lịch từ tuần thứ hai chứ không phải vì đọc chậm.",
+      "wrong": "“ngày nào bận thì đọc bù hôm sau”. Bù được phần <i>đọc</i>. Phần <b>deliverable</b> thì không, vì bài hôm sau lấy đúng file hôm nay làm đầu vào — bỏ deliverable ngày 8 (<code>pipeline.py</code>) là ngày 10 không có gì để huấn luyện thành <code>.joblib</code>, và ngày 11 không có gì để đóng gói.",
+      "code": "không có code — đây là dữ liệu <code>DAYS</code> trong chính trang này, và cùng dữ liệu đó sinh ra lịch bên dưới lẫn các con số ở trang chủ."
+    },
+    "label": "Mười bốn ngày — bấm một ngày để xem nó lấy bài từ chặng nào và trả ra deliverable gì. Ba số ngày <b>in đậm</b> dưới trục là ba mốc: {miles}",
+    "segLabel": "Tô màu theo",
+    "modes": {
+      "phase": "Chặng",
+      "kind": "Loại thời gian"
+    },
+    "svgAria": "Mười bốn cột, mỗi cột một ngày, chiều cao là số giờ",
+    "kinds": {
+      "read": "đọc",
+      "practice": "thực hành",
+      "deliverable": "deliverable"
+    },
+    "dayRow": "ngày",
+    "hourRow": "giờ",
+    "detail": "<b>Ngày {n} · {time} — {title}</b><br>Chặng: {phases}<br>Bài: {lessons}<br><b>Deliverable:</b> {out}",
+    "mile": "ngày {n} ({name})",
+    "alt": "{days} ngày, tổng {total} giờ, trung bình {mean} giờ/ngày. Nhẹ nhất ngày {lo} ({loHours} giờ), nặng nhất ngày {hi} ({hiHours} giờ) — chênh nhau chưa tới {gap} giờ, nên không có ngày nào rảnh để dồn việc sang: trượt một ngày là trượt cả chuỗi. Số ngày in đậm dưới trục là ba mốc: {miles}.",
+    "desc": "Số giờ từng ngày: {list}.",
+    "descDay": "ngày {n} {h} giờ",
+    "navAria": "Chọn ngày để xem chi tiết",
+    "dayAria": "Ngày {n}"
+  },
+  "loop10": {
+    "label": "Bấm một mũi tên quay lui để xem cái gì đẩy bạn về bước đó",
+    "see": {
+      "see": "ở chế độ <b>thực tế</b>, gần như mọi mũi tên quay lui đều xuất phát từ <b>bước 8 — Đánh giá</b>. Đánh giá không phải vạch đích, nó là chỗ bạn <i>biết được mình phải quay lại đâu</i>. Bật sang chế độ \"thẳng một mạch\" để thấy tấm bản đồ mà người mới mang trong đầu — và vì sao nó làm họ hoảng khi vòng đầu tiên cho kết quả xấu.",
+      "wrong": "“làm xong bước n thì bước n vĩnh viễn xong”. Không bước nào xong hẳn cho tới khi cả hệ thống xong. Ngược lại cũng sai: quay lui <b>không</b> phải dấu hiệu bạn làm hỏng — nó là hình dạng bình thường của công việc này.",
+      "code": "lịch 8 tuần ở bài <b>Lộ trình chuẩn</b> giữ nguyên pipeline và cách chia tập từ tuần 3 sang tuần 4 chính là để vòng 8 → 5 (thêm feature, đo lại) chạy được mà không phải dựng lại từ đầu."
+    },
+    "steps": [
+      "Đóng khung",
+      "Lấy dữ liệu",
+      "EDA",
+      "Làm sạch",
+      "Feature",
+      "Chia tập",
+      "Huấn luyện",
+      "Đánh giá",
+      "Chạy thật",
+      "Giám sát"
+    ],
+    "back": [
+      {
+        "from": 8,
+        "to": 5,
+        "why": "Đánh giá xong thấy điểm thấp → nghĩ thêm feature. Đây là vòng bạn đi nhiều lần nhất."
+      },
+      {
+        "from": 8,
+        "to": 1,
+        "why": "Chỉ số đẹp nhưng vô dụng với việc kinh doanh → hoá ra đóng khung sai câu hỏi ngay từ đầu."
+      },
+      {
+        "from": 8,
+        "to": 6,
+        "why": "Điểm validation tốt bất thường → nghi rò rỉ → phải chia lại tập."
+      },
+      {
+        "from": 10,
+        "to": 5,
+        "why": "Drift: phân phối đầu vào lệch so với lúc train → feature phải tính lại."
+      },
+      {
+        "from": 10,
+        "to": 7,
+        "why": "Chất lượng tụt theo thời gian → huấn luyện lại trên dữ liệu mới."
+      },
+      {
+        "from": 3,
+        "to": 2,
+        "why": "EDA lộ ra cột thiếu, mốc thời gian sai, hoặc nhãn chưa có → phải đi lấy lại dữ liệu."
+      }
+    ],
+    "segLabel": "Cách nhìn",
+    "modes": {
+      "real": "Thực tế — có vòng lặp",
+      "ideal": "Như người mới tưởng — thẳng một mạch"
+    },
+    "whyIdeal": "Không có mũi tên quay lui — và đó chính là chỗ sai",
+    "whyNone": "Chọn một mũi tên",
+    "why": "Bước {from} → bước {to}: {why}",
+    "altIdeal": "Mười bước xếp thành một hàng thẳng, {steps}, không có đường quay lui nào. Đây là bản đồ sai.",
+    "alt": "Mười bước {steps}, cộng thêm {n} đường quay lui: {back}.",
+    "altBack": "từ bước {from} về bước {to} ({why})"
+  },
+  "scale2d": {
+    "label": "Cùng một bộ điểm, cùng một câu hỏi “ai gần ★ nhất?” — đổi thang đo là đổi câu trả lời",
+    "see": {
+      "see": "ở <b>đơn vị thô</b>, láng giềng gần nhất của ★ (160 nghìn ₫, 8 lần quẹt) là giao dịch <b>162 nghìn ₫ / 1 lần quẹt</b> — lệch tiền đúng 2 nghìn, nhưng hành vi thì trái ngược hẳn. Cột tiền có biên độ lớn hơn cột đếm hàng trăm lần nên nó nuốt trọn phép tính khoảng cách. Bấm <b>chuẩn hoá</b>: láng giềng đổi sang <b>140 nghìn ₫ / 9 lần quẹt</b> — giao dịch <i>cùng kiểu hành vi</i>. Không cột nào “quan trọng hơn” cả; chỉ là khi chưa chuẩn hoá thì <b>đơn vị đo đang chọn hộ bạn</b>.",
+      "wrong": "“chuẩn hoá là bước làm đẹp, không đổi kết quả”. Nó đổi thẳng kết quả của <b>mọi</b> mô hình đo khoảng cách hoặc phạt trọng số: k-NN, k-means, SVM, hồi quy có regularization, mạng nơ-ron. Cây thì <b>không</b> — cây chia theo ngưỡng từng cột nên bất biến với việc đổi thang.",
+      "code": "<code>StandardScaler()</code> đặt <b>bên trong</b> Pipeline, để nó chỉ học trung bình/độ lệch từ tập train."
+    },
+    "segLabel": "Thang đo",
+    "modes": {
+      "raw": "Đơn vị thô (₫ và lần)",
+      "std": "Đã chuẩn hoá (z-score)"
+    },
+    "axisX": "số tiền",
+    "axisY": "số lần quẹt/1h",
+    "nearest": "Gần ★ nhất: giao dịch {amount} nghìn ₫ / {count} lần quẹt",
+    "altModes": {
+      "std": "đã chuẩn hoá",
+      "raw": "đơn vị thô"
+    },
+    "alt": "Chín giao dịch vẽ theo hai trục: số tiền (nghìn ₫) và số lần quẹt trong một giờ. Điểm ★ là {starAmount} nghìn ₫ và {starCount} lần quẹt. Ở thang {mode}, láng giềng gần nhất của ★ là điểm {amount} nghìn ₫ / {count} lần quẹt."
+  },
+  "baserate": {
+    "label": "1.000 giao dịch. Kéo ba thanh, đếm xem trong số bị báo động có bao nhiêu ca đúng",
+    "see": {
+      "see": "để recall 90% và FPR 5% cố định — đã là một mô hình tốt — rồi kéo <b>tỉ lệ nền</b> từ 20% xuống 0,2%. Số ô sẫm (bắt đúng) teo từ 180 còn 2 ô, trong khi khối vàng (báo nhầm) còn nhích lên, từ 40 thành 50 ô. Cùng một mô hình, precision rơi từ ~82% xuống ~4%. <b>Chất lượng mô hình không đổi; cái đổi là bài toán.</b>",
+      "wrong": "“mô hình chính xác 99% thì 99% cảnh báo của nó là đúng”. Hai con số đó không liên quan gì nhau. Cái quyết định tỉ lệ cảnh báo đúng là <b>tỉ lệ nền</b>, và trong bài gian lận nó thường dưới 1%.",
+      "code": "đây là lý do bài <b>Đo lường</b> báo cáo PR-AUC (nhạy với tỉ lệ nền) chứ không phải ROC-AUC, và <b>luôn kèm tỉ lệ nền</b>."
+    },
+    "sliders": {
+      "base": "Tỉ lệ gian lận thật (tỉ lệ nền)",
+      "baseAria": "Tỉ lệ nền, phần nghìn",
+      "recall": "Bắt được bao nhiêu ca gian lận (recall)",
+      "recallAria": "Recall",
+      "fpr": "Báo nhầm bao nhiêu ca sạch (FPR)",
+      "fprAria": "Tỉ lệ dương tính giả, phần nghìn"
+    },
+    "legend": {
+      "tp": "gian lận & bị bắt (TP)",
+      "fp": "sạch nhưng bị báo (FP)",
+      "fn": "gian lận mà lọt (FN)",
+      "tn": "sạch & yên (TN)"
+    },
+    "precisionNote": "trong số ca bị báo động, tỉ lệ thật sự là gian lận (precision)",
+    "precision": "{prec}%  —  {tp} đúng trên {alarms} lần báo động",
+    "alt": "Trong 1.000 giao dịch với tỉ lệ nền {base}%: {pos} ca gian lận thật, mô hình bắt được {tp} và để lọt {fn}; {neg} ca sạch, mô hình báo nhầm {fp}. Tổng cộng {alarms} lần báo động, trong đó {tp} lần đúng — precision {prec}%."
+  },
+  "bootci": {
+    "label": "Kéo thanh: khoảng của từng mô hình có nhúc nhích không, khoảng của hiệu thì sao?",
+    "see": {
+      "see": "hai điều cùng lúc, và cái thứ hai mới là điểm chính. <b>Một:</b> kéo ρ suốt từ 0 tới 0,95, hai thanh A và B <i>không hề nhúc nhích</i>, trong khi thanh Δ co lại hơn <b>bốn lần</b> (từ [0,011; 0,079] xuống [0,037; 0,053]) — cùng một dữ liệu, phép đo chênh lệch chính xác hơn hẳn chỉ nhờ ghép cặp. <b>Hai:</b> ở <i>mọi</i> giá trị ρ, khoảng A và khoảng B vẫn <b>chồng lấn</b> nhau (quanh 0,387–0,391) trong khi khoảng Δ <b>luôn nằm bên phải 0</b>. Nếu bạn kết luận bằng cách nhìn hai khoảng riêng chồng nhau, bạn đã kết luận <i>ngược</i> — trên đúng bộ số của bài này.",
+      "wrong": "“hai khoảng tin cậy chồng lấn ⇒ khác biệt không có ý nghĩa”. Sai, và là lỗi hay gặp nhất trong chương kết quả — khối này là một phản ví dụ chạy được. Chồng lấn ở mức nào cũng <b>không</b> trả lời được câu hỏi; phải dựng khoảng cho chính <b>hiệu</b> rồi xem nó có chứa 0 không. Chiều ngược lại cũng cần nhớ: ρ cao <i>không</i> làm chênh lệch to ra, nó chỉ làm phép đo chênh lệch <b>hẹp hơn</b> — nghĩa là với một chênh lệch nhỏ hơn, ghép cặp có thể là thứ duy nhất còn phát hiện nổi.",
+      "code": "<code>paired_ci</code> trong <code>src/evaluate.py</code> — mỗi vòng bootstrap lấy <b>cùng</b> bộ chỉ số hàng cho cả hai mô hình rồi tính Δ; cờ <code>significant</code> bật khi khoảng của Δ không chứa 0. Với quyết định nhị phân tại một ngưỡng thì dùng <b>McNemar</b>."
+    },
+    "rho": "Hai mô hình sai giống nhau tới mức nào (tương quan ρ)",
+    "rhoAria": "Mức tương quan giữa hai mô hình",
+    "axisNote": "PR-AUC của từng mô hình — hai khoảng này KHÔNG đổi khi kéo ρ",
+    "overlap": "CHỒNG LẤN",
+    "noOverlap": "không chồng lấn",
+    "sig": "không chứa 0, chênh lệch có ý nghĩa",
+    "notSig": "CÓ chứa 0, chưa kết luận được",
+    "verdict": "A 0,367 [{al}; {ah}]  ·  B 0,412 [{bl}; {bh}]  →  hai khoảng {overlap}   ·   Δ = +0,045 [{dl}; {dh}] → {sig}",
+    "altSig": "nằm hoàn toàn bên phải mốc 0.",
+    "altNotSig": "có chứa mốc 0.",
+    "alt": "Ba khoảng tin cậy 95%. Mô hình A: 0,367, khoảng {al} đến {ah}. Mô hình B: 0,412, khoảng {bl} đến {bh}. Hai khoảng này giữ nguyên với mọi giá trị ρ. Với ρ = {rho}, khoảng của hiệu Δ = 0,045 là {dl} đến {dh} — {sig} Ở mốc mặc định ρ = 0,52, ba khoảng này lệch ví dụ trong bài nhiều nhất 0,001 ở mỗi đầu: hình dựng khoảng bằng xấp xỉ chuẩn nên hai đầu đối xứng, còn khoảng bootstrap trong bài lấy theo phân vị nên hơi lệch một bên."
+  },
+  "logskew": {
+    "label": "Cùng 300 giao dịch, ba cách nhìn cột “số tiền”",
+    "see": {
+      "see": "ở <b>thô</b>, cột cao nhất nuốt 99% số giao dịch còn ba giao dịch trăm triệu kéo trục ra xa — histogram thành một vạch dựng đứng, không đọc được gì. <b>log1p</b> kéo cột cao nhất xuống còn dưới 10%: phân phối trải thành hình chuông, và đó là hình dạng mô hình tuyến tính học tốt. <b>Cắt đuôi</b> cũng làm hình dễ nhìn — nhưng đọc dòng số bên dưới: ba giao dịch 180, 320 và 500 triệu giờ mang <i>cùng một</i> giá trị.",
+      "wrong": "“lệch thì cắt đuôi cho gọn”. Trong bài gian lận, <b>đuôi chính là chỗ có tín hiệu</b> — giao dịch 500 triệu bất thường đúng là thứ bạn muốn bắt. log giữ nguyên thứ tự và độ lớn tương đối; cắt thì làm ba giao dịch rất khác nhau trở thành giống hệt nhau. Cắt là để chống <i>lỗi nhập liệu</i>, không phải để chống <i>số lớn</i>.",
+      "code": "<code>np.log1p</code> an toàn với số 0. Khối này cắt ở phân vị 99% cho thấy rõ trên 300 điểm; trên dữ liệu thật bài dùng <code>quantile([.001,.999])</code>, và ngưỡng đó phải lấy từ <b>train</b> rồi áp lại cho valid/test — tính trên toàn bộ dữ liệu là rò rỉ."
+    },
+    "segLabel": "Biến đổi",
+    "modes": {
+      "raw": "Thô",
+      "log": "log1p",
+      "clip": "Cắt 1% đuôi"
+    },
+    "thousand": "{n} nghìn ₫",
+    "million": "{n} triệu ₫",
+    "statRaw": "Cột cao nhất chứa {pct}% số giao dịch — cả phân phối dồn thành một vạch, không đọc được gì",
+    "statLog": "Cột cao nhất chỉ còn {pct}% — phân phối trải ra thành hình chuông, đọc được hình dạng",
+    "statClip": "Cột cao nhất {pct}%, nhưng 3 giao dịch lớn nhất (180 / 320 / 500 triệu ₫) giờ bị ép về CÙNG một giá trị",
+    "altModes": {
+      "raw": "thô",
+      "log": "log1p",
+      "clip": "đã cắt 1% đuôi trên"
+    },
+    "alt": "Histogram 300 giao dịch, thang {mode}. Giá trị nhỏ nhất {lo}, lớn nhất {hi}. Khoảng chia cao nhất chứa {pct}% số quan sát."
+  },
+  "onehot": {
+    "label": "Sáu giao dịch, một cột <code>city</code> — ba cách biến nó thành số mô hình ăn được",
+    "see": {
+      "see": "<b>LabelEncoder</b> cho ra một cột duy nhất 0/1/2 — gọn nhất, và sai nhất: mô hình tuyến tính sẽ đọc “Đà Nẵng = 2 lớn gấp đôi Huế = 1”. <b>One-hot</b> đúng nhưng mỗi giá trị mới là một cột mới — 3 thành phố thành 3 cột, 5.000 cửa hàng thành 5.000 cột. <b>Target encoding</b> giữ đúng một cột và mang được thông tin, nhưng nhìn kỹ: giá trị của mỗi thành phố được tính <i>từ chính cột nhãn</i>.",
+      "wrong": "“target encoding tốt hơn vì chỉ một cột mà vẫn nhiều thông tin”. Nó cũng là cách <b>rò rỉ dễ nhất</b>: nếu tính trung bình nhãn trên toàn bộ dữ liệu rồi mới chia tập, mỗi dòng đã được nhìn thấy nhãn của chính nó. Bắt buộc tính <b>trong từng fold</b> (out-of-fold), và có làm đúng thì vẫn cần làm mượt cho các hạng mục ít dòng.",
+      "code": "<code>OneHotEncoder(handle_unknown=\"infrequent_if_exist\", min_frequency=0.01)</code> cho lực lượng nhỏ; với lực lượng lớn thì <code>LGBMClassifier(categorical_feature=...)</code> thường gọn hơn cả hai."
+    },
+    "rows": [
+      {
+        "city": "Hà Nội",
+        "y": 0
+      },
+      {
+        "city": "Huế",
+        "y": 1
+      },
+      {
+        "city": "Đà Nẵng",
+        "y": 0
+      },
+      {
+        "city": "Hà Nội",
+        "y": 0
+      },
+      {
+        "city": "Huế",
+        "y": 0
+      },
+      {
+        "city": "Hà Nội",
+        "y": 1
+      }
+    ],
+    "cities": [
+      "Hà Nội",
+      "Huế",
+      "Đà Nẵng"
+    ],
+    "segLabel": "Cách mã hoá",
+    "modes": {
+      "label": "LabelEncoder (SAI)",
+      "onehot": "One-hot",
+      "target": "Target encoding"
+    },
+    "cols": {
+      "city": "city",
+      "label": "city_le",
+      "onehot": "is_{city}",
+      "target": "city_te",
+      "y": "y"
+    },
+    "notes": {
+      "label": "Một cột — nhưng đã bịa ra một thứ tự và một khoảng cách không tồn tại",
+      "onehot": "{n} cột cho {n} thành phố — đúng, nhưng đổi 5.000 cửa hàng thì thành 5.000 cột",
+      "target": "Một cột — nhưng mỗi số được tính từ chính cột y bên phải, nên phải tính out-of-fold"
+    },
+    "alts": {
+      "label": "Bảng 6 dòng: cột city được thay bằng một số nguyên 0, 1 hoặc 2 theo thứ tự Hà Nội, Huế, Đà Nẵng.",
+      "onehot": "Bảng 6 dòng: cột city được thay bằng ba cột 0/1, mỗi thành phố một cột, mỗi dòng đúng một số 1.",
+      "target": "Bảng 6 dòng: cột city được thay bằng trung bình nhãn của thành phố đó — {means}."
+    },
+    "cityMean": "{city} {mean}"
+  },
+  "fitdag": {
+    "label": "Bấm từng tập dữ liệu: cái gì được <b>học</b>, cái gì chỉ được <b>áp lại</b>",
+    "see": {
+      "see": "khối <b>Trạng thái đã học</b> ở dưới chỉ sáng lên (và chỉ có mũi tên đi vào) khi bạn chọn <b>train</b>. Với validation / test / serve, mũi tên đổi chiều: trạng thái <i>chảy ra</i> để áp lên dữ liệu mới. Cùng một chuỗi bước, khác đúng một chữ — <code>fit_transform</code> hay <code>transform</code>.",
+      "wrong": "“miễn là tôi cũng scale tập test thì công bằng”. Không — scale tập test <i>bằng mean/sd của chính nó</i> là rò rỉ, vì tham số đó chứa thông tin của tập test. Pipeline chặn lỗi này bằng cách không cho bạn cơ hội gõ sai: <code>pipe.predict()</code> chỉ gọi <code>transform</code>.",
+      "code": "<code>pipe.fit(X_train, y_train)</code> rồi <code>pipe.predict_proba(X_valid)</code>. Trong cross-validation, <code>cross_val_score(pipe, …)</code> tự <code>fit</code> lại pipeline <b>bên trong từng fold</b> — đó là điểm cộng lớn nhất của Pipeline."
+    },
+    "sets": {
+      "train": {
+        "name": "train (278k dòng)",
+        "note": "Chỉ ở đây Pipeline mới ĐƯỢC PHÉP học. fit() tính ra mean/sd của cột số và danh sách hạng mục của cột chữ, rồi cất vào chính đối tượng Pipeline."
+      },
+      "valid": {
+        "name": "validation",
+        "note": "transform() dùng LẠI mean/sd đã học từ train. Không tính lại — nếu tính lại thì validation đã rò thông tin của chính nó vào phép chuẩn hoá."
+      },
+      "test": {
+        "name": "test",
+        "note": "Cũng chỉ transform, và chỉ chạm đúng một lần ở cuối. Mọi tham số vẫn là của train."
+      },
+      "serve": {
+        "name": "serve (1 dòng, API)",
+        "note": "Một dòng duy nhất đi qua đúng đối tượng đã lưu trong .joblib. Đây là lý do train/serve không lệch: cùng một mã, cùng một trạng thái."
+      }
+    },
+    "state": [
+      [
+        "scaler.mean_",
+        "412,7"
+      ],
+      [
+        "scaler.scale_",
+        "318,4"
+      ],
+      [
+        "onehot.categories_",
+        "[HN, Huế, ĐN, hiếm]"
+      ],
+      [
+        "model.coef_",
+        "30 số"
+      ]
+    ],
+    "segLabel": "Tập dữ liệu",
+    "steps": [
+      "dữ liệu",
+      "scaler",
+      "one-hot",
+      "model",
+      "điểm số"
+    ],
+    "stateBox": "Trạng thái đã học (nằm trong .joblib)",
+    "learn": "HỌC ra tham số ↓",
+    "apply": "ÁP LẠI tham số đã học ↑",
+    "verbFit": "pipe.fit(X_train, y_train)   →   fit_transform ở từng bước",
+    "verbApply": "pipe.predict_proba(X_{set})   →   chỉ transform, KHÔNG fit lại",
+    "altFit": "Chuỗi bước dữ liệu → scaler → one-hot → model → điểm số. Với tập {name}, các bước biến đổi HỌC ra tham số và ghi vào khối \"Trạng thái đã học\": mean 412,7, sd 318,4, danh sách hạng mục.",
+    "altApply": "Chuỗi bước dữ liệu → scaler → one-hot → model → điểm số. Với tập {name}, khối \"Trạng thái đã học\" chảy ngược lên các bước biến đổi — tham số được áp lại, không tính lại."
+  },
+  "logit": {
+    "label": "Kéo hệ số và ngưỡng — xem cái nào đổi mô hình, cái nào chỉ đổi quyết định",
+    "wName": "Hệ số w (độ dốc của z)",
+    "wAria": "Hệ số w",
+    "threshold": "Ngưỡng quyết định",
+    "thresholdLine": "ngưỡng",
+    "axisX": "điểm số tuyến tính z = w·x  →  xác suất",
+    "block": "CHẶN",
+    "readout": "w = {w}  →  odds ratio e^w = {odds}   ·   ngưỡng {threshold} tương ứng cắt tại z = {z}",
+    "alt": "Đường cong sigmoid với hệ số w = {w}, biến điểm số tuyến tính thành xác suất từ 0 tới 1. Vạch ngưỡng nằm ở xác suất {threshold}; mọi giao dịch có xác suất trên vạch này bị chặn. Odds ratio tương ứng với w là {odds}.",
+    "see": {
+      "see": "kéo <b>hệ số w</b>: đường cong dựng đứng lên hay nằm bẹp xuống — đó là <i>mô hình</i> đổi, và nó chỉ đổi được bằng cách huấn luyện lại. Kéo <b>ngưỡng</b>: đường cong <b>đứng yên tuyệt đối</b>, chỉ có vạch ngang trượt lên xuống và vùng “chặn” đổi bề rộng. Hai thanh này điều khiển hai thứ khác hẳn nhau, và đó là lý do bài <b>Đo lường</b> chọn ngưỡng <i>sau khi</i> train xong.",
+      "wrong": "“hệ số 1,42 nghĩa là xác suất tăng 1,42”. Không — nó tác động lên <b>log-odds</b>. Đọc đúng là odds ratio: $e^{1{,}42} \\approx 4{,}14$, tức là odds gian lận nhân lên khoảng 4,1 lần khi feature tăng một đơn vị. Và vì sigmoid không tuyến tính, cùng một $w$ đẩy xác suất rất nhiều ở giữa và gần như không đẩy gì ở hai đầu.",
+      "code": "<code>model.predict_proba(X)[:, 1]</code> rồi tự so với ngưỡng. Đừng dùng <code>model.predict()</code> — nó cắt cứng ở 0,5, mà với 0,17% gian lận thì gần như không dòng nào vượt 0,5."
+    }
+  },
+  "treesplit": {
+    "label": "120 giao dịch trên hai trục. Nền tô theo xác suất mô hình gán cho vùng đó",
+    "modelGroup": "Mô hình",
+    "models": {
+      "one": "Một cây",
+      "rf": "Random Forest (30 cây song song)",
+      "gb": "Boosting (cây nông, tuần tự)"
+    },
+    "depth": "Độ sâu cây",
+    "fraud": "gian lận",
+    "clean": "sạch",
+    "rounds": "Số vòng boosting (cây sâu 2)",
+    "axisX": "số tiền →",
+    "readout": {
+      "one": "Độ sâu {d} · sai {err}/120 trên chính tập train — số này chỉ giảm hoặc đứng yên khi tăng độ sâu, nên KHÔNG dùng nó để chọn độ sâu",
+      "rf": "{trees} cây độ sâu {d}, lấy trung bình · sai {err}/120 trên train — nền mượt hơn hẳn một cây cùng độ sâu",
+      "gb": "{rounds} vòng, mỗi vòng một cây sâu 2 · sai {err}/120 trên train — ranh giới sắc dần theo số vòng"
+    },
+    "alt": "Mặt phẳng hai chiều (số tiền theo trục ngang, thời điểm/tần suất theo trục dọc) với 120 giao dịch. Nền được tô theo xác suất gian lận mà {model} gán cho từng vùng. Ranh giới gồm các hình chữ nhật vuông góc với trục. Mô hình phân loại sai {err} trên 120 điểm của chính tập huấn luyện.",
+    "altModel": {
+      "one": "một cây quyết định độ sâu {d}",
+      "rf": "trung bình {trees} cây độ sâu {d}",
+      "gb": "{rounds} vòng gradient boosting với cây sâu 2"
+    },
+    "see": {
+      "see": "với <b>một cây</b>, kéo độ sâu từ 1 lên 8: ranh giới luôn là các <b>hình chữ nhật vuông góc trục</b> — cây chỉ biết cắt theo một cột mỗi lần. Từ độ sâu 4–5 nó bắt đầu cắt những dải mảnh như sợi chỉ chỉ để ôm <i>từng điểm nhiễu lẻ</i>, và số sai trên train về 0: đó chính là học thuộc, nhìn thấy được. Bật <b>Random Forest</b>: vẫn là các hình chữ nhật, nhưng trung bình 30 cây làm nền chuyển màu mượt và các dải nhiễu mờ hẳn đi, vì mỗi cây chỉ thấy điểm nhiễu trong khoảng hai phần ba số lần bốc mẫu. Bật <b>Boosting</b>: cây chỉ sâu 2, từng cây một sửa phần dư của cây trước — ranh giới sắc nét dần theo số vòng chứ không đến từ một cây to.",
+      "wrong": "“cây sâu hơn thì mô hình tốt hơn”. Độ sâu là <b>núm chỉnh overfit</b>, không phải núm chỉnh chất lượng. Và “Random Forest với Boosting đều là nhiều cây nên na ná nhau” cũng sai: rừng trồng các cây <i>song song rồi lấy trung bình</i> để giảm phương sai, boosting trồng <i>tuần tự, mỗi cây sửa lỗi cây trước</i> để giảm độ chệch — hai cơ chế ngược nhau.",
+      "code": "<code>max_depth</code> và <code>min_samples_leaf</code> cho cây; với LightGBM thì núm tương đương là <code>num_leaves</code> và <code>min_child_samples</code>. Hình này để <code>min_samples_leaf = 1</code> như mặc định của sklearn — chính vì thế cây mới khoanh được từng điểm; đặt 4 thì các dải mảnh biến mất."
+    }
+  },
+  "calib": {
+    "label": "Trục ngang: mô hình nói bao nhiêu %. Trục dọc: thực tế đúng bao nhiêu %. Khớp nhau thì nằm trên đường chéo",
+    "modelGroup": "Mô hình",
+    "models": {
+      "raw": "class_weight=\"balanced\" — chưa hiệu chỉnh",
+      "cal": "Sau CalibratedClassifierCV"
+    },
+    "diagonal": "hiệu chỉnh hoàn hảo",
+    "axisX": "xác suất mô hình nói ra",
+    "axisY": "tỉ lệ đúng thực tế",
+    "group": {
+      "raw": "nhóm \"85%\" thực tế chỉ đúng 47%",
+      "cal": "nhóm \"85%\" thực tế đúng 86%"
+    },
+    "readout": "Sai lệch hiệu chỉnh trung bình {ece}   ·   ROC-AUC 0,948 (KHÔNG đổi giữa hai chế độ)   ·   {group}",
+    "altModel": {
+      "raw": "chưa hiệu chỉnh",
+      "cal": "sau khi hiệu chỉnh"
+    },
+    "altBin": "nói {said}% thì thực tế {real}%",
+    "alt": "Đường hiệu chỉnh của mô hình {model}: {bins}. Sai lệch hiệu chỉnh trung bình {ece}. ROC-AUC giữ nguyên 0,948 ở cả hai chế độ.",
+    "see": {
+      "see": "ở bản <b>chưa hiệu chỉnh</b>, cả đường nằm <i>dưới</i> đường chéo rất xa: mô hình nói “85%” nhưng thực tế chỉ 47% số ca đó là gian lận. Bật <b>đã hiệu chỉnh</b>, đường bám sát đường chéo. Và để ý dòng số: <b>ROC-AUC không đổi một chữ số nào</b> — vì hiệu chỉnh ở đây là một hàm <i>tăng chặt</i> áp lên chính mô hình cũ (kiểu sigmoid/Platt), nó không đảo thứ tự của bất kỳ cặp giao dịch nào.",
+      "wrong": "“AUC cao nghĩa là xác suất của tôi dùng được”. Không. AUC chỉ đo <b>thứ tự xếp hạng</b>. Một mô hình có thể xếp hạng hoàn hảo (AUC = 1,0) mà mọi xác suất nó in ra đều sai gấp mười lần. Thứ tự đủ cho “chọn 200 ca rủi ro nhất hôm nay”; nhưng hễ bạn <b>nhân xác suất với tiền</b> — công thức ngưỡng hoà vốn ở bài Quy ra tiền — thì con số phải đúng, không chỉ đúng thứ tự.",
+      "code": "muốn giữ nguyên thứ hạng như hình thì hiệu chỉnh <i>mô hình đã train</i> bằng một hàm tăng chặt, trên một tập hiệu chỉnh riêng: <code>CalibratedClassifierCV(FrozenEstimator(model), method=\"sigmoid\").fit(X_cal, y_cal)</code> (<code>FrozenEstimator</code> ở <code>sklearn.frozen</code>, từ 1.6; <code>cv=\"prefit\"</code> cũ đã bị bỏ). Cách <code>cv=5</code> ở trên train lại 5 bản sao của mô hình, còn isotonic là hàm bậc thang gộp nhiều điểm về cùng một giá trị — cả hai đều làm AUC xê dịch chút ít, không sai nhưng không còn \"không đổi một chữ số\". Kiểm bằng <code>calibration_curve</code> + Brier, nhưng nhớ Brier thấp một mình chưa chứng minh hiệu chỉnh tốt khi lớp dương hiếm."
+    }
+  },
+  "nngraph": {
+    "label": "Chạy xuôi tính dự đoán; chạy ngược nhân dồn đạo hàm. Xem gradient còn lại bao nhiêu khi về tới lớp đầu",
+    "act": {
+      "sig": "sigmoid (đạo hàm ≤ 0,25)",
+      "tanh": "tanh (đạo hàm ≤ 1, thực tế ~0,6)",
+      "relu": "ReLU (đạo hàm = 1 ở nhánh dương)"
+    },
+    "actGroup": "Hàm kích hoạt",
+    "layers": "Số lớp",
+    "residual": "Thêm nối tắt residual (x + f(x))",
+    "first": "lớp 1 (đầu)",
+    "last": "lớp {L} (cuối)",
+    "backward": "chạy ngược: gradient chảy từ cuối về đầu, mỗi lớp nhân thêm {step}",
+    "forward": "chạy xuôi: dữ liệu → dự đoán → loss",
+    "verdict": {
+      "dead": "lớp đầu gần như không nhận được tín hiệu nào",
+      "weak": "tín hiệu tới lớp đầu đã yếu đi nhiều",
+      "skip": "không teo: mỗi lớp nhân ít nhất 1 nhờ nhánh đi thẳng, nên gradient tới được lớp đầu",
+      "ok": "gradient tới được lớp đầu, mạng học được",
+      "explode": "không teo nữa nhưng lại PHÌNH (exploding) — đây là trần khi mọi lớp đều nhân đủ 1 + đạo hàm; mạng thật giữ nhánh f(x) nhỏ bằng khởi tạo và LayerNorm nên hệ số mỗi lớp gần 1"
+    },
+    "skipTerm": " + 1 (nối tắt)",
+    "readout": "{d}{skip} luỹ thừa {power} = {left} — {verdict}",
+    "altSkip": ", có nối tắt residual",
+    "alt": "Chuỗi {L} lớp. Mỗi lớp nhân gradient với hệ số {step} khi chạy ngược (hàm kích hoạt {act}{skip}). Tới lớp đầu tiên, gradient còn lại cỡ {left} so với lớp cuối. Các ô được tô đậm nhạt theo độ lớn đó.",
+    "see": {
+      "see": "để <b>sigmoid</b> và kéo số lớp lên 20: thanh gradient tắt dần từ phải sang trái và tới lớp đầu chỉ còn cỡ $10^{-12}$ — lớp đó <i>không học gì cả</i>, đúng con số ở mục tự kiểm của bài. Đổi sang <b>ReLU</b>: gradient giữ nguyên độ lớn suốt chuỗi. Hoặc bật <b>nối tắt residual</b> mà vẫn để sigmoid: gradient cũng sống sót, vì mỗi lớp giờ nhân với (1 + đạo hàm) thay vì chỉ đạo hàm.",
+      "wrong": "“vanishing gradient là do mạng quá lớn”. Không phải do số tham số mà do <b>số lớp nhân liên tiếp</b>: một mạng 3 lớp rất rộng thì không sao, một mạng 30 lớp rất hẹp thì chết. Nguyên nhân là phép nhân dây chuyền, nên thuốc cũng nhắm vào phép nhân đó: đổi hàm kích hoạt, hoặc mở một đường cho gradient đi thẳng.",
+      "code": "triệu chứng đọc được: in <code>p.grad.norm()</code> theo từng lớp sau <code>loss.backward()</code>. Thấy norm ở lớp đầu nhỏ hơn lớp cuối vài bậc độ lớn là đúng bệnh này."
+    }
+  },
+  "tfblock": {
+    "label": "Kéo số khối: shape có đổi không, và cái gì thì đổi?",
+    "blocks": "Số khối xếp chồng",
+    "blocksAria": "Số khối Transformer",
+    "input": "đầu vào ({seq}, {dm})",
+    "block": "khối {i}: attention + FFN, ra ({seq}, {dm})",
+    "more": "⋮ còn {rest} khối nữa, tất cả cùng shape",
+    "output": "đầu ra ({seq}, {dm}) — KHÔNG đổi dù bao nhiêu khối",
+    "bars": {
+      "shape": "shape đầu ra",
+      "shapeValue": "(512, 768) — hằng số",
+      "params": "tham số",
+      "paramsValue": "~{params} triệu",
+      "memory": "bộ nhớ activation",
+      "memoryValue": "~{mb} MB/mẫu"
+    },
+    "verdict": {
+      "small": "độ sâu này train được trên một GPU đơn",
+      "medium": "độ sâu này cần chú ý lr warmup và bộ nhớ",
+      "large": "độ sâu này cần hạ tầng nhiều GPU — shape vẫn khớp, nhưng đó không còn là ràng buộc chính"
+    },
+    "readout": "{n} khối · shape vẫn ({seq}, {dm}) · ~{params} triệu tham số · {verdict}",
+    "alt": "Sơ đồ {n} khối Transformer xếp chồng. Đầu vào và đầu ra của mọi khối đều có shape ({seq}, {dm}) — không đổi theo số khối. Số tham số xấp xỉ {params} triệu và bộ nhớ activation khi train xấp xỉ {mb} MB mỗi mẫu (fp16), cả hai tăng tuyến tính theo số khối.",
+    "see": {
+      "see": "dòng shape <b>(512, 768)</b> giữ nguyên ở đầu vào và đầu ra của <i>mọi</i> khối — đó là toàn bộ lý do xếp chồng được, và là thứ duy nhất \"không đổi\". Kéo lên 96 khối: hai thanh số tham số và bộ nhớ activation tăng <b>tuyến tính theo số khối</b> — cùng với độ ổn định khi huấn luyện (dòng chữ dưới hình), đó là những thứ thật sự chặn độ sâu.",
+      "wrong": "“shape khớp nghĩa là xếp bao nhiêu cũng được”. Shape khớp chỉ là điều kiện <i>cần</i>. GPT-3 dừng ở 96 khối không phải vì khối thứ 97 sai shape, mà vì compute, bộ nhớ và độ ổn định khi huấn luyện. Đây cũng là lý do residual + LayerNorm nằm sẵn trong mỗi khối chứ không phải tuỳ chọn.",
+      "code": "trong PyTorch là <code>nn.TransformerEncoderLayer</code> lặp <code>num_layers</code> lần. Số tham số xấp xỉ <code>12 · n · d²</code> — đổi <code>d</code> đắt hơn đổi <code>n</code> rất nhiều vì nó vào bình phương."
+    }
+  },
+  "prodloop": {
+    "label": "Bấm từng chặng. Chú ý trục thời gian đổi đơn vị ở đâu",
+    "steps": [
+      {
+        "name": "Khách quẹt thẻ",
+        "detail": "Giao dịch phát sinh tại cổng thanh toán."
+      },
+      {
+        "name": "Tra state",
+        "detail": "Redis/CSDL trả về n_tx_1h, hist_mean — các feature cần LỊCH SỬ. Đây là chặng dễ lệch train/serve nhất."
+      },
+      {
+        "name": "pipeline.predict_proba",
+        "detail": "sin/cos, scale, one-hot chạy BÊN TRONG pipeline đã lưu. Cùng một đối tượng đã fit trên train."
+      },
+      {
+        "name": "Quyết định theo ngưỡng",
+        "detail": "Ngưỡng đọc từ artifact, không hardcode: ≥0,90 CHẶN · ≥0,40 xác minh · còn lại cho qua."
+      },
+      {
+        "name": "Ghi log",
+        "detail": "Ghi ĐỦ: giao dịch + feature đã tính + điểm + quyết định. Thiếu feature đã tính là mất khả năng điều tra về sau."
+      },
+      {
+        "name": "Nhãn thật về",
+        "detail": "Khiếu nại của khách. TRỄ 30–60 NGÀY — và đây là chặng đổi mọi thứ: hôm nay bạn không biết hôm nay mô hình đúng hay sai."
+      },
+      {
+        "name": "Đo drift & huấn luyện lại",
+        "detail": "Vì nhãn về muộn, giám sát hằng ngày phải dựa vào drift của ĐẦU VÀO và tỉ lệ cảnh báo, không phải độ chính xác."
+      }
+    ],
+    "pick": "Chọn một chặng",
+    "ms": "{n} ms",
+    "days": "{n} ngày",
+    "axisBreak": "trục đổi đơn vị",
+    "axisFast": "0 → 26 mili-giây",
+    "axisSlow": "30 → 60 ngày",
+    "readout": "{name} — {time} sau khi quẹt thẻ",
+    "altFast": "{name} ở {ms} ms",
+    "altSlow": "{name} ở khoảng {days} ngày",
+    "alt": "Trục thời gian hai đoạn. Đoạn nhanh (0 tới 26 mili-giây): {fast}. Trục sau đó đổi đơn vị sang ngày: {slow}. Một mũi tên đứt nét khép vòng từ chặng cuối về chặng đầu.",
+    "see": {
+      "see": "năm chặng đầu nằm gọn trong <b>26 mili-giây</b> — cả vòng chấm điểm xong trước khi khách rút thẻ ra. Rồi trục phải <b>đổi đơn vị</b> để vẽ nổi chặng thứ sáu: nhãn thật về sau <b>45 ngày</b>. Khoảng trống giữa hai vùng là toàn bộ lý do bài <b>Giám sát</b> tồn tại.",
+      "wrong": "“có API chạy rồi thì đo chất lượng mỗi ngày là xong”. Không đo được: hôm nay bạn <i>chưa có nhãn</i> của hôm nay. Trong 30–60 ngày đó, thứ duy nhất quan sát được là phân phối đầu vào, tỉ lệ cảnh báo và độ trễ — nên đó chính là bộ chỉ số giám sát, còn PR-AUC thì phải chờ.",
+      "code": "hệ quả kiến trúc: log phải ghi <b>feature đã tính</b> chứ không chỉ giao dịch thô, vì 45 ngày sau bạn cần ghép nhãn vào đúng vector mà mô hình đã nhìn thấy — dựng lại từ dữ liệu thô lúc đó thường ra số khác."
+    }
+  },
+  "rankk": {
+    "label": "Hai danh sách chứa <b>đúng cùng 4 sản phẩm người dùng thích</b>, chỉ khác thứ tự",
+    "orders": {
+      "good": "Xếp tốt — thứ đúng nằm trên",
+      "bad": "Xếp tệ — cùng bộ đó nhưng nằm dưới"
+    },
+    "orderGroup": "Thứ tự trả về",
+    "cutoff": "K — cắt top mấy",
+    "liked": "người dùng thích",
+    "notLiked": "không thích",
+    "cut": "cắt tại K={K}",
+    "firstPos": "vị trí 1 (trên cùng)",
+    "readout": "Recall@{K} = {hit}/{total} = {recall}%   ·   NDCG@{K} = {ndcg}",
+    "alt": "Danh sách 10 vị trí, {order}. Các vị trí người dùng thích: {liked}. Cắt ở K = {K}: Recall@{K} bằng {recall} phần trăm, NDCG@{K} bằng {ndcg}.",
+    "see": {
+      "see": "để K = 10 rồi đổi qua lại giữa hai thứ tự: <b>Recall@10 giữ nguyên 100%</b> ở cả hai — cả 4 sản phẩm đúng đều nằm trong top-10, thế là đủ với nó. Nhưng <b>NDCG@10 tụt rõ rệt</b> ở thứ tự tệ, vì nó chiết khấu theo vị trí bằng $1/\\log_2(i+1)$. Nếu bạn báo cáo mỗi Recall@K, hai hệ thống rất khác nhau về trải nghiệm sẽ hiện ra giống hệt nhau trên bảng kết quả.",
+      "wrong": "“Recall@K cao là hệ gợi ý tốt”. Chỉ đúng khi người dùng chịu xem hết K mục. Trên điện thoại người ta nhìn 2–3 mục đầu, nên vị trí <i>là</i> chất lượng — và chỉ NDCG/MAP mới đo được điều đó. Ngược lại cũng cần nhớ: mọi chỉ số offline chỉ là đại diện; kết luận cuối vẫn phải đo online.",
+      "code": "<code>sklearn.metrics.ndcg_score(y_true, y_score, k=10)</code>. Và với dữ liệu có thời gian, chia tập phải là <b>leave-last-out theo thời gian</b>, không phải random — chia random ở bài gợi ý là rò rỉ tương lai."
+    }
+  },
+  "causaldag": {
+    "label": "Cùng một câu hỏi “X có làm giảm rời bỏ không?”, ba tình huống dữ liệu",
+    "modes": {
+      "obs": {
+        "name": "Dữ liệu quan sát",
+        "note": "Cả ba đường cùng tồn tại. Tương quan bạn đo được giữa X và Kết quả là TỔNG của tác động thật và đường vòng qua biến gây nhiễu — và không có phép thống kê nào tách chúng ra chỉ từ dữ liệu này."
+      },
+      "rct": {
+        "name": "A/B test (ngẫu nhiên hoá)",
+        "note": "Gán ngẫu nhiên CẮT ĐỨT mũi tên từ biến gây nhiễu tới X: giờ ai dùng X là do đồng xu quyết định, không do họ là ai. Đường vòng bị chặn, nên chênh lệch còn lại là ƯỚC LƯỢNG không chệch của tác động — vẫn kèm sai số, và vẫn cần giả định hai nhóm không lây sang nhau."
+      },
+      "adj": {
+        "name": "Hiệu chỉnh theo biến quan sát được",
+        "note": "Propensity score / hồi quy có kiểm soát cũng chặn đường vòng — NHƯNG chỉ với những biến gây nhiễu bạn ĐO ĐƯỢC. Biến gây nhiễu chưa đo (nét đứt) vẫn nguyên, và không có cách nào kiểm chứng nó từ chính dữ liệu."
+      }
+    },
+    "modeGroup": "Tình huống",
+    "nodes": {
+      "use": "dùng tính năng",
+      "outcome": "Kết quả",
+      "churn": "rời bỏ",
+      "confounder": "Biến gây nhiễu",
+      "size": "quy mô doanh nghiệp",
+      "hidden": "Nhiễu CHƯA",
+      "unmeasured": "đo được"
+    },
+    "effect": "tác động thật — thứ bạn muốn đo",
+    "cutRct": "ngẫu nhiên hoá cắt",
+    "cutAdj": "hiệu chỉnh chặn",
+    "readout": {
+      "obs": "Hai đường cùng nối X với Kết quả → tương quan đo được KHÔNG phải tác động",
+      "rct": "Chỉ còn MỘT đường → chênh lệch đo được LÀ tác động",
+      "adj": "Đường vòng quan sát được đã chặn, nhưng đường nét đứt vẫn còn → kết luận kèm giả định"
+    },
+    "altMode": {
+      "obs": "Mũi tên Nhiễu → X cũng tồn tại, tạo một đường vòng.",
+      "rct": "Mũi tên Nhiễu → X bị cắt bởi việc gán ngẫu nhiên.",
+      "adj": "Mũi tên Nhiễu → X bị chặn bằng hiệu chỉnh, nhưng có thêm một nút \"Nhiễu chưa đo được\" nối bằng nét đứt tới cả X và Kết quả."
+    },
+    "alt": "Sơ đồ nhân quả ba nút: X (dùng tính năng), Kết quả (rời bỏ), và Biến gây nhiễu (quy mô doanh nghiệp). Luôn có mũi tên X → Kết quả và mũi tên Nhiễu → Kết quả. {mode}",
+    "see": {
+      "see": "ở <b>dữ liệu quan sát</b> có hai đường từ X tới Kết quả: đường thẳng (tác động thật) và đường vòng qua <b>biến gây nhiễu</b>. Bật <b>A/B test</b>: mũi tên “nhiễu → X” <i>biến mất</i> — đó là tất cả những gì ngẫu nhiên hoá làm — đủ để cắt biến gây nhiễu, nhưng không xoá được may rủi khi chia nhóm. Bật <b>hiệu chỉnh</b>: mũi tên cũng bị chặn, nhưng chỉ với phần nhiễu <b>đo được</b>; phần nét đứt còn lại là cái giá bạn trả để không phải chạy thí nghiệm.",
+      "wrong": "“không chạy được thí nghiệm thì chịu, không nói gì về nhân quả được”. Sai — DiD, hồi quy gián đoạn, biến công cụ và propensity score đều cho kết luận nhân quả, chỉ là mỗi cái <b>đổi lấy một giả định không kiểm chứng trực tiếp được</b>. Chất lượng chương phương pháp nằm ở chỗ bạn nêu rõ giả định đó và kiểm nó gián tiếp, chứ không ở chỗ tránh nói.",
+      "code": "phần lớn công việc là vẽ được cái DAG này cho bài toán của bạn TRƯỚC khi chạy mô hình — nó quyết định biến nào phải kiểm soát và, quan trọng không kém, biến nào <b>không được</b> kiểm soát (kiểm soát một biến nằm giữa X và kết quả sẽ xoá mất chính tác động bạn đang đo)."
+    }
+  },
+  "funnel": {
+    "label": "Hai hình trả lời hai câu hỏi khác nhau — và không hình nào cần huấn luyện mô hình",
+    "steps": [
+      "Xem sản phẩm",
+      "Thêm vào giỏ",
+      "Bắt đầu thanh toán",
+      "Nhập thẻ",
+      "Đặt hàng thành công"
+    ],
+    "cohorts": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6"
+    ],
+    "questionGroup": "Câu hỏi",
+    "questions": {
+      "fn": "Mất khách ở BƯỚC nào?",
+      "co": "Nhóm khách nào tệ, và từ THÁNG nào?"
+    },
+    "readoutFunnel": "10.000 lượt xem → 910 đơn hàng = 9,1% chuyển đổi tổng · bước tụt sâu nhất: Xem → Thêm giỏ (−68%)",
+    "altStep": "{name} {n}",
+    "altStepDrop": "{name} {n} (giảm {drop}% so với bước trước)",
+    "altFunnel": "Biểu đồ phễu năm bước: {steps}.",
+    "cohort": "cohort",
+    "month": "tháng {j}",
+    "readoutCohort": "Cohort T3 rơi xuống 38% ngay tháng đầu (các cohort khác ~60%) — bất thường nằm ở NHÓM KHÁCH, không ở sản phẩm",
+    "altCohort": "Bảng nhiệt cohort: mỗi dòng là nhóm khách đăng ký một tháng, mỗi cột là số tháng kể từ khi đăng ký, ô là tỉ lệ còn hoạt động. {rows}.",
+    "see": {
+      "see": "<b>Phễu</b>: chỗ tụt sâu nhất là “Xem → Thêm giỏ” (mất 68%), nhưng chỗ đáng sửa nhất thường là “Bắt đầu thanh toán → Nhập thẻ” — mất 32% ở nhóm khách <i>đã có ý định mua</i>, tức là tiền đang rơi ngay trước cửa. <b>Cohort</b>: dòng T3 sáng lên khác hẳn — nhóm đăng ký tháng 3 rơi từ 100% xuống 38% ngay tháng sau. Một con số trung bình toàn công ty sẽ chôn mất dòng đó.",
+      "wrong": "“số giữ chân đang giảm, chắc sản phẩm tệ đi”. Có thể chỉ là <b>cơ cấu khách mới đổi</b> — một chiến dịch kéo về nhóm không hợp làm tụt trung bình, trong khi mọi cohort cũ vẫn y nguyên. Đó chính là lý do phải cắt theo cohort trước khi kết luận, và cũng là lý do câu hỏi này KHÔNG cần mô hình dự đoán nào.",
+      "code": "phễu: <code>COUNT(DISTINCT user_id)</code> theo từng bước, cùng một khung thời gian. Cohort: <code>DATE_TRUNC('month', MIN(order_ts))</code> làm nhãn cohort rồi <code>DATE_DIFF</code> ra số tháng — đúng hai truy vấn trong bài."
+    }
+  },
+  "ablation": {
+    "label": "Tháo từng mảnh khỏi mô hình đầy đủ. Thanh ngang là khoảng tin cậy 95%, không phải trang trí",
+    "configs": [
+      "Đầy đủ (đề xuất)",
+      "− feature chu kỳ (sin/cos)",
+      "− feature tốc độ giao dịch",
+      "− lệch so với thói quen",
+      "− chọn ngưỡng theo chi phí"
+    ],
+    "overlap": "chồng lấn",
+    "axisX": "PR-AUC {lo}",
+    "readout": "Chỉ {n}/4 mảnh có khoảng tách hẳn khỏi mô hình đầy đủ ({parts}) — hai mảnh feature còn lại cần bootstrap ghép cặp mới kết luận được, còn mảnh ngưỡng phải đo bằng tiền",
+    "altRow": "{name}: PR-AUC {auc}, khoảng {lo} đến {hi}",
+    "alt": "Biểu đồ khoảng tin cậy cho năm cấu hình. {rows}. Khoảng của cấu hình bỏ feature chu kỳ và của cấu hình bỏ lệch thói quen đều chồng lấn khoảng của cấu hình đầy đủ; chỉ cấu hình bỏ feature tốc độ nằm tách hẳn.",
+    "see": {
+      "see": "thanh của <b>− feature tốc độ</b> nằm tách hẳn khỏi thanh “đầy đủ” — mảnh đó chắc chắn đang gánh mô hình. Nhưng thanh của <b>− sin/cos</b> <i>chồng lấn</i> thanh đầy đủ: chênh 0,014 nằm gọn trong độ bất định, nên câu trung thực là “đóng góp nhỏ, cần bootstrap ghép cặp để nói chắc”, không phải “sin/cos cải thiện 0,014”. Và dòng <b>− chọn ngưỡng theo chi phí</b> có Δ đúng bằng <b>0</b> mà vẫn là dòng quan trọng: PR-AUC không thấy nó, tiền thì thấy (+23% thiệt hại).",
+      "wrong": "“ablation là xếp hạng feature theo Δ rồi lấy cái to nhất”. Hai chỗ hỏng: (1) Δ nhỏ hơn khoảng bất định thì chưa phải kết luận — mà so bằng cách nhìn hai khoảng chồng lấn cũng sai, phải bootstrap <b>ghép cặp</b> trên chính hiệu đó; (2) có những mảnh <b>không hiện ra trên chỉ số mô hình chút nào</b> mà vẫn quyết định giá trị thực tế — chọn ngưỡng theo chi phí là ví dụ ngay trong bảng này.",
+      "code": "mỗi dòng phải là một mục trong <b>experiment registry</b>: config, seed, artifact, ngày chạy. Bảng dựng lại từ trí nhớ vào tuần cuối là bảng không bảo vệ được."
+    }
+  },
+  "rollwin": {
+    "label": "Cùng tám giao dịch của một thẻ. Bỏ đi một mảnh cú pháp và xem cột <code>z_vs_history</code> làm gì",
+    "modeGroup": "Cách tính feature",
+    "modes": {
+      "ok": "sort + closed=\"left\"",
+      "noleft": "quên closed=\"left\"",
+      "nosort": "quên sort_values"
+    },
+    "columns": [
+      "ts",
+      "amount",
+      "n_tx_1h",
+      "hist_mean",
+      "z_vs_history"
+    ],
+    "readout": {
+      "ok": "hist_mean của dòng đầu = NaN, đúng như phải thế · giao dịch gian lận đầu tiên: z = {z}",
+      "noleft": "hist_mean của dòng đầu = {mean} chứ không phải NaN — sai lộ ra ngay từ dòng 1 · z của cùng giao dịch gian lận tụt từ {zOk} xuống {z}",
+      "nosort": "dòng NaN rơi vào giao dịch {nanAt} chứ không phải dòng đầu · giao dịch {first} lấy hist_mean = {mean} từ một giao dịch xảy ra SAU nó"
+    },
+    "altMode": {
+      "ok": "sắp theo thời gian và loại dòng hiện tại khỏi cửa sổ",
+      "noleft": "sắp theo thời gian nhưng cửa sổ gồm cả dòng hiện tại",
+      "nosort": "chưa sắp theo thời gian, cửa sổ chạy trên thứ tự dòng trong file"
+    },
+    "altRow": "{time} số tiền {amount}: n_tx_1h {n}, hist_mean {mean}, z {z}",
+    "alt": "Bảng tám giao dịch của một thẻ, ba giao dịch cuối là gian lận. Cách tính: {mode}. {rows}.",
+    "see": {
+      "see": "ở cách <b>đúng</b>, dòng đầu của thẻ là <code>NaN</code> (khách mới thì không có lịch sử — đó là dấu hiệu bạn làm đúng, không phải lỗi cần vá) và giao dịch gian lận đầu tiên có <code>z</code> lên tới ba chữ số. Bấm <b>quên closed=\"left\"</b>: không dòng nào báo lỗi, không dòng nào <code>NaN</code>, nhưng <code>z</code> của chính giao dịch gian lận <b>sụt xuống còn một chữ số</b> — vì số tiền bất thường đó đã được cộng vào cái \"mức thường ngày\" mà nó đang bị đem ra so. Feature càng cần bắt ca lớn thì càng tự bịt mắt mình ở đúng ca lớn. Và để ý một điều đúng ngay ở cách đúng: hai giao dịch gian lận <i>sau</i> lại có z nhỏ, vì lịch sử của chính thẻ đó đã bị giao dịch gian lận đầu tiên kéo lên. Đó là lý do <code>z_vs_history</code> phải đứng <b>cạnh</b> <code>secs_since_last</code> và <code>n_tx_1h</code> chứ không thay được chúng — một chuỗi rút nhanh liên tiếp là thứ mà nhóm feature tốc độ bắt, không phải nhóm so-với-thói-quen.",
+      "wrong": "“gồm hay không gồm dòng hiện tại thì lệch có một dòng, đáng gì”. Lệch một dòng, nhưng lệch <b>đúng cái dòng cực trị</b>, và lệch theo hướng làm mô hình trông giỏi hơn lúc train: <code>n_tx_1h</code> lúc train luôn nhiều hơn một so với con số mà API tính được lúc chạy thật, nên đây còn là một ca <b>lệch train/serve</b> kinh điển. Chế độ <b>quên sort_values</b> cho thấy cái tệ hơn nữa: “lịch sử” trở thành thứ tự dòng trong file, nên có dòng lấy giao dịch <i>tương lai</i> làm quá khứ mà vẫn ra số đẹp.",
+      "code": "ba dòng kiểm tra ở cuối bài chính là ba chế độ trên. Chạy <code>assert df.groupby(\"card_id\").head(1)[\"hist_mean\"].isna().all()</code> sau mỗi feature theo thời gian — nó bắt được cả hai lỗi này."
+    }
+  },
+  "meanmed": {
+    "label": "Kéo độ dài đuôi, xem trung bình rời khỏi chỗ “đa số nằm”",
+    "tail": "Vài giao dịch lớn nhất to cỡ nào",
+    "times": "gấp {k} lần",
+    "median": "trung vị",
+    "mean": "trung bình",
+    "axisMax": "{max} nghìn ₫",
+    "over": "→ {n} giao dịch vượt khung, lớn nhất {max} nghìn ₫",
+    "readout": "trung vị <b>{median} nghìn ₫</b> · trung bình <b>{mean} nghìn ₫</b> — chênh <b>{ratio} lần</b>, và <b>{below}%</b> số giao dịch nằm DƯỚI mức trung bình",
+    "altOver": "Trục cắt ở {max} nghìn đồng, {n} giao dịch nằm ngoài khung. ",
+    "alt": "Histogram 103 giao dịch. Ba giao dịch lớn nhất gấp khoảng {k} lần mức thường. {over}Trung vị {median} nghìn đồng, trung bình {mean} nghìn đồng, tỉ lệ giao dịch nằm dưới mức trung bình là {below} phần trăm.",
+    "see": {
+      "see": "ở mức nhỏ nhất hai vạch gần như chồng lên nhau. Kéo sang phải: <b>trung vị đứng yên</b> vì nó chỉ hỏi “giá trị ở giữa là bao nhiêu”, còn <b>trung bình chạy theo đuôi</b> — chỉ ba giao dịch cũng kéo được nó ra khỏi vùng mà 97% dữ liệu nằm. Đọc dòng số dưới hình: tỉ lệ giao dịch <i>dưới mức trung bình</i> đi từ 50% lên 97% — từ mức “gấp 18 lần” trở đi, toàn bộ 100 giao dịch thường đều nằm dưới trung bình. Trục cố ý <b>cắt ở phân vị 95</b> để phần thân còn đọc được — mấy giao dịch ra ngoài khung được ghi thành một dòng ở góc dưới phải, không dồn vào cột cuối.",
+      "wrong": "“trung bình là con số đại diện”. Nó đại diện cho <i>tổng chia đều</i>, chứ không cho <i>một giao dịch điển hình</i>. Với tiền, thu nhập, lượt xem — mọi thứ có đuôi dài — câu hỏi “một giao dịch thường là bao nhiêu” phải trả lời bằng trung vị. Trung bình vẫn đúng chỗ của nó: khi bạn cần TỔNG (doanh thu, thiệt hại cả tháng), vì tổng = trung bình × số dòng.",
+      "code": "<code>df.describe()</code> in sẵn cả hai: hàng <code>mean</code> và hàng <code>50%</code>. Hai hàng đó lệch nhau nhiều là dấu hiệu đuôi dài — và là lúc nên xem thêm <code>np.log1p</code> ở bài Biến số."
+    }
+  },
+  "broadcast": {
+    "label": "Cùng một phép cộng, ba cặp shape — trục nào được lặp ra",
+    "why": {
+      "row": "Căn từ PHẢI sang: 4 khớp 4. Chiều còn thiếu của b được coi là 1, rồi lặp lên 3.",
+      "col": "Cả hai cùng nở: a lặp theo cột, b lặp theo hàng. Đây là cách tạo bảng nhân, ma trận khoảng cách, lưới toạ độ.",
+      "bad": "Căn từ phải: 4 gặp 3, không bằng nhau và không có bên nào bằng 1 → NumPy dừng. Muốn cộng theo HÀNG thì phải viết b.reshape(3,1) để nói rõ 3 là chiều hàng."
+    },
+    "shapeGroup": "Cặp shape",
+    "result": "kết quả ({shape})",
+    "errorName": "ValueError",
+    "legend": "ô nét đứt = NumPy tự lặp ra, không nằm trong bộ nhớ",
+    "readoutOk": "<b>{shapes} → ({out})</b> · {why}",
+    "readoutBad": "<b>{shapes} → lỗi</b> · {why}",
+    "by": " nhân ",
+    "altOk": "Cặp shape {shapes} cho kết quả shape {out}. Ô vẽ nét đứt là ô NumPy tự lặp ra, không nằm trong bộ nhớ. {why}",
+    "altBad": "Cặp shape {shapes} không broadcast được. {why}",
+    "see": {
+      "see": "ô <b>nét đứt</b> là ô NumPy tự nhân bản ra — nó không tồn tại trong bộ nhớ, chỉ được đọc lại nhiều lần. Ở <b>(3,4)+(4,)</b> một hàng bị lặp xuống 3 lần; ở <b>(3,1)+(1,4)</b> cả hai đều nở và kết quả to hơn cả hai đầu vào. Ở ca <b>hỏng</b>, không ô nào lặp được vì 4 và 3 không khớp mà cũng không có số 1 nào để nở.",
+      "wrong": "“shape khác nhau thì cộng không được”. Ngược lại — broadcasting tồn tại chính để cộng được. Quy tắc chỉ có hai dòng: <b>căn từ phải sang</b>, và mỗi cặp chiều phải <b>bằng nhau hoặc có một bên bằng 1</b>. Hiểu hai dòng đó thì đọc mọi lỗi shape trong một phút.",
+      "code": "Khi bí, in <code>a.shape, b.shape</code> rồi căn từ phải sang bằng mắt. Cần nói rõ một chiều là hàng hay cột thì dùng <code>b.reshape(-1, 1)</code> (thành cột) hoặc <code>b[None, :]</code> (thành hàng) — đừng để NumPy đoán hộ."
+    }
+  },
+  "fittransform": {
+    "label": "Cùng dữ liệu, hai chỗ gọi <code>fit</code> — và con số đưa vào mô hình khác nhau",
+    "modeGroup": "Cách làm",
+    "modes": {
+      "ok": "fit trên TRAIN (đúng)",
+      "bad": "fit trên TẤT CẢ (rò rỉ)"
+    },
+    "source": "tập dùng để tính μ, σ",
+    "sourceSet": {
+      "ok": "chỉ TRAIN (8 dòng)",
+      "bad": "TRAIN + VALID (13 dòng)"
+    },
+    "legend": "● trên = valid · ● dưới = train",
+    "readout": {
+      "ok": "Giao dịch 900 ở tập valid nhận <b>z = {z}</b> — nó nổi bật đúng như nó phải nổi bật.",
+      "bad": "Giao dịch 900 giờ nhận <b>z = {z}</b>, thấp hơn hẳn: nó đã tự kéo μ và σ về phía mình. Mô hình thấy một thế giới “êm” hơn thế giới thật, và điểm số trên valid sẽ đẹp hơn thực tế."
+    },
+    "altSource": {
+      "ok": "chỉ tập train",
+      "bad": "cả train lẫn valid"
+    },
+    "alt": "Trục z-score. Thống kê μ và σ được tính từ {source}: μ bằng {mean}, σ bằng {sd}. Giao dịch lớn 900 ở tập valid có z bằng {z}.",
+    "see": {
+      "see": "ở cách <b>đúng</b>, μ và σ chỉ được tính từ 8 giá trị train — giao dịch 900 ở tập valid vẫn hiện ra là một điểm rất xa (z lớn), đúng như lúc chạy thật khi gặp một giao dịch chưa từng thấy. Đổi sang <b>fit trên tất cả</b>: μ và σ bị chính giao dịch 900 kéo lên, nên nó tự “bình thường hoá” chính mình — z tụt xuống, và mô hình của bạn trông giỏi hơn thực tế.",
+      "wrong": "“chỉ là scale thôi, có gì mà rò rỉ”. Rò rỉ không cần nhãn: bất kỳ con số nào <i>học được từ dữ liệu</i> (μ, σ, trung vị để điền, danh sách hạng mục, phân vị để cắt) mà nhìn thấy valid/test đều mang thông tin của tương lai vào mô hình. Đây là lý do mọi bước học tham số phải nằm trong <code>Pipeline</code>.",
+      "code": "<code>fit_transform</code> trên train, <code>transform</code> (KHÔNG có fit) trên valid/test. Đặt trong <code>Pipeline</code> thì sklearn tự làm đúng, kể cả bên trong từng fold của <code>cross_val_score</code> — và đó là lý do bài này ép dùng Pipeline ngay từ đầu."
+    }
+  },
+  "edapanel": {
+    "missing": [
+      [
+        "amount",
+        2
+      ],
+      [
+        "city",
+        11
+      ],
+      [
+        "device",
+        3
+      ],
+      [
+        "email",
+        58
+      ],
+      [
+        "refund_at",
+        91
+      ]
+    ],
+    "correlations": [
+      [
+        "n_tx_1h",
+        0.31
+      ],
+      [
+        "z_amount",
+        0.24
+      ],
+      [
+        "hour_sin",
+        0.12
+      ],
+      [
+        "is_night",
+        0.1
+      ],
+      [
+        "chargeback_flag",
+        0.94
+      ]
+    ],
+    "questions": {
+      "dist": {
+        "tab": "Phân phối",
+        "question": "Cột này có hình dạng gì?"
+      },
+      "rate": {
+        "tab": "Tỉ lệ theo nhóm",
+        "question": "Nhóm nào rủi ro hơn?"
+      },
+      "miss": {
+        "tab": "Thiếu",
+        "question": "Cột nào thiếu tới mức không dùng được?"
+      },
+      "corr": {
+        "tab": "Tương quan với nhãn",
+        "question": "Cột nào đáng ngờ là rò rỉ?"
+      }
+    },
+    "label": "Cùng một bộ dữ liệu — mỗi biểu đồ trả lời một câu hỏi khác",
+    "questionGroup": "Câu hỏi",
+    "axisSmall": "nhỏ",
+    "axisLarge": "lớn (đuôi dài)",
+    "rateTitle": "tỉ lệ gian lận (%) theo giờ trong ngày",
+    "corrTitle": "|tương quan| với nhãn",
+    "readout": {
+      "dist": "Lệch phải, đuôi dài — <b>không</b> phải hình chuông. Đây là lý do bài Biến số dạy <code>log1p</code>, và lý do phải đọc trung vị chứ không chỉ trung bình.",
+      "rate": "Rạng sáng (0–3h) cao gấp <b>hơn 3 lần</b> ban ngày. Đây chính là chỗ bạn tự tìm ra động lực cho mã hoá sin/cos — và nó không nhìn ra được từ bảng <code>describe()</code>.",
+      "miss": "<code>refund_at</code> thiếu 91% — nhưng <b>đừng bỏ vội</b>: nó thiếu vì <i>chưa hoàn tiền</i>, tức là thiếu MANG THÔNG TIN. Câu hỏi luôn là “vì sao thiếu”, không phải “thiếu bao nhiêu”.",
+      "corr": "<code>chargeback_flag</code> vượt hẳn phần còn lại. Đó là <b>kết quả</b> của việc phát hiện gian lận, không phải dấu hiệu có trước — dùng nó là rò rỉ. Điều đáng nhìn không phải con số 0,94 mà là <b>khoảng cách</b> giữa nó và cột đứng thứ hai."
+    },
+    "alt": {
+      "dist": "Histogram cột số tiền: lệch phải với đuôi dài về bên phải, đa số giá trị dồn ở nhóm nhỏ.",
+      "rate": "Biểu đồ cột tỉ lệ gian lận theo 24 giờ: cao nhất khoảng 2,6 phần trăm lúc 1 giờ sáng, thấp nhất khoảng 0,4 phần trăm lúc 7 giờ sáng.",
+      "miss": "Tỉ lệ thiếu theo cột: amount 2 phần trăm, device 3, city 11, email 58, refund_at 91.",
+      "corr": "Tương quan tuyệt đối với nhãn: chargeback_flag 0,94, n_tx_1h 0,31, z_amount 0,24, hour_sin 0,12, is_night 0,10."
+    },
+    "see": {
+      "see": "bốn ô này KHÔNG phải bốn cách vẽ cùng một thứ. Mỗi ô trả lời đúng một câu, và bỏ ô nào thì mất hẳn câu đó: bỏ <b>Thiếu</b> thì bạn điền trung vị cho một cột trống 91%; bỏ <b>Tương quan</b> thì <code>chargeback_flag</code> đi thẳng vào mô hình và bạn có một PR-AUC 0,98 hoàn toàn giả.",
+      "wrong": "“EDA là vẽ càng nhiều hình càng tốt”. Ngược lại: bốn câu hỏi này là <i>đủ</i> để đi tiếp, và hình thứ năm không trả lời câu nào mới thì chỉ tốn giờ. Cách kiểm tra một biểu đồ có đáng vẽ không: viết ra câu hỏi nó trả lời — không viết được thì đừng vẽ.",
+      "code": "Ô 1 <code>sns.histplot</code> · ô 2 <code>df_train.groupby(\"hour\")[\"Class\"].mean()</code> · ô 3 <code>df.isna().mean()</code> · ô 4 <code>df_train.corr(numeric_only=True)[\"Class\"].abs().sort_values()</code>. Chỉ ô 3 thuộc <b>Thì 1</b>: mức thiếu là thuộc tính cấu trúc. Ô 1 xem phân phối feature, ô 2 và ô 4 dùng quan hệ với nhãn — cả ba là Thì 2, chỉ chạy trên <b>train</b>."
+    }
+  },
+  "nnforward": {
+    "label": "Một batch đi qua mạng — mỗi tầng đổi số cột, phi tuyến thì không",
+    "rows": "Số dòng trong batch",
+    "neurons": "Nơ-ron ở tầng ẩn",
+    "layers": {
+      "input": "đầu vào",
+      "linear": "Linear({from},{to})",
+      "relu": "ReLU",
+      "sigmoid": "sigmoid"
+    },
+    "shapeFirst": "shape ({shape})",
+    "params": "{n} tham số",
+    "noParams": "không tham số",
+    "readout": "Tổng <b>{total} tham số</b> — và con số đó <b>không</b> phụ thuộc batch. Batch chỉ đổi cột đầu của mọi shape: ({batch},{cols}) vào, ({batch},1) ra — đúng {batch} xác suất, mỗi dòng một cái.",
+    "altLayer": "{layer} cho shape {shape}",
+    "altTimes": " nhân ",
+    "alt": "Chuỗi bảy tầng: {layers}. Tổng số tham số {total}, không phụ thuộc kích thước batch {batch}.",
+    "see": {
+      "see": "kéo <b>số dòng</b>: cột đầu tiên của mọi shape đổi theo, còn <i>số tham số không đổi chút nào</i> — batch chỉ là “bao nhiêu dòng đi cùng một lượt”. Kéo <b>số nơ-ron</b>: mọi shape ở giữa đổi VÀ số tham số tăng theo. Và để ý các ô <b>ReLU</b>: chúng không đổi shape và không có tham số nào — chúng chỉ bẻ cong.",
+      "wrong": "“nhiều nơ-ron hơn thì mạng thông minh hơn”. Nhiều nơ-ron hơn = nhiều tham số hơn = học thuộc dễ hơn. Với dữ liệu bảng vài trăm nghìn dòng, một mạng nhỏ (32–64) thường thắng một mạng to, và cả hai thường vẫn thua LightGBM — đó là kết luận của bài Dữ liệu bảng.",
+      "code": "Mỗi <code>nn.Linear(a, b)</code> có đúng <code>a×b + b</code> tham số (ma trận trọng số cộng bias). Cách gỡ lỗi shape nhanh nhất: in <code>x.shape</code> sau từng tầng — đúng những con số hình này đang hiện."
+    }
+  },
+  "losscurve": {
+    "cases": {
+      "under": {
+        "tab": "Thiếu khớp",
+        "why": "Hai đường <b>đi cùng nhau và dừng ở mức cao</b>. Mô hình chưa học nổi cả dữ liệu train — thêm dữ liệu không cứu được.",
+        "fix": "Mạng to hơn / train lâu hơn / bớt regularization / thêm feature. Và kiểm cả lỗi cấu hình: learning rate quá nhỏ cũng cho đúng hình này."
+      },
+      "good": {
+        "tab": "Vừa",
+        "why": "Hai đường cùng xuống, khe hở nhỏ và <b>ổn định</b>. Đây là hình dạng bạn muốn.",
+        "fix": "Dừng ở đáy của đường validation. Ghi lại epoch đó — nó là siêu tham số bạn phải báo cáo."
+      },
+      "over": {
+        "tab": "Quá khớp",
+        "why": "Train tiếp tục xuống, <b>validation quay đầu đi lên</b>. Từ điểm quay đầu trở đi, mô hình đang học thuộc nhiễu.",
+        "fix": "Early stopping tại đáy · dropout / weight decay · thêm dữ liệu. Đáy của đường validation chính là chỗ early stopping dừng."
+      },
+      "noisy": {
+        "tab": "Nhiễu / lr quá lớn",
+        "why": "Cả hai đường <b>nhảy lung tung</b>, có epoch tăng vọt. Đây không phải quá khớp — đây là tối ưu đang không hội tụ.",
+        "fix": "Giảm learning rate (thường chia 3–10) · tăng batch · kiểm dữ liệu chưa scale. Đừng train lâu hơn, nó không tự lành."
+      }
+    },
+    "label": "Bốn hình dạng đường loss, và mỗi hình dạng nói gì",
+    "caseGroup": "Tình huống",
+    "stopHere": "early stopping dừng ở đây",
+    "axisY": "loss",
+    "axisX": "epoch →",
+    "train": "train",
+    "validation": "validation",
+    "readout": "{why} <span class=\"wb-help\">(khe hở cuối: {gap})</span>",
+    "fix": "<b>Làm gì:</b> {fix}",
+    "alt": "Hai đường loss theo epoch, tình huống {case}. Loss train đi từ {trainFrom} xuống {trainTo}; loss validation từ {valFrom} tới {valTo}. Khe hở cuối giữa hai đường là {gap}.",
+    "see": {
+      "see": "thứ đáng đọc không phải <i>độ cao</i> của hai đường mà <b>khe hở giữa chúng</b> và <b>hướng của đường validation</b>. Quá khớp và thiếu khớp có loss train khác nhau một trời một vực nhưng cùng là “mô hình dùng không được” — phân biệt chúng bằng khe hở, không bằng con số.",
+      "wrong": "“validation loss tăng nghĩa là code sai”. Không — với mạng nơ-ron, validation quay đầu là chuyện <b>bình thường và dự đoán được</b>; nó chính là lý do early stopping tồn tại. Cái đáng sợ hơn là đường validation <i>nhảy lung tung</i>: đó mới là dấu hiệu learning rate sai hoặc dữ liệu chưa scale.",
+      "code": "Ghi <code>train_loss</code> và <code>val_loss</code> mỗi epoch vào một list rồi vẽ — 5 dòng code, và nó tiết kiệm hàng giờ đoán mò. Trong luận văn, một hình như thế này biện minh cho con số epoch bạn chọn tốt hơn mọi câu chữ."
+    }
+  },
+  "residual": {
+    "cases": {
+      "ok": "Mô hình ổn",
+      "bias": "Thiếu một phi tuyến",
+      "het": "Sai số nở theo x"
+    },
+    "label": "Phần dư nói mô hình sai <i>ở đâu</i> — MAE chỉ nói sai <i>bao nhiêu</i>",
+    "caseGroup": "Tình huống",
+    "width": "Độ rộng khoảng dự đoán",
+    "axisY": "phần dư = thật − dự đoán",
+    "axisX": "giá trị dự đoán →",
+    "verdict": {
+      "bias": "MAE từ {from} lên {to}: con số chỉ nói sai nhiều hơn, không nói sai ở đâu. Phần dư thì đã cong — mô hình sai <b>có hệ thống</b> ở hai đầu.",
+      "het": "khoảng rộng đều là sai loại: một phần ba bên trái phủ {left}%, một phần ba bên phải chỉ phủ {right}%, dù độ phủ trung bình trông ổn.",
+      "ok": "phần dư không có hình dạng nào, đúng như mong đợi. Chỉnh thanh trượt tới khi độ phủ đạt mức bạn hứa (thường 90 hoặc 95%)."
+    },
+    "readout": "MAE <b>{mae}</b> · độ phủ thực tế của khoảng: <b>{coverage}%</b> — {verdict}",
+    "alt": "Biểu đồ phần dư, tình huống {case}, dải khoảng dự đoán rộng {width} lần độ lệch chuẩn. MAE bằng {mae}, độ phủ thực tế {coverage} phần trăm.",
+    "see": {
+      "see": "ở <b>Mô hình ổn</b>, phần dư rải đều quanh vạch 0 — không hình dạng nào. Đổi sang <b>Thiếu một phi tuyến</b>: MAE tăng lên, nhưng con số đó không cho biết sai ở đâu — phần dư thì vẽ thành một đường cong rõ ràng: mô hình sai <i>có hệ thống</i> ở hai đầu. Đổi sang <b>Sai số nở</b>: phần dư loe ra hình phễu, nghĩa là một khoảng dự đoán rộng cố định sẽ vừa quá rộng ở đầu này vừa quá hẹp ở đầu kia.",
+      "wrong": "“MAE thấp là mô hình tốt”. MAE là một con số duy nhất cho toàn bộ tập — nó không phân biệt được “sai đều ở mọi nơi” với “rất đúng ở giữa, sai hệ thống ở hai đầu”, mà hai thứ đó dẫn tới hai hành động hoàn toàn khác nhau. Vẽ phần dư <b>trước</b> khi tin MAE.",
+      "code": "<code>resid = y_true - y_pred</code> rồi <code>plt.scatter(y_pred, resid)</code> và một đường ngang ở 0. Với khoảng dự đoán, con số phải báo cáo là <b>độ phủ thực tế</b> (bao nhiêu phần trăm điểm thật rơi vào khoảng), không phải độ rộng bạn đặt ra."
+    }
+  },
+  "confmat": {
+    "classes": [
+      "thẻ giả",
+      "chiếm tài khoản",
+      "thương gia gian",
+      "hoàn tiền gian",
+      "hợp lệ"
+    ],
+    "label": "Cùng một ma trận — đổi cách chuẩn hoá là đổi hẳn kết luận",
+    "viewGroup": "Hiển thị",
+    "views": {
+      "raw": "Số đếm",
+      "row": "Chuẩn hoá theo HÀNG (recall)",
+      "col": "Chuẩn hoá theo CỘT (precision)"
+    },
+    "predicted": "mô hình đoán →",
+    "actual": "thật",
+    "readout": "<b>macro-F1 {macro}</b> · weighted-F1 {weighted} · micro-F1 {micro} — cùng một mô hình, chênh nhau <b>{ratio} lần</b>. F1 của lớp hiếm nhất ({rarest}) chỉ <b>{f1}</b>.",
+    "altViews": {
+      "raw": "số đếm",
+      "row": "chuẩn hoá theo hàng",
+      "col": "chuẩn hoá theo cột"
+    },
+    "alt": "Ma trận nhầm lẫn 5 lớp, hiển thị {view}. F1 từng lớp: {f1List}. macro-F1 {macro}, weighted-F1 {weighted}, micro-F1 {micro}.",
+    "see": {
+      "see": "ở <b>Số đếm</b>, ô “hợp lệ → hợp lệ” với 4.960 đậm hẳn, còn mọi ô khác nhạt gần như nhau — bảng trông như một mô hình hoàn hảo. Đổi sang <b>chuẩn hoá theo hàng</b>: bốn lớp gian lận hiện nguyên hình, và bạn thấy phần lớn ca bị đẩy nhầm vào cột “hợp lệ”. Ba con số F1 dưới hình chênh nhau rất xa trên <i>cùng</i> ma trận này.",
+      "wrong": "“báo cáo F1 là đủ”. F1 <i>nào</i>? <b>micro</b> bằng đúng accuracy (mỗi dòng một nhãn) nên bị lớp đông áp đảo; <b>weighted</b> cũng vậy; chỉ <b>macro</b> cho mỗi lớp một phiếu bằng nhau. Với bài toán mà lớp hiếm mới là lớp quan trọng, chọn con số nào để in đậm là một quyết định trung thực hay không trung thực.",
+      "code": "<code>ConfusionMatrixDisplay.from_predictions(y, p, normalize=\"true\")</code> — <code>normalize=\"true\"</code> là chuẩn hoá theo HÀNG (recall từng lớp). Luôn kèm <code>classification_report</code> để có bảng F1 <b>từng lớp</b>; con số gộp giấu đi đúng thứ đáng nhìn."
+    }
+  },
+  "plan8dep": {
+    "pairs": [
+      {
+        "k": "split",
+        "weeks": [
+          2,
+          3
+        ],
+        "first": "Chia tập · T2",
+        "then": "Feature · T3",
+        "why": "Feature chỉ được học thống kê trên phần train.",
+        "broken": "Tính scale, target-encoding hay tần suất trên cả bảng rồi mới chia: số của test đã lọt vào train. Điểm validation đẹp lên, chạy thật thì tụt, và không có dòng nào trong bảng kết quả tố giác việc đó."
+      },
+      {
+        "k": "metric",
+        "weeks": [
+          3,
+          4
+        ],
+        "first": "Đo lường · T3",
+        "then": "Tuning · T4",
+        "why": "Tuning tối đa hoá đúng con số bạn đưa cho nó.",
+        "broken": "Tune theo accuracy trong bài chỉ có 0,2% gian lận: 60 lần thử đều đi về phía “đoán sạch hết”. Bảng kết quả vẫn đẹp lên từng dòng trong khi mô hình tệ đi."
+      },
+      {
+        "k": "dl",
+        "weeks": [
+          6,
+          7
+        ],
+        "first": "Deep learning · T6",
+        "then": "Họ bài toán · T7",
+        "why": "Chín họ bài toán ở T7 dùng lại đúng những thứ T6 dạy.",
+        "broken": "NLP cần embedding, computer vision cần mạng nơ-ron, forecasting có một nhánh LSTM. Học T7 trước thì chín họ đó thành một danh sách tên gọi: nhận ra được, không định vị được."
+      }
+    ],
+    "label": "Ba cột dưới đây là toàn bộ phần cố định của lộ trình. Bấm một cột để xem đảo nó thì hỏng gì",
+    "pairGroup": "Ràng buộc thứ tự",
+    "tabs": {
+      "all": "Cả ba",
+      "split": "Chia tập → Feature",
+      "metric": "Đo lường → Tuning",
+      "dl": "DL → Họ bài toán"
+    },
+    "weekTick": "T{n}",
+    "mustPrecede": "phải xong trước",
+    "headAll": "Ba ràng buộc — và chỉ ba",
+    "bodyAll": "Mọi thứ ngoài ba cột này <b>đảo được</b>. Tuần 8 (chuẩn bị bảo vệ) kéo lên trước tuần 6 được; tuần 7 giãn thành hai tuần được; các bài “Nên biết” bỏ được. Bấm từng cột để xem cái giá của việc đảo nó.",
+    "headPair": "{first} → {then}",
+    "bodyPair": "<b>{why}</b> {broken}",
+    "altWeeksAll": "các tuần 2, 3, 4, 6, 7 được tô đậm",
+    "altWeeksPair": "các tuần {weeks} được tô đậm",
+    "altAnd": " và ",
+    "altPair": "{first} phải xong trước {then}",
+    "altNoOther": "Không có mũi tên nào khác, nên mọi thứ ngoài ba cặp này đảo được.",
+    "altChosen": "Cột đang chọn: {why} {broken}",
+    "alt": "Sơ đồ phụ thuộc của lộ trình 8 tuần. Hàng trên: tám ô T1–T8 (tám tuần), {weeks}. Dưới đó là ba cột, mỗi cột một mũi tên đi xuống mang chữ “phải xong trước”: {pairs}. {ending}",
+    "see": {
+      "see": "chỉ có <b>ba</b> mũi tên, và cả ba đều nằm giữa hai việc <i>liền nhau</i>. Nghĩa là lộ trình 8 tuần <b>không</b> phải một chuỗi cứng — nó là ba cặp bị khoá, còn lại thì tự do. Cần nộp đề cương sớm thì kéo tuần 8 lên trước tuần 6 mà không phá gì cả.",
+      "wrong": "“phải học đúng thứ tự trang này xếp, sai một tuần là hỏng”. Sai — và niềm tin đó làm người học bỏ cả lộ trình khi lịch cá nhân của họ không khớp. Cái hỏng thật chỉ có ba chỗ, và cả ba đều là <b>rò rỉ hoặc tối ưu sai mục tiêu</b>, không phải “thiếu nền tảng”.",
+      "code": "ba mũi tên này chính là ba lỗi mà một bảng kết quả <i>không thể</i> phát hiện — vì cả ba đều làm con số <b>đẹp lên</b>. Đó là lý do chúng được khoá bằng thứ tự thay vì bằng một bước kiểm."
+    }
+  },
+  "textlevels": {
+    "sentenceA": "HOÀN TIỀN khẩn 24h",
+    "sentenceB": "urgent refund now",
+    "wordsA": [
+      "hoàn",
+      "tiền",
+      "khẩn",
+      "24h"
+    ],
+    "wordsB": [
+      "urgent",
+      "refund",
+      "now"
+    ],
+    "label": "Hai câu cùng nghĩa, khác tiếng — mỗi mức mã hoá trả lời “chúng giống nhau bao nhiêu” một cách khác",
+    "pair": "<b>A</b> = “{a}”  ·  <b>B</b> = “{b}”",
+    "levelGroup": "Mức xử lý",
+    "levels": {
+      "m1": "Mức 1 · thủ công",
+      "m2": "Mức 2 · TF-IDF",
+      "m3": "Mức 3 · embedding"
+    },
+    "columns": "Số cột đưa vào mô hình",
+    "similarity": "Độ giống giữa A và B",
+    "explainable": "Giải thích được không",
+    "handColumns": [
+      "độ dài",
+      "số chữ số",
+      "tỉ lệ chữ HOA",
+      "có từ khoá"
+    ],
+    "captionHand": "4 cột — cột độ dài cỡ hàng chục, ba cột còn lại cỡ 0–2",
+    "captionTop": {
+      "m2": "24 trong 300 cột đầu — ô tô đậm là cột có giá trị khác 0",
+      "m3": "24 trong 384 cột đầu — cột nào cũng có giá trị"
+    },
+    "captionBottom": {
+      "m2": "A dùng 4 cột · B dùng 3 cột · 0 cột dùng chung",
+      "m3": "hai hàng đậm nhạt gần giống nhau ở phần lớn cột"
+    },
+    "yes": "Được",
+    "no": "Không",
+    "note": {
+      "m1": "Vector A = [{a1}, {a2}, {a3}, {a4}], B = [{b1}, {b2}, {b3}, {b4}]. Cosine {cos} — <b>gần như hoàn toàn do cột “độ dài”</b>: 18 × 17 đã chiếm hết tử số. Cột <code>has_keyword</code> lệch 0 với 1 — cột duy nhất mang nghĩa — nhưng nó góp 0 vào tử số và bị cột độ dài cỡ hàng chục dìm mất.",
+      "m2": "A có {nA} từ ({wordsA}), B có {nB} từ ({wordsB}), <b>{shared} từ dùng chung</b>. Không chung một cột nào thì tử số của cosine bằng 0 — TF-IDF kết luận hai câu <b>không liên quan gì nhau</b>. Đúng theo cách nó đếm, sai theo nghĩa.",
+      "m3": "Con số 0,74 là <b>số minh hoạ</b> cho một mô hình đa ngữ, không phải số đo được trên trang này — nhưng dấu của nó thì chắc: cùng nghĩa khác tiếng thì embedding đa ngữ cho giá trị cao, còn TF-IDF luôn cho 0. Cái giá: 384 cột đặc, chậm hơn nhiều, và không có cột nào bạn chỉ vào được để giải thích."
+    },
+    "similarityM3": "≈ 0,74",
+    "alt": {
+      "m1": "Mức 1: bốn ô cho mỗi câu, ghi độ dài / số chữ số / tỉ lệ chữ hoa / có từ khoá. Hàng A: {a1}, {a2}, {a3}, {a4}. Hàng B: {b1}, {b2}, {b3}, {b4}. Số cột 4, độ giống {cos}, giải thích được.",
+      "m2": "Mức 2: hai hàng, mỗi hàng 24 ô đại diện 24 trong 300 cột TF-IDF. Hàng A tô đậm 4 ô, hàng B tô đậm 3 ô, không ô nào cùng vị trí. Số cột 300, độ giống 0,00, giải thích được.",
+      "m3": "Mức 3: hai hàng, mỗi hàng 24 ô đều có màu với độ đậm khác nhau, và hai hàng có hình dạng gần giống nhau. Số cột 384, độ giống khoảng 0,74 (số minh hoạ), không giải thích được từng cột."
+    },
+    "see": {
+      "see": "mức 1 báo <b>giống 99%</b> — và đó là con số <i>tệ nhất</i> trong ba mức, vì nó giống nhờ <b>độ dài</b> (18 và 17 ký tự). Cột duy nhất mang nghĩa, <code>has_keyword</code>, lệch nhau 0 và 1, nhưng nó bị cột độ dài, lớn hơn hàng chục lần, dìm mất. Mức 2 báo <b>0,00</b>: đúng theo định nghĩa của nó (không chung một từ nào) và sai theo nghĩa. Chỉ mức 3 báo một số phản ánh nghĩa.",
+      "wrong": "“cosine cao thì hai văn bản gần nghĩa”. Cosine không biết gì về nghĩa — nó chỉ đo góc giữa hai vector, nên nó tốt đúng bằng cái vector bạn đưa vào. Ở mức 1, chưa scale thì cosine gần như chỉ đo cột có giá trị lớn nhất.",
+      "code": "đó là lý do đặc trưng thủ công phải đi qua <code>StandardScaler</code> trước mọi phép đo khoảng cách, và là lý do bài <b>Chuẩn hoá</b> đứng trước bài này trong lộ trình."
+    }
+  },
+  "tunesearch": {
+    "label": "Hai tham số, nhưng chỉ trục ngang ảnh hưởng tới kết quả. Kéo ngân sách, đổi cách dò",
+    "modeGroup": "Cách dò",
+    "modes": {
+      "grid": "Grid search",
+      "rand": "Random search",
+      "tpe": "Optuna (TPE)"
+    },
+    "budget": "Ngân sách — số lần train cho phép",
+    "budgetAria": "Ngân sách, số lần train",
+    "used": "Số lần train đã dùng",
+    "distinct": "Số giá trị của trục ngang",
+    "best": "Điểm CV tốt nhất",
+    "optimum": "vùng tối ưu thật",
+    "projection": "hình chiếu: {n} giá trị khác nhau của trục ngang đã được thử",
+    "axisX": "tham số quan trọng (num_leaves) →",
+    "axisY": "tham số vô nghĩa",
+    "gridSpare": " — ngân sách {budget} nhưng lưới vuông chỉ dùng được {used}, phần dư <b>bỏ không</b>",
+    "note": {
+      "grid": "Lưới {side} × {side} = {used} lần train{spare}. Trục quan trọng chỉ được thử <b>{n}</b> giá trị; {repeat} lần train còn lại thử lại đúng {n} giá trị đó với trục vô nghĩa khác.",
+      "rand": "{used} lần train, <b>{n}</b> giá trị khác nhau của trục quan trọng — mỗi lần train là một giá trị mới. Cùng ngân sách với grid, độ phân giải trên trục thật sự quan trọng gấp {ratio} lần.",
+      "tpe": "8 lần đầu rải ngẫu nhiên để dò địa hình, {rest} lần sau dồn quanh giá trị tốt nhất đang có (bán kính co dần). Vạch dưới cùng vì thế <b>dày ở vùng tối ưu, thưa ở hai bên</b> — đó là toàn bộ khác biệt giữa Optuna và random."
+    },
+    "altEnd": {
+      "grid": "Các điểm nằm đúng trên một lưới vuông, nên nhiều điểm chiếu trùng nhau xuống cùng một vạch.",
+      "rand": "Các điểm rải đều khắp hình, không điểm nào chiếu trùng điểm nào.",
+      "tpe": "Các điểm tụ lại quanh vùng tối ưu, thưa dần về hai bên."
+    },
+    "altModes": {
+      "grid": "grid search",
+      "rand": "random search",
+      "tpe": "Optuna/TPE"
+    },
+    "alt": "Không gian hai tham số. Trục ngang là tham số quan trọng, trục dọc là tham số gần như vô nghĩa; một dải mờ đánh dấu vùng tối ưu thật quanh giá trị {optimum} của trục ngang. Cách dò: {mode}, ngân sách {budget} lần train, dùng thật {used} lần. Dải vạch dưới hình là hình chiếu của các điểm xuống trục ngang: {n} vạch, tức {n} giá trị khác nhau đã được thử. Điểm CV tốt nhất tìm được {best}. {ending}",
+    "see": {
+      "see": "đặt ngân sách 36 rồi đổi qua lại grid ↔ random. Số điểm trên hình <b>không đổi</b>, nhưng dải vạch dưới cùng — hình chiếu xuống trục quan trọng — đổi từ <b>6 vạch</b> thành <b>36 vạch</b>. Grid đã tiêu 30 lần train để thử lại 6 giá trị cũ của trục quan trọng, chỉ vì trục vô nghĩa đổi. Optuna thêm một thứ nữa: sau ~8 lần đầu nó <b>dồn điểm về vùng tốt</b> thay vì rải đều.",
+      "wrong": "“grid đầy đủ hơn nên chắc chắn hơn”. Grid đầy đủ trên <i>lưới nó tự đặt ra</i>, không đầy đủ trên khoảng giá trị. Với cùng ngân sách, số giá trị nó thử của MỖI trục chỉ là căn bậc <i>số trục</i> của ngân sách — 6 trục, 64 lần train, còn <b>2 giá trị mỗi trục</b>.",
+      "code": "trong <code>ml-tune</code> mẫu Optuna dò 6 tham số. Grid tương đương cần 4⁶ = 4.096 lần train chỉ để có 4 giá trị mỗi tham số — đó là lý do mẫu ở bài này không phải grid."
+    }
+  },
+  "unsupmix": {
+    "label": "188 giao dịch. Kéo độ nhạy của bộ phát hiện bất thường, đổi qua ba cách chặn",
+    "modeGroup": "Cách chặn",
+    "modes": {
+      "sup": "Chỉ mô hình có giám sát",
+      "iso": "Chỉ điểm bất thường",
+      "both": "Cộng cả hai"
+    },
+    "sensitivity": "Độ nhạy bộ bất thường (<code>contamination</code>)",
+    "sensitivityAria": "Độ nhạy bộ phát hiện bất thường, nửa phần trăm",
+    "legend": {
+      "known": "gian lận kiểu ĐÃ CÓ NHÃN (12)",
+      "fresh": "gian lận kiểu MỚI (6)",
+      "clean": "giao dịch sạch (170)"
+    },
+    "caughtKnown": "Đã có nhãn — bắt được",
+    "caughtNew": "Kiểu MỚI — bắt được",
+    "blockedClean": "Ca sạch bị chặn oan",
+    "supervisedZone": "vùng mô hình có giám sát đã học",
+    "oddBorder": "ranh giới “lạ”: ngoài đường này là bất thường",
+    "note": {
+      "sup": "Mô hình có giám sát chỉ chặn trong vùng nét đứt — vùng nó từng thấy nhãn. Cụm gian lận kiểu mới nằm hoàn toàn ngoài vùng đó, nên <b>thanh độ nhạy không đổi được con số nào</b>: kéo hết sang phải cũng vậy. Đó chính là chỗ mù mà nhãn không lấp được.",
+      "iso": "Bộ bất thường chặn mọi thứ ngoài đường tròn. Cụm đã có nhãn nằm <b>bên trong</b> đám sạch nên nó lọt, trừ khi bạn kéo độ nhạy lên tới mức chặn oan hàng chục ca sạch. Bán kính hiện tại {radius} (đơn vị của trục).",
+      "both": "Cộng hai bộ dò: {known}/{knownAll} ca đã biết (do vùng nét đứt) cộng {fresh}/{freshAll} ca kiểu mới (do đường tròn), trả bằng {clean} ca sạch bị chặn oan. Đây là cấu hình mà bài này gọi là <b>đóng góp hợp lệ cho luận văn</b> — và cột thứ ba là cái giá phải nói ra kèm."
+    },
+    "altMode": {
+      "sup": "chỉ mô hình có giám sát — một đường nét đứt bao quanh cụm đã có nhãn",
+      "iso": "chỉ điểm bất thường — một đường tròn bán kính {radius} quanh tâm đám sạch, ngoài đường là bị chặn",
+      "both": "cộng cả hai — cả đường nét đứt lẫn đường tròn bán kính {radius}"
+    },
+    "alt": "Biểu đồ tán xạ 188 giao dịch trên hai trục đặc trưng. 170 điểm sạch tụ thành một đám ở giữa; 12 điểm gian lận đã có nhãn tụ thành cụm nhỏ nằm ngay mép phải đám sạch; 6 điểm gian lận kiểu mới tụ thành cụm ở góc trên bên trái, tách hẳn. Cách chặn đang chọn: {mode}. Độ nhạy {sensitivity}%. Kết quả: bắt {known} trên {knownAll} ca gian lận đã có nhãn, {fresh} trên {freshAll} ca gian lận kiểu mới, và chặn oan {clean} trên {cleanAll} ca sạch. Điểm bị chặn được vẽ viền đậm.",
+    "see": {
+      "see": "để độ nhạy ở giữa rồi đổi qua lại. <b>Chỉ có giám sát</b>: bắt gần hết cụm đã có nhãn, bắt <b>0</b> ca kiểu mới — vì cụm mới nằm ngoài vùng nó từng thấy nhãn. <b>Chỉ bất thường</b>: bắt gần hết cụm mới, nhưng <b>bỏ lọt</b> phần lớn cụm đã biết, vì cụm đó nằm sát đám sạch nên nó không “lạ”. Hai bộ dò bỏ lọt hai chỗ khác nhau — đó là lý do cộng lại thì hơn cả hai.",
+      "wrong": "“bộ phát hiện bất thường là bản yếu hơn của mô hình có giám sát”. Không phải yếu hơn — <b>khác chỗ mù</b>. Gian lận đã biết thường <i>trông rất bình thường</i> (kẻ gian bắt chước hành vi thật), nên nó là ca dễ nhất cho nhãn và khó nhất cho “độ lạ”.",
+      "code": "kéo độ nhạy lên cao nhất và xem cột thứ ba: cộng thêm ca kiểu mới luôn phải trả bằng ca sạch bị chặn oan. Đó chính là con số bài <b>Quy ra tiền</b> đem nhân với chi phí FP."
+    }
+  },
+  "sens": {
+    "label": "Mô hình đồ chơi, không phải số của dự án: 100.000 giao dịch · 439 vụ gian lận · mỗi vụ để lọt mất 3 triệu. Kéo chi phí một lần báo nhầm",
+    "fpCost": "Chi phí một ca báo nhầm (FP) — con số bạn <b>không</b> biết chắc",
+    "fpCostAria": "Chi phí một ca báo nhầm, nghìn đồng",
+    "bestThreshold": "Ngưỡng chặn tối ưu",
+    "lossAtBest": "Thiệt hại ở ngưỡng đó",
+    "cheaperThanRule": "Rẻ hơn luật thủ công",
+    "doNothing": "không làm gì",
+    "manualRule": "luật thủ công",
+    "thresholdMark": "ngưỡng {threshold}",
+    "axisX": "ngưỡng chặn",
+    "axisY": "thiệt hại (triệu ₫)",
+    "million": "{n} triệu",
+    "halfTie": "(trùng 0,5 chỉ là tình cờ của mức chi phí này)",
+    "notHalf": "(không phải 0,5)",
+    "ruleWorse": "<b>Ở mức chi phí này luật thủ công đã đắt hơn cả việc không chặn gì</b> — nó chặn quá tay.",
+    "ruleBetter": "Luật thủ công vẫn còn tốt hơn việc không làm gì, nhưng mô hình rẻ hơn nó {saved} triệu.",
+    "note": "Ở mức {cost}.000₫ mỗi ca báo nhầm: ngưỡng tối ưu <b>{threshold}</b> {half}, chặn {caught} vụ gian lận và {clean} ca sạch. Thiệt hại <b>{loss} triệu</b>, so với {ruleLoss} triệu của luật thủ công và {idleLoss} triệu nếu không làm gì. {verdict}",
+    "alt": "Đường chi phí theo ngưỡng chặn, từ ngưỡng {from} tới {to}, trục dọc là thiệt hại quy ra tiền từ 0 tới {max} triệu đồng. Với chi phí một ca báo nhầm {cost} đồng: đường cong hình chữ U, đáy ở ngưỡng {threshold} với thiệt hại {loss} triệu đồng. Hai đường ngang để so sánh: “không làm gì” ở {idleLoss} triệu, và “luật thủ công” ở {ruleLoss} triệu. Đáy đường cong nằm thấp hơn cả hai đường ngang. Ở ngưỡng tối ưu, mô hình chặn {caught} trong {frauds} vụ gian lận và chặn oan {clean} ca sạch.",
+    "see": {
+      "see": "kéo thanh từ đầu tới cuối — gấp <b>8 lần</b> chi phí FP. Đáy của đường cong <b>dịch sang phải</b> (chặn ít hơn, vì mỗi lần chặn oan giờ đắt hơn) và <b>cao lên</b>. Nhưng nó <b>chưa bao giờ</b> vượt lên trên hai đường ngang. Đó chính là câu kết luận của bài này, và nó là một phát biểu về <i>hình dạng</i> — bốn dòng số in ra ở trên không cho thấy được.",
+      "wrong": "“không biết chi phí FP thì không quy ra tiền được”. Ngược lại: chính vì không biết mà phải quét cả khoảng — và nếu kết luận giữ nguyên trên toàn khoảng thì <b>việc không biết đã không còn là điểm yếu</b>. Đó là toàn bộ ý của phân tích độ nhạy.",
+      "code": "kéo lên quá ~60.000₫ thì <b>đường luật thủ công vượt lên trên đường “không làm gì”</b> — một luật chặn quá tay đắt hơn là không chặn gì. Đó là con số mạnh nhất bạn có thể đưa cho hội đồng, và nó chỉ hiện ra khi có ma trận chi phí."
+    }
+  },
+  "repro": {
+    "links": [
+      {
+        "k": null,
+        "name": "code",
+        "tool1": "git",
+        "tool2": "(mặc định có)"
+      },
+      {
+        "k": "data",
+        "name": "dữ liệu",
+        "tool1": "DVC hoặc tên",
+        "tool2": "file có ngày"
+      },
+      {
+        "k": "lib",
+        "name": "thư viện",
+        "tool1": "requirements",
+        "tool2": ".txt đã chốt"
+      },
+      {
+        "k": "seed",
+        "name": "seed",
+        "tool1": "random_state",
+        "tool2": "+ CI mỗi push"
+      },
+      {
+        "k": "log",
+        "name": "con số",
+        "tool1": "MLflow hoặc",
+        "tool2": "một file CSV"
+      }
+    ],
+    "symptoms": {
+      "ok": {
+        "head": "0,812 — khớp đúng con số trong luận văn",
+        "body": "Người phản biện gõ <code>python -m src.train</code> và ra <b>0,812</b>, đúng con số ở chương 4. Bốn việc ở trên là tất cả những gì cần để câu này đúng — không cần Docker, không cần Kubernetes, không cần feature store."
+      },
+      "data": {
+        "head": "không dựng lại được con số nào",
+        "body": "File trong <code>data/raw/</code> đã bị sửa hồi tháng 3 và không ai biết bản cũ ở đâu. Code y nguyên, thư viện y nguyên, seed y nguyên — <b>vẫn không dựng lại được gì</b>. Đây là mắt đứt tệ nhất vì nó làm ba mắt còn lại vô nghĩa."
+      },
+      "lib": {
+        "head": "0,79 thay vì 0,812 — và không ai biết vì sao",
+        "body": "Người phản biện cài <code>scikit-learn</code> mới hơn bản bạn dùng. Số ra khác, không có thông báo lỗi nào, và bạn <b>không có cách chứng minh mình không sai</b>. Một dòng <code>pip freeze</code> chặn được toàn bộ chuyện này."
+      },
+      "seed": {
+        "head": "0,806 rồi 0,819 — trên chính máy bạn",
+        "body": "Chạy lại hai lần ra hai số. Chênh <b>0,013</b>, mà khoảng cách giữa hai mô hình bạn đang so chỉ có 0,008 — tức <b>nhiễu chạy lại lớn hơn thứ bạn đang đo</b>. Mọi dòng trong bảng so sánh của bạn mất nghĩa cùng lúc."
+      },
+      "log": {
+        "head": "có số, nhưng không biết số nào của cấu hình nào",
+        "body": "Chuỗi vẫn liền, chạy lại vẫn ra số — nhưng 40 lần chạy trong ba tuần không được ghi lại. Bảng chương 4 phải dựng từ trí nhớ và ảnh chụp màn hình. <b>Mắt này đứt muộn nhất và đau nhất</b>, vì nó chỉ lộ ra lúc viết luận văn, khi không còn thời gian chạy lại."
+      }
+    },
+    "label": "Bốn việc ở trên là bốn mắt của một chuỗi. Bấm để bỏ một mắt và xem chuỗi đứt ở đâu",
+    "missingGroup": "Thiếu gì",
+    "missing": {
+      "ok": "Đủ cả bốn",
+      "data": "Thiếu phiên bản dữ liệu",
+      "lib": "Thiếu requirements.txt",
+      "seed": "Thiếu seed cố định",
+      "log": "Thiếu sổ thí nghiệm"
+    },
+    "readoutHint": "con số người phản biện đọc được khi chạy lại repo của bạn",
+    "chain": "chuỗi từ commit của bạn tới con số người phản biện đọc được",
+    "altOk": "Cả năm ô liền mạch, không mắt nào đứt. Người phản biện chạy lại và đọc được 0,812, khớp con số trong luận văn.",
+    "altLast": " (đây là ô cuối chuỗi nên không có mũi tên nào sau nó)",
+    "altCross": ", và mũi tên sau nó thành một dấu nhân",
+    "altBroken": "Ô “{link}” đang bị bỏ: nó vẽ nét đứt và mang dấu hỏi thay cho tên{arrow}. Kết quả người phản biện đọc được: {result}.",
+    "alt": "Chuỗi năm ô nối bằng mũi tên, từ trái sang phải: code (git), dữ liệu (DVC hoặc tên file có ngày), thư viện (requirements.txt đã chốt), seed (random_state và CI mỗi lần push), con số (MLflow hoặc một file CSV). {state} Các con số 0,812 / 0,79 / 0,806 / 0,819 là số minh hoạ.",
+    "see": {
+      "see": "bốn mắt đứt ở bốn chỗ khác nhau và triệu chứng <b>không giống nhau chút nào</b>. Thiếu phiên bản dữ liệu thì mất sạch; thiếu <code>requirements.txt</code> thì ra số khác mà <i>không có lỗi nào</i>; thiếu seed thì nhiễu lớn hơn hiệu ứng bạn đang đo; thiếu sổ thí nghiệm thì chạy được nhưng không viết được. Vì thế không có mắt nào thay được mắt nào.",
+      "wrong": "“MLflow là thứ quan trọng nhất trong bốn cái”. Nó là mắt <b>cuối</b>, và nó vô dụng nếu ba mắt trước đứt — ghi lại một con số không dựng lại được thì chỉ là ghi lại một tin đồn. Thứ tự đáng làm là từ trái qua phải, và mắt <i>rẻ nhất</i> (<code>pip freeze</code>, một dòng) nằm giữa.",
+      "code": "ba mắt đầu là ba dòng trong danh sách kiểm repo ở dưới bài này. Mắt thứ tư là <code>mlflow</code> hoặc một file CSV bạn ghi kỷ luật — bài này nói rõ CSV đạt 80% giá trị, và 80% của mắt cuối vẫn hơn 0% của nó."
+    }
+  },
+  "embed": {
+    "shops": [
+      "kim hoàn",
+      "vàng bạc",
+      "trang sức",
+      "quán phở",
+      "bún bò",
+      "cà phê"
+    ],
+    "label": "Khoảng cách giữa sáu cửa hàng, đo theo hai cách mã hoá. Kéo số lượng cửa hàng để xem số cột",
+    "encodingGroup": "Cách mã hoá",
+    "encodings": {
+      "oh": "One-hot",
+      "em": "Embedding (sau khi train)"
+    },
+    "codes": "Số mã cửa hàng khác nhau trong dữ liệu",
+    "codesAria": "Số mã cửa hàng khác nhau",
+    "columns": "Số cột đưa vào mô hình",
+    "nearPair": "kim hoàn ↔ vàng bạc",
+    "farPair": "kim hoàn ↔ quán phở",
+    "caption": "ô càng đậm = hai cửa hàng càng gần nhau trong không gian vector",
+    "note": {
+      "oh": "{codes} mã cửa hàng → <b>{codes} cột</b>, mỗi dòng có đúng một số 1. Hai ô bất kỳ ngoài đường chéo đều bằng 1,41 = √2, nên hai cột cuối trong ba cột số ở trên <b>luôn bằng nhau</b>: bảng không phân biệt được cùng nghề với khác nghề. Cửa hàng chỉ có 3 giao dịch thì cột riêng của nó gần như không học được gì.",
+      "em": "{codes} mã cửa hàng → <b>{cols} cột</b> (quy tắc ⁴√n, chặn trên 50), ít hơn {ratio} lần. Bảng tra {codes} × {cols} = {params} tham số, và mọi ô trong đó đều học được. Cùng nghề {near} so với khác nghề {far} — chênh <b>{gap} lần</b>, tức bảng giờ đã <i>mang thông tin</i>."
+    },
+    "altEncoding": {
+      "oh": "Cách mã hoá one-hot với {cols} cột: mọi ô ngoài đường chéo đều bằng 1,41, tức căn hai — bảng hoàn toàn phẳng, không có khối nào. kim hoàn ↔ vàng bạc 1,41 và kim hoàn ↔ quán phở cũng 1,41.",
+      "em": "Cách mã hoá embedding với {cols} cột: bảng có hai khối đậm, một khối ba dòng đầu với ba cột đầu (giá trị 0,28 tới 0,35) và một khối ba dòng cuối với ba cột cuối (0,42 tới 0,55); phần chéo nhau giữa hai nghề nhạt, giá trị 1,62 tới 1,84. kim hoàn ↔ vàng bạc {near} còn kim hoàn ↔ quán phở {far}. Các số này là số minh hoạ."
+    },
+    "alt": "Ma trận khoảng cách 6 × 6 giữa sáu cửa hàng: {shops}. Ba tên đầu là cùng một nghề (trang sức), ba tên sau là cùng một nghề (ăn uống). Ô càng đậm là hai cửa hàng càng gần nhau. {encoding}",
+    "see": {
+      "see": "ở <b>One-hot</b>, mọi ô ngoài đường chéo đều là <b>1,41</b> — bảng phẳng tuyệt đối. Không phải “gần đúng là bằng nhau”: hai vector one-hot khác nhau luôn lệch nhau ở đúng hai vị trí, nên khoảng cách luôn là √2. Bảng đó <b>không chứa một chút thông tin nào</b> về việc cửa hàng nào giống cửa hàng nào. Đổi sang <b>Embedding</b> thì hai khối vuông đậm hiện ra ở góc trên-trái và góc dưới-phải: mô hình đã tự nhóm cùng nghề, và không ai gán nhãn nghề cho nó.",
+      "wrong": "“embedding nén dữ liệu lại nên mất thông tin”. Nó bỏ <i>số cột</i> và <b>thêm</b> thông tin quan hệ — thứ mà one-hot không có ở bất kỳ số cột nào. 50.000 cột chứa ít thông tin về sự giống nhau hơn 15 cột đã train.",
+      "code": "ba khoảng cách trong bảng Embedding là <b>số minh hoạ</b> cho một mô hình đã train xong, không phải số đo trên trang này. Cái chắc chắn là bảng One-hot: 1,41 ở mọi ô là một đẳng thức, kiểm được bằng bút chì."
+    }
+  },
+  "cvtask": {
+    "tasks": {
+      "cls": {
+        "output": "1 nhãn / ảnh",
+        "seconds": 3,
+        "metric": "macro-F1",
+        "caption": "cả ảnh → một nhãn: “có lỗi”",
+        "note": "Người gán nhãn chỉ cần bấm một trong hai nút. <b>1.000 ảnh ≈ 50 phút.</b> Đây là lý do câu hỏi “<i>classification trên ảnh đã cắt có giải quyết được vấn đề nghiệp vụ không</i>” đáng hỏi trước mọi thứ khác — nó thường là <b>có</b>, và nó rẻ hơn hai loại kia hàng chục tới hàng trăm lần.",
+        "altName": "classification",
+        "altOut": "Đầu ra vẽ ra là một chip nhãn duy nhất ở giữa ảnh, ghi “có lỗi” — không có toạ độ nào."
+      },
+      "det": {
+        "output": "hộp bao + nhãn",
+        "seconds": 40,
+        "metric": "mAP theo IoU",
+        "caption": "3 hộp bao + nhãn + điểm tin cậy",
+        "note": "Người gán nhãn phải kéo từng hộp cho khít. <b>1.000 ảnh ≈ 11 giờ</b>, và hộp kéo lệch nhau giữa hai người là một nguồn sai số không có trong classification. Câu hỏi bắt buộc trước khi chọn loại này: <i>ai kéo hộp, mất bao lâu, và hai người có kéo giống nhau không?</i>",
+        "altName": "detection",
+        "altOut": "Đầu ra vẽ ra là ba hộp bao quanh ba vật, mỗi hộp kèm nhãn và điểm tin cậy: đạt 0,94, đạt 0,91, lỗi 0,88."
+      },
+      "seg": {
+        "output": "nhãn từng pixel",
+        "seconds": 360,
+        "metric": "IoU · Dice",
+        "caption": "mỗi pixel một nhãn — 2 lớp + nền",
+        "note": "Người gán nhãn phải tô viền từng vật. <b>1.000 ảnh ≈ 100 giờ</b> — hơn hai tuần làm việc toàn thời gian chỉ để có nhãn, chưa train gì. Rất nhiều đồ án CV chết ở đây, không phải ở mô hình.",
+        "altName": "segmentation",
+        "altOut": "Đầu ra vẽ ra là mặt nạ tô kín từng vật trên một lưới pixel, hai vật đạt một màu và vật lỗi một màu khác, phần nền để trống."
+      }
+    },
+    "boxes": [
+      "đạt 0,94",
+      "đạt 0,91",
+      "lỗi 0,88"
+    ],
+    "label": "Cùng một ảnh dây chuyền sản xuất. Ba loại bài toán khác nhau ở <b>đầu ra</b>, và giá của đầu ra là giá gán nhãn",
+    "taskGroup": "Loại bài toán",
+    "tabs": {
+      "cls": "Classification",
+      "det": "Detection",
+      "seg": "Segmentation"
+    },
+    "output": "Đầu ra phải tạo ra",
+    "labelTime": "Gán nhãn một ảnh mất",
+    "metric": "Chỉ số đo",
+    "inputImage": "cùng một ảnh đầu vào",
+    "defectChip": "có lỗi",
+    "seconds": "{n} giây",
+    "minutes": "{n} phút",
+    "hours": "{n} giờ",
+    "alt": "Một khung ảnh chứa ba vật: hai vật đạt và một vật lỗi ở góc dưới bên phải. Loại bài toán đang chọn: {task}. {output} Gán nhãn một ảnh mất khoảng {seconds} giây, tức khoảng {total} cho 1.000 ảnh. Chỉ số đo: {metric}. Các con số thời gian là số minh hoạ.",
+    "see": {
+      "see": "ba đầu ra <b>không</b> là ba mức khó của cùng một việc — chúng là ba việc khác nhau, và cái đổi nhiều nhất giữa chúng không phải mô hình mà là <b>công gán nhãn</b>: 50 phút, 11 giờ, 100 giờ cho cùng 1.000 ảnh. Cột đó quyết định phạm vi đồ án trước cả khi bạn chọn kiến trúc.",
+      "wrong": "“segmentation chính xác hơn nên tốt hơn”. Chính xác hơn về <i>hình dạng</i>, và bạn phải trả bằng gấp <b>120 lần</b> công gán nhãn. Nếu câu hỏi nghiệp vụ chỉ là “ảnh này có lỗi không” thì segmentation là chi phí thuần, không phải chất lượng thêm.",
+      "code": "các con số giây/ảnh là <b>số minh hoạ</b> theo đúng ba mức bài này nêu (vài giây · vài chục giây · nhiều phút). Số của bạn phải tự đo trên 20 ảnh đầu, trước khi cam kết phạm vi — đó là phép đo rẻ nhất trong cả đồ án."
+    }
+  }
+}

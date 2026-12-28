@@ -1,0 +1,81 @@
+import SwiftUI
+import TennisCore
+
+/// Filming from the first look through the camera to the closed file. Turns the model into values for the screens, and taps into calls.
+@MainActor
+struct CaptureView: View {
+    @State private var model: CaptureModel
+    @State private var snapshot: Snapshot?
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    private let onFinished: (String) -> Void
+
+    init(app: AppModel, onFinished: @escaping (String) -> Void) {
+        _model = State(initialValue: CaptureModel(app: app))
+        self.onFinished = onFinished
+    }
+
+    var body: some View {
+        // Ticks because a Watch that falls silent must stop being shown as ready or recording.
+        TimelineView(.periodic(from: .now, by: 3)) { context in screen(now: context.date) }
+            .preferredColorScheme(.dark)
+            .task { if model.phase == .preparing { await model.open() } }
+            .onDisappear {
+                // The calibration cover may count as leaving; the camera must stay as it is behind it.
+                if snapshot == nil { model.close() }
+            }
+            .fullScreenCover(item: $snapshot) { snapshot in
+                CalibrationView(image: snapshot.image, validFrom: snapshot.time) { record in
+                    Task { await model.useCalibration(record) }
+                }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                switch phase {
+                case .background: model.leftApp()
+                case .active: model.cameBack()
+                // Brightness belongs to the whole phone, so give it back as soon as something covers the app.
+                default: model.picture.setDimmed(false)
+                }
+            }
+            .errorAlert("Có lỗi", message: $model.error)
+            .interactiveDismissDisabled(model.isBusy)
+            .persistentSystemOverlays(model.isRecording ? .hidden : .automatic)
+    }
+
+    @ViewBuilder private func screen(now: Date) -> some View {
+        switch model.phase {
+        case .denied(let camera): problem(camera ? .noCameraAccess : .noMicrophoneAccess)
+        case .failed(let text): problem(.failed(text))
+        case .finished(let finished):
+            FinishedView(state: model.afterStop(finished)) {
+                onFinished(model.currentID(of: finished))
+                dismiss()
+            } onStopWatch: {
+                Task { await model.stopWatch() }
+            } onNext: {
+                Task { await model.prepareNext() }
+            }
+        case .preparing, .ready, .starting, .recording, .finishing:
+            CameraScreen(stage: model.isBusy ? .filming(model.filming()) : .setup(model.setup(now: now)),
+                         calibration: model.calibration, isDimmed: model.picture.isDimmed, act: act) {
+                CameraPreview(model: model)
+            }
+        }
+    }
+
+    private func problem(_ problem: CameraProblemView.Problem) -> some View {
+        CameraProblemView(problem: problem) { Task { await model.open() } } onClose: { dismiss() }
+    }
+
+    private func act(_ action: CaptureAction) {
+        switch action {
+        case .close: dismiss()
+        case .markLines: Task { snapshot = await model.freezeForCalibration() }
+        default: model.act(action)
+        }
+    }
+}
+
+extension Snapshot: Identifiable {
+    var id: Double { time }
+}

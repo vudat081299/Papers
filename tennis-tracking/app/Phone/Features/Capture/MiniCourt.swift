@@ -1,0 +1,95 @@
+import SwiftUI
+import TennisCore
+
+/// The court seen from above, near end at the bottom: which crossing comes next, which are done. A tap chooses another one.
+@MainActor
+struct MiniCourt: View {
+    let done: Set<String>
+    let target: String
+    /// Squares the camera can see, when known.
+    var visible: [Point2] = []
+    let onPick: (String) -> Void
+    private let frame = CourtFrame.whole
+
+    var body: some View {
+        CourtSurface(frame: frame, under: { context, size in shade(&context, size) }, over: { context, size in
+            highlight(&context, size)
+            dots(&context, size)
+        })
+        .overlay {
+            GeometryReader { proxy in
+                Color.clear.contentShape(Rectangle()).onTapGesture { location in
+                    if let nearest = nearest(to: location, in: proxy.size) { onPick(nearest) }
+                }
+            }
+        }
+        .accessibilityRepresentation {
+            Picker("Điểm đang chạm", selection: Binding(get: { target }, set: { onPick($0) })) {
+                ForEach(CalibrationModel.order, id: \.self) { name in
+                    Text(CourtNames.title(name) + (done.contains(name) ? ", đã chạm" : "")).tag(name)
+                }
+            }
+        }
+    }
+
+    private func nearest(to location: CGPoint, in size: CGSize) -> String? {
+        func distance(_ point: Point2) -> CGFloat {
+            let place = frame.place(point, in: size)
+            return hypot(place.x - location.x, place.y - location.y)
+        }
+        return Court.points.min { distance($0.position) < distance($1.position) }?.name
+    }
+
+    private func shade(_ context: inout GraphicsContext, _ size: CGSize) {
+        let side = frame.metre(in: size)
+        for cell in visible {
+            let corner = frame.place(Point2(x: cell.x + 0.5, y: cell.y - 0.5), in: size)
+            context.fill(Path(CGRect(x: corner.x, y: corner.y, width: side, height: side)), with: .color(Palette.ball.opacity(0.2)))
+        }
+    }
+
+    /// The two lines that cross at the point, because a name like "biên đơn" is easy to mix up.
+    private func highlight(_ context: inout GraphicsContext, _ size: CGSize) {
+        guard let point = Court.position(named: target) else { return }
+        var path = Path()
+        for (a, b) in Court.lines where Self.runs(a, b, through: point) {
+            path.move(to: frame.place(a, in: size))
+            path.addLine(to: frame.place(b, in: size))
+        }
+        context.stroke(path, with: .color(Palette.ball), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+    }
+
+    private static func runs(_ a: Point2, _ b: Point2, through point: Point2) -> Bool {
+        let isAlong = a.y == b.y && point.y == a.y && point.x >= min(a.x, b.x) && point.x <= max(a.x, b.x)
+        let isAcross = a.x == b.x && point.x == a.x && point.y >= min(a.y, b.y) && point.y <= max(a.y, b.y)
+        return isAlong || isAcross
+    }
+
+    private func dots(_ context: inout GraphicsContext, _ size: CGSize) {
+        for point in Court.points where point.name != target {
+            let centre = frame.place(point.position, in: size)
+            let isDone = done.contains(point.name)
+            circle(&context, centre, isDone ? 5 : 3.5, isDone ? Palette.good : .white.opacity(0.5))
+            if isDone { tick(&context, centre) }
+        }
+        guard let point = Court.position(named: target) else { return }
+        let centre = frame.place(point, in: size)
+        circle(&context, centre, 11, .black.opacity(0.55))
+        circle(&context, centre, 7, Palette.ball)
+        let ring = Path(ellipseIn: CGRect(x: centre.x - 11, y: centre.y - 11, width: 22, height: 22))
+        context.stroke(ring, with: .color(Palette.ball), lineWidth: 2)
+    }
+
+    private func circle(_ context: inout GraphicsContext, _ centre: CGPoint, _ radius: CGFloat, _ color: Color) {
+        let box = CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)
+        context.fill(Path(ellipseIn: box), with: .color(color))
+    }
+
+    private func tick(_ context: inout GraphicsContext, _ centre: CGPoint) {
+        var path = Path()
+        path.move(to: CGPoint(x: centre.x - 2.4, y: centre.y + 0.2))
+        path.addLine(to: CGPoint(x: centre.x - 0.6, y: centre.y + 2))
+        path.addLine(to: CGPoint(x: centre.x + 2.6, y: centre.y - 1.8))
+        context.stroke(path, with: .color(Palette.onBall), style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+    }
+}
