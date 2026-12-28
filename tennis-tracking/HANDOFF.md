@@ -25,13 +25,3 @@ Thử trên iPhone và Watch thật, theo thứ tự:
    - “Xuất cho máy tính” nhiều buổi, gửi sang máy tính, thả vào Tennis Dashboard.
 7. Đạt thì thử thêm khoảng 8 người, ít nhất 2 người thuận trái. Sửa nhãn cú gọi sai, nhất là vô-lê và cú cắt, rồi dạy thêm theo `analysis/README.md`.
 8. Chấm kết quả từng cú thuận tay. Câu “tôi hỏng khi nào” cần 240 cú dùng được trong ít nhất bốn buổi, và thường phải tới 480 cú mới thấy khác biệt. Trừ cú không rõ kết quả, không rõ chỗ đứng, để đủ 240 cú phải chấm chừng 600 cú ở nửa sân gần máy; cú ở nửa sân xa không tính. Buổi nào chấm chưa tới 80% số cú thì không được tính.
-
-Con số trên trang web khác với luật của app, chờ chủ trang cho sửa (`pages/data/tennis-tracking.json`):
-
-- Thời gian xử lý giảm còn “khoảng 8 phút”: tính lại ra chừng 20 phút (3.4 giờ × 9.6%).
-- “Xa hơn 1.8 m sau 0.5 giây là người khác”: app dùng 2.4 m.
-- “Năm buổi trước” để so một buổi lạ: app cần 10.
-- “Ít nhất ba buổi” cho câu cuối buổi: app cần 4.
-- “240 cú: 83%; 100 cú: 49%”: tính cả việc mỗi buổi một khác thì 240 cú trong 4 buổi chỉ thấy 12%, 480 cú trong 8 buổi 82%.
-- “Khoảng 240 cú là đủ”: thường cần chừng 480 cú trong 8 buổi.
-- Khoảng tin cậy 95%: app chặt hơn, vì xem ở nhiều mốc.

@@ -329,7 +329,7 @@
      ],
      "rows": [
       [
-       "Chưa đủ khoảng 240 cú ở hai nhóm (app: 240 cú trong ít nhất bốn buổi)",
+       "Chưa đủ 240 cú dùng được trong ít nhất bốn buổi",
        {
         "text": "Chưa rõ",
         "label": "Conclusion"
@@ -340,7 +340,7 @@
        }
       ],
       [
-       "Đủ cú, khoảng tin cậy 95% nằm hẳn trên 0",
+       "Đủ cú, khoảng tin cậy 97.5% nằm hẳn trên 0",
        {
         "text": "Khi đang chạy, tôi hỏng nhiều hơn",
         "label": "Conclusion"
@@ -373,20 +373,20 @@
        }
       ]
      ],
-     "caption": "Theo mô phỏng, 240 cú phát hiện được mức tăng từ khoảng 20% lên 40% trong 83% số lần, khi nhóm đang chạy chiếm 30% số cú. 100 cú chỉ được 49%. Cú ở khoảng giữa không tính vào số này. Các con số này coi mọi cú không phụ thuộc nhau, chỉ tính một lần, với khoảng tin cậy 95%."
+     "caption": "Theo mô phỏng, khi chạy mà tỷ lệ hỏng tăng từ khoảng 20% lên 40% thì 240 cú trong bốn buổi chỉ thấy ra 12% số lần, 480 cú trong tám buổi thấy ra 82%. Cú ở khoảng giữa không tính vào số này."
     },
     {
      "type": "callout",
      "kind": "note",
-     "title": "The app's rule is stricter",
+     "title": "Why 240 strokes is only the minimum",
      "blocks": [
-      "Các cú trong một buổi giống nhau: cùng một ngày, cùng nắng gió, cùng người đánh bóng sang. Vì vậy 240 cú gom trong bốn buổi nói được ít hơn 240 cú rời nhau. App xét thêm điều đó:",
+      "Các cú trong một buổi giống nhau: cùng một ngày, cùng nắng gió, cùng người đánh bóng sang. Vì vậy 240 cú gom trong bốn buổi nói được ít hơn 240 cú rời nhau. App tính cả điều đó:",
       {
        "type": "ul",
        "items": [
         "Cần ít nhất 240 cú dùng được, **trong ít nhất bốn buổi**, mỗi nhóm từ 30 cú.",
         "Chỉ tính tại các mốc 240, 480, 960 cú. Xem lại sau từng buổi thì dễ gặp một kết luận sai.",
-        "Khoảng tin cậy chặt hơn mức 95%, và rộng thêm khi các buổi khác nhau nhiều.",
+        "Khoảng tin cậy lấy mức 97.5% thay cho mức 95% thường dùng, và rộng thêm khi có ít buổi hoặc các buổi khác nhau nhiều.",
         "Buổi nào mới ghi kết quả dưới 80% số cú thuận tay thì chưa được tính."
        ]
       },
@@ -1300,7 +1300,7 @@
          "items": [
           "Lấy các cú thuận tay có kết quả rõ. Bỏ khoảng giữa 1–2 m/s.",
           "Mỗi cú có bốn yếu tố: đang chạy hay không, đứng sâu bao nhiêu, vung nhanh cỡ nào, đánh lúc nào trong buổi. Có nhiều buổi thì thêm yếu tố “buổi nào”.",
-          "Khớp model. Đọc hệ số của “đang chạy” và [[Confidence Interval]] 95% của nó. App dùng khoảng rộng hơn, xem [Decision rule](#decision-rule).",
+          "Khớp model. Đọc hệ số của “đang chạy” và [[Confidence Interval]] 97.5% của nó, xem [Decision rule](#decision-rule).",
           "Khoảng tin cậy nằm hẳn trên 0 thì kết luận. Còn chứa 0 thì ghi “chưa thấy khác biệt”; chưa đủ cú mới là “chưa rõ”.",
           "Đổi hệ số ra hai tỷ lệ hỏng dễ đọc: khi chạy và khi đứng, ở cùng một độ sâu."
          ]
@@ -1313,7 +1313,7 @@
           "“Khi đang chạy, bạn hỏng khoảng 38% số cú; khi đã đứng lại, 18%. Tính trên 240 cú. Đứng sâu chưa thấy ảnh hưởng rõ.” (ví dụ)"
          ]
         },
-        "**Cần tối thiểu:** khoảng 240 cú thuận tay ở hai nhóm, trong ít nhất bốn buổi, mỗi nhóm từ 30 cú."
+        "**Cần tối thiểu:** 240 cú thuận tay ở hai nhóm, trong ít nhất bốn buổi, mỗi nhóm từ 30 cú. Thường phải chừng 480 cú trong tám buổi mới thấy khác biệt."
        ]
       },
       {
@@ -1422,7 +1422,7 @@
           "“Chưa thấy khác biệt: tỷ lệ hỏng có tăng nhẹ nhưng nằm trong mức dao động bình thường.” (ví dụ)"
          ]
         },
-        "**Cần tối thiểu:** vài buổi có cùng bài tập ở đầu và cuối buổi; app đòi ít nhất bốn buổi đặt cùng tên bài."
+        "**Cần tối thiểu:** ít nhất bốn buổi đặt cùng tên bài, đầu và cuối buổi tập giống nhau."
        ]
       },
       {
@@ -1449,7 +1449,7 @@
           "“Tỷ lệ vào sân 71%, nằm trong mức thường thấy của bạn (62–75%).” (ví dụ)"
          ]
         },
-        "**Cần tối thiểu:** ít nhất năm buổi trước đó. App chặt hơn: chờ đủ 10 buổi trước, cùng một bài, mỗi buổi từ 30 cú thuận tay."
+        "**Cần tối thiểu:** 10 buổi trước đó, cùng một bài, mỗi buổi từ 30 cú thuận tay."
        ]
       },
       {
@@ -1865,11 +1865,11 @@
       [
        "**Hỏng khi nào**",
        {
-        "text": "Khoảng 240 cú",
+        "text": "Ít nhất 240 cú trong bốn buổi, thường chừng 480 cú trong tám buổi",
         "label": "Plan on this page"
        },
        {
-        "text": "240 cú trong ít nhất bốn buổi, tính lại ở 480 và 960. Chỉ so lúc chạy với lúc đứng",
+        "text": "Như kế hoạch, tính lại ở 480 và 960 cú. Chỉ so lúc chạy với lúc đứng",
         "label": "App today"
        },
        {
@@ -1880,11 +1880,11 @@
       [
        "**So các buổi**",
        {
-        "text": "Từ năm buổi trước",
+        "text": "Từ 10 buổi trước cùng một bài. Câu “cuối buổi có hỏng hơn không” cần bốn buổi cùng bài",
         "label": "Plan on this page"
        },
        {
-        "text": "Từ 10 buổi trước cùng một bài. Câu “cuối buổi có hỏng hơn không” cần bốn buổi cùng bài",
+        "text": "Như kế hoạch",
         "label": "App today"
        },
        {
@@ -2885,7 +2885,7 @@
      "caption": "Đổi số khung mỗi giây cho vị trí và cho cú đánh. Mỗi vạch là một khung được xem; hai vùng đậm là hai cú đánh. **Để ý:** từ 10 xuống 2 khung/giây, sai số vị trí gần như không đổi; xuống 0.5 thì những lần tệ nhất lệch hơn 1 m.",
      "alt": "Sai số vị trí mức giữa và p95, đo trên 45 giây thật: 10 khung/giây 0.15 và 0.41 m; 5: 0.15 và 0.38; 2: 0.15 và 0.38; 1: 0.16 và 0.55; 0.5: 0.22 và 1.26. Hai giờ có 432,000 khung; 2 khung/giây cho vị trí cộng 30 khung/giây quanh mỗi cú là 41,616 khung, bằng 9.6%."
     },
-    "Với mức đề xuất, số khung phải xem còn **9.6%**. Trên Mac M4, việc chạy model giảm từ khoảng 3.4 giờ xuống khoảng 8 phút cho một buổi hai giờ. Trên iPhone chưa đo.",
+    "Với mức đề xuất, số khung phải xem còn **9.6%**. Trên Mac M4, việc chạy model giảm từ khoảng 3.4 giờ xuống chừng 20 phút cho một buổi hai giờ, tính theo số khung. Trên iPhone chưa đo.",
     {
      "type": "details",
      "deep": true,
@@ -3697,7 +3697,7 @@
        "items": [
         "**Tìm lần đầu:** chạy `VNDetectHumanRectanglesRequest` trên các mảnh ảnh đã phóng to gấp đôi. Kết quả là các khung chữ nhật quanh người.",
         "**Bỏ người ngoài sân:** đổi chân khung ra mét, ai đứng ngoài vùng sân thì bỏ.",
-        "**Bám theo:** Kalman Filter dự đoán người sẽ ở đâu, chọn khung gần chỗ đó nhất. Xa hơn 1.8 m sau 0.5 giây thì coi là người khác; app nới thêm 0.6 m cho phần đo rung, thành 2.4 m.",
+        "**Bám theo:** Kalman Filter dự đoán người sẽ ở đâu, chọn khung gần chỗ đó nhất. Xa hơn 2.4 m sau 0.5 giây thì coi là người khác: 1.8 m là quãng chạy nhanh nhất, 0.6 m là phần đo rung.",
         "**Nhiều người:** ghép cặp người và khung gần nhau nhất trước. Hai cách ghép gần tốt như nhau thì coi là lẫn: để trống và hỏi. Mới thử trên cảnh dựng.",
         "**Mất dấu:** quay lại bước đầu, tối đa 1 giây, rồi ghi “không có vị trí”."
        ]
@@ -3945,7 +3945,7 @@
           "Quay một buổi bằng app Camera có sẵn, xem lại và ghi tay từng cú thuận tay: thời điểm, kết quả, đứng hay chạy."
          ]
         },
-        "**Xong khi:** có bảng ghi tay của một buổi, biết mỗi nhóm có bao nhiêu cú và cần khoảng mấy buổi để đủ 240 cú.",
+        "**Xong khi:** có bảng ghi tay của một buổi, biết mỗi nhóm có bao nhiêu cú và cần khoảng mấy buổi để đủ 480 cú.",
         "**Nếu không đạt:** một nhóm gần như không có cú nào thì đổi so sánh chính sang chỗ đứng, rồi ghi lại."
        ]
       },
@@ -4208,7 +4208,7 @@
         {
          "type": "ul",
          "items": [
-          "Ghi kết quả vào, lưới, ngoài cho tới khi hai nhóm “đang chạy” và “đã đứng lại” có tổng cộng khoảng 240 cú thuận tay, ở ít nhất ba buổi (app đòi bốn).",
+          "Ghi kết quả vào, lưới, ngoài cho tới khi hai nhóm “đang chạy” và “đã đứng lại” có tổng cộng ít nhất 240 cú thuận tay, ở ít nhất bốn buổi. Thường phải chừng 480 cú trong tám buổi mới thấy khác biệt.",
           "Chạy logistic regression như BQ4 ở mục [Answers](#answers), kết luận theo bảng [Decision rule](#decision-rule).",
           "Nếu thấy khác rõ: đổi một điều, thử xen kẽ như mục [From why to how](#why-to-how)."
          ]
