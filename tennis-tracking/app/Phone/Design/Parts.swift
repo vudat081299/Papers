@@ -70,6 +70,8 @@ struct Chip<Label: View>: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(isOn ? Palette.onAccent : Palette.ink)
                 .padding(.horizontal, 14)
+                // Only felt once large text is higher than the chip.
+                .padding(.vertical, 6)
                 .frame(minHeight: 36)
                 .background(isOn ? Palette.accent : rest, in: Capsule())
                 .frame(minHeight: Touch.small)

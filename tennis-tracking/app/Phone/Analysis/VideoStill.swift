@@ -15,8 +15,18 @@ struct VideoStill: @unchecked Sendable {
         return VideoStill(image: image, time: FrameSchedule.nearest(start + frame.time, in: frames) ?? start + frame.time)
     }
 
-    func people() throws -> [CGRect] {
-        let picture = CIImage(cgImage: image)
-        return try PersonDetector().detect(in: picture, regions: PersonDetector.everywhere(picture.extent.size))
+    private static let queue = DispatchQueue(label: "people-in-a-still", qos: .userInitiated)
+
+    /// Empty as well when Vision fails or needs too long: the player can point at the picture without frames.
+    func people() async -> [CGRect] {
+        await BlockingWork.run(on: Self.queue, for: 6) { goesOn in
+            let picture = CIImage(cgImage: image)
+            do {
+                return try PersonDetector().detect(in: picture, regions: PersonDetector.everywhere(picture.extent.size), while: goesOn)
+            } catch {
+                Log.fail(.analysis, "look for people in one picture", error)
+                return nil
+            }
+        } ?? []
     }
 }

@@ -7,15 +7,18 @@ import TennisCore
 @MainActor
 @Observable
 final class WearerPick {
+    enum Stage { case opening, searching, ready, failed }
+
     let review: ReviewModel
     let places: [Double]
     private(set) var index = 0
+    private(set) var stage = Stage.opening
+    /// The last picture stays while the next one opens.
     private(set) var still: VideoStill?
-    /// Boxes around everyone the app sees in the picture.
+    /// Boxes around everyone the app sees in the picture. They come later than the picture, which can be tapped without them.
     private(set) var people: [CGRect] = []
     /// Two feet, in pixels of the picture.
     private(set) var chosen: CGPoint?
-    private(set) var hasFailed = false
     private(set) var isOffGround = false
     private(set) var isDone = false
     /// Video time of the picture that was asked for.
@@ -23,11 +26,13 @@ final class WearerPick {
     private var replies: [WearerReply] = []
     @ObservationIgnored private var isFinishing = false
     @ObservationIgnored private let url: URL
+    @ObservationIgnored private let find: @Sendable (VideoStill) async -> [CGRect]
 
-    init(review: ReviewModel, url: URL, places: [Double]) {
+    init(review: ReviewModel, url: URL, places: [Double], find: @escaping @Sendable (VideoStill) async -> [CGRect] = { await $0.people() }) {
         self.review = review
         self.url = url
         self.places = places
+        self.find = find
         time = places.first ?? 0
     }
 
@@ -35,23 +40,25 @@ final class WearerPick {
     var canGoBack: Bool { time > askedAt }
     private var askedAt: Double { places.indices.contains(index) ? places[index] : 0 }
 
+    /// For the picture at `time`. Cancelled when another one is asked for, or the screen closes.
     func load() async {
+        stage = .opening
         chosen = nil
-        hasFailed = false
-        let (url, time, frames) = (url, time, review.bundle?.frames ?? [])
+        people = []
         do {
-            let result = try await Task.detached {
-                let still = try await VideoStill.load(url, at: time, frames: frames)
-                return (still, try still.people())
-            }.value
+            let opened = try await VideoStill.load(url, at: time, frames: review.bundle?.frames ?? [])
             guard !Task.isCancelled else { return }
-            (still, people) = result
+            still = opened
+            stage = .searching
+            let found = await find(opened)
+            guard !Task.isCancelled else { return }
+            people = found
+            stage = .ready
         } catch {
             guard !Task.isCancelled else { return }
             Log.fail(.analysis, "read one picture", error)
             still = nil
-            people = []
-            hasFailed = true
+            stage = .failed
         }
     }
 
@@ -61,6 +68,8 @@ final class WearerPick {
 
     /// A tap on the picture. Far players are only a few points wide, so a near miss of `slack` pixels still counts.
     func tap(_ point: CGPoint, slack: CGFloat) {
+        // Still the picture before.
+        guard stage != .opening else { return }
         let hit = people.filter { $0.insetBy(dx: -slack, dy: -slack).contains(point) }
             .min { hypot($0.midX - point.x, $0.midY - point.y) < hypot($1.midX - point.x, $1.midY - point.y) }
         choose(hit.map(Self.foot) ?? point)

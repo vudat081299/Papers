@@ -8,12 +8,13 @@ struct StrokeHeading<Trailing: View>: View {
     let detail: String
     @ViewBuilder let trailing: Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var markWidth: CGFloat = 28
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: Space.m))
         layout {
             HStack(spacing: Space.s) {
-                KindMark(item.kind, side: 18).frame(width: 28)
+                KindMark(item.kind, side: 18).frame(width: markWidth)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: Space.s) {
                         Text(item.kind.title).font(.title3.bold())

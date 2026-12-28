@@ -8,9 +8,10 @@ struct PersonDetector {
     private static let targetHeight: CGFloat = 960
     private static let minimumConfidence: Float = 0.4
 
-    func detect(in image: CIImage, regions: [CGRect]) throws -> [CGRect] {
+    /// Stops between two regions once `goesOn` says no.
+    func detect(in image: CIImage, regions: [CGRect], while goesOn: () -> Bool = { true }) throws -> [CGRect] {
         var found: [(box: CGRect, confidence: Float)] = []
-        for region in regions { found += try detect(in: image, region: region) }
+        for region in regions where goesOn() { found += try detect(in: image, region: region) }
         return Self.withoutDuplicates(found)
     }
 

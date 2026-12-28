@@ -17,16 +17,42 @@ final class GalleryTests: XCTestCase {
         let data = try await prepare(from: URL(fileURLWithPath: sessions, isDirectory: true))
         // "2/3": the second of three machines takes every third page.
         let part = (environment["TENNIS_PART"] ?? "1/1").split(separator: "/").compactMap { Int($0) }
+        var late: [String] = []
         let mine = Gallery.pages.enumerated().filter { $0.offset % part[1] == part[0] - 1 }.map { $0.element }
         defer { scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) }
         // The wide ones last, so the simulator turns once.
         for page in mine.filter({ !$0.isWide }) + mine.filter(\.isWide) {
             for look in Look.allCases {
-                let picture = try await picture(of: page, look, data)
+                let name = "\(page.name) \(look.rawValue)"
+                print("GALLERY start \(name)")
+                guard let picture = try await withinTime(name, { try await self.picture(of: page, look, data) }) else {
+                    print("GALLERY \(name) TIMEOUT")
+                    late.append(name)
+                    continue
+                }
                 try XCTUnwrap(picture.jpegData(compressionQuality: 0.6)).write(to: URL(fileURLWithPath: "\(shots)/\(page.name)-\(look.rawValue).jpg"))
-                print("GALLERY \(page.name) \(look.rawValue)")
+                print("GALLERY \(name)")
             }
         }
+        XCTAssertEqual(late, [], "pages that never finished")
+    }
+
+    /// `nil` after 40 s. Nothing can take over from a main thread that hangs, so a second clock then stops the app: its crash report
+    /// says where the thread was, and the workflow does not wait for its own limit.
+    private func withinTime(_ name: String, _ draw: @escaping @MainActor () async throws -> UIImage) async throws -> UIImage? {
+        let alarm = DispatchWorkItem { fatalError("GALLERY \(name) HANGS the main thread") }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 60, execute: alarm)
+        defer { alarm.cancel() }
+        let isDrawn = XCTestExpectation(description: name)
+        let work = Task {
+            defer { isDrawn.fulfill() }
+            return try await draw()
+        }
+        guard await XCTWaiter().fulfillment(of: [isDrawn], timeout: 40) == .completed else {
+            work.cancel()
+            return nil
+        }
+        return try await work.value
     }
 
     private func prepare(from folder: URL) async throws -> GalleryData {

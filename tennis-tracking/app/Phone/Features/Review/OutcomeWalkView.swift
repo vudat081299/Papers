@@ -43,7 +43,11 @@ struct OutcomeWalkView: View {
         if let item = walk.item {
             page(item)
         } else if walk.isDone {
-            finished
+            // Large text, or a phone on its side, needs more than the screen.
+            ViewThatFits(in: .vertical) {
+                finished
+                ScrollView { finished }
+            }
         } else if model.loadFailed {
             EmptyState("Không đọc được buổi này", text: "Một file trong buổi có thể đã hỏng.") {
                 Button("Đóng") { dismiss() }.buttonStyle(.primary)

@@ -84,5 +84,5 @@ struct VideoStill: Sendable {
     let time: Double
 
     static func load(_ url: URL, at host: Double, frames: [Double]) async throws -> VideoStill { VideoStill(time: host) }
-    func people() throws -> [CGRect] { FakeMedia.people(time) }
+    func people() async -> [CGRect] { FakeMedia.people(time) }
 }
