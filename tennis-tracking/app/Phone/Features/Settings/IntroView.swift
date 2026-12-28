@@ -4,73 +4,173 @@ import TennisCore
 /// First run: what the app does, how to set up, whose consent is needed, which hand wears the Watch.
 @MainActor
 struct IntroView: View {
+    enum Page: Int, CaseIterable { case idea, setup, consent, hands }
+
     @Bindable var settings: AppSettings
-    @State private var page = 0
+    @State private var page: Page
     @State private var agreed = false
-    private let last = 3
+
+    init(settings: AppSettings, page: Page = .idea) {
+        self.settings = settings
+        _page = State(initialValue: page)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $page) {
-                step("figure.tennis", "Xem lại từng cú đánh",
-                     ["Đặt iPhone sau góc sân, đeo Apple Watch ở tay cầm vợt.", "Bấm Start, chơi, bấm Stop.",
-                      "App tự tìm từng cú, đoán loại cú và chỗ bạn đứng. Bạn bấm vào là xem đúng đoạn.",
-                      "Vừa hỏng một cú muốn xem lại thì bấm Mark trên Watch."]).tag(0)
-                step("iphone.gen3.landscape", "Đặt máy và vỗ tay",
-                     ["Đặt máy cách vạch cuối khoảng 6 m, cao từ đầu người trở lên, chếch vào giữa sân.",
-                      "Chạm vào các giao điểm vạch để app đo được khoảng cách.",
-                      "Đầu và cuối buổi, đứng trước máy vỗ ba cái: hai cái liền, đợi khoảng một giây, rồi cái thứ ba. App dùng tiếng vỗ để khớp giờ hai máy."]).tag(1)
-                consent.tag(2)
-                hands.tag(3)
+                idea.tag(Page.idea)
+                setup.tag(Page.setup)
+                consent.tag(Page.consent)
+                hands.tag(Page.hands)
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .never))
-            Button(page == last ? "Bắt đầu dùng" : "Tiếp") {
-                if page == last { settings.introSeen = true } else { withAnimation { page += 1 } }
-            }
-            .buttonStyle(.primary)
-            .disabled(page >= 2 && !agreed)
-            .padding(20)
+            next.padding(Space.l)
         }
-        .background(Color(.systemBackground))
+        .screenBackground()
         .interactiveDismissDisabled()
     }
 
-    private func step(_ symbol: String, _ title: String, _ lines: [String]) -> some View {
-        pageBody(symbol, title) {
-            ForEach(lines, id: \.self) { line in
-                Label { Text(line) } icon: { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor) }
-            }
+    // MARK: Pages
+
+    private var idea: some View {
+        IntroPage("Xem lại từng cú đánh") { CourtScene() } content: {
+            IntroLine("iphone.gen3", "Đặt iPhone sau góc sân, đeo Watch, bấm Start")
+            IntroLine("figure.tennis", "App tìm từng cú, đoán loại cú, chỗ đứng")
+            IntroLine("flag.fill", "Vừa hỏng một cú? Bấm Mark trên Watch")
+        }
+    }
+
+    private var setup: some View {
+        IntroPage("Đặt máy và vỗ tay") { CameraPlaceScene() } content: {
+            IntroLine("ruler", "Sau góc phía thuận tay, cao quá đầu người")
+            IntroLine("viewfinder", "Chạm các giao điểm vạch để app đo sân")
+            IntroLine("hands.clap", "Đầu và cuối buổi, vỗ ba cái để khớp giờ")
+            ClapRhythm()
+                .padding(Space.m)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         }
     }
 
     private var consent: some View {
-        pageBody("person.2.badge.key", "Hỏi trước khi quay người khác") {
-            Text("Video có thể có người đánh cùng và người ở sân bên. Hãy nói cho họ biết bạn quay để làm gì, và chỉ quay khi họ đồng ý.")
-            Text("Mọi thứ nằm trên iPhone và Watch của bạn. App không tải gì lên mạng. Bản sao lưu iPhone, nếu bạn bật, có nhãn và dữ liệu cổ tay nhưng không có video. Bạn xoá được từng buổi bất cứ lúc nào.")
-            Toggle("Tôi sẽ hỏi và chỉ quay khi mọi người đồng ý", isOn: $agreed).frame(minHeight: Theme.minTouch)
+        IntroPage("Hỏi trước khi quay người khác") { SymbolScene(symbol: "person.2.fill") } content: {
+            IntroLine("person.2", "Nói với người cùng sân, sân bên: quay để làm gì")
+            IntroLine("lock.iphone", "Mọi thứ chỉ nằm trên iPhone và Watch")
+            MoreText(PrivacyText.paragraphs, title: PrivacyText.title)
+            Toggle("Tôi sẽ hỏi và chỉ quay khi mọi người đồng ý", isOn: $agreed)
+                .font(.body.weight(.semibold))
+                .tint(Palette.accent)
+                .padding(Space.l)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         }
     }
 
     private var hands: some View {
-        pageBody("applewatch", "Bạn cầm vợt tay nào?") {
-            HandPickers(racket: $settings.racketHand, watch: $settings.watchWrist)
-            Text("Đeo Watch ở tay cầm vợt là tốt nhất. Một buổi chỉ một người đeo; đổi người thì mở buổi mới.")
-                .foregroundStyle(.secondary)
+        IntroPage("Bạn cầm vợt tay nào?") { SymbolScene(symbol: "applewatch") } content: {
+            Card { HandPickers(racket: $settings.racketHand, watch: $settings.watchWrist) }
+            IntroLine("applewatch", "Đeo Watch ở tay cầm vợt là tốt nhất")
+            IntroLine("person", "Một buổi chỉ một người đeo")
         }
     }
 
-    private func pageBody<Content: View>(_ symbol: String, _ title: String, @ViewBuilder content: () -> Content) -> some View {
+    // MARK: Going on
+
+    /// Pages can be swiped, so the last one can be reached without the consent of the third.
+    private var next: some View {
+        VStack(spacing: Space.s) {
+            if page == .consent, !agreed { hint("Bật mục trên để tiếp") }
+            if page == .hands, !agreed { hint("Còn một điều cần bạn đồng ý ở trang trước") }
+            Button(nextTitle, action: goOn)
+                .buttonStyle(.primary)
+                .disabled(page == .consent && !agreed)
+        }
+    }
+
+    private var nextTitle: String {
+        guard page == .hands else { return "Tiếp" }
+        return agreed ? "Bắt đầu dùng" : "Về trang trước"
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.warning).multilineTextAlignment(.center)
+    }
+
+    private func goOn() {
+        switch page {
+        case .hands where agreed: settings.introSeen = true
+        case .hands: withAnimation { page = .consent }
+        default: withAnimation { page = Page(rawValue: page.rawValue + 1) ?? .hands }
+        }
+    }
+}
+
+@MainActor
+private struct IntroPage<Picture: View, Content: View>: View {
+    let title: String
+    let picture: Picture
+    let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(_ title: String, @ViewBuilder picture: () -> Picture, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.picture = picture()
+        self.content = content()
+    }
+
+    var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Image(systemName: symbol).font(.system(size: 60)).foregroundStyle(Color.accentColor).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.l) {
+                picture
+                    .frame(height: typeSize.isAccessibilitySize ? 140 : 220)
+                    .frame(maxWidth: .infinity)
                 Text(title).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                content()
+                content
             }
+            .foregroundStyle(Palette.ink)
             .frame(maxWidth: 560, alignment: .leading)
-            .padding(28)
-            .padding(.bottom, 40)
+            .padding(.horizontal, Space.l)
+            .padding(.top, Space.xl)
+            // Room for the dots.
+            .padding(.bottom, 48)
             .frame(maxWidth: .infinity)
         }
+    }
+}
+
+@MainActor
+private struct IntroLine: View {
+    let symbol: String
+    let text: String
+
+    init(_ symbol: String, _ text: String) {
+        self.symbol = symbol
+        self.text = text
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.m) {
+            Image(systemName: symbol).foregroundStyle(Palette.accent).frame(minWidth: 28).accessibilityHidden(true)
+            Text(text)
+        }
+        .font(.body)
+    }
+}
+
+/// The court of the icon with one sign on it.
+@MainActor
+private struct SymbolScene: View {
+    let symbol: String
+
+    var body: some View {
+        CourtScene(ball: nil)
+            .overlay {
+                Image(systemName: symbol)
+                    .font(.system(size: 56, weight: .semibold))
+                    .foregroundStyle(Palette.ball)
+                    .frame(width: 124, height: 124)
+                    .background(Palette.courtOutside, in: Circle())
+            }
+            .accessibilityHidden(true)
     }
 }

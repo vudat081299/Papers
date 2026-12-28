@@ -9,36 +9,43 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
-                Section {
-                    LabeledContent("Dữ liệu các buổi", value: Format.bytes((app.sessions ?? []).reduce(0) { $0 + $1.bytes }))
-                    WatchStatusLabel(link: app.link)
-                } header: {
-                    Text("Máy")
-                } footer: {
-                    Text("Mọi thứ nằm trên iPhone và Watch. App không dùng mạng. Bản sao lưu iPhone của bạn, nếu có bật, chứa nhãn, kết quả và dữ liệu cổ tay, không chứa video. Xoá từng buổi trong danh sách buổi chơi.")
+                Group {
+                    Section("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
+                    devices
+                    about
                 }
-                if let model {
-                    Section {
-                        LabeledContent("Phiên bản", value: model.version)
-                    } header: {
-                        Text("Phần đoán loại cú")
-                    } footer: {
-                        if let credit = model.credit { Text("Dạy từ dữ liệu: \(credit). Tín hiệu đã được cắt, đổi đơn vị và lấy mẫu lại.") }
-                    }
-                }
-                Section {
-                    Button("Xem lại phần giới thiệu") {
-                        dismiss()
-                        app.settings.introSeen = false
-                    }
-                    .frame(minHeight: Theme.minTouch)
-                }
+                .listRowBackground(Palette.surface)
             }
+            .scrollContentBackground(.hidden)
+            .screenBackground()
             .navigationTitle("Cài đặt")
-            .task { model = (try? await CoreMLClassifier.bundled(Wrist.racket)) as? CoreMLClassifier }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
+            .task { model = (try? await CoreMLClassifier.bundled(Wrist.racket)) as? CoreMLClassifier }
+        }
+    }
+
+    private var devices: some View {
+        Section("Máy") {
+            WatchStatusLabel(link: app.link)
+            LabeledContent("Dung lượng các buổi", value: Format.bytes((app.sessions ?? []).reduce(0) { $0 + $1.bytes }))
+            MoreText(PrivacyText.paragraphs, title: PrivacyText.title)
+        }
+    }
+
+    private var about: some View {
+        Section("App") {
+            if let model {
+                LabeledContent("Bản đoán loại cú", value: model.version)
+                if let credit = model.credit {
+                    MoreText(["Phần đoán loại cú được dạy từ dữ liệu: \(credit).", "Tín hiệu đã được cắt, đổi đơn vị và lấy mẫu lại."], title: "Nguồn dữ liệu dạy")
+                }
+            }
+            Button("Xem lại phần giới thiệu") {
+                dismiss()
+                app.settings.introSeen = false
+            }
+            .buttonStyle(.text)
         }
     }
 }

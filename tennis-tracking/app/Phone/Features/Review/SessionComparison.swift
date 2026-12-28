@@ -34,6 +34,8 @@ struct SessionComparison: Identifiable, Sendable {
     }
 
     var metric: Metric
+    /// When this session was played, known even without a number.
+    var date: Date
     /// `nil` when this session has too few strokes for the number.
     var current: Entry?
     var earlier: [Entry]
@@ -65,7 +67,7 @@ struct SessionComparison: Identifiable, Sendable {
             return (Double(known.filter { !$0 }.count) / Double(known.count), known.count)
         }
         let pairs = before.compactMap { session in share(session).map { (session, $0) } }
-        var result = SessionComparison(metric: .inRate, earlier: pairs.map { entry($0.0, $0.1.value, $0.1.n) }, verdict: .notEnough)
+        var result = SessionComparison(metric: .inRate, date: now.info.startedDate ?? .distantPast, earlier: pairs.map { entry($0.0, $0.1.value, $0.1.n) }, verdict: .notEnough)
         guard let own = share(now) else { return result }
         result.current = entry(now, own.value, own.n)
         result.verdict = SessionSummary.unusualRate(own, earlier: pairs.map(\.1))
@@ -76,7 +78,7 @@ struct SessionComparison: Identifiable, Sendable {
     private static func swing(_ metric: Metric, _ kind: StrokeKind, _ now: SessionRows, _ before: [SessionRows]) -> SessionComparison {
         func spread(_ session: SessionRows) -> SwingSpread? { SessionSummary.swing(session.rows.filter { $0.kind == kind }) }
         let pairs = before.compactMap { session in spread(session).map { (session, $0) } }
-        var result = SessionComparison(metric: metric, earlier: pairs.map { entry($0.0, $0.1.median, $0.1.n) }, verdict: .notEnough)
+        var result = SessionComparison(metric: metric, date: now.info.startedDate ?? .distantPast, earlier: pairs.map { entry($0.0, $0.1.median, $0.1.n) }, verdict: .notEnough)
         guard let own = spread(now) else { return result }
         result.current = entry(now, own.median, own.n)
         result.verdict = SessionSummary.unusualSwing(own, earlier: pairs.map(\.1))
@@ -86,6 +88,26 @@ struct SessionComparison: Identifiable, Sendable {
 
     private static func entry(_ session: SessionRows, _ value: Double, _ count: Int) -> Entry {
         Entry(sessionID: session.info.sessionID, date: session.info.startedDate ?? .distantPast, value: value, count: count)
+    }
+
+    /// The middle one of the earlier sessions.
+    var middle: Double? {
+        let sorted = earlier.map(\.value).sorted()
+        guard !sorted.isEmpty else { return nil }
+        let half = sorted.count / 2
+        return sorted.count % 2 == 1 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2
+    }
+
+    /// One line next to the picture; `sentence` has the numbers behind it.
+    var headline: String {
+        guard let current else { return "Buổi này chưa đủ \(TennisConfig.unusualMinStrokes) cú" }
+        let own = "Buổi này \(metric.text(current.value)) trên \(current.count) cú"
+        switch verdict {
+        case .high: return "\(own), cao hơn thường gặp"
+        case .low: return "\(own), thấp hơn thường gặp"
+        case .notEnough: return "\(own), mới có \(earlier.count)/\(TennisConfig.unusualMinHistory) buổi trước để so"
+        default: return "\(own), chưa thấy khác thường"
+        }
     }
 
     var sentence: String {

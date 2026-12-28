@@ -96,6 +96,11 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(made.map(\.verdict), [.low, .high, .notEnough])
         XCTAssertTrue(made[0].sentence.contains(Format.percent(made[0].usual!.upperBound)))
         XCTAssertNil(made[2].current)
+        XCTAssertEqual(made[2].headline, "Buổi này chưa đủ \(TennisConfig.unusualMinStrokes) cú")
+        XCTAssertTrue(made[1].headline.contains("cao hơn"))
+        XCTAssertEqual(made[2].date, made[0].current?.date)
+        let swings = made[1].earlier.map(\.value).sorted()
+        XCTAssertEqual(made[1].middle!, (swings[needed / 2 - 1] + swings[needed / 2]) / 2, accuracy: 1e-9)
         // Backhands have no part in the share of balls in.
         var more = now
         more.rows += rows("s20", missRunning: 0, missStanding: 0).map { row in
@@ -111,6 +116,7 @@ final class ReviewTests: XCTestCase {
         let few = SessionComparison.make(current: "s20", sessions: Array(before.prefix(4)) + [other, SessionRows(info: info(8), rows: rows("s8")), now])
         XCTAssertNil(few[0].usual)
         XCTAssertTrue(few[0].sentence.contains("hiện có 4"))
+        XCTAssertTrue(few[0].headline.contains("4/\(needed) buổi"))
         XCTAssertTrue(few[0].sentence.contains("cần \(needed) buổi"))
         XCTAssertEqual(SessionComparison.make(current: "s20", sessions: before + [SessionRows(info: info(20), rows: now.rows)]).count, 0)
 
