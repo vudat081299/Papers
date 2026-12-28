@@ -18,6 +18,20 @@ enum RecorderProblem: Error, Equatable, Sendable {
     case alreadyRecorded
     case saveFailed
 
+    /// A few words for a glance; `message` says what to do.
+    var title: String {
+        switch self {
+        case .noMotionSensor, .healthUnavailable: return "Watch không ghi được"
+        case .motionRefused, .healthNotAsked, .healthDenied: return "Thiếu quyền"
+        case .noSamples: return "Không có mẫu"
+        case .workoutFailed, .alreadyRecorded: return "Chưa ghi được"
+        case .workoutInterrupted, .storageFull, .writeFailed: return "Đã dừng sớm"
+        case .storageLow: return "Sắp hết bộ nhớ"
+        case .batteryLow: return "Pin dưới 10%"
+        case .saveFailed: return "Chưa lưu xong"
+        }
+    }
+
     var message: String {
         switch self {
         case .noMotionSensor: return "Đồng hồ này không có cảm biến chuyển động."

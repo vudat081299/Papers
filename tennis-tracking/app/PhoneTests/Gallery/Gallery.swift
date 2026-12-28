@@ -39,7 +39,7 @@ struct GalleryData {
 
 @MainActor
 enum Gallery {
-    static let pages: [GalleryPage] = parts
+    static let pages: [GalleryPage] = parts + home + capture + answers
 
     static let parts = [
         GalleryPage("design") { _ in DesignSheet() }
@@ -57,7 +57,7 @@ private struct DesignSheet: View {
                     BigNumber(value: "24", unit: "cú")
                     SplitBar.kinds(kinds)
                     CountGrid {
-                        ForEach(StrokeKind.playable, id: \.self) { kind in CountCell(title: kind.title, count: kinds[kind] ?? 0) { KindMark(kind) } }
+                        ForEach(StrokeKind.playable, id: \.self) { kind in CountCell(title: kind.shortTitle, count: kinds[kind] ?? 0) { KindMark(kind) } }
                     }
                 } trailing: { MoreText(["Một đoạn giải thích."]) }
                 CourtSurface(over: { context, size in

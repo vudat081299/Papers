@@ -38,12 +38,14 @@ struct WeeklyLoad: Equatable, Sendable {
         self.init(sessions.compactMap { session in session.info.startedDate.map { ($0, session.rows.count) } }, now: now)
     }
 
-    static func title(_ index: Int) -> String { index == 0 ? "7 ngày qua" : "\(index) tuần trước đó" }
+    static func title(_ index: Int) -> String { index == 0 ? "7 ngày qua" : "\(index) tuần trước" }
 
     var note: String? {
         guard isJump, let usual else { return nil }
         return "7 ngày qua bạn đánh \(counts[0]) cú, các tuần trước trung bình \(Format.number(usual)). Tăng nhanh thì nên nghỉ xen kẽ. Đây là mẹo chung, không phải lời khuyên y khoa."
     }
+
+    var isEmpty: Bool { counts.allSatisfy { $0 == 0 } }
 
     static let pain = "Đau khuỷu tay, cổ tay hay vai: hãy dừng và gặp bác sĩ hoặc chuyên gia vật lý trị liệu."
 }

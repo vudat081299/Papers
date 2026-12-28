@@ -20,6 +20,16 @@ extension StrokeKind {
         }
     }
 
+    /// For two columns on a phone.
+    var shortTitle: String {
+        switch self {
+        case .forehandVolley: return "Vô-lê thuận"
+        case .backhandVolley: return "Vô-lê trái"
+        case .overhead: return "Giao, đập"
+        default: return title
+        }
+    }
+
     /// The same shapes as `KindShape`, for menus.
     var symbol: String {
         switch self {

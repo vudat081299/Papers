@@ -35,12 +35,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         case writerFailed(isFull: Bool)
     }
 
-    enum Lens: Sendable {
-        case wide, ultraWide
-        var type: AVCaptureDevice.DeviceType { self == .wide ? .builtInWideAngleCamera : .builtInUltraWideCamera }
-        /// Some phones have the lens but film with it at 30 frames a second only.
-        static let hasUltraWide = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back).flatMap(CaptureEngine.format(of:)) != nil
-    }
+    /// Some phones have the lens but film with it at 30 frames a second only.
+    static let hasUltraWide = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back).flatMap(format(of:)) != nil
 
     let session = AVCaptureSession()
     private let control = DispatchQueue(label: "capture.control")
@@ -120,7 +116,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     // MARK: Set-up
 
-    func configure(lens: Lens) async throws -> AVCaptureDevice {
+    func configure(lens: CameraLens) async throws -> AVCaptureDevice {
         try await onControl { try self.setUp(lens: lens) }
     }
 
@@ -173,8 +169,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     /// Seconds since a frame was last written.
     func silence() -> Double { media.sync { Self.hostTime() - lastWritten } }
 
-    private func setUp(lens: Lens) throws -> AVCaptureDevice {
-        guard let camera = AVCaptureDevice.default(lens.type, for: .video, position: .back) else { throw CaptureFailure.noCamera }
+    private func setUp(lens: CameraLens) throws -> AVCaptureDevice {
+        guard let camera = AVCaptureDevice.default(lens == .wide ? .builtInWideAngleCamera : .builtInUltraWideCamera, for: .video, position: .back) else { throw CaptureFailure.noCamera }
         guard let microphone = AVCaptureDevice.default(for: .audio) else { throw CaptureFailure.noMicrophone }
         guard let format = Self.format(of: camera) else { throw CaptureFailure.noFormat }
         session.beginConfiguration()

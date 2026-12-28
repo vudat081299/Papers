@@ -1,0 +1,62 @@
+import SwiftUI
+import TennisCore
+
+/// The still picture of the court: hold and drag to aim through the loupe, let go to place the point.
+@MainActor
+struct TapPicture: View {
+    let image: CGImage
+    let model: CalibrationModel
+    @State private var finger: CGPoint?
+
+    var body: some View {
+        GeometryReader { proxy in
+            let scale = proxy.size.width / CGFloat(image.width)
+            ZStack(alignment: .topLeading) {
+                Image(decorative: image, scale: 1).resizable()
+                if let solution = model.solution {
+                    CourtLines(lines: CourtLines.projected(solution.homography, width: model.width, height: model.height))
+                }
+                ForEach(model.points, id: \.name) { point in
+                    TapMark(isTarget: point.name == model.target).position(x: point.px * scale, y: point.py * scale)
+                }
+                if let finger { loupe(finger, scale, proxy.size) }
+            }
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { finger = clamp($0.location, proxy.size) }
+                .onEnded { value in
+                    let location = clamp(value.location, proxy.size)
+                    finger = nil
+                    model.place(x: location.x / scale, y: location.y / scale)
+                    UISelectionFeedbackGenerator().selectionChanged()
+                })
+        }
+        .aspectRatio(CGFloat(image.width) / CGFloat(image.height), contentMode: .fit)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Ảnh sân để chạm giao điểm. Đang chờ: \(CourtNames.title(model.target))")
+        .accessibilityHint("Giữ và kéo để ngắm bằng kính phóng, thả tay để đặt điểm")
+    }
+
+    /// On the other side of the picture, so the finger never covers it.
+    private func loupe(_ finger: CGPoint, _ scale: CGFloat, _ size: CGSize) -> some View {
+        Loupe(image: image, center: CGPoint(x: finger.x / scale, y: finger.y / scale))
+            .position(x: finger.x < size.width / 2 ? size.width - 80 : 80, y: 80)
+    }
+
+    private func clamp(_ point: CGPoint, _ size: CGSize) -> CGPoint {
+        CGPoint(x: min(max(0, point.x), size.width), y: min(max(0, point.y), size.height))
+    }
+}
+
+private struct TapMark: View {
+    let isTarget: Bool
+
+    var body: some View {
+        let color = isTarget ? Palette.ball : .white
+        Circle()
+            .strokeBorder(color, lineWidth: 2)
+            .background(Circle().fill(.black.opacity(0.35)))
+            .frame(width: isTarget ? 24 : 18, height: isTarget ? 24 : 18)
+            .overlay(Circle().fill(color).frame(width: 3, height: 3))
+    }
+}

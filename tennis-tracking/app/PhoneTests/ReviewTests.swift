@@ -69,7 +69,7 @@ final class ReviewTests: XCTestCase {
         let dropped = MissAnswer([clear[0], onlyRunning])
         XCTAssertTrue(dropped.detail.contains("Bỏ 1 buổi"))
         XCTAssertFalse(dropped.detail.contains("chưa kiểm được giờ"))
-        XCTAssertEqual(dropped.headline, "Chưa rõ")
+        XCTAssertEqual(dropped.state, .waiting)
     }
 
     func testFatigueAnswer() {

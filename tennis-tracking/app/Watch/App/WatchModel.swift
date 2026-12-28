@@ -34,6 +34,8 @@ final class WatchModel {
     private(set) var notice: String?
     private(set) var device = DeviceStatus()
     private(set) var isPhoneReachable = false
+    /// The system has not asked the player yet. The first screen says why before it does.
+    private(set) var needsPermission = false
     private(set) var profile = PlayerProfile.load()
     var page = Page.ready
     let outbox: Outbox
@@ -61,6 +63,7 @@ final class WatchModel {
         await resumeInterrupted()
         if phase != .recording { await recorder.closeOrphan() }
         if await !outbox.refresh().isEmpty { notice = "Buổi ghi trước bị ngắt giữa chừng. App đã giữ lại phần đã ghi." }
+        needsPermission = recorder.needsPermission
         if phase == .launching { phase = .ready }
         // Only now can a Start from the iPhone be answered.
         link.activate { [weak self] event in
@@ -117,7 +120,12 @@ final class WatchModel {
         await outbox.refresh()
     }
 
-    func askPermission() async { await recorder.askPermission() }
+    func askPermission() async {
+        await recorder.askPermission()
+        // Whatever the answer: Start works or says what is missing.
+        needsPermission = false
+        if problem == .healthNotAsked { problem = nil }
+    }
 
     func updateProfile(_ new: PlayerProfile) {
         guard new != profile else { return }
@@ -227,7 +235,15 @@ final class WatchModel {
         guard phase == .recording else { return }
         recorder.mark()
         recording?.markCount += 1
-        play(.click)
+        // `.click` is too faint for an arm that has just swung.
+        play(.directionUp)
+    }
+
+    /// Worst first.
+    var issues: [RecordingIssue] {
+        guard let recording else { return [] }
+        return RecordingIssue.all(progress: recording.progress, isStalled: recording.isStalled, camera: recording.cameraWarning,
+                                  isBatteryLow: device.isBatteryLow, isOnOtherWrist: isOnWrongWrist)
     }
 
     private func received(_ progress: RecordingProgress) {
@@ -249,11 +265,12 @@ final class WatchModel {
     private func tick() async {
         device = .current()
         isPhoneReachable = link.isReachable
+        outbox.checkForStall()
         sendStatus()
         guard phase == .recording else { return }
         if let press = phone.press { link.send(.block(press)) }
         updateCamera()
-        if let battery = device.battery, battery <= RecorderLimits.lowBattery, !device.isCharging, recording?.hasWarnedBattery == false {
+        if device.isBatteryLow, recording?.hasWarnedBattery == false {
             recording?.hasWarnedBattery = true
             play(.notification)
         }
@@ -333,6 +350,8 @@ final class WatchModel {
         }
     }
 
+    var hasPhoneCamera: Bool { recording.map { phone.isPart(of: $0.info.sessionID) } ?? false }
+
     var block: BlockCue? { recording.flatMap { phone.block(during: $0.info.sessionID) } }
 
     /// A block button pressed here that the iPhone has not shown yet.
@@ -385,3 +404,23 @@ final class WatchModel {
 
     private func play(_ haptic: WKHapticType) { WKInterfaceDevice.current().play(haptic) }
 }
+
+#if targetEnvironment(simulator)
+extension WatchModel {
+    /// States put together by hand, for pictures. `launch` has not run, so nothing changes them afterwards.
+    func pose(_ device: DeviceStatus, racketHand: Hand, needsPermission: Bool) {
+        self.device = device
+        profile.racketHand = racketHand
+        isPhoneReachable = true
+        self.needsPermission = needsPermission
+        phase = .ready
+    }
+
+    func poseRecording(_ info: SessionInfo, startedAt: Date, markCount: Int, progress: RecordingProgress, phone state: PhoneState?) {
+        recording = Recording(info: info, startedAt: startedAt, progress: progress, markCount: markCount)
+        phase = .recording
+        if let state { _ = phone.hear(state, stored: true) }
+        updateCamera()
+    }
+}
+#endif

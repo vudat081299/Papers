@@ -30,6 +30,14 @@ public actor TransferQueue {
         public var duration: Double
         public var gapCount: Int
         public var id: String { session.sessionID }
+        /// The iPhone does not have all of it yet.
+        public var isOnItsWay: Bool { state == .sending || state == .waitingForAck }
+
+        public init(session: SessionInfo, state: State, sentFiles: Int, totalFiles: Int, sampleCount: Int, duration: Double, gapCount: Int) {
+            self.session = session; self.state = state
+            self.sentFiles = sentFiles; self.totalFiles = totalFiles
+            self.sampleCount = sampleCount; self.duration = duration; self.gapCount = gapCount
+        }
     }
 
     public enum QueueError: Error, Equatable, Sendable { case notAcknowledged }
@@ -60,11 +68,10 @@ public actor TransferQueue {
     }
 
     /// Reads the sessions on disk and closes those a crash left open. Returns the ids that had to be rescued.
-    /// `active` is the session being recorded now, which must not be touched.
     @discardableResult
-    public func refresh(active: String? = nil) throws -> [String] {
+    public func refresh() throws -> [String] {
         var rescued: [String] = []
-        for session in try store.list() where session.sessionID != active && session.sessionID != recording {
+        for session in try store.list() where session.sessionID != recording {
             let id = session.sessionID
             if entries[id]?.outbox != nil { continue }
             let wasClosed = FileManager.default.fileExists(atPath: store.url(SessionStore.File.manifest, session: id).path)

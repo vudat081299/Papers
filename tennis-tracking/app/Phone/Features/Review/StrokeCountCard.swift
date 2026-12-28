@@ -21,7 +21,7 @@ struct StrokeCountCard: View {
                         NavigationLink {
                             StrokeListView(title: kind.title, model: model, filter: StrokeFilter(kinds: [kind]))
                         } label: {
-                            CountCell(title: kind.title, count: tally[kind] ?? 0) { KindMark(kind) }
+                            CountCell(title: kind.shortTitle, count: tally[kind] ?? 0) { KindMark(kind) }
                         }
                         .buttonStyle(.plain)
                     }

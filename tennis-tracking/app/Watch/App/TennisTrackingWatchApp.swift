@@ -8,11 +8,11 @@ struct TennisTrackingWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(delegate.model)
-                #if targetEnvironment(simulator)
-                .task { await delegate.model.rehearse() }
-                #endif
+            #if targetEnvironment(simulator)
+            RehearsalView().environment(delegate.model)
+            #else
+            RootView().environment(delegate.model)
+            #endif
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { delegate.model.becameActive() }

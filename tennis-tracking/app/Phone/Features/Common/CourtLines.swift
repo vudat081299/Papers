@@ -1,12 +1,12 @@
 import SwiftUI
 import TennisCore
 
-/// Court lines over a picture. `points` are ends of lines in 0…1 units of the picture.
+/// Court lines over a picture, with a dark rim so that they show on grass, clay and hard courts. `lines` are ends of lines in 0…1 units of the picture.
 @MainActor
 struct CourtLines: View {
     let lines: [(Point2, Point2)]
-    var dashed = false
-    var color: Color = .yellow
+    /// Where the lines should come, not where they are.
+    var isGuide = false
 
     var body: some View {
         Canvas { context, size in
@@ -15,9 +15,9 @@ struct CourtLines: View {
                 path.move(to: CGPoint(x: a.x * size.width, y: a.y * size.height))
                 path.addLine(to: CGPoint(x: b.x * size.width, y: b.y * size.height))
             }
-            let style = StrokeStyle(lineWidth: 2, lineCap: .round, dash: dashed ? [8, 6] : [])
-            context.stroke(path, with: .color(.black.opacity(0.35)), style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: dashed ? [8, 6] : []))
-            context.stroke(path, with: .color(color), style: style)
+            let dash: [CGFloat] = isGuide ? [8, 6] : []
+            context.stroke(path, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: dash))
+            context.stroke(path, with: .color(isGuide ? .white : Palette.ball), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: dash))
         }
         .clipped()
         .allowsHitTesting(false)

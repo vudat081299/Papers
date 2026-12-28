@@ -1,0 +1,110 @@
+import Foundation
+import TennisCore
+
+/// The four things to prepare, in order.
+enum SetupStep: Int, CaseIterable, Identifiable, Sendable {
+    case place, lines, watch, people
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .place: return "Đặt máy"
+        case .lines: return "Đánh dấu vạch"
+        case .watch: return "Watch"
+        case .people: return "Đồng ý quay"
+        }
+    }
+}
+
+/// Everything the set-up screen shows.
+struct SetupState: Equatable, Sendable {
+    struct TrialChoice: Identifiable, Equatable, Sendable {
+        let id: String
+        let name: String
+    }
+
+    /// Why Start does nothing yet.
+    enum Blocker: Equatable, Sendable {
+        case camera, turn
+        case unsafe(String)
+        case step(SetupStep)
+
+        var text: String {
+            switch self {
+            case .camera: return "Đang mở camera…"
+            case .turn: return "Xoay ngang iPhone"
+            case .unsafe(let reason): return "Chưa quay được: \(reason)"
+            case .step(let step): return "Còn thiếu: \(step.title.lowercased())"
+            }
+        }
+    }
+
+    var isCameraReady = true
+    /// The phone itself lies on its side, whatever the screen shows.
+    var isLandscape = true
+    var safety = CaptureSafety.Verdict.fine
+
+    var corner = CourtGuide.Corner.right
+    var racketHand = Hand.right
+    var lens = CameraLens.ultraWide
+    var hasLensChoice = true
+    var framing: FramingCheck?
+    var isCheckingFraming = false
+
+    /// `nil`: the lines are marked later, on the video.
+    var lines: LinesFit?
+    var isFocusLocked = false
+
+    var watch: WatchLine
+    /// What the player should do about the Watch, besides the line itself.
+    var watchAdvice: [String] = []
+
+    var hasConsent = false
+    var drill = ""
+    var recentDrills: [String] = []
+    var trials: [TrialChoice] = []
+    var trialID: String?
+
+    var blocker: Blocker? {
+        if !isCameraReady { return .camera }
+        switch safety {
+        case .pause(let pause): return .unsafe(pause.reason)
+        case .stop(let reason): return .unsafe(reason)
+        case .fine, .warn: break
+        }
+        if !isLandscape { return .turn }
+        return hasConsent ? nil : .step(.people)
+    }
+
+    /// The colour of a step; `nil` until something is known about it.
+    func readiness(_ step: SetupStep) -> Readiness? {
+        switch step {
+        case .place: return framing.map { $0.isGood ? .good : .warning }
+        case .lines: return lines?.readiness
+        case .watch: return watchAdvice.isEmpty || watch.readiness == .error ? watch.readiness : .warning
+        case .people: return hasConsent ? .good : nil
+        }
+    }
+
+    func summary(_ step: SetupStep) -> String {
+        switch step {
+        case .place:
+            if let framing { return framing.isGood ? "Thấy đủ người chơi" : "Xem lại chỗ đặt" }
+            return "Sau \(corner.title.lowercased()), cách vạch cuối \(CourtGuide.distance(lens)) m"
+        case .lines: return lines?.text ?? "Để sau, trên video ở nhà"
+        case .watch: return watch.text
+        case .people:
+            guard hasConsent else { return "Bắt buộc, vì quay cả tiếng" }
+            let trial = trials.first { $0.id == trialID }?.name
+            let play = [drill, trial.map { "Thử nghiệm: \($0)" } ?? ""].filter { !$0.isEmpty }
+            return play.isEmpty ? "Mọi người đã đồng ý" : play.joined(separator: " · ")
+        }
+    }
+
+    /// Names used before, newest first, for a tap instead of typing. None is chosen for the player: a wrong name spoils the comparison.
+    static func recentDrills(_ names: [String?]) -> [String] {
+        var seen: [String] = []
+        for case let name? in names where !name.isEmpty && !seen.contains(name) { seen.append(name) }
+        return Array(seen.prefix(6))
+    }
+}
