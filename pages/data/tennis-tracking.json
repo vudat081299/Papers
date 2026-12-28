@@ -328,7 +328,7 @@
      ],
      "rows": [
       [
-       "Chưa đủ khoảng 240 cú ở hai nhóm",
+       "Chưa đủ khoảng 240 cú ở hai nhóm (app: 240 cú trong ít nhất bốn buổi)",
        {
         "text": "Chưa rõ",
         "label": "Conclusion"
@@ -372,7 +372,59 @@
        }
       ]
      ],
-     "caption": "Theo mô phỏng, 240 cú phát hiện được mức tăng từ khoảng 20% lên 40% trong 83% số lần, khi nhóm đang chạy chiếm 30% số cú. 100 cú chỉ được 49%. Cú ở khoảng giữa không tính vào số này."
+     "caption": "Theo mô phỏng, 240 cú phát hiện được mức tăng từ khoảng 20% lên 40% trong 83% số lần, khi nhóm đang chạy chiếm 30% số cú. 100 cú chỉ được 49%. Cú ở khoảng giữa không tính vào số này. Các con số này coi mọi cú không phụ thuộc nhau, chỉ tính một lần, với khoảng tin cậy 95%."
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": "The app's rule is stricter",
+     "blocks": [
+      "Các cú trong một buổi giống nhau: cùng một ngày, cùng nắng gió, cùng người đánh bóng sang. Vì vậy 240 cú gom trong bốn buổi nói được ít hơn 240 cú rời nhau. App xét thêm điều đó:",
+      {
+       "type": "ul",
+       "items": [
+        "Cần ít nhất 240 cú dùng được, **trong ít nhất bốn buổi**, mỗi nhóm từ 30 cú.",
+        "Chỉ tính tại các mốc 240, 480, 960 cú. Xem lại sau từng buổi thì dễ gặp một kết luận sai.",
+        "Khoảng tin cậy chặt hơn mức 95%, và rộng thêm khi các buổi khác nhau nhiều.",
+        "Buổi nào mới ghi kết quả dưới 80% số cú thuận tay thì chưa được tính."
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Usable strokes",
+        "Sessions",
+        "Simulated chance to detect 20% → 40%"
+       ],
+       "rows": [
+        [
+         "240",
+         "4",
+         "12%"
+        ],
+        [
+         "480",
+         "8",
+         "82%"
+        ],
+        [
+         "960",
+         "16",
+         "gần như luôn"
+        ]
+       ],
+       "num": [
+        0,
+        1,
+        2
+       ],
+       "caption": "Mô phỏng theo đúng luật của app, 60 cú dùng được mỗi buổi. Bốn buổi mới là mức tối thiểu; thường phải tới tám buổi mới thấy khác biệt."
+      }
+     ]
     },
     {
      "type": "callout",
@@ -609,11 +661,11 @@
       "s6": "Vạch sân có kích thước chuẩn, nên điểm ảnh ở chân đổi được ra mét.",
       "s7": "Vòng nhỏ là vị trí đo được, hơi rung. Đường liền là sau khi làm mượt.",
       "s8": "Máy chưa biết cú này tốt hay hỏng. Người chơi xem lại và bấm một nút.",
-      "s9": "Cú này thành một dòng. Đủ khoảng 240 dòng mới trả lời được. Hai tỷ lệ ở đây là ví dụ."
+      "s9": "Cú này thành một dòng. Phải đủ 240 dòng, trong ít nhất bốn buổi, app mới trả lời. Hai tỷ lệ ở đây là ví dụ."
      },
      "alt": "Watch ghi tốc độ xoay cổ tay. Đỉnh 1,480 °/s lúc 812.40 s được gọi tên là thuận tay, nằm ở 815.61 s trên video. Chân người chơi đi từ điểm ảnh (778, 561) tới (469, 554), tức từ (25.06, 10.56) tới (25.49, 9.45) mét: 1.19 m trong 0.5 giây, 2.4 m/s. Người chơi bấm Lưới. Cú này thành một dòng trong bảng để so tỷ lệ hỏng khi chạy và khi đứng."
     },
-    "Vị trí ở bước 5–7 lấy từ video CalTennis thật, vạch sân vẽ theo đúng góc máy của video ấy. Hình dạng cú vung là mức giữa của 1,000 cú thuận tay thật, phóng to tới đỉnh ví dụ. Các số khác của Watch, xác suất và kết quả cú là ví dụ.",
+    "Vị trí ở bước 5–7 lấy từ video CalTennis thật, vạch sân vẽ theo đúng góc máy của video ấy. Hình dạng cú vung là mức giữa của 1,000 cú thuận tay thật, phóng to tới đỉnh ví dụ. Các số khác của Watch, xác suất và kết quả cú là ví dụ. Trên hình này, x lớn hơn 23.77 là sau vạch cuối **gần máy**. Ở nửa sân xa, app để trống tốc độ chạy: khung người chỉ rung vài điểm ảnh thì chỗ đứng đã lệch cỡ mét.",
     {
      "type": "h3",
      "text": "Five kinds",
@@ -1247,7 +1299,7 @@
          "items": [
           "Lấy các cú thuận tay có kết quả rõ. Bỏ khoảng giữa 1–2 m/s.",
           "Mỗi cú có bốn yếu tố: đang chạy hay không, đứng sâu bao nhiêu, vung nhanh cỡ nào, đánh lúc nào trong buổi. Có nhiều buổi thì thêm yếu tố “buổi nào”.",
-          "Khớp model. Đọc hệ số của “đang chạy” và [[Confidence Interval]] 95% của nó.",
+          "Khớp model. Đọc hệ số của “đang chạy” và [[Confidence Interval]] 95% của nó. App dùng khoảng rộng hơn, xem [Decision rule](#decision-rule).",
           "Khoảng tin cậy nằm hẳn trên 0 thì kết luận. Còn chứa 0 thì ghi “chưa thấy khác biệt”; chưa đủ cú mới là “chưa rõ”.",
           "Đổi hệ số ra hai tỷ lệ hỏng dễ đọc: khi chạy và khi đứng, ở cùng một độ sâu."
          ]
@@ -1260,7 +1312,7 @@
           "“Khi đang chạy, bạn hỏng khoảng 38% số cú; khi đã đứng lại, 18%. Tính trên 240 cú. Đứng sâu chưa thấy ảnh hưởng rõ.” (ví dụ)"
          ]
         },
-        "**Cần tối thiểu:** khoảng 240 cú thuận tay ở hai nhóm."
+        "**Cần tối thiểu:** khoảng 240 cú thuận tay ở hai nhóm, trong ít nhất bốn buổi, mỗi nhóm từ 30 cú."
        ]
       },
       {
