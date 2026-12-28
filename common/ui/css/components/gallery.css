@@ -41,6 +41,14 @@
 /* Đang tìm (gallery-find.js): chỉ còn tên nhóm và các ô khớp, các nhóm đứng sát nhau. */
 .k-gallery-status { min-height: 1.5em; margin: var(--s2) 0 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
 .k-gallery-status:empty { min-height: 0; margin: 0; }
+/* Ô khớp ở các bộ khác. */
+.k-gallery-more:empty { display: none; }
+.k-gallery-more { margin: var(--s3) 0 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font-size: var(--fs-sm); }
+.k-gallery-more__t { margin: 0 0 var(--s1); color: var(--ink-3); }
+.k-gallery-more ul { display: flex; flex-wrap: wrap; gap: 0 var(--s5); margin: 0; padding: 0; list-style: none; }
+.k-gallery-more li { display: flex; align-items: center; gap: var(--s2); margin: 0; }
+.k-gallery-more li span { color: var(--ink-3); }
+@media (pointer: coarse) { .k-gallery-more a { display: flex; align-items: center; min-height: 44px; } }
 .k-article.is-finding .k-section--group, .k-article.is-finding .k-section--group > * { margin-top: 0; padding-top: 0; }
 .k-article.is-finding .k-section--group > .k-section__head { margin: var(--s5) 0 0; border-top: 0; }
 .k-article.is-finding .k-section--group > .k-section__head h2 { font-size: var(--fs-h3); }
@@ -62,4 +70,5 @@
 .k-gallery-sheet .k-gallery__prev { justify-content: flex-start; }
 .k-gallery-sheet .k-gallery__next { flex-direction: row-reverse; justify-content: flex-start; }
 .k-gallery__to { min-width: 0; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k-gallery__count { flex: none; color: var(--ink-3); font: 500 var(--fs-xs)/1 var(--mono); }
+.k-gallery__count { flex: none; color: var(--ink-3); font: 500 var(--fs-xs)/1.5 var(--mono); text-align: center; }
+.k-gallery__set { display: block; font-family: var(--sans); }
