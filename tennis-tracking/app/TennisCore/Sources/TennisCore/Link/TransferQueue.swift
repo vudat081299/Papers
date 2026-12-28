@@ -30,6 +30,14 @@ public actor TransferQueue {
         public var duration: Double
         public var gapCount: Int
         public var id: String { session.sessionID }
+        /// The iPhone does not have all of it yet.
+        public var isOnItsWay: Bool { state == .sending || state == .waitingForAck }
+
+        public init(session: SessionInfo, state: State, sentFiles: Int, totalFiles: Int, sampleCount: Int, duration: Double, gapCount: Int) {
+            self.session = session; self.state = state
+            self.sentFiles = sentFiles; self.totalFiles = totalFiles
+            self.sampleCount = sampleCount; self.duration = duration; self.gapCount = gapCount
+        }
     }
 
     public enum QueueError: Error, Equatable, Sendable { case notAcknowledged }

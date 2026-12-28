@@ -15,7 +15,7 @@ struct ProfileView: View {
                     Text("Tay trái").tag(Hand.left)
                 }
             } footer: {
-                Text("Dùng khi bắt đầu từ Watch. Bắt đầu từ iPhone thì lấy theo iPhone. Đang đeo ở tay \(DeviceStatus.wrist.title), theo cài đặt của đồng hồ. Đổi tay thì đổi cả trong Cài đặt của Watch, mục Cài đặt chung, Hướng.")
+                Text("Dùng khi bấm Start trên Watch. Bắt đầu từ iPhone thì lấy theo iPhone.")
             }
         }
         .navigationTitle("Người đeo")
