@@ -107,9 +107,9 @@ struct PeopleStep: View {
 
     @ViewBuilder private var trial: some View {
         HStack {
-            Text("Thử nghiệm").font(.headline)
+            Text("Phiên thử").font(.headline)
             Spacer(minLength: Space.s)
-            Picker("Thử nghiệm", selection: Binding(get: { state.trialID }, set: { act(.trial($0)) })) {
+            Picker("Phiên thử", selection: Binding(get: { state.trialID }, set: { act(.trial($0)) })) {
                 Text("Không").tag(String?.none)
                 ForEach(state.trials) { Text($0.name).tag(String?.some($0.id)) }
             }

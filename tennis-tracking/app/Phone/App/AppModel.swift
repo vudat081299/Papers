@@ -68,7 +68,7 @@ final class AppModel {
     }
 
     private func loadTrials() async {
-        await updateTrials(or: "Không đọc được các phiên thử nghiệm. File vẫn còn nguyên trong máy; app sẽ không ghi đè lên nó.") { try await $0.load() }
+        await updateTrials(or: "Không đọc được các phiên thử. File vẫn còn nguyên trong máy; app sẽ không ghi đè lên nó.") { try await $0.load() }
     }
 
     func reload() async {
@@ -153,15 +153,15 @@ final class AppModel {
     }
 
     func save(_ trial: Trial) async {
-        await updateTrials(or: "Chưa lưu được phiên thử nghiệm.") { try await $0.save(trial) }
+        await updateTrials(or: "Chưa lưu được phiên thử.") { try await $0.save(trial) }
     }
 
     func deleteTrial(_ id: String) async {
-        await updateTrials(or: "Chưa xoá được phiên thử nghiệm.") { try await $0.delete(id) }
+        await updateTrials(or: "Chưa xoá được phiên thử.") { try await $0.delete(id) }
     }
 
     /// The session itself is already changed; only its trial is not.
-    private static let trialIsBehind = "Chưa cập nhật được phiên thử nghiệm có buổi này."
+    private static let trialIsBehind = "Chưa cập nhật được phiên thử có buổi này."
 
     private func updateTrials(or message: String, _ change: (TrialStore) async throws -> [Trial]) async {
         do {

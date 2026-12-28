@@ -53,10 +53,10 @@ App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích đư
 
 1. Đeo Watch ở tay cầm vợt là tốt nhất. Đeo tay kia vẫn dùng được, nhưng sót nhiều cú hơn, không có tốc độ vung, không phân biệt được vô-lê.
 2. Đặt iPhone cao, sau góc sân bên thuận tay; app chỉ chỗ đặt. Chạm các giao điểm vạch sân.
-3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “WATCH CHƯA GHI” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba lần trước ống kính: nhịp ngắn, rồi nhịp dài.
-4. Chơi. Cú nào muốn xem lại thì bấm Mark trên Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối rồi Stop.
+3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “Watch chưa ghi” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa; Watch sáng một chấm cho mỗi cái nó cảm thấy.
+4. Chơi. Cú nào muốn xem lại thì bấm Mark, hoặc chạm đâu cũng được trên mặt Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối, rồi vuốt ngang trên Watch để thấy Stop.
 5. Mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
-6. Trên iPhone: chỉ ra mình trong hình, rồi ghi kết quả từng cú thuận tay, mỗi cú một chạm. “Vào” là bóng nảy trong sân đơn, chạm vạch cũng tính.
+6. Trên iPhone: chỉ ra mình trong hình, rồi chấm từng cú thuận tay, mỗi cú một chạm. “Vào” là bóng nảy trong sân đơn, chạm vạch cũng tính.
 
 App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú và từ bốn buổi trở lên, để không kết luận sai do xem lại nhiều lần hay do một hôm khác thường.
 
@@ -66,7 +66,7 @@ Mọi việc chạy trên máy của bạn, không cần mạng, không gửi vi
 
 ## Xem trên máy tính
 
-1. Ở danh sách Buổi chơi trên iPhone, bấm “Xuất cho máy tính”. App gom mọi buổi vào một file rồi mở bảng chia sẻ.
+1. Ở trang Buổi chơi trên iPhone, bấm bánh răng rồi “Xuất cho máy tính”. App gom mọi buổi vào một file rồi mở bảng chia sẻ.
 2. Gửi file sang máy tính bằng AirDrop, hoặc lưu vào Tệp.
 3. Mở [Tennis Dashboard](https://vudat081299.github.io/Papers/pages/tennis-dashboard.html), thả file vào. Trang đọc file ngay trong trình duyệt, không gửi đi đâu.
 

@@ -16,7 +16,7 @@ final class OutcomeWalk {
             case .forehands: return "Cú thuận tay"
             case .marked: return "Cú đã đánh dấu"
             case .others: return "Các cú còn lại"
-            case .trial: return "Cú của thử nghiệm"
+            case .trial: return "Cú của phiên thử"
             }
         }
     }

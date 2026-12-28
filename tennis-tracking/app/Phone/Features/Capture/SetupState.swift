@@ -110,7 +110,7 @@ struct SetupState: Equatable, Sendable {
         case .watch: return watch.readiness == .good && !watch.detail.isEmpty ? "\(watch.text), \(watch.detail.lowercased())" : watch.text
         case .people:
             guard hasConsent else { return "Bắt buộc, vì quay cả tiếng" }
-            let trial = trials.first { $0.id == trialID }.map { "Thử nghiệm: \($0.name)" } ?? (trials.isEmpty ? "" : "Chưa chọn thử nghiệm")
+            let trial = trials.first { $0.id == trialID }.map { "Phiên thử: \($0.name)" } ?? (trials.isEmpty ? "" : "Chưa chọn phiên thử")
             let play = [trial, drill].filter { !$0.isEmpty }
             return play.isEmpty ? "Mọi người đã đồng ý" : play.joined(separator: ", ")
         }

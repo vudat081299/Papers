@@ -77,7 +77,7 @@ struct WebExporter: Sendable {
                           blocks: bundle.blocks, samples: samples, synthetic: isSynthetic)
     }
 
-    /// The same numbers as on the screens Trả lời and Thử nghiệm. `sessions`: every session with strokes, oldest first;
+    /// The same numbers as on the screens Trả lời and Tập. `sessions`: every session with strokes, oldest first;
     /// `played`: every session with blocks.
     static func answers(_ sessions: [SessionRows], trials: [Trial], played: [PlayedSession]) -> WebAnswers {
         let miss = SessionRows.miss(sessions)
