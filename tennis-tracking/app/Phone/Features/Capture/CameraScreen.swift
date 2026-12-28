@@ -4,7 +4,7 @@ import TennisCore
 /// The camera screen before and during a recording, drawn from values. `camera` is the live picture, or any picture in its place.
 @MainActor
 struct CameraScreen<Camera: View>: View {
-    enum Stage { case setup(SetupState), filming(RecordingState) }
+    enum Stage { case setup(SetupState), filming(FilmingState) }
 
     let stage: Stage
     /// Drawn over the picture once the lines are marked.

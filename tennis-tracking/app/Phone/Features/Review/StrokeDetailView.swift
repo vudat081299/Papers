@@ -8,13 +8,12 @@ struct StrokeDetailView: View {
     @State private var clip = ClipPlayer()
     @State private var curve: ClipCurve?
     @State private var asksToReject = false
-    /// The place belongs to somebody else on court.
-    private let onNotMe: ((StrokeItem) -> Void)?
+    @State private var asksToDeny = false
+    @State private var wearer: WearerQuestion?
     @Environment(\.dismiss) private var dismiss
 
-    init(model: ReviewModel, ids: [String], start: String, onNotMe: ((StrokeItem) -> Void)? = nil) {
+    init(model: ReviewModel, ids: [String], start: String) {
         _browser = State(initialValue: StrokeBrowser(review: model, ids: ids, start: start))
-        self.onNotMe = onNotMe
     }
 
     private var model: ReviewModel { browser.review }
@@ -34,6 +33,14 @@ struct StrokeDetailView: View {
                 Button("Bỏ khỏi danh sách", role: .destructive) { Task { await browser.reject() } }
             } message: {
                 Text("Bạn có thể lấy lại trong mục Nhịp bị loại.")
+            }
+            .confirmationDialog("App bám nhầm người?", isPresented: $asksToDeny, titleVisibility: .visible) {
+                Button("Chỉ lại tôi") { Task { await denyWearer() } }
+            } message: {
+                Text("App bỏ chỗ đứng từ lúc này tới cuối buổi, hỏi đâu là bạn rồi tìm lại.")
+            }
+            .sheet(item: $wearer) { question in
+                if let url = model.videoURL { WearerPickView(model: model, url: url, places: [question.time]) }
             }
     }
 
@@ -99,10 +106,16 @@ struct StrokeDetailView: View {
         if item.kind != .none {
             Button("Không phải cú đánh") { asksToReject = true }.buttonStyle(.text(Palette.danger))
         }
-        if let onNotMe, item.depth != nil {
+        if item.depth != nil, model.isFilmed(item) {
             Spacer(minLength: Space.l)
-            Button("Đây không phải tôi") { onNotMe(item) }.buttonStyle(.text)
+            Button("Đây không phải tôi") { asksToDeny = true }.buttonStyle(.text)
         }
+    }
+
+    /// The place belongs to somebody else on court.
+    private func denyWearer() async {
+        guard let time = browser.item?.tVideo else { return }
+        wearer = await model.denyWearer(at: time).map(WearerQuestion.init)
     }
 
     // MARK: Moving on
@@ -121,4 +134,10 @@ struct StrokeDetailView: View {
             PagerButton(.next, isOnPicture: isOnPicture) { browser.next() }.disabled(!browser.hasNext)
         }
     }
+}
+
+/// The moment of the video at which the app asks "which one is you?".
+private struct WearerQuestion: Identifiable {
+    let time: Double
+    var id: Double { time }
 }

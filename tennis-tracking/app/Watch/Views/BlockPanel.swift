@@ -20,6 +20,8 @@ struct BlockPanel: View {
                     .font(.footnote)
                     .lineLimit(2)
             }
+            // The buttons take what is left, not what the words need.
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Space.xs)
             // The page cannot scroll without moving Mark.

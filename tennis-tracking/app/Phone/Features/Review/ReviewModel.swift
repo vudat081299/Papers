@@ -133,6 +133,13 @@ final class ReviewModel {
         await rework { repository, id in try await repository.answerWearer(replies, session: id) }
     }
 
+    /// "Đây không phải tôi" at a video time (`StrokeItem.tVideo`). Returns the place to open `WearerPickView` with, `nil` when
+    /// nothing was saved. The question also stays in the banner until it is answered.
+    func denyWearer(at tVideo: Double) async -> Double? {
+        let isSaved = await rework { repository, id in _ = try await repository.denyWearer(at: tVideo, session: id) }
+        return isSaved ? bundle?.work.askingAt : nil
+    }
+
     func skipPositions() async {
         await rework { repository, id in try await repository.updateWork(id) { $0.positionsSkipped = true } }
     }

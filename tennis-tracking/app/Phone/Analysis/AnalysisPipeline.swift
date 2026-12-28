@@ -63,8 +63,9 @@ struct AnalysisPipeline: Sendable {
         let peaks = StrokeDetector.peaks(t: samples.map(\.t), dps: samples.map(\.gyroDPS))
         let sounds = try await AudioTrackReader.sounds(in: repository.videoURL(id), startTime: videoStart, progress: progress)
         try Task.checkCancellation()
+        let starts = SyncResolver.Starts(watch: watchStart, video: videoStart, watchClock: bundle.manifest?.clockOffset, videoClock: bundle.work.clock)
         let result = SyncResolver.resolve(watchClaps: ClapFinder.watch(samples: samples), videoClaps: sounds.claps, watchStrokes: peaks.map { samples[$0].t },
-                                          videoHits: sounds.hits, watchStart: watchStart, videoStart: videoStart)
+                                          videoHits: sounds.hits, starts: starts)
         // First, because the strokes on disk still carry the video times of the old match.
         try await repository.updateWork(id) {
             $0.syncFailure = result.failure
@@ -136,6 +137,7 @@ struct AnalysisPipeline: Sendable {
                 $0.locatedUntil = point.until
                 $0.reducedDetail = point.reducedDetail
                 $0.unsure = point.unsure
+                $0.company = point.company
                 $0.readFrames = point.readFrames
                 $0.unreadableFrames = point.unreadableFrames
             }

@@ -88,14 +88,14 @@ extension Gallery {
         GalleryPage("capture-dimmed-alarm", isWide: true) { try await camera($0, .filming(silent(isMissing: true)), isDimmed: true) },
     ]
 
-    private static func filming(seconds: Double = 754) -> RecordingState {
-        var state = RecordingState(startedAt: Date().addingTimeInterval(-seconds), watch: .recording)
+    private static func filming(seconds: Double = 754) -> FilmingState {
+        var state = FilmingState(startedAt: Date().addingTimeInterval(-seconds), watch: .recording)
         state.battery = 0.74
         state.minutesLeft = 190
         return state
     }
 
-    private static func silent(isMissing: Bool) -> RecordingState {
+    private static func silent(isMissing: Bool) -> FilmingState {
         var state = filming(seconds: isMissing ? 40 : 4)
         state.watch = .notRecording(isMissing ? "Chưa liên lạc được với Watch. Hãy mở app Tennis Tracking trên Watch." : "Đang gọi Watch…")
         state.watchHasRecorded = false
@@ -104,7 +104,7 @@ extension Gallery {
         return state
     }
 
-    private static func trial(isRunning: Bool) -> RecordingState {
+    private static func trial(isRunning: Bool) -> FilmingState {
         var state = filming()
         state.block = BlockCue(id: "a-3", number: 3, total: 16, title: "Cách mới", way: "Đánh cao qua lưới, nhắm sâu giữa sân", strokes: 10, isRunning: isRunning)
         return state

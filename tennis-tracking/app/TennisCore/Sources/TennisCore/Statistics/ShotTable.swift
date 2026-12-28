@@ -15,8 +15,9 @@ public enum ShotTable {
             let kind = own?.kind ?? stroke.kind
             guard own?.deleted != true, kind != .none else { return nil }
             let place = stroke.tVideo.flatMap { TrackSmoother.position(at: $0, t: t, points: track) }
+            let isFar = place.map { Court.isFar(x: $0.x) } ?? false
             return ShotRow(eventID: stroke.eventID, sessionID: session.sessionID, kind: kind, swingDPS: stroke.peakDPS,
-                           runMPS: stroke.tVideo.flatMap { TrackSmoother.runSpeed(at: $0, t: t, points: track) },
+                           runMPS: isFar ? nil : stroke.tVideo.flatMap { TrackSmoother.runSpeed(at: $0, t: t, points: track) },
                            depthM: place.map { Court.depth(x: $0.x) },
                            minute: (stroke.tWatch - startT) / 60, outcome: outcome[stroke.eventID]?.outcome,
                            recordedAt: outcome[stroke.eventID]?.updatedAt)

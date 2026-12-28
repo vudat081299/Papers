@@ -30,11 +30,11 @@ final class ReviewTests: XCTestCase {
     }
 
     func testMissAnswer() throws {
-        let clear = (1...3).map { SessionRows(info: info($0), rows: rows("s\($0)"), isUnverified: $0 == 2) }
+        let clear = (1...4).map { SessionRows(info: info($0), rows: rows("s\($0)"), isUnverified: $0 == 2) }
         let answer = MissAnswer(clear)
         let report = MissAnalysis.run(clear.flatMap(\.rows))
         XCTAssertTrue(answer.isConclusive)
-        XCTAssertTrue(answer.detail.contains("300 cú trong 3 buổi"))
+        XCTAssertTrue(answer.detail.contains("400 cú trong 4 buổi"))
         XCTAssertTrue(answer.detail.contains("chưa biết cái nào gây ra"))
         XCTAssertTrue(answer.detail.contains("Lần tính tiếp theo khi có \(report.nextLook!) cú"))
         XCTAssertTrue(answer.detail.contains("1 buổi chưa kiểm được giờ"))
@@ -46,11 +46,11 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(waiting.headline, answer.headline)
         XCTAssertTrue(waiting.detail.contains("50 cú nằm trong buổi chưa ghi đủ"))
         XCTAssertTrue(waiting.detail.contains("1 buổi chưa kiểm được giờ"))
-        // The answer rests on the first three sessions entered, not on the first three played.
+        // The answer rests on the first four sessions entered, not on the first four played.
         var late = SessionRows(info: info(0), rows: rows("s0"), isUnverified: true)
         for index in late.rows.indices { late.rows[index].recordedAt = 9 }
-        XCTAssertEqual(SessionRows.unverified([late] + clear, used: 3), 1)
-        XCTAssertEqual(SessionRows.unverified([late] + clear, used: 4), 2)
+        XCTAssertEqual(SessionRows.unverified([late] + clear, used: 4), 1)
+        XCTAssertEqual(SessionRows.unverified([late] + clear, used: 5), 2)
         let practice = try XCTUnwrap(PracticeSuggestion(report))
         XCTAssertTrue(practice.detail.contains("Không phải đứng yên"))
         XCTAssertFalse(practice.detail.contains("bớt"), "the app has tried nothing, so it promises nothing")
@@ -58,9 +58,9 @@ final class ReviewTests: XCTestCase {
         // Forehands without a position are lost to the answer, and the player is told.
         var lost = clear
         for index in 0..<50 { lost[2].rows[index].depthM = nil }
-        XCTAssertTrue(MissAnswer(lost).detail.contains("50 trên 300 cú"))
+        XCTAssertTrue(MissAnswer(lost).detail.contains("50 trên 400 cú"))
 
-        let same = MissAnswer((1...3).map { SessionRows(info: info($0), rows: rows("s\($0)", missRunning: 6, missStanding: 6)) })
+        let same = MissAnswer((1...4).map { SessionRows(info: info($0), rows: rows("s\($0)", missRunning: 6, missStanding: 6)) })
         XCTAssertEqual(same.headline, "Chưa thấy khác biệt")
         XCTAssertFalse(same.detail.contains("bình thường"))
 
@@ -74,17 +74,21 @@ final class ReviewTests: XCTestCase {
 
     func testFatigueAnswer() {
         XCTAssertTrue(FatigueAnswer([SessionRows(info: info(1), rows: rows("s1"))]).detail.contains("đặt tên bài tập"))
-        let sessions = (1...3).map { SessionRows(info: info($0, drill: " chéo sân "), rows: rows("s\($0)"), isUnverified: true) }
-            + [SessionRows(info: info(4, drill: "khác"), rows: rows("s4"), isUnverified: true)]
+        let sessions = (1...4).map { SessionRows(info: info($0, drill: " chéo sân "), rows: rows("s\($0)"), isUnverified: true) }
+            + [SessionRows(info: info(5, drill: "khác"), rows: rows("s5"), isUnverified: true)]
         let answer = FatigueAnswer(sessions)
-        XCTAssertTrue(answer.detail.contains("trong 3 buổi tập “chéo sân”"))
-        XCTAssertTrue(answer.detail.contains("3 buổi chưa kiểm được giờ"))
-        let unsure = sessions.prefix(3).map { session -> SessionRows in
+        XCTAssertTrue(answer.detail.contains("trong 4 buổi tập “chéo sân”"))
+        XCTAssertTrue(answer.detail.contains("4 buổi chưa kiểm được giờ"))
+        let unsure = sessions.prefix(4).map { session -> SessionRows in
             var copy = session
             for index in copy.rows.indices where index % 5 == 0 { copy.rows[index].outcome = .unsure }
             return copy
         }
         XCTAssertTrue(FatigueAnswer(Array(unsure)).detail.contains("Không rõ"))
+        XCTAssertTrue(FatigueAnswer(Array(sessions.prefix(3))).detail.contains("ít nhất 4 buổi"))
+        // Changing drill halfway looks exactly like tiring, so a clear answer says what it rests on.
+        let tired = FatigueReport(verdict: .moreMisses, drill: "chéo sân", n: 400, sessions: 4)
+        XCTAssertTrue(FatigueAnswer(tired, unverified: 0).cautions.contains { $0.contains("đổi bài giữa buổi") })
     }
 
     func testComparison() {
@@ -180,15 +184,27 @@ final class ReviewTests: XCTestCase {
 
     func testWearerPolicy() {
         let last = Point2(x: 1, y: 4), near = Point2(x: 2, y: 5), far = Point2(x: 22, y: 5), outside = Point2(x: 60, y: 5)
-        func decide(_ now: Double, _ people: [Point2], absent: Double? = nil) -> WearerPolicy.Decision {
-            WearerPolicy.decide(lastSeen: (0, last), absentSince: absent, now: now, people: people)
+        func decide(_ now: Double, _ people: [Point2], absent: Double? = nil, known: [Point2] = [], company: Int = 1) -> WearerPolicy.Decision {
+            WearerPolicy.decide(lastSeen: (0, last), absentSince: absent, now: now, people: people, known: known, company: .init(count: company))
         }
         XCTAssertEqual(decide(8, [near, far]), .resume(near))
-        XCTAssertEqual(decide(8, [near, last]), .keepLooking)
+        XCTAssertEqual(decide(8, [near, last]), .ask)
+        XCTAssertEqual(decide(8, [near, last], known: [last], company: 2), .resume(near))
+        XCTAssertEqual(decide(8, [near, far], company: 2), .keepLooking, "the other one may be the one in the picture")
+        XCTAssertEqual(decide(8, [near, last], known: [last], company: 3), .keepLooking)
+        XCTAssertEqual(decide(1, [near, Point2(x: 9, y: 10)], company: 2), .resume(near), "nobody walks that far in a second")
         XCTAssertEqual(decide(30, [far]), .keepLooking)
         XCTAssertEqual(decide(30, [near]), .ask)
         XCTAssertEqual(decide(70, [far]), .ask)
         XCTAssertEqual(decide(70, [far], absent: 50), .keepLooking)
         XCTAssertEqual(decide(70, [outside]), .keepLooking)
+
+        var company = WearerPolicy.Company()
+        company.saw([last, near, far, outside], onHalfOf: last, at: 100)
+        XCTAssertEqual(company.count, 2)
+        company.saw([last], onHalfOf: last, at: 300)
+        XCTAssertEqual(company.count, 2)
+        company.saw([last], onHalfOf: last, at: 401)
+        XCTAssertEqual(company.count, 1)
     }
 }

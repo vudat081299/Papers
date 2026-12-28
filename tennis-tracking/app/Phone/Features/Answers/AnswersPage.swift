@@ -19,7 +19,7 @@ struct AnswersPage: View {
     }
 
     private var empty: some View {
-        EmptyState("Chưa có gì để trả lời", text: "Quay một buổi rồi ghi kết quả từng cú. Có \(TennisConfig.missMinTotal) cú thuận tay dùng được, thường là vài buổi, app nói bạn hay hỏng khi nào.") {
+        EmptyState("Chưa có gì để trả lời", text: "Quay một buổi rồi ghi kết quả từng cú. Từ \(TennisConfig.missMinTotal) cú thuận tay dùng được trong ít nhất \(TennisConfig.missMinSessions) buổi, app mới nói bạn hay hỏng khi nào.") {
             if let onFilm {
                 Button(action: onFilm) { Label("Quay buổi mới", systemImage: "video.fill") }.buttonStyle(.primary)
             }

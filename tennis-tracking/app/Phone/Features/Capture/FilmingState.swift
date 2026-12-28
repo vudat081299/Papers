@@ -2,7 +2,7 @@ import Foundation
 import TennisCore
 
 /// Everything the screen shows from Start until the film is closed.
-struct RecordingState: Equatable, Sendable {
+struct FilmingState: Equatable, Sendable {
     enum Stage: Sendable { case starting, filming, finishing }
 
     var stage = Stage.filming

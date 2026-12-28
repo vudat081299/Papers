@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 from scipy.optimize import brentq
+from scipy.stats import t as student
 
 from . import config
 from .rng import SplitMix64
@@ -92,12 +93,32 @@ def logistic(x: np.ndarray, y: np.ndarray, fixed: tuple[int, float] | None = Non
     return (beta, now) if np.isfinite(beta).all() and np.isfinite(now) else None
 
 
-def profile_interval(x: np.ndarray, y: np.ndarray, beta: np.ndarray, top: float, i: int) -> dict:
+def likelihood_cutoff(x: np.ndarray, y: np.ndarray, beta: np.ndarray, i: int, session: np.ndarray) -> float:
+    """How far twice the log-likelihood may drop inside the interval of coefficient i. A habit that differs from day to day
+    makes every stroke of a session wrong in the same way, so the sessions, not the strokes, say how sure the answer is:
+    Student's t over sessions, times how much more they differ than chance alone explains."""
+    p = 1 / (1 + np.exp(-np.clip(x @ beta, -500, 500)))
+    weight = p * (1 - p)
+    ridge = np.diag(np.where(np.arange(len(beta)) > 0, config.MISS_RIDGE, 0.0))
+    row = np.linalg.solve(x.T @ (x * weight[:, None]) + ridge, np.eye(len(beta))[i])
+    own = x @ row / row[i]  # the part of column i that no other column explains
+    _, at = np.unique(session, return_inverse=True)
+    pull, information = np.bincount(at, own * (y - p)), np.bincount(at, weight * own**2)
+    known = information > 0
+    freedom = known.sum() - 1
+    if freedom < 1:
+        return np.inf
+    excess = (pull[known] ** 2 / information[known]).sum() / freedom
+    return float(max(1.0, excess) * student.isf(config.MISS_LOOK_ALPHA / 2, freedom) ** 2)
+
+
+def profile_interval(x: np.ndarray, y: np.ndarray, beta: np.ndarray, top: float, i: int, session: np.ndarray) -> dict:
     """Profile-likelihood interval at the level of one look; an end is None when it is not inside [-10, 10]."""
+    cutoff = likelihood_cutoff(x, y, beta, i, session)
 
     def excess(value: float) -> float:
         fitted = logistic(x, y, (i, value), beta)
-        return np.inf if fitted is None else 2 * (top - fitted[1]) - config.MISS_LR_CUTOFF
+        return np.inf if fitted is None else 2 * (top - fitted[1]) - cutoff
 
     limit, best = config.MISS_BETA_LIMIT, float(beta[i])
     inside = min(max(best, -limit), limit)
@@ -138,7 +159,7 @@ def _miss_rows(rows: list[ShotRow]) -> list[ShotRow]:
     return [r for r in used if len(groups[r.session_id]) == 2]
 
 
-def _last_look(used: list[ShotRow], order: list[str], min_sessions: int) -> tuple[list[ShotRow] | None, int]:
+def _last_look(used: list[ShotRow], order: list[str]) -> tuple[list[ShotRow] | None, int]:
     """Rows of the sessions up to the last milestone reached (240, 480, 960... strokes), and the next one.
     Looking again after every session would find something by chance for one player in five."""
     taken, look, goal, running = [], None, config.MISS_MIN_TOTAL, 0
@@ -147,7 +168,7 @@ def _last_look(used: list[ShotRow], order: list[str], min_sessions: int) -> tupl
         part = [r for r in used if r.session_id == session]
         taken += part
         running += sum(movement(r.run_mps) == "running" for r in part)
-        if len(taken) >= goal and min(running, len(taken) - running) >= config.MISS_MIN_GROUP and count >= min_sessions:
+        if len(taken) >= goal and min(running, len(taken) - running) >= config.MISS_MIN_GROUP and count >= config.MISS_MIN_SESSIONS:
             look = list(taken)
             while goal <= len(taken):
                 goal *= 2
@@ -175,14 +196,14 @@ def interval_verdict(interval: dict) -> str:
     return "no_difference_seen"
 
 
-def miss_analysis(rows: list[ShotRow], min_sessions: int = 1) -> dict:
+def miss_analysis(rows: list[ShotRow]) -> dict:
     """BQ4 (and the parts of BQ5 and BQ8 that come from the same fit)."""
     recorded = [r for r in rows if r.kind == "forehand" and r.outcome is not None]
     unsure = sum(r.outcome == "unsure" for r in recorded)
     known, order = _miss_rows(rows), _finished(rows)
     used = [r for r in known if r.session_id in order]
     available = len(used)
-    look, goal = _last_look(used, order, min_sessions)
+    look, goal = _last_look(used, order)
     used = look or used
     running = sum(movement(r.run_mps) == "running" for r in used)
     misses = sum(r.outcome != "in" for r in used)
@@ -203,7 +224,8 @@ def miss_analysis(rows: list[ShotRow], min_sessions: int = 1) -> dict:
     fitted = logistic(x, y)
     if fitted is None:
         return report
-    main, depth, minute = (profile_interval(x, y, *fitted, i) for i in (1, 2, 4))
+    session = np.array([r.session_id for r in used])
+    main, depth, minute = (profile_interval(x, y, *fitted, i, session) for i in (1, 2, 4))
     report |= main | {"verdict": interval_verdict(main), "depth": depth, "minute": minute}
     if report["verdict"] == "no_difference_seen":
         return report
@@ -220,10 +242,10 @@ def miss_analysis(rows: list[ShotRow], min_sessions: int = 1) -> dict:
 
 def fatigue(rows: list[ShotRow]) -> dict:
     """BQ5: the time coefficient of the BQ4 fit. Pass rows of one drill only."""
-    report = miss_analysis(rows, config.FATIGUE_MIN_SESSIONS)
+    report = miss_analysis(rows)
     out = {"verdict": "not_enough", "n": report["n"], "sessions": report["sessions"], "coefficient": None, "ci_low": None, "ci_high": None,
            "available": report["available"], "next_look": report["next_look"], "unfinished": report["unfinished"]}
-    if report["sessions"] < config.FATIGUE_MIN_SESSIONS:
+    if report["sessions"] < config.MISS_MIN_SESSIONS:
         return out
     if report["minute"] is None:
         return out | {"verdict": report["verdict"]}

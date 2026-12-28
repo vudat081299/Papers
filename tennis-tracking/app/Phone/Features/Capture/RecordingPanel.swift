@@ -3,7 +3,7 @@ import SwiftUI
 /// The clock, what to do now, and Stop.
 @MainActor
 struct RecordingPanel: View {
-    let state: RecordingState
+    let state: FilmingState
     let act: (CaptureAction) -> Void
     @State private var asksToStop = false
 
@@ -82,7 +82,7 @@ struct RecordingPanel: View {
 
 @MainActor
 struct RecordingHeader: View {
-    let state: RecordingState
+    let state: FilmingState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -102,7 +102,7 @@ struct RecordingHeader: View {
 /// Under the picture: is everything running, and for how long.
 @MainActor
 struct RecordingStrip: View {
-    let state: RecordingState
+    let state: FilmingState
     let onMarkLines: () -> Void
 
     var body: some View {

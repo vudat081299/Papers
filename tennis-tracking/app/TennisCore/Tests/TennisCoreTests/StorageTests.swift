@@ -116,6 +116,17 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: motion.appendingPathComponent("manifest.json")), bytes)
     }
 
+    /// The clock of the Watch is noted beside the samples; older recordings have none.
+    func testManifestCarriesTheClock() throws {
+        let old = Data(#"{"session_id":"s","sample_rate":100,"sample_count":0,"first_t":0,"last_t":0,"gaps":[],"marks":[],"chunks":[]}"#.utf8)
+        XCTAssertNil(try JSONDecoder().decode(MotionManifest.self, from: old).clockOffset)
+        let writer = try writer()
+        try writer.append(samples(300))
+        let state = RecordingState(isOpen: true, clock: ClockAnchor(unix: 1.7e9, uptime: 0))
+        try TennisJSON.write(state, to: session.appendingPathComponent(RecordingState.fileName))
+        XCTAssertEqual(try writer.finish().clockOffset, 1.7e9)
+    }
+
     func testRecoverNothingAndHeaderOnly() throws {
         XCTAssertEqual(try MotionChunkWriter.recover(directory: session, sessionID: id, sampleRate: 100).sampleCount, 0)
         try FileManager.default.removeItem(at: session)

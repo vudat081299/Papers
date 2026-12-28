@@ -10,16 +10,17 @@ enum CalibrationSolver {
         var worst: (name: String, metres: Double)?
     }
 
-    enum Quality: Sendable { case good, fair, poor }
+    enum Quality: Sendable { case good, fair, poor, bad }
 
     static func nearBaselineCount(_ points: [CalibrationPoint]) -> Int {
         points.filter { $0.name.hasPrefix("near_base_") }.count
     }
 
-    /// SPEC section 4: enough points, and not all of them at the far end, where a fit leaves errors of metres near the camera.
+    /// SPEC section 4: enough points, not all of them at the far end, where a fit leaves errors of metres near the camera,
+    /// and no point so far off the others that the player would be placed wrongly.
     static func isReady(_ points: [CalibrationPoint], solution: Solution?) -> Bool {
         guard let solution, !isMirrored(points, solution: solution) else { return false }
-        return points.count >= TennisConfig.calibrationMinPoints && nearBaselineCount(points) >= TennisConfig.calibrationMinNearBaseline
+        return quality(solution.rmsM) != .bad && points.count >= TennisConfig.calibrationMinPoints && nearBaselineCount(points) >= TennisConfig.calibrationMinNearBaseline
     }
 
     /// Left and right tapped the wrong way round still fit perfectly, but only for a camera that looks from below the court.
@@ -40,7 +41,8 @@ enum CalibrationSolver {
 
     static func quality(_ rms: Double) -> Quality {
         if rms <= 0.15 { return .good }
-        return rms <= 0.35 ? .fair : .poor
+        if rms <= 0.35 { return .fair }
+        return rms <= TennisConfig.calibrationMaxRMS ? .poor : .bad
     }
 
     static func record(_ points: [CalibrationPoint], solution: Solution, width: Double, height: Double, validFrom: Double) -> CalibrationRecord {

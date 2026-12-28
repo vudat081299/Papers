@@ -20,6 +20,8 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 - Chữ trong app: tiếng Việt cho người chơi đọc, trừ Start, Stop, Mark. Comment trong code: tiếng Anh, chỉ khi cần nói vì sao.
 - `app/PhoneTests/` là test của app iPhone; file mới đụng thư viện Apple thì thêm bản giả ở `app/PhoneTests/Linux/Stubs/`.
 - Thay model trong app: chạy lệnh `reference` (`analysis/README.md`) để sinh lại `fixtures/model.json`; test trong app so với file ấy.
+- Màn hình, trạng thái mới của app iPhone: thêm trang vào `app/PhoneTests/Gallery/`; workflow chụp mọi trang ở nền sáng, tối và chữ rất to.
+- Màu, khoảng cách, cỡ chữ, nút lấy từ `app/Shared/Design/` và `app/Phone/Design/`; không viết màu, số lẻ trong màn hình.
 - Đổi `app/`: xem kết quả workflow Tennis Tracking trên GitHub sau khi push; chỉ ở đó mới có Xcode và máy giả lập.
 - `Watch/App/Rehearsal*.swift`: cảm biến giả và màn hình dựng sẵn để chụp ảnh, chỉ biên dịch cho máy giả lập; đừng để nó lọt vào bản cho máy thật.
 - Thêm màn hình, trạng thái cho Watch thì thêm vào `RehearsalScene` và danh sách `scenes` của workflow.

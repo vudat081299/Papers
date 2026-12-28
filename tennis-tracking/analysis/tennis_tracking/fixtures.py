@@ -99,17 +99,18 @@ def claps(rng) -> dict:
     x = _pulses(t, hits, [4.2, 3.9, 4.6, 5, 5, 5, 3.1, 3.4, 3.0], 0.025) + _pulses(t, [812.0], [2.3], 0.03)
     acc = np.round(np.c_[0.8 * x, 0.6 * x, np.zeros_like(x)] + rng.normal(0, 0.05, (len(t), 3)), 4)
     acc = acc.astype(np.float32)
-    rate, start = 2000.0, 60.25
-    n = int(rate * 9)
+    rate, start = 4000.0, 60.25
+    n = int(rate * 5)
     at = np.arange(n) / rate
     audio = rng.normal(0, 0.004, n)
-    for c, h in ((1.0, 0.8), (1.55, 0.6), (2.75, 0.7), (4.2, 0.5), (6.0, 0.4), (6.45, 0.9), (7.9, 0.5)):
+    for c, h in ((0.3, 0.5), (1.2, 0.5), (1.75, 0.4), (2.95, 0.6), (4.2, 0.5)):
         after = at - c
         audio += np.where(after >= 0, h * np.exp(-np.clip(after, 0, None) / 0.012), 0) * rng.uniform(-1, 1, n)
+    audio += 0.3 * np.sin(2 * np.pi * 9 * at) * (1 + np.sin(2 * np.pi * 0.7 * at)) / 2  # gusts of wind: loud and low
     audio = np.round(np.clip(audio, -1, 1), 4).astype(np.float32)
     return {
         "note": "Peaks: same rule as strokes, at least 0.25 s apart. Consecutive triples only, each peak used once. "
-                "Audio: mean square of whole 5 ms frames, threshold 8 x median, time = middle of the frame.",
+                "Audio: 1 kHz high-pass, mean square of whole 5 ms frames, threshold 8 x median, time = middle of the frame.",
         "watch": {"samples": [{"t": float(a), "acc": _f32(b)} for a, b in zip(t, acc)], "expected": sync.watch_claps(t, acc)},
         "audio": {"sample_rate": rate, "start_time": start, "samples": _f32(audio),
                   "onsets": sync.audio_onsets(audio, rate, start).tolist(),
@@ -171,7 +172,42 @@ def clocks(rng) -> dict:
         "cases": cases,
         "strokes": {"watch": watch.tolist(), "video": video.tolist(), "max_shift": 10.0,
                     "expected": sync.align_strokes(watch, video, 10.0)},
+        "resolve": _clocks_from_everything(rng),
     }
+
+
+def _clocks_from_everything(rng) -> list[dict]:
+    """Claps against strokes: which of them the clock is taken from."""
+    cases = []
+    rallies = np.round(1000 + np.cumsum(rng.uniform(1.5, 7.0, 60)), 3)
+    even = np.round(1000 + np.arange(60) * 5.0, 3)
+    offset, same = -900.0, [0, 0.5, 1.7]
+
+    def at(*starts):
+        return [[round(s + d, 3) for d in same] for s in starts]
+
+    def heard(strokes):
+        kept = strokes[rng.random(len(strokes)) > 0.2]
+        return np.sort(np.round(np.r_[kept + offset + rng.normal(0, 0.02, len(kept)), rng.uniform(100, 500, 10)], 3))
+
+    def add(name, status, right, watch, video, strokes, hits, expected=offset + 2, knows_real_time=False):
+        r = sync.resolve(watch, video, strokes, hits, expected, knows_real_time)
+        assert r["status"] == status and (status == "failed" or abs(r["b"] + (r["a"] - 1) * 1000 - offset) < 0.1) == right, (name, r)
+        cases.append({"name": name, "watch_claps": watch, "video_claps": video, "watch_strokes": np.asarray(strokes).tolist(),
+                      "video_hits": np.asarray(hits).tolist(), "expected_offset": expected, "knows_real_time": knows_real_time,
+                      "expected": {k: r[k] for k in ("a", "b", "status", "stroke_offset_s")} | {"anchors": len(r["anchors"])}})
+
+    three, moved = at(990, 1130, 1290), at(90, 230, 390)
+    add("claps and strokes agree", "ok", True, three, moved, rallies, heard(rallies))
+    add("one pair of claps that are not the same claps", "unverified", True, at(990), at(230), rallies, heard(rallies))
+    add("no claps", "unverified", True, [], [], rallies, heard(rallies))
+    add("even strokes say nothing alone", "failed", True, [], [], even, even[3:] + offset)
+    add("even strokes with claps that suit them", "unverified", True, at(992, 1132), at(92, 232), even, even[3:] + offset)
+    add("noise only", "failed", True, [], [], rallies, np.sort(np.round(rng.uniform(100, 400, 70), 3)))
+    add("few strokes: claps alone", "ok", True, three, moved, rallies[:10], rallies[:10] + offset)
+    add("few strokes, the clocks rule the claps out", "failed", True, at(990), at(230), rallies[:10], rallies[:10] + offset, knows_real_time=True)
+    add("no hit heard, three claps at the right time of day", "ok", True, three, moved, rallies, np.sort(np.round(rng.uniform(100, 400, 70), 3)), knows_real_time=True)
+    return cases
 
 
 def _camera() -> np.ndarray:
@@ -259,13 +295,14 @@ def misses(rng) -> dict:
         cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video" and (k, v) != ("recorded_at", None)} for r in rows],
                       "expected": {k: report[k] for k in MISS_KEYS}, "fatigue": stats.fatigue(rows)})
 
-    add("run effect, three sessions", "more_misses", miss_rows(rng, 420, sessions=3, run_effect=1.6))
-    add("running helps", "fewer_misses", miss_rows(rng, 400, base=0.6, run_effect=-2.0, prefix=1))
-    add("no effect", "no_difference_seen", miss_rows(rng, 400, sessions=2, prefix=2))
-    add("too few strokes", "not_enough", miss_rows(rng, 60, run_effect=3.0, prefix=3))
-    add("too few running", "not_enough", miss_rows(rng, 380, run_share=0.03, prefix=4))
+    add("run effect, five sessions", "more_misses", miss_rows(rng, 420, sessions=5, run_effect=2.2))
+    add("running helps", "fewer_misses", miss_rows(rng, 400, sessions=4, base=0.8, run_effect=-3.0, prefix=1))
+    add("no effect", "no_difference_seen", miss_rows(rng, 400, sessions=4, prefix=2))
+    add("too few sessions", "not_enough", miss_rows(rng, 400, sessions=3, run_effect=3.0, prefix=15))
+    add("too few strokes", "not_enough", miss_rows(rng, 60, sessions=4, run_effect=3.0, prefix=3))
+    add("too few running", "not_enough", miss_rows(rng, 380, sessions=4, run_share=0.05, prefix=4))
     add("over 10% unsure comes before not_enough", "too_many_unsure", miss_rows(rng, 80, unsure=0.3, prefix=5))
-    all_in = miss_rows(rng, 370, unsure=0.0, prefix=6)
+    all_in = miss_rows(rng, 370, sessions=4, unsure=0.0, prefix=6)
     for r in all_in:
         r.outcome = "in"
     add("never missed", "not_enough", all_in)
@@ -275,26 +312,26 @@ def misses(rng) -> dict:
         for i in range(280):
             running = i % 7 == 0
             missed = rng.random() < p
-            rows.append(ShotRow(f"q{i}", str(uuid.UUID(int=90_000)), "forehand", round(rng.normal(1450, 220), 1), 3.0 if running else 0.4,
+            rows.append(ShotRow(f"q{i}", str(uuid.UUID(int=90_000 + i // 70)), "forehand", round(rng.normal(1450, 220), 1), 3.0 if running else 0.4,
                                 round(rng.normal(0.5, 0.8), 3), round(i * 0.2, 3), out if running else "out" if missed else "in"))
         add(name, wanted, rows)
-    mixed = miss_rows(rng, 420, sessions=2, run_effect=1.6, prefix=8)
+    mixed = miss_rows(rng, 420, sessions=4, run_effect=2.4, prefix=8)
     alone = miss_rows(rng, 150, base=2.5, run_share=0.0, prefix=9)
     for r in alone:  # a bad day on which the player never ran
         r.event_id = "x" + r.event_id
         r.run_mps = r.run_mps and min(r.run_mps, 0.9)
     add("a session with standing strokes only is left out", "more_misses", mixed + alone)
-    halves = miss_rows(rng, 700, sessions=2, run_share=0.5, prefix=10)
+    halves = miss_rows(rng, 300, sessions=2, run_share=0.5, prefix=10)
     add("two sessions with one group each", "not_enough",
         [r for r in halves if r.run_mps is None or (r.run_mps >= 1) == (r.session_id == halves[0].session_id)])
-    add("over 10% unsure in three sessions: BQ5 gives the same reason", "too_many_unsure", miss_rows(rng, 150, sessions=3, unsure=0.3, prefix=11))
-    late = miss_rows(rng, 420, sessions=3, prefix=12)
+    add("over 10% unsure in four sessions: BQ5 gives the same reason", "too_many_unsure", miss_rows(rng, 160, sessions=4, unsure=0.3, prefix=11))
+    late = miss_rows(rng, 420, sessions=4, prefix=12)
     for r in late:  # misses become likelier with time
         if r.outcome in stats.CLEAR:
-            r.outcome = "out" if rng.random() < 0.05 + 0.6 * r.minute / 35 else "in"
+            r.outcome = "out" if rng.random() < 0.05 + 0.8 * r.minute / 26 else "in"
     add("misses rise with time", "no_difference_seen", late)
     assert cases[-1]["fatigue"]["verdict"] == "more_misses"
-    long = miss_rows(rng, 1500, sessions=12, run_effect=0.4, prefix=13)
+    long = miss_rows(rng, 1650, sessions=12, run_effect=0.4, prefix=13)
     add("only the sessions up to the last milestone count", stats.miss_analysis(long)["verdict"], long)
     assert stats.miss_analysis(long)["n"] < stats.miss_analysis(long)["available"]
     # Entered newest session first, and one session only half entered.

@@ -87,7 +87,7 @@ extension Gallery {
 
     private static func detail(_ model: ReviewModel, _ isWanted: (StrokeItem) -> Bool) -> some View {
         let start = model.items.first(where: isWanted) ?? model.items[0]
-        return screen { StrokeDetailView(model: model, ids: model.items.map(\.id), start: start.id) { _ in } }
+        return screen { StrokeDetailView(model: model, ids: model.items.map(\.id), start: start.id) }
     }
 
     private static func screen<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
