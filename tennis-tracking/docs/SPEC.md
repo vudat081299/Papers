@@ -134,7 +134,7 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 | Khớp giờ | `t_video = a·t_watch + b`. Ghép cụm trước, xem bên dưới. Các cụm trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
 | Khớp bằng chuỗi cú | thử độ lệch mỗi 0.05 s, đếm cặp gần nhau < 0.15 s, lấy đỉnh cao nhất; rồi lấy trung vị độ lệch của các cặp. Mỗi bên cần ≥ 20 cú, và phải có ≥ 20 cặp trùng | |
 | Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện đòi ≥ 8 điểm, trong đó ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét) |
-| Bám người | Kalman vận tốc không đổi (4 trạng thái); chọn khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m; quá 1 s không thấy thì mất dấu | nhiễu đo 0.15 m, gia tốc 3 m/s² |
+| Bám người (chỉ app làm) | Kalman vận tốc không đổi (4 trạng thái) cho người chơi và cho từng người khác; ghép mỗi người với khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m (`Δt` tối đa 1 s); quá 1 s không thấy thì mất dấu; người khác được nhớ thêm 3 s | nhiễu đo 0.15 m, gia tốc 3 m/s²; phân vân 0.3 |
 | Làm mượt | cùng Kalman ấy, chạy xuôi rồi ngược (Rauch–Tung–Striebel) | như trên |
 | Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between` |
 | Khung hình cần xem | mức 1: 2 khung/giây suốt buổi; mức 2: 30 khung/giây trong ±0.5 s quanh cú; mức 3: 10 khung/giây trong 1 s khi mất dấu | |
@@ -149,7 +149,14 @@ Chi tiết để hai bên ra cùng số:
 - Kalman: tốc độ đầu là 0, độ lệch chuẩn 3 m/s; nhiễu là gia tốc không đổi trong mỗi bước. Đứt quãng trên 1 s thì bắt đầu đường mới, và không có tốc độ ở trong quãng đứt.
 - Mất dấu người:
   - Bộ bám đứng yên ở trạng thái mất dấu tới khi được gọi `reset`.
-  - App quyết định khi nào bám lại (cùng nửa sân, đủ gần, dưới 60 s) hoặc hỏi người dùng.
+  - Trong 20 s, app bám lại khi mọi người từng thấy ở nửa sân ấy đều có trong hình và chỉ một người lạ đủ gần. Hai người lạ đủ gần thì hỏi. Thiếu người thì chờ: người duy nhất trong hình có thể là người kia.
+  - Quá 20 s mà có người cùng nửa sân, hoặc quá 60 s mà có người trên sân: hỏi.
+  - “Từng thấy” là số người nhiều nhất thấy cùng lúc ở nửa sân ấy trong 300 s. Đang bám thì 10 s một lần app tìm trên cả khung hình để biết còn ai.
+- Lẫn người:
+  - Phân vân khi đổi khung giữa hai người mà tổng độ lệch chỉ tăng dưới 0.3; độ lệch của một người là (khoảng cách tới dự đoán / bán kính)².
+  - Đang bám mà phân vân: từ đó vị trí để trống. Khi hai người đã cách nhau ≥ 1.5 m thì hỏi, và bám người đang theo như một phỏng đoán.
+  - Đoạn chờ trả lời mà không có cú nào thì không hỏi.
+  - “Đây không phải tôi” ở một thời điểm: bỏ mọi vị trí từ đó, hỏi lại ở đó, giữ các câu trả lời khác.
   - Chỉ câu hỏi đầu tiên của buổi làm phân tích dừng lại. Các chỗ sau, app bám theo người nó đoán nhưng chưa ghi vào `positions.json`, rồi hỏi gộp một lượt khi xong.
   - Đoán đúng thì đoạn ấy được ghi. Đoán sai thì xem lại video từ chỗ sai. “Tôi không có trong hình” thì bỏ cả đoạn app đã đoán.
   - Không tự bám người duy nhất trong khung: có thể là đối thủ.
@@ -227,8 +234,9 @@ public enum ClockSync { static func fit(watch: [[Double]], video: [[Double]]) ->
   static func alignStrokes(watch: [Double], video: [Double], maxShift: Double) -> (offset: Double, matches: Int)? }
 public struct Homography { static func fit(image: [Point2], court: [Point2]) -> Homography?
   func toCourt(_: Point2) -> Point2;  func toImage(_: Point2) -> Point2;  let m: [Double] }
-public enum Court { static let points: [(name: String, position: Point2)];  static let lines: [(Point2, Point2)];  static func depth(x: Double) -> Double }
-public struct PlayerTracker { init();  mutating func update(t: Double, candidates: [Point2]) -> Point2?;  var isLost: Bool;  mutating func reset(to: Point2, t: Double) }
+public enum Court { static let points: [(name: String, position: Point2)];  static let lines: [(Point2, Point2)];  static func depth(x: Double) -> Double;  static func isFar(x: Double) -> Bool }
+public struct PlayerTracker { init();  mutating func reset(to: Point2, t: Double, among: [Point2]);  mutating func update(t: Double, candidates: [Point2]) -> Point2?
+  var isLost: Bool;  var isDoubtful: Bool;  var hasCompany: Bool;  var bystanders: [Point2];  var clearance: Double }
 public enum TrackSmoother { static func smooth(t: [Double], points: [Point2]) -> [Point2]
   static func runSpeed(at: Double, t: [Double], points: [Point2]) -> Double?;  static func movement(_ mps: Double) -> Movement }
 public enum FrameSampler { static func plan(duration: Double, strokes: [Double]) -> [(time: Double, level: Int)] }

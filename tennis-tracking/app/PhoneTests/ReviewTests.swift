@@ -174,15 +174,27 @@ final class ReviewTests: XCTestCase {
 
     func testWearerPolicy() {
         let last = Point2(x: 1, y: 4), near = Point2(x: 2, y: 5), far = Point2(x: 22, y: 5), outside = Point2(x: 60, y: 5)
-        func decide(_ now: Double, _ people: [Point2], absent: Double? = nil) -> WearerPolicy.Decision {
-            WearerPolicy.decide(lastSeen: (0, last), absentSince: absent, now: now, people: people)
+        func decide(_ now: Double, _ people: [Point2], absent: Double? = nil, known: [Point2] = [], company: Int = 1) -> WearerPolicy.Decision {
+            WearerPolicy.decide(lastSeen: (0, last), absentSince: absent, now: now, people: people, known: known, company: .init(count: company))
         }
         XCTAssertEqual(decide(8, [near, far]), .resume(near))
-        XCTAssertEqual(decide(8, [near, last]), .keepLooking)
+        XCTAssertEqual(decide(8, [near, last]), .ask)
+        XCTAssertEqual(decide(8, [near, last], known: [last], company: 2), .resume(near))
+        XCTAssertEqual(decide(8, [near, far], company: 2), .keepLooking, "the other one may be the one in the picture")
+        XCTAssertEqual(decide(8, [near, last], known: [last], company: 3), .keepLooking)
+        XCTAssertEqual(decide(1, [near, Point2(x: 9, y: 10)], company: 2), .resume(near), "nobody walks that far in a second")
         XCTAssertEqual(decide(30, [far]), .keepLooking)
         XCTAssertEqual(decide(30, [near]), .ask)
         XCTAssertEqual(decide(70, [far]), .ask)
         XCTAssertEqual(decide(70, [far], absent: 50), .keepLooking)
         XCTAssertEqual(decide(70, [outside]), .keepLooking)
+
+        var company = WearerPolicy.Company()
+        company.saw([last, near, far, outside], onHalfOf: last, at: 100)
+        XCTAssertEqual(company.count, 2)
+        company.saw([last], onHalfOf: last, at: 300)
+        XCTAssertEqual(company.count, 2)
+        company.saw([last], onHalfOf: last, at: 401)
+        XCTAssertEqual(company.count, 1)
     }
 }

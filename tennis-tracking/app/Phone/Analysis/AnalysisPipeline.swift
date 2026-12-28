@@ -157,6 +157,7 @@ struct AnalysisPipeline: Sendable {
                 $0.locatedUntil = point.until
                 $0.reducedDetail = point.reducedDetail
                 $0.unsure = point.unsure
+                $0.company = point.company
                 $0.readFrames = point.readFrames
                 $0.unreadableFrames = point.unreadableFrames
             }

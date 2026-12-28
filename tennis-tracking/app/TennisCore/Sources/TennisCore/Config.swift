@@ -71,6 +71,10 @@ public enum TennisConfig {
     public static let trackGateBase = 0.6
     public static let trackGateSpeed = 3.6
     public static let trackLostSeconds = 1.0
+    /// Two readings of one frame whose misfits differ by less than this cannot be told apart. Set by simulation, see REPORT.
+    public static let trackDoubt = 0.3
+    /// How long somebody else out of sight may still be the one who shows up.
+    public static let trackOthersSeconds = 3.0
     public static let trackNoiseM = 0.15
     public static let trackAccel = 3.0
     /// Standard deviation of the unknown speed at the start of a track, m/s.

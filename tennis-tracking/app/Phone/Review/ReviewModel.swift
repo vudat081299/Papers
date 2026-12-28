@@ -115,6 +115,15 @@ final class ReviewModel {
         app.analysis.start(sessionID)
     }
 
+    /// "Đây không phải tôi" at a video time (`StrokeItem.tVideo`). Returns the place to open `WearerPickView` with, `nil` when
+    /// nothing was saved. The question also stays in the banner until it is answered.
+    func denyWearer(at tVideo: Double) async -> Double? {
+        await app.analysis.release(sessionID)
+        guard await edit({ repository, id in _ = try await repository.denyWearer(at: tVideo, session: id) }) else { return nil }
+        await app.analysis.refresh(sessionID)
+        return bundle?.work.askingAt
+    }
+
     func skipPositions() async {
         await edit { repository, id in try await repository.updateWork(id) { $0.positionsSkipped = true } }
         await app.analysis.refresh(sessionID)

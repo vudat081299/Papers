@@ -333,6 +333,30 @@ final class AlgorithmTests: XCTestCase {
         XCTAssertNil(rows[1].depthM)
     }
 
+    /// Two people of the same half pass each other: nobody can tell from boxes alone who is who.
+    func testCrossingIsDoubtful() {
+        var tracker = PlayerTracker()
+        tracker.reset(to: Point2(x: 0, y: 2), t: 0, among: [Point2(x: 0, y: 8)])
+        var doubts = 0
+        for step in 1...40 {
+            let t = Double(step) / 10
+            tracker.update(t: t, candidates: [Point2(x: 0, y: 2 + 1.5 * t), Point2(x: 0, y: 8 - 1.5 * t)])
+            if tracker.isDoubtful { doubts += 1 }
+        }
+        XCTAssertGreaterThan(doubts, 0)
+        XCTAssertFalse(tracker.isDoubtful, "apart again")
+    }
+
+    func testSomebodyElseIsNotTakenForThePlayer() {
+        var tracker = PlayerTracker()
+        tracker.reset(to: Point2(x: 0, y: 2), t: 0, among: [Point2(x: 0, y: 5)])
+        XCTAssertEqual(tracker.update(t: 0.5, candidates: [Point2(x: 0, y: 2.1), Point2(x: 0, y: 4.5)]), Point2(x: 0, y: 2.1))
+        XCTAssertEqual(tracker.bystanders, [Point2(x: 0, y: 4.5)])
+        // The player is not detected, and the other one stands where the player could just about be.
+        XCTAssertNil(tracker.update(t: 1.0, candidates: [Point2(x: 0, y: 4)]))
+        XCTAssertEqual(tracker.update(t: 1.4, candidates: [Point2(x: 0, y: 3.8), Point2(x: 0, y: 2.2)]), Point2(x: 0, y: 2.2))
+    }
+
     func testResultsFollowAStrokeThatGotANewID() {
         let session = SessionInfo(playerID: "p", racketHand: .right, watchWrist: .right)
         let strokes = [100.0, 101, 102, 103].enumerated().map {
