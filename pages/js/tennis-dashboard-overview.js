@@ -6,7 +6,7 @@
   TD.views = TD.views || {};
 
   TD.views.overview = function () {
-    var h = U.h, T = U.T, swingKind = null, st = null, tiles = h('dl', { class: 'td-tiles', lang: 'en' }), answers = U.answers();
+    var h = U.h, T = U.T, swingKind = null, st = null, why = '', tiles = h('dl', { class: 'td-tiles', lang: 'en' }), answers = U.answers();
     var rate = U.card('In rate by session', { cls: 'td-6' }), swing = U.card('Swing speed by session', { cls: 'td-6' }), week = U.card('Strokes per week', { cls: 'td-6' }), mix = U.card('Stroke mix by session', { cls: 'td-6' });
     var where = U.card('Where I stand', { cls: 'td-4' }), kinds = U.card('Results by stroke', { cls: 'td-4' }), place = U.card('Results by position', { cls: 'td-4' }), list = h('div', { class: 'td-table' });
     var pick = U.select('Stroke type of the swing chart', function (v) { swingKind = v; swings(); });
@@ -30,7 +30,7 @@
       var has = st.strokes.filter(function (s) { return s.swing != null; }), n = S.countBy(has, 'kind'), ks = TD.KINDS.filter(function (k) { return n[k]; });
       if (!n[swingKind]) swingKind = ks.slice().sort(function (a, b) { return n[b] - n[a]; })[0] || null;
       pick.fill(ks.map(function (k) { return [k, U.KIND[k].label]; }), swingKind); pick.disabled = ks.length < 2;
-      if (!swingKind) { swing.empty(st.strokes.length ? T.noSwingAny : T.noMatch); swing.note(''); return; }
+      if (!swingKind) { swing.empty(st.strokes.length ? T.noSwingAny : why); swing.note(''); return; }
       swingC.update(st.rows.map(function (r) { return { session: r.session, color: U.KIND[swingKind].color, sw: S.spread(r.strokes.filter(function (s) { return s.kind === swingKind; }).map(function (s) { return s.swing; })) }; }));
       swing.note(T.swingBySession);
     }
@@ -45,32 +45,32 @@
             num(sw.clear ? sw.mid : null, sw.clear ? U.int(sw.mid) + ' °/s' : s.swing ? h('span', { class: 'td-mute', lang: 'vi' }, T.unclear) : '—'), num(n ? seen / n : null, n ? U.pct(seen / n) : '—'), h('td', null, h('span', { class: 'td-chips', lang: 'en' }, U.flags(s).filter(function (f) { return f.short; }).map(function (f) { return h('span', { class: 'k-chip k-chip--' + (f.warn ? 'warn' : 'outline'), title: f.text }, f.label); })))]);
         }))]);
       list.replaceChildren(t);
-      if (rows.length) U.Kit.tableSheet.enhance(t); else list.replaceChildren(h('p', { class: 'td-none' }, T.noMatch));
+      if (rows.length) U.Kit.tableSheet.enhance(t); else list.replaceChildren(h('p', { class: 'td-none' }, why));
     }
     return { el: el, update: function (state) {
-      st = state;
-      var by = S.group(st.strokes, function (s) { return s.kind; }), zone = S.group(st.strokes, S.zone), filtered = st.filter.outcomes.length > 0, without = st.strokes.filter(function (s) { return s.depth == null; }).length, some = st.strokes.length > 0;
+      st = state; why = TD.app.empty(st.rows.map(function (r) { return r.session; }));
+      var by = S.group(st.strokes, function (s) { return s.kind; }), filtered = st.filter.outcomes.length > 0, some = st.strokes.length > 0;
       top();
       answers.update(st.answers, st.answers && st.newest > st.answers.at);
-      if (!some) [rate, week, mix].forEach(function (c) { c.empty(T.noMatch); c.note(''); });
+      if (!some) [rate, week, mix].forEach(function (c) { c.empty(why); c.note(''); });
       else {
         weekC.update(S.weeks(st.rows)); week.note(T.weeksNote); week.foot.replaceChildren(U.legendKinds(U.kindsIn(st.strokes)));
         mixC.update(st.rows.filter(function (r) { return r.strokes.length; })); mix.note(T.mixNote); mix.foot.replaceChildren(U.legendKinds(U.kindsIn(st.strokes)));
         if (filtered) { rate.empty(T.rateFiltered); rate.note(''); } else if (!st.rows.some(function (r) { return r.res.known; })) { rate.empty(T.notRecorded); rate.note(''); } else { rateC.update(st.rows); rate.note(T.rateBySession); }
       }
       swings();
-      kindB.update(TD.KINDS.filter(function (k) { return by.has(k); }).map(function (k) { return { label: U.KIND[k].label, color: U.KIND[k].color, strokes: by.get(k) }; }), filtered); kinds.note(filtered ? T.rateFiltered : T.kindNote);
-      U.places(place, placeB, zone, filtered, without, null);
-      court.update({ strokes: st.strokes, session: null, window: null });
+      kindB.update(TD.KINDS.filter(function (k) { return by.has(k); }).map(function (k) { return { label: U.KIND[k].label, color: U.KIND[k].color, strokes: by.get(k) }; }), filtered, why); kinds.note(filtered ? T.rateFiltered : T.kindNote);
+      U.places(place, placeB, st.strokes, filtered, st.rows.map(function (r) { return r.session; }));
+      court.update({ strokes: st.strokes, session: null, window: null, none: why });
       table();
     } };
   };
-  /** Kết quả theo chỗ đứng; dùng chung cho Overview và Session. */
-  U.places = function (card, bars, zone, filtered, without, session) {
-    var T = U.T;
-    if (!zone.size) { card.empty(session && session.sync === 'failed' ? T.courtFailed : T.courtNone); card.note(''); return; }
-    bars.update(S.ZONES.filter(function (z) { return zone.has(z); }).map(function (z) { return { label: U.ZONE[z], strokes: zone.get(z), on: !!TD.app.sel && !!session && S.zone(TD.app.sel) === z }; }), filtered);
-    card.note(U.say(T.placeNote, { without: without ? U.say(T.placeWithout, { n: without }) : '' }));
+  /** Kết quả theo chỗ đứng; dùng chung cho Overview (nhiều buổi) và Session (một buổi, tô nhóm của cú đang chọn). */
+  U.places = function (card, bars, strokes, filtered, sessions) {
+    var T = U.T, zone = S.group(strokes, S.zone), without = strokes.filter(function (s) { return s.depth == null; }).length, session = sessions.length === 1 ? sessions[0] : null, sel = TD.app.sel;
+    if (!zone.size) { card.empty(!strokes.length ? TD.app.empty(sessions) : session && session.sync === 'failed' ? T.courtFailed : T.courtNone); card.note(''); return; }
+    bars.update(S.ZONES.filter(function (z) { return zone.has(z); }).map(function (z) { return { label: U.ZONE[z], strokes: zone.get(z), on: !!sel && !!session && sel.s === session && S.zone(sel) === z }; }), filtered);
+    card.note(U.say(T.placeNote, { without: without ? U.say(T.placeWithout, { n: without }) : '' }) + (U.kindsIn(strokes).length > 1 ? ' ' + T.placeMixed : ''));
   };
   /** Điều phải biết trước khi đọc số của một buổi. short: hiện cả trong bảng buổi. */
   U.flags = function (s) {

@@ -17,7 +17,7 @@
     }
     function draw(focus) {
       var from = page * SIZE, pages = Math.max(1, Math.ceil(rows.length / SIZE)), sel = TD.app.sel, y = box.scrollTop, x = box.scrollLeft;
-      if (!rows.length) { box.replaceChildren(h('p', { class: 'td-none' }, T.noMatch)); pager.replaceChildren(); save.disabled = true; return; }
+      if (!rows.length) { box.replaceChildren(h('p', { class: 'td-none' }, TD.app.empty(st.rows.map(function (r) { return r.session; })))); pager.replaceChildren(); save.disabled = true; return; }
       save.disabled = false;
       box.replaceChildren(h('table', { class: 'k-table k-table--compact k-table--nowrap', lang: 'en' }, [
         h('thead', null, h('tr', null, COLS.map(function (c, i) { var on = sort.col === i; return h('th', { scope: 'col', class: c[2] ? 'num' : null, 'aria-sort': on ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none' }, h('button', { class: 'k-sort', type: 'button', 'data-i': i, 'data-dir': on ? (sort.dir > 0 ? 'asc' : 'desc') : null, onclick: function () { sort = { col: i, dir: on ? -sort.dir : 1 }; page = 0; order(); draw(i); } }, c[0])); }))),

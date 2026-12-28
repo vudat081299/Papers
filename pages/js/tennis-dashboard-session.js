@@ -8,8 +8,8 @@
     var h = U.h, T = U.T, st = null, row = null, span = [0, 1];
     var title = h('h2', { lang: 'en' }), facts = h('p', { class: 'td-facts', lang: 'en' }), notes = h('ul', { class: 'td-notes' });
     var choose = U.select('Session', function (v) { TD.app.open(v); }), older = U.btn('Previous session', function () { hop(-1); }), newer = U.btn('Next session', function () { hop(1); });
-    var time = U.card('Timeline', { cls: 'td-12' }), where = U.card('Court', {}), curve = U.card('Wrist speed around the hit'), swing = U.card('Swing speed');
-    var kinds = U.card('Results by stroke', { cls: 'td-6' }), place = U.card('Results by position'), run = U.card('Running speed at the hit', { cls: 'td-6' });
+    var time = U.card('Timeline', { cls: 'td-12' }), where = U.card('Court', {}), curve = U.card('Wrist speed around the peak'), swing = U.card('Swing speed');
+    var kinds = U.card('Results by stroke', { cls: 'td-6' }), place = U.card('Results by position'), run = U.card('Running speed at the stroke', { cls: 'td-6' });
     var prev = U.btn('Previous stroke', function () { TD.app.step(-1); }), next = U.btn('Next stroke', function () { TD.app.step(1); }), told = h('div', { class: 'td-sel__say', role: 'status' });
     time.el.insertBefore(h('div', { class: 'td-sel' }, [told, h('div', { class: 'k-btns' }, [prev, next])]), time.foot);
     var court = U.court(where, { modes: [['strokes', 'Strokes'], ['heat', 'Heat'], ['path', 'Path']] }), line = U.timeline(time, function (w) { span = w; court.span(w); }), curves = U.curves(curve), kindB = U.bars(kinds), placeB = U.bars(place);
@@ -21,9 +21,9 @@
     function hop(d) { var i = st.rows.indexOf(row) + d; if (st.rows[i]) TD.app.open(st.rows[i].session.id); }
     function groups() {
       var sel = TD.app.sel, filtered = st.filter.outcomes.length > 0, by = S.group(row.strokes, function (s) { return s.kind; });
-      kindB.update(TD.KINDS.filter(function (k) { return by.has(k); }).map(function (k) { return { label: U.KIND[k].label, color: U.KIND[k].color, strokes: by.get(k), on: !!sel && sel.kind === k }; }), filtered);
+      kindB.update(TD.KINDS.filter(function (k) { return by.has(k); }).map(function (k) { return { label: U.KIND[k].label, color: U.KIND[k].color, strokes: by.get(k), on: !!sel && sel.kind === k }; }), filtered, TD.app.empty([row.session]));
       kinds.note(filtered ? T.rateFiltered : T.kindNote);
-      U.places(place, placeB, S.group(row.strokes, S.zone), filtered, row.strokes.filter(function (s) { return s.depth == null; }).length, row.session);
+      U.places(place, placeB, row.strokes, filtered, [row.session]);
     }
     function chosen() {
       var s = TD.app.sel;
@@ -37,20 +37,20 @@
     return { el: el, draw: draw, update: function (state) {
       st = state; row = st.one;
       if (!row) return;
-      var s = row.session, i = st.rows.indexOf(row), sp = s.track ? S.speed(s.track) : null, r = row.res;
+      var s = row.session, i = st.rows.indexOf(row), sp = s.track ? S.speed(s.track, s.recorded) : null, r = row.res;
       choose.fill(st.rows.slice().reverse().map(function (x) { return [x.session.id, U.full(x.session.start), x.session.drill || null]; }), s.id);
       older.disabled = i <= 0; newer.disabled = i >= st.rows.length - 1;
       title.textContent = U.full(s.start) + (s.drill ? ' · ' + s.drill : '');
-      facts.textContent = [U.count(row.strokes.length, 'stroke'), U.hours(s.duration), st.filter.outcomes.length ? null : r.clear ? U.pct(r.rate) + ' in, of ' + r.known : r.known ? r.in + ' in of ' + r.known : null, sp ? (sp.metres / 1000).toFixed(1) + ' km on video, seen ' + U.pct(sp.seen) + ' of the time' : null].filter(Boolean).join(' · ');
+      facts.textContent = [U.count(row.strokes.length, 'stroke'), U.hours(s.duration), st.filter.outcomes.length ? null : r.clear ? U.pct(r.rate) + ' in, of ' + r.known : r.known ? r.in + ' in of ' + r.known : null, sp ? (sp.metres / 1000).toFixed(1) + ' km on video' + (sp.seen == null ? '' : ', seen ' + U.pct(sp.seen) + ' of the time') : null].filter(Boolean).join(' · ');
       notes.replaceChildren.apply(notes, U.flags(s).map(function (f) { return h('li', null, [h('span', { class: 'k-chip k-chip--' + (f.warn ? 'warn' : 'outline'), lang: 'en' }, f.label), ' ', f.text]); }));
       notes.hidden = !notes.children.length;
       line.update(s, row.strokes);
       court.update({ strokes: row.strokes, session: s, window: span });
       curves.update(row.strokes, s);
       var by = S.group(row.strokes.filter(function (q) { return q.swing != null; }), function (q) { return q.kind; }), ran = S.group(row.strokes.filter(function (q) { return q.run != null; }), function (q) { return q.outcome; });
-      if (!by.size) { swing.empty(!row.strokes.length ? T.noMatch : T.noSwing); swing.note(''); }
+      if (!by.size) { swing.empty(!row.strokes.length ? TD.app.empty([s]) : T.noSwing); swing.note(''); }
       else { swingS.update(TD.KINDS.filter(function (k) { return by.has(k); }).map(function (k) { return { label: U.KIND[k].label, color: U.KIND[k].color, list: by.get(k).map(function (q) { return { s: q, v: q.swing }; }) }; })); swing.note(T.swingNote); swing.foot.replaceChildren(U.legendMarks(U.outsIn(row.strokes))); }
-      if (!ran.size) { run.empty(row.strokes.length ? T.runNone : T.noMatch); run.note(''); }
+      if (!ran.size) { run.empty(row.strokes.length ? T.runNone : TD.app.empty([s])); run.note(''); }
       else { runS.update(TD.OUTCOMES.filter(function (k) { return ran.has(k); }).map(function (k) { return { label: U.OUT[k], color: k === 'in' ? 'c1' : 'ink-3', list: ran.get(k).map(function (q) { return { s: q, v: q.run }; }) }; })); run.note(T.runNote); run.foot.replaceChildren(h('p', { class: 'td-fine', lang: 'en' }, 'Under 1 m/s: standing. Shaded: moving. From 2 m/s: running.')); }
       groups(); chosen();
     } };

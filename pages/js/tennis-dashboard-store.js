@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-store.js — nhớ dữ liệu trong IndexedDB của trình duyệt. TD.store.load() → {sessions: Map, answers} hoặc null;
-   save(các buổi, answers), clear(). Trình duyệt chặn IndexedDB (cửa sổ riêng tư, hết chỗ) thì mọi hàm trả Promise bị từ chối; trang vẫn chạy trong bộ nhớ. */
+   save(các buổi, answers), drop(các id), clear(). Trình duyệt chặn IndexedDB (cửa sổ riêng tư, hết chỗ) thì mọi hàm trả Promise bị từ chối; trang vẫn chạy trong bộ nhớ. */
 (function () {
   'use strict';
   var TD = window.TD, NAME = 'tennis-dashboard', opened = null;
@@ -31,6 +31,7 @@
       });
     },
     save: function (sessions, answers) { return run('readwrite', function (s, m) { sessions.forEach(function (x) { s.put(x); }); m.put(answers, 'answers'); }); },
+    drop: function (ids) { return run('readwrite', function (s) { ids.forEach(function (id) { s.delete(id); }); }); },
     clear: function () { return run('readwrite', function (s, m) { s.clear(); m.clear(); }); }
   };
 })();

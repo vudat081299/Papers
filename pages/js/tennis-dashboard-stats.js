@@ -63,17 +63,17 @@
   /** Hai đầu sân gộp về một nửa, như HeatMap.fold. */
   S.fold = function (x, y) { return x <= S.LENGTH / 2 ? [x, y] : [S.LENGTH - x, S.WIDTH - y]; };
 
-  /** Tốc độ chạy từ track: quãng giữa hai điểm chia cho bước giờ; chỗ đứt là NaN. */
-  S.speed = function (t) {
+  /** Tốc độ chạy từ track: quãng giữa hai điểm chia cho bước giờ; chỗ đứt là NaN. seen: phần của cả buổi (giây, duration_s) có thấy người; không biết buổi dài bao lâu thì null. */
+  S.speed = function (t, whole) {
     var v = new Float32Array(t.x.length), metres = 0, seen = 0;
-    v[0] = NaN;
-    if (!isNaN(t.x[0])) seen++;
+    function spot(i) { var at = t.from + i * t.step; if (!isNaN(t.x[i]) && at >= 0 && at < whole) seen++; }
+    v[0] = NaN; spot(0);
     for (var i = 1; i < v.length; i++) {
-      if (!isNaN(t.x[i])) seen++;
+      spot(i);
       var d = Math.hypot(t.x[i] - t.x[i - 1], t.y[i] - t.y[i - 1]);
       v[i] = d / t.step; if (!isNaN(d)) metres += d;
     }
-    return { v: v, metres: metres, seen: v.length ? seen / v.length : 0 };
+    return { v: v, metres: metres, seen: whole > 0 ? Math.min(1, seen * t.step / whole) : null };
   };
 
   /** Trung vị và nửa giữa của các đường cong cổ tay, từng điểm một. list: các cú có .s (buổi). */
