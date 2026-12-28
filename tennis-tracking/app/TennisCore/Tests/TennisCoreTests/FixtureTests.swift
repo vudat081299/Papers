@@ -73,6 +73,22 @@ final class FixtureTests: XCTestCase {
         }
     }
 
+    func testMirroredWindow() throws {
+        struct Fixture: Decodable { let expected, expected_left: [Float] }
+        let fixture = try load(Fixture.self, "window.json")
+        for (mine, theirs) in zip(MotionWindow.mirrored(fixture.expected), fixture.expected_left) { XCTAssertEqual(mine, theirs, accuracy: 1e-4) }
+    }
+
+    func testHands() throws {
+        struct Case: Decodable { let name: String; let declared, mirrored: [[Double]]; let worn: Bool; let expected: HandVerdict }
+        struct Fixture: Decodable { let cases: [Case] }
+        let cases = try load(Fixture.self, "hands.json").cases
+        XCTAssertEqual(Set(cases.map(\.expected)), Set(HandVerdict.allCases))
+        for item in cases {
+            XCTAssertEqual(HandVerdict(declared: item.declared, mirrored: item.mirrored, wornOnRacketHand: item.worn), item.expected, item.name)
+        }
+    }
+
     func testScan() throws {
         struct Stroke: Decodable { let t: Double; let kind: StrokeKind; let confidence: Double }
         struct Fixture: Decodable { let first, last: Double; let times: [Double]; let probabilities: [[Double]?]; let expected: [Stroke] }

@@ -182,7 +182,7 @@ actor SessionRepository {
     }
 
     /// `bundle`: what the strokes were worked out from. When the recording or the hands changed meanwhile, they stay stale.
-    func saveStrokes(_ file: StrokeFile, from bundle: SessionBundle) throws {
+    func saveStrokes(_ file: StrokeFile, hands: HandVerdict? = nil, from bundle: SessionBundle) throws {
         let id = bundle.info.sessionID
         try store.write(file, SessionStore.File.strokes, session: id)
         let isCurrent = try info(id) == bundle.info && read(MotionManifest.self, SessionStore.File.manifest, id) == bundle.manifest
@@ -191,6 +191,7 @@ actor SessionRepository {
         try updateWork(id) {
             $0.orphans = $0.orphans.union(old).subtracting(new)
             if isCurrent { $0.namesStale = false }
+            $0.hands = hands
             if hasMoved { $0.restartPositions() }
         }
     }
@@ -283,6 +284,8 @@ actor SessionRepository {
         try updateWork(id) {
             $0.namesStale = true
             $0.handsCorrected = true
+            $0.hands = nil
+            $0.handsConfirmed = false
         }
     }
 

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, court, detect, formats, scan, stats, sync, track, webexport, window
+from . import config, court, detect, formats, hands, scan, stats, sync, track, webexport, window
 from .shots import ShotRow
 
 
@@ -422,6 +422,45 @@ def scans(rng) -> dict:
             "expected": [{"t": t, "kind": k, "confidence": c} for t, k, c in found]}
 
 
+def hand_cases(rng) -> dict:
+    """Both versions of every peak, and what follows for the declared hands."""
+    kinds = len(config.STROKE_KINDS)
+    cases = []
+
+    def rows(tops) -> np.ndarray:
+        """One row per peak whose best stroke kind has this probability."""
+        p = np.zeros((len(tops), kinds + 1))
+        for row, top in zip(p, tops):
+            best = rng.integers(kinds)
+            row[best], row[kinds] = top, 1 - top
+            row[(best + 1) % kinds] = min(1 - top, top) * 0.4  # a second kind, never the best one
+            row[kinds] -= row[(best + 1) % kinds]
+        return np.round(p, 4)
+
+    def add(name, worn, expected, *groups) -> None:
+        """`groups`: (count, top of the declared version, top of the mirrored one)."""
+        ours, theirs = ([top[k] for top in groups for _ in range(top[0])] for k in (1, 2))
+        order = rng.permutation(len(ours))
+        a, b = rows(np.array(ours)[order]), rows(np.array(theirs)[order])
+        assert hands.verdict(a, b, worn) == expected, name
+        cases.append({"name": name, "declared": a.tolist(), "mirrored": b.tolist(), "worn": worn, "expected": expected})
+
+    add("nothing happened", True, "too_few", (12, 0.2, 0.1))
+    add("the declared hand wins", True, "fine", (25, 0.97, 0.8), (3, 0.7, 0.9), (40, 0.1, 0.2))
+    add("the other hand wins", True, "racket_hand_swapped", (25, 0.8, 0.97), (3, 0.9, 0.7), (40, 0.1, 0.2))
+    add("11 of 20 is not enough", True, "fine", (11, 0.7, 0.95), (9, 0.95, 0.7))
+    add("12 of 20 is", True, "racket_hand_swapped", (12, 0.7, 0.95), (8, 0.95, 0.7))
+    add("a tie is no vote", True, "fine", (10, 0.7, 0.95), (10, 0.95, 0.95))
+    add("19 strokes are too few", True, "too_few", (19, 0.7, 0.95), (30, 0.3, 0.55))
+    add("hardly a clear peak", True, "not_on_racket_hand", (4, 0.95, 0.5), (6, 0.5, 0.9), (30, 0.6, 0.7), (60, 0.1, 0.2))
+    add("the same with 99 peaks", True, "racket_hand_swapped", (3, 0.95, 0.5), (6, 0.5, 0.9), (30, 0.6, 0.7), (60, 0.1, 0.2))
+    add("between the two", True, "fine", (16, 0.95, 0.5), (20, 0.7, 0.5), (64, 0.1, 0.2))
+    add("clear strokes on the other wrist", False, "on_racket_hand", (2, 0.95, 0.5), (20, 0.5, 0.9), (78, 0.3, 0.2))
+    add("the other wrist as declared", False, "fine", (21, 0.5, 0.95), (79, 0.3, 0.2))
+    add("the other wrist, 99 peaks", False, "too_few", (60, 0.5, 0.95), (39, 0.3, 0.2))
+    return {"cases": cases}
+
+
 WEB_FILES = ("session", "sync", "strokes", "labels", "outcomes", "positions", "blocks")
 
 
@@ -521,7 +560,7 @@ def web_export(rng) -> dict:
 
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
             "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans,
-            "web-export": web_export}
+            "web-export": web_export, "hands": hand_cases}
 
 
 def write_all(directory: Path) -> list[Path]:

@@ -27,7 +27,7 @@ WINDOW_SAMPLES = 90
 WINDOW_BEFORE = 1.0
 WINDOW_CHANNELS = 6
 MIN_CONFIDENCE = 0.6
-MIN_CONFIDENCE_VOLLEY = 0.85  # slices look like volleys; at 0.6 volleys are counted almost twice
+MIN_CONFIDENCE_VOLLEY = 0.85  # slices look like volleys; at 0.6 volleys are counted 1.5 times
 STROKE_KINDS = ("forehand", "backhand", "forehand_volley", "backhand_volley", "overhead")
 MODEL_CLASSES = STROKE_KINDS + ("none",)
 
@@ -35,6 +35,14 @@ MODEL_CLASSES = STROKE_KINDS + ("none",)
 SCAN_STEP = 0.1
 SCAN_SMOOTH = 5
 SCAN_THRESHOLD = 0.5
+
+# Are the declared hands right? Asked after the session, never changed by itself
+HAND_MIN_STROKES = 20
+HAND_SWAPPED_SHARE = 0.55  # of the strokes, where the mirrored version is the surer one
+HAND_MIN_PEAKS = 100
+HAND_SURE = 0.9
+HAND_OTHER_ARM_UPTO = 0.10  # of the peaks are sure: hardly ever that few on the racket arm
+HAND_RACKET_ARM_FROM = 0.22  # and hardly ever that many on the other one
 
 # Claps
 CLAP_WATCH_G = 2.5

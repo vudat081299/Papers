@@ -157,4 +157,9 @@ final class ReviewModel {
     func setHands(racket: Hand, watch: Hand) async -> Bool {
         await rework { repository, id in try await repository.setHands(racket: racket, watch: watch, session: id) }
     }
+
+    /// "Đã đúng": the hands of this session are not asked about again.
+    func confirmHands() async {
+        await edit { repository, id in try await repository.updateWork(id) { $0.handsConfirmed = true } }
+    }
 }

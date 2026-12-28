@@ -57,7 +57,11 @@ struct HandsView: View {
         }
         Task {
             let info = model.bundle?.info
-            if info?.racketHand != racket || info?.watchWrist != watch { _ = await model.setHands(racket: racket, watch: watch) }
+            if info?.racketHand != racket || info?.watchWrist != watch {
+                _ = await model.setHands(racket: racket, watch: watch)
+            } else {
+                await model.confirmHands()
+            }
             dismiss()
         }
     }

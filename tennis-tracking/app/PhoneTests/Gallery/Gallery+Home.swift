@@ -69,6 +69,7 @@ extension Gallery {
     private static let settings: [GalleryPage] = [
         GalleryPage("home-settings") { _ in SettingsView() },
         GalleryPage("home-hands") { data in HandsView(model: await data.review(data.filmed)) },
+        GalleryPage("home-hands-asked") { data in HandsSheet(model: await data.review(data.filmed)) },
         GalleryPage("home-drill") { data in DrillEditor(model: await data.review(data.filmed)) },
     ]
 
@@ -101,6 +102,42 @@ extension Gallery {
 }
 
 /// One row for each thing a session can wait for.
+/// Every question about the declared hands.
+private struct HandsSheet: View {
+    let model: ReviewModel
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Space.l) {
+                ForEach(checks, id: \.text) { HandQuestion(check: $0, onOpen: {}, onConfirm: {}) }
+            }
+            .padding(Space.l)
+        }
+        .screenBackground()
+    }
+
+    private var checks: [HandCheck] {
+        guard let info = model.bundle?.info else { return [] }
+        var other = info
+        other.watchWrist = info.racketHand.other
+        let corrected = model.items.map { item in
+            var item = item
+            (item.modelKind, item.kind, item.isCorrected) = (.forehand, .backhand, true)
+            return item
+        }
+        return [
+            HandCheck(info: info, work: work(.racketHandSwapped), items: []), HandCheck(info: other, work: work(.onRacketHand), items: []),
+            HandCheck(info: info, work: work(.notOnRacketHand), items: []), HandCheck(info: info, work: work(.fine), items: corrected),
+        ].compactMap { $0 }
+    }
+
+    private func work(_ hands: HandVerdict) -> SessionWork {
+        var work = SessionWork()
+        work.hands = hands
+        return work
+    }
+}
+
 private struct StatesSheet: View {
     let card: SessionCard
     private let states: [AnalysisState] = [

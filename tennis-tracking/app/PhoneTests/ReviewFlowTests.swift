@@ -27,6 +27,13 @@ final class ReviewFlowTests: XCTestCase {
         return model
     }
 
+    func testHandsAreRight() async throws {
+        let model = try await open()
+        await model.confirmHands()
+        XCTAssertEqual(model.bundle?.work.handsConfirmed, true)
+        XCTAssertEqual(model.bundle?.work.namesStale, false, "nothing is worked out again")
+    }
+
     func testClipsAreInMovieSeconds() async throws {
         let model = try await open()
         let item = try XCTUnwrap(model.item("0"))
