@@ -58,7 +58,7 @@
       line(i, 0, base + reach * good - (t.miss ? w * 1.3 : 0), o.live && i === o.ticks.length - 1 ? 'white' : 'night-jade');      // khe hở để đầu hỏng đọc được cả khi không thấy màu
       if (t.miss) line(i, good, base + reach * all, 'night-coral');
     });
-    (o.marks || []).forEach(function (i, k, a) { var p = polar(base - w * 1.7, angle(i)).split(' '); D.ball(svg, +p[0], +p[1], SIDE * (o.newMark && k === a.length - 1 ? 0.038 : 0.021)); });
+    (o.marks || []).forEach(function (i, k, a) { var p = polar(base + w * 0.3, angle(i)).split(' '); D.ball(svg, +p[0], +p[1], SIDE * (o.newMark && k === a.length - 1 ? 0.038 : 0.021)); });
     return svg;
   };
   /** Vòng chia đoạn: colors là màu từng đoạn. */

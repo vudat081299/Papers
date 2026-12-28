@@ -99,7 +99,7 @@ Hai dòng cuối kiểm đường ống, không phải điểm của model: ngư
 - Stop trên iPhone có tới Watch khi màn hình Watch tắt không; file có về đủ khi app iPhone đang đóng không.
 - Chỗ đứng có lệch đều không: trên video dựng, khung người của Apple kéo xuống dưới bàn chân, nên chỗ đứng lệch khoảng 0.2 m về phía máy quay. App không bù, vì chưa biết người thật có vậy không.
 - Độ đúng khi tìm người trên sân thật; độ đúng khi tìm cú, gọi tên cú bằng Apple Watch.
-- Người chơi có chịu ghi kết quả từng cú không. Không ghi thì không có câu trả lời nào về cú hỏng.
+- Người chơi có chịu chấm kết quả từng cú không. Không chấm thì không có câu trả lời nào về cú hỏng.
 - Mới kiểm kiểu, chưa chạy: Start khi camera đang bị chiếm, Stop khi đang khởi động, Stop khi app vừa bị đóng, nối lại buổi tập sau khi app Watch tắt.
 
 ## Giới hạn đã biết

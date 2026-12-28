@@ -19,12 +19,12 @@ Thử trên iPhone và Watch thật, theo thứ tự:
    - Đúng 11 tới 17: đánh thêm 20 thuận, 20 trái, rồi tính gộp cả 60 cú. 20 cú quá ít để kết luận.
    - Đúng tới 10, hoặc thuận và trái đổi chỗ cho nhau: dừng. Xem lại tay cầm vợt, tay đeo Watch trong Cài đặt trước, rồi mới nghi model.
 4. Một buổi 20 phút có quay, vỗ tay đầu, giữa, cuối. Đứng yên vài giây đúng giữa vạch cuối sân rồi xem chỗ đứng trên bản đồ: lệch bao nhiêu, về phía nào.
-5. Kiểm việc ghi kết quả từ video: một người đứng cạnh sân ghi kết quả thật của 100 cú thuận tay. Hôm sau bạn ghi 100 cú ấy từ video. Đi tiếp khi “Không rõ” dưới 10%, khớp với người đứng sân từ 90%, và mất dưới 10 phút. Bóng ở vạch xa chỉ cỡ hai điểm ảnh, nên đây là chỗ dễ hỏng nhất. Phép thử này làm được bằng app Camera, chưa cần cài app.
+5. Kiểm việc chấm kết quả từ video: một người đứng cạnh sân ghi kết quả thật của 100 cú thuận tay. Hôm sau bạn chấm 100 cú ấy từ video. Đi tiếp khi “Không rõ” dưới 10%, khớp với người đứng sân từ 90%, và mất dưới 10 phút. Bóng ở vạch xa chỉ cỡ hai điểm ảnh, nên đây là chỗ dễ hỏng nhất. Phép thử này làm được bằng app Camera, chưa cần cài app.
 6. Những chỗ máy giả lập không thử được: có cuộc gọi đến khi đang quay; Watch ghi 90 phút, tắt màn hình; đóng hẳn app iPhone khi Watch đang gửi; phân tích một buổi 90 phút mất bao lâu, máy nóng tới đâu.
    - Bấm giờ từ lúc Stop tới lúc Watch báo “đã nhận đủ”, rồi tới lúc iPhone phân tích xong.
    - “Xuất cho máy tính” nhiều buổi, gửi sang máy tính, thả vào Tennis Dashboard.
 7. Đạt thì thử thêm khoảng 8 người, ít nhất 2 người thuận trái. Sửa nhãn cú gọi sai, nhất là vô-lê và cú cắt, rồi dạy thêm theo `analysis/README.md`.
-8. Ghi kết quả từng cú thuận tay. Câu “tôi hỏng khi nào” cần 240 cú dùng được trong ít nhất bốn buổi, và thường phải tới 480 cú mới thấy khác biệt. Trừ cú không rõ kết quả, không rõ chỗ đứng, để đủ 240 cú phải ghi chừng 600 cú ở nửa sân gần máy; cú ở nửa sân xa không tính. Buổi nào ghi chưa tới 80% số cú thì không được tính.
+8. Chấm kết quả từng cú thuận tay. Câu “tôi hỏng khi nào” cần 240 cú dùng được trong ít nhất bốn buổi, và thường phải tới 480 cú mới thấy khác biệt. Trừ cú không rõ kết quả, không rõ chỗ đứng, để đủ 240 cú phải chấm chừng 600 cú ở nửa sân gần máy; cú ở nửa sân xa không tính. Buổi nào chấm chưa tới 80% số cú thì không được tính.
 
 Con số trên trang web khác với luật của app, chờ chủ trang cho sửa (`pages/data/tennis-tracking.json`):
 
