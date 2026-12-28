@@ -19,6 +19,11 @@ public struct MinuteSeries: Equatable, Sendable {
     /// The ticks that hold a Mark, sorted, each once.
     public let marks: [Int]
 
+    /// Before the first minute of a session.
+    public static let empty = MinuteSeries()
+
+    private init() { (ticks, minutesPerTick, marks) = ([], 1, []) }
+
     /// Minutes count from the start of the session. What lies outside of it counts for its first or last tick.
     public init(minutes length: Double, strokes: [(minute: Double, isMiss: Bool)], marks: [Double] = []) {
         let whole = max(1, Int(max(length, 0).rounded(.up)))

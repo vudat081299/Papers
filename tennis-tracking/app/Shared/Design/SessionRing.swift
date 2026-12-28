@@ -15,9 +15,15 @@ struct SessionRing: View {
     /// Longest tick, as a share of the width.
     var reach: CGFloat = 0.15
     var showsRest = true
+    /// Behind something that matters more: how much of the ring is left to see.
+    var strength = 1.0
+    /// The last ball stands out, right after it was set.
+    var showsNewMark = false
 
     var body: some View {
-        Canvas { context, size in
+        Canvas { canvas, size in
+            var context = canvas
+            context.opacity = strength
             let ring = RingShape(size: size, reach: reach)
             let most = Double(max(1, series.busiest))
             for index in 0..<MinuteSeries.capacity {
@@ -39,6 +45,7 @@ struct SessionRing: View {
                 }
             }
             for mark in series.marks { context.drawBall(at: ring.inside(mark), radius: max(2.5, size.width * 0.021)) }
+            if showsNewMark, let mark = series.marks.last { canvas.drawBall(at: ring.inside(mark), radius: size.width * 0.038) }
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)

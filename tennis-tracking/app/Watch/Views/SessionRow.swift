@@ -40,7 +40,12 @@ struct SessionRow: View {
     private var state: some View {
         switch item.state {
         case .sending:
-            TransferBar(sent: item.sentFiles, total: item.totalFiles)
+            HStack(spacing: Space.s) {
+                ShareBar(share: item.sentShare)
+                Text(verbatim: "\(item.sentFiles)/\(item.totalFiles)").monospacedDigit().foregroundStyle(Palette.faint)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Đã gửi \(item.sentFiles) trên \(item.totalFiles) phần")
             if isStuck { Text("Chưa gửi được. Để iPhone ở gần.").foregroundStyle(Palette.warning) }
         case .waitingForAck:
             Label("Chờ iPhone xác nhận", systemImage: "clock").foregroundStyle(isStuck ? Palette.warning : Palette.faint)
@@ -54,27 +59,5 @@ struct SessionRow: View {
 
 extension TransferQueue.Item {
     var title: String { session.startedDate.map(Format.dayAndTime) ?? session.startedAt }
-}
-
-private struct TransferBar: View {
-    let sent: Int
-    let total: Int
-
-    var body: some View {
-        HStack(spacing: Space.s) {
-            Capsule().fill(Palette.outline)
-                .overlay(alignment: .leading) {
-                    GeometryReader { proxy in
-                        Capsule().fill(Palette.accent).frame(width: proxy.size.width * share)
-                    }
-                }
-                .frame(height: 6)
-            Text(verbatim: "\(sent)/\(total)").monospacedDigit().foregroundStyle(Palette.faint)
-        }
-        .animation(.smooth, value: sent)
-        .accessibilityElement()
-        .accessibilityLabel("Đã gửi \(sent) trên \(total) phần")
-    }
-
-    private var share: CGFloat { total > 0 ? CGFloat(sent) / CGFloat(total) : 0 }
+    var sentShare: Double { totalFiles > 0 ? Double(sentFiles) / Double(totalFiles) : 0 }
 }

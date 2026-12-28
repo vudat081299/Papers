@@ -121,6 +121,16 @@ Gửi file:
 - Chunk đã đóng mà hỏng khi cứu phiên: đổi tên `.corrupt`, ghi chỗ trống vào `gaps`; phần còn lại vẫn dùng được.
 - Watch bắt đầu được khi không có iPhone; phiên ghép sau theo `session_id`. Đang có iPhone quay thì Start trên Watch ghi vào phiên của iPhone.
 
+Watch hiện gì lúc đang ghi:
+
+- Vỗ tay ba cái: ngay sau Start của một phiên mới có iPhone quay. Hết khi đủ ba, khi bấm “Bỏ qua”, sau 60 giây, khi lượt thử bắt đầu, khi có báo động; pin yếu và lượt chưa bắt đầu thì chờ được. Watch ghi một mình hoặc ghi tiếp phiên cũ thì không hiện.
+- Vòng buổi chơi: mỗi vạch một phút của phiên, dài theo số nhịp vung; bóng ở phút có Mark. Quá 60 phút thì mỗi vạch hai phút.
+- Watch ở tay không cầm vợt: không có số nhịp vung, các vạch như nhau, vẫn có giờ và dấu Mark.
+- Ghi tiếp sau khi app bị tắt: Watch đọc lại các chunk đã có để đếm phần trước; chưa đọc xong hoặc không đọc được thì không hiện số nhịp vung.
+- Lượt thử: số nhịp vung từ lúc lượt bắt đầu. Watch không biết lúc ấy (iPhone im quá 10 giây, hoặc app vừa mở lại) thì không hiện số. Lượt chỉ kết thúc khi bấm “Xong lượt”.
+- Mark: chạm bất kỳ chỗ nào trên trang đầu ngoài các nút, trừ lúc đang chờ vỗ tay. Từ watchOS 11, chụm hai ngón là Mark; đang có lượt thử thì là nút của lượt.
+- Buổi vừa xong: vòng đầy đủ và tiến độ gửi, giữ trong bộ nhớ tới lần Start sau.
+
 ## 4. Thuật toán
 
 Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_tracking/config.py`, cùng tên, cùng giá trị.
@@ -132,9 +142,11 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 | Cửa sổ cho model | 90 mẫu, 60 mẫu/giây, từ −1.0 s tới trước +0.5 s quanh đỉnh; nội suy tuyến tính theo giờ; 6 kênh: lực riêng `−(gravity + acc)` x y z (g), `gyro x y z` (rad/s). `racket_hand` là `left`: lật gương về tay phải, đổi dấu lực riêng x và gyro y, z. Thiếu dữ liệu hoặc có khoảng trống > 0.05 s trong cửa sổ: `unknown` | 1.5 s |
 | Loại cú | 1D CNN: ba lớp `Conv1d(k=7, pad=3) → BatchNorm → ReLU → MaxPool(2)`, 6→32→64→64 kênh; trung bình theo thời gian; `Linear(64, 6)`. Đầu vào chia cho độ lớn trung bình bình phương của tập dạy, một số cho ba kênh lực, một số cho ba kênh gyro; phép chia nằm trong model. Khi dạy, mỗi đoạn được xoay theo một hướng ngẫu nhiên trong không gian, để model không phụ thuộc cách đeo. Thứ tự lớp: 5 loại cú rồi `none` | xác suất cao nhất < 0.6, hoặc là vô lê mà < 0.85: `unknown` |
 | Watch đeo tay không cầm vợt | tay ấy không có đỉnh xoay rõ lúc đánh, nên không tìm đỉnh. Model riêng (`StrokeClassifierOtherWrist`, cùng kiến trúc) được hỏi mỗi 0.1 s một cửa sổ; xác suất từng lớp lấy trung bình trượt 5 điểm (ngoài hai đầu và chỗ không có cửa sổ coi là `none`); cực đại của `1 − p(none)` theo luật Tìm cú. Loại là lớp cú cao nhất, độ chắc là phần của nó trong tổng năm lớp cú; dưới 0.6 hoặc là vô lê: `unknown` | bước 0.1 s; ngưỡng 0.5; 0.8 s |
+| Đếm nhịp vung trên Watch | luật Tìm cú, chạy trên từng mẫu trong lúc ghi; mỗi lúc cho đúng kết quả của Tìm cú trên phần đã có. Là nhịp vung, chưa phải cú: vung không trúng bóng cũng đếm. Watch đeo tay không cầm vợt thì không đếm | như Tìm cú |
 | Khai nhầm tay | chấm mỗi đỉnh của Tìm cú hai lần bằng model tay cầm vợt, dù khai đeo tay nào: cửa sổ theo tay đã khai và cửa sổ ấy lật gương. Độ chắc của một bản là xác suất cao nhất trong năm lớp cú. Kết luận: xem “Khai nhầm tay” bên dưới. App chỉ hỏi, không tự đổi tay | ≥ 20 cú, bản lật chắc hơn ở > 55%; ≥ 100 đỉnh, chắc từ 0.9 ở ≤ 10% hoặc ≥ 22% số đỉnh |
 | Khi chưa có model | mọi đỉnh thành `unknown`, người dùng tự gán | |
 | Tìm vỗ tay | Watch: đỉnh của `‖acc‖`; video: lọc bỏ tiếng trầm (gió), rồi lấy đỉnh của năng lượng tiếng theo khung 5 ms. Ba đỉnh có khoảng cách khớp nhịp ngắn–dài (0.35–0.75 s rồi 0.85–1.6 s) thành một cụm | acc ≥ 2.5 g; tiếng ≥ 8 × trung vị; lọc thông cao 1 kHz |
+| Nghe vỗ tay lúc đang vỗ (Watch) | cùng luật Tìm vỗ tay. Sai nhịp thì tính lại từ cái vỗ mới nhất; quá 0.75 s sau cái đầu hoặc 1.6 s sau cái thứ hai thì về không. Đủ ba khi đã qua 0.25 s sau cái thứ ba. Chỉ là Watch cảm thấy, không nói hai đồng hồ đã khớp | như Tìm vỗ tay |
 | Khớp giờ | `t_video = a·t_watch + b`. Vỗ tay phải hợp với chuỗi cú, xem “Chọn giờ” bên dưới. Từ các cụm vỗ tay: trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
 | Khớp bằng chuỗi cú | thử độ lệch mỗi 0.05 s, đếm cặp gần nhau < 0.15 s, lấy đỉnh cao nhất; rồi lấy trung vị độ lệch của các cặp. Mỗi bên cần ≥ 20 cú, và phải có ≥ 20 cặp trùng. **Rõ** khi `nhất − nhì ≥ 1.5·√nhì`; `nhì` là số cặp nhiều nhất ở độ lệch cách chỗ nhất trên 0.5 s | mô phỏng 150 buổi toàn nhiễu: `(nhất − nhì)/√nhì` cao nhất 1.03 |
 | Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện đòi ≥ 8 điểm, ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét), và `rms_m` ≤ 0.7 |
@@ -260,6 +272,12 @@ public enum HandVerdict { case fine, racketHandSwapped, notOnRacketHand, onRacke
 public enum Classification { static func kind(probabilities: [Double]) -> (kind: StrokeKind, confidence: Double) }
 public enum ClapFinder { static func watch(samples: [MotionSample]) -> [[Double]]
   static func audio(samples: [Float], sampleRate: Double, startTime: Double) -> [[Double]] }
+public struct SwingCounter { mutating func add(_: [MotionSample]);  var times: [Double] }   // Watch, lúc đang ghi
+public struct ClapListener { mutating func add(_: [MotionSample]);  var rhythm: Rhythm }   // claps 0…3, isComplete
+public struct BlockStart { mutating func follow(_: BlockCue?, at: Double);  func count(of swings: [Double]) -> Int? }
+public struct MinuteSeries { init(minutes: Double, strokes: [(minute: Double, isMiss: Bool)], marks: [Double]);  let ticks: [Tick] }   // vòng buổi chơi
+public struct PlaySummary { init(progress: RecordingProgress, marks: [Double], measuresSwing: Bool);  let swings: Int?;  let series: MinuteSeries }
+public enum PlayFace { case marked, claps, block, alarm, playing }   // trang đầu của Watch lúc đang chơi
 public enum ClockSync { static func fit(watch: [[Double]], video: [[Double]]) -> SyncRecord
   static func alignStrokes(watch: [Double], video: [Double], maxShift: Double) -> StrokeMatch?   // offset, matches, runnerUp, isClear
   static func resolve(watchClaps: [[Double]], videoClaps: [[Double]], watchStrokes: [Double], videoHits: [Double],

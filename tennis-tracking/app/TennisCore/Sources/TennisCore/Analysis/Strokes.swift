@@ -40,18 +40,19 @@ enum Peaks {
     static func find(t: [Double], values: [Double], minHeight: Double, minSeparation: Double) -> [Int] {
         precondition(t.count == values.count, "t and values must have the same length")
         let candidates = localMaxima(values).filter { values[$0] >= minHeight }
-        var keep = [Bool](repeating: true, count: candidates.count)
-        let byHeight = candidates.indices.sorted {
-            (values[candidates[$0]], $0) > (values[candidates[$1]], $1)
-        }
-        for position in byHeight where keep[position] {
-            let time = t[candidates[position]]
+        return apart(t: candidates.map { t[$0] }, values: candidates.map { values[$0] }, minSeparation: minSeparation).map { candidates[$0] }
+    }
+
+    /// Which peaks stay when two of them are too close: the higher one, and of two equal ones the later.
+    static func apart(t: [Double], values: [Double], minSeparation: Double) -> [Int] {
+        var keep = [Bool](repeating: true, count: t.count)
+        for position in t.indices.sorted(by: { (values[$0], $0) > (values[$1], $1) }) where keep[position] {
             var other = position - 1
-            while other >= 0, time - t[candidates[other]] < minSeparation { keep[other] = false; other -= 1 }
+            while other >= 0, t[position] - t[other] < minSeparation { keep[other] = false; other -= 1 }
             other = position + 1
-            while other < candidates.count, t[candidates[other]] - time < minSeparation { keep[other] = false; other += 1 }
+            while other < t.count, t[other] - t[position] < minSeparation { keep[other] = false; other += 1 }
         }
-        return candidates.indices.filter { keep[$0] }.map { candidates[$0] }
+        return t.indices.filter { keep[$0] }
     }
 
     /// Strict local maxima; a flat top counts once, at its middle sample. The two ends never count.

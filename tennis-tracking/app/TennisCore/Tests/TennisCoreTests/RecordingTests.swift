@@ -237,11 +237,60 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(manifest.chunks.map(\.index), [0, 1, 2])
         XCTAssertEqual(manifest.sampleCount, 7100)
         XCTAssertEqual(manifest.firstT, 50)
+        XCTAssertEqual(pipeline.earlierMarks, [60])
         XCTAssertEqual(manifest.marks, [60, 140.5])
         XCTAssertEqual(manifest.gaps.map(\.afterSeq), [6999])
         XCTAssertEqual(try XCTUnwrap(manifest.gaps.first).seconds, 140 - 119.99, accuracy: 1e-9)
         XCTAssertEqual(try store.motion(session: info.sessionID).map(\.seq), Array(0..<7100))
         XCTAssertEqual(try MotionChunkWriter.recover(directory: folder, sessionID: info.sessionID, sampleRate: 100), manifest)
+    }
+
+    func testSwingsFromBeforeACrashAreCountedOnceTheFilesAreRead() async throws {
+        let info = try session()
+        let folder = store.directory(info.sessionID)
+        func swing(at t: Double) -> [MotionSample] {
+            [0, 9, 0].enumerated().map { i, speed in
+                MotionSample(t: t + Double(i) / 100, seq: UInt32(t * 100) + UInt32(i), acc: .zero, gyro: Vec3(x: speed, y: 0, z: 0), gravity: .zero, quat: .zero)
+            }
+        }
+        let first = try MotionChunkWriter(directory: folder, sessionID: info.sessionID, sampleRate: 100)
+        try first.append(swing(at: 1) + swing(at: 5) + swing(at: 70))
+
+        let writer = try MotionChunkWriter(resuming: folder, sessionID: info.sessionID, sampleRate: 100)
+        let pipeline = RecordingPipeline(writer: writer, interval: 0.02, onProgress: { _ in }, onFailure: { XCTFail("\($0)") })
+        pipeline.start()
+        for sample in swing(at: 100) { pipeline.buffer.append(t: sample.t, acc: .zero, gyro: sample.gyro, gravity: .zero, quaternion: (0, 0, 0, 1)) }
+        var progress = await pipeline.progress()
+        for _ in 0..<100 where !progress.knowsAllSwings {
+            try await Task.sleep(nanoseconds: 20_000_000)
+            progress = await pipeline.progress()
+        }
+        _ = try await pipeline.finish()
+        progress = await pipeline.progress()
+        XCTAssertTrue(progress.knowsAllSwings)
+        XCTAssertEqual(progress.swings, [1.01, 5.01, 70.01, 100.01])
+        XCTAssertEqual(progress.firstT, 1)
+        XCTAssertEqual(progress.lastT, 100.02)
+    }
+
+    func testClapsAreHeardWhileTheyAreMade() async throws {
+        let info = try session()
+        let writer = try MotionChunkWriter(directory: store.directory(info.sessionID), sessionID: info.sessionID, sampleRate: 100)
+        // Longer than the test: only the listening itself may look at the samples.
+        let pipeline = RecordingPipeline(writer: writer, interval: 60, onProgress: { _ in }, onFailure: { XCTFail("\($0)") })
+        let heard = Box<ClapListener.Rhythm>()
+        pipeline.start()
+        pipeline.listenForClaps { heard.add($0) }
+        try await Task.sleep(nanoseconds: 50_000_000)
+        for i in 0..<250 {
+            let isClap = [20, 75, 195].contains(i)
+            pipeline.buffer.append(t: Double(i) / 100, acc: Vec3(x: isClap ? 4 : 0, y: 0, z: 0), gyro: .zero, gravity: .zero, quaternion: (0, 0, 0, 1))
+        }
+        for _ in 0..<100 where heard.values.last?.isComplete != true { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(heard.values.last?.claps, 3)
+        pipeline.stopListening()
+        let manifest = try await pipeline.finish()
+        XCTAssertEqual(manifest.sampleCount, 250)
     }
 
     func testAStoppedSessionCanGoOnAndLeavesTheQueueMeanwhile() async throws {

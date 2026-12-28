@@ -1,68 +1,50 @@
 import SwiftUI
 import TennisCore
 
+/// An empty dial with Start on it. What should be put right before play is said below Start.
 struct ReadyView: View {
     @Environment(WatchModel.self) private var model
 
     var body: some View {
-        VStack(spacing: Space.xs) {
-            Button {
-                Task { await model.start() }
-            } label: {
-                if model.phase == .starting { ProgressView() } else { Text("Start") }
+        Dial(mood: .ready, ring: .empty) {
+            start.layoutPriority(-1)
+            if let caution = model.readyCautions.first {
+                NavigationLink {
+                    DetailsView()
+                } label: {
+                    Text("\(Image(systemName: caution.severity.symbol)) \(caution.title)")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(caution.severity.ink)
+                        .lineLimit(2)
+                        .contentShape(Rectangle().inset(by: -Space.m))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Xem chi tiết")
             }
-            .buttonStyle(BigButtonStyle())
-            .disabled(model.phase != .ready)
-            .accessibilityLabel(model.phase == .starting ? "Đang bắt đầu" : "Start")
-            NavigationLink {
-                DetailsView()
-            } label: {
-                ReadyLine(caution: model.readyCautions.first, device: model.device, isPhoneReachable: model.isPhoneReachable)
-                    .frame(maxWidth: .infinity, minHeight: Touch.small)
-                    .contentShape(Rectangle())
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                NavigationLink {
+                    DetailsView()
+                } label: {
+                    PhoneSign(isThere: model.isPhoneReachable)
+                }
+                .accessibilityLabel("Chi tiết. iPhone \(model.isPhoneReachable ? "đã nối" : "chưa nối")")
             }
-            .buttonStyle(.plain)
-            .accessibilityHint("Xem chi tiết")
-        }
-        .fillsScreen()
-    }
-}
-
-/// One line under Start: the first thing to put right, or that all is well.
-private struct ReadyLine: View {
-    let caution: Caution?
-    let device: DeviceStatus
-    let isPhoneReachable: Bool
-
-    var body: some View {
-        if let caution {
-            StatusPill(severity: caution.severity, text: caution.title)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        } else {
-            calm
         }
     }
 
-    private var calm: some View {
-        ViewThatFits(in: .horizontal) {
-            line(wrist + " · " + battery)
-            line(battery)
-        }
-        .font(.footnote)
-        .foregroundStyle(Palette.faint)
-        .accessibilityElement()
-        .accessibilityLabel("Đeo \(wrist), \(battery), iPhone \(isPhoneReachable ? "đã nối" : "chưa nối")")
-    }
+    private var isStarting: Bool { model.phase == .starting }
 
-    private func line(_ text: String) -> some View {
-        HStack(spacing: Space.xs) {
-            Text(text)
-            Image(systemName: isPhoneReachable ? "iphone" : "iphone.slash")
+    private var start: some View {
+        Button {
+            Task { await model.start() }
+        } label: {
+            if isStarting { ProgressView() } else { Text("Start") }
         }
-        .lineLimit(1)
+        .buttonStyle(RoundButtonStyle(diameter: model.readyCautions.isEmpty ? 118 : 80))
+        .background { Circle().stroke(Palette.accent.opacity(0.35), lineWidth: 2).padding(-6) }
+        .disabled(model.phase != .ready)
+        .accessibilityLabel(isStarting ? "Đang bắt đầu" : "Start")
     }
-
-    private var wrist: String { "Tay \(DeviceStatus.wrist.title)" }
-    private var battery: String { device.battery.map { "Pin \(Format.percent($0))" } ?? "Pin chưa rõ" }
 }

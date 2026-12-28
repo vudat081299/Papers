@@ -8,6 +8,9 @@ struct Caution: Identifiable {
     let text: String
     /// Worth colouring the screen during play.
     var isAlarm = false
+    /// What an alarm looks like and what it says below its title.
+    var symbol: String?
+    var note = "Watch vẫn ghi"
     /// `nil` when it goes away only with its cause.
     var dismiss: (() -> Void)?
 
@@ -46,21 +49,22 @@ extension WatchModel {
     private func caution(_ issue: RecordingIssue) -> Caution {
         let progress = recording?.progress ?? RecordingProgress()
         let (severity, title, text): (Severity, String, String)
+        var (symbol, note): (String?, String) = (nil, "Watch vẫn ghi")
         switch issue {
         case .noSamples:
-            (severity, title) = (.error, "Không đo được")
+            (severity, title, note) = (.error, "Không đo được", "Chưa có số đo")
             text = "Watch không nhận được chuyển động. Nếu nửa phút nữa vẫn báo, bấm Stop rồi Start lại."
         case .camera(.paused(let reason)):
-            (severity, title) = (.error, "iPhone ngừng")
+            (severity, title, symbol) = (.error, "iPhone ngừng", "iphone.slash")
             text = "iPhone tạm ngừng quay: \(reason). Watch vẫn ghi."
         case .camera(.stopped(let reason)):
-            (severity, title) = (.error, "iPhone ngừng")
+            (severity, title, symbol) = (.error, "iPhone ngừng", "iphone.slash")
             text = reason + " Watch vẫn ghi."
         case .camera(.silent):
-            (severity, title) = (.warning, "Mất iPhone")
+            (severity, title, symbol) = (.warning, "Mất iPhone", "iphone.slash")
             text = "Chưa biết iPhone còn quay không. Watch vẫn ghi."
         case .batteryLow:
-            (severity, title) = (.warning, device.battery.map { "Pin \(Format.percent($0))" } ?? "Pin yếu")
+            (severity, title, symbol) = (.warning, device.battery.map { "Pin \(Format.percent($0))" } ?? "Pin yếu", "battery.25")
             text = "Hết pin thì Watch ngừng ghi. Phần đã ghi vẫn còn."
         case .slowSamples:
             (severity, title) = (.warning, "Thiếu mẫu")
@@ -71,7 +75,7 @@ extension WatchModel {
         case .otherWrist:
             (severity, title, text) = (.warning, "Khác tay cầm vợt", HandText.otherWrist)
         }
-        return Caution(severity: severity, title: title, text: text, isAlarm: issue.isAlarm)
+        return Caution(severity: severity, title: title, text: text, isAlarm: issue.isAlarm, symbol: symbol, note: note)
     }
 }
 

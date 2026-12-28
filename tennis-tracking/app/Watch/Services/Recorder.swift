@@ -61,9 +61,9 @@ final class Recorder {
 
     // MARK: Recording
 
-    /// Returns once samples arrive. After an error, call `abandon`.
+    /// Returns once samples arrive, with the marks set before an interruption. After an error, call `abandon`.
     func begin(_ info: SessionInfo, resuming: Bool, onProgress: @escaping @Sendable (RecordingProgress) -> Void,
-               onFailure: @escaping @Sendable (RecorderProblem) -> Void) async throws {
+               onFailure: @escaping @Sendable (RecorderProblem) -> Void) async throws -> [Double] {
         let pipeline: RecordingPipeline
         do {
             pipeline = try await Self.makePipeline(info, resuming: resuming, store: store, onProgress: onProgress) { error in
@@ -93,6 +93,7 @@ final class Recorder {
         if sensor.lastError != nil { throw RecorderProblem.motionRefused }
         if pipeline.buffer.receivedCount == 0 { throw RecorderProblem.noSamples }
         if workout.hasFailed { throw RecorderProblem.workoutFailed }
+        return pipeline.earlierMarks
     }
 
     /// Not on the main actor, because it reads and creates files.
@@ -120,14 +121,21 @@ final class Recorder {
         return RecordingPipeline(writer: writer, timeShift: shift, onProgress: onProgress, onFailure: onFailure)
     }
 
-    func mark() { pipeline?.mark(at: sensor.now) }
+    /// This moment in session time, `nil` when nothing is recorded.
+    var now: Double? { pipeline?.sessionTime(sensor.now) }
+
+    /// Returns the session time of the mark.
+    func mark() -> Double? { pipeline?.mark(at: sensor.now) }
+
+    func listenForClaps(_ onChange: @escaping @Sendable (ClapListener.Rhythm) -> Void) { pipeline?.listenForClaps(onChange) }
+    func stopListening() { pipeline?.stopListening() }
 
     var sensorError: Error? { sensor.lastError }
 
     // MARK: After
 
-    /// Closes the files of the session. The workout goes on until `endWorkout`, because the app may be suspended as soon as it is over.
-    func finish(_ id: String, byPlayer: Bool) async throws {
+    /// Closes the files of the session and returns what is in them. The workout goes on until `endWorkout`, because the app may be suspended as soon as it is over.
+    func finish(_ id: String, byPlayer: Bool) async throws -> RecordingProgress {
         // First, so that an app killed while it closes the files does not go on recording afterwards.
         do {
             if var state = try store.read(RecordingState.self, RecordingState.fileName, session: id) {
@@ -139,8 +147,10 @@ final class Recorder {
             Log.fail(.writer, "note that the session is over", error)
         }
         await sensor.stop()
-        defer { pipeline = nil }
-        _ = try await pipeline?.finish()
+        guard let pipeline else { return RecordingProgress() }
+        self.pipeline = nil
+        _ = try await pipeline.finish()
+        return await pipeline.progress()
     }
 
     func endWorkout() async { await workout.stop() }

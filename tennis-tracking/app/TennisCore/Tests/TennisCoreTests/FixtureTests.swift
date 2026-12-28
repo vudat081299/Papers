@@ -58,6 +58,11 @@ final class FixtureTests: XCTestCase {
         let cases = try load(Fixture.self, "peaks.json").cases
         XCTAssertFalse(cases.isEmpty)
         for item in cases { XCTAssertEqual(StrokeDetector.peaks(t: item.t, dps: item.dps), item.expected, item.name) }
+        for item in cases {
+            var live = LivePeaks(minHeight: TennisConfig.strokeThresholdDPS, minSeparation: TennisConfig.strokeMinDistance)
+            for (t, dps) in zip(item.t, item.dps) { live.add(t: t, value: dps) }
+            XCTAssertEqual(live.times, item.expected.map { item.t[$0] }, "live, " + item.name)
+        }
     }
 
     func testWindow() throws {
@@ -116,6 +121,13 @@ final class FixtureTests: XCTestCase {
             MotionSample(t: $1.t, seq: UInt32($0), acc: $1.acc, gyro: .zero, gravity: .zero, quat: .zero)
         }
         assertClose(ClapFinder.watch(samples: samples), fixture.watch.expected, "watch")
+        var listener = ClapListener()
+        let heard = samples.first { sample in
+            listener.add([sample])
+            return listener.rhythm.isComplete
+        }
+        let end = try XCTUnwrap(fixture.watch.expected.first?.last)
+        XCTAssertEqual(try XCTUnwrap(heard).t, end + TennisConfig.clapMinDistance, accuracy: 0.011, "the first group, as soon as it is sure")
         assertClose(ClapFinder.audio(samples: fixture.audio.samples, sampleRate: fixture.audio.sample_rate,
                                      startTime: fixture.audio.start_time), fixture.audio.expected, "audio")
         XCTAssertFalse(fixture.audio.onsets.isEmpty)

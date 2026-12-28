@@ -62,6 +62,17 @@ extension Palette {
     static let scrim = Color(hex: 0x04100C)
 }
 
+/// The light behind the dial of the Watch. It fades to black at the edge, except when something is wrong.
+extension Palette {
+    static let glowReady = Color(hex: 0x0D4A38)
+    static let glowPlay = Color(hex: 0x0A2F25)
+    static let glowMark = Color(hex: 0x3D4A10)
+    static let glowStop = Color(hex: 0x3A1510)
+    static let glowOver = Color(hex: 0x0F5A44)
+    static let glowDoubt = Color(hex: 0x6B3B00)
+    static let glowAlarm = Color(hex: 0x6E1E10)
+}
+
 /// The colours of drawings and charts.
 extension Palette {
     /// The ground under a drawing, from top to bottom.

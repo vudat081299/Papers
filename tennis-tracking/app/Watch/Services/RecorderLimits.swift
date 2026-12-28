@@ -13,4 +13,6 @@ enum RecorderLimits {
     static let phoneRequestMaxAge = 120.0
     /// Longer than this without a sample is worth a warning on the wrist.
     static let stallSeconds = 5.0
+    /// The iPhone asks for the claps just as long.
+    static let clapSeconds = 60.0
 }

@@ -67,6 +67,9 @@ public final class MotionChunkWriter {
     /// First free number for a new sample.
     public var nextSeq: UInt32 { sampleCount == 0 ? 0 : lastSeq &+ 1 }
 
+    /// The chunks that no longer grow, in order.
+    var closedFiles: [URL] { chunks.map { folder.appendingPathComponent(MotionFile.fileName($0.index)) } }
+
     deinit { try? open?.handle.close() }
 
     /// Writes the samples and waits for the disk, so after it returns they survive a crash.

@@ -343,7 +343,7 @@ jobs:
             # Vài lần đầu là đủ biết vì sao; mỗi lần tìm mất gần nửa phút.
             [ ${#failed[@]} -gt 3 ] || { echo "$3 is not running"; python3 ../tools/why-crashed.py "$1" TennisTracking crashes; }
           }
-          scenes="first ready warning details recording status lost nosamples trial dimmed sending received stuck session"
+          scenes="first ready warning details clap recording marked otherwrist dimmed lost nosamples battery block pressed trial lostblock stop status over overstuck overwrist sending received stuck session"
 
           # Khởi động trong lúc chụp đồng hồ lớn.
           xcrun simctl boot "$SMALL"
@@ -356,7 +356,7 @@ jobs:
           # Lần mở đầu tiên sau khi khởi động rất chậm.
           xcrun simctl launch "$SMALL" $APP -scene ready > /dev/null; sleep 15
           for s in $scenes; do scene "$SMALL" "$SMALL_MM" $s; done
-          for s in first ready recording trial status sending; do scene "$SMALL" "$SMALL_MM" $s -large-text; done
+          for s in first ready warning clap recording marked block trial lost stop status over sending; do scene "$SMALL" "$SMALL_MM" $s -large-text; done
           ls shots
           [ ${#failed[@]} -eq 0 ] || { echo "::error::Not running after launch: ${failed[*]}"; exit 1; }
       - name: Pictures, small, in the log
