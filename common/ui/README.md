@@ -597,7 +597,7 @@ Dùng cho trang viết đủ hai thứ tiếng: nút trên thanh trên đổi ng
 - Chuyển ngôn ngữ là tải lại trang: mọi component, hình chạy lại bằng ngôn ngữ mới. Địa chỉ giữ `#neo`; chỗ đang đọc, khối gập đang mở được giữ; câu quiz đang làm dở thì không.
 - Hai bản nội dung phải cùng thứ tự khối, cùng `id` (cả `id` của `h3`): chỗ đang đọc giữ theo id. `tools/lint.cjs` kiểm.
 - Ở tiếng Việt, mọi chữ của kit ra tiếng Việt (mục Kit wording). Nhãn viết sẵn trong hình của bộ ngành chưa qua `Kit.t`.
-- Glossary: trang tự khai đủ từng ngôn ngữ, `window.GLOSSARY` là bản của `Kit.lang`. Ở ngôn ngữ khác tiếng Việt kit không dùng `common-terms.js`. Mẫu: `pages/js/political-ideas-glossary.js`.
+- Glossary: trang tự khai đủ từng ngôn ngữ, `window.GLOSSARY` là bản của `Kit.lang`. Ở ngôn ngữ khác tiếng Việt kit không dùng `common-terms.js`. Mẫu: `pages/js/philosophy-political-economy-glossary.js`.
 
 ### Table of contents — `toc.css`, `toc.js` <!-- #toc -->
 

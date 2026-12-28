@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Tính lại mọi số của trang political-ideas: ví dụ xưởng may (mục 4), các hình viz-water, viz-circuit, viz-day, viz-profit-rate, viz-timeline.
-So với chữ trong pages/data/political-ideas-{en,vi}.json và các hằng số trong pages/js/. Chạy: python3 pages/tools/verify-political-ideas.py"""
+"""Tính lại mọi số của trang philosophy-political-economy: ví dụ xưởng may (mục 4), các hình viz-water, viz-circuit, viz-day, viz-profit-rate, viz-timeline.
+So với chữ trong pages/data/philosophy-political-economy-{en,vi}.json và các hằng số trong pages/js/. Chạy: python3 pages/tools/verify-philosophy-political-economy.py"""
 import json, math, re, sys
 from pathlib import Path
 
@@ -28,10 +28,10 @@ def walk(v):
             yield from walk(x)
 
 
-DOC = {l: json.loads((PAGES / f'data/political-ideas-{l}.json').read_text()) for l in ('en', 'vi')}
+DOC = {l: json.loads((PAGES / f'data/philosophy-political-economy-{l}.json').read_text()) for l in ('en', 'vi')}
 ID = {l: {b['id']: b for b in walk(DOC[l]) if 'id' in b} for l in DOC}
 RAW = {l: json.dumps(DOC[l], ensure_ascii=False).replace('\\\\$', '$').replace('{,}', ',') for l in DOC}
-JS = {n: (PAGES / f'js/political-ideas-{n}.js').read_text() for n in ('water', 'circuit', 'day', 'profit-rate')}
+JS = {n: (PAGES / f'js/philosophy-political-economy-{n}.js').read_text() for n in ('water', 'circuit', 'day', 'profit-rate')}
 
 
 def fig(name, *want):
@@ -69,7 +69,7 @@ for h, tb, L, table in PLACES:
     near(2256 + 2.55 * (100 - tb), L, .8, f'nhiệt hoá hơi ở {h} m')
     for got, want in zip(nodes(tb, L), table):
         near(got, want, .051, f'mốc nhiệt ở {h} m')
-ok('[[100, 2256], [95, 2269], [89.6, 2283]]' in JS['water'] and 'ICE = 2.11, WATER = 4.18, STEAM = 2, MELT = 334, MAX = 3090' in JS['water'], 'hằng số trong political-ideas-water.js')
+ok('[[100, 2256], [95, 2269], [89.6, 2283]]' in JS['water'] and 'ICE = 2.11, WATER = 4.18, STEAM = 2, MELT = 334, MAX = 3090' in JS['water'], 'hằng số trong philosophy-political-economy-water.js')
 for q, t, share in [(200, 0, 47), (500, 29.6, None), (750, 89.4, None), (1500, 100, 31), (3000, 100, 98)]:
     got = temp(q, 100, 2256)
     near(got[0], t, .051, f'nhiệt độ ở {q} kJ')
@@ -116,7 +116,7 @@ near(25 * 1.1 - 25, 2.5, 1e-9, 'đắt thêm 10%')
 ok(120 + 40 == 160 and 120 + 80 == 200 and 8 * 25 == 160 + 40, 'năm bước của viz-circuit')
 fig('viz-circuit', '$75', '$2.50', '$160', '$120', '$80', '$200', '10%')
 fig('viz-day', '$60', '$20', '$40', '150%', '300%', '100%')
-ok('n = 4 / g, v = 10 * n, c = 15 * day, s = 10 * day - v' in JS['day'], 'công thức trong political-ideas-day.js')
+ok('n = 4 / g, v = 10 * n, c = 15 * day, s = 10 * day - v' in JS['day'], 'công thức trong philosophy-political-economy-day.js')
 ok(all(H - 4 / (1 + g / 4) >= 0 for H in range(4, 13) for g in range(5)), 'giờ thặng dư không âm')
 
 # ---------- 4. viz-profit-rate ----------

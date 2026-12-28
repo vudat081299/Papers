@@ -1,4 +1,4 @@
-/* political-ideas-shared.js — mảnh dùng chung của các hình trên trang political-ideas. Gắn trước các file hình.
+/* philosophy-political-economy-shared.js — mảnh dùng chung của các hình trên trang philosophy-political-economy. Gắn trước các file hình.
    window.PoliticalFigures(Kit) → {
      vi        true khi trang đang ở tiếng Việt
      money(v)  "$27.50", "−$5"; số nguyên không ghi phần lẻ

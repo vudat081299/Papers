@@ -1,5 +1,5 @@
 /* viz-water — đun 1 kg nước từ −20 °C: nhiệt độ theo nhiệt đã cấp, hai bước nhảy (tan, sôi), điểm sôi dời theo độ cao.
-   Số: nhiệt dung 2.11 / 4.18 / 2.00 kJ/(kg·K), nhiệt nóng chảy 334, nhiệt hoá hơi L kJ/kg. Tính lại ở pages/tools/verify-political-ideas.py. */
+   Số: nhiệt dung 2.11 / 4.18 / 2.00 kJ/(kg·K), nhiệt nóng chảy 334, nhiệt hoá hơi L kJ/kg. Tính lại ở pages/tools/verify-philosophy-political-economy.py. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-water');

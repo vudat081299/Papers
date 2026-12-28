@@ -1,4 +1,4 @@
-/* political-ideas-glossary.js — thuật ngữ của trang political-ideas, mỗi mục đủ hai bản en và vi. Trang chỉ nhận bản của ngôn ngữ đang chọn (Kit.lang).
+/* philosophy-political-economy-glossary.js — thuật ngữ của trang philosophy-political-economy, mỗi mục đủ hai bản en và vi. Trang chỉ nhận bản của ngôn ngữ đang chọn (Kit.lang).
    Khuôn một mục: { en: { en, short, more?, link?, aliases? }, vi: { en, vi, short, more?, link?, aliases? } } — trường như README của kit, mục Glossary.
    Bản en không có trường vi. aliases của bản nào thì viết bằng chữ của bản ấy. */
 window.GLOSSARY = (function (all) {

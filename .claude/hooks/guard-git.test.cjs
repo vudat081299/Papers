@@ -116,10 +116,10 @@ breaks(JS, s => s + '\nvar kho = ' + JSON.stringify(Array(200).fill({ name: 'Ha 
 breaks(DATA, s => s.replace('"title": "', '"goal": "Xem [bài kia](khong-co.html#x).", "title": "'), /epl-data-thinking\.json:\d+: không có file khong-co\.html/);
 
 /* ---- Trang song ngữ ---- */
-const BI = 'pages/political-ideas.html', biData = lang => `pages/data/political-ideas-${lang}.json`;
-breaks(biData('vi'), s => s.replace(/"id": "([^"]*)"/, '"id": "$1-khac"'), /political-ideas-vi\.json:\d+: khác khung với political-ideas-en\.json/);
-breaks(biData('en'), s => s.replace(/("title": ")/, '$1[[neuron]] '), /political-ideas-en\.json:\d+: thuật ngữ chưa có trong glossary của trang, bản en: "neuron"/);
-breaks(BI, s => s.replace(/data-k-langs="[^"]*"/, 'data-k-langs="en vi fr"'), /không có file nội dung data\/political-ideas-fr\.json/);
+const BI = 'pages/philosophy-political-economy.html', biData = lang => `pages/data/philosophy-political-economy-${lang}.json`;
+breaks(biData('vi'), s => s.replace(/"id": "([^"]*)"/, '"id": "$1-khac"'), /philosophy-political-economy-vi\.json:\d+: khác khung với philosophy-political-economy-en\.json/);
+breaks(biData('en'), s => s.replace(/("title": ")/, '$1[[neuron]] '), /philosophy-political-economy-en\.json:\d+: thuật ngữ chưa có trong glossary của trang, bản en: "neuron"/);
+breaks(BI, s => s.replace(/data-k-langs="[^"]*"/, 'data-k-langs="en vi fr"'), /không có file nội dung data\/philosophy-political-economy-fr\.json/);
 breaks(BI, s => s.replace(' data-k-in="vi"', ''), /chữ nội dung nằm trong HTML/);
 
 /* ---- Danh mục ---- */

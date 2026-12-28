@@ -371,7 +371,7 @@ window.HUB = {
     },
     {
       section: 'thinking',
-      href: 'pages/political-ideas.html',
+      href: 'pages/philosophy-political-economy.html',
       kind: 'Guide',
       title: 'Philosophy & Political Economy',
       short: 'Political Economy',
