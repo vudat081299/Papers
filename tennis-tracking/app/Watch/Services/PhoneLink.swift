@@ -22,16 +22,13 @@ final class PhoneLink: NSObject, @unchecked Sendable {
         case fileFinished(TransferMetadata, delivered: Bool)
     }
 
-    private let onEvent: @Sendable (Event) -> Void
+    /// Set once, before the first callback can come.
+    private var onEvent: @Sendable (Event) -> Void = { _ in }
     private var session: WCSession { .default }
 
-    init(onEvent: @escaping @Sendable (Event) -> Void) {
-        self.onEvent = onEvent
-        super.init()
-    }
-
-    func activate() {
+    func activate(onEvent: @escaping @Sendable (Event) -> Void) {
         guard WCSession.isSupported() else { return }
+        self.onEvent = onEvent
         session.delegate = self
         session.activate()
     }

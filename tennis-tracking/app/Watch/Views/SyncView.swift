@@ -15,10 +15,10 @@ struct SyncView: View {
                 Banner(text: notice, symbol: "info.circle.fill", tint: .blue) { model.dismissNotice() }
                     .listRowBackground(Color.clear)
             }
-            if model.items.isEmpty {
+            if model.outbox.items.isEmpty {
                 Text("Chưa có phiên nào trên Watch.").font(.footnote).foregroundStyle(.secondary)
             }
-            ForEach(model.items) { item in
+            ForEach(model.outbox.items) { item in
                 SyncRow(item: item, sendAgain: { Task { await model.sendAgain(item.id) } }, delete: { deleting = item })
             }
         }

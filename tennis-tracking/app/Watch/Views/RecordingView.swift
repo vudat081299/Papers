@@ -11,12 +11,12 @@ struct RecordingView: View {
         } else {
             ScrollView {
                 VStack(spacing: 6) {
-                    if let startedAt = model.startedAt {
+                    if let startedAt = model.recording?.startedAt {
                         Text(startedAt, style: .timer)
                             .font(.system(.title, design: .rounded).monospacedDigit())
                             .accessibilityLabel("Thời gian đã ghi")
                     }
-                    if let warning = model.cameraWarning { camera(warning) }
+                    if let warning = model.recording?.cameraWarning { camera(warning) }
                     if let notice = model.notice {
                         Banner(text: notice, symbol: "info.circle.fill", tint: .blue) { model.dismissNotice() }
                     }
@@ -25,7 +25,7 @@ struct RecordingView: View {
                     Button {
                         model.mark()
                     } label: {
-                        Label(model.markCount == 0 ? "Mark" : "Mark · \(model.markCount)", systemImage: "flag.fill")
+                        Label(marks == 0 ? "Mark" : "Mark · \(marks)", systemImage: "flag.fill")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
@@ -48,6 +48,8 @@ struct RecordingView: View {
         }
     }
 
+    private var marks: Int { model.recording?.markCount ?? 0 }
+
     private func camera(_ warning: PhoneState.Warning) -> some View {
         let text: String
         switch warning {
@@ -67,9 +69,9 @@ struct RecordingView: View {
 
     @ViewBuilder
     private var health: some View {
-        let progress = model.progress
+        let progress = model.recording?.progress ?? RecordingProgress()
         VStack(spacing: 2) {
-            if model.isStalled {
+            if model.recording?.isStalled == true {
                 Label("Không nhận được mẫu", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
             } else {
                 Text("\(Format.number(progress.rateHz)) mẫu/giây")
