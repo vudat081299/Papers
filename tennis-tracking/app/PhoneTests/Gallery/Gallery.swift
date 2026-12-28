@@ -39,7 +39,7 @@ struct GalleryData {
 
 @MainActor
 enum Gallery {
-    static let pages: [GalleryPage] = parts + home + capture
+    static let pages: [GalleryPage] = parts + home + capture + answers
 
     static let parts = [
         GalleryPage("design") { _ in DesignSheet() }

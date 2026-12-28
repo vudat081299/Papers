@@ -100,8 +100,7 @@ final class WalkthroughTests: XCTestCase {
             settle()
             shoot("21-answers-\(part)")
         }
-        tap(app.tabBars.buttons["Thử nghiệm"], "the trials", then: 3)
-        shoot("22-trials")
+        for _ in 0..<4 where !button("Tạo phiên thử nghiệm").isHittable { app.swipeUp() }
         if tap(button("Tạo phiên thử nghiệm"), "a new trial", then: 3) {
             shoot("23-new-trial")
             tap(app.navigationBars.buttons.firstMatch, "the way out of the trial")
