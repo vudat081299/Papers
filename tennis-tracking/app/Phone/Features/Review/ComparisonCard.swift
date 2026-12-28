@@ -18,7 +18,7 @@ struct ComparisonCard: View {
             if let comparisons { content(comparisons) } else { ProgressView().frame(maxWidth: .infinity) }
         } trailing: {
             if let comparisons, comparisons.contains(where: { !$0.earlier.isEmpty }) {
-                MoreText(reading(comparisons), title: "Cách so").tightInHeader()
+                MoreText(reading(comparisons), title: "Cách so")
             }
         }
         .task(id: Basis(rows: model.rows, drill: model.bundle?.info.drill)) {

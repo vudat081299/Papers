@@ -19,7 +19,7 @@ struct AnswerCard: View {
         Card {
             AnswerHeading(question: answer.question, headline: answer.headline, symbol: answer.symbol, tint: tint)
             ForEach(answer.rates) { rate in
-                RateBar(title: rate.title, detail: "\(rate.strokes) cú", share: rate.share, color: color(rate.measure))
+                RateBar(title: rate.title, detail: "\(rate.strokes)\u{00A0}cú", share: rate.share, color: color(rate.measure))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(rate.spoken)
             }
@@ -39,7 +39,7 @@ struct AnswerCard: View {
             MoreText([answer.detail])
             if let action, !needsStrokes {
                 Spacer(minLength: 0)
-                Button(action.short, action: action.run).buttonStyle(.text).accessibilityLabel(action.title)
+                Button(action.short, action: action.run).buttonStyle(.text).tightTouch().accessibilityLabel(action.title)
             }
         }
     }

@@ -22,7 +22,7 @@ struct SwingCard: View {
                 Text("Không phải tốc độ bóng, và không nói cú đó hay hay dở.").font(.footnote).foregroundStyle(Palette.faint)
             }
         } trailing: {
-            if !scale.rows.isEmpty { MoreText(Self.reading, title: "Cách đọc").tightInHeader() }
+            if !scale.rows.isEmpty { MoreText(Self.reading, title: "Cách đọc") }
         }
     }
 

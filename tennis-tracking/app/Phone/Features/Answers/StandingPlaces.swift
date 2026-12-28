@@ -16,9 +16,9 @@ struct StandingPlaces: View {
 
     private func row(_ title: String, _ place: EarlyLook.Place, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            HStack(alignment: .firstTextBaseline) {
+            SideBySide {
                 Text("\(title) · \(place.strokes) cú").foregroundStyle(Palette.faint)
-                Spacer(minLength: Space.s)
+            } trailing: {
                 Text(Format.depth(place.depth)).fontWeight(.semibold).monospacedDigit()
             }
             .font(.subheadline)

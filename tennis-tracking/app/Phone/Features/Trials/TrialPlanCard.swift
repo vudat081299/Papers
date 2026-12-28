@@ -17,8 +17,6 @@ struct TrialPlanCard: View {
             MoreText(["\(TennisConfig.trialMinBlocks) lượt mỗi cách là mức ít nhất để thấy được khác biệt lớn, như từ 60% lên 80%. Khác biệt nhỏ hơn cần nhiều lượt hơn.",
                       TrialDraft.pace,
                       "Trước lượt đầu mỗi buổi, hãy khởi động khoảng 10 phút. Những cú ấy không tính."], title: "Vì sao")
-                // The taller tap area must not push the title down.
-                .padding(.vertical, -Space.m)
         }
     }
 

@@ -17,7 +17,7 @@ struct TrialProgressCard: View {
                 AnswerHeading(question: "Đã chơi đủ \(trial.order.count) lượt", headline: "Còn cú chưa ghi kết quả")
             }
             if trial.change == .technique, trial.runs.isEmpty {
-                Notice(.warning, text: "Đây là kỹ thuật mới: hãy tập 3–4 tuần cho quen rồi mới chơi lượt đầu.")
+                Notice(.warning, text: "Đây là kỹ thuật mới: hãy tập 3 đến 4 tuần cho quen rồi mới chơi lượt đầu.")
             }
             GoalBar(title: "Lượt đã đủ kết quả", done: progress.ready, goal: progress.planned)
             ForEach(toRecord) { session in

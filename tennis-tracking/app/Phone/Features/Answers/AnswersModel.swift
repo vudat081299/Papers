@@ -20,11 +20,20 @@ final class AnswersModel {
     }
 
     private(set) var results: Results?
+    /// What came out of the trials that are over, by trial.
+    private(set) var outcomes: [String: TrialAnswer] = [:]
     @ObservationIgnored let app: AppModel
 
     init(app: AppModel) { self.app = app }
 
-    func load() async { results = await Self.compute(app.allRows()) }
+    func load() async {
+        results = await Self.compute(app.allRows())
+        var outcomes: [String: TrialAnswer] = [:]
+        for trial in app.trials where trial.nextIndex == nil {
+            outcomes[trial.id] = await TrialProgress.load(trial, from: app.repository).answer(for: trial)
+        }
+        self.outcomes = outcomes
+    }
 
     func walk(_ forehands: SessionStrokes) -> OutcomeWalk {
         OutcomeWalk(review: ReviewModel(app: app, sessionID: forehands.id), purpose: .forehands)

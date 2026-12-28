@@ -152,11 +152,13 @@ final class ReviewTests: XCTestCase {
         let last = bundle.outcomes.removeLast()
         let before = TrialProgress.make(trial, bundles: [bundle])
         XCTAssertNil(before.report)
+        XCTAssertNil(before.answer(for: trial), "played to the end, but a result is missing")
         XCTAssertEqual(before.ready, 25)
         XCTAssertEqual(before.unrecorded, ["s1": 1])
         bundle.outcomes.append(last)
         let done = TrialProgress.make(trial, bundles: [bundle])
         XCTAssertEqual(done.report?.verdict, .works)
+        XCTAssertEqual(done.answer(for: trial)?.isGood, true)
         XCTAssertTrue(TrialAnswer(done.report!, unverified: done.unverifiedSessions).detail.contains("1 buổi chưa kiểm được giờ"))
 
         // A stroke added by hand belongs to its block and needs a result too.

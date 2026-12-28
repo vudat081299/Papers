@@ -26,17 +26,3 @@ struct RowLabel: View {
         .contentShape(Rectangle())
     }
 }
-
-extension View {
-    /// Keeps the 44 points of a button in the title row of a card without making the row taller.
-    func tightInHeader() -> some View { modifier(TightInHeader()) }
-}
-
-private struct TightInHeader: ViewModifier {
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    func body(content: Content) -> some View {
-        // Very large text fills the 44 points by itself.
-        content.padding(.vertical, typeSize.isAccessibilitySize ? 0 : -Space.m)
-    }
-}

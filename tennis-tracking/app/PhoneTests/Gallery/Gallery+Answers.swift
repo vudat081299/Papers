@@ -25,7 +25,13 @@ extension Gallery {
     private static let trialPages: [GalleryPage] = [
         GalleryPage("trial-new") { _ in NavigationStack { TrialEditor() } },
         GalleryPage("trial-new-filled") { _ in NavigationStack { TrialEditor(PracticeSuggestion(Samples.miss(.moreMisses))!.trial) } },
-        GalleryPage("trial-list") { _ in cards { TrialListCard(trials: [Samples.trial(played: 5), Samples.trial(played: 26)]); TrialListCard(trials: []) } },
+        GalleryPage("trial-list") { _ in
+            cards {
+                TrialListCard(trials: [Samples.trial(played: 5), Samples.trial(played: 26)], outcomes: [:])
+                TrialListCard(trials: Samples.over.map(\.trial), outcomes: Dictionary(uniqueKeysWithValues: Samples.over.map { ($0.trial.id, $0.answer) }))
+                TrialListCard(trials: [], outcomes: [:])
+            }
+        },
         GalleryPage("trial-untouched") { _ in trial(played: 0, TrialProgress(ready: 0, planned: 26)) },
         GalleryPage("trial-running") { _ in trial(played: 9, TrialProgress(ready: 7, planned: 26), toRecord: [SessionStrokes(id: "s", date: Samples.day, count: 12)]) },
         GalleryPage("trial-works") { _ in trial(played: 26, Samples.finished(.works, old: 0.61, new: 0.78, p: 0.004)) },
@@ -123,6 +129,13 @@ private enum Samples {
         trial.id = "trial-\(played)"
         for index in 0..<played { trial.record(index: index, sessionID: "s") }
         return trial
+    }
+
+    /// One trial for each way it can end.
+    static let over: [(trial: Trial, answer: TrialAnswer)] = [TrialVerdict.works, .worse, .unclear].map { verdict in
+        var ended = trial(played: 26)
+        ended.id += verdict.rawValue
+        return (ended, finished(verdict, old: 0.61, new: 0.7, p: 0.04).answer(for: ended)!)
     }
 
     static func finished(_ verdict: TrialVerdict, old: Double, new: Double, p: Double) -> TrialProgress {
