@@ -42,11 +42,11 @@ final class CaptureTests: XCTestCase {
 
     func testTheFirstClockOfASessionIsKept() async throws {
         let fixture = try SessionFixture()
-        var work = await fixture.repository.work(fixture.id)
+        var work = try await fixture.repository.work(fixture.id)
         XCTAssertNil(work.clock)
         let clock = ClockAnchor(unix: 1_000_000, uptime: 500)
         try await fixture.repository.updateWork(fixture.id) { $0.clock = clock }
-        work = await fixture.repository.work(fixture.id)
+        work = try await fixture.repository.work(fixture.id)
         XCTAssertEqual(work.clock, clock)
     }
 

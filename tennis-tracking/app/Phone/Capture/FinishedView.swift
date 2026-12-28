@@ -44,7 +44,7 @@ struct FinishedView: View {
         }
         .background(Color(.systemGroupedBackground))
         .task {
-            work = await app.repository.work(sessionID)
+            work = try? await app.repository.work(sessionID)
         }
     }
 

@@ -129,16 +129,5 @@ final class MovieRecorder {
         unsaved.removeAll(keepingCapacity: true)
     }
 
-    /// For a file that was not closed: frame times past its playable end are taken out.
-    static func trimFrames(_ part: Int, in folder: URL) async {
-        let url = VideoParts.video(part, in: folder)
-        guard FileManager.default.fileExists(atPath: url.path) else { return }
-        do {
-            let seconds = try await AVURLAsset(url: url).load(.duration).seconds
-            try VideoParts.trim(part, in: folder, toSeconds: seconds)
-        } catch {
-            Log.fail(.writer, "read the end of part \(part)", error)
-            try? VideoParts.trim(part, in: folder, toSeconds: 0)
-        }
-    }
+    @Sendable static func playableSeconds(_ film: URL) async throws -> Double { try await AVURLAsset(url: film).load(.duration).seconds }
 }

@@ -51,6 +51,8 @@ struct SessionWork: Codable, Equatable, Sendable {
     var watchSessionID: String?
     /// Swing speed of strokes added by hand, so the whole recording is not read again on every visit.
     var manualPeaks: [String: Double] = [:]
+    /// CRC-32 of the manifest for which the Watch was told that everything is here.
+    var acknowledged: UInt32?
 
     /// The strokes are at other places in the video, so other frames matter now. The player's answers stay.
     mutating func restartPositions() {
@@ -162,7 +164,7 @@ actor SessionRepository {
         bundle.outcomes = try read([OutcomeRecord].self, SessionStore.File.outcomes, id) ?? []
         bundle.positions = try read([PositionRecord].self, SessionStore.File.positions, id) ?? []
         bundle.blocks = try read([BlockRecord].self, SessionStore.File.blocks, id) ?? []
-        bundle.work = work(id)
+        bundle.work = try work(id)
         bundle.events = ((bundle.strokes?.strokes ?? []) + (try manualStrokes(bundle))).sorted { $0.tWatch < $1.tWatch }
         return bundle
     }
@@ -239,6 +241,23 @@ actor SessionRepository {
     // MARK: Writing
 
     func create(_ info: SessionInfo) throws { try store.write(info, SessionStore.File.session, session: info.sessionID) }
+
+    /// Reads, changes and writes `session.json` in one turn, because the player, the camera and the Watch all edit it.
+    func updateInfo(_ id: String, _ change: @Sendable (inout SessionInfo) -> Void) throws {
+        guard let old = try info(id) else { throw CocoaError(.fileNoSuchFile) }
+        var new = old
+        change(&new)
+        if new != old { try create(new) }
+    }
+
+    /// The Watch knows which wrist it was on; the phone only knew what was once chosen. The player knows best.
+    func noteWatch(_ watch: SessionInfo, session id: String) throws {
+        let isCorrected = try work(id).handsCorrected
+        try updateInfo(id) {
+            if !isCorrected { $0.watchWrist = watch.watchWrist }
+            $0.watchModel = watch.watchModel
+        }
+    }
 
     func write<T: Encodable & Sendable>(_ value: T, _ name: String, session: String) throws {
         try store.write(value, name, session: session)
@@ -339,19 +358,28 @@ actor SessionRepository {
 
     /// Corrects which hand held the racket and which wore the Watch. Names are worked out again; labels stay.
     func setHands(racket: Hand, watch: Hand, session id: String) throws {
-        guard var info = try info(id) else { throw CocoaError(.fileNoSuchFile) }
-        info.racketHand = racket
-        info.watchWrist = watch
-        try store.write(info, SessionStore.File.session, session: id)
+        try updateInfo(id) {
+            $0.racketHand = racket
+            $0.watchWrist = watch
+        }
         try updateWork(id) {
             $0.namesStale = true
             $0.handsCorrected = true
         }
     }
 
+    /// The app was closed while it filmed. `seconds`: how long a film can be played.
+    func closeInterrupted(_ id: String, seconds: @Sendable (URL) async throws -> Double) async throws {
+        let films = await VideoParts.repair(in: folder(id), seconds: seconds)
+        try updateWork(id) {
+            $0.recordingOpen = false
+            $0.stopReason = "App bị đóng đột ngột khi đang quay. Phần đã lưu vẫn dùng được." + (films > 1 ? " " + VideoParts.note(films) : "")
+        }
+    }
+
     func answerWearer(_ replies: [WearerReply], session id: String) throws {
         var positions = try read([PositionRecord].self, SessionStore.File.positions, id) ?? []
-        var work = work(id)
+        var work = try work(id)
         WearerReply.apply(replies, to: &work, positions: &positions)
         try store.write(positions, SessionStore.File.positions, session: id)
         try saveWork(work, id)
@@ -374,6 +402,9 @@ actor SessionRepository {
     func merge(video phoneID: String, intoWatch watchID: String) throws {
         guard phoneID != watchID, var info = try info(watchID), let phone = try self.info(phoneID) else { return }
         guard !FileManager.default.fileExists(atPath: videoURL(watchID).path) else { throw CocoaError(.fileWriteFileExists) }
+        // Before any file moves, so that one that cannot be read leaves both sessions whole.
+        var merged = try work(phoneID)
+        let watch = try work(watchID)
         info.phoneModel = phone.phoneModel
         info.drill = info.drill ?? phone.drill
         try store.write(info, SessionStore.File.session, session: watchID)
@@ -386,32 +417,34 @@ actor SessionRepository {
             if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
             try FileManager.default.moveItem(at: source, to: target)
         }
-        var merged = work(phoneID)
-        let watch = work(watchID)
         merged.watchSessionID = nil
         merged.handsCorrected = watch.handsCorrected
         merged.namesStale = watch.namesStale
         merged.orphans = watch.orphans
         merged.manualPeaks = watch.manualPeaks
+        merged.acknowledged = watch.acknowledged
         try saveWork(merged, watchID)
         try delete(phoneID)
     }
 
     // MARK: Private state
 
-    func work(_ id: String) -> SessionWork {
+    /// Throws when the file is there but cannot be read: it holds answers that only the player can give again.
+    func work(_ id: String) throws -> SessionWork {
+        guard FileManager.default.fileExists(atPath: workURL(id).path) else { return SessionWork() }
         // Files written by an earlier version of the app lack the newer fields; those start at their defaults.
-        guard let data = try? Data(contentsOf: workURL(id)), let empty = try? TennisJSON.encode(SessionWork()),
-              let stored = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let defaults = try? JSONSerialization.jsonObject(with: empty) as? [String: Any],
-              let whole = try? JSONSerialization.data(withJSONObject: defaults.merging(stored) { $1 }) else { return SessionWork() }
-        return (try? TennisJSON.decode(SessionWork.self, from: whole)) ?? SessionWork()
+        guard let stored = try JSONSerialization.jsonObject(with: Data(contentsOf: workURL(id))) as? [String: Any],
+              let defaults = try JSONSerialization.jsonObject(with: TennisJSON.encode(SessionWork())) as? [String: Any] else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return try TennisJSON.decode(SessionWork.self, from: JSONSerialization.data(withJSONObject: defaults.merging(stored) { $1 }))
     }
 
     func updateWork(_ id: String, _ change: @Sendable (inout SessionWork) -> Void) throws {
-        var value = work(id)
-        change(&value)
-        try saveWork(value, id)
+        let old = try work(id)
+        var new = old
+        change(&new)
+        if new != old { try saveWork(new, id) }
     }
 
     private func saveWork(_ value: SessionWork, _ id: String) throws {

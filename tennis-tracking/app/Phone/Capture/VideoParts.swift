@@ -38,6 +38,32 @@ enum VideoParts {
         try FrameTimes.encode(all.filter { $0 - first < seconds }).write(to: frames(part, in: folder), options: .atomic)
     }
 
+    /// After a recording that was not closed: frame times end where each film can be played, and the longest one becomes the main one.
+    /// `seconds`: how long a film can be played. Returns the number of films.
+    static func repair(in folder: URL, seconds: (URL) async throws -> Double) async -> Int {
+        let parts = existing(in: folder)
+        for part in parts { await cut(part, in: folder, seconds: seconds) }
+        do { try promoteLongest(in: folder) } catch { Log.fail(.writer, "choose the main film", error) }
+        return parts.count
+    }
+
+    /// For a film that was not closed: frame times past its playable end are taken out.
+    static func cut(_ part: Int, in folder: URL, seconds: (URL) async throws -> Double) async {
+        let film = video(part, in: folder)
+        guard FileManager.default.fileExists(atPath: film.path) else { return }
+        do {
+            try trim(part, in: folder, toSeconds: try await seconds(film))
+        } catch {
+            Log.fail(.writer, "read the end of part \(part)", error)
+            try? trim(part, in: folder, toSeconds: 0)
+        }
+    }
+
+    /// Said once the recording is over; empty for a film in one piece.
+    static func note(_ count: Int) -> String {
+        count < 2 ? "" : "Vì bị ngắt giữa chừng, video nằm trong \(count) file. App chỉ phân tích file dài nhất; các file kia vẫn còn trong thư mục của buổi."
+    }
+
     /// The part with most pictures becomes the main one, because that is the one the app analyses.
     static func promoteLongest(in folder: URL) throws {
         let counts = existing(in: folder).map { (part: $0, frames: times($0, in: folder).count) }

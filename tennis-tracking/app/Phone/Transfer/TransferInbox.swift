@@ -5,6 +5,8 @@ enum TransferEvent: Equatable, Sendable {
     /// `total` is `nil` until the manifest has arrived.
     case progress(sessionID: String, received: Int, total: Int?)
     case complete(SyncAck)
+    /// The player deleted this session here; the ack lets the Watch stop sending it.
+    case discarded(SyncAck)
     case damaged(sessionID: String, index: Int)
     case storageFull
 }
@@ -29,6 +31,9 @@ actor TransferInbox {
     private let freeBytes: @Sendable () -> Int64?
     /// How often each session was asked for, so a file that is damaged on the Watch itself does not go round for ever.
     private var requests: [String: Int] = [:]
+    private var draining: Task<Void, Never>?
+    /// Something arrived after the running drain had listed the folder.
+    private var hasMore = false
 
     /// Below this a new round of files would only fail again.
     static let minFreeBytes: Int64 = 200_000_000
@@ -65,8 +70,23 @@ actor TransferInbox {
         }
     }
 
-    /// Stores everything that is waiting. Safe to call at any time, any number of times.
+    /// Stores everything that is waiting. Safe to call at any time, any number of times: only one round runs at once,
+    /// because two would each write back a ledger that lacks the other's files.
     func drain() async {
+        hasMore = true
+        if draining == nil {
+            draining = Task {
+                while hasMore {
+                    hasMore = false
+                    await storeWaiting()
+                }
+                draining = nil
+            }
+        }
+        await draining?.value
+    }
+
+    private func storeWaiting() async {
         let items = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         for item in items {
             guard let envelope = try? TennisJSON.read(Envelope.self, from: item.appendingPathComponent("envelope.json")),
@@ -90,6 +110,7 @@ actor TransferInbox {
     // MARK: Asking again
 
     private static let wantedKey = "wantedSessions"
+    private static let deletedKey = "deletedSessions"
     private static let wantedLock = NSLock()
 
     /// The Watch counts a delivered file as done, so a session that lost one has to be asked for. Survives a restart.
@@ -109,37 +130,61 @@ actor TransferInbox {
             return UserDefaults.standard.stringArray(forKey: Self.wantedKey) ?? []
         }
         return wanted.filter { id in
+            guard !isDeleted(id) else { return false }
             requests[id, default: 0] += 1
             return requests[id]! <= Self.maxRequests
         }
     }
 
-    func forget(_ sessionID: String) { ledgers[sessionID] = nil }
+    // MARK: Deleting
 
-    func missing(_ sessionID: String) async -> [Int] { await ledger(sessionID).missing }
+    /// Files still on their way must not bring the session back, and the Watch must not send them for ever.
+    func delete(_ id: String) async throws {
+        let known = Self.deletedSessions
+        UserDefaults.standard.set(Array(known.suffix(Self.maxDeleted)) + [id], forKey: Self.deletedKey)
+        // What is being stored now does not know yet that the session goes.
+        await draining?.value
+        let ack = ack(id)
+        do {
+            try await repository.delete(id)
+        } catch {
+            UserDefaults.standard.set(known, forKey: Self.deletedKey)
+            throw error
+        }
+        ledgers[id] = nil
+        if let ack { onEvent(.discarded(ack)) }
+    }
+
+    private static let maxDeleted = 500
+    private static var deletedSessions: [String] { UserDefaults.standard.stringArray(forKey: deletedKey) ?? [] }
+    private func isDeleted(_ id: String) -> Bool { Self.deletedSessions.contains(id) }
+
+    // MARK: Storing
+
+    func missing(_ sessionID: String) -> [Int] { ledger(sessionID).missing }
 
     private func store(_ envelope: Envelope, _ data: Data) async throws {
         // The id becomes a folder name.
         guard UUID(uuidString: envelope.sessionID) != nil else { throw CocoaError(.fileReadCorruptFile) }
         let id = envelope.sessionID.lowercased()
+        guard !isDeleted(id) else {
+            if envelope.kind == TransferMetadata.Kind.manifest.rawValue {
+                onEvent(.discarded(SyncAck(sessionID: id, sampleCount: envelope.count, manifestCRC32: envelope.crc32)))
+            }
+            return
+        }
         if envelope.kind == TransferMetadata.Kind.log.rawValue {
             if try await repository.info(id) != nil { try write(data, to: repository.folder(id).appendingPathComponent(SessionLog.watchFileName)) }
             return
         }
-        if var info = try await repository.info(id) {
-            if let watch = envelope.session {
-                let old = info
-                // The Watch knows which wrist it was on; the phone only knew what was once chosen. The player knows best.
-                if await !repository.work(id).handsCorrected { info.watchWrist = watch.watchWrist }
-                info.watchModel = watch.watchModel
-                if info != old { try await repository.create(info) }
-            }
-        } else {
+        if try await repository.info(id) == nil {
             var info = envelope.session ?? fallback(id)
             info.sessionID = id
             try await repository.create(info)
+        } else if let watch = envelope.session {
+            try await repository.noteWatch(watch, session: id)
         }
-        var ledger = await ledger(id)
+        var ledger = ledger(id)
         let folder = repository.folder(id)
         if envelope.kind == TransferMetadata.Kind.manifest.rawValue {
             guard CRC32.checksum(data) == envelope.crc32 else { throw CocoaError(.fileReadCorruptFile) }
@@ -152,18 +197,40 @@ actor TransferInbox {
         }
         ledgers[id] = ledger
         await repository.releaseMotion()
-        report(id, ledger)
+        onEvent(.progress(sessionID: id, received: ledger.received.count, total: ledger.manifest?.chunks.count))
+        if ledger.isComplete, let ack = ack(id) { await give(ack) }
     }
 
-    private func report(_ id: String, _ ledger: TransferLedger) {
-        onEvent(.progress(sessionID: id, received: ledger.received.count, total: ledger.manifest?.chunks.count))
-        guard ledger.isComplete, let manifest = ledger.manifest,
-              let data = try? Data(contentsOf: repository.folder(id).appendingPathComponent(SessionStore.File.manifest)) else { return }
-        onEvent(.complete(SyncAck(sessionID: id, sampleCount: manifest.sampleCount, manifestCRC32: CRC32.checksum(data))))
+    // MARK: Acknowledging
+
+    /// At launch: a session can be whole although its ack was never sent, when the app was closed between the two.
+    func acknowledgeWholeSessions() async {
+        for info in (try? await repository.sessions()) ?? [] {
+            let id = info.sessionID
+            guard await repository.hasAllMotion(id), let ack = ack(id),
+                  await (try? repository.work(id))?.acknowledged != ack.manifestCRC32, ledger(id).isComplete else { continue }
+            await give(ack)
+        }
+    }
+
+    private func give(_ ack: SyncAck) async {
+        onEvent(.complete(ack))
+        do {
+            try await repository.updateWork(ack.sessionID) { $0.acknowledged = ack.manifestCRC32 }
+        } catch {
+            Log.fail(.transfer, "note the ack", error)
+        }
+    }
+
+    /// `nil` while the manifest is not here.
+    private func ack(_ id: String) -> SyncAck? {
+        guard let data = try? Data(contentsOf: repository.folder(id).appendingPathComponent(SessionStore.File.manifest)),
+              let manifest = try? TennisJSON.decode(MotionManifest.self, from: data) else { return nil }
+        return SyncAck(sessionID: id, sampleCount: manifest.sampleCount, manifestCRC32: CRC32.checksum(data))
     }
 
     /// After a restart the ledger is rebuilt from the files that are really on disk.
-    private func ledger(_ id: String) async -> TransferLedger {
+    private func ledger(_ id: String) -> TransferLedger {
         if let known = ledgers[id] { return known }
         var ledger = TransferLedger()
         let motion = repository.folder(id).appendingPathComponent("motion", isDirectory: true)

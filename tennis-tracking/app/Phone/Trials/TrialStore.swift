@@ -6,10 +6,10 @@ actor TrialStore {
 
     init(url: URL) { self.url = url }
 
-    func load() -> [Trial] { (try? TennisJSON.read([Trial].self, from: url)) ?? [] }
+    func load() throws -> [Trial] { try TennisJSON.readIfPresent([Trial].self, from: url) ?? [] }
 
     func save(_ trial: Trial) throws -> [Trial] {
-        var trials = load().filter { $0.id != trial.id }
+        var trials = try load().filter { $0.id != trial.id }
         trials.append(trial)
         trials.sort { $0.createdAt > $1.createdAt }
         try write(trials)
@@ -17,23 +17,24 @@ actor TrialStore {
     }
 
     func delete(_ id: String) throws -> [Trial] {
-        let trials = load().filter { $0.id != id }
+        let trials = try load().filter { $0.id != id }
         try write(trials)
         return trials
     }
 
     /// A merged session changes its id; blocks played in it must follow.
-    func renameSession(_ old: String, to new: String) throws {
-        var trials = load()
+    func renameSession(_ old: String, to new: String) throws -> [Trial] {
+        var trials = try load()
         for t in trials.indices {
             for r in trials[t].runs.indices where trials[t].runs[r].sessionID == old { trials[t].runs[r].sessionID = new }
         }
         try write(trials)
+        return trials
     }
 
     /// Blocks of a deleted session have to be played again.
     func forgetSession(_ id: String) throws -> [Trial] {
-        var trials = load()
+        var trials = try load()
         for index in trials.indices { trials[index].runs.removeAll { $0.sessionID == id } }
         try write(trials)
         return trials

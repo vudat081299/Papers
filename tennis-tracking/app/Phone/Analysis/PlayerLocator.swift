@@ -7,8 +7,8 @@ import TennisCore
 final class PlayerLocator {
     struct Checkpoint: Sendable {
         var records: [PositionRecord]
-        /// Host time up to which the video has been seen.
-        var until: Double
+        /// Host time up to which the video has been seen; `nil` when nothing of it counts.
+        var until: Double?
         var reducedDetail: Bool
         var unsure: [SessionWork.UnsurePlace]
         var readFrames: Int
@@ -16,11 +16,13 @@ final class PlayerLocator {
     }
 
     struct Unreadable: LocalizedError {
-        var errorDescription: String? { "iPhone không đọc được gần hết khung hình của video này." }
+        var errorDescription: String? { "iPhone không đọc được hình của một đoạn dài trong video, nên chưa tìm xong vị trí. Các cú đã tìm được vẫn còn." }
     }
 
     /// Below this share of readable frames the result would be a guess.
     static let minimumReadable = 0.1
+    /// So many failed reads one after another are no damaged spot any more. The camera loses at most ten seconds of film at once.
+    static let maxFailuresInARow = 20
 
     private struct AskForWearer: Error { var time: Double }
 
@@ -38,6 +40,7 @@ final class PlayerLocator {
     private var readFrames: Int
     private var unreadableFrames: Int
     private var failuresInARow = 0
+    private var unreadableInARow = 0
     private var lastBox: CGRect?
     private var lastSeen: (t: Double, point: Point2)?
     private var absentSince: Double?
@@ -76,7 +79,7 @@ final class PlayerLocator {
     }
 
     var checkpoint: Checkpoint {
-        Checkpoint(records: records.values.sorted { $0.tVideo < $1.tVideo }, until: until, reducedDetail: reducedDetail,
+        Checkpoint(records: records.values.sorted { $0.tVideo < $1.tVideo }, until: until.isFinite ? until : nil, reducedDetail: reducedDetail,
                    unsure: unsure, readFrames: readFrames, unreadableFrames: unreadableFrames)
     }
 
@@ -107,9 +110,15 @@ final class PlayerLocator {
             // Plain writes still work in a cancelled task, so nothing worked out so far is lost.
             try await save(checkpoint)
             throw CancellationError()
+        } catch is Unreadable {
+            // The next try begins after the last frame that could be read, and counts what follows once more.
+            unreadableFrames -= unreadableInARow
+            try await save(checkpoint)
+            throw Unreadable()
         }
         guard unreadableFrames == 0 || Double(readFrames) >= Self.minimumReadable * Double(readFrames + unreadableFrames) else {
-            try await save(checkpoint)
+            // So little is worth nothing; the next try begins at the start.
+            try await save(Checkpoint(records: [], until: nil, reducedDetail: false, unsure: [], readFrames: 0, unreadableFrames: 0))
             throw Unreadable()
         }
         until = max(until, start + duration)
@@ -122,14 +131,18 @@ final class PlayerLocator {
         do {
             try await read()
             failuresInARow = 0
+            unreadableInARow = 0
         } catch let question as AskForWearer {
             throw question
         } catch {
             // A stopped analysis and the background also show up as decoding errors; the pause lets the stop arrive first.
             failuresInARow += 1
-            if failuresInARow <= 10 { try await Task.sleep(nanoseconds: 50_000_000) } else { try Task.checkCancellation() }
-            unreadableFrames += times.filter { $0 + start > until }.count
-            until = max(until, start + (times.last ?? 0))
+            try await Task.sleep(nanoseconds: 50_000_000)
+            let lost = times.filter { $0 + start > until }.count
+            unreadableFrames += lost
+            unreadableInARow += lost
+            // `until` stays at the last frame that was really read, so a stop here loses nothing.
+            if failuresInARow >= Self.maxFailuresInARow { throw Unreadable() }
         }
     }
 

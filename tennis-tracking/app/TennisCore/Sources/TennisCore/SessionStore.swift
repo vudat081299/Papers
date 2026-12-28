@@ -18,6 +18,11 @@ public enum TennisJSON {
     public static func read<T: Decodable>(_ type: T.Type, from url: URL) throws -> T {
         try decode(type, from: Data(contentsOf: url))
     }
+
+    /// `nil` only when there is no file. One that cannot be read must never pass for an empty one: the next write would erase it.
+    public static func readIfPresent<T: Decodable>(_ type: T.Type, from url: URL) throws -> T? {
+        FileManager.default.fileExists(atPath: url.path) ? try read(type, from: url) : nil
+    }
 }
 
 /// Session folders under one root. `name` in `read` and `write` is relative to the session folder,
@@ -56,9 +61,7 @@ public struct SessionStore: Sendable {
 
     /// `nil` when the file does not exist; throws when it exists but cannot be read.
     public func read<T: Decodable>(_ type: T.Type, _ name: String, session: String) throws -> T? {
-        let file = url(name, session: session)
-        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
-        return try TennisJSON.read(type, from: file)
+        try TennisJSON.readIfPresent(type, from: url(name, session: session))
     }
 
     public func write<T: Encodable>(_ value: T, _ name: String, session: String) throws {

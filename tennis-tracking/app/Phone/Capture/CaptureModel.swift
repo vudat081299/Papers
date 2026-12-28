@@ -97,6 +97,8 @@ final class CaptureModel {
         guard !isBusy else { return }
         phase = .preparing
         app.analysis.hold("camera")
+        // A film left open by the last launch must be closed before a new one can go on with it.
+        await app.recovery?.value
         guard await Self.allowed(.video) else { phase = .denied(camera: true); return }
         guard await Self.allowed(.audio) else { phase = .denied(camera: false); return }
         do {
@@ -254,12 +256,11 @@ final class CaptureModel {
                 try await app.repository.create(info)
             } else {
                 // The app may have been closed without closing the film.
-                let folder = app.repository.folder(info.sessionID)
-                for part in VideoParts.existing(in: folder) { await MovieRecorder.trimFrames(part, in: folder) }
+                _ = await VideoParts.repair(in: app.repository.folder(info.sessionID), seconds: MovieRecorder.playableSeconds)
             }
             Log.file.follow(app.repository.folder(info.sessionID))
             let (unix, uptime) = (Date().timeIntervalSince1970, CaptureEngine.hostTime())
-            let clock = await app.repository.work(info.sessionID).clock ?? ClockAnchor(unix: unix, uptime: uptime)
+            let clock = try await app.repository.work(info.sessionID).clock ?? ClockAnchor(unix: unix, uptime: uptime)
             let shift = clock.shift(unix: unix, uptime: uptime)
             // Drawn before Start, so its time does not know yet what the clock has missed.
             var calibration = calibration
@@ -322,10 +323,7 @@ final class CaptureModel {
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
             }
             if !result.isWhole { note = (note.map { $0 + " " } ?? "") + "Video bị ngắt nên có thể thiếu vài giây cuối." }
-            if result.parts > 1 {
-                note = (note.map { $0 + " " } ?? "")
-                    + "Vì bị ngắt giữa chừng, video nằm trong \(result.parts) file. App chỉ phân tích file dài nhất; các file kia vẫn còn trong thư mục của buổi."
-            }
+            if result.parts > 1 { note = (note.map { $0 + " " } ?? "") + VideoParts.note(result.parts) }
         } catch {
             Log.fail(.writer, "close the film", error)
             note = note ?? "Video không đóng được bình thường. Phần đã lưu có thể vẫn dùng được."
@@ -544,11 +542,10 @@ final class CaptureModel {
 
     /// `session.json` was written before the Watch had said which wrist it is on.
     private func keepWrist(_ wrist: Hand?) async {
-        guard let wrist, var info, info.watchWrist != wrist, watch == .recording else { return }
-        info.watchWrist = wrist
+        guard let wrist, let info, info.watchWrist != wrist, watch == .recording else { return }
         do {
-            try await app.repository.create(info)
-            self.info = info
+            try await app.repository.updateInfo(info.sessionID) { $0.watchWrist = wrist }
+            self.info?.watchWrist = wrist
             app.settings.watchWrist = wrist
         } catch {
             Log.fail(.session, "write the wrist", error)

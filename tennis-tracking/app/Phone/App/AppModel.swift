@@ -28,8 +28,10 @@ final class AppModel {
 
     @ObservationIgnored let repository: SessionRepository
     @ObservationIgnored private let trialStore: TrialStore
-    @ObservationIgnored private var inbox: TransferInbox?
+    @ObservationIgnored private lazy var inbox = makeInbox()
     @ObservationIgnored private let support: URL
+    /// Closes the films that the last launch left open.
+    @ObservationIgnored private(set) var recovery: Task<Void, Never>?
 
     init() throws {
         settings = AppSettings()
@@ -39,26 +41,45 @@ final class AppModel {
         analysis = AnalysisCenter(repository: repository)
     }
 
-    /// Once per launch.
-    func begin() async {
-        guard inbox == nil else { return }
+    /// Once per launch, before any screen exists: the system also starts the app in the background, only to hand over a file.
+    func begin() {
+        guard recovery == nil else { return }
+        // Files on their way to a session folder; the Watch keeps its own copy until they have arrived.
+        SessionRepository.excludeFromBackup(inbox.folder)
+        link.activate(inbox: inbox)
+        let recovery = Task { await closeInterruptedRecordings() }
+        self.recovery = recovery
+        Task {
+            await loadTrials()
+            await recovery.value
+            await inbox.drain()
+            await reload()
+            for card in sessions ?? [] { await analysis.refresh(card.id) }
+            await inbox.acknowledgeWholeSessions()
+        }
+    }
+
+    private func makeInbox() -> TransferInbox {
         let template = settings.newSession(phoneModel: nil)
-        let inbox = TransferInbox(folder: support.appendingPathComponent("Inbox", isDirectory: true), repository: repository) { id in
+        return TransferInbox(folder: support.appendingPathComponent("Inbox", isDirectory: true), repository: repository) { id in
             // Only for a Watch that sent no session details; the date is the day the file arrived.
             SessionInfo(sessionID: id, playerID: template.playerID, racketHand: template.racketHand, watchWrist: template.watchWrist)
         } onEvent: { [weak self] event in
-            if case .complete(let ack) = event { WatchLink.acknowledge(ack) }
+            switch event {
+            case .complete(let ack), .discarded(let ack): WatchLink.acknowledge(ack)
+            default: break
+            }
             Task { @MainActor in await self?.handle(event) }
         }
-        self.inbox = inbox
-        // Files on their way to a session folder; the Watch keeps its own copy until they have arrived.
-        SessionRepository.excludeFromBackup(support.appendingPathComponent("Inbox", isDirectory: true))
-        link.activate(inbox: inbox)
-        trials = await trialStore.load()
-        await closeInterruptedRecordings()
-        await inbox.drain()
-        await reload()
-        for card in sessions ?? [] { await analysis.refresh(card.id) }
+    }
+
+    private func loadTrials() async {
+        do {
+            trials = try await trialStore.load()
+        } catch {
+            Log.fail(.session, "read the trials", error)
+            self.error = "Không đọc được các phiên thử nghiệm. File vẫn còn nguyên trong máy; app sẽ không ghi đè lên nó."
+        }
     }
 
     func reload() async {
@@ -76,21 +97,19 @@ final class AppModel {
     func delete(_ id: String) async {
         await analysis.release(id)
         do {
-            try await repository.delete(id)
-            await inbox?.forget(id)
-            trials = try await trialStore.forgetSession(id)
+            try await inbox.delete(id)
         } catch {
             self.error = "Chưa xoá được buổi này. Hãy thử lại."
+            return await reload()
         }
+        await updateTrials { try await $0.forgetSession(id) }
         await reload()
     }
 
     func setDrill(_ drill: String, session id: String) async {
         do {
-            guard var info = try await repository.info(id) else { return }
             let name = drill.trimmingCharacters(in: .whitespacesAndNewlines)
-            info.drill = name.isEmpty ? nil : name
-            try await repository.create(info)
+            try await repository.updateInfo(id) { $0.drill = name.isEmpty ? nil : name }
         } catch {
             self.error = "Chưa lưu được tên bài tập."
         }
@@ -111,13 +130,12 @@ final class AppModel {
         await analysis.release(watchID)
         do {
             try await repository.merge(video: phoneID, intoWatch: watchID)
-            try await trialStore.renameSession(phoneID, to: watchID)
-            trials = await trialStore.load()
         } catch {
             self.error = "Chưa ghép được hai bản ghi. Dữ liệu vẫn còn nguyên."
             await reload()
             return false
         }
+        await updateTrials { try await $0.renameSession(phoneID, to: watchID) }
         await reload()
         await analysis.refresh(watchID)
         return true
@@ -127,7 +145,7 @@ final class AppModel {
     func recordingFinished(_ id: String) async -> String {
         repository.excludeVideoFromBackup(id)
         await reload()
-        if let watchID = await repository.work(id).watchSessionID, sessions?.contains(where: { $0.id == watchID && !$0.hasVideo }) == true,
+        if let watchID = try? await repository.work(id).watchSessionID, sessions?.contains(where: { $0.id == watchID && !$0.hasVideo }) == true,
            await merge(video: id, intoWatch: watchID) {
             return watchID
         }
@@ -143,6 +161,16 @@ final class AppModel {
         do { trials = try await trialStore.delete(id) } catch { self.error = "Chưa xoá được phiên thử nghiệm." }
     }
 
+    /// The session itself is already changed, so a failure here is only about its trial.
+    private func updateTrials(_ change: (TrialStore) async throws -> [Trial]) async {
+        do {
+            trials = try await change(trialStore)
+        } catch {
+            Log.fail(.session, "update the trials", error)
+            self.error = "Chưa cập nhật được phiên thử nghiệm có buổi này."
+        }
+    }
+
     private func handle(_ event: TransferEvent) async {
         switch event {
         case .progress(let id, let received, let total):
@@ -152,13 +180,13 @@ final class AppModel {
             await reload()
             // The phone may have finished its video long before this Watch recording arrived.
             for card in sessions ?? [] where card.hasVideo && !card.hasMotion {
-                let work = await repository.work(card.id)
-                if work.watchSessionID == ack.sessionID, !work.recordingOpen {
+                if let work = try? await repository.work(card.id), work.watchSessionID == ack.sessionID, !work.recordingOpen {
                     await merge(video: card.id, intoWatch: ack.sessionID)
                     return
                 }
             }
             await analysis.refresh(ack.sessionID)
+        case .discarded: break
         case .storageFull:
             error = "iPhone hết bộ nhớ nên chưa nhận được dữ liệu từ Watch. Hãy xoá bớt buổi cũ; app sẽ tự xin Watch gửi lại. Dữ liệu vẫn còn trong Watch."
         case .damaged:
@@ -167,10 +195,11 @@ final class AppModel {
     }
 
     private func closeInterruptedRecordings() async {
-        for info in (try? await repository.sessions()) ?? [] where await repository.work(info.sessionID).recordingOpen {
-            try? await repository.updateWork(info.sessionID) {
-                $0.recordingOpen = false
-                $0.stopReason = "App bị đóng đột ngột khi đang quay. Phần đã lưu vẫn dùng được."
+        for info in (try? await repository.sessions()) ?? [] where (try? await repository.work(info.sessionID))?.recordingOpen == true {
+            do {
+                try await repository.closeInterrupted(info.sessionID, seconds: MovieRecorder.playableSeconds)
+            } catch {
+                Log.fail(.session, "close an interrupted recording", error)
             }
         }
     }
