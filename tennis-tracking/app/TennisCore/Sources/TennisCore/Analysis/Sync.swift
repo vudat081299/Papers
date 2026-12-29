@@ -22,7 +22,7 @@ public enum ClapFinder {
     }
 
     /// How loud a sound must be to stand out. Digital silence has a zero median; the floor keeps silent frames out.
-    static func height(over energy: [Double]) -> Double { max(TennisConfig.clapAudioRatio * Stats.median(energy), 1e-12) }
+    static func height(over energy: [Double], ratio: Double = TennisConfig.clapAudioRatio) -> Double { max(ratio * Stats.median(energy), 1e-12) }
 
     static func groups(_ times: [Double]) -> [[Double]] {
         var result: [[Double]] = []

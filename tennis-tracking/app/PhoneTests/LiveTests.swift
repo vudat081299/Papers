@@ -98,11 +98,17 @@ final class LiveTests: XCTestCase {
         var started: [SessionInfo] = []
         var stopped: [String] = []
         var reply = LinkReply(ok: true)
+        /// So many refusals come first, while it says that it is starting.
+        var startsAfter = 0
 
         func openWatchApp() async -> String? { nil }
         func push(_ state: PhoneState, stored: Bool) { pushed.append(state) }
         func start(_ info: SessionInfo, byPlayer: Bool) async -> LinkReply {
             started.append(info)
+            guard started.count > startsAfter else {
+                say(info.sessionID, .starting)
+                return LinkReply(ok: false, reason: "Watch đang bắt đầu…")
+            }
             return reply
         }
         func stop(_ sessionID: String) async -> LinkReply {
@@ -201,6 +207,35 @@ final class LiveTests: XCTestCase {
         await model.start()
         XCTAssertEqual(model.state().stage, .ready(problem: "Pin dưới 10%. Sạc thêm rồi hãy bắt đầu."))
         XCTAssertEqual(watch.pushed.last?.wantsRecording, false)
+    }
+
+    @MainActor
+    func testAWatchThatNeedsLongToStartIsNotGivenUp() async throws {
+        let (model, watch, _) = try makeModel()
+        watch.startsAfter = 6
+        await model.start()
+        XCTAssertEqual(model.state().stage, .playing)
+        XCTAssertEqual(watch.pushed.last?.wantsRecording, true)
+    }
+
+    /// The first Start of all, on a Watch that has never said where it is worn.
+    @MainActor
+    func testTheWristIsTheOneTheWatchSays() async throws {
+        let (model, watch, app) = try makeModel()
+        app.settings.watchWrist = .left
+        await model.start()
+        let id = try XCTUnwrap(model.session?.sessionID)
+        XCTAssertFalse(model.state().measuresSwing)
+        let all = Self.wrist(9, swings: [(2, 0, 20), (6, 0, 20)])
+        await send(Array(all[..<400]), of: id, to: model)
+        try await Task.sleep(for: .milliseconds(5))
+        watch.say(id, .recording, wrist: .right)
+        await model.follow()
+        XCTAssertTrue(model.state().measuresSwing)
+        XCTAssertEqual(app.settings.watchWrist, .right)
+        await send(Array(all[400...]), of: id, to: model)
+        XCTAssertEqual(model.hits.map { ($0.t * 10).rounded() / 10 }, [2, 6])
+        XCTAssertTrue(model.hits.allSatisfy { $0.peakDPS != nil && $0.kind == .forehand })
     }
 
     @MainActor

@@ -396,6 +396,11 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    /// `swings` in Unix time, which both devices share to within a second; the margins around a play are wider.
+    func take(_ swings: RecentSwings) {
+        media.async { self.run?.recorder?.take(swings.moved(by: Self.hostTime() + self.shift - Date().timeIntervalSince1970)) }
+    }
+
     /// Without frames a waiting snapshot would never be answered.
     func cancelSnapshots() { media.async { self.failSnapshots() } }
 

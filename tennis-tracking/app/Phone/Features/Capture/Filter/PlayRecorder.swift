@@ -31,7 +31,13 @@ final class PlayRecorder: FilmWriter, @unchecked Sendable {
         self.queue = queue
         self.watcher = watcher
         film = try EncodedFilm(film: VideoParts.video(part, in: folder), frames: VideoParts.frames(part, in: folder), queue: queue)
-        encoder = try FrameEncoder(codec: codec, queue: queue) { [weak self] in self?.take($0) }
+        do {
+            encoder = try FrameEncoder(codec: codec, queue: queue) { [weak self] in self?.take($0) }
+        } catch {
+            // Takes its empty files away; another recorder begins in their place.
+            film.finish { _ in }
+            throw error
+        }
     }
 
     var frameCount: Int { film.frameCount }
@@ -72,6 +78,8 @@ final class PlayRecorder: FilmWriter, @unchecked Sendable {
         blockStart = start
         filter?.setBlock(since: start, now: lastTime)
     }
+
+    func take(_ swings: RecentSwings) { filter?.take(swings) }
 
     func pause() throws {
         encoder?.complete()

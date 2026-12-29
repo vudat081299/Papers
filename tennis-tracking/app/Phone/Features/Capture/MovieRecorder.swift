@@ -72,6 +72,7 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
 
     func pause() throws { try frames.flush() }
     func setBlock(since start: Double?) {}
+    func take(_ swings: RecentSwings) {}
 
     func finish(_ completion: @escaping @Sendable (Error?) -> Void) {
         do {

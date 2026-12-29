@@ -1,9 +1,11 @@
 import Foundation
 
-/// Hears the ball while the film is made, by the rule of `ClapFinder.onsets`. What counts as background is the last minute instead of the
-/// whole recording. Feed it on a background queue: it looks at the sound once a second.
+/// Hears the ball while the film is made, by the rule of `ClapFinder.onsets`, but more easily: a ball it misses is gone for good, and what it
+/// keeps too much can still be cut afterwards. What counts as background is the last minute instead of the whole recording. Feed it on a background queue: it looks at the sound once a second.
 public struct HitListener: Sendable {
     static let backgroundSeconds = 60.0
+    /// Instead of `clapAudioRatio`. Set by simulation, see REPORT.
+    static let ratio = 5.0
     /// The clock of the sound may be this far off before it counts as a break.
     static let clockTolerance = 0.02
     /// A rattle without a pause never settles; by then what was heard so far is good enough.
@@ -48,7 +50,7 @@ public struct HitListener: Sendable {
         guard !waiting.isEmpty, let sound else { return }
         background += waiting
         background.removeFirst(max(0, background.count - Int(Self.backgroundSeconds / TennisConfig.clapAudioFrame)))
-        peaks.minHeight = ClapFinder.height(over: background)
+        peaks.minHeight = ClapFinder.height(over: background, ratio: Self.ratio)
         for energy in waiting {
             peaks.add(t: sound.time(of: frames, from: start), value: energy)
             frames += 1

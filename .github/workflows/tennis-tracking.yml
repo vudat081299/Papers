@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths: ["tennis-tracking/**", "!tennis-tracking/**/*.md", ".github/workflows/tennis-tracking.yml"]
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Chỉ chạy một nhóm test của app iPhone, ví dụ PlayRecorderTests; để trống thì chạy hết"
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -16,6 +20,7 @@ defaults:
 
 jobs:
   apps:
+    if: inputs.only == ''
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -48,8 +53,9 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 1")][-1])')
           xcodebuild -project TennisTracking.xcodeproj -scheme TennisTracking -destination "id=$id" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO -resultBundlePath tests.xcresult -only-testing:TennisTrackingTests test > test.log 2>&1 && ok=1 || ok=0
-          grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" test.log | tail -80
-          [ $ok = 1 ] || { tail -40 test.log; exit 1; }
+          grep -E "error:|Test Case.*(failed|skipped)" test.log | cut -c1-600 | head -60
+          grep -E "Executed|TEST" test.log | tail -3
+          [ $ok = 1 ]
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -58,7 +64,31 @@ jobs:
             code/tennis-tracking/app/*.log
             code/tennis-tracking/app/tests.xcresult
 
+  one-test:
+    if: inputs.only != ''
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
+      - name: Get the code
+        working-directory: .
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
+          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+      - name: Test
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          brew install xcodegen > /dev/null
+          cd app && xcodegen
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 1")][-1])')
+          xcodebuild -project TennisTracking.xcodeproj -scheme TennisTracking -destination "id=$id" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO "-only-testing:TennisTrackingTests/$ONLY" test > test.log 2>&1 && ok=1 || ok=0
+          grep -vE "^(\s|/|[A-Z][a-zA-Z]+ /|builtin|export|cd )" test.log | grep -E "error:|Test Case|note:|Executed|TEST|TennisTracking\[" | cut -c1-900 | head -200
+          [ $ok = 1 ] || { tail -20 test.log; exit 1; }
+
   demo-video:
+    if: inputs.only == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -276,6 +306,7 @@ jobs:
             -only-testing:TennisTrackingTests/DemoSessionTests 2>&1 | tee demo.log | grep --line-buffered -E "DEMO|error:|Executed|crash"
 
   watch-simulator:
+    if: inputs.only == ''
     runs-on: macos-15
     timeout-minutes: 55
     steps:
@@ -379,6 +410,7 @@ jobs:
             code/tennis-tracking/app/crashes
 
   model:
+    if: inputs.only == ''
     runs-on: macos-15
     timeout-minutes: 30
     steps:

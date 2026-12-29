@@ -27,6 +27,8 @@ final class LivePublisher {
     @ObservationIgnored private var startedAt = -Double.infinity
     @ObservationIgnored private var notBefore = -Double.infinity
     @ObservationIgnored private var tries = 0
+    /// Then a row that fails is not tried again: it would show a live session that nobody sends any more.
+    @ObservationIgnored private var isClosed = false
 
     /// `clock`: Unix time.
     init(cloud: CloudCenter, clock: @escaping @MainActor () -> Double = { Date().timeIntervalSince1970 },
@@ -44,6 +46,7 @@ final class LivePublisher {
     /// The newest state. A stroke that is new or has changed goes at once, anything else twice a second.
     func offer(_ row: WebLive) {
         guard isOn else { return }
+        isClosed = false
         waiting = row
         pump()
     }
@@ -51,6 +54,7 @@ final class LivePublisher {
     /// Nobody makes new rows any more.
     func close() {
         guard waiting?.state != .over else { return }
+        isClosed = true
         waiting = nil
     }
 
@@ -93,7 +97,7 @@ final class LivePublisher {
             if failure != problem { Log.fail(.cloud, "send the live row", error) }
             (hasArrived, failure, tries) = (false, problem, tries + 1)
             notBefore = clock() + Self.interval
-            if waiting == nil, row.state == .playing || tries < Self.mostTries { waiting = row }
+            if waiting == nil, row.state == .playing ? !isClosed : tries < Self.mostTries { waiting = row }
         }
     }
 

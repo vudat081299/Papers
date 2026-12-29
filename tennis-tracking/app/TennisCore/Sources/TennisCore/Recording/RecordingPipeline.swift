@@ -184,6 +184,7 @@ public final class RecordingPipeline: @unchecked Sendable {
         progress.firstT = writer.firstT
         progress.lastT = writer.lastT
         progress.swings = (earlierSwings ?? []) + swings.times
+        progress.swingsUntil = swings.knownUntil
         progress.knowsAllSwings = earlierSwings != nil
         return progress
     }

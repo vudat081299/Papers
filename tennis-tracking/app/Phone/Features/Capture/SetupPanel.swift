@@ -38,7 +38,7 @@ struct SetupPanel: View {
                         .buttonStyle(.plain)
                 }
             }
-            PlaysOnlySwitch(isOn: state.keepsPlaysOnly) { act(.keepPlaysOnly($0)) }
+            PlaysOnlySwitch(isOn: state.keepsPlaysOnly, warning: state.playsOnlyWarning) { act(.keepPlaysOnly($0)) }
         }
     }
 
@@ -93,6 +93,7 @@ struct SetupPanel: View {
 @MainActor
 private struct PlaysOnlySwitch: View {
     let isOn: Bool
+    let warning: String?
     let set: (Bool) -> Void
 
     var body: some View {
@@ -101,7 +102,9 @@ private struct PlaysOnlySwitch: View {
                 .font(.subheadline.weight(.semibold))
                 .tint(Palette.good)
                 .frame(minHeight: Touch.small)
-            Text("Máy vẫn quay liên tục nhưng không lưu lúc nghỉ. Đoạn đã bỏ không lấy lại được.").font(.footnote).foregroundStyle(Palette.faint)
+            Text(["Máy vẫn quay liên tục nhưng không lưu lúc nghỉ. Đoạn đã bỏ không lấy lại được.", warning].compactMap { $0 }.joined(separator: " "))
+                .font(.footnote)
+                .foregroundStyle(Palette.faint)
         }
     }
 }

@@ -49,7 +49,7 @@ struct AccountPage: View {
             }
             CardPart(spacing: Space.xs) {
                 Toggle("Tự đồng bộ", isOn: $isAutomatic).font(.body)
-                Text("Gửi sau khi phân tích xong, khi bạn chấm hay sửa cú, và khi có mạng lại.").font(.footnote).foregroundStyle(Palette.faint)
+                Text("Gửi sau khi phân tích xong, khi bạn chấm hay sửa cú, và khi có mạng lại. Màn Xem trực tiếp gửi ngay trong lúc chơi.").font(.footnote).foregroundStyle(Palette.faint)
             }
         }
     }

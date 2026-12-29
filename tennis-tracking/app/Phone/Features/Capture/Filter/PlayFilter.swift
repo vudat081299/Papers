@@ -1,13 +1,16 @@
 import Foundation
 import TennisCore
 
-/// What the phone hears and sees of the court while it films, and what follows for the pictures that wait.
+/// What the phone hears and sees of the court while it films, what the Watch tells of the swings, and what follows for the pictures that wait.
 /// Whatever it cannot be sure of is kept: a part that was left out is gone for good.
 struct PlayFilter {
     /// A shorter break between two pieces of sound is the clock, not the microphone.
     static let longestPause = 0.25
     /// By then a look at the picture has failed, and the sound decides alone.
     static let longestLook = 3.0
+    /// Then the sound decides without the Watch. As long as `WaitingFilm` allows: a frame that waits for the swings three seconds after it
+    /// gets its verdict just before it would be kept without one.
+    static let longestWatchSilence = 8.4
 
     private var gate: PlayGate
     private var ear: HitListener?
@@ -19,6 +22,8 @@ struct PlayFilter {
     /// The picture that is still being looked at.
     private var looking: Double?
     private var hasSeenSomebody = false
+    /// `nil` until a Watch tells of swings.
+    private var swingsUntil: Double?
 
     /// `start`: the time of the first picture.
     init(from start: Double) {
@@ -49,6 +54,12 @@ struct PlayFilter {
         if hasSeenSomebody { gate.look(time, sees: sees) }
     }
 
+    /// On the clock of the film. Swings come seconds after the pictures.
+    mutating func take(_ swings: RecentSwings) {
+        swings.times.forEach { gate.stroke($0) }
+        swingsUntil = max(swings.until, swingsUntil ?? swings.until)
+    }
+
     /// A block of a trial runs since `start`; `nil`: it is over at `now`.
     mutating func setBlock(since start: Double?, now: Double) {
         if start == nil, let begun = blockStart { keep(from: begun, to: now) }
@@ -60,7 +71,8 @@ struct PlayFilter {
         if let blockStart, group.upperBound >= blockStart - TennisConfig.playBefore { return .keep }
         if certain.contains(where: { $0.overlaps(group) }) { return .keep }
         let heard = heardUntil(now)
-        let ends = [group.lowerBound, group.upperBound].map { gate.verdict($0, heardUntil: heard) }
+        let told = swingsUntil.map { max($0, now - Self.longestWatchSilence) } ?? .infinity
+        let ends = [group.lowerBound, group.upperBound].map { gate.verdict($0, heardUntil: heard, strokesUntil: told) }
         if ends.contains(.keep) { return .keep }
         return ends.contains(.wait) ? .wait : .drop
     }

@@ -169,6 +169,8 @@ final class WatchModel {
         notice = nil
         recording = Recording(info: info)
         phone.forgetBlock()
+        // Otherwise an iPhone that asks again and again takes the refusals for a reason and gives up.
+        sendStatus()
         do {
             device = .current()
             try await recorder.checkBeforeStart(device, canAsk: canAsk)
@@ -327,7 +329,8 @@ final class WatchModel {
     private func sendStatus() {
         // Without the permission a Start from the iPhone fails, so the iPhone has to say so before it.
         let problem = problem ?? (needsPermission && recorder.isMissingWorkoutPermission ? .healthNotAsked : nil)
-        link.send(.status(WatchStatus(phase: phase, recording: recording, problem: problem, battery: device.battery, queued: outbox.waitingFiles)))
+        link.send(.status(WatchStatus(phase: phase, recording: recording, problem: problem, battery: device.battery, queued: outbox.waitingFiles,
+                                      now: recorder.now)))
     }
 
     private func updateCamera() {
@@ -349,7 +352,9 @@ final class WatchModel {
 
     private func updateLive() {
         guard phase == .recording, let id = recording?.info.sessionID else { return }
-        recorder.setLive(phone.watchesLive(id), session: id, over: link)
+        let isLive = phone.watchesLive(id)
+        recorder.setLive(isLive, session: id, over: link)
+        outbox.setLive(isLive ? id : nil)
     }
 
     // MARK: - The block of a trial

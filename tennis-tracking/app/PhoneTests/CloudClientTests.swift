@@ -73,6 +73,7 @@ final class CloudClientTests: XCTestCase {
         XCTAssertEqual(server.count("POST", "/auth/v1/token"), 1)
         XCTAssertEqual(try store.load()?.accessToken, "access-2")
         XCTAssertEqual(server.requests.last?.headers["Authorization"], "Bearer access-2")
+        XCTAssertEqual(server.requests.first { $0.url.path == "/auth/v1/token" }?.timeout, 5, "the live row waits for it")
     }
 
     /// The refresh token is good for one use, so the calls have to share it.

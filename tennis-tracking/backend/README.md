@@ -38,7 +38,7 @@ Dự án mới bắt người đăng ký bấm link trong email. Bộ gửi thư
 | Demo | **Authentication → Sign In / Providers → Email**, tắt **Confirm email**. Đăng ký xong vào được ngay. Quên mật khẩu vẫn cần thư, nên vẫn chỉ chạy với email trong nhóm |
 | Có người dùng thật | bật lại Confirm email, nối một dịch vụ gửi thư riêng ở phần SMTP của mục **Authentication** |
 
-Tắt Confirm email thì ai cũng đăng ký được bằng email không phải của mình.
+Tắt Confirm email thì ai cũng đăng ký được bằng email không phải của mình, và người lạ dễ lập nhiều tài khoản để làm đầy máy chủ. Demo xong thì bật lại.
 
 ## Demo trực tiếp
 
@@ -48,14 +48,15 @@ Hôm trước:
 
 1. Mở dashboard Supabase, xem dự án có đang chạy. Chạy lại `schema.sql` nếu file đã đổi.
 2. Trên iPhone: đăng nhập, đồng ý gửi, bật tự đồng bộ. Trên máy tính: đăng nhập cùng tài khoản ở Tennis Dashboard, nhớ thử trên đúng máy sẽ chiếu.
-3. Tập trọn một lượt: đánh vài cú, bấm Stop, chờ buổi tự mở trên trang.
+3. Tập trọn một lượt: đánh vài cú, bấm Stop, chờ buổi tự mở trên trang. Lần đầu Watch hỏi quyền Sức khoẻ và chuyển động: cho phép luôn ở buổi tập này.
+4. Mở `log.txt` của app: mỗi dòng `live speed`, `live name` ghi cú rời iPhone và tới máy chủ sau bao nhiêu giây.
 
 Lúc demo:
 
 1. Máy tính, iPhone có mạng ổn định. Không chắc Wi-Fi ở đó thì phát mạng từ một điện thoại khác.
 2. Mở trang trên máy chiếu, để ở **Overview**, đừng chuyển sang tab khác: tab ẩn thì trang thôi hỏi.
-3. Trên iPhone bấm Start, mở màn **Xem trực tiếp** và giữ màn hình ấy mở. Phần **Live** tự hiện trên trang.
-4. Vung vợt. Tốc độ hiện trước, tên cú tới sau. Dưới số có ghi “sau … giây”: thời gian từ lúc đánh tới lúc hiện.
+3. Trên iPhone mở **Xem trực tiếp**, bấm **Start**, và giữ màn hình ấy mở: rời app thì trang mất tín hiệu. Phần **Live** tự hiện trên trang.
+4. Vung vợt trọn một cú như đánh thật; vẫy tay mạnh cũng có thể bị đếm. Tốc độ hiện trước, tên cú tới sau. Dưới số có ghi “sau … giây”: thời gian từ lúc đánh tới lúc hiện.
 5. Bấm Stop. Trang chuyển sang “Đang phân tích”, rồi tự mở buổi khi iPhone gửi xong.
 
 | Thấy | Làm |

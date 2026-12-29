@@ -192,6 +192,7 @@ final class CaptureModel {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         if !withoutWatch {
             app.link.onBlock = { [weak self] press in Task { await self?.take(press) } }
+            app.link.onSwings = { [weak self] in self?.engine.take($0) }
             watch.begin(info)
         }
         keeper.begin()
@@ -223,6 +224,7 @@ final class CaptureModel {
         keeper.end()
         timekeeper?.cancel()
         app.link.onBlock = nil
+        app.link.onSwings = nil
         await finishBlock()
         let trial = blocks.played(in: id)
         blocks.choose(nil)

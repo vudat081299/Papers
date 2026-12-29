@@ -34,10 +34,10 @@ alter table public.live set (fillfactor = 20, autovacuum_vacuum_scale_factor = 0
 -- A two-hour session is under 1 MB; the limits only stop a row that cannot be one.
 alter table public.sessions drop constraint if exists sessions_shape;
 alter table public.sessions add constraint sessions_shape check (
-  hash ~ '^[0-9a-f]{16}$' and jsonb_typeof(data) = 'object' and octet_length(data::text) <= 8000000);
+  hash ~ '^[0-9a-f]{16}$' and jsonb_typeof(data) = 'object' and octet_length(data::text) <= 2000000);
 alter table public.answers drop constraint if exists answers_shape;
 alter table public.answers add constraint answers_shape check (
-  hash ~ '^[0-9a-f]{16}$' and jsonb_typeof(data) = 'object' and octet_length(data::text) <= 1000000);
+  hash ~ '^[0-9a-f]{16}$' and jsonb_typeof(data) = 'object' and octet_length(data::text) <= 200000);
 alter table public.live drop constraint if exists live_shape;
 alter table public.live add constraint live_shape check (jsonb_typeof(data) = 'object' and octet_length(data::text) <= 20000);
 
@@ -54,6 +54,34 @@ create or replace trigger answers_touch before insert or update on public.answer
   for each row execute function public.touch_updated_at();
 create or replace trigger live_touch before insert or update on public.live
   for each row execute function public.touch_updated_at();
+
+-- One account cannot fill the whole project: 40 MB on disk are hundreds of sessions.
+create or replace function public.limit_sessions() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  -- An upsert of a session that is here already comes along as well, and may always change it.
+  if (select coalesce(sum(pg_column_size(data)), 0) > 40000000 and not coalesce(bool_or(session_id = new.session_id), false)
+      from public.sessions where user_id = new.user_id) then
+    raise exception 'this account is full' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+
+create or replace trigger sessions_limit before insert on public.sessions
+  for each row execute function public.limit_sessions();
+
+-- A session that is sent or deleted needs no live row any more; a row that nobody has written to for an hour goes too.
+create or replace function public.end_live() returns trigger
+language plpgsql set search_path = '' as $$
+declare
+  changed public.sessions := case when tg_op = 'DELETE' then old else new end;
+begin
+  delete from public.live where user_id = changed.user_id and (session_id = changed.session_id or updated_at < now() - interval '1 hour');
+  return null;
+end $$;
+
+create or replace trigger sessions_end_live after insert or update or delete on public.sessions
+  for each row execute function public.end_live();
 
 alter table public.sessions enable row level security;
 alter table public.answers enable row level security;
@@ -98,12 +126,17 @@ begin
     raise exception 'not signed in' using errcode = '42501';
   end if;
   delete from auth.users where id = auth.uid();
+  -- The journal of the logins keeps the e-mail address. A project that does not let go of it must not keep the account.
+  begin
+    delete from auth.audit_log_entries where payload ->> 'actor_id' = auth.uid()::text;
+  exception when insufficient_privilege or undefined_table then null;
+  end;
 end $$;
 
 -- Older projects hand out every right on new tables and functions; newer ones hand out none.
 revoke all on public.sessions, public.answers, public.live from public, anon, authenticated;
 grant select, insert, update, delete on public.sessions, public.answers, public.live to authenticated;
-revoke all on function public.touch_updated_at(), public.delete_account() from public, anon, authenticated;
+revoke all on function public.touch_updated_at(), public.limit_sessions(), public.end_live(), public.delete_account() from public, anon, authenticated;
 grant execute on function public.delete_account() to authenticated;
 
 commit;

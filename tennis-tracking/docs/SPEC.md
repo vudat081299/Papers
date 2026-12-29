@@ -107,7 +107,7 @@ Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trốn
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player}`, `{type: "stop", session_id}`; trả lời `{ok, reason}` |
 | iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, block?, live?, sent_at}`; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
-| Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem}` |
+| Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, swings?, swings_until?}`; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 12 giây trước `swings_until`, nên mất ba tin liền vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
 | Watch → iPhone | `sendMessageData`, 5 lần một giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
 | Watch → iPhone | `transferFile`, từng chunk, manifest sau cùng | metadata `{type: "chunk"/"manifest"/"log", session_id, index, crc32, count, session}` |
@@ -154,6 +154,7 @@ Xem trực tiếp:
 
 Gửi file:
 
+- iPhone đang mở màn xem trực tiếp của phiên đang ghi: Watch chưa giao thêm file nào cho hệ thống, để Bluetooth dành cho gói `TLIV`; file đang gửi dở thì để yên. Hết xem hoặc Stop thì gửi nốt ngay. Watch không ghi việc hoãn này xuống đĩa.
 - Chunk đã đóng thì gửi ngay trong lúc ghi; manifest và chunk cuối gửi sau Stop. Chunk đã đóng không đổi nữa, trừ khi ghi tiếp phiên cũ.
 - Ghi tiếp phiên đã gửi: chunk mới tới trước manifest mới. iPhone cất chunk mà manifest đang có không nhắc tới, và chưa ack; manifest mới tới mới xét đủ hay chưa.
 - iPhone nhận trùng thì bỏ qua theo `(session_id, index, crc32)`. Chỉ ack khi đủ mọi chunk trong manifest và CRC đều đúng.
@@ -261,7 +262,7 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 | Đoạn | hợp của `[dấu − 3 s, dấu + 3 s]`, cắt theo đầu và cuối phim | `play_before` 3, `play_after` 3 |
 | Chắc chắn | `sure`: đoạn có cú của Watch, hoặc từ hai dấu trở lên. Đoạn không chắc vẫn giữ | |
 
-Vừa quay vừa lọc (`keeps: "plays"`): khung hình đã nén và tiếng chưa nén chờ trong bộ nhớ, tối đa 12 giây hay 48 MB, quá mức ấy thì ghi luôn; tới khi biết quanh nó có dấu hay không thì ghi hoặc bỏ. Nghe bằng `HitListener`: như `onsets`, nền tiếng là trung vị 60 giây gần nhất. 60 giây đầu (`play_keep_first`), lượt thử đang chạy, và lúc không nghe được tiếng thì luôn ghi. Chỗ bỏ là khoảng trống trong giờ khung hình, như khi có cuộc gọi. Ghi lại từ khung hình khoá, nên đoạn dài thêm tối đa 0.5 giây.
+Vừa quay vừa lọc (`keeps: "plays"`): khung hình đã nén và tiếng chưa nén chờ trong bộ nhớ, tối đa 12 giây hay 48 MB, quá mức ấy thì ghi luôn; tới khi biết quanh nó có dấu hay không thì ghi hoặc bỏ. Nghe bằng `HitListener`: như `onsets`, nền tiếng là trung vị 60 giây gần nhất, và chỉ cần to hơn nền 5 lần thay vì 8 (`HitListener.ratio`): cú bỏ sót lúc quay là mất hẳn, còn đoạn giữ thừa thì cắt sau được. Nhịp vung Watch kể trong `status` cũng là dấu: tới muộn, không theo thứ tự giờ, không bị luật “Không có ai” bỏ. iPhone đổi giờ Unix sang giờ phim theo đồng hồ của mình; hai máy lệch dưới một giây là chấp nhận được. Chỉ bỏ một khung khi cả tiếng lẫn nhịp vung đều đã biết tới 3 giây sau nó; Watch im quá 8.4 giây thì chỉ dựa vào tiếng (`PlayFilter.longestWatchSilence`), để kịp quyết định trước trần 12 giây. Chưa có tin nào mang `swings` thì không chờ Watch. 60 giây đầu (`play_keep_first`), lượt thử đang chạy, và lúc không nghe được tiếng thì luôn ghi. Chỗ bỏ là khoảng trống trong giờ khung hình, như khi có cuộc gọi. Ghi lại từ khung hình khoá, nên đoạn dài thêm tối đa 0.5 giây.
 
 `hits` giữ mọi tiếng nghe được. Đổi hằng số, cú hay giờ của Watch thì tính lại `plays` từ `hits`, không nghe lại video.
 
@@ -333,7 +334,8 @@ public struct SessionStore { init(root: URL);  func directory(_ id: String) -> U
 public struct TransferLedger { mutating func receiveChunk(index: Int, data: Data) throws -> Bool   // false: trùng
   mutating func receiveManifest(_: MotionManifest);  var isComplete: Bool;  var missing: [Int];  func promises(_ index: Int) -> Bool }
 public actor TransferQueue { func setRecording(_ id: String?);  func add(_: MotionChunkInfo, of: SessionInfo)   // chunk vừa đóng, rồi pump()
-  func refresh() throws -> [String];  func pump();  func finished(_: TransferMetadata, delivered: Bool);  func acknowledge(_: SyncAck) -> Bool }
+  func refresh() throws -> [String];  func pump();  func finished(_: TransferMetadata, delivered: Bool);  func acknowledge(_: SyncAck) -> Bool
+  func setLive(_ id: String?) }   // phiên đang được xem trực tiếp: đang ghi phiên ấy thì pump() không giao file
 
 public enum StrokeDetector { static func peaks(t: [Double], dps: [Double]) -> [Int] }
 public enum MotionWindow { static func make(samples: [MotionSample], center: Double, racketHand: Hand) -> [Float]?   // 6 × 90, theo kênh trước
@@ -345,7 +347,8 @@ public enum HandVerdict { case fine, racketHandSwapped, notOnRacketHand, onRacke
 public enum Classification { static func kind(probabilities: [Double]) -> (kind: StrokeKind, confidence: Double) }
 public enum ClapFinder { static func watch(samples: [MotionSample]) -> [[Double]]
   static func audio(samples: [Float], sampleRate: Double, startTime: Double) -> [[Double]] }
-public struct SwingCounter { mutating func add(_: [MotionSample]);  var times: [Double] }   // Watch, lúc đang ghi
+public struct SwingCounter { mutating func add(_: [MotionSample]);  var times: [Double];  var knownUntil: Double? }   // Watch, lúc đang ghi
+public struct RecentSwings { init(_ swings: [Double], until: Double);  times, until;  func moved(by: Double) -> RecentSwings }   // trong WatchStatus
 public struct ClapListener { mutating func add(_: [MotionSample]);  var rhythm: Rhythm }   // claps 0…3, isComplete
 public struct BlockStart { mutating func follow(_: BlockCue?, at: Double);  func count(of swings: [Double]) -> Int? }
 public struct MinuteSeries { init(minutes: Double, strokes: [(minute: Double, isMiss: Bool)], marks: [Double]);  let ticks: [Tick] }   // vòng buổi chơi
@@ -370,7 +373,7 @@ public enum Capability { case strokes, kinds, swingSpeed, places, plays, heart }
 public struct Capabilities { init(motion: MotionManifest?, film: FilmRecord?, hasVideo: Bool);  func state(_: Capability) -> State;  func has(_: Capability) -> Bool }   // available, notMeasured, lost
 public enum PlayFinder { static func plays(hits: [Double], strokes: [Double], looks: [(t: Double, sees: Bool)], from: Double, to: Double) -> [PlayRecord] }
 public struct HitListener { init(sampleRate: Double);  mutating func add(_: [Float], at: Double) -> [Double];  var heardUntil: Double? }   // tiếng mới tìm thấy
-public struct PlayGate { init(from: Double);  mutating func hit(_: Double);  mutating func look(_: Double, sees: Bool);  func verdict(_ t: Double, heardUntil: Double) -> Verdict }   // keep, drop, wait
+public struct PlayGate { init(from: Double);  mutating func hit(_: Double);  mutating func look(_: Double, sees: Bool);  mutating func stroke(_: Double);  func verdict(_ t: Double, heardUntil: Double, strokesUntil: Double) -> Verdict }   // keep, drop, wait
 public struct LivePacket { sessionID, clockOffset, samples, absent, bpm, sentAt;  static func encode(_: LivePacket) -> Data?;  static func decode(_: Data) throws -> LivePacket }
 public struct LiveOutlet { mutating func add(_: [MotionSample]);  mutating func next() -> [MotionSample]? }   // Watch
 public struct LiveWindow { mutating func open(now: Double) -> Int?;  mutating func close(_ ticket: Int) }   // Watch: số gói đang trên đường
@@ -487,7 +490,8 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 | `sessions` | `user_id, session_id, started_at, hash, data, updated_at`; khoá chính `(user_id, session_id)`; `data` là một phần tử `sessions` của mục 7 |
 | `answers` | `user_id` (khoá chính), `hash, data, updated_at`; `data` là `answers` của mục 7 |
 
-- Mỗi người chỉ đọc, ghi, xoá được dòng của mình (row level security). `rpc/delete_account` xoá tài khoản và mọi dòng của nó.
+- Mỗi người chỉ đọc, ghi, xoá được dòng của mình (row level security). `rpc/delete_account` xoá tài khoản, mọi dòng của nó và các dòng của nó trong nhật ký đăng nhập (`auth.audit_log_entries`, có email).
+- Giới hạn: một buổi 2 MB, `answers` 200 KB, `live` 20 KB; mỗi tài khoản khoảng 40 MB buổi, đầy thì không thêm được buổi mới nhưng vẫn sửa được buổi cũ.
 - `hash`: 16 ký tự đầu của SHA-256 (hex) của `data` như đã gửi. iPhone gửi buổi có `hash` khác lần gửi trước, bằng upsert theo khoá chính, nên gửi lại không tạo dòng trùng.
 - Buổi xoá trên iPhone thì xoá dòng; đang mất mạng thì nhớ lại để xoá sau.
 - Buổi thuộc tài khoản gửi nó lần đầu (`owner` trong `SessionWork`, sổ riêng của app); đăng nhập tài khoản khác thì không gửi buổi ấy. Tài khoản bị xoá trong app, hay email ấy đăng ký lại thành tài khoản mới, thì các buổi của nó được gửi bằng tài khoản mới.
@@ -495,7 +499,8 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 - Watch không đăng nhập: dữ liệu sang iPhone, iPhone gửi bằng tài khoản đang đăng nhập.
 - Web hỏi `session_id, hash` mỗi 20 giây khi trang đang mở, chỉ tải buổi mới hoặc đổi.
 - Không gửi video, tiếng, mẫu cảm biến gốc.
-- Token nằm trong Keychain (iPhone), `localStorage` (web). Mật khẩu không được lưu.
+- Token nằm trong Keychain (iPhone, không theo bản sao lưu sang máy khác), `localStorage` (web). Mật khẩu không được lưu.
+- Link trong email của một tài khoản khác với tài khoản đang mở trên web thì không đổi tài khoản đang mở.
 
 ### Trực tiếp lên web
 
@@ -517,5 +522,6 @@ Bảng `live`: `user_id` (khoá chính), `session_id, data, updated_at`; mỗi n
 - Web đang mở hỏi dòng này 2 giây một lần; đang `playing` thì 0.5 giây một lần. `updated_at` cũ hơn 15 giây thì coi là mất tín hiệu, không phải đang đánh.
 - Mỗi lần gửi chờ máy chủ tối đa 3 giây; hỏng thì 0.5 giây sau gửi trạng thái mới nhất. Đường này không chờ lượt đồng bộ thường và không chặn nó.
 - Đóng màn khi Watch còn ghi thì iPhone thôi gửi, không ghi `over`.
+- Dòng `live` bị máy chủ bỏ khi buổi ấy được gửi vào `sessions` hay bị xoá khỏi đó; dòng im quá một giờ thì bỏ ở lần ghi `sessions` kế tiếp của người ấy.
 - Hết phiên: iPhone ghi `over`, rồi đồng bộ buổi ấy ngay khi phân tích xong; web thấy `over` thì hỏi danh sách buổi dày hơn cho tới khi buổi tới.
 - Ngân sách: chốt cú 0.8 s, gom gói và đường Watch → iPhone 0.6 s, gửi 0.5 s, web hỏi 0.5 s, mạng 0.4 s. Tốc độ vung hiện trước, tên cú tới sau.

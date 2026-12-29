@@ -89,6 +89,9 @@ struct SetupState: Equatable, Sendable {
     /// The Watch does not answer, so the way without it is worth showing.
     var offersNoWatch: Bool { withoutWatch || watch.readiness != .good }
 
+    /// Then only the sound tells of a ball.
+    var playsOnlyWarning: String? { withoutWatch ? "Sân rất ồn hay có ve kêu thì đừng bật: app dễ nghe sót bóng." : nil }
+
     /// The colour of a step; `nil` until something is known about it.
     func readiness(_ step: SetupStep) -> Severity? {
         switch step {

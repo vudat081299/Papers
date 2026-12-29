@@ -101,7 +101,7 @@ targets:
           - audio
         NSMotionUsageDescription: Đọc chuyển động cổ tay để tìm từng cú đánh.
         NSHealthUpdateUsageDescription: Mở một buổi tập tennis để tiếp tục ghi khi bạn hạ tay và màn hình tắt.
-        NSHealthShareUsageDescription: Đọc nhịp tim và năng lượng trong lúc ghi buổi chơi, để bạn xem cùng từng cú trên iPhone. Không cho đọc thì app vẫn ghi bình thường.
+        NSHealthShareUsageDescription: Đọc nhịp tim và năng lượng trong lúc ghi buổi chơi, để bạn xem cùng từng cú trên iPhone, và trên web nếu bạn đồng ý gửi. Không cho đọc thì app vẫn ghi bình thường.
         ITSAppUsesNonExemptEncryption: false
     entitlements:
       path: Watch/TennisTrackingWatch.entitlements

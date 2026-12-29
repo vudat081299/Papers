@@ -99,6 +99,8 @@ public struct RecordingProgress: Equatable, Sendable {
     public var lastT: Double?
     /// Session times of the swings, see `SwingCounter`.
     public var swings: [Double] = []
+    /// No swing before this moment is still to come, see `SwingCounter`.
+    public var swingsUntil: Double?
     /// `false` when the recording goes on after a break and what was recorded before it is not counted yet, or cannot be read.
     public var knowsAllSwings = true
 

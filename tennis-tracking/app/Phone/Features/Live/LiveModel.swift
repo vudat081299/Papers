@@ -107,8 +107,10 @@ final class LiveModel {
         askedAt = Date()
         push(stored: true)
         var problem = await source.openWatchApp()
+        // The first time the player reads a question of Health meanwhile; that is no time of the Watch.
+        let askedToOpenAt = Date()
         var repeats = 0
-        while isOpening(info.sessionID), Date().timeIntervalSince(askedAt) < Self.openSeconds {
+        while isOpening(info.sessionID), Date().timeIntervalSince(askedToOpenAt) < Self.openSeconds {
             if source.availability == .reachable {
                 // First what this session is, so that nobody is asked to clap for a camera.
                 push(stored: false)
@@ -116,7 +118,7 @@ final class LiveModel {
                 guard isOpening(info.sessionID) else { return }
                 if reply.ok { return began(at: Date()) }
                 // While it starts, the Watch refuses for a moment. The same words again and again are a real reason.
-                repeats = reply.reason == problem ? repeats + 1 : 0
+                repeats = reply.reason == problem && freshStatus?.state != .starting ? repeats + 1 : 0
                 problem = reply.reason
                 if repeats >= 4 || reply.reason == freshStatus?.problem { break }
             }
@@ -166,6 +168,7 @@ final class LiveModel {
         case .playing, .stopping:
             if recorded == session?.sessionID, recorded != nil {
                 isConfirmed = true
+                if let wrist = status.wrist { correct(wrist) }
             } else if let recorded {
                 await join(recorded)
             } else if isConfirmed {
@@ -187,6 +190,17 @@ final class LiveModel {
         isConfirmed = true
         began(at: Date().addingTimeInterval(-recorded))
         push(stored: false)
+    }
+
+    /// Start was pressed before the Watch had ever said which wrist it is on; peaks of the wrong arm are no strokes.
+    /// The samples stay, and the next packet looks at them in the other way.
+    private func correct(_ wrist: Hand) {
+        guard !joinedLate, let old = session, old.watchWrist != wrist else { return }
+        app.settings.watchWrist = wrist
+        session?.watchWrist = wrist
+        (hits, names, lookedAt) = ([], [:], -.infinity)
+        let (namer, info) = (namer, session ?? old)
+        Task { await namer.warmUp(info) }
     }
 
     private func watch(_ info: SessionInfo, joinedLate: Bool) {
@@ -286,7 +300,8 @@ final class LiveModel {
     }
 
     private func scan(_ session: SessionInfo) async {
-        guard let newest = feed.samples.last?.t, newest - lookedAt >= 0.5 else { return }
+        // With every packet: here the model comes first, and half a second between two looks is more than the way to the web can spare.
+        guard let newest = feed.samples.last?.t, newest > lookedAt else { return }
         lookedAt = newest
         let settled = hits.filter(\.isSettled)
         var found = await namer.scan(feed.samples, after: settled.last?.t ?? -.infinity, info: session)
@@ -297,8 +312,8 @@ final class LiveModel {
         publish()
     }
 
-    /// The names came for a session that is still on the screen.
-    private func isWatching(_ session: SessionInfo) -> Bool { session.sessionID == self.session?.sessionID && step != .over }
+    /// The names came for a session that is still on the screen, with the Watch on the wrist they were made for.
+    private func isWatching(_ session: SessionInfo) -> Bool { session == self.session && step != .over }
 
     // MARK: The screen
 

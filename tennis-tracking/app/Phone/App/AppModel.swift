@@ -54,6 +54,7 @@ final class AppModel {
         let recovery = Task { await closeInterruptedRecordings() }
         self.recovery = recovery
         Task {
+            await cloud.recall()
             await loadTrials()
             await recovery.value
             await inbox.drain()

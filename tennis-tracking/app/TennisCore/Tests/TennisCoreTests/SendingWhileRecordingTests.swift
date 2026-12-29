@@ -226,6 +226,27 @@ final class SendingWhileRecordingTests: XCTestCase {
         try assertSame(phone)
     }
 
+    /// Hours of them would hold up a Start on a Watch that has just opened the app.
+    func testChunksTheIPhoneHasAreNotReadAgain() async throws {
+        let (sender, phone) = (FakeSender(), Phone())
+        let queue = await newQueue(sender)
+        let writer = try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: 100)
+        try writer.append(still(70, from: 0))
+        try await close(writer, queue)
+        try await deliver(sender, queue, to: phone)
+        // Whoever reads it calls it damaged.
+        let chunk = store.url(SessionStore.File.chunk(0), session: id)
+        try Data("x".utf8).write(to: chunk)
+        let later = await newQueue(sender, recording: false)
+        let rescued = try await later.refresh()
+        XCTAssertEqual(rescued, [])
+        let items = await later.items()
+        XCTAssertEqual(items.map(\.state), [.acknowledged])
+        XCTAssertEqual(items.map(\.sampleCount), [7000])
+        await later.pump()
+        XCTAssertTrue(sender.queued().isEmpty)
+    }
+
     /// Files of the earlier recording that finish late must not stand for the new ones.
     func testLateNewsOfAnOlderFileDoesNotCount() async throws {
         let (sender, phone) = (FakeSender(), Phone())
@@ -284,6 +305,96 @@ final class SendingWhileRecordingTests: XCTestCase {
         try await restarted.refresh()
         await restarted.pump()
         XCTAssertEqual(sender.queued().map(\.item), [.chunk(1), .manifest])
+    }
+
+    // MARK: Watched live
+
+    /// Somebody opens and closes the live screen again and again.
+    func testChunksWaitWhileSomebodyWatches() async throws {
+        let (sender, phone) = (FakeSender(), Phone())
+        let queue = await newQueue(sender)
+        let writer = try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: 100)
+        try writer.append(still(61, from: 0))
+        await report(writer, to: queue)
+        XCTAssertEqual(sender.queued().map(\.item), [.chunk(0)])
+        var told = 1
+        for round in 1...4 {
+            await queue.setLive(id)
+            XCTAssertEqual(sender.queued().map(\.item), [.chunk(told - 1)], "the one on its way is left alone")
+            try writer.append(still(120, from: Double(round * 120 - 59), seq: writer.nextSeq))
+            await report(writer, to: queue, from: told)
+            await queue.setLive(id)
+            // The one on its way arrives, or fails and has to wait like the others.
+            let (file, metadata) = try XCTUnwrap(sender.takeFirst())
+            if round != 2 { _ = try phone.receive(file, metadata) }
+            await queue.finished(metadata, delivered: round != 2)
+            await queue.pump()
+            XCTAssertTrue(sender.queued().isEmpty)
+            await queue.setLive(nil)
+            XCTAssertEqual(sender.queued().count, round == 2 ? 3 : 2, "nothing else has to happen before they go")
+            told = writer.chunks.count
+            while sender.queued().count > 1 {
+                let (file, metadata) = try XCTUnwrap(sender.takeFirst())
+                _ = try phone.receive(file, metadata)
+                await queue.finished(metadata, delivered: true)
+            }
+        }
+        try await close(writer, queue)
+        try await deliver(sender, queue, to: phone)
+        XCTAssertEqual(phone.repeated, 0)
+        try assertSame(phone)
+    }
+
+    func testStopWhileSomebodyWatchesSendsEverything() async throws {
+        let (sender, phone) = (FakeSender(), Phone())
+        let queue = await newQueue(sender)
+        await queue.setLive(id)
+        let writer = try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: 100)
+        try writer.append(still(130, from: 0))
+        await report(writer, to: queue)
+        XCTAssertEqual(sender.sentCount, 0)
+        try await close(writer, queue)
+        XCTAssertEqual(sender.queued().map(\.item), [.chunk(0), .chunk(1), .chunk(2), .manifest])
+        // Late news that somebody watches this session, and a watcher that never says goodbye.
+        await queue.setLive(nil)
+        await queue.setLive(id)
+        await queue.pump()
+        try await deliver(sender, queue, to: phone)
+        try assertSame(phone)
+    }
+
+    /// The app is closed while somebody watches: the restarted one sends at once, whether it goes on recording or not.
+    func testAClosedAppForgetsTheWatcher() async throws {
+        for goesOn in [true, false] {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent("motion"))
+            try? FileManager.default.removeItem(at: store.url(TransferQueue.outboxFile, session: id))
+            let (sender, phone) = (FakeSender(), Phone())
+            do {
+                let queue = await newQueue(sender)
+                await queue.setLive(id)
+                let writer = try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: 100)
+                try writer.append(still(130, from: 0))
+                await report(writer, to: queue)
+                XCTAssertEqual(sender.sentCount, 0)
+            }
+            let queue = await newQueue(sender, recording: goesOn)
+            if goesOn {
+                let writer = try MotionChunkWriter(resuming: folder, sessionID: id, sampleRate: 100)
+                await report(writer, to: queue)
+                XCTAssertEqual(sender.sentCount, 3)
+                await queue.setLive(id)
+                try writer.append(still(70, from: 200, seq: writer.nextSeq))
+                await report(writer, to: queue, from: 3)
+                XCTAssertEqual(sender.sentCount, 3)
+                try await close(writer, queue)
+            } else {
+                try await queue.refresh()
+                await queue.pump()
+            }
+            try await deliver(sender, queue, to: phone)
+            XCTAssertEqual(phone.repeated, 0)
+            try assertSame(phone)
+        }
     }
 
     func testAChunkThatChangedOnTheDiskIsNotSentAsTheOldOne() async throws {

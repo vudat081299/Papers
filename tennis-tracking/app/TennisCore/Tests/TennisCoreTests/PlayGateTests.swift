@@ -61,6 +61,22 @@ final class PlayGateTests: XCTestCase {
         for (mine, theirs) in zip(heard, whole) { XCTAssertEqual(mine, theirs, accuracy: 1e-6) }
     }
 
+    /// A far ball that hardly rises above the background. Afterwards it may be missed: the film is still there.
+    func testAFaintHitIsHeardWhileFilming() {
+        let faint = stride(from: 3, to: 60, by: 4).map { Double($0) }
+        var random = SplitMix64(seed: 3)
+        func noise() -> Float { Float(Double(random.next() % 20_001) / 10_000 - 1) }
+        var samples = (0..<Int(62 * Self.rate)).map { _ in noise() * 0.01 }
+        for hit in faint {
+            for i in 0..<240 { samples[Int(hit * Self.rate) + i] += noise() * 0.0235 }
+        }
+        var heard: [Double] = []
+        listen(samples, from: 0) { _, new, _ in heard += new }
+        XCTAssertEqual(heard.count, faint.count)
+        for (mine, hit) in zip(heard, faint) { XCTAssertEqual(mine, hit, accuracy: 0.03) }
+        XCTAssertLessThan(ClapFinder.onsets(samples: samples, sampleRate: Self.rate, startTime: 0).count, faint.count)
+    }
+
     func testABreakInTheSoundMovesTheTimes() {
         var listener = HitListener(sampleRate: Self.rate)
         var heard = listener.add(sound([2], seconds: 5), at: 0)
@@ -120,6 +136,59 @@ final class PlayGateTests: XCTestCase {
             XCTAssertTrue(kept.contains { $0 > 60 })
             XCTAssertLessThan(kept.count, Int(end * 10) - 50)
         }
+    }
+
+    /// The swings of the Watch come seconds late, newest first, again and again, and some of the messages get lost.
+    func testTheGateAgreesWithTheFinderAboutSwings() {
+        for seed in UInt64(1)...12 {
+            var random = SplitMix64(seed: seed)
+            let end = 400.0
+            let hits = randomHits(until: end, seed: seed + 200).filter { !(100..<300).contains($0) }
+            let strokes = randomHits(until: end, seed: seed + 300).filter { Int($0 / 40) % 2 == 0 }
+            // Nobody is ever seen, which must not count against a swing.
+            let looks = stride(from: 0.25, to: end, by: 1).map { (t: $0, sees: false) }
+            let plays = PlayFinder.plays(hits: hits, strokes: strokes, looks: looks, from: 0, to: end)
+
+            var gate = PlayGate(from: 0)
+            var waiting: [Double] = [], strokesUntil = 0.0, longest = 0.0, dropped = 0
+            var (nextHit, nextLook, isLost) = (0, 0, false)
+            for step in 1...Int(end * 10) {
+                let now = Double(step) / 10
+                waiting.append(now - 0.05)
+                while nextHit < hits.count, hits[nextHit] < now { gate.hit(hits[nextHit]); nextHit += 1 }
+                while nextLook < looks.count, looks[nextLook].t < now { gate.look(looks[nextLook].t, sees: false); nextLook += 1 }
+                if step % 30 == 0 {
+                    // Never two in a row.
+                    isLost = !isLost && random.next() % 3 == 0
+                    if !isLost {
+                        let news = RecentSwings(strokes.filter { $0 < now - 1 }, until: now - 1.5)
+                        news.times.reversed().forEach { gate.stroke($0) }
+                        strokesUntil = news.until
+                    }
+                }
+                while let frame = waiting.first {
+                    let verdict = gate.verdict(frame, heardUntil: now, strokesUntil: strokesUntil)
+                    if verdict == .wait { break }
+                    XCTAssertEqual(verdict == .keep, frame < 60 || plays.contains { $0.startT <= frame && frame <= $0.endT }, "seed \(seed), frame \(frame)")
+                    if verdict == .drop { dropped += 1 }
+                    waiting.removeFirst()
+                }
+                longest = max(longest, now - (waiting.first ?? now))
+            }
+            XCTAssertGreaterThan(dropped, 100)
+            XCTAssertLessThan(longest, 3 + 1.5 + 6 + 0.2, "one lost message still leaves time before the limit of the memory")
+        }
+    }
+
+    func testTheLastSwingsAreToldAgain() throws {
+        var counter = SwingCounter()
+        XCTAssertNil(counter.knownUntil)
+        counter.add(still(30, from: 100, swings: [102, 119, 125, 129.95]))
+        XCTAssertEqual(try XCTUnwrap(counter.knownUntil), 129.95, accuracy: 0.05, "the last one may still give way to a faster one")
+        let swings = RecentSwings(counter.times, until: try XCTUnwrap(counter.knownUntil)).moved(by: 1_000)
+        XCTAssertEqual(swings.until, 1_129.95, accuracy: 0.05)
+        XCTAssertEqual(swings.times.map { ($0 * 10).rounded() / 10 }.prefix(2), [1_119, 1_125])
+        XCTAssertGreaterThan(swings.times.count, 1)
     }
 
     /// From the microphone to the verdict: no frame of a play is lost.

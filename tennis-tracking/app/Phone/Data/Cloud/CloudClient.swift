@@ -5,6 +5,9 @@ actor CloudClient {
     private static let apiVersion = "2024-01-01"
     /// Seconds before its end at which a token is replaced.
     private static let margin = 60.0
+    /// Every call waits for the new token, the live row too. A second try soon after a lost answer still gets it: the server takes
+    /// the old refresh token for ten seconds more.
+    private static let refreshPatience = 5.0
 
     private let config: CloudConfig
     private let http: any HTTPSending
@@ -42,8 +45,8 @@ actor CloudClient {
     // MARK: Calls
 
     /// Without a login.
-    func open(_ method: String, _ path: String, query: [URLQueryItem] = [], body: some Encodable & Sendable) async throws -> Data {
-        try await answer(to: request(method, path, query, headers: [:], body: JSONEncoder().encode(body), token: nil))
+    func open(_ method: String, _ path: String, query: [URLQueryItem] = [], body: some Encodable & Sendable, timeout: Double? = nil) async throws -> Data {
+        try await answer(to: request(method, path, query, headers: [:], body: JSONEncoder().encode(body), token: nil, timeout: timeout))
     }
 
     /// As one user. When another one has signed in meanwhile, nothing is sent.
@@ -113,7 +116,7 @@ actor CloudClient {
 
     private func refresh(_ old: CloudTokens) async throws -> CloudTokens {
         do {
-            let data = try await open("POST", "/auth/v1/token", query: [.init(name: "grant_type", value: "refresh_token")], body: ["refresh_token": old.refreshToken])
+            let data = try await open("POST", "/auth/v1/token", query: [.init(name: "grant_type", value: "refresh_token")], body: ["refresh_token": old.refreshToken], timeout: Self.refreshPatience)
             let new = try tokens(from: data)
             // The player signed out while this was under way.
             guard tokens?.refreshToken == old.refreshToken else { throw CloudError.signedOut }

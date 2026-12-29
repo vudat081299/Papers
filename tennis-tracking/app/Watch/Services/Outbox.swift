@@ -12,13 +12,24 @@ final class Outbox {
     @ObservationIgnored private let queue: TransferQueue
     @ObservationIgnored private var retry: Task<Void, Never>?
     @ObservationIgnored private var stall = TransferStall()
+    /// The files wait on purpose.
+    @ObservationIgnored private var isLive = false
 
     init(store: SessionStore, sender: FileSender) { queue = TransferQueue(store: store, sender: sender) }
 
     var waitingFiles: Int { items.filter { $0.state == .sending }.reduce(0) { $0 + $1.totalFiles - $1.sentFiles } }
 
     /// The session being recorded now is left alone.
-    func setRecording(_ id: String?) async { await queue.setRecording(id) }
+    func setRecording(_ id: String?) async {
+        isLive = false
+        await queue.setRecording(id)
+    }
+
+    /// The recording that is watched live, `nil` when nobody watches. Say it again every few seconds: two calls close together may change places.
+    func setLive(_ id: String?) {
+        isLive = id != nil
+        Task { await queue.setLive(id) }
+    }
 
     /// A chunk of the session being recorded travels as soon as it is closed.
     func send(_ chunk: MotionChunkInfo, of session: SessionInfo) async {
@@ -66,7 +77,9 @@ final class Outbox {
 
     /// Also called every few seconds, because a transfer that stands still sends no event.
     func checkForStall() {
-        let isStuckNow = stall.check(items, now: Date().timeIntervalSince1970)
+        let now = Date().timeIntervalSince1970
+        if isLive { stall.restart(now: now) }
+        let isStuckNow = stall.check(items, now: now)
         if isStuckNow != isStuck { isStuck = isStuckNow }
     }
 

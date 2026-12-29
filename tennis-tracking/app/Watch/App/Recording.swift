@@ -18,6 +18,12 @@ struct Recording {
 
     var isStalled: Bool { progress.secondsWithoutSamples > RecorderLimits.stallSeconds }
 
+    /// In session time.
+    var recentSwings: RecentSwings? {
+        guard info.measuresSwing, let until = progress.swingsUntil else { return nil }
+        return RecentSwings(progress.swings, until: until)
+    }
+
     var summary: PlaySummary { PlaySummary(progress: progress, marks: marks, measuresSwing: info.measuresSwing) }
 
     /// Returns `true` when the samples have just stopped coming.

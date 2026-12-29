@@ -24,7 +24,7 @@ final class FilmFilterTests: XCTestCase {
 
     /// Runs `seconds` of filming at two key frames a second and returns which half seconds were kept, in seconds since the start.
     private func kept(_ seconds: Int, knocks: [Double], silence: ClosedRange<Double>? = nil, isZero: Bool = false, look: ((Double) -> Bool?)? = nil,
-                      block: ClosedRange<Double>? = nil) -> (kept: [Double], filter: PlayFilter) {
+                      block: ClosedRange<Double>? = nil, swings: [Double]? = nil, lost: (Double) -> Bool = { _ in false }) -> (kept: [Double], filter: PlayFilter) {
         var filter = PlayFilter(from: Self.start)
         var film = WaitingFilm<Double>()
         var kept: [Double] = []
@@ -41,6 +41,10 @@ final class FilmFilterTests: XCTestCase {
                 if isZero { filter.hear([Float](repeating: 0, count: 1600), rate: Self.rate, at: host) }
             } else {
                 filter.hear(sound(from: time, knocks: knocks), rate: Self.rate, at: host)
+            }
+            // The Watch speaks every three seconds, of what it knew a second and a half ago. `lost`: not this time.
+            if let swings, tenth % 30 == 0, !lost(time) {
+                filter.take(RecentSwings(swings.filter { $0 < time - 1.5 }, until: time - 1.5).moved(by: Self.start))
             }
             film.add(frame: time, at: host, isKey: tenth % 5 == 0, bytes: 1)
             kept += film.settle { filter.verdict($0, now: host) }.frames
@@ -89,6 +93,43 @@ final class FilmFilterTests: XCTestCase {
         filter.startLook(at: 100)
         XCTAssertEqual(filter.verdict(100...100.5, now: 102), .wait)
         XCTAssertEqual(filter.verdict(100...100.5, now: 120), .drop)
+    }
+
+    // MARK: The Watch
+
+    private func isWhole(_ kept: [Double], around swing: Double) -> Bool {
+        stride(from: swing - 2.9, to: swing + 2.95, by: 0.1).allSatisfy { time in kept.contains { abs($0 - time) < 0.01 } }
+    }
+
+    /// Nothing is heard and nobody is seen, only the wrist moves.
+    func testASwingKeepsItsPartWithoutASound() {
+        let swings = [100.0, 131.2, 163.4]
+        let whole = kept(200, knocks: [], look: { $0 < 50 }, swings: swings).kept
+        // Every second message is lost.
+        let halved = kept(200, knocks: [], swings: swings) { Int($0) % 6 == 0 }.kept
+        for kept in [whole, halved] {
+            XCTAssertTrue(swings.allSatisfy { isWhole(kept, around: $0) })
+            XCTAssertFalse(kept.contains { ($0 > 62 && $0 < 96) || ($0 > 104 && $0 < 127) || ($0 > 168 && $0 < 185) })
+        }
+    }
+
+    func testASilentWatchLeavesItToTheSound() {
+        let kept = kept(260, knocks: [150], swings: [100, 180, 230]) { (106..<220).contains($0) }.kept
+        XCTAssertTrue(isWhole(kept, around: 100))
+        XCTAssertTrue(isWhole(kept, around: 150))
+        XCTAssertFalse(kept.contains { ($0 > 105 && $0 < 146) || ($0 > 154 && $0 < 226) }, "nothing is kept only because the Watch is silent")
+        XCTAssertTrue(isWhole(kept, around: 230), "and it counts again once it speaks")
+    }
+
+    func testWithoutAWatchNothingWaitsForIt() {
+        var filter = PlayFilter(from: 0)
+        for tenth in 0..<1_100 { filter.hear(sound(from: Double(tenth) / 10, knocks: []), rate: Self.rate, at: Double(tenth) / 10) }
+        XCTAssertEqual(filter.verdict(100...100.5, now: 110), .drop)
+        filter.take(RecentSwings([], until: 102))
+        XCTAssertEqual(filter.verdict(100...100.5, now: 110), .wait)
+        XCTAssertEqual(filter.verdict(100...100.5, now: 112), .drop)
+        filter.take(RecentSwings([102.5], until: 104))
+        XCTAssertEqual(filter.verdict(100...100.5, now: 110), .keep)
     }
 
     // MARK: The queue

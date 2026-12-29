@@ -73,6 +73,29 @@ public struct LinkReply: Equatable, Sendable {
 
 public enum WatchState: String, Codable, Sendable { case ready, starting, recording, saving, failed }
 
+/// The swings of the last seconds, told again in every status, so that one that gets lost takes none of them with it.
+public struct RecentSwings: Equatable, Sendable {
+    /// Four statuses long.
+    static let seconds = 12.0
+
+    public var times: [Double]
+    /// Every swing before this moment is known.
+    public var until: Double
+
+    public init(_ swings: [Double], until: Double) {
+        times = swings.filter { $0 > until - Self.seconds }
+        self.until = until
+    }
+
+    /// The same swings on a clock that is ahead by `seconds`.
+    public func moved(by seconds: Double) -> RecentSwings {
+        var result = self
+        result.times = times.map { $0 + seconds }
+        result.until += seconds
+        return result
+    }
+}
+
 public struct WatchStatus: Equatable, Sendable {
     /// Empty when no session is running.
     public var sessionID: String
@@ -87,12 +110,14 @@ public struct WatchStatus: Equatable, Sendable {
     public var wrist: Hand?
     /// Why it is not recording, as a sentence for the player. Empty when there is nothing to say.
     public var problem: String
+    /// In Unix time. `nil` while nothing is recorded and on the wrist without the racket.
+    public var swings: RecentSwings?
 
     public init(sessionID: String, state: WatchState, sampleCount: Int, rateHz: Double, battery: Double, queued: Int,
-                wrist: Hand? = nil, problem: String = "") {
+                wrist: Hand? = nil, problem: String = "", swings: RecentSwings? = nil) {
         self.sessionID = sessionID; self.state = state; self.sampleCount = sampleCount
         self.rateHz = rateHz; self.battery = battery; self.queued = queued
-        self.wrist = wrist; self.problem = problem
+        self.wrist = wrist; self.problem = problem; self.swings = swings
     }
 
     public init?(dictionary: [String: Any]) {
@@ -102,13 +127,15 @@ public struct WatchStatus: Equatable, Sendable {
               let battery = number(dictionary["battery"]), let queued = number(dictionary["queued"]) else { return nil }
         self.init(sessionID: sessionID, state: state, sampleCount: Int(samples), rateHz: rate,
                   battery: battery, queued: Int(queued), wrist: (dictionary["watch_wrist"] as? String).flatMap(Hand.init(rawValue:)),
-                  problem: dictionary["problem"] as? String ?? "")
+                  problem: dictionary["problem"] as? String ?? "", swings: RecentSwings(dictionary: dictionary))
     }
 
     public var dictionary: [String: Any] {
         var result: [String: Any] = ["type": "status", "session_id": sessionID, "state": state.rawValue, "sample_count": sampleCount,
                                      "rate_hz": rateHz, "battery": battery, "queued": queued, "problem": problem]
         result["watch_wrist"] = wrist?.rawValue
+        result["swings"] = swings?.times
+        result["swings_until"] = swings?.until
         return result
     }
 }
@@ -297,6 +324,13 @@ public struct TransferMetadata: Equatable, Sendable {
         case .manifest: return .manifest
         case .log: return .log
         }
+    }
+}
+
+extension RecentSwings {
+    fileprivate init?(dictionary: [String: Any]) {
+        guard let times = dictionary["swings"] as? [Any], let until = number(dictionary["swings_until"]) else { return nil }
+        self.init(times.compactMap(number), until: until)
     }
 }
 

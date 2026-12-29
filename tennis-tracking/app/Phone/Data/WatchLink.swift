@@ -23,6 +23,8 @@ final class WatchLink {
     @ObservationIgnored private var silence: Task<Void, Never>?
     /// The player pressed a block button on the Watch.
     @ObservationIgnored var onBlock: ((BlockPress) -> Void)?
+    /// Swings of the last seconds, in Unix time. They come with a status, whatever session it is about.
+    @ObservationIgnored var onSwings: ((RecentSwings) -> Void)?
     @ObservationIgnored private var bridge: Bridge?
     @ObservationIgnored private var upkeep: Task<Void, Never>?
 
@@ -66,6 +68,7 @@ final class WatchLink {
     func take(_ new: WatchStatus) {
         status = new
         statusDate = Date()
+        if let swings = new.swings { onSwings?(swings) }
         note(recording: new.state == .recording && !new.sessionID.isEmpty ? new.sessionID : nil)
         silence?.cancel()
         silence = Task { [weak self] in

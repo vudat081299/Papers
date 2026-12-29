@@ -61,6 +61,9 @@ final class CloudCenter {
 
     // MARK: When to send
 
+    /// Who is signed in, before everything else of a launch: the live screen may be opened at once.
+    func recall() async { ledger = (try? await store.read()) ?? ledger }
+
     /// After the sessions and the trials were read. Called again when the app comes back, in case the phone was still locked the first time.
     func start() async {
         guard let client, !hasStarted else { return }

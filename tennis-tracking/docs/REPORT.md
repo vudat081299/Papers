@@ -87,6 +87,9 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
 
+| Máy chủ: mỗi người chỉ chạm được dòng của mình, giới hạn dung lượng, xoá tài khoản sạch | chạy tay, `backend/test/run.py`, với phần đăng nhập và REST thật của Supabase trên máy này | đạt; chưa thử trên dự án Supabase thật |
+| Cú lên web: 40 cú từ một iPhone giả tới trang đang mở, tính từ lúc đánh | chạy tay | nửa số cú trong 1.64 giây, chậm nhất 1.87 giây; mỗi lượt mạng chậm thêm 200 ms thì 1.88 và 2.21 giây. Đoạn Watch tới iPhone (0.6 giây) và chờ đỉnh cú (0.8 giây) là số giả định, chưa đo |
+
 Buổi dựng sẵn chỉ có một người, nền sạch, máy đứng yên, cảm biến do máy tính sinh ra: nó cho biết các khâu nối đúng với nhau, không cho biết app đúng bao nhiêu trên sân thật.
 
 Hai dòng cuối kiểm đường ống, không phải điểm của model: người trong buổi ấy đã nằm trong tập dạy.
@@ -99,6 +102,8 @@ Hai dòng cuối kiểm đường ống, không phải điểm của model: ngư
 - Stop trên iPhone có tới Watch khi màn hình Watch tắt không; file có về đủ khi app iPhone đang đóng không.
 - Chỗ đứng có lệch đều không: trên video dựng, khung người của Apple kéo xuống dưới bàn chân, nên chỗ đứng lệch khoảng 0.2 m về phía máy quay. App không bù, vì chưa biết người thật có vậy không.
 - Độ đúng khi tìm người trên sân thật; độ đúng khi tìm cú, gọi tên cú bằng Apple Watch.
+- Cú vung thật mất bao lâu để lên web, qua Bluetooth, mạng và máy chủ thật.
+- Vừa quay vừa lọc lúc nghỉ trên iPhone thật: máy nóng, hình rớt; micro nghe tiếng bóng rõ tới đâu.
 - Người chơi có chịu chấm kết quả từng cú không. Không chấm thì không có câu trả lời nào về cú hỏng.
 - Mới kiểm kiểu, chưa chạy: Start khi camera đang bị chiếm, Stop khi đang khởi động, Stop khi app vừa bị đóng, nối lại buổi tập sau khi app Watch tắt.
 
@@ -121,6 +126,22 @@ Khớp giờ:
 - Máy bắn bóng đều nhịp thì chuỗi cú không nói được gì, cần vỗ tay. Micro không nghe được cú của bạn mà lại thiếu vỗ tay thì phải khớp bằng tay.
 - Một cụm vỗ tay lệch dưới 0.25 s so với chuỗi cú vẫn được nhận, nên giờ có thể lệch tới khoảng 0.3 s.
 - Gió giật mạnh vẫn che tiếng vỗ: nghe ra 40% số cụm, gió vừa 68–80%, gió nhẹ 85–100%.
+
+Lọc đoạn có bóng bằng tiếng lúc đang quay (tiếng sân dựng sẵn, 6 trận 15 phút mỗi mức; máy sau vạch cuối 8 m, người kia xa thêm 24 m; mức nền, bước chân, sức đánh là giả định):
+
+| Tiếng nền | Mất cú khi cần to hơn nền 8 lần | Mất cú khi cần 5 lần (đang dùng) | Lúc nghỉ bị giữ, 8 lần → 5 lần |
+|---|---|---|---|
+| 45 dBA | 0% | 0% | 17% → 34% |
+| 50 dBA | 0.4% | 0% | 4% → 9% |
+| 55 dBA | 2.1% | 0.8% | 0% → 1% |
+| 60 dBA | 8.8% | 5.3% | 0% → 0% |
+| 65 dBA | 28% | 17% | 0% → 0% |
+| ve kêu 70 dBA | 87% | 73% | 0% → 0% |
+
+- Cú mất trước hết là cú lẻ của người ở xa: giao hỏng, giao ăn điểm. Trong chuỗi, nghe được cú của người gần là đủ giữ cả chuỗi.
+- Sân yên thì lọc ít tác dụng: gió, bước chân, nói chuyện, nhặt bóng, sân bên giữ lại khoảng 50–90% lúc nghỉ.
+- Có Watch ở tay cầm vợt thì giờ các nhịp vung cũng giữ đoạn phim. Mô phỏng với ngưỡng 8 lần, coi như Watch thấy 98% cú của người gần: mất cú ở nền 65 dBA từ 28% còn 6%, ve kêu 70 dBA từ 87% còn 7%. Chưa mô phỏng lại với code đang dùng.
+- Không có Watch mà sân rất ồn hay có ve kêu thì đừng vừa quay vừa lọc: quay hết, vì cú mất lúc quay là mất hẳn.
 
 Vị trí và tốc độ:
 

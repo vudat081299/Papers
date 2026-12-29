@@ -24,8 +24,9 @@ struct KeychainTokenStore: TokenStore {
 
     func save(_ tokens: CloudTokens) throws {
         // After the first unlock, because a file of the Watch can start the app while the phone is locked.
+        // Never in a backup: on a second phone the same refresh token would end the login of both.
         let values: [String: Any] = [kSecValueData as String: try JSONEncoder().encode(tokens),
-                                     kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
+                                     kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
         var status = SecItemUpdate(item as CFDictionary, values as CFDictionary)
         if status == errSecItemNotFound { status = SecItemAdd(item.merging(values) { $1 } as CFDictionary, nil) }
         guard status == errSecSuccess else { throw Failure(status: status) }

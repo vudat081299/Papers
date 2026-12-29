@@ -85,12 +85,20 @@ final class LiveDelayTests: XCTestCase {
         let cloud: CloudCenter
     }
 
-    private func makeStage(send seconds: Double) async throws -> Stage {
+    /// Sees a stroke while the fastest part of the swing is in the middle of the window.
+    private struct InTheMiddle: StrokeClassifying {
+        let version = "test"
+        func probabilities(window: [Float]) throws -> [Double]? {
+            window[(5 * 90 + 57)...(5 * 90 + 63)].contains { $0 > 9 } ? [0.9, 0, 0, 0, 0, 0.1] : [0, 0, 0, 0, 0, 1]
+        }
+    }
+
+    private func makeStage(send seconds: Double, wrist: Hand = .right, namer: (any LiveNaming)? = nil) async throws -> Stage {
         let (clock, rows) = (Clock(), Rows())
         let repository = SessionRepository(sessions: SessionFixture.temporary(), work: SessionFixture.temporary())
         let app = AppModel(repository: repository, support: SessionFixture.temporary())
         app.settings.racketHand = .right
-        app.settings.watchWrist = .right
+        app.settings.watchWrist = wrist
         let cloud = CloudCenter(client: CloudClient(config: .fake, http: FakeServer(), store: MemoryTokens()), repository: repository,
                                 ledger: SessionFixture.temporary().appendingPathComponent("cloud.json"))
         await cloud.start()
@@ -101,7 +109,7 @@ final class LiveDelayTests: XCTestCase {
             try await rows.take(row, clock: clock, takes: seconds)
         }
         let watch = SilentWatch()
-        let model = LiveModel(app: app, source: watch, namer: SlowNamer(clock: clock), publisher: publisher, clock: { clock.now })
+        let model = LiveModel(app: app, source: watch, namer: namer ?? SlowNamer(clock: clock), publisher: publisher, clock: { clock.now })
         return Stage(model: model, watch: watch, clock: clock, rows: rows, cloud: cloud)
     }
 
@@ -115,7 +123,7 @@ final class LiveDelayTests: XCTestCase {
     }
 
     /// Plays the swings; packets leave every 0.2 s and arrive `delay` later. Returns when the first sample was measured.
-    private func play(_ samples: [MotionSample], on stage: Stage, delay: Double, dropping: Set<Int> = []) async throws -> Double {
+    private func play(_ samples: [MotionSample], on stage: Stage, delay: Double, dropping: Set<Int> = [], waitsForModel: Bool = false) async throws -> Double {
         await stage.model.start()
         let id = try XCTUnwrap(stage.model.session?.sessionID)
         let begin = stage.clock.now
@@ -130,6 +138,8 @@ final class LiveDelayTests: XCTestCase {
                 }
                 next += 1
                 await settle()
+                // A model that really works takes time that this clock does not know.
+                while waitsForModel, stage.model.isNaming { await settle() }
             }
         }
         return begin
@@ -169,6 +179,16 @@ final class LiveDelayTests: XCTestCase {
         XCTAssertEqual(last.strokes.map(\.settled), [true, true, true])
     }
 
+    /// There is no speed to show first, so the model has to see the stroke in time.
+    func testAStrokeOfTheOtherWristLeavesInTime() async throws {
+        let stage = try await makeStage(send: 0.3, wrist: .left, namer: LiveNamer { _ in LiveNamer.Loaded(model: InTheMiddle()) })
+        let swings = (0..<12).map { 2 + Double($0) * 1.63 }
+        let begin = try await play(Self.wrist(swings, seconds: swings.last! + 2), on: stage, delay: 0.35, waitsForModel: true)
+        for swing in swings {
+            XCTAssertLessThanOrEqual(try XCTUnwrap(delays(swing, stage, begin).name), 1.5, "stroke at \(swing)")
+        }
+    }
+
     func testSwingingWithoutAPauseAndALostPacket() async throws {
         for step in [0.5, 0.7, 0.9] {
             let stage = try await makeStage(send: 0.3)
@@ -200,6 +220,24 @@ final class LiveDelayTests: XCTestCase {
         XCTAssertNotNil(delays(2, stage, begin).name)
         XCTAssertNotNil(delays(3.5, stage, begin).name)
         XCTAssertEqual(stage.model.state().web, .online)
+    }
+
+    func testNothingLeavesOnceTheScreenIsClosed() async throws {
+        let stage = try await makeStage(send: 0.1)
+        await stage.model.open()
+        _ = try await play(Self.wrist([2], seconds: 4), on: stage, delay: 0.3)
+        let sent = stage.rows.all.count
+        // The last row is on its way when the network goes.
+        stage.rows.failures = 3
+        let id = try XCTUnwrap(stage.model.session?.sessionID)
+        stage.model.receive(LivePacket(sessionID: id, clockOffset: 0, samples: Self.wrist([], seconds: 6).suffix(20)))
+        await settle()
+        stage.model.close()
+        for _ in 0..<200 {
+            stage.clock.advance(to: stage.clock.now + 0.02)
+            await settle()
+        }
+        XCTAssertEqual(stage.rows.all.count, sent, "it would look as if somebody still played")
     }
 
     func testTheEndIsToldAndTriedAgain() async throws {

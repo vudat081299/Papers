@@ -40,10 +40,12 @@ struct SendConsentPart: View {
 enum SentText {
     static let sent = [
         "Số liệu từng cú: loại, tốc độ vung, đường vung, kết quả",
-        "Chỗ bạn đứng trên sân",
+        "Chỗ bạn đứng và đường chạy trên sân",
         "Nhịp tim và năng lượng, nếu Watch có ghi",
-        "Ngày giờ, tên bài tập, loại máy đã dùng",
+        "Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy đã dùng",
+        "Các thử nghiệm và kết luận app rút ra từ mọi buổi",
+        "Khi mở màn Xem trực tiếp: tốc độ cổ tay, nhịp tim và từng cú, gửi ngay trong lúc chơi",
     ]
     static let kept = ["Video và tiếng", "Mẫu cảm biến gốc của Watch"]
-    static let place = "Số liệu nằm trên máy chủ của app, dùng Supabase. Người dùng khác không xem được. Bạn tắt đồng bộ hoặc xoá tài khoản bất cứ lúc nào."
+    static let place = "Số liệu nằm trên máy chủ của app, dùng Supabase. Người dùng khác không xem được; người quản lý máy chủ thì có thể. Bạn tắt đồng bộ hoặc xoá tài khoản bất cứ lúc nào."
 }

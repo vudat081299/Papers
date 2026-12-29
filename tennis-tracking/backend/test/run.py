@@ -81,13 +81,53 @@ def own_rows(server, a: str, b_user: str):
     check("live: một dòng, giờ đổi mỗi lần ghi", (len(rows), rows[0]["updated_at"] > first), (1, True))
     check("live quá lớn bị chặn", call(server, "POST", "/rest/v1/live?on_conflict=user_id", shot | {"data": {"x": "x" * 20_001}}, a, MERGE)[0], 400)
     check("a không ghi được dưới tên b", call(server, "POST", path, row(ONE, "e", user_id=b_user), a, MERGE)[0], 403)
+    check("live: a không ghi được dưới tên b", call(server, "POST", "/rest/v1/live?on_conflict=user_id", shot | {"user_id": b_user}, a, MERGE)[0], 403)
+    check("answers: a không ghi được dưới tên b", call(server, "POST", "/rest/v1/answers?on_conflict=user_id", answers | {"user_id": b_user}, a, MERGE)[0], 403)
     check("hash sai dạng bị chặn", call(server, "POST", path, row(ONE, "Z"), a, MERGE)[0], 400)
-    check("dòng quá lớn bị chặn", call(server, "POST", path, row(ONE, "e") | {"data": {"x": "x" * 8_000_001}}, a, MERGE)[0], 400)
+    check("dòng quá lớn bị chặn", call(server, "POST", path, row(ONE, "e") | {"data": {"x": "x" * 2_000_001}}, a, MERGE)[0], 400)
 
 
-def strangers(server, a: str, a_user: str, b: str):
+
+def full_account(server, a: str, user: str):
+    """Text that does not compress, as big as one row may be."""
+    server.sql(f"""alter table public.sessions disable trigger sessions_limit;
+        insert into public.sessions (user_id, session_id, started_at, hash, data)
+        select '{user}', gen_random_uuid(), now(), 'ffffffffffffffff',
+               jsonb_build_object('x', (select string_agg(md5(random()::text || g || n), '') from generate_series(1, 60000) n))
+        from generate_series(1, 32) g;
+        alter table public.sessions enable trigger sessions_limit""")
+    path = "/rest/v1/sessions?on_conflict=user_id,session_id"
+    check("tài khoản đầy: buổi mới bị chặn", call(server, "POST", path, row("44444444-4444-4444-8444-444444444444", "a"), a, MERGE)[0], 400)
+    check("tài khoản đầy: buổi đã có vẫn sửa được", call(server, "POST", path, row(ONE, "b", 3), a, MERGE)[0], 200)
+    server.sql("delete from public.sessions where hash = 'ffffffffffffffff'")
+
+def live_ends(server, a: str):
+    def left() -> list:
+        return call(server, "GET", "/rest/v1/live?select=session_id", token=a)[1]
+
+    def show(session_id: str):
+        call(server, "POST", "/rest/v1/live?on_conflict=user_id", {"session_id": session_id, "data": {"v": 1}}, a, MERGE)
+
+    path, other = "/rest/v1/sessions?on_conflict=user_id,session_id", "33333333-3333-4333-8333-333333333333"
+    show(other)
+    call(server, "POST", path, row(ONE, "b", 3), a, MERGE)
+    check("live: gửi buổi khác thì còn", left(), [{"session_id": other}])
+    server.sql("alter table public.live disable trigger live_touch; update public.live set updated_at = now() - interval '2 hours'; alter table public.live enable trigger live_touch")
+    call(server, "POST", path, row(ONE, "b", 3), a, MERGE)
+    check("live: dòng cũ quá một giờ thì mất", left(), [])
+    show(other)
+    call(server, "POST", path, row(other, "e"), a, MERGE)
+    check("live: buổi đã gửi xong thì mất", left(), [])
+    show(other)
+    call(server, "DELETE", f"/rest/v1/sessions?session_id=eq.{other}", token=a)
+    check("live: xoá buổi thì mất", left(), [])
+    show(ONE)
+
+
+def strangers(server, a: str, a_user: str, b: str, b_user: str):
     for name in ("sessions", "answers", "live"):
         mine = f"/rest/v1/{name}?user_id=eq.{a_user}"
+        check(f"a không đổi được chủ của {name}", call(server, "PATCH", mine, {"user_id": b_user}, a)[0], 403)
         before = call(server, "GET", mine, token=a)[1]
         check(f"b không đọc được {name} của a", call(server, "GET", mine, token=b), (200, []))
         check(f"b không sửa được {name} của a", call(server, "PATCH", mine, {"data": {}}, b, {"Prefer": "return=representation"}), (200, []))
@@ -96,7 +136,8 @@ def strangers(server, a: str, a_user: str, b: str):
         for method, body in (("GET", None), ("POST", {"data": {}}), ("PATCH", {"data": {}}), ("DELETE", None)):
             check(f"chưa đăng nhập: {method} {name} bị từ chối", call(server, method, mine, body)[0], 401)
     check("chưa đăng nhập: không gọi được delete_account", call(server, "POST", "/rest/v1/rpc/delete_account", {})[0], 401)
-    check("không gọi được hàm trigger", call(server, "POST", "/rest/v1/rpc/touch_updated_at", {}, a)[0] in (403, 404), True)
+    for name in ("touch_updated_at", "end_live"):
+        check(f"không gọi được hàm trigger {name}", call(server, "POST", f"/rest/v1/rpc/{name}", {}, a)[0] in (403, 404), True)
     check("thiếu khoá công khai", call(server, "GET", "/rest/v1/sessions", headers={"apikey": ""})[0], 401)
     check("quyền trên các bảng", server.sql("select string_agg(distinct grantee || ' ' || privilege_type, ', ' order by grantee || ' ' || privilege_type) from "
           "information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC')"),
@@ -110,6 +151,7 @@ def leaving(server, a: str, refresh: str, a_user: str, b: str):
     left = server.sql(f"select (select count(*) from auth.users where id = '{a_user}'), (select count(*) from public.sessions where user_id = '{a_user}'), "
                       f"(select count(*) from public.answers where user_id = '{a_user}'), (select count(*) from public.live where user_id = '{a_user}'), (select count(*) from public.sessions), (select count(*) from auth.users)")
     check("a hết sạch, b còn nguyên", left, "0|0|0|0|1|1")
+    check("nhật ký đăng nhập không còn email của a", server.sql(f"select count(*) from auth.audit_log_entries where payload::text like '%{a_user}%' or payload::text like '%a@example.com%'"), "0")
     check("token cũ của a không ghi lại được", call(server, "POST", "/rest/v1/sessions", row(ONE, "a"), a)[0], 409)
     check("a không làm mới token được nữa", call(server, "POST", "/auth/v1/token?grant_type=refresh_token", {"refresh_token": refresh})[0], 400)
 
@@ -132,7 +174,9 @@ def main():
                     seen += 1
         a, b = accounts(server)
         own_rows(server, a["access_token"], b["user"]["id"])
-        strangers(server, a["access_token"], a["user"]["id"], b["access_token"])
+        full_account(server, a["access_token"], a["user"]["id"])
+        live_ends(server, a["access_token"])
+        strangers(server, a["access_token"], a["user"]["id"], b["access_token"], b["user"]["id"])
         leaving(server, a["access_token"], a["refresh_token"], a["user"]["id"], b["access_token"])
     print(f"{len(bad)} phép kiểm sai" if bad else "mọi phép kiểm đúng")
     sys.exit(1 if bad else 0)

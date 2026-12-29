@@ -1,4 +1,5 @@
 import AVFoundation
+import TennisCore
 
 /// One video file being made, fed by `CaptureEngine` on its queue. `MovieRecorder` keeps everything, `PlayRecorder` only what has a ball in play.
 protocol FilmWriter: AnyObject, Sendable {
@@ -20,6 +21,8 @@ protocol FilmWriter: AnyObject, Sendable {
     func pause() throws
     /// A block of a trial runs since this time and is kept whole; `nil`: it is over.
     func setBlock(since start: Double?)
+    /// What the Watch felt lately, on the clock of the samples.
+    func take(_ swings: RecentSwings)
     /// Answers with an error when the end of the file is missing; what was written before stays playable.
     func finish(_ completion: @escaping @Sendable (Error?) -> Void)
 }

@@ -15,6 +15,9 @@ public struct SwingCounter: Sendable {
     /// In session time.
     public var times: [Double] { peaks.times }
 
+    /// No later sample changes the swings before this moment. `nil` before the first sample.
+    public var knownUntil: Double? { peaks.settledUntil }
+
     /// The swings in the chunks of one recording, `nil` when one of them cannot be read.
     static func times(in chunks: [URL]) -> [Double]? {
         var counter = SwingCounter()

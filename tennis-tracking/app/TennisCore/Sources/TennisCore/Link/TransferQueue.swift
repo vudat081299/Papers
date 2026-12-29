@@ -56,6 +56,7 @@ public actor TransferQueue {
     private let sender: FileSender
     private var entries: [String: Entry] = [:]
     private var recording: String?
+    private var live: String?
 
     public init(store: SessionStore, sender: FileSender) {
         self.store = store
@@ -70,6 +71,16 @@ public actor TransferQueue {
         entries[id] = entry.outbox.map { Entry(session: entry.session, manifest: nil, outbox: $0.reopened()) }
         sender.cancel(sessionID: id)
     }
+
+    /// The session somebody watches live now. While it is recorded no more files are handed over: they would slow down what is shown.
+    /// Counts for that recording only and is kept nowhere, so neither a Stop nor a restart of the app leaves files behind.
+    public func setLive(_ id: String?) {
+        guard id != live else { return }
+        live = id
+        pump()
+    }
+
+    private var isHeld: Bool { live != nil && live == recording }
 
     /// A chunk of the session being recorded is closed and can travel. Call `pump()` afterwards. Anything about another session
     /// comes too late: `refresh` finds its chunks in the manifest.
@@ -93,6 +104,10 @@ public actor TransferQueue {
         for session in sessions where session.sessionID != recording {
             let id = session.sessionID
             if entries[id]?.outbox?.isWhole == true { continue }
+            if let known = acknowledged(session) {
+                entries[id] = known
+                continue
+            }
             let wasClosed = FileManager.default.fileExists(atPath: store.url(SessionStore.File.manifest, session: id).path)
             do {
                 let manifest = try MotionChunkWriter.recover(directory: store.directory(id), sessionID: id,
@@ -116,7 +131,7 @@ public actor TransferQueue {
 
     /// Hands to the system every file it does not hold yet. Safe to call at any time.
     public func pump() {
-        guard sender.canSend else { return }
+        guard sender.canSend, !isHeld else { return }
         let queued = Dictionary(grouping: sender.queued(), by: \.sessionID)
         for (id, entry) in entries.sorted(by: { $0.value.session.startedAt < $1.value.session.startedAt }) {
             guard let outbox = entry.outbox else { continue }
@@ -202,6 +217,14 @@ public actor TransferQueue {
         guard outbox != old else { return }
         if entries[id]?.outbox != nil { entries[id]?.outbox = outbox }
         save(outbox)
+    }
+
+    /// Nothing of it will be sent, so its chunks need no check. Reading hours of them holds up a Start on a Watch that has just opened the app.
+    private func acknowledged(_ session: SessionInfo) -> Entry? {
+        guard let outbox = saved(session.sessionID), outbox.isAcknowledged,
+              let data = try? Data(contentsOf: store.url(SessionStore.File.manifest, session: session.sessionID)),
+              CRC32.checksum(data) == outbox.manifestCRC32, let manifest = try? TennisJSON.decode(MotionManifest.self, from: data) else { return nil }
+        return Entry(session: session, manifest: manifest, outbox: outbox)
     }
 
     private func saved(_ id: String) -> TransferOutbox? { (try? store.read(TransferOutbox.self, Self.outboxFile, session: id)) ?? nil }
