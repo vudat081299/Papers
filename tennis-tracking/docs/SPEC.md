@@ -264,6 +264,8 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 
 Vừa quay vừa lọc (`keeps: "plays"`): khung hình đã nén và tiếng chưa nén chờ trong bộ nhớ, tối đa 12 giây hay 48 MB, quá mức ấy thì ghi luôn; tới khi biết quanh nó có dấu hay không thì ghi hoặc bỏ. Nghe bằng `HitListener`: như `onsets`, nền tiếng là trung vị 60 giây gần nhất, và chỉ cần to hơn nền 5 lần thay vì 8 (`HitListener.ratio`): cú bỏ sót lúc quay là mất hẳn, còn đoạn giữ thừa thì cắt sau được. Nhịp vung Watch kể trong `status` cũng là dấu: tới muộn, không theo thứ tự giờ, không bị luật “Không có ai” bỏ. iPhone đổi giờ Unix sang giờ phim theo đồng hồ của mình; hai máy lệch dưới một giây là chấp nhận được. Chỉ bỏ một khung khi cả tiếng lẫn nhịp vung đều đã biết tới 3 giây sau nó; Watch im quá 8.4 giây thì chỉ dựa vào tiếng (`PlayFilter.longestWatchSilence`), để kịp quyết định trước trần 12 giây. Chưa có tin nào mang `swings` thì không chờ Watch. 60 giây đầu (`play_keep_first`), lượt thử đang chạy, và lúc không nghe được tiếng thì luôn ghi. Chỗ bỏ là khoảng trống trong giờ khung hình, như khi có cuộc gọi. Ghi lại từ khung hình khoá, nên đoạn dài thêm tối đa 0.5 giây.
 
+Chỗ phim bị ngắt, vì bỏ lúc nghỉ hay vì cuộc gọi, tiếng trong file là khoảng lặng dài đúng bằng ấy: bộ ghi của Apple xếp tiếng nối liền nhau, không chèn thì tiếng sau đó lệch khỏi hình.
+
 `hits` giữ mọi tiếng nghe được. Đổi hằng số, cú hay giờ của Watch thì tính lại `plays` từ `hits`, không nghe lại video.
 
 Python không biết lúc nào trong hình không có ai (`positions.json` chỉ ghi người đeo Watch), nên không bỏ tiếng nào.
