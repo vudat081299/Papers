@@ -61,6 +61,8 @@ struct SessionWork: Codable, Equatable, Sendable {
     var videoRemoved = false
     /// CRC-32 of the manifest for which the Watch was told that everything is here.
     var acknowledged: UInt32?
+    /// The account that sent this session to the web first; no other one sends it.
+    var owner: String?
 
     /// The strokes are at other places in the video, so other frames matter now. The player's answers stay.
     mutating func restartPositions() {

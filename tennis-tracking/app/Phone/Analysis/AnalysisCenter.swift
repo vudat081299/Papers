@@ -90,6 +90,9 @@ final class AnalysisCenter {
         states[id] = nil
     }
 
+    /// Held for the camera, not only because the app is out of sight: then nothing else may work the phone either.
+    var isMakingRoom: Bool { !holds.isSubset(of: ["background"]) }
+
     func hold(_ reason: String) {
         holds.insert(reason)
         task?.cancel()

@@ -3,8 +3,6 @@ import SwiftUI
 /// How far the file is, and what to do with it on the computer.
 @MainActor
 struct WebExportPage: View {
-    private static let dashboard = "https://vudat081299.github.io/Papers/pages/tennis-dashboard.html"
-
     let phase: WebExportModel.Phase
     /// Every session, not a single one.
     let isWholeCollection: Bool
@@ -63,7 +61,7 @@ struct WebExportPage: View {
     private var guide: some View {
         PagePart("Xem trên máy tính", isFirst: true) {
             Text("Gửi file sang máy tính bằng AirDrop, hoặc lưu vào Tệp. Trên máy tính, mở trang Tennis Dashboard rồi chọn file này:").font(.subheadline)
-            Text(Self.dashboard).font(.subheadline.monospaced()).textSelection(.enabled)
+            Text(CloudConfig.dashboard.absoluteString).font(.subheadline.monospaced()).textSelection(.enabled)
             Text("File chỉ có số liệu của các cú, không có video và tiếng.").font(.subheadline)
             if !isWholeCollection {
                 Text("File của một buổi không có phần Trả lời, vì phần ấy cần mọi buổi. Muốn có, hãy xuất từ trang Buổi chơi.")

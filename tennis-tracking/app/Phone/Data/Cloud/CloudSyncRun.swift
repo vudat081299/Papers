@@ -1,0 +1,87 @@
+import Foundation
+import TennisCore
+
+/// The answers rest on the whole history and on the trials, which the layer above knows.
+protocol WebAnswerSource: Sendable {
+    /// Changes when the answers could change although no session did.
+    var version: String { get }
+    /// `nil` when none of the sessions has strokes.
+    func answers(of sessions: [String]) async throws -> WebAnswers?
+}
+
+/// One pass: deletes the rows of deleted sessions, sends what changed, then the answers. Every row is noted at once, so a pass cut off half-way
+/// goes on where it stopped.
+struct CloudSyncRun: Sendable {
+    let userID: String
+    let client: CloudClient
+    let repository: SessionRepository
+    let ledger: CloudLedgerStore
+    let answers: any WebAnswerSource
+    /// Still written to by the analysis.
+    var skipping: Set<String> = []
+    /// Offers the refused ones again.
+    var isAsked = false
+
+    func run(progress: @Sendable (_ done: Int, _ total: Int) -> Void) async throws {
+        let survey = try await CloudSurvey.read(repository, ledger.read(), for: userID)
+        for id in survey.gone {
+            try await client.delete(session: id, as: userID)
+            try await ledger.update { $0.sessions[id] = nil }
+        }
+        let work = survey.entries.filter {
+            ($0.standing == .waiting || isAsked && $0.standing == .refused) && !skipping.contains($0.info.sessionID)
+        }
+        for (index, entry) in work.enumerated() {
+            try Task.checkCancellation()
+            progress(index, work.count)
+            try await send(entry)
+        }
+        try Task.checkCancellation()
+        try await sendAnswers(survey.own)
+        progress(work.count, work.count)
+    }
+
+    private func send(_ entry: CloudSurvey.Entry) async throws {
+        let id = entry.info.sessionID
+        let (userID, fingerprint) = (userID, entry.fingerprint)
+        let data: CloudData
+        do {
+            guard let web = try await repository.webSession(repository.bundle(id)) else { return }
+            data = try CloudData(web)
+        } catch {
+            // One damaged session must not hold back the others. It is not noted, so it is tried again once it is repaired.
+            return Log.fail(.cloud, "read a session for the web", error)
+        }
+        // Deleted, or joined with another one, while it was read.
+        guard repository.exists(id) else { return }
+        let before = try await ledger.read().sessions[id]
+        if before?.owner == userID, before?.hash == data.hash, before?.isRefused == false {
+            try await ledger.update { $0.sessions[id]?.fingerprint = fingerprint }
+            return
+        }
+        // Before it goes out: an answer that never comes back must not leave a row that nobody remembers.
+        try await repository.claim(id, for: userID)
+        try await ledger.update { $0.sessions[id] = .init(owner: userID) }
+        do {
+            try await client.put(session: id, startedAt: entry.info.startedAt, data, as: userID)
+            try await ledger.update { $0.sessions[id] = .init(owner: userID, fingerprint: fingerprint, hash: data.hash) }
+        } catch let error as CloudError where error.isAboutTheRow {
+            try await ledger.update { $0.sessions[id] = .init(owner: userID, fingerprint: fingerprint, isRefused: true) }
+        }
+    }
+
+    private func sendAnswers(_ own: [CloudSurvey.Entry]) async throws {
+        let userID = userID
+        let fingerprint = CloudData.hash((own.map(\.fingerprint) + [answers.version]).joined(separator: "\n"))
+        let before = try await ledger.read().answers[userID]
+        guard before?.fingerprint != fingerprint else { return }
+        guard let made = try await answers.answers(of: own.map(\.info.sessionID)) else {
+            if before != nil { try await client.deleteAnswers(as: userID) }
+            try await ledger.update { $0.answers[userID] = nil }
+            return
+        }
+        let data = try CloudData(made)
+        if before?.hash != data.hash { try await client.put(answers: data, as: userID) }
+        try await ledger.update { $0.answers[userID] = .init(owner: userID, fingerprint: fingerprint, hash: data.hash) }
+    }
+}

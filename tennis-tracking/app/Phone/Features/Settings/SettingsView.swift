@@ -11,6 +11,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: Space.l) {
                     Card("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
+                    CardFrame("Tài khoản") { CardPart { AccountRow(cloud: app.cloud) } }
                     devices
                     about
                 }

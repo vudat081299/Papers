@@ -364,6 +364,7 @@ actor SessionRepository {
         merged.orphans = watch.orphans
         merged.manualPeaks = watch.manualPeaks
         merged.acknowledged = watch.acknowledged
+        merged.owner = watch.owner ?? merged.owner
         try saveWork(merged, watchID)
         try delete(phoneID)
     }

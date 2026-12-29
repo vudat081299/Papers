@@ -9,6 +9,7 @@ final class AppModel {
     let settings: AppSettings
     let link = WatchLink()
     let analysis: AnalysisCenter
+    let cloud: CloudCenter
     private(set) var sessions: [SessionCard]?
     private(set) var trials: [Trial] = []
     var error: String?
@@ -32,6 +33,15 @@ final class AppModel {
         self.support = support
         trialStore = TrialStore(url: support.appendingPathComponent("trials.json"))
         analysis = AnalysisCenter(repository: repository)
+        let client = CloudConfig.bundled().map { CloudClient(config: $0, http: NetworkHTTP(), store: KeychainTokenStore()) }
+        cloud = CloudCenter(client: client, repository: repository, ledger: support.appendingPathComponent("cloud.json"))
+        cloud.surroundings = CloudCenter.Surroundings { [weak self] in
+            self?.analysis.isMakingRoom ?? true
+        } skipping: { [weak self] in
+            Set([self?.analysis.current].compactMap { $0 })
+        } answers: { [weak self] in
+            WebAnswersSource(repository: repository, trials: self?.trials ?? [])
+        }
     }
 
     /// Once per launch, before any screen exists: the system also starts the app in the background, only to hand over a file.
@@ -50,6 +60,7 @@ final class AppModel {
             Log.note(.app, "opened, \(sessions?.count ?? 0) sessions")
             for card in sessions ?? [] { await analysis.refresh(card.id) }
             await inbox.acknowledgeWholeSessions()
+            await cloud.start()
         }
     }
 
@@ -79,6 +90,7 @@ final class AppModel {
             sessions = sessions ?? []
             self.error = "Không đọc được danh sách buổi chơi."
         }
+        cloud.changed()
     }
 
     /// Rows of every session, oldest first, for answers that need more than one.
@@ -168,6 +180,7 @@ final class AppModel {
     private func updateTrials(or message: String, _ change: (TrialStore) async throws -> [Trial]) async -> Bool {
         do {
             trials = try await change(trialStore)
+            cloud.changed()
             return true
         } catch {
             Log.fail(.data, "update the trials", error)

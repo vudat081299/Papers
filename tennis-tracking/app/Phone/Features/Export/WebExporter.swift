@@ -47,12 +47,16 @@ struct WebExporter: Sendable {
                 continue
             }
             if session == nil, !bundle.blocks.isEmpty { played.append(PlayedSession(bundle)) }
-            guard bundle.strokes != nil else {
+            let web: WebSession?
+            do { web = try await repository.webSession(bundle) } catch {
+                output.unreadable += 1
+                continue
+            }
+            guard let web else {
                 output.withoutStrokes += 1
                 continue
             }
-            if session == nil { history.append(SessionRows(bundle)) }
-            let web = await webSession(bundle)
+            if session == nil, bundle.strokes != nil { history.append(SessionRows(bundle)) }
             try writer.append(web)
             output.sessions += 1
             output.strokes += web.strokes.count
@@ -63,18 +67,6 @@ struct WebExporter: Sendable {
         try writer.finish(answers: session == nil ? Self.answers(history, trials: trials, played: played) : nil)
         try Task.checkCancellation()
         return output
-    }
-
-    private func webSession(_ bundle: SessionBundle) async -> WebSession {
-        let id = bundle.info.sessionID
-        // A damaged file of the Watch costs the curves, not the session.
-        let samples = bundle.info.measuresSwing ? (try? await repository.motion(id)) ?? [] : []
-        await repository.releaseMotion()
-        let isSynthetic = bundle.info.drill == "synthetic"
-            || FileManager.default.fileExists(atPath: repository.folder(id).appendingPathComponent("truth.json").path)
-        return WebSession(info: bundle.info, manifest: bundle.manifest, found: bundle.strokes?.strokes ?? [], events: bundle.events,
-                          labels: bundle.labels, outcomes: bundle.outcomes, positions: bundle.positions, sync: bundle.sync,
-                          blocks: bundle.blocks, samples: samples, synthetic: isSynthetic)
     }
 
     /// The same numbers as on the screens Trả lời and Tập. `sessions`: every session with strokes, oldest first;

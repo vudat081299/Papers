@@ -25,14 +25,22 @@ struct HomeMenu: View {
 struct HomeHeading: View {
     let eyebrow: String
     let title: String
+    /// `nil` when nobody is signed in.
+    var cloud: CloudMark?
     let menu: HomeMenu
     let onOpen: () -> Void
+
+    /// One text, so that it breaks like one for very large letters.
+    private var line: Text {
+        guard let cloud else { return Text(eyebrow) }
+        return Text(eyebrow) + Text(" · ") + Text(Image(systemName: cloud.symbol)) + Text(" \(cloud.text)")
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: Space.m) {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(eyebrow).font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint)
+                    line.font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint)
                     // One text, so that the arrow stays with the last word.
                     (Text(title) + Text("\u{00A0}") + Text(Image(systemName: "chevron.right")).font(.title3.bold())).font(.title.bold()).tracking(-0.6)
                         .multilineTextAlignment(.leading)
@@ -41,7 +49,7 @@ struct HomeHeading: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(eyebrow), \(title)")
+            .accessibilityLabel([eyebrow, title, cloud?.text].compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint("Mở buổi này")
             menu
         }

@@ -70,7 +70,7 @@ struct SessionListView: View {
     }
 
     private func home(_ sessions: [SessionCard]) -> some View {
-        HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, menu: menu, onOpen: { path.append($0.id) },
+        HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, cloud: sessions.first.flatMap { app.cloud.mark($0.id) }, menu: menu, onOpen: { path.append($0.id) },
                  onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record)
             .refreshable { await refresh() }
             .asksToDelete($deleting) { card in Task { await app.delete(card.id) } }

@@ -9,6 +9,8 @@ struct HomePage: View {
     let sessions: [SessionCard]
     let states: [String: AnalysisState]
     let videoURL: (String) -> URL
+    /// Of the newest session.
+    let cloud: CloudMark?
     let menu: HomeMenu
     let onOpen: (SessionCard) -> Void
     let onDelete: (SessionCard) -> Void
@@ -27,13 +29,13 @@ struct HomePage: View {
             VStack(spacing: Space.l) {
                 switch top {
                 case .result(let minutes):
-                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, menu: menu, onOpen: openNewest)
+                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, cloud: cloud, menu: menu, onOpen: openNewest)
                     SessionRingHero(minutes: minutes)
                 case .analysis(let story, let minutes):
-                    HomeHeading(eyebrow: day, title: story.title, menu: menu, onOpen: openNewest)
+                    HomeHeading(eyebrow: day, title: story.title, cloud: cloud, menu: menu, onOpen: openNewest)
                     AnalysisRing(story: story, minutes: minutes)
                 case .unknown:
-                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, menu: menu, onOpen: openNewest)
+                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, cloud: cloud, menu: menu, onOpen: openNewest)
                     RingFrame { GoalRing(share: 0, reach: 0.15) } middle: { ProgressView().tint(Palette.onNight) }
                 }
             }

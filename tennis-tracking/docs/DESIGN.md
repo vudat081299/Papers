@@ -14,6 +14,7 @@ Bản vẽ chủ trang đã chốt: `design/iphone.jpg`, `design/watch.jpg`. S�
 | Một cú | Cú này khác cú hay gặp chỗ nào? |
 | Chấm kết quả | Cú này vào hay hỏng? |
 | Trả lời | Tôi hay hỏng khi nào? Chưa đủ cú: còn thiếu gì mới biết? |
+| Tài khoản | Số liệu của tôi đã lên web chưa, và tôi gửi những gì? |
 | Tập | Lượt này đánh cách nào? Xong: đổi cách đánh có đỡ hỏng không? |
 | Chuẩn bị quay, đang quay | Máy đã đặt đúng chưa? Hai máy có đang ghi không? |
 

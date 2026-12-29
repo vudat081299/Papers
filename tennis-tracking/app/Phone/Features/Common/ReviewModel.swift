@@ -101,6 +101,7 @@ final class ReviewModel {
                 rows[index].outcome = outcome
                 rows[index].recordedAt = bundle?.outcomes.first { $0.eventID == item.id }?.updatedAt
             }
+            app.cloud.changed()
             return true
         } catch {
             Log.fail(.data, "save an edit", error)
@@ -128,6 +129,7 @@ final class ReviewModel {
             self.error = Self.notSaved
             return false
         }
+        app.cloud.changed()
         await load()
         return true
     }

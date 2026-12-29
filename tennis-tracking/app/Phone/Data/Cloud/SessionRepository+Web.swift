@@ -1,0 +1,53 @@
+import Foundation
+import TennisCore
+
+/// A session as the web page gets it, in a file or over the network.
+extension SessionRepository {
+    /// `nil` until its strokes have been looked for; without a Watch, its plays. Throws when one of its files is damaged.
+    nonisolated func webSession(_ bundle: SessionBundle) async throws -> WebSession? {
+        let id = bundle.info.sessionID
+        guard isReadyForWeb(id) else { return nil }
+        let film = try store.read(FilmRecord.self, SessionStore.File.film, session: id)
+        let plays = try store.read(PlayFile.self, SessionStore.File.plays, session: id)
+        // Straight from the disk, so that the samples of the session on screen stay at hand. A damaged file of the Watch costs the curves, not the session.
+        let samples = bundle.info.measuresSwing ? (try? store.motion(session: id)) ?? [] : []
+        let isSynthetic = bundle.info.drill == "synthetic"
+            || FileManager.default.fileExists(atPath: folder(id).appendingPathComponent("truth.json").path)
+        return WebSession(info: bundle.info, manifest: bundle.manifest, found: bundle.strokes?.strokes ?? [], events: bundle.events,
+                          labels: bundle.labels, outcomes: bundle.outcomes, positions: bundle.positions, sync: bundle.sync,
+                          blocks: bundle.blocks, samples: samples, synthetic: isSynthetic, film: film, plays: plays)
+    }
+
+    nonisolated func isReadyForWeb(_ id: String) -> Bool {
+        func has(_ name: String) -> Bool { FileManager.default.fileExists(atPath: store.url(name, session: id).path) }
+        if has(SessionStore.File.strokes) { return true }
+        guard has(SessionStore.File.plays), !has(SessionStore.File.manifest) else { return false }
+        return (try? store.read(FilmRecord.self, SessionStore.File.film, session: id))??.withoutWatch == true
+    }
+
+    nonisolated func exists(_ id: String) -> Bool { FileManager.default.fileExists(atPath: folder(id).path) }
+
+    /// Changes with every file that `webSession` reads, and with the app that reads them, without opening one.
+    nonisolated func fingerprint(_ id: String) -> String {
+        // Films, frame times and the log change without changing a number on the web.
+        let left: Set<String> = ["mov", "aside", "tmp", "tfrm", "txt"]
+        let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
+        let folder = folder(id)
+        var parts = ["\(TennisConfig.webSchema) \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "")"]
+        let walker = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: Array(keys))
+        while let url = walker?.nextObject() as? URL {
+            guard !left.contains(url.pathExtension), let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true else { continue }
+            let place = url.pathComponents.suffix(url.pathComponents.count - folder.pathComponents.count).joined(separator: "/")
+            parts.append("\(place) \(values.fileSize ?? 0) \(values.contentModificationDate?.timeIntervalSince1970 ?? 0)")
+        }
+        return CloudData.hash(parts.sorted().joined(separator: "\n"))
+    }
+
+    /// The first account that sends a session keeps it.
+    func claim(_ id: String, for userID: String) throws { try updateWork(id) { $0.owner = $0.owner ?? userID } }
+
+    /// The account is gone, so the next one may send its sessions.
+    func release(owner userID: String) throws {
+        for info in try sessions() where try work(info.sessionID).owner == userID { try updateWork(info.sessionID) { $0.owner = nil } }
+    }
+}

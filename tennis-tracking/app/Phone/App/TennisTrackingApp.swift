@@ -25,8 +25,12 @@ struct TennisTrackingApp: App {
             .onChange(of: scenePhase, initial: true) { _, phase in
                 // The system stops video decoding in the background; finished steps are already saved.
                 switch phase {
-                case .background: delegate.launch.app?.analysis.hold("background")
-                case .active: delegate.launch.app?.analysis.unhold("background")
+                case .background:
+                    delegate.launch.app?.analysis.hold("background")
+                    if let cloud = delegate.launch.app?.cloud { BackgroundSync.finish(cloud) }
+                case .active:
+                    delegate.launch.app?.analysis.unhold("background")
+                    delegate.launch.app?.cloud.wake()
                 default: break
                 }
             }

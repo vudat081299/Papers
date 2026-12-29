@@ -2,8 +2,9 @@
 enum PrivacyText {
     static let title = "Dữ liệu nằm ở đâu"
     static let paragraphs = [
-        "Mọi thứ nằm trên iPhone và Watch của bạn. App không dùng mạng, không tải gì lên.",
+        "Video, tiếng và mẫu cảm biến gốc chỉ nằm trên iPhone và Watch của bạn. App không bao giờ tự gửi chúng đi.",
+        "Không đăng nhập thì số liệu cũng chỉ ở trong máy. Khi bạn đăng nhập và đồng ý, app gửi lên máy chủ số liệu từng cú, chỗ bạn đứng, nhịp tim nếu có, ngày giờ, tên bài tập và loại máy, để xem trên trang web bằng tài khoản của bạn.",
         "Bản sao lưu iPhone, nếu bạn bật, có nhãn, kết quả và dữ liệu cổ tay, không có video.",
-        "Bạn xoá được từng buổi bất cứ lúc nào, trong danh sách buổi chơi.",
+        "Bạn xoá được từng buổi bất cứ lúc nào, trong danh sách buổi chơi. Khi đang đăng nhập, buổi ấy cũng được xoá trên web ở lần đồng bộ sau. Xoá tài khoản thì mọi số liệu trên web mất theo.",
     ]
 }

@@ -10,8 +10,9 @@ import XCTest
 final class WebExportTests: XCTestCase {
     private struct Samples: Decodable { let t: [Double]; let gyro_x, gyro_y, gyro_z: [Float] }
     private struct Session: Decodable {
-        let session: SessionInfo; let manifest: MotionManifest; let sync: SyncRecord?; let strokes: StrokeFile; let labels: [StrokeLabel]
-        let outcomes: [OutcomeRecord]; let positions: [PositionRecord]; let blocks: [BlockRecord]; let samples: Samples
+        let session: SessionInfo; let manifest: MotionManifest?; let sync: SyncRecord?; let strokes: StrokeFile?; let labels: [StrokeLabel]
+        let outcomes: [OutcomeRecord]; let positions: [PositionRecord]; let blocks: [BlockRecord]; let samples: Samples?
+        let film: FilmRecord?; let plays: PlayFile?
     }
     private struct Input: Decodable { let sessions: [Session] }
     private struct Fixture: Decodable { let input: Input; let expected: WebExport }
@@ -28,14 +29,16 @@ final class WebExportTests: XCTestCase {
         for item in sessions {
             let id = item.session.sessionID
             try store.write(item.session, SessionStore.File.session, session: id)
-            try store.write(item.manifest, SessionStore.File.manifest, session: id)
+            if let manifest = item.manifest { try store.write(manifest, SessionStore.File.manifest, session: id) }
             if let sync = item.sync { try store.write(sync, SessionStore.File.sync, session: id) }
-            try store.write(item.strokes, SessionStore.File.strokes, session: id)
+            if let strokes = item.strokes { try store.write(strokes, SessionStore.File.strokes, session: id) }
+            if let film = item.film { try store.write(film, SessionStore.File.film, session: id) }
+            if let plays = item.plays { try store.write(plays, SessionStore.File.plays, session: id) }
             try store.write(item.labels, SessionStore.File.labels, session: id)
             try store.write(item.outcomes, SessionStore.File.outcomes, session: id)
             try store.write(item.positions, SessionStore.File.positions, session: id)
             try store.write(item.blocks, SessionStore.File.blocks, session: id)
-            let gyro = item.samples
+            guard let gyro = item.samples else { continue }
             let samples = gyro.t.indices.map { i in
                 MotionSample(t: gyro.t[i], seq: UInt32(i), acc: .zero, gyro: Vec3(x: gyro.gyro_x[i], y: gyro.gyro_y[i], z: gyro.gyro_z[i]),
                              gravity: .zero, quat: .zero)
@@ -78,6 +81,9 @@ final class WebExportTests: XCTestCase {
         XCTAssertEqual(output.strokes, fixture.expected.sessions.reduce(0) { $0 + $1.strokes.count })
         for (mine, theirs) in zip(made.sessions, fixture.expected.sessions) {
             XCTAssertEqual(mine.synthetic, theirs.synthetic)
+            XCTAssertEqual(mine.plays, theirs.plays)
+            XCTAssertEqual(mine.heart, theirs.heart)
+            XCTAssertEqual(mine.devices, theirs.devices)
             XCTAssertEqual(mine.strokes.map(\.id), theirs.strokes.map(\.id))
             XCTAssertEqual(mine.strokes.map(\.marked), theirs.strokes.map(\.marked))
             XCTAssertEqual(mine.strokes.map(\.modelKind), theirs.strokes.map(\.modelKind))

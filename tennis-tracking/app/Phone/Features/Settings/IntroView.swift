@@ -72,7 +72,7 @@ struct IntroView: View {
         IntroPage("Trước khi quay", "Hỏi người cùng sân") { IntroSymbol(name: "person.2.fill") } content: {
             IntroStep("person.2", "Nói trước với họ", "Cả người ở sân bên cạnh")
             IntroStep("checkmark.circle", "App nhắc lại mỗi buổi", "Bạn xác nhận rồi mới quay được")
-            IntroStep("lock.iphone", "Không gửi đi đâu", "Mọi thứ chỉ nằm trên iPhone và Watch")
+            IntroStep("lock.iphone", "Video ở lại trong máy", "Số liệu chỉ lên web khi bạn đăng nhập và đồng ý")
             MoreText(PrivacyText.paragraphs, title: PrivacyText.title).padding(.top, Space.m)
         }
     }
