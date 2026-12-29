@@ -28,12 +28,13 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 |---|---|---|
 | `session.json` | iPhone (Watch tự tạo khi mất kết nối) | `schema: 1, session_id, player_id, racket_hand: "right"/"left", watch_wrist: "right"/"left", started_at` (ISO 8601 UTC)`, watch_model, phone_model, drill` |
 | `motion/chunk-00000.tmot` … | Watch | mẫu cảm biến, 100 mẫu/giây, mỗi file 60 giây |
-| `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]`; có thể có `clock_offset`: giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên, chép từ `recording.json`; `device`: khối thiết bị (dưới đây); `heart: [{t, bpm}]`; `energy_kcal` |
+| `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]`; có thể có `clock_offset`: giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên, chép từ `recording.json`; `device`: khối thiết bị (dưới đây); `heart: [{t, bpm}]`; `energy_kcal`; `jolts: {count, crc32, bytes}` khi có file dưới đây, `crc32` tính trên nguyên file |
+| `motion/jolts.tjlt` | Watch có gia tốc kế nhanh | lực trên cổ tay 800 mẫu/giây, chỉ một đoạn quanh mỗi nhịp vung; không có thì mọi thứ khác vẫn đủ |
 | `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p60 có tiếng; giờ từng khung hình |
 | `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"`; `from_t, to_t`: lúc bấm Start, Stop; `without_watch: true` khi người chơi quay không cần Watch |
 | `plays.json` | iPhone | `config`, `hits: [t_video]`, `plays: [{start_t, end_t, hits, strokes, sure}]`, giờ video; xoá làm lại được |
-| `curves.json` | iPhone | `from_s, step_s, arm_from_s, arm_step_s, curves: [{event_id, t_watch, curve, arm}]`: đường cong cổ tay và hướng cẳng tay của mọi cú (trừ `none`), như `curve`, `arm` ở mục 7; chỉ có khi Watch ở tay cầm vợt; xoá làm lại được |
-| `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m}` |
+| `curves.json` | iPhone | `from_s, step_s, wrist_from_s, wrist_step_s, curves: [{event_id, t_watch, curve, snap_s, wrist, height_deg, roll_deg}]`: đường cong tốc độ, lúc giật, đường cổ tay và tư thế tay của mọi cú (trừ `none`), như ở mục 7; chỉ có khi Watch ở tay cầm vợt; xoá làm lại được |
+| `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m, place}`; `place` là `corner` (sau góc sân) hay `net` (ở lưới, nhìn về người chơi), thiếu là `corner` |
 | `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
 | `strokes.json` | model | `model_version, config` (hằng số đã dùng; đổi thì app gọi tên lại)`, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
 | `labels.json` | người | mảng `{event_id, t_watch, kind, deleted, author, updated_at}`; model không bao giờ ghi vào |
@@ -44,7 +45,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `recording.json` | Watch | chỉ nằm trên Watch, để ghi tiếp khi app bị tắt |
 | `blocks.json` | iPhone | mảng `{block_id, trial_id, start_t, end_t, drill, arm: "old"/"new"/null, planned_strokes, planned_blocks}`; `planned_blocks` là tổng số lượt đã bốc thăm của thử nghiệm; `drill`, `planned_strokes` được phép trống |
 
-- `curves.json` ghi sau khi tìm cú, hoặc khi cần mà chưa có. Thiếu một cú, cú đổi giờ, hay một trong bốn khoá `…from_s`, `…step_s` thiếu hoặc khác bản này thì làm lại; `manifest.json` đổi thì xoá. Mẫu gốc không còn đủ hay không đọc được thì giữ số cũ của những cú chưa đổi giờ, cú không có `arm` để trống. File xuất cho web lấy `curve`, `arm` từ đây.
+- `curves.json` ghi sau khi tìm cú, hoặc khi cần mà chưa có. Thiếu một cú, cú đổi giờ, hay một trong bốn khoá `…from_s`, `…step_s` thiếu hoặc khác bản này thì làm lại; `manifest.json` đổi thì xoá. Mẫu gốc không còn đủ hay không đọc được thì giữ số cũ của những cú chưa đổi giờ, cú không có `wrist` để trống. File xuất cho web lấy năm số ấy của mỗi cú từ đây.
 - Giờ gốc của Watch là đồng hồ của `CMDeviceMotion.timestamp`; của video là host time của khung hình. Hai giờ này chỉ nối với nhau qua `sync.json`.
 - Mẫu gốc không bao giờ bị sửa.
 - `sync.json` khớp bằng tay: `a = 1`, một hoặc hai `anchors`. Hai cú cách nhau ≥ 60 s và cùng cho một độ lệch (≤ 0.1 s) thì `ok`, còn lại `unverified`.
@@ -95,6 +96,19 @@ Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trốn
 - Watch ghi xuống đĩa mỗi giây một lần, nên tắt đột ngột mất tối đa khoảng 1 giây.
 - Khoảng trống: hai mẫu liền nhau cách trên 0.050 s. Ghi vào manifest, không nội suy che đi.
 
+### `.tjlt`
+
+Vì sao có: ở 100 mẫu/giây, cú giật khi chạm bóng chỉ rơi vào một hai mẫu, nên không biết đúng lúc nào và mạnh bao nhiêu. Hiện chỉ lưu; chưa phép tính nào dùng.
+
+Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_size = 8. Rồi từng nhịp vung, cũ trước: f64 `center` (đỉnh xoay, giờ phiên), f64 `first_t`, u32 `count`, u32 CRC-32 của phần mẫu, và `count` mẫu 8 byte: u16 giờ từ `first_t` (đơn vị 0.00002 s), 3×i16 lực (đơn vị 1/512 g, kẹp ở ±64 g).
+
+- Lực là số đọc thẳng của gia tốc kế, gồm cả trọng lực: bằng `gravity + acc`, tức `−f` của mục 4.
+- Nguồn: `CMBatchedSensorManager` (watchOS 10), chỉ khi `isAccelerometerSupported` và đang có buổi tập; Apple nêu Apple Watch Series 8 và Ultra, 800 mẫu/giây, mỗi giây giao một lần. Tần số thật tính từ giờ của mẫu. Chỉ ghi khi Watch ở tay cầm vợt.
+- Đoạn: từ 0.35 s trước tới 0.25 s sau mỗi nhịp vung đã chốt (`SwingCounter`): trùm khoảng tìm lúc giật của mục 4, mỗi đầu thêm 0.1 s. Nhịp vung ở khoảng một giây cuối buổi có thể không có đoạn.
+- Cỡ: 480 mẫu, 3.9 KB mỗi nhịp vung; 1,000 nhịp là 3.9 MB, so với 46 MB của mẫu gốc trong 2 giờ. Ghi cả buổi ở 800 mẫu/giây sẽ là 46 MB nữa.
+- Không đi đường `TLIV`, không gửi lúc đang ghi: nhịp vung mới còn nối vào cuối file. Bị cắt ngang thì giữ các nhịp vung còn nguyên.
+- Cảm biến này không có, báo lỗi, hay file không ghi được: thôi ghi file này, buổi vẫn chạy như thường.
+
 ### `.tfrm`
 
 `TFRM`, u16 version = 1, u16 = 0, u64 count, rồi `count` số f64: host time của từng khung hình đã ghi vào video. `count` = 0 thì suy từ độ dài.
@@ -110,7 +124,7 @@ Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trốn
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, swings?, swings_until?}`; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 12 giây trước `swings_until`, nên mất ba tin liền vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
 | Watch → iPhone | `sendMessageData`, 5 lần một giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
-| Watch → iPhone | `transferFile`, từng chunk, manifest sau cùng | metadata `{type: "chunk"/"manifest"/"log", session_id, index, crc32, count, session}` |
+| Watch → iPhone | `transferFile`, từng chunk, manifest sau cùng | metadata `{type: "chunk"/"jolts"/"manifest"/"log", session_id, index, crc32, count, session}` |
 
 Bắt đầu và dừng:
 
@@ -155,9 +169,9 @@ Xem trực tiếp:
 Gửi file:
 
 - iPhone đang mở màn xem trực tiếp của phiên đang ghi: Watch chưa giao thêm file nào cho hệ thống, để Bluetooth dành cho gói `TLIV`; file đang gửi dở thì để yên. Hết xem hoặc Stop thì gửi nốt ngay. Watch không ghi việc hoãn này xuống đĩa.
-- Chunk đã đóng thì gửi ngay trong lúc ghi; manifest và chunk cuối gửi sau Stop. Chunk đã đóng không đổi nữa, trừ khi ghi tiếp phiên cũ.
+- Chunk đã đóng thì gửi ngay trong lúc ghi; chunk cuối, `jolts.tjlt` rồi manifest gửi sau Stop. Chunk đã đóng không đổi nữa, trừ khi ghi tiếp phiên cũ.
 - Ghi tiếp phiên đã gửi: chunk mới tới trước manifest mới. iPhone cất chunk mà manifest đang có không nhắc tới, và chưa ack; manifest mới tới mới xét đủ hay chưa.
-- iPhone nhận trùng thì bỏ qua theo `(session_id, index, crc32)`. Chỉ ack khi đủ mọi chunk trong manifest và CRC đều đúng.
+- iPhone nhận trùng thì bỏ qua theo `(session_id, index, crc32)`. Chỉ ack khi đủ mọi chunk, và `jolts.tjlt` nếu có, trong manifest và CRC đều đúng. Phiên ghi tiếp rồi dừng lại thì `jolts.tjlt` mới thay file cũ.
 - Phiên Watch đang ghi mà iPhone mới có vài chunk thì chưa vào danh sách buổi. Watch báo thôi ghi, hoặc im quá 10 giây, thì hiện là đang chờ Watch.
 - Mở app: buổi đã đủ mà chưa từng ack thì ack lại.
 - Buổi người chơi đã xoá trên iPhone: bỏ file đến sau, vẫn ack bằng `count` và `crc32` của manifest để Watch thôi gửi và cho xoá.
@@ -196,7 +210,7 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 | Nghe vỗ tay lúc đang vỗ (Watch) | cùng luật Tìm vỗ tay. Sai nhịp thì tính lại từ cái vỗ mới nhất; quá 0.75 s sau cái đầu hoặc 1.6 s sau cái thứ hai thì về không. Đủ ba khi đã qua 0.25 s sau cái thứ ba. Chỉ là Watch cảm thấy, không nói hai đồng hồ đã khớp | như Tìm vỗ tay |
 | Khớp giờ | `t_video = a·t_watch + b`. Vỗ tay phải hợp với chuỗi cú, xem “Chọn giờ” bên dưới. Từ các cụm vỗ tay: trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
 | Khớp bằng chuỗi cú | thử độ lệch mỗi 0.05 s, đếm cặp gần nhau < 0.15 s, lấy đỉnh cao nhất; rồi lấy trung vị độ lệch của các cặp. Mỗi bên cần ≥ 20 cú, và phải có ≥ 20 cặp trùng. **Rõ** khi `nhất − nhì ≥ 1.5·√nhì`; `nhì` là số cặp nhiều nhất ở độ lệch cách chỗ nhất trên 0.5 s | mô phỏng 150 buổi toàn nhiễu: `(nhất − nhì)/√nhì` cao nhất 1.03 |
-| Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện đòi ≥ 8 điểm, ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét), và `rms_m` ≤ 0.7 |
+| Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện sau góc sân đòi ≥ 8 điểm, ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét), và `rms_m` ≤ 0.7; ở lưới xem “Chỗ đặt máy” bên dưới |
 | Bám người (chỉ app làm) | Kalman vận tốc không đổi (4 trạng thái) cho người chơi và cho từng người khác; ghép mỗi người với khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m (`Δt` tối đa 1 s); quá 1 s không thấy thì mất dấu; người khác được nhớ thêm 3 s | nhiễu đo 0.15 m, gia tốc 3 m/s²; phân vân 0.3, sau khi đứt quãng 0.7 |
 | Làm mượt | cùng Kalman ấy, chạy xuôi rồi ngược (Rauch–Tung–Striebel) | như trên |
 | Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between`; ở nửa sân xa (`x > 11.885`): trống |
@@ -251,7 +265,35 @@ Chi tiết để hai bên ra cùng số:
 
 Toạ độ sân: gốc ở góc sân đôi, `x` dọc sân 0–23.77 m, `y` ngang sân 0–10.97 m. Độ sâu = khoảng cách ra sau vạch cuối gần hơn: `max(−x, x − 23.77)`; số âm là đứng trong sân.
 
-Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=0, `near_service` x=5.485, `net` x=11.885, `far_service` x=18.285, `far_base` x=23.77. Vạch dọc: `left_doubles` y=0, `left_singles` y=1.372, `center` y=5.485, `right_singles` y=9.598, `right_doubles` y=10.97. `center` chỉ có ở hai vạch giao bóng và lưới; `doubles` không có ở vạch giao bóng.
+Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=0, `near_service` x=5.485, `net` x=11.885, `far_service` x=18.285, `far_base` x=23.77. Vạch dọc: `left_doubles` y=0, `left_singles` y=1.372, `center` y=5.485, `right_singles` y=9.598, `right_doubles` y=10.97. `center` ở vạch cuối là dấu ngắn giữa vạch; `doubles` không có ở vạch giao bóng. Có 21 điểm.
+
+### Chỗ đặt máy
+
+`near_*` luôn là nửa sân người chơi đứng, dù máy ở đâu; `left`, `right` luôn là trái, phải của người đứng sau vạch cuối ấy và nhìn về lưới. Vì vậy vùng đứng, độ sâu, `isFar` và trang web không cần biết máy đặt ở đâu. Ở lưới, giao diện gọi trái phải theo hình người dùng thấy rồi ghi tên theo toạ độ sân. Đổi sân thì phải quay máy và chạm lại vạch.
+
+| | Sau góc sân (`corner`) | Ở lưới (`net`) |
+|---|---|---|
+| Chỗ đặt | sau góc sân 6 m (0.5×), 7 m (1×), cao 2 m | cạnh cột lưới, cao từ 2 m trên chân máy hay gậy nối (cột chỉ cao 1.07 m), nhìn về giữa vạch cuối; chỉ 1× |
+| Giao điểm thấy được | gần hết 21 điểm | 8: năm trên vạch cuối, ba trên vạch giao bóng |
+| Tối thiểu | 8 điểm, 2 trên vạch cuối | 6 điểm, 3 trên vạch cuối, 2 trên vạch giao bóng |
+| `rms_m` tối đa | 0.7 | 0.35 |
+
+Sai chỗ đứng, **mô phỏng**. Nhiễu chân người chỉnh cho khớp số đo thật sau góc sân (giữa 0.15 m, p95 0.40 m), bằng hai cách: 8 điểm ảnh ở mọi khoảng cách, hoặc 2.5% chiều cao người trong hình. Số thật ở lưới chưa đo; nó có thể nằm giữa hai cách. Sai chạm vạch 2–3 điểm ảnh, hình 1920 × 1080. “Sai vùng” là phần cú bị xếp sang vùng đứng khác.
+
+| Chỗ đặt | Độ sâu: giữa (m) | Độ sâu: p95 (m) | Sai vùng |
+|---|---|---|---|
+| Sau góc, 2 m, 1× | 0.11–0.12 | 0.37–0.39 | 12% |
+| Sau góc, 2 m, 0.5× | 0.09–0.14 | 0.28–0.48 | 9–15% |
+| Cột lưới, 1.07 m, 1× | 0.36–0.65 | 1.1–2.1 | 37–55% |
+| Cột lưới, 2 m, 1× | 0.19–0.35 | 0.6–1.1 | 21–37% |
+| Cột lưới, 3 m, 1× | 0.13–0.24 | 0.4–0.8 | 14–27% |
+| Cột lưới, 2 m, 0.5× | 0.21–0.67 | 0.6–2.2 | 23–56% |
+
+- Sáu điểm so với đủ tám, sai chạm 2 điểm ảnh, cao 2 m, 1×: riêng phần sai do chạm vạch tăng 1.2 lần ở mức giữa, 1.3 lần ở p95; tính cả nhiễu chân thì chỉ 1.00–1.04 lần, bộ sáu điểm xấu nhất 1.04–1.07 lần.
+- Ở 0.5× người chơi chỉ cao 8% khung hình (1×: 15%), mà 1× đã thấy đủ tám điểm và chỗ đứng sau vạch, nên ở lưới app chỉ dùng 1×.
+- App ước sai số của từng buổi từ `homography`: số mét mà 6 điểm ảnh theo chiều dọc phủ ở giữa vạch cuối. Tới 0.25 m: không nói gì. Tới 0.4 m: báo tới một phần ba số cú có thể sai vùng. Hơn nữa: báo tới một nửa, và đòi nâng máy. Báo ở màn chuẩn bị quay, ở phần đứng đâu thì hỏng và ở độ tin dữ liệu.
+- Xếp sai vùng không phụ thuộc cú vào hay hỏng nên làm mờ khác biệt giữa các vùng chứ không tạo ra khác biệt giả. Lời khuyên vì thế vẫn dùng các buổi ấy.
+- Ở lưới, hình không thấy bóng rơi đâu: màn chấm nhắc điều ấy và không tự coi cú không bấm là vào. Trên sân thì bấm Mark khi vừa hỏng.
 
 ### Đoạn có bóng
 
@@ -274,27 +316,64 @@ Python không biết lúc nào trong hình không có ai (`positions.json` chỉ
 
 Nhịp tim lúc đánh: số đo gần cú nhất, cách không quá 15 giây (`heart_reach_s`); xa hơn thì trống.
 
-### Cẳng tay
+### Đường cổ tay
 
-Mỗi cú có một đường: cẳng tay chỉ về đâu, mu bàn tay quay về đâu, từ 0.6 s trước tới 0.4 s sau cú. Đây là số **đo**. Vị trí khuỷu, vai và đường của vợt thì không đo được, nên không có ở đâu cả.
+Mỗi cú có một đường: cổ tay đi qua đâu, từ 0.6 s trước tới 0.4 s sau **lúc giật**, tính bằng mét. Người đứng yên hay chạy đều thì cảm biến không phân biệt được, nên đường là so với chính người ấy đang chuyển động đều. Không biết lưới ở đâu, vợt đi đâu, khuỷu gập bao nhiêu.
+
+Điều kiện: như điều kiện để gọi tên cú (`rotation`, `acceleration`, `gravity`, trục `core_motion`), và Watch ở tay cầm vợt. Dưới đây `f = −(gravity + acc)` là lực riêng, đơn vị g.
 
 | Việc | Cách | Hằng số |
 |---|---|---|
-| Điều kiện | như điều kiện để gọi tên cú (`rotation`, `acceleration`, `gravity`, trục `core_motion`), và Watch ở tay cầm vợt | |
-| Bàn tay ở phía nào | trục x của Watch nằm dọc cẳng tay, nhưng chỉ về bàn tay hay khuỷu thì tuỳ tay đeo và núm xoay. Lấy trung bình lực riêng `−(gravity + acc)` theo x trên cả phiên: âm là x chỉ về bàn tay (`side` = 1), dương là về khuỷu (−1), vì cả buổi bàn tay thường thấp hơn khuỷu. Nhỏ quá thì 0: phiên ấy không có đường nào | `arm_min_hang_g` 0.2 |
-| Mẫu cần có | từ mẫu cuối cùng không muộn hơn `cú − 1 s` tới mẫu đầu tiên không sớm hơn `cú + 1 s`; thiếu, hoặc có khoảng trống > 0.05 s: không có đường | `arm_window_s` 1.0 |
-| Xoay | mẫu đầu là hướng gốc; `R_k = R_{k−1} · exp((ω_{k−1} + ω_k)/2 · Δt)`, `exp` là phép xoay theo vectơ (Rodrigues). Không dùng `quat`: cách này chạy được với mọi cảm biến có con quay | |
-| Phương thẳng đứng | trung bình của `R_k · lực riêng` trên các mẫu ấy, chuẩn hoá; độ dài dưới 0.5 g thì không có đường | `arm_min_up_g` 0.5 |
-| Phía trước | cẳng tay `h = side · R x`; lấy `h(+0.1 s) − h(−0.2 s)`, bỏ phần thẳng đứng, chuẩn hoá. Dài dưới 0.5 thì không có đường | `arm_aim_from_s` −0.2, `arm_aim_to_s` 0.1, `arm_min_aim` 0.5 |
-| Trục của cú | z lên trời, y phía trước, x = y × z (bên phải) | |
-| Lưới giờ | 51 điểm, nội suy tuyến tính `h` và mu bàn tay `b = R z`, chuẩn hoá, bỏ khỏi `b` phần dọc theo `h` | `web_arm_from_s` −0.6, `web_arm_to_s` 0.4, `web_arm_step_s` 0.02 |
-| Ba góc | ngang `atan2(−x, y)` của `h`: 0 là phía trước, dương là sang trái. Ngẩng `atan2(z, √(x²+y²))`. Lăn: góc từ `u` tới `b` quanh `h`, `atan2(b·(h × u), b·u)`, `u` là hướng của mu bàn tay khi ngửa lên hết mức: `(sin ngang · sin ngẩng, −cos ngang · sin ngẩng, cos ngẩng)` | |
-| Đóng gói | mỗi góc một byte có dấu, đơn vị 1/256 vòng, làm tròn nửa thì ra xa 0, tràn thì quấn vòng; thứ tự ngang, ngẩng, lăn của từng điểm; base64 | |
+| Lúc giật | trong `[cú − 0.25, cú + 0.15]`, cỡ giật của mẫu i là `‖f_i − (f_{i−1} + f_{i+1})/2‖`; khoảng trống > 0.05 s thì là 0. Lớn nhất dưới 2 g: **không thấy giật**. Lúc giật là mẫu đầu tiên có cỡ giật ≥ nửa cỡ lớn nhất, không sớm hơn mẫu lớn nhất quá 0.045 s (vợt còn rung sau khi chạm, và rung có thể mạnh hơn) | `snap_before_s`, `snap_after_s`, `snap_min_g`, `snap_onset`, `snap_onset_s` |
+| Gốc `c` | lúc giật; không thấy giật thì là đỉnh xoay của cú | |
+| Mẫu cần có | từ mẫu cuối cùng không muộn hơn `c − 1 s` tới mẫu đầu tiên không sớm hơn `c + 1 s`; thiếu, hoặc có khoảng trống > 0.05 s: không có đường | `wrist_window_s` 1.0 |
+| Xoay | mẫu đầu là hướng gốc; `R_k = R_{k−1} · exp((ω_{k−1} + ω_k)/2 · Δt)`, `exp` là phép xoay theo vectơ (Rodrigues). Không dùng `quat` | |
+| Phương thẳng đứng | `g` là trung bình của `R_k f_k` trên các mẫu ấy; độ dài dưới 0.5 g thì không có đường; `u = g/‖g‖` | `wrist_min_up_g` 0.5 |
+| Vị trí | gia tốc `R_k f_k − g`, cộng dồn hình thang thành vận tốc (9.80665 m/s² mỗi g); trừ vận tốc trung bình của cả cửa sổ (tích phân của nó chia bề dài); cộng dồn lần nữa thành vị trí. Nội suy tuyến tính ở 51 điểm, trừ vị trí ở `c` | `web_wrist_from_s` −0.6, `web_wrist_to_s` 0.4, `web_wrist_step_s` 0.02 |
+| Trục | `y` là hướng cổ tay đi trong 0.06 s cuối trước `c`, bỏ phần thẳng đứng; đi ngang dưới 0.05 m thì không có đường. `z = u`, `x = y × z` (bên phải) | `wrist_aim_s` 0.06, `wrist_min_aim_m` 0.05 |
+| Gia tốc của điểm | số lớn hơn của: nội suy tuyến tính `‖R_k f_k − g‖`, và mẫu lớn nhất cách điểm không quá 0.012 s | `web_wrist_reach_s` 0.012 |
+| Đóng gói | mỗi điểm bốn byte: ba byte có dấu là bước từ điểm trước (hiệu của hai vị trí đã làm tròn về 0.004 m; điểm đầu là 0; kẹp ±127), một byte không dấu là gia tốc (0.2 g, kẹp 255). Làm tròn nửa thì ra xa 0; base64 | `web_wrist_unit_m`, `web_wrist_unit_g` |
+| Bàn tay ở phía nào | trung bình `f` theo x trên cả phiên: âm là x chỉ về bàn tay (`side` = 1), dương là về khuỷu (−1); dưới 0.2 g là 0 | `wrist_min_hang_g` 0.2 |
+| Tư thế tay | ở `c − 0.015 s`, nội suy tuyến tính `h = side · R x` (chuẩn hoá) và `b = R z`. Độ cao: `asin(h·u)`, dương là bàn tay cao hơn khuỷu. Độ xoay: `atan2(b·(h × u), b·u − (b·h)(h·u))`, người thuận trái thì đổi dấu: dương là ngửa tay hơn. Không thấy giật, `side` = 0: trống | `wrist_hold_s` 0.015 |
+| Tốc độ xoay lúc vào bóng | tính từ `curve` và `snap_s`, không ghi trong file: trung bình `curve` nội suy tại `snap_s − 0.02·j`, j = 1…4. Giao bóng, đập: số lớn nhất với j = 1…10. Vô lê, không thấy giật, có điểm trống: không có | `turn_in_points` 4, `turn_in_serve_points` 10 |
 
-- “Phía trước” là hướng bàn tay đi lúc vung nhanh, **không phải hướng lưới**: Watch không biết lưới ở đâu. Vì vậy đánh chéo hay dọc dây trông như nhau.
-- Người thuận trái không bị lật gương: đường là đúng như đã vung.
-- Đo trên 21 buổi đánh thật của Silent Impact (10 người, 2,257 cú, cảm biến Xsens, chưa phải Apple Watch): cả 21 buổi biết đúng phía bàn tay, 98.5% số cú có đường. Hai cú cùng loại của một người lệch nhau trung vị 33°, khác loại 82°; năm cú giống nhất gọi đúng loại 97%. Phương thẳng đứng sai cỡ 5°, phía trước cỡ 7°.
-- Bàn tay vẽ từ đường này là bàn tay **so với khuỷu**. So với gia tốc đo được, nó giải thích khoảng 70% chuyển động của bàn tay ở cú thuận, 50% ở cú trái, 30% ở giao bóng; phần còn lại do vai và thân.
+Giới hạn, đo trên 21 buổi đánh thật của Silent Impact (10 người, 2,257 cú, cảm biến Xsens hạ xuống 100 Hz, **chưa phải Apple Watch**):
+
+- 98–99% số cú có cú giật. Trong 0.3 s trước đó, chỉ 2–3% số cú thuận, trái có mức giật ấy, nhưng giao bóng thì 27%: giao hụt bóng không nhận ra được. Khung vợt hay chân giậm cũng giật như bóng, nên gọi là “lúc giật”, thường là lúc bóng chạm vợt.
+- Lúc giật đọc từ 120 Hz và 100 Hz cách nhau không quá 11 ms ở 91% cú thuận, 86% cú trái, 73% giao bóng. Lệch 10 ms là hướng tay lệch 9–10°: không kết luận gì từ một cú lệch ít hơn thế.
+- Nếu Watch làm mượt gia tốc thì cỡ giật giảm còn khoảng một phần ba. Ngưỡng 2 g phải xem lại trên Watch thật trước tiên.
+- Cỡ giật không so được giữa hai cú: nó tuỳ bóng chạm giữa hai mẫu ở đâu, và 17% số cú có một trục chạm trần 16 g quanh lúc ấy (giao bóng 61%). Màu của đường chỉ nói giật **ở đâu**.
+- Sai số của vị trí: cảm biến 1–5 cm quanh lúc giật; người chơi đang tăng tốc 2 m/s trong cửa sổ thì 5–12 cm. Tin được trong khoảng −0.4 tới +0.2 s; ở hai đầu có thể lệch 17–34 cm.
+- Hướng cẳng tay một mình chỉ giải thích 68, 52, 30% đường đi ấy (thuận, trái, giao bóng); vì vậy đường không vẽ từ khuỷu.
+- Độ duỗi khuỷu không đo được: bán kính tính từ gia tốc và tốc độ xoay của hai đoạn 0.04 s liền nhau chỉ khớp 0.4–0.7. Tay duỗi hơn chỉ thấy qua đường dài và rộng hơn.
+- Tư thế tay: hai nửa mẫu xen kẽ của cùng một cú khớp nhau 0.78–0.93 ở cú thuận, cú trái; gần 0 ở giao bóng, nên trang không hiện cho giao bóng, đập, vô lê. Độ xoay chỉ dùng khi đã trừ mức giữa của chính buổi ấy, vì đồng hồ mỗi buổi đeo lệch một chút. Nó là độ xoay của cổ tay đeo đồng hồ, không phải góc mặt vợt.
+
+### Lời khuyên
+
+Mất nhiều bóng nhất ở đâu, buổi tới thử gì, ba cú nên xem lại, tỉ lệ vào sân của một buổi. App iPhone và trang web nói cùng một điều khi có cùng dữ liệu. Code: `losses.py`, `pages/js/tennis-dashboard-advice.js`; đáp án chung `fixtures/advice.json`.
+
+Đầu vào: mọi buổi có cú, theo `started_at` rồi `session_id`; mỗi cú có `t`, `kind` (nhãn của người thắng), `outcome`, `depth_m`, `run_mps`, được đánh dấu không, xem lại được không, và `way`. `way` là `id` của nhóm cú (mục 7, Nhóm cú, gom trên chính các buổi ấy) khi loại cú ấy ở trạng thái `split`; là `odd` khi cú không giống nhóm nào; còn lại trống.
+
+Ba định nghĩa dùng chung, mọi màn hình theo:
+
+- **Vùng đứng**: khoảng cách sau vạch cuối, làm tròn về 0.01 m trước: `inside` dưới 0, `near` dưới 1 m, `mid` dưới 2 m, `far` từ 2 m. Không thêm, không gộp vùng.
+- **Tỉ lệ vào sân**: luôn của **một** loại cú, có tên loại cú đi kèm; không bao giờ gộp mọi loại. `in / (in + net + out)`, hiện khi có ≥ 30 cú rõ kết quả và loại ấy đã chấm ≥ 80% số cú của buổi (`unsure` cũng là đã chấm); chưa đủ thì chỉ nói số cú. Con số của buổi là loại có nhiều cú rõ kết quả nhất.
+- **Tuần**: 7 ngày đếm lùi, không phải tuần theo lịch: nửa tuần theo lịch trông như nghỉ.
+
+| Việc | Cách | Hằng số |
+|---|---|---|
+| Cú dùng được | rõ kết quả, thuộc loại cú đã chấm ≥ 80% trong buổi ấy: người chỉ chấm vài cú thường chọn cú hỏng. Chỉ thuận, trái, hai loại vô lê; không tính giao bóng, đập bóng, vì hỏng quả giao một chưa mất điểm mà máy chưa biết quả nào là quả một. 40 buổi gần nhất còn cú như vậy. Từ một nửa số cú có vị trí thì chỉ giữ cú có vị trí; ít hơn thì bỏ vị trí, không chia vùng | `advice_scored` 0.8, `advice_sessions` 40 |
+| Ô | cả một loại cú; loại × vùng đứng; loại × kiểu. Mỗi ô ≥ 30 cú, không quá 80% số cú của tất cả, và ô hẹp không quá 80% số cú của loại ấy. Thiếu: dưới 60 cú hay không cú nào hỏng là `results`; dưới hai ô là `cells` | `advice_min_strokes` 30, `advice_part` 0.8 |
+| Mỗi ô | trong từng buổi: độ dốc của hỏng (0/1) theo “ở ô này” (0/1) sau khi trừ trung bình buổi và phần đi theo `t`; gộp các buổi như “Cách chung” ở mục 7. p nhân với số ô, và bằng 1 khi ô không hỏng nhiều hơn; khoảng ở mức `0.05 / số ô` | |
+| Kéo về 0 | `T` = trung bình của `d² − se²` trên các ô (ô chỉ có một buổi góp 0), không dưới 1e-6; `d' = d · T/(T + se²)`; bóng mất thêm = `số cú · d'` | |
+| Chọn ô | trong các ô có p < 0.05 (không có thì mọi ô), ô mất thêm nhiều bóng nhất. Cả một loại cú chỉ được chọn khi mất hơn 1.25 lần mỗi ô hẹp của chính nó. `d` nói ra là `d'`, không dưới đầu dưới của khoảng | `advice_whole` 1.25 |
+| Mức | `few` dưới 3 buổi (`sessions`); `clear` p < 0.001 và ≥ 6 buổi; `hint` p < 0.05; `none` | `ask_clear`, `ask_hint`, `ask_clear_sessions`, `ask_hint_sessions` |
+| Buổi tới | `clear`, `hint`: `cell`, kèm một điều để thử: vùng `mid`, `far` → `closer` (đứng lên gần vạch hơn nửa mét); `near` → `back` (lùi thêm nửa mét); `inside` → `early` (đến sớm, bước nhỏ); một kiểu → `other_way` (dùng kiểu kia); cả loại cú → `margin` (đánh cao qua lưới hơn). Thiếu `results`, `sessions`: `record`, chấm tiếp. Còn lại: `keep`, giữ bài đang tập | |
+| Xem lại | mỗi lý do góp một cú theo thứ tự, hết lượt chưa đủ 3 thì quay lại từ đầu: `marked` (cú đánh dấu, cú hỏng trước), `lost` (hỏng ở đúng ô vừa nêu, khi mức là `clear`, `hint`), `pair` (cú vào ở cùng ô, gần giờ nhất với cú `lost` vừa nêu, trùng thì cú trước; chỉ một lần: hai cú cạnh nhau mới thấy khác ở đâu), `odd` (thuận, trái hỏng, không giống kiểu nào; buổi chưa chấm cú nào thì không cần hỏng), `running` (hỏng khi chạy ≥ 2 m/s, nhanh nhất trước), `miss` (cú hỏng bất kỳ, chỉ khi lượt ấy các lý do khác hết cú). Trong một lý do, cú sau cùng đi trước. Chỉ cú xem lại được | `advice_review` 3 |
+
+- Điều để thử là một ý để bốc thăm hai cách, không phải lời chữa: phép so chỉ thấy hai điều đi cùng nhau.
+- Câu này thay câu “hỏng khi chạy” (BQ4, chỉ thuận tay) ở đầu tab Trả lời và ở gợi ý tập của app. `miss`, `fatigue` vẫn tính và vẫn nằm trong file xuất.
+- Mô phỏng ở mục 7.
 
 ### Thống kê
 
@@ -392,7 +471,7 @@ public enum TrackSmoother { static func smooth(t: [Double], points: [Point2]) ->
 public enum FrameSampler { static func plan(duration: Double, strokes: [Double]) -> [(time: Double, level: Int)] }
 
 public struct DeviceInfo, DeviceChannel, HeartReading, FilmRecord, PlayFile, PlayRecord, CurveFile   // mục 2
-  // CurveFile { init(strokes:, samples:);  func holds(_: [StrokeEvent]) -> Bool }   // false: phải làm lại
+  // CurveFile { init(strokes:, samples:, hand:, measuresPath:);  func holds(_: [StrokeEvent]) -> Bool }   // false: phải làm lại
 public enum Capability { case strokes, kinds, swingSpeed, places, plays, heart }
 public struct Capabilities { init(motion: MotionManifest?, film: FilmRecord?, hasVideo: Bool);  func state(_: Capability) -> State;  func has(_: Capability) -> Bool }   // available, notMeasured, lost
 public enum PlayFinder { static func plays(hits: [Double], strokes: [Double], looks: [(t: Double, sees: Bool)], from: Double, to: Double) -> [PlayRecord] }
@@ -403,15 +482,23 @@ public struct LiveOutlet { mutating func add(_: [MotionSample]);  mutating func 
 public struct LiveWindow { mutating func open(now: Double) -> Int?;  mutating func close(_ ticket: Int) }   // Watch: số gói đang trên đường
 public struct LiveFeed { mutating func receive(_: LivePacket);  firstT, samples, strokes: [LiveStroke], received, missed, bpm;  func samples(around: LiveStroke) -> [MotionSample]? }   // iPhone; LiveStroke { id, t, peakDPS, isSettled;  static func ids(for: [Double], from: [(id: Double, t: Double)]) -> [Double] }
 public struct WebLive { init(info: SessionInfo, state: State, feed: LiveFeed, count: Int, strokes: [Stroke]) }   // `data` của bảng `live`, mục 8
-public enum ForearmPath { static func side(_: [MotionSample]) -> Int;  static func make(_: [MotionSample], around: Double, side: Int) -> String? }   // mục Cẳng tay; đã đóng gói
+public struct WristPath { static func side(_: [MotionSample]) -> Int }                                         // mục Đường cổ tay
+public struct WristRecord { init(_: [MotionSample], around: Double, side: Int, hand: Hand);  snapS, wrist, heightDeg, rollDeg }   // bốn khoá của mỗi cú; `wrist` đã đóng gói
+public struct StrokeGroups { init?(wrists: [String], ends: [Int]);  let state: State;  let letters: [String?] }   // mục Nhóm cú; một tay × một loại cú, cũ trước
+public protocol FastAccelerometer { var isSupported: Bool;  func start(onSamples:, onFailure:);  func stop() }      // Watch; RecordingPipeline.catchJolts(with:, onFailure:)
+public enum JoltFile { static func decode(_: Data) throws -> [Jolt];  static func info(_: Data) -> JoltFileInfo? }
 public enum HeartRate { static func at(_: Double, in: [HeartReading]) -> Int? }
-public enum SwingCurve { static func make(_: [MotionSample], around: Double) -> [Int?]?;  static func usual(_: [[Int?]]) -> (low, high: [Double?])? }   // một nửa số cú
+public enum SwingCurve { static func make(_: [MotionSample], around: Double) -> [Int?]?;  static func usual(_: [[Int?]]) -> (low, high: [Double?])?
+  static func centered(_: [Int?], at: Double) -> [Int?];  static func turnIn(_: [Int?]?, snapS: Double?, kind: StrokeKind) -> Double? }   // usual: một nửa số cú; centered: canh lại theo lúc giật
 
 public struct ShotRow { … }
 public enum ShotTable { static func build(session: SessionInfo, strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord],
   positions: [PositionRecord], startT: Double) -> [ShotRow] }
 public enum MissAnalysis { static func run(_: [ShotRow]) -> MissReport }          // BQ4, BQ8
   // cũng trong MissAnalysis: static func fatigue(_: [ShotRow]) -> FatigueReport { verdict, n, sessions, coefficient?, ciLow?, ciHigh?, available, nextLook?, unfinished }   // BQ5
+public struct AdviceStroke { id, t, kind, outcome?, depthM?, runMPS?, way?, isMarked, canWatch }                 // mục Lời khuyên; way: id của nhóm, "odd", hoặc trống
+public enum Advice { static func lost(_: [[AdviceStroke]]) -> LostReport;  static func next(_: LostReport) -> NextPractice;
+  static func review(_: [AdviceStroke], _: LostReport) -> [(id: String, reason: ReviewReason)];  static func rates(_: [AdviceStroke]) -> [KindRate];  static func zone(_ depthM: Double?) -> StandingZone? }
 public enum TrialAnalysis { static func run(_: [TrialBlock], seed: UInt64) -> TrialReport
   static func compare(_: [TrialBlock], seed: UInt64) -> (report: TrialReport, chance: TrialChance?) }   // BQ7; TrialChance { counts, first, width }
 public enum SessionSummary { static func counts(_: [ShotRow]) -> [StrokeKind: Int]; static func swing(_: [ShotRow]) -> SwingSpread?;
@@ -440,14 +527,16 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `trial.json` | `cases: [{blocks: [{arm, in, total}], seed, expected: {verdict, diff, p}}]` |
 | `web-export.json` | `note`, `input: {sessions: [{session, manifest, film, sync, strokes, plays, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so. Buổi không cần Watch thì không có `manifest`, `sync`, `strokes`, `samples` |
 | `plays.json` | `plays: [{name, hits, strokes, looks: [{t, sees}], from, to, expected}]`, `heart: {readings, probes: [{t, expected}]}`, `usual: {curves, low, high}` |
-| `arm.json` | `cases: [{name, samples: {t, acc, gyro, gravity}, center, side, expected}]` (`samples` là các cột, ba kênh sau mỗi mẫu ba số; `expected` là chuỗi đã đóng gói hoặc `null`; so sau khi mở gói, mỗi góc lệch không quá 1 đơn vị, tính theo vòng), `sides: [{force_x, expected}]`, `pack: {degrees, expected}` |
+| `wrist.json` | `cases: [{name, samples: {t, acc, gyro, gravity}, center, side, hand, expected: {snap_s, wrist, height_deg, roll_deg}}]` (`samples` là các cột, ba kênh sau mỗi mẫu ba số; so sau khi mở gói: vị trí lệch không quá 0.008 m, gia tốc 1 đơn vị, `snap_s` 0.001, góc 1°), `sides: [{force_x, expected}]`, `pack: {points, pull, expected}` |
+| `advice.json` | `cases: [{name, sessions: [{id, t, kind, way, depth_m, run_mps, outcome, marked, can_watch}], expected: {lost: {grade, why, n, k, tests, top: {scope: kind / zone / way, kind, zone, way, n, k, score} / null, d, lo, hi, p, sessions, same}, next: {do, try, kind, zone, way}, review: [[id, lý do]], rates: [{kind, n, known, in, rate}]}}]` (mỗi buổi là các cột, cũ trước; `review`, `rates` của buổi cuối; `score` là bóng mất thêm trước khi chặn dưới), `zones: [{depth_m, expected}]` |
+| `groups.json` | `cases: [{name, wrists, ends, expected: {state, letters}}]`: chuỗi `wrist` của các cú theo thứ tự thời gian, `ends` là số cú tính tới cuối mỗi buổi, `letters` là chữ của nhóm từng cú, `null` là cú lẻ |
 
 ## 7. File xuất cho web
 
 Một file JSON gồm nhiều buổi **đã phân tích**, để mở ở `pages/tennis-dashboard.html`. App iPhone ghi (`source: "iphone"`), lệnh Python `export-web` ghi cùng định dạng (`source: "python"`). Tên file: `tennis-<yyyy-mm-dd>.json`, theo ngày xuất.
 
 - Không có video, tiếng, mẫu cảm biến gốc, `player_id`, nhật ký.
-- Kết luận BQ4, BQ5, BQ7 lấy từ `answers`, trang web không tính lại. Trang tự tính những gì ghi ở “Phần trang web tự tính” cuối mục này, từ `strokes` và `track`, nên file cũ vẫn dùng được.
+- Kết luận BQ7 lấy từ `answers`, trang web không tính lại. BQ4, BQ5 có trong file nhưng trang không hiện: `chase` và `tired` ở cuối mục này trả lời thay. Trang tự tính những gì ghi ở “Phần trang web tự tính” cuối mục này, từ `strokes` và `track`, nên file cũ vẫn dùng được.
 - `t` trong file này là giây tính từ mẫu Watch đầu tiên của buổi (`first_t`). Giờ video đổi sang giờ Watch qua `sync.json`.
 - Buổi quay không cần Watch: giờ gốc là `from_t` của `film.json`, `strokes` rỗng, có `plays`.
 - Buổi chưa có `strokes.json` (hay `plays.json`, với buổi không cần Watch) không vào file; nơi ghi báo số buổi bị bỏ lại.
@@ -477,7 +566,7 @@ Một phần tử của `sessions`:
 | `sync_status` | `ok` / `unverified` / `failed` / `null` |
 | `strokes` | mảng cú, theo thứ tự `t`; đúng các cú có trong bảng cú (`ShotRow`), nhãn của người thắng nhãn model |
 | `curve_from_s`, `curve_step_s` | −1.0 và 0.02 |
-| `arm_from_s`, `arm_step_s` | −0.6 và 0.02; file cũ không có hai khoá này |
+| `wrist_from_s`, `wrist_step_s` | −0.6 và 0.02; file cũ không có hai khoá này |
 | `track` | `{step_s: 0.5, from_s, x: [...], y: [...]}` hoặc `null`: đường chạy đã làm mượt, toạ độ sân thật (chưa gập); chỗ không thấy người là `null` ở cả hai |
 | `devices` | các khối thiết bị của phiên, bỏ `id`; `[]` khi không biết |
 | `heart` | `{t: [...], bpm: [...]}`; không có số nào thì `null` |
@@ -498,7 +587,9 @@ Một cú:
 | `swing_dps`, `run_mps`, `depth_m` | như `ShotRow`; cú tự thêm mà không có mẫu trong ±0.25 s thì `swing_dps` là `null` |
 | `x`, `y` | chỗ đứng đã gập về một nửa sân theo phép gập của app (`Court.fold`); `null` khi không thấy |
 | `curve` | tốc độ xoay cổ tay (°/s) nội suy tuyến tính mỗi 0.02 s từ −1.0 tới +1.0 s quanh cú, 101 số; điểm không có mẫu trong ±0.05 s là `null`, ngoài hai đầu bản ghi mà còn trong ±0.05 s thì lấy mẫu ngoài cùng; cả mảng `null` khi `measures_swing` sai hoặc không đọc được mẫu |
-| `arm` | hướng cẳng tay (mục 4, Cẳng tay): chuỗi base64 204 ký tự, 51 điểm × 3 byte; `null` khi không có đường, hoặc buổi có trên 1500 cú (`web_arm_max_strokes`). Thiếu khoá thì như `null`: trang ẩn phần ấy |
+| `snap_s` | lúc giật trừ `t`, giây, ba số lẻ; `null`: không thấy giật, đường canh theo đỉnh xoay |
+| `wrist` | đường cổ tay (mục 4, Đường cổ tay): chuỗi base64 272 ký tự, 51 điểm × 4 byte; `null` khi không có đường, hoặc buổi có trên 1500 cú (`web_wrist_max_strokes`); khi ấy ba khoá kia cũng `null`. Thiếu khoá thì như `null`: trang ẩn phần ấy |
+| `height_deg`, `roll_deg` | tư thế tay 0.015 s trước lúc giật, độ, số nguyên; `null` khi không thấy giật hoặc không biết bàn tay ở phía nào |
 
 `track`: điểm thứ i ở giây `from_s + i · step_s`; `from_s` là bội của 0.5 đầu tiên không nhỏ hơn giờ của điểm thấy đầu tiên. Có giá trị khi hai điểm thấy kề hai bên cách nhau không quá 1.0 s (nội suy tuyến tính), còn lại `null`. Điểm cuối không muộn hơn điểm thấy cuối cùng; không có điểm nào thì cả `track` là `null`.
 
@@ -509,42 +600,83 @@ Một cú:
 
 Đáp án chung: `fixtures/web-export.json` = `{input: {...}, expected: {...}}`, do Python sinh; Swift dựng cùng `input` phải ra cùng `expected`. `input` chứa nguyên nội dung các file JSON của ba buổi nhỏ (một buổi có nhịp tim, một buổi không cần Watch), cùng mẫu cảm biến rút gọn, để test không cần thư mục phiên.
 
+### Nhóm cú
+
+Code: `pages/js/tennis-dashboard-groups.js`, `analysis/tennis_tracking/groups.py`, `StrokeGroups.swift`; đáp án chung `fixtures/groups.json`. Mỗi tay cầm vợt × loại cú gom riêng, trên mọi buổi, đọc theo ngày. Người thuận trái và thuận phải không bao giờ chung nhóm. Cú không thấy giật thì không gom.
+
+| Việc | Cách | Hằng số |
+|---|---|---|
+| Đặc trưng | 15 bước 0.04 s của đường, từ −0.4 tới +0.2 s, mỗi bước ba số (mét); bước sau lúc giật nhân 0.5 | `group_from_s`, `group_to_s`, `group_hop_s`, `group_after` |
+| Tách | chiếu lên ba trục chính; mật độ nhân Gauss trên 256 ô (`h = 0.9 · min(σ, IQR/1.349) · n^(−1/5)`). “Độ thưa” là mật độ ở chỗ thấp nhất chia đỉnh thấp hơn trong hai đỉnh hai bên, mỗi bên đủ số cú ít nhất. Dưới 0.7 thì tách ở đó, rồi chỉnh lại theo trục nối hai tâm tới 10 lần. Lặp trên từng nhóm, nhiều nhất 5 nhóm | `group_split` 0.7, `group_most` 5 |
+| Cỡ nhóm nhỏ nhất | `max(10, 3% số cú)`; nhóm cũ còn dưới 8 cú thì nhập vào nhóm gần nhất | `group_small`, `group_share`, `group_least` |
+| Giữ chữ | xét lại ở cuối buổi khi đã có 30 cú và số cú tăng thêm một phần tư. Nhóm cũ giữ tâm và chữ; hai nhóm cũ chỉ nhập lại khi độ thưa giữa chúng trên 0.9 | `group_min` 30, `group_again` 1.25, `group_keep` 0.9 |
+| Cú lẻ | cách tâm gần nhất hơn 2 lần khoảng cách trung vị của nhóm ấy | `group_odd` 2 |
+| Trạng thái | `split`: mọi cặp nhóm có độ thưa dưới 0.7. `unsure`: có từ hai nhóm mà có cặp không còn đạt, hoặc một nhóm mà độ thưa dưới 0.85. `few`: một nhóm, dưới 60 cú. `one`: còn lại | `group_hint` 0.85, `group_enough` 60 |
+
+- Tên nhóm chỉ từ số đo của nhóm: đi lên, ngang, đi xuống (10°); nhanh, chậm; dài, ngắn so với nhóm khác cùng loại. Không gọi là xoáy lên, cắt: đường cổ tay không nói được bóng xoáy thế nào.
+- Trên cú thật của Silent Impact, nhãn chỉ dùng để chấm: 92% số cú nằm trong nhóm có đa số cùng nhãn; 187 trên 277 cú đánh kiểu khác (cắt, bỏ nhỏ, bóng cao) ở nhóm riêng. Thêm dần từng buổi thì 94–100% số cú giữ nguyên chữ, trừ hai bộ giao bóng (57, 82%) và một bộ khác (70%).
+- Chỉ có một kiểu thật thì tách nhầm ≤ 1%. Có hai kiểu thật mà mới 30, 40, 60 cú thì chỉ 16, 29, 63% số lần thấy; vì vậy phải có trạng thái `few`.
+- Thêm độ cao hoặc độ xoay của tay vào đặc trưng không làm nhóm khớp nhãn hơn (91.4% còn 87.3–91.6%); ở các bộ đã tách rõ thì nhóm cũng không ổn định hơn (lấy lại 60% số cú: ARI 0.92–1.00 so với 0.93–0.99). Vì vậy không thêm; hai số ấy chỉ hiện ra để xem.
+
 ### Phần trang web tự tính
 
-Code: `pages/js/tennis-dashboard-insight.js`. Tính trên **mọi buổi** của nguồn đang mở; bộ lọc không làm đổi.
+Code: `pages/js/tennis-dashboard-insight.js` (nền thống kê), `-advice.js` (Lời khuyên, mục 4), `-ask.js` (tám câu), `-facts.js` (Overview, Session). Tính trên **mọi buổi** của nguồn đang mở; bộ lọc không làm đổi.
 
 Cách chung cho mọi câu:
 
 - So **trong từng buổi** trước, và trong cùng loại cú khi loại cú có thể lẫn vào. Mỗi buổi cho một hiệu số `d` và một trọng số `w`; `d` là độ dốc bình phương nhỏ nhất của hỏng (0/1) theo yếu tố đang hỏi, đã trừ trung bình của nhóm rồi trừ tiếp phần đi theo giờ trong buổi (và các thứ ghi ở cột “trừ thêm”); `w` là tổng bình phương của yếu tố sau khi trừ.
+- Trong từng buổi còn so **trong cùng kiểu cú** (mục Nhóm cú) khi câu hỏi cần. Người chơi thường có hai kiểu một loại cú, mỗi kiểu mạnh nhẹ và hỏng khác nhau; trộn vào thì “đổi kiểu” trông như “đổi tay”.
+- Loại cú nào **chưa tách rõ kiểu** thì câu trả lời ghi `mixed` (`unsure`, `few`, `none`), không bao giờ quá `hint`, và trang nói ra. `power` bỏ hẳn loại cú còn `few`: để lại thì báo “vung mạnh đỡ hỏng” sai ở 100% số người có hai kiểu.
+- Chỉ dùng loại cú đã chấm ít nhất 80% trong buổi ấy (mục 4, Lời khuyên).
+- Khoá của mọi nhóm là **tay cầm vợt + loại cú**; một buổi chỉ so với buổi cùng tay. Có cả hai tay thì chữ ghi tay nào (`hands`). Riêng `lost` gộp hai tay, vì cùng phép tính với iPhone.
+- `n`, `sessions` trong “Dựa trên …” chỉ đếm cú và buổi có góp vào phép so: nhóm mà yếu tố đang hỏi không đổi thì không đếm.
+- Lý do khi `few` phải chỉ đúng việc cần làm. Chấm dở (≥ 3 buổi có loại cú chấm dưới 80%, và không ít hơn số buổi chấm đủ): `scored`, thay cho `results`, `sessions`, `running`, `months`. Có buổi trên 1500 cú: `long`, thay cho `wrist`. Quá nửa số buổi không có tên bài: `drill`, thay cho `months`, `sides`, `short`.
+- Số chênh thấy được trên hình (từ 3 điểm %) mà vẫn là `none` thì câu trả lời nói số ấy kèm “nhưng chưa đủ chắc”, không nói “chưa thấy khác”.
 - Gộp các buổi: `D = Σwd/Σw`, phương sai `Σw²(d − D)² · S/(S − 1) / (Σw)²`, Student với `(Σw)²/Σw² − 1` bậc tự do. Một buổi là một mẫu: cú trong một buổi không độc lập.
 - Bốn mức: `clear` “Đủ chắc”: p < 0.001 và ≥ 6 buổi. `hint` “Mới là gợi ý”: p < 0.05 và ≥ 3 buổi. `none` “Chưa thấy”. `few` “Chưa đủ dữ liệu”, kèm thiếu gì.
-- Vì sao 0.001: trang hỏi tám câu và tính lại sau mỗi buổi. Mô phỏng người không có thói quen nào, kể cả khi từng buổi lệch ngẫu nhiên, buổi to nhỏ khác nhau, một loại cú áp đảo hay nhiều bài tập: mở trang một lúc bất kỳ thì không quá 1% thấy một câu “Đủ chắc” sai, 13–32% thấy ít nhất một “gợi ý” sai ở bảy câu đầu (4% khi chỉ có 3 buổi rất lệch cỡ), từng câu 1–8% (`speed` tới 10%). `path` thử riêng trên đường vung thật, gán kết quả ngẫu nhiên: 1–4%, và 10% khi cú hỏng của mỗi buổi lệch hẳn về một hướng riêng; cộng dồn mọi lần xem trong 60 buổi thì 11% từng gặp một câu “Đủ chắc” sai. Trang phải ghi con số của gợi ý.
-- **Vai của cú**: chỉ so các cú cùng vai. Cú mở đầu pha (tự thả bóng, trả giao) thường dễ và nhẹ hơn cú giữa pha; quả giao thứ hai (ngay sau một quả giao hỏng) nhẹ và ít hỏng hơn quả một. Không tách thì khi cú mở đầu dễ hơn, `after`, `rally` và `speed` ra “Đủ chắc” sai ở 32–100% số người.
-- Câu nào nói ra một con số thì nói cả khoảng. Khoảng 95% phủ đúng 91–98% trong mô phỏng; riêng `path`, lúc có kết luận, phủ khoảng 80–95%. Con số của một “gợi ý” thường lớn hơn thật, vì chỉ những lần lệch to mới thành gợi ý.
-- Mọi câu nói hai điều đi cùng nhau, không nói cái nào gây ra cái nào.
+- Vì sao 0.001: trang hỏi nhiều câu và tính lại sau mỗi buổi. Mô phỏng người không có thói quen nào (100 cú mỗi buổi, 600 người mỗi cỡ): từng câu báo “gợi ý” sai 0–7%, “Đủ chắc” sai 0–1%. Cả trang có ít nhất một gợi ý sai: 16, 22, 25, 23% với 6, 12, 24, 48 buổi; 23, 26% với 12, 24 buổi dài 260 cú. Phiên thử không mô phỏng lại: ngưỡng của app cũng là p < 0.05. Trang phải ghi con số này, `texts.ask.intro`.
+- Hai kiểu cú trộn lẫn (kiểu thứ hai hỏng gấp đôi, tỉ lệ đổi từng buổi, hay dùng lúc chạy): `power`, `month`, `tired` và phần “cùng kiểu” của `chase` vẫn chỉ báo sai 1–7%. Kiểu thứ hai bớt đi trong 30 ngày cuối: số thô nói khá hơn 5 điểm, `month` nói 0. Vung nhẹ đi nên đỡ hỏng 9 điểm: `month` nói −0.5.
+- Thử trên cú thật của bốn người, kiểu do máy tự gom, kết quả dựng: không có gì thật thì 0–5% mỗi câu. Cú cắt hỏng 10%, cú căng 28%, không liên quan sức vung: `month` 4%, `power` 9–11% gợi ý sai, vì nhóm tự gom còn sót lẫn.
+- **Vai của cú**: chỉ so các cú cùng vai. Cú mở đầu pha (tự thả bóng, trả giao) thường dễ và nhẹ hơn cú giữa pha; quả giao thứ hai (ngay sau một quả giao hỏng) nhẹ và ít hỏng hơn quả một. Không tách thì khác biệt giữa hai vai bị tính cho yếu tố đang hỏi.
+- Câu nào nói ra một con số thì nói cả khoảng. Con số của một “gợi ý” thường lớn hơn thật, vì chỉ những lần lệch to mới thành gợi ý.
+- Chỉ `trial` nói được cái gì gây ra cái gì, vì lượt được chia ngẫu nhiên. Các câu khác chỉ nói hai điều đi cùng nhau.
+- Chưa đủ kết quả cho `lost` thì các câu không cần kết quả mà đã trả lời được (`early`) đứng trước.
 
-| Câu | Yếu tố, trong nhóm nào | Riêng |
+| Câu | So gì | Riêng |
 |---|---|---|
-| `lost` | cú ở ô này hay không, cả buổi | ô là loại cú × khoảng cách sau vạch; chưa tới một nửa số cú có vị trí thì chỉ theo loại cú. Chọn ô có bóng hỏng dư lớn nhất: `n · (tỉ lệ đã kéo − tỉ lệ của phần còn lại)`, tỉ lệ kéo về mức chung `(k + m·p̄)/(n + m)`, `m = p̄(1 − p̄)/a` kẹp trong [10, 2000], `a` là phương sai thật giữa các ô ≥ 30 cú. Ô được chọn vì nổi nhất, nên p và khoảng tính cho mọi ô ≥ 30 cú cùng lúc (Bonferroni), và con số nói ra kéo về 0: `d · T/(T + se²)`, `T` là trung bình của `d² − se²` trên các ô ấy |
-| `month` | | tỉ lệ vào sân mỗi buổi (≥ 30 cú rõ kết quả); 30 ngày tới buổi mới nhất so với 90 ngày trước đó, chỉ so các buổi cùng bài tập có tên, t gộp theo bài; mỗi phía ≥ 2 buổi |
-| `even` | | như `month`, với nửa độ rộng nửa giữa của tốc độ vung chia trung vị (±%), loại cú có nhiều cú nhất; thấp hơn là đều hơn |
-| `speed` | tốc độ vung, chuẩn hoá theo buổi và loại cú (≥ 10 cú), theo loại cú và vai | trừ thêm khoảng cách sau vạch; cần ≥ 150 cú. Nói ra hiệu giữa nhóm một phần năm mạnh nhất và nhẹ nhất |
-| `rally` | cú thứ mấy trong pha, **từ cú thứ hai**, từ 6 trở đi gộp một; theo loại cú, bỏ giao bóng và đập | bỏ buổi bóng mớm và buổi chưa biết; cần ≥ 150 cú. Chỉ kết luận khi hỏng nhiều dần. Hỏng ít dần thì là `none`: pha bóng dễ mới kéo dài được, nên điều ấy hiện ra dù không có thói quen gì |
-| `back` | cú trước chưa về kịp, theo loại cú | trừ thêm khoảng cách tới chỗ chờ lúc đánh cú trước, để không đổ cho “về chậm” phần khó của pha bị kéo ra xa; mỗi nhóm ≥ 30 cú |
-| `after` | pha liền trước kết thúc vì mình hỏng hay không, cách ≤ 60 s, theo loại cú, bỏ giao bóng | sau cú hỏng luôn là cú mở đầu pha, nên **chỉ so cú mở đầu với cú mở đầu**. Bóng mớm: mọi cú, theo cú liền trước. Bỏ buổi chưa biết có mớm không; mỗi nhóm ≥ 30 cú |
-| `path` | | hướng cẳng tay của cú vào và cú hỏng, loại cú có nhiều cú nhất, đã trừ trung bình của buổi và vai. Hai phép thử, lấy p lớn hơn: (1) khác biệt lớn nhất trên mọi thời điểm, xáo kết quả trong từng buổi và vai 2,000 lần; (2) các buổi có nói giống nhau không: lấy lúc và hướng lệch nhất ở mọi buổi khác, đo buổi này theo đúng lúc và hướng ấy, rồi gộp như cách chung. Số độ nói ra lấy từ (2). Đoạn khác nhau: chỗ vượt phân vị 95% của các lần xáo. Mỗi nhóm ≥ 30 cú, ≥ 3 buổi |
+| `lost` mất nhiều bóng ở đâu | loại cú × chỗ đứng × kiểu | nguyên phép tính Lời khuyên, mục 4 |
+| `ways` mấy kiểu, kiểu nào vào nhiều | một kiểu với các kiểu kia, cùng loại cú và vai | trừ thêm khoảng cách sau vạch, tốc độ chạy. Chỉ thuận và trái tay. p nhân số phép so; kiểu nào và phần còn lại đều ≥ 30 cú có kết quả |
+| `path` lớp hai của `ways`: cú vào và cú hỏng khác nhau ở đoạn nào | hai đường cổ tay trong một nhóm cú | chỉ tính khi người xem bấm; cách làm ở dưới |
+| `change` cú đang sửa đổi chưa | trung bình mỗi buổi (≥ 15 cú) trước và sau ngày người chơi chọn, chỉ buổi tập, cùng bài | không cần kết quả. Số đo: phần mỗi kiểu; trong kiểu chính: tốc độ cổ tay 0.06 s cuối, độ dốc, độ dài đường vào, độ chếch cẳng tay. p nhân số số đo; mỗi phía ≥ 3 buổi, dưới 6 buổi thì cao nhất là `hint`. Tập hay đấu đoán từ tên bài (trận, đấu, giải, match, game, set), người xem sửa được; ngày và lựa chọn ấy chỉ lưu trong trình duyệt. `held` là `false` khi buổi đấu đổi ít hơn buổi tập với p < 0.05 (mức đổi lúc tập đã kéo bớt về 0), `true` khi buổi đấu cũng đổi cùng chiều với p < 0.05; `match.grade` là mức chắc riêng của điều ấy, cũng theo luật 6 buổi |
+| `chase` khi chạy hỏng vì gì | cú lúc chạy (≥ 2 m/s) với lúc đứng (< 1 m/s), theo loại cú và vai, cả trái tay | trừ thêm khoảng cách sau vạch. Chia đôi: `same` là hiệu khi so trong cùng kiểu, `style` là phần còn lại, sai số bằng cách bỏ lần lượt từng buổi; p mỗi phần nhân 2; chỉ chia khi mọi loại cú đã tách rõ. `shift`: kiểu chính bớt đi bao nhiêu, không cần kết quả |
+| `month` khá hơn không | vào sân mỗi buổi, 30 ngày tới buổi mới nhất so với 90 ngày trước đó, cùng bài có tên, mỗi phía ≥ 2 buổi | giữ nguyên tỉ lệ các kiểu của bài ấy (mỗi kiểu trong buổi thêm 5 cú ở mức thường), rồi đưa về cùng sức vung theo độ dốc của hỏng trong từng buổi; sai số của độ dốc cộng vào. `rows`: từng bài × tay × loại cú, ≥ 15 cú mỗi buổi, p nhân số hàng. Chỉ nói hiệu, không nói tỉ lệ vào sân gộp trước và sau: các hàng có mức khác nhau, số buổi cũng khác |
+| `trial` cách mới có đỡ hỏng | kết luận BQ7 của app, không tính lại | chưa xong mọi lượt thì không đưa con số nào |
+| `power` vung mấy phần lực | tốc độ xoay cổ tay ngay trước lúc giật, chuẩn hoá theo buổi và kiểu (≥ 10 cú) | trừ thêm khoảng cách sau vạch; ≥ 150 cú. Nói ra hiệu giữa nhóm một phần năm mạnh nhất và nhẹ nhất |
+| `tired` tập tới lúc nào thì đuối | theo phút trong buổi, bài có nhiều buổi dài ≥ 20 phút nhất, ≥ 4 buổi | ba số đo: hỏng; sức vung trong cùng kiểu; phần kiểu chính. p nhân số số đo, chỉ hỏi chiều kém đi. `from`: quãng 10 phút sớm nhất đã khác 10 phút đầu mà mọi quãng sau cùng chiều |
 
-- `rally`, `after`: so với cú trước trong cùng buổi thì phép đếm tự lệch, nên trừ đi độ lệch trung bình của 60 buổi giả không có gì thật (`after`: xáo thứ tự các pha).
-- Trang vẫn không tách được: quãng đánh kém trong buổi (làm `after` ra gợi ý ở 11–16% số người khi sức đánh lên xuống mạnh trong buổi), giao một hay giao hai khi app bỏ sót cú, bóng khó hay dễ của đối thủ, và tỉ lệ các loại cú trong một bài đổi theo tháng (`month`).
+- `path`: đường cổ tay của cú vào và cú hỏng **trong một nhóm cú** (nhóm có nhiều cú rõ kết quả nhất), canh ở lúc giật, đã trừ trung bình của buổi và vai; 15 điểm cách 0.04 s từ −0.4 tới +0.2 s, bỏ lúc giật vì ở đó mọi đường trùng nhau do cách đặt. Hai phép thử, lấy p lớn hơn: (1) khác biệt lớn nhất trên mọi thời điểm, xáo kết quả trong từng buổi và vai 2,000 lần; (2) các buổi có nói giống nhau không: lấy lúc và hướng lệch nhất ở mọi buổi khác, đo buổi này theo đúng lúc và hướng ấy, rồi gộp như cách chung. Số mét nói ra lấy từ (2). Đoạn khác nhau: chỗ vượt phân vị 95% của các lần xáo. Mỗi phía ≥ 30 cú, ≥ 3 buổi. Code: `pages/js/tennis-dashboard-compare.js`. Trên đường cổ tay thật, gán kết quả ngẫu nhiên: 0 “Đủ chắc”, 3–4% “gợi ý” sai; khi hai kiểu hỏng khác nhau và nhóm tách chưa hết: 0–1% và 9–15%. Lúc có kết luận, khoảng phủ đúng 80–95%.
+- Trang vẫn không tách được: quãng đánh kém trong buổi, giao một hay giao hai khi app bỏ sót cú, bóng khó hay dễ của đối thủ.
+- **So trong một nhóm** (`TD.compare`, trang Swing): một phần ba đầu và một phần ba cuối mỗi buổi dùng đúng phép thử của `path`. Một buổi so với các buổi trước cùng bài: khoảng cách trung bình tới đường chung, luật BQ6, buổi có ≥ 15 cú cùng nhóm. Cú thật chia ngẫu nhiên vào 12 buổi: báo nhầm 3% và 2% (100 lần). Trong buổi thật, đường trung bình của hai buổi cách nhau 4–12 cm dù không có gì đổi.
 - **Pha**: các cú của người chơi cách nhau ≤ 5 s; cú hỏng kết thúc pha. Trong 21 buổi thật, khoảng cách hai cú của một người đông nhất ở 3–3.5 s và thưa hẳn sau 5 s. `plays` không phải pha: nó gồm cả tiếng bóng của người khác và nối các đoạn cách nhau tới 6 s. Đối thủ đánh hỏng, bóng của sân bên, cú app bỏ sót thì trang không biết.
 - **Bóng mớm**: buổi có ≥ 10 cú hỏng mà quá nửa có cú kế trong 5 s. Ở đó không có pha; “loạt bóng” chỉ cắt theo giờ. Dưới 10 cú hỏng thì chưa biết.
 - **Về kịp**: ở giữa hai cú liền nhau của một pha (gần lúc đối thủ chạm bóng), người chơi cách chỗ hay đứng chờ không quá 1.5 m. Chỗ hay đứng chờ là trung vị vị trí ở những lúc ấy, trên các buổi cùng bài tập, cần ≥ 30 lần. Bỏ nửa sân xa, cặp mà cú sau là vô lê, giao bóng, đập, hay đứng trong sân quá 2 m. Không có video, `sync` là `failed`, hay buổi bóng mớm thì không trả lời.
-- **Một buổi so với lịch sử**: chỉ với các buổi trước cùng bài tập có tên, mỗi buổi ≥ 30 cú, luật BQ6. Tỉ lệ vào sân, độ đều, về kịp có hướng tốt: `better`, `worse`. Tốc độ vung, mét chạy mỗi phút, nhịp tim: chỉ `high`, `low`. `noise` của độ đều: `1.17 × giá trị / √n`; của mét chạy và nhịp tim: 0. Chỉ hai loại cú nhiều nhất của buổi.
-  - Hai tỉ lệ (vào sân, về kịp) tính luật BQ6 cho tỷ lệ, như app.
+- **Đứng đâu thì hỏng** (`I.spots`): bốn quãng sau vạch × ba phần ngang sân đôi, thuận và trái riêng. Ô dưới 30 cú không ghi tỉ lệ. Ô đậm: khác các cú còn lại của chính loại ấy trong từng buổi, p nhân số ô, dưới 0.05; không có gì thật thì 5–7% số người vẫn thấy một ô đậm. Cùng 40 buổi gần nhất và cùng luật chấm với `lost`. `why`: `scored` (dưới ba buổi chấm đủ mà nhiều buổi chấm dở), `results` (dưới 30 cú), `video` (không biết chỗ đứng); khi ấy mọi `rate` là `null`. `lost` nêu được loại cú nào thì loại ấy có tỉ lệ.
+- **Buổi này khác mọi khi ở đâu** (`I.unlike`): chỉ với các buổi trước cùng bài tập có tên, luật BQ6. Tỉ lệ vào sân, độ đều, về kịp có hướng tốt: `better`, `worse`. Phần kiểu chính, sức vung, khoảng cách sau vạch, đường cổ tay, mét chạy mỗi phút, nhịp tim: chỉ `high`, `low`. Độ đều (nửa độ rộng nửa giữa chia trung vị) và sức vung chỉ tính trong kiểu chính, mỗi buổi ≥ 15 cú; các số khác ≥ 30. `noise` của độ đều: `1.17 × giá trị / √n`; của mét chạy và nhịp tim: 0. Chỉ hai loại cú nhiều nhất của buổi.
+  - Ba tỉ lệ (vào sân, kiểu chính, về kịp) tính luật BQ6 cho tỷ lệ, như app.
   - Còn trong khoảng thường gặp mà cao hay thấp hơn **mọi** buổi trước: `best`, `worst` (không có hướng tốt thì `most`, `least`), nói rõ là chưa vượt mức lên xuống thường ngày. Tay không đổi thì vẫn phải có một buổi cao nhất.
-  - Mô phỏng: buổi bình thường có 22, 15, 9% có ít nhất một trong sáu dòng bị báo khi đã có 11, 23, 47 buổi trước; dòng tỉ lệ vào sân báo nhầm 1–4%, và thấy 30–44% số buổi hơn hẳn (thêm khoảng 14 điểm % ở người vào sân 77%), 8–31% số buổi kém hẳn (bớt khoảng 20 điểm). Vì vậy xu hướng nhìn ở `month`.
-- “Tốt” chỉ là vào sân nhiều hơn, vung đều hơn, về gần chỗ chờ thường hơn. Vung nhẹ đi hay gặp bóng dễ cũng làm vào sân nhiều hơn; trang phải nói điều này.
-- Thấy được gì, khi khác biệt có thật (tỉ lệ ra “Đủ chắc” với 12, 24, 48 buổi, khoảng 100 cú mỗi buổi): mạnh thêm một độ lệch chuẩn hỏng thêm 5 điểm %: 20, 73, 100%. Mỗi cú thêm trong pha hỏng thêm 3.4 điểm: 5, 29, 87%. Sau cú hỏng hỏng thêm 11 điểm: 4, 25, 78%. Về chậm hỏng thêm 16 điểm: 26, 90, 100%. Một ô hỏng thêm 21 điểm: 26, 96, 100%. Tháng này hơn 8–9 điểm: 6, 20, 25%. Cẳng tay lệch 10° trong 0.2 s, khoảng 30 cú mỗi buổi: 5% với 8 buổi, 60–70% với 24 buổi. Tính cả “gợi ý” thì 12 buổi đã thấy 48–93%.
+  - Mô phỏng: buổi bình thường có 20, 14, 10% có ít nhất một dòng bị báo khi đã có 11, 23, 47 buổi trước (khoảng 8 dòng; chưa tính đường chạy, nhịp tim, đường cổ tay); từng dòng 0–5%. Vì vậy xu hướng nhìn ở `month`.
+- **Pha gãy ở đâu** (`I.breaks`): các pha kết thúc vì mình hỏng và cú cuối của chúng. Một buổi có ít pha nên chỉ kể, không kết luận; phần thường gặp lấy từ các buổi trước cùng bài khi có ≥ 30 pha hỏng.
+- “Tốt” chỉ là vào sân nhiều hơn, vung đều hơn, về gần chỗ chờ thường hơn. Gặp bóng dễ cũng làm vào sân nhiều hơn; trang phải nói điều này.
+- Thấy được gì, khi khác biệt có thật. Tỉ lệ ra “Đủ chắc” với 12, 24, 48 buổi, 100 cú mỗi buổi, 400 người mỗi cỡ (trong ngoặc: tính cả gợi ý):
+  - `lost`, một ô hỏng thêm 21 điểm %: 29 (92), 96 (100), 100%.
+  - `ways`, kiểu thứ hai hỏng thêm 15 điểm: 24 (92), 88 (100), 100%.
+  - `chase`, lúc chạy hỏng thêm 14 điểm trong cùng kiểu: 10 (69), 56 (97), 97 (100)%; chỉ đúng phần “cùng kiểu” ở 52, 88, 100%.
+  - `chase`, lúc chạy hỏng thêm 9 điểm vì đổi kiểu: 1 (29), 10 (63), 43 (90)%; chỉ đúng phần “đổi kiểu” ở 18, 60, 90%.
+  - `power`, nhóm mạnh nhất hỏng hơn nhóm nhẹ nhất 14 điểm: 28 (93), 90 (100), 100%.
+  - `month`, chín buổi gần nhất hơn 8 điểm: 6 (61), 51 (97), 66 (99)%.
+  - `change`, độ dốc đường tay đổi 8°: 0 (8), 12 (67), 55 (93)%. Khi thấy, trang nói đúng “trận chưa đổi” ở 41, 68% và nói nhầm “chưa đổi” ở 4, 2% số người đã đổi thật (24, 48 buổi).
+  - `tired`, buổi dài 260 cú: vung nhẹ đi 3% mỗi 10 phút 78 (100), 100, 100%; hỏng thêm 5 điểm mỗi 10 phút 31 (93), 97 (100), 100%.
+  - Cổ tay cú hỏng thấp hơn 4, 8, 12 cm lúc vào bóng, 60 cú mỗi buổi, 12 buổi: 22, 77, 97%; 8 cm với 24 buổi: 96%.
 
 ## 8. Tài khoản và đồng bộ lên web
 
@@ -556,7 +688,7 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 | `answers` | `user_id` (khoá chính), `hash, data, updated_at`; `data` là `answers` của mục 7 |
 
 - Mỗi người chỉ đọc, ghi, xoá được dòng của mình (row level security). `rpc/delete_account` xoá tài khoản, mọi dòng của nó và các dòng của nó trong nhật ký đăng nhập (`auth.audit_log_entries`, có email).
-- Giới hạn: một buổi 3 MB (tính trên chữ của `jsonb`, dài hơn lúc gửi vì có dấu cách: 1,000 cú trong 2 giờ là khoảng 1.3 MB, 1,500 cú 1.8 MB, mức dài nhất dựng thử 1.92 MB), `answers` 200 KB, `live` 20 KB; mỗi tài khoản khoảng 40 MB buổi, đầy thì không thêm được buổi mới nhưng vẫn sửa được buổi cũ.
+- Giới hạn: một buổi 3 MB (tính trên chữ của `jsonb`, dài hơn lúc gửi vì có dấu cách: 1,000 cú trong 2 giờ là khoảng 1.3 MB, 1,500 cú 1.9 MB), `answers` 200 KB, `live` 20 KB; mỗi tài khoản khoảng 40 MB buổi, đầy thì không thêm được buổi mới nhưng vẫn sửa được buổi cũ.
 - `hash`: 16 ký tự đầu của SHA-256 (hex) của `data` như đã gửi. iPhone gửi buổi có `hash` khác lần gửi trước, bằng upsert theo khoá chính, nên gửi lại không tạo dòng trùng.
 - Buổi xoá trên iPhone thì xoá dòng; đang mất mạng thì nhớ lại để xoá sau.
 - Buổi thuộc tài khoản gửi nó lần đầu (`owner` trong `SessionWork`, sổ riêng của app); đăng nhập tài khoản khác thì không gửi buổi ấy. Tài khoản bị xoá trong app, hay email ấy đăng ký lại thành tài khoản mới, thì các buổi của nó được gửi bằng tài khoản mới.

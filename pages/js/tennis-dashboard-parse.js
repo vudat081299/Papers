@@ -26,13 +26,13 @@
     });
     return { n: n, v: out };
   }
-  /** Hướng cẳng tay (TD.arm): mọi cú một buổi chung một mảng byte; has[i] = 0 là cú không có. */
-  function arms(raw, from, step) {
-    var a = TD.arm ? raw.map(function (s) { return TD.arm.bytes(s.arm); }) : [], n = 0, out;
-    a.forEach(function (b) { if (b) n = Math.max(n, b.length / 3); });
-    if (n < 2 || num(from) == null || !(num(step) > 0)) return null;
-    out = { n: n, from: from, step: step, has: new Uint8Array(raw.length), v: new Int8Array(raw.length * n * 3) };
-    a.forEach(function (b, i) { if (b && b.length === 3 * n) { out.has[i] = 1; out.v.set(b, 3 * n * i); } });
+  /** Đường cổ tay (TD.wrist) của mọi cú một buổi: chung một mảng, mét và g. */
+  function wrists(raw, from, step) {
+    var zero = num(from) != null && num(step) > 0 ? Math.round(-from / step) : -1, a = TD.wrist && zero >= 0 ? raw.map(function (s) { return TD.wrist.unpack(s.wrist, zero); }) : [], n = 0, out;
+    a.forEach(function (b) { if (b) n = Math.max(n, b.pull.length); });
+    if (n < 2) return null;
+    out = { n: n, from: from, step: step, zero: zero, has: new Uint8Array(raw.length), p: new Float32Array(3 * n * raw.length), pull: new Float32Array(n * raw.length) };
+    a.forEach(function (b, i) { if (b && b.pull.length === n) { out.has[i] = 1; out.p.set(b.p, 3 * n * i); out.pull.set(b.pull, n * i); } });
     return out;
   }
   function track(t) {
@@ -67,13 +67,13 @@
       id: raw.session_id, start: start, drill: text(raw.drill), hand: text(raw.racket_hand), wrist: text(raw.watch_wrist), watch: text(raw.watch_model), phone: text(raw.phone_model),
       synthetic: raw.synthetic === true, duration: Math.max(num(raw.duration_s) == null ? Math.max(film || 0, ball && ball.length ? ball[ball.length - 1].to : 0) : raw.duration_s, last), recorded: num(raw.duration_s), gap: num(raw.gap_s) || 0, swing: swing, sync: SYNC.indexOf(raw.sync_status) < 0 ? null : raw.sync_status,
       devices: list(raw.devices).filter(function (d) { return d && typeof d === 'object'; }).map(device), heart: heart(raw.heart), kcal: num(raw.energy_kcal), plays: ball, film: film,
-      at: at, curves: swing ? curves(good) : null, curveFrom: num(raw.curve_from_s) == null ? -1 : raw.curve_from_s, curveStep: num(raw.curve_step_s) || .02, arms: swing ? arms(good, raw.arm_from_s, raw.arm_step_s) : null, track: track(raw.track),
+      at: at, curves: swing ? curves(good) : null, curveFrom: num(raw.curve_from_s) == null ? -1 : raw.curve_from_s, curveStep: num(raw.curve_step_s) || .02, wrists: swing ? wrists(good, raw.wrist_from_s, raw.wrist_step_s) : null, track: track(raw.track),
       blocks: list(raw.blocks).filter(function (b) { return b && num(b.start_s) != null && num(b.end_s) != null; }).map(function (b) { return { trial: text(b.trial_id), drill: text(b.drill), arm: text(b.arm), from: b.start_s, to: b.end_s }; }),
       strokes: good.map(function (s, i) {
         var x = num(s.x), y = num(s.y), seen = x != null && y != null;
         return {
           i: i, id: String(s.id == null ? i : s.id), t: s.t, kind: TD.KINDS.indexOf(s.kind) < 0 ? 'unknown' : s.kind, model: text(s.model_kind), conf: num(s.confidence), corrected: s.corrected === true, marked: s.marked === true,
-          outcome: TD.OUTCOMES.indexOf(s.outcome) < 0 ? 'missing' : s.outcome, swing: swing ? num(s.swing_dps) : null, bpm: num(s.bpm), run: num(s.run_mps), depth: num(s.depth_m), x: seen ? x : null, y: seen ? y : null
+          outcome: TD.OUTCOMES.indexOf(s.outcome) < 0 ? 'missing' : s.outcome, swing: swing ? num(s.swing_dps) : null, snap: num(s.snap_s), height: num(s.height_deg), roll: num(s.roll_deg), bpm: num(s.bpm), run: num(s.run_mps), depth: num(s.depth_m), x: seen ? x : null, y: seen ? y : null
         };
       })
     };

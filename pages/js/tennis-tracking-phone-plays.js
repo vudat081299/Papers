@@ -56,8 +56,10 @@
   P.toggle = function (label, on, fn, key) { return h('button', { type: 'button', class: 'tt-toggle', role: 'switch', 'aria-checked': String(on), 'data-key': key, onclick: fn }, [h('b', null, label), h('i', { 'aria-hidden': 'true' })]); };
   SCREEN.film = function () {
     var watch = !st.alone;
-    var rows = [['Chỗ đặt', 'Thấy đủ người chơi'], ['Vạch sân', 'Đã khớp'], ['Watch', watch ? 'Sẵn sàng' : 'Quay không cần Watch'], ['Người và bài', P.say('drill')]];
+    var net = st.place === 'net', rows = [['Chỗ đặt', 'Thấy đủ người chơi'], ['Vạch sân', 'Đã khớp'], ['Watch', watch ? 'Sẵn sàng' : 'Quay không cần Watch'], ['Người và bài', P.say('drill')]];
     return [h('div', { class: 'tt-p__body tt-plain', tabindex: '0', role: 'region', 'aria-label': 'Chuẩn bị quay', 'data-home': '' }, [
+      P.part([h('div', { class: 'tt-seg', role: 'group', 'aria-label': 'Chỗ đặt máy' }, [['corner', 'Sau góc sân'], ['net', 'Ở lưới, nhìn về bạn']].map(function (o) { return btn('', o[1], function () { P.go('film', { place: o[0] }); }, 'place-' + o[0], { 'aria-pressed': String(st.place === o[0]) }); })),
+        h('p', null, P.say(net ? 'place-net' : 'place-corner')), net && P.small(P.say('place-unseen'))], 'Chỗ đặt máy'),
       h('div', { class: 'tt-rows' }, rows.map(function (r, i) { return h('div', { class: 'tt-row' }, [h('span', { class: 'tt-ok' + (i === 2 && !watch ? ' is-info' : '') }, D.icon(i === 2 && !watch ? 'close' : 'check', 15, 3)), h('div', null, [h('b', null, r[0]), P.small(r[1])]), i === 2 ? btn('tt-link', watch ? 'Không có Watch' : 'Có Watch', function () { P.go('film', { alone: watch }); }, 'alone') : null]); })),
       P.part([P.toggle('Chỉ giữ đoạn có bóng', st.short, function () { P.go('film', { short: !st.short }); }, 'short'), P.small(P.say('film-short'))]),
       P.part([btn('tt-btn', [h('i', { 'aria-hidden': 'true', class: 'tt-rec' }), 'Start'], function () { P.note(st.alone ? 'film-alone' : st.short ? 'film-keep' : 'film-go'); }, 'start')])

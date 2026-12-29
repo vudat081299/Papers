@@ -1,7 +1,7 @@
-/* pages/js/tennis-dashboard-insight.js — phần thống kê của trang Progress và Questions, không đụng DOM; chạy được bằng Node. Luật và các số mô phỏng: tennis-tracking/docs/SPEC.md, mục 7 "Phần trang web tự tính".
+/* pages/js/tennis-dashboard-insight.js — nền thống kê của Tennis Dashboard, không đụng DOM; chạy được bằng Node. Luật và các số mô phỏng: tennis-tracking/docs/SPEC.md, mục 7 "Phần trang web tự tính".
    Mọi phép so đều làm TRONG từng buổi trước (cùng loại cú khi cần), rồi mới hỏi các buổi có nói giống nhau không: một buổi là một mẫu.
-   TD.insight: ASK [mã tám câu], ask(mã, các buổi) → trả lời; MEASURES, history(buổi, mọi buổi) → các dòng của Progress; rallies(buổi), recoveries(buổi, chỗ đứng), home(các buổi).
-   Trả lời: {id, grade: clear | hint | none | few, why, d, lo, hi, p, sessions, n, plot, …}; d là hiệu tỉ lệ hỏng (0.1 = 10 điểm %), lo–hi là khoảng 95%. why: thiếu gì khi grade là few; fewer (rally): cú về sau hỏng ít dần, không tính là kết luận; span (speed): nhân với d ra hiệu giữa nhóm mạnh nhất và nhẹ nhất. Các buổi: mọi buổi, không lọc, cũ trước. */
+   TD.insight: slope, pool, between, grade; known(buổi): cú dùng được; rallies(buổi), fed, roles; home(các buổi), recoveries(buổi, chỗ đứng); MEASURES, history(buổi, mọi buổi): một buổi so với các buổi cùng bài. TD.ways(các buổi): kiểu của từng cú.
+   Dùng ở: advice.js (mất bóng ở đâu), ask.js (tám câu), facts.js (Overview, Session), compare.js. */
 (function (root) {
   'use strict';
   var TD = root.TD = root.TD || {}, S = TD.stats, I = TD.insight = {}, DAY = 864e5;
@@ -35,25 +35,42 @@
   I.critical = function (p, df) { var lo = 0, hi = 1e4; if (!(df > 0)) return Infinity; for (var i = 0; i < 80; i++) { var m = (lo + hi) / 2; if (I.tail(m, df) > p) lo = m; else hi = m; } return (lo + hi) / 2; };
 
   function result(d, se, df, level) { var t = I.critical(level || .05, df); return { d: d, se: se, lo: d - t * se, hi: d + t * se, p: se > 0 ? I.tail(d / se, df) : 1 }; }
-  /** parts: [{d, w}], mỗi buổi một. Trung bình có trọng số; sai số đo bằng chính độ lệch giữa các buổi. lo–hi là khoảng 95%, hay 1 − level. */
+  /** parts: [{d, w, n}], mỗi buổi một. Trung bình có trọng số; sai số đo bằng chính độ lệch giữa các buổi. lo–hi là khoảng 95%, hay 1 − level. n, sessions: chỉ các cú, các buổi có góp vào phép so. */
   I.pool = function (parts, level) {
-    var use = parts.filter(function (q) { return q.w > 0; }), n = use.length, w = 0, d = 0, w2 = 0, v = 0, same = 0;
-    use.forEach(function (q) { w += q.w; d += q.w * q.d; w2 += q.w * q.w; });
-    if (!n) return { d: null, lo: null, hi: null, p: 1, sessions: 0, same: 0 };
+    var use = parts.filter(function (q) { return q.w > 0; }), n = use.length, w = 0, d = 0, w2 = 0, v = 0, same = 0, strokes = 0;
+    use.forEach(function (q) { w += q.w; d += q.w * q.d; w2 += q.w * q.w; strokes += q.n || 0; });
+    if (!n) return { d: null, lo: null, hi: null, p: 1, n: 0, sessions: 0, same: 0 };
     d /= w;
     use.forEach(function (q) { v += q.w * q.w * (q.d - d) * (q.d - d); if (q.d * d > 0) same++; });
     var r = n < 2 ? { d: d, lo: null, hi: null, p: 1 } : result(d, Math.sqrt(v * n / (n - 1)) / w, w * w / w2 - 1, level);
-    r.sessions = n; r.same = same;
+    r.n = strokes; r.sessions = n; r.same = same;
     return r;
   };
   I.grade = function (r) { return r.sessions < I.HINT_SESSIONS ? 'few' : r.p < I.CLEAR && r.sessions >= I.CLEAR_SESSIONS ? 'clear' : r.p < I.HINT ? 'hint' : 'none'; };
 
   /* ---------- trong một buổi ---------- */
   I.miss = function (s) { return s.outcome === 'in' ? 0 : s.outcome === 'net' || s.outcome === 'out' ? 1 : null; };
-  function known(session) { return session.strokes.filter(function (s) { return I.miss(s) != null; }); }
-  /** rows: [{g: nhóm, x, y, by}] → {d: y đổi bao nhiêu khi x tăng 1, so trong từng nhóm; w: lượng thông tin}. by: những thứ khác có thể lẫn vào (giờ trong buổi, chỗ đứng), phần theo chúng được trừ khỏi x và y; null là không biết. */
+  I.SCORED = .8;                                                           // chỉ chấm vài cú, thường là cú hỏng đáng nhớ, thì tỉ lệ sai: loại cú nào của buổi chấm chưa tới 80% thì bỏ
+  var knownOf = new WeakMap();
+  /** Các cú rõ kết quả dùng được cho mọi phép tính về vào, hỏng. */
+  I.known = function (session) {
+    var got = knownOf.get(session), scored = {}, all;
+    if (got) return got;
+    all = S.countBy(session.strokes, 'kind');
+    session.strokes.forEach(function (s) { if (s.outcome !== 'missing') scored[s.kind] = (scored[s.kind] || 0) + 1; });
+    knownOf.set(session, got = session.strokes.filter(function (s) { return I.miss(s) != null && scored[s.kind] >= I.SCORED * all[s.kind]; }));
+    return got;
+  };
+  /** Chấm dở: từ ba buổi trở lên có loại cú trong `kinds` mới chấm một phần (dưới 80%) nên bị bỏ. */
+  I.halfScored = function (sessions, kinds) {
+    return sessions.filter(function (s) {
+      var used = new Set(I.known(s));
+      return s.strokes.some(function (q) { return kinds.indexOf(q.kind) >= 0 && I.miss(q) != null && !used.has(q); });
+    }).length >= I.HINT_SESSIONS;
+  };
+  /** rows: [{g: nhóm, x, y, by}] → {d: y đổi bao nhiêu khi x tăng 1, so trong từng nhóm; w: lượng thông tin; n: số cú thuộc nhóm có x khác nhau, tức là có góp vào phép so}. by: những thứ khác có thể lẫn vào (giờ trong buổi, chỗ đứng), phần theo chúng được trừ khỏi x và y; null là không biết. */
   I.slope = function (rows) {
-    var k = rows.length && rows[0].by ? rows[0].by.length : 0, cols = [], j, c, q, xx, xy;
+    var k = rows.length && rows[0].by ? rows[0].by.length : 0, cols = [], j, c, q, xx, xy, moves = new Set(), n = 0;
     function column(of) {                                                   // trừ trung bình của nhóm
       var m = new Map(), v = rows.map(of);
       rows.forEach(function (r, i) { var g = m.get(r.g); if (!g) m.set(r.g, g = [0, 0]); if (v[i] != null) { g[0]++; g[1] += v[i]; } });
@@ -62,13 +79,15 @@
     function dot(a, b) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
     for (j = 0; j < k; j++) cols.push(column(function (r) { return r.by[j]; }));
     cols.push(column(function (r) { return r.x; }), column(function (r) { return r.y; }));
+    cols[k].forEach(function (v, i) { if (Math.abs(v) > 1e-9) moves.add(rows[i].g); });
+    rows.forEach(function (r) { if (moves.has(r.g)) n++; });
     for (j = 0; j < k; j++) if ((q = dot(cols[j], cols[j])) > 1e-9) for (c = j + 1; c < cols.length; c++) { var b = dot(cols[j], cols[c]) / q; cols[c] = cols[c].map(function (v, i) { return v - b * cols[j][i]; }); }
     xx = dot(cols[k], cols[k]); xy = dot(cols[k], cols[k + 1]);
-    return xx > 1e-9 ? { d: xy / xx, w: xx } : { d: 0, w: 0 };
+    return xx > 1e-9 ? { d: xy / xx, w: xx, n: n } : { d: 0, w: 0, n: 0 };
   };
   /** Số giả ngẫu nhiên có hạt giống: mở lại trang vẫn ra cùng câu trả lời. */
   I.random = function (seed) { return function () { seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-  function shuffle(a, rnd) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } }
+  I.shuffle = function (a, rnd) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } };
 
   /* ---------- pha bóng ---------- */
   /** Bóng mớm, máy bắn bóng: vừa hỏng là có bóng tiếp ngay. Dưới 10 cú hỏng thì chưa biết (null). */
@@ -99,7 +118,6 @@
     var x = w ? track.x[i] * (1 - w) + track.x[i + 1] * w : track.x[i], y = w ? track.y[i] * (1 - w) + track.y[i + 1] * w : track.y[i];
     return isNaN(x) || isNaN(y) || x > S.LENGTH / 2 ? null : [x, y];        // nửa sân xa máy: vị trí lệch hàng mét, không dùng
   }
-  I.place = function (session, t) { return session.track ? place(session.track, t) : null; };
   /** Giữa hai cú liền nhau trong một pha: gần đúng lúc đối thủ chạm bóng. Bỏ cặp mà cú sau đánh trên lưới. */
   function halfways(session) {
     var out = [];
@@ -123,13 +141,15 @@
     function far(p) { return Math.hypot(p[0] - home[0], p[1] - home[1]); }
     return home ? halfways(session).map(function (q) { var p = place(session.track, q.from.t); q.off = far(q.at); q.back = q.off <= I.HOME_M; q.pulled = p && far(p); return q; }) : [];
   };
+  /** Tay cầm vợt của một buổi, của một cú. Thuận tay của tay trái và của tay phải là hai cú khác nhau, không gộp. */
+  function handOf(session) { return session && session.hand === 'left' ? 'left' : 'right'; }
+  I.hand = function (s) { return handOf(s.s); };
   function drillOf(s) { return s.drill || ''; }
   function byDrill(sessions) { return S.group(sessions, drillOf); }
   function homes(sessions) { var m = new Map(); byDrill(sessions).forEach(function (list, d) { m.set(d, I.home(list)); }); return m; }
 
   /* ---------- một con số mỗi buổi ---------- */
-  function rate(kind) { return function (s) { var q = known(s).filter(function (k) { return !kind || k.kind === kind; }), k = q.filter(function (x) { return x.outcome === 'in'; }).length; return q.length ? { value: k / q.length, n: q.length } : null; }; }
-  function swings(s, kind) { return S.spread(s.strokes.filter(function (k) { return k.kind === kind; }).map(function (k) { return k.swing; })); }
+  function rate(kind) { return function (s) { var q = I.known(s).filter(function (k) { return !kind || k.kind === kind; }), k = q.filter(function (x) { return x.outcome === 'in'; }).length; return q.length ? { value: k / q.length, n: q.length } : null; }; }
   I.noise = {
     /** Như BQ6 của app. */
     share: function (now, past) { var p = Math.min(.99, Math.max(.01, median(past.map(function (h) { return h.value; })))), N = past.reduce(function (a, h) { return a + h.n; }, 0); return Math.sqrt(p * (1 - p) * (1 / now.n + 1 / N)); },
@@ -137,12 +157,16 @@
     spread: function (now) { return 1.17 * now.value / Math.sqrt(now.n); },   // sai số của độ rộng nửa giữa, khi các cú phân bố chuẩn
     none: function () { return 0; }
   };
-  /** better: 'up' cao hơn là tốt, 'down' thấp hơn là tốt, null: không có hướng tốt, chỉ báo khác thường. */
+  /** Tốc độ xoay lúc vào bóng, chỉ trong kiểu chính: trộn cú căng với cú cắt thì con số nói tỉ lệ hai kiểu, không nói tay. */
+  function turns(s, ctx) { return S.spread(!ctx.main ? [] : s.strokes.filter(function (k) { return ctx.ways.of.get(k) === ctx.main; }).map(TD.wrist.turn)); }
+  /** better: 'up' cao hơn là tốt, 'down' thấp hơn là tốt, null: không có hướng tốt, chỉ báo khác thường. least: mỗi buổi cần bao nhiêu (thường là MIN). of(buổi, {kind, main: kiểu chính của loại cú ấy, ways, home}) → {value, n} hoặc null. */
   I.MEASURES = [
-    { id: 'in', kinds: true, better: 'up', noise: 'share', of: function (s, k) { return rate(k)(s); } },
-    { id: 'even', kinds: true, better: 'down', noise: 'spread', of: function (s, k) { var q = swings(s, k); return q.n && q.mid > 0 ? { value: (q.q3 - q.q1) / 2 / q.mid, n: q.n } : null; } },
-    { id: 'back', better: 'up', noise: 'share', of: function (s, k, home) { var q = I.recoveries(s, home); return q.length ? { value: q.filter(function (r) { return r.back; }).length / q.length, n: q.length } : null; } },
-    { id: 'swing', kinds: true, better: null, noise: 'middle', of: function (s, k) { var q = swings(s, k); return q.n ? { value: q.mid, n: q.n, iqr: q.q3 - q.q1 } : null; } },
+    { id: 'in', kinds: true, better: 'up', noise: 'share', of: function (s, ctx) { return rate(ctx.kind)(s); } },
+    { id: 'main', kinds: true, better: null, noise: 'share', of: function (s, ctx) { var q = s.strokes.filter(function (k) { return k.kind === ctx.kind && k.snap != null && ctx.ways.of.has(k); }); return q.length && ctx.main && ctx.ways.state(ctx.kind, handOf(s)) === 'split' ? { value: q.filter(function (k) { return ctx.ways.of.get(k) === ctx.main; }).length / q.length, n: q.length } : null; } },
+    { id: 'even', kinds: true, better: 'down', noise: 'spread', least: 15, of: function (s, ctx) { var q = turns(s, ctx); return q.n && q.mid > 0 ? { value: (q.q3 - q.q1) / 2 / q.mid, n: q.n } : null; } },
+    { id: 'swing', kinds: true, better: null, noise: 'middle', least: 15, of: function (s, ctx) { var q = turns(s, ctx); return q.n ? { value: q.mid, n: q.n, iqr: q.q3 - q.q1 } : null; } },
+    { id: 'depth', better: null, noise: 'middle', of: function (s) { var q = S.spread(s.strokes.filter(function (k) { return k.kind === 'forehand' || k.kind === 'backhand'; }).map(function (k) { return k.depth; })); return q.n ? { value: q.mid, n: q.n, iqr: q.q3 - q.q1 } : null; } },
+    { id: 'back', better: 'up', noise: 'share', of: function (s, ctx) { var q = I.recoveries(s, ctx.home); return q.length ? { value: q.filter(function (r) { return r.back; }).length / q.length, n: q.length } : null; } },
     { id: 'run', better: null, noise: 'none', of: function (s) { if (!s.track || !s.recorded) return null; var q = S.speed(s.track, s.recorded), min = q.seen * s.recorded / 60; return min >= 5 ? { value: q.metres / min, n: s.strokes.length } : null; } },
     { id: 'heart', better: null, noise: 'none', of: function (s) { return s.heart && s.heart.bpm.length >= 30 ? { value: median(s.heart.bpm), n: s.heart.bpm.length } : null; } }
   ];
@@ -159,237 +183,97 @@
     var p = past.length ? Math.min(.99, Math.max(.01, median(past.map(function (h) { return h.value; })))) : .5, u = I.unusual(logit(now), past.length ? I.noise.share(now, past) / (p * (1 - p)) : 0, past.map(logit));
     return { verdict: u.verdict, low: share(u.low), high: share(u.high) };
   };
-  /** Một buổi so với mọi buổi CÙNG BÀI TẬP trước nó. → [{id, kind, better, now: {value, n}, past: [{session, value, n}], above, q1, mid, q3, verdict: usual | better | worse | high | low | best | worst | most | least | not_enough | thin}]. best, worst (most, least khi không có hướng tốt): cao hay thấp hơn MỌI buổi trước nhưng chưa ra khỏi khoảng thường gặp. Con số nào của buổi này, hay của buổi trước, dưới 30 cú thì không so. */
+  /** Các buổi cùng bài tập, cùng tay cầm vợt, trước buổi này. */
+  I.earlier = function (session, sessions) { return sessions.filter(function (s) { return drillOf(s) === drillOf(session) && handOf(s) === handOf(session) && s !== session && (s.start < session.start || s.start === session.start && s.id < session.id); }); };
+  /** Một buổi so với mọi buổi CÙNG BÀI TẬP trước nó. → [{id, kind, way: kiểu chính, better, now: {value, n}, past: [{session, value, n}], above, q1, mid, q3, low, high, verdict: usual | better | worse | high | low | best | worst | most | least | not_enough | thin}]. best, worst (most, least khi không có hướng tốt): cao hay thấp hơn MỌI buổi trước nhưng chưa ra khỏi khoảng thường gặp. Buổi nào có quá ít cú cho con số ấy thì không so. */
+  var counted = new WeakMap();
+  /** Con số của một buổi, chỉ tính một lần: danh sách buổi hỏi từng buổi một. `back` tuỳ chỗ chờ của các buổi đem so nên không giữ. */
+  function once(m, s, ctx) {
+    if (m.id === 'back') return m.of(s, ctx);
+    var got = counted.get(s), key = m.id + '/' + ctx.kind;
+    if (!got || got.ways !== ctx.ways) counted.set(s, got = { ways: ctx.ways });
+    return key in got ? got[key] : (got[key] = m.of(s, ctx));
+  }
+  /** Hai loại cú nhiều nhất của một buổi, kèm kiểu chính của loại ấy ở tay cầm vợt hôm đó (null: không có đường cổ tay). → [{kind, way}] */
+  I.mains = function (session, ways) {
+    var counts = S.countBy(session.strokes, 'kind');
+    return TD.KINDS.filter(function (k) { return k !== 'unknown' && counts[k] >= I.MIN; }).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 2).map(function (kind) {
+      var own = ways.kinds.filter(function (k) { return k.kind === kind && k.hand === handOf(session) && k.groups.length; })[0];
+      return { kind: kind, way: own ? own.groups[0] : null };
+    });
+  };
   I.history = function (session, sessions) {
-    var same = sessions.filter(function (s) { return drillOf(s) === drillOf(session) && s !== session && (s.start < session.start || s.start === session.start && s.id < session.id); }), home = I.home(same.concat([session])), counts = S.countBy(session.strokes, 'kind'), rows = [];
-    var kinds = TD.KINDS.filter(function (k) { return k !== 'unknown' && counts[k] >= I.MIN; }).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 2);
+    var same = I.earlier(session, sessions), home = I.home(same.concat([session])), rows = [], ways = TD.ways(sessions), mains = I.mains(session, ways);
     I.MEASURES.forEach(function (m) {
-      (m.kinds ? kinds : [null]).forEach(function (kind) {
-        var now = m.of(session, kind, home), past, v, u, q;
+      (m.kinds ? mains : [{ kind: null, way: null }]).forEach(function (own) {
+        var kind = own.kind, ctx = { kind: kind, main: own.way, ways: ways, home: home }, least = m.least || I.MIN, now = once(m, session, ctx), past, v, u;
         if (!now) return;
-        past = same.map(function (s) { var r = m.of(s, kind, home); return r && r.n >= I.MIN ? { session: s, value: r.value, n: r.n } : null; }).filter(Boolean);
-        v = past.map(function (h) { return h.value; }); q = S.spread(v);
-        u = now.n < I.MIN || !session.drill ? { verdict: now.n < I.MIN ? 'thin' : 'not_enough', low: null, high: null } : m.noise === 'share' ? I.unusualShare(now, past) : I.unusual(now.value, past.length ? I.noise[m.noise](now, past) : 0, v);
-        var over = v.filter(function (x) { return x < now.value; }).length, top = u.verdict === 'usual' && (over === v.length ? 1 : v.every(function (x) { return x > now.value; }) ? -1 : 0);
-        if (top) u.verdict = !m.better ? top > 0 ? 'most' : 'least' : (top > 0) === (m.better === 'up') ? 'best' : 'worst';
-        rows.push({ id: m.id, kind: kind, better: m.better, now: now, past: past, above: over, q1: q.q1, mid: q.mid, q3: q.q3, low: u.low, high: u.high,
-          verdict: !m.better || u.verdict !== 'low' && u.verdict !== 'high' ? u.verdict : (u.verdict === 'high') === (m.better === 'up') ? 'better' : 'worse' });
+        past = same.map(function (s) { var r = once(m, s, ctx); return r && r.n >= least ? { session: s, value: r.value, n: r.n } : null; }).filter(Boolean);
+        v = past.map(function (h) { return h.value; });
+        u = now.n < least || !session.drill ? { verdict: now.n < least ? 'thin' : 'not_enough', low: null, high: null } : m.noise === 'share' ? I.unusualShare(now, past) : I.unusual(now.value, past.length ? I.noise[m.noise](now, past) : 0, v);
+        rows.push(compared({ id: m.id, kind: kind, way: ctx.main, better: m.better, now: now, past: past }, u));
       });
     });
     return rows;
   };
-  /** 30 ngày gần nhất so với 90 ngày trước đó, chỉ so các buổi cùng bài tập. of(buổi) → {value, n} hoặc null. */
-  I.month = function (sessions, of) {
-    var end = sessions.length ? sessions[sessions.length - 1].start : 0, w = 0, d = 0, ss = 0, df = 0, k = 0, now = 0, old = 0, points = [];
-    byDrill(sessions.filter(function (s) { return s.drill; })).forEach(function (list, drill) {
-      var a = [], b = [];
-      list.forEach(function (s) {
-        var r = of(s), age = (end - s.start) / DAY;
-        if (!r || r.n < I.MIN) return;
-        var late = age < I.DAYS;
-        points.push({ session: s, drill: drill, value: r.value, n: r.n, part: late ? 'now' : age < I.DAYS + I.BEFORE ? 'before' : 'older' });
-        if (late) a.push(r.value); else if (age < I.DAYS + I.BEFORE) b.push(r.value);
-      });
+  function compared(row, u) {
+    var v = row.past.map(function (h) { return h.value; }), q = S.spread(v), over = v.filter(function (x) { return x < row.now.value; }).length, up = row.better === 'up';
+    var top = u.verdict === 'usual' && (over === v.length ? 1 : v.every(function (x) { return x > row.now.value; }) ? -1 : 0), verdict = u.verdict;
+    if (top) verdict = !row.better ? top > 0 ? 'most' : 'least' : (top > 0) === up ? 'best' : 'worst';
+    else if (row.better && (verdict === 'low' || verdict === 'high')) verdict = (verdict === 'high') === up ? 'better' : 'worse';
+    return Object.assign(row, { above: over, q1: q.q1, mid: q.mid, q3: q.q3, low: u.low, high: u.high, verdict: verdict });
+  }
+  I.compared = compared;
+  /** Hai nhóm buổi khác nhau bao nhiêu, chỉ so trong cùng một khối (bài tập, tập hay đấu). points: [{value, late: sau hay trước, block, n: số cú}]; mỗi buổi là một mẫu. extra: phần sai số chung không nằm trong độ lệch giữa các buổi; khoảng là 95%, hay 1 − level. → {d, se, lo, hi, p, now, before: số buổi mỗi bên, n: số cú}, chỉ đếm khối có đủ hai bên */
+  I.between = function (points, extra, level) {
+    var w = 0, d = 0, ss = 0, df = 0, k = 0, now = 0, old = 0, n = 0;
+    S.group(points, function (p) { return p.block; }).forEach(function (list) {
+      var a = list.filter(function (p) { return p.late; }).map(function (p) { return p.value; }), b = list.filter(function (p) { return !p.late; }).map(function (p) { return p.value; });
       if (!a.length || !b.length) return;
       function mean(v) { return v.reduce(function (x, y) { return x + y; }, 0) / v.length; }
       var ma = mean(a), mb = mean(b), u = a.length * b.length / (a.length + b.length);
       a.forEach(function (v) { ss += (v - ma) * (v - ma); }); b.forEach(function (v) { ss += (v - mb) * (v - mb); });
       df += a.length + b.length - 2; w += u; d += u * (ma - mb); k += u; now += a.length; old += b.length;
+      list.forEach(function (p) { n += p.n || 0; });
     });
-    var r = w && df > 0 ? result(d / w, Math.sqrt(ss / df / k), df) : { d: null, lo: null, hi: null, p: 1 };
-    r.now = now; r.before = old; r.sessions = Math.min(now, old) < 2 ? 0 : now + old; r.points = points.sort(function (a, b) { return a.session.start - b.session.start; });
+    var r = w && df > 0 ? result(d / w, Math.sqrt(ss / df / k + (extra || 0)), df, level) : { d: null, se: null, lo: null, hi: null, p: 1 };
+    r.now = now; r.before = old; r.n = n;
     return r;
   };
+  I.age = function (session, last) { var age = (last - session.start) / DAY; return age < I.DAYS ? 'now' : age < I.DAYS + I.BEFORE ? 'before' : 'older'; };
 
-  /* ---------- tám câu hỏi ---------- */
-  function answer(id, r, more) { return Object.assign({ id: id, grade: I.grade(r), why: null }, r, more); }
-  function few(id, why, more) { return Object.assign({ id: id, grade: 'few', why: why, d: null, lo: null, hi: null, p: 1, sessions: 0, same: 0, n: 0, plot: null }, more); }
-  function flat(sessions) { return [].concat.apply([], sessions.map(known)); }
-  function missRate(q) { var k = q.filter(function (s) { return I.miss(s) === 1; }).length; return { n: q.length, k: k, rate: q.length ? k / q.length : null, ci: S.wilson(k, q.length) }; }
-  function mostKind(strokes) { var n = S.countBy(strokes, 'kind'); return TD.KINDS.filter(function (k) { return k !== 'unknown' && n[k]; }).sort(function (a, b) { return n[b] - n[a]; })[0] || null; }
-
+  /* ---------- dùng chung cho các câu hỏi ---------- */
+  I.missRate = function (q) { var k = q.filter(function (s) { return I.miss(s) === 1; }).length; return { n: q.length, k: k, rate: q.length ? k / q.length : null, ci: S.wilson(k, q.length) }; };
+  I.median = median;
   function serve(s) { return s.kind === 'overhead'; }
   /** Vai của cú trong pha, chỉ so các cú cùng vai: cú mở đầu (bóng tự thả, trả giao) thường nhẹ và dễ hơn cú giữa pha; quả giao thứ hai nhẹ và ít hỏng hơn quả một. → Map cú → 'first' | 'second' | 'later' */
-  function roles(session) {
-    var m = new Map(), last = null;
+  var played = new WeakMap();
+  I.roles = function (session) {
+    var m = played.get(session), last = null;
+    if (m) return m;
+    played.set(session, m = new Map());
     I.rallies(session).forEach(function (r) { r.strokes.forEach(function (s, i) {
       m.set(s, i ? 'later' : serve(s) && last && serve(last) && I.miss(last) === 1 && m.get(last) === 'first' && s.t - last.t <= 60 ? 'second' : 'first'); last = s;
     }); });
     return m;
-  }
-
-  var Q = {};
-  /** 1. Loại cú × chỗ đứng nào làm mất nhiều bóng nhất: xếp theo số bóng hỏng DƯ so với các cú còn lại, sau khi kéo ô ít cú về mức chung. */
-  Q.lost = function (sessions) {
-    var all = flat(sessions).filter(function (s) { return s.kind !== 'unknown'; }), seen = all.filter(function (s) { return s.depth != null; }), zones = seen.length >= all.length / 2;
-    var use = zones ? seen : all, total = missRate(use), cells, big, a = 0, prior, top;
-    if (use.length < 2 * I.MIN || !total.k) return few('lost', 'results', { n: use.length });
-    function key(s) { return s.kind + (zones ? '/' + S.zone(s) : ''); }
-    cells = Array.from(S.group(use, key)).map(function (c) { var r = missRate(c[1]), one = c[1][0]; r.key = c[0]; r.kind = one.kind; r.zone = zones ? S.zone(one) : null; return r; });
-    big = cells.filter(function (c) { return c.n >= I.MIN; });
-    // Độ khác nhau thật giữa các ô (phương sai quan sát trừ phần may rủi) quyết định ô ít cú bị kéo về bao nhiêu.
-    big.forEach(function (c) { a += (c.rate - total.rate) * (c.rate - total.rate) - total.rate * (1 - total.rate) / c.n; });
-    a = big.length > 1 ? a / big.length : 0;
-    prior = Math.min(2000, Math.max(10, a > 0 ? total.rate * (1 - total.rate) / a : 2000));
-    cells.forEach(function (c) { var rest = (total.k - c.k) / Math.max(1, total.n - c.n); c.shrunk = (c.k + prior * total.rate) / (c.n + prior); c.extra = c.n * (c.shrunk - rest); c.share = c.k / total.k; });   // extra: để xếp hạng
-    top = big.slice().sort(function (x, y) { return y.extra - x.extra; })[0];
-    if (big.length < 2) return few('lost', 'cells', { n: use.length, plot: { cells: cells, zones: zones, total: total } });
-    var mine = new Set(use), rows = sessions.map(function (s) { return known(s).filter(function (q) { return mine.has(q); }); }), r, real = 0;
-    big.forEach(function (c) {                                              // mỗi ô khác phần còn lại bao nhiêu, đo giữa các buổi
-      var q = I.pool(rows.map(function (list) { return I.slope(list.map(function (s) { return { g: 0, x: key(s) === c.key ? 1 : 0, y: I.miss(s), by: [s.t] }; })); }), .05 / big.length);
-      real += ((q.d || 0) * (q.d || 0) - (q.se || 0) * (q.se || 0)) / big.length;
-      if (c === top) r = q;
-    });
-    // Ô này được chọn vì nó nổi nhất: phải đòi chắc hơn (p và khoảng tính cho mọi ô cùng lúc), và con số nói ra phải kéo về 0, không thì luôn lớn hơn thật.
-    r.p = r.d > 0 ? Math.min(1, r.p * big.length) : 1;
-    if (r.lo != null) r.d = Math.max(r.lo, r.d * Math.max(0, real) / (Math.max(0, real) + r.se * r.se || 1));
-    top.extra = top.n * r.d;
-    return answer('lost', r, { n: use.length, top: top, plot: { cells: cells, zones: zones, total: total } });
   };
-  /** 2. Tháng này có khá lên không: tỉ lệ vào sân. */
-  Q.month = function (sessions) {
-    var r = I.month(sessions, rate(null)), n = r.points.reduce(function (a, p) { return a + p.n; }, 0);
-    return r.sessions ? answer('month', r, { n: n, plot: { points: r.points } }) : few('month', !r.points.length ? 'results' : 'months', { n: n, plot: { points: r.points } });
+  /** Kiểu của từng cú, từ TD.groups trên mọi buổi. of: Map(cú → Group | 'odd' | 'blind'); kinds: các mục của TD.groups; split(cú): nhóm khi loại cú ấy đã tách rõ, không thì null; stratum(cú): chữ để chỉ so các cú cùng kiểu; state(loại, tay): split | one | unsure | few | none; không nói tay nào thì lấy mức kém rõ nhất. */
+  var waysOf = new WeakMap(), ORDER = ['none', 'unsure', 'few', 'one', 'split'];
+  TD.ways = function (sessions) {
+    var kinds = TD.groups(sessions), got = waysOf.get(kinds);
+    if (got) return got;
+    var of = TD.groupOf(sessions), state = new Map();
+    kinds.forEach(function (k) { state.set(k.hand + k.kind, k.state); });
+    got = {
+      kinds: kinds, of: of,
+      split: function (s) { var g = of.get(s); return g && g.id && state.get(g.hand + g.kind) === 'split' ? g : null; },
+      way: function (s) { var g = of.get(s); return g && g.id && state.get(g.hand + g.kind) !== 'few' ? g : null; },
+      stratum: function (s) { var g = of.get(s); return I.hand(s) + s.kind + (g ? g.letter || g : ''); },
+      state: function (kind, hand) { return kinds.filter(function (k) { return k.kind === kind && (!hand || k.hand === hand); }).reduce(function (a, k) { return a == null || ORDER.indexOf(k.state) < ORDER.indexOf(a) ? k.state : a; }, null) || 'none'; }
+    };
+    waysOf.set(kinds, got);
+    return got;
   };
-  /** 3. Cú có đều không: nửa giữa của tốc độ vung rộng ±bao nhiêu % quanh trung vị; so tháng này với trước. d < 0 là đều hơn. */
-  Q.even = function (sessions) {
-    var kind = mostKind([].concat.apply([], sessions.map(function (s) { return s.strokes.filter(function (q) { return q.swing != null; }); }))), m = I.MEASURES[1], per, r, late;
-    if (!kind) return few('even', 'swing');
-    r = I.month(sessions, function (s) { return m.of(s, kind); });
-    per = sessions.map(function (s) { var q = swings(s, kind); return q.n >= I.MIN && q.mid > 0 ? { session: s, mid: q.mid, value: (q.q3 - q.q1) / 2 / q.mid, n: q.n, off: s.strokes.filter(function (k) { return k.kind === kind && k.swing != null; }).map(function (k) { return { s: k, v: k.swing / q.mid - 1 }; }) } : null; }).filter(Boolean);
-    late = per.slice(-5);
-    var more = { kind: kind, n: per.reduce(function (a, p) { return a + p.n; }, 0), value: late.length ? median(late.map(function (p) { return p.value; })) : null, plot: { sessions: per } };
-    return !per.length ? few('even', 'strokes', { kind: kind }) : r.sessions ? answer('even', r, more) : few('even', 'months', more);
-  };
-  /** 4. Vung mạnh hơn (so với tốc độ thường của loại cú ấy, trong buổi ấy) có hỏng nhiều hơn không. d: cho mỗi độ lệch chuẩn. */
-  Q.speed = function (sessions) {
-    var all = [], r = I.pool(sessions.map(function (session) {
-      var rows = [], role = roles(session);
-      S.group(known(session).filter(function (s) { return s.swing != null && s.kind !== 'unknown'; }), function (s) { return s.kind; }).forEach(function (list, kind) {
-        if (list.length < 10) return;
-        var v = list.map(function (s) { return s.swing; }), m = v.reduce(function (a, b) { return a + b; }, 0) / v.length, sd = Math.sqrt(v.reduce(function (a, b) { return a + (b - m) * (b - m); }, 0) / v.length), mid = median(v);
-        if (!(sd > 0)) return;
-        list.forEach(function (s) { rows.push({ g: kind + role.get(s), x: (s.swing - m) / sd, y: I.miss(s), by: [s.t, s.depth] }); all.push({ s: s, off: s.swing / mid - 1, z: (s.swing - m) / sd }); });
-      });
-      return I.slope(rows);
-    }));
-    if (all.length < 5 * I.MIN) return few('speed', sessions.some(function (s) { return s.swing; }) ? 'results' : 'swing', { n: all.length });
-    all.sort(function (a, b) { return a.z - b.z; });
-    function strength(q) { return q.reduce(function (s, p) { return s + p.z; }, 0) / q.length; }
-    var fifth = Math.round(all.length / 5);                                  // span: nhóm mạnh nhất hơn nhóm nhẹ nhất bao nhiêu độ lệch chuẩn
-    return answer('speed', r, { n: all.length, span: strength(all.slice(-fifth)) - strength(all.slice(0, fifth)), plot: { bins: [0, 1, 2, 3, 4].map(function (i) { var part = all.slice(Math.round(all.length * i / 5), Math.round(all.length * (i + 1) / 5)), q = missRate(part.map(function (p) { return p.s; })); q.off = median(part.map(function (p) { return p.off; })); return q; }) } });
-  };
-  /** So với cú trước trong cùng buổi thì phép đếm tự lệch một chút, kể cả khi kết quả hoàn toàn ngẫu nhiên. Đo phần lệch ấy bằng 60 buổi giả rồi trừ đi.
-      fake(số ngẫu nhiên) → các dòng của một buổi giả. Buổi đã đọc thì không đổi nữa, nên chỉ tính một lần. */
-  var seen = new WeakMap(), FAKES = 60;
-  function corrected(name, session, rows, fake) {
-    var kept = seen.get(session), r, rnd, sum = 0;
-    if (!kept) seen.set(session, kept = {});
-    if (kept[name]) return kept[name];
-    r = I.slope(rows); rnd = I.random(rows.length * 7919 + 17);
-    if (r.w) { for (var k = 0, q; k < FAKES; k++) { q = I.slope(fake(rnd)); sum += q.d * q.w; } r.d -= sum / FAKES / r.w; }   // d·w là phần mỗi buổi góp vào trung bình chung
-    return kept[name] = r;
-  }
-  /** 5. Càng về sau trong pha có càng hỏng không, tính từ cú thứ hai. d: cho mỗi cú thêm; từ cú thứ 6 gộp làm một. */
-  Q.rally = function (sessions) {
-    var fed = 0, by = [[], [], [], [], [], []], count = 0, a;
-    var r = I.pool(sessions.map(function (session) {
-      var f = I.fed(session), rows = [], miss = {}, n = {}, stays = 0, goes = 0;
-      if (f === true) fed++;
-      if (f !== false) return { d: 0, w: 0 };
-      I.rallies(session).forEach(function (rally) { rally.strokes.forEach(function (s, i) {
-        var y = I.miss(s), x = Math.min(i, 5);
-        if (y !== 1) { stays++; if (i < rally.strokes.length - 1) goes++; }
-        if (y == null || serve(s)) return;
-        by[x].push(s); rows.push({ g: s.kind, x: x, y: y, by: [s.t] }); n[s.kind] = (n[s.kind] || 0) + 1; miss[s.kind] = (miss[s.kind] || 0) + y;
-        if (x) count++;
-      }); });
-      function later(q) { return q.filter(function (k) { return k.x > 0; }); }
-      return corrected('rally', session, later(rows), function (rnd) {        // buổi giả: tỉ lệ hỏng của từng loại cú không phụ thuộc cú thứ mấy
-        var x = 0;
-        return later(rows.map(function (q) { var y = rnd() < miss[q.g] / n[q.g] ? 1 : 0, out = { g: q.g, x: Math.min(x, 5), y: y, by: q.by }; x = !y && rnd() < goes / stays ? x + 1 : 0; return out; }));
-      });
-    }));
-    if (count < 5 * I.MIN) return few('rally', fed && fed >= sessions.length / 2 ? 'fed' : 'results', { n: count, fed: fed });
-    a = answer('rally', r, { n: count, fed: fed, plot: { bins: by.map(missRate) } });
-    if (a.fewer = r.d < 0 && r.p < I.HINT) a.grade = 'none';                 // pha bóng dễ mới kéo dài được, nên hỏng ít dần là điều phải thấy dù người chơi không có thói quen gì
-    return a;
-  };
-  /** 6. Có về vị trí kịp không, và cú đánh sau lần chưa kịp có hỏng nhiều hơn không. */
-  Q.back = function (sessions) {
-    var home = homes(sessions), all = [], r;
-    r = I.pool(sessions.map(function (s) {
-      var q = I.recoveries(s, home.get(drillOf(s)));
-      all = all.concat(q);
-      return I.slope(q.filter(function (p) { return I.miss(p.to) != null; }).map(function (p) { return { g: p.to.kind, x: p.back ? 0 : 1, y: I.miss(p.to), by: [p.to.t, p.pulled] }; }));
-    }));
-    if (all.length < I.MIN) return few('back', sessions.some(function (s) { return s.track; }) ? 'pairs' : 'video', { n: all.length });
-    function next(back) { return missRate(all.filter(function (p) { return p.back === back && I.miss(p.to) != null; }).map(function (p) { return p.to; })); }
-    var a = answer('back', r, { n: all.length, share: all.filter(function (p) { return p.back; }).length / all.length, plot: { points: all, homes: home, back: next(true), late: next(false) } });
-    if (Math.min(a.plot.back.n, a.plot.late.n) < I.MIN) { a.grade = 'few'; a.why = 'pairs'; }
-    return a;
-  };
-  /** 7. Cú ngay sau một cú hỏng (trong 60 giây) có dễ hỏng theo không.
-      Hỏng là hết pha, nên cú sau nó luôn mở đầu một pha: chỉ so với những cú mở đầu khác, tức sau pha kết thúc mà mình không hỏng. Bóng mớm thì mọi cú như nhau. */
-  Q.after = function (sessions) {
-    var bad = [], good = [], r = I.pool(sessions.map(function (session) {
-      var f = I.fed(session), units, near, rows;
-      if (f == null) return { d: 0, w: 0 };
-      units = (f ? session.strokes.map(function (s) { return [s]; }) : I.rallies(session).map(function (q) { return q.strokes; })).map(function (q) { return { s: q[0], first: I.miss(q[0]), last: I.miss(q[q.length - 1]), end: q[q.length - 1].t }; });
-      near = units.map(function (u, i) { return i > 0 && u.s.t - units[i - 1].end <= 60; });
-      rows = function (list) { var out = []; list.forEach(function (u, i) { if (near[i] && u.first != null && list[i - 1].last != null && !serve(u.s)) out.push({ g: u.s.kind, x: list[i - 1].last, y: u.first, by: [units[i].s.t] }); }); return out; };
-      units.forEach(function (u, i) { if (near[i] && u.first != null && units[i - 1].last != null && !serve(u.s)) (units[i - 1].last ? bad : good).push(u.s); });
-      return corrected('after', session, rows(units), function (rnd) {        // buổi giả: xáo thứ tự các pha, pha mở bằng giao bóng ở nguyên chỗ
-        var z = units.filter(function (u) { return !serve(u.s); }), k = 0;
-        shuffle(z, rnd);
-        return rows(units.map(function (u) { return serve(u.s) ? u : z[k++]; }));
-      });
-    }));
-    return Math.min(bad.length, good.length) < I.MIN ? few('after', 'results', { n: bad.length + good.length }) : answer('after', r, { n: bad.length + good.length, plot: { miss: missRate(bad), in: missRate(good) } });
-  };
-  /** 8. Cẳng tay của cú vào và cú hỏng khác nhau ở đoạn nào. Xáo kết quả trong từng buổi, giữ khác biệt lớn nhất trên cả đường: một phép thử cho mọi thời điểm. */
-  Q.path = function (sessions) {
-    var A = TD.arm, all = flat(sessions).filter(A.has), kind = mostKind(all), form, groups = [], n = 0, P, F, y, k, c, i, g, own = new Map();
-    if (!all.length) return few('path', sessions.some(function (s) { return s.arms; }) ? 'results' : 'arm');
-    all = all.filter(function (s) { return s.kind === kind; }); form = all[0].s.arms;
-    all = all.filter(function (s) { var a = s.s.arms; return a.n === form.n && a.from === form.from && a.step === form.step; });
-    S.group(all, function (s) { return s.s; }).forEach(function (q, session) { var role = roles(session); S.group(q, function (s) { return role.get(s); }).forEach(function (list) { var m = missRate(list).k; if (m && m < list.length) { groups.push(list); own.set(session, null); } }); });
-    var use = [].concat.apply([], groups), count = missRate(use);
-    if (Math.min(count.k, count.n - count.k) < I.MIN || own.size < I.HINT_SESSIONS) return few('path', 'results', { kind: kind, n: use.length, sessions: own.size });
-    P = Math.ceil(form.n / 2) * 3; F = new Float32Array(use.length * P); y = new Uint8Array(use.length);   // mỗi 0.04 giây một điểm là đủ
-    var spread = new Float64Array(P / 3), info = 0;
-    groups.forEach(function (list) {
-      var m = new Float64Array(P), from = n, bad = 0, mine = own.get(list[0].s) || { w: 0, b: new Float64Array(P) };
-      list.forEach(function (s) { var v = A.path(s).hand; y[n] = I.miss(s); bad += y[n]; for (k = 0; k < P; k++) { F[n * P + k] = v[Math.floor(k / 3) * 6 + k % 3]; m[k] += F[n * P + k]; } n++; });
-      for (i = from; i < n; i++) for (k = 0; k < P; k++) { F[i * P + k] -= m[k] / list.length; spread[Math.floor(k / 3)] += F[i * P + k] * F[i * P + k]; }
-      for (i = from; i < n; i++) if (y[i]) for (k = 0; k < P; k++) mine.b[k] += F[i * P + k];
-      mine.w += bad * (list.length - bad) / list.length; own.set(list[0].s, mine);
-    });
-    own.forEach(function (o) { info += o.w; });
-    function gap(labels) { var b = new Float64Array(P); for (i = 0; i < n; i++) if (labels[i]) for (k = 0, c = i * P; k < P; k++) b[k] += F[c + k]; return b; }
-    function sizes(b) { var out = []; for (k = 0; k < P; k += 3) out.push((b[k] * b[k] + b[k + 1] * b[k + 1] + b[k + 2] * b[k + 2]) / (spread[k / 3] || 1)); return out; }
-    var real = gap(y), size = sizes(real), best = Math.max.apply(null, size), rnd = I.random(n * 31 + 7), z = Array.from(y), tops = [], over = 0;
-    for (var round = 0; round < I.SHUFFLES; round++) {
-      for (g = 0, i = 0; g < groups.length; g++) { var part = z.slice(i, i + groups[g].length); shuffle(part, rnd); for (k = 0; k < part.length; k++) z[i++] = part[k]; }
-      var t = Math.max.apply(null, sizes(gap(z)));
-      tops.push(t); if (t >= best - 1e-12) over++;
-    }
-    tops.sort(function (a, b) { return a - b; });
-    // Phép xáo chỉ nói các cú trong những buổi này khác nhau. Còn phải hỏi các buổi có nói giống nhau không: lấy lúc và hướng lệch nhất ở mọi buổi KHÁC, rồi đo buổi này theo đúng lúc và hướng ấy.
-    var r = I.pool(Array.from(own.values()).map(function (o) {
-      var rest = real.map(function (v, j) { return v - o.b[j]; }), size = sizes(rest), a = 3 * size.indexOf(Math.max.apply(null, size)), long = Math.hypot(rest[a], rest[a + 1], rest[a + 2]) || 1;
-      return { d: (o.b[a] * rest[a] + o.b[a + 1] * rest[a + 1] + o.b[a + 2] * rest[a + 2]) / long / o.w, w: o.w };
-    }));
-    r.p = r.d > 0 ? Math.max(r.p, (over + 1) / (I.SHUFFLES + 1)) : 1;
-    function degrees(v) { return v == null ? null : 2 * Math.asin(Math.max(-1, Math.min(1, v / 2))) * 180 / Math.PI; }
-    var bar = S.quantile(tops, .95), parts = [], at = size.indexOf(best);
-    size.forEach(function (v, j) { var s = form.from + j * 2 * form.step, last = parts[parts.length - 1]; if (v <= bar) return; if (last && s - last.to < 2 * form.step + 1e-6) last.to = s; else parts.push({ from: s, to: s }); });
-    var ins = use.filter(function (s) { return !I.miss(s); }), outs = use.filter(function (s) { return I.miss(s); }), a = A.mean(ins), b = A.mean(outs), d = [0, 1, 2].map(function (j) { return real[3 * at + j] / info; });
-    return answer('path', r, { kind: kind, n: use.length, at: form.from + at * 2 * form.step, degrees: degrees(r.d), low: degrees(r.lo), high: degrees(r.hi), shift: d, parts: parts, plot: { in: a, miss: b, ins: ins, misses: outs, apart: A.apart(a, b) } });
-  };
-
-  I.ASK = ['lost', 'month', 'even', 'speed', 'rally', 'back', 'after', 'path'];
-  I.ask = function (id, sessions) { return Q[id](sessions); };
 
   if (typeof module !== 'undefined') module.exports = TD;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -1,12 +1,12 @@
 /* pages/js/tennis-tracking-phone.js — viz-phone-app: máy iPhone bấm thử, tab Buổi chơi, một buổi, danh sách cú; nạp sau cùng vì mở màn đầu tiên.
-   Dữ liệu: -phone-data.js; mảnh dùng lại: -phone-parts.js; hình: -phone-film.js; một cú, chấm: -phone-stroke.js; Trả lời, Tập: -phone-answers.js;
+   Dữ liệu: -phone-data.js; mảnh dùng lại: -phone-parts.js, -phone-charts.js; hình: -phone-film.js; một cú, chấm: -phone-stroke.js; Trả lời, Tập: -phone-answers.js;
    đoạn có bóng, nhịp tim, chuẩn bị quay: -phone-plays.js; xem trực tiếp: -phone-live.js; Cài đặt, tài khoản: -phone-account.js.
    Vẽ theo tennis-tracking/app/Phone/Features/Sessions và Features/Review. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, T = window.TENNIS, D = T.device, P = T.phone, btn = D.btn;
   if (!P) return;
-  var st = P.st, S = P.S, SCREEN = P.SCREEN, fig = P.fig, DAY = P.say('day'), ENOUGH = 30;
+  var st = P.st, S = P.S, SCREEN = P.SCREEN, fig = P.fig, DAY = P.say('day');
   V.ui(fig, { head: V.ui.btns([{ label: 'First session', act: 'one', pressed: true }, { label: 'Nine sessions', act: 'many', pressed: false }]) });
   var stage = fig.querySelector('[data-stage]'), dev = h('div', { class: 'tt-p', role: 'group', 'aria-label': 'iPhone', tabindex: '-1' }), note = h('p', { class: 'tt-note', 'aria-live': 'polite' });
   stage.append(h('div', { class: 'tt tt-phone', 'data-k-device': '' }, dev), note);
@@ -24,7 +24,7 @@
       dev.replaceChildren.apply(dev, SCREEN[st.screen]().filter(Boolean).concat(h('div', { class: 'tt-p__status', 'aria-hidden': 'true' }, [h('span', { class: 'tt-num' }, '9:41'), h('i')])));
     });
     if (top) dev.querySelector('[data-home]').scrollTop = top;
-    P.note({ answer: st.many ? 'found' : 'answer', practice: st.many ? 'practice-many' : 'practice', live: { ready: 'live-ready', opening: 'live-ready', playing: 'live-play' }[st.stage] || 'live-end', account: !st.email ? 'account-in' : st.sends ? 'account-on' : 'account-ask' }[st.screen] || st.screen);
+    P.note({ home: st.many ? 'home-many' : 'home', answer: st.many ? 'found' : 'answer', walk: st.each || st.others ? 'walk-each' : 'walk', practice: st.many ? 'practice-many' : 'practice', live: { ready: 'live-ready', opening: 'live-ready', playing: 'live-play' }[st.stage] || 'live-end', account: !st.email ? 'account-in' : st.sends ? 'account-on' : 'account-ask' }[st.screen] || st.screen);
   };
 
   /* ---------- Buổi chơi ---------- */
@@ -40,18 +40,33 @@
     w[0].push(S.length);
     return w;
   }
+  function pick(p, i, list) {
+    var s = p.s, o = P.OUT.filter(function (x) { return x[0] === s.out; })[0];
+    return btn('tt-row tt-pickrow', [h('span', { class: 'tt-thumb' }, [P.still(s), h('small', { class: 'tt-num' }, [D.icon('play', 9), D.clock(s.t)])]), h('span', null, [h('b', null, [o && h('em', { class: P.isMiss(s) ? 'is-miss' : 'is-in' }, [D.icon(o[2], 14, 3), o[1]]), (o ? ' · ' : '') + P.KIND[s.kind].toLowerCase() + ', ' + P.metres(s.deep)]), h('span', { class: 'tt-small' }, P.say('why-' + p.why))]), D.icon('next', 15, 3)],
+      function () { P.openStroke(s, list.map(function (x) { return x.s; }), 'home'); }, 'pick-' + i, { 'aria-label': P.spoken(s) + ', ' + P.say('why-' + p.why) });
+  }
+  /** Một điều để thử buổi tới, và vì sao. Chưa đủ buổi đã chấm thì chỉ nói cần gì. */
+  P.nextPart = function () {
+    if (!st.many) return P.part([h('p', null, P.say('try-none'))], 'Buổi tới tập gì');
+    var c = P.lost();
+    return P.part([h('p', null, P.say('new-way') + '.'), P.small(P.say('try-why', c.title + ': hỏng ' + P.percent(c.miss) + ' trong ' + c.n + ' cú', P.percent(c.otherMiss))), P.soft('Tạo phiên thử', function () { P.go('trial', { from: st.screen }); }, 'trial')], 'Buổi tới thử: ' + P.say('try').toLowerCase());
+  };
   SCREEN.home = function () {
-    var left = P.open().length, all = P.forehands().length;
+    var left = P.open().length, rates = P.rates(), known = rates.filter(function (q) { return q.value != null; }), picks = P.picks();
+    var head = known.length ? known.map(function (q, i) { return i ? P.KIND[q.kind].toLowerCase() + ' ' + P.percent(q.value) : 'Thuận tay vào ' + P.percent(q.value); }).join(', ') : S.length + ' cú trong ' + P.MINUTES + ' phút';
     function gear() { return btn('tt-glass', D.icon('gear', 22, 1.9), function () { P.go('settings'); }, 'gear', { 'aria-label': 'Cài đặt và xuất' }); }
     return P.heroPage({
       label: 'Buổi chơi',
-      hero: [h('div', { class: 'tt-side tt-top' }, [btn('tt-title', [h('span', null, 'Buổi gần nhất' + (st.sends ? ' · đã lên web' : '')), h('b', null, [DAY, D.icon('next', 19, 3)])], open, 'latest', { 'aria-label': 'Buổi gần nhất, ' + DAY }), gear()]),
-        h('div', { class: 'tt-dial' }, [dial(), h('div', { class: 'tt-num' }, [h('strong', null, String(S.length)), h('span', null, 'cú trong ' + P.MINUTES + ' phút')])]), legend()],
-      strip: h('div', { class: 'tt-top tt-ministrip' }, [dial(), h('div', null, [h('b', null, DAY), h('p', null, S.length + ' cú')])]),
-      page: [left ? P.part([P.task('Buổi này còn ' + left + ' cú chưa chấm', 1 - left / all, 'Đã chấm ' + (all - left) + ' trên ' + all + ' cú thuận tay, mỗi cú một chạm', P.record)]) : null,
+      hero: [h('div', { class: 'tt-side tt-top tt-headline' }, [btn('tt-title', [h('span', null, DAY + ' · ' + P.say('drill') + (st.sends ? ' · đã lên web' : '')), h('b', null, [head, D.icon('next', 19, 3)])], open, 'latest', { 'aria-label': DAY + ', ' + head }), gear()]),
+        P.dotRows(rates), P.small(P.say(st.many ? 'dots-many' : 'dots-first', P.say('drill')))],
+      strip: h('div', { class: 'tt-top tt-ministrip' }, [dial(), h('div', null, [h('b', null, DAY), h('p', null, head)])]),
+      page: [P.part([h('div', { class: 'tt-rows' }, picks.map(pick))], 'Xem ' + picks.length + ' cú này'),
+        left ? P.part([P.main('Chấm', P.record, 'record')], 'Chấm ' + left + ' cú', P.say('tap-misses')) : null,
+        P.nextPart(),
+        P.part([h('div', { class: 'tt-nightcard' }, [h('div', { class: 'tt-dial' }, [dial(), h('div', { class: 'tt-num' }, [h('strong', null, String(S.length)), h('span', null, 'cú trong ' + P.MINUTES + ' phút')])]), legend()])], 'Buổi này theo phút'),
         P.part([P.open1('watch', 'Xem trực tiếp', 'Từ Watch, không cần quay', function () { P.go('live', { stage: 'ready' }); }, 'live')]),
         P.part([P.weeks(weeks())], 'Cú mỗi tuần', 'Mỗi khúc là một buổi.'),
-        st.many && P.part([h('div', { class: 'tt-rows' }, P.PAST.map(function (p, i) { return h('div', { class: 'tt-row' }, [P.still(S[(i * 5 + 6) % S.length]), h('div', null, [h('b', null, p.day), P.small(P.say('drill'))]), h('b', { class: 'tt-num' }, p.n + ' cú')]); }))], 'Trước đó')],
+        st.many && P.part([h('div', { class: 'tt-rows' }, P.PAST.map(function (p, i) { return h('div', { class: 'tt-row' }, [P.still(S[(i * 5 + 6) % S.length]), h('div', null, [h('b', null, p.day), P.small(P.say('drill'))]), h('span', { class: 'tt-num tt-past' }, [h('b', null, p.n + ' cú'), h('small', null, 'thuận tay vào ' + P.percent(p.rate))])]); }))], 'Trước đó')],
       foot: P.tabs()
     });
   };
@@ -65,29 +80,43 @@
       P.pick('tt-glass-pick', 'Loại cú trên sân', [['all', 'Mọi loại']].concat(kinds().map(function (k) { return [k, P.SHORT[k]]; })), st.kind, function (k) { P.go('session', { kind: k, picked: null }); }, 'court-kind'),
       h('div', { role: 'group', 'aria-label': 'Kết quả trên sân' }, [['all', 'Tất cả'], ['in', 'Vào'], ['miss', 'Hỏng']].map(function (r) { return btn('', r[1], function () { P.go('session', { result: r[0] }); }, 'court-' + r[0], { 'aria-pressed': String(st.result === r[0]) }); }))]);
   }
+  function speeds(kind) { return S.filter(function (s) { return s.kind === kind; }).map(function (s) { return s.dps; }); }
+  function range(v) { return [0.25, 0.75].map(function (q) { return D.count(Math.round(T.quantile(v, q) / 10) * 10); }).join(' đến ') + ' °/s'; }
+  P.speedRange = range;
+  function swings(kind) {
+    var v = speeds(kind);
+    if (v.length < P.ENOUGH) return P.part([], 'Vung nhanh cỡ nào', P.say('swings', P.forehands().length));
+    return P.part([P.histogram(v, true), P.small(P.say('swing-half', P.KIND[kind].toLowerCase(), range(v)))].concat(['forehand', 'backhand'].filter(function (k) { return k !== kind; }).map(function (k) { return h('div', { class: 'tt-side tt-value tt-num' }, [h('span', null, P.KIND[k]), h('b', null, range(speeds(k)))]); })), 'Vung nhanh cỡ nào');
+  }
+  function versus(kind) {
+    var row = P.rates().filter(function (q) { return q.kind === kind; })[0];
+    if (!row || row.value == null || !row.earlier.length) return P.part([], 'So với các buổi trước', P.say('versus-none'));
+    return P.part([P.sessions(row.earlier.concat(row.value))], P.KIND[kind] + ' vào sân', P.say('versus', P.tally(S.filter(function (s) { return s.kind === kind; })).known, row.earlier.length), h('b', { class: 'tt-num' }, P.percent(row.value)));
+  }
   function list(filter, name) { return function () { P.go('strokes', { filter: filter, name: name }); }; }
   SCREEN.session = function () {
-    var mine = ofKind(), t = P.tally(mine), shown = onCourt(), left = P.open().length, misses = P.forehands().filter(P.isMiss), word = st.kind === 'all' ? 'vào sân' : P.KIND[st.kind].toLowerCase() + ' vào sân';
+    var mine = ofKind(), t = P.tally(mine), shown = onCourt(), left = P.open().length, misses = P.forehands().filter(P.isMiss), mixed = st.kind === 'all', about = mixed ? 'forehand' : st.kind, zones = P.zones(about), word = mixed ? 'cú đã chấm' : P.KIND[st.kind].toLowerCase() + ' vào sân';
     if (shown.indexOf(st.picked) < 0) st.picked = null;
     function pick(s) { st.picked = s; P.show(); }
-    var number = t.known >= ENOUGH ? Math.round(t.in / t.known * 100) + '%' : t.in + '/' + t.known;
-    var main = left ? P.main('Chấm ' + left + ' cú thuận tay', P.record, 'record', 'check') : misses.length ? P.main('Xem lại ' + misses.length + ' cú thuận tay hỏng', function () { P.openStroke(misses[0], misses, 'session'); }, 'misses', 'play') : null;
+    var rate = !mixed && t.known >= P.ENOUGH && t.done >= 0.8 * t.all, number = mixed ? String(t.done) : rate ? P.percent(t.in / t.known) : t.in + '/' + t.known;      // không bao giờ gộp tỷ lệ của nhiều loại
+    var main = left ? P.main('Chấm ' + left + ' cú', P.record, 'record', 'check') : misses.length ? P.main('Xem lại ' + misses.length + ' cú thuận tay hỏng', function () { P.openStroke(misses[0], misses, 'session'); }, 'misses', 'play') : null;
     return P.heroPage({
       label: 'Một buổi', hero: [P.court(shown, st.picked, pick, function () { P.openStroke(st.picked, shown, 'session'); }), filters()],
       page: [
-        P.part([h('div', { class: 'tt-side tt-score tt-num' }, [h('span', null, [h('strong', null, number), h('b', null, word)]), h('span', { class: 'tt-small' }, t.known === t.all ? t.all + ' cú' : t.known + ' cú rõ kết quả')]), P.split(t),
+        P.part([h('div', { class: 'tt-side tt-score tt-num' }, [h('span', null, [h('strong', null, number), h('b', null, word)]), h('span', { class: 'tt-small' }, mixed || t.known === t.all ? t.all + ' cú' : t.known + ' cú rõ kết quả')]), P.split(t),
           h('div', { class: 'tt-results tt-num' }, P.OUT.concat([['missing', 'chưa chấm']]).filter(function (o) { return t[o[0]]; }).map(function (o) { return btn('', [P.swatch(o[0]), h('b', null, String(t[o[0]])), o[1].toLowerCase()], list(o[0], o[0] === 'missing' ? 'Chưa chấm' : o[1]), 'only-' + o[0]); })), P.small(P.say('court-legend'))]),
         P.part([h('div', { class: 'tt-counts tt-num' }, kinds().map(function (k) { return btn('', [h('strong', null, String(S.filter(function (s) { return s.kind === k; }).length)), P.SHORT[k].toLowerCase()], list(k, P.KIND[k]), 'kind-' + k); })), P.small(P.say('drill') + ' · ' + P.MINUTES + ' phút'),
           btn('tt-line', [D.icon('list', 19), 'Tất cả ' + S.length + ' cú', D.icon('next', 15, 3)], list('all', 'Các cú'), 'every')]),
         P.playsPart(), P.heartPart(mine),
-        P.part([], 'Đứng ở đâu', P.say('standing')), P.part([], 'Vung nhanh cỡ nào', P.say('swings', P.forehands().length))],
+        P.part([zones && P.missRows(zones), mine.length >= P.ENOUGH && h('div', { class: 'tt-ground' }, [P.small(P.say('squares')), P.squares(S.filter(function (s) { return s.kind === about; }))])], P.KIND[about] + ': đứng đâu thì hỏng', zones ? P.say('standing') : P.say('standing-few', P.KIND[about].toLowerCase())),
+        swings(about), versus(about)],
       foot: main && P.foot(main)
     }).concat(P.nav(DAY, function () { P.go('home'); }, 'Về Buổi chơi'));
   };
 
   /* ---------- Danh sách cú ---------- */
   function passes(s) { var f = st.filter; return f === 'all' || (f === 'miss' ? P.isMiss(s) : f === 'mark' ? s.flag : f === 'missing' ? !s.out : s.kind === f || s.out === f); }
-  function zone(s) { return P.ZONES[s.deep <= -5.485 ? 0 : s.deep <= 0 ? 1 : s.deep <= 1 ? 2 : 3]; }
+  function zone(s) { return P.ZONES[P.zone(s.deep)]; }
   function chip(key, title, n, mark) {
     var on = st.filter === key;
     return btn('', [mark, (on || key === 'all' || key === 'miss') && title, h('span', { class: 'tt-num' }, String(n))], function () { P.go('strokes', { filter: on ? 'all' : key }); }, 'chip-' + key, { 'aria-pressed': String(on), 'aria-label': title + ', ' + n + ' cú' });
@@ -103,9 +132,9 @@
       }))]), h('div', { class: 'tt-band' }), P.nav(st.name, function () { P.go('session'); }, 'Quay lại')];
   };
 
-  function many(on) { ['one', 'many'].forEach(function (a) { fig.querySelector('[data-act=' + a + ']').setAttribute('aria-pressed', String(on === (a === 'many'))); }); P.go('answer', { many: on }); }
+  function many(on) { ['one', 'many'].forEach(function (a) { fig.querySelector('[data-act=' + a + ']').setAttribute('aria-pressed', String(on === (a === 'many'))); }); P.go(['home', 'answer', 'practice', 'session'].indexOf(st.screen) >= 0 ? st.screen : 'home', { many: on }); }
   fig.querySelector('[data-act=one]').addEventListener('click', function () { many(false); });
   fig.querySelector('[data-act=many]').addEventListener('click', function () { many(true); });
   P.show();
-  V.hold(note, ['home', 'session', 'strokes', 'stroke', 'walk', 'done', 'answer', 'found', 'practice', 'practice-many', 'trial', 'film', 'film-go', 'film-keep', 'film-alone', 'settings', 'drawn', 'plays', 'live-ready', 'live-play', 'live-gap', 'live-end', 'account-in', 'account-ask', 'account-on'].map(function (k) { return V.ui.text(fig, k).textContent; }));
+  V.hold(note, ['home', 'home-many', 'session', 'strokes', 'stroke', 'walk', 'walk-each', 'untapped', 'done', 'answer', 'found', 'practice', 'practice-many', 'trial', 'film', 'film-go', 'film-keep', 'film-alone', 'settings', 'drawn', 'plays', 'live-ready', 'live-play', 'live-gap', 'live-end', 'account-in', 'account-ask', 'account-on'].map(function (k) { return V.ui.text(fig, k).textContent; }));
 });

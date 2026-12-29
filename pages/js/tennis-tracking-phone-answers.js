@@ -2,39 +2,52 @@
    Vẽ theo tennis-tracking/app/Phone/Features/Answers và Features/Trials. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
-  var h = Kit.h, T = window.TENNIS, D = T.device, P = T.phone, FIRST = 240, SESSIONS = 4, GROUP = 30;
+  var h = Kit.h, T = window.TENNIS, D = T.device, P = T.phone, S = P && P.S, FIRST = 240, NEXT = 480, GROUP = 30, SESSIONS = 3;
   if (!P) return;
   var st = P.st, SCREEN = P.SCREEN;
   function ring(svg, number, caption) { return h('div', { class: 'tt-dial tt-dial--goal' }, [svg, h('div', { class: 'tt-num' }, [h('strong', null, number), h('span', null, caption)])]); }
 
   /* ---------- Trả lời ---------- */
-  /* Đỉnh trang: đã thấy khác biệt, quá nhiều cú “Không rõ”, hoặc còn thiếu cú. */
-  function top(u) {
-    var L = P.LONG;
-    if (st.many) return { head: P.say('a-miss'), kids: [P.columns([{ title: 'Đang chạy', n: L.run.n, miss: L.run.miss }, { title: 'Đã đứng lại', n: L.still.n, miss: L.still.miss }]), P.small(P.say('together', L.n, L.sessions))] };
-    if (u.tooUnsure) return { head: 'Chưa rõ', kids: [h('div', { class: 'tt-unsure tt-num' }, [h('strong', null, String(u.unsure)), h('p', null, P.say('unsure', u.done)), D.bar(u.unsure / u.done), P.small(P.say('unsure-limit'))]), P.small(P.say('unsure-why'))] };
-    return { head: P.say('need', FIRST - u.n), kids: [ring(D.ring({ ticks: Kit.viz.range(Math.ceil(u.n / FIRST * 60)).map(function () { return { n: 1, miss: 0 }; }), reach: 0.09, rest: 0.4 }), String(u.n), 'trên ' + FIRST + ' cú')] };
+  /* Đỉnh trang: mất nhiều bóng nhất ở đâu, hoặc còn thiếu mấy buổi đã chấm. */
+  function top() {
+    if (!st.many) return { head: P.say('need', SESSIONS - 1), kids: [ring(D.ring({ ticks: Kit.viz.range(60 / SESSIONS).map(function () { return { n: 1, miss: 0 }; }), reach: 0.09, rest: 0.4 }), '1', 'trên ' + SESSIONS + ' buổi'), P.small(P.say('need-why'))] };
+    var c = P.lost();
+    return { head: c.title, kids: [P.columns([{ title: c.title, n: c.n, miss: c.miss }, { title: 'Ở chỗ khác', n: c.others, miss: c.otherMiss }]), P.small(P.say('together', D.count(c.size), c.sessions))] };
   }
-  /* state: '' khi đã đủ cú, 'first-' khi mới có một buổi. */
-  function row(state, key, n, picture) { return h('div', { class: 'tt-ask' }, [h('div', null, [P.small(P.say('q-' + key)), h('b', { class: state && key !== 'method' ? 'is-waiting' : '' }, P.say('a-' + state + key)), h('p', { class: 'tt-tiny' }, P.say('s-' + state + key, n))]), picture]); }
-  function towards(have, next) { return h('div', { class: 'tt-towards tt-num' }, [h('span', null, String(have)), h('span', null, next + ' cú'), D.bar(have / next, 'tt-bar--faint')]); }
-  /* Cú hỏng của buổi ví dụ, cộng tám buổi trước khi đang xem chín buổi. */
+  /** Một câu hỏi khác: câu hỏi, câu trả lời ngắn, dựa trên gì, hình nhỏ. */
+  function ask(question, answer, scope, picture, waiting) { return h('div', { class: 'tt-ask' }, [h('div', null, [P.small(question), h('b', { class: waiting ? 'is-waiting' : '' }, answer), h('p', { class: 'tt-tiny' }, scope)]), picture]); }
+  function towards(have, next, unit) { return h('div', { class: 'tt-towards tt-num' }, [h('span', null, String(have)), h('span', null, next + ' ' + unit), D.bar(have / next, 'tt-bar--faint')]); }
+  function q(key) { return P.say('q-' + key); }
+  function places() {
+    var z = P.zones('forehand', true), full = (z || []).filter(function (o) { return o.n >= GROUP; }).map(function (o) { return o.miss / o.n; });
+    if (!full.length) return ask(q('places'), 'Chưa đủ cú', P.say('s-places-few'), null, true);
+    var n = z.concat(P.zones('backhand', true)).reduce(function (a, o) { return a + o.n; }, 0), low = P.percent(Math.min.apply(null, full)), high = P.percent(Math.max.apply(null, full));
+    return ask(q('places'), low === high ? 'Hỏng ' + low : 'Hỏng ' + low + ' tới ' + high + ', tuỳ chỗ', P.say('s-places', D.count(n)), P.missRows(z, true));
+  }
+  function running(u) {
+    if (st.many) return ask(q('run'), P.say('a-run'), P.say('s-run'));
+    if (u.tooUnsure) return ask(q('run'), 'Chưa rõ', P.say('unsure-why'), null, true);
+    return ask(q('run'), 'Cần thêm ' + (FIRST - u.n) + ' cú', P.say('s-run-few') + (u.unfinished ? ' ' + P.say('unfinished', u.unfinished) : ''), towards(u.n, FIRST, 'cú'), true);
+  }
+  function usual() {
+    var n = P.ZONES.map(function (t, z) { return S.filter(function (s) { return P.zone(s.deep) === z; }).length; });
+    return ask(q('stand'), P.ZONES[n.indexOf(Math.max.apply(null, n))], D.count(st.many ? S.length + P.PAST.reduce(function (a, p) { return a + p.n; }, 0) : S.length) + ' cú, ' + (st.many ? 9 : 1) + ' buổi', P.squares(S));
+  }
+  function tired(u) { return st.many ? ask(q('tired'), 'Chưa thấy khác biệt', P.say('s-tired', P.LONG.usable, P.LONG.sessions), towards(P.LONG.usable + u.n, NEXT, 'cú')) : ask(q('tired'), 'Chưa đủ buổi', P.say('s-tired-few', u.sessions), towards(u.sessions, 4, 'buổi'), true); }
+  function last() { return ask(q('last'), 'Chưa so được', P.say('s-last', st.many ? P.LONG.sessions : 0), null, true); }
+  function speed() { var v = P.forehands().map(function (s) { return s.dps; }); return ask(q('swing'), P.speedRange(v), P.say('s-swing', v.length), P.histogram(v)); }
+  /* Cú thuận tay hỏng của buổi ví dụ, cộng tám buổi trước khi đang xem chín buổi. */
   function missed() {
-    var t = P.tally(P.forehands()), out = t.out, net = t.net, all = out + net, sessions = all ? 1 : 0;
-    if (st.many) { net += P.LONG.net; all += P.LONG.misses; sessions += P.LONG.sessions; }
+    var t = P.tally(P.forehands()), out = t.out + (st.many ? P.LONG.out : 0), net = t.net + (st.many ? P.LONG.net : 0), all = out + net, sessions = st.many ? 9 : 1;
     if (!all) return null;
-    if (all < GROUP) return P.part([P.piles(out, net)], 'Hỏng kiểu gì', P.say('few-misses', all, sessions));
-    var share = Math.round((all - net) / all * 100);
-    return P.part([P.piles(share, 100 - share)], 'Hỏng kiểu gì', P.say('misses', all, sessions));
+    if (all < GROUP) return P.part([P.piles(out, net)], 'Thuận tay hỏng kiểu gì', P.say('few-misses', all, sessions));
+    var share = Math.round(out / all * 100);
+    return P.part([P.piles(share, 100 - share)], 'Thuận tay hỏng kiểu gì', P.say('misses', all, sessions));
   }
   SCREEN.answer = function () {
-    var u = P.report(), t = top(u), n = P.open().length, all = P.forehands().length;
+    var u = P.report(), t = top(), n = P.open().length, all = P.ground().length;
     var task = n > 0 && P.part([P.task('Buổi ' + P.say('short-day') + ' còn ' + n + ' cú chưa chấm', 1 - n / all, P.say('soon'), P.record)]);
-    var goals = !st.many && !u.tooUnsure && P.part([P.goals([['Số buổi', u.sessions, SESSIONS], ['Cú lúc chạy', u.run, GROUP], ['Cú lúc đứng', u.still, GROUP]]), P.small(P.say('scope') + (u.unfinished ? ' ' + P.say('unfinished', u.unfinished) : ''))]);
-    var advice = st.many && P.part([h('div', { class: 'tt-side' }, [h('div', null, [h('b', null, P.say('a-practice')), P.small(P.say('advice'))]), D.btn('tt-btn tt-btn--small', 'Tạo phiên thử', function () { P.go('trial', { from: 'answer' }); }, 'trial')])]);
-    var L = P.LONG, have = L.n + u.n, rows = st.many ? [row('', 'tired', L.n, towards(have, L.next)), row('', 'last'), row('', 'method', have, towards(have, L.next))]
-      : [row('first-', 'place'), row('first-', 'tired', u.sessions), row('first-', 'practice'), row('first-', 'method', u.n, towards(u.n, FIRST))];
-    return P.heroPage({ label: 'Trả lời', hero: [P.title(P.say('q-miss'), t.head)].concat(t.kids), strip: P.title(P.say('q-miss'), t.head), page: [advice, task, goals, missed()].concat(rows), foot: P.tabs() });
+    return P.heroPage({ label: 'Trả lời', hero: [P.title(P.say('q-lost'), t.head)].concat(t.kids), strip: P.title(P.say('q-lost'), t.head), page: [P.nextPart(), task, missed(), places(), running(u), usual(), tired(u), last(), speed()], foot: P.tabs() });
   };
 
   /* ---------- Tập ---------- */
@@ -51,12 +64,11 @@
   };
   /* Phiên thử mới. Mở từ gợi ý ở Trả lời thì tên và hai cách đã điền sẵn. */
   SCREEN.trial = function () {
-    var filled = st.from === 'answer';
+    var filled = st.from !== 'practice';
     function number(v, name) { return h('div', null, [h('strong', null, String(v)), name]); }
     return [h('div', { class: 'tt-p__body tt-plain', tabindex: '0', role: 'region', 'aria-label': 'Phiên thử mới', 'data-home': '' }, [
       P.part([h('div', { class: 'tt-counts tt-num' }, [number(26, 'lượt'), number(260, 'cú'), number(50, 'phút, ước chừng')])], 'Cần bao nhiêu?', 'Chia ra nhiều buổi được.'),
-      P.part([[P.say('a-practice'), 'Tên'], [P.say('old-way'), 'Cách cũ'], [P.say('new-way'), 'Cách mới']].map(function (f, i) { return h('div', { class: 'tt-field' }, [h('b', null, f[1]), h('p', { class: filled ? '' : 'is-empty' }, filled ? f[0] : 'Ví dụ: ' + P.say('example').split(' | ')[i])]); }).concat(P.small(P.say('one-change'))), 'So hai cách'),
-      filled && P.small(P.say('learn-first')),
+      P.part([[P.say('try'), 'Tên'], [P.say('old-way'), 'Cách cũ'], [P.say('new-way'), 'Cách mới']].map(function (f, i) { return h('div', { class: 'tt-field' }, [h('b', null, f[1]), h('p', { class: filled ? '' : 'is-empty' }, filled ? f[0] : 'Ví dụ: ' + P.say('example').split(' | ')[i])]); }).concat(P.small(P.say('one-change'))), 'So hai cách'),
       h('button', { type: 'button', class: 'tt-btn', disabled: !filled, 'data-key': 'draw', onclick: function () { P.note('drawn'); } }, 'Bốc thăm thứ tự và tạo'), P.small(P.say('draw-once'))
     ]), h('div', { class: 'tt-band' }), P.nav('Phiên thử mới', function () { P.go(st.from); }, 'Quay lại')];
   };

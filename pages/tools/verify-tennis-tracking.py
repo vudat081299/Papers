@@ -7,7 +7,8 @@
   D. THỐNG KÊ: báo oan của so thẳng và logistic regression (viz-confound); xác suất hoán vị tính đúng (viz-permutation).
   E. CỘNG DỒN: sai số vị trí ½at² (biểu đồ ở mục drift); số mẫu của hai đường (viz-live).
   F. APP: parameter của mạng, các tham số mục Inside the app và Training khớp với config.py, train.py, train_scan.py.
-  G. WEB: hai buổi của người không đổi lệch nhau bao nhiêu (viz-history); đường cẳng tay trung bình tính lại từ bộ mẫu thật (viz-swing).
+  G. WEB: hai buổi của người không đổi lệch nhau bao nhiêu (viz-history); đường cổ tay của 88 cú thật: độ tản theo cách canh, hai nhóm (viz-swing).
+  H. CHỖ ĐẶT MÁY: số của viz-place khớp bảng trong SPEC.md, và cùng cỡ với một mô phỏng viết riêng.
 
 Phần mô phỏng dùng hạt giống khác JS nên so trong khoảng cho phép. Chạy: python3 pages/tools/verify-tennis-tracking.py. Mã thoát 1 nếu sai.
 """
@@ -16,12 +17,14 @@ import json
 import math
 import random
 import re
+import statistics
+import subprocess
 import sys
 from pathlib import Path
 
 PAGES = Path(__file__).resolve().parents[1]
 RAW = (PAGES / 'data' / 'tennis-tracking.json').read_text(encoding='utf-8')
-JS = {n: (PAGES / 'js' / f'tennis-tracking-{n}.js').read_text(encoding='utf-8') for n in ('core', 'measured', 'confound', 'permutation', 'swing')}
+JS = {n: (PAGES / 'js' / f'tennis-tracking-{n}.js').read_text(encoding='utf-8') for n in ('core', 'measured', 'confound', 'permutation', 'place')}
 fails, checks = [], 0
 
 
@@ -133,6 +136,51 @@ ok(len(near_side) >= 2, 'phải thấy ít nhất hai giao điểm trên vạch 
 m8s, p8s = tap_error([p for p in seen if p[0] == L or p[0] == 0] + [(L / 2 + 6.4, S), (L / 2 + 6.4, W - S)][:max(0, 8 - len(near_side) - 4)])
 ok(m8s < 0.15, f'điểm trải đều phải lệch dưới 15 cm, ra {m8s:.2f}')
 has('mức giữa / p95')
+
+# ---------------------------------------------------------------- H. hai chỗ đặt iPhone
+FOOT, FLAT = 0.025, 8      # phần chiều cao người, hoặc điểm ảnh: hai cách của SPEC
+
+
+def place(at, aim, flat=False, tries=60):
+    """Phần chiều cao người, phần sân bên kia thấy được, sai số theo chiều dọc sân: mức giữa và p95 (m)."""
+    flat_way = math.hypot(aim[0] - at[0], aim[1] - at[1])
+    turn, tip, f = math.atan2(aim[1] - at[1], aim[0] - at[0]), math.atan2(at[2] - aim[2], flat_way), 960 / math.tan(math.radians(34))
+
+    def see(x, y, z=0.0):
+        dx, dy, dz = x - at[0], y - at[1], z - at[2]
+        ahead, right = dx * math.cos(turn) + dy * math.sin(turn), dx * math.sin(turn) - dy * math.cos(turn)
+        far, down = ahead * math.cos(tip) - dz * math.sin(tip), -ahead * math.sin(tip) - dz * math.cos(tip)
+        return 960 + f * right / far, 540 + f * down / far, far
+
+    def inside(*p):
+        u, v, far = see(*p)
+        return far > 0.5 and 0 < u < 1920 and 0 < v < 1080
+
+    marks, area = [p for p in pts if inside(*p)], [(-3 + i / 2, 1 + j) for i in range(10) for j in range(10)]
+    whole = [p for p in area if inside(*p) and inside(*p, 1.75)]
+    size = {p: see(*p)[1] - see(*p, 1.75)[1] for p in whole}
+    beyond = [(L / 2 * (1 + (i + 0.5) / 10), S + (j + 0.5) * (W - 2 * S) / 10) for i in range(10) for j in range(10)]
+    out = []
+    for _ in range(tries):
+        to = fit([[c + rnd.gauss(0, 2) for c in see(*p)[:2]] for p in marks], marks)
+        for p in whole:
+            out.append(abs(to(*(c + rnd.gauss(0, FLAT if flat else FOOT * size[p]) for c in see(*p)[:2]))[0] - p[0]))
+    return quantile(size.values(), 0.5) / 1080, sum(inside(*p) for p in beyond) / 100, quantile(out, 0.5), quantile(out, 0.95)
+
+
+SPEC = (PAGES.parent / 'tennis-tracking' / 'docs' / 'SPEC.md').read_text(encoding='utf-8')
+SETUPS = re.findall(r"place: '(\w+)', high: ([\d.]+), mid: '([^']+)', p95: '([^']+)', zone: '([^']+)'", JS['place'])
+ok(len(SETUPS) == 4, 'viz-place phải có bốn chỗ đặt')
+for where, high, mid, p95, zone in SETUPS:
+    name = f"{'Sau góc' if where == 'corner' else 'Cột lưới'}, {high} m, 1×"
+    ok(f'| {name} | {mid} | {p95} | {zone} |' in SPEC, f'{name}: khác bảng trong SPEC.md')
+    has(f'sai {mid} m')
+    has(f'p95 {p95} m')
+    at, aim = ((-6, 0, float(high)), (4, 5.5, 0.8)) if where == 'corner' else ((L / 2, -0.9, float(high)), (0, 5.6, 0.6))
+    # Mô phỏng riêng ở đây đặt máy, chọn chỗ đứng hơi khác bản của app: chỉ đòi cùng cỡ.
+    runs, (low, *top) = [place(at, aim, flat) for flat in (False, True)], map(float, mid.split('–'))
+    ok(0.6 * low <= min(r[2] for r in runs) and max(r[2] for r in runs) <= 1.6 * top[-1], f'{name}: mức giữa tính ra {runs[0][2]:.2f}, {runs[1][2]:.2f}, trang ghi {mid}')
+    ok((runs[0][1] > 0.99) == (where == 'corner'), f'{name}: thấy sân bên kia')
 
 # ---------------------------------------------------------------- C. tốc độ
 rows = json.loads(re.search(r'"?rows"?:\s*(\[\[.*?\]\])', JS['measured'], re.S).group(1))
@@ -332,21 +380,72 @@ for _ in range(4000):
     rates.append(sum(rnd.random() < p for _ in range(60)) / 0.6)
 near(sum(abs(a - b) >= 10 - 1e-9 for a, b in zip(rates[::2], rates[1::2])) / 2000, 0.33, 0.06, 'cặp buổi lệch từ 10 điểm (viz-history)')
 
-REAL = json.loads((PAGES / 'data' / 'tennis-dashboard-real.json').read_text(encoding='utf-8'))
-paths = re.findall(r'(forehand|backhand|overhead): \{ n: (\d+), p: (\[\[.*?\]\]) \}', JS['swing'])
-ok(len(paths) == 3, 'viz-swing phải có ba loại cú')
-for kind, count, path in paths:
-    arms = [base64.b64decode(s['arm']) for one in REAL['sessions'] for s in one['strokes'] if s['kind'] == kind and s.get('arm')]
-    ok(len(arms) == int(count), f'{kind}: {len(arms)} cú, trang ghi {count}')
-    has(f'{count} ')
-    for i, shown in enumerate(json.loads(path)):
-        total = [0.0] * 3
-        for a in arms:
-            turn, lift = (((a[3 * i + k] + 128) % 256 - 128) * math.tau / 256 for k in (0, 1))
-            for k, v in enumerate((-math.sin(turn) * math.cos(lift), math.cos(turn) * math.cos(lift), math.sin(lift))):
-                total[k] += v
-        size = math.hypot(*total)
-        ok(max(abs(v / size - w) for v, w in zip(total, shown)) < 0.006, f'{kind}: điểm {i} của đường cẳng tay lệch')
+SWING = json.loads((PAGES / 'data' / 'tennis-tracking-swing.json').read_text(encoding='utf-8'))
+
+
+def path(text):
+    """51 điểm (mét, gốc ở điểm 30) và gia tốc (g) của một cú, theo SPEC mục 4."""
+    raw, points, now = base64.b64decode(text), [], [0, 0, 0]
+    for k in range(0, len(raw), 4):
+        now = [v + (b + 128) % 256 - 128 for v, b in zip(now, raw[k:k + 3])]
+        points.append(now)
+    return [[(v - o) * 0.004 for v, o in zip(q, points[30])] for q in points], [b * 0.2 for b in raw[3::4]]
+
+
+def mean(rows):
+    return [[sum(v) / len(rows) for v in zip(*(r[k] for r in rows))] for k in range(51)]
+
+
+def spread(rows):
+    """Nửa số cú cách trung bình không quá bao nhiêu cm, từ −0.4 tới +0.2 giây, bỏ ba điểm quanh chỗ canh."""
+    m = mean(rows)
+    return 100 * statistics.mean(statistics.median_high(math.dist(r[k], m[k]) for r in rows) for k in range(10, 41) if abs(k - 30) > 1)
+
+
+paths = {way: [path(s[way])[0] for s in SWING['strokes']] for way in ('jolt', 'peak')}
+ok(len(paths['jolt']) == 88, 'viz-swing: số cú')
+near(max(abs(s['snap_s']) for s in SWING['strokes']), 0.17, 0.005, 'đỉnh xoay cách lúc giật xa nhất')
+near(spread(paths['jolt']), 21, 0.6, 'mọi cú, canh lúc giật (cm)')
+near(spread(paths['peak']), 30, 0.6, 'mọi cú, canh đỉnh xoay (cm)')
+# Nhóm: chính phép gom của trang, chạy bằng Node.
+found = subprocess.run(['node', '-e', """
+const root = process.argv[1] + '/', TD = ['wrist', 'parse', 'stats', 'groups'].map(f => require(root + 'js/tennis-dashboard-' + f + '.js')).pop(), d = require(root + 'data/tennis-tracking-swing.json'), by = [];
+d.strokes.forEach((s, i) => (by[s.session] = by[s.session] || []).push({ id: String(i), t: i * 5, kind: 'forehand', snap_s: 0, wrist: s.jolt }));
+const all = by.map((strokes, i) => { const s = TD.row({ session_id: 's' + i, started_at: '2024-01-0' + (i + 1) + 'T00:00:00Z', wrist_from_s: d.from_s, wrist_step_s: d.step_s, strokes }, 0); s.strokes.forEach(q => { q.s = s; }); return s; });
+console.log(JSON.stringify(TD.groups(all)[0].groups.map(g => ({ ids: g.strokes.map(s => +s.id), measure: g.measure }))));
+""", str(PAGES)], capture_output=True, text=True, check=True)
+A, B = json.loads(found.stdout)
+ok((len(A['ids']), len(B['ids'])) == (69, 19), 'viz-swing: hai nhóm 69 và 19 cú')
+for group, speed, lift in ((A, 6.9, 32), (B, 3.5, 8)):
+    near(group['measure']['speed'], speed, 0.05, 'tốc độ trước lúc giật (m/s)')
+    near(group['measure']['lift'], lift, 0.5, 'tay đi lên (độ)')
+near(spread([paths['jolt'][i] for i in A['ids']]), 17, 0.6, 'nhóm A, canh lúc giật (cm)')
+near(spread([paths['peak'][i] for i in A['ids']]), 27, 0.6, 'nhóm A, canh đỉnh xoay (cm)')
+gaps = {k: math.dist(p, q) for k, (p, q) in enumerate(zip(*(mean([paths['jolt'][i] for i in g['ids']]) for g in (A, B)))) if 10 <= k < 30}
+widest = max(gaps, key=gaps.get)
+near(100 * gaps[widest], 41, 0.5, 'hai nhóm cách nhau nhiều nhất (cm)')
+near((30 - widest) * 0.02, 0.18, 1e-9, 'lúc hai nhóm cách nhau nhiều nhất (giây)')
+for text in ('88 cú thuận tay thật', 'tới 41 cm, ở mốc −0.18 giây', '69 cú, tay đi lên 32°, 6.9 m/s', '19 cú, tay đi gần ngang, 3.5 m/s', 'từ 17 lên 27 cm', 'khoảng 21 cm; canh ở đỉnh xoay là 30 cm', 'trễ tới 0.17 giây'):
+    has(text)
+
+# Ví dụ ở mục whole-example: cú trái tay của mùa dựng sẵn, theo chỗ đứng, chỉ buổi đã chấm ít nhất 80%.
+SEASON = json.load(open(PAGES / 'data' / 'tennis-dashboard-sample.json', encoding='utf-8'))['sessions']
+where = [[0, 0] for _ in range(4)]
+for session in SEASON:
+    hits = [s for s in session['strokes'] if s['kind'] == 'backhand']
+    known = [s for s in hits if s.get('outcome') in ('in', 'net', 'out')]
+    if hits and len(known) >= 0.8 * len(hits):
+        for s in known:
+            if s.get('depth_m') is not None:
+                cell = where[min(3, max(0, math.floor(round(s['depth_m'], 2)) + 1))]
+                cell[0] += 1
+                cell[1] += s['outcome'] != 'in'
+ok([n for n, _ in where] == [57, 265, 418, 57], f'whole-example: số cú từng chỗ đứng {where}')
+ok([round(100 * k / n) for n, k in where] == [33, 22, 42, 26], 'whole-example: tỉ lệ hỏng từng chỗ đứng')
+near(100 * sum(k for i, (_, k) in enumerate(where) if i != 2) / sum(n for i, (n, _) in enumerate(where) if i != 2), 24, 0.5, 'whole-example: các chỗ khác')
+ok((len(SEASON), sum(len(s['strokes']) for s in SEASON)) == (32, 3165), 'whole-example: số buổi, số cú')
+for text in ('32 buổi, 3,165 cú', '42%, còn các chỗ khác gộp lại 24%', 'Lần lượt 57, 265, 418 và 57 cú'):
+    has(text)
 
 print(f'{checks} phép kiểm, {len(fails)} sai')
 for f in fails:

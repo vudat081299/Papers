@@ -1,4 +1,4 @@
-/* pages/js/tennis-tracking-phone-parts.js — mảnh dùng lại của viz-phone-app: trang có đỉnh xanh đậm, thanh ba tab, dòng việc, thanh chia, mặt sân, biểu đồ nhỏ.
+/* pages/js/tennis-tracking-phone-parts.js — mảnh dùng lại của viz-phone-app: trang có đỉnh xanh đậm, thanh ba tab, dòng việc, thanh chia, mặt sân. Biểu đồ nhỏ: -phone-charts.js.
    Vẽ theo tennis-tracking/app/Phone/Design và Features/Review/CourtStageView. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
@@ -22,6 +22,7 @@
       return btn('', [D.icon(t[2], 23, t[0] === 'home' ? 3.2 : 2.2), t[1]], function () { P.go(t[0]); }, 'tab-' + t[0], { 'aria-pressed': String(on === t[0]) });
     })), btn('tt-film-btn', [h('i', { 'aria-hidden': 'true' }), 'Quay'], function () { P.go('film'); }, 'film', { 'aria-label': 'Quay buổi mới' })]);
   };
+  P.soft = function (label, fn, key, icon) { return btn('tt-btn tt-btn--soft', [icon && D.icon(icon, 17), label], fn, key); };
   P.main = function (label, fn, key, icon) { return btn('tt-btn', [icon && D.icon(icon, 18, 2.6), label], fn, key || 'main'); };
 
   /* ---------- Phần của trang ---------- */
@@ -30,7 +31,7 @@
   };
   P.small = function (text) { return h('p', { class: 'tt-small' }, text); };
   P.task = function (title, share, remark, fn) {
-    return h('div', { class: 'tt-side tt-task' }, [h('div', null, [h('b', null, title), share != null && D.bar(share), P.small(remark)]), btn('tt-btn tt-btn--small', 'Chấm', fn, 'record')]);
+    return h('div', { class: 'tt-side tt-task' }, [h('div', null, [h('b', null, title), share != null && D.bar(share), P.small(remark)]), btn('tt-btn tt-btn--small tt-btn--soft', 'Chấm', fn, 'record')]);
   };
   /** Một dòng mở sang màn khác. */
   P.open1 = function (icon, title, remark, fn, key) { return btn('tt-line tt-line--two', [D.icon(icon, 21), h('span', null, [h('b', null, title), h('span', { class: 'tt-small' }, remark)]), D.icon('next', 15, 3)], fn, key); };
@@ -70,7 +71,7 @@
     var known = s.out === 'in';
     V.el('circle', { cx: x, cy: y, r: known ? big ? 5 : 3.4 : big ? 4 : 2.6, fill: 'var(--tt-' + (known ? 'night-jade' : 'white') + ')', 'fill-opacity': known || big ? 1 : 0.65 }, svg);
   }
-  P.spoken = function (s) { return P.KIND[s.kind] + ', phút ' + D.clock(s.t) + ', ' + (s.out ? P.NAME[s.out].toLowerCase() : 'chưa chấm') + ', ' + (s.deep > 0 ? 'sau vạch cuối ' : 'trong sân ') + Math.abs(s.deep).toFixed(1) + ' m'; };
+  P.spoken = function (s) { return P.KIND[s.kind] + ', phút ' + D.clock(s.t) + ', ' + (s.out ? P.NAME[s.out].toLowerCase() : 'chưa chấm') + ', ' + P.metres(s.deep); };
   /** list: các cú hiện trên sân; picked: cú đang chọn; onPick(cú hoặc null). Phím mũi tên đi qua từng cú, Enter mở. */
   P.court = function (list, picked, onPick, onOpen) {
     var at = list.indexOf(picked), box = h('div', { class: 'tt-court', role: 'slider', tabindex: '0', 'data-key': 'court', 'aria-label': 'Mặt sân, ' + list.length + ' cú', 'aria-valuemin': 0, 'aria-valuemax': list.length, 'aria-valuenow': at + 1, 'aria-valuetext': picked ? P.spoken(picked) : 'Chưa chọn cú nào' });
@@ -99,28 +100,5 @@
       else if (e.key === 'Enter' && picked) { e.preventDefault(); onOpen(); }
     });
     return wrap;
-  };
-
-  /* ---------- Biểu đồ nhỏ ---------- */
-  /** Bốn tuần, mỗi khúc một buổi; weeks[0] là bảy ngày qua. */
-  P.weeks = function (weeks) {
-    var sum = weeks.map(function (w) { return w.reduce(function (a, b) { return a + b; }, 0); }), most = Math.max.apply(null, sum);
-    return h('div', { class: 'tt-weeks tt-num' }, weeks.map(function (w, i) {
-      return h('div', { class: i ? '' : 'is-now' }, [h('b', null, String(sum[i]))].concat(w.map(function (n) { return h('i', { style: 'height: ' + Math.max(2, Math.round(62 * n / most) - 2) + 'px' }); }), h('span', null, i ? i + ' tuần trước' : '7 ngày qua')));
-    }).reverse());
-  };
-  /** Hai tỷ lệ hỏng thành hai cột cao đúng tỷ lệ; cột thấp quá thì chữ đứng trên cột. */
-  P.columns = function (cols) {
-    var most = Math.max.apply(null, cols.map(function (c) { return c.miss; }));
-    return h('div', { class: 'tt-columns tt-num' }, cols.map(function (c) {
-      var tall = Math.round(218 * c.miss / most), words = [h('strong', null, [String(Math.round(c.miss * 100)), h('small', null, '%')]), h('span', null, [h('b', null, c.title), 'hỏng, trên ' + c.n + ' cú'])], fits = tall >= 112;
-      return h('div', { class: c.miss === most ? 'is-most' : '' }, [!fits && h('div', { class: 'tt-columns__words' }, words), h('div', { class: 'tt-columns__bar', style: 'height: ' + tall + 'px' }, fits ? words : null)]);
-    }));
-  };
-  /** Cứ 100 cú hỏng: chấm đặc là ra ngoài, chấm rỗng là lưới. */
-  P.piles = function (out, net) {
-    return h('div', { class: 'tt-piles tt-num' }, [[out, 'ra ngoài', ''], [net, 'lưới', 'is-net']].filter(function (p) { return p[0]; }).map(function (p) {
-      return h('div', { class: p[2] + (out + net < 30 ? ' is-few' : '') }, [h('div', { 'aria-hidden': 'true' }, V.range(p[0]).map(function () { return h('i'); })), h('span', null, [h('b', null, String(p[0])), ' ' + p[1]])]);
-    }));
   };
 });

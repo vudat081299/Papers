@@ -8,16 +8,20 @@
   function speeds(s) { return M.strokes.cls[CURVE[s.kind]].med; }
   /** Tốc độ xoay của một cú ở giây t: hình dạng của loại ấy, phóng tới đỉnh của cú, nhanh chậm mỗi cú một khác. */
   P.wrist = function (s, t) {
-    var at = M.strokes.t, v = speeds(s), top = Math.max.apply(null, v), hit = at[v.indexOf(top)], u = hit + (t - hit) * (1 + 0.2 * Math.sin(s.id * 2.4 + s.dps)), i = (u - at[0]) / (at[1] - at[0]), j = Kit.clamp(Math.floor(i), 0, v.length - 2);
+    var at = M.strokes.t, v = speeds(s), top = Math.max.apply(null, v), hit = at[v.indexOf(top)], u = hit + (t - hit) * (({ B: 0.72, odd: 0.55 }[s.way] || 1) + 0.13 * Math.sin(s.id * 2.4 + s.dps)), i = (u - at[0]) / (at[1] - at[0]), j = Kit.clamp(Math.floor(i), 0, v.length - 2);
     return (v[j] + (v[j + 1] - v[j]) * Kit.clamp(i - j, 0, 1)) / top * s.dps;
   };
   /** Đỉnh của cú cách giờ của cú bao nhiêu giây. */
   P.peakAt = function (s) { var v = speeds(s); return M.strokes.t[v.indexOf(Math.max.apply(null, v))]; };
-  /** Tối đa năm cú cùng loại trước đó; buổi này chưa đủ thì lấy ở các buổi trước. */
-  P.earlier = function (s) {
-    if (s.kind === 'unknown') return [];
-    var mine = P.S.filter(function (x) { return x.kind === s.kind && x.t < s.t; }), old = P.st.many ? V.range(5).map(function (i) { return { id: 40 + i, kind: s.kind, dps: Math.round(s.dps * (0.86 + 0.07 * i)) }; }) : [];
-    return old.concat(mine).slice(-5);
+  function jolt(s) { return P.peakAt(s) + s.snap; }
+  /** Cú này được xem cạnh những cú nào: cùng loại, cùng kiểu. → null khi chưa rõ loại; {odd} khi không giống kiểu nào;
+      {peers: các cú trong buổi, lines: tối đa năm cú trước đó, letter: chỉ khi đủ cú để tách kiểu, count: mọi buổi}. */
+  P.company = function (s) {
+    if (s.kind === 'unknown') return null;
+    if (s.way === 'odd') return { odd: true, peers: [], lines: [] };
+    var split = P.st.many && s.kind === 'forehand', peers = P.S.filter(function (x) { return x.kind === s.kind && x.way !== 'odd' && (!split || x.way === s.way); });
+    var old = P.st.many ? V.range(5).map(function (i) { return { id: 140 + i, kind: s.kind, way: s.way, snap: (i - 2) * 0.01, dps: Math.round((s.way === 'B' ? 860 : 1180) * (0.92 + 0.07 * i)) }; }) : [];
+    return { peers: peers, lines: old.concat(peers.filter(function (x) { return x.t < s.t; })).slice(-5), letter: split ? s.way : null, count: peers.length + (P.st.many ? split ? s.way === 'B' ? 49 : 296 : 272 : 0) };
   };
 
   /* ---------- Sân ---------- */
@@ -83,12 +87,12 @@
   }
   P.still = function (s) { var box = h('span', { class: 'tt-still' }), svg = scene(box, s, near(s, 1.65, 2.3)); player(V.el('g', null, svg), s, 0); return box; };
 
-  /** Hình chạy của một cú. o.tall: khung cao, mở ra đã phóng gần; o.onEnd: hết cú thì gọi, không có thì chạy lại từ đầu.
+  /** Hình chạy của một cú. o.tall: khung cao, mở ra đã phóng gần; o.onEnd: hết cú thì gọi (chờ thêm o.grace giây), không có thì chạy lại từ đầu.
       → {picture, controls, moment(), curve()}: moment() là dải số Watch đo lúc này; curve() dựng đường tốc độ, cũng là thanh tua. */
   P.clip = function (s, o) {
     var on = !V.reduced, slow = false, close = !!o.tall, t = -END, pins = [];
     var box = h('div', { class: 'tt-film' }), svg = scene(box, s, '0 0 1920 1080', 'Player on court, seen from the phone'), g = V.el('g', null, svg);
-    function put() { player(g, s, t); pins.forEach(function (f) { f(t); }); }
+    function put() { player(g, s, Math.min(t, END)); pins.forEach(function (f) { f(t); }); }
     function hold(v) { t = v; on = false; face(); put(); }
     function key(name, icon, fn, more) { return D.btn('tt-key', icon, fn, name, more); }
     var play = key('play', '', function () { on = !on; face(); if (on) P.loop.start(); }), zoom = key('zoom', '', function () { close = !close; frame(); });
@@ -102,7 +106,7 @@
     var controls = h('div', { class: 'tt-keys' }, [
       key('slow', '¼×', function (e) { slow = !slow; e.currentTarget.setAttribute('aria-pressed', String(slow)); }, { 'aria-label': 'Xem chậm bốn lần', 'aria-pressed': 'false' }),
       h('span', null, [key('stepback', D.icon('stepback', 19), function () { hold(Math.max(-END, t - 1 / 60)); }, { 'aria-label': 'Lùi một khung hình' }), play, key('step', D.icon('step', 19), function () { hold(Math.min(END, t + 1 / 60)); }, { 'aria-label': 'Tiến một khung hình' })]), zoom]);
-    P.play = function (dt) { if (!on) return false; t += dt * (slow ? 0.25 : 1); if (t > END) { if (o.onEnd) return o.onEnd(), false; t = -END; } put(); };
+    P.play = function (dt) { if (!on) return false; t += dt * (slow ? 0.25 : 1); if (t > END + (o.grace || 0)) { if (o.onEnd) return o.onEnd(), false; t = -END; } put(); };
     face(); frame(); put(); if (on) P.loop.start();
     return { picture: box, controls: controls, moment: function () { return moment(s, t, pins); }, curve: function () { return curve(s, t, hold, pins); } };
   };
@@ -113,14 +117,20 @@
     pins.push(put); put(now);
     return box;
   }
+  /* Đường tốc độ của cú, trên nền các cú cùng kiểu: tất cả đặt chồng nhau ở lúc giật (nét đứt); dải xám là một nửa số cú cùng kiểu của buổi. */
   function curve(s, now, hold, pins) {
-    var w = 320, H = 96, near = P.earlier(s), top = Math.max.apply(null, P.S.concat(near).map(function (x) { return x.dps; })), at = V.range(73).map(function (i) { return -END + i * 0.02; }), x = V.linear([-END, END], [0, w]), y = V.linear([0, top], [H, 22]), box = h('div', { class: 'tt-curve' });
-    var svg = V.svg(box, { w: w, h: H, label: 'Wrist rotation during this stroke, peak ' + D.count(s.dps) + ' degrees per second, with ' + near.length + ' earlier strokes behind it' }), pts = line(s), peak = pts.reduce(function (a, p) { return p[1] > a[1] ? p : a; });
-    function line(q) { return at.map(function (t) { return [t, P.wrist(q, t)]; }); }
-    near.forEach(function (q) { V.el('path', { d: V.path(line(q), x, y), fill: 'none', stroke: 'var(--tt-faint)', 'stroke-opacity': 0.42, 'stroke-width': 1 }, svg); });
-    V.el('path', { d: V.path(pts, x, y) + 'L' + w + ',' + H + 'L0,' + H + 'Z', fill: 'var(--tt-jade)', 'fill-opacity': 0.2 }, svg);
-    V.el('path', { d: V.path(pts, x, y), fill: 'none', stroke: 'var(--tt-jade)', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg);
-    var m = D.mark(s.kind, 12), over = y(peak[1]) - 17; m.setAttribute('x', x(peak[0]) - 6); m.setAttribute('y', over); svg.appendChild(m);
+    var w = 320, H = 96, c = P.company(s) || { peers: [], lines: [] }, snap = c.odd || s.kind === 'unknown' ? null : jolt(s), top = Math.max.apply(null, P.S.concat(c.lines).map(function (x) { return x.dps; })), at = V.range(73).map(function (i) { return -END + i * 0.02; }), x = V.linear([-END, END], [0, w]), y = V.linear([0, top], [H, 22]), box = h('div', { class: 'tt-curve' });
+    var svg = V.svg(box, { w: w, h: H, label: 'Wrist rotation during this stroke, peak ' + D.count(s.dps) + ' degrees per second, with ' + c.lines.length + ' earlier strokes laid on it at the jolt' }), pts = at.map(function (t) { return [t, P.wrist(s, t)]; }), peak = pts.reduce(function (a, p) { return p[1] > a[1] ? p : a; });
+    function beside(q, t) { return P.wrist(q, t - snap + jolt(q)); }
+    if (snap != null && c.peers.length >= P.ENOUGH) {
+      var mid = at.map(function (t) { var v = c.peers.map(function (q) { return beside(q, t); }); return [t, T.quantile(v, 0.25), T.quantile(v, 0.75)]; });
+      V.el('path', { d: V.path(mid.map(function (m) { return [m[0], m[2]]; }), x, y) + 'L' + mid.slice().reverse().map(function (m) { return x(m[0]).toFixed(1) + ',' + y(m[1]).toFixed(1); }).join('L') + 'Z', fill: 'var(--tt-faint)', 'fill-opacity': 0.16 }, svg);
+    }
+    if (snap != null) V.el('path', { d: 'M' + x(snap).toFixed(1) + ' 0V' + H, stroke: 'var(--tt-faint)', 'stroke-dasharray': '3 3' }, svg);
+    c.lines.forEach(function (q) { V.el('path', { d: V.path(at.map(function (t) { return [t, beside(q, t)]; }), x, y), fill: 'none', stroke: 'var(--tt-faint)', 'stroke-opacity': 0.42, 'stroke-width': 1 }, svg); });
+    V.el('path', { d: V.path(pts, x, y) + 'L' + w + ',' + H + 'L0,' + H + 'Z', fill: 'var(--tt-jade)', 'fill-opacity': 0.14 }, svg);
+    V.el('path', { d: V.path(pts, x, y), fill: 'none', stroke: 'var(--tt-jade)', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, svg);
+    var m = D.mark(s.kind, 12), over = Math.max(1, y(peak[1]) - 17); m.setAttribute('x', x(peak[0]) - 6); m.setAttribute('y', over); svg.appendChild(m);
     V.text(svg, x(peak[0]) + 11, over + 11, D.count(s.dps) + ' °/s', { 'font-size': 12.5, 'font-weight': 650 });
     var pin = V.el('g', null, svg), tool = h('input', { type: 'range', min: -END, max: END, step: 0.02, value: now, 'aria-label': 'Tua video', 'data-key': 'scrub' });
     V.el('line', { y1: 2, y2: H, stroke: 'var(--tt-ink)', 'stroke-width': 2 }, pin); V.el('circle', { cy: H - 6, r: 6, fill: 'var(--tt-ink)' }, pin);

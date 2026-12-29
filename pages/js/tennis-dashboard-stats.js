@@ -33,33 +33,21 @@
   S.countBy = function (strokes, key) { var o = {}; strokes.forEach(function (s) { o[s[key]] = (o[s[key]] || 0) + 1; }); return o; };
   S.group = function (strokes, fn) { var m = new Map(); strokes.forEach(function (s) { var k = fn(s); if (k == null) return; if (!m.has(k)) m.set(k, []); m.get(k).push(s); }); return m; };
 
-  S.monday = function (ms) { var d = new Date(ms); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); };
-  /** rows: [{session, strokes}] → mọi tuần liền nhau từ tuần đầu tới tuần cuối, kể cả tuần không đánh. */
-  S.weeks = function (rows) {
-    if (!rows.length) return [];
-    var at = rows.map(function (r) { return S.monday(r.session.start); }), out = [], map = {}, d = new Date(Math.min.apply(null, at)), end = Math.max.apply(null, at);
-    for (; d.getTime() <= end; d.setDate(d.getDate() + 7)) out.push(map[d.getTime()] = { start: d.getTime(), sessions: 0, n: 0, kinds: {} });
-    rows.forEach(function (r, i) { var w = map[at[i]]; w.sessions++; w.n += r.strokes.length; r.strokes.forEach(function (s) { w.kinds[s.kind] = (w.kinds[s.kind] || 0) + 1; }); });
-    return out;
-  };
+  /** Ngày theo giờ của máy, viết như ô chọn ngày: yyyy-mm-dd. midnight: 0 giờ của ngày ấy, cộng thêm mấy ngày. */
+  S.ymd = function (ms) { var d = new Date(ms); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  S.midnight = function (day, add) { var p = day.split('-'); return new Date(+p[0], p[1] - 1, +p[2] + (add || 0)).getTime(); };
 
   S.ZONES = ['inside', 'near', 'mid', 'far'];
-  S.zone = function (s) { return s.depth == null ? null : s.depth < 0 ? 'inside' : s.depth < 1 ? 'near' : s.depth < 2 ? 'mid' : 'far'; };
+  /** Làm tròn về 0.01 m như file xuất rồi mới xếp: app giữ số lẻ hơn mà phải ra cùng vùng. */
+  S.zone = function (s) {
+    if (s.depth == null) return null;
+    var d = Math.sign(s.depth) * Math.floor(Math.abs(s.depth) * 100 + .5) / 100;
+    return d < 0 ? 'inside' : d < 1 ? 'near' : d < 2 ? 'mid' : 'far';
+  };
   S.movement = function (run) { return run == null ? null : run < S.STAND ? 'standing' : run < S.RUN ? 'between' : 'running'; };
 
   /** Ô 1 m như HeatMap.swift: x là mét từ vạch cuối (âm: sau vạch), y là mét từ biên đôi. */
   S.X = [-6, 12]; S.Y = [-3, 14];
-  S.heat = function (strokes) {
-    var m = {}, max = 0, n = 0, outside = 0;
-    strokes.forEach(function (s) {
-      if (s.x == null) return;
-      n++;
-      var x = Math.floor(s.x), y = Math.floor(s.y), k = x + '/' + y;
-      if (x < S.X[0] || x >= S.X[1] || y < S.Y[0] || y >= S.Y[1]) { outside++; return; }
-      m[k] = (m[k] || 0) + 1; max = Math.max(max, m[k]);
-    });
-    return { n: n, without: strokes.length - n, outside: outside, max: max, cells: Object.keys(m).map(function (k) { var a = k.split('/'); return { x: +a[0], y: +a[1], n: m[k] }; }) };
-  };
   /** Hai đầu sân gộp về một nửa, như HeatMap.fold. */
   S.fold = function (x, y) { return x <= S.LENGTH / 2 ? [x, y] : [S.LENGTH - x, S.WIDTH - y]; };
 
@@ -74,18 +62,6 @@
       v[i] = d / t.step; if (!isNaN(d)) metres += d;
     }
     return { v: v, metres: metres, seen: whole > 0 ? Math.min(1, seen * t.step / whole) : null };
-  };
-
-  /** Trung vị và nửa giữa của các đường cong cổ tay, từng điểm một. list: các cú có .s (buổi). */
-  S.band = function (list) {
-    var first = list[0], n = first ? first.s.curves.n : 0, out = { n: list.length, mid: [], q1: [], q3: [] };
-    for (var k = 0; k < n; k++) {
-      var v = [];
-      for (var j = 0; j < list.length; j++) { var c = list[j].s.curves; if (k < c.n) { var y = c.v[list[j].i * c.n + k]; if (y >= 0) v.push(y); } }
-      v.sort(function (a, b) { return a - b; });
-      out.mid.push(S.quantile(v, .5)); out.q1.push(S.quantile(v, .25)); out.q3.push(S.quantile(v, .75));
-    }
-    return out;
   };
 
   /** f: {from, to (ms, to là hết ngày), drill (null: mọi bài; '': chưa đặt tên), kinds, outcomes (mảng; rỗng: tất cả)}. */
