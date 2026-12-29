@@ -377,7 +377,7 @@ Mở trang ở `localhost`, `127.0.0.1` hoặc `file://` thì kit báo ở conso
 
 ### Print and high contrast — `utilities/print.css`, `utilities/forced-colors.css` <!-- #print -->
 
-- In: luôn theme sáng, mở mọi `details`, hiện mọi bước của stepper và mọi tab (kèm tên tab), bảng cuộn trải hết, bỏ nút và điều hướng. Đáp án quiz chưa trả lời vẫn giấu.
+- In: luôn theme sáng, trang đang mở giữ nguyên theme; mở mọi `details`, hiện mọi bước của stepper và mọi tab (kèm tên tab), bảng cuộn trải hết, bỏ nút và điều hướng. Đáp án quiz chưa trả lời vẫn giấu.
 - Component có phần bị ẩn bằng JS: thêm luật hiện ra vào `print.css`.
 - `forced-colors` (chế độ tương phản cao của hệ điều hành) bỏ hết màu nền: trạng thái "đang chọn" chỉ phân biệt bằng nền thì thêm vào `forced-colors.css`. Ô HTML mà màu là dữ liệu (chú giải, token) thì đặt `forced-color-adjust: none` ở cùng file.
 
