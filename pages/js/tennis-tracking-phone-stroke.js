@@ -89,31 +89,72 @@
 
   /* ---------- Chấm kết quả ---------- */
   P.record = function (others) {
-    var more = others === true, list = more ? S.filter(function (s) { return !s.out; }) : P.open();
-    P.go('walk', { ids: list.map(function (s) { return s.id; }), at: 0, others: more, held: false, passed: [], id: list[0].id, from: ['done', 'untapped'].indexOf(st.screen) >= 0 ? st.from : st.screen });
+    var more = others === true, list = more ? S.filter(function (s) { return !s.out; }) : P.open(), on = ['done', 'untapped'].indexOf(st.screen) >= 0;
+    P.go('walk', { ids: list.map(function (s) { return s.id; }), at: 0, others: more, each: V.reduced, held: false, passed: [], last: on ? st.last : null, id: list[0].id, from: on ? st.from : st.screen });
   };
   function untapped() { return (st.passed || []).filter(function (id) { return !S[id].out; }); }
   function finish() { P.go(untapped().length ? 'untapped' : 'done'); }
   function step(by) { st.at += by; st.held = by < 0; if (st.at < st.ids.length) P.go('walk', { id: st.ids[st.at] }); else finish(); }
-  /* Chỉ bấm cú hỏng: hết clip mà không bấm gì thì sang cú kế, app chưa ghi gì. Quay lại một cú thì cú ấy đứng yên tới khi bấm. */
+  /* Việc ghi sau cùng, để hoàn tác: một cú ({id, was}), hoặc mọi cú được xác nhận là vào ({landed}). */
+  function write(s, out) { st.last = { id: s.id, was: s.out }; s.out = out; st.passed = st.passed.filter(function (id) { return id !== s.id; }); }
+  function undo() {
+    var last = st.last, at;
+    st.last = null;
+    if (last.landed) { last.landed.forEach(function (id) { S[id].out = null; }); st.passed = last.landed; return P.go('untapped'); }
+    S[last.id].out = last.was;
+    at = st.ids.indexOf(last.id);
+    if (at >= 0) P.go('walk', { at: at, id: last.id, held: true }); else P.show();
+  }
+  /** Dòng “đã ghi gì” kèm nút Hoàn tác. Chưa có gì thì vẫn chiếm chỗ, để các nút khác không nhảy. */
+  function undoRow() {
+    var last = st.last, text = !last ? '' : last.landed ? P.say('wrote-all', last.landed.length) : P.say('wrote', D.clock(S[last.id].t), P.NAME[S[last.id].out]);
+    return h('div', { class: 'tt-side tt-undo' + (last ? '' : ' is-empty') }, [h('span', { class: 'tt-num', role: 'status' }, text), btn('tt-link', 'Hoàn tác', undo, 'undo', { disabled: !last })]);
+  }
+  /* Chỉ bấm cú hỏng: hết clip mà không bấm gì thì sang cú kế, app chưa ghi gì. Quay lại một cú thì cú ấy đứng yên tới khi bấm.
+     Đầu clip, bóng của cú mới chưa đánh: nút còn ghi cho cú trước, và clip cứ chạy tiếp. */
+  var FLIGHT = 0.3;
   SCREEN.walk = function () {
-    var s = S[st.id], runs = !st.each && !st.others && !st.held;
-    var clip = P.clip(s, runs ? { grace: 0.9, onEnd: function () { if (!s.out && st.passed.indexOf(s.id) < 0) st.passed.push(s.id); step(1); } } : {});
-    var about = st.others ? st.ids.map(function (id) { return S[id]; }) : P.ground(), t = P.tally(about), kind = { unknown: 'Cú', overhead: 'Cú giao, đập' }[s.kind] || P.KIND[s.kind];
+    var s = S[st.id], runs = !st.each && !st.others && !st.held, before = runs && st.at > 0 ? S[st.ids[st.at - 1]] : null, busy = false;
+    var clip = P.clip(s, runs ? { grace: 0.9, onTime: function (t) { if (before && t >= FLIGHT) { before = null; fill(); } }, onEnd: function () { if (!s.out && st.passed.indexOf(s.id) < 0) st.passed.push(s.id); step(1); } } : {});
+    var about = st.others ? st.ids.map(function (id) { return S[id]; }) : P.ground();
     var nav = P.nav('Còn ' + (st.ids.length - st.at) + ' cú', function () { if (untapped().length) P.go('untapped'); else P.go(st.from); }, 'Đóng', 'close');
     nav.lastChild.replaceWith(P.pick('tt-glass tt-more', 'Thêm', [['', '⋯'], ['each', st.each ? 'Chỉ bấm cú hỏng' : 'Bấm cho từng cú'], ['skip', 'Bỏ qua cú này']].filter(function (o) { return !st.others || o[0] !== 'each'; }), '', function (v) { if (v === 'skip') step(1); else P.go('walk', { each: !st.each }); }, 'more'));
-    return stage([nav, h('div', { class: 'tt-progress', role: 'img', 'aria-label': 'Đã chấm ' + t.done + ' trên ' + t.all + ' cú' }, D.bar(t.done / t.all)), clip.picture, clip.controls], h('div', { class: 'tt-walk', 'data-home': '', tabindex: '-1' }, [
-      h('div', { class: 'tt-side' }, [h('h4', { class: 'tt-h2' }, runs ? P.say('only-misses') : kind + ' này vào hay hỏng?'), h('span', { class: 'tt-small tt-num' }, D.clock(s.t))]),
-      P.outcomes('tt-outs--grid', s.out, function (v, b) { later(b, s.id, function () { s.out = v; step(1); }); }),
+    var bar = h('div', { class: 'tt-progress', role: 'img' }), ask = h('h4', { class: 'tt-h2' }), when = h('span', { class: 'tt-small tt-num' }), wrote = h('div');
+    var outs = P.outcomes('tt-outs--grid', null, function (v, b) {
+      var q = before || s, late = q !== s;
+      if (busy) return;
+      busy = true;
+      b.setAttribute('aria-pressed', 'true');
+      setTimeout(function () {
+        busy = false;
+        if (st.screen !== 'walk' || !b.isConnected) return;
+        write(q, v);
+        if (late) fill(); else step(1);
+      }, PAUSE);
+    });
+    /* Chữ và nút theo cú đang được hỏi; không dựng lại màn, nên clip không chạy lại từ đầu. */
+    function fill() {
+      var q = before || s, t = P.tally(about), kind = { unknown: 'Cú', overhead: 'Cú giao, đập' }[q.kind] || P.KIND[q.kind];
+      bar.setAttribute('aria-label', 'Đã chấm ' + t.done + ' trên ' + t.all + ' cú'); bar.replaceChildren(D.bar(t.done / t.all));
+      ask.textContent = before ? P.say('late') : runs ? P.say('only-misses') : kind + ' này vào hay hỏng?';
+      when.textContent = D.clock(q.t);
+      P.OUT.forEach(function (o, i) { outs.children[i].setAttribute('aria-pressed', String(q.out === o[0])); });
+      wrote.replaceChildren(undoRow());
+    }
+    fill();
+    return stage([nav, bar, clip.picture, clip.controls], h('div', { class: 'tt-walk', 'data-home': '', tabindex: '-1' }, [
+      h('div', { class: 'tt-side' }, [ask, when]), outs, wrote,
       h('div', { class: 'tt-side' }, [btn('tt-link', [D.icon('back', 15, 3), 'Cú trước'], function () { step(-1); }, 'prev', { disabled: st.at < 1 }), h('span', { class: 'tt-small' }, P.say('rule')),
-        P.pick('tt-pick', 'Sai loại cú', [['', 'Sai loại cú']].concat(P.kindOptions()), '', function (k) { s.kind = k; s.by = 'bạn đã chọn loại'; if (!st.others && P.GROUND.indexOf(k) < 0) step(1); else P.show(); }, 'kind')])
+        P.pick('tt-pick', 'Sai loại cú', [['', 'Sai loại cú']].concat(P.kindOptions()), '', function (k) { var q = before || s; q.kind = k; q.by = 'bạn đã chọn loại'; if (q === s && !st.others && P.GROUND.indexOf(k) < 0) step(1); else P.show(); }, 'kind')])
     ]));
   };
   SCREEN.untapped = function () {
     var ids = untapped();
-    return P.heroPage({ label: 'Bạn đã xem hết', hero: [P.title('Bạn đã xem hết', ids.length + ' cú không bấm gì')], page: [P.part([
-      P.main('Ghi ' + ids.length + ' cú là vào', function () { ids.forEach(function (id) { S[id].out = 'in'; }); P.go('done'); }, 'landed'),
-      P.soft('Chấm lại từng cú', function () { P.go('walk', { ids: ids, at: 0, id: ids[0], each: true }); }, 'judge')], 'Các cú ấy đều vào?', P.say('untapped-why'))
+    function judge(list) { P.go('walk', { ids: list, at: 0, id: list[0], each: true, held: false }); }
+    return P.heroPage({ label: 'Bạn đã xem hết', hero: [P.title('Bạn đã xem hết', ids.length + ' cú không bấm gì')], page: [
+      P.part([P.main('Ghi ' + ids.length + ' cú là vào', function () { ids.forEach(function (id) { S[id].out = 'in'; }); P.go('done', { last: { landed: ids } }); }, 'landed'),
+        P.soft('Chấm lại từng cú', function () { judge(ids); }, 'judge'), st.last && undoRow()], 'Các cú ấy đều vào?', P.say('untapped-why')),
+      P.part(h('div', { class: 'tt-doubts' }, ids.map(function (id) { return btn('tt-line', [D.icon('play', 17), h('b', { class: 'tt-num' }, D.clock(S[id].t) + ' · ' + P.KIND[S[id].kind]), D.icon('next', 15, 3)], function () { judge([id]); }, 'judge-' + id); })), ids.length + ' cú sẽ ghi là vào', P.say('doubt'))
     ] }).concat(P.nav('', function () { P.go(st.from); }, 'Đóng', 'close'));
   };
   /* Câu “còn thiếu bao nhiêu” sau khi chấm, và thanh tới lần tính sau. */
@@ -129,6 +170,7 @@
     function close() { P.go(st.from); }
     return P.heroPage({ label: 'Đã chấm xong', hero: [P.title(st.others ? 'Các cú còn lại' : 'Cú thuận, trái, vô-lê', rates.length ? rates.join(', ') : 'Đã chấm ' + t.done + ' cú')], page: [
       P.part([P.split(t), h('div', { class: 'tt-counts tt-num' }, P.OUT.filter(function (o) { return t[o[0]]; }).map(function (o) { return h('div', null, [h('strong', null, String(t[o[0]])), o[1].toLowerCase()]); }))]),
+      st.last && P.part(undoRow()),
       P.part(progress().concat(misses.length ? P.main('Xem lại ' + misses.length + ' cú hỏng', function () { P.openStroke(misses[0], misses, 'done'); }, 'misses', 'play') : P.main('Đóng', close),
         !st.others && rest ? P.soft('Chấm ' + rest + ' cú khác', function () { P.record(true); }, 'others') : null), 'Tiếp theo')
     ] }).concat(P.nav('', close, 'Đóng', 'close'));

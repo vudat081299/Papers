@@ -107,6 +107,7 @@
       key('slow', '¼×', function (e) { slow = !slow; e.currentTarget.setAttribute('aria-pressed', String(slow)); }, { 'aria-label': 'Xem chậm bốn lần', 'aria-pressed': 'false' }),
       h('span', null, [key('stepback', D.icon('stepback', 19), function () { hold(Math.max(-END, t - 1 / 60)); }, { 'aria-label': 'Lùi một khung hình' }), play, key('step', D.icon('step', 19), function () { hold(Math.min(END, t + 1 / 60)); }, { 'aria-label': 'Tiến một khung hình' })]), zoom]);
     P.play = function (dt) { if (!on) return false; t += dt * (slow ? 0.25 : 1); if (t > END + (o.grace || 0)) { if (o.onEnd) return o.onEnd(), false; t = -END; } put(); };
+    if (o.onTime) pins.push(o.onTime);
     face(); frame(); put(); if (on) P.loop.start();
     return { picture: box, controls: controls, moment: function () { return moment(s, t, pins); }, curve: function () { return curve(s, t, hold, pins); } };
   };

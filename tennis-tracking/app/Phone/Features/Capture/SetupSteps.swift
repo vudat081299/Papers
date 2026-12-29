@@ -41,7 +41,7 @@ struct PlaceStep: View {
     private static let netAdvice = [
         "Hợp để xem động tác: máy nhìn thẳng vào bạn.",
         "Cột lưới chỉ cao khoảng 1 m. Kẹp thẳng lên cột thì máy nhìn quá thấp, chỗ đứng sau vạch lệch cỡ nửa mét trở lên. "
-            + "Cao 2 m thì vùng đứng vẫn kém chắc, và app sẽ nhắc. Cao 3 m thì đủ chắc.",
+            + "Cao 2 m thì vùng đứng vẫn kém chắc, và app sẽ nhắc. Cao 3 m thì đỡ hơn nhiều.",
         "Đừng đặt chính giữa lưới: bóng dễ trúng máy.",
         "Đổi sân thì quay máy theo và đánh dấu lại vạch.",
     ]

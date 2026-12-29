@@ -518,6 +518,21 @@
        }
       ],
       [
+       "**So các cú với nhau**",
+       {
+        "text": "Không có",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "Đường cổ tay chồng nhau ở lúc giật, và chỉ so cú cùng kiểu",
+        "label": "App today"
+       },
+       {
+        "text": "Cú thật từ dữ liệu công khai; chưa thử bằng Apple Watch",
+        "label": "Tested so far"
+       }
+      ],
+      [
        "**Nhịp tim**",
        {
         "text": "157",
@@ -667,7 +682,7 @@
       ]
      ],
      "id": "whole-charts-table",
-     "caption": "Hai nơi dùng chung một cách tính, nên cùng một câu hỏi thì ra cùng một câu trả lời. Chỉ iPhone có video. Tám câu nói kỹ ở [Eight questions](#web-questions)."
+     "caption": "Câu “mất bóng ở đâu” và lời khuyên tính y như nhau ở hai nơi. Các câu khác app tính gọn hơn, nên con số có thể lệch web một chút. Chỉ iPhone có video. Tám câu nói kỹ ở [Eight questions](#web-questions)."
     },
     "Câu nào cũng kèm mức chắc chắn: đủ chắc, mới là gợi ý, chưa thấy, hoặc chưa đủ dữ liệu. Chưa đủ thì hệ thống nói là chưa đủ, không đoán.",
     {
@@ -2814,7 +2829,7 @@
         "label": "Plan on this page"
        },
        {
-        "text": "Như kế hoạch, một chạm mỗi cú. Tốc độ chạy chỉ hiện sau khi bấm, để không ảnh hưởng tới người chấm",
+        "text": "Quay từ sau góc sân: chỉ bấm cú hỏng, cuối cùng xác nhận phần còn lại là vào. Quay từ lưới: bấm từng cú. Tốc độ chạy chỉ hiện sau khi chấm, để không ảnh hưởng tới người chấm",
         "label": "App today"
        },
        {
@@ -2829,7 +2844,7 @@
         "label": "Plan on this page"
        },
        {
-        "text": "Như kế hoạch, tính lại ở 480 và 960 cú. Chỉ so lúc chạy với lúc đứng",
+        "text": "Thêm một câu lên đầu: mất nhiều bóng nhất ở đâu, trả lời từ ba buổi đã chấm. Câu lúc chạy vẫn cần 240 cú, tính lại ở 480 và 960",
         "label": "App today"
        },
        {
@@ -2960,7 +2975,7 @@
      ],
      "caption": "Nguồn: [báo cáo đã kiểm tới đâu](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/docs/REPORT.md). Mỗi dòng còn phải kiểm lại ngoài sân."
     },
-    "Có trong app mà kế hoạch không nói tới: đếm cú mỗi tuần, nhắc khi số cú tăng nhanh, và năm phần đánh dấu “Không có” ở trên. Có trong kế hoạch mà app chưa làm: mời người chơi đánh 5 cú mỗi loại để app làm quen."
+    "Có trong app mà kế hoạch không nói tới: đếm cú mỗi tuần, nhắc khi số cú tăng nhanh, và sáu phần đánh dấu “Không có” ở trên. Có trong kế hoạch mà app chưa làm: mời người chơi đánh 5 cú mỗi loại để app làm quen."
    ]
   },
   {
@@ -3014,7 +3029,7 @@
         "label": "Best evidence so far"
        },
        {
-        "text": "Bấm tay từng cú; cần ít nhất 240 cú dùng được",
+        "text": "Phải xem hết clip và bấm cú hỏng; câu lúc chạy cần ít nhất 240 cú",
         "label": "Why it is weak"
        },
        {
@@ -3098,6 +3113,7 @@
       "Watch mở một [[Workout Session]] để được ghi tiếp khi màn hình tắt, rồi đọc [[Core Motion]].",
       "Mỗi mẫu gồm gia tốc đã bỏ trọng lực, tốc độ xoay, hướng trọng lực và tư thế, kèm giờ và số thứ tự.",
       "Mỗi giây ghi xuống đĩa một lần; mỗi 60 giây đóng một file có mã kiểm CRC-32.",
+      "Watch có gia tốc kế nhanh, theo Apple là Series 8 và Ultra trở lên, thì ghi thêm lực ở 800 mẫu/giây, chỉ một đoạn ngắn quanh mỗi nhịp vung. Lý do: ở 100 mẫu/giây, cú giật chỉ rơi vào một hai mẫu.",
       "iPhone quay video và lưu giờ thật của từng khung hình."
      ]
     },
@@ -3110,11 +3126,11 @@
       ],
       [
        "Parameters",
-       "100 mẫu/giây; 64 byte mỗi mẫu; khoảng trống là hai mẫu cách nhau trên 0.050 giây; video 1080p, 60 hình/giây, H.265"
+       "100 mẫu/giây; 64 byte mỗi mẫu; khoảng trống là hai mẫu cách nhau trên 0.050 giây; file giật: từ 0.35 giây trước tới 0.25 giây sau đỉnh xoay, khoảng 3.9 KB mỗi nhịp vung; video 1080p, 60 hình/giây, H.265"
       ],
       [
        "Output",
-       "`motion/chunk-*.tmot`, `manifest.json`, `video.mov`, `frames.tfrm`"
+       "`motion/chunk-*.tmot`, `motion/jolts.tjlt` nếu máy có, `manifest.json`, `video.mov`, `frames.tfrm`"
       ],
       [
        "Measured",
@@ -3122,7 +3138,7 @@
       ],
       [
        "Weak point",
-       "Chưa biết Watch thật mất bao nhiêu mẫu, tốn bao nhiêu pin; iPhone quay hai giờ có nóng không"
+       "Chưa biết Watch thật mất bao nhiêu mẫu, tốn bao nhiêu pin; iPhone quay hai giờ có nóng không. File giật mới chỉ được lưu, chưa phép tính nào dùng"
       ],
       [
        "What to try",
@@ -3130,7 +3146,7 @@
       ],
       [
        "Code",
-       "[`MotionSensor.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/MotionSensor.swift), [`Recorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/Recorder.swift), [`MotionChunkWriter.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionChunkWriter.swift), [`MovieRecorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MovieRecorder.swift)"
+       "[`MotionSensor.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/MotionSensor.swift), [`Recorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/Recorder.swift), [`MotionChunkWriter.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionChunkWriter.swift), [`JoltFile.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Files/JoltFile.swift), [`BatchedAccelerometer.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/BatchedAccelerometer.swift), [`MovieRecorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MovieRecorder.swift)"
       ]
      ]
     },
@@ -3144,7 +3160,7 @@
     {
      "type": "ol",
      "items": [
-      "File nào đóng thì gửi ngay bằng `transferFile` của [[WatchConnectivity]], trong lúc vẫn ghi. Bản kê khai gửi sau cùng.",
+      "File nào đóng thì gửi ngay bằng `transferFile` của [[WatchConnectivity]], trong lúc vẫn ghi. Bấm Stop xong mới gửi phần cuối, file giật nếu có, rồi bản kê khai.",
       "iPhone bỏ file trùng, tính lại CRC-32 từng file.",
       "Đủ và đúng hết thì iPhone gửi lời xác nhận. Hỏng thì xin gửi lại.",
       "Watch chỉ cho xoá buổi sau khi xác nhận khớp số mẫu và mã kiểm."
@@ -3563,7 +3579,7 @@
      "id": "stage-court",
      "toc": "Stage 9 · Calibrate the court"
     },
-    "Từ các giao điểm vạch người chơi đã chạm, tính phép đổi điểm ảnh ra mét. Lời giải thích và hình: [Pixels to metres](#homography).",
+    "Từ các giao điểm vạch người chơi đã chạm, tính phép đổi điểm ảnh ra mét. Máy đặt sau góc sân hay ở lưới đều tính như nhau, chỉ khác những điểm cần chạm. Lời giải thích và hình: [Pixels to metres](#homography).",
     {
      "type": "ol",
      "items": [
@@ -3577,11 +3593,11 @@
      "items": [
       [
        "Input",
-       "Ít nhất 8 cặp điểm: chỗ chạm trên ảnh, chỗ thật trên sân"
+       "Các cặp điểm: chỗ chạm trên ảnh, chỗ thật trên sân"
       ],
       [
        "Parameters",
-       "Toán cần 4 điểm, app đòi 8; ít nhất 2 điểm trên vạch cuối gần máy; sai số tối đa 0.7 m"
+       "Toán cần 4 điểm; app đòi nhiều hơn. **Sau góc:** ít nhất 8 điểm, trong đó 4 ở nửa sân gần máy và 2 trên vạch cuối gần; sai số còn lại của các điểm nửa sân gần không quá 0.35 m. **Ở lưới:** ít nhất 6 điểm, trong đó 3 trên vạch cuối và 2 trên vạch giao bóng; sai số không quá 0.25 m"
       ],
       [
        "Output",
@@ -3589,7 +3605,7 @@
       ],
       [
        "Measured",
-       "Mô phỏng: 8 điểm, tay lệch 2 điểm ảnh thì sai 0.11 m ở mức giữa, 0.61 m ở [[p95]]. App chặn 9 trên 10 lần chạm nhầm nặng"
+       "Mô phỏng: xem bảng ở [Camera placement](#camera-placement). Sân thật mới đo ở chỗ đặt sau góc sân, chưa đo ở lưới"
       ],
       [
        "Weak point",
@@ -3768,17 +3784,18 @@
     },
     {
      "type": "h3",
-     "text": "Stage 13 · Record the outcome",
-     "id": "stage-outcome",
-     "toc": "Stage 13 · Record the outcome"
+     "text": "Stage 13 · Wrist path and groups",
+     "id": "stage-wrist",
+     "toc": "Stage 13 · Wrist path and groups"
     },
-    "Vào hay hỏng do **người chơi bấm**, không có model.",
+    "Đặt các cú chồng lên nhau để so, và chỉ so những cú vung giống nhau. Hình và lời giải thích: [mục đường cổ tay](#swing-path).",
     {
      "type": "ol",
      "items": [
-      "App phát clip quanh cú.",
-      "Người chơi chọn Vào, Lưới, Ngoài hoặc Không rõ.",
-      "Tốc độ chạy chỉ hiện sau khi bấm, để không ảnh hưởng tới người chấm."
+      "Tìm **lúc giật**: chỗ gia tốc đổi đột ngột quanh cú.",
+      "Cộng dồn gia tốc quanh lúc ấy thành đường đi của cổ tay, tính bằng mét.",
+      "Đặt mọi đường chồng nhau ở lúc giật, cùng một hướng ra trước.",
+      "Trong từng loại cú, gom các đường giống nhau thành nhóm. Cú không giống nhóm nào thì để riêng, không so."
      ]
     },
     {
@@ -3786,11 +3803,61 @@
      "items": [
       [
        "Input",
-       "Clip của từng cú thuận tay"
+       "Mẫu cảm biến của Watch quanh từng cú, và loại cú"
       ],
       [
        "Parameters",
-       "Một chạm mỗi cú; quá 10% “Không rõ” thì app không kết luận"
+       "Tìm lúc giật từ 0.25 giây trước tới 0.15 giây sau cú, dưới 2 g thì coi là không thấy; đường dài từ 0.6 giây trước tới 0.4 giây sau; thử tách nhóm từ 30 cú, dưới 60 cú thì ghi “chưa đủ”; nhiều nhất 5 nhóm"
+      ],
+      [
+       "Output",
+       "`curves.json`: đường cổ tay, lúc giật, tư thế tay của từng cú. Nhóm thì tính lại từ các đường ấy"
+      ],
+      [
+       "Measured",
+       "Trên cú thật của Silent Impact: 98–99% số cú có cú giật; 92% số cú nằm trong nhóm có đa số cùng nhãn. Vị trí lệch 1–5 cm quanh lúc giật, 5–12 cm khi người đang tăng tốc"
+      ],
+      [
+       "Weak point",
+       "Ngưỡng 2 g chưa thử trên Apple Watch. Khung vợt hay chân giậm cũng gây giật, nên lúc giật thường là lúc bóng chạm vợt, không phải luôn luôn. Có hai kiểu thật mà mới 60 cú thì chỉ 63% số lần tách ra được"
+      ],
+      [
+       "What to try",
+       "Dùng file giật 800 mẫu/giây để tìm lúc giật chính xác hơn"
+      ],
+      [
+       "Code",
+       "[`wrist.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/wrist.py), [`groups.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/groups.py), [`WristPath.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift), [`StrokeGroups.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/StrokeGroups.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 14 · Record the outcome",
+     "id": "stage-outcome",
+     "toc": "Stage 14 · Record the outcome"
+    },
+    "Vào hay hỏng do **người chơi bấm**, không có model.",
+    {
+     "type": "ol",
+     "items": [
+      "App phát lần lượt clip của các cú thuận tay, trái tay, vô-lê chưa chấm. Các cú khác chấm sau, nếu muốn.",
+      "Cú hỏng thì bấm Ngoài hoặc Lưới, vào thì để yên. Cú nhìn không rõ thì bấm Không rõ, đừng để yên. Muốn thì đổi sang bấm cho từng cú; quay từ lưới thì phải bấm từng cú, vì hình không thấy bóng rơi đâu.",
+      "Từ đầu clip tới 0.3 giây sau cú đánh, nút ghi cho cú trước, nên bấm hơi muộn không ghi nhầm sang cú mới. Vừa ghi gì thì hiện ra, kèm Hoàn tác.",
+      "Xem hết, app hiện danh sách các cú không bấm và hỏi có đều vào không. Người chơi xác nhận thì mới ghi là vào; ngờ cú nào thì chấm lại cú ấy.",
+      "Tốc độ chạy chỉ hiện sau khi chấm, để không ảnh hưởng tới người chấm."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Clip của từng cú"
+      ],
+      [
+       "Parameters",
+       "Chỉ dùng loại cú đã chấm ít nhất 80% trong buổi. Quá 10% “Không rõ” thì app không so lúc chạy với lúc đứng"
       ],
       [
        "Output",
@@ -3802,7 +3869,7 @@
       ],
       [
        "Weak point",
-       "Tốn công, dễ bỏ dở. Bóng ở vạch xa chỉ cỡ hai điểm ảnh nên người xem cũng khó thấy"
+       "Để yên thì dễ sót cú hỏng. Bóng ở vạch xa chỉ cỡ hai điểm ảnh nên người xem cũng khó thấy"
       ],
       [
        "What to try",
@@ -3810,21 +3877,23 @@
       ],
       [
        "Code",
-       "[`OutcomeWalk.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Review/OutcomeWalk.swift)"
+       "[`OutcomeWalk.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Review/OutcomeWalk.swift), [`MissTaps.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Review/MissTaps.swift)"
       ]
      ]
     },
     {
      "type": "h3",
-     "text": "Stage 14 · Answer the question",
+     "text": "Stage 15 · Answer the question",
      "id": "stage-stats",
-     "toc": "Stage 14 · Answer the question"
+     "toc": "Stage 15 · Answer the question"
     },
-    "Trả lời “tôi hỏng thuận tay khi nào” bằng thống kê trên bảng cú. Vì sao phải làm vậy: [Answers](#answers).",
+    "Trả lời “tôi mất nhiều bóng nhất ở đâu”, rồi “chạy thì có hỏng thuận tay nhiều hơn không”, bằng thống kê trên bảng cú. Vì sao phải làm vậy: [Answers](#answers).",
     {
      "type": "ol",
      "items": [
-      "Bỏ buổi chỉ có toàn cú chạy hoặc toàn cú đứng.",
+      "**Mất nhiều bóng nhất ở đâu:** chia cú thuận tay, trái tay, vô-lê thành ô: cả một loại, loại ấy ở một vùng đứng, loại ấy đánh một kiểu.",
+      "Trong từng buổi, so mỗi ô với các cú còn lại, rồi gộp các buổi. Nêu ô mất thêm nhiều bóng nhất, kèm một điều để thử.",
+      "**Chạy thì có hỏng nhiều hơn không:** bỏ buổi chỉ có toàn cú chạy hoặc toàn cú đứng.",
       "[[Logistic Regression]] với các yếu tố: đang chạy, độ sâu, tốc độ vung, phút trong buổi, và một biến riêng cho mỗi buổi.",
       "Khớp bằng phương pháp Newton, thêm ridge rất nhỏ cho ổn định.",
       "Tính [[Confidence Interval]] bằng profile likelihood, rồi nới rộng khi các buổi khác nhau nhiều.",
@@ -3837,11 +3906,11 @@
      "items": [
       [
        "Input",
-       "Cú thuận tay có kết quả rõ, có tốc độ chạy và độ sâu"
+       "Cú có kết quả rõ, kèm vùng đứng và kiểu đánh; câu lúc chạy chỉ lấy cú thuận tay có tốc độ chạy và độ sâu"
       ],
       [
        "Parameters",
-       "Mốc 240, 480, 960 cú; mỗi nhóm ≥ 30 cú; ≥ 4 buổi; ≥ 80% số cú đã chấm; mức 97.5%; ridge $10^{-6}$; 10,000 lần xáo, từ 13 lượt mỗi cách"
+       "Câu đầu: mỗi ô ≥ 30 cú; ≥ 3 buổi mới nêu gợi ý, ≥ 6 buổi mới nói đủ chắc. Câu lúc chạy: mốc 240, 480, 960 cú; mỗi nhóm ≥ 30 cú; ≥ 4 buổi; ≥ 80% số cú đã chấm; mức 97.5%; ridge $10^{-6}$; 10,000 lần xáo, từ 13 lượt mỗi cách"
       ],
       [
        "Output",
@@ -3849,7 +3918,7 @@
       ],
       [
        "Measured",
-       "Mô phỏng tỷ lệ hỏng tăng từ 20% lên 40% khi chạy: thấy ra 12% số lần ở 240 cú / 4 buổi, 82% ở 480 / 8, gần như luôn ở 960 / 16. Báo nhầm tổng cộng 2–5%"
+       "Câu lúc chạy, mô phỏng tỷ lệ hỏng tăng từ 20% lên 40% khi chạy: thấy ra 12% số lần ở 240 cú / 4 buổi, 82% ở 480 / 8, gần như luôn ở 960 / 16. Báo nhầm tổng cộng 2–5%"
       ],
       [
        "Weak point",
@@ -3857,11 +3926,11 @@
       ],
       [
        "What to try",
-       "Nói trước với người chơi mốc thật là 480 cú; giảm công chấm ở khâu 13"
+       "Nói trước với người chơi mốc thật là 480 cú; giảm công chấm ở khâu 14"
       ],
       [
        "Code",
-       "[`stats.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/stats.py), [`MissAnalysis.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/MissAnalysis.swift), [`TrialAnalysis.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/TrialAnalysis.swift)"
+       "[`losses.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/losses.py), [`Advice.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/Advice.swift), [`stats.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/stats.py), [`MissAnalysis.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/MissAnalysis.swift), [`TrialAnalysis.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/TrialAnalysis.swift)"
       ]
      ]
     }
@@ -3978,14 +4047,14 @@
       ],
       [
        "US6",
-       "So một buổi với các buổi trước",
+       "So các cú cùng kiểu với nhau, và một buổi với các buổi trước",
        "Chỉ báo khác biệt khi lớn hơn dao động bình thường",
        "Nên có"
       ],
       [
        "US7",
        "Ghi cú nào vào, cú nào hỏng",
-       "Một lần chạm mỗi cú; bỏ qua được",
+       "Chỉ bấm cú hỏng, rồi xác nhận phần còn lại là vào; bỏ qua được",
        "Bắt buộc cho Why"
       ],
       [
@@ -4168,7 +4237,7 @@
         },
         {
          "title": "4 · Transfer",
-         "text": "Vỗ tay lần nữa rồi bấm Stop. Watch gửi nốt phần cuối và bảng kê. iPhone đếm mẫu, kiểm tra file rồi mới báo cho Watch được xoá."
+         "text": "Vỗ tay lần nữa rồi bấm Stop. Watch gửi nốt phần cuối, file giật nếu có, và bảng kê. iPhone đếm mẫu, kiểm tra file rồi mới báo cho Watch được xoá."
         },
         {
          "title": "5 · Analyse",
@@ -4429,7 +4498,7 @@
      ],
      "rows": [
       [
-       "Số liệu từng cú: loại, tốc độ vung, đường vung, hướng cẳng tay quanh cú, kết quả",
+       "Số liệu từng cú: loại, tốc độ vung, đường đi của cổ tay, tư thế tay lúc giật, kết quả",
        "Video và tiếng"
       ],
       [
@@ -4673,7 +4742,7 @@
          "rows": [
           [
            "P1",
-           "Hướng dẫn đặt máy: vẽ khung sân lên hình xem trước",
+           "Chọn đặt sau góc sân hay ở lưới; vẽ khung sân mẫu lên hình xem trước",
            "Thấy đủ vạch và chân người chơi"
           ],
           [
@@ -4694,7 +4763,7 @@
           [
            "P5",
            "Chạm vào các góc vạch sân để hiệu chuẩn",
-           "Chạm ít nhất 8 điểm, có kính phóng; vạch vẽ lại trùng vạch thật"
+           "Có kính phóng; vạch vẽ lại trùng vạch thật; sau góc sân cần ít nhất 8 điểm, ở lưới 6; chạm thiếu hay chạm lệch thì app không nhận"
           ]
          ]
         }
@@ -4771,7 +4840,7 @@
           ],
           [
            "P12",
-           "Xem clip kèm nhịp tim và đường tốc độ xoay cổ tay chạy theo hình; năm cú cùng loại trước đó là các đường mờ phía sau",
+           "Xem clip kèm nhịp tim và đường tốc độ xoay cổ tay chạy theo hình; năm cú cùng kiểu trước đó là các đường mờ, chồng nhau ở lúc giật",
            "Kéo biểu đồ thì hình chạy theo"
           ],
           [
@@ -4781,7 +4850,7 @@
           ],
           [
            "P14",
-           "Tổng kết buổi: mọi cú trên mặt sân, tỷ lệ vào sân, số cú từng loại",
+           "Tổng kết buổi: tỷ lệ vào sân của từng loại cú, ba cú nên xem, một điều để thử; mọi cú trên mặt sân",
            "Mỗi con số bấm vào ra được các cú tạo nên nó"
           ],
           [
@@ -4791,12 +4860,12 @@
           ],
           [
            "P16",
-           "Bốn nút kết quả: Vào, Ngoài, Lưới, Không rõ",
-           "Bấm xong tự sang cú kế tiếp"
+           "Chấm kết quả: cú nào hỏng thì bấm, vào thì để yên; muốn thì bấm cho từng cú",
+           "App không tự ghi cú nào là vào: người chơi xác nhận ở cuối"
           ],
           [
            "P17",
-           "So tỷ lệ hỏng khi đang chạy và khi đã đứng lại, ở cùng chỗ đứng và tốc độ vung. App chưa so riêng theo chỗ đứng hay tốc độ vung",
+           "Chỉ ra chỗ mất nhiều bóng nhất: một loại cú, một vùng đứng, hoặc một kiểu đánh. Riêng cú thuận tay còn so lúc chạy với lúc đứng",
            "Mỗi nhóm hiện số cú; dưới mức cần thì không kết luận"
           ],
           [
@@ -4823,7 +4892,7 @@
       "session": "Mỗi dấu là một cú, đặt ở chỗ người chơi đứng. Chạm một dấu để xem trước, chạm hình để mở.",
       "strokes": "Mỗi loại cú có hình riêng, không chỉ khác màu. Bấm vào một cú để xem.",
       "stroke": "Đường đậm là cú này, đường mờ là các cú cùng kiểu trước đó, dải xám là một nửa số cú cùng kiểu của buổi. Tất cả đặt chồng nhau ở lúc giật.",
-      "walk": "Chỉ bấm cú hỏng. Hết clip mà không bấm thì app sang cú kế, và chưa ghi gì cho cú vừa qua.",
+      "walk": "Chỉ bấm cú hỏng. Hết clip mà không bấm thì app sang cú kế, chưa ghi gì. Đầu clip mới, nút vẫn ghi cho cú trước, nên bấm hơi muộn cũng không ghi nhầm.",
       "walk-each": "Bấm cho từng cú: chọn xong thì app sang cú kế. Chỉ có hình và giờ, không có số nào gợi ý trước kết quả.",
       "untapped": "App không tự ghi cú nào là vào. Bạn xác nhận thì mới ghi.",
       "done": "Chấm xong thì có ngay tỷ lệ vào sân của từng loại cú, và app nói còn thiếu bao nhiêu cho câu hỏi tiếp theo.",
@@ -4863,6 +4932,10 @@
       "wrist": "Watch đo cổ tay, không phải tốc độ bóng.",
       "rule": "chạm vạch là vào",
       "only-misses": "Hỏng thì bấm, vào thì để yên",
+      "late": "Cú trước hỏng? Bấm lúc này",
+      "wrote": "Cú %a: đã ghi %b",
+      "wrote-all": "Đã ghi %a cú là Vào",
+      "doubt": "Ngờ cú nào thì chạm để xem và chấm lại cú ấy.",
       "untapped-why": "App chưa ghi gì cho chúng. Đóng lại thì chúng vẫn là chưa chấm.",
       "tap-misses": "Vào thì để yên, hỏng mới bấm.",
       "saved": "Kết quả lưu ngay khi bấm.",
@@ -4916,7 +4989,7 @@
       "draw-once": "Thứ tự bốc một lần, không đổi. Kết quả chỉ hiện khi xong mọi lượt.",
       "film-short": "Máy vẫn quay liên tục nhưng không lưu lúc nghỉ. Đoạn đã bỏ không lấy lại được.",
       "place-corner": "Sau góc sân phía thuận tay, cách vạch cuối 6 m, cao từ đầu người trở lên, chếch vào giữa sân.",
-      "place-net": "Dựng chân máy hoặc gậy nối cạnh cột lưới, cao từ 2 m, quay về giữa vạch cuối phía bạn đứng.",
+      "place-net": "Dựng chân máy hoặc gậy nối cạnh cột lưới, cao 3 m nếu dựng được, ít nhất 2 m, quay về giữa vạch cuối phía bạn đứng.",
       "place-unseen": "Hình không thấy bóng rơi đâu. Vừa hỏng thì bấm Mark trên Watch, về nhà chấm lại các cú ấy.",
       "film-go": "Trong app, Start mở camera và bảo Watch ghi theo. Cả video được giữ lại.",
       "film-keep": "Trong app, Start mở camera và nghe tiếng bóng ngay lúc quay; lúc nghỉ không được lưu.",
@@ -4948,7 +5021,7 @@
       "sent": "Số liệu từng cú: loại, tốc độ vung, đường vung, kết quả | Chỗ bạn đứng và đường chạy trên sân | Nhịp tim và năng lượng, nếu Watch có ghi | Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy đã dùng | Các thử nghiệm và kết luận app rút ra từ mọi buổi | Khi mở màn Xem trực tiếp: tốc độ cổ tay, nhịp tim và từng cú, gửi ngay trong lúc chơi",
       "kept": "Video và tiếng | Mẫu cảm biến gốc của Watch"
      },
-     "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: thuận tay và trái tay mỗi loại một hàng chấm với tỷ lệ vào sân, ba cú nên xem kèm lý do, nút Chấm, một điều để thử, vòng 88 cú theo phút. Một buổi: mặt sân với mọi cú, số cú từng kết quả, đoạn có bóng, nhịp tim, phần hỏng theo bốn vùng đứng, tốc độ vung. Một cú: hình, bốn số đo trên khoảng hay gặp, đường tốc độ cổ tay chồng lên các cú cùng kiểu ở lúc giật. Chấm: chỉ bấm cú hỏng, cuối cùng xác nhận các cú không bấm là vào. Trả lời: mới có một buổi thì cần thêm hai buổi; khi có chín buổi ví dụ thì thuận tay sau vạch 1–2 m hỏng nhiều hơn ở chỗ khác, và sáu câu hỏi khác. Chuẩn bị quay: chọn sau góc sân hoặc ở lưới. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì phần thiếu tới bằng file. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
+     "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: thuận tay và trái tay mỗi loại một hàng chấm với tỷ lệ vào sân, ba cú nên xem kèm lý do, nút Chấm, một điều để thử, vòng 88 cú theo phút. Một buổi: mặt sân với mọi cú, số cú từng kết quả, đoạn có bóng, nhịp tim, phần hỏng theo bốn vùng đứng, tốc độ vung. Một cú: hình, bốn số đo trên khoảng hay gặp, đường tốc độ cổ tay chồng lên các cú cùng kiểu ở lúc giật. Chấm: chỉ bấm cú hỏng; đầu clip mới thì nút còn ghi cho cú trước; có dòng cho biết vừa ghi gì, kèm Hoàn tác; cuối cùng xem danh sách các cú không bấm rồi xác nhận là vào. Trả lời: mới có một buổi thì cần thêm hai buổi; khi có chín buổi ví dụ thì thuận tay sau vạch 1–2 m hỏng nhiều hơn ở chỗ khác, và sáu câu hỏi khác. Chuẩn bị quay: chọn sau góc sân hoặc ở lưới. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì phần thiếu tới bằng file. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
     },
     {
      "type": "h3",
@@ -4972,7 +5045,7 @@
       [
        "**Where**",
        "Sau góc sân, cách vạch cuối 6 m với ống kính 0.5×, 7 m với 1×; cao từ đầu người trở lên, chếch vào giữa sân",
-       "Chân máy hoặc gậy nối dựng cạnh cột lưới, cao từ 2 m, nhìn về vạch cuối nơi bạn đứng"
+       "Chân máy hoặc gậy nối dựng cạnh cột lưới, cao 3 m nếu dựng được, ít nhất 2 m, nhìn về vạch cuối nơi bạn đứng"
       ],
       [
        "**Sees**",
@@ -4987,7 +5060,7 @@
       [
        "**Depth off by, simulated**",
        "0.11–0.12 m ở mức giữa; 12% số cú bị xếp sai vùng",
-       "Cao 2 m: 0.19–0.35 m ở mức giữa; 21–37% số cú bị xếp sai vùng"
+       "Cao 3 m: 0.13–0.24 m ở mức giữa, 14–27% số cú bị xếp sai vùng. Cao 2 m: 0.19–0.35 m, 21–37%"
       ],
       [
        "**Good for**",
@@ -4996,7 +5069,7 @@
       ]
      ]
     },
-    "Ở lưới, đừng đặt chính giữa: máy đứng ngay đường bóng nên dễ bị trúng. Cột lưới chỉ cao khoảng 1.07 m, nên phải có chân máy hoặc gậy nối mới lên được 2 m.",
+    "Ở lưới, đừng đặt chính giữa: máy đứng ngay đường bóng nên dễ bị trúng. Cột lưới chỉ cao khoảng 1.07 m, nên phải có chân máy hoặc gậy nối. Nên dựng cao 3 m; thấp nhất là 2 m, và ở 2 m thì vùng đứng kém chắc hơn.",
     {
      "type": "viz",
      "id": "viz-place",
@@ -5009,8 +5082,8 @@
       "above": "The court from above: the iPhone, its view and the player",
       "corner": "Máy thấy cả sân bên kia, phần lớn là nhìn qua mắt lưới. Có lúc bạn ra khỏi hình ở góc gần máy.",
       "low": "Máy thấp, mặt sân bị ép dẹt: khoảng một nửa số cú có thể nằm sai vùng.",
-      "net": "Máy thấy chính diện bạn, không thấy sân bên kia. Dùng được, nhưng chỗ đứng kém hơn đặt sau góc.",
-      "high": "Cao thêm một mét thì sai số ở lưới giảm khoảng một phần ba."
+      "net": "Máy thấy chính diện bạn, không thấy sân bên kia. 2 m là mức thấp nhất nên dùng, vùng đứng còn kém chắc.",
+      "high": "Nên dựng cao thế này nếu được: sai số giảm khoảng một phần ba so với 2 m."
      },
      "alt": "Mô phỏng ống kính 1×. Sau góc sân, cao 2 m: thấy cả sân bên kia, sai 0.11–0.12 m ở mức giữa, p95 0.37–0.39 m, 12% số cú sai vùng. Cạnh cột lưới, cao 1.07 m: sai 0.36–0.65 m, p95 1.1–2.1 m, 37–55% sai vùng. Cao 2 m: sai 0.19–0.35 m, p95 0.6–1.1 m, 21–37%. Cao 3 m: sai 0.13–0.24 m, p95 0.4–0.8 m, 14–27%."
     },
@@ -7200,6 +7273,16 @@
        "11"
       ],
       [
+       "Apple Watch có ghi rõ cú giật không",
+       "Lúc giật là chỗ chồng các đường cổ tay lên nhau; ngưỡng hiện lấy từ cảm biến khác",
+       "Sau bước 7"
+      ],
+      [
+       "Đặt máy ở lưới thì chỗ đứng sai bao nhiêu",
+       "Hiện chỉ có mô phỏng; sai nhiều thì không so được theo vùng đứng",
+       "Sau bước 11"
+      ],
+      [
        "Model bóng bỏ sót bao nhiêu",
        "Cần gán nhãn bóng từng khung mới biết",
        "Sau bước 15"
@@ -7222,7 +7305,7 @@
      "summary": "Why no 3D racket path with one Watch and one iPhone",
      "blocks": [
       "Một điểm ảnh chỉ cho biết **hướng** nhìn, không cho biết xa bao nhiêu. Với bàn chân thì mặt sân giúp tính ra khoảng cách. Đầu vợt bay giữa không trung, không có mặt phẳng nào giúp.",
-      "Đồng hồ biết cẳng tay chỉ hướng nào và xoay nhanh chậm ra sao, và cộng dồn gia tốc quanh một cú thì ra được [đường của cổ tay](#swing-path), nhưng không biết bàn tay gập thế nào và vợt nằm góc nào trong tay. Cộng dồn cũng chỉ dùng được trong thời gian ngắn: khoảng 0.6 giây quanh một cú thì sai 1–12 cm, còn sai 0.05 m/s² suốt 10 giây thì đã lệch 2.5 m.",
+      "Đồng hồ biết cổ tay xoay nhanh chậm ra sao, và cộng dồn gia tốc quanh một cú thì ra được [đường của cổ tay](#swing-path), nhưng không biết bàn tay gập thế nào và vợt nằm góc nào trong tay. Cộng dồn cũng chỉ dùng được trong thời gian ngắn: khoảng 0.6 giây quanh một cú thì sai 1–12 cm, còn sai 0.05 m/s² suốt 10 giây thì đã lệch 2.5 m.",
       {
        "type": "math",
        "tex": "\\tfrac12\\cdot 0.05\\cdot 10^2 = 2.5\\ \\text{m}"

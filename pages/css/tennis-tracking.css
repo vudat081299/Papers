@@ -287,6 +287,9 @@
 .tt-walk { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 0 var(--pad) 14px; }
 .tt-walk:focus { outline: none; }
 .tt-walk .tt-h2 { font-size: 20px; }
+.tt-undo { min-height: 44px; font-size: 14px; font-weight: 550; }
+.tt-undo .tt-link { white-space: nowrap; }
+.tt-undo.is-empty { visibility: hidden; }
 .tt-walk .tt-side:last-child { gap: 6px; }
 .tt-walk .tt-side:last-child > * { flex: none; text-wrap: nowrap; }
 .tt-walk .tt-pick { width: 104px; }
@@ -328,6 +331,7 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 /* ---------- iPhone: đoạn có bóng, nhịp tim, chuẩn bị quay, tài khoản ---------- */
 .tt .tt-line-box svg { width: 100%; height: auto !important; }
 .tt .tt-line--two { width: 100%; }
+.tt .tt-doubts .tt-line { width: 100%; }
 .tt-line--two b, .tt-line--two .tt-small { display: block; }
 .tt-line--two .tt-small { font-weight: 500; }
 .tt-missed { display: flex; align-items: center; gap: 6px; }
@@ -481,6 +485,7 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
   .tt-walk .tt-h2 { font-size: 15.5px; }
   .tt-walk .tt-side:last-child { gap: 2px; }
   .tt-walk .tt-side:last-child > * { font-size: 11.5px; }
+  .tt-walk .tt-side:last-child > .tt-small { display: none; }   /* hàng nút chật: bỏ lời nhắc, giữ hai nút */
   .tt-walk .tt-pick { width: 82px; }
   .tt-row b { font-size: 13px; }
   .tt-results { column-gap: 10px; }

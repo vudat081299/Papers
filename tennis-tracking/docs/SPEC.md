@@ -275,7 +275,7 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 
 | | Sau góc sân (`corner`) | Ở lưới (`net`) |
 |---|---|---|
-| Chỗ đặt | sau góc sân 6 m (0.5×), 7 m (1×), cao 2 m | cạnh cột lưới, cao từ 2 m trên chân máy hay gậy nối (cột chỉ cao 1.07 m), nhìn về giữa vạch cuối; chỉ 1× |
+| Chỗ đặt | sau góc sân 6 m (0.5×), 7 m (1×), cao 2 m | cạnh cột lưới, cao 3 m nếu dựng được, ít nhất 2 m, trên chân máy hay gậy nối (cột chỉ cao 1.07 m), nhìn về giữa vạch cuối; chỉ 1× |
 | Giao điểm thấy được | gần hết 21 điểm | 8: năm trên vạch cuối, ba trên vạch giao bóng |
 | Tối thiểu | 8 điểm, 4 ở nửa sân gần, 2 trên vạch cuối gần | 6 điểm, 3 trên vạch cuối, 2 trên vạch giao bóng |
 | rms tối đa của các điểm `near_…` | 0.35 m | 0.25 m |
