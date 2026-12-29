@@ -1,8 +1,11 @@
 /* IN RA GIẤY — nền trắng, đủ nội dung: bước và tab đang ẩn hiện hết, bảng cuộn trải hết; bỏ điều hướng và nút bấm.
-   Theme sáng và mở khối gập: js/core/print.js. Đáp án tự kiểm chưa trả lời thì vẫn giấu. */
+   Theme sáng: css/tokens/colors.css. Mở khối gập, bản sao sáng của hình (.k-print-copy): js/core/print.js. Đáp án tự kiểm chưa trả lời thì vẫn giấu. */
+@media screen { .k-print-copy { display: none !important; } }
 @media print {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   html, body { background: #fff; }
+  .k-viz:has(+ .k-print-copy) { display: none !important; }
+  html.dark canvas { filter: invert(1) hue-rotate(180deg); }   /* điểm ảnh vẽ cho nền tối: đảo sáng tối, giữ sắc */
   .k-nav, .k-toc, .k-fab, .k-pager, .k-footer, .k-controls, .k-skip, .k-tip, [data-k-read-mark],
   .k-tabs:has(> .k-tabs__panel) > .k-tabs__list, .k-stepper__bar, .k-stepper__nav, .k-quiz__foot, .k-sheet__tools, .k-codeblock__bar .k-btn, .k-anchor { display: none !important; }
   .k-details, .k-think, .k-entry, .k-units, .k-viz, .k-callout, .k-quiz, .k-stepper__step, .k-section__head { break-inside: avoid; }
