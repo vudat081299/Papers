@@ -3288,7 +3288,7 @@
       ],
       [
        "US6",
-       "So hai buổi với nhau",
+       "So một buổi với các buổi trước",
        "Chỉ báo khác biệt khi lớn hơn dao động bình thường",
        "Nên có"
       ],
@@ -3739,7 +3739,7 @@
      ],
      "rows": [
       [
-       "Số liệu từng cú: loại, tốc độ vung, đường vung, kết quả",
+       "Số liệu từng cú: loại, tốc độ vung, đường vung, hướng cẳng tay quanh cú, kết quả",
        "Video và tiếng"
       ],
       [
@@ -4401,6 +4401,380 @@
      "alt": "Buổi dựng sẵn 8 phút, 85 tiếng bóng. Ngưỡng 8 lần nền: giữ 3 phút 56 giây (49%), không mất tiếng bóng nào; xem thêm có người trong hình hay không thì còn 3 phút 32 giây (44%). Ngưỡng 2 lần: giữ 64%. Ngưỡng 20 lần: chỉ giữ 24%, nhưng mất 32 tiếng bóng. Máy luôn quay đủ 8 phút."
     },
     "Tắt lựa chọn này, app vẫn tìm các đoạn có bóng sau buổi, để xem liền mạch mà không xoá gì. Bật thì file nhẹ hơn, nhưng chỗ đã bỏ là mất hẳn; vì vậy nó tắt sẵn, và app giữ mỗi khi không chắc: mất tiếng, đang chạy phiên thử, hay hình chưa kịp xem."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "web-app",
+   "level": 1,
+   "title": "Web dashboard",
+   "toc": "Web dashboard",
+   "blocks": [
+    "Điện thoại để xem ngay sau buổi. Web để nhìn cả mùa một lúc: [Tennis Dashboard](tennis-dashboard.html) đọc file xuất từ app, hoặc tự nhận buổi mới khi [đăng nhập](#account). Sáu trang con, mỗi trang một việc.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Page",
+      "What the player asks",
+      "How it is drawn"
+     ],
+     "rows": [
+      [
+       "Overview",
+       "Tôi đang chơi ra sao?",
+       "Ba điều nổi bật nhất, rồi từng buổi nối nhau theo ngày"
+      ],
+      [
+       "Session",
+       "Buổi này diễn ra thế nào?",
+       "Từng pha bóng chạy lại trên mặt sân, nhịp tim, từng cú"
+      ],
+      [
+       "Progress",
+       "Buổi này hơn hay kém mọi khi?",
+       "Mỗi số đo một hàng, buổi này đặt giữa các buổi trước"
+      ],
+      [
+       "Questions",
+       "Nên sửa gì trước?",
+       "Tám câu hỏi, mỗi câu một hình và một mức chắc chắn"
+      ],
+      [
+       "Swing",
+       "Cẳng tay đi đường nào?",
+       "Quả cầu 3D xoay được, và ba mặt chiếu"
+      ],
+      [
+       "Strokes",
+       "Cú nào đáng xem lại?",
+       "Bảng mọi cú, lọc và xếp được"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "better",
+     "text": "What counts as better",
+     "toc": "What counts as better"
+    },
+    "So hai buổi với nhau thì gần như không nói được gì: hôm nay hơn hôm qua có khi chỉ vì may. Vì vậy web so **một buổi với mọi buổi trước cùng bài tập**. Dưới 10 buổi trước thì chỉ vẽ, chưa kết luận. Buổi cao nhất từ trước tới nay cũng chưa chắc là khá lên: trang chỉ báo “tốt hơn thường lệ” khi nó vượt mức lên xuống hằng ngày.",
+    {
+     "type": "viz",
+     "id": "viz-history",
+     "label": "Interactive · illustrative numbers",
+     "title": "Two sessions say very little",
+     "goal": "Thấy vì sao không so hai buổi với nhau.",
+     "caption": "Người này **không hề khá lên hay kém đi**: mỗi buổi 60 cú, sức đánh thật luôn quanh 75% vào sân. Bấm vài lần để chọn hai buổi khác. **Để ý:** nhiều cặp buổi vẫn lệch nhau trên 10 điểm.",
+     "texts": {
+      "label": "In rate of 24 sessions of one unchanged player, two of them picked for comparison",
+      "same": "Hai buổi này gần bằng nhau. Bấm thêm vài lần nữa.",
+      "up": "Chỉ nhìn hai buổi này thì tưởng đã khá lên. Thật ra không có gì đổi.",
+      "down": "Chỉ nhìn hai buổi này thì tưởng đã kém đi. Thật ra không có gì đổi."
+     },
+     "alt": "24 buổi dựng của một người có sức đánh không đổi. Tỉ lệ vào sân từng buổi rải quanh 75%. Khoảng một phần ba số cặp buổi lệch nhau từ 10 điểm trở lên, dù không có thay đổi thật nào."
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Number",
+      "Better means",
+      "Why"
+     ],
+     "rows": [
+      [
+       "Tỉ lệ vào sân",
+       "Cao hơn",
+       "Ít tự hỏng hơn. Đánh nhẹ cho an toàn cũng làm số này tăng, nên phải xem cùng tốc độ vung"
+      ],
+      [
+       "Độ đều của tốc độ vung",
+       "Dao động hẹp hơn",
+       "Cùng một cú thì vung giống nhau hơn"
+      ],
+      [
+       "Về kịp chỗ đứng chờ",
+       "Nhiều lần hơn",
+       "Ở giữa hai cú đã đứng gần chỗ chờ. Trang không biết bóng tới lúc nào"
+      ],
+      [
+       "Tốc độ vung, quãng đường chạy, nhịp tim",
+       "**Không có hơn kém**",
+       "Cao hay thấp còn tuỳ bài tập. Web chỉ báo khác thường"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "web-questions",
+     "text": "Eight more questions",
+     "toc": "Eight more questions"
+    },
+    "Mỗi câu so **trong từng buổi** trước, rồi mới gộp các buổi lại. Nhờ vậy một ngày gió to không bị tính thành lỗi của bạn.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Question",
+      "What is compared",
+      "Picture"
+     ],
+     "rows": [
+      [
+       "Tôi mất nhiều bóng nhất ở đâu?",
+       "Từng loại cú ở từng chỗ đứng với phần còn lại của buổi",
+       "Thanh ngang từng nhóm, xếp từ dễ hỏng nhất"
+      ],
+      [
+       "Tháng này có khá hơn không?",
+       "30 ngày gần đây với 90 ngày trước đó, cùng bài tập",
+       "Từng buổi theo ngày, hai vạch trung bình"
+      ],
+      [
+       "Các cú có đều không?",
+       "Độ rộng của tốc độ vung, tháng này với trước đó",
+       "Từng cú một chấm, dải càng hẹp càng đều"
+      ],
+      [
+       "Vung mạnh có hỏng nhiều hơn không?",
+       "Cú mạnh và cú nhẹ hơn thường lệ của buổi ấy, cùng loại, đứng xa vạch như nhau",
+       "Năm nhóm từ nhẹ tới mạnh"
+      ],
+      [
+       "Pha dài có hay hỏng không?",
+       "Cú thứ mấy trong pha, tính từ cú thứ hai, không tính giao bóng",
+       "Tỉ lệ hỏng của cú 1, 2, 3…"
+      ],
+      [
+       "Tôi có về kịp không?",
+       "Cú sau khi đã về chỗ chờ và khi chưa về, lúc bị kéo ra xa như nhau",
+       "Bản đồ chỗ đứng giữa hai cú"
+      ],
+      [
+       "Hỏng một cú có kéo theo cú nữa không?",
+       "Cú mở đầu pha ngay sau khi vừa hỏng, với cú mở đầu các pha khác",
+       "Hai lưới 100 cú"
+      ],
+      [
+       "Cú vào và cú hỏng khác nhau lúc nào?",
+       "Hướng cẳng tay ở từng thời điểm",
+       "Hai đường 3D và khoảng cách theo giây"
+      ]
+     ],
+     "caption": "Tính ngay trên trang, từ bảng cú và đường chạy. Ba câu cần thử nghiệm hoặc cần phim (BQ4, BQ5, BQ7) vẫn lấy từ app."
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Four levels of certainty",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Đủ chắc**: khác biệt rất khó xảy ra do may rủi, và có ít nhất 6 buổi để so.",
+        "**Mới là gợi ý**: đáng để ý, chưa đủ để đổi cách đánh.",
+        "**Chưa thấy**: đã đủ dữ liệu cho câu này nhưng chưa thấy khác biệt.",
+        "**Chưa đủ dữ liệu**: trang nói rõ còn thiếu gì."
+       ]
+      },
+      "Mọi câu chỉ nói hai điều **đi cùng nhau**. Muốn biết đổi cách đánh có tác dụng không thì phải thử xen kẽ, như ở [Answers](#answers)."
+     ]
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "How often it is wrong, and how much it can see",
+     "blocks": [
+      "Chưa có người chơi thật nào, nên mọi số dưới đây lấy từ **người chơi mô phỏng**: máy tạo ra hàng trăm người, biết trước ai có thói quen gì, rồi xem trang nói đúng mấy lần.",
+      "**Khi không có thói quen nào cả:** mở trang một lúc bất kỳ thì tối đa 1% số người thấy một câu “Đủ chắc” sai, và 4–32% thấy ít nhất một “gợi ý” sai. Xem đi xem lại suốt 60 buổi thì 11.5% số người từng gặp một câu “Đủ chắc” sai.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Real difference",
+        "12 sessions",
+        "24 sessions",
+        "48 sessions"
+       ],
+       "rows": [
+        [
+         "Vung mạnh thêm một bậc, hỏng thêm 5 điểm %",
+         "20%",
+         "73%",
+         "100%"
+        ],
+        [
+         "Mỗi cú về sau trong pha, hỏng thêm 3.4 điểm",
+         "5%",
+         "29%",
+         "87%"
+        ],
+        [
+         "Sau một cú hỏng, hỏng thêm 11 điểm",
+         "4%",
+         "25%",
+         "78%"
+        ],
+        [
+         "Chưa về kịp, hỏng thêm 16 điểm",
+         "26%",
+         "90%",
+         "100%"
+        ],
+        [
+         "Một chỗ đứng hỏng thêm 21 điểm",
+         "26%",
+         "96%",
+         "100%"
+        ],
+        [
+         "Tháng này vào sân thêm 8–9 điểm",
+         "6%",
+         "20%",
+         "25%"
+        ]
+       ],
+       "num": [
+        1,
+        2,
+        3
+       ],
+       "caption": "Bao nhiêu phần trăm người chơi mô phỏng nhận được câu “Đủ chắc” khi khác biệt có thật, khoảng 100 cú mỗi buổi. Một bậc là một độ lệch chuẩn của tốc độ vung."
+      },
+      "Đọc bảng: 12 buổi thường chỉ đủ ra “gợi ý”, chừng **24 buổi** thì các khác biệt lớn mới hiện rõ. Câu cẳng tay ở 24 buổi thấy được khác biệt 10° ở 57–71% số người. Câu “tháng này có khá hơn không” khó nhất, vì phong độ vốn lên xuống từng ngày.",
+      {
+       "type": "ul",
+       "items": [
+        "Con số trong một “gợi ý” thường **lớn hơn thật**, nên trang ghi kèm khoảng có thể.",
+        "Pha bóng dễ thì kéo dài hơn. Vì vậy trang có thể bỏ sót người thật sự xuống sức trong pha dài.",
+        "Sau một cú hỏng mà hỏng tiếp thì chưa chắc vì cú trước: có thể bạn đang ở một quãng đánh kém.",
+        "Trang không biết đối thủ mạnh yếu, bóng khó dễ. Vung nhẹ đi cũng làm bóng vào sân nhiều hơn.",
+        "Đánh vẫn như cũ thì thỉnh thoảng một buổi vẫn bị báo khác thường: khoảng 22% số buổi khi đã có 11 buổi trước, 9% khi đã có 47."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "rally-path",
+     "text": "The path of each rally",
+     "toc": "The path of each rally"
+    },
+    "Từ video, app biết người chơi đứng đâu mỗi nửa giây. Web cắt buổi tập thành từng **pha**: các cú của bạn cách nhau không quá 5 giây, cú hỏng thì hết pha. Chọn một pha là thấy đường chạy và từng cú, bấm Play để xem lại.",
+    {
+     "type": "ul",
+     "items": [
+      "Mốc 5 giây lấy từ 21 buổi đánh thật: khoảng cách giữa hai cú của một người đông nhất ở 3–3.5 giây, và thưa hẳn sau 5 giây.",
+      "**Không có bóng và đối thủ trên hình**, vì app không đo được hai thứ ấy. Pha kết thúc do đối thủ đánh hỏng thì chỉ thấy bạn không đánh nữa.",
+      "Tập với máy bắn bóng hay bóng mớm thì không có pha, trang chỉ chia thành từng loạt bóng."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "swing-path",
+     "text": "The swing in 3D",
+     "toc": "The swing in 3D"
+    },
+    "Watch không đo được vợt ở đâu, nhưng đo được **cẳng tay chỉ hướng nào** ở từng lúc. Đặt khuỷu tay ở tâm một quả cầu thì bàn tay đi trên mặt cầu ấy: đó là đường vẽ trên trang Swing. Xoay được 3D, hoặc chiếu lên mặt nhìn từ sau, từ bên, từ trên.",
+    {
+     "type": "viz",
+     "id": "viz-swing",
+     "label": "Interactive · real strokes",
+     "title": "One swing on three planes",
+     "goal": "Thấy ba loại cú đi ba đường khác nhau, và mỗi mặt chiếu cho thấy một điều.",
+     "caption": "Trung bình của một người: 283 cú thuận tay, 46 trái tay, 226 giao và đập, cảm biến ở cổ tay cầm vợt. Vạch đen là cẳng tay, chấm là bàn tay, giây 0 là lúc cổ tay xoay nhanh nhất. Kéo thanh giây để xem tay đi. **Để ý:** ahead là hướng tay đi lúc vung, không phải hướng lưới. Số liệu: Silent Impact, CC BY 4.0.",
+     "texts": {
+      "label": "Average forearm path seen from",
+      "forehand": "Thuận tay: từ trên, tay quét một vòng rộng ra trước rồi vắt qua người; từ sau, tay hạ xuống trước khi đi lên.",
+      "backhand": "Trái tay: đường đi nằm ở phía bên kia người, thấp cho tới gần đỉnh vung rồi mới đi lên.",
+      "overhead": "Giao bóng, đập bóng: ở đỉnh vung cẳng tay gần như dựng đứng."
+     },
+     "alt": "Ba hình tròn: nhìn từ sau, từ bên, từ trên. Mỗi hình có đường đi của bàn tay quanh khuỷu trong một giây quanh đỉnh vung. Thuận tay quét vòng rộng, trái tay ở phía bên kia người, giao bóng thì cẳng tay dựng đứng lúc đỉnh."
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "",
+      "What it is",
+      "How far to trust it"
+     ],
+     "rows": [
+      [
+       "**Measured**",
+       "Hướng của cẳng tay, hướng của mu bàn tay",
+       "Trên 2,257 cú thật của 10 người: lệch khoảng 5° theo chiều dọc, 7° theo chiều ngang"
+      ],
+      [
+       "**Estimated**",
+       "Chỗ của bàn tay, coi khuỷu tay đứng yên",
+       "Giải thích được khoảng 70% chuyển động bàn tay ở cú thuận, 50% ở cú trái, 30% khi giao bóng, vì thân và vai cũng đi"
+      ],
+      [
+       "**Not known**",
+       "Vợt nằm góc nào, mặt vợt mở hay úp, điểm chạm bóng, đánh chéo hay dọc dây",
+       "Cần cảm biến trên vợt hoặc camera thứ hai, xem [Limits](#limits)"
+      ]
+     ]
+    },
+    "Cùng loại cú, hai cú của một người lệch nhau trung bình 33°; khác loại thì 82°. Vì vậy hình đủ để thấy loại cú và thói quen, chưa đủ để chấm kỹ thuật từng cú.",
+    {
+     "type": "h3",
+     "id": "sample-data",
+     "text": "Two sample sets",
+     "toc": "Two sample sets"
+    },
+    "Chưa có buổi nào của app thật, nên trang có hai bộ để thử. Trang luôn ghi rõ đang xem bộ nào.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "",
+      "Real swings",
+      "A made-up season"
+     ],
+     "rows": [
+      [
+       "**From**",
+       "Một người trong bộ Silent Impact, 8 buổi, 774 cú",
+       "Máy tính dựng, 32 buổi, khoảng 3,100 cú"
+      ],
+      [
+       "**Real part**",
+       "Mọi tín hiệu cổ tay, loại cú, đường cẳng tay",
+       "Chỉ dáng vung trung bình"
+      ],
+      [
+       "**Missing or invented**",
+       "Không có kết quả từng cú, chỗ đứng, nhịp tim: các phần ấy ghi là thiếu",
+       "Kết quả, chỗ đứng, nhịp tim, và vài thói quen cài sẵn để các câu hỏi có gì mà trả lời"
+      ],
+      [
+       "**Use it to**",
+       "Xem đường vung và tốc độ thật trông ra sao",
+       "Xem trang trả lời thế nào khi có đủ dữ liệu"
+      ]
+     ]
+    }
    ]
   },
   {
@@ -6001,7 +6375,7 @@
      "kind": "note",
      "title": "Only after step 15",
      "blocks": [
-      "Đường bóng bằng WASB, so sánh hai buổi, tiếng chạm vợt để bắt đúng lúc đánh, camera thứ hai cho đường vợt 3D."
+      "Đường bóng bằng WASB, tiếng chạm vợt để bắt đúng lúc đánh, camera thứ hai cho đường vợt 3D."
      ]
     }
    ]
@@ -6074,7 +6448,7 @@
      "summary": "Why no 3D racket path with one Watch and one iPhone",
      "blocks": [
       "Một điểm ảnh chỉ cho biết **hướng** nhìn, không cho biết xa bao nhiêu. Với bàn chân thì mặt sân giúp tính ra khoảng cách. Đầu vợt bay giữa không trung, không có mặt phẳng nào giúp.",
-      "Đồng hồ biết cẳng tay xoay nhanh chậm ra sao, nhưng không biết bàn tay gập thế nào và vợt nằm góc nào trong tay. Cộng dồn gia tốc để ra vị trí cũng không được: sai 0.05 m/s² thì sau 10 giây đã lệch 2.5 m.",
+      "Đồng hồ biết cẳng tay chỉ hướng nào và xoay nhanh chậm ra sao, đủ để vẽ [đường của cẳng tay](#swing-path), nhưng không biết bàn tay gập thế nào và vợt nằm góc nào trong tay. Cộng dồn gia tốc để ra vị trí cũng không được: sai 0.05 m/s² thì sau 10 giây đã lệch 2.5 m.",
       {
        "type": "math",
        "tex": "\\tfrac12\\cdot 0.05\\cdot 10^2 = 2.5\\ \\text{m}"

@@ -7,9 +7,11 @@
   D. THỐNG KÊ: báo oan của so thẳng và logistic regression (viz-confound); xác suất hoán vị tính đúng (viz-permutation).
   E. CỘNG DỒN: sai số vị trí ½at² (biểu đồ ở mục drift); số mẫu của hai đường (viz-live).
   F. APP: parameter của mạng, các tham số mục Inside the app và Training khớp với config.py, train.py, train_scan.py.
+  G. WEB: hai buổi của người không đổi lệch nhau bao nhiêu (viz-history); đường cẳng tay trung bình tính lại từ bộ mẫu thật (viz-swing).
 
 Phần mô phỏng dùng hạt giống khác JS nên so trong khoảng cho phép. Chạy: python3 pages/tools/verify-tennis-tracking.py. Mã thoát 1 nếu sai.
 """
+import base64
 import json
 import math
 import random
@@ -19,7 +21,7 @@ from pathlib import Path
 
 PAGES = Path(__file__).resolve().parents[1]
 RAW = (PAGES / 'data' / 'tennis-tracking.json').read_text(encoding='utf-8')
-JS = {n: (PAGES / 'js' / f'tennis-tracking-{n}.js').read_text(encoding='utf-8') for n in ('core', 'measured', 'confound', 'permutation')}
+JS = {n: (PAGES / 'js' / f'tennis-tracking-{n}.js').read_text(encoding='utf-8') for n in ('core', 'measured', 'confound', 'permutation', 'swing')}
 fails, checks = [], 0
 
 
@@ -322,6 +324,29 @@ for key, want, text in ((('config', 'STROKE_THRESHOLD_DPS'), 400, 'Ngưỡng 400
     near(const[key], want, 1e-9, ' '.join(key))
     if text:
         has(text)
+
+# ---------------------------------------------------------------- G. web
+rates = []
+for _ in range(4000):
+    p = min(1, max(0, rnd.gauss(0.75, 0.05)))
+    rates.append(sum(rnd.random() < p for _ in range(60)) / 0.6)
+near(sum(abs(a - b) >= 10 - 1e-9 for a, b in zip(rates[::2], rates[1::2])) / 2000, 0.33, 0.06, 'cặp buổi lệch từ 10 điểm (viz-history)')
+
+REAL = json.loads((PAGES / 'data' / 'tennis-dashboard-real.json').read_text(encoding='utf-8'))
+paths = re.findall(r'(forehand|backhand|overhead): \{ n: (\d+), p: (\[\[.*?\]\]) \}', JS['swing'])
+ok(len(paths) == 3, 'viz-swing phải có ba loại cú')
+for kind, count, path in paths:
+    arms = [base64.b64decode(s['arm']) for one in REAL['sessions'] for s in one['strokes'] if s['kind'] == kind and s.get('arm')]
+    ok(len(arms) == int(count), f'{kind}: {len(arms)} cú, trang ghi {count}')
+    has(f'{count} ')
+    for i, shown in enumerate(json.loads(path)):
+        total = [0.0] * 3
+        for a in arms:
+            turn, lift = (((a[3 * i + k] + 128) % 256 - 128) * math.tau / 256 for k in (0, 1))
+            for k, v in enumerate((-math.sin(turn) * math.cos(lift), math.cos(turn) * math.cos(lift), math.sin(lift))):
+                total[k] += v
+        size = math.hypot(*total)
+        ok(max(abs(v / size - w) for v, w in zip(total, shown)) < 0.006, f'{kind}: điểm {i} của đường cẳng tay lệch')
 
 print(f'{checks} phép kiểm, {len(fails)} sai')
 for f in fails:
