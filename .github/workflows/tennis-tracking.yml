@@ -84,7 +84,8 @@ jobs:
           id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 1")][-1])')
           xcodebuild -project TennisTracking.xcodeproj -scheme TennisTracking -destination "id=$id" \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO "-only-testing:TennisTrackingTests/$ONLY" test > test.log 2>&1 && ok=1 || ok=0
-          grep -vE "^(\s|/|[A-Z][a-zA-Z]+ /|builtin|export|cd )" test.log | grep -E "error:|Test Case|note:|Executed|TEST|TennisTracking\[" | cut -c1-900 | head -200
+          grep -E "error: -|Test Case|\\[app\\]|Executed" test.log | cut -c1-900 | head -60
+          grep -E "error:" test.log | grep -v "error: -" | head -20
           [ $ok = 1 ] || { tail -20 test.log; exit 1; }
 
   demo-video:

@@ -101,9 +101,10 @@ final class PlayRecorderTests: XCTestCase {
             if CMSampleBufferGetImageBuffer(sample) != nil { read.append(CMSampleBufferGetPresentationTimeStamp(sample).seconds) }
         }
         XCTAssertEqual(reader.status, .completed)
-        XCTAssertEqual(read.count, frames.count)
+        XCTAssertEqual(read.count, frames.count, "\(String(describing: reader.error))")
         let first = try XCTUnwrap(frames.first)
-        for (movie, host) in zip(read, frames) { XCTAssertEqual(movie, host - first, accuracy: 0.005) }
+        let moved = zip(read, frames).filter { abs($0 - ($1 - first)) > 0.005 }
+        XCTAssertTrue(moved.isEmpty, "\(moved.count) pictures moved, first \(moved.first.map { "\($0) for \($1 - first)" } ?? "")")
     }
 
     /// The knocks are heard at the same place on the clock of the pictures.
@@ -111,9 +112,13 @@ final class PlayRecorderTests: XCTestCase {
         let first = try XCTUnwrap(frames.first)
         let holes = FilmSpans(frames: frames).holes.map { $0.lowerBound - first ... $0.upperBound - first }
         let hits = try await AudioTrackReader.sounds(in: VideoParts.video(1, in: folder), startTime: first, holes: holes) { _ in }.hits
+        let track = try await AVURLAsset(url: VideoParts.video(1, in: folder)).loadTracks(withMediaType: .audio).first
+        let lies = try await track?.load(.segments).map {
+            "\($0.isEmpty ? "nothing" : "sound") \($0.timeMapping.target.start.seconds)…\($0.timeMapping.target.end.seconds) from \($0.timeMapping.source.start.seconds)"
+        }
         for knock in Self.knocks {
             let nearest = hits.map { abs($0 - Self.start - knock) }.min() ?? .infinity
-            XCTAssertLessThan(nearest, 0.05, "the knock at \(knock) s moved; heard \(hits.map { $0 - Self.start })")
+            XCTAssertLessThan(nearest, 0.05, "the knock at \(knock) s moved; heard \(hits.map { $0 - Self.start }), film from \(first - Self.start), holes \(holes), track \(lies ?? [])")
         }
     }
 }
