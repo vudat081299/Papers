@@ -63,8 +63,27 @@ struct LinesStep: View {
 @MainActor
 struct WatchStep: View {
     let state: SetupState
+    let act: (CaptureAction) -> Void
 
     var body: some View {
+        if state.withoutWatch { without } else { with }
+        // With a Watch at hand it is a choice, otherwise it is how things are.
+        if state.hasWatch, state.offersNoWatch {
+            Toggle("Quay không cần Watch", isOn: Binding(get: { state.withoutWatch }, set: { act(.skipWatch($0)) }))
+                .font(.headline)
+                .tint(Palette.good)
+                .frame(minHeight: Touch.small)
+        }
+    }
+
+    @ViewBuilder private var without: some View {
+        if !state.hasWatch { WatchLineLabel(line: state.watch) }
+        Text("iPhone tìm đoạn có bóng bằng tiếng đập bóng, để bạn xem lại liền mạch.").font(.subheadline)
+        Notice(.info, text: "Không có Watch thì không có từng cú, tốc độ vung và nhịp tim.")
+        if state.leavesTrial { Notice(.warning, text: "Phiên thử cần Watch, nên buổi này không tính vào phiên thử.") }
+    }
+
+    @ViewBuilder private var with: some View {
         WatchLineLabel(line: state.watch)
         ForEach(state.watchAdvice, id: \.self) { Notice(.warning, text: $0) }
         Text("Bấm Start thì iPhone mở app trên Watch và bảo Watch ghi. Chờ viền màn hình thành xanh rồi hãy chơi.").font(.subheadline)

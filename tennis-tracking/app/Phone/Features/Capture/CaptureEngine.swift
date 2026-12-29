@@ -29,6 +29,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         case interrupted(CameraPause)
         /// Pictures arrive again after an interruption.
         case resumed
+        /// Seconds of the film kept so far, while the rests are left out. `nil`: from now on everything is kept.
+        case kept(Double?)
         /// The camera itself failed; starting it again may help.
         case cameraFailed
         /// No file can be written any more, perhaps because the disk is full.
@@ -54,12 +56,18 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private struct Run {
         var folder: URL
         /// `nil` while the camera is away and its file had to be closed.
-        var recorder: MovieRecorder?
+        var recorder: (any FilmWriter)?
+        var keeps: FilmRecord.Keeps
         /// Files whose end is missing.
         var broken: [Int] = []
         /// Frames dropped and kept in files already closed.
         var dropped = 0
         var frames = 0
+        /// Seconds kept in files already closed, and what the screen was told last.
+        var kept = 0.0
+        var keptTold = 0.0
+        /// Since when a block of a trial runs.
+        var blockStart: Double?
         var clock: ClockAnchor
     }
 
@@ -69,11 +77,12 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     /// Why the camera cannot deliver: from an interruption until the next `start()`.
     private var away: CameraPause?
     private var isInterrupted = false
-    /// Host time of the last frame written, or of the last attempt to get one.
+    /// Host time of the last frame the recorder took, or of the last attempt to get one.
     private var lastWritten = 0.0
     private let closes = DispatchGroup()
     /// No new file for this recording.
     private var hasGivenUp = false
+    private let watcher = CourtWatcher()
     private var waiting: [CheckedContinuation<Snapshot, Error>] = []
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {
@@ -156,7 +165,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                 self.run?.recorder = nil
                 self.close(recorder)
             } else {
-                do { try recorder.flushTimes() } catch { Log.fail(.writer, "save frame times", error) }
+                do { try recorder.pause() } catch { Log.fail(.writer, "save frame times", error) }
             }
         }
     }
@@ -166,7 +175,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     /// Now, on the clock of `frames.tfrm`.
     func now() -> Double { media.sync { Self.hostTime() + shift } }
 
-    /// Seconds since a frame was last written.
+    /// Seconds since the camera last delivered a frame that was taken.
     func silence() -> Double { media.sync { Self.hostTime() - lastWritten } }
 
     private func setUp(lens: CameraLens) throws -> AVCaptureDevice {
@@ -271,16 +280,18 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     /// In a folder that already holds a film, the new one gets the next free name. `clock`: the one of the session's first film;
     /// `shift`: what the host clock has missed since then.
-    func startRecording(in folder: URL, clock: ClockAnchor, shift: Double) async throws {
+    func startRecording(in folder: URL, clock: ClockAnchor, shift: Double, keeps: FilmRecord.Keeps) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             media.async {
                 self.hasGivenUp = false
                 self.shift = shift
                 self.lastWritten = Self.hostTime()
                 continuation.resume(with: Result {
-                    let recorder = try MovieRecorder(folder: folder)
-                    self.run = Run(folder: folder, recorder: recorder, clock: clock)
-                    Log.note(.writer, "part \(recorder.part) started")
+                    self.run = Run(folder: folder, keeps: keeps, clock: clock)
+                    do { try self.startPart() } catch {
+                        self.run = nil
+                        throw error
+                    }
                     self.isInterrupted = self.away != nil
                     if let away = self.away { self.onEvent(.interrupted(away)) }
                 })
@@ -309,13 +320,16 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     /// On `media`. `then` runs once the file is closed, well or not.
-    private func close(_ recorder: MovieRecorder, then: @escaping @Sendable () -> Void = {}) {
+    private func close(_ recorder: any FilmWriter, then: @escaping @Sendable () -> Void = {}) {
         closes.enter()
-        run?.dropped += recorder.dropped
-        run?.frames += recorder.frameCount
-        let part = recorder.part
+        let (part, dropped) = (recorder.part, recorder.dropped)
+        run?.dropped += dropped
         recorder.finish { error in
             self.media.async {
+                // Pictures that still waited are in the file only now.
+                self.run?.dropped += recorder.dropped - dropped
+                self.run?.frames += recorder.frameCount
+                self.run?.kept += recorder.keptSeconds ?? 0
                 if let error, error as? MovieRecorder.Failure != .noFrames { self.run?.broken.append(part) }
                 if let error { Log.fail(.writer, "close part \(part)", error) } else { Log.note(.writer, "part \(part) closed") }
                 then()
@@ -331,22 +345,54 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         run?.recorder = nil
         // A file that never took a picture means the next one will not either.
         let isFull = isDiskFull(error) || (error as? AVError)?.code == .diskFull
-        let mayGoOn = old.frameCount > 0 && !isFull
-        close(old) { if !mayGoOn { self.onEvent(.writerFailed(isFull: isFull)) } }
+        var mayGoOn = old.frameCount > 0 && !isFull
+        if !mayGoOn, !isFull, run?.keeps == .plays {
+            // Filming everything is still better than nothing.
+            keepEverything()
+            mayGoOn = true
+        }
+        let isOver = !mayGoOn
+        close(old) { if isOver { self.onEvent(.writerFailed(isFull: isFull)) } }
         if mayGoOn { openRecorder() } else { hasGivenUp = true }
     }
 
     private func openRecorder() {
-        guard let folder = run?.folder else { return }
         do {
-            let recorder = try MovieRecorder(folder: folder)
-            run?.recorder = recorder
-            Log.note(.writer, "part \(recorder.part) started")
+            try startPart()
         } catch {
             Log.fail(.writer, "start another part", error)
             // Otherwise every following frame would try again.
             hasGivenUp = true
             onEvent(.writerFailed(isFull: isDiskFull(error)))
+        }
+    }
+
+    private func startPart() throws {
+        guard let run else { return }
+        let recorder = try makeRecorder(run)
+        recorder.setBlock(since: run.blockStart)
+        self.run?.recorder = recorder
+        Log.note(.writer, "part \(recorder.part) started")
+    }
+
+    private func makeRecorder(_ run: Run) throws -> any FilmWriter {
+        if run.keeps == .plays {
+            do { return try PlayRecorder(folder: run.folder, queue: media, watcher: watcher) } catch { Log.fail(.writer, "leave out the rests", error) }
+            keepEverything()
+        }
+        return try MovieRecorder(folder: run.folder)
+    }
+
+    private func keepEverything() {
+        run?.keeps = .all
+        onEvent(.kept(nil))
+    }
+
+    /// Pictures of a trial block are kept whatever is heard. `nil`: the block is over.
+    func setBlock(since start: Double?) {
+        media.async {
+            self.run?.blockStart = start
+            self.run?.recorder?.setBlock(since: start)
         }
     }
 
@@ -401,14 +447,15 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCapture
         guard run != nil else { return }
         if run?.recorder == nil, !hasGivenUp, away == nil { openRecorder() }
         guard let recorder = run?.recorder else { return }
-        let (before, written) = (recorder.dropped, recorder.frameCount)
+        let (before, taken) = (recorder.dropped, recorder.taken)
         do {
             try recorder.append(video: sample)
         } catch {
             return replaceRecorder(after: error)
         }
         if recorder.dropped != before { reportDropped() }
-        guard recorder.frameCount > written else { return }
+        reportKept(recorder)
+        guard recorder.taken > taken else { return }
         lastWritten = Self.hostTime()
         if isInterrupted, away == nil {
             isInterrupted = false
@@ -420,6 +467,13 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCapture
         guard output === videoOutput, let recorder = run?.recorder else { return }
         recorder.countDropped()
         reportDropped()
+    }
+
+    /// Once for every second more.
+    private func reportKept(_ recorder: any FilmWriter) {
+        guard let run, let kept = recorder.keptSeconds, run.kept + kept - run.keptTold >= 1 else { return }
+        self.run?.keptTold = run.kept + kept
+        onEvent(.kept(run.kept + kept))
     }
 
     private func reportDropped() { onEvent(.dropped((run?.dropped ?? 0) + (run?.recorder?.dropped ?? 0))) }

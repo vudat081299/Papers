@@ -11,10 +11,18 @@ final class PlayTests: XCTestCase {
         // Whole numbers, so that flat tops and equal peaks happen.
         let values = t.map { _ in Double(random.next() % 9) }
         var live = LivePeaks(minHeight: 4, minSeparation: 0.8)
+        var settled: [Double] = []
         for end in t.indices {
             live.add(t: t[end], value: values[end])
             let whole = Peaks.find(t: Array(t[...end]), values: Array(values[...end]), minHeight: 4, minSeparation: 0.8)
             XCTAssertEqual(live.times, whole.map { t[$0] }, "after \(end + 1) values")
+            // Settled is what no future can change, and the highest within reach does not wait longer than its reach and a flat top.
+            XCTAssertEqual(Array(live.settled.map(\.t).prefix(settled.count)), settled)
+            settled = live.settled.map(\.t)
+            for peak in whole where t[peak] <= t[end] - 1.2 {
+                let near = t.indices.filter { $0 != peak && $0 <= end && abs(t[$0] - t[peak]) < 0.85 }
+                if near.allSatisfy({ values[$0] < values[peak] }) { XCTAssertTrue(settled.contains(t[peak])) }
+            }
         }
     }
 

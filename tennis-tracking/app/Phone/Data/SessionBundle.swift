@@ -5,9 +5,11 @@ import TennisCore
 struct SessionBundle: Sendable {
     var info: SessionInfo
     var manifest: MotionManifest?
+    var film: FilmRecord?
     var hasVideo = false
     var frames: [Double] = []
     var calibrations: [CalibrationRecord] = []
+    var plays: PlayFile?
     var sync: SyncRecord?
     var strokes: StrokeFile?
     /// Strokes found by the app plus the ones added by hand, in time order.
@@ -18,6 +20,8 @@ struct SessionBundle: Sendable {
     var blocks: [BlockRecord] = []
     var work = SessionWork()
 
+    /// Filmed without a Watch and not joined with one since: there are no strokes, and none will come.
+    var isFilmOnly: Bool { film?.withoutWatch == true && manifest == nil }
     var videoStart: Double? { frames.first }
     var hasClips: Bool { hasVideo && (sync?.status ?? .failed) != .failed }
     /// Strokes inside the film. Only these can be watched, so only these can still be given a result.
@@ -26,6 +30,8 @@ struct SessionBundle: Sendable {
         return Set(events.filter { event in event.tVideo.map { $0 >= first && $0 <= last } ?? false }.map(\.eventID))
     }
     var videoDuration: Double { (frames.last ?? 0) - (frames.first ?? 0) }
+
+    var capabilities: Capabilities { Capabilities(motion: manifest, film: film, hasVideo: hasVideo) }
 
     /// Session start on the Watch clock, the one stroke times are counted from.
     var startT: Double { manifest?.firstT ?? events.first?.tWatch ?? 0 }

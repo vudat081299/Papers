@@ -96,6 +96,37 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(state.title, "Chuẩn bị quay")
     }
 
+    func testFilmingWithoutAWatchAsksForNone() {
+        var state = SetupState(watch: WatchLine(availability: .notPaired, status: nil), hasWatch: false, withoutWatch: true, hasConsent: true)
+        XCTAssertEqual(state.title, "Sẵn sàng")
+        XCTAssertEqual(state.readiness(.watch), .info)
+        XCTAssertEqual(state.summary(.watch), "Quay không cần Watch")
+        XCTAssertFalse(state.leavesTrial)
+        state.trialID = "t"
+        XCTAssertTrue(state.leavesTrial)
+        XCTAssertTrue(SetupState(watch: WatchLine(availability: .unreachable, status: nil)).offersNoWatch)
+        XCTAssertFalse(SetupState(watch: WatchLine("Đã kết nối với Watch", .good)).offersNoWatch)
+
+        var filming = FilmingState(startedAt: now, watch: nil)
+        filming.isWatchMissing = true
+        XCTAssertEqual(filming.scene(at: now.addingTimeInterval(30)), .filming(nil, nil), "no alarm and no claps")
+        XCTAssertFalse(filming.canCallWatch)
+        filming.pause = .call
+        XCTAssertEqual(filming.scene(at: now).loud?.problems.map(\.title), ["Camera đang dừng"])
+
+        let finished = FinishedState(hasWatch: false, analysis: .queued)
+        XCTAssertEqual(finished.steps.map(\.title), ["Video", "Phân tích"])
+        XCTAssertFalse(finished.waitsForWatch)
+    }
+
+    func testTheScreenSaysHowMuchIsKept() {
+        var state = FilmingState(startedAt: now, watch: .recording)
+        XCTAssertNil(state.kept(at: now.addingTimeInterval(60)))
+        state.keptSeconds = 12 * 60
+        XCTAssertEqual(state.kept(at: now.addingTimeInterval(31 * 60)), "Giữ 12 phút trong 31 phút")
+        XCTAssertEqual(state.kept(at: now.addingTimeInterval(11 * 60)), "Giữ 11 phút trong 11 phút", "never more than was filmed")
+    }
+
     func testTheRemarkOverThePicture() {
         var state = SetupState(watch: WatchLine("Đã kết nối với Watch", .good))
         XCTAssertEqual(state.pictureNote(hasGuide: true), "Xoay máy cho vạch sân trùng khung đứt nét")

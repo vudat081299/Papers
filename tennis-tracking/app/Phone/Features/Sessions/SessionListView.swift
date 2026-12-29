@@ -10,6 +10,7 @@ struct SessionListView: View {
     @State private var model = SessionListModel()
     @State private var sheet: Sheet?
     @State private var deleting: SessionCard?
+    @State private var showsLive = false
     @State private var refreshes = 0
     @State private var request: AnalysisRequest?
 
@@ -45,6 +46,7 @@ struct SessionListView: View {
                 }
         }
         .sheet(item: $sheet, onDismiss: { Task { await refresh() } }, content: content)
+        .fullScreenCover(isPresented: $showsLive, onDismiss: { Task { await refresh() } }) { LiveView(app: app) { path = [$0] } }
         .carriesOut($request, for: model.latest) { path = [$0] }
         .task(id: Basis(sessions: app.sessions, refreshes: refreshes)) { await model.load(app) }
         .onChange(of: app.analysis.revision) { Task { await refresh() } }
@@ -60,7 +62,7 @@ struct SessionListView: View {
     @ViewBuilder private var content: some View {
         if let sessions = app.sessions {
             if sessions.isEmpty {
-                FirstDayPage(menu: menu) { navigation.film(nil) }.mainBar(filmsItself: true)
+                FirstDayPage(menu: menu, live: live) { navigation.film(nil) }.mainBar(filmsItself: true)
             } else {
                 home(sessions).mainBar()
             }
@@ -70,10 +72,15 @@ struct SessionListView: View {
     }
 
     private func home(_ sessions: [SessionCard]) -> some View {
-        HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, cloud: sessions.first.flatMap { app.cloud.mark($0.id) }, menu: menu, onOpen: { path.append($0.id) },
+        HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, cloud: sessions.first.flatMap { app.cloud.mark($0.id) }, menu: menu, live: live, onOpen: { path.append($0.id) },
                  onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record)
             .refreshable { await refresh() }
             .asksToDelete($deleting) { card in Task { await app.delete(card.id) } }
+    }
+
+    private var live: LiveDoor? {
+        guard LiveRehearsal.isOn || LiveDoor.leads(to: app.link.availability) else { return nil }
+        return LiveDoor(isRecording: app.link.recordingID != nil) { showsLive = true }
     }
 
     private var menu: HomeMenu {

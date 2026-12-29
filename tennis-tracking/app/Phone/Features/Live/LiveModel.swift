@@ -1,0 +1,329 @@
+import Foundation
+import Observation
+import TennisCore
+
+/// The live screen: joins what the Watch records or has it start, turns packets into strokes, and waits for the files after Stop.
+@MainActor
+@Observable
+final class LiveModel {
+    private enum Step: Equatable { case ready(String?), opening, playing, stopping, over }
+
+    private var step = Step.ready(nil)
+    private(set) var feed = LiveFeed()
+    private(set) var playhead = LivePlayhead()
+    /// In time order.
+    private(set) var hits: [LiveHit] = []
+    /// The highest speed so far, for the scale of the curve.
+    private(set) var top = 0.0
+    /// `nil` while nothing is watched.
+    private(set) var session: SessionInfo?
+    private var joinedLate = false
+    private var recordsSince: Date?
+    private var heardAt: Double?
+    private var hole: (seconds: Double, at: Double)?
+    private var openedAt = 0.0
+
+    @ObservationIgnored private let app: AppModel
+    @ObservationIgnored private let source: any LiveSource
+    @ObservationIgnored private let namer: any LiveNaming
+    @ObservationIgnored private let publisher: LivePublisher
+    @ObservationIgnored private let clock: @MainActor () -> Double
+    @ObservationIgnored private var loop: Task<Void, Never>?
+    @ObservationIgnored private(set) var isNaming = false
+    /// By id of the swing.
+    @ObservationIgnored private var names: [Double: LiveName] = [:]
+    /// Session time of the newest sample when names were last looked for.
+    @ObservationIgnored private var lookedAt = -Double.infinity
+    @ObservationIgnored private var askedAt = Date.distantPast
+    /// The Watch has said that it records this session, so any other word of it means the end.
+    @ObservationIgnored private var isConfirmed = false
+
+    static let hold = "live"
+    /// A Watch that has to open its app first needs a few seconds.
+    private static let openSeconds = 25.0
+
+    init(app: AppModel, source: (any LiveSource)? = nil, namer: any LiveNaming = LiveNamer(), publisher: LivePublisher? = nil,
+         clock: @escaping @MainActor () -> Double = { ProcessInfo.processInfo.systemUptime }) {
+        self.app = app
+        self.source = source ?? app.link
+        self.namer = namer
+        self.publisher = publisher ?? LivePublisher(cloud: app.cloud)
+        self.clock = clock
+    }
+
+    func now() -> Double { clock() }
+
+    // MARK: The screen opens and closes
+
+    func open() async {
+        guard loop == nil else { return }
+        app.analysis.hold(Self.hold)
+        ScreenAwake.set(Self.hold, true)
+        source.onLive = { [weak self] in self?.receive($0) }
+        loop = Task { [weak self] in
+            var round = 0
+            while !Task.isCancelled {
+                await self?.follow()
+                if round % Int(TennisConfig.statusIntervalSeconds) == 0 { self?.push(stored: false) }
+                round += 1
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    /// The Watch goes on recording what it records; only an answer that is still awaited is no longer wanted.
+    func close() {
+        guard loop != nil else { return }
+        loop?.cancel()
+        loop = nil
+        source.onLive = nil
+        switch step {
+        case .playing:
+            push(live: false, stored: true)
+            publisher.close()
+        case .opening: push(wantsRecording: false, live: false, stored: true)
+        case .stopping: publishEnd()
+        case .ready, .over: break
+        }
+        rest()
+    }
+
+    private func rest() {
+        app.analysis.unhold(Self.hold)
+        ScreenAwake.set(Self.hold, false)
+        // What had to wait for this screen goes to the web now.
+        publisher.cloud.wake()
+    }
+
+    // MARK: Start and Stop
+
+    /// A session of the Watch alone, asked for from here.
+    func start() async {
+        guard case .ready = step else { return }
+        step = .opening
+        var info = app.settings.newSession(phoneModel: nil)
+        if let wrist = source.status?.wrist { info.watchWrist = wrist }
+        watch(info, joinedLate: false)
+        askedAt = Date()
+        push(stored: true)
+        var problem = await source.openWatchApp()
+        var repeats = 0
+        while isOpening(info.sessionID), Date().timeIntervalSince(askedAt) < Self.openSeconds {
+            if source.availability == .reachable {
+                // First what this session is, so that nobody is asked to clap for a camera.
+                push(stored: false)
+                let reply = await source.start(info, byPlayer: true)
+                guard isOpening(info.sessionID) else { return }
+                if reply.ok { return began(at: Date()) }
+                // While it starts, the Watch refuses for a moment. The same words again and again are a real reason.
+                repeats = reply.reason == problem ? repeats + 1 : 0
+                problem = reply.reason
+                if repeats >= 4 || reply.reason == freshStatus?.problem { break }
+            }
+            try? await Task.sleep(for: .seconds(1.5))
+        }
+        guard isOpening(info.sessionID) else { return }
+        // A Watch that wakes up later must not record for nobody.
+        push(wantsRecording: false, live: false, stored: true)
+        step = .ready(problem ?? Self.unreachable(source.availability))
+        session = nil
+    }
+
+    private func isOpening(_ id: String) -> Bool { step == .opening && session?.sessionID == id }
+
+    func stop() async {
+        guard step == .playing, let id = session?.sessionID else { return }
+        step = .stopping
+        // From now on every word but "recording" means that it has stopped.
+        (askedAt, isConfirmed) = (Date(), true)
+        push(wantsRecording: false, live: false, stored: true)
+        let reply = await source.stop(id)
+        if !reply.ok { Log.note(.watch, "did not stop: \(reply.reason)") }
+    }
+
+    private static func unreachable(_ availability: WatchLink.Availability) -> String {
+        if case .notRecording(let text) = WatchVerdict.judge(status: nil, isFresh: false, availability: availability, sessionID: "", problem: nil) { return text }
+        return ""
+    }
+
+    // MARK: What the Watch says
+
+    /// Only a word that came after the last change here counts.
+    private var freshStatus: WatchStatus? {
+        guard let date = source.statusDate, date > askedAt, Date().timeIntervalSince(date) < TennisConfig.statusIntervalSeconds * 3 + 1 else { return nil }
+        return source.status
+    }
+
+    func follow() async {
+        guard let status = freshStatus else { return }
+        let recorded = status.state == .recording && !status.sessionID.isEmpty ? status.sessionID : nil
+        switch step {
+        case .ready:
+            if let recorded { await join(recorded) }
+        case .opening:
+            // It was started on the wrist at the same time and has its own id, or it answered through its status first.
+            if let recorded { recorded == session?.sessionID ? began(at: Date()) : await join(recorded) }
+        case .playing, .stopping:
+            if recorded == session?.sessionID, recorded != nil {
+                isConfirmed = true
+            } else if let recorded {
+                await join(recorded)
+            } else if isConfirmed {
+                await end()
+            }
+        case .over: break
+        }
+    }
+
+    private func join(_ id: String) async {
+        var info = app.settings.newSession(id: id, phoneModel: nil)
+        if let wrist = source.status?.wrist { info.watchWrist = wrist }
+        // Once the first file is here, the Watch itself has said whose hands these are.
+        if let known = (try? await app.repository.info(id)) ?? nil { info = known }
+        guard step != .over, session?.sessionID != id else { return }
+        watch(info, joinedLate: true)
+        // The status counts samples from the beginning.
+        let recorded = Double(source.status?.sampleCount ?? 0) / TennisConfig.sampleRate
+        isConfirmed = true
+        began(at: Date().addingTimeInterval(-recorded))
+        push(stored: false)
+    }
+
+    private func watch(_ info: SessionInfo, joinedLate: Bool) {
+        session = info
+        self.joinedLate = joinedLate
+        feed = LiveFeed()
+        playhead = LivePlayhead()
+        (hits, names, top, hole, heardAt, lookedAt) = ([], [:], 0, nil, nil, -.infinity)
+        let namer = namer
+        Task { await namer.warmUp(info) }
+        (recordsSince, isConfirmed) = (nil, false)
+        openedAt = clock()
+    }
+
+    private func began(at date: Date) {
+        askedAt = Date()
+        recordsSince = date
+        openedAt = clock()
+        step = .playing
+        // Its folder comes with the first file.
+        if let session { Log.file.follow(app.repository.folder(session.sessionID)) }
+    }
+
+    private func end() async {
+        guard let id = session?.sessionID else { return }
+        step = .over
+        // For a Stop on the wrist, too: a Start there later is a new session.
+        push(wantsRecording: false, live: false, stored: true)
+        publishEnd()
+        rest()
+        await app.analysis.refresh(id)
+    }
+
+    // MARK: The web page
+
+    private func publish(isOver: Bool = false) {
+        guard let session, publisher.isOn, feed.firstT != nil || isOver else { return }
+        publisher.offer(WebLive(info: session, isOver: isOver, feed: feed, hits: hits))
+    }
+
+    private func publishEnd() {
+        guard let session else { return }
+        publish(isOver: true)
+        publisher.cloud.expect(session.sessionID)
+    }
+
+    private func push(wantsRecording: Bool = true, live: Bool = true, stored: Bool) {
+        guard let session, stored || step == .playing || step == .opening else { return }
+        source.push(PhoneState(session: session, wantsRecording: wantsRecording, camera: .off, live: live), stored: stored)
+    }
+
+    // MARK: The wrist
+
+    func receive(_ packet: LivePacket) {
+        guard step == .playing, packet.sessionID == session?.sessionID else { return }
+        let now = clock()
+        let missed = feed.missed
+        feed.receive(packet)
+        if feed.missed > missed { hole = (Double(feed.missed - missed) / TennisConfig.sampleRate, now) }
+        heardAt = now
+        guard let newest = feed.samples.last else { return }
+        playhead.note(newest: newest.t, at: now)
+        top = max(top, packet.samples.lazy.map(\.gyroDPS).max() ?? 0)
+        if session?.measuresSwing == true { showSwings() }
+        publish()
+        Task { await nameNew() }
+    }
+
+    /// The speed is on the screen from the first peak on, whether or not a name follows.
+    private func showSwings() {
+        hits = feed.strokes.map { stroke in
+            let name = names[stroke.id]
+            return LiveHit(id: stroke.id, t: stroke.t, kind: name?.kind, confidence: name?.confidence, peakDPS: stroke.peakDPS, isSettled: stroke.isSettled && name != nil)
+        }
+    }
+
+    /// One round at a time.
+    func nameNew() async {
+        guard !isNaming, let session else { return }
+        isNaming = true
+        defer { isNaming = false }
+        if session.measuresSwing { await nameSwings(session) } else { await scan(session) }
+    }
+
+    /// Goes on while there are swings without a name: the last packet may have come during the round before.
+    private func nameSwings(_ session: SessionInfo) async {
+        while true {
+            let new = feed.strokes.filter { $0.isSettled && names[$0.id] == nil }
+            guard !new.isEmpty else { return }
+            let found = await namer.names(of: new, in: feed, info: session)
+            guard isWatching(session) else { return }
+            // Whatever has no answer is not asked about again.
+            for stroke in new { names[stroke.id] = found[stroke.id] ?? LiveName() }
+            showSwings()
+            publish()
+        }
+    }
+
+    private func scan(_ session: SessionInfo) async {
+        guard let newest = feed.samples.last?.t, newest - lookedAt >= 0.5 else { return }
+        lookedAt = newest
+        let settled = hits.filter(\.isSettled)
+        var found = await namer.scan(feed.samples, after: settled.last?.t ?? -.infinity, info: session)
+        guard isWatching(session) else { return }
+        let ids = LiveStroke.ids(for: found.map(\.t), from: hits.filter { !$0.isSettled }.map { ($0.id, $0.t) })
+        for index in found.indices { found[index].id = ids[index] }
+        hits = settled + found
+        publish()
+    }
+
+    /// The names came for a session that is still on the screen.
+    private func isWatching(_ session: SessionInfo) -> Bool { session.sessionID == self.session?.sessionID && step != .over }
+
+    // MARK: The screen
+
+    func state() -> LiveState {
+        let now = clock()
+        return LiveState(stage: stage, signal: LiveSignal(heardAt: heardAt, openedAt: openedAt, hole: hole, now: now), isReachable: source.availability == .reachable,
+                         latest: hits.last, strokes: hits.strokeCount,
+                         joinedLate: joinedLate, bpm: feed.bpm, seconds: recordsSince.map { Date().timeIntervalSince($0) },
+                         measuresSwing: session?.measuresSwing ?? true, web: web)
+    }
+
+    private var web: LiveWeb? { LiveWeb(publisher.cloud, hasArrived: publisher.hasArrived) }
+
+    private var stage: LiveState.Stage {
+        switch step {
+        case .ready(let problem): return .ready(problem: problem)
+        case .opening: return .opening
+        case .playing: return .playing
+        case .stopping: return .stopping
+        case .over:
+            switch session.flatMap({ app.analysis.states[$0.sessionID] }) {
+            case .waitingForWatch(let received, let total): return .receiving(received: received, total: total)
+            case nil: return .receiving(received: 0, total: nil)
+            default: return .finished
+            }
+        }
+    }
+}

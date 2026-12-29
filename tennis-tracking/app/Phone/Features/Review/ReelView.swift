@@ -16,7 +16,7 @@ struct ReelView: View {
     }
 
     var body: some View {
-        ClipScreen(clip, frame: model.frameSeconds, framing: $framing) {
+        ClipScreen(clip, frame: model.frameSeconds, moment: model.moment(on: clip, curve: curve), framing: $framing) {
             SpeedCurve(curve: curve, clip: clip)
         } side: {
             EmptyView()

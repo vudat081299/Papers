@@ -49,6 +49,7 @@ final class AppModel {
         guard recovery == nil else { return }
         // Files on their way to a session folder; the Watch keeps its own copy until they have arrived.
         SessionRepository.excludeFromBackup(inbox.folder)
+        link.onRecordingChange = { [weak self] ended in Task { await self?.watchRecordingChanged(ended) } }
         link.activate(inbox: inbox)
         let recovery = Task { await closeInterruptedRecordings() }
         self.recovery = recovery
@@ -84,13 +85,22 @@ final class AppModel {
 
     func reload() async {
         do {
-            sessions = try await SessionCard.all(in: repository)
+            sessions = try await SessionCard.all(in: repository).filter { !isOnlyBeingRecorded($0) }
         } catch {
             Log.fail(.data, "read the list of sessions", error)
             sessions = sessions ?? []
             self.error = "Không đọc được danh sách buổi chơi."
         }
         cloud.changed()
+    }
+
+    /// The first files arrive while the Watch still records. Until it stops there is nothing to open and nothing to wait for.
+    private func isOnlyBeingRecorded(_ card: SessionCard) -> Bool { card.id == link.recordingID && !card.hasVideo && !card.hasMotion }
+
+    /// `ended`: the session the Watch no longer records, as far as anyone knows.
+    private func watchRecordingChanged(_ ended: String?) async {
+        await reload()
+        if let ended, sessions?.contains(where: { $0.id == ended }) == true { await analysis.refresh(ended) }
     }
 
     /// Rows of every session, oldest first, for answers that need more than one.
@@ -127,6 +137,24 @@ final class AppModel {
             self.error = "Chưa xoá được video. Số liệu vẫn còn nguyên."
         }
         await reload()
+    }
+
+    /// The Watch has nothing for this session, so the film goes on alone.
+    func doWithoutWatch(_ id: String) async {
+        do {
+            try await analysis.whilePaused(id) { try await repository.doWithoutWatch(id) }
+        } catch {
+            Log.fail(.data, "go on without the Watch", error)
+            self.error = "Chưa đổi được buổi này. Hãy thử lại."
+        }
+        await reload()
+    }
+
+    /// The film without its rests is ready beside the old one and takes its place. Returns the bytes the session has now.
+    func useShortFilm(_ id: String) async throws -> Int64 {
+        try await analysis.whilePaused(id) { try await repository.useShortFilm(id) }
+        await reload()
+        return await repository.size(id)
     }
 
     /// Watch-only sessions that could belong to a video-only one: started within three hours of it.
@@ -192,7 +220,9 @@ final class AppModel {
     private func handle(_ event: TransferEvent) async {
         switch event {
         case .progress(let id, let received, let total):
-            analysis.progress(received: received, total: total, for: id)
+            guard id != link.recordingID else { return }
+            // More files than its list names: the Watch went on with the session, and the new list comes last.
+            analysis.progress(received: received, total: total.flatMap { received <= $0 ? $0 : nil }, for: id)
             if sessions?.contains(where: { $0.id == id }) != true { await reload() }
         case .complete(let ack):
             await reload()
@@ -213,7 +243,11 @@ final class AppModel {
     }
 
     private func closeInterruptedRecordings() async {
-        for info in (try? await repository.sessions()) ?? [] where (try? await repository.work(info.sessionID))?.recordingOpen == true {
+        let known = (try? await repository.sessions()) ?? []
+        for info in known {
+            do { try await repository.useShortFilm(info.sessionID) } catch { Log.fail(.session, "put the short film in place", error) }
+        }
+        for info in known where (try? await repository.work(info.sessionID))?.recordingOpen == true {
             do {
                 try await repository.closeInterrupted(info.sessionID, seconds: MovieRecorder.playableSeconds)
             } catch {

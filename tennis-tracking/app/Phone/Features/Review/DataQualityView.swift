@@ -18,11 +18,21 @@ struct DataQualityView: View {
                         ValueRow(line.title, line.value).font(.subheadline)
                     }
                 }
+                if !quality.devices.lines.isEmpty { devices }
             }
             .padding(Space.l)
         }
         .screenBackground()
         .bandNavigation("Dữ liệu của buổi")
+    }
+
+    private var devices: some View {
+        Card("Thiết bị") {
+            ForEach(quality.devices.lines) { line in
+                ValueRow(line.title, line.value).font(.subheadline)
+            }
+            if let text = quality.devices.notMeasured { Text(text).font(.footnote).foregroundStyle(Palette.faint) }
+        }
     }
 
     private var clocks: some View {

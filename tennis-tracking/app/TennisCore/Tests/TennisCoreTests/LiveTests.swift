@@ -41,14 +41,24 @@ final class LiveTests: XCTestCase {
     func testTheOutletDropsTheOldestWhenThePhoneIsSlow() {
         var outlet = LiveOutlet()
         XCTAssertNil(outlet.next())
-        outlet.add(still(1.5, from: 0))
-        XCTAssertEqual(outlet.next()?.map(\.seq), Array(0..<100))
-        XCTAssertEqual(outlet.next()?.count, 50)
+        outlet.add(still(0.6, from: 0))
+        XCTAssertEqual(outlet.next()?.map(\.seq), Array(0..<60))
         XCTAssertNil(outlet.next())
         outlet.add(still(5, from: 10, seq: 1000))
-        let packets = (0..<4).compactMap { _ in outlet.next() }
-        XCTAssertEqual(packets.map(\.count), [100, 100, 1])
+        let packets = (0..<3).compactMap { _ in outlet.next() }
+        XCTAssertEqual(packets.map(\.count), [100, 1])
         XCTAssertEqual(packets.last?.last?.seq, 1499)
+    }
+
+    func testOnlyAFewPacketsAreOnTheirWayAtOnce() throws {
+        var window = LiveWindow()
+        let tickets = (0..<3).map { _ in window.open(now: 10) }
+        XCTAssertEqual(tickets, [1, 2, 3])
+        XCTAssertNil(window.open(now: 14.9))
+        window.close(2)
+        XCTAssertEqual(window.open(now: 14.9), 4)
+        XCTAssertNil(window.open(now: 14.9))
+        XCTAssertEqual(window.open(now: 15), 5, "packets nobody answered count as lost")
     }
 
     func testTheFeedCountsWhatIsMissingAndIgnoresWhatIsThere() {
@@ -95,6 +105,72 @@ final class LiveTests: XCTestCase {
         XCTAssertGreaterThan(whole.count, 15)
         XCTAssertEqual(feed.strokes.map(\.t), whole)
         XCTAssertTrue(feed.strokes.allSatisfy(\.isSettled))
+    }
+
+    /// Somebody who shows the app swings again and again without a pause.
+    func testSwingsWithoutAPauseAreSettledAsTheyCome() throws {
+        for (seed, step) in [(1, 0.5), (2, 0.6), (3, 0.7), (4, 0.79)] as [(UInt64, Double)] {
+            var random = SplitMix64(seed: seed)
+            let swings = (0..<80).map { (t: 2 + Double($0) * step, height: 12 + Double(random.next() % 1000) / 60) }
+            var all = still(swings.last!.t + 3, from: 0)
+            for index in all.indices {
+                for swing in swings where abs(swing.t - all[index].t) < 0.4 { all[index].gyro.x += Float(exp(-pow((all[index].t - swing.t) / 0.05, 2)) * swing.height) }
+            }
+            let speed = all.map(\.gyroDPS)
+            var feed = LiveFeed()
+            var known: [LiveStroke] = []
+            for start in stride(from: 0, to: all.count, by: 20) {
+                feed.receive(packet(Array(all[start..<min(start + 20, all.count)])))
+                let settled = feed.strokes.filter(\.isSettled)
+                XCTAssertEqual(Array(settled.prefix(known.count)), known, "a settled stroke neither goes nor changes")
+                XCTAssertEqual(Set(feed.strokes.map(\.id)).count, feed.strokes.count)
+                known = settled
+                // The fastest peak within reach is certain at once.
+                let last = feed.samples.last!.t
+                for swing in swings where swing.t < last - 0.83 {
+                    let near = swings.filter { abs($0.t - swing.t) < 0.85 }
+                    guard near.allSatisfy({ $0.height <= swing.height }) else { continue }
+                    XCTAssertTrue(settled.contains { abs($0.t - swing.t) < 0.015 }, "swing at \(swing.t), now \(last)")
+                }
+            }
+            XCTAssertEqual(feed.strokes.map(\.t), StrokeDetector.peaks(t: all.map(\.t), dps: speed).map { all[$0].t })
+            XCTAssertGreaterThan(known.count, 20)
+        }
+    }
+
+    func testAFasterPeakOfTheSameSwingKeepsTheID() {
+        XCTAssertEqual(LiveStroke.ids(for: [5, 6], from: [(4.6, 4.7)]), [4.6, 6])
+        XCTAssertEqual(LiveStroke.ids(for: [4.7, 5.6], from: [(4.6, 5.6)]), [4.7, 4.6], "the same peak first")
+        XCTAssertEqual(LiveStroke.ids(for: [9], from: [(4.6, 4.7)]), [9])
+    }
+
+    // MARK: On to the web
+
+    func testTheRowForTheWeb() throws {
+        var feed = LiveFeed()
+        let info = SessionInfo(sessionID: id, playerID: "secret", racketHand: .right, watchWrist: .right)
+        let all = still(6, from: 50, swings: [54])
+        for start in stride(from: 0, to: 600, by: 100) where start != 400 { feed.receive(packet(Array(all[start..<(start + 100)]))) }
+        let strokes = (0..<20).map { WebLive.Stroke(id: 50 + Double($0), t: 50.5 + Double($0), firstT: 50, clockOffset: 5, kind: $0 == 19 ? nil : .forehand, confidence: nil, dps: 900.4, settled: true) }
+        let row = WebLive(info: info, state: .playing, feed: feed, count: 20, strokes: strokes)
+        XCTAssertEqual(row.strokes.map(\.tS), (8..<20).map { Double($0) + 0.5 })
+        XCTAssertEqual(row.strokes.last?.at, 74.5)
+        XCTAssertEqual(row.curve.toS, 5.96)
+        XCTAssertEqual(row.curve.dps.count, 75)
+        // From 3.99 to 5 s nothing came.
+        let gone = row.curve.dps.indices.filter { row.curve.dps[$0] == nil }.map { 5.96 - Double(74 - $0) * 0.04 }
+        XCTAssertEqual(gone.first ?? 0, 4, accuracy: 0.001)
+        XCTAssertEqual(gone.last ?? 0, 4.96, accuracy: 0.001)
+        let json = String(decoding: try JSONEncoder().encode(row), as: UTF8.self)
+        XCTAssertFalse(json.contains("secret"))
+        let made = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        XCTAssertEqual(Set(made.keys), ["v", "session_id", "started_at", "state", "measures_swing", "bpm", "count", "curve", "strokes"])
+        XCTAssertTrue(made["bpm"] is NSNull)
+        let last = try XCTUnwrap((made["strokes"] as? [[String: Any]])?.last)
+        XCTAssertEqual(Set(last.keys), ["id", "t_s", "at", "kind", "confidence", "swing_dps", "settled"])
+        XCTAssertTrue(last["kind"] is NSNull)
+        XCTAssertEqual(last["swing_dps"] as? Int, 900)
+        XCTAssertEqual(WebLive(info: info, state: .over, feed: LiveFeed(), count: 0, strokes: []).curve.dps, [])
     }
 
     func testAStrokeIsShownAtOnceAndAskedAboutOnlyWhenItIsComplete() throws {

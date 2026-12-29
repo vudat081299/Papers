@@ -1,12 +1,13 @@
 import Foundation
 
 enum AnalysisStep: Int, CaseIterable, Sendable {
-    case sync, detect, locate
+    case sync, detect, plays, locate
 
     var title: String {
         switch self {
         case .sync: return "Khớp giờ Watch và video"
         case .detect: return "Tìm cú và đoán loại"
+        case .plays: return "Tìm đoạn có bóng"
         case .locate: return "Tìm vị trí trên sân"
         }
     }

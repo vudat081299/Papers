@@ -1,6 +1,15 @@
 # Tennis Tracking
 
 Apple Watch ghi cổ tay, iPhone quay video; sau buổi tập iPhone khớp giờ hai bên, tìm từng cú, và trả lời câu hỏi như “tôi hỏng thuận tay khi nào?”.
+Mỗi máy dùng riêng cũng được:
+
+| Có gì | Được gì |
+|---|---|
+| chỉ iPhone | tìm các đoạn có bóng bằng tiếng, xem liền mạch; chưa có từng cú |
+| chỉ Watch, và iPhone để xem | từng cú, tốc độ vung, nhịp tim; xem trực tiếp trên iPhone lúc đang đánh |
+| cả hai | thêm video của từng cú, chỗ đứng, tốc độ chạy, và câu “hỏng khi nào” |
+| cảm biến khác | nhập bản ghi bằng `import-recording`, xem `analysis/README.md`; chưa nối thẳng vào app |
+
 Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Papers/pages/tennis-tracking.html). Thư mục này là code.
 
 | Thư mục | Là gì |
@@ -56,14 +65,23 @@ App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích đư
 2. Đặt iPhone cao, sau góc sân bên thuận tay; app chỉ chỗ đặt. Chạm các giao điểm vạch sân.
 3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “Watch chưa ghi” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa; Watch sáng một chấm cho mỗi cái nó cảm thấy.
 4. Chơi. Cú nào muốn xem lại thì bấm Mark, hoặc chạm đâu cũng được trên mặt Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối, rồi vuốt ngang trên Watch để thấy Stop.
-5. Mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
+5. Watch gửi từng phút ngay trong lúc chơi. Sau Stop, mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
 6. Trên iPhone: chỉ ra mình trong hình, rồi chấm từng cú thuận tay, mỗi cú một chạm. “Vào” là bóng nảy trong sân đơn, chạm vạch cũng tính.
 
 App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú và từ bốn buổi trở lên, để không kết luận sai do xem lại nhiều lần hay do một hôm khác thường.
 
 Máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay cầm vợt của một buổi, bấm “Đây không phải tôi” khi app bám nhầm người, sửa loại cú, thêm hoặc bỏ cú. Cú model không chắc được ghi “chưa rõ loại” để bạn tự gán; nhãn ấy dùng để dạy thêm được.
 
-Mọi việc chạy trên máy của bạn, không cần mạng, không gửi video đi đâu.
+Tính năng khác:
+
+- **Không có Watch**: ở màn chuẩn bị quay, chọn quay không cần Watch.
+- **Chỉ giữ đoạn có bóng**: tắt sẵn. Bật thì máy vẫn quay liên tục nhưng không lưu lúc nghỉ; đoạn đã bỏ không lấy lại được.
+- **Xem trực tiếp**: ở trang Buổi chơi. Watch ghi, cú vừa đánh hiện trên iPhone. Mất sóng thì phần thiếu tới bằng file.
+- **Nhịp tim**: hiện cạnh video và từng cú, khi bạn cho Watch đọc.
+- **Xem lại một cú**: đường cổ tay của cú đứng trên đường mờ của các cú cùng loại trước đó.
+- **Tài khoản**: không bắt buộc. Đăng nhập trên iPhone và đồng ý thì số liệu tự lên web. Watch không cần đăng nhập.
+
+Mọi phép tính chạy trên máy của bạn, không cần mạng. Video, tiếng và mẫu cảm biến gốc không bao giờ được app gửi đi; số liệu chỉ lên máy chủ khi bạn đăng nhập và đồng ý.
 
 ## Xem trên máy tính
 

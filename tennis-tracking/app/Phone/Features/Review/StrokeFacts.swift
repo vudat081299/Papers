@@ -21,7 +21,7 @@ struct StrokeFacts: Equatable, Sendable {
     init(_ item: StrokeItem, among items: [StrokeItem]) {
         let isNamed = item.kind != .none && item.kind != .unknown
         let alike = isNamed ? items.filter { $0.kind == item.kind } : []
-        facts = [Self.run(item, alike), Self.place(item, alike), Self.swing(item, alike)].compactMap { $0 }
+        facts = [Self.run(item, alike), Self.place(item, alike), Self.swing(item, alike), Self.heart(item, alike, isMeasured: items.contains { $0.bpm != nil })].compactMap { $0 }
         legend = Self.legend(item.kind, hasBand: facts.contains { $0.usual != nil }, count: alike.count)
     }
 
@@ -46,6 +46,14 @@ struct StrokeFacts: Equatable, Sendable {
         guard item.kind != .none, let speed = item.peakDPS else { return nil }
         return compared("Tốc độ vung", speed, Format.number(speed), "°/s", with: alike.compactMap(\.peakDPS),
                         below: "chậm hơn hay gặp", above: "nhanh hơn hay gặp")
+    }
+
+    /// `nil` when the session has no heart rate at all.
+    private static func heart(_ item: StrokeItem, _ alike: [StrokeItem], isMeasured: Bool) -> StrokeFact? {
+        guard isMeasured, item.kind != .none else { return nil }
+        guard let bpm = item.bpm else { return StrokeFact(name: "Nhịp tim", value: "–", remark: "không có số đo lúc này") }
+        return compared("Nhịp tim", Double(bpm), "\(bpm)", "/phút", with: alike.compactMap { $0.bpm.map(Double.init) },
+                        below: "thấp hơn hay gặp", above: "cao hơn hay gặp")
     }
 
     private static func compared(_ name: String, _ value: Double, _ text: String, _ unit: String, with others: [Double],

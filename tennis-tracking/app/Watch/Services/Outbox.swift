@@ -20,6 +20,12 @@ final class Outbox {
     /// The session being recorded now is left alone.
     func setRecording(_ id: String?) async { await queue.setRecording(id) }
 
+    /// A chunk of the session being recorded travels as soon as it is closed.
+    func send(_ chunk: MotionChunkInfo, of session: SessionInfo) async {
+        await queue.add(chunk, of: session)
+        await queue.pump()
+    }
+
     /// Looks at the disk again. Returns the sessions a crash had left open.
     @discardableResult
     func refresh() async -> [String] {

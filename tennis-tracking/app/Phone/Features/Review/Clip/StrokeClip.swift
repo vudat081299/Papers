@@ -24,7 +24,11 @@ private struct StrokeClip: ViewModifier {
             .task(id: item.map { [$0.id, $0.kind.rawValue] }) {
                 guard let item else { return }
                 let loaded = await model.curve(of: item)
-                if !Task.isCancelled { curve = loaded }
+                guard !Task.isCancelled else { return }
+                curve = loaded
+                // May have to look through earlier sessions, so the stroke itself does not wait for it.
+                let company = await model.company(of: item)
+                if !Task.isCancelled { curve?.company = company }
             }
     }
 }

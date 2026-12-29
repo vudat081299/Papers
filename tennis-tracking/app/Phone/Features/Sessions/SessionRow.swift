@@ -49,6 +49,10 @@ struct SessionRow: View {
     private func numbers(_ alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 2) {
             if let count = card.strokeCount { Text("\(count) cú").font(.headline.monospacedDigit()) }
+            if card.isFilmOnly, let seconds = card.playSeconds {
+                Text(Format.spokenDuration(seconds)).font(.headline.monospacedDigit())
+                Text("có bóng").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            }
             if let text = digest?.text {
                 Text(text).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint).accessibilityLabel(digest?.spoken ?? text)
             }

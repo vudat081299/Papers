@@ -34,6 +34,11 @@ extension Gallery {
         GalleryPage("stroke-recorded", seconds: 3) { data in detail(await data.review(data.filmed)) { $0.outcome != nil } },
         GalleryPage("stroke-wide", isWide: true, seconds: 3) { data in detail(await data.review(data.filmed)) { _ in true } },
         GalleryPage("stroke-watch-only", seconds: 3) { data in detail(await data.review(data.long)) { _ in true } },
+        GalleryPage("stroke-among-earlier", seconds: 3) { data in
+            let model = await data.review(data.long)
+            detail(model) { $0.id == model.items.last { $0.kind == .forehand }?.id }
+        },
+        GalleryPage("stroke-curves") { _ in CurveSheet() },
         GalleryPage("stroke-parts") { _ in PartsSheet() },
         GalleryPage("stroke-editor") { data in
             let item = await data.review(data.filmed).items.first { $0.outcome != nil }!
@@ -127,6 +132,24 @@ private struct RowSheet: View {
             if index == 4 { item.kind = .unknown }
             return item
         }
+    }
+}
+
+/// A swing alone, after two others, and among enough of them to know what is usual; on both grounds.
+private struct CurveSheet: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.l) {
+                ForEach([0, 2, 40], id: \.self) { count in
+                    let curve = SessionSamples.swing(among: count)
+                    SpeedCurve(curve: curve).frame(height: 96)
+                    if let company = curve.company { SwingCompanyLegend(company: company) }
+                }
+                SpeedCurve(curve: SessionSamples.swing(among: 40)).frame(height: 120).padding(Space.m).background { NightGround() }.environment(\.colorScheme, .dark)
+            }
+            .padding(Space.page)
+        }
+        .screenBackground()
     }
 }
 

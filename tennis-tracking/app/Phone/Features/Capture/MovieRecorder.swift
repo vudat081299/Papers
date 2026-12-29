@@ -13,7 +13,7 @@ struct RecordingResult: Sendable {
 
 /// Writes one video file and the time of every frame. Lives on the capture queue only.
 /// A break in the frames, such as a phone call, stays a break in the movie's time line.
-final class MovieRecorder {
+final class MovieRecorder: FilmWriter, @unchecked Sendable {
     enum Failure: Error { case cannotStart, noFrames, tooManyParts }
 
     let part: Int
@@ -21,11 +21,9 @@ final class MovieRecorder {
     private let writer: AVAssetWriter
     private let video: AVAssetWriterInput
     private let audio: AVAssetWriterInput
-    private let framesFile: FileHandle
-    private var times: [Double] = []
+    private let frames: FrameLog
     private(set) var dropped = 0
     private var started = false
-    private var unsaved = Data()
 
     init(folder: URL) throws {
         guard let part = VideoParts.next(in: folder) else { throw Failure.tooManyParts }
@@ -34,37 +32,17 @@ final class MovieRecorder {
         writer = try AVAssetWriter(outputURL: VideoParts.video(part, in: folder), fileType: .mov)
         // Fragments keep the file readable if the app is killed before it is closed.
         writer.movieFragmentInterval = CMTime(seconds: 10, preferredTimescale: 600)
-        video = AVAssetWriterInput(mediaType: .video, outputSettings: [
-            AVVideoCodecKey: AVVideoCodecType.hevc,
-            AVVideoWidthKey: 1920,
-            AVVideoHeightKey: 1080,
-            AVVideoCompressionPropertiesKey: [
-                AVVideoAverageBitRateKey: Int(CaptureSafety.videoBitsPerSecond),
-                AVVideoExpectedSourceFrameRateKey: 60,
-                // The analysis reads key frames alone when it only needs the player's place.
-                AVVideoMaxKeyFrameIntervalDurationKey: 0.5,
-                AVVideoAllowFrameReorderingKey: false,
-            ] as [String: Any],
-        ])
-        audio = AVAssetWriterInput(mediaType: .audio, outputSettings: [
-            AVFormatIDKey: kAudioFormatMPEG4AAC,
-            AVSampleRateKey: 48_000,
-            AVNumberOfChannelsKey: 1,
-            AVEncoderBitRateKey: Int(CaptureSafety.audioBitsPerSecond),
-        ])
+        video = AVAssetWriterInput(mediaType: .video, outputSettings: FilmSettings.video)
+        audio = AVAssetWriterInput(mediaType: .audio, outputSettings: FilmSettings.audio)
         for input in [video, audio] {
             input.expectsMediaDataInRealTime = true
             guard writer.canAdd(input) else { throw Failure.cannotStart }
             writer.add(input)
         }
-        let framesURL = VideoParts.frames(part, in: folder)
-        try FrameTimes.header(count: 0).write(to: framesURL)
-        framesFile = try FileHandle(forWritingTo: framesURL)
-        try framesFile.seekToEnd()
+        frames = try FrameLog(VideoParts.frames(part, in: folder))
         guard writer.startWriting() else { throw writer.error ?? Failure.cannotStart }
     }
 
-    /// `sample` already carries host-clock times.
     func append(video sample: CMSampleBuffer) throws {
         let time = CMSampleBufferGetPresentationTimeStamp(sample)
         if !started {
@@ -78,9 +56,7 @@ final class MovieRecorder {
             return
         }
         guard video.append(sample) else { throw writer.error ?? Failure.cannotStart }
-        times.append(time.seconds)
-        withUnsafeBytes(of: time.seconds.bitPattern.littleEndian) { unsaved.append(contentsOf: $0) }
-        if unsaved.count >= 8 * 60 { try flushTimes() }
+        try frames.append(time.seconds)
     }
 
     func append(audio sample: CMSampleBuffer) throws {
@@ -90,20 +66,21 @@ final class MovieRecorder {
 
     func countDropped() { if started { dropped += 1 } }
 
-    var frameCount: Int { times.count }
+    var frameCount: Int { frames.times.count }
+    var taken: Int { frameCount }
+    var keptSeconds: Double? { nil }
 
-    /// Answers with an error when the end of the file is missing; what was written before stays playable.
+    func pause() throws { try frames.flush() }
+    func setBlock(since start: Double?) {}
+
     func finish(_ completion: @escaping @Sendable (Error?) -> Void) {
         do {
-            try flushTimes()
-            try framesFile.close()
-            // With the count in the header the file is complete; before that readers use its length.
-            try FrameTimes.encode(times).write(to: VideoParts.frames(part, in: folder), options: .atomic)
+            try frames.close()
         } catch {
             // The open file already holds the same times, so only the header is missing.
             Log.fail(.writer, "close the frame times of part \(part)", error)
         }
-        guard started, !times.isEmpty else {
+        guard started, frameCount > 0 else {
             if writer.status == .writing { writer.cancelWriting() }
             // An empty pair would look like a video to everything that comes after.
             try? FileManager.default.removeItem(at: VideoParts.video(part, in: folder))
@@ -121,12 +98,6 @@ final class MovieRecorder {
         writer.finishWriting {
             completion(writer.status == .completed ? nil : writer.error ?? Failure.cannotStart)
         }
-    }
-
-    func flushTimes() throws {
-        guard !unsaved.isEmpty else { return }
-        try framesFile.write(contentsOf: unsaved)
-        unsaved.removeAll(keepingCapacity: true)
     }
 
     @Sendable static func playableSeconds(_ film: URL) async throws -> Double { try await AVURLAsset(url: film).load(.duration).seconds }

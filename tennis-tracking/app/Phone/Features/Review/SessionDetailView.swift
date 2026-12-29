@@ -41,7 +41,7 @@ struct SessionDetailView: View {
                 Button("Xoá video, giữ số liệu", role: .destructive, action: deleteVideo)
             } message: {
                 let open = model.items.filter(\.isToRecord).count
-                Text("Cú đánh, chỗ đứng và kết quả vẫn còn, vẫn được tính trong mục Trả lời. Bạn không xem lại hình được nữa."
+                Text(isFilmOnly ? "App vẫn nhớ lúc nào có bóng. Bạn không xem lại hình được nữa." : "Cú đánh, chỗ đứng và kết quả vẫn còn, vẫn được tính trong mục Trả lời. Bạn không xem lại hình được nữa."
                      + (open == 0 ? "" : " Còn \(open) cú chưa chấm, xoá rồi thì không xem lại để chấm được."))
             }
             .errorAlert("Có lỗi", message: Bindable(model).error)
@@ -58,6 +58,8 @@ struct SessionDetailView: View {
         } else if let bundle = model.bundle, bundle.strokes != nil {
             SessionPage(model: model, bundle: bundle, onOpen: { route = $0 }, onRecord: { sheet = .walk($0) }, onRequest: { request = $0 },
                         onHands: { sheet = .hands }, onNameDrill: { sheet = .drill })
+        } else if let bundle = model.bundle, bundle.isFilmOnly, bundle.plays != nil || model.state == .done {
+            FilmOnlyPage(model: model, timeline: model.plays, onOpen: { route = $0 }, onRequest: { request = $0 })
         } else if model.bundle != nil, let story = model.story {
             HeroPage {
                 VStack(spacing: Space.l) {
@@ -79,6 +81,7 @@ struct SessionDetailView: View {
         case .stroke(let id, let ids): StrokeDetailView(model: model, ids: ids, start: id)
         case .reel(let ids): ReelView(model: model, items: ids.compactMap(model.item))
         case .rejected: RejectedView(model: model)
+        case .plays(let start): if let plays = model.plays { PlaysView(model: model, timeline: plays, start: start) }
         case .quality:
             if let bundle = model.bundle { DataQualityView(quality: DataQuality(bundle), onClock: model.videoURL == nil ? nil : { request = .matchClock }) }
         }
@@ -90,7 +93,7 @@ struct SessionDetailView: View {
         Menu {
             Section { corrections }
             Section(model.card.map { "Dung lượng \(Format.bytes($0.bytes))" } ?? "") {
-                Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(model.bundle?.strokes == nil)
+                Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(!hasNumbers)
                 Button("Gửi cả buổi sang Mac", systemImage: "square.and.arrow.up") { sheet = .share }
                 Button("Lưu vào Tệp", systemImage: "folder") { sheet = .export }
                 // Before that the app still needs the film itself.
@@ -103,14 +106,22 @@ struct SessionDetailView: View {
             .accessibilityLabel("Thêm")
     }
 
+    private var hasNumbers: Bool { model.bundle?.strokes != nil || (isFilmOnly && model.bundle?.plays != nil) }
+    private var isFilmOnly: Bool { model.bundle?.isFilmOnly == true }
+
     @ViewBuilder private var corrections: some View {
+        // The others are about strokes.
+        if !isFilmOnly { strokeCorrections }
+        Button("Tên bài tập", systemImage: "tag") { sheet = .drill }.disabled(model.bundle == nil)
+    }
+
+    @ViewBuilder private var strokeCorrections: some View {
         Button("Thêm cú bị sót", systemImage: "plus") { sheet = .add }
             .disabled(model.videoURL == nil || model.bundle?.strokes == nil || (model.bundle?.sync?.status ?? .failed) == .failed)
         Button("Khớp giờ bằng tay", systemImage: "clock.arrow.2.circlepath") { request = .matchClock }
             .disabled(model.videoURL == nil || model.items.isEmpty)
         Button("Tay cầm vợt, tay đeo Watch", systemImage: "hand.raised") { sheet = .hands }.disabled(model.bundle == nil)
         Button("Đánh dấu lại vạch sân", systemImage: "viewfinder") { request = .calibrate }.disabled(model.videoURL == nil)
-        Button("Tên bài tập", systemImage: "tag") { sheet = .drill }.disabled(model.bundle == nil)
     }
 
     private func delete() {

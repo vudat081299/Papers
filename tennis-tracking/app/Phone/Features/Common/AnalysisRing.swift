@@ -70,6 +70,7 @@ private extension AnalysisStep {
         switch self {
         case .sync: return "Khớp giờ"
         case .detect: return "Tìm cú"
+        case .plays: return "Nghe bóng"
         case .locate: return "Chỗ đứng"
         }
     }
@@ -78,6 +79,7 @@ private extension AnalysisStep {
         switch self {
         case .sync: return "clock"
         case .detect: return "waveform"
+        case .plays: return "tennisball"
         case .locate: return "person"
         }
     }

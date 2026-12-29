@@ -48,7 +48,7 @@ final class WatchModel {
         await resumeInterrupted()
         if phase != .recording { await recorder.closeOrphan() }
         if await !outbox.refresh().isEmpty { notice = "Buổi ghi trước bị ngắt giữa chừng. App đã giữ lại phần đã ghi." }
-        needsPermission = recorder.needsPermission
+        needsPermission = await recorder.needsPermission()
         if phase == .launching { phase = .ready }
         // Only now can a Start from the iPhone be answered.
         link.activate { [weak self] event in
@@ -128,7 +128,8 @@ final class WatchModel {
 
     func start() async {
         // While the iPhone films, the button joins its session instead of making a second one.
-        if let session = phone.filmingSession {
+        // One without a camera that was stopped is over: nothing there waits for more of it.
+        if let session = phone.openSession, phone.films(session.sessionID) || !exists(session.sessionID) {
             _ = await start(from: session, byPlayer: true)
             return
         }
@@ -152,7 +153,7 @@ final class WatchModel {
         guard reply.ok else { return reply }
         updateProfile(PlayerProfile(playerID: remote.playerID, racketHand: remote.racketHand))
         // Only the clock of a camera needs the claps. A session that goes on has had them.
-        if !resuming { claps.begin() }
+        if !resuming, phone.films(remote.sessionID) { claps.begin() }
         endClapsIfNeeded()
         return reply
     }
@@ -182,6 +183,7 @@ final class WatchModel {
         Log.note(.session, (resuming ? "recording again" : "recording") + ", wrist \(info.watchWrist.rawValue), racket \(info.racketHand.rawValue)")
         play(isOnWrongWrist ? .failure : .start)
         updateCamera()
+        updateLive()
         if recording?.stopAsked == true || phone.hasStopped(info.sessionID) {
             await stopForPhone()
             return LinkReply(ok: false, reason: "Đã dừng vì bạn bấm Stop trên iPhone.")
@@ -194,7 +196,9 @@ final class WatchModel {
         // Before the folder exists, so that a transfer event does not take it for an abandoned session.
         await outbox.setRecording(info.sessionID)
         do {
-            let marks = try await recorder.begin(info, resuming: resuming) { [weak self] progress in
+            let marks = try await recorder.begin(info, resuming: resuming) { [outbox] chunk in
+                Task { await outbox.send(chunk, of: info) }
+            } onProgress: { [weak self] progress in
                 Task { @MainActor in self?.received(progress) }
             } onFailure: { [weak self] problem in
                 Task { @MainActor in await self?.writingFailed(problem) }
@@ -266,6 +270,7 @@ final class WatchModel {
         guard phase == .recording else { return }
         if let press = phone.press { link.send(.block(press)) }
         updateCamera()
+        updateLive()
         if device.isBatteryLow, recording?.hasWarnedBattery == false {
             recording?.hasWarnedBattery = true
             play(.notification)
@@ -288,6 +293,7 @@ final class WatchModel {
         case .phone(let state, let stored):
             guard phone.hear(state, stored: stored, at: recorder.now) else { return }
             updateCamera()
+            updateLive()
             endClapsIfNeeded()
             if phase == .recording, let recording, phone.hasStopped(recording.info.sessionID) { await stopForPhone() }
         case .resend(let id):
@@ -320,7 +326,7 @@ final class WatchModel {
 
     private func sendStatus() {
         // Without the permission a Start from the iPhone fails, so the iPhone has to say so before it.
-        let problem = problem ?? (needsPermission ? .healthNotAsked : nil)
+        let problem = problem ?? (needsPermission && recorder.isMissingWorkoutPermission ? .healthNotAsked : nil)
         link.send(.status(WatchStatus(phase: phase, recording: recording, problem: problem, battery: device.battery, queued: outbox.waitingFiles)))
     }
 
@@ -339,7 +345,12 @@ final class WatchModel {
         }
     }
 
-    var hasPhoneCamera: Bool { recording.map { phone.isPart(of: $0.info.sessionID) } ?? false }
+    var hasPhoneCamera: Bool { recording.map { phone.films($0.info.sessionID) } ?? false }
+
+    private func updateLive() {
+        guard phase == .recording, let id = recording?.info.sessionID else { return }
+        recorder.setLive(phone.watchesLive(id), session: id, over: link)
+    }
 
     // MARK: - The block of a trial
 
@@ -367,6 +378,8 @@ final class WatchModel {
         claps.end()
         phase = .saving
         problem = reason
+        // Who watches live should not wait for the next round.
+        sendStatus()
         Log.note(.session, "stop: \(reason.map { "\($0)" } ?? "Stop pressed")")
         do {
             last.progress = try await recorder.finish(id, byPlayer: byPlayer)

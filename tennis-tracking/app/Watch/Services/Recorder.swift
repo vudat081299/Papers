@@ -8,6 +8,9 @@ final class Recorder {
     private let sensor = MotionSensor()
     private let workout = WorkoutKeeper()
     private var pipeline: RecordingPipeline?
+    private var clock: ClockAnchor?
+    private var live: LiveSender?
+    private var lastBPM: Int?
 
     init(store: SessionStore, onInterruption: @escaping () -> Void) {
         self.store = store
@@ -17,10 +20,12 @@ final class Recorder {
     // MARK: Before
 
     /// Asked on the first screen, not at Start: a request from the iPhone cannot wait for an answer.
-    var needsPermission: Bool { workout.isAvailable && workout.permission == .notDetermined }
+    func needsPermission() async -> Bool { await workout.hasUnaskedPermission() }
+
+    /// The part of it without which nothing can be recorded.
+    var isMissingWorkoutPermission: Bool { workout.isAvailable && workout.permission == .notDetermined }
 
     func askPermission() async {
-        guard needsPermission else { return }
         do { try await workout.requestPermission() } catch { Log.fail(.workout, "ask for Health", error) }
     }
 
@@ -62,11 +67,16 @@ final class Recorder {
     // MARK: Recording
 
     /// Returns once samples arrive, with the marks set before an interruption. After an error, call `abandon`.
-    func begin(_ info: SessionInfo, resuming: Bool, onProgress: @escaping @Sendable (RecordingProgress) -> Void,
+    /// `onChunkClosed`: also hears of the chunks from before an interruption.
+    func begin(_ info: SessionInfo, resuming: Bool, onChunkClosed: @escaping @Sendable (MotionChunkInfo) -> Void,
+               onProgress: @escaping @Sendable (RecordingProgress) -> Void,
                onFailure: @escaping @Sendable (RecorderProblem) -> Void) async throws -> [Double] {
         let pipeline: RecordingPipeline
+        let clock: ClockAnchor
+        let device = DeviceInfo.thisWatch(wrist: info.watchWrist)
         do {
-            pipeline = try await Self.makePipeline(info, resuming: resuming, store: store, onProgress: onProgress) { error in
+            (pipeline, clock) = try await Self.makePipeline(info, resuming: resuming, device: device, store: store, onChunkClosed: onChunkClosed,
+                                                            onProgress: onProgress) { error in
                 Log.fail(.writer, "write samples", error)
                 onFailure(.writing(error))
             }
@@ -77,6 +87,9 @@ final class Recorder {
             throw RecorderProblem.writing(error)
         }
         self.pipeline = pipeline
+        self.clock = clock
+        workout.onHeart = { [weak self] date, bpm in self?.addHeart(at: date, bpm: bpm) }
+        workout.onEnergy = { [weak self] in self?.pipeline?.setEnergy($0) }
         do {
             try await workout.start(resuming: resuming)
         } catch {
@@ -97,9 +110,10 @@ final class Recorder {
     }
 
     /// Not on the main actor, because it reads and creates files.
-    private nonisolated static func makePipeline(_ info: SessionInfo, resuming: Bool, store: SessionStore,
+    private nonisolated static func makePipeline(_ info: SessionInfo, resuming: Bool, device: DeviceInfo, store: SessionStore,
+                                                 onChunkClosed: @escaping @Sendable (MotionChunkInfo) -> Void,
                                                  onProgress: @escaping @Sendable (RecordingProgress) -> Void,
-                                                 onFailure: @escaping @Sendable (Error) -> Void) async throws -> RecordingPipeline {
+                                                 onFailure: @escaping @Sendable (Error) -> Void) async throws -> (RecordingPipeline, ClockAnchor) {
         let (id, folder) = (info.sessionID, store.directory(info.sessionID))
         let (unix, uptime) = (Date().timeIntervalSince1970, ProcessInfo.processInfo.systemUptime)
         var clock = ClockAnchor(unix: unix, uptime: uptime)
@@ -114,11 +128,34 @@ final class Recorder {
         try store.write(info, SessionStore.File.session, session: id)
         Log.file.follow(folder)
         let writer = resuming
-            ? try MotionChunkWriter(resuming: folder, sessionID: id, sampleRate: TennisConfig.sampleRate)
-            : try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: TennisConfig.sampleRate)
+            ? try MotionChunkWriter(resuming: folder, sessionID: id, sampleRate: TennisConfig.sampleRate, device: device)
+            : try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: TennisConfig.sampleRate, device: device)
         try store.write(RecordingState(isOpen: true, clock: clock), RecordingState.fileName, session: id)
         if resuming { Log.note(.writer, "goes on after \(writer.sampleCount) samples, clock shift \(shift)") }
-        return RecordingPipeline(writer: writer, timeShift: shift, onProgress: onProgress, onFailure: onFailure)
+        return (RecordingPipeline(writer: writer, timeShift: shift, onChunkClosed: onChunkClosed, onProgress: onProgress, onFailure: onFailure), clock)
+    }
+
+    /// Health gives real time and the samples count the seconds since the Watch started, so go back from now by the age of the reading.
+    private func addHeart(at date: Date, bpm: Double) {
+        pipeline?.addHeart(ProcessInfo.processInfo.systemUptime - Date().timeIntervalSince(date), bpm: bpm)
+        live?.note(bpm: Int(bpm.rounded()))
+        lastBPM = Int(bpm.rounded())
+    }
+
+    // MARK: Live
+
+    /// Sends the wrist to the iPhone as it moves, or stops doing so. Changes nothing about the recording.
+    func setLive(_ isWanted: Bool, session id: String, over link: PhoneLink) {
+        guard isWanted != (live != nil) else { return }
+        guard isWanted, let pipeline, let clock else {
+            live = nil
+            pipeline?.stopLive()
+            return
+        }
+        let sender = LiveSender(sessionID: id, clockOffset: clock.offset, link: link)
+        if let lastBPM { sender.note(bpm: lastBPM) }
+        live = sender
+        pipeline.startLive { sender.add($0) }
     }
 
     /// This moment in session time, `nil` when nothing is recorded.
@@ -148,7 +185,7 @@ final class Recorder {
         }
         await sensor.stop()
         guard let pipeline else { return RecordingProgress() }
-        self.pipeline = nil
+        letGo()
         _ = try await pipeline.finish()
         return await pipeline.progress()
     }
@@ -159,7 +196,12 @@ final class Recorder {
     func abandon() async {
         await sensor.stop()
         _ = try? await pipeline?.finish()
-        pipeline = nil
+        letGo()
         workout.cancel()
+    }
+
+    private func letGo() {
+        (pipeline, clock, live, lastBPM) = (nil, nil, nil, nil)
+        (workout.onHeart, workout.onEnergy) = (nil, nil)
     }
 }

@@ -10,6 +10,10 @@ struct SessionCard: Identifiable, Equatable, Sendable {
     var videoSeconds: Double
     var strokeCount: Int?
     var recordedCount: Int
+    /// Filmed without a Watch.
+    var isFilmOnly = false
+    /// Length of the parts with a ball in play; `nil` until they are found.
+    var playSeconds: Double?
     var bytes: Int64
     var id: String { info.sessionID }
     var date: Date { info.startedDate ?? .distantPast }
@@ -26,7 +30,8 @@ struct SessionCard: Identifiable, Equatable, Sendable {
             let rows = bundle.rows
             cards.append(SessionCard(info: info, hasVideo: bundle.hasVideo, hasMotion: bundle.manifest != nil, videoRemoved: bundle.work.videoRemoved,
                                      videoSeconds: bundle.videoDuration, strokeCount: bundle.strokes == nil ? nil : rows.count,
-                                     recordedCount: rows.filter { $0.outcome != nil }.count, bytes: await repository.size(info.sessionID)))
+                                     recordedCount: rows.filter { $0.outcome != nil }.count, isFilmOnly: bundle.isFilmOnly,
+                                     playSeconds: bundle.plays?.plays.reduce(0) { $0 + $1.endT - $1.startT }, bytes: await repository.size(info.sessionID)))
         }
         return cards
     }

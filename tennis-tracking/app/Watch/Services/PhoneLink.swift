@@ -42,6 +42,12 @@ final class PhoneLink: NSObject, @unchecked Sendable {
         session.sendMessage(message.dictionary, replyHandler: nil, errorHandler: nil)
     }
 
+    /// `onDone`: the iPhone answered or the packet failed; either way it is no longer on its way.
+    func sendLive(_ packet: Data, onDone: @escaping @Sendable () -> Void) {
+        guard isReachable else { return onDone() }
+        session.sendMessageData(packet, replyHandler: { _ in onDone() }, errorHandler: { _ in onDone() })
+    }
+
     private func receive(_ message: [String: Any], _ answer: Answer) {
         switch LinkMessage(dictionary: message) {
         case .start(let info, let byPlayer): onEvent(.start(info, byPlayer: byPlayer, answer))

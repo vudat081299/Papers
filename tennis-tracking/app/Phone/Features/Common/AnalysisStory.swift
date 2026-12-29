@@ -2,7 +2,7 @@ import Foundation
 
 /// What the player can ask of the analysis, or is asked by it.
 enum AnalysisRequest: Equatable {
-    case start, stop, skipPlaces, calibrate, matchClock, merge
+    case start, stop, skipPlaces, calibrate, matchClock, merge, doWithoutWatch
     case pickWearer([Double])
 }
 
@@ -14,6 +14,11 @@ struct AnalysisStory: Equatable {
         /// `nil` until they are found.
         var strokes: Int?
         var isClockMatched = false
+        var hasPlays = false
+        /// Filmed without a Watch: only the plays are looked for.
+        var isFilmOnly = false
+        /// It can go on as one filmed without a Watch.
+        var canDoWithoutWatch = false
         /// The whole video has been looked at; only questions are left.
         var isLocated = false
         var videoStart = 0.0
@@ -55,6 +60,7 @@ struct AnalysisStory: Equatable {
         case .queued: return "Đang chờ phân tích"
         case .running(.sync, _): return "Đang khớp giờ hai máy"
         case .running(.detect, _): return "Đang tìm từng cú"
+        case .running(.plays, _): return "Đang tìm đoạn có bóng"
         case .running(.locate, _): return "Đang tìm chỗ bạn đứng"
         case .paused: return "Đã tạm dừng phân tích"
         case .needsCalibration: return "Cần bạn đánh dấu vạch sân"
@@ -85,7 +91,7 @@ struct AnalysisStory: Equatable {
     var next: String? {
         switch state {
         case .waitingForWatch, .queued, .running, .paused:
-            return session.hasVideo ? "Tìm xong cú và khớp được giờ là bạn chấm được ngay." : nil
+            return session.hasVideo && !session.isFilmOnly ? "Tìm xong cú và khớp được giờ là bạn chấm được ngay." : nil
         case .blocked: return "Trong lúc chờ, bạn vẫn xem và sửa được loại của từng cú. Khớp giờ xong mới có hình để chấm."
         default: return nil
         }
@@ -107,15 +113,15 @@ struct AnalysisStory: Equatable {
         switch state {
         case .waitingForWatch(let received, let total): return (total.map { "\(received)/\($0)" } ?? "\(received)", "phần đã nhận")
         case .running(let step, _):
-            let position = "bước \(step.rawValue + 1) trên \(AnalysisStep.allCases.count)"
+            let position = kinds.count < 2 ? "đã nghe" : "bước \((kinds.firstIndex(of: step) ?? 0) + 1) trên \(kinds.count)"
             return (Format.percent(share ?? 0), pace.map { $0.prefix(1).lowercased() + $0.dropFirst() } ?? position)
-        default: return session.strokes.map { ("\($0)", "cú đã tìm thấy") } ?? ("–", "chưa tìm cú")
+        default: return session.isFilmOnly ? ("–", "chưa tìm đoạn có bóng") : session.strokes.map { ("\($0)", "cú đã tìm thấy") } ?? ("–", "chưa tìm cú")
         }
     }
 
     /// Only the last step can say when everything will be ready.
     private var pace: String? {
-        guard case .running(let step, _) = state, step == AnalysisStep.allCases.last else { return nil }
+        guard case .running(let step, _) = state, step == kinds.last else { return nil }
         return timeLeft
     }
 
@@ -124,7 +130,9 @@ struct AnalysisStory: Equatable {
     /// The main one first.
     var choices: [Choice] {
         switch state {
-        case .waitingForWatch: return session.hasPartners ? [Choice(title: "Ghép với bản ghi khác của Watch", request: .merge)] : []
+        case .waitingForWatch(let received, _):
+            return (session.hasPartners ? [Choice(title: "Ghép với bản ghi khác của Watch", request: .merge)] : [])
+                + (received == 0 && session.canDoWithoutWatch ? [Choice(title: "Không chờ Watch, chỉ tìm đoạn có bóng", request: .doWithoutWatch)] : [])
         case .running: return [Choice(title: "Tạm dừng", request: .stop)]
         case .paused: return [Choice(title: "Làm tiếp", request: .start)]
         case .needsCalibration: return [Choice(title: "Đánh dấu vạch sân", request: .calibrate)]
@@ -154,9 +162,12 @@ struct AnalysisStory: Equatable {
 
     // MARK: Steps
 
-    var steps: [Step] {
-        let kinds: [AnalysisStep] = session.hasVideo ? AnalysisStep.allCases : [.detect]
-        return kinds.map { Step(kind: $0, progress: progress(of: $0), detail: detail(of: $0)) }
+    var steps: [Step] { kinds.map { Step(kind: $0, progress: progress(of: $0), detail: detail(of: $0)) } }
+
+    /// What is done for this session at all, in order.
+    private var kinds: [AnalysisStep] {
+        if session.isFilmOnly { return [.plays] }
+        return session.hasVideo ? AnalysisStep.allCases : [.detect]
     }
 
     private func progress(of step: AnalysisStep) -> Step.Progress {
@@ -164,6 +175,7 @@ struct AnalysisStory: Equatable {
         switch step {
         case .sync: return session.isClockMatched ? .done : .waiting
         case .detect: return session.strokes == nil ? .waiting : .done
+        case .plays: return session.hasPlays ? .done : .waiting
         case .locate: return session.isLocated ? .done : .waiting
         }
     }
@@ -181,7 +193,7 @@ struct AnalysisStory: Equatable {
             switch step {
             case .sync: return "hai máy"
             case .detect: return "\(session.strokes ?? 0) cú"
-            case .locate: return "đã xong"
+            case .plays, .locate: return "đã xong"
             }
         }
     }
@@ -190,6 +202,7 @@ struct AnalysisStory: Equatable {
 extension AnalysisStory.Session {
     init(_ bundle: SessionBundle?, hasPartners: Bool = false) {
         self.init(hasVideo: bundle?.hasVideo == true, strokes: bundle.flatMap { $0.strokes == nil ? nil : $0.rows.count }, isClockMatched: bundle?.hasClips == true,
+                  hasPlays: bundle?.plays != nil, isFilmOnly: bundle?.isFilmOnly == true, canDoWithoutWatch: bundle.map { $0.film != nil && $0.hasVideo } ?? false,
                   isLocated: bundle?.work.positionsDone == true, videoStart: bundle?.videoStart ?? 0, hasPartners: hasPartners)
     }
 }

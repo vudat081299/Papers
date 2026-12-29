@@ -26,6 +26,8 @@ struct ClipCurve: Equatable, Sendable {
     var peak: Double?
     /// The fastest swing of the session, so that a slow one looks slow.
     var ceiling = 0.0
+    /// Earlier swings and what is usual, drawn behind the stroke that the screen is about.
+    var company: SwingCompany?
 
     var length: Double { max(0.001, span.upperBound - span.lowerBound) }
 
@@ -34,11 +36,20 @@ struct ClipCurve: Equatable, Sendable {
     func time(at share: Double) -> Double { span.lowerBound + min(1, max(0, share)) * length }
 
     /// 0 at rest, 1 for the fastest swing of the session. A clip without a swing stays low instead of filling the picture with noise.
-    func height(of dps: Double) -> Double { min(1, max(0, dps / max(Self.quiet, ceiling, fastest))) }
+    func height(of dps: Double) -> Double { min(1, max(0, dps / max(Self.quiet, ceiling, fastest, company?.peaks?.upperBound ?? 0))) }
 
     /// How high the curve is around one stroke. The stroke itself is stored a few samples beside the highest one.
     func height(of stroke: Stroke) -> Double {
         height(of: points.filter { abs($0.time - stroke.time) <= TennisConfig.swingHalfWindow }.map(\.dps).max() ?? 0)
+    }
+
+    /// The speed at one moment, between the two samples around it. `nil` where nothing was recorded.
+    func speed(at time: Double) -> Double? {
+        let next = points.partitioningIndex { $0.time >= time }
+        let near = points[max(0, next - 1)..<min(points.count, next + 1)].filter { abs($0.time - time) <= TennisConfig.webCurveReachS }
+        guard near.count == 2, near[near.startIndex + 1].time > near[near.startIndex].time else { return near.first?.dps }
+        let (a, b) = (near[near.startIndex], near[near.startIndex + 1])
+        return a.dps + (time - a.time) / (b.time - a.time) * (b.dps - a.dps)
     }
 
     static let quiet = 400.0
@@ -62,5 +73,31 @@ struct ClipCurve: Equatable, Sendable {
         let away = time - own.time
         guard abs(away) >= 0.05 else { return "đúng lúc đánh" }
         return "\(away < 0 ? "trước" : "sau") cú \(Format.number(abs(away), digits: 1)) giây"
+    }
+}
+
+/// The other swings on the axis of the clip, each with its own hit at the hit of the stroke on screen.
+extension ClipCurve {
+    /// One line for each earlier swing, more when a part of it is missing.
+    var earlierLines: [[CurvePoint]] { (company?.earlier ?? []).flatMap { lines($0.curve.map { $0.map(Double.init) }) } }
+    /// The upper and the lower edge of what is usual.
+    var usualEdges: (high: [[CurvePoint]], low: [[CurvePoint]]) { (lines(company?.high ?? []), lines(company?.low ?? [])) }
+
+    /// Values of a `CurveFile`. Without the part outside the clip, and broken where there is no value.
+    private func lines(_ values: [Double?]) -> [[CurvePoint]] {
+        guard let hit = strokes.first(where: { $0.id == subject })?.time else { return [] }
+        var lines: [[CurvePoint]] = [[]]
+        for (index, value) in values.enumerated() {
+            let time = hit + TennisConfig.webCurveFromS + Double(index) * TennisConfig.webCurveStepS
+            if let value, span.contains(time) { lines[lines.count - 1].append(CurvePoint(time: time, dps: value)) } else if lines.last?.isEmpty == false { lines.append([]) }
+        }
+        return lines.filter { $0.count > 1 }
+    }
+
+    /// For VoiceOver, after the peak of the stroke itself.
+    var spokenCompany: String {
+        guard let peaks = company?.peaks, let count = company?.earlier.count else { return "" }
+        let range = count == 1 ? Format.number(peaks.upperBound) : "từ \(Format.number(peaks.lowerBound)) đến \(Format.number(peaks.upperBound))"
+        return ". \(count) cú cùng loại trước đó: đỉnh \(range) độ mỗi giây"
     }
 }

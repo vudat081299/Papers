@@ -48,3 +48,13 @@ enum WatchVerdict: Equatable, Sendable {
         }
     }
 }
+
+extension WatchLink.Availability {
+    /// One that could record, whether it answers now or not.
+    var hasWatch: Bool {
+        switch self {
+        case .unsupported, .notPaired, .appMissing: return false
+        case .unreachable, .reachable: return true
+        }
+    }
+}

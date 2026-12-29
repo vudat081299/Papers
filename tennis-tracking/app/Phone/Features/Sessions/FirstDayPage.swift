@@ -5,6 +5,8 @@ import TennisCore
 @MainActor
 struct FirstDayPage: View {
     let menu: HomeMenu
+    /// `nil` without a Watch.
+    var live: LiveDoor?
     let onFilm: () -> Void
 
     /// A drawing of what the Watch brings, not a measurement.
@@ -32,6 +34,7 @@ struct FirstDayPage: View {
                 }
                 StepRow("Chấm vào hay hỏng", "Mỗi cú thuận tay một chạm") { ResultKeys() }
                 Button("Đặt máy và quay", action: onFilm).buttonStyle(.primary)
+                if let live { LiveRow(door: live) }
             }
         }
         .tint(Palette.accent)

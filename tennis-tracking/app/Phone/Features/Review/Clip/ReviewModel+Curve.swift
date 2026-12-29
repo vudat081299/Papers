@@ -15,6 +15,12 @@ extension ReviewModel {
         return await curveOnWatch(of: item)
     }
 
+    /// `nil` when there is no other swing to show with it.
+    func company(of item: StrokeItem) async -> SwingCompany? {
+        guard let bundle else { return nil }
+        return await swings.company(of: item, in: bundle)
+    }
+
     /// By the Watch alone, in seconds from the stroke.
     func curveOnWatch(of item: StrokeItem) async -> ClipCurve {
         await read(-ClipPlanner.before...ClipPlanner.after, about: item, toWatch: { item.tWatch + $0 }, toAxis: { $0 - item.tWatch })

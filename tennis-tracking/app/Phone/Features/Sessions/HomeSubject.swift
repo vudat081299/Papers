@@ -6,10 +6,16 @@ enum HomeSubject: Equatable {
     case result(SessionMinutes)
     /// Its analysis, with the strokes once they are found.
     case analysis(AnalysisStory, SessionMinutes?)
+    /// The newest session has no Watch, so its plays are the result; `nil` when they can no longer be found.
+    case plays(PlayTimeline?)
     /// Not read yet.
     case unknown
 
-    init(story: AnalysisStory?, minutes: SessionMinutes?) {
+    init(story: AnalysisStory?, minutes: SessionMinutes?, isFilmOnly: Bool = false, plays: PlayTimeline? = nil) {
+        if isFilmOnly, story == nil {
+            self = .plays(plays)
+            return
+        }
         switch (story, minutes) {
         case (let story?, let minutes) where minutes == nil || !Self.leavesResults(story): self = .analysis(story, minutes)
         case (_, let minutes?): self = .result(minutes)
@@ -24,6 +30,7 @@ enum HomeSubject: Equatable {
     func summary(forehandsIn share: Double?) -> String {
         switch self {
         case .result(let minutes): return "\(minutes.strokes) cú" + (share.map { ", thuận tay vào \(Format.percent($0))" } ?? "")
+        case .plays(let plays): return plays?.headline ?? "Quay không cần Watch"
         case .analysis(let story, _): return story.title
         case .unknown: return "Đang mở…"
         }

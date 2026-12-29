@@ -8,6 +8,8 @@ struct HTTPRequest: Equatable, Sendable {
     var url: URL
     var headers: [String: String] = [:]
     var body: Data?
+    /// Seconds without a word from the server; `nil`: as patient as usual.
+    var timeout: Double?
 }
 
 struct HTTPReply: Sendable {
@@ -36,6 +38,7 @@ struct NetworkHTTP: HTTPSending {
         var call = URLRequest(url: request.url)
         call.httpMethod = request.method
         call.httpBody = request.body
+        if let timeout = request.timeout { call.timeoutInterval = timeout }
         for (name, value) in request.headers { call.setValue(value, forHTTPHeaderField: name) }
         let (data, response) = try await session.data(for: call)
         guard let response = response as? HTTPURLResponse else { throw CloudError.unreadable }

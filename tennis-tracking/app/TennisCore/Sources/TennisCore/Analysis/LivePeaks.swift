@@ -7,7 +7,7 @@ struct LivePeaks: Sendable {
     private let minSeparation: Double
     /// The peaks no later value can change.
     private(set) var settled: [Peak] = []
-    /// Peaks each too close to the one before it. Which of them stay is known only when the row is over.
+    /// Peaks that a later value may still push out, or that stand or fall with such a one.
     private var row: [Peak] = []
     private var last: Peak?
     /// Times of the equal values on top of a rise that has not come down yet.
@@ -38,22 +38,32 @@ struct LivePeaks: Sendable {
         } else if value == last.value {
             if !top.isEmpty { top.append(t) }
         } else {
-            if !top.isEmpty, last.value >= minHeight { append((top[(top.count - 1) / 2], last.value)) }
+            if !top.isEmpty, last.value >= minHeight { row.append((top[(top.count - 1) / 2], last.value)) }
             top.removeAll(keepingCapacity: true)
         }
         self.last = (t, value)
         // The next peak will be at `t` at the earliest, or on the rise that is still going on.
-        if let before = row.last, (top.first ?? t) - before.t >= minSeparation { settle() }
+        settle(before: top.first ?? t)
     }
 
-    private mutating func append(_ peak: Peak) {
-        if let before = row.last, peak.t - before.t >= minSeparation { settle() }
-        row.append(peak)
-    }
+    private enum Fate { case stays, goes, open }
 
-    private mutating func settle() {
-        settled += remaining
-        row.removeAll()
+    /// `Peaks.apart` with peaks still to come, none of them before `next`: from the highest down, each one is decided as soon as
+    /// neither a later peak nor an undecided higher one can reach it. A row that never ends must not hold back its highest peak.
+    private mutating func settle(before next: Double) {
+        guard let first = row.first, next - first.t >= minSeparation else { return }
+        var fates = [Fate?](repeating: nil, count: row.count)
+        for index in row.indices.sorted(by: { (row[$0].value, $0) > (row[$1].value, $1) }) {
+            let higher = row.indices.filter { abs(row[$0].t - row[index].t) < minSeparation }.compactMap { fates[$0] }
+            if higher.contains(.stays) {
+                fates[index] = .goes
+            } else {
+                fates[index] = higher.contains(.open) || next - row[index].t < minSeparation ? .open : .stays
+            }
+        }
+        // Whatever is settled lies before everything open: between two open neighbours nothing can be certain.
+        settled += row.indices.filter { fates[$0] == .stays }.map { row[$0] }
+        row = row.indices.filter { fates[$0] == .open }.map { row[$0] }
     }
 
     /// The ones not settled that would stay if nothing came any more.

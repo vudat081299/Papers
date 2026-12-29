@@ -8,7 +8,7 @@ import XCTest
 #endif
 
 /// A made-up session: Watch clock from 5000 s, video clock from 90000 s, 160 s long, a stroke every five seconds
-/// except where the players clap (3, 70 and 150 s).
+/// except where the players clap (3, 70 and 150 s). The heart goes from 100 to 139 beats a minute.
 struct SessionFixture {
     static let videoStart = 90_000.0
     static let strokeTimes = stride(from: 10.0, to: 145, by: 5).filter { abs($0 - 70) > 3 }
@@ -53,8 +53,10 @@ struct SessionFixture {
             Self.sample(UInt32(index), at: Double(index) / 100, claps: claps ? clapTimes : [], strokes: strokes)
         }
         watchFolder = Self.temporary()
-        let writer = try MotionChunkWriter(directory: watchFolder, sessionID: id, sampleRate: 100)
+        let writer = try MotionChunkWriter(directory: watchFolder, sessionID: id, sampleRate: 100,
+                                           device: .appleWatch(id: "watch", model: "Watch7,5", os: nil, wrist: .right, readsHeart: true))
         try writer.append(samples)
+        for second in stride(from: 0.0, to: 160, by: 5) { writer.addHeart(5000 + second, bpm: 100 + (second / 4).rounded()) }
         manifest = try writer.finish()
     }
 

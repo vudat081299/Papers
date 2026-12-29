@@ -10,12 +10,15 @@ Bản vẽ chủ trang đã chốt: `design/iphone.jpg`, `design/watch.jpg`. S�
 |---|---|
 | Buổi chơi | Buổi vừa rồi ra sao, giờ làm gì? Kéo xuống: buổi này có khác thường không? |
 | Đang phân tích | Vừa chơi xong, giờ chờ gì? |
-| Một buổi | Tôi đánh gì, hỏng ở đâu? Kéo xuống: lúc nào, chỗ nào, vung ra sao? |
+| Một buổi | Tôi đánh gì, hỏng ở đâu? Kéo xuống: lúc nào, nhịp tim ra sao, chỗ nào, vung ra sao? |
+| Đoạn có bóng; một buổi quay không cần Watch | Lúc nào có bóng để xem lại, bỏ qua lúc nghỉ? |
 | Một cú | Cú này khác cú hay gặp chỗ nào? |
 | Chấm kết quả | Cú này vào hay hỏng? |
 | Trả lời | Tôi hay hỏng khi nào? Chưa đủ cú: còn thiếu gì mới biết? |
 | Tài khoản | Số liệu của tôi đã lên web chưa, và tôi gửi những gì? |
 | Tập | Lượt này đánh cách nào? Xong: đổi cách đánh có đỡ hỏng không? |
+| Xem trực tiếp | Cú vừa đánh là gì, vung nhanh cỡ nào? Đọc được khi đưa máy cho người khác hay chiếu lên tường |
+| Xem trực tiếp, dòng về web | Người đang mở trang web có thấy không? Thiếu đăng nhập thì bấm vào dòng ấy |
 | Chuẩn bị quay, đang quay | Máy đã đặt đúng chưa? Hai máy có đang ghi không? |
 
 Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng, chỗ đứng, kết quả thử giữa chừng.
@@ -28,6 +31,8 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - San hô là cú hỏng, xanh ngọc là cú vào, hổ phách là cảnh báo, vàng bóng tennis là cú đã Mark, đỏ chỉ dùng cho việc quay.
 - Màu không bao giờ là dấu hiệu duy nhất: hỏng có dấu ×, sọc, hoặc khe hở.
 - Vòng buổi chơi (`SessionRing`) là hình chung của hai máy: mỗi vạch một phút, đầu san hô là cú hỏng đã chấm.
+- So với các cú trước: đường mảnh, xám, tối đa 5; “hay gặp” là dải xám nhạt; đường của cú đang xem luôn đậm và có màu. Mọi đường chồng nhau ở lúc đánh.
+- Số đo lúc đang xem video nằm một dòng dưới hình, không đè lên hình; số đổi mà không xê dịch.
 - Chữ: chín cỡ của hệ thống, đậm 500, 600, 700. Chữ phụ không mờ hơn `Palette.faint`.
 - “Chấm” là ghi vào, ngoài, lưới. “Ghi” chỉ dùng cho việc Watch, iPhone đang thu.
 - Không nói nguyên nhân khi chỉ thấy hai điều đi cùng nhau. Chưa đủ cú thì không hiện số ước lượng.

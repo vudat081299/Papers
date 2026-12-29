@@ -1,7 +1,7 @@
 /// Watch side: cuts the new samples into packets. When the iPhone is slow the oldest samples leave this way first, so the picture never lags;
 /// the file of the recording has them all.
 public struct LiveOutlet: Sendable {
-    public static let backlogSeconds = 2.0
+    public static let backlogSeconds = 1.0
 
     private var waiting: [MotionSample] = []
 

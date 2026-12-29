@@ -2,10 +2,10 @@ import Foundation
 
 extension WebSession {
     /// `found`: the strokes of `strokes.json`. `events`: those and the ones added by hand (`StrokeEvent.manual`).
-    /// `samples` may be empty; then no stroke has a curve. A session filmed without a Watch has the video clock, from `film.fromT` on.
+    /// The curves come from `curves` when it is there, else from `samples`; with neither no stroke has one. A session filmed without a Watch has the video clock, from `film.fromT` on.
     public init(info: SessionInfo, manifest: MotionManifest?, found: [StrokeEvent], events: [StrokeEvent], labels: [StrokeLabel],
                 outcomes: [OutcomeRecord], positions: [PositionRecord], sync: SyncRecord?, blocks: [BlockRecord],
-                samples: [MotionSample], synthetic: Bool, film: FilmRecord? = nil, plays: PlayFile? = nil) {
+                samples: [MotionSample], synthetic: Bool, film: FilmRecord? = nil, plays: PlayFile? = nil, curves: CurveFile? = nil) {
         let filmOnly = manifest == nil && film?.withoutWatch == true ? film : nil
         let startT = filmOnly?.fromT ?? manifest?.firstT ?? samples.first?.t ?? events.map(\.tWatch).min() ?? 0
         let clock = filmOnly == nil ? sync.flatMap { $0.status == .failed ? nil : $0 } : SyncRecord(a: 1, b: 0, status: .ok)
@@ -42,6 +42,7 @@ extension WebSession {
         let model = Dictionary(found.map { ($0.eventID, $0) }, uniquingKeysWith: { first, _ in first })
         let labelled = Set(labels.map(\.eventID))
         let marked = Marks.strokes(manifest?.marks ?? [], in: rows.compactMap { row in event[row.eventID].map { (id: row.eventID, t: $0.tWatch) } })
+        let known = curves.map { Dictionary($0.curves.map { ($0.eventID, $0.curve) }, uniquingKeysWith: { first, _ in first }) }
         strokes = rows.compactMap { row -> WebStroke? in
             guard let stroke = event[row.eventID] else { return nil }
             let place = stroke.tVideo.flatMap { TrackSmoother.position(at: $0, t: track.t, points: track.points) }.map(Court.fold)
@@ -53,7 +54,7 @@ extension WebSession {
                              swingDPS: isMeasured && row.swingDPS > 0 ? SwingCurve.whole(row.swingDPS) : nil,
                              runMPS: row.runMPS.map { Self.rounded($0, 100) }, depthM: row.depthM.map { Self.rounded($0, 100) },
                              x: place.map { Self.rounded($0.x, 100) }, y: place.map { Self.rounded($0.y, 100) },
-                             curve: isMeasured ? SwingCurve.make(samples, around: stroke.tWatch) : nil)
+                             curve: !isMeasured ? nil : known.map { $0[row.eventID] ?? nil } ?? SwingCurve.make(samples, around: stroke.tWatch))
         }
     }
 

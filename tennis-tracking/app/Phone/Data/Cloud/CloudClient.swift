@@ -47,18 +47,18 @@ actor CloudClient {
     }
 
     /// As one user. When another one has signed in meanwhile, nothing is sent.
-    func call(_ method: String, _ path: String, query: [URLQueryItem] = [], headers: [String: String] = [:], body: Data? = nil, as userID: String) async throws -> Data {
+    func call(_ method: String, _ path: String, query: [URLQueryItem] = [], headers: [String: String] = [:], body: Data? = nil, timeout: Double? = nil, as userID: String) async throws -> Data {
         let token = try await self.token(of: userID)
         do {
-            return try await answer(to: request(method, path, query, headers: headers, body: body, token: token))
+            return try await answer(to: request(method, path, query, headers: headers, body: body, token: token, timeout: timeout))
         } catch let error as CloudError where error.doubtsLogin {
             // Its time was not up yet by the clock of this phone, or the account was deleted elsewhere: the refresh tells.
             let next = try await self.token(of: userID, insteadOf: token)
-            return try await answer(to: request(method, path, query, headers: headers, body: body, token: next))
+            return try await answer(to: request(method, path, query, headers: headers, body: body, token: next, timeout: timeout))
         }
     }
 
-    private func request(_ method: String, _ path: String, _ query: [URLQueryItem], headers: [String: String], body: Data?, token: String?) throws -> HTTPRequest {
+    private func request(_ method: String, _ path: String, _ query: [URLQueryItem], headers: [String: String], body: Data?, token: String?, timeout: Double? = nil) throws -> HTTPRequest {
         guard var parts = URLComponents(string: config.url) else { throw CloudError.unreadable }
         parts.path = (parts.path.hasSuffix("/") ? String(parts.path.dropLast()) : parts.path) + path
         if !query.isEmpty { parts.queryItems = query }
@@ -69,7 +69,7 @@ actor CloudClient {
         var all = ["apikey": config.key, "Accept": "application/json", "X-Supabase-Api-Version": Self.apiVersion]
         if let token { all["Authorization"] = "Bearer \(token)" }
         if body != nil { all["Content-Type"] = "application/json" }
-        return HTTPRequest(method: method, url: url, headers: all.merging(headers) { $1 }, body: body)
+        return HTTPRequest(method: method, url: url, headers: all.merging(headers) { $1 }, body: body, timeout: timeout)
     }
 
     private func answer(to request: HTTPRequest) async throws -> Data {

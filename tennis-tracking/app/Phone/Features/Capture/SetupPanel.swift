@@ -38,6 +38,7 @@ struct SetupPanel: View {
                         .buttonStyle(.plain)
                 }
             }
+            PlaysOnlySwitch(isOn: state.keepsPlaysOnly) { act(.keepPlaysOnly($0)) }
         }
     }
 
@@ -79,12 +80,29 @@ struct SetupPanel: View {
                 switch step {
                 case .place: PlaceStep(state: state, showsGuide: $showsGuide, act: act)
                 case .lines: LinesStep(state: state, act: act)
-                case .watch: WatchStep(state: state)
+                case .watch: WatchStep(state: state, act: act)
                 case .people: PeopleStep(state: state, act: act)
                 }
             }
         }
         Button(step == .lines && state.lines == nil ? "Để sau, trên video ở nhà" : "Xong") { open = nil }.buttonStyle(.fieldGlass)
+    }
+}
+
+/// Off unless the player wants it: what is left out is gone.
+@MainActor
+private struct PlaysOnlySwitch: View {
+    let isOn: Bool
+    let set: (Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Toggle("Chỉ giữ đoạn có bóng", isOn: Binding(get: { isOn }, set: set))
+                .font(.subheadline.weight(.semibold))
+                .tint(Palette.good)
+                .frame(minHeight: Touch.small)
+            Text("Máy vẫn quay liên tục nhưng không lưu lúc nghỉ. Đoạn đã bỏ không lấy lại được.").font(.footnote).foregroundStyle(Palette.faint)
+        }
     }
 }
 

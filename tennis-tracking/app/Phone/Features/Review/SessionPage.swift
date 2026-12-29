@@ -8,6 +8,8 @@ enum SessionRoute: Hashable {
     case stroke(String, among: [String])
     case reel([String])
     case rejected, quality
+    /// The parts with a ball in play, from this one on.
+    case plays(Int?)
 
     static func strokes(of kind: StrokeKind) -> SessionRoute { .strokes(title: kind.title, StrokeFilter(kinds: [kind])) }
 }
@@ -105,8 +107,10 @@ struct SessionPage: View {
         if let columns = MinuteColumns(shown, minutes: bundle.playedSeconds / 60) {
             MinutesPart(title: "\(choice.kind?.title ?? "Cú") theo phút", columns: columns)
         }
+        if let plays = model.plays { PlaysPart(model: model, timeline: plays, onOpen: onOpen) }
+        if let line = heartLine(shown) { HeartPart(line: line, strokes: "cú" + (choice.kind.map { " " + $0.title.lowercased() } ?? "")) }
         if model.items.contains(where: { $0.place != nil }) { StandingPart(squares: StandingSquares(shown)) }
-        if bundle.info.measuresSwing, !model.items.isEmpty { SwingPart(speeds: SwingSpeeds(model.rows, chosen: choice.kind)) { onOpen(.strokes(of: $0)) } }
+        if bundle.swingPlace != nil, !model.items.isEmpty { SwingPart(speeds: SwingSpeeds(model.rows, chosen: choice.kind)) { onOpen(.strokes(of: $0)) } }
         if !model.items.isEmpty { ComparisonsSection(comparisons: comparisons, onNameDrill: onNameDrill) }
         PagePart {
             let quality = DataQuality(bundle)
@@ -115,6 +119,11 @@ struct SessionPage: View {
                 Button { onOpen(.rejected) } label: { RowLabel("\(model.rejected.count) nhịp không tính là cú", symbol: "nosign") }.buttonStyle(.plain)
             }
         }
+    }
+
+    /// `nil` when nothing measured the heart rate.
+    private func heartLine(_ items: [StrokeItem]) -> HeartLine? {
+        HeartLine(bundle.manifest?.heart ?? [], startT: bundle.startT, seconds: bundle.playedSeconds, misses: items.filter { $0.outcome?.isMiss == true }.map(\.minute))
     }
 
     // MARK: Actions

@@ -7,7 +7,8 @@ struct FilmingState: Equatable, Sendable {
     var stage = Stage.filming
     var startedAt: Date?
     var pause: CameraPause?
-    var watch: WatchVerdict
+    /// `nil`: filmed without one.
+    var watch: WatchVerdict?
     var watchHasRecorded = true
     /// The Watch had time to answer, and the alarm has sounded.
     var isWatchMissing = false
@@ -23,6 +24,8 @@ struct FilmingState: Equatable, Sendable {
     /// Until the storage is full, at the rate of the film.
     var minutesLeft: Double?
     var droppedFrames = 0
+    /// What is stored so far when rests are left out; `nil` when everything is.
+    var keptSeconds: Double?
 
     private static let clapSeconds = 60.0
 
@@ -53,6 +56,13 @@ struct FilmingState: Equatable, Sendable {
                      droppedFrames > 0 ? "rớt \(droppedFrames) hình" : nil].compactMap { $0 }
         guard let first = parts.first else { return nil }
         return ([first.prefix(1).uppercased() + first.dropFirst()] + parts.dropFirst()).joined(separator: ", ")
+    }
+
+    /// Verdicts come some seconds late, so this is what is certain by now.
+    func kept(at now: Date) -> String? {
+        guard let keptSeconds, let startedAt else { return nil }
+        let all = now.timeIntervalSince(startedAt)
+        return "Giữ \(Format.spokenDuration(min(keptSeconds, all))) trong \(Format.spokenDuration(all))"
     }
 
     /// Below an alarm about the Watch: what still works. `nil` while the camera stands still.

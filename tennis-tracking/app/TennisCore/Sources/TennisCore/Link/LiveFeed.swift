@@ -1,12 +1,27 @@
 /// A swing seen while it is played, by the rule of `StrokeDetector`. Not yet a stroke: the model has not been asked.
 public struct LiveStroke: Equatable, Sendable, Identifiable {
+    /// Stays the same when a faster peak of the same swing takes the place of this one.
+    public let id: Double
     /// Session time on the Watch clock.
     public var t: Double
     public var peakDPS: Double
     /// `false`: a faster swing right after it can still take its place.
     public var isSettled: Bool
 
-    public var id: Double { t }
+    /// Ids for strokes at `times`. Whoever takes the place of an open one takes its id, too, so that a screen sees one stroke change
+    /// and not one go and another come. A new stroke has its time for an id.
+    public static func ids(for times: [Double], from open: [(id: Double, t: Double)]) -> [Double] {
+        var open = open
+        var ids = [Double?](repeating: nil, count: times.count)
+        for (index, t) in times.enumerated() {
+            if let same = open.firstIndex(where: { $0.t == t }) { ids[index] = open.remove(at: same).id }
+        }
+        for (index, t) in times.enumerated() where ids[index] == nil {
+            guard let near = open.indices.min(by: { abs(open[$0].t - t) < abs(open[$1].t - t) }), abs(open[near].t - t) < TennisConfig.strokeMinDistance else { continue }
+            ids[index] = open.remove(at: near).id
+        }
+        return zip(ids, times).map { $0 ?? $1 }
+    }
 }
 
 /// iPhone side of `LivePacket`: the last seconds of the wrist and every swing so far. Lives in memory only.
@@ -16,6 +31,8 @@ public struct LiveFeed: Sendable {
     public private(set) var sessionID: String?
     public private(set) var clockOffset: Double?
     public private(set) var absent: MotionGroups = []
+    /// Session time of the first sample that came.
+    public private(set) var firstT: Double?
     /// The last ten seconds, in time order.
     public private(set) var samples: [MotionSample] = []
     /// In time order. Only the ones that are not settled may still change or go.
@@ -46,6 +63,7 @@ public struct LiveFeed: Sendable {
                 missed += Int(sample.seq - last.seq) - 1
             }
             received += 1
+            firstT = firstT ?? sample.t
             samples.append(sample)
             peaks.add(t: sample.t, value: sample.gyroDPS)
         }
@@ -63,14 +81,16 @@ public struct LiveFeed: Sendable {
     }
 
     private mutating func findStrokes() {
+        let open = strokes.filter { !$0.isSettled }.map { (id: $0.id, t: $0.t) }
         strokes.removeAll { !$0.isSettled }
-        strokes += peaks.settled.dropFirst(strokes.count).map { stroke($0, isSettled: true) }
-        strokes += peaks.remaining.map { stroke($0, isSettled: false) }
+        let new = peaks.settled.dropFirst(strokes.count).map { (peak: $0, isSettled: true) } + peaks.remaining.map { (peak: $0, isSettled: false) }
+        guard !new.isEmpty else { return }
+        strokes += zip(new, LiveStroke.ids(for: new.map(\.peak.t), from: open)).map { stroke($0.peak, id: $1, isSettled: $0.isSettled) }
     }
 
     /// The highest speed around the peak, as `strokes.json` has it.
-    private func stroke(_ peak: LivePeaks.Peak, isSettled: Bool) -> LiveStroke {
+    private func stroke(_ peak: LivePeaks.Peak, id: Double, isSettled: Bool) -> LiveStroke {
         let near = samples.lazy.filter { abs($0.t - peak.t) <= TennisConfig.swingHalfWindow }.map(\.gyroDPS).max()
-        return LiveStroke(t: peak.t, peakDPS: max(near ?? 0, peak.value), isSettled: isSettled)
+        return LiveStroke(id: id, t: peak.t, peakDPS: max(near ?? 0, peak.value), isSettled: isSettled)
     }
 }

@@ -14,6 +14,8 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
     var outcome: ShotOutcome?
     var depth: Double?
     var runMPS: Double?
+    /// Heart beats a minute when it was hit.
+    var bpm: Int?
     /// Folded to one end, because players change ends: see `Court.fold`.
     var place: Point2?
     /// Beyond the net, where running cannot be measured.
@@ -34,6 +36,7 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
         let model = Dictionary((bundle.strokes?.strokes ?? []).map { ($0.eventID, $0.kind) }, uniquingKeysWith: { first, _ in first })
         let marked = Marks.strokes(bundle, rows: rows)
         let filmed = bundle.filmed
+        let heart = bundle.manifest?.heart ?? []
         let labelled = Set(bundle.labels.map(\.eventID))
         let (times, track) = TrackSmoother.track(bundle.positions)
         return rows.compactMap { row in
@@ -42,7 +45,7 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
             let place = event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }
             return StrokeItem(id: row.eventID, tWatch: event.tWatch, tVideo: event.tVideo, kind: row.kind, modelKind: model[row.eventID],
                               peakDPS: bundle.info.measuresSwing ? row.swingDPS : nil, minute: row.minute, outcome: row.outcome,
-                              depth: row.depthM, runMPS: row.runMPS, place: place.map(Court.fold),
+                              depth: row.depthM, runMPS: row.runMPS, bpm: HeartRate.at(event.tWatch, in: heart), place: place.map(Court.fold),
                               isFar: place.map { Court.isFar(x: $0.x) } ?? false, isFilmed: filmed.contains(row.eventID), isCorrected: labelled.contains(row.eventID),
                               isMarked: marked.contains(row.eventID))
         }

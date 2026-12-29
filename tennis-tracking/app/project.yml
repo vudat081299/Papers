@@ -58,7 +58,7 @@ targets:
         NSCameraUsageDescription: Quay buổi chơi để tìm từng cú đánh và vị trí của bạn trên sân. Video ở lại trên máy này.
         NSMicrophoneUsageDescription: Video có tiếng của cả buổi, kể cả giọng người khác trên sân. App dùng tiếng vỗ tay và tiếng bóng để khớp giờ với Apple Watch. Tiếng ở lại trên máy này.
         NSHealthUpdateUsageDescription: Khi bạn bấm Start, iPhone mở app trên Apple Watch và Watch ghi một buổi tập tennis vào Sức khoẻ. Không có quyền này, iPhone có thể không tự mở được app trên Watch.
-        NSHealthShareUsageDescription: App không đọc dữ liệu sức khoẻ của bạn. Quyền này đi kèm với việc mở buổi tập trên Watch.
+        NSHealthShareUsageDescription: Watch đọc nhịp tim và năng lượng trong lúc ghi buổi chơi, để bạn xem cùng từng cú trên iPhone. Số đo chỉ rời máy khi bạn đăng nhập và đồng ý gửi lên web.
         # Copy session folders to a Mac with a cable or the Files app.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
@@ -101,7 +101,7 @@ targets:
           - audio
         NSMotionUsageDescription: Đọc chuyển động cổ tay để tìm từng cú đánh.
         NSHealthUpdateUsageDescription: Mở một buổi tập tennis để tiếp tục ghi khi bạn hạ tay và màn hình tắt.
-        NSHealthShareUsageDescription: App không đọc dữ liệu sức khoẻ của bạn. Quyền này đi kèm với việc mở buổi tập.
+        NSHealthShareUsageDescription: Đọc nhịp tim và năng lượng trong lúc ghi buổi chơi, để bạn xem cùng từng cú trên iPhone. Không cho đọc thì app vẫn ghi bình thường.
         ITSAppUsesNonExemptEncryption: false
     entitlements:
       path: Watch/TennisTrackingWatch.entitlements

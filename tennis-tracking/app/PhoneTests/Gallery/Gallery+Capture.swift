@@ -25,6 +25,9 @@ extension Gallery {
         },
         // The phone lies on its side while the screen is locked upright.
         GalleryPage("capture-setup-locked") { try await camera($0, .setup(prepared), marked: true) },
+        GalleryPage("capture-setup-without-watch", isWide: true) { try await camera($0, .setup(alone), marked: true) },
+        GalleryPage("capture-setup-without-watch-tall") { try await camera($0, .setup(alone), marked: true) },
+        GalleryPage("capture-step-without-watch", isWide: true) { try await camera($0, .setup(alone), step: .watch) },
         step("place", .place), step("lines", .lines), step("watch", .watch), step("people", .people),
         GalleryPage("capture-step-place-tall") { try await camera($0, .setup(troubled), step: .place) },
         GalleryPage("capture-step-watch-tall") { try await camera($0, .setup(troubled), step: .watch) },
@@ -50,6 +53,18 @@ extension Gallery {
         return state
     }
 
+    /// Nobody here has a Watch, and only the plays are to be stored.
+    private static var alone: SetupState {
+        var state = prepared
+        state.watch = WatchLine(availability: .notPaired, status: nil)
+        state.hasWatch = false
+        state.withoutWatch = true
+        state.keepsPlaysOnly = true
+        state.trials = []
+        state.turn = nil
+        return state
+    }
+
     private static var troubled: SetupState {
         var state = fresh
         state.corner = .left
@@ -65,6 +80,8 @@ extension Gallery {
     private static let recording: [GalleryPage] = [
         GalleryPage("capture-recording-wide", isWide: true) { try await camera($0, .filming(filming()), marked: true) },
         GalleryPage("capture-recording-tall") { try await camera($0, .filming(filming()), marked: true) },
+        GalleryPage("capture-recording-plays", isWide: true) { try await camera($0, .filming(playsOnly), marked: true) },
+        GalleryPage("capture-recording-plays-tall") { try await camera($0, .filming(playsOnly), marked: true) },
         GalleryPage("capture-recording-claps", isWide: true) { data in
             var state = filming(seconds: 20)
             state.watchSince = Date()
@@ -113,6 +130,14 @@ extension Gallery {
         var state = FilmingState(startedAt: Date().addingTimeInterval(-seconds), watch: .recording)
         state.battery = 0.74
         state.minutesLeft = 190
+        return state
+    }
+
+    /// Without a Watch, and without the rests.
+    private static var playsOnly: FilmingState {
+        var state = filming(seconds: 1_860)
+        state.watch = nil
+        state.keptSeconds = 725
         return state
     }
 

@@ -4,6 +4,7 @@ import Foundation
 enum CaptureAction: Equatable, Sendable {
     case close, start, stop, markLines
     case turnTo(CourtGuide.Corner), use(CameraLens), checkFraming, lockFocus(Bool)
+    case keepPlaysOnly(Bool), skipWatch(Bool)
     case consent(Bool), drill(String), trial(String?)
     case dim(Bool), callWatch
     case beginBlock, finishBlock

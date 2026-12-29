@@ -52,7 +52,8 @@ struct StrokeDetailView: View {
     private var isFilmed: Bool { browser.item?.isFilmed == true }
 
     private var screen: some View {
-        ClipScreen(clip, frame: model.frameSeconds, picture: isFilmed ? .tall : .missing, focus: browser.item.flatMap(model.playerFocus), framing: $framing) {
+        ClipScreen(clip, frame: model.frameSeconds, picture: isFilmed ? .tall : .missing, focus: browser.item.flatMap(model.playerFocus),
+                   moment: model.moment(on: clip, curve: curve), framing: $framing) {
             SpeedCurve(curve: curve, clip: isFilmed ? clip : nil)
         } side: {
             VStack(spacing: Space.s) {

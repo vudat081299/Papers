@@ -45,6 +45,20 @@ final class StrokeFactsTests: XCTestCase {
         XCTAssertTrue(facts.legend.contains("chưa chắc là lý do hỏng"))
     }
 
+    func testTheHeartRateStandsNextToTheOthers() {
+        let beating = usual.enumerated().map { index, item in
+            var item = item
+            item.bpm = 120 + index
+            return item
+        }
+        var own = stroke()
+        own.bpm = 149
+        XCTAssertEqual(StrokeFacts(own, among: beating).facts.last?.value, "149")
+        XCTAssertEqual(StrokeFacts(own, among: beating).facts.last?.remark, "cao hơn hay gặp")
+        XCTAssertEqual(StrokeFacts(stroke(), among: beating).facts.last?.value, "–")
+        XCTAssertFalse(StrokeFacts(stroke(), among: usual).facts.contains { $0.name == "Nhịp tim" }, "nothing measured it")
+    }
+
     func testTooFewStrokesShowOnlyTheNumbers() {
         let facts = StrokeFacts(stroke(), among: Array(usual.prefix(12)))
         XCTAssertEqual(facts.facts.map(\.remark), ["", "", ""])

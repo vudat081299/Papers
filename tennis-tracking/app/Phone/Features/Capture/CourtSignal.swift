@@ -18,9 +18,9 @@ struct CourtSignal: Equatable, Sendable {
     /// The most serious one first.
     let problems: [Problem]
 
-    /// `isMissing`: the Watch had time to answer, and the alarm has sounded.
-    init(pause: CameraPause?, watch: WatchVerdict, hasRecorded: Bool, isMissing: Bool) {
-        problems = [pause.map(Self.problem), Self.problem(watch, hasRecorded: hasRecorded)].compactMap { $0 }
+    /// `watch`: `nil` when it is filmed without one. `isMissing`: the Watch had time to answer, and the alarm has sounded.
+    init(pause: CameraPause?, watch: WatchVerdict?, hasRecorded: Bool, isMissing: Bool) {
+        problems = [pause.map(Self.problem), watch.flatMap { Self.problem($0, hasRecorded: hasRecorded) }].compactMap { $0 }
         if pause != nil {
             tone = .alarm
         } else if case .notRecording = watch {

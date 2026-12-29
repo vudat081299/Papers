@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import TennisCore
 
 /// What one row carries: the JSON exactly as it is sent, and its short name.
 struct CloudData: Equatable, Sendable {
@@ -37,6 +38,17 @@ extension CloudClient {
 
     func put(answers data: CloudData, as userID: String) async throws {
         _ = try await call("POST", "/rest/v1/answers", query: [.init(name: "on_conflict", value: "user_id")], headers: Self.merge, body: data.row(["user_id": userID]), as: userID)
+    }
+
+    /// Replaces the one live row of the user. Gives up soon: half a second later there is a newer one.
+    func put(live: WebLive, as userID: String) async throws {
+        struct Row: Encodable {
+            let user_id: String
+            let session_id: String
+            let data: WebLive
+        }
+        let row = try JSONEncoder().encode(Row(user_id: userID, session_id: live.sessionID, data: live))
+        _ = try await call("POST", "/rest/v1/live", query: [.init(name: "on_conflict", value: "user_id")], headers: Self.merge, body: row, timeout: 3, as: userID)
     }
 
     func delete(session id: String, as userID: String) async throws {

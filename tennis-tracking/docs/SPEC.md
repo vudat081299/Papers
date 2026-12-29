@@ -32,7 +32,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p60 có tiếng; giờ từng khung hình |
 | `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"`; `from_t, to_t`: lúc bấm Start, Stop; `without_watch: true` khi người chơi quay không cần Watch |
 | `plays.json` | iPhone | `config`, `hits: [t_video]`, `plays: [{start_t, end_t, hits, strokes, sure}]`, giờ video; xoá làm lại được |
-| `curves.json` | iPhone | `from_s, step_s, curves: [{event_id, t_watch, curve}]`: đường cong cổ tay của mọi cú, như `curve` ở mục 7; xoá làm lại được |
+| `curves.json` | iPhone | `from_s, step_s, curves: [{event_id, t_watch, curve}]`: đường cong cổ tay của mọi cú (trừ `none`), như `curve` ở mục 7; chỉ có khi Watch ở tay cầm vợt; xoá làm lại được |
 | `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m}` |
 | `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
 | `strokes.json` | model | `model_version, config` (hằng số đã dùng; đổi thì app gọi tên lại)`, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
@@ -44,6 +44,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `recording.json` | Watch | chỉ nằm trên Watch, để ghi tiếp khi app bị tắt |
 | `blocks.json` | iPhone | mảng `{block_id, trial_id, start_t, end_t, drill, arm: "old"/"new"/null, planned_strokes, planned_blocks}`; `planned_blocks` là tổng số lượt đã bốc thăm của thử nghiệm; `drill`, `planned_strokes` được phép trống |
 
+- `curves.json` ghi sau khi tìm cú, hoặc khi cần mà chưa có. Thiếu một cú, cú đổi giờ, hay `from_s`, `step_s` khác bản này thì làm lại; `manifest.json` đổi thì xoá. File xuất cho web lấy `curve` từ đây.
 - Giờ gốc của Watch là đồng hồ của `CMDeviceMotion.timestamp`; của video là host time của khung hình. Hai giờ này chỉ nối với nhau qua `sync.json`.
 - Mẫu gốc không bao giờ bị sửa.
 - `sync.json` khớp bằng tay: `a = 1`, một hoặc hai `anchors`. Hai cú cách nhau ≥ 60 s và cùng cho một độ lệch (≤ 0.1 s) thì `ok`, còn lại `unverified`.
@@ -70,7 +71,7 @@ Mỗi thiết bị khai đúng một khối cho mỗi phiên, nằm cùng luồn
 - Phân tích hỏi `Capabilities` trước khi chạy: tìm cú và tốc độ vung cần `rotation`; loại cú cần thêm `acceleration`, `gravity`, trục `core_motion`, và từ 50 mẫu/giây (`kind_min_rate`); chỗ đứng cần `video`; đoạn có bóng cần `audio`; nhịp tim cần `heart_rate`. Thiếu thì phần ấy ẩn và ghi thiết bị nào không đo.
 - Thiết bị khác: đổi dữ liệu sang `.tmot` cùng một khối thiết bị (lệnh `import-recording` của Python), rồi mọi bước sau như nhau.
 
-`heart`: giờ cảm biến của phiên, tăng dần, ghi khi Watch có số mới (chừng 5 giây một lần). Người chơi không cho đọc nhịp tim thì không có khoá `heart`, và `heart_rate` không có trong `channels`.
+`heart`: giờ cảm biến của phiên, tăng dần, ghi khi Watch có số mới (chừng 5 giây một lần). Người chơi không cho đọc nhịp tim thì không có khoá `heart`, và `heart_rate` không có trong `channels`. HealthKit cho giờ thật; đổi sang giờ cảm biến bằng cách lùi từ bây giờ một khoảng bằng tuổi của số đo.
 
 ### `.tmot`
 
@@ -104,7 +105,7 @@ Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trốn
 |---|---|---|
 | iPhone → Watch | HealthKit `startWatchApp` | mở app trên Watch; phiên đi theo hai dòng dưới |
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player}`, `{type: "stop", session_id}`; trả lời `{ok, reason}` |
-| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, block?, live?, sent_at}`; `off`: phiên này không quay, Watch không cảnh báo; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
+| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, block?, live?, sent_at}`; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem}` |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
@@ -139,14 +140,24 @@ Xem trực tiếp:
 
 - Gói `TLIV`, little-endian. Header 48 byte: 4 byte `TLIV`; u16 version = 1; u16 header_size = 48; 16 byte UUID phiên; f64 `clock_offset`; u32 count; u16 `absent`; u16 bpm (0: chưa có); f64 `sent_at` (Unix). Sau đó là `count` mẫu, cách ghi như `.tmot`.
 - Đường này chỉ để xem. Dữ liệu của phiên luôn đến bằng file, nên rớt gói không mất gì; số thứ tự `seq` cho iPhone bỏ mẫu trùng và đếm mẫu chưa tới.
-- Mỗi gói tối đa 100 mẫu. Watch còn quá 2 giây mẫu chưa gửi thì bỏ phần cũ nhất khỏi đường này.
+- Mỗi gói tối đa 100 mẫu. Watch còn quá 1 giây mẫu chưa gửi thì bỏ phần cũ nhất khỏi đường này.
+- iPhone trả lời từng gói. Watch để tối đa ba gói chưa có trả lời; gói quá 5 giây coi là mất.
+- iPhone im 12 giây thì Watch thôi gửi gói.
 - iPhone giữ 10 giây mẫu gần nhất trong bộ nhớ, không ghi xuống đĩa.
+- Màn xem trực tiếp mở được khi Watch đang ghi một mình, hoặc tự gửi `start` với `camera: "off"`. Đang quay bằng camera thì không mở được màn này. Đóng màn thì Watch vẫn ghi tiếp.
+- Buổi không quay đã dừng là hết: iPhone gửi `recording: false`, Start sau đó trên Watch là phiên mới.
+- Tốc độ vung hiện ngay khi thấy đỉnh, tên cú tới sau; chưa có tên hoặc thiếu mẫu để đặt tên thì ghi "Cú".
+- Đỉnh chốt khi không mẫu nào tới sau đổi được nó nữa: đỉnh cao nhất trong ±0.8 giây chốt lúc có mẫu 0.8 giây sau nó, dù người chơi còn vung tiếp. Danh sách cuối đúng như luật Tìm cú.
+- Đỉnh cao hơn của cùng cú vung thay đỉnh chưa chốt thì giữ `id` cũ.
+- Cú vung mà model cho là `none` vẫn hiện, ghi "Vung vợt", không tính vào số cú.
+- Loại cú trên màn này do cùng model trong app đoán, từ mẫu đã tới. Loại cuối cùng luôn tính lại từ file.
 
 Gửi file:
 
 - Chunk đã đóng thì gửi ngay trong lúc ghi; manifest và chunk cuối gửi sau Stop. Chunk đã đóng không đổi nữa, trừ khi ghi tiếp phiên cũ.
 - Ghi tiếp phiên đã gửi: chunk mới tới trước manifest mới. iPhone cất chunk mà manifest đang có không nhắc tới, và chưa ack; manifest mới tới mới xét đủ hay chưa.
 - iPhone nhận trùng thì bỏ qua theo `(session_id, index, crc32)`. Chỉ ack khi đủ mọi chunk trong manifest và CRC đều đúng.
+- Phiên Watch đang ghi mà iPhone mới có vài chunk thì chưa vào danh sách buổi. Watch báo thôi ghi, hoặc im quá 10 giây, thì hiện là đang chờ Watch.
 - Mở app: buổi đã đủ mà chưa từng ack thì ack lại.
 - Buổi người chơi đã xoá trên iPhone: bỏ file đến sau, vẫn ack bằng `count` và `crc32` của manifest để Watch thôi gửi và cho xoá.
 - File không cất được hoặc hỏng: iPhone gửi `resend` khi còn trên 200 MB trống, tối đa 5 lần một phiên trong một lần mở app.
@@ -250,7 +261,9 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 | Đoạn | hợp của `[dấu − 3 s, dấu + 3 s]`, cắt theo đầu và cuối phim | `play_before` 3, `play_after` 3 |
 | Chắc chắn | `sure`: đoạn có cú của Watch, hoặc từ hai dấu trở lên. Đoạn không chắc vẫn giữ | |
 
-Vừa quay vừa lọc (`keeps: "plays"`): khung hình và tiếng đã nén chờ trong bộ nhớ; tới khi biết quanh nó có dấu hay không thì ghi hoặc bỏ. Nghe bằng `HitListener`: như `onsets`, nền tiếng là trung vị 60 giây gần nhất. 60 giây đầu (`play_keep_first`), lượt thử đang chạy, và lúc không nghe được tiếng thì luôn ghi. Chỗ bỏ là khoảng trống trong giờ khung hình, như khi có cuộc gọi. Ghi lại từ khung hình khoá, nên đoạn dài thêm tối đa 0.5 giây.
+Vừa quay vừa lọc (`keeps: "plays"`): khung hình đã nén và tiếng chưa nén chờ trong bộ nhớ, tối đa 12 giây hay 48 MB, quá mức ấy thì ghi luôn; tới khi biết quanh nó có dấu hay không thì ghi hoặc bỏ. Nghe bằng `HitListener`: như `onsets`, nền tiếng là trung vị 60 giây gần nhất. 60 giây đầu (`play_keep_first`), lượt thử đang chạy, và lúc không nghe được tiếng thì luôn ghi. Chỗ bỏ là khoảng trống trong giờ khung hình, như khi có cuộc gọi. Ghi lại từ khung hình khoá, nên đoạn dài thêm tối đa 0.5 giây.
+
+`hits` giữ mọi tiếng nghe được. Đổi hằng số, cú hay giờ của Watch thì tính lại `plays` từ `hits`, không nghe lại video.
 
 Python không biết lúc nào trong hình không có ai (`positions.json` chỉ ghi người đeo Watch), nên không bỏ tiếng nào.
 
@@ -352,6 +365,7 @@ public enum TrackSmoother { static func smooth(t: [Double], points: [Point2]) ->
 public enum FrameSampler { static func plan(duration: Double, strokes: [Double]) -> [(time: Double, level: Int)] }
 
 public struct DeviceInfo, DeviceChannel, HeartReading, FilmRecord, PlayFile, PlayRecord, CurveFile   // mục 2
+  // CurveFile { init(strokes:, samples:);  func holds(_: [StrokeEvent]) -> Bool }   // false: phải làm lại
 public enum Capability { case strokes, kinds, swingSpeed, places, plays, heart }
 public struct Capabilities { init(motion: MotionManifest?, film: FilmRecord?, hasVideo: Bool);  func state(_: Capability) -> State;  func has(_: Capability) -> Bool }   // available, notMeasured, lost
 public enum PlayFinder { static func plays(hits: [Double], strokes: [Double], looks: [(t: Double, sees: Bool)], from: Double, to: Double) -> [PlayRecord] }
@@ -359,7 +373,9 @@ public struct HitListener { init(sampleRate: Double);  mutating func add(_: [Flo
 public struct PlayGate { init(from: Double);  mutating func hit(_: Double);  mutating func look(_: Double, sees: Bool);  func verdict(_ t: Double, heardUntil: Double) -> Verdict }   // keep, drop, wait
 public struct LivePacket { sessionID, clockOffset, samples, absent, bpm, sentAt;  static func encode(_: LivePacket) -> Data?;  static func decode(_: Data) throws -> LivePacket }
 public struct LiveOutlet { mutating func add(_: [MotionSample]);  mutating func next() -> [MotionSample]? }   // Watch
-public struct LiveFeed { mutating func receive(_: LivePacket);  samples, strokes: [LiveStroke], received, missed, bpm;  func samples(around: LiveStroke) -> [MotionSample]? }   // iPhone; LiveStroke { t, peakDPS, isSettled }
+public struct LiveWindow { mutating func open(now: Double) -> Int?;  mutating func close(_ ticket: Int) }   // Watch: số gói đang trên đường
+public struct LiveFeed { mutating func receive(_: LivePacket);  firstT, samples, strokes: [LiveStroke], received, missed, bpm;  func samples(around: LiveStroke) -> [MotionSample]? }   // iPhone; LiveStroke { id, t, peakDPS, isSettled;  static func ids(for: [Double], from: [(id: Double, t: Double)]) -> [Double] }
+public struct WebLive { init(info: SessionInfo, state: State, feed: LiveFeed, count: Int, strokes: [Stroke]) }   // `data` của bảng `live`, mục 8
 public enum HeartRate { static func at(_: Double, in: [HeartReading]) -> Int? }
 public enum SwingCurve { static func make(_: [MotionSample], around: Double) -> [Int?]?;  static func usual(_: [[Int?]]) -> (low, high: [Double?])? }   // một nửa số cú
 
@@ -480,3 +496,26 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 - Web hỏi `session_id, hash` mỗi 20 giây khi trang đang mở, chỉ tải buổi mới hoặc đổi.
 - Không gửi video, tiếng, mẫu cảm biến gốc.
 - Token nằm trong Keychain (iPhone), `localStorage` (web). Mật khẩu không được lưu.
+
+### Trực tiếp lên web
+
+Yêu cầu: vung vợt xong, cú ấy hiện trên trang web đang mở trong **tối đa 3 giây**.
+
+Bảng `live`: `user_id` (khoá chính), `session_id, data, updated_at`; mỗi người một dòng, cùng luật phân quyền. iPhone ghi đè bằng upsert khi màn Xem trực tiếp đang mở, đã đăng nhập, đã đồng ý gửi và đang bật tự đồng bộ.
+
+```text
+{ v: 1, session_id, started_at,
+  state: "playing" / "over",
+  measures_swing, bpm / null, count,
+  curve: { to_s, step_s: 0.04, dps: [...] },      3 giây gần nhất, số nguyên hoặc null
+  strokes: [{ id, t_s, at, kind / null, confidence / null, swing_dps / null, settled }] }   12 cú gần nhất, cũ trước
+```
+
+- `t_s`, `to_s`: giây từ mẫu đầu tiên iPhone nhận được của phiên; `at`: giờ Unix của cú. `id` là chuỗi. `kind: null`: chưa có tên; kèm `settled: true` thì là không đặt được tên, hoặc cú vung mà model không coi là cú đánh. `settled: false`: còn có thể đổi. `id` không đổi khi cú được chốt hay có tên.
+- `count`: số cú đã chốt, không tính cú vung mà model không coi là cú đánh.
+- iPhone gửi ngay khi có cú mới, cú đổi tốc độ hoặc cú có tên, còn lại 0.5 giây một lần; mỗi lúc chỉ một lần gửi đang chạy, chờ xong thì gửi trạng thái mới nhất. Mỗi lần gửi chứa đủ 12 cú, nên hỏng một lần không mất cú nào.
+- Web đang mở hỏi dòng này 2 giây một lần; đang `playing` thì 0.5 giây một lần. `updated_at` cũ hơn 15 giây thì coi là mất tín hiệu, không phải đang đánh.
+- Mỗi lần gửi chờ máy chủ tối đa 3 giây; hỏng thì 0.5 giây sau gửi trạng thái mới nhất. Đường này không chờ lượt đồng bộ thường và không chặn nó.
+- Đóng màn khi Watch còn ghi thì iPhone thôi gửi, không ghi `over`.
+- Hết phiên: iPhone ghi `over`, rồi đồng bộ buổi ấy ngay khi phân tích xong; web thấy `over` thì hỏi danh sách buổi dày hơn cho tới khi buổi tới.
+- Ngân sách: chốt cú 0.8 s, gom gói và đường Watch → iPhone 0.6 s, gửi 0.5 s, web hỏi 0.5 s, mạng 0.4 s. Tốc độ vung hiện trước, tên cú tới sau.

@@ -12,9 +12,15 @@ struct AnalysisPipeline: Sendable {
 
     func exists(_ id: String) async -> Bool { await (try? repository.info(id)) != nil }
 
+    /// Nothing more has to arrive.
+    private func isReady(_ id: String) async -> Bool {
+        if await repository.hasAllMotion(id) { return true }
+        return await repository.isFilmOnly(id)
+    }
+
     /// What can be done next, without doing it.
     func state(_ id: String) async throws -> AnalysisState {
-        guard await repository.hasAllMotion(id) else {
+        guard await isReady(id) else {
             let progress = await repository.motionProgress(id)
             return .waitingForWatch(received: progress.received, total: progress.total)
         }
@@ -27,12 +33,12 @@ struct AnalysisPipeline: Sendable {
     func run(_ id: String, progress: @escaping @Sendable (AnalysisStep, Double) -> Void) async throws -> AnalysisState {
         var mayMatchAgain = true
         // Asked again before every step: the Watch may have sent more of the recording meanwhile.
-        while await repository.hasAllMotion(id) {
+        while await isReady(id) {
             try Task.checkCancellation()
             let bundle = try await repository.bundle(id)
             var step = NextStep(bundle, model: await version(for: bundle))
             // A run is also how the player asks for another try.
-            if mayMatchAgain, bundle.hasVideo, bundle.sync?.status == .failed { step = .matchClocks }
+            if mayMatchAgain, bundle.hasVideo, !bundle.isFilmOnly, bundle.sync?.status == .failed { step = .matchClocks }
             switch step {
             case .matchClocks:
                 mayMatchAgain = false
@@ -40,6 +46,8 @@ struct AnalysisPipeline: Sendable {
             case .findStrokes:
                 try await findStrokes(bundle) { progress(.detect, $0) }
                 await repository.releaseMotion()
+            case .findPlays:
+                try await findPlays(bundle) { progress(.plays, $0) }
             case .locate:
                 return try await locate(bundle) { progress(.locate, $0) }
             case .rest(let state):
@@ -61,8 +69,9 @@ struct AnalysisPipeline: Sendable {
         let samples = try await repository.motion(id)
         guard let videoStart = bundle.videoStart, let watchStart = samples.first?.t else { throw CocoaError(.fileReadCorruptFile) }
         let peaks = StrokeDetector.peaks(t: samples.map(\.t), dps: samples.map(\.gyroDPS))
-        let sounds = try await AudioTrackReader.sounds(in: repository.videoURL(id), startTime: videoStart, progress: progress)
-        try Task.checkCancellation()
+        let sounds = try await listen(bundle, from: videoStart, progress: progress)
+        // Heard once for both steps; with the strokes the plays are worked out again.
+        if let plays = PlaySearch.file(hits: sounds.hits, in: bundle) { try await repository.write(plays, SessionStore.File.plays, session: id) }
         let starts = SyncResolver.Starts(watch: watchStart, video: videoStart, watchClock: bundle.manifest?.clockOffset, videoClock: bundle.work.clock)
         let result = SyncResolver.resolve(watchClaps: ClapFinder.watch(samples: samples), videoClaps: sounds.claps, watchStrokes: peaks.map { samples[$0].t },
                                           videoHits: sounds.hits, starts: starts)
@@ -75,6 +84,30 @@ struct AnalysisPipeline: Sendable {
         Log.note(.analysis, "clocks \(result.record.status.rawValue), \(result.record.anchors.count) anchors" + (result.failure.map { ", \($0.rawValue)" } ?? ""))
     }
 
+    private func listen(_ bundle: SessionBundle, from start: Double, progress: @Sendable (Double) -> Void) async throws -> AudioTrackReader.Sounds {
+        let holes = FilmSpans(frames: bundle.frames).holes.map { $0.lowerBound - start ... $0.upperBound - start }
+        let sounds = try await AudioTrackReader.sounds(in: repository.videoURL(bundle.info.sessionID), startTime: start, holes: holes, progress: progress)
+        try Task.checkCancellation()
+        return sounds
+    }
+
+    private func findPlays(_ bundle: SessionBundle, progress: @Sendable (Double) -> Void) async throws {
+        progress(0)
+        guard let start = bundle.videoStart else { return }
+        var hits = bundle.plays?.hits
+        if hits == nil {
+            do {
+                hits = try await listen(bundle, from: start, progress: progress).hits
+            } catch where !(error is CancellationError) && !Task.isCancelled && !bundle.isFilmOnly {
+                // The strokes tell most of it, and places can still be worked out.
+                Log.fail(.analysis, "listen for the ball", error)
+            }
+        }
+        guard let plays = PlaySearch.file(hits: hits ?? [], in: bundle) else { return }
+        try await repository.write(plays, SessionStore.File.plays, session: bundle.info.sessionID)
+        Log.note(.analysis, "\(plays.plays.count) plays, \(plays.hits.count) hits")
+    }
+
     private func findStrokes(_ bundle: SessionBundle, progress: @Sendable (Double) -> Void) async throws {
         progress(0)
         let classifier = try await CoreMLClassifier.bundled(bundle.info.measuresSwing ? Wrist.racket : Wrist.other)
@@ -83,6 +116,8 @@ struct AnalysisPipeline: Sendable {
         let racket = bundle.info.measuresSwing ? classifier : try await CoreMLClassifier.bundled(Wrist.racket)
         let hands = try racket.handVerdict(samples: samples, info: bundle.info)
         try await repository.saveStrokes(StrokeFile(modelVersion: classifier.version, strokes: events), hands: hands, from: bundle)
+        // While the samples are at hand.
+        _ = await repository.curves(try await repository.bundle(bundle.info.sessionID))
         Log.note(.analysis, "\(events.count) strokes, model \(classifier.version), hands \(hands.rawValue)")
     }
 

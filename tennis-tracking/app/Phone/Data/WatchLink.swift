@@ -14,6 +14,13 @@ final class WatchLink {
     private(set) var availability: Availability = .unreachable
     private(set) var status: WatchStatus?
     private(set) var statusDate: Date?
+    /// The session the Watch records now, `nil` once it says otherwise or has been silent for too long to know. Changes rarely, unlike `status`.
+    private(set) var recordingID: String?
+    /// `recordingID` has changed; with the session that is no longer recorded.
+    @ObservationIgnored var onRecordingChange: ((String?) -> Void)?
+    /// The wrist as it moves, while a `PhoneState` asks for it. In the order in which the Watch sent it.
+    @ObservationIgnored var onLive: ((LivePacket) -> Void)?
+    @ObservationIgnored private var silence: Task<Void, Never>?
     /// The player pressed a block button on the Watch.
     @ObservationIgnored var onBlock: ((BlockPress) -> Void)?
     @ObservationIgnored private var bridge: Bridge?
@@ -32,12 +39,12 @@ final class WatchLink {
         let bridge = Bridge(inbox: inbox) { [weak self] availability in
             Task { @MainActor in self?.availability = availability }
         } onStatus: { [weak self] status in
-            Task { @MainActor in
-                self?.status = status
-                self?.statusDate = Date()
-            }
+            Task { @MainActor in self?.take(status) }
         } onBlock: { [weak self] press in
             Task { @MainActor in self?.onBlock?(press) }
+        } onLive: { [weak self] packet in
+            // The main queue keeps the order; tasks do not promise it.
+            DispatchQueue.main.async { [weak self] in MainActor.assumeIsolated { self?.onLive?(packet) } }
         }
         self.bridge = bridge
         WCSession.default.delegate = bridge
@@ -54,6 +61,24 @@ final class WatchLink {
                 try? await Task.sleep(for: .seconds(60))
             }
         }
+    }
+
+    func take(_ new: WatchStatus) {
+        status = new
+        statusDate = Date()
+        note(recording: new.state == .recording && !new.sessionID.isEmpty ? new.sessionID : nil)
+        silence?.cancel()
+        silence = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(TennisConfig.statusIntervalSeconds * 3 + 1))
+            if !Task.isCancelled { self?.note(recording: nil) }
+        }
+    }
+
+    private func note(recording id: String?) {
+        guard id != recordingID else { return }
+        let old = recordingID
+        recordingID = id
+        onRecordingChange?(old)
     }
 
     func start(_ info: SessionInfo, byPlayer: Bool) async -> LinkReply { await ask(.start(info, byPlayer: byPlayer)) }
@@ -114,13 +139,16 @@ final class WatchLink {
         private let onAvailability: @Sendable (Availability) -> Void
         private let onStatus: @Sendable (WatchStatus) -> Void
         private let onBlock: @Sendable (BlockPress) -> Void
+        private let onLive: @Sendable (LivePacket) -> Void
 
         init(inbox: TransferInbox, onAvailability: @escaping @Sendable (Availability) -> Void,
-             onStatus: @escaping @Sendable (WatchStatus) -> Void, onBlock: @escaping @Sendable (BlockPress) -> Void) {
+             onStatus: @escaping @Sendable (WatchStatus) -> Void, onBlock: @escaping @Sendable (BlockPress) -> Void,
+             onLive: @escaping @Sendable (LivePacket) -> Void) {
             self.inbox = inbox
             self.onAvailability = onAvailability
             self.onStatus = onStatus
             self.onBlock = onBlock
+            self.onLive = onLive
         }
 
         private func report(_ session: WCSession) {
@@ -153,6 +181,12 @@ final class WatchLink {
         func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
             receive(message)
             replyHandler(LinkReply(ok: true).dictionary)
+        }
+
+        /// The Watch sends the next packets only while the last ones are answered.
+        func session(_ session: WCSession, didReceiveMessageData messageData: Data, replyHandler: @escaping (Data) -> Void) {
+            replyHandler(Data())
+            if let packet = try? LivePacket.decode(messageData) { onLive(packet) }
         }
 
         private func receive(_ message: [String: Any]) {

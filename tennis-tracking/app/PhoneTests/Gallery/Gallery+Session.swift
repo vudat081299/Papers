@@ -32,6 +32,11 @@ extension Gallery {
             let quality = DataQuality(doubtful((await data.review(data.filmed)).bundle!))
             behind { DataQualityView(quality: quality) }
         },
+        GalleryPage("session-quality-no-heart") { data in
+            let quality = DataQuality(heartless((await data.review(data.filmed)).bundle!))
+            behind { DataQualityView(quality: quality) }
+        },
+        GalleryPage("session-heart") { _ in HeartSheet() },
         GalleryPage("session-rejected") { data in
             let model = await data.review(data.filmed)
             behind { RejectedView(model: model) }
@@ -68,6 +73,14 @@ extension Gallery {
         return bundle
     }
 
+    /// Worn by somebody who lets no app read the heart rate.
+    private static func heartless(_ bundle: SessionBundle) -> SessionBundle {
+        var bundle = bundle
+        bundle.manifest?.heart = nil
+        bundle.manifest?.device?.channels.removeAll { $0.name == DeviceChannel.Name.heartRate.rawValue }
+        return bundle
+    }
+
     private static func behind<Content: View>(@ViewBuilder _ content: () -> Content) -> some View { NavigationStack { content() } }
 }
 
@@ -95,6 +108,22 @@ private struct CourtSheet: View {
             }
             .nightNavigation("Dữ liệu dựng sẵn")
         }
+    }
+}
+
+/// A session with a gap, one without a miss, and a miss that has no heart rate.
+private struct HeartSheet: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach([[4.0, 9, 9.4, 17, 31, 38], [], [12, 26]], id: \.self) { misses in
+                    if let line = SessionSamples.heart(misses: misses) { HeartPart(line: line, strokes: "cú thuận tay") }
+                }
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(Space.page)
+        }
+        .screenBackground()
     }
 }
 

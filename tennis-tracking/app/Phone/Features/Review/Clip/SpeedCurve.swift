@@ -59,10 +59,14 @@ private struct CurvePicture: View {
                     .font(.footnote).foregroundStyle(Palette.faint)
                     .frame(width: size.width, height: size.height)
             } else {
-                CurveShape(curve: curve, isClosed: true).fill(Palette.jadeSoft.opacity(0.5)).padding(.top, Self.head)
-                CurveShape(curve: curve, isClosed: false)
-                    .stroke(Palette.jade, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .padding(.top, Self.head)
+                let hasCompany = curve.company != nil
+                Group {
+                    CurveShape(curve: curve, isClosed: true).fill(Palette.jadeSoft.opacity(hasCompany ? 0.25 : 0.5))
+                    if hasCompany { CompanyPicture(curve: curve) }
+                    CurveShape(curve: curve, isClosed: false)
+                        .stroke(Palette.jade, style: StrokeStyle(lineWidth: hasCompany ? 2.5 : 2, lineCap: .round, lineJoin: .round))
+                }
+                .padding(.top, Self.head)
             }
             if let own = curve.strokes.first(where: { $0.id == curve.subject }) {
                 // On the side that the peak leaves free.
@@ -79,7 +83,7 @@ private struct CurvePicture: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Đường tốc độ xoay cổ tay" + (curve.peak.map { ", đỉnh \(Format.number($0)) độ mỗi giây" } ?? ""))
+        .accessibilityLabel("Đường tốc độ xoay cổ tay" + (curve.peak.map { ", đỉnh \(Format.number($0)) độ mỗi giây" } ?? "") + curve.spokenCompany)
     }
 
     static func place(of stroke: ClipCurve.Stroke, on curve: ClipCurve, in size: CGSize) -> CGPoint {
@@ -151,16 +155,22 @@ private struct CurveNeedle: View {
     }
 }
 
+extension ClipCurve {
+    func places(of points: [CurvePoint], in rect: CGRect) -> [CGPoint] {
+        points.map { point in
+            let along: CGFloat = rect.width * CGFloat(share(of: point.time))
+            let up: CGFloat = rect.height * CGFloat(height(of: point.dps))
+            return CGPoint(x: rect.minX + along, y: rect.maxY - up)
+        }
+    }
+}
+
 private struct CurveShape: Shape {
     let curve: ClipCurve
     let isClosed: Bool
 
     func path(in rect: CGRect) -> Path {
-        let line = curve.points.map { point -> CGPoint in
-            let along: CGFloat = rect.width * CGFloat(curve.share(of: point.time))
-            let up: CGFloat = rect.height * CGFloat(curve.height(of: point.dps))
-            return CGPoint(x: rect.minX + along, y: rect.maxY - up)
-        }
+        let line = curve.places(of: curve.points, in: rect)
         guard let first = line.first, let last = line.last else { return Path() }
         return Path { path in
             path.addLines(line)

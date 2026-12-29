@@ -173,7 +173,8 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(center.activity, .failed(.offline))
         XCTAssertEqual(center.standings["one"], .waiting)
         XCTAssertNotNil(center.account)
-        XCTAssertTrue((24...36).contains(waits.all.last ?? 0), "\(waits.all)")
+        // The next try is planned by a task of its own.
+        try await eventually("planned") { (24...36).contains(waits.all.last ?? 0) }
         // Changes do not bring the next try forward.
         let tries = server.requests.count
         center.changed()
@@ -182,8 +183,7 @@ final class CloudSyncTests: XCTestCase {
 
         server.isOnline = true
         center.wake()
-        try await eventually("sent") { center.standings["one"] == .online }
-        XCTAssertEqual(center.activity, .idle)
+        try await eventually("sent") { center.standings["one"] == .online && center.activity == .idle }
     }
 
     func testPauses() {
@@ -395,6 +395,27 @@ final class CloudSyncTests: XCTestCase {
         await center.syncNow()
         XCTAssertFalse(center.isOpen)
         XCTAssertFalse(FileManager.default.fileExists(atPath: ledger.path))
+    }
+
+    /// Somebody looks at the web page and waits for the session that was just watched live.
+    func testAnAwaitedSessionGoesAtOnce() async throws {
+        let center = try await makeSignedIn()
+        server.isOnline = false
+        waits.stopsAt = 10
+        try await add("other")
+        await center.syncNow()
+        try await eventually("waits for its next try") { waits.all.last! >= 24 }
+        center.expect("one")
+        center.changed()
+        try await eventually("looked") { center.standings["other"] == .waiting }
+        XCTAssertGreaterThanOrEqual(waits.all.last!, 24, "its analysis is not over")
+
+        server.isOnline = true
+        try await add("one", day: 2)
+        center.changed()
+        try await eventually("sent") { center.standings["one"] == .online }
+        XCTAssertEqual(waits.all.last, 0)
+        XCTAssertNotNil(sent("one"))
     }
 
     func testOffMeansOnlyByHand() async throws {

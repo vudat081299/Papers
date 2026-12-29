@@ -12,6 +12,8 @@ struct HomePage: View {
     /// Of the newest session.
     let cloud: CloudMark?
     let menu: HomeMenu
+    /// `nil` without a Watch.
+    var live: LiveDoor?
     let onOpen: (SessionCard) -> Void
     let onDelete: (SessionCard) -> Void
     let onRequest: (AnalysisRequest) -> Void
@@ -23,7 +25,7 @@ struct HomePage: View {
     private var sameDay: Set<String> { SessionListModel.sameDay(sessions.map { ($0.id, $0.date) }) }
 
     var body: some View {
-        let top = HomeSubject(story: review?.story, minutes: review?.minutes)
+        let top = HomeSubject(story: review?.story, minutes: review?.minutes, isFilmOnly: review?.bundle?.isFilmOnly == true, plays: review?.plays)
         let day = newest.title(showsTime: sameDay.contains(newest.id))
         HeroPage {
             VStack(spacing: Space.l) {
@@ -34,6 +36,9 @@ struct HomePage: View {
                 case .analysis(let story, let minutes):
                     HomeHeading(eyebrow: day, title: story.title, cloud: cloud, menu: menu, onOpen: openNewest)
                     AnalysisRing(story: story, minutes: minutes)
+                case .plays(let plays):
+                    HomeHeading(eyebrow: "Buổi gần nhất, không có Watch", title: day, cloud: cloud, menu: menu, onOpen: openNewest)
+                    PlaysHero(timeline: plays)
                 case .unknown:
                     HomeHeading(eyebrow: "Buổi gần nhất", title: day, cloud: cloud, menu: menu, onOpen: openNewest)
                     RingFrame { GoalRing(share: 0, reach: 0.15) } middle: { ProgressView().tint(Palette.onNight) }
@@ -43,10 +48,18 @@ struct HomePage: View {
         } compact: {
             HomeStrip(minutes: review?.minutes, title: day, detail: top.summary(forehandsIn: digest(newest)?.shareIn), menu: menu, onOpen: openNewest)
         } content: {
+            // What happens now comes first; the offer alone waits below.
+            if let live, live.isRecording { LiveRow(door: live).padding(.bottom, Space.l) }
             if case .analysis(let story, _) = top {
                 AnalysisPage(story: story, toRecord: review?.forehandsToRecord ?? 0, onRequest: onRequest) { onRecord(newest, .forehands) }
                 // Nothing to do in this session: maybe in an earlier one.
                 if review?.forehandsToRecord == 0, !story.isStopped, let task = nextTask(among: Array(sessions.dropFirst())) { PagePart { row(task) } }
+                history(isFirst: false)
+            } else if case .plays = top {
+                PagePart(isFirst: true) {
+                    Button(action: openNewest) { Label("Xem đoạn có bóng", systemImage: "play.fill") }.buttonStyle(.primary)
+                    if let task = nextTask(among: Array(sessions.dropFirst())) { row(task) }
+                }
                 history(isFirst: false)
             } else {
                 let task = nextTask(among: sessions)
@@ -89,8 +102,10 @@ struct HomePage: View {
     }
 
     @ViewBuilder private func history(isFirst: Bool) -> some View {
-        if let load = model.load { WeeklyLoadPart(load: load, isFirst: isFirst) }
-        if sessions.count > 1 { earlier(isFirst: isFirst && model.load == nil) }
+        let offer = live.flatMap { $0.isRecording ? nil : $0 }
+        if let offer { PagePart(isFirst: isFirst) { LiveRow(door: offer) } }
+        if let load = model.load { WeeklyLoadPart(load: load, isFirst: isFirst && offer == nil) }
+        if sessions.count > 1 { earlier(isFirst: isFirst && offer == nil && model.load == nil) }
     }
 
     private func earlier(isFirst: Bool) -> some View {

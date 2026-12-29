@@ -97,6 +97,12 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
             return HTTPReply(status: 201)
         case ("DELETE", "/rest/v1/sessions"): stored["session \(query["user_id"]!.dropFirst(3)) \(query["session_id"]!.dropFirst(3))"] = nil
         case ("POST", "/rest/v1/answers"): stored["answers \(user)"] = body
+        case ("POST", "/rest/v1/live"):
+            XCTAssertEqual(query["on_conflict"], "user_id")
+            XCTAssertEqual(Set(body.keys), ["user_id", "session_id", "data"])
+            XCTAssertEqual(request.timeout, 3)
+            guard body["user_id"] as? String == user else { return Self.refusal(403, "42501") }
+            stored["live \(user)"] = body
         case ("DELETE", "/rest/v1/answers"): stored["answers \(user)"] = nil
         default: return Self.refusal(404, "not_found")
         }

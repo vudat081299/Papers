@@ -7,7 +7,7 @@ extension View {
                            titleVisibility: .visible, presenting: card.wrappedValue) { card in
             Button("Xoá video, dữ liệu và nhãn", role: .destructive) { onDelete(card) }
         } message: { card in
-            Text(card.hasMotion ? "Không lấy lại được. Bản trong Watch, nếu còn, phải xoá trên Watch."
+            Text(card.isFilmOnly ? "Không lấy lại được." : card.hasMotion ? "Không lấy lại được. Bản trong Watch, nếu còn, phải xoá trên Watch."
                  : "Không lấy lại được. Watch chưa gửi xong dữ liệu của buổi này; phần còn trong Watch phải xoá trên Watch.")
         }
     }

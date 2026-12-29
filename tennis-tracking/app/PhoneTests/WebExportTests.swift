@@ -87,8 +87,30 @@ final class WebExportTests: XCTestCase {
             XCTAssertEqual(mine.strokes.map(\.id), theirs.strokes.map(\.id))
             XCTAssertEqual(mine.strokes.map(\.marked), theirs.strokes.map(\.marked))
             XCTAssertEqual(mine.strokes.map(\.modelKind), theirs.strokes.map(\.modelKind))
-            XCTAssertEqual(mine.strokes.map { $0.curve?.count }, theirs.strokes.map { $0.curve?.count })
+            XCTAssertEqual(mine.strokes.map(\.curve), theirs.strokes.map(\.curve))
             XCTAssertEqual(mine.track?.x.count, theirs.track?.x.count)
+        }
+    }
+
+    func testKeptCurvesGiveTheSameNumbers() async throws {
+        let sessions = try Self.fixture().input.sessions.filter { $0.session.measuresSwing && $0.samples != nil && $0.manifest != nil }
+        XCTAssertFalse(sessions.isEmpty)
+        let repository = try makeRepository(sessions)
+        for item in sessions {
+            let id = item.session.sessionID
+            // The samples of the fixture are fewer than its manifest promises.
+            var manifest = try XCTUnwrap(item.manifest)
+            manifest.chunks = [MotionChunkInfo(index: 0, count: 1, crc32: 0, bytes: 1)]
+            try repository.store.write(manifest, SessionStore.File.manifest, session: id)
+            let before = repository.fingerprint(id)
+            let first = try await repository.webSession(repository.bundle(id))
+            XCTAssertNotNil(try repository.store.read(CurveFile.self, SessionStore.File.curves, session: id))
+            XCTAssertEqual(repository.fingerprint(id), before, "a session is not sent again because its curves were kept")
+            // Without its samples, so the numbers can only come from the kept file.
+            await repository.releaseMotion()
+            try FileManager.default.removeItem(at: repository.store.url(SessionStore.File.chunk(0), session: id))
+            let second = try await repository.webSession(repository.bundle(id))
+            XCTAssertEqual(first, second)
         }
     }
 

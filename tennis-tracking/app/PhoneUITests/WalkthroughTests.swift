@@ -139,6 +139,30 @@ final class WalkthroughTests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
     }
 
+    /// The Watch is made up; everything from its packets on is the real screen.
+    func test6Live() throws {
+        app.launchArguments = ["-introSeen", "YES", "-rehearse-live"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Buổi chơi"].waitForExistence(timeout: 30))
+        settle(3)
+        let door = button("Xem trực tiếp")
+        for _ in 0..<4 where !door.isHittable { app.swipeUp(); settle() }
+        tap(door, "the way to the live screen")
+        shoot("50-live-ready")
+        tap(app.buttons["Start"], "Start", then: 9)
+        shoot("51-live")
+        XCUIDevice.shared.orientation = .landscapeRight
+        settle(3)
+        shoot("52-live-wide")
+        XCUIDevice.shared.orientation = .portrait
+        settle(2)
+        tap(app.buttons["Stop"], "Stop")
+        shoot("53-live-stop")
+        tap(app.sheets.buttons["Stop"].firstMatch, "Stop in the question", then: 3)
+        shoot("54-live-files")
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
     /// The simulator has no camera, so this ends at the screen that says so.
     func test4Record() throws {
         try open()

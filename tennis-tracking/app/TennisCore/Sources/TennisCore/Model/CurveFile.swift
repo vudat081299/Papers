@@ -26,5 +26,12 @@ public struct CurveFile: Codable, Equatable, Sendable {
         })
     }
 
+    /// Every one of these strokes is here, at the time it has now, in the form this version draws. Otherwise the file is made again.
+    public func holds(_ strokes: [StrokeEvent]) -> Bool {
+        guard fromS == TennisConfig.webCurveFromS, stepS == TennisConfig.webCurveStepS else { return false }
+        let times = Dictionary(curves.map { ($0.eventID, $0.tWatch) }, uniquingKeysWith: { first, _ in first })
+        return strokes.allSatisfy { times[$0.eventID] == $0.tWatch }
+    }
+
     enum CodingKeys: String, CodingKey { case fromS = "from_s", stepS = "step_s", curves }
 }

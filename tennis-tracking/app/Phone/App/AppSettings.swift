@@ -12,6 +12,12 @@ final class AppSettings {
     /// `nil` until the player has chosen one: then it follows the racket hand.
     var guideCorner: String? { didSet { store.set(guideCorner, forKey: "guideCorner") } }
     var wideLens: Bool { didSet { store.set(wideLens, forKey: "wideLens") } }
+    /// While filming, leave out what lies between the plays.
+    var keepsPlaysOnly: Bool { didSet { store.set(keepsPlaysOnly, forKey: "keepsPlaysOnly") } }
+    /// The player was told once, on a finished session, how much shorter it would have been.
+    var playHintSeen: Bool { didSet { store.set(playHintSeen, forKey: "playHintSeen") } }
+    /// Names this iPhone in the sessions it films; random, never a serial number.
+    let deviceID: String
     /// Random, so shared sessions carry no name.
     let playerID: String
 
@@ -25,6 +31,10 @@ final class AppSettings {
         guideCorner = store.string(forKey: "guideCorner")
         // The wide lens sees the whole baseline from 6 m; at 1x only about 7 of 11 m.
         wideLens = store.object(forKey: "wideLens") as? Bool ?? true
+        keepsPlaysOnly = store.bool(forKey: "keepsPlaysOnly")
+        playHintSeen = store.bool(forKey: "playHintSeen")
+        deviceID = store.string(forKey: "deviceID") ?? UUID().uuidString.lowercased()
+        store.set(deviceID, forKey: "deviceID")
         if let known = store.string(forKey: "playerID") {
             playerID = known
         } else {

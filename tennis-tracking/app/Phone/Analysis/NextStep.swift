@@ -1,21 +1,25 @@
 import Foundation
 import TennisCore
 
-/// What comes next for a session with all its motion, from what is on disk alone. One answer for showing it and for doing it.
+/// What comes next for a session with all its motion, or for one filmed without a Watch, from what is on disk alone. One answer for showing it and for doing it.
 enum NextStep: Equatable, Sendable {
-    case matchClocks, findStrokes, locate
+    case matchClocks, findStrokes, findPlays, locate
     /// Finished, or waiting for the player.
     case rest(AnalysisState)
 
     /// `model`: version of the classifier in this build; a session named by another one is named again. `nil` when it cannot be loaded.
     init(_ bundle: SessionBundle, model: String?) {
         let work = bundle.work
-        if bundle.hasVideo, bundle.sync == nil {
+        if bundle.hasVideo, bundle.sync == nil, !bundle.isFilmOnly {
             self = .matchClocks
-        } else if Self.areNamesOld(bundle, model: model) {
+        } else if !bundle.isFilmOnly, Self.areNamesOld(bundle, model: model) {
             self = .findStrokes
         } else if !bundle.hasVideo {
             self = .rest(work.videoRemoved ? .done : .noVideo)
+        } else if !bundle.frames.isEmpty, !PlaySearch.isCurrent(bundle) {
+            self = .findPlays
+        } else if bundle.isFilmOnly {
+            self = .rest(.done)
         } else if bundle.sync?.status == .failed {
             self = .rest(.blocked(Self.message(for: work.syncFailure ?? .clapsDisagree)))
         } else if work.positionsDone || work.positionsSkipped {

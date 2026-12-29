@@ -7,15 +7,15 @@ extension SessionRepository {
     nonisolated func webSession(_ bundle: SessionBundle) async throws -> WebSession? {
         let id = bundle.info.sessionID
         guard isReadyForWeb(id) else { return nil }
-        let film = try store.read(FilmRecord.self, SessionStore.File.film, session: id)
         let plays = try store.read(PlayFile.self, SessionStore.File.plays, session: id)
-        // Straight from the disk, so that the samples of the session on screen stay at hand. A damaged file of the Watch costs the curves, not the session.
-        let samples = bundle.info.measuresSwing ? (try? store.motion(session: id)) ?? [] : []
+        // A damaged file of the Watch costs the curves, not the session. Without a manifest only the samples say when it began.
+        let curves = await curves(bundle)
+        let samples = bundle.manifest == nil && bundle.info.measuresSwing ? (try? store.motion(session: id)) ?? [] : []
         let isSynthetic = bundle.info.drill == "synthetic"
             || FileManager.default.fileExists(atPath: folder(id).appendingPathComponent("truth.json").path)
         return WebSession(info: bundle.info, manifest: bundle.manifest, found: bundle.strokes?.strokes ?? [], events: bundle.events,
                           labels: bundle.labels, outcomes: bundle.outcomes, positions: bundle.positions, sync: bundle.sync,
-                          blocks: bundle.blocks, samples: samples, synthetic: isSynthetic, film: film, plays: plays)
+                          blocks: bundle.blocks, samples: samples, synthetic: isSynthetic, film: bundle.film, plays: plays, curves: curves)
     }
 
     nonisolated func isReadyForWeb(_ id: String) -> Bool {
@@ -29,14 +29,15 @@ extension SessionRepository {
 
     /// Changes with every file that `webSession` reads, and with the app that reads them, without opening one.
     nonisolated func fingerprint(_ id: String) -> String {
-        // Films, frame times and the log change without changing a number on the web.
+        // Films, frame times and the log change without changing a number on the web; the curves only repeat what is in the samples.
         let left: Set<String> = ["mov", "aside", "tmp", "tfrm", "txt"]
         let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
         let folder = folder(id)
         var parts = ["\(TennisConfig.webSchema) \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "")"]
         let walker = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: Array(keys))
         while let url = walker?.nextObject() as? URL {
-            guard !left.contains(url.pathExtension), let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true else { continue }
+            guard !left.contains(url.pathExtension), url.lastPathComponent != SessionStore.File.curves,
+                  let values = try? url.resourceValues(forKeys: keys), values.isRegularFile == true else { continue }
             let place = url.pathComponents.suffix(url.pathComponents.count - folder.pathComponents.count).joined(separator: "/")
             parts.append("\(place) \(values.fileSize ?? 0) \(values.contentModificationDate?.timeIntervalSince1970 ?? 0)")
         }

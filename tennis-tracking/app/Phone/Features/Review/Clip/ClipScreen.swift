@@ -19,17 +19,21 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
     let picture: Picture
     /// What the button to come closer goes to.
     let focus: PictureFocus?
+    /// Under the picture, never over the players. `nil` when the Watch says nothing about the video.
+    let moment: MomentStrip?
     private let track: Track
     private let side: Side
     private let page: Page
     @Binding private var framing: PictureFraming
 
-    init(_ clip: ClipPlayer, frame: Double, picture: Picture = .wide, focus: PictureFocus? = nil, framing: Binding<PictureFraming>,
+    init(_ clip: ClipPlayer, frame: Double, picture: Picture = .wide, focus: PictureFocus? = nil, moment: MomentStrip? = nil,
+         framing: Binding<PictureFraming>,
          @ViewBuilder track: () -> Track, @ViewBuilder side: () -> Side, @ViewBuilder page: () -> Page) {
         self.clip = clip
         self.frame = frame
         self.picture = picture
         self.focus = focus
+        self.moment = moment
         _framing = framing
         self.track = track()
         self.side = side()
@@ -64,7 +68,10 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
     private var wide: some View {
         PictureStage {
             VStack(spacing: Space.m) {
-                video.aspectRatio(16 / 9, contentMode: .fit)
+                VStack(spacing: Space.s) {
+                    video.aspectRatio(16 / 9, contentMode: .fit)
+                    if let moment { moment.padding(.horizontal, Space.page) }
+                }
                 ClipControls(clip: clip, frame: frame, framing: $framing).padding(.horizontal, Space.l)
                 if Self.hasTrack { track.frame(maxHeight: 76).padding(.horizontal, Space.page) }
             }
@@ -77,16 +84,24 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
         // The page needs 396 points for the facts of a stroke; the picture takes what is left.
         let height: CGFloat = min(460, max(280, whole - 368))
         return PictureStage {
-            video
-                .overlay(alignment: .top) {
-                    LinearGradient(colors: [Palette.scrim.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom).frame(height: 140).allowsHitTesting(false)
-                }
-                .overlay(alignment: .bottom) {
-                    ClipControls(clip: clip, frame: frame, framing: $framing).padding(.horizontal, Space.l).padding(.bottom, Radius.page + 14)
-                }
-                .frame(height: height)
+            VStack(spacing: 0) {
+                filmed.frame(maxHeight: .infinity)
+                if let moment { moment.padding(.horizontal, Space.page).padding(.vertical, 6).padding(.bottom, Radius.page) }
+            }
+            .frame(height: height)
         } page: { page }
         .ignoresSafeArea(edges: .top)
+    }
+
+    /// The picture with its controls. The round corners of the page lie over it only when no numbers are between the two.
+    private var filmed: some View {
+        video
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Palette.scrim.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom).frame(height: 140).allowsHitTesting(false)
+            }
+            .overlay(alignment: .bottom) {
+                ClipControls(clip: clip, frame: frame, framing: $framing).padding(.horizontal, Space.l).padding(.bottom, moment == nil ? Radius.page + 14 : Space.s)
+            }
     }
 
     // MARK: On its side
@@ -96,6 +111,7 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
             ClipControls(clip: clip, frame: frame, framing: $framing, isUpright: true)
             VStack(spacing: Space.xs) {
                 video.aspectRatio(16 / 9, contentMode: .fit)
+                moment
                 if Self.hasTrack { track.frame(height: 48) }
             }
             .frame(maxWidth: .infinity)

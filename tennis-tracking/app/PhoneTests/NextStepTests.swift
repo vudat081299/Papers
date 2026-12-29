@@ -36,6 +36,31 @@ final class NextStepTests: XCTestCase {
         check(.rest(.done)) { $0.hasVideo = false; $0.work.videoRemoved = true }
     }
 
+    func testThePlaysAreLookedForInEveryFilm() {
+        check(.findPlays) { $0.frames = [0, 1] }
+        check(.findPlays) { $0.frames = [0, 1]; $0.sync?.status = .failed }
+        check(.findPlays) { $0.frames = [0, 1]; $0.work.positionsDone = true }
+        check(.locate) { $0.frames = [0, 1]; $0.plays = PlaySearch.file(hits: [0.5], in: $0) }
+        check(.rest(.done)) { $0.frames = [0, 1]; $0.hasVideo = false; $0.work.videoRemoved = true }
+    }
+
+    func testAFilmWithoutAWatchHasOneStep() {
+        func alone(_ change: @escaping (inout SessionBundle) -> Void = { _ in }) -> (inout SessionBundle) -> Void {
+            { bundle in
+                (bundle.sync, bundle.strokes, bundle.calibrations, bundle.frames) = (nil, nil, [], [0, 1])
+                let device = DeviceInfo.iPhone(id: "x", model: nil, os: nil, videoHeight: 1080, frameRate: 60, audioRate: nil)
+                bundle.film = FilmRecord(device: device, keeps: .all, fromT: 0, toT: 1, withoutWatch: true)
+                change(&bundle)
+            }
+        }
+        check(.findPlays, alone())
+        check(.rest(.done), alone { $0.plays = PlaySearch.file(hits: [], in: $0) })
+        check(.rest(.noVideo), alone { $0.hasVideo = false })
+        check(.rest(.done), alone { $0.hasVideo = false; $0.work.videoRemoved = true })
+        check(.rest(.done), alone { $0.frames = [] })
+        check(.matchClocks, alone { $0.film?.withoutWatch = nil })
+    }
+
     func testAFailedMatchStillGetsItsStrokesNamed() {
         check(.findStrokes) { $0.sync?.status = .failed; $0.strokes = nil }
         check(.rest(.blocked(NextStep.message(for: .noClaps)))) { $0.sync?.status = .failed; $0.work.syncFailure = .noClaps }

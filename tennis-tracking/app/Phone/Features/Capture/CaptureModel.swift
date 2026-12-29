@@ -20,6 +20,10 @@ final class CaptureModel {
     /// The recording on screen, kept after Stop so that the Watch can still be stopped.
     struct Recording {
         var info: SessionInfo
+        /// Only the iPhone records.
+        var withoutWatch = false
+        /// Seconds kept so far; `nil` when everything is.
+        var kept: Double?
         /// `nil` until the film runs.
         var startedAt: Date?
         var dropped = 0
@@ -42,6 +46,8 @@ final class CaptureModel {
     var consentGiven = false
     /// Empty for every new session: a name left over from the last one would spoil the comparison between sessions.
     var drill = ""
+    /// The player films without the Watch although there is one.
+    var skipsWatch = false
     var error: String?
 
     let app: AppModel
@@ -55,6 +61,8 @@ final class CaptureModel {
     @ObservationIgnored private lazy var engine = CaptureEngine { [weak self] event in
         Task { @MainActor in self?.handle(event) }
     }
+    /// Notes how long the film is while it runs.
+    @ObservationIgnored private var timekeeper: Task<Void, Never>?
     /// Changes when the screen is opened or closed, so that an opening still under way knows that it is out of date.
     @ObservationIgnored private var visit = 0
 
@@ -71,6 +79,12 @@ final class CaptureModel {
     var lens: CameraLens { app.settings.wideLens && CaptureEngine.hasUltraWide ? .ultraWide : .wide }
     /// The Watch's own word when it is there, the player's choice otherwise.
     var isOnWrongWrist: Bool { (app.link.status?.wrist ?? app.settings.watchWrist) != (recording?.info.racketHand ?? app.settings.racketHand) }
+
+    /// There is none to wait for, or the player does without. A Watch that already records is never left out.
+    var filmsWithoutWatch: Bool {
+        if let recording { return recording.withoutWatch }
+        return !app.link.isRecording && (skipsWatch || !app.link.availability.hasWatch)
+    }
 
     // MARK: Opening and closing the screen
 
@@ -145,15 +159,19 @@ final class CaptureModel {
 
     func start() async {
         guard setup().blocker == nil else { return }
+        let withoutWatch = filmsWithoutWatch
         phase = .starting
+        // The blocks of a trial are strokes of the Watch.
+        if withoutWatch { blocks.choose(nil) }
         if let wrist = app.link.status?.wrist { app.settings.watchWrist = wrist }
-        let known = await sessionOnTheWatch()
+        let known = withoutWatch ? nil : await sessionOnTheWatch()
         let info = known ?? app.settings.newSession(phoneModel: Device.model, drill: drill)
-        recording = Recording(info: info)
+        let plan = FilmFile.Plan(device: .thisPhone(id: app.settings.deviceID), keeps: app.settings.keepsPlaysOnly ? .plays : .all, withoutWatch: withoutWatch)
+        recording = Recording(info: info, withoutWatch: withoutWatch, kept: plan.keeps == .plays ? 0 : nil)
         keeper.prepare()
         do {
             try await camera.lockForFilming()
-            try await film.open(info, isKnown: known != nil, calibration: camera.calibration)
+            try await film.open(info, isKnown: known != nil, calibration: camera.calibration, plan: plan)
         } catch {
             Log.fail(.capture, "start filming", error)
             keeper.end()
@@ -162,7 +180,7 @@ final class CaptureModel {
             self.error = "Chưa bắt đầu quay được. " + ErrorText.advice(error)
             return
         }
-        Log.note(.session, (known == nil ? "filming" : "filming again") + ", \(lens.rawValue) lens")
+        Log.note(.session, (known == nil ? "filming" : "filming again") + ", \(lens.rawValue) lens, keeps \(plan.keeps.rawValue)" + (withoutWatch ? ", no Watch" : ""))
         recording?.startedAt = Date()
         phase = .recording
         do {
@@ -172,15 +190,25 @@ final class CaptureModel {
             Log.fail(.capture, "allow alarms while recording", error)
         }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        app.link.onBlock = { [weak self] press in Task { await self?.take(press) } }
-        watch.begin(info)
+        if !withoutWatch {
+            app.link.onBlock = { [weak self] press in Task { await self?.take(press) } }
+            watch.begin(info)
+        }
         keeper.begin()
+        let film = film
+        timekeeper = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(30))
+                if !Task.isCancelled { await film.noteTime(info.sessionID) }
+            }
+        }
     }
 
-    /// The Watch is still recording a session this phone knows: the app was closed or stopped in between.
+    /// The Watch is still recording a session this phone films: the app was closed or stopped in between. One the Watch started alone has no
+    /// phone in it, though its first files may be here; that film gets a session of its own and is joined with it afterwards.
     private func sessionOnTheWatch() async -> SessionInfo? {
         guard app.link.isRecording, let id = app.link.status?.sessionID else { return nil }
-        return (try? await app.repository.info(id)) ?? nil
+        return (try? await app.repository.info(id)).flatMap { $0?.phoneModel == nil ? nil : $0 }
     }
 
     /// `reason`: filming ends by itself. Only the player's own Stop also stops the Watch.
@@ -193,18 +221,19 @@ final class CaptureModel {
         Log.note(.session, "filming ends: \(reason ?? "Stop pressed")")
         watch.end()
         keeper.end()
+        timekeeper?.cancel()
         app.link.onBlock = nil
         await finishBlock()
         let trial = blocks.played(in: id)
         blocks.choose(nil)
         if let reason { push(camera: .stopped, reason: reason, stored: true) }
-        let closed = await film.close(dropped: recording?.dropped ?? 0)
+        let closed = await film.close(dropped: recording?.dropped ?? 0, hasWatch: !filmsWithoutWatch)
         if !closed.hasFilmed { UINotificationFeedbackGenerator().notificationOccurred(.error) }
         let notes = ([reason].compactMap { $0 } + closed.notes).joined(separator: " ")
         let note = notes.isEmpty ? nil : notes
         // After the video, so closing the file never waits for the Watch.
         if reason == nil { await stopWatch() }
-        await film.noteEnd(of: id, dropped: closed.dropped, note: note)
+        await film.noteEnd(of: id, closed, note: note)
         let finalID = await app.recordingFinished(id)
         let watchID = try? await app.repository.work(finalID).watchSessionID
         phase = .finished(Finished(sessionID: finalID, hasFilmed: closed.hasFilmed, note: note, watchSessionID: watchID, trial: trial))
@@ -213,7 +242,8 @@ final class CaptureModel {
 
     /// The Watch goes on after the camera stopped by itself, until the player says so here or there.
     func stopWatch() async {
-        guard let id = recording?.info.sessionID else { return }
+        guard let recording, !recording.withoutWatch else { return }
+        let id = recording.info.sessionID
         push(wantsRecording: false, camera: .stopped, stored: true)
         await watch.stopWatch(id)
     }
@@ -224,6 +254,7 @@ final class CaptureModel {
         recording = nil
         consentGiven = false
         drill = ""
+        skipsWatch = false
         camera.forgetFraming()
         await open()
     }
@@ -239,6 +270,7 @@ final class CaptureModel {
     private func handle(_ event: CaptureEngine.Event) {
         switch event {
         case .dropped(let count): recording?.dropped = count
+        case .kept(let seconds): recording?.kept = seconds
         case .interrupted(let reason): keeper.interrupted(reason)
         case .resumed: keeper.resumed()
         case .cameraFailed:
@@ -275,7 +307,7 @@ final class CaptureModel {
     // MARK: The Watch
 
     private func push(wantsRecording: Bool = true, camera: PhoneState.Camera? = nil, reason: String? = nil, stored: Bool) {
-        guard let recording else { return }
+        guard let recording, !recording.withoutWatch else { return }
         let camera = camera ?? (keeper.pause == nil ? .filming : .paused)
         app.link.push(PhoneState(session: recording.info, wantsRecording: wantsRecording, camera: camera, reason: reason ?? keeper.pause?.reason ?? "",
                                  block: wantsRecording && isRecording ? blocks.cue : nil), stored: stored)
@@ -314,12 +346,14 @@ final class CaptureModel {
     func beginBlock() {
         guard isRecording, blocks.current != nil, blocks.current?.startedAt == nil else { return }
         blocks.begin(at: engine.now())
+        engine.setBlock(since: blocks.current?.startedAt)
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         push(stored: true)
     }
 
     func finishBlock(at time: Double? = nil) async {
         guard let id = recording?.info.sessionID else { return }
+        defer { engine.setBlock(since: blocks.current?.startedAt) }
         do {
             guard try await blocks.finish(at: time ?? engine.now(), session: id) else { return }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -333,6 +367,7 @@ final class CaptureModel {
     private func take(_ press: BlockPress) async {
         guard isRecording, press.sessionID == recording?.info.sessionID else { return }
         if let end = blocks.take(press, now: engine.now(), unix: Date().timeIntervalSince1970) { await finishBlock(at: end) }
+        engine.setBlock(since: blocks.current?.startedAt)
         push(stored: true)
     }
 }

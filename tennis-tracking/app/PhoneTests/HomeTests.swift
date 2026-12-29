@@ -86,16 +86,16 @@ final class HomeTests: XCTestCase {
     // MARK: The analysis
 
     func testStoryOfARunningAnalysis() {
-        let session = AnalysisStory.Session(hasVideo: true, strokes: 214, isClockMatched: true)
+        let session = AnalysisStory.Session(hasVideo: true, strokes: 214, isClockMatched: true, hasPlays: true)
         let locating = AnalysisStory(.running(.locate, 0.42), session: session, timeLeft: "Còn khoảng 4 phút")!
         XCTAssertEqual(locating.count.value, "42%")
         XCTAssertEqual(locating.count.caption, "còn khoảng 4 phút")
-        XCTAssertEqual(locating.steps.map(\.progress), [.done, .done, .running])
+        XCTAssertEqual(locating.steps.map(\.progress), [.done, .done, .done, .running])
         XCTAssertEqual(locating.steps[1].detail, "214 cú")
         XCTAssertFalse(locating.isStopped)
         let finding = AnalysisStory(.running(.detect, 0.5), session: .init(hasVideo: true), timeLeft: "Còn khoảng 4 phút")!
-        XCTAssertEqual(finding.count.caption, "bước 2 trên 3", "the end of an early step is not the end")
-        XCTAssertEqual(finding.steps.map(\.progress), [.waiting, .running, .waiting])
+        XCTAssertEqual(finding.count.caption, "bước 2 trên 4", "the end of an early step is not the end")
+        XCTAssertEqual(finding.steps.map(\.progress), [.waiting, .running, .waiting, .waiting])
     }
 
     func testStoryOfAStoppedAnalysis() {
@@ -104,11 +104,24 @@ final class HomeTests: XCTestCase {
         XCTAssertNil(asking.share, "nothing goes on while the app waits")
         XCTAssertEqual(asking.choices.map(\.request), [.pickWearer([95])])
         XCTAssertTrue(asking.canSkipPlaces && asking.isStopped)
-        XCTAssertEqual(asking.steps[2].detail, "chờ bạn")
+        XCTAssertEqual(asking.steps[3].detail, "chờ bạn")
         XCTAssertEqual(AnalysisStory(.blocked("vì"), session: session)!.choices.map(\.request), [.matchClock, .start])
         XCTAssertFalse(AnalysisStory(.failed("vì"), session: .init(hasVideo: true))!.canSkipPlaces, "there are no strokes to look at yet")
         XCTAssertTrue(AnalysisStory(.waitingForWatch(received: 0, total: nil), session: session)!.choices.isEmpty)
         XCTAssertNil(AnalysisStory(.done, session: session))
+    }
+
+    func testStoryOfAFilmWithoutAWatch() {
+        let session = AnalysisStory.Session(hasVideo: true, isFilmOnly: true)
+        let story = AnalysisStory(.running(.plays, 0.4), session: session, timeLeft: "Còn khoảng 4 phút")!
+        XCTAssertEqual(story.steps.map(\.kind), [.plays])
+        XCTAssertEqual(story.count.caption, "còn khoảng 4 phút", "its only step is its last")
+        XCTAssertNil(story.next, "there will be nothing to record")
+        XCTAssertFalse(AnalysisStory(.queued, session: session)!.count.caption.contains("cú"))
+        XCTAssertEqual(HomeSubject(story: nil, minutes: nil, isFilmOnly: true), .plays(nil))
+        let waiting = AnalysisStory.Session(hasVideo: true, canDoWithoutWatch: true)
+        XCTAssertEqual(AnalysisStory(.waitingForWatch(received: 0, total: nil), session: waiting)!.choices.map(\.request), [.doWithoutWatch])
+        XCTAssertTrue(AnalysisStory(.waitingForWatch(received: 2, total: 9), session: waiting)!.choices.isEmpty, "the Watch is sending")
     }
 
     // MARK: Pointing at the player

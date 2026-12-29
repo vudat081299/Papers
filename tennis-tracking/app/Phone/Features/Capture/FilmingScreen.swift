@@ -29,7 +29,7 @@ struct FilmingScreen: View {
             Button("Stop", role: .destructive) { act(.stop) }
             Button("Quay tiếp", role: .cancel) {}
         } message: {
-            Text("Máy vẫn đang quay. Vỗ tay ba cái trước máy ngay bây giờ rồi bấm Stop: hai cụm vỗ tay giúp khớp giờ chắc hơn.")
+            Text("Máy vẫn đang quay." + (state.watch == nil ? "" : " Vỗ tay ba cái trước máy ngay bây giờ rồi bấm Stop: hai cụm vỗ tay giúp khớp giờ chắc hơn."))
         }
     }
 
@@ -102,7 +102,7 @@ struct FilmingScreen: View {
     // MARK: Both
 
     @ViewBuilder private var clock: some View {
-        if let startedAt = state.startedAt { FilmingClock(seconds: now.timeIntervalSince(startedAt)) }
+        if let startedAt = state.startedAt { FilmingClock(seconds: now.timeIntervalSince(startedAt), kept: state.kept(at: now)) }
     }
 
     @ViewBuilder private func buttons(_ scene: FilmingScene) -> some View {
@@ -126,6 +126,8 @@ private extension EdgeInsets {
 @MainActor
 private struct FilmingClock: View {
     let seconds: Double
+    /// How much of it is stored, when that is not everything.
+    let kept: String?
     @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 80
 
     var body: some View {
@@ -134,6 +136,7 @@ private struct FilmingClock: View {
                 .font(.system(size: size, weight: .bold)).monospacedDigit().tracking(-3)
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .accessibilityLabel("Đã quay \(Format.spokenDuration(seconds))")
+            if let kept { Text(kept).font(.headline).monospacedDigit() }
             Text("Đừng khoá máy, khoá là ngừng quay").font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.white)

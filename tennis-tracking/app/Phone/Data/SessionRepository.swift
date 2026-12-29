@@ -58,9 +58,11 @@ actor SessionRepository {
         guard let info = try info(id) else { throw CocoaError(.fileNoSuchFile) }
         var bundle = SessionBundle(info: info)
         bundle.manifest = try read(MotionManifest.self, SessionStore.File.manifest, id)
+        bundle.film = try read(FilmRecord.self, SessionStore.File.film, id)
         bundle.hasVideo = FileManager.default.fileExists(atPath: videoURL(id).path)
         bundle.frames = try frames(id)
         bundle.calibrations = try read([CalibrationRecord].self, SessionStore.File.calibration, id) ?? []
+        bundle.plays = try read(PlayFile.self, SessionStore.File.plays, id)
         bundle.sync = try read(SyncRecord.self, SessionStore.File.sync, id)
         bundle.strokes = try read(StrokeFile.self, SessionStore.File.strokes, id)
         bundle.labels = try read([StrokeLabel].self, SessionStore.File.labels, id) ?? []
@@ -139,6 +141,9 @@ actor SessionRepository {
         return (files.filter { $0.hasSuffix(".tmot") }.count, manifest?.chunks.count)
     }
 
+    /// What was read last, if it is this recording.
+    func motionAtHand(_ id: String) -> [MotionSample]? { motionCache.flatMap { $0.id == id ? $0.samples : nil } }
+
     func releaseMotion() { motionCache = nil }
 
     // MARK: Writing
@@ -178,6 +183,7 @@ actor SessionRepository {
         }
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: url, options: .atomic)
+        try? FileManager.default.removeItem(at: store.url(SessionStore.File.curves, session: id))
         releaseMotion()
     }
 
@@ -292,6 +298,7 @@ actor SessionRepository {
     /// The app was closed while it filmed. `seconds`: how long a film can be played.
     func closeInterrupted(_ id: String, seconds: @Sendable (URL) async throws -> Double) async throws {
         let films = await VideoParts.repair(in: folder(id), seconds: seconds)
+        try endFilmAtLastFrame(id)
         try updateWork(id) {
             $0.recordingOpen = false
             $0.stopReason = "App bị đóng đột ngột khi đang quay. Phần đã lưu vẫn dùng được." + (films > 1 ? " " + VideoParts.note(films) : "")
@@ -349,7 +356,7 @@ actor SessionRepository {
         info.phoneModel = phone.phoneModel
         info.drill = info.drill ?? phone.drill
         try store.write(info, SessionStore.File.session, session: watchID)
-        let names = [SessionStore.File.frames, SessionStore.File.calibration, SessionStore.File.blocks, SessionStore.File.video]
+        let names = [SessionStore.File.frames, SessionStore.File.film, SessionStore.File.plays, SessionStore.File.calibration, SessionStore.File.blocks, SessionStore.File.video]
             + VideoParts.extraFiles(in: folder(phoneID))
         for name in names {
             let source = store.url(name, session: phoneID)
@@ -357,6 +364,11 @@ actor SessionRepository {
             let target = store.url(name, session: watchID)
             if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
             try FileManager.default.moveItem(at: source, to: target)
+        }
+        // It has its Watch now.
+        if var film = try filmRecord(watchID), film.withoutWatch != nil {
+            film.withoutWatch = nil
+            try store.write(film, SessionStore.File.film, session: watchID)
         }
         merged.watchSessionID = nil
         merged.handsCorrected = watch.handsCorrected

@@ -69,6 +69,8 @@ enum VideoParts {
         let counts = existing(in: folder).map { (part: $0, frames: times($0, in: folder).count) }
         guard let best = counts.max(by: { $0.frames < $1.frames }), best.part != 1,
               best.frames > counts.first(where: { $0.part == 1 })?.frames ?? 0 else { return }
+        // They were heard in the other film.
+        try? FileManager.default.removeItem(at: folder.appendingPathComponent(SessionStore.File.plays))
         for name in [video, frames] {
             let (main, other) = (name(1, folder), name(best.part, folder))
             let aside = main.appendingPathExtension("aside")

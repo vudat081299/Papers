@@ -16,6 +16,7 @@ struct FinishedState: Equatable, Sendable {
     var seconds: Double?
     /// What the player should know about the film.
     var note: String?
+    var hasWatch = true
     var isWatchRecording = false
     var trial: PlayedTrial?
     var analysis: AnalysisState?
@@ -27,11 +28,11 @@ struct FinishedState: Equatable, Sendable {
 
     var steps: [Step] {
         [Step(title: "Video", detail: hasFilmed ? "Đã lưu" : "Không có hình", progress: hasFilmed ? .done : .failed),
-         transfer,
-         Step(title: "Phân tích", detail: work.detail, progress: work.progress)]
+         hasWatch ? transfer : nil,
+         Step(title: "Phân tích", detail: work.detail, progress: work.progress)].compactMap { $0 }
     }
 
-    var waitsForWatch: Bool { transfer.progress == .active }
+    var waitsForWatch: Bool { hasWatch && transfer.progress == .active }
 
     private var transfer: Step {
         guard case .waitingForWatch(let received, let total) = analysis else {
@@ -49,7 +50,7 @@ struct FinishedState: Equatable, Sendable {
         case .needsCalibration, .needsWearer, .blocked: return ("Cần bạn giúp", .active)
         case .failed: return ("Gặp lỗi", .failed)
         case .done, .noVideo: return ("Xong", .done)
-        case .waitingForWatch, .none: return ("Chờ Watch", .waiting)
+        case .waitingForWatch, .none: return (hasWatch ? "Chờ Watch" : "Sắp làm", .waiting)
         }
     }
 }

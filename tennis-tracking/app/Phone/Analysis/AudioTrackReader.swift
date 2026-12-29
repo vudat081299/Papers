@@ -13,8 +13,9 @@ struct AudioTrackReader {
         var hits: [Double] = []
     }
 
-    /// `startTime` is the host time of movie time zero.
-    static func sounds(in url: URL, startTime: Double, progress: (Double) -> Void) async throws -> Sounds {
+    /// `startTime` is the host time of movie time zero. `holes`: movie times without pictures. Silence there says nothing about the court,
+    /// and would make every breath of wind after it sound like a ball.
+    static func sounds(in url: URL, startTime: Double, holes: [ClosedRange<Double>] = [], progress: (Double) -> Void) async throws -> Sounds {
         let asset = AVURLAsset(url: url)
         guard let track = try await asset.loadTracks(withMediaType: .audio).first else { return Sounds() }
         let duration = try await asset.load(.duration).seconds
@@ -35,6 +36,7 @@ struct AudioTrackReader {
         var sounds = Sounds()
         var window: [Float] = []
         var windowStart = 0.0
+        var hole = 0
         let full = Int(windowSeconds * sampleRate)
         let overlap = Int(overlapSeconds * sampleRate)
 
@@ -50,6 +52,9 @@ struct AudioTrackReader {
             let count = CMBlockBufferGetDataLength(block) / MemoryLayout<Float>.size
             guard count > 0 else { continue }
             let time = CMSampleBufferGetPresentationTimeStamp(sample).seconds
+            let middle = time + Double(count) / sampleRate / 2
+            while hole < holes.count, holes[hole].upperBound < middle { hole += 1 }
+            if hole < holes.count, holes[hole].contains(middle) { continue }
             let expected = windowStart + Double(window.count) / sampleRate
             let gap = window.isEmpty ? 0 : time - expected
             if gap > overlapSeconds {

@@ -16,7 +16,11 @@ enum FakeMedia {
     /// Which model the app carries under each name; none unless a test puts one there.
     nonisolated(unsafe) static var models: [String: any StrokeClassifying] = [:]
 
+    /// How often the sound of a film was read.
+    nonisolated(unsafe) static var timesHeard = 0
+
     static func reset() {
+        timesHeard = 0
         models = [:]
         people = { _ in [] }
         isFound = { _, _, _ in true }
@@ -57,7 +61,10 @@ struct PersonDetector {
 
 struct AudioTrackReader {
     struct Sounds: Sendable { var claps: [[Double]] = []; var hits: [Double] = [] }
-    static func sounds(in url: URL, startTime: Double, progress: (Double) -> Void) async throws -> Sounds { FakeMedia.sounds }
+    static func sounds(in url: URL, startTime: Double, holes: [ClosedRange<Double>] = [], progress: (Double) -> Void) async throws -> Sounds {
+        FakeMedia.timesHeard += 1
+        return FakeMedia.sounds
+    }
 }
 
 enum CoreMLClassifier { static func bundled(_ name: String) async throws -> any StrokeClassifying { FakeMedia.models[name] ?? NoClassifier() } }

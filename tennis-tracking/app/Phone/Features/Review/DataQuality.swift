@@ -3,7 +3,7 @@ import TennisCore
 
 /// How far the numbers of a session can be trusted: the measured facts, and the ones the player should know about.
 struct DataQuality: Sendable {
-    struct Line: Identifiable, Sendable {
+    struct Line: Identifiable, Equatable, Sendable {
         let title: String
         let value: String
         var id: String { title }
@@ -18,9 +18,11 @@ struct DataQuality: Sendable {
     private(set) var concerns: [String] = []
     /// The player can check the clocks on three strokes.
     let hasUnverifiedClocks: Bool
+    let devices: DeviceFacts
 
     init(_ bundle: SessionBundle) {
         hasUnverifiedClocks = bundle.hasVideo && bundle.sync?.status == .unverified
+        devices = DeviceFacts(bundle)
         if let reason = bundle.work.stopReason { concerns.append(reason) }
         watch(bundle)
         if bundle.hasVideo { video(bundle) }
@@ -41,6 +43,8 @@ struct DataQuality: Sendable {
         let lost: Double = manifest.gaps.reduce(0) { $0 + $1.seconds }
         add("Khoảng trống", manifest.gaps.isEmpty ? "không có" : "\(manifest.gaps.count) chỗ, tổng \(Format.number(lost, digits: 1)) giây",
             concern: manifest.gaps.isEmpty ? nil : "Dữ liệu cổ tay có chỗ bị trống. Cú đánh trong đó không được tính.")
+        // Lost, not unmeasured: `DeviceFacts` speaks of what the device cannot do.
+        if manifest.device != nil, bundle.capabilities.state(.heart) == .lost { add("Nhịp tim", "không nhận được số nào") }
     }
 
     private mutating func video(_ bundle: SessionBundle) {

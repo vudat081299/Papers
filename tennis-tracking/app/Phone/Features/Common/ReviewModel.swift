@@ -12,12 +12,16 @@ final class ReviewModel {
     private(set) var items: [StrokeItem] = []
     private(set) var rows: [ShotRow] = []
     private(set) var rejected: [StrokeItem] = []
+    /// `nil` until the parts with a ball in play were looked for.
+    private(set) var plays: PlayTimeline?
     private(set) var loadFailed = false
     var error: String?
+    @ObservationIgnored let swings: SwingHistory
 
     init(app: AppModel, sessionID: String) {
         self.app = app
         self.sessionID = sessionID
+        swings = SwingHistory(repository: app.repository)
     }
 
     var state: AnalysisState? { app.analysis.states[sessionID] }
@@ -50,6 +54,7 @@ final class ReviewModel {
             items = result.items
             rows = result.rows
             rejected = result.rejected
+            plays = result.plays
             loadFailed = false
         } catch {
             Log.fail(.data, "read a session", error)
@@ -58,10 +63,10 @@ final class ReviewModel {
     }
 
     nonisolated private static func read(_ repository: SessionRepository, _ id: String) async throws
-        -> (bundle: SessionBundle, rows: [ShotRow], items: [StrokeItem], rejected: [StrokeItem]) {
+        -> (bundle: SessionBundle, rows: [ShotRow], items: [StrokeItem], rejected: [StrokeItem], plays: PlayTimeline?) {
         let bundle = try await repository.bundle(id)
         let rows = bundle.rows
-        return (bundle, rows, StrokeItem.build(bundle, rows: rows), StrokeItem.rejected(bundle))
+        return (bundle, rows, StrokeItem.build(bundle, rows: rows), StrokeItem.rejected(bundle), PlayTimeline(bundle))
     }
 
     // MARK: Labels

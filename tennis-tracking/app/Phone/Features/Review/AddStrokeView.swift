@@ -23,7 +23,7 @@ struct AddStrokeView: View {
 
     var body: some View {
         NavigationStack {
-            ClipScreen(clip, frame: model.frameSeconds, framing: $framing) {
+            ClipScreen(clip, frame: model.frameSeconds, moment: model.moment(on: clip, curve: curve), framing: $framing) {
                 SpeedCurve(curve: curve, clip: clip)
             } side: {
                 VStack(spacing: Space.s) {

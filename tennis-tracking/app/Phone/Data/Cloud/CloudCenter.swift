@@ -38,6 +38,8 @@ final class CloudCenter {
     /// Something changed during a pass.
     @ObservationIgnored private var isBehind = false
     @ObservationIgnored private var failures = 0
+    /// Sessions somebody waits for at the web page.
+    @ObservationIgnored private var awaited: Set<String> = []
 
     init(client: CloudClient?, repository: SessionRepository, ledger: URL, wait: @escaping @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
         self.client = client
@@ -53,6 +55,8 @@ final class CloudCenter {
     var account: CloudAccount? { ledger.account }
     /// The player has read what is sent and wants it.
     var hasAgreed: Bool { account.map { ledger.agreed.contains($0.userID) } ?? false }
+    /// Whose live row may be written now.
+    var liveUser: String? { client != nil && hasAgreed && ledger.isAutomatic ? account?.userID : nil }
     func count(_ standing: CloudStanding) -> Int { standings.values.filter { $0 == standing }.count }
 
     // MARK: When to send
@@ -82,9 +86,22 @@ final class CloudCenter {
     func changed() {
         guard hasStarted, account != nil else { return }
         isBehind = running != nil
-        Task { await look() }
+        Task {
+            await look()
+            sendAwaited()
+        }
         // While the server is away, the next try has its time already.
         if failures == 0 { schedule(after: 4) }
+    }
+
+    /// This session was watched live on the web, so it goes there as soon as its analysis is over, whatever failed before.
+    func expect(_ id: String) { awaited.insert(id) }
+
+    private func sendAwaited() {
+        let skipped = surroundings?.skipping() ?? []
+        guard awaited.contains(where: { standings[$0] == .waiting && !skipped.contains($0) }) else { return }
+        failures = 0
+        schedule(after: 0)
     }
 
     /// The app is on screen again, or the network is back.
@@ -167,9 +184,10 @@ final class CloudCenter {
         running = nil
         await look()
         if failures > 0 {
-            schedule(after: Self.pause(afterFailures: failures) * .random(in: 0.8...1.2))
+            let pause = awaited.isEmpty || failures > 5 ? Self.pause(afterFailures: failures) : 3
+            schedule(after: pause * .random(in: 0.8...1.2))
         } else if isBehind {
-            schedule(after: 1)
+            schedule(after: awaited.isEmpty ? 1 : 0)
         }
     }
 
@@ -184,9 +202,10 @@ final class CloudCenter {
         guard let account else { return standings = [:] }
         guard let survey = try? await CloudSurvey.read(repository, ledger, for: account.userID), self.account == account else { return }
         standings = survey.standings
+        awaited = awaited.filter { standings[$0] == nil || standings[$0] == .waiting || standings[$0] == .unfinished }
     }
 
-    private func loseLogin() async {
+    func loseLogin() async {
         await change { $0.account = nil }
         activity = .failed(.signedOut)
         hasLostLogin = true

@@ -49,6 +49,8 @@ struct DemoRun {
         if Double(found) < 0.95 * Double(truth.strokes.count) { all.append("only \(found) of \(truth.strokes.count) strokes") }
         if seenShare <= 0.8 { all.append("player seen in \(seenShare) of the frames") }
         if placed < truth.strokes.count { all.append("only \(placed) strokes have a place") }
+        if let count = bundle.plays?.plays.reduce(0, { $0 + $1.strokes }), count < found { all.append("only \(count) strokes lie in a play") }
+        if bundle.plays?.hits.isEmpty ?? true { all.append("no ball heard") }
         if longestGap > 1.5 { all.append("nobody seen for \(longestGap) s") }
         if runError >= 0.5 { all.append("run speed off by \(runError) m/s") }
         if swapped > 0 { all.append("\(swapped) strokes on the wrong side of running and set") }
@@ -66,7 +68,7 @@ struct DemoRun {
         let folder = sessions.appendingPathComponent(truth.session_id, isDirectory: true)
         try files.copyItem(at: source, to: folder)
         // What the app must work out by itself.
-        for name in [SessionStore.File.sync, SessionStore.File.strokes, SessionStore.File.positions] {
+        for name in [SessionStore.File.sync, SessionStore.File.strokes, SessionStore.File.positions, SessionStore.File.plays] {
             try? files.removeItem(at: folder.appendingPathComponent(name))
         }
 

@@ -32,7 +32,7 @@ struct FilmingStatus: View {
         case .filming(.waitForWatch(let signal), _):
             FieldPill(text: signal.problems.first?.title ?? "") { Image(systemName: "applewatch.slash").foregroundStyle(Palette.nightAmber).accessibilityHidden(true) }
         case .filming:
-            FieldPill(text: "Watch đang ghi") {
+            FieldPill(text: state.watch == nil ? "Đang quay, không có Watch" : "Watch đang ghi") {
                 Image(systemName: "circle.fill").font(.caption).foregroundStyle(Palette.recording)
                     .symbolEffect(.pulse, isActive: !reduceMotion).accessibilityHidden(true)
             }

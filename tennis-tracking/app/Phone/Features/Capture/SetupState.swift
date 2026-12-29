@@ -58,6 +58,12 @@ struct SetupState: Equatable, Sendable {
     var watch: WatchLine
     /// What the player should do about the Watch, besides the line itself.
     var watchAdvice: [String] = []
+    /// One is paired and has the app, whether it answers or not.
+    var hasWatch = true
+    /// Only the iPhone will record: there is no Watch, or the player does without it.
+    var withoutWatch = false
+    /// Rests are left out while filming.
+    var keepsPlaysOnly = false
 
     var hasConsent = false
     var drill = ""
@@ -78,18 +84,24 @@ struct SetupState: Equatable, Sendable {
         return hasConsent ? nil : .step(.people)
     }
 
+    /// Chosen for a trial, which cannot be played now.
+    var leavesTrial: Bool { withoutWatch && trialID != nil }
+    /// The Watch does not answer, so the way without it is worth showing.
+    var offersNoWatch: Bool { withoutWatch || watch.readiness != .good }
+
     /// The colour of a step; `nil` until something is known about it.
     func readiness(_ step: SetupStep) -> Severity? {
         switch step {
         case .place: return framing.map { $0.isGood ? .good : .warning }
         case .lines: return lines?.readiness
+        case .watch where withoutWatch: return .info
         case .watch: return watchAdvice.isEmpty || watch.readiness == .error ? watch.readiness : .warning
         case .people: return hasConsent ? .good : nil
         }
     }
 
-    /// Start works without the Watch, but then nobody should read that everything is ready.
-    var title: String { blocker == nil && readiness(.watch) == .good ? "Sẵn sàng" : "Chuẩn bị quay" }
+    /// Start works while the Watch does not answer, but then nobody should read that everything is ready.
+    var title: String { blocker == nil && (withoutWatch || readiness(.watch) == .good) ? "Sẵn sàng" : "Chuẩn bị quay" }
 
     /// Over the picture: the last thing known about it, or how to turn the phone. `hasGuide`: the dashed lines are drawn.
     func pictureNote(hasGuide: Bool) -> String? {
@@ -107,6 +119,7 @@ struct SetupState: Equatable, Sendable {
             if let framing { return framing.isGood ? "Thấy đủ người chơi" : "Xem lại chỗ đặt" }
             return "Sau \(corner.title.lowercased()), cách vạch cuối \(CourtGuide.distance(lens)) m"
         case .lines: return lines?.text ?? "Để sau, trên video ở nhà"
+        case .watch where withoutWatch: return "Quay không cần Watch"
         case .watch: return watch.readiness == .good && !watch.detail.isEmpty ? "\(watch.text), \(watch.detail.lowercased())" : watch.text
         case .people:
             guard hasConsent else { return "Bắt buộc, vì quay cả tiếng" }
