@@ -1,10 +1,10 @@
-/* pages/js/tennis-tracking-play.js — viz-play: lọc đoạn có bóng ngay lúc quay. Buổi dựng sẵn 8 phút, tiếng do hạt giống sinh ra.
+/* pages/js/tennis-tracking-play.js — viz-play: lọc đoạn có bóng ngay lúc quay. Ngưỡng để sẵn là mức của app (HitListener.swift). Buổi dựng sẵn 8 phút, tiếng do hạt giống sinh ra.
    Luật như mục Đoạn có bóng ở tennis-tracking/docs/SPEC.md: giữ ±3 giây quanh tiếng bóng, 60 giây đầu luôn giữ, không có ai trong ±3 giây thì bỏ tiếng ấy. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, fig = document.getElementById('viz-play');
   if (!fig) return;
-  var LONG = 480, REACH = 3, FIRST = 60, SPEED = 40, AWAY = [[196, 262], [372, 418]], ZOOM = 16, st = { th: 8, people: false, now: 326 };
+  var LONG = 480, REACH = 3, FIRST = 60, SPEED = 40, AWAY = [[196, 262], [372, 418]], ZOOM = 16, st = { th: 5, people: false, now: 326 };
 
   /* ---------- Tiếng của buổi: loud là số lần to hơn nền; play: tiếng đánh bóng của sân mình ---------- */
   var SOUNDS = (function () {

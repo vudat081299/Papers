@@ -8,8 +8,8 @@
   V.ui(fig, { ui: V.ui.readouts([['made', 'Recorded on the Watch'], ['live', 'Seen live'], ['kept', 'In the session on the iPhone']]) });
   var stage = fig.querySelector('[data-stage]');
   function k(name, v) { fig.querySelector('[data-k=' + name + ']').textContent = Math.round(v * RATE).toLocaleString('en-US') + ' samples'; }
-  /* Phần n (từ 0): đang ghi, chờ sóng, hay đã tới. */
-  function piece(n) { var end = (n + 1) * PIECE; if (now < end) return now > n * PIECE ? 'writing' : null; return now >= LOST[0] && now < LOST[1] && end > LOST[0] ? 'waiting' : 'arrived'; }
+  /* Phần n (từ 0): đang ghi, đợi trên Watch, hay đã tới. Đang có người xem trực tiếp thì Watch giữ mọi file tới lúc Stop (TransferQueue.swift). */
+  function piece(n) { var end = (n + 1) * PIECE; if (now < end) return now > n * PIECE ? 'writing' : null; return now < AT[3] ? 'waiting' : 'arrived'; }
 
   function draw() {
     V.clear(stage);

@@ -286,10 +286,10 @@ window.HUB = {
       section: 'data-science-ai',
       href: 'pages/tennis-tracking.html',
       key: '8',
-      kind: 'Build guide',
+      kind: 'App',
       title: 'Tennis Tracking',
       hint: 'App cho Watch, iPhone',
-      desc: 'Bản BA để làm app theo dõi tennis bằng Apple Watch và iPhone: câu hỏi cần trả lời, dữ liệu, thuật toán từng khâu, các bước làm.',
+      desc: 'App theo dõi tennis bằng Apple Watch và iPhone: bạn mất bóng ở đâu, nên thử đổi gì; AI, dữ liệu và thuật toán từng khâu.',
       tags: ['Apple Watch', 'Computer Vision', 'Logistic Regression'],
       keywords: 'quần vợt thể thao sport business analysis phân tích nghiệp vụ cảm biến IMU camera homography Kalman 1D CNN Core ML Vision EDA đồng bộ thời gian clock sync'
     },

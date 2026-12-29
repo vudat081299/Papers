@@ -4,12 +4,12 @@
   {
    "type": "hero",
    "eyebrow": [
-    "Build guide",
+    "App and how it was made",
     "Apple Watch + iPhone"
    ],
    "title": "Tennis Tracking",
-   "vi": "Hướng dẫn làm app theo dõi tennis, từ con số 0",
-   "lead": "Đồng hồ đo cú vung, điện thoại quay sân, máy Mac dạy model. Trang này chỉ rõ phải làm gì, trên máy nào, theo thứ tự nào.",
+   "vi": "App theo dõi tennis bằng Apple Watch và iPhone",
+   "lead": "Đồng hồ đo cú vung, điện thoại quay sân, app tìm ra từng cú và chỉ chỗ bạn mất nhiều bóng. Trang này kể app làm gì, đúng tới đâu, còn thiếu gì, và được làm ra thế nào.",
    "meta": {
     "readtime": true,
     "items": [
@@ -22,32 +22,32 @@
      "tag": "a",
      "class": "k-btn k-btn--primary",
      "attrs": {
-      "href": "#steps"
+      "href": "#whole-system"
      },
-     "text": "Go to step 1"
+     "text": "See the whole system"
     },
     {
      "type": "el",
      "tag": "a",
      "class": "k-btn",
      "attrs": {
-      "href": "#feasibility"
+      "href": "#app-today"
      },
-     "text": "See the test results"
+     "text": "What is tested so far"
     }
    ]
   },
   {
    "type": "tldr",
-   "big": "Hệ thống giúp trả lời: tôi hay hỏng cú khi nào, và đổi điều gì thì hỏng ít đi.",
+   "big": "Hệ thống giúp trả lời: tôi mất nhiều bóng nhất ở đâu, và đổi điều gì thì hỏng ít đi.",
    "items": [
-    "**Bản đầu trả lời What**: đánh cú gì, lúc nào, đứng ở đâu. Thêm nút ghi *vào / lưới / ngoài* thì mới tới được Why và How.",
-    "**Cách làm**: Watch tìm ra cú, video tìm ra người và chỗ đứng, người chơi bấm kết quả, thống kê trả lời câu hỏi.",
+    "**App trả lời ba tầng**: What là đánh cú gì, lúc nào, đứng ở đâu; Why là hỏng nhiều ở đâu; How là đổi cách đánh có đỡ không. Why và How cần bạn chấm cú hỏng.",
+    "**Cách làm**: Watch tìm ra cú, video tìm ra người và chỗ đứng, người chơi bấm cú hỏng, thống kê trả lời câu hỏi.",
     "**Mọi phép tính chạy trên máy của bạn**: Watch ghi chuyển động, iPhone quay và xử lý, Mac dạy model. Máy chủ chỉ giữ số liệu để xem trên web, và chỉ khi bạn đăng nhập rồi đồng ý gửi.",
     "**Chỉ phải tự dạy phần nhận loại cú** từ cổ tay. Tìm người và dáng người đã có sẵn trong iPhone.",
     "**Máy nào cũng dùng riêng được.** Chỉ iPhone: xem lại liền các đoạn có bóng. Chỉ Watch: đếm và gọi tên cú, tốc độ vung, nhịp tim. Có cả hai mới biết đánh cú gì, đứng ở đâu.",
     "**Chưa hứa** đường vợt 3D, tốc độ đầu vợt hay thời điểm chạm bóng chính xác từng khung hình.",
-    "**Việc đầu tiên** chưa cần app: quay một buổi, ghi tay từng cú thuận tay để thử câu hỏi. Kế đó mới là app Watch."
+    "**Đang ở đâu**: app iPhone, app Watch và trang web đã viết xong, nhưng chưa ai dùng trên máy thật. Việc kế tiếp là cài lên máy và ra sân một buổi."
    ]
   },
   {
@@ -61,7 +61,7 @@
       "**Đã có**: app iPhone, app Watch, phần phân tích và hai model loại cú, một cho tay cầm vợt, một cho tay kia. Hai app build được bằng Xcode. Trên máy giả lập, app Watch ghi được một buổi ngắn bằng cảm biến giả, app iPhone phân tích trọn một buổi **dựng bằng máy tính** có video: tìm đủ 24 cú, chỗ đứng lệch khoảng 0.3 m.",
       "**Điểm của model trong app**, chấm trên người chưa gặp, trong 368 phút đánh thật của 10 người: thuận tay 0.96, trái tay 0.95, giao bóng và đập 0.97, vô-lê 0.68–0.74 ([[F1 Score]]). Đeo tay kia: 0.86, 0.94, 0.88, và không nhận được vô-lê.",
       "**Điểm ấy chưa tính cú cắt, bỏ nhỏ và lob**: 433 trên 2,259 cú (19%), vì bộ dữ liệu không ghi rõ loại. Xấu nhất, nếu app gọi sai hết số này, thì khi app nói “thuận tay” còn 83% đúng, “trái tay” còn 69%.",
-      "**Mới thêm**: quay chỉ bằng iPhone, lọc đoạn có bóng, xem trực tiếp, nhịp tim, tài khoản. Các phần này mới qua phép thử tự động trên máy tính, chưa thử ngoài sân; muốn dùng tài khoản thì phải mở máy chủ trước.",
+      "**Mới thêm**: đường cổ tay và các kiểu vung, chấm bằng cách chỉ bấm cú hỏng, đặt máy ở lưới, file giật 800 mẫu/giây, quay chỉ bằng iPhone, lọc đoạn có bóng, xem trực tiếp, nhịp tim, tài khoản. Các phần này mới qua phép thử tự động trên máy tính, chưa thử ngoài sân; muốn dùng tài khoản thì phải mở máy chủ trước.",
       "**Chưa có**: chưa ai chạy app trên iPhone và Watch thật, chưa ra sân buổi nào. Model dạy bằng cảm biến khác, chưa thử trên Apple Watch.",
       "Các mục dưới kể cách nghĩ và các phép thử **trước khi** làm app, nên số ở đó là của bản thử, không phải của model trong app. App làm khác kế hoạch ở đâu: xem [Plan vs. app today](#app-today)."
      ]
@@ -422,8 +422,8 @@
      "label": "Diagram",
      "title": "Where your data goes",
      "goal": "Thấy dữ liệu đi từ cổ tay tới trang web bằng đường nào, và đường nào là bản chuẩn.",
-     "caption": "Nét liền là bản trọn gói, dùng để lưu và phân tích. Nét đứt là đường trực tiếp, chỉ để xem. **Để ý:** video, tiếng và số đo gốc dừng lại ở iPhone.",
-     "alt": "Watch đo 100 lần mỗi giây, gửi iPhone mỗi phút một file; khi iPhone mở màn xem trực tiếp thì gửi thêm 5 gói mỗi giây. iPhone phân tích, rồi gửi máy chủ các buổi đã xong; khi xem trực tiếp thì gửi 12 cú gần nhất. Trang web đang mở hỏi buổi mới mỗi 20 giây, hỏi phần trực tiếp mỗi 0.5 giây khi có người đang đánh. Không có tài khoản thì xuất file từ iPhone rồi mở trên web.",
+     "caption": "Nét liền là bản trọn gói, dùng để lưu và phân tích. Nét đứt là đường trực tiếp, chỉ để xem; trong lúc ấy file đợi trên Watch. **Để ý:** video, tiếng và số đo gốc dừng lại ở iPhone.",
+     "alt": "Watch đo 100 lần mỗi giây, gửi iPhone mỗi phút một file. Khi iPhone mở màn xem trực tiếp thì Watch gửi 5 gói mỗi giây, còn file đợi tới lúc đóng màn hoặc bấm Stop. iPhone phân tích, rồi gửi máy chủ các buổi đã xong; khi xem trực tiếp thì gửi 12 cú gần nhất. Trang web đang mở hỏi buổi mới mỗi 20 giây, hỏi phần trực tiếp mỗi 0.5 giây khi có người đang đánh. Không có tài khoản thì xuất file từ iPhone rồi mở trên web.",
      "texts": {
       "label": "Data goes from the Watch to the iPhone, then to the server and the web page. Solid lines are full packages, dashed lines are live. A file from the iPhone can also go straight to the web page."
      }
@@ -460,7 +460,7 @@
       [
        "**Lúc đánh**",
        {
-        "text": "4 phút 12 giây",
+        "text": "4 phút 32 giây",
         "label": "Example"
        },
        {
@@ -475,7 +475,7 @@
       [
        "**Loại cú**",
        {
-        "text": "Thuận tay, máy chắc 93%",
+        "text": "Thuận tay, máy chắc 90%",
         "label": "Example"
        },
        {
@@ -490,7 +490,7 @@
       [
        "**Tốc độ vung**",
        {
-        "text": "1,631 °/s",
+        "text": "1,177 °/s",
         "label": "Example"
        },
        {
@@ -518,24 +518,9 @@
        }
       ],
       [
-       "**So các cú với nhau**",
-       {
-        "text": "Không có",
-        "label": "Plan on this page"
-       },
-       {
-        "text": "Đường cổ tay chồng nhau ở lúc giật, và chỉ so cú cùng kiểu",
-        "label": "App today"
-       },
-       {
-        "text": "Cú thật từ dữ liệu công khai; chưa thử bằng Apple Watch",
-        "label": "Tested so far"
-       }
-      ],
-      [
        "**Nhịp tim**",
        {
-        "text": "157",
+        "text": "147",
         "label": "Example"
        },
        {
@@ -550,7 +535,7 @@
       [
        "**Chỗ đứng**",
        {
-        "text": "1.46 m sau vạch cuối",
+        "text": "1.81 m sau vạch cuối",
         "label": "Example"
        },
        {
@@ -565,7 +550,7 @@
       [
        "**Tốc độ chạy**",
        {
-        "text": "2.33 m/s",
+        "text": "2.69 m/s",
         "label": "Example"
        },
        {
@@ -580,7 +565,7 @@
       [
        "**Kết quả**",
        {
-        "text": "Vào",
+        "text": "Lưới",
         "label": "Example"
        },
        {
@@ -588,12 +573,12 @@
         "label": "Meaning"
        },
        {
-        "text": "Người chơi bấm",
+        "text": "Người chơi bấm; cú vào thì chỉ cần xác nhận ở cuối",
         "label": "From"
        }
       ]
      ],
-     "caption": "Một cú trong mùa dựng bằng máy, không phải cú thật. Một buổi gồm danh sách cú, tên bài tập, tay cầm vợt, tay đeo Watch, đường chạy, nhịp tim và các đoạn có bóng."
+     "caption": "Một cú trong mùa dựng bằng máy (buổi 17/9), không phải cú thật. Một buổi gồm danh sách cú, tên bài tập, tay cầm vợt, tay đeo Watch, đường chạy, nhịp tim và các đoạn có bóng."
     },
     {
      "type": "h3",
@@ -739,7 +724,7 @@
        }
       ]
      ],
-     "caption": "Các mốc này là mức **tối thiểu**, và chỉ tính buổi đã bấm kết quả ít nhất 80% số cú của một loại. Khác biệt nhỏ thì cần nhiều buổi hơn, hoặc không bao giờ thấy."
+     "caption": "Các mốc này là mức **tối thiểu**. Câu nào nói về vào hay hỏng thì chỉ tính buổi đã chấm ít nhất 80% số cú của loại ấy. Khác biệt nhỏ thì cần nhiều buổi hơn, hoặc không bao giờ thấy."
     },
     {
      "type": "h3",
@@ -856,7 +841,7 @@
      "kind": "warn",
      "title": "The missing piece is the stroke outcome",
      "blocks": [
-      "Watch biết cổ tay vung thế nào, video biết người đứng đâu. Cả hai đều **không biết cú đó tốt hay hỏng**. Không có dữ liệu này thì hệ thống chỉ dừng ở tầng What. Cách rẻ nhất: khi xem lại, bấm một trong bốn nút *Vào*, *Lưới*, *Ngoài*, *Không rõ*. Tự nhận bằng model bóng để sau."
+      "Watch biết cổ tay vung thế nào, video biết người đứng đâu. Cả hai đều **không biết cú đó tốt hay hỏng**. Không có dữ liệu này thì hệ thống chỉ dừng ở tầng What. Cách rẻ nhất: khi xem lại, chỉ bấm cú hỏng, *Lưới* hoặc *Ngoài*, rồi xác nhận các cú còn lại là vào. Tự nhận bằng model bóng để sau."
      ]
     },
     {
@@ -1307,7 +1292,7 @@
         "label": "iPhone only"
        },
        {
-        "text": "✓",
+        "text": "✓ tốc độ vung thì phải đeo ở tay cầm vợt",
         "label": "Watch only"
        },
        {
@@ -1607,7 +1592,7 @@
          "title": "8 · Outcome",
          "blocks": [
           "**Vào:** Clip của cú.",
-          "**Thuật toán:** chưa dùng model. **Người chơi bấm** Vào / Lưới / Ngoài / Không rõ.",
+          "**Thuật toán:** chưa dùng model. **Người chơi bấm** cú hỏng: Lưới hoặc Ngoài. Cú vào thì để yên, cuối cùng xác nhận một lần.",
           "**Ra:** “lưới”, tức là hỏng."
          ]
         },
@@ -1666,7 +1651,7 @@
       ],
       [
        "ML tự dạy",
-       "Model dạy bằng dữ liệu tennis. Chỉ có một: nhận loại cú."
+       "Model dạy bằng dữ liệu tennis. Chỉ dùng cho một việc, nhận loại cú, và có hai bản: một cho tay cầm vợt, một cho tay kia."
       ],
       [
        "Thống kê",
@@ -1748,7 +1733,7 @@
         "label": "Kind"
        },
        {
-        "text": "Trượt chuỗi cú: lệch tối đa 34 ms",
+        "text": "Trượt chuỗi 20 cú: lệch tối đa 72 ms",
         "label": "Tested?"
        }
       ],
@@ -1786,7 +1771,7 @@
         "label": "Kind"
        },
        {
-        "text": "Liên tục (Extra Trees): báo đúng 84.8%, đúng loại 86.4%",
+        "text": "Model trong app: 91% thứ báo là cú thật; F1 thuận tay 0.96, trái tay 0.95, giao và đập 0.97",
         "label": "Tested?"
        }
       ],
@@ -1942,7 +1927,8 @@
         "label": "Tested?"
        }
       ]
-     ]
+     ],
+     "caption": "Cột cuối: dòng gọi tên cú là số của model trong app. Các dòng khác phần lớn là số của bản thử trước khi làm app; số mới hơn ở [Inside the app](#inside)."
     },
     {
      "type": "h3",
@@ -2096,6 +2082,25 @@
      ],
      "rows": [
       [
+       "BQ9",
+       {
+        "text": "**Tôi mất nhiều bóng nhất ở đâu?**",
+        "label": "Business question"
+       },
+       {
+        "text": "Why",
+        "label": "Level"
+       },
+       {
+        "text": "So từng loại cú, chỗ đứng, kiểu vung với các cú còn lại, rồi gộp các buổi",
+        "label": "Algorithm"
+       },
+       {
+        "text": "P16, P17",
+        "label": "Feature"
+       }
+      ],
+      [
        "BQ1",
        {
         "text": "Tôi đánh bao nhiêu cú mỗi loại?",
@@ -2242,7 +2247,7 @@
         "label": "Level"
        },
        {
-        "text": "Xếp hạng theo luật từ BQ4 và BQ7",
+        "text": "Lấy chỗ mất nhiều bóng nhất từ BQ9, kèm một điều để thử",
         "label": "Algorithm"
        },
        {
@@ -2251,7 +2256,7 @@
        }
       ]
      ],
-     "caption": "BQ là câu hỏi của người chơi ({en|business question}). P là chức năng của [app iPhone](#iphone-app), W là chức năng của [app Watch](#watch-app)."
+     "caption": "BQ9 đứng đầu vì app và web đều mở bằng câu này. BQ là câu hỏi của người chơi ({en|business question}). P là chức năng của [app iPhone](#iphone-app), W là chức năng của [app Watch](#watch-app)."
     },
     {
      "type": "h3",
@@ -2262,6 +2267,34 @@
     {
      "type": "tabs",
      "tabs": [
+      {
+       "label": "BQ9 · Lost balls",
+       "blocks": [
+        {
+         "type": "p",
+         "text": "**Tôi mất nhiều bóng nhất ở đâu?**"
+        },
+        "**Thuật toán:** so tỷ lệ hỏng trong từng buổi, rồi gộp các buổi.",
+        {
+         "type": "ol",
+         "items": [
+          "Chia cú thuận tay, trái tay, vô-lê thành ô: cả một loại, loại ấy ở một vùng đứng, loại ấy vung một kiểu.",
+          "Trong từng buổi, so mỗi ô với các cú còn lại. Vì so trong cùng buổi, một ngày gió to không bị tính thành lỗi của bạn.",
+          "Gộp các buổi. Xét nhiều ô cùng lúc nên phải đòi chắc hơn.",
+          "Nêu ô mất thêm nhiều bóng nhất."
+         ]
+        },
+        {
+         "type": "callout",
+         "kind": "note",
+         "title": "What the answer looks like",
+         "blocks": [
+          "“Thuận tay, sau vạch 1–2 m: hỏng 40% trong 136 cú; ở chỗ khác hỏng 23%. Mới là dấu hiệu.” (ví dụ)"
+         ]
+        },
+        "**Cần tối thiểu:** 3 buổi đã chấm, mỗi ô từ 30 cú. Từ 6 buổi mới có thể nói “đủ chắc”. Hai điều đi cùng nhau, chưa chắc cái nào gây ra cái nào."
+       ]
+      },
       {
        "label": "BQ4 · Misses",
        "blocks": [
@@ -2461,13 +2494,13 @@
          "type": "p",
          "text": "**Tuần tới nên tập gì?**"
         },
-        "**Thuật toán:** luật xếp hạng, không cần ML.",
+        "**Thuật toán:** luật có sẵn, không cần ML.",
         {
          "type": "ol",
          "items": [
-          "Chỉ xét yếu tố mà BQ4 đã kết luận rõ.",
-          "Tính số cú hỏng thêm: số cú trong tình huống đó nhân với mức hỏng thêm. Đây chưa phải số cú sẽ cứu được, vì mới thấy hai điều đi cùng nhau.",
-          "Đề xuất một bài thử cho yếu tố đứng đầu, rồi kiểm bằng BQ7."
+          "Lấy chỗ mất nhiều bóng nhất mà BQ9 vừa tìm ra.",
+          "Đưa một điều để thử cho chỗ ấy. Đứng quá sâu thì lên gần vạch hơn nửa mét; một kiểu vung hay hỏng thì dùng kiểu kia; cả loại cú hay hỏng thì đánh cao qua lưới hơn.",
+          "Kiểm bằng BQ7: app bốc thăm lượt đánh cách cũ, cách mới."
          ]
         },
         {
@@ -2475,10 +2508,10 @@
          "kind": "note",
          "title": "What the answer looks like",
          "blocks": [
-          "“Đến sớm, bước nhỏ, giữ thăng bằng. 72 cú thuận tay lúc chạy, hỏng nhiều hơn 20 điểm phần trăm, tức khoảng 14 cú. Gợi ý để thử, chưa biết có giúp bạn không.” (ví dụ)"
+          "“Buổi tới thử: đứng gần vạch hơn. Lên gần vạch cuối hơn nửa mét trước khi đánh.” (ví dụ)"
          ]
         },
-        "**Cần tối thiểu:** đã có kết luận từ BQ4."
+        "**Cần tối thiểu:** ba buổi đã chấm. Chưa đủ thì app chỉ bảo chấm thêm; đủ mà không thấy chỗ nào nổi hẳn thì giữ bài đang tập."
        ]
       }
      ]
@@ -2592,7 +2625,7 @@
    "title": "Feasibility",
    "toc": "Feasibility",
    "blocks": [
-    "Các phần chạy được trên máy tính đã được thử bằng dữ liệu tennis thật và model thật. Bảng dưới là kết quả. Cột cuối là quyết định cho bản đầu.",
+    "**Đây là bản thử trước khi có app**; số của app hiện tại ở [Inside the app](#inside). Các phần chạy được trên máy tính đã được thử bằng dữ liệu tennis thật và model thật. Bảng dưới là kết quả. Cột cuối là quyết định cho bản đầu.",
     {
      "type": "table",
      "sheet": "flow",
@@ -2700,7 +2733,7 @@
    "title": "Plan vs. app today",
    "toc": "Plan vs. app today",
    "blocks": [
-    "Trang này là kế hoạch viết trước khi có app. App làm xong thì vài chỗ đã khác. **Chưa ai chạy app trên iPhone và Watch thật**, nên cột cuối mới nói phép thử đã tới đâu, chưa nói app đúng bao nhiêu ngoài sân.",
+    "Cột Plan là kế hoạch viết trước khi có app. App làm xong thì vài chỗ đã khác. **Chưa ai chạy app trên iPhone và Watch thật**, nên cột cuối mới nói phép thử đã tới đâu, chưa nói app đúng bao nhiêu ngoài sân.",
     {
      "type": "defs",
      "items": [
@@ -2803,7 +2836,7 @@
         "label": "App today"
        },
        {
-        "text": "Cảnh dựng, 12 buổi",
+        "text": "Cảnh dựng, 36 buổi",
         "label": "Tested so far"
        }
       ],
@@ -2934,11 +2967,26 @@
         "label": "Plan on this page"
        },
        {
-        "text": "Cú vừa đánh hiện trên iPhone; dữ liệu của buổi vẫn đến bằng file",
+        "text": "Cú vừa đánh hiện trên iPhone, chỉ ở buổi không quay video; dữ liệu của buổi vẫn đến bằng file",
         "label": "App today"
        },
        {
         "text": "Phép thử tự động với gói rớt, gói trùng; chưa thử sóng thật",
+        "label": "Tested so far"
+       }
+      ],
+      [
+       "**So các cú với nhau**",
+       {
+        "text": "Không có",
+        "label": "Plan on this page"
+       },
+       {
+        "text": "Đường cổ tay chồng nhau ở lúc giật, và chỉ so cú cùng kiểu",
+        "label": "App today"
+       },
+       {
+        "text": "Cú thật từ dữ liệu công khai; chưa thử bằng Apple Watch",
         "label": "Tested so far"
        }
       ],
@@ -3113,7 +3161,7 @@
       "Watch mở một [[Workout Session]] để được ghi tiếp khi màn hình tắt, rồi đọc [[Core Motion]].",
       "Mỗi mẫu gồm gia tốc đã bỏ trọng lực, tốc độ xoay, hướng trọng lực và tư thế, kèm giờ và số thứ tự.",
       "Mỗi giây ghi xuống đĩa một lần; mỗi 60 giây đóng một file có mã kiểm CRC-32.",
-      "Watch có gia tốc kế nhanh, theo Apple là Series 8 và Ultra trở lên, thì ghi thêm lực ở 800 mẫu/giây, chỉ một đoạn ngắn quanh mỗi nhịp vung. Lý do: ở 100 mẫu/giây, cú giật chỉ rơi vào một hai mẫu.",
+      "Watch có gia tốc kế nhanh, theo Apple là Series 8 và Ultra trở lên, thì ghi thêm lực ở 800 mẫu/giây, chỉ một đoạn ngắn quanh mỗi nhịp vung, và chỉ khi đeo ở tay cầm vợt. Lý do: ở 100 mẫu/giây, cú giật chỉ rơi vào một hai mẫu.",
       "iPhone quay video và lưu giờ thật của từng khung hình."
      ]
     },
@@ -3160,7 +3208,8 @@
     {
      "type": "ol",
      "items": [
-      "File nào đóng thì gửi ngay bằng `transferFile` của [[WatchConnectivity]], trong lúc vẫn ghi. Bấm Stop xong mới gửi phần cuối, file giật nếu có, rồi bản kê khai.",
+      "File nào đóng thì gửi ngay bằng `transferFile` của [[WatchConnectivity]], trong lúc vẫn ghi. Riêng lúc iPhone đang mở màn xem trực tiếp thì file đợi tới khi đóng màn hoặc Stop.",
+      "Bấm Stop thì gửi phần cuối, bản kê khai, rồi file giật nếu có. iPhone phân tích ngay khi đủ các phần và bản kê, không đợi file giật.",
       "iPhone bỏ file trùng, tính lại CRC-32 từng file.",
       "Đủ và đúng hết thì iPhone gửi lời xác nhận. Hỏng thì xin gửi lại.",
       "Watch chỉ cho xoá buổi sau khi xác nhận khớp số mẫu và mã kiểm."
@@ -4084,7 +4133,7 @@
       [
        "US12",
        "Cho người khác xem ngay cú vừa đánh",
-       "Hiện trên iPhone khi còn đang chơi; rớt sóng không mất dữ liệu",
+       "Hiện trên iPhone khi còn đang chơi, ở buổi không quay video; rớt sóng không mất dữ liệu",
        "Nên có"
       ],
       [
@@ -4237,11 +4286,11 @@
         },
         {
          "title": "4 · Transfer",
-         "text": "Vỗ tay lần nữa rồi bấm Stop. Watch gửi nốt phần cuối, file giật nếu có, và bảng kê. iPhone đếm mẫu, kiểm tra file rồi mới báo cho Watch được xoá."
+         "text": "Vỗ tay lần nữa rồi bấm Stop. Watch gửi nốt phần cuối, bảng kê, rồi file giật nếu có. iPhone đếm mẫu, kiểm tra file rồi mới báo cho Watch được xoá."
         },
         {
          "title": "5 · Analyse",
-         "text": "iPhone khớp giờ, tìm cú, nhận loại cú, tìm người trong video, đổi ra vị trí trên sân. Chạy sau buổi nên không làm nóng máy khi đang quay."
+         "text": "iPhone khớp giờ, tìm cú, nhận loại cú, tìm người trong video, đổi ra vị trí trên sân. Phần nặng chạy sau buổi, để máy bớt nóng khi đang quay."
         },
         {
          "title": "6 · Review",
@@ -4311,7 +4360,7 @@
       [
        "Watch → iPhone",
        {
-        "text": "File chuyển động, mỗi phút một phần, gửi ngay khi ghi xong phần ấy",
+        "text": "File chuyển động, mỗi phút một phần, gửi ngay khi ghi xong; đang xem trực tiếp thì đợi tới lúc đóng màn hoặc Stop",
         "label": "Content"
        },
        {
@@ -4421,7 +4470,7 @@
      "text": "Two ways from the Watch",
      "toc": "Two ways from the Watch"
     },
-    "Muốn cho người bên cạnh xem ngay cú vừa đánh thì không thể đợi hết buổi. Nhưng đường nhanh hay rớt gói. Vì vậy có **hai đường**: gói trực tiếp để xem, file để giữ.",
+    "Muốn cho người bên cạnh xem ngay cú vừa đánh thì không thể đợi hết buổi. Nhưng đường nhanh hay rớt gói. Vì vậy có **hai đường**: gói trực tiếp để xem, file để giữ. Màn xem trực tiếp chỉ dùng cho buổi không quay video.",
     {
      "type": "viz",
      "id": "viz-live",
@@ -4441,19 +4490,19 @@
        "steps": [
         {
          "title": "1 · Connected",
-         "text": "Năm lần mỗi giây, Watch gửi các mẫu mới nhất để iPhone vẽ. Mỗi phút ghi xong thành một file, và file cũng đi ngay."
+         "text": "Năm lần mỗi giây, Watch gửi các mẫu mới nhất để iPhone vẽ. Mỗi phút ghi xong thành một file, nhưng file đợi trên Watch, để nhường đường cho gói xem."
         },
         {
          "title": "2 · Signal lost",
-         "text": "Người chơi ra xa. Hình trực tiếp đứng lại, iPhone báo mất sóng. Watch vẫn ghi như thường; file số 2 nằm đợi trên Watch."
+         "text": "Người chơi ra xa. Hình trực tiếp đứng lại, iPhone báo mất sóng. Watch vẫn ghi như thường, xong file số 2 thì giữ cùng file số 1."
         },
         {
          "title": "3 · Back again",
-         "text": "Hình trực tiếp chạy tiếp từ hiện tại, không gửi lại chỗ đã lỡ. File số 2 tới và lấp đúng chỗ ấy. File gửi hai lần thì iPhone nhận ra nhờ số thứ tự và mã kiểm tra, chỉ giữ một."
+         "text": "Hình trực tiếp chạy tiếp từ hiện tại, không gửi lại chỗ đã lỡ. Hai file vẫn đợi trên Watch."
         },
         {
          "title": "4 · Stop",
-         "text": "File cuối và bảng kê tới. iPhone đếm đủ mẫu theo bảng kê rồi mới báo cho Watch được xoá."
+         "text": "Bấm Stop, hoặc đóng màn xem, thì các file đang đợi mới đi, và lấp đủ chỗ hở. File gửi hai lần thì iPhone nhận ra, chỉ giữ một. Sau Stop có thêm bảng kê: iPhone đếm đủ mẫu theo bảng kê rồi mới báo cho Watch được xoá."
         }
        ]
       }
@@ -4462,7 +4511,7 @@
      "texts": {
       "label": "Recording on the Watch, live packets, files, and the session on the iPhone over three minutes"
      },
-     "alt": "Ba phút ghi, 18,000 mẫu. Từ giây 95 tới 130 mất sóng: đường trực tiếp thiếu 3,500 mẫu. Ba file, mỗi file một phút: file 2 xong ở giây 120 nhưng đợi tới giây 130 mới gửi được. Sau Stop, iPhone có đủ cả ba file, 18,000 mẫu."
+     "alt": "Ba phút ghi, 18,000 mẫu. Từ giây 95 tới 130 mất sóng: đường trực tiếp thiếu 3,500 mẫu. Ba file, mỗi file một phút, đều đợi trên Watch vì đang có người xem trực tiếp. Bấm Stop thì cả ba mới đi, và iPhone có đủ 18,000 mẫu."
     },
     {
      "type": "h3",
@@ -4709,7 +4758,7 @@
         3
        ]
       },
-      "Vẫn nên ghi 100: giảm về sau thì được, thêm lại thì không. Mức cao hơn chỉ cần khi muốn bắt đúng lúc bóng chạm vợt."
+      "Vẫn nên ghi 100: giảm về sau thì được, thêm lại thì không. Mức cao hơn chỉ cần khi muốn bắt đúng lúc bóng chạm vợt; vì vậy Watch đời mới ghi thêm 800 mẫu/giây, chỉ quanh mỗi nhịp vung."
      ]
     }
    ]
@@ -4747,7 +4796,7 @@
           ],
           [
            "P2",
-           "Quay 1080p, 60 hình/giây; khoá zoom, nét, sáng",
+           "Quay 1080p, 60 hình/giây; giữ nguyên zoom, khoá nét; độ sáng và màu để máy tự chỉnh",
            "File mở được, không tự đổi nét khi có người chạy qua"
           ],
           [
@@ -5235,7 +5284,7 @@
      "label": "Interactive · illustrative session",
      "title": "Which seconds are worth saving?",
      "goal": "Thấy app giữ được cả lúc trước khi bóng kêu, dù không đoán trước điều gì.",
-     "caption": "Số minh hoạ. Bấm Play, 1 giây ở đây bằng 40 giây thật, hoặc kéo giờ của buổi. Rồi kéo ngưỡng tiếng và bấm Check for people. **Để ý:** ngưỡng thấp thì tiếng của sân bên cũng được giữ; ngưỡng quá cao thì mất cú. Phút đầu luôn được giữ vì app chưa biết nền ồn cỡ nào.",
+     "caption": "Số minh hoạ. Bấm Play, 1 giây ở đây bằng 40 giây thật, hoặc kéo giờ của buổi. Rồi kéo ngưỡng tiếng (app dùng 5× lúc quay) và bấm Check for people. **Để ý:** ngưỡng thấp thì tiếng của sân bên cũng được giữ; ngưỡng quá cao thì mất cú. Phút đầu luôn được giữ vì app chưa biết nền ồn cỡ nào.",
      "texts": {
       "label": "Sound of an eight-minute session, the parts of the film that are saved, and the last sixteen seconds",
       "first": "Phút đầu: app đang nghe xem nền ồn cỡ nào, nên giữ hết.",
@@ -5243,7 +5292,7 @@
       "wait": "Đang yên. Ba giây mới nhất nằm chờ; có tiếng bóng thì lưu, không thì bỏ.",
       "lost": "Ngưỡng này bỏ mất tiếng bóng thật. Đoạn đã bỏ không lấy lại được, nên app chọn ngưỡng thấp và thà giữ thừa."
      },
-     "alt": "Buổi dựng sẵn 8 phút, 85 tiếng bóng. Ngưỡng 8 lần nền: giữ 3 phút 56 giây (49%), không mất tiếng bóng nào; xem thêm có người trong hình hay không thì còn 3 phút 32 giây (44%). Ngưỡng 2 lần: giữ 64%. Ngưỡng 20 lần: chỉ giữ 24%, nhưng mất 32 tiếng bóng. Máy luôn quay đủ 8 phút."
+     "alt": "Buổi dựng sẵn 8 phút, 85 tiếng bóng. Ngưỡng 5 lần nền, mức app dùng lúc quay: giữ 4 phút 38 giây (58%), không mất tiếng bóng nào; xem thêm có người trong hình hay không thì còn 4 phút 8 giây (52%). Ngưỡng 8 lần: giữ 49%. Ngưỡng 2 lần: giữ 64%. Ngưỡng 20 lần: chỉ giữ 24%, nhưng mất 32 tiếng bóng. Máy luôn quay đủ 8 phút."
     },
     "Tắt lựa chọn này, app vẫn tìm các đoạn có bóng sau buổi, để xem liền mạch mà không xoá gì. Bật thì file nhẹ hơn, nhưng chỗ đã bỏ là mất hẳn; vì vậy nó tắt sẵn, và app giữ mỗi khi không chắc: mất tiếng, đang chạy phiên thử, hay hình chưa kịp xem."
    ]
@@ -5607,8 +5656,8 @@
       ],
       [
        "**Real part**",
-       "Mọi tín hiệu cổ tay, loại cú, đường cẳng tay",
-       "Chỉ dáng vung trung bình"
+       "Tốc độ xoay, đường cổ tay, tư thế tay, loại cú",
+       "Dáng vung: mỗi cú trộn từ ba cú thật của một người, rồi chỉnh một chút"
       ],
       [
        "**Missing or invented**",
@@ -5652,6 +5701,12 @@
        "Khoảng 46 MB dạng nhị phân"
       ],
       [
+       "Lực quanh cú giật",
+       "Watch có gia tốc kế nhanh",
+       "800 mẫu/giây, 0.6 giây quanh mỗi nhịp vung; chỉ khi Watch ở tay cầm vợt",
+       "Khoảng 3.9 MB mỗi 1,000 nhịp vung"
+      ],
+      [
        "Nhịp tim, năng lượng",
        "Watch",
        "Số nhịp mỗi phút kèm giờ, chừng 5 giây một số; chỉ có khi người chơi cho đọc",
@@ -5674,6 +5729,12 @@
        "iPhone",
        "Giờ từng tiếng bóng, đầu và cuối từng đoạn; xoá làm lại được",
        "Vài chục KB"
+      ],
+      [
+       "Đường của từng cú",
+       "iPhone",
+       "Tốc độ xoay, lúc giật, đường cổ tay, tư thế tay; xoá làm lại được",
+       "Tuỳ số cú"
       ],
       [
        "Thông tin phiên",
@@ -5749,7 +5810,7 @@
         [
          "SyncAnchor",
          "giờ trên Watch, giờ trên video, dùng để khớp hay để kiểm tra",
-         "ít nhất hai cụm / phiên"
+         "nên có hai cụm trở lên / phiên"
         ],
         [
          "Calibration",
@@ -5768,7 +5829,7 @@
         ],
         [
          "Outcome",
-         "`event_id`, kết quả, ai ghi",
+         "`event_id`, giờ của cú, kết quả, lúc ghi",
          "một / cú, có thể trống"
         ],
         [
@@ -5878,7 +5939,7 @@
    "title": "Processing",
    "toc": "Processing",
    "blocks": [
-    "Bảy bước, chạy sau buổi chơi. Mỗi bước đọc kết quả bước trước và ghi ra file riêng, nên sai ở đâu sửa ở đó.",
+    "Đây là bản tóm tắt, gộp thành bảy bước; đủ 15 khâu theo đúng thứ tự của app thì xem [Inside the app](#inside). Tất cả chạy sau buổi chơi. Mỗi bước đọc kết quả bước trước và ghi ra file riêng, nên sai ở đâu sửa ở đó.",
     {
      "type": "flow",
      "arrows": true,
@@ -5942,8 +6003,8 @@
        "text": "Làm lại với cụm vỗ cuối buổi. Độ lệch ở cuối khác ở đầu bao nhiêu thì đó là độ trôi. Kẻ một đường thẳng qua hai cụm. Cụm giữa buổi thì để dành cho bước 6. Hai cụm cách nhau dưới 10 phút thì chỉ sửa độ lệch."
       },
       {
-       "title": "5 · Refine with strokes",
-       "text": "Mỗi cú đánh cũng là một mốc. So giờ cú trên video với đỉnh xoay cổ tay của **cả trăm cú**, lấy mức giữa. Nếu độ lệch này đổi dần theo thời gian thì đường thẳng ở bước 4 chưa khớp."
+       "title": "5 · Check with strokes",
+       "text": "Chuỗi cú cũng cho biết độ lệch: trượt các đỉnh xoay của Watch dọc theo tiếng bóng trong video tới khi trùng nhiều nhất. Vỗ tay lệch rõ với chuỗi cú thì bỏ vỗ tay, theo chuỗi cú. Cần đủ 20 cú ở mỗi máy."
       },
       {
        "title": "6 · Check on unused claps",
@@ -6150,7 +6211,7 @@
    "title": "EDA",
    "toc": "EDA",
    "blocks": [
-    "[[EDA]] là xem dữ liệu bằng mắt và bằng vài phép đếm, trước khi dạy bất cứ thứ gì. Nó trả lời: dữ liệu có hỏng không, các loại cú có thật sự khác nhau không, và người với người khác nhau thế nào.",
+    "**Các hình và số ở đây lấy từ dữ liệu công khai, xem trước khi làm app.** [[EDA]] là xem dữ liệu bằng mắt và bằng vài phép đếm, trước khi dạy bất cứ thứ gì. Nó trả lời: dữ liệu có hỏng không, các loại cú có thật sự khác nhau không, và người với người khác nhau thế nào.",
     {
      "type": "viz",
      "id": "viz-strokes",
@@ -6357,7 +6418,7 @@
        }
       ]
      ],
-     "caption": "Cả ba model chạy trên iPhone, sau buổi chơi. Mã của WASB dùng giấy phép MIT, nhưng file model không ghi giấy phép riêng. Dùng để học thì được, muốn bán app thì phải hỏi tác giả."
+     "caption": "Mọi model đều chạy trên iPhone, phần lớn là sau buổi. Hai lúc chạy sớm hơn: xem trực tiếp thì gọi tên cú ngay; bật “Chỉ giữ đoạn có bóng” thì tìm người ngay lúc quay, khoảng mỗi giây một lần. Mã của WASB dùng giấy phép MIT, nhưng file model không ghi giấy phép riêng. Dùng để học thì được, muốn bán app thì phải hỏi tác giả."
     },
     {
      "type": "h3",
@@ -6833,7 +6894,7 @@
      "id": "two-players",
      "toc": "Only two players"
     },
-    "Vẫn làm được cho chính hai người đó. Dữ liệu công khai lo phần chung, vài cú của bạn lo phần riêng.",
+    "**Số ở đây là của bản thử trước khi có app.** Vẫn làm được cho chính hai người đó. Dữ liệu công khai lo phần chung, vài cú của bạn lo phần riêng.",
     {
      "type": "table",
      "sheet": "flow",
@@ -6921,7 +6982,7 @@
    "title": "Step by step",
    "toc": "Step by step",
    "blocks": [
-    "Mỗi bước có việc phải làm và điều kiện xong. **Chưa xong bước này thì đừng sang bước sau**, vì lỗi ở dưới sẽ làm sai mọi thứ ở trên.",
+    "**Đây là đường làm từ số 0, viết trước khi có app.** Muốn dùng app có sẵn thì xem [README](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/README.md). Mỗi bước có việc phải làm và điều kiện xong. **Chưa xong bước này thì đừng sang bước sau**, vì lỗi ở dưới sẽ làm sai mọi thứ ở trên.",
     {
      "type": "stepper",
      "id": "build-steps",
@@ -7331,7 +7392,7 @@
        "title": "Silent Impact: Tracking Tennis Shots from the Passive Arm",
        "href": "https://doi.org/10.1145/3654777.3676403",
        "authors": "Junyong Park, Saelyne Yang, Sungho Jo",
-       "gist": "Bộ 6,000 cú của 20 người đeo cảm biến ở cổ tay. Trang này dùng phần tay cầm vợt để dạy và thi model loại cú.",
+       "gist": "Bộ 6,000 cú của 20 người đeo cảm biến ở cổ tay. Trang này dùng cả hai tay để dạy và thi: mỗi tay một model loại cú.",
        "chips": [
         "Wrist data",
         {

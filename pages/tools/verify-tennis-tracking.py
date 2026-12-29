@@ -8,6 +8,7 @@
   E. CỘNG DỒN: sai số vị trí ½at² (biểu đồ ở mục drift); số mẫu của hai đường (viz-live).
   F. APP: parameter của mạng, các tham số mục Inside the app và Training khớp với config.py, train.py, train_scan.py.
   G. WEB: hai buổi của người không đổi lệch nhau bao nhiêu (viz-history); đường cổ tay của 88 cú thật: độ tản theo cách canh, hai nhóm (viz-swing).
+  I. MỘT CÚ VÍ DỤ: bảng What one stroke holds là một cú có thật trong mùa dựng (tennis-dashboard-sample.json).
   H. CHỖ ĐẶT MÁY: số của viz-place khớp bảng trong SPEC.md, và cùng cỡ với một mô phỏng viết riêng.
 
 Phần mô phỏng dùng hạt giống khác JS nên so trong khoảng cho phép. Chạy: python3 pages/tools/verify-tennis-tracking.py. Mã thoát 1 nếu sai.
@@ -348,6 +349,22 @@ near(math.sqrt(2 * 23.77 / 0.0981), 22, 0.05, 'giây lệch bằng chiều dài 
 near((130 - 95) * 100, 3500, 0, 'mẫu lỡ lúc mất sóng')
 has('thiếu 3,500 mẫu')
 has('chừng 490 m')
+# ---------------------------------------------------------------- I. một cú ví dụ
+part = next(b['blocks'] for b in json.loads(RAW)['blocks'] if b.get('id') == 'whole-system')
+at = next(i for i, b in enumerate(part) if isinstance(b, dict) and b.get('id') == 'whole-stroke')
+cell = {r[0].strip('*'): r[1]['text'] for r in next(b for b in part[at:] if isinstance(b, dict) and b.get('type') == 'table')['rows']}
+
+
+def shown(k):
+    s = int(k['t'])
+    return {'Lúc đánh': f'{s // 60} phút {s % 60} giây', 'Tốc độ vung': f"{k['swing_dps']:,} °/s", 'Nhịp tim': str(k['bpm']),
+            'Loại cú': f"{ {'forehand': 'Thuận tay', 'backhand': 'Trái tay'}.get(k['kind'])}, máy chắc {k['confidence']:.0%}",
+            'Chỗ đứng': f"{k['depth_m']} m sau vạch cuối", 'Tốc độ chạy': f"{k['run_mps']} m/s",
+            'Kết quả': {'in': 'Vào', 'out': 'Ngoài', 'net': 'Lưới', 'unsure': 'Không rõ'}.get(k['outcome'])}
+
+
+SEASON = json.loads((PAGES / 'data' / 'tennis-dashboard-sample.json').read_text(encoding='utf-8'))
+ok(any(all(cell.get(n) == v for n, v in shown(k).items()) for s in SEASON['sessions'] for k in s['strokes']), 'cú ví dụ ở whole-stroke không có trong mùa dựng')
 # ---------------------------------------------------------------- F. app
 CODE = PAGES.parent / 'tennis-tracking' / 'analysis' / 'tennis_tracking'
 const = {}
