@@ -55,8 +55,8 @@
   (function (fig) {
     if (!fig) return;
     var COLS = [
-      ['Apple Watch', '--c2', [['Session start', '1'], ['Motion sensor', '100 Hz', '2 3'], ['Local file', '3'], ['Send queue', '4']]],
-      ['iPhone', '--c1', [['Session setup', '1'], ['Camera', '1080p60', '2 3'], ['Session folder', '3 4'], ['Clock sync + models', '5'], ['Review screen', '6']]],
+      ['Apple Watch', '--c2', [['Session start', '1'], ['Motion sensor', '100 Hz', '2 3'], ['Local file', '3'], ['Send queue', '3 4']]],
+      ['iPhone', '--c1', [['Session setup', '1'], ['Camera', '1080p60', '2 3'], ['Session folder', '3 4'], ['Clock sync + models', '5'], ['Review screen', 'web if signed in', '6']]],
       ['Mac', '--c4', [['Labels + EDA', '7'], ['Training', 'Python', '7'], ['Core ML file', '7']]]
     ];
     var root = h('div', { class: 'k-arch k-arch--cols', style: 'align-items: start' }, COLS.map(function (c) {

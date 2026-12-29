@@ -5,7 +5,7 @@
   var T = window.TENNIS, D = T.device, R = window.TENNIS_MEASURED.court.rows, fig = document.getElementById('viz-phone-app');
   if (!fig) return;
   /* SCREEN: tên màn → hàm trả các phần tử; st: màn đang mở và lựa chọn trên từng màn. */
-  var P = T.phone = { fig: fig, SCREEN: {}, st: { screen: 'home', many: false, kind: 'forehand', result: 'all', picked: null, filter: 'all' } };
+  var P = T.phone = { fig: fig, SCREEN: {}, st: { screen: 'home', many: false, kind: 'forehand', result: 'all', picked: null, filter: 'all', email: null, sends: false, short: false } };
   /** Chữ trên màn hình app: trường texts của khối viz; %a, %b là hai số điền vào. */
   P.say = function (key, a, b) { return Kit.viz.ui.text(fig, key).textContent.replace('%a', a).replace('%b', b); };
   function list(key) { return P.say(key).split(' | '); }
@@ -24,6 +24,17 @@
       out: i < 15 && i % 7 !== 5 ? (r() < (run >= 2 ? 0.5 : 0.22) ? (r() < 0.5 ? 'net' : 'out') : 'in') : null });
   }
   P.MINUTES = Math.ceil(sec / 60);
+
+  /** Nhịp tim ví dụ ở giây t của buổi: lên dần khi đánh, xuống khi nghỉ. */
+  P.bpm = function (t) { return Math.round(108 + 38 * (1 - Math.exp(-t / 80)) + 7 * Math.sin(t / 23) + 3 * Math.sin(t / 7)); };
+  /** Đoạn có bóng: các cú cách nhau dưới 12 giây là cùng một đoạn (đối thủ đánh ở giữa), thêm 3 giây hai đầu. */
+  P.plays = function () {
+    return S.reduce(function (a, s) {
+      var last = a[a.length - 1];
+      if (last && s.t - last.ids[last.ids.length - 1].t < 12) last.ids.push(s); else a.push({ ids: [s] });
+      return a;
+    }, []).map(function (p, i) { return { id: i + 1, start: p.ids[0].t - 3, end: p.ids[p.ids.length - 1].t + 3, ids: p.ids.map(function (s) { return s.id; }) }; });
+  };
 
   /* ---------- Tám buổi trước, chỉ hiện khi chọn Nine sessions ---------- */
   var AGO = [2, 4, 6, 8, 10, 13, 15, 17];      // cách buổi gần nhất mấy ngày, theo các ngày ở texts.past

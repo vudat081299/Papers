@@ -273,6 +273,76 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 .tt-shade { position: absolute; z-index: 6; inset: 0; display: flex; align-items: flex-end; background: color-mix(in srgb, var(--tt-black) 40%, transparent); }
 .tt-sheet { display: grid; gap: 8px; box-sizing: border-box; width: 100%; padding: 10px var(--pad) 26px; border-radius: 28px 28px 0 0; background: var(--tt-bg); }
 
+/* dải số của Watch dưới hình, và chú giải các cú trước */
+.tt-stage:has(> .tt-moment) > .tt-film { height: 344px; }
+.tt-moment { display: flex; gap: 14px; padding: 8px var(--pad) 36px; color: var(--tt-night-faint); font-size: 13px; }
+.tt-moment b { display: inline-block; min-width: 1.8em; color: var(--tt-white); }
+@container (max-width: 270px) { .tt-moment { gap: 8px; font-size: 11.5px; white-space: nowrap; } .tt-moment > :nth-child(2) b { min-width: 4.4em; } .tt .tt-keys { gap: 0; padding-inline: 4px; } }
+.tt-moment > :last-child { margin-left: auto; }
+.tt-moment > :nth-child(2) b { min-width: 5.2em; }
+.tt-keys:has(+ .tt-moment) { bottom: 60px; padding-bottom: 10px; }
+.tt-company { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--tt-faint); font-size: 13px; }
+.tt-company span { display: flex; align-items: center; gap: 6px; }
+.tt-company span::before { content: ""; width: 14px; height: 2px; background: var(--c); }
+
+/* ---------- iPhone: đoạn có bóng, nhịp tim, chuẩn bị quay, tài khoản ---------- */
+.tt .tt-line-box svg { width: 100%; height: auto !important; }
+.tt .tt-line--two { width: 100%; }
+.tt-line--two b, .tt-line--two .tt-small { display: block; }
+.tt-line--two .tt-small { font-weight: 500; }
+.tt-missed { display: flex; align-items: center; gap: 6px; }
+.tt-missed svg { color: var(--tt-coral); }
+.tt-room { height: 98px; }
+.tt-stage > .tt-room + .tt-film { aspect-ratio: 16 / 9; }
+.tt-now { flex: 1; text-align: center; }
+.tt .tt-jump { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+.tt .tt-row.is-now { margin: 0 -10px; width: calc(100% + 20px); padding-inline: 10px; border-radius: 14px; background: var(--tt-tile); }
+.tt-row > .tt-small { min-width: 1.4em; }
+.tt-ok { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--tt-jade); color: var(--tt-bg); }
+.tt-ok.is-info { background: var(--tt-muted); color: var(--tt-ink); }
+.tt .tt-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0; text-align: left; }
+.tt-toggle i { position: relative; flex: none; width: 50px; height: 30px; border-radius: 15px; background: var(--tt-muted); transition: background-color var(--dur) var(--ease); }
+.tt-toggle i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--tt-white); transition: transform var(--dur) var(--ease); }
+.tt-toggle[aria-checked=true] i { background: var(--tt-jade); }
+.tt-toggle[aria-checked=true] i::after { transform: translateX(20px); }
+.tt-value { min-height: 34px; font-size: 14.5px; }
+.tt-form { display: flex; flex-direction: column; gap: 14px; }
+.tt-form > * { flex: none; }
+.tt-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.tt-list li { display: flex; gap: 9px; margin: 0; }
+.tt-list li::before, .tt-list li::marker { content: none; }
+.tt-list svg { margin-top: 4px; color: var(--tt-good); }
+.tt-list.is-close svg { color: var(--tt-danger); }
+.tt-rec, .tt-btn--white i { width: 15px; height: 15px; border-radius: 50%; background: var(--tt-recording); }
+
+/* ---------- iPhone: xem trực tiếp ---------- */
+.tt-live { --ring: var(--tt-white); color-scheme: dark; display: flex; flex: 1; flex-direction: column; gap: 16px; padding: 54px var(--pad) 22px; background: radial-gradient(100% 56% at 50% 52%, var(--tt-night-glow), var(--tt-night) 48%, var(--tt-night-edge)); color: var(--tt-white); }
+.tt-live:focus { outline: none; }
+.tt-live .tt-small { --c: var(--tt-night-faint); }
+.tt-live__signal { flex: 1; font-size: 13.5px; font-weight: 650; line-height: 1.3; }
+.tt-live__signal[data-now=good]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--tt-recording); }
+.tt-live__signal[data-now=lost] { color: var(--tt-night-amber); }
+.tt-live__signal[data-now=back] { color: var(--tt-night-jade); }
+.tt-live__clock { color: var(--tt-night-faint); font-size: 17px; font-weight: 650; }
+.tt-live__stroke { display: flex; flex: 1; flex-direction: column; justify-content: center; }
+.tt-live__stroke b { display: flex; align-items: center; gap: 10px; font-size: 31px; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+.tt-live__stroke p { --c: var(--tt-night-faint); font-size: 22px; }
+.tt-live__stroke .tt-small { font-size: 15px; }
+.tt-live__stroke strong { color: var(--tt-white); font-size: 27cqw; letter-spacing: -.05em; line-height: 1.05; }
+.tt .tt-live__curve svg:not(svg svg) { width: 100%; height: auto !important; }
+.tt-live__facts { display: flex; gap: 26px; color: var(--tt-night-faint); font-size: 14px; }
+.tt-live__facts span { display: flex; align-items: baseline; gap: 6px; }
+.tt-live__facts strong { color: var(--tt-white); font-size: 29px; letter-spacing: -.02em; }
+.tt-live__facts svg { align-self: center; color: var(--tt-night-coral); }
+.tt-live__say { margin-top: auto; }
+.tt-live__say h4 { margin-top: 5px; font: 700 31px/1.12 var(--sans); letter-spacing: -.035em; }
+.tt-live__words { margin-bottom: auto !important; color: var(--tt-night-faint); font-size: 16px; }
+.tt-live .tt-bar { background: var(--tt-glass); }
+.tt-live .tt-bar > i { background: var(--tt-night-jade); }
+.tt .tt-btn--stop { background: var(--tt-stop); color: var(--tt-white); }
+.tt-btn--stop i { width: 13px; height: 13px; border-radius: 3px; background: currentColor; }
+.tt .tt-btn--white { background: var(--tt-white); color: var(--tt-night-ink); }
+
 /* ---------- iPhone: Trả lời, Tập ---------- */
 .tt-columns { display: flex; align-items: flex-end; gap: 9px; margin: 16px 0 10px; padding: 0 var(--pad); }
 .tt-columns > div { flex: 1; }

@@ -5,6 +5,7 @@
   B. HOMOGRAPHY: 12 giao điểm thấy được; dồn điểm về phía xa thì hỏng, trải ra thì vững (viz-homography).
   C. TỐC ĐỘ: sai số trước và sau khi làm mượt (viz-kalman), tỷ lệ đứng / chạy (viz-movement), từ tennis-tracking-measured.js.
   D. THỐNG KÊ: báo oan của so thẳng và logistic regression (viz-confound); xác suất hoán vị tính đúng (viz-permutation).
+  E. CỘNG DỒN: sai số vị trí ½at² (biểu đồ ở mục drift); số mẫu của hai đường (viz-live).
 
 Phần mô phỏng dùng hạt giống khác JS nên so trong khoảng cho phép. Chạy: python3 pages/tools/verify-tennis-tracking.py. Mã thoát 1 nếu sai.
 """
@@ -283,6 +284,19 @@ near(100 * exact_p(13), 2, 0.5, 'hoán vị, 13 lượt')
 near(100 * exact_p(6), 16, 0.5, 'hoán vị, 6 lượt')
 has('khoảng 2 trong 100 lần')
 has('khoảng 16 trong 100')
+
+# ---------------------------------------------------------------- E. cộng dồn, hai đường
+drift = next(b for s in json.loads(RAW)['blocks'] if s.get('id') == 'devices' for b in s['blocks'] if isinstance(b, dict) and b.get('type') == 'chart')
+for sec, err in drift['rows']:
+    v = x = 0.0
+    for _ in range(sec * 100):      # cộng dồn từng mẫu 100 Hz như một chiếc Watch phải làm
+        v += 0.0981 * 0.01
+        x += v * 0.01
+    near(x, err, 0.06 + 0.0005 * sec, f'sai số vị trí sau {sec} giây')
+near(math.sqrt(2 * 23.77 / 0.0981), 22, 0.05, 'giây lệch bằng chiều dài sân')
+near((130 - 95) * 100, 3500, 0, 'mẫu lỡ lúc mất sóng')
+has('thiếu 3,500 mẫu')
+has('chừng 490 m')
 
 print(f'{checks} phép kiểm, {len(fails)} sai')
 for f in fails:

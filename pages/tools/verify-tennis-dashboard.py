@@ -34,6 +34,12 @@ is('file cũ: mọi thứ là trống, không phải 0', [old.heart, old.kcal, o
 const film = TD.read(file([ses('f', '2026-12-01T00:00:00Z', [], { duration_s: null, film_s: 900, plays: [], devices: [dev('phone', 'video', 'audio')] })]), 'x').sessions[0]; is('buổi không cần Watch', [TD.filmOnly(film), film.duration, film.plays, TD.filmOnly(old)], [true, 900, [], false]);
 is('dòng từ máy chủ đọc như trong file', TD.row(ses('a', '2026-12-01T00:00:00Z', []), 5).id, 'a'); is('dòng hỏng', TD.row({ session_id: 'a' }, 5), null);
 
+/* Dòng trực tiếp */
+TD.liveRow || require(root + 'js/tennis-dashboard-live.js');
+const lv = TD.liveRow({ v: 1, session_id: 's', started_at: '2026-12-01T00:00:00Z', state: 'playing', measures_swing: true, bpm: null, count: 7, curve: { to_s: 4, step_s: .04, dps: [1, null, 3] }, strokes: [{ id: 'a', t_s: 1, at: 100, kind: null, swing_dps: 900, settled: false }, { id: 'b', t_s: 2, at: 101, kind: 'none' }, { id: 'c', t_s: 3, at: 102, kind: 'moonshot', swing_dps: null }] });
+is('live: thiếu thì null, bỏ none', [lv.over, lv.bpm, lv.curve.v, lv.strokes.map(s => [s.id, s.kind, s.swing, s.settled])], [false, null, [1, null, 3], [['a', null, 900, false], ['c', 'unknown', null, true]]]);
+is('live: không đo tốc độ vung', [TD.liveRow({ v: 1, session_id: 's', measures_swing: false, curve: { to_s: 4, step_s: .04, dps: [1] }, strokes: [{ id: 'a', swing_dps: 5 }] })].map(x => [x.curve, x.strokes[0].swing]), [[null, null]]); is('live: bản lạ', [TD.liveRow({ v: 2, session_id: 's' }), TD.liveRow(null)], [null, null]);
+
 /* Gộp file */
 const box = { sessions: new Map(), answers: null }, ans = v => ({ miss: { verdict: v }, fatigue: null, trials: [] });
 const f1 = TD.read(file([ses('a', '2026-12-01T00:00:00Z', [stroke({})]), ses('b', '2026-11-01T00:00:00Z', [stroke({})])], { answers: ans('not_enough') }), '1');

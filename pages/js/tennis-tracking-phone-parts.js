@@ -20,7 +20,7 @@
     var on = P.st.screen;
     return P.foot([h('div', { class: 'tt-tabs', role: 'group', 'aria-label': 'Trang chính' }, [['home', 'Buổi chơi', 'ring'], ['answer', 'Trả lời', 'bubble'], ['practice', 'Tập', 'swap']].map(function (t) {
       return btn('', [D.icon(t[2], 23, t[0] === 'home' ? 3.2 : 2.2), t[1]], function () { P.go(t[0]); }, 'tab-' + t[0], { 'aria-pressed': String(on === t[0]) });
-    })), btn('tt-film-btn', [h('i', { 'aria-hidden': 'true' }), 'Quay'], function () { P.note('film'); }, 'film', { 'aria-label': 'Quay buổi mới' })]);
+    })), btn('tt-film-btn', [h('i', { 'aria-hidden': 'true' }), 'Quay'], function () { P.go('film'); }, 'film', { 'aria-label': 'Quay buổi mới' })]);
   };
   P.main = function (label, fn, key, icon) { return btn('tt-btn', [icon && D.icon(icon, 18, 2.6), label], fn, key || 'main'); };
 
@@ -32,6 +32,8 @@
   P.task = function (title, share, remark, fn) {
     return h('div', { class: 'tt-side tt-task' }, [h('div', null, [h('b', null, title), share != null && D.bar(share), P.small(remark)]), btn('tt-btn tt-btn--small', 'Chấm', fn, 'record')]);
   };
+  /** Một dòng mở sang màn khác. */
+  P.open1 = function (icon, title, remark, fn, key) { return btn('tt-line tt-line--two', [D.icon(icon, 21), h('span', null, [h('b', null, title), h('span', { class: 'tt-small' }, remark)]), D.icon('next', 15, 3)], fn, key); };
   P.goals = function (rows) {
     return h('div', { class: 'tt-goals tt-num' }, rows.map(function (r) { return h('div', null, [h('span', null, r[0]), D.bar(r[1] / r[2]), h('b', null, r[1] >= r[2] ? 'đủ' : r[1] + '/' + r[2])]); }));
   };

@@ -21,11 +21,12 @@
   function rename(s, kind) { s.kind = kind; s.by = 'bạn đã chọn loại'; P.show(); }
   function facts(s) {
     var alike = P.forehands().length, near = s.deep <= 0;
-    var rows = [['Tốc độ chạy', s.out ? s.run.toFixed(1) : '?', s.out ? 'm/s' : '', s.out ? '' : 'hiện sau khi chấm'], [near ? 'Trong sân' : 'Sau vạch cuối', Math.abs(s.deep).toFixed(1), 'm'], ['Tốc độ vung', D.count(s.dps), '°/s']];
+    var rows = [['Tốc độ chạy', s.out ? s.run.toFixed(1) : '?', s.out ? 'm/s' : '', s.out ? '' : 'hiện sau khi chấm'], [near ? 'Trong sân' : 'Sau vạch cuối', Math.abs(s.deep).toFixed(1), 'm'], ['Tốc độ vung', D.count(s.dps), '°/s'], ['Nhịp tim', P.bpm(s.t), '/phút']];
     if (s.kind !== 'forehand') alike = S.filter(function (x) { return x.kind === s.kind; }).length;
     return h('div', { class: 'tt-facts tt-num' }, rows.map(function (r) { return h('div', null, [h('span', null, [h('b', null, r[0]), r[3]]), h('span', null, [h('strong', null, r[1]), ' ' + r[2]])]); })
       .concat(P.small(s.kind === 'unknown' ? P.say('no-kind') : P.say('no-band', P.KIND[s.kind].toLowerCase(), alike))));      // buổi ví dụ chưa có loại nào đủ 30 cú, nên app chưa vẽ khoảng hay gặp
   }
+  function company(n) { return h('div', { class: 'tt-company' }, [h('span', { style: '--c: var(--tt-jade)' }, 'cú này'), n ? h('span', { style: '--c: var(--tt-faint)' }, n + ' cú cùng loại trước') : null]); }
   function strip(ids, now) {
     var box = h('div', { class: 'tt-thumbs', role: 'group', 'aria-label': 'Các cú cùng danh sách' }, ids.map(function (id) {
       var s = S[id], o = P.OUT.filter(function (x) { return x[0] === s.out; })[0];
@@ -55,11 +56,11 @@
     var s = S[st.id], clip = P.clip(s, { tall: true }), named = s.kind !== 'unknown', side = null;
     if (s.out) side = btn('tt-result tt-result--' + (P.isMiss(s) ? 'miss' : s.out), P.NAME[s.out] + ' · Sửa', function () { st.editing = true; P.show(); P.focus('close'); }, 'edit');
     else if (named) side = P.pick('tt-pick', 'Sai loại cú', [['', 'Sai loại cú']].concat(P.kindOptions()), '', function (k) { rename(s, k); }, 'kind');
-    var kids = stage([clip.picture, h('div', { class: 'tt-fade' }), clip.controls], h('div', { class: 'tt-p__body', tabindex: '0', role: 'region', 'aria-label': 'Về cú này', 'data-home': '' }, [
+    var kids = stage([clip.picture, h('div', { class: 'tt-fade' }), clip.controls, clip.moment()], h('div', { class: 'tt-p__body', tabindex: '0', role: 'region', 'aria-label': 'Về cú này', 'data-home': '' }, [
       h('div', { class: 'tt-side' }, [h('div', null, [h('h4', { class: 'tt-h2' }, [P.KIND[s.kind], s.flag && D.icon('flag', 15, 2.6)]), h('p', { class: 'tt-small tt-num' }, 'phút ' + D.clock(s.t) + ', ' + s.by)]), side]),
       !named && h('div', null, [h('b', null, 'Cú này là loại gì?'), P.kindChips(null, function (k) { rename(s, k); })]),
       !s.out && P.outcomes('', null, function (v, b) { choose(s, v, b); }),
-      facts(s), P.part([clip.curve()], 'Cổ tay xoay nhanh cỡ nào', P.say('wrist'))
+      facts(s), P.part([clip.curve(), company(P.earlier(s).length)], 'Cổ tay xoay nhanh cỡ nào', P.say('wrist'))
     ]), st.ids.length > 1 && strip(st.ids, s.id));
     if (st.editing) kids.slice(0, 3).forEach(function (k) { if (k) k.inert = true; });
     var nav = P.nav(st.name + ' ' + (st.ids.indexOf(s.id) + 1) + ' trên ' + st.ids.length, function () { P.go(st.from); }, 'Quay lại');
