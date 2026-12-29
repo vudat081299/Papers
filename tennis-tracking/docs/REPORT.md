@@ -79,7 +79,7 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 | Code phân tích của app chạy thẳng trên macOS với buổi dựng sẵn có video: 24 cú trong khoảng hai phút, một nhân vật 3D | workflow (`tools/demo-video/analyse.sh`) | tìm đủ 24 / 24 cú, cả 24 cú có chỗ đứng, giờ hai máy khớp; thấy người ở 97% số khung; chỗ đứng lệch trung vị 0.28 m; tốc độ chạy lệch 0.03 m/s |
 | Chính app trên iPhone giả lập phân tích buổi ấy, mất 19 phút | workflow, khi chạy bằng tay | tìm đủ 24 / 24 cú, cả 24 cú có chỗ đứng; thấy người ở 95% số khung; chỗ đứng lệch trung vị 0.27 m |
 | Bấm qua từng màn hình của app iPhone trên máy giả lập, chụp 27 ảnh; màn hình quay chỉ tới chỗ báo không có camera | workflow | đạt |
-| Dựng riêng từng màn hình, từng trạng thái của app iPhone với dữ liệu dựng sẵn: 138 trang × nền sáng, nền tối, chữ rất to. Hình camera ở đây là ảnh, không phải camera | workflow (`app/PhoneTests/Gallery/`) | dựng đủ 414 ảnh, không màn nào treo; đẹp hay không thì người xem |
+| Dựng riêng từng màn hình, từng trạng thái của app iPhone với dữ liệu dựng sẵn: 203 trang × nền sáng, nền tối, chữ rất to. Hình camera ở đây là ảnh, không phải camera | workflow (`app/PhoneTests/Gallery/`) | dựng đủ 609 ảnh, không màn nào treo; đẹp hay không thì người xem |
 | 25 trạng thái của app Watch trên chiếc nhỏ nhất và lớn nhất, 14 trạng thái với chữ rất to | workflow | hiện đủ, không văng |
 | App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | đạt: 7016 mẫu trong 70 giây, không mất mẫu nào |
 | File xuất cho Tennis Dashboard: Swift và Python cùng ra đáp án trong `fixtures/web-export.json`; trang so với số tính lại riêng từ file mẫu | workflow, `check.sh`, `pages/tools/verify-tennis-dashboard.py` | đạt với dữ liệu dựng sẵn; chưa thử file từ iPhone thật, chưa thử Safari |
@@ -87,7 +87,7 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
 
-| Vừa quay vừa lọc, bỏ lúc nghỉ sau buổi, quay bị ngắt giữa chừng: phim 100 giây dựng sẵn qua bộ nén và bộ ghi thật của Apple | workflow (`app/PhoneTests/Device/`) | đạt: đúng đoạn cần giữ, giờ từng hình không đổi, tiếng bóng đúng chỗ trong 0.05 giây. Máy giả lập, 10 hình mỗi giây; chưa thử camera thật 60 hình mỗi giây |
+| Vừa quay vừa lọc, bỏ lúc nghỉ sau buổi, xuất các đoạn thành video, quay bị ngắt giữa chừng: phim 100 giây dựng sẵn qua bộ nén và bộ ghi thật của Apple | workflow (`app/PhoneTests/Device/`) | đạt: đúng đoạn cần giữ, giờ từng hình không đổi, tiếng bóng đúng chỗ trong 0.05 giây. Máy giả lập, 10 hình mỗi giây; chưa thử camera thật 60 hình mỗi giây |
 | Máy chủ: mỗi người chỉ chạm được dòng của mình, giới hạn dung lượng, xoá tài khoản sạch | chạy tay, `backend/test/run.py`, với phần đăng nhập và REST thật của Supabase trên máy này | đạt; chưa thử trên dự án Supabase thật |
 | Cú lên web: 40 cú từ một iPhone giả tới trang đang mở, tính từ lúc đánh | chạy tay | nửa số cú trong 1.64 giây, chậm nhất 1.87 giây; mỗi lượt mạng chậm thêm 200 ms thì 1.88 và 2.21 giây. Đoạn Watch tới iPhone (0.6 giây) và chờ đỉnh cú (0.8 giây) là số giả định, chưa đo |
 
