@@ -6,7 +6,6 @@
 
 ## CHƯA LÀM
 
-- Workflow `tennis-tracking-quick.yml` chưa chạy lần nào trên GitHub: xem lần đầu có đạt không, nhất là job `swift` trong container.
 - App iPhone chỉ chung với trang web câu mất bóng ở đâu và lời khuyên (`Advice.swift`); các câu khác ở tab Trả lời tính riêng nên số có thể khác web, và chưa có đường chạy từng pha. Muốn có thì viết `tennis-dashboard-ask.js`, `tennis-dashboard-facts.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
 - Người cầm vợt cả hai tay: câu `lost` và lời khuyên còn gộp hai tay làm một. Sửa thì đổi cùng lúc `pages/js/tennis-dashboard-advice.js`, `analysis/tennis_tracking/losses.py`, `Advice.swift`, `LostBalls.swift`, và thêm ca hai tay vào `fixtures/advice.json`.
 

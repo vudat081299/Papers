@@ -2743,7 +2743,7 @@
           "“Buổi tới thử: đứng gần vạch hơn. Lên gần vạch cuối hơn nửa mét trước khi đánh.” (ví dụ)"
          ]
         },
-        "**Cần tối thiểu:** ba buổi đã chấm. Chưa đủ thì app chỉ bảo chấm thêm; đủ mà không thấy chỗ nào nổi hẳn thì giữ bài đang tập."
+        "**Cần tối thiểu:** ba buổi và 240 cú đã chấm. Chưa thấy gì mà chưa tới 960 cú thì app nói còn thiếu bao nhiêu; đủ mà không thấy chỗ nào nổi hẳn thì giữ bài đang tập."
        ]
       }
      ]
@@ -5224,8 +5224,8 @@
       "walk-first": "Cần thêm ít nhất %a cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào”.",
       "walk-next": "Cần thêm ít nhất %a cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào” lần tiếp theo.",
       "walk-unsure": "Bạn chấm “Không rõ” cho %a trên %b cú thuận tay, nên app chưa tính được “hỏng khi nào”. Phóng to hình và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú, đừng chỉ chọn cú dễ nhìn.",
-      "need": "Cần thêm %a buổi đã chấm",
-      "need-why": "Một hai buổi thì chưa biết là thói quen hay chỉ hôm ấy.",
+      "need": "Chưa đủ cú để biết",
+      "need-why": "Cần thêm chừng %a cú rõ kết quả.",
       "unfinished": "%a cú nằm trong buổi chưa chấm đủ: app chỉ tính buổi đã chấm từ 80% số cú thuận tay dùng được.",
       "unsure-why": "Nhiều cú “Không rõ” quá thì kết quả dễ lệch. Phóng to và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú.",
       "together": "Đã so %a cú, %b buổi. Mới là dấu hiệu. Đi cùng nhau, chưa chắc cái nào gây ra.",
@@ -5257,7 +5257,7 @@
       "why-running": "đánh lúc đang chạy",
       "why-miss": "cú hỏng gần cuối buổi",
       "try": "Đứng gần vạch hơn",
-      "try-none": "Chấm thêm kết quả để biết nên tập gì.",
+      "try-none": "Chưa đủ cú để biết. Cần thêm chừng %a cú rõ kết quả.",
       "try-why": "%a; ở chỗ khác hỏng %b. Hai điều đi cùng nhau, chưa chắc cái nào gây ra.",
       "q-trial": "Đổi cách đánh có đỡ hỏng không?",
       "no-trial": "Chưa có phiên nào",

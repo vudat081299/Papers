@@ -184,8 +184,13 @@ final class AnswersTests: XCTestCase {
 
     func testWithoutAnAnswerThePageSaysWhatIsMissing() {
         func answer(_ sessions: [SessionRows]) -> LostAnswer { LostAnswer(SeasonAdvice(sessions, ways: [:]).lost) }
-        XCTAssertEqual(answer([]).headline, "Cần thêm 60 cú đã chấm")
-        XCTAssertEqual(answer(season(2)).headline, "Cần thêm 1 buổi đã chấm")
+        // The top of the page and the card "Buổi tới tập gì" name the same number, however early it is.
+        for sessions in [[], season(2), season(8, weak: false)] {
+            let lost = SeasonAdvice(sessions, ways: [:]).lost
+            XCTAssertEqual(LostAnswer(lost).headline, "Chưa đủ cú để biết")
+            XCTAssertTrue(AdviceGoal.missing(lost.needed).hasSuffix(LostAnswer(lost).scope.prefix { $0 != "." } + "."))
+        }
+        XCTAssertEqual(answer([]).scope, "Cần thêm chừng 960 cú rõ kết quả. Chỉ tính loại cú đã chấm từ 80% số cú trong buổi.")
         XCTAssertEqual(answer(season(8, weak: false)).headline, "Chưa đủ cú để biết")
         XCTAssertEqual(answer(season(8, weak: false)).scope, "Cần thêm chừng 480 cú rõ kết quả.")
         XCTAssertEqual(answer(season(16, weak: false)).headline, "Chưa thấy chỗ nào hỏng nhiều hơn hẳn", "960 strokes are enough to say so")

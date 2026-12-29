@@ -2,15 +2,16 @@
    Vẽ theo tennis-tracking/app/Phone/Features/Answers và Features/Trials. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
-  var h = Kit.h, T = window.TENNIS, D = T.device, P = T.phone, S = P && P.S, FIRST = 240, NEXT = 480, GROUP = 30, SESSIONS = 3;
+  var h = Kit.h, T = window.TENNIS, D = T.device, P = T.phone, S = P && P.S, FIRST = 240, NEXT = 480, GROUP = 30;
   if (!P) return;
   var st = P.st, SCREEN = P.SCREEN;
   function ring(svg, number, caption) { return h('div', { class: 'tt-dial tt-dial--goal' }, [svg, h('div', { class: 'tt-num' }, [h('strong', null, number), h('span', null, caption)])]); }
 
   /* ---------- Trả lời ---------- */
-  /* Đỉnh trang: mất nhiều bóng nhất ở đâu, hoặc còn thiếu mấy buổi đã chấm. */
+  /* Đỉnh trang: mất nhiều bóng nhất ở đâu, hoặc còn thiếu mấy cú rõ kết quả. */
   function top() {
-    if (!st.many) return { head: P.say('need', SESSIONS - 1), kids: [ring(D.ring({ ticks: Kit.viz.range(60 / SESSIONS).map(function () { return { n: 1, miss: 0 }; }), reach: 0.09, rest: 0.4 }), '1', 'trên ' + SESSIONS + ' buổi'), P.small(P.say('need-why'))] };
+    var left = P.toGo(), have = P.TOLD - left;
+    if (!st.many) return { head: P.say('need'), kids: [ring(D.ring({ ticks: Kit.viz.range(Math.round(60 * have / P.TOLD)).map(function () { return { n: 1, miss: 0 }; }), reach: 0.09, rest: 0.4 }), D.count(have), 'trên ' + P.TOLD + ' cú'), P.small(P.say('need-why', D.count(left)))] };
     var c = P.lost();
     return { head: c.title, kids: [P.columns([{ title: c.title, n: c.n, miss: c.miss }, { title: 'Ở chỗ khác', n: c.others, miss: c.otherMiss }]), P.small(P.say('together', D.count(c.size), c.sessions))] };
   }

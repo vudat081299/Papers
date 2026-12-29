@@ -69,6 +69,9 @@
   function clear(s) { return s.run < 1 || s.run >= 2; }      // rõ là đứng hoặc chạy
   /** Cú thuận, trái, vô-lê chưa chấm: từng loại một, vì một loại chỉ được tính khi gần chấm xong. */
   P.open = function () { return [].concat.apply([], P.GROUND.map(own)).filter(function (s) { return !s.out; }); };
+  /** Còn thiếu chừng mấy cú rõ kết quả thì lời khuyên mới đủ chắc; loại cú nào chấm chưa tới 80% thì chưa tính. Chỉ dùng khi xem một buổi. */
+  P.TOLD = 960;
+  P.toGo = function () { return P.TOLD - P.GROUND.reduce(function (sum, kind) { var t = P.tally(own(kind)); return sum + (t.all && t.done >= 0.8 * t.all ? t.known : 0); }, 0); };
   P.tally = function (a) {
     var o = { all: a.length, in: 0, out: 0, net: 0, unsure: 0, missing: 0 };
     a.forEach(function (s) { o[s.out || 'missing']++; });

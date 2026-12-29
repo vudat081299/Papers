@@ -45,9 +45,9 @@
     return btn('tt-row tt-pickrow', [h('span', { class: 'tt-thumb' }, [P.still(s), h('small', { class: 'tt-num' }, [D.icon('play', 9), D.clock(s.t)])]), h('span', null, [h('b', null, [o && h('em', { class: P.isMiss(s) ? 'is-miss' : 'is-in' }, [D.icon(o[2], 14, 3), o[1]]), (o ? ' · ' : '') + P.KIND[s.kind].toLowerCase() + ', ' + P.metres(s.deep)]), h('span', { class: 'tt-small' }, P.say('why-' + p.why))]), D.icon('next', 15, 3)],
       function () { P.openStroke(s, list.map(function (x) { return x.s; }), 'home'); }, 'pick-' + i, { 'aria-label': P.spoken(s) + ', ' + P.say('why-' + p.why) });
   }
-  /** Một điều để thử buổi tới, và vì sao. Chưa đủ buổi đã chấm thì chỉ nói cần gì. */
+  /** Một điều để thử buổi tới, và vì sao. Chưa đủ cú thì chỉ nói còn thiếu bao nhiêu. */
   P.nextPart = function () {
-    if (!st.many) return P.part([h('p', null, P.say('try-none'))], 'Buổi tới tập gì');
+    if (!st.many) return P.part([h('p', null, P.say('try-none', D.count(P.toGo())))], 'Buổi tới tập gì');
     var c = P.lost();
     return P.part([h('p', null, P.say('new-way') + '.'), P.small(P.say('try-why', c.title + ': hỏng ' + P.percent(c.miss) + ' trong ' + c.n + ' cú', P.percent(c.otherMiss))), P.soft('Tạo phiên thử', function () { P.go('trial', { from: st.screen }); }, 'trial')], 'Buổi tới thử: ' + P.say('try').toLowerCase());
   };

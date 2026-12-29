@@ -25,6 +25,13 @@ struct LostAnswer: Equatable, Sendable {
         }
         let goal = 2 * TennisConfig.adviceMinStrokes
         switch report.missing {
+        case .results where report.needed > 0, .sessions where report.needed > 0, .strokes where report.needed > 0:
+            // One goal for the whole screen: the card below names the same number.
+            let enough = TennisConfig.adviceEnough
+            state = .waiting(AnswerGoal(title: "Cú rõ kết quả", done: enough - report.needed, goal: enough))
+            headline = "Chưa đủ cú để biết"
+            scope = "Cần thêm chừng \(Format.count(report.needed)) cú rõ kết quả."
+                + (report.missing == .results ? " Chỉ tính loại cú đã chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú trong buổi." : "")
         case .results where report.strokes < goal:
             state = .waiting(AnswerGoal(title: "Cú dùng được", done: report.strokes, goal: goal))
             headline = "Cần thêm \(goal - report.strokes) cú đã chấm"
@@ -38,11 +45,6 @@ struct LostAnswer: Equatable, Sendable {
             state = .nothing(strokes: report.strokes, misses: report.misses)
             headline = "Chưa có gì để so"
             scope = "Cần ít nhất hai nhóm cú, mỗi nhóm \(TennisConfig.adviceMinStrokes) cú: loại cú khác, hoặc chỗ đứng khác."
-        case .strokes where report.needed > 0:
-            let enough = TennisConfig.adviceEnough
-            state = .waiting(AnswerGoal(title: "Cú rõ kết quả", done: enough - report.needed, goal: enough))
-            headline = "Chưa đủ cú để biết"
-            scope = "Cần thêm chừng \(Format.count(report.needed)) cú rõ kết quả."
         case .strokes:
             state = .nothing(strokes: report.strokes, misses: report.misses)
             headline = "Chưa đủ buổi để biết"
