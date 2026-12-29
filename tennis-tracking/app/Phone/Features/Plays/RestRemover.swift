@@ -66,7 +66,8 @@ struct RestRemover: Sendable {
         return film.times
     }
 
-    private static func stamp(_ time: Double) -> CMTime { CMTime(seconds: time, preferredTimescale: 90_000) }
+    /// As fine as the camera's, so that a time comes back as it was.
+    private static func stamp(_ time: Double) -> CMTime { CMTime(seconds: time, preferredTimescale: 1_000_000_000) }
 
     private func verdict(_ group: ClosedRange<Double>) -> PlayGate.Verdict { keep.contains { $0.overlaps(group) } ? .keep : .drop }
 

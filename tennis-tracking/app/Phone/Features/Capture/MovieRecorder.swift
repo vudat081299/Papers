@@ -23,7 +23,8 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
     private let audio: AVAssetWriterInput
     private let frames: FrameLog
     private(set) var dropped = 0
-    private var started = false
+    /// Made with the first picture.
+    private var sound: SoundTrack?
 
     init(folder: URL) throws {
         guard let part = VideoParts.next(in: folder) else { throw Failure.tooManyParts }
@@ -45,9 +46,9 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
 
     func append(video sample: CMSampleBuffer) throws {
         let time = CMSampleBufferGetPresentationTimeStamp(sample)
-        if !started {
+        if sound == nil {
             writer.startSession(atSourceTime: time)
-            started = true
+            sound = SoundTrack(audio, from: time.seconds)
         }
         guard video.isReadyForMoreMediaData else {
             // An input of a failed writer is never ready again; without this the film would end without a word.
@@ -60,11 +61,11 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
     }
 
     func append(audio sample: CMSampleBuffer) throws {
-        guard started, audio.isReadyForMoreMediaData else { return }
-        guard audio.append(sample) else { throw writer.error ?? Failure.cannotStart }
+        // Sound the disk had no time for is lost and leaves silence.
+        if sound?.append(sample) == .refused { throw writer.error ?? Failure.cannotStart }
     }
 
-    func countDropped() { if started { dropped += 1 } }
+    func countDropped() { if sound != nil { dropped += 1 } }
 
     var frameCount: Int { frames.times.count }
     var taken: Int { frameCount }
@@ -81,7 +82,7 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
             // The open file already holds the same times, so only the header is missing.
             Log.fail(.writer, "close the frame times of part \(part)", error)
         }
-        guard started, frameCount > 0 else {
+        guard frameCount > 0 else {
             if writer.status == .writing { writer.cancelWriting() }
             // An empty pair would look like a video to everything that comes after.
             try? FileManager.default.removeItem(at: VideoParts.video(part, in: folder))

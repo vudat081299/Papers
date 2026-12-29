@@ -4,8 +4,7 @@ import AVFoundation
 enum SoundPiece {
     /// The first channel as −1…1; `nil` for a format the app does not know.
     static func values(_ sample: CMSampleBuffer) -> (values: [Float], rate: Double)? {
-        guard let format = CMSampleBufferGetFormatDescription(sample), let sound = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee,
-              sound.mFormatID == kAudioFormatLinearPCM, sound.mFormatFlags & kAudioFormatFlagIsBigEndian == 0, let bytes = bytes(sample) else { return nil }
+        guard let sound = layout(sample), sound.mFormatID == kAudioFormatLinearPCM, sound.mFormatFlags & kAudioFormatFlagIsBigEndian == 0, let bytes = bytes(sample) else { return nil }
         // Channels follow one another when they are not mixed sample by sample.
         let step = sound.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0 ? max(1, Int(sound.mChannelsPerFrame)) : 1
         let count = CMSampleBufferGetNumSamples(sample)
@@ -21,6 +20,20 @@ enum SoundPiece {
     static func copy(_ sample: CMSampleBuffer) -> CMSampleBuffer? {
         guard let format = CMSampleBufferGetFormatDescription(sample), let bytes = bytes(sample) else { return nil }
         return make(bytes, count: CMSampleBufferGetNumSamples(sample), format: format, at: CMSampleBufferGetPresentationTimeStamp(sample))
+    }
+
+    static func rate(_ sample: CMSampleBuffer) -> Double? { layout(sample)?.mSampleRate }
+
+    static func silence(_ count: Int, like sample: CMSampleBuffer, at time: Double) -> CMSampleBuffer? {
+        guard let format = CMSampleBufferGetFormatDescription(sample), let sound = layout(sample) else { return nil }
+        // Channels that are not mixed sample by sample count their bytes one by one.
+        let channels = sound.mFormatFlags & kAudioFormatFlagIsNonInterleaved == 0 ? 1 : Int(sound.mChannelsPerFrame)
+        return make([UInt8](repeating: 0, count: count * Int(sound.mBytesPerFrame) * channels), count: count, format: format,
+                    at: CMTime(seconds: time, preferredTimescale: 1_000_000_000))
+    }
+
+    private static func layout(_ sample: CMSampleBuffer) -> AudioStreamBasicDescription? {
+        CMSampleBufferGetFormatDescription(sample).flatMap { CMAudioFormatDescriptionGetStreamBasicDescription($0)?.pointee }
     }
 
     static func make(_ bytes: [UInt8], count: Int, format: CMFormatDescription, at time: CMTime) -> CMSampleBuffer? {

@@ -176,4 +176,51 @@ final class FilmFilterTests: XCTestCase {
         XCTAssertEqual(film.settle { _ in .keep }.sound, ["after"])
         XCTAssertEqual(film.keptSeconds, 0.4, accuracy: 1e-9)
     }
+
+    // MARK: Sound in its place
+
+    /// Sound as the writer lays it: end to end. Returns where it puts the sound that came at each time.
+    private func lay(_ sounds: [(time: Double, count: Int)], from start: Double) -> (places: [Double], silences: [Int]) {
+        var line = SoundLine(from: start)
+        var (written, places, silences) = (0, [Double](), [Int]())
+        for sound in sounds {
+            while case let silent = line.silence(before: sound.time, rate: Self.rate), silent > 0 {
+                silences.append(silent)
+                written += silent
+                line.add(from: line.end, count: silent, rate: Self.rate)
+            }
+            places.append(start + Double(written) / Self.rate)
+            // What lies before the first picture is cut off.
+            written += sound.count - Int((max(0, start - sound.time) * Self.rate).rounded())
+            line.add(from: sound.time, count: sound.count, rate: Self.rate)
+        }
+        return (places, silences)
+    }
+
+    func testABreakInTheSoundIsFilledSoThatNothingMovesUp() {
+        let count = Int(Self.rate / 10)
+        let before: [Double] = (0..<30).map { Self.start - 0.05 + Double($0) / 10 }
+        let after: [Double] = (0..<20).map { Self.start + 75.313 + Double($0) / 10 }
+        let times = before + after
+        let (places, silences) = lay(times.map { ($0, count) }, from: Self.start)
+        for (place, time) in zip(places, times) { XCTAssertEqual(place, max(Self.start, time), accuracy: 0.001) }
+        XCTAssertLessThanOrEqual(silences.max() ?? 0, Int(Self.rate * 1.03), "an hour of silence must not lie in memory")
+    }
+
+    func testSoundThatOnlyTremblesGetsNoSilence() {
+        let count = Int(Self.rate / 10)
+        let times: [Double] = (0..<600).map { index in
+            let tremble = index.isMultiple(of: 2) ? 0.004 : -0.004
+            return Self.start + Double(index) / 10 + tremble
+        }
+        XCTAssertEqual(lay(times.map { ($0, count) }, from: Self.start).silences, [])
+    }
+
+    func testAClockThatDriftsIsCaughtUpWith() {
+        let count = Int(Self.rate / 10)
+        // One part in ten thousand slow: 0.7 seconds after two hours.
+        let times: [Double] = (0..<72_000).map { Self.start + Double($0) / 10 * 1.0001 }
+        let places = lay(times.map { ($0, count) }, from: Self.start).places
+        for (place, time) in zip(places, times) where abs(place - time) > 0.021 { return XCTFail("\(place) for \(time)") }
+    }
 }

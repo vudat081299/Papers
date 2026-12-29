@@ -17,7 +17,7 @@ final class EncodedFilm: @unchecked Sendable {
     /// Made with the first picture, which carries the format.
     private var writer: AVAssetWriter?
     private var video: AVAssetWriterInput?
-    private var audio: AVAssetWriterInput?
+    private var audio: SoundTrack?
     private var waitingFrames: [CMSampleBuffer] = []
     private var waitingSound: [CMSampleBuffer] = []
 
@@ -46,18 +46,24 @@ final class EncodedFilm: @unchecked Sendable {
     func write() throws {
         // An input of a failed writer is never ready again.
         if writer?.status == .failed { throw failure }
-        try hand(&waitingFrames, to: video) { try frames.append(CMSampleBufferGetPresentationTimeStamp($0).seconds) }
-        try hand(&waitingSound, to: audio) { _ in }
+        try hand(&waitingFrames) { sample in
+            guard let video, video.isReadyForMoreMediaData else { return .busy }
+            guard video.append(sample) else { return .refused }
+            try frames.append(CMSampleBufferGetPresentationTimeStamp(sample).seconds)
+            return .taken
+        }
+        try hand(&waitingSound) { audio?.append($0) ?? .busy }
     }
 
-    private func hand(_ samples: inout [CMSampleBuffer], to input: AVAssetWriterInput?, then: (CMSampleBuffer) throws -> Void) throws {
-        guard let input else { return }
+    private func hand(_ samples: inout [CMSampleBuffer], to append: (CMSampleBuffer) throws -> SoundTrack.Answer) throws {
         var count = 0
         defer { samples.removeFirst(count) }
-        while count < samples.count, input.isReadyForMoreMediaData {
-            guard input.append(samples[count]) else { throw failure }
-            count += 1
-            try then(samples[count - 1])
+        while count < samples.count {
+            switch try append(samples[count]) {
+            case .taken: count += 1
+            case .busy: return
+            case .refused: throw failure
+            }
         }
     }
 
@@ -77,16 +83,21 @@ final class EncodedFilm: @unchecked Sendable {
             return close(completion, failure: error)
         }
         // An input that is done must not hold up the other one.
-        if waitingFrames.isEmpty { end(&video) }
-        if waitingSound.isEmpty { end(&audio) }
+        if waitingFrames.isEmpty { endVideo() }
+        if waitingSound.isEmpty { endAudio() }
         guard video != nil || audio != nil else { return close(completion, failure: nil) }
         guard Date() < deadline else { return close(completion, failure: MovieRecorder.Failure.cannotStart) }
         queue.asyncAfter(deadline: .now() + 0.02) { self.finish(until: deadline, completion) }
     }
 
-    private func end(_ input: inout AVAssetWriterInput?) {
-        input?.markAsFinished()
-        input = nil
+    private func endVideo() {
+        video?.markAsFinished()
+        video = nil
+    }
+
+    private func endAudio() {
+        audio?.end()
+        audio = nil
     }
 
     private func close(_ completion: @escaping @Sendable (Error?) -> Void, failure problem: Error?) {
@@ -98,8 +109,8 @@ final class EncodedFilm: @unchecked Sendable {
             return completion(problem ?? MovieRecorder.Failure.noFrames)
         }
         guard writer.status == .writing else { return completion(problem ?? failure) }
-        end(&video)
-        end(&audio)
+        endVideo()
+        endAudio()
         writer.finishWriting { completion(writer.status == .completed ? problem : writer.error ?? MovieRecorder.Failure.cannotStart) }
     }
 
@@ -117,7 +128,8 @@ final class EncodedFilm: @unchecked Sendable {
             writer.add(input)
         }
         guard writer.startWriting() else { throw writer.error ?? MovieRecorder.Failure.cannotStart }
-        writer.startSession(atSourceTime: CMSampleBufferGetPresentationTimeStamp(first))
-        (self.writer, self.video, self.audio) = (writer, video, audio)
+        let start = CMSampleBufferGetPresentationTimeStamp(first)
+        writer.startSession(atSourceTime: start)
+        (self.writer, self.video, self.audio) = (writer, video, audio.map { SoundTrack($0, from: start.seconds) })
     }
 }

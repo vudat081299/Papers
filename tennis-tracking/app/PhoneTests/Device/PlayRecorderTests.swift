@@ -19,7 +19,7 @@ final class PlayRecorderTests: XCTestCase {
     override func tearDown() { try? FileManager.default.removeItem(at: folder) }
 
     func testRestsAreLeftOutAndTimesStayTrue() async throws {
-        try await film()
+        try await film(with: try makeRecorder(), seconds: Self.seconds)
         let frames = try times()
         try await checkPictures(frames)
         let seconds = frames.map { $0 - Self.start }
@@ -43,19 +43,30 @@ final class PlayRecorderTests: XCTestCase {
         try await checkSound(short)
     }
 
+    /// A phone call stops the camera for a while.
+    func testAfterABreakTheSoundStaysWithThePictures() async throws {
+        guard let recorder = try? MovieRecorder(folder: folder) else { throw XCTSkip("this machine has no encoder") }
+        try await film(with: recorder, seconds: 100, without: 5...78)
+        let frames = try times()
+        XCTAssertFalse(frames.contains { $0 > Self.start + 5.1 && $0 < Self.start + 77.9 })
+        try await checkPictures(frames)
+        try await checkSound(frames)
+    }
+
     // MARK: Filming
 
-    private func film() async throws {
-        let recorder = try makeRecorder()
+    private func film(with recorder: FilmWriter, seconds: Int, without rest: ClosedRange<Double>? = nil) async throws {
         let (pictures, sound) = (try Pictures(), try Sound(knocks: Self.knocks))
         var nextSound = 0
-        for index in 0..<Self.seconds * Self.picturesPerSecond {
+        for index in 0..<seconds * Self.picturesPerSecond {
             let time = Double(index) / Double(Self.picturesPerSecond)
             while sound.time(nextSound) < time {
+                defer { nextSound += 1 }
+                if let rest, rest.contains(sound.time(nextSound)) { continue }
                 let sample = try sound.sample(nextSound, at: Self.start + sound.time(nextSound))
                 try queue.sync { try recorder.append(audio: sample) }
-                nextSound += 1
             }
+            if let rest, rest.contains(time) { continue }
             let picture = try pictures.sample(index, at: Self.start + time)
             // The recorder refuses a picture while the encoder is busy. A camera would lose it; here it can wait.
             var isTaken = false
