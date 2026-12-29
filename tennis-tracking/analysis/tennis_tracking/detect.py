@@ -26,7 +26,7 @@ def local_maxima(x: np.ndarray) -> np.ndarray:
 
 
 def find_peaks(t, x, height: float, distance: float) -> np.ndarray:
-    """Highest peak first; at equal height the later one first, as scipy does."""
+    """Highest peak first; at equal height the later one first (scipy leaves that open)."""
     t = np.asarray(t, dtype=np.float64)
     x = np.asarray(x, dtype=np.float64)
     peaks = local_maxima(x)

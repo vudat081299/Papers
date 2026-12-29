@@ -14,7 +14,9 @@ def test_peaks_equal_scipy_on_a_regular_clock(seed):
     x = np.where(rng.random(5000) < 0.3, np.round(x, -1), x)  # makes flat tops
     t = np.arange(5000) / 100
     # scipy measures distance in samples: 80 samples apart is allowed, 79 is not.
-    expected, _ = find_peaks(x, height=400, distance=80)
+    # At equal height scipy takes either peak, depending on the processor: later tops a hair higher make it take the later one, as ours does.
+    top = np.cumsum(np.diff(x, prepend=x[0]) != 0)
+    expected, _ = find_peaks(x + top * 1e-9, height=400, distance=80)
     np.testing.assert_array_equal(detect.find_peaks(t, x, 400, 0.7999), expected)
 
 
