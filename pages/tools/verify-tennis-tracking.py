@@ -6,6 +6,7 @@
   C. TỐC ĐỘ: sai số trước và sau khi làm mượt (viz-kalman), tỷ lệ đứng / chạy (viz-movement), từ tennis-tracking-measured.js.
   D. THỐNG KÊ: báo oan của so thẳng và logistic regression (viz-confound); xác suất hoán vị tính đúng (viz-permutation).
   E. CỘNG DỒN: sai số vị trí ½at² (biểu đồ ở mục drift); số mẫu của hai đường (viz-live).
+  F. APP: parameter của mạng, các tham số mục Inside the app và Training khớp với config.py, train.py, train_scan.py.
 
 Phần mô phỏng dùng hạt giống khác JS nên so trong khoảng cho phép. Chạy: python3 pages/tools/verify-tennis-tracking.py. Mã thoát 1 nếu sai.
 """
@@ -297,6 +298,30 @@ near(math.sqrt(2 * 23.77 / 0.0981), 22, 0.05, 'giây lệch bằng chiều dài 
 near((130 - 95) * 100, 3500, 0, 'mẫu lỡ lúc mất sóng')
 has('thiếu 3,500 mẫu')
 has('chừng 490 m')
+# ---------------------------------------------------------------- F. app
+CODE = PAGES.parent / 'tennis-tracking' / 'analysis' / 'tennis_tracking'
+const = {}
+for name in ('config', 'train', 'train_scan'):
+    for k, v in re.findall(r'^([A-Z_]+) = ([\d._e-]+)(?:\s|$)', (CODE / f'{name}.py').read_text(encoding='utf-8'), re.M):
+        const[name, k] = float(v)
+sizes, total = [int(const['config', 'WINDOW_CHANNELS']), 32, 64, 64], 0
+for a, b in zip(sizes, sizes[1:]):
+    block = a * b * 7 + b + 2 * b
+    total += block
+    has(f'"{block:,}"')
+ok(total + 64 * 6 + 6 == 45222, 'số parameter của mạng')
+has('45,222')
+for key, want, text in ((('config', 'STROKE_THRESHOLD_DPS'), 400, 'Ngưỡng 400 °/s; cách nhau ít nhất 0.8 giây'), (('config', 'STROKE_MIN_DISTANCE'), 0.8, None),
+                        (('config', 'MIN_CONFIDENCE'), 0.6, 'Mức chắc chắn 0.6; riêng vô-lê 0.85'), (('config', 'MIN_CONFIDENCE_VOLLEY'), 0.85, None),
+                        (('config', 'SCAN_STEP'), 0.1, 'Bước 0.1 giây; ngưỡng 0.5'), (('config', 'SCAN_THRESHOLD'), 0.5, None),
+                        (('config', 'CLAP_WATCH_G'), 2.5, 'Watch ≥ 2.5 g; tiếng ≥ 8 lần trung vị'), (('config', 'CLAP_AUDIO_RATIO'), 8, None),
+                        (('config', 'TRACK_NOISE_M'), 0.15, 'Nhiễu đo 0.15 m; gia tốc 3 m/s²'), (('config', 'TRACK_ACCEL'), 3, None),
+                        (('train', 'EPOCHS'), 25, None), (('train', 'BATCH'), 64, None), (('train', 'LEARNING_RATE'), 0.002, None),
+                        (('train', 'MAX_HOLD'), 7, None), (('train', 'SCALE'), 0.1, None), (('train', 'MAX_SHIFT'), 3, None),
+                        (('train_scan', 'EPOCHS'), 8, None), (('train_scan', 'BATCH'), 128, None), (('train_scan', 'FOLDS'), 5, None)):
+    near(const[key], want, 1e-9, ' '.join(key))
+    if text:
+        has(text)
 
 print(f'{checks} phép kiểm, {len(fails)} sai')
 for f in fails:
