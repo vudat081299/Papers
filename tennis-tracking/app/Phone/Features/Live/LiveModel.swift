@@ -320,7 +320,7 @@ final class LiveModel {
     func state() -> LiveState {
         let now = clock()
         return LiveState(stage: stage, signal: LiveSignal(heardAt: heardAt, openedAt: openedAt, hole: hole, now: now), isReachable: source.availability == .reachable,
-                         latest: hits.last, strokes: hits.strokeCount,
+                         latest: hits.last, strokes: hits.strokeCount, kinds: hits.kindCounts,
                          joinedLate: joinedLate, bpm: feed.bpm, seconds: recordsSince.map { Date().timeIntervalSince($0) },
                          measuresSwing: session?.measuresSwing ?? true, web: web)
     }

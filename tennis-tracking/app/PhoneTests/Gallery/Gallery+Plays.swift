@@ -14,12 +14,18 @@ extension Gallery {
         GalleryPage("plays-film-only-silent") { data in try await filmOnly(data, hits: []) },
         GalleryPage("plays-view", seconds: 4) { data in try await player(data) },
         GalleryPage("plays-view-wide", isWide: true, seconds: 4) { data in try await player(data) },
+        // As the sheet it is, over what it came from.
         GalleryPage("plays-export") { data in
-            PlayExportView(export: .all(of: SessionSamples.timeline()), url: data.app.repository.videoURL(data.filmed.id))
+            let url = data.app.repository.videoURL(data.filmed.id)
+            StripSheet(timelines: [SessionSamples.timeline()]).sheet(isPresented: .constant(true)) { PlayExportView(export: .all(of: SessionSamples.timeline()), url: url) }
+        },
+        GalleryPage("plays-export-one") { data in
+            let (timeline, url) = (SessionSamples.timeline(), data.app.repository.videoURL(data.filmed.id))
+            StripSheet(timelines: [timeline]).sheet(isPresented: .constant(true)) { PlayExportView(export: .one(timeline.plays[11], of: timeline), url: url) }
         },
         work("plays-export-running", .running(0.42)),
         work("plays-export-done", .done(0)),
-        work("plays-remove-failed", .failed(RestRemover.message(RestRemover.Failure.timesDoNotFit))),
+        work("plays-remove-failed", .failed(RestRemover.problem(RestRemover.Failure.timesDoNotFit)), title: "Chỉ giữ đoạn có bóng", bar: "Bỏ đoạn nghỉ"),
     ]
 
     /// Seconds into the film.
@@ -35,15 +41,17 @@ extension Gallery {
         behind { if let plays = model.plays { PlaysView(model: model, timeline: plays, start: 2) } }
     }
 
-    private static func work(_ name: String, _ phase: LongWork<Int>.Phase) -> GalleryPage {
+    private static func work(_ name: String, _ phase: LongWork<Int>.Phase, title: String = "52 đoạn có bóng", bar: String = "Xuất video") -> GalleryPage {
         GalleryPage(name) { _ in
             behind {
-                FilmWorkPage(title: "42 đoạn có bóng", detail: "Dài 38 phút", phase: phase, doneTitle: "Video đã sẵn sàng", onStart: {}) {
+                FilmWorkPage(title: title, detail: "Dài 50 phút", phase: phase, doneTitle: "Video đã sẵn sàng", onStart: {}) {
+                    PlayStrip(timeline: SessionSamples.timeline())
+                } options: {
                     EmptyView()
                 } done: {
                     Button("Gửi hoặc lưu video") {}.buttonStyle(.primary)
                 }
-                .nightNavigation("Xuất video")
+                .nightNavigation(bar)
             }
         }
     }

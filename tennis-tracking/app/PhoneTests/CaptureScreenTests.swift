@@ -125,8 +125,8 @@ final class CaptureScreenTests: XCTestCase {
         var state = FilmingState(startedAt: now, watch: .recording)
         XCTAssertNil(state.kept(at: now.addingTimeInterval(60)))
         state.keptSeconds = 12 * 60
-        XCTAssertEqual(state.kept(at: now.addingTimeInterval(31 * 60)), "Giữ 12 phút trong 31 phút")
-        XCTAssertEqual(state.kept(at: now.addingTimeInterval(11 * 60)), "Giữ 11 phút trong 11 phút", "never more than was filmed")
+        XCTAssertEqual(state.kept(at: now.addingTimeInterval(31 * 60)), "Đã giữ 12 phút, bỏ lúc nghỉ")
+        XCTAssertEqual(state.kept(at: now.addingTimeInterval(11 * 60)), "Đã giữ 11 phút, bỏ lúc nghỉ", "never more than was filmed")
     }
 
     func testTheRemarkOverThePicture() {

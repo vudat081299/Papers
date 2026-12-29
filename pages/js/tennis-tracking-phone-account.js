@@ -27,7 +27,7 @@
       btn('tt-btn', 'Đồng ý gửi', function () { P.go('account', { sends: true }); }, 'main'), btn('tt-link', 'Không gửi, đăng xuất', leave, 'leave')];
   }
   function account() {
-    return [P.part([big('Đã lên web hết', count() + ' buổi xem được trên máy tính'), value('Đã lên web', count() + ' buổi'), value('Đang chờ', '0 buổi'), P.toggle('Tự đồng bộ', st.auto !== false, function () { P.go('account', { auto: st.auto === false }); }, 'auto'), P.small(P.say('account-auto'))]),
+    return [P.part([big('Đã lên web hết', count() + ' buổi xem được trên máy tính'), value('Đã lên web', count() + ' buổi'), P.toggle('Tự đồng bộ', st.auto !== false, function () { P.go('account', { auto: st.auto === false }); }, 'auto'), P.small(P.say('account-auto'))]),
       P.part([P.small(P.say('account-open'))], 'Xem trên máy tính'), P.part([value('Email', st.email), btn('tt-link', 'Đăng xuất', leave, 'leave'), P.small(P.say('account-leave'))], 'Tài khoản')];
   }
   SCREEN.account = function () { return page('Tài khoản', 'settings', !st.email ? signIn() : st.sends ? account() : consent()).map(function (e, i) { if (!i) e.classList.add('tt-form'); return e; }); };

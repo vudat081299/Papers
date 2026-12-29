@@ -15,12 +15,19 @@ struct LiveState: Equatable {
         case finished
     }
 
+    struct KindCount: Equatable {
+        let kind: StrokeKind
+        let count: Int
+    }
+
     var stage: Stage
     var signal = LiveSignal.waiting
     /// The Watch would hear a request now.
     var isReachable = true
     var latest: LiveHit?
     var strokes = 0
+    /// The same strokes by kind, in the order of the buttons; one that nobody could name is `.unknown`.
+    var kinds: [KindCount] = []
     /// The Watch had been recording before this screen was opened, so `strokes` is not all of them.
     var joinedLate = false
     var bpm: Int?
@@ -37,7 +44,21 @@ struct LiveState: Equatable {
     var strokesCaption: String { joinedLate ? "cú từ lúc mở" : "cú" }
 
     /// The large words while there is no stroke to show.
-    var waiting: String { signal == .waiting ? "Đang nối với Watch…" : "Đánh một cú" }
+    var waiting: String {
+        switch signal {
+        case .waiting: return "Đang chờ số đo từ Watch…"
+        case .lost: return "Đưa iPhone lại gần Watch"
+        case .good, .recovered: return "Đánh một cú"
+        }
+    }
+
+    /// Above the curve: what it is, or what becomes of the hole in it.
+    var curveCaption: String {
+        switch signal {
+        case .lost, .recovered: return "Phần thiếu Watch sẽ gửi sau"
+        case .waiting, .good: return "Cổ tay xoay, \(Int(LiveScale.seconds)) giây gần nhất"
+        }
+    }
 
     /// Under the last stroke.
     var remark: String? {
@@ -47,11 +68,11 @@ struct LiveState: Equatable {
 
     var transfer: (title: String, detail: String)? {
         switch stage {
-        case .stopping where !isReachable: return ("Chưa dừng được Watch", "Đang mất sóng. Watch sẽ dừng khi nối lại, hoặc bấm Stop ngay trên Watch.")
-        case .stopping: return ("Đang dừng Watch…", "Watch đóng bản ghi rồi gửi nốt phần cuối.")
+        case .stopping where !isReachable: return ("Chưa dừng được Watch", "Đang mất sóng. Watch dừng ngay khi nối lại; muốn nhanh thì bấm Stop trên Watch.")
+        case .stopping: return ("Đang dừng Watch…", "Watch đóng bản ghi rồi gửi nốt phần cuối sang iPhone.")
         case .receiving(let received, let total):
-            return ("Đang nhận nốt từ Watch", total.map { "Đã nhận \(received) trên \($0) phần." } ?? "Để hai máy gần nhau.")
-        case .finished: return ("Đã nhận đủ buổi này", "Không mất mẫu nào trên đường gửi.")
+            return ("Đang nhận nốt từ Watch", (total.map { "Đã nhận \(received) trên \($0) phần. " } ?? "") + "Để hai máy gần nhau. Đóng màn này thì phần còn lại vẫn tới.")
+        case .finished: return ("Đã nhận đủ buổi này", "Đủ cả những đoạn mất sóng lúc đang xem.")
         default: return nil
         }
     }
@@ -98,10 +119,10 @@ enum LiveSignal: Equatable {
 
     var text: String {
         switch self {
-        case .waiting: return "Đang nối với Watch"
+        case .waiting: return "Watch đang ghi"
         case .good: return "Trực tiếp"
-        case .recovered(let seconds): return "Đã nối lại. \(seconds) giây thiếu sẽ tới bằng file."
-        case .lost(let seconds): return "Mất sóng \(seconds) giây. Phần thiếu sẽ tới bằng file."
+        case .recovered(let seconds): return "Đã nối lại, hở \(seconds) giây"
+        case .lost(let seconds): return "Mất sóng \(seconds) giây"
         }
     }
 }

@@ -30,7 +30,7 @@ struct HandsView: View {
                         note("Khai nhầm tay thì gần như mọi cú thuận tay và trái tay bị đổi chỗ cho nhau.")
                     }
                     Card {
-                        Toggle("Dùng cho cả những buổi sau", isOn: $alsoLater).tint(Palette.accent)
+                        Toggle("Dùng cho cả những buổi sau", isOn: $alsoLater).tint(Palette.good)
                         note("Lưu xong app đoán lại loại của mọi cú trong buổi này. Những cú bạn đã tự sửa và kết quả đã có thì giữ nguyên.")
                     }
                 }

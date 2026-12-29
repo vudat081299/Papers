@@ -43,7 +43,7 @@ final class AccountForm {
         (self.step, problem, note) = (step, nil, nil)
     }
 
-    /// The one filled button of each step.
+    /// What each step is for; after a forgotten password, the e-mail once more.
     func send() async {
         guard canSend else { return }
         await perform { client in

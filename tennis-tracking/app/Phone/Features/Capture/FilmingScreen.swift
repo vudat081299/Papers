@@ -136,7 +136,7 @@ private struct FilmingClock: View {
                 .font(.system(size: size, weight: .bold)).monospacedDigit().tracking(-3)
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .accessibilityLabel("Đã quay \(Format.spokenDuration(seconds))")
-            if let kept { Text(kept).font(.headline).monospacedDigit() }
+            if let kept { Text(kept).font(.headline).monospacedDigit().fixedSize(horizontal: false, vertical: true) }
             Text("Đừng khoá máy, khoá là ngừng quay").font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.white)

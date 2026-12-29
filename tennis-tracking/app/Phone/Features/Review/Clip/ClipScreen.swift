@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 struct ClipScreen<Track: View, Side: View, Page: View>: View {
     enum Picture {
-        /// Nothing was filmed: only the timeline is drawn.
+        /// Nothing was filmed: only the timeline is drawn, as high as it is by itself.
         case missing
         /// From edge to edge, with the controls and the timeline under it.
         case wide
@@ -59,7 +59,7 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
 
     private var unfilmed: some View {
         PictureStage {
-            track.frame(height: 120)
+            track
                 .padding(.horizontal, Space.page).padding(.top, Space.s).padding(.bottom, Radius.page + Space.l)
                 .background { NightGround().ignoresSafeArea(edges: .top) }
         } page: { page }

@@ -15,12 +15,12 @@
     var box = h('div', { class: 'tt-line-box', 'aria-hidden': 'true' }), svg = V.svg(box, { w: W, h: H, label: 'Plays' }), x = V.linear([0, whole()], [0, W]);
     function bar(a, b, share, color) { return V.el('rect', { x: x(a), y: H * (1 - share) / 2, width: Math.max(1.5, x(b) - x(a)), height: H * share, rx: 2, fill: 'var(--tt-' + color + ')' }, svg); }
     bar(0, whole(), 0.24, 'muted');
-    plays.forEach(function (p) { bar(p.start, p.end, 0.8, current && current !== p.id ? 'muted' : 'accent'); });
+    plays.forEach(function (p) { bar(p.start, p.end, 0.8, current && current !== p.id ? 'jade-soft' : 'jade'); });
     return { box: box, head: function (t) { if (!this.pin) this.pin = bar(0, 0, 1, 'coral'); this.pin.setAttribute('x', x(t)); } };
   }
   P.playsPart = function () {
     var plays = P.plays();
-    return P.part([strip(plays, 0, 40).box, ends(D.clock(whole())), btn('tt-btn tt-btn--soft', [D.icon('play', 17), 'Xem liền mạch ' + long(total(plays))], function () { P.go('plays', { play: 1, shot: 0 }); }, 'plays')],
+    return P.part([strip(plays, 0, 40).box, ends(D.clock(whole())), btn('tt-btn tt-btn--soft', [D.icon('play', 17), 'Xem liền mạch'], function () { P.go('plays', { play: 1, shot: 0 }); }, 'plays')],
       'Đoạn có bóng', long(total(plays)) + ' có bóng trong ' + long(whole()));
   };
   SCREEN.plays = function () {

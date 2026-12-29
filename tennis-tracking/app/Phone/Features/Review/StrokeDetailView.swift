@@ -54,7 +54,14 @@ struct StrokeDetailView: View {
     private var screen: some View {
         ClipScreen(clip, frame: model.frameSeconds, picture: isFilmed ? .tall : .missing, focus: browser.item.flatMap(model.playerFocus),
                    moment: model.moment(on: clip, curve: curve), framing: $framing) {
-            SpeedCurve(curve: curve, clip: isFilmed ? clip : nil)
+            if isFilmed {
+                SpeedCurve(curve: curve, clip: clip)
+            } else {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    SpeedCurve(curve: curve).frame(height: 120)
+                    SwingCompanyLegend(company: curve?.company)
+                }
+            }
         } side: {
             VStack(spacing: Space.s) {
                 if let item = browser.item, item.kind != .none {

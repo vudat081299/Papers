@@ -36,7 +36,7 @@ struct PlayStrip: View {
         for range in timeline.stored { bar(range.lowerBound, range.upperBound, share: 0.24, Palette.muted) }
         for play in timeline.plays {
             let isDim = current != nil && current != play.id
-            bar(play.start, play.end, share: play.isSure ? 0.8 : 0.5, isDim ? Palette.jadeMid : Palette.accent)
+            bar(play.start, play.end, share: play.isSure ? 0.8 : 0.5, isDim ? Palette.jadeSoft : Palette.jade)
         }
         if let playhead { bar(playhead, playhead, share: 1, Palette.coral) }
     }
@@ -51,12 +51,14 @@ struct PlayRow: View {
     var body: some View {
         HStack(spacing: Space.m) {
             Text("\(play.id)").font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Palette.faint).frame(minWidth: 28, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Phút \(Format.clock(play.start))").font(.headline.monospacedDigit())
-                Text(detail).font(.footnote.weight(.medium).monospacedDigit()).foregroundStyle(Palette.faint)
+            LargeTextStack(spacing: Space.s, stacked: 2) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Phút \(Format.clock(play.start))").font(.headline.monospacedDigit())
+                    if !detail.isEmpty { Text(detail).font(.footnote.weight(.medium).monospacedDigit()).foregroundStyle(Palette.faint) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(Format.exactDuration(play.seconds)).font(.subheadline.weight(.semibold).monospacedDigit())
             }
-            Spacer(minLength: 0)
-            Text(Format.spokenDuration(play.seconds)).font(.subheadline.weight(.semibold).monospacedDigit())
         }
         .foregroundStyle(Palette.ink)
         .frame(minHeight: Touch.small)

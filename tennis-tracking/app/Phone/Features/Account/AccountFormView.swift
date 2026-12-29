@@ -19,10 +19,14 @@ struct AccountFormView: View {
             fields
             if let problem = form.problem { Notice(.error, text: problem) }
             if let note = form.note { Notice(.good, text: note) }
-            Button(action: send) { if form.isBusy { ProgressView().tint(Palette.faint).accessibilityLabel("Đang gửi") } else { Text(button) } }
+            Button(action: goOn) { if form.isBusy { ProgressView().tint(Palette.faint).accessibilityLabel("Đang gửi") } else { Text(button) } }
                 .buttonStyle(.primary)
                 .disabled(!form.canSend)
             others
+            if form.step == .confirm {
+                Text("Không thấy email? Xem thư rác. Email này đã có tài khoản từ trước thì không có email mới: hãy đăng nhập.")
+                    .font(.footnote).foregroundStyle(Palette.faint).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -41,7 +45,7 @@ struct AccountFormView: View {
 
     private func emailField(then key: SubmitLabel) -> some View {
         FieldFrame("Email") {
-            TextField("Email", text: $form.email)
+            TextField("Email", text: $form.email, prompt: Text(verbatim: "ban@example.com"))
                 .textContentType(.username)
                 .keyboardType(.emailAddress)
                 .textInputAutocapitalization(.never)
@@ -54,7 +58,7 @@ struct AccountFormView: View {
 
     private func passwordField(_ title: String, _ content: UITextContentType) -> some View {
         FieldFrame(title) {
-            SecureField(title, text: $form.password)
+            SecureField(title, text: $form.password, prompt: Text(verbatim: ""))
                 .textContentType(content)
                 .focused($field, equals: .password)
                 .submitLabel(.go)
@@ -79,7 +83,7 @@ struct AccountFormView: View {
         case .signIn: return "Để xem số liệu các buổi trên trang web. Không đăng nhập, app vẫn chạy đủ."
         case .signUp: return "Chỉ cần email và mật khẩu. Đăng nhập xong, app hỏi bạn trước khi gửi số liệu."
         case .recover: return "Bạn nhận một email có đường dẫn để đặt mật khẩu mới."
-        case .confirm: return "Bấm vào đường dẫn trong email gửi tới \(form.email), rồi quay lại đây. Không thấy email? Xem thư rác. Nếu email này đã có tài khoản từ trước thì không có email mới, hãy đăng nhập."
+        case .confirm: return "Bấm vào đường dẫn trong email gửi tới \(form.email), rồi quay lại đây."
         case .recoverSent: return "Nếu \(form.email) có tài khoản, email có đường dẫn để đặt mật khẩu mới đã được gửi. Đặt xong, hãy đăng nhập lại ở đây."
         }
     }
@@ -90,7 +94,7 @@ struct AccountFormView: View {
         case .signUp: return "Tạo tài khoản"
         case .recover: return "Gửi email"
         case .confirm: return "Tôi đã xác nhận"
-        case .recoverSent: return "Gửi lại email"
+        case .recoverSent: return "Quay lại đăng nhập"
         }
     }
 
@@ -100,8 +104,10 @@ struct AccountFormView: View {
             case .signIn:
                 Button("Tạo tài khoản mới") { form.go(to: .signUp) }
                 Button("Quên mật khẩu") { form.go(to: .recover) }
-            case .signUp, .recover, .recoverSent:
+            case .signUp, .recover:
                 Button("Quay lại đăng nhập") { form.go(to: .signIn) }
+            case .recoverSent:
+                Button("Gửi lại email", action: send)
             case .confirm:
                 Button("Gửi lại email") { Task { await form.sendConfirmationAgain() } }
                 Button("Quay lại đăng nhập") { form.go(to: .signIn) }
@@ -110,6 +116,9 @@ struct AccountFormView: View {
         .buttonStyle(.text)
         .disabled(form.isBusy)
     }
+
+    /// Once the e-mail is on its way, signing in is next; sending it again is the exception.
+    private func goOn() { if form.step == .recoverSent { form.go(to: .signIn) } else { send() } }
 
     private func send() {
         guard form.canSend else { return }

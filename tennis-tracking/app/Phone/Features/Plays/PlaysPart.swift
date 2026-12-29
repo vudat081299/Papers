@@ -12,7 +12,7 @@ struct PlaysPart: View {
             PagePart("Đoạn có bóng", remark: timeline.headline) {
                 PlayStrip(timeline: timeline)
                 if model.videoURL != nil {
-                    Button { onOpen(.plays(nil)) } label: { Label("Xem liền mạch \(Format.spokenDuration(timeline.playingSeconds))", systemImage: "play.fill") }
+                    Button { onOpen(.plays(nil)) } label: { Label("Xem liền mạch", systemImage: "play.fill") }
                         .buttonStyle(.secondary)
                     PlayActions(model: model, timeline: timeline)
                 }
@@ -50,7 +50,7 @@ struct PlayActions: View {
             }
         }
         .confirmationDialog("Bỏ hẳn các đoạn nghỉ?", isPresented: $asksToRemove, titleVisibility: .visible) {
-            Button("Bỏ đoạn nghỉ, giữ \(Format.spokenDuration(timeline.shortSeconds))", role: .destructive) { sheet = .remove }
+            Button("Bỏ đoạn nghỉ, giữ \(Format.exactDuration(timeline.shortSeconds))", role: .destructive) { sheet = .remove }
         } message: {
             Text("Phần đã bỏ không lấy lại được, kể cả đoạn có bóng mà app không nghe ra. Phút đầu và các số liệu vẫn còn nguyên.")
         }

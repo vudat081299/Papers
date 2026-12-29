@@ -43,5 +43,13 @@ extension WebLive {
 
 extension [LiveHit] {
     /// Only settled ones: a number that goes back would look wrong.
-    var strokeCount: Int { filter { $0.isSettled && $0.isStroke }.count }
+    var strokeCount: Int { counted.count }
+
+    /// Of the same strokes, only the kinds that were hit.
+    var kindCounts: [LiveState.KindCount] {
+        let counts = Dictionary(grouping: counted, by: \.shape).mapValues(\.count)
+        return (StrokeKind.playable + [.unknown]).compactMap { kind in counts[kind].map { .init(kind: kind, count: $0) } }
+    }
+
+    private var counted: [LiveHit] { filter { $0.isSettled && $0.isStroke } }
 }

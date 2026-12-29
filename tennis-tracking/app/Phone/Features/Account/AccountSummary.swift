@@ -14,6 +14,12 @@ struct AccountSummary: Equatable {
 
     var isRunning: Bool { if case .running = activity { return true } else { return false } }
 
+    /// The player can do something by sending now.
+    var needsSync: Bool {
+        if case .failed = activity { return true }
+        return isRunning || waiting > 0 || refused > 0
+    }
+
     /// The largest words of the page.
     var title: String {
         if isRunning { return "Đang gửi" }

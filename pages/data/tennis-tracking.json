@@ -4214,11 +4214,14 @@
       "live-gap": "Mất sóng thì đường bị hở, không nối liền cho đẹp. Phần hở sẽ được file lấp vào.",
       "live-end": "Dữ liệu của buổi lấy từ file, không lấy từ những gì đã hiện trên màn trực tiếp.",
       "live-start": "Đeo Watch rồi bấm Start. Chỉ Watch ghi, không quay video.",
-      "live-lost": "Mất sóng %a giây. Phần thiếu sẽ tới bằng file.",
-      "live-back": "Đã nối lại. %a giây thiếu sẽ tới bằng file.",
-      "live-files": "Để hai máy gần nhau.",
-      "live-all": "Không mất mẫu nào trên đường gửi.",
-      "live-count": "%a cú. Số cuối cùng tính lại từ file.",
+      "live-open": "Lần đầu, Watch có thể hỏi quyền. Hãy nhìn cổ tay để trả lời.",
+      "live-axis": "Cổ tay xoay, 6 giây gần nhất",
+      "live-hole": "Phần thiếu Watch sẽ gửi sau",
+      "live-lost": "Mất sóng %a giây",
+      "live-back": "Đã nối lại, hở %a giây",
+      "live-files": "Để hai máy gần nhau. Đóng màn này thì phần còn lại vẫn tới.",
+      "live-all": "Đủ cả những đoạn mất sóng lúc đang xem.",
+      "live-count": "Đếm trong lúc xem. Số trong buổi có thể khác đôi chút.",
       "settings-account": "Đăng nhập hoặc tạo tài khoản, không bắt buộc",
       "settings-place": "Video, tiếng và mẫu cảm biến gốc chỉ nằm trên iPhone và Watch của bạn.",
       "account-in": "Màn này chỉ để xem thử, không gửi gì đi. Trong app có cả tạo tài khoản và đặt lại mật khẩu.",
@@ -4232,7 +4235,7 @@
       "sent": "Số liệu từng cú: loại, tốc độ vung, đường vung, kết quả | Chỗ bạn đứng và đường chạy trên sân | Nhịp tim và năng lượng, nếu Watch có ghi | Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy đã dùng | Các thử nghiệm và kết luận app rút ra từ mọi buổi | Khi mở màn Xem trực tiếp: tốc độ cổ tay, nhịp tim và từng cú, gửi ngay trong lúc chơi",
       "kept": "Video và tiếng | Mẫu cảm biến gốc của Watch"
      },
-     "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: vòng của buổi gần nhất, 24 cú trong 6 phút, và việc cần làm. Một buổi: mặt sân với mọi cú, lọc theo loại và vào hay hỏng, số cú từng loại. Một cú: hình, ba số đo, nút sửa kết quả, dải các cú bên cạnh. Chấm: hình và bốn nút Vào, Ngoài, Lưới, Không rõ. Trả lời: khi mới có một buổi thì ghi số cú còn thiếu; khi có chín buổi ví dụ thì so tỷ lệ hỏng lúc đang chạy 38% với lúc đã đứng lại 18%. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì app báo và phần thiếu tới bằng file. Đoạn có bóng: xem nối liền, bỏ lúc nghỉ. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
+     "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: vòng của buổi gần nhất, 24 cú trong 6 phút, và việc cần làm. Một buổi: mặt sân với mọi cú, lọc theo loại và vào hay hỏng, số cú từng loại. Một cú: hình, ba số đo, nút sửa kết quả, dải các cú bên cạnh. Chấm: hình và bốn nút Vào, Ngoài, Lưới, Không rõ. Trả lời: khi mới có một buổi thì ghi số cú còn thiếu; khi có chín buổi ví dụ thì so tỷ lệ hỏng lúc đang chạy 38% với lúc đã đứng lại 18%. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì app báo và phần thiếu tới bằng file; bấm Stop thì có số cú từng loại. Đoạn có bóng: xem nối liền, bỏ lúc nghỉ. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
     },
     {
      "type": "h3",

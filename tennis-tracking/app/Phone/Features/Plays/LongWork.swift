@@ -1,6 +1,13 @@
 import Foundation
 import Observation
 
+/// Why a piece of work with a film ended without one.
+struct FilmProblem: Equatable, Sendable {
+    let text: String
+    /// `false`: the same would happen again.
+    var canRetry = true
+}
+
 /// One long piece of work with a film: how far it is, and what came out. It ends when its screen is closed.
 @MainActor
 @Observable
@@ -9,7 +16,7 @@ final class LongWork<Output: Sendable> {
         case idle
         case running(Double)
         case done(Output)
-        case failed(String)
+        case failed(FilmProblem)
     }
 
     typealias Progress = @Sendable (Double) -> Void
@@ -20,7 +27,7 @@ final class LongWork<Output: Sendable> {
     var isRunning: Bool { if case .running = phase { return true } else { return false } }
     var output: Output? { if case .done(let output) = phase { return output } else { return nil } }
 
-    func start(message: @escaping (Error) -> String, _ work: @escaping @Sendable (@escaping Progress) async throws -> Output) {
+    func start(problem: @escaping (Error) -> FilmProblem, _ work: @escaping @Sendable (@escaping Progress) async throws -> Output) {
         guard task == nil else { return }
         phase = .running(0)
         ScreenAwake.set("film", true)
@@ -32,7 +39,7 @@ final class LongWork<Output: Sendable> {
                 result = .idle
             } catch {
                 Log.fail(.writer, "work on a film", error)
-                result = .failed(message(error))
+                result = .failed(problem(error))
             }
             task = nil
             ScreenAwake.set("film", false)

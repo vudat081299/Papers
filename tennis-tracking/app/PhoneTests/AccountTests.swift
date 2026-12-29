@@ -78,9 +78,11 @@ final class AccountTests: XCTestCase {
         var summary = AccountSummary(email: "a@example.com")
         XCTAssertEqual(summary.title, "Chưa có buổi nào để gửi")
         summary.online = 7
+        XCTAssertFalse(summary.needsSync)
         XCTAssertEqual(summary.title, "Đã lên web hết")
         summary.waiting = 2
         XCTAssertEqual([summary.title, summary.remark], ["2 buổi đang chờ", "App tự gửi khi có mạng"])
+        XCTAssertTrue(summary.needsSync)
         summary.activity = .running(done: 1, total: 2)
         XCTAssertEqual([summary.title, summary.remark], ["Đang gửi", "Buổi 2 trên 2"])
         summary.activity = .failed(.offline)

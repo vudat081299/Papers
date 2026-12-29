@@ -17,7 +17,7 @@ Bản vẽ chủ trang đã chốt: `design/iphone.jpg`, `design/watch.jpg`. S�
 | Trả lời | Tôi hay hỏng khi nào? Chưa đủ cú: còn thiếu gì mới biết? |
 | Tài khoản | Số liệu của tôi đã lên web chưa, và tôi gửi những gì? |
 | Tập | Lượt này đánh cách nào? Xong: đổi cách đánh có đỡ hỏng không? |
-| Xem trực tiếp | Cú vừa đánh là gì, vung nhanh cỡ nào? Đọc được khi đưa máy cho người khác hay chiếu lên tường |
+| Xem trực tiếp | Cú vừa đánh là gì, vung nhanh cỡ nào? Đọc được khi đưa máy cho người khác hay chiếu lên tường. Bấm Stop rồi: đánh mấy cú, loại gì, đã nhận đủ chưa? |
 | Xem trực tiếp, dòng về web | Người đang mở trang web có thấy không? Thiếu đăng nhập thì bấm vào dòng ấy |
 | Chuẩn bị quay, đang quay | Máy đã đặt đúng chưa? Hai máy có đang ghi không? |
 
@@ -29,10 +29,14 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - iPhone: đỉnh màn xanh rất đậm chứa câu trả lời hoặc hình chính, dưới là trang xám ấm. Dùng `HeroPage`, `PagePart`; không xếp thẻ có viền.
 - Không nền trắng tinh, không nền hay nút xanh lá vừa. Nút chính xanh rất đậm; trên nền tối thì trắng.
 - San hô là cú hỏng, xanh ngọc là cú vào, hổ phách là cảnh báo, vàng bóng tennis là cú đã Mark, đỏ chỉ dùng cho việc quay.
+- Trên dải đoạn có bóng, xanh ngọc là lúc có bóng, xám là lúc nghỉ còn trong video.
 - Màu không bao giờ là dấu hiệu duy nhất: hỏng có dấu ×, sọc, hoặc khe hở.
 - Vòng buổi chơi (`SessionRing`) là hình chung của hai máy: mỗi vạch một phút, đầu san hô là cú hỏng đã chấm.
 - So với các cú trước: đường mảnh, xám, tối đa 5; “hay gặp” là dải xám nhạt; đường của cú đang xem luôn đậm và có màu. Mọi đường chồng nhau ở lúc đánh.
 - Số đo lúc đang xem video nằm một dòng dưới hình, không đè lên hình; số đổi mà không xê dịch.
+- Màn chờ số giữ sẵn đúng chỗ của hình, số, nút: đường chấm mờ, dấu –, nút xoay. Không số giả; số tới thì không gì xê dịch.
+- Tiêu đề trước, câu giải thích ở dưới nó.
+- Độ dài dưới mười phút ghi cả giây (`Format.exactDuration`).
 - Chữ: chín cỡ của hệ thống, đậm 500, 600, 700. Chữ phụ không mờ hơn `Palette.faint`.
 - “Chấm” là ghi vào, ngoài, lưới. “Ghi” chỉ dùng cho việc Watch, iPhone đang thu.
 - Không nói nguyên nhân khi chỉ thấy hai điều đi cùng nhau. Chưa đủ cú thì không hiện số ước lượng.

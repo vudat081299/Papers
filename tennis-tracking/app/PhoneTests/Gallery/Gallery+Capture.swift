@@ -176,6 +176,7 @@ extension Gallery {
             finished(FinishedState(seconds: 1260, note: "Camera gặp lỗi nên đã dừng quay. Phần đã quay vẫn còn.", isWatchRecording: true,
                                    analysis: .waitingForWatch(received: 0, total: nil)))
         },
+        GalleryPage("capture-finished-without-watch") { _ in finished(FinishedState(seconds: 2880, hasWatch: false, analysis: .running(.plays, 0.4))) },
         GalleryPage("capture-finished-trial") { _ in
             finished(FinishedState(seconds: 2880, trial: PlayedTrial(id: "a", name: "Đánh sâu", played: 4, left: 9), analysis: .waitingForWatch(received: 3, total: 12)))
         },

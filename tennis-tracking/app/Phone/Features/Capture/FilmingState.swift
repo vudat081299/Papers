@@ -62,7 +62,7 @@ struct FilmingState: Equatable, Sendable {
     func kept(at now: Date) -> String? {
         guard let keptSeconds, let startedAt else { return nil }
         let all = now.timeIntervalSince(startedAt)
-        return "Giữ \(Format.spokenDuration(min(keptSeconds, all))) trong \(Format.spokenDuration(all))"
+        return "Đã giữ \(Format.spokenDuration(min(keptSeconds, all))), bỏ lúc nghỉ"
     }
 
     /// Below an alarm about the Watch: what still works. `nil` while the camera stands still.

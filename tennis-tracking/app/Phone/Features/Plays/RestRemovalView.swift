@@ -11,15 +11,18 @@ struct RestRemovalView: View {
 
     var body: some View {
         NavigationStack {
-            FilmWorkPage(title: "Chỉ giữ đoạn có bóng", detail: "Còn \(Format.spokenDuration(timeline.shortSeconds))", phase: work.phase,
+            FilmWorkPage(title: "Chỉ giữ đoạn có bóng", detail: "Còn \(Format.exactDuration(timeline.shortSeconds))", phase: work.phase,
                          doneTitle: work.output.map { "Đã bớt \(Format.bytes($0))" } ?? "Đã xong", onStart: start) {
+                PlayStrip(timeline: timeline)
+            } options: {
                 EmptyView()
             } done: {
                 Button("Xong") { dismiss() }.buttonStyle(.primary)
             }
             .nightNavigation("Bỏ đoạn nghỉ")
-            .toolbar { ToolbarItem(placement: .topBarLeading) { if work.isRunning { Button("Huỷ") { dismiss() }.tint(Palette.onNight) } } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { if work.output == nil { Button(work.isRunning ? "Huỷ" : "Đóng") { dismiss() }.tint(Palette.onNight) } } }
         }
+        .filmWorkSheet()
         .interactiveDismissDisabled(work.isRunning)
         .onAppear(perform: start)
         .onDisappear {
@@ -35,7 +38,7 @@ struct RestRemovalView: View {
         film.keeps = .plays
         let (app, id, old) = (model.app, model.sessionID, model.card?.bytes ?? 0)
         let remover = RestRemover(folder: app.repository.folder(id), keep: timeline.worthKeeping, film: film)
-        work.start(message: RestRemover.message) { progress in
+        work.start(problem: RestRemover.problem) { progress in
             try await remover.makeShortFilm(progress: progress)
             return max(0, old - (try await app.useShortFilm(id)))
         }

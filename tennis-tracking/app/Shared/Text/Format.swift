@@ -43,6 +43,13 @@ enum Format {
         return minutes % 60 == 0 ? "\(minutes / 60) giờ" : "\(minutes / 60) giờ \(minutes % 60) phút"
     }
 
+    /// With the seconds while they matter: 142 becomes "2 phút 22 giây". From ten minutes on as `spokenDuration`.
+    static func exactDuration(_ seconds: Double) -> String {
+        let total = Int(max(0, seconds).rounded())
+        guard (60..<600).contains(total), total % 60 != 0 else { return spokenDuration(seconds) }
+        return "\(total / 60) phút \(total % 60) giây"
+    }
+
     static func number(_ value: Double, digits: Int = 0) -> String {
         guard value.isFinite else { return "–" }
         let formatter = NumberFormatter()

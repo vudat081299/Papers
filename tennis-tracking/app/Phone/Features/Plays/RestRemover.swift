@@ -109,12 +109,12 @@ struct RestRemover: Sendable {
         guard index == times.count else { throw Failure.timesDoNotFit }
     }
 
-    static func message(_ error: Error) -> String {
-        if isDiskFull(error) { return "iPhone không đủ chỗ trống để làm. Video cũ vẫn còn nguyên." }
+    static func problem(_ error: Error) -> FilmProblem {
+        if isDiskFull(error) { return FilmProblem(text: "iPhone không đủ chỗ trống để làm. Video cũ vẫn còn nguyên. Hãy xoá bớt rồi thử lại.") }
         switch error as? Failure {
-        case .noRoom: return "App cần thêm chỗ trống để làm video ngắn trước khi bỏ video cũ. Hãy xoá bớt rồi thử lại."
-        case .timesDoNotFit: return "Giờ của từng hình trong video này không khớp chắc chắn, nên app không cắt để khỏi làm sai số liệu. Video vẫn còn nguyên."
-        case .unreadable, .stuck, nil: return "Chưa cắt được. Video cũ vẫn còn nguyên; hãy thử lại."
+        case .noRoom: return FilmProblem(text: "App cần thêm chỗ trống để làm video ngắn trước khi bỏ video cũ. Hãy xoá bớt rồi thử lại.")
+        case .timesDoNotFit: return FilmProblem(text: "Giờ của từng hình trong video này chưa chắc đúng. Cắt thì số liệu dễ sai, nên app giữ nguyên cả video.", canRetry: false)
+        case .unreadable, .stuck, nil: return FilmProblem(text: "Chưa cắt được. Video cũ vẫn còn nguyên; hãy thử lại.")
         }
     }
 }

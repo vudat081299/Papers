@@ -15,7 +15,7 @@ struct SendConsentPart: View {
             }
             CardFrame {
                 CardPart(spacing: Space.s) { list("Có gửi", SentText.sent, "checkmark", Palette.good) }
-                CardPart(spacing: Space.s) { list("Không gửi", SentText.kept, "xmark", Palette.danger) }
+                CardPart(spacing: Space.s) { list("Không gửi", SentText.kept, "xmark", Palette.faint) }
             }
             Text(SentText.place).font(.footnote).foregroundStyle(Palette.faint)
             Button("Đồng ý gửi", action: onAgree).buttonStyle(.primary)

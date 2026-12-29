@@ -22,7 +22,8 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(signal(204, hole: (3.2, 204), now: 204.5), .recovered(3))
         XCTAssertEqual(signal(213, hole: (3.2, 204), now: 213), .good)
         XCTAssertEqual(signal(204, hole: (0.2, 204), now: 204.5), .good, "nobody sees a fifth of a second")
-        XCTAssertEqual(LiveSignal.lost(3).text, "Mất sóng 3 giây. Phần thiếu sẽ tới bằng file.")
+        XCTAssertEqual(LiveSignal.lost(3).text, "Mất sóng 3 giây")
+        XCTAssertEqual(LiveState(stage: .playing, signal: .lost(12)).waiting, "Đưa iPhone lại gần Watch", "nobody is asked to hit a ball that cannot be seen")
     }
 
     // MARK: The curve
@@ -173,7 +174,7 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(watch.pushed.last?.camera, .off)
         XCTAssertEqual(watch.pushed.last?.live, true)
         XCTAssertEqual(model.state().stage, .playing)
-        XCTAssertEqual(model.state().waiting, "Đang nối với Watch…")
+        XCTAssertEqual(model.state().waiting, "Đang chờ số đo từ Watch…")
 
         await send(Self.wrist(9, swings: [(2, 0, 20), (4, 20, 0), (6, 0, -30)]), of: info.sessionID, to: model)
         XCTAssertEqual(model.hits.map(\.kind), [.forehand, StrokeKind.none, .backhand])
@@ -181,6 +182,7 @@ final class LiveTests: XCTestCase {
         let state = model.state()
         XCTAssertEqual(state.latest?.peakDPS ?? 0, 30 * 180 / .pi, accuracy: 1)
         XCTAssertEqual([state.strokes, state.bpm], [2, 131], "a swing at nothing is shown and not counted")
+        XCTAssertEqual(state.kinds, [.init(kind: .forehand, count: 1), .init(kind: .backhand, count: 1)])
         XCTAssertNil(state.web, "this app has no server")
         XCTAssertEqual(state.signal, .good)
         XCTAssertFalse(state.joinedLate)
@@ -308,6 +310,7 @@ final class LiveTests: XCTestCase {
         XCTAssertNil(settled.kind)
         XCTAssertTrue(settled.isSettled)
         XCTAssertEqual(model.state().strokes, 1)
+        XCTAssertEqual(model.state().kinds, [.init(kind: .unknown, count: 1)])
     }
 
     @MainActor

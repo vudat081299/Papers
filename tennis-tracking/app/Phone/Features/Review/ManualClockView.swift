@@ -56,7 +56,7 @@ struct ManualClockView: View {
                 Text(match.first == nil ? "Giao bóng, hoặc cú đầu tiên sau một lúc nghỉ, là dễ tìm nhất trên video." : "Hai cú khớp nhau thì giờ mới đáng tin.")
                     .font(.subheadline).foregroundStyle(Palette.faint)
                 candidates
-                Toggle("Hiện mọi cú", isOn: Bindable(match).showsAll).tint(Palette.accent).frame(minHeight: Touch.small)
+                Toggle("Hiện mọi cú", isOn: Bindable(match).showsAll).tint(Palette.good).frame(minHeight: Touch.small)
                 if match.first != nil {
                     Button("Chỉ dùng một cú, ghi là chưa kiểm") { save() }.buttonStyle(.text).disabled(match.isSaving)
                 }

@@ -34,11 +34,12 @@ struct AccountPage: View {
                     Text(summary.remark).font(.subheadline).foregroundStyle(Palette.faint)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                Button("Đồng bộ ngay", action: onSync).buttonStyle(.primary).disabled(summary.isRunning)
+                let button = Button("Đồng bộ ngay", action: onSync).disabled(summary.isRunning)
+                if summary.needsSync { button.buttonStyle(.primary) } else { button.buttonStyle(.secondary) }
             }
             CardPart {
                 ValueRow("Đã lên web", "\(summary.online) buổi")
-                ValueRow("Đang chờ", "\(summary.waiting) buổi")
+                if summary.waiting > 0 { ValueRow("Đang chờ", "\(summary.waiting) buổi") }
                 ValueRow("Lần đồng bộ gần nhất", summary.lastSync.map(Format.dayAndTime) ?? "Chưa có")
             }
             if summary.refused > 0 || summary.foreign > 0 {
@@ -48,7 +49,7 @@ struct AccountPage: View {
                 }
             }
             CardPart(spacing: Space.xs) {
-                Toggle("Tự đồng bộ", isOn: $isAutomatic).font(.body)
+                Toggle("Tự đồng bộ", isOn: $isAutomatic).font(.body).tint(Palette.good)
                 Text("Gửi sau khi phân tích xong, khi bạn chấm hay sửa cú, và khi có mạng lại. Màn Xem trực tiếp gửi ngay trong lúc chơi.").font(.footnote).foregroundStyle(Palette.faint)
             }
         }

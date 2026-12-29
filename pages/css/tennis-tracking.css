@@ -6,7 +6,7 @@
   --tt-muted: light-dark(#a9bbb0, #53645b); --tt-ink: light-dark(#0d1512, #f1f5f2); --tt-faint: light-dark(#4f5b55, #a9b6af);
   --tt-accent: light-dark(#0a382b, #f1f5f2); --tt-on-accent: light-dark(#ffffff, #07150f); --tt-bar: light-dark(#0a2b21, #26312c);
   --tt-good: light-dark(#146b50, #50d9a8); --tt-danger: light-dark(#af3818, #ff8a6b); --tt-stop: #bf4322; --tt-recording: #ff3b30; --tt-surface: light-dark(#f2f5f0, #1a211e);
-  --tt-jade: light-dark(#17805f, #50d9a8); --tt-coral: light-dark(#d4512f, #ff8a6b); --tt-coral-soft: light-dark(#f0b7a5, #8f5643);
+  --tt-jade: light-dark(#17805f, #50d9a8); --tt-jade-soft: light-dark(#9dc4b0, #22614a); --tt-coral: light-dark(#d4512f, #ff8a6b); --tt-coral-soft: light-dark(#f0b7a5, #8f5643);
   --tt-night: #0a382b; --tt-night-glow: #115541; --tt-night-edge: #051f17; --tt-night-jade: #50d9a8; --tt-night-coral: #ff8a6b; --tt-night-amber: #f0c063; --tt-on-night-coral: #2f0c03; --tt-night-ink: #07291f; --tt-scrim: #04100c;
   --tt-white: #ffffff; --tt-black: #000000; --tt-ball: #d9f04a; --tt-glass: rgb(255 255 255 / .13); --tt-night-faint: rgb(255 255 255 / .78);
   --tt-arm-new: rgb(80 217 168 / .32); --tt-arm-old: rgb(255 255 255 / .32);
@@ -319,7 +319,7 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 .tt-live { --ring: var(--tt-white); color-scheme: dark; display: flex; flex: 1; flex-direction: column; gap: 16px; padding: 54px var(--pad) 22px; background: radial-gradient(100% 56% at 50% 52%, var(--tt-night-glow), var(--tt-night) 48%, var(--tt-night-edge)); color: var(--tt-white); }
 .tt-live:focus { outline: none; }
 .tt-live .tt-small { --c: var(--tt-night-faint); }
-.tt-live__signal { flex: 1; font-size: 13.5px; font-weight: 650; line-height: 1.3; }
+.tt-live__signal { overflow: hidden; flex: 1; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; line-height: 1.3; }
 .tt-live__signal[data-now=good]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--tt-recording); }
 .tt-live__signal[data-now=lost] { color: var(--tt-night-amber); }
 .tt-live__signal[data-now=back] { color: var(--tt-night-jade); }
@@ -330,13 +330,24 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 .tt-live__stroke .tt-small { font-size: 15px; }
 .tt-live__stroke strong { color: var(--tt-white); font-size: 27cqw; letter-spacing: -.05em; line-height: 1.05; }
 .tt .tt-live__curve svg:not(svg svg) { width: 100%; height: auto !important; }
-.tt-live__facts { display: flex; gap: 26px; color: var(--tt-night-faint); font-size: 14px; }
-.tt-live__facts span { display: flex; align-items: baseline; gap: 6px; }
-.tt-live__facts strong { color: var(--tt-white); font-size: 29px; letter-spacing: -.02em; }
-.tt-live__facts svg { align-self: center; color: var(--tt-night-coral); }
-.tt-live__say { margin-top: auto; }
-.tt-live__say h4 { margin-top: 5px; font: 700 31px/1.12 var(--sans); letter-spacing: -.035em; }
-.tt-live__words { margin-bottom: auto !important; color: var(--tt-night-faint); font-size: 16px; }
+.tt-live__facts { display: grid; grid-template-columns: 1fr 1fr; color: var(--tt-night-faint); }
+.tt-live__facts strong { display: block; color: var(--tt-white); font-size: 29px; line-height: 1.15; letter-spacing: -.02em; }
+.tt-live__facts strong.is-none { color: inherit; }
+.tt-live__facts small { display: flex; align-items: center; gap: 5px; font-size: 14px; }
+.tt-live__facts svg { color: var(--tt-night-coral); }
+.tt-live__facts .is-none + small svg { color: inherit; }
+.tt-live__stroke > b { text-wrap: balance; }
+.tt-live__stroke > b + .tt-small { margin-top: 10px; }
+.tt-live__stroke > p + .tt-small { margin-top: 5px; }
+.tt-live__stroke:has(~ .tt-live__tally) { flex: none; min-height: 128px; margin-top: 12px; justify-content: flex-start; }
+.tt-live__tally { display: flex; flex: 2; flex-direction: column; gap: 12px; }
+.tt-live__split { display: flex; gap: 2px; height: 14px; }
+.tt-live__split i { min-width: 3px; border-radius: 4px; }
+.tt-live__tally ul { margin: 0; padding: 0; list-style: none; }
+.tt-live__tally li { display: flex; align-items: center; gap: 12px; margin: 0; padding: 5px 0; color: var(--tt-white); font-size: 16px; font-weight: 600; }
+.tt-live__tally li b { margin-left: auto; }
+.tt .tt-btn--wait { background: var(--tt-glass); }
+.tt-btn--wait i { box-sizing: border-box; width: 26px; height: 26px; border: 3px solid var(--tt-glass); border-top-color: var(--tt-white); border-radius: 50%; }
 .tt-live .tt-bar { background: var(--tt-glass); }
 .tt-live .tt-bar > i { background: var(--tt-night-jade); }
 .tt .tt-btn--stop { background: var(--tt-stop); color: var(--tt-white); }

@@ -66,7 +66,8 @@ private struct LiveCurve: View {
     let model: LiveModel
 
     var body: some View {
-        TimelineView(.animation) { _ in
+        // Still until there is a wrist to draw.
+        TimelineView(.animation(paused: model.feed.samples.isEmpty)) { _ in
             LiveCurvePicture(samples: model.feed.samples, hits: model.hits, right: model.playhead.time(at: model.now()), top: model.top)
         }
     }

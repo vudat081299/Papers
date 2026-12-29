@@ -36,7 +36,14 @@ final class PlaysTests: XCTestCase {
         XCTAssertEqual(timeline.clips[2].range.lowerBound, 397, accuracy: 0.11, "movie seconds")
         XCTAssertEqual(timeline.sessionTime(ofMovie: 397), 398, accuracy: 1e-6)
         XCTAssertEqual(try XCTUnwrap(timeline.date(ofMovie: 0)).timeIntervalSince1970, 1_768_001_000, accuracy: 0.01)
-        XCTAssertEqual(timeline.number.caption, "giây có bóng trong 12 phút")
+        XCTAssertEqual(timeline.number.caption, "giây có bóng\ntrên 12 phút")
+    }
+
+    func testAShortSessionIsCountedInSeconds() throws {
+        XCTAssertEqual([42, 60, 142, 599.6, 5_520].map(Format.exactDuration), ["42 giây", "1 phút", "2 phút 22 giây", "10 phút", "1 giờ 32 phút"])
+        let timeline = try XCTUnwrap(PlayTimeline(bundle(hits: stride(from: 1_020.0, to: 1_110, by: 2).map { $0 })))
+        XCTAssertEqual(timeline.number.value, "1:34")
+        XCTAssertEqual(timeline.headline, "1 phút 34 giây có bóng trong 12 phút")
     }
 
     func testWhatLeavingOutTheRestsWouldSave() throws {

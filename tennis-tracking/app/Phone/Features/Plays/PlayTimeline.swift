@@ -79,13 +79,16 @@ struct PlayTimeline: Equatable, Sendable {
 
     // MARK: Words
 
-    var headline: String { "\(Format.spokenDuration(playingSeconds)) có bóng trong \(Format.spokenDuration(seconds))" }
+    var headline: String { "\(Format.exactDuration(playingSeconds)) có bóng trong \(Format.exactDuration(seconds))" }
 
-    /// The same for the middle of a ring.
+    /// The same for the middle of a ring, both lengths in one unit where they can be: 50 of 92 minutes.
     var number: (value: String, caption: String) {
-        let isBrief = playingSeconds < 60
-        let count = Int((isBrief ? playingSeconds : playingSeconds / 60).rounded())
-        return ("\(count)", "\(isBrief ? "giây" : "phút") có bóng trong \(Format.spokenDuration(seconds))")
+        let whole = "trên " + (seconds < 600 ? Format.exactDuration(seconds) : "\(Int((seconds / 60).rounded())) phút")
+        switch playingSeconds.rounded() {
+        case ..<60: return (Format.number(playingSeconds), "giây có bóng\n\(whole)")
+        case ..<600: return (Format.clock(playingSeconds.rounded()), "phút có bóng\n\(whole)")
+        default: return (Format.number(playingSeconds / 60), "phút có bóng\n\(whole)")
+        }
     }
 
     /// What the plays rest on, for a player who wonders why one is missing.

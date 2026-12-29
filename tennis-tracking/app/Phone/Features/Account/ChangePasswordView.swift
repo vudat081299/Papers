@@ -22,11 +22,11 @@ struct ChangePasswordView: View {
                     // The password app needs to know whose passwords these are.
                     Text(account.email).font(.subheadline).foregroundStyle(Palette.faint).textContentType(.username)
                     FieldFrame("Mật khẩu hiện tại") {
-                        SecureField("Mật khẩu hiện tại", text: $old).textContentType(.password)
+                        SecureField("Mật khẩu hiện tại", text: $old, prompt: Text(verbatim: "")).textContentType(.password)
                             .focused($field, equals: .old).submitLabel(.next).onSubmit { field = .new }
                     }
                     FieldFrame(newTitle) {
-                        SecureField(newTitle, text: $new).textContentType(.newPassword)
+                        SecureField(newTitle, text: $new, prompt: Text(verbatim: "")).textContentType(.newPassword)
                             .focused($field, equals: .new).submitLabel(.done).onSubmit(save)
                     }
                     if let problem { Notice(.error, text: problem) }

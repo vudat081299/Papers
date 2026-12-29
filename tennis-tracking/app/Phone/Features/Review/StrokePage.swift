@@ -27,20 +27,15 @@ struct StrokePage: View {
             if let clip {
                 PagePart("Cổ tay xoay nhanh cỡ nào", remark: aboutTheCurve) {
                     SpeedCurve(curve: curve, clip: clip).frame(height: 96)
-                    companyLegend
+                    if let company = curve?.company { SwingCompanyLegend(company: company) }
                 }
             } else {
-                companyLegend
                 Text(aboutTheCurve).font(.footnote).foregroundStyle(Palette.faint)
             }
         }
         .padding(.horizontal, Space.page)
         .padding(.top, 18)
         .padding(.bottom, Space.l)
-    }
-
-    @ViewBuilder private var companyLegend: some View {
-        if let company = curve?.company { SwingCompanyLegend(company: company) }
     }
 
     @ViewBuilder private var correction: some View {

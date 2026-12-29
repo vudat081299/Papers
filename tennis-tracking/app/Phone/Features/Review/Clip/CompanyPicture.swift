@@ -35,20 +35,23 @@ struct CompanyPicture: View {
 /// What the faint lines and the band are.
 @MainActor
 struct SwingCompanyLegend: View {
-    let company: SwingCompany
+    /// `nil` when there is nothing to compare with, or not yet.
+    let company: SwingCompany?
 
     var body: some View {
         ChipFlow(spacing: Space.m) {
             entry("cú này") { Capsule().fill(Palette.jade).frame(width: 14, height: 2.5) }
-            if !company.earlier.isEmpty {
+            if let company, !company.earlier.isEmpty {
                 entry("\(company.earlier.count) cú cùng loại trước") { Capsule().fill(CompanyLook.line).frame(width: 14, height: 1.5) }
             }
-            if company.hasUsual {
+            if company?.hasUsual == true {
                 entry("hay gặp") { RoundedRectangle(cornerRadius: 2).fill(CompanyLook.band).frame(width: 14, height: 10) }
             }
         }
         .font(.footnote.weight(.medium))
         .foregroundStyle(Palette.faint)
+        // Belongs to the curve, which does not grow either.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func entry<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {

@@ -105,7 +105,7 @@ private struct RingWords: View {
         VStack(spacing: Space.xs) {
             Text(top).font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint)
             Text(middle).font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.6)
-            Text(bottom).font(.subheadline.weight(.medium)).lineLimit(3)
+            Text(bottom).font(.subheadline.weight(.medium)).lineLimit(3).minimumScaleFactor(0.75)
         }
         .multilineTextAlignment(.center)
         // The way is written out in full below the ring.

@@ -19,6 +19,8 @@ extension Gallery {
             GalleryPage("account-\(name)") { data in
                 let form = AccountForm(cloud: data.app.cloud, step: step)
                 form.email = email
+                // As it is after signing up.
+                if step == .confirm { form.password = "12345678" }
                 return AccountFrame { AccountFormView(form: form) }
             }
         }

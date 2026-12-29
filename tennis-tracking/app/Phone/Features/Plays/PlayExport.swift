@@ -10,6 +10,9 @@ struct PlayExport: Identifiable, Equatable, Sendable {
     }
 
     let title: String
+    let timeline: PlayTimeline
+    /// The only play in it; `nil`: all of them.
+    let play: Int?
     let pieces: [Piece]
     let startedAt: Date?
     /// Every picture has to be drawn and compressed again for it, so it is asked for when the video is long.
@@ -19,15 +22,15 @@ struct PlayExport: Identifiable, Equatable, Sendable {
     var seconds: Double { pieces.reduce(0) { $0 + $1.range.upperBound - $1.range.lowerBound } }
 
     static func one(_ play: PlayTimeline.Play, of timeline: PlayTimeline) -> PlayExport {
-        PlayExport(title: "Đoạn \(play.id), phút \(Format.clock(play.start))", clips: play.clips, timeline: timeline, printsTime: true)
+        PlayExport(title: "Đoạn \(play.id), phút \(Format.clock(play.start))", play: play.id, clips: play.clips, timeline: timeline, printsTime: true)
     }
 
     static func all(of timeline: PlayTimeline) -> PlayExport {
-        PlayExport(title: "\(timeline.plays.count) đoạn có bóng", clips: timeline.clips.map(\.range), timeline: timeline, printsTime: false)
+        PlayExport(title: "\(timeline.plays.count) đoạn có bóng", play: nil, clips: timeline.clips.map(\.range), timeline: timeline, printsTime: false)
     }
 
-    private init(title: String, clips: [ClosedRange<Double>], timeline: PlayTimeline, printsTime: Bool) {
-        self.title = title
+    private init(title: String, play: Int?, clips: [ClosedRange<Double>], timeline: PlayTimeline, printsTime: Bool) {
+        (self.title, self.timeline, self.play) = (title, timeline, play)
         pieces = clips.map { Piece(range: $0, sessionStart: timeline.sessionTime(ofMovie: $0.lowerBound)) }
         startedAt = timeline.startedAt
         printsTimeAtFirst = printsTime

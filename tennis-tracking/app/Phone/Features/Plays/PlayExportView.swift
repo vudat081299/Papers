@@ -20,8 +20,10 @@ struct PlayExportView: View {
 
     var body: some View {
         NavigationStack {
-            FilmWorkPage(title: export.title, detail: "Dài \(Format.spokenDuration(export.seconds))", phase: work.phase, doneTitle: "Video đã sẵn sàng",
+            FilmWorkPage(title: export.title, detail: "Dài \(Format.exactDuration(export.seconds))", phase: work.phase, doneTitle: "Video đã sẵn sàng",
                          onStart: start) {
+                PlayStrip(timeline: export.timeline, current: export.play)
+            } options: {
                 Toggle("In giờ lên hình", isOn: $printsTime).tint(Palette.good).font(.headline).frame(minHeight: Touch.small)
                 Text(printsTime ? "Góc dưới có giờ và phút của buổi chơi. App phải nén lại video, nên lâu hơn nhiều." : "App chép nguyên hình, không nén lại, nên nhanh.")
                     .font(.footnote).foregroundStyle(Palette.faint)
@@ -31,6 +33,7 @@ struct PlayExportView: View {
             .nightNavigation("Xuất video")
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button(work.isRunning ? "Huỷ" : "Đóng") { dismiss() }.tint(Palette.onNight) } }
         }
+        .filmWorkSheet()
         .interactiveDismissDisabled(work.isRunning)
         .sheet(isPresented: $isSharing) { if let file = work.output { ShareSheet(item: file).presentationDetents([.medium, .large]) } }
         .onDisappear {
@@ -42,7 +45,7 @@ struct PlayExportView: View {
     private func start() {
         let (exporter, folder) = (PlayExporter(export: export, source: url, printsTime: printsTime), folder)
         work.start { error in
-            isDiskFull(error) ? "iPhone hết bộ nhớ nên chưa tạo được video. Hãy xoá bớt rồi thử lại." : "Chưa tạo được video. Buổi chơi vẫn còn nguyên; hãy thử lại."
+            FilmProblem(text: isDiskFull(error) ? "iPhone hết bộ nhớ nên chưa tạo được video. Hãy xoá bớt rồi thử lại." : "Chưa tạo được video. Buổi chơi vẫn còn nguyên; hãy thử lại.")
         } _: { progress in
             do { return try await exporter.write(into: folder, progress: progress) } catch {
                 try? FileManager.default.removeItem(at: folder)
@@ -52,31 +55,34 @@ struct PlayExportView: View {
     }
 }
 
-/// A film being worked on: what will come out, how far it is, and what to do then.
+/// A film being worked on: what will come out, how far it is, and what to do then. The picture of it stays through all of that.
 @MainActor
-struct FilmWorkPage<Options: View, Done: View>: View {
+struct FilmWorkPage<Picture: View, Options: View, Done: View>: View {
     let title: String
     let detail: String
     let share: Double?
-    let failure: String?
+    let failure: FilmProblem?
     let isDone: Bool
     let doneTitle: String
     let onStart: () -> Void
+    private let picture: Picture
     private let options: Options
     private let done: Done
+    @Environment(\.dismiss) private var dismiss
 
     init<Output>(title: String, detail: String, phase: LongWork<Output>.Phase, doneTitle: String, onStart: @escaping () -> Void,
-                 @ViewBuilder options: () -> Options, @ViewBuilder done: () -> Done) {
+                 @ViewBuilder picture: () -> Picture, @ViewBuilder options: () -> Options, @ViewBuilder done: () -> Done) {
         self.title = title
         self.detail = detail
         self.doneTitle = doneTitle
         self.onStart = onStart
+        self.picture = picture()
         self.options = options()
         self.done = done()
         switch phase {
         case .idle: (share, failure, isDone) = (nil, nil, false)
         case .running(let part): (share, failure, isDone) = (part, nil, false)
-        case .failed(let text): (share, failure, isDone) = (nil, text, false)
+        case .failed(let problem): (share, failure, isDone) = (nil, problem, false)
         case .done: (share, failure, isDone) = (nil, nil, true)
         }
     }
@@ -91,12 +97,16 @@ struct FilmWorkPage<Options: View, Done: View>: View {
             .padding(.horizontal, Space.page).padding(.top, Space.s)
         } content: {
             PagePart(isFirst: true) {
+                picture
                 if isDone {
                     done
                 } else if share != nil {
                     Text("Giữ app mở tới khi xong.").font(.subheadline)
+                } else if let failure, !failure.canRetry {
+                    Notice(.error, text: failure.text)
+                    Button("Đóng") { dismiss() }.buttonStyle(.primary)
                 } else {
-                    if let failure { Notice(.error, text: failure) }
+                    if let failure { Notice(.error, text: failure.text) }
                     options
                     Button(failure == nil ? "Bắt đầu" : "Thử lại", action: onStart).buttonStyle(.primary)
                 }
@@ -104,4 +114,18 @@ struct FilmWorkPage<Options: View, Done: View>: View {
         }
         .tint(Palette.accent)
     }
+}
+
+private struct FilmWorkSheet: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        // Large text needs the whole screen.
+        content.presentationDetents(typeSize >= .xxxLarge ? [.large] : [.height(500), .large])
+    }
+}
+
+extension View {
+    /// As high as a `FilmWorkPage` is: the session stays in sight behind it.
+    func filmWorkSheet() -> some View { modifier(FilmWorkSheet()) }
 }
