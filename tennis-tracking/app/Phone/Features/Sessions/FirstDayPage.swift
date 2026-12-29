@@ -32,7 +32,7 @@ struct FirstDayPage: View {
                 StepRow("Đeo Watch rồi chơi", "App tự tìm ra từng cú") {
                     SessionRing(series: Self.example, showsRest: false).padding(5).frame(maxWidth: .infinity).background(Palette.night)
                 }
-                StepRow("Chấm vào hay hỏng", "Mỗi cú thuận tay một chạm") { ResultKeys() }
+                StepRow("Chấm vào hay hỏng", "Chỉ cần bấm cú hỏng") { ResultKeys() }
                 Button("Đặt máy và quay", action: onFilm).buttonStyle(.primary)
                 if let live { LiveRow(door: live) }
             }

@@ -83,6 +83,7 @@ final class RepairTests: XCTestCase {
         let rows = [row("noPlace", minute: 1, run: nil, depth: nil), row("between", minute: 2, run: 1.5), row("late", minute: 9), row("early", minute: 3, run: 0.5),
                     row("done", minute: 4, outcome: .in), row("backhand", .backhand, minute: 5)]
         XCTAssertEqual(OutcomeQueue.forehands(rows), ["early", "late", "noPlace", "between"])
+        XCTAssertEqual(OutcomeQueue.ground(rows), ["early", "late", "noPlace", "between", "backhand"])
         XCTAssertEqual(OutcomeQueue.open(rows, among: ["done", "backhand", "late"]), ["backhand", "late"])
 
         func needed(_ available: Int, running: Int, next: Int?, _ verdict: MissVerdict = .notEnough) -> Int {

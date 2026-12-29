@@ -20,8 +20,8 @@ enum NextTask: Equatable, Sendable {
     }
 
     case answer(Question, SessionCard)
-    /// Filmed forehands without a result, out of these and the ones that have one.
-    case recordForehands(open: Int, of: Int, SessionCard)
+    /// Filmed forehands, backhands and volleys without a result, out of these and the ones that have one.
+    case recordGround(open: Int, of: Int, SessionCard)
     /// Strokes marked on the Watch without a result.
     case recordMarked(open: Int, of: Int, SessionCard)
     case waitForWatch(received: Int, of: Int?, SessionCard)
@@ -42,7 +42,7 @@ enum NextTask: Equatable, Sendable {
     private static func recording(_ cards: [SessionCard], _ rows: [SessionRows]) -> NextTask? {
         func card(_ session: SessionRows) -> SessionCard? { cards.first { $0.id == session.info.sessionID } }
         if let next = OutcomeQueue.sessions(rows).first, let card = card(next.session) {
-            return .recordForehands(open: next.open, of: next.total, card)
+            return .recordGround(open: next.open, of: next.total, card)
         }
         // Newest first: a mark is a thought from the court, and it fades.
         for session in rows.reversed() {
@@ -62,7 +62,7 @@ enum NextTask: Equatable, Sendable {
 
     var card: SessionCard {
         switch self {
-        case .answer(_, let card), .recordForehands(_, _, let card), .recordMarked(_, _, let card), .waitForWatch(_, _, let card): return card
+        case .answer(_, let card), .recordGround(_, _, let card), .recordMarked(_, _, let card), .waitForWatch(_, _, let card): return card
         }
     }
 }
@@ -78,7 +78,7 @@ extension NextTask {
         case .answer(.clocks, _): return "\(session) chưa khớp được giờ hai máy"
         case .answer(.failure, _): return "\(session) phân tích gặp lỗi"
         case .answer(.wearer, _): return "\(session) cần biết đâu là bạn"
-        case .recordForehands(let open, _, _): return "\(session) còn \(open) cú chưa chấm"
+        case .recordGround(let open, _, _): return "\(session) còn \(open) cú chưa chấm"
         case .recordMarked(let open, _, _): return "\(session) còn \(open) cú đã đánh dấu chưa chấm"
         case .waitForWatch: return "\(session) đang chờ Watch"
         }
@@ -90,7 +90,7 @@ extension NextTask {
         case .answer(.clocks, _): return "Khớp được giờ, bạn mới xem lại được từng cú"
         case .answer(.failure, _): return "Mở buổi ra để thử lại"
         case .answer(.wearer(let places), _): return places > 1 ? "Còn \(places) chỗ app chưa chắc ai là bạn" : "Chạm vào bạn trong hình là xong"
-        case .recordForehands(let open, let all, _): return "Đã chấm \(all - open) trên \(all) cú thuận tay, mỗi cú một chạm"
+        case .recordGround(let open, let all, _): return "Đã chấm \(all - open) trên \(all) cú thuận, trái, vô-lê"
         case .recordMarked(let open, let all, _): return "Đã chấm \(all - open) trên \(all) cú, mỗi cú một chạm"
         case .waitForWatch(let received, let total, _):
             return (total.map { "Đã nhận \(received) trên \($0) phần. " } ?? "") + "Để hai máy gần nhau và mở app trên Watch"
@@ -101,7 +101,7 @@ extension NextTask {
     var share: Double? {
         switch self {
         case .answer: return nil
-        case .recordForehands(let open, let all, _), .recordMarked(let open, let all, _): return Double(all - open) / Double(max(1, all))
+        case .recordGround(let open, let all, _), .recordMarked(let open, let all, _): return Double(all - open) / Double(max(1, all))
         case .waitForWatch(let received, let total, _): return total.map { Double(received) / Double(max(1, $0)) }
         }
     }
@@ -109,7 +109,7 @@ extension NextTask {
     var button: String {
         switch self {
         case .answer, .waitForWatch: return "Mở"
-        case .recordForehands, .recordMarked: return "Chấm"
+        case .recordGround, .recordMarked: return "Chấm"
         }
     }
 }

@@ -4,6 +4,8 @@ import TennisCore
 enum TransferEvent: Equatable, Sendable {
     /// `total` is `nil` until the manifest has arrived.
     case progress(sessionID: String, received: Int, total: Int?)
+    /// Every sample is here, so the analysis can begin. The fast ones may still be on their way.
+    case readable(sessionID: String)
     case complete(SyncAck)
     /// The player deleted this session here; the ack lets the Watch stop sending it.
     case discarded(SyncAck)
@@ -188,6 +190,9 @@ actor TransferInbox {
             guard manifest.sessionID == id else { throw CocoaError(.fileReadCorruptFile) }
             ledger.receiveManifest(manifest)
             try await repository.saveManifest(data, session: id)
+        } else if envelope.kind == TransferMetadata.Kind.jolts.rawValue {
+            guard CRC32.checksum(data) == envelope.crc32 else { throw CocoaError(.fileReadCorruptFile) }
+            if try ledger.receiveJolts(data) { try write(data, to: folder.appendingPathComponent(SessionStore.File.jolts)) }
         } else if try ledger.receiveChunk(index: envelope.index, data: data) {
             try write(data, to: folder.appendingPathComponent(SessionStore.File.chunk(envelope.index)))
         }
@@ -195,8 +200,9 @@ actor TransferInbox {
         await repository.releaseMotion()
         onEvent(.progress(sessionID: id, received: ledger.received.count, total: ledger.manifest?.chunks.count))
         // While the Watch goes on with a finished session, its new chunks say nothing about the manifest that is here.
-        guard envelope.kind == TransferMetadata.Kind.manifest.rawValue || ledger.promises(envelope.index) else { return }
-        if ledger.isComplete, let ack = ack(id) { await give(ack) }
+        let isAwaited = envelope.kind == TransferMetadata.Kind.chunk.rawValue ? ledger.promises(envelope.index) : ledger.hasPromisedJolts
+        guard envelope.kind == TransferMetadata.Kind.manifest.rawValue || isAwaited else { return }
+        if ledger.isComplete, let ack = ack(id) { await give(ack) } else if ledger.hasMotion { onEvent(.readable(sessionID: id)) }
     }
 
     // MARK: Acknowledging
@@ -238,6 +244,7 @@ actor TransferInbox {
                   let data = try? Data(contentsOf: file) else { continue }
             _ = try? ledger.receiveChunk(index: index, data: data)
         }
+        if let data = try? Data(contentsOf: repository.folder(id).appendingPathComponent(SessionStore.File.jolts)) { _ = try? ledger.receiveJolts(data) }
         if let data = try? Data(contentsOf: repository.folder(id).appendingPathComponent(SessionStore.File.manifest)),
            let manifest = try? TennisJSON.decode(MotionManifest.self, from: data) {
             ledger.receiveManifest(manifest)

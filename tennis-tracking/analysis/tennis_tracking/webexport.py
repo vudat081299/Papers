@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import arm, config, curves, detect, devices, heart, pipeline, stats, window
+from . import config, curves, detect, devices, heart, pipeline, stats, window, wrist
 from .formats import FormatError, Session, read_json
 from .numbers import rounded
 from .report import _right_wrist
@@ -77,9 +77,9 @@ def export_session(session: Session, rows: list[ShotRow]) -> dict:
     dps = detect.gyro_dps(motion["gyro"]) if motion is not None and len(motion) and measures else None
 
     force, side = None, 0
-    if dps is not None and devices.can_name_kinds(session) and len(rows) <= config.WEB_ARM_MAX_STROKES:
+    if dps is not None and devices.can_name_kinds(session) and len(rows) <= config.WEB_WRIST_MAX_STROKES:
         force = window.channels(motion, "right")[0]  # as measured: a left hand stays a left hand
-        side = arm.hand_side(force)
+        side = wrist.hand_side(force)
 
     def to_session(t_video):
         return (t_video - clock["b"]) / clock["a"] - start
@@ -102,8 +102,7 @@ def export_session(session: Session, rows: list[ShotRow]) -> dict:
             "outcome": r.outcome, "bpm": heart.at(t_watch[r.event_id], readings), "swing_dps": rounded(r.swing_dps, 0) if measures else None, "run_mps": rounded(r.run_mps, 2),
             "depth_m": rounded(r.depth_m, 2), "x": rounded(x, 2), "y": rounded(y, 2),
             "curve": curves.make(motion["t"], dps, t_watch[r.event_id]) if dps is not None else None,
-            "arm": arm.make(motion["t"], force, motion["gyro"], t_watch[r.event_id], side) if side else None,
-        })
+        } | (wrist.make(motion["t"], force, motion["gyro"], t_watch[r.event_id], side, session.info["racket_hand"]) if force is not None else wrist.NOTHING))
     blocks = [
         {k: b.get(k) for k in ("block_id", "trial_id", "drill", "arm")}
         | {f"{end}_s": rounded(to_session(b[f"{end}_t"]), 3) if placed and b.get(f"{end}_t") is not None else None for end in ("start", "end")}
@@ -115,7 +114,7 @@ def export_session(session: Session, rows: list[ShotRow]) -> dict:
         "gap_s": rounded(math.fsum(g["seconds"] for g in manifest["gaps"]), 3) if manifest else None,
         "measures_swing": measures, "sync_status": clock["status"] if clock else None, "strokes": strokes,
         "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,
-        "arm_from_s": config.WEB_ARM_FROM_S, "arm_step_s": config.WEB_ARM_STEP_S,
+        "wrist_from_s": config.WEB_WRIST_FROM_S, "wrist_step_s": config.WEB_WRIST_STEP_S,
         "track": path(t_seen, points, to_session) if placed else None, "blocks": blocks,
         "devices": [{k: v for k, v in d["device"].items() if k != "id"} for d in (manifest, film) if d and d.get("device")],
         "heart": {"t": [rounded(r["t"] - start, 3) for r in readings], "bpm": [r["bpm"] for r in readings]} if readings else None,

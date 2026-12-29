@@ -9,10 +9,11 @@ extension CaptureModel {
         state.isCameraReady = phase == .ready
         state.isLandscape = picture.isLandscape
         state.safety = monitor.verdict
+        state.place = app.settings.cameraPlace
         state.corner = corner
         state.racketHand = app.settings.racketHand
         state.lens = lens
-        state.hasLensChoice = CaptureEngine.hasUltraWide
+        state.hasLensChoice = CaptureEngine.hasUltraWide && app.settings.cameraPlace == .corner
         state.framing = camera.framing
         state.isCheckingFraming = camera.isCheckingFraming
         state.lines = camera.calibration.map(LinesFit.init)
@@ -69,9 +70,10 @@ extension CaptureModel {
         case .close, .markLines: break
         case .start: Task { await start() }
         case .stop: Task { await stop() }
+        case .stand(let place): Task { await stand(place) }
         case .turnTo(let corner): app.settings.guideCorner = corner.rawValue
         case .use(let lens): Task { await changeLens(lens) }
-        case .checkFraming: Task { await camera.checkFraming(lens: lens) }
+        case .checkFraming: Task { await camera.checkFraming(lens: lens, place: app.settings.cameraPlace) }
         case .lockFocus(let isOn): Task { await camera.setLocked(isOn) }
         case .keepPlaysOnly(let isOn): app.settings.keepsPlaysOnly = isOn
         case .skipWatch(let isOn): skipsWatch = isOn

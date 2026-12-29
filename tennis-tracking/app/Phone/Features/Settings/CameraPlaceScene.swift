@@ -1,34 +1,43 @@
 import SwiftUI
 import TennisCore
 
-/// The court from above with the phone in its recommended place: behind the corner on the forehand side, 6 m from the baseline, turned to the middle.
+/// The court from above with the phone in its recommended place on the forehand side: behind the corner, 6 m from the baseline, or beside the net post.
 @MainActor
 struct CameraPlaceScene: View {
     let hand: Hand
+    var place = CameraPlace.corner
     private var isRight: Bool { hand == .right }
-    private var phone: Point2 { Point2(x: -6, y: corner.y) }
+    private var phone: Point2 {
+        guard place == .net else { return Point2(x: -6, y: corner.y) }
+        let eye = CourtGuide.atNet.eye
+        return isRight ? Point2(x: eye.x, y: Court.width - eye.y) : eye
+    }
+    private var aim: Point2 { Point2(x: place == .net ? 0 : Court.length / 2, y: Court.width / 2) }
     private var corner: Point2 { Point2(x: 0, y: isRight ? Court.width : 0) }
-    private let halfView = 52.0
+    /// Degrees to each side: 0.5× behind a corner, 1× at the net.
+    private var halfView: Double { place == .net ? 34 : 52 }
     private let player = Point2(x: -0.9, y: 4.6)
 
     var body: some View {
         GeometryReader { proxy in
-            let frame = Self.frame(filling: proxy.size)
+            let frame = frame(filling: proxy.size)
             CourtSurface(frame: frame) { context, size in
                 paintView(&context, frame, size)
             } over: { context, size in
-                paintDistance(&context, frame, size)
+                if place == .corner { paintDistance(&context, frame, size) }
                 paintPhone(&context, frame, size)
                 paintPlayer(&context, frame, size)
             }
         }
         .accessibilityElement()
-        .accessibilityLabel("Mặt sân nhìn từ trên. iPhone đứng sau \(isRight ? "góc phải" : "góc trái"), cách vạch cuối 6 mét, hướng vào giữa sân.")
+        .accessibilityLabel("Mặt sân nhìn từ trên. " + (place == .corner
+            ? "iPhone đứng sau \(isRight ? "góc phải" : "góc trái"), cách vạch cuối 6 mét, hướng vào giữa sân."
+            : "iPhone đứng cạnh \(isRight ? "cột phải" : "cột trái") của lưới, cao 2 đến 3 mét, hướng về bạn ở vạch cuối."))
     }
 
     /// Always the same depth of court; a wider picture shows more ground on both sides.
-    private static func frame(filling size: CGSize) -> CourtFrame {
-        let depth: ClosedRange<Double> = -8.5...7
+    private func frame(filling size: CGSize) -> CourtFrame {
+        let depth: ClosedRange<Double> = place == .net ? -2.5...13 : -8.5...7
         let ratio: Double = size.height > 0 ? Double(size.width / size.height) : 1.6
         let half: Double = (depth.upperBound - depth.lowerBound) * ratio / 2
         let middle: Double = Court.width / 2
@@ -37,7 +46,7 @@ struct CameraPlaceScene: View {
 
     private func direction(_ frame: CourtFrame, _ size: CGSize) -> Angle {
         let from = frame.place(phone, in: size)
-        let to = frame.place(Point2(x: Court.length / 2, y: Court.width / 2), in: size)
+        let to = frame.place(aim, in: size)
         return .radians(Double(atan2(to.y - from.y, to.x - from.x)))
     }
 
@@ -70,7 +79,7 @@ struct CameraPlaceScene: View {
         let body = Path(roundedRect: CGRect(x: -5, y: -14, width: 10, height: 28), cornerRadius: 3)
         turned.stroke(body, with: .color(Palette.background), lineWidth: 4)
         turned.fill(body, with: .color(Palette.accent))
-        let label = Text("iPhone").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
+        let label = Text(place == .net ? "iPhone, cao 2–3 m" : "iPhone").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
         context.draw(label, at: CGPoint(x: centre.x + (isRight ? 18 : -18), y: centre.y), anchor: isRight ? .leading : .trailing)
     }
 

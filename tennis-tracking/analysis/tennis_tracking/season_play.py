@@ -20,19 +20,24 @@ class Effects:
     """Logits, on top of `base`."""
 
     base: float = -1.65
-    cell: float = 1.10  # a backhand 1-2 m behind the baseline
-    speed: float = 0.40  # for each standard deviation harder
-    rally: float = 0.12  # for each stroke deeper into the rally, up to the sixth
-    late: float = 0.60  # when the player was not back between the two strokes
-    after: float = 0.0  # one miss does not bring another: the page has to see nothing here, although every miss is followed by an easier first stroke
+    cell: float = 1.00  # a backhand 1-2 m behind the baseline
+    speed: float = 0.25  # for each standard deviation harder
+    second: float = 0.40  # the second way of a forehand or a backhand
+    run: float = 0.40  # when the ball is far and the player is still running
     month: float = -0.60  # the last 30 days
     form: float = 0.20  # one standard deviation from day to day
     bad_day: float = 1.40
-    trial: float = 0.50  # added with the old way, taken off with the new
-    drop_deg: float = 12.0  # how much lower the forearm of a missed forehand points around -0.12 s
+    trial: float = 0.45  # added with the old way, taken off with the new
+    drop_m: float = 0.09  # how much lower the wrist of a missed forehand of the usual way comes in, around 0.14 s before the ball
+
+    # Not logits: what the arm does, whatever the result
+    second_on_the_run: float = 0.14  # how much more often the second way comes out on the run
+    drilled: float = 0.13  # how much less often the forehand's second way comes out in practice in the last 30 days; matches stay as they were
+    fade: float = 0.025  # how much softer every ten minutes
 
 
 HOME = {CROSS: (-1.1, 6.5), MATCH: (-1.2, 5.5), SERVE: (-1.0, 5.5), FED: (-1.1, 5.5), OTHER_WRIST: (-1.1, 5.5), FILM: (-1.2, 5.5)}
+SECOND_WAY = {"forehand": 0.20, "backhand": 0.28}  # of the strokes, standing
 BACKHANDS = {CROSS: 0.30, MATCH: 0.42, FED: 0.35, OTHER_WRIST: 0.40, FILM: 0.42}
 SHORT_BALLS = {CROSS: 0.02, MATCH: 0.14, FED: 0.03, OTHER_WRIST: 0.05, FILM: 0.1}
 NET = 11.885
@@ -46,19 +51,21 @@ class Hit:
     z: float  # how hard, in standard deviations of this session
     miss: bool
     block: int | None
+    second: bool  # played in the second way of its kind
 
 
 class Play:
     """One session, stroke by stroke: what comes next depends on how the last one ended."""
 
-    def __init__(self, rng, drill: str, count: int, day: float, e: Effects, arms_of_blocks: list[str]):
-        self.rng, self.drill, self.count, self.day, self.e, self.blocks = rng, drill, count, day, e, arms_of_blocks
+    def __init__(self, rng, drill: str, count: int, day: float, e: Effects, arms_of_blocks: list[str], recent: bool = False):
+        self.rng, self.drill, self.count, self.day, self.e, self.blocks, self.recent = rng, drill, count, day, e, arms_of_blocks, recent
         self.home = np.array(HOME[drill]) + rng.normal(0, 0.12, 2)
         self.feet = Feet(self.home)
         self.hits: list[Hit] = []
         self.sounds: list[float] = []  # of the opponent's strokes
         self.ends = [0.0]  # when the player changed ends
         self.t = 0.0
+        self.rushed = False
         self.run()
 
     def far(self, t: float) -> bool:
@@ -102,7 +109,7 @@ class Play:
             while feet.free < end - 14:
                 feet.walk(feet.free + rng.uniform(0.5, 1.5), (feet.place[0] + rng.uniform(-4, 5), rng.uniform(1, 10)) if feet.place[0] < 5 else (1, 4))
         else:
-            sits = feet.walk(feet.free + 0.5, BENCH) + rng.uniform(25, 45)
+            sits = feet.walk(feet.free + 0.5, BENCH) + (rng.uniform(150, 210) if self.drill == CROSS else rng.uniform(25, 45))
             end = sits + 14
             if self.drill == MATCH:
                 feet.change_ends(sits)
@@ -121,19 +128,24 @@ class Play:
 
     # Strokes
 
-    def hit(self, kind: str, depth: float, order: int, late: bool, fair: bool = False) -> bool:
+    def hit(self, kind: str, depth: float) -> bool:
         e, i = self.e, len(self.hits)
         z = self.rng.normal()
         block = i // config.TRIAL_BLOCK_STROKES
         block = block if block < len(self.blocks) else None
-        logit = e.base + self.day + e.speed * z + e.rally * min(order, 5) + e.late * late
+        logit = e.base + self.day + e.speed * z
         logit += e.cell * (kind == "backhand" and 1 <= depth < 2)
-        logit += e.after * (i > 0 and self.hits[-1].miss and self.drill != SERVE)
+        rushed = self.rushed and kind in SECOND_WAY
+        second = kind in SECOND_WAY and bool(self.rng.random() < self.share(kind) + e.second_on_the_run * rushed)
+        logit += e.second * second + e.run * rushed
         if block is not None:
             logit += e.trial if self.blocks[block] == "old" else -e.trial
         miss = bool(self.rng.random() < 1 / (1 + np.exp(-logit)))
-        self.hits.append(Hit(self.t, kind, z, miss, block))
+        self.hits.append(Hit(self.t, kind, z, miss, block, second))
         return miss
+
+    def share(self, kind: str) -> float:
+        return SECOND_WAY[kind] - self.e.drilled * (kind == "forehand" and self.recent and self.drill != MATCH)
 
     def serving_spot(self) -> np.ndarray:
         right = len(self.hits) % 2 == 0
@@ -142,13 +154,13 @@ class Play:
     def one_serve(self) -> bool:
         """The feet stay behind the line until the ball is gone, then land inside the court."""
         self.feet.walk(self.t - 3, self.feet.place)
-        miss = self.hit("overhead", -self.feet.place[0], 0, False)
+        miss = self.hit("overhead", -self.feet.place[0])
         self.feet.go(self.t + 0.05, self.t + 0.9, self.feet.place + [1.0, 0.0])
         return miss
 
     def run_to(self, start: float, place) -> None:
         """In time for a near ball; a far one is hit on the run."""
-        far = np.linalg.norm(place - self.feet.place) > 1.7
+        self.rushed = far = bool(np.linalg.norm(place - self.feet.place) > 1.7)
         self.feet.go(start, self.t + (self.rng.uniform(0.1, 0.4) if far else self.rng.uniform(-0.25, 0.1)), place, self.rng.normal(0, 0.08))
 
     def target(self) -> tuple[str, np.ndarray]:
@@ -171,12 +183,12 @@ class Play:
             kind, place = self.target()
             place = self.home + 0.75 * (place - self.home)
             feet.go(self.t - 1.15, self.t + rng.uniform(-0.15, 0.1), place, rng.normal(0, 0.06))
-            self.hit(kind, -feet.at(self.t)[0, 0], i, False)
+            self.hit(kind, -feet.at(self.t)[0, 0])
             feet.go(self.t + 0.3, self.t + 1.75, self.home + rng.normal(0, 0.3, 2), rng.normal(0, 0.06))
 
     def rally(self) -> None:
         rng, feet = self.rng, self.feet
-        order, late, near_net = 0, False, False
+        order, near_net = 0, False
         serving = self.drill in (MATCH, FILM) and (len(self.ends) + len(self.hits) // 18) % 2 == 0
         if serving:
             feet.walk(self.t - 5.5, self.serving_spot())
@@ -186,7 +198,7 @@ class Play:
             self.sounds.append(self.t - 1.6)
             kind, place = self.target()
             self.run_to(self.t - 1.4, self.home + 0.85 * (place - self.home))
-            over = self.hit(kind, -feet.at(self.t)[0, 0], 0, False) or rng.random() < 0.16
+            over = self.hit(kind, -feet.at(self.t)[0, 0]) or rng.random() < 0.16
         while not over and len(self.hits) < self.count:
             order += 1
             gap = float(np.clip(rng.normal(3.2, 0.6), 2.0, 4.7))
@@ -204,7 +216,6 @@ class Play:
                 # Some recoveries stop early: the player watches the ball.
                 share = rng.uniform(0.85, 1.0) if rng.random() < 0.46 else rng.uniform(0.0, 0.3)
                 feet.go(now + 0.2, half + 0.05, here + share * (self.home + rng.normal(0, 0.3, 2) - here), rng.normal(0, 0.08))
-            late = not near_net and np.linalg.norm(feet.at(half)[0] - self.home) > 1.5
             if near_net:
                 high = rng.random() < 0.18
                 right = rng.random() < 0.55
@@ -213,5 +224,4 @@ class Play:
             else:
                 kind, place = self.target()
             self.run_to(half + 0.2, place)
-            depth = -feet.at(self.t)[0, 0]
-            over = self.hit(kind, depth, order, late) or rng.random() < (0.45 if near_net else 0.16)
+            over = self.hit(kind, -feet.at(self.t)[0, 0]) or rng.random() < (0.45 if near_net else 0.16)

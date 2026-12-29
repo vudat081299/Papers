@@ -104,18 +104,12 @@ struct CourtMap: Equatable, Sendable {
 /// The strokes in square metres. `nil` with fewer than `TennisConfig.positionMinStrokes`: a few strokes are what was seen, not a habit.
 struct StandingSquares: Equatable, Sendable {
     let counts: [CourtCell: Int]
-    /// In words, for the remark and VoiceOver.
-    let zones: String
 
     init?(_ items: [StrokeItem]) {
         let places = items.compactMap(\.place)
         guard places.count >= TennisConfig.positionMinStrokes else { return nil }
         let window = CourtMap.Window(places)
         counts = Dictionary(places.map { (CourtCell(containing: window.inside($0)), 1) }, uniquingKeysWith: +)
-        let back = items.filter { $0.zone == .baseline || $0.zone == .deep }.count
-        let net = items.filter { $0.zone == .net }.count
-        let parts = [(back, "sau vạch cuối"), (net, "gần lưới")].filter { $0.0 > 0 }.map { "\($0.0) cú \($0.1)" }
-        zones = parts.isEmpty ? "Tất cả ở trong sân" : parts.joined(separator: ", ")
     }
 }
 

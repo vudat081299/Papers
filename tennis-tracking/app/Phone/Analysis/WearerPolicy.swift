@@ -21,6 +21,10 @@ enum WearerPolicy {
     /// Not seen again for this long with the wearer in sight: there was nobody.
     static let forgetSeconds = 1.0
 
+    /// Filmed from the net, a player who comes forward leaves the picture under the phone. After so long it was no volley:
+    /// the players may be changing ends, and the next one in the picture is the opponent.
+    static let volleySeconds = 3.0
+
     enum Decision: Equatable, Sendable {
         case keepLooking
         case resume(Point2)
@@ -99,14 +103,15 @@ enum WearerPolicy {
 
     /// `known`: those of `people` who are surely not the wearer.
     static func decide(lastSeen: (t: Double, point: Point2)?, absentSince: Double?, now: Double, people: [Point2],
-                       known: [Point2] = [], company: Company = Company()) -> Decision {
+                       known: [Point2] = [], company: Company = Company(), place: CameraPlace = .corner) -> Decision {
         let playing = people.filter(isNearCourt)
         guard !playing.isEmpty else { return .keepLooking }
         if let absentSince, now - absentSince < askAfterSeconds { return .keepLooking }
         guard let lastSeen else { return .ask }
         guard now - lastSeen.t <= askAfterSeconds else { return .ask }
         let sameHalf = playing.filter { isNear($0) == isNear(lastSeen.point) }
-        if now - lastSeen.t > resumeWithinSeconds { return sameHalf.isEmpty ? .keepLooking : .ask }
+        let mayHaveChangedEnds = place == .net && lastSeen.point.x > Court.serviceLine && now - lastSeen.t > volleySeconds
+        if mayHaveChangedEnds || now - lastSeen.t > resumeWithinSeconds { return sameHalf.isEmpty ? .keepLooking : .ask }
         // While somebody is out of the picture, the only stranger may be anyone.
         guard sameHalf.count >= company.possible else { return .keepLooking }
         let reach = TennisConfig.trackGateBase + TennisConfig.trackGateSpeed * (now - lastSeen.t)

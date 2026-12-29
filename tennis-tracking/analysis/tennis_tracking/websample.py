@@ -1,21 +1,20 @@
 """The two sample files of pages/tennis-dashboard.html (SPEC section 7).
 
 `real` holds strokes measured on one player of the Silent Impact recordings, and nothing that was not measured.
-`made_up` is a season that never happened; only the average shape of a swing comes from the same player."""
+`made_up` is a season that never happened; its swings are measured ones of the same player, mixed again."""
 
 from __future__ import annotations
 
 import uuid
-from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
-from . import arm, config, curves, detect, season, silent_impact, webexport
+from . import config, curves, detect, season, silent_impact, webexport, wrist
 from .numbers import rounded
 from .recordings import OTHER, Recording
 from .season_play import Effects
-from .season_swing import Swing
+from .season_swing import Way, ways
 
 PLAYER = "silent-17"  # the one with the most sessions
 DRILL = "Silent Impact"
@@ -40,7 +39,7 @@ def _peaks(r: Recording, dps: np.ndarray) -> list[tuple[float, str]]:
 
 
 def _real_session(r: Recording, number: int) -> dict:
-    dps, side = detect.gyro_dps(r.gyro), arm.hand_side(r.force)
+    dps, side = detect.gyro_dps(r.gyro), wrist.hand_side(r.force)
     session = str(uuid.uuid5(uuid.NAMESPACE_URL, r.id))
     strokes = []
     for i, (t, name) in enumerate(_peaks(r, dps)):
@@ -48,14 +47,14 @@ def _real_session(r: Recording, number: int) -> dict:
         strokes.append({
             "id": f"{session[:8]}-{i:04d}", "t": rounded(t, 3), "kind": kind, "model_kind": kind, "confidence": None, "corrected": False,
             "marked": False, "outcome": None, "bpm": None, "swing_dps": rounded(detect.swing_dps(r.t, dps, t), 0), "run_mps": None,
-            "depth_m": None, "x": None, "y": None, "curve": curves.make(r.t, dps, t), "arm": arm.make(r.t, r.force, r.gyro, t, side),
-        })
+            "depth_m": None, "x": None, "y": None, "curve": curves.make(r.t, dps, t),
+        } | wrist.make(r.t, r.force, r.gyro, t, side))
     return {
         "session_id": session, "started_at": f"2024-01-{number:02d}T00:00:00Z", "drill": DRILL, "racket_hand": "right", "watch_wrist": "right",
         "watch_model": None, "phone_model": None, "synthetic": False, "duration_s": rounded(float(r.t[-1] - r.t[0]), 3), "gap_s": None,
         "measures_swing": True, "sync_status": None, "strokes": strokes,
         "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,
-        "arm_from_s": config.WEB_ARM_FROM_S, "arm_step_s": config.WEB_ARM_STEP_S, "track": None, "blocks": [], "devices": [SENSOR],
+        "wrist_from_s": config.WEB_WRIST_FROM_S, "wrist_step_s": config.WEB_WRIST_STEP_S, "track": None, "blocks": [], "devices": [SENSOR],
         "heart": None, "energy_kcal": None, "plays": None, "film_s": None,
     }
 
@@ -70,26 +69,22 @@ def real(recordings: list[Recording]) -> dict:
     return _file([_real_session(r, i) for i, r in enumerate(recordings, 1)], False, None)
 
 
-def swings(measured: dict) -> dict[str, Swing]:
-    """The average swing of each kind."""
-    by_kind = defaultdict(list)
-    for s in measured["sessions"]:
-        for k in s["strokes"]:
-            if k["arm"] and None not in k["curve"]:
-                by_kind[k["kind"]].append(k)
-    return {kind: Swing.average(by_kind[kind]) for kind in config.STROKE_KINDS}
+def swings(measured: dict) -> dict[str, list[Way]]:
+    """The ways of each kind."""
+    played = sorted(measured["sessions"], key=lambda s: s["started_at"])
+    return {kind: ways([[k for k in s["strokes"] if k["kind"] == kind] for s in played]) for kind in config.STROKE_KINDS}
 
 
-def made_up(shapes: dict[str, Swing], seed: int = 1, effects: Effects = Effects()) -> dict:
+def made_up(shapes: dict[str, list[Way]], seed: int = 4, effects: Effects = Effects()) -> dict:
     return _file(*season.build(shapes, seed, effects))
 
 
-def write_all(array: np.ndarray, out, seed: int = 1) -> list[Path]:
+def write_all(array: np.ndarray, out, seed: int = 4) -> list[Path]:
     recordings = [r for r in silent_impact.sessions(array) if r.person == PLAYER]
     if not recordings:
         raise ValueError(f"no session of {PLAYER} in this file; give the detection file of the racket arm")
-    measured = real(recordings)
+    named = [r for r in silent_impact.sessions(array, guess=True) if r.person == PLAYER]  # slices too, for the second way
     paths = [Path(out) / name for name in NAMES]
-    for path, value in zip(paths, (made_up(swings(measured), seed), measured)):
+    for path, value in zip(paths, (made_up(swings(real(named)), seed), real(recordings))):
         webexport.write(value, path)
     return paths

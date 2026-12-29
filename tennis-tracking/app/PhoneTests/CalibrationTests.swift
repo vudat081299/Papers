@@ -35,7 +35,7 @@ final class CalibrationTests: XCTestCase {
         XCTAssertFalse(CalibrationSolver.isMirrored(taps(), solution: CalibrationSolver.solve(taps())!))
     }
 
-    /// One crossing tapped a metre and a half off: the fit exists, but the player would be placed wrongly.
+    /// One crossing tapped three metres off: the fit exists, but the player would be placed wrongly.
     @MainActor func testAWrongPointIsNotAccepted() {
         let model = CalibrationModel(width: 1920, height: 1080)
         for point in taps() where point.px > 0 && point.px < 1920 {
@@ -47,10 +47,94 @@ final class CalibrationTests: XCTestCase {
         model.target = wrong
         let image = camera.toImage(Point2(x: 5.485, y: 8.5))
         model.place(x: image.x, y: image.y)
-        XCTAssertGreaterThan(model.solution?.rmsM ?? 0, TennisConfig.calibrationMaxRMS)
+        XCTAssertGreaterThan(model.solution?.nearRMS ?? 0, TennisConfig.calibrationMaxNearRMS)
+        XCTAssertEqual(model.worst, wrong)
         XCTAssertFalse(model.isReady)
         XCTAssertNil(model.record(validFrom: 1))
         XCTAssertTrue(model.advice.contains("Chưa dùng được"))
+    }
+
+    // MARK: From the net
+
+    /// Taps by the names on screen, on a picture from beside the left post. `height`: of the phone.
+    @MainActor private func fromTheNet(height: Double, place: CameraPlace = .net, isSwapped: Bool = false) throws -> CalibrationModel {
+        let model = CalibrationModel(width: 1920, height: 1080, place: place)
+        let camera = CourtCamera(eye: CourtGuide.atNet.eye, height: height, aim: CourtGuide.atNet.aim, lens: .wide)
+        for name in CameraPlace.net.crossings {
+            let court = try XCTUnwrap(Court.position(named: name))
+            let image = try XCTUnwrap(camera.image(of: isSwapped ? Point2(x: court.x, y: Court.width - court.y) : court))
+            model.target = name
+            model.place(x: image.x * 1920, y: image.y * 1080)
+        }
+        return model
+    }
+
+    @MainActor func testEightCrossingsFromTheNetAreEnough() throws {
+        let model = try fromTheNet(height: 2)
+        XCTAssertEqual(model.points.count, 8)
+        XCTAssertTrue(model.isReady)
+        let record = try XCTUnwrap(model.record(validFrom: 0))
+        XCTAssertEqual(record.cameraPlace, .net)
+        let map = try XCTUnwrap(Homography(m: record.homography))
+        let player = Point2(x: -1.5, y: 3)
+        XCTAssertEqual(map.toCourt(map.toImage(player)).distance(to: player), 0, accuracy: 1e-6)
+        XCTAssertFalse(map.isInFront(court: Point2(x: 20, y: 5)), "the other half is behind the phone")
+        XCTAssertNil(PictureFocus.landing(isPlayerFar: false, seenBy: record))
+        for name in ["near_service_center", "near_base_left_singles", "near_base_center"] {
+            model.target = name
+            model.removeTarget()
+        }
+        XCTAssertEqual(model.points.count, 5)
+        XCTAssertFalse(model.isReady)
+        XCTAssertTrue(model.advice.contains("Còn thiếu 1 điểm"))
+        let two = try fromTheNet(height: 2)
+        for name in ["near_service_center", "near_service_left_singles"] {
+            two.target = name
+            two.removeTarget()
+        }
+        XCTAssertEqual(two.points.count, 6)
+        XCTAssertFalse(two.isReady, "one on the service line")
+        XCTAssertTrue(two.advice.contains("vạch giao bóng"))
+    }
+
+    @MainActor func testLeftIsLeftInThePicture() throws {
+        let camera = CourtGuide.atNet
+        func x(_ name: String) throws -> Double { try XCTUnwrap(camera.image(of: XCTUnwrap(Court.position(named: name)))).x }
+        XCTAssertLessThan(try x("near_base_right_doubles"), try x("near_base_left_doubles"))
+        XCTAssertEqual(CourtNames.title("near_base_right_doubles", from: .net), "Vạch cuối phía bạn đứng, biên đôi bên trái")
+        XCTAssertEqual(CourtNames.title("near_base_right_doubles"), "Vạch cuối gần máy, biên đôi bên phải")
+        XCTAssertEqual(CourtNames.title("near_base_center", from: .net), "Vạch cuối phía bạn đứng, dấu ngắn ở giữa")
+        let swapped = try fromTheNet(height: 2, isSwapped: true)
+        XCTAssertFalse(swapped.isReady)
+        XCTAssertTrue(swapped.advice.contains("đổi chỗ"))
+        swapped.move(to: .corner)
+        XCTAssertTrue(swapped.points.isEmpty)
+    }
+
+    @MainActor func testALowPhoneIsWarnedOf() throws {
+        func level(_ height: Double) throws -> StandingAccuracy.Level? {
+            try StandingAccuracy(XCTUnwrap(fromTheNet(height: height).record(validFrom: 0)))?.level
+        }
+        XCTAssertEqual(try level(1.07), .poor, "clamped to the post")
+        XCTAssertEqual(try level(2), .coarse)
+        XCTAssertEqual(try level(3), .fine)
+        let corner = CalibrationSolver.record(taps(), solution: CalibrationSolver.solve(taps())!, width: 1920, height: 1080, validFrom: 0)
+        XCTAssertEqual(StandingAccuracy(corner)?.level, .fine)
+        let low = try LinesFit(XCTUnwrap(fromTheNet(height: 1.07).record(validFrom: 0)))
+        XCTAssertEqual(low.readiness, .warning)
+    }
+
+    func testAnOldFileComesFromBehindACorner() throws {
+        let old = #"{"valid_from":0,"image_width":1920,"image_height":1080,"points":[],"homography":[1,0,0,0,1,0,0,0,1],"rms_m":0}"#
+        XCTAssertEqual(try JSONDecoder().decode(CalibrationRecord.self, from: Data(old.utf8)).cameraPlace, .corner)
+    }
+
+    func testTheGuideAtTheNet() {
+        for corner in CourtGuide.Corner.allCases { XCTAssertEqual(CourtGuide.lines(place: .net, corner: corner, lens: .wide).count, 4) }
+        for name in CameraPlace.net.crossings { XCTAssertTrue(CourtGuide.atNet.sees(Court.position(named: name)!), name) }
+        for y in [0, Court.width] { XCTAssertTrue(CourtGuide.atNet.sees(Point2(x: -2, y: y))) }
+        XCTAssertGreaterThan(CourtGuide.leastShare(.wide, .net), 0.1)
+        XCTAssertLessThan(CourtGuide.leastShare(.wide, .net), CourtGuide.leastShare(.wide))
     }
 
     func testVisibleCells() {

@@ -16,7 +16,7 @@ extension Gallery {
         },
         GalleryPage("strokes-list-nothing") { data in
             let model = await data.review(data.filmed)
-            screen { StrokeListView(title: "Các cú", model: model, filter: StrokeFilter(kinds: [.overhead], zones: [.net])) }
+            screen { StrokeListView(title: "Các cú", model: model, filter: StrokeFilter(kinds: [.overhead], zones: [.inside])) }
         },
         GalleryPage("strokes-rows") { data in RowSheet(items: await data.review(data.filmed).items) },
         GalleryPage("strokes-filter") { data in
@@ -48,19 +48,32 @@ extension Gallery {
     ]
 
     private static let walk: [GalleryPage] = [
-        GalleryPage("walk", seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands) },
-        GalleryPage("walk-small", seconds: 4) { data in small(OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands)) },
-        GalleryPage("walk-wide", isWide: true, seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .forehands) },
-        GalleryPage("walk-nothing") { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .forehands) },
-        GalleryPage("walk-nothing-wide", isWide: true) { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .forehands) },
+        GalleryPage("walk", seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .ground) },
+        GalleryPage("walk-small", seconds: 4) { data in small(OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .ground)) },
+        GalleryPage("walk-wide", isWide: true, seconds: 4) { data in OutcomeWalkView(model: try await data.unfinished(data.filmed), purpose: .ground) },
+        GalleryPage("walk-late") { data in await late(try await data.unfinished(data.filmed)) },
+        GalleryPage("walk-late-wide", isWide: true) { data in await late(try await data.unfinished(data.filmed)) },
+        GalleryPage("walk-untapped") { data in
+            UntappedPage(strokes: try await data.review(data.filmed).items, undo: "Cú 12:04: đã ghi Lưới", onUndo: {}, onLanded: {}, onJudge: { _ in })
+        },
+        GalleryPage("walk-nothing") { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .ground) },
+        GalleryPage("walk-nothing-wide", isWide: true) { data in OutcomeWalkView(model: await data.review(data.filmed), purpose: .ground) },
         GalleryPage("walk-done", seconds: 4) { data in
             let model = try await data.unfinished(data.filmed)
-            let walk = OutcomeWalk(review: model, purpose: .forehands)
+            let walk = OutcomeWalk(review: model, purpose: .ground)
             await walk.open()
             while walk.item != nil { walk.next() }
             return OutcomeWalkView(walk: walk)
         },
     ]
+
+    /// The next clip has just begun: the buttons are still for the stroke before.
+    private static func late(_ model: ReviewModel) async -> OutcomeWalkView {
+        let walk = OutcomeWalk(review: model, purpose: .ground)
+        await walk.open()
+        _ = await walk.choose(.net)
+        return OutcomeWalkView(walk: walk)
+    }
 
     private static let finding: [GalleryPage] = [
         GalleryPage("add-stroke", seconds: 3) { data in
@@ -135,8 +148,13 @@ private struct RowSheet: View {
     }
 }
 
-/// A swing alone, after two others, and among enough of them to know what is usual; on both grounds.
+/// A swing alone, after two others, and among enough of them to know what is usual; on both grounds. Then what is said when it is compared, or cannot be.
 private struct CurveSheet: View {
+    private var notes: [String] {
+        let states: [(StrokeGroups.State, Int, Bool)] = [(.split, 1316, false), (.unsure, 84, false), (.one, 78, true), (.few, 25, true), (.few, 1, true)]
+        return (states.map { SwingCompany.Standing.group(letter: "A", state: $0.0, count: $0.1, isOnly: $0.2) } + [.odd, .noJolt, .noPath]).map { SwingCompany($0).note(.forehand) }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.l) {
@@ -145,6 +163,7 @@ private struct CurveSheet: View {
                     SpeedCurve(curve: curve).frame(height: 96)
                     if let company = curve.company { SwingCompanyLegend(company: company) }
                 }
+                ForEach(Array(notes.enumerated()), id: \.offset) { Text($0.element).font(.footnote).foregroundStyle(Palette.faint) }
                 SpeedCurve(curve: SessionSamples.swing(among: 40)).frame(height: 120).padding(Space.m).background { NightGround() }.environment(\.colorScheme, .dark)
             }
             .padding(Space.page)

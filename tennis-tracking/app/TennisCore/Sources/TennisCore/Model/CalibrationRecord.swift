@@ -9,6 +9,14 @@ public struct CalibrationPoint: Codable, Equatable, Sendable {
     public init(name: String, px: Double, py: Double) { self.name = name; self.px = px; self.py = py }
 }
 
+/// Where the phone stands. Both look at the half the player stands on, which is `near_` in every name of a crossing.
+public enum CameraPlace: String, Codable, CaseIterable, Sendable {
+    /// Behind a corner of the court, looking at the net.
+    case corner
+    /// Beside a net post, looking back at the player.
+    case net
+}
+
 public struct CalibrationRecord: Codable, Equatable, Sendable {
     /// Video seconds from which this calibration applies.
     public var validFrom: Double
@@ -18,15 +26,19 @@ public struct CalibrationRecord: Codable, Equatable, Sendable {
     /// Image → court, nine numbers row by row.
     public var homography: [Double]
     public var rmsM: Double
+    /// Missing in older files, which all come from behind a corner.
+    public var place: CameraPlace?
 
     public init(validFrom: Double, imageWidth: Double, imageHeight: Double, points: [CalibrationPoint],
-                homography: [Double], rmsM: Double) {
+                homography: [Double], rmsM: Double, place: CameraPlace? = nil) {
         self.validFrom = validFrom; self.imageWidth = imageWidth; self.imageHeight = imageHeight
-        self.points = points; self.homography = homography; self.rmsM = rmsM
+        self.points = points; self.homography = homography; self.rmsM = rmsM; self.place = place
     }
+
+    public var cameraPlace: CameraPlace { place ?? .corner }
 
     enum CodingKeys: String, CodingKey {
         case validFrom = "valid_from", imageWidth = "image_width", imageHeight = "image_height"
-        case points, homography, rmsM = "rms_m"
+        case points, homography, rmsM = "rms_m", place
     }
 }

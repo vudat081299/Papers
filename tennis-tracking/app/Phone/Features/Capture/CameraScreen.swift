@@ -85,7 +85,7 @@ struct CameraScreen<Camera: View>: View {
         if let calibration {
             CourtLines(lines: CourtLines.projected(calibration), taps: CourtLines.taps(calibration))
         } else if case .setup(let state) = stage, state.isLandscape, showsGuide {
-            CourtLines(lines: CourtGuide.lines(corner: state.corner, lens: state.lens), isGuide: true)
+            CourtLines(lines: CourtGuide.lines(place: state.place, corner: state.corner, lens: state.lens), isGuide: true)
         }
     }
 

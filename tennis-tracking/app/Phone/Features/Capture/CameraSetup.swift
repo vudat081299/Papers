@@ -52,6 +52,9 @@ final class CameraSetup {
 
     func forgetFraming() { framing = nil }
 
+    /// Lines and people were seen from where the phone stood before.
+    func moved() { (framing, calibration) = (nil, nil) }
+
     func setLocked(_ locked: Bool) async {
         do {
             try await lock(locked)
@@ -72,12 +75,12 @@ final class CameraSetup {
         if !locked { calibration = nil }
     }
 
-    func checkFraming(lens: CameraLens) async {
+    func checkFraming(lens: CameraLens, place: CameraPlace) async {
         isCheckingFraming = true
         defer { isCheckingFraming = false }
         do {
             let snapshot = try await engine.snapshot()
-            framing = try await Task.detached { try FramingCheck.run(snapshot, lens: lens) }.value
+            framing = try await Task.detached { try FramingCheck.run(snapshot, lens: lens, place: place) }.value
         } catch {
             Log.fail(.capture, "check the picture", error)
             onProblem("Chưa kiểm tra được khung hình. Hãy thử lại.")

@@ -11,12 +11,12 @@ struct CalibrationView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// `model`: points tapped before; `nil` starts from nothing.
-    init(image: CGImage, validFrom: Double, model: CalibrationModel? = nil, onDone: @escaping (CalibrationRecord) -> Void) {
+    /// `place`: where the phone stands, as far as is known. `model`: points tapped before; `nil` starts from nothing.
+    init(image: CGImage, validFrom: Double, place: CameraPlace = .corner, model: CalibrationModel? = nil, onDone: @escaping (CalibrationRecord) -> Void) {
         self.image = image
         self.validFrom = validFrom
         self.onDone = onDone
-        _model = State(initialValue: model ?? CalibrationModel(width: Double(image.width), height: Double(image.height)))
+        _model = State(initialValue: model ?? CalibrationModel(width: Double(image.width), height: Double(image.height), place: place))
     }
 
     var body: some View {
@@ -42,7 +42,7 @@ struct CalibrationView: View {
     }
 
     private var court: some View {
-        MiniCourt(done: Set(model.points.map(\.name)), target: model.target, worst: model.worst, visible: model.visible) { model.target = $0 }
+        MiniCourt(place: model.place, done: Set(model.points.map(\.name)), target: model.target, worst: model.worst, visible: model.visible) { model.target = $0 }
             .frame(maxWidth: .infinity)
     }
 
@@ -58,7 +58,7 @@ struct CalibrationView: View {
             Button("Huỷ") { dismiss() }.buttonStyle(.text(Palette.ink))
             VStack(spacing: 0) {
                 if !typeSize.isAccessibilitySize { Text("Chạm vào").font(.footnote).foregroundStyle(Palette.faint) }
-                Text(CourtNames.title(model.target))
+                Text(model.title(model.target))
                     .font(.headline)
                     .foregroundStyle(Palette.ball)
                     .minimumScaleFactor(0.7)
@@ -68,6 +68,9 @@ struct CalibrationView: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             Menu {
+                Picker("Máy đặt ở đâu", selection: Binding(get: { model.place }, set: { model.move(to: $0) })) {
+                    ForEach(CameraPlace.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
                 Button("Xoá mọi điểm", systemImage: "trash", role: .destructive) { model.removeAll() }
             } label: {
                 Image(systemName: "ellipsis.circle").font(.title3).frame(width: Touch.small, height: Touch.small).contentShape(Rectangle())
@@ -117,7 +120,7 @@ struct CalibrationView: View {
             if let fit = model.fit {
                 StatusPill(severity: fit.readiness, text: fit.text)
             } else {
-                Text("\(model.points.count)/\(TennisConfig.calibrationMinPoints) điểm").font(.headline.monospacedDigit()).contentTransition(.numericText())
+                Text("\(model.points.count)/\(model.place.minPoints) điểm").font(.headline.monospacedDigit()).contentTransition(.numericText())
             }
             Text(model.advice + (model.visible.isEmpty ? "" : " Vùng sáng trên sân là chỗ máy thấy.")).font(.footnote).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }

@@ -18,11 +18,14 @@ struct StrokeFacts: Equatable, Sendable {
     /// What the bands mean, or what is missing for them.
     let legend: String
 
-    init(_ item: StrokeItem, among items: [StrokeItem]) {
+    /// `peers`: the strokes whose wrist goes the same way; only the speed of the swing depends on that. `nil` when it is not known: then all of the kind.
+    init(_ item: StrokeItem, among items: [StrokeItem], peers: Set<String>? = nil) {
         let isNamed = item.kind != .none && item.kind != .unknown
         let alike = isNamed ? items.filter { $0.kind == item.kind } : []
-        facts = [Self.run(item, alike), Self.place(item, alike), Self.swing(item, alike), Self.heart(item, alike, isMeasured: items.contains { $0.bpm != nil })].compactMap { $0 }
-        legend = Self.legend(item.kind, hasBand: facts.contains { $0.usual != nil }, count: alike.count)
+        let swungAlike = peers.map { peers in alike.filter { peers.contains($0.id) } } ?? alike
+        facts = [Self.run(item, alike), Self.place(item, alike), Self.swing(item, swungAlike),
+                 Self.heart(item, alike, isMeasured: items.contains { $0.bpm != nil })].compactMap { $0 }
+        legend = Self.legend(item.kind, hasBand: facts.contains { $0.usual != nil }, count: alike.count, hasPeers: peers.map { $0.count < alike.count } ?? false)
     }
 
     /// Knowing it beforehand would colour the judgement of a doubtful ball.
@@ -68,11 +71,14 @@ struct StrokeFacts: Equatable, Sendable {
         return StrokeFact(name: name, value: text, unit: unit, remark: remark, usual: range.picture(of: value))
     }
 
-    private static func legend(_ kind: StrokeKind, hasBand: Bool, count: Int) -> String {
+    private static func legend(_ kind: StrokeKind, hasBand: Bool, count: Int, hasPeers: Bool) -> String {
         if kind == .none { return "" }
         if kind == .unknown { return "Chọn loại cú để so với các cú cùng loại." }
         let name = kind.title.lowercased()
-        if hasBand { return "Vệt đậm: một nửa số cú \(name) của bạn trong buổi này. Khác hay gặp chưa chắc là lý do hỏng." }
+        if hasBand {
+            return "Vệt đậm: một nửa số cú \(name) của bạn trong buổi này\(hasPeers ? "; tốc độ vung chỉ tính các cú cùng kiểu" : ""). "
+                + "Khác hay gặp chưa chắc là lý do hỏng."
+        }
         return "Cần \(TennisConfig.swingMinStrokes) cú \(name) trong buổi để biết thế nào là hay gặp. Buổi này có \(count)."
     }
 }

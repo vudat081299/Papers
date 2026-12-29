@@ -413,6 +413,26 @@ final class PipelineTests: XCTestCase {
         for (one, next) in zip(seen, seen.dropFirst()) { XCTAssertLessThan(next.tVideo - one.tVideo, 3) }
     }
 
+    /// So close to the phone that the feet are below the picture: the lower end of the box is not where the player stands.
+    func testFeetBelowThePictureAreNoPlace() async throws {
+        let fixture = try await prepared()
+        let (repository, id, start) = (fixture.repository, fixture.id, SessionFixture.videoStart)
+        let camera = SessionFixture.camera()
+        let (far, close) = (camera.toCourt(Point2(x: 1000, y: 960)), camera.toCourt(Point2(x: 1000, y: 1250)))
+        FakeMedia.people = { t in
+            let feet = camera.toImage(t > 30 && t < 40 ? close : far)
+            return [CGRect(x: feet.x - 100, y: feet.y - 500, width: 200, height: 500)]
+        }
+        try await repository.updateWork(id) { $0.wearer = [.init(tVideo: start, position: far)] }
+        _ = try await AnalysisPipeline(repository: repository).run(id) { _, _ in }
+        let seen = try await repository.bundle(id).positions.filter(\.seen)
+        for record in seen {
+            let t = record.tVideo - start
+            XCTAssertLessThan(record.point!.distance(to: t > 30 && t < 40 ? close : far), 0.3, "\(t)")
+        }
+        XCTAssertTrue(seen.contains { $0.tVideo - start > 41 }, "found again")
+    }
+
     func testTwoBoxesForOnePersonNeedNoQuestion() async throws {
         let fixture = try await prepared()
         let (repository, id, start) = (fixture.repository, fixture.id, SessionFixture.videoStart)

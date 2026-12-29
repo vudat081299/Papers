@@ -3,26 +3,16 @@ import TennisCore
 
 /// One number per session, compared with the player's own earlier sessions (BQ6).
 struct SessionComparison: Identifiable, Sendable {
-    enum Metric: String, CaseIterable, Sendable {
-        case inRate, forehandSwing, backhandSwing
+    enum Metric: Hashable, Sendable {
+        /// Balls in.
+        case rate(StrokeKind)
+        /// The middle swing speed.
+        case swing(StrokeKind)
 
-        var title: String {
-            switch self {
-            case .inRate: return "Thuận tay vào sân"
-            case .forehandSwing: return "Tốc độ vung thuận tay"
-            case .backhandSwing: return "Tốc độ vung trái tay"
-            }
-        }
-
-        fileprivate var kind: StrokeKind? {
-            switch self {
-            case .inRate: return nil
-            case .forehandSwing: return .forehand
-            case .backhandSwing: return .backhand
-            }
-        }
-
-        func text(_ value: Double) -> String { self == .inRate ? Format.percent(value) : Format.swing(value) }
+        var kind: StrokeKind { switch self { case .rate(let kind), .swing(let kind): return kind } }
+        var isRate: Bool { if case .rate = self { return true } else { return false } }
+        var title: String { isRate ? "\(kind.title) vào sân" : "Tốc độ vung \(kind.title.lowercased())" }
+        func text(_ value: Double) -> String { isRate ? Format.percent(value) : Format.swing(value) }
     }
 
     struct Entry: Identifiable, Sendable {
@@ -40,31 +30,35 @@ struct SessionComparison: Identifiable, Sendable {
     var verdict: UnusualVerdict
     /// Numbers that would not be unusual for this session.
     var usual: ClosedRange<Double>?
-    var id: String { metric.rawValue }
+    var id: Metric { metric }
 
     /// Only sessions of the same drill: another drill changes the numbers by itself. A session without a name has nothing to
     /// compare with, so the result is empty. No swing metrics when the Watch was not on the racket hand, and none taken from such earlier sessions.
     static func make(current id: String, sessions: [SessionRows]) -> [SessionComparison] {
-        guard let now = sessions.first(where: { $0.info.sessionID == id }), let start = now.info.startedDate, let drill = now.drill else { return [] }
-        let before = sessions
-            .filter { $0.info.sessionID != id && $0.drill == drill && ($0.info.startedDate ?? .distantFuture) < start }
-            .sorted { $0.info.startedAt < $1.info.startedAt }
-        return Metric.allCases.compactMap { metric in
-            if let kind = metric.kind {
-                guard now.info.measuresSwing else { return nil }
-                return swing(metric, kind, now, before.filter(\.info.measuresSwing))
-            }
-            return rate(now, before)
-        }
+        guard let now = sessions.first(where: { $0.info.sessionID == id }), now.drill != nil else { return [] }
+        let rates = now.rates
+        let kinds = rates.filter { $0.share != nil }.map(\.kind)
+        // Without any the page says what is missing, about the kind that is nearest to it.
+        let metrics: [Metric] = (kinds.isEmpty ? [rates.first?.kind ?? .forehand] : kinds).map { .rate($0) }
+            + (now.info.measuresSwing ? [.swing(.forehand), .swing(.backhand)] : [])
+        return metrics.map { make($0, now, sessions) }
     }
 
-    private static func rate(_ now: SessionRows, _ before: [SessionRows]) -> SessionComparison {
+    /// One number. Nothing is earlier when the drill has no name.
+    static func make(_ metric: Metric, _ now: SessionRows, _ sessions: [SessionRows]) -> SessionComparison {
+        let before = sessions.filter { session in
+            guard let drill = now.drill, let start = now.info.startedDate, let date = session.info.startedDate else { return false }
+            return session.info.sessionID != now.info.sessionID && session.drill == drill && date < start
+        }.sorted { $0.info.startedAt < $1.info.startedAt }
+        return metric.isRate ? rate(metric, now, before) : swing(metric, now, before.filter(\.info.measuresSwing))
+    }
+
+    private static func rate(_ metric: Metric, _ now: SessionRows, _ before: [SessionRows]) -> SessionComparison {
         func share(_ session: SessionRows) -> (value: Double, n: Int)? {
-            let rate = InRate(forehandsOf: session.rows)
-            return rate.share.map { ($0, rate.known) }
+            session.rates.first { $0.kind == metric.kind }.flatMap { rate in rate.share.map { ($0, rate.known) } }
         }
         let pairs = before.compactMap { session in share(session).map { (session, $0) } }
-        var result = SessionComparison(metric: .inRate, earlier: pairs.map { entry($0.0, $0.1.value, $0.1.n) }, verdict: .notEnough)
+        var result = SessionComparison(metric: metric, earlier: pairs.map { entry($0.0, $0.1.value, $0.1.n) }, verdict: .notEnough)
         guard let own = share(now) else { return result }
         result.current = entry(now, own.value, own.n)
         result.verdict = SessionSummary.unusualRate(own, earlier: pairs.map(\.1))
@@ -72,11 +66,11 @@ struct SessionComparison: Identifiable, Sendable {
         return result
     }
 
-    private static func swing(_ metric: Metric, _ kind: StrokeKind, _ now: SessionRows, _ before: [SessionRows]) -> SessionComparison {
-        func spread(_ session: SessionRows) -> SwingSpread? { SessionSummary.swing(session.rows.filter { $0.kind == kind }) }
+    private static func swing(_ metric: Metric, _ now: SessionRows, _ before: [SessionRows]) -> SessionComparison {
+        func spread(_ session: SessionRows) -> SwingSpread? { SessionSummary.swing(session.rows.filter { $0.kind == metric.kind }) }
         let pairs = before.compactMap { session in spread(session).map { (session, $0) } }
         var result = SessionComparison(metric: metric, earlier: pairs.map { entry($0.0, $0.1.median, $0.1.n) }, verdict: .notEnough)
-        guard let own = spread(now) else { return result }
+        guard now.info.measuresSwing, let own = spread(now) else { return result }
         result.current = entry(now, own.median, own.n)
         result.verdict = SessionSummary.unusualSwing(own, earlier: pairs.map(\.1))
         result.usual = SessionSummary.usualSwingRange(own, earlier: pairs.map(\.1)).map { $0.low...$0.high }

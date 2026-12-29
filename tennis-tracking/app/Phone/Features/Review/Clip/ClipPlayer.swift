@@ -12,8 +12,12 @@ final class ClipPlayer {
     private(set) var failed = false
     /// Which of the ranges is on screen.
     private(set) var index = 0
+    /// How often ranges that do not repeat were played to their end.
+    private(set) var finishes = 0
     /// A quarter of the real speed.
     var isSlow = false { didSet { if isPlaying { player?.rate = rate } } }
+    /// It has played to the end and was not touched since.
+    var isAtEnd: Bool { !isPlaying && ranges.last.map { time >= $0.upperBound - 0.05 } == true }
     private var rate: Float { isSlow ? 0.25 : 1 }
 
     @ObservationIgnored private var ranges: [ClosedRange<Double>] = []
@@ -138,6 +142,7 @@ final class ClipPlayer {
             seek(to: ranges[0].lowerBound)
         } else {
             pause()
+            finishes += 1
         }
     }
 }

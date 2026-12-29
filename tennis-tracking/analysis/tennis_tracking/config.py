@@ -81,6 +81,9 @@ COURT_LENGTH = 23.77
 COURT_WIDTH = 10.97
 HOMOGRAPHY_MIN_POINTS = 4
 CALIBRATION_MIN_POINTS = 8
+CALIBRATION_MIN_NEAR = 4  # of those, on the half of the player
+CALIBRATION_MAX_NEAR_RMS = 0.35  # metres, over the crossings of that half
+CALIBRATION_MAX_NET_RMS = 0.25  # the same with the phone at the net
 
 # Player tracking
 TRACK_NOISE_M = 0.15
@@ -121,13 +124,51 @@ MAD_SCALE = 1.4826
 SWING_MIN_STROKES = 30
 POSITION_MIN_STROKES = 30
 
-# The forearm around a stroke
-ARM_WINDOW_S = 1.0  # each side of the stroke: samples that must all be there
-ARM_AIM_FROM_S = -0.2  # the way the hand goes from here ...
-ARM_AIM_TO_S = 0.1  # ... to here is "ahead"
-ARM_MIN_AIM = 0.5  # of a forearm: a hand that goes less far on the level points nowhere
-ARM_MIN_UP_G = 0.5
-ARM_MIN_HANG_G = 0.2  # measured 0.61 to 0.94 in 21 sessions
+# How sure an answer is, for the page and for the app: one session is one sample
+ASK_CLEAR = 0.001  # p. Asked eight at a time and again after every session, so far stricter than 0.05
+ASK_HINT = 0.05
+ASK_CLEAR_SESSIONS = 6
+ASK_HINT_SESSIONS = 3
+
+# Where the balls go, what to practise next
+ADVICE_MIN_STROKES = 30
+ADVICE_SCORED = 0.8  # of the strokes of one kind in one session: whoever scores only a few picks the misses
+ADVICE_SESSIONS = 40  # the last ones with results: the weak spot of last year is not the work of tomorrow
+ADVICE_WHOLE = 1.25  # a whole kind is named only when it loses this many times the balls of its worst part
+ADVICE_PART = 0.8  # a cell with more of its kind than this has nothing to be compared with
+ADVICE_REVIEW = 3
+
+# The way of the wrist around a stroke
+SNAP_BEFORE_S = 0.25  # the ball is hit from here before the fastest turn of the wrist ...
+SNAP_AFTER_S = 0.15  # ... to here after it
+SNAP_MIN_G = 2.0  # a jump of the force in one sample: 99% of 2,257 strokes have it, 2-3% of ground strokes before the ball
+SNAP_ONSET = 0.5  # the hit begins at the first jump half as large as the largest ...
+SNAP_ONSET_S = 0.045  # ... this close before it
+TURN_IN_POINTS = 4  # of the curve, up to one step before the snap: how fast the wrist turns into the ball
+TURN_IN_SERVE_POINTS = 10  # the fastest of them, for a serve or a smash
+WRIST_WINDOW_S = 1.0  # each side of the snap: samples that must all be there
+WRIST_AIM_S = 0.06  # the way the wrist goes this long before the snap is "ahead"
+WRIST_MIN_AIM_M = 0.05  # less than this on the level points nowhere
+WRIST_MIN_UP_G = 0.5
+WRIST_MIN_HANG_G = 0.2  # measured 0.61 to 0.94 in 21 sessions
+WRIST_HOLD_S = 0.015  # before the snap: how the forearm is held into the ball
+
+# Strokes that go the same way
+GROUP_FROM_S = -0.4  # of the path: the way in ...
+GROUP_TO_S = 0.2  # ... and just after the snap
+GROUP_HOP_S = 0.04
+GROUP_AFTER = 0.5  # what comes after the snap weighs less than the way in
+GROUP_SPLIT = 0.7  # how thin it must be between two groups, against the lower peak
+GROUP_KEEP = 0.9  # two old groups become one again only above this
+GROUP_HINT = 0.85  # one group with a place thinner than this may be two
+GROUP_MIN = 30  # strokes, before a split is tried
+GROUP_ENOUGH = 60  # before "one way only" means anything
+GROUP_AGAIN = 1.25  # look again when there are this many times the strokes of the last look
+GROUP_SMALL = 10
+GROUP_SHARE = 0.03
+GROUP_LEAST = 8
+GROUP_MOST = 5
+GROUP_ODD = 2.0  # times the usual distance: like no group
 
 # The export for the web page
 WEB_SCHEMA = 1
@@ -136,7 +177,10 @@ WEB_CURVE_STEP_S = 0.02
 WEB_CURVE_REACH_S = 0.05
 WEB_TRACK_STEP_S = 0.5
 WEB_TRACK_MAX_GAP_S = 1.0
-WEB_ARM_FROM_S = -0.6
-WEB_ARM_TO_S = 0.4
-WEB_ARM_STEP_S = 0.02
-WEB_ARM_MAX_STROKES = 1500  # with more the row of the session could pass the 2 MB of the server
+WEB_WRIST_FROM_S = -0.6
+WEB_WRIST_TO_S = 0.4
+WEB_WRIST_STEP_S = 0.02
+WEB_WRIST_REACH_S = 0.012
+WEB_WRIST_UNIT_M = 0.004
+WEB_WRIST_UNIT_G = 0.2
+WEB_WRIST_MAX_STROKES = 1500  # with more the row of the session could pass the 3 MB of the server

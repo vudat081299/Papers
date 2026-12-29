@@ -102,8 +102,13 @@ public enum TennisConfig {
     public static let calibrationMinPoints = 8
     /// Of those, on the near baseline: points bunched at the far end leave errors of metres near the camera.
     public static let calibrationMinNearBaseline = 2
-    /// Metres. Simulated: stops 9 in 10 wrong taps that move the player by over a metre, and 1 in 150 fits of a steady hand.
-    public static let calibrationMaxRMS = 0.7
+    /// Of those, on the player's half, which alone says whether the lines are good enough.
+    public static let calibrationMinNear = 4
+    /// Metres, over the crossings of the player's half: one pixel at the far lines is over half a metre and says nothing about where
+    /// the player stands. Simulated at 0.5×: sends back 1 in 1000 fits of taps 2 pixels off, 7 in 100 of taps 3 pixels off.
+    public static let calibrationMaxNearRMS = 0.35
+    /// The same for a phone at the net, which sees that half alone.
+    public static let calibrationMaxNetRMS = 0.25
 
     // Player tracking
     public static let trackGateBase = 0.6
@@ -156,17 +161,75 @@ public enum TennisConfig {
     public static let unusualMinStrokes = 30
     public static let madScale = 1.4826
 
-    // The forearm around a stroke
-    /// Each side of the stroke: samples that must all be there.
-    public static let armWindowS = 1.0
-    /// The way the hand goes between these two instants is "ahead".
-    public static let armAimFromS = -0.2
-    public static let armAimToS = 0.1
-    /// Of a forearm: a hand that goes less far on the level points nowhere.
-    public static let armMinAim = 0.5
-    public static let armMinUpG = 0.5
+    // The way of the wrist around a stroke
+    /// The ball is hit from this long before the fastest turn of the wrist to this long after it.
+    public static let snapBeforeS = 0.25
+    public static let snapAfterS = 0.15
+    /// A jump of the force in one sample: 99% of 2,257 strokes have it, 2-3% of ground strokes before the ball.
+    public static let snapMinG = 2.0
+    /// The hit begins at the first jump this large a part of the largest, this close before it.
+    public static let snapOnset = 0.5
+    public static let snapOnsetS = 0.045
+    /// Points of the curve, up to one step before the snap: how fast the wrist turns into the ball. The fastest of more of them for a serve or a smash.
+    public static let turnInPoints = 4
+    public static let turnInServePoints = 10
+    /// Each side of the snap: samples that must all be there.
+    public static let wristWindowS = 1.0
+    /// The way the wrist goes this long before the snap is "ahead".
+    public static let wristAimS = 0.06
+    /// Less than this on the level points nowhere.
+    public static let wristMinAimM = 0.05
+    public static let wristMinUpG = 0.5
     /// Measured 0.61 to 0.94 in 21 sessions.
-    public static let armMinHangG = 0.2
+    public static let wristMinHangG = 0.2
+    /// Before the snap: how the forearm is held into the ball.
+    public static let wristHoldS = 0.015
+
+    // How sure an answer is, for the page and for the app: one session is one sample
+    /// p. Asked eight at a time and again after every session, so far stricter than 0.05.
+    public static let askClear = 0.001
+    public static let askHint = 0.05
+    public static let askClearSessions = 6
+    public static let askHintSessions = 3
+
+    // Where the balls go, what to practise next
+    public static let adviceMinStrokes = 30
+    /// Of the strokes of one kind in one session: whoever scores only a few picks the misses.
+    public static let adviceScored = 0.8
+    /// The last ones with results: the weak spot of last year is not the work of tomorrow.
+    public static let adviceSessions = 40
+    /// A whole kind is named only when it loses this many times the balls of its worst part.
+    public static let adviceWhole = 1.25
+    /// A cell with more of its kind than this has nothing to be compared with.
+    public static let advicePart = 0.8
+    public static let adviceReview = 3
+
+    // Strokes that go the same way
+    /// of the path: the way in ...
+    public static let groupFromS = -0.4
+    /// ... and just after the snap
+    public static let groupToS = 0.2
+    public static let groupHopS = 0.04
+    /// what comes after the snap weighs less than the way in
+    public static let groupAfter = 0.5
+    /// how thin it must be between two groups, against the lower peak
+    public static let groupSplit = 0.7
+    /// two old groups become one again only above this
+    public static let groupKeep = 0.9
+    /// one group with a place thinner than this may be two
+    public static let groupHint = 0.85
+    /// strokes, before a split is tried
+    public static let groupMin = 30
+    /// before "one way only" means anything
+    public static let groupEnough = 60
+    /// look again when there are this many times the strokes of the last look
+    public static let groupAgain = 1.25
+    public static let groupSmall = 10
+    public static let groupShare = 0.03
+    public static let groupLeast = 8
+    public static let groupMost = 5
+    /// times the usual distance: like no group
+    public static let groupOdd = 2.0
 
     // The export for the web page
     public static let webSchema = 1
@@ -177,9 +240,12 @@ public enum TennisConfig {
     public static let webCurveReachS = 0.05
     public static let webTrackStepS = 0.5
     public static let webTrackMaxGapS = 1.0
-    public static let webArmFromS = -0.6
-    public static let webArmToS = 0.4
-    public static let webArmStepS = 0.02
-    /// With more, the row of the session could pass the 2 MB of the server.
-    public static let webArmMaxStrokes = 1500
+    public static let webWristFromS = -0.6
+    public static let webWristToS = 0.4
+    public static let webWristStepS = 0.02
+    public static let webWristReachS = 0.012
+    public static let webWristUnitM = 0.004
+    public static let webWristUnitG = 0.2
+    /// With more, the row of the session could pass the 3 MB of the server.
+    public static let webWristMaxStrokes = 1500
 }

@@ -44,6 +44,32 @@ public enum SwingCurve {
         return (quartile(0.25), quartile(0.75))
     }
 
+    /// The curve again, with `shift` seconds after its middle in the middle. Empty where it did not reach.
+    public static func centered(_ curve: [Int?], at shift: Double) -> [Int?] {
+        curve.indices.map { value(of: curve, at: Double($0) + shift / TennisConfig.webCurveStepS).flatMap(whole) }
+    }
+
+    /// How fast the wrist turns just before the hit, °/s: the mean of four points, or the fastest of ten for a serve or smash.
+    /// The peak of the curve is mostly the jolt of the ball. `nil` for a volley, an unnamed stroke, or without a snap.
+    public static func turnIn(_ curve: [Int?]?, snapS: Double?, kind: StrokeKind) -> Double? {
+        guard let curve, let snapS, [.forehand, .backhand, .overhead].contains(kind) else { return nil }
+        let count = kind == .overhead ? TennisConfig.turnInServePoints : TennisConfig.turnInPoints
+        let hit = (snapS - TennisConfig.webCurveFromS) / TennisConfig.webCurveStepS
+        let values = (1...count).compactMap { value(of: curve, at: hit - Double($0)) }
+        guard values.count == count else { return nil }
+        return kind == .overhead ? values.max() : values.reduce(0, +) / Double(count)
+    }
+
+    /// Between two points of a curve; `place` counts points.
+    private static func value(of curve: [Int?], at place: Double) -> Double? {
+        // A time that is a point should not need its neighbour because of the last digit.
+        let near = place.rounded()
+        if abs(place - near) < 1e-6 { return curve.indices.contains(Int(near)) ? curve[Int(near)].map(Double.init) : nil }
+        let index = Int(place.rounded(.down))
+        guard index >= 0, index + 1 < curve.count, let a = curve[index], let b = curve[index + 1] else { return nil }
+        return Double(a) + (place - Double(index)) * Double(b - a)
+    }
+
     /// `nil` for what is no number at all.
     static func whole(_ value: Double) -> Int? { Int(exactly: value.rounded()) }
 }

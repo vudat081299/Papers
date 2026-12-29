@@ -9,8 +9,10 @@ final class SessionListModel {
     private(set) var latest: ReviewModel?
     private(set) var digests: [String: SessionDigest] = [:]
     private(set) var load: WeeklyLoad?
-    /// The forehands of the newest session among the earlier ones of its drill; `nil` when there are too few of them, or no drill.
-    private(set) var comparison: SessionComparison?
+    /// How the newest session was, beside the earlier ones of its drill.
+    private(set) var result: SessionResult?
+    /// What all sessions say to do next.
+    private(set) var advice: SeasonAdvice?
     /// Of every session, oldest first.
     private(set) var rows: [SessionRows] = []
 
@@ -26,7 +28,10 @@ final class SessionListModel {
         digests = Dictionary(rows.map { ($0.info.sessionID, SessionDigest($0)) }, uniquingKeysWith: { $1 })
         let weeks = WeeklyLoad(rows)
         load = weeks.isEmpty ? nil : weeks
-        comparison = SessionComparison.make(current: newest.id, sessions: rows).first { $0.metric == .inRate && $0.current != nil }
+        result = rows.first { $0.info.sessionID == newest.id }.map { SessionResult($0, among: rows) }
+        // The ways of the wrist are read from the samples of every session the first time, so the rest does not wait for them.
+        let advice = await app.advice(rows)
+        if !Task.isCancelled { self.advice = advice }
     }
 
     /// Sessions that share their day with another one; only those need the time next to the date.

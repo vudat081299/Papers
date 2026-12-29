@@ -40,7 +40,7 @@ struct IntroView: View {
         } content: {
             IntroStep("iphone.gen3", "Đặt iPhone sau góc sân", "App chỉ chỗ đặt và vạch sân")
             IntroStep("applewatch", "Đeo Watch rồi chơi", "App tự tìm ra từng cú. Vừa hỏng? Bấm Mark")
-            IntroStep("hand.tap", "Chấm vào hay hỏng", "Mỗi cú thuận tay một chạm")
+            IntroStep("hand.tap", "Chấm vào hay hỏng", "Chỉ cần bấm cú hỏng")
             PagePart("Rồi app trả lời") {
                 Text("Bạn hỏng nhiều hơn khi đang chạy hay khi đã đứng lại, cuối buổi có hỏng nhiều hơn không, và đổi cách đánh có đỡ hỏng không.")
                     .font(.subheadline).foregroundStyle(Palette.faint)
@@ -59,14 +59,22 @@ struct IntroView: View {
 
     private var setup: some View {
         IntroPage("Mỗi buổi chơi", "Đặt máy và vỗ tay") {
-            CameraPlaceScene(hand: settings.racketHand).environment(\.colorScheme, .dark)
+            CameraPlaceScene(hand: settings.racketHand, place: settings.cameraPlace).environment(\.colorScheme, .dark)
         } content: {
-            IntroStep("ruler", "Sau \(CourtGuide.Corner.forehand(of: settings.racketHand).title.lowercased())", "Phía thuận tay, cao quá đầu")
+            Choice("Chỗ đặt máy", CameraPlace.allCases.map { ($0, $0.title) }, selection: $settings.cameraPlace).padding(.bottom, Space.s)
+            if settings.cameraPlace == .corner {
+                IntroStep("ruler", "Sau \(side.title().lowercased())", "Phía thuận tay, cao quá đầu. Thấy bóng rơi đâu")
+            } else {
+                IntroStep("ruler", "Cạnh \(side.title(.net).lowercased()) lưới, cao 2–3 m",
+                          "Trên chân máy hoặc gậy nối. Thấy rõ động tác, không thấy bóng rơi đâu")
+            }
             IntroStep("viewfinder", "Chạm các giao điểm vạch", "Để app đo sân")
             IntroStep("hands.clap", "Vỗ ba cái, đầu và cuối buổi", "Để hai máy khớp giờ")
             ClapRhythm().padding(.vertical, Space.s)
         }
     }
+
+    private var side: CourtGuide.Corner { .forehand(of: settings.racketHand) }
 
     private var consent: some View {
         IntroPage("Trước khi quay", "Hỏi người cùng sân") { IntroSymbol(name: "person.2.fill") } content: {

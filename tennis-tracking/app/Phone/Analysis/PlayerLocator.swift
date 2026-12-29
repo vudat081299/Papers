@@ -201,6 +201,7 @@ final class PlayerLocator {
 
         func people(_ regions: [CGRect]) throws -> [(box: CGRect, point: Point2)] {
             try detector.detect(in: frame.image, regions: regions).compactMap { box in
+                guard PersonBoxes.showsFeet(box, in: size) else { return nil }
                 // The middle of the bottom edge is the only part of a person known to be on the ground.
                 let foot = Point2(x: box.midX * scale, y: box.maxY * scale)
                 return map.isBelowHorizon(image: foot) ? (box, map.toCourt(foot)) : nil
@@ -232,7 +233,8 @@ final class PlayerLocator {
         records[now] = PositionRecord(tVideo: now, point: nil)
         guard tracker.isLost, !isAnswered(soonAfter: now, within: TennisConfig.trackLostSeconds) else { return }
         switch WearerPolicy.decide(lastSeen: lastSeen, absentSince: absentSince, now: now, people: everyone.map(\.point),
-                                    known: company.isMixedUp || tracker.isDoubtful || company.possible == 1 ? [] : tracker.bystanders, company: company) {
+                                    known: company.isMixedUp || tracker.isDoubtful || company.possible == 1 ? [] : tracker.bystanders,
+                                    company: company, place: calibration.cameraPlace) {
         case .keepLooking: break
         case .ask:
             if isAnswered(soonAfter: now) { break }

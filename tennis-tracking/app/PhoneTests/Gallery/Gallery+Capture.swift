@@ -28,6 +28,17 @@ extension Gallery {
         GalleryPage("capture-setup-without-watch", isWide: true) { try await camera($0, .setup(alone), marked: true) },
         GalleryPage("capture-setup-without-watch-tall") { try await camera($0, .setup(alone), marked: true) },
         GalleryPage("capture-step-without-watch", isWide: true) { try await camera($0, .setup(alone), step: .watch) },
+        GalleryPage("capture-step-place-net", isWide: true) { data in
+            var state = fresh
+            (state.place, state.lens, state.hasLensChoice) = (.net, .wide, false)
+            return try await camera(data, .setup(state), step: .place)
+        },
+        GalleryPage("capture-step-lines-low", isWide: true) { data in
+            var state = prepared
+            state.place = .net
+            state.lines = LinesFit(points: 8, error: 0.1, place: .net, standing: StandingAccuracy(depth: 0.7))
+            return try await camera(data, .setup(state), step: .lines)
+        },
         step("place", .place), step("lines", .lines), step("watch", .watch), step("people", .people),
         GalleryPage("capture-step-place-tall") { try await camera($0, .setup(troubled), step: .place) },
         GalleryPage("capture-step-watch-tall") { try await camera($0, .setup(troubled), step: .watch) },
@@ -211,7 +222,7 @@ extension Gallery {
         let (still, record) = try await film(data)
         let model = CalibrationModel(width: Double(still.image.width), height: Double(still.image.height))
         let view = try found(Homography(m: record.homography))
-        for (index, name) in CalibrationModel.order.prefix(count).enumerated() {
+        for (index, name) in model.order.prefix(count).enumerated() {
             let place = view.toImage(try found(Court.position(named: name)))
             model.target = name
             model.place(x: place.x + (index == 2 ? slip : 1), y: place.y + (index == 7 ? slip : 1))

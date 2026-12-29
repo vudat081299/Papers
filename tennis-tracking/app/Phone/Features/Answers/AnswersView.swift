@@ -19,7 +19,7 @@ struct AnswersView: View {
                 // Also when the player comes back from a page behind this one, where results can change too.
                 .task(id: [model.app.analysis.revision, walks]) { await model.load() }
         }
-        .sheet(item: $recording, onDismiss: { walks += 1 }) { OutcomeWalkView(app: model.app, sessionID: $0.id, purpose: .forehands) }
+        .sheet(item: $recording, onDismiss: { walks += 1 }) { OutcomeWalkView(app: model.app, sessionID: $0.id, purpose: .ground) }
     }
 
     @ViewBuilder private var content: some View {

@@ -8,13 +8,13 @@ Bản vẽ chủ trang đã chốt: `design/iphone.jpg`, `design/watch.jpg`. S�
 
 | Màn iPhone | Câu hỏi của màn |
 |---|---|
-| Buổi chơi | Buổi vừa rồi ra sao, giờ làm gì? Kéo xuống: buổi này có khác thường không? |
+| Buổi chơi | Trong 10 giây: buổi vừa rồi ra sao, xem lại cú nào, buổi tới thử gì? Kéo xuống: các buổi trước |
 | Đang phân tích | Vừa chơi xong, giờ chờ gì? |
-| Một buổi | Tôi đánh gì, hỏng ở đâu? Kéo xuống: lúc nào, nhịp tim ra sao, chỗ nào, vung ra sao? |
+| Một buổi | Tôi đánh gì, hỏng ở đâu? Kéo xuống: đứng đâu thì hỏng, nhịp tim ra sao, vung ra sao? |
 | Đoạn có bóng; một buổi quay không cần Watch | Lúc nào có bóng để xem lại, bỏ qua lúc nghỉ? |
-| Một cú | Cú này khác cú hay gặp chỗ nào? |
-| Chấm kết quả | Cú này vào hay hỏng? |
-| Trả lời | Tôi hay hỏng khi nào? Chưa đủ cú: còn thiếu gì mới biết? |
+| Một cú | Cú này khác các cú cùng kiểu của tôi chỗ nào? |
+| Chấm kết quả | Cú này có hỏng không? |
+| Trả lời | Tôi mất nhiều bóng nhất ở đâu? Chưa đủ cú: còn thiếu gì mới biết? |
 | Tài khoản | Số liệu của tôi đã lên web chưa, và tôi gửi những gì? |
 | Tập | Lượt này đánh cách nào? Xong: đổi cách đánh có đỡ hỏng không? |
 | Xem trực tiếp | Cú vừa đánh là gì, vung nhanh cỡ nào? Đọc được khi đưa máy cho người khác hay chiếu lên tường. Bấm Stop rồi: đánh mấy cú, loại gì, đã nhận đủ chưa? |
@@ -26,13 +26,22 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 ## Luật chung
 
 - Một màn một câu trả lời, to nhất màn. Một nút chính.
+- Đầu Buổi chơi: mỗi loại cú một hàng, tối đa ba, chấm đậm là buổi này, chấm nhạt là các buổi cùng bài tập. Chưa chấm thì hàng là tốc độ vung. Rồi ba cú nên xem kèm lý do, rồi một điều để thử. Vòng buổi chơi nằm ở phần các buổi trước.
+- Tỉ lệ vào sân luôn đi kèm tên loại cú, không bao giờ gộp nhiều loại.
+- Không có biểu đồ hỏng theo phút. Chỗ đứng đi kèm phần cú hỏng ở từng vùng.
+- Chấm: chỉ bấm cú hỏng, cuối cùng người chơi xác nhận các cú còn lại đã vào. App không tự ghi cú nào. Bật VoiceOver hay máy đặt ở lưới thì bấm từng cú; các loại cú khác cũng vậy.
+- Clip mới bắt đầu 2 giây trước cú, nên tới lúc bóng được đánh, bấm là chấm cho cú trước, và nút nói rõ điều ấy. Sau đó mới là cú đang xem.
+- Mỗi lần ghi, một cú hay cả nhóm, đều hiện lại bằng chữ kèm Hoàn tác. Mở câu hỏi hay menu thì clip dừng, câu trả lời thuộc về cú lúc mở.
+- Chỗ đặt máy có hai: sau góc sân để thấy bóng rơi đâu, ở lưới để thấy động tác. Hình, lời, khung mẫu theo chỗ đã chọn; trái phải gọi theo hình. Chỗ đứng kém tin thì nói ngay cạnh số, không giấu.
 - iPhone: đỉnh màn xanh rất đậm chứa câu trả lời hoặc hình chính, dưới là trang xám ấm. Dùng `HeroPage`, `PagePart`; không xếp thẻ có viền.
 - Không nền trắng tinh, không nền hay nút xanh lá vừa. Nút chính xanh rất đậm; trên nền tối thì trắng.
 - San hô là cú hỏng, xanh ngọc là cú vào, hổ phách là cảnh báo, vàng bóng tennis là cú đã Mark, đỏ chỉ dùng cho việc quay.
 - Trên dải đoạn có bóng, xanh ngọc là lúc có bóng, xám là lúc nghỉ còn trong video.
 - Màu không bao giờ là dấu hiệu duy nhất: hỏng có dấu ×, sọc, hoặc khe hở.
 - Vòng buổi chơi (`SessionRing`) là hình chung của hai máy: mỗi vạch một phút, đầu san hô là cú hỏng đã chấm.
-- So với các cú trước: đường mảnh, xám, tối đa 5; “hay gặp” là dải xám nhạt; đường của cú đang xem luôn đậm và có màu. Mọi đường chồng nhau ở lúc đánh.
+- So một cú với các cú khác: chỉ với **nhóm** của nó (cổ tay đi cùng một đường, SPEC mục 7), không với mọi cú cùng loại. Cú cùng nhóm trước đó: đường mảnh, xám, tối đa 5; “hay gặp” là dải xám nhạt, một nửa số cú cùng nhóm trong buổi; đường của cú đang xem luôn đậm và có màu.
+- Mọi đường chồng nhau ở **lúc giật**, vẽ bằng vạch đứng nét đứt. Gọi là “lúc giật, thường là lúc bóng chạm vợt”, không gọi là lúc chạm bóng. Không so cú nào giật mạnh hơn.
+- Dưới hình luôn có một câu nói so với ai, bao nhiêu cú. Cú lẻ, cú không thấy giật, cú thiếu dữ liệu: không vẽ đường khác và nói vì sao. Nhóm chưa tách rõ, dưới 60 cú: vẫn so, nói là còn có thể đổi.
 - Số đo lúc đang xem video nằm một dòng dưới hình, không đè lên hình; số đổi mà không xê dịch.
 - Màn chờ số giữ sẵn đúng chỗ của hình, số, nút: đường chấm mờ, dấu –, nút xoay. Không số giả; số tới thì không gì xê dịch.
 - Tiêu đề trước, câu giải thích ở dưới nó.

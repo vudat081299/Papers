@@ -245,9 +245,15 @@ actor SessionRepository {
 
     /// `nil` clears a result that was recorded by mistake.
     func saveOutcome(_ outcome: ShotOutcome?, eventID: String, tWatch: Double, session: String) throws -> [OutcomeRecord] {
+        try saveOutcomes(outcome, [(eventID, tWatch)], session: session)
+    }
+
+    /// The same result for several strokes, written once.
+    func saveOutcomes(_ outcome: ShotOutcome?, _ strokes: [(eventID: String, tWatch: Double)], session: String) throws -> [OutcomeRecord] {
+        let ids = Set(strokes.map(\.eventID))
         var outcomes = try read([OutcomeRecord].self, SessionStore.File.outcomes, session) ?? []
-        outcomes.removeAll { $0.eventID == eventID }
-        if let outcome { outcomes.append(OutcomeRecord(eventID: eventID, tWatch: tWatch, outcome: outcome)) }
+        outcomes.removeAll { ids.contains($0.eventID) }
+        if let outcome { outcomes += strokes.map { OutcomeRecord(eventID: $0.eventID, tWatch: $0.tWatch, outcome: outcome) } }
         try store.write(outcomes, SessionStore.File.outcomes, session: session)
         return outcomes
     }

@@ -135,6 +135,12 @@ public final class MotionChunkWriter {
         try? vitals.save(in: folder)
     }
 
+    /// The fast samples around swings, in a file beside the chunks. A failure leaves the chunks as they are.
+    func append(_ jolts: [Jolt]) throws {
+        guard !isFinished else { throw MotionWriterError.finished }
+        try JoltFile.append(jolts, in: folder)
+    }
+
     public func finish() throws -> MotionManifest {
         guard !isFinished else { throw MotionWriterError.finished }
         onChunkClosed = nil
@@ -142,7 +148,7 @@ public final class MotionChunkWriter {
         var manifest = MotionManifest(sessionID: sessionID, sampleRate: sampleRate, sampleCount: sampleCount,
                                       firstT: firstT ?? 0, lastT: lastT ?? 0,
                                       gaps: gaps.filter { sampleCount > 0 && $0.afterSeq < lastSeq },
-                                      marks: marks, chunks: chunks, clockOffset: Self.clockOffset(beside: folder))
+                                      marks: marks, chunks: chunks, clockOffset: Self.clockOffset(beside: folder), jolts: JoltFile.close(in: folder))
         vitals.fill(&manifest)
         try TennisJSON.write(manifest, to: Self.manifestFile(in: folder))
         Self.removeNotes(in: folder)
@@ -261,7 +267,7 @@ public final class MotionChunkWriter {
         var manifest = MotionManifest(sessionID: sessionID, sampleRate: sampleRate,
                                       sampleCount: chunks.reduce(0) { $0 + $1.count },
                                       firstT: firstT ?? 0, lastT: last?.t ?? 0, gaps: gaps, marks: marks, chunks: chunks,
-                                      clockOffset: clockOffset(beside: folder))
+                                      clockOffset: clockOffset(beside: folder), jolts: JoltFile.close(in: folder))
         (SessionVitals.saved(in: folder) ?? old.map(SessionVitals.init))?.fill(&manifest)
         try TennisJSON.write(manifest, to: manifestFile(in: folder))
         removeNotes(in: folder)
@@ -280,7 +286,7 @@ public final class MotionChunkWriter {
     }
 
     private static func matches(_ manifest: MotionManifest, files: [(name: String, index: Int)], folder: URL) -> Bool {
-        guard manifest.chunks.map(\.index) == files.map(\.index) else { return false }
+        guard manifest.chunks.map(\.index) == files.map(\.index), manifest.jolts == JoltFile.info(in: folder) else { return false }
         return zip(manifest.chunks, files).allSatisfy { chunk, file in
             guard let data = try? Data(contentsOf: folder.appendingPathComponent(file.name)) else { return false }
             return (try? MotionFile.info(data)) == chunk

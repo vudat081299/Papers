@@ -3,23 +3,25 @@ import json
 import numpy as np
 import pytest
 
-from tennis_tracking import arm, cli, config, season, season_court, season_swing, websample
+from tennis_tracking import cli, config, season, season_court, season_swing, websample, wrist
 from tennis_tracking.season_court import Feet
 
 CODES = (1, 3, 4, 6, 7, 9)  # one of each kind, and one that nothing names
 
 
 def recording(person: int, swings: int) -> np.ndarray:
-    """One row of the detection file: an arm that hangs and swings up and back again, as physics has it."""
+    """One row of the detection file: an arm that hangs and swings up and back again, as physics has it, and meets a ball."""
     n = (swings * 4 + 4) * 120
     t, speed, codes = np.arange(n) / 120, np.zeros(n), np.zeros(n)
     for i in range(swings):
         speed += (-1) ** i * 520 * np.exp(-0.5 * ((t - 4 * i - 4) / 0.08) ** 2)
         first = (4 * i + 3) * 120
         codes[first : first + 180] = CODES[i % len(CODES)]
-    angle = np.radians(np.cumsum(speed) / 120)
-    zero = np.zeros(n)
-    rows = np.stack([-9.80665 * np.cos(angle), 9.80665 * np.sin(angle), zero, zero, zero, speed, codes], axis=1)
+    angle, rate = np.radians(np.cumsum(speed) / 120), np.radians(speed)
+    zero, ball = np.zeros(n), np.zeros(n)
+    ball[[(4 * i + 4) * 120 for i in range(swings)]] = 60
+    reach = 0.6
+    rows = np.stack([-9.80665 * np.cos(angle) - reach * rate**2, 9.80665 * np.sin(angle) + reach * np.gradient(rate, 1 / 120) + ball, zero, zero, zero, speed, codes], axis=1)
     return np.concatenate([[[n, person, 0, 0, 0, 0, 0]], rows])
 
 
@@ -51,7 +53,7 @@ def test_measured_swings_hold_only_what_was_measured(files):
         assert all(s[k] is None for k in ("track", "heart", "plays", "energy_kcal", "film_s", "sync_status"))
         for k in s["strokes"]:
             assert all(k[name] is None for name in ("outcome", "x", "y", "run_mps", "depth_m", "bpm", "confidence"))
-            assert len(k["arm"]) == 204 and k["curve"][50] == pytest.approx(k["swing_dps"], rel=0.05)
+            assert len(k["wrist"]) == 272 and abs(k["snap_s"]) < 0.02 and k["curve"][50] == pytest.approx(k["swing_dps"], rel=0.05)
 
 
 def test_both_files_have_the_keys_of_an_export(files):
@@ -91,10 +93,16 @@ def test_legs_have_limits():
     assert feet.at(6.5)[0] == pytest.approx([config.COURT_LENGTH - 3, config.COURT_WIDTH])
 
 
-def test_directions_undo_angles():
+def test_a_made_up_swing_keeps_the_ball_where_it_was_and_comes_in_lower():
     rng = np.random.default_rng(0)
-    frames = season_swing.upright(rng.normal(size=(20, 3, 2)))
-    assert season_swing.directions(arm.angles(frames[..., 0], frames[..., 1])) == pytest.approx(frames)
+    points = 5 * wrist.GRID[None, :, None] * np.array([0.2, 1, 0.5]) + rng.normal(0, 0.01, (6, wrist.COUNT, 3))
+    points -= points[:, wrist.CENTER : wrist.CENTER + 1]
+    way = season_swing.Way(1000, points, np.ones((6, wrist.COUNT)), np.ones((6, 101)), np.zeros(6), np.zeros((6, 2)))
+    usual, low = (np.mean([wrist.unpack(season_swing.swing(np.random.default_rng(i), way, 0, 1000, np.zeros(3), 0, drop)["wrist"]).points for i in range(40)], axis=0) for drop in (0, 0.1))
+    assert np.all(usual[wrist.CENTER] == 0) and np.all(low[wrist.CENTER] == 0)
+    gap = (low - usual)[:, 2]
+    assert wrist.GRID[gap.argmin()] == pytest.approx(-0.14, abs=0.03) and gap.min() == pytest.approx(-0.07, abs=0.02)
+    assert np.abs(gap[wrist.CENTER :]).max() < 0.01
 
 
 def test_a_file_without_the_player_is_refused(tmp_path):

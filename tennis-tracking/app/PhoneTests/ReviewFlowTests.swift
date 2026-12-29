@@ -45,13 +45,13 @@ final class ReviewFlowTests: XCTestCase {
         XCTAssertNil(model.clip(of: unseen))
     }
 
-    func testAWalkGoesThroughEveryForehandAndBack() async throws {
+    func testAWalkGoesKindByKindAndBack() async throws {
         let model = try await open()
-        let walk = OutcomeWalk(review: model, purpose: .forehands)
+        let walk = OutcomeWalk(review: model, purpose: .ground)
         XCTAssertNil(walk.ids)
         await walk.open()
-        XCTAssertEqual(walk.ids, ["0", "1", "3"])
-        XCTAssertEqual(walk.left, 3)
+        XCTAssertEqual(walk.ids, ["0", "1", "3", "2"], "the backhand comes after the forehands")
+        XCTAssertEqual(walk.left, 4)
         walk.record(.in)
         XCTAssertEqual(walk.item?.id, "1", "the next stroke does not wait for the disk")
         for _ in 0..<100 where model.item("0")?.outcome == nil { try await Task.sleep(nanoseconds: 10_000_000) }
@@ -59,14 +59,156 @@ final class ReviewFlowTests: XCTestCase {
         walk.back()
         XCTAssertEqual(walk.item?.id, "0")
         walk.next()
-        // No forehand after all, so this walk has no more use for it.
-        await walk.change(to: .backhand)
+        // A serve after all, so this walk has no more use for it.
+        try await walk.change(to: .overhead, for: XCTUnwrap(walk.item))
         XCTAssertEqual(walk.item?.id, "3")
+        try await walk.change(to: .backhand, for: XCTUnwrap(walk.item))
+        XCTAssertEqual(walk.item?.id, "3", "still one that counts")
+        walk.next()
         walk.next()
         XCTAssertNil(walk.item)
         XCTAssertEqual(walk.others, 3)
-        walk.start(.others)
+        await walk.start(.others)
         XCTAssertEqual(walk.ids, ["1", "2", "3"])
+    }
+
+    func testOnlyMissesAreTappedAndThePlayerSaysTheRestWentIn() async throws {
+        let model = try await open()
+        let walk = OutcomeWalk(review: model, purpose: .ground)
+        await walk.open()
+        XCTAssertTrue(walk.goesOnByItself)
+        await walk.clipEnded()
+        XCTAssertEqual(walk.item?.id, walk.ids?[1])
+        walk.back()
+        XCTAssertFalse(walk.goesOnByItself, "a stroke that was gone back to stays")
+        await walk.clipEnded()
+        XCTAssertEqual(walk.item?.id, walk.ids?[0])
+        walk.next()
+        walk.ballWasHit()
+        _ = await walk.choose(.net)
+        while walk.item != nil { await walk.clipEnded() }
+        let untapped = walk.untapped.map(\.id)
+        XCTAssertEqual(Set(untapped), ["0", "2", "3"])
+        XCTAssertTrue(untapped.allSatisfy { model.item($0)?.outcome == nil }, "the app records nothing by itself")
+        await walk.confirmLanded()
+        XCTAssertTrue(untapped.allSatisfy { model.item($0)?.outcome == .in })
+        XCTAssertTrue(walk.untapped.isEmpty)
+        await model.load()
+        XCTAssertTrue(untapped.allSatisfy { model.item($0)?.outcome == .in }, "written to the disk")
+    }
+
+    /// The next clip begins two seconds before its ball is hit: until then a tap can only be about the stroke before.
+    func testALateTapIsForTheStrokeBefore() async throws {
+        let model = try await open()
+        let walk = OutcomeWalk(review: model, purpose: .ground)
+        await walk.open()
+        await walk.clipEnded()
+        _ = await walk.choose(.net)
+        for _ in 0..<100 where model.items.allSatisfy({ $0.outcome == nil }) { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertEqual(model.item("0")?.outcome, .net)
+        XCTAssertNil(model.item("1")?.outcome)
+        XCTAssertEqual(walk.item?.id, "1", "the next stroke stays on screen")
+        XCTAssertTrue(walk.isLate, "and the screen says for which one the buttons are")
+        walk.ballWasHit()
+        XCTAssertEqual(walk.target?.id, "1")
+        while walk.item != nil { await walk.clipEnded() }
+        XCTAssertEqual(Set(walk.untapped.map(\.id)), ["1", "2", "3"])
+        await walk.confirmLanded()
+        XCTAssertEqual(model.items.map(\.outcome), [.net, .in, .in, .in])
+    }
+
+    func testEverythingWrittenCanBeTakenBack() async throws {
+        let model = try await open()
+        let walk = OutcomeWalk(review: model, purpose: .ground)
+        await walk.open()
+        _ = await walk.choose(.net)
+        XCTAssertNotNil(walk.lastStep)
+        await walk.undo()
+        XCTAssertNil(model.item("0")?.outcome)
+        XCTAssertEqual(walk.item?.id, "0", "shown again")
+        XCTAssertFalse(walk.goesOnByItself)
+        XCTAssertNil(walk.lastStep)
+        _ = await walk.choose(.out)
+        while walk.item != nil { await walk.clipEnded() }
+        await walk.confirmLanded()
+        XCTAssertEqual(walk.lastStep?.text, "Đã ghi 3 cú là Vào")
+        await walk.undo()
+        XCTAssertEqual(model.items.map(\.outcome), [.out, nil, nil, nil])
+        XCTAssertEqual(walk.untapped.count, 3, "asked about once more")
+        await model.load()
+        XCTAssertEqual(model.items.map(\.outcome), [.out, nil, nil, nil], "on the disk, too")
+        // One of them is looked at again; the others still wait.
+        try walk.judge([XCTUnwrap(model.item("2"))])
+        _ = await walk.choose(.net)
+        for _ in 0..<100 where model.item("2")?.outcome == nil { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertEqual(walk.untapped.map(\.id), ["1", "3"])
+    }
+
+    func testAQuestionOverTheClipIsAboutTheStrokeThatWasThere() async throws {
+        let model = try await open()
+        let walk = OutcomeWalk(review: model, purpose: .ground)
+        await walk.open()
+        let asked = try XCTUnwrap(walk.item)
+        let ended = Task { await walk.clipEnded() }
+        await Task.yield()
+        walk.isInterrupted = true
+        await ended.value
+        XCTAssertEqual(walk.item?.id, "0", "nothing goes on under a question")
+        walk.isInterrupted = false
+        await walk.clipEnded { false }
+        XCTAssertEqual(walk.item?.id, "0", "played again in the meantime")
+        await walk.clipEnded()
+        await walk.change(to: .backhand, for: asked)
+        XCTAssertEqual([model.item("0")?.kind, model.item("1")?.kind], [.backhand, .forehand])
+        XCTAssertEqual(walk.item?.id, "1")
+    }
+
+    func testFromTheNetEveryStrokeGetsATap() async throws {
+        let model = try await open()
+        var record = SessionFixture.calibration()
+        try await model.app.repository.appendCalibration(record, session: model.sessionID)
+        record.place = .net
+        record.validFrom = SessionFixture.videoStart + 100
+        try await model.app.repository.appendCalibration(record, session: model.sessionID)
+        await model.load()
+        XCTAssertEqual(model.items.map(model.isLandingUnseen), [false, false, false, true], "by the time of the stroke")
+        XCTAssertTrue(try DataQuality(XCTUnwrap(model.bundle)).lines.contains { $0.value.contains("sau góc sân và ở lưới") })
+        let walk = OutcomeWalk(review: model, purpose: .ground)
+        await walk.open()
+        XCTAssertFalse(walk.goesOnByItself)
+        walk.tapOnlyMisses(true)
+        XCTAssertFalse(walk.goesOnByItself)
+    }
+
+    func testStrokesOfOtherKindsAreNotPassedOver() async throws {
+        let model = try await open(kinds: [.forehand, .overhead, .overhead, .overhead])
+        let walk = OutcomeWalk(review: model, purpose: .ground)
+        await walk.open()
+        _ = await walk.choose(.in)
+        await walk.start(.others)
+        XCTAssertFalse(walk.goesOnByItself, "a tap for each")
+        await walk.clipEnded()
+        XCTAssertEqual(walk.left, 3)
+        walk.tapOnlyMisses(true)
+        while walk.item != nil { await walk.clipEnded() }
+        XCTAssertEqual(walk.untapped.count, 3, "asked about, not forgotten")
+    }
+
+    func testATapDuringTheGraceBelongsToTheStrokeOnScreen() async throws {
+        let model = try await open()
+        let walk = OutcomeWalk(review: model, purpose: .ground)
+        await walk.open()
+        let ended = Task { await walk.clipEnded() }
+        await Task.yield()
+        _ = await walk.choose(.out)
+        await ended.value
+        XCTAssertEqual(walk.item?.id, walk.ids?[1], "one step, not two")
+        XCTAssertTrue(walk.untapped.isEmpty)
+        await walk.clipEnded()
+        walk.stop()
+        walk.judge(walk.untapped)
+        XCTAssertEqual(walk.ids?.count, 1)
+        XCTAssertFalse(walk.goesOnByItself)
     }
 
     func testTheCurveStandsUnderItsClip() async throws {
@@ -88,7 +230,7 @@ final class ReviewFlowTests: XCTestCase {
 
     func testATappedResultIsShownThenSaidAndTheNextStrokeComes() async throws {
         let model = try await open()
-        let walk = OutcomeWalk(review: model, purpose: .forehands)
+        let walk = OutcomeWalk(review: model, purpose: .ground)
         await walk.open()
         XCTAssertNotEqual(walk.stage, .done)
         XCTAssertEqual(walk.share, 0)
@@ -98,9 +240,13 @@ final class ReviewFlowTests: XCTestCase {
         let ignored = await walk.choose(.out)
         XCTAssertNil(ignored, "a second tap in that moment counts for nothing")
         let spoken = await tap.value
-        XCTAssertEqual(spoken, "Đã chấm Vào. Còn 2 cú.")
+        XCTAssertEqual(spoken, "Đã chấm Vào. Còn 3 cú.")
         XCTAssertEqual(walk.item?.id, "1")
-        _ = await walk.choose(.net)
+        for outcome in [ShotOutcome.net, .in] {
+            walk.ballWasHit()
+            _ = await walk.choose(outcome)
+        }
+        walk.ballWasHit()
         let last = await walk.choose(.unsure)
         XCTAssertEqual(last, "Đã chấm Không rõ. Đã đi hết.")
         XCTAssertEqual(walk.stage, .done)
@@ -165,13 +311,13 @@ final class ReviewFlowTests: XCTestCase {
         // The film ends at 5160 on the Watch clock.
         let model = try await open(last: 5165)
         XCTAssertEqual(model.items.map(\.isFilmed), [true, true, true, false])
-        XCTAssertEqual(model.forehandsToRecord, 2)
-        XCTAssertEqual(SessionAction.all(model.items), [.recordForehands(2)])
-        let walk = OutcomeWalk(review: model, purpose: .forehands)
+        XCTAssertEqual(model.groundToRecord, 3)
+        XCTAssertEqual(SessionAction.all(model.items), [.recordGround(3)])
+        let walk = OutcomeWalk(review: model, purpose: .ground)
         await walk.open()
-        XCTAssertEqual(walk.ids, ["0", "1"])
-        let next = await AnswersModel.results(model.app.allRows()).toRecord
-        XCTAssertEqual([next?.count, next?.total], [2, 2])
+        XCTAssertEqual(walk.ids, ["0", "1", "2"])
+        let next = await AnswersModel.toRecord(model.app.allRows())
+        XCTAssertEqual([next?.count, next?.total], [3, 3])
         for item in model.items { await model.setOutcome(.net, for: item) }
         XCTAssertEqual(OutcomeTally(model.items).misses.count, 3)
         let rows = await model.app.allRows()
@@ -191,10 +337,10 @@ final class ReviewFlowTests: XCTestCase {
         XCTAssertEqual(browser.item?.id, "1")
         await browser.reject()
         XCTAssertEqual(browser.item?.id, "2")
-        let walk = OutcomeWalk(review: model, purpose: .forehands)
+        let walk = OutcomeWalk(review: model, purpose: .ground)
         await walk.open()
-        await walk.change(to: .backhand)
-        XCTAssertNil(walk.item)
+        try await walk.change(to: nil, for: XCTUnwrap(walk.item))
+        XCTAssertEqual(walk.item?.id, "2")
     }
 
     func testALoadThatWasOvertakenChangesNothing() async throws {
@@ -250,12 +396,12 @@ final class ReviewFlowTests: XCTestCase {
         let model = try await open()
         let isAdded = await model.add(at: SessionFixture.videoStart + 100, kind: .forehand)
         XCTAssertTrue(isAdded)
-        let walk = OutcomeWalk(review: model, purpose: .forehands)
+        let walk = OutcomeWalk(review: model, purpose: .ground)
         await walk.open()
-        XCTAssertEqual(walk.ids?.count, 4)
+        XCTAssertEqual(walk.ids?.count, 5)
         while let item = walk.item, !item.isAdded { walk.next() }
-        await walk.change(to: nil)
-        XCTAssertEqual(walk.ids, ["0", "1", "3"])
+        try await walk.change(to: nil, for: XCTUnwrap(walk.item))
+        XCTAssertEqual(walk.ids, ["0", "1", "3", "2"])
         XCTAssertEqual(walk.item?.id, "3")
     }
 
@@ -301,11 +447,11 @@ final class ReviewFlowTests: XCTestCase {
         await answers.load()
         let results = try XCTUnwrap(answers.results)
         XCTAssertEqual(results.missed.total, 0, "nothing is recorded yet")
-        XCTAssertNil(results.suggestion)
+        XCTAssertEqual(results.practice, .record)
         XCTAssertEqual(Set(results.questions.map(\.question)).count, results.questions.count)
         let next = try XCTUnwrap(results.toRecord)
         XCTAssertEqual(next.id, model.sessionID)
-        XCTAssertEqual(next.count, 3)
+        XCTAssertEqual(next.count, 4)
         XCTAssertEqual(next.shareDone, 0)
     }
 

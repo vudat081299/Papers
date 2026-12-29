@@ -6,7 +6,8 @@ enum CourtGuide {
     enum Corner: String, CaseIterable, Sendable {
         case left, right
 
-        var title: String { self == .left ? "Góc trái" : "Góc phải" }
+        /// As the player sees it, facing the net. `place`: a corner of the court or a post of the net.
+        func title(_ place: CameraPlace = .corner) -> String { (place == .corner ? "Góc" : "Cột") + (self == .left ? " trái" : " phải") }
         static func forehand(of hand: Hand) -> Corner { hand == .right ? .right : .left }
     }
 
@@ -17,6 +18,12 @@ enum CourtGuide {
         case .wide: return CourtCamera(distance: wideDistance, aim: wideAim, lens: lens)
         }
     }
+
+    /// Beside the left post, turned to the middle of the player's baseline. Only 1×: at 0.5× the player is half as large, and
+    /// where the feet are twice as uncertain.
+    static let atNet = CourtCamera(eye: Point2(x: Court.length / 2, y: -0.9), aim: Point2(x: 0, y: 5.6), lens: .wide)
+
+    static func camera(_ place: CameraPlace, _ lens: CameraLens) -> CourtCamera { place == .net ? atNet : camera(lens) }
 
     /// Metres to say out loud.
     static func distance(_ lens: CameraLens) -> Int { Int(camera(lens).distance) }
@@ -34,7 +41,7 @@ enum CourtGuide {
     }()
 
     /// How tall a small adult in the middle of the near baseline looks from the recommended place. Smaller means standing further away.
-    static func leastShare(_ lens: CameraLens) -> Double { camera(lens).share(of: 1.5, at: Point2(x: 0, y: Court.width / 2)) }
+    static func leastShare(_ lens: CameraLens, _ place: CameraPlace = .corner) -> Double { camera(place, lens).share(of: 1.5, at: Point2(x: 0, y: Court.width / 2)) }
 
     private static let outline: [(Point2, Point2)] = {
         let (length, width) = (Court.length, Court.width)
@@ -43,15 +50,22 @@ enum CourtGuide {
                 (Point2(x: length / 2, y: 0), Point2(x: length / 2, y: width))]
     }()
 
+    /// From the net the player's baseline and service box are what is in view.
+    private static let half: [(Point2, Point2)] = {
+        let (service, inset) = (Court.serviceLine, 1.372)
+        return [(Point2(x: 0, y: 0), Point2(x: 0, y: Court.width)), (Point2(x: service, y: inset), Point2(x: service, y: Court.width - inset)),
+                (Point2(x: 0, y: inset), Point2(x: service, y: inset)), (Point2(x: 0, y: Court.width - inset), Point2(x: service, y: Court.width - inset))]
+    }()
+
     /// Line ends in 0…1 image units. Only what a player lines up: beyond the net the lines lie too close together to tell apart.
-    static func lines(corner: Corner, lens: CameraLens) -> [(Point2, Point2)] {
-        let camera = camera(lens)
-        func place(_ point: Point2) -> Point2? {
+    static func lines(place: CameraPlace = .corner, corner: Corner, lens: CameraLens) -> [(Point2, Point2)] {
+        let camera = camera(place, lens)
+        func spot(_ point: Point2) -> Point2? {
             guard corner == .right else { return camera.image(of: point) }
             return camera.image(of: Point2(x: point.x, y: Court.width - point.y)).map { Point2(x: 1 - $0.x, y: $0.y) }
         }
-        return outline.compactMap { line in
-            guard let from = place(line.0), let to = place(line.1) else { return nil }
+        return (place == .corner ? outline : half).compactMap { line in
+            guard let from = spot(line.0), let to = spot(line.1) else { return nil }
             return (from, to)
         }
     }

@@ -29,8 +29,8 @@ extension SessionRepository {
 
     /// Changes with every file that `webSession` reads, and with the app that reads them, without opening one.
     nonisolated func fingerprint(_ id: String) -> String {
-        // Films, frame times and the log change without changing a number on the web; the curves only repeat what is in the samples.
-        let left: Set<String> = ["mov", "aside", "tmp", "tfrm", "txt"]
+        // Films, frame times, the fast samples and the log change without changing a number on the web; the curves only repeat what is in the samples.
+        let left: Set<String> = ["mov", "aside", "tmp", "tfrm", "tjlt", "txt"]
         let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
         let folder = folder(id)
         var parts = ["\(TennisConfig.webSchema) \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "")"]

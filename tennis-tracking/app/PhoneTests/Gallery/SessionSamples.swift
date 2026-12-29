@@ -36,7 +36,7 @@ enum SessionSamples {
             CurvePoint(time: Double(index - 50) * 0.02, dps: Double(speed ?? 0))
         }
         return ClipCurve(span: -2...2, points: points, strokes: [.init(id: "own", time: 0, kind: .forehand)], subject: "own", peak: 1790, ceiling: 1800,
-                         company: SwingCompany(of: own, session: others, before: []))
+                         company: SwingCompany(.group(letter: "A", state: .split, count: count + 1, isOnly: false), of: own, snapS: 0, session: others, before: []))
     }
 
     /// Forty minutes with a break, where the Watch lost the skin for two of them.
@@ -53,8 +53,25 @@ enum SessionSamples {
         let earlier = (0..<count).map { index in
             SessionComparison.Entry(sessionID: "\(index)", date: day.addingTimeInterval(Double(index - count) * 172_800), value: 0.68 + 0.05 * sin(Double(index) * 2), count: 90)
         }
-        return SessionComparison(metric: .inRate, current: .init(sessionID: "now", date: day, value: 0.68, count: 118), earlier: earlier,
+        return SessionComparison(metric: .rate(.forehand), current: .init(sessionID: "now", date: day, value: 0.68, count: 118), earlier: earlier,
                                  verdict: count < TennisConfig.unusualMinHistory ? .notEnough : .usual, usual: count < TennisConfig.unusualMinHistory ? nil : 0.53...0.8)
+    }
+
+    /// Eight sessions of one drill. `isWeak`: backhands from one to two metres behind the baseline are missed more. `isOpen`: the last one has no results.
+    static func season(isWeak: Bool = true, isOpen: Bool = false) -> [SessionRows] {
+        (0..<8).map { day in
+            let rows = (0..<96).map { (index: Int) -> ShotRow in
+                let kind: StrokeKind = index % 8 == 7 ? .overhead : index % 2 == 0 ? .forehand : .backhand
+                let depth = [0.4, 1.5, 0.7, 1.3, 2.4][(index / 2 + day) % 5]
+                let odds = isWeak && kind == .backhand && (1..<2).contains(depth) ? 45 : 18 + day
+                let isMiss = (index * 37 + day * 53) % 100 < odds
+                let speed = (kind == .overhead ? 2100.0 : 1500) + 40 * sin(Double(day) * 2) + 120 * sin(Double(index) * 1.3)
+                return ShotRow(eventID: "\(index)", sessionID: "\(day)", kind: kind, swingDPS: speed, runMPS: index % 3 == 0 ? 2.6 : 0, depthM: depth, minute: Double(index) / 2,
+                               outcome: isOpen && day == 7 ? nil : isMiss ? .out : .in)
+            }
+            return SessionRows(info: SessionInfo(sessionID: "\(day)", playerID: "p", racketHand: .right, watchWrist: .right,
+                                                 startedAt: "2026-01-\(10 + day)T08:00:00Z", drill: "Đấu tập"), rows: rows)
+        }
     }
 
     /// The strokes of the sessions of each week, the last seven days first.

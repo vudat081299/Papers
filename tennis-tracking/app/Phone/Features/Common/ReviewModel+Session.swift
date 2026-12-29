@@ -18,8 +18,8 @@ extension ReviewModel {
         state.flatMap { AnalysisStory($0, session: AnalysisStory.Session(bundle, hasPartners: !partners.isEmpty), timeLeft: app.analysis.timeLeft(sessionID)) }
     }
 
-    /// Forehands whose clip can be watched and that have no result yet.
-    var forehandsToRecord: Int { items.filter { $0.kind == .forehand && $0.isToRecord }.count }
+    /// Strokes the advice counts, whose clip can be watched and that have no result yet.
+    var groundToRecord: Int { items.filter { $0.isGround && $0.isToRecord }.count }
 
     /// This session among the earlier ones of its drill; empty without a drill.
     func comparisons() async -> [SessionComparison] { SessionComparison.make(current: sessionID, sessions: await app.allRows()) }

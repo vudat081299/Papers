@@ -150,6 +150,10 @@ public actor TransferQueue {
                         sender.send(log, metadata: TransferMetadata(kind: .log, sessionID: id, index: 0, crc32: 0, count: 0,
                                                                     session: entry.session))
                     }
+                case .jolts:
+                    guard let jolts = entry.manifest?.jolts else { continue }
+                    sender.send(store.url(SessionStore.File.jolts, session: id), metadata: TransferMetadata(
+                        kind: .jolts, sessionID: id, index: 0, crc32: jolts.crc32, count: jolts.count, session: entry.session))
                 case .chunk(let index):
                     let file = store.url(SessionStore.File.chunk(index), session: id)
                     // Not the same file any more, or closed anew: `refresh` or the recording will say so.

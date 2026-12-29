@@ -14,7 +14,7 @@ enum SessionRoute: Hashable {
     static func strokes(of kind: StrokeKind) -> SessionRoute { .strokes(title: kind.title, StrokeFilter(kinds: [kind])) }
 }
 
-/// One session: every stroke on the court, the share of balls in, and below when, where and how fast.
+/// One session: every stroke on the court, the share of balls in, and below where they were missed and how fast.
 @MainActor
 struct SessionPage: View {
     let model: ReviewModel
@@ -104,12 +104,13 @@ struct SessionPage: View {
 
     @ViewBuilder private var details: some View {
         let shown = choice.ofKind(model.items)
-        if let columns = MinuteColumns(shown, minutes: bundle.playedSeconds / 60) {
-            MinutesPart(title: "\(choice.kind?.title ?? "Cú") theo phút", columns: columns)
-        }
         if let plays = model.plays { PlaysPart(model: model, timeline: plays, onOpen: onOpen) }
         if let line = heartLine(shown) { HeartPart(line: line, strokes: "cú" + (choice.kind.map { " " + $0.title.lowercased() } ?? "")) }
-        if model.items.contains(where: { $0.place != nil }) { StandingPart(squares: StandingSquares(shown)) }
+        // Never several kinds together: a session with more serves would look worse by that alone.
+        if model.items.contains(where: { $0.place != nil }), let kind = choice.kind ?? OutcomeQueue.ground.first(where: { kind in model.items.contains { $0.kind == kind } }) {
+            StandingPart(kind: kind, squares: StandingSquares(model.items.filter { $0.kind == kind }), misses: ZoneMisses(kind, of: model.items),
+                         doubt: bundle.standingDoubt)
+        }
         if bundle.swingPlace != nil, !model.items.isEmpty { SwingPart(speeds: SwingSpeeds(model.rows, chosen: choice.kind)) { onOpen(.strokes(of: $0)) } }
         if !model.items.isEmpty { ComparisonsSection(comparisons: comparisons, onNameDrill: onNameDrill) }
         PagePart {
@@ -130,7 +131,7 @@ struct SessionPage: View {
 
     private func run(_ action: SessionAction) {
         switch action {
-        case .recordForehands: onRecord(.forehands)
+        case .recordGround: onRecord(.ground)
         case .recordMarked: onRecord(.marked)
         case .watchMissedForehands(let ids), .watchMisses(let ids): onOpen(.reel(ids))
         }

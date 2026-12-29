@@ -31,6 +31,7 @@ final class SendingWhileRecordingTests: XCTestCase {
             let data = try Data(contentsOf: file)
             switch metadata.kind {
             case .log: return nil
+            case .jolts: _ = try ledger.receiveJolts(data)
             case .manifest:
                 XCTAssertEqual(CRC32.checksum(data), metadata.crc32)
                 ledger.receiveManifest(try TennisJSON.decode(MotionManifest.self, from: data))

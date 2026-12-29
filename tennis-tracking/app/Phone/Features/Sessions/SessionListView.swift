@@ -13,6 +13,13 @@ struct SessionListView: View {
     @State private var showsLive = false
     @State private var refreshes = 0
     @State private var request: AnalysisRequest?
+    @State private var watched: Watched?
+
+    /// A stroke opened from the home page.
+    private struct Watched: Hashable {
+        let stroke: String
+        let among: [String]
+    }
 
     private enum Sheet: Identifiable {
         case settings, export
@@ -44,6 +51,9 @@ struct SessionListView: View {
                         // A joined session has a new id and needs a fresh screen.
                         .id(id)
                 }
+                .navigationDestination(item: $watched) { watched in
+                    if let review = model.latest { StrokeDetailView(model: review, ids: watched.among, start: watched.stroke) }
+                }
         }
         .sheet(item: $sheet, onDismiss: { Task { await refresh() } }, content: content)
         .fullScreenCover(isPresented: $showsLive, onDismiss: { Task { await refresh() } }) { LiveView(app: app) { path = [$0] } }
@@ -51,6 +61,7 @@ struct SessionListView: View {
         .task(id: Basis(sessions: app.sessions, refreshes: refreshes)) { await model.load(app) }
         .onChange(of: app.analysis.revision) { Task { await refresh() } }
         // Kinds and results may have been changed inside the session.
+        .onChange(of: watched) { if watched == nil { Task { await refresh() } } }
         .onChange(of: path) { if path.isEmpty { Task { await refresh() } } }
     }
 
@@ -73,7 +84,7 @@ struct SessionListView: View {
 
     private func home(_ sessions: [SessionCard]) -> some View {
         HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, cloud: sessions.first.flatMap { app.cloud.mark($0.id) }, menu: menu, live: live, onOpen: { path.append($0.id) },
-                 onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record)
+                 onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record, onWatch: { watched = Watched(stroke: $0, among: $1) })
             .refreshable { await refresh() }
             .asksToDelete($deleting) { card in Task { await app.delete(card.id) } }
     }

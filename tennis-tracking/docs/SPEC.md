@@ -124,7 +124,7 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, swings?, swings_until?}`; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 12 giây trước `swings_until`, nên mất ba tin liền vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
 | Watch → iPhone | `sendMessageData`, 5 lần một giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
-| Watch → iPhone | `transferFile`, từng chunk, manifest sau cùng | metadata `{type: "chunk"/"jolts"/"manifest"/"log", session_id, index, crc32, count, session}` |
+| Watch → iPhone | `transferFile`, từng chunk, rồi manifest, rồi `jolts.tjlt` | metadata `{type: "chunk"/"jolts"/"manifest"/"log", session_id, index, crc32, count, session}` |
 
 Bắt đầu và dừng:
 
@@ -169,7 +169,7 @@ Xem trực tiếp:
 Gửi file:
 
 - iPhone đang mở màn xem trực tiếp của phiên đang ghi: Watch chưa giao thêm file nào cho hệ thống, để Bluetooth dành cho gói `TLIV`; file đang gửi dở thì để yên. Hết xem hoặc Stop thì gửi nốt ngay. Watch không ghi việc hoãn này xuống đĩa.
-- Chunk đã đóng thì gửi ngay trong lúc ghi; chunk cuối, `jolts.tjlt` rồi manifest gửi sau Stop. Chunk đã đóng không đổi nữa, trừ khi ghi tiếp phiên cũ.
+- Chunk đã đóng thì gửi ngay trong lúc ghi; chunk cuối, manifest rồi `jolts.tjlt` gửi sau Stop. iPhone phân tích ngay khi đủ chunk và manifest; `jolts.tjlt` chậm hay hỏng chỉ giữ lại ack, nên Watch chưa xoá phiên. Chunk đã đóng không đổi nữa, trừ khi ghi tiếp phiên cũ.
 - Ghi tiếp phiên đã gửi: chunk mới tới trước manifest mới. iPhone cất chunk mà manifest đang có không nhắc tới, và chưa ack; manifest mới tới mới xét đủ hay chưa.
 - iPhone nhận trùng thì bỏ qua theo `(session_id, index, crc32)`. Chỉ ack khi đủ mọi chunk, và `jolts.tjlt` nếu có, trong manifest và CRC đều đúng. Phiên ghi tiếp rồi dừng lại thì `jolts.tjlt` mới thay file cũ.
 - Phiên Watch đang ghi mà iPhone mới có vài chunk thì chưa vào danh sách buổi. Watch báo thôi ghi, hoặc im quá 10 giây, thì hiện là đang chờ Watch.
@@ -210,7 +210,7 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 | Nghe vỗ tay lúc đang vỗ (Watch) | cùng luật Tìm vỗ tay. Sai nhịp thì tính lại từ cái vỗ mới nhất; quá 0.75 s sau cái đầu hoặc 1.6 s sau cái thứ hai thì về không. Đủ ba khi đã qua 0.25 s sau cái thứ ba. Chỉ là Watch cảm thấy, không nói hai đồng hồ đã khớp | như Tìm vỗ tay |
 | Khớp giờ | `t_video = a·t_watch + b`. Vỗ tay phải hợp với chuỗi cú, xem “Chọn giờ” bên dưới. Từ các cụm vỗ tay: trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
 | Khớp bằng chuỗi cú | thử độ lệch mỗi 0.05 s, đếm cặp gần nhau < 0.15 s, lấy đỉnh cao nhất; rồi lấy trung vị độ lệch của các cặp. Mỗi bên cần ≥ 20 cú, và phải có ≥ 20 cặp trùng. **Rõ** khi `nhất − nhì ≥ 1.5·√nhì`; `nhì` là số cặp nhiều nhất ở độ lệch cách chỗ nhất trên 0.5 s | mô phỏng 150 buổi toàn nhiễu: `(nhất − nhì)/√nhì` cao nhất 1.03 |
-| Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện sau góc sân đòi ≥ 8 điểm, ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét), và `rms_m` ≤ 0.7; ở lưới xem “Chỗ đặt máy” bên dưới |
+| Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện sau góc sân đòi ≥ 8 điểm, ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét), ≥ 4 điểm ở nửa sân gần, và rms của riêng các điểm `near_…` ≤ 0.35 m; ở lưới xem “Chỗ đặt máy” bên dưới |
 | Bám người (chỉ app làm) | Kalman vận tốc không đổi (4 trạng thái) cho người chơi và cho từng người khác; ghép mỗi người với khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m (`Δt` tối đa 1 s); quá 1 s không thấy thì mất dấu; người khác được nhớ thêm 3 s | nhiễu đo 0.15 m, gia tốc 3 m/s²; phân vân 0.3, sau khi đứt quãng 0.7 |
 | Làm mượt | cùng Kalman ấy, chạy xuôi rồi ngược (Rauch–Tung–Striebel) | như trên |
 | Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between`; ở nửa sân xa (`x > 11.885`): trống |
@@ -235,12 +235,14 @@ Chi tiết để hai bên ra cùng số:
   - Chuỗi cú không rõ (máy bắn bóng, sân bên ồn): nhận vỗ tay khi biết giờ Unix hoặc có ≥ 2 cặp, và số cú trùng ở độ lệch ấy không thua rõ chỗ nhiều nhất (cùng công thức 1.5·√).
   - Còn lại: ba cặp vỗ tay `ok` ở đúng giờ Unix thì nhận, vì micro có thể không nghe được cú nào; không thì `failed`, người chơi khớp bằng tay.
 - Kalman: tốc độ đầu là 0, độ lệch chuẩn 3 m/s; nhiễu là gia tốc không đổi trong mỗi bước. Đứt quãng trên 1 s thì bắt đầu đường mới, và không có tốc độ ở trong quãng đứt.
+- Khung người chạm mép dưới của cả hình (cách ≤ 1% bề cao) thì không thấy chân: không dùng để đo chỗ đứng.
 - Khung người chạm mép vùng tìm mà mép ấy nằm trong hình (cách ≤ 2% bề rộng, bề cao của vùng) là khung bị cắt: không dùng để đo chỗ đứng. Người ấy được tìm lại một lần trong vùng quanh họ.
 - Mất dấu người:
   - Bộ bám đứng yên ở trạng thái mất dấu tới khi được gọi `reset`.
   - Trong 20 s, app bám lại khi mọi người từng thấy ở nửa sân ấy đều có trong hình và chỉ một người lạ đủ gần. Hai người lạ đủ gần thì hỏi. Thiếu người thì chờ: người duy nhất trong hình có thể là người kia.
   - Quá 20 s mà có người cùng nửa sân, hoặc quá 60 s mà có người trên sân: hỏi.
   - Có người khác cách người được đoán dưới 1.5 m thì chưa hỏi: một câu trả lời sẽ hợp với cả hai.
+  - Máy ở lưới: thấy lần cuối ở phía trước vạch giao bóng (`x > 5.485`) rồi vắng quá 3 s thì không tự bám lại mà hỏi: có thể đã đổi sân, và người mới vào hình là đối thủ.
   - “Từng thấy” là số người nhiều nhất thấy cùng lúc ở nửa sân ấy trong 300 s. Đang bám thì 10 s một lần app tìm trên cả khung hình để biết còn ai.
   - Người mới chỉ được đếm khi thấy lại sau ≥ 0.2 s và cách mọi người khác ≥ 1.5 m: một khung hình có thể ra hai khung cho một người. Trong lúc chờ thấy lại, app coi như có người ấy; quá 1 s không thấy lại mà người đeo vẫn trong hình thì thôi, trừ khi người ấy đã thấy ≥ 0.2 s và đã lẫn (mục dưới).
   - Mới chắc có một người thì hai khung cùng đủ gần chưa phải lý do để hỏi: chờ.
@@ -275,10 +277,24 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 |---|---|---|
 | Chỗ đặt | sau góc sân 6 m (0.5×), 7 m (1×), cao 2 m | cạnh cột lưới, cao từ 2 m trên chân máy hay gậy nối (cột chỉ cao 1.07 m), nhìn về giữa vạch cuối; chỉ 1× |
 | Giao điểm thấy được | gần hết 21 điểm | 8: năm trên vạch cuối, ba trên vạch giao bóng |
-| Tối thiểu | 8 điểm, 2 trên vạch cuối | 6 điểm, 3 trên vạch cuối, 2 trên vạch giao bóng |
-| `rms_m` tối đa | 0.7 | 0.35 |
+| Tối thiểu | 8 điểm, 4 ở nửa sân gần, 2 trên vạch cuối gần | 6 điểm, 3 trên vạch cuối, 2 trên vạch giao bóng |
+| rms tối đa của các điểm `near_…` | 0.35 m | 0.25 m |
 
-Sai chỗ đứng, **mô phỏng**. Nhiễu chân người chỉnh cho khớp số đo thật sau góc sân (giữa 0.15 m, p95 0.40 m), bằng hai cách: 8 điểm ảnh ở mọi khoảng cách, hoặc 2.5% chiều cao người trong hình. Số thật ở lưới chưa đo; nó có thể nằm giữa hai cách. Sai chạm vạch 2–3 điểm ảnh, hình 1920 × 1080. “Sai vùng” là phần cú bị xếp sang vùng đứng khác.
+`rms_m` trong file vẫn tính trên mọi điểm. Điểm nửa sân xa không dùng để chặn: ở 0.5× lệch một điểm ảnh ở đó đã hơn nửa mét mà không đổi chỗ đứng của người chơi.
+
+Mô phỏng hai ngưỡng ấy, sai chạm vạch 2 / 3 điểm ảnh mỗi trục. “Lọt” là phần bị chạm lệch làm chỗ đứng sai trên 1 m mà app vẫn nhận, ở 30 / 60 điểm ảnh.
+
+| | Từ chối nhầm | Lọt |
+|---|---|---|
+| Sau góc, 0.5×, 21 điểm | 0.1% / 6.5% (trước: 26.9% / 83.7%) | 11% / 1% |
+| Sau góc, 0.5×, 8 điểm | 0.3% / 7.1% (trước: 3.9% / 20.7%) | 20% / 9% |
+| Sau góc, 1×, 8 điểm | 0% / 0.1% (trước: 0.1% / 1.1%) | 49% / 15% |
+| Ở lưới 2 m, 1×, 8 điểm | 0% / 1.9% | 1% / 0% |
+| Ở lưới 2 m, 1×, 6 điểm | 0.1% / 1.7% | 33% / 13% |
+
+Điểm app bảo chạm lại là điểm mà bỏ nó đi thì các điểm còn lại khớp nhau nhất, tính bằng điểm ảnh. Mô phỏng 8 điểm sau góc, 0.5×: đúng điểm chạm sai 97%; chọn điểm lệch nhiều mét nhất đúng 51%, chọn điểm kéo chỗ đứng đi xa nhất đúng 27%.
+
+Sai chỗ đứng, **mô phỏng**. Nhiễu chân người chỉnh cho khớp số đo thật sau góc sân (giữa 0.15 m, p95 0.40 m), bằng hai cách: 8 điểm ảnh ở mọi khoảng cách, hoặc 2.5% chiều cao người trong hình. Số thật ở lưới chưa đo; nó có thể nằm giữa hai cách. Sai chạm vạch 2–3 điểm ảnh, hình 1920 × 1080. Số mô phỏng chỉ tính chiều dọc sân (độ sâu); số đo thật 0.15 / 0.40 m tính cả hai chiều, nên hai bên không so thẳng với nhau được. “Sai vùng” là phần cú bị xếp sang vùng đứng khác.
 
 | Chỗ đặt | Độ sâu: giữa (m) | Độ sâu: p95 (m) | Sai vùng |
 |---|---|---|---|

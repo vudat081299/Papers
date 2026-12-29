@@ -256,7 +256,7 @@ final class AlgorithmTests: XCTestCase {
     }
 
     func testCourt() {
-        XCTAssertEqual(Court.points.count, 19)
+        XCTAssertEqual(Court.points.count, 21)
         XCTAssertEqual(Court.lines.count, 10)
         XCTAssertEqual(Court.depth(x: -1.5), 1.5)
         XCTAssertEqual(Court.depth(x: 24.77), 1, accuracy: 1e-9)
@@ -458,9 +458,21 @@ final class AlgorithmTests: XCTestCase {
 
     func testStudentQuantiles() {
         // Printed tables, two-sided.
-        for (alpha, freedom, expected) in [(0.05, 1, 12.706), (0.05, 2, 4.303), (0.05, 3, 3.182), (0.01, 4, 4.604), (0.05, 30, 2.042)] {
+        for (alpha, freedom, expected) in [(0.05, 1.0, 12.706), (0.05, 2, 4.303), (0.05, 3, 3.182), (0.01, 4, 4.604), (0.05, 30, 2.042)] {
             XCTAssertEqual(StudentT.quantile(twoSided: alpha, freedom: freedom), expected, accuracy: 6e-4)
         }
+    }
+
+    func testStudentTails() {
+        // One and two degrees of freedom have a closed form; a freedom in between lies between them.
+        for t in [0.01, 0.7, 3, 40, 5000] {
+            let (one, two) = (1 - 2 / Double.pi * atan(t), 1 - t / (2 + t * t).squareRoot())
+            XCTAssertEqual(StudentT.tail(t, freedom: 1), one, accuracy: 1e-12)
+            XCTAssertEqual(StudentT.tail(t, freedom: 2), two, accuracy: 1e-12)
+            XCTAssertTrue((two...one).contains(StudentT.tail(t, freedom: 1.5)))
+        }
+        XCTAssertEqual(StudentT.tail(0, freedom: 3), 1)
+        XCTAssertEqual(StudentT.tail(.infinity, freedom: 3), 0)
     }
 
     /// With only the intercept and one 0/1 column the likelihood is a product of two binomials, so the interval can be

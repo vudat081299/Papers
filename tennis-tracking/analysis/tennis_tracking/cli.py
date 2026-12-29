@@ -258,7 +258,7 @@ def parser() -> argparse.ArgumentParser:
     p = add("web-samples", cmd_web_samples, "write the two sample files of pages/tennis-dashboard.html")
     p.add_argument("--silent-impact", required=True, metavar="SESSIONS", help="the sessions of the racket arm, .pkl or .npy")
     p.add_argument("--out", required=True, help="the folder for both files")
-    p.add_argument("--seed", type=int, default=1, help="of the made-up season")
+    p.add_argument("--seed", type=int, default=4, help="of the made-up season")
     p = add("eda", cmd_eda, "answer the eight EDA questions with figures")
     p.add_argument("sessions", nargs="*")
     p.add_argument("--windows")

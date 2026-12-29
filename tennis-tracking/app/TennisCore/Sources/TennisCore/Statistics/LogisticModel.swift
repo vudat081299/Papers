@@ -47,7 +47,7 @@ struct LogisticModel {
         let known = information.indices.filter { information[$0] > 0 }
         guard known.count > 1 else { return .infinity }
         let excess = known.reduce(0) { $0 + pull[$1] * pull[$1] / information[$1] } / Double(known.count - 1)
-        let t = StudentT.quantile(twoSided: TennisConfig.missLookAlpha, freedom: known.count - 1)
+        let t = StudentT.quantile(twoSided: TennisConfig.missLookAlpha, freedom: Double(known.count - 1))
         return max(1, excess) * t * t
     }
 

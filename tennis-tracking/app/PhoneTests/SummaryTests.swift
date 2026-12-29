@@ -93,32 +93,29 @@ final class SummaryTests: XCTestCase {
         XCTAssertNil(StandingSquares(Array(items.dropLast()) + [item(99, nil)]))
         let squares = StandingSquares(items)
         XCTAssertEqual(squares?.counts, [CourtCell(x: 2, y: 5): count / 3, CourtCell(x: -1, y: 5): count - count / 3])
-        XCTAssertEqual(squares?.zones, "\(count - count / 3) cú sau vạch cuối")
     }
 
-    func testColumnsOfFiveMinutes() {
-        func hit(_ minute: Double, _ outcome: ShotOutcome?) -> StrokeItem {
-            var stroke = item(0, nil, outcome: outcome)
-            stroke.minute = minute
-            return stroke
-        }
-        let columns = MinuteColumns([hit(0, .in), hit(4.9, .net), hit(5, .unsure), hit(12, nil), hit(30, .out)], minutes: 12)!
-        XCTAssertEqual(columns.minutesPerColumn, 5)
-        XCTAssertEqual(columns.columns.count, 6, "up to the last stroke, also when the length is wrong")
-        XCTAssertEqual(columns.columns[0], .init(made: 1, missed: 1))
-        XCTAssertEqual(columns.columns[1], .init(unclear: 1))
-        XCTAssertEqual(columns.columns[5].missed, 1)
-        XCTAssertEqual(columns.tallest.above, 1)
-        XCTAssertNil(MinuteColumns([hit(1, .in)], minutes: 4), "one column compares nothing")
-        XCTAssertNil(MinuteColumns([], minutes: 40))
-        XCTAssertEqual(MinuteColumns([hit(1, .in)], minutes: 150)?.minutesPerColumn, 10)
+    func testMissesByPlaceNeedNearlyAllResults() throws {
+        let places = (0..<40).map { item($0, Point2(x: $0 < 32 ? -1.5 : 1, y: 5), outcome: $0 % 4 == 0 ? .net : .in) }
+        let misses = try XCTUnwrap(ZoneMisses(.forehand, of: places))
+        XCTAssertEqual(misses.places.map(\.title), ["Trong sân", "Sau vạch 1–2 m"])
+        XCTAssertEqual(misses.places.map(\.text), ["2 trên 8 cú", "25% của 32 cú"], "a share of eight strokes says nothing")
+        let open = (40..<51).map { item($0, Point2(x: -1.5, y: 5)) }
+        XCTAssertNil(ZoneMisses(.forehand, of: places + open), "whoever scores only a few picks the misses")
+        XCTAssertNil(ZoneMisses(.backhand, of: places))
+    }
+
+    func testKindsAreNeverCountedTogether() {
+        let few = OutcomeTally((0..<40).map { item($0, nil, outcome: $0 < 31 ? .in : nil) })
+        XCTAssertNil(few.rate.share, "31 of 40 is not yet 80 percent")
+        XCTAssertEqual(OutcomeTally((0..<40).map { item($0, nil, outcome: $0 < 32 ? .in : nil) }).rate.share, 1)
     }
 
     func testWhatASessionOffers() {
         var marked = item(0, nil, kind: .backhand)
         marked.isMarked = true
         let items = [marked, item(1, nil), item(2, nil, outcome: .net), item(3, nil, kind: .backhand, outcome: .out)]
-        XCTAssertEqual(SessionAction.all(items), [.recordForehands(1), .recordMarked(1), .watchMissedForehands(["2"]), .watchMisses(["2", "3"])])
+        XCTAssertEqual(SessionAction.all(items), [.recordGround(2), .recordMarked(1), .watchMissedForehands(["2"]), .watchMisses(["2", "3"])])
         XCTAssertEqual(SessionAction.all([items[2]]), [.watchMissedForehands(["2"])])
         let unseen = items.map { item in
             var item = item

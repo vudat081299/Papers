@@ -1,7 +1,7 @@
 import Foundation
 import TennisCore
 
-/// When the player misses forehands, in words. A rate exists only where the statistics allow a conclusion.
+/// Whether the player misses more forehands on the run, in words. A rate exists only where the statistics allow a conclusion.
 struct MissAnswer: Equatable, Sendable {
     struct Rate: Equatable, Sendable {
         let strokes: Int
@@ -22,7 +22,7 @@ struct MissAnswer: Equatable, Sendable {
         case tooManyUnsure(unsure: Int, recorded: Int)
     }
 
-    static let question = "Tôi hỏng cú thuận tay khi nào?"
+    static let question = "Chạy thì tôi có hỏng thuận tay nhiều hơn không?"
 
     let state: State
     let headline: String

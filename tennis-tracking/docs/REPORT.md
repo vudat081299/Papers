@@ -83,7 +83,7 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 | 25 trạng thái của app Watch trên chiếc nhỏ nhất và lớn nhất, 14 trạng thái với chữ rất to | workflow | hiện đủ, không văng |
 | App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | đạt: 7016 mẫu trong 70 giây, không mất mẫu nào |
 | File xuất cho Tennis Dashboard: Swift và Python cùng ra đáp án trong `fixtures/web-export.json`; trang so với số tính lại riêng từ file mẫu | workflow, `check.sh`, `pages/tools/verify-tennis-dashboard.py` | đạt với dữ liệu dựng sẵn; chưa thử file từ iPhone thật, chưa thử Safari |
-| Hướng cẳng tay quanh mỗi cú, trên 21 buổi thật của Silent Impact, 10 người, 2,257 cú | chạy tay | tính được ở 98.5% số cú; hai cú cùng loại của một người lệch nhau 33°, khác loại 82°; lệch do cách tính khoảng 5° theo chiều dọc, 7° theo chiều ngang. Swift và Python cùng đáp án trong `fixtures/arm.json`. Chưa thử với Apple Watch |
+| Đường cổ tay và lúc giật quanh mỗi cú, trên 21 buổi thật của Silent Impact, 10 người, 2,257 cú, hạ xuống 100 Hz | chạy tay | có đường ở 99.7% số cú, thấy cú giật ở 98.4%; 92% số cú nằm trong nhóm có đa số cùng nhãn (`docs/SPEC.md`, mục 4 và 7). Swift, Python và JS cùng đáp án trong `fixtures/wrist.json`, `fixtures/groups.json`. Chưa thử với Apple Watch: ngưỡng cú giật phải xem lại đầu tiên |
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
@@ -149,7 +149,7 @@ Vị trí và tốc độ:
 - Nửa sân xa không đo được tốc độ chạy: khung người rung 3 điểm ảnh đã làm người đứng yên bị xếp là đang chạy ở khoảng một phần ba số cú. Cú ở đó không vào câu “hỏng khi đang chạy”.
 - Nới nhiễu đo theo khoảng cách sửa được chuyện ấy trên cảnh dựng, nhưng phải biết khung người thật rung bao nhiêu điểm ảnh rồi mới dùng.
 - Máy bị xê dịch sau khi chạm vạch sân: app không tự biết. Cúi thêm 1 độ thì chỗ đứng gần máy lệch 0.5–0.9 m, vạch cuối phía xa lệch hơn 10 m; phải chạm lại vạch.
-- Chạm vạch: app chặn 9 trên 10 lần chạm nhầm làm chỗ đứng gần máy lệch trên 1 m; phần còn lại phải nhìn vạch vàng có trùng vạch thật không.
+- Chạm vạch, mô phỏng: chạm lệch 60 điểm ảnh làm chỗ đứng sai trên 1 m thì app còn để lọt tới 15%, lệch 30 điểm ảnh để lọt tới một nửa (`docs/SPEC.md`, mục Chỗ đặt máy); phần ấy phải nhìn vạch vàng có trùng vạch thật không.
 
 Thống kê:
 

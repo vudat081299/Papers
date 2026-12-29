@@ -123,3 +123,39 @@ final class TransferTests: XCTestCase {
         XCTAssertEqual(fixture.events.all.count, events)
     }
 }
+
+/// The fast samples of the Watch come as one more file.
+final class JoltTransferTests: XCTestCase {
+    func testTheAckWaitsForTheFastSamplesOnlyWhenTheManifestHasThem() async throws {
+        let fixture = try SessionFixture()
+        try await fixture.send(manifest: false)
+        // What `JoltTests` writes.
+        let data = Data([0x54, 0x4a, 0x4c, 0x54, 1, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0x29, 0x40, 0, 0, 0, 0, 0, 0x80, 0x28, 0x40, 1, 0, 0, 0]) + Self.checked([0, 0, 0, 2, 0, 0xfc, 0, 1])
+        let info = try XCTUnwrap(JoltFile.info(data))
+        var manifest = fixture.manifest
+        manifest.jolts = info
+        let raw = try TennisJSON.encode(manifest)
+        try await give(raw, .manifest, CRC32.checksum(raw), to: fixture)
+        XCTAssertTrue(fixture.events.acks.isEmpty)
+        XCTAssertEqual(fixture.events.all.last, .readable(sessionID: fixture.id), "the analysis does not wait")
+        try await give(Data(data.dropLast()), .jolts, info.crc32, to: fixture)
+        XCTAssertEqual(fixture.events.all.last, .damaged(sessionID: fixture.id, index: 0))
+        XCTAssertTrue(fixture.events.acks.isEmpty)
+        let state = try await AnalysisPipeline(repository: fixture.repository).state(fixture.id)
+        if case .waitingForWatch = state { XCTFail("the session can be used with a damaged file") }
+        try await give(data, .jolts, info.crc32, to: fixture)
+        XCTAssertEqual(fixture.events.acks.map(\.manifestCRC32), [CRC32.checksum(raw)])
+        XCTAssertEqual(try Data(contentsOf: fixture.repository.folder(fixture.id).appendingPathComponent(SessionStore.File.jolts)), data)
+    }
+
+    private static func checked(_ body: [UInt8]) -> Data {
+        withUnsafeBytes(of: CRC32.checksum(Data(body)).littleEndian) { Data($0) } + Data(body)
+    }
+
+    private func give(_ data: Data, _ kind: TransferMetadata.Kind, _ crc32: UInt32, to fixture: SessionFixture) async throws {
+        let file = SessionFixture.temporary()
+        try data.write(to: file)
+        try fixture.inbox.accept(file: file, metadata: TransferMetadata(kind: kind, sessionID: fixture.id, index: 0, crc32: crc32, count: 1))
+        await fixture.inbox.drain()
+    }
+}

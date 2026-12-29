@@ -8,11 +8,9 @@ extension Gallery {
     private static let answerPages: [GalleryPage] = [
         GalleryPage("answers-waiting") { _ in answers(.waiting) },
         GalleryPage("answers-first-day") { _ in answers(.nothing) },
-        GalleryPage("answers-found") { _ in answers(.moreMisses) },
-        GalleryPage("answers-found-less") { _ in answers(.fewerMisses) },
+        GalleryPage("answers-found") { _ in answers(.found) },
         GalleryPage("answers-same") { _ in answers(.same) },
-        GalleryPage("answers-unsure") { _ in answers(.unsure) },
-        GalleryPage("answers-scrolled") { _ in answers(.moreMisses, isScrolled: true) },
+        GalleryPage("answers-scrolled") { _ in answers(.found, isScrolled: true) },
         GalleryPage("answers-questions") { _ in questions(Samples.known) },
         GalleryPage("answers-questions-waiting") { _ in questions(Samples.waiting) },
         GalleryPage("answers-real", seconds: 6) { data in AnswersView(app: data.app) },
@@ -47,10 +45,10 @@ extension Gallery {
             }
         },
         GalleryPage("trial-new") { _ in NavigationStack { TrialEditor() } },
-        GalleryPage("trial-new-filled") { _ in NavigationStack { TrialEditor(PracticeSuggestion(Samples.miss(.moreMisses))!.trial) } },
+        GalleryPage("trial-new-filled") { _ in NavigationStack { TrialEditor(PracticeSuggestion(Samples.advice(.found).practice)!.trial) } },
     ]
 
-    private static func answers(_ state: Samples.State, isScrolled: Bool = false) -> some View {
+    private static func answers(_ state: Samples.Season, isScrolled: Bool = false) -> some View {
         NavigationStack {
             ScrolledPage(isScrolled: isScrolled) { AnswersPage(results: Samples.results(state)) { _ in } }
                 .mainBar()
@@ -92,7 +90,7 @@ private struct ScrolledPage<Content: View>: View {
 
 /// Made-up numbers, only to see the screens.
 private enum Samples {
-    enum State { case waiting, nothing, moreMisses, fewerMisses, same, unsure }
+    enum State { case waiting, moreMisses, same, unsure }
 
     static let day = Date(timeIntervalSince1970: 1_768_200_000)
 
@@ -108,22 +106,28 @@ private enum Samples {
         }
         switch state {
         case .waiting: return few(22, 49, sessions: 3, withoutPosition: 90)
-        case .nothing: return few(0, 0, sessions: 0)
         case .moreMisses: return report(.moreMisses, running: 0.37, standing: 0.2)
-        case .fewerMisses: return report(.fewerMisses, running: 0.09, standing: 0.31)
         case .same: return report(.noDifferenceSeen)
         case .unsure: return report(.tooManyUnsure, unsure: 104)
         }
     }
 
-    static func results(_ state: State) -> AnswersModel.Results {
-        let report = miss(state)
-        let answer = MissAnswer(report, time: state == .waiting ? .sessions(7) : nil)
-        let suggestion = PracticeSuggestion(report)
-        let isEarly = state == .waiting || state == .nothing
-        return AnswersModel.Results(miss: answer, missed: missed(isEarly ? (state == .nothing ? 0 : 17) : 381), suggestion: suggestion,
-                                    toRecord: state == .nothing ? nil : SessionStrokes(id: "s", date: day, count: 21, total: 117),
-                                    questions: (isEarly ? waiting : known) + (suggestion == nil ? [.noSuggestion(answer.state)] : []))
+    enum Season { case nothing, waiting, found, same }
+
+    static func advice(_ season: Season) -> SeasonAdvice {
+        switch season {
+        case .nothing: return SeasonAdvice([], ways: [:])
+        case .waiting: return SeasonAdvice(Array(SessionSamples.season().prefix(2)), ways: [:])
+        case .found: return SeasonAdvice(SessionSamples.season(), ways: [:])
+        case .same: return SeasonAdvice(SessionSamples.season(isWeak: false), ways: [:])
+        }
+    }
+
+    static func results(_ season: Season) -> AnswersModel.Results {
+        let advice = advice(season)
+        let isEarly = season == .waiting || season == .nothing
+        return AnswersModel.Results(lost: LostAnswer(advice.lost), practice: advice.practice, missed: missed(isEarly ? (season == .nothing ? 0 : 17) : 381),
+                                    toRecord: season == .nothing ? nil : SessionStrokes(id: "s", date: day, count: 21, total: 117), questions: isEarly ? waiting : known)
     }
 
     private static func missed(_ count: Int) -> MissedForehands {
@@ -141,9 +145,6 @@ private enum Samples {
                     rows: rows, places: places)
     }
 
-    private static let look = EarlyLook(tally: [.in: 681, .net: 145, .out: 236, .unsure: 21],
-                                        places: .init(landed: .init(strokes: 681, depth: 0.8, half: 0.3...1.4), missed: .init(strokes: 381, depth: 1.4, half: 0.7...2.1)))
-
     private static let session = sample(2, rows: (0..<118).map { index in
         let wave = sin(Double(index) * 1.7) * cos(Double(index) * 0.31)
         return ShotRow(eventID: "\(index)", sessionID: "2", kind: .forehand, swingDPS: 1540 + 260 * wave, runMPS: nil, depthM: nil, minute: 0, outcome: nil)
@@ -152,28 +153,30 @@ private enum Samples {
         return Point2(x: -0.6 + back * 1.3, y: 5.5 + across * 2.2)
     })
 
-    private static let usual = SessionComparison(metric: .inRate, current: .init(sessionID: "s", date: day, value: 0.68, count: 118),
+    private static let usual = SessionComparison(metric: .rate(.forehand), current: .init(sessionID: "s", date: day, value: 0.68, count: 118),
                                                  earlier: [0.66, 0.71, 0.64, 0.7, 0.68, 0.62, 0.72, 0.67, 0.74, 0.69].map { .init(sessionID: "\($0)", date: day, value: $0, count: 90) },
                                                  verdict: .usual, usual: 0.53...0.8)
 
     /// Every question with an answer.
     static let known: [PlayerQuestion] = [
-        .placesOfMisses(look),
+        .placesOfMisses(SessionSamples.season()),
+        .running(MissAnswer(miss(.moreMisses)), missed(381)),
+        .running(MissAnswer(miss(.same)), missed(381)),
+        .running(MissAnswer(miss(.unsure)), missed(381)),
         .usualPlace([session]),
         .tiredness(FatigueReport(verdict: .noDifferenceSeen, drill: "Thuận tay chéo sân", n: 486, sessions: 8, available: 690, nextLook: 960)),
         .lastSession(day: "12/1", [usual]),
         .swingSpeed([session]),
-        .method(MissAnswer(miss(.moreMisses))),
     ]
 
     /// The same questions while they wait.
     static let waiting: [PlayerQuestion] = [
-        .placesOfMisses(EarlyLook(tally: [.in: 8, .net: 4, .out: 2, .unsure: 1])),
+        .placesOfMisses([]),
+        .running(MissAnswer(miss(.waiting), time: .sessions(7)), missed(17)),
         .usualPlace([]),
         .tiredness(FatigueReport(verdict: .notEnough, drill: "Thuận tay chéo sân", n: 71, sessions: 1, available: 71, nextLook: 240)),
         .lastSession([]),
         .swingSpeed([]),
-        .method(MissAnswer(miss(.waiting))),
     ]
 
     static func trial(played: Int, name: String = "Đến sớm, bước nhỏ") -> Trial {

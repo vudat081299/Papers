@@ -26,7 +26,7 @@ struct CaptureView: View {
                 if snapshot == nil { model.close() }
             }
             .fullScreenCover(item: $snapshot) { snapshot in
-                CalibrationView(image: snapshot.image, validFrom: snapshot.time) { record in
+                CalibrationView(image: snapshot.image, validFrom: snapshot.time, place: model.app.settings.cameraPlace) { record in
                     Task { await model.useCalibration(record) }
                 }
             }

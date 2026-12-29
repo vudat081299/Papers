@@ -46,10 +46,7 @@ private extension SessionComparison {
 
     var surprise: String {
         let isHigh = verdict == .high
-        switch metric {
-        case .inRate: return isHigh ? "Vào sân nhiều hơn hay gặp" : "Vào sân ít hơn hay gặp"
-        case .forehandSwing: return isHigh ? "Vung thuận tay nhanh hơn hay gặp" : "Vung thuận tay chậm hơn hay gặp"
-        case .backhandSwing: return isHigh ? "Vung trái tay nhanh hơn hay gặp" : "Vung trái tay chậm hơn hay gặp"
-        }
+        let kind = metric.kind.title.lowercased()
+        return metric.isRate ? "\(metric.kind.title) vào sân \(isHigh ? "nhiều" : "ít") hơn hay gặp" : "Vung \(kind) \(isHigh ? "nhanh" : "chậm") hơn hay gặp"
     }
 }

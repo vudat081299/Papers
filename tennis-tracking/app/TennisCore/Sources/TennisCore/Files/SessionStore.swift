@@ -6,6 +6,7 @@ public struct SessionStore: Sendable {
     public enum File {
         public static let session = "session.json"
         public static let manifest = "motion/manifest.json"
+        public static let jolts = "motion/" + JoltFile.name
         public static let video = "video.mov"
         public static let frames = "frames.tfrm"
         public static let film = "film.json"

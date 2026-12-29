@@ -132,29 +132,64 @@ final class AnswersTests: XCTestCase {
         XCTAssertTrue(question(.notEnough, nextLook: 240).scope.contains("đang có 120"))
     }
 
-    func testTheFirstSessionIsAlreadyDescribed() {
-        XCTAssertTrue(EarlyLook([session(1, [row(0, nil), row(1, .net, kind: .backhand)])]).tally.isEmpty)
-        let look = EarlyLook([session(1, [row(0, .in), row(1, .net), row(2, .unsure), row(3, nil), row(4, .out, kind: .overhead)])])
-        XCTAssertEqual(look.tally, [.in: 1, .net: 1, .unsure: 1])
-        XCTAssertEqual(look.rate.known, 2)
-        XCTAssertNil(look.rate.share, "a share of two strokes says nothing")
-        XCTAssertNil(look.places)
-        XCTAssertTrue(PlayerQuestion.placesOfMisses(look).isWaiting)
+    func testPlacesOfMissesCountEachKindAlone() {
+        XCTAssertTrue(PlayerQuestion.placesOfMisses([]).isWaiting)
+        XCTAssertEqual(PlayerQuestion.placesOfMisses([session(1, [row(0, .in), row(1, .net)])]).answer, "Chưa đủ cú")
+        let near = (0..<40).map { row($0, $0 % 5 == 0 ? .out : .in, depth: 0.5) }
+        let deep = (40..<80).map { row($0, $0 % 2 == 0 ? .out : .in, depth: 2.5) }
+        let halfDone = session(2, (0..<30).map { row($0, $0 < 10 ? .net : nil, depth: 0.5) })
+        let question = PlayerQuestion.placesOfMisses([session(1, near + deep), halfDone])
+        XCTAssertEqual(question.answer, "Hỏng 20% tới 50%, tuỳ chỗ")
+        XCTAssertEqual(question.scope, "80 cú, chỉ đếm, chưa so", "a session with only its misses scored is left out")
     }
 
-    func testStandingPlacesNeedEnoughStrokes() throws {
-        let landed = (0..<EarlyLook.minForPlace * 2).map { row($0, .in, depth: Double($0 % 3)) }
-        func missed(_ count: Int) -> [ShotRow] { (0..<count).map { row(100 + $0, .out, depth: Double($0)) } + [row(999, .net, depth: nil)] }
-        XCTAssertNil(EarlyLook([session(1, landed + missed(EarlyLook.minForPlace - 1))]).places)
-        let look = EarlyLook([session(1, landed + missed(EarlyLook.minForPlace))])
-        XCTAssertEqual(look.places, EarlyLook.Places(landed: .init(strokes: 20, depth: 1, half: 0...2), missed: .init(strokes: 10, depth: 4.5, half: 2.25...6.75)))
-        XCTAssertEqual(try XCTUnwrap(look.rate.share), 20.0 / 31, accuracy: 1e-9)
-        let question = PlayerQuestion.placesOfMisses(look)
-        XCTAssertEqual(question.answer, "Hỏng ở 4,5 m, vào ở 1,0 m")
-        XCTAssertEqual(question.scope, "sau vạch cuối. 30 cú, chỉ đếm, chưa so")
-        // On both sides of the baseline the words must say which is which.
-        let inside = EarlyLook(tally: [:], places: .init(landed: .init(strokes: 20, depth: -1, half: -2...0), missed: .init(strokes: 10, depth: 2, half: 1...3)))
-        XCTAssertEqual(PlayerQuestion.placesOfMisses(inside).answer, "Hỏng: sau vạch cuối 2,0 m, vào: trong sân 1,0 m")
+    func testARunningAnswerKeepsItsWarningInSight() {
+        let missed = MissedForehands([])
+        XCTAssertTrue(PlayerQuestion.running(MissAnswer(report(.notEnough)), missed).isWaiting)
+        let found = PlayerQuestion.running(MissAnswer(report(.moreMisses, rates: (0.37, 0.2))), missed)
+        XCTAssertTrue(found.scope.contains("chưa chắc cái nào gây ra"))
+        XCTAssertEqual(found.picture, .misses([MissRate("Đang chạy", strokes: 91, share: 0.37), MissRate("Đã đứng lại", strokes: 152, share: 0.2)]))
+        XCTAssertTrue(PlayerQuestion.running(MissAnswer(report(.moreMisses, withoutPosition: 201, rates: (0.37, 0.2))), missed).scope.contains("201 trên"))
+    }
+
+    // MARK: Where the balls are lost
+
+    /// Backhands from one to two metres behind the baseline are missed more often than all others.
+    private func season(_ days: Int, weak: Bool = true) -> [SessionRows] {
+        (1...days).map { day in
+            session(day, (0..<60).map { index in
+                let isBackhand = index % 2 == 1, isDeep = index % 4 > 1
+                let misses = weak && isBackhand && isDeep ? index % 8 != 3 || index % 3 == 0 : (index * 7 + day) % 10 == 0
+                var row = row(index, misses ? .out : .in, depth: isDeep ? 1.5 : 0.5, kind: isBackhand ? .backhand : .forehand)
+                row.minute = Double(index)
+                return row
+            })
+        }
+    }
+
+    func testTheAnswerNamesAPlaceAndTheSuggestionNoCause() throws {
+        let advice = SeasonAdvice(season(8), ways: [:])
+        let answer = LostAnswer(advice.lost)
+        XCTAssertEqual(answer.headline, "Trái tay, sau vạch 1–2 m")
+        XCTAssertTrue(answer.scope.contains("480 cú, 8 buổi") && answer.scope.contains("chưa chắc cái nào gây ra"))
+        let suggestion = try XCTUnwrap(PracticeSuggestion(advice.practice))
+        XCTAssertEqual(suggestion.title, "Buổi tới thử: đứng gần vạch hơn")
+        XCTAssertTrue(suggestion.evidence.contains("trong 120 cú; ở chỗ khác hỏng"))
+        XCTAssertTrue(suggestion.evidence.contains("chưa chắc cái nào gây ra"))
+        XCTAssertEqual(suggestion.trial.change, .tactic)
+        XCTAssertTrue(suggestion.trial.isComplete)
+        XCTAssertEqual(advice.review("s8").map(\.reason).first, .lost)
+        XCTAssertEqual(advice.review("another"), [])
+    }
+
+    func testWithoutAnAnswerThePageSaysWhatIsMissing() {
+        func answer(_ sessions: [SessionRows]) -> LostAnswer { LostAnswer(SeasonAdvice(sessions, ways: [:]).lost) }
+        XCTAssertEqual(answer([]).headline, "Cần thêm 60 cú đã chấm")
+        XCTAssertEqual(answer(season(2)).headline, "Cần thêm 1 buổi đã chấm")
+        XCTAssertEqual(answer(season(8, weak: false)).headline, "Chưa thấy chỗ nào hỏng nhiều hơn hẳn")
+        XCTAssertEqual(answer([session(1, (0..<70).map { row($0, $0 % 5 == 0 ? .out : .in) })]).headline, "Chưa có gì để so")
+        XCTAssertNil(PracticeSuggestion(.keep))
+        XCTAssertNil(PracticeSuggestion(.record))
     }
 
     func testTheUsualPlaceCountsAllSessions() {
@@ -162,7 +197,7 @@ final class AnswersTests: XCTestCase {
         let deep = (0..<12).map { _ in Point2(x: -30, y: 5) }
         XCTAssertTrue(PlayerQuestion.usualPlace([session(1, [], places: behind)]).isWaiting)
         let question = PlayerQuestion.usualPlace([session(1, [], places: behind), session(2, [], places: deep), session(3, [])])
-        XCTAssertEqual(question.answer, "Ngay sau vạch cuối")
+        XCTAssertEqual(question.answer, "Sát vạch (0–1 m)")
         XCTAssertEqual(question.scope, "32 cú, 2 buổi")
         XCTAssertEqual(question.picture, .ground([CourtCell(x: -1, y: 5): 20, CourtCell(x: -6, y: 5): 12]), "far away is drawn at the edge")
     }
@@ -184,7 +219,7 @@ final class AnswersTests: XCTestCase {
         func played(_ day: Int, landed: Int) -> SessionRows { session(day, (0..<40).map { row($0, $0 < landed ? .in : .out) }, drill: "chéo sân") }
         let before = (1...TennisConfig.unusualMinHistory).map { played($0, landed: 28 + $0 % 2) }
         XCTAssertEqual(PlayerQuestion.lastSession(before + [played(20, landed: 28)]).answer, "Chưa thấy khác thường")
-        XCTAssertEqual(PlayerQuestion.lastSession(before + [played(20, landed: 4)]).answer, "Vào sân ít hơn hay gặp")
+        XCTAssertEqual(PlayerQuestion.lastSession(before + [played(20, landed: 4)]).answer, "Thuận tay vào sân ít hơn hay gặp")
         XCTAssertTrue(PlayerQuestion.lastSession(Array(before.prefix(4))).scope.contains("3 trên 10"))
         XCTAssertTrue(PlayerQuestion.lastSession([session(1, [])]).scope.contains("Đặt tên bài tập"))
         XCTAssertTrue(PlayerQuestion.lastSession([]).isWaiting)
@@ -263,7 +298,5 @@ final class AnswersTests: XCTestCase {
         XCTAssertEqual([draft.blocks, draft.strokes, draft.minutes], [26, 260, 50])
         (draft.blocksPerArm, draft.strokesPerBlock) = (30, 20)
         XCTAssertEqual(draft.minutes, 180)
-        XCTAssertEqual(PracticeSuggestion(report(.moreMisses))?.trial.change, .technique)
-        XCTAssertEqual(PracticeSuggestion(report(.moreMisses))?.trial.isComplete, true)
     }
 }

@@ -16,6 +16,7 @@ final class AppModel {
 
     @ObservationIgnored let repository: SessionRepository
     @ObservationIgnored private let trialStore: TrialStore
+    @ObservationIgnored private let ways: StrokeWays
     @ObservationIgnored private lazy var inbox = makeInbox()
     @ObservationIgnored private let support: URL
     /// Closes the films that the last launch left open.
@@ -31,6 +32,7 @@ final class AppModel {
         settings = AppSettings()
         self.repository = repository
         self.support = support
+        ways = StrokeWays(repository: repository)
         trialStore = TrialStore(url: support.appendingPathComponent("trials.json"))
         analysis = AnalysisCenter(repository: repository)
         let client = CloudConfig.bundled().map { CloudClient(config: $0, http: NetworkHTTP(), store: KeychainTokenStore()) }
@@ -106,6 +108,12 @@ final class AppModel {
 
     /// Rows of every session, oldest first, for answers that need more than one.
     func allRows() async -> [SessionRows] { await SessionRows.all(in: repository) }
+
+    /// `sessions`: oldest first, see `allRows`.
+    func advice(_ sessions: [SessionRows]) async -> SeasonAdvice { await Self.advice(sessions, ways: ways.all(sessions.map(\.info))) }
+
+    /// Not on the main actor: it goes through every stroke.
+    nonisolated private static func advice(_ sessions: [SessionRows], ways: StrokeWays.Ways) async -> SeasonAdvice { SeasonAdvice(sessions, ways: ways) }
 
     func delete(_ id: String) async {
         do {
@@ -218,6 +226,19 @@ final class AppModel {
         }
     }
 
+    /// Every sample of the Watch is here.
+    private func use(watch id: String) async {
+        await reload()
+        // The phone may have finished its video long before this Watch recording arrived.
+        for card in sessions ?? [] where card.hasVideo && !card.hasMotion {
+            if let work = try? await repository.work(card.id), work.watchSessionID == id, !work.recordingOpen {
+                await merge(video: card.id, intoWatch: id)
+                return
+            }
+        }
+        await analysis.refresh(id)
+    }
+
     private func handle(_ event: TransferEvent) async {
         switch event {
         case .progress(let id, let received, let total):
@@ -225,16 +246,8 @@ final class AppModel {
             // More files than its list names: the Watch went on with the session, and the new list comes last.
             analysis.progress(received: received, total: total.flatMap { received <= $0 ? $0 : nil }, for: id)
             if sessions?.contains(where: { $0.id == id }) != true { await reload() }
-        case .complete(let ack):
-            await reload()
-            // The phone may have finished its video long before this Watch recording arrived.
-            for card in sessions ?? [] where card.hasVideo && !card.hasMotion {
-                if let work = try? await repository.work(card.id), work.watchSessionID == ack.sessionID, !work.recordingOpen {
-                    await merge(video: card.id, intoWatch: ack.sessionID)
-                    return
-                }
-            }
-            await analysis.refresh(ack.sessionID)
+        case .readable(let watchID): await use(watch: watchID)
+        case .complete(let ack): await use(watch: ack.sessionID)
         case .discarded: break
         case .storageFull:
             error = "iPhone hết bộ nhớ nên chưa nhận được dữ liệu từ Watch. Hãy xoá bớt buổi cũ; app sẽ tự xin Watch gửi lại. Dữ liệu vẫn còn trong Watch."

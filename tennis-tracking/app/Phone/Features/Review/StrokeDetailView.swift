@@ -80,7 +80,7 @@ struct StrokeDetailView: View {
     }
 
     private func page(_ item: StrokeItem) -> some View {
-        StrokePage(item: item, facts: StrokeFacts(item, among: model.items), chosen: browser.chosen, curve: curve, clip: isFilmed ? clip : nil,
+        StrokePage(item: item, facts: StrokeFacts(item, among: model.items, peers: curve?.company?.peers), chosen: browser.chosen, curve: curve, clip: isFilmed ? clip : nil,
                    aboutTheCurve: aboutTheCurve, onResult: choose, onKind: rename, onEdit: { question = .edit })
     }
 

@@ -1,7 +1,7 @@
 import SwiftUI
 import TennisCore
 
-/// How the last session went, what to do now, and below: whether it was unusual, the weeks, the earlier sessions.
+/// Three questions in ten seconds: how the last session was, which strokes to watch, what to try next. Below: its minutes, the weeks, the earlier sessions.
 @MainActor
 struct HomePage: View {
     let model: SessionListModel
@@ -18,6 +18,8 @@ struct HomePage: View {
     let onDelete: (SessionCard) -> Void
     let onRequest: (AnalysisRequest) -> Void
     let onRecord: (SessionCard, OutcomeWalkView.Purpose) -> Void
+    /// A stroke of the newest session, among these.
+    let onWatch: (String, [String]) -> Void
 
     private var newest: SessionCard { sessions[0] }
     /// `nil` until it is read; never the session that was the newest before.
@@ -31,8 +33,9 @@ struct HomePage: View {
             VStack(spacing: Space.l) {
                 switch top {
                 case .result(let minutes):
-                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, cloud: cloud, menu: menu, onOpen: openNewest)
-                    SessionRingHero(minutes: minutes)
+                    HomeHeading(eyebrow: [day, newest.info.drill].compactMap { $0 }.joined(separator: " · "), title: result?.headline ?? "\(minutes.strokes) \(minutes.caption)",
+                                cloud: cloud, menu: menu, onOpen: openNewest)
+                    if let result { SessionResultRows(result: result) } else { ProgressView().tint(Palette.onNight).frame(height: 160) }
                 case .analysis(let story, let minutes):
                     HomeHeading(eyebrow: day, title: story.title, cloud: cloud, menu: menu, onOpen: openNewest)
                     AnalysisRing(story: story, minutes: minutes)
@@ -46,14 +49,14 @@ struct HomePage: View {
             }
             .padding(.top, Space.s)
         } compact: {
-            HomeStrip(minutes: review?.minutes, title: day, detail: top.summary(forehandsIn: digest(newest)?.shareIn), menu: menu, onOpen: openNewest)
+            HomeStrip(minutes: review?.minutes, title: day, detail: top.summary(result?.headline), menu: menu, onOpen: openNewest)
         } content: {
             // What happens now comes first; the offer alone waits below.
             if let live, live.isRecording { LiveRow(door: live).padding(.bottom, Space.l) }
             if case .analysis(let story, _) = top {
-                AnalysisPage(story: story, toRecord: review?.forehandsToRecord ?? 0, onRequest: onRequest) { onRecord(newest, .forehands) }
+                AnalysisPage(story: story, toRecord: review?.groundToRecord ?? 0, howToRecord: howToRecord, onRequest: onRequest) { onRecord(newest, .ground) }
                 // Nothing to do in this session: maybe in an earlier one.
-                if review?.forehandsToRecord == 0, !story.isStopped, let task = nextTask(among: Array(sessions.dropFirst())) { PagePart { row(task) } }
+                if review?.groundToRecord == 0, !story.isStopped, let task = nextTask(among: Array(sessions.dropFirst())) { PagePart { row(task) } }
                 history(isFirst: false)
             } else if case .plays = top {
                 PagePart(isFirst: true) {
@@ -62,10 +65,8 @@ struct HomePage: View {
                 }
                 history(isFirst: false)
             } else {
-                let task = nextTask(among: sessions)
-                let share = digest(newest)?.shareIn
-                results(task, share)
-                history(isFirst: task == nil && comparison == nil && share == nil)
+                result(nextTask(among: sessions))
+                history(isFirst: false)
             }
         }
         .tint(Palette.accent)
@@ -74,16 +75,37 @@ struct HomePage: View {
     private func openNewest() { onOpen(newest) }
     private func digest(_ card: SessionCard) -> SessionDigest? { model.digests[card.id] }
 
-    private var comparison: SessionComparison? { model.comparison.flatMap { $0.current?.sessionID == newest.id ? $0 : nil } }
+    private var result: SessionResult? { review == nil ? nil : model.result }
 
-    @ViewBuilder private func results(_ task: NextTask?, _ share: Double?) -> some View {
-        if let task { PagePart(isFirst: true) { row(task) } }
-        if let comparison {
-            ComparisonPart(comparison: comparison, isFirst: task == nil)
-        } else if let share {
-            PagePart("Thuận tay vào sân", remark: "Đặt tên bài tập thì app so được với các buổi cùng bài.", isFirst: task == nil) {} trailing: {
-                Text(Format.percent(share)).font(.title2.bold().monospacedDigit())
+    /// A question to the player first, since the analysis waits for it; then the strokes to watch, the results to record, and what to try.
+    @ViewBuilder private func result(_ task: NextTask?) -> some View {
+        let picks = picks
+        let isQuestion = if case .answer = task { true } else { false }
+        if let task, isQuestion { PagePart(isFirst: true) { row(task) } }
+        if let url = review?.videoURL, !picks.isEmpty {
+            ReviewPicksPart(picks: picks, videoURL: url, isFirst: !isQuestion) { onWatch($0, picks.map(\.id)) }
+        }
+        if let task, !isQuestion {
+            if case .recordGround(let open, _, let card) = task, card.id == newest.id {
+                PagePart("Chấm \(open) cú", remark: howToRecord, isFirst: picks.isEmpty) { Button("Chấm") { start(task) }.buttonStyle(.primary) }
+            } else {
+                PagePart(isFirst: picks.isEmpty) { row(task) }
             }
+        }
+        if let advice = model.advice { NextPracticePart(practice: advice.practice, isFirst: task == nil && picks.isEmpty, isMain: task == nil) }
+    }
+
+    /// From the net the picture does not show where the ball came down, so every stroke needs its tap.
+    private var howToRecord: String {
+        let isUnseen = review.map { review in review.items.contains { $0.isGround && $0.outcome == nil && review.isLandingUnseen($0) } } ?? false
+        return isUnseen ? OutcomeRules.everyTap : OutcomeRules.onlyMisses
+    }
+
+    private var picks: [ReviewPicksPart.Pick] {
+        guard let review, let advice = model.advice else { return [] }
+        return advice.review(newest.id).compactMap { pick in
+            guard let item = review.item(pick.stroke), let second = review.videoTime(of: item) else { return nil }
+            return .init(item: item, reason: pick.reason, second: second)
         }
     }
 
@@ -96,14 +118,15 @@ struct HomePage: View {
     private func start(_ task: NextTask) {
         switch task {
         case .answer, .waitForWatch: onOpen(task.card)
-        case .recordForehands: onRecord(task.card, .forehands)
+        case .recordGround: onRecord(task.card, .ground)
         case .recordMarked: onRecord(task.card, .marked)
         }
     }
 
     @ViewBuilder private func history(isFirst: Bool) -> some View {
         let offer = live.flatMap { $0.isRecording ? nil : $0 }
-        if let offer { PagePart(isFirst: isFirst) { LiveRow(door: offer) } }
+        if let minutes = review?.minutes { MinuteRingPart(minutes: minutes, isFirst: isFirst) }
+        if let offer { PagePart(isFirst: isFirst && review?.minutes == nil) { LiveRow(door: offer) } }
         if let load = model.load { WeeklyLoadPart(load: load, isFirst: isFirst && offer == nil) }
         if sessions.count > 1 { earlier(isFirst: isFirst && offer == nil && model.load == nil) }
     }

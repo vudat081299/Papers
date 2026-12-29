@@ -119,8 +119,24 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 
 ## 15. Trang web của app tennis tự tính tám câu hỏi
 
-- **Chọn**: tính bằng JS ngay trên trang, từ bảng cú và đường chạy; BQ4, BQ5, BQ7 vẫn lấy kết luận của app.
+- **Chọn**: tính bằng JS ngay trên trang, từ bảng cú và đường chạy; chỉ BQ7 (thử nghiệm) lấy kết luận của app.
 - **Phương án khác**: tính trên iPhone rồi gửi kết quả; tính trên máy chủ.
 - **Được**: file xuất từ trước dùng được ngay; thêm câu hỏi không phải cập nhật app; dữ liệu không rời trình duyệt.
-- **Mất**: iPhone chưa trả lời được tám câu này; muốn có thì phải viết phép tính lần nữa bằng Swift.
-- **Xem lại khi**: đưa các câu này lên iPhone.
+- **Mất**: iPhone chỉ chung với web câu mất bóng ở đâu và lời khuyên, viết riêng bằng Swift và so qua `fixtures/advice.json`; các câu khác ở tab Trả lời tính theo cách riêng nên số có thể khác web.
+- **Xem lại khi**: đưa thêm câu lên iPhone.
+
+## 16. Đường vung của app tennis là vị trí cổ tay, canh ở lúc giật
+
+- **Chọn**: cộng dồn gia tốc hai lần trong 2 giây quanh cú để ra vị trí cổ tay, đặt mọi cú chồng nhau ở lúc gia tốc giật, chỉ so các cú trong cùng một nhóm.
+- **Phương án khác**: vẽ hướng cẳng tay quanh khuỷu; canh theo đỉnh xoay; so cả loại cú không chia nhóm.
+- **Được**: thấy được phần đường do vai và thân tạo ra; hai cú đặt lên nhau so được bằng cm; trộn nhiều kiểu đánh không còn thành khác biệt giả giữa cú vào và cú hỏng.
+- **Mất**: vị trí chỉ tin được từ 0.4 giây trước tới 0.2 giây sau lúc giật, sai 5–12 cm khi người chơi đang tăng tốc; cần thấy cú giật; chưa đủ cú thì chưa biết có mấy kiểu.
+- **Xem lại khi**: có mẫu từ Apple Watch thật, trước hết là cỡ của cú giật.
+
+## 17. Chạm vạch sân: app tennis chỉ xét sai số ở nửa sân người chơi
+
+- **Chọn**: chặn khi rms của các điểm ở nửa sân gần máy quá 0.35 m (máy ở lưới: 0.25 m); điểm nửa sân xa vẫn dùng để tính nhưng không chặn.
+- **Phương án khác**: rms của mọi điểm ≤ 0.7 m; đo bằng điểm ảnh.
+- **Được**: người chạm cẩn thận ở ống 0.5× không còn bị trả lại: mô phỏng sai 2 điểm ảnh, đủ 21 điểm, từ chối nhầm từ 27% còn 0.1%.
+- **Mất**: chỉ có 8 điểm thì chạm lệch nhỏ (15 điểm ảnh) mà hại lọt nhiều hơn, 66% thay vì 35% ở 0.5×; phải nhìn vạch vàng có trùng vạch thật không.
+- **Xem lại khi**: có số đo chỗ đứng thật ngoài sân, hoặc app tự dò được vạch.

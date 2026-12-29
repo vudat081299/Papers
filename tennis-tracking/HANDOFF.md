@@ -6,7 +6,8 @@
 
 ## CHƯA LÀM
 
-- App iPhone chưa có tám câu hỏi, đường chạy từng pha và cẳng tay 3D như trang web. Muốn có thì viết `tennis-dashboard-insight.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
+- App iPhone chỉ chung với trang web câu mất bóng ở đâu và lời khuyên (`Advice.swift`); các câu khác ở tab Trả lời tính riêng nên số có thể khác web, và chưa có đường chạy từng pha. Muốn có thì viết `tennis-dashboard-ask.js`, `tennis-dashboard-facts.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
+- Người cầm vợt cả hai tay: câu `lost` và lời khuyên còn gộp hai tay làm một. Sửa thì đổi cùng lúc `pages/js/tennis-dashboard-advice.js`, `analysis/tennis_tracking/losses.py`, `Advice.swift`, `LostBalls.swift`, và thêm ca hai tay vào `fixtures/advice.json`.
 
 ## NỢ
 
@@ -23,16 +24,22 @@ Thử trên iPhone và Watch thật, theo thứ tự:
    - Đo độ trễ lên web: đăng nhập trên iPhone và trên trang web, mở Xem trực tiếp, vung 20 cú, có lúc vung liền tay không nghỉ. Quay phim cả người vung lẫn màn hình web để đếm giây; phải trong 3 giây.
    - Cùng lúc đọc các dòng `live speed`, `live name` trong `log.txt` của buổi hoặc trong app Console trên Mac (`cloud`): mỗi cú có số giây từ đỉnh vung tới lúc gửi và tới lúc máy chủ nhận. Số này gồm cả độ lệch giờ giữa Watch và iPhone.
    - Từ chối đọc nhịp tim rồi ghi: mọi thứ khác phải như thường.
+   - Cú giật (chưa thử trên máy thật, cần thử trước mọi thứ dựa vào đường cổ tay và nhóm cú): 20 cú có bóng và 20 cú vung không bóng, xem cỡ giật ở 100 mẫu/giây. Có bóng mà chỉ 2–4 g thì Apple làm mượt gia tốc: phải hạ `snap_min_g` (SPEC mục 4).
+   - Gia tốc 800 mẫu/giây (chưa thử trên máy thật), Watch Series 8, Ultra trở lên. Đọc `motion/jolts.tjlt` bằng `tennis_tracking.jolts`, đo: có đủ nhịp vung như `manifest.json` ghi không; tần số thật; trần đo; giờ của nó và của 100 mẫu/giây có khớp dưới 5 ms không (so chỗ giật trong hai luồng).
+   - Cùng Watch ấy, ghi 60 phút có và 60 phút không có luồng 800 mẫu/giây: pin tụt bao nhiêu mỗi bên, 100 mẫu/giây có thêm khoảng trống không. Tốn pin rõ rệt hay làm mất mẫu thì bỏ dòng `catchJolts` trong `Recorder.swift`.
+   - Watch đời cũ không có cảm biến ấy: buổi phải ghi như thường, `manifest.json` không có `jolts`.
 3. Trên sân, phép thử quyết định: đeo ở tay cầm vợt, đánh 10 cú thuận rồi 10 cú trái. Đếm riêng ba loại lỗi: sót cú, “chưa rõ loại”, gọi sai.
    - Đúng từ 18 trên 20: đi tiếp.
    - Đúng 11 tới 17: đánh thêm 20 thuận, 20 trái, rồi tính gộp cả 60 cú. 20 cú quá ít để kết luận.
    - Đúng tới 10, hoặc thuận và trái đổi chỗ cho nhau: dừng. Xem lại tay cầm vợt, tay đeo Watch trong Cài đặt trước, rồi mới nghi model.
 4. Một buổi 20 phút có quay, vỗ tay đầu, giữa, cuối. Đứng yên vài giây đúng giữa vạch cuối sân rồi xem chỗ đứng trên bản đồ: lệch bao nhiêu, về phía nào.
+   - Làm lại với máy ở lưới, cao 2 m rồi 3 m: đứng yên ở vạch cuối, sau vạch 1 m, 2 m. Số trong SPEC mục Chỗ đặt máy là mô phỏng. Xem cả việc app có tìm ra người cao 15% khung hình không.
 5. Kiểm việc chấm kết quả từ video: một người đứng cạnh sân ghi kết quả thật của 100 cú thuận tay. Hôm sau bạn chấm 100 cú ấy từ video. Đi tiếp khi “Không rõ” dưới 10%, khớp với người đứng sân từ 90%, và mất dưới 10 phút. Bóng ở vạch xa chỉ cỡ hai điểm ảnh, nên đây là chỗ dễ hỏng nhất. Phép thử này làm được bằng app Camera, chưa cần cài app.
 6. Những chỗ máy giả lập không thử được: có cuộc gọi đến khi đang quay; Watch ghi 90 phút, tắt màn hình; đóng hẳn app iPhone khi Watch đang gửi; phân tích một buổi 90 phút mất bao lâu, máy nóng tới đâu.
    - Bật “Chỉ giữ đoạn có bóng” và quay 20 phút, một máy khác quay cả buổi để đối chiếu, một lần đeo Watch, một lần không. Đếm số cú bị bỏ mất. Xem hình và tiếng còn khớp sau chỗ bỏ, máy nóng tới đâu. Thử cả lúc có cuộc gọi đến. Chưa thử xong thì đừng dùng cho buổi không quay lại được.
    - Quay một buổi không cần Watch: xem đoạn có bóng, xuất một đoạn và cả buổi, rồi bỏ các lúc nghỉ.
    - Bấm giờ từ lúc Stop tới lúc Watch báo “đã nhận đủ”, rồi tới lúc iPhone phân tích xong.
    - “Xuất cho máy tính” nhiều buổi, gửi sang máy tính, thả vào Tennis Dashboard.
+   - Chấm 60 cú bằng cách chỉ bấm cú hỏng: có hiểu lúc nào nút đang ghi cho cú trước không, có cú hỏng nào lọt vào nhóm “còn lại đã vào” không.
 7. Đạt thì thử thêm khoảng 8 người, ít nhất 2 người thuận trái. Sửa nhãn cú gọi sai, nhất là vô-lê và cú cắt, rồi dạy thêm theo `analysis/README.md`.
 8. Chấm kết quả từng cú thuận tay. Câu “tôi hỏng khi nào” cần 240 cú dùng được trong ít nhất bốn buổi, và thường phải tới 480 cú mới thấy khác biệt. Trừ cú không rõ kết quả, không rõ chỗ đứng, để đủ 240 cú phải chấm chừng 600 cú ở nửa sân gần máy; cú ở nửa sân xa không tính. Buổi nào chấm chưa tới 80% số cú thì không được tính.

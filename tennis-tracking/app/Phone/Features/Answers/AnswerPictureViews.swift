@@ -8,12 +8,12 @@ struct SmallPicture: View {
 
     var body: some View {
         switch picture {
-        case .places(let places): StandingStrip(places: places).frame(height: 66)
+        case .misses(let rates): VStack(spacing: 6) { ForEach(rates) { ShareBar(share: $0.share ?? 0, color: Palette.coral, height: 8) } }
         case .ground(let counts): SquaresChart(squares: counts.squares.filter { (-4..<4).contains($0.ahead) })
         case .goals(let goals): if let goal = goals.first { GoalSketch(goal: goal) }
         case .sessions(let values, let usual, _): BandChart(values: values, band: usual, height: 60)
         case .speeds(let speeds, let half): if let histogram = Histogram(speeds, quartiles: half) { HistogramChart(histogram: histogram, height: 60) }
-        case .results, .milestones: EmptyView()
+        case .milestones: EmptyView()
         }
     }
 }
@@ -25,13 +25,12 @@ struct LargePicture: View {
 
     var body: some View {
         switch picture {
-        case .places(let places): PlacesFigure(places: places)
-        case .results(let tally): ResultsFigure(tally: tally)
+        case .misses(let rates): MissRows(rates: rates)
         case .ground(let counts): SquaresChart(squares: counts.squares)
         case .goals(let goals): GoalRows(goals: goals)
         case .milestones(let milestones): MilestoneTrack(milestones: milestones)
         case .sessions(let values, let usual, let metric):
-            BandChart(values: values, band: usual, label: { metric == .inRate ? Format.percent($0) : Format.number($0) }, height: 120)
+            BandChart(values: values, band: usual, label: { metric.isRate ? Format.percent($0) : Format.number($0) }, height: 120)
         case .speeds(let speeds, let half):
             if let histogram = Histogram(speeds, quartiles: half) { HistogramChart(histogram: histogram, label: { Format.number($0) }, height: 140) }
         }
@@ -59,47 +58,5 @@ private struct GoalSketch: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(goal.done) trên \(goal.goal) \(goal.unit)")
-    }
-}
-
-@MainActor
-private struct PlacesFigure: View {
-    let places: EarlyLook.Places
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            StandingStrip(places: places).frame(height: 96)
-            row("Khi vào", places.landed, .in)
-            row("Khi hỏng", places.missed, .out)
-            Text("Bên trái là trong sân, vạch dọc là vạch cuối. Dải nhạt: nơi đánh một nửa số cú. Dấu đậm: chỗ ở giữa.")
-                .font(.footnote).foregroundStyle(Palette.faint)
-        }
-    }
-
-    private func row(_ title: String, _ place: EarlyLook.Place, _ outcome: ShotOutcome) -> some View {
-        SideBySide {
-            HStack(spacing: Space.s) {
-                Image(systemName: outcome.isMiss == true ? "xmark" : "circle.fill").foregroundStyle(outcome.ink).accessibilityHidden(true)
-                Text("\(title), \(place.strokes) cú")
-            }
-        } trailing: {
-            Text(Format.depth(place.depth)).fontWeight(.semibold).monospacedDigit()
-        }
-        .font(.subheadline)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-@MainActor
-private struct ResultsFigure: View {
-    let tally: [ShotOutcome: Int]
-
-    var body: some View {
-        SplitBar.outcomes(tally, missing: 0)
-        CountGrid {
-            ForEach(ShotOutcome.buttons, id: \.self) { outcome in
-                CountCell(title: outcome.title, count: tally[outcome] ?? 0) { OutcomeMark(outcome) }
-            }
-        }
     }
 }

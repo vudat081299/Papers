@@ -1,7 +1,7 @@
 import Foundation
 import TennisCore
 
-/// The results of one session. Counts from the first result on, a percentage only when there are enough of them.
+/// The results of some strokes of one session. Counts from the first result on, a percentage only when there are enough of them.
 struct OutcomeTally: Equatable, Sendable {
     let counts: [ShotOutcome: Int]
     let total: Int
@@ -18,5 +18,6 @@ struct OutcomeTally: Equatable, Sendable {
 
     var recorded: Int { counts.values.reduce(0, +) }
     var missing: Int { total - recorded }
-    var rate: InRate { InRate(counts) }
+    /// Only for strokes of one kind.
+    var rate: InRate { InRate(counts, of: total) }
 }

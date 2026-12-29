@@ -7,11 +7,10 @@ import TennisCore
 @Observable
 final class AnswersModel {
     struct Results: Equatable, Sendable {
-        let miss: MissAnswer
+        let lost: LostAnswer
+        let practice: NextPractice
         let missed: MissedForehands
-        /// `nil` while the app does not know what to practise.
-        let suggestion: PracticeSuggestion?
-        /// The session whose forehands are worth recording next.
+        /// The session whose strokes are worth recording next.
         let toRecord: SessionStrokes?
         let questions: [PlayerQuestion]
     }
@@ -22,23 +21,25 @@ final class AnswersModel {
     init(app: AppModel) { self.app = app }
 
     func load() async {
-        let results = await Self.results(app.allRows())
+        let sessions = await app.allRows()
+        let results = await Self.results(sessions, app.advice(sessions))
         if !Task.isCancelled { self.results = results }
     }
 
     /// `sessions`: oldest first.
-    nonisolated static func results(_ sessions: [SessionRows]) async -> Results {
+    nonisolated static func results(_ sessions: [SessionRows], _ advice: SeasonAdvice) async -> Results {
         let (report, unverified) = SessionRows.miss(sessions)
         let tiredness = SessionRows.fatigue(sessions)
         let miss = MissAnswer(report, unverified: unverified, time: TimeToAnswer(sessions, goal: report.nextLook ?? TennisConfig.missMinTotal))
-        let suggestion = PracticeSuggestion(report)
-        return Results(miss: miss, missed: MissedForehands(sessions), suggestion: suggestion, toRecord: toRecord(sessions), questions: [
-            .placesOfMisses(EarlyLook(sessions)),
+        let missed = MissedForehands(sessions)
+        return Results(lost: LostAnswer(advice.lost), practice: advice.practice, missed: missed, toRecord: toRecord(sessions), questions: [
+            .placesOfMisses(sessions),
+            .running(miss, missed),
             .usualPlace(sessions),
             .tiredness(tiredness.report, unverified: tiredness.unverified),
             .lastSession(sessions),
             .swingSpeed(sessions),
-        ] + (suggestion == nil ? [.noSuggestion(miss.state)] : []) + [.method(miss)])
+        ])
     }
 
     nonisolated static func toRecord(_ sessions: [SessionRows]) -> SessionStrokes? {

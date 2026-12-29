@@ -135,8 +135,8 @@ private struct SessionPartsSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 OutcomeSummary(tally: OutcomeTally(items), kind: .forehand) { _ in }
                 KindCounts(items: items) { _ in }
-                if let columns = MinuteColumns(items, minutes: 48) { MinutesPart(title: "Thuận tay theo phút", columns: columns) }
-                StandingPart(squares: StandingSquares(items))
+                StandingPart(kind: .forehand, squares: StandingSquares(items), misses: ZoneMisses(.forehand, of: items))
+                StandingPart(kind: .backhand, squares: nil, misses: nil)
                 SwingPart(speeds: SwingSpeeds(rows, chosen: .forehand)) { _ in }
                 ComparisonsSection(comparisons: []) {}
             }

@@ -98,13 +98,20 @@ final class ReviewModel {
 
     /// Changes the screen at once: with hundreds of strokes to go through, reading the session again after each tap is too slow.
     @discardableResult
-    func setOutcome(_ outcome: ShotOutcome?, for item: StrokeItem) async -> Bool {
+    func setOutcome(_ outcome: ShotOutcome?, for item: StrokeItem) async -> Bool { await setOutcomes(outcome, for: [item]) }
+
+    @discardableResult
+    func setOutcomes(_ outcome: ShotOutcome?, for strokes: [StrokeItem]) async -> Bool {
+        guard !strokes.isEmpty else { return true }
+        let ids = Set(strokes.map(\.id))
         do {
-            bundle?.outcomes = try await app.repository.saveOutcome(outcome, eventID: item.id, tWatch: item.tWatch, session: sessionID)
-            if let index = items.firstIndex(where: { $0.id == item.id }) { items[index].outcome = outcome }
-            if let index = rows.firstIndex(where: { $0.eventID == item.id }) {
+            let saved = try await app.repository.saveOutcomes(outcome, strokes.map { ($0.id, $0.tWatch) }, session: sessionID)
+            let recordedAt = Dictionary(saved.map { ($0.eventID, $0.updatedAt) }, uniquingKeysWith: { $1 })
+            bundle?.outcomes = saved
+            for index in items.indices where ids.contains(items[index].id) { items[index].outcome = outcome }
+            for index in rows.indices where ids.contains(rows[index].eventID) {
                 rows[index].outcome = outcome
-                rows[index].recordedAt = bundle?.outcomes.first { $0.eventID == item.id }?.updatedAt
+                rows[index].recordedAt = recordedAt[rows[index].eventID]
             }
             app.cloud.changed()
             return true

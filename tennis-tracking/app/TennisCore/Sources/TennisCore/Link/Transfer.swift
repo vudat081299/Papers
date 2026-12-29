@@ -4,6 +4,7 @@ import Foundation
 /// Chunks and manifest may arrive in any order.
 public struct TransferLedger: Codable, Equatable, Sendable {
     public private(set) var received: [Int: MotionChunkInfo] = [:]
+    public private(set) var jolts: JoltFileInfo?
     public private(set) var manifest: MotionManifest?
 
     public init() {}
@@ -22,6 +23,13 @@ public struct TransferLedger: Codable, Equatable, Sendable {
         return true
     }
 
+    /// A session that went on after a Stop sends the file again, longer than before. `false`: this exact file is already here.
+    public mutating func receiveJolts(_ data: Data) throws -> Bool {
+        guard let info = JoltFile.info(data) else { throw MotionFileError.notClosed }
+        defer { jolts = info }
+        return jolts != info
+    }
+
     public mutating func receiveManifest(_ manifest: MotionManifest) {
         self.manifest = manifest
         let promised = Dictionary(manifest.chunks.map { ($0.index, $0) }, uniquingKeysWith: { $1 })
@@ -29,10 +37,17 @@ public struct TransferLedger: Codable, Equatable, Sendable {
         received = received.filter { promised[$0.key] == nil || promised[$0.key] == $0.value }
     }
 
-    public var isComplete: Bool {
+    /// Everything the Watch may delete once it is acknowledged.
+    public var isComplete: Bool { hasMotion && hasPromisedJolts }
+
+    /// Everything the analysis reads.
+    public var hasMotion: Bool {
         guard let manifest else { return false }
         return missing.isEmpty && manifest.sampleCount == manifest.chunks.reduce(0) { $0 + $1.count }
     }
+
+    /// `false` while the file here is of another part of the session than the manifest.
+    public var hasPromisedJolts: Bool { manifest.map { $0.jolts == nil || $0.jolts == jolts } ?? false }
 
     /// `false` for a chunk after an earlier Stop: the Watch is recording again, and only its next manifest makes the session whole.
     public func promises(_ index: Int) -> Bool { manifest?.chunks.contains { $0.index == index } ?? false }
@@ -50,6 +65,8 @@ public struct TransferLedger: Codable, Equatable, Sendable {
 public struct TransferOutbox: Codable, Equatable, Sendable {
     public enum Item: Hashable, Codable, Sendable {
         case chunk(Int)
+        /// Known only when the recording is over.
+        case jolts
         case manifest
         /// Sent along, never waited for.
         case log
@@ -62,6 +79,8 @@ public struct TransferOutbox: Codable, Equatable, Sendable {
     public private(set) var chunks: [Int]
     /// CRC-32 of each chunk: a delivered chunk counts only while the file is still the same. `nil` in files of older versions.
     private var checksums: [Int: UInt32]?
+    /// `nil` without such a file.
+    private var joltsCRC32: UInt32?
     /// Files the system reports as delivered. Not proof that the iPhone stored them: only the ack is.
     public private(set) var delivered: Set<Item> = []
     public private(set) var isAcknowledged = false
@@ -70,6 +89,7 @@ public struct TransferOutbox: Codable, Equatable, Sendable {
         sessionID = manifest.sessionID
         sampleCount = manifest.sampleCount
         manifestCRC32 = CRC32.checksum(manifestData)
+        joltsCRC32 = manifest.jolts?.crc32
         chunks = manifest.chunks.map(\.index)
         checksums = Dictionary(manifest.chunks.map { ($0.index, $0.crc32) }, uniquingKeysWith: { $1 })
     }
@@ -85,13 +105,14 @@ public struct TransferOutbox: Codable, Equatable, Sendable {
     /// The manifest is known, so nothing will be added any more.
     public var isWhole: Bool { manifestCRC32 != nil }
 
-    /// Everything in sending order, the manifest last.
-    public var items: [Item] { chunks.map(Item.chunk) + (isWhole ? [.manifest] : []) }
+    /// Everything in sending order. The analysis waits for the manifest, and only the ack for the jolts.
+    public var items: [Item] { chunks.map(Item.chunk) + (isWhole ? [.manifest] : []) + (joltsCRC32 == nil ? [] : [.jolts]) }
 
     /// The checksum a file must have to be this item.
     public func crc32(of item: Item) -> UInt32? {
         switch item {
         case .chunk(let index): return checksums?[index]
+        case .jolts: return joltsCRC32
         case .manifest: return manifestCRC32
         case .log: return nil
         }

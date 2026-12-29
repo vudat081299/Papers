@@ -74,19 +74,28 @@ enum CourtNames {
         "far_service": "Vạch giao bóng phía xa",
         "far_base": "Vạch cuối phía xa",
     ]
+    /// The phone at the net looks at the player: the same lines, only those of the player's half.
+    private static let acrossFromNet = ["near_base": "Vạch cuối phía bạn đứng", "near_service": "Vạch giao bóng phía bạn đứng"]
     private static let along = [
         "left_doubles": "biên đôi bên trái",
         "left_singles": "biên đơn bên trái",
         "center": "vạch giữa",
+        "mark": "dấu ngắn ở giữa",
         "right_singles": "biên đơn bên phải",
         "right_doubles": "biên đôi bên phải",
     ]
 
-    static func title(_ name: String) -> String {
+    /// Left and right as in the picture. The names in the files are those of someone who stands behind the near baseline.
+    static func title(_ name: String, from place: CameraPlace = .corner) -> String {
+        let across = place == .corner ? across : acrossFromNet
         for (key, value) in across where name.hasPrefix(key + "_") {
             let rest = String(name.dropFirst(key.count + 1))
-            if let side = along[rest] { return "\(value), \(side)" }
+            if let side = along[rest == "center" && key.hasSuffix("base") ? "mark" : place == .corner ? rest : swapped(rest)] { return "\(value), \(side)" }
         }
         return name
+    }
+
+    private static func swapped(_ side: String) -> String {
+        side.hasPrefix("left_") ? "right_" + side.dropFirst(5) : side.hasPrefix("right_") ? "left_" + side.dropFirst(6) : side
     }
 }

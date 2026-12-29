@@ -8,6 +8,8 @@ extension Gallery {
     private static let homePages: [GalleryPage] = [
         GalleryPage("home", seconds: 4) { data in SessionListView(path: .constant([])).environment(data.app) },
         GalleryPage("home-first-day") { _ in FirstDayPage(menu: menu) {}.mainBar(filmsItself: true) },
+        GalleryPage("home-unscored") { data in ResultSheet(isOpen: true, review: await data.review(data.filmed)) },
+        GalleryPage("home-scored") { data in ResultSheet(isOpen: false, review: await data.review(data.filmed)) },
         GalleryPage("home-parts") { data in PartsSheet(sessions: data.app.sessions!) },
         GalleryPage("home-rows") { data in RowsSheet(card: data.long, filmed: data.filmed, videoURL: data.app.repository.videoURL(data.filmed.id)) },
         analysing("home-waiting", .waitingForWatch(received: 3, total: 12), hasStrokes: false),
@@ -89,7 +91,37 @@ private struct HandsSheet: View {
     }
 }
 
-/// What stands under the ring: each task, the usual range, the weeks.
+/// The home page before and after the results are recorded: how it was, which strokes to watch, what to try.
+private struct ResultSheet: View {
+    let isOpen: Bool
+    let review: ReviewModel
+
+    var body: some View {
+        let sessions = SessionSamples.season(isOpen: isOpen)
+        let result = SessionResult(sessions[7], among: sessions)
+        HeroPage {
+            VStack(spacing: Space.l) {
+                HomeHeading(eyebrow: "Thứ Bảy, 17 tháng 1 · Đấu tập", title: result.headline ?? "96 cú trong 48 phút", menu: Gallery.menu) {}
+                SessionResultRows(result: result)
+            }
+            .padding(.top, Space.s)
+        } content: {
+            if let url = review.videoURL { ReviewPicksPart(picks: picks, videoURL: url, isFirst: true) { _ in } }
+            if isOpen { PagePart("Chấm 84 cú", remark: "Vào thì để yên, hỏng mới bấm.") { Button("Chấm") {}.buttonStyle(.primary) } }
+            NextPracticePart(practice: SeasonAdvice(sessions, ways: [:]).practice, isMain: !isOpen)
+            if let minutes = review.minutes { MinuteRingPart(minutes: minutes) }
+        }
+        .tint(Palette.accent)
+        .mainBar()
+    }
+
+    private var picks: [ReviewPicksPart.Pick] {
+        let reasons: [ReviewReason] = isOpen ? [.marked, .marked] : [.lost, .pair, .marked]
+        return zip(review.items, reasons).map { ReviewPicksPart.Pick(item: $0, reason: $1, second: review.videoTime(of: $0) ?? 0) }
+    }
+}
+
+/// What stands under the top: each task, the usual range, the weeks.
 private struct PartsSheet: View {
     let sessions: [SessionCard]
 
@@ -113,7 +145,7 @@ private struct PartsSheet: View {
 
     private var tasks: [NextTask] {
         let card = sessions[0]
-        return [.recordForehands(open: 21, of: 118, card), .recordMarked(open: 2, of: 3, card), .answer(.wearer(places: 3), card), .waitForWatch(received: 3, of: 12, card)]
+        return [.recordGround(open: 21, of: 118, card), .recordMarked(open: 2, of: 3, card), .answer(.wearer(places: 3), card), .waitForWatch(received: 3, of: 12, card)]
     }
 }
 

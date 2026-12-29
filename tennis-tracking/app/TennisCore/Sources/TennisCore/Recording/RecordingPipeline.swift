@@ -21,6 +21,9 @@ public final class RecordingPipeline: @unchecked Sendable {
     private var earlierSwings: [Double]? = []
     private var claps: QuickLook?
     private var live: QuickLook?
+    private var fast: FastAccelerometer?
+    private var jolts = JoltCatcher()
+    private var onJoltFailure: @Sendable (Error) -> Void = { _ in }
     private let onChunkClosed: @Sendable (MotionChunkInfo) -> Void
 
     /// Marks set before the recording was interrupted, in session time.
@@ -109,6 +112,37 @@ public final class RecordingPipeline: @unchecked Sendable {
 
     public func stopLive() { queue.async { [self] in live = nil } }
 
+    /// Also keeps the faster samples around every swing, in a file of their own. The recording does not depend on them: a device without
+    /// such a sensor, or one that fails, leaves them out. `onFailure` is called at most once.
+    public func catchJolts(with sensor: FastAccelerometer, onFailure: @escaping @Sendable (Error) -> Void) {
+        guard sensor.isSupported else { return }
+        queue.async { [self] in
+            guard fast == nil else { return }
+            fast = sensor
+            onJoltFailure = onFailure
+            sensor.start { [weak self] batch in
+                guard let self else { return }
+                let batch = batch.map { FastSample(t: self.sessionTime($0.t), force: $0.force) }
+                self.queue.async { if self.fast != nil { self.jolts.add(batch) } }
+            } onFailure: { [weak self] error in
+                self?.queue.async { [weak self] in self?.loseJolts(error) }
+            }
+        }
+    }
+
+    private func keepJolts(until: Double?) {
+        guard fast != nil, let until else { return }
+        do { try writer.append(jolts.cut(swings.times, until: until)) } catch { loseJolts(error) }
+    }
+
+    /// What is on disk stays.
+    private func loseJolts(_ error: Error) {
+        guard fast != nil else { return }
+        fast?.stop()
+        fast = nil
+        onJoltFailure(error)
+    }
+
     /// Takes the samples more often than once a second for as long as the result is kept.
     private func look(every seconds: Double, _ onSamples: @escaping ([MotionSample]) -> Void) -> QuickLook {
         let timer = DispatchSource.makeTimerSource(queue: queue)
@@ -137,6 +171,9 @@ public final class RecordingPipeline: @unchecked Sendable {
                 live = nil
                 try? writer.append(unsaved)
                 unsaved = []
+                keepJolts(until: .infinity)
+                fast?.stop()
+                fast = nil
                 continuation.resume(with: Result { try writer.finish() })
             }
         }
@@ -156,6 +193,7 @@ public final class RecordingPipeline: @unchecked Sendable {
             onFailure(error)
             return
         }
+        keepJolts(until: swings.knownUntil)
         history.append((ProcessInfo.processInfo.systemUptime, buffer.receivedCount))
         if history.count > 6 { history.removeFirst(history.count - 6) }
         onProgress(currentProgress())

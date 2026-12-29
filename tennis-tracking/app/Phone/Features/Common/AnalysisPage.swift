@@ -45,8 +45,10 @@ struct AnalysisPart: View {
 @MainActor
 struct AnalysisPage: View {
     let story: AnalysisStory
-    /// Forehands that can be recorded already.
+    /// Strokes that can be recorded already.
     let toRecord: Int
+    /// From the net every stroke needs its tap.
+    var howToRecord = OutcomeRules.onlyMisses
     let onRequest: (AnalysisRequest) -> Void
     let onRecord: () -> Void
 
@@ -56,8 +58,9 @@ struct AnalysisPage: View {
             AnalysisButtons(story: story, isMain: true, onRequest: onRequest)
         }
         if toRecord > 0 {
-            PagePart(story.isStopped ? "Chấm luôn cũng được" : "Trong lúc chờ, chấm luôn được rồi", remark: "\(toRecord) cú thuận tay, mỗi cú một chạm. Làm dở thì lần sau làm tiếp.") {
-                let button = Button("Chấm \(toRecord) cú thuận tay", action: onRecord)
+            PagePart(story.isStopped ? "Chấm luôn cũng được" : "Trong lúc chờ, chấm luôn được rồi",
+                     remark: "\(howToRecord) Làm dở thì lần sau làm tiếp.") {
+                let button = Button("Chấm \(toRecord) cú", action: onRecord)
                 if story.isStopped { button.buttonStyle(.secondary) } else { button.buttonStyle(.primary) }
             }
         } else if let next = story.next {

@@ -40,9 +40,7 @@ struct PlayerQuestion: Equatable, Identifiable, Sendable {
 }
 
 enum AnswerPicture: Equatable, Sendable {
-    /// Where balls in and misses were hit from.
-    case places(EarlyLook.Places)
-    case results([ShotOutcome: Int])
+    case misses([MissRate])
     /// Strokes on each square metre.
     case ground([CourtCell: Int])
     case goals([AnswerGoal])

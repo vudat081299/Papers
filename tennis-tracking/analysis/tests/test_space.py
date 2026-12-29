@@ -8,10 +8,10 @@ from tennis_tracking.fixtures import camera_points
 
 
 def test_landmarks():
-    assert len(court.POINTS) == 19
+    assert len(court.POINTS) == 21
     assert court.POINTS["net_center"] == (11.885, 5.485)
     assert court.POINTS["far_base_right_doubles"] == (23.77, 10.97)
-    assert "near_base_center" not in court.POINTS and "near_service_left_doubles" not in court.POINTS
+    assert court.POINTS["near_base_center"] == (0.0, 5.485) and "near_service_left_doubles" not in court.POINTS
 
 
 def test_depth():

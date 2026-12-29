@@ -14,30 +14,17 @@ extension PlayerQuestion {
             return PlayerQuestion(question, answer: "Chưa đủ cú", scope: "Cần \(TennisConfig.positionMinStrokes) cú thấy được chỗ đứng, đang có \(places.count).",
                                   isWaiting: true, page: Page(title: "Chỗ hay đứng", explanation: explanation))
         }
-        let zones = Dictionary(grouping: places) { CourtZone(depth: Court.depth(x: $0.x)) }.mapValues(\.count)
-        let ranked = CourtZone.allCases.filter { zones[$0] != nil }.sorted { zones[$0]! > zones[$1]! }
+        let zones = Dictionary(grouping: places.compactMap { Advice.zone(Court.depth(x: $0.x)) }) { $0 }.mapValues(\.count)
+        let ranked = StandingZone.allCases.filter { zones[$0] != nil }.sorted { zones[$0]! > zones[$1]! }
         let shares = ranked.map { "\($0.title): \(Format.percent(Double(zones[$0]!) / Double(places.count)))" }.joined(separator: ". ")
         let ground = AnswerPicture.ground(Dictionary(grouping: places.map(onDrawing), by: CourtCell.init(containing:)).mapValues(\.count))
         let count = sessions.filter { !$0.places.isEmpty }.count
-        return PlayerQuestion(question, answer: ranked[0].habit, scope: "\(Format.count(places.count)) cú, \(count) buổi", picture: ground,
+        return PlayerQuestion(question, answer: ranked[0].title, scope: "\(Format.count(places.count)) cú, \(count) buổi", picture: ground,
                               page: Page(title: "Chỗ hay đứng", figures: [Figure(remark: shares + ".", picture: ground)], explanation: explanation))
     }
 
     /// A player far outside the court is drawn at the edge of the ground, never left out.
     private static func onDrawing(_ place: Point2) -> Point2 {
         Point2(x: max(-5.5, place.x), y: min(max(-1.5, place.y), Court.width + 1.5))
-    }
-}
-
-private extension CourtZone {
-    /// Said of most strokes.
-    var habit: String {
-        switch self {
-        case .net: return "Gần lưới"
-        case .inside: return "Trong sân"
-        case .baseline: return "Ngay sau vạch cuối"
-        case .deep: return "Sau vạch cuối hơn 1 m"
-        case .unknown: return "Chưa rõ"
-        }
     }
 }

@@ -26,8 +26,11 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
     /// The player tapped Mark on the Watch right after it.
     var isMarked = false
     var isToRecord: Bool { isFilmed && outcome == nil }
+    /// Of the kinds the advice counts.
+    var isGround: Bool { OutcomeQueue.ground.contains(kind) }
     var isAdded: Bool { modelKind == nil }
-    var zone: CourtZone { CourtZone(depth: depth) }
+    /// `nil` without a place.
+    var zone: StandingZone? { Advice.zone(depth) }
 
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 

@@ -27,9 +27,10 @@ enum HomeSubject: Equatable {
     private static func leavesResults(_ story: AnalysisStory) -> Bool { story.state == .noVideo || story.session.isLocated }
 
     /// One line for the strip.
-    func summary(forehandsIn share: Double?) -> String {
+    /// `headline`: how the session was, once it is known.
+    func summary(_ headline: String?) -> String {
         switch self {
-        case .result(let minutes): return "\(minutes.strokes) cú" + (share.map { ", thuận tay vào \(Format.percent($0))" } ?? "")
+        case .result(let minutes): return headline ?? "\(minutes.strokes) \(minutes.caption)"
         case .plays(let plays): return plays?.headline ?? "Quay không cần Watch"
         case .analysis(let story, _): return story.title
         case .unknown: return "Đang mở…"

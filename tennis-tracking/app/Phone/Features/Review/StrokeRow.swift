@@ -47,7 +47,7 @@ struct StrokeRow: View {
                 HStack(spacing: Space.xs) { Text("\(time) ·"); choose }
             }
         } else {
-            Text(item.depth == nil ? time : "\(time) · \(item.zone.title)")
+            Text(item.zone.map { "\(time) · \($0.title)" } ?? time)
         }
     }
 }
@@ -56,7 +56,7 @@ extension StrokeItem {
     /// The whole line for VoiceOver. `note`: instead of where it was hit.
     func spoken(note: String? = nil) -> String {
         var parts = [kind.title, "lúc \(Format.clock(minute * 60))"]
-        if let note { parts.append(note) } else if depth != nil { parts.append(zone.title) }
+        if let note { parts.append(note) } else if let zone { parts.append(zone.title) }
         if kind != .none { parts.append(outcome.map { "kết quả " + $0.title } ?? "chưa chấm") }
         if isMarked { parts.append("đã đánh dấu") }
         return parts.joined(separator: ", ")

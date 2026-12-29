@@ -3,17 +3,21 @@ import TennisCore
 
 /// What the row of an earlier session says about its results.
 struct SessionDigest: Equatable, Sendable {
-    /// Forehands that can be watched and have no result.
+    /// Strokes that can be watched and have no result.
     let open: Int
-    /// Of the forehands with a clear result; `nil` with too few of them.
-    let shareIn: Double?
+    /// Of the kind with the most results; `nil` when no kind has enough of them.
+    let rate: KindRate?
 
     init(_ session: SessionRows) {
-        open = OutcomeQueue.forehands(session.filmedRows).count
-        shareIn = InRate(forehandsOf: session.rows).share
+        open = OutcomeQueue.ground(session.filmedRows).count
+        rate = session.rates.first { $0.share != nil }
     }
 
     /// Results that are missing come first: they are what the player can change.
-    var text: String? { open > 0 ? "còn \(open) cú" : shareIn.map { "vào \(Format.percent($0))" } }
-    var spoken: String? { open > 0 ? "còn \(open) cú thuận tay chưa chấm" : shareIn.map { "thuận tay vào sân \(Format.percent($0))" } }
+    var text: String? { open > 0 ? "còn \(open) cú" : words(\.shortTitle) }
+    var spoken: String? { open > 0 ? "còn \(open) cú chưa chấm" : words(\.title) }
+
+    private func words(_ name: (StrokeKind) -> String) -> String? {
+        rate.flatMap { rate in rate.share.map { "\(name(rate.kind).lowercased()) vào \(Format.percent($0))" } }
+    }
 }

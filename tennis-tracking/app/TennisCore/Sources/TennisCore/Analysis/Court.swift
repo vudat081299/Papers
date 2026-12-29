@@ -15,11 +15,11 @@ public enum Court {
         let singles = [("left_singles", singlesInset), ("right_singles", width - singlesInset)]
         let center = [("center", width / 2)]
         let rows: [(String, Double, [(String, Double)])] = [
-            ("near_base", 0, doubles + singles),
+            ("near_base", 0, doubles + singles + center),
             ("near_service", serviceLine, singles + center),
             ("net", net, doubles + singles + center),
             ("far_service", farService, singles + center),
-            ("far_base", length, doubles + singles)
+            ("far_base", length, doubles + singles + center)
         ]
         return rows.flatMap { row in
             row.2.sorted { $0.1 < $1.1 }.map { (name: row.0 + "_" + $0.0, position: Point2(x: row.1, y: $0.1)) }

@@ -1,9 +1,10 @@
 import SwiftUI
 import TennisCore
 
-/// The court seen from above, near end at the bottom: which crossing comes next, which are done. A tap chooses another one.
+/// The court seen from above, turned so that left and right are as in the picture: which crossing comes next, which are done. A tap chooses another one.
 @MainActor
 struct MiniCourt: View {
+    var place = CameraPlace.corner
     let done: Set<String>
     let target: String
     /// Fits the others worst: it needs another tap.
@@ -27,11 +28,18 @@ struct MiniCourt: View {
         }
         .accessibilityRepresentation {
             Picker("Điểm đang chạm", selection: Binding(get: { target }, set: { onPick($0) })) {
-                ForEach(CalibrationModel.order, id: \.self) { name in
-                    Text(CourtNames.title(name) + (name == worst ? ", lệch nhiều nhất" : done.contains(name) ? ", đã chạm" : "")).tag(name)
+                ForEach(place.crossings, id: \.self) { name in
+                    Text(CourtNames.title(name, from: place) + (name == worst ? ", lệch nhiều nhất" : done.contains(name) ? ", đã chạm" : "")).tag(name)
                 }
             }
         }
+    }
+
+    /// The phone at the net looks the other way. Turned around, a court looks the same.
+    private func shown(_ point: Point2) -> Point2 { place == .corner ? point : Point2(x: Court.length - point.x, y: Court.width - point.y) }
+
+    private var crossings: [(name: String, position: Point2)] {
+        place.crossings.compactMap { name in Court.position(named: name).map { (name, shown($0)) } }
     }
 
     private func nearest(to location: CGPoint, in size: CGSize) -> String? {
@@ -39,12 +47,12 @@ struct MiniCourt: View {
             let place = frame.place(point, in: size)
             return hypot(place.x - location.x, place.y - location.y)
         }
-        return Court.points.min { distance($0.position) < distance($1.position) }?.name
+        return crossings.min { distance($0.position) < distance($1.position) }?.name
     }
 
     private func shade(_ context: inout GraphicsContext, _ size: CGSize) {
         let side = frame.metre(in: size)
-        for cell in visible {
+        for cell in visible.map(shown) {
             let corner = frame.place(Point2(x: cell.x + 0.5, y: cell.y - 0.5), in: size)
             context.fill(Path(CGRect(x: corner.x, y: corner.y, width: side, height: side)), with: .color(.white.opacity(0.14)))
         }
@@ -52,7 +60,7 @@ struct MiniCourt: View {
 
     /// The two lines that cross at the point, because a name like "biên đơn" is easy to mix up.
     private func highlight(_ context: inout GraphicsContext, _ size: CGSize) {
-        guard let point = Court.position(named: target) else { return }
+        guard let point = Court.position(named: target).map(shown) else { return }
         var path = Path()
         for (a, b) in Court.lines where Self.runs(a, b, through: point) {
             path.move(to: frame.place(a, in: size))
@@ -70,7 +78,7 @@ struct MiniCourt: View {
     private func dots(_ context: inout GraphicsContext, _ size: CGSize) {
         // The singles and doubles lines are 1.4 m apart; their marks must not touch.
         let radius: CGFloat = min(6, frame.metre(in: size) * 0.6)
-        for point in Court.points where point.name != target {
+        for point in crossings where point.name != target {
             let centre = frame.place(point.position, in: size)
             let isDone = done.contains(point.name)
             if point.name == worst {
@@ -81,7 +89,7 @@ struct MiniCourt: View {
             circle(&context, centre, isDone ? radius : radius * 0.7, isDone ? Palette.good : .white.opacity(0.5))
             if isDone { tick(&context, centre, radius) }
         }
-        guard let point = Court.position(named: target) else { return }
+        guard let point = Court.position(named: target).map(shown) else { return }
         let centre = frame.place(point, in: size)
         circle(&context, centre, 11, .black.opacity(0.55))
         circle(&context, centre, 7, Palette.ball)

@@ -283,10 +283,11 @@ public struct SyncAck: Codable, Equatable, Sendable {
     }
 }
 
-/// Metadata of one `transferFile`. For a manifest, `index` is the number of chunks, `count` the number of samples
+/// Metadata of one `transferFile`. For the jolts, `count` is the number of swings and `crc32` the checksum of the file.
+/// For a manifest, `index` is the number of chunks, `count` the number of samples
 /// and `crc32` the checksum of the file. `session` lets the iPhone create a session that the Watch started alone.
 public struct TransferMetadata: Equatable, Sendable {
-    public enum Kind: String, Sendable { case chunk, manifest, log }
+    public enum Kind: String, Sendable { case chunk, jolts, manifest, log }
 
     public var kind: Kind
     public var sessionID: String
@@ -321,6 +322,7 @@ public struct TransferMetadata: Equatable, Sendable {
     public var item: TransferOutbox.Item {
         switch kind {
         case .chunk: return .chunk(index)
+        case .jolts: return .jolts
         case .manifest: return .manifest
         case .log: return .log
         }

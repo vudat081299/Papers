@@ -19,6 +19,9 @@ enum PersonBoxes {
         return withoutDuplicates(whole)
     }
 
+    /// Whether the picture shows where this person stands. The feet of somebody close to the phone, as at the net, lie below it.
+    static func showsFeet(_ box: CGRect, in size: CGSize) -> Bool { box.maxY <= size.height * 0.99 }
+
     private static func isCut(_ box: CGRect, by region: CGRect, in size: CGSize) -> Bool {
         let (dx, dy) = (edgeShare * region.width, edgeShare * region.height)
         return (region.maxY < size.height && box.maxY > region.maxY - dy)

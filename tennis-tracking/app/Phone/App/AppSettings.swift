@@ -10,6 +10,8 @@ final class AppSettings {
     var watchWrist: Hand { didSet { store.set(watchWrist.rawValue, forKey: "watchWrist") } }
     var introSeen: Bool { didSet { store.set(introSeen, forKey: "introSeen") } }
     /// `nil` until the player has chosen one: then it follows the racket hand.
+    /// Where the phone stood last.
+    var cameraPlace: CameraPlace { didSet { store.set(cameraPlace.rawValue, forKey: "cameraPlace") } }
     var guideCorner: String? { didSet { store.set(guideCorner, forKey: "guideCorner") } }
     var wideLens: Bool { didSet { store.set(wideLens, forKey: "wideLens") } }
     /// While filming, leave out what lies between the plays.
@@ -28,6 +30,7 @@ final class AppSettings {
         racketHand = store.string(forKey: "racketHand").flatMap(Hand.init(rawValue:)) ?? .right
         watchWrist = store.string(forKey: "watchWrist").flatMap(Hand.init(rawValue:)) ?? .right
         introSeen = store.bool(forKey: "introSeen")
+        cameraPlace = store.string(forKey: "cameraPlace").flatMap(CameraPlace.init(rawValue:)) ?? .corner
         guideCorner = store.string(forKey: "guideCorner")
         // The wide lens sees the whole baseline from 6 m; at 1x only about 7 of 11 m.
         wideLens = store.object(forKey: "wideLens") as? Bool ?? true

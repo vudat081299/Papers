@@ -5,49 +5,74 @@ import TennisCore
 enum CalibrationSolver {
     struct Solution: Sendable {
         var homography: Homography
+        /// Over every crossing, for the file.
         var rmsM: Double
-        /// The point that disagrees most with the others, to tap again first.
-        var worst: (name: String, metres: Double)?
+        /// Metres, over the crossings of the player's half: this decides.
+        var nearRMS: Double
+        /// The crossing without which the others agree best, to be tapped again first. `nil` with too few to tell.
+        var worst: String?
     }
 
-    enum Quality: Sendable { case good, fair, poor, bad }
+    enum Quality: Sendable { case good, fair, bad }
 
-    static func nearBaselineCount(_ points: [CalibrationPoint]) -> Int {
-        points.filter { $0.name.hasPrefix("near_base_") }.count
-    }
+    static func nearBaselineCount(_ points: [CalibrationPoint]) -> Int { count(points, on: "near_base_") }
+    static func nearServiceCount(_ points: [CalibrationPoint]) -> Int { count(points, on: "near_service_") }
+    static func nearCount(_ points: [CalibrationPoint]) -> Int { count(points, on: "near_") }
+    private static func count(_ points: [CalibrationPoint], on line: String) -> Int { points.filter { $0.name.hasPrefix(line) }.count }
 
     /// SPEC section 4: enough points, not all of them at the far end, where a fit leaves errors of metres near the camera,
     /// and no point so far off the others that the player would be placed wrongly.
-    static func isReady(_ points: [CalibrationPoint], solution: Solution?) -> Bool {
+    static func isReady(_ points: [CalibrationPoint], solution: Solution?, place: CameraPlace = .corner) -> Bool {
         guard let solution, !isMirrored(points, solution: solution) else { return false }
-        return quality(solution.rmsM) != .bad && points.count >= TennisConfig.calibrationMinPoints && nearBaselineCount(points) >= TennisConfig.calibrationMinNearBaseline
+        return quality(solution.nearRMS, place) != .bad && points.count >= place.minPoints && nearBaselineCount(points) >= place.minBaseline
+            && nearServiceCount(points) >= place.minService && nearCount(points) >= place.minNear
     }
 
-    /// Left and right tapped the wrong way round still fit perfectly, but only for a camera that looks from below the court.
+    /// Left and right tapped the wrong way round still fit perfectly, but only for a camera that looks from below the court, wherever it stands.
     static func isMirrored(_ points: [CalibrationPoint], solution: Solution) -> Bool {
         let court = points.compactMap { Court.position(named: $0.name) }
         return court.count > TennisConfig.homographyMinPoints && !court.contains(where: solution.homography.isInFront(court:))
     }
 
     static func solve(_ points: [CalibrationPoint]) -> Solution? {
-        let known = points.compactMap { point in Court.position(named: point.name).map { (point, $0) } }
-        let image = known.map { Point2(x: $0.0.px, y: $0.0.py) }
-        let court = known.map(\.1)
-        guard let homography = Homography.fit(image: image, court: court) else { return nil }
-        let errors = known.map { (name: $0.0.name, metres: homography.toCourt(Point2(x: $0.0.px, y: $0.0.py)).distance(to: $0.1)) }
-        return Solution(homography: homography, rmsM: homography.rms(image: image, court: court),
-                        worst: errors.max { $0.metres < $1.metres })
+        guard let homography = fit(points) else { return nil }
+        return Solution(homography: homography, rmsM: homography.rms(image: points.map(\.image), court: points.compactMap(\.court)),
+                        nearRMS: nearRMS(points, homography), worst: worst(points))
     }
 
-    static func quality(_ rms: Double) -> Quality {
-        if rms <= 0.15 { return .good }
-        if rms <= 0.35 { return .fair }
-        return rms <= TennisConfig.calibrationMaxRMS ? .poor : .bad
+    private static func fit(_ points: [CalibrationPoint]) -> Homography? {
+        let court = points.compactMap(\.court)
+        return court.count == points.count ? Homography.fit(image: points.map(\.image), court: court) : nil
     }
 
-    static func record(_ points: [CalibrationPoint], solution: Solution, width: Double, height: Double, validFrom: Double) -> CalibrationRecord {
+    static func nearRMS(_ points: [CalibrationPoint], _ homography: Homography) -> Double {
+        let near = points.filter { $0.name.hasPrefix("near_") }
+        return near.isEmpty ? 0 : homography.rms(image: near.map(\.image), court: near.compactMap(\.court))
+    }
+
+    /// Neither the largest error in metres, which is nearly always a far crossing, nor the one that moves the player most, which is one that
+    /// few others support. Simulated with a tap 30 to 80 pixels off among eight: this names it 97 times in 100, the others 51 and 27 times.
+    private static func worst(_ points: [CalibrationPoint]) -> String? {
+        // Four points always fit, five leave nothing to compare.
+        guard points.count > TennisConfig.homographyMinPoints + 1 else { return nil }
+        let misfits = points.compactMap { left -> (name: String, pixels: Double)? in
+            let others = points.filter { $0.name != left.name }
+            guard let map = fit(others) else { return nil }
+            return (left.name, others.reduce(0) { sum, point in
+                let off = point.court.map { map.toImage($0).distance(to: point.image) } ?? 0
+                return sum + off * off
+            })
+        }
+        return misfits.min { $0.pixels < $1.pixels }?.name
+    }
+
+    static func quality(_ rms: Double, _ place: CameraPlace = .corner) -> Quality {
+        rms > place.maxRMS ? .bad : rms <= 0.15 ? .good : .fair
+    }
+
+    static func record(_ points: [CalibrationPoint], solution: Solution, width: Double, height: Double, validFrom: Double, place: CameraPlace = .corner) -> CalibrationRecord {
         CalibrationRecord(validFrom: validFrom, imageWidth: width, imageHeight: height, points: points,
-                          homography: solution.homography.m, rmsM: solution.rmsM)
+                          homography: solution.homography.m, rmsM: solution.rmsM, place: place)
     }
 
     /// Centres of the one-metre squares around the court that are inside the picture.
@@ -63,4 +88,9 @@ enum CalibrationSolver {
         }
         return cells
     }
+}
+
+private extension CalibrationPoint {
+    var image: Point2 { Point2(x: px, y: py) }
+    var court: Point2? { Court.position(named: name) }
 }

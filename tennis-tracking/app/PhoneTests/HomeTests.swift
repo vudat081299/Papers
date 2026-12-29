@@ -34,17 +34,17 @@ final class HomeTests: XCTestCase {
     func testABegunSessionComesBeforeAnUntouchedOne() {
         let cards = [card("new"), card("old")]
         let task = NextTask(cards: cards, states: [:], rows: [rows("old", 40, recorded: 10), rows("new", 40, recorded: 0)])!
-        XCTAssertEqual(task, .recordForehands(open: 30, of: 40, cards[1]))
+        XCTAssertEqual(task, .recordGround(open: 30, of: 40, cards[1]))
         XCTAssertEqual(task.share, 0.25)
         XCTAssertEqual(task.title(isNewest: true), "Buổi này còn 30 cú chưa chấm")
-        XCTAssertEqual(task.remark, "Đã chấm 10 trên 40 cú thuận tay, mỗi cú một chạm")
+        XCTAssertEqual(task.remark, "Đã chấm 10 trên 40 cú thuận, trái, vô-lê")
     }
 
     func testMarkedStrokesThenTheWatchThenNothing() {
         let cards = [card("new")]
-        let marked = rows("new", 4, recorded: 1, kind: .backhand, marked: ["new0", "new2"])
+        let marked = rows("new", 4, recorded: 1, kind: .overhead, marked: ["new0", "new2"])
         XCTAssertEqual(NextTask(cards: cards, states: [:], rows: [marked]), .recordMarked(open: 1, of: 2, cards[0]))
-        let partlyFilmed = rows("new", 4, recorded: 1, kind: .backhand, marked: ["new0", "new2", "new3"], filmed: ["new0", "new1", "new2"])
+        let partlyFilmed = rows("new", 4, recorded: 1, kind: .overhead, marked: ["new0", "new2", "new3"], filmed: ["new0", "new1", "new2"])
         XCTAssertEqual(NextTask(cards: cards, states: [:], rows: [partlyFilmed]), .recordMarked(open: 1, of: 2, cards[0]))
         let waiting = NextTask(cards: cards, states: ["new": .waitingForWatch(received: 3, total: 12)], rows: [])
         XCTAssertEqual(waiting, .waitForWatch(received: 3, of: 12, cards[0]))
@@ -55,11 +55,39 @@ final class HomeTests: XCTestCase {
 
     func testDigestOfARow() {
         XCTAssertEqual(SessionDigest(rows("a", 40, recorded: 10)).text, "còn 30 cú")
-        XCTAssertEqual(SessionDigest(rows("a", 40, recorded: 40)).text, "vào 100%")
+        XCTAssertEqual(SessionDigest(rows("a", 40, recorded: 40)).text, "thuận tay vào 100%")
         XCTAssertNil(SessionDigest(rows("a", 5, recorded: 5)).text, "too few for a share")
     }
 
     // MARK: The top
+
+    func testASessionIsItsKindsBesideTheSameDrill() throws {
+        func played(_ day: Int, forehandsIn: Int?, drill: String? = "Đấu tập") -> SessionRows {
+            var info = info("s\(day)")
+            (info.startedAt, info.drill) = ("2026-01-\(10 + day)T08:00:00Z", drill)
+            func strokes(_ kind: StrokeKind, _ count: Int, _ landed: Int?) -> [ShotRow] {
+                (0..<count).map { index in ShotRow(eventID: "\(kind)\(index)", sessionID: info.sessionID, kind: kind, swingDPS: 1000 + Double(day), runMPS: nil, depthM: nil, minute: 0,
+                                          outcome: landed.map { index < $0 ? .in : .out }) }
+            }
+            return SessionRows(info: info, rows: strokes(.forehand, 40, forehandsIn) + strokes(.backhand, 32, nil) + strokes(.overhead, 9, nil))
+        }
+        let open = played(3, forehandsIn: nil)
+        let swing = SessionResult(open, among: [played(1, forehandsIn: 20), played(2, forehandsIn: 20, drill: "Khác"), open])
+        XCTAssertFalse(swing.isRate)
+        XCTAssertNil(swing.headline)
+        XCTAssertEqual(swing.rows.map(\.kind), [.forehand, .backhand], "nine serves are too few for a number")
+        XCTAssertEqual(swing.rows[0].earlier, [1001])
+        XCTAssertTrue(swing.legend.contains("1 buổi Đấu tập trước"))
+
+        let done = played(3, forehandsIn: 30)
+        let rate = SessionResult(done, among: [played(1, forehandsIn: 20), done])
+        XCTAssertEqual(rate.headline, "Thuận tay vào 75%")
+        XCTAssertEqual(rate.rows[0].earlier, [0.5])
+        XCTAssertEqual(rate.remark(rate.rows[1]), "32 cú, chưa chấm đủ")
+        XCTAssertEqual(rate.text(rate.rows[1]), "–")
+        let nameless = played(3, forehandsIn: 30, drill: nil)
+        XCTAssertTrue(SessionResult(nameless, among: [nameless]).legend.contains("Đặt tên bài tập"))
+    }
 
     func testTheRingCountsMinutesMissesAndMarks() {
         let items = [(0.5, ShotOutcome.in), (0.7, .out), (2.2, .net)].enumerated().map { index, stroke in

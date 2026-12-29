@@ -6,6 +6,7 @@ import TennisCore
 final class Recorder {
     let store: SessionStore
     private let sensor = MotionSensor()
+    private let accelerometer: FastAccelerometer = BatchedAccelerometer()
     private let workout = WorkoutKeeper()
     private var pipeline: RecordingPipeline?
     private var clock: ClockAnchor?
@@ -106,6 +107,8 @@ final class Recorder {
         if sensor.lastError != nil { throw RecorderProblem.motionRefused }
         if pipeline.buffer.receivedCount == 0 { throw RecorderProblem.noSamples }
         if workout.hasFailed { throw RecorderProblem.workoutFailed }
+        // Only the racket arm feels the ball. The session does not wait for these samples and goes on without them.
+        if info.measuresSwing { pipeline.catchJolts(with: accelerometer) { Log.fail(.sensor, "fast accelerometer", $0) } }
         return pipeline.earlierMarks
     }
 

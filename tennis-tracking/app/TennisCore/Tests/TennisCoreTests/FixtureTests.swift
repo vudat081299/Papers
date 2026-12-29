@@ -315,34 +315,119 @@ final class FixtureTests: XCTestCase {
         XCTAssertNil(SwingCurve.usual(Array(fixture.usual.curves.prefix(29))))
     }
 
-    func testArm() throws {
+    func testWrist() throws {
         struct Samples: Decodable { let t: [Double]; let acc, gyro, gravity: [Vec3] }
-        struct Case: Decodable { let name: String; let samples: Samples; let center: Double; let side: Int; let expected: String? }
+        struct Expected: Decodable { let snap_s: Double?; let wrist: String?; let height_deg, roll_deg: Int? }
+        struct Case: Decodable { let name: String; let samples: Samples; let center: Double; let side: Int; let hand: Hand; let expected: Expected }
         struct Side: Decodable { let force_x: [Float]; let expected: Int }
-        struct Pack: Decodable { let degrees: [[Double]]; let expected: String }
+        struct Pack: Decodable { let points: [[Double]]; let pull: [Double]; let expected: String }
         struct Fixture: Decodable { let cases: [Case]; let sides: [Side]; let pack: Pack }
-        let fixture = try load(Fixture.self, "arm.json")
+        let fixture = try load(Fixture.self, "wrist.json")
         XCTAssertFalse(fixture.cases.isEmpty)
+        func same(_ mine: Int?, _ theirs: Int?, _ name: String) { assertClose(mine.map(Double.init), theirs.map(Double.init), 1, name) }
         for item in fixture.cases {
             let samples = item.samples.t.indices.map { i in
                 MotionSample(t: item.samples.t[i], seq: UInt32(i), acc: item.samples.acc[i], gyro: item.samples.gyro[i], gravity: item.samples.gravity[i], quat: .zero)
             }
-            let made = ForearmPath.make(samples, around: item.center, side: item.side)
-            guard let made, let expected = item.expected else { XCTAssertEqual(made, item.expected, item.name); continue }
-            let (mine, theirs) = (try XCTUnwrap(Data(base64Encoded: made)), try XCTUnwrap(Data(base64Encoded: expected)))
-            XCTAssertEqual(mine.count, 153, item.name)
-            XCTAssertEqual(mine.count, theirs.count, item.name)
-            // The difference of two bytes is their distance round the circle.
-            for (index, pair) in zip(mine, theirs).enumerated() {
-                XCTAssertLessThanOrEqual(Int8(bitPattern: pair.0 &- pair.1).magnitude, 1, "\(item.name), byte \(index)")
+            let made = WristRecord(samples, around: item.center, side: item.side, hand: item.hand)
+            assertClose(made.snapS, item.expected.snap_s, 0.001, item.name + " snap")
+            same(made.heightDeg, item.expected.height_deg, item.name + " height")
+            same(made.rollDeg, item.expected.roll_deg, item.name + " roll")
+            guard let text = made.wrist, let expected = item.expected.wrist else { XCTAssertEqual(made.wrist, item.expected.wrist, item.name); continue }
+            XCTAssertEqual(text.count, expected.count)
+            let (mine, theirs) = (try XCTUnwrap(WristPath(packed: text)), try XCTUnwrap(WristPath(packed: expected)))
+            for index in 0..<WristPath.count {
+                let away = mine.points[index] - theirs.points[index]
+                XCTAssertLessThanOrEqual((away * away).sum().squareRoot(), 0.008, "\(item.name), point \(index)")
+                XCTAssertEqual(mine.pull[index], theirs.pull[index], accuracy: TennisConfig.webWristUnitG + 1e-9, "\(item.name), pull \(index)")
             }
         }
         for item in fixture.sides {
             let samples = item.force_x.map { MotionSample(t: 0, seq: 0, acc: .zero, gyro: .zero, gravity: Vec3(x: -$0, y: 0, z: 0), quat: .zero) }
-            XCTAssertEqual(ForearmPath.side(samples), item.expected, "\(item.force_x)")
+            XCTAssertEqual(WristPath.side(samples), item.expected, "\(item.force_x)")
         }
-        XCTAssertEqual(ForearmPath.pack(fixture.pack.degrees.flatMap { $0 }), fixture.pack.expected)
-        XCTAssertNil(ForearmPath.pack([0, .nan]))
+        XCTAssertEqual(WristPath(points: fixture.pack.points.map { SIMD3($0) }, pull: fixture.pack.pull).packed, fixture.pack.expected)
+        XCTAssertNil(WristPath(packed: fixture.pack.expected), "a path of another length")
+    }
+
+    func testGroups() throws {
+        struct Expected: Decodable { let state: StrokeGroups.State; let letters: [String?] }
+        struct Case: Decodable { let name: String; let wrists: [String]; let ends: [Int]; let expected: Expected }
+        struct Fixture: Decodable { let cases: [Case] }
+        let cases = try load(Fixture.self, "groups.json").cases
+        XCTAssertEqual(Set(cases.map(\.expected.state)), [.split, .one, .few])
+        for item in cases {
+            let groups = try XCTUnwrap(StrokeGroups(wrists: item.wrists, ends: item.ends))
+            XCTAssertEqual(groups.state, item.expected.state, item.name)
+            XCTAssertEqual(groups.letters, item.expected.letters, item.name)
+        }
+        XCTAssertNil(StrokeGroups(wrists: [], ends: []))
+        XCTAssertNil(StrokeGroups(wrists: ["AAAA"], ends: [1]))
+    }
+
+    func testAdvice() throws {
+        struct Session: Decodable {
+            let id: [String]; let t: [Double]; let kind: [StrokeKind]; let way: [String?]; let depth_m, run_mps: [Double?]; let outcome: [ShotOutcome?]; let marked, can_watch: [Bool]
+
+            var strokes: [AdviceStroke] {
+                id.indices.map { AdviceStroke(id: id[$0], t: t[$0], kind: kind[$0], outcome: outcome[$0], depthM: depth_m[$0], runMPS: run_mps[$0],
+                                              way: way[$0].map { $0 == "odd" ? .odd : .group($0) }, isMarked: marked[$0], canWatch: can_watch[$0]) }
+            }
+        }
+        struct Top: Decodable { let scope: String; let kind: StrokeKind; let zone, way: String?; let n, k: Int; let score: Double }
+        struct Lost: Decodable {
+            let grade: LostReport.Grade; let why: LostReport.Missing?; let n, k, tests, sessions, same: Int; let top: Top?; let d, lo, hi: Double?; let p: Double
+        }
+        struct Next: Decodable, Equatable { let `do`: String; let `try`, kind, zone, way: String? }
+        struct Rate: Decodable { let kind: StrokeKind; let n, known, `in`: Int; let rate: Double? }
+        struct Expected: Decodable { let lost: Lost; let next: Next; let review: [[String]]; let rates: [Rate] }
+        struct Case: Decodable { let name: String; let sessions: [Session]; let expected: Expected }
+        struct Zone: Decodable { let depth_m: Double?; let expected: StandingZone? }
+        struct Fixture: Decodable { let cases: [Case]; let zones: [Zone] }
+
+        func names(_ cell: LostReport.Cell?) -> [String?] {
+            switch cell?.scope {
+            case nil: return [nil, nil, nil, nil]
+            case .kind: return ["kind", cell?.kind.rawValue, nil, nil]
+            case .zone(let zone): return ["zone", cell?.kind.rawValue, zone.rawValue, nil]
+            case .way(let way): return ["way", cell?.kind.rawValue, nil, way]
+            }
+        }
+        func next(_ practice: NextPractice) -> Next {
+            switch practice {
+            case .keep: return Next(do: "keep", try: nil, kind: nil, zone: nil, way: nil)
+            case .record: return Next(do: "record", try: nil, kind: nil, zone: nil, way: nil)
+            case .attempt(let attempt, let cell):
+                let names = names(cell)
+                return Next(do: "cell", try: attempt.rawValue, kind: names[1], zone: names[2], way: names[3])
+            }
+        }
+
+        let fixture = try load(Fixture.self, "advice.json")
+        XCTAssertEqual(fixture.cases.count, 11)
+        for item in fixture.cases {
+            let sessions = item.sessions.map(\.strokes), expected = item.expected
+            let lost = Advice.lost(sessions), pooled = lost.top?.pooled
+            XCTAssertEqual(lost.grade, expected.lost.grade, item.name)
+            XCTAssertEqual(lost.missing, expected.lost.why, item.name)
+            XCTAssertEqual([lost.strokes, lost.misses, lost.tests, pooled?.sessions ?? 0, pooled?.same ?? 0],
+                           [expected.lost.n, expected.lost.k, expected.lost.tests, expected.lost.sessions, expected.lost.same], item.name)
+            XCTAssertEqual(names(lost.top), [expected.lost.top?.scope, expected.lost.top?.kind.rawValue, expected.lost.top?.zone, expected.lost.top?.way], item.name)
+            XCTAssertEqual([lost.top?.strokes, lost.top?.misses], [expected.lost.top?.n, expected.lost.top?.k], item.name)
+            assertClose(lost.top?.score, expected.lost.top?.score, 1e-6, item.name)
+            assertClose(lost.top?.extra, expected.lost.d, 1e-6, item.name)
+            assertClose(pooled?.low, expected.lost.lo, 1e-6, item.name)
+            assertClose(pooled?.high, expected.lost.hi, 1e-6, item.name)
+            assertClose(pooled?.p ?? 1, expected.lost.p, 1e-6, item.name)
+            XCTAssertEqual(next(Advice.next(lost)), expected.next, item.name)
+            let last = try XCTUnwrap(sessions.last)
+            XCTAssertEqual(Advice.review(last, lost).map { [$0.id, $0.reason.rawValue] }, expected.review, item.name)
+            let rates = Advice.rates(last)
+            XCTAssertEqual(rates.map(\.kind), expected.rates.map(\.kind), item.name)
+            XCTAssertEqual(rates.map { [$0.strokes, $0.known, $0.landed] }, expected.rates.map { [$0.n, $0.known, $0.in] }, item.name)
+            for (rate, wanted) in zip(rates, expected.rates) { assertClose(rate.share, wanted.rate, 1e-6, item.name) }
+        }
+        for zone in fixture.zones { XCTAssertEqual(Advice.zone(zone.depth_m), zone.expected, "\(zone.depth_m ?? .nan)") }
     }
 
     func testWebExport() throws {

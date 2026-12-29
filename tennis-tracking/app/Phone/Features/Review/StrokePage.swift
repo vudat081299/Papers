@@ -27,15 +27,23 @@ struct StrokePage: View {
             if let clip {
                 PagePart("Cổ tay xoay nhanh cỡ nào", remark: aboutTheCurve) {
                     SpeedCurve(curve: curve, clip: clip).frame(height: 96)
-                    if let company = curve?.company { SwingCompanyLegend(company: company) }
+                    if let company = curve?.company {
+                        SwingCompanyLegend(company: company)
+                        note(company)
+                    }
                 }
             } else {
+                if let company = curve?.company { note(company) }
                 Text(aboutTheCurve).font(.footnote).foregroundStyle(Palette.faint)
             }
         }
         .padding(.horizontal, Space.page)
         .padding(.top, 18)
         .padding(.bottom, Space.l)
+    }
+
+    private func note(_ company: SwingCompany) -> some View {
+        Text(company.note(item.kind)).font(.footnote).foregroundStyle(Palette.faint)
     }
 
     @ViewBuilder private var correction: some View {

@@ -62,10 +62,6 @@ final class ReviewTests: XCTestCase {
         for index in late.rows.indices { late.rows[index].recordedAt = 9 }
         XCTAssertEqual(SessionRows.unverified([late] + clear, used: 4), 1)
         XCTAssertEqual(SessionRows.unverified([late] + clear, used: 5), 2)
-        let practice = try XCTUnwrap(PracticeSuggestion(report)).explanation.joined(separator: " ")
-        XCTAssertTrue(practice.contains("Không phải đứng yên"))
-        XCTAssertFalse(practice.contains("bớt"), "the app has tried nothing, so it promises nothing")
-
         // Forehands without a position are lost to the answer, and the player is told.
         var lost = clear
         for index in 0..<50 { lost[2].rows[index].depthM = nil }
@@ -105,7 +101,7 @@ final class ReviewTests: XCTestCase {
         let before = (1...needed).map { SessionRows(info: info($0, drill: "chéo sân "), rows: rows("s\($0)", swing: 1400 + Double($0))) }
         let now = SessionRows(info: info(20, drill: "chéo sân"), rows: rows("s20", missRunning: 20, missStanding: 18, swing: 2400))
         let made = SessionComparison.make(current: "s20", sessions: before + [now])
-        XCTAssertEqual(made.map(\.metric), [.inRate, .forehandSwing, .backhandSwing])
+        XCTAssertEqual(made.map(\.metric), [.rate(.forehand), .swing(.forehand), .swing(.backhand)])
         XCTAssertEqual(made.map(\.verdict), [.low, .high, .notEnough])
         XCTAssertTrue(made[0].sentence.contains(Format.percent(made[0].usual!.upperBound)))
         XCTAssertNil(made[2].current)
@@ -132,7 +128,7 @@ final class ReviewTests: XCTestCase {
 
         // Watch on the other hand: no swing numbers now, and none taken from such sessions later.
         let otherHand = SessionRows(info: info(20, drill: "chéo sân", wrist: .left), rows: now.rows)
-        XCTAssertEqual(SessionComparison.make(current: "s20", sessions: before + [otherHand]).map(\.metric), [.inRate])
+        XCTAssertEqual(SessionComparison.make(current: "s20", sessions: before + [otherHand]).map(\.metric), [.rate(.forehand)])
         let mixed = before.map { SessionRows(info: info($0.info.sessionID == "s1" ? 1 : 2, drill: "chéo sân", wrist: .left), rows: $0.rows) }
         XCTAssertEqual(SessionComparison.make(current: "s20", sessions: mixed + [now])[1].earlier.count, 0)
     }
@@ -218,6 +214,15 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(decide(70, [far]), .ask)
         XCTAssertEqual(decide(70, [far], absent: 50), .keepLooking)
         XCTAssertEqual(decide(70, [outside]), .keepLooking)
+
+        // From the net the one who leaves is not seen any more, and the opponent may come instead.
+        let volley = Point2(x: 8, y: 5)
+        func fromNet(_ now: Double, _ lastSeen: Point2) -> WearerPolicy.Decision {
+            WearerPolicy.decide(lastSeen: (0, lastSeen), absentSince: nil, now: now, people: [near], place: .net)
+        }
+        XCTAssertEqual(fromNet(2.5, volley), .resume(near), "back from a volley")
+        XCTAssertEqual(fromNet(8, volley), .ask)
+        XCTAssertEqual(fromNet(8, last), .resume(near))
 
         var company = WearerPolicy.Company()
         func saw(_ people: [Point2], _ now: Double, wearer: Bool = true) { company.saw(people, onHalfOf: last, at: now, isWearerThere: wearer) }

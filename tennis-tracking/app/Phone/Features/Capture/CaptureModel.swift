@@ -76,7 +76,8 @@ final class CaptureModel {
     var session: AVCaptureSession { engine.session }
     var isRecording: Bool { phase == .recording }
     var isBusy: Bool { [.starting, .recording, .finishing].contains(phase) }
-    var lens: CameraLens { app.settings.wideLens && CaptureEngine.hasUltraWide ? .ultraWide : .wide }
+    /// At the net only 1× shows the feet large enough.
+    var lens: CameraLens { app.settings.cameraPlace == .corner && app.settings.wideLens && CaptureEngine.hasUltraWide ? .ultraWide : .wide }
     /// The Watch's own word when it is there, the player's choice otherwise.
     var isOnWrongWrist: Bool { (app.link.status?.wrist ?? app.settings.watchWrist) != (recording?.info.racketHand ?? app.settings.racketHand) }
 
@@ -142,6 +143,14 @@ final class CaptureModel {
         app.settings.wideLens = lens == .ultraWide
         camera.forgetFraming()
         await open()
+    }
+
+    func stand(_ place: CameraPlace) async {
+        guard phase == .ready, place != app.settings.cameraPlace else { return }
+        let before = lens
+        app.settings.cameraPlace = place
+        camera.moved()
+        if lens != before { await open() }
     }
 
     func useCalibration(_ record: CalibrationRecord) async {

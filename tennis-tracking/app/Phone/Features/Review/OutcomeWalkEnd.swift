@@ -4,8 +4,13 @@ import TennisCore
 /// The end of a walk: what the taps have brought, and what to do next.
 @MainActor
 struct OutcomeWalkEnd<Misses: View>: View {
+    /// The last tap, or all that was said to have gone in; `nil` when there is nothing to take back.
+    let undo: String?
+    let onUndo: () -> Void
     let title: String
     let tally: OutcomeTally
+    /// Of the session, a kind at a time; only the ones with a share.
+    var rates: [KindRate] = []
     let note: String
     /// Strokes on the way to the next answer.
     let goal: (done: Int, total: Int)?
@@ -25,6 +30,7 @@ struct OutcomeWalkEnd<Misses: View>: View {
                     ChipFlow(spacing: Space.xl) { ForEach(ShotOutcome.buttons, id: \.self) { count($0) } }
                 }
             }
+            if undo != nil { PagePart { WalkUndo(text: undo, onUndo: onUndo) } }
             PagePart("Tiếp theo", isFirst: tally.recorded == 0) {
                 if !note.isEmpty { Text(note).font(.subheadline) }
                 if let goal { GoalBar(title: "Tới lần tính sau", done: goal.done, goal: goal.total) }
@@ -36,7 +42,8 @@ struct OutcomeWalkEnd<Misses: View>: View {
 
     private var answer: String {
         if tally.recorded == 0 { return "Không còn cú nào cần chấm" }
-        return tally.rate.share.map { "\(Format.percent($0)) vào sân" } ?? "Đã chấm \(tally.recorded) cú"
+        let words = rates.prefix(2).compactMap { rate in rate.share.map { "\(rate.kind.title) vào \(Format.percent($0))" } }
+        return words.isEmpty ? "Đã chấm \(tally.recorded) cú" : words.joined(separator: ", ")
     }
 
     @ViewBuilder private var next: some View {

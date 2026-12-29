@@ -27,16 +27,21 @@ struct OutcomeSummary: View {
     private var headline: some View {
         SideBySide {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                if tally.rate.known > 0 {
+                if kind == nil, tally.recorded > 0 {
+                    // No share: kinds are never counted together.
+                    Text(Format.count(tally.recorded)).font(.largeTitle.bold().monospacedDigit()).tracking(-1).contentTransition(.numericText())
+                    Text("cú đã chấm").font(.headline)
+                } else if tally.rate.known > 0 {
                     Text(tally.rate.share.map(Format.percent) ?? "\(tally.rate.landed)/\(tally.rate.known)")
                         .font(.largeTitle.bold().monospacedDigit()).tracking(-1).contentTransition(.numericText())
-                    Text(kind == nil ? "vào sân" : "\(name) vào sân").font(.headline)
+                    Text("\(name) vào sân").font(.headline)
                 } else {
                     Text(kind == nil ? "Chưa có kết quả nào" : "Chưa có kết quả \(name)").font(.headline)
                 }
             }
         } trailing: {
-            Text([0, tally.total].contains(tally.rate.known) ? "\(tally.total) cú" : "\(tally.rate.known) cú rõ kết quả").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            Text(kind == nil || [0, tally.total].contains(tally.rate.known) ? "\(tally.total) cú" : "\(tally.rate.known) cú rõ kết quả")
+                .font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
         }
         .accessibilityElement(children: .combine)
     }

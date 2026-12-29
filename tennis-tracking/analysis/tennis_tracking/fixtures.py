@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import arm, config, court, curves, detect, devices, formats, hands, heart, plays, scan, stats, sync, track, webexport, window
+from . import config, court, curves, detect, devices, formats, groups, hands, heart, losses, plays, scan, stats, sync, track, webexport, window, wrist
 from .shots import ShotRow
 
 
@@ -641,7 +641,7 @@ def web_export(rng) -> dict:
     assert curves[0][0] is None and curves[0][-1] is not None and any(None in c for c in curves[1:])
     assert None in [s["x"] for s in a["strokes"]] and None in a["track"]["x"] and max(v or 0 for v in a["track"]["x"]) > 20
     assert [s["marked"] for s in a["strokes"]].count(True) == 3 and a["blocks"][0]["start_s"] is not None
-    assert {s["arm"] for s in a["strokes"]} == {None}  # rotation alone does not tell which way is up
+    assert {s["wrist"] for s in a["strokes"]} == {None} == {s["snap_s"] for s in a["strokes"]}  # rotation alone does not tell which way is up
     assert not b["measures_swing"] and b["track"] is None and {s["curve"] for s in b["strokes"]} == {None} == {k["start_s"] for k in b["blocks"]}
     pulses = [s["bpm"] for s in a["strokes"]]
     assert None in pulses and 98 in pulses and a["energy_kcal"] == 42 and len(a["devices"]) == 2 and a["plays"] and a["film_s"] > 0
@@ -656,14 +656,24 @@ def web_export(rng) -> dict:
     }
 
 
-def _swing(rng, *, sweep: float, heading: float, other_way: bool = False, hole: tuple | None = None) -> np.ndarray:
-    """2.6 s of a forearm that turns `sweep` degrees to the left while it rises and rolls; `heading` is any direction."""
-    t = np.round(50 + np.arange(130) * 0.02 + rng.uniform(-0.002, 0.002, 130), 5)
-    u = t - 51.3
-    ramp = 1 / (1 + np.exp(-u / 0.06))
-    azimuth, elevation, roll = heading + sweep * (ramp - 0.5), -20 + 45 * ramp, 60 - 70 / (1 + np.exp(-(u - 0.03) / 0.05))
-    turned = np.array([arm._turn(np.radians([[0, 0, a]]))[0] @ arm._turn(np.radians([[0, -e, 0]]))[0] @ arm._turn(np.radians([[r, 0, 0]]))[0]
-                       for a, e, r in zip(azimuth, elevation, roll)])
+def _swing(rng, *, sweep: float, heading: float = 0.0, other_way: bool = False, jolt: float = 6.0, hole: tuple | None = None) -> np.ndarray:
+    """2.6 s of a wrist that goes round `sweep` degrees to the left while it rises, and is jolted by a ball. The forearm goes with it."""
+    t = np.round(50 + np.arange(260) * 0.01 + rng.uniform(-0.001, 0.001, 260), 5)
+
+    def angles(u):
+        ramp = 1 / (1 + np.exp(-u / 0.06))
+        return heading + sweep * (ramp - 0.5), -20 + 45 * ramp, 60 - 70 / (1 + np.exp(-(u - 0.03) / 0.05))
+
+    def place(u):
+        azimuth, elevation, _ = np.radians(angles(u))
+        ahead = np.radians(heading) + np.sign(sweep) * np.pi / 2
+        reach = 0.55 * np.stack([np.cos(azimuth) * np.cos(elevation), np.sin(azimuth) * np.cos(elevation), np.sin(elevation)], axis=1)
+        return reach + (0.25 * np.tanh(u / 0.15))[:, None] * abs(sweep) / 150 * np.array([np.cos(ahead), np.sin(ahead), 0])
+
+    u, h = t - 51.3, 1e-3
+    pull = (place(u + h) - 2 * place(u) + place(u - h)) / h**2 / wrist.GRAVITY
+    turned = np.array([wrist.turns(np.radians([[0, 0, a]]))[0] @ wrist.turns(np.radians([[0, -e, 0]]))[0] @ wrist.turns(np.radians([[r, 0, 0]]))[0]
+                       for a, e, r in zip(*angles(u))])
     if other_way:
         turned = turned @ np.diag([-1.0, -1.0, 1.0])
     # The rate that carries each sample to the next, split evenly over the two.
@@ -674,35 +684,123 @@ def _swing(rng, *, sweep: float, heading: float, other_way: bool = False, hole: 
     s["t"], s["seq"] = t, np.arange(len(t))
     s["gyro"] = np.round(np.concatenate([rate[:1], (rate[1:] + rate[:-1]) / 2, rate[-1:]]) + rng.normal(0, 0.01, (len(t), 3)), 4)
     s["gravity"] = np.round(-turned[:, 2, :], 5)
-    s["acc"] = np.round(rng.normal(0, 0.05, (len(t), 3)), 4)
+    felt = np.einsum("nji,nj->ni", turned, pull) + rng.normal(0, 0.03, (len(t), 3))
+    hit = 130 + 2
+    felt[hit] += jolt * np.array([0.3, 0.8, 0.52])
+    felt[hit + 1] -= 1.2 * jolt * np.array([0.3, 0.8, 0.52])  # it rings, and the ringing is the larger part
+    s["acc"] = np.round(-felt, 4)
     return s if hole is None else s[(u < hole[0]) | (u > hole[1])]
 
 
-def arms(rng) -> dict:
+def wrists(rng) -> dict:
     cases = []
 
-    def add(name, side, there, **how):
+    def add(name, side, there, snapped=True, held=True, hand="right", **how):
         s = _swing(rng, **how)
-        text = arm.make(s["t"], window.channels(s, "right")[0], s["gyro"], 51.3, side)
-        assert (text is not None) == there, name
-        cases.append({"name": name, "samples": {"t": s["t"].tolist()} | {c: np.reshape(_f32(s[c]), (-1, 3)).tolist() for c in ("acc", "gyro", "gravity")},
-                      "center": 51.3, "side": side, "expected": text})
+        made = wrist.make(s["t"], window.channels(s, "right")[0], s["gyro"], 51.3, side, hand)
+        assert (made["wrist"] is not None, made["snap_s"] is not None, made["height_deg"] is not None) == (there, there and snapped, there and snapped and held), name
+        cases.append({"name": name, "samples": {"t": s["t"].tolist()} | {c: np.round(s[c].astype(float), 5).tolist() for c in ("acc", "gyro", "gravity")},
+                      "center": 51.3, "side": side, "hand": hand, "expected": made})
 
-    add("hand along x", 1, True, sweep=150, heading=40)
+    add("a forehand", 1, True, sweep=150, heading=40)
     add("the Watch worn the other way round", -1, True, sweep=150, heading=170, other_way=True)
     add("a backhand", 1, True, sweep=-140, heading=-75)
+    add("the forehand of a left-handed player", 1, True, sweep=-150, heading=10, hand="left")
+    add("no ball: the fastest turn stands in", 1, True, snapped=False, sweep=150, heading=0, jolt=0.5)
+    add("which way the hand is cannot be told", 0, True, held=False, sweep=150, heading=0)
     add("samples missing", 1, False, sweep=150, heading=0, hole=(0.5, 0.58))
-    add("the hand goes nowhere on the level", 1, False, sweep=4, heading=0)
-    add("which way the hand is cannot be told", 0, False, sweep=150, heading=0)
-    sides = [{"force_x": _f32(v), "expected": arm.hand_side(np.array([[x, 0, 0] for x in v]).reshape(-1, 3))} for v in ([-0.9, -0.5, 0.2], [0.7, 0.6], [0.1, -0.4], [])]
+    add("the wrist goes nowhere on the level", 1, False, sweep=1, heading=0)
+    sides = [{"force_x": _f32(v), "expected": wrist.hand_side(np.array([[x, 0, 0] for x in v]).reshape(-1, 3))} for v in ([-0.9, -0.5, 0.2], [0.7, 0.6], [0.1, -0.4], [])]
     assert [p["expected"] for p in sides] == [1, -1, 0, 0]
-    given = [[0, 0, 0], [180, 90, -180], [-90.2, 45.6, 179.6], [0.7, -0.7, 0.71]]
-    return {"cases": cases, "sides": sides, "pack": {"degrees": given, "expected": arm.pack(np.array(given))}}
+    points, pull = np.zeros((wrist.COUNT, 3)), np.zeros(wrist.COUNT)
+    points[:3], pull[:3] = [[0.1, -0.1, 0.006], [0.102, 0.9, -0.0019], [0.1059, 0.9, 0]], [0.09, 0.11, 99]  # halves, a step too long, a pull too hard
+    return {"cases": cases, "sides": sides, "pack": {"points": points[:3].tolist(), "pull": pull[:3].tolist(), "expected": wrist.pack(wrist.Path(points[:3], pull[:3]))}}
+
+
+def _ways(rng, plan: list[tuple[int, int]]) -> tuple[np.ndarray, list[int], list[str]]:
+    """Made-up paths of two ways of hitting: `plan` says how many of each a session has."""
+    rows, ends = [], []
+    u = wrist.GRID
+    for one, two in plan:
+        for low in rng.permutation([False] * one + [True] * two):
+            wide, rise, push = 0.6 + 0.05 * rng.normal(), (-0.5 if low else 0.9) + 0.18 * rng.normal(), (3.2 if low else 6.0) + 0.5 * rng.normal()
+            turn = push / wide * u
+            bend = 0.03 * rng.normal(size=3) * np.sin(3 * u + rng.uniform(0, 6))[:, None]
+            points = np.stack([-wide * (1 - np.cos(turn)), wide * np.sin(turn), rise * u + 0.8 * u * np.abs(u)], axis=1) + bend
+            rows.append(wrist.pack(wrist.Path(points - points[wrist.CENTER], 4 + 9 * np.exp(-0.5 * (u / 0.02) ** 2))))
+        ends.append(len(rows))
+    return rows, ends
+
+
+def group_cases(rng) -> dict:
+    cases = []
+
+    def add(name, plan, state, count):
+        rows, ends = _ways(rng, plan)
+        shapes = np.array([groups.shape(wrist.unpack(r)) for r in rows])
+        found, learnt = groups.learn(shapes, ends)
+        assert (found, len(learnt)) == (state, count), (name, found, len(learnt))
+        cases.append({"name": name, "wrists": rows, "ends": ends, "expected": {"state": found, "letters": groups.letters(shapes, learnt)}})
+
+    add("two ways", [(25, 6), (20, 12), (22, 9)], "split", 2)
+    add("one way", [(30, 0), (28, 0), (20, 0)], "one", 1)
+    add("too few to tell", [(12, 0), (13, 0)], "few", 1)
+    add("the second way comes later and overtakes the first, which keeps its letter", [(35, 0), (5, 30), (5, 40)], "split", 2)
+    return {"cases": cases}
+
+
+def advice_cases(rng) -> dict:
+    """Seasons with one weak spot each, and what the page and the app both have to say about them."""
+    cases = []
+
+    def stroke(chance, i: int, t: float, only: str | None = None) -> dict:
+        kind = only or str(rng.choice(["forehand", "backhand", "overhead", "forehand_volley"], p=[0.45, 0.4, 0.1, 0.05]))
+        depth = float(np.round(rng.normal(1.1, 0.8), 3))
+        way = {"forehand": "right-forehand-", "backhand": "right-backhand-"}.get(kind)
+        way = None if way is None else "odd" if rng.random() < 0.04 else way + ("B" if rng.random() < 0.35 else "A")
+        miss = rng.random() < chance(kind, losses.zone(depth), way)
+        return {"id": str(i), "t": round(t, 2), "kind": kind, "way": way, "depth_m": depth, "run_mps": round(float(rng.gamma(2, 0.7)), 2),
+                "outcome": (str(rng.choice(["net", "out"])) if miss else "in"), "marked": bool(rng.random() < 0.03), "can_watch": bool(rng.random() < 0.9)}
+
+    def add(name, chance, expected, count=8, each=60, change=lambda number, s: s, only=None) -> None:
+        sessions = []
+        for number in range(count):
+            t = np.cumsum(rng.uniform(3, 12, each))
+            sessions.append([change(number, stroke(chance, i, at, only)) for i, at in enumerate(t)])
+        rows = [[losses.Stroke(**s) for s in session] for session in sessions]
+        found, last = losses.lost(rows), rows[-1]
+        top = found.top
+        said = (found.grade, top and (top.scope, top.kind, top.zone, top.way) if found.found else found.why)
+        assert said == expected, (name, said, found.r)
+        lost = {"grade": found.grade, "why": found.why, "n": found.n, "k": found.k, "tests": len(found.cells),
+                "top": top and {"scope": top.scope, "kind": top.kind, "zone": top.zone, "way": top.way, "n": top.n, "k": top.k, "score": top.score},
+                "d": found.r.d, "lo": found.r.lo, "hi": found.r.hi, "p": found.r.p, "sessions": found.r.sessions, "same": found.r.same}
+        columns = [{key: [s[key] for s in session] for key in session[0]} for session in sessions]
+        cases.append({"name": name, "sessions": columns, "expected": {"lost": lost, "next": found.next(), "review": [list(r) for r in losses.review(last, found)], "rates": losses.rates(last)}})
+
+    def bare(_, s):
+        return s | {"outcome": None}
+
+    add("backhands from 1-2 m behind the baseline", lambda k, z, w: 0.6 if (k, z) == ("backhand", "mid") else 0.15, ("clear", ("zone", "backhand", "mid", None)))
+    add("every backhand", lambda k, z, w: 0.5 if k == "backhand" else 0.12, ("clear", ("kind", "backhand", None, None)), count=14)
+    add("one way of hitting a forehand", lambda k, z, w: 0.55 if w == "right-forehand-B" else 0.15, ("clear", ("way", "forehand", None, "right-forehand-B")), count=14)
+    add("only serves are missed more: they are not looked at", lambda k, z, w: 0.6 if k == "overhead" else 0.2, ("none", None))
+    add("a hint", lambda k, z, w: 0.42 if (k, z) == ("backhand", "mid") else 0.18, ("hint", ("zone", "backhand", "mid", None)), count=10)
+    add("no positions", lambda k, z, w: 0.45 if k == "backhand" else 0.15, ("clear", ("kind", "backhand", None, None)), change=lambda _, s: s | {"depth_m": None, "way": None})
+    add("backhands scored only when missed, in every other session", lambda k, z, w: 0.2, ("none", None),
+        change=lambda number, s: s | {"outcome": None} if number % 2 and s["kind"] == "backhand" and s["outcome"] == "in" else s)
+    add("a weak spot of long ago", lambda k, z, w: 0.2, ("none", None), count=52, each=24,
+        change=lambda number, s: s | {"outcome": "out"} if number < 12 and s["kind"] == "backhand" else s)
+    add("nothing scored yet", lambda k, z, w: 0.2, ("few", "results"), count=2, change=bare)
+    add("one kind from one place", lambda k, z, w: 0.3, ("few", "cells"), count=3, only="forehand", change=lambda _, s: s | {"depth_m": 0.5, "way": None})
+    add("two sessions", lambda k, z, w: 0.6 if k == "backhand" else 0.1, ("few", "sessions"), count=2)
+    edges = [-0.004, -0.006, 0.994, 0.995, 1.994, 1.995, None]
+    return {"cases": cases, "zones": [{"depth_m": d, "expected": losses.zone(d)} for d in edges]}
 
 
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
             "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans,
-            "web-export": web_export, "hands": hand_cases, "plays": play_cases, "arm": arms}
+            "web-export": web_export, "hands": hand_cases, "plays": play_cases, "wrist": wrists, "groups": group_cases, "advice": advice_cases}
 
 
 def write_all(directory: Path) -> list[Path]:

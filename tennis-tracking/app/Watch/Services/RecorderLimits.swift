@@ -1,6 +1,6 @@
 import Foundation
 
-/// Limits for starting and for going on. A recording takes about 23 MB an hour.
+/// Limits for starting and for going on. A recording takes about 23 MB an hour, and 4 KB more for every swing on a Watch with the fast accelerometer.
 enum RecorderLimits {
     static let minFreeBytesToStart: Int64 = 100_000_000
     static let minFreeBytesToContinue: Int64 = 20_000_000

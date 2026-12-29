@@ -15,6 +15,9 @@ struct CalibrateVideoView: View {
     private var duration: Double { max(1, model.bundle?.videoDuration ?? 1) }
     private var isFirst: Bool { model.bundle?.calibrations.isEmpty ?? true }
 
+    /// The film does not say it before the lines are marked, but most sessions are filmed as the last one was.
+    private var place: CameraPlace { model.bundle?.calibrations.last?.cameraPlace ?? model.app.settings.cameraPlace }
+
     var body: some View {
         NavigationStack {
             PictureStage { chooser } page: { ScrollView { next.padding(Space.page) } }
@@ -24,7 +27,7 @@ struct CalibrateVideoView: View {
         .task(id: second) { await load() }
         .fullScreenCover(isPresented: $isTapping) {
             if let still {
-                CalibrationView(image: still.image, validFrom: isFirst ? model.videoStart : still.time) { record in
+                CalibrationView(image: still.image, validFrom: isFirst ? model.videoStart : still.time, place: place) { record in
                     Task {
                         await model.calibrate(record)
                         dismiss()

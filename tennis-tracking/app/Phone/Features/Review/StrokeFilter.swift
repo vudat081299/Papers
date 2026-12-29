@@ -13,7 +13,8 @@ struct StrokeFilter: Equatable, Hashable, Sendable {
     }
 
     var kinds: Set<StrokeKind> = []
-    var zones: Set<CourtZone> = []
+    /// `nil`: without a place.
+    var zones: Set<StandingZone?> = []
     var results: Set<Result> = []
     var onlyMarked = false
     /// Minutes from the start of the session.

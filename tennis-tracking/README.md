@@ -62,11 +62,11 @@ App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích đư
 ## Một buổi tập
 
 1. Đeo Watch ở tay cầm vợt là tốt nhất. Đeo tay kia vẫn dùng được, nhưng sót nhiều cú hơn, không có tốc độ vung, không phân biệt được vô-lê.
-2. Đặt iPhone cao, sau góc sân bên thuận tay; app chỉ chỗ đặt. Chạm các giao điểm vạch sân.
+2. Đặt iPhone cao, sau góc sân bên thuận tay; app chỉ chỗ đặt. Muốn xem động tác hơn là bóng rơi đâu thì dựng máy cạnh cột lưới, cao 3 m nếu được, ít nhất 2 m, nhìn về mình. Chạm các giao điểm vạch sân.
 3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “Watch chưa ghi” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa; Watch sáng một chấm cho mỗi cái nó cảm thấy.
 4. Chơi. Cú nào muốn xem lại thì bấm Mark, hoặc chạm đâu cũng được trên mặt Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối, rồi vuốt ngang trên Watch để thấy Stop.
 5. Watch gửi từng phút ngay trong lúc chơi. Sau Stop, mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
-6. Trên iPhone: chỉ ra mình trong hình, rồi chấm từng cú thuận tay, mỗi cú một chạm. “Vào” là bóng nảy trong sân đơn, chạm vạch cũng tính.
+6. Trên iPhone: chỉ ra mình trong hình, rồi chấm cú thuận, trái, vô-lê: chỉ bấm cú hỏng, cuối cùng xác nhận các cú còn lại đã vào. “Vào” là bóng nảy trong sân đơn, chạm vạch cũng tính.
 
 App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú và từ bốn buổi trở lên, để không kết luận sai do xem lại nhiều lần hay do một hôm khác thường.
 

@@ -252,7 +252,7 @@ def make_session(root, seed: int, player: str = "synthetic-1", day: int = 0, set
 
     info = {"schema": config.SCHEMA, "session_id": session_id, "player_id": player, "racket_hand": "right", "watch_wrist": "right",
             "started_at": _moment(base).strftime("%Y-%m-%dT%H:%M:%SZ"), "watch_model": "synthetic", "phone_model": "synthetic", "drill": DRILL}
-    names = [k for k in court.POINTS if k != "net_center"]
+    names = [k for k in court.POINTS if k not in ("net_center", "near_base_center", "far_base_center")]
     taps = camera_points(names) + rng.normal(0, 1.0, (len(names), 2))
     points = [{"name": k, "px": round(float(p), 2), "py": round(float(q), 2)} for k, (p, q) in zip(names, taps)]
     film = {"device": camera, "keeps": "all", "from_t": float(frames[0]), "to_t": float(frames[-1])}

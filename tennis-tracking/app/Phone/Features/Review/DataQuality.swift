@@ -52,7 +52,8 @@ struct DataQuality: Sendable {
         add("Khung hình bị rớt", "\(work.droppedFrames)")
         add("Khớp giờ hai máy", Self.text(bundle.sync), concern: Self.concern(bundle.sync))
         if let calibration = bundle.calibrations.last {
-            add("Đánh dấu vạch sân", "\(calibration.points.count) điểm, lệch \(Format.number(calibration.rmsM * 100)) cm")
+            add("Chỗ đặt máy", Self.places(bundle), concern: bundle.standingDoubt)
+            add("Đánh dấu vạch sân", "\(calibration.points.count) điểm, lệch \(Format.number(LinesFit(calibration).error * 100)) cm")
         }
         if work.unreadableFrames > 0 {
             add("Khung hình không đọc được", "\(work.unreadableFrames)", concern: "Một số khung hình không đọc được, nên có thể thiếu chỗ đứng.")
@@ -63,6 +64,12 @@ struct DataQuality: Sendable {
                 concern: seen < Self.enoughSeen ? "Nhiều đoạn không thấy bạn trong hình, nên chỗ đứng có thể thiếu." : nil)
         }
         if work.reducedDetail { concerns.append("Máy nóng khi phân tích nên app xem ít khung hơn quanh mỗi cú; tốc độ chạy có thể thô hơn.") }
+    }
+
+    /// The phone may have been carried from one place to the other.
+    private static func places(_ bundle: SessionBundle) -> String {
+        let places = Set(bundle.calibrations.map(\.cameraPlace))
+        return CameraPlace.allCases.filter(places.contains).map { $0 == .corner ? "sau góc sân" : "ở lưới" }.joined(separator: " và ")
     }
 
     private static func concern(_ sync: SyncRecord?) -> String? {

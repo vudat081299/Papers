@@ -6,8 +6,23 @@ struct Swing: Equatable, Sendable {
     var id: String
     var tWatch: Double
     var peakDPS: Double
-    /// As in `CurveFile`.
+    /// As in `CurveFile`, but with the jolt of the hit in the middle, or the fastest turn when there was none.
     var curve: [Int?]
+}
+
+/// The way of the wrist in one stroke that has a jolt: enough to tell its group.
+struct SwingWay: Equatable, Sendable {
+    var session: String
+    var stroke: String
+    var wrist: String
+}
+
+/// One session, for the groups that go over all of them.
+struct SessionWays: Sendable {
+    /// Sessions are read by date.
+    var order: (startedAt: String, id: String)
+    /// In time order.
+    var ways: [StrokeKind: [SwingWay]]
 }
 
 /// Where the sensor turned with the swing. A racket turns differently from a wrist, so the two are never drawn over each other.
@@ -31,12 +46,25 @@ extension SessionBundle {
     }
 
     func swings(of kind: StrokeKind, in file: CurveFile) -> [Swing] {
-        let curves = Dictionary(file.curves.map { ($0.eventID, $0.curve) }, uniquingKeysWith: { first, _ in first })
+        let records = file.byStroke
         return namedStrokes.compactMap { stroke, own in
-            guard own == kind, let curve = curves[stroke.eventID], curve.contains(where: { $0 != nil }) else { return nil }
-            return Swing(id: stroke.eventID, tWatch: stroke.tWatch, peakDPS: stroke.peakDPS, curve: curve)
+            guard own == kind, let record = records[stroke.eventID], record.curve.contains(where: { $0 != nil }) else { return nil }
+            return Swing(id: stroke.eventID, tWatch: stroke.tWatch, peakDPS: stroke.peakDPS, curve: SwingCurve.centered(record.curve, at: record.path.snapS ?? 0))
         }
     }
+
+    func ways(in file: CurveFile) -> SessionWays {
+        let records = file.byStroke
+        let known = namedStrokes.compactMap { stroke, kind -> (kind: StrokeKind, way: SwingWay)? in
+            guard let path = records[stroke.eventID]?.path, path.snapS != nil, let wrist = path.wrist else { return nil }
+            return (kind, SwingWay(session: info.sessionID, stroke: stroke.eventID, wrist: wrist))
+        }
+        return SessionWays(order: (info.startedAt, info.sessionID), ways: Dictionary(grouping: known, by: \.kind).mapValues { $0.map(\.way) })
+    }
+}
+
+extension CurveFile {
+    var byStroke: [String: Record] { Dictionary(curves.map { ($0.eventID, $0) }, uniquingKeysWith: { first, _ in first }) }
 }
 
 /// `curves.json`: worked out from the samples once, then read.
@@ -54,7 +82,7 @@ extension SessionRepository {
         let atHand = await motionAtHand(id)
         if let left, atHand == nil, await !hasAllMotion(id) { return left }
         guard let samples = atHand ?? (try? store.motion(session: id)), !samples.isEmpty else { return left }
-        let file = CurveFile(strokes: strokes, samples: samples, measuresArm: bundle.capabilities.has(.kinds))
+        let file = CurveFile(strokes: strokes, samples: samples, hand: bundle.info.racketHand, measuresPath: bundle.capabilities.has(.kinds))
         await saveCurves(file, from: bundle)
         return file
     }
@@ -67,22 +95,25 @@ extension SessionRepository {
         try? JSONEncoder().encode(file).write(to: store.url(SessionStore.File.curves, session: id), options: .atomic)
     }
 
-    /// The last `count` strokes of one kind in the sessions before this one, the oldest first.
-    nonisolated func swings(of kind: StrokeKind, at place: SwingPlace, before info: SessionInfo, count: Int) async -> [Swing] {
-        let sessions = ((try? store.list()) ?? []).filter { ($0.startedAt, $0.sessionID) < (info.startedAt, info.sessionID) && $0.measuresSwing }
-        var found: [Swing] = []
-        for session in sessions where found.count < count && !Task.isCancelled && mayHold(kind, session.sessionID) {
+    /// Every other session of the same racket hand and the same sensor, the oldest first.
+    nonisolated func ways(beside info: SessionInfo, at place: SwingPlace) async -> [SessionWays] {
+        let sessions = ((try? store.list()) ?? []).filter { $0.sessionID != info.sessionID && $0.racketHand == info.racketHand && $0.measuresSwing }
+        var found: [SessionWays] = []
+        for session in sessions.reversed() where !Task.isCancelled {
             guard let bundle = try? await bundle(session.sessionID), bundle.swingPlace == place, let file = await curves(bundle) else { continue }
-            found = bundle.swings(of: kind, in: file).suffix(count - found.count) + found
+            found.append(bundle.ways(in: file))
         }
         return found
     }
 
-    /// Looked up in two small files, because most sessions have no overhead at all.
-    private nonisolated func mayHold(_ kind: StrokeKind, _ id: String) -> Bool {
-        let strokes = (try? store.read(StrokeFile.self, SessionStore.File.strokes, session: id)) ?? nil
-        guard let strokes else { return false }
-        let labels = (try? store.read([StrokeLabel].self, SessionStore.File.labels, session: id)) ?? nil
-        return strokes.strokes.contains { $0.kind == kind } || labels?.contains { $0.kind == kind } == true
+    /// The strokes behind `ways`, in the same order.
+    nonisolated func swings(_ ways: [SwingWay], of kind: StrokeKind) async -> [Swing] {
+        var found: [String: Swing] = [:]
+        for id in Set(ways.map(\.session)) {
+            guard let bundle = try? await bundle(id), let file = await curves(bundle) else { continue }
+            let wanted = Set(ways.filter { $0.session == id }.map(\.stroke))
+            for swing in bundle.swings(of: kind, in: file) where wanted.contains(swing.id) { found[swing.id] = swing }
+        }
+        return ways.compactMap { found[$0.stroke] }
     }
 }

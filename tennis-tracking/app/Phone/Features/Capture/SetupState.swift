@@ -44,6 +44,7 @@ struct SetupState: Equatable, Sendable {
     var isLandscape = true
     var safety = CaptureSafety.Verdict.fine
 
+    var place = CameraPlace.corner
     var corner = CourtGuide.Corner.right
     var racketHand = Hand.right
     var lens = CameraLens.ultraWide
@@ -120,7 +121,8 @@ struct SetupState: Equatable, Sendable {
         switch step {
         case .place:
             if let framing { return framing.isGood ? "Thấy đủ người chơi" : "Xem lại chỗ đặt" }
-            return "Sau \(corner.title.lowercased()), cách vạch cuối \(CourtGuide.distance(lens)) m"
+            if place == .net { return "Cạnh \(corner.title(.net).lowercased()) lưới, cao 2–3 m" }
+            return "Sau \(corner.title().lowercased()), cách vạch cuối \(CourtGuide.distance(lens)) m"
         case .lines: return lines?.text ?? "Để sau, trên video ở nhà"
         case .watch where withoutWatch: return "Quay không cần Watch"
         case .watch: return watch.readiness == .good && !watch.detail.isEmpty ? "\(watch.text), \(watch.detail.lowercased())" : watch.text

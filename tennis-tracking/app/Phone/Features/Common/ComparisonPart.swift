@@ -30,7 +30,7 @@ struct ComparisonPart: View {
     }
 
     /// An end of the band; the unit of a speed already stands beside the title.
-    private func end(_ value: Double) -> String { comparison.metric == .inRate ? Format.percent(value) : Format.number(value) }
+    private func end(_ value: Double) -> String { comparison.metric.isRate ? Format.percent(value) : Format.number(value) }
 }
 
 /// Lets VoiceOver play the chart as sound.

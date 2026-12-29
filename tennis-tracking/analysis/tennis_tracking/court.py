@@ -11,8 +11,7 @@ _Y = {"left_doubles": 0.0, "left_singles": 1.372, "center": 5.485, "right_single
 
 
 def _exists(across: str, along: str) -> bool:
-    if along == "center":
-        return across in ("near_service", "far_service", "net")
+    """Every line across has a middle, on a baseline its short mark; the doubles lines meet no service line."""
     return "doubles" not in along or "service" not in across
 
 

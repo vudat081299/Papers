@@ -45,7 +45,7 @@ python -m tennis_tracking export --model out/run/model.pt --out out/StrokeClassi
 | `analyse <phiên> [--model model.pt] [--other-wrist-model model.pt]` | tìm cú, khớp giờ, gọi tên cú, tìm đoạn có bóng khi có tiếng, lập bảng cú | `strokes.json`, `sync.json`, `plays.json`, `shots.csv` |
 | `report <phiên>` | trả lời BQ1–BQ8, mỗi người chơi một phần | in ra màn hình; `--out` ghi `report.md`, `answers.json` |
 | `export-web <phiên> --out <file.json> [--player <mã>]` | gom các buổi đã `analyse` của một người cho trang web; `answers` chỉ có khi đưa đủ mọi buổi | một file `.json` |
-| `web-samples --silent-impact <sessions> --out <thư mục> [--seed 1]` | sinh hai bộ mẫu của trang web, cùng `--seed` thì ra cùng file | `tennis-dashboard-sample.json`, `tennis-dashboard-real.json` |
+| `web-samples --silent-impact <sessions> --out <thư mục> [--seed 4]` | sinh hai bộ mẫu của trang web, cùng `--seed` thì ra cùng file | `tennis-dashboard-sample.json`, `tennis-dashboard-real.json` |
 | `eda <phiên> --out <thư mục>` | trả lời tám câu EDA | PNG, `numbers.json`, `numbers.csv`, `report.md` có sẵn hình |
 | `eda --windows <file.npz> --out …` | như trên, cho file đoạn đã cắt | như trên |
 | `dataset <phiên> --out <file.npz>` | cắt cửa sổ, gắn nhãn | một file `.npz` |

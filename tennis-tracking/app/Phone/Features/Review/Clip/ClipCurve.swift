@@ -76,8 +76,14 @@ struct ClipCurve: Equatable, Sendable {
     }
 }
 
-/// The other swings on the axis of the clip, each with its own hit at the hit of the stroke on screen.
+/// The other swings on the axis of the clip, each with its own jolt at the jolt of the stroke on screen.
 extension ClipCurve {
+    /// When the jolt of the stroke on screen is; `nil` until it is known, and without one.
+    var jolt: Double? {
+        guard let snap = company?.snapS, let own = strokes.first(where: { $0.id == subject }) else { return nil }
+        return own.time + snap
+    }
+
     /// One line for each earlier swing, more when a part of it is missing.
     var earlierLines: [[CurvePoint]] { (company?.earlier ?? []).flatMap { lines($0.curve.map { $0.map(Double.init) }) } }
     /// The upper and the lower edge of what is usual.
@@ -85,10 +91,10 @@ extension ClipCurve {
 
     /// Values of a `CurveFile`. Without the part outside the clip, and broken where there is no value.
     private func lines(_ values: [Double?]) -> [[CurvePoint]] {
-        guard let hit = strokes.first(where: { $0.id == subject })?.time else { return [] }
+        guard let jolt else { return [] }
         var lines: [[CurvePoint]] = [[]]
         for (index, value) in values.enumerated() {
-            let time = hit + TennisConfig.webCurveFromS + Double(index) * TennisConfig.webCurveStepS
+            let time = jolt + TennisConfig.webCurveFromS + Double(index) * TennisConfig.webCurveStepS
             if let value, span.contains(time) { lines[lines.count - 1].append(CurvePoint(time: time, dps: value)) } else if lines.last?.isEmpty == false { lines.append([]) }
         }
         return lines.filter { $0.count > 1 }
@@ -96,8 +102,9 @@ extension ClipCurve {
 
     /// For VoiceOver, after the peak of the stroke itself.
     var spokenCompany: String {
-        guard let peaks = company?.peaks, let count = company?.earlier.count else { return "" }
+        guard let company, let peaks = company.peaks else { return "" }
+        let count = company.earlier.count
         let range = count == 1 ? Format.number(peaks.upperBound) : "từ \(Format.number(peaks.lowerBound)) đến \(Format.number(peaks.upperBound))"
-        return ". \(count) cú cùng loại trước đó: đỉnh \(range) độ mỗi giây"
+        return ". \(count) cú cùng kiểu trước đó: đỉnh \(range) độ mỗi giây"
     }
 }

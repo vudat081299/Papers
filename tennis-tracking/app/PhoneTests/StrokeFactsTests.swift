@@ -45,6 +45,16 @@ final class StrokeFactsTests: XCTestCase {
         XCTAssertTrue(facts.legend.contains("chưa chắc là lý do hỏng"))
     }
 
+    func testTheSpeedStandsNextToItsGroup() {
+        let slices = (100..<140).map { stroke($0, swing: 600) }
+        let own = stroke(run: 2.8, depth: 1.5, swing: 1150), all = usual + slices
+        XCTAssertEqual(StrokeFacts(own, among: all).facts.last?.remark, "nhanh hơn hay gặp")
+        let facts = StrokeFacts(own, among: all, peers: Set(usual.map(\.id)))
+        XCTAssertEqual(facts.facts.last?.remark, "như hay gặp")
+        XCTAssertEqual(facts.facts[0], StrokeFacts(own, among: all).facts[0], "how the wrist goes says nothing about running")
+        XCTAssertTrue(facts.legend.contains("cùng kiểu"))
+    }
+
     func testTheHeartRateStandsNextToTheOthers() {
         let beating = usual.enumerated().map { index, item in
             var item = item

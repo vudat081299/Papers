@@ -77,8 +77,8 @@ struct FilterSheet: View {
 
     private var zones: some View {
         ChipFlow {
-            ForEach(CourtZone.allCases, id: \.self) { zone in
-                Chip(isOn: filter.zones.contains(zone)) { filter.zones.formSymmetricDifference([zone]) } label: { Text(zone.title) }
+            ForEach(StandingZone.allCases.map(Optional.some) + [nil], id: \.self) { zone in
+                Chip(isOn: filter.zones.contains(zone)) { filter.zones.formSymmetricDifference([zone]) } label: { Text(zone?.title ?? "Không có vị trí") }
             }
         }
     }
