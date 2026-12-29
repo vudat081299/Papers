@@ -40,7 +40,7 @@ Tìm ra 88% số cú (khoảng 80–93%); 90% thứ app báo là cú thật. Kh�
 - Trên cú cắt sẵn, model tay cầm vợt đạt F1 0.989; model tay kia đúng 88.5%, bài báo gốc 88.2%. Cú cắt sẵn dễ hơn nhiều, đừng dùng để đoán ngoài sân.
 - Cảm biến của họ là Xsens DOT, không phải Apple Watch. Trên trang, một model cũ hơn thử với bản ghi Apple Watch của 4 người chỉ đạt F1 0.80 thuận tay, 0.88 trái tay, 0.36 giao bóng (đều là giao tay thấp). Model này **chưa thử trên Apple Watch**; hãy coi khoảng cách ấy là rủi ro lớn nhất.
 - Mười người trong buổi đánh thật đều thuận phải. Người thuận trái mới chấm trên cú cắt sẵn.
-- **Vung nhẹ thì kém hẳn.** Nhân nhỏ tốc độ xoay và lực (×0.8 / ×0.7; ×0.7 / ×0.6; ×0.6 / ×0.5) thì F1 cả chuỗi từ 0.90 còn 0.87; 0.80; 0.61. Đây là tín hiệu biến đổi, không phải người đánh nhẹ thật. Đã dạy lại hai cách với cú nhỏ đi, chấm 3 lần mỗi cách: mức nhẹ nhất lên 0.87–0.89, nhưng tín hiệu gốc giảm 0.011 và 0.016, quá mức cho phép 0.010 đặt trước. Giữ model cũ.
+- **Vung nhẹ thì kém hẳn.** Nhân nhỏ tốc độ xoay và lực (×0.8 / ×0.7; ×0.7 / ×0.6; ×0.6 / ×0.5) thì F1 cả chuỗi từ 0.90 còn 0.87; 0.80; 0.61. Đây là tín hiệu biến đổi, không phải người đánh nhẹ thật. Vì sao không dạy thêm với cú nhỏ đi: `DECISIONS.md`, mục 18.
 
 Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán. Những nhãn ấy dạy thêm được cho model.
 
@@ -78,9 +78,9 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 | Sinh project, build hai app bằng Xcode, test app iPhone trên máy giả lập | workflow | đạt |
 | Code phân tích của app chạy thẳng trên macOS với buổi dựng sẵn có video: 24 cú trong khoảng hai phút, một nhân vật 3D | workflow (`tools/demo-video/analyse.sh`) | tìm đủ 24 / 24 cú, cả 24 cú có chỗ đứng, giờ hai máy khớp; thấy người ở 97% số khung; chỗ đứng lệch trung vị 0.28 m; tốc độ chạy lệch 0.03 m/s |
 | Chính app trên iPhone giả lập phân tích buổi ấy, mất 19 phút | workflow, khi chạy bằng tay | tìm đủ 24 / 24 cú, cả 24 cú có chỗ đứng; thấy người ở 95% số khung; chỗ đứng lệch trung vị 0.27 m |
-| Bấm qua từng màn hình của app iPhone trên máy giả lập, chụp 27 ảnh; màn hình quay chỉ tới chỗ báo không có camera | workflow | đạt |
-| Dựng riêng từng màn hình, từng trạng thái của app iPhone với dữ liệu dựng sẵn: 203 trang × nền sáng, nền tối, chữ rất to. Hình camera ở đây là ảnh, không phải camera | workflow (`app/PhoneTests/Gallery/`) | dựng đủ 609 ảnh, không màn nào treo; đẹp hay không thì người xem |
-| 25 trạng thái của app Watch trên chiếc nhỏ nhất và lớn nhất, 14 trạng thái với chữ rất to | workflow | hiện đủ, không văng |
+| Bấm qua từng màn hình của app iPhone trên máy giả lập, chụp từng màn; màn hình quay chỉ tới chỗ báo không có camera | workflow | đạt |
+| Dựng riêng từng màn hình, từng trạng thái của app iPhone với dữ liệu dựng sẵn: nền sáng, nền tối, chữ rất to. Hình camera ở đây là ảnh, không phải camera | workflow (`app/PhoneTests/Gallery/`) | dựng đủ, không màn nào treo; đẹp hay không thì người xem |
+| 25 trạng thái của app Watch trên chiếc nhỏ nhất và lớn nhất, 13 trạng thái với chữ rất to | workflow | hiện đủ, không văng |
 | App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | đạt: 7016 mẫu trong 70 giây, không mất mẫu nào |
 | File xuất cho Tennis Dashboard: Swift và Python cùng ra đáp án trong `fixtures/web-export.json`; trang so với số tính lại riêng từ file mẫu | workflow, `check.sh`, `pages/tools/verify-tennis-dashboard.py` | đạt với dữ liệu dựng sẵn; chưa thử file từ iPhone thật, chưa thử Safari |
 | Đường cổ tay và lúc giật quanh mỗi cú, trên 21 buổi thật của Silent Impact, 10 người, 2,257 cú, hạ xuống 100 Hz | chạy tay | có đường ở 99.7% số cú, thấy cú giật ở 98.4%; 92% số cú nằm trong nhóm có đa số cùng nhãn (`docs/SPEC.md`, mục 4 và 7). Swift, Python và JS cùng đáp án trong `fixtures/wrist.json`, `fixtures/groups.json`. Chưa thử với Apple Watch: ngưỡng cú giật phải xem lại đầu tiên |
@@ -93,7 +93,7 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 
 Buổi dựng sẵn chỉ có một người, nền sạch, máy đứng yên, cảm biến do máy tính sinh ra: nó cho biết các khâu nối đúng với nhau, không cho biết app đúng bao nhiêu trên sân thật.
 
-Hai dòng cuối kiểm đường ống, không phải điểm của model: người trong buổi ấy đã nằm trong tập dạy.
+Hai dòng về một buổi thật của Silent Impact (khai đúng, và cố tình khai nhầm) kiểm đường ống, không phải điểm của model: người trong buổi ấy đã nằm trong tập dạy.
 
 ## Chưa kiểm được
 

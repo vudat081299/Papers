@@ -194,7 +194,7 @@ Watch hiện gì lúc đang ghi:
 
 ## 4. Thuật toán
 
-Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_tracking/config.py`, cùng tên, cùng giá trị.
+Mọi hằng số chung nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_tracking/config.py`, cùng tên, cùng giá trị. Ngưỡng chỉ app dùng nằm cạnh luật dùng nó.
 
 | Khâu | Cách làm | Hằng số |
 |---|---|---|
@@ -286,9 +286,9 @@ Mô phỏng hai ngưỡng ấy, sai chạm vạch 2 / 3 điểm ảnh mỗi tr�
 
 | | Từ chối nhầm | Lọt |
 |---|---|---|
-| Sau góc, 0.5×, 21 điểm | 0.1% / 6.5% (trước: 26.9% / 83.7%) | 11% / 1% |
-| Sau góc, 0.5×, 8 điểm | 0.3% / 7.1% (trước: 3.9% / 20.7%) | 20% / 9% |
-| Sau góc, 1×, 8 điểm | 0% / 0.1% (trước: 0.1% / 1.1%) | 49% / 15% |
+| Sau góc, 0.5×, 21 điểm | 0.1% / 6.5% | 11% / 1% |
+| Sau góc, 0.5×, 8 điểm | 0.3% / 7.1% | 20% / 9% |
+| Sau góc, 1×, 8 điểm | 0% / 0.1% | 49% / 15% |
 | Ở lưới 2 m, 1×, 8 điểm | 0% / 1.9% | 1% / 0% |
 | Ở lưới 2 m, 1×, 6 điểm | 0.1% / 1.7% | 33% / 13% |
 
@@ -316,7 +316,7 @@ Sai chỗ đứng, **mô phỏng**. Nhiễu chân người chỉnh cho khớp s�
 | Việc | Cách | Hằng số |
 |---|---|---|
 | Dấu | tiếng bóng (`ClapFinder.onsets`, bỏ dấu cách dấu trước dưới 0.2 s) và cú của Watch khi đã khớp giờ | `play_min_gap` 0.2 |
-| Không có ai | có nhìn hình trong ±3 s quanh một tiếng mà lần nào cũng không thấy người: bỏ tiếng ấy. Chưa nhìn thì giữ. Cú của Watch không bao giờ bị bỏ | `play_people_reach` 3 |
+| Không có ai | có nhìn hình trong ±3 s quanh một tiếng mà lần nào cũng không thấy người: bỏ tiếng ấy. Chưa nhìn thì giữ. Cú của Watch không bao giờ bị bỏ. Chỉ áp dụng lúc vừa quay vừa lọc, và chỉ sau khi đã thấy người ít nhất một lần | `play_people_reach` 3 |
 | Đoạn | hợp của `[dấu − 3 s, dấu + 3 s]`, cắt theo đầu và cuối phim | `play_before` 3, `play_after` 3 |
 | Chắc chắn | `sure`: đoạn có cú của Watch, hoặc từ hai dấu trở lên. Đoạn không chắc vẫn giữ | |
 
@@ -326,7 +326,7 @@ Chỗ phim bị ngắt, vì bỏ lúc nghỉ hay vì cuộc gọi, tiếng trong
 
 `hits` giữ mọi tiếng nghe được. Đổi hằng số, cú hay giờ của Watch thì tính lại `plays` từ `hits`, không nghe lại video.
 
-Python không biết lúc nào trong hình không có ai (`positions.json` chỉ ghi người đeo Watch), nên không bỏ tiếng nào.
+Tìm đoạn sau buổi, ở iPhone và Python, không dùng luật Không có ai: `positions.json` chỉ ghi người đeo Watch, nên không bỏ tiếng nào.
 
 ### Nhịp tim
 
@@ -425,7 +425,7 @@ Ba định nghĩa dùng chung, mọi màn hình theo:
 Kiểu dữ liệu `Codable, Equatable, Sendable`, khoá JSON theo mục 2. Không import gì ngoài Foundation.
 
 ```swift
-public enum TennisConfig { … }                                   // mọi hằng số của mục 4
+public enum TennisConfig { … }                                   // mọi hằng số chung của mục 4
 public enum StrokeKind: String { case forehand, backhand, forehandVolley, backhandVolley, overhead, none, unknown }
 public enum ShotOutcome: String { case `in`, net, out, unsure }
 public struct Vec3 { x, y, z: Float }     public struct Point2 { x, y: Double }
@@ -451,7 +451,10 @@ public struct SessionStore { init(root: URL);  func directory(_ id: String) -> U
   func write<T: Encodable>(_: T, _ name: String, session: String) throws
   func motion(session: String) throws -> [MotionSample];  func delete(session: String) throws }
 public struct TransferLedger { mutating func receiveChunk(index: Int, data: Data) throws -> Bool   // false: trùng
-  mutating func receiveManifest(_: MotionManifest);  var isComplete: Bool;  var missing: [Int];  func promises(_ index: Int) -> Bool }
+  mutating func receiveManifest(_: MotionManifest);  mutating func receiveJolts(_ data: Data) throws -> Bool   // false: trùng
+  var hasMotion: Bool   // đủ chunk và manifest, phân tích được
+  var hasPromisedJolts: Bool;  var isComplete: Bool   // cả hai, gửi ack được
+  var missing: [Int];  func promises(_ index: Int) -> Bool }
 public actor TransferQueue { func setRecording(_ id: String?);  func add(_: MotionChunkInfo, of: SessionInfo)   // chunk vừa đóng, rồi pump()
   func refresh() throws -> [String];  func pump();  func finished(_: TransferMetadata, delivered: Bool);  func acknowledge(_: SyncAck) -> Bool
   func setLive(_ id: String?) }   // phiên đang được xem trực tiếp: đang ghi phiên ấy thì pump() không giao file
@@ -528,19 +531,19 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 
 | File | Khoá |
 |---|---|
-| `motion.json` | `samples: [{t, seq, flags, acc, gyro, gravity, quat}]`, `file_base64`, `crc32` |
+| `motion.json` | `samples: [{t, seq, flags, acc, gyro, gravity, quat}]`, `chunk_index`, `file_base64`, `crc32`, `gaps: [{after_seq, seconds}]` |
 | `peaks.json` | `cases: [{t, dps, expected}]` |
 | `window.json` | `samples` (như trên), `center`, `expected`, `expected_left` (540 số; tay phải, tay trái) |
-| `claps.json` | `watch: {samples: [{t, acc}], expected}`, `audio: {sample_rate, start_time, samples, expected}` |
+| `claps.json` | `watch: {samples: [{t, acc}], expected}`, `audio: {sample_rate, start_time, samples, onsets, expected}` |
 | `sync.json` | `cases: [{watch, video, expected: {a, b, status, holdout_error_s}}]`, `strokes: {watch, video, max_shift, expected: {offset, matches, runner_up}}`, `resolve: [{watch_claps, video_claps, watch_strokes, video_hits, expected_offset, knows_real_time, expected: {a, b, status, stroke_offset_s, anchors}}]` (`anchors` là số neo) |
-| `homography.json` | `image, court, expected_m` (chuẩn hoá cho số cuối bằng 1)`, probes: [{image, court}]` |
+| `homography.json` | `image, court, expected_m` (chuẩn hoá cho số cuối bằng 1)`, probes: [{image, court}]`, `extra_cases: [{image, court, expected_m, probes}]`, `landmarks: [{name, x, y}]` |
 | `track.json` | `t, points, smoothed, speeds: [{at, expected}]` |
 | `miss.json` | `cases: [{rows, expected: {verdict, n, available, next_look, without_position, unfinished, coefficient, ci_low, ci_high, running_rate, standing_rate, saved}, fatigue}]`; phải có ca một nhóm hỏng 100%, ca phiên chỉ có một nhóm; số trống khi không khớp hoặc cận vô hạn |
-| `unusual.json` | `cases: [{value, noise, history, expected}]` |
+| `unusual.json` | `cases: [{value, noise, history, expected}]`, `rates: [{value, n, earlier, low, high, expected}]`, `rate_noise: [{history, n, n_history, expected}]`, `swing_noise: [{q25, q75, n, n_history, expected}]` |
 | `scan.json` | `first, last, times, probabilities` (trống khi không có cửa sổ), `expected: [{t, kind, confidence}]` |
 | `hands.json` | `cases: [{name, declared, mirrored, worn, expected}]`; `declared`, `mirrored`: mỗi đỉnh một dòng xác suất |
 | `model.json` | `windows` (540 số mỗi cửa sổ), `models: {<tên gói>: {version, probabilities}}`; sinh lại bằng lệnh `reference` mỗi khi đổi model trong app |
-| `trial.json` | `cases: [{blocks: [{arm, in, total}], seed, expected: {verdict, diff, p}}]` |
+| `trial.json` | `cases: [{blocks: [{arm, in, total}], seed, expected: {verdict, diff, p}}]`, `plans: [{blocks_per_arm, seed, expected}]` |
 | `web-export.json` | `note`, `input: {sessions: [{session, manifest, film, sync, strokes, plays, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so. Buổi không cần Watch thì không có `manifest`, `sync`, `strokes`, `samples` |
 | `plays.json` | `plays: [{name, hits, strokes, looks: [{t, sees}], from, to, expected}]`, `heart: {readings, probes: [{t, expected}]}`, `usual: {curves, low, high}` |
 | `wrist.json` | `cases: [{name, samples: {t, acc, gyro, gravity}, center, side, hand, expected: {snap_s, wrist, height_deg, roll_deg}}]` (`samples` là các cột, ba kênh sau mỗi mẫu ba số; so sau khi mở gói: vị trí lệch không quá 0.008 m, gia tốc 1 đơn vị, `snap_s` 0.001, góc 1°), `sides: [{force_x, expected}]`, `pack: {points, pull, expected}` |
@@ -556,7 +559,7 @@ Một file JSON gồm nhiều buổi **đã phân tích**, để mở ở `pages
 - `t` trong file này là giây tính từ mẫu Watch đầu tiên của buổi (`first_t`). Giờ video đổi sang giờ Watch qua `sync.json`.
 - Buổi quay không cần Watch: giờ gốc là `from_t` của `film.json`, `strokes` rỗng, có `plays`.
 - Buổi chưa có `strokes.json` (hay `plays.json`, với buổi không cần Watch) không vào file; nơi ghi báo số buổi bị bỏ lại.
-- Trường trống ghi `null`. Số làm tròn (nửa thì ra xa 0): `t` và mọi khoá `…_s` 3 chữ số thập phân; mét, m/s, `confidence` 2 chữ số (`confidence` 3); `swing_dps`, `curve` số nguyên. Số trong `answers` không làm tròn.
+- Trường trống ghi `null`. Số làm tròn (nửa thì ra xa 0): `t` và mọi khoá `…_s` 3 chữ số thập phân; mét, m/s 2 chữ số; `confidence` 3 chữ số; `swing_dps`, `curve` số nguyên. Số trong `answers` không làm tròn.
 - Người đọc bỏ qua khoá lạ. `schema` lớn hơn bản mình biết thì báo cập nhật, không đoán.
 
 ```text
@@ -627,7 +630,7 @@ Code: `pages/js/tennis-dashboard-groups.js`, `analysis/tennis_tracking/groups.py
 | Cỡ nhóm nhỏ nhất | `max(10, 3% số cú)`; nhóm cũ còn dưới 8 cú thì nhập vào nhóm gần nhất | `group_small`, `group_share`, `group_least` |
 | Giữ chữ | xét lại ở cuối buổi khi đã có 30 cú và số cú tăng thêm một phần tư. Nhóm cũ giữ tâm và chữ; hai nhóm cũ chỉ nhập lại khi độ thưa giữa chúng trên 0.9 | `group_min` 30, `group_again` 1.25, `group_keep` 0.9 |
 | Cú lẻ | cách tâm gần nhất hơn 2 lần khoảng cách trung vị của nhóm ấy | `group_odd` 2 |
-| Trạng thái | `split`: mọi cặp nhóm có độ thưa dưới 0.7. `unsure`: có từ hai nhóm mà có cặp không còn đạt, hoặc một nhóm mà độ thưa dưới 0.85. `few`: một nhóm, dưới 60 cú. `one`: còn lại | `group_hint` 0.85, `group_enough` 60 |
+| Trạng thái | `split`: mọi cặp nhóm có độ thưa dưới 0.7. `unsure`: có từ hai nhóm mà có cặp không còn đạt, hoặc một nhóm từ 60 cú mà độ thưa dưới 0.85. `few`: một nhóm, dưới 60 cú. `one`: còn lại | `group_hint` 0.85, `group_enough` 60 |
 
 - Tên nhóm chỉ từ số đo của nhóm: đi lên, ngang, đi xuống (10°); nhanh, chậm; dài, ngắn so với nhóm khác cùng loại. Không gọi là xoáy lên, cắt: đường cổ tay không nói được bóng xoáy thế nào.
 - Trên cú thật của Silent Impact, nhãn chỉ dùng để chấm: 92% số cú nằm trong nhóm có đa số cùng nhãn; 187 trên 277 cú đánh kiểu khác (cắt, bỏ nhỏ, bóng cao) ở nhóm riêng. Thêm dần từng buổi thì 94–100% số cú giữ nguyên chữ, trừ hai bộ giao bóng (57, 82%) và một bộ khác (70%).
@@ -665,7 +668,7 @@ Cách chung cho mọi câu:
 | `path` lớp hai của `ways`: cú vào và cú hỏng khác nhau ở đoạn nào | hai đường cổ tay trong một nhóm cú | chỉ tính khi người xem bấm; cách làm ở dưới |
 | `change` cú đang sửa đổi chưa | trung bình mỗi buổi (≥ 15 cú) trước và sau ngày người chơi chọn, chỉ buổi tập, cùng bài | không cần kết quả. Số đo: phần mỗi kiểu; trong kiểu chính: tốc độ cổ tay 0.06 s cuối, độ dốc, độ dài đường vào, độ chếch cẳng tay. p nhân số số đo; mỗi phía ≥ 3 buổi, dưới 6 buổi thì cao nhất là `hint`. Tập hay đấu đoán từ tên bài (trận, đấu, giải, match, game, set), người xem sửa được; ngày và lựa chọn ấy chỉ lưu trong trình duyệt. `held` là `false` khi buổi đấu đổi ít hơn buổi tập với p < 0.05 (mức đổi lúc tập đã kéo bớt về 0), `true` khi buổi đấu cũng đổi cùng chiều với p < 0.05; `match.grade` là mức chắc riêng của điều ấy, cũng theo luật 6 buổi |
 | `chase` khi chạy hỏng vì gì | cú lúc chạy (≥ 2 m/s) với lúc đứng (< 1 m/s), theo loại cú và vai, cả trái tay | trừ thêm khoảng cách sau vạch. Chia đôi: `same` là hiệu khi so trong cùng kiểu, `style` là phần còn lại, sai số bằng cách bỏ lần lượt từng buổi; p mỗi phần nhân 2; chỉ chia khi mọi loại cú đã tách rõ. `shift`: kiểu chính bớt đi bao nhiêu, không cần kết quả |
-| `month` khá hơn không | vào sân mỗi buổi, 30 ngày tới buổi mới nhất so với 90 ngày trước đó, cùng bài có tên, mỗi phía ≥ 2 buổi | giữ nguyên tỉ lệ các kiểu của bài ấy (mỗi kiểu trong buổi thêm 5 cú ở mức thường), rồi đưa về cùng sức vung theo độ dốc của hỏng trong từng buổi; sai số của độ dốc cộng vào. `rows`: từng bài × tay × loại cú, ≥ 15 cú mỗi buổi, p nhân số hàng. Chỉ nói hiệu, không nói tỉ lệ vào sân gộp trước và sau: các hàng có mức khác nhau, số buổi cũng khác |
+| `month` khá hơn không | vào sân mỗi buổi, 30 ngày tới buổi mới nhất so với 90 ngày trước đó, cùng bài có tên, mỗi phía ≥ 2 buổi, mỗi buổi ≥ 30 cú có kết quả | giữ nguyên tỉ lệ các kiểu của bài ấy (mỗi kiểu trong buổi thêm 5 cú ở mức thường), rồi đưa về cùng sức vung theo độ dốc của hỏng trong từng buổi; sai số của độ dốc cộng vào. `rows`: từng bài × tay × loại cú, ≥ 15 cú mỗi buổi, p nhân số hàng. Chỉ nói hiệu, không nói tỉ lệ vào sân gộp trước và sau: các hàng có mức khác nhau, số buổi cũng khác |
 | `trial` cách mới có đỡ hỏng | kết luận BQ7 của app, không tính lại | chưa xong mọi lượt thì không đưa con số nào |
 | `power` vung mấy phần lực | tốc độ xoay cổ tay ngay trước lúc giật, chuẩn hoá theo buổi và kiểu (≥ 10 cú) | trừ thêm khoảng cách sau vạch; ≥ 150 cú. Nói ra hiệu giữa nhóm một phần năm mạnh nhất và nhẹ nhất |
 | `tired` tập tới lúc nào thì đuối | theo phút trong buổi, bài có nhiều buổi dài ≥ 20 phút nhất, ≥ 4 buổi | ba số đo: hỏng; sức vung trong cùng kiểu; phần kiểu chính. p nhân số số đo, chỉ hỏi chiều kém đi. `from`: quãng 10 phút sớm nhất đã khác 10 phút đầu mà mọi quãng sau cùng chiều |

@@ -78,7 +78,7 @@ Tính năng khác:
 - **Chỉ giữ đoạn có bóng**: tắt sẵn. Bật thì máy vẫn quay liên tục nhưng không lưu lúc nghỉ; đoạn đã bỏ không lấy lại được.
 - **Xem trực tiếp**: ở trang Buổi chơi. Watch ghi, cú vừa đánh hiện trên iPhone. Mất sóng thì phần thiếu tới bằng file.
 - **Nhịp tim**: hiện cạnh video và từng cú, khi bạn cho Watch đọc.
-- **Xem lại một cú**: đường cổ tay của cú đứng trên đường mờ của các cú cùng loại trước đó.
+- **Xem lại một cú**: đường cổ tay của cú đứng trên đường mờ của các cú cùng kiểu trước đó.
 - **Tài khoản**: không bắt buộc. Đăng nhập trên iPhone và đồng ý thì số liệu tự lên web. Watch không cần đăng nhập.
 
 Mọi phép tính chạy trên máy của bạn, không cần mạng. Video, tiếng và mẫu cảm biến gốc không bao giờ được app gửi đi; số liệu chỉ lên máy chủ khi bạn đăng nhập và đồng ý.
@@ -107,10 +107,11 @@ Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park
 bash tennis-tracking/tools/check.sh
 ```
 
-Mỗi lần thư mục này đổi trên `main`, GitHub tự chạy `.github/workflows/tennis-tracking.yml`:
+Mỗi lần thư mục này đổi trên `main`, trừ file md, GitHub tự chạy `.github/workflows/tennis-tracking.yml`:
 
 - Build hai app bằng Xcode, chạy test.
 - Code phân tích của app iPhone chạy trên một buổi dựng sẵn có video, rồi app mở buổi ấy trên máy giả lập và chụp từng màn hình.
+- Dựng riêng từng màn hình, từng trạng thái của app iPhone (`app/PhoneTests/Gallery/`), nền sáng, nền tối và chữ rất to; chụp từng trạng thái của app Watch trên chiếc nhỏ nhất và lớn nhất.
 - Khi chạy workflow bằng tay: chính app trên iPhone giả lập phân tích cả buổi ấy, mất chừng nửa giờ.
 - App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `check-recording.py` kiểm file ghi ra.
 

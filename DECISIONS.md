@@ -140,3 +140,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: người chạm cẩn thận ở ống 0.5× không còn bị trả lại: mô phỏng sai 2 điểm ảnh, đủ 21 điểm, từ chối nhầm từ 27% còn 0.1%.
 - **Mất**: chỉ có 8 điểm thì chạm lệch nhỏ (15 điểm ảnh) mà hại lọt nhiều hơn, 66% thay vì 35% ở 0.5×; phải nhìn vạch vàng có trùng vạch thật không.
 - **Xem lại khi**: có số đo chỗ đứng thật ngoài sân, hoặc app tự dò được vạch.
+
+## 18. Model tên cú của app tennis không dạy thêm với cú nhẹ biến đổi
+
+- **Chọn**: giữ model dạy trên tín hiệu gốc.
+- **Phương án khác**: dạy thêm với cú thật thu nhỏ tốc độ xoay và lực; đã thử hai cách, chấm 3 lần mỗi cách.
+- **Được**: F1 cả chuỗi trên tín hiệu gốc giữ ở 0.90; hai cách kia làm giảm 0.011 và 0.016, quá mức cho phép 0.010.
+- **Mất**: với tín hiệu thu nhỏ nhất (×0.6 / ×0.5), F1 chỉ 0.61, trong khi hai cách kia được 0.87–0.89.
+- **Xem lại khi**: có mẫu thật của người đánh nhẹ.
