@@ -70,6 +70,315 @@
   },
   {
    "type": "section",
+   "id": "whole-system",
+   "level": 1,
+   "title": "The whole system in ten minutes",
+   "toc": "The whole system",
+   "blocks": [
+    "Hệ thống có ba phần: **Watch đo tay, iPhone quay và phân tích, web để nhìn nhiều buổi**. Nó so một người chơi với chính họ qua nhiều buổi. Mục này tóm tắt; chi tiết nằm ở các mục sau.",
+    {
+     "type": "viz",
+     "id": "viz-whole",
+     "label": "Diagram",
+     "title": "Where the data goes",
+     "goal": "Thấy dữ liệu đi từ cổ tay tới trang web bằng đường nào, và đường nào là bản chuẩn.",
+     "caption": "Nét liền là bản trọn gói, dùng để lưu và phân tích. Nét đứt là đường trực tiếp, chỉ để xem. **Để ý:** video, tiếng và số đo gốc dừng lại ở iPhone.",
+     "alt": "Watch đo 100 lần mỗi giây, gửi iPhone mỗi phút một file; khi iPhone mở màn xem trực tiếp thì gửi thêm 5 gói mỗi giây. iPhone phân tích, rồi gửi máy chủ các buổi đã xong; khi xem trực tiếp thì gửi 12 cú gần nhất. Trang web đang mở hỏi buổi mới mỗi 20 giây, hỏi phần trực tiếp mỗi 0.5 giây khi có người đang đánh. Không có tài khoản thì xuất file từ iPhone rồi mở trên web.",
+     "texts": {
+      "label": "Data goes from the Watch to the iPhone, then to the server and the web page. Solid lines are full packages, dashed lines are live. A file from the iPhone can also go straight to the web page."
+     }
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Ghép giờ:** hai máy ghi riêng. Người chơi vỗ tay ba cái, iPhone đối chiếu thêm chuỗi cú với tiếng bóng, nhờ vậy mỗi cú có đúng đoạn video và chỗ đứng. Không kiểm được giờ thì app cảnh báo. Xem [Clock sync](#sync).",
+      "**Mất kết nối:** đường trực tiếp bỏ qua phần lỡ, bản trọn gói đợi rồi gửi tiếp. Xem [hai đường từ Watch](#live).",
+      "**Tài khoản:** không bắt buộc, và phải đồng ý thì số liệu mới được gửi. Máy chủ của dự án **chưa mở**, nên hiện dùng file xuất. Xem [Account and web](#account).",
+      "**Dùng riêng một máy** thì được gì: xem [bảng từng máy](#devices)."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "whole-stroke",
+     "text": "What one stroke holds",
+     "toc": "What one stroke holds"
+    },
+    "Sau khi phân tích, mỗi cú là một dòng số liệu. Thứ gì không đo được thì để trống, không ghi số 0.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Field",
+      "Example",
+      "Meaning",
+      "From"
+     ],
+     "rows": [
+      [
+       "**Lúc đánh**",
+       {
+        "text": "4 phút 12 giây",
+        "label": "Example"
+       },
+       {
+        "text": "Tính từ đầu buổi",
+        "label": "Meaning"
+       },
+       {
+        "text": "Watch",
+        "label": "From"
+       }
+      ],
+      [
+       "**Loại cú**",
+       {
+        "text": "Thuận tay, máy chắc 93%",
+        "label": "Example"
+       },
+       {
+        "text": "Máy đoán, người chơi sửa được",
+        "label": "Meaning"
+       },
+       {
+        "text": "Watch",
+        "label": "From"
+       }
+      ],
+      [
+       "**Tốc độ vung**",
+       {
+        "text": "1,631 °/s",
+        "label": "Example"
+       },
+       {
+        "text": "Lúc cổ tay xoay nhanh nhất, không phải tốc độ bóng",
+        "label": "Meaning"
+       },
+       {
+        "text": "Watch",
+        "label": "From"
+       }
+      ],
+      [
+       "**Đường vung**",
+       {
+        "text": "Nhịp nhanh chậm trong 2 giây",
+        "label": "Example"
+       },
+       {
+        "text": "Cùng hướng cẳng tay trong 1 giây quanh cú",
+        "label": "Meaning"
+       },
+       {
+        "text": "Watch",
+        "label": "From"
+       }
+      ],
+      [
+       "**Nhịp tim**",
+       {
+        "text": "157",
+        "label": "Example"
+       },
+       {
+        "text": "Số đo gần cú nhất, trong 15 giây",
+        "label": "Meaning"
+       },
+       {
+        "text": "Watch",
+        "label": "From"
+       }
+      ],
+      [
+       "**Chỗ đứng**",
+       {
+        "text": "1.46 m sau vạch cuối",
+        "label": "Example"
+       },
+       {
+        "text": "Kèm vị trí theo chiều ngang sân",
+        "label": "Meaning"
+       },
+       {
+        "text": "iPhone",
+        "label": "From"
+       }
+      ],
+      [
+       "**Tốc độ chạy**",
+       {
+        "text": "2.33 m/s",
+        "label": "Example"
+       },
+       {
+        "text": "Lúc đánh; từ 2 m/s là đang chạy",
+        "label": "Meaning"
+       },
+       {
+        "text": "iPhone",
+        "label": "From"
+       }
+      ],
+      [
+       "**Kết quả**",
+       {
+        "text": "Vào",
+        "label": "Example"
+       },
+       {
+        "text": "Vào, lưới, ngoài hoặc không rõ",
+        "label": "Meaning"
+       },
+       {
+        "text": "Người chơi bấm",
+        "label": "From"
+       }
+      ]
+     ],
+     "caption": "Một cú trong mùa dựng bằng máy, không phải cú thật. Một buổi gồm danh sách cú, tên bài tập, tay cầm vợt, tay đeo Watch, đường chạy, nhịp tim và các đoạn có bóng."
+    },
+    {
+     "type": "h3",
+     "id": "whole-charts",
+     "text": "Charts and questions, app and web",
+     "toc": "Charts and questions, app and web"
+    },
+    "App và web dùng chung số liệu nhưng **không vẽ giống nhau**: app để xem nhanh một buổi, chấm cú và chạy thử nghiệm; web để nhìn cả mùa.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Question",
+      "iPhone app",
+      "Web"
+     ],
+     "rows": [
+      [
+       "Tôi đánh gì, đứng ở đâu?",
+       {
+        "text": "Cú trên mặt sân",
+        "label": "iPhone app"
+       },
+       {
+        "text": "Cú trên mặt sân, đường chạy từng pha",
+        "label": "Web"
+       }
+      ],
+      [
+       "Tôi vung có đều không?",
+       {
+        "text": "Tốc độ các cú trong buổi",
+        "label": "iPhone app"
+       },
+       {
+        "text": "Tốc độ từng buổi, từng loại cú",
+        "label": "Web"
+       }
+      ],
+      [
+       "Cú này khác các cú trước chỗ nào?",
+       {
+        "text": "Nhịp vung chồng lên năm cú trước, có video",
+        "label": "iPhone app"
+       },
+       {
+        "text": "So đường vung, không có video",
+        "label": "Web"
+       }
+      ],
+      [
+       "Hôm nay có khác mọi khi không?",
+       {
+        "text": "So với các buổi cùng bài",
+        "label": "iPhone app"
+       },
+       {
+        "text": "Như app, thêm nhiều số đo",
+        "label": "Web"
+       }
+      ],
+      [
+       "Tôi hỏng khi nào?",
+       {
+        "text": "Chạy so với đứng, chỉ cú thuận tay",
+        "label": "iPhone app"
+       },
+       {
+        "text": "Hiện lại kết quả của app, thêm loại cú, chỗ đứng, lực vung",
+        "label": "Web"
+       }
+      ],
+      [
+       "Cách mới có đỡ hỏng không?",
+       {
+        "text": "Bốc thăm lượt, chấm, tính",
+        "label": "iPhone app"
+       },
+       {
+        "text": "Hiện lại kết quả của app",
+        "label": "Web"
+       }
+      ]
+     ],
+     "id": "whole-charts-table",
+     "caption": "Tỉ lệ vào sân ở hai nơi có thể khác nhau: app chỉ tính thuận tay, web gộp mọi loại cú."
+    },
+    {
+     "type": "p",
+     "id": "whole-questions-note",
+     "text": "Các câu hỏi nối tiếp nhau: đếm xem đã đánh gì, rồi tìm lúc hay hỏng, rồi thử một cách đánh mới. Câu về cú hỏng nào cũng cần người chơi bấm kết quả. Danh sách đủ: [tám câu gốc](#answers) và [tám câu của web](#web-questions)."
+    },
+    {
+     "type": "h3",
+     "id": "whole-samples",
+     "text": "The two sample sets",
+     "toc": "The two sample sets"
+    },
+    "Web có hai bộ để xem thử, **không bộ nào đến từ app này**. “Real swings” là 774 cú thật của một người trong bộ nghiên cứu công khai Silent Impact, không có kết quả và chỗ đứng. “A made-up season” là 32 buổi do máy tính dựng, đủ mọi loại số liệu, để xem web trả lời ra sao. So từng phần: [Two sample sets](#sample-data).",
+    {
+     "type": "h3",
+     "id": "whole-others",
+     "text": "You against other players",
+     "toc": "You against other players"
+    },
+    "Hiện hệ thống chỉ so bạn với chính bạn. Hai người khác nhau về chiều cao, độ dài tay, lực và cách đeo đồng hồ, nên đặt hai con số thô cạnh nhau sẽ hiểu sai.",
+    {
+     "type": "ul",
+     "items": [
+      "**Dữ liệu người khác dùng để làm gì?** Để dạy máy nhận loại cú và để thử cách tính. Nó không bị trộn vào số của bạn.",
+      "**Chơi càng lâu có càng tốt không?** Có, khi các buổi so được với nhau: cùng bài tập, cùng loại cú, có bấm kết quả.",
+      "**Bao nhiêu thì đủ?** Câu “hỏng khi nào” tính lần đầu từ 240 cú thuận tay dùng được trong ít nhất bốn buổi. So một buổi với thường lệ cần 10 buổi trước cùng bài.",
+      "**Muốn so hai người thì cần gì?** Số đo cơ thể, cùng loại cảm biến và tay đeo, cùng bài tập, rồi so theo tỉ lệ chứ không so số thô. Hệ thống chưa làm việc này."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "whole-unknown",
+     "text": "What the system does not know",
+     "toc": "What the system does not know"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Bóng:** đi đâu, nhanh cỡ nào, vào hay ra. Vào hay hỏng là do người chơi bấm.",
+      "**Vợt:** mặt vợt mở hay úp, trúng tâm hay lệch.",
+      "**Đối thủ:** đứng đâu, đánh bóng khó hay dễ.",
+      "**Nguyên nhân:** hệ thống chỉ thấy hai điều đi cùng nhau. Muốn biết cách đánh mới có tác dụng không thì phải thử xen kẽ.",
+      "**Ngoài sân thật:** chưa ai chạy app trên iPhone và Watch thật, nên chưa biết pin, nhiệt và độ đúng. Xem [Limits](#limits)."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
    "id": "questions",
    "level": 1,
    "title": "Questions",
