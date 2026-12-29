@@ -5,7 +5,7 @@
 
   TD.views.table = function () {
     var h = U.h, T = U.T, st = null, rows = [], sort = { col: 0, dir: -1 }, page = 0, beats = false, box = h('div', { class: 'td-table td-table--tall', tabindex: '0', role: 'region', 'aria-label': 'Strokes' }), pager = h('div', { class: 'td-pager' }), said = h('span', { class: 'td-mute', role: 'status' });
-    var save = U.btn('Download CSV', download, { cls: 'k-btn--primary' });
+    var save = U.btn('Download CSV', download);
     var COLS = [['Session', function (s) { return s.s.start + s.t / 1e3; }], ['Time', function (s) { return s.t; }, 1], ['Stroke', function (s) { return TD.KINDS.indexOf(s.kind); }], ['Result', function (s) { return s.outcome === 'missing' ? null : TD.OUTCOMES.indexOf(s.outcome); }],
       ['Swing, °/s', function (s) { return s.swing; }, 1], ['Running, m/s', function (s) { return s.run; }, 1], ['Behind baseline, m', function (s) { return s.depth; }, 1], ['Heart, bpm', function (s) { return s.bpm; }, 1], ['Model sure', function (s) { return s.conf; }, 1], ['Marks', function (s) { return s.marked ? 0 : s.corrected ? 1 : null; }]];
     var el = h('div', { class: 'td-view' }, [h('div', { class: 'td-head' }, [h('div', null, [h('h2', { lang: 'en' }, 'Strokes'), h('p', { class: 'td-sub' }, T.tableNote)]), h('div', { class: 'td-head__pick' }, [said, save])]), box, pager]);

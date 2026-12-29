@@ -116,3 +116,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: có sẵn đăng nhập, database, chỗ lưu file, gói miễn phí; không máy chủ riêng, không thư viện; điện thoại Android sau này dùng được.
 - **Mất**: dự án miễn phí ngủ khi ít dùng trong 7 ngày; email quên mật khẩu cho người ngoài nhóm phải nối thêm dịch vụ gửi thư.
 - **Xem lại khi**: số liệu vượt gói miễn phí, hoặc cần đồng bộ cả video.
+
+## 15. Trang web của app tennis tự tính tám câu hỏi
+
+- **Chọn**: tính bằng JS ngay trên trang, từ bảng cú và đường chạy; BQ4, BQ5, BQ7 vẫn lấy kết luận của app.
+- **Phương án khác**: tính trên iPhone rồi gửi kết quả; tính trên máy chủ.
+- **Được**: file xuất từ trước dùng được ngay; thêm câu hỏi không phải cập nhật app; dữ liệu không rời trình duyệt.
+- **Mất**: iPhone chưa trả lời được tám câu này; muốn có thì phải viết phép tính lần nữa bằng Swift.
+- **Xem lại khi**: đưa các câu này lên iPhone.

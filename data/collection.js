@@ -299,7 +299,7 @@ window.HUB = {
       kind: 'Dashboard',
       title: 'Tennis Dashboard',
       hint: 'Xem số liệu buổi tennis',
-      desc: 'Thả file xuất từ app iPhone vào là thấy mọi buổi đánh: tỉ lệ vào sân, tốc độ vung, chỗ đứng, từng cú. Có dữ liệu mẫu để thử.',
+      desc: 'Thả file xuất từ app iPhone vào: buổi này hơn hay kém mọi khi, mất bóng ở đâu, đường chạy từng pha, cú vung 3D. Có dữ liệu mẫu để thử.',
       tags: ['Dashboard', 'Visualization', 'Tennis'],
       keywords: 'quần vợt thống kê buổi tập import JSON export iPhone Apple Watch biểu đồ nhiệt đồ forehand backhand CSV so sánh buổi'
     },

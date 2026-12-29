@@ -8,7 +8,7 @@
   U.answers = function () {
     var h = U.h, T = U.T, note = h('p', { class: 'td-sub' });
     var miss = U.card('Do I miss forehands more on the run?', { cls: 'td-4' }), late = U.card('Do I miss more late in a session?', { cls: 'td-4' }), trial = U.card('Did the change help?', { cls: 'td-4' });
-    var cards = [miss, late, trial], el = h('section', { class: 'td-block' }, [h('div', { class: 'td-block__head' }, [h('h2', { lang: 'en' }, 'Answers'), note]), h('div', { class: 'td-grid' }, cards.map(function (c) { return c.el; }))]);
+    var cards = [miss, late, trial], el = h('section', { class: 'td-block' }, [h('div', { class: 'td-block__head' }, [h('h2', { lang: 'en' }, 'From the app'), note]), h('div', { class: 'td-grid td-grid--three td-grid--top' }, cards.map(function (c) { return c.el; }))]);
 
     function head(text, sure) { return h('p', { class: 'td-verdict' + (sure ? ' is-sure' : '') }, [h('span', { class: 'k-chip ' + (sure ? 'k-chip--accent' : 'k-chip--outline'), lang: 'en' }, sure ? 'Clear' : 'Not clear'), h('b', null, text)]); }
     function meter(label, value, tone, n) { var bar = h('i'), box = h('div', { class: 'td-meter' + (tone ? ' is-' + tone : '') }, [h('span', null, label), h('b', null, [pc(value) + '%', typeof n === 'number' ? h('small', null, ' of ' + U.count(n, 'stroke')) : null]), h('div', { class: 'td-meter__track', 'aria-hidden': 'true' }, bar)]); bar.style.width = Math.min(100, Math.max(0, value * 100)) + '%'; return box; }

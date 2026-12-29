@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-curves.js — đường cong cổ tay: mọi cú cùng loại chồng ở lúc cổ tay xoay nhanh nhất (giây 0), dải nửa giữa, trung vị, cú đang chọn tô đậm.
-   TD.ui.curves(card) → {update(các cú, buổi), draw()}: một buổi, có ô chọn loại. TD.ui.curvePair(card) → {update([{color, dash, s: buổi, strokes}], lý do trống) → có vẽ?}: trung vị của hai buổi. */
+   TD.ui.curves(card) → {update(các cú, buổi), draw()}: một buổi, có ô chọn loại. */
 (function () {
   'use strict';
   var TD = window.TD, U = TD.ui, S = TD.stats, M = { l: 46, r: 12, t: 12, b: 26 };
@@ -78,26 +78,5 @@
         if (s && s.kind !== kind && all.indexOf(s) >= 0) { kind = s.kind; pick.value = kind; set(); show(); } else if (cv) cv.draw();
       }
     };
-  };
-
-  U.curvePair = function (card) {
-    var rows = [], cv = null, top = 1000;
-    function draw(c, w, h, col) {
-      var a = axes(c, w, h, col, top, -1, 1);
-      rows.forEach(function (r) {
-        var xs = r.band.mid.map(function (_, k) { return a.x(r.s.curveFrom + k * r.s.curveStep); }), k = col.v[r.color];
-        c.lineJoin = 'round'; c.fillStyle = k; c.globalAlpha = .15; area(c, r.band, xs, a.y); c.globalAlpha = 1;
-        c.strokeStyle = k; c.lineWidth = 2.8; c.setLineDash(r.dash ? [7, 4] : []); path(c, r.band.mid, xs, a.y); c.setLineDash([]);
-      });
-    }
-    return { update: function (list, why) {
-      rows = list.filter(function (r) { return r.strokes.length >= S.MIN && r.s.curves; });
-      if (!rows.length) { cv = null; card.empty(why); return false; }
-      rows.forEach(function (r) { r.band = S.band(r.strokes); });
-      top = Math.max.apply(null, rows.map(function (r) { return Math.max.apply(null, r.band.q3); })) * 1.06;
-      if (!cv) cv = U.canvas(card.stage, { label: 'Median wrist speed curve of the two sessions', h: function (w) { return U.Kit.clamp(Math.round(w * .95), 250, 440); }, draw: draw, near: function () { return null; }, at: function () { return [0, 0]; } });
-      cv.draw();
-      return true;
-    } };
   };
 })();

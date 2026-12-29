@@ -32,6 +32,10 @@
   };
 
   U.btn = function (label, fn, o) { o = o || {}; return U.h('button', Object.assign({ class: 'k-btn k-btn--sm' + (o.cls ? ' ' + o.cls : ''), type: 'button', onclick: fn }, o.attrs), label); };
+  /** Nút ‹ › để đi tới buổi hay cú bên cạnh. */
+  U.hop = function (label, dir, fn) { return U.h('button', { class: 'k-icbtn k-icbtn--sm td-hop' + (dir > 0 ? ' is-next' : ''), type: 'button', 'aria-label': label, title: label, html: U.Kit.icon('chev'), onclick: fn }); };
+  /** Tên một buổi: ngày giờ, rồi bài tập; màn hẹp thì bài tập xuống dòng riêng. */
+  U.named = function (s) { return [U.full(s.start), s.drill ? U.h('span', { class: 'td-head__drill', lang: 'vi' }, s.drill) : null].filter(Boolean); };
   /** Nhóm chọn một. items: [[giá trị, chữ]] */
   U.seg = function (label, items, value, fn) {
     var el = U.h('div', { class: 'k-btn-group', role: 'group', 'aria-label': label }, items.map(function (it) {

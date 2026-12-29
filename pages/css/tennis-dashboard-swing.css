@@ -1,0 +1,68 @@
+/* pages/css/tennis-dashboard-swing.css — trang Swing, thẻ Rallies và thanh phát của tennis-dashboard.html. Lưới, thẻ hình: tennis-dashboard.css. */
+
+/* Thanh phát */
+.td-player { display: flex; align-items: center; gap: var(--s2) var(--s3); padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); }
+.td-player__play { flex: none; }
+.td-player__line { flex: 1 1 160px; min-width: 0; }
+.td-player__line > .k-range { display: block; }
+.td-player__ticks { position: relative; height: 14px; margin: -4px 9px 0; }
+.td-player__ticks:empty { display: none; }
+.td-player__ticks > span { position: absolute; left: calc(var(--p) * 100%); color: var(--ink-3); font: 500 11px/14px var(--mono); white-space: nowrap; transform: translateX(-50%); }
+.td-player__ticks > span:first-child { transform: translateX(-9px); }
+.td-player__ticks > span:last-child:not(:first-child) { transform: translateX(calc(-100% + 9px)); }
+.td-player__at { flex: none; min-width: 68px; color: var(--ink); font: 600 13px/1.4 var(--mono); text-align: right; }
+.td-player > .k-btn, .td-player > .k-btn-group { flex: none; }
+
+/* Quả cầu */
+.td-swing > .k-viz__stage { padding: var(--s2) 0 0; }
+.td-arms.is-free > canvas { cursor: grab; }
+.td-arms.is-near > canvas { cursor: pointer; }
+.td-arms.is-drag > canvas { cursor: grabbing; }
+.td-swing__say { min-height: 1.55em; }
+.td-swing__pick > .k-dd__btn { width: 200px; }
+.td-minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+.td-mini { display: grid; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s1); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--viz-bg); color: var(--ink-2); font: 600 13px/1.4 var(--sans); cursor: pointer; }
+.td-mini[aria-pressed=true] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); color: var(--ink); }
+@media (hover: hover) { .td-mini:hover { border-color: var(--ink-3); } .td-mini[aria-pressed=true]:hover { border-color: var(--ink); } }
+.td-mini__box { display: block; min-width: 0; pointer-events: none; }
+#td .td-proof { display: grid; gap: var(--s3); }
+.td-proof > div { display: grid; gap: var(--s1); }
+.td-proof dt { justify-self: start; }
+.td-proof dd { max-width: 78ch; color: var(--ink-2); font-size: 13px; line-height: 1.55; }
+.td-gap > canvas { cursor: ew-resize; }
+.td-col .td-tip { max-width: min(280px, 100%); }   /* cột hẹp hơn thẻ số */
+
+/* Rallies */
+.td-rally { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s5); }
+.td-rally__big { display: grid; align-content: start; gap: var(--s2); min-width: 0; }
+.td-rally__big > .td-player { padding: var(--s1) 0 0; border-top: 0; }
+.td-rally__court { width: 100%; }
+.td-rally__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); color: var(--ink-3); font-size: 13px; }
+.td-rally__name b { color: var(--ink); font-size: var(--fs-md); }
+.td-rally__side { display: grid; align-content: start; justify-items: start; gap: var(--s3); min-width: 0; }
+.td-rally__side > .td-none { justify-self: stretch; }
+.td-rally__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--s2); width: 100%; }
+.td-cell { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 2px; min-width: 0; padding: var(--s1); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--viz-bg); color: var(--ink-2); font: 500 12px/1.4 var(--mono); cursor: pointer; }
+.td-cell[aria-pressed=true] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); color: var(--ink); }
+@media (hover: hover) { .td-cell:hover { border-color: var(--ink-3); } .td-cell[aria-pressed=true]:hover { border-color: var(--ink); } }
+.td-cell.is-tall { grid-row: span 2; }
+.td-cell__plot { position: relative; display: block; min-width: 0; overflow: hidden; border-radius: var(--r-2xs); }
+.is-tall > .td-cell__plot > canvas { position: absolute; inset: 0; }
+.td-cell__plot > canvas { display: block; width: 100%; }
+
+@media (max-width: 1180px) {
+  .td-grid:has(> * > .td-swing) > * { grid-column: span 12; }
+}
+@media (max-width: 860px) {
+  .td-grid:has(> * > .td-swing) > * { grid-column: auto; }
+  .td-rally { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .td-player { flex-wrap: wrap; justify-content: space-between; padding-inline: var(--s3); }
+  .td-player__line { flex: 1 1 100%; order: 1; }
+  .td-player__at { flex: 1 1 auto; text-align: left; }
+  .td-minis { gap: var(--s1); padding: var(--s2); }
+  .td-swing__pick > .k-btn-group { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .td-rally__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); }
+  .td-cell { padding: 2px; font-size: 11px; }
+}

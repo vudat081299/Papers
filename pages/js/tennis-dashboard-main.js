@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-main.js — khung của Tennis Dashboard: nhận file (thả, chọn), nhớ dữ liệu, bộ lọc chung, đổi trang con, cú đang chọn, và chọn nguồn: file, tài khoản hay dữ liệu mẫu. Ba nguồn không bao giờ trộn vào nhau.
-   TD.app: {sel, pick(cú), step(±1), open(buổi, cú), empty(các buổi)}; empty: lời khi không còn cú nào để vẽ, do bộ lọc hay do buổi chưa có cú. Lời: texts trong pages/data/tennis-dashboard.json. Trang không gửi buổi nào đi đâu. */
+   TD.app: {sel, pick(cú), step(±1), open(buổi, cú), ask(câu), empty(các buổi)}; empty: lời khi không còn cú nào để vẽ, do bộ lọc hay do buổi chưa có cú. Lời: texts trong pages/data/tennis-dashboard.json. Trang không gửi buổi nào đi đâu. */
 (function () {
   'use strict';
   var TD = window.TD, HERE = document.currentScript.src, DAY = 864e5;
@@ -13,16 +13,41 @@
     Promise.all([data, kept, Kit.use('viz'), Kit.use('tooltip'), Kit.use('dropdown'), Kit.use('modal'), Kit.use('table-sheet')]).then(function (a) { TD.ui.init(Kit, a[0].texts); start(Kit, host, a[0].texts, a[1]); }, function (e) { host.textContent = 'Page data not loaded: ' + e.message; console.error(e); });
   });
 
+  var VIEWS = [['overview', 'Overview'], ['session', 'Session'], ['progress', 'Progress'], ['questions', 'Questions'], ['swing', 'Swing'], ['table', 'Strokes']];
+  /** Trang con ghi sau dấu # của địa chỉ. compare: trang cũ, nay là progress. */
+  function viewOf(name) { name = name === 'compare' ? 'progress' : name; return VIEWS.some(function (v) { return v[0] === name && TD.views[name]; }) ? name : null; }
+
+  /** Hình nhỏ trên thẻ dữ liệu mẫu, chỉ để nhận ra bên trong có gì: một pha nhìn từ trên, một đường cẳng tay. */
+  function sketch(id) {
+    var V = TD.ui.V, svg = V.el('svg', { viewBox: '0 0 240 120', class: 'td-try__pic', 'aria-hidden': 'true' });
+    function line(d, color, width, more) { V.el('path', Object.assign({ d: d, fill: 'none', stroke: 'var(--' + color + ')', 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, more), svg); }
+    function dot(x, y, r, color) { V.el('circle', { cx: x, cy: y, r: r, fill: 'var(--' + color + ')' }, svg); }
+    if (id === 'made') {
+      V.el('rect', { x: 34, y: 0, width: 172, height: 64, fill: 'var(--c-grid)', 'fill-opacity': .5 }, svg);
+      line('M34 0V64H206V0M56 0V64M184 0V64M56 6H184M120 0V6M120 58V64', 'viz-axis', 1.4);
+      line('M142 84C160 92 178 82 172 74S112 70 96 78 60 96 70 100 128 88 148 72', 'c1', 2.6);
+      [[142, 84, 'c5'], [172, 74, 'c5'], [96, 78, 'c2'], [70, 100, 'c2'], [148, 72, 'c5']].forEach(function (p) { dot(p[0], p[1], 5.5, p[2]); });
+    } else {
+      V.el('circle', { cx: 120, cy: 60, r: 52, fill: 'none', stroke: 'var(--viz-axis)', 'stroke-width': 1.2 }, svg);
+      line('M68 60C68 74 172 74 172 60', 'viz-axis', 1.2); line('M68 60C68 46 172 46 172 60', 'viz-axis', 1.2, { 'stroke-dasharray': '2 5' });
+      line('M144 54C116 40 84 40 78 62S92 92 116 82 152 50 155 34', 'c5', 4); line('M155 34C152 22 140 14 128 12', 'c5', 2.4, { 'stroke-opacity': .4 });
+      line('M120 60 155 34', 'c5', 9); dot(155, 34, 8, 'c5'); dot(120, 60, 2.4, 'viz-bg');
+    }
+    return svg;
+  }
+
   function start(Kit, host, T, saved) {
-    var U = TD.ui, S = TD.stats, h = Kit.h, mine = saved || { sessions: new Map(), answers: null }, sample = null, source = 'files', news = '', newsTimer = 0, view = 'overview', sid = null, st = null, views = {}, deep = 0;
+    var U = TD.ui, S = TD.stats, h = Kit.h, mine = saved || { sessions: new Map(), answers: null }, sample = null, source = 'files', news = '', newsTimer = 0, view = 'overview', wanted = viewOf(location.hash.slice(1)), sid = null, st = null, views = {}, deep = 0;
     var F = { period: 'all', fromDay: '', toDay: '', drill: 'all', kinds: [], outcomes: [] };
-    var app = TD.app = { sel: null, pick: pick, step: step, open: open, empty: function (sessions) { if (sessions.length && sessions.every(TD.filmOnly)) return T.flags.filmOnly; return sessions.some(function (s) { return s.strokes.length; }) ? T.noMatch : T.noStrokes; } };
+    var app = TD.app = { sel: null, pick: pick, step: step, open: open, ask: function (id) { go('questions'); if (id) views.questions.ask(id); }, empty: function (sessions) { if (sessions.length && sessions.every(TD.filmOnly)) return T.flags.filmOnly; return sessions.some(function (s) { return s.strokes.length; }) ? T.noMatch : T.noStrokes; } };
     link(mine);
 
     function box() { return sample || (source === 'account' ? cloud.box : mine); }
     function link(b) { b.sessions.forEach(function (s) { s.strokes.forEach(function (q) { q.s = s; }); }); }
     var file = h('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: function () { var f = Array.from(file.files); file.value = ''; if (f.length) take(f); } });
     function choose() { file.click(); }
+    function tries(cls, but) { return T.samples.filter(function (a) { return a.id !== but; }).map(function (a) { return h('button', { class: cls, type: 'button', onclick: function (e) { demo(e, a); } }, a.button); }); }
+    function cite(a) { return h('a', { href: a.href, rel: 'noopener' }, a.text); }
 
     /* ---------- lời báo ---------- */
     var says = h('div', { class: 'td-says', 'aria-live': 'polite' });
@@ -32,25 +57,28 @@
     }
 
     /* ---------- chưa có dữ liệu ---------- */
-    var dropBox = h('div', { class: 'k-empty td-zone' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'Drop your export here'), h('p', null, T.drop),
-        h('div', { class: 'k-btns' }, [h('button', { class: 'k-btn k-btn--primary', type: 'button', onclick: choose }, 'Choose files'), h('button', { class: 'k-btn', type: 'button', onclick: demo }, 'Try sample data')]), h('p', { class: 'td-fine' }, T.sampleNote), h('p', { class: 'td-fine' }, T.privacy)]);
+    var dropBox = h('div', { class: 'td-start' }, [h('div', { class: 'k-empty td-zone' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'Drop your export here'), h('p', null, T.drop),
+        h('div', { class: 'k-btns' }, h('button', { class: 'k-btn k-btn--primary', type: 'button', onclick: choose }, 'Choose files')), h('p', { class: 'td-fine' }, T.privacy)])].concat(tries('k-btn').map(function (b, i) {
+        var a = T.samples[i];
+        return h('div', { class: 'td-try' }, [sketch(a.id), h('p', null, T.sampleNote[a.id]), b]);
+      })));
     var steps, zone = h('div', { class: 'td-empty' }, [dropBox, steps = h('div', { class: 'td-steps' }, [h('h2', { lang: 'en' }, 'Get the file from your iPhone'), h('ol', null, T.steps.map(function (s, i) { return h('li', null, [h('span', { class: 'k-num', 'aria-hidden': 'true' }, i + 1), h('div', null, [h('b', null, s[0]), h('p', null, s[1])])]); }))])]);
 
     /* ---------- thanh dữ liệu, thanh lọc ---------- */
-    var what = h('p', { class: 'td-what', lang: 'en' }), wipe = U.btn('Clear data', ask, { cls: 'k-btn--ghost' }), quit = U.btn('Close sample', function () { sample = null; fresh(); }), notice = h('p', { class: 'td-banner' }), left = h('div', { class: 'td-banner td-banner--act' });
-    var top = h('div', { class: 'td-top' }, [what, h('div', { class: 'k-btns' }, [U.btn('Add files', choose), quit, wipe])]);
-    var tabs = U.seg('View', [['overview', 'Overview'], ['session', 'Session'], ['compare', 'Compare'], ['table', 'Strokes']], view, function (v) { go(v); });
+    var what = h('p', { class: 'td-what', lang: 'en' }), noted = null, wipe = U.btn('Clear data', ask, { cls: 'k-btn--ghost' }), quit = U.btn('Close sample', function () { sample = null; fresh(); }), other = h('span', { class: 'td-other' }), notice = h('div', { class: 'td-banner' }), left = h('div', { class: 'td-banner td-banner--act' });
+    var top = h('div', { class: 'td-top' }, [what, h('div', { class: 'k-btns' }, [U.btn('Add files', choose), other, quit, wipe])]);
+    var tabs = U.seg('View', VIEWS.filter(function (v) { return TD.views[v[0]]; }), view, function (v) { go(v); });
     var period = U.select('Period', function (v) { F.period = v; if (v === 'custom' && !F.fromDay) range(); sync(); }), drill = U.select('Drill', function (v) { F.drill = v; sync(); });
     var from = h('input', { class: 'k-input k-input--sm', type: 'date', 'aria-label': 'From date', onchange: function () { F.fromDay = from.value; sync(); } }), to = h('input', { class: 'k-input k-input--sm', type: 'date', 'aria-label': 'To date', onchange: function () { F.toDay = to.value; sync(); } });
     var dates = h('div', { class: 'td-dates' }, [from, h('span', { 'aria-hidden': 'true' }, '–'), to]);
     var kindBox = chips('Stroke type', TD.KINDS.map(function (k) { return [k, U.KIND[k].label, U.KIND[k].color]; }), 'kinds'), outBox = chips('Result', TD.OUTCOMES.map(function (o) { return [o, U.OUT[o]]; }), 'outcomes');
     var count = h('span', { class: 'td-count', role: 'status', lang: 'en' }), reset = U.btn('Reset filters', function () { F.period = 'all'; F.fromDay = F.toDay = ''; F.drill = 'all'; F.kinds = []; F.outcomes = []; sync(); }, { cls: 'k-btn--ghost' });
     var more = U.btn('Filters', function () { var on = bar.classList.toggle('is-open'); more.setAttribute('aria-expanded', String(on)); }, { cls: 'td-more', attrs: { 'aria-expanded': 'false' } });
-    var bar = h('div', { class: 'td-bar-top', role: 'group', 'aria-label': 'Views and filters' }, [h('div', { class: 'td-bar-top__main' }, [tabs, more]), h('div', { class: 'td-filters' }, [period, dates, drill, reset, count]), h('div', { class: 'td-filters td-filters--chips' }, [kindBox, outBox])]);
+    var every = h('p', { class: 'td-every', hidden: true }, T.progress.all), bar = h('div', { class: 'td-bar-top', role: 'group', 'aria-label': 'Views and filters' }, [h('div', { class: 'td-bar-top__main' }, [tabs, more]), every, h('div', { class: 'td-filters' }, [period, dates, drill, reset, count]), h('div', { class: 'td-filters td-filters--chips' }, [kindBox, outBox])]);
     var stage = h('div', { class: 'td-stage' }), page = h('div', { hidden: true }, [top, notice, left, bar, stage]);
     
     /* ---------- tài khoản ---------- */
-    var account = TD.account({ pick: function (v) { sample = null; source = v; fresh(); }, said: function (kind, text) { tell([[kind, text]]); } }), online = false, waits = h('div', { class: 'k-empty td-zone' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'No sessions yet'), h('p', null, T.account.waiting), h('div', { class: 'k-btns' }, [U.btn('Try sample data', demo)])]);
+    var account = TD.account({ pick: function (v) { sample = null; source = v; fresh(); }, said: function (kind, text) { tell([[kind, text]]); } }), online = false, waits = h('div', { class: 'k-empty td-zone' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'No sessions yet'), h('p', null, T.account.waiting), h('div', { class: 'k-btns' }, tries('k-btn'))]);
     zone.prepend(waits);
     var cloud = TD.sync({ state: showAccount, changed: function (r) {
       if (!r.first) say(r);
@@ -95,7 +123,7 @@
     /* ---------- tính lại theo bộ lọc rồi vẽ trang con đang mở ---------- */
     function sync() {
       var all = TD.sorted(box()), newest = all[all.length - 1], f, rows, has = { kinds: {}, outs: {} }, names = {};
-      var now = all.every(function (s) { return s.synthetic; }) ? newest.start : Date.now();      // buổi dựng sẵn: tính "7 ngày qua" từ buổi mới nhất, để hình không trống dần theo năm tháng
+      var now = sample || all.every(function (s) { return s.synthetic; }) ? newest.start : Date.now();      // dữ liệu mẫu: tính "7 ngày qua" từ buổi mới nhất, để hình không trống dần theo năm tháng
       f = { from: null, to: null, drill: F.drill === 'all' ? null : F.drill.slice(2), kinds: F.kinds, outcomes: F.outcomes };
       if (F.period === 'custom') { if (F.fromDay) f.from = midnight(F.fromDay); if (F.toDay) f.to = midnight(F.toDay, 1); } else if (F.period !== 'all') f.from = now - F.period * DAY;
       rows = all.filter(function (s) { return S.inScope(s, f); }).map(function (s) { var q = S.filter(s, f); return { session: s, strokes: q, res: S.results(q), kinds: S.countBy(q, 'kind') }; });
@@ -103,7 +131,7 @@
       var strokes = [], total = 0;
       rows.forEach(function (r) { total += r.session.strokes.length; r.strokes.forEach(function (q) { strokes.push(q); }); });
       if (app.sel && strokes.indexOf(app.sel) < 0) app.sel = null;
-      st = { rows: rows, strokes: strokes, filter: f, answers: box().answers, now: now, live: !sample && source === 'account', newest: Math.max.apply(null, all.map(function (s) { return s.at; })), one: null };
+      st = { rows: rows, strokes: strokes, filter: f, all: all, key: all.map(function (s) { return s.id + s.at; }).join(), answers: box().answers, now: now, live: !sample && source === 'account', newest: Math.max.apply(null, all.map(function (s) { return s.at; })), one: null };
       st.one = rows.filter(function (r) { return r.session.id === sid; })[0] || rows[rows.length - 1] || null;
       sid = st.one ? st.one.session.id : sid;
 
@@ -112,12 +140,18 @@
       drill.fill([['all', 'All drills']].concat(Object.keys(names).sort().map(function (n) { return ['d:' + n, n || 'No name', U.count(names[n], 'session')]; })), F.drill);
       kindBox.sync(has.kinds); outBox.sync(has.outs);
       var on = (F.period !== 'all') + (F.drill !== 'all') + F.kinds.length + F.outcomes.length;
-      reset.disabled = !on; more.textContent = on ? 'Filters (' + on + ')' : 'Filters';
+      reset.hidden = !on; more.textContent = on ? 'Filters (' + on + ')' : 'Filters';
       count.textContent = U.int(strokes.length) + (strokes.length === total && rows.length === all.length ? '' : ' of ' + U.int(all.reduce(function (n, s) { return n + s.strokes.length; }, 0))) + ' strokes · ' + U.count(rows.length, 'session');
       what.replaceChildren(h('b', null, all.length > 1 ? U.date(all[0].start) + ' – ' + U.date(newest.start) : U.date(newest.start)), h('span', null, U.count(all.length, 'session') + (st.live ? ', from your account' : ', exported ' + U.date(st.newest))));
       var made = all.filter(function (s) { return s.synthetic; }).length;
-      notice.hidden = !made;
-      notice.replaceChildren(h('span', { class: 'k-chip k-chip--warn', lang: 'en' }, sample ? 'Sample data' : 'Made-up data'), sample ? T.sampleOn : made === all.length ? T.madeUpAll : U.say(T.madeUp, { n: made, all: all.length }));
+      notice.hidden = !made && !sample;
+      if (sample) {                                                                          // chỉ dựng khi đổi bộ mẫu: đổi bộ lọc thì phần đang mở vẫn mở
+        var whole = h('p', { class: 'td-cite__all', hidden: true }, [sample.about.credit.text + ' ', cite({ text: 'Paper', href: sample.about.credit.href }), ' · ', cite(sample.about.license)]);
+        var source = h('button', { class: 'td-cite', type: 'button', lang: 'en', 'aria-expanded': 'false', onclick: function () { whole.hidden = !whole.hidden; source.setAttribute('aria-expanded', String(!whole.hidden)); } }, 'Source and licence');
+        if (noted !== sample) notice.replaceChildren(h('span', { class: 'k-chip k-chip--' + (made ? 'warn' : 'accent'), lang: 'en' }, sample.about.chip), h('span', null, sample.about.note), source, whole);
+      } else notice.replaceChildren(h('span', { class: 'k-chip k-chip--warn', lang: 'en' }, 'Made-up data'), made === all.length ? T.madeUpAll : U.say(T.madeUp, { n: made, all: all.length }));
+      noted = sample;
+      other.replaceChildren.apply(other, sample ? tries('k-btn k-btn--sm', sample.about.id) : []);
       var gone = TD.gone(box());
       left.hidden = !gone.length;
       left.replaceChildren(h('span', { class: 'k-chip k-chip--warn', lang: 'en' }, 'Not in the export'), h('p', null, gone.length ? U.say(T.gone, { n: gone.length, date: U.vnDate(box().answers.at) }) : ''), U.btn('Remove them', function () { drop(gone); }));
@@ -125,20 +159,24 @@
     }
     var none = h('div', { class: 'k-empty td-none-match' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'No sessions match'), h('p', null, T.noMatchHint)]);
     function paint() {
-      if (!st.rows.length) { stage.replaceChildren(none); return; }
+      var whole = view === 'progress' || view === 'questions';                                 // hai trang này không theo bộ lọc
+      bar.classList.toggle('is-whole', whole); every.hidden = !whole;
+      if (!st.rows.length && !whole) { stage.replaceChildren(none); return; }
       var v = views[view] || (views[view] = TD.views[view]());
       if (stage.firstChild !== v.el) stage.replaceChildren(v.el);
       v.update(st);
       Kit.scrollHint && Kit.scrollHint.scan && Kit.scrollHint.scan(v.el);
     }
+    /** Màn hẹp: hàng trang con cuộn ngang, kéo mục đang mở vào giữa. */
+    function show() { var b = Kit.$('[aria-pressed=true]', tabs); if (b) tabs.scrollLeft = b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2; }
     function go(v, stay) {
-      view = v; tabs.set(v); paint();
+      view = v; tabs.set(v); paint(); history.replaceState(history.state, '', '#' + v); show();
       var edge = page.getBoundingClientRect().top + scrollY;
       if (!stay && scrollY > edge) scrollTo({ top: Math.max(0, bar.offsetTop + host.offsetTop - 64), behavior: 'instant' });
     }
 
     /* ---------- cú đang chọn ---------- */
-    function pick(s) { if (app.sel === s) return; app.sel = s; if (view === 'compare' && s) { sid = s.s.id; } if (views[view] && views[view].draw) views[view].draw(); }
+    function pick(s) { if (app.sel === s) return; app.sel = s; if (views[view] && views[view].draw) views[view].draw(); }
     function step(d) {
       var list = view === 'session' && st.one ? st.one.strokes : app.sel ? st.strokes.filter(function (s) { return s.s === app.sel.s; }) : [], i = list.indexOf(app.sel);
       if (list.length) pick(list[i < 0 ? (d > 0 ? 0 : list.length - 1) : Kit.clamp(i + d, 0, list.length - 1)]);
@@ -152,7 +190,7 @@
       zone.hidden = some; dropBox.hidden = steps.hidden = wait; zone.classList.toggle('is-wait', wait); waits.hidden = !wait; page.hidden = !some; quit.hidden = !sample; wipe.hidden = !!sample || source === 'account';
       document.getElementById('main').classList.toggle('is-loaded', some);
       host.setAttribute('aria-busy', 'false'); host.classList.add('is-ready');
-      if (some) { view = 'overview'; tabs.set(view); sync(); }
+      if (some) { view = wanted || 'overview'; if (wanted) history.replaceState(history.state, '', '#' + wanted); wanted = null; tabs.set(view); sync(); show(); }
       showAccount();
     }
     function take(files) {
@@ -176,12 +214,12 @@
         return TD.store.save(changed, mine.answers).catch(function (e) { console.info('Tennis Dashboard: not saved,', e && e.message); out.push(['warn', T.notSaved]); tell(out); });
       });
     }
-    function demo(e) {
+    function demo(e, about) {
       var b = e.currentTarget;
       b.disabled = true; b.setAttribute('aria-busy', 'true');
-      fetch(new URL('../data/tennis-dashboard-sample.json', HERE).href).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (s) {
+      fetch(new URL('../data/' + about.file, HERE).href).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (s) {
         var d = TD.read(s, 'sample');
-        sample = { sessions: new Map(), answers: null }; TD.merge(sample, d); link(sample); tell([]); fresh();
+        sample = { sessions: new Map(), answers: null, about: about }; TD.merge(sample, d); link(sample); tell([]); fresh();
       }).catch(function (x) { console.info('Tennis Dashboard:', x.message); tell([['bad', T.sampleFail]]); }).then(function () { b.disabled = false; b.removeAttribute('aria-busy'); });
     }
     function sure(title, text, act) {
