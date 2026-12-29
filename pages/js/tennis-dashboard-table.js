@@ -1,13 +1,13 @@
 /* pages/js/tennis-dashboard-table.js — mọi cú đang lọc thành bảng: sắp theo cột, 100 cú mỗi trang, tải CSV. TD.views.table() → {el, update(st), draw()}. */
 (function () {
   'use strict';
-  var TD = window.TD, U = TD.ui, S = TD.stats, SIZE = 100;
+  var TD = window.TD, U = TD.ui, S = TD.stats, SIZE = 100, BPM = 7;                                   // BPM: cột chỉ hiện khi có cú đo được nhịp tim
 
   TD.views.table = function () {
-    var h = U.h, T = U.T, st = null, rows = [], sort = { col: 0, dir: -1 }, page = 0, box = h('div', { class: 'td-table td-table--tall', tabindex: '0', role: 'region', 'aria-label': 'Strokes' }), pager = h('div', { class: 'td-pager' }), said = h('span', { class: 'td-mute', role: 'status' });
+    var h = U.h, T = U.T, st = null, rows = [], sort = { col: 0, dir: -1 }, page = 0, beats = false, box = h('div', { class: 'td-table td-table--tall', tabindex: '0', role: 'region', 'aria-label': 'Strokes' }), pager = h('div', { class: 'td-pager' }), said = h('span', { class: 'td-mute', role: 'status' });
     var save = U.btn('Download CSV', download, { cls: 'k-btn--primary' });
     var COLS = [['Session', function (s) { return s.s.start + s.t / 1e3; }], ['Time', function (s) { return s.t; }, 1], ['Stroke', function (s) { return TD.KINDS.indexOf(s.kind); }], ['Result', function (s) { return s.outcome === 'missing' ? null : TD.OUTCOMES.indexOf(s.outcome); }],
-      ['Swing, °/s', function (s) { return s.swing; }, 1], ['Running, m/s', function (s) { return s.run; }, 1], ['Behind baseline, m', function (s) { return s.depth; }, 1], ['Model sure', function (s) { return s.conf; }, 1], ['Marks', function (s) { return s.marked ? 0 : s.corrected ? 1 : null; }]];
+      ['Swing, °/s', function (s) { return s.swing; }, 1], ['Running, m/s', function (s) { return s.run; }, 1], ['Behind baseline, m', function (s) { return s.depth; }, 1], ['Heart, bpm', function (s) { return s.bpm; }, 1], ['Model sure', function (s) { return s.conf; }, 1], ['Marks', function (s) { return s.marked ? 0 : s.corrected ? 1 : null; }]];
     var el = h('div', { class: 'td-view' }, [h('div', { class: 'td-head' }, [h('div', null, [h('h2', { lang: 'en' }, 'Strokes'), h('p', { class: 'td-sub' }, T.tableNote)]), h('div', { class: 'td-head__pick' }, [said, save])]), box, pager]);
 
     function order() {                                                                       // ô trống luôn đứng cuối
@@ -20,11 +20,11 @@
       if (!rows.length) { box.replaceChildren(h('p', { class: 'td-none' }, TD.app.empty(st.rows.map(function (r) { return r.session; })))); pager.replaceChildren(); save.disabled = true; return; }
       save.disabled = false;
       box.replaceChildren(h('table', { class: 'k-table k-table--compact k-table--nowrap', lang: 'en' }, [
-        h('thead', null, h('tr', null, COLS.map(function (c, i) { var on = sort.col === i; return h('th', { scope: 'col', class: c[2] ? 'num' : null, 'aria-sort': on ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none' }, h('button', { class: 'k-sort', type: 'button', 'data-i': i, 'data-dir': on ? (sort.dir > 0 ? 'asc' : 'desc') : null, onclick: function () { sort = { col: i, dir: on ? -sort.dir : 1 }; page = 0; order(); draw(i); } }, c[0])); }))),
+        h('thead', null, h('tr', null, COLS.map(function (c, i) { if (i === BPM && !beats) return null; var on = sort.col === i; return h('th', { scope: 'col', class: c[2] ? 'num' : null, 'aria-sort': on ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none' }, h('button', { class: 'k-sort', type: 'button', 'data-i': i, 'data-dir': on ? (sort.dir > 0 ? 'asc' : 'desc') : null, onclick: function () { sort = { col: i, dir: on ? -sort.dir : 1 }; page = 0; order(); draw(i); } }, c[0])); }))),
         h('tbody', null, rows.slice(from, from + SIZE).map(function (s) {
           function n(v, d) { return h('td', { class: 'num' }, v == null ? '—' : d == null ? U.int(v) : U.V.fmt(v, d)); }
           return h('tr', { class: s === sel ? 'is-hl' : null }, [h('td', null, U.full(s.s.start)), h('td', { class: 'num' }, U.btn(U.clock(s.t), function () { TD.app.open(s.s.id, s); }, { cls: 'k-btn--ghost td-link', attrs: { 'aria-label': 'Open the stroke at ' + U.clock(s.t) } })), h('td', null, [U.dot(U.KIND[s.kind].color), ' ', U.KIND[s.kind].label]), h('td', { class: s.outcome === 'missing' ? 'td-mute' : null }, U.OUT[s.outcome]),
-            n(s.swing), n(s.run, 1), n(s.depth, 1), h('td', { class: 'num' }, s.conf == null ? '—' : U.pct(s.conf)), h('td', null, [s.marked ? 'marked' : null, !s.model ? 'added by you' : s.corrected ? 'type set by you' : null].filter(Boolean).join(', '))]);
+            n(s.swing), n(s.run, 1), n(s.depth, 1), beats ? n(s.bpm) : null, h('td', { class: 'num' }, s.conf == null ? '—' : U.pct(s.conf)), h('td', null, [s.marked ? 'marked' : null, !s.model ? 'added by you' : s.corrected ? 'type set by you' : null].filter(Boolean).join(', '))]);
         }))]));
       box.scrollTop = focus == null ? y : 0; box.scrollLeft = x;
       if (focus != null) { var b = U.Kit.$('[data-i="' + focus + '"]', box); if (b) b.focus({ preventScroll: true }); }
@@ -38,6 +38,6 @@
       document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       said.textContent = U.say(T.saved, { name: name, n: rows.length });
     }
-    return { el: el, update: function (state) { st = state; page = 0; said.textContent = ''; order(); draw(); }, draw: function () { draw(); } };
+    return { el: el, update: function (state) { st = state; page = 0; beats = st.strokes.some(function (s) { return s.bpm != null; }); if (sort.col === BPM && !beats) sort = { col: 0, dir: -1 }; said.textContent = ''; order(); draw(); }, draw: function () { draw(); } };
   };
 })();

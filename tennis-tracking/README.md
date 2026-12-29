@@ -9,6 +9,7 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 | `app/Watch/`, `app/Phone/` | hai app SwiftUI |
 | `app/Shared/` | log, tên máy, chữ, cách viết số và ngày, màu, mặt sân, nút: biên dịch vào cả hai app |
 | `app/project.yml` | mô tả project Xcode cho XcodeGen |
+| `backend/` | máy chủ giữ tài khoản và số liệu của buổi: bảng, luật truy cập, cách mở, phép thử |
 | `analysis/` | đọc phiên, EDA, báo cáo, dạy model, xuất Core ML (Python) |
 | `fixtures/` | đáp án chung; Swift và Python phải ra cùng số |
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
@@ -69,6 +70,8 @@ Mọi việc chạy trên máy của bạn, không cần mạng, không gửi vi
 1. Ở trang Buổi chơi trên iPhone, bấm bánh răng rồi “Xuất cho máy tính”. App gom mọi buổi vào một file rồi mở bảng chia sẻ.
 2. Gửi file sang máy tính bằng AirDrop, hoặc lưu vào Tệp.
 3. Mở [Tennis Dashboard](https://vudat081299.github.io/Papers/pages/tennis-dashboard.html), thả file vào. Trang đọc file ngay trong trình duyệt, không gửi đi đâu.
+
+Muốn buổi tự hiện trên trang mà không cần chép file: mở máy chủ theo `backend/README.md`, rồi đăng nhập cùng tài khoản ở app và ở trang.
 
 File chỉ có số liệu, không có video. Buổi chưa tìm xong cú thì chưa vào file. Định dạng: mục 7 của `docs/SPEC.md`.
 

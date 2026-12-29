@@ -21,7 +21,7 @@
     function top() {
       var r = S.results(st.strokes), time = 0, week7 = 0, fh = S.spread(st.strokes.filter(function (s) { return s.kind === 'forehand'; }).map(function (s) { return s.swing; }));
       st.rows.forEach(function (x) { time += x.session.duration; if (x.session.start <= st.now && x.session.start > st.now - 6048e5) week7 += x.strokes.length; });
-      var out = [tile('Strokes', U.int(st.strokes.length), 'in ' + U.count(st.rows.length, 'session')), tile('Playing time', U.hours(time), 'Watch recording'), tile('Last 7 days', U.int(week7), 'strokes, to ' + U.date(st.now)),
+      var out = [tile('Strokes', U.int(st.strokes.length), 'in ' + U.count(st.rows.length, 'session')), tile('Playing time', U.hours(time), 'recorded'), tile('Last 7 days', U.int(week7), 'strokes, to ' + U.date(st.now)),
         st.filter.outcomes.length ? tile('In rate', '—', 'result filter is on') : tile('In rate', r.clear ? U.pct(r.rate) : T.unclear, U.int(r.in) + ' of ' + U.int(r.known) + ' with a result', !r.clear)];
       if (!st.filter.kinds.length || st.filter.kinds.indexOf('forehand') >= 0) out.push(tile('Forehand swing', fh.clear ? [U.int(fh.mid), h('small', null, ' °/s')] : T.unclear, 'median of ' + U.count(fh.n, 'stroke'), !fh.clear));
       tiles.replaceChildren.apply(tiles, out);
@@ -51,7 +51,7 @@
       st = state; why = TD.app.empty(st.rows.map(function (r) { return r.session; }));
       var by = S.group(st.strokes, function (s) { return s.kind; }), filtered = st.filter.outcomes.length > 0, some = st.strokes.length > 0;
       top();
-      answers.update(st.answers, st.answers && st.newest > st.answers.at);
+      answers.update(st.answers, st.answers && st.newest > st.answers.at, st.live);
       if (!some) [rate, week, mix].forEach(function (c) { c.empty(why); c.note(''); });
       else {
         weekC.update(S.weeks(st.rows)); week.note(T.weeksNote); week.foot.replaceChildren(U.legendKinds(U.kindsIn(st.strokes)));
@@ -77,7 +77,8 @@
     var F = U.T.flags, out = [], n = s.strokes.length, seen = s.strokes.filter(function (q) { return q.x != null; }).length, rec = s.strokes.filter(function (q) { return q.outcome !== 'missing'; }).length;
     function add(label, text, warn, short) { out.push({ label: label, text: text, warn: warn, short: short }); }
     if (s.synthetic) add('Made-up data', F.synthetic, true, false);
-    if (!s.swing) add('No swing speed', F.noSwing, false, true);
+    if (TD.filmOnly(s)) { add('No Watch', F.filmOnly, false, true); return out; }
+    if (!s.swing) add('No swing speed', TD.measures(s, 'rotation') === false ? F.noRotation : F.noSwing, false, true);
     if (s.sync === 'unverified') add('Clock not checked', F.unverified, true, true);
     if (s.sync === 'failed') add('No position', F.failed, true, true); else if (n && !seen) add('No position', s.sync ? F.noPlace : F.noVideo, false, true); else if (seen < n) add('Position seen', U.say(F.partPlace, { n: seen, all: n }), false, false);
     if (n && !rec) add('No results', F.noResult, true, true); else if (rec < n) add('Some results missing', U.say(F.partResult, { n: rec, all: n }), rec < n * .8, rec < n * .8);

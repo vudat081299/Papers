@@ -25,6 +25,15 @@ is('bỏ buổi, bỏ cú', odd.skipped, { sessions: 1, strokes: 2 });
 is('xếp theo giờ, trường thiếu thành trống', odd.sessions[0].strokes.map(s => [s.t, s.kind, s.outcome, s.swing, s.x]), [[2, 'unknown', 'missing', null, null], [5, 'unknown', 'missing', null, null]]);
 is('Watch tay kia: bỏ tốc độ vung', TD.read(file([ses('a', '2026-12-01T00:00:00Z', [stroke({ curve: [1, 2] })], { measures_swing: false })]), 'x').sessions[0], Object.assign({}, TD.read(file([ses('a', '2026-12-01T00:00:00Z', [stroke({ swing_dps: null })], { measures_swing: false })]), 'x').sessions[0]));
 
+/* Khối thiết bị, nhịp tim, đoạn có bóng: có, null, thiếu hẳn (file cũ) */
+const dev = (kind, ...names) => ({ kind, model: null, placement: null, channels: names.map(name => ({ name, unit: null, rate_hz: null, limit: null })) }), look = o => TD.read(file([ses('a', '2026-12-01T00:00:00Z', [stroke({ bpm: 141 }), stroke({ t: 1, bpm: null })], o)]), 'x').sessions[0];
+const full = look({ devices: [dev('watch', 'rotation', 'heart_rate')], heart: { t: [9, 1, 5], bpm: [150, 100, null] }, energy_kcal: 210, plays: [{ start_s: 20, end_s: 26, sure: false }, { start_s: 2, end_s: 9, sure: true }, { start_s: 5, end_s: 5 }], film_s: 90 }), old = look({});
+is('nhịp tim: xếp theo giờ, bỏ số trống', full.heart, { t: [1, 9], bpm: [100, 150] }); is('nhịp tim từng cú', full.strokes.map(s => s.bpm), [141, null]); is('đoạn có bóng', full.plays, [{ from: 2, to: 9, sure: true }, { from: 20, to: 26, sure: false }]);
+is('đo được, không đo được, không biết', [TD.measures(full, 'heart_rate'), TD.measures(full, 'audio'), TD.measures(old, 'audio')], [true, false, null]);
+is('file cũ: mọi thứ là trống, không phải 0', [old.heart, old.kcal, old.plays, old.film, old.devices], [null, null, null, null, []]); is('null cũng vậy', look({ devices: [], heart: null, plays: null, film_s: null, energy_kcal: null }), old);
+const film = TD.read(file([ses('f', '2026-12-01T00:00:00Z', [], { duration_s: null, film_s: 900, plays: [], devices: [dev('phone', 'video', 'audio')] })]), 'x').sessions[0]; is('buổi không cần Watch', [TD.filmOnly(film), film.duration, film.plays, TD.filmOnly(old)], [true, 900, [], false]);
+is('dòng từ máy chủ đọc như trong file', TD.row(ses('a', '2026-12-01T00:00:00Z', []), 5).id, 'a'); is('dòng hỏng', TD.row({ session_id: 'a' }, 5), null);
+
 /* Gộp file */
 const box = { sessions: new Map(), answers: null }, ans = v => ({ miss: { verdict: v }, fatigue: null, trials: [] });
 const f1 = TD.read(file([ses('a', '2026-12-01T00:00:00Z', [stroke({})]), ses('b', '2026-11-01T00:00:00Z', [stroke({})])], { answers: ans('not_enough') }), '1');

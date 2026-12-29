@@ -94,10 +94,10 @@
   S.filter = function (session, f) { return !f.kinds.length && !f.outcomes.length ? session.strokes : session.strokes.filter(function (s) { return S.passes(s, f); }); };
 
   S.csv = function (strokes) {
-    var head = ['session_id', 'started_at', 'drill', 'stroke_id', 't_s', 'kind', 'outcome', 'swing_dps', 'run_mps', 'depth_m', 'x_m', 'y_m', 'model_kind', 'confidence', 'corrected', 'marked'];
+    var head = ['session_id', 'started_at', 'drill', 'stroke_id', 't_s', 'kind', 'outcome', 'swing_dps', 'run_mps', 'depth_m', 'x_m', 'y_m', 'model_kind', 'confidence', 'corrected', 'marked', 'bpm'];
     function cell(v) { if (v == null) return ''; var s = String(v); if (typeof v === 'string' && /^[=+\-@\t]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
     return [head].concat(strokes.map(function (s) {
-      return [s.s.id, new Date(s.s.start).toISOString(), s.s.drill, s.id, s.t, s.kind, s.outcome === 'missing' ? null : s.outcome, s.swing, s.run, s.depth, s.x, s.y, s.model, s.conf, s.corrected, s.marked];
+      return [s.s.id, new Date(s.s.start).toISOString(), s.s.drill, s.id, s.t, s.kind, s.outcome === 'missing' ? null : s.outcome, s.swing, s.run, s.depth, s.x, s.y, s.model, s.conf, s.corrected, s.marked, s.bpm];
     })).map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
   };
 

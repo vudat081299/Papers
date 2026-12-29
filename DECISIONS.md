@@ -108,3 +108,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: chép kit đi là có đủ cách làm; agent chưa mở kit vẫn được nhắc, và không dùng nhầm skill thiết kế chung.
 - **Mất**: thêm một file phải giữ khớp; chép kit sang repo khác phải nhớ chép cả skill.
 - **Xem lại khi**: agent vẫn vẽ hình mà không mở `FIGURE-GUIDE.md`.
+
+## 14. Tài khoản và đồng bộ của app tennis: Supabase
+
+- **Chọn**: một dự án Supabase; app iPhone và trang web gọi thẳng REST, phân quyền từng dòng ở database.
+- **Phương án khác**: Firebase; CloudKit của Apple; tự dựng máy chủ.
+- **Được**: có sẵn đăng nhập, database, chỗ lưu file, gói miễn phí; không máy chủ riêng, không thư viện; điện thoại Android sau này dùng được.
+- **Mất**: dự án miễn phí ngủ khi ít dùng trong 7 ngày; email quên mật khẩu cho người ngoài nhóm phải nối thêm dịch vụ gửi thư.
+- **Xem lại khi**: số liệu vượt gói miễn phí, hoặc cần đồng bộ cả video.

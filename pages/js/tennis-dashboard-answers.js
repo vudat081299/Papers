@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-answers.js — ba câu trả lời app đã tính (answers trong file): hỏng khi chạy, cuối buổi, thử nghiệm. Trang không tính lại, chỉ nói bằng lời giống app (MissAnswer.swift, Trial.swift).
-   TD.ui.answers() → {el, update(answers, có buổi được xuất sau đó?)}. */
+   TD.ui.answers() → {el, update(answers, có buổi được xuất sau đó?, dữ liệu lấy từ tài khoản?)}. */
 (function () {
   'use strict';
   var TD = window.TD, U = TD.ui;
@@ -58,8 +58,8 @@
       return h('div', { class: 'td-trial' }, [t.title ? h('p', { class: 'td-trial__name' }, t.title) : null, head(L[v] || L.unclear, sure), h('p', { class: 'td-say' }, text),
         open || !t.blocks_planned ? null : h('div', { class: 'td-meter is-quiet' }, [h('span', { lang: 'en' }, 'Blocks'), h('b', null, (t.blocks_done || 0) + ' / ' + t.blocks_planned), h('div', { class: 'td-meter__track', 'aria-hidden': 'true' }, wide(h('i'), (t.blocks_done || 0) / t.blocks_planned))])]);
     }
-    return { el: el, update: function (a, older) {
-      note.textContent = a ? U.say(T.answersNote, { date: U.vnDate(a.at) }) + (older ? ' ' + T.answersOlder : '') : T.answersNone;
+    return { el: el, update: function (a, older, live) {
+      note.textContent = a ? U.say(a.live ? T.answersLive : T.answersNote, { date: U.vnDate(a.at) }) + (older && !a.live ? ' ' + T.answersOlder : '') : live ? T.answersWait : T.answersNone;
       cards.forEach(function (c) { c.el.hidden = !a; });
       if (!a) return;
       fill(miss, a.miss, T.miss, 'miss'); fill(late, a.fatigue, T.fatigue, 'fatigue');

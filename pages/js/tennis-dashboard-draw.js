@@ -28,7 +28,7 @@
 
   /** Mọi chữ của một cú, cho thẻ số và trình đọc màn hình. */
   U.stroke = function (s) {
-    return [U.KIND[s.kind].label + ' · ' + U.OUT[s.outcome], [U.clock(s.t), s.swing == null ? null : U.int(s.swing) + ' °/s', s.run == null ? null : s.run.toFixed(1) + ' m/s', s.depth == null ? null : U.depth(s.depth)].filter(Boolean).join(' · ')].join('\n');
+    return [U.KIND[s.kind].label + ' · ' + U.OUT[s.outcome], [U.clock(s.t), s.swing == null ? null : U.int(s.swing) + ' °/s', s.run == null ? null : s.run.toFixed(1) + ' m/s', s.depth == null ? null : U.depth(s.depth), s.bpm == null ? null : s.bpm + ' bpm'].filter(Boolean).join(' · ')].join('\n');
   };
 
   U.btn = function (label, fn, o) { o = o || {}; return U.h('button', Object.assign({ class: 'k-btn k-btn--sm' + (o.cls ? ' ' + o.cls : ''), type: 'button', onclick: fn }, o.attrs), label); };

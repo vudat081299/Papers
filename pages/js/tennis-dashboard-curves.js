@@ -58,7 +58,7 @@
     }
     function peak(s) { var v = of(s), m = 0; for (var k = 0; k < v.length; k++) if (v[k] > v[m]) m = k; return [geo.xs[m], geo.y(v[m])]; }
     function show() {
-      if (!list.length) { cv = null; card.empty(bare || (ses && !ses.swing ? U.T.noSwing : U.T.curveNone)); card.note(''); return; }
+      if (!list.length) { cv = null; card.empty(bare || (ses && !ses.swing ? U.noSwing(ses) : U.T.curveNone)); card.note(''); return; }
       if (!cv) cv = U.canvas(card.stage, { label: 'Wrist speed curves', h: function (w) { return w < 480 ? 230 : 380; }, draw: draw, near: near, at: peak });
       cv.draw();
       card.note(U.say(band ? U.T.curveNote : U.T.curveFew, { n: list.length, kind: U.lower(kind) }));

@@ -4,7 +4,7 @@
   {
    "type": "hero",
    "title": "Tennis Dashboard",
-   "lead": "Thả file xuất từ app trên iPhone vào đây là thấy mọi buổi đánh trên một màn hình rộng. File không rời khỏi máy bạn."
+   "lead": "Mọi buổi đánh trên một màn hình rộng, lấy từ tài khoản hoặc từ file xuất của app trên iPhone."
   },
   { "type": "el", "tag": "div", "attrs": { "id": "td" } },
   {
@@ -24,7 +24,9 @@
         "**Swing**: [[Swing Speed]] do Watch đo, không phải tốc độ bóng, và không nói cú đó hay hay dở. Chỉ có khi Watch đeo ở tay cầm vợt.",
         "**Vạch dọc quanh một điểm**: [[Confidence Interval]] 95% của tỉ lệ. **Dải nhạt**: [[Middle Half]] của các cú, vạch giữa là [[Median]].",
         "**Chưa rõ**: con số dựa trên dưới 30 cú. Điểm vẫn được vẽ, nhưng để rỗng và không ghi kết luận.",
-        "**Đứng**: chạy dưới 1 m/s lúc đánh. **Chạy**: từ 2 m/s."
+        "**Đứng**: chạy dưới 1 m/s lúc đánh. **Chạy**: từ 2 m/s.",
+        "**Nhịp tim của một cú**: số Watch đo gần cú nhất, cách không quá 15 giây. Xa hơn thì để trống.",
+        "**Dấu “—”**: không có số đo. Mục Devices của từng buổi ghi rõ thiết bị không đo được, hay có đo mà bị mất."
        ]
       }
      ]
@@ -50,9 +52,11 @@
       {
        "type": "ul",
        "items": [
-        "Trang đọc file ngay trong trình duyệt và nhớ ở máy này để lần sau mở lại là thấy. Không có gì được gửi đi.",
-        "Thêm file mới lúc nào cũng được: buổi trùng nhau thì bản xuất sau được giữ.",
-        "**Clear data** xoá hết khỏi trình duyệt. File gốc và dữ liệu trên iPhone không bị đụng tới."
+        "**Từ tài khoản**: app trên iPhone gửi số liệu của buổi lên máy chủ, không gửi video, tiếng hay mẫu cảm biến gốc. Khi trang đang mở, nó hỏi buổi mới mỗi 20 giây.",
+        "**Từ file**: trang đọc file ngay trong trình duyệt và nhớ ở máy này. Nội dung file không được gửi đi.",
+        "Hai nguồn không trộn vào nhau: có cả hai thì chọn **From account** hoặc **From files** ở đầu trang.",
+        "Mở thêm file lúc nào cũng được: buổi trùng nhau thì bản xuất sau được giữ.",
+        "**Clear data** xoá các buổi mở từ file khỏi trình duyệt. File gốc và dữ liệu trên iPhone không bị đụng tới."
        ]
       }
      ]
@@ -61,6 +65,70 @@
   }
  ],
  "texts": {
+  "account": {
+   "loading": "Đang mở tài khoản…",
+   "closed": "Phần tài khoản chưa mở. Bạn xem bằng file xuất từ app.",
+   "invite": "Đăng nhập cùng tài khoản với app trên iPhone: buổi mới tự hiện ở đây, không cần chép file.",
+   "fetching": "Đang tải {n} buổi…",
+   "seen": "Vừa cập nhật lúc {time}.",
+   "seenNone": "Chưa có buổi nào. Vừa hỏi lúc {time}.",
+   "lastSeen": "Lần cập nhật gần nhất: {time}.",
+   "unread": "{n} buổi trang này chưa đọc được: hãy tải lại trang, hoặc cập nhật app.",
+   "waiting": "Tài khoản này chưa có buổi nào. Mở app trên iPhone, đăng nhập cùng email: buổi nào phân tích xong sẽ tự hiện ở đây.",
+   "signIn": "Dùng email và mật khẩu bạn đã đặt trong app trên iPhone.",
+   "signUp": "Một tài khoản dùng chung cho app trên iPhone và trang này.",
+   "passwordHint": "Ít nhất 6 ký tự.",
+   "forgot": "Nhập email của tài khoản. Bạn sẽ nhận một link để đặt mật khẩu mới.",
+   "password": "Đặt mật khẩu mới cho tài khoản của bạn.",
+   "passwordDone": "Đã đổi mật khẩu.",
+   "sentConfirm": "Đã gửi link tới {email}. Bấm link trong thư để mở tài khoản. Không thấy thư: xem mục thư rác, hoặc thử đăng nhập, vì email này có thể đã có tài khoản.",
+   "sentReset": "Nếu {email} có tài khoản, link đặt mật khẩu mới đang được gửi tới đó. Không thấy thư: xem mục thư rác.",
+   "confirmed": "Đã xác nhận email. Bạn đang đăng nhập.",
+   "linkOld": "Link đã hết hạn hoặc đã dùng rồi. Hãy lấy link mới.",
+   "manage": "Đăng xuất thì các buổi của tài khoản biến khỏi trình duyệt này, nhưng vẫn còn trên máy chủ và iPhone.",
+   "removeAsk": "Xoá hẳn tài khoản {email} và mọi buổi trên máy chủ? Không lấy lại được. Buổi trên iPhone vẫn còn.",
+   "removed": "Đã xoá tài khoản và mọi buổi trên máy chủ.",
+   "errors": {
+    "offline": "Chưa nối được máy chủ. Hãy kiểm tra mạng.",
+    "server": "Máy chủ đang bận hoặc đang nghỉ. Hãy thử lại sau ít phút.",
+    "signed_out": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
+    "invalid_credentials": "Email hoặc mật khẩu chưa đúng.",
+    "email_not_confirmed": "Email này chưa xác nhận. Hãy bấm link trong thư đã gửi cho bạn.",
+    "user_already_exists": "Email này đã có tài khoản. Hãy đăng nhập.",
+    "email_exists": "Email này đã có tài khoản. Hãy đăng nhập.",
+    "email_address_invalid": "Email chưa đúng. Hãy kiểm tra lại.",
+    "validation_failed": "Email chưa đúng. Hãy kiểm tra lại.",
+    "weak_password": "Mật khẩu dễ đoán hoặc quá ngắn. Hãy đặt mật khẩu dài hơn.",
+    "same_password": "Mật khẩu mới phải khác mật khẩu cũ.",
+    "over_email_send_rate_limit": "Máy chủ đã gửi hết số thư cho phép. Hãy thử lại sau một giờ.",
+    "email_address_not_authorized": "Máy chủ chưa gửi được thư tới email này. Hãy báo người quản lý trang.",
+    "over_request_rate_limit": "Bạn thử quá nhiều lần. Hãy đợi vài phút.",
+    "signup_disabled": "Máy chủ đang tắt đăng ký mới.",
+    "other": "Chưa làm được. Hãy thử lại."
+   }
+  },
+  "heartNote": "Mỗi dấu là một cú hỏng ({n} cú), đặt ở nhịp tim lúc đánh. Hình chỉ đặt hai thứ cạnh nhau, chưa nói được cái nào gây ra cái nào.",
+  "heartNoMiss": "Chưa có cú hỏng nào để đặt lên đường nhịp tim.",
+  "heartFar": "{n} cú hỏng không có số đo trong 15 giây quanh cú.",
+  "playsNote": "{n} đoạn có bóng, chiếm {share} thời gian phim.",
+  "playsThin": "{n} đoạn nhạt chỉ dựa trên một tiếng bóng nên chưa chắc.",
+  "playsNone": "App không tìm thấy đoạn nào có bóng trong phim.",
+  "devicesNote": "“Does not measure” là thiết bị không có số đo ấy. “Measured, but lost” là có đo nhưng thiếu dữ liệu.",
+  "without": {
+   "rotation": "Buổi này không có cú và tốc độ vung.",
+   "acceleration": "Buổi này không có loại cú.",
+   "heart_rate": "Buổi này không có nhịp tim.",
+   "video": "Buổi này không có chỗ đứng.",
+   "audio": "Buổi này không tìm được đoạn có bóng."
+  },
+  "lost": {
+   "motion": "Mất {n} giây chuyển động cổ tay.",
+   "heart": "Không có số nhịp tim nào.",
+   "place": "{n} cú không thấy người trong hình."
+  },
+  "noRotation": "Thiết bị của buổi này không đo tốc độ xoay, nên không có tốc độ vung và đường cong cổ tay.",
+  "answersLive": "Do iPhone tính trên cả lịch sử, gửi lên ngày {date}. Bộ lọc không làm đổi phần này.",
+  "answersWait": "iPhone chưa gửi phần kết luận.",
   "drop": "Thả ở bất kỳ đâu trên trang, nhiều file một lúc cũng được.",
   "privacy": "File được đọc ngay trong trình duyệt và không gửi đi đâu.",
   "sampleNote": "Dữ liệu mẫu do máy dựng sẵn, không phải buổi đánh thật.",
@@ -182,6 +250,8 @@
   "flags": {
    "synthetic": "Buổi dựng sẵn để thử, không phải buổi đánh thật.",
    "noSwing": "Watch không đeo ở tay cầm vợt: không có tốc độ vung.",
+   "noRotation": "Thiết bị không đo tốc độ xoay: không có tốc độ vung.",
+   "filmOnly": "Buổi này quay không cần Watch, nên không có cú nào để đếm.",
    "unverified": "Chưa kiểm được giờ giữa Watch và video, nên chỗ đứng và tốc độ chạy có thể lệch.",
    "failed": "Chưa khớp được giờ giữa Watch và video: không có vị trí.",
    "noVideo": "Chưa có vị trí: không có video, hoặc app chưa phân tích xong.",

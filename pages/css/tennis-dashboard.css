@@ -11,6 +11,18 @@
 #td p, #td h2, #td h3, #td dl, #td dd, #td ul, #td ol { margin: 0; }
 .td-drop #td::after { content: ""; position: fixed; z-index: 60; inset: var(--s2); border: 2px dashed var(--accent-strong); border-radius: var(--r-lg); background: var(--accent-soft); pointer-events: none; }
 
+/* Tài khoản */
+.td-acct { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); min-height: 52px; padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+.td-acct__text { display: flex; flex: 1 1 280px; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); min-width: 0; }
+.td-acct__say { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; overflow-wrap: anywhere; }
+.td-acct__say b { margin-right: var(--s2); color: var(--ink); font-weight: 600; }
+.td-acct__say.is-bad { color: var(--danger); }
+.td-acct__box > .k-modal__panel { width: min(460px, calc(100vw - 2 * var(--s4))); }
+.td-acct__box p { margin: 0; }
+.td-acct__form { display: grid; gap: var(--s4); min-width: 0; }
+.td-acct__form .k-input { width: 100%; }
+.td-acct__bad { min-height: 1.5em; color: var(--danger); font-size: var(--fs-sm); line-height: 1.5; }
+
 /* Lời báo khi mở file */
 .td-says { position: relative; display: grid; gap: var(--s2); margin: var(--s3) 0; padding: var(--s3) 52px var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
 .td-says:empty { display: none; }
@@ -19,7 +31,8 @@
 .td-says__close { position: absolute; top: 6px; right: 6px; }
 
 /* Chưa có dữ liệu */
-.td-empty { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s5); }
+.td-empty { margin-top: var(--s5); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s5); }
+.td-empty.is-wait { grid-template-columns: minmax(0, 1fr); }
 .td-zone { align-content: center; min-height: 420px; margin: 0; }
 .td-zone > .k-btns { justify-content: center; margin: var(--s4) 0 var(--s3); }
 #td .td-zone .td-fine { max-width: 52ch; font-size: 13px; }
@@ -115,6 +128,19 @@
 .td-heads--time small { padding: 0; }
 .td-heads--time > .td-heads__run { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0; height: 58px; }
 .td-rows--time { grid-template-columns: 150px minmax(0, 1fr); }
+.td-heads--lane { position: relative; padding-top: 0; }
+.td-heads__tick { position: absolute; right: 0; color: var(--ink-3); font: 500 11px/1 var(--mono); transform: translateY(-50%); }
+.td-heads--lane > div { justify-content: flex-start; height: auto; padding-top: 8px; }
+.td-heads--lane small { padding: 0; }
+.td-devs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--s5); }
+.td-dev { display: grid; align-content: start; gap: var(--s3); min-width: 0; }
+.td-dev__name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); color: var(--ink-3); font-size: 13px; }
+.td-dev__name b { color: var(--ink); font-size: var(--fs-md); }
+#td .td-dev dl { display: grid; gap: var(--s3); }
+.td-dev dt { margin-bottom: 4px; color: var(--ink-3); font-size: 12px; }
+.td-dev dd { color: var(--ink-2); font-size: 13px; line-height: 1.55; }
+.td-dev dd > p { margin-top: var(--s1) !important; }
+.td-dev .td-chips { flex-wrap: wrap; }
 .td-heads__gap { display: block; height: 20px; }
 .td-ramp { display: flex; align-items: center; gap: var(--s2); color: var(--ink-2); font-size: 13px; }
 .td-ramp i { width: 88px; height: 10px; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--viz-1), var(--viz-2), var(--viz-3), var(--viz-4), var(--viz-5)); }

@@ -1,6 +1,7 @@
 /* pages/js/tennis-dashboard-parse.js — đọc file xuất của Tennis Tracking (tennis-tracking/docs/SPEC.md, mục 7), kiểm, gói gọn, gộp nhiều file.
    TD.read(chữ, tên) → {name, at, source, synthetic, sessions, answers, skipped: {sessions, strokes}}; hỏng thì ném Error có .code: empty, binary, json, kind, schema, version, none, broken.
-   TD.open(File) → Promise của kết quả trên. TD.merge(kho, file) → {added, updated, same}; kho = {sessions: Map, answers}. TD.gone(kho) → các buổi vắng mặt trong lần xuất mọi buổi mới nhất. Không đụng DOM, chạy được bằng Node. */
+   TD.open(File) → Promise của kết quả trên. TD.row(một buổi, giờ) → buổi hoặc null, TD.answers(answers, giờ, các id): như trong file, cho dữ liệu lấy từ tài khoản.
+   TD.measures(buổi, kênh) → true, false, hoặc null khi file không ghi thiết bị. TD.filmOnly(buổi): quay không cần Watch. TD.merge(kho, file) → {added, updated, same}; kho = {sessions: Map, answers}. TD.gone(kho) → các buổi vắng mặt trong lần xuất mọi buổi mới nhất. Không đụng DOM, chạy được bằng Node. */
 (function (root) {
   'use strict';
   var TD = root.TD = root.TD || {};
@@ -32,27 +33,47 @@
     return any ? { step: t.step_s, from: num(t.from_s) || 0, x: x, y: y } : null;
   }
 
+  /** Trường thiếu hay null là không có số đo: để null, không bao giờ thành 0. */
+  function heart(h) {
+    if (!h || !Array.isArray(h.t) || !Array.isArray(h.bpm)) return null;
+    var r = h.t.map(function (t, i) { return [num(t), num(h.bpm[i])]; }).filter(function (p) { return p[0] != null && p[1] > 0; }).sort(function (a, b) { return a[0] - b[0]; });
+    return r.length ? { t: r.map(function (p) { return p[0]; }), bpm: r.map(function (p) { return p[1]; }) } : null;
+  }
+  function plays(p) {
+    return Array.isArray(p) ? p.filter(function (x) { return x && num(x.start_s) != null && num(x.end_s) > x.start_s; }).map(function (x) { return { from: x.start_s, to: x.end_s, sure: x.sure !== false }; }).sort(function (a, b) { return a.from - b.from; }) : null;
+  }
+  function device(d) {
+    return { kind: text(d.kind) || 'other', maker: text(d.maker), model: text(d.model), os: text(d.os), placement: text(d.placement), note: text(d.note),
+      channels: list(d.channels).filter(function (c) { return c && text(c.name); }).map(function (c) { return { name: c.name, unit: text(c.unit), rate: num(c.rate_hz), limit: num(c.limit) }; }) };
+  }
+
   function session(raw, at, skip) {
     var start = raw && typeof raw === 'object' ? Date.parse(raw.started_at) : NaN;
     if (!raw || !text(raw.session_id) || isNaN(start) || !Array.isArray(raw.strokes)) { skip.sessions++; return null; }
     var good = raw.strokes.filter(function (s) { return s && typeof s === 'object' && num(s.t) != null && s.kind !== 'none'; });
     skip.strokes += raw.strokes.length - good.length;
     good.sort(function (a, b) { return a.t - b.t; });
-    var swing = raw.measures_swing !== false, last = good.length ? good[good.length - 1].t : 0;
+    var swing = raw.measures_swing !== false, last = good.length ? good[good.length - 1].t : 0, film = num(raw.film_s), ball = plays(raw.plays);
     return {
       id: raw.session_id, start: start, drill: text(raw.drill), hand: text(raw.racket_hand), wrist: text(raw.watch_wrist), watch: text(raw.watch_model), phone: text(raw.phone_model),
-      synthetic: raw.synthetic === true, duration: Math.max(num(raw.duration_s) || 0, last), recorded: num(raw.duration_s), gap: num(raw.gap_s) || 0, swing: swing, sync: SYNC.indexOf(raw.sync_status) < 0 ? null : raw.sync_status,
+      synthetic: raw.synthetic === true, duration: Math.max(num(raw.duration_s) == null ? Math.max(film || 0, ball && ball.length ? ball[ball.length - 1].to : 0) : raw.duration_s, last), recorded: num(raw.duration_s), gap: num(raw.gap_s) || 0, swing: swing, sync: SYNC.indexOf(raw.sync_status) < 0 ? null : raw.sync_status,
+      devices: list(raw.devices).filter(function (d) { return d && typeof d === 'object'; }).map(device), heart: heart(raw.heart), kcal: num(raw.energy_kcal), plays: ball, film: film,
       at: at, curves: swing ? curves(good) : null, curveFrom: num(raw.curve_from_s) == null ? -1 : raw.curve_from_s, curveStep: num(raw.curve_step_s) || .02, track: track(raw.track),
       blocks: list(raw.blocks).filter(function (b) { return b && num(b.start_s) != null && num(b.end_s) != null; }).map(function (b) { return { trial: text(b.trial_id), drill: text(b.drill), arm: text(b.arm), from: b.start_s, to: b.end_s }; }),
       strokes: good.map(function (s, i) {
         var x = num(s.x), y = num(s.y), seen = x != null && y != null;
         return {
           i: i, id: String(s.id == null ? i : s.id), t: s.t, kind: TD.KINDS.indexOf(s.kind) < 0 ? 'unknown' : s.kind, model: text(s.model_kind), conf: num(s.confidence), corrected: s.corrected === true, marked: s.marked === true,
-          outcome: TD.OUTCOMES.indexOf(s.outcome) < 0 ? 'missing' : s.outcome, swing: swing ? num(s.swing_dps) : null, run: num(s.run_mps), depth: num(s.depth_m), x: seen ? x : null, y: seen ? y : null
+          outcome: TD.OUTCOMES.indexOf(s.outcome) < 0 ? 'missing' : s.outcome, swing: swing ? num(s.swing_dps) : null, bpm: num(s.bpm), run: num(s.run_mps), depth: num(s.depth_m), x: seen ? x : null, y: seen ? y : null
         };
       })
     };
   }
+
+  TD.row = function (raw, at) { return session(raw, at, { sessions: 0, strokes: 0 }); };
+  TD.answers = function (a, at, ids) { return a && typeof a === 'object' ? { at: at, ids: ids, miss: a.miss || null, fatigue: a.fatigue || null, trials: list(a.trials).filter(Boolean) } : null; };
+  TD.measures = function (s, name) { return s.devices && s.devices.length ? s.devices.some(function (d) { return d.channels.some(function (c) { return c.name === name; }); }) : null; };
+  TD.filmOnly = function (s) { return !s.strokes.length && TD.measures(s, 'rotation') === false && TD.measures(s, 'acceleration') === false; };
 
   TD.read = function (src, name) {
     var at, data, skip = { sessions: 0, strokes: 0 };
@@ -67,9 +88,8 @@
     at = Date.parse(data.exported_at) || 0;
     var ss = data.sessions.map(function (s) { return session(s, at, skip); }).filter(Boolean);
     if (!ss.length) throw fail('broken');
-    var a = data.answers && typeof data.answers === 'object' ? data.answers : null;
     return { name: name || '', at: at, source: text(data.source), synthetic: data.synthetic === true, sessions: ss, skipped: skip,
-      answers: a && { at: at, ids: data.sessions.map(function (s) { return s && s.session_id; }).filter(Boolean), miss: a.miss || null, fatigue: a.fatigue || null, trials: list(a.trials).filter(Boolean) } };
+      answers: TD.answers(data.answers, at, data.sessions.map(function (s) { return s && s.session_id; }).filter(Boolean)) };
   };
   TD.open = function (file) {
     if (!file.size) return Promise.reject(fail('empty'));
