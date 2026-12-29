@@ -1930,6 +1930,910 @@
   },
   {
    "type": "section",
+   "id": "inside",
+   "level": 2,
+   "title": "Inside the app",
+   "toc": "Inside the app",
+   "blocks": [
+    "Mục này kể **app đang chạy thế nào**, từng khâu một, theo đúng code. Khâu nào cũng có tám phần giống nhau: cách làm, dữ liệu vào, tham số, kết quả, đã đo được gì, yếu ở đâu, thử gì để tốt hơn, và code nằm ở đâu.",
+    {
+     "type": "h3",
+     "text": "Where to improve first",
+     "id": "weakest",
+     "toc": "Where to improve first"
+    },
+    "Thứ tự dưới đây là nhận định, dựa trên số đo ở từng khâu: chỗ nào vừa yếu vừa làm hỏng các khâu sau thì đứng trước.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Stage",
+      "Best evidence so far",
+      "Why it is weak",
+      "First thing to try"
+     ],
+     "rows": [
+      [
+       "**1. Loại cú trên Apple Watch**",
+       {
+        "text": "F1 0.95–0.97 cho ba loại chính, nhưng đo bằng cảm biến Xsens DOT",
+        "label": "Best evidence so far"
+       },
+       {
+        "text": "Hai model chưa thử trên Apple Watch",
+        "label": "Why it is weak"
+       },
+       {
+        "text": "Đánh 10 cú thuận, 10 cú trái rồi đếm lỗi",
+        "label": "First thing to try"
+       }
+      ],
+      [
+       "**2. Chấm vào hay hỏng**",
+       {
+        "text": "Chưa có số đo với người chơi",
+        "label": "Best evidence so far"
+       },
+       {
+        "text": "Bấm tay từng cú; cần ít nhất 240 cú dùng được",
+        "label": "Why it is weak"
+       },
+       {
+        "text": "Đo thời gian chấm 100 cú và tỷ lệ “Không rõ”",
+        "label": "First thing to try"
+       }
+      ],
+      [
+       "**3. Vô-lê và cú cắt**",
+       {
+        "text": "F1 vô-lê 0.68–0.74",
+        "label": "Best evidence so far"
+       },
+       {
+        "text": "Hai động tác giống nhau; cú cắt không có lớp riêng",
+        "label": "Why it is weak"
+       },
+       {
+        "text": "Gán nhãn cú cắt, thêm lớp, dạy lại",
+        "label": "First thing to try"
+       }
+      ],
+      [
+       "**4. Vung nhẹ**",
+       {
+        "text": "Tín hiệu ×0.6 / ×0.5: F1 chung từ 0.90 còn 0.61",
+        "label": "Best evidence so far"
+       },
+       {
+        "text": "Có ngưỡng cứng 400 °/s, và dữ liệu dạy ít cú nhẹ",
+        "label": "Why it is weak"
+       },
+       {
+        "text": "Thu cú nhẹ thật; so ngưỡng thấp hơn",
+        "label": "First thing to try"
+       }
+      ],
+      [
+       "**5. Khớp giờ khi gió to**",
+       {
+        "text": "Nghe ra 40% số cụm vỗ tay khi gió giật mạnh",
+        "label": "Best evidence so far"
+       },
+       {
+        "text": "Gió che tiếng vỗ",
+        "label": "Why it is weak"
+       },
+       {
+        "text": "Dựa vào chuỗi cú nhiều hơn; vỗ sát máy",
+        "label": "First thing to try"
+       }
+      ],
+      [
+       "**6. Tốc độ ở nửa sân xa**",
+       {
+        "text": "Khoảng một phần ba số cú của người đứng yên bị xếp là đang chạy",
+        "label": "Best evidence so far"
+       },
+       {
+        "text": "Một điểm ảnh ở xa ứng với quãng đường dài",
+        "label": "Why it is weak"
+       },
+       {
+        "text": "Đo độ rung thật của khung người, rồi nới nhiễu theo khoảng cách",
+        "label": "First thing to try"
+       }
+      ]
+     ],
+     "caption": "Điểm F1: chấm trên người model chưa gặp. Dòng 4: tín hiệu thật bị thu nhỏ bằng phép tính, không phải người đánh nhẹ thật. Dòng 5 và 6: cảnh dựng."
+    },
+    {
+     "type": "h3",
+     "text": "Stage 1 · Record",
+     "id": "stage-record",
+     "toc": "Stage 1 · Record"
+    },
+    "Hai máy ghi riêng, mỗi máy theo đồng hồ của mình. Chưa phân tích gì ở đây.",
+    {
+     "type": "ol",
+     "items": [
+      "Watch mở một [[Workout Session]] để được ghi tiếp khi màn hình tắt, rồi đọc [[Core Motion]].",
+      "Mỗi mẫu gồm gia tốc đã bỏ trọng lực, tốc độ xoay, hướng trọng lực và tư thế, kèm giờ và số thứ tự.",
+      "Mỗi giây ghi xuống đĩa một lần; mỗi 60 giây đóng một file có mã kiểm CRC-32.",
+      "iPhone quay video và lưu giờ thật của từng khung hình."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Cổ tay, và cảnh sân"
+      ],
+      [
+       "Parameters",
+       "100 mẫu/giây; 64 byte mỗi mẫu; khoảng trống là hai mẫu cách nhau trên 0.050 giây; video 1080p, 60 hình/giây, H.265"
+      ],
+      [
+       "Output",
+       "`motion/chunk-*.tmot`, `manifest.json`, `video.mov`, `frames.tfrm`"
+      ],
+      [
+       "Measured",
+       "Máy giả lập: 7,016 mẫu trong 70 giây, không mất mẫu nào. Máy thật: chưa đo"
+      ],
+      [
+       "Weak point",
+       "Chưa biết Watch thật mất bao nhiêu mẫu, tốn bao nhiêu pin; iPhone quay hai giờ có nóng không"
+      ],
+      [
+       "What to try",
+       "Ghi 15 phút ở nhà với màn hình tắt: phải đủ 99% số mẫu"
+      ],
+      [
+       "Code",
+       "[`MotionSensor.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/MotionSensor.swift), [`Recorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/Recorder.swift), [`MotionChunkWriter.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionChunkWriter.swift), [`MovieRecorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MovieRecorder.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 2 · Transfer",
+     "id": "stage-transfer",
+     "toc": "Stage 2 · Transfer"
+    },
+    "Đưa file từ Watch sang iPhone mà không mất gì, kể cả khi kết nối đứt.",
+    {
+     "type": "ol",
+     "items": [
+      "File nào đóng thì gửi ngay bằng `transferFile` của [[WatchConnectivity]], trong lúc vẫn ghi. Bản kê khai gửi sau cùng.",
+      "iPhone bỏ file trùng, tính lại CRC-32 từng file.",
+      "Đủ và đúng hết thì iPhone gửi lời xác nhận. Hỏng thì xin gửi lại.",
+      "Watch chỉ cho xoá buổi sau khi xác nhận khớp số mẫu và mã kiểm."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Các file cảm biến trên Watch"
+      ],
+      [
+       "Parameters",
+       "Xin gửi lại tối đa 5 lần một buổi trong một lần mở app; chỉ xin khi iPhone còn trên 200 MB trống"
+      ],
+      [
+       "Output",
+       "Bản sao đủ của buổi trên iPhone"
+      ],
+      [
+       "Measured",
+       "Luật gửi đã có test. Đường truyền giữa hai máy thật: chưa thử"
+      ],
+      [
+       "Weak point",
+       "Chưa biết mất bao lâu, và file có về khi app iPhone đang đóng không"
+      ],
+      [
+       "What to try",
+       "Bấm giờ từ lúc Stop tới lúc Watch báo “đã nhận đủ”"
+      ],
+      [
+       "Code",
+       "[`Outbox.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/Outbox.swift), [`TransferQueue.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Link/TransferQueue.swift), [`TransferInbox.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Data/TransferInbox.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 3 · Sync the clocks",
+     "id": "stage-sync",
+     "toc": "Stage 3 · Sync the clocks"
+    },
+    "Tìm hai số $a$, $b$ để đổi giờ Watch sang giờ video. Sai ở đây thì mọi cú bị gắn nhầm chỗ đứng. Lời giải thích và hình: [Clock sync](#sync).",
+    {
+     "type": "ol",
+     "items": [
+      "**Tìm vỗ tay trên Watch:** đỉnh của độ lớn gia tốc.",
+      "**Tìm vỗ tay trong tiếng:** lọc thông cao Butterworth bậc hai để bỏ gió, tính năng lượng từng khung 5 ms, lấy đỉnh.",
+      "**Gom ba cái thành cụm** khi khoảng cách đúng nhịp ngắn rồi dài.",
+      "**Ghép cụm hai bên**, chọn nhóm nhiều cặp nhất cùng nói một độ lệch. Hai nhóm ngang nhau thì báo hỏng, không đoán.",
+      "**Đối chiếu với chuỗi cú:** trượt chuỗi của Watch dọc chuỗi tiếng bóng, đếm số cặp trùng ở từng độ lệch. Vỗ tay trái với chuỗi rõ thì bỏ vỗ tay.",
+      "**Khớp đường thẳng:** các cụm trải dưới 10 phút thì $a=1$ và $b$ là trung vị; dài hơn thì bình phương nhỏ nhất.",
+      "**Kiểm:** từ ba cụm, để dành cụm giữa để đo sai số."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Gia tốc của Watch, tiếng của video, giờ các cú"
+      ],
+      [
+       "Parameters",
+       "Watch ≥ 2.5 g; tiếng ≥ 8 lần trung vị; lọc 1 kHz; nhịp 0.35–0.75 rồi 0.85–1.6 giây; trượt mỗi 0.05 giây; hai mốc trùng khi cách nhau dưới 0.15 giây; cần 20 cú mỗi bên; trôi tối đa 2 phần vạn; sai số kiểm tối đa 0.100 giây"
+      ],
+      [
+       "Output",
+       "$a$, $b$ và trạng thái: `ok`, `unverified` hoặc `failed`"
+      ],
+      [
+       "Measured",
+       "Khớp bằng chuỗi cú trên 6 bản ghi thật: lệch nhiều nhất 34 ms khi dùng mọi cú, 72 ms với 20 cú. Vỗ tay trên cảnh dựng: nghe ra 85–100% số cụm khi gió nhẹ, 68–80% gió vừa, 40% gió giật mạnh"
+      ],
+      [
+       "Weak point",
+       "Gió mạnh. Máy bắn bóng đều nhịp làm chuỗi cú vô dụng. Cụm vỗ lệch dưới 0.25 giây so với chuỗi cú vẫn được nhận, nên giờ có thể sai tới khoảng 0.3 giây"
+      ],
+      [
+       "What to try",
+       "Siết mức 0.25 giây khi chuỗi cú rất rõ; đo lại trên buổi thật có gió"
+      ],
+      [
+       "Code",
+       "[`sync.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/sync.py), [`Sync.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Sync.swift), [`SoundEnergy.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/SoundEnergy.swift), [`SyncResolver.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/SyncResolver.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "When is the stroke sequence clear enough",
+     "blocks": [
+      {
+       "type": "math",
+       "tex": "n_1 - n_2 \\ge 1.5\\sqrt{n_2}"
+      },
+      "$n_1$ là số cặp trùng ở độ lệch tốt nhất, $n_2$ là số cặp nhiều nhất ở một độ lệch cách đó trên 0.5 giây. Mô phỏng 150 buổi toàn nhiễu, tỷ số $(n_1-n_2)/\\sqrt{n_2}$ cao nhất chỉ 1.03, nên mức 1.5 còn khoảng cách an toàn."
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 4 · Find the rallies",
+     "id": "stage-plays",
+     "toc": "Stage 4 · Find the rallies"
+    },
+    "Đánh dấu đoạn video có bóng, để bỏ thời gian nhặt bóng và nghỉ.",
+    {
+     "type": "ol",
+     "items": [
+      "Lấy các đỉnh tiếng, dùng cùng bộ lọc với vỗ tay.",
+      "Bỏ tiếng nào mà quanh đó đã nhìn hình và không lần nào thấy người.",
+      "Mỗi dấu mở một đoạn từ 3 giây trước tới 3 giây sau; các đoạn chồng nhau thì nhập làm một.",
+      "Đoạn có cú của Watch, hoặc có từ hai dấu, thì ghi là chắc chắn."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Tiếng video, giờ các cú đã khớp"
+      ],
+      [
+       "Parameters",
+       "3 giây trước, 3 giây sau; hai tiếng gần hơn 0.2 giây là một; khi vừa quay vừa lọc, nền tiếng là trung vị 60 giây gần nhất"
+      ],
+      [
+       "Output",
+       "`plays.json`"
+      ],
+      [
+       "Measured",
+       "Mới có test trên dữ liệu dựng; chưa có tỷ lệ bỏ sót trên buổi thật"
+      ],
+      [
+       "Weak point",
+       "Sân bên cạnh ồn thì giữ thừa; bóng đánh nhẹ, máy đặt xa thì có thể bỏ sót"
+      ],
+      [
+       "What to try",
+       "Gán tay đầu và cuối các pha bóng của một buổi, rồi đo tỷ lệ sót và thừa"
+      ],
+      [
+       "Code",
+       "[`plays.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/plays.py), [`PlayFinder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/PlayFinder.swift), [`PlayGate.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Recording/PlayGate.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 5 · Detect strokes",
+     "id": "stage-detect",
+     "toc": "Stage 5 · Detect strokes"
+    },
+    "Watch ở **tay cầm vợt**: mỗi cú là một lần cổ tay xoay rất nhanh, nên chỉ cần tìm đỉnh, chưa cần model.",
+    {
+     "type": "ol",
+     "items": [
+      "Gộp ba trục thành một số: $\\omega=\\sqrt{\\omega_x^2+\\omega_y^2+\\omega_z^2}$, đổi ra °/s.",
+      "Lấy mọi đỉnh từ 400 °/s trở lên.",
+      "Xét từ đỉnh cao xuống thấp; đỉnh nào gần hơn 0.8 giây so với một đỉnh đã giữ thì bỏ.",
+      "Mọi đỉnh còn lại sang khâu sau, để model bỏ những đỉnh không phải cú."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Tốc độ xoay ba trục"
+      ],
+      [
+       "Parameters",
+       "Ngưỡng 400 °/s; cách nhau ít nhất 0.8 giây; tốc độ vung là đỉnh trong ±0.25 giây"
+      ],
+      [
+       "Output",
+       "Danh sách giờ và tốc độ vung"
+      ],
+      [
+       "Measured",
+       "Buổi đánh thật của Silent Impact, tính cả model lọc: tìm ra 99.6% số cú có nhãn, 91% thứ app báo là cú thật. Riêng ngưỡng 400 trên bản ghi Apple Watch: 99.6% số cú, nhưng chỉ 40.2% số lần báo là cú"
+      ],
+      [
+       "Weak point",
+       "Cú nhẹ dưới 400 °/s mất luôn, model không cứu được. Con số 99.6% có thể đẹp hơn thật, vì tác giả dữ liệu cũng tìm cú bằng một bộ dò rồi mới gán nhãn"
+      ],
+      [
+       "What to try",
+       "Hạ ngưỡng xuống 300 và để model lọc; hoặc quét như tay kia ở khâu 7 rồi so"
+      ],
+      [
+       "Code",
+       "[`detect.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/detect.py), [`Strokes.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Strokes.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 6 · Name the stroke",
+     "id": "stage-classify",
+     "toc": "Stage 6 · Name the stroke"
+    },
+    "Cắt 1.5 giây quanh mỗi đỉnh rồi đưa cho model `StrokeClassifier`. Cách dạy model: [Training](#training).",
+    {
+     "type": "ol",
+     "items": [
+      "Cắt từ 1.0 giây trước đỉnh tới gần 0.5 giây sau, nội suy tuyến tính từ 100 về 60 mẫu/giây.",
+      "Cộng trọng lực trở lại để ra lực riêng, giống cảm biến đã dùng khi dạy.",
+      "Người thuận trái: lật gương, đổi dấu ba kênh, để model chỉ phải học một tay.",
+      "[[1D CNN]] cho sáu xác suất: năm loại cú và “không phải cú”.",
+      "Xác suất cao nhất chưa đủ mức thì ghi “chưa rõ loại”."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Cửa sổ 6 kênh × 90 mẫu: lực ba trục và tốc độ xoay ba trục"
+      ],
+      [
+       "Parameters",
+       "Mức chắc chắn 0.6; riêng vô-lê 0.85; bỏ cửa sổ có khoảng trống trên 0.05 giây"
+      ],
+      [
+       "Output",
+       "Loại cú và độ chắc, ghi ở `strokes.json`; nhãn người sửa ở file riêng"
+      ],
+      [
+       "Measured",
+       "F1: thuận tay 0.96, trái tay 0.95, giao bóng và đập 0.97, vô-lê thuận 0.74, vô-lê trái 0.68"
+      ],
+      [
+       "Weak point",
+       "Chưa thử trên Apple Watch; vô-lê lẫn với cú cắt; người thấp nhất chỉ nhận ra 71% cú thuận tay"
+      ],
+      [
+       "What to try",
+       "Dạy thêm bằng cú đã sửa nhãn của chính người chơi; thêm lớp cú cắt"
+      ],
+      [
+       "Code",
+       "[`window.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/window.py), [`model.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/model.py), [`CoreMLClassifier.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/CoreMLClassifier.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Stroke",
+      "Strokes",
+      "Recall",
+      "Precision",
+      "F1",
+      "95% range of F1"
+     ],
+     "rows": [
+      [
+       "Thuận tay",
+       "880",
+       "96%",
+       "95%",
+       "0.96",
+       "0.93–0.98"
+      ],
+      [
+       "Trái tay",
+       "344",
+       "95%",
+       "95%",
+       "0.95",
+       "0.92–0.97"
+      ],
+      [
+       "Giao bóng, đập",
+       "453",
+       "99%",
+       "96%",
+       "0.97",
+       "0.91–0.99"
+      ],
+      [
+       "Vô-lê thuận",
+       "82",
+       "67%",
+       "82%",
+       "0.74",
+       "0.55–0.88"
+      ],
+      [
+       "Vô-lê trái",
+       "67",
+       "57%",
+       "84%",
+       "0.68",
+       "0.40–0.78"
+      ]
+     ],
+     "num": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "caption": "368 phút đánh thật của 10 người; mỗi người do model chưa gặp người ấy chấm. Recall: nhận ra được bao nhiêu. Precision: gọi tên này thì đúng bao nhiêu. Khoảng 95% lấy bằng cách bốc lại theo người. 433 cú khác (cắt, bỏ nhỏ, bóng bổng) không có nhãn rõ nên không nằm trong bảng; tính hết chúng là gọi sai thì F1 chung từ 0.90 còn 0.74."
+    },
+    {
+     "type": "h3",
+     "text": "Stage 7 · The other wrist",
+     "id": "stage-other",
+     "toc": "Stage 7 · The other wrist"
+    },
+    "Watch ở **tay không cầm vợt**: tay ấy không có đỉnh xoay rõ lúc đánh, nên khâu 5 không dùng được. Model thứ hai, `StrokeClassifierOtherWrist`, vừa tìm cú vừa gọi tên.",
+    {
+     "type": "ol",
+     "items": [
+      "Cứ 0.1 giây cắt một cửa sổ và hỏi model.",
+      "Làm mượt từng xác suất bằng trung bình trượt 5 điểm.",
+      "Lấy đỉnh của “có cú”, tức $1-p(\\text{none})$, theo luật của khâu 5.",
+      "Tại đỉnh, chọn loại cú cao nhất; độ chắc là phần của nó trong tổng năm loại."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Cùng loại cửa sổ 6 × 90, cắt liên tục"
+      ],
+      [
+       "Parameters",
+       "Bước 0.1 giây; ngưỡng 0.5; cách nhau 0.8 giây; mức chắc chắn 0.6; vô-lê luôn ghi “chưa rõ loại”"
+      ],
+      [
+       "Output",
+       "Giờ, loại cú, độ chắc; không có tốc độ vung"
+      ],
+      [
+       "Measured",
+       "Tìm ra 88% số cú; 90% thứ app báo là cú thật. F1: thuận tay 0.86, trái tay 0.94, giao bóng và đập 0.88"
+      ],
+      [
+       "Weak point",
+       "Chênh lệch giữa người với người rất lớn: người thấp nhất chỉ nhận ra 26% cú thuận tay"
+      ],
+      [
+       "What to try",
+       "Khuyên đeo ở tay cầm vợt; nếu không, thêm cú của chính người chơi khi dạy"
+      ],
+      [
+       "Code",
+       "[`scan.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/scan.py), [`train_scan.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/train_scan.py)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 8 · Wrong-hand check",
+     "id": "stage-hands",
+     "toc": "Stage 8 · Wrong-hand check"
+    },
+    "Khai nhầm tay thì gần như mọi tên cú đều sai: F1 chung còn khoảng 0.2, hoặc 0.06 khi chỉ nhầm tay cầm vợt. App tự nghi ngờ rồi hỏi, không tự đổi.",
+    {
+     "type": "ol",
+     "items": [
+      "Chấm mỗi đỉnh hai lần bằng model tay cầm vợt: bản thường và bản lật gương.",
+      "Bản lật chắc hơn ở quá 55% số cú: có thể đã khai ngược tay cầm vợt.",
+      "Khai Watch ở tay cầm vợt mà quá ít đỉnh rõ, hoặc khai ở tay kia mà quá nhiều đỉnh rõ: có thể khai sai tay đeo."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Các đỉnh của khâu 5"
+      ],
+      [
+       "Parameters",
+       "Cần 20 cú, hoặc 100 đỉnh khi xét tay đeo; đỉnh rõ là chắc từ 0.9; mốc 10% và 22%"
+      ],
+      [
+       "Output",
+       "Một câu hỏi, hoặc không hỏi"
+      ],
+      [
+       "Measured",
+       "Khai đúng: không hỏi oan lần nào trong 126 lượt. Khai ngược cả hai tay: hỏi 61 trên 63. Chỉ nhầm tay cầm vợt: 60 trên 63"
+      ],
+      [
+       "Weak point",
+       "Người vung rất nhẹ bị hỏi oan 11 trên 63 lượt. Watch ở tay kia mà khai ngược cả hai thì không phát hiện được. Các mốc chọn trên chính những buổi này nên ngoài sân sẽ kém hơn"
+      ],
+      [
+       "What to try",
+       "Chọn lại mốc trên những người chưa dùng"
+      ],
+      [
+       "Code",
+       "[`hands.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/hands.py), [`Hands.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Hands.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 9 · Calibrate the court",
+     "id": "stage-court",
+     "toc": "Stage 9 · Calibrate the court"
+    },
+    "Từ các giao điểm vạch người chơi đã chạm, tính phép đổi điểm ảnh ra mét. Lời giải thích và hình: [Pixels to metres](#homography).",
+    {
+     "type": "ol",
+     "items": [
+      "Chuẩn hoá Hartley: dời và co điểm quanh gốc để phép tính ổn định.",
+      "Giải hệ DLT để ra [[Homography]] 3 × 3.",
+      "Tính sai số còn lại; quá lớn thì bắt chạm lại."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Ít nhất 8 cặp điểm: chỗ chạm trên ảnh, chỗ thật trên sân"
+      ],
+      [
+       "Parameters",
+       "Toán cần 4 điểm, app đòi 8; ít nhất 2 điểm trên vạch cuối gần máy; sai số tối đa 0.7 m"
+      ],
+      [
+       "Output",
+       "`calibration.json`"
+      ],
+      [
+       "Measured",
+       "Mô phỏng: 8 điểm, tay lệch 2 điểm ảnh thì sai 0.11 m ở mức giữa, 0.61 m ở [[p95]]. App chặn 9 trên 10 lần chạm nhầm nặng"
+      ],
+      [
+       "Weak point",
+       "Máy bị xê dịch sau khi chạm thì app không tự biết: cúi thêm 1 độ là chỗ đứng gần máy lệch 0.5–0.9 m"
+      ],
+      [
+       "What to try",
+       "Tự tìm vạch sân trong hình, vừa bớt việc chạm vừa phát hiện máy bị dời"
+      ],
+      [
+       "Code",
+       "[`court.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/court.py), [`Court.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Court.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 10 · Find people",
+     "id": "stage-people",
+     "toc": "Stage 10 · Find people"
+    },
+    "Tìm người bằng model có sẵn của Apple. Không xem từng khung hình, chỉ xem nhiều quanh mỗi cú.",
+    {
+     "type": "ol",
+     "items": [
+      "Chọn khung cần xem theo ba mức: thưa suốt buổi, dày quanh cú, vừa khi mất dấu.",
+      "Tìm lần đầu: cả khung hình và 9 mảnh chồng nhau. Đang bám: chỉ vùng quanh chỗ vừa thấy.",
+      "Phóng to vùng nhỏ, vì Vision hay sót người thấp hơn khoảng một phần ba ảnh.",
+      "Chạy model tìm người của Apple Vision, bỏ khung kém chắc chắn, bỏ khung trùng.",
+      "Khung bị mép vùng cắt mất chân thì tìm lại trong vùng rộng hơn."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Khung hình của video"
+      ],
+      [
+       "Parameters",
+       "2 khung/giây suốt buổi; 30 khung/giây trong ±0.5 giây quanh cú; 10 khung/giây trong 1 giây khi mất dấu; phóng tới cao 960 điểm ảnh; độ chắc ≥ 0.4"
+      ],
+      [
+       "Output",
+       "Khung chữ nhật quanh từng người"
+      ],
+      [
+       "Measured",
+       "Video dựng: thấy người ở 95–97% số khung"
+      ],
+      [
+       "Weak point",
+       "Model đóng kín, không dạy thêm được; chưa đo trên sân thật với app này. Trên video dựng, đáy khung thấp hơn chân nên chỗ đứng lệch khoảng 0.2 m về phía máy"
+      ],
+      [
+       "What to try",
+       "Đo trên video sân thật; kém thì thử một model mở chuyển sang Core ML"
+      ],
+      [
+       "Code",
+       "[`PersonDetector.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/PersonDetector.swift), [`PersonBoxes.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/PersonBoxes.swift), [`FrameSchedule.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/FrameSchedule.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 11 · Follow the player",
+     "id": "stage-track",
+     "toc": "Stage 11 · Follow the player"
+    },
+    "Biết khung nào là người đeo Watch, kể cả khi có người khác trong hình.",
+    {
+     "type": "ol",
+     "items": [
+      "Mỗi người có một [[Kalman Filter]] với bốn số: vị trí và vận tốc theo hai chiều.",
+      "Dự đoán chỗ kế tiếp, rồi ghép người với khung gần nhất trong bán kính cho phép.",
+      "Đổi khung giữa hai người mà tổng độ lệch gần như không tăng thì coi là phân vân: để trống, chờ khung sau.",
+      "Phân vân quá 1 giây thì hỏi “Đâu là bạn?”, không đoán bừa.",
+      "Xong thì chạy ngược thời gian một lượt (Rauch–Tung–Striebel) để làm mượt."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Các khung người, đã đổi ra mét theo điểm giữa cạnh dưới"
+      ],
+      [
+       "Parameters",
+       "Nhiễu đo 0.15 m; gia tốc 3 m/s²; bán kính $0.6+3.6\\,\\Delta t$ mét, $\\Delta t$ tối đa 1 giây; quá 1 giây không thấy thì mất dấu; mức phân vân 0.3, sau khi đứt quãng 0.7"
+      ],
+      [
+       "Output",
+       "`positions.json`, giữ vị trí đo gốc; làm mượt khi tính"
+      ],
+      [
+       "Measured",
+       "36 buổi dựng: đánh đơn không nhầm người lần nào; đánh đôi, trả lời đúng các câu hỏi thì nhầm 10 trên 805 cú"
+      ],
+      [
+       "Weak point",
+       "Đánh đôi hỏi khoảng 4 câu một buổi; app chỉ thấy khung người, không nhận ra áo hay mặt. Chưa thử nhiều người trên video thật"
+      ],
+      [
+       "What to try",
+       "Thêm màu áo vào phép ghép để bớt câu hỏi"
+      ],
+      [
+       "Code",
+       "[`Tracking.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Tracking.swift), [`track.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/track.py), [`PlayerLocator.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/PlayerLocator.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "The Kalman model in formulas",
+     "blocks": [
+      {
+       "type": "math",
+       "tex": "\\begin{aligned}\\mathbf{s}&=(x,\\,y,\\,v_x,\\,v_y)\\\\ x_{t+\\Delta t}&=x_t+v_x\\,\\Delta t\\\\ d^2&=\\left(\\frac{\\lVert \\text{measured}-\\text{predicted}\\rVert}{0.6+3.6\\,\\Delta t}\\right)^2\\end{aligned}"
+      },
+      "$d^2$ là độ lệch dùng để ghép cặp. Từ 1 trở lên thì khung ấy ở ngoài bán kính, coi như người khác."
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 12 · Speed and depth",
+     "id": "stage-speed",
+     "toc": "Stage 12 · Speed and depth"
+    },
+    "Không có model: chỉ là phép trừ trên vị trí đã mượt. Công thức và hình: [Running speed](#speed-running).",
+    {
+     "type": "ol",
+     "items": [
+      "Tốc độ chạy: quãng đường giữa lúc đánh và 0.5 giây trước, chia 0.5.",
+      "Xếp nhóm: đứng, ở giữa, chạy.",
+      "Độ sâu: khoảng cách ra sau vạch cuối gần hơn; số âm là đứng trong sân.",
+      "Ghép vào từng cú thành một dòng của bảng cú."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Vị trí đã làm mượt"
+      ],
+      [
+       "Parameters",
+       "Dưới 1 m/s là đứng; từ 2 m/s là chạy; nửa sân xa thì để trống tốc độ"
+      ],
+      [
+       "Output",
+       "Bảng cú: loại, tốc độ vung, tốc độ chạy, độ sâu, phút, kết quả"
+      ],
+      [
+       "Measured",
+       "Video thật, Kalman: sai 0.11 m/s ở mức giữa, 0.47 m/s ở p95. Video dựng qua app: chỗ đứng lệch 0.27–0.28 m"
+      ],
+      [
+       "Weak point",
+       "Người ở nửa sân xa không có tốc độ, nên các cú ấy không vào câu “hỏng khi đang chạy”"
+      ],
+      [
+       "What to try",
+       "Nới nhiễu đo theo khoảng cách, sau khi biết khung người thật rung bao nhiêu điểm ảnh"
+      ],
+      [
+       "Code",
+       "[`shots.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/shots.py), [`ShotTable.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/ShotTable.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 13 · Record the outcome",
+     "id": "stage-outcome",
+     "toc": "Stage 13 · Record the outcome"
+    },
+    "Vào hay hỏng do **người chơi bấm**, không có model.",
+    {
+     "type": "ol",
+     "items": [
+      "App phát clip quanh cú.",
+      "Người chơi chọn Vào, Lưới, Ngoài hoặc Không rõ.",
+      "Tốc độ chạy chỉ hiện sau khi bấm, để không ảnh hưởng tới người chấm."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Clip của từng cú thuận tay"
+      ],
+      [
+       "Parameters",
+       "Một chạm mỗi cú; quá 10% “Không rõ” thì app không kết luận"
+      ],
+      [
+       "Output",
+       "`outcomes.json`"
+      ],
+      [
+       "Measured",
+       "Chưa có người chơi thử"
+      ],
+      [
+       "Weak point",
+       "Tốn công, dễ bỏ dở. Bóng ở vạch xa chỉ cỡ hai điểm ảnh nên người xem cũng khó thấy"
+      ],
+      [
+       "What to try",
+       "Chấm thử 100 cú có người đứng cạnh sân ghi kết quả thật: khớp từ 90%, dưới 10 phút. Về sau mới thử model bóng"
+      ],
+      [
+       "Code",
+       "[`OutcomeWalk.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Review/OutcomeWalk.swift)"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Stage 14 · Answer the question",
+     "id": "stage-stats",
+     "toc": "Stage 14 · Answer the question"
+    },
+    "Trả lời “tôi hỏng thuận tay khi nào” bằng thống kê trên bảng cú. Vì sao phải làm vậy: [Answers](#answers).",
+    {
+     "type": "ol",
+     "items": [
+      "Bỏ buổi chỉ có toàn cú chạy hoặc toàn cú đứng.",
+      "[[Logistic Regression]] với các yếu tố: đang chạy, độ sâu, tốc độ vung, phút trong buổi, và một biến riêng cho mỗi buổi.",
+      "Khớp bằng phương pháp Newton, thêm ridge rất nhỏ cho ổn định.",
+      "Tính [[Confidence Interval]] bằng profile likelihood, rồi nới rộng khi các buổi khác nhau nhiều.",
+      "Chỉ kết luận ở các mốc định trước, để không bị kết luận sai do xem đi xem lại.",
+      "Thử nghiệm cách mới: [[Permutation Test]] trên hiệu tỷ lệ vào sân theo lượt."
+     ]
+    },
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Input",
+       "Cú thuận tay có kết quả rõ, có tốc độ chạy và độ sâu"
+      ],
+      [
+       "Parameters",
+       "Mốc 240, 480, 960 cú; mỗi nhóm ≥ 30 cú; ≥ 4 buổi; ≥ 80% số cú đã chấm; mức 97.5%; ridge $10^{-6}$; 10,000 lần xáo, từ 13 lượt mỗi cách"
+      ],
+      [
+       "Output",
+       "Câu trả lời kèm số cú, hoặc “chưa rõ”"
+      ],
+      [
+       "Measured",
+       "Mô phỏng tỷ lệ hỏng tăng từ 20% lên 40% khi chạy: thấy ra 12% số lần ở 240 cú / 4 buổi, 82% ở 480 / 8, gần như luôn ở 960 / 16. Báo nhầm tổng cộng 2–5%"
+      ],
+      [
+       "Weak point",
+       "Ở mốc 240 cú gần như chưa thấy gì, nên người chơi có thể nản. Đổi bài tập giữa buổi làm câu “cuối buổi” sai mà app không biết"
+      ],
+      [
+       "What to try",
+       "Nói trước với người chơi mốc thật là 480 cú; giảm công chấm ở khâu 13"
+      ],
+      [
+       "Code",
+       "[`stats.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/stats.py), [`MissAnalysis.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/MissAnalysis.swift), [`TrialAnalysis.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/TrialAnalysis.swift)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
    "id": "requirements",
    "level": 1,
    "title": "Requirements",
@@ -2911,7 +3815,7 @@
        "type": "ul",
        "items": [
         "**Bỏ khung khi phân tích chưa chắc bỏ được việc giải nén.** Video nén lưu nhiều khung dưới dạng “khác khung trước chỗ nào”. Muốn lấy khung thứ 30 thường phải giải nén cả 29 khung trước.",
-        "**Đặt khung gốc mỗi 0.5 giây** khi quay (`AVVideoMaxKeyFrameIntervalDurationKey`). Khung gốc giải nén độc lập được, nên mức 1 chỉ cần đọc khung gốc. File sẽ to hơn một chút, cần đo.",
+        "**Đặt khung gốc mỗi 0.5 giây** khi quay. Khung gốc giải nén độc lập được, nên mức 1 chỉ cần đọc khung gốc. File sẽ to hơn một chút, cần đo.",
         "**Cắt vùng nhỏ trước khi chạy model.** Vùng 500 × 400 quanh người chỉ bằng khoảng 10% số điểm ảnh của khung 1080p.",
         "**Không ghép khung theo số thứ tự.** Lấy khung gần nhất theo giờ ghi trong file, vì máy có thể rớt khung.",
         "**Nóng máy thì giảm mức 2 trước**, giữ mức 1. Ghi lại mức đã dùng để biết kết quả nào thô hơn."
@@ -3537,58 +4441,98 @@
    "title": "Models",
    "toc": "Models",
    "blocks": [
-    "Có năm việc cần model. Ba việc dùng lại thứ có sẵn. Hai việc còn lại, tìm cú và nhận loại cú, dùng chung một model phải tự dạy. App hôm nay chưa dùng model dáng người và model bóng.",
+    "App chạy **ba model**: hai model loại cú tự dạy, và một model tìm người có sẵn của Apple. Dáng người và bóng chưa dùng.",
     {
      "type": "table",
      "sheet": "flow",
      "variants": [
-      "compact"
+      "compact",
+      "stack"
      ],
      "head": [
       "Task",
       "Model",
-      "Source",
       "Training needed?",
-      "Runs on"
+      "When it runs"
      ],
      "rows": [
       [
+       "Loại cú, Watch ở tay cầm vợt",
+       {
+        "text": "`StrokeClassifier`: [[1D CNN]], 45,222 parameter",
+        "label": "Model"
+       },
+       {
+        "text": "**Có**, từ Silent Impact",
+        "label": "Training needed?"
+       },
+       {
+        "text": "Một lần cho mỗi đỉnh xoay",
+        "label": "When it runs"
+       }
+      ],
+      [
+       "Tìm cú và loại cú, Watch ở tay kia",
+       {
+        "text": "`StrokeClassifierOtherWrist`: cùng kiến trúc, 45,222 parameter",
+        "label": "Model"
+       },
+       {
+        "text": "**Có**, từ Silent Impact",
+        "label": "Training needed?"
+       },
+       {
+        "text": "Mỗi 0.1 giây một lần",
+        "label": "When it runs"
+       }
+      ],
+      [
        "Tìm người",
-       "`VNDetectHumanRectanglesRequest`",
-       "Có sẵn trong iOS (Vision)",
-       "Không",
-       "iPhone"
+       {
+        "text": "`VNDetectHumanRectanglesRequest` của Apple",
+        "label": "Model"
+       },
+       {
+        "text": "Không",
+        "label": "Training needed?"
+       },
+       {
+        "text": "Trên các khung hình được chọn",
+        "label": "When it runs"
+       }
       ],
       [
        "Dáng người",
-       "`VNDetectHumanBodyPoseRequest`, tối đa 19 điểm",
-       "Có sẵn trong iOS (Vision)",
-       "Không",
-       "Chưa dùng"
+       {
+        "text": "`VNDetectHumanBodyPoseRequest`, tối đa 19 điểm",
+        "label": "Model"
+       },
+       {
+        "text": "Không",
+        "label": "Training needed?"
+       },
+       {
+        "text": "Chưa dùng",
+        "label": "When it runs"
+       }
       ],
       [
-       "Tìm lúc có cú",
-       "Ngưỡng tốc độ xoay, rồi model lọc",
-       "Tự làm",
-       "**Có**, chung với dòng dưới",
-       "iPhone"
-      ],
-      [
-       "Loại cú",
-       "Mạng [[1D CNN]] nhỏ, 45,157 parameter",
-       "Dạy từ Silent Impact, rồi thêm dữ liệu của mình",
-       "**Có**",
-       "iPhone"
-      ],
-      [
-       "Tìm bóng (để sau)",
-       "[WASB](https://github.com/nttcom/WASB-SBDT), 1.5 triệu parameter",
-       "Có file đã dạy cho tennis",
-       "Không, lúc đầu",
-       "iPhone, sau buổi"
+       "Tìm bóng",
+       {
+        "text": "[WASB](https://github.com/nttcom/WASB-SBDT), 1.5 triệu parameter",
+        "label": "Model"
+       },
+       {
+        "text": "Không, lúc đầu",
+        "label": "Training needed?"
+       },
+       {
+        "text": "Chưa dùng",
+        "label": "When it runs"
+       }
       ]
      ],
-     "caption": "Mã của WASB dùng giấy phép MIT, nhưng file model không ghi giấy phép riêng. Dùng để học thì được, muốn bán app thì phải hỏi tác giả."
+     "caption": "Cả ba model chạy trên iPhone, sau buổi chơi. Mã của WASB dùng giấy phép MIT, nhưng file model không ghi giấy phép riêng. Dùng để học thì được, muốn bán app thì phải hỏi tác giả."
     },
     {
      "type": "h3",
@@ -3706,66 +4650,83 @@
      ]
     },
     {
-     "type": "details",
-     "deep": true,
-     "summary": "Inside the stroke-type model",
-     "blocks": [
+     "type": "h3",
+     "text": "Inside the stroke model",
+     "id": "network",
+     "toc": "Inside the stroke model"
+    },
+    "Hai model loại cú có cùng một mạng. Mạng trượt các khuôn ngắn dọc 1.5 giây tín hiệu, tìm những đoạn quen như lúc lấy đà, lúc vung, rồi cho điểm từng loại cú.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Layer",
+      "What it does",
+      "Output size",
+      "Parameters"
+     ],
+     "rows": [
+      [
+       "Vào",
+       "chia cho độ lớn thường gặp của tập dạy",
+       "6 × 90",
+       "0"
+      ],
+      [
+       "Khối 1",
+       "32 khuôn dài 7 mẫu → BatchNorm → ReLU → lấy số lớn trong mỗi 2 mẫu",
+       "32 × 45",
+       "1,440"
+      ],
+      [
+       "Khối 2",
+       "64 khuôn, như trên",
+       "64 × 22",
+       "14,528"
+      ],
+      [
+       "Khối 3",
+       "64 khuôn, như trên",
+       "64 × 11",
+       "28,864"
+      ],
+      [
+       "Trung bình",
+       "gộp theo thời gian",
+       "64",
+       "0"
+      ],
+      [
+       "Ra",
+       "điểm cho 5 loại cú và “không phải cú”",
+       "6",
+       "390"
+      ],
       {
-       "type": "table",
-       "sheet": "flow",
-       "variants": [
-        "compact"
-       ],
-       "head": [
-        "Layer",
-        "What it does",
-        "Output size"
-       ],
-       "rows": [
-        [
-         "Vào",
-         "1.5 giây × 60 mẫu/giây, 6 đường: gia tốc và tốc độ xoay",
-         "6 × 90"
-        ],
-        [
-         "Tích chập 1",
-         "32 khuôn dài 7 mẫu, rồi rút một nửa",
-         "32 × 45"
-        ],
-        [
-         "Tích chập 2",
-         "64 khuôn, rút một nửa",
-         "64 × 22"
-        ],
-        [
-         "Tích chập 3",
-         "64 khuôn, rút một nửa",
-         "64 × 11"
-        ],
-        [
-         "Trung bình",
-         "gộp theo thời gian",
-         "64"
-        ],
-        [
-         "Ra",
-         "điểm cho từng loại cú",
-         "5"
-        ]
-       ],
-       "num": [
-        2
+       "hl": true,
+       "cells": [
+        "**Tổng**",
+        "",
+        "",
+        "45,222"
        ]
-      },
-      "Bản thử có 5 loại cú. Bản dùng thật thêm một loại nữa là “không phải cú”, để model biết từ chối."
+      }
+     ],
+     "num": [
+      2,
+      3
      ]
     },
     {
      "type": "h3",
-     "text": "Training recipe",
+     "text": "Training",
      "id": "training",
-     "toc": "Training recipe"
+     "toc": "Training"
     },
+    "Dạy là lặp đi lặp lại một việc: cho model xem một nhóm cú đã biết tên, đo nó sai bao nhiêu, rồi chỉnh các parameter một chút để lần sau sai ít hơn. Dữ liệu là Silent Impact: 20 người, 5,860 cú cắt sẵn, và 368 phút đánh thật của 10 người trong số đó.",
     {
      "type": "stepper",
      "id": "train-steps",
@@ -3773,31 +4734,46 @@
      "steps": [
       {
        "title": "1 · Cut windows",
-       "text": "Tìm các đỉnh tốc độ xoay trên 400 °/s, cách nhau ít nhất 0.8 giây. Cắt một đoạn 1.5 giây quanh mỗi đỉnh. Mỗi đoạn có 6 đường: gia tốc 3 trục, tốc độ xoay 3 trục."
+       "blocks": [
+        "**Tay cầm vợt:** cắt 1.5 giây quanh mỗi đỉnh xoay từ 400 °/s.",
+        "**Tay kia:** cắt quanh giờ của nhãn, thêm hai bản lệch 0.1 giây về hai phía, vì lúc chạy model quét mỗi 0.1 giây và hiếm khi trúng đúng tâm."
+       ]
       },
       {
        "title": "2 · Attach labels",
-       "text": "Đỉnh cách một cú có nhãn dưới 0.5 giây thì nhận nhãn đó. Còn lại là “không phải cú”. **Đừng bỏ nhóm này**: nó dạy model biết từ chối."
+       "blocks": [
+        "Đỉnh cách một nhãn dưới 0.5 giây thì nhận nhãn ấy. Đỉnh không có nhãn là “không phải cú”; nhóm này dạy model biết từ chối.",
+        "Tay kia: “không phải cú” bốc ngẫu nhiên từ những lúc cách mọi cú trên 0.5 giây, ưu tiên lúc tay động nhiều.",
+        "Hai mã nhãn không được tác giả giải thích, được **đoán** là cú thuận và cú trái kiểu khác. Chỉ dùng để dạy, không dùng để chấm."
+       ]
       },
       {
-       "title": "3 · Split by person",
-       "text": "Giữ lại nguyên một người, hoặc nguyên một buổi, để thi. Không trộn cú của cùng một buổi vào cả hai bên, vì đó là [[Data Leakage]]."
+       "title": "3 · Normalise",
+       "text": "Chia ba kênh lực cho một số, ba kênh xoay cho một số: căn của trung bình bình phương trên tập dạy. Dùng chung một số cho cả ba trục để việc xoay đồng hồ không làm đổi tỷ lệ. Phép chia nằm trong model, nên app chỉ đưa số gốc vào."
       },
       {
-       "title": "4 · Start simple",
-       "text": "Dạy một model đơn giản trước ([[Extra Trees]] trên các số thống kê: trung bình, đỉnh, độ dao động). Nó là mốc để biết model phức tạp có đáng không."
+       "title": "4 · Vary the data",
+       "text": "Mỗi lần lấy một cú ra dạy, biến đổi nó ngẫu nhiên: dịch tới 50 ms, giữ yên tới 7 mẫu ở mỗi đầu, to nhỏ 10%, và **xoay cảm biến theo một hướng bất kỳ**. Nhờ vậy model không học thuộc cách đeo của 20 người. Xem hình bên dưới."
       },
       {
-       "title": "5 · Train the CNN",
-       "text": "Mạng ba lớp, 15 [[epoch]], thêm biến đổi nhẹ: dịch thời gian vài chục ms, phóng to thu nhỏ khoảng 10%. Trên Mac M4, cả 10 lượt dạy và thi chỉ mất nửa phút."
+       "title": "5 · Measure the error",
+       "text": "Cross-entropy: model càng ít tin vào tên đúng thì điểm phạt càng lớn. Tay cầm vợt có thêm trọng số, loại cú hiếm bị phạt nặng hơn. Tay kia không dùng trọng số."
       },
       {
-       "title": "6 · Convert",
-       "text": "Đổi sang Core ML bằng `coremltools`. Dùng phiên bản PyTorch mà `coremltools` ghi là đã hỗ trợ; bản quá mới có thể đổi không được. So 300 kết quả trước và sau, phải giống nhau."
+       "title": "6 · Adjust the network",
+       "text": "AdamW chỉnh parameter sau mỗi nhóm cú. Bước chỉnh theo lịch OneCycle: khởi đầu nhỏ, tăng dần, rồi giảm về gần 0."
       },
       {
-       "title": "7 · Personalise",
-       "text": "Sau mỗi buổi, thêm các cú người dùng đã sửa vào dữ liệu dạy. Dạy lại trên Mac, chấm trên buổi mới nhất, đạt thì mới thay model cũ."
+       "title": "7 · Score by person",
+       "text": "Chia 20 người thành 10 nhóm (tay kia: 5 nhóm). Mỗi lượt dạy lại từ đầu, giấu một nhóm, rồi thi trên nhóm ấy. Mọi điểm trên trang đến từ những lượt thi này."
+      },
+      {
+       "title": "8 · Train the final model",
+       "text": "Dạy lần cuối bằng tất cả mọi người. Bản này vào app. Nó không có điểm thi riêng; điểm ở bước 7 là ước lượng cho nó."
+      },
+      {
+       "title": "9 · Convert",
+       "text": "Đổi sang [[Core ML]] bằng `coremltools`, rồi so đáp án với PyTorch trên 12 đoạn cho mỗi model."
       }
      ]
     },
@@ -3808,26 +4784,223 @@
       "compact"
      ],
      "head": [
-      "Model",
-      "Evaluation",
-      "Mean F1, 5 classes"
+      "Setting",
+      "Racket wrist",
+      "Other wrist"
      ],
      "rows": [
       [
-       "Extra Trees",
-       "Giữ từng người trong 20 người",
-       "0.991"
+       "Vòng dạy ([[epoch]])",
+       "25",
+       "8"
       ],
       [
-       "1D CNN",
-       "Giữ từng nhóm 2 người",
-       "0.994–0.997"
+       "Số cú mỗi nhóm (batch)",
+       "64",
+       "128"
+      ],
+      [
+       "Trọng số cho loại hiếm",
+       "có",
+       "không"
+      ],
+      [
+       "Cách chấm",
+       "10 nhóm người",
+       "5 nhóm người"
+      ],
+      [
+       "Tối ưu",
+       "AdamW, weight decay $10^{-4}$",
+       "như bên"
+      ],
+      [
+       "Bước chỉnh cao nhất",
+       "0.004",
+       "như bên"
+      ],
+      [
+       "Hạt giống ngẫu nhiên",
+       "0",
+       "như bên"
       ]
      ],
-     "num": [
-      2
+     "caption": "Dạy tay cầm vợt mất khoảng 5 phút trên máy 4 nhân, không cần card đồ hoạ. Code: [`train.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/train.py), [`train_scan.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/train_scan.py), [`silent_impact.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/silent_impact.py)."
+    },
+    {
+     "type": "viz",
+     "id": "viz-augment",
+     "label": "Interactive · illustrative numbers",
+     "title": "One stroke, many versions",
+     "goal": "Thấy model được dạy bằng những bản biến đổi nào của cùng một cú.",
+     "caption": "Kéo từng thanh. Đường đậm là bản đưa vào dạy, đường đứt là bản gốc. **Để ý:** xoay đồng hồ làm ba đường trên đổi hẳn, nhưng tốc độ xoay tổng ở hình dưới không đổi. Vì vậy tìm cú không sợ cách đeo, còn gọi tên cú thì phải dạy bằng nhiều hướng.",
+     "texts": {
+      "label": "Three gyro axes and total rotation speed of one stroke, original and varied"
+     },
+     "alt": "Số minh hoạ. Khi dạy: dịch tối đa 50 ms, to nhỏ tối đa 10%, giữ yên tối đa 7 mẫu ở mỗi đầu, xoay theo hướng ngẫu nhiên. Xoay làm đổi từng trục, không đổi tốc độ xoay tổng."
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "The training formulas",
+     "blocks": [
+      {
+       "type": "formula",
+       "label": "Class weight",
+       "tex": "w_c=\\frac{N}{K\\,n_c}",
+       "legend": [
+        [
+         "$N$",
+         "tổng số cửa sổ"
+        ],
+        [
+         "$K$",
+         "số lớp"
+        ],
+        [
+         "$n_c$",
+         "số cửa sổ của lớp $c$"
+        ]
+       ],
+       "say": "Lớp càng hiếm thì trọng số càng lớn."
+      },
+      {
+       "type": "formula",
+       "label": "Weighted cross-entropy",
+       "tex": "L=-\\frac{\\sum_i w_{y_i}\\log p_i(y_i)}{\\sum_i w_{y_i}}",
+       "legend": [
+        [
+         "$p_i(y_i)$",
+         "xác suất model đặt vào tên đúng của cú $i$"
+        ]
+       ],
+       "say": "Trung bình có trọng số của điểm phạt. Tay kia: mọi trọng số bằng 1."
+      },
+      "OneCycle của PyTorch để mặc định: bước chỉnh bắt đầu ở 0.00016, lên 0.004 sau 30% số bước, rồi giảm về gần 0 theo đường cosine."
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "Training weak points",
+     "id": "training-weak",
+     "toc": "Training weak points"
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
      ],
-     "caption": "Cú đã cắt sẵn; đập và giao gộp làm một. CNN chạy hai lần nên có hai số. Hai model gần như ngang nhau: chọn CNN vì chuyển sang Core ML gọn hơn."
+     "head": [
+      "Weak point",
+      "Consequence",
+      "What to try"
+     ],
+     "rows": [
+      [
+       "Dữ liệu từ Xsens DOT, không phải Apple Watch",
+       {
+        "text": "Điểm ngoài sân có thể thấp hơn bảng",
+        "label": "Consequence"
+       },
+       {
+        "text": "Thêm buổi Apple Watch có nhãn",
+        "label": "What to try"
+       }
+      ],
+      [
+       "Người trong buổi đánh thật đều thuận phải; người thuận trái chỉ có cú cắt sẵn",
+       {
+        "text": "Chưa biết người thuận trái đánh thật ra sao",
+        "label": "Consequence"
+       },
+       {
+        "text": "Thử ít nhất 2 người thuận trái",
+        "label": "What to try"
+       }
+      ],
+      [
+       "Số vòng dạy cố định, không dừng theo một tập kiểm riêng",
+       {
+        "text": "Có thể dạy thiếu hoặc thừa",
+        "label": "Consequence"
+       },
+       {
+        "text": "Tách thêm một nhóm người để chọn số vòng",
+        "label": "What to try"
+       }
+      ],
+      [
+       "Ngưỡng 0.85 của vô-lê và 0.5 của tay kia chọn trên chính các buổi dùng để chấm",
+       {
+        "text": "Điểm nhỉnh hơn thật một chút",
+        "label": "Consequence"
+       },
+       {
+        "text": "Chọn ngưỡng trong từng lượt, trên nhóm người khác",
+        "label": "What to try"
+       }
+      ],
+      [
+       "Cú vung nhẹ",
+       {
+        "text": "Đã dạy lại hai cách với cú thu nhỏ: mức nhẹ nhất lên 0.87–0.89, nhưng cú thường giảm 0.011 và 0.016, quá mức cho phép 0.010",
+        "label": "Consequence"
+       },
+       {
+        "text": "Thu cú nhẹ thật thay vì thu nhỏ tín hiệu",
+        "label": "What to try"
+       }
+      ],
+      [
+       "Nhãn cú cắt là đoán",
+       {
+        "text": "Dễ lẫn cú cắt với vô-lê, thuận tay, trái tay",
+        "label": "Consequence"
+       },
+       {
+        "text": "Gán nhãn cú cắt rồi thêm lớp",
+        "label": "What to try"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "The earlier trial, before the app",
+     "blocks": [
+      "Bản thử trước khi làm app chỉ có 5 loại cú, 15 vòng dạy, 45,157 parameter. Nó trả lời câu “model nhỏ có đủ không”; điểm dưới đây **không phải** của model trong app.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Model",
+        "Evaluation",
+        "Mean F1, 5 classes"
+       ],
+       "rows": [
+        [
+         "Extra Trees",
+         "Giữ từng người trong 20 người",
+         "0.991"
+        ],
+        [
+         "1D CNN",
+         "Giữ từng nhóm 2 người",
+         "0.994–0.997"
+        ]
+       ],
+       "num": [
+        2
+       ],
+       "caption": "Cú đã cắt sẵn; đập và giao gộp làm một. CNN chạy hai lần nên có hai số. Hai model gần như ngang nhau: chọn CNN vì chuyển sang Core ML gọn hơn."
+      }
+     ]
     },
     {
      "type": "h3",
