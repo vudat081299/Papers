@@ -72,25 +72,33 @@ def own_rows(server, a: str, b_user: str):
     answers = {"hash": "d" * 16, "data": {"trials": []}}
     for want in (201, 200):
         check(f"answers gửi lần {1 if want == 201 else 2}", call(server, "POST", "/rest/v1/answers?on_conflict=user_id", answers, a, MERGE)[0], want)
+    shot = {"session_id": ONE, "data": {"v": 1, "state": "playing"}}
+    for want in (201, 200):
+        check(f"live ghi lần {1 if want == 201 else 2}", call(server, "POST", "/rest/v1/live?on_conflict=user_id", shot, a, MERGE)[0], want)
+    first = call(server, "GET", "/rest/v1/live?select=updated_at", token=a)[1][0]["updated_at"]
+    call(server, "POST", "/rest/v1/live?on_conflict=user_id", shot, a, MERGE)
+    rows = call(server, "GET", "/rest/v1/live?select=session_id,updated_at", token=a)[1]
+    check("live: một dòng, giờ đổi mỗi lần ghi", (len(rows), rows[0]["updated_at"] > first), (1, True))
+    check("live quá lớn bị chặn", call(server, "POST", "/rest/v1/live?on_conflict=user_id", shot | {"data": {"x": "x" * 20_001}}, a, MERGE)[0], 400)
     check("a không ghi được dưới tên b", call(server, "POST", path, row(ONE, "e", user_id=b_user), a, MERGE)[0], 403)
     check("hash sai dạng bị chặn", call(server, "POST", path, row(ONE, "Z"), a, MERGE)[0], 400)
     check("dòng quá lớn bị chặn", call(server, "POST", path, row(ONE, "e") | {"data": {"x": "x" * 8_000_001}}, a, MERGE)[0], 400)
 
 
 def strangers(server, a: str, a_user: str, b: str):
-    for name in ("sessions", "answers"):
+    for name in ("sessions", "answers", "live"):
         mine = f"/rest/v1/{name}?user_id=eq.{a_user}"
         before = call(server, "GET", mine, token=a)[1]
         check(f"b không đọc được {name} của a", call(server, "GET", mine, token=b), (200, []))
-        check(f"b không sửa được {name} của a", call(server, "PATCH", mine, {"hash": "f" * 16}, b, {"Prefer": "return=representation"}), (200, []))
+        check(f"b không sửa được {name} của a", call(server, "PATCH", mine, {"data": {}}, b, {"Prefer": "return=representation"}), (200, []))
         check(f"b không xoá được {name} của a", call(server, "DELETE", mine, token=b, headers={"Prefer": "return=representation"}), (200, []))
         check(f"{name} của a còn nguyên", call(server, "GET", mine, token=a)[1], before)
-        for method, body in (("GET", None), ("POST", {"hash": "a" * 16, "data": {}}), ("PATCH", {"hash": "f" * 16}), ("DELETE", None)):
+        for method, body in (("GET", None), ("POST", {"data": {}}), ("PATCH", {"data": {}}), ("DELETE", None)):
             check(f"chưa đăng nhập: {method} {name} bị từ chối", call(server, method, mine, body)[0], 401)
     check("chưa đăng nhập: không gọi được delete_account", call(server, "POST", "/rest/v1/rpc/delete_account", {})[0], 401)
     check("không gọi được hàm trigger", call(server, "POST", "/rest/v1/rpc/touch_updated_at", {}, a)[0] in (403, 404), True)
     check("thiếu khoá công khai", call(server, "GET", "/rest/v1/sessions", headers={"apikey": ""})[0], 401)
-    check("quyền trên hai bảng", server.sql("select string_agg(distinct grantee || ' ' || privilege_type, ', ' order by grantee || ' ' || privilege_type) from "
+    check("quyền trên các bảng", server.sql("select string_agg(distinct grantee || ' ' || privilege_type, ', ' order by grantee || ' ' || privilege_type) from "
           "information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC')"),
           "authenticated DELETE, authenticated INSERT, authenticated SELECT, authenticated UPDATE")
 
@@ -100,8 +108,8 @@ def leaving(server, a: str, refresh: str, a_user: str, b: str):
     check("a xoá một buổi", call(server, "DELETE", f"/rest/v1/sessions?session_id=eq.{TWO}", token=a)[0], 204)
     check("a xoá tài khoản", call(server, "POST", "/rest/v1/rpc/delete_account", {}, a)[0], 204)
     left = server.sql(f"select (select count(*) from auth.users where id = '{a_user}'), (select count(*) from public.sessions where user_id = '{a_user}'), "
-                      f"(select count(*) from public.answers where user_id = '{a_user}'), (select count(*) from public.sessions), (select count(*) from auth.users)")
-    check("a hết sạch, b còn nguyên", left, "0|0|0|1|1")
+                      f"(select count(*) from public.answers where user_id = '{a_user}'), (select count(*) from public.live where user_id = '{a_user}'), (select count(*) from public.sessions), (select count(*) from auth.users)")
+    check("a hết sạch, b còn nguyên", left, "0|0|0|0|1|1")
     check("token cũ của a không ghi lại được", call(server, "POST", "/rest/v1/sessions", row(ONE, "a"), a)[0], 409)
     check("a không làm mới token được nữa", call(server, "POST", "/auth/v1/token?grant_type=refresh_token", {"refresh_token": refresh})[0], 400)
 

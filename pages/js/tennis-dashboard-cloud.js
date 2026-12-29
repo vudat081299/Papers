@@ -26,8 +26,8 @@
     return { type: p.get('type'), error: p.get('error_code') || p.get('error'), tokens: p.get('access_token') ? { access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_in: +p.get('expires_in') || 3600 } : null };
   }
 
-  function call(method, path, body, access) {
-    var stop = new AbortController(), late = setTimeout(function () { stop.abort(); }, WAIT), head = { apikey: conf.key };
+  function call(method, path, body, access, wait) {
+    var stop = new AbortController(), late = setTimeout(function () { stop.abort(); }, wait || WAIT), head = { apikey: conf.key };
     if (access) head.Authorization = 'Bearer ' + access;
     if (body) head['Content-Type'] = 'application/json';
     return fetch(conf.url + path, { method: method, headers: head, body: body ? JSON.stringify(body) : undefined, signal: stop.signal, cache: 'no-store' }).then(function (r) {
@@ -54,13 +54,13 @@
     renewing = Promise.resolve().then(function () { return navigator.locks ? navigator.locks.request(KEY, work) : work(); }).finally(function () { renewing = null; });
     return renewing;
   }
-  function authed(method, path, body) {
+  function authed(method, path, body, wait) {
     if (!ses) return Promise.reject(fail('signed_out'));
     var fresh = ses.until - EARLY > Date.now() ? Promise.resolve(ses.access) : renew(ses.access);
     return fresh.then(function (access) {
-      return call(method, path, body, access).catch(function (e) {
+      return call(method, path, body, access, wait).catch(function (e) {
         if (e.status !== 401) throw e;
-        return renew(access).then(function (next) { return call(method, path, body, next); });
+        return renew(access).then(function (next) { return call(method, path, body, next, wait); });
       });
     });
   }
@@ -84,6 +84,7 @@
     setPassword: function (password) { return authed('PUT', '/auth/v1/user', { password: password }); },
     signOut: function () { var p = authed('POST', '/auth/v1/logout?scope=local').catch(function () { /* mất mạng: token ở máy này vẫn được xoá */ }); leave(); return p; },
     remove: function () { return authed('POST', '/rest/v1/rpc/delete_account', {}).then(leave); },
-    get: function (path) { return authed('GET', '/rest/v1/' + path); }
+    /** wait: chờ tối đa bao nhiêu ms rồi coi là mất mạng. */
+    get: function (path, wait) { return authed('GET', '/rest/v1/' + path, null, wait); }
   };
 })();

@@ -53,6 +53,7 @@
        "type": "ul",
        "items": [
         "**Từ tài khoản**: app trên iPhone gửi số liệu của buổi lên máy chủ, không gửi video, tiếng hay mẫu cảm biến gốc. Khi trang đang mở, nó hỏi buổi mới mỗi 20 giây.",
+        "**Trực tiếp**: khi iPhone mở màn Xem trực tiếp, cú vừa đánh tự hiện ở đầu trang.",
         "**Từ file**: trang đọc file ngay trong trình duyệt và nhớ ở máy này. Nội dung file không được gửi đi.",
         "Hai nguồn không trộn vào nhau: có cả hai thì chọn **From account** hoặc **From files** ở đầu trang.",
         "Mở thêm file lúc nào cũng được: buổi trùng nhau thì bản xuất sau được giữ.",
@@ -65,6 +66,14 @@
   }
  ],
  "texts": {
+  "live": {
+   "status": { "playing": "Đang đánh", "lost": "Mất tín hiệu từ iPhone quá 15 giây. Số dưới đây là lần cuối nhận được.", "over": "Đang phân tích. Buổi sẽ tự mở ở đây khi xong." },
+   "bar": { "playing": "Đang có một buổi đánh trực tiếp.", "lost": "Buổi trực tiếp đang mất tín hiệu từ iPhone.", "over": "Buổi vừa đánh đang được phân tích." },
+   "noSwing": "Đang đánh. Watch không đo tốc độ vung ở tay cầm vợt.",
+   "waiting": "Đang chờ cú đầu tiên",
+   "naming": "Đang nhận loại cú…",
+   "late": "sau {s} giây"
+  },
   "account": {
    "loading": "Đang mở tài khoản…",
    "closed": "Phần tài khoản chưa mở. Bạn xem bằng file xuất từ app.",

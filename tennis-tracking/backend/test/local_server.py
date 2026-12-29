@@ -6,6 +6,7 @@ import http.client
 import os
 import re
 import shutil
+import socket
 import socketserver
 import subprocess
 import tarfile
@@ -77,6 +78,10 @@ class LocalServer:
         return done.stdout.strip()
 
     def _start(self):
+        for port in range(self.port, self.port + 5):  # else the checks would talk to whatever is already there
+            with socket.socket() as probe:
+                if probe.connect_ex(("127.0.0.1", port)) == 0:
+                    raise RuntimeError(f"port {port} is in use; is another --serve still running?")
         auth, rest = self._program(AUTH, "auth"), self._program(REST, "postgrest")
         self._postgres()
         self.sql(ROLES)

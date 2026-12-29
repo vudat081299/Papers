@@ -4,7 +4,7 @@ iPhone gửi số liệu của buổi lên một dự án Supabase; trang [Tenni
 
 | File | Là gì |
 |---|---|
-| `schema.sql` | hai bảng, luật ai đọc được gì, hàm xoá tài khoản |
+| `schema.sql` | ba bảng, luật ai đọc được gì, hàm xoá tài khoản |
 | `test/run.py` | chạy `schema.sql` với máy chủ đăng nhập và REST thật của Supabase, trên máy này |
 
 ## Mở máy chủ
@@ -13,6 +13,7 @@ Làm một lần, chừng 10 phút, miễn phí.
 
 1. Vào [supabase.com/dashboard](https://supabase.com/dashboard), đăng ký, tạo dự án mới. Chọn vùng gần bạn (Singapore), đặt mật khẩu database rồi cất đi; app không dùng mật khẩu này.
 2. Mở **SQL Editor**, dán toàn bộ `schema.sql`, bấm **Run**. Chạy lại lúc nào cũng được, dữ liệu còn nguyên.
+   Đã chạy một bản `schema.sql` cũ: dán bản mới và chạy lại, nếu không thì phần trực tiếp không lên web.
 3. Mở **Authentication → URL Configuration**. Đặt **Site URL** và thêm vào **Redirect URLs** cùng một địa chỉ:
    `https://vudat081299.github.io/Papers/pages/tennis-dashboard.html`
    Link trong email sẽ đưa người dùng về đây.
@@ -38,6 +39,30 @@ Dự án mới bắt người đăng ký bấm link trong email. Bộ gửi thư
 | Có người dùng thật | bật lại Confirm email, nối một dịch vụ gửi thư riêng ở phần SMTP của mục **Authentication** |
 
 Tắt Confirm email thì ai cũng đăng ký được bằng email không phải của mình.
+
+## Demo trực tiếp
+
+Vung vợt xong, cú hiện trên trang web đang mở. Mục tiêu là trong 3 giây.
+
+Hôm trước:
+
+1. Mở dashboard Supabase, xem dự án có đang chạy. Chạy lại `schema.sql` nếu file đã đổi.
+2. Trên iPhone: đăng nhập, đồng ý gửi, bật tự đồng bộ. Trên máy tính: đăng nhập cùng tài khoản ở Tennis Dashboard, nhớ thử trên đúng máy sẽ chiếu.
+3. Tập trọn một lượt: đánh vài cú, bấm Stop, chờ buổi tự mở trên trang.
+
+Lúc demo:
+
+1. Máy tính, iPhone có mạng ổn định. Không chắc Wi-Fi ở đó thì phát mạng từ một điện thoại khác.
+2. Mở trang trên máy chiếu, để ở **Overview**, đừng chuyển sang tab khác: tab ẩn thì trang thôi hỏi.
+3. Trên iPhone bấm Start, mở màn **Xem trực tiếp** và giữ màn hình ấy mở. Phần **Live** tự hiện trên trang.
+4. Vung vợt. Tốc độ hiện trước, tên cú tới sau. Dưới số có ghi “sau … giây”: thời gian từ lúc đánh tới lúc hiện.
+5. Bấm Stop. Trang chuyển sang “Đang phân tích”, rồi tự mở buổi khi iPhone gửi xong.
+
+| Thấy | Làm |
+|---|---|
+| Chỉ có thanh “Đang có một buổi đánh trực tiếp” | bấm **Watch live** |
+| “Mất tín hiệu” | xem mạng của iPhone, và màn Xem trực tiếp còn mở không |
+| Không có “sau … giây” | đồng hồ hai máy lệch nhau; không ảnh hưởng tới dữ liệu |
 
 ## Dự án miễn phí ngủ
 

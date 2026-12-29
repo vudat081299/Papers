@@ -1,11 +1,11 @@
 /* pages/js/tennis-dashboard-cloud-sync.js — giữ bản chép của các buổi trong tài khoản khớp với máy chủ: hỏi (session_id, hash) mỗi 20 giây khi trang đang mở, chỉ tải buổi mới hoặc đổi, bỏ buổi đã xoá.
-   TD.sync({changed(tin), state()}) → {box: {sessions, answers}, at (lần khớp gần nhất), left (số buổi còn phải tải), error, unread, restart()}. tin: {added, updated, removed, first}; first: lần nạp đầu sau khi mở trang hay đăng nhập. */
+   TD.sync({changed(tin), state()}) → {box: {sessions, answers}, at (lần khớp gần nhất), left (số buổi còn phải tải), error, unread, restart(), hurry(có?)}: hurry hỏi 3 giây một lần khi đang đợi buổi vừa đánh. tin: {added, updated, removed, first}; first: lần nạp đầu sau khi mở trang hay đăng nhập. */
 (function () {
   'use strict';
-  var TD = window.TD, EVERY = 20e3, PAGE = 1000, MANY = 8;                                    // PAGE: máy chủ trả nhiều nhất chừng ấy dòng một lần
+  var TD = window.TD, EVERY = 20e3, SOON = 3e3, PAGE = 1000, MANY = 8;                                    // PAGE: máy chủ trả nhiều nhất chừng ấy dòng một lần
 
   TD.sync = function (o) {
-    var me = { box: empty(), at: 0, left: 0, error: null, unread: 0, restart: restart }, user = null, turn = 0, busy = false, timer = 0, first = true, broken = new Map();
+    var me = { box: empty(), at: 0, left: 0, error: null, unread: 0, restart: restart, hurry: function (yes) { if (soon === yes) return; soon = yes; if (yes) tick(); } }, soon = false, user = null, turn = 0, busy = false, timer = 0, first = true, broken = new Map();
     function empty() { return { sessions: new Map(), answers: null }; }
     function log(e) { console.info('Tennis Dashboard: account copy not kept,', e && e.message); }
 
@@ -28,7 +28,7 @@
       return pull(mine).then(function () { if (mine === turn) { me.at = Date.now(); me.error = null; first = false; } }, function (e) { if (mine === turn) { me.error = e.code || 'other'; if (!e.code) console.error(e); } }).then(function () {
         if (mine !== turn) return;
         busy = false; me.left = 0; o.state();
-        timer = setTimeout(tick, EVERY);
+        timer = setTimeout(tick, soon ? SOON : EVERY);
       });
     }
     function hashes(from, got) {

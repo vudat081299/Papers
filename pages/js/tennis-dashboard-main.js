@@ -56,11 +56,16 @@
       if (!r.first) say(r);
       link(cloud.box);
       if (r.first && !sample && source === 'files' && !mine.sessions.size) source = 'account';
-      if (sample || source !== 'account') { showAccount(); return; }
-      if (page.hidden || !cloud.box.sessions.size) { fresh(); return; }
+      if (sample || source !== 'account') { showAccount(); live.check(); return; }
+      if (page.hidden || !cloud.box.sessions.size) { fresh(); live.check(); return; }
       if (app.sel) { var s = cloud.box.sessions.get(app.sel.s.id), id = app.sel.id; app.sel = s && s.strokes.filter(function (q) { return q.id === id; })[0] || null; }
-      sync(); showAccount();
+      sync(); showAccount(); live.check();
     } });
+    var live = TD.live({
+      quiet: function () { return !!sample || !!document.querySelector('dialog[open]') || scrollY > 200 || !page.hidden && (view !== 'overview' || source === 'files'); },
+      has: function (id) { return cloud.box.sessions.has(id); }, waiting: function (yes) { cloud.hurry(yes); }, layout: function () { document.getElementById('main').classList.toggle('is-live', !!live && live.isOpen()); },
+      arrived: function (id) { sample = null; source = 'account'; fresh(); open(id); scrollTo({ top: 0, behavior: 'instant' }); }
+    });
     function say(r) {
       var parts = [r.added ? U.count(r.added, 'new session') : null, r.updated ? U.int(r.updated) + ' updated' : null, r.removed ? U.int(r.removed) + ' removed' : null].filter(Boolean);
       if (!parts.length) return;
@@ -73,8 +78,8 @@
       TD.cloud.on(changedUser); changedUser();
       if (TD.cloud.arrived) account.landed(TD.cloud.arrived);
     });
-    function changedUser() { source = TD.cloud.user() ? 'account' : 'files'; news = ''; if (TD.cloud.user()) sample = null; cloud.restart(); fresh(); }
-    host.replaceChildren(file, account.el, says, zone, page);
+    function changedUser() { source = TD.cloud.user() ? 'account' : 'files'; news = ''; if (TD.cloud.user()) sample = null; cloud.restart(); live.restart(); fresh(); }
+    host.replaceChildren(file, account.el, live.el, says, zone, page);
 
     function chips(name, items, key) {
       var el = h('div', { class: 'td-chipset', role: 'group', 'aria-label': name }, items.map(function (i) {
