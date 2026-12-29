@@ -2582,7 +2582,7 @@
       ],
       [
        "Parameters",
-       "3 giây trước, 3 giây sau; hai tiếng gần hơn 0.2 giây là một; khi vừa quay vừa lọc, nền tiếng là trung vị 60 giây gần nhất"
+       "3 giây trước, 3 giây sau; hai tiếng gần hơn 0.2 giây là một; khi vừa quay vừa lọc, nền tiếng là trung vị 60 giây gần nhất; tiếng được tính khi to hơn nền 5 lần lúc đang quay, 8 lần lúc nghe sau buổi"
       ],
       [
        "Output",
@@ -3743,11 +3743,11 @@
        "Video và tiếng"
       ],
       [
-       "Chỗ đứng trên sân, nhịp tim nếu có",
+       "Chỗ đứng, đường chạy trên sân, nhịp tim nếu có",
        "Mẫu cảm biến gốc"
       ],
       [
-       "Ngày giờ, tên bài tập, loại máy",
+       "Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy, kết quả thử nghiệm. Khi xem trực tiếp: cả tốc độ cổ tay, ngay trong lúc chơi",
        "Tên bạn: tài khoản chỉ có email"
       ]
      ],
@@ -4229,7 +4229,7 @@
       "account-auto": "Gửi sau khi phân tích xong, khi bạn chấm hay sửa cú, và khi có mạng lại.",
       "account-open": "Mở trang Tennis Dashboard rồi đăng nhập bằng cùng tài khoản.",
       "account-leave": "Đăng xuất: số liệu trong iPhone và trên web đều còn.",
-      "sent": "Số liệu từng cú: loại, tốc độ vung, đường vung, kết quả | Chỗ bạn đứng trên sân | Nhịp tim và năng lượng, nếu Watch có ghi | Ngày giờ, tên bài tập, loại máy đã dùng",
+      "sent": "Số liệu từng cú: loại, tốc độ vung, đường vung, kết quả | Chỗ bạn đứng và đường chạy trên sân | Nhịp tim và năng lượng, nếu Watch có ghi | Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy đã dùng | Các thử nghiệm và kết luận app rút ra từ mọi buổi | Khi mở màn Xem trực tiếp: tốc độ cổ tay, nhịp tim và từng cú, gửi ngay trong lúc chơi",
       "kept": "Video và tiếng | Mẫu cảm biến gốc của Watch"
      },
      "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: vòng của buổi gần nhất, 24 cú trong 6 phút, và việc cần làm. Một buổi: mặt sân với mọi cú, lọc theo loại và vào hay hỏng, số cú từng loại. Một cú: hình, ba số đo, nút sửa kết quả, dải các cú bên cạnh. Chấm: hình và bốn nút Vào, Ngoài, Lưới, Không rõ. Trả lời: khi mới có một buổi thì ghi số cú còn thiếu; khi có chín buổi ví dụ thì so tỷ lệ hỏng lúc đang chạy 38% với lúc đã đứng lại 18%. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì app báo và phần thiếu tới bằng file. Đoạn có bóng: xem nối liền, bỏ lúc nghỉ. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."

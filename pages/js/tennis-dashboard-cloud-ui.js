@@ -47,10 +47,10 @@
         signIn: { act: 'Sign in', say: A.signIn, email: true, password: 'current-password', links: [['Forgot password?', 'forgot'], ['Create account', 'signUp']], work: TD.cloud.signIn, done: close },
         signUp: { act: 'Create account', say: A.signUp, email: true, password: 'new-password', links: [['I have an account', 'signIn']], work: TD.cloud.signUp, done: function (inside, email) { if (inside) close(); else open('sent', U.say(A.sentConfirm, { email: email })); } },
         forgot: { act: 'Send the link', say: A.forgot, email: true, links: [['Back to sign in', 'signIn']], work: TD.cloud.forget, done: function (r, email) { open('sent', U.say(A.sentReset, { email: email })); } },
-        password: { act: 'Save password', say: A.password, password: 'new-password', links: [], work: function (email, password) { return TD.cloud.setPassword(password); }, done: function () { close(); o.said('ok', A.passwordDone); } }
+        password: { act: 'Save password', say: U.say(A.password, { email: (TD.cloud.user() || {}).email }), password: 'new-password', links: [], work: function (email, password) { return TD.cloud.setPassword(password); }, done: function () { close(); o.said('ok', A.passwordDone); } }
       }[what], bad = h('p', { class: 'td-acct__bad', role: 'alert' }, note || ''), go = h('button', { class: 'k-btn k-btn--primary', type: 'submit', lang: 'en' }, F.act);
       var email = F.email && field('Email', { type: 'email', name: 'email', autocomplete: 'username', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false' });
-      var pass = F.password && field('Password', { type: 'password', name: 'password', autocomplete: F.password, minlength: F.password === 'new-password' ? 6 : null }, F.password === 'new-password' ? A.passwordHint : null);
+      var pass = F.password && field('Password', { type: 'password', name: 'password', autocomplete: F.password, minlength: F.password === 'new-password' ? 8 : null }, F.password === 'new-password' ? A.passwordHint : null);
       return h('form', { class: 'td-acct__form', onsubmit: function (e) {
         e.preventDefault();
         var mail = email ? Kit.$('input', email).value.trim() : '', word = pass ? Kit.$('input', pass).value : '';
@@ -68,7 +68,8 @@
     }
     /** Trang vừa mở từ link trong email. */
     function landed(a) {
-      if (a.error) open(a.type === 'signup' ? 'signIn' : 'forgot', A.linkOld);
+      if (a.error === 'other_account') o.said('warn', A.linkOther);
+      else if (a.error) open(a.type === 'signup' ? 'signIn' : 'forgot', A.linkOld);
       else if (a.type === 'recovery') open('password');
       else o.said('ok', A.confirmed);
     }

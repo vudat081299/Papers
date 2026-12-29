@@ -70,7 +70,10 @@
   var ready = fetch(new URL('../data/tennis-cloud.json', HERE).href).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (c) {
     conf = { url: String(c.url || '').replace(/\/+$/, ''), key: c.key || '' };
     if (!conf.url || !arrived || !arrived.tokens) return !!conf.url;
-    return call('GET', '/auth/v1/user', null, arrived.tokens.access_token).then(function (u) { keep(Object.assign({ user: u }, arrived.tokens)); return true; }, function (e) { arrived.error = e.code; return true; });
+    return call('GET', '/auth/v1/user', null, arrived.tokens.access_token).then(function (u) {
+      if (ses && ses.id !== u.id) { arrived.error = 'other_account'; return true; }            // link do người khác gửi không được đổi tài khoản đang mở
+      keep(Object.assign({ user: u }, arrived.tokens)); return true;
+    }, function (e) { arrived.error = e.code; return true; });
   });
   addEventListener('storage', function (e) { if (e.key !== KEY && e.key !== null) return; var was = ses && ses.id; ses = read(); if (was !== (ses && ses.id)) tell(); });
 
