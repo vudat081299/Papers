@@ -7,6 +7,8 @@
 
   TD.live = function (o) {
     var U = TD.ui, h = U.h, L = U.T.live, open = false, played = null, done = null, ended = null, since = 0, seen = new Map(), started = false, shown = null;
+    /** Vung không bóng, hay cú không đặt được tên: vẫn là một lần vung thật. */
+    function name(kind) { return kind === 'unknown' ? 'Swing' : U.KIND[kind].label; }
     var dot = h('i', { class: 'td-live__dot', 'aria-hidden': 'true' }), title = h('h2', { lang: 'en' }, 'Live'), status = h('p', { class: 'td-live__status', role: 'status' });
     var kind = h('p', { class: 'td-live__kind', lang: 'en' }), speed = h('b'), unit = h('span', null, '°/s'), late = h('p', { class: 'td-live__late' }), said = h('p', { class: 'k-sr', role: 'status', lang: 'en' });
     var beat = fact('Heart rate', 'bpm'), count = fact('Strokes', ''), best = fact('Fastest of the last 12', '°/s'), list = h('ol', { class: 'td-live__list', lang: 'en' }), curve = U.liveCurve();
@@ -54,12 +56,12 @@
       status.textContent = L.status[state];
       if (now.swing === false && state === 'playing') status.textContent = L.noSwing;
       var n = now.strokes.length, s = n ? now.strokes[n - 1] : null;
-      kind.textContent = !s ? L.waiting : s.kind ? U.KIND[s.kind].label : L.naming; kind.lang = s && s.kind ? 'en' : 'vi'; kind.classList.toggle('is-wait', !s || !s.kind);
+      kind.textContent = !s ? L.waiting : s.kind ? name(s.kind) : L.naming; kind.lang = s && s.kind ? 'en' : 'vi'; kind.classList.toggle('is-wait', !s || !s.kind);
       speed.textContent = s && s.swing != null ? U.int(s.swing) : '—'; unit.hidden = !now.swing;
       var d = s && seen.get(s.id).late;
       late.textContent = d == null ? '' : U.say(L.late, { s: d.toFixed(1) });
       if (s && shown !== s.id) { panel.dataset.shot = panel.dataset.shot === 'a' ? 'b' : 'a'; shown = s.id; }
-      var word = s && s.kind ? U.KIND[s.kind].label + (s.swing == null ? '' : ', ' + U.int(s.swing) + ' degrees per second') : '';
+      var word = s && s.kind ? name(s.kind) + (s.swing == null ? '' : ', ' + U.int(s.swing) + ' degrees per second') : '';
       if (word && said.textContent !== word) said.textContent = word;
       beat.set(now.bpm); count.set(now.count == null ? n : now.count);
       var fast = now.strokes.reduce(function (m, q) { return Math.max(m, q.swing || 0); }, 0); best.set(fast || null); best.el.hidden = !now.swing;
@@ -70,7 +72,7 @@
       Array.from(list.children).forEach(function (li, i) {                                    // tám hàng luôn có sẵn: cú tới, tên tới đều không làm khung đổi cao
         var s = strokes[i], p = li.children;
         li.classList.toggle('is-off', !s);
-        p[0].textContent = s && s.t != null ? U.clock(s.t) : ''; p[1].textContent = s ? s.kind ? U.KIND[s.kind].label : '…' : ''; p[2].hidden = p[3].hidden = !swing;
+        p[0].textContent = s && s.t != null ? U.clock(s.t) : ''; p[1].textContent = s ? s.kind ? name(s.kind) : '…' : ''; p[2].hidden = p[3].hidden = !swing;
         p[2].firstChild.style.width = s && s.swing ? s.swing / fast * 100 + '%' : '0'; p[3].textContent = s && s.swing != null ? U.int(s.swing) + ' °/s' : '';
       });
     }
