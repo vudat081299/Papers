@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, court, detect, formats, hands, scan, stats, sync, track, webexport, window
+from . import config, court, curves, detect, devices, formats, hands, heart, plays, scan, stats, sync, track, webexport, window
 from .shots import ShotRow
 
 
@@ -461,18 +461,62 @@ def hand_cases(rng) -> dict:
     return {"cases": cases}
 
 
-WEB_FILES = ("session", "sync", "strokes", "labels", "outcomes", "positions", "blocks")
+def play_cases(rng) -> dict:
+    """Plays, heart rate and the usual curve."""
+    cases = []
+
+    def add(name, hits, strokes=(), looks=(), start=0.0, end=100.0, count=None):
+        found = plays.find(hits, strokes, looks, start, end)
+        assert count is None or len(found) == count, name
+        cases.append({"name": name, "hits": list(map(float, hits)), "strokes": list(map(float, strokes)), "looks": [{"t": float(t), "sees": bool(s)} for t, s in looks],
+                      "from": start, "to": end, "expected": found})
+
+    add("nothing heard", [], count=0)
+    add("one sound is kept, but not sure", [40.0], count=1)
+    add("the parts just touch", [20.0, 26.0], count=1)
+    add("the parts do not touch", [20.0, 26.5], count=2)
+    add("an echo is no second ball", [20.0, 20.15, 20.3], count=1)
+    add("echoes only", [20.0, 20.1], count=1)
+    add("cut at both ends", [1.0, 99.5], count=2)
+    add("one stroke is sure", [], [50.0], count=1)
+    add("a sound with nobody there", [30.0, 60.0], looks=[(29.0, False), (31.0, False), (59.0, False), (60.5, True)], count=1)
+    add("nobody there, but the Watch felt a stroke", [30.0], [30.1], [(29.0, False), (31.0, False)], count=1)
+    add("nobody was looking", [30.0], looks=[(20.0, False), (40.0, False)], count=1)
+    hits = np.cumsum(np.where(rng.random(150) < 0.2, rng.uniform(5, 25, 150), rng.uniform(0.1, 2.5, 150))) + 3
+    looks = [(t, not 200 < t < 300 and rng.random() < 0.9) for t in np.arange(0, hits[-1] + 5, 0.5) if not 100 < t < 140]
+    add("a long film", np.round(hits, 3), np.round(hits[::9] + rng.normal(0, 0.03, len(hits[::9])), 3), looks, 0.0, float(round(hits[-1] + 2, 3)))
+
+    readings = [{"t": round(100 + 5.1 * i, 2), "bpm": int(b)} for i, b in enumerate(rng.integers(90, 170, 12))]
+    readings += [{"t": 200.0, "bpm": 133}, {"t": 210.0, "bpm": 141}]
+    at = [0.0, 85.0, 84.9, 99.0, 103.0, 171.2, 175.0, 205.0, 206.0, 225.0, 225.1]
+    probes = [{"t": t, "expected": heart.at(t, readings)} for t in at]
+    assert [p["expected"] is None for p in probes].count(True) == 5
+
+    top = rng.normal(1200, 150, 34)
+    grid = np.linspace(-1, 1, 21)
+    given = [[None if i < 5 and j < 4 else int(v) for j, v in enumerate(a * np.exp(-((grid / 0.2) ** 2)) + rng.normal(60, 10, 21))] for i, a in enumerate(top)]
+    low, high = curves.usual(given)
+    assert low[0] is None and low[4] is not None and curves.usual(given[:29]) is None
+    return {"plays": cases, "heart": {"readings": readings, "probes": probes}, "usual": {"curves": given, "low": low, "high": high}}
+
+
+WEB_FILES = ("session", "film", "sync", "strokes", "plays", "labels", "outcomes", "positions", "blocks")
 
 
 def web_folder(given: dict, root: Path) -> formats.Session:
     """The session folder that one element of `input.sessions` of web-export.json stands for."""
     folder = Path(root) / given["session"]["session_id"]
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in WEB_FILES:
+        if name in given:
+            formats.write_json(folder / f"{name}.json", given[name])
+    if "manifest" not in given:
+        return formats.Session(folder)
     s = np.zeros(len(given["samples"]["t"]), dtype=formats.SAMPLE)
     s["t"], s["seq"] = given["samples"]["t"], np.arange(len(s))
     s["gyro"] = np.stack([given["samples"][k] for k in ("gyro_x", "gyro_y", "gyro_z")], axis=1)
-    formats.write_motion(folder, folder.name, s, given["manifest"]["sample_rate"], given["manifest"]["marks"])
-    for name in WEB_FILES:
-        formats.write_json(folder / f"{name}.json", given[name])
+    formats.write_motion(folder, folder.name, s, given["manifest"]["sample_rate"], given["manifest"]["marks"],
+                         **{k: v for k, v in given["manifest"].items() if k in formats.EXTRA_KEYS})
     return formats.Session(folder)
 
 
@@ -526,6 +570,42 @@ def _web_input(rng, number: int, t0: float, length: float, strokes: list, holes,
     }
 
 
+def _camera_block(note=None) -> dict:
+    return devices.block(str(uuid.UUID(int=0xCA)), "phone", "tripod", [devices.channel("video", 60.0, 1080.0), devices.channel("audio", 48000.0)],
+                         model="synthetic", note=note)
+
+
+def _with_devices(given: dict) -> dict:
+    """The same session from a Watch that reads the heart, and a film with plays."""
+    m, clock = given["manifest"], given["sync"]
+    channels = [devices.channel("rotation", 40.0, config.GYRO_LIMIT_DPS), devices.channel("heart_rate"), devices.channel("energy")]
+    m["device"] = devices.block(str(uuid.UUID(int=0xA7)), "watch", "right_wrist", channels, maker="synthetic", os="0", axes="core_motion")
+    m["heart"] = [{"t": round(m["first_t"] + s, 4), "bpm": b} for s, b in ((1.2346, 98), (6.0, 104), (11.1, 117), (15.9, 123), (21.0, 131))]
+    m["energy_kcal"] = 41.5
+    start, end = (round(clock["a"] * m[k] + clock["b"], 4) for k in ("first_t", "last_t"))
+    strokes = [s["t_video"] for s in given["strokes"]["strokes"]]
+    hits = [round(t + 0.013, 4) for t in strokes[::2]] + [round(start + 30.5, 4)]
+    given["film"] = {"device": _camera_block("Máy dựng sẵn"), "keeps": "all", "from_t": start, "to_t": end}
+    given["plays"] = {"config": plays.CONFIG, "hits": sorted(hits), "plays": plays.find(hits, strokes, [], start, end)}
+    return given
+
+
+def _film_only(rng, number: int) -> dict:
+    """Filmed without a Watch: no motion, no strokes, times from Start on."""
+    start, end = 731.25, 791.7505
+    hits = np.round(start + np.r_[1.5, 2.9, 4.6, 25.0, 40.2, 41.7, 59.9], 4).tolist()
+    t = np.round(start + np.arange(0.4, 12, 0.5), 4)
+    return {
+        "session": {"schema": config.SCHEMA, "session_id": str(uuid.UUID(int=0x3EB_000 + number)), "player_id": "synthetic-1", "racket_hand": "right", "watch_wrist": "right",
+                    "started_at": f"2026-01-0{number}T08:00:00Z", "watch_model": None, "phone_model": "synthetic", "drill": "synthetic"},
+        "film": {"device": _camera_block(), "keeps": "plays", "from_t": start, "to_t": end, "without_watch": True},
+        "plays": {"config": plays.CONFIG, "hits": hits, "plays": plays.find(hits, [], [], start, end)},
+        "labels": [], "outcomes": [],
+        "positions": [{"t_video": float(a), "x": round(float(-1 - 0.05 * i), 3), "y": round(float(5 + b), 3), "seen": True} for i, (a, b) in enumerate(zip(t, rng.normal(0, 0.2, len(t))))],
+        "blocks": [{"block_id": f"plain-{number}", "trial_id": None, "start_t": start + 1.25, "end_t": start + 20.0, "drill": None, "arm": None, "planned_strokes": None, "planned_blocks": None}],
+    }
+
+
 def web_export(rng) -> dict:
     first = _web_input(rng, 1, 5000.25, 52.0, [
         (0.62, "forehand", 0.912, None, "in"),  # the curve starts before the recording
@@ -540,27 +620,32 @@ def web_export(rng) -> dict:
         away=[(19.1, 21.6), (30.0, 30.8), (33.2, 35.9)], marks=[5.2, 14.0, 34.5, 45.1])
     second = _web_input(rng, 2, 9100.5, 14.0, [(3.2, "forehand", 0.71, None, "in"), (6.75, "unknown", 0.44, "backhand", "net"), (10.4, None, None, "forehand", "out")],
                         holes=[(8.0, 8.4)], wrist="left", clock={"a": 1.0, "b": 0.0, "status": "failed"}, marks=[7.5])
+    first, third = _with_devices(first), _film_only(rng, 3)
     with tempfile.TemporaryDirectory() as root:
-        sessions = [web_folder(given, root) for given in (first, second)]
+        sessions = [web_folder(given, root) for given in (first, second, third)]
         expected = webexport.export(sessions, exported_at="2026-01-03T08:00:00Z")
-    a, b = expected["sessions"]
+    a, b, c = expected["sessions"]
     curves = [s["curve"] for s in a["strokes"]]
     assert curves[0][0] is None and curves[0][-1] is not None and any(None in c for c in curves[1:])
     assert None in [s["x"] for s in a["strokes"]] and None in a["track"]["x"] and max(v or 0 for v in a["track"]["x"]) > 20
     assert [s["marked"] for s in a["strokes"]].count(True) == 3 and a["blocks"][0]["start_s"] is not None
     assert not b["measures_swing"] and b["track"] is None and {s["curve"] for s in b["strokes"]} == {None} == {k["start_s"] for k in b["blocks"]}
+    pulses = [s["bpm"] for s in a["strokes"]]
+    assert None in pulses and 98 in pulses and a["energy_kcal"] == 42 and len(a["devices"]) == 2 and a["plays"] and a["film_s"] > 0
+    assert (b["devices"], b["heart"], b["energy_kcal"], b["plays"], b["film_s"]) == ([], None, None, None, None)
+    assert c["strokes"] == [] and c["duration_s"] is None and c["sync_status"] is None and [p["sure"] for p in c["plays"]] == [True, False, True, False] and c["track"]
     assert expected["answers"]["miss"]["n"] > 0 and expected["answers"]["trials"][0]["blocks_done"] > 0
     return {
         "note": "Synthetic. input.sessions[i]: `session`, `manifest`, `sync`, `strokes`, `labels`, `outcomes`, `positions`, `blocks` are the whole JSON files of one "
-                "folder; `samples` holds columns t (s, Watch clock) and gyro_x, gyro_y, gyro_z (rad/s), every other channel is 0 and `manifest.chunks` is empty. "
+                "folder, `film` and `plays` too when the session has them; a session filmed without a Watch has no `manifest`, `sync`, `strokes`, `samples`. `samples` holds columns t (s, Watch clock) and gyro_x, gyro_y, gyro_z (rad/s), every other channel is 0 and `manifest.chunks` is empty. "
                 "`expected` is the exported file for all of input.sessions; `exported_at` and `source` differ by writer.",
-        "input": {"sessions": [first, second]}, "expected": expected,
+        "input": {"sessions": [first, second, third]}, "expected": expected,
     }
 
 
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
             "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans,
-            "web-export": web_export, "hands": hand_cases}
+            "web-export": web_export, "hands": hand_cases, "plays": play_cases}
 
 
 def write_all(directory: Path) -> list[Path]:

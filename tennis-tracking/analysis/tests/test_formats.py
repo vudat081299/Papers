@@ -25,6 +25,33 @@ def test_motion_round_trip(samples):
     assert decoded.tobytes() == samples.tobytes()
 
 
+def test_absent_groups_leave_the_file(samples):
+    absent = formats.absent_groups(["acc", "gravity"])
+    data = formats.encode_motion(samples[:4], 1, absent=absent)
+    assert struct.unpack_from("<HH", data, 8) == (40, 0b0101) and len(data) == 32 + 4 * 40
+    assert formats.motion_absent(data) == absent
+    decoded, _, _ = formats.decode_motion(data)
+    np.testing.assert_array_equal(decoded["gyro"], samples["gyro"][:4])
+    assert not decoded["acc"].any()
+    with pytest.raises(formats.FormatError):
+        formats.decode_motion(data[:10] + b"\x01\x00" + data[12:])  # one group absent, but samples of two less
+    with pytest.raises(formats.FormatError):
+        formats.decode_motion(data[:10] + b"\x10\x00" + data[12:])
+
+
+def test_recovery_keeps_what_the_manifest_alone_knows(tmp_path, samples):
+    absent = formats.absent_groups(["quat"])
+    heart = [{"t": 101.0, "bpm": 99}]
+    formats.write_motion(tmp_path, "s", samples, absent=absent, heart=heart, clock_offset=7.0)
+    path = formats.chunk_path(tmp_path, 2)
+    last = formats.decode_motion(path.read_bytes())[0]
+    path.write_bytes(formats.encode_motion(last, 2, closed=False, absent=absent))
+    (tmp_path / "motion" / "vitals.partial.json").write_text('{"heart": [{"t": 101.0, "bpm": 99}, {"t": 106.0, "bpm": 101}], "workout_kcal": 3, "energy_kcal": 3}')
+    m = formats.recover_motion(tmp_path, "s")
+    assert len(m["heart"]) == 2 and m["clock_offset"] == 7.0 and m["energy_kcal"] == 3 and "workout_kcal" not in m
+    assert formats.motion_absent(path.read_bytes()) == absent and m["sample_count"] == len(samples)
+
+
 def test_open_chunk_drops_the_partial_sample(samples):
     data = formats.encode_motion(samples[:10], 0, closed=False)
     decoded, _, closed = formats.decode_motion(data[:-1])
@@ -166,7 +193,11 @@ def test_session_files_have_the_spec_keys(small):
     s, _ = small[0]
     assert s.synthetic
     assert set(s.info) == {"schema", "session_id", "player_id", "racket_hand", "watch_wrist", "started_at", "watch_model", "phone_model", "drill"}
-    assert set(s.manifest()) == {"session_id", "sample_rate", "sample_count", "first_t", "last_t", "gaps", "marks", "chunks"}
+    assert set(s.manifest()) == {"session_id", "sample_rate", "sample_count", "first_t", "last_t", "gaps", "marks", "chunks", "device", "heart", "energy_kcal"}
+    assert set(s.manifest()["device"]) == {"id", "kind", "maker", "model", "os", "placement", "axes", "note", "channels"}
+    assert all(set(c) == {"name", "unit", "rate_hz", "limit"} for c in s.manifest()["device"]["channels"])
+    assert set(s.film()) == {"device", "keeps", "from_t", "to_t"}
+    assert set(s.plays()) == {"config", "hits", "plays"} and set(s.plays()["plays"][0]) == {"start_t", "end_t", "hits", "strokes", "sure"}
     assert set(s.sync()) == {"a", "b", "status", "holdout_error_s", "anchors", "stroke_offset_s"}
     assert set(s.strokes()["strokes"][0]) == {"event_id", "t_watch", "t_video", "peak_dps", "kind", "confidence"}
     assert set(s.records("labels")[0]) == {"event_id", "t_watch", "kind", "deleted", "author", "updated_at"}

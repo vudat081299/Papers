@@ -194,6 +194,8 @@ actor TransferInbox {
         ledgers[id] = ledger
         await repository.releaseMotion()
         onEvent(.progress(sessionID: id, received: ledger.received.count, total: ledger.manifest?.chunks.count))
+        // While the Watch goes on with a finished session, its new chunks say nothing about the manifest that is here.
+        guard envelope.kind == TransferMetadata.Kind.manifest.rawValue || ledger.promises(envelope.index) else { return }
         if ledger.isComplete, let ack = ack(id) { await give(ack) }
     }
 

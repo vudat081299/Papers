@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import config, detect, shots, window
+from . import config, detect, devices, shots, window
 from .formats import Session
 
 OTHER = "other"  # a real stroke that has no kind of its own here
@@ -44,6 +44,8 @@ def usable(sessions: list[Session], purpose: str) -> list[Session]:
             print(f"skipped for {purpose}: {s.id} has no labels")
         elif s.info["watch_wrist"] != s.info["racket_hand"]:
             print(f"skipped for {purpose}: {s.id}, the watch is not on the racket hand")
+        elif not devices.can_name_kinds(s):
+            print(f"skipped for {purpose}: {s.id}, its device has other axes or measures too little")
         else:
             kept.append(s)
     return kept

@@ -9,8 +9,9 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, detect, pipeline, stats
+from . import config, curves, detect, devices, heart, pipeline, stats
 from .formats import FormatError, Session, read_json
+from .numbers import rounded
 from .report import _right_wrist
 from .shots import ShotRow, latest, seen_track
 from .stats import movement
@@ -22,14 +23,6 @@ INFO_KEYS = ("session_id", "started_at", "drill", "racket_hand", "watch_wrist", 
 MISS_KEYS = ("verdict", "n", "available", "next_look", "without_position", "unfinished", "coefficient", "ci_low", "ci_high",
              "running_rate", "standing_rate", "saved")
 FATIGUE_KEYS = ("verdict", "n", "sessions", "available", "next_look", "unfinished", "coefficient", "ci_low", "ci_high", "drill")
-
-
-def rounded(value: float | None, digits: int) -> float | int | None:
-    """Halves go away from zero, like `rounded()` in Swift; Python's own `round` does not."""
-    if value is None or not math.isfinite(value):
-        return None
-    scaled = math.copysign(math.floor(abs(value) * 10**digits + 0.5), value)
-    return int(scaled) if digits == 0 else scaled / 10**digits + 0.0
 
 
 def fold(point) -> tuple[float, float]:
@@ -46,14 +39,6 @@ def marked(marks, strokes: list[tuple[str, float]]) -> set[str]:
         if before and mark - max(before)[0] <= MARK_REACH:
             found.add(max(before)[1])
     return found
-
-
-def curve(t: np.ndarray, dps: np.ndarray, center: float) -> list[int | None]:
-    n = round(-2 * config.WEB_CURVE_FROM_S / config.WEB_CURVE_STEP_S) + 1
-    at = center + config.WEB_CURVE_FROM_S + np.arange(n) * config.WEB_CURVE_STEP_S
-    after = np.clip(np.searchsorted(t, at), 0, len(t) - 1)
-    near = np.minimum(np.abs(t[after] - at), np.abs(t[np.maximum(after - 1, 0)] - at)) <= config.WEB_CURVE_REACH_S
-    return [rounded(float(v), 0) if ok else None for v, ok in zip(np.interp(at, t, dps), near)]
 
 
 def path(t_video: np.ndarray, points: np.ndarray, to_session) -> dict | None:
@@ -78,14 +63,17 @@ def is_synthetic(session: Session) -> bool:
 
 
 def export_session(session: Session, rows: list[ShotRow]) -> dict:
-    manifest, clock = session.manifest(), session.sync()
-    try:
-        motion = session.motion()
-    except FormatError as error:
-        pipeline.warn(f"{session.id}: {error}; no swing curves")
-        motion = None
-    start = manifest["first_t"] if manifest else float(motion["t"][0]) if motion is not None else 0.0
-    measures = _right_wrist(session)
+    manifest, clock, film, film_only = session.manifest(), session.sync(), session.film(), session.film_only
+    motion = None
+    if film_only:
+        clock = {"a": 1.0, "b": 0.0, "status": None}  # its own clock is the one of the video
+    else:
+        try:
+            motion = session.motion()
+        except FormatError as error:
+            pipeline.warn(f"{session.id}: {error}; no swing curves")
+    start = film["from_t"] if film_only else manifest["first_t"] if manifest else float(motion["t"][0]) if motion is not None else 0.0
+    measures = _right_wrist(session) and not film_only and devices.measures(session, "rotation")
     dps = detect.gyro_dps(motion["gyro"]) if motion is not None and len(motion) and measures else None
 
     def to_session(t_video):
@@ -93,7 +81,8 @@ def export_session(session: Session, rows: list[ShotRow]) -> dict:
 
     placed = bool(clock) and clock["status"] != "failed"
     t_seen, points = seen_track(session.records("positions")) if placed else (np.empty(0), np.empty((0, 2)))
-    model, label = {s["event_id"]: s for s in session.strokes()["strokes"]}, latest(session.records("labels"))
+    readings, found_plays = (manifest or {}).get("heart") or [], session.plays()
+    model, label = {s["event_id"]: s for s in (session.strokes() or {"strokes": []})["strokes"]}, latest(session.records("labels"))
     t_watch = {r.event_id: (model.get(r.event_id) or label.get(r.event_id))["t_watch"] for r in rows}
     marks = marked((manifest or {}).get("marks", []), list(t_watch.items()))
 
@@ -105,9 +94,9 @@ def export_session(session: Session, rows: list[ShotRow]) -> dict:
         strokes.append({
             "id": r.event_id, "t": rounded(t_watch[r.event_id] - start, 3), "kind": r.kind, "model_kind": found and found["kind"],
             "confidence": rounded(found and found["confidence"], 3), "corrected": r.event_id in label, "marked": r.event_id in marks,
-            "outcome": r.outcome, "swing_dps": rounded(r.swing_dps, 0) if measures else None, "run_mps": rounded(r.run_mps, 2),
+            "outcome": r.outcome, "bpm": heart.at(t_watch[r.event_id], readings), "swing_dps": rounded(r.swing_dps, 0) if measures else None, "run_mps": rounded(r.run_mps, 2),
             "depth_m": rounded(r.depth_m, 2), "x": rounded(x, 2), "y": rounded(y, 2),
-            "curve": curve(motion["t"], dps, t_watch[r.event_id]) if dps is not None else None,
+            "curve": curves.make(motion["t"], dps, t_watch[r.event_id]) if dps is not None else None,
         })
     blocks = [
         {k: b.get(k) for k in ("block_id", "trial_id", "drill", "arm")}
@@ -121,6 +110,12 @@ def export_session(session: Session, rows: list[ShotRow]) -> dict:
         "measures_swing": measures, "sync_status": clock["status"] if clock else None, "strokes": strokes,
         "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,
         "track": path(t_seen, points, to_session) if placed else None, "blocks": blocks,
+        "devices": [{k: v for k, v in d["device"].items() if k != "id"} for d in (manifest, film) if d and d.get("device")],
+        "heart": {"t": [rounded(r["t"] - start, 3) for r in readings], "bpm": [r["bpm"] for r in readings]} if readings else None,
+        "energy_kcal": rounded((manifest or {}).get("energy_kcal"), 0),
+        "plays": [{"start_s": rounded(to_session(p["start_t"]), 3), "end_s": rounded(to_session(p["end_t"]), 3), "sure": p["sure"]} for p in found_plays["plays"]]
+        if placed and found_plays else None,
+        "film_s": rounded(film["to_t"] - film["from_t"], 3) if film else None,
     }
 
 
@@ -178,15 +173,25 @@ def left_out(sessions: list[Session]) -> int:
     return len({i["session_id"] for i in infos if i.get("player_id") == player} - given)
 
 
+def is_ready(session: Session) -> bool:
+    """Analysed, so there is something to show."""
+    return (session.plays() if session.film_only else session.strokes()) is not None
+
+
 def export(sessions: list[Session], player: str | None = None, seed: int = 1, exported_at: str | None = None) -> dict:
-    sessions = one_player(sessions, player)
+    given = one_player(sessions, player)
+    sessions = [s for s in given if is_ready(s)]
+    if not sessions:
+        raise ValueError("none of these sessions is analysed; run analyse first")
+    if len(sessions) < len(given):
+        pipeline.warn(f"{len(given) - len(sessions)} sessions are not analysed and stay out of the file")
     tables = [pipeline.load_rows(s) for s in sessions]
     return {
         "kind": KIND, "schema": config.WEB_SCHEMA,
         "exported_at": exported_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "python", "synthetic": any(map(is_synthetic, sessions)),
         "sessions": [export_session(s, rows) for s, rows in zip(sessions, tables)],
-        "answers": None if left_out(sessions) else answers(sessions, tables, seed),
+        "answers": None if left_out(given) else answers(sessions, tables, seed),
     }
 
 

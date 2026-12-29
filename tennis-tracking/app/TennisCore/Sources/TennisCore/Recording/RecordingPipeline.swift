@@ -19,18 +19,24 @@ public final class RecordingPipeline: @unchecked Sendable {
     private var swings = SwingCounter()
     /// Swings from before the recording was interrupted, `nil` until they are counted.
     private var earlierSwings: [Double]? = []
-    private var claps: ClapWait?
+    private var claps: QuickLook?
+    private var live: QuickLook?
+    private let onChunkClosed: @Sendable (MotionChunkInfo) -> Void
 
     /// Marks set before the recording was interrupted, in session time.
     public let earlierMarks: [Double]
 
     /// `onFailure` is called at most once; the caller should then stop the sensor and call `finish()`.
-    public init(writer: MotionChunkWriter, timeShift: Double = 0, interval: Double = 1, onProgress: @escaping @Sendable (RecordingProgress) -> Void,
+    /// `onChunkClosed` hears of every chunk that can be sent while recording: after `start` of the ones from before an interruption,
+    /// then of each new one. The last one goes with the manifest, after `finish()`.
+    public init(writer: MotionChunkWriter, timeShift: Double = 0, interval: Double = 1,
+                onChunkClosed: @escaping @Sendable (MotionChunkInfo) -> Void = { _ in }, onProgress: @escaping @Sendable (RecordingProgress) -> Void,
                 onFailure: @escaping @Sendable (Error) -> Void) {
         self.writer = writer
         earlierMarks = writer.marks
         buffer = SampleBuffer(firstSeq: writer.nextSeq, timeShift: timeShift)
         self.interval = interval
+        self.onChunkClosed = onChunkClosed
         self.onProgress = onProgress
         self.onFailure = onFailure
     }
@@ -49,6 +55,8 @@ public final class RecordingPipeline: @unchecked Sendable {
             timer.resume()
             self.timer = timer
             countEarlierSwings()
+            writer.chunks.forEach(onChunkClosed)
+            writer.onChunkClosed = onChunkClosed
         }
     }
 
@@ -63,21 +71,52 @@ public final class RecordingPipeline: @unchecked Sendable {
         return time
     }
 
+    /// The heart rate at a time of the sensor. On disk before this queue does anything else.
+    public func addHeart(_ t: Double, bpm: Double) {
+        let time = sessionTime(t)
+        queue.async { [self] in writer.addHeart(time, bpm: bpm) }
+    }
+
+    /// Active energy, as the workout counts it.
+    public func setEnergy(_ kcal: Double) { queue.async { [self] in writer.setEnergy(kcal) } }
+
     /// Tells `onChange` how much of the rhythm was felt, until `stopListening`. A dot that lights up a second after its clap would only confuse,
     /// so meanwhile the samples are looked at more often.
     public func listenForClaps(_ onChange: @escaping @Sendable (ClapListener.Rhythm) -> Void) {
         queue.async { [self] in
             // Whatever moved before belongs to the press of Start.
             take()
-            let timer = DispatchSource.makeTimerSource(queue: queue)
-            timer.schedule(deadline: .now() + ClapWait.interval, repeating: ClapWait.interval, leeway: .milliseconds(10))
-            timer.setEventHandler { [weak self] in self?.take() }
-            claps = ClapWait(timer: timer, onChange: onChange)
-            timer.resume()
+            var listener = ClapListener()
+            var told = ClapListener.Rhythm()
+            claps = look(every: 0.1) { batch in
+                listener.add(batch)
+                guard listener.rhythm != told else { return }
+                told = listener.rhythm
+                onChange(told)
+            }
         }
     }
 
     public func stopListening() { queue.async { [self] in claps = nil } }
+
+    /// Hands every new sample to `onSamples` five times a second, until `stopLive`. It gets a copy: the recording does not depend on it.
+    public func startLive(_ onSamples: @escaping @Sendable ([MotionSample]) -> Void) {
+        queue.async { [self] in
+            take()
+            live = look(every: 0.2, onSamples)
+        }
+    }
+
+    public func stopLive() { queue.async { [self] in live = nil } }
+
+    /// Takes the samples more often than once a second for as long as the result is kept.
+    private func look(every seconds: Double, _ onSamples: @escaping ([MotionSample]) -> Void) -> QuickLook {
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + seconds, repeating: seconds, leeway: .milliseconds(10))
+        timer.setEventHandler { [weak self] in self?.take() }
+        timer.resume()
+        return QuickLook(timer: timer, onSamples: onSamples)
+    }
 
     /// How the recording stands at this moment.
     public func progress() async -> RecordingProgress {
@@ -95,6 +134,7 @@ public final class RecordingPipeline: @unchecked Sendable {
                 timer = nil
                 claps = nil
                 take()
+                live = nil
                 try? writer.append(unsaved)
                 unsaved = []
                 continuation.resume(with: Result { try writer.finish() })
@@ -128,7 +168,8 @@ public final class RecordingPipeline: @unchecked Sendable {
         lastArrival = ProcessInfo.processInfo.systemUptime
         unsaved += batch
         swings.add(batch)
-        claps?.add(batch)
+        claps?.onSamples(batch)
+        live?.onSamples(batch)
     }
 
     private func currentProgress() -> RecordingProgress {
@@ -159,26 +200,15 @@ public final class RecordingPipeline: @unchecked Sendable {
     }
 }
 
-/// While the three claps are waited for: the listener and its timer, which stops with it.
-private final class ClapWait {
-    static let interval = 0.1
-
+/// Somebody who wants the samples sooner, and the timer that stops with it.
+private final class QuickLook {
+    let onSamples: ([MotionSample]) -> Void
     private let timer: DispatchSourceTimer
-    private let onChange: @Sendable (ClapListener.Rhythm) -> Void
-    private var listener = ClapListener()
-    private var told = ClapListener.Rhythm()
 
-    init(timer: DispatchSourceTimer, onChange: @escaping @Sendable (ClapListener.Rhythm) -> Void) {
+    init(timer: DispatchSourceTimer, onSamples: @escaping ([MotionSample]) -> Void) {
         self.timer = timer
-        self.onChange = onChange
+        self.onSamples = onSamples
     }
 
     deinit { timer.cancel() }
-
-    func add(_ samples: [MotionSample]) {
-        listener.add(samples)
-        guard listener.rhythm != told else { return }
-        told = listener.rhythm
-        onChange(told)
-    }
 }

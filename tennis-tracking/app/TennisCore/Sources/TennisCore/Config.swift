@@ -30,6 +30,9 @@ public enum TennisConfig {
     /// Slices look like volleys; at 0.6 volleys are counted 1.5 times.
     public static let minConfidenceVolley = 0.85
 
+    /// Samples a second a sensor must give before its strokes are named.
+    public static let kindMinRate = 50.0
+
     // The other wrist: score a window every step, smooth, take the peaks
     public static let scanStep = 0.1
     public static let scanSmooth = 5
@@ -61,6 +64,19 @@ public enum TennisConfig {
     public static let clapGapTolerance = 0.06
     /// Offsets of the groups kept together may differ by this much.
     public static let clapOffsetTolerance = 0.25
+
+    // Parts of the film with a ball in play
+    public static let playBefore = 3.0
+    public static let playAfter = 3.0
+    /// Two sounds closer than this are one ball.
+    public static let playMinGap = 0.2
+    /// A sound counts for nothing when nobody was in the picture this close to it.
+    public static let playPeopleReach = 3.0
+    /// Always kept while filming: the background sound is not known yet, and the claps are made now.
+    public static let playKeepFirst = 60.0
+
+    /// Seconds between a stroke and the heart rate shown with it.
+    public static let heartReachS = 15.0
 
     // Clock sync
     /// Over a shorter span the slope would be clap noise, not drift.

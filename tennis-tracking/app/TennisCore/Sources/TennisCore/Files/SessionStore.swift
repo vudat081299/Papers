@@ -8,6 +8,9 @@ public struct SessionStore: Sendable {
         public static let manifest = "motion/manifest.json"
         public static let video = "video.mov"
         public static let frames = "frames.tfrm"
+        public static let film = "film.json"
+        public static let plays = "plays.json"
+        public static let curves = "curves.json"
         public static let calibration = "calibration.json"
         public static let sync = "sync.json"
         public static let strokes = "strokes.json"
@@ -45,12 +48,14 @@ public struct SessionStore: Sendable {
         try TennisJSON.write(value, to: file)
     }
 
-    /// Every chunk in order; empty when there is none. Throws when a finished chunk is damaged.
+    /// Every chunk in order; empty when there is none. Throws when a finished chunk is damaged. A chunk after the last one of the manifest
+    /// is left out: the Watch is recording again, and the rest is not here yet.
     public func motion(session: String) throws -> [MotionSample] {
         let folder = MotionChunkWriter.folder(in: directory(session))
         guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
         var samples: [MotionSample] = []
-        for file in try MotionChunkWriter.chunkFiles(in: folder) {
+        let last = (try? read(MotionManifest.self, File.manifest, session: session))??.chunks.last?.index ?? .max
+        for file in try MotionChunkWriter.chunkFiles(in: folder) where file.index <= last {
             samples += try MotionFile.decode(Data(contentsOf: folder.appendingPathComponent(file.name)))
         }
         return samples

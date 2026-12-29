@@ -25,13 +25,17 @@ public struct TransferLedger: Codable, Equatable, Sendable {
     public mutating func receiveManifest(_ manifest: MotionManifest) {
         self.manifest = manifest
         let promised = Dictionary(manifest.chunks.map { ($0.index, $0) }, uniquingKeysWith: { $1 })
-        received = received.filter { promised[$0.key] == $0.value }
+        // A chunk it says nothing about stays: the Watch went on with the session and the next manifest will promise it.
+        received = received.filter { promised[$0.key] == nil || promised[$0.key] == $0.value }
     }
 
     public var isComplete: Bool {
         guard let manifest else { return false }
         return missing.isEmpty && manifest.sampleCount == manifest.chunks.reduce(0) { $0 + $1.count }
     }
+
+    /// `false` for a chunk after an earlier Stop: the Watch is recording again, and only its next manifest makes the session whole.
+    public func promises(_ index: Int) -> Bool { manifest?.chunks.contains { $0.index == index } ?? false }
 
     /// Chunks promised by the manifest and not here yet; empty while the manifest is unknown.
     public var missing: [Int] {
@@ -42,7 +46,7 @@ public struct TransferLedger: Codable, Equatable, Sendable {
     public var sampleCount: Int { received.values.reduce(0) { $0 + $1.count } }
 }
 
-/// Watch side: what is left to send of one finished session.
+/// Watch side: what is left to send of one session. While it is recorded only its closed chunks are known; the manifest makes it whole.
 public struct TransferOutbox: Codable, Equatable, Sendable {
     public enum Item: Hashable, Codable, Sendable {
         case chunk(Int)
@@ -52,10 +56,12 @@ public struct TransferOutbox: Codable, Equatable, Sendable {
     }
 
     public let sessionID: String
-    public let sampleCount: Int
-    /// CRC-32 of the bytes of `manifest.json`.
-    public let manifestCRC32: UInt32
-    public let chunks: [Int]
+    public private(set) var sampleCount: Int
+    /// CRC-32 of the bytes of `manifest.json`; `nil` while the session is recorded.
+    public private(set) var manifestCRC32: UInt32?
+    public private(set) var chunks: [Int]
+    /// CRC-32 of each chunk: a delivered chunk counts only while the file is still the same. `nil` in files of older versions.
+    private var checksums: [Int: UInt32]?
     /// Files the system reports as delivered. Not proof that the iPhone stored them: only the ack is.
     public private(set) var delivered: Set<Item> = []
     public private(set) var isAcknowledged = false
@@ -65,10 +71,65 @@ public struct TransferOutbox: Codable, Equatable, Sendable {
         sampleCount = manifest.sampleCount
         manifestCRC32 = CRC32.checksum(manifestData)
         chunks = manifest.chunks.map(\.index)
+        checksums = Dictionary(manifest.chunks.map { ($0.index, $0.crc32) }, uniquingKeysWith: { $1 })
     }
 
+    /// A session that is being recorded.
+    public init(recording sessionID: String) {
+        self.sessionID = sessionID
+        sampleCount = 0
+        chunks = []
+        checksums = [:]
+    }
+
+    /// The manifest is known, so nothing will be added any more.
+    public var isWhole: Bool { manifestCRC32 != nil }
+
     /// Everything in sending order, the manifest last.
-    public var items: [Item] { chunks.map(Item.chunk) + [.manifest] }
+    public var items: [Item] { chunks.map(Item.chunk) + (isWhole ? [.manifest] : []) }
+
+    /// The checksum a file must have to be this item.
+    public func crc32(of item: Item) -> UInt32? {
+        switch item {
+        case .chunk(let index): return checksums?[index]
+        case .manifest: return manifestCRC32
+        case .log: return nil
+        }
+    }
+
+    /// One more chunk of a session that is being recorded. In any order; one that is known already changes nothing.
+    public mutating func add(_ chunk: MotionChunkInfo) {
+        guard !isWhole, checksums?[chunk.index] != chunk.crc32 else { return }
+        if checksums?[chunk.index] == nil {
+            chunks.append(chunk.index)
+            chunks.sort()
+        }
+        checksums?[chunk.index] = chunk.crc32
+        delivered.remove(.chunk(chunk.index))
+    }
+
+    /// The same session when it is recorded again: without its manifest, with every chunk the iPhone has still delivered.
+    public func reopened() -> TransferOutbox {
+        var outbox = TransferOutbox(recording: sessionID)
+        guard let checksums else { return outbox }
+        outbox.chunks = chunks
+        outbox.checksums = checksums
+        // The iPhone acknowledges only what it has in full.
+        outbox.delivered = Set(chunks.map(Item.chunk).filter { isAcknowledged || delivered.contains($0) })
+        return outbox
+    }
+
+    /// Takes over what an earlier outbox of the session knows. A delivered file that has changed since must be sent again.
+    public mutating func adopt(_ earlier: TransferOutbox) {
+        guard earlier.sessionID == sessionID else { return }
+        if earlier.manifestCRC32 == manifestCRC32 {
+            delivered.formUnion(earlier.delivered)
+            isAcknowledged = isAcknowledged || earlier.isAcknowledged
+        } else {
+            let there = earlier.reopened()
+            delivered.formUnion(there.delivered.filter { items.contains($0) && there.crc32(of: $0) == crc32(of: $0) })
+        }
+    }
 
     /// Items to hand to the system now. `queued` are the ones it already holds.
     public func pending(queued: Set<Item>) -> [Item] {

@@ -15,24 +15,14 @@ public enum ClapFinder {
 
     /// Every short loud sound, a clap or a ball leaving a racket: the video side of `ClockSync.alignStrokes`.
     public static func onsets(samples: [Float], sampleRate: Double, startTime: Double) -> [Double] {
-        let frame = Int((TennisConfig.clapAudioFrame * sampleRate).rounded())
-        guard frame > 0, samples.count >= 3 * frame else { return [] }
-        var filter = HighPass(cutoff: TennisConfig.clapHighpassHz, sampleRate: sampleRate, first: Double(samples[0]))
-        let energy = samples.withUnsafeBufferPointer { samples in
-            (0..<samples.count / frame).map { index -> Double in
-                var sum = 0.0
-                for sample in samples[(index * frame)..<((index + 1) * frame)] {
-                    let value = filter?.next(Double(sample)) ?? Double(sample)
-                    sum += value * value
-                }
-                return sum / Double(frame)
-            }
-        }
-        let t = energy.indices.map { startTime + (Double($0) + 0.5) * Double(frame) / sampleRate }
-        // Digital silence has a zero median; the floor keeps silent frames out.
-        let height = max(TennisConfig.clapAudioRatio * Stats.median(energy), 1e-12)
-        return Peaks.find(t: t, values: energy, minHeight: height, minSeparation: TennisConfig.clapMinDistance).map { t[$0] }
+        guard var sound = SoundEnergy(sampleRate: sampleRate), samples.count >= 3 * sound.frame else { return [] }
+        let energy = sound.add(samples)
+        let t = energy.indices.map { sound.time(of: $0, from: startTime) }
+        return Peaks.find(t: t, values: energy, minHeight: height(over: energy), minSeparation: TennisConfig.clapMinDistance).map { t[$0] }
     }
+
+    /// How loud a sound must be to stand out. Digital silence has a zero median; the floor keeps silent frames out.
+    static func height(over energy: [Double]) -> Double { max(TennisConfig.clapAudioRatio * Stats.median(energy), 1e-12) }
 
     static func groups(_ times: [Double]) -> [[Double]] {
         var result: [[Double]] = []
@@ -47,32 +37,6 @@ public enum ClapFinder {
             }
         }
         return result
-    }
-}
-
-/// Second-order Butterworth high-pass, as `scipy.signal.butter(2, cutoff, "highpass")`.
-struct HighPass {
-    private let b: (Double, Double, Double)
-    private let a: (Double, Double)
-    /// A constant level before the first sample leaves no click at the start.
-    private let level: Double
-    private var z = (0.0, 0.0)
-
-    /// `nil` when the sound holds nothing above the cutoff.
-    init?(cutoff: Double, sampleRate: Double, first: Double) {
-        guard sampleRate > 2 * cutoff else { return nil }
-        let c = tan(.pi * cutoff / sampleRate)
-        let gain = 1 / (1 + 2.0.squareRoot() * c + c * c)
-        b = (gain, -2 * gain, gain)
-        a = (2 * (c * c - 1) * gain, (1 - 2.0.squareRoot() * c + c * c) * gain)
-        level = first
-    }
-
-    mutating func next(_ sample: Double) -> Double {
-        let x = sample - level
-        let y = b.0 * x + z.0
-        z = (b.1 * x - a.0 * y + z.1, b.2 * x - a.1 * y)
-        return y
     }
 }
 

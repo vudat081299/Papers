@@ -29,6 +29,7 @@ WINDOW_CHANNELS = 6
 MIN_CONFIDENCE = 0.6
 MIN_CONFIDENCE_VOLLEY = 0.85  # slices look like volleys; at 0.6 volleys are counted 1.5 times
 STROKE_KINDS = ("forehand", "backhand", "forehand_volley", "backhand_volley", "overhead")
+KIND_MIN_RATE = 50.0  # samples a second a sensor must give before its strokes are named
 MODEL_CLASSES = STROKE_KINDS + ("none",)
 
 # The other wrist: score a window every step, smooth, take the peaks
@@ -54,6 +55,14 @@ CLAP_SHORT = (0.35, 0.75)
 CLAP_LONG = (0.85, 1.6)
 CLAP_GAP_TOLERANCE = 0.06
 CLAP_OFFSET_TOLERANCE = 0.25
+
+# Parts of the film with a ball in play
+PLAY_BEFORE = 3.0
+PLAY_AFTER = 3.0
+PLAY_MIN_GAP = 0.2  # two sounds closer than this are one ball
+PLAY_PEOPLE_REACH = 3.0  # a sound counts for nothing when nobody was in the picture this close to it
+
+HEART_REACH_S = 15.0  # between a stroke and the heart rate shown with it
 
 # Clock sync
 SYNC_MAX_DRIFT = 2e-4

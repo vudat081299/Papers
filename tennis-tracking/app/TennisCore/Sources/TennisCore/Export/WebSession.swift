@@ -2,12 +2,15 @@ import Foundation
 
 extension WebSession {
     /// `found`: the strokes of `strokes.json`. `events`: those and the ones added by hand (`StrokeEvent.manual`).
-    /// `samples` may be empty; then no stroke has a curve.
+    /// `samples` may be empty; then no stroke has a curve. A session filmed without a Watch has the video clock, from `film.fromT` on.
     public init(info: SessionInfo, manifest: MotionManifest?, found: [StrokeEvent], events: [StrokeEvent], labels: [StrokeLabel],
                 outcomes: [OutcomeRecord], positions: [PositionRecord], sync: SyncRecord?, blocks: [BlockRecord],
-                samples: [MotionSample], synthetic: Bool) {
-        let startT = manifest?.firstT ?? samples.first?.t ?? events.map(\.tWatch).min() ?? 0
-        let clock = sync.flatMap { $0.status == .failed ? nil : $0 }
+                samples: [MotionSample], synthetic: Bool, film: FilmRecord? = nil, plays: PlayFile? = nil) {
+        let filmOnly = manifest == nil && film?.withoutWatch == true ? film : nil
+        let startT = filmOnly?.fromT ?? manifest?.firstT ?? samples.first?.t ?? events.map(\.tWatch).min() ?? 0
+        let clock = filmOnly == nil ? sync.flatMap { $0.status == .failed ? nil : $0 } : SyncRecord(a: 1, b: 0, status: .ok)
+        let isMeasured = info.measuresSwing && filmOnly == nil && manifest?.device?.measures(.rotation) != false
+        let heart = manifest?.heart ?? []
         let track = TrackSmoother.track(clock == nil ? [] : positions)
 
         sessionID = info.sessionID; startedAt = info.startedAt; drill = info.drill
@@ -16,11 +19,18 @@ extension WebSession {
         self.synthetic = synthetic
         durationS = manifest.map { Self.rounded($0.lastT - $0.firstT, 1000) }
         gapS = manifest.map { Self.rounded($0.gaps.reduce(0) { $0 + $1.seconds }, 1000) }
-        measuresSwing = info.measuresSwing
+        measuresSwing = isMeasured
         syncStatus = sync?.status
         curveFromS = TennisConfig.webCurveFromS
         curveStepS = TennisConfig.webCurveStepS
         self.track = clock.flatMap { Self.path(t: track.t, points: track.points, sync: $0, startT: startT) }
+        devices = [manifest?.device, film?.device].compactMap { $0.map(WebDevice.init) }
+        self.heart = heart.isEmpty ? nil : WebHeart(t: heart.map { Self.rounded($0.t - startT, 1000) }, bpm: heart.map(\.bpm))
+        energyKcal = manifest?.energyKcal.flatMap(SwingCurve.whole)
+        self.plays = clock.flatMap { clock in
+            plays?.plays.map { WebPlay(startS: Self.rounded(clock.toWatch($0.startT) - startT, 1000), endS: Self.rounded(clock.toWatch($0.endT) - startT, 1000), sure: $0.sure) }
+        }
+        filmS = film.map { Self.rounded($0.toT - $0.fromT, 1000) }
         self.blocks = blocks.map { block in
             WebBlock(blockID: block.blockID, trialID: block.trialID, drill: block.drill, arm: block.arm,
                      startS: clock.map { Self.rounded($0.toWatch(block.startT) - startT, 1000) },
@@ -38,48 +48,17 @@ extension WebSession {
             return WebStroke(id: row.eventID, t: Self.rounded(stroke.tWatch - startT, 1000), kind: row.kind, modelKind: model[row.eventID]?.kind,
                              confidence: model[row.eventID].map { Self.rounded($0.confidence, 1000) },
                              corrected: labelled.contains(row.eventID), marked: marked.contains(row.eventID), outcome: row.outcome,
+                             bpm: HeartRate.at(stroke.tWatch, in: heart),
                              // 0: a stroke added where the Watch recorded nothing, so there is no measurement.
-                             swingDPS: info.measuresSwing && row.swingDPS > 0 ? Self.whole(row.swingDPS) : nil,
+                             swingDPS: isMeasured && row.swingDPS > 0 ? SwingCurve.whole(row.swingDPS) : nil,
                              runMPS: row.runMPS.map { Self.rounded($0, 100) }, depthM: row.depthM.map { Self.rounded($0, 100) },
                              x: place.map { Self.rounded($0.x, 100) }, y: place.map { Self.rounded($0.y, 100) },
-                             curve: info.measuresSwing ? Self.curve(samples, around: stroke.tWatch) : nil)
+                             curve: isMeasured ? SwingCurve.make(samples, around: stroke.tWatch) : nil)
         }
     }
 
     /// Halves go away from zero. The sum turns −0 into 0.
     static func rounded(_ value: Double, _ scale: Double) -> Double { (value * scale).rounded() / scale + 0 }
-
-    /// `nil` for what is no number at all.
-    static func whole(_ value: Double) -> Int? { Int(exactly: value.rounded()) }
-
-    /// Linear between samples; before the first and after the last one, their value.
-    static func curve(_ samples: [MotionSample], around center: Double) -> [Int?]? {
-        guard !samples.isEmpty else { return nil }
-        let from = TennisConfig.webCurveFromS
-        let step = TennisConfig.webCurveStepS
-        let count = Int((-2 * from / step).rounded()) + 1
-        var result: [Int?] = []
-        result.reserveCapacity(count)
-        // First sample at or after the instant.
-        var next = samples.partitioningIndex { $0.t >= center + from }
-        for index in 0..<count {
-            let time = center + from + Double(index) * step
-            while next < samples.count, samples[next].t < time { next += 1 }
-            let after = samples[min(next, samples.count - 1)]
-            let before = samples[max(min(next, samples.count - 1) - 1, 0)]
-            guard min(abs(after.t - time), abs(before.t - time)) <= TennisConfig.webCurveReachS else {
-                result.append(nil)
-                continue
-            }
-            if next == 0 || next == samples.count || after.t == time {
-                result.append(whole(after.gyroDPS))
-            } else {
-                let weight = (time - before.t) / (after.t - before.t)
-                result.append(whole(before.gyroDPS + weight * (after.gyroDPS - before.gyroDPS)))
-            }
-        }
-        return result
-    }
 
     /// `t` is on the video clock; breaks are measured there, where frame times are exact.
     static func path(t: [Double], points: [Point2], sync: SyncRecord, startT: Double) -> WebTrack? {

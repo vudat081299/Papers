@@ -41,6 +41,8 @@ def close(a, b, where=""):
 def test_the_fixture_input_alone_gives_the_expected_file(shared, tmp_path):
     sessions = [fixtures.web_folder(given, tmp_path) for given in shared["input"]["sessions"]]
     for given, s in zip(shared["input"]["sessions"], sessions):
+        if s.film_only:
+            continue
         stored = s.manifest()
         assert {k: v for k, v in given["manifest"].items() if k != "chunks"} == {k: v for k, v in stored.items() if k != "chunks"}
     close(webexport.export(sessions, exported_at=shared["expected"]["exported_at"]), shared["expected"])
@@ -66,6 +68,17 @@ def test_command_writes_one_player(one_person, tmp_path, capsys):
         assert all(len(k["curve"]) == 101 for k in s["strokes"]) and s["track"]["step_s"] == 0.5
         peak = max(s["strokes"], key=lambda k: k["swing_dps"])
         assert max(v for v in peak["curve"] if v is not None) == pytest.approx(peak["swing_dps"], rel=0.05)
+
+
+def test_a_session_that_is_not_analysed_stays_out(one_person, tmp_path, capsys):
+    first, second = sorted(one_person.iterdir())
+    (first / "strokes.json").unlink()
+    out = tmp_path / "x.json"
+    assert cli.main(["export-web", str(one_person), "--out", str(out)]) == 0
+    assert [s["session_id"] for s in json.loads(out.read_text(encoding="utf-8"))["sessions"]] == [second.name]
+    assert "1 sessions are not analysed" in capsys.readouterr().err
+    (second / "strokes.json").unlink()
+    assert cli.main(["export-web", str(one_person), "--out", str(out)]) == 1
 
 
 def test_part_of_the_sessions_has_no_answers(one_person, tmp_path, capsys):

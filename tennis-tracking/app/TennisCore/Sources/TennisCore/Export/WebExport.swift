@@ -56,7 +56,7 @@ public final class WebExportWriter {
 
 // MARK: - One session
 
-/// Times are seconds since the first Watch sample.
+/// Times are seconds since the first Watch sample, or since Start for a session filmed without a Watch.
 public struct WebSession: Codable, Equatable, Sendable {
     public var sessionID: String
     public var startedAt: String
@@ -74,13 +74,22 @@ public struct WebSession: Codable, Equatable, Sendable {
     public var curveFromS: Double
     public var curveStepS: Double
     public var track: WebTrack?
+    /// Empty when nobody noted them.
+    public var devices: [WebDevice]
+    public var heart: WebHeart?
+    public var energyKcal: Int?
+    /// `nil` when they were not looked for, or their times cannot be told.
+    public var plays: [WebPlay]?
+    /// From Start to Stop of the camera.
+    public var filmS: Double?
     public var blocks: [WebBlock]
 
     enum CodingKeys: String, CodingKey {
         case sessionID = "session_id", startedAt = "started_at", drill, racketHand = "racket_hand", watchWrist = "watch_wrist"
         case watchModel = "watch_model", phoneModel = "phone_model", synthetic, durationS = "duration_s", gapS = "gap_s"
         case measuresSwing = "measures_swing", syncStatus = "sync_status", strokes, curveFromS = "curve_from_s"
-        case curveStepS = "curve_step_s", track, blocks
+        case curveStepS = "curve_step_s", track
+        case devices, heart, energyKcal = "energy_kcal", plays, filmS = "film_s", blocks
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -101,6 +110,11 @@ public struct WebSession: Codable, Equatable, Sendable {
         try box.encode(curveFromS, forKey: .curveFromS)
         try box.encode(curveStepS, forKey: .curveStepS)
         try box.encode(track, forKey: .track)
+        try box.encode(devices, forKey: .devices)
+        try box.encode(heart, forKey: .heart)
+        try box.encode(energyKcal, forKey: .energyKcal)
+        try box.encode(plays, forKey: .plays)
+        try box.encode(filmS, forKey: .filmS)
         try box.encode(blocks, forKey: .blocks)
     }
 }
@@ -115,6 +129,7 @@ public struct WebStroke: Codable, Equatable, Sendable {
     public var corrected: Bool
     public var marked: Bool
     public var outcome: ShotOutcome?
+    public var bpm: Int?
     public var swingDPS: Int?
     public var runMPS: Double?
     public var depthM: Double?
@@ -125,7 +140,7 @@ public struct WebStroke: Codable, Equatable, Sendable {
     public var curve: [Int?]?
 
     enum CodingKeys: String, CodingKey {
-        case id, t, kind, modelKind = "model_kind", confidence, corrected, marked, outcome, swingDPS = "swing_dps"
+        case id, t, kind, modelKind = "model_kind", confidence, corrected, marked, outcome, bpm, swingDPS = "swing_dps"
         case runMPS = "run_mps", depthM = "depth_m", x, y, curve
     }
 
@@ -139,6 +154,7 @@ public struct WebStroke: Codable, Equatable, Sendable {
         try box.encode(corrected, forKey: .corrected)
         try box.encode(marked, forKey: .marked)
         try box.encode(outcome, forKey: .outcome)
+        try box.encode(bpm, forKey: .bpm)
         try box.encode(swingDPS, forKey: .swingDPS)
         try box.encode(runMPS, forKey: .runMPS)
         try box.encode(depthM, forKey: .depthM)
@@ -146,6 +162,50 @@ public struct WebStroke: Codable, Equatable, Sendable {
         try box.encode(y, forKey: .y)
         try box.encode(curve, forKey: .curve)
     }
+}
+
+/// A `DeviceInfo` without its id.
+public struct WebDevice: Codable, Equatable, Sendable {
+    public var kind: DeviceInfo.Kind
+    public var maker: String?
+    public var model: String?
+    public var os: String?
+    public var placement: DeviceInfo.Placement
+    public var axes: DeviceInfo.Axes?
+    public var note: String?
+    public var channels: [DeviceChannel]
+
+    public init(_ device: DeviceInfo) {
+        kind = device.kind; maker = device.maker; model = device.model; os = device.os
+        placement = device.placement; axes = device.axes; note = device.note; channels = device.channels
+    }
+
+    enum CodingKeys: String, CodingKey { case kind, maker, model, os, placement, axes, note, channels }
+
+    public func encode(to encoder: Encoder) throws {
+        var box = encoder.container(keyedBy: CodingKeys.self)
+        try box.encode(kind, forKey: .kind)
+        try box.encode(maker, forKey: .maker)
+        try box.encode(model, forKey: .model)
+        try box.encode(os, forKey: .os)
+        try box.encode(placement, forKey: .placement)
+        try box.encode(axes, forKey: .axes)
+        try box.encode(note, forKey: .note)
+        try box.encode(channels, forKey: .channels)
+    }
+}
+
+public struct WebHeart: Codable, Equatable, Sendable {
+    public var t: [Double]
+    public var bpm: [Int]
+}
+
+public struct WebPlay: Codable, Equatable, Sendable {
+    public var startS: Double
+    public var endS: Double
+    public var sure: Bool
+
+    enum CodingKeys: String, CodingKey { case startS = "start_s", endS = "end_s", sure }
 }
 
 /// The smoothed path on the real court, not folded.

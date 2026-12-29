@@ -1,0 +1,12 @@
+{
+  "kind": "racket_sensor",
+  "maker": null,
+  "model": null,
+  "placement": "racket_handle",
+  "axes": "unknown",
+  "note": "Mẫu để sửa lại. Bỏ kênh mà thiết bị không đo.",
+  "channels": [
+    {"name": "acceleration", "unit": "m/s2", "rate_hz": 200, "limit": 156.9},
+    {"name": "rotation", "unit": "deg/s", "rate_hz": 200, "limit": 2000}
+  ]
+}

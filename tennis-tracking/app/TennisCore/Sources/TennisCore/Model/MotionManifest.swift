@@ -35,12 +35,19 @@ public struct MotionManifest: Codable, Equatable, Sendable {
     public var chunks: [MotionChunkInfo]
     /// Unix time minus the sensor clock at the start; missing in recordings of older versions.
     public var clockOffset: Double?
+    /// What recorded the samples; missing in recordings of older versions.
+    public var device: DeviceInfo?
+    /// In time order; `nil` when the device does not measure it.
+    public var heart: [HeartReading]?
+    /// Active energy of the whole session.
+    public var energyKcal: Double?
 
     public init(sessionID: String, sampleRate: Double, sampleCount: Int, firstT: Double, lastT: Double,
-                gaps: [MotionGap], marks: [Double], chunks: [MotionChunkInfo], clockOffset: Double? = nil) {
+                gaps: [MotionGap], marks: [Double], chunks: [MotionChunkInfo], clockOffset: Double? = nil,
+                device: DeviceInfo? = nil, heart: [HeartReading]? = nil, energyKcal: Double? = nil) {
         self.sessionID = sessionID; self.sampleRate = sampleRate; self.sampleCount = sampleCount
         self.firstT = firstT; self.lastT = lastT; self.gaps = gaps; self.marks = marks; self.chunks = chunks
-        self.clockOffset = clockOffset
+        self.clockOffset = clockOffset; self.device = device; self.heart = heart; self.energyKcal = energyKcal
     }
 
     public var measuredRate: Double? {
@@ -56,5 +63,6 @@ public struct MotionManifest: Codable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey {
         case sessionID = "session_id", sampleRate = "sample_rate", sampleCount = "sample_count"
         case firstT = "first_t", lastT = "last_t", gaps, marks, chunks, clockOffset = "clock_offset"
+        case device, heart, energyKcal = "energy_kcal"
     }
 }

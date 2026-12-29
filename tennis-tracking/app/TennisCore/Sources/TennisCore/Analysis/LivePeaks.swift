@@ -1,11 +1,12 @@
 /// `Peaks.find` for values that come in one after the other. At any moment it knows the peaks `Peaks.find` would find in the values so far.
 struct LivePeaks: Sendable {
-    private typealias Peak = (t: Double, value: Double)
+    typealias Peak = (t: Double, value: Double)
 
-    private let minHeight: Double
+    /// May be changed on the way; it holds for the peaks that come afterwards.
+    var minHeight: Double
     private let minSeparation: Double
-    /// Times of the peaks no later value can change.
-    private var settled: [Double] = []
+    /// The peaks no later value can change.
+    private(set) var settled: [Peak] = []
     /// Peaks each too close to the one before it. Which of them stay is known only when the row is over.
     private var row: [Peak] = []
     private var last: Peak?
@@ -17,7 +18,12 @@ struct LivePeaks: Sendable {
         self.minSeparation = minSeparation
     }
 
-    var times: [Double] { settled + remaining }
+    var times: [Double] { (settled + remaining).map(\.t) }
+
+    var lastTime: Double? { last?.t }
+
+    /// Everything before this moment is settled.
+    var settledUntil: Double? { [row.first?.t, top.first, last?.t].compactMap { $0 }.min() }
 
     /// A value that does not come after the last one is left out, as the writer of the recording does.
     mutating func add(t: Double, value: Double) {
@@ -36,17 +42,22 @@ struct LivePeaks: Sendable {
             top.removeAll(keepingCapacity: true)
         }
         self.last = (t, value)
+        // The next peak will be at `t` at the earliest, or on the rise that is still going on.
+        if let before = row.last, (top.first ?? t) - before.t >= minSeparation { settle() }
     }
 
     private mutating func append(_ peak: Peak) {
-        if let before = row.last, peak.t - before.t >= minSeparation {
-            settled += remaining
-            row.removeAll()
-        }
+        if let before = row.last, peak.t - before.t >= minSeparation { settle() }
         row.append(peak)
     }
 
-    private var remaining: [Double] {
-        Peaks.apart(t: row.map(\.t), values: row.map(\.value), minSeparation: minSeparation).map { row[$0].t }
+    private mutating func settle() {
+        settled += remaining
+        row.removeAll()
+    }
+
+    /// The ones not settled that would stay if nothing came any more.
+    var remaining: [Peak] {
+        Peaks.apart(t: row.map(\.t), values: row.map(\.value), minSeparation: minSeparation).map { row[$0] }
     }
 }

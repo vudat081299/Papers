@@ -28,8 +28,11 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 |---|---|---|
 | `session.json` | iPhone (Watch tự tạo khi mất kết nối) | `schema: 1, session_id, player_id, racket_hand: "right"/"left", watch_wrist: "right"/"left", started_at` (ISO 8601 UTC)`, watch_model, phone_model, drill` |
 | `motion/chunk-00000.tmot` … | Watch | mẫu cảm biến, 100 mẫu/giây, mỗi file 60 giây |
-| `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]`; có thể có `clock_offset`: giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên, chép từ `recording.json` |
+| `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]`; có thể có `clock_offset`: giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên, chép từ `recording.json`; `device`: khối thiết bị (dưới đây); `heart: [{t, bpm}]`; `energy_kcal` |
 | `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p60 có tiếng; giờ từng khung hình |
+| `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"`; `from_t, to_t`: lúc bấm Start, Stop; `without_watch: true` khi người chơi quay không cần Watch |
+| `plays.json` | iPhone | `config`, `hits: [t_video]`, `plays: [{start_t, end_t, hits, strokes, sure}]`, giờ video; xoá làm lại được |
+| `curves.json` | iPhone | `from_s, step_s, curves: [{event_id, t_watch, curve}]`: đường cong cổ tay của mọi cú, như `curve` ở mục 7; xoá làm lại được |
 | `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m}` |
 | `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
 | `strokes.json` | model | `model_version, config` (hằng số đã dùng; đổi thì app gọi tên lại)`, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
@@ -47,6 +50,28 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 - `marks`: mỗi dấu chỉ vào cú cuối cùng trong 10 giây trước nó.
 - `kind`: `forehand`, `backhand`, `forehand_volley`, `backhand_volley`, `overhead` (giao bóng và đập, gộp ở bản đầu), `none` (không phải cú), `unknown` (chưa rõ).
 
+### Khối thiết bị
+
+Mỗi thiết bị khai đúng một khối cho mỗi phiên, nằm cùng luồng dữ liệu nó ghi: `manifest.json` cho cảm biến, `film.json` cho máy quay. Mẫu dữ liệu không lặp lại thông số của máy.
+
+| Khoá | Nội dung |
+|---|---|
+| `id` | UUID ngẫu nhiên, app tạo một lần cho mỗi máy; không phải số máy |
+| `kind` | `watch`, `phone`, `racket_sensor`, `other` |
+| `maker`, `model`, `os` | hãng, đời máy, hệ điều hành; không rõ thì `null` |
+| `placement` | `right_wrist`, `left_wrist`, `racket_handle`, `tripod`, `other` |
+| `axes` | `core_motion`: trục đúng như Core Motion trên Apple Watch; `unknown`; máy quay thì `null` |
+| `note` | mô tả thêm về cảm biến; `null` khi không có |
+| `channels` | mảng `{name, unit, rate_hz, limit}`; `name`: `acceleration` (đã bỏ trọng lực, g), `rotation` (°/s), `gravity` (g), `attitude`, `heart_rate` (bpm), `energy` (kcal), `video` (px, chiều cao), `audio` (Hz). `limit`: trần đo; `rate_hz`, `limit` không rõ thì `null` |
+
+- Chưa bấm cho đọc hay từ chối cho đọc nhịp tim thì HealthKit không nói. App khai không có `heart_rate`; số đo đầu tiên tới thì bên ghi tự thêm kênh.
+- Kênh không có trong `channels`: thiết bị **không đo được**. Kênh có mà thiếu mẫu: **bị mất**, xem `gaps`. Không bao giờ ghi 0 thay cho thiếu.
+- Phiên cũ không có khối này: coi là Apple Watch đủ `acceleration`, `rotation`, `gravity`, `attitude`, trục `core_motion`.
+- Phân tích hỏi `Capabilities` trước khi chạy: tìm cú và tốc độ vung cần `rotation`; loại cú cần thêm `acceleration`, `gravity`, trục `core_motion`, và từ 50 mẫu/giây (`kind_min_rate`); chỗ đứng cần `video`; đoạn có bóng cần `audio`; nhịp tim cần `heart_rate`. Thiếu thì phần ấy ẩn và ghi thiết bị nào không đo.
+- Thiết bị khác: đổi dữ liệu sang `.tmot` cùng một khối thiết bị (lệnh `import-recording` của Python), rồi mọi bước sau như nhau.
+
+`heart`: giờ cảm biến của phiên, tăng dần, ghi khi Watch có số mới (chừng 5 giây một lần). Người chơi không cho đọc nhịp tim thì không có khoá `heart`, và `heart_rate` không có trong `channels`.
+
 ### `.tmot`
 
 Little-endian, đóng sát, không đệm. Header 32 byte:
@@ -56,16 +81,16 @@ Little-endian, đóng sát, không đệm. Header 32 byte:
 | 0 | 4 byte | `TMOT` |
 | 4 | u16 | version = 1 |
 | 6 | u16 | header_size = 32 |
-| 8 | u16 | sample_size = 64 |
-| 10 | u16 | 0 |
+| 8 | u16 | sample_size = 16 + 12 × số nhóm kênh có mặt; đủ cả bốn thì 64 |
+| 10 | u16 | `absent`: bit 0 `acc`, 1 `gyro`, 2 `gravity`, 3 `quat`; bit bật là nhóm ấy không có trong mẫu |
 | 12 | u32 | chunk_index |
 | 16 | u32 | count (0 khi file chưa đóng) |
 | 20 | f64 | first_t |
 | 28 | u32 | CRC-32 (IEEE, như zlib) của phần mẫu (0 khi file chưa đóng) |
 
-Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trống trước mẫu này; bit 1: con quay chạm trần); `acc` 3×f32 (gia tốc đã bỏ trọng lực, g); `gyro` 3×f32 (rad/s); `gravity` 3×f32 (g); `quat` 3×f32 (x, y, z sau khi đổi dấu cho w ≥ 0; w = √(1 − x² − y² − z²)).
+Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trống trước mẫu này; bit 1: con quay chạm trần); `acc` 3×f32 (gia tốc đã bỏ trọng lực, g); `gyro` 3×f32 (rad/s); `gravity` 3×f32 (g); `quat` 3×f32 (x, y, z sau khi đổi dấu cho w ≥ 0; w = √(1 − x² − y² − z²)). Nhóm vắng mặt thì bỏ hẳn, các nhóm sau dồn lên.
 
-- File chưa đóng (app bị tắt đột ngột): số mẫu = phần nguyên của (độ dài − 32) / 64; bỏ phần lẻ ở cuối. File đã đóng mà `count` hoặc CRC sai thì báo lỗi.
+- File chưa đóng (app bị tắt đột ngột): số mẫu = phần nguyên của (độ dài − 32) / sample_size; bỏ phần lẻ ở cuối. File đã đóng mà `count` hoặc CRC sai thì báo lỗi.
 - Watch ghi xuống đĩa mỗi giây một lần, nên tắt đột ngột mất tối đa khoảng 1 giây.
 - Khoảng trống: hai mẫu liền nhau cách trên 0.050 s. Ghi vào manifest, không nội suy che đi.
 
@@ -79,10 +104,11 @@ Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trốn
 |---|---|---|
 | iPhone → Watch | HealthKit `startWatchApp` | mở app trên Watch; phiên đi theo hai dòng dưới |
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player}`, `{type: "stop", session_id}`; trả lời `{ok, reason}` |
-| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped", reason, block?, sent_at}`; `block`: `{block_id, number, total, title, way, strokes, running}` |
+| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, block?, live?, sent_at}`; `off`: phiên này không quay, Watch không cảnh báo; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem}` |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
+| Watch → iPhone | `sendMessageData`, 5 lần một giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
 | Watch → iPhone | `transferFile`, từng chunk, manifest sau cùng | metadata `{type: "chunk"/"manifest"/"log", session_id, index, crc32, count, session}` |
 
 Bắt đầu và dừng:
@@ -109,15 +135,24 @@ Video bị ngắt:
 - App bị rời khỏi màn hình thì iOS đóng bộ nén: phần sau nằm ở `video-2.mov`, `frames-2.tfrm`, rồi 3, 4… Khi dừng, phần nhiều khung hình nhất được đổi tên thành `video.mov`; phân tích chỉ đọc file này.
 - Quá 3 giây không ghi được khung hình nào mà hệ thống không báo gì: coi là camera lỗi, mở lại tối đa 3 lần rồi dừng quay.
 
+Xem trực tiếp:
+
+- Gói `TLIV`, little-endian. Header 48 byte: 4 byte `TLIV`; u16 version = 1; u16 header_size = 48; 16 byte UUID phiên; f64 `clock_offset`; u32 count; u16 `absent`; u16 bpm (0: chưa có); f64 `sent_at` (Unix). Sau đó là `count` mẫu, cách ghi như `.tmot`.
+- Đường này chỉ để xem. Dữ liệu của phiên luôn đến bằng file, nên rớt gói không mất gì; số thứ tự `seq` cho iPhone bỏ mẫu trùng và đếm mẫu chưa tới.
+- Mỗi gói tối đa 100 mẫu. Watch còn quá 2 giây mẫu chưa gửi thì bỏ phần cũ nhất khỏi đường này.
+- iPhone giữ 10 giây mẫu gần nhất trong bộ nhớ, không ghi xuống đĩa.
+
 Gửi file:
 
+- Chunk đã đóng thì gửi ngay trong lúc ghi; manifest và chunk cuối gửi sau Stop. Chunk đã đóng không đổi nữa, trừ khi ghi tiếp phiên cũ.
+- Ghi tiếp phiên đã gửi: chunk mới tới trước manifest mới. iPhone cất chunk mà manifest đang có không nhắc tới, và chưa ack; manifest mới tới mới xét đủ hay chưa.
 - iPhone nhận trùng thì bỏ qua theo `(session_id, index, crc32)`. Chỉ ack khi đủ mọi chunk trong manifest và CRC đều đúng.
 - Mở app: buổi đã đủ mà chưa từng ack thì ack lại.
 - Buổi người chơi đã xoá trên iPhone: bỏ file đến sau, vẫn ack bằng `count` và `crc32` của manifest để Watch thôi gửi và cho xoá.
 - File không cất được hoặc hỏng: iPhone gửi `resend` khi còn trên 200 MB trống, tối đa 5 lần một phiên trong một lần mở app.
 - Watch chỉ cho xoá phiên sau khi nhận ack khớp `sample_count` và CRC của manifest. Nhận `resend` hoặc bấm "Gửi lại" thì gửi lại những phần chưa ack.
 - `crc32` của chunk tính trên phần mẫu (như trong header); của manifest tính trên nguyên file, `index` của manifest là số chunk. `session` là `session.json`, để iPhone biết phiên do Watch tự bắt đầu. `log` không cần ack.
-- Watch giữ thêm các file chỉ nó dùng: `motion/marks.partial.json` (dấu Mark trước khi đóng phiên), `outbox.json` (đã gửi tới đâu), `recording.json`.
+- Watch giữ thêm các file chỉ nó dùng: `motion/marks.partial.json` (dấu Mark trước khi đóng phiên), `motion/vitals.partial.json` (khối thiết bị, nhịp tim, năng lượng trước khi đóng phiên), `outbox.json` (đã gửi tới đâu), `recording.json`.
 - Chunk đã đóng mà hỏng khi cứu phiên: đổi tên `.corrupt`, ghi chỗ trống vào `gaps`; phần còn lại vẫn dùng được.
 - Watch bắt đầu được khi không có iPhone; phiên ghép sau theo `session_id`. Đang có iPhone quay thì Start trên Watch ghi vào phiên của iPhone.
 
@@ -206,6 +241,23 @@ Toạ độ sân: gốc ở góc sân đôi, `x` dọc sân 0–23.77 m, `y` nga
 
 Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=0, `near_service` x=5.485, `net` x=11.885, `far_service` x=18.285, `far_base` x=23.77. Vạch dọc: `left_doubles` y=0, `left_singles` y=1.372, `center` y=5.485, `right_singles` y=9.598, `right_doubles` y=10.97. `center` chỉ có ở hai vạch giao bóng và lưới; `doubles` không có ở vạch giao bóng.
 
+### Đoạn có bóng
+
+| Việc | Cách | Hằng số |
+|---|---|---|
+| Dấu | tiếng bóng (`ClapFinder.onsets`, bỏ dấu cách dấu trước dưới 0.2 s) và cú của Watch khi đã khớp giờ | `play_min_gap` 0.2 |
+| Không có ai | có nhìn hình trong ±3 s quanh một tiếng mà lần nào cũng không thấy người: bỏ tiếng ấy. Chưa nhìn thì giữ. Cú của Watch không bao giờ bị bỏ | `play_people_reach` 3 |
+| Đoạn | hợp của `[dấu − 3 s, dấu + 3 s]`, cắt theo đầu và cuối phim | `play_before` 3, `play_after` 3 |
+| Chắc chắn | `sure`: đoạn có cú của Watch, hoặc từ hai dấu trở lên. Đoạn không chắc vẫn giữ | |
+
+Vừa quay vừa lọc (`keeps: "plays"`): khung hình và tiếng đã nén chờ trong bộ nhớ; tới khi biết quanh nó có dấu hay không thì ghi hoặc bỏ. Nghe bằng `HitListener`: như `onsets`, nền tiếng là trung vị 60 giây gần nhất. 60 giây đầu (`play_keep_first`), lượt thử đang chạy, và lúc không nghe được tiếng thì luôn ghi. Chỗ bỏ là khoảng trống trong giờ khung hình, như khi có cuộc gọi. Ghi lại từ khung hình khoá, nên đoạn dài thêm tối đa 0.5 giây.
+
+Python không biết lúc nào trong hình không có ai (`positions.json` chỉ ghi người đeo Watch), nên không bỏ tiếng nào.
+
+### Nhịp tim
+
+Nhịp tim lúc đánh: số đo gần cú nhất, cách không quá 15 giây (`heart_reach_s`); xa hơn thì trống.
+
 ### Thống kê
 
 - Bảng cú (`ShotRow`): `event_id, session_id, kind, swing_dps, run_mps` (hoặc trống; luôn trống ở nửa sân xa)`, depth_m` (hoặc trống)`, minute, outcome, recorded_at` (giây Unix). Nhãn của người thắng nhãn của model. `kind` là `none` hoặc đã xoá thì không vào bảng.
@@ -248,11 +300,17 @@ public struct MotionSample { t: Double; seq: UInt32; flags: UInt32; acc, gyro, g
 public struct SessionInfo, MotionManifest, MotionChunkInfo, MotionGap, CalibrationRecord, SyncRecord, SyncAnchor,
               StrokeFile, StrokeEvent, StrokeLabel, OutcomeRecord, PositionRecord, BlockRecord   // mục 2
 
-public enum MotionFile { static func encode(_: [MotionSample], chunkIndex: Int) -> Data          // file đã đóng
+public enum MotionFile { static func encode(_: [MotionSample], chunkIndex: Int, absent: MotionGroups = []) -> Data   // file đã đóng
                          static func decode(_: Data) throws -> [MotionSample] }
-public final class MotionChunkWriter { init(directory: URL, sessionID: String, sampleRate: Double) throws
+public final class MotionChunkWriter { init(directory: URL, sessionID: String, sampleRate: Double, device: DeviceInfo? = nil, absent: MotionGroups = []) throws
+  init(resuming: URL, sessionID: String, sampleRate: Double, device: DeviceInfo? = nil) throws                 // ghi tiếp
+  func addHeart(_ t: Double, bpm: Double);  func setEnergy(_ kcal: Double);  var chunks: [MotionChunkInfo]     // đã đóng
   func append(_: [MotionSample]) throws;  func addMark(_ t: Double);  func finish() throws -> MotionManifest
   static func recover(directory: URL, sessionID: String, sampleRate: Double) throws -> MotionManifest }   // sau khi app bị tắt đột ngột
+public final class RecordingPipeline { init(writer:, timeShift:, interval:, onChunkClosed:, onProgress:, onFailure:)
+  // onChunkClosed: mỗi chunk vừa đóng, và lúc start() mọi chunk có từ trước; chunk cuối đi cùng manifest nên không báo
+  func addHeart(_ t: Double, bpm: Double);  func setEnergy(_ kcal: Double)      // t: giờ cảm biến, chưa cộng timeShift; năng lượng của lần tập này
+  func startLive(_: ([MotionSample]) -> Void);  func stopLive() }               // mỗi 0,2 giây, cho LiveOutlet
 public enum FrameTimes { static func encode(_: [Double]) -> Data;  static func decode(_: Data) throws -> [Double] }
 public enum CRC32 { static func checksum(_: Data) -> UInt32 }
 public struct SessionStore { init(root: URL);  func directory(_ id: String) -> URL;  func list() throws -> [SessionInfo]
@@ -260,7 +318,9 @@ public struct SessionStore { init(root: URL);  func directory(_ id: String) -> U
   func write<T: Encodable>(_: T, _ name: String, session: String) throws
   func motion(session: String) throws -> [MotionSample];  func delete(session: String) throws }
 public struct TransferLedger { mutating func receiveChunk(index: Int, data: Data) throws -> Bool   // false: trùng
-  mutating func receiveManifest(_: MotionManifest);  var isComplete: Bool;  var missing: [Int] }
+  mutating func receiveManifest(_: MotionManifest);  var isComplete: Bool;  var missing: [Int];  func promises(_ index: Int) -> Bool }
+public actor TransferQueue { func setRecording(_ id: String?);  func add(_: MotionChunkInfo, of: SessionInfo)   // chunk vừa đóng, rồi pump()
+  func refresh() throws -> [String];  func pump();  func finished(_: TransferMetadata, delivered: Bool);  func acknowledge(_: SyncAck) -> Bool }
 
 public enum StrokeDetector { static func peaks(t: [Double], dps: [Double]) -> [Int] }
 public enum MotionWindow { static func make(samples: [MotionSample], center: Double, racketHand: Hand) -> [Float]?   // 6 × 90, theo kênh trước
@@ -290,6 +350,18 @@ public struct PlayerTracker { init();  mutating func reset(to: Point2, t: Double
 public enum TrackSmoother { static func smooth(t: [Double], points: [Point2]) -> [Point2]
   static func runSpeed(at: Double, t: [Double], points: [Point2]) -> Double?;  static func movement(_ mps: Double) -> Movement }
 public enum FrameSampler { static func plan(duration: Double, strokes: [Double]) -> [(time: Double, level: Int)] }
+
+public struct DeviceInfo, DeviceChannel, HeartReading, FilmRecord, PlayFile, PlayRecord, CurveFile   // mục 2
+public enum Capability { case strokes, kinds, swingSpeed, places, plays, heart }
+public struct Capabilities { init(motion: MotionManifest?, film: FilmRecord?, hasVideo: Bool);  func state(_: Capability) -> State;  func has(_: Capability) -> Bool }   // available, notMeasured, lost
+public enum PlayFinder { static func plays(hits: [Double], strokes: [Double], looks: [(t: Double, sees: Bool)], from: Double, to: Double) -> [PlayRecord] }
+public struct HitListener { init(sampleRate: Double);  mutating func add(_: [Float], at: Double) -> [Double];  var heardUntil: Double? }   // tiếng mới tìm thấy
+public struct PlayGate { init(from: Double);  mutating func hit(_: Double);  mutating func look(_: Double, sees: Bool);  func verdict(_ t: Double, heardUntil: Double) -> Verdict }   // keep, drop, wait
+public struct LivePacket { sessionID, clockOffset, samples, absent, bpm, sentAt;  static func encode(_: LivePacket) -> Data?;  static func decode(_: Data) throws -> LivePacket }
+public struct LiveOutlet { mutating func add(_: [MotionSample]);  mutating func next() -> [MotionSample]? }   // Watch
+public struct LiveFeed { mutating func receive(_: LivePacket);  samples, strokes: [LiveStroke], received, missed, bpm;  func samples(around: LiveStroke) -> [MotionSample]? }   // iPhone; LiveStroke { t, peakDPS, isSettled }
+public enum HeartRate { static func at(_: Double, in: [HeartReading]) -> Int? }
+public enum SwingCurve { static func make(_: [MotionSample], around: Double) -> [Int?]?;  static func usual(_: [[Int?]]) -> (low, high: [Double?])? }   // một nửa số cú
 
 public struct ShotRow { … }
 public enum ShotTable { static func build(session: SessionInfo, strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord],
@@ -322,7 +394,8 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `hands.json` | `cases: [{name, declared, mirrored, worn, expected}]`; `declared`, `mirrored`: mỗi đỉnh một dòng xác suất |
 | `model.json` | `windows` (540 số mỗi cửa sổ), `models: {<tên gói>: {version, probabilities}}`; sinh lại bằng lệnh `reference` mỗi khi đổi model trong app |
 | `trial.json` | `cases: [{blocks: [{arm, in, total}], seed, expected: {verdict, diff, p}}]` |
-| `web-export.json` | `note`, `input: {sessions: [{session, manifest, sync, strokes, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so |
+| `web-export.json` | `note`, `input: {sessions: [{session, manifest, film, sync, strokes, plays, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so. Buổi không cần Watch thì không có `manifest`, `sync`, `strokes`, `samples` |
+| `plays.json` | `plays: [{name, hits, strokes, looks: [{t, sees}], from, to, expected}]`, `heart: {readings, probes: [{t, expected}]}`, `usual: {curves, low, high}` |
 
 ## 7. File xuất cho web
 
@@ -331,7 +404,8 @@ Một file JSON gồm nhiều buổi **đã phân tích**, để mở ở `pages
 - Không có video, tiếng, mẫu cảm biến gốc, `player_id`, nhật ký.
 - Trang web chỉ hiển thị và đếm; kết luận BQ4, BQ5, BQ7 lấy từ `answers`, không tính lại bằng JS.
 - `t` trong file này là giây tính từ mẫu Watch đầu tiên của buổi (`first_t`). Giờ video đổi sang giờ Watch qua `sync.json`.
-- Buổi chưa có `strokes.json` không vào file; nơi ghi báo số buổi bị bỏ lại.
+- Buổi quay không cần Watch: giờ gốc là `from_t` của `film.json`, `strokes` rỗng, có `plays`.
+- Buổi chưa có `strokes.json` (hay `plays.json`, với buổi không cần Watch) không vào file; nơi ghi báo số buổi bị bỏ lại.
 - Trường trống ghi `null`. Số làm tròn (nửa thì ra xa 0): `t` và mọi khoá `…_s` 3 chữ số thập phân; mét, m/s, `confidence` 2 chữ số (`confidence` 3); `swing_dps`, `curve` số nguyên. Số trong `answers` không làm tròn.
 - Người đọc bỏ qua khoá lạ. `schema` lớn hơn bản mình biết thì báo cập nhật, không đoán.
 
@@ -359,6 +433,11 @@ Một phần tử của `sessions`:
 | `strokes` | mảng cú, theo thứ tự `t`; đúng các cú có trong bảng cú (`ShotRow`), nhãn của người thắng nhãn model |
 | `curve_from_s`, `curve_step_s` | −1.0 và 0.02 |
 | `track` | `{step_s: 0.5, from_s, x: [...], y: [...]}` hoặc `null`: đường chạy đã làm mượt, toạ độ sân thật (chưa gập); chỗ không thấy người là `null` ở cả hai |
+| `devices` | các khối thiết bị của phiên, bỏ `id`; `[]` khi không biết |
+| `heart` | `{t: [...], bpm: [...]}`; không có số nào thì `null` |
+| `energy_kcal` | số nguyên hoặc `null` |
+| `plays` | mảng `{start_s, end_s, sure}`; `null` khi chưa tìm hoặc không đổi được giờ |
+| `film_s` | `to_t − from_t` của `film.json`; `null` khi không quay |
 | `blocks` | mảng `{block_id, trial_id, drill, arm, start_s, end_s}`; giờ `null` khi không đổi được |
 
 Một cú:
@@ -369,6 +448,7 @@ Một cú:
 | `kind`, `model_kind`, `confidence` | loại sau khi người sửa; loại model đoán (`null`: cú người chơi tự thêm); độ chắc của model, `null` khi `model_kind` là `null` |
 | `corrected`, `marked` | có nhãn của người; được bấm Mark trên Watch |
 | `outcome` | `in` / `net` / `out` / `unsure` / `null` |
+| `bpm` | nhịp tim lúc đánh, số nguyên hoặc `null` |
 | `swing_dps`, `run_mps`, `depth_m` | như `ShotRow`; cú tự thêm mà không có mẫu trong ±0.25 s thì `swing_dps` là `null` |
 | `x`, `y` | chỗ đứng đã gập về một nửa sân theo phép gập của app (`Court.fold`); `null` khi không thấy |
 | `curve` | tốc độ xoay cổ tay (°/s) nội suy tuyến tính mỗi 0.02 s từ −1.0 tới +1.0 s quanh cú, 101 số; điểm không có mẫu trong ±0.05 s là `null`, ngoài hai đầu bản ghi mà còn trong ±0.05 s thì lấy mẫu ngoài cùng; cả mảng `null` khi `measures_swing` sai hoặc không đọc được mẫu |
@@ -380,4 +460,23 @@ Một cú:
 - `miss`, `fatigue`: nguyên các trường của kết quả BQ4, BQ5 trong `fixtures/miss.json` (`verdict, n, available, next_look, without_position, unfinished, coefficient, ci_low, ci_high, running_rate, standing_rate, saved`); `miss` có thêm `running_count`, `standing_count`: số cú của mỗi nhóm trong `n`; `fatigue` có thêm `sessions`, `drill`, không có `without_position`, `running_rate`, `standing_rate`, `saved`. Cận vô hạn là `null`. Hai phần này có thêm `unverified_sessions`: số buổi `unverified` trong các buổi phép tính đã dùng (`SessionRows.unverified` của app).
 - `trials`: mảng `{trial_id, title, verdict, blocks_done, blocks_planned, diff, p}`; `diff`, `p` là `null` khi `verdict` là `not_enough`. Chỉ thử nghiệm đã chơi ít nhất một lượt, xếp theo `trial_id`; `title` là `drill` của lượt, nơi app ghi tên thử nghiệm.
 
-Đáp án chung: `fixtures/web-export.json` = `{input: {...}, expected: {...}}`, do Python sinh; Swift dựng cùng `input` phải ra cùng `expected`. `input` chứa nguyên nội dung các file JSON của hai buổi nhỏ, cùng mẫu cảm biến rút gọn, để test không cần thư mục phiên.
+Đáp án chung: `fixtures/web-export.json` = `{input: {...}, expected: {...}}`, do Python sinh; Swift dựng cùng `input` phải ra cùng `expected`. `input` chứa nguyên nội dung các file JSON của ba buổi nhỏ (một buổi có nhịp tim, một buổi không cần Watch), cùng mẫu cảm biến rút gọn, để test không cần thư mục phiên.
+
+## 8. Tài khoản và đồng bộ lên web
+
+Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` tạo mọi bảng và luật. App và trang web gọi thẳng REST, không thư viện. Địa chỉ và khoá công khai nằm ở `app/Phone/Resources/cloud.json` và `pages/data/tennis-cloud.json`, hai file cùng nội dung `{url, key}`; `url` rỗng thì phần tài khoản ghi là chưa mở, mọi phần khác vẫn chạy.
+
+| Bảng | Cột |
+|---|---|
+| `sessions` | `user_id, session_id, started_at, hash, data, updated_at`; khoá chính `(user_id, session_id)`; `data` là một phần tử `sessions` của mục 7 |
+| `answers` | `user_id` (khoá chính), `hash, data, updated_at`; `data` là `answers` của mục 7 |
+
+- Mỗi người chỉ đọc, ghi, xoá được dòng của mình (row level security). `rpc/delete_account` xoá tài khoản và mọi dòng của nó.
+- `hash`: 16 ký tự đầu của SHA-256 (hex) của `data` như đã gửi. iPhone gửi buổi có `hash` khác lần gửi trước, bằng upsert theo khoá chính, nên gửi lại không tạo dòng trùng.
+- Buổi xoá trên iPhone thì xoá dòng; đang mất mạng thì nhớ lại để xoá sau.
+- Buổi thuộc tài khoản gửi nó lần đầu (`owner` trong `SessionWork`, sổ riêng của app); đăng nhập tài khoản khác thì không gửi buổi ấy. Tài khoản bị xoá trong app, hay email ấy đăng ký lại thành tài khoản mới, thì các buổi của nó được gửi bằng tài khoản mới.
+- Người chơi đồng ý một lần cho mỗi tài khoản thì iPhone mới gửi.
+- Watch không đăng nhập: dữ liệu sang iPhone, iPhone gửi bằng tài khoản đang đăng nhập.
+- Web hỏi `session_id, hash` mỗi 20 giây khi trang đang mở, chỉ tải buổi mới hoặc đổi.
+- Không gửi video, tiếng, mẫu cảm biến gốc.
+- Token nằm trong Keychain (iPhone), `localStorage` (web). Mật khẩu không được lưu.

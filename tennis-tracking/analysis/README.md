@@ -41,7 +41,8 @@ python -m tennis_tracking export --model out/run/model.pt --out out/StrokeClassi
 | `fixtures` | sinh đáp án chung cho test Swift | `../fixtures/*.json` |
 | `synth --out <thư mục>` | dựng phiên giả, cùng `--seed` thì ra cùng dữ liệu | thư mục phiên, thêm `audio.wav`, `truth.json` |
 | `recover <phiên>` | đóng các chunk dở sau khi app bị tắt đột ngột | `motion/` |
-| `analyse <phiên> [--model model.pt] [--other-wrist-model model.pt]` | tìm cú, khớp giờ, gọi tên cú, lập bảng cú | `strokes.json`, `sync.json`, `shots.csv` |
+| `import-recording <file.csv> --device <device.json> --out <thư mục> --player <mã> --racket-hand right` | đổi bản ghi của cảm biến khác thành thư mục phiên | thư mục phiên mới |
+| `analyse <phiên> [--model model.pt] [--other-wrist-model model.pt]` | tìm cú, khớp giờ, gọi tên cú, tìm đoạn có bóng khi có tiếng, lập bảng cú | `strokes.json`, `sync.json`, `plays.json`, `shots.csv` |
 | `report <phiên>` | trả lời BQ1–BQ8, mỗi người chơi một phần | in ra màn hình; `--out` ghi `report.md`, `answers.json` |
 | `export-web <phiên> --out <file.json> [--player <mã>]` | gom các buổi đã `analyse` của một người cho trang web; `answers` chỉ có khi đưa đủ mọi buổi | một file `.json` |
 | `eda <phiên> --out <thư mục>` | trả lời tám câu EDA | PNG, `numbers.json`, `numbers.csv`, `report.md` có sẵn hình |
@@ -57,6 +58,8 @@ python -m tennis_tracking export --model out/run/model.pt --out out/StrokeClassi
 - Có `--model` thì `analyse` xét luôn các cú có hợp với tay đã khai không, và cảnh báo khi không hợp. Nó không đổi `session.json`.
 - `sync.json` có sẵn thì giữ, trừ khi nó là `failed`: lúc đó thử khớp lại. Muốn khớp lại từ tiếng vỗ tay và chuỗi cú: `--redo-sync`. Kết quả kém hơn không bao giờ thay kết quả tốt hơn.
 - Không đọc được tiếng thì không ghi `sync.json`, và lệnh báo rõ.
+- Buổi quay không cần Watch (`without_watch` trong `film.json`): `analyse` chỉ tìm đoạn có bóng.
+- `analyse` tìm đoạn có bóng bằng tiếng và cú của Watch. Nó không biết lúc nào trong hình không có ai: `positions.json` chỉ ghi chỗ của người đeo.
 - Chạy `analyse` không kèm model: cú đã có giữ nguyên loại cú, cú mới là `unknown`.
 - Kết quả trong `outcomes.json` không khớp với cú nào thì lệnh cảnh báo kèm số lượng.
 - `recover` từ chối khi thiếu chunk: chép lại từ iPhone trước. File bị thay thì giữ bản cũ `.bak`, chunk hỏng đổi tên `.corrupt`.
@@ -125,6 +128,32 @@ python -m tennis_tracking dataset --csv data/*.csv --mapping my-mapping.json --o
 - Có `segment` mà đoạn không có nhãn: đoạn đó bị bỏ, không coi là “không phải cú”.
 - Dữ liệu dưới 20 mẫu/giây bị loại hết, vì hai mẫu cách nhau quá 0.05 giây tính là khoảng trống.
 - Bộ nhập CSV chưa thử với file thật nào.
+
+## Nhập bản ghi của thiết bị khác
+
+Khác với mục trên: ở đây cả bản ghi thành một phiên, rồi `analyse`, `report`, `export-web` chạy như phiên của app.
+
+```bash
+python -m tennis_tracking import-recording swing.csv --device my-device.json --out sessions --player p1 --racket-hand right
+```
+
+`device.json` là khối thiết bị của `../docs/SPEC.md` mục 2, mẫu ở `examples/device.example.json`. Thiếu `id` thì lệnh tự tạo.
+
+| Kênh | Cột trong CSV | `unit` nhận được |
+|---|---|---|
+| | `t`: giây, tăng dần, dòng nào cũng có | |
+| `acceleration` | `acceleration_x`, `_y`, `_z`, đã bỏ trọng lực | `g`, `m/s2` |
+| `rotation` | `rotation_x`, `_y`, `_z` | `°/s`, `deg/s`, `rad/s` |
+| `gravity` | `gravity_x`, `_y`, `_z` | `g`, `m/s2` |
+| `attitude` | `attitude_x`, `_y`, `_z`, `_w` | `quaternion` |
+| `heart_rate`, `energy` | cùng tên; chỉ điền ở dòng có số mới, `energy` cộng dồn từ đầu buổi | `bpm`; `kcal` |
+
+- Thiết bị không đo kênh nào thì bỏ kênh ấy khỏi `device.json` và khỏi CSV. Lệnh ghi là vắng mặt, không điền 0.
+- Cột và `channels` lệch nhau thì lệnh dừng và nói rõ cột nào.
+- Dòng thiếu một số của cảm biến chuyển động bị bỏ, thành khoảng trống.
+- `placement` phải là `right_wrist`, `left_wrist` hoặc `racket_handle`.
+- `axes` chỉ ghi `core_motion` khi trục đúng như Apple Watch. `unknown` thì vẫn tìm cú và đo tốc độ vung, nhưng mọi cú là `unknown`: đoán loại cú trên trục lạ sẽ sai.
+- Lệnh này mới thử với dữ liệu dựng sẵn, chưa thử với thiết bị thật nào.
 
 ## Kiểm
 

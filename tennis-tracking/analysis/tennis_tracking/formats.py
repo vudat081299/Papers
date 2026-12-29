@@ -18,6 +18,7 @@ SAMPLE = np.dtype([
     ("t", "<f8"), ("seq", "<u4"), ("flags", "<u4"), ("acc", "<f4", 3),
     ("gyro", "<f4", 3), ("gravity", "<f4", 3), ("quat", "<f4", 3),
 ])
+GROUPS = ("acc", "gyro", "gravity", "quat")  # bit i of `absent` set: group i is not in the samples of the file
 assert MOTION_HEADER.size == 32 and SAMPLE.itemsize == 64
 
 RECORD_FILES = ("calibration", "labels", "outcomes", "positions", "blocks")
@@ -27,29 +28,59 @@ class FormatError(ValueError):
     pass
 
 
-def encode_motion(samples: np.ndarray, chunk_index: int, closed: bool = True) -> bytes:
-    body = np.asarray(samples, dtype=SAMPLE).tobytes()
+def layout(absent: int) -> np.dtype:
+    """One sample in a file without some of the groups."""
+    if absent >> len(GROUPS):
+        raise FormatError(f"tmot: unknown groups are absent ({absent:#x})")
+    return np.dtype([(name, SAMPLE[name]) for name in SAMPLE.names if name not in GROUPS or not absent >> GROUPS.index(name) & 1])
+
+
+def absent_groups(names) -> int:
+    return sum(1 << GROUPS.index(name) for name in names)
+
+
+def _body(samples: np.ndarray, absent: int) -> bytes:
+    part = np.empty(len(samples), dtype=layout(absent))
+    for name in part.dtype.names:
+        part[name] = samples[name]
+    return part.tobytes()
+
+
+def encode_motion(samples: np.ndarray, chunk_index: int, closed: bool = True, absent: int = 0) -> bytes:
+    body = _body(samples, absent)
     first = float(samples["t"][0]) if len(samples) else 0.0
     count, crc = (len(samples), zlib.crc32(body)) if closed else (0, 0)
-    return MOTION_HEADER.pack(b"TMOT", 1, 32, 64, 0, chunk_index, count, first, crc) + body
+    return MOTION_HEADER.pack(b"TMOT", 1, 32, layout(absent).itemsize, absent, chunk_index, count, first, crc) + body
 
 
 def decode_motion(data: bytes) -> tuple[np.ndarray, int, bool]:
-    """Samples, chunk index, and whether the chunk had been closed."""
+    """Samples, chunk index, and whether the chunk had been closed. A group the file does not have reads as 0: ask `motion_absent`."""
     if len(data) < 32:
         raise FormatError("tmot: shorter than its header")
-    magic, version, header, size, _, index, count, _, crc = MOTION_HEADER.unpack_from(data)
-    if magic != b"TMOT" or version != 1 or header != 32 or size != 64:
+    magic, version, header, size, absent, index, count, _, crc = MOTION_HEADER.unpack_from(data)
+    if magic != b"TMOT" or version != 1 or header != 32 or size != layout(absent).itemsize:
         raise FormatError("tmot: not a version 1 motion file")
     body = data[32:]
     if count == 0 and crc == 0:
-        whole = len(body) // 64
-        return np.frombuffer(body[: whole * 64], dtype=SAMPLE).copy(), index, len(body) == 0
-    if len(body) != count * 64:
-        raise FormatError(f"tmot: header says {count} samples, file holds {len(body) / 64:g}")
+        whole = len(body) // size
+        return _whole_samples(body[: whole * size], absent), index, len(body) == 0
+    if len(body) != count * size:
+        raise FormatError(f"tmot: header says {count} samples, file holds {len(body) / size:g}")
     if zlib.crc32(body) != crc:
         raise FormatError("tmot: CRC mismatch")
-    return np.frombuffer(body, dtype=SAMPLE).copy(), index, True
+    return _whole_samples(body, absent), index, True
+
+
+def _whole_samples(body: bytes, absent: int) -> np.ndarray:
+    part = np.frombuffer(body, dtype=layout(absent))
+    samples = np.zeros(len(part), dtype=SAMPLE)
+    for name in part.dtype.names:
+        samples[name] = part[name]
+    return samples
+
+
+def motion_absent(data: bytes) -> int:
+    return MOTION_HEADER.unpack_from(data)[4] if len(data) >= 32 else 0
 
 
 def encode_frames(times) -> bytes:
@@ -93,13 +124,17 @@ def chunk_path(directory: Path, index: int) -> Path:
     return Path(directory) / "motion" / f"chunk-{index:05d}.tmot"
 
 
-def _manifest(session_id: str, sample_rate: float, samples: np.ndarray, chunks: list[dict], marks) -> dict:
+EXTRA_KEYS = ("clock_offset", "device", "heart", "energy_kcal")
+
+
+def _manifest(session_id: str, sample_rate: float, samples: np.ndarray, chunks: list[dict], marks, extra=None) -> dict:
+    """`extra`: the keys a manifest may have or not, `EXTRA_KEYS`."""
     n = len(samples)
     return {
         "session_id": session_id, "sample_rate": sample_rate, "sample_count": n,
         "first_t": float(samples["t"][0]) if n else 0.0, "last_t": float(samples["t"][-1]) if n else 0.0,
         "gaps": find_gaps(samples), "marks": [float(m) for m in marks], "chunks": chunks,
-    }
+    } | {k: v for k, v in (extra or {}).items() if k in EXTRA_KEYS and v is not None}
 
 
 def _chunk_info(index: int, data: bytes) -> dict:
@@ -107,17 +142,18 @@ def _chunk_info(index: int, data: bytes) -> dict:
     return {"index": index, "count": count, "crc32": crc, "bytes": len(data)}
 
 
-def write_motion(directory: Path, session_id: str, samples: np.ndarray, sample_rate: float = config.SAMPLE_RATE, marks=()) -> dict:
-    """Split into 60 s chunks and write the manifest last."""
+def write_motion(directory: Path, session_id: str, samples: np.ndarray, sample_rate: float = config.SAMPLE_RATE, marks=(),
+                 absent: int = 0, **extra) -> dict:
+    """Split into 60 s chunks and write the manifest last. `extra`: any of `EXTRA_KEYS`."""
     folder = Path(directory) / "motion"
     folder.mkdir(parents=True, exist_ok=True)
     slot = np.floor((samples["t"] - samples["t"][0]) / config.CHUNK_SECONDS).astype(int) if len(samples) else np.empty(0, int)
     chunks = []
     for index, value in enumerate(np.unique(slot)):
-        data = encode_motion(samples[slot == value], index)
+        data = encode_motion(samples[slot == value], index, absent=absent)
         chunk_path(directory, index).write_bytes(data)
         chunks.append(_chunk_info(index, data))
-    manifest = _manifest(session_id, sample_rate, samples, chunks, marks)
+    manifest = _manifest(session_id, sample_rate, samples, chunks, marks, extra)
     write_json(folder / "manifest.json", manifest)
     return manifest
 
@@ -209,7 +245,7 @@ def recover_motion(directory: Path, session_id: str, sample_rate: float = config
         if fine and target == path:
             data = path.read_bytes()
         else:
-            data = encode_motion(samples, index)
+            data = encode_motion(samples, index, absent=motion_absent(path.read_bytes()))
             _set_aside(path, ".bak")
             temporary = target.with_name(target.name + ".tmp")
             temporary.write_bytes(data)
@@ -217,7 +253,7 @@ def recover_motion(directory: Path, session_id: str, sample_rate: float = config
         parts.append(samples)
         chunks.append(_chunk_info(index, data))
     marks = read_json(folder / "marks.partial.json", (old or {}).get("marks", []))
-    manifest = _manifest(session_id, sample_rate, np.concatenate(parts), chunks, marks)
+    manifest = _manifest(session_id, sample_rate, np.concatenate(parts), chunks, marks, (old or {}) | (read_json(folder / "vitals.partial.json") or {}))
     if manifest != old:
         if old is not None:
             _set_aside(manifest_path, ".bak")
@@ -246,6 +282,25 @@ class Session:
 
     def manifest(self) -> dict | None:
         return read_json(self.path / "motion" / "manifest.json")
+
+    def absent(self) -> int:
+        """Groups that some chunk of the motion does not have."""
+        found = 0
+        for path in (self.path / "motion").glob("chunk-*.tmot"):
+            with path.open("rb") as file:
+                found |= motion_absent(file.read(MOTION_HEADER.size))
+        return found
+
+    def film(self) -> dict | None:
+        return read_json(self.path / "film.json")
+
+    def plays(self) -> dict | None:
+        return read_json(self.path / "plays.json")
+
+    @property
+    def film_only(self) -> bool:
+        """Filmed without a Watch, by choice; a Watch whose files are not here yet is another matter."""
+        return self.manifest() is None and bool((self.film() or {}).get("without_watch"))
 
     def frames(self) -> np.ndarray | None:
         path = self.path / "frames.tfrm"

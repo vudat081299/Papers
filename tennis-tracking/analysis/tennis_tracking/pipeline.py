@@ -8,7 +8,7 @@ import uuid
 import numpy as np
 import pandas as pd
 
-from . import config, detect, formats, media, scan, shots, sync, window
+from . import config, detect, devices, formats, media, plays, scan, shots, sync, window
 from .formats import Session
 
 CLOCK_RANK = {"failed": 0, "unverified": 1, "ok": 2}
@@ -46,17 +46,22 @@ def _watch_strokes(session: Session, motion: np.ndarray) -> np.ndarray:
     return np.array([s["t_watch"] for s in (session.strokes() or {"strokes": []})["strokes"]])
 
 
-def match_clocks(session: Session, motion: np.ndarray, redo: bool = False) -> dict | None:
+def hear(session: Session) -> np.ndarray | None:
+    """Every short loud sound of the film; None without readable sound or frame times."""
+    audio, frames = media.load_audio(session), session.frames()
+    return None if audio is None or frames is None or not len(frames) else sync.audio_onsets(*audio, float(frames[0]))
+
+
+def match_clocks(session: Session, motion: np.ndarray, hits: np.ndarray | None, redo: bool = False) -> dict | None:
     """The stored match is kept unless it failed or `redo`; a worse one never replaces it.
     None: nothing stored and no sound to work with, so there is no result to store."""
     existing = session.sync()
     if existing and existing["status"] != "failed" and not redo:
         return existing
-    audio, frames = media.load_audio(session), session.frames()
-    if audio is None or frames is None or not len(frames):
+    frames = session.frames()
+    if hits is None:
         warn(f"{session.id}: no readable sound or frame times, clocks not matched")
         return existing
-    hits = sync.audio_onsets(*audio, float(frames[0]))
     # The shared folder does not say what time of day either clock showed, only that both devices started together.
     found = sync.resolve(sync.watch_claps(motion["t"], motion["acc"]), sync.rhythm_clusters(hits), _watch_strokes(session, motion), hits,
                          expected=float(frames[0]) - float(motion["t"][0]), knows_real_time=False)
@@ -78,6 +83,8 @@ def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predi
     worn = _is_racket_wrist(session)
     if not worn:
         predict, model_version = other or (None, None)
+    if not devices.can_name_kinds(session):
+        predict = model_version = None
     force, gyro = window.channels(motion, session.info["racket_hand"])
     scanned = None if worn or predict is None else scan.scan(t, force, gyro, predict)
     if scanned is not None:
@@ -113,6 +120,8 @@ def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predi
 def load_rows(session: Session) -> list[shots.ShotRow]:
     """Rows from the current strokes, labels and outcomes; run `analyse` first."""
     found = session.strokes()
+    if found is None and session.film_only:
+        return []
     if found is None:
         raise formats.FormatError(f"{session.path}: no strokes.json, run analyse first")
     clock, labels, outcomes = session.sync(), session.records("labels"), session.records("outcomes")
@@ -124,10 +133,10 @@ def load_rows(session: Session) -> list[shots.ShotRow]:
     if manifest is None or {r["event_id"] for r in labels} - {s["event_id"] for s in strokes}:
         motion = session.motion()
     start = manifest["first_t"] if manifest else float(motion["t"][0])
-    dps = detect.gyro_dps(motion["gyro"]) if motion is not None else None
+    dps = detect.gyro_dps(motion["gyro"]) if motion is not None and devices.measures(session, "rotation") else None
 
     def locate(at):
-        return to_video(clock, at), detect.swing_dps(motion["t"], dps, at)
+        return to_video(clock, at), None if dps is None else detect.swing_dps(motion["t"], dps, at)
 
     return shots.build(session.info, strokes, labels, outcomes, session.records("positions"), start, locate)
 
@@ -141,12 +150,27 @@ def lost_outcomes(session: Session) -> int:
     return shots.attach_outcomes(events, session.records("outcomes"))[1]
 
 
+def find_plays(session: Session, hits: np.ndarray, strokes: list[dict]) -> dict:
+    """`positions.json` says only where the wearer was, so whether anybody was in the picture is not known here."""
+    frames = session.frames()
+    played = [s["t_video"] for s in strokes if s["t_video"] is not None]
+    return {"config": plays.CONFIG, "hits": hits.tolist(), "plays": plays.find(hits, played, [], float(frames[0]), float(frames[-1]))}
+
+
 def analyse(session: Session, predict=None, classes=config.MODEL_CLASSES, model_version=None, redo_sync=False, other=None) -> list[shots.ShotRow]:
-    motion = session.motion()
-    clock = match_clocks(session, motion, redo_sync)
-    if clock is not None:
-        session.write("sync", clock)
-    session.write("strokes", find_strokes(session, motion, clock, predict, classes, model_version, other))
+    hits, strokes = hear(session), []
+    if not session.film_only:
+        motion = session.motion()
+        clock = match_clocks(session, motion, hits, redo_sync)
+        if clock is not None:
+            session.write("sync", clock)
+        found = find_strokes(session, motion, clock, predict, classes, model_version, other)
+        session.write("strokes", found)
+        strokes = found["strokes"]
+    if hits is not None:
+        session.write("plays", find_plays(session, hits, strokes))
+    elif session.film_only:
+        warn(f"{session.id}: no readable sound or frame times, plays not found")
     rows = load_rows(session)
     lost = lost_outcomes(session)
     if lost:

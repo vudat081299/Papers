@@ -30,6 +30,23 @@ final class TransferTests: XCTestCase {
         XCTAssertEqual(count, 16_000)
     }
 
+    /// The Watch goes on with a session that is here in full: its new chunk is kept, and the ack waits for the new manifest.
+    func testAChunkAfterTheManifestIsKeptWithoutAnAck() async throws {
+        let fixture = try SessionFixture()
+        try await fixture.send()
+        let acks = fixture.events.acks.count
+        let index = fixture.manifest.chunks.count
+        let data = MotionFile.encode([MotionSample(t: 9_999, seq: 16_000, acc: .zero, gyro: .zero, gravity: .zero, quat: .zero)], chunkIndex: index)
+        let file = SessionFixture.temporary()
+        try data.write(to: file)
+        try fixture.inbox.accept(file: file, metadata: TransferMetadata(kind: .chunk, sessionID: fixture.id, index: index, crc32: try MotionFile.info(data).crc32, count: 1))
+        await fixture.inbox.drain()
+        XCTAssertEqual(fixture.events.acks.count, acks)
+        XCTAssertEqual(try Data(contentsOf: fixture.repository.folder(fixture.id).appendingPathComponent(SessionStore.File.chunk(index))), data)
+        let count = try await fixture.repository.motion(fixture.id).count
+        XCTAssertEqual(count, 16_000)
+    }
+
     func testDamagedFileIsReportedAndDoesNotReplaceAGoodOne() async throws {
         let fixture = try SessionFixture()
         try await fixture.send()

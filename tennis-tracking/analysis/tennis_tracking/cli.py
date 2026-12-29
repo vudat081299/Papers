@@ -35,7 +35,7 @@ def cmd_synth(a):
 
 
 def cmd_analyse(a):
-    from . import hands, pipeline
+    from . import devices, hands, pipeline
 
     predict, info = _load_model(a.model) if a.model else (None, {"classes": config.MODEL_CLASSES, "version": None})
     other = None
@@ -45,7 +45,7 @@ def cmd_analyse(a):
     for s in formats.find_sessions(a.sessions):
         rows = pipeline.analyse(s, predict, info["classes"], info["version"], a.redo_sync, other)
         print(f"{s.id}: {len(rows)} shots, clock {(s.sync() or {'status': 'not matched'})['status']}")
-        if predict and "none" in info["classes"] and (found := hands.check(s.motion(), s.info, predict)) not in (hands.FINE, hands.TOO_FEW):
+        if predict and not s.film_only and devices.can_name_kinds(s) and "none" in info["classes"] and (found := hands.check(s.motion(), s.info, predict)) not in (hands.FINE, hands.TOO_FEW):
             pipeline.warn(f"{s.id}: the declared hands may be wrong ({found}); ask the player")
 
 
@@ -54,6 +54,19 @@ def cmd_recover(a):
         old = s.manifest() or {}
         m = formats.recover_motion(s.path, s.id, old.get("sample_rate", config.SAMPLE_RATE))
         print(f"{s.id}: {m['sample_count']:,} samples in {len(m['chunks'])} chunks, {len(m['gaps'])} gaps")
+
+
+def cmd_import_recording(a):
+    from . import devices, import_recording
+
+    folder = import_recording.run(a.csv, a.device, a.out, player=a.player, racket_hand=a.racket_hand, started_at=a.started_at, drill=a.drill)
+    s = formats.Session(folder)
+    m = s.manifest()
+    print(f"{folder}  {m['sample_count']:,} samples at {m['sample_rate']:g}/s, {len(m['gaps'])} gaps")
+    if not devices.measures(s, "rotation"):
+        print("no rotation: strokes cannot be found in this recording")
+    elif not devices.can_name_kinds(s):
+        print("strokes will be found but not named: that needs acceleration, gravity, the axes of Core Motion and 50 samples/s")
 
 
 def cmd_report(a):
@@ -213,7 +226,15 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--video-fps", type=int, default=60)
     p = add("recover", cmd_recover, "close chunks left open by a crash and rebuild the manifest")
     p.add_argument("sessions", nargs="+")
-    p = add("analyse", cmd_analyse, "write strokes.json, sync.json and shots.csv")
+    p = add("import-recording", cmd_import_recording, "turn a CSV of another sensor into a session folder")
+    p.add_argument("csv")
+    p.add_argument("--device", required=True, help="the device block, see examples/device.example.json")
+    p.add_argument("--out", required=True, help="the folder that holds the session folders")
+    p.add_argument("--player", required=True, help="player_id")
+    p.add_argument("--racket-hand", required=True, choices=("right", "left"))
+    p.add_argument("--started-at", help="ISO 8601 with a time zone; now when left out")
+    p.add_argument("--drill")
+    p = add("analyse", cmd_analyse, "write strokes.json, sync.json, plays.json and shots.csv")
     p.add_argument("sessions", nargs="+")
     p.add_argument("--model", help="model.pt; without it every stroke is unknown until labelled")
     p.add_argument("--other-wrist-model", help="model.pt for sessions with the Watch on the wrist without the racket")

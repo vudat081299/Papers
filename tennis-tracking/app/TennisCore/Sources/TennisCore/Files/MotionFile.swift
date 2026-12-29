@@ -13,6 +13,7 @@ public enum MotionFileError: Error, Equatable, Sendable {
 
 public enum MotionFile {
     public static let headerSize = 32
+    /// With every group there.
     public static let sampleSize = 64
     public static let version: UInt16 = 1
     private static let magic = Data("TMOT".utf8)
@@ -22,6 +23,9 @@ public enum MotionFile {
         public var count: Int
         public var firstT: Double
         public var crc32: UInt32
+        /// Groups the samples of this file do not have.
+        public var absent: MotionGroups
+        var sampleSize: Int { MotionFile.sampleSize(without: absent) }
         /// Both fields stay 0 until the file is closed.
         public var isClosed: Bool { count > 0 || crc32 != 0 }
     }
@@ -31,11 +35,13 @@ public enum MotionFile {
         return "chunk-" + String(repeating: "0", count: max(0, 5 - digits.count)) + digits + ".tmot"
     }
 
+    static func sampleSize(without absent: MotionGroups) -> Int { 16 + 12 * (4 - absent.rawValue.nonzeroBitCount) }
+
     /// A finished file.
-    public static func encode(_ samples: [MotionSample], chunkIndex: Int) -> Data {
-        let body = payload(samples)
+    public static func encode(_ samples: [MotionSample], chunkIndex: Int, absent: MotionGroups = []) -> Data {
+        let body = payload(samples, absent: absent)
         var data = header(index: chunkIndex, count: samples.count, firstT: samples.first?.t ?? 0,
-                          crc32: CRC32.checksum(body))
+                          crc32: CRC32.checksum(body), absent: absent)
         data.append(body)
         return data
     }
@@ -43,22 +49,8 @@ public enum MotionFile {
     public static func decode(_ data: Data) throws -> [MotionSample] {
         let header = try self.header(of: data)
         let body = data.count - headerSize
-        let count: Int
-        if header.isClosed {
-            guard body == header.count * sampleSize else {
-                throw MotionFileError.countMismatch(expected: header.count, found: body / sampleSize)
-            }
-            let found = CRC32.checksum(data.dropFirst(headerSize))
-            guard found == header.crc32 else {
-                throw MotionFileError.checksumMismatch(expected: header.crc32, found: found)
-            }
-            count = header.count
-        } else {
-            count = body / sampleSize
-        }
-        return data.withUnsafeBytes { raw in
-            (0..<count).map { sample(in: raw, at: headerSize + $0 * sampleSize) }
-        }
+        if header.isClosed { try check(data, header) }
+        return samples(in: data, from: headerSize, count: header.isClosed ? header.count : body / header.sampleSize, absent: header.absent)
     }
 
     public static func header(of data: Data) throws -> Header {
@@ -68,11 +60,12 @@ public enum MotionFile {
             guard version == self.version else { throw MotionFileError.unsupportedVersion(Int(version)) }
             let headerBytes: UInt16 = integer(raw, 6)
             let sampleBytes: UInt16 = integer(raw, 8)
-            guard Int(headerBytes) == headerSize, Int(sampleBytes) == sampleSize else {
+            let absent = MotionGroups(rawValue: integer(raw, 10))
+            guard Int(headerBytes) == headerSize, absent.isSubset(of: .all), Int(sampleBytes) == sampleSize(without: absent) else {
                 throw MotionFileError.unsupportedLayout
             }
             return Header(chunkIndex: Int(integer(raw, 12) as UInt32), count: Int(integer(raw, 16) as UInt32),
-                          firstT: Double(bitPattern: integer(raw, 20)), crc32: integer(raw, 28))
+                          firstT: Double(bitPattern: integer(raw, 20)), crc32: integer(raw, 28), absent: absent)
         }
     }
 
@@ -80,24 +73,26 @@ public enum MotionFile {
     public static func info(_ data: Data) throws -> MotionChunkInfo {
         let header = try self.header(of: data)
         guard header.isClosed else { throw MotionFileError.notClosed }
-        let samples = (data.count - headerSize) / sampleSize
-        guard data.count == headerSize + header.count * sampleSize else {
-            throw MotionFileError.countMismatch(expected: header.count, found: samples)
-        }
-        let found = CRC32.checksum(data.dropFirst(headerSize))
-        guard found == header.crc32 else {
-            throw MotionFileError.checksumMismatch(expected: header.crc32, found: found)
-        }
-        return MotionChunkInfo(index: header.chunkIndex, count: header.count, crc32: found, bytes: data.count)
+        try check(data, header)
+        return MotionChunkInfo(index: header.chunkIndex, count: header.count, crc32: header.crc32, bytes: data.count)
     }
 
-    static func header(index: Int, count: Int, firstT: Double, crc32: UInt32) -> Data {
+    private static func check(_ data: Data, _ header: Header) throws {
+        let body = data.count - headerSize
+        guard body == header.count * header.sampleSize else {
+            throw MotionFileError.countMismatch(expected: header.count, found: body / header.sampleSize)
+        }
+        let found = CRC32.checksum(data.dropFirst(headerSize))
+        guard found == header.crc32 else { throw MotionFileError.checksumMismatch(expected: header.crc32, found: found) }
+    }
+
+    static func header(index: Int, count: Int, firstT: Double, crc32: UInt32, absent: MotionGroups = []) -> Data {
         var data = Data(capacity: headerSize)
         data.append(magic)
         data.appendInteger(version)
         data.appendInteger(UInt16(headerSize))
-        data.appendInteger(UInt16(sampleSize))
-        data.appendInteger(UInt16(0))
+        data.appendInteger(UInt16(sampleSize(without: absent)))
+        data.appendInteger(absent.rawValue)
         data.appendInteger(UInt32(index))
         data.appendInteger(UInt32(count))
         data.appendInteger(firstT.bitPattern)
@@ -105,13 +100,14 @@ public enum MotionFile {
         return data
     }
 
-    static func payload(_ samples: [MotionSample]) -> Data {
+    static func payload(_ samples: [MotionSample], absent: MotionGroups = []) -> Data {
         var data = Data(capacity: samples.count * sampleSize)
         for sample in samples {
             data.appendInteger(sample.t.bitPattern)
             data.appendInteger(sample.seq)
             data.appendInteger(sample.flags)
-            for vector in [sample.acc, sample.gyro, sample.gravity, sample.quat] {
+            for (group, vector) in [(MotionGroups.acc, sample.acc), (.gyro, sample.gyro), (.gravity, sample.gravity), (.quat, sample.quat)]
+            where !absent.contains(group) {
                 data.appendInteger(vector.x.bitPattern)
                 data.appendInteger(vector.y.bitPattern)
                 data.appendInteger(vector.z.bitPattern)
@@ -120,15 +116,24 @@ public enum MotionFile {
         return data
     }
 
-    private static func sample(in raw: UnsafeRawBufferPointer, at offset: Int) -> MotionSample {
-        func vector(_ start: Int) -> Vec3 {
-            Vec3(x: Float(bitPattern: integer(raw, offset + start)),
-                 y: Float(bitPattern: integer(raw, offset + start + 4)),
-                 z: Float(bitPattern: integer(raw, offset + start + 8)))
+    /// `data` must hold them all.
+    static func samples(in data: Data, from start: Int, count: Int, absent: MotionGroups) -> [MotionSample] {
+        let size = sampleSize(without: absent)
+        return data.withUnsafeBytes { raw in
+            (0..<count).map { index in
+                let begin = start + index * size
+                var offset = begin + 16
+                func next(_ group: MotionGroups) -> Vec3 {
+                    guard !absent.contains(group) else { return .zero }
+                    defer { offset += 12 }
+                    return Vec3(x: Float(bitPattern: integer(raw, offset)), y: Float(bitPattern: integer(raw, offset + 4)),
+                                z: Float(bitPattern: integer(raw, offset + 8)))
+                }
+                // The arguments are read from left to right, the order of the file.
+                return MotionSample(t: Double(bitPattern: integer(raw, begin)), seq: integer(raw, begin + 8), flags: integer(raw, begin + 12),
+                                    acc: next(.acc), gyro: next(.gyro), gravity: next(.gravity), quat: next(.quat))
+            }
         }
-        return MotionSample(t: Double(bitPattern: integer(raw, offset)), seq: integer(raw, offset + 8),
-                            flags: integer(raw, offset + 12), acc: vector(16), gyro: vector(28),
-                            gravity: vector(40), quat: vector(52))
     }
 }
 

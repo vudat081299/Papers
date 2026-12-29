@@ -2,26 +2,6 @@ import Foundation
 import XCTest
 @testable import TennisCore
 
-private final class FakeSender: FileSender, @unchecked Sendable {
-    private let lock = NSLock()
-    private var files: [(URL, TransferMetadata)] = []
-    private var ready = true
-    private(set) var sentCount = 0
-
-    var canSend: Bool { get { lock.withLock { ready } } set { lock.withLock { ready = newValue } } }
-    func queued() -> [TransferMetadata] { lock.withLock { files.map(\.1) } }
-    func send(_ file: URL, metadata: TransferMetadata) { lock.withLock { files.append((file, metadata)); sentCount += 1 } }
-    func cancel(sessionID: String) { lock.withLock { files.removeAll { $0.1.sessionID == sessionID } } }
-    func takeFirst() -> (URL, TransferMetadata)? { lock.withLock { files.isEmpty ? nil : files.removeFirst() } }
-}
-
-private final class Box<T>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var stored: [T] = []
-    func add(_ value: T) { lock.withLock { stored.append(value) } }
-    var values: [T] { lock.withLock { stored } }
-}
-
 final class RecordingTests: XCTestCase {
     private var root: URL!
     private var store: SessionStore { SessionStore(root: root) }

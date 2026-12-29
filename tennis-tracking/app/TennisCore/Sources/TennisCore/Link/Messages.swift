@@ -145,7 +145,8 @@ public struct BlockCue: Equatable, Sendable {
 /// Everything the Watch should know about the iPhone. Sent whole at every change and every few seconds, the newest wins,
 /// so a lost message repairs itself.
 public struct PhoneState: Equatable, Sendable {
-    public enum Camera: String, Sendable { case filming, paused, stopped }
+    /// `off`: this session is not filmed, and nobody misses the camera.
+    public enum Camera: String, Sendable { case filming, paused, stopped, off }
     public enum Warning: Equatable, Sendable {
         case paused(String), stopped(String)
         /// No word for a while, which may only mean distance.
@@ -162,13 +163,15 @@ public struct PhoneState: Equatable, Sendable {
     /// Why the camera is not filming, as part of a sentence. Empty while it films.
     public var reason: String
     public var block: BlockCue?
+    /// Somebody is watching the wrist on the iPhone, so the Watch sends `LivePacket`s.
+    public var live: Bool
     /// Unix time. A stored state can arrive hours later.
     public var sentAt: Double
 
     public init(session: SessionInfo, wantsRecording: Bool = true, camera: Camera = .filming, reason: String = "",
-                block: BlockCue? = nil, sentAt: Double = Date().timeIntervalSince1970) {
+                block: BlockCue? = nil, live: Bool = false, sentAt: Double = Date().timeIntervalSince1970) {
         self.session = session; self.wantsRecording = wantsRecording; self.camera = camera
-        self.reason = reason; self.block = block; self.sentAt = sentAt
+        self.reason = reason; self.block = block; self.live = live; self.sentAt = sentAt
     }
 
     init?(dictionary: [String: Any]) {
@@ -176,13 +179,15 @@ public struct PhoneState: Equatable, Sendable {
               let wants = dictionary["recording"] as? Bool, let camera = (dictionary["camera"] as? String).flatMap(Camera.init(rawValue:)),
               let sentAt = number(dictionary["sent_at"]) else { return nil }
         self.init(session: session, wantsRecording: wants, camera: camera, reason: dictionary["reason"] as? String ?? "",
-                  block: (dictionary["block"] as? [String: Any]).flatMap(BlockCue.init(dictionary:)), sentAt: sentAt)
+                  block: (dictionary["block"] as? [String: Any]).flatMap(BlockCue.init(dictionary:)),
+                  live: dictionary["live"] as? Bool ?? false, sentAt: sentAt)
     }
 
     var dictionary: [String: Any] {
         var result: [String: Any] = ["type": "phone", "session": session.dictionary, "recording": wantsRecording,
                                      "camera": camera.rawValue, "reason": reason, "sent_at": sentAt]
         result["block"] = block?.dictionary
+        if live { result["live"] = true }
         return result
     }
 
@@ -193,6 +198,7 @@ public struct PhoneState: Equatable, Sendable {
         case .stopped: return .stopped(reason)
         case .paused: return .paused(reason)
         case .filming: return silence > Self.silentAfterSeconds ? .silent : nil
+        case .off: return nil
         }
     }
 }

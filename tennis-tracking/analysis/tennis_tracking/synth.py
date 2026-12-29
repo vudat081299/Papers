@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
 
-from . import config, court, formats
+from . import config, court, devices, formats
 from .fixtures import camera_points
 from .stats import trial_plan
 
@@ -150,6 +150,28 @@ def _movement(rng, times, running, length):
     return speed, np.c_[x, y], t, np.c_[np.interp(t, at_t, at_x), np.interp(t, at_t, at_y)]
 
 
+def _heart(rng, times, length, t0) -> list[dict]:
+    """A reading every five seconds or so: up while the ball is in play, slowly down in the breaks."""
+    t, bpm, out = 2.0, 95.0, []
+    while t < length:
+        busy = float(np.sum((times > t - 20) & (times <= t))) / 5
+        bpm += (100 + 55 * min(busy, 1) - bpm) * 0.12 + rng.normal(0, 1.2)
+        out.append({"t": round(t0 + t, 3), "bpm": int(round(bpm))})
+        t += rng.uniform(4.5, 5.5)
+    return out
+
+
+def _devices(session_id: str, settings: Settings) -> tuple[dict, dict]:
+    """The Watch and the camera of a made-up session; the ids only look like the ones of real devices."""
+    rate = config.SAMPLE_RATE
+    watch = [devices.channel("acceleration", rate), devices.channel("rotation", rate, config.GYRO_LIMIT_DPS), devices.channel("gravity", rate),
+             devices.channel("attitude", rate), devices.channel("heart_rate"), devices.channel("energy")]
+    film = [devices.channel("video", settings.video_fps, 1080)] + ([devices.channel("audio", AUDIO_RATE)] if settings.audio else [])
+    ids = [str(uuid.uuid5(uuid.UUID(session_id), name)) for name in ("watch", "phone")]
+    return (devices.block(ids[0], "watch", "right_wrist", watch, model="synthetic", axes="core_motion"),
+            devices.block(ids[1], "phone", "tripod", film, model="synthetic"))
+
+
 def _moment(minutes: float) -> datetime:
     return datetime(2026, 1, 1, 8, tzinfo=timezone.utc) + timedelta(minutes=minutes)
 
@@ -175,7 +197,10 @@ def make_session(root, seed: int, player: str = "synthetic-1", day: int = 0, set
     to_video = lambda rel: a * (t0 + np.asarray(rel)) + b  # noqa: E731
 
     samples, peaks = _motion(rng, settings, _player(player), t0, times, kinds, twirls, claps, length)
-    formats.write_motion(folder, session_id, samples, marks=[t0 + times[n // 2]])
+    watch, camera = _devices(session_id, settings)
+    # A stream of its own, so that the rest of a session stays the same.
+    heart = _heart(np.random.default_rng([seed, day, 7]), times, length, t0)
+    formats.write_motion(folder, session_id, samples, marks=[t0 + times[n // 2]], device=watch, heart=heart, energy_kcal=round(0.11 * length, 1))
     video_start = 1.5
     frames = to_video(video_start) + np.arange(int((length - video_start) * settings.video_fps)) / settings.video_fps
     (folder / "frames.tfrm").write_bytes(formats.encode_frames(frames))
@@ -230,6 +255,7 @@ def make_session(root, seed: int, player: str = "synthetic-1", day: int = 0, set
     names = [k for k in court.POINTS if k != "net_center"]
     taps = camera_points(names) + rng.normal(0, 1.0, (len(names), 2))
     points = [{"name": k, "px": round(float(p), 2), "py": round(float(q), 2)} for k, (p, q) in zip(names, taps)]
+    film = {"device": camera, "keeps": "all", "from_t": float(frames[0]), "to_t": float(frames[-1])}
     truth = {
         "synthetic": True, "session_id": session_id, "seed": seed, "clock": {"a": a, "b": b},
         "claps_watch": [[t0 + c + d for d in CLAP] for c in claps], "twirls": (t0 + twirls).tolist(),
@@ -243,7 +269,7 @@ def make_session(root, seed: int, player: str = "synthetic-1", day: int = 0, set
         "path": [[float(to_video(q)), round(float(p[0]), 3), round(float(p[1]), 3)] for q, p in zip(path_t, path)],
         "effects": {"run": settings.run_effect, "depth": settings.depth_effect, "trial": settings.trial_effect},
     }
-    for name, value in (("session", info), ("calibration", [court.calibration(points, 1920, 1080, float(frames[0]))]),
+    for name, value in (("session", info), ("film", film), ("calibration", [court.calibration(points, 1920, 1080, float(frames[0]))]),
                         ("labels", labels), ("outcomes", outcomes), ("positions", positions), ("blocks", blocks), ("truth", truth)):
         formats.write_json(folder / f"{name}.json", value)
     return truth | {"folder": str(folder)}

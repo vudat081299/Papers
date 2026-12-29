@@ -280,11 +280,37 @@ final class FixtureTests: XCTestCase {
         }
     }
 
+    func testPlays() throws {
+        struct Look: Decodable { let t: Double; let sees: Bool }
+        struct Case: Decodable { let name: String; let hits, strokes: [Double]; let looks: [Look]; let from, to: Double; let expected: [PlayRecord] }
+        struct Probe: Decodable { let t: Double; let expected: Int? }
+        struct Heart: Decodable { let readings: [HeartReading]; let probes: [Probe] }
+        struct Usual: Decodable { let curves: [[Int?]]; let low, high: [Double?] }
+        struct Fixture: Decodable { let plays: [Case]; let heart: Heart; let usual: Usual }
+        let fixture = try load(Fixture.self, "plays.json")
+        XCTAssertFalse(fixture.plays.isEmpty)
+        for item in fixture.plays {
+            let plays = PlayFinder.plays(hits: item.hits, strokes: item.strokes, looks: item.looks.map { ($0.t, $0.sees) }, from: item.from, to: item.to)
+            XCTAssertEqual(plays.map(\.hits), item.expected.map(\.hits), item.name)
+            XCTAssertEqual(plays.map(\.strokes), item.expected.map(\.strokes), item.name)
+            XCTAssertEqual(plays.map(\.sure), item.expected.map(\.sure), item.name)
+            assertClose(plays.map { [$0.startT, $0.endT] }, item.expected.map { [$0.startT, $0.endT] }, item.name)
+        }
+        for probe in fixture.heart.probes { XCTAssertEqual(HeartRate.at(probe.t, in: fixture.heart.readings), probe.expected, "at \(probe.t)") }
+        let usual = try XCTUnwrap(SwingCurve.usual(fixture.usual.curves))
+        for (mine, theirs) in [(usual.low, fixture.usual.low), (usual.high, fixture.usual.high)] {
+            XCTAssertEqual(mine.count, theirs.count)
+            for (a, b) in zip(mine, theirs) { assertClose(a, b, 1e-6, "usual") }
+        }
+        XCTAssertNil(SwingCurve.usual(Array(fixture.usual.curves.prefix(29))))
+    }
+
     func testWebExport() throws {
         struct Samples: Decodable { let t: [Double]; let gyro_x, gyro_y, gyro_z: [Float] }
         struct Session: Decodable {
-            let session: SessionInfo; let manifest: MotionManifest; let sync: SyncRecord?; let strokes: StrokeFile; let labels: [StrokeLabel]
-            let outcomes: [OutcomeRecord]; let positions: [PositionRecord]; let blocks: [BlockRecord]; let samples: Samples
+            let session: SessionInfo; let manifest: MotionManifest?; let film: FilmRecord?; let sync: SyncRecord?; let strokes: StrokeFile?
+            let plays: PlayFile?; let labels: [StrokeLabel]; let outcomes: [OutcomeRecord]; let positions: [PositionRecord]
+            let blocks: [BlockRecord]; let samples: Samples?
         }
         struct Input: Decodable { let sessions: [Session] }
         struct Fixture: Decodable { let input: Input; let expected: JSONValue }
@@ -294,20 +320,23 @@ final class FixtureTests: XCTestCase {
         let writer = try WebExportWriter(url: file, source: "python", date: XCTUnwrap(Timestamp.date("2026-01-03T08:00:00Z")))
         var history: [TrialSession] = []
         for item in fixture.input.sessions {
-            let gyro = item.samples
-            let samples = gyro.t.indices.map { i in
-                MotionSample(t: gyro.t[i], seq: UInt32(i), acc: .zero, gyro: Vec3(x: gyro.gyro_x[i], y: gyro.gyro_y[i], z: gyro.gyro_z[i]),
-                             gravity: .zero, quat: .zero)
-            }
-            let found = Set(item.strokes.strokes.map(\.eventID))
+            let samples = item.samples.map { gyro in
+                gyro.t.indices.map { i in
+                    MotionSample(t: gyro.t[i], seq: UInt32(i), acc: .zero, gyro: Vec3(x: gyro.gyro_x[i], y: gyro.gyro_y[i], z: gyro.gyro_z[i]),
+                                 gravity: .zero, quat: .zero)
+                }
+            } ?? []
+            let strokes = item.strokes?.strokes ?? []
+            let found = Set(strokes.map(\.eventID))
             let added = item.labels.filter { !found.contains($0.eventID) && !$0.deleted }
                 .map { StrokeEvent.manual($0, samples: samples, sync: item.sync) }
-            let events = item.strokes.strokes + added
-            try writer.append(WebSession(info: item.session, manifest: item.manifest, found: item.strokes.strokes, events: events, labels: item.labels,
+            let events = strokes + added
+            try writer.append(WebSession(info: item.session, manifest: item.manifest, found: strokes, events: events, labels: item.labels,
                                          outcomes: item.outcomes, positions: item.positions, sync: item.sync, blocks: item.blocks,
-                                         samples: samples, synthetic: item.session.drill == "synthetic"))
+                                         samples: samples, synthetic: item.session.drill == "synthetic",
+                                         film: item.film, plays: item.plays))
             let rows = ShotTable.build(session: item.session, strokes: events, labels: item.labels, outcomes: item.outcomes,
-                                       positions: item.positions, startT: item.manifest.firstT)
+                                       positions: item.positions, startT: item.manifest?.firstT ?? 0)
             history.append(TrialSession(info: item.session, blocks: item.blocks, strokes: events, rows: rows))
         }
         // Which sessions an answer rests on is counted by the app, and tested there.
@@ -386,7 +415,7 @@ final class FixtureTests: XCTestCase {
     /// One unit in the last place kept: a number near a half may land on either side.
     private static let lastPlace: [String: Double] = [
         "curve": 1, "swing_dps": 1, "x": 0.01, "y": 0.01, "run_mps": 0.01, "depth_m": 0.01, "t": 0.001, "confidence": 0.001,
-        "duration_s": 0.001, "gap_s": 0.001, "start_s": 0.001, "end_s": 0.001
+        "duration_s": 0.001, "film_s": 0.001, "gap_s": 0.001, "start_s": 0.001, "end_s": 0.001
     ]
 
     private func compare(_ value: JSONValue, _ expected: JSONValue, _ path: String, key: String) {

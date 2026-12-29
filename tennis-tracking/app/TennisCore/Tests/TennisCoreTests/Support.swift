@@ -1,0 +1,32 @@
+import Foundation
+@testable import TennisCore
+
+/// The system that carries files to the iPhone. They wait until the test takes them out.
+final class FakeSender: FileSender, @unchecked Sendable {
+    private let lock = NSLock()
+    private var files: [(URL, TransferMetadata)] = []
+    private var ready = true
+    private(set) var sentCount = 0
+
+    var canSend: Bool { get { lock.withLock { ready } } set { lock.withLock { ready = newValue } } }
+    func queued() -> [TransferMetadata] { lock.withLock { files.map(\.1) } }
+    func send(_ file: URL, metadata: TransferMetadata) { lock.withLock { files.append((file, metadata)); sentCount += 1 } }
+    func cancel(sessionID: String) { lock.withLock { files.removeAll { $0.1.sessionID == sessionID } } }
+    func takeFirst() -> (URL, TransferMetadata)? { lock.withLock { files.isEmpty ? nil : files.removeFirst() } }
+}
+
+final class Box<T>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: [T] = []
+    func add(_ value: T) { lock.withLock { stored.append(value) } }
+    var values: [T] { lock.withLock { stored } }
+}
+
+/// `rate` samples a second from `start` on; `swings`: a fast turn at each of these times.
+func still(_ seconds: Double, from start: Double, seq: UInt32 = 0, rate: Double = 100, swings: [Double] = []) -> [MotionSample] {
+    (0..<Int((seconds * rate).rounded())).map { i in
+        let t = start + Double(i) / rate
+        let speed = swings.map { exp(-pow((t - $0) / 0.05, 2)) }.max() ?? 0
+        return MotionSample(t: t, seq: seq + UInt32(i), acc: .zero, gyro: Vec3(x: Float(speed * 15), y: 0, z: 0), gravity: .zero, quat: .zero)
+    }
+}
