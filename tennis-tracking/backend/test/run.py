@@ -8,7 +8,9 @@
 """
 
 import argparse
+import base64
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -101,6 +103,28 @@ def full_account(server, a: str, user: str):
     check("tài khoản đầy: buổi đã có vẫn sửa được", call(server, "POST", path, row(ONE, "b", 3), a, MERGE)[0], 200)
     server.sql("delete from public.sessions where hash = 'ffffffffffffffff'")
 
+
+def growing_account(server, a: str, user: str):
+    """Small rows that grow afterwards, and very many tiny ones: neither gets past the limit."""
+    server.sql(f"""insert into public.sessions (user_id, session_id, started_at, hash, data)
+        select '{user}', gen_random_uuid(), now(), 'eeeeeeeeeeeeeeee', '{{}}' from generate_series(1, 30)""")
+    ids = server.sql("select session_id from public.sessions where hash = 'eeeeeeeeeeeeeeee'").split()
+    big = {"x": base64.b64encode(os.urandom(2_150_000)).decode()}
+    codes = [call(server, "PATCH", f"/rest/v1/sessions?session_id=eq.{i}", {"data": big}, a)[0] for i in ids]
+    check("dòng nhỏ lớn dần: tới giới hạn thì bị chặn", (codes[0], codes[-1]), (204, 400))
+    size = int(server.sql(f"select sum(pg_column_size(data)) from public.sessions where user_id = '{user}'"))
+    check("dòng nhỏ lớn dần: tài khoản không quá 45 MB", size <= 45_000_000, True)
+    check("tài khoản đầy: thu nhỏ một dòng vẫn được", call(server, "PATCH", f"/rest/v1/sessions?session_id=eq.{ids[0]}", {"data": {}}, a)[0], 204)
+    server.sql("delete from public.sessions where hash = 'eeeeeeeeeeeeeeee'")
+    try:
+        server.sql(f"""insert into public.sessions (user_id, session_id, started_at, hash, data)
+            select '{user}', gen_random_uuid(), now(), 'dddddddddddddddd', '{{}}' from generate_series(1, 5001)""")
+        held = False
+    except RuntimeError:
+        held = True
+    check("quá nhiều dòng nhỏ: bị chặn", held, True)
+    server.sql("delete from public.sessions where hash = 'dddddddddddddddd'")
+
 def live_ends(server, a: str):
     def left() -> list:
         return call(server, "GET", "/rest/v1/live?select=session_id", token=a)[1]
@@ -175,6 +199,7 @@ def main():
         a, b = accounts(server)
         own_rows(server, a["access_token"], b["user"]["id"])
         full_account(server, a["access_token"], a["user"]["id"])
+        growing_account(server, a["access_token"], a["user"]["id"])
         live_ends(server, a["access_token"])
         strangers(server, a["access_token"], a["user"]["id"], b["access_token"], b["user"]["id"])
         leaving(server, a["access_token"], a["refresh_token"], a["user"]["id"], b["access_token"])

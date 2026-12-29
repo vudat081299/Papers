@@ -55,19 +55,22 @@ create or replace trigger answers_touch before insert or update on public.answer
 create or replace trigger live_touch before insert or update on public.live
   for each row execute function public.touch_updated_at();
 
--- One account cannot fill the whole project: 40 MB on disk are hundreds of sessions.
+-- One account cannot fill the whole project: 40 MB on disk are hundreds of sessions. A full account takes no new session, but the ones
+-- it has may still be corrected, which makes a row a little longer: they have 5 MB more. After the row is written, because only then
+-- is its size on disk known. An upsert of a session that is here already counts as an update.
 create or replace function public.limit_sessions() returns trigger
 language plpgsql set search_path = '' as $$
+declare
+  room constant int := case when tg_op = 'INSERT' then 40000000 else 45000000 end;
 begin
-  -- An upsert of a session that is here already comes along as well, and may always change it.
-  if (select coalesce(sum(pg_column_size(data)), 0) > 40000000 and not coalesce(bool_or(session_id = new.session_id), false)
-      from public.sessions where user_id = new.user_id) then
+  if tg_op = 'UPDATE' and pg_column_size(new.data) <= pg_column_size(old.data) then return null; end if;
+  if (select sum(pg_column_size(data)) > room or count(*) > 5000 from public.sessions where user_id = new.user_id) then
     raise exception 'this account is full' using errcode = '23514';
   end if;
-  return new;
+  return null;
 end $$;
 
-create or replace trigger sessions_limit before insert on public.sessions
+create or replace trigger sessions_limit after insert or update on public.sessions
   for each row execute function public.limit_sessions();
 
 -- A session that is sent or deleted needs no live row any more; a row that nobody has written to for an hour goes too.

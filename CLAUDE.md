@@ -25,7 +25,7 @@ Bốn luật gốc (luật 1–3 không áp cho trang cũ ở mục Phần độ
 | `masters-degree/` | trang độc lập | 8 project cao học (môn học, đồ án, luận văn, lịch học) |
 | `web-builder/` | CSS độc lập | một file CSS, ba trang của `masters-degree/` dùng chung |
 | `tools/` | công cụ của repo | `check.cjs` kiểm trên trình duyệt mọi trang vừa đổi; `lint.json` cấu hình `common/ui/tools/lint.cjs` |
-| `.github/workflows/` | máy Mac của GitHub | `tennis-tracking.yml`: build hai app bằng Xcode, chạy test, so Core ML mỗi khi `tennis-tracking/` đổi |
+| `.github/workflows/` | kiểm trên GitHub | `tennis-tracking.yml`: máy Mac, build hai app bằng Xcode, chạy test, so Core ML mỗi khi `tennis-tracking/` đổi; `tennis-tracking-quick.yml`: Ubuntu, phép kiểm nhanh, cả khi các trang tennis đổi |
 | `.claude/` | hook, skill | `hooks/guard-git.cjs` chặn commit có lỗi (mục Kiểm); `skills/build-page/` là luật và các bước dựng, sửa một trang; `skills/ui-kit/` chỉ đường tới luật vẽ hình, giao diện |
 | `404.html` | chuyển hướng | đưa địa chỉ cũ của kit (`kit.html`, `kits/…`) sang `common/ui/` |
 

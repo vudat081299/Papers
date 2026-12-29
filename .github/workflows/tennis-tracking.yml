@@ -11,6 +11,15 @@ on:
         default: ""
 permissions:
   contents: read
+env:
+  # Đúng commit gây ra lần chạy: đầu nhánh có thể đã là commit khác. actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
+  GET_CODE: |
+    git clone -q --depth 1 --no-checkout --filter=blob:none --sparse --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" code
+    cd code
+    git sparse-checkout set tennis-tracking
+    git fetch -q --depth 1 --filter=blob:none origin "$GITHUB_SHA"
+    git checkout -q --detach "$GITHUB_SHA"
+    git log -1 --format=%H
 concurrency:
   group: tennis-tracking-ci-${{ github.event_name }}
   cancel-in-progress: false
@@ -24,12 +33,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 45
     steps:
-      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
         working-directory: .
-        run: |
-          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
-          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+        run: bash -ec "$GET_CODE"
       - name: Tools
         run: |
           xcodebuild -version
@@ -69,12 +75,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
-      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
         working-directory: .
-        run: |
-          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
-          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+        run: bash -ec "$GET_CODE"
       - name: Test
         env:
           ONLY: ${{ inputs.only }}
@@ -93,12 +96,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
         working-directory: .
-        run: |
-          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
-          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+        run: bash -ec "$GET_CODE"
       - id: made
         uses: actions/cache@v4
         with:
@@ -129,12 +129,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 45
     steps:
-      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
         working-directory: .
-        run: |
-          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
-          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+        run: bash -ec "$GET_CODE"
       - uses: actions/download-artifact@v4
         with:
           name: demo
@@ -157,12 +154,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
         working-directory: .
-        run: |
-          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
-          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+        run: bash -ec "$GET_CODE"
       - uses: actions/download-artifact@v4
         with:
           name: demo
@@ -229,12 +223,9 @@ jobs:
       matrix:
         part: [1, 2, 3]
     steps:
-      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
         working-directory: .
-        run: |
-          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
-          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+        run: bash -ec "$GET_CODE"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -280,12 +271,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 75
     steps:
-      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
         working-directory: .
-        run: |
-          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
-          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+        run: bash -ec "$GET_CODE"
       - uses: actions/download-artifact@v4
         with:
           name: demo
@@ -311,12 +299,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 55
     steps:
-      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
         working-directory: .
-        run: |
-          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
-          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+        run: bash -ec "$GET_CODE"
       - name: Build the Watch app
         timeout-minutes: 12
         run: |
@@ -415,12 +400,9 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
-      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
       - name: Get the code
         working-directory: .
-        run: |
-          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
-          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+        run: bash -ec "$GET_CODE"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

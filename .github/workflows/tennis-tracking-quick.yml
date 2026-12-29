@@ -1,0 +1,53 @@
+# Phép kiểm nhanh của tennis-tracking/ và các trang tennis, trên Ubuntu: không cần máy Mac, có kết quả sau vài phút.
+name: Tennis Tracking, quick
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tennis-tracking/**"
+      - "!tennis-tracking/**/*.md"
+      - "tennis-tracking/docs/SPEC.md"
+      - "pages/tennis-*.html"
+      - "pages/js/tennis-*"
+      - "pages/data/tennis-*"
+      - "pages/tools/verify-tennis-*"
+      - ".github/workflows/tennis-tracking-quick.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  # Đúng commit gây ra lần chạy, như ở tennis-tracking.yml.
+  GET_CODE: |
+    git clone -q --depth 1 --no-checkout --filter=blob:none --sparse --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" code
+    cd code
+    git sparse-checkout set tennis-tracking pages common/ui/js
+    git fetch -q --depth 1 --filter=blob:none origin "$GITHUB_SHA"
+    git checkout -q --detach "$GITHUB_SHA"
+    git log -1 --format=%H
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Get the code
+        run: bash -ec "$GET_CODE"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e './code/tennis-tracking/analysis[test]'
+      - name: Constants, Python, web pages
+        run: cd code && bash tennis-tracking/tools/check.sh --strict contract python web
+      - name: Server, with the real Supabase Auth and PostgREST
+        if: always()
+        run: cd code && python tennis-tracking/backend/test/run.py "$RUNNER_TEMP/backend"
+
+  swift:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: swift:6.1.3-noble
+    steps:
+      - name: Get the code
+        run: bash -ec "$GET_CODE"
+      - name: TennisCore, logic of the iPhone app
+        run: cd code && bash tennis-tracking/tools/check.sh --strict swift phone
