@@ -43,7 +43,7 @@
     var rate = U.seg('Speed', [['1', '1×'], ['4', '4×']], '1', function (v) { player.rate(+v); }),
       name = h('p', { class: 'td-rally__name', lang: 'en', role: 'status' }), field = h('div'), none = h('p', { class: 'td-none' }, T.replay.none);
     var player = U.player({
-      label: 'Time in the rally', step: .1, fmt: function (t) { return open ? U.clock(Math.floor(Math.max(0, t - open.from + PAD))) : ''; },
+      label: 'Time in the rally', step: .1, fmt: function (t) { return open ? U.clock(U.Kit.clamp(t, open.from, open.to) - open.from) : ''; },
       onTime: function () { if (cv) cv.draw(); }, extra: [rate]
     });
     card.stage.append(h('div', { class: 'td-rally__big' }, [name, field, none, player.el]));
@@ -114,7 +114,7 @@
         var seen = all.some(function (q) { return q.i === r.i; });
         open = r; none.hidden = seen; field.hidden = player.el.hidden = !seen;
         name.replaceChildren(h('b', null, U.count(r.strokes.length, 'stroke')), h(
-          'span', null, U.clock(r.to - r.from) + ' long · at ' + U.clock(r.from) + (r.end ? ' · ' + U.OUT[r.end].toLowerCase() : '')
+          'span', null, (r.strokes.length > 1 ? U.clock(r.to - r.from) + ' long · ' : '') + 'at ' + U.clock(r.from) + (r.end ? ' · ' + U.OUT[r.end].toLowerCase() : '')
         ));
         player.range(r.from - PAD, r.to + PAD, r.to + PAD);
       },

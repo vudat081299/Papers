@@ -36,3 +36,28 @@ def test_a_kind_scored_only_when_missed_is_left_out():
 
 def test_a_depth_is_rounded_before_it_gets_a_zone():
     assert [losses.zone(d) for d in (None, -0.004, 0.996, 1.994, 2.0)] == [None, "near", "mid", "mid", "far"]
+
+
+def test_a_milestone_is_not_moved_by_the_sessions_after_it():
+    weak = season(lambda k, z: 0.6 if k == "backhand" else 0.1, sessions=6)
+    strong = season(lambda k, z: 0.0 if k == "backhand" else 0.9, sessions=3)
+    assert losses.looked(weak)[1:] == (500, 600)
+    first, later = losses.lost(weak), losses.lost(weak + strong)
+    assert (first.grade, first.r.d) == (later.grade, later.r.d) and later.found
+
+
+def test_too_few_strokes_are_not_the_same_as_no_difference():
+    few, many = (losses.lost(season(lambda k, z: 0.25, sessions=n, seed=3)) for n in (4, 12))
+    assert (few.grade, few.why, few.need, few.next()["do"]) == ("few", "strokes", 560, "record")
+    assert (many.grade, many.need, many.next()["do"]) == ("none", 0, "keep")
+
+
+def test_a_speed_is_rounded_before_it_counts_as_running():
+    session = [Stroke(str(i), 10.0 * i, "forehand", "net" if i in (3, 8) else "in", run_mps=1.997 if i == 3 else 0.5) for i in range(12)]
+    assert losses.review(session, losses.lost([session])) == [("3", "running"), ("8", "miss")]
+
+
+def test_nearly_all_strokes_have_nothing_to_be_compared_with():
+    sessions = [[Stroke(str(i), 6.0 * i, "backhand" if i % 9 == 0 else "forehand", "out" if i % 2 and i % 9 else "in", 0.5) for i in range(90)] for _ in range(6)]
+    found = losses.lost(sessions)
+    assert (found.grade, found.why, found.top) == ("few", "cells", None)

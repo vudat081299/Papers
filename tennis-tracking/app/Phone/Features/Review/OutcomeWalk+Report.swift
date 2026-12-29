@@ -28,10 +28,6 @@ extension OutcomeWalk {
         return OutcomeQueue.note(report, before: before)
     }
 
-    /// Usable forehands on the way to the next answer. `nil` when recording more is not what is missing.
-    var goal: (done: Int, total: Int)? {
-        guard purpose == .ground, hasUsable, let report, report.verdict != .tooManyUnsure, let next = report.nextLook else { return nil }
-        let done = report.available + report.unfinished
-        return done < next ? (done, next) : nil
-    }
+    /// Strokes with a clear result on the way to the next advice.
+    var goal: AdviceGoal? { purpose == .ground ? advice : nil }
 }

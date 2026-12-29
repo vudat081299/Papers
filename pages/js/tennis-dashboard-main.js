@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-main.js — khung của Tennis Dashboard: nhận file (thả, chọn), nhớ dữ liệu, bộ lọc chung, đổi trang con, cú đang chọn, và chọn nguồn: file, tài khoản hay dữ liệu mẫu. Ba nguồn không bao giờ trộn vào nhau.
-   TD.app: {sel, pick(cú), step(±1), open(buổi, cú), go(trang con, chọn sẵn), ask(câu), empty(các buổi)}; empty: lời khi không còn cú nào để vẽ, do bộ lọc hay do buổi chưa có cú. Lời: texts trong pages/data/tennis-dashboard.json. Trang không gửi buổi nào đi đâu. */
+   TD.app: {sel, pick(cú), step(±1), open(buổi, cú), go(trang con, chọn sẵn), ask(câu), empty(các buổi)}; empty: lời khi không còn cú nào để vẽ, do bộ lọc hay do buổi chưa có cú. Trang con, bộ mẫu và buổi đang mở nằm trong history.state.td, nên Back, Forward, tải lại trang đều về đúng chỗ. Lời: texts trong pages/data/tennis-dashboard.json. Trang không gửi buổi nào đi đâu. */
 (function () {
   'use strict';
   var TD = window.TD, HERE = document.currentScript.src, DAY = 864e5;
@@ -49,7 +49,7 @@
   }
 
   function start(Kit, host, T, saved) {
-    var U = TD.ui, S = TD.stats, h = Kit.h, mine = saved || { sessions: new Map(), answers: null }, sample = null, source = 'files', news = '', newsTimer = 0,
+    var U = TD.ui, S = TD.stats, h = Kit.h, mine = saved || { sessions: new Map(), answers: null, same: [] }, sample = null, opened = {}, asked = 0, source = 'files', news = '', newsTimer = 0,
       view = 'overview', wanted = viewOf(location.hash.slice(1)), sid = null, st = null, views = {}, deep = 0;
     var F = { period: 'all', fromDay: '', toDay: '', drill: 'all', kinds: [], outcomes: [] };
     var app = TD.app = {
@@ -70,7 +70,7 @@
     function choose() { file.click(); }
     function tries(cls, but) {
       return T.samples.filter(function (a) { return a.id !== but; }).map(function (a) {
-        return h('button', { class: cls, type: 'button', onclick: function (e) { demo(e, a); } }, a.button);
+        return h('button', { class: cls, type: 'button', onclick: function (e) { demo(a, e.currentTarget); } }, a.button);
       });
     }
     function cite(a) { return h('a', { href: a.href, rel: 'noopener' }, a.text); }
@@ -113,8 +113,8 @@
 
     /* ---------- thanh dữ liệu, thanh lọc ---------- */
     var what = h('p', { class: 'td-what', lang: 'en' }), noted = null, wipe = U.btn('Clear data', ask, { cls: 'k-btn--ghost' }),
-      quit = U.btn('Close sample', function () { sample = null; fresh(); }), other = h('span', { class: 'td-other' }), notice = h('div', { class: 'td-banner' }),
-      left = h('div', { class: 'td-banner td-banner--act' });
+      quit = U.btn('Close sample', function () { sample = null; fresh(); mark(true); scrollTo({ top: 0, behavior: 'instant' }); }), other = h('span', { class: 'td-other' }), notice = h('div', { class: 'td-banner' }),
+      left = h('div', { class: 'td-banner td-banner--act' }), stale = h('div', { class: 'td-banner td-banner--act' });
     var top = h('div', { class: 'td-top' }, [what, h('div', { class: 'k-btns' }, [U.btn('Add files', choose), other, quit, wipe])]);
     var tabs = U.seg('View', VIEWS.filter(function (v) { return TD.views[v[0]]; }), view, function (v) { go(v); });
     var period = U.select('Period', function (v) { F.period = v; if (v === 'custom' && !F.fromDay) range(); sync(); }),
@@ -137,7 +137,7 @@
         h('div', { class: 'td-bar-top__main' }, [tabs, more]), every, h('div', { class: 'td-filters' }, [period, dates, drill, reset, count]),
         h('div', { class: 'td-filters td-filters--chips' }, [kindBox, outBox])
       ]);
-    var stage = h('div', { class: 'td-stage' }), page = h('div', { hidden: true }, [top, notice, left, bar, stage]);
+    var stage = h('div', { class: 'td-stage' }), page = h('div', { hidden: true }, [top, notice, stale, left, bar, stage]);
 
     /* ---------- tài khoản ---------- */
     var account = TD.account({ pick: function (v) { sample = null; source = v; fresh(); }, said: function (kind, text) { tell([[kind, text]]); } }), online = false,
@@ -172,10 +172,15 @@
     TD.cloud.ready().then(function (yes) {
       online = yes; showAccount();
       if (!yes) return;
-      TD.cloud.on(changedUser); changedUser();
+      TD.cloud.on(function () { changedUser(); }); changedUser(true);
       if (TD.cloud.arrived) account.landed(TD.cloud.arrived);
     });
-    function changedUser() { source = TD.cloud.user() ? 'account' : 'files'; news = ''; if (TD.cloud.user()) sample = null; cloud.restart(); live.restart(); fresh(); }
+    /** first: lúc mở trang, giữ bộ mẫu vừa mở lại từ lịch sử. */
+    function changedUser(first) {
+      source = TD.cloud.user() ? 'account' : 'files'; news = '';
+      if (TD.cloud.user() && !first) sample = null;
+      cloud.restart(); live.restart(); if (first && sample) showAccount(); else fresh();
+    }
     host.replaceChildren(file, account.el, live.el, says, zone, page);
 
     function chips(name, items, key) {
@@ -219,7 +224,7 @@
       if (app.sel && all.indexOf(app.sel.s) < 0) app.sel = null;
       st = {
         rows: rows, strokes: strokes, filter: f, all: all, key: all.map(function (s) { return s.id + s.at; }).join(), answers: box().answers, now: now,
-        live: !sample && source === 'account', newest: Math.max.apply(null, all.map(function (s) { return s.at; })), one: null
+        live: !sample && source === 'account', about: sample && sample.about, newest: Math.max.apply(null, all.map(function (s) { return s.at; })), one: null
       };
       st.one = one();
       sid = st.one ? st.one.session.id : sid;
@@ -260,6 +265,9 @@
         made === all.length ? T.madeUpAll : U.say(T.madeUp, { n: made, all: all.length }));
       noted = sample;
       other.replaceChildren.apply(other, sample ? tries('k-btn k-btn--sm', sample.about.id) : []);
+      var old = sample || source === 'account' ? 0 : all.filter(function (s) { return s.reader !== TD.READER; }).length;
+      stale.hidden = !old;
+      stale.replaceChildren(h('span', { class: 'k-chip k-chip--warn', lang: 'en' }, 'Open the file again'), h('p', null, U.say(T.stale, { n: old })));
       var gone = TD.gone(box());
       left.hidden = !gone.length;
       left.replaceChildren(
@@ -287,12 +295,33 @@
     function show() { var b = Kit.$('[aria-pressed=true]', tabs); if (b) tabs.scrollLeft = b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2; }
     /** to: chọn sẵn cho trang con, nay chỉ Swing nhận: {hand, kind, letter} của một nhóm cú. */
     function go(v, to) {
-      view = v; tabs.set(v); paint();
-      if (to && views[v] && views[v].show) views[v].show(to);
-      history.replaceState(history.state, '', '#' + v); show();
-      var edge = page.getBoundingClientRect().top + scrollY;
-      if (scrollY > edge) scrollTo({ top: Math.max(0, bar.offsetTop + host.offsetTop - 64), behavior: 'instant' });
+      if (page.hidden) return;
+      var other = v !== view;
+      turn(v, to); mark(other);
+      // Trang con mới bắt đầu từ đầu nội dung của nó: thanh lọc dính nên che mất chừng ấy
+      var css = getComputedStyle(bar), edge = stage.getBoundingClientRect().top + scrollY - (css.position === 'sticky' ? bar.offsetHeight + parseFloat(css.top) : 0) - 16;
+      if (scrollY > edge) scrollTo({ top: Math.max(0, edge), behavior: 'instant' });
     }
+    function turn(v, to) { view = v; tabs.set(v); paint(); if (to && views[v] && views[v].show) views[v].show(to); show(); }
+
+    /* ---------- lịch sử của trình duyệt ---------- */
+    /** more: thêm một mục để Back quay lại được; không thì sửa mục đang đứng. */
+    function mark(more) {
+      var here = { view: view, sample: sample ? sample.about.id : null, sid: view === 'session' ? sid : null };
+      history[more ? 'pushState' : 'replaceState'](Object.assign({}, history.state, { td: here }), '', page.hidden ? location.pathname + location.search : '#' + view);
+    }
+    function restore(to) {
+      var about = T.samples.filter(function (a) { return a.id === to.sample; })[0];
+      function land() { if (page.hidden) return; if (to.sid) { sid = to.sid; st.one = one(); } turn(viewOf(to.view) || 'overview'); }
+      asked++;
+      if ((sample ? sample.about.id : null) === (about ? about.id : null)) land();
+      else if (about) demo(about, null, land);
+      else { sample = null; fresh(); land(); }
+    }
+    addEventListener('popstate', function (e) {
+      var hash = location.hash.slice(1), at = e.state && e.state.td;
+      if (at || !hash || viewOf(hash)) restore(at || { view: hash, sample: null });               // neo khác, như link Skip to content: không đổi gì
+    });
 
     /* ---------- cú đang chọn ---------- */
     function pick(s) { if (app.sel === s) return; app.sel = s; if (views[view] && views[view].draw) views[view].draw(); }
@@ -303,6 +332,28 @@
     function open(id, s) { sid = id; app.sel = s || null; st.one = one(); go('session'); if (s) views.session.draw(); }
 
     /* ---------- mở file ---------- */
+    /** Buổi bị bỏ, gom theo lý do. */
+    function badOnes(bad) {
+      return ['date', 'long', 'many', 'broken'].map(function (why) {
+        var list = bad.filter(function (b) { return b.why === why; });
+        return list.length ? U.say(T.skippedSessions, { n: list.length, which: list.slice(0, 3).map(function (b) {
+          return b.start == null || why === 'broken' ? U.say(T.nth, { n: b.n }) : U.vnDate(b.start);
+        }).join(', ') + (list.length > 3 ? '…' : ''), why: T.skippedWhy[why] }) : null;
+      }).filter(Boolean);
+    }
+    /** File có thể của người khác: hỏi, không tự gộp. Đóng hộp hỏi cũng là không gộp. */
+    function whose(name, why) {
+      return new Promise(function (ok) {
+        var yes = false, d = Kit.modal.create({
+          title: 'Whose sessions are these?', body: h('p', null, U.say(T.whose[why], { name: name })), center: true, foot: h('div', { class: 'k-btns' }, [
+            h('button', { class: 'k-btn', type: 'button', onclick: function () { yes = true; Kit.modal.close(d); } }, 'Same player'),
+            h('button', { class: 'k-btn k-btn--primary', type: 'button', onclick: function () { Kit.modal.close(d); } }, 'Someone else')
+          ])
+        });
+        d.addEventListener('close', function () { d.remove(); ok(yes); });
+        Kit.modal.open(d);
+      });
+    }
     function fresh() {
       var some = box().sessions.size > 0, wait = !some && !sample && source === 'account';
       app.sel = null; sid = null; F.period = 'all'; F.fromDay = F.toDay = ''; F.drill = 'all'; F.kinds = []; F.outcomes = [];
@@ -321,31 +372,43 @@
           tell(out.concat([['busy', U.say(T.reading, { name: f.name })]]));
           return new Promise(function (ok) { setTimeout(ok, 20); });
         }).then(function () { return TD.open(f); }).then(function (d) {
+          var why = TD.stranger(mine, d);
+          return why ? whose(f.name, why).then(function (yes) { if (yes) TD.same(mine, d); return yes ? d : null; }) : d;
+        }).then(function (d) {
+          if (!d) { out.push(['warn', U.say(T.notMerged, { name: f.name })]); return; }
           var r = TD.merge(mine, d);
           good++; changed = changed.concat(r.put);
           out.push(['ok', U.say(T.readOk, { name: f.name, added: r.added, updated: r.updated, same: r.same })]);
-          if (d.skipped.sessions) out.push(['warn', U.say(T.skippedSessions, { n: d.skipped.sessions })]);
+          badOnes(d.bad).forEach(function (x) { out.push(['warn', x]); });
           if (d.skipped.strokes) out.push(['warn', U.say(T.skippedStrokes, { n: d.skipped.strokes })]);
         }, function (e) {
           if (!e.code) console.error(e);
-          out.push(['bad', U.say(T.errors[e.code] || T.errors.other, Object.assign({ name: f.name }, e.info))]);
+          if (e.code === 'odd') badOnes(e.info.bad).forEach(function (x) { out.push(['bad', x]); });
+          else out.push(['bad', U.say(T.errors[e.code] || T.errors.other, Object.assign({ name: f.name }, e.info))]);
         });
       }, Promise.resolve()).then(function () {
         host.setAttribute('aria-busy', 'false'); tell(out);
         if (!good) return;
-        link(mine); sample = null; source = 'files'; fresh();
-        return TD.store.save(changed, mine.answers).catch(function (e) {
+        link(mine); sample = null; source = 'files'; fresh(); mark(true); scrollTo({ top: 0, behavior: 'instant' });
+        return TD.store.save(changed, mine.answers, mine.same).catch(function (e) {
           console.info('Tennis Dashboard: not saved,', e && e.message); out.push(['warn', T.notSaved]); tell(out);
         });
       });
     }
-    function demo(e, about) {
-      var b = e.currentTarget;
-      b.disabled = true; b.setAttribute('aria-busy', 'true');
-      fetch(new URL('../data/' + about.file, HERE).href).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (s) {
-        var d = TD.read(s, 'sample');
-        sample = { sessions: new Map(), answers: null, about: about }; TD.merge(sample, d); link(sample); tell([]); fresh();
-      }).catch(function (x) { console.info('Tennis Dashboard:', x.message); tell([['bad', T.sampleFail]]); }).then(function () { b.disabled = false; b.removeAttribute('aria-busy'); });
+    /** b: nút vừa bấm, bận tới khi tải xong. back: việc làm sau khi mở lại từ lịch sử; để trống là người dùng vừa bấm mở. */
+    function demo(about, b, back) {
+      var mine = ++asked;
+      if (b) { b.disabled = true; b.setAttribute('aria-busy', 'true'); }
+      (opened[about.id] ? Promise.resolve(opened[about.id]) : fetch(new URL('../data/' + about.file, HERE).href).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status); return r.text();
+      }).then(function (s) {
+        var d = { sessions: new Map(), answers: null, about: about }; TD.merge(d, TD.read(s, 'sample')); link(d); return opened[about.id] = d;
+      })).then(function (d) {
+        if (mine !== asked) return;                                                          // đã bấm sang chỗ khác trong lúc tải
+        sample = d; tell([]); fresh();
+        if (back) back(); else { mark(true); scrollTo({ top: 0, behavior: 'instant' }); }
+      }).catch(function (x) { console.info('Tennis Dashboard:', x.message); tell([['bad', T.sampleFail]]); })
+        .then(function () { if (b) { b.disabled = false; b.removeAttribute('aria-busy'); } });
     }
     function sure(title, text, act) {
       var yes = h('button', { class: 'k-btn k-btn--danger k-btn--primary', type: 'button', onclick: function () { Kit.modal.close(d); act(); } }, title),
@@ -365,7 +428,7 @@
     function ask() {
       sure('Clear data', U.say(T.clearAsk, { n: mine.sessions.size }), function () {
         TD.store.clear().catch(function (e) { console.info('Tennis Dashboard: not cleared,', e && e.message); }).then(function () {
-          mine = { sessions: new Map(), answers: null }; fresh(); tell([['ok', T.cleared]]); Kit.$('.td-zone .k-btn', zone).focus();
+          mine = { sessions: new Map(), answers: null, same: [] }; fresh(); mark(false); tell([['ok', T.cleared]]); Kit.$('.td-zone .k-btn', zone).focus();
         });
       });
     }
@@ -380,5 +443,6 @@
     });
     Kit.viz.onTheme(function () { if (st && !page.hidden) paint(); });
     fresh();
+    if (history.state && history.state.td) restore(history.state.td);
   }
 })();

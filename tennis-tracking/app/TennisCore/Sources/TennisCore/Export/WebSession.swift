@@ -4,7 +4,7 @@ extension WebSession {
     /// `found`: the strokes of `strokes.json`. `events`: those and the ones added by hand (`StrokeEvent.manual`).
     /// The curves and the ways of the wrist come from `curves` when it is there, else from `samples`; with neither no stroke has one.
     /// A session filmed without a Watch has the video clock, from `film.fromT` on.
-    public init(info: SessionInfo, manifest: MotionManifest?, found: [StrokeEvent], events: [StrokeEvent], labels: [StrokeLabel],
+    public init(info: SessionInfo, player: String? = nil, manifest: MotionManifest?, found: [StrokeEvent], events: [StrokeEvent], labels: [StrokeLabel],
                 outcomes: [OutcomeRecord], positions: [PositionRecord], sync: SyncRecord?, blocks: [BlockRecord],
                 samples: [MotionSample], synthetic: Bool, film: FilmRecord? = nil, plays: PlayFile? = nil, curves: CurveFile? = nil) {
         let filmOnly = manifest == nil && film?.withoutWatch == true ? film : nil
@@ -14,7 +14,7 @@ extension WebSession {
         let heart = manifest?.heart ?? []
         let track = TrackSmoother.track(clock == nil ? [] : positions)
 
-        sessionID = info.sessionID; startedAt = info.startedAt; drill = info.drill
+        sessionID = info.sessionID; playerID = player; startedAt = info.startedAt; drill = info.drill
         racketHand = info.racketHand; watchWrist = info.watchWrist
         watchModel = info.watchModel; phoneModel = info.phoneModel
         self.synthetic = synthetic

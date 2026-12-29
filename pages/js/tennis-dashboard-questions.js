@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var TD = window.TD, U = TD.ui, I = TD.insight, kept = { key: '', got: {} };
+  var MANY = 4000;                                                         // cú: từ đây tính mất nửa giây trở lên, nên hiện trang trước rồi mới tính
 
   TD.asked = function (st, id) {
     var set = id === 'change' || id === 'trial' ? TD.askSet.get(st) : {}, at = id + JSON.stringify(set) + (id === 'trial' && st.answers ? st.answers.at : '');
@@ -15,11 +16,11 @@
   function bare(a) { return !a.plot || a.why === 'scored' && a.id !== 'ways' || !!a.plot.rows && !a.plot.rows.length || !!a.plot.cells && !a.plot.cells.length; }
 
   TD.views.questions = function () {
-    var h = U.h, T = U.T, A = T.ask, st = null, at = null, chosen = false, figure = null, narrow = matchMedia('(max-width: 1000px)');
+    var h = U.h, T = U.T, A = T.ask, st = null, at = null, chosen = false, figure = null, waiting = 0, narrow = matchMedia('(max-width: 1000px)');
     var card = U.card('', { cls: 'td-ask__card' }), told = h('div', { class: 'td-ask__say', 'aria-live': 'polite' }), items = {}, list = h('ol', { class: 'td-ask__list' });
     card.el.insertBefore(told, card.stage);
     I.ASK.forEach(function (id) {
-      var chip = h('span'), short = h('span', { class: 'td-ask__short' }, A.counting), b = h('button', { class: 'td-ask__item', type: 'button', 'aria-pressed': 'false', onclick: function () { chosen = true; open(id, true); } }, [h('b', { lang: 'en' }, U.askName(id)), chip, short]);
+      var chip = h('span'), short = h('span', { class: 'td-ask__short' }, A.counting), b = h('button', { class: 'td-ask__item', type: 'button', 'aria-pressed': 'false', onclick: function () { chosen = true; if (waiting) at = id; else open(id, true); } }, [h('b', { lang: 'en' }, U.askName(id)), chip, short]);
       items[id] = { b: b, chip: chip, short: short, li: h('li', null, b) };
     });
     var box = h('div', { class: 'td-ask' }, h('div', { class: 'td-ask__side' }, [list, h('p', { class: 'td-fine' }, A.intro)]));
@@ -72,15 +73,24 @@
     }
     return {
       el: el, draw: function () { if (figure && figure.draw) figure.draw(); },
-      ask: function (id) { chosen = true; if (st) open(id); },
+      ask: function (id) { chosen = true; if (waiting) at = id; else if (st) open(id); },
       update: function (state) {
-        var got = {}, order, best;
+        var slow = kept.key !== state.key && state.all.reduce(function (n, s) { return n + s.strokes.length; }, 0) >= MANY;
         if ((!st || st.key !== state.key) && !at) chosen = false;
-        st = state; I.ASK.forEach(function (id) { got[id] = TD.asked(st, id); label(id); });
-        order = I.order(got); order.forEach(function (id) { list.append(items[id].li); });
-        if (!chosen || !at) best = ['clear', 'hint', 'none', 'few'].reduce(function (had, g) { return had || order.filter(function (id) { return got[id].grade === g; }).sort(function (x, y) { return g === 'few' ? bare(got[x]) - bare(got[y]) : 0; })[0]; }, null);
-        open(best || at);
+        st = state; clearTimeout(waiting); waiting = 0;
+        if (!slow) { answer(); return; }
+        I.ASK.forEach(function (id) { items[id].chip.replaceChildren(); items[id].short.textContent = A.counting; list.append(items[id].li); });
+        card.el.hidden = true;
+        waiting = setTimeout(function () { waiting = 0; answer(); }, 30);
       }
     };
+    function answer() {
+      var got = {}, order, best;
+      card.el.hidden = false;
+      I.ASK.forEach(function (id) { got[id] = TD.asked(st, id); label(id); });
+      order = I.order(got); order.forEach(function (id) { list.append(items[id].li); });
+      if (!chosen || !at) best = ['clear', 'hint', 'none', 'few'].reduce(function (had, g) { return had || order.filter(function (id) { return got[id].grade === g; }).sort(function (x, y) { return g === 'few' ? bare(got[x]) - bare(got[y]) : 0; })[0]; }, null);
+      open(best || at);
+    }
   };
 })();

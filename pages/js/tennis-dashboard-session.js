@@ -20,6 +20,11 @@
 
     function hop(d) { var s = st.all[st.all.indexOf(ses) + d]; if (s) TD.app.open(s.id); }
     function show(r) { rally = r; breaks.mark(r); if (!again.el.hidden) replay.show(r); }
+    /** Điều của riêng bộ mẫu mà nhìn vào buổi dễ hiểu nhầm: ngày không thật, cú không tên. */
+    function said() {
+      var a = st.about || {}, nameless = ses.strokes.some(function (s) { return s.kind === 'unknown'; });
+      return [a.days && { label: 'Not real dates', text: a.days }, a.unknown && nameless && { label: 'Unknown strokes', text: a.unknown }].filter(Boolean);
+    }
     function chosen() {
       var s = TD.app.sel, f;
       if (!s || s.s !== ses) { told.replaceChildren(h('p', { class: 'td-say' }, T.pick)); return; }
@@ -58,7 +63,7 @@
         film ? 'Filmed without a Watch' : U.count(ses.strokes.length, 'stroke'), U.hours(ses.duration),
         rates && rates.rate != null ? U.pct(rates.rate) + ' of ' + U.lower(rates.kind) + 's in' : null, ses.kcal == null ? null : U.int(ses.kcal) + ' kcal'
       ].filter(Boolean).join(' · ');
-      notes.replaceChildren.apply(notes, U.flags(ses, st.all.every(function (q) { return q.synthetic; })).map(function (f) {
+      notes.replaceChildren.apply(notes, said().concat(U.flags(ses, st.all.every(function (q) { return q.synthetic; }))).map(function (f) {
         return h('li', null, [h('span', { class: 'k-chip k-chip--' + (f.warn ? 'warn' : 'outline'), lang: 'en' }, f.label), ' ', f.text]);
       }));
       notes.hidden = !notes.children.length;

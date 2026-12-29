@@ -126,7 +126,7 @@ private enum Samples {
     static func results(_ season: Season) -> AnswersModel.Results {
         let advice = advice(season)
         let isEarly = season == .waiting || season == .nothing
-        return AnswersModel.Results(lost: LostAnswer(advice.lost), practice: advice.practice, missed: missed(isEarly ? (season == .nothing ? 0 : 17) : 381),
+        return AnswersModel.Results(lost: LostAnswer(advice.lost), practice: advice.practice, needed: advice.lost.needed, missed: missed(isEarly ? (season == .nothing ? 0 : 17) : 381),
                                     toRecord: season == .nothing ? nil : SessionStrokes(id: "s", date: day, count: 21, total: 117), questions: isEarly ? waiting : known)
     }
 

@@ -28,6 +28,8 @@ public struct AdviceStroke: Equatable, Sendable {
 
     var isMiss: Bool? { outcome?.isMiss }
     var zone: StandingZone? { Advice.zone(depthM) }
+    /// Rounded as in the export: 1.997 m/s is running for the page and for the app.
+    var speed: Double? { Advice.rounded(runMPS) }
 }
 
 /// Where the player stood behind the baseline: in the court, up to 1 m, up to 2 m, further.
@@ -42,9 +44,9 @@ public enum NextPractice: Equatable, Sendable {
     }
 
     case attempt(Attempt, LostReport.Cell)
-    /// Nothing is missed clearly more: go on as before.
+    /// There were enough strokes to know, and nothing is missed clearly more: go on as before.
     case keep
-    /// Results are missing.
+    /// Too early to know. `LostReport.missing` says what is missing, `LostReport.needed` about how many strokes.
     case record
 }
 
@@ -66,9 +68,11 @@ public struct KindRate: Equatable, Sendable {
 public enum Advice {
     /// Rounded first, as in the export: 0.996 m is one metre for the page and for the app.
     public static func zone(_ depthM: Double?) -> StandingZone? {
-        guard let depth = depthM.map({ ($0 * 100).rounded() / 100 }) else { return nil }
+        guard let depth = rounded(depthM) else { return nil }
         return depth < 0 ? .inside : depth < 1 ? .near : depth < 2 ? .mid : .far
     }
+
+    static func rounded(_ value: Double?) -> Double? { value.map { ($0 * 100).rounded() / 100 } }
 
     /// `strokes`: of one kind. A kind counts only when nearly all of it is scored: whoever scores only a few strokes picks the misses.
     public static func isScored(_ strokes: [AdviceStroke]) -> Bool {
@@ -76,7 +80,7 @@ public enum Advice {
     }
 
     public static func next(_ report: LostReport) -> NextPractice {
-        guard report.isFound, let cell = report.top else { return [.results, .sessions].contains(report.missing) ? .record : .keep }
+        guard report.isFound, let cell = report.top else { return report.grade == .few ? .record : .keep }
         switch cell.scope {
         case .kind: return .attempt(.margin, cell)
         case .way: return .attempt(.otherWay, cell)
@@ -99,7 +103,7 @@ public enum Advice {
             .marked: marked.filter { $0.isMiss == true } + marked.filter { $0.isMiss != true },
             .lost: missed.filter(isThere),
             .odd: (isUnscored ? seen : missed).filter { $0.way == .odd && [.forehand, .backhand].contains($0.kind) },
-            .running: missed.filter { ($0.runMPS ?? 0) >= TennisConfig.runningFrom }.sorted { ($0.runMPS ?? 0, $0.t) > ($1.runMPS ?? 0, $1.t) },
+            .running: missed.filter { ($0.speed ?? 0) >= TennisConfig.runningFrom }.sorted { ($0.speed ?? 0, $0.t) > ($1.speed ?? 0, $1.t) },
             .miss: missed,
         ]
         var found: [(id: String, reason: ReviewReason)] = []

@@ -7,15 +7,20 @@
 
   U.breaks = function (card, choose) {
     var h = U.h, V = U.V, T = U.T, L = T.breaks, ses = null, all = [], bad = [], mode = 'broken', limit = PAGE, shown = [], span = LONG, at = null, rates = [], api;
-    var told = h('p', { class: 'td-say' }), axis = h('div', { class: 'td-break__axis', 'aria-hidden': 'true' }),
+    var told = h('p', { class: 'td-say' }), order = h('p', { class: 'td-fine' }), axis = h('div', { class: 'td-break__axis', 'aria-hidden': 'true' }),
       list = h('div', { class: 'td-breaks', role: 'group', 'aria-label': 'Rallies' }),
       more = U.btn('', function () { limit = Infinity; fill(); }, { cls: 'k-btn--ghost' });
     var seg = U.seg(
-      'Which rallies', [['broken', 'Ended in a miss'], ['all', 'All']], mode, function (v) { mode = v; limit = PAGE; fill(); if (shown[0]) choose(shown[0].r); }
+      'Which rallies', [['broken', 'Ended in a miss'], ['all', 'All']], mode, function (v) { mode = v; limit = PAGE; fill(); if (shown[0]) choose(start()); }
     );
-    card.tools.append(seg); card.stage.append(told, list, axis, more);
+    card.tools.append(seg); card.stage.append(told, order, list, axis, more);
     V.onResize(list, paint);
 
+    /** Pha chọn sẵn: pha đầu danh sách có từ ba cú, vì một cú thì không có gì để xem lại; không có thì pha nhiều cú nhất. */
+    function start() {
+      var list = shown.map(function (q) { return q.r; });
+      return list.filter(function (r) { return r.strokes.length > 2; })[0] || list.reduce(function (a, r) { return r.strokes.length > a.strokes.length ? r : a; });
+    }
     function last(r) { return r.strokes[r.strokes.length - 1]; }
     function row(r) {
       var s = last(r), host = h('span', { class: 'td-break__plot' });
@@ -75,7 +80,7 @@
       shown = use.slice(0, limit).map(row);
       list.replaceChildren.apply(list, shown.map(function (q) { return q.el; }));
       more.hidden = use.length <= limit; more.textContent = 'Show all ' + use.length;
-      seg.set(mode);
+      seg.set(mode); order.textContent = use.length < 2 ? '' : mode === 'all' ? L.byTime : L.byKind;
       if (list.clientWidth) paint();
     }
     /** Chấm dở: quá một phần năm số pha kết thúc bằng loại cú chấm chưa tới I.SCORED (luật của lời khuyên) thì số pha hỏng đếm ra sẽ thiếu. */
@@ -107,7 +112,7 @@
         fill();
         card.foot.replaceChildren(U.legendKinds(U.kindsIn(session.strokes)));
         card.note(rated && !got.fed ? L.see : L.plain);
-        api.first = shown[0] ? shown[0].r : null;
+        api.first = shown[0] ? start() : null;
       },
       mark: function (r) { at = r; shown.forEach(function (q) { q.el.setAttribute('aria-pressed', String(q.r.i === r.i)); }); },
       first: null

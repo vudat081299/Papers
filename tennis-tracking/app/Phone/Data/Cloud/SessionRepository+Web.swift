@@ -4,7 +4,7 @@ import TennisCore
 /// A session as the web page gets it, in a file or over the network.
 extension SessionRepository {
     /// `nil` until its strokes have been looked for; without a Watch, its plays. Throws when one of its files is damaged.
-    nonisolated func webSession(_ bundle: SessionBundle) async throws -> WebSession? {
+    nonisolated func webSession(_ bundle: SessionBundle, player: String = WebPlayer.id()) async throws -> WebSession? {
         let id = bundle.info.sessionID
         guard isReadyForWeb(id) else { return nil }
         let plays = try store.read(PlayFile.self, SessionStore.File.plays, session: id)
@@ -13,7 +13,8 @@ extension SessionRepository {
         let samples = bundle.manifest == nil && bundle.info.measuresSwing ? (try? store.motion(session: id)) ?? [] : []
         let isSynthetic = bundle.info.drill == "synthetic"
             || FileManager.default.fileExists(atPath: folder(id).appendingPathComponent("truth.json").path)
-        return WebSession(info: bundle.info, manifest: bundle.manifest, found: bundle.strokes?.strokes ?? [], events: bundle.events,
+        return WebSession(info: bundle.info, player: player, manifest: bundle.manifest, found: bundle.strokes?.strokes ?? [],
+                          events: bundle.events,
                           labels: bundle.labels, outcomes: bundle.outcomes, positions: bundle.positions, sync: bundle.sync,
                           blocks: bundle.blocks, samples: samples, synthetic: isSynthetic, film: bundle.film, plays: plays, curves: curves)
     }
@@ -28,12 +29,12 @@ extension SessionRepository {
     nonisolated func exists(_ id: String) -> Bool { FileManager.default.fileExists(atPath: folder(id).path) }
 
     /// Changes with every file that `webSession` reads, and with the app that reads them, without opening one.
-    nonisolated func fingerprint(_ id: String) -> String {
+    nonisolated func fingerprint(_ id: String, schema: Int = TennisConfig.webSchema) -> String {
         // Films, frame times, the fast samples and the log change without changing a number on the web; the curves only repeat what is in the samples.
         let left: Set<String> = ["mov", "aside", "tmp", "tfrm", "tjlt", "txt"]
         let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
         let folder = folder(id)
-        var parts = ["\(TennisConfig.webSchema) \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "")"]
+        var parts = ["\(schema) \(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "")"]
         let walker = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: Array(keys))
         while let url = walker?.nextObject() as? URL {
             guard !left.contains(url.pathExtension), url.lastPathComponent != SessionStore.File.curves,
@@ -49,6 +50,7 @@ extension SessionRepository {
 
     /// The account is gone, so the next one may send its sessions.
     func release(owner userID: String) throws {
-        for info in try sessions() where try work(info.sessionID).owner == userID { try updateWork(info.sessionID) { $0.owner = nil } }
+        // One whose notes cannot be read is not sent anyway.
+        for info in try sessions() where (try? work(info.sessionID))?.owner == userID { try updateWork(info.sessionID) { $0.owner = nil } }
     }
 }

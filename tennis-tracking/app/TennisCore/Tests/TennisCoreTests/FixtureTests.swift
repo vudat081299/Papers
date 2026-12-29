@@ -376,9 +376,9 @@ final class FixtureTests: XCTestCase {
         }
         struct Top: Decodable { let scope: String; let kind: StrokeKind; let zone, way: String?; let n, k: Int; let score: Double }
         struct Lost: Decodable {
-            let grade: LostReport.Grade; let why: LostReport.Missing?; let n, k, tests, sessions, same: Int; let top: Top?; let d, lo, hi: Double?; let p: Double
+            let grade: LostReport.Grade; let why: LostReport.Missing?; let need, n, k, tests, sessions, same: Int; let top: Top?; let d, lo, hi: Double?; let p: Double
         }
-        struct Next: Decodable, Equatable { let `do`: String; let `try`, kind, zone, way: String? }
+        struct Next: Decodable, Equatable { let `do`: String; let need: Int; let `try`, kind, zone, way: String? }
         struct Rate: Decodable { let kind: StrokeKind; let n, known, `in`: Int; let rate: Double? }
         struct Expected: Decodable { let lost: Lost; let next: Next; let review: [[String]]; let rates: [Rate] }
         struct Case: Decodable { let name: String; let sessions: [Session]; let expected: Expected }
@@ -393,25 +393,25 @@ final class FixtureTests: XCTestCase {
             case .way(let way): return ["way", cell?.kind.rawValue, nil, way]
             }
         }
-        func next(_ practice: NextPractice) -> Next {
-            switch practice {
-            case .keep: return Next(do: "keep", try: nil, kind: nil, zone: nil, way: nil)
-            case .record: return Next(do: "record", try: nil, kind: nil, zone: nil, way: nil)
+        func next(_ report: LostReport) -> Next {
+            switch Advice.next(report) {
+            case .keep: return Next(do: "keep", need: report.needed, try: nil, kind: nil, zone: nil, way: nil)
+            case .record: return Next(do: "record", need: report.needed, try: nil, kind: nil, zone: nil, way: nil)
             case .attempt(let attempt, let cell):
                 let names = names(cell)
-                return Next(do: "cell", try: attempt.rawValue, kind: names[1], zone: names[2], way: names[3])
+                return Next(do: "cell", need: report.needed, try: attempt.rawValue, kind: names[1], zone: names[2], way: names[3])
             }
         }
 
         let fixture = try load(Fixture.self, "advice.json")
-        XCTAssertEqual(fixture.cases.count, 11)
+        XCTAssertEqual(fixture.cases.count, 16)
         for item in fixture.cases {
             let sessions = item.sessions.map(\.strokes), expected = item.expected
             let lost = Advice.lost(sessions), pooled = lost.top?.pooled
             XCTAssertEqual(lost.grade, expected.lost.grade, item.name)
             XCTAssertEqual(lost.missing, expected.lost.why, item.name)
-            XCTAssertEqual([lost.strokes, lost.misses, lost.tests, pooled?.sessions ?? 0, pooled?.same ?? 0],
-                           [expected.lost.n, expected.lost.k, expected.lost.tests, expected.lost.sessions, expected.lost.same], item.name)
+            XCTAssertEqual([lost.needed, lost.strokes, lost.misses, lost.tests, pooled?.sessions ?? 0, pooled?.same ?? 0],
+                           [expected.lost.need, expected.lost.n, expected.lost.k, expected.lost.tests, expected.lost.sessions, expected.lost.same], item.name)
             XCTAssertEqual(names(lost.top), [expected.lost.top?.scope, expected.lost.top?.kind.rawValue, expected.lost.top?.zone, expected.lost.top?.way], item.name)
             XCTAssertEqual([lost.top?.strokes, lost.top?.misses], [expected.lost.top?.n, expected.lost.top?.k], item.name)
             assertClose(lost.top?.score, expected.lost.top?.score, 1e-6, item.name)
@@ -419,7 +419,7 @@ final class FixtureTests: XCTestCase {
             assertClose(pooled?.low, expected.lost.lo, 1e-6, item.name)
             assertClose(pooled?.high, expected.lost.hi, 1e-6, item.name)
             assertClose(pooled?.p ?? 1, expected.lost.p, 1e-6, item.name)
-            XCTAssertEqual(next(Advice.next(lost)), expected.next, item.name)
+            XCTAssertEqual(next(lost), expected.next, item.name)
             let last = try XCTUnwrap(sessions.last)
             XCTAssertEqual(Advice.review(last, lost).map { [$0.id, $0.reason.rawValue] }, expected.review, item.name)
             let rates = Advice.rates(last)
@@ -437,7 +437,7 @@ final class FixtureTests: XCTestCase {
             let plays: PlayFile?; let labels: [StrokeLabel]; let outcomes: [OutcomeRecord]; let positions: [PositionRecord]
             let blocks: [BlockRecord]; let samples: Samples?
         }
-        struct Input: Decodable { let sessions: [Session] }
+        struct Input: Decodable { let web_player: String; let sessions: [Session] }
         struct Fixture: Decodable { let input: Input; let expected: JSONValue }
         let fixture = try load(Fixture.self, "web-export.json")
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -456,7 +456,7 @@ final class FixtureTests: XCTestCase {
             let added = item.labels.filter { !found.contains($0.eventID) && !$0.deleted }
                 .map { StrokeEvent.manual($0, samples: samples, sync: item.sync) }
             let events = strokes + added
-            try writer.append(WebSession(info: item.session, manifest: item.manifest, found: strokes, events: events, labels: item.labels,
+            try writer.append(WebSession(info: item.session, player: fixture.input.web_player, manifest: item.manifest, found: strokes, events: events, labels: item.labels,
                                          outcomes: item.outcomes, positions: item.positions, sync: item.sync, blocks: item.blocks,
                                          samples: samples, synthetic: item.session.drill == "synthetic",
                                          film: item.film, plays: item.plays))
@@ -482,6 +482,26 @@ final class FixtureTests: XCTestCase {
         }
         compare(.object(made), .object(expected), "file", key: "")
         XCTAssertEqual(try TennisJSON.read(WebExport.self, from: file).sessions.count, fixture.input.sessions.count)
+    }
+
+    /// A new field is on the web only after every phone has sent its sessions again, and they do that when `webSchema` changes.
+    /// So: change this list and `webSchema` (config.py, too) together.
+    func testTheFieldsOfASessionBelongToTheirSchema() throws {
+        struct Fixture: Decodable { let expected: JSONValue }
+        guard case .object(let file) = try load(Fixture.self, "web-export.json").expected, case .list(let sessions)? = file["sessions"],
+              case .object(let session)? = sessions.first, case .list(let strokes)? = session["strokes"], case .object(let stroke)? = strokes.first else {
+            return XCTFail("not an export")
+        }
+        XCTAssertEqual(TennisConfig.webSchema, 2)
+        XCTAssertEqual(session.keys.sorted(), [
+            "blocks", "curve_from_s", "curve_step_s", "devices", "drill", "duration_s", "energy_kcal", "film_s", "gap_s", "heart", "measures_swing",
+            "phone_model", "player_id", "plays", "racket_hand", "session_id", "started_at", "strokes", "sync_status", "synthetic", "track",
+            "watch_model", "watch_wrist", "wrist_from_s", "wrist_step_s"
+        ])
+        XCTAssertEqual(stroke.keys.sorted(), [
+            "bpm", "confidence", "corrected", "curve", "depth_m", "height_deg", "id", "kind", "marked", "model_kind", "outcome", "roll_deg", "run_mps",
+            "snap_s", "swing_dps", "t", "wrist", "x", "y"
+        ])
     }
 
     func testWebExportWithoutAnswers() throws {
@@ -512,7 +532,7 @@ final class FixtureTests: XCTestCase {
         XCTAssertEqual(top["answers"], .null)
         XCTAssertEqual(top["synthetic"], .bool(false))
         XCTAssertEqual(top["source"], .text("iphone"))
-        XCTAssertEqual(top["schema"], .number(1))
+        XCTAssertEqual(top["schema"], .number(Double(TennisConfig.webSchema)))
     }
 
     /// Any JSON, so that a missing key and `null` are not taken for the same thing.

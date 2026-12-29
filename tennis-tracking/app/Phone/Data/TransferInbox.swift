@@ -36,6 +36,9 @@ actor TransferInbox {
     private var draining: Task<Void, Never>?
     /// Something arrived after the running drain had listed the folder.
     private var hasMore = false
+    /// What is older than this was left by an earlier run of the app.
+    private let launched = Date()
+    private var hasLooked = false
 
     /// Below this a new round of files would only fail again.
     static let minFreeBytes: Int64 = 200_000_000
@@ -55,10 +58,11 @@ actor TransferInbox {
         let item = folder.appendingPathComponent(UUID().uuidString, isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: item, withIntermediateDirectories: true)
-            try FileManager.default.moveItem(at: file, to: item.appendingPathComponent("payload"))
             let envelope = Envelope(kind: metadata.kind.rawValue, sessionID: metadata.sessionID, index: metadata.index,
                                     crc32: metadata.crc32, count: metadata.count, session: metadata.session)
+            // First, so that an app closed between the two knows afterwards whose file it lost.
             try TennisJSON.write(envelope, to: item.appendingPathComponent("envelope.json"))
+            try FileManager.default.moveItem(at: file, to: item.appendingPathComponent("payload"))
         } catch {
             try? FileManager.default.removeItem(at: item)
             Log.fail(.transfer, "keep a file from the Watch", error)
@@ -87,8 +91,11 @@ actor TransferInbox {
     private func storeWaiting() async {
         let items = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         for item in items {
-            guard let envelope = try? TennisJSON.read(Envelope.self, from: item.appendingPathComponent("envelope.json")),
-                  let data = try? Data(contentsOf: item.appendingPathComponent("payload")) else { continue }
+            let envelope = try? TennisJSON.read(Envelope.self, from: item.appendingPathComponent("envelope.json"))
+            guard let envelope, let data = try? Data(contentsOf: item.appendingPathComponent("payload")) else {
+                giveUp(item, envelope)
+                continue
+            }
             do {
                 try await store(envelope, data)
             } catch where isDiskFull(error) {
@@ -105,7 +112,43 @@ actor TransferInbox {
         }
     }
 
+    /// A file of which only one half is here: still arriving, or cut off when the app was closed.
+    private func giveUp(_ item: URL, _ envelope: Envelope?) {
+        guard let changed = Self.changed(item), changed < launched else { return }
+        Log.note(.transfer, "a file from the Watch was cut off")
+        // Without its envelope nobody knows whose it was; `askForMissing` finds out from what the session lacks.
+        if let envelope { want(envelope.sessionID) }
+        try? FileManager.default.removeItem(at: item)
+    }
+
+    private static func changed(_ url: URL) -> Date? { try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate }
+
     // MARK: Asking again
+
+    /// A session that got nothing for so long, in seconds, is not in the middle of arriving.
+    private static let quiet = 600.0
+
+    /// Once after a launch: whatever was lost while the app was closed, or in a way it never noticed.
+    private func askForMissing() async {
+        guard !hasLooked else { return }
+        hasLooked = true
+        for info in (try? await repository.sessions()) ?? [] {
+            let id = info.sessionID, motion = repository.folder(id).appendingPathComponent("motion", isDirectory: true)
+            guard let changed = Self.changed(motion), changed < launched.addingTimeInterval(-Self.quiet), await lacksParts(id) else { continue }
+            Log.note(.transfer, "\(id) lacks parts")
+            want(id)
+        }
+    }
+
+    /// Told from the names of the files: reading hours of samples would hold up the launch.
+    private func lacksParts(_ id: String) async -> Bool {
+        guard let ack = ack(id) else { return await repository.motionProgress(id).received > 0 }
+        guard await (try? repository.work(id))?.acknowledged != ack.manifestCRC32 else { return false }
+        let folder = repository.folder(id)
+        let manifest = try? TennisJSON.read(MotionManifest.self, from: folder.appendingPathComponent(SessionStore.File.manifest))
+        let lacksJolts = manifest?.jolts != nil && !FileManager.default.fileExists(atPath: folder.appendingPathComponent(SessionStore.File.jolts).path)
+        return await !repository.hasAllMotion(id) || lacksJolts
+    }
 
     private static let wantedKey = "wantedSessions"
     private static let deletedKey = "deletedSessions"
@@ -123,6 +166,7 @@ actor TransferInbox {
     func takeRequests() async -> [String] {
         guard freeBytes() ?? .max >= Self.minFreeBytes else { return [] }
         await drain()
+        await askForMissing()
         let wanted = Self.wantedLock.withLock { () -> [String] in
             defer { UserDefaults.standard.removeObject(forKey: Self.wantedKey) }
             return UserDefaults.standard.stringArray(forKey: Self.wantedKey) ?? []
@@ -158,8 +202,6 @@ actor TransferInbox {
     private func isDeleted(_ id: String) -> Bool { Self.deletedSessions.contains(id) }
 
     // MARK: Storing
-
-    func missing(_ sessionID: String) -> [Int] { ledger(sessionID).missing }
 
     private func store(_ envelope: Envelope, _ data: Data) async throws {
         // The id becomes a folder name.

@@ -9,9 +9,9 @@ final class AppSettings {
     var racketHand: Hand { didSet { store.set(racketHand.rawValue, forKey: "racketHand") } }
     var watchWrist: Hand { didSet { store.set(watchWrist.rawValue, forKey: "watchWrist") } }
     var introSeen: Bool { didSet { store.set(introSeen, forKey: "introSeen") } }
-    /// `nil` until the player has chosen one: then it follows the racket hand.
     /// Where the phone stood last.
     var cameraPlace: CameraPlace { didSet { store.set(cameraPlace.rawValue, forKey: "cameraPlace") } }
+    /// `nil` until the player has chosen one: then it follows the racket hand.
     var guideCorner: String? { didSet { store.set(guideCorner, forKey: "guideCorner") } }
     var wideLens: Bool { didSet { store.set(wideLens, forKey: "wideLens") } }
     /// While filming, leave out what lies between the plays.

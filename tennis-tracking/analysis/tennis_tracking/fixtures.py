@@ -618,6 +618,9 @@ def _film_only(rng, number: int) -> dict:
     }
 
 
+WEB_PLAYER = "0c6f7a52-3f0e-4d0b-9f57-2f8f6b1f0a11"
+
+
 def web_export(rng) -> dict:
     first = _web_input(rng, 1, 5000.25, 52.0, [
         (0.62, "forehand", 0.912, None, "in"),  # the curve starts before the recording
@@ -635,7 +638,7 @@ def web_export(rng) -> dict:
     first, third = _with_devices(first), _film_only(rng, 3)
     with tempfile.TemporaryDirectory() as root:
         sessions = [web_folder(given, root) for given in (first, second, third)]
-        expected = webexport.export(sessions, exported_at="2026-01-03T08:00:00Z")
+        expected = webexport.export(sessions, exported_at="2026-01-03T08:00:00Z", web_player=WEB_PLAYER)
     a, b, c = expected["sessions"]
     curves = [s["curve"] for s in a["strokes"]]
     assert curves[0][0] is None and curves[0][-1] is not None and any(None in c for c in curves[1:])
@@ -652,7 +655,7 @@ def web_export(rng) -> dict:
         "note": "Synthetic. input.sessions[i]: `session`, `manifest`, `sync`, `strokes`, `labels`, `outcomes`, `positions`, `blocks` are the whole JSON files of one "
                 "folder, `film` and `plays` too when the session has them; a session filmed without a Watch has no `manifest`, `sync`, `strokes`, `samples`. `samples` holds columns t (s, Watch clock) and gyro_x, gyro_y, gyro_z (rad/s), every other channel is 0 and `manifest.chunks` is empty. "
                 "`expected` is the exported file for all of input.sessions; `exported_at` and `source` differ by writer.",
-        "input": {"sessions": [first, second, third]}, "expected": expected,
+        "input": {"web_player": WEB_PLAYER, "sessions": [first, second, third]}, "expected": expected,
     }
 
 
@@ -770,9 +773,9 @@ def advice_cases(rng) -> dict:
         rows = [[losses.Stroke(**s) for s in session] for session in sessions]
         found, last = losses.lost(rows), rows[-1]
         top = found.top
-        said = (found.grade, top and (top.scope, top.kind, top.zone, top.way) if found.found else found.why)
+        said = (found.grade, (top.scope, top.kind, top.zone, top.way) if found.found else found.why)
         assert said == expected, (name, said, found.r)
-        lost = {"grade": found.grade, "why": found.why, "n": found.n, "k": found.k, "tests": len(found.cells),
+        lost = {"grade": found.grade, "why": found.why, "need": found.need, "n": found.n, "k": found.k, "tests": len(found.cells),
                 "top": top and {"scope": top.scope, "kind": top.kind, "zone": top.zone, "way": top.way, "n": top.n, "k": top.k, "score": top.score},
                 "d": found.r.d, "lo": found.r.lo, "hi": found.r.hi, "p": found.r.p, "sessions": found.r.sessions, "same": found.r.same}
         columns = [{key: [s[key] for s in session] for key in session[0]} for session in sessions]
@@ -781,19 +784,38 @@ def advice_cases(rng) -> dict:
     def bare(_, s):
         return s | {"outcome": None}
 
-    add("backhands from 1-2 m behind the baseline", lambda k, z, w: 0.6 if (k, z) == ("backhand", "mid") else 0.15, ("clear", ("zone", "backhand", "mid", None)))
+    def crowded(_, s):
+        """Eight forehands in nine from 1-2 m behind the baseline, and half of those missed."""
+        if s["kind"] != "forehand":
+            return s
+        i, rare = int(s["id"]), int(s["id"]) % 9 == 0
+        return s | {"way": None, "depth_m": 0.5 if rare else 1.5, "outcome": "out" if i % 2 and not rare else "in"}
+
+    def alike(_, s):
+        """Eight strokes in nine are forehands from one place, and half of those missed."""
+        i, rare = int(s["id"]), int(s["id"]) % 9 == 0
+        return s | {"kind": "backhand" if rare else "forehand", "way": None, "depth_m": 0.5, "outcome": "out" if i % 2 and not rare else "in"}
+
+    add("backhands from 1-2 m behind the baseline", lambda k, z, w: 0.6 if (k, z) == ("backhand", "mid") else 0.15, ("clear", ("zone", "backhand", "mid", None)), count=12)
     add("every backhand", lambda k, z, w: 0.5 if k == "backhand" else 0.12, ("clear", ("kind", "backhand", None, None)), count=14)
-    add("one way of hitting a forehand", lambda k, z, w: 0.55 if w == "right-forehand-B" else 0.15, ("clear", ("way", "forehand", None, "right-forehand-B")), count=14)
-    add("only serves are missed more: they are not looked at", lambda k, z, w: 0.6 if k == "overhead" else 0.2, ("none", None))
-    add("a hint", lambda k, z, w: 0.42 if (k, z) == ("backhand", "mid") else 0.18, ("hint", ("zone", "backhand", "mid", None)), count=10)
-    add("no positions", lambda k, z, w: 0.45 if k == "backhand" else 0.15, ("clear", ("kind", "backhand", None, None)), change=lambda _, s: s | {"depth_m": None, "way": None})
-    add("backhands scored only when missed, in every other session", lambda k, z, w: 0.2, ("none", None),
+    add("one way of hitting a forehand", lambda k, z, w: 0.55 if w == "right-forehand-B" else 0.15, ("hint", ("way", "forehand", None, "right-forehand-B")), count=14)
+    add("only serves are missed more: they are not looked at", lambda k, z, w: 0.6 if k == "overhead" else 0.2, ("few", "strokes"))
+    add("a weak spot before the first milestone", lambda k, z, w: 0.6 if (k, z) == ("backhand", "mid") else 0.15, ("few", "strokes"), count=4)
+    add("sessions after the last milestone wait for the next one", lambda k, z, w: 0.15, ("clear", ("kind", "backhand", None, None)), count=15,
+        change=lambda number, s: s | {"outcome": "out" if s["kind"] == "backhand" and (int(s["id"]) % 2 == 0) == (number < 10) else "in"})
+    add("a hint", lambda k, z, w: 0.5 if (k, z) == ("backhand", "mid") else 0.18, ("hint", ("zone", "backhand", "mid", None)), count=10, each=66)
+    add("no positions", lambda k, z, w: 0.45 if k == "backhand" else 0.15, ("hint", ("kind", "backhand", None, None)), change=lambda _, s: s | {"depth_m": None, "way": None})
+    add("backhands scored only when missed, in every other session", lambda k, z, w: 0.2, ("few", "strokes"),
         change=lambda number, s: s | {"outcome": None} if number % 2 and s["kind"] == "backhand" and s["outcome"] == "in" else s)
     add("a weak spot of long ago", lambda k, z, w: 0.2, ("none", None), count=52, each=24,
-        change=lambda number, s: s | {"outcome": "out"} if number < 12 and s["kind"] == "backhand" else s)
+        change=lambda number, s: s | {"outcome": "out"} if number < 5 and s["kind"] == "backhand" else s)
     add("nothing scored yet", lambda k, z, w: 0.2, ("few", "results"), count=2, change=bare)
     add("one kind from one place", lambda k, z, w: 0.3, ("few", "cells"), count=3, only="forehand", change=lambda _, s: s | {"depth_m": 0.5, "way": None})
     add("two sessions", lambda k, z, w: 0.6 if k == "backhand" else 0.1, ("few", "sessions"), count=2)
+    add("nearly every forehand is from one place: that place is not a cell of its own", lambda k, z, w: 0.12, ("clear", ("kind", "forehand", None, None)), count=10, change=crowded)
+    add("nearly every stroke is a forehand: forehands are not a cell of their own", lambda k, z, w: 0.05, ("few", "cells"), count=6, change=alike)
+    add("a miss at 1.997 m/s is on the run", lambda k, z, w: 0.1, ("few", "results"), count=1, each=14,
+        change=lambda _, s: s | {"marked": False, "way": None, "can_watch": True} | ({"run_mps": 1.997, "outcome": "out"} if s["id"] == "3" else {"run_mps": 0.5}))
     edges = [-0.004, -0.006, 0.994, 0.995, 1.994, 1.995, None]
     return {"cases": cases, "zones": [{"depth_m": d, "expected": losses.zone(d)} for d in edges]}
 

@@ -8,7 +8,7 @@
     backhand_volley: { label: 'Backhand volley', color: 'kind-bv' }, overhead: { label: 'Serve, smash', color: 'c3' }, unknown: { label: 'Unknown', color: 'ink-3' }
   };
   U.OUT = { in: 'In', net: 'Net', out: 'Out', unsure: 'Unsure', missing: 'Not recorded' };
-  U.ZONE = { inside: 'Inside the court', near: '0–1 m behind', mid: '1–2 m behind', far: 'Over 2 m behind' };
+  U.ZONE = { inside: 'Inside the court', near: '0–1 m behind the baseline', mid: '1–2 m behind the baseline', far: 'Over 2 m behind the baseline' };
   U.MOVE = { standing: 'standing', between: 'moving', running: 'running' };
 
   U.init = function (Kit, T) { U.Kit = Kit; U.h = Kit.h; U.V = Kit.viz; U.T = T; };
@@ -37,7 +37,7 @@
   U.vnDate = function (ms) { var d = new Date(ms); return ms ? d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() : '?'; };
   U.hours = function (s) { var m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2); };
   U.lower = function (kind) { return U.KIND[kind].label.toLowerCase(); };
-  U.depth = function (d) { return d <= 0 ? Math.abs(d).toFixed(1) + ' m inside' : d.toFixed(1) + ' m behind'; };
+  U.depth = function (d) { return d <= 0 ? Math.abs(d).toFixed(1) + ' m inside the baseline' : d.toFixed(1) + ' m behind the baseline'; };
 
   /** Mọi chữ của một cú, cho thẻ số và trình đọc màn hình. */
   U.stroke = function (s) {

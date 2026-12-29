@@ -38,6 +38,15 @@ struct LostAnswer: Equatable, Sendable {
             state = .nothing(strokes: report.strokes, misses: report.misses)
             headline = "Chưa có gì để so"
             scope = "Cần ít nhất hai nhóm cú, mỗi nhóm \(TennisConfig.adviceMinStrokes) cú: loại cú khác, hoặc chỗ đứng khác."
+        case .strokes where report.needed > 0:
+            let enough = TennisConfig.adviceEnough
+            state = .waiting(AnswerGoal(title: "Cú rõ kết quả", done: enough - report.needed, goal: enough))
+            headline = "Chưa đủ cú để biết"
+            scope = "Cần thêm chừng \(Format.count(report.needed)) cú rõ kết quả."
+        case .strokes:
+            state = .nothing(strokes: report.strokes, misses: report.misses)
+            headline = "Chưa đủ buổi để biết"
+            scope = "Đã so \(size). Cần chấm thêm vài buổi nữa."
         default:
             state = .nothing(strokes: report.strokes, misses: report.misses)
             headline = "Chưa thấy chỗ nào hỏng nhiều hơn hẳn"

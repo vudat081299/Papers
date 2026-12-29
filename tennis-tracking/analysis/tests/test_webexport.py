@@ -45,7 +45,7 @@ def test_the_fixture_input_alone_gives_the_expected_file(shared, tmp_path):
             continue
         stored = s.manifest()
         assert {k: v for k, v in given["manifest"].items() if k != "chunks"} == {k: v for k, v in stored.items() if k != "chunks"}
-    close(webexport.export(sessions, exported_at=shared["expected"]["exported_at"]), shared["expected"])
+    close(webexport.export(sessions, exported_at=shared["expected"]["exported_at"], web_player=shared["input"]["web_player"]), shared["expected"])
 
 
 def test_the_fixture_is_what_the_code_builds(shared):
@@ -60,7 +60,10 @@ def test_command_writes_one_player(one_person, tmp_path, capsys):
     d = json.loads(text)
     assert (d["kind"], d["schema"], d["source"], d["synthetic"]) == ("tennis-tracking-export", config.WEB_SCHEMA, "python", True)
     assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", d["exported_at"])
-    assert "player_id" not in text and "synthetic-1" not in json.dumps([s["strokes"] for s in d["sessions"]])
+    # The id of a session may be a name, so it stays here; whose file it is, only a phone can say.
+    names = {formats.Session(s).info["player_id"] for s in one_person.iterdir() if s.is_dir()}
+    told = json.dumps([s | {"blocks": None} for s in d["sessions"]])  # the made-up trials are named after their player
+    assert names and not any(n in told for n in names) and {s["player_id"] for s in d["sessions"]} == {None}
     assert [s["started_at"] for s in d["sessions"]] == sorted(s["started_at"] for s in d["sessions"])
     assert d["answers"]["miss"]["n"] >= 0 and d["answers"]["fatigue"]["drill"] == "synthetic" and len(d["answers"]["trials"]) == 1
     for s in d["sessions"]:

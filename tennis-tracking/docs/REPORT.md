@@ -66,7 +66,7 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 
 ## Đã kiểm
 
-“Workflow” là `.github/workflows/tennis-tracking.yml`, chạy trên máy Mac của GitHub; `check.sh` là `tennis-tracking/tools/check.sh`.
+“Workflow” là `.github/workflows/tennis-tracking.yml`, chạy trên máy Mac của GitHub; “quick” là `tennis-tracking-quick.yml`, chạy trên Ubuntu và gồm mọi phần của `check.sh`; `check.sh` là `tennis-tracking/tools/check.sh`.
 
 | Kiểm gì | Chạy ở đâu | Kết quả |
 |---|---|---|
@@ -88,7 +88,7 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
 | Vừa quay vừa lọc, bỏ lúc nghỉ sau buổi, xuất các đoạn thành video, quay bị ngắt giữa chừng: phim 100 giây dựng sẵn qua bộ nén và bộ ghi thật của Apple | workflow (`app/PhoneTests/Device/`) | đạt: đúng đoạn cần giữ, giờ từng hình không đổi, tiếng bóng đúng chỗ trong 0.05 giây. Máy giả lập, 10 hình mỗi giây; chưa thử camera thật 60 hình mỗi giây |
-| Máy chủ: mỗi người chỉ chạm được dòng của mình, giới hạn dung lượng, xoá tài khoản sạch | chạy tay, `backend/test/run.py`, với phần đăng nhập và REST thật của Supabase trên máy này | đạt; chưa thử trên dự án Supabase thật |
+| Máy chủ: mỗi người chỉ chạm được dòng của mình, giới hạn dung lượng cả khi sửa dòng, xoá tài khoản sạch | quick, chạy tay, `backend/test/run.py`, với phần đăng nhập và REST thật của Supabase trên máy này | đạt; chưa thử trên dự án Supabase thật |
 | Cú lên web: 40 cú từ một iPhone giả tới trang đang mở, tính từ lúc đánh | chạy tay | nửa số cú trong 1.64 giây, chậm nhất 1.87 giây; mỗi lượt mạng chậm thêm 200 ms thì 1.88 và 2.21 giây. Đoạn Watch tới iPhone (0.6 giây) và chờ đỉnh cú (0.8 giây) là số giả định, chưa đo |
 
 Buổi dựng sẵn chỉ có một người, nền sạch, máy đứng yên, cảm biến do máy tính sinh ra: nó cho biết các khâu nối đúng với nhau, không cho biết app đúng bao nhiêu trên sân thật.

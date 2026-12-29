@@ -5,7 +5,7 @@
   'use strict';
   var TD = window.TD, U = TD.ui, S = TD.stats;
   // HOT: hơn mức chung từng này thì đậm nhất
-  var SIDES = ['left', 'middle', 'right'], ROWS = [['inside', 'Inside', 58], ['near', '0–1 m', 42], ['mid', '1–2 m', 42], ['far', 'Over 2 m', 42]], GAP = 3, HOT = .15;
+  var SIDES = ['left', 'middle', 'right'], ROWS = [['inside', 'Inside', 58], ['near', '0–1 m', 42], ['mid', '1–2 m', 42], ['far', 'Over 2 m', 42]], GAP = 3, HOT = .15, HEAD = 16;
 
   U.spots = function (stage) {
     var h = U.h, V = U.V, host = h('div', { class: 'td-spots' }), list = [], at = null, both = false;
@@ -18,6 +18,8 @@
       if (tight) y += 16;
       if (tight && both) V.text(svg, x0, top + 6, k.hand + ' hand', { class: 'k-t-muted' });
       V.text(svg, tight && !both ? x0 : x0 + w, tight ? top + 6 : top - 11, U.pct(k.rate) + ' missed', { class: 'k-t-muted', 'text-anchor': tight && !both ? 'start' : 'end' });
+      SIDES.forEach(function (side, j) { V.text(svg, x0 + j * (cw + GAP) + cw / 2, y + 9, side, { class: 'k-t-muted', 'text-anchor': 'middle' }); });
+      y += HEAD;
       ROWS.forEach(function (r, i) {
         if (i === 1) { base = y + 1.5; y += 6; }
         SIDES.forEach(function (side, j) {
@@ -50,7 +52,7 @@
     function paint() {
       if (!list.length || !host.clientWidth) return;
       var w = V.innerW(host, 240, 900), hands = uniq('hand'), kinds = uniq('kind'), left = 54, mid = w < 420 ? 16 : 28,
-        cw = Math.min(420, (w - left - mid * (kinds.length - 1) - 3) / kinds.length), top = 26, head = top + (narrow(cw) ? 16 : 0),
+        cw = Math.min(420, (w - left - mid * (kinds.length - 1) - 3) / kinds.length), top = 26, head = top + (narrow(cw) ? 16 : 0) + HEAD,
         tall = head + ROWS.reduce(function (n, r) { return n + r[2] + GAP; }, 6), step = tall + 18, svg;
       host.replaceChildren();
       svg = V.svg(host, {
@@ -59,7 +61,10 @@
       });
       hands.forEach(function (hand, n) {
         var y = n * step + head;
-        ROWS.forEach(function (r, i) { if (i === 1) y += 6; V.text(svg, 0, y + r[2] / 2 + 4, r[1], { class: 'k-t-muted' }); y += r[2] + GAP; });
+        ROWS.forEach(function (r, i) {
+          if (i === 1) { V.text(svg, 0, y + 6, 'baseline', { class: 'td-spots__base' }); y += 6; }
+          V.text(svg, 0, y + r[2] / 2 + 4, r[1], { class: 'k-t-muted' }); y += r[2] + GAP;
+        });
       });
       list.forEach(function (k) { court(svg, k, left + kinds.indexOf(k.kind) * (cw + mid), cw, hands.indexOf(k.hand) * step + top); });
     }

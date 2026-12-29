@@ -8,6 +8,8 @@ struct AccountSummary: Equatable {
     var refused = 0
     /// Belong to another account.
     var foreign = 0
+    /// Their notes on this phone are damaged.
+    var unreadable = 0
     var lastSync: Date?
     var activity = CloudCenter.Activity.idle
     var isAutomatic = true
@@ -25,6 +27,7 @@ struct AccountSummary: Equatable {
         if isRunning { return "Đang gửi" }
         if waiting > 0 { return "\(waiting) buổi đang chờ" }
         if refused > 0 { return "\(refused) buổi chưa gửi được" }
+        if unreadable > 0 { return "\(unreadable) buổi không đọc được" }
         return online > 0 ? "Đã lên web hết" : "Chưa có buổi nào để gửi"
     }
 
@@ -46,6 +49,7 @@ extension AccountSummary {
     init?(_ cloud: CloudCenter) {
         guard let account = cloud.account else { return nil }
         self.init(email: account.email, online: cloud.count(.online), waiting: cloud.count(.waiting), refused: cloud.count(.refused), foreign: cloud.count(.foreign),
+                  unreadable: cloud.count(.unreadable),
                   lastSync: cloud.ledger.lastSync.map(Date.init(timeIntervalSince1970:)), activity: cloud.activity, isAutomatic: cloud.ledger.isAutomatic)
     }
 }

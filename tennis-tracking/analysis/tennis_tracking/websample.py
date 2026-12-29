@@ -50,7 +50,7 @@ def _real_session(r: Recording, number: int) -> dict:
             "depth_m": None, "x": None, "y": None, "curve": curves.make(r.t, dps, t),
         } | wrist.make(r.t, r.force, r.gyro, t, side))
     return {
-        "session_id": session, "started_at": f"2024-01-{number:02d}T00:00:00Z", "drill": DRILL, "racket_hand": "right", "watch_wrist": "right",
+        "session_id": session, "player_id": None, "started_at": f"2024-01-{number:02d}T00:00:00Z", "drill": DRILL, "racket_hand": "right", "watch_wrist": "right",
         "watch_model": None, "phone_model": None, "synthetic": False, "duration_s": rounded(float(r.t[-1] - r.t[0]), 3), "gap_s": None,
         "measures_swing": True, "sync_status": None, "strokes": strokes,
         "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,

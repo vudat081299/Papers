@@ -413,10 +413,31 @@ final class PipelineTests: XCTestCase {
         for (one, next) in zip(seen, seen.dropFirst()) { XCTAssertLessThan(next.tVideo - one.tVideo, 3) }
     }
 
-    /// So close to the phone that the feet are below the picture: the lower end of the box is not where the player stands.
-    func testFeetBelowThePictureAreNoPlace() async throws {
+    /// Behind a corner only the ground far behind the baseline is below the picture, and the player steps there to hit deep balls.
+    func testFeetJustBelowThePictureStillTellThePlaceFromACorner() async throws {
         let fixture = try await prepared()
         let (repository, id, start) = (fixture.repository, fixture.id, SessionFixture.videoStart)
+        let camera = SessionFixture.camera()
+        // As deep below as in the rendered session: 36 pixels.
+        let (seen, cut) = (camera.toCourt(Point2(x: 1000, y: 1000)), camera.toCourt(Point2(x: 1000, y: 1116)))
+        FakeMedia.people = { t in
+            let feet = camera.toImage(t > 30 && t < 34 ? cut : seen)
+            return [CGRect(x: feet.x - 100, y: feet.y - 500, width: 200, height: 500)]
+        }
+        try await repository.updateWork(id) { $0.wearer = [.init(tVideo: start, position: seen)] }
+        _ = try await AnalysisPipeline(repository: repository).run(id) { _, _ in }
+        let places = try await repository.bundle(id).positions.filter { $0.seen && (30.5...33.5).contains($0.tVideo - start) }
+        XCTAssertGreaterThanOrEqual(places.count, 6, "two pictures a second")
+        for record in places { XCTAssertLessThan(record.point!.distance(to: cut), 0.4) }
+    }
+
+    /// So close to a phone at the net that the feet are below the picture: the lower end of the box is not where the player stands.
+    func testFeetBelowThePictureAreNoPlaceFromTheNet() async throws {
+        let fixture = try await prepared()
+        let (repository, id, start) = (fixture.repository, fixture.id, SessionFixture.videoStart)
+        var calibration = SessionFixture.calibration()
+        calibration.place = .net
+        try await repository.appendCalibration(calibration, session: id)
         let camera = SessionFixture.camera()
         let (far, close) = (camera.toCourt(Point2(x: 1000, y: 960)), camera.toCourt(Point2(x: 1000, y: 1250)))
         FakeMedia.people = { t in

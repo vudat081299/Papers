@@ -3,8 +3,8 @@ import Foundation
 /// Where the player loses the most balls.
 public struct LostReport: Equatable, Sendable {
     public enum Grade: String, Codable, Sendable { case clear, hint, none, few }
-    /// What is missing when the grade is `few`.
-    public enum Missing: String, Codable, Sendable { case results, cells, sessions }
+    /// What is missing when the grade is `few`. `strokes`: there was something to compare, but too little of it to know.
+    public enum Missing: String, Codable, Sendable { case results, cells, sessions, strokes }
 
     /// The whole of a kind, a kind from one place, or a kind played one way.
     public struct Cell: Equatable, Sendable {
@@ -38,8 +38,10 @@ public struct LostReport: Equatable, Sendable {
         }
     }
 
-    public let grade: Grade
-    public var missing: Missing?
+    public internal(set) var grade: Grade
+    public internal(set) var missing: Missing?
+    /// About how many more strokes with a clear result, when it is too early to know.
+    public internal(set) var needed = 0
     /// Strokes that were compared, and how many of them were missed.
     public let strokes: Int
     public let misses: Int
@@ -56,7 +58,35 @@ extension Advice {
 
     /// `sessions`: oldest first, the strokes of each by time.
     public static func lost(_ sessions: [[AdviceStroke]]) -> LostReport {
-        var played = Array(sessions.map(known).filter { !$0.isEmpty }.suffix(TennisConfig.adviceSessions))
+        let look = Look(sessions.map(known).filter { !$0.isEmpty })
+        var report = compared(look.sessions.suffix(TennisConfig.adviceSessions))
+        if report.grade != .few, look.isEarly || (report.grade == .none && look.available < TennisConfig.adviceEnough) {
+            (report.grade, report.missing) = (.few, .strokes)
+        }
+        if report.grade == .few { report.needed = max(0, TennisConfig.adviceEnough - look.available) }
+        return report
+    }
+
+    /// The sessions up to the last milestone. Before the first one: all of them.
+    private struct Look {
+        var sessions: [[AdviceStroke]]
+        var isEarly = true
+        var available = 0
+
+        init(_ played: [[AdviceStroke]]) {
+            sessions = played
+            var due = TennisConfig.adviceLook
+            for (index, session) in played.enumerated() {
+                available += session.count
+                guard available >= due, index + 1 >= TennisConfig.askHintSessions else { continue }
+                (sessions, isEarly) = (Array(played[...index]), false)
+                while due <= available { due += min(due, TennisConfig.adviceEnough) }
+            }
+        }
+    }
+
+    private static func compared(_ sessions: ArraySlice<[AdviceStroke]>) -> LostReport {
+        var played = Array(sessions)
         let hasPlaces = played.joined().filter { $0.zone != nil }.count * 2 >= played.joined().count
         if hasPlaces { played = played.map { $0.filter { $0.zone != nil } }.filter { !$0.isEmpty } }
         let strokes = Array(played.joined())

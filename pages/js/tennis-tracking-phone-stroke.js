@@ -162,7 +162,7 @@
     var u = P.report(), next = st.many ? 480 : 240, have = (st.many ? P.LONG.usable : 0) + u.n + u.unfinished;
     if (st.others) return [h('p', null, P.say('saved'))];
     if (!st.many && u.tooUnsure) return [h('p', null, P.say('walk-unsure', u.unsure, u.done))];
-    return [h('p', null, P.say(st.many ? 'walk-next' : 'walk-first', next - have)), h('div', { class: 'tt-side tt-num' }, ['Tới lần tính sau', h('b', null, have + '/' + next)]), D.bar(have / next)];
+    return [h('p', null, P.say(st.many ? 'walk-next' : 'walk-first', next - have)), h('div', { class: 'tt-side tt-num' }, [P.say('walk-bar'), h('b', null, have + '/' + next)]), D.bar(have / next)];
   }
   SCREEN.done = function () {
     var list = st.others ? st.ids.map(function (id) { return S[id]; }) : P.ground(), t = P.tally(list), misses = list.filter(P.isMiss), rest = S.filter(function (s) { return !s.out; }).length;

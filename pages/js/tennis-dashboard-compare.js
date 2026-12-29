@@ -64,11 +64,15 @@
     S.group(strokes, function (s) { return s.s; }).forEach(function (q) { var list = q.slice().sort(function (a, b) { return a.t - b.t; }), k = Math.floor(list.length / 3); list.forEach(function (s, i) { third.set(s, i < k ? 0 : i >= list.length - k ? 1 : null); }); });
     return split(strokes, function (s) { return third.get(s); });
   };
-  C.question = function (sessions) {
-    var best = null, any = false;
-    TD.groups(sessions).forEach(function (k) { if (k.kind !== 'unknown') k.groups.forEach(function (g) { var n = g.strokes.filter(function (s) { return I.miss(s) != null; }).length; any = true; if (!best || n > best.n) best = { g: g, n: n, state: k.state }; }); });
+  /** kinds: các mục của TD.groups; sessions: chỉ lấy cú của các buổi này. */
+  C.question = function (kinds, sessions) {
+    var best = null, any = false, within = new Set(sessions);
+    kinds.forEach(function (k) { if (k.kind !== 'unknown') k.groups.forEach(function (g) {
+      var list = g.strokes.filter(function (s) { return within.has(s.s); }), n = list.filter(function (s) { return I.miss(s) != null; }).length;
+      any = true; if (!best || n > best.n) best = { g: g, list: list, n: n, state: k.state };
+    }); });
     if (!any) return few('wrist');
-    return Object.assign(C.byResult(best.g.strokes), { kind: best.g.kind, hand: best.g.hand, group: best.g, mixed: best.state === 'split' || best.state === 'one' ? null : best.state });
+    return Object.assign(C.byResult(best.list), { kind: best.g.kind, hand: best.g.hand, group: best.g, mixed: best.state === 'split' || best.state === 'one' ? null : best.state });
   };
 
   /** Đường trung bình của một buổi cách đường trung bình của các buổi khác bao xa (căn trung bình bình phương trên đoạn vào và đoạn sau), so với các buổi trước cách nhau bao xa. */

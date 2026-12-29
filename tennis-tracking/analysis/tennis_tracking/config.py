@@ -137,6 +137,8 @@ ADVICE_SESSIONS = 40  # the last ones with results: the weak spot of last year i
 ADVICE_WHOLE = 1.25  # a whole kind is named only when it loses this many times the balls of its worst part
 ADVICE_PART = 0.8  # a cell with more of its kind than this has nothing to be compared with
 ADVICE_REVIEW = 3
+ADVICE_LOOK = 240  # strokes with a clear result: worked out at 240, 480, 960, then every 960 more, so that "sure" is not taken back a session later
+ADVICE_ENOUGH = 960  # below this, seeing nothing only means that it is too early to know
 
 # The way of the wrist around a stroke
 SNAP_BEFORE_S = 0.25  # the ball is hit from here before the fastest turn of the wrist ...
@@ -171,7 +173,7 @@ GROUP_MOST = 5
 GROUP_ODD = 2.0  # times the usual distance: like no group
 
 # The export for the web page
-WEB_SCHEMA = 1
+WEB_SCHEMA = 2
 WEB_CURVE_FROM_S = -1.0  # and as far after the stroke
 WEB_CURVE_STEP_S = 0.02
 WEB_CURVE_REACH_S = 0.05

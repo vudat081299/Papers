@@ -40,14 +40,14 @@
       });
     }
     function row(r, both) {
-      var sure = r.grade === 'clear' || r.grade === 'hint', chip = { clear: 'Clear', hint: 'Hint', none: 'Not seen', few: 'Need more' }[r.grade];
+      var sure = r.grade === 'clear' || r.grade === 'hint';
       r.before = mean(r.points, 'before'); r.now = mean(r.points, 'now'); r.name = U.askKind(r, both) + ', ' + r.drill; r.host = h('span', { class: 'td-gain__plot' });
       return h('div', { class: 'td-gain' + (sure ? ' is-sure' : '') }, [
         h('span', { class: 'td-gain__name' }, [h('b', null, [U.dot(U.KIND[r.kind].color), U.askKind(r, both)]), h('small', { lang: 'vi' }, r.drill)]), r.host,
         h('span', { class: 'td-gain__now' }, [U.pct(r.before) + ' → ', h('b', null, U.pct(r.now))]),
-        h('span', { class: 'k-chip k-chip--' + (r.grade === 'clear' ? 'accent' : 'outline') }, chip)]);
+        U.askChip(r)]);
     }
-    return { el: card.el, update: function (st) {
+    return { el: card.el, wait: function () { told.replaceChildren(h('p', { class: 'td-lead__say' }, T.ask.counting)); }, update: function (st) {
       var a = TD.asked(st, 'month'), v = [];
       told.replaceChildren(h('p', { class: 'td-lead__why' }, [U.askChip(a), h('span', null, U.askSays(a).long)]));
       end = st.all[st.all.length - 1].start;

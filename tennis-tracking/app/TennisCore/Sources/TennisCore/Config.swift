@@ -203,6 +203,10 @@ public enum TennisConfig {
     /// A cell with more of its kind than this has nothing to be compared with.
     public static let advicePart = 0.8
     public static let adviceReview = 3
+    /// Strokes with a clear result: worked out at 240, 480, 960, then every 960 more, so that "sure" is not taken back a session later.
+    public static let adviceLook = 240
+    /// Below this, seeing nothing only means that it is too early to know.
+    public static let adviceEnough = 960
 
     // Strokes that go the same way
     /// of the path: the way in ...
@@ -232,7 +236,8 @@ public enum TennisConfig {
     public static let groupOdd = 2.0
 
     // The export for the web page
-    public static let webSchema = 1
+    /// One more whenever a session gets another field here: then every phone sends its sessions again.
+    public static let webSchema = 2
     /// The curve goes as far after the stroke as before it.
     public static let webCurveFromS = -1.0
     public static let webCurveStepS = 0.02

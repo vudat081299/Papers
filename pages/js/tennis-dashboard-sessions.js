@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-sessions.js — danh sách buổi ở Overview: tỉ lệ vào sân của loại cú đánh nhiều nhất trong buổi, đặt giữa các buổi cùng bài, rồi điều khác mọi khi. Bấm một dòng để mở buổi.
-   TD.ui.sessions() → {el, update(st)}. Chưa buổi nào có kết quả thì cột giữa là số cú từng loại. */
+   TD.ui.sessions() → {el, update(st), notes()}; notes điền cột ghi chú, gọi sau update vì phải so từng buổi với lịch sử. Chưa buổi nào có kết quả thì cột giữa là số cú từng loại. */
 (function () {
   'use strict';
   var TD = window.TD, U = TD.ui, S = TD.stats, FIRST = 8;
@@ -7,7 +7,7 @@
     var h = U.h, V = U.V, T = U.T, L = T.sessions, card = U.card('Sessions', { cls: 'td-12' }),
       head = h('div', { class: 'td-log__head', lang: 'en', 'aria-hidden': 'true' }), list = h('div', { class: 'td-log' }), st = null, rows = [], limit = FIRST, low = 0,
       rated = false, placed = false, most = 1, turn = 0;
-    var more = U.btn('', function () { limit = Infinity; fill(); }, { cls: 'k-btn--ghost' });
+    var more = U.btn('', function () { limit = Infinity; fill(); say(); }, { cls: 'k-btn--ghost' });
     card.stage.append(head, list, more);
     V.onResize(list, paint);
 
@@ -62,14 +62,18 @@
       });
     }
     function fill() {
-      var mine = ++turn, shown = rows.slice(0, limit), i = 0;
+      var shown = rows.slice(0, limit);
+      turn++;
       list.replaceChildren.apply(list, shown.map(row));
       more.hidden = rows.length <= limit; more.textContent = 'Show all ' + U.count(rows.length, 'session');
       if (list.clientWidth) paint();
+    }
+    function say() {
+      var mine = turn, shown = rows.slice(0, limit), i = 0;
       // So từng buổi với lịch sử tốn vài chục mili giây mỗi buổi: danh sách hiện trước, chữ điền dần.
       (function step() { var r = shown[i++]; if (!r || mine !== turn) return; r.more.replaceChildren.apply(r.more, notes(r)); setTimeout(step, 0); })();
     }
-    return { el: card.el, update: function (state) {
+    return { el: card.el, notes: say, update: function (state) {
       var fresh = !st || st.key !== state.key;
       st = state;
       if (fresh) { limit = FIRST; gather(); }
@@ -81,7 +85,7 @@
         '', '', 'Notes'
       ].map(function (c) { return h('span', null, c); }));
       card.el.classList.toggle('is-plain', !rated && !st.all.some(function (s) { return s.strokes.some(function (q) { return q.marked; }); }));
-      card.note(rated ? L.see : '');
+      card.note(rated ? L.see : st.about ? [st.about.days, st.about.unknown].filter(Boolean).join(' ') : '');
       card.foot.replaceChildren(rated ? '' : U.legendKinds(U.kindsIn([].concat.apply([], st.all.map(function (s) { return s.strokes; })))));
       fill();
     } };

@@ -39,6 +39,11 @@ class Stroke:
     def zone(self) -> str | None:
         return zone(self.depth_m)
 
+    @property
+    def speed(self) -> float | None:
+        """Rounded first, for the same reason: 1.997 m/s is running for both."""
+        return None if self.run_mps is None else rounded(self.run_mps, 2)
+
 
 def zone(depth_m: float | None) -> str | None:
     """Rounded first, as in the export: 0.996 m is one metre for the page and for the app."""
@@ -53,6 +58,21 @@ def known(session: list[Stroke]) -> list[Stroke]:
     picks the misses."""
     every, scored = Counter(s.kind for s in session), Counter(s.kind for s in session if s.outcome is not None)
     return [s for s in session if s.miss is not None and scored[s.kind] >= config.ADVICE_SCORED * every[s.kind]]
+
+
+def looked(sessions: list[list[Stroke]]) -> tuple[list[list[Stroke]], int, int]:
+    """(the strokes of each session up to the last milestone, how many those are, how many there are by now). Before the
+    first milestone: every session, and 0."""
+    played = [q for s in sessions if (q := [k for k in known(s) if k.kind in GROUND])]
+    at = have = end = 0
+    due = config.ADVICE_LOOK
+    for number, session in enumerate(played, 1):
+        have += len(session)
+        if have >= due and number >= config.ASK_HINT_SESSIONS:
+            at, end = have, number
+            while due <= have:
+                due += min(due, config.ADVICE_ENOUGH)
+    return played[:end] or played, at, have
 
 
 # One number a session, then what the sessions say together --------------------------------
@@ -127,6 +147,7 @@ class Lost:
     k: int
     r: Pooled = field(default_factory=Pooled)
     top: Cell | None = None
+    need: int = 0  # about how many more strokes with a clear result, when it is too early to know
     cells: list[Cell] = field(default_factory=list)
 
     @property
@@ -136,10 +157,10 @@ class Lost:
     def next(self) -> dict:
         """One thing to try. Whether it helps, only a trial can tell."""
         if not self.found:
-            return {"do": "record" if self.why in ("results", "sessions") else "keep", "try": None, "kind": None, "zone": None, "way": None}
+            return {"do": "record" if self.grade == "few" else "keep", "need": self.need, "try": None, "kind": None, "zone": None, "way": None}
         c = self.top
         tries = {"zone": TRY.get(c.zone), "way": "other_way", "kind": "margin"}[c.scope]
-        return {"do": "cell", "try": tries, "kind": c.kind, "zone": c.zone, "way": c.way}
+        return {"do": "cell", "need": 0, "try": tries, "kind": c.kind, "zone": c.zone, "way": c.way}
 
 
 def _cells(strokes: list[Stroke], zones: bool) -> list[Cell]:
@@ -163,7 +184,15 @@ def _cells(strokes: list[Stroke], zones: bool) -> list[Cell]:
 
 def lost(sessions: list[list[Stroke]]) -> Lost:
     """`sessions`: oldest first, the strokes of each by time."""
-    played = [q for s in sessions if (q := [k for k in known(s) if k.kind in GROUND])][-config.ADVICE_SESSIONS:]
+    played, at, have = looked(sessions)
+    found = _compared(played[-config.ADVICE_SESSIONS:])
+    if found.grade != "few" and (not at or found.grade == "none" and have < config.ADVICE_ENOUGH):
+        found.grade, found.why = "few", "strokes"
+    found.need = max(0, config.ADVICE_ENOUGH - have) if found.grade == "few" else 0
+    return found
+
+
+def _compared(played: list[list[Stroke]]) -> Lost:
     strokes = [s for q in played for s in q]
     zones = sum(s.zone is not None for s in strokes) >= len(strokes) / 2
     if zones:
@@ -195,7 +224,7 @@ def lost(sessions: list[list[Stroke]]) -> Lost:
     top = max(filter(fair, passed), key=lambda c: c.score)
     if top.r.lo is not None:
         top.d = top.r.d = max(top.r.lo, top.d)
-    return Lost(grade(top.r), "sessions" if top.r.sessions < config.ASK_HINT_SESSIONS else None, n, k, top.r, top, cells)
+    return Lost(grade(top.r), "sessions" if top.r.sessions < config.ASK_HINT_SESSIONS else None, n, k, top.r, top, cells=cells)
 
 
 # Which strokes to watch, what the session was --------------------------------------------
@@ -215,7 +244,7 @@ def review(session: list[Stroke], where: Lost) -> list[tuple[str, str]]:
         "lost": list(filter(there, bad)),
         "pair": [],
         "odd": [s for s in (seen if unscored else bad) if s.way == "odd" and s.kind in ("forehand", "backhand")],
-        "running": sorted((s for s in bad if s.run_mps is not None and s.run_mps >= config.RUNNING_FROM), key=lambda s: (-s.run_mps, -s.t)),
+        "running": sorted((s for s in bad if s.speed is not None and s.speed >= config.RUNNING_FROM), key=lambda s: (-s.speed, -s.t)),
         "miss": bad,
     }
     out, used, more = [], set(), True

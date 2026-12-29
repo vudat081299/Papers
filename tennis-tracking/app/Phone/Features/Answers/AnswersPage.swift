@@ -18,7 +18,7 @@ struct AnswersPage: View {
     }
 
     @ViewBuilder private var parts: some View {
-        NextPracticePart(practice: results.practice, isFirst: true)
+        NextPracticePart(practice: results.practice, needed: results.needed, isFirst: true)
         if let next = results.toRecord { PagePart { RecordTask(next: next) { onRecord(next) } } }
         if results.missed.total > 0 { MissedPart(missed: results.missed) }
         ForEach(results.questions) { question in

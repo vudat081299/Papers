@@ -26,8 +26,10 @@ class Effects:
     run: float = 0.40  # when the ball is far and the player is still running
     month: float = -0.60  # the last 30 days
     form: float = 0.20  # one standard deviation from day to day
-    bad_day: float = 1.40
+    bad_day: float = 1.60
     trial: float = 0.45  # added with the old way, taken off with the new
+    closer: float = 0.70  # the same for the trial of what the page advises, where the new way is
+    closer_m: float = 0.7  # to stand this much nearer to the baseline
     drop_m: float = 0.09  # how much lower the wrist of a missed forehand of the usual way comes in, around 0.14 s before the ball
 
     # Not logits: what the arm does, whatever the result
@@ -57,8 +59,9 @@ class Hit:
 class Play:
     """One session, stroke by stroke: what comes next depends on how the last one ended."""
 
-    def __init__(self, rng, drill: str, count: int, day: float, e: Effects, arms_of_blocks: list[str], recent: bool = False):
+    def __init__(self, rng, drill: str, count: int, day: float, e: Effects, arms_of_blocks: list[str], recent: bool = False, closer: bool = False):
         self.rng, self.drill, self.count, self.day, self.e, self.blocks, self.recent = rng, drill, count, day, e, arms_of_blocks, recent
+        self.closer = closer
         self.home = np.array(HOME[drill]) + rng.normal(0, 0.12, 2)
         self.feet = Feet(self.home)
         self.hits: list[Hit] = []
@@ -131,18 +134,23 @@ class Play:
     def hit(self, kind: str, depth: float) -> bool:
         e, i = self.e, len(self.hits)
         z = self.rng.normal()
-        block = i // config.TRIAL_BLOCK_STROKES
-        block = block if block < len(self.blocks) else None
+        block = i // config.TRIAL_BLOCK_STROKES if self.arm() else None
         logit = e.base + self.day + e.speed * z
         logit += e.cell * (kind == "backhand" and 1 <= depth < 2)
         rushed = self.rushed and kind in SECOND_WAY
         second = kind in SECOND_WAY and bool(self.rng.random() < self.share(kind) + e.second_on_the_run * rushed)
         logit += e.second * second + e.run * rushed
         if block is not None:
-            logit += e.trial if self.blocks[block] == "old" else -e.trial
+            helps = e.closer if self.closer else e.trial
+            logit += helps if self.arm() == "old" else -helps
         miss = bool(self.rng.random() < 1 / (1 + np.exp(-logit)))
         self.hits.append(Hit(self.t, kind, z, miss, block, second))
         return miss
+
+    def arm(self) -> str | None:
+        """Which way the next stroke is to be played, when it belongs to a trial."""
+        block = len(self.hits) // config.TRIAL_BLOCK_STROKES
+        return self.blocks[block] if block < len(self.blocks) else None
 
     def share(self, kind: str) -> float:
         return SECOND_WAY[kind] - self.e.drilled * (kind == "forehand" and self.recent and self.drill != MATCH)
@@ -171,6 +179,8 @@ class Play:
         y = self.home[1] + (-wide if backhand else wide * 0.9)
         short = rng.random() < SHORT_BALLS[self.drill]
         x = rng.uniform(0.8, 2.8) if short else -np.clip(rng.normal(1.25, 0.8), -0.6, 3.6)
+        if self.closer and not short and self.arm() == "new":
+            x += self.e.closer_m
         return "backhand" if backhand else "forehand", np.array([x, np.clip(y, -0.6, 11.6)])
 
     def feeds(self) -> None:

@@ -238,13 +238,17 @@
 .td-lead__say { color: var(--ink); font: 600 var(--fs-md)/1.5 var(--display); }
 .td-lead__why { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; }
 .td-lead__why > span:last-child { flex: 1 1 260px; }
-.td-lead .td-grade > small { display: none; }
+/* Nhãn mức chắc có tiếng Việt đi kèm, xếp dưới nhãn cho khỏi lấn câu bên cạnh */
+:is(.td-lead, .td-gain) .td-grade { flex: none; flex-direction: column; align-items: flex-start; gap: 2px; }
+.td-lead__why > .td-grade + span { flex: 1 1 0; min-width: 0; }
+:is(.td-lead, .td-gain) .td-grade > small { font-size: 11.5px; line-height: 1.3; }
 .td-spots { margin-top: var(--s4) !important; }
 #td .td-spots__name { fill: var(--ink); font: 650 14px/1 var(--sans); }
+#td .td-spots__base { fill: var(--ink); font: 600 11.5px/1 var(--sans); }
 #td .td-spots__rate { fill: var(--ink); font: 500 14px/1 var(--sans); font-variant-numeric: tabular-nums; }
 #td .td-spots__rate.is-bold { font-weight: 750; }
 .td-gains { display: grid; margin-top: var(--s3) !important; }
-.td-gain { display: grid; grid-template-columns: 158px minmax(0, 1fr) 106px 78px; align-items: center; gap: 0 var(--s3); min-height: 58px; border-top: 1px solid var(--line-2); }
+.td-gain { display: grid; grid-template-columns: 158px minmax(0, 1fr) 106px 104px; align-items: center; gap: 0 var(--s3); min-height: 58px; border-top: 1px solid var(--line-2); }
 .td-gain__name { display: grid; gap: 1px; min-width: 0; }
 .td-gain__name b { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: var(--fs-sm); font-weight: 650; }
 .td-gain__name small { color: var(--ink-3); font-size: 12px; }
@@ -253,7 +257,6 @@
 .td-gain__now b { color: inherit; font-weight: 500; }
 .td-gain.is-sure .td-gain__now { color: var(--ink-2); }
 .td-gain.is-sure .td-gain__now b { color: var(--ink); font: 700 16px/1.3 var(--display); }
-.td-gain > .k-chip { justify-self: end; white-space: nowrap; }
 .td-hint { padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); }
 
 /* Overview: các buổi */
@@ -369,7 +372,7 @@
   .td-past__row { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s3); padding-block: var(--s2); }
   .td-past__band { grid-area: 2 / 1 / auto / -1; }
   .td-past__say { grid-area: 3 / 1 / auto / -1; }
-  .td-gain { grid-template-columns: minmax(0, 1fr) auto 74px; padding-block: var(--s2); }
+  .td-gain { grid-template-columns: minmax(0, 1fr) auto 100px; padding-block: var(--s2); }
   .td-gain__plot { grid-area: 2 / 1 / auto / -1; }
   .td-log__head { grid-template-columns: minmax(0, 1fr); }
   .td-log__head > :not(:nth-child(3)) { display: none; }
@@ -423,4 +426,25 @@
   .td-head__pick { width: 100%; }
   .td-head__pick > .k-dd__btn { flex: 1 1 0; width: auto; min-width: 0; }
   .td-card > .k-viz__head { flex-wrap: wrap; }
+}
+
+/* In ra giấy: chỉ số liệu của trang con đang mở, ba khối Overview đứng liền nhau, không nút, không phần hướng dẫn. Hình SVG tự co theo khổ giấy. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  #main .k-hero, #guide, .k-progress, .k-nav, .k-footer, #td .td-acct, #td .td-says, #td .td-live, #td .td-bar-top, #td .td-banner--act, #td .td-cite, #td .td-player, #td .td-head__pick, #td :is(.k-btn, .k-btn-group, .k-icbtn, .k-select) { display: none !important; }
+  #main, .k-page, #td { width: auto; margin: 0; padding: 0; }
+  #td { zoom: .74; }   /* đủ để Overview nằm gọn một tờ, chữ nhỏ nhất vẫn trên 6 pt */
+  .td-top { margin: 0 0 var(--s2); }
+  .td-grid { display: block; }
+  .td-grid > * + * { margin-top: var(--s3) !important; }
+  .td-card { break-inside: avoid; box-shadow: none; }
+  .td-card:has(.td-log) { break-inside: auto; }
+  .td-log__row, .td-gain, .td-break { break-inside: avoid; }
+  .td-spots svg { max-width: 100%; max-height: 250px; }
+  .td-gain { min-height: 46px; padding-block: 0; }
+  .td-gain__plot { height: 40px; }
+  #td .td-gain__plot svg { width: 100%; height: 40px !important; }
+  .td-log__more { font-size: 12px; }
+  /* Danh sách chưa mở hết thì in năm buổi gần nhất; đã bấm Show all thì in đủ */
+  .td-card:not(.is-plain) .td-log:not(:has(> :nth-child(9))) > :nth-child(n + 6), .td-card:has(.td-log):not(.is-plain) .k-viz__caption { display: none; }
 }

@@ -61,9 +61,9 @@ struct LinesStep: View {
 
     var body: some View {
         if let lines = state.lines {
-            StatusPill(severity: lines.readiness, text: lines.text)
+            StatusPill(severity: lines.agreement, text: "Vạch: \(lines.text)")
             Text("Đã chạm \(lines.points) điểm. Vạch vàng phải trùng vạch thật.").font(.subheadline)
-            if let warning = lines.standing?.warning { Notice(lines.standing?.level == .poor ? .warning : .info, title: "Nâng máy cao hơn thì đúng hơn", text: warning) }
+            if let concern = lines.concern { Notice(lines.standing?.level == .poor ? .warning : .info, title: concern.title, text: concern.text) }
         } else {
             Text("App cần vạch sân để tính chỗ đứng.").font(.subheadline)
             Notice(.info, title: "Máy gắn trên cao? Để sau", text: "Chạm nhiều lần dễ làm máy xê dịch. Ở nhà, bạn chạm trên một hình của video, kết quả như nhau.")

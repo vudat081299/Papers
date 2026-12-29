@@ -1,0 +1,72 @@
+/* pages/tools/verify-tennis-dashboard.cjs — bấm thử khung Tennis Dashboard trong trình duyệt: gộp file của hai người, bản đọc cũ, chỗ cuộn khi đổi trang con, Back và Forward, pha chọn sẵn của Replay, tờ in Overview.
+   Phép tính và đọc file: verify-tennis-dashboard.py. Tự mở server riêng, mất khoảng nửa phút.
+   NODE_PATH=<thư mục có playwright> node pages/tools/verify-tennis-dashboard.cjs     # thoát mã 1 khi có phép kiểm sai */
+'use strict';
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '../..'), PAGE = '/pages/tennis-dashboard.html';
+const TYPE = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', woff2: 'font/woff2' };
+const MADE = JSON.parse(fs.readFileSync(path.join(ROOT, 'pages/data/tennis-dashboard-sample.json'), 'utf8'));
+let bad = 0, n = 0;
+function is(name, got, want) { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.log('SAI', name, '\n  ra  ', JSON.stringify(got), '\n  cần ', JSON.stringify(want)); } }
+/** File xuất giả của một người: ba buổi của bộ mẫu, đổi mã buổi. */
+function exported(tag, who, day) {
+  const sessions = MADE.sessions.slice(0, 3).map((s, i) => Object.assign({}, s, { session_id: tag + i, synthetic: false }, who ? { player_id: who } : {}));
+  return { name: tag + '.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ kind: MADE.kind, schema: 2, exported_at: day, source: 'iphone', synthetic: false, sessions, answers: MADE.answers })) };
+}
+
+(async () => {
+  const server = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURIComponent(q.url.split('?')[0])), (e, d) => {
+    r.writeHead(e ? 404 : 200, { 'content-type': TYPE[q.url.split('?')[0].split('.').pop()] || 'application/octet-stream' }); r.end(d);
+  }));
+  await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+  const url = 'http://127.0.0.1:' + server.address().port + PAGE, browser = await chromium.launch();
+
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage(), at = ' (' + w + ' px)';
+    p.on('pageerror', e => is('lỗi trên trang' + at, e.message, ''));
+    const state = () => p.evaluate(() => { const t = history.state && history.state.td; return t ? [t.sample, t.view] : null; });
+    const tab = async name => { await p.locator('.td-bar-top button', { hasText: name }).first().evaluate(b => b.click()); await p.waitForTimeout(300); };
+    const shown = () => p.locator('.td-stage .td-view').first().waitFor();
+    await p.goto(url); await p.waitForSelector('#td.is-ready');
+    await p.getByRole('button', { name: 'Try a made-up season' }).first().click(); await shown(); await p.waitForTimeout(500);
+    is('mở mẫu thì về đầu trang' + at, await p.evaluate(() => scrollY), 0);
+    for (const v of ['Session', 'Swing', 'Questions', 'Strokes']) {
+      await p.evaluate(() => scrollTo(0, 900)); await tab(v);
+      const gap = await p.evaluate(() => document.querySelector('.td-stage').getBoundingClientRect().top - document.querySelector('.td-bar-top').getBoundingClientRect().bottom);
+      is('đổi sang ' + v + ' khi đang cuộn: đầu nội dung nằm ngay dưới thanh' + at, gap >= 0 && gap < 60, true);
+    }
+    await p.goBack(); await p.waitForTimeout(300); is('Back về trang con trước' + at, await state(), ['made', 'questions']);
+    for (let i = 0; i < 4; i++) { await p.goBack(); await p.waitForTimeout(200); }
+    is('Back hết thì về màn mở file' + at, await p.locator('.td-empty').isVisible(), true);
+    await p.goForward(); await shown(); is('Forward mở lại mẫu' + at, await state(), ['made', 'overview']);
+    await p.reload(); await shown();
+    is('tải lại trang vẫn còn mẫu' + at, await state(), ['made', 'overview']);
+
+    await tab('Session'); const replay = await p.evaluate(() => { const r = document.querySelector('.td-rally__name').innerText, o = document.querySelector('.td-player__at').textContent; return { strokes: parseInt(r, 10), long: (r.match(/([\d:]+) long/) || [])[1], bar: o }; });
+    is('Replay chọn sẵn pha từ ba cú' + at, replay.strokes > 2, true); is('độ dài ghi ra bằng độ dài thanh chạy' + at, replay.long, replay.bar);
+
+    if (w > 700) {
+      await tab('Overview'); const pdf = (await p.pdf({ preferCSSPageSize: true })).toString('latin1');
+      is('Overview in ra một tờ', (pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1);
+      await p.emulateMedia({ media: 'print' }); is('tờ in không có nút', await p.evaluate(() => [...document.querySelectorAll('#td button')].filter(b => b.offsetParent && !b.classList.contains('td-log__row')).map(b => b.textContent)), []); await p.emulateMedia({ media: 'screen' });
+    }
+
+    /* Hai người */
+    const count = () => p.locator('.td-count').textContent().then(s => parseInt(s.split('·')[1], 10)), asks = () => p.locator('dialog[open]').count(), opens = async f => { await p.setInputFiles('#td input[type=file]', f); await p.waitForTimeout(900); };
+    const a = exported('a', 'one', '2026-12-01T00:00:00Z'), b = exported('b', 'two', '2026-12-02T00:00:00Z'), c = exported('c', null, '2026-12-03T00:00:00Z');
+    await opens(a); is('file đầu mở luôn' + at, [await asks(), await count()], [0, 3]);
+    await opens(b); is('khác mã thì hỏi' + at, await asks(), 1); await p.getByRole('button', { name: 'Someone else' }).click(); await p.waitForTimeout(600); is('người khác thì không gộp' + at, await count(), 3);
+    await opens(c); is('không mã, không trùng buổi thì hỏi' + at, await asks(), 1); await p.getByRole('button', { name: 'Someone else' }).click(); await p.waitForTimeout(600);
+    await opens(b); await p.getByRole('button', { name: 'Same player' }).click(); await p.waitForTimeout(900);
+    is('cùng người thì gộp, không mời xoá' + at, [await count(), await p.getByRole('button', { name: 'Remove them' }).isVisible()], [6, false]);
+    await p.goto(url + '?z'); await shown(); await opens(b); is('nhớ lựa chọn sau khi tải lại' + at, await asks(), 0);
+
+    /* Bản đọc cũ */
+    await p.evaluate(() => new Promise(ok => { const r = indexedDB.open('tennis-dashboard'); r.onsuccess = () => { const t = r.result.transaction('sessions', 'readwrite'), s = t.objectStore('sessions'), g = s.getAll(); g.onsuccess = () => g.result.forEach(x => { delete x.reader; s.put(x); }); t.oncomplete = () => { r.result.close(); ok(); }; }; }));
+    await p.goto(url + '?w'); await shown(); const old = p.getByText('Open the file again');
+    is('bản đọc cũ thì nhắc mở lại file' + at, await old.isVisible(), true); await opens([a, b]); is('mở lại rồi thì hết nhắc' + at, await old.isVisible(), false);
+    await p.context().close();
+  }
+  await browser.close(); server.close();
+  console.log(bad ? bad + ' phép kiểm sai' : n + ' phép kiểm đúng'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

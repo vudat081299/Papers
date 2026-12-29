@@ -37,7 +37,7 @@
     var q = Math.min(p.n - 1, Math.max(0, (t - p.from) / p.step)), i = Math.min(p.n - 2, Math.floor(q)), w = q - i;
     return { p: [0, 1, 2].map(function (c) { return p.p[3 * i + c] * (1 - w) + p.p[3 * i + 3 + c] * w; }), pull: p.pull[i] * (1 - w) + p.pull[i + 1] * w };
   };
-  function gap(a, b, k, m) { return Math.hypot(a[k] - b[m], a[k + 1] - b[m + 1], a[k + 2] - b[m + 2]); }
+  function gap(a, b, k, m) { var x = a[k] - b[m], y = a[k + 1] - b[m + 1], z = a[k + 2] - b[m + 2]; return Math.sqrt(x * x + y * y + z * z); }
   W.apart = function (p, q) { var out = []; for (var k = 0; k < p.n; k++) out.push(gap(p.p, q.p, 3 * k, 3 * k)); return out; };
   /** Mọi cú phải cùng khuôn với cú đầu; cú khác khuôn bị bỏ. */
   W.mean = function (strokes) {
@@ -45,8 +45,9 @@
     ps = ps.filter(function (p) { return p.n === one.n && p.from === one.from && p.step === one.step; });
     if (!ps.length) return null;
     m = { n: one.n, from: one.from, step: one.step, zero: one.zero, p: new Float32Array(3 * one.n), pull: new Float32Array(one.n), snap: ps.some(function (p) { return p.snap; }), count: ps.length, off: [] };
-    ps.forEach(function (p) { for (k = 0; k < m.p.length; k++) m.p[k] += p.p[k] / ps.length; for (k = 0; k < m.n; k++) m.pull[k] += p.pull[k] / ps.length; });
-    for (k = 0; k < one.n; k++) { var d = ps.map(function (p) { return gap(p.p, m.p, 3 * k, 3 * k); }).sort(function (a, b) { return a - b; }); m.off.push(d[d.length >> 1]); }
+    var many = ps.length, d = new Float64Array(many), i, p;                 // vòng lặp trần: nhóm đông nhất có thể tới chục nghìn cú
+    for (i = 0; i < many; i++) { p = ps[i]; for (k = 0; k < m.p.length; k++) m.p[k] += p.p[k] / many; for (k = 0; k < m.n; k++) m.pull[k] += p.pull[k] / many; }
+    for (k = 0; k < one.n; k++) { for (i = 0; i < many; i++) d[i] = gap(ps[i].p, m.p, 3 * k, 3 * k); d.sort(); m.off.push(d[many >> 1]); }
     return m;
   };
   /** speed: m/s ngay trước gốc. lift: tay đi lên bao nhiêu độ lúc ấy, âm là đi xuống. way: đoạn vào dài bao nhiêu mét. Không có số đo từ gia tốc: nhiều cảm biến chạm trần quanh 16 g, nên cú giật chỉ dùng để tìm lúc chạm. */

@@ -24,12 +24,27 @@ struct LinesFit: Equatable, Sendable {
     }
 
     var readiness: Severity {
+        agreement == .good && standing?.level == .poor ? .warning : agreement
+    }
+
+    /// Of the points alone. A phone that stands too low is another matter, with its own words.
+    var agreement: Severity {
         switch CalibrationSolver.quality(error, place) {
-        case .good where standing?.level != .poor: return .good
-        case .good, .fair: return .warning
+        case .good: return .good
+        case .fair: return .warning
         case .bad: return .error
         }
     }
+
+    /// What tapping again would not change: from here the feet cannot be placed well.
+    var concern: (title: String, text: String)? {
+        guard let warning = standing?.warning else { return nil }
+        return (agreement == .good ? "Vạch khớp tốt, nhưng máy thấp nên chỗ đứng kém chính xác" : "Máy thấp nên chỗ đứng kém chính xác",
+                warning + " Nâng máy cao hơn rồi chạm lại vạch.")
+    }
+
+    /// For the row of the step, where there is room for one line.
+    var summary: String { agreement == .good && concern != nil ? "Vạch khớp, nhưng máy thấp" : text }
 
     var title: String {
         switch CalibrationSolver.quality(error, place) {

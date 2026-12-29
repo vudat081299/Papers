@@ -1,9 +1,10 @@
 /* pages/js/tennis-dashboard-ask.js — tám câu của trang Questions, không đụng DOM; chạy được bằng Node. Luật và các số mô phỏng: tennis-tracking/docs/SPEC.md, mục 7 "Phần trang web tự tính".
    Mọi phép so làm TRONG từng buổi và trong cùng kiểu cú (TD.ways) trước, rồi mới hỏi các buổi có nói giống nhau không: một buổi là một mẫu. Các buổi: mọi buổi, không lọc, cũ trước.
    I.ASK [mã]. I.ask(mã hay 'path', các buổi, {trials, trial: mã phiên thử, change: {since, kind, hand}, contexts: {bài: practice | match}})
-     → {id, grade: clear | hint | none | few, why, mixed, early, hands, d, lo, hi, p, sessions, same, n, plot, …}
+     → {id, grade: clear | hint | none | few, why, need, look, mixed, early, hands, d, lo, hi, p, sessions, same, n, plot, …}
    I.order({mã: trả lời}) → [mã]. I.context(buổi, contexts) → practice | match | null.
-   why: thiếu gì. n, sessions: chỉ các cú, các buổi có góp vào phép so; khi few thì n là số cú dùng được. hands: người chơi có buổi cầm vợt cả hai tay, chữ phải ghi tay nào.
+   Chỉ tính ở các mốc (I.looked), nên một câu đã “Đủ chắc” không bị rút lại sau mỗi buổi; look: tính tới đâu, lần tới khi nào; null: câu không có mốc. Kiểu cú (TD.ways) thì luôn gom trên mọi buổi.
+   why: thiếu gì; strokes, played: chưa đủ cú để biết, còn thiếu chừng need cú. n, sessions: chỉ các cú, các buổi có góp vào phép so; khi few thì n là số cú dùng được. hands: người chơi có buổi cầm vợt cả hai tay, chữ phải ghi tay nào.
    mixed: kiểu cú chưa tách rõ (unsure | few | none); khi ấy không bao giờ là clear. early: phần không cần kết quả đã nói được.
    d là hiệu tỉ lệ hỏng (0.1 = 10 điểm %), trừ month, trial (vào sân), change (đơn vị của measure), tired khi measure không phải miss. */
 (function (root) {
@@ -12,6 +13,7 @@
   I.WAY = 15;                                                              // cú cùng kiểu trong một buổi, để con số của buổi còn tin được
   I.SIDE = 3;                                                              // buổi mỗi phía ngày bắt đầu sửa
   I.SPAN = 20 * 60;                                                        // giây: buổi ngắn hơn không nói được gì về lúc đuối
+  I.LONGS = 4;                                                             // buổi dài cùng một bài
   I.BIN = 10 * 60;
   I.LONG = 1500;                                                           // web_wrist_max_strokes: buổi quá chừng này cú thì file không có đường cổ tay
   var GROUND = ['forehand', 'backhand'];
@@ -45,8 +47,9 @@
   /** p khi làm nhiều phép thử cùng lúc. */
   function times(r, tests) { r.p = Math.min(1, r.p * tests); return r; }
 
-  Q.lost = function (sessions) {
-    var a = Object.assign({ mixed: null, early: false }, TD.advice.lost(sessions));
+  /** Tự tìm mốc của mình, vì cùng phép tính với iPhone: sessions là mọi buổi. */
+  Q.lost = function (sessions, o, ways) {
+    var a = Object.assign({ mixed: null, early: false }, TD.advice.lost(sessions, ways));
     if (a.grade !== 'few') a.n = a.used;
     return a;
   };
@@ -74,8 +77,8 @@
   }
   /** Cùng hiệu ấy, nhìn từ phía kia. */
   function flipped(r) { return Object.assign({}, r, { d: -r.d, lo: r.hi == null ? null : -r.hi, hi: r.lo == null ? null : -r.lo }); }
-  Q.ways = function (sessions) {
-    var ways = TD.ways(sessions), known = new Set(flat(sessions.map(I.known))), pairs = [], best = null, n = 0;
+  Q.ways = function (sessions, o, ways) {
+    var known = new Set(flat(sessions.map(I.known))), pairs = [], best = null, n = 0;
     var kinds = grouped(ways).map(function (k) {
       var each = k.groups.map(function (g) {
         var q = g.strokes.filter(function (s) { return known.has(s); });
@@ -149,8 +152,8 @@
     grade = !m.sessions ? 'few' : held == null ? 'none' : capped(I.grade(held ? m : less), m.thin);
     return { held: held, match: { grade: grade, why: m.sessions ? null : 'matches', d: m.d, lo: m.lo, hi: m.hi, p: m.p, now: m.now, before: m.before } };
   }
-  Q.change = function (sessions, o) {
-    var ask = o.change || {}, ways = TD.ways(sessions), since = ask.since == null ? null : ask.since, list, top, a;
+  Q.change = function (sessions, o, ways) {
+    var ask = o.change || {}, since = ask.since == null ? null : ask.since, list, top, a;
     var k = grouped(ways).filter(function (q) { return (!ask.kind || q.kind === ask.kind) && (!ask.hand || q.hand === ask.hand); })[0];
     if (!k) return few('change', 'wrist');
     list = measures(k, sessions, since, o.contexts);
@@ -187,8 +190,8 @@
     r.grade = I.grade(r);
     return r;
   }
-  Q.chase = function (sessions) {
-    var ways = TD.ways(sessions), stand = [], run = [], one = [], same = [];
+  Q.chase = function (sessions, o, ways) {
+    var stand = [], run = [], one = [], same = [];
     var all = flat(sessions.map(function (s) { return s.strokes.filter(function (q) { return ground(q) && running(q) != null; }); }));
     if (!all.length) return few('chase', 'video');
     sessions.forEach(function (s) {
@@ -243,8 +246,8 @@
     if (!sessions.some(function (s) { return s.swing; })) return 'swing';
     return !grouped(ways).length ? 'wrist' : results(sessions) && !n ? 'ways' : 'results';
   }
-  Q.power = function (sessions) {
-    var ways = TD.ways(sessions), each = sessions.map(function (s) { return strengths(s, ways); }), all = flat(each).sort(function (a, b) { return a.z - b.z; }), kinds, bins;
+  Q.power = function (sessions, o, ways) {
+    var each = sessions.map(function (s) { return strengths(s, ways); }), all = flat(each).sort(function (a, b) { return a.z - b.z; }), kinds, bins;
     if (all.length < 5 * I.MIN) return few('power', noPower(sessions, ways, all.length), { n: all.length });
     var r = I.pool(each.map(function (list, i) {
       var role = I.roles(sessions[i]);
@@ -280,8 +283,8 @@
     });
     return points.sort(function (a, b) { return a.session.start - b.session.start; });
   }
-  Q.month = function (sessions) {
-    var ways = TD.ways(sessions), effort = efforts(sessions, ways), rows = [];
+  Q.month = function (sessions, o, ways) {
+    var effort = efforts(sessions, ways), rows = [];
     // Vung mạnh hơn thì hỏng thêm bao nhiêu, đo trong từng buổi.
     var hard = I.pool(sessions.map(function (s) {
       var role = I.roles(s);
@@ -357,11 +360,15 @@
     }
     return from;
   }
-  Q.tired = function (sessions) {
-    var ways = TD.ways(sessions), long = sessions.filter(function (s) { var q = s.strokes; return s.drill && q.length && q[q.length - 1].t - q[0].t >= I.SPAN; });
-    var list = Array.from(S.group(long, function (s) { return s.drill; }).values()).sort(function (a, b) { return b.length - a.length; })[0], drill = list && list[0].drill, best = null, bins, a;
+  /** Các buổi dài của bài có nhiều buổi dài nhất. */
+  function longest(sessions) {
+    var long = sessions.filter(function (s) { var q = s.strokes; return s.drill && q.length && q[q.length - 1].t - q[0].t >= I.SPAN; });
+    return Array.from(S.group(long, function (s) { return s.drill; }).values()).sort(function (a, b) { return b.length - a.length; })[0];
+  }
+  Q.tired = function (sessions, o, ways) {
+    var list = longest(sessions), drill = list && list[0].drill, best = null, bins, a;
     if (!list) return few('tired', 'short');
-    if (list.length < 4) return few('tired', 'short', { drill: drill, sessions: list.length });
+    if (list.length < I.LONGS) return few('tired', 'short', { drill: drill, sessions: list.length });
     var all = signs(ways), got = all.map(function (m) {
       var rows = list.map(function (s) { return m.rows(s, I.roles(s)).map(function (r) { r.bin = Math.floor(r.t / I.BIN); r.x = r.t / 600; return r; }); }), n = flat(rows).length;
       return n < 5 * I.MIN ? null : { id: m.id, worse: m.worse, n: n, rows: rows, r: I.pool(rows.map(I.slope), .05 / all.length) };
@@ -411,7 +418,7 @@
   };
 
   /** Lớp hai của `ways`: cú vào và cú hỏng của một kiểu khác nhau ở đoạn nào (tennis-dashboard-compare.js). Tính lâu nên không nằm trong tám câu. */
-  Q.path = function (sessions) { var a = Object.assign({ mixed: null, early: false }, TD.compare.question(sessions), { id: 'path' }); a.grade = capped(a.grade, a.mixed); return a; };
+  Q.path = function (sessions, o, ways) { var a = Object.assign({ mixed: null, early: false }, TD.compare.question(ways.kinds, sessions), { id: 'path' }); a.grade = capped(a.grade, a.mixed); return a; };
 
   /** Cùng là thiếu, nhưng việc phải làm khác nhau: chấm nốt, đặt tên bài, hay chỉ là buổi quá dài. */
   function exactly(why, sessions) {
@@ -421,9 +428,25 @@
     if ((why === 'months' || why === 'sides' || why === 'short') && named < played.length - named) return 'drill';
     return why;
   }
+  /** Mốc của từng câu. `month`, `change` không có mốc: chúng hỏi về quãng vừa qua, chỉ có vài buổi, đợi mốc thì câu trả lời là của tháng trước. `trial` theo mốc của app. */
+  function lookOf(id, sessions) {
+    var list;
+    if (id === 'ways' || id === 'chase' || id === 'power' || id === 'path') return TD.advice.look(sessions);
+    if (id === 'tired' && (list = longest(sessions))) return I.looked(sessions, function (s) { return list.indexOf(s) < 0 ? 0 : s.strokes.filter(ground).length; }, I.LONGS);
+    return null;
+  }
+  /** Đem câu a về đúng mốc: chưa tới mốc đầu, hay chưa đủ cú để nói “không thấy khác”, thì là chưa đủ dữ liệu. `tired` không cần kết quả, đếm cú thường, nên chỉ đợi mốc đầu. */
+  function settle(a, look) {
+    var free = a.id === 'tired', waits = free ? !look.at && a.grade !== 'few' : I.waits(a, look);
+    a.look = { at: look.at, have: look.have, next: look.next, until: look.until };
+    a.need = Math.max(0, (free ? I.LOOK : I.ENOUGH) - look.have);
+    if (waits) { a.grade = 'few'; a.why = free ? 'played' : 'strokes'; }
+    return a;
+  }
   I.ASK = ['lost', 'ways', 'change', 'chase', 'month', 'trial', 'power', 'tired'];
   I.ask = function (id, sessions, o) {
-    var a = Q[id](sessions, o || {}), hands = new Set(sessions.filter(function (s) { return s.strokes.length; }).map(function (s) { return hand({ s: s }); }));
+    var ways = TD.ways(sessions), look = lookOf(id, sessions), a = Q[id](look ? look.sessions : sessions, o || {}, ways), hands = new Set(sessions.filter(function (s) { return s.strokes.length; }).map(function (s) { return hand({ s: s }); }));
+    if (look) settle(a, look);
     a.hands = hands.size > 1; a.why = exactly(a.why, sessions);
     return a;
   };

@@ -108,7 +108,8 @@ private struct ResultSheet: View {
         } content: {
             if let url = review.videoURL { ReviewPicksPart(picks: picks, videoURL: url, isFirst: true) { _ in } }
             if isOpen { PagePart("Chấm 84 cú", remark: "Vào thì để yên, hỏng mới bấm.") { Button("Chấm") {}.buttonStyle(.primary) } }
-            NextPracticePart(practice: SeasonAdvice(sessions, ways: [:]).practice, isMain: !isOpen)
+            let advice = SeasonAdvice(sessions, ways: [:])
+            NextPracticePart(practice: advice.practice, needed: advice.lost.needed, isMain: !isOpen)
             if let minutes = review.minutes { MinuteRingPart(minutes: minutes) }
         }
         .tint(Palette.accent)

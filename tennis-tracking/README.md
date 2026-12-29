@@ -104,10 +104,23 @@ Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park
 ## Kiểm
 
 ```bash
-bash tennis-tracking/tools/check.sh
+bash tennis-tracking/tools/check.sh                 # mọi phần máy này chạy được
+bash tennis-tracking/tools/check.sh python web      # chỉ vài phần
+bash tennis-tracking/tools/check.sh --strict        # bỏ phần nào cũng là lỗi
+python3 tennis-tracking/backend/test/run.py <thư mục ngoài repo>   # máy chủ
 ```
 
-Mỗi lần thư mục này đổi trên `main`, trừ file md, GitHub tự chạy `.github/workflows/tennis-tracking.yml`:
+| Phần | Kiểm gì | Cần |
+|---|---|---|
+| `contract` | hằng số Swift và Python | Python 3.11 |
+| `python` | `analysis/` | `pip install -e 'tennis-tracking/analysis[test]'` |
+| `web` | số trên hai trang tennis | Node |
+| `swift` | `TennisCore` | Swift; trên Linux đã thử với bản 6.1.3 |
+| `phone` | phần tính của app iPhone | Linux có Swift; trên Mac thì Cmd-U trong Xcode |
+
+Dòng cuối của `check.sh` nói đã kiểm mấy phần và còn phần nào chưa.
+
+Trên GitHub, `.github/workflows/tennis-tracking-quick.yml` chạy cả năm phần và phép kiểm máy chủ trên Ubuntu mỗi khi thư mục này hoặc các trang tennis đổi trên `main`. Thư mục này đổi, trừ file md, thì `.github/workflows/tennis-tracking.yml` chạy thêm trên máy Mac:
 
 - Build hai app bằng Xcode, chạy test.
 - Code phân tích của app iPhone chạy trên một buổi dựng sẵn có video, rồi app mở buổi ấy trên máy giả lập và chụp từng màn hình.

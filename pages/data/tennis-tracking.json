@@ -13,7 +13,7 @@
    "meta": {
     "readtime": true,
     "items": [
-     "{en|Tested on public tennis data}"
+     "{en|Tested on public tennis data, not yet on real devices}"
     ]
    },
    "actions": [
@@ -45,9 +45,79 @@
     "**Cách làm**: Watch tìm ra cú, video tìm ra người và chỗ đứng, người chơi bấm cú hỏng, thống kê trả lời câu hỏi.",
     "**Mọi phép tính chạy trên máy của bạn**: Watch ghi chuyển động, iPhone quay và xử lý, Mac dạy model. Máy chủ chỉ giữ số liệu để xem trên web, và chỉ khi bạn đăng nhập rồi đồng ý gửi.",
     "**Chỉ phải tự dạy phần nhận loại cú** từ cổ tay. Tìm người và dáng người đã có sẵn trong iPhone.",
-    "**Máy nào cũng dùng riêng được.** Chỉ iPhone: xem lại liền các đoạn có bóng. Chỉ Watch: đếm và gọi tên cú, tốc độ vung, nhịp tim. Có cả hai mới biết đánh cú gì, đứng ở đâu.",
+    "**Muốn có lời khuyên thì cần cả iPhone và Apple Watch.** Chỉ iPhone thì chỉ xem lại được các đoạn có bóng. Thêm Watch mới biết đánh cú gì, vung nhanh cỡ nào, đứng ở đâu.",
     "**Chưa hứa** đường vợt 3D, tốc độ đầu vợt hay thời điểm chạm bóng chính xác từng khung hình.",
     "**Đang ở đâu**: app iPhone, app Watch và trang web đã viết xong, nhưng chưa ai dùng trên máy thật. Việc kế tiếp là cài lên máy và ra sân một buổi."
+   ]
+  },
+  {
+   "type": "callout",
+   "kind": "note",
+   "title": "Does it fit you?",
+   "blocks": [
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "You",
+      "What to expect"
+     ],
+     "rows": [
+      [
+       "**iPhone và Apple Watch**",
+       {
+        "text": "Đủ mọi phần. Cần iOS 17 và watchOS 10 trở lên, đeo Watch ở **tay cầm vợt**",
+        "label": "What to expect"
+       }
+      ],
+      [
+       "**Chỉ iPhone**",
+       {
+        "text": "Xem lại liền các đoạn có bóng, bỏ lúc nhặt bóng. Không biết loại cú, chỗ đứng, chỗ hay hỏng",
+        "label": "What to expect"
+       }
+      ],
+      [
+       "**Garmin, điện thoại Android**",
+       {
+        "text": "Chưa dùng được",
+        "label": "What to expect"
+       }
+      ],
+      [
+       "**Đánh đôi**",
+       {
+        "text": "Mới có bản đầu. “Vào” đang tính theo **sân đơn**, nên bóng rơi ở hành lang đôi bị tính là hỏng. App cũng hay hỏi “Đâu là bạn?” hơn",
+        "label": "What to expect"
+       }
+      ],
+      [
+       "**Thuận tay trái**",
+       {
+        "text": "App có nhận, nhưng chưa thử kỹ: model học cú của người thuận trái từ các cú cắt sẵn, còn mười người trong buổi đánh thật dùng để chấm đều thuận phải",
+        "label": "What to expect"
+       }
+      ],
+      [
+       "**Huấn luyện viên, lớp nhóm**",
+       {
+        "text": "Chưa có. Mỗi Watch ghi một người, và chưa có trang xem nhiều học viên",
+        "label": "What to expect"
+       }
+      ],
+      [
+       "**Muốn tải về**",
+       {
+        "text": "Chưa có trên App Store và chưa có bản dùng thử",
+        "label": "What to expect"
+       }
+      ]
+     ]
+    }
    ]
   },
   {
@@ -58,12 +128,28 @@
     {
      "type": "ul",
      "items": [
-      "**Đã có**: app iPhone, app Watch, phần phân tích và hai model loại cú, một cho tay cầm vợt, một cho tay kia. Hai app build được bằng Xcode. Trên máy giả lập, app Watch ghi được một buổi ngắn bằng cảm biến giả, app iPhone phân tích trọn một buổi **dựng bằng máy tính** có video: tìm đủ 24 cú, chỗ đứng lệch khoảng 0.3 m.",
-      "**Điểm của model trong app**, chấm trên người chưa gặp, trong 368 phút đánh thật của 10 người: thuận tay 0.96, trái tay 0.95, giao bóng và đập 0.97, vô-lê 0.68–0.74 ([[F1 Score]]). Đeo tay kia: 0.86, 0.94, 0.88, và không nhận được vô-lê.",
-      "**Điểm ấy chưa tính cú cắt, bỏ nhỏ và lob**: 433 trên 2,259 cú (19%), vì bộ dữ liệu không ghi rõ loại. Xấu nhất, nếu app gọi sai hết số này, thì khi app nói “thuận tay” còn 83% đúng, “trái tay” còn 69%.",
-      "**Mới thêm**: đường cổ tay và các kiểu vung, chấm bằng cách chỉ bấm cú hỏng, đặt máy ở lưới, file giật 800 mẫu/giây, quay chỉ bằng iPhone, lọc đoạn có bóng, xem trực tiếp, nhịp tim, tài khoản. Các phần này mới qua phép thử tự động trên máy tính, chưa thử ngoài sân; muốn dùng tài khoản thì phải mở máy chủ trước.",
-      "**Chưa có**: chưa ai chạy app trên iPhone và Watch thật, chưa ra sân buổi nào. Model dạy bằng cảm biến khác, chưa thử trên Apple Watch.",
-      "Các mục dưới kể cách nghĩ và các phép thử **trước khi** làm app, nên số ở đó là của bản thử, không phải của model trong app. App làm khác kế hoạch ở đâu: xem [Plan vs. app today](#app-today)."
+      "**Đã viết xong**: app iPhone, app Watch, phần gọi tên cú và trang xem số liệu.",
+      "**Mới thử trên máy tính**, bằng dữ liệu tennis công khai và các buổi dựng sẵn. Chưa ai chạy trên iPhone và Apple Watch thật, chưa ra sân buổi nào.",
+      "**Gọi tên cú**: trong 100 cú thuận tay thật, máy nhận ra 96. Nhưng cứ 100 cú trong dữ liệu chấm thì có 19 cú không ghi rõ loại (cắt, bỏ nhỏ, lob) và chưa được tính vào điểm ấy.",
+      "**Quay từ sau góc sân**: trong video đã thử, máy chỉ thấy người chơi **61% thời gian**. Lúc không thấy thì không có chỗ đứng."
+     ]
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "The numbers behind this",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Đã có**: app iPhone, app Watch, phần phân tích và hai model loại cú, một cho tay cầm vợt, một cho tay kia. Hai app build được bằng Xcode. Trên máy giả lập, app Watch ghi được một buổi ngắn bằng cảm biến giả, app iPhone phân tích trọn một buổi **dựng bằng máy tính** có video: tìm đủ 24 cú, chỗ đứng lệch khoảng 0.3 m.",
+        "**Điểm của model trong app**, chấm trên người chưa gặp, trong 368 phút đánh thật của 10 người: thuận tay 0.96, trái tay 0.95, giao bóng và đập 0.97, vô-lê 0.68–0.74 ([[F1 Score]]). Đeo tay kia: 0.86, 0.94, 0.88, và không nhận được vô-lê.",
+        "**Điểm ấy chưa tính cú cắt, bỏ nhỏ và lob**: 433 trên 2,259 cú (19%), vì bộ dữ liệu không ghi rõ loại. Xấu nhất, nếu app gọi sai hết số này, thì khi app nói “thuận tay” còn 83% đúng, “trái tay” còn 69%.",
+        "**Mới thêm**: đường cổ tay và các kiểu vung, chấm bằng cách chỉ bấm cú hỏng, đặt máy ở lưới, file giật 800 mẫu/giây, quay chỉ bằng iPhone, lọc đoạn có bóng, xem trực tiếp, nhịp tim, tài khoản. Các phần này mới qua phép thử tự động trên máy tính, chưa thử ngoài sân; muốn dùng tài khoản thì phải mở máy chủ trước.",
+        "**Chưa có**: chưa ai chạy app trên iPhone và Watch thật, chưa ra sân buổi nào. Model dạy bằng cảm biến khác, chưa thử trên Apple Watch.",
+        "Các mục dưới kể cách nghĩ và các phép thử **trước khi** làm app, nên số ở đó là của bản thử, không phải của model trong app. App làm khác kế hoạch ở đâu: xem [Plan vs. app today](#app-today)."
+       ]
+      }
      ]
     }
    ]
@@ -139,9 +225,31 @@
         "text": "Không biết cú nào hỏng, hỏng ở đâu",
         "label": "What is missing"
        }
+      ],
+      [
+       "**App gọi bóng bằng camera**, như [SwingVision](https://apps.apple.com/us/app/swingvision-tennis-pickleball/id989461317)",
+       {
+        "text": "Theo trang giới thiệu, bản trả tiền tự gọi bóng vào hay ra và tự đếm điểm. **Hơn hệ thống này ở chỗ ấy**: ở đây bạn phải tự chấm cú hỏng",
+        "label": "What it gives"
+       },
+       {
+        "text": "Khác biệt ở đây: đi sâu vào cổ tay: đường tay của cú vào khác cú hỏng ra sao, và bốc thăm để thử cách đánh mới",
+        "label": "What is missing"
+       }
+      ],
+      [
+       "**App tennis trên Watch**, như [Tennis Plus](https://apps.apple.com/us/app/tennis-plus/id1158767577)",
+       {
+        "text": "Theo trang giới thiệu, cũng tự gọi tên cú, đo tốc độ vung và xem video khớp với cú. Phần này **không phải điểm riêng** của hệ thống",
+        "label": "What it gives"
+       },
+       {
+        "text": "Khác biệt ở đây: biết bạn đứng ở đâu trên sân lúc đánh, và cú hỏng hay gặp ở chỗ nào",
+        "label": "What is missing"
+       }
       ]
      ],
-     "caption": "Hệ thống không thay huấn luyện viên. Nó đếm giúp phần mà mắt và trí nhớ không đếm nổi."
+     "caption": "Hệ thống không thay huấn luyện viên. Nó đếm giúp phần mà mắt và trí nhớ không đếm nổi. Hai hàng cuối viết theo lời giới thiệu của họ; chưa thử cạnh nhau trên sân."
     },
     {
      "type": "h3",
@@ -154,10 +262,11 @@
      "type": "ol",
      "items": [
       "**Cảm giác:** “Trái tay mình kém.” Đúng, nhưng chưa biết phải tập gì.",
-      "**Ghi:** 32 buổi, 3,165 cú. Mỗi cú có loại cú, chỗ đứng, tốc độ vung, và vào hay hỏng.",
-      "**Đếm:** trái tay không kém ở mọi chỗ. Nó hỏng nhiều hẳn khi đứng sau vạch cuối 1–2 m: 42%, còn các chỗ khác gộp lại 24%.",
-      "**Thử:** “Buổi tới thử: lên gần vạch cuối hơn nửa mét trước khi đánh.”",
-      "**Kiểm:** app bốc thăm lượt nào đánh cách cũ, lượt nào đánh cách mới, rồi so hai bên. Vào sân nhiều hơn hẳn thì giữ cách mới, không thì thử điều khác."
+      "**Ghi:** 32 buổi, 3,163 cú. Mỗi cú có loại cú, chỗ đứng, tốc độ vung, và vào hay hỏng.",
+      "**Đếm:** trái tay không kém ở mọi chỗ. Nó hỏng nhiều hẳn khi đứng sau vạch cuối 1–2 m: 40%, còn các chỗ khác gộp lại 23%.",
+      "**Thử:** “Buổi tới thử: lên gần vạch cuối hơn nửa mét trước khi đánh.” Câu này có từ buổi 12, lúc mới là gợi ý. **Hệ thống không biết bóng tới sâu hay nông**: nếu bạn lùi vì bóng tới sâu thì lời khuyên này có thể không hợp.",
+      "**Kiểm:** người chơi dựng thử 30 lượt trong ba buổi, mỗi lượt 10 cú. App bốc thăm lượt nào đánh như cũ, lượt nào đứng gần vạch hơn.",
+      "**Kết cục:** đánh như cũ vào sân 60% (90 trên 150 cú), đứng gần hơn vào 88% (132 trên 150). May rủi khó ra chênh lệch như vậy, nên giữ cách mới. Nếu không chênh rõ thì bỏ, thử điều khác. Người thật có thể đỡ ít hơn nhiều, hoặc không đỡ."
      ]
     },
     {
@@ -175,24 +284,225 @@
      "rows": [
       [
        "Inside the court",
-       33
+       29
       ],
       [
        "0–1 m behind",
-       22
+       21
       ],
       [
        "1–2 m behind",
-       42
+       40
       ],
       [
        "Over 2 m behind",
-       26
+       25
       ]
      ],
-     "caption": "Lần lượt 57, 265, 418 và 57 cú trái tay có kết quả, trong mùa dựng bằng máy tính. “Behind” là sau vạch cuối sân. **Để ý:** hai cột ngoài cùng chỉ có 57 cú nên con số còn dễ lung lay."
+     "caption": "Lần lượt 63, 262, 409 và 56 cú trái tay có kết quả, đếm cả mùa dựng bằng máy tính. “Behind” là sau vạch cuối sân. **Để ý:** hai cột ngoài cùng chỉ có chừng 60 cú nên con số còn dễ lung lay. Trang web ghi 44% thay vì 40%, vì nó chỉ tính tới buổi 23, [mốc tính gần nhất](#whole-when)."
     },
     "**Vì sao không kết luận ngay sau một buổi?** Một buổi chỉ có chừng 30 cú trái tay, chia ra từng chỗ đứng thì còn mươi cú. Hỏng 5 trên 10 có thể chỉ là hôm ấy xui. Vì vậy hệ thống gom nhiều buổi, và luôn nói rõ nó chắc tới đâu.",
+    {
+     "type": "h3",
+     "id": "whole-charts",
+     "text": "What you get back",
+     "toc": "What you get back"
+    },
+    "**Ngay sau một buổi** bạn đã có: tỉ lệ vào sân của từng loại cú, và ba cú nên xem lại, bấm vào là thấy video. Chơi thêm nhiều buổi thì có thêm câu trả lời về thói quen.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Where",
+      "What it answers",
+      "What it needs"
+     ],
+     "rows": [
+      [
+       "**iPhone**, ngay sau buổi",
+       {
+        "text": "Hôm nay từng loại cú vào sân bao nhiêu? Ba cú nào nên xem lại? Buổi tới thử gì?",
+        "label": "What it answers"
+       },
+       {
+        "text": "Watch và iPhone, đã bấm cú hỏng",
+        "label": "What it needs"
+       }
+      ],
+      [
+       "**iPhone**, một cú",
+       {
+        "text": "Cú này khác các cú cùng kiểu ở đâu? Có video",
+        "label": "What it answers"
+       },
+       {
+        "text": "Watch và iPhone",
+        "label": "What it needs"
+       }
+      ],
+      [
+       "**Web**, Overview",
+       {
+        "text": "Nên tập gì tiếp? Có khá lên không?",
+        "label": "What it answers"
+       },
+       {
+        "text": "Nhiều buổi có kết quả",
+        "label": "What it needs"
+       }
+      ],
+      [
+       "**Web**, Session",
+       {
+        "text": "Buổi này khác mọi khi ở đâu? Hỏng lúc nào, ở pha nào?",
+        "label": "What it answers"
+       },
+       {
+        "text": "Một buổi; muốn biết mức thường lệ thì 10 buổi cùng bài",
+        "label": "What it needs"
+       }
+      ],
+      [
+       "**Web**, Swing",
+       {
+        "text": "Tôi có mấy kiểu vung? Hai kiểu khác nhau chỗ nào?",
+        "label": "What it answers"
+       },
+       {
+        "text": "Khoảng 60 cú cùng loại, Watch ở tay cầm vợt",
+        "label": "What it needs"
+       }
+      ],
+      [
+       "**Web**, Questions",
+       {
+        "text": "Tám câu: mất bóng ở đâu, kiểu nào vào nhiều hơn, cách đánh mới đã quen chưa, sao hỏng khi chạy, tháng này khá hơn không, cách mới có giúp không, vung mạnh có hỏng nhiều hơn không, lúc nào xuống sức",
+        "label": "What it answers"
+       },
+       {
+        "text": "Tuỳ câu, trang ghi rõ còn thiếu gì",
+        "label": "What it needs"
+       }
+      ]
+     ],
+     "id": "whole-charts-table",
+     "caption": "Câu “mất bóng ở đâu” và lời khuyên tính y như nhau ở hai nơi. Các câu khác app tính gọn hơn, nên con số có thể lệch web một chút. Chỉ iPhone có video. Tám câu nói kỹ ở [Eight questions](#web-questions)."
+    },
+    "Câu nào cũng kèm mức chắc chắn: đủ chắc, mới là gợi ý, chưa thấy, hoặc chưa đủ dữ liệu. Chưa đủ thì hệ thống nói là chưa đủ, không đoán.",
+    {
+     "type": "h3",
+     "id": "whole-when",
+     "text": "How long until an answer",
+     "toc": "How long until an answer"
+    },
+    "**Có số liệu ngay sau một buổi. Có lời khuyên thì thường phải chừng 12 buổi**, tức sáu tuần nếu chơi hai buổi một tuần. Sớm nhất là 3 buổi, nhưng hiếm. Mọi số dưới đây lấy từ người chơi mô phỏng, mỗi buổi khoảng 100 cú rõ kết quả.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "After",
+      "What you can know"
+     ],
+     "rows": [
+      [
+       "**Một buổi**",
+       {
+        "text": "Đánh bao nhiêu cú mỗi loại, vung nhanh cỡ nào, đứng ở đâu, ba cú nên xem lại",
+        "label": "What you can know"
+       }
+      ],
+      [
+       "**Khoảng 60 cú cùng loại**",
+       {
+        "text": "Bạn có mấy kiểu vung cho loại cú ấy",
+        "label": "What you can know"
+       }
+      ],
+      [
+       "**3 buổi và 240 cú đã chấm**",
+       {
+        "text": "Sớm nhất có thể có lời khuyên, ở mức “gợi ý”. Hiếm: chừng 5 trên 100 người",
+        "label": "What you can know"
+       }
+      ],
+      [
+       "**10 buổi trước cùng bài**",
+       {
+        "text": "Buổi hôm nay có khác thường lệ không",
+        "label": "What you can know"
+       }
+      ],
+      [
+       "**Khoảng 12 buổi**",
+       {
+        "text": "Thường gặp: “gợi ý” về chỗ mất nhiều bóng, nếu chỗ ấy hỏng nhiều hơn hẳn",
+        "label": "What you can know"
+       }
+      ],
+      [
+       "**Khoảng 24 buổi**",
+       {
+        "text": "Thường gặp: gợi ý ấy thành “đủ chắc”",
+        "label": "What you can know"
+       }
+      ]
+     ],
+     "caption": "Câu nào nói về vào hay hỏng thì chỉ tính buổi đã chấm ít nhất 80% số cú của loại ấy. “Đủ chắc” không bao giờ có trước buổi thứ 6."
+    },
+    "Chỗ yếu càng rõ thì càng sớm thấy. Bảng này cho biết sau **6, 12, 24, 48 buổi**, bao nhiêu phần trăm người nhận được lời khuyên về câu “mất bóng ở đâu”:",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Extra misses",
+      "6",
+      "12",
+      "24",
+      "48"
+     ],
+     "num": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "rows": [
+      [
+       "Thêm 10 điểm %",
+       "8%",
+       "20%",
+       "58%",
+       "97%"
+      ],
+      [
+       "Thêm 21 điểm %",
+       "22%",
+       "86%",
+       "100%",
+       "100%"
+      ],
+      [
+       "Thêm 30 điểm %",
+       "54%",
+       "98%",
+       "100%",
+       "100%"
+      ]
+     ],
+     "caption": "Tính từ mức “gợi ý” trở lên. Riêng “đủ chắc”: ở mức thêm 21 điểm là 0, 17, 91 và 100%. Ví dụ thêm 21 điểm: chỗ khác hỏng 23%, chỗ yếu hỏng 44%. Khi không có chỗ yếu nào, xem suốt 48 buổi thì 7% số người vẫn từng gặp một gợi ý nhầm."
+    },
+    "App tính lại khi có 240, 480, 960 cú đã chấm, rồi cứ thêm 960 cú. Chưa đủ thì app ghi: “Chưa đủ cú để biết”, kèm số cú còn thiếu.",
     {
      "type": "h3",
      "id": "whole-use",
@@ -215,7 +525,7 @@
       [
        "**Trước khi đánh**",
        {
-        "text": "Đeo Watch, dựng iPhone, chạm vài điểm trên vạch sân, bấm Start, vỗ tay ba cái",
+        "text": "Đeo Watch ở **tay cầm vợt**, dựng iPhone, chạm **ít nhất 8 điểm** trên vạch sân (máy đặt ở lưới thì 6), bấm Start, vỗ tay ba cái",
         "label": "You"
        },
        {
@@ -248,7 +558,7 @@
       [
        "**Sau nhiều buổi**",
        {
-        "text": "Mở web, hoặc xem trên iPhone",
+        "text": "Mở web, hoặc xem trên iPhone. Bao lâu thì có lời khuyên: xem [How long until an answer](#whole-when)",
         "label": "You"
        },
        {
@@ -258,6 +568,87 @@
       ]
      ],
      "caption": "Chỉ có một trong hai máy vẫn dùng được, nhưng ít câu trả lời hơn: xem [bảng từng máy](#devices)."
+    },
+    "**Mỗi buổi tốn bao nhiêu công?** Chưa ai làm thử ngoài sân, nên đây là **ước lượng**.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Work",
+      "Estimate",
+      "Worked out from"
+     ],
+     "rows": [
+      [
+       "**Dựng máy**",
+       {
+        "text": "Chừng 5 phút",
+        "label": "Estimate"
+       },
+       {
+        "text": "Dựng chân máy 2 phút, chạm 8 điểm mỗi điểm 10 giây, còn lại là kiểm khung hình và vỗ tay",
+        "label": "Worked out from"
+       }
+      ],
+      [
+       "**Chấm kết quả**",
+       {
+        "text": "100 cú: 10 phút. 300 cú: 30 phút",
+        "label": "Estimate"
+       },
+       {
+        "text": "6 giây mỗi cú, mức app dùng để báo trước. Bạn chỉ bấm cú hỏng, nhưng vẫn phải xem qua cả các cú vào",
+        "label": "Worked out from"
+       }
+      ],
+      [
+       "**Chỗ trống trên iPhone**",
+       {
+        "text": "1 giờ: 5.4 GB. 2 giờ: 10.8 GB",
+        "label": "Estimate"
+       },
+       {
+        "text": "Video 12 Mb/s. Chấm xong có thể xoá video, giữ số liệu",
+        "label": "Worked out from"
+       }
+      ]
+     ],
+     "caption": "Pin, máy nóng và thời gian iPhone phân tích thì **chưa đo**. App tính riêng từng loại cú: một loại cần chấm từ 80% số cú của buổi mới được dùng."
+    },
+    {
+     "type": "h3",
+     "id": "whole-unknown",
+     "text": "What the system does not know",
+     "toc": "What the system does not know"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Bóng:** tới sâu hay nông, đi đâu, nhanh cỡ nào, vào hay ra. Vào hay hỏng là do người chơi bấm.",
+      "**Vợt:** mặt vợt mở hay úp, trúng tâm hay lệch.",
+      "**Đối thủ:** đứng đâu, đánh bóng khó hay dễ.",
+      "**Lúc bạn ra khỏi hình:** máy đặt sau góc sân chỉ thấy người chơi 61% thời gian trong video đã thử. Các cú còn lại không có chỗ đứng.",
+      "**Nguyên nhân:** hệ thống chỉ thấy hai điều đi cùng nhau. Muốn biết cách đánh mới có tác dụng không thì phải thử xen kẽ.",
+      "**Ngoài sân thật:** chưa ai chạy app trên iPhone và Watch thật, nên chưa biết pin, nhiệt và độ đúng. Xem [Limits](#limits)."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "whole-others",
+     "text": "You against other players",
+     "toc": "You against other players"
+    },
+    "Hiện hệ thống chỉ so bạn với chính bạn. Hai người khác nhau về chiều cao, độ dài tay, lực và cách đeo đồng hồ, nên đặt hai con số thô cạnh nhau sẽ hiểu sai.",
+    {
+     "type": "ul",
+     "items": [
+      "**Chơi càng lâu có càng tốt không?** Có, khi các buổi so được với nhau: cùng bài tập, cùng loại cú, có bấm kết quả.",
+      "**Muốn so hai người thì cần gì?** Số đo cơ thể, cùng loại cảm biến và tay đeo, cùng bài tập, rồi so theo tỉ lệ. Hệ thống chưa làm việc này."
+     ]
     },
     {
      "type": "h3",
@@ -330,7 +721,7 @@
       [
        "**Đúng tới đâu**",
        {
-        "text": "Trong 100 cú thật, nhận ra 96 cú thuận tay, 95 cú trái tay, 99 cú giao bóng và đập, 57–67 cú vô-lê",
+        "text": "Trong 100 cú thật, nhận ra 96 cú thuận tay, 95 cú trái tay, 99 cú giao bóng và đập, 57–67 cú vô-lê. **Chưa tính 19% số cú** mà dữ liệu không ghi rõ loại, như cú cắt, bỏ nhỏ, lob",
         "label": "Names the stroke"
        },
        {
@@ -423,7 +814,7 @@
      "title": "Where your data goes",
      "goal": "Thấy dữ liệu đi từ cổ tay tới trang web bằng đường nào, và đường nào là bản chuẩn.",
      "caption": "Nét liền là bản trọn gói, dùng để lưu và phân tích. Nét đứt là đường trực tiếp, chỉ để xem; trong lúc ấy file đợi trên Watch. **Để ý:** video, tiếng và số đo gốc dừng lại ở iPhone.",
-     "alt": "Watch đo 100 lần mỗi giây, gửi iPhone mỗi phút một file. Khi iPhone mở màn xem trực tiếp thì Watch gửi 5 gói mỗi giây, còn file đợi tới lúc đóng màn hoặc bấm Stop. iPhone phân tích, rồi gửi máy chủ các buổi đã xong; khi xem trực tiếp thì gửi 12 cú gần nhất. Trang web đang mở hỏi buổi mới mỗi 20 giây, hỏi phần trực tiếp mỗi 0.5 giây khi có người đang đánh. Không có tài khoản thì xuất file từ iPhone rồi mở trên web.",
+     "alt": "Watch đo chuyển động và nhịp tim, gửi iPhone từng phần. iPhone phân tích, rồi gửi máy chủ số liệu các buổi đã xong. Trang web lấy số liệu từ máy chủ. Khi mở màn xem trực tiếp, có thêm một đường gửi ngay số đo và các cú mới nhất, chỉ để xem. Không có tài khoản thì xuất file từ iPhone rồi mở trên web.",
      "texts": {
       "label": "Data goes from the Watch to the iPhone, then to the server and the web page. Solid lines are full packages, dashed lines are live. A file from the iPhone can also go straight to the web page."
      }
@@ -434,6 +825,23 @@
       "**Video và số đo gốc ở lại iPhone.** Chỉ các con số của từng cú rời máy.",
       "**Không có tài khoản** thì bấm xuất file trên iPhone rồi mở trên web. Có tài khoản và đồng ý gửi thì buổi mới tự lên web, nhưng máy chủ của dự án **chưa mở**. Xem [Account and web](#account).",
       "**Mất kết nối** thì bản trọn gói đợi trên Watch rồi gửi tiếp. Xem [hai đường từ Watch](#live)."
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": "Filming other people and children",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Xin phép trước.** Máy quay cả hình lẫn tiếng của mọi người trên sân. App chỉ cho bắt đầu quay khi bạn xác nhận mọi người đã đồng ý. Có trẻ em thì hỏi cha mẹ hoặc người giám hộ, và hỏi cả em ấy.",
+        "**Máy giữ gì:** video, tiếng và số đo gốc nằm trên iPhone và Watch.",
+        "**Gửi gì:** chỉ số liệu của người đeo Watch, gồm cú đánh, chỗ đứng, nhịp tim, ngày giờ, một mã ngẫu nhiên thay cho tên; và chỉ khi đăng nhập rồi đồng ý. Không gửi hình, tiếng của ai. Người quản lý máy chủ xem được các số liệu ấy.",
+        "**Xoá thế nào:** xoá cả buổi, hoặc chỉ xoá video. Khi đang đăng nhập, xoá buổi thì bản trên web mất ở lần đồng bộ sau. Xoá tài khoản thì mọi số liệu trên web mất theo. Bản còn trong Watch phải xoá trên Watch; file bạn đã xuất ra thì tự xoá.",
+        "App chưa có chế độ riêng cho trẻ em. Sân và câu lạc bộ có thể có quy định riêng, nên hỏi trước."
+       ]
+      }
      ]
     },
     {
@@ -579,182 +987,6 @@
       ]
      ],
      "caption": "Một cú trong mùa dựng bằng máy (buổi 17/9), không phải cú thật. Một buổi gồm danh sách cú, tên bài tập, tay cầm vợt, tay đeo Watch, đường chạy, nhịp tim và các đoạn có bóng."
-    },
-    {
-     "type": "h3",
-     "id": "whole-charts",
-     "text": "What you get back",
-     "toc": "What you get back"
-    },
-    {
-     "type": "table",
-     "sheet": "flow",
-     "variants": [
-      "compact",
-      "stack"
-     ],
-     "head": [
-      "Where",
-      "What it answers",
-      "What it needs"
-     ],
-     "rows": [
-      [
-       "**iPhone**, ngay sau buổi",
-       {
-        "text": "Hôm nay từng loại cú vào sân bao nhiêu? Ba cú nào nên xem lại? Buổi tới thử gì?",
-        "label": "What it answers"
-       },
-       {
-        "text": "Watch và iPhone, đã bấm cú hỏng",
-        "label": "What it needs"
-       }
-      ],
-      [
-       "**iPhone**, một cú",
-       {
-        "text": "Cú này khác các cú cùng kiểu ở đâu? Có video",
-        "label": "What it answers"
-       },
-       {
-        "text": "Watch và iPhone",
-        "label": "What it needs"
-       }
-      ],
-      [
-       "**Web**, Overview",
-       {
-        "text": "Nên tập gì tiếp? Có khá lên không?",
-        "label": "What it answers"
-       },
-       {
-        "text": "Nhiều buổi có kết quả",
-        "label": "What it needs"
-       }
-      ],
-      [
-       "**Web**, Session",
-       {
-        "text": "Buổi này khác mọi khi ở đâu? Hỏng lúc nào, ở pha nào?",
-        "label": "What it answers"
-       },
-       {
-        "text": "Một buổi; muốn biết mức thường lệ thì 10 buổi cùng bài",
-        "label": "What it needs"
-       }
-      ],
-      [
-       "**Web**, Swing",
-       {
-        "text": "Tôi có mấy kiểu vung? Hai kiểu khác nhau chỗ nào?",
-        "label": "What it answers"
-       },
-       {
-        "text": "Khoảng 60 cú cùng loại, Watch ở tay cầm vợt",
-        "label": "What it needs"
-       }
-      ],
-      [
-       "**Web**, Questions",
-       {
-        "text": "Tám câu: mất bóng ở đâu, kiểu nào vào nhiều hơn, cách đánh mới đã quen chưa, sao hỏng khi chạy, tháng này khá hơn không, cách mới có giúp không, vung mạnh có hỏng nhiều hơn không, lúc nào xuống sức",
-        "label": "What it answers"
-       },
-       {
-        "text": "Tuỳ câu, trang ghi rõ còn thiếu gì",
-        "label": "What it needs"
-       }
-      ]
-     ],
-     "id": "whole-charts-table",
-     "caption": "Câu “mất bóng ở đâu” và lời khuyên tính y như nhau ở hai nơi. Các câu khác app tính gọn hơn, nên con số có thể lệch web một chút. Chỉ iPhone có video. Tám câu nói kỹ ở [Eight questions](#web-questions)."
-    },
-    "Câu nào cũng kèm mức chắc chắn: đủ chắc, mới là gợi ý, chưa thấy, hoặc chưa đủ dữ liệu. Chưa đủ thì hệ thống nói là chưa đủ, không đoán.",
-    {
-     "type": "h3",
-     "id": "whole-when",
-     "text": "How long until an answer",
-     "toc": "How long until an answer"
-    },
-    {
-     "type": "table",
-     "sheet": "flow",
-     "variants": [
-      "compact",
-      "stack"
-     ],
-     "head": [
-      "After",
-      "What you can know"
-     ],
-     "rows": [
-      [
-       "**Một buổi**",
-       {
-        "text": "Đánh bao nhiêu cú mỗi loại, vung nhanh cỡ nào, đứng ở đâu, ba cú nên xem lại",
-        "label": "What you can know"
-       }
-      ],
-      [
-       "**Khoảng 60 cú cùng loại**",
-       {
-        "text": "Bạn có mấy kiểu vung cho loại cú ấy",
-        "label": "What you can know"
-       }
-      ],
-      [
-       "**Từ 3 buổi**",
-       {
-        "text": "“Gợi ý” đầu tiên, nếu có chỗ hỏng nhiều hơn hẳn",
-        "label": "What you can know"
-       }
-      ],
-      [
-       "**Từ 6 buổi**",
-       {
-        "text": "Câu trả lời “đủ chắc” đầu tiên, khi khác biệt lớn",
-        "label": "What you can know"
-       }
-      ],
-      [
-       "**10 buổi trước cùng bài**",
-       {
-        "text": "Buổi hôm nay có khác thường lệ không",
-        "label": "What you can know"
-       }
-      ]
-     ],
-     "caption": "Các mốc này là mức **tối thiểu**. Câu nào nói về vào hay hỏng thì chỉ tính buổi đã chấm ít nhất 80% số cú của loại ấy. Khác biệt nhỏ thì cần nhiều buổi hơn, hoặc không bao giờ thấy."
-    },
-    {
-     "type": "h3",
-     "id": "whole-others",
-     "text": "You against other players",
-     "toc": "You against other players"
-    },
-    "Hiện hệ thống chỉ so bạn với chính bạn. Hai người khác nhau về chiều cao, độ dài tay, lực và cách đeo đồng hồ, nên đặt hai con số thô cạnh nhau sẽ hiểu sai.",
-    {
-     "type": "ul",
-     "items": [
-      "**Chơi càng lâu có càng tốt không?** Có, khi các buổi so được với nhau: cùng bài tập, cùng loại cú, có bấm kết quả.",
-      "**Muốn so hai người thì cần gì?** Số đo cơ thể, cùng loại cảm biến và tay đeo, cùng bài tập, rồi so theo tỉ lệ. Hệ thống chưa làm việc này."
-     ]
-    },
-    {
-     "type": "h3",
-     "id": "whole-unknown",
-     "text": "What the system does not know",
-     "toc": "What the system does not know"
-    },
-    {
-     "type": "ul",
-     "items": [
-      "**Bóng:** đi đâu, nhanh cỡ nào, vào hay ra. Vào hay hỏng là do người chơi bấm.",
-      "**Vợt:** mặt vợt mở hay úp, trúng tâm hay lệch.",
-      "**Đối thủ:** đứng đâu, đánh bóng khó hay dễ.",
-      "**Nguyên nhân:** hệ thống chỉ thấy hai điều đi cùng nhau. Muốn biết cách đánh mới có tác dụng không thì phải thử xen kẽ.",
-      "**Ngoài sân thật:** chưa ai chạy app trên iPhone và Watch thật, nên chưa biết pin, nhiệt và độ đúng. Xem [Limits](#limits)."
-     ]
     }
    ]
   },
@@ -2292,7 +2524,7 @@
           "“Thuận tay, sau vạch 1–2 m: hỏng 40% trong 136 cú; ở chỗ khác hỏng 23%. Mới là dấu hiệu.” (ví dụ)"
          ]
         },
-        "**Cần tối thiểu:** 3 buổi đã chấm, mỗi ô từ 30 cú. Từ 6 buổi mới có thể nói “đủ chắc”. Hai điều đi cùng nhau, chưa chắc cái nào gây ra cái nào."
+        "**Cần tối thiểu:** 3 buổi và 240 cú đã chấm, mỗi ô từ 30 cú. Từ 6 buổi mới có thể nói “đủ chắc”. Thường thì lâu hơn: xem [How long until an answer](#whole-when). Hai điều đi cùng nhau, chưa chắc cái nào gây ra cái nào."
        ]
       },
       {
@@ -2877,7 +3109,7 @@
         "label": "Plan on this page"
        },
        {
-        "text": "Thêm một câu lên đầu: mất nhiều bóng nhất ở đâu, trả lời từ ba buổi đã chấm. Câu lúc chạy vẫn cần 240 cú, tính lại ở 480 và 960",
+        "text": "Thêm một câu lên đầu: mất nhiều bóng nhất ở đâu, trả lời sớm nhất sau ba buổi đã chấm. Câu lúc chạy vẫn cần 240 cú, tính lại ở 480 và 960",
         "label": "App today"
        },
        {
@@ -3959,7 +4191,7 @@
       ],
       [
        "Parameters",
-       "Câu đầu: mỗi ô ≥ 30 cú; ≥ 3 buổi mới nêu gợi ý, ≥ 6 buổi mới nói đủ chắc. Câu lúc chạy: mốc 240, 480, 960 cú; mỗi nhóm ≥ 30 cú; ≥ 4 buổi; ≥ 80% số cú đã chấm; mức 97.5%; ridge $10^{-6}$; 10,000 lần xáo, từ 13 lượt mỗi cách"
+       "Câu đầu: mỗi ô ≥ 30 cú; ≥ 3 buổi mới nêu gợi ý, ≥ 6 buổi mới nói đủ chắc; tính lại ở mốc 240, 480, 960 cú, rồi cứ thêm 960. Câu lúc chạy: mốc 240, 480, 960 cú; mỗi nhóm ≥ 30 cú; ≥ 4 buổi; ≥ 80% số cú đã chấm; mức 97.5%; ridge $10^{-6}$; 10,000 lần xáo, từ 13 lượt mỗi cách"
       ],
       [
        "Output",
@@ -4555,7 +4787,7 @@
        "Mẫu cảm biến gốc"
       ],
       [
-       "Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy, kết quả thử nghiệm. Khi xem trực tiếp: cả tốc độ cổ tay, ngay trong lúc chơi",
+       "Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy, kết quả thử nghiệm, một mã người chơi ngẫu nhiên. Khi xem trực tiếp: cả tốc độ cổ tay, ngay trong lúc chơi",
        "Tên bạn: tài khoản chỉ có email"
       ]
      ],
@@ -4936,7 +5168,7 @@
      "goal": "Xem lại một buổi trong mười giây: hôm nay thế nào, nên xem cú nào, buổi tới thử gì; rồi chấm kết quả và xem kỹ từng cú.",
      "caption": "Trang đầu có ba thứ theo thứ tự: tỷ lệ vào sân của từng loại cú, ba cú nên xem, một điều để thử. Bấm **Chấm**: cú nào hỏng thì bấm, vào thì để yên, cuối cùng bạn xác nhận phần còn lại là vào. Bấm vào dòng to trên cùng để mở mặt sân. Bấm **Nine sessions** để thấy app nói gì khi đã có chín buổi. **Để ý:** mở một cú rồi cuộn xuống: các đường mờ là những cú cùng kiểu, đặt chồng nhau ở lúc giật, thường là lúc bóng chạm vợt. Chỗ đứng lấy từ 45 giây đã đo, hình cú đánh là hình vẽ; loại cú, kết quả, nhịp tim và số của chín buổi là ví dụ.",
      "texts": {
-      "home": "Mỗi hàng là một loại cú, không bao giờ gộp chung. Mới có một buổi nên chưa có chấm mờ để so.",
+      "home": "Buổi mẫu, đã chấm sẵn 77 trên 88 cú; buổi thật mới quay thì chưa cú nào được chấm. Mỗi hàng là một loại cú, không bao giờ gộp chung. Mới có một buổi nên chưa có chấm mờ để so.",
       "home-many": "Chấm to là hôm nay, chấm mờ là tám buổi trước cùng bài. Điều để thử lấy từ chỗ mất nhiều bóng nhất.",
       "session": "Mỗi dấu là một cú, đặt ở chỗ người chơi đứng. Chạm một dấu để xem trước, chạm hình để mở.",
       "strokes": "Mỗi loại cú có hình riêng, không chỉ khác màu. Bấm vào một cú để xem.",
@@ -4988,6 +5220,7 @@
       "untapped-why": "App chưa ghi gì cho chúng. Đóng lại thì chúng vẫn là chưa chấm.",
       "tap-misses": "Vào thì để yên, hỏng mới bấm.",
       "saved": "Kết quả lưu ngay khi bấm.",
+      "walk-bar": "Cú rõ kết quả, tới lần tính lời khuyên sau",
       "walk-first": "Cần thêm ít nhất %a cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào”.",
       "walk-next": "Cần thêm ít nhất %a cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào” lần tiếp theo.",
       "walk-unsure": "Bạn chấm “Không rõ” cho %a trên %b cú thuận tay, nên app chưa tính được “hỏng khi nào”. Phóng to hình và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú, đừng chỉ chọn cú dễ nhìn.",
@@ -5472,8 +5705,8 @@
        "items": [
         "**Đủ chắc**: khác biệt rất khó xảy ra do may rủi, và có ít nhất 6 buổi để so.",
         "**Mới là gợi ý**: đáng để ý, chưa đủ để đổi cách đánh.",
-        "**Chưa thấy**: đã đủ dữ liệu cho câu này nhưng chưa thấy khác biệt.",
-        "**Chưa đủ dữ liệu**: trang nói rõ còn thiếu gì."
+        "**Chưa thấy khác rõ**: đã đủ dữ liệu cho câu này nhưng chưa thấy khác biệt.",
+        "**Chưa đủ dữ liệu**: trang nói rõ còn thiếu gì, và cần thêm chừng bao nhiêu cú."
        ]
       },
       "Mọi câu chỉ nói hai điều **đi cùng nhau**. Muốn biết đổi cách đánh có tác dụng không thì phải thử xen kẽ, như ở [Answers](#answers)."
@@ -5506,26 +5739,26 @@
        "rows": [
         [
          "Một chỗ đứng hỏng thêm 21 điểm %",
-         "29%",
-         "96%",
+         "17%",
+         "91%",
          "100%"
         ],
         [
          "Kiểu vung thứ hai hỏng thêm 15 điểm",
-         "24%",
-         "88%",
+         "13%",
+         "74%",
          "100%"
         ],
         [
          "Phải chạy thì hỏng thêm 14 điểm",
-         "10%",
-         "56%",
-         "97%"
+         "5%",
+         "38%",
+         "93%"
         ],
         [
          "Nhóm vung mạnh nhất hỏng hơn nhóm nhẹ nhất 14 điểm",
-         "28%",
-         "90%",
+         "16%",
+         "81%",
          "100%"
         ],
         [
@@ -5542,14 +5775,14 @@
         ],
         [
          "Cứ 10 phút vung nhẹ đi 3%, buổi 260 cú",
-         "78%",
+         "62%",
          "100%",
          "100%"
         ]
        ],
-       "caption": "Bao nhiêu phần trăm người chơi mô phỏng nhận được câu “Đủ chắc” khi khác biệt có thật. Mỗi cỡ 400 người, 100 cú mỗi buổi nếu không ghi khác. Câu “cách mới có giúp không” lấy kết luận của app nên không có trong bảng."
+       "caption": "Bao nhiêu phần trăm người chơi mô phỏng nhận được câu “Đủ chắc” khi khác biệt có thật. Mỗi cỡ 300–400 người, 100 cú mỗi buổi nếu không ghi khác. Câu “cách mới có giúp không” lấy kết luận của app nên không có trong bảng."
       },
-      "Đọc bảng: 12 buổi thường mới ra “gợi ý”, chừng **24 buổi** thì các khác biệt lớn mới thành “đủ chắc”. Câu “cú mới đã thành thói quen chưa” cần lâu nhất, vì một cú sửa chỉ đổi vài độ.",
+      "Đọc bảng: 12 buổi thường mới ra “gợi ý”, chừng **24 buổi** thì phần lớn khác biệt lớn mới thành “đủ chắc”. Nhiều câu chỉ tính lại ở các mốc 240, 480, 960 cú rồi cứ thêm 960, để một kết luận không hiện rồi mất. Câu “tháng này khá hơn không” và “cú mới đã quen chưa” thì tính sau mỗi buổi, nên gợi ý có thể đến rồi đi. Câu “cú mới đã thành thói quen chưa” cần lâu nhất, vì một cú sửa chỉ đổi vài độ.",
       {
        "type": "ul",
        "items": [

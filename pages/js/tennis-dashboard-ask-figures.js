@@ -42,7 +42,7 @@
   function groups(card, a) {
     var V = U.V, all = a.plot.cells, big = all.filter(function (c) { return c.n >= MIN; }), rows = (big.length ? big : all).slice().sort(function (x, y) { return y.rate - x.rate; });
     var most = Math.max.apply(null, rows.map(function (c) { return c.n; }));
-    function name(c) { return U.KIND[c.kind].label + (c.zone ? ' · ' + U.ZONE[c.zone].toLowerCase() : c.way ? ' · way ' + c.way.letter : ''); }
+    function name(c) { return U.KIND[c.kind].label + (c.zone ? ' · ' + U.ZONE[c.zone].toLowerCase() : c.way ? ' · ' + U.swingName({ group: c.way }) : ''); }
     P.sized(card.stage, function (host, w) {
       var thin = w < 560, left = thin ? 0 : 236, right = thin ? 0 : 128, ROW = thin ? 50 : 36, BAR = 16;
       var svg = V.svg(host, { w: w, h: rows.length * ROW + 4, label: 'Missed strokes by group' }), x = V.linear([0, most], [0, w - left - right]);
@@ -73,8 +73,8 @@
     rates.forEach(rate);
 
     function row(k, w) {
-      var box = h('span', { class: 'td-group__plot' }), cell = h('span', { class: 'td-kinds__rate' }), ghosts = U.some(w.way.strokes, 24), name = w.way.letter + ' · ' + U.swingName({ group: w.way });
-      var fig = U.paths(box, { still: true, h: TALL, label: U.KIND[k.kind].label + ' ' + w.way.letter + ', wrist path seen from behind' });
+      var box = h('span', { class: 'td-group__plot' }), cell = h('span', { class: 'td-kinds__rate' }), ghosts = U.some(w.way.strokes, 24), name = U.swingName({ group: w.way });
+      var fig = U.paths(box, { still: true, h: TALL, label: U.KIND[k.kind].label + ', ' + U.swingName({ group: w.way }) + ', wrist path seen from behind' });
       fig.look('behind', true);
       figs.push({ box: box, tall: TALL, fig: fig, scene: {
         hand: k.hand, ghosts: ghosts, lines: w.way.mean ? [{ path: w.way.mean, width: 4, arrow: true }] : [], bounds: U.pathBounds(ghosts.map(U.wristPath), TD.wrist.VIEWS.behind(k.hand))
@@ -159,7 +159,7 @@
 
   /* 8. Mỗi 10 phút một chấm, so với 10 phút đầu */
   F.tired = function (card, a) {
-    var V = U.V, NAME = { miss: 'Missed', turn: 'Swing speed', main: 'Usual way' }, bins = a.plot.bins, ids = a.plot.measures.map(function (m) { return m.id; }), now = a.measure || ids[0], host;
+    var V = U.V, NAME = { miss: 'Missed', turn: 'Swing speed', main: 'Usual swing' }, bins = a.plot.bins, ids = a.plot.measures.map(function (m) { return m.id; }), now = a.measure || ids[0], host;
     if (ids.length > 1) card.tools.replaceChildren(U.seg('Measure', ids.map(function (id) { return [id, NAME[id]]; }), now, function (v) { now = v; draw(); }));
     function signed(t) { var v = Math.round(t * 100); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + (now === 'turn' ? '%' : ''); }
     function draw() {

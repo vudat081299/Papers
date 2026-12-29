@@ -14,7 +14,7 @@
     ['Server', ['Numbers only', 'Needs an account']],
     ['Web', ['Charts and questions']]
   ];
-  var LINKS = [['One file a minute', '5 packets a second'], ['Finished sessions', 'Last 12 strokes'], ['Asks every 20 s', 'Asks every 0.5 s']];
+  var LINKS = [['Motion files', 'Live motion'], ['Finished sessions', 'Latest strokes'], ['All sessions', 'Live strokes']];
 
   function draw() {
     V.clear(box);

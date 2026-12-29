@@ -43,6 +43,7 @@ enum SentText {
         "Chỗ bạn đứng và đường chạy trên sân",
         "Nhịp tim và năng lượng, nếu Watch có ghi",
         "Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy đã dùng",
+        "Một mã người chơi ngẫu nhiên, để web biết các buổi là của cùng một người; không phải tên bạn",
         "Các thử nghiệm và kết luận app rút ra từ mọi buổi",
         "Khi mở màn Xem trực tiếp: tốc độ cổ tay, nhịp tim và từng cú, gửi ngay trong lúc chơi",
     ]

@@ -11,7 +11,8 @@ import XCTest
 final class CloudSyncTests: XCTestCase {
     private let server = FakeServer()
     private let tokens = MemoryTokens()
-    private let repository = SessionRepository(sessions: SessionFixture.temporary(), work: SessionFixture.temporary())
+    private let work = SessionFixture.temporary()
+    private lazy var repository = SessionRepository(sessions: SessionFixture.temporary(), work: work)
     private let ledger = SessionFixture.temporary().appendingPathComponent("cloud.json")
     private var trials: [Trial] = []
     private var isBusy = false
@@ -104,6 +105,18 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertNotNil(server.rows["answers user-a"]?["data"])
     }
 
+    /// The private notes of one session cannot be read. Nobody knows whose it is, so it stays; the others go out.
+    func testDamagedNotesHoldBackTheirOwnSessionAlone() async throws {
+        for (day, id) in ["one", "two", "three"].enumerated() { try await add(id, day: day + 1) }
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        try Data("damaged".utf8).write(to: work.appendingPathComponent("two.json"))
+        let center = try await makeSignedIn()
+        XCTAssertEqual([center.standings["one"], center.standings["three"]], [.online, .online])
+        XCTAssertNil(sent("two"))
+        XCTAssertEqual(center.standings["two"], .unreadable)
+        XCTAssertNotNil(center.ledger.lastSync)
+    }
+
     func testASessionWithoutAWatchNeedsItsPlays() async throws {
         try await add("film", hasStrokes: false)
         let device = DeviceInfo(id: "d", kind: .phone, maker: "Apple", model: nil, os: nil, placement: .tripod, axes: nil, note: nil, channels: [])
@@ -154,6 +167,21 @@ final class CloudSyncTests: XCTestCase {
         try await eventually("sent again") { self.puts == 1 && center.activity == .idle && center.standings["one"] == .online }
         XCTAssertEqual(server.count("POST", "/rest/v1/answers"), 1)
         XCTAssertTrue(waits.all.contains(4))
+    }
+
+    /// An app that writes more about a session sends every one again.
+    func testASessionSentInAnOlderFormGoesOutAgain() async throws {
+        try await add("one")
+        let center = try await makeSignedIn()
+        let old = repository.fingerprint("one", schema: TennisConfig.webSchema - 1)
+        var kept = CloudLedger()
+        kept.sessions["one"] = .init(owner: "user-a", fingerprint: old, hash: "0")
+        let survey = try await CloudSurvey.read(repository, kept, for: "user-a")
+        XCTAssertEqual(survey.standings, ["one": .waiting])
+        XCTAssertEqual(center.standings, ["one": .online])
+        let id = try XCTUnwrap((sent("one")?["data"] as? [String: Any])?["player_id"] as? String)
+        XCTAssertNotNil(UUID(uuidString: id))
+        XCTAssertEqual(id, WebPlayer.id(), "the same every time")
     }
 
     func testTheFingerprintLeavesOutFilmAndLog() async throws {

@@ -10,6 +10,8 @@ enum CloudStanding: Equatable, Sendable {
     case refused
     /// Sent by another account before.
     case foreign
+    /// Its private notes cannot be read, so nobody knows whether another account has sent it.
+    case unreadable
     /// Nothing to send until its strokes are found.
     case unfinished
 }
@@ -29,15 +31,19 @@ struct CloudSurvey: Equatable, Sendable {
 
     var standings: [String: CloudStanding] { Dictionary(entries.map { ($0.info.sessionID, $0.standing) }, uniquingKeysWith: { $1 }) }
     /// Their numbers together make the answers.
-    var own: [Entry] { entries.filter { $0.standing != .foreign && $0.standing != .unfinished } }
+    var own: [Entry] { entries.filter { ![.foreign, .unfinished, .unreadable].contains($0.standing) } }
 
     static func read(_ repository: SessionRepository, _ ledger: CloudLedger, for userID: String) async throws -> CloudSurvey {
         var survey = CloudSurvey()
         for info in try await repository.sessions() {
             let id = info.sessionID
             let fingerprint = repository.fingerprint(id)
-            // Its own notes cannot be read: better not sent than sent as somebody else's.
-            let owner = try await repository.work(id).owner
+            let owner: String?
+            do { owner = try await repository.work(id).owner } catch {
+                Log.fail(.cloud, "read the notes of a session", error)
+                survey.entries.append(Entry(info: info, standing: .unreadable, fingerprint: fingerprint))
+                continue
+            }
             let standing: CloudStanding
             if let owner, owner != userID {
                 standing = .foreign

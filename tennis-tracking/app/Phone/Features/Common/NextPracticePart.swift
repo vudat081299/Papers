@@ -5,6 +5,8 @@ import TennisCore
 @MainActor
 struct NextPracticePart: View {
     let practice: NextPractice
+    /// Strokes with a clear result, while it is too early to know.
+    let needed: Int
     var isFirst = false
     /// The page has no other filled button.
     var isMain = true
@@ -19,7 +21,7 @@ struct NextPracticePart: View {
             }
         } else {
             PagePart("Buổi tới tập gì", isFirst: isFirst) {
-                Text(practice == .record ? PracticeSuggestion.record : PracticeSuggestion.keep).font(.subheadline)
+                Text(PracticeSuggestion.instead(practice, needed: needed)).font(.subheadline)
             }
         }
     }

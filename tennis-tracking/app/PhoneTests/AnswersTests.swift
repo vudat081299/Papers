@@ -186,10 +186,30 @@ final class AnswersTests: XCTestCase {
         func answer(_ sessions: [SessionRows]) -> LostAnswer { LostAnswer(SeasonAdvice(sessions, ways: [:]).lost) }
         XCTAssertEqual(answer([]).headline, "Cần thêm 60 cú đã chấm")
         XCTAssertEqual(answer(season(2)).headline, "Cần thêm 1 buổi đã chấm")
-        XCTAssertEqual(answer(season(8, weak: false)).headline, "Chưa thấy chỗ nào hỏng nhiều hơn hẳn")
+        XCTAssertEqual(answer(season(8, weak: false)).headline, "Chưa đủ cú để biết")
+        XCTAssertEqual(answer(season(8, weak: false)).scope, "Cần thêm chừng 480 cú rõ kết quả.")
+        XCTAssertEqual(answer(season(16, weak: false)).headline, "Chưa thấy chỗ nào hỏng nhiều hơn hẳn", "960 strokes are enough to say so")
         XCTAssertEqual(answer([session(1, (0..<70).map { row($0, $0 % 5 == 0 ? .out : .in) })]).headline, "Chưa có gì để so")
         XCTAssertNil(PracticeSuggestion(.keep))
         XCTAssertNil(PracticeSuggestion(.record))
+    }
+
+    func testTooEarlyIsNotTheSameAsNothingToChange() {
+        func said(_ days: Int) -> String {
+            let advice = SeasonAdvice(season(days, weak: false), ways: [:])
+            return PracticeSuggestion.instead(advice.practice, needed: advice.lost.needed)
+        }
+        XCTAssertEqual(said(3), "Chưa đủ cú để biết. Cần thêm chừng 780 cú rõ kết quả.")
+        XCTAssertEqual(said(8), "Chưa đủ cú để biết. Cần thêm chừng 480 cú rõ kết quả.")
+        XCTAssertEqual(said(16), PracticeSuggestion.keep)
+    }
+
+    func testTheGoalStopsWhereTheAdviceIsWorkedOut() {
+        func goal(_ days: Int) -> [Int]? { AdviceGoal(SeasonAdvice(season(days, weak: false), ways: [:]).lost).map { [$0.done, $0.next] } }
+        XCTAssertEqual(goal(1), [60, 240])
+        XCTAssertEqual(goal(4), [240, 480])
+        XCTAssertEqual(goal(9), [540, 960])
+        XCTAssertNil(goal(16))
     }
 
     func testTheUsualPlaceCountsAllSessions() {

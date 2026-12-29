@@ -30,7 +30,7 @@
         ])]
       );
     }
-    return { el: card.el, update: function (st) {
+    return { el: card.el, wait: function () { card.note(T.ask.counting); }, update: function (st) {
       var all = [];
       TD.groups(st.all).forEach(function (e) { if (e.kind !== 'unknown') e.groups.forEach(function (g) { all.push([e, g]); }); });
       all.sort(function (a, b) { return b[1].strokes.length - a[1].strokes.length; });

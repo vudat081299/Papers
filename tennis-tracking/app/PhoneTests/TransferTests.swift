@@ -13,8 +13,6 @@ final class TransferTests: XCTestCase {
         XCTAssertGreaterThan(fixture.manifest.chunks.count, 1)
         try await fixture.send(chunks: [0])
         XCTAssertTrue(fixture.events.acks.isEmpty)
-        let missing = await fixture.inbox.missing(fixture.id)
-        XCTAssertEqual(missing, fixture.manifest.chunks.dropFirst().map(\.index))
         let early = await fixture.repository.hasAllMotion(fixture.id)
         XCTAssertFalse(early)
 
@@ -95,6 +93,46 @@ final class TransferTests: XCTestCase {
             if await fixture.inbox.takeRequests().contains(fixture.id) { asked += 1 }
         }
         XCTAssertEqual(asked, 5)
+    }
+
+    private func restarted(_ fixture: SessionFixture) -> TransferInbox {
+        TransferInbox(folder: fixture.inbox.folder, repository: fixture.repository, freeBytes: { nil }, fallback: { _ in fatalError("known") }) { _ in }
+    }
+
+    /// The app was closed between the two halves of keeping a file. The Watch counts it as delivered, so only the iPhone can ask.
+    func testAFileCutOffWhileItArrivedIsAskedForAgain() async throws {
+        let fixture = try SessionFixture()
+        let metadata = TransferMetadata(kind: .chunk, sessionID: fixture.id, index: 0, crc32: 1, count: 1)
+        let file = SessionFixture.temporary()
+        try Data([1]).write(to: file)
+        try fixture.inbox.accept(file: file, metadata: metadata)
+        let item = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: fixture.inbox.folder, includingPropertiesForKeys: nil).first)
+        try FileManager.default.removeItem(at: item.appendingPathComponent("payload"))
+        // Still arriving, for all this inbox knows.
+        let early = await fixture.inbox.takeRequests()
+        XCTAssertFalse(early.contains(fixture.id))
+        let asked = await restarted(fixture).takeRequests()
+        XCTAssertTrue(asked.contains(fixture.id))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: item.path), "it does not lie there for ever")
+    }
+
+    /// Whatever was lost on the way, and however: a manifest that promises more than is here is asked about once after a launch.
+    func testMissingPartsAreAskedForAfterALaunch() async throws {
+        let fixture = try SessionFixture()
+        try await fixture.send(chunks: [0])
+        let fresh = await restarted(fixture).takeRequests()
+        XCTAssertFalse(fresh.contains(fixture.id), "the rest may still be on its way")
+        let motion = fixture.repository.folder(fixture.id).appendingPathComponent("motion").path
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -3600)], ofItemAtPath: motion)
+        let inbox = restarted(fixture)
+        let first = await inbox.takeRequests(), second = await inbox.takeRequests()
+        XCTAssertTrue(first.contains(fixture.id))
+        XCTAssertFalse(second.contains(fixture.id), "once")
+
+        try await fixture.send(manifest: false)
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -3600)], ofItemAtPath: motion)
+        let whole = await restarted(fixture).takeRequests()
+        XCTAssertFalse(whole.contains(fixture.id), "nothing is missing")
     }
 
     func testTheWatchDecidesWhichWristItWasOn() async throws {

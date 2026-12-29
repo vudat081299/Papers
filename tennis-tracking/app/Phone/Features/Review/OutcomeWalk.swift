@@ -53,6 +53,7 @@ final class OutcomeWalk {
     private(set) var before: MissReport?
     private(set) var report: MissReport?
     private(set) var hasUsable = false
+    private(set) var advice: AdviceGoal?
     /// All sessions as they were when the walk started.
     @ObservationIgnored private var sessions: [SessionRows] = []
     /// One result after the other, in the order of the taps.
@@ -128,10 +129,16 @@ final class OutcomeWalk {
         guard let place = sessions.firstIndex(where: { $0.info.sessionID == review.sessionID }) else { return }
         sessions[place].rows = review.rows
         let result = await Self.compute(sessions)
-        if !Task.isCancelled { report = result }
+        let goal = await Self.goal(sessions)
+        if !Task.isCancelled { (report, advice) = (result, goal) }
     }
 
     nonisolated private static func compute(_ sessions: [SessionRows]) async -> MissReport { MissAnalysis.run(sessions.flatMap(\.rows)) }
+
+    /// Without the ways of playing: they do not change how many strokes there are.
+    nonisolated private static func goal(_ sessions: [SessionRows]) async -> AdviceGoal? {
+        AdviceGoal(Advice.lost(sessions.sorted { $0.info.startedAt < $1.info.startedAt }.map { $0.adviceStrokes() }))
+    }
 
     func next() {
         index += 1

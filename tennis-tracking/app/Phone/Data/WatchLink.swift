@@ -201,7 +201,9 @@ final class WatchLink {
         }
 
         func session(_ session: WCSession, didReceive file: WCSessionFile) {
-            guard let metadata = file.metadata.flatMap(TransferMetadata.init(dictionary:)) else { return }
+            guard let metadata = file.metadata.flatMap(TransferMetadata.init(dictionary:)) else {
+                return Log.note(.transfer, "a file from the Watch without readable details: \(file.metadata?.keys.sorted() ?? [])")
+            }
             try? inbox.accept(file: file.fileURL, metadata: metadata)
             let inbox = inbox
             Task { await inbox.drain() }

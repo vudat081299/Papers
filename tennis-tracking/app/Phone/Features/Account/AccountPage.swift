@@ -42,9 +42,12 @@ struct AccountPage: View {
                 if summary.waiting > 0 { ValueRow("Đang chờ", "\(summary.waiting) buổi") }
                 ValueRow("Lần đồng bộ gần nhất", summary.lastSync.map(Format.dayAndTime) ?? "Chưa có")
             }
-            if summary.refused > 0 || summary.foreign > 0 {
+            if summary.refused + summary.foreign + summary.unreadable > 0 {
                 CardPart {
                     if summary.refused > 0 { Notice(.warning, text: "Máy chủ không nhận \(summary.refused) buổi. Các buổi khác không bị ảnh hưởng. Bấm Đồng bộ ngay để thử lại.") }
+                    if summary.unreadable > 0 {
+                        Notice(.warning, text: "File ghi chú của \(summary.unreadable) buổi trên máy này bị hỏng, nên app không gửi buổi ấy. Các buổi khác vẫn gửi bình thường.")
+                    }
                     if summary.foreign > 0 { Notice(.info, text: "\(summary.foreign) buổi thuộc tài khoản đã gửi chúng trước đây, nên không gửi bằng tài khoản này.") }
                 }
             }

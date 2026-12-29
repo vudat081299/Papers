@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-insight.js — nền thống kê của Tennis Dashboard, không đụng DOM; chạy được bằng Node. Luật và các số mô phỏng: tennis-tracking/docs/SPEC.md, mục 7 "Phần trang web tự tính".
    Mọi phép so đều làm TRONG từng buổi trước (cùng loại cú khi cần), rồi mới hỏi các buổi có nói giống nhau không: một buổi là một mẫu.
-   TD.insight: slope, pool, between, grade; known(buổi): cú dùng được; rallies(buổi), fed, roles; home(các buổi), recoveries(buổi, chỗ đứng); MEASURES, history(buổi, mọi buổi): một buổi so với các buổi cùng bài. TD.ways(các buổi): kiểu của từng cú.
+   TD.insight: slope, pool, between, grade; looked(các buổi, đếm, ít nhất), waits: chỉ tính ở các mốc; known(buổi): cú dùng được; rallies(buổi), fed, roles; home(các buổi), recoveries(buổi, chỗ đứng); MEASURES, history(buổi, mọi buổi): một buổi so với các buổi cùng bài. TD.ways(các buổi): kiểu của từng cú.
    Dùng ở: advice.js (mất bóng ở đâu), ask.js (tám câu), facts.js (Overview, Session), compare.js. */
 (function (root) {
   'use strict';
@@ -8,6 +8,7 @@
   I.CLEAR = .001; I.HINT = .05;                                            // mức p. Trang tính lại sau mỗi buổi và hỏi tám câu, nên "đủ chắc" phải khắt khe hơn 0.05 nhiều
   I.CLEAR_SESSIONS = 6; I.HINT_SESSIONS = 3;
   I.MIN = 30;                                                              // như TD.stats.MIN
+  I.LOOK = 240; I.ENOUGH = 960;                                            // cú. Tính lại sau từng buổi thì câu “Đủ chắc” hay bị rút lại: chỉ tính khi có 240, 480, 960 cú, rồi cứ thêm 960. Dưới ENOUGH mà không thấy gì thì là chưa biết
   I.RALLY_GAP = 5;                                                         // giây giữa hai cú của chính người chơi. Buổi đánh thật: đông nhất ở 3–3.5 s, thưa hẳn sau 5 s
   I.HOME_M = 1.5;                                                          // mét quanh chỗ hay đứng chờ
   I.DAYS = 30; I.BEFORE = 90;                                              // "tháng này" và quãng trước nó để so
@@ -48,6 +49,21 @@
   };
   I.grade = function (r) { return r.sessions < I.HINT_SESSIONS ? 'few' : r.p < I.CLEAR && r.sessions >= I.CLEAR_SESSIONS ? 'clear' : r.p < I.HINT ? 'hint' : 'none'; };
 
+  /** Các buổi tới mốc gần nhất đã qua. count(buổi): số cú dùng được; least: cần ít nhất mấy buổi có cú như vậy. → {sessions, at: số cú tới mốc, have: đang có, next: mốc tới, until: giờ của buổi cuối đem tính}; chưa tới mốc đầu thì sessions là mọi buổi, at 0, until null. */
+  I.looked = function (sessions, count, least) {
+    var at = 0, have = 0, seen = 0, end = 0, next = I.LOOK;
+    sessions.forEach(function (s, i) {
+      var n = count(s);
+      have += n; if (n) seen++;
+      if (have < next || seen < (least || I.HINT_SESSIONS)) return;
+      at = have; end = i + 1;
+      while (next <= have) next += Math.min(next, I.ENOUGH);
+    });
+    return { sessions: end ? sessions.slice(0, end) : sessions, at: at, have: have, next: next, until: end ? sessions[end - 1].start : null };
+  };
+  /** Trả lời a ở mốc look đã nói được chưa. Trước mốc đầu, hay không thấy gì mà chưa đủ ENOUGH cú: chưa. */
+  I.waits = function (a, look) { return a.grade !== 'few' && (!look.at || a.grade === 'none' && look.have < I.ENOUGH); };
+
   /* ---------- trong một buổi ---------- */
   I.miss = function (s) { return s.outcome === 'in' ? 0 : s.outcome === 'net' || s.outcome === 'out' ? 1 : null; };
   I.SCORED = .8;                                                           // chỉ chấm vài cú, thường là cú hỏng đáng nhớ, thì tỉ lệ sai: loại cú nào của buổi chấm chưa tới 80% thì bỏ
@@ -61,12 +77,14 @@
     knownOf.set(session, got = session.strokes.filter(function (s) { return I.miss(s) != null && scored[s.kind] >= I.SCORED * all[s.kind]; }));
     return got;
   };
-  /** Chấm dở: từ ba buổi trở lên có loại cú trong `kinds` mới chấm một phần (dưới 80%) nên bị bỏ. */
+  /** Chấm dở: từ ba buổi trở lên có loại cú trong `kinds` mới chấm một phần (dưới 80%) nên bị bỏ, và không ít hơn số buổi chấm đủ: chấm đủ nhiều hơn thì cái thiếu là thứ khác. */
   I.halfScored = function (sessions, kinds) {
-    return sessions.filter(function (s) {
-      var used = new Set(I.known(s));
-      return s.strokes.some(function (q) { return kinds.indexOf(q.kind) >= 0 && I.miss(q) != null && !used.has(q); });
-    }).length >= I.HINT_SESSIONS;
+    var half = 0, full = 0;
+    sessions.forEach(function (s) {
+      var used = new Set(I.known(s)), own = s.strokes.filter(function (q) { return kinds.indexOf(q.kind) >= 0 && I.miss(q) != null; });
+      if (own.some(function (q) { return !used.has(q); })) half++; else if (own.length) full++;
+    });
+    return half >= I.HINT_SESSIONS && half >= full;
   };
   /** rows: [{g: nhóm, x, y, by}] → {d: y đổi bao nhiêu khi x tăng 1, so trong từng nhóm; w: lượng thông tin; n: số cú thuộc nhóm có x khác nhau, tức là có góp vào phép so}. by: những thứ khác có thể lẫn vào (giờ trong buổi, chỗ đứng), phần theo chúng được trừ khỏi x và y; null là không biết. */
   I.slope = function (rows) {

@@ -365,6 +365,13 @@ def shown(k):
 
 SEASON = json.loads((PAGES / 'data' / 'tennis-dashboard-sample.json').read_text(encoding='utf-8'))
 ok(any(all(cell.get(n) == v for n, v in shown(k).items()) for s in SEASON['sessions'] for k in s['strokes']), 'cú ví dụ ở whole-stroke không có trong mùa dựng')
+# Bao lâu có lời khuyên: bảng ở whole-when và ô gập ở web-questions phải khớp mô phỏng ghi ở SPEC.
+spec = (PAGES.parent / 'tennis-tracking' / 'docs' / 'SPEC.md').read_text(encoding='utf-8')
+line = next(x for x in spec.splitlines() if x.strip().startswith('- `lost`, một ô hỏng thêm 10, 21, 30'))
+ok('2 (20), 17 (86), 60 (98)% với 12 buổi; 10 (58), 91 (100), 100% với 24; 51 (97), 100, 100% với 48' in line and '6 buổi: 8, 22, 54%' in line, 'mô phỏng lost trong SPEC đã đổi, sửa whole-when')
+soon = next(b for b in part if isinstance(b, dict) and b.get('type') == 'table' and b['head'][0].startswith('Extra misses'))['rows']
+ok([r[1:] for r in soon] == [['8%', '20%', '58%', '97%'], ['22%', '86%', '100%', '100%'], ['54%', '98%', '100%', '100%']], 'whole-when: bảng theo cỡ khác biệt')
+has('"17%",\n         "91%"')
 # ---------------------------------------------------------------- F. app
 CODE = PAGES.parent / 'tennis-tracking' / 'analysis' / 'tennis_tracking'
 const = {}
@@ -457,11 +464,20 @@ for session in SEASON:
                 cell = where[min(3, max(0, math.floor(round(s['depth_m'], 2)) + 1))]
                 cell[0] += 1
                 cell[1] += s['outcome'] != 'in'
-ok([n for n, _ in where] == [57, 265, 418, 57], f'whole-example: số cú từng chỗ đứng {where}')
-ok([round(100 * k / n) for n, k in where] == [33, 22, 42, 26], 'whole-example: tỉ lệ hỏng từng chỗ đứng')
-near(100 * sum(k for i, (_, k) in enumerate(where) if i != 2) / sum(n for i, (n, _) in enumerate(where) if i != 2), 24, 0.5, 'whole-example: các chỗ khác')
-ok((len(SEASON), sum(len(s['strokes']) for s in SEASON)) == (32, 3165), 'whole-example: số buổi, số cú')
-for text in ('32 buổi, 3,165 cú', '42%, còn các chỗ khác gộp lại 24%', 'Lần lượt 57, 265, 418 và 57 cú'):
+ok([n for n, _ in where] == [63, 262, 409, 56], f'whole-example: số cú từng chỗ đứng {where}')
+ok([round(100 * k / n) for n, k in where] == [29, 21, 40, 25], 'whole-example: tỉ lệ hỏng từng chỗ đứng')
+near(100 * sum(k for i, (_, k) in enumerate(where) if i != 2) / sum(n for i, (n, _) in enumerate(where) if i != 2), 23, 0.5, 'whole-example: các chỗ khác')
+ok((len(SEASON), sum(len(s['strokes']) for s in SEASON)) == (32, 3163), 'whole-example: số buổi, số cú')
+tried = json.load(open(PAGES / 'data' / 'tennis-dashboard-sample.json', encoding='utf-8'))['answers']['trials'][0]
+arms = {'old': [0, 0], 'new': [0, 0]}
+for session in SEASON:
+    for b in session['blocks']:
+        if b['trial_id'] == tried['trial_id'] and b['start_s'] is not None:
+            got = [s['outcome'] for s in session['strokes'] if b['start_s'] <= s['t'] <= b['end_s'] and s['outcome'] in ('in', 'net', 'out')]
+            arms[b['arm']][0] += got.count('in')
+            arms[b['arm']][1] += len(got)
+ok((tried['title'], tried['verdict'], tried['blocks_done'], arms) == ('Đứng gần vạch hơn', 'works', 30, {'old': [90, 150], 'new': [132, 150]}), f'whole-example: phiên thử {tried} {arms}')
+for text in ('32 buổi, 3,163 cú', '40%, còn các chỗ khác gộp lại 23%', 'Lần lượt 63, 262, 409 và 56 cú', '60% (90 trên 150 cú)', '88% (132 trên 150)'):
     has(text)
 
 print(f'{checks} phép kiểm, {len(fails)} sai')

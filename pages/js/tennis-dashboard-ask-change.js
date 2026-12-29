@@ -1,11 +1,11 @@
-/* pages/js/tennis-dashboard-ask-change.js — câu “Has my new swing stuck?”: ngày bắt đầu sửa, cú nào, bài nào là đấu, và hình của câu ấy.
+/* pages/js/tennis-dashboard-ask-change.js — câu “Has my swing change stuck?”: ngày bắt đầu sửa, cú nào, bài nào là đấu, và hình của câu ấy.
    TD.askSet: {get(st) → {change: {since, kind, hand}, contexts, trial}, put({since | kind, hand | contexts | trial})}.
      Lưu ở localStorage 'td-ask' = {since: 'yyyy-mm-dd', kind, hand, contexts: {bài: practice | match}, trial: mã phiên thử}, chỉ trên máy này.
    Bộ dữ liệu dựng sẵn chưa chọn ngày thì lấy 30 ngày cuối làm ví dụ. */
 (function () {
   'use strict';
   var TD = window.TD, U = TD.ui, S = TD.stats, I = TD.insight, P = U.plain, KEY = 'td-ask', NEW = 'var(--c5)', OLD = 'var(--ink-3)';
-  var NAME = { share: 'Share of way ', speed: 'Wrist speed', lift: 'Path angle', way: 'Path length', height: 'Forearm angle' };
+  var NAME = { share: 'Share of ', speed: 'Wrist speed', lift: 'Path angle', way: 'Path length', height: 'Forearm angle' };
   function read() { try { return JSON.parse(U.Kit.store.get(KEY)) || {}; } catch (e) { return {}; } }
   function made(st) { return st.all.length > 0 && st.all.every(function (s) { return s.synthetic; }); }
 
@@ -64,7 +64,7 @@
       });
     }
     pick = U.select('Measure', function (v) { now = all[+v]; draw(); });
-    pick.fill(all.map(function (m, i) { return [String(i), NAME[m.id] + (m.id === 'share' ? m.way.letter : '')]; }), '0');
+    pick.fill(all.map(function (m, i) { return [String(i), NAME[m.id] + (m.id === 'share' ? '“' + U.swingName({ group: m.way }) + '”' : '')]; }), '0');
     card.stage.append(U.h('div', { class: 'td-ask__pick' }, pick));
     host = P.sized(card.stage, draw);
     P.legend(card, [{ label: 'Practice', kind: 'dot', color: 'c5' }, { label: 'Match', kind: 'ring', color: 'c5' }]);

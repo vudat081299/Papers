@@ -4,7 +4,9 @@ import TennisCore
 /// One thing to try next time. It promises nothing: the app has seen a link, not tried a cure.
 struct PracticeSuggestion: Equatable, Sendable {
     static let keep = "Chưa thấy chỗ nào hỏng nhiều hơn hẳn. Cứ giữ bài đang tập."
-    static let record = "Chấm thêm kết quả để biết nên tập gì."
+
+    /// What to say when there is nothing to try yet.
+    static func instead(_ practice: NextPractice, needed: Int) -> String { practice == .record ? AdviceGoal.missing(needed) : keep }
 
     let attempt: NextPractice.Attempt
     let cell: LostReport.Cell

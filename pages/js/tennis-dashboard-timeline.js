@@ -5,6 +5,9 @@
   // SMALL: loại cú ít hơn từng này phần thì vào hàng chung. GAP: nhịp tim cách nhau quá từng này giây thì đường đứt
   var TD = window.TD, U = TD.ui, S = TD.stats, I = TD.insight, LANE = 38, BEAT = 62, AX = 24, BLK = 20, SMALL = .08, GAP = 30;
 
+  /** [nhỏ nhất, lớn nhất]. Vòng lặp, vì nhịp tim cả buổi có thể quá số tham số mà Math.min.apply nhận. */
+  function span(v) { return v.reduce(function (a, x) { return [Math.min(a[0], x), Math.max(a[1], x)]; }, [Infinity, -Infinity]); }
+
   U.timeline = function (card) {
     var h = U.h, T = U.T, L = T.time, ses = null, list = [], lanes = [], rated = false, open = [], win = [0, 1], pts = [], drag = null, cv = null, scale = null;
     var heads = h('div', { class: 'td-heads td-heads--time', lang: 'en' }), plot = h('div'), wrap = h('div', { class: 'td-rows td-rows--time' }, [heads, plot]);
@@ -71,7 +74,7 @@
       if (drag) { c.fillStyle = col.ink; c.globalAlpha = .1; c.fillRect(Math.min(drag[0], drag[1]), 0, Math.abs(drag[1] - drag[0]), base); c.globalAlpha = 1; }
     }
     function beat(c, x, base, col) {
-      var q = ses.heart, lo = Math.min.apply(null, q.bpm), hi = Math.max.apply(null, q.bpm), y = U.V.linear([Math.min(lo, hi - 30), hi], [base - 8, base - BEAT + 12]),
+      var q = ses.heart, ends = span(q.bpm), lo = ends[0], hi = ends[1], y = U.V.linear([Math.min(lo, hi - 30), hi], [base - 8, base - BEAT + 12]),
         on = false, last = 0;
       c.strokeStyle = col.ink3; c.lineWidth = 1.6; c.lineJoin = 'round'; c.beginPath();
       q.t.forEach(function (t, i) {
@@ -93,9 +96,7 @@
         inn.hidden = false; sort();
         heads.replaceChildren.apply(heads, (top() ? [h('span', { class: 'td-heads__gap' })] : []).concat(
           lanes.map(function (k) { return h('div', null, [h('b', null, [k.color ? U.dot(k.color) : null, k.name]), h('small', null, U.int(k.n))]); }),
-          ses.heart ? h('div', { class: 'td-heads__beat' }, [h('b', null, 'Heart rate'), h(
-            'small', null, Math.min.apply(null, ses.heart.bpm) + '–' + Math.max.apply(null, ses.heart.bpm) + ' bpm'
-          )]) : []
+          ses.heart ? h('div', { class: 'td-heads__beat' }, [h('b', null, 'Heart rate'), h('small', null, span(ses.heart.bpm).join('–') + ' bpm')]) : []
         ));
         if (!cv) cv = U.canvas(plot, {
           label: 'Every stroke of the session over time', h: height, draw: draw, near: function (x, y) {

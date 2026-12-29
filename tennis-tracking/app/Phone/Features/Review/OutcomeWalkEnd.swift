@@ -12,8 +12,8 @@ struct OutcomeWalkEnd<Misses: View>: View {
     /// Of the session, a kind at a time; only the ones with a share.
     var rates: [KindRate] = []
     let note: String
-    /// Strokes on the way to the next answer.
-    let goal: (done: Int, total: Int)?
+    /// On the way to the next advice.
+    let goal: AdviceGoal?
     /// Strokes of other kinds that wait for a result.
     let others: Int
     let onOthers: () -> Void
@@ -33,7 +33,7 @@ struct OutcomeWalkEnd<Misses: View>: View {
             if undo != nil { PagePart { WalkUndo(text: undo, onUndo: onUndo) } }
             PagePart("Tiếp theo", isFirst: tally.recorded == 0) {
                 if !note.isEmpty { Text(note).font(.subheadline) }
-                if let goal { GoalBar(title: "Tới lần tính sau", done: goal.done, goal: goal.total) }
+                if let goal { GoalBar(title: "Cú rõ kết quả, tới lần tính lời khuyên sau", done: goal.done, goal: goal.next) }
                 next.padding(.top, Space.xs)
             }
         }

@@ -20,8 +20,12 @@
   /* ---------- véctơ ---------- */
   function dot(a, b) { var s = 0; for (var j = 0; j < a.length; j++) s += a[j] * b[j]; return s; }
   function far(a, b) { var s = 0, j, d; for (j = 0; j < a.length; j++) { d = a[j] - b[j]; s += d * d; } return s; }
-  function middle(list) { var m = new Float64Array(list[0].length); list.forEach(function (x) { for (var j = 0; j < m.length; j++) m[j] += x[j] / list.length; }); return m; }
-  function median(v) { var a = v.slice().sort(function (x, y) { return x - y; }), k = a.length >> 1; return !a.length ? null : a.length % 2 ? a[k] : (a[k - 1] + a[k]) / 2; }
+  function middle(list) {
+    var m = new Float64Array(list[0].length), n = list.length, i, j, x;
+    for (i = 0; i < n; i++) for (x = list[i], j = 0; j < m.length; j++) m[j] += x[j] / n;
+    return m;
+  }
+  function median(v) { var a = Float64Array.from(v).sort(), k = a.length >> 1; return !a.length ? null : a.length % 2 ? a[k] : (a[k - 1] + a[k]) / 2; }
   /** Đường thành một dãy số: từng bước 0.04 giây của đoạn vào và đoạn sau. Bước chứ không phải vị trí, vì sai số của vị trí dồn lại theo giờ. */
   G.shape = function (p) {
     var out = [], a = W.index(p, W.INTO), b = W.index(p, W.AFTER), hop = Math.round(.04 / p.step), k, c;
@@ -30,9 +34,12 @@
   };
   /** Ba hướng mà các đường khác nhau nhiều nhất (thành phần chính, lặp luỹ thừa từ cột lớn nhất nên lần nào cũng như nhau). */
   G.axes = function (list, count) {
-    var m = middle(list), d = m.length, C = [], out = [], a, b, q, it;
+    var m = middle(list), d = m.length, C = [], off = new Float64Array(d), out = [], a, b, q, it, i, x, u, row;
     for (a = 0; a < d; a++) C.push(new Float64Array(d));
-    list.forEach(function (x) { for (a = 0; a < d; a++) { var u = x[a] - m[a]; for (b = a; b < d; b++) C[a][b] += u * (x[b] - m[b]); } });
+    for (i = 0; i < list.length; i++) {                                    // chỗ tốn nhất của cả trang: mấy nghìn cú × 45 × 45, nên viết vòng lặp trần
+      for (x = list[i], a = 0; a < d; a++) off[a] = x[a] - m[a];
+      for (a = 0; a < d; a++) for (row = C[a], u = off[a], b = a; b < d; b++) row[b] += u * off[b];
+    }
     for (a = 0; a < d; a++) for (b = 0; b < a; b++) C[a][b] = C[b][a];
     for (q = 0; q < count; q++) {
       var big = 0, v, w, size = 0;
@@ -57,7 +64,11 @@
     var wide = (s[Math.floor(.75 * n)] - s[Math.floor(.25 * n)]) / 1.349, sd = Math.min(Math.sqrt(v), wide || Infinity), h = .9 * sd * Math.pow(n, -.2);
     if (!(h > 1e-12)) return best;
     var lo = s[0] - 3 * h, step = (s[n - 1] + 3 * h - lo) / (N - 1), reach = Math.ceil(5 * h / step);
-    for (j = 0; j < n; j++) { var mid = Math.round((s[j] - lo) / step); for (i = Math.max(0, mid - reach); i <= Math.min(N - 1, mid + reach); i++) { var u = (s[j] - lo - i * step) / h; f[i] += Math.exp(-.5 * u * u); } }
+    var hop = step / h, bend = Math.exp(-hop * hop), mid, u, e, turn, to;
+    for (j = 0; j < n; j++) {                                               // exp(−u²/2) ở các ô cách đều: ô sau là ô trước nhân một tỉ số, khỏi gọi exp mỗi ô
+      mid = Math.round((s[j] - lo) / step); i = Math.max(0, mid - reach); to = Math.min(N - 1, mid + reach); u = (s[j] - lo - i * step) / h;
+      for (e = Math.exp(-.5 * u * u), turn = Math.exp(u * hop - .5 * hop * hop); i <= to; i++) { f[i] += e; e *= turn; turn *= bend; }
+    }
     var left = f.slice(), right = f.slice();
     for (i = 1; i < N; i++) left[i] = Math.max(left[i], left[i - 1]);
     for (i = N - 2; i >= 0; i--) right[i] = Math.max(right[i], right[i + 1]);
@@ -92,7 +103,7 @@
   /** Đám này có dấu hiệu là hai đám không: chỗ thưa nhất trên ba hướng khác nhau nhiều nhất. */
   function hint(list) { return G.axes(list, 3).reduce(function (r, axis) { return Math.min(r, G.valley(along(list, axis), Math.max(G.SMALL, Math.ceil(G.SHARE * list.length))).ratio); }, 1); }
   function apart(a, b) { return G.valley(along(a.concat(b), between(a, b)), Math.min(G.LEAST, a.length, b.length)).ratio; }
-  function nearest(x, groups) { var k = 0, d = Infinity; groups.forEach(function (g, i) { var e = far(x, g.center); if (e < d) { d = e; k = i; } }); return { k: k, d: Math.sqrt(d) }; }
+  function nearest(x, groups) { var k = 0, d = Infinity, i, e; for (i = 0; i < groups.length; i++) if ((e = far(x, groups[i].center)) < d) { d = e; k = i; } return { k: k, d: Math.sqrt(d) }; }
   function share(list, groups) { groups.forEach(function (g) { g.own = []; }); list.forEach(function (x) { groups[nearest(x, groups).k].own.push(x); }); groups.forEach(function (g) { if (g.own.length) g.center = middle(g.own); }); return groups.filter(function (g) { return g.own.length; }); }
   /** Một lần xét lại: các nhóm cũ nhận cú mới, hai nhóm không còn cách nhau thì gộp vào nhóm có trước, rồi thử tách từng nhóm. */
   function look(list, groups, next) {
@@ -156,7 +167,7 @@
     shapes.forEach(function (x, i) { var q = nearest(x, learnt); (q.d > G.ODD * learnt[q.k].usual ? odd : learnt[q.k].strokes).push(seen[i]); });
     var groups = learnt.filter(function (g) { return g.strokes.length; }).map(function (g) {
       var each = g.strokes.map(function (s) { return W.measure(W.path(s)); }), half = {}, mid = {};
-      ['speed', 'lift', 'way'].forEach(function (key) { var v = each.map(function (m) { return m[key]; }).sort(function (a, b) { return a - b; }); mid[key] = median(v); half[key] = (S.quantile(v, .75) - S.quantile(v, .25)) / 2; });
+      ['speed', 'lift', 'way'].forEach(function (key) { var v = each.map(function (m) { return m[key]; }); v = Float64Array.from(v).sort(); mid[key] = median(v); half[key] = (S.quantile(v, .75) - S.quantile(v, .25)) / 2; });
       return { id: [hand, kind, g.letter].join('-'), letter: g.letter, hand: hand, kind: kind, strokes: g.strokes, mean: W.mean(g.strokes), measure: mid, spread: half };
     }).sort(function (a, b) { return b.strokes.length - a.strokes.length || (a.letter < b.letter ? -1 : 1); });
     names(groups);

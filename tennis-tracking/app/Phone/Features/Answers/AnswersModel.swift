@@ -9,6 +9,8 @@ final class AnswersModel {
     struct Results: Equatable, Sendable {
         let lost: LostAnswer
         let practice: NextPractice
+        /// Strokes with a clear result, while it is too early for an advice.
+        let needed: Int
         let missed: MissedForehands
         /// The session whose strokes are worth recording next.
         let toRecord: SessionStrokes?
@@ -32,7 +34,7 @@ final class AnswersModel {
         let tiredness = SessionRows.fatigue(sessions)
         let miss = MissAnswer(report, unverified: unverified, time: TimeToAnswer(sessions, goal: report.nextLook ?? TennisConfig.missMinTotal))
         let missed = MissedForehands(sessions)
-        return Results(lost: LostAnswer(advice.lost), practice: advice.practice, missed: missed, toRecord: toRecord(sessions), questions: [
+        return Results(lost: LostAnswer(advice.lost), practice: advice.practice, needed: advice.lost.needed, missed: missed, toRecord: toRecord(sessions), questions: [
             .placesOfMisses(sessions),
             .running(miss, missed),
             .usualPlace(sessions),

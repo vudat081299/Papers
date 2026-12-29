@@ -26,7 +26,8 @@ UNVERIFIED, WITHOUT_HEART = (1, 9, 15, 26), (5, 18)
 LAST_DAY = datetime(2026, 12, 27, 9, 8, tzinfo=timezone.utc)
 MONTH = timedelta(days=30)
 TRIALS = (  # title, sessions, blocks planned, blocks in each session
-    ("Đánh cao qua lưới 1 m", (10, 11, 13), 30, 10),
+    # What the page advises from the twelfth session on, under the name the app gives it. The new way stands `Effects.closer_m` nearer.
+    ("Đứng gần vạch hơn", (13, 14, 17), 30, 10),
     ("Đến sớm, bước nhỏ", (31,), 26, 6),
 )
 KIND_SPEED = 0.10  # one standard deviation of the speed within a session, as a logarithm
@@ -159,7 +160,7 @@ def build(shapes: dict[str, list[Way]], seed: int, e: Effects) -> tuple[list[dic
         trial = _trial_of(number, plans)
         count = 100 if trial and len(trial[2]) == 10 else int(rng.integers(76, 127))
         day = e.form * rng.normal() + (e.month if LAST_DAY - start < MONTH else 0) + (e.bad_day if number == BAD_DAY else 0)
-        play = Play(rng, drill, count, day, e, trial[2] if trial else [], LAST_DAY - start < MONTH)
+        play = Play(rng, drill, count, day, e, trial[2] if trial else [], LAST_DAY - start < MONTH, closer=trial is not None and trial[0] == 0)
         film_only, other_wrist = name == "film", name == "wrist"
         session, status = _uuid(rng), "unverified" if number in UNVERIFIED else "ok"
         t_seen, points = seen(rng, play.feet, play.duration, play.far)
@@ -167,7 +168,7 @@ def build(shapes: dict[str, list[Way]], seed: int, e: Effects) -> tuple[list[dic
         readings = _heart(rng, t_seen, points, play.hits, play.duration) if measured else []
         strokes, rows = ([], []) if film_only else _strokes(rng, play, t_seen, points, readings, shapes, session, not other_wrist, e)
         blocks = _blocks(play, number, plans, ids)
-        info = {"session_id": session, "started_at": start.strftime("%Y-%m-%dT%H:%M:%SZ"), "drill": None if film_only or other_wrist else drill,
+        info = {"session_id": session, "player_id": None, "started_at": start.strftime("%Y-%m-%dT%H:%M:%SZ"), "drill": None if film_only or other_wrist else drill,
                 "racket_hand": "right", "watch_wrist": "left" if other_wrist else "right",
                 "watch_model": None if film_only else "synthetic", "phone_model": "synthetic"}
         duration = rounded(play.duration, 3)

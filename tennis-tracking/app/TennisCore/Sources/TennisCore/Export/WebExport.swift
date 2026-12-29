@@ -59,6 +59,8 @@ public final class WebExportWriter {
 /// Times are seconds since the first Watch sample, or since Start for a session filmed without a Watch.
 public struct WebSession: Codable, Equatable, Sendable {
     public var sessionID: String
+    /// Random (`WebPlayer` of the app). `nil`: nobody knows whose session it is.
+    public var playerID: String?
     public var startedAt: String
     public var drill: String?
     public var racketHand: Hand
@@ -87,7 +89,7 @@ public struct WebSession: Codable, Equatable, Sendable {
     public var blocks: [WebBlock]
 
     enum CodingKeys: String, CodingKey {
-        case sessionID = "session_id", startedAt = "started_at", drill, racketHand = "racket_hand", watchWrist = "watch_wrist"
+        case sessionID = "session_id", playerID = "player_id", startedAt = "started_at", drill, racketHand = "racket_hand", watchWrist = "watch_wrist"
         case watchModel = "watch_model", phoneModel = "phone_model", synthetic, durationS = "duration_s", gapS = "gap_s"
         case measuresSwing = "measures_swing", syncStatus = "sync_status", strokes, curveFromS = "curve_from_s"
         case curveStepS = "curve_step_s", wristFromS = "wrist_from_s", wristStepS = "wrist_step_s", track
@@ -97,6 +99,7 @@ public struct WebSession: Codable, Equatable, Sendable {
     public func encode(to encoder: Encoder) throws {
         var box = encoder.container(keyedBy: CodingKeys.self)
         try box.encode(sessionID, forKey: .sessionID)
+        try box.encode(playerID, forKey: .playerID)
         try box.encode(startedAt, forKey: .startedAt)
         try box.encode(drill, forKey: .drill)
         try box.encode(racketHand, forKey: .racketHand)

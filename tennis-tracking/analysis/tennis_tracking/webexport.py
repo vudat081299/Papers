@@ -62,7 +62,7 @@ def is_synthetic(session: Session) -> bool:
     return session.synthetic or (session.path / "truth.json").exists()
 
 
-def export_session(session: Session, rows: list[ShotRow]) -> dict:
+def export_session(session: Session, rows: list[ShotRow], web_player: str | None = None) -> dict:
     manifest, clock, film, film_only = session.manifest(), session.sync(), session.film(), session.film_only
     motion = None
     if film_only:
@@ -109,6 +109,7 @@ def export_session(session: Session, rows: list[ShotRow]) -> dict:
         for b in session.records("blocks")
     ]
     return {k: session.info.get(k) for k in INFO_KEYS} | {
+        "player_id": web_player,
         "synthetic": is_synthetic(session),
         "duration_s": rounded(manifest["last_t"] - manifest["first_t"], 3) if manifest else None,
         "gap_s": rounded(math.fsum(g["seconds"] for g in manifest["gaps"]), 3) if manifest else None,
@@ -184,7 +185,8 @@ def is_ready(session: Session) -> bool:
     return (session.plays() if session.film_only else session.strokes()) is not None
 
 
-def export(sessions: list[Session], player: str | None = None, seed: int = 1, exported_at: str | None = None) -> dict:
+def export(sessions: list[Session], player: str | None = None, seed: int = 1, exported_at: str | None = None, web_player: str | None = None) -> dict:
+    """`web_player`: the random id of a phone. The `player_id` of a session may be a name, so it never goes into the file."""
     given = one_player(sessions, player)
     sessions = [s for s in given if is_ready(s)]
     if not sessions:
@@ -196,7 +198,7 @@ def export(sessions: list[Session], player: str | None = None, seed: int = 1, ex
         "kind": KIND, "schema": config.WEB_SCHEMA,
         "exported_at": exported_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "python", "synthetic": any(map(is_synthetic, sessions)),
-        "sessions": [export_session(s, rows) for s, rows in zip(sessions, tables)],
+        "sessions": [export_session(s, rows, web_player) for s, rows in zip(sessions, tables)],
         "answers": None if left_out(given) else answers(sessions, tables, seed),
     }
 

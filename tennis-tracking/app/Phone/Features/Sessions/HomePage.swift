@@ -92,7 +92,7 @@ struct HomePage: View {
                 PagePart(isFirst: picks.isEmpty) { row(task) }
             }
         }
-        if let advice = model.advice { NextPracticePart(practice: advice.practice, isFirst: task == nil && picks.isEmpty, isMain: task == nil) }
+        if let advice = model.advice { NextPracticePart(practice: advice.practice, needed: advice.lost.needed, isFirst: task == nil && picks.isEmpty, isMain: task == nil) }
     }
 
     /// From the net the picture does not show where the ball came down, so every stroke needs its tap.

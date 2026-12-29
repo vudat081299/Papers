@@ -122,6 +122,10 @@ final class CalibrationTests: XCTestCase {
         XCTAssertEqual(StandingAccuracy(corner)?.level, .fine)
         let low = try LinesFit(XCTUnwrap(fromTheNet(height: 1.07).record(validFrom: 0)))
         XCTAssertEqual(low.readiness, .warning)
+        XCTAssertEqual(low.agreement, .good, "the lines fit, only the phone stands low")
+        XCTAssertEqual(low.summary, "Vạch khớp, nhưng máy thấp")
+        XCTAssertTrue(low.concern?.title.hasPrefix("Vạch khớp tốt, nhưng máy thấp") == true)
+        XCTAssertNil(LinesFit(corner).concern)
     }
 
     func testAnOldFileComesFromBehindACorner() throws {

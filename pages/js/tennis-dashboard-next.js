@@ -9,7 +9,7 @@
     card.tools.append(U.btn('Why', function () { TD.app.ask('lost'); }, { cls: 'k-btn--ghost' }));
 
     function name(n) {
-      return U.KIND[n.kind].label + (n.zone ? ', ' + (n.zone === 'inside' ? 'inside the court' : U.ZONE[n.zone].toLowerCase()) : n.way ? ', way ' + n.way.letter : '');
+      return U.KIND[n.kind].label + (n.zone ? ', ' + (n.zone === 'inside' ? 'inside the court' : U.ZONE[n.zone].toLowerCase()) : n.way ? ', ' + U.swingName({ group: n.way }).toLowerCase() : '');
     }
     /** Cùng loại cú ở chỗ khác hỏng bao nhiêu; ô là cả một loại cú thì so với mọi cú còn lại. */
     function rest(lost) {
@@ -27,7 +27,7 @@
         });
       });
     }
-    return { el: card.el, update: function (st) {
+    return { el: card.el, wait: function () { told.replaceChildren(h('p', { class: 'td-lead__say' }, T.ask.counting)); }, update: function (st) {
       var lost = TD.asked(st, 'lost'), next = TD.advice.next(lost), top = lost.top, other = top && rest(lost), map, held, bold;
       told.replaceChildren.apply(told, next.do === 'cell' ? [
         h('p', { class: 'td-lead__name', lang: 'en' }, name(next)),
@@ -35,11 +35,11 @@
         h('p', { class: 'td-lead__why' }, [U.askChip(lost), h('span', null, U.say(other ? N.proof : N.proofOnly, {
           rate: U.pct(top.rate), n: top.n, other: other, where: N.where[top.scope]
         }))])
-      ] : [h('p', { class: 'td-lead__say' }, next.do === 'record' && T.ask.why[lost.why] || N[next.do])]);
+      ] : [h('p', { class: 'td-lead__say' }, next.do === 'record' && lost.why ? U.say(T.ask.why[lost.why], { need: lost.need }) : N[next.do])]);
       map = TD.insight.spots(st.all); held = spots.update(map, next.do === 'cell' ? next : null);
       bold = map.some(function (k) { return k.cells.some(function (c) { return c.bold; }); });
       card.note((spots.el.hidden ? [held.length ? null : N.fewPlace] : [N.see, next.zone ? N.frame : null, bold ? N.bold : null])
-        .concat(reasons(held, map, next.do === 'record' ? lost.why : null)).filter(Boolean).join(' '));
+        .concat(reasons(held, map, next.do === 'record' ? lost.why : null), U.askLook ? U.askLook(lost) : null).filter(Boolean).join(' '));
     } };
   };
 })();
