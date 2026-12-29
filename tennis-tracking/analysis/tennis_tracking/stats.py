@@ -296,6 +296,25 @@ def unusual(value: float, noise: float, history: list[float]) -> dict:
     return out | {"verdict": verdict, "median": median, "low": median - band, "high": median + band}
 
 
+def unusual_rate(value: float, n: int, earlier: list[tuple[float, int]]) -> dict:
+    """`unusual` for an in-rate, on the logit scale: on plain shares the upper end passes 100% for most players.
+    `earlier` holds (in-rate, strokes) of earlier sessions; the limits come back as shares of `n` strokes."""
+    if len(earlier) < config.UNUSUAL_MIN_HISTORY:
+        return unusual(value, 0.0, [v for v, _ in earlier])
+    rates = [v for v, _ in earlier]
+    middle = float(np.clip(np.median(rates), 0.01, 0.99))
+    noise = rate_noise(rates, n, sum(k for _, k in earlier)) / (middle * (1 - middle))
+    band = unusual(_logit(value, n), noise, [_logit(v, k) for v, k in earlier])
+    low, high = (float(np.clip(((n + 1) / (1 + np.exp(-x)) - 0.5) / n, 0, 1)) for x in (band["low"], band["high"]))
+    verdict = "low" if value < low else "high" if value > high else "usual"
+    return band | {"verdict": verdict, "median": float(np.median(rates)), "low": low, "high": high}
+
+
+def _logit(rate: float, n: int) -> float:
+    """Half a ball on each side keeps 0% and 100% finite."""
+    return float(np.log((rate * n + 0.5) / ((1 - rate) * n + 0.5)))
+
+
 # BQ7 -------------------------------------------------------------------------------------
 
 def trial_analysis(blocks: list[dict], seed: int) -> dict:

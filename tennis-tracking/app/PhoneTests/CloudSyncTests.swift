@@ -116,6 +116,24 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertNil(server.rows["answers user-a"], "it has no strokes to answer from")
     }
 
+    /// After an update of the app, a session whose samples are gone goes out once more, with the numbers it had.
+    func testOldCurvesOfALostRecordingGoOutOnce() async throws {
+        try await add("one")
+        let manifest = MotionManifest(sessionID: "one", sampleRate: 100, sampleCount: 3000, firstT: 0, lastT: 30, gaps: [], marks: [],
+                                      chunks: [MotionChunkInfo(index: 0, count: 3000, crc32: 1, bytes: 1)], device: nil)
+        try await repository.write(manifest, SessionStore.File.manifest, session: "one")
+        let records = (0..<3).map { CurveFile.Record(eventID: "one-\($0)", tWatch: 10 + Double($0) * 5, curve: [Int?](repeating: 700, count: 101)) }
+        try await repository.write(CurveFile(armFromS: nil, armStepS: nil, curves: records), SessionStore.File.curves, session: "one")
+        let center = try await makeSignedIn()
+        let data = try XCTUnwrap(sent("one")?["data"] as? [String: Any]), strokes = try XCTUnwrap(data["strokes"] as? [[String: Any]])
+        XCTAssertEqual(strokes.map { ($0["curve"] as? [Int])?.count }, [101, 101, 101])
+        XCTAssertTrue(strokes.allSatisfy { $0["arm"] is NSNull })
+        XCTAssertEqual(data["arm_from_s"] as? Double, -0.6)
+        XCTAssertEqual(center.standings["one"], .online)
+        await center.syncNow()
+        XCTAssertEqual(puts, 1)
+    }
+
     func testOnlyWhatChangedGoesOutAgain() async throws {
         try await add("one")
         try await add("two", day: 2)

@@ -83,10 +83,10 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 | 25 trạng thái của app Watch trên chiếc nhỏ nhất và lớn nhất, 14 trạng thái với chữ rất to | workflow | hiện đủ, không văng |
 | App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | đạt: 7016 mẫu trong 70 giây, không mất mẫu nào |
 | File xuất cho Tennis Dashboard: Swift và Python cùng ra đáp án trong `fixtures/web-export.json`; trang so với số tính lại riêng từ file mẫu | workflow, `check.sh`, `pages/tools/verify-tennis-dashboard.py` | đạt với dữ liệu dựng sẵn; chưa thử file từ iPhone thật, chưa thử Safari |
+| Hướng cẳng tay quanh mỗi cú, trên 21 buổi thật của Silent Impact, 10 người, 2,257 cú | chạy tay | tính được ở 98.5% số cú; hai cú cùng loại của một người lệch nhau 33°, khác loại 82°; lệch do cách tính khoảng 5° theo chiều dọc, 7° theo chiều ngang. Swift và Python cùng đáp án trong `fixtures/arm.json`. Chưa thử với Apple Watch |
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
-
 | Vừa quay vừa lọc, bỏ lúc nghỉ sau buổi, xuất các đoạn thành video, quay bị ngắt giữa chừng: phim 100 giây dựng sẵn qua bộ nén và bộ ghi thật của Apple | workflow (`app/PhoneTests/Device/`) | đạt: đúng đoạn cần giữ, giờ từng hình không đổi, tiếng bóng đúng chỗ trong 0.05 giây. Máy giả lập, 10 hình mỗi giây; chưa thử camera thật 60 hình mỗi giây |
 | Máy chủ: mỗi người chỉ chạm được dòng của mình, giới hạn dung lượng, xoá tài khoản sạch | chạy tay, `backend/test/run.py`, với phần đăng nhập và REST thật của Supabase trên máy này | đạt; chưa thử trên dự án Supabase thật |
 | Cú lên web: 40 cú từ một iPhone giả tới trang đang mở, tính từ lúc đánh | chạy tay | nửa số cú trong 1.64 giây, chậm nhất 1.87 giây; mỗi lượt mạng chậm thêm 200 ms thì 1.88 và 2.21 giây. Đoạn Watch tới iPhone (0.6 giây) và chờ đỉnh cú (0.8 giây) là số giả định, chưa đo |

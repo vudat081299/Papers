@@ -6,6 +6,8 @@
 
 ## CHƯA LÀM
 
+- App iPhone chưa có tám câu hỏi, đường chạy từng pha và cẳng tay 3D như trang web. Muốn có thì viết `tennis-dashboard-insight.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
+
 ## NỢ
 
 ## CHỜ CHỦ TRANG

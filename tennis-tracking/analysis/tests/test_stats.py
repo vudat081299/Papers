@@ -289,14 +289,22 @@ def test_unusual_day():
     assert stats.unusual(0.72, stats.rate_noise([0.7] * 10, 50, 500), [0.7] * 10)["verdict"] == "usual"  # no spread at all
 
 
-@pytest.mark.parametrize("n,sessions", [(30, 10), (60, 10), (60, 20)])
-def test_unusual_false_alarms(n, sessions):
+@pytest.mark.parametrize("n,sessions,rate", [(30, 10, 0.65), (60, 10, 0.65), (60, 20, 0.65), (60, 15, 0.85)])
+def test_unusual_false_alarms(n, sessions, rate):
     rng = np.random.default_rng(0)
     flagged = 0
     for _ in range(2000):
-        history = (rng.binomial(n, 0.65, sessions) / n).tolist()
-        flagged += stats.unusual(rng.binomial(n, 0.65) / n, stats.rate_noise(history, n, n * sessions), history)["verdict"] != "usual"
+        earlier = [(k / n, n) for k in rng.binomial(n, rate, sessions)]
+        flagged += stats.unusual_rate(rng.binomial(n, rate) / n, n, earlier)["verdict"] != "usual"
     assert flagged / 2000 < 0.06
+
+
+def test_a_strong_player_can_have_a_good_day():
+    earlier = [(v, 60) for v in (0.70, 0.75, 0.80, 0.85, 0.90)] * 2
+    good = stats.unusual_rate(0.99, 100, earlier)
+    assert good["verdict"] == "high" and good["high"] < 1
+    plain = stats.unusual(0.99, stats.rate_noise([v for v, _ in earlier], 100, 600), [v for v, _ in earlier])
+    assert plain["high"] > 1  # why shares are judged on the logit scale
 
 
 def _trial_session(arms, trial="t", planned=None, outcome=lambda i, k: "in"):

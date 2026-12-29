@@ -46,11 +46,15 @@ extension SessionRepository {
         let id = bundle.info.sessionID
         guard bundle.info.measuresSwing else { return nil }
         let strokes = bundle.namedStrokes.map(\.stroke)
-        if let file = (try? store.read(CurveFile.self, SessionStore.File.curves, session: id)) ?? nil, file.holds(strokes) { return file }
+        let kept = (try? store.read(CurveFile.self, SessionStore.File.curves, session: id)) ?? nil
+        if let kept, kept.holds(strokes) { return kept }
+        // A recording that is gone, or not whole any more, must not take away what was once worked out from it.
+        let left = kept?.remainder(for: strokes)
         // Straight from the disk, so that the samples of the session on screen stay at hand.
         let atHand = await motionAtHand(id)
-        guard let samples = atHand ?? (try? store.motion(session: id)), !samples.isEmpty else { return nil }
-        let file = CurveFile(strokes: strokes, samples: samples)
+        if let left, atHand == nil, await !hasAllMotion(id) { return left }
+        guard let samples = atHand ?? (try? store.motion(session: id)), !samples.isEmpty else { return left }
+        let file = CurveFile(strokes: strokes, samples: samples, measuresArm: bundle.capabilities.has(.kinds))
         await saveCurves(file, from: bundle)
         return file
     }

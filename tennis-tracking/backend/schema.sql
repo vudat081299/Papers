@@ -31,10 +31,10 @@ create table if not exists public.live (
 alter table public.live set (fillfactor = 20, autovacuum_vacuum_scale_factor = 0, autovacuum_vacuum_threshold = 500,
   toast.autovacuum_vacuum_scale_factor = 0, toast.autovacuum_vacuum_threshold = 500);
 
--- A two-hour session is under 1 MB; the limits only stop a row that cannot be one.
+-- A two-hour session of 1,000 strokes is about 1.3 MB of text here; the limits only stop a row that cannot be one.
 alter table public.sessions drop constraint if exists sessions_shape;
 alter table public.sessions add constraint sessions_shape check (
-  hash ~ '^[0-9a-f]{16}$' and jsonb_typeof(data) = 'object' and octet_length(data::text) <= 2000000);
+  hash ~ '^[0-9a-f]{16}$' and jsonb_typeof(data) = 'object' and octet_length(data::text) <= 3000000);
 alter table public.answers drop constraint if exists answers_shape;
 alter table public.answers add constraint answers_shape check (
   hash ~ '^[0-9a-f]{16}$' and jsonb_typeof(data) = 'object' and octet_length(data::text) <= 200000);

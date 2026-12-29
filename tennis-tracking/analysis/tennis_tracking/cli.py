@@ -93,6 +93,13 @@ def cmd_export_web(a):
           + (" (synthetic)" if found["synthetic"] else ""))
 
 
+def cmd_web_samples(a):
+    from . import silent_impact, websample
+
+    for path in websample.write_all(silent_impact.read_array(a.silent_impact), a.out, a.seed):
+        print(f"{path}  {path.stat().st_size:,} bytes")
+
+
 def cmd_eda(a):
     from . import datasets, eda, figures
 
@@ -248,6 +255,10 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True, help="for example tennis-2026-01-31.json")
     p.add_argument("--player", help="player_id; needed when the sessions belong to several players")
     p.add_argument("--seed", type=int, default=1, help="of the permutation test")
+    p = add("web-samples", cmd_web_samples, "write the two sample files of pages/tennis-dashboard.html")
+    p.add_argument("--silent-impact", required=True, metavar="SESSIONS", help="the sessions of the racket arm, .pkl or .npy")
+    p.add_argument("--out", required=True, help="the folder for both files")
+    p.add_argument("--seed", type=int, default=1, help="of the made-up season")
     p = add("eda", cmd_eda, "answer the eight EDA questions with figures")
     p.add_argument("sessions", nargs="*")
     p.add_argument("--windows")

@@ -2,7 +2,7 @@ import Foundation
 
 extension WebSession {
     /// `found`: the strokes of `strokes.json`. `events`: those and the ones added by hand (`StrokeEvent.manual`).
-    /// The curves come from `curves` when it is there, else from `samples`; with neither no stroke has one. A session filmed without a Watch has the video clock, from `film.fromT` on.
+    /// The curves and the ways of the forearm come from `curves` when it is there, else from `samples`; with neither no stroke has one. A session filmed without a Watch has the video clock, from `film.fromT` on.
     public init(info: SessionInfo, manifest: MotionManifest?, found: [StrokeEvent], events: [StrokeEvent], labels: [StrokeLabel],
                 outcomes: [OutcomeRecord], positions: [PositionRecord], sync: SyncRecord?, blocks: [BlockRecord],
                 samples: [MotionSample], synthetic: Bool, film: FilmRecord? = nil, plays: PlayFile? = nil, curves: CurveFile? = nil) {
@@ -23,6 +23,8 @@ extension WebSession {
         syncStatus = sync?.status
         curveFromS = TennisConfig.webCurveFromS
         curveStepS = TennisConfig.webCurveStepS
+        armFromS = TennisConfig.webArmFromS
+        armStepS = TennisConfig.webArmStepS
         self.track = clock.flatMap { Self.path(t: track.t, points: track.points, sync: $0, startT: startT) }
         devices = [manifest?.device, film?.device].compactMap { $0.map(WebDevice.init) }
         self.heart = heart.isEmpty ? nil : WebHeart(t: heart.map { Self.rounded($0.t - startT, 1000) }, bpm: heart.map(\.bpm))
@@ -42,7 +44,9 @@ extension WebSession {
         let model = Dictionary(found.map { ($0.eventID, $0) }, uniquingKeysWith: { first, _ in first })
         let labelled = Set(labels.map(\.eventID))
         let marked = Marks.strokes(manifest?.marks ?? [], in: rows.compactMap { row in event[row.eventID].map { (id: row.eventID, t: $0.tWatch) } })
-        let known = curves.map { Dictionary($0.curves.map { ($0.eventID, $0.curve) }, uniquingKeysWith: { first, _ in first }) }
+        let known = curves.map { Dictionary($0.curves.map { ($0.eventID, $0) }, uniquingKeysWith: { first, _ in first }) }
+        let knowsArm = isMeasured && rows.count <= TennisConfig.webArmMaxStrokes && Capabilities(motion: manifest, film: film, hasVideo: false).has(.kinds)
+        let side = knowsArm && known == nil ? ForearmPath.side(samples) : 0
         strokes = rows.compactMap { row -> WebStroke? in
             guard let stroke = event[row.eventID] else { return nil }
             let place = stroke.tVideo.flatMap { TrackSmoother.position(at: $0, t: track.t, points: track.points) }.map(Court.fold)
@@ -54,7 +58,8 @@ extension WebSession {
                              swingDPS: isMeasured && row.swingDPS > 0 ? SwingCurve.whole(row.swingDPS) : nil,
                              runMPS: row.runMPS.map { Self.rounded($0, 100) }, depthM: row.depthM.map { Self.rounded($0, 100) },
                              x: place.map { Self.rounded($0.x, 100) }, y: place.map { Self.rounded($0.y, 100) },
-                             curve: !isMeasured ? nil : known.map { $0[row.eventID] ?? nil } ?? SwingCurve.make(samples, around: stroke.tWatch))
+                             curve: !isMeasured ? nil : known.map { $0[row.eventID]?.curve } ?? SwingCurve.make(samples, around: stroke.tWatch),
+                             arm: !knowsArm ? nil : known.map { $0[row.eventID]?.arm } ?? ForearmPath.make(samples, around: stroke.tWatch, side: side))
         }
     }
 

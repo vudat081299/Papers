@@ -73,6 +73,8 @@ public struct WebSession: Codable, Equatable, Sendable {
     public var strokes: [WebStroke]
     public var curveFromS: Double
     public var curveStepS: Double
+    public var armFromS: Double
+    public var armStepS: Double
     public var track: WebTrack?
     /// Empty when nobody noted them.
     public var devices: [WebDevice]
@@ -88,7 +90,7 @@ public struct WebSession: Codable, Equatable, Sendable {
         case sessionID = "session_id", startedAt = "started_at", drill, racketHand = "racket_hand", watchWrist = "watch_wrist"
         case watchModel = "watch_model", phoneModel = "phone_model", synthetic, durationS = "duration_s", gapS = "gap_s"
         case measuresSwing = "measures_swing", syncStatus = "sync_status", strokes, curveFromS = "curve_from_s"
-        case curveStepS = "curve_step_s", track
+        case curveStepS = "curve_step_s", armFromS = "arm_from_s", armStepS = "arm_step_s", track
         case devices, heart, energyKcal = "energy_kcal", plays, filmS = "film_s", blocks
     }
 
@@ -109,6 +111,8 @@ public struct WebSession: Codable, Equatable, Sendable {
         try box.encode(strokes, forKey: .strokes)
         try box.encode(curveFromS, forKey: .curveFromS)
         try box.encode(curveStepS, forKey: .curveStepS)
+        try box.encode(armFromS, forKey: .armFromS)
+        try box.encode(armStepS, forKey: .armStepS)
         try box.encode(track, forKey: .track)
         try box.encode(devices, forKey: .devices)
         try box.encode(heart, forKey: .heart)
@@ -138,10 +142,12 @@ public struct WebStroke: Codable, Equatable, Sendable {
     public var y: Double?
     /// Wrist speed in °/s every `TennisConfig.webCurveStepS`.
     public var curve: [Int?]?
+    /// Where the forearm points every `TennisConfig.webArmStepS`, packed by `ForearmPath`.
+    public var arm: String?
 
     enum CodingKeys: String, CodingKey {
         case id, t, kind, modelKind = "model_kind", confidence, corrected, marked, outcome, bpm, swingDPS = "swing_dps"
-        case runMPS = "run_mps", depthM = "depth_m", x, y, curve
+        case runMPS = "run_mps", depthM = "depth_m", x, y, curve, arm
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -161,6 +167,7 @@ public struct WebStroke: Codable, Equatable, Sendable {
         try box.encode(x, forKey: .x)
         try box.encode(y, forKey: .y)
         try box.encode(curve, forKey: .curve)
+        try box.encode(arm, forKey: .arm)
     }
 }
 

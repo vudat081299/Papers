@@ -121,6 +121,14 @@ MAD_SCALE = 1.4826
 SWING_MIN_STROKES = 30
 POSITION_MIN_STROKES = 30
 
+# The forearm around a stroke
+ARM_WINDOW_S = 1.0  # each side of the stroke: samples that must all be there
+ARM_AIM_FROM_S = -0.2  # the way the hand goes from here ...
+ARM_AIM_TO_S = 0.1  # ... to here is "ahead"
+ARM_MIN_AIM = 0.5  # of a forearm: a hand that goes less far on the level points nowhere
+ARM_MIN_UP_G = 0.5
+ARM_MIN_HANG_G = 0.2  # measured 0.61 to 0.94 in 21 sessions
+
 # The export for the web page
 WEB_SCHEMA = 1
 WEB_CURVE_FROM_S = -1.0  # and as far after the stroke
@@ -128,3 +136,7 @@ WEB_CURVE_STEP_S = 0.02
 WEB_CURVE_REACH_S = 0.05
 WEB_TRACK_STEP_S = 0.5
 WEB_TRACK_MAX_GAP_S = 1.0
+WEB_ARM_FROM_S = -0.6
+WEB_ARM_TO_S = 0.4
+WEB_ARM_STEP_S = 0.02
+WEB_ARM_MAX_STROKES = 1500  # with more the row of the session could pass the 2 MB of the server

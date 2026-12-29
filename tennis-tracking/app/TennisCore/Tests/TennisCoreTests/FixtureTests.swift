@@ -247,11 +247,21 @@ final class FixtureTests: XCTestCase {
         struct Case: Decodable { let name: String; let value, noise: Double; let history: [Double]; let expected: UnusualVerdict }
         struct Rate: Decodable { let history: [Double]; let n, n_history: Int; let expected: Double }
         struct Swing: Decodable { let q25, q75: Double; let n, n_history: Int; let expected: Double }
-        struct Fixture: Decodable { let cases: [Case]; let rate_noise: [Rate]; let swing_noise: [Swing] }
+        struct Earlier: Decodable { let value: Double; let n: Int }
+        struct Share: Decodable { let name: String; let value: Double; let n: Int; let earlier: [Earlier]; let low, high: Double; let expected: UnusualVerdict }
+        struct Fixture: Decodable { let cases: [Case]; let rates: [Share]; let rate_noise: [Rate]; let swing_noise: [Swing] }
         let fixture = try load(Fixture.self, "unusual.json")
         XCTAssertFalse(fixture.cases.isEmpty)
         for item in fixture.cases {
             XCTAssertEqual(SessionSummary.unusual(value: item.value, noise: item.noise, history: item.history), item.expected, item.name)
+        }
+        XCTAssertFalse(fixture.rates.isEmpty)
+        for item in fixture.rates {
+            let earlier = item.earlier.map { (value: $0.value, n: $0.n) }
+            XCTAssertEqual(SessionSummary.unusualRate((item.value, item.n), earlier: earlier), item.expected, item.name)
+            let range = try XCTUnwrap(SessionSummary.usualRateRange(n: item.n, earlier: earlier))
+            assertClose(range.low, item.low, 1e-6, item.name)
+            assertClose(range.high, item.high, 1e-6, item.name)
         }
         for item in fixture.rate_noise {
             assertClose(SessionSummary.rateNoise(history: item.history, n: item.n, earlier: item.n_history), item.expected, 1e-6, "rate noise")
@@ -303,6 +313,36 @@ final class FixtureTests: XCTestCase {
             for (a, b) in zip(mine, theirs) { assertClose(a, b, 1e-6, "usual") }
         }
         XCTAssertNil(SwingCurve.usual(Array(fixture.usual.curves.prefix(29))))
+    }
+
+    func testArm() throws {
+        struct Samples: Decodable { let t: [Double]; let acc, gyro, gravity: [Vec3] }
+        struct Case: Decodable { let name: String; let samples: Samples; let center: Double; let side: Int; let expected: String? }
+        struct Side: Decodable { let force_x: [Float]; let expected: Int }
+        struct Pack: Decodable { let degrees: [[Double]]; let expected: String }
+        struct Fixture: Decodable { let cases: [Case]; let sides: [Side]; let pack: Pack }
+        let fixture = try load(Fixture.self, "arm.json")
+        XCTAssertFalse(fixture.cases.isEmpty)
+        for item in fixture.cases {
+            let samples = item.samples.t.indices.map { i in
+                MotionSample(t: item.samples.t[i], seq: UInt32(i), acc: item.samples.acc[i], gyro: item.samples.gyro[i], gravity: item.samples.gravity[i], quat: .zero)
+            }
+            let made = ForearmPath.make(samples, around: item.center, side: item.side)
+            guard let made, let expected = item.expected else { XCTAssertEqual(made, item.expected, item.name); continue }
+            let (mine, theirs) = (try XCTUnwrap(Data(base64Encoded: made)), try XCTUnwrap(Data(base64Encoded: expected)))
+            XCTAssertEqual(mine.count, 153, item.name)
+            XCTAssertEqual(mine.count, theirs.count, item.name)
+            // The difference of two bytes is their distance round the circle.
+            for (index, pair) in zip(mine, theirs).enumerated() {
+                XCTAssertLessThanOrEqual(Int8(bitPattern: pair.0 &- pair.1).magnitude, 1, "\(item.name), byte \(index)")
+            }
+        }
+        for item in fixture.sides {
+            let samples = item.force_x.map { MotionSample(t: 0, seq: 0, acc: .zero, gyro: .zero, gravity: Vec3(x: -$0, y: 0, z: 0), quat: .zero) }
+            XCTAssertEqual(ForearmPath.side(samples), item.expected, "\(item.force_x)")
+        }
+        XCTAssertEqual(ForearmPath.pack(fixture.pack.degrees.flatMap { $0 }), fixture.pack.expected)
+        XCTAssertNil(ForearmPath.pack([0, .nan]))
     }
 
     func testWebExport() throws {

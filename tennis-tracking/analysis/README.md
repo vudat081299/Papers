@@ -45,6 +45,7 @@ python -m tennis_tracking export --model out/run/model.pt --out out/StrokeClassi
 | `analyse <phiên> [--model model.pt] [--other-wrist-model model.pt]` | tìm cú, khớp giờ, gọi tên cú, tìm đoạn có bóng khi có tiếng, lập bảng cú | `strokes.json`, `sync.json`, `plays.json`, `shots.csv` |
 | `report <phiên>` | trả lời BQ1–BQ8, mỗi người chơi một phần | in ra màn hình; `--out` ghi `report.md`, `answers.json` |
 | `export-web <phiên> --out <file.json> [--player <mã>]` | gom các buổi đã `analyse` của một người cho trang web; `answers` chỉ có khi đưa đủ mọi buổi | một file `.json` |
+| `web-samples --silent-impact <sessions> --out <thư mục> [--seed 1]` | sinh hai bộ mẫu của trang web, cùng `--seed` thì ra cùng file | `tennis-dashboard-sample.json`, `tennis-dashboard-real.json` |
 | `eda <phiên> --out <thư mục>` | trả lời tám câu EDA | PNG, `numbers.json`, `numbers.csv`, `report.md` có sẵn hình |
 | `eda --windows <file.npz> --out …` | như trên, cho file đoạn đã cắt | như trên |
 | `dataset <phiên> --out <file.npz>` | cắt cửa sổ, gắn nhãn | một file `.npz` |
@@ -89,6 +90,17 @@ Xong thì chạy `reference` với cả hai `model.pt`, để test trong app bi�
 - Muốn thêm cú của bạn: `dataset sessions --silent-impact … --out out/all.npz`, rồi dạy như trên.
 - Trong buổi đánh của họ, nhãn 1, 3, 4, 6, 7, 8 chắc chắn: số lượng khớp bài báo. Nhãn 2, 5, 9 không có giải thích. Nhãn 2 và 5 được đoán là cú thuận và cú trái khác (cắt, bỏ nhỏ), chỉ dùng để dạy, không dùng để chấm. Nhãn 9 bỏ.
 - Gia tốc của họ còn cả trọng lực dù bài báo gọi là “linear”; người thuận trái đã được lật gương sẵn.
+
+## Hai bộ mẫu của trang web
+
+```bash
+python -m tennis_tracking web-samples --silent-impact Detection_Dominant.pkl --out ../../pages/data
+python3 ../../pages/tools/verify-tennis-dashboard.py
+```
+
+- `tennis-dashboard-real.json`: cú vung thật của một người trong Silent Impact (`websample.py`). Thứ gì họ không đo thì để `null`; ngày chỉ là số thứ tự.
+- `tennis-dashboard-sample.json`: một mùa **dựng sẵn** (`season*.py`). Chỉ dáng vung trung bình của từng loại cú là đo thật.
+- Thói quen cài sẵn nằm hết ở `Effects` trong `season_play.py`. Đổi thì chỉnh độ lớn, đừng dò `--seed`; `verify-tennis-dashboard.py` kiểm mức của tám câu.
 
 ## Dạy và chấm model
 

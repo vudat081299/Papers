@@ -156,6 +156,18 @@ public enum TennisConfig {
     public static let unusualMinStrokes = 30
     public static let madScale = 1.4826
 
+    // The forearm around a stroke
+    /// Each side of the stroke: samples that must all be there.
+    public static let armWindowS = 1.0
+    /// The way the hand goes between these two instants is "ahead".
+    public static let armAimFromS = -0.2
+    public static let armAimToS = 0.1
+    /// Of a forearm: a hand that goes less far on the level points nowhere.
+    public static let armMinAim = 0.5
+    public static let armMinUpG = 0.5
+    /// Measured 0.61 to 0.94 in 21 sessions.
+    public static let armMinHangG = 0.2
+
     // The export for the web page
     public static let webSchema = 1
     /// The curve goes as far after the stroke as before it.
@@ -165,4 +177,9 @@ public enum TennisConfig {
     public static let webCurveReachS = 0.05
     public static let webTrackStepS = 0.5
     public static let webTrackMaxGapS = 1.0
+    public static let webArmFromS = -0.6
+    public static let webArmToS = 0.4
+    public static let webArmStepS = 0.02
+    /// With more, the row of the session could pass the 2 MB of the server.
+    public static let webArmMaxStrokes = 1500
 }

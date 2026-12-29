@@ -237,7 +237,7 @@ final class AlgorithmTests: XCTestCase {
         XCTAssertEqual(wide.low, 0.5, accuracy: 1e-9)
         let top = try XCTUnwrap(SessionSummary.usualRateRange(n: 30, earlier: (0..<10).map { _ in (0.95, 40) }))
         XCTAssertEqual(top.high, 1, "a share cannot pass 100%")
-        XCTAssertGreaterThan(top.low, 0.8)
+        XCTAssertEqual(top.low, 0.738, accuracy: 0.001, "wider below than above, near 100%")
         XCTAssertNil(SessionSummary.usualRateRange(n: 29, earlier: (0..<10).map { _ in (0.95, 40) }))
         let now = SwingSpread(n: 50, median: 1000, q1: 900, q3: 1100)
         let swing = try XCTUnwrap(SessionSummary.usualSwingRange(now, earlier: (0..<10).map { _ in now }))

@@ -156,15 +156,19 @@ def _in_rate(rows) -> tuple[float | None, int]:
     return (sum(o == "in" for o in clear) / len(clear) if clear else None), len(clear)
 
 
-def _against_history(values: list[tuple[float | None, int]], noise_of) -> dict:
-    """The last session against earlier ones; `noise_of(history, n, n_history)`.
+def _against_history(values: list[tuple[float | None, int]], judge) -> dict:
+    """The last session against earlier ones; `judge(value, n, earlier)`.
     Sessions under 30 strokes count on neither side."""
     value, n = values[-1]
     earlier = [(v, k) for v, k in values[:-1] if k >= config.UNUSUAL_MIN_STROKES]
-    history, total = [v for v, _ in earlier], sum(k for _, k in earlier)
-    ready = n >= config.UNUSUAL_MIN_STROKES and len(history) >= config.UNUSUAL_MIN_HISTORY
-    result = stats.unusual(value, noise_of(history, n, total), history) if ready else {"verdict": "not_enough", "n": len(history), "median": None, "low": None, "high": None}
-    return result | {"value": value, "strokes": n, "history_strokes": total}
+    ready = n >= config.UNUSUAL_MIN_STROKES and len(earlier) >= config.UNUSUAL_MIN_HISTORY
+    result = judge(value, n, earlier) if ready else {"verdict": "not_enough", "n": len(earlier), "median": None, "low": None, "high": None}
+    return result | {"value": value, "strokes": n, "history_strokes": sum(k for _, k in earlier)}
+
+
+def _unusual_swing(now: dict, earlier: list[tuple[float, int]]) -> dict:
+    noise = stats.swing_noise(now["q25"], now["q75"], now["n"], sum(k for _, k in earlier))
+    return stats.unusual(now["median"], noise, [v for v, _ in earlier])
 
 
 def _spots(session: Session, rows) -> list[tuple[float, float]]:
@@ -204,12 +208,12 @@ def answer_player(sessions: list[Session], seed: int = 1) -> dict:
     # Another drill changes the numbers by itself; a session without a name has nothing to compare with.
     own = drill_of[sessions[-1].id]
     alike = [i for i, s in enumerate(sessions[:-1]) if own and drill_of[s.id] == own] + [len(sessions) - 1]
-    rates = _against_history([_in_rate(tables[i]) for i in alike], stats.rate_noise)
+    rates = _against_history([_in_rate(tables[i]) for i in alike], stats.unusual_rate)
     # On the other wrist the speed still adjusts BQ4 within its session, but it is not a swing speed to show.
     measured = [part if _right_wrist(s) else [] for s, part in zip(sessions, tables)]
     swing_rows = [r for part in measured for r in part]
     swings = [stats.swing(measured[i], "forehand") for i in alike]
-    speeds = _against_history([(w["median"], w["n"]) for w in swings], lambda _, n, total: stats.swing_noise(swings[-1]["q25"], swings[-1]["q75"], n, total))
+    speeds = _against_history([(w["median"], w["n"]) for w in swings], lambda _value, _n, earlier: _unusual_swing(swings[-1], earlier))
 
     trials = stats.trials([(s.records("blocks"), part) for s, part in zip(sessions, tables)])
     names = _trial_names(trials)

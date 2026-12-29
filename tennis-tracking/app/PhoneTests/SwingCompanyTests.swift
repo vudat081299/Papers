@@ -138,6 +138,29 @@ final class SwingCompanyTests: XCTestCase {
         XCTAssertEqual(redone, moved)
     }
 
+    func testCurvesFromBeforeTheForearmAreMadeAgainOnlyFromTheWholeRecording() async throws {
+        try store("a", day: 1, kinds: [.forehand, .forehand])
+        let made = await repository.curves(try await repository.bundle("a"))
+        var old = try XCTUnwrap(made)
+        (old.armFromS, old.armStepS) = (nil, nil)
+        try repository.store.write(old, SessionStore.File.curves, session: "a")
+        let again = await repository.curves(try await repository.bundle("a"))
+        XCTAssertEqual(again, made)
+        XCTAssertEqual(try kept("a"), made)
+
+        // Its samples cannot be read any more, then they are gone: the old numbers stay.
+        let chunk = repository.store.url(SessionStore.File.chunk(0), session: "a")
+        try repository.store.write(old, SessionStore.File.curves, session: "a")
+        await repository.releaseMotion()
+        try Data([1, 2, 3]).write(to: chunk)
+        let damaged = await repository.curves(try await repository.bundle("a"))
+        XCTAssertEqual(damaged, old)
+        try FileManager.default.removeItem(at: chunk)
+        let gone = await repository.curves(try await repository.bundle("a"))
+        XCTAssertEqual(gone, old)
+        XCTAssertEqual(try kept("a"), old)
+    }
+
     func testALongerRecordingEndsTheOldCurves() async throws {
         try store("a", day: 1, kinds: [.forehand])
         let old = try await repository.bundle("a")

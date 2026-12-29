@@ -47,13 +47,26 @@ public enum SessionSummary {
         return 1.2533 * spread.iqr / 1.349 * (1 / Double(spread.n) + 1 / Double(earlier)).squareRoot()
     }
 
-    /// Usual range of a share for a session of `n` strokes, cut to 0…1. Earlier sessions with too few strokes are skipped.
+    /// Usual range of a share for a session of `n` strokes. Earlier sessions with too few strokes are skipped.
+    /// Counted on the logit scale: on plain shares the upper end passes 100% for most players, so a good day would never show.
     public static func usualRateRange(n: Int, earlier: [(value: Double, n: Int)]) -> (low: Double, high: Double)? {
         guard n >= TennisConfig.unusualMinStrokes else { return nil }
         let history = earlier.filter { $0.n >= TennisConfig.unusualMinStrokes }
         let values = history.map(\.value)
         let noise = rateNoise(history: values, n: n, earlier: history.reduce(0) { $0 + $1.n })
-        return usualRange(noise: noise, history: values).map { (max(0, $0.low), min(1, $0.high)) }
+        let middle = min(max(Stats.median(values), 0.01), 0.99)
+        let range = usualRange(noise: noise / (middle * (1 - middle)), history: history.map { logit($0.value, n: $0.n) })
+        return range.map { (share($0.low, n: n), share($0.high, n: n)) }
+    }
+
+    /// Half a ball on each side keeps 0% and 100% finite.
+    private static func logit(_ share: Double, n: Int) -> Double {
+        log((share * Double(n) + 0.5) / ((1 - share) * Double(n) + 0.5))
+    }
+
+    /// The share of `n` strokes whose `logit` is `value`, cut to 0…1.
+    private static func share(_ value: Double, n: Int) -> Double {
+        min(1, max(0, (Double(n + 1) / (1 + exp(-value)) - 0.5) / Double(n)))
     }
 
     /// Usual range of the median swing speed of one kind of stroke, for a session as varied as `now`.

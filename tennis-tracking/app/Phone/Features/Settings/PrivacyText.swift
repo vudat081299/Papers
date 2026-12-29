@@ -3,7 +3,7 @@ enum PrivacyText {
     static let title = "Dữ liệu nằm ở đâu"
     static let paragraphs = [
         "Video, tiếng và mẫu cảm biến gốc chỉ nằm trên iPhone và Watch của bạn. App không bao giờ tự gửi chúng đi.",
-        "Không đăng nhập thì số liệu cũng chỉ ở trong máy. Khi bạn đăng nhập và đồng ý, app gửi số liệu từng cú, chỗ bạn đứng, nhịp tim nếu có, ngày giờ, tên bài tập, loại máy và kết quả thử nghiệm lên máy chủ, để xem trên trang web bằng tài khoản của bạn. Mở màn Xem trực tiếp thì tốc độ cổ tay, nhịp tim và từng cú được gửi ngay trong lúc chơi.",
+        "Không đăng nhập thì số liệu cũng chỉ ở trong máy. Khi bạn đăng nhập và đồng ý, app gửi số liệu từng cú, gồm tốc độ cổ tay và hướng cẳng tay quanh mỗi cú, chỗ bạn đứng, nhịp tim nếu có, ngày giờ, tên bài tập, loại máy và kết quả thử nghiệm lên máy chủ, để xem trên trang web bằng tài khoản của bạn. Mở màn Xem trực tiếp thì tốc độ cổ tay, nhịp tim và từng cú được gửi ngay trong lúc chơi.",
         "Bản sao lưu iPhone, nếu bạn bật, có nhãn, kết quả và dữ liệu cổ tay, không có video.",
         "Bạn xoá được từng buổi bất cứ lúc nào, trong danh sách buổi chơi. Khi đang đăng nhập, buổi ấy cũng được xoá trên web ở lần đồng bộ sau. Xoá tài khoản thì mọi số liệu trên web mất theo.",
     ]

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, court, curves, detect, devices, formats, hands, heart, plays, scan, stats, sync, track, webexport, window
+from . import arm, config, court, curves, detect, devices, formats, hands, heart, plays, scan, stats, sync, track, webexport, window
 from .shots import ShotRow
 
 
@@ -367,8 +367,20 @@ def unusual_cases(rng) -> dict:
         )
     ]
     assert {c["expected"] for c in cases} == {"not_enough", "usual", "low", "high"}
+    strong = [(v, 60) for v in (0.80, 0.75, 0.85, 0.70, 0.90)] * 2
+    rates = []
+    for name, value, n, earlier in (
+        ("strong player, a very good day", 0.99, 100, strong), ("strong player, a good day", 0.90, 60, strong),
+        ("strong player, a bad day", 0.35, 60, strong), ("all balls in, small session", 1.0, 30, [(0.95, 40)] * 10),
+        ("weaker player, no spread before", 0.50, 30, [(0.60, 100)] * 10), ("no ball in", 0.0, 40, [(0.60, 100)] * 10),
+    ):
+        r = stats.unusual_rate(value, n, earlier)
+        rates.append({"name": name, "value": value, "n": n, "earlier": [{"value": v, "n": k} for v, k in earlier],
+                      "low": r["low"], "high": r["high"], "expected": r["verdict"]})
+    assert {r["expected"] for r in rates} == {"usual", "low", "high"}
     return {
         "cases": cases,
+        "rates": rates,
         "rate_noise": [{"history": history, "n": 40, "n_history": 260, "expected": noise},
                        {"history": [1.0] * 5, "n": 30, "n_history": 150, "expected": stats.rate_noise([1.0] * 5, 30, 150)}],
         "swing_noise": [{"q25": 1320.0, "q75": 1560.0, "n": 45, "n_history": 300, "expected": swing}],
@@ -629,6 +641,7 @@ def web_export(rng) -> dict:
     assert curves[0][0] is None and curves[0][-1] is not None and any(None in c for c in curves[1:])
     assert None in [s["x"] for s in a["strokes"]] and None in a["track"]["x"] and max(v or 0 for v in a["track"]["x"]) > 20
     assert [s["marked"] for s in a["strokes"]].count(True) == 3 and a["blocks"][0]["start_s"] is not None
+    assert {s["arm"] for s in a["strokes"]} == {None}  # rotation alone does not tell which way is up
     assert not b["measures_swing"] and b["track"] is None and {s["curve"] for s in b["strokes"]} == {None} == {k["start_s"] for k in b["blocks"]}
     pulses = [s["bpm"] for s in a["strokes"]]
     assert None in pulses and 98 in pulses and a["energy_kcal"] == 42 and len(a["devices"]) == 2 and a["plays"] and a["film_s"] > 0
@@ -643,9 +656,53 @@ def web_export(rng) -> dict:
     }
 
 
+def _swing(rng, *, sweep: float, heading: float, other_way: bool = False, hole: tuple | None = None) -> np.ndarray:
+    """2.6 s of a forearm that turns `sweep` degrees to the left while it rises and rolls; `heading` is any direction."""
+    t = np.round(50 + np.arange(130) * 0.02 + rng.uniform(-0.002, 0.002, 130), 5)
+    u = t - 51.3
+    ramp = 1 / (1 + np.exp(-u / 0.06))
+    azimuth, elevation, roll = heading + sweep * (ramp - 0.5), -20 + 45 * ramp, 60 - 70 / (1 + np.exp(-(u - 0.03) / 0.05))
+    turned = np.array([arm._turn(np.radians([[0, 0, a]]))[0] @ arm._turn(np.radians([[0, -e, 0]]))[0] @ arm._turn(np.radians([[r, 0, 0]]))[0]
+                       for a, e, r in zip(azimuth, elevation, roll)])
+    if other_way:
+        turned = turned @ np.diag([-1.0, -1.0, 1.0])
+    # The rate that carries each sample to the next, split evenly over the two.
+    between = np.einsum("nji,njk->nik", turned[:-1], turned[1:])
+    axis = np.stack([between[:, 2, 1] - between[:, 1, 2], between[:, 0, 2] - between[:, 2, 0], between[:, 1, 0] - between[:, 0, 1]], axis=1) / 2
+    rate = axis / np.diff(t)[:, None]
+    s = np.zeros(len(t), dtype=formats.SAMPLE)
+    s["t"], s["seq"] = t, np.arange(len(t))
+    s["gyro"] = np.round(np.concatenate([rate[:1], (rate[1:] + rate[:-1]) / 2, rate[-1:]]) + rng.normal(0, 0.01, (len(t), 3)), 4)
+    s["gravity"] = np.round(-turned[:, 2, :], 5)
+    s["acc"] = np.round(rng.normal(0, 0.05, (len(t), 3)), 4)
+    return s if hole is None else s[(u < hole[0]) | (u > hole[1])]
+
+
+def arms(rng) -> dict:
+    cases = []
+
+    def add(name, side, there, **how):
+        s = _swing(rng, **how)
+        text = arm.make(s["t"], window.channels(s, "right")[0], s["gyro"], 51.3, side)
+        assert (text is not None) == there, name
+        cases.append({"name": name, "samples": {"t": s["t"].tolist()} | {c: np.reshape(_f32(s[c]), (-1, 3)).tolist() for c in ("acc", "gyro", "gravity")},
+                      "center": 51.3, "side": side, "expected": text})
+
+    add("hand along x", 1, True, sweep=150, heading=40)
+    add("the Watch worn the other way round", -1, True, sweep=150, heading=170, other_way=True)
+    add("a backhand", 1, True, sweep=-140, heading=-75)
+    add("samples missing", 1, False, sweep=150, heading=0, hole=(0.5, 0.58))
+    add("the hand goes nowhere on the level", 1, False, sweep=4, heading=0)
+    add("which way the hand is cannot be told", 0, False, sweep=150, heading=0)
+    sides = [{"force_x": _f32(v), "expected": arm.hand_side(np.array([[x, 0, 0] for x in v]).reshape(-1, 3))} for v in ([-0.9, -0.5, 0.2], [0.7, 0.6], [0.1, -0.4], [])]
+    assert [p["expected"] for p in sides] == [1, -1, 0, 0]
+    given = [[0, 0, 0], [180, 90, -180], [-90.2, 45.6, 179.6], [0.7, -0.7, 0.71]]
+    return {"cases": cases, "sides": sides, "pack": {"degrees": given, "expected": arm.pack(np.array(given))}}
+
+
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
             "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans,
-            "web-export": web_export, "hands": hand_cases, "plays": play_cases}
+            "web-export": web_export, "hands": hand_cases, "plays": play_cases, "arm": arms}
 
 
 def write_all(directory: Path) -> list[Path]:

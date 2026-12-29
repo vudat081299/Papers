@@ -89,6 +89,8 @@ Mọi phép tính chạy trên máy của bạn, không cần mạng. Video, ti�
 2. Gửi file sang máy tính bằng AirDrop, hoặc lưu vào Tệp.
 3. Mở [Tennis Dashboard](https://vudat081299.github.io/Papers/pages/tennis-dashboard.html), thả file vào. Trang đọc file ngay trong trình duyệt, không gửi đi đâu.
 
+Chưa có buổi nào thì bấm một trong hai bộ mẫu: cú vung thật của một người trong bộ dữ liệu công khai, hoặc một mùa 32 buổi dựng bằng máy tính. Cách tạo lại: `analysis/README.md`.
+
 Muốn buổi tự hiện trên trang mà không cần chép file: mở máy chủ theo `backend/README.md`, rồi đăng nhập cùng tài khoản ở app và ở trang.
 
 File chỉ có số liệu, không có video. Buổi chưa tìm xong cú thì chưa vào file. Định dạng: mục 7 của `docs/SPEC.md`.

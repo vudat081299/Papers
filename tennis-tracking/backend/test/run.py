@@ -84,7 +84,7 @@ def own_rows(server, a: str, b_user: str):
     check("live: a không ghi được dưới tên b", call(server, "POST", "/rest/v1/live?on_conflict=user_id", shot | {"user_id": b_user}, a, MERGE)[0], 403)
     check("answers: a không ghi được dưới tên b", call(server, "POST", "/rest/v1/answers?on_conflict=user_id", answers | {"user_id": b_user}, a, MERGE)[0], 403)
     check("hash sai dạng bị chặn", call(server, "POST", path, row(ONE, "Z"), a, MERGE)[0], 400)
-    check("dòng quá lớn bị chặn", call(server, "POST", path, row(ONE, "e") | {"data": {"x": "x" * 2_000_001}}, a, MERGE)[0], 400)
+    check("dòng quá lớn bị chặn", call(server, "POST", path, row(ONE, "e") | {"data": {"x": "x" * 3_000_001}}, a, MERGE)[0], 400)
 
 
 
