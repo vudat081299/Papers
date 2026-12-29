@@ -53,6 +53,40 @@ final class PlayRecorderTests: XCTestCase {
         try await checkSound(frames)
     }
 
+    /// Two plays become one video: pictures and sound follow each other without the rest between them, with and without the time on them.
+    func testAnExportedVideoShowsAndSoundsLikeItsPlays() async throws {
+        guard let recorder = try? MovieRecorder(folder: folder) else { throw XCTSkip("this machine has no encoder") }
+        try await film(with: recorder, seconds: 100, without: 12...76)
+        let frames = try times()
+        // Not at key frames, as in life.
+        let plays = [3.0...9.3, 78.2...84.7]
+        var bundle = SessionBundle(info: SessionInfo(sessionID: "s", playerID: "p", racketHand: .right, watchWrist: .right))
+        bundle.frames = frames
+        bundle.plays = PlayFile(hits: [], plays: plays.map {
+            PlayRecord(startT: Self.start + $0.lowerBound, endT: Self.start + $0.upperBound, hits: 2, strokes: 0, sure: true)
+        })
+        let export = PlayExport.all(of: try XCTUnwrap(PlayTimeline(bundle)))
+        XCTAssertEqual(export.seconds, 12.8, accuracy: 0.01)
+        for printsTime in [false, true] {
+            let exporter = PlayExporter(export: export, source: VideoParts.video(1, in: folder), printsTime: printsTime)
+            let url = try await exporter.write(into: folder.appendingPathComponent("export-\(printsTime)")) { _ in }
+            let length = try await AVURLAsset(url: url).load(.duration).seconds
+            XCTAssertEqual(length, 12.8, accuracy: 0.15)
+            let hits = try await AudioTrackReader.sounds(in: url, startTime: 0) { _ in }.hits
+            for knock in [8.1, 9.6] {
+                XCTAssertTrue(hits.contains { abs($0 - knock) < 0.05 }, "the knock at \(knock) s moved; heard \(hits), prints \(printsTime)")
+            }
+            let looks = try await Pictures.read(url)
+            XCTAssertGreaterThan(looks.count, 115)
+            let wrong = looks.filter { look in
+                let host = look.time < 6.3 ? 3 + look.time : 78.2 + look.time - 6.3
+                return abs(look.bar - Pictures.bar(Int((host * Double(Self.picturesPerSecond)).rounded()))) > 18
+            }
+            XCTAssertLessThanOrEqual(wrong.count, 2, "\(wrong.prefix(5)), prints \(printsTime)")
+            XCTAssertEqual(looks.first?.hasLabel, printsTime)
+        }
+    }
+
     // MARK: Filming
 
     private func film(with recorder: FilmWriter, seconds: Int, without rest: ClosedRange<Double>? = nil) async throws {
@@ -148,6 +182,35 @@ private struct Pictures {
         pool = try XCTUnwrap(made)
     }
 
+    /// The row where the bar of a picture begins.
+    static func bar(_ index: Int) -> Int { index * 8 % (FilmSettings.height - 16) }
+
+    /// What a film shows, picture by picture. `hasLabel`: something bright is written at the bottom left.
+    static func read(_ url: URL) async throws -> [(time: Double, bar: Int, hasLabel: Bool)] {
+        let asset = AVURLAsset(url: url)
+        let track = try await asset.loadTracks(withMediaType: .video).first
+        let reader = try AVAssetReader(asset: asset)
+        let output = AVAssetReaderTrackOutput(track: try XCTUnwrap(track), outputSettings: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+        ])
+        reader.add(output)
+        XCTAssertTrue(reader.startReading())
+        var looks: [(Double, Int, Bool)] = []
+        while let sample = output.copyNextSampleBuffer() {
+            guard let pixels = CMSampleBufferGetImageBuffer(sample) else { continue }
+            CVPixelBufferLockBaseAddress(pixels, .readOnly)
+            defer { CVPixelBufferUnlockBaseAddress(pixels, .readOnly) }
+            guard let base = CVPixelBufferGetBaseAddressOfPlane(pixels, 0)?.assumingMemoryBound(to: UInt8.self) else { continue }
+            let (row, height) = (CVPixelBufferGetBytesPerRowOfPlane(pixels, 0), CVPixelBufferGetHeightOfPlane(pixels, 0))
+            // Far from the label.
+            let bar = (0..<height).first { base[$0 * row + 1_500] > 160 } ?? -100
+            let label = (height - 90..<height - 30).contains { y in (40..<300).contains { base[y * row + $0] > 200 } }
+            looks.append((CMSampleBufferGetPresentationTimeStamp(sample).seconds, bar, label))
+        }
+        XCTAssertEqual(reader.status, .completed)
+        return looks
+    }
+
     func sample(_ index: Int, at time: Double) throws -> CMSampleBuffer {
         var made: CVPixelBuffer?
         CVPixelBufferPoolCreatePixelBuffer(nil, pool, &made)
@@ -157,7 +220,7 @@ private struct Pictures {
             guard let base = CVPixelBufferGetBaseAddressOfPlane(pixels, plane) else { continue }
             let (row, height) = (CVPixelBufferGetBytesPerRowOfPlane(pixels, plane), CVPixelBufferGetHeightOfPlane(pixels, plane))
             memset(base, plane == 0 ? 90 : 128, row * height)
-            if plane == 0 { memset(base + row * (index * 8 % (height - 16)), 220, row * 16) }
+            if plane == 0 { memset(base + row * Self.bar(index), 220, row * 16) }
         }
         CVPixelBufferUnlockBaseAddress(pixels, [])
         var format: CMVideoFormatDescription?
