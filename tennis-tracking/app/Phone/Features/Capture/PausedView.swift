@@ -48,6 +48,7 @@ struct PausedView: View {
                         RecordMark(isStop: true)
                         Text("Stop")
                     }
+                    .fixedSize()
                 }
                 .buttonStyle(.stop)
             }

@@ -9,7 +9,7 @@ struct SensePanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             if state.isOff {
-                Text(state.offText).fixedSize(horizontal: false, vertical: true)
+                Text(SenseState.offText).fixedSize(horizontal: false, vertical: true)
             } else if state.report == nil {
                 Text("Đang chờ hình đầu tiên…")
             }

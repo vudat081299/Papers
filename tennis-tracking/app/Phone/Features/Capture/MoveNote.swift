@@ -12,7 +12,7 @@ enum MoveNote: Equatable, Sendable {
         switch self {
         case .moved(let date):
             let what = "Máy đã bị xê dịch lúc \(Format.time(date))."
-            return what + (hasLines ? " Chỗ đứng từ lúc ấy để trống." : " Khi đánh dấu vạch trên video, bạn làm hai lần: trước và sau lúc ấy.")
+            return what + (hasLines ? " Từ lúc ấy chỗ đứng để trống, tới khi bạn đánh dấu lại vạch: bây giờ hay ở nhà đều được." : " Khi đánh dấu vạch trên video, bạn làm hai lần: trước và sau lúc ấy.")
         case .unsure: return "App chưa rõ máy có bị xê dịch không. Vạch vàng còn trùng vạch thật không?"
         }
     }

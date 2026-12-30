@@ -45,14 +45,14 @@ struct FinishedView: View {
 
     private var buttons: some View {
         VStack(spacing: Space.m) {
-            // While the Watch still records, stopping it comes first.
+            // While the Watch still records, the player ends that or goes on; looking at the session can wait.
             if state.isWatchRecording {
                 Button("Dừng Watch", action: onStopWatch).buttonStyle(.field)
-                Button("Mở buổi này", action: onOpen).buttonStyle(.fieldGlass)
             } else {
                 Button("Mở buổi này", action: onOpen).buttonStyle(.field)
             }
             if state.canReopen { film("Ghi tiếp buổi này", onReopen) }
+            if state.isWatchRecording { Button("Mở buổi này", action: onOpen).buttonStyle(.fieldGlass) }
             // As long as the Watch records this one, there is no other.
             if !state.canReopen || !state.isWatchRecording { film("Quay buổi khác", onNext) }
         }

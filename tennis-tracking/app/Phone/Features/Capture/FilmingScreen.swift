@@ -41,14 +41,7 @@ struct FilmingScreen: View {
             Button("Stop", role: .destructive) { act(.stop) }
             if state.canPause { Button("Tạm dừng") { act(.pause) } }
             Button("Không dừng", role: .cancel) {}
-        } message: { Text(question) }
-    }
-
-    private var question: String {
-        let end = "Stop kết thúc buổi ở cả iPhone và Watch."
-        if state.pause == .player { return state.watch == nil ? "Stop kết thúc buổi này." : end }
-        if state.watch == nil { return "Máy vẫn đang quay. Chỉ nghỉ một lúc thì bấm Tạm dừng." }
-        return "Máy vẫn đang quay. \(end) Vỗ tay ba cái trước máy ngay bây giờ rồi bấm Stop: hai cụm vỗ tay giúp khớp giờ chắc hơn."
+        } message: { Text(state.stopText) }
     }
 
     private func askToStop() { asksToStop = true }
@@ -120,7 +113,7 @@ struct FilmingScreen: View {
     // MARK: Both
 
     @ViewBuilder private var clock: some View {
-        if let seconds = state.filmed(at: now) { FilmingClock(seconds: seconds, kept: state.kept(at: now)) }
+        if let seconds = state.filmed(at: now) { FilmingClock(seconds: seconds, kept: state.kept(at: now), lockText: state.lockText) }
     }
 
     @ViewBuilder private func buttons(_ scene: FilmingScene) -> some View {
@@ -146,6 +139,7 @@ private struct FilmingClock: View {
     let seconds: Double
     /// How much of it is stored, when that is not everything.
     let kept: String?
+    let lockText: String
     @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 80
 
     var body: some View {
@@ -155,7 +149,7 @@ private struct FilmingClock: View {
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .accessibilityLabel("Đã quay \(Format.spokenDuration(seconds))")
             if let kept { Text(kept).font(.headline).monospacedDigit().fixedSize(horizontal: false, vertical: true) }
-            Text("Đừng khoá máy, khoá là ngừng quay").font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+            Text(lockText).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.white)
     }

@@ -142,7 +142,7 @@ final class SenseTests: XCTestCase {
         XCTAssertEqual(off.boxes, [])
         XCTAssertNil(off.shortLine)
         XCTAssertEqual(state(saving).rows.map(\.title), ["Người", "Tiếng", "Hình", "Watch", "Trạng thái", "Camera"])
-        XCTAssertEqual(state(saving).rows[0].text, "Có người (1), tìm cách đây 3 giây")
+        XCTAssertEqual(state(saving).rows[0].text, "Thấy 1 người, tìm cách đây 3 giây")
         XCTAssertEqual(state(saving).rows[3].text, "Watch chưa ghi")
         XCTAssertEqual(state(saving).shortLine, "Đang nghỉ, có người")
         var options = saving
@@ -154,8 +154,8 @@ final class SenseTests: XCTestCase {
         XCTAssertEqual(state(saving).rows.last?.text, "60 hình/giây, nếu đang quay thì xuống 5 vì sân trống")
         XCTAssertEqual(state(saving, isFilming: true).rows.last?.text, "60 hình/giây vì sân trống")
         report.backlog = FilmBacklog(seconds: 95, bytes: 140_000_000)
-        XCTAssertEqual(state(saving, isFilming: true).rows.last?.title, "Block")
-        XCTAssertTrue(state(saving, isFilming: true).rows.last?.text.hasPrefix("2 block đang chờ, ") == true)
+        XCTAssertEqual(state(saving, isFilming: true).rows.last?.title, "Chờ ghi")
+        XCTAssertTrue(state(saving, isFilming: true).rows.last?.text.hasPrefix("2 đoạn một phút, ") == true)
         report.people = nil
         XCTAssertEqual(state(saving).rows[0].text, "Tìm không được, nên giữ đủ hình")
     }

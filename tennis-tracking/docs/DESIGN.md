@@ -28,10 +28,10 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 
 - Một màn một câu trả lời, to nhất màn. Một nút chính.
 - Đầu Buổi chơi: mỗi loại cú một hàng, tối đa ba, chấm đậm là buổi này, chấm nhạt là các buổi cùng bài tập. Chưa chấm thì hàng là tốc độ vung. Rồi ba cú nên xem kèm lý do, rồi một điều để thử. Vòng buổi chơi nằm ở phần các buổi trước.
-- Bốn chữ: Stop kết thúc buổi ở cả hai máy; Tạm dừng chỉ tắt camera iPhone; Quay tiếp mở lại camera sau Tạm dừng; Ghi tiếp buổi này mở lại buổi đã Stop. Tạm dừng là màn tối, không phải màn báo động.
-- Máy bị xê dịch là lời nhắc, không phải báo động: vẫn quay, một dòng chữ kèm “Đánh dấu lại” và “Vạch vẫn khớp”, ngang hàng nhau. Chỗ đứng từ lúc ấy để trống; không bao giờ hiện chỗ đứng app không chắc.
+- Bốn chữ: Stop trên iPhone kết thúc buổi ở cả hai máy, Stop trên Watch chỉ dừng Watch; Tạm dừng chỉ tắt camera iPhone; Quay tiếp mở lại camera sau Tạm dừng; Ghi tiếp mở lại buổi đã Stop. Câu hỏi của nút Stop thì trả lời “Không dừng”, không dùng “Ghi tiếp”. Tạm dừng là màn tối, không phải màn báo động.
+- Máy bị xê dịch là lời nhắc, không phải báo động: vẫn quay, một dòng chữ kèm “Đánh dấu lại” và “Vạch vẫn khớp”, ngang hàng nhau. Nói rõ đánh dấu lại ở nhà cũng được. Chỗ đứng từ lúc ấy để trống; không bao giờ hiện chỗ đứng app không chắc.
 - Vạch cũ luôn vẽ lên hình đang thấy và hỏi “Vẫn khớp”, “Chỉnh lại” hay “Đánh dấu mới”. App không tự dùng. App thấy vạch cũ lệch thì “Chỉnh lại” lên làm nút chính.
-- App kéo vạch vào vạch sơn thì vẽ ra cho người chơi nhìn trước, kèm “Về điểm tôi chạm”. Không kéo được thì im lặng: điểm chạm vẫn dùng tốt.
+- App kéo vạch vào vạch sơn thì vẽ ra cho người chơi nhìn trước, kèm “Dùng vạch này” và “Về điểm tôi chạm”. Không kéo được thì im lặng: điểm chạm vẫn dùng tốt.
 - Thể lực: số không có là dấu – kèm lý do; vùng nhịp tim một màu từ nhạt tới đậm, không vùng nào là tốt hay xấu; hai quãng đường luôn để riêng.
 - Tỉ lệ vào sân luôn đi kèm tên loại cú, không bao giờ gộp nhiều loại.
 - Không có biểu đồ hỏng theo phút. Chỗ đứng đi kèm phần cú hỏng ở từng vùng.
@@ -44,8 +44,11 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - San hô là cú hỏng, xanh ngọc là cú vào, hổ phách là cảnh báo, vàng bóng tennis là cú đã Mark, đỏ chỉ dùng cho việc quay.
 - Trên dải đoạn có bóng, xanh ngọc là lúc có bóng, xám là lúc nghỉ còn trong video.
 - Màu không bao giờ là dấu hiệu duy nhất: hỏng có dấu ×, sọc, hoặc khe hở.
-- Bảng nhận diện (`SensePanel`): chữ nhỏ trên nền tối, dòng nào đang thấy thì chữ màu bóng. Khung người và đường bóng vẽ thẳng lên hình.
-- Màn đen lúc quay: không chữ, không viền, trừ cảnh báo và một dòng của bảng nhận diện khi bảng đang bật. Chạm lần đầu chỉ bật sáng.
+- Đang quay mà có nhiều điều cần nói thì xếp theo: việc phải làm, cảnh báo, máy bị xê dịch, rồi mới tới bảng nhận diện.
+- Bảng nhận diện (`SensePanel`): chỉ có khi bật tiết kiệm. Chữ nhỏ trên nền tối, dòng nào đang thấy thì chữ màu bóng. Khung người và đường bóng vẽ thẳng lên hình.
+- Màn đen lúc quay: không chữ, không viền, trừ cảnh báo và một dòng của bảng nhận diện khi bảng đang bật. Chạm lần đầu chỉ bật sáng. Khi màn đen có cảnh báo thì có cả câu “Vẫn đang quay”. Trước khi tối, màn quay đã nói: tự tắt thì vẫn quay, khoá máy là ngừng.
+- Cài đặt Quay video: người chơi chỉ thấy vài mục chính, các số để dò chỉnh nằm sau “Chỉnh kỹ hơn”. Mở từ màn camera thì hiện hết.
+- Chữ trên hình camera luôn có nền tối: chữ trắng trên trời sáng không đọc được ngoài nắng.
 - Vòng buổi chơi (`SessionRing`) là hình chung của hai máy: mỗi vạch một phút, đầu san hô là cú hỏng đã chấm.
 - So một cú với các cú khác: chỉ với **nhóm** của nó (cổ tay đi cùng một đường, SPEC mục 7), không với mọi cú cùng loại. Cú cùng nhóm trước đó: đường mảnh, xám, tối đa 5; “hay gặp” là dải xám nhạt, một nửa số cú cùng nhóm trong buổi; đường của cú đang xem luôn đậm và có màu.
 - Mọi đường chồng nhau ở **lúc giật**, vẽ bằng vạch đứng nét đứt. Gọi là “lúc giật, thường là lúc bóng chạm vợt”, không gọi là lúc chạm bóng. Không so cú nào giật mạnh hơn.

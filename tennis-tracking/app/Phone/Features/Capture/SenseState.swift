@@ -20,7 +20,7 @@ struct SenseState: Equatable, Sendable {
     var report: SenseReport?
 
     var isOff: Bool { !options.slowsCamera && !options.looksForPlays }
-    var offText: String { options.saves ? "Tiết kiệm đang bật nhưng mọi cách nhận diện đều tắt." : "Tiết kiệm đang tắt, nên app không nhận diện gì." }
+    static let offText = "Mọi cách nhận diện đều đang tắt, nên app giữ đủ hình."
 
     var rows: [Row] {
         guard !isOff, let report else { return [] }
@@ -48,7 +48,7 @@ struct SenseState: Equatable, Sendable {
     private func people(_ report: SenseReport) -> Row {
         guard let time = report.lookedAt else { return Row(title: "Người", text: "Đang tìm…") }
         guard let people = report.people else { return Row(title: "Người", text: "Tìm không được, nên giữ đủ hình") }
-        let found = people.isEmpty ? "Không có người" : "Có người (\(people.count))"
+        let found = people.isEmpty ? "Không có người" : "Thấy \(people.count) người"
         return Row(title: "Người", text: "\(found), tìm \(ago(time, report))", isOn: !people.isEmpty)
     }
 
@@ -87,7 +87,7 @@ struct SenseState: Equatable, Sendable {
         return Row(title: "Camera", text: isFilming ? "\(rate) vì sân trống" : "\(rate), nếu đang quay thì xuống \(options.emptyFPS) vì sân trống")
     }
 
-    private func waiting(_ backlog: FilmBacklog) -> Row { Row(title: "Block", text: "\(backlog.blocks) block đang chờ, \(Format.bytes(Int64(backlog.bytes)))") }
+    private func waiting(_ backlog: FilmBacklog) -> Row { Row(title: "Chờ ghi", text: "\(backlog.blocks) đoạn một phút, \(Format.bytes(Int64(backlog.bytes)))") }
 
     private func seconds(_ time: Double, _ report: SenseReport) -> String { "\(Int(max(0, report.now - time))) giây" }
     private func ago(_ time: Double, _ report: SenseReport) -> String { "cách đây \(seconds(time, report))" }

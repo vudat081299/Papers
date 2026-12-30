@@ -31,6 +31,8 @@ struct FilmingState: Equatable, Sendable {
     var move: MoveNote?
     /// Court lines are drawn over the picture.
     var hasLines = false
+    /// The screen goes dark soon when nobody touches it.
+    var darkensByItself = false
 
     var warning: String?
     /// 0…1
@@ -80,6 +82,17 @@ struct FilmingState: Equatable, Sendable {
         }
     }
     static let playsWhilePausedText = "Bạn đang đánh mà iPhone không quay."
+
+    /// A dark screen looks like a locked phone, so what each of them does is said before it happens.
+    var lockText: String { darkensByItself ? "Màn hình tự tắt thì vẫn quay. Khoá máy là ngừng quay." : "Đừng khoá máy, khoá là ngừng quay" }
+
+    /// What the question of the Stop button explains: whom it stops, what to do for a mere break, and the claps while both devices can hear them.
+    var stopText: String {
+        [watch == nil ? "Stop kết thúc buổi này." : "Stop kết thúc buổi ở cả iPhone và Watch.",
+         canPause ? "Chỉ nghỉ một lúc thì bấm Tạm dừng." : nil,
+         pause == nil && watch?.hasRecording == true ? "Trước khi Stop, vỗ tay ba cái trước máy để hai máy khớp giờ chắc hơn." : nil]
+            .compactMap { $0 }.joined(separator: " ")
+    }
 
     /// Without lines there is nothing to compare by eye, so an open question is not worth asking.
     var moveText: String? { move.flatMap { $0.isMoved || hasLines ? $0.text(hasLines: hasLines) : nil } }

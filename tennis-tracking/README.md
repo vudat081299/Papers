@@ -77,7 +77,7 @@ Tính năng khác:
 - **Không có Watch**: ở màn chuẩn bị quay, chọn quay không cần Watch.
 - **Tiết kiệm pin và dung lượng**: tắt sẵn. Bật thì máy vẫn quay liên tục, tiếng vẫn đủ, nhưng lúc sân trống và lúc nghỉ hình thưa đi; hình đã bỏ không lấy lại được. Chỉnh ở Cài đặt, Quay video. Chưa thử trên sân.
 - **30 hay 60 hình mỗi giây, tự tắt màn hình**: cũng ở Cài đặt, Quay video.
-- **Bảng nhận diện**: hiện trên màn camera app đang thấy người, nghe bóng thế nào, để chỉnh trước khi quay.
+- **Bảng nhận diện**: khi bật tiết kiệm, hiện trên màn camera app đang thấy người, nghe bóng thế nào, để chỉnh trước khi quay.
 - **Xem trực tiếp**: ở trang Buổi chơi. Watch ghi, cú vừa đánh hiện trên iPhone. Mất sóng thì phần thiếu tới bằng file.
 - **Nhịp tim**: hiện cạnh video và từng cú, khi bạn cho Watch đọc.
 - **Xem lại một cú**: đường cổ tay của cú đứng trên đường mờ của các cú cùng kiểu trước đó.

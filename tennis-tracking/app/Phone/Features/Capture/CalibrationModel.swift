@@ -157,7 +157,7 @@ final class CalibrationModel {
 
     /// One short sentence: what is still missing, or how good the fit is.
     var advice: String {
-        if isSnapped { return "App đã kéo vạch vàng vào vạch sơn. Nhìn lại rồi bấm Tiếp tục." }
+        if isSnapped { return "App đã kéo vạch vàng vào vạch sơn. Khớp thì bấm Dùng vạch này, lệch thì bấm Về điểm tôi chạm." }
         if isUntouched { return "Chạm lại từng điểm cho trùng vạch thật. Điểm nào đã trùng thì bấm Đúng rồi." }
         if let solution, CalibrationSolver.isMirrored(points, solution: solution) {
             return "Trái và phải đang bị đổi chỗ. Xoá mọi điểm rồi chạm lại, trái là bên trái khi nhìn từ máy. "

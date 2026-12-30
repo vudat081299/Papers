@@ -22,8 +22,8 @@ struct OldLinesView: View {
         } panel: {
             PanelScroll {
                 Text("Vạch cũ còn khớp không?").font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text("Đánh dấu \(old.age)").font(.subheadline).foregroundStyle(Palette.faint)
                 Notice(old.remark.severity, text: old.remark.text)
+                Text("Đánh dấu \(old.age)").font(.subheadline).foregroundStyle(Palette.faint)
             }
             switch old.offer {
             case .keepFirst:
@@ -35,8 +35,12 @@ struct OldLinesView: View {
             case .correctOnly:
                 Button("Chỉnh lại", action: onCorrect).buttonStyle(.field)
             }
-            Button("Đánh dấu mới", action: onNew).buttonStyle(.fieldGlass)
-            Button("Huỷ", action: onCancel).buttonStyle(.text(Palette.ink))
+            // In one row: on its side the phone has no room for four large buttons below the question.
+            HStack {
+                Button("Đánh dấu mới", action: onNew).buttonStyle(.text(Palette.ink))
+                Spacer(minLength: Space.l)
+                Button("Huỷ", action: onCancel).buttonStyle(.text(Palette.ink))
+            }
         }
         .fieldScreen()
         .preferredColorScheme(.dark)

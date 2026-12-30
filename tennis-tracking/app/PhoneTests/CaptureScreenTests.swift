@@ -121,6 +121,24 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertFalse(finished.waitsForWatch)
     }
 
+    func testTheQuestionOfStopSaysWhatStopsAndWhatABreakNeeds() {
+        var state = FilmingState(startedAt: now, watch: .recording)
+        state.canPause = true
+        XCTAssertTrue(state.stopText.hasPrefix("Stop kết thúc buổi ở cả iPhone và Watch. Chỉ nghỉ một lúc thì bấm Tạm dừng."))
+        XCTAssertTrue(state.stopText.contains("vỗ tay"))
+        state.pause = .heat
+        XCTAssertFalse(state.stopText.contains("vỗ tay"), "the camera cannot hear it")
+        (state.watch, state.pause, state.canPause) = (nil, .player, false)
+        XCTAssertEqual(state.stopText, "Stop kết thúc buổi này.")
+    }
+
+    func testAScreenThatGoesDarkSaysSoBefore() {
+        var state = FilmingState(startedAt: now)
+        XCTAssertFalse(state.lockText.contains("tự tắt"))
+        state.darkensByItself = true
+        XCTAssertTrue(state.lockText.contains("tự tắt thì vẫn quay"))
+    }
+
     func testTheScreenSaysHowMuchIsKept() {
         var state = FilmingState(startedAt: now, watch: .recording)
         XCTAssertNil(state.kept(at: now.addingTimeInterval(60)))

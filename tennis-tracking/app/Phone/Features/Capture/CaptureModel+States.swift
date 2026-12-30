@@ -48,6 +48,7 @@ extension CaptureModel {
         state.isOpening = keeper.isOpening
         state.move = moves.note
         state.hasLines = camera.calibration != nil
+        state.darkensByItself = options.darkAfterS > 0
         state.canPause = canPause
         if let hold = recording?.hold, hold.pausedAt != nil { state.pausedAt = state.startedAt?.addingTimeInterval(hold.filmed(at: 0)) }
         state.hasClosedFilm = recording?.hasClosedFilm == true
@@ -67,8 +68,9 @@ extension CaptureModel {
         return state
     }
 
+    /// Without saving nothing is looked for, and an empty panel would only cover the picture.
     private func senseState(isFilming: Bool) -> SenseState? {
-        options.showsSenses ? SenseState(options: options, isFilming: isFilming, report: senses) : nil
+        options.saves && options.showsSenses ? SenseState(options: options, isFilming: isFilming, report: senses) : nil
     }
 
     func afterStop(_ finished: Finished, now: Date) -> FinishedState {

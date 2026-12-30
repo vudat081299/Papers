@@ -10,7 +10,12 @@ extension Gallery {
 
     private static let options: [GalleryPage] = [
         GalleryPage("capture-options") { _ in try CaptureOptionsSheet(settings: settings { $0.saves = false }) },
+        GalleryPage("capture-options-short") { _ in
+            let own = try settings { $0.saves = true }
+            return NavigationStack { CaptureOptionsView(settings: own) }
+        },
         GalleryPage("capture-options-saving") { _ in try CaptureOptionsSheet(settings: settings { $0.saves = true }, level: -38) },
+        GalleryPage("capture-options-saving-end") { _ in try CaptureOptionsSheet(settings: settings { $0.saves = true }, level: -38).defaultScrollAnchor(.bottom) },
     ]
 
     private static func senses(people: Int, isPlaying: Bool, isFilming: Bool = false) -> SenseState {
@@ -195,6 +200,9 @@ extension Gallery {
         GalleryPage("capture-trial-tall") { try await camera($0, .filming(trial(turn(isRunning: true)))) },
         GalleryPage("capture-moved", isWide: true) { try await camera($0, .filming(moved), marked: true) },
         GalleryPage("capture-moved-tall") { try await camera($0, .filming(moved), marked: true) },
+        // Everything at once: what the player has to do must still be seen.
+        GalleryPage("capture-moved-hot-senses", isWide: true) { try await camera($0, .filming(crowded), marked: true) },
+        GalleryPage("capture-moved-hot-senses-tall") { try await camera($0, .filming(crowded), marked: true) },
         GalleryPage("capture-moved-no-lines", isWide: true) { data in
             var state = moved
             state.hasLines = false
@@ -232,7 +240,9 @@ extension Gallery {
         },
         GalleryPage("capture-senses-off", isWide: true) { data in
             var state = filming()
-            state.senses = SenseState(options: CaptureOptions(), isFilming: true)
+            var options = CaptureOptions()
+            (options.saves, options.slowsEmptyCourt, options.findsPlays) = (true, false, false)
+            state.senses = SenseState(options: options, isFilming: true)
             return try await camera(data, .filming(state))
         },
         GalleryPage("capture-dimmed-senses", isWide: true) { data in
@@ -253,6 +263,7 @@ extension Gallery {
         state.battery = 0.74
         state.minutesLeft = 190
         state.canPause = true
+        state.darkensByItself = true
         return state
     }
 
@@ -260,6 +271,14 @@ extension Gallery {
         var state = filming()
         state.move = .moved(at: Date().addingTimeInterval(-300))
         state.hasLines = true
+        return state
+    }
+
+    private static var crowded: FilmingState {
+        var state = moved
+        state.warning = "iPhone đang nóng. Che nắng cho máy nếu được."
+        state.senses = senses(people: 2, isPlaying: true, isFilming: true)
+        state.keptSeconds = 420
         return state
     }
 

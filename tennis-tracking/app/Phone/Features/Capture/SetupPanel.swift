@@ -33,8 +33,15 @@ struct SetupPanel: View {
             if let turn = state.turn { Text("\(turn.place): \(turn.cue.title)").font(.subheadline.weight(.semibold)) }
             if case .warn(let text) = state.safety { Notice(.warning, text: text) }
             if let time = state.reopens {
-                Button("Ghi tiếp buổi \(time)") { act(.reopen) }.buttonStyle(.fieldGlass).disabled(!state.canReopenNow)
-                Text("Buổi vừa Stop. Vạch sân thì đánh dấu lại, bây giờ hay sau trên video.").font(.footnote).foregroundStyle(Palette.faint)
+                Button { act(.reopen) } label: {
+                    HStack(spacing: Space.s) {
+                        RecordMark()
+                        Text("Ghi tiếp buổi \(time)")
+                    }
+                }
+                .buttonStyle(.fieldGlass)
+                .disabled(!state.canReopenNow)
+                Text("Quay nối vào buổi vừa Stop; bấm Start thì thành buổi mới. Vạch sân đánh dấu lại bây giờ hay ở nhà đều được.").font(.footnote).foregroundStyle(Palette.faint)
             }
             VStack(spacing: 0) {
                 ForEach(SetupStep.allCases) { step in
@@ -89,6 +96,8 @@ struct SetupPanel: View {
                 }
             }
         }
+        // Good lines leave nothing to do here.
+        .onChange(of: state.lines) { _, lines in if step == .lines, lines?.readiness == .good { open = nil } }
         Button(step == .lines && state.lines == nil ? "Để sau, trên video ở nhà" : "Xong") { open = nil }.buttonStyle(.fieldGlass)
     }
 }
@@ -106,7 +115,7 @@ private struct SavingSwitch: View {
                 .font(.subheadline.weight(.semibold))
                 .tint(Palette.good)
                 .frame(minHeight: Touch.small)
-            Text(["Máy vẫn quay liên tục, tiếng vẫn đủ, nhưng hình thưa đi lúc nghỉ. Hình đã bỏ không lấy lại được. Chưa thử trên sân.", warning].compactMap { $0 }.joined(separator: " "))
+            Text([CaptureOptionsView.savingNote, warning].compactMap { $0 }.joined(separator: " "))
                 .font(.footnote)
                 .foregroundStyle(Palette.faint)
             Button("Chỉnh cách quay") { act(.tune) }.buttonStyle(.text)

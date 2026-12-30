@@ -55,14 +55,16 @@ struct FilmingNotes: View {
         if case .separate = state.watch { FieldPill("Watch ghi thành phiên riêng. App sẽ ghép hai bản ghi sau.") }
         if scene.turn != nil, let supply = state.supply { FieldPill(supply) }
         if state.stage == .filming {
-            if let senses = state.senses { SensePanel(state: senses, act: act) }
             if let text = state.moveText {
                 moved(text)
             } else {
-                Button("Máy xê dịch? Đánh dấu lại vạch") { act(.markLines) }
-                    .buttonStyle(.text(.white))
-                    .shadow(color: Palette.scrim, radius: 4)
+                Button { act(.markLines) } label: {
+                    FieldPill(state.hasLines ? "Máy xê dịch? Đánh dấu lại vạch" : "Đánh dấu vạch sân").frame(minHeight: Touch.small).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
+            // Last: it is long, and nothing on it waits for the player.
+            if let senses = state.senses { SensePanel(state: senses, act: act) }
         }
     }
 

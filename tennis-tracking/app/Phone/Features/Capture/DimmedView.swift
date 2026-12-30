@@ -19,9 +19,9 @@ struct DimmedView: View {
             }
             if isBlack(scene) {
                 if let line = state.senses?.shortLine { Text(line).font(.footnote).foregroundStyle(Palette.onNightFaint) }
-                Color.clear.accessibilityElement().accessibilityLabel("Vẫn đang quay. Chạm để sáng lại")
+                Color.clear.accessibilityElement().accessibilityLabel(wakeText(scene))
             } else {
-                Text("Chạm để sáng lại").font(.headline)
+                Text(wakeText(scene)).font(.headline).multilineTextAlignment(.center)
             }
         }
         .padding(Space.xl)
@@ -31,6 +31,12 @@ struct DimmedView: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onWake() }
+    }
+
+    /// Next to a warning alone, nobody could tell whether the phone still films.
+    private func wakeText(_ scene: FilmingScene) -> String {
+        if case .filming = scene { return "Vẫn đang quay. Chạm để sáng lại" }
+        return "Chạm để sáng lại"
     }
 
     private func isBlack(_ scene: FilmingScene) -> Bool {

@@ -410,7 +410,7 @@ Kéo các vạch vẽ còn lệch về đúng vạch sơn trong một ảnh xám
 
 - `snap`: trả vạch đã kéo khi chắc, `nil` khi không.
 - `check`: kéo vạch cũ rồi so hai bản vẽ ở vùng từ 2 m sau tới 4 m trong vạch cuối, phần thấy được. Lệch nhiều nhất ≤ 0.3 m là `fits`, hơn là `moved`; không chắc là `unsure`. Đây là gợi ý, người chơi quyết.
-- Lúc người chơi bấm “Tiếp tục” sau khi chạm vạch: `snap` một lần. Chắc thì vẽ vạch đã kéo, nói một câu; bấm lần nữa là dùng, “Về điểm tôi chạm” là lấy lại điểm cũ. Không chắc thì dùng điểm chạm, không nói gì. Lấy lại hay sửa điểm rồi thì app không kéo nữa.
+- Lúc người chơi bấm “Tiếp tục” sau khi chạm vạch: `snap` một lần. Chắc thì vẽ vạch đã kéo, nói một câu; bấm “Dùng vạch này” là dùng, “Về điểm tôi chạm” là lấy lại điểm cũ. Không chắc thì dùng điểm chạm, không nói gì. Lấy lại hay sửa điểm rồi thì app không kéo nữa.
 - App chỉ dùng ở 1×, lúc camera đang mở: tiêu cự lấy từ góc nhìn camera báo. 0.5× chưa đo; đánh dấu trên video thì không biết ống kính.
 - Chỉnh lại từ vạch cũ mà còn điểm chưa ai xem thì không kéo.
 - Chỉ kéo từ: điểm chạm lệch tới chừng 20 điểm ảnh, máy bị xoay tới chừng 80 điểm ảnh, máy đặt lại trong khoảng 0.3 m. Đã sang chỗ khác thì không kéo từ vạch cũ.

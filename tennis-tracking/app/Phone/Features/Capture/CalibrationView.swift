@@ -40,7 +40,7 @@ struct CalibrationView: View {
                 result
             }
             Button { Task { await finish() } } label: {
-                if model.isSnapping { ProgressView() } else { Text("Tiếp tục") }
+                if model.isSnapping { ProgressView() } else { Text(model.isSnapped ? "Dùng vạch này" : "Tiếp tục") }
             }
             .buttonStyle(.field).disabled(!model.isReady)
             if model.isSnapped { Button("Về điểm tôi chạm") { model.returnToTaps() }.buttonStyle(.text(Palette.ink)) }
