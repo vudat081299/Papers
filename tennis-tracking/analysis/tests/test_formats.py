@@ -193,7 +193,7 @@ def test_session_files_have_the_spec_keys(small):
     s, _ = small[0]
     assert s.synthetic
     assert set(s.info) == {"schema", "session_id", "player_id", "racket_hand", "watch_wrist", "started_at", "watch_model", "phone_model", "drill"}
-    assert set(s.manifest()) == {"session_id", "sample_rate", "sample_count", "first_t", "last_t", "gaps", "marks", "chunks", "device", "heart", "energy_kcal"}
+    assert set(s.manifest()) == {"session_id", "sample_rate", "sample_count", "first_t", "last_t", "gaps", "marks", "chunks", "device", "heart", "energy_kcal", "distance_m"}
     assert set(s.manifest()["device"]) == {"id", "kind", "maker", "model", "os", "placement", "axes", "note", "channels"}
     assert all(set(c) == {"name", "unit", "rate_hz", "limit"} for c in s.manifest()["device"]["channels"])
     assert set(s.film()) == {"device", "keeps", "from_t", "to_t"}

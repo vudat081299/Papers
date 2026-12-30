@@ -82,10 +82,13 @@ public struct WebSession: Codable, Equatable, Sendable {
     public var devices: [WebDevice]
     public var heart: WebHeart?
     public var energyKcal: Int?
+    /// On foot, as the Watch counts it; whole metres.
+    public var distanceWatchM: Int?
     /// `nil` when they were not looked for, or their times cannot be told.
     public var plays: [WebPlay]?
-    /// From Start to Stop of the camera.
+    /// From the first Start to the last Stop of the camera, pauses included.
     public var filmS: Double?
+    public var filmPausedS: Double?
     public var blocks: [WebBlock]
 
     enum CodingKeys: String, CodingKey {
@@ -93,7 +96,8 @@ public struct WebSession: Codable, Equatable, Sendable {
         case watchModel = "watch_model", phoneModel = "phone_model", synthetic, durationS = "duration_s", gapS = "gap_s"
         case measuresSwing = "measures_swing", syncStatus = "sync_status", strokes, curveFromS = "curve_from_s"
         case curveStepS = "curve_step_s", wristFromS = "wrist_from_s", wristStepS = "wrist_step_s", track
-        case devices, heart, energyKcal = "energy_kcal", plays, filmS = "film_s", blocks
+        case devices, heart, energyKcal = "energy_kcal", distanceWatchM = "distance_watch_m", plays, filmS = "film_s"
+        case filmPausedS = "film_paused_s", blocks
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -120,8 +124,10 @@ public struct WebSession: Codable, Equatable, Sendable {
         try box.encode(devices, forKey: .devices)
         try box.encode(heart, forKey: .heart)
         try box.encode(energyKcal, forKey: .energyKcal)
+        try box.encode(distanceWatchM, forKey: .distanceWatchM)
         try box.encode(plays, forKey: .plays)
         try box.encode(filmS, forKey: .filmS)
+        try box.encode(filmPausedS, forKey: .filmPausedS)
         try box.encode(blocks, forKey: .blocks)
     }
 }
@@ -263,9 +269,21 @@ public struct WebAnswers: Codable, Equatable, Sendable {
     public var miss: WebMiss
     public var fatigue: WebFatigue
     public var trials: [WebTrial]
+    /// The highest heart rate the zones are counted with; `nil` when the player has not given one.
+    public var hrMaxBpm: Int?
 
-    public init(miss: WebMiss, fatigue: WebFatigue, trials: [WebTrial]) {
-        self.miss = miss; self.fatigue = fatigue; self.trials = trials
+    public init(miss: WebMiss, fatigue: WebFatigue, trials: [WebTrial], hrMaxBpm: Int? = nil) {
+        self.miss = miss; self.fatigue = fatigue; self.trials = trials; self.hrMaxBpm = hrMaxBpm
+    }
+
+    enum CodingKeys: String, CodingKey { case miss, fatigue, trials, hrMaxBpm = "hr_max_bpm" }
+
+    public func encode(to encoder: Encoder) throws {
+        var box = encoder.container(keyedBy: CodingKeys.self)
+        try box.encode(miss, forKey: .miss)
+        try box.encode(fatigue, forKey: .fatigue)
+        try box.encode(trials, forKey: .trials)
+        try box.encode(hrMaxBpm, forKey: .hrMaxBpm)
     }
 }
 

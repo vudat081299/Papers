@@ -18,10 +18,11 @@ from . import config, devices, formats
 GRAVITY = 9.80665
 MOTION = {"acceleration": "acc", "rotation": "gyro", "gravity": "gravity", "attitude": "quat"}
 AXES = {"attitude": "xyzw"}
-SPARSE = ("heart_rate", "energy")
+SPARSE = ("heart_rate", "energy", "distance")
 SCALE = {  # unit of the file -> factor to the unit of the spec
     "acceleration": {"g": 1.0, "m/s2": 1 / GRAVITY, "m/s²": 1 / GRAVITY}, "gravity": {"g": 1.0, "m/s2": 1 / GRAVITY, "m/s²": 1 / GRAVITY},
     "rotation": {"°/s": 1.0, "deg/s": 1.0, "rad/s": 180 / np.pi}, "attitude": {"quaternion": 1.0}, "heart_rate": {"bpm": 1.0}, "energy": {"kcal": 1.0},
+    "distance": {"m": 1.0},
 }
 
 
@@ -101,18 +102,17 @@ def run(csv, device_file, out, *, player: str, racket_hand: str, started_at: str
     limit = next((c["limit"] for c in device["channels"] if c["name"] == "rotation"), None)
     if limit:
         samples["flags"][np.abs(samples["gyro"]).max(axis=1) >= 0.99 * limit * np.pi / 180] |= config.FLAG_SATURATED
-    heart = energy = None
+    heart = None
     if "heart_rate" in scale:
         heart = [{"t": float(r["t"]), "bpm": int(round(r["heart_rate"]))} for _, r in table[["t", "heart_rate"]].dropna().iterrows()]
-    if "energy" in scale and table["energy"].notna().any():
-        energy = float(table["energy"].dropna().iloc[-1])
+    counted = {name: float(table[name].dropna().iloc[-1]) for name in ("energy", "distance") if name in scale and table[name].notna().any()}
 
     session_id = str(uuid.uuid4())
     folder = Path(out) / session_id
     folder.mkdir(parents=True)
     rate = round(1 / float(np.median(np.diff(samples["t"]))), 3) if len(samples) > 1 else config.SAMPLE_RATE
     formats.write_motion(folder, session_id, samples, rate, absent=formats.absent_groups(g for name, g in MOTION.items() if name not in scale),
-                         device=device, heart=heart, energy_kcal=energy)
+                         device=device, heart=heart, energy_kcal=counted.get("energy"), distance_m=counted.get("distance"))
     formats.write_json(folder / "session.json", {
         "schema": config.SCHEMA, "session_id": session_id, "player_id": player, "racket_hand": racket_hand, "watch_wrist": wrist,
         "started_at": when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "watch_model": device["model"], "phone_model": None, "drill": drill})

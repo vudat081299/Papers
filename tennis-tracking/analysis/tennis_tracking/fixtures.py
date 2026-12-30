@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, court, curves, detect, devices, formats, groups, hands, heart, losses, plays, scan, stats, sync, track, webexport, window, wrist
+from . import config, court, curves, detect, devices, formats, groups, hands, health, heart, losses, plays, scan, stats, sync, track, webexport, window, wrist
 from .shots import ShotRow
 
 
@@ -590,10 +590,11 @@ def _camera_block(note=None) -> dict:
 def _with_devices(given: dict) -> dict:
     """The same session from a Watch that reads the heart, and a film with plays."""
     m, clock = given["manifest"], given["sync"]
-    channels = [devices.channel("rotation", 40.0, config.GYRO_LIMIT_DPS), devices.channel("heart_rate"), devices.channel("energy")]
+    channels = [devices.channel("rotation", 40.0, config.GYRO_LIMIT_DPS), devices.channel("heart_rate"), devices.channel("energy"),
+                devices.channel("distance")]
     m["device"] = devices.block(str(uuid.UUID(int=0xA7)), "watch", "right_wrist", channels, maker="synthetic", os="0", axes="core_motion")
     m["heart"] = [{"t": round(m["first_t"] + s, 4), "bpm": b} for s, b in ((1.2346, 98), (6.0, 104), (11.1, 117), (15.9, 123), (21.0, 131))]
-    m["energy_kcal"] = 41.5
+    m["energy_kcal"], m["distance_m"] = 41.5, 812.5
     start, end = (round(clock["a"] * m[k] + clock["b"], 4) for k in ("first_t", "last_t"))
     strokes = [s["t_video"] for s in given["strokes"]["strokes"]]
     hits = [round(t + 0.013, 4) for t in strokes[::2]] + [round(start + 30.5, 4)]
@@ -610,7 +611,7 @@ def _film_only(rng, number: int) -> dict:
     return {
         "session": {"schema": config.SCHEMA, "session_id": str(uuid.UUID(int=0x3EB_000 + number)), "player_id": "synthetic-1", "racket_hand": "right", "watch_wrist": "right",
                     "started_at": f"2026-01-0{number}T08:00:00Z", "watch_model": None, "phone_model": "synthetic", "drill": "synthetic"},
-        "film": {"device": _camera_block(), "keeps": "plays", "from_t": start, "to_t": end, "without_watch": True},
+        "film": {"device": _camera_block(), "keeps": "plays", "from_t": start, "to_t": end, "without_watch": True, "paused_s": 12.3456},
         "plays": {"config": plays.CONFIG, "hits": hits, "plays": plays.find(hits, [], [], start, end)},
         "labels": [], "outcomes": [],
         "positions": [{"t_video": float(a), "x": round(float(-1 - 0.05 * i), 3), "y": round(float(5 + b), 3), "seen": True} for i, (a, b) in enumerate(zip(t, rng.normal(0, 0.2, len(t))))],
@@ -647,9 +648,9 @@ def web_export(rng) -> dict:
     assert {s["wrist"] for s in a["strokes"]} == {None} == {s["snap_s"] for s in a["strokes"]}  # rotation alone does not tell which way is up
     assert not b["measures_swing"] and b["track"] is None and {s["curve"] for s in b["strokes"]} == {None} == {k["start_s"] for k in b["blocks"]}
     pulses = [s["bpm"] for s in a["strokes"]]
-    assert None in pulses and 98 in pulses and a["energy_kcal"] == 42 and len(a["devices"]) == 2 and a["plays"] and a["film_s"] > 0
-    assert (b["devices"], b["heart"], b["energy_kcal"], b["plays"], b["film_s"]) == ([], None, None, None, None)
-    assert c["strokes"] == [] and c["duration_s"] is None and c["sync_status"] is None and [p["sure"] for p in c["plays"]] == [True, False, True, False] and c["track"]
+    assert None in pulses and 98 in pulses and a["energy_kcal"] == 42 and a["distance_watch_m"] == 813 and a["film_paused_s"] is None and len(a["devices"]) == 2 and a["plays"] and a["film_s"] > 0
+    assert (b["devices"], b["heart"], b["energy_kcal"], b["distance_watch_m"], b["plays"], b["film_s"]) == ([], None, None, None, None, None)
+    assert c["strokes"] == [] and c["duration_s"] is None and c["film_paused_s"] == 12.346 and c["sync_status"] is None and [p["sure"] for p in c["plays"]] == [True, False, True, False] and c["track"]
     assert expected["answers"]["miss"]["n"] > 0 and expected["answers"]["trials"][0]["blocks_done"] > 0
     return {
         "note": "Synthetic. input.sessions[i]: `session`, `manifest`, `sync`, `strokes`, `labels`, `outcomes`, `positions`, `blocks` are the whole JSON files of one "
@@ -820,9 +821,46 @@ def advice_cases(rng) -> dict:
     return {"cases": cases, "zones": [{"depth_m": d, "expected": losses.zone(d)} for d in edges]}
 
 
+def health_cases(rng) -> dict:
+    """Sessions as they are exported, only the keys that count here."""
+    nothing = dict.fromkeys(("duration_s", "gap_s", "film_s", "film_paused_s", "energy_kcal", "distance_watch_m", "heart", "track"))
+
+    def beats(*readings):
+        return {"t": [float(t) for t, _ in readings], "bpm": [bpm for _, bpm in readings]}
+
+    def way(*places):
+        return {"step_s": 0.5, "from_s": 1.5, "x": [p and p[0] for p in places], "y": [p and p[1] for p in places]}
+
+    at = np.cumsum(rng.uniform(4, 6, 24)).round(3)
+    pulse = beats(*zip(at.tolist(), np.clip(120 + np.cumsum(rng.normal(0, 11, 24)), 70, 195).round().astype(int).tolist()))
+    walk = np.cumsum(rng.normal(0, 0.7, (24, 2)), axis=0).round(2) + 0.0
+    whole = nothing | {"duration_s": 312.4, "gap_s": 1.25, "film_s": 330.5, "film_paused_s": 40.0, "energy_kcal": 47, "distance_watch_m": 412,
+                       "heart": pulse, "track": way(*[None if 9 <= i < 12 or i == 18 else p for i, p in enumerate(walk.tolist())])}
+    old = nothing | {"duration_s": 60.0, "gap_s": 0.0}
+    alone = nothing | {"film_s": 900.5, "film_paused_s": 120.25, "track": way([0.0, 0.0], [3.0, 4.0], [3.0, 4.0])}
+    # One reading a second, two at each edge of a zone; then a hole, and a last one that lasts no time.
+    edges = [(i, bpm) for i, bpm in enumerate((0, 99, 100, 119, 120, 139, 140, 159, 160, 179, 180, 200, 230))] + [(40, 150), (55, 150), (70.001, 150)]
+    cases = [
+        ("a whole session", 187, [whole]), ("nobody gave a highest heart rate", None, [whole]), ("nothing was measured", 187, [nothing]),
+        ("an old recording has only its length", 187, [old]), ("without a Watch", 187, [alone]), ("filmed without a Watch and never paused", 187, [alone | {"film_paused_s": None}]),
+        ("the edges of the zones", 200, [nothing | {"heart": beats(*edges)}]), ("one reading lasts no time", 200, [nothing | {"heart": beats((3, 120))}]),
+        ("places that are never next to each other", 187, [nothing | {"track": way([1.0, 1.0], None, [2.0, 2.0], None)}]),
+        ("a gap longer than the recording", 187, [old | {"gap_s": 61.0}]),
+        ("several sessions", 187, [whole, nothing, old, alone, old | {"energy_kcal": 0, "distance_watch_m": 0, "heart": beats((1, 90), (2, 171), (30, 101))}]),
+        ("no session", 187, []),
+    ]
+    people = [(None, None), (185, None), (185, 1980), (None, 1980), (119, 1980), (231, None), (120, None), (230, None), (None, 2026), (None, 1926), (None, 1925), (None, 2027), (None, 0), (None, -5)]
+    return {
+        "cases": [{"name": name, "hr_max": highest, "sessions": sessions,
+                   "expected": {"sessions": [health.session(s, highest) for s in sessions], "total": health.total(sessions, highest)}} for name, highest, sessions in cases],
+        "max": [{"own": own, "birth_year": born, "year": 2026, "expected": health.hr_max(own, born, 2026)} for own, born in people],
+    }
+
+
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
             "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans,
-            "web-export": web_export, "hands": hand_cases, "plays": play_cases, "wrist": wrists, "groups": group_cases, "advice": advice_cases}
+            "web-export": web_export, "hands": hand_cases, "plays": play_cases, "wrist": wrists, "groups": group_cases, "advice": advice_cases,
+            "health": health_cases}
 
 
 def write_all(directory: Path) -> list[Path]:

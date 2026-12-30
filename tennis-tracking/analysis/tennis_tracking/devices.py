@@ -5,7 +5,8 @@ from __future__ import annotations
 from . import config
 from .formats import Session
 
-UNITS = {"acceleration": "g", "rotation": "°/s", "gravity": "g", "attitude": "quaternion", "heart_rate": "bpm", "energy": "kcal", "video": "px", "audio": "Hz"}
+UNITS = {"acceleration": "g", "rotation": "°/s", "gravity": "g", "attitude": "quaternion", "heart_rate": "bpm", "energy": "kcal", "distance": "m",
+         "video": "px", "audio": "Hz"}
 KINDS = ("watch", "phone", "racket_sensor", "other")
 PLACEMENTS = ("right_wrist", "left_wrist", "racket_handle", "tripod", "other")
 

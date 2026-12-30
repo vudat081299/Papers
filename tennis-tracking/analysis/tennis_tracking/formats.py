@@ -124,7 +124,7 @@ def chunk_path(directory: Path, index: int) -> Path:
     return Path(directory) / "motion" / f"chunk-{index:05d}.tmot"
 
 
-EXTRA_KEYS = ("clock_offset", "device", "heart", "energy_kcal")
+EXTRA_KEYS = ("clock_offset", "device", "heart", "energy_kcal", "distance_m")
 
 
 def _manifest(session_id: str, sample_rate: float, samples: np.ndarray, chunks: list[dict], marks, extra=None) -> dict:

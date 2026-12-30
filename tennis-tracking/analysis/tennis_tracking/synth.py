@@ -165,7 +165,7 @@ def _devices(session_id: str, settings: Settings) -> tuple[dict, dict]:
     """The Watch and the camera of a made-up session; the ids only look like the ones of real devices."""
     rate = config.SAMPLE_RATE
     watch = [devices.channel("acceleration", rate), devices.channel("rotation", rate, config.GYRO_LIMIT_DPS), devices.channel("gravity", rate),
-             devices.channel("attitude", rate), devices.channel("heart_rate"), devices.channel("energy")]
+             devices.channel("attitude", rate), devices.channel("heart_rate"), devices.channel("energy"), devices.channel("distance")]
     film = [devices.channel("video", settings.video_fps, 1080)] + ([devices.channel("audio", AUDIO_RATE)] if settings.audio else [])
     ids = [str(uuid.uuid5(uuid.UUID(session_id), name)) for name in ("watch", "phone")]
     return (devices.block(ids[0], "watch", "right_wrist", watch, model="synthetic", axes="core_motion"),
@@ -200,7 +200,8 @@ def make_session(root, seed: int, player: str = "synthetic-1", day: int = 0, set
     watch, camera = _devices(session_id, settings)
     # A stream of its own, so that the rest of a session stays the same.
     heart = _heart(np.random.default_rng([seed, day, 7]), times, length, t0)
-    formats.write_motion(folder, session_id, samples, marks=[t0 + times[n // 2]], device=watch, heart=heart, energy_kcal=round(0.11 * length, 1))
+    formats.write_motion(folder, session_id, samples, marks=[t0 + times[n // 2]], device=watch, heart=heart, energy_kcal=round(0.11 * length, 1),
+                         distance_m=round(1.3 * length, 1))
     video_start = 1.5
     frames = to_video(video_start) + np.arange(int((length - video_start) * settings.video_fps)) / settings.video_fps
     (folder / "frames.tfrm").write_bytes(formats.encode_frames(frames))

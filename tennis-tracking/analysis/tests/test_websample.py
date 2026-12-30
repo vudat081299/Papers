@@ -50,7 +50,7 @@ def test_measured_swings_hold_only_what_was_measured(files):
     for s in d["sessions"]:
         assert [k["kind"] for k in s["strokes"][:6]] == ["forehand", "forehand_volley", "backhand", "backhand_volley", "overhead", "unknown"]
         assert [k["t"] for k in s["strokes"]] == pytest.approx([4 * i + 4 for i in range(12)], abs=0.02)
-        assert all(s[k] is None for k in ("track", "heart", "plays", "energy_kcal", "film_s", "sync_status"))
+        assert all(s[k] is None for k in ("track", "heart", "plays", "energy_kcal", "distance_watch_m", "film_s", "film_paused_s", "sync_status"))
         for k in s["strokes"]:
             assert all(k[name] is None for name in ("outcome", "x", "y", "run_mps", "depth_m", "bpm", "confidence"))
             assert len(k["wrist"]) == 272 and abs(k["snap_s"]) < 0.02 and k["curve"][50] == pytest.approx(k["swing_dps"], rel=0.05)

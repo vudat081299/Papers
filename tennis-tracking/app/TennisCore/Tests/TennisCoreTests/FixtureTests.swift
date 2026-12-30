@@ -430,6 +430,69 @@ final class FixtureTests: XCTestCase {
         for zone in fixture.zones { XCTAssertEqual(Advice.zone(zone.depth_m), zone.expected, "\(zone.depth_m ?? .nan)") }
     }
 
+    func testHealth() throws {
+        struct Heart: Decodable { let t: [Double]; let bpm: [Int] }
+        struct Session: Decodable {
+            let duration_s, gap_s, film_s, film_paused_s: Double?; let energy_kcal, distance_watch_m: Int?; let heart: Heart?; let track: WebTrack?
+        }
+        struct Numbers: Decodable {
+            let played_s: Double?; let energy_kcal: Int?; let bpm_mean: Double?; let bpm_max: Int?; let zones_s: [Double]?
+            let watch_m: Int?; let video_m, video_seen_s: Double?; let n: [String: Int]?
+        }
+        struct Expected: Decodable { let sessions: [Numbers]; let total: Numbers }
+        struct Case: Decodable { let name: String; let hr_max: Int?; let sessions: [Session]; let expected: Expected }
+        struct Highest: Decodable { let own, birth_year: Int?; let year: Int; let expected: Int? }
+        struct Fixture: Decodable { let cases: [Case]; let max: [Highest] }
+
+        func check(_ found: SessionHealth, _ expected: Numbers, _ name: String) {
+            assertClose(found.playedS, expected.played_s, 1e-6, "\(name), played")
+            XCTAssertEqual(found.energyKcal, expected.energy_kcal, name)
+            assertClose(found.bpmMean, expected.bpm_mean, 1e-6, "\(name), mean")
+            XCTAssertEqual(found.bpmMax, expected.bpm_max, name)
+            assertClose([found.zonesS ?? []], [expected.zones_s ?? []], "\(name), zones")
+            XCTAssertEqual(found.zonesS == nil, expected.zones_s == nil, name)
+            XCTAssertEqual(found.watchM, expected.watch_m, name)
+            assertClose(found.videoM, expected.video_m, 1e-6, "\(name), film")
+            assertClose(found.videoSeenS, expected.video_seen_s, 1e-6, "\(name), seen")
+        }
+        let fixture = try load(Fixture.self, "health.json")
+        for item in fixture.cases {
+            let sessions = item.sessions.map { one in
+                SessionHealth(playedS: SessionHealth.played(durationS: one.duration_s, gapS: one.gap_s, filmS: one.film_s, filmPausedS: one.film_paused_s),
+                              energyKcal: one.energy_kcal, heart: one.heart.map { zip($0.t, $0.bpm).map(HeartReading.init) } ?? [],
+                              distanceWatchM: one.distance_watch_m, track: one.track, hrMax: item.hr_max)
+            }
+            XCTAssertEqual(sessions.count, item.expected.sessions.count, item.name)
+            for (index, pair) in zip(sessions, item.expected.sessions).enumerated() { check(pair.0, pair.1, "\(item.name), session \(index)") }
+            let total = SessionHealth.total(sessions)
+            check(total.numbers, item.expected.total, "\(item.name), total")
+            XCTAssertEqual(total.sessions, sessions.count)
+            XCTAssertEqual(["played_s": total.played, "energy_kcal": total.energy, "bpm_mean": total.heart, "bpm_max": total.heart, "zones_s": total.zones,
+                            "watch_m": total.watch, "video_m": total.video, "video_seen_s": total.video], item.expected.total.n, item.name)
+        }
+        for one in fixture.max {
+            XCTAssertEqual(SessionHealth.hrMax(own: one.own, birthYear: one.birth_year, year: one.year), one.expected, "\(one.own ?? 0), \(one.birth_year ?? 0)")
+        }
+    }
+
+    /// The phone counts from the files of a session, the web from the export of it.
+    func testHealthOfAFolderIsTheHealthOfItsExport() throws {
+        struct Session: Decodable {
+            let session: SessionInfo; let manifest: MotionManifest?; let film: FilmRecord?; let sync: SyncRecord?; let positions: [PositionRecord]
+        }
+        struct Input: Decodable { let sessions: [Session] }
+        struct Fixture: Decodable { let input: Input }
+        for item in try load(Fixture.self, "web-export.json").input.sessions {
+            let web = WebSession(info: item.session, manifest: item.manifest, found: [], events: [], labels: [], outcomes: [], positions: item.positions,
+                                 sync: item.sync, blocks: [], samples: [], synthetic: true, film: item.film)
+            let exported = SessionHealth(playedS: SessionHealth.played(durationS: web.durationS, gapS: web.gapS, filmS: web.filmS, filmPausedS: web.filmPausedS),
+                                         energyKcal: web.energyKcal, heart: web.heart.map { zip($0.t, $0.bpm).map(HeartReading.init) } ?? [],
+                                         distanceWatchM: web.distanceWatchM, track: web.track, hrMax: 190)
+            XCTAssertEqual(SessionHealth(manifest: item.manifest, film: item.film, positions: item.positions, sync: item.sync, hrMax: 190), exported)
+            XCTAssertNotNil(exported.playedS)
+        }
+    }
+
     func testWebExport() throws {
         struct Samples: Decodable { let t: [Double]; let gyro_x, gyro_y, gyro_z: [Float] }
         struct Session: Decodable {
@@ -492,10 +555,10 @@ final class FixtureTests: XCTestCase {
               case .object(let session)? = sessions.first, case .list(let strokes)? = session["strokes"], case .object(let stroke)? = strokes.first else {
             return XCTFail("not an export")
         }
-        XCTAssertEqual(TennisConfig.webSchema, 2)
+        XCTAssertEqual(TennisConfig.webSchema, 3)
         XCTAssertEqual(session.keys.sorted(), [
-            "blocks", "curve_from_s", "curve_step_s", "devices", "drill", "duration_s", "energy_kcal", "film_s", "gap_s", "heart", "measures_swing",
-            "phone_model", "player_id", "plays", "racket_hand", "session_id", "started_at", "strokes", "sync_status", "synthetic", "track",
+            "blocks", "curve_from_s", "curve_step_s", "devices", "distance_watch_m", "drill", "duration_s", "energy_kcal", "film_paused_s", "film_s", "gap_s",
+            "heart", "measures_swing", "phone_model", "player_id", "plays", "racket_hand", "session_id", "started_at", "strokes", "sync_status", "synthetic", "track",
             "watch_model", "watch_wrist", "wrist_from_s", "wrist_step_s"
         ])
         XCTAssertEqual(stroke.keys.sorted(), [
@@ -560,7 +623,7 @@ final class FixtureTests: XCTestCase {
     /// One unit in the last place kept: a number near a half may land on either side.
     private static let lastPlace: [String: Double] = [
         "curve": 1, "swing_dps": 1, "x": 0.01, "y": 0.01, "run_mps": 0.01, "depth_m": 0.01, "t": 0.001, "confidence": 0.001,
-        "duration_s": 0.001, "film_s": 0.001, "gap_s": 0.001, "start_s": 0.001, "end_s": 0.001
+        "duration_s": 0.001, "film_s": 0.001, "film_paused_s": 0.001, "gap_s": 0.001, "start_s": 0.001, "end_s": 0.001
     ]
 
     private func compare(_ value: JSONValue, _ expected: JSONValue, _ path: String, key: String) {

@@ -15,8 +15,8 @@ seconds = manifest["last_t"] - manifest["first_t"]
 print(f"RECORDED {total} samples, {seconds:.1f} s, {total / seconds:.1f} per second, "
       f"{len(manifest['chunks'])} chunks, {len(manifest['marks'])} marks, {len(manifest['gaps'])} gaps")
 heart = manifest.get("heart") or []
-print(f"DEVICE {[c['name'] for c in manifest['device']['channels']]}, {len(heart)} heart readings, {manifest.get('energy_kcal')} kcal")
+print(f"DEVICE {[c['name'] for c in manifest['device']['channels']]}, {len(heart)} heart readings, {manifest.get('energy_kcal')} kcal, {manifest.get('distance_m')} m")
 assert len(heart) >= 10 and all(manifest["first_t"] - 6 <= h["t"] <= manifest["last_t"] + 1 for h in heart)
-assert {"rotation", "heart_rate", "energy"} <= {c["name"] for c in manifest["device"]["channels"]}
+assert {"rotation", "heart_rate", "energy", "distance"} <= {c["name"] for c in manifest["device"]["channels"]}
 assert total == manifest["sample_count"] and total >= 6500
 assert len(manifest["chunks"]) >= 2 and len(manifest["marks"]) == 2 and not manifest["gaps"]

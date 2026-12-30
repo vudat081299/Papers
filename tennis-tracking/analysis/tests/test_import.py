@@ -15,9 +15,11 @@ def files(tmp_path):
     t = np.arange(1000) / 100
     swing = sum(np.exp(-(((t - c) / 0.05) ** 2)) for c in (3.0, 7.0)) * 20
     table = pd.DataFrame({"t": t + 50, "note": "x", "rotation_x": swing, "rotation_y": 0.0, "rotation_z": 0.1,
-                          "acceleration_x": G, "acceleration_y": 0.0, "acceleration_z": -2 * G, "heart_rate": np.where(np.arange(1000) % 400 == 0, 120.4, np.nan)})
+                          "acceleration_x": G, "acceleration_y": 0.0, "acceleration_z": -2 * G, "heart_rate": np.where(np.arange(1000) % 400 == 0, 120.4, np.nan),
+                          "distance": np.where(np.arange(1000) % 500 == 0, np.arange(1000) / 40, np.nan)})
     device = {"kind": "racket_sensor", "placement": "racket_handle", "model": "synthetic", "channels": [
-        {"name": "rotation", "unit": "rad/s", "rate_hz": 100, "limit": 20}, {"name": "acceleration", "unit": "m/s2", "limit": 156.9064}, {"name": "heart_rate"}]}
+        {"name": "rotation", "unit": "rad/s", "rate_hz": 100, "limit": 20}, {"name": "acceleration", "unit": "m/s2", "limit": 156.9064}, {"name": "heart_rate"},
+        {"name": "distance"}]}
 
     def write(change=lambda t, d: None):
         change(table, device)
@@ -41,6 +43,7 @@ def test_a_sensor_of_the_handle(files, capsys):
     limits = {c["name"]: c["limit"] for c in m["device"]["channels"]}
     assert limits["acceleration"] == pytest.approx(16) and limits["rotation"] == pytest.approx(20 * 180 / np.pi)
     assert [r["bpm"] for r in m["heart"]] == [120, 120, 120]
+    assert m["distance_m"] == 12.5 and "energy_kcal" not in m
     x = s.motion()
     np.testing.assert_allclose(x["acc"][0], [1, 0, -2], atol=1e-6)
     assert x["gyro"].max() == pytest.approx(20) and (x["flags"] & 2).any()

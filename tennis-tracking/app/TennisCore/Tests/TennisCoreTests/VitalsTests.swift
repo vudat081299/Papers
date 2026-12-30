@@ -81,10 +81,60 @@ final class VitalsTests: XCTestCase {
         let manifest = try writer.finish()
         XCTAssertEqual(manifest.heart, [HeartReading(t: 0.2, bpm: 100), HeartReading(t: 0.9, bpm: 104)])
         XCTAssertEqual(manifest.energyKcal, 4.5)
+        XCTAssertNil(manifest.distanceM)
         // Reading was allowed after all.
         XCTAssertEqual(manifest.device, watch.adding(.heartRate).adding(.energy))
         XCTAssertEqual(try TennisJSON.decode(MotionManifest.self, from: TennisJSON.encode(manifest)), manifest)
         XCTAssertFalse(FileManager.default.fileExists(atPath: motion.appendingPathComponent("vitals.partial.json").path))
+    }
+
+    func testMetresComeWithTheirChannel() throws {
+        let writer = try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: 100, device: watch)
+        try writer.append(still(1, from: 0))
+        for metres in [.nan, -1, 0, 12.34, 12.34, 101.99] { writer.setDistance(metres) }
+        let manifest = try writer.finish()
+        XCTAssertEqual(manifest.distanceM, 101.9)
+        XCTAssertEqual(manifest.device, watch.adding(.distance))
+        XCTAssertEqual(manifest.device?.channel(.distance), DeviceChannel(.distance, unit: "m"))
+        XCTAssertTrue(try keys(manifest).contains("distance_m"))
+        XCTAssertEqual(try TennisJSON.decode(MotionManifest.self, from: TennisJSON.encode(manifest)), manifest)
+    }
+
+    func testTheMetresOfTwoWorkoutsAddUp() throws {
+        do {
+            let writer = try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: 100, device: watch)
+            try writer.append(still(2, from: 0))
+            writer.setDistance(300)
+        }
+        // A crash. The same workout goes on, then a new one counts from zero.
+        let writer = try MotionChunkWriter(resuming: folder, sessionID: id, sampleRate: 100, device: watch)
+        try writer.append(still(2, from: 10, seq: writer.nextSeq))
+        writer.setDistance(320.06)
+        writer.setDistance(5)
+        writer.setDistance(40)
+        XCTAssertEqual(try writer.finish().distanceM, 360)
+        // Closed and opened again while the workout still runs: its next number is no new beginning.
+        let again = try MotionChunkWriter(resuming: folder, sessionID: id, sampleRate: 100, device: watch)
+        XCTAssertEqual(again.vitals.device?.measures(.distance), true)
+        again.setDistance(360.05)
+        XCTAssertEqual(try again.finish().distanceM, 360)
+    }
+
+    /// Written by the version before the metres. Losing it would lose the heart rate and the energy of a session that crashed.
+    func testAnOldNoteOfTheVitalsIsStillRead() throws {
+        do {
+            let writer = try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: 100, device: watch)
+            try writer.append(still(2, from: 0))
+        }
+        let old = #"{"heart":[{"t":1,"bpm":90}],"energy_kcal":12,"workout_kcal":5,"earlier_kcal":7}"#
+        try Data(old.utf8).write(to: motion.appendingPathComponent("vitals.partial.json"))
+        let writer = try MotionChunkWriter(resuming: folder, sessionID: id, sampleRate: 100, device: watch)
+        writer.setEnergy(6)
+        writer.setDistance(80)
+        let manifest = try writer.finish()
+        XCTAssertEqual(manifest.heart?.map(\.bpm), [90])
+        XCTAssertEqual(manifest.energyKcal, 13)
+        XCTAssertEqual(manifest.distanceM, 80)
     }
 
     func testNoReadingSaysWhetherItWasMeasured() throws {

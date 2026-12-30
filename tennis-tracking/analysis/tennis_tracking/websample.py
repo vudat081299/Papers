@@ -55,7 +55,7 @@ def _real_session(r: Recording, number: int) -> dict:
         "measures_swing": True, "sync_status": None, "strokes": strokes,
         "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,
         "wrist_from_s": config.WEB_WRIST_FROM_S, "wrist_step_s": config.WEB_WRIST_STEP_S, "track": None, "blocks": [], "devices": [SENSOR],
-        "heart": None, "energy_kcal": None, "plays": None, "film_s": None,
+        "heart": None, "energy_kcal": None, "distance_watch_m": None, "plays": None, "film_s": None, "film_paused_s": None,
     }
 
 

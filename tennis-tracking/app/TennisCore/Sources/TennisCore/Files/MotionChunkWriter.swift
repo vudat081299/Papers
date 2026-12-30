@@ -135,6 +135,12 @@ public final class MotionChunkWriter {
         try? vitals.save(in: folder)
     }
 
+    /// Metres on foot as the workout counts them, with the same rule for a workout that began anew.
+    public func setDistance(_ metres: Double) {
+        guard !isFinished, vitals.setDistance(metres) else { return }
+        try? vitals.save(in: folder)
+    }
+
     /// The fast samples around swings, in a file beside the chunks. A failure leaves the chunks as they are.
     func append(_ jolts: [Jolt]) throws {
         guard !isFinished else { throw MotionWriterError.finished }

@@ -82,6 +82,8 @@ public final class RecordingPipeline: @unchecked Sendable {
 
     /// Active energy, as the workout counts it.
     public func setEnergy(_ kcal: Double) { queue.async { [self] in writer.setEnergy(kcal) } }
+    /// Metres on foot, as the workout counts them.
+    public func setDistance(_ metres: Double) { queue.async { [self] in writer.setDistance(metres) } }
 
     /// Tells `onChange` how much of the rhythm was felt, until `stopListening`. A dot that lights up a second after its clap would only confuse,
     /// so meanwhile the samples are looked at more often.

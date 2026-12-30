@@ -41,15 +41,19 @@ public struct MotionManifest: Codable, Equatable, Sendable {
     public var heart: [HeartReading]?
     /// Active energy of the whole session.
     public var energyKcal: Double?
+    /// Metres on foot in the whole session, as Health counts them.
+    public var distanceM: Double?
     /// The fast samples around the swings; `nil` when there are none.
     public var jolts: JoltFileInfo?
 
     public init(sessionID: String, sampleRate: Double, sampleCount: Int, firstT: Double, lastT: Double,
                 gaps: [MotionGap], marks: [Double], chunks: [MotionChunkInfo], clockOffset: Double? = nil,
-                device: DeviceInfo? = nil, heart: [HeartReading]? = nil, energyKcal: Double? = nil, jolts: JoltFileInfo? = nil) {
+                device: DeviceInfo? = nil, heart: [HeartReading]? = nil, energyKcal: Double? = nil, distanceM: Double? = nil,
+                jolts: JoltFileInfo? = nil) {
         self.sessionID = sessionID; self.sampleRate = sampleRate; self.sampleCount = sampleCount
         self.firstT = firstT; self.lastT = lastT; self.gaps = gaps; self.marks = marks; self.chunks = chunks
-        self.clockOffset = clockOffset; self.device = device; self.heart = heart; self.energyKcal = energyKcal; self.jolts = jolts
+        self.clockOffset = clockOffset; self.device = device; self.heart = heart; self.energyKcal = energyKcal
+        self.distanceM = distanceM; self.jolts = jolts
     }
 
     public var measuredRate: Double? {
@@ -65,6 +69,6 @@ public struct MotionManifest: Codable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey {
         case sessionID = "session_id", sampleRate = "sample_rate", sampleCount = "sample_count"
         case firstT = "first_t", lastT = "last_t", gaps, marks, chunks, clockOffset = "clock_offset"
-        case device, heart, energyKcal = "energy_kcal", jolts
+        case device, heart, energyKcal = "energy_kcal", distanceM = "distance_m", jolts
     }
 }

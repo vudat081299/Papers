@@ -1,5 +1,60 @@
 import Foundation
 
+/// What of a session does not depend on its strokes: its clock, its length, what the body did. In the units and digits of the export.
+struct WebEffort {
+    /// Zero of the times below, on the clock of the Watch, or of the film when there was no Watch.
+    let startT: Double
+    /// `nil` when film and Watch cannot be laid side by side.
+    let clock: SyncRecord?
+    let isFilmOnly: Bool
+    /// Not rounded, on the video clock.
+    let path: (t: [Double], points: [Point2])
+    let track: WebTrack?
+    let durationS: Double?
+    let gapS: Double?
+    let heart: WebHeart?
+    let energyKcal: Int?
+    let distanceWatchM: Int?
+    let filmS: Double?
+    let filmPausedS: Double?
+
+    /// `firstT`: when the session began, for one whose manifest is missing.
+    init(manifest: MotionManifest?, film: FilmRecord?, positions: [PositionRecord], sync: SyncRecord?, firstT: @autoclosure () -> Double) {
+        let filmOnly = manifest == nil && film?.withoutWatch == true ? film : nil
+        let startT = filmOnly?.fromT ?? manifest?.firstT ?? firstT()
+        let clock = filmOnly == nil ? sync.flatMap { $0.status == .failed ? nil : $0 } : SyncRecord(a: 1, b: 0, status: .ok)
+        let path = TrackSmoother.track(clock == nil ? [] : positions)
+        let heart = manifest?.heart ?? []
+        self.startT = startT
+        self.clock = clock
+        self.path = path
+        isFilmOnly = filmOnly != nil
+        track = clock.flatMap { WebSession.path(t: path.t, points: path.points, sync: $0, startT: startT) }
+        durationS = manifest.map { WebSession.rounded($0.lastT - $0.firstT, 1000) }
+        gapS = manifest.map { WebSession.rounded($0.gaps.reduce(0) { $0 + $1.seconds }, 1000) }
+        self.heart = heart.isEmpty ? nil : WebHeart(t: heart.map { WebSession.rounded($0.t - startT, 1000) }, bpm: heart.map(\.bpm))
+        energyKcal = manifest?.energyKcal.flatMap(SwingCurve.whole)
+        distanceWatchM = manifest?.distanceM.flatMap(SwingCurve.whole)
+        filmS = film.map { WebSession.rounded($0.toT - $0.fromT, 1000) }
+        filmPausedS = film?.pausedS.map { WebSession.rounded($0, 1000) }
+    }
+}
+
+extension SessionHealth {
+    /// As the web page counts it from the exported session. `startT`: only used when there is no manifest.
+    public init(manifest: MotionManifest?, film: FilmRecord?, positions: [PositionRecord], sync: SyncRecord?, startT: Double = 0, hrMax: Int?) {
+        let effort = WebEffort(manifest: manifest, film: film, positions: positions, sync: sync, firstT: startT)
+        self.init(playedS: Self.played(durationS: effort.durationS, gapS: effort.gapS, filmS: effort.filmS, filmPausedS: effort.filmPausedS),
+                  energyKcal: effort.energyKcal, heart: effort.heart.map { zip($0.t, $0.bpm).map(HeartReading.init) } ?? [],
+                  distanceWatchM: effort.distanceWatchM, track: effort.track, hrMax: hrMax)
+    }
+
+    /// The Watch records during a pause of the camera, too, so its time comes first.
+    static func played(durationS: Double?, gapS: Double?, filmS: Double?, filmPausedS: Double?) -> Double? {
+        (durationS.map { $0 - (gapS ?? 0) } ?? filmS.map { $0 - (filmPausedS ?? 0) }).map { max(0, $0) }
+    }
+}
+
 extension WebSession {
     /// `found`: the strokes of `strokes.json`. `events`: those and the ones added by hand (`StrokeEvent.manual`).
     /// The curves and the ways of the wrist come from `curves` when it is there, else from `samples`; with neither no stroke has one.
@@ -7,33 +62,34 @@ extension WebSession {
     public init(info: SessionInfo, player: String? = nil, manifest: MotionManifest?, found: [StrokeEvent], events: [StrokeEvent], labels: [StrokeLabel],
                 outcomes: [OutcomeRecord], positions: [PositionRecord], sync: SyncRecord?, blocks: [BlockRecord],
                 samples: [MotionSample], synthetic: Bool, film: FilmRecord? = nil, plays: PlayFile? = nil, curves: CurveFile? = nil) {
-        let filmOnly = manifest == nil && film?.withoutWatch == true ? film : nil
-        let startT = filmOnly?.fromT ?? manifest?.firstT ?? samples.first?.t ?? events.map(\.tWatch).min() ?? 0
-        let clock = filmOnly == nil ? sync.flatMap { $0.status == .failed ? nil : $0 } : SyncRecord(a: 1, b: 0, status: .ok)
-        let isMeasured = info.measuresSwing && filmOnly == nil && manifest?.device?.measures(.rotation) != false
+        let effort = WebEffort(manifest: manifest, film: film, positions: positions, sync: sync,
+                               firstT: samples.first?.t ?? events.map(\.tWatch).min() ?? 0)
+        let (startT, clock, track) = (effort.startT, effort.clock, effort.path)
+        let isMeasured = info.measuresSwing && !effort.isFilmOnly && manifest?.device?.measures(.rotation) != false
         let heart = manifest?.heart ?? []
-        let track = TrackSmoother.track(clock == nil ? [] : positions)
 
         sessionID = info.sessionID; playerID = player; startedAt = info.startedAt; drill = info.drill
         racketHand = info.racketHand; watchWrist = info.watchWrist
         watchModel = info.watchModel; phoneModel = info.phoneModel
         self.synthetic = synthetic
-        durationS = manifest.map { Self.rounded($0.lastT - $0.firstT, 1000) }
-        gapS = manifest.map { Self.rounded($0.gaps.reduce(0) { $0 + $1.seconds }, 1000) }
+        durationS = effort.durationS
+        gapS = effort.gapS
         measuresSwing = isMeasured
         syncStatus = sync?.status
         curveFromS = TennisConfig.webCurveFromS
         curveStepS = TennisConfig.webCurveStepS
         wristFromS = TennisConfig.webWristFromS
         wristStepS = TennisConfig.webWristStepS
-        self.track = clock.flatMap { Self.path(t: track.t, points: track.points, sync: $0, startT: startT) }
+        self.track = effort.track
         devices = [manifest?.device, film?.device].compactMap { $0.map(WebDevice.init) }
-        self.heart = heart.isEmpty ? nil : WebHeart(t: heart.map { Self.rounded($0.t - startT, 1000) }, bpm: heart.map(\.bpm))
-        energyKcal = manifest?.energyKcal.flatMap(SwingCurve.whole)
+        self.heart = effort.heart
+        energyKcal = effort.energyKcal
+        distanceWatchM = effort.distanceWatchM
         self.plays = clock.flatMap { clock in
             plays?.plays.map { WebPlay(startS: Self.rounded(clock.toWatch($0.startT) - startT, 1000), endS: Self.rounded(clock.toWatch($0.endT) - startT, 1000), sure: $0.sure) }
         }
-        filmS = film.map { Self.rounded($0.toT - $0.fromT, 1000) }
+        filmS = effort.filmS
+        filmPausedS = effort.filmPausedS
         self.blocks = blocks.map { block in
             WebBlock(blockID: block.blockID, trialID: block.trialID, drill: block.drill, arm: block.arm,
                      startS: clock.map { Self.rounded($0.toWatch(block.startT) - startT, 1000) },

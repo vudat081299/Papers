@@ -158,7 +158,7 @@ python -m tennis_tracking import-recording swing.csv --device my-device.json --o
 | `rotation` | `rotation_x`, `_y`, `_z` | `°/s`, `deg/s`, `rad/s` |
 | `gravity` | `gravity_x`, `_y`, `_z` | `g`, `m/s2` |
 | `attitude` | `attitude_x`, `_y`, `_z`, `_w` | `quaternion` |
-| `heart_rate`, `energy` | cùng tên; chỉ điền ở dòng có số mới, `energy` cộng dồn từ đầu buổi | `bpm`; `kcal` |
+| `heart_rate`, `energy`, `distance` | cùng tên; chỉ điền ở dòng có số mới, `energy` và `distance` cộng dồn từ đầu buổi | `bpm`; `kcal`; `m` |
 
 - Thiết bị không đo kênh nào thì bỏ kênh ấy khỏi `device.json` và khỏi CSV. Lệnh ghi là vắng mặt, không điền 0.
 - Cột và `channels` lệch nhau thì lệnh dừng và nói rõ cột nào.

@@ -9,7 +9,7 @@ public struct DeviceChannel: Codable, Equatable, Sendable {
         case gravity
         case attitude
         case heartRate = "heart_rate"
-        case energy, video, audio
+        case energy, distance, video, audio
     }
 
     /// A `Name`, or one that a later version of the app knows.
@@ -26,6 +26,7 @@ public struct DeviceChannel: Codable, Equatable, Sendable {
 
     public static let heartRate = DeviceChannel(.heartRate, unit: "bpm")
     public static let energy = DeviceChannel(.energy, unit: "kcal")
+    public static let distance = DeviceChannel(.distance, unit: "m")
 
     enum CodingKeys: String, CodingKey { case name, unit, rateHz = "rate_hz", limit }
 
@@ -73,7 +74,7 @@ public struct DeviceInfo: Codable, Equatable, Sendable {
     }
 
     /// Health does not tell an app that reading was refused. When that is not known, say `false`:
-    /// `MotionChunkWriter` lists the heart rate and the energy as soon as a first number arrives.
+    /// `MotionChunkWriter` lists the heart rate, the energy and the distance as soon as a first number arrives.
     public static func appleWatch(id: String, model: String?, os: String?, wrist: Hand, readsHeart: Bool) -> DeviceInfo {
         let rate = TennisConfig.sampleRate
         return DeviceInfo(id: id, kind: .watch, maker: "Apple", model: model, os: os, placement: wrist == .right ? .rightWrist : .leftWrist,

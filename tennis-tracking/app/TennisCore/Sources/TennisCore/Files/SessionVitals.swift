@@ -1,6 +1,6 @@
 import Foundation
 
-/// What comes beside the samples: the device, the heart rate and the energy. They reach the manifest only when the recording is closed,
+/// What comes beside the samples: the device, the heart rate, the energy and the distance. They reach the manifest only when the recording is closed,
 /// so `MotionChunkWriter` keeps a copy in `vitals.partial.json` meanwhile.
 public struct SessionVitals: Codable, Equatable, Sendable {
     public private(set) var device: DeviceInfo?
@@ -9,6 +9,10 @@ public struct SessionVitals: Codable, Equatable, Sendable {
     /// The last number of the workout, and what the workouts before it had counted.
     private var workoutKcal = 0.0
     private var earlierKcal = 0.0
+    /// The same for the metres on foot. All `nil` in a note of an older version, which must still be readable.
+    public private(set) var distanceM: Double?
+    private var workoutDistanceM: Double?
+    private var earlierDistanceM: Double?
 
     init(device: DeviceInfo?) { self.device = device }
 
@@ -17,6 +21,8 @@ public struct SessionVitals: Codable, Equatable, Sendable {
         heart = manifest.heart ?? []
         energyKcal = manifest.energyKcal
         workoutKcal = manifest.energyKcal ?? 0
+        distanceM = manifest.distanceM
+        workoutDistanceM = manifest.distanceM
     }
 
     /// The device as it is after a break. What it measured before stays listed.
@@ -24,6 +30,7 @@ public struct SessionVitals: Codable, Equatable, Sendable {
         self.device = device
         if !heart.isEmpty { self.device = device.adding(.heartRate) }
         if energyKcal != nil { self.device = self.device?.adding(.energy) }
+        if distanceM != nil { self.device = self.device?.adding(.distance) }
     }
 
     /// `false` when there is nothing new in it.
@@ -43,15 +50,28 @@ public struct SessionVitals: Codable, Equatable, Sendable {
         return true
     }
 
+    mutating func setDistance(_ metres: Double) -> Bool {
+        guard metres.isFinite, metres >= 0, metres != workoutDistanceM else { return false }
+        let before = workoutDistanceM ?? 0
+        if metres < before { earlierDistanceM = (earlierDistanceM ?? 0) + before }
+        workoutDistanceM = metres
+        distanceM = (earlierDistanceM ?? 0) + metres
+        device = device?.adding(.distance)
+        return true
+    }
+
     func fill(_ manifest: inout MotionManifest) {
         manifest.device = device
         // An empty list says "measured, but nothing arrived"; no list says "not measured".
         manifest.heart = heart.isEmpty && device?.measures(.heartRate) != true ? nil : heart
         manifest.energyKcal = energyKcal
+        // Down, not to the nearest: a workout that goes on must never seem to begin anew because the manifest says more than it had.
+        manifest.distanceM = distanceM.map { ($0 * 10).rounded(.down) / 10 }
     }
 
     enum CodingKeys: String, CodingKey {
         case device, heart, energyKcal = "energy_kcal", workoutKcal = "workout_kcal", earlierKcal = "earlier_kcal"
+        case distanceM = "distance_m", workoutDistanceM = "workout_distance_m", earlierDistanceM = "earlier_distance_m"
     }
 
     // MARK: On disk

@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
-from . import config, court, heart, plays, webexport, wrist
+from . import config, court, health, heart, plays, webexport, wrist
 from .numbers import rounded
 from .season_court import seen
 from .season_play import CROSS, FED, FILM, MATCH, OTHER_WRIST, SERVE, Effects, Hit, Play
@@ -54,13 +54,18 @@ def _heart(rng, t_seen, points, hits: list[Hit], duration: float) -> list[dict]:
     return out
 
 
+def _watch_metres(track: dict, seed: int, number: int) -> int:
+    """What a Watch would have counted: the way on the court, some steps outside of the picture, and its own error. A stream of its own."""
+    return int(round(health.on_film(track)[0] * np.random.default_rng([seed, number, 7]).normal(1.12, 0.05)))
+
+
 def _devices(with_watch: bool, wrist: str, heart_rate: bool) -> list[dict]:
     def block(kind, placement, axes, channels):
         return {"kind": kind, "maker": None, "model": "synthetic", "os": None, "placement": placement, "axes": axes, "note": None,
                 "channels": [dict(zip(("name", "unit", "rate_hz", "limit"), c)) for c in channels]}
 
     watch = [("acceleration", "g", 100, None), ("rotation", "°/s", 100, None), ("gravity", "g", 100, None), ("attitude", "quaternion", 100, None)]
-    watch += [("heart_rate", "bpm", None, None), ("energy", "kcal", None, None)] if heart_rate else []
+    watch += [("heart_rate", "bpm", None, None), ("energy", "kcal", None, None), ("distance", "m", None, None)] if heart_rate else []
     phone = block("phone", "tripod", None, [("video", "px", 60, 1080), ("audio", "Hz", 48000, None)])
     return [block("watch", f"{wrist}_wrist", "core_motion", watch), phone] if with_watch else [phone]
 
@@ -172,16 +177,18 @@ def build(shapes: dict[str, list[Way]], seed: int, e: Effects) -> tuple[list[dic
                 "racket_hand": "right", "watch_wrist": "left" if other_wrist else "right",
                 "watch_model": None if film_only else "synthetic", "phone_model": "synthetic"}
         duration = rounded(play.duration, 3)
+        track = None if film_only else webexport.path(t_seen, points, lambda t: t)
         sessions.append(info | {
             "synthetic": True, "duration_s": None if film_only else duration, "gap_s": None if film_only else 0.4 if number % 11 == 7 else 0.0,
             "measures_swing": not (film_only or other_wrist), "sync_status": None if film_only else status, "strokes": strokes,
             "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,
             "wrist_from_s": config.WEB_WRIST_FROM_S, "wrist_step_s": config.WEB_WRIST_STEP_S,
-            "track": None if film_only else webexport.path(t_seen, points, lambda t: t),
+            "track": track,
             "blocks": [{k: b[k] for k in ("block_id", "trial_id", "drill", "arm")} | {f"{end}_s": rounded(b[f"{end}_t"], 3) for end in ("start", "end")} for b in blocks],
             "devices": _devices(not film_only, "left" if other_wrist else "right", measured),
             "heart": {"t": [rounded(r["t"], 3) for r in readings], "bpm": [r["bpm"] for r in readings]} if readings else None,
-            "energy_kcal": rounded(play.duration / 60 * 8.4, 0) if measured else None, "plays": _plays(rng, play), "film_s": duration,
+            "energy_kcal": rounded(play.duration / 60 * 8.4, 0) if measured else None,
+            "distance_watch_m": _watch_metres(track, seed, number) if measured else None, "plays": _plays(rng, play), "film_s": duration, "film_paused_s": None,
         })
         known.append(_Known(info, blocks, status))
         tables.append(rows)

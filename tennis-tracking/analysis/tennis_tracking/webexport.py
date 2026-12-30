@@ -119,10 +119,10 @@ def export_session(session: Session, rows: list[ShotRow], web_player: str | None
         "track": path(t_seen, points, to_session) if placed else None, "blocks": blocks,
         "devices": [{k: v for k, v in d["device"].items() if k != "id"} for d in (manifest, film) if d and d.get("device")],
         "heart": {"t": [rounded(r["t"] - start, 3) for r in readings], "bpm": [r["bpm"] for r in readings]} if readings else None,
-        "energy_kcal": rounded((manifest or {}).get("energy_kcal"), 0),
+        "energy_kcal": rounded((manifest or {}).get("energy_kcal"), 0), "distance_watch_m": rounded((manifest or {}).get("distance_m"), 0),
         "plays": [{"start_s": rounded(to_session(p["start_t"]), 3), "end_s": rounded(to_session(p["end_t"]), 3), "sure": p["sure"]} for p in found_plays["plays"]]
         if placed and found_plays else None,
-        "film_s": rounded(film["to_t"] - film["from_t"], 3) if film else None,
+        "film_s": rounded(film["to_t"] - film["from_t"], 3) if film else None, "film_paused_s": rounded((film or {}).get("paused_s"), 3),
     }
 
 
@@ -157,7 +157,7 @@ def answers(sessions: list[Session], tables: list[list[ShotRow]], seed: int = 1)
            "unverified_sessions": _unverified(sessions, tables, miss["sessions"])},
         "fatigue": {k: tired[k] for k in FATIGUE_KEYS}
         | {"unverified_sessions": _unverified([sessions[i] for i in same], [tables[i] for i in same], tired["sessions"])},
-        "trials": trials,
+        "trials": trials, "hr_max_bpm": None,  # only a player can say, on the phone or on the page
     }
 
 
