@@ -1,16 +1,16 @@
-"""Kiểm số liệu Fake Watch gửi lên: mỗi cú đúng là một dòng của bộ dữ liệu thật, buổi có nhãn dựng sẵn và Tennis Dashboard đọc được. Cần Node. Thoát mã 1 khi có phép kiểm sai."""
+"""Kiểm số liệu Fake iPhone gửi lên: mỗi cú đúng là một dòng của bộ dữ liệu thật, buổi có nhãn dựng sẵn và Tennis Dashboard đọc được. Cần Node. Thoát mã 1 khi có phép kiểm sai."""
 import subprocess
 import sys
 from pathlib import Path
 
 PAGES = Path(__file__).resolve().parents[1]
 CHECK = r"""
-const P = process.argv[1] + '/', TD = require(P + 'js/tennis-dashboard-wrist.js') && require(P + 'js/tennis-dashboard-parse.js'), F = require(P + 'js/tennis-fake-watch-data.js').fake;
+const P = process.argv[1] + '/', TD = require(P + 'js/tennis-dashboard-wrist.js') && require(P + 'js/tennis-dashboard-parse.js'), F = require(P + 'js/tennis-fake-iphone-data.js').fake;
 const file = JSON.parse(require('fs').readFileSync(P + 'data/tennis-dashboard-real.json', 'utf8')), pool = F.pool(file);
 let bad = 0; function is(name, ok) { if (!ok) { bad++; console.log('SAI', name); } }
 const bare = s => JSON.stringify(Object.assign({}, s, { id: 0, t: 0 })), real = new Set(file.sessions.flatMap(s => s.strokes.map(bare)));
 const now = Date.now(), past = pool.past(12, now), rows = past.map(s => TD.row(s, now));
-is('trang ghi 774 cú', pool.count === 774 && require('fs').readFileSync(P + 'data/tennis-fake-watch.json', 'utf8').includes('774 cú'));
+is('trang ghi 774 cú', pool.count === 774 && require('fs').readFileSync(P + 'data/tennis-fake-iphone.json', 'utf8').includes('774 cú'));
 is('mọi cú là một dòng thật', past.every(s => s.strokes.every(k => real.has(bare(k)))));
 is('buổi có nhãn và dấu để xoá', past.every(s => s.synthetic === true && s.phone_model === F.MARK));
 is('dashboard đọc đủ cú, có đường cổ tay', rows.every((r, i) => r && r.synthetic && r.strokes.length === past[i].strokes.length && r.curves && r.wrists));

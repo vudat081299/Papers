@@ -40,9 +40,9 @@ Dự án mới bắt người đăng ký bấm link trong email. Bộ gửi thư
 
 Tắt Confirm email thì ai cũng đăng ký được bằng email không phải của mình, và người lạ dễ lập nhiều tài khoản để làm đầy máy chủ. Demo xong thì bật lại.
 
-## Thử khi chưa có Watch
+## Thử khi chưa cài app
 
-[Fake Watch](https://vudat081299.github.io/Papers/pages/tennis-fake-watch.html) gửi `live` và `sessions` như iPhone, bằng cú thật rút ngẫu nhiên từ Silent Impact. Dùng một tài khoản riêng; trang có nút xoá mọi buổi giả.
+[Fake iPhone](https://vudat081299.github.io/Papers/pages/tennis-fake-iphone.html) gửi `live` và `sessions` như iPhone, bằng cú thật rút ngẫu nhiên từ Silent Impact. Dùng một tài khoản riêng; trang có nút xoá mọi buổi giả.
 
 ## Demo trực tiếp
 

@@ -3,8 +3,8 @@
  "blocks": [
   {
    "type": "hero",
-   "title": "Fake Watch",
-   "lead": "Trang này giả làm Watch và iPhone: gửi cú vung thật, rút ngẫu nhiên từ một bộ dữ liệu công khai, lên máy chủ để thử Tennis Dashboard."
+   "title": "Fake iPhone",
+   "lead": "Trang này đóng vai app iPhone: gửi số đo của từng cú lên máy chủ để thử Tennis Dashboard. Cú vung là cú thật, rút ngẫu nhiên từ một bộ dữ liệu công khai, thay cho phần Watch đưa sang."
   },
   {
    "type": "el",

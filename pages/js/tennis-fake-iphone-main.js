@@ -1,5 +1,5 @@
-/* pages/js/tennis-fake-watch-main.js — giao diện của Fake Watch: đăng nhập, Start, nút từng loại cú, tự đánh, Stop, gửi buổi cũ, xoá buổi giả. Lời: texts trong pages/data/tennis-fake-watch.json; lời của phần tài khoản dùng chung với Tennis Dashboard.
-   Số liệu: tennis-fake-watch-data.js. Gửi: tennis-fake-watch-send.js. */
+/* pages/js/tennis-fake-iphone-main.js — giao diện của Fake iPhone: đăng nhập, Start, nút từng loại cú, tự đánh, Stop, gửi buổi cũ, xoá buổi giả. Lời: texts trong pages/data/tennis-fake-iphone.json; lời của phần tài khoản dùng chung với Tennis Dashboard.
+   Số liệu: tennis-fake-iphone-data.js. Gửi: tennis-fake-iphone-send.js. */
 (function () {
   'use strict';
   var TD = window.TD, HERE = document.currentScript.src, PAST = 12, LOG = 8, AUTO = [3000, 7000];
@@ -8,7 +8,7 @@
 
   (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
     var host = document.getElementById('fw');
-    Promise.all([json('tennis-fake-watch'), json('tennis-dashboard'), json('tennis-dashboard-real'), TD.cloud.ready(), Kit.use('viz'), Kit.use('modal')]).then(function (a) {
+    Promise.all([json('tennis-fake-iphone'), json('tennis-dashboard'), json('tennis-dashboard-real'), TD.cloud.ready(), Kit.use('viz'), Kit.use('modal')]).then(function (a) {
       var T = a[0].texts;
       TD.ui.init(Kit, Object.assign({}, T, { account: Object.assign({}, a[1].texts.account, T.account) }));
       start(host, TD.fake.pool(a[2]), a[3]);

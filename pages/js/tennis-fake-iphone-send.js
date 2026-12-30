@@ -1,4 +1,4 @@
-/* pages/js/tennis-fake-watch-send.js — một phiên giả, gửi lên máy chủ theo đúng nhịp của iPhone (tennis-tracking/docs/SPEC.md, mục 8). Không đụng DOM.
+/* pages/js/tennis-fake-iphone-send.js — một phiên giả, gửi lên máy chủ theo đúng nhịp của iPhone (tennis-tracking/docs/SPEC.md, mục 8). Không đụng DOM.
    TD.fake.player(pool, {row(dòng live), sent(ms, mã lỗi)}) → {quit() thôi gửi ngay, hit(các loại cú?) → cú sẽ chạm bóng sau RUN_UP giây, stop() → Promise<buổi đã gửi, hoặc null khi chưa có cú>}.
    TD.fake.store: push(buổi) gửi một buổi đã xong, count() và clear() chỉ thấy buổi do trang này tạo. */
 (function () {

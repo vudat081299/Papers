@@ -90,7 +90,7 @@
     remove: function () { return authed('POST', '/rest/v1/rpc/delete_account', {}).then(leave); },
     /** wait: chờ tối đa bao nhiêu ms rồi coi là mất mạng. */
     get: function (path, wait) { return authed('GET', '/rest/v1/' + path, null, wait); },
-    /** Thêm dòng, hay ghi đè dòng cùng khoá (keys: tên các cột khoá). Dashboard chỉ đọc; hai hàm này là của trang Fake Watch. */
+    /** Thêm dòng, hay ghi đè dòng cùng khoá (keys: tên các cột khoá). Dashboard chỉ đọc; hai hàm này là của trang Fake iPhone. */
     put: function (table, keys, row, wait) { return authed('POST', '/rest/v1/' + table + '?on_conflict=' + keys, row, wait, 'resolution=merge-duplicates,return=minimal'); },
     drop: function (path) { return authed('DELETE', '/rest/v1/' + path, null, 0, 'return=minimal'); }
   };
