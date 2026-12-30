@@ -2,20 +2,9 @@ import Foundation
 import XCTest
 @testable import TennisCore
 
-/// Answers computed by the Python side. The tests skip only while the whole `fixtures/` folder is absent;
-/// once it exists, a missing or unreadable file fails.
+/// Answers computed by the Python side.
 final class FixtureTests: XCTestCase {
-    private static let folder = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("fixtures", isDirectory: true)
-
-    private func load<T: Decodable>(_ type: T.Type, _ name: String) throws -> T {
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: Self.folder.path)) ?? []
-        if !files.contains(where: { $0.hasSuffix(".json") }) {
-            throw XCTSkip("No fixtures yet: run `python -m tennis_tracking fixtures`")
-        }
-        return try TennisJSON.read(type, from: Self.folder.appendingPathComponent(name))
-    }
+    private func load<T: Decodable>(_ type: T.Type, _ name: String) throws -> T { try Fixtures.load(type, name) }
 
     private func assertClose(_ value: Double?, _ expected: Double?, _ accuracy: Double = 1e-6, _ message: String,
                              line: UInt = #line) {

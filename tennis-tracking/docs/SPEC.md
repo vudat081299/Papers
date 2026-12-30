@@ -389,6 +389,25 @@ Khung hình trong đoạn không biết thì bỏ qua: không có dòng nào tro
 - Máy nhấc đi rồi đặt lại gần như không bao giờ khớp; “Chỉnh lại” là đường thường gặp.
 - Tạm dừng rồi quay tiếp mà không ai chạm máy: vạch được giữ, không hỏi.
 
+### Dò vạch sân
+
+Kéo các vạch vẽ còn lệch về đúng vạch sơn trong một ảnh xám, hoặc xét vạch cũ còn khớp ảnh mới không. Chỉ app dùng. Code: `TennisCore/Analysis/CourtLines/`, gọi qua `CourtLineFinder`; hằng số nằm cạnh luật dùng chúng.
+
+| Bước | Cách |
+|---|---|
+| Đọc ảnh (`PaintedLines`, `StripeTable`) | rải điểm cách nhau 14 điểm ảnh trên từng vạch thấy được; ở mỗi điểm, dọc theo pháp tuyến, dải rộng bằng vạch sơn phải sáng hơn **cả hai** bên |
+| Tìm chỗ bắt đầu (`CameraFit`, `CourtSearch`) | máy thật gần bản vẽ nhất; 4,800 máy quanh đó, và bản vẽ trượt, xoay, phóng; giữ ba cách tốt nhất mỗi loại. Danh sách thử cố định, không ngẫu nhiên |
+| Kéo vào vạch (`LineLock`) | mỗi vạch nhận dải sáng gần nó, giải 8 số bằng bình phương tối thiểu bớt tin điểm lạc; lặp lại, cửa sổ hẹp dần từ 24 xuống 3 điểm ảnh |
+| Chấm (`LineJudgement`) | “chắc” khi: khớp ≥ 80% vạch thấy được, ≥ 50% vạch cuối của người chơi, bản vẽ lệch khỏi máy thật ≤ 6%, máy cao 0.8–3.5 m |
+
+- `snap`: trả vạch đã kéo khi chắc, `nil` khi không.
+- `check`: kéo vạch cũ rồi so hai bản vẽ ở vùng từ 2 m sau tới 4 m trong vạch cuối, phần thấy được. Lệch nhiều nhất ≤ 0.3 m là `fits`, hơn là `moved`; không chắc là `unsure`. Đây là gợi ý, người chơi quyết.
+- Chỉ kéo từ: điểm chạm lệch tới chừng 20 điểm ảnh, máy bị xoay tới chừng 80 điểm ảnh, máy đặt lại trong khoảng 0.3 m. Đã sang chỗ khác thì không kéo từ vạch cũ.
+- Cần tiêu cự của ống kính, tính bằng điểm ảnh của ảnh ấy, sai không quá khoảng 10%.
+- Không tìm vạch từ ảnh trống: ở cột lưới cách ấy sai mà vẫn chắc 2.9%, quá mức 2% đã chọn.
+- Chậm: chạy một lần cho một lần bấm, không chạy liên tục.
+- Đúng tới đâu: `REPORT.md`, mục Dò vạch sân.
+
 ### Đoạn có bóng
 
 | Việc | Cách | Hằng số |
@@ -656,6 +675,11 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `advice.json` | `cases: [{name, sessions: [{id, t, kind, way, depth_m, run_mps, outcome, marked, can_watch}], expected: {lost: {grade, why, need, n, k, tests, top: {scope: kind / zone / way, kind, zone, way, n, k, score} / null, d, lo, hi, p, sessions, same}, next: {do, need, try, kind, zone, way}, review: [[id, lý do]], rates: [{kind, n, known, in, rate}]}}]` (mỗi buổi là các cột, cũ trước; `review`, `rates` của buổi cuối; `score` là bóng mất thêm trước khi chặn dưới), `zones: [{depth_m, expected}]` |
 | `groups.json` | `cases: [{name, wrists, ends, expected: {state, letters}}]`: chuỗi `wrist` của các cú theo thứ tự thời gian, `ends` là số cú tính tới cuối mỗi buổi, `letters` là chữ của nhóm từng cú, `null` là cú lẻ |
 | `health.json` | `cases: [{name, hr_max, sessions: [{duration_s, gap_s, film_s, film_paused_s, energy_kcal, distance_watch_m, heart: {t, bpm} / null, track / null}], expected: {sessions: [số], total: số}}]`; một “số” là `{played_s, energy_kcal, bpm_mean, bpm_max, zones_s: [6 số] / null, watch_m, video_m, video_seen_s}`, `total` có thêm `n`: số buổi góp vào từng số; `max: [{own, birth_year, year, expected}]`. Phải có ca buổi cũ thiếu mọi số, ca không có Watch, ca `track` có chỗ trống |
+| `court-lines.json` | `pictures: [{name, width, height, focal, picture, picture_sum, start, expected: {answer, sure, fit, own, skew, height, result}}]`, `parts`: số của từng bước nhỏ. `picture` là lời vẽ, không phải ảnh; `start`, `result`, `h`: ma trận sân → ảnh. Ca không chắc chỉ có `answer`, `sure` |
+
+`court-lines.json` không do lệnh `fixtures` sinh: chỉ app dò vạch, nên `analysis/` không có bản Python. Đáp án là của bản numpy đã đo trên ảnh thật; đổi thuật toán thì phải đo lại trên ảnh thật rồi mới thay đáp án.
+
+Cách vẽ ảnh trong `court-lines.json` (`PaintedCourt.swift`): mỗi điểm ảnh là trung bình bốn điểm lệch ±0.25, đưa về mặt sân bằng nghịch đảo của `h`. Trên đường chân trời: 60. Trên vạch sơn: `paint` (205); trong sân: `ground` (110); ngoài: `outside` (90). Dải bóng: `⌊(x + 0.7y) / 1.5⌋` chia hết cho 3 thì nhân `1 − shadow`. `player` là hộp xám 40. Cộng hạt `(73x + 151y + 7xy) mod 11 − 5` rồi làm tròn; `picture_sum` là tổng mọi điểm ảnh.
 
 ## 7. File xuất cho web
 

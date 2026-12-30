@@ -1,5 +1,22 @@
 import Foundation
+import XCTest
 @testable import TennisCore
+
+/// The answers in `fixtures/`. The tests skip only while the whole folder is absent;
+/// once it exists, a missing or unreadable file fails.
+enum Fixtures {
+    private static let folder = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("fixtures", isDirectory: true)
+
+    static func load<T: Decodable>(_ type: T.Type, _ name: String) throws -> T {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        if !files.contains(where: { $0.hasSuffix(".json") }) {
+            throw XCTSkip("No fixtures yet: run `python -m tennis_tracking fixtures`")
+        }
+        return try TennisJSON.read(type, from: folder.appendingPathComponent(name))
+    }
+}
 
 /// The system that carries files to the iPhone. They wait until the test takes them out.
 final class FakeSender: FileSender, @unchecked Sendable {

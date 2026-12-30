@@ -4,10 +4,10 @@ import Foundation
 public enum Court {
     public static let length = TennisConfig.courtLength
     public static let width = TennisConfig.courtWidth
-    private static let singlesInset = 1.372
+    static let singlesInset = 1.372
     /// From the baseline.
     public static let serviceLine = 5.485
-    private static let farService = 18.285
+    static let farService = 18.285
     private static let net = 11.885
 
     public static let points: [(name: String, position: Point2)] = {
@@ -56,7 +56,7 @@ public enum Court {
 public struct Homography: Equatable, Sendable {
     /// Nine numbers, row by row, scaled so that the last one is 1.
     public let m: [Double]
-    private let inverse: [Double]
+    let inverse: [Double]
 
     /// `nil` when the matrix is not 3 × 3 or cannot be inverted.
     public init?(m: [Double]) {
@@ -97,7 +97,7 @@ public struct Homography: Equatable, Sendable {
 
     /// A homography is known up to a factor, so the sign of its last coordinate alone says nothing. For a camera above the
     /// court, with `x`, `y` and the image axes as in SPEC, that coordinate is positive in front once the determinant is.
-    private var orientation: Double { Self.determinant(m) > 0 ? 1 : -1 }
+    var orientation: Double { Self.determinant(m) > 0 ? 1 : -1 }
 
     /// Root mean square distance on the court, for `CalibrationRecord.rmsM`.
     public func rms(image: [Point2], court: [Point2]) -> Double {

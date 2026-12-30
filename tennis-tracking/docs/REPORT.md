@@ -79,6 +79,23 @@ Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoả
 - Watch ở tay kia mà khai ngược cả hai tay thì app không nhận ra.
 - Chưa thử với Apple Watch, với người thuận trái trong buổi đánh thật.
 
+## Dò vạch sân
+
+Kéo vạch chạm lệch về vạch sơn, và xét vạch cũ còn khớp không (`SPEC.md`, “Dò vạch sân”). Đo bằng bản numpy trên 504 khung hình thật của CalTennis: một khu sân, chừng 8 sân cứng, iPhone ống kính 1×. Điểm dưới đây chấm trên 109 khung, 55 chỗ đặt máy, 4 sân không dùng khi chọn ngưỡng. Chỗ bắt đầu bị làm lệch là mô phỏng trên ảnh thật. “Sai” là lệch từ 0.3 m trở lên, ở đâu đó quanh vạch cuối.
+
+| Việc | Số ca | Kết quả |
+|---|---|---|
+| Kéo vạch, trong giới hạn cho phép | 1,303 | đúng 99.2%; chắc 90.6%; sai mà vẫn chắc: 0 |
+| Xét vạch cũ, app nói “khớp” | 290 | 5 lần sai (1.7%), cả năm lệch 0.30–0.35 m |
+
+- Nhiều ca lấy từ cùng một khung, và chỉ có 55 chỗ đặt máy: số 0 không có nghĩa là không bao giờ sai.
+- Mốc “đúng” cũng do cách kéo này tạo ra rồi soát bằng mắt. So với hiệu chuẩn của bộ dữ liệu thì lệch chừng 0.1–0.2 m.
+- Khoảng 9% khung bị từ chối, sau góc sân nhiều hơn ở lưới. Khi ấy vạch người chơi chạm được giữ nguyên.
+- Chưa thử: sân đất nện, sân cỏ, ống kính 0.5×, sân có vạch của môn khác, sân ở Việt Nam.
+- CalTennis có giấy phép CC BY-NC 4.0 (phi thương mại). Các ngưỡng được chọn trên bộ dữ liệu này. Repo không chứa ảnh nào của nó; ảnh trong test do code vẽ.
+- Bản Swift cho cùng câu trả lời với bản numpy trên 42 khung thật chạy thử, và trên sáu ảnh vẽ trong `fixtures/court-lines.json`.
+- Thời gian, bản release trên **Linux**, một ảnh 1920 × 1080: giữa 0.24 giây, lâu nhất 0.34 giây. Chưa đo trên iPhone.
+
 ## Đã kiểm
 
 “Workflow” là `.github/workflows/tennis-tracking.yml`, chạy trên máy Mac của GitHub; “quick” là `tennis-tracking-quick.yml`, chạy trên Ubuntu và gồm mọi phần của `check.sh`; `check.sh` là `tennis-tracking/tools/check.sh`.
