@@ -148,11 +148,10 @@ final class DataSafetyTests: XCTestCase {
         try await repository.closeInterrupted(id) { Double(try String(contentsOf: $0, encoding: .utf8))! }
 
         let bundle = try await repository.bundle(id)
-        XCTAssertEqual(try String(contentsOf: repository.videoURL(id), encoding: .utf8), "100", "the longest film is the one to analyse")
-        XCTAssertEqual(bundle.frames.first, 2000)
-        XCTAssertEqual(bundle.frames.count, 6000)
-        XCTAssertEqual(VideoParts.times(2, in: folder).count, 600)
+        XCTAssertEqual(try String(contentsOf: repository.videoURL(id), encoding: .utf8), "10", "the parts are only joined by the analysis")
+        XCTAssertEqual(bundle.frames.count, 600)
+        XCTAssertEqual(VideoParts.times(2, in: folder).count, 6000)
         XCTAssertFalse(bundle.work.recordingOpen)
-        XCTAssertTrue(bundle.work.stopReason?.contains("2 file") == true)
+        XCTAssertNotNil(bundle.work.stopReason)
     }
 }

@@ -66,6 +66,30 @@ final class NextStepTests: XCTestCase {
         check(.rest(.blocked(NextStep.message(for: .noClaps)))) { $0.sync?.status = .failed; $0.work.syncFailure = .noClaps }
     }
 
+    func testPartsAreJoinedBeforeAnythingElse() {
+        func join(_ films: [Int], freeBytes: Int64? = 100, _ change: (inout SessionWork) -> Void = { _ in }) -> NextStep? {
+            var work = SessionWork()
+            change(&work)
+            return NextStep.join(films: films, work: work, freeBytes: freeBytes)
+        }
+        XCTAssertEqual(join([1, 2]), .joinFilm)
+        XCTAssertEqual(join([2]), .joinFilm, "the main film was closed before it held a picture")
+        XCTAssertNil(join([1]))
+        XCTAssertNil(join([]))
+        XCTAssertNil(join([1, 2]) { $0.recordingOpen = true }, "it may still be filmed on")
+        XCTAssertNil(join([1, 2]) { $0.videoRemoved = true })
+        // Tried once; only room comes back by itself.
+        XCTAssertNil(join([1, 2]) { $0.joinRefused = JoinRefusal(reason: .differs) })
+        XCTAssertNil(join([1, 2]) { $0.joinRefused = JoinRefusal(reason: .noRoom, bytes: 101) })
+        XCTAssertEqual(join([1, 2]) { $0.joinRefused = JoinRefusal(reason: .noRoom, bytes: 100) }, .joinFilm)
+    }
+
+    func testOnlyAPlaceWithoutLinesAsksForThem() {
+        let unknown = CalibrationRecord(unknown: CalibrationRecord.reopened, from: 0, settledT: 0, like: SessionFixture.calibration())
+        check(.rest(.needsCalibration)) { $0.calibrations = [unknown] }
+        check(.locate) { $0.calibrations.append(unknown) }
+    }
+
     func testQuestionsAboutTheWearer() {
         check(.rest(.needsWearer([5]))) { $0.work.askingAt = 5; $0.work.locatedUntil = 5 }
         check(.locate) { $0.work.askingAt = 5; $0.work.locatedUntil = 5; $0.work.wearer = [.init(tVideo: 5)] }

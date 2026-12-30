@@ -5,12 +5,18 @@ import TennisCore
 /// so a stopped run continues at the step whose file is missing.
 struct AnalysisPipeline: Sendable {
     let repository: SessionRepository
+    let joining: FilmJoining
     /// Versions of the two models in this build; a session analysed with another one is named again.
     private let versions = Task {
         (racket: try? await CoreMLClassifier.bundled(Wrist.racket).version, other: try? await CoreMLClassifier.bundled(Wrist.other).version)
     }
 
     func exists(_ id: String) async -> Bool { await (try? repository.info(id)) != nil }
+
+    init(repository: SessionRepository, joining: @escaping FilmJoining) {
+        self.repository = repository
+        self.joining = joining
+    }
 
     /// Nothing more has to arrive.
     private func isReady(_ id: String) async -> Bool {
@@ -20,6 +26,7 @@ struct AnalysisPipeline: Sendable {
 
     /// What can be done next, without doing it.
     func state(_ id: String) async throws -> AnalysisState {
+        if try await mustJoin(id) { return .queued }
         guard await isReady(id) else {
             let progress = await repository.motionProgress(id)
             return .waitingForWatch(received: progress.received, total: progress.total)
@@ -31,6 +38,7 @@ struct AnalysisPipeline: Sendable {
 
     /// Step after step until the app cannot go on alone.
     func run(_ id: String, progress: @escaping @Sendable (AnalysisStep, Double) -> Void) async throws -> AnalysisState {
+        if try await mustJoin(id) { try await joinFilm(id) { progress(.join, $0) } }
         var mayMatchAgain = true
         // Asked again before every step: the Watch may have sent more of the recording meanwhile.
         while await isReady(id) {
@@ -50,6 +58,8 @@ struct AnalysisPipeline: Sendable {
                 try await findPlays(bundle) { progress(.plays, $0) }
             case .locate:
                 return try await locate(bundle) { progress(.locate, $0) }
+            // Decided before the loop; it depends on more than the bundle.
+            case .joinFilm: return .queued
             case .rest(let state):
                 return state
             }
@@ -62,6 +72,20 @@ struct AnalysisPipeline: Sendable {
     }
 
     // MARK: Steps
+
+    private func mustJoin(_ id: String) async throws -> Bool {
+        let films = await repository.films(id)
+        // Most sessions have one part, and then nothing else has to be read.
+        guard films != [1], !films.isEmpty else { return false }
+        return NextStep.join(films: films, work: try await repository.work(id), freeBytes: Device.freeBytes) != nil
+    }
+
+    private func joinFilm(_ id: String, progress: @escaping @Sendable (Double) -> Void) async throws {
+        progress(0)
+        let plan = try await joining(repository.folder(id), progress)
+        try await repository.settleParts(id, plan)
+        Log.note(.analysis, "parts of the film: \(plan)")
+    }
 
     private func matchClocks(_ bundle: SessionBundle, progress: @Sendable (Double) -> Void) async throws {
         progress(0)

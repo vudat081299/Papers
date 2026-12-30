@@ -28,6 +28,13 @@ public struct CalibrationRecord: Codable, Equatable, Sendable {
     public var rmsM: Double
     /// Missing in older files, which all come from behind a corner.
     public var place: CameraPlace?
+    /// Why nobody knows where the lines are from `validFrom` on; such a record has no points and no homography.
+    public var unknown: String?
+    /// From this moment the phone stood still in its new place, so lines marked later hold from here.
+    public var settledT: Double?
+
+    /// The session went on after the phone was taken away.
+    public static let reopened = "reopened"
 
     public init(validFrom: Double, imageWidth: Double, imageHeight: Double, points: [CalibrationPoint],
                 homography: [Double], rmsM: Double, place: CameraPlace? = nil) {
@@ -35,10 +42,20 @@ public struct CalibrationRecord: Codable, Equatable, Sendable {
         self.points = points; self.homography = homography; self.rmsM = rmsM; self.place = place
     }
 
+    /// "Unknown from here": where the phone stood before no longer counts.
+    public init(unknown reason: String, from validFrom: Double, settledT: Double, like last: CalibrationRecord? = nil) {
+        self.init(validFrom: validFrom, imageWidth: last?.imageWidth ?? 0, imageHeight: last?.imageHeight ?? 0, points: [],
+                  homography: [], rmsM: 0, place: last?.place)
+        unknown = reason
+        self.settledT = settledT
+    }
+
+    public var hasLines: Bool { unknown == nil && !homography.isEmpty }
+
     public var cameraPlace: CameraPlace { place ?? .corner }
 
     enum CodingKeys: String, CodingKey {
         case validFrom = "valid_from", imageWidth = "image_width", imageHeight = "image_height"
-        case points, homography, rmsM = "rms_m", place
+        case points, homography, rmsM = "rms_m", place, unknown, settledT = "settled_t"
     }
 }

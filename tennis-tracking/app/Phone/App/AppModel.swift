@@ -36,7 +36,7 @@ final class AppModel {
         ways = StrokeWays(repository: repository)
         health = HealthLog(repository: repository)
         trialStore = TrialStore(url: support.appendingPathComponent("trials.json"))
-        analysis = AnalysisCenter(repository: repository)
+        analysis = AnalysisCenter(repository: repository) { folder, progress in try await FilmJoiner(folder: folder).join(progress: progress) }
         let client = server.map { CloudClient(config: $0, http: NetworkHTTP(), store: KeychainTokenStore()) }
         cloud = CloudCenter(client: client, repository: repository, ledger: support.appendingPathComponent("cloud.json"))
         cloud.surroundings = CloudCenter.Surroundings { [weak self] in
@@ -168,9 +168,21 @@ final class AppModel {
         return await repository.size(id)
     }
 
+    /// The parts of its film were left apart, and the player wants another try.
+    func joinAgain(_ id: String) async {
+        do {
+            try await analysis.whilePaused(id) { try await repository.joinAgain(id) }
+        } catch {
+            Log.fail(.data, "join the parts again", error)
+            self.error = "Chưa làm lại được. Hãy thử lại."
+        }
+    }
+
     /// Watch-only sessions that could belong to a video-only one: started within three hours of it.
     func watchPartners(of card: SessionCard) -> [SessionCard] {
         guard card.hasVideo, !card.hasMotion else { return [] }
+        // Part of its own recording is here already.
+        if case .waitingForWatch(let received, _) = analysis.states[card.id], received > 0 { return [] }
         return (sessions ?? [])
             .filter { $0.hasMotion && !$0.hasVideo && !$0.videoRemoved && abs($0.date.timeIntervalSince(card.date)) < 3 * 3600 }
             .sorted { abs($0.date.timeIntervalSince(card.date)) < abs($1.date.timeIntervalSince(card.date)) }
@@ -195,7 +207,7 @@ final class AppModel {
     func recordingFinished(_ id: String) async -> String {
         repository.excludeVideoFromBackup(id)
         await reload()
-        if let watchID = try? await repository.work(id).watchSessionID, sessions?.contains(where: { $0.id == watchID && !$0.hasVideo }) == true,
+        if let watchID = try? await repository.work(id).watchSessionID, await !repository.hasMotionFiles(id), sessions?.contains(where: { $0.id == watchID && !$0.hasVideo }) == true,
            await merge(video: id, intoWatch: watchID) {
             return watchID
         }
@@ -233,7 +245,7 @@ final class AppModel {
         await reload()
         // The phone may have finished its video long before this Watch recording arrived.
         for card in sessions ?? [] where card.hasVideo && !card.hasMotion {
-            if let work = try? await repository.work(card.id), work.watchSessionID == id, !work.recordingOpen {
+            if let work = try? await repository.work(card.id), work.watchSessionID == id, !work.recordingOpen, await !repository.hasMotionFiles(card.id) {
                 await merge(video: card.id, intoWatch: id)
                 return
             }

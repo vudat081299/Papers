@@ -6,15 +6,15 @@ struct PhoneSide {
     /// How far a press of the block button is on its way.
     enum Press { case none, startUnconfirmed, endUnconfirmed }
 
-    private(set) var state: PhoneState?
+    private var memory = PhoneMemory()
     private(set) var press: BlockPress?
     private(set) var blockStart = BlockStart()
     private var heardAt = Date.distantPast
 
+    var state: PhoneState? { memory.state }
     /// `stored`: it waited in the system and may be old. `now`: this moment in the session being recorded. Returns `false` for a state older than the one already here.
     mutating func hear(_ new: PhoneState, stored: Bool, at now: Double?) -> Bool {
-        guard new.sentAt >= state?.sentAt ?? 0 else { return false }
-        state = new
+        guard memory.hear(new) else { return false }
         heardAt = stored ? min(Date(), Date(timeIntervalSince1970: new.sentAt)) : Date()
         if let press, press.sessionID == new.session.sessionID, press.isSettled(by: new.block) { self.press = nil }
         follow(block(during: new.session.sessionID), at: now)
@@ -22,9 +22,7 @@ struct PhoneSide {
     }
 
     /// A Start was sent after everything known here, so an older Stop for this session no longer counts.
-    mutating func forgetStop(of id: String) {
-        if hasStopped(id) { state = nil }
-    }
+    mutating func forgetStop(of id: String) { memory.forgetStop(of: id) }
 
     /// Another recording begins or this one is over.
     mutating func forgetBlock() {
@@ -34,15 +32,20 @@ struct PhoneSide {
 
     /// What the iPhone films or waits to show live at this moment, as far as the Watch can tell. A Start here joins it.
     var openSession: SessionInfo? {
-        guard let state, state.wantsRecording, state.camera != .off || state.live, silence < PhoneState.silentAfterSeconds else { return nil }
+        guard let state, state.wantsRecording, state.camera != .off || state.live, silence < state.trustedSeconds else { return nil }
         return state.session
     }
 
-    /// The session a launch by the iPhone was meant for.
+    /// The new session a launch by the iPhone was meant for. One that goes on comes as a Start, which can be refused.
     var awaitedSession: SessionInfo? {
-        guard let state, state.wantsRecording, Date().timeIntervalSince1970 - state.sentAt < RecorderLimits.phoneRequestMaxAge else { return nil }
+        guard let state, state.wantsRecording, !state.resume, Date().timeIntervalSince1970 - state.sentAt < RecorderLimits.phoneRequestMaxAge else { return nil }
         return state.session
     }
+
+    /// The iPhone has this session from before, so if it is not on this Watch, it was lost here.
+    func hasFromBefore(_ id: String) -> Bool { state?.session.sessionID == id && state?.resume == true }
+
+    func names(_ id: String) -> Bool { state?.session.sessionID == id }
 
     func hasStopped(_ id: String) -> Bool { state?.session.sessionID == id && state?.wantsRecording == false }
 
@@ -58,6 +61,11 @@ struct PhoneSide {
     private static let liveSilenceSeconds = 12.0
 
     func warning(during id: String) -> PhoneState.Warning? { state?.warning(sessionID: id, silence: silence) }
+
+    /// The player paused the camera and the session goes on.
+    func isPaused(during id: String) -> Bool { state?.session.sessionID == id && state?.wantsRecording == true && state?.isPausedByPlayer == true }
+
+    func hasMoved(during id: String) -> Bool { state?.session.sessionID == id && state?.wantsRecording == true && state?.moved == true }
 
     /// The block to show, with a press the iPhone has not confirmed already applied.
     func block(during id: String) -> BlockCue? {

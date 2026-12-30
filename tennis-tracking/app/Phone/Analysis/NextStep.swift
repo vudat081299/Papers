@@ -3,9 +3,19 @@ import TennisCore
 
 /// What comes next for a session with all its motion, or for one filmed without a Watch, from what is on disk alone. One answer for showing it and for doing it.
 enum NextStep: Equatable, Sendable {
-    case matchClocks, findStrokes, findPlays, locate
+    case joinFilm, matchClocks, findStrokes, findPlays, locate
     /// Finished, or waiting for the player.
     case rest(AnalysisState)
+
+    /// The parts of the film become one before anything looks at it, also while the files of the Watch are still on their way. `nil` when there is
+    /// nothing to join. `films`: the numbers of its files.
+    static func join(films: [Int], work: SessionWork, freeBytes: Int64?) -> NextStep? {
+        guard !work.recordingOpen, !work.videoRemoved, !films.isEmpty, films != [1] else { return nil }
+        guard let refused = work.joinRefused else { return .joinFilm }
+        // Only room can come back by itself.
+        guard let needed = refused.bytes, let freeBytes, freeBytes >= needed else { return nil }
+        return .joinFilm
+    }
 
     /// `model`: version of the classifier in this build; a session named by another one is named again. `nil` when it cannot be loaded.
     init(_ bundle: SessionBundle, model: String?) {
@@ -24,7 +34,7 @@ enum NextStep: Equatable, Sendable {
             self = .rest(.blocked(Self.message(for: work.syncFailure ?? .clapsDisagree)))
         } else if work.positionsDone || work.positionsSkipped {
             self = .rest(Self.finished(work))
-        } else if bundle.calibrations.isEmpty {
+        } else if !bundle.spans.hasLines {
             self = .rest(.needsCalibration)
         } else if let time = Self.openQuestion(work) {
             self = .rest(.needsWearer([time]))

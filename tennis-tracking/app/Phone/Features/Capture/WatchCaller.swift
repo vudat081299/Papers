@@ -39,6 +39,12 @@ final class WatchCaller {
     @ObservationIgnored private var isWanted = false
     /// The player pressed "Thử lại", which also undoes an earlier Stop on the Watch.
     @ObservationIgnored private var playerAsked = false
+    /// The Watch has recorded this session before, so if it has lost it, it must say so instead of beginning it a second time.
+    @ObservationIgnored private(set) var mustResume = false
+    /// Until then a Watch that does not record had no time to answer.
+    @ObservationIgnored private var patience = Date.distantPast
+    private static let secondsToAnswer = 10.0
+    private static let goneText = "Watch không còn giữ buổi này. Bấm Stop rồi bắt đầu buổi mới."
 
     init(link: WatchLink, onEvent: @escaping @MainActor (Event) async -> Void) {
         self.link = link
@@ -52,7 +58,8 @@ final class WatchCaller {
         if link.availability == .reachable || link.availability == .unreachable { await launcher.ask() }
     }
 
-    func begin(_ session: SessionInfo) {
+    /// `isKnown`: it is recorded already, or was before.
+    func begin(_ session: SessionInfo, isKnown: Bool) {
         self.session = session
         startedAt = Date()
         verdict = .notRecording("Đang gọi Watch…")
@@ -60,7 +67,10 @@ final class WatchCaller {
         recordsSince = nil
         problem = nil
         isWanted = true
-        playerAsked = false
+        // Going on is a press of the player, and the Watch may have been stopped by one.
+        playerAsked = isKnown
+        mustResume = isKnown
+        patience = startedAt.addingTimeInterval(Self.secondsToAnswer)
         isMissing = false
         loop = Task { [weak self] in
             var round = 0
@@ -84,6 +94,17 @@ final class WatchCaller {
     func end() {
         loop?.cancel()
         session = nil
+    }
+
+    /// After a pause of the player. A Watch that was stopped meanwhile gets the time to answer again.
+    func goOn() async {
+        guard session != nil, !verdict.hasRecording else { return }
+        patience = Date().addingTimeInterval(Self.secondsToAnswer)
+        isMissing = false
+        isWanted = true
+        playerAsked = true
+        // One that is only out of reach may still record; it is asked once it says that it does not.
+        if verdict != .lost { await call(opening: true) }
     }
 
     /// The player's button.
@@ -114,9 +135,11 @@ final class WatchCaller {
             self.problem = problem
         }
         if link.availability == .reachable {
-            let reply = await link.start(session, byPlayer: playerAsked)
+            let reply = await link.start(session, byPlayer: playerAsked, resume: mustResume)
             if reply.ok { playerAsked = false } else { Log.note(.watch, "did not start: \(reply.reason)") }
-            problem = reply.ok ? nil : reply.reason
+            problem = reply.ok ? nil : reply.code == LinkReply.gone ? Self.goneText : reply.reason
+            // Asking again would not bring it back.
+            if reply.code == LinkReply.gone { (isWanted, patience) = (false, .distantPast) }
         }
         await judge()
     }
@@ -130,13 +153,15 @@ final class WatchCaller {
         if verdict.hasRecording {
             let isFirst = !hasRecorded
             hasRecorded = true
+            if verdict == .recording { mustResume = true }
+            patience = .distantPast
             if !old.hasRecording { recordsSince = Date() }
             isWanted = false
             playerAsked = false
             isMissing = false
             if case .separate(let id) = verdict, isFirst { await onEvent(.separate(id)) }
             if verdict == .recording, let wrist = status?.wrist { await onEvent(.worn(wrist)) }
-        } else if case .notRecording = verdict, !isMissing, hasRecorded || Date().timeIntervalSince(startedAt) > 10 {
+        } else if case .notRecording = verdict, !isMissing, Date() > patience {
             isMissing = true
             await onEvent(.missing)
         }

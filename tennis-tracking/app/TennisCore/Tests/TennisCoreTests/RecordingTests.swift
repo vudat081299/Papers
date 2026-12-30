@@ -332,8 +332,117 @@ final class RecordingTests: XCTestCase {
         state.reason = "có cuộc gọi"
         XCTAssertEqual(state.warning(sessionID: info.sessionID, silence: 100), .paused("có cuộc gọi"))
         XCTAssertNil(state.warning(sessionID: SessionInfo.newID(), silence: 0))
+        state.byPlayer = true
+        XCTAssertNil(state.warning(sessionID: info.sessionID, silence: 1799), "a phone put away during a pause is suspended")
+        XCTAssertEqual(state.warning(sessionID: info.sessionID, silence: 1801), .silent)
         state.wantsRecording = false
         XCTAssertNil(state.warning(sessionID: info.sessionID, silence: 100))
+    }
+
+    func testAStopFromBeforeAStartNeverCountsAgain() {
+        let info = SessionInfo(playerID: "p", racketHand: .right, watchWrist: .right)
+        var phone = PhoneMemory()
+        XCTAssertTrue(phone.hear(PhoneState(session: info, sentAt: 10)))
+        let stop = PhoneState(session: info, wantsRecording: false, camera: .stopped, sentAt: 20)
+        XCTAssertTrue(phone.hear(stop))
+        phone.forgetStop(of: SessionInfo.newID())
+        XCTAssertEqual(phone.state, stop)
+        phone.forgetStop(of: info.sessionID)
+        XCTAssertNil(phone.state)
+        XCTAssertFalse(phone.hear(stop), "the system delivers the stored one after the session goes on")
+        XCTAssertFalse(phone.hear(PhoneState(session: info, sentAt: 10)))
+        XCTAssertTrue(phone.hear(PhoneState(session: info, sentAt: 21)))
+        XCTAssertTrue(phone.hear(PhoneState(session: info, wantsRecording: false, sentAt: 30)), "a new Stop counts")
+    }
+
+    func testOnlyTheNewestClosedSessionCanGoOn() throws {
+        XCTAssertNil(LastSession(in: store))
+        let clock = ClockAnchor(unix: 1_000_000, uptime: 0)
+        func close(_ info: SessionInfo, isOpen: Bool = false) throws {
+            try store.write(RecordingState(isOpen: isOpen, clock: clock), RecordingState.fileName, session: info.sessionID)
+        }
+        let old = try session()
+        try record(old, seconds: 10)
+        try close(old)
+        // The samples run from 50 to 59.99.
+        let last = try XCTUnwrap(LastSession(in: store))
+        XCTAssertEqual(last.info, old)
+        XCTAssertTrue(last.canGoOn(at: 1_000_059 + 1800))
+        XCTAssertFalse(last.canGoOn(at: 1_000_061 + 1800))
+        let new = try session("2026-01-01T11:00:00Z")
+        XCTAssertNil(LastSession(in: store), "nothing says how the clock of the newest one ran")
+        try close(new)
+        XCTAssertNil(LastSession(in: store), "it holds no samples")
+        try record(new, seconds: 1)
+        XCTAssertEqual(LastSession(in: store)?.info, new)
+        try close(new, isOpen: true)
+        XCTAssertNil(LastSession(in: store), "still being recorded")
+    }
+
+    func testPlayingOnDuringAPauseIsToldNowAndThen() {
+        var paused = PausedPlay()
+        XCTAssertFalse(paused.add([1, 2, 3, 4, 5], now: 6), "the camera films")
+        paused.pause(at: 100)
+        XCTAssertFalse(paused.add([95, 101, 104, 109], now: 110), "strokes that were under way")
+        XCTAssertFalse(paused.add([112, 114, 116], now: 117))
+        // Every status repeats the ones before it, a little off after the change of clocks.
+        XCTAssertFalse(paused.add([112.2, 114.2, 116.2], now: 120))
+        XCTAssertFalse(paused.hasReminded)
+        paused.pause(at: 119)
+        XCTAssertTrue(paused.add([116.1, 121], now: 122))
+        XCTAssertTrue(paused.hasReminded)
+        XCTAssertFalse(paused.add([125, 128, 131, 134], now: 200), "said a moment ago")
+        XCTAssertTrue(paused.add([230, 233, 236, 239], now: 242))
+        XCTAssertFalse(paused.add([350, 353], now: 400), "two in a minute is not play")
+        paused.resume()
+        XCTAssertFalse(paused.hasReminded)
+        XCTAssertFalse(paused.add([420, 423, 426, 429], now: 430))
+    }
+
+    // MARK: Lines
+
+    func testWhichLinesHoldWhen() {
+        func lines(_ from: Double, _ rms: Double = 0.1) -> CalibrationRecord {
+            CalibrationRecord(validFrom: from, imageWidth: 1920, imageHeight: 1080, points: [], homography: Array(repeating: 1, count: 9), rmsM: rms)
+        }
+        func unknown(_ from: Double, settled: Double) -> CalibrationRecord { CalibrationRecord(unknown: "moved", from: from, settledT: settled) }
+
+        XCTAssertNil(CalibrationSpans([]).record(at: 5))
+        XCTAssertFalse(CalibrationSpans([]).hasLines)
+        XCTAssertEqual(CalibrationSpans([]).validFrom(markedAt: 5), 5)
+
+        var records = [lines(100)]
+        XCTAssertEqual(CalibrationSpans(records).record(at: 0), lines(100), "before the first one it is the best there is")
+        records += [unknown(200, settled: 210), unknown(300, settled: 320)]
+        var spans = CalibrationSpans(records)
+        XCTAssertEqual([0, 199, 200, 250, 400].map { spans.record(at: $0)?.validFrom }, [100, 100, nil, nil, nil])
+        XCTAssertEqual(spans.validFrom(markedAt: 150), 150)
+        XCTAssertNil(spans.validFrom(markedAt: 205), "the phone was still moving")
+        XCTAssertEqual(spans.validFrom(markedAt: 250), 210)
+        XCTAssertEqual(spans.validFrom(markedAt: 400), 320)
+        records.append(lines(210, 0.2))
+        spans = CalibrationSpans(records)
+        XCTAssertEqual([205, 210, 299, 300].map { spans.record(at: $0)?.rmsM }, [nil, 0.2, 0.2, nil])
+
+        // "The old lines still fit" is a copy from the same moment on.
+        records.append(lines(300))
+        XCTAssertEqual(CalibrationSpans(records).record(at: 301), lines(300))
+
+        spans = CalibrationSpans([unknown(50, settled: 60)])
+        XCTAssertNil(spans.record(at: 0))
+        XCTAssertFalse(spans.hasLines)
+        XCTAssertEqual(CalibrationSpans([unknown(50, settled: 50), lines(50)]).record(at: 0), lines(50))
+    }
+
+    func testARecordWithoutLinesSurvivesItsFile() throws {
+        let record = CalibrationRecord(unknown: CalibrationRecord.reopened, from: 7, settledT: 7)
+        let data = try TennisJSON.encode(record)
+        XCTAssertEqual(try TennisJSON.decode(CalibrationRecord.self, from: data), record)
+        let text = String(decoding: data, as: UTF8.self)
+        XCTAssertTrue(text.contains("\"settled_t\"") && text.contains("\"unknown\""))
+        let old = try TennisJSON.decode(CalibrationRecord.self, from: Data(
+            #"{"valid_from":1,"image_width":2,"image_height":3,"points":[],"homography":[1,0,0,0,1,0,0,0,1],"rms_m":0.1}"#.utf8))
+        XCTAssertTrue(old.hasLines)
     }
 
     func testIssuesOfARunningRecordingWorstFirst() {

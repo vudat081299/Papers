@@ -32,6 +32,10 @@ struct SetupPanel: View {
             Text(state.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
             if let turn = state.turn { Text("\(turn.place): \(turn.cue.title)").font(.subheadline.weight(.semibold)) }
             if case .warn(let text) = state.safety { Notice(.warning, text: text) }
+            if let time = state.reopens {
+                Button("Ghi tiếp buổi \(time)") { act(.reopen) }.buttonStyle(.fieldGlass).disabled(!state.canReopenNow)
+                Text("Buổi vừa Stop. Vạch sân thì đánh dấu lại, bây giờ hay sau trên video.").font(.footnote).foregroundStyle(Palette.faint)
+            }
             VStack(spacing: 0) {
                 ForEach(SetupStep.allCases) { step in
                     Button { open = step } label: { SetupCheck(title: step.title, readiness: state.readiness(step), summary: state.summary(step)) }

@@ -24,6 +24,7 @@ extension Gallery {
         GalleryPage("session-parts") { _ in SessionPartsSheet(items: SessionSamples.strokes(200)) },
         GalleryPage("session-parts-few") { _ in SessionPartsSheet(items: SessionSamples.strokes(12)) },
         GalleryPage("session-analysis") { _ in AnalysisSheet() },
+        GalleryPage("session-film-parts") { _ in FilmPartsSheet() },
         GalleryPage("session-quality") { data in
             let quality = DataQuality((await data.review(data.filmed)).bundle!)
             behind { DataQualityView(quality: quality) }
@@ -148,6 +149,39 @@ private struct SessionPartsSheet: View {
 
     private var rows: [ShotRow] {
         items.map { ShotRow(eventID: $0.id, sessionID: "s", kind: $0.kind, swingDPS: $0.peakDPS ?? 0, runMPS: nil, depthM: nil, minute: $0.minute, outcome: $0.outcome) }
+    }
+}
+
+/// A film in several parts: while they are joined, when the phone is too full for it, when there is room again, and after the phone was moved.
+private struct FilmPartsSheet: View {
+    private let stories: [AnalysisStory] = [
+        Self.story(.running(.join, 0.3)) { _ in },
+        Self.story(.done) {
+            $0.apart = JoinRefusal(reason: .noRoom, bytes: 14_000_000_000)
+            $0.missingBytes = 6_200_000_000
+        },
+        Self.story(.done) { $0.apart = JoinRefusal(reason: .noRoom, bytes: 14_000_000_000) },
+        Self.story(.done) {
+            $0.filmParts = 1
+            $0.unmarkedAt = 1_860
+        },
+    ].compactMap { $0 }
+
+    private static func story(_ state: AnalysisState, _ change: (inout AnalysisStory.Session) -> Void) -> AnalysisStory? {
+        var session = AnalysisStory.Session(hasVideo: true, strokes: 214, isClockMatched: true, filmParts: 3)
+        change(&session)
+        return AnalysisStory(state, session: session)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.l) {
+                ForEach(stories.indices, id: \.self) { index in AnalysisPart(story: stories[index], isMain: false) { _ in } }
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(Space.page)
+        }
+        .screenBackground()
     }
 }
 

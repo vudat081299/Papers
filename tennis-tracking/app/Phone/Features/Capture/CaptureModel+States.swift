@@ -23,6 +23,7 @@ extension CaptureModel {
         state.keepsPlaysOnly = app.settings.keepsPlaysOnly
         if watch.healthIsRefused { state.watchAdvice.append(WatchLauncher.refusedText) }
         if isOnWrongWrist { state.watchAdvice.append(HandText.otherWrist + " " + HandText.howToChange) }
+        if canReopen(now: now) { state.reopens = lastFilm?.info.startedDate.map(Format.time) }
         state.hasConsent = consentGiven
         state.drill = drill
         state.recentDrills = SetupState.recentDrills((app.sessions ?? []).map(\.info.drill))
@@ -40,6 +41,11 @@ extension CaptureModel {
         state.stage = phase == .recording ? .filming : phase == .starting ? .starting : .finishing
         state.startedAt = recording?.startedAt
         state.pause = keeper.pause
+        state.isOpening = keeper.isOpening
+        state.canPause = canPause
+        if let hold = recording?.hold, hold.pausedAt != nil { state.pausedAt = state.startedAt?.addingTimeInterval(hold.filmed(at: 0)) }
+        state.hasClosedFilm = recording?.hasClosedFilm == true
+        state.playsWhilePaused = keeper.pause == .player && reminder.hasReminded
         state.watchHasRecorded = watch.hasRecorded
         state.isWatchMissing = !withoutWatch && watch.isMissing
         state.isCallingWatch = watch.isCalling
@@ -54,11 +60,12 @@ extension CaptureModel {
         return state
     }
 
-    func afterStop(_ finished: Finished) -> FinishedState {
+    func afterStop(_ finished: Finished, now: Date) -> FinishedState {
         let id = currentID(of: finished)
         let length = app.sessions?.first { $0.id == id }?.videoSeconds
         return FinishedState(hasFilmed: finished.hasFilmed, seconds: length.flatMap { $0 > 0 ? $0 : nil }, note: finished.note,
-                             hasWatch: !filmsWithoutWatch, isWatchRecording: !filmsWithoutWatch && app.link.isRecording, trial: finished.trial, analysis: app.analysis.states[id])
+                             hasWatch: !filmsWithoutWatch, isWatchRecording: !filmsWithoutWatch && app.link.isRecording, canReopen: canReopen(now: now),
+                             trial: finished.trial, analysis: app.analysis.states[id])
     }
 
     private var corner: CourtGuide.Corner { app.settings.guideCorner.flatMap(CourtGuide.Corner.init) ?? .forehand(of: app.settings.racketHand) }
@@ -67,8 +74,11 @@ extension CaptureModel {
     /// The taps that need nothing but the model.
     func act(_ action: CaptureAction) {
         switch action {
-        case .close, .markLines: break
+        case .close, .markLines, .lookBack: break
         case .start: Task { await start() }
+        case .reopen: Task { await reopen() }
+        case .pause: Task { await pause() }
+        case .goOn: Task { await goOn() }
         case .stop: Task { await stop() }
         case .stand(let place): Task { await stand(place) }
         case .turnTo(let corner): app.settings.guideCorner = corner.rawValue

@@ -32,10 +32,11 @@ struct DimmedView: View {
     @ViewBuilder private func quiet(_ scene: FilmingScene) -> some View {
         VStack(spacing: Space.m) {
             HStack(spacing: Space.m) {
-                RecordMark()
-                Text("Vẫn đang quay")
+                if scene == .paused { Image(systemName: "pause.fill") } else { RecordMark() }
+                Text(scene == .paused ? "Đang tạm dừng" : "Vẫn đang quay")
             }
             .font(.title2.bold())
+            if scene == .paused { Text(state.pausedText) }
             if case .filming(.waitForWatch(let signal), _) = scene {
                 ForEach(signal.problems) { problem in
                     Text(problem.title).font(.title2.bold())
@@ -43,7 +44,7 @@ struct DimmedView: View {
                 }
             }
             if let warning = state.warning { Label(warning, systemImage: Severity.warning.symbol).font(.headline).foregroundStyle(Palette.nightAmber) }
-            Text("Đừng khoá máy, khoá là ngừng quay")
+            if scene != .paused { Text("Đừng khoá máy, khoá là ngừng quay") }
         }
         .font(.subheadline)
         .multilineTextAlignment(.center)

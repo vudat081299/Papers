@@ -5,6 +5,7 @@ import TennisCore
 struct PlayingFace: View {
     let startedAt: Date
     let summary: PlaySummary
+    let note: WatchModel.PhoneNote?
     let mark: () -> Void
 
     var body: some View {
@@ -12,7 +13,9 @@ struct PlayingFace: View {
             RecordingClock(startedAt: startedAt)
                 .dialTitle(size: 39)
                 .foregroundStyle(Palette.ink)
-            if let line {
+            if let note {
+                Text(note.text).font(.footnote.weight(.semibold)).foregroundStyle(note == .paused ? Palette.ink : Palette.warning)
+            } else if let line {
                 Text(line).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
             }
             MarkButton(count: summary.marks, mark: mark)

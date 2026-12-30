@@ -10,7 +10,8 @@ struct StopPage: View {
 
     var body: some View {
         Dial(mood: .stop, ring: .session(recording.summary.series, isLive: false)) {
-            if model.hasPhoneCamera {
+            // While the camera is paused nobody hears them.
+            if model.hasPhoneCamera, !isPaused {
                 Text("Vỗ tay ba cái").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
             }
             Button("Stop") { isConfirmingStop = true }
@@ -22,21 +23,27 @@ struct StopPage: View {
         }
         .besideClock {
             PhoneSign(isThere: isFilming)
-                .accessibilityLabel(isFilming ? "iPhone đang quay" : "iPhone không quay")
+                .accessibilityLabel(isFilming ? "iPhone đang quay" : isPaused ? "iPhone tạm dừng" : "iPhone không quay")
         }
         .sheet(isPresented: $showsStatus) {
             StatusView(cautions: model.recordingCautions, startedAt: recording.startedAt, battery: model.device.battery,
-                       camera: recording.cameraWarning == nil ? (model.hasPhoneCamera ? "iPhone đang quay" : "Chỉ Watch ghi, không có video") : nil)
+                       camera: recording.cameraWarning == nil ? camera : nil)
         }
         .confirmationDialog("Dừng ghi?", isPresented: $isConfirmingStop) {
             Button("Stop", role: .destructive) { Task { await model.stop() } }
             Button("Ghi tiếp", role: .cancel) {}
         } message: {
-            if model.hasPhoneCamera { Text("iPhone vẫn quay tiếp. Bấm Stop trên iPhone thì dừng cả hai.") }
+            if model.hasPhoneCamera { Text((isPaused ? "" : "iPhone vẫn quay tiếp. ") + "Bấm Stop trên iPhone thì dừng cả hai.") }
         }
     }
 
-    private var isFilming: Bool { model.hasPhoneCamera && recording.cameraWarning == nil }
+    private var isPaused: Bool { model.phoneNote == .paused || model.phoneNote == .playsOn }
+    private var isFilming: Bool { model.hasPhoneCamera && recording.cameraWarning == nil && !isPaused }
+
+    private var camera: String {
+        guard model.hasPhoneCamera else { return "Chỉ Watch ghi, không có video" }
+        return model.phoneNote?.text ?? "iPhone đang quay"
+    }
 
     /// The worst thing there is to know, or the battery.
     private var status: some View {

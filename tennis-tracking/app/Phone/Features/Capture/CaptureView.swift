@@ -6,6 +6,7 @@ import TennisCore
 struct CaptureView: View {
     @State private var model: CaptureModel
     @State private var snapshot: Snapshot?
+    @State private var films: [ClosedFilm] = []
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     private let onFinished: (String) -> Void
@@ -30,6 +31,7 @@ struct CaptureView: View {
                     Task { await model.useCalibration(record) }
                 }
             }
+            .sheet(isPresented: Binding(get: { !films.isEmpty }, set: { if !$0 { films = [] } })) { ClosedFilmView(films: films) }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background: model.leftApp()
@@ -48,14 +50,17 @@ struct CaptureView: View {
         case .denied(let camera): problem(camera ? .noCameraAccess : .noMicrophoneAccess)
         case .failed(let text): problem(.failed(text))
         case .finished(let finished):
-            FinishedView(state: model.afterStop(finished)) {
+            FinishedView(state: model.afterStop(finished, now: now)) {
                 onFinished(model.currentID(of: finished))
                 dismiss()
             } onStopWatch: {
                 Task { await model.stopWatch() }
             } onNext: {
                 Task { await model.prepareNext() }
+            } onReopen: {
+                Task { await model.reopen() }
             }
+            .task(id: model.currentID(of: finished)) { await model.findLastFilm() }
         case .preparing, .ready, .starting, .recording, .finishing:
             CameraScreen(stage: model.isBusy ? .filming(model.filming()) : .setup(model.setup(now: now)), now: now,
                          calibration: model.camera.calibration, isDimmed: model.picture.isDimmed, act: act) {
@@ -72,6 +77,7 @@ struct CaptureView: View {
         switch action {
         case .close: dismiss()
         case .markLines: Task { snapshot = await model.camera.still() }
+        case .lookBack: Task { films = await model.closedFilms() }
         default: model.act(action)
         }
     }

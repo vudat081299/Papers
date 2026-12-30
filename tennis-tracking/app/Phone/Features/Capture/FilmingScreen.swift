@@ -7,8 +7,17 @@ struct FilmingScreen: View {
     let now: Date
     let place: PicturePlace
     let act: (CaptureAction) -> Void
-    @State private var asksToStop = false
+    @State private var asksToStop: Bool
     @Environment(\.verticalSizeClass) private var height
+
+    /// `asksToStop`: with the question open already.
+    init(state: FilmingState, now: Date, place: PicturePlace, asksToStop: Bool = false, act: @escaping (CaptureAction) -> Void) {
+        self.state = state
+        self.now = now
+        self.place = place
+        self.act = act
+        _asksToStop = State(initialValue: asksToStop)
+    }
 
     private var isWide: Bool { height == .compact }
 
@@ -19,6 +28,8 @@ struct FilmingScreen: View {
             if let signal = scene.loud {
                 AlarmView(signal: signal, remark: state.stillFilming(at: now)) { FilmingButtons(state: state, turn: state.turn, act: act, onStop: askToStop) }
                     .padding(EdgeInsets(field: place))
+            } else if scene == .paused {
+                PausedView(state: state, now: now, act: act, onStop: askToStop).padding(EdgeInsets(field: place))
             } else if isWide {
                 wide(scene)
             } else {
@@ -27,10 +38,16 @@ struct FilmingScreen: View {
         }
         .confirmationDialog("Dừng quay?", isPresented: $asksToStop, titleVisibility: .visible) {
             Button("Stop", role: .destructive) { act(.stop) }
-            Button("Quay tiếp", role: .cancel) {}
-        } message: {
-            Text("Máy vẫn đang quay." + (state.watch == nil ? "" : " Vỗ tay ba cái trước máy ngay bây giờ rồi bấm Stop: hai cụm vỗ tay giúp khớp giờ chắc hơn."))
-        }
+            if state.canPause { Button("Tạm dừng") { act(.pause) } }
+            Button("Không dừng", role: .cancel) {}
+        } message: { Text(question) }
+    }
+
+    private var question: String {
+        let end = "Stop kết thúc buổi ở cả iPhone và Watch."
+        if state.pause == .player { return state.watch == nil ? "Stop kết thúc buổi này." : end }
+        if state.watch == nil { return "Máy vẫn đang quay. Chỉ nghỉ một lúc thì bấm Tạm dừng." }
+        return "Máy vẫn đang quay. \(end) Vỗ tay ba cái trước máy ngay bây giờ rồi bấm Stop: hai cụm vỗ tay giúp khớp giờ chắc hơn."
     }
 
     private func askToStop() { asksToStop = true }
@@ -102,7 +119,7 @@ struct FilmingScreen: View {
     // MARK: Both
 
     @ViewBuilder private var clock: some View {
-        if let startedAt = state.startedAt { FilmingClock(seconds: now.timeIntervalSince(startedAt), kept: state.kept(at: now)) }
+        if let seconds = state.filmed(at: now) { FilmingClock(seconds: seconds, kept: state.kept(at: now)) }
     }
 
     @ViewBuilder private func buttons(_ scene: FilmingScene) -> some View {

@@ -13,7 +13,7 @@ final class PhoneLink: NSObject, @unchecked Sendable {
     enum Event: Sendable {
         case activated
         case reachabilityChanged
-        case start(SessionInfo, byPlayer: Bool, Answer)
+        case start(SessionInfo, byPlayer: Bool, resume: Bool, Answer)
         case stop(sessionID: String, Answer)
         /// `stored`: it waited in the system and may be old.
         case phone(PhoneState, stored: Bool)
@@ -50,7 +50,7 @@ final class PhoneLink: NSObject, @unchecked Sendable {
 
     private func receive(_ message: [String: Any], _ answer: Answer) {
         switch LinkMessage(dictionary: message) {
-        case .start(let info, let byPlayer): onEvent(.start(info, byPlayer: byPlayer, answer))
+        case .start(let info, let byPlayer, let resume): onEvent(.start(info, byPlayer: byPlayer, resume: resume, answer))
         case .stop(let id): onEvent(.stop(sessionID: id, answer))
         case .ack(let ack):
             onEvent(.acknowledged(ack))

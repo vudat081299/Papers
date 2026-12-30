@@ -123,7 +123,7 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 |---|---|---|
 | iPhone → Watch | HealthKit `startWatchApp` | mở app trên Watch; phiên đi theo hai dòng dưới |
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player, resume?}`, `{type: "stop", session_id}`; trả lời `{ok, reason, code?}`; `resume: true`: iPhone đã có buổi này từ trước; `code: "gone"`: Watch không còn buổi ấy |
-| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, block?, live?, sent_at}`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
+| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, resume?, block?, live?, sent_at}`; `resume: true`: như trong `start`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?}`; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 12 giây trước `swings_until`, nên mất ba tin liền vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
@@ -135,7 +135,7 @@ Bắt đầu và dừng:
 - `recording: false` và `stop` chỉ có khi người chơi bấm Stop trên iPhone. iPhone ngừng quay vì lý do khác thì `camera` đổi, Watch vẫn ghi và báo người chơi.
 - iPhone chỉ được nói Watch đang ghi khi có `status` với `state: "recording"` nhận sau lúc bấm Start. Quá 10 giây không có `status` thì là không biết.
 - `start` với `session_id` đã có trên Watch là ghi tiếp phiên ấy. Người chơi đã bấm Stop trên Watch thì Watch từ chối, trừ khi `by_player: true` (người chơi vừa bấm trên iPhone).
-- `start` có `resume: true` mà Watch không còn buổi ấy: Watch từ chối với `code: "gone"`, không tạo buổi mới. Nhờ vậy một `session_id` không bao giờ có hai chunk 0 khác nhau.
+- `start` có `resume: true` mà Watch không còn buổi ấy: Watch từ chối với `code: "gone"`, không tạo buổi mới. Tin `phone` có `resume: true` cũng vậy: Watch được iPhone mở, hay người chơi bấm Start trên Watch, đều không tạo lại buổi ấy; bấm Start thì Watch ghi một buổi riêng. Nhờ vậy một `session_id` không bao giờ có hai chunk 0 khác nhau.
 - Watch bỏ qua tin `phone` có `sent_at` không mới hơn lần Stop mà một `start` sau đó đã huỷ.
 - Watch ghi phiên riêng vì bắt đầu trước: Stop trên iPhone gửi `stop` cho cả `session_id` trong `status` mới nhất.
 - `stop` hoặc `recording: false` tới khi Watch đang bắt đầu thì Watch dừng ngay sau khi bắt đầu xong.
@@ -147,19 +147,20 @@ Tạm dừng, dừng, ghi tiếp:
 - Trên iPhone, “Tạm dừng” chỉ ngừng quay; Stop kết thúc buổi ở cả hai máy.
 - **Tạm dừng**: file phim đang ghi được đóng, camera và micro tắt hẳn (`stopRunning`), không chỉ ngừng ghi. Buổi vẫn mở, Watch vẫn ghi vào cùng một lần tập.
 - Lúc tạm dừng, ống kính, nét và vạch sân đã đánh dấu được giữ. Chỉ nút “Quay tiếp” mở lại camera: hết cuộc gọi, máy nguội, app về lại màn hình thì vẫn tạm dừng.
-- **Quay tiếp**: khoá lại nét ở vị trí cũ, mở file phim mới trong cùng buổi, rồi kiểm máy có bị xê dịch không (mục 4). Watch đã thôi ghi thì iPhone gọi lại bằng `start` với `by_player: true, resume: true`.
+- **Quay tiếp**: khoá lại nét ở vị trí cũ, mở file phim mới trong cùng buổi, rồi kiểm máy có bị xê dịch không (mục 4). Watch đã thôi ghi thì iPhone gọi lại bằng `start` với `by_player: true`. `resume: true` có trong mọi `start` và tin `phone` của buổi mà Watch từng ghi; Watch chưa từng ghi buổi ấy thì không có, để nó còn bắt đầu được.
 - Từ lúc bấm “Quay tiếp” tới khung hình đầu tiên chừng 1–2 giây (giả định, chưa đo). Cú đánh trong lúc ấy có số của Watch nhưng không có video. Màn hình ghi “Đang mở camera” cho tới khi khung hình đầu tiên đã ghi xong, rồi mới báo đang quay.
+- Máy quá nóng, gần hết pin hay hết chỗ lúc đang tạm dừng: buổi không bị kết thúc. Bấm “Quay tiếp” mà vẫn thế thì iPhone nói lý do và vẫn tạm dừng.
 - App bị tắt lúc đang tạm dừng: không mất gì, vì file đã đóng. Watch còn ghi buổi ấy thì ghi tiếp được như dưới đây.
 - Lúc tạm dừng xem lại được file phim vừa đóng, nhảy tới từng nhịp vung (đúng chừng 1 giây). Chưa có danh sách cú, tên cú, chỗ đứng: chúng cần manifest của Watch, chỉ có sau Stop.
 - Lượt thử đang chạy thì không có nút Tạm dừng.
 - Stop lúc đang tạm dừng: `to_t` là lúc bấm Tạm dừng.
 - Đang tạm dừng mà vẫn đánh: từ 4 nhịp vung trong 60 giây thì cả hai máy nhắc là iPhone không quay. Không tính 10 giây đầu; nhắc lại sớm nhất sau 120 giây. Không có Watch, hay Watch ở tay không cầm vợt, thì không nhắc được. Ba số này là giả định, chưa đo.
 - Watch thấy `paused` với `by_player: true` thì ghi “iPhone tạm dừng”, không báo động, kể cả khi iPhone im, tới 30 phút. Trong 30 phút ấy Start trên Watch vẫn vào buổi của iPhone.
-- **Ghi tiếp buổi này**: mở lại buổi đã Stop, từ lúc bấm Stop tới 30 phút sau. Cần đủ: buổi quay mới nhất của iPhone này; video chưa xoá; chưa tới 100 phần; đủ chỗ như một buổi mới; không máy nào đang ghi buổi khác; và tin `status` mới nhất nhận sau lúc Stop có `last_session` đúng buổi ấy, trừ buổi quay không cần Watch.
+- **Ghi tiếp buổi này**: mở lại buổi đã Stop, từ lúc bấm Stop (không có Stop thì từ cuối phim) tới 30 phút sau. Nút có ở màn sau Stop và ở màn chuẩn bị quay; không hỏi lại việc mọi người đồng ý, vì đã hỏi ở đầu buổi. Cần đủ: buổi quay mới nhất của iPhone này; video chưa xoá; chưa tới 100 phần; đủ chỗ như một buổi mới; không máy nào đang ghi buổi khác; và tin `status` mới nhất nhận sau lúc Stop có `last_session` đúng buổi ấy, trừ buổi quay không cần Watch.
 - Watch còn đang ghi buổi ấy thì ghi tiếp được dù đã quá 30 phút.
 - Watch trả lời `gone` cho một buổi vừa mở lại: iPhone nói rằng Watch không ghi tiếp được và khuyên Stop rồi bắt đầu buổi mới. Phần đã có của hai máy không đổi.
 - Buổi Watch ghi một mình: Watch có nút “Ghi tiếp”, cùng hạn 30 phút. Buổi có iPhone quay thì chỉ mở lại từ iPhone.
-- Mở lại sau khi đã rời màn quay: vạch cũ không được tự dùng cho đoạn mới. iPhone ghi một mục `unknown: "reopened"` từ đầu đoạn mới, tới khi người chơi xác nhận vạch.
+- Mở lại sau khi đã rời màn quay, hay app bị tắt rồi bấm Start vào buổi Watch đang ghi: vạch cũ không được tự dùng cho đoạn mới. Vừa đánh dấu ở màn chuẩn bị thì dùng vạch ấy; chưa thì iPhone ghi một mục `unknown: "reopened"` từ đầu đoạn mới, tới khi người chơi xác nhận vạch.
 
 Ghi tiếp sau khi app Watch bị tắt:
 
@@ -179,7 +180,9 @@ Video nhiều phần:
 - Mở lại một buổi: làm xong hoặc bỏ `short/` trước, rồi mới mở phần mới. Nếu không, phần mới có thể trùng số với một phần đang chờ xoá.
 - Trước khi ghi `ready`: bản ghép phải mở được, đủ số khung hình của mọi phần.
 - Ghép xong: xoá `plays.json`, `positions.json` và làm lại; câu trả lời của người chơi về ai là mình được giữ. `sync.json` được giữ, trừ khi `failed`.
-- Không ghép khi: thiếu chỗ (cần thêm bằng tổng các phần cộng 500 MB), các phần khác cỡ hình hay cách nén, giờ của hai phần chồng nhau, hay một phần đọc không được. Khi ấy mọi phần được giữ, phần nhiều khung hình nhất là `video.mov` và chỉ phần ấy được phân tích; app nói rõ điều này, và ghép lại khi đủ chỗ. Phần chưa ghi được khung hình nào thì bỏ qua, không cản việc ghép.
+- Không ghép khi: thiếu chỗ (cần thêm bằng tổng các phần cộng 500 MB), các phần khác cỡ hình hay cách nén, giờ của hai phần chồng nhau, hay một phần đọc không được. Khi ấy mọi phần được giữ, phần nhiều khung hình nhất là `video.mov` và chỉ phần ấy được phân tích; app nói rõ điều này, và ghép lại khi đủ chỗ hoặc khi người chơi bấm “Ghép lại”.
+- Phần không mở được và dài không quá 10 giây chưa từng có hình xem được (iPhone ghi đuôi phim mỗi 10 giây): nó không cản việc ghép và bị xoá sau khi ghép. Chỉ còn một phần đọc được thì phần ấy thành `video.mov`, không phải chép.
+- Đổi phần làm `video.mov`: danh sách các lần đổi tên được ghi vào file `swap` trước, bị cắt ngang thì làm nốt; bản chính cũ nhận một số chưa dùng. Vì vậy số của phần không cho biết thứ tự quay; thứ tự lấy theo giờ khung hình.
 - Mở lại một buổi đã ghép: phần mới là `video-2.mov`, Stop xong thì ghép lần nữa.
 - Chỉ sửa đuôi phim bị cắt dở ở buổi chưa được đóng đúng cách.
 - Quá 3 giây không ghi được khung hình nào mà hệ thống không báo gì: coi là camera lỗi, mở lại tối đa 3 lần rồi dừng quay.
@@ -608,6 +611,8 @@ public struct SessionHealth { init(playedS:, energyKcal:, heart: [HeartReading],
   static func total(_: [SessionHealth]) -> HealthTotal;  static func zone(_ bpm: Int, max: Int) -> Int;  static func hrMax(own: Int?, birthYear: Int?, year: Int) -> Int? }
 public struct CalibrationSpans { init(_: [CalibrationRecord]);  func record(at: Double) -> CalibrationRecord?;  func validFrom(markedAt: Double) -> Double?;  var hasLines: Bool }   // mục Máy bị xê dịch
 public struct PausedPlay { mutating func pause(at: Double);  mutating func resume();  mutating func add(_ swings: [Double], now: Double) -> Bool }   // true: nhắc bây giờ; giờ Unix
+public struct PhoneMemory { state: PhoneState?;  mutating func hear(_: PhoneState) -> Bool;  mutating func forgetStop(of: String) }   // Watch: tin mới nhất của iPhone; false: tin cũ
+public struct LastSession { init?(in: SessionStore);  let info: SessionInfo;  func canGoOn(at: Double) -> Bool }   // Watch: buổi mới nhất đã dừng, cho last_session
 public enum SwingCurve { static func make(_: [MotionSample], around: Double) -> [Int?]?;  static func usual(_: [[Int?]]) -> (low, high: [Double?])?
   static func centered(_: [Int?], at: Double) -> [Int?];  static func turnIn(_: [Int?]?, snapS: Double?, kind: StrokeKind) -> Double? }   // usual: một nửa số cú; centered: canh lại theo lúc giật
 

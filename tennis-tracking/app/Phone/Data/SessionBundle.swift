@@ -7,6 +7,8 @@ struct SessionBundle: Sendable {
     var manifest: MotionManifest?
     var film: FilmRecord?
     var hasVideo = false
+    /// Files the film consists of.
+    var filmParts = 0
     var frames: [Double] = []
     var calibrations: [CalibrationRecord] = []
     var plays: PlayFile?
@@ -40,9 +42,19 @@ struct SessionBundle: Sendable {
         ShotTable.build(session: info, strokes: events, labels: labels, outcomes: outcomes, positions: positions, startT: startT)
     }
 
-    /// The calibration that applies at one video time.
-    func calibration(at tVideo: Double) -> CalibrationRecord? {
-        let sorted = calibrations.sorted { $0.validFrom < $1.validFrom }
-        return sorted.last { $0.validFrom <= tVideo } ?? sorted.first
+    var spans: CalibrationSpans { CalibrationSpans(calibrations) }
+
+    /// The lines that hold at one video time; `nil` when nobody knows where they were.
+    func calibration(at tVideo: Double) -> CalibrationRecord? { spans.record(at: tVideo) }
+
+    /// Where to mark the lines anew: the first picture a second after the phone stood still in another place, if nobody has marked them since.
+    /// `nil` when every place it filmed from is known, or when the player goes on without places.
+    var unmarkedAt: Double? {
+        guard hasVideo, !work.positionsSkipped, spans.hasLines else { return nil }
+        for unknown in calibrations.filter({ !$0.hasLines }).sorted(by: { $0.validFrom < $1.validFrom }) {
+            let next = frames.partitioningIndex { $0 >= (unknown.settledT ?? unknown.validFrom) + 1 }
+            if next < frames.count, calibration(at: frames[next]) == nil { return frames[next] }
+        }
+        return nil
     }
 }

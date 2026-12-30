@@ -10,6 +10,8 @@ final class CameraKeeper {
         case paused(CameraPause)
         /// Filming again, or the reason is known now.
         case changed
+        /// Filming again after a pause of the player.
+        case wentOn
         /// The film has to be closed; the text is for the player.
         case gaveUp(String)
     }
@@ -18,6 +20,8 @@ final class CameraKeeper {
 
     /// Why nothing is being filmed although the recording is open.
     private(set) var pause: CameraPause?
+    /// The player goes on, and no picture is in the film yet.
+    private(set) var isOpening = false
     @ObservationIgnored private var stage = Stage.off
     /// Since when the phone has been cooling down.
     @ObservationIgnored private var cooling: Date?
@@ -35,6 +39,7 @@ final class CameraKeeper {
     func prepare() {
         stage = .starting
         pause = nil
+        isOpening = false
         cooling = nil
         restarts = 0
     }
@@ -52,42 +57,71 @@ final class CameraKeeper {
 
     func end() {
         stage = .off
+        isOpening = false
         loop?.cancel()
+    }
+
+    // MARK: The player's pause
+
+    /// Returns once the film can be looked at.
+    func hold() async {
+        guard stage == .filming else { return }
+        pause = .player
+        isOpening = false
+        cooling = nil
+        onEvent(.paused(.player))
+        await engine.hold()
+    }
+
+    func goOn() async {
+        guard stage == .filming, pause == .player else { return }
+        pause = nil
+        isOpening = true
+        restarts = 0
+        await engine.goOn()
     }
 
     // MARK: What the camera and the phone report
 
     func interrupted(_ reason: CameraPause) {
-        guard stage != .off else { return }
-        // Leaving the app during a call reports twice; the first reason is the real one.
-        if pause == nil { pause = reason }
+        guard stage != .off, pause != .player else { return }
+        pause = CameraPause.reason(now: pause, new: reason)
+        isOpening = false
         onEvent(.paused(reason))
     }
 
     func resumed() {
-        guard stage != .off else { return }
+        // Paused again before this arrived.
+        guard stage != .off, pause != .player else { return }
         Log.note(.capture, "filming again")
+        let wentOn = isOpening
         pause = nil
+        isOpening = false
         restarts = 0
-        onEvent(.changed)
+        onEvent(wentOn ? .wentOn : .changed)
     }
 
     func cameraFailed() async {
-        guard stage != .off else { return }
+        guard stage != .off, pause != .player else { return }
         pause = pause ?? .unknown
+        isOpening = false
         onEvent(.changed)
         restarts += 1
         guard restarts <= 3 else { return onEvent(.gaveUp(Self.stopped(because: "Camera gặp lỗi"))) }
         try? await Task.sleep(for: .seconds(2))
-        if stage == .filming { await engine.start() }
+        if stage == .filming, mayStart { await engine.start() }
     }
+
+    /// The engine refuses too; here it keeps this class from believing that it films.
+    private var mayStart: Bool { pause?.endsByItself ?? true }
 
     func writerFailed(isFull: Bool) {
         onEvent(.gaveUp(Self.stopped(because: isFull ? "Bộ nhớ iPhone đã đầy" : "iPhone không ghi được video")))
     }
 
     func follow(_ verdict: CaptureSafety.Verdict, _ conditions: CaptureConditions) {
-        guard stage == .filming else { return }
+        // Nothing is filmed in a pause, so nothing has to end; the player hears of it when going on.
+        guard stage == .filming, mayStart else { return }
         if case .stop(let reason) = verdict {
             onEvent(.gaveUp(Self.stopped(because: reason)))
         } else if let since = cooling {
@@ -103,11 +137,11 @@ final class CameraKeeper {
 
     /// The system closes the encoder in the background, so the file is closed first.
     func leftApp() {
-        if stage == .filming { engine.pause(.background) }
+        if stage == .filming, mayStart { engine.pause(.background) }
     }
 
     func cameBack() {
-        if stage == .filming, cooling == nil { Task { await engine.start() } }
+        if stage == .filming, cooling == nil, mayStart { Task { await engine.start() } }
     }
 
     /// A camera can fail without a word; then the screen would claim to film.

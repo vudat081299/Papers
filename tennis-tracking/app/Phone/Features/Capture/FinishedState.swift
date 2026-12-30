@@ -18,6 +18,8 @@ struct FinishedState: Equatable, Sendable {
     var note: String?
     var hasWatch = true
     var isWatchRecording = false
+    /// The player can go on with it, see `ReopenRule`.
+    var canReopen = false
     var trial: PlayedTrial?
     var analysis: AnalysisState?
 

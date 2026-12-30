@@ -17,6 +17,16 @@ struct Caution: Identifiable {
     var id: String { title }
 }
 
+extension WatchModel.PhoneNote {
+    var text: String {
+        switch self {
+        case .paused: return "iPhone tạm dừng"
+        case .playsOn: return "iPhone đang không quay"
+        case .moved: return "iPhone bị xê dịch"
+        }
+    }
+}
+
 extension WatchModel {
     /// Before play, most pressing first.
     var readyCautions: [Caution] {

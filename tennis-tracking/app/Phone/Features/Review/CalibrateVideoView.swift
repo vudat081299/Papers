@@ -6,17 +6,28 @@ import TennisCore
 struct CalibrateVideoView: View {
     let model: ReviewModel
     let url: URL
-    @State private var second = 0.0
+    @State private var second: Double
     @State private var still: VideoStill?
     @State private var isTapping = false
     @State private var failed = false
     @Environment(\.dismiss) private var dismiss
 
+    init(model: ReviewModel, url: URL) {
+        self.model = model
+        self.url = url
+        // Where the lines are missing.
+        _second = State(initialValue: max(0, (model.bundle?.unmarkedAt ?? model.videoStart) - model.videoStart))
+    }
+
     private var duration: Double { max(1, model.bundle?.videoDuration ?? 1) }
-    private var isFirst: Bool { model.bundle?.calibrations.isEmpty ?? true }
+    private var spans: CalibrationSpans { model.bundle?.spans ?? CalibrationSpans([]) }
+    private var isFirst: Bool { !spans.hasLines }
+
+    /// The phone was still being moved, so lines on this picture would hold for no other one.
+    private var isMoving: Bool { still.map { spans.validFrom(markedAt: $0.time) == nil } ?? false }
 
     /// The film does not say it before the lines are marked, but most sessions are filmed as the last one was.
-    private var place: CameraPlace { model.bundle?.calibrations.last?.cameraPlace ?? model.app.settings.cameraPlace }
+    private var place: CameraPlace { model.bundle?.calibrations.last(where: \.hasLines)?.cameraPlace ?? model.app.settings.cameraPlace }
 
     var body: some View {
         NavigationStack {
@@ -27,7 +38,7 @@ struct CalibrateVideoView: View {
         .task(id: second) { await load() }
         .fullScreenCover(isPresented: $isTapping) {
             if let still {
-                CalibrationView(image: still.image, validFrom: isFirst ? model.videoStart : still.time, place: place) { record in
+                CalibrationView(image: still.image, validFrom: holds(from: still.time), place: place) { record in
                     Task {
                         await model.calibrate(record)
                         dismiss()
@@ -36,6 +47,9 @@ struct CalibrateVideoView: View {
             }
         }
     }
+
+    /// The first lines hold from the start of the film, unless the phone was moved before this picture.
+    private func holds(from time: Double) -> Double { isFirst && spans.validFrom(markedAt: time) == time ? model.videoStart : time }
 
     /// The moment of the video to mark the lines on.
     private var chooser: some View {
@@ -53,7 +67,8 @@ struct CalibrateVideoView: View {
     private var next: some View {
         VStack(alignment: .leading, spacing: Space.l) {
             Text(isFirst ? "Chọn lúc không ai che vạch sân" : "Máy bị xê dịch? Chọn ngay sau lúc đó").font(.title2.bold())
-            Button("Đánh dấu trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil)
+            Button("Đánh dấu trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil || isMoving)
+            if isMoving { Notice(.info, text: "Lúc này máy còn đang bị xê dịch. Kéo tới lúc hình đã đứng yên.") }
             if !isFirst {
                 MoreText(["Vạch vàng là lần đánh dấu đang dùng.", "Lần đánh dấu mới áp dụng từ thời điểm bạn chọn trở đi. Phần trước đó giữ như cũ."],
                          title: "Đánh dấu lại thì sao?")

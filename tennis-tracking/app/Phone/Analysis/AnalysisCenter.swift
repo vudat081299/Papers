@@ -24,7 +24,7 @@ final class AnalysisCenter {
     /// Their files are being changed; nothing may start before that is over.
     @ObservationIgnored private var editing: Set<String> = []
 
-    init(repository: SessionRepository) { pipeline = AnalysisPipeline(repository: repository) }
+    init(repository: SessionRepository, joining: @escaping FilmJoining) { pipeline = AnalysisPipeline(repository: repository, joining: joining) }
 
     /// How long the running step still takes; `nil` while that cannot be said.
     func timeLeft(_ id: String) -> String? { current == id ? pace.text : nil }

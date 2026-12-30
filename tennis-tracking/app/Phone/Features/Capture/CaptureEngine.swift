@@ -51,6 +51,10 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     // control
     private var device: AVCaptureDevice?
     private var observers: [NSObjectProtocol] = []
+    /// The player paused. The end of a call, a cooler phone, the app in front again: many things start the camera, and none of them may now.
+    private var isHeld = false
+    /// Where the focus was locked. Nobody promises that it is still there after the camera was off.
+    private var lockedLens: Float?
 
     // media
     private struct Run {
@@ -103,7 +107,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                 let error = note.userInfo?[AVCaptureSessionErrorKey] as? Error
                 Log.fail(.capture, "camera", error)
                 self?.media.async {
-                    self?.away = .unknown
+                    if self?.away != .player { self?.away = .unknown }
                     self?.isInterrupted = true
                 }
                 onEvent(.cameraFailed)
@@ -132,7 +136,11 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     func start() async {
         await withCheckedContinuation { continuation in
             control.async {
-                if !self.session.isRunning { self.session.startRunning() }
+                guard !self.isHeld else { return continuation.resume() }
+                if !self.session.isRunning {
+                    self.session.startRunning()
+                    self.findFocusAgain()
+                }
                 self.media.async {
                     self.away = nil
                     self.lastWritten = Self.hostTime()
@@ -151,11 +159,38 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         media.async { self.failSnapshots() }
     }
 
+    /// The player's pause: the file is closed and the camera is off until `goOn()`. Returns once the film can be looked at.
+    func hold() async {
+        await withCheckedContinuation { continuation in
+            control.async {
+                self.isHeld = true
+                self.media.async {
+                    self.away = .player
+                    self.isInterrupted = true
+                    self.failSnapshots()
+                    if let recorder = self.run?.recorder {
+                        self.run?.recorder = nil
+                        self.close(recorder)
+                    }
+                    self.closes.notify(queue: self.media) { continuation.resume() }
+                }
+                if self.session.isRunning { self.session.stopRunning() }
+            }
+        }
+    }
+
+    /// Returns before the first picture; `resumed` tells of that one.
+    func goOn() async {
+        control.async { self.isHeld = false }
+        await start()
+    }
+
     /// No pictures for a while; the recording stays open and `start()` goes on with it.
     func pause(_ reason: CameraPause) {
         media.async {
+            guard self.away != .player else { return }
             // Pictures already on their way must neither count as filming again nor open a file, which the background refuses.
-            self.away = self.away ?? reason
+            self.away = CameraPause.reason(now: self.away, new: reason)
             self.isInterrupted = true
             self.failSnapshots()
             // Before the file is closed: that takes a while, and "filming again" must not overtake it.
@@ -175,8 +210,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     /// Now, on the clock of `frames.tfrm`.
     func now() -> Double { media.sync { Self.hostTime() + shift } }
 
-    /// Seconds since the camera last delivered a frame that was taken.
-    func silence() -> Double { media.sync { Self.hostTime() - lastWritten } }
+    /// Seconds since the camera last delivered a frame that was taken; none are missed while nobody has started it.
+    func silence() -> Double { media.sync { away == nil ? Self.hostTime() - lastWritten : 0 } }
 
     private func setUp(lens: CameraLens) throws -> AVCaptureDevice {
         guard let camera = AVCaptureDevice.default(lens == .wide ? .builtInWideAngleCamera : .builtInUltraWideCamera, for: .video, position: .back) else { throw CaptureFailure.noCamera }
@@ -215,6 +250,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         let shortest = CMTime(value: 1, timescale: 240)
         if format.minExposureDuration <= shortest, shortest <= format.maxExposureDuration { camera.activeMaxExposureDuration = shortest }
         Self.setAutomatic(camera)
+        lockedLens = nil
         device = camera
         return camera
     }
@@ -250,8 +286,27 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             guard let camera = self.device else { throw CaptureFailure.notRunning }
             try camera.lockForConfiguration()
             defer { camera.unlockForConfiguration() }
-            guard locked else { return Self.setAutomatic(camera) }
+            guard locked else {
+                self.lockedLens = nil
+                return Self.setAutomatic(camera)
+            }
             if camera.isFocusModeSupported(.locked) { camera.focusMode = .locked }
+            self.lockedLens = camera.lensPosition
+        }
+    }
+
+    private func findFocusAgain() {
+        guard let camera = device, let lockedLens, camera.focusMode != .locked || abs(camera.lensPosition - lockedLens) > 0.001 else { return }
+        do {
+            try camera.lockForConfiguration()
+            defer { camera.unlockForConfiguration() }
+            if camera.isLockingFocusWithCustomLensPositionSupported {
+                camera.setFocusModeLocked(lensPosition: lockedLens, completionHandler: nil)
+            } else if camera.isFocusModeSupported(.locked) {
+                camera.focusMode = .locked
+            }
+        } catch {
+            Log.fail(.capture, "lock the focus again", error)
         }
     }
 
@@ -300,6 +355,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     func stopRecording() async throws -> RecordingResult {
+        // The camera may be started for another session afterwards.
+        control.async { self.isHeld = false }
         let run: Run = try await withCheckedThrowingContinuation { continuation in
             media.async {
                 guard let run = self.run else { return continuation.resume(throwing: CaptureFailure.notRunning) }
@@ -315,8 +372,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             }
         }
         for part in run.broken { await VideoParts.cut(part, in: run.folder, seconds: MovieRecorder.playableSeconds) }
-        do { try VideoParts.promoteLongest(in: run.folder) } catch { Log.fail(.writer, "choose the main film", error) }
-        return RecordingResult(dropped: run.dropped, frames: run.frames, parts: VideoParts.existing(in: run.folder).count, isWhole: run.broken.isEmpty)
+        return RecordingResult(dropped: run.dropped, frames: run.frames, isWhole: run.broken.isEmpty)
     }
 
     /// On `media`. `then` runs once the file is closed, well or not.

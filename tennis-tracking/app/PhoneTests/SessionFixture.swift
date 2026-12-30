@@ -113,3 +113,16 @@ struct SessionFixture {
         CalibrationRecord(validFrom: videoStart, imageWidth: 1920, imageHeight: 1080, points: [], homography: camera().m, rmsM: 0)
     }
 }
+
+/// With the joiner of the app.
+extension AnalysisPipeline {
+    init(repository: SessionRepository) {
+        self.init(repository: repository) { folder, progress in try await FilmJoiner(folder: folder).join(progress: progress) }
+    }
+}
+
+extension AnalysisCenter {
+    convenience init(repository: SessionRepository) {
+        self.init(repository: repository) { folder, progress in try await FilmJoiner(folder: folder).join(progress: progress) }
+    }
+}

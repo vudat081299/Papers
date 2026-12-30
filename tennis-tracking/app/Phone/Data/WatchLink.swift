@@ -84,7 +84,8 @@ final class WatchLink {
         onRecordingChange?(old)
     }
 
-    func start(_ info: SessionInfo, byPlayer: Bool) async -> LinkReply { await ask(.start(info, byPlayer: byPlayer)) }
+    func start(_ info: SessionInfo, byPlayer: Bool) async -> LinkReply { await start(info, byPlayer: byPlayer, resume: false) }
+    func start(_ info: SessionInfo, byPlayer: Bool, resume: Bool) async -> LinkReply { await ask(.start(info, byPlayer: byPlayer, resume: resume)) }
     func stop(_ sessionID: String) async -> LinkReply { await ask(.stop(sessionID: sessionID)) }
 
     /// `stored`: also leave it with the system, which hands it over when the Watch app opens or comes back in reach.
