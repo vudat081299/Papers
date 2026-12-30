@@ -175,11 +175,11 @@
       TD.cloud.on(function () { changedUser(); }); changedUser(true);
       if (TD.cloud.arrived) account.landed(TD.cloud.arrived);
     });
-    /** first: lúc mở trang, giữ bộ mẫu vừa mở lại từ lịch sử. */
+    /** first: lúc mở trang. Giữ bộ mẫu vừa mở lại từ lịch sử; chưa đăng nhập thì trang con ghi trong địa chỉ cũng phải còn. */
     function changedUser(first) {
       source = TD.cloud.user() ? 'account' : 'files'; news = '';
       if (TD.cloud.user() && !first) sample = null;
-      cloud.restart(); live.restart(); if (first && sample) showAccount(); else fresh();
+      cloud.restart(); live.restart(); if (first && (sample || source === 'files')) showAccount(); else fresh();
     }
     host.replaceChildren(file, account.el, live.el, says, zone, page);
 
