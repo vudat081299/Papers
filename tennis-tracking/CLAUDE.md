@@ -17,7 +17,8 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 - Đổi thuật toán: trong `analysis/` chạy `python -m tennis_tracking fixtures`, rồi chạy test của cả hai bên.
 - Không bịa số đo. Số từ dữ liệu dựng sẵn phải ghi là dựng sẵn.
 - Không đưa video, bản ghi cảm biến, dữ liệu tải về vào repo.
-- Chữ trong app: tiếng Việt cho người chơi đọc, trừ Start, Stop, Mark. Comment trong code: tiếng Anh, chỉ khi cần nói vì sao.
+- Chữ trong app: tiếng Việt cho người chơi đọc, trừ Start, Stop, Mark. Comment trong code: tiếng Anh, chỉ ở chỗ khó hiểu hoặc cần nói vì sao, thường một dòng.
+- Mỗi file, mỗi kiểu một việc; luật thuần tách khỏi phần gọi thư viện của Apple hay trình duyệt. Chọn cách đơn giản nhất đủ dùng: không thêm lớp, protocol, tuỳ chọn cho việc chưa có.
 - `app/PhoneTests/` là test của app iPhone; file mới đụng thư viện Apple thì thêm bản giả ở `app/PhoneTests/Linux/Stubs/`.
 - Thay model trong app: chạy lệnh `reference` (`analysis/README.md`) để sinh lại `fixtures/model.json`; test trong app so với file ấy.
 - Màn hình, trạng thái mới của app iPhone: thêm trang vào `app/PhoneTests/Gallery/`; workflow chụp mọi trang ở nền sáng, tối và chữ rất to.
