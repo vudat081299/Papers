@@ -64,18 +64,29 @@ struct LinesStep: View {
             StatusPill(severity: lines.agreement, text: "Vạch: \(lines.text)")
             Text("Đã chạm \(lines.points) điểm. Vạch vàng phải trùng vạch thật.").font(.subheadline)
             if let concern = lines.concern { Notice(lines.standing?.level == .poor ? .warning : .info, title: concern.title, text: concern.text) }
+        } else if let age = state.oldLines {
+            Text("App còn vạch bạn đánh dấu \(age), cùng ống kính và chỗ đặt.").font(.subheadline)
+            button("Xem vạch cũ trên hình", .lookAtOldLines)
+            Text("Máy đã nhấc đi thì vạch cũ thường lệch. Khi ấy bạn chỉnh lại từ các điểm cũ.").font(.footnote).foregroundStyle(Palette.faint)
         } else {
             Text("App cần vạch sân để tính chỗ đứng.").font(.subheadline)
             Notice(.info, title: "Máy gắn trên cao? Để sau", text: "Chạm nhiều lần dễ làm máy xê dịch. Ở nhà, bạn chạm trên một hình của video, kết quả như nhau.")
         }
-        Button(state.lines == nil ? "Đánh dấu ngay" : "Đánh dấu lại") { act(.markLines) }
-            .buttonStyle(.fieldGlass)
-            .disabled(!state.isLandscape || !state.isCameraReady)
+        button(state.lines != nil ? "Đánh dấu lại" : state.oldLines != nil ? "Đánh dấu mới" : "Đánh dấu ngay", .markLines)
         Toggle("Khoá nét", isOn: Binding(get: { state.isFocusLocked }, set: { act(.lockFocus($0)) }))
             .tint(Palette.good)
             .frame(minHeight: Touch.small)
             .disabled(!state.isCameraReady)
         Text(state.isFocusLocked ? "Mở khoá thì phải đánh dấu lại." : "Bấm Start thì app tự khoá nét.").font(.footnote).foregroundStyle(Palette.faint)
+    }
+
+    /// Both need a still picture first, which takes a moment.
+    private func button(_ title: String, _ action: CaptureAction) -> some View {
+        Button { act(action) } label: {
+            if state.isTakingStill { ProgressView() } else { Text(title) }
+        }
+        .buttonStyle(.fieldGlass)
+        .disabled(state.isTakingStill || !state.isLandscape || !state.isCameraReady)
     }
 }
 

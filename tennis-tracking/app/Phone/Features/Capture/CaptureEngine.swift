@@ -37,6 +37,9 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         case writerFailed(isFull: Bool)
     }
 
+    /// Of the film and of every still, see `format(of:)`.
+    static let pictureSize = (width: 1920, height: 1080)
+
     /// Some phones have the lens but film with it at 30 frames a second only.
     static let hasUltraWide = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back).flatMap(format(of:)) != nil
 
@@ -258,7 +261,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private static func format(of camera: AVCaptureDevice) -> AVCaptureDevice.Format? {
         camera.formats.filter { format in
             let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
-            return size.width == 1920 && size.height == 1080
+            return Int(size.width) == pictureSize.width && Int(size.height) == pictureSize.height
                 && CMFormatDescriptionGetMediaSubType(format.formatDescription) == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
                 && format.videoSupportedFrameRateRanges.contains { $0.minFrameRate <= 60 && $0.maxFrameRate >= 60 }
         }
@@ -281,17 +284,26 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     /// Focus only: refocusing changes the scale of the picture. Light and colour change over an hour outdoors, so they stay
     /// automatic, within the longest exposure set in `configure`. Zoom never moves after `configure`.
-    func setLocked(_ locked: Bool) async throws {
+    /// `position`: where the focus was locked at another time; `nil` where it is now. Returns where it is locked.
+    @discardableResult
+    func setLocked(_ locked: Bool, at position: Float? = nil) async throws -> Float? {
         try await onControl {
             guard let camera = self.device else { throw CaptureFailure.notRunning }
             try camera.lockForConfiguration()
             defer { camera.unlockForConfiguration() }
             guard locked else {
                 self.lockedLens = nil
-                return Self.setAutomatic(camera)
+                Self.setAutomatic(camera)
+                return nil
             }
-            if camera.isFocusModeSupported(.locked) { camera.focusMode = .locked }
-            self.lockedLens = camera.lensPosition
+            if let position, camera.isLockingFocusWithCustomLensPositionSupported {
+                camera.setFocusModeLocked(lensPosition: position, completionHandler: nil)
+                self.lockedLens = position
+            } else {
+                if camera.isFocusModeSupported(.locked) { camera.focusMode = .locked }
+                self.lockedLens = camera.lensPosition
+            }
+            return self.lockedLens
         }
     }
 
