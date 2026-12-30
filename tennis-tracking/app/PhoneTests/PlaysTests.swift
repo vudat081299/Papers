@@ -51,7 +51,7 @@ final class PlaysTests: XCTestCase {
         // The first minute, one second more of the play that crosses its end, and six seconds later on.
         XCTAssertEqual(timeline.shortSeconds, 67, accuracy: 0.3)
         XCTAssertEqual(try XCTUnwrap(timeline.savedShare), 1 - 67.0 / 500, accuracy: 0.01)
-        XCTAssertNil(PlayTimeline(bundle(hits: [1_400], keeps: .plays))?.savedShare, "already done")
+        for keeps in [FilmRecord.Keeps.plays, .thinned] { XCTAssertNil(PlayTimeline(bundle(hits: [1_400], keeps: keeps))?.savedShare, "already done") }
         XCTAssertNil(PlayTimeline(bundle(hits: []))?.savedShare, "nothing was heard, so nothing is known to be a rest")
     }
 
@@ -92,6 +92,13 @@ final class PlaysTests: XCTestCase {
         XCTAssertTrue(spans.contains(4.8, reach: 0.25))
         XCTAssertEqual(spans.parts(of: 0.1...5.05), [0.1...0.2, 5...5.05])
         XCTAssertEqual(FilmSpans(frames: []).spans, [])
+    }
+
+    func testFewPicturesAreNoBreak() {
+        let frames = [0, 0.1, 1.1, 2.1, 2.2, 5, 6]
+        XCTAssertEqual(FilmSpans(frames: frames, keeps: .thinned).spans, [0...2.2, 5...6])
+        XCTAssertEqual(FilmSpans(frames: frames, keeps: .plays).spans.count, 5)
+        XCTAssertEqual(FilmSpans(frames: frames, keeps: .all), FilmSpans(frames: frames))
     }
 
     // MARK: film.json

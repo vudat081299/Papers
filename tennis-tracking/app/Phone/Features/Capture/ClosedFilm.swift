@@ -41,9 +41,11 @@ struct ClosedFilm: Identifiable, Equatable, Sendable {
 struct SwingLog: Equatable, Sendable {
     /// Two swings are further apart than this.
     private static let sameS = 0.4
+    /// More than a status can repeat.
+    private static let repeated = 400
     private(set) var times: [Double] = []
 
     mutating func add(_ new: [Double]) {
-        for time in new where !times.suffix(40).contains(where: { abs($0 - time) < Self.sameS }) { times.append(time) }
+        for time in new where !times.suffix(Self.repeated).contains(where: { abs($0 - time) < Self.sameS }) { times.append(time) }
     }
 }

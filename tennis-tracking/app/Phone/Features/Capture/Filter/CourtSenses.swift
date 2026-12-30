@@ -19,6 +19,7 @@ final class CourtSenses: @unchecked Sendable {
     private var options = CaptureOptions()
     private var path = BallPath(nil)
     private var sound = SoundSense()
+    // The clock of the film can jump, also back, when another session begins.
     private var isLooking = false
     private var lastLook = -Double.infinity
     private var isWatching = false
@@ -67,7 +68,7 @@ final class CourtSenses: @unchecked Sendable {
     // MARK: What comes out
 
     private func look(at pixels: CVPixelBuffer, _ time: Double, every seconds: Double) {
-        guard !isLooking, time - lastLook >= seconds else { return }
+        guard !isLooking, abs(time - lastLook) >= seconds else { return }
         lastLook = time
         isLooking = true
         people.look(at: pixels) { [weak self] found in
@@ -79,8 +80,8 @@ final class CourtSenses: @unchecked Sendable {
     }
 
     private func watch(_ sample: CMSampleBuffer, _ time: Double) {
-        guard !isWatching, time - lastWatched >= Self.watchEveryS else { return }
-        let isNew = watchedSince == nil || time - lastWatched > Self.longestBreak
+        guard !isWatching, abs(time - lastWatched) >= Self.watchEveryS else { return }
+        let isNew = watchedSince == nil || abs(time - lastWatched) > Self.longestBreak
         if isNew { watchedSince = time }
         lastWatched = time
         isWatching = true

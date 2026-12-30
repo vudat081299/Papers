@@ -51,7 +51,7 @@ public struct CaptureOptions: Codable, Equatable, Sendable {
     public var listens: Bool { slowsCamera || looksForPlays && usesSound }
     public var watchesBall: Bool { looksForPlays && usesPicture }
     public var hearsWatch: Bool { looksForPlays && usesWatch }
-    public var keeps: FilmRecord.Keeps { thinsFilm ? .plays : .all }
+    public var keeps: FilmRecord.Keeps { slowsCamera || thinsFilm ? .thinned : .all }
 
     // MARK: Stored
 

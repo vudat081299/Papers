@@ -4,10 +4,10 @@ import TennisCore
 /// Writes one part of a session from pictures that are already compressed: the film with its sound, and the time of every picture.
 /// What is not appended stays a break in the time line, as after a phone call. Used on one queue only.
 final class EncodedFilm: @unchecked Sendable {
-    /// Closing a film waits this long for the disk.
-    private static let patience = 10.0
-    /// Half a minute of pictures the disk did not take: it will not catch up.
-    private static let mostWaiting = 1_800
+    /// Closing a film waits this long for the disk: two minutes of pictures may come at once. The system gives an app that was left about 30 seconds.
+    private static let patience = 20.0
+    /// Two and a half minutes of pictures the disk did not take: it will not catch up.
+    private static let mostWaiting = 9_000
 
     private let film: URL
     private let frames: FrameLog
@@ -35,11 +35,12 @@ final class EncodedFilm: @unchecked Sendable {
     var isBehind: Bool { waitingFrames.count > 60 || waitingSound.count > 200 }
 
     func append(frames new: [CMSampleBuffer], sound: [CMSampleBuffer]) throws {
+        // What comes now does not count: at the end that is everything that still waited for a verdict.
+        guard waitingFrames.count < Self.mostWaiting else { throw MovieRecorder.Failure.cannotStart }
         if writer == nil, let first = new.first { try open(with: first) }
         waitingFrames += new
         if writer != nil { waitingSound += sound }
         try write()
-        guard waitingFrames.count < Self.mostWaiting else { throw MovieRecorder.Failure.cannotStart }
     }
 
     /// Hands over what the file takes now.
@@ -69,7 +70,17 @@ final class EncodedFilm: @unchecked Sendable {
 
     private var failure: Error { writer?.error ?? MovieRecorder.Failure.cannotStart }
 
-    func flushTimes() throws { try frames.flush() }
+    /// Nothing may be appended for a while, so what still waits goes on into the file by itself.
+    func drain() {
+        do {
+            try write()
+            try frames.flush()
+        } catch {
+            return Log.fail(.writer, "write what still waits", error)
+        }
+        guard video != nil, !waitingFrames.isEmpty || !waitingSound.isEmpty else { return }
+        queue.asyncAfter(deadline: .now() + 0.02) { self.drain() }
+    }
 
     /// Answers with an error when the end of the film is missing. A film without a picture leaves no files.
     func finish(_ completion: @escaping @Sendable (Error?) -> Void) {

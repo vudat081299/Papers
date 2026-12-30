@@ -21,7 +21,7 @@ public enum PlayFinder {
     }
 }
 
-/// Which sounds count. `PlayFinder` asks after the session, `PlayGate` while it is filmed.
+/// Which sounds count.
 enum PlaySound {
     static func isNew(_ hit: Double, after last: Double?) -> Bool { last.map { hit - $0 >= TennisConfig.playMinGap } ?? true }
 

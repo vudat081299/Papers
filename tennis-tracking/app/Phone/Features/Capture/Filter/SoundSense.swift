@@ -38,7 +38,7 @@ struct SoundSense {
             self.rate = rate
             ear = HitListener(sampleRate: rate)
         }
-        if time - end > Self.longestPause || time < start {
+        if abs(time - end) > Self.longestPause {
             start = time
             recent = []
         }

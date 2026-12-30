@@ -88,8 +88,8 @@ public enum WatchState: String, Codable, Sendable { case ready, starting, record
 
 /// The swings of the last seconds, told again in every status, so that one that gets lost takes none of them with it.
 public struct RecentSwings: Equatable, Sendable {
-    /// Four statuses long.
-    static let seconds = 12.0
+    /// Longer than the film waits for the Watch, so that a silence of a minute loses none.
+    public static let seconds = 130.0
 
     public var times: [Double]
     /// Every swing before this moment is known.

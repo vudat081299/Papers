@@ -153,6 +153,9 @@ final class SenseTests: XCTestCase {
         report.seemsEmpty = true
         XCTAssertEqual(state(saving).rows.last?.text, "60 hình/giây, nếu đang quay thì xuống 5 vì sân trống")
         XCTAssertEqual(state(saving, isFilming: true).rows.last?.text, "60 hình/giây vì sân trống")
+        report.backlog = FilmBacklog(seconds: 95, bytes: 140_000_000)
+        XCTAssertEqual(state(saving, isFilming: true).rows.last?.title, "Block")
+        XCTAssertTrue(state(saving, isFilming: true).rows.last?.text.hasPrefix("2 block đang chờ, ") == true)
         report.people = nil
         XCTAssertEqual(state(saving).rows[0].text, "Tìm không được, nên giữ đủ hình")
     }

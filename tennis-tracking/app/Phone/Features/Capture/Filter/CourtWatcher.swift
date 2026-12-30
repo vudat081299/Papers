@@ -21,8 +21,9 @@ final class CourtWatcher: @unchecked Sendable {
         let size = image.extent.size
         let near = last.map { Array(PersonBoxes.around($0, in: size).prefix(1)) } ?? []
         // Vision misses small people in the whole picture, so nobody is said to be away before every part was enlarged.
-        let everywhere = PersonBoxes.everywhere(size)
-        for region in everywhere.prefix(1) + near + everywhere.dropFirst() {
+        var regions = PersonBoxes.everywhere(size)
+        regions.insert(contentsOf: near, at: min(1, regions.count))
+        for region in regions {
             let people = try autoreleasepool { try detector.detect(in: image, regions: [region]) }
             guard let first = people.first else { continue }
             last = first

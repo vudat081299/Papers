@@ -12,130 +12,128 @@ final class FilmFilterTests: XCTestCase {
     private static let start = 1_000.0
     private static let rate = 16_000.0
 
-    /// Quiet noise with sharp knocks, a tenth of a second from `from` on. Always the same.
-    private func sound(from: Double, knocks: [Double]) -> [Float] {
-        (0..<Int(Self.rate / 10)).map { index in
-            let time = from + Double(index) / Self.rate
-            var value = 0.004 * sin(Double((index * 7919) % 6007))
-            for knock in knocks where time >= knock && time < knock + 0.03 { value += 0.8 * exp(-(time - knock) * 90) * sin((time - knock) * 2 * .pi * 3_000) }
-            return Float(value)
-        }
+    private func options(_ change: (inout CaptureOptions) -> Void = { _ in }) -> CaptureOptions {
+        var options = CaptureOptions()
+        options.saves = true
+        change(&options)
+        return options
     }
 
-    /// Runs `seconds` of filming at two key frames a second and returns which half seconds were kept, in seconds since the start.
-    private func kept(_ seconds: Int, knocks: [Double], silence: ClosedRange<Double>? = nil, isZero: Bool = false, look: ((Double) -> Bool?)? = nil,
-                      block: ClosedRange<Double>? = nil, swings: [Double]? = nil, lost: (Double) -> Bool = { _ in false }) -> (kept: [Double], filter: PlayFilter) {
-        var filter = PlayFilter(from: Self.start)
-        var film = WaitingFilm<Double>()
-        var kept: [Double] = []
+    /// Films `seconds` at ten pictures a second, every fifth a key frame, and returns the times of the stored ones, in seconds since the start.
+    /// `sounds` are told a second late, `swings` every three seconds. `lost`: that message of the Watch never arrives.
+    private func stored(_ seconds: Int, _ options: CaptureOptions, sounds: [Double] = [], unsure: [Double] = [], swings: [Double]? = nil,
+                        deaf: ClosedRange<Double>? = nil, trial: ClosedRange<Double>? = nil, lost: (Double) -> Bool = { _ in false }) -> [Double] {
+        var filter = PlayFilter(options, from: Self.start)
+        var film = WaitingFilm<Double>(maxSeconds: 1_000, maxBytes: .max)
+        var stored: [Double] = []
         for tenth in 0..<seconds * 10 {
-            let time = Double(tenth) / 10
-            let host = Self.start + time
-            if let block, abs(time - block.lowerBound) < 0.01 { filter.setBlock(since: host, now: host) }
-            if let block, abs(time - block.upperBound) < 0.01 { filter.setBlock(since: nil, now: host) }
-            if let look, tenth % 10 == 0 {
-                filter.startLook(at: host)
-                filter.endLook(at: host, sees: look(time))
+            let time = Double(tenth) / 10, host = Self.start + time
+            if let trial, abs(time - trial.lowerBound) < 0.01 { filter.setTrial(since: host, now: host) }
+            if let trial, abs(time - trial.upperBound) < 0.01 { filter.setTrial(since: nil, now: host) }
+            for (list, isBall) in [(sounds, true), (unsure, false)] {
+                for sound in list where abs(sound + 1 - time) < 0.05 {
+                    filter.take(.sound(CourtSound(.init(t: Self.start + sound, loudness: -20), confidence: isBall ? 0.9 : 0.1, options)))
+                }
             }
-            if silence.map({ $0.contains(time) }) ?? false {
-                if isZero { filter.hear([Float](repeating: 0, count: 1600), rate: Self.rate, at: host) }
-            } else {
-                filter.hear(sound(from: time, knocks: knocks), rate: Self.rate, at: host)
+            if time > 1, deaf?.contains(time) != true {
+                let from = deaf.map { time > $0.upperBound ? $0.upperBound : 0 } ?? 0
+                if time - 1 > from { filter.take(.heard(Self.start + from...host - 1)) }
             }
-            // The Watch speaks every three seconds, of what it knew a second and a half ago. `lost`: not this time.
             if let swings, tenth % 30 == 0, !lost(time) {
-                filter.take(RecentSwings(swings.filter { $0 < time - 1.5 }, until: time - 1.5).moved(by: Self.start))
+                filter.take(.swings(RecentSwings(swings.filter { $0 < time - 1.5 }, until: time - 1.5).moved(by: Self.start)))
             }
             film.add(frame: time, at: host, isKey: tenth % 5 == 0, bytes: 1)
-            kept += film.settle { filter.verdict($0, now: host) }.frames
+            stored += film.settle { filter.verdict($0, now: host) }.frames
         }
-        let end = Self.start + Double(seconds)
-        kept += film.settle(isOver: true) { filter.verdict($0, now: end) }.frames
-        return (kept, filter)
+        return stored + film.settle(isOver: true) { _ in .wait }.frames
     }
 
-    func testRestsAreLeftOutAndPlaysAreWhole() {
-        let kept = kept(200, knocks: [100, 101.5, 103]).kept
-        XCTAssertEqual(kept.filter { $0 < 60 }.count, 600, "the first minute is always kept")
-        XCTAssertTrue(stride(from: 97.1, to: 105.9, by: 0.1).allSatisfy { time in kept.contains { abs($0 - time) < 0.01 } })
-        XCTAssertFalse(kept.contains { $0 > 61 && $0 < 96 })
-        // What nobody can judge any more at Stop is kept, the rest before it is not.
-        XCTAssertFalse(kept.contains { $0 > 107 && $0 < 194 })
-        XCTAssertTrue(kept.contains { $0 > 198 })
-        XCTAssertEqual(kept, kept.sorted())
+    private func count(_ stored: [Double], _ range: Range<Double>) -> Int { stored.filter { range.contains($0 + 0.001) }.count }
+    private func isWhole(_ stored: [Double], _ range: Range<Double>) -> Bool { count(stored, range) == Int(((range.upperBound - range.lowerBound) * 10).rounded()) }
+
+    // MARK: Blocks
+
+    func testRestsAreThinnedAndPlaysAreWhole() {
+        let film = stored(400, options(), sounds: [115, 118, 121, 125], swings: [])
+        XCTAssertTrue(isWhole(film, 0..<60), "the first minute")
+        XCTAssertTrue(isWhole(film, 110..<130), "a play over the edge of two blocks, with five seconds on both sides")
+        XCTAssertEqual(count(film, 61..<109), 96, "two pictures a second in a rest")
+        XCTAssertEqual(count(film, 131..<299), 336)
+        XCTAssertTrue(isWhole(film, 300..<400), "what still waited at Stop")
+        XCTAssertEqual(film, film.sorted())
     }
 
-    func testAKnockWithNobodyThereCountsOnlyOnceSomebodyWasSeen() {
-        XCTAssertFalse(kept(140, knocks: [100], look: { $0 < 50 }).kept.contains { $0 > 62 && $0 < 130 })
-        XCTAssertTrue(kept(140, knocks: [100], look: { _ in false }).kept.contains { abs($0 - 100) < 0.01 }, "the camera may simply find nobody from there")
-        XCTAssertTrue(kept(140, knocks: [100], look: { $0 < 50 ? true : nil }).kept.contains { abs($0 - 100) < 0.01 }, "looks that failed say nothing")
+    func testARestHasAsManyPicturesAsWasChosen() {
+        // Key frames are half a second apart here, so five a second are for the encoder.
+        for (rate, pictures) in [(1, 50), (2, 100)] { XCTAssertEqual(count(stored(300, options { $0.restFPS = rate }, swings: []), 65..<115), pictures) }
+        var film = WaitingFilm<Int>(maxSeconds: .infinity, maxBytes: .max)
+        for index in 0..<100 { film.add(frame: index, at: Double(index) / 60, isKey: index % 12 == 0, bytes: 1) }
+        XCTAssertEqual(film.settle { _ in .thin(perSecond: 5) }.frames, stride(from: 0, to: 96, by: 12).map { $0 })
     }
+
+    func testABlockWaitsForTheWatch() {
+        var filter = PlayFilter(options(), from: 0)
+        filter.take(.heard(0...130))
+        XCTAssertEqual(filter.verdict(60...60.5, now: 179.9), .wait)
+        XCTAssertEqual(filter.verdict(119.5...120, now: 179.9), .wait)
+        XCTAssertEqual(filter.verdict(60...60.5, now: 180), .thin(perSecond: 2), "the Watch never said a word")
+        // It tells of a swing after fifty seconds of silence.
+        filter.take(.swings(RecentSwings([100], until: 150)))
+        XCTAssertEqual(filter.verdict(100...100.5, now: 180), .keep)
+        XCTAssertEqual(PlayFilter.waitS(options { ($0.usesWatch, $0.marginS, $0.playEndS) = (false, 10, 8) }), 21)
+    }
+
+    func testSwingsThatComeLateCount() {
+        let film = stored(300, options(), swings: [100]) { (99..<150).contains($0) }
+        XCTAssertTrue(isWhole(film, 95..<105))
+        XCTAssertEqual(count(film, 106..<116), 20)
+    }
+
+    // MARK: Doubt
 
     func testWithoutSoundEverythingIsKept() {
-        for isZero in [false, true] {
-            let kept = kept(200, knocks: [], silence: 90...130, isZero: isZero).kept
-            XCTAssertTrue(stride(from: 88.0, to: 132, by: 0.1).allSatisfy { time in kept.contains { abs($0 - time) < 0.01 } })
-            XCTAssertFalse(kept.contains { $0 > 62 && $0 < 85 })
-            XCTAssertFalse(kept.contains { $0 > 140 && $0 < 190 })
-        }
-        XCTAssertEqual(kept(120, knocks: [], silence: 0...200).kept.count, 1_200, "a film without a microphone")
+        let film = stored(400, options(), swings: [], deaf: 100...150)
+        XCTAssertTrue(isWhole(film, 95..<155))
+        XCTAssertEqual(count(film, 61..<90), 58)
+        XCTAssertEqual(count(film, 160..<200), 80)
+        XCTAssertEqual(stored(300, options(), swings: [], deaf: 0...300).count, 3_000, "a film without a microphone")
     }
 
-    func testABlockOfATrialIsKeptWhole() {
-        let kept = kept(200, knocks: [], block: 90...120).kept
-        XCTAssertTrue(stride(from: 88.0, to: 122, by: 0.1).allSatisfy { time in kept.contains { abs($0 - time) < 0.01 } })
-        XCTAssertFalse(kept.contains { ($0 > 62 && $0 < 85) || ($0 > 125 && $0 < 190) })
+    func testOnlyTheWatchAndItIsSilent() {
+        let film = stored(400, options { ($0.usesSound, $0.usesPicture) = (false, false) }, swings: [70]) { $0 > 130 }
+        XCTAssertTrue(isWhole(film, 65..<75))
+        XCTAssertEqual(count(film, 80..<110), 60)
+        XCTAssertTrue(isWhole(film, 130..<240))
     }
 
-    func testALookThatNeverEndsHoldsNothingUp() {
-        var filter = PlayFilter(from: 0)
-        for tenth in 0..<1_200 { filter.hear(sound(from: Double(tenth) / 10, knocks: []), rate: Self.rate, at: Double(tenth) / 10) }
-        filter.startLook(at: 100)
-        XCTAssertEqual(filter.verdict(100...100.5, now: 102), .wait)
-        XCTAssertEqual(filter.verdict(100...100.5, now: 120), .drop)
+    func testASoundThatMayBeSomethingElse() {
+        XCTAssertTrue(isWhole(stored(300, options(), unsure: [100], swings: []), 95..<105))
+        XCTAssertEqual(count(stored(300, options { $0.keepsUnsureSounds = false }, unsure: [100], swings: []), 95..<105), 20)
     }
 
-    // MARK: The Watch
-
-    private func isWhole(_ kept: [Double], around swing: Double) -> Bool {
-        stride(from: swing - 2.9, to: swing + 2.95, by: 0.1).allSatisfy { time in kept.contains { abs($0 - time) < 0.01 } }
+    func testATurnOfATrialIsKeptWhole() {
+        let film = stored(400, options(), swings: [], trial: 90...150)
+        XCTAssertTrue(isWhole(film, 85..<155))
+        XCTAssertEqual(count(film, 160..<200), 80)
     }
 
-    /// Nothing is heard and nobody is seen, only the wrist moves.
-    func testASwingKeepsItsPartWithoutASound() {
-        let swings = [100.0, 131.2, 163.4]
-        let whole = kept(200, knocks: [], look: { $0 < 50 }, swings: swings).kept
-        // Every second message is lost.
-        let halved = kept(200, knocks: [], swings: swings) { Int($0) % 6 == 0 }.kept
-        for kept in [whole, halved] {
-            XCTAssertTrue(swings.allSatisfy { isWhole(kept, around: $0) })
-            XCTAssertFalse(kept.contains { ($0 > 62 && $0 < 96) || ($0 > 104 && $0 < 127) || ($0 > 168 && $0 < 185) })
-        }
-    }
-
-    func testASilentWatchLeavesItToTheSound() {
-        let kept = kept(260, knocks: [150], swings: [100, 180, 230]) { (106..<220).contains($0) }.kept
-        XCTAssertTrue(isWhole(kept, around: 100))
-        XCTAssertTrue(isWhole(kept, around: 150))
-        XCTAssertFalse(kept.contains { ($0 > 105 && $0 < 146) || ($0 > 154 && $0 < 226) }, "nothing is kept only because the Watch is silent")
-        XCTAssertTrue(isWhole(kept, around: 230), "and it counts again once it speaks")
-    }
-
-    func testWithoutAWatchNothingWaitsForIt() {
-        var filter = PlayFilter(from: 0)
-        for tenth in 0..<1_100 { filter.hear(sound(from: Double(tenth) / 10, knocks: []), rate: Self.rate, at: Double(tenth) / 10) }
-        XCTAssertEqual(filter.verdict(100...100.5, now: 110), .drop)
-        filter.take(RecentSwings([], until: 102))
-        XCTAssertEqual(filter.verdict(100...100.5, now: 110), .wait)
-        XCTAssertEqual(filter.verdict(100...100.5, now: 112), .drop)
-        filter.take(RecentSwings([102.5], until: 104))
-        XCTAssertEqual(filter.verdict(100...100.5, now: 110), .keep)
+    func testCoverage() {
+        var coverage = Coverage()
+        coverage.add(0...10)
+        coverage.add(0...12)
+        coverage.add(20...30)
+        XCTAssertTrue(coverage.covers(3...12))
+        XCTAssertFalse(coverage.covers(11...21))
+        coverage.add(11...20)
+        XCTAssertTrue(coverage.covers(11...21))
+        coverage.forget(before: 40)
+        XCTAssertFalse(coverage.covers(25...26))
     }
 
     // MARK: The queue
 
     func testGroupsGoTogetherWithTheirSound() {
-        var film = WaitingFilm<String>()
+        var film = WaitingFilm<String>(maxSeconds: 60, maxBytes: .max)
         XCTAssertFalse(film.add(frame: "lost", at: 0.9, isKey: false, bytes: 1), "it needs a picture that is not here")
         for (index, time) in stride(from: 1.0, to: 3, by: 0.25).enumerated() {
             film.add(frame: "p\(time)", at: time, isKey: index % 2 == 0, bytes: 1)
@@ -154,6 +152,21 @@ final class FilmFilterTests: XCTestCase {
         XCTAssertEqual(ready.frames, ["p2.5", "p2.75"])
     }
 
+    func testAThinnedGroupKeepsItsKeyFrameAndAllItsSound() {
+        var film = WaitingFilm<String>(maxSeconds: 60, maxBytes: .max)
+        for (index, time) in stride(from: 1.0, to: 3, by: 0.25).enumerated() {
+            film.add(frame: "p\(time)", at: time, isKey: index % 2 == 0, bytes: 1)
+            film.add(sound: "s\(time)", at: time + 0.1)
+        }
+        XCTAssertEqual(film.seconds, 1.75)
+        XCTAssertEqual(film.bytes, 8)
+        let ready = film.settle { _ in .thin(perSecond: 2) }
+        XCTAssertEqual(ready.frames, ["p1.0", "p1.5", "p2.0"])
+        XCTAssertEqual(ready.sound, ["s1.0", "s1.25", "s1.5", "s1.75", "s2.0", "s2.25"])
+        XCTAssertEqual(film.keptSeconds, 0)
+        XCTAssertEqual(film.bytes, 2)
+    }
+
     func testMemoryHasACeiling() {
         var film = WaitingFilm<Int>(maxSeconds: 5, maxBytes: 1_000)
         var kept = 0
@@ -167,7 +180,7 @@ final class FilmFilterTests: XCTestCase {
     }
 
     func testABreakBelongsToNoGroup() {
-        var film = WaitingFilm<String>()
+        var film = WaitingFilm<String>(maxSeconds: 60, maxBytes: .max)
         film.add(frame: "a", at: 0, isKey: true, bytes: 1)
         film.add(sound: "in the break", at: 5)
         film.add(frame: "b", at: 10, isKey: true, bytes: 1)

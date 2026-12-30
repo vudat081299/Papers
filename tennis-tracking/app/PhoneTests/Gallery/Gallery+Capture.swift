@@ -25,6 +25,7 @@ extension Gallery {
         (report.swingAt, report.swingsUntil) = (isPlaying ? 98 : 60, 98)
         report.playingBy = isPlaying ? [.sound, .watch] : []
         report.framesPerSecond = 60
+        if isFilming { report.backlog = FilmBacklog(seconds: 95, bytes: 140_000_000) }
         return SenseState(options: options, isFilming: isFilming, report: report)
     }
 

@@ -30,7 +30,7 @@ final class FrameEncoder: @unchecked Sendable {
     private var lastOutput: Double?
 
     /// `codec`: another one than HEVC only where there is no encoder for it, as in some simulators.
-    init(codec: CMVideoCodecType = kCMVideoCodecType_HEVC, framesPerSecond: Int, queue: DispatchQueue, onOutput: @escaping (Output) -> Void) throws {
+    init(codec: CMVideoCodecType = kCMVideoCodecType_HEVC, framesPerSecond: Int, secondsPerKey: Double, queue: DispatchQueue, onOutput: @escaping (Output) -> Void) throws {
         self.queue = queue
         self.onOutput = onOutput
         var made: VTCompressionSession?
@@ -44,7 +44,7 @@ final class FrameEncoder: @unchecked Sendable {
             kVTCompressionPropertyKey_AllowFrameReordering: false,
             kVTCompressionPropertyKey_AverageBitRate: Int(CaptureSafety.videoBitsPerSecond(framesPerSecond)),
             kVTCompressionPropertyKey_ExpectedFrameRate: framesPerSecond,
-            kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration: FilmSettings.keyFrameSeconds,
+            kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration: secondsPerKey,
         ]
         for (key, value) in settings {
             let status = VTSessionSetProperty(session, key: key, value: value as CFTypeRef)

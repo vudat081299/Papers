@@ -1,6 +1,7 @@
 @preconcurrency import AVFoundation
 import CoreImage
 import TennisCore
+import UIKit
 
 struct Snapshot: @unchecked Sendable {
     let image: CGImage
@@ -124,6 +125,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                 }
                 onEvent(.cameraFailed)
             },
+            // The pictures that wait take most of the memory.
+            center.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil) { [weak self] _ in self?.flush() },
         ]
     }
 
@@ -216,6 +219,22 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             } else {
                 do { try recorder.pause() } catch { Log.fail(.writer, "save frame times", error) }
             }
+        }
+    }
+
+    /// Whatever waits goes into the file whole.
+    private func flush() {
+        media.async {
+            guard let recorder = self.run?.recorder else { return }
+            Log.note(.writer, "memory is short, the film is written out")
+            do { try recorder.pause() } catch { Log.fail(.writer, "write out the film", error) }
+        }
+    }
+
+    /// Every file that was to be closed is closed.
+    func whenClosed() async {
+        await withCheckedContinuation { continuation in
+            media.async { self.closes.notify(queue: self.media) { continuation.resume() } }
         }
     }
 
@@ -516,12 +535,12 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         media.async {
             let swings = swings.moved(by: Self.hostTime() + self.shift - Date().timeIntervalSince1970)
             self.senses.take(swings)
-            self.run?.recorder?.take(swings)
         }
     }
 
     /// What `senses` found out.
     private func take(_ news: SenseNews) {
+        run?.recorder?.take(news)
         pace?.take(news)
         // At one picture a second the next one is far away.
         if isSlow { keepPace(at: Self.hostTime() + shift) }
@@ -551,7 +570,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     private func report(at time: Double) {
-        guard let (report, line) = board.see(at: time, level: senses.level, seemsEmpty: pace?.isSlow(at: time) == true) else { return }
+        guard let (report, line) = board.see(at: time, level: senses.level, seemsEmpty: pace?.isSlow(at: time) == true, backlog: run?.recorder?.backlog) else { return }
         if run != nil, let line { Log.note(.capture, line) }
         onEvent(.sensed(report))
     }

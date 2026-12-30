@@ -101,7 +101,7 @@ final class PlayerLocator {
     func run(progress: (Double) -> Void, save: (Checkpoint) async throws -> Void) async throws -> Double? {
         // The list of frames can be longer than the video when the recording was cut off.
         let duration = min(bundle.videoDuration, reader.duration)
-        let film = FilmSpans(frames: bundle.frames)
+        let film = FilmSpans(frames: bundle.frames, keeps: bundle.film?.keeps)
         // Where a rest was left out there is no key frame to read, and nothing to see. Without lines nothing seen has a place.
         let spans = bundle.spans
         let plan = FrameSampler.plan(duration: duration, strokes: strokes.map { $0 - start })

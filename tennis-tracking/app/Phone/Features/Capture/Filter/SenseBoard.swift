@@ -21,6 +21,8 @@ struct SenseReport: Equatable, Sendable {
     var framesPerSecond = 0
     /// The camera slows down, or would if it were filming.
     var seemsEmpty = false
+    /// `nil` when the film is written at once.
+    var backlog: FilmBacklog?
 }
 
 /// Collects the news for the panel and for the log. It only knows this moment: the film is decided later, when the Watch had time to tell.
@@ -52,7 +54,7 @@ struct SenseBoard {
     }
 
     /// Asked with every picture; answers twice a second. `line`: a play began or ended.
-    mutating func see(at now: Double, level: Double?, seemsEmpty: Bool = false) -> (report: SenseReport, line: String?)? {
+    mutating func see(at now: Double, level: Double?, seemsEmpty: Bool = false, backlog: FilmBacklog? = nil) -> (report: SenseReport, line: String?)? {
         pictures.append(now)
         guard now - lastReport >= Self.reportEveryS || now < lastReport else { return nil }
         lastReport = now
@@ -62,6 +64,7 @@ struct SenseBoard {
         report.now = now
         report.level = level
         report.seemsEmpty = seemsEmpty
+        report.backlog = backlog
         report.framesPerSecond = pictures.count
         report.playingBy = rally.playing(at: now)
         let isPlaying = !report.playingBy.isEmpty

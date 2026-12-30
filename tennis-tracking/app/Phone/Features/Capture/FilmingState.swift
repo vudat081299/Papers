@@ -38,7 +38,7 @@ struct FilmingState: Equatable, Sendable {
     /// Until the storage is full, at the rate of the film.
     var minutesLeft: Double?
     var droppedFrames = 0
-    /// What is stored so far when rests are left out; `nil` when everything is.
+    /// What is stored whole so far when rests are thinned out; `nil` when everything is.
     var keptSeconds: Double?
     /// `nil`: the player does not want to see it.
     var senses: SenseState?
@@ -98,7 +98,7 @@ struct FilmingState: Equatable, Sendable {
     /// Verdicts come some seconds late, so this is what is certain by now.
     func kept(at now: Date) -> String? {
         guard let keptSeconds, let all = filmed(at: now) else { return nil }
-        return "Đã giữ \(Format.spokenDuration(min(keptSeconds, all))), bỏ lúc nghỉ"
+        return "Đủ hình \(Format.spokenDuration(min(keptSeconds, all))), lúc nghỉ hình thưa"
     }
 
     /// Below an alarm about the Watch: what still works. `nil` while the camera stands still.

@@ -2,8 +2,8 @@ import Foundation
 import XCTest
 @testable import TennisCore
 
-/// Which parts of the film are kept while it is made. It must agree with what is found in the whole film afterwards.
-final class PlayGateTests: XCTestCase {
+/// What is heard and felt while the film is made.
+final class HitListenerTests: XCTestCase {
     private static let rate = 16_000.0
 
     /// Steady noise with short loud sounds at the given times, counted from the start.
@@ -120,83 +120,6 @@ final class PlayGateTests: XCTestCase {
         XCTAssertNil(listener.heardUntil)
     }
 
-    /// Every frame after the first minute gets the verdict of `PlayFinder`, however the sounds and looks come in.
-    func testTheGateAgreesWithTheFinder() {
-        for seed in UInt64(1)...12 {
-            var random = SplitMix64(seed: seed)
-            let end = 400.0
-            let hits = randomHits(until: end, seed: seed + 100)
-            // Nobody looks for a while, then nobody is there for a while.
-            let looks = stride(from: 0.25, to: end, by: 1).filter { !(150..<200).contains($0) }
-                .map { t in (t: t, sees: !(250..<330).contains(t) && random.next() % 4 > 0) }
-            let plays = PlayFinder.plays(hits: hits, strokes: [], looks: looks, from: 0, to: end)
-            func isInPlay(_ t: Double) -> Bool { plays.contains { $0.startT <= t && t <= $0.endT } }
-
-            var gate = PlayGate(from: 0)
-            var waiting: [Double] = [], kept: Set<Double> = [], longest = 0.0
-            var (nextHit, nextLook) = (0, 0)
-            for step in 1...Int(end * 10) {
-                let now = Double(step) / 10
-                waiting.append(now - 0.05)
-                while nextHit < hits.count, hits[nextHit] < now { gate.hit(hits[nextHit]); nextHit += 1 }
-                while nextLook < looks.count, looks[nextLook].t < now { gate.look(looks[nextLook].t, sees: looks[nextLook].sees); nextLook += 1 }
-                while let frame = waiting.first {
-                    let verdict = gate.verdict(frame, heardUntil: now)
-                    if verdict == .wait { break }
-                    if verdict == .keep { kept.insert(frame) }
-                    XCTAssertEqual(verdict == .keep, frame < 60 || isInPlay(frame), "seed \(seed), frame \(frame)")
-                    waiting.removeFirst()
-                }
-                longest = max(longest, now - (waiting.first ?? now))
-            }
-            XCTAssertLessThan(longest, 6.2, "three seconds until the last sound that matters, three more until somebody is seen")
-            XCTAssertTrue(kept.contains { $0 > 60 })
-            XCTAssertLessThan(kept.count, Int(end * 10) - 50)
-        }
-    }
-
-    /// The swings of the Watch come seconds late, newest first, again and again, and some of the messages get lost.
-    func testTheGateAgreesWithTheFinderAboutSwings() {
-        for seed in UInt64(1)...12 {
-            var random = SplitMix64(seed: seed)
-            let end = 400.0
-            let hits = randomHits(until: end, seed: seed + 200).filter { !(100..<300).contains($0) }
-            let strokes = randomHits(until: end, seed: seed + 300).filter { Int($0 / 40) % 2 == 0 }
-            // Nobody is ever seen, which must not count against a swing.
-            let looks = stride(from: 0.25, to: end, by: 1).map { (t: $0, sees: false) }
-            let plays = PlayFinder.plays(hits: hits, strokes: strokes, looks: looks, from: 0, to: end)
-
-            var gate = PlayGate(from: 0)
-            var waiting: [Double] = [], strokesUntil = 0.0, longest = 0.0, dropped = 0
-            var (nextHit, nextLook, isLost) = (0, 0, false)
-            for step in 1...Int(end * 10) {
-                let now = Double(step) / 10
-                waiting.append(now - 0.05)
-                while nextHit < hits.count, hits[nextHit] < now { gate.hit(hits[nextHit]); nextHit += 1 }
-                while nextLook < looks.count, looks[nextLook].t < now { gate.look(looks[nextLook].t, sees: false); nextLook += 1 }
-                if step % 30 == 0 {
-                    // Never two in a row.
-                    isLost = !isLost && random.next() % 3 == 0
-                    if !isLost {
-                        let news = RecentSwings(strokes.filter { $0 < now - 1 }, until: now - 1.5)
-                        news.times.reversed().forEach { gate.stroke($0) }
-                        strokesUntil = news.until
-                    }
-                }
-                while let frame = waiting.first {
-                    let verdict = gate.verdict(frame, heardUntil: now, strokesUntil: strokesUntil)
-                    if verdict == .wait { break }
-                    XCTAssertEqual(verdict == .keep, frame < 60 || plays.contains { $0.startT <= frame && frame <= $0.endT }, "seed \(seed), frame \(frame)")
-                    if verdict == .drop { dropped += 1 }
-                    waiting.removeFirst()
-                }
-                longest = max(longest, now - (waiting.first ?? now))
-            }
-            XCTAssertGreaterThan(dropped, 100)
-            XCTAssertLessThan(longest, 3 + 1.5 + 6 + 0.2, "one lost message still leaves time before the limit of the memory")
-        }
-    }
-
     func testTheLastSwingsAreToldAgain() throws {
         var counter = SwingCounter()
         XCTAssertNil(counter.knownUntil)
@@ -204,31 +127,8 @@ final class PlayGateTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(counter.knownUntil), 129.95, accuracy: 0.05, "the last one may still give way to a faster one")
         let swings = RecentSwings(counter.times, until: try XCTUnwrap(counter.knownUntil)).moved(by: 1_000)
         XCTAssertEqual(swings.until, 1_129.95, accuracy: 0.05)
-        XCTAssertEqual(swings.times.map { ($0 * 10).rounded() / 10 }.prefix(2), [1_119, 1_125])
-        XCTAssertGreaterThan(swings.times.count, 1)
-    }
-
-    /// From the microphone to the verdict: no frame of a play is lost.
-    func testFromTheMicrophoneToTheVerdict() {
-        let hits = randomHits(until: 170, seed: 9)
-        let samples = sound(hits, seconds: 180)
-        let plays = PlayFinder.plays(hits: ClapFinder.onsets(samples: samples, sampleRate: Self.rate, startTime: 0), strokes: [], looks: [], from: 0, to: 180)
-        var gate = PlayGate(from: 0)
-        var waiting = stride(from: 0.02, to: 180, by: 0.1).map { $0 }[...]
-        var dropped = 0
-        listen(samples, from: 0) { listener, new, _ in
-            new.forEach { gate.hit($0) }
-            guard let until = listener.heardUntil else { return }
-            while let frame = waiting.first, frame < until {
-                let verdict = gate.verdict(frame, heardUntil: until)
-                if verdict == .wait { break }
-                XCTAssertEqual(verdict == .keep, frame < 60 || plays.contains { $0.startT <= frame && frame <= $0.endT }, "frame \(frame)")
-                if verdict == .drop { dropped += 1 }
-                waiting.removeFirst()
-            }
-        }
-        XCTAssertGreaterThan(dropped, 0)
-        XCTAssertLessThan(waiting.count, 60)
+        XCTAssertEqual(swings.times.map { ($0 * 10).rounded() / 10 }.prefix(3), [1_102, 1_119, 1_125])
+        XCTAssertEqual(RecentSwings([99, 101], until: 230).times, [101], "two minutes and a little more")
     }
 }
 

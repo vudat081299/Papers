@@ -1,9 +1,9 @@
 /// `film.json`: what the camera was asked to do. The times are on the video clock.
 public struct FilmRecord: Codable, Equatable, Sendable {
-    public enum Keeps: String, Codable, Sendable { case all, plays }
+    public enum Keeps: String, Codable, Sendable { case all, plays, thinned }
 
     public var device: DeviceInfo
-    /// `plays`: what lies between the plays was left out while filming.
+    /// `plays`: what lies between the plays was left out. `thinned`: every second is there, but rests or an empty court may have few pictures.
     public var keeps: Keeps
     /// When Start and Stop were pressed.
     public var fromT: Double

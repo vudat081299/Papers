@@ -25,7 +25,8 @@ struct SenseState: Equatable, Sendable {
     var rows: [Row] {
         guard !isOff, let report else { return [] }
         return [options.slowsCamera ? people(report) : nil, options.listens ? sound(report) : nil, options.watchesBall ? ball(report) : nil,
-                options.hearsWatch ? watch(report) : nil, options.looksForPlays ? play(report) : nil, camera(report)].compactMap { $0 }
+                options.hearsWatch ? watch(report) : nil, options.looksForPlays ? play(report) : nil, camera(report),
+                report.backlog.map(waiting)].compactMap { $0 }
     }
 
     /// Drawn on the picture, in shares of it.
@@ -85,6 +86,8 @@ struct SenseState: Equatable, Sendable {
         guard options.slowsCamera, report.seemsEmpty else { return Row(title: "Camera", text: rate) }
         return Row(title: "Camera", text: isFilming ? "\(rate) vì sân trống" : "\(rate), nếu đang quay thì xuống \(options.emptyFPS) vì sân trống")
     }
+
+    private func waiting(_ backlog: FilmBacklog) -> Row { Row(title: "Block", text: "\(backlog.blocks) block đang chờ, \(Format.bytes(Int64(backlog.bytes)))") }
 
     private func seconds(_ time: Double, _ report: SenseReport) -> String { "\(Int(max(0, report.now - time))) giây" }
     private func ago(_ time: Double, _ report: SenseReport) -> String { "cách đây \(seconds(time, report))" }

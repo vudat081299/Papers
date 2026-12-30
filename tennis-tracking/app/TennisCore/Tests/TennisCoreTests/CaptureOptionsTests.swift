@@ -14,7 +14,7 @@ final class CaptureOptionsTests: XCTestCase {
             let options = options(court: court, plays: plays)
             XCTAssertEqual(options.slowsCamera, court)
             XCTAssertEqual(options.thinsFilm, plays)
-            XCTAssertEqual(options.keeps, plays ? .plays : .all)
+            XCTAssertEqual(options.keeps, court || plays ? .thinned : .all)
         }
     }
 

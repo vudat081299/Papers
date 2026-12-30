@@ -68,10 +68,11 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
     var frameCount: Int { frames.times.count }
     var taken: Int { frameCount }
     var keptSeconds: Double? { nil }
+    var backlog: FilmBacklog? { nil }
 
     func pause() throws { try frames.flush() }
     func setBlock(since start: Double?) {}
-    func take(_ swings: RecentSwings) {}
+    func take(_ news: SenseNews) {}
 
     func finish(_ completion: @escaping @Sendable (Error?) -> Void) {
         do {
