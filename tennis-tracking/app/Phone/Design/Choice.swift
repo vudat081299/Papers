@@ -33,8 +33,9 @@ struct Choice<Value: Hashable>: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(isOn ? Palette.ink : Palette.faint)
                         .lineLimit(1)
-                        .padding(.horizontal, Space.m)
-                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, Space.s)
+                        .frame(maxWidth: .infinity, minHeight: Touch.small)
                         .background(isOn ? Palette.surface : .clear, in: shape)
                         .contentShape(Rectangle())
                 }
@@ -49,7 +50,7 @@ struct Choice<Value: Hashable>: View {
     }
 
     private var chips: some View {
-        HStack(spacing: Space.s) {
+        ChipFlow {
             ForEach(options) { option in
                 Chip(isOn: option.id == selection, rest: Palette.sunken) { selection = option.id } label: { Text(option.name) }
             }

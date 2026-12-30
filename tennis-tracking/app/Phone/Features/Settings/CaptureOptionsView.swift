@@ -6,19 +6,21 @@ import TennisCore
 struct CaptureOptionsView: View {
     @Bindable var settings: AppSettings
     var level: Double?
+    /// Every number is there from the start, for whoever tunes them next to the court.
+    var isTuning = false
+    @State private var showsDetails = false
+
+    static let savingNote = "Lúc nghỉ và lúc sân trống, video chỉ còn vài hình mỗi giây nên xem bị giật; tiếng vẫn đủ. Hình đã bỏ không lấy lại được. Chưa thử trên sân."
 
     var body: some View {
         ScrollView {
             VStack(spacing: Space.l) {
                 film
                 if settings.capture.saves {
-                    emptyCourt
-                    sound
-                    plays
-                    if settings.capture.findsPlays { rests }
+                    if isTuning || showsDetails { details } else { Button("Chỉnh kỹ hơn") { showsDetails = true }.buttonStyle(.secondary) }
                 }
                 Button("Về mặc định") { settings.capture = CaptureOptions() }.buttonStyle(.secondary)
-                Text("Đổi ở đây thì buổi quay sau mới theo.").font(.footnote).foregroundStyle(Palette.faint)
+                Text("Có hiệu lực từ lần bấm Start tới. Buổi đang quay giữ cách cũ.").font(.footnote).foregroundStyle(Palette.faint)
             }
             .padding(Space.l)
         }
@@ -27,14 +29,23 @@ struct CaptureOptionsView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    @ViewBuilder private var details: some View {
+        emptyCourt
+        sound
+        plays
+        if settings.capture.findsPlays { rests }
+    }
+
     private var film: some View {
         CardFrame {
             OptionRow("Số hình mỗi giây", [(30, "30"), (60, "60")], $settings.capture.framesPerSecond,
                       note: "30 hình thì nhẹ máy và đỡ tốn chỗ hơn, nhưng xem chậm cú vung ít hình hơn.")
-            OptionRow("Tự tắt màn hình khi không chạm", [(0, "Không"), (5, "5 giây"), (10, "10 giây"), (30, "30 giây")], $settings.capture.darkAfterS)
+            OptionRow("Tự tắt màn hình khi không chạm", [(0, "Không"), (5, "5 giây"), (10, "10 giây"), (30, "30 giây")], $settings.capture.darkAfterS,
+                      note: "Màn hình đen nhưng máy vẫn quay. Chạm để sáng lại.")
             OptionSwitch("Tiết kiệm pin và dung lượng", $settings.capture.saves,
-                         note: "Hình thưa đi lúc sân trống và lúc nghỉ, tiếng vẫn đủ. Hình đã bỏ không lấy lại được. Chưa thử trên sân.")
-            OptionSwitch("Hiện bảng nhận diện", $settings.capture.showsSenses)
+                         note: Self.savingNote)
+            OptionSwitch("Hiện bảng nhận diện", $settings.capture.showsSenses,
+                         note: "Chữ nhỏ trên hình, cho biết app đang thấy và nghe gì. Chỉ có khi bật tiết kiệm.")
         }
     }
 
@@ -43,7 +54,7 @@ struct CaptureOptionsView: View {
             OptionSwitch("Giảm số hình khi sân trống", $settings.capture.slowsEmptyCourt)
             if settings.capture.slowsEmptyCourt {
                 OptionRow("Tìm người mỗi", [(1, "1 giây"), (5, "5 giây")], $settings.capture.lookEveryS)
-                OptionRow("Sân trống khi không thấy ai liền", [(1, "1 lần"), (2, "2 lần"), (3, "3 lần")], $settings.capture.emptyLooks)
+                OptionRow("Không thấy ai mấy lần liền thì coi là sân trống", [(1, "1 lần"), (2, "2 lần"), (3, "3 lần")], $settings.capture.emptyLooks)
                 OptionRow("Số hình mỗi giây khi sân trống", [(1, "1"), (5, "5")], $settings.capture.emptyFPS)
             }
         }
@@ -55,8 +66,11 @@ struct CaptureOptionsView: View {
                 Text("Độ to tối thiểu: \(Format.number(settings.capture.minLoudness)) dB")
                 Slider(value: $settings.capture.minLoudness, in: SoundMeter.range, step: 1) { Text("Độ to tối thiểu") }.tint(Palette.accent)
                 if let level { SoundMeter(level: level, least: settings.capture.minLoudness) }
+                Text(level == nil ? "Muốn thấy mức tiếng đang nghe thì mở trang này từ màn camera."
+                    : "Thanh trên là tiếng đang nghe. Đánh thử vài cú: tiếng bóng phải vượt vạch, tiếng nói thì không.")
+                    .font(.footnote).foregroundStyle(Palette.faint)
             }
-            OptionRow("To hơn tiếng nền", [(3, "3 lần"), (5, "5 lần"), (8, "8 lần"), (12, "12 lần")], $settings.capture.backgroundRatio)
+            OptionRow("To hơn tiếng nền ít nhất", [(3, "3 lần"), (5, "5 lần"), (8, "8 lần"), (12, "12 lần")], $settings.capture.backgroundRatio)
             OptionSwitch("Chỉ nhận đúng tiếng bóng tennis", $settings.capture.onlyTennisSounds,
                          note: "Dùng bộ nhận tiếng có sẵn của iPhone. Nó phân biệt tiếng bóng với tiếng khác tốt tới đâu thì chưa đo.")
             if settings.capture.onlyTennisSounds {
@@ -71,7 +85,7 @@ struct CaptureOptionsView: View {
 
     private var plays: some View {
         CardFrame("Pha bóng") {
-            OptionSwitch("Nhận pha bóng", $settings.capture.findsPlays)
+            OptionSwitch("Nhận pha bóng", $settings.capture.findsPlays, note: "Pha bóng là lúc đang đánh qua lại. Còn lại là lúc nghỉ.")
             if settings.capture.findsPlays {
                 OptionSwitch("Bằng tiếng", $settings.capture.usesSound)
                 OptionSwitch("Bằng hình", $settings.capture.usesPicture)
@@ -79,8 +93,8 @@ struct CaptureOptionsView: View {
                 if !settings.capture.looksForPlays {
                     CardPart { Notice(.warning, text: "Không còn cách nào để nhận pha bóng, nên app giữ đủ hình.") }
                 }
-                OptionRow("Hết pha sau khi im bóng", [(3, "3 giây"), (5, "5 giây"), (8, "8 giây")], $settings.capture.playEndS)
-                OptionRow("Số dấu để tính là pha bóng", [(1, "1"), (2, "2")], $settings.capture.minSigns,
+                OptionRow("Im bóng bao lâu thì hết pha", [(3, "3 giây"), (5, "5 giây"), (8, "8 giây")], $settings.capture.playEndS)
+                OptionRow("Cần mấy dấu để tính là pha bóng", [(1, "1"), (2, "2")], $settings.capture.minSigns,
                           note: "Một dấu là một tiếng bóng, một đường bóng bay, hoặc một cú vung của Watch. Đặt 2 thì mất hình cú giao hỏng.")
             }
         }
@@ -92,9 +106,10 @@ struct CaptureOptionsView: View {
                          note: "Tắt thì app vẫn nhận pha bóng và hiện ra, nhưng giữ đủ hình. Dùng để thử trước.")
             if settings.capture.thinsRests {
                 OptionRow("Số hình mỗi giây lúc nghỉ", [(1, "1"), (2, "2"), (5, "5")], $settings.capture.restFPS,
-                          note: "Chọn 5 thì cả video nặng hơn, vì cần nhiều hình xem riêng được.")
+                          note: "Chọn 5 thì cả video nặng hơn.")
                 OptionRow("Giữ thêm trước và sau pha bóng", [(3, "3 giây"), (5, "5 giây"), (8, "8 giây"), (10, "10 giây")], $settings.capture.marginS)
-                OptionRow("Chờ Watch sau mỗi phút", [(15, "15 giây"), (30, "30 giây"), (60, "60 giây")], $settings.capture.watchWaitS)
+                OptionRow("Chờ Watch sau mỗi phút", [(15, "15 giây"), (30, "30 giây"), (60, "60 giây")], $settings.capture.watchWaitS,
+                          note: "App chờ cú vung từ Watch tới rồi mới quyết định giữ hình nào.")
             }
         }
     }
@@ -109,7 +124,7 @@ struct CaptureOptionsSheet: View {
 
     var body: some View {
         NavigationStack {
-            CaptureOptionsView(settings: settings, level: level)
+            CaptureOptionsView(settings: settings, level: level, isTuning: true)
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
         }
     }
