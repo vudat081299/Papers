@@ -91,6 +91,7 @@ final class Recorder {
         self.clock = clock
         workout.onHeart = { [weak self] date, bpm in self?.addHeart(at: date, bpm: bpm) }
         workout.onEnergy = { [weak self] in self?.pipeline?.setEnergy($0) }
+        workout.onDistance = { [weak self] in self?.pipeline?.setDistance($0) }
         do {
             try await workout.start(resuming: resuming)
         } catch {
@@ -205,6 +206,6 @@ final class Recorder {
 
     private func letGo() {
         (pipeline, clock, live, lastBPM) = (nil, nil, nil, nil)
-        (workout.onHeart, workout.onEnergy) = (nil, nil)
+        (workout.onHeart, workout.onEnergy, workout.onDistance) = (nil, nil, nil)
     }
 }

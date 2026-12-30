@@ -22,18 +22,21 @@ final class WorkoutKeeper: NSObject {
     var onHeart: ((Date, Double) -> Void)?
     /// Active energy since the workout began.
     var onEnergy: ((Double) -> Void)?
+    /// Metres on foot since the workout began. Never called when the player does not allow reading, or when the Watch counts none.
+    var onDistance: ((Double) -> Void)?
 
     var isAvailable: Bool { Rehearsal.isOn || HKHealthStore.isHealthDataAvailable() }
     var permission: HKAuthorizationStatus { Rehearsal.isOn ? .sharingAuthorized : healthStore.authorizationStatus(for: .workoutType()) }
 
     private static let shared: Set<HKSampleType> = [HKObjectType.workoutType()]
-    private static let readings: Set<HKObjectType> = [HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned)]
+    private static let readings: Set<HKObjectType> = [HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned),
+                                                       HKQuantityType(.distanceWalkingRunning)]
 
     func requestPermission() async throws {
         try await healthStore.requestAuthorization(toShare: Self.shared, read: Self.readings)
     }
 
-    /// The system would show its question now: at first, and once more to players who only knew the version that read nothing.
+    /// The system would show its question now: at first, and once more to players who only knew a version that read less.
     func hasUnaskedPermission() async -> Bool {
         guard isAvailable, !Rehearsal.isOn else { return false }
         return await withCheckedContinuation { continuation in
@@ -130,7 +133,10 @@ final class WorkoutKeeper: NSObject {
     /// Also for one taken over after a crash: its builder has lost the source and the delegate.
     private func use(_ session: HKWorkoutSession) {
         let builder = session.associatedWorkoutBuilder()
-        builder.dataSource = HKLiveWorkoutDataSource(healthStore: healthStore, workoutConfiguration: session.workoutConfiguration)
+        let source = HKLiveWorkoutDataSource(healthStore: healthStore, workoutConfiguration: session.workoutConfiguration)
+        // A tennis workout may not collect it by itself.
+        source.enableCollection(for: HKQuantityType(.distanceWalkingRunning), predicate: nil)
+        builder.dataSource = source
         session.delegate = self
         builder.delegate = self
         self.session = session
@@ -163,6 +169,7 @@ final class WorkoutKeeper: NSObject {
 
     private func take(_ vitals: Vitals) {
         if let energy = vitals.energy { onEnergy?(energy) }
+        if let distance = vitals.distance { onDistance?(distance) }
         guard let heart = vitals.heart, heart.date >= countsFrom, heart.date > lastHeartAt else { return }
         lastHeartAt = heart.date
         onHeart?(heart.date, heart.bpm)
@@ -173,7 +180,7 @@ final class WorkoutKeeper: NSObject {
         pretend = Task { [weak self] in
             var seconds = 0.0
             while !Task.isCancelled {
-                self?.take(Vitals(heart: (Date(), 132 + 18 * sin(seconds / 40)), energy: seconds * 0.13))
+                self?.take(Vitals(heart: (Date(), 132 + 18 * sin(seconds / 40)), energy: seconds * 0.13, distance: seconds * 0.8))
                 seconds += 5
                 try? await Task.sleep(for: .seconds(5))
             }
@@ -186,18 +193,22 @@ final class WorkoutKeeper: NSObject {
 private struct Vitals: Sendable {
     var heart: (date: Date, bpm: Double)?
     var energy: Double?
+    var distance: Double?
 }
 
 extension WorkoutKeeper: HKLiveWorkoutBuilderDelegate {
     nonisolated func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
         var vitals = Vitals()
-        let (heart, energy) = (HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned))
+        let (heart, energy, distance) = (HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned), HKQuantityType(.distanceWalkingRunning))
         if collectedTypes.contains(heart), let statistics = workoutBuilder.statistics(for: heart),
            let quantity = statistics.mostRecentQuantity(), let measured = statistics.mostRecentQuantityDateInterval() {
             vitals.heart = (measured.end, quantity.doubleValue(for: .count().unitDivided(by: .minute())))
         }
         if collectedTypes.contains(energy) {
             vitals.energy = workoutBuilder.statistics(for: energy)?.sumQuantity()?.doubleValue(for: .kilocalorie())
+        }
+        if collectedTypes.contains(distance) {
+            vitals.distance = workoutBuilder.statistics(for: distance)?.sumQuantity()?.doubleValue(for: .meter())
         }
         let taken = vitals
         Task { @MainActor in self.take(taken) }
