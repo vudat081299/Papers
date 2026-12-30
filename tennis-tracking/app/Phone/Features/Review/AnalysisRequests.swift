@@ -27,7 +27,7 @@ private struct AnalysisRequests: ViewModifier {
         case .calibrate: return .calibrate
         case .matchClock: return .clock
         case .merge: return .merge
-        case .start, .stop, .skipPlaces, .doWithoutWatch, nil: return nil
+        case .start, .stop, .skipPlaces, .doWithoutWatch, .joinAgain, nil: return nil
         }
     }
 
@@ -37,6 +37,7 @@ private struct AnalysisRequests: ViewModifier {
         case .start: model.app.analysis.start(model.sessionID)
         case .stop: model.app.analysis.stop(model.sessionID)
         case .doWithoutWatch: Task { await model.app.doWithoutWatch(model.sessionID) }
+        case .joinAgain: Task { await model.app.joinAgain(model.sessionID) }
         default: return
         }
         request = nil

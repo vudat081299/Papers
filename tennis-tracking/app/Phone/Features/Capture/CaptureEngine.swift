@@ -315,8 +315,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             }
         }
         for part in run.broken { await VideoParts.cut(part, in: run.folder, seconds: MovieRecorder.playableSeconds) }
-        do { try VideoParts.promoteLongest(in: run.folder) } catch { Log.fail(.writer, "choose the main film", error) }
-        return RecordingResult(dropped: run.dropped, frames: run.frames, parts: VideoParts.existing(in: run.folder).count, isWhole: run.broken.isEmpty)
+        return RecordingResult(dropped: run.dropped, frames: run.frames, isWhole: run.broken.isEmpty)
     }
 
     /// On `media`. `then` runs once the file is closed, well or not.

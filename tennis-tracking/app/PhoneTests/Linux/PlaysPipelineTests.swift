@@ -120,12 +120,12 @@ final class PlaysPipelineTests: XCTestCase {
         state = try await pipeline.state("phone")
         XCTAssertEqual(state, .queued)
     }
+}
 
-    /// The steps in the order in which they were first reported.
-    private final class Steps: @unchecked Sendable {
-        private let lock = NSLock()
-        private var stored: [AnalysisStep] = []
-        func add(_ step: AnalysisStep) { lock.withLock { if stored.last != step { stored.append(step) } } }
-        var all: [AnalysisStep] { lock.withLock { stored } }
-    }
+/// The steps of an analysis in the order in which they were first reported.
+final class Steps: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: [AnalysisStep] = []
+    func add(_ step: AnalysisStep) { lock.withLock { if stored.last != step { stored.append(step) } } }
+    var all: [AnalysisStep] { lock.withLock { stored } }
 }

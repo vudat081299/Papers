@@ -179,7 +179,9 @@ Video nhiều phần:
 - Mở lại một buổi: làm xong hoặc bỏ `short/` trước, rồi mới mở phần mới. Nếu không, phần mới có thể trùng số với một phần đang chờ xoá.
 - Trước khi ghi `ready`: bản ghép phải mở được, đủ số khung hình của mọi phần.
 - Ghép xong: xoá `plays.json`, `positions.json` và làm lại; câu trả lời của người chơi về ai là mình được giữ. `sync.json` được giữ, trừ khi `failed`.
-- Không ghép khi: thiếu chỗ (cần thêm bằng tổng các phần cộng 500 MB), các phần khác cỡ hình hay cách nén, giờ của hai phần chồng nhau, hay một phần đọc không được. Khi ấy mọi phần được giữ, phần nhiều khung hình nhất là `video.mov` và chỉ phần ấy được phân tích; app nói rõ điều này, và ghép lại khi đủ chỗ. Phần chưa ghi được khung hình nào thì bỏ qua, không cản việc ghép.
+- Không ghép khi: thiếu chỗ (cần thêm bằng tổng các phần cộng 500 MB), các phần khác cỡ hình hay cách nén, giờ của hai phần chồng nhau, hay một phần đọc không được. Khi ấy mọi phần được giữ, phần nhiều khung hình nhất là `video.mov` và chỉ phần ấy được phân tích; app nói rõ điều này, và ghép lại khi đủ chỗ hoặc khi người chơi bấm “Ghép lại”.
+- Phần không mở được và dài không quá 10 giây chưa từng có hình xem được (iPhone ghi đuôi phim mỗi 10 giây): nó không cản việc ghép và bị xoá sau khi ghép. Chỉ còn một phần đọc được thì phần ấy thành `video.mov`, không phải chép.
+- Đổi phần làm `video.mov`: danh sách các lần đổi tên được ghi vào file `swap` trước, bị cắt ngang thì làm nốt; bản chính cũ nhận một số chưa dùng. Vì vậy số của phần không cho biết thứ tự quay; thứ tự lấy theo giờ khung hình.
 - Mở lại một buổi đã ghép: phần mới là `video-2.mov`, Stop xong thì ghép lần nữa.
 - Chỉ sửa đuôi phim bị cắt dở ở buổi chưa được đóng đúng cách.
 - Quá 3 giây không ghi được khung hình nào mà hệ thống không báo gì: coi là camera lỗi, mở lại tối đa 3 lần rồi dừng quay.

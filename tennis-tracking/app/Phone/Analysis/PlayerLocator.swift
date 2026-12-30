@@ -54,6 +54,8 @@ final class PlayerLocator {
     private var until: Double
     private var reducedDetail: Bool
     private var maps: [Double: Homography] = [:]
+    /// Which lines the player is being followed with.
+    private var linesFrom: Double?
 
     init?(bundle: SessionBundle, reader: VideoFrameReader) {
         guard let start = bundle.frames.first else { return nil }
@@ -82,7 +84,10 @@ final class PlayerLocator {
             }
             // A short pause of the analysis is not a loss of the player, unless the player has just said who it is.
             if let lastSeen, !company.isMixedUp, !isAnswered(soonAfter: resume, within: TennisConfig.trackLostSeconds),
-               resume - lastSeen.t < TennisConfig.trackLostSeconds { tracker.reset(to: lastSeen.point, t: lastSeen.t) }
+               resume - lastSeen.t < TennisConfig.trackLostSeconds {
+                tracker.reset(to: lastSeen.point, t: lastSeen.t)
+                linesFrom = bundle.calibration(at: lastSeen.t)?.validFrom
+            }
         }
     }
 
@@ -97,8 +102,10 @@ final class PlayerLocator {
         // The list of frames can be longer than the video when the recording was cut off.
         let duration = min(bundle.videoDuration, reader.duration)
         let film = FilmSpans(frames: bundle.frames)
-        // Where a rest was left out there is no key frame to read, and nothing to see.
-        let plan = FrameSampler.plan(duration: duration, strokes: strokes.map { $0 - start }).filter { film.contains($0.time + start, reach: 0.25) }
+        // Where a rest was left out there is no key frame to read, and nothing to see. Without lines nothing seen has a place.
+        let spans = bundle.spans
+        let plan = FrameSampler.plan(duration: duration, strokes: strokes.map { $0 - start })
+            .filter { film.contains($0.time + start, reach: 0.25) && spans.record(at: $0.time + start) != nil }
         let from = until.isFinite ? until - start : 0
         var savedAt = Date()
         do {
@@ -189,14 +196,16 @@ final class PlayerLocator {
 
     private func look(at frame: VideoFrameReader.Frame) throws {
         let now = host(frame)
-        applyAnswers(until: now)
-        tracker.hasCompany = company.count > 1
         defer { until = max(until, now) }
         readFrames += 1
+        // No row at all: an empty one would say that the player was not in the picture.
+        guard let calibration = bundle.calibration(at: now), let map = homography(calibration) else { return }
+        if calibration.validFrom != linesFrom { startWithNewLines(from: calibration.validFrom) }
+        applyAnswers(until: now)
+        tracker.hasCompany = company.count > 1
         // While nobody is followed a full scan is needed, which is too heavy for every dense frame.
         if tracker.isLost, now - lastFullScan < 0.2, now >= lastFullScan { return }
         let size = frame.image.extent.size
-        guard let map = homography(at: now), let calibration = bundle.calibration(at: now) else { return }
         let scale = calibration.imageWidth / size.width
 
         func people(_ regions: [CGRect]) throws -> [(box: CGRect, point: Point2)] {
@@ -333,8 +342,15 @@ final class PlayerLocator {
         }
     }
 
-    private func homography(at now: Double) -> Homography? {
-        guard let record = bundle.calibration(at: now) else { return nil }
+    /// The phone stood somewhere else before, so where somebody was seen then does not lead to where they are seen now.
+    private func startWithNewLines(from validFrom: Double) {
+        linesFrom = validFrom
+        tracker = PlayerTracker()
+        lastBox = nil
+        lastFullScan = -.infinity
+    }
+
+    private func homography(_ record: CalibrationRecord) -> Homography? {
         if let known = maps[record.validFrom] { return known }
         let map = Homography(m: record.homography)
         maps[record.validFrom] = map

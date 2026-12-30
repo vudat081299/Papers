@@ -34,7 +34,10 @@ final class PlayRecorderTests: XCTestCase {
         let keep = [Self.start...Self.start + 10, Self.start + 77...Self.start + 84.5]
         let record = FilmRecord(device: device, keeps: .plays, fromT: Self.start, toT: Self.start + Double(Self.seconds))
         try await RestRemover(folder: folder, keep: keep, film: record).makeShortFilm { _ in }
-        XCTAssertTrue(try ShortFilm(session: folder).install())
+        let place = ShortFilm(session: folder)
+        XCTAssertEqual(place.deletes, [])
+        try place.moveIntoPlace()
+        try place.finish()
         let short = try times()
         try await checkPictures(short)
         XCTAssertLessThan(short.count, frames.count / 3)
@@ -49,6 +52,28 @@ final class PlayRecorderTests: XCTestCase {
         try await film(with: recorder, seconds: 100, without: 5...78)
         let frames = try times()
         XCTAssertFalse(frames.contains { $0 > Self.start + 5.1 && $0 < Self.start + 77.9 })
+        try await checkPictures(frames)
+        try await checkSound(frames)
+    }
+
+    /// A break in the camera's work gives a second file; the analysis makes one film of both, with the break as a hole in its times.
+    func testTwoPartsBecomeOneFilm() async throws {
+        for (seconds, rest) in [(30, 25.0...30), (100, 0.0...70)] {
+            guard let recorder = try? MovieRecorder(folder: folder) else { throw XCTSkip("this machine has no encoder") }
+            try await film(with: recorder, seconds: seconds, without: rest)
+        }
+        XCTAssertEqual(VideoParts.films(in: folder), [1, 2])
+        let both = [1, 2].flatMap { VideoParts.times($0, in: folder) }
+        let plan = try await FilmJoiner(folder: folder).join { _ in }
+        XCTAssertEqual(plan, .join(order: [1, 2], deletes: [2]))
+        let place = ShortFilm(session: folder)
+        XCTAssertEqual(place.deletes, [2])
+        XCTAssertEqual(VideoParts.films(in: folder), [1, 2], "the parts stay until the new film is in place")
+        try place.moveIntoPlace()
+        try VideoParts.remove(2, in: folder)
+        try place.finish()
+        let frames = try times()
+        XCTAssertEqual(frames, both)
         try await checkPictures(frames)
         try await checkSound(frames)
     }

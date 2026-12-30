@@ -57,6 +57,8 @@ struct SessionWork: Codable, Equatable, Sendable {
     var watchSessionID: String?
     /// Swing speed of strokes added by hand, so the whole recording is not read again on every visit.
     var manualPeaks: [String: Double] = [:]
+    /// Why the parts of the film were not joined; `nil` while nobody has tried, and once they are.
+    var joinRefused: JoinRefusal?
     /// The player deleted the film to make room. Strokes, places and results stay.
     var videoRemoved = false
     /// CRC-32 of the manifest for which the Watch was told that everything is here.

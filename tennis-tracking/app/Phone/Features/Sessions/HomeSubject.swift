@@ -12,7 +12,7 @@ enum HomeSubject: Equatable {
     case unknown
 
     init(story: AnalysisStory?, minutes: SessionMinutes?, isFilmOnly: Bool = false, plays: PlayTimeline? = nil) {
-        if isFilmOnly, story == nil {
+        if isFilmOnly, story == nil || story?.state == .done {
             self = .plays(plays)
             return
         }
@@ -24,7 +24,7 @@ enum HomeSubject: Equatable {
     }
 
     /// Without a film the strokes are all there will be, and the last questions only fill a few places.
-    private static func leavesResults(_ story: AnalysisStory) -> Bool { story.state == .noVideo || story.session.isLocated }
+    private static func leavesResults(_ story: AnalysisStory) -> Bool { story.state == .noVideo || story.state == .done || story.session.isLocated }
 
     /// One line for the strip.
     /// `headline`: how the session was, once it is known.

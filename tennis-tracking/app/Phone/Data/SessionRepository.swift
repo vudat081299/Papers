@@ -60,6 +60,7 @@ actor SessionRepository {
         bundle.manifest = try read(MotionManifest.self, SessionStore.File.manifest, id)
         bundle.film = try read(FilmRecord.self, SessionStore.File.film, id)
         bundle.hasVideo = FileManager.default.fileExists(atPath: videoURL(id).path)
+        bundle.filmParts = films(id).count
         bundle.frames = try frames(id)
         bundle.calibrations = try read([CalibrationRecord].self, SessionStore.File.calibration, id) ?? []
         bundle.plays = try read(PlayFile.self, SessionStore.File.plays, id)
@@ -209,17 +210,23 @@ actor SessionRepository {
     }
 
     /// A calibration for a film that is already analysed makes every later position wrong, so those are worked out again.
+    /// `record.validFrom`: the moment of the picture the lines were marked on; from when on they hold is worked out here.
     func recalibrate(_ record: CalibrationRecord, session id: String) throws {
-        let isFirst = try read([CalibrationRecord].self, SessionStore.File.calibration, id)?.isEmpty ?? true
-        try appendCalibration(record, session: id)
-        let from = isFirst ? -Double.infinity : record.validFrom
+        let old = try read([CalibrationRecord].self, SessionStore.File.calibration, id) ?? []
+        guard let validFrom = CalibrationSpans(old).validFrom(markedAt: record.validFrom) else { throw CocoaError(.fileWriteUnknown) }
+        var new = record
+        new.validFrom = validFrom
+        try appendCalibration(new, session: id)
+        // The earliest one also holds for everything before it.
+        let isEarliest = !old.contains { $0.validFrom <= validFrom }
+        let from = isEarliest ? -Double.infinity : validFrom
         try updateWork(id) { work in
             work.positionsDone = false
             work.positionsSkipped = false
             work.askingAt = nil
             work.unsure.removeAll { $0.tVideo >= from }
             work.wearer.removeAll { $0.tVideo >= from }
-            work.locatedUntil = isFirst ? nil : work.locatedUntil.map { min($0, record.validFrom) }
+            work.locatedUntil = isEarliest ? nil : work.locatedUntil.map { min($0, validFrom) }
         }
     }
 
@@ -303,11 +310,11 @@ actor SessionRepository {
 
     /// The app was closed while it filmed. `seconds`: how long a film can be played.
     func closeInterrupted(_ id: String, seconds: @Sendable (URL) async throws -> Double) async throws {
-        let films = await VideoParts.repair(in: folder(id), seconds: seconds)
+        await VideoParts.repair(in: folder(id), seconds: seconds)
         try endFilmAtLastFrame(id)
         try updateWork(id) {
             $0.recordingOpen = false
-            $0.stopReason = "App bị đóng đột ngột khi đang quay. Phần đã lưu vẫn dùng được." + (films > 1 ? " " + VideoParts.note(films) : "")
+            $0.stopReason = "App bị đóng đột ngột khi đang quay. Phần đã lưu vẫn dùng được."
         }
     }
 
@@ -346,6 +353,7 @@ actor SessionRepository {
     func deleteVideo(_ id: String) throws {
         // First the note, so that a session cut off half-way never waits for a film that is gone.
         try updateWork(id) { $0.videoRemoved = true }
+        ShortFilm(session: folder(id)).remove()
         for part in VideoParts.existing(in: folder(id)) {
             let film = VideoParts.video(part, in: folder(id))
             if FileManager.default.fileExists(atPath: film.path) { try FileManager.default.removeItem(at: film) }
@@ -355,7 +363,9 @@ actor SessionRepository {
     /// Joins a Watch-only session with a video-only one. The Watch id wins: a chunk sent again later still finds its session.
     func merge(video phoneID: String, intoWatch watchID: String) throws {
         guard phoneID != watchID, var info = try info(watchID), let phone = try self.info(phoneID) else { return }
-        guard !FileManager.default.fileExists(atPath: videoURL(watchID).path) else { throw CocoaError(.fileWriteFileExists) }
+        // The folder of the film goes at the end, and what a Watch sent into it would go too.
+        guard !FileManager.default.fileExists(atPath: videoURL(watchID).path), !hasMotionFiles(phoneID) else { throw CocoaError(.fileWriteFileExists) }
+        try useShortFilm(phoneID)
         // Before any file moves, so that one that cannot be read leaves both sessions whole.
         var merged = try work(phoneID)
         let watch = try work(watchID)

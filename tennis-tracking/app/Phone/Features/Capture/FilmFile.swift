@@ -29,8 +29,10 @@ struct FilmFile {
     func open(_ info: SessionInfo, isKnown: Bool, calibration: CalibrationRecord?, plan: Plan) async throws {
         do {
             if isKnown {
-                // The app may have been closed without closing the film.
-                _ = await VideoParts.repair(in: repository.folder(info.sessionID), seconds: MovieRecorder.playableSeconds)
+                // The app may have been closed without closing the film. After a proper Stop the times are right as they are.
+                if try await repository.work(info.sessionID).recordingOpen {
+                    await VideoParts.repair(in: repository.folder(info.sessionID), seconds: MovieRecorder.playableSeconds)
+                }
             } else {
                 try await repository.create(info)
             }
@@ -59,6 +61,8 @@ struct FilmFile {
         try await repository.updateWork(id) {
             $0.recordingOpen = true
             $0.stopReason = nil
+            // There will be one part more, so whatever kept the others apart is looked at anew.
+            $0.joinRefused = nil
             $0.clock = clock
         }
         let start = uptime + shift
@@ -74,7 +78,6 @@ struct FilmFile {
             var notes: [String] = []
             if result.frames == 0 { notes.append("Lần quay này không có hình nào." + (hasWatch ? " Số đo của Watch vẫn còn nếu Watch đã ghi." : "")) }
             if !result.isWhole { notes.append("Video bị ngắt nên có thể thiếu vài giây cuối.") }
-            if result.parts > 1 { notes.append(VideoParts.note(result.parts)) }
             return Closed(hasFilmed: result.frames > 0, dropped: result.dropped, end: end, notes: notes)
         } catch {
             Log.fail(.writer, "close the film", error)

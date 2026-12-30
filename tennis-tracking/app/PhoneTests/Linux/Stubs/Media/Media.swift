@@ -19,7 +19,13 @@ enum FakeMedia {
     /// How often the sound of a film was read.
     nonisolated(unsafe) static var timesHeard = 0
 
+    /// What a film was coded with, and what goes wrong while films are copied.
+    nonisolated(unsafe) static var format: (URL) -> String = { _ in "hevc" }
+    nonisolated(unsafe) static var copyError: Error?
+
     static func reset() {
+        format = { _ in "hevc" }
+        copyError = nil
         timesHeard = 0
         models = [:]
         people = { _ in [] }
@@ -74,6 +80,27 @@ enum MovieRecorder {
     @Sendable static func playableSeconds(_ film: URL) async throws -> Double {
         guard let seconds = Double(try String(contentsOf: film, encoding: .utf8)) else { throw CocoaError(.fileReadCorruptFile) }
         return seconds
+    }
+}
+
+/// Made-up films with the same words fit together.
+enum FilmFormat { static func of(_ url: URL) async -> String? { (try? await MovieRecorder.playableSeconds(url)).map { _ in FakeMedia.format(url) } } }
+
+struct FilmCopy: Sendable {
+    enum Failure: Error { case unreadable, timesDoNotFit, noRoom, stuck }
+    let folder: URL
+    var parts = [1]
+    var keep: [ClosedRange<Double>]?
+
+    /// The new film holds the lengths of the old ones one after the other.
+    func make(in place: ShortFilm, progress: @Sendable (Double) -> Void) async throws {
+        progress(0.5)
+        if let error = FakeMedia.copyError { throw error }
+        let times = parts.flatMap { VideoParts.times($0, in: folder) }.filter { time in keep.map { $0.contains { $0.contains(time) } } ?? true }
+        var seconds = 0.0
+        for part in parts { seconds += try await MovieRecorder.playableSeconds(VideoParts.video(part, in: folder)) }
+        try Data("\(seconds)".utf8).write(to: place.video)
+        try FrameTimes.encode(times).write(to: place.frames)
     }
 }
 

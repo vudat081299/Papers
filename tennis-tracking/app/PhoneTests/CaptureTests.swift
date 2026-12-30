@@ -60,46 +60,6 @@ final class CaptureTests: XCTestCase {
         XCTAssertFalse(CameraPause.heat.reason.contains("cuộc gọi"))
     }
 
-    func testFilmGoesOnInNewFilesAndTheLongestBecomesTheMainOne() throws {
-        let folder = SessionFixture.temporary()
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        func film(_ name: String, from start: Double, frames: Int) throws {
-            let part = try XCTUnwrap(VideoParts.next(in: folder))
-            try Data(name.utf8).write(to: VideoParts.video(part, in: folder))
-            try FrameTimes.encode((0..<frames).map { start + Double($0) / 60 }).write(to: VideoParts.frames(part, in: folder))
-        }
-        try film("first", from: 100, frames: 600)
-        try VideoParts.promoteLongest(in: folder)
-        try film("second", from: 200, frames: 6000)
-        try film("third", from: 400, frames: 60)
-        XCTAssertEqual(VideoParts.existing(in: folder), [1, 2, 3])
-        XCTAssertEqual(VideoParts.next(in: folder), 4)
-
-        // The first file was cut off after eight seconds.
-        try VideoParts.trim(1, in: folder, toSeconds: 8)
-        XCTAssertEqual(VideoParts.times(1, in: folder).count, 480)
-
-        try VideoParts.promoteLongest(in: folder)
-        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(SessionStore.File.video)), Data("second".utf8))
-        XCTAssertEqual(VideoParts.times(1, in: folder).first, 200)
-        XCTAssertEqual(VideoParts.times(1, in: folder).count, 6000)
-        XCTAssertEqual(VideoParts.times(2, in: folder).count, 480)
-        XCTAssertEqual(VideoParts.existing(in: folder), [1, 2, 3])
-        XCTAssertEqual(Set(VideoParts.extraFiles(in: folder)), ["video-2.mov", "frames-2.tfrm", "video-3.mov", "frames-3.tfrm"])
-    }
-
-    func testAnUnreadableFirstFileGivesWay() throws {
-        let folder = SessionFixture.temporary()
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        for part in [1, 2] {
-            try Data([UInt8(part)]).write(to: VideoParts.video(part, in: folder))
-            try FrameTimes.encode((0..<100).map(Double.init)).write(to: VideoParts.frames(part, in: folder))
-        }
-        try VideoParts.trim(1, in: folder, toSeconds: 0)
-        try VideoParts.promoteLongest(in: folder)
-        XCTAssertEqual(try Data(contentsOf: VideoParts.video(1, in: folder)), Data([2]))
-    }
-
     @MainActor
     func testBlocksOfATrialFollowPressesOnTheWatch() async throws {
         let fixture = try SessionFixture()

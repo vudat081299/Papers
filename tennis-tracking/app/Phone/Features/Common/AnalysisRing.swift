@@ -68,6 +68,7 @@ struct AnalysisSteps: View {
 private extension AnalysisStep {
     var name: String {
         switch self {
+        case .join: return "Ghép phim"
         case .sync: return "Khớp giờ"
         case .detect: return "Tìm cú"
         case .plays: return "Nghe bóng"
@@ -77,6 +78,7 @@ private extension AnalysisStep {
 
     var symbol: String {
         switch self {
+        case .join: return "film.stack"
         case .sync: return "clock"
         case .detect: return "waveform"
         case .plays: return "tennisball"
