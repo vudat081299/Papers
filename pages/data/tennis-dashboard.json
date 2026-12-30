@@ -125,6 +125,7 @@
    "rotation": "Buổi này không có cú và tốc độ vung.",
    "acceleration": "Buổi này không có loại cú.",
    "heart_rate": "Buổi này không có nhịp tim.",
+    "distance": "Buổi này không có quãng đường theo Watch.",
    "video": "Buổi này không có chỗ đứng.",
    "audio": "Buổi này không tìm được đoạn có bóng."
   },

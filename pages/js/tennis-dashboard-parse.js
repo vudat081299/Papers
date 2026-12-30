@@ -6,8 +6,8 @@
 (function (root) {
   'use strict';
   var TD = root.TD = root.TD || {};
-  TD.SCHEMA = 2;
-  TD.READER = 2;
+  TD.SCHEMA = 3;
+  TD.READER = 3;
   // Số ngoài các mức này chắc chắn là hỏng, và đủ làm treo trang: DAY giây một buổi, MANY cú, LONG điểm một đường cong, năm trong YEARS
   var DAY = 86400, MANY = 20000, LONG = 1000, YEARS = [Date.UTC(2000, 0), Date.UTC(2100, 0)];
   TD.KINDS = ['forehand', 'backhand', 'forehand_volley', 'backhand_volley', 'overhead', 'unknown'];
@@ -52,7 +52,7 @@
   /** Trường thiếu hay null là không có số đo: để null, không bao giờ thành 0. */
   function heart(h) {
     if (!h || !Array.isArray(h.t) || !Array.isArray(h.bpm)) return null;
-    var r = h.t.map(function (t, i) { return [clock(t), within(h.bpm[i], 1, 300)]; }).filter(function (p) { return p[0] != null && p[1] != null; }).sort(function (a, b) { return a[0] - b[0]; });
+    var r = h.t.map(function (t, i) { return [clock(t), within(h.bpm[i], 0, 300)]; }).filter(function (p) { return p[0] != null && p[1] != null; }).sort(function (a, b) { return a[0] - b[0]; });
     return r.length ? { t: r.map(function (p) { return p[0]; }), bpm: r.map(function (p) { return p[1]; }) } : null;
   }
   function plays(p) {
@@ -83,7 +83,7 @@
     return {
       id: raw.session_id, who: text(raw.player_id), reader: TD.READER, start: start, drill: text(raw.drill), hand: text(raw.racket_hand), wrist: text(raw.watch_wrist), watch: text(raw.watch_model), phone: text(raw.phone_model),
       synthetic: raw.synthetic === true, duration: Math.max(within(raw.duration_s, 0, DAY) == null ? Math.max(film || 0, ball && ball.length ? ball[ball.length - 1].to : 0) : raw.duration_s, last), recorded: within(raw.duration_s, 0, DAY), gap: within(raw.gap_s, 0, DAY) || 0, swing: swing, sync: SYNC.indexOf(raw.sync_status) < 0 ? null : raw.sync_status,
-      devices: list(raw.devices).filter(function (d) { return d && typeof d === 'object'; }).map(device), heart: heart(raw.heart), kcal: within(raw.energy_kcal, 0, 20000), plays: ball, film: film,
+      devices: list(raw.devices).filter(function (d) { return d && typeof d === 'object'; }).map(device), heart: heart(raw.heart), kcal: within(raw.energy_kcal, 0, 20000), metres: within(raw.distance_watch_m, 0, 200000), plays: ball, film: film, paused: film == null ? null : within(raw.film_paused_s, 0, film),
       at: at, curves: swing ? curves(good) : null, curveFrom: within(raw.curve_from_s, -60, 0) == null ? -1 : raw.curve_from_s, curveStep: within(raw.curve_step_s, .001, 1) || .02, wrists: swing ? wrists(good, raw.wrist_from_s, raw.wrist_step_s) : null, track: track(raw.track),
       blocks: list(raw.blocks).filter(function (b) { return b && clock(b.start_s) != null && clock(b.end_s) != null; }).map(function (b) { return { trial: text(b.trial_id), drill: text(b.drill), arm: text(b.arm), from: b.start_s, to: b.end_s }; }),
       strokes: good.map(function (s, i) {
@@ -96,8 +96,10 @@
     };
   }
 
+  /** Nhịp tim tối đa dùng để chia vùng: số nguyên 120…230, ngoài mức ấy thì null. */
+  TD.heartMax = function (v) { return within(v, 120, 230) != null && v % 1 === 0 ? v : null; };
   TD.row = function (raw, at) { return session(raw, at, { sessions: 0, strokes: 0 }); };
-  TD.answers = function (a, at, ids) { return a && typeof a === 'object' ? { at: at, ids: ids, miss: a.miss || null, fatigue: a.fatigue || null, trials: list(a.trials).filter(Boolean) } : null; };
+  TD.answers = function (a, at, ids) { return a && typeof a === 'object' ? { at: at, ids: ids, miss: a.miss || null, fatigue: a.fatigue || null, trials: list(a.trials).filter(Boolean), hrMax: TD.heartMax(a.hr_max_bpm) } : null; };
   TD.measures = function (s, name) { return s.devices && s.devices.length ? s.devices.some(function (d) { return d.channels.some(function (c) { return c.name === name; }); }) : null; };
   TD.filmOnly = function (s) { return !s.strokes.length && TD.measures(s, 'rotation') === false && TD.measures(s, 'acceleration') === false; };
 

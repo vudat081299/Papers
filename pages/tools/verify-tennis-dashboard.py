@@ -6,7 +6,7 @@ import pathlib, subprocess, sys
 
 JS = r'''
 process.env.TZ = 'Asia/Ho_Chi_Minh';
-const root = process.argv[1] + '/', TD = ['wrist', 'parse', 'stats', 'groups', 'insight', 'compare', 'advice', 'ask', 'facts'].map(f => require(root + 'js/tennis-dashboard-' + f + '.js')).pop(), S = TD.stats, I = TD.insight, W = TD.wrist, C = TD.compare, fs = require('fs');
+const root = process.argv[1] + '/', TD = ['wrist', 'parse', 'stats', 'health', 'groups', 'insight', 'compare', 'advice', 'ask', 'facts'].map(f => require(root + 'js/tennis-dashboard-' + f + '.js')).pop(), S = TD.stats, I = TD.insight, W = TD.wrist, C = TD.compare, fs = require('fs');
 const shared = name => JSON.parse(fs.readFileSync(root + '../tennis-tracking/fixtures/' + name + '.json', 'utf8'));
 let bad = 0, n = 0;
 const near = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 1e-4 : Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((x, i) => near(x, b[i])) : JSON.stringify(a) === JSON.stringify(b);
@@ -18,7 +18,7 @@ const file = (sessions, o) => JSON.stringify(Object.assign({ kind: 'tennis-track
 
 /* File hỏng */
 is('trống', code('  '), 'empty'); is('không phải JSON', code('PK\u0003\u0004abc'), 'binary'); is('chữ thường', code('hello'), 'binary'); is('đứt giữa chừng', code(file([ses('a', '2026-12-01T00:00:00Z', [])]).slice(0, 90)), 'json');
-is('JSON khác', code('{"a":1}'), 'kind'); is('mảng', code('[1]'), 'kind'); is('thiếu schema', code(file([], { schema: undefined })), 'schema'); is('schema mới hơn', code(file([], { schema: 3 })), 'version'); is('schema 2 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 2 })), 'ok');
+is('JSON khác', code('{"a":1}'), 'kind'); is('mảng', code('[1]'), 'kind'); is('thiếu schema', code(file([], { schema: undefined })), 'schema'); is('schema mới hơn', code(file([], { schema: 4 })), 'version'); is('schema 3 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 3 })), 'ok'); is('schema 2 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 2 })), 'ok');
 is('sessions không phải mảng', code(file({})), 'schema'); is('không buổi nào', code(file([])), 'none'); is('mọi buổi đều thiếu', code(file([{ session_id: 'a' }, null])), 'broken'); is('có BOM', code('\ufeff' + file([ses('a', '2026-12-01T00:00:00Z', [])])), 'ok');
 
 /* Thiếu trường, khoá lạ */
@@ -35,6 +35,30 @@ is('đo được, không đo được, không biết', [TD.measures(full, 'heart
 is('file cũ: mọi thứ là trống, không phải 0', [old.heart, old.kcal, old.plays, old.film, old.devices], [null, null, null, null, []]); is('null cũng vậy', look({ devices: [], heart: null, plays: null, film_s: null, energy_kcal: null }), old);
 const film = TD.read(file([ses('f', '2026-12-01T00:00:00Z', [], { duration_s: null, film_s: 900, plays: [], devices: [dev('phone', 'video', 'audio')] })]), 'x').sessions[0]; is('buổi không cần Watch', [TD.filmOnly(film), film.duration, film.plays, TD.filmOnly(old)], [true, 900, [], false]);
 is('dòng từ máy chủ đọc như trong file', TD.row(ses('a', '2026-12-01T00:00:00Z', []), 5).id, 'a'); is('dòng hỏng', TD.row({ session_id: 'a' }, 5), null);
+
+/* Thể lực: số tính tay, rồi đáp án chung với app */
+const H = TD.health, fit = (o, max) => H.session(TD.row(ses('h', '2026-12-01T00:00:00Z', [], o), 1), max), empty = { played: null, kcal: null, mean: null, max: null, zones: null, watch: null, video: null, seen: null };
+is('khoá schema 3', [[0, 200000, 200001, -1, '5', null, undefined].map(v => look({ distance_watch_m: v }).metres), [[0, 90], [90, 90], [91, 90], [5, null], [null, 90], [undefined, 90]].map(([p, f]) => look({ film_paused_s: p, film_s: f }).paused)], [[0, 200000, null, null, null, null, null], [0, 90, null, null, null, null]]);
+is('nhịp tim tối đa trong answers', [120, 230, 119, 231, 185.5, '185', null, undefined].map(v => TD.answers({ hr_max_bpm: v }, 1, []).hrMax), [120, 230, null, null, null, null, null, null]);
+is('buổi không có số nào: trống hết, không phải 0', fit({ duration_s: null, gap_s: null }, 200), empty); is('buổi lưu từ bộ đọc cũ', (s => { delete s.metres; delete s.paused; return [H.session(s, 200).watch, H.total([s], 200).n.watch]; })(TD.row(ses('o', '2026-12-01T00:00:00Z', []), 1)), [null, 0]);
+is('thời gian chơi: bỏ chỗ mất; không có Watch thì trừ lúc tạm dừng', [fit({ duration_s: 600, gap_s: 20, film_s: 900, film_paused_s: 100 }).played, fit({ duration_s: null, gap_s: null, film_s: 900, film_paused_s: 100 }).played, fit({ duration_s: null, gap_s: null, film_s: 900 }).played], [580, 800, 900]);
+is('vùng: hai mép', [0, 99, 100, 119, 120, 140, 160, 179, 180, 200, 260].map(b => H.zone(b, 200)), [0, 0, 1, 1, 2, 3, 4, 4, 5, 5, 5]);
+is('mép vùng ghi ra khớp phép chia', Array.from({ length: 111 }, (_, i) => 120 + i).filter(m => H.floors(m).some((b, i) => H.zone(b, m) !== i + 1 || H.zone(b - 1, m) !== i)), []);
+const beat1 = { t: [0, 5, 40, 50], bpm: [90, 130, 185, 150] }, h1 = fit({ heart: beat1 }, 200); is('nhịp tim: chỗ đứt tính 15 giây, số cuối tính 0', [h1.mean, h1.max, h1.zones], [138.75, 185, [5, 0, 15, 0, 0, 10]]); is('không có nhịp tối đa thì không có vùng', [fit({ heart: beat1 }).zones, fit({ heart: beat1 }).mean], [null, 138.75]);
+const path1 = { step_s: .5, from_s: 0, x: [0, 1.5, null, 0, 3], y: [0, 2, null, 0, 4] }; is('quãng đường theo video: chỉ giữa hai điểm liền nhau', (r => [r.video, r.seen])(fit({ track: path1 })), [7.5, 1]); is('đứng yên là 0 mét, điểm lẻ là không biết', [fit({ track: { step_s: .5, from_s: 0, x: [1, 1], y: [2, 2] } }).video, fit({ track: { step_s: .5, from_s: 0, x: [1, null], y: [2, null] } }).video], [0, null]);
+const many2 = H.total([ses('a', '2026-12-01T00:00:00Z', [], { heart: beat1, energy_kcal: 100, distance_watch_m: 900 }), ses('b', '2026-12-02T00:00:00Z', [], { heart: { t: [0], bpm: [199] }, energy_kcal: null })].map(s => TD.row(s, 1)), 200);
+is('nhiều buổi: trung bình trên mọi số đo, buổi thiếu không góp', [many2.mean, many2.max, many2.kcal, many2.watch, many2.video, many2.played, many2.n], [150.8, 199, 100, 900, null, 1200, { played: 2, kcal: 1, watch: 1, video: 0, heart: 2, zones: 2 }]); is('không buổi nào', H.total([], 200), Object.assign({}, empty, { n: { played: 0, kcal: 0, watch: 0, video: 0, heart: 0, zones: 0 } }));
+is('7 ngày đếm lùi từ bây giờ', H.recent([{ start: 0 }, { start: 1 }, { start: 7 * 864e5 }], 7 * 864e5 + 1, 7).length, 2);
+if (!fs.existsSync(root + '../tennis-tracking/fixtures/health.json')) { bad++; console.log('THIẾU tennis-tracking/fixtures/health.json: chưa so được phần Thể lực với đáp án chung. File do lệnh sinh fixture của tennis-tracking/analysis tạo.'); }
+else {
+  const F = shared('health'), KEYS = [['played', 'played_s'], ['kcal', 'energy_kcal'], ['mean', 'bpm_mean'], ['max', 'bpm_max'], ['zones', 'zones_s'], ['watch', 'watch_m'], ['video', 'video_m'], ['seen', 'video_seen_s']], flat = r => KEYS.map(k => r[k[0]] ?? null), theirs = r => KEYS.map(k => r[k[1]] ?? null);
+  is('đáp án chung: có ca', F.cases.length > 2 && F.max.length > 0, true);
+  F.cases.forEach(c => { const list = c.sessions.map((s, i) => TD.row(ses('h' + i, '2026-12-01T00:00:00Z', [], s), 1)), all = H.total(list, c.hr_max);
+    list.forEach((s, i) => is('đáp án chung: ' + c.name + ', buổi ' + (i + 1), flat(H.session(s, c.hr_max)), theirs(c.expected.sessions[i])));
+    is('đáp án chung: ' + c.name + ', cộng lại', flat(all), theirs(c.expected.total));
+    Object.entries({ played_s: 'played', energy_kcal: 'kcal', bpm_mean: 'heart', bpm_max: 'heart', zones_s: 'zones', watch_m: 'watch', video_m: 'video', video_seen_s: 'video' }).forEach(([k, mine]) => { if (k in c.expected.total.n) is('đáp án chung: ' + c.name + ', số buổi có ' + k, all.n[mine], c.expected.total.n[k]); }); is('đáp án chung: ' + c.name + ', có đếm số buổi', Object.keys(c.expected.total.n).length > 0, true); });
+  F.max.filter(m => m.birth_year == null).forEach(m => is('đáp án chung: nhịp tối đa tự gõ ' + m.own, TD.heartMax(m.own), m.expected));
+}
 
 /* Dòng trực tiếp */
 TD.liveRow || require(root + 'js/tennis-dashboard-live.js');
