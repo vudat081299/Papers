@@ -5,7 +5,7 @@ import TennisCore
 /// Lives on the capture queue only.
 final class CourtSenses: @unchecked Sendable {
     /// Between two looks at a court that seems empty: whoever comes back must not wait.
-    static let lookEveryWhenSlow = 1.0
+    private static let lookEveryWhenSlow = 1.0
     /// A ball is slow enough for every second picture at 60 a second.
     private static let watchEveryS = 1.0 / 31
     /// A longer break and the ball before it was another one.

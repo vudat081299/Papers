@@ -83,6 +83,21 @@ final class FilmFilterTests: XCTestCase {
         XCTAssertEqual(PlayFilter.waitS(options { ($0.usesWatch, $0.marginS, $0.playEndS) = (false, 10, 8) }), 21)
     }
 
+    /// Two minutes at sixty pictures a second wait for their verdict when the player stops, or leaves the app.
+    func testStopLosesNoPictureThatWaits() {
+        let filter = PlayFilter(options(), from: 0)
+        var film = WaitingFilm<Int>(maxSeconds: PlayFilter.blockS + PlayFilter.waitS(options()) + 5, maxBytes: 260_000_000)
+        var frames: [Int] = []
+        for index in 3_600..<10_790 {
+            let time = Double(index) / 60
+            film.add(frame: index, at: time, isKey: index % 30 == 0, bytes: 25_000)
+            frames += film.settle { filter.verdict($0, now: time) }.frames
+        }
+        XCTAssertEqual(frames, [], "the Watch may still speak")
+        XCTAssertEqual(FilmBacklog(seconds: film.seconds, bytes: film.bytes).blocks, 2)
+        XCTAssertEqual(film.settle(isOver: true) { _ in .wait }.frames.count, 7_190)
+    }
+
     func testSwingsThatComeLateCount() {
         let film = stored(300, options(), swings: [100]) { (99..<150).contains($0) }
         XCTAssertTrue(isWhole(film, 95..<105))
