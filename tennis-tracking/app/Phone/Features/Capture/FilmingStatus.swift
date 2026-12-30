@@ -56,10 +56,36 @@ struct FilmingNotes: View {
         if scene.turn != nil, let supply = state.supply { FieldPill(supply) }
         if state.stage == .filming {
             if let senses = state.senses { SensePanel(state: senses, act: act) }
-            Button("Máy xê dịch? Đánh dấu lại vạch") { act(.markLines) }
-                .buttonStyle(.text(.white))
-                .shadow(color: Palette.scrim, radius: 4)
+            if let text = state.moveText {
+                moved(text)
+            } else {
+                Button("Máy xê dịch? Đánh dấu lại vạch") { act(.markLines) }
+                    .buttonStyle(.text(.white))
+                    .shadow(color: Palette.scrim, radius: 4)
+            }
         }
+    }
+
+    private func moved(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+            // Nothing is urgent, so none of them is the bright one.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Space.s) { moveButtons(isRow: true) }
+                VStack(spacing: Space.s) { moveButtons(isRow: false) }
+            }
+        }
+        .padding(Space.m)
+        .background(Palette.scrimPanel, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+        .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private func moveButtons(isRow: Bool) -> some View {
+        if state.hasLines {
+            Button { act(.keepLines) } label: { Text("Vạch vẫn khớp").fixedSize(horizontal: isRow, vertical: false) }.buttonStyle(.fieldGlass)
+        }
+        Button { act(.markLines) } label: { Text(state.hasLines ? "Đánh dấu lại" : "Đánh dấu ngay").fixedSize(horizontal: isRow, vertical: false) }
+            .buttonStyle(.fieldGlass)
     }
 
     @ViewBuilder private var prompt: some View {

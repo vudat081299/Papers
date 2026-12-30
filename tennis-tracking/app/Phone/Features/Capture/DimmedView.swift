@@ -34,7 +34,7 @@ struct DimmedView: View {
     }
 
     private func isBlack(_ scene: FilmingScene) -> Bool {
-        if case .filming(let prompt, _) = scene { return state.warning == nil && (prompt == nil || prompt == .clap) }
+        if case .filming(let prompt, _) = scene { return state.warning == nil && state.moveText == nil && (prompt == nil || prompt == .clap) }
         return false
     }
 
@@ -51,6 +51,7 @@ struct DimmedView: View {
                 }
             }
             if let warning = state.warning { Label(warning, systemImage: Severity.warning.symbol).font(.headline).foregroundStyle(Palette.nightAmber) }
+            if scene != .paused, let text = state.moveText { Text(text).font(.headline) }
         }
         .font(.subheadline)
         .multilineTextAlignment(.center)

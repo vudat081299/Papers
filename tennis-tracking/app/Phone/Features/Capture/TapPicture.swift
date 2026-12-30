@@ -18,7 +18,9 @@ struct TapPicture: View {
                     CourtLines(lines: CourtLines.projected(solution.homography, width: model.width, height: model.height))
                 }
                 ForEach(model.points, id: \.name) { point in
-                    TapMark(isTarget: point.name == model.target, isOff: point.name == model.worst).position(x: point.px * scale, y: point.py * scale)
+                    TapMark(isTarget: point.name == model.target, isOff: point.name == model.worst)
+                        .opacity(model.old.contains(point.name) && point.name != model.target ? 0.5 : 1)
+                        .position(x: point.px * scale, y: point.py * scale)
                 }
                 if let finger { loupe(finger, scale, proxy.size) }
             }

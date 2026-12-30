@@ -5,7 +5,7 @@ import TennisCore
 import UIKit
 
 /// The camera screen: opening the camera and one recording from Start to the closed file. What is prepared before is in `CameraSetup`,
-/// a camera that stops by itself in `CameraKeeper`, the Watch in `WatchCaller`, the trial in `TrialBlocks`.
+/// a camera that stops by itself in `CameraKeeper`, a phone that was moved in `MoveGuard`, the Watch in `WatchCaller`, the trial in `TrialBlocks`.
 @MainActor
 @Observable
 final class CaptureModel {
@@ -71,8 +71,9 @@ final class CaptureModel {
     @ObservationIgnored private(set) lazy var watch = WatchCaller(link: app.link) { [weak self] in await self?.follow($0) }
     @ObservationIgnored private(set) lazy var camera = CameraSetup(engine: engine) { [weak self] in self?.error = $0 }
     @ObservationIgnored private(set) lazy var keeper = CameraKeeper(engine: engine) { [weak self] in self?.follow($0) }
+    @ObservationIgnored private(set) lazy var moves = MoveGuard(engine: engine) { [weak self] in await self?.noteMove(from: $0, settled: $1) }
     // Made when first used: SwiftUI builds a model for every redraw of the parent and keeps only the first.
-    @ObservationIgnored private lazy var engine = CaptureEngine { [weak self] event in
+    @ObservationIgnored private(set) lazy var engine = CaptureEngine { [weak self] event in
         Task { @MainActor in self?.handle(event) }
     }
     /// Notes how long the film is while it runs.
@@ -116,6 +117,7 @@ final class CaptureModel {
         visit += 1
         let current = visit
         phase = .preparing
+        moves.forget()
         app.analysis.hold("camera")
         // A film left open by the last launch must be closed before a new one can go on with it.
         await app.recovery?.value
@@ -169,7 +171,7 @@ final class CaptureModel {
 
     /// Not once the lines are marked or the film runs: a turned picture would no longer match them.
     private func turnFilm(_ angle: CGFloat) {
-        if camera.calibration == nil, !isBusy { engine.setRotation(angle) }
+        if !isBusy { camera.turn(to: angle) }
     }
 
     // MARK: Set-up
@@ -187,17 +189,6 @@ final class CaptureModel {
         app.settings.cameraPlace = place
         camera.moved()
         if lens != before { await open() }
-    }
-
-    func useCalibration(_ record: CalibrationRecord) async {
-        camera.use(record)
-        guard isRecording, let recording else { return }
-        do {
-            try await app.repository.recalibrate(record, session: recording.info.sessionID)
-        } catch {
-            Log.fail(.session, "write a calibration", error)
-            self.error = "Chưa lưu được lần đánh dấu vạch sân này."
-        }
     }
 
     // MARK: Recording
@@ -265,6 +256,7 @@ final class CaptureModel {
             if let options = record?.options { recording?.options = options }
             monitor.framesPerSecond = self.options.framesPerSecond
             if self.options.thinsFilm { recording?.kept = 0 }
+            moves.begin(at: record?.toT ?? engine.now(), marked: camera.marked)
         } catch {
             Log.fail(.capture, "start filming", error)
             keeper.end()
@@ -326,6 +318,7 @@ final class CaptureModel {
         Log.note(.session, "filming ends: \(reason ?? "Stop pressed")")
         watch.end()
         keeper.end()
+        moves.end()
         timekeeper?.cancel()
         app.link.onBlock = nil
         app.link.onSwings = nil
@@ -344,9 +337,11 @@ final class CaptureModel {
         // After the video, so closing the file never waits for the Watch.
         if reason == nil { await stopWatch() }
         await film.noteEnd(of: id, closed, note: note)
+        if closed.hasFilmed { await moves.lookBack(in: app.repository.folder(id)) }
         let finalID = await app.recordingFinished(id)
         let watchID = try? await app.repository.work(finalID).watchSessionID
-        phase = .finished(Finished(sessionID: finalID, hasFilmed: hasFilmed, note: note, watchSessionID: watchID, trial: trial))
+        let told = [note, moves.note?.afterStop].compactMap { $0 }.joined(separator: " ")
+        phase = .finished(Finished(sessionID: finalID, hasFilmed: hasFilmed, note: told.isEmpty ? nil : told, watchSessionID: watchID, trial: trial))
         close()
     }
 
@@ -447,10 +442,14 @@ final class CaptureModel {
         case .paused(let reason):
             // Bright again, to be seen from the court. A phone that is too hot stays dark.
             if reason != .heat { picture.setDimmed(false) }
+            moves.leave()
             push(stored: true)
-        case .changed: push(stored: true)
+        case .changed:
+            if keeper.pause == nil { moves.comeBack() } else { moves.leave() }
+            push(stored: true)
         case .wentOn:
             setClock()
+            moves.comeBack()
             push(stored: true)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             // The sound with which the system begins a video: the first picture is in the film.
@@ -473,11 +472,11 @@ final class CaptureModel {
 
     // MARK: The Watch
 
-    private func push(wantsRecording: Bool = true, camera: PhoneState.Camera? = nil, reason: String? = nil, stored: Bool) {
+    func push(wantsRecording: Bool = true, camera: PhoneState.Camera? = nil, reason: String? = nil, stored: Bool) {
         guard let recording, !recording.withoutWatch else { return }
         let camera = camera ?? (keeper.pause == nil && !keeper.isOpening ? .filming : .paused)
         app.link.push(PhoneState(session: recording.info, wantsRecording: wantsRecording, camera: camera, reason: reason ?? keeper.pause?.reason ?? "",
-                                 byPlayer: camera == .paused && isHeld, resume: watch.mustResume,
+                                 byPlayer: camera == .paused && isHeld, moved: moves.isMoved, resume: watch.mustResume,
                                  block: wantsRecording && isRecording && !isHeld ? blocks.cue : nil), stored: stored)
     }
 

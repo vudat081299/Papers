@@ -55,7 +55,7 @@ final class PlayerLocator {
     private var reducedDetail: Bool
     private var maps: [Double: Homography] = [:]
     /// Which lines the player is being followed with.
-    private var linesFrom: Double?
+    private var lines: [Double]?
 
     init?(bundle: SessionBundle, reader: VideoFrameReader) {
         guard let start = bundle.frames.first else { return nil }
@@ -86,7 +86,7 @@ final class PlayerLocator {
             if let lastSeen, !company.isMixedUp, !isAnswered(soonAfter: resume, within: TennisConfig.trackLostSeconds),
                resume - lastSeen.t < TennisConfig.trackLostSeconds {
                 tracker.reset(to: lastSeen.point, t: lastSeen.t)
-                linesFrom = bundle.calibration(at: lastSeen.t)?.validFrom
+                lines = bundle.calibration(at: lastSeen.t)?.homography
             }
         }
     }
@@ -200,7 +200,7 @@ final class PlayerLocator {
         readFrames += 1
         // No row at all: an empty one would say that the player was not in the picture.
         guard let calibration = bundle.calibration(at: now), let map = homography(calibration) else { return }
-        if calibration.validFrom != linesFrom { startWithNewLines(from: calibration.validFrom) }
+        if calibration.homography != lines { start(with: calibration.homography) }
         applyAnswers(until: now)
         tracker.hasCompany = company.count > 1
         // While nobody is followed a full scan is needed, which is too heavy for every dense frame.
@@ -343,8 +343,8 @@ final class PlayerLocator {
     }
 
     /// The phone stood somewhere else before, so where somebody was seen then does not lead to where they are seen now.
-    private func startWithNewLines(from validFrom: Double) {
-        linesFrom = validFrom
+    private func start(with new: [Double]) {
+        lines = new
         tracker = PlayerTracker()
         lastBox = nil
         lastFullScan = -.infinity

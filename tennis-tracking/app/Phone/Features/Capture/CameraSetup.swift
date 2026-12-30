@@ -14,7 +14,19 @@ final class CameraSetup {
     }
 
     private(set) var isLocked = false
-    private(set) var calibration: CalibrationRecord? { didSet { engine.use(calibration) } }
+    private(set) var calibration: CalibrationRecord? {
+        didSet {
+            if calibration == nil { marked = nil }
+            engine.use(calibration)
+        }
+    }
+    /// The picture they were marked on, or seen to fit.
+    @ObservationIgnored private(set) var marked: CGImage?
+    /// Where the focus is locked.
+    @ObservationIgnored private(set) var lensPosition: Float?
+    /// How the picture is turned to stand upright.
+    private(set) var rotation = 0
+    private(set) var isTakingStill = false
     private(set) var framing: FramingCheck?
     private(set) var isCheckingFraming = false
     @ObservationIgnored private let engine: CaptureEngine
@@ -69,8 +81,15 @@ final class CameraSetup {
         if !isLocked { try await lock(true) }
     }
 
-    private func lock(_ locked: Bool) async throws {
-        try await engine.setLocked(locked)
+    /// Turned while lines are marked, the picture would no longer match them.
+    func turn(to angle: CGFloat) {
+        guard calibration == nil else { return }
+        engine.setRotation(angle)
+        rotation = Int(angle)
+    }
+
+    private func lock(_ locked: Bool, at position: Float? = nil) async throws {
+        lensPosition = try await engine.setLocked(locked, at: position)
         isLocked = locked
         if !locked { calibration = nil }
     }
@@ -87,10 +106,15 @@ final class CameraSetup {
         }
     }
 
-    /// A still picture to tap the lines on. Focus is locked first, because refocusing changes the scale.
-    func still() async -> Snapshot? {
-        if !isLocked { await setLocked(true) }
+    /// A still picture to tap the lines on. Focus is locked first, because refocusing changes the scale. `position`: where it was locked when the
+    /// lines were marked that are looked at again.
+    func still(focusedAt position: Float? = nil) async -> Snapshot? {
+        isTakingStill = true
+        defer { isTakingStill = false }
         do {
+            if !isLocked || position != nil { try await lock(true, at: position) }
+            // The tap shook the phone, and the lens takes a moment as well.
+            try await Task.sleep(for: .milliseconds(700))
             return try await engine.snapshot()
         } catch {
             Log.fail(.capture, "take a still", error)
@@ -99,5 +123,5 @@ final class CameraSetup {
         }
     }
 
-    func use(_ record: CalibrationRecord) { calibration = record }
+    func use(_ record: CalibrationRecord, on still: CGImage) { (calibration, marked) = (record, still) }
 }

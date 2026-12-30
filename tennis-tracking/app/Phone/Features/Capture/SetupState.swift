@@ -54,6 +54,9 @@ struct SetupState: Equatable, Sendable {
 
     /// `nil`: the lines are marked later, on the video.
     var lines: LinesFit?
+    /// Lines of an earlier time that may still fit, and how old they are.
+    var oldLines: String?
+    var isTakingStill = false
     var isFocusLocked = false
 
     var watch: WatchLine
@@ -136,7 +139,7 @@ struct SetupState: Equatable, Sendable {
             if let framing { return framing.isGood ? "Thấy đủ người chơi" : "Xem lại chỗ đặt" }
             if place == .net { return "Cạnh \(corner.title(.net).lowercased()) lưới, cao 2–3 m" }
             return "Sau \(corner.title().lowercased()), cách vạch cuối \(CourtGuide.distance(lens)) m"
-        case .lines: return lines?.summary ?? "Để sau, trên video ở nhà"
+        case .lines: return lines?.summary ?? oldLines.map { "Có vạch cũ, đánh dấu \($0)" } ?? "Để sau, trên video ở nhà"
         case .watch where withoutWatch: return "Quay không cần Watch"
         case .watch: return watch.readiness == .good && !watch.detail.isEmpty ? "\(watch.text), \(watch.detail.lowercased())" : watch.text
         case .people:

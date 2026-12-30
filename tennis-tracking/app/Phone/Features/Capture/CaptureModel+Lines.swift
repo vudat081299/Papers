@@ -1,0 +1,83 @@
+// Like the model, not part of the tests that run without Apple's frameworks.
+import AudioToolbox
+import AVFoundation
+import TennisCore
+
+/// The court lines, before Start and while filming: marked, taken over from the last time, or no longer true because the phone was moved.
+extension CaptureModel {
+    /// Those marked last, if the camera is set up as it was then. Only an offer: where the phone stands now, the picture has to tell.
+    var rememberedLines: RememberedLines? {
+        guard phase == .ready, camera.calibration == nil, let last = app.lines.last, last.fits(cameraNow) else { return nil }
+        return last
+    }
+
+    private var cameraNow: RememberedLines.Setup {
+        RememberedLines.Setup(deviceID: app.settings.deviceID, phoneModel: Device.model, place: app.settings.cameraPlace, lens: lens.rawValue,
+                              rotation: camera.rotation, imageWidth: CaptureEngine.pictureSize.width, imageHeight: CaptureEngine.pictureSize.height)
+    }
+
+    /// A still to mark the lines on. `fromLast`: with the lines marked last, and whether the phone seems to stand where it stood then.
+    func marking(fromLast: Bool) async -> Marking? {
+        moves.rest()
+        let last = fromLast ? rememberedLines : nil
+        guard let still = await camera.still(focusedAt: last?.lensPosition) else {
+            moves.goOn()
+            return nil
+        }
+        guard let last else { return Marking(still: still) }
+        var verdict = CameraShift.Verdict.unsure
+        if let picture = app.lines.picture.flatMap(CGImage.decoded) { verdict = await PictureMatch.compare(picture, still.image).verdict }
+        return Marking(still: still, old: OldLines(record: last.record, age: Format.ago(Date(timeIntervalSince1970: last.savedAt), now: Date()), verdict: verdict))
+    }
+
+    /// `still`: the picture they were marked on, or seen to fit.
+    func useCalibration(_ record: CalibrationRecord, on still: Snapshot) async {
+        camera.use(record, on: still.image)
+        await remember(record, still)
+        guard isRecording, let id = recording?.info.sessionID else { return }
+        do {
+            if let from = await moves.mark(on: still) {
+                try await app.repository.forgetLines(from: from, settled: still.time, because: CalibrationRecord.moved, session: id)
+            }
+            try await app.repository.recalibrate(record, session: id)
+        } catch {
+            Log.fail(.session, "write a calibration", error)
+            self.error = "Chưa lưu được lần đánh dấu vạch sân này."
+        }
+        push(stored: true)
+    }
+
+    private func remember(_ record: CalibrationRecord, _ still: Snapshot) async {
+        let lines = RememberedLines(record: record, setup: cameraNow, lensPosition: camera.lensPosition, savedAt: Date().timeIntervalSince1970)
+        app.lines.save(lines, picture: await Task.detached { still.image.jpeg }.value)
+    }
+
+    /// "Vạch vẫn khớp": the alarm was false, or the pictures could not tell.
+    func keepLines() async {
+        guard isRecording, let id = recording?.info.sessionID else { return }
+        do {
+            if moves.isMoved { try await app.repository.keepLines(at: engine.now(), session: id) }
+        } catch {
+            Log.fail(.session, "keep the lines", error)
+            return self.error = "Chưa lưu được. Hãy bấm lại."
+        }
+        await moves.trustPlace()
+        push(stored: true)
+    }
+
+    /// The phone stands somewhere else, so places stay empty instead of wrong until the player says where the lines are.
+    func noteMove(from: Double, settled: Double) async {
+        guard let id = recording?.info.sessionID else { return }
+        Log.note(.session, "the phone was moved")
+        do {
+            try await app.repository.forgetLines(from: from, settled: settled, because: CalibrationRecord.moved, session: id)
+        } catch {
+            Log.fail(.session, "note that the phone was moved", error)
+            self.error = "Máy đã bị xê dịch mà app chưa ghi lại được. Chỗ đứng từ lúc này có thể sai."
+        }
+        guard isRecording else { return }
+        // Soft, and without shaking the phone once more.
+        AudioServicesPlaySystemSound(1007)
+        push(stored: true)
+    }
+}

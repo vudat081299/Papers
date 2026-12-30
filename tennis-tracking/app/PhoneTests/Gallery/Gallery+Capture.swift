@@ -81,6 +81,9 @@ extension Gallery {
             state.lines = LinesFit(points: 8, error: 0.1, place: .net, standing: StandingAccuracy(depth: 0.7))
             return try await camera(data, .setup(state), step: .lines)
         },
+        GalleryPage("capture-setup-old-lines", isWide: true) { try await camera($0, .setup(offered)) },
+        GalleryPage("capture-step-lines-old", isWide: true) { try await camera($0, .setup(offered), step: .lines) },
+        GalleryPage("capture-step-lines-old-tall") { try await camera($0, .setup(offered), step: .lines) },
         step("place", .place), step("lines", .lines), step("watch", .watch), step("people", .people),
         GalleryPage("capture-step-place-tall") { try await camera($0, .setup(troubled), step: .place) },
         GalleryPage("capture-step-watch-tall") { try await camera($0, .setup(troubled), step: .watch) },
@@ -103,6 +106,13 @@ extension Gallery {
         state.trials = [SetupState.TrialChoice(id: "a", name: "Đánh sâu")]
         state.trialID = "a"
         state.turn = turn(isRunning: false)
+        return state
+    }
+
+    /// The lines of an earlier day may still fit.
+    private static var offered: SetupState {
+        var state = fresh
+        state.oldLines = "2 ngày trước"
         return state
     }
 
@@ -182,6 +192,19 @@ extension Gallery {
         },
         GalleryPage("capture-trial", isWide: true) { try await camera($0, .filming(trial(turn(isRunning: false)))) },
         GalleryPage("capture-trial-tall") { try await camera($0, .filming(trial(turn(isRunning: true)))) },
+        GalleryPage("capture-moved", isWide: true) { try await camera($0, .filming(moved), marked: true) },
+        GalleryPage("capture-moved-tall") { try await camera($0, .filming(moved), marked: true) },
+        GalleryPage("capture-moved-no-lines", isWide: true) { data in
+            var state = moved
+            state.hasLines = false
+            return try await camera(data, .filming(state))
+        },
+        GalleryPage("capture-moved-unsure", isWide: true) { data in
+            var state = moved
+            state.move = .unsure
+            return try await camera(data, .filming(state), marked: true)
+        },
+        GalleryPage("capture-moved-dimmed", isWide: true) { try await camera($0, .filming(moved), isDimmed: true) },
         GalleryPage("capture-paused", isWide: true) { try await camera($0, .filming(paused)) },
         GalleryPage("capture-paused-tall") { try await camera($0, .filming(paused)) },
         GalleryPage("capture-paused-reminder", isWide: true) { try await camera($0, .filming(forgotten)) },
@@ -229,6 +252,13 @@ extension Gallery {
         state.battery = 0.74
         state.minutesLeft = 190
         state.canPause = true
+        return state
+    }
+
+    private static var moved: FilmingState {
+        var state = filming()
+        state.move = .moved(at: Date().addingTimeInterval(-300))
+        state.hasLines = true
         return state
     }
 
@@ -328,11 +358,34 @@ extension Gallery {
         GalleryPage("capture-lines-done", isWide: true) { try await lines($0, count: 12) },
         GalleryPage("capture-lines-done-tall") { try await lines($0, count: 12) },
         GalleryPage("capture-lines-off", isWide: true) { try await lines($0, count: 12, slip: 45) },
+        GalleryPage("capture-lines-correct", isWide: true) { data in
+            let (still, record) = try await film(data)
+            let model = CalibrationModel(width: Double(still.image.width), height: Double(still.image.height), place: record.cameraPlace, correcting: record.points)
+            return CalibrationView(image: still.image, validFrom: 0, model: model) { _ in }
+        },
+        GalleryPage("capture-old-lines", isWide: true) { try await oldLines($0, .still) },
+        GalleryPage("capture-old-lines-tall") { try await oldLines($0, .still) },
+        GalleryPage("capture-old-lines-unsure", isWide: true) { try await oldLines($0, .unsure) },
+        GalleryPage("capture-old-lines-moved", isWide: true) { try await oldLines($0, .moved) },
+        GalleryPage("capture-lines-video-moved", seconds: 4) { data in
+            let app = try data.copy(data.filmed)
+            let start = try found(try await app.repository.bundle(data.filmed.id).videoStart)
+            try await app.repository.forgetLines(from: start + 3, settled: start + 4, because: CalibrationRecord.moved, session: data.filmed.id)
+            let model = ReviewModel(app: app, sessionID: data.filmed.id)
+            await model.load()
+            return CalibrateVideoView(model: model, url: try found(model.videoURL))
+        },
         GalleryPage("capture-lines-video", seconds: 4) { data in
             let model = await data.review(data.filmed)
             return CalibrateVideoView(model: model, url: try found(model.videoURL))
         },
     ]
+
+    private static func oldLines(_ data: GalleryData, _ verdict: CameraShift.Verdict) async throws -> OldLinesView {
+        let (still, record) = try await film(data)
+        return OldLinesView(image: still.image, old: OldLines(record: record, age: "2 ngày trước", verdict: verdict),
+                            onKeep: {}, onCorrect: {}, onNew: {}, onCancel: {})
+    }
 
     /// `slip`: pixels by which two of the taps miss.
     private static func lines(_ data: GalleryData, count: Int, slip: Double = 0) async throws -> CalibrationView {

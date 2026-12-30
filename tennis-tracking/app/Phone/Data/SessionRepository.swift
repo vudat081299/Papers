@@ -209,10 +209,18 @@ actor SessionRepository {
         try store.write(records, SessionStore.File.calibration, session: session)
     }
 
-    /// The phone was put down anew, so from `time` on nobody knows where the lines are.
-    func forgetLines(from time: Double, session id: String) throws {
+    /// The phone no longer stands where it stood, so from `time` on nobody knows where the lines are. `settled`: since when it stands still again.
+    func forgetLines(from time: Double, settled: Double? = nil, because reason: String = CalibrationRecord.reopened, session id: String) throws {
         let last = try read([CalibrationRecord].self, SessionStore.File.calibration, id)?.last(where: \.hasLines)
-        try appendCalibration(CalibrationRecord(unknown: CalibrationRecord.reopened, from: time, settledT: time, like: last), session: id)
+        try appendCalibration(CalibrationRecord(unknown: reason, from: time, settledT: settled ?? time, like: last), session: id)
+    }
+
+    /// The player sees that at `time` the lines from before an alarm still fit.
+    func keepLines(at time: Double, session id: String) throws {
+        let restored = CalibrationSpans(try read([CalibrationRecord].self, SessionStore.File.calibration, id) ?? []).restored(at: time)
+        guard let first = restored.first else { throw CocoaError(.fileWriteUnknown) }
+        for record in restored { try appendCalibration(record, session: id) }
+        try updateWork(id) { $0.locateAgain(from: first.validFrom) }
     }
 
     /// A calibration for a film that is already analysed makes every later position wrong, so those are worked out again.
@@ -225,15 +233,7 @@ actor SessionRepository {
         try appendCalibration(new, session: id)
         // The earliest one also holds for everything before it.
         let isEarliest = !old.contains { $0.validFrom <= validFrom }
-        let from = isEarliest ? -Double.infinity : validFrom
-        try updateWork(id) { work in
-            work.positionsDone = false
-            work.positionsSkipped = false
-            work.askingAt = nil
-            work.unsure.removeAll { $0.tVideo >= from }
-            work.wearer.removeAll { $0.tVideo >= from }
-            work.locatedUntil = isEarliest ? nil : work.locatedUntil.map { min($0, validFrom) }
-        }
+        try updateWork(id) { $0.locateAgain(from: isEarliest ? -.infinity : validFrom) }
     }
 
     func saveLabel(_ label: StrokeLabel, session: String) throws -> [StrokeLabel] { try saveLabels([label], session: session) }

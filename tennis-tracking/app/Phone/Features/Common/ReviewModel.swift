@@ -167,6 +167,11 @@ final class ReviewModel {
         await rework { repository, id in try await repository.recalibrate(record, session: id) }
     }
 
+    /// The lines from before an alarm still fit the picture at `tVideo`.
+    func keepLines(at tVideo: Double) async {
+        await rework { repository, id in try await repository.keepLines(at: tVideo, session: id) }
+    }
+
     // MARK: Repairs
 
     func setClock(_ sync: SyncRecord) async -> Bool {

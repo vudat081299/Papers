@@ -11,6 +11,8 @@ final class AppModel {
     let analysis: AnalysisCenter
     let cloud: CloudCenter
     let health: HealthLog
+    /// The court lines marked last.
+    let lines: CalibrationMemory
     private(set) var sessions: [SessionCard]?
     private(set) var trials: [Trial] = []
     var error: String?
@@ -35,6 +37,7 @@ final class AppModel {
         self.support = support
         ways = StrokeWays(repository: repository)
         health = HealthLog(repository: repository)
+        lines = CalibrationMemory(folder: support)
         trialStore = TrialStore(url: support.appendingPathComponent("trials.json"))
         analysis = AnalysisCenter(repository: repository) { folder, progress in try await FilmJoiner(folder: folder).join(progress: progress) }
         let client = server.map { CloudClient(config: $0, http: NetworkHTTP(), store: KeychainTokenStore()) }
@@ -125,6 +128,7 @@ final class AppModel {
             self.error = "Chưa xoá được buổi này. Hãy thử lại."
             return await reload()
         }
+        lines.forgetPicture()
         await updateTrials(or: Self.trialIsBehind) { try await $0.forgetSession(id) }
         await reload()
     }
@@ -143,6 +147,7 @@ final class AppModel {
     func deleteVideo(_ id: String) async {
         do {
             try await analysis.whilePaused(id) { try await repository.deleteVideo(id) }
+            lines.forgetPicture()
         } catch {
             Log.fail(.data, "delete the film", error)
             self.error = "Chưa xoá được video. Số liệu vẫn còn nguyên."

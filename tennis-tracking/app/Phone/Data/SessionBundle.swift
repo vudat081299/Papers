@@ -48,11 +48,14 @@ struct SessionBundle: Sendable {
     func calibration(at tVideo: Double) -> CalibrationRecord? { spans.record(at: tVideo) }
 
     /// Where to mark the lines anew: the first picture a second after the phone stood still in another place, if nobody has marked them since.
-    /// `nil` when every place it filmed from is known, or when the player goes on without places.
+    /// The start of the film when the lines were marked only after such a change. `nil` when every place it filmed from is known, or when the
+    /// player goes on without places.
     var unmarkedAt: Double? {
         guard hasVideo, !work.positionsSkipped, spans.hasLines else { return nil }
-        for unknown in calibrations.filter({ !$0.hasLines }).sorted(by: { $0.validFrom < $1.validFrom }) {
-            let next = frames.partitioningIndex { $0 >= (unknown.settledT ?? unknown.validFrom) + 1 }
+        let first = frames.first.flatMap { first in calibrations.allSatisfy { $0.validFrom > first } ? first : nil }
+        let settled = calibrations.filter { !$0.hasLines }.map { ($0.settledT ?? $0.validFrom) + 1 }.sorted()
+        for start in [first].compactMap({ $0 }) + settled {
+            let next = frames.partitioningIndex { $0 >= start }
             if next < frames.count, calibration(at: frames[next]) == nil { return frames[next] }
         }
         return nil
