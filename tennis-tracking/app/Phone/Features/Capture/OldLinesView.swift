@@ -25,10 +25,14 @@ struct OldLinesView: View {
                 Text("Đánh dấu \(old.age)").font(.subheadline).foregroundStyle(Palette.faint)
                 Notice(old.remark.severity, text: old.remark.text)
             }
-            if old.mayStillFit {
+            switch old.offer {
+            case .keepFirst:
                 Button("Vẫn khớp", action: onKeep).buttonStyle(.field)
                 Button("Chỉnh lại", action: onCorrect).buttonStyle(.fieldGlass)
-            } else {
+            case .correctFirst:
+                Button("Chỉnh lại", action: onCorrect).buttonStyle(.field)
+                Button("Vẫn khớp", action: onKeep).buttonStyle(.fieldGlass)
+            case .correctOnly:
                 Button("Chỉnh lại", action: onCorrect).buttonStyle(.field)
             }
             Button("Đánh dấu mới", action: onNew).buttonStyle(.fieldGlass)

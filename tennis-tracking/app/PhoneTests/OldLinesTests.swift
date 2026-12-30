@@ -63,10 +63,15 @@ final class OldLinesTests: XCTestCase {
     }
 
     func testAPhoneSeenElsewhereGetsNoQuickAnswer() {
-        func old(_ verdict: CameraShift.Verdict) -> OldLines { OldLines(record: SessionFixture.calibration(), age: "hôm qua", verdict: verdict) }
-        XCTAssertTrue(old(.still).mayStillFit)
-        XCTAssertTrue(old(.unsure).mayStillFit)
-        XCTAssertFalse(old(.moved).mayStillFit)
+        func offer(_ verdict: CameraShift.Verdict, _ check: CourtLineFinder.Check) -> OldLines.Offer {
+            OldLines(record: SessionFixture.calibration(), age: "hôm qua", verdict: verdict, check: check).offer
+        }
+        for check in [CourtLineFinder.Check.fits, .unsure] {
+            XCTAssertEqual(offer(.still, check), .keepFirst)
+            XCTAssertEqual(offer(.unsure, check), .keepFirst)
+        }
+        XCTAssertEqual(offer(.still, .moved), .correctFirst, "the player may still see that they fit")
+        for check in [CourtLineFinder.Check.fits, .moved, .unsure] { XCTAssertEqual(offer(.moved, check), .correctOnly) }
     }
 
     // MARK: Correcting

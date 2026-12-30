@@ -44,6 +44,8 @@ Thử trên iPhone và Watch thật, theo thứ tự:
      - Chân máy ngoài gió 10 phút: số dòng `place:` trong `log.txt`.
      - Tạm dừng, không chạm máy, quay tiếp: không được báo. Tạm dừng, dời máy, quay tiếp: phải báo từ lúc tạm dừng.
      - Đánh dấu vạch, Stop, hôm sau đặt lại máy: vạch cũ có được mời không, “Chỉnh lại” nhanh hơn “Đánh dấu mới” bao nhiêu.
+     - Kéo vạch (chỉ ở 1×), trên sân của bạn: chạm vạch, bấm Tiếp tục. Đếm bao nhiêu lần app kéo, vạch vàng có trùng vạch sơn không, có lần nào kéo sai không. Bấm giờ từ lúc bấm tới lúc vạch hiện. Thử cả sân đất nện hay sân có vạch môn khác nếu có.
+     - Mở lại vạch cũ khi máy chưa dời, rồi khi đã xoay chừng 1°: nút chính có đổi từ “Vẫn khớp” sang “Chỉnh lại” không.
      - Lần đầu mở camera trên máy thật có hỏi quyền chuyển động không.
    - Ghi tiếp buổi này sau 5 phút và 29 phút, cả khi app Watch đã đóng.
    - 120 phút có hai lần tạm dừng: pin tụt bao nhiêu, máy nóng tới đâu, so với quay liền.

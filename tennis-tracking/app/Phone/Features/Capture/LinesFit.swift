@@ -7,11 +7,14 @@ struct LinesFit: Equatable, Sendable {
     /// Metres, on the player's half.
     let error: Double
     let place: CameraPlace
+    /// The app pulled the lines onto the paint, so the error says nothing: the points come from the lines.
+    let isSnapped: Bool
     /// `nil` when it was not worked out.
     let standing: StandingAccuracy?
 
-    init(points: Int, error: Double, place: CameraPlace = .corner, standing: StandingAccuracy? = nil) {
+    init(points: Int, error: Double, place: CameraPlace = .corner, isSnapped: Bool = false, standing: StandingAccuracy? = nil) {
         self.place = place
+        self.isSnapped = isSnapped
         self.standing = standing
         self.points = points
         self.error = error
@@ -20,7 +23,7 @@ struct LinesFit: Equatable, Sendable {
     init(_ record: CalibrationRecord) {
         let isTold = CalibrationSolver.nearCount(record.points) > 0
         let error = isTold ? Homography(m: record.homography).map { CalibrationSolver.nearRMS(record.points, $0) } ?? record.rmsM : record.rmsM
-        self.init(points: record.points.count, error: error, place: record.cameraPlace, standing: StandingAccuracy(record))
+        self.init(points: record.points.count, error: error, place: record.cameraPlace, isSnapped: record.snapped == true, standing: StandingAccuracy(record))
     }
 
     var readiness: Severity {
@@ -54,5 +57,7 @@ struct LinesFit: Equatable, Sendable {
         }
     }
 
-    var text: String { "\(title) · lệch \(Format.number(error * 100)) cm" }
+    var detail: String { isSnapped ? "app đã kéo vào vạch sơn" : "lệch \(Format.number(error * 100)) cm" }
+
+    var text: String { "\(title) · \(detail)" }
 }

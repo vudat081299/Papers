@@ -298,10 +298,15 @@ extension Gallery {
             let model = CalibrationModel(width: Double(still.image.width), height: Double(still.image.height), place: record.cameraPlace, correcting: record.points)
             return CalibrationView(image: still.image, validFrom: 0, model: model) { _ in }
         },
+        GalleryPage("capture-lines-pulled", isWide: true) { try await lines($0, count: 12, isPulled: true) },
+        GalleryPage("capture-lines-pulled-tall") { try await lines($0, count: 12, isPulled: true) },
         GalleryPage("capture-old-lines", isWide: true) { try await oldLines($0, .still) },
         GalleryPage("capture-old-lines-tall") { try await oldLines($0, .still) },
         GalleryPage("capture-old-lines-unsure", isWide: true) { try await oldLines($0, .unsure) },
         GalleryPage("capture-old-lines-moved", isWide: true) { try await oldLines($0, .moved) },
+        GalleryPage("capture-old-lines-fit", isWide: true) { try await oldLines($0, .unsure, check: .fits) },
+        GalleryPage("capture-old-lines-off", isWide: true) { try await oldLines($0, .unsure, check: .moved) },
+        GalleryPage("capture-old-lines-off-tall") { try await oldLines($0, .unsure, check: .moved) },
         GalleryPage("capture-lines-video-moved", seconds: 4) { data in
             let app = try data.copy(data.filmed)
             let start = try found(try await app.repository.bundle(data.filmed.id).videoStart)
@@ -316,14 +321,14 @@ extension Gallery {
         },
     ]
 
-    private static func oldLines(_ data: GalleryData, _ verdict: CameraShift.Verdict) async throws -> OldLinesView {
+    private static func oldLines(_ data: GalleryData, _ verdict: CameraShift.Verdict, check: CourtLineFinder.Check = .unsure) async throws -> OldLinesView {
         let (still, record) = try await film(data)
-        return OldLinesView(image: still.image, old: OldLines(record: record, age: "2 ngày trước", verdict: verdict),
+        return OldLinesView(image: still.image, old: OldLines(record: record, age: "2 ngày trước", verdict: verdict, check: check),
                             onKeep: {}, onCorrect: {}, onNew: {}, onCancel: {})
     }
 
     /// `slip`: pixels by which two of the taps miss.
-    private static func lines(_ data: GalleryData, count: Int, slip: Double = 0) async throws -> CalibrationView {
+    private static func lines(_ data: GalleryData, count: Int, slip: Double = 0, isPulled: Bool = false) async throws -> CalibrationView {
         let (still, record) = try await film(data)
         let model = CalibrationModel(width: Double(still.image.width), height: Double(still.image.height))
         let view = try found(Homography(m: record.homography))
@@ -332,6 +337,7 @@ extension Gallery {
             model.target = name
             model.place(x: place.x + (index == 2 ? slip : 1), y: place.y + (index == 7 ? slip : 1))
         }
+        if isPulled { model.show(view) }
         return CalibrationView(image: still.image, validFrom: 0, model: model) { _ in }
     }
 
