@@ -76,6 +76,8 @@ final class WebExportTests: XCTestCase {
         let made = try TennisJSON.read(WebExport.self, from: output.url)
         XCTAssertEqual(made.source, "iphone")
         XCTAssertEqual(made.answers, fixture.expected.answers)
+        XCTAssertEqual(made.sessions.map(\.distanceWatchM), fixture.expected.sessions.map(\.distanceWatchM))
+        XCTAssertEqual(made.sessions.map(\.filmPausedS), fixture.expected.sessions.map(\.filmPausedS))
         // The numbers are compared one by one in the tests of TennisCore.
         XCTAssertEqual(made.sessions.map(\.sessionID), ids)
         XCTAssertEqual(output.strokes, fixture.expected.sessions.reduce(0) { $0 + $1.strokes.count })
@@ -90,6 +92,15 @@ final class WebExportTests: XCTestCase {
             XCTAssertEqual(mine.strokes.map(\.curve), theirs.strokes.map(\.curve))
             XCTAssertEqual(mine.track?.x.count, theirs.track?.x.count)
         }
+    }
+
+    func testTheHeartMaxGoesWithTheAnswers() async throws {
+        let repository = try makeRepository(Self.fixture().input.sessions)
+        let folder = SessionFixture.temporary()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let output = try await WebExporter(repository: repository, trials: [], hrMax: 187).write(into: folder) { _, _ in }
+        XCTAssertEqual(try TennisJSON.read(WebExport.self, from: output.url).answers?.hrMaxBpm, 187)
+        XCTAssertFalse(try String(contentsOf: output.url, encoding: .utf8).contains("birth"))
     }
 
     func testKeptCurvesGiveTheSameNumbers() async throws {

@@ -41,7 +41,8 @@ enum SentText {
     static let sent = [
         "Số liệu từng cú: loại, tốc độ và đường đi của cổ tay, tư thế cẳng tay lúc vào bóng, kết quả",
         "Chỗ bạn đứng và đường chạy trên sân",
-        "Nhịp tim và năng lượng, nếu Watch có ghi",
+        "Nhịp tim, năng lượng và quãng đường, nếu Watch có ghi",
+        "Nhịp tim tối đa bạn đặt trong Cài đặt, không có năm sinh",
         "Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy đã dùng",
         "Một mã người chơi ngẫu nhiên, để web biết các buổi là của cùng một người; không phải tên bạn",
         "Các thử nghiệm và kết luận app rút ra từ mọi buổi",

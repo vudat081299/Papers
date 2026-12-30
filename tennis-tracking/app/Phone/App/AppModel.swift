@@ -10,6 +10,7 @@ final class AppModel {
     let link = WatchLink()
     let analysis: AnalysisCenter
     let cloud: CloudCenter
+    let health: HealthLog
     private(set) var sessions: [SessionCard]?
     private(set) var trials: [Trial] = []
     var error: String?
@@ -33,6 +34,7 @@ final class AppModel {
         self.repository = repository
         self.support = support
         ways = StrokeWays(repository: repository)
+        health = HealthLog(repository: repository)
         trialStore = TrialStore(url: support.appendingPathComponent("trials.json"))
         analysis = AnalysisCenter(repository: repository)
         let client = server.map { CloudClient(config: $0, http: NetworkHTTP(), store: KeychainTokenStore()) }
@@ -42,7 +44,7 @@ final class AppModel {
         } skipping: { [weak self] in
             Set([self?.analysis.current].compactMap { $0 })
         } answers: { [weak self] in
-            WebAnswersSource(repository: repository, trials: self?.trials ?? [])
+            WebAnswersSource(repository: repository, trials: self?.trials ?? [], hrMax: self?.settings.heartMax)
         }
     }
 

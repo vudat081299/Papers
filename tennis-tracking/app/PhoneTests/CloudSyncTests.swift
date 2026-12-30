@@ -15,6 +15,7 @@ final class CloudSyncTests: XCTestCase {
     private lazy var repository = SessionRepository(sessions: SessionFixture.temporary(), work: work)
     private let ledger = SessionFixture.temporary().appendingPathComponent("cloud.json")
     private var trials: [Trial] = []
+    private var hrMax: Int?
     private var isBusy = false
     private let waits = Waits()
 
@@ -34,7 +35,7 @@ final class CloudSyncTests: XCTestCase {
     private func makeCenter() -> CloudCenter {
         let waits = waits
         let center = CloudCenter(client: CloudClient(config: .fake, http: server, store: tokens), repository: repository, ledger: ledger, wait: { try await waits.wait($0) })
-        center.surroundings = .init(isBusy: { self.isBusy }, answers: { WebAnswersSource(repository: self.repository, trials: self.trials) })
+        center.surroundings = .init(isBusy: { self.isBusy }, answers: { WebAnswersSource(repository: self.repository, trials: self.trials, hrMax: self.hrMax) })
         return center
     }
 
@@ -206,6 +207,23 @@ final class CloudSyncTests: XCTestCase {
         trials = [trial]
         await center.syncNow()
         XCTAssertEqual([puts, server.count("POST", "/rest/v1/answers")], [1, 1])
+    }
+
+    func testANewHeartMaxChangesTheAnswersAlone() async throws {
+        try await add("one")
+        let center = try await makeSignedIn()
+        func told() -> Any? { (server.rows["answers user-a"]?["data"] as? [String: Any])?["hr_max_bpm"] }
+        XCTAssertTrue(told() is NSNull, "nobody gave one")
+        server.clearLog()
+        hrMax = 185
+        await center.syncNow()
+        XCTAssertEqual([puts, server.count("POST", "/rest/v1/answers")], [0, 1])
+        XCTAssertEqual(told() as? Int, 185)
+        await center.syncNow()
+        XCTAssertEqual(server.count("POST", "/rest/v1/answers"), 1)
+        hrMax = nil
+        await center.syncNow()
+        XCTAssertTrue(told() is NSNull)
     }
 
     // MARK: Trouble

@@ -18,6 +18,7 @@ struct FilmOnlyPage: View {
             if let timeline {
                 if timeline.plays.isEmpty { silent } else { plays(timeline) }
             }
+            SessionHealthPart(app: model.app, session: model.sessionID) { onOpen(.health) }
             why
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {

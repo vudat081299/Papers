@@ -13,7 +13,7 @@ struct WebExportView: View {
     init(app: AppModel, session: String? = nil) {
         self.app = app
         self.session = session
-        _model = State(initialValue: WebExportModel(exporter: WebExporter(repository: app.repository, trials: app.trials), session: session))
+        _model = State(initialValue: WebExportModel(exporter: WebExporter(repository: app.repository, trials: app.trials, hrMax: app.settings.heartMax), session: session))
     }
 
     var body: some View {

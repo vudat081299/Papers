@@ -7,7 +7,7 @@ enum SessionRoute: Hashable {
     /// One stroke, and the ones to page through from it.
     case stroke(String, among: [String])
     case reel([String])
-    case rejected, quality
+    case rejected, quality, health
     /// The parts with a ball in play, from this one on.
     case plays(Int?)
 
@@ -106,6 +106,7 @@ struct SessionPage: View {
         let shown = choice.ofKind(model.items)
         if let plays = model.plays { PlaysPart(model: model, timeline: plays, onOpen: onOpen) }
         if let line = heartLine(shown) { HeartPart(line: line, strokes: "cú" + (choice.kind.map { " " + $0.title.lowercased() } ?? "")) }
+        SessionHealthPart(app: model.app, session: model.sessionID) { onOpen(.health) }
         // Never several kinds together: a session with more serves would look worse by that alone.
         if model.items.contains(where: { $0.place != nil }), let kind = choice.kind ?? OutcomeQueue.ground.first(where: { kind in model.items.contains { $0.kind == kind } }) {
             StandingPart(kind: kind, squares: StandingSquares(model.items.filter { $0.kind == kind }), misses: ZoneMisses(kind, of: model.items),

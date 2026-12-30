@@ -20,6 +20,7 @@ struct HomePage: View {
     let onRecord: (SessionCard, OutcomeWalkView.Purpose) -> Void
     /// A stroke of the newest session, among these.
     let onWatch: (String, [String]) -> Void
+    let onHealth: () -> Void
 
     private var newest: SessionCard { sessions[0] }
     /// `nil` until it is read; never the session that was the newest before.
@@ -128,11 +129,14 @@ struct HomePage: View {
         if let minutes = review?.minutes { MinuteRingPart(minutes: minutes, isFirst: isFirst) }
         if let offer { PagePart(isFirst: isFirst && review?.minutes == nil) { LiveRow(door: offer) } }
         if let load = model.load { WeeklyLoadPart(load: load, isFirst: isFirst && offer == nil) }
-        if sessions.count > 1 { earlier(isFirst: isFirst && offer == nil && model.load == nil) }
+        PagePart {
+            Button(action: onHealth) { RowLabel("Thể lực", symbol: "heart") }.buttonStyle(.plain)
+        }
+        if sessions.count > 1 { earlier }
     }
 
-    private func earlier(isFirst: Bool) -> some View {
-        PagePart("Trước đó", isFirst: isFirst) {
+    private var earlier: some View {
+        PagePart("Trước đó") {
             LazyVStack(spacing: 0) {
                 ForEach(sessions.dropFirst()) { card in
                     Button { onOpen(card) } label: {

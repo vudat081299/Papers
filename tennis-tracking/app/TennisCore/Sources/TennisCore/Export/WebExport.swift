@@ -239,6 +239,8 @@ public struct WebTrack: Codable, Equatable, Sendable {
     public var x: [Double?]
     public var y: [Double?]
 
+    public init(stepS: Double, fromS: Double, x: [Double?], y: [Double?]) { (self.stepS, self.fromS, self.x, self.y) = (stepS, fromS, x, y) }
+
     enum CodingKeys: String, CodingKey { case stepS = "step_s", fromS = "from_s", x, y }
 }
 

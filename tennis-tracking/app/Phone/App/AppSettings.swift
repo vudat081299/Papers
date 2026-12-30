@@ -18,6 +18,9 @@ final class AppSettings {
     var keepsPlaysOnly: Bool { didSet { store.set(keepsPlaysOnly, forKey: "keepsPlaysOnly") } }
     /// The player was told once, on a finished session, how much shorter it would have been.
     var playHintSeen: Bool { didSet { store.set(playHintSeen, forKey: "playHintSeen") } }
+    /// Both only for the zones of the heart rate. The year never leaves this phone.
+    var birthYear: Int? { didSet { store.set(birthYear, forKey: "birthYear") } }
+    var ownHeartMax: Int? { didSet { store.set(ownHeartMax, forKey: "ownHeartMax") } }
     /// Names this iPhone in the sessions it films; random, never a serial number.
     let deviceID: String
     /// Random, so shared sessions carry no name.
@@ -36,6 +39,8 @@ final class AppSettings {
         wideLens = store.object(forKey: "wideLens") as? Bool ?? true
         keepsPlaysOnly = store.bool(forKey: "keepsPlaysOnly")
         playHintSeen = store.bool(forKey: "playHintSeen")
+        birthYear = store.object(forKey: "birthYear") as? Int
+        ownHeartMax = store.object(forKey: "ownHeartMax") as? Int
         deviceID = store.string(forKey: "deviceID") ?? UUID().uuidString.lowercased()
         store.set(deviceID, forKey: "deviceID")
         if let known = store.string(forKey: "playerID") {
@@ -45,6 +50,11 @@ final class AppSettings {
             store.set(playerID, forKey: "playerID")
         }
     }
+
+    /// `nil` until the player has given one of the two.
+    var heartMax: Int? { SessionHealth.hrMax(own: ownHeartMax, birthYear: birthYear, year: Self.thisYear) }
+    /// Not the calendar of the phone: some count other years.
+    static var thisYear: Int { Calendar(identifier: .gregorian).component(.year, from: Date()) }
 
     func newSession(id: String = SessionInfo.newID(), phoneModel: String?, drill: String = "") -> SessionInfo {
         let drill = drill.trimmingCharacters(in: .whitespacesAndNewlines)

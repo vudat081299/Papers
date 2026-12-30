@@ -82,6 +82,7 @@ struct SessionDetailView: View {
         case .reel(let ids): ReelView(model: model, items: ids.compactMap(model.item))
         case .rejected: RejectedView(model: model)
         case .plays(let start): if let plays = model.plays { PlaysView(model: model, timeline: plays, start: start) }
+        case .health: HealthView(app: model.app, session: model.sessionID)
         case .quality:
             if let bundle = model.bundle { DataQualityView(quality: DataQuality(bundle), onClock: model.videoURL == nil ? nil : { request = .matchClock }) }
         }

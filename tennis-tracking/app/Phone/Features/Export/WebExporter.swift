@@ -17,6 +17,8 @@ struct WebExporter: Sendable {
 
     let repository: SessionRepository
     let trials: [Trial]
+    /// The highest heart rate in use.
+    var hrMax: Int?
 
     /// `session`: only this one, and then without answers, because those rest on the whole history. Takes the sessions one
     /// by one: the motion of a long one alone fills tens of megabytes. Removes `folder` again when it does not finish.
@@ -64,14 +66,14 @@ struct WebExporter: Sendable {
         try Task.checkCancellation()
         progress(infos.count, infos.count)
         guard output.sessions > 0 else { throw output.unreadable > 0 ? Failure.unreadable : Failure.noStrokes }
-        try writer.finish(answers: session == nil ? Self.answers(history, trials: trials, played: played) : nil)
+        try writer.finish(answers: session == nil ? Self.answers(history, trials: trials, played: played, hrMax: hrMax) : nil)
         try Task.checkCancellation()
         return output
     }
 
     /// The same numbers as on the screens Trả lời and Tập. `sessions`: every session with strokes, oldest first;
     /// `played`: every session with blocks.
-    static func answers(_ sessions: [SessionRows], trials: [Trial], played: [PlayedSession]) -> WebAnswers {
+    static func answers(_ sessions: [SessionRows], trials: [Trial], played: [PlayedSession], hrMax: Int?) -> WebAnswers {
         let miss = SessionRows.miss(sessions)
         let fatigue = SessionRows.fatigue(sessions)
         let answered = trials.sorted { $0.id < $1.id }.compactMap { trial -> WebTrial? in
@@ -86,7 +88,7 @@ struct WebExporter: Sendable {
                             report: progress.result?.report)
         }
         return WebAnswers(miss: WebMiss(miss.report, unverified: miss.unverified),
-                          fatigue: WebFatigue(fatigue.report, unverified: fatigue.unverified), trials: answered)
+                          fatigue: WebFatigue(fatigue.report, unverified: fatigue.unverified), trials: answered, hrMaxBpm: hrMax)
     }
 
     /// The day on the player's calendar.

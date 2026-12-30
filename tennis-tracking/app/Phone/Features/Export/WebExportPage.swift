@@ -62,7 +62,7 @@ struct WebExportPage: View {
         PagePart("Xem trên máy tính", isFirst: true) {
             Text("Gửi file sang máy tính bằng AirDrop, hoặc lưu vào Tệp. Trên máy tính, mở trang Tennis Dashboard rồi chọn file này:").font(.subheadline)
             Text(CloudConfig.dashboard.absoluteString).font(.subheadline.monospaced()).textSelection(.enabled)
-            Text("File chỉ có số liệu của các cú, không có video và tiếng.").font(.subheadline)
+            Text("File chỉ có số liệu của các buổi, không có video và tiếng.").font(.subheadline)
             if !isWholeCollection {
                 Text("File của một buổi không có phần Trả lời, vì phần ấy cần mọi buổi. Muốn có, hãy xuất từ trang Buổi chơi.")
                     .font(.footnote).foregroundStyle(Palette.faint)

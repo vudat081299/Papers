@@ -11,6 +11,7 @@ struct SessionListView: View {
     @State private var sheet: Sheet?
     @State private var deleting: SessionCard?
     @State private var showsLive = false
+    @State private var showsHealth = false
     @State private var refreshes = 0
     @State private var request: AnalysisRequest?
     @State private var watched: Watched?
@@ -54,6 +55,7 @@ struct SessionListView: View {
                 .navigationDestination(item: $watched) { watched in
                     if let review = model.latest { StrokeDetailView(model: review, ids: watched.among, start: watched.stroke) }
                 }
+                .navigationDestination(isPresented: $showsHealth) { HealthView(app: app) }
         }
         .sheet(item: $sheet, onDismiss: { Task { await refresh() } }, content: content)
         .fullScreenCover(isPresented: $showsLive, onDismiss: { Task { await refresh() } }) { LiveView(app: app) { path = [$0] } }
@@ -84,7 +86,7 @@ struct SessionListView: View {
 
     private func home(_ sessions: [SessionCard]) -> some View {
         HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, cloud: sessions.first.flatMap { app.cloud.mark($0.id) }, menu: menu, live: live, onOpen: { path.append($0.id) },
-                 onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record, onWatch: { watched = Watched(stroke: $0, among: $1) })
+                 onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record, onWatch: { watched = Watched(stroke: $0, among: $1) }, onHealth: { showsHealth = true })
             .refreshable { await refresh() }
             .asksToDelete($deleting) { card in Task { await app.delete(card.id) } }
     }
