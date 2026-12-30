@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-cloud.js — nối trang với máy chủ (dự án Supabase; địa chỉ và khoá công khai: pages/data/tennis-cloud.json). Gọi thẳng REST, không SDK, không đụng DOM.
    TD.cloud: ready() → Promise<có máy chủ?>, user() → {id, email} | null, arrived: {type, error} khi trang mở từ link trong email;
-   signUp, signIn(email, mật khẩu), forget(email), setPassword(mật khẩu), signOut(), remove() (xoá tài khoản), get(đường dẫn), on(fn) gọi mỗi khi đăng nhập, đăng xuất.
+   signUp, signIn(email, mật khẩu), forget(email), setPassword(mật khẩu), signOut(), remove() (xoá tài khoản), get(đường dẫn), put(bảng, khoá, dòng), drop(đường dẫn), on(fn) gọi mỗi khi đăng nhập, đăng xuất.
    Hỏng thì ném Error có .code: mã của Supabase, hoặc offline, server, signed_out. Token ở localStorage; mật khẩu không được lưu. */
 (function () {
   'use strict';
@@ -26,9 +26,10 @@
     return { type: p.get('type'), error: p.get('error_code') || p.get('error'), tokens: p.get('access_token') ? { access_token: p.get('access_token'), refresh_token: p.get('refresh_token'), expires_in: +p.get('expires_in') || 3600 } : null };
   }
 
-  function call(method, path, body, access, wait) {
+  function call(method, path, body, access, wait, prefer) {
     var stop = new AbortController(), late = setTimeout(function () { stop.abort(); }, wait || WAIT), head = { apikey: conf.key };
     if (access) head.Authorization = 'Bearer ' + access;
+    if (prefer) head.Prefer = prefer;
     if (body) head['Content-Type'] = 'application/json';
     return fetch(conf.url + path, { method: method, headers: head, body: body ? JSON.stringify(body) : undefined, signal: stop.signal, cache: 'no-store' }).then(function (r) {
       return r.text().then(function (s) {
@@ -54,13 +55,13 @@
     renewing = Promise.resolve().then(function () { return navigator.locks ? navigator.locks.request(KEY, work) : work(); }).finally(function () { renewing = null; });
     return renewing;
   }
-  function authed(method, path, body, wait) {
+  function authed(method, path, body, wait, prefer) {
     if (!ses) return Promise.reject(fail('signed_out'));
     var fresh = ses.until - EARLY > Date.now() ? Promise.resolve(ses.access) : renew(ses.access);
     return fresh.then(function (access) {
-      return call(method, path, body, access, wait).catch(function (e) {
+      return call(method, path, body, access, wait, prefer).catch(function (e) {
         if (e.status !== 401) throw e;
-        return renew(access).then(function (next) { return call(method, path, body, next, wait); });
+        return renew(access).then(function (next) { return call(method, path, body, next, wait, prefer); });
       });
     });
   }
@@ -88,6 +89,9 @@
     signOut: function () { var p = authed('POST', '/auth/v1/logout?scope=local').catch(function () { /* mất mạng: token ở máy này vẫn được xoá */ }); leave(); return p; },
     remove: function () { return authed('POST', '/rest/v1/rpc/delete_account', {}).then(leave); },
     /** wait: chờ tối đa bao nhiêu ms rồi coi là mất mạng. */
-    get: function (path, wait) { return authed('GET', '/rest/v1/' + path, null, wait); }
+    get: function (path, wait) { return authed('GET', '/rest/v1/' + path, null, wait); },
+    /** Thêm dòng, hay ghi đè dòng cùng khoá (keys: tên các cột khoá). Dashboard chỉ đọc; hai hàm này là của trang Fake Watch. */
+    put: function (table, keys, row, wait) { return authed('POST', '/rest/v1/' + table + '?on_conflict=' + keys, row, wait, 'resolution=merge-duplicates,return=minimal'); },
+    drop: function (path) { return authed('DELETE', '/rest/v1/' + path, null, 0, 'return=minimal'); }
   };
 })();

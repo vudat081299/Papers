@@ -1,0 +1,15 @@
+/* pages/css/tennis-fake-watch.css — bố cục hai thẻ và danh sách cú của tennis-fake-watch.html. Phần tài khoản dùng tennis-dashboard.css; nút: UI Kit. */
+#fw { --viz-bg: var(--surface); display: grid; gap: var(--s5); }
+#fw [hidden] { display: none !important; }
+#fw :is(p, h2, ol) { margin: 0; }
+.fw-panel { display: grid; gap: var(--s5); }
+.fw-card { display: grid; gap: var(--s4); min-width: 0; padding: var(--s5); border: 1px solid var(--line); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 55%, var(--bg)); }
+.fw-card h2 { color: var(--ink); font: 700 var(--fs-h3)/1.3 var(--display); }
+.fw-say { color: var(--ink-2); font-size: var(--fs-md); }
+.fw-sent, .fw-name { color: var(--ink-3); font-size: var(--fs-sm); }
+.fw-name { margin-bottom: var(--s2) !important; }
+.fw-sent { min-height: 1.5em; font-variant-numeric: tabular-nums; }
+.fw-card .is-bad { color: var(--danger); }
+#fw .fw-log { padding: 0; list-style: none; }
+.fw-log li { display: grid; grid-template-columns: 3em minmax(0, 1fr) 5.6em minmax(0, 1.2fr); align-items: baseline; gap: var(--s3); margin: 0; padding: var(--s2) 0; border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.fw-log b { color: var(--ink); font-weight: 600; }

@@ -1,0 +1,77 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "title": "Fake Watch",
+   "lead": "Trang này giả làm Watch và iPhone: gửi cú vung thật, rút ngẫu nhiên từ một bộ dữ liệu công khai, lên máy chủ để thử Tennis Dashboard."
+  },
+  {
+   "type": "el",
+   "tag": "div",
+   "attrs": {
+    "id": "fw"
+   }
+  },
+  {
+   "type": "section",
+   "id": "guide",
+   "title": "How to use it",
+   "toc": "Guide",
+   "blocks": [
+    {
+     "type": "ol",
+     "items": [
+      "Đăng nhập ở đây và ở [Tennis Dashboard](tennis-dashboard.html) bằng cùng một tài khoản. Nên dùng một tài khoản riêng để thử, để buổi giả không lẫn vào buổi thật.",
+      "Đặt hai cửa sổ cạnh nhau, hoặc mở trang này trên điện thoại. Trang nằm sau một tab khác thì trình duyệt làm nó chạy chậm lại.",
+      "Bấm **Start**, rồi bấm một loại cú. Dashboard hiện tốc độ trước, tên cú sau.",
+      "Bấm **Stop**. Vài giây sau, dashboard tự mở buổi vừa đánh."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "What is real and what is not",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Thật**: mỗi cú là một trong 774 cú của Silent Impact, đo trên cổ tay một người chơi bằng cảm biến Xsens DOT. Loại cú, tốc độ, đường cong và đường đi của cổ tay được gửi nguyên như trong bộ dữ liệu.",
+        "**Không thật**: thứ tự, giờ đánh và ngày của buổi. Các cú rút ngẫu nhiên từ nhiều buổi, nên đừng rút ra kết luận gì về người chơi. Dashboard gắn nhãn **Made-up data** cho mọi buổi gửi từ đây.",
+        "**Không có**: nhịp tim, chỗ đứng, bóng vào hay hỏng. Bộ dữ liệu không có các số này nên trang để trống, và những câu hỏi cần chúng sẽ chưa có câu trả lời.",
+        "**Giữa hai cú**: đường tốc độ ghép từ đoạn đầu, lúc tay còn chậm, của các cú khác trong bộ dữ liệu.",
+        "**Độ trễ**: trang chờ 1.4 giây sau lúc chạm bóng mới gửi tốc độ, 2 giây mới gửi tên cú, để giống thời gian Watch chốt cú và chuyển sang iPhone. Hai số này là số ước tính.",
+        "**Không thử được**: cảm biến, model nhận cú, đường Watch sang iPhone. Phần đó cần máy thật."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Nguồn: [Silent Impact](https://doi.org/10.1145/3654777.3676403) (Park và cộng sự, UIST 2024), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Đã đổi: chỉ giữ các đường tính ra quanh từng cú, rồi xếp ngẫu nhiên thành buổi mới."
+    }
+   ]
+  }
+ ],
+ "texts": {
+  "account": {
+   "invite": "Đăng nhập cùng tài khoản đang mở ở Tennis Dashboard.",
+   "closed": "Chưa có máy chủ nên chưa gửi được.",
+   "seenNone": "Mọi số gửi từ trang này vào tài khoản này.",
+   "signIn": "Dùng cùng email và mật khẩu với Tennis Dashboard."
+  },
+  "signIn": "Đăng nhập trước, rồi bấm Start.",
+  "closed": "Chưa có máy chủ nên chưa gửi được.",
+  "ready": "Bấm Start để mở một buổi trực tiếp.",
+  "playing": "Đang gửi. Mỗi lần bấm một loại cú là gửi một cú thật, chọn ngẫu nhiên.",
+  "ending": "Đang gửi cả buổi…",
+  "done": "Đã gửi buổi {n} cú. Dashboard sẽ tự mở buổi này.",
+  "empty": "Buổi chưa có cú nào nên không gửi.",
+  "again": "Bấm Stop để gửi lại.",
+  "sent": "Lần gửi vừa rồi: {ms} ms. Mức giữa của 20 lần gần nhất: {mid} ms.",
+  "past": "Gửi một lúc nhiều buổi, ba ngày một buổi, để xem các phần cần nhiều dữ liệu.",
+  "made": "Tài khoản đang có {n} buổi giả.",
+  "madeNone": "Tài khoản chưa có buổi giả nào.",
+  "sending": "Đang gửi buổi {n} trên {all}…",
+  "sure": "Xoá {n} buổi giả khỏi tài khoản? Buổi thật không bị đụng tới."
+ }
+}

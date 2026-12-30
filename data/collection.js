@@ -34,7 +34,8 @@ window.HUB = {
     title: 'Reserved',
     pages: [
       { href: 'pages/hidden-curriculum.html', title: 'Hidden Curriculum', thumb: 'trade-off',
-        hint: 'Luật về tiền, nghề, lòng người, quyền lực, yêu đương; mỗi luật có nhãn độ tin' }
+        hint: 'Luật về tiền, nghề, lòng người, quyền lực, yêu đương; mỗi luật có nhãn độ tin' },
+      { href: 'pages/tennis-fake-watch.html', title: 'Fake Watch', thumb: 'chart-line', hint: 'Gửi cú tennis thật, rút ngẫu nhiên, lên máy chủ để thử Tennis Dashboard' }
     ]
   },
   pages: [

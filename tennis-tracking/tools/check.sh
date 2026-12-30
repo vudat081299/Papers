@@ -27,7 +27,7 @@ run() {
   ran+=("$part"); echo "$part: $(printf '%s\n' "$out" | grep -E "$line" | tail -1)"
 }
 in_folder() { cd "$1" && shift && "$@"; }
-verify_web() { python3 ../pages/tools/verify-tennis-dashboard.py && python3 ../pages/tools/verify-tennis-tracking.py; }
+verify_web() { python3 ../pages/tools/verify-tennis-dashboard.py && python3 ../pages/tools/verify-tennis-tracking.py && python3 ../pages/tools/verify-tennis-fake-watch.py; }
 
 for part in "${parts[@]}"; do
   case $part in
