@@ -271,6 +271,8 @@ final class CaptureModel {
         setClock()
         screen = ScreenRest()
         phase = .recording
+        // Another one is the last from now on; it is looked up after Stop.
+        lastFilm = nil
         do {
             // Without this the system mutes every tap and alarm while the microphone is in use.
             try AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
@@ -396,6 +398,8 @@ final class CaptureModel {
         Log.note(.session, "going on")
         reminder.resume()
         await keeper.goOn()
+        // Stop was pressed while the camera opened: the Watch must not hear that filming goes on.
+        guard isRecording else { return }
         recording?.hold?.resume(at: engine.now())
         setClock()
         push(stored: true)
