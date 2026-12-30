@@ -1,5 +1,5 @@
-/* pages/js/tennis-tracking-phone-plays.js — viz-phone-app: đoạn có bóng, nhịp tim cả buổi, và màn chuẩn bị quay.
-   Vẽ theo tennis-tracking/app/Phone/Features/Plays, Review/HeartPart, Capture/SetupPanel. */
+/* pages/js/tennis-tracking-phone-plays.js — viz-phone-app: đoạn có bóng và nhịp tim cả buổi.
+   Vẽ theo tennis-tracking/app/Phone/Features/Plays, Review/HeartPart. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, D = window.TENNIS.device, P = window.TENNIS.phone, btn = D.btn;
@@ -50,19 +50,5 @@
     [high, low].forEach(function (v) { V.text(svg, W, y(v) + 4, String(v), { 'text-anchor': 'end', 'font-size': 12 }); });
     return P.part([box, ends(D.clock(end)), misses.length ? h('p', { class: 'tt-small tt-missed' }, [D.icon('close', 12, 3.4), (st.kind === 'all' ? 'cú' : 'cú ' + P.KIND[st.kind].toLowerCase()) + ' hỏng']) : null],
       'Nhịp tim', 'Cao nhất ' + high + ', trung bình ' + Math.round(all.reduce(function (a, b) { return a + b; }) / all.length) + ' nhịp mỗi phút.');
-  };
-
-  /* ---------- Chuẩn bị quay ---------- */
-  P.toggle = function (label, on, fn, key) { return h('button', { type: 'button', class: 'tt-toggle', role: 'switch', 'aria-checked': String(on), 'data-key': key, onclick: fn }, [h('b', null, label), h('i', { 'aria-hidden': 'true' })]); };
-  SCREEN.film = function () {
-    var watch = !st.alone;
-    var net = st.place === 'net', rows = [['Chỗ đặt', 'Thấy đủ người chơi'], ['Vạch sân', 'Đã khớp'], ['Watch', watch ? 'Sẵn sàng' : 'Quay không cần Watch'], ['Người và bài', P.say('drill')]];
-    return [h('div', { class: 'tt-p__body tt-plain', tabindex: '0', role: 'region', 'aria-label': 'Chuẩn bị quay', 'data-home': '' }, [
-      P.part([h('div', { class: 'tt-seg', role: 'group', 'aria-label': 'Chỗ đặt máy' }, [['corner', 'Sau góc sân'], ['net', 'Ở lưới, nhìn về bạn']].map(function (o) { return btn('', o[1], function () { P.go('film', { place: o[0] }); }, 'place-' + o[0], { 'aria-pressed': String(st.place === o[0]) }); })),
-        h('p', null, P.say(net ? 'place-net' : 'place-corner')), net && P.small(P.say('place-unseen'))], 'Chỗ đặt máy'),
-      h('div', { class: 'tt-rows' }, rows.map(function (r, i) { return h('div', { class: 'tt-row' }, [h('span', { class: 'tt-ok' + (i === 2 && !watch ? ' is-info' : '') }, D.icon(i === 2 && !watch ? 'close' : 'check', 15, 3)), h('div', null, [h('b', null, r[0]), P.small(r[1])]), i === 2 ? btn('tt-link', watch ? 'Không có Watch' : 'Có Watch', function () { P.go('film', { alone: watch }); }, 'alone') : null]); })),
-      P.part([P.toggle('Chỉ giữ đoạn có bóng', st.short, function () { P.go('film', { short: !st.short }); }, 'short'), P.small(P.say('film-short'))]),
-      P.part([btn('tt-btn', [h('i', { 'aria-hidden': 'true', class: 'tt-rec' }), 'Start'], function () { P.note(st.alone ? 'film-alone' : st.short ? 'film-keep' : 'film-go'); }, 'start')])
-    ]), h('div', { class: 'tt-band' }), P.nav('Chuẩn bị quay', function () { P.go('home'); }, 'Đóng', 'close')];
   };
 });

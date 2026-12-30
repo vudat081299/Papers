@@ -14,6 +14,7 @@
   SCREEN.settings = function () {
     var detail = !st.email ? P.say('settings-account') : st.sends ? 'Đã lên web hết' : 'Chưa gửi gì lên web';
     return page('Cài đặt', 'home', [P.part([value('Tay cầm vợt', 'Phải'), value('Watch đeo tay', 'Phải')], 'Người chơi'),
+      P.part([P.open1('video', 'Trang Quay video', P.say('options-row'), function () { P.go('options', { from: 'settings' }); }, 'options')], 'Quay video'),
       P.part([P.open1('cloud', st.email || 'Xem số liệu trên web', detail, function () { P.go('account'); }, 'account')], 'Tài khoản'),
       P.part([value('Watch', 'Đã nối'), P.small(P.say('settings-place'))], 'Máy')]);
   };

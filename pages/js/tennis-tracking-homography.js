@@ -1,11 +1,11 @@
-/* pages/js/tennis-tracking-homography.js — hình viz-homography: chạm giao điểm vạch trên ảnh, xem mặt sân tính ra lệch bao nhiêu.
-   Góc máy thật (T.CAMERA), 12 giao điểm nằm trong hình và không bị lưới che; chỉ tay chạm là mô phỏng. */
+/* pages/js/tennis-tracking-homography.js — hình viz-homography: đặt giao điểm vạch trên ảnh, xem mặt sân tính ra lệch bao nhiêu.
+   Góc máy thật (T.CAMERA), 12 giao điểm nằm trong hình và không bị lưới che; chỉ độ lệch của tay là mô phỏng. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, T = window.TENNIS, fig = document.getElementById('viz-homography');
   if (!fig) return;
   var PTS = T.POINTS.filter(function (p) { var q = T.apply(T.CAMERA, [p[1], p[2]]); return p[0] !== 'Net' && T.CAMERA[2][0] * p[1] + T.CAMERA[2][1] * p[2] + T.CAMERA[2][2] > 0 && q[0] > 0 && q[0] < 1920 && q[1] > 0 && q[1] < 1080; });
-  /* Thứ tự chạm: bốn điểm đầu dồn về phía xa, đúng kiểu người mới hay làm (hai vạch, để bốn điểm không thẳng hàng hẳn). */
+  /* Thứ tự đặt: bốn điểm đầu dồn về phía xa, đúng kiểu người mới hay làm (hai vạch, để bốn điểm không thẳng hàng hẳn). */
   var RANK = PTS.map(function (p, i) { return (p[1] < 1 ? (p[2] < 1 || p[2] > 10 ? 0 : 2) : p[1] < 6 ? (p[2] > 5 && p[2] < 6 ? 3 : 1) : 4) * 100 + p[2]; });
   var ORDER = PTS.map(function (_, i) { return i; }).sort(function (a, b) { return RANK[a] - RANK[b]; });
   var SPREAD = [], used = {}; (function () {        // chọn dần điểm xa các điểm đã chọn nhất trên ảnh
@@ -14,14 +14,14 @@
   })();
   var PLAYER = [25.49, 9.45], IMG = T.apply(T.CAMERA, PLAYER), st = { n: 4, px: 2, spread: false, off: {}, seed: 5 };
   V.ui(fig, {
-    head: V.ui.btns([{ label: 'Spread the taps', act: 'spread', pressed: false }, { label: 'Tap again', act: 'again' }]),
-    ui: [V.ui.controls([V.ui.range({ label: 'Points tapped', output: '4', min: 4, max: PTS.length, step: 1, value: 4, attrs: { 'data-n': '' } }),
-      V.ui.range({ label: 'Finger off by about', output: '2 px', min: 0, max: 10, step: 1, value: 2, attrs: { 'data-px': '' } })]),
+    head: V.ui.btns([{ label: 'Spread the points', act: 'spread', pressed: false }, { label: 'Place again', act: 'again' }]),
+    ui: [V.ui.controls([V.ui.range({ label: 'Points placed', output: '4', min: 4, max: PTS.length, step: 1, value: 4, attrs: { 'data-n': '' } }),
+      V.ui.range({ label: 'Points off by about', output: '2 px', min: 0, max: 10, step: 1, value: 2, attrs: { 'data-px': '' } })]),
       V.ui.readouts([['now', 'Player position off by'], ['med', 'Typical, 300 tries'], ['p95', 'Bad case (p95)']])]
   });
   var stage = fig.querySelector('[data-stage]'), box = Kit.h('div'), note = Kit.h('p', { class: 'k-muted', style: 'margin: var(--s2) 0 0' }), scat = null, view;
   stage.appendChild(box);
-  V.legend(stage, [{ label: 'True lines', kind: 'line', color: 'ink-4' }, { label: 'Lines from your taps', kind: 'line', color: 'c2' }, { label: 'Your taps', kind: 'dot', color: 'c1' }]);
+  V.legend(stage, [{ label: 'True lines', kind: 'line', color: 'ink-4' }, { label: 'Lines from your points', kind: 'line', color: 'c2' }, { label: 'Your points', kind: 'dot', color: 'c1' }]);
   stage.appendChild(note);
   function sel() { return (st.spread ? SPREAD : ORDER).slice(0, st.n); }
   function jitter(r, s) { return [s * T.gauss(r), s * T.gauss(r)]; }

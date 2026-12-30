@@ -38,6 +38,8 @@
   P.goals = function (rows) {
     return h('div', { class: 'tt-goals tt-num' }, rows.map(function (r) { return h('div', null, [h('span', null, r[0]), D.bar(r[1] / r[2]), h('b', null, r[1] >= r[2] ? 'đủ' : r[1] + '/' + r[2])]); }));
   };
+  /** Công tắc bật tắt. */
+  P.toggle = function (label, on, fn, key) { return h('button', { type: 'button', class: 'tt-toggle', role: 'switch', 'aria-checked': String(on), 'data-key': key, onclick: fn }, [h('b', null, label), h('i', { 'aria-hidden': 'true' })]); };
   /** Ô chọn của máy, trông như nút chữ. */
   P.pick = function (cls, label, options, value, fn, key) {
     var el = h('select', { class: cls, 'aria-label': label, 'data-k-dropdown': 'off', 'data-key': key }, options.map(function (o) { return h('option', { value: o[0] }, o[1]); }));

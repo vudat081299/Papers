@@ -1,6 +1,6 @@
 /* pages/js/tennis-tracking-phone.js — viz-phone-app: máy iPhone bấm thử, tab Buổi chơi, một buổi, danh sách cú; nạp sau cùng vì mở màn đầu tiên.
    Dữ liệu: -phone-data.js; mảnh dùng lại: -phone-parts.js, -phone-charts.js; hình: -phone-film.js; một cú, chấm: -phone-stroke.js; Trả lời, Tập: -phone-answers.js;
-   đoạn có bóng, nhịp tim, chuẩn bị quay: -phone-plays.js; xem trực tiếp: -phone-live.js; Cài đặt, tài khoản: -phone-account.js.
+   đoạn có bóng, nhịp tim: -phone-plays.js; một buổi quay: -phone-capture.js, -marking.js, -options.js; Thể lực: -phone-health.js; xem trực tiếp: -phone-live.js; Cài đặt, tài khoản: -phone-account.js.
    Vẽ theo tennis-tracking/app/Phone/Features/Sessions và Features/Review. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
@@ -24,7 +24,7 @@
       dev.replaceChildren.apply(dev, SCREEN[st.screen]().filter(Boolean).concat(h('div', { class: 'tt-p__status', 'aria-hidden': 'true' }, [h('span', { class: 'tt-num' }, '9:41'), h('i')])));
     });
     if (top) dev.querySelector('[data-home]').scrollTop = top;
-    P.note({ home: st.many ? 'home-many' : 'home', answer: st.many ? 'found' : 'answer', walk: st.each || st.others ? 'walk-each' : 'walk', practice: st.many ? 'practice-many' : 'practice', live: { ready: 'live-ready', opening: 'live-ready', playing: 'live-play' }[st.stage] || 'live-end', account: !st.email ? 'account-in' : st.sends ? 'account-on' : 'account-ask' }[st.screen] || st.screen);
+    P.note({ home: st.many ? 'home-many' : 'home', answer: st.many ? 'found' : 'answer', walk: st.each || st.others ? 'walk-each' : 'walk', practice: st.many ? 'practice-many' : 'practice', live: { ready: 'live-ready', opening: 'live-ready', playing: 'live-play' }[st.stage] || 'live-end', filming: st.moved ? 'moved' : st.alone ? 'film-alone' : st.saves ? 'film-keep' : 'film-go', account: !st.email ? 'account-in' : st.sends ? 'account-on' : 'account-ask' }[st.screen] || st.screen);
   };
 
   /* ---------- Buổi chơi ---------- */
@@ -64,7 +64,8 @@
         left ? P.part([P.main('Chấm', P.record, 'record')], 'Chấm ' + left + ' cú', P.say('tap-misses')) : null,
         P.nextPart(),
         P.part([h('div', { class: 'tt-nightcard' }, [h('div', { class: 'tt-dial' }, [dial(), h('div', { class: 'tt-num' }, [h('strong', null, String(S.length)), h('span', null, 'cú trong ' + P.MINUTES + ' phút')])]), legend()])], 'Buổi này theo phút'),
-        P.part([P.open1('watch', 'Xem trực tiếp', 'Từ Watch, không cần quay', function () { P.go('live', { stage: 'ready' }); }, 'live')]),
+        P.part([P.open1('heart', 'Thể lực', 'Thời gian chơi, nhịp tim, quãng đường', function () { P.go('health', { from: 'home' }); }, 'health'),
+          P.open1('watch', 'Xem trực tiếp', 'Từ Watch, không cần quay', function () { P.go('live', { stage: 'ready' }); }, 'live')]),
         P.part([P.weeks(weeks())], 'Cú mỗi tuần', 'Mỗi khúc là một buổi.'),
         st.many && P.part([h('div', { class: 'tt-rows' }, P.PAST.map(function (p, i) { return h('div', { class: 'tt-row' }, [P.still(S[(i * 5 + 6) % S.length]), h('div', null, [h('b', null, p.day), P.small(P.say('drill'))]), h('span', { class: 'tt-num tt-past' }, [h('b', null, p.n + ' cú'), h('small', null, 'thuận tay vào ' + P.percent(p.rate))])]); }))], 'Trước đó')],
       foot: P.tabs()
@@ -107,7 +108,7 @@
           h('div', { class: 'tt-results tt-num' }, P.OUT.concat([['missing', 'chưa chấm']]).filter(function (o) { return t[o[0]]; }).map(function (o) { return btn('', [P.swatch(o[0]), h('b', null, String(t[o[0]])), o[1].toLowerCase()], list(o[0], o[0] === 'missing' ? 'Chưa chấm' : o[1]), 'only-' + o[0]); })), P.small(P.say('court-legend'))]),
         P.part([h('div', { class: 'tt-counts tt-num' }, kinds().map(function (k) { return btn('', [h('strong', null, String(S.filter(function (s) { return s.kind === k; }).length)), P.SHORT[k].toLowerCase()], list(k, P.KIND[k]), 'kind-' + k); })), P.small(P.say('drill') + ' · ' + P.MINUTES + ' phút'),
           btn('tt-line', [D.icon('list', 19), 'Tất cả ' + S.length + ' cú', D.icon('next', 15, 3)], list('all', 'Các cú'), 'every')]),
-        P.playsPart(), P.heartPart(mine),
+        P.playsPart(), P.heartPart(mine), P.healthPart(),
         P.part([zones && P.missRows(zones), mine.length >= P.ENOUGH && h('div', { class: 'tt-ground' }, [P.small(P.say('squares')), P.squares(S.filter(function (s) { return s.kind === about; }))])], P.KIND[about] + ': đứng đâu thì hỏng', zones ? P.say('standing') : P.say('standing-few', P.KIND[about].toLowerCase())),
         swings(about), versus(about)],
       foot: main && P.foot(main)
@@ -136,5 +137,5 @@
   fig.querySelector('[data-act=one]').addEventListener('click', function () { many(false); });
   fig.querySelector('[data-act=many]').addEventListener('click', function () { many(true); });
   P.show();
-  V.hold(note, ['home', 'home-many', 'session', 'strokes', 'stroke', 'walk', 'walk-each', 'untapped', 'done', 'answer', 'found', 'practice', 'practice-many', 'trial', 'film', 'film-go', 'film-keep', 'film-alone', 'settings', 'drawn', 'plays', 'live-ready', 'live-play', 'live-gap', 'live-end', 'account-in', 'account-ask', 'account-on'].map(function (k) { return V.ui.text(fig, k).textContent; }));
+  V.hold(note, ['home', 'home-many', 'session', 'strokes', 'stroke', 'walk', 'walk-each', 'untapped', 'done', 'answer', 'found', 'practice', 'practice-many', 'trial', 'film', 'film-go', 'film-keep', 'film-alone', 'oldlines', 'marking', 'moved', 'paused', 'finished', 'dark', 'options', 'health', 'settings', 'drawn', 'plays', 'live-ready', 'live-play', 'live-gap', 'live-end', 'account-in', 'account-ask', 'account-on'].map(function (k) { return V.ui.text(fig, k).textContent; }));
 });

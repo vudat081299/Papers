@@ -1,4 +1,4 @@
-/* pages/js/tennis-tracking-phone-film.js — cảnh vẽ thay cho video của viz-phone-app: P.still (một hình), P.clip (hình chạy, nút điều khiển, đường tốc độ).
+/* pages/js/tennis-tracking-phone-film.js — cảnh vẽ thay cho video của viz-phone-app: P.still (một hình), P.view (hình camera để vẽ vạch), P.clip (hình chạy, nút điều khiển, đường tốc độ).
    Sân nhìn qua đúng góc máy của bản thử, người chạy đúng đoạn đã đo; hình dạng đường tốc độ từ TENNIS_MEASURED.strokes. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
@@ -85,6 +85,25 @@
     court(svg);
     return svg;
   }
+  /** Hình camera để vẽ vạch sân lên. o.view: viewBox, o.fit: 'meet' để thấy cả viền đen. lines(góc): vẽ lại khung sân qua bốn góc đã cho, theo thứ tự P.corners. */
+  P.view = function (label, o) {
+    var box = h('div', { class: 'tt-view' }), svg = scene(box, P.S[0], (o && o.view) || '0 0 1920 1080', label), path;
+    if (o && o.fit) { svg.setAttribute('preserveAspectRatio', 'xMidYMid ' + o.fit); box.classList.add('tt-view--board'); }
+    var ground = [[L, 0], [L, W], [0, W], [0, 0]];
+    player(V.el('g', null, svg), P.S[0], 0);
+    if (o && o.view) {      // ngoài hình chỉ có nền đen
+      var frame = V.el('path', { d: 'M-9000 -9000H11000V11000H-9000ZM0 0V1080H1920V0Z', fill: 'var(--tt-black)' }, svg);
+      frame.setAttribute('fill-rule', 'evenodd');
+    }
+    function lines(corners) {
+      var H = T.homography(ground, corners);
+      if (!H) return;
+      var d = T.LINES.map(function (l) { return 'M' + points(l.map(function (p) { return T.apply(H, p); })).replace(' ', 'L'); }).join('');
+      if (!path) path = V.el('path', { fill: 'none', stroke: 'var(--tt-ball)', 'stroke-width': o && o.view ? 12 : 8 }, svg);
+      path.setAttribute('d', d);
+    }
+    return { box: box, svg: svg, lines: lines };
+  };
   P.still = function (s) { var box = h('span', { class: 'tt-still' }), svg = scene(box, s, near(s, 1.65, 2.3)); player(V.el('g', null, svg), s, 0); return box; };
 
   /** Hình chạy của một cú. o.tall: khung cao, mở ra đã phóng gần; o.onEnd: hết cú thì gọi (chờ thêm o.grace giây), không có thì chạy lại từ đầu.

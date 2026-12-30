@@ -4,8 +4,10 @@
   'use strict';
   var V = Kit.viz, h = Kit.h, T = window.TENNIS, D = T.device, btn = D.btn, fig = document.getElementById('viz-watch-app');
   if (!fig) return;
-  V.ui(fig, { head: V.ui.btns([{ label: 'Next page', act: 'page' }]) });
-  var stage = fig.querySelector('[data-stage]'), swap = fig.querySelector('[data-act=page]');
+  V.ui(fig, { head: V.ui.btns([{ label: 'iPhone: filming', act: 'phone' }, { label: 'Next page', act: 'page' }]) });
+  var stage = fig.querySelector('[data-stage]'), swap = fig.querySelector('[data-act=page]'), other = fig.querySelector('[data-act=phone]');
+  /* Tình trạng iPhone: [nút trên hình, dòng trên trang đang chơi, dòng trên trang Stop, câu dưới máy]. */
+  var PHONE = [['iPhone: filming', null, 'iPhone đang quay', null], ['iPhone: paused', 'iPhone tạm dừng', 'iPhone tạm dừng', 'paused'], ['iPhone: moved', 'iPhone bị xê dịch', 'iPhone đang quay', 'moved']], at = 0;
   var dev = h('div', { class: 'tt-w tt-dark', role: 'group', 'aria-label': 'Apple Watch', tabindex: '-1' }), note = h('p', { class: 'tt-note', 'aria-live': 'polite' });
   stage.append(h('div', { class: 'tt tt-watch', 'data-k-device': '' }, h('div', { class: 'tt-watch__case' }, dev)), note);
   function say(key) { return V.ui.text(fig, key).textContent; }
@@ -75,7 +77,7 @@
     },
     playing: function () {
       live.clock = h('b', { class: 'tt-w__big' }, D.clock(st.t)); live.count = h('span', null, swings(st.t) + ' nhịp vung');
-      return [dial('play', ring({ live: true }), [live.clock, live.count, btn('tt-w__pill', 'Mark', null, 'main', { 'aria-description': 'Đã đánh dấu ' + st.marks.length + ' lần' })]), top(rec()), dots(0, 2)];
+      return [dial('play', ring({ live: true }), [live.clock, live.count, PHONE[at][1] && h('span', { class: 'tt-w__line' }, PHONE[at][1]), btn('tt-w__pill', 'Mark', null, 'main', { 'aria-description': 'Đã đánh dấu ' + st.marks.length + ' lần' })]), top(rec()), dots(0, 2)];
     },
     marked: function () {
       var ball = V.el('svg', { viewBox: '0 0 160 160', class: 'tt-w__ball', 'aria-hidden': 'true' });
@@ -85,7 +87,7 @@
     },
     stop: function (asks) {
       if (asks) return [ask('Dừng ghi?', say('ask-stop'), 'Stop', stop, 'Không dừng', function () { show('stop'); })];
-      return [dial('stop', ring({}), [h('b', { class: 'tt-w__hint' }, 'Vỗ tay ba cái'), btn('tt-w__round tt-w__round--stop', 'Stop', function () { show('stop', true); }, 'main'), h('span', null, 'Pin 82%')]), top(phone('iPhone đang quay')), dots(1, 2)];
+      return [dial('stop', ring({}), [h('b', { class: 'tt-w__hint' }, at ? PHONE[at][1] : 'Vỗ tay ba cái'), btn('tt-w__round tt-w__round--stop', 'Stop', function () { show('stop', true); }, 'main'), h('span', null, 'Pin 82%')]), top(phone(PHONE[at][2])), dots(1, 2)];
     },
     over: function () {
       var bar = D.bar(share(over) / 100), news = h('b', { class: 'tt-w__news' }, got(over) ? 'iPhone đã nhận đủ' : 'Đang gửi ' + share(over) + '%');
@@ -115,9 +117,10 @@
     st.screen = s; live = {};
     D.keepFocus(dev, function () { dev.replaceChildren.apply(dev, SCREEN[s](asks).filter(Boolean)); });
     swap.textContent = s === 'session' ? 'Back' : 'Next page';
-    var k = about(s); if (note.getAttribute('data-now') !== k) { note.setAttribute('data-now', k); note.replaceChildren(V.ui.text(fig, k)); }
+    var k = (s === 'playing' || s === 'stop') && PHONE[at][3] || about(s); if (note.getAttribute('data-now') !== k) { note.setAttribute('data-now', k); note.replaceChildren(V.ui.text(fig, k)); }
   }
   swap.addEventListener('click', function () { show(next()); });
+  other.addEventListener('click', function () { at = (at + 1) % PHONE.length; other.textContent = PHONE[at][0]; if (st.screen !== 'playing' && st.screen !== 'stop') { start(); play(); } else show(st.screen); });
 
   /* Khi ghi: vuốt ngang để đổi trang; chạm bất cứ đâu trên màn đang chơi, hoặc bấm nút, là Mark. */
   var from = null, swiped = false;
@@ -131,5 +134,5 @@
   dev.addEventListener('click', function (e) { if (swiped) { e.stopPropagation(); return; } if (st.screen === 'playing' || st.screen === 'marked') mark(); }, true);
 
   show('ready');
-  V.hold(note, ['ready', 'claps', 'playing', 'marked', 'stop', 'over', 'sync', 'acked', 'locked'].map(function (k) { return V.ui.text(fig, k).textContent; }));
+  V.hold(note, ['ready', 'claps', 'playing', 'marked', 'stop', 'over', 'sync', 'acked', 'locked', 'paused', 'moved'].map(function (k) { return V.ui.text(fig, k).textContent; }));
 });

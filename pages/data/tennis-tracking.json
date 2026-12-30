@@ -46,7 +46,7 @@
     "**Ai tính gì**: iPhone phân tích từng buổi. Câu hỏi qua nhiều buổi thì iPhone và web cùng trả lời; web tính ngay trong trình duyệt. Máy chủ chỉ lưu số liệu.",
     "**Bao lâu có câu trả lời**: số liệu của buổi có ngay; lời khuyên thường phải đợi chừng 12 buổi đã chấm.",
     "**Ba model đã nằm sẵn trong máy**: hai model gọi tên cú do dự án dạy xong, một model tìm người có sẵn trong iOS. Chỉ dạy lại khi muốn cải tiến.",
-    "**Tình trạng**: app iPhone, app Watch, web và máy chủ đã viết xong. Chưa ai chạy hai app trên iPhone và Watch thật, xem [Status](#status)."
+    "**Tình trạng**: app iPhone, app Watch, web và máy chủ đã viết xong. Chưa ai chạy hai app trên iPhone và Watch thật; quay tiết kiệm, đánh dấu vạch bốn góc và nhận ra máy bị xê dịch cũng chưa thử ngoài sân, xem [Status](#status)."
    ]
   },
   {
@@ -67,6 +67,10 @@
     [
      "Hiểu dữ liệu đi qua đâu",
      "[System](#part-system), trước hết là [One stroke, nine steps](#viz-pipeline)"
+    ],
+    [
+     "Biết buổi quay chạy thế nào: tạm dừng, tiết kiệm, vạch sân",
+     "[Session life](#session-life), [Filming modes](#filming), [Calibrate the court](#stage-court)"
     ],
     [
      "Sửa một thuật toán",
@@ -642,7 +646,7 @@
         [
          "**Trước khi đánh**",
          {
-          "text": "Chọn **bài tập** (ví dụ đôi công cuối sân), đeo Watch ở **tay cầm vợt**, dựng iPhone, chạm các giao điểm vạch sân trên màn hình, bấm Start, vỗ tay ba cái",
+          "text": "Chọn **bài tập** (ví dụ đôi công cuối sân), đeo Watch ở **tay cầm vợt**, dựng iPhone, kéo bốn góc khung sân vào vạch thật, bấm Start, vỗ tay ba cái",
           "label": "The player"
          },
          {
@@ -653,11 +657,11 @@
         [
          "**Trong lúc đánh**",
          {
-          "text": "Chỉ đánh. Muốn đánh dấu cú nào thì chạm vào Watch",
+          "text": "Chỉ đánh. Muốn đánh dấu cú nào thì chạm vào Watch; nghỉ lâu thì bấm Tạm dừng",
           "label": "The player"
          },
          {
-          "text": "Watch đo cổ tay 100 lần mỗi giây, iPhone quay phim",
+          "text": "Watch đo cổ tay 100 lần mỗi giây, iPhone quay phim và báo khi máy bị xê dịch",
           "label": "The system"
          }
         ],
@@ -963,7 +967,7 @@
           "label": "Estimate"
          },
          {
-          "text": "Dựng chân máy 2 phút, chạm 8 điểm mỗi điểm 10 giây, còn lại là kiểm khung hình và vỗ tay",
+          "text": "Dựng chân máy 2 phút, còn lại là kéo bốn góc vạch sân, kiểm khung hình và vỗ tay. Chưa ai bấm giờ",
           "label": "Worked out from"
          }
         ],
@@ -981,11 +985,11 @@
         [
          "**Chỗ trống trên iPhone**",
          {
-          "text": "1 giờ: 5.4 GB. 2 giờ: 10.8 GB",
+          "text": "1 giờ: 5.4 GB. 2 giờ: 10.8 GB, khi quay 60 hình đủ",
           "label": "Estimate"
          },
          {
-          "text": "Video 12 Mb/s. Chấm xong có thể xoá video, giữ số liệu",
+          "text": "Video 12 Mbit/giây; 30 hình là 8, tức chừng 7.2 GB cho 2 giờ. [Quay tiết kiệm](#filming) thì nhỏ hơn, chưa đo. Chấm xong có thể xoá video, giữ số liệu",
           "label": "Worked out from"
          }
         ]
@@ -1027,11 +1031,15 @@
         ],
         [
          "**Chỉ iPhone**",
-         "Xem liền các đoạn có bóng, bỏ lúc nhặt bóng. Không có từng cú"
+         "Xem liền các đoạn có bóng, bỏ lúc nhặt bóng. Không có từng cú, không có nhịp tim"
         ],
         [
          "**Chỉ Watch**",
          "Từng cú, tốc độ vung, nhịp tim. Không có video và chỗ đứng"
+        ],
+        [
+         "**Sân không lọt hết vào hình**",
+         "Được: góc ngoài hình thì kéo ra ngoài. App chỉ nhắc khi thiếu chỗ hay đánh"
         ],
         [
          "**Thuận tay trái**",
@@ -1157,6 +1165,27 @@
          "Đăng nhập cùng tài khoản là thấy, không phải chép file",
          "Nên có",
          "Có, chưa có buổi thật"
+        ],
+        [
+         "US14",
+         "Nghỉ giữa buổi, hay lỡ bấm Stop, mà vẫn là một buổi",
+         "Tạm dừng rồi quay tiếp; 30 phút sau Stop còn ghi tiếp được",
+         "Nên có",
+         "Có, chưa thử trên máy thật"
+        ],
+        [
+         "US15",
+         "Quay buổi dài mà đỡ pin và chỗ trống",
+         "Không mất cú nào; đo được đỡ bao nhiêu",
+         "Nên có",
+         "Có, tắt sẵn; chưa thử trên sân"
+        ],
+        [
+         "US16",
+         "Biết buổi ấy tốn sức cỡ nào",
+         "Thời gian chơi, nhịp tim, quãng đường; thiếu số thì để trống",
+         "Nên có",
+         "Có, chưa thử trên Watch thật"
         ]
        ],
        "caption": "Các ngưỡng là mục tiêu đặt trước, chưa phải kết quả đã đạt. Đã đo được tới đâu: [Status](#status)."
@@ -1175,6 +1204,7 @@
         "**Không sửa dữ liệu gốc.** Kết quả của model và nhãn người sửa nằm ở hai file riêng, để chạy lại model mà không mất phần người sửa.",
         "**Watch chỉ xoá bản ghi** sau khi iPhone xác nhận đã nhận đủ.",
         "**Video, tiếng và mẫu cảm biến gốc không bao giờ lên máy chủ.** Chúng chỉ rời iPhone khi người chơi tự chép sang máy khác. Số liệu từng cú chỉ lên máy chủ khi người chơi đã đăng nhập và đồng ý.",
+        "**Máy đã đổi chỗ thì không đoán chỗ đứng.** Để trống tới khi người chơi đánh dấu lại hay xác nhận vạch.",
         "**Hỏi trước khi quay người khác.** App chỉ cho quay khi người chơi xác nhận mọi người đã đồng ý.",
         "**Chỉ so một người với chính họ.** Hai người khác nhau về chiều cao, tay, đồng hồ và sân, nên đặt hai con số cạnh nhau sẽ hiểu sai.",
         "**Con số nào cũng kèm số cú**, và không nói nguyên nhân khi mới thấy hai điều đi cùng nhau."
@@ -1292,7 +1322,7 @@
         [
          "**App Watch**",
          {
-          "text": "Ghi chuyển động cổ tay và nhịp tim, gửi file sang iPhone",
+          "text": "Ghi chuyển động cổ tay; đọc nhịp tim, năng lượng, quãng đường; gửi file sang iPhone",
           "label": "Job"
          },
          {
@@ -1303,7 +1333,7 @@
         [
          "**App iPhone**",
          {
-          "text": "Quay video, nhận file Watch, phân tích, để người chơi xem lại và chấm cú",
+          "text": "Quay video, nhận file Watch, phân tích, để người chơi xem lại và chấm cú, xem thể lực",
           "label": "Job"
          },
          {
@@ -1398,7 +1428,7 @@
            "title": "1 · Record",
            "blocks": [
             "**Vào:** Người chơi vung vợt.",
-            "**Thuật toán:** chưa có. Watch ghi 100 mẫu/giây, iPhone quay 60 hình/giây.",
+            "**Thuật toán:** chưa có. Watch ghi 100 mẫu/giây, iPhone quay 60 hình/giây (chọn 30 cũng được).",
             "**Ra:** hai file riêng, mỗi file theo đồng hồ của máy mình."
            ]
           },
@@ -1437,7 +1467,7 @@
           {
            "title": "6 · Pixels to metres",
            "blocks": [
-            "**Vào:** Hai điểm ảnh ở trên và các vạch sân đã chạm.",
+            "**Vào:** Hai điểm ảnh ở trên và vạch sân đã đánh dấu.",
             "**Thuật toán:** **[[Homography]]**: phép đổi ảnh sang mặt sân.",
             "**Ra:** từ (25.06, 10.56) tới (25.49, 9.45) mét. Người chơi đứng sau vạch cuối 1.7 m."
            ]
@@ -1649,7 +1679,7 @@
          }
         ],
         [
-         "Nhịp tim lúc đánh?",
+         "Nhịp tim, năng lượng, quãng đường?",
          {
           "text": "–",
           "label": "iPhone only"
@@ -1659,11 +1689,11 @@
           "label": "Watch only"
          },
          {
-          "text": "✓",
+          "text": "✓ thêm quãng đường theo video",
           "label": "Both"
          },
          {
-          "text": "✓",
+          "text": "✓ thêm quãng đường theo video",
           "label": "Both + racket sensor"
          }
         ],
@@ -1905,7 +1935,7 @@
           "label": "Written by"
          },
          {
-          "text": "Số mẫu, khoảng trống, dấu Mark, mã kiểm của từng file",
+          "text": "Số mẫu, khoảng trống, dấu Mark, mã kiểm của từng file; nhịp tim, `energy_kcal`, `distance_m`",
           "label": "Contents"
          }
         ],
@@ -1927,7 +1957,18 @@
           "label": "Written by"
          },
          {
-          "text": "Quay từ lúc nào, bằng máy nào; video có tiếng; giờ thật của từng khung hình",
+          "text": "Máy quay, giờ đầu và cuối, `options` (cách quay đã chọn), `keeps`: `all`, `plays` (bỏ hẳn lúc nghỉ) hay `thinned` (lúc nghỉ thưa), `paused_s`; video có tiếng; giờ thật của từng khung",
+          "label": "Contents"
+         }
+        ],
+        [
+         "`video-2.mov`, `frames-2.tfrm`, …",
+         {
+          "text": "iPhone",
+          "label": "Written by"
+         },
+         {
+          "text": "Phần quay sau khi file trước đã đóng; [ghép sau Stop](#film-parts)",
           "label": "Contents"
          }
         ],
@@ -1938,7 +1979,7 @@
           "label": "Written by"
          },
          {
-          "text": "Các điểm vạch đã chạm và phép đổi điểm ảnh ra mét",
+          "text": "Mỗi lần đánh dấu một mục: các điểm, phép đổi ra mét, `snapped`; mục [máy đã đổi chỗ](#moved-phone) có `unknown`, `settled_t`. Chỉ thêm, không sửa",
           "label": "Contents"
          }
         ],
@@ -2328,8 +2369,12 @@
        ],
        "rows": [
         [
-         "Video 1080p60, 12 Mb/s",
-         "10.8 GB"
+         "Video 1080p, đủ hình: 60 hình (12 Mbit/giây), 30 hình (8)",
+         "10.8 GB, 7.2 GB"
+        ],
+        [
+         "Video khi bật tiết kiệm",
+         "Nhỏ hơn, tuỳ buổi nghỉ nhiều ít. Chưa đo"
         ],
         [
          "Chuyển động cổ tay, dạng nhị phân",
@@ -2425,7 +2470,7 @@
         [
          "[4 · Find the rallies](#stage-plays)",
          {
-          "text": "Tìm đoạn có bóng bằng tiếng",
+          "text": "Sau buổi, tìm đoạn có bóng bằng tiếng",
           "label": "What it does"
          },
          {
@@ -2519,7 +2564,7 @@
           "label": "What it does"
          },
          {
-          "text": "Phép tính",
+          "text": "Phép tính và người chơi",
           "label": "Done by"
          },
          {
@@ -2604,6 +2649,7 @@
         ]
        ]
       },
+      "Hai việc chạy lúc đang quay, ngoài 15 khâu: [vòng đời buổi](#session-life) và [cách quay](#filming). Sau buổi còn [số liệu thể lực](#health), tính mỗi lần mở.",
       "**Số khâu là thứ tự để đọc.** Thứ tự app chạy sau buổi là 3 → 5–9 → 4 → 11–12. Khâu 3 chạy trước được vì nó tự tìm các đỉnh xoay, cùng luật và cùng ngưỡng với khâu 5. Khâu 10 làm lúc dựng máy. Khâu 13 và 15 tính mỗi lần mở. Khớp giờ hỏng thì dừng trước khâu 11, chờ người chơi khớp tay. App chọn bước kế tiếp chỉ ở một chỗ: [`NextStep.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/NextStep.swift).",
       {
        "type": "h3",
@@ -2690,6 +2736,667 @@
     },
     {
      "type": "section",
+     "id": "session-life",
+     "title": "Session life",
+     "toc": "Session life",
+     "blocks": [
+      "Một buổi bắt đầu bằng Start và kết thúc bằng Stop. Giữa hai lần ấy có thể tạm dừng; sau Stop còn 30 phút để mở lại.",
+      {
+       "type": "flow",
+       "arrows": true,
+       "class": "k-flow--pairs",
+       "items": [
+        {
+         "title": "Đang quay",
+         "text": "Sau Start. Tạm dừng sang bước 2, Stop sang bước 3.",
+         "on": true
+        },
+        {
+         "title": "Tạm dừng",
+         "text": "Camera tắt, Watch vẫn ghi. Quay tiếp về bước 1, Stop sang bước 3."
+        },
+        {
+         "title": "Đã Stop",
+         "text": "Phim được ghép, iPhone phân tích. Trong 30 phút còn mở lại được."
+        },
+        {
+         "title": "Ghi tiếp",
+         "text": "Cùng buổi, thêm phần phim. Trở lại bước 1."
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Action",
+        "When it can be done",
+        "On the iPhone",
+        "On the Watch"
+       ],
+       "rows": [
+        [
+         "**Start**",
+         {
+          "text": "Chỗ đặt máy, camera và người chơi đã đủ",
+          "label": "When it can be done"
+         },
+         {
+          "text": "Mở file phim, nhờ Watch ghi cùng buổi",
+          "label": "On the iPhone"
+         },
+         {
+          "text": "Ghi chuyển động; không mở được từ iPhone thì bấm Start ngay trên Watch",
+          "label": "On the Watch"
+         }
+        ],
+        [
+         "**Tạm dừng**",
+         {
+          "text": "Đang quay, không ở giữa một lượt thử",
+          "label": "When it can be done"
+         },
+         {
+          "text": "Đóng file phim, tắt hẳn camera và micro. Ống kính, nét và vạch sân được giữ",
+          "label": "On the iPhone"
+         },
+         {
+          "text": "Vẫn ghi vào cùng một lần tập, hiện “iPhone tạm dừng”, không báo động, tới 30 phút",
+          "label": "On the Watch"
+         }
+        ],
+        [
+         "**Quay tiếp**",
+         {
+          "text": "Đang tạm dừng",
+          "label": "When it can be done"
+         },
+         {
+          "text": "Khoá lại nét, mở phần phim mới, rồi kiểm máy có [bị xê dịch](#moved-phone) không",
+          "label": "On the iPhone"
+         },
+         {
+          "text": "Đã thôi ghi thì iPhone gọi lại",
+          "label": "On the Watch"
+         }
+        ],
+        [
+         "**Stop**",
+         {
+          "text": "Đang quay hoặc đang tạm dừng",
+          "label": "When it can be done"
+         },
+         {
+          "text": "Kết thúc buổi, rồi [ghép các phần phim](#film-parts) và phân tích. Stop lúc tạm dừng thì buổi kết thúc ở lúc bấm Tạm dừng",
+          "label": "On the iPhone"
+         },
+         {
+          "text": "Dừng ghi và gửi nốt file",
+          "label": "On the Watch"
+         }
+        ],
+        [
+         "**Ghi tiếp buổi này**",
+         {
+          "text": "Tới 30 phút sau Stop, ở màn sau Stop hoặc màn chuẩn bị quay",
+          "label": "When it can be done"
+         },
+         {
+          "text": "Mở lại đúng buổi ấy, quay thêm một phần phim",
+          "label": "On the iPhone"
+         },
+         {
+          "text": "Ghi tiếp cùng buổi. Buổi Watch ghi một mình thì nút “Ghi tiếp” nằm trên Watch",
+          "label": "On the Watch"
+         }
+        ]
+       ],
+       "caption": "Luật chung: nút Stop trên iPhone dừng cả hai máy; nút Stop trên Watch chỉ dừng Watch. Câu hỏi “Dừng quay?” có ba đường: Stop, Tạm dừng, Không dừng. Đủ từng điều kiện: [SPEC, mục 3](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/docs/SPEC.md)."
+      },
+      {
+       "type": "h3",
+       "text": "When it goes wrong",
+       "id": "session-failures",
+       "toc": "When it goes wrong"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "What goes wrong",
+        "What the app does"
+       ],
+       "rows": [
+        [
+         "Đang tạm dừng mà vẫn đánh (từ 4 nhịp vung trong 60 giây)",
+         {
+          "text": "Cả hai máy nhắc “Bạn đang đánh mà iPhone không quay”. Không tính 10 giây đầu, nhắc lại sau ít nhất 120 giây. Cần Watch ở tay cầm vợt. Ba số này là giả định, chưa đo",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "Nóng máy, gần hết pin, hết chỗ lúc đang tạm dừng",
+         {
+          "text": "Buổi không bị kết thúc. Bấm Quay tiếp mà vẫn thế thì nói lý do và vẫn tạm dừng",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "App iPhone bị tắt",
+         {
+          "text": "Lúc tạm dừng thì không mất gì. Watch còn ghi thì bấm Start trở lại cùng buổi; vạch sân cũ không tự được dùng cho đoạn mới",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "App Watch bị tắt",
+         {
+          "text": "Mở lại trong 15 phút kể từ mẫu cuối thì tự ghi tiếp; chỗ ngắt ghi vào `gaps`",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "Watch không còn giữ buổi cần ghi tiếp",
+         {
+          "text": "Watch trả lời `gone`, không tạo buổi trùng mã. iPhone khuyên Stop rồi bắt đầu buổi mới",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "Không thấy nút Ghi tiếp buổi này",
+         {
+          "text": "Cần đủ: đúng buổi quay mới nhất; video chưa xoá; dưới 100 phần; đủ chỗ; không máy nào đang ghi buổi khác; và Watch đã báo sau lúc Stop là còn giữ buổi ấy (trừ buổi không Watch). Watch còn đang ghi buổi ấy thì quá 30 phút vẫn được",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "Camera quá 3 giây không ra hình nào",
+         {
+          "text": "Mở lại camera, tối đa 3 lần, rồi dừng quay",
+          "label": "What the app does"
+         }
+        ]
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "One film from many parts",
+       "id": "film-parts",
+       "toc": "One film from many parts"
+      },
+      "Tạm dừng, rời app hay Ghi tiếp đều đóng file đang ghi, nên một buổi có thể có nhiều phần: `video.mov`, `video-2.mov`, …, tối đa 100, chung một trục giờ. Cuộc gọi hay nóng máy mà bộ nén còn sống thì vẫn chung một file.",
+      {
+       "type": "ol",
+       "items": [
+        "Sau Stop, việc đầu tiên của phân tích là ghép các phần theo giờ khung hình. Hình chép nguyên, không nén lại; chỗ ngắt là khoảng lặng.",
+        "Bản ghép viết vào thư mục `short/`, kiểm mở được và đủ khung, rồi mới ghi file `ready` và thay bản chính. Bị cắt ngang ở đâu cũng làm lại được.",
+        "Ghép xong thì tính lại đoạn có bóng và chỗ đứng; câu trả lời “Đâu là bạn?” được giữ."
+       ]
+      },
+      "**Không ghép được** khi thiếu chỗ (cần bằng tổng các phần cộng 500 MB), các phần khác cỡ hình hay cách nén, giờ chồng nhau, hay một phần đọc không được. Khi ấy mọi phần được giữ, chỉ phần dài nhất được phân tích, app nói rõ và ghép lại sau, hoặc khi bấm “Ghép lại”. Phần hỏng dài không quá 10 giây không cản việc ghép.",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Not tried on a device",
+       "blocks": [
+        "Ghép mới được thử trên Linux bằng phim giả, kể cả bị tắt giữa chừng. Chưa ghép phim thật của camera. Khoảng trống 1–2 giây từ lúc bấm Quay tiếp tới khung đầu là giả định."
+       ]
+      },
+      "Code: [`PausedPlay.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Recording/PausedPlay.swift), [`ReopenRule.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/ReopenRule.swift), [`JoinPlan.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Data/JoinPlan.swift), [`VideoParts.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Data/VideoParts.swift)."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "filming",
+     "title": "Filming modes",
+     "toc": "Filming modes",
+     "blocks": [
+      "Mặc định iPhone quay đủ, không bỏ gì. Muốn đỡ pin và chỗ thì bật tiết kiệm; hình đã bỏ không lấy lại được, nên nó tắt sẵn và app giữ lại mỗi khi không chắc.",
+      {
+       "type": "h3",
+       "text": "Settings",
+       "id": "filming-settings",
+       "toc": "Settings"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Setting in “Quay video”",
+        "Choices",
+        "Default",
+        "Key in film.json"
+       ],
+       "rows": [
+        [
+         "Số hình mỗi giây",
+         {
+          "text": "30, 60 (8 hay 12 Mbit/giây)",
+          "label": "Choices"
+         },
+         {
+          "text": "60",
+          "label": "Default"
+         },
+         {
+          "text": "`fps`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Tự tắt màn hình khi không chạm",
+         {
+          "text": "Không, 5, 10, 30 giây",
+          "label": "Choices"
+         },
+         {
+          "text": "5 giây",
+          "label": "Default"
+         },
+         {
+          "text": "`dark_after_s`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "**Tiết kiệm pin và dung lượng** (công tắc chính)",
+         {
+          "text": "bật, tắt",
+          "label": "Choices"
+         },
+         {
+          "text": "**tắt**",
+          "label": "Default"
+         },
+         {
+          "text": "`saves`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Hiện bảng nhận diện",
+         {
+          "text": "bật, tắt",
+          "label": "Choices"
+         },
+         {
+          "text": "bật",
+          "label": "Default"
+         },
+         {
+          "text": "`shows_senses`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Giảm số hình khi sân trống (phần A)",
+         {
+          "text": "bật, tắt",
+          "label": "Choices"
+         },
+         {
+          "text": "bật",
+          "label": "Default"
+         },
+         {
+          "text": "`slows_empty_court`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Tìm người mỗi; số lần liền không thấy ai",
+         {
+          "text": "1, 5 giây; 1, 2, 3 lần",
+          "label": "Choices"
+         },
+         {
+          "text": "5 giây; 2 lần",
+          "label": "Default"
+         },
+         {
+          "text": "`look_every_s`, `empty_looks`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Số hình mỗi giây khi sân trống",
+         {
+          "text": "1, 5",
+          "label": "Choices"
+         },
+         {
+          "text": "5",
+          "label": "Default"
+         },
+         {
+          "text": "`empty_fps`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Độ to tối thiểu; to hơn tiếng nền ít nhất",
+         {
+          "text": "thanh kéo dB; 3, 5, 8, 12 lần",
+          "label": "Choices"
+         },
+         {
+          "text": "−60 dB; 5 lần",
+          "label": "Default"
+         },
+         {
+          "text": "`min_loudness_db`, `background_ratio`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Chỉ nhận đúng tiếng bóng tennis; mức chắc chắn",
+         {
+          "text": "bật, tắt; 0–100%",
+          "label": "Choices"
+         },
+         {
+          "text": "bật; 50%",
+          "label": "Default"
+         },
+         {
+          "text": "`only_tennis_sounds`, `min_tennis_confidence`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Tiếng đủ to nhưng chưa chắc là bóng",
+         {
+          "text": "Giữ đủ hình, Coi như nghỉ",
+          "label": "Choices"
+         },
+         {
+          "text": "Giữ đủ hình",
+          "label": "Default"
+         },
+         {
+          "text": "`keeps_unsure_sounds`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Nhận pha bóng; Bằng tiếng, Bằng hình, Bằng Watch",
+         {
+          "text": "bật, tắt từng cái",
+          "label": "Choices"
+         },
+         {
+          "text": "bật cả",
+          "label": "Default"
+         },
+         {
+          "text": "`finds_plays`, `uses_sound`, `uses_picture`, `uses_watch`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Im bóng bao lâu thì hết pha; cần mấy dấu",
+         {
+          "text": "3, 5, 8 giây; 1, 2",
+          "label": "Choices"
+         },
+         {
+          "text": "5 giây; 1",
+          "label": "Default"
+         },
+         {
+          "text": "`play_end_s`, `min_signs`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Giảm hình lúc nghỉ (phần B); số hình lúc nghỉ",
+         {
+          "text": "bật, tắt; 1, 2, 5",
+          "label": "Choices"
+         },
+         {
+          "text": "bật; 2",
+          "label": "Default"
+         },
+         {
+          "text": "`thins_rests`, `rest_fps`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
+         "Giữ thêm trước và sau pha bóng; chờ Watch sau mỗi phút",
+         {
+          "text": "3, 5, 8, 10 giây; 15, 30, 60 giây",
+          "label": "Choices"
+         },
+         {
+          "text": "5 giây; 60 giây",
+          "label": "Default"
+         },
+         {
+          "text": "`margin_s`, `watch_wait_s`",
+          "label": "Key in film.json"
+         }
+        ]
+       ],
+       "caption": "Cách chọn được chép vào `options` của `film.json` lúc bấm Start; Quay tiếp và Ghi tiếp dùng lại đúng bản ấy, vì các phần được ghép phải cùng số hình. Đổi trong Cài đặt có hiệu lực từ lần Start tới. Công tắc chính cũng có ở màn chuẩn bị quay, kèm nút “Chỉnh cách quay” mở trang này ngay trên camera."
+      },
+      {
+       "type": "h3",
+       "text": "What saving does",
+       "id": "saving",
+       "toc": "What saving does"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Part A: empty court",
+        "Part B: rests",
+        "What the film holds"
+       ],
+       "rows": [
+        [
+         "tắt",
+         "tắt",
+         "Đủ hình suốt buổi. “Nhận pha bóng” còn bật thì app vẫn nhận pha và hiện trên bảng, để thử trước"
+        ],
+        [
+         "bật",
+         "tắt",
+         "Sân trống thì camera chỉ quay `empty_fps` hình mỗi giây; lúc có người thì đủ hình"
+        ],
+        [
+         "tắt",
+         "bật",
+         "Camera luôn quay đủ; lúc nghỉ được ghi thưa theo từng block"
+        ],
+        [
+         "bật",
+         "bật",
+         "Cả hai"
+        ]
+       ],
+       "caption": "Công tắc chính tắt thì coi như tắt cả hai, không tìm gì và `film.json` ghi `keeps: \"all\"`; có A hoặc B thì ghi `\"thinned\"`. Phần B cần “Nhận pha bóng” và ít nhất một cách nhận. Tiếng luôn ghi đủ."
+      },
+      {
+       "type": "h3",
+       "text": "The screen goes black",
+       "id": "dark-screen",
+       "toc": "The screen goes black"
+      },
+      "Đủ số giây không ai chạm thì hình xem trước tắt, màn đen, máy vẫn quay; chạm để sáng lại. Không tắt khi có cảnh báo lớn, đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch hay nhắc vỗ tay, và khi bật VoiceOver.",
+      {
+       "type": "h3",
+       "text": "What the app looks and listens for",
+       "id": "senses",
+       "toc": "What the app looks and listens for"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Sign",
+        "How it is found",
+        "Used for"
+       ],
+       "rows": [
+        [
+         "**Người**",
+         {
+          "text": "Model tìm người của Apple, mỗi `look_every_s` một lần",
+          "label": "How it is found"
+         },
+         {
+          "text": "Phần A",
+          "label": "Used for"
+         }
+        ],
+        [
+         "**Tiếng**",
+         {
+          "text": "Tiếng gắt đủ to, rồi bộ nghe có sẵn của Apple hỏi có phải `playing_tennis` không. Bộ nghe lỗi hay quá 3 giây chưa trả lời thì tính là bóng",
+          "label": "How it is found"
+         },
+         {
+          "text": "Phần A và B",
+          "label": "Used for"
+         }
+        ],
+        [
+         "**Đường bóng**",
+         {
+          "text": "`VNDetectTrajectoriesRequest`, tối đa 30 khung/giây; đã đánh dấu vạch thì chỉ nhận đường bay chủ yếu ở trong hay trên sân. Nghỉ khi máy nóng hay đang quay thưa",
+          "label": "How it is found"
+         },
+         {
+          "text": "Phần B",
+          "label": "Used for"
+         }
+        ],
+        [
+         "**Cú vung**",
+         {
+          "text": "Watch gửi giờ các nhịp vung của 130 giây gần nhất, mỗi 3 giây",
+          "label": "How it is found"
+         },
+         {
+          "text": "Phần B",
+          "label": "Used for"
+         }
+        ]
+       ],
+       "caption": "Một chỗ duy nhất nhìn và nghe khi camera mở, cả trước Start: `CourtSenses`. Chỉ chạy phần đang bật. Mỗi dấu, mỗi lần vào và ra pha được ghi vào `log.txt`."
+      },
+      "Với tiết kiệm bật, màn camera có **bảng nhận diện** (cả trước Start): người, tiếng kèm mức giống, đường bóng, Watch, trạng thái, số hình, và số đoạn “Chờ ghi”. Đó là đoán của lúc ấy; hình được giữ hay bỏ quyết định sau.",
+      {
+       "type": "h3",
+       "text": "Rallies while filming",
+       "id": "rallies-live",
+       "toc": "Rallies while filming"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "Hai dấu cách nhau không quá `play_end_s` thì cùng một pha. Pha cần đủ `min_signs` cú khác nhau.",
+        "Cùng một nguồn cách nhau dưới 0.4 giây, hai nguồn khác nhau dưới 1 giây, thì là một cú.",
+        "Tiếng không phải bóng không bao giờ làm thành pha."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "Part A: empty court",
+       "id": "empty-court",
+       "toc": "Part A: empty court"
+      },
+      "Camera xuống `empty_fps` chỉ khi **đủ mọi điều sau**; thiếu một điều thì quay đủ:",
+      {
+       "type": "ul",
+       "items": [
+        "`empty_looks` lần liền không thấy ai, lần cuối cách không quá `look_every_s` + 3 giây. Lần tìm bị lỗi hay bị bỏ vì nóng không tính.",
+        "Đã thấy người ít nhất một lần từ khi camera mở: góc đặt xấu thì không bao giờ thấy ai.",
+        "Đã quay đủ 60 giây, và không ở trong lượt thử.",
+        "Micro có tiếng, và `play_end_s` giây qua không có tiếng bóng hay đường bóng."
+       ]
+      },
+      "Lúc trống app tìm người mỗi giây. Thấy người hay nghe tiếng bóng là quay đủ lại ngay. Không dùng Watch vì tin của nó tới muộn. Tạm dừng, bị ngắt hay Stop thì trả camera về đủ hình trước. Bộ nghe báo muộn chừng 1 giây, nên nếu người vào sân mà chưa được thấy, cú đầu tiên có thể chỉ có vài khung.",
+      {
+       "type": "h3",
+       "text": "Part B: rests, one minute at a time",
+       "id": "rest-blocks",
+       "toc": "Part B: rests, one minute at a time"
+      },
+      "Hình đã nén và tiếng nằm trong bộ nhớ theo **block 60 giây**, tính từ khung đầu của file. Block được quyết định khi đã qua `max(watch_wait_s, margin_s + play_end_s + 3)` giây từ lúc nó hết, để tin của Watch kịp tới. Tắt “Bằng Watch” thì chỉ còn số sau.",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "9:00–10:00",
+         "text": "Block được quay. Hình và tiếng nằm trong bộ nhớ."
+        },
+        {
+         "title": "10:00–11:00",
+         "text": "Chờ cú vung từ Watch tới. Block sau đang được quay."
+        },
+        {
+         "title": "Chừng 11:00",
+         "text": "Xét từng nhóm 0.5 giây của block: trong pha thì giữ đủ, lúc nghỉ thì giữ thưa. Ghi ra file.",
+         "on": true
+        }
+       ]
+      },
+      "Nhóm nằm trong pha, cộng `margin_s` hai đầu, được giữ đủ; tiếng to chưa chắc là bóng cũng vậy khi chọn “Giữ đủ hình”. Còn lại chỉ giữ khung khoá, tối đa `rest_fps` hình mỗi giây, nguyên giờ. Video thưa vẫn là phim liền nếu hai khung cách nhau tới 1.6 giây.",
+      "**Luôn giữ đủ hình:**",
+      {
+       "type": "ul",
+       "items": [
+        "60 giây đầu của mỗi file.",
+        "Lượt thử, cộng `margin_s`.",
+        "Lúc không ai canh: cách nhận chắc nhất đang bật (tiếng, rồi hình, rồi Watch) không có dữ liệu. Trước tin đầu tiên của Watch thì coi như Watch không có dữ liệu.",
+        "Khi phải ghi ngay: Stop, Tạm dừng, rời app, có cuộc gọi, máy báo thiếu bộ nhớ, hay đang chờ quá lâu, quá 260 MB."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "danger",
+       "title": "What can be lost",
+       "blocks": [
+        "App bị tắt đột ngột, hay bộ ghi file hỏng, thì mất phần đang chờ: **tới khoảng 2 phút cuối**. Ghi thẳng (tiết kiệm tắt) chỉ mất vài giây."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Untested on a court",
+       "blocks": [
+        "Ngưỡng tiếng, mức chắc chắn và ngưỡng đường bay là số đoán. Bộ nghe của Apple tách tiếng bóng khỏi tiếng gắt khác tốt tới đâu chưa đo. Pin, nhiệt và dung lượng đỡ được bao nhiêu cũng chưa đo. Sân rất ồn hay có ve kêu mà không có Watch thì đừng bật."
+       ]
+      },
+      "Code: [`CaptureOptions.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Model/CaptureOptions.swift), [`RallyState.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Recording/RallyState.swift), [`CourtSenses.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Filter/CourtSenses.swift), [`CameraPace.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Filter/CameraPace.swift), [`PlayFilter.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Filter/PlayFilter.swift), [`WaitingFilm.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Filter/WaitingFilm.swift), [`ScreenRest.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/ScreenRest.swift)."
+     ]
+    },
+    {
+     "type": "section",
      "id": "record",
      "title": "Record and transfer",
      "toc": "Record and transfer",
@@ -2709,7 +3416,7 @@
         "Mỗi mẫu gồm gia tốc đã bỏ trọng lực, tốc độ xoay, hướng trọng lực và tư thế, kèm giờ và số thứ tự.",
         "Mỗi giây ghi xuống đĩa một lần; mỗi 60 giây đóng một file có mã kiểm CRC-32.",
         "Watch có gia tốc kế nhanh, theo Apple là Series 8 và Ultra trở lên, thì ghi thêm lực ở 800 mẫu/giây, chỉ một đoạn ngắn quanh mỗi nhịp vung, và chỉ khi đeo ở tay cầm vợt. Lý do: ở 100 mẫu/giây, cú giật chỉ rơi vào một hai mẫu.",
-        "iPhone quay video và lưu giờ thật của từng khung hình."
+        "iPhone quay video và lưu giờ thật của từng khung hình. Watch cũng đọc nhịp tim, năng lượng và quãng đường từ HealthKit cho [Thể lực](#health)."
        ]
       },
       {
@@ -2721,7 +3428,7 @@
         ],
         [
          "Parameters",
-         "100 mẫu/giây; 64 byte mỗi mẫu; khoảng trống là hai mẫu cách nhau trên 0.050 giây; file giật: từ 0.35 giây trước tới 0.25 giây sau đỉnh xoay, khoảng 3.9 KB mỗi nhịp vung; video 1080p, 60 hình/giây, H.265"
+         "100 mẫu/giây; 64 byte mỗi mẫu; khoảng trống là hai mẫu cách nhau trên 0.050 giây; file giật: từ 0.35 giây trước tới 0.25 giây sau đỉnh xoay, khoảng 3.9 KB mỗi nhịp vung; video 1080p, H.265, 60 hay 30 hình/giây ([Filming modes](#filming))"
         ],
         [
          "Output",
@@ -2819,7 +3526,7 @@
         [
          "iPhone → Watch",
          {
-          "text": "Bắt đầu: mã phiên, người, tay cầm vợt",
+          "text": "Bắt đầu: mã phiên, người, tay cầm vợt; `resume` khi iPhone đã có buổi này",
           "label": "Content"
          },
          {
@@ -2832,17 +3539,32 @@
          }
         ],
         [
-         "Watch → iPhone",
+         "iPhone → Watch",
          {
-          "text": "Tình trạng: đang ghi, số mẫu, pin",
+          "text": "Tin `phone`: đang quay, tạm dừng, đã Stop, máy bị xê dịch, lượt thử",
           "label": "Content"
          },
          {
-          "text": "`sendMessage`, vài giây một lần",
+          "text": "`sendMessage` 3 giây một lần; đổi thì thêm `updateApplicationContext`",
           "label": "Delivery method"
          },
          {
-          "text": "Bỏ qua, chỉ để hiển thị",
+          "text": "Watch giữ tin cuối; đang tạm dừng thì không báo động tới 30 phút",
+          "label": "If the connection drops"
+         }
+        ],
+        [
+         "Watch → iPhone",
+         {
+          "text": "Tin `status`: đang ghi, số mẫu, pin, buổi còn ghi tiếp được, giờ các nhịp vung 130 giây gần nhất",
+          "label": "Content"
+         },
+         {
+          "text": "`sendMessage`, 3 giây một lần",
+          "label": "Delivery method"
+         },
+         {
+          "text": "Bỏ qua. Vì mỗi tin lặp lại 130 giây, mất sóng hai phút vẫn không sót nhịp",
           "label": "If the connection drops"
          }
         ],
@@ -3221,30 +3943,12 @@
        "id": "stage-plays",
        "toc": "Stage 4 · Find the rallies"
       },
-      "Phần lớn thời gian trên sân là nhặt bóng và nghỉ. Khâu này nghe tiếng bóng để đánh dấu đoạn có bóng. Nó không cần Watch, nên là phần chính của buổi chỉ có iPhone.",
-      {
-       "type": "viz",
-       "id": "viz-play",
-       "label": "Interactive · illustrative session",
-       "title": "Which seconds are worth saving?",
-       "goal": "Thấy app giữ được cả lúc trước khi bóng kêu, dù không đoán trước điều gì.",
-       "caption": "Số minh hoạ. Bấm Play, 1 giây ở đây bằng 40 giây thật, hoặc kéo giờ của buổi. Rồi kéo ngưỡng tiếng (app dùng 5× lúc quay) và bấm Check for people. **Để ý:** ngưỡng thấp thì tiếng của sân bên cũng được giữ; ngưỡng quá cao thì mất cú. Phút đầu luôn được giữ vì app chưa biết nền ồn cỡ nào.",
-       "texts": {
-        "label": "Sound of an eight-minute session, the parts of the film that are saved, and the last sixteen seconds",
-        "first": "Phút đầu: app đang nghe xem nền ồn cỡ nào, nên giữ hết.",
-        "keep": "Vừa có tiếng bóng: ba giây trước đó được lấy ra khỏi bộ nhớ và lưu lại.",
-        "wait": "Đang yên. Ba giây mới nhất nằm chờ; có tiếng bóng thì lưu, không thì bỏ.",
-        "lost": "Ngưỡng này bỏ mất tiếng bóng thật. Đoạn đã bỏ không lấy lại được, nên app chọn ngưỡng thấp và thà giữ thừa."
-       },
-       "alt": "Buổi dựng sẵn 8 phút, 85 tiếng bóng. Ngưỡng 5 lần nền, mức app dùng lúc quay: giữ 4 phút 38 giây (58%), không mất tiếng bóng nào; xem thêm có người trong hình hay không thì còn 4 phút 8 giây (52%). Ngưỡng 8 lần: giữ 49%. Ngưỡng 2 lần: giữ 64%. Ngưỡng 20 lần: chỉ giữ 24%, nhưng mất 32 tiếng bóng. Máy luôn quay đủ 8 phút."
-      },
-      "Có hai cách dùng. Mặc định: quay đủ, sau buổi mới đánh dấu, không xoá gì. Tuỳ chọn “Chỉ giữ đoạn có bóng”: khung hình chờ trong bộ nhớ tối đa 12 giây rồi mới quyết định lưu hay bỏ. Đoạn đã bỏ không lấy lại được, nên tuỳ chọn này tắt sẵn, và app giữ lại mỗi khi không chắc.",
+      "Phần lớn thời gian trên sân là nhặt bóng và nghỉ. Sau buổi, iPhone nghe tiếng bóng trong video để đánh dấu các đoạn có bóng, cho người chơi xem liền mạch; không cần Watch, nên là phần chính của buổi chỉ có iPhone. Khâu này không bỏ khung nào. Bỏ hình ngay lúc quay là việc khác: [Filming modes](#filming).",
       {
        "type": "ol",
        "items": [
         "Lấy các đỉnh tiếng, dùng cùng bộ lọc với vỗ tay.",
-        "Khi bật “Chỉ giữ đoạn có bóng”: bỏ tiếng nào mà quanh đó không thấy ai trong hình. Phân tích sau buổi thì không bỏ tiếng nào.",
-        "Mỗi tiếng còn lại, và mỗi cú của Watch, mở một đoạn từ 3 giây trước tới 3 giây sau; các đoạn chồng nhau thì nhập làm một.",
+        "Mỗi tiếng, và mỗi cú của Watch khi đã khớp giờ, mở một đoạn từ 3 giây trước tới 3 giây sau; các đoạn chồng nhau thì nhập làm một.",
         "Đoạn có cú của Watch, hoặc có từ hai tiếng bóng, thì ghi là chắc chắn."
        ]
       },
@@ -3257,7 +3961,7 @@
         ],
         [
          "Parameters",
-         "3 giây trước, 3 giây sau; hai tiếng gần hơn 0.2 giây là một; khi vừa quay vừa lọc, nền tiếng là trung vị 60 giây gần nhất; tiếng được tính khi to hơn nền 5 lần lúc đang quay, 8 lần lúc nghe sau buổi"
+         "3 giây trước, 3 giây sau; hai tiếng gần hơn 0.2 giây là một; tiếng được tính khi to hơn nền 8 lần"
         ],
         [
          "Output",
@@ -3277,10 +3981,11 @@
         ],
         [
          "Code",
-         "[`plays.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/plays.py), [`PlayFinder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/PlayFinder.swift), [`PlayGate.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Recording/PlayGate.swift)"
+         "[`plays.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/plays.py), [`PlayFinder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/PlayFinder.swift), [`RestRemovalView.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Plays/RestRemovalView.swift)"
         ]
        ]
-      }
+      },
+      "Muốn bỏ hẳn lúc nghỉ sau buổi thì người chơi bấm trong app; phim còn lại ghi `keeps: \"plays\"`, đoạn đã bỏ không lấy lại được."
      ]
     },
     {
@@ -3761,30 +4466,95 @@
        "id": "stage-court",
        "toc": "Stage 10 · Calibrate the court"
       },
-      "Khung hình chỉ có điểm ảnh, còn câu hỏi cần mét. Kích thước sân là cố định, nên khi người chơi chạm vào các giao điểm vạch trên hình, app tính được phép đổi ([[Homography]]) từ điểm ảnh ra vị trí trên mặt sân.",
-      {
-       "type": "viz",
-       "id": "viz-homography",
-       "label": "Interactive · real camera angle",
-       "title": "Tap the lines, get the court",
-       "goal": "Thấy vài điểm ảnh chạm lệch làm cả mặt sân méo đi thế nào.",
-       "attrs": {
-        "data-k-dock": "off"
-       },
-       "caption": "Kéo từng chấm, hoặc tăng số điểm chạm. Đường màu là vạch sân tính ra từ các điểm đã chạm; vòng tròn là chỗ người chơi thật sự đứng. **Để ý:** chỗ chạm quan trọng hơn số điểm. Tám điểm dồn về phía xa vẫn lệch hàng mét; bấm Spread the taps để trải chúng ra thì lệch dưới 10 cm.",
-       "texts": {
-        "label": "Camera image with tapped line intersections, and the court seen from above",
-        "bad": "Có lần thử lệch trên nửa mét: chưa dùng được. Thêm điểm, hoặc chọn các điểm cách xa nhau.",
-        "good": "Trong 100 lần thử, 95 lần lệch dưới nửa mét: đủ để biết người đứng ở đâu."
-       },
-       "alt": "Tay lệch khoảng 2 điểm ảnh, thử 300 lần. Bốn điểm dồn về phía xa: vị trí người chơi thường lệch 3.48 m, p95 11.14 m. Tám điểm vẫn dồn về phía xa: 1.90 và 6.34 m. Bốn điểm trải đều: 0.20 và 0.67 m. Tám điểm trải đều: 0.07 và 0.21 m. Đủ 12 điểm: 0.05 và 0.12 m."
-      },
+      "Khung hình chỉ có điểm ảnh, còn câu hỏi cần mét. Kích thước sân là cố định, nên chỉ cần biết vạch nằm đâu trong hình là tính được phép đổi ([[Homography]]). Làm lúc dựng máy, hoặc sau buổi trên một hình của video.",
       {
        "type": "ol",
        "items": [
-        "Chuẩn hoá Hartley: dời và co điểm quanh gốc để phép tính ổn định.",
-        "Giải hệ DLT để ra [[Homography]] 3 × 3.",
-        "Tính sai số còn lại; quá lớn thì bắt chạm lại."
+        "Còn nhớ vạch lần trước ở đúng chỗ này thì hỏi “Vạch cũ còn khớp không?” trước ([Old lines](#old-lines)).",
+        "Hình thu nhỏ trên nền đen, có khung sân vàng với **bốn góc kéo được**: bốn góc sân đôi; máy ở lưới thì hai đầu vạch cuối và hai đầu vạch giao bóng phía người chơi. Góc nào ngoài hình thì kéo ra nền đen.",
+        "Bấm “Tiếp tục”. Ở 1× với camera đang mở, app kéo các vạch vào sơn. Chắc thì người chơi xem và bấm “Dùng vạch này”, hoặc “Kéo lại bốn góc” (từ đó app không kéo nữa).",
+        "Không chắc, ở 0.5× hay trên video thì bốn góc luôn khớp nhau nên chưa kiểm được gì: app hỏi thêm từng giao điểm trong hình, vạch giao bóng gần trước, “Đúng rồi” hoặc kéo lại, tới khi đủ luật dưới đây.",
+        "Tính [[Homography]] (chuẩn hoá Hartley rồi DLT) và ghi `calibration.json`."
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Camera",
+        "Crossings needed",
+        "Largest error left on the near half"
+       ],
+       "rows": [
+        [
+         "**Sau góc sân**",
+         "Ít nhất 8, trong đó 4 ở nửa sân gần và 2 trên vạch cuối gần",
+         "0.35 m"
+        ],
+        [
+         "**Ở lưới**",
+         "Ít nhất 6, trong đó 3 trên vạch cuối và 2 trên vạch giao bóng",
+         "0.25 m"
+        ]
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Situation",
+        "What the app does"
+       ],
+       "rows": [
+        [
+         "Góc sân nằm ngoài hình",
+         {
+          "text": "Kéo ra nền đen. Chỗ đặt ấy chỉ là đoán: không vào phép tính cuối, không được đếm",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "Trong hình không đủ giao điểm",
+         {
+          "text": "Nói ngay: xoay máy, dùng 0.5×, hoặc lùi máy",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "Một điểm lệch khỏi khung quá 8 điểm ảnh (hình rộng 1920)",
+         {
+          "text": "Hỏi lại điểm lệch nhất, rồi từng góc, mỗi điểm một lần",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "Khung bị lật hay chéo",
+         {
+          "text": "Không đi tiếp được",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "Hình thiếu từ 10% chỗ hay đánh",
+         {
+          "text": "Nói thiếu góc nào và sửa thế nào (xoay, 0.5×, lùi, nâng). Chỉ báo, không chặn",
+          "label": "What the app does"
+         }
+        ],
+        [
+         "Người chơi bấm “Đúng rồi” mà không nhìn",
+         {
+          "text": "**Không ai bắt được**: các điểm khớp nhau tuyệt đối",
+          "label": "What the app does"
+         }
+        ]
        ]
       },
       {
@@ -3792,33 +4562,46 @@
        "items": [
         [
          "Input",
-         "Các cặp điểm: chỗ chạm trên ảnh, chỗ thật trên sân"
-        ],
-        [
-         "Parameters",
-         "Toán cần 4 điểm; app đòi nhiều hơn. **Sau góc:** ít nhất 8 điểm, trong đó 4 ở nửa sân gần máy và 2 trên vạch cuối gần; sai số còn lại của các điểm nửa sân gần không quá 0.35 m. **Ở lưới:** ít nhất 6 điểm, trong đó 3 trên vạch cuối và 2 trên vạch giao bóng; sai số không quá 0.25 m"
+         "Một hình tĩnh, bốn góc, và các giao điểm được hỏi thêm"
         ],
         [
          "Output",
-         "`calibration.json`"
+         "`calibration.json`. `snapped: true` khi app đã kéo vạch vào sơn: `points` là bốn góc trên các vạch ấy, `rms_m` gần 0 và không nói gì"
         ],
         [
          "Measured",
-         "Mô phỏng: xem bảng ở [Camera placement](#camera-placement). Sân thật mới đo ở chỗ đặt sau góc sân, chưa đo ở lưới"
+         "Chạy trên máy tính, ảnh CalTennis thật: trong số 1,303 lần app nói “chắc”, không lần nào sai quá giới hạn; 110 hình, bốn góc kéo lệch 5 / 10 / 20 điểm ảnh: đúng 98 / 96 / 85%. Vạch kéo nhầm (170 ca): 87 tự sửa đúng, 82 nói chưa chắc, 1 chắc mà sai 0.39 m. Chưa thử trên máy thật, sân đất, cỏ, 0.5×, sân nhiều môn"
         ],
         [
          "Weak point",
-         "Máy bị xê dịch sau khi chạm thì app không tự biết: cúi thêm 1 độ là chỗ đứng gần máy lệch 0.5–0.9 m"
+         "Kéo bốn góc và kéo vào sơn chưa thử ngoài sân. Kéo vào sơn chỉ ở 1×; không tìm vạch từ ảnh trống, vì ở cột lưới cách ấy sai mà vẫn chắc 2.9%"
         ],
         [
          "What to try",
-         "Tự tìm vạch sân trong hình, vừa bớt việc chạm vừa phát hiện máy bị dời"
+         "Đánh dấu cùng một chỗ vài lần trên máy thật, so lệch; thử trên sân đất, cỏ, lúc nắng gắt"
         ],
         [
          "Code",
-         "[`court.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/court.py), [`Court.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Court.swift)"
+         "[`court.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/court.py), [`Court.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Court.swift), [`CourtLineFinder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/CourtLines/CourtLineFinder.swift), [`CalibrationModel.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/CalibrationModel.swift), [`CrossingCheck.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/CrossingCheck.swift), [`MissingGround.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MissingGround.swift)"
         ]
        ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-homography",
+       "label": "Interactive · real camera angle",
+       "title": "A few pixels move the whole court",
+       "goal": "Thấy vài điểm ảnh đặt lệch làm cả mặt sân méo đi thế nào.",
+       "attrs": {
+        "data-k-dock": "off"
+       },
+       "caption": "Hình chỉ nói về phép tính: mỗi chấm là một giao điểm đã được đặt, dù do người chơi kéo, xác nhận hay do app kéo vào sơn. Người chơi bắt đầu bằng bốn góc, rồi xác nhận thêm khi cần. Kéo từng chấm, hoặc tăng số điểm. Đường màu là vạch sân tính ra; vòng tròn là chỗ người chơi thật sự đứng. **Để ý:** chỗ đặt điểm quan trọng hơn số điểm. Tám điểm dồn về phía xa vẫn lệch hàng mét; bấm Spread the points để trải chúng ra thì lệch dưới 10 cm.",
+       "texts": {
+        "label": "Camera image with placed line intersections, and the court seen from above",
+        "bad": "Có lần thử lệch trên nửa mét: chưa dùng được. Thêm điểm, hoặc chọn các điểm cách xa nhau.",
+        "good": "Trong 100 lần thử, 95 lần lệch dưới nửa mét: đủ để biết người đứng ở đâu."
+       },
+       "alt": "Tay lệch khoảng 2 điểm ảnh, thử 300 lần. Bốn điểm dồn về phía xa: vị trí người chơi thường lệch 3.48 m, p95 11.14 m. Tám điểm vẫn dồn về phía xa: 1.90 và 6.34 m. Bốn điểm trải đều: 0.20 và 0.67 m. Tám điểm trải đều: 0.07 và 0.21 m. Đủ 12 điểm: 0.05 và 0.12 m."
       },
       {
        "type": "details",
@@ -3832,9 +4615,9 @@
           "compact"
          ],
          "head": [
-          "Points tapped",
-          "Taps off by 2 pixels",
-          "Taps off by 5 pixels"
+          "Points placed",
+          "Points off by 2 pixels",
+          "Points off by 5 pixels"
          ],
          "rows": [
           [
@@ -3862,7 +4645,7 @@
           1,
           2
          ],
-         "caption": "Sai số vị trí cộng thêm, mức giữa / p95. Mô phỏng chạm lệch trên góc máy thật của bản thử, nơi thấy được 12 giao điểm; mỗi lần chọn điểm ngẫu nhiên. Bốn điểm dễ hỏng vì có khi chúng gần như thẳng hàng."
+         "caption": "Sai số vị trí cộng thêm, mức giữa / p95. Mô phỏng đặt lệch trên góc máy thật của bản thử, nơi thấy được 12 giao điểm; mỗi lần chọn điểm ngẫu nhiên. Bốn điểm dễ hỏng vì có khi chúng gần như thẳng hàng."
         }
        ]
       },
@@ -3874,6 +4657,75 @@
         "Phép đổi này chỉ đúng với điểm **nằm trên mặt sân**, nên app lấy điểm giữa cạnh dưới khung bao người. Khi thử, cách này lệch 0.15 m; lấy khớp cổ chân, vốn cao hơn mặt sân, thì lệch 0.42 m. Đừng áp dụng cho cổ tay hay đầu vợt."
        ]
       },
+      {
+       "type": "h3",
+       "text": "The phone was moved",
+       "id": "moved-phone",
+       "toc": "The phone was moved"
+      },
+      "Nghiêng thêm 1° thì chỗ đứng gần máy sai 0.5–0.9 m. Vì vậy app tự để ý, và **để trống** chỗ đứng từ lúc ấy thay vì ghi số sai. Mọi ngưỡng ở đây là giả định, chưa đo trên máy thật.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Step",
+        "How it works"
+       ],
+       "rows": [
+        [
+         "**Nghi**",
+         {
+          "text": "Cảm biến chuyển động: trọng lực (trung bình 2 giây) lệch mốc 0.3°, hoặc xoay vọt quá 5°/s. Gió làm rung mãi mà hình đứng yên thì lần so sau đợi lâu hơn, tới 5 phút",
+          "label": "How it works"
+         }
+        ],
+        [
+         "**So hình**",
+         {
+          "text": "Máy đã yên 2 giây; mỗi 5 phút; lúc Quay tiếp; khi camera mở lại; và lúc Stop (hai hình của phim, 8 và 4 giây trước cuối). Ảnh mốc là ảnh đã đánh dấu vạch. Quãng dời dưới 4 điểm ảnh là yên, từ 8 là đã dời",
+          "label": "How it works"
+         }
+        ],
+        [
+         "**Kết luận**",
+         {
+          "text": "2 trên 3 lần cùng nói. Chưa rõ mà trọng lực lệch 1° thì coi là đã dời. Chưa rõ: nhờ người chơi nhìn vạch vàng một lần",
+          "label": "How it works"
+         }
+        ],
+        [
+         "**Báo**",
+         {
+          "text": "Một thông báo, một tiếng nhẹ, vẫn quay. Watch hiện “iPhone bị xê dịch”, rung nhẹ, vẫn ghi",
+          "label": "How it works"
+         }
+        ]
+       ]
+      },
+      "Người chơi chọn: **Đánh dấu lại** (ngay, hoặc ở nhà trên video, từ lúc máy đã đứng yên), hoặc **Vạch vẫn khớp**, chép lại vạch cũ cho đoạn đã để trống. `calibration.json` chỉ thêm mục, không sửa: đoạn không biết là một mục `unknown: \"moved\"` không có vạch, kèm `settled_t`; `\"reopened\"` là buổi mở lại mà vạch chưa được xác nhận. Dời dưới 8 điểm ảnh (0.3° ở 1×, tới 0.6° ở 0.5×) không bị báo; chỗ đứng gần máy khi ấy có thể lệch tới chừng nửa mét.",
+      "Code: [`MoveGuard.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MoveGuard.swift), [`MoveJudge.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MoveJudge.swift), [`CameraShift.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/CameraShift.swift), [`CalibrationSpans.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Model/CalibrationSpans.swift).",
+      {
+       "type": "h3",
+       "text": "Old lines",
+       "id": "old-lines",
+       "toc": "Old lines"
+      },
+      "iPhone nhớ **một** lần đánh dấu gần nhất (kèm ống kính, độ xoay, nét, giờ và ảnh), ngoài thư mục buổi. Đánh dấu trên video ở nhà không được nhớ.",
+      {
+       "type": "ul",
+       "items": [
+        "Chỉ mời khi cùng máy, chỗ đặt, ống kính, cỡ hình và độ xoay. Vạch vẽ lên hình đang thấy, kèm nó cũ bao lâu. Không bao giờ tự dùng.",
+        "Ở 1× app so vạch cũ với sơn: đã lệch thì “Chỉnh lại” là nút chính; khớp hoặc chưa chắc thì “Vẫn khớp”. Đây chỉ là gợi ý.",
+        "So ảnh cho thấy máy đã dời thì không có “Vẫn khớp”.",
+        "Tạm dừng rồi Quay tiếp mà không ai chạm máy: vạch được giữ, không hỏi."
+       ]
+      },
+      "Trong 290 lần app nói vạch cũ còn khớp, 5 lần sai 0.30–0.35 m (chạy trên máy tính).",
+      "Code: [`OldLines.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/OldLines.swift), [`CalibrationMemory.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Data/CalibrationMemory.swift).",
       {
        "type": "h3",
        "text": "Stage 11 · Find people",
@@ -3984,7 +4836,7 @@
          "items": [
           "**2 khung/giây cho vị trí.** Giữa hai lần xem thì nối thẳng. Người chơi trong bản thử thường chạy 1 m/s, lúc nhanh 3.6 m/s, tức đi tối đa khoảng 1.8 m giữa hai lần xem. Vùng tìm kế tiếp phải rộng hơn chừng đó.",
           "**30 khung/giây quanh mỗi cú.** Hiện dùng để tính tốc độ chạy. Mức này chọn đủ dày để sau này xem được dáng người: phần nhanh nhất của cú vung chỉ kéo dài khoảng 100 ms ở mức giữa, vô-lê chỉ khoảng 33 ms. 10 khung/giây được một khung, 30 được ba, 60 được sáu.",
-          "**60 khung/giây khi quay.** Người xem lại cần hình mượt, và model bóng sau này cần đủ khung. Đã bỏ lúc quay thì không lấy lại được.",
+          "**60 khung/giây khi quay.** Người xem lại cần hình mượt, và model bóng sau này cần đủ khung. Đã bỏ lúc quay thì không lấy lại được, nên [chọn 30 hình hay tiết kiệm](#filming) là việc của người chơi; khi ấy khâu 11 chỉ có những khung còn lại.",
           "**Số cú** trong phép tính lấy từ bản ghi thật: 7.6 cú mỗi phút; khoảng 0.5 giây trước và sau mỗi cú chiếm 12.6% thời gian."
          ]
         }
@@ -4945,6 +5797,108 @@
     },
     {
      "type": "section",
+     "id": "health",
+     "title": "Health numbers",
+     "toc": "Health numbers",
+     "blocks": [
+      "Watch đọc nhịp tim, năng lượng và quãng đường từ HealthKit trong lúc ghi; iPhone và web tính các số của một buổi, 7 ngày và 30 ngày (đếm lùi từ bây giờ). Cùng dữ liệu thì hai bên cùng số. Không nói số nào tốt hay xấu.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Number",
+        "Where it comes from",
+        "Over many sessions"
+       ],
+       "rows": [
+        [
+         "**Thời gian chơi**",
+         {
+          "text": "Lúc Watch ghi, trừ khoảng mất số đo. Không có Watch thì theo video, trừ lúc tạm dừng",
+          "label": "Where it comes from"
+         },
+         {
+          "text": "cộng",
+          "label": "Over many sessions"
+         }
+        ],
+        [
+         "**Năng lượng**",
+         {
+          "text": "Watch ước tính (`energy_kcal`); nơi nào cũng ghi “ước tính”",
+          "label": "Where it comes from"
+         },
+         {
+          "text": "cộng",
+          "label": "Over many sessions"
+         }
+        ],
+        [
+         "**Nhịp tim trung bình, cao nhất**",
+         {
+          "text": "`heart` trong bản kê, chừng 5 giây một số",
+          "label": "Where it comes from"
+         },
+         {
+          "text": "trung bình mọi số đo; cao nhất",
+          "label": "Over many sessions"
+         }
+        ],
+        [
+         "**Thời gian ở từng vùng**",
+         {
+          "text": "Phần trăm nhịp tim tối đa: vùng 1 từ 50%, rồi mỗi 10% một vùng tới vùng 5 từ 90%. Mỗi số đo tính tới số kế tiếp, nhiều nhất 15 giây",
+          "label": "Where it comes from"
+         },
+         {
+          "text": "cộng",
+          "label": "Over many sessions"
+         }
+        ],
+        [
+         "**Quãng đường theo Watch**",
+         {
+          "text": "`distance_m`, cả buổi",
+          "label": "Where it comes from"
+         },
+         {
+          "text": "cộng",
+          "label": "Over many sessions"
+         }
+        ],
+        [
+         "**Quãng đường theo video**",
+         {
+          "text": "Cộng quãng giữa hai chỗ đứng liền nhau đều thấy, nên chỉ tính lúc thấy người",
+          "label": "Where it comes from"
+         },
+         {
+          "text": "cộng",
+          "label": "Over many sessions"
+         }
+        ]
+       ],
+       "caption": "Hai quãng đường không bao giờ cộng hay thay cho nhau. Buổi thiếu một số thì không góp vào tổng, và trang ghi bao nhiêu buổi có số; không buổi nào có thì là “–”, không phải 0."
+      },
+      "**Nhịp tim tối đa** là số người chơi tự gõ (120–230), không có thì 220 trừ tuổi, tính từ năm sinh gõ trong Cài đặt; không có cả hai thì không có vùng. Năm sinh chỉ nằm trên iPhone; app không đọc ngày sinh từ app Sức khoẻ. Số tự gõ được gửi theo buổi lên web để hai bên cùng vùng.",
+      "Xem ở đâu: trang **Thể lực** trên iPhone (mở từ một dòng ở Buổi chơi và từ một buổi), và tab Health của [Tennis Dashboard](tennis-dashboard.html). Buổi ghi bằng bản cũ, không có Watch, hay chưa cho đọc số ấy thì số trống.",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Not measured on a real Watch",
+       "blocks": [
+        "Quãng đường của Watch sai bao nhiêu trên sân tennis chưa đo. Năng lượng và 220 trừ tuổi là ước lượng."
+       ]
+      },
+      "Code: [`SessionHealth.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/SessionHealth.swift), [`HealthView.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Health/HealthView.swift), [`health.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/health.py), [`tennis-dashboard-health.js`](https://github.com/vudat081299/Papers/blob/main/pages/js/tennis-dashboard-health.js); đáp án chung `fixtures/health.json`."
+     ]
+    },
+    {
+     "type": "section",
      "id": "models",
      "title": "Models",
      "toc": "Models",
@@ -5010,6 +5964,36 @@
          }
         ],
         [
+         "Nhận tiếng bóng lúc quay (bật tiết kiệm)",
+         {
+          "text": "`SNClassifySoundRequest` của Apple",
+          "label": "Model"
+         },
+         {
+          "text": "Không",
+          "label": "Training needed?"
+         },
+         {
+          "text": "Lúc camera mở",
+          "label": "When it runs"
+         }
+        ],
+        [
+         "Đường bóng lúc quay (bật tiết kiệm)",
+         {
+          "text": "`VNDetectTrajectoriesRequest` của Apple",
+          "label": "Model"
+         },
+         {
+          "text": "Không",
+          "label": "Training needed?"
+         },
+         {
+          "text": "Lúc camera mở",
+          "label": "When it runs"
+         }
+        ],
+        [
          "Dáng người",
          {
           "text": "`VNDetectHumanBodyPoseRequest`, tối đa 19 điểm",
@@ -5040,7 +6024,7 @@
          }
         ]
        ],
-       "caption": "Mọi model đều chạy trên iPhone, phần lớn là sau buổi. Hai lúc chạy sớm hơn: xem trực tiếp thì gọi tên cú ngay; bật “Chỉ giữ đoạn có bóng” thì tìm người ngay lúc quay, khoảng mỗi giây một lần. Mã của WASB dùng giấy phép MIT, nhưng file model không ghi giấy phép riêng. Dùng để học thì được, muốn bán app thì phải hỏi tác giả."
+       "caption": "Mọi model đều chạy trên iPhone, phần lớn là sau buổi. Hai lúc chạy sớm hơn: xem trực tiếp thì gọi tên cú ngay; [bật tiết kiệm](#filming) thì tìm người, nghe và tìm đường bóng ngay lúc quay. Mã của WASB dùng giấy phép MIT, nhưng file model không ghi giấy phép riêng. Dùng để học thì được, muốn bán app thì phải hỏi tác giả."
       },
       {
        "type": "h3",
@@ -5416,15 +6400,15 @@
         ],
         [
          "Playing",
-         "Vòng mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark (đánh dấu cú muốn xem lại); chạm chỗ nào trên màn cũng là Mark"
+         "Vòng mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark (đánh dấu cú muốn xem lại); chạm chỗ nào trên màn cũng là Mark. Thêm một dòng khi “iPhone tạm dừng” hay “iPhone bị xê dịch”"
         ],
         [
          "Stop",
-         "Vuốt ngang sang: nút Stop, pin, iPhone có đang quay không"
+         "Vuốt ngang sang: nút Stop, pin, iPhone đang quay, tạm dừng hay không quay. Hỏi “Dừng ghi?”, trả lời “Không dừng” để ở lại"
         ],
         [
          "Session over",
-         "Vòng của cả buổi và thanh gửi sang iPhone"
+         "Vòng của cả buổi, thanh gửi sang iPhone; buổi Watch ghi một mình có nút “Ghi tiếp”"
         ],
         [
          "Sync",
@@ -5438,7 +6422,7 @@
        "label": "Interactive · app preview",
        "title": "Try the Watch app",
        "goal": "Đi hết một buổi trên Watch: Start, Mark, Stop, rồi gửi sang iPhone.",
-       "caption": "Bấm Start, đợi ba cái vỗ tay, đánh dấu vài cú, rồi vuốt ngang trên mặt đồng hồ hoặc bấm Next page để tới nút Stop; đồng hồ ở đây chạy nhanh gấp 60 lần, số nhịp vung là ví dụ. **Để ý:** nút xoá chỉ hiện khi iPhone báo đã nhận đủ. Ngoài sân thường không phải chạm Watch lúc đầu: bấm Start trên iPhone thì Watch ghi theo.",
+       "caption": "Bấm Start, đợi ba cái vỗ tay, đánh dấu vài cú, rồi vuốt ngang trên mặt đồng hồ hoặc bấm Next page để tới nút Stop; đồng hồ ở đây chạy nhanh gấp 60 lần, số nhịp vung là ví dụ. Nút **iPhone** đổi tình trạng máy kia: đang quay, tạm dừng, bị xê dịch. **Để ý:** nút xoá chỉ hiện khi iPhone báo đã nhận đủ. Ngoài sân thường không phải chạm Watch lúc đầu: bấm Start trên iPhone thì Watch ghi theo.",
        "texts": {
         "ready": "Nút Start to để bấm được khi tay ướt mồ hôi. Góc trên cho biết iPhone đã nối.",
         "claps": "Tiếng vỗ có trong cả bản ghi của Watch lẫn video, nên app khớp được giờ hai máy. Ở đây ba cái vỗ tự tới.",
@@ -5450,9 +6434,11 @@
         "acked": "iPhone đã đếm đủ mẫu và kiểm tra từng phần, nên giờ mới được xoá. Chạm vào buổi để thấy nút xoá.",
         "locked": "Chưa có nút xoá: iPhone chưa báo đã nhận đủ.",
         "ask-stop": "iPhone vẫn quay tiếp. Bấm Stop trên iPhone thì dừng cả hai.",
-        "ask-delete": "iPhone đã nhận đủ dữ liệu của buổi này."
+        "ask-delete": "iPhone đã nhận đủ dữ liệu của buổi này.",
+        "paused": "Người chơi tạm dừng iPhone: một dòng nhỏ, không rung, không báo động. Watch vẫn ghi.",
+        "moved": "iPhone thấy máy bị xê dịch: một dòng, rung nhẹ một lần. Watch vẫn ghi như thường."
        },
-       "alt": "Màn hình Watch, đều có một vòng quanh mép. Sẵn sàng: vòng trống và nút Start. Vỗ tay ba cái: ba chấm sáng dần. Đang chơi: mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark. Vừa Mark: quả bóng và số lần đánh dấu. Vuốt ngang: nút Stop và pin. Xong buổi: tổng số nhịp vung và thanh gửi. Đồng bộ: từng buổi đã gửi mấy phần; nút xoá chỉ có khi iPhone đã nhận đủ."
+       "alt": "Màn hình Watch, đều có một vòng quanh mép. Sẵn sàng: vòng trống và nút Start. Vỗ tay ba cái: ba chấm sáng dần. Đang chơi: mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark. Vừa Mark: quả bóng và số lần đánh dấu. Vuốt ngang: nút Stop và pin. Xong buổi: tổng số nhịp vung và thanh gửi. Đồng bộ: từng buổi đã gửi mấy phần; nút xoá chỉ có khi iPhone đã nhận đủ. Trang đang chơi và trang Stop có thêm một dòng khi iPhone tạm dừng hoặc bị xê dịch."
       },
       {
        "type": "table",
@@ -5498,7 +6484,7 @@
         ]
        ]
       },
-      "**Quyền cần xin:** chuyển động, HealthKit (mở phiên tập, đọc nhịp tim), chế độ nền {en|Workout processing}. Không cho đọc nhịp tim thì mọi phần khác vẫn chạy.",
+      "**Quyền cần xin:** chuyển động, HealthKit (mở phiên tập; đọc nhịp tim, năng lượng, quãng đường), chế độ nền {en|Workout processing}. Không cho đọc thì mọi phần khác vẫn chạy.",
       {
        "type": "details",
        "deep": true,
@@ -5562,7 +6548,7 @@
        "label": "Interactive · app preview, example data",
        "title": "Try the iPhone app",
        "goal": "Xem lại một buổi trong mười giây: hôm nay thế nào, nên xem cú nào, buổi tới thử gì; rồi chấm kết quả và xem kỹ từng cú.",
-       "caption": "Bấm **Chấm** để thử cách chấm cú, bấm **Nine sessions** để thấy app nói gì khi đã có chín buổi. **Để ý:** mới một buổi thì app chưa khuyên gì. Số cú “cần thêm” đếm tới mốc 960, mốc mà không thấy gì cũng coi là đã đủ dữ liệu; chỗ yếu rõ thì lời khuyên có thể tới từ mốc 240. Loại cú, kết quả, nhịp tim trong hình là ví dụ.",
+       "caption": "Bấm **Chấm** để thử cách chấm cú, **Nine sessions** để thấy app nói gì khi đã có chín buổi, **Quay** để đi một buổi quay: đánh dấu vạch, Start, Tạm dừng, Quay tiếp, Stop. **Để ý:** mới một buổi thì app chưa khuyên gì. Số cú “cần thêm” đếm tới mốc 960, mốc mà không thấy gì cũng coi là đã đủ dữ liệu; chỗ yếu rõ thì lời khuyên có thể tới từ mốc 240. Loại cú, kết quả, nhịp tim, thể lực và các dòng nhận diện trong hình là ví dụ.",
        "texts": {
         "home": "Buổi mẫu, đã chấm sẵn 77 trên 88 cú; buổi thật mới quay thì chưa cú nào được chấm. Mỗi hàng là một loại cú, không bao giờ gộp chung. Mới có một buổi nên chưa có chấm mờ để so.",
         "home-many": "Chấm to là hôm nay, chấm mờ là tám buổi trước cùng bài. Điều để thử lấy từ chỗ mất nhiều bóng nhất.",
@@ -5578,7 +6564,7 @@
         "practice": "Chưa có phiên thử nào. Phiên thử so hai cách đánh theo thứ tự bốc thăm.",
         "practice-many": "Chưa có phiên thử nào. Trang đầu và tab Trả lời có một gợi ý để thử: đứng gần vạch hơn.",
         "trial": "Phiên thử so cách cũ với cách mới. Mở từ gợi ý thì tên và hai cách đã điền sẵn.",
-        "film": "Hai chỗ đặt máy: sau góc sân để thấy bóng rơi đâu, ở lưới để xem động tác. Không có Watch vẫn quay được.",
+        "film": "Bốn mục kiểm và nút Start. Công tắc tiết kiệm tắt sẵn. Bấm Vạch sân để đánh dấu vạch.",
         "settings": "Tài khoản nằm trong Cài đặt. Không đăng nhập, app vẫn chạy đủ.",
         "drawn": "Trong app, nút này bốc thăm lượt nào đánh cách cũ, lượt nào đánh cách mới, rồi chờ bạn quay lượt đầu.",
         "day": "Thứ Hai, 12 tháng 1",
@@ -5665,13 +6651,12 @@
         "example": "đánh chéo sân khi bị ép | đánh như thường lệ | đánh bóng cao và sâu hơn",
         "one-change": "Chỉ đổi một thứ, và đánh hai cách với cùng một lực: app chỉ đếm bóng vào sân.",
         "draw-once": "Thứ tự bốc một lần, không đổi. Kết quả chỉ hiện khi xong mọi lượt.",
-        "film-short": "Máy vẫn quay liên tục nhưng không lưu lúc nghỉ. Đoạn đã bỏ không lấy lại được.",
         "place-corner": "Sau góc sân phía thuận tay, cách vạch cuối 6 m, cao từ đầu người trở lên, chếch vào giữa sân.",
         "place-net": "Dựng chân máy hoặc gậy nối cạnh cột lưới, cao 3 m nếu dựng được, ít nhất 2 m, quay về giữa vạch cuối phía bạn đứng.",
         "place-unseen": "Hình không thấy bóng rơi đâu. Vừa hỏng thì bấm Mark trên Watch, về nhà chấm lại các cú ấy.",
-        "film-go": "Trong app, Start mở camera và bảo Watch ghi theo. Cả video được giữ lại.",
-        "film-keep": "Trong app, Start mở camera và nghe tiếng bóng ngay lúc quay; lúc nghỉ không được lưu.",
-        "film-alone": "Trong app, Start chỉ quay. Sau buổi có các đoạn có bóng, không có từng cú hay tốc độ vung.",
+        "film-go": "Đang quay đủ hình. Tạm dừng chỉ tắt camera; Stop kết thúc buổi ở cả hai máy.",
+        "film-keep": "Tiết kiệm đang bật: bảng chữ nhỏ cho biết app đang thấy và nghe gì; lúc nghỉ video giữ thưa.",
+        "film-alone": "Không có Watch thì sau buổi có các đoạn có bóng, không có từng cú hay tốc độ vung.",
         "plays": "Hết đoạn này app nhảy sang đoạn sau, bỏ qua lúc nghỉ. Giờ của buổi vẫn hiện để biết đang ở đâu.",
         "live-ready": "Màn này để người khác xem ngay cú vừa đánh. Không cần quay video.",
         "live-play": "Loại cú và tốc độ hiện ngay sau mỗi cú. Số trên màn là ví dụ.",
@@ -5697,9 +6682,29 @@
         "account-open": "Mở trang Tennis Dashboard rồi đăng nhập bằng cùng tài khoản.",
         "account-leave": "Đăng xuất: số liệu trong iPhone và trên web đều còn.",
         "sent": "Số liệu từng cú: loại, tốc độ vung, đường vung, kết quả | Chỗ bạn đứng và đường chạy trên sân | Nhịp tim và năng lượng, nếu Watch có ghi | Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy đã dùng | Các thử nghiệm và kết luận app rút ra từ mọi buổi | Khi mở màn Xem trực tiếp: tốc độ cổ tay, nhịp tim và từng cú, gửi ngay trong lúc chơi",
-        "kept": "Video và tiếng | Mẫu cảm biến gốc của Watch"
+        "kept": "Video và tiếng | Mẫu cảm biến gốc của Watch",
+        "saving": "Lúc nghỉ và lúc sân trống, video chỉ còn vài hình mỗi giây nên xem bị giật; tiếng vẫn đủ. Hình đã bỏ không lấy lại được. Chưa thử trên sân.",
+        "oldlines": "App vẽ vạch lần trước lên hình và gợi ý, người chơi quyết.",
+        "marking": "Kéo từng góc, hoặc bấm mũi tên để nhích. Một góc ở đây nằm ngoài hình: kéo nó ra nền đen.",
+        "moved": "Bản thử coi máy bị đụng trong lúc tạm dừng. Chỗ đứng để trống từ lúc ấy, camera vẫn quay.",
+        "paused": "Camera và micro tắt, Watch vẫn ghi. Quay tiếp mở lại camera và kiểm máy có bị đụng không.",
+        "finished": "Trong 30 phút sau Stop còn ghi tiếp được vào đúng buổi này.",
+        "dark": "Màn đen để đỡ tốn pin và đỡ nóng; máy vẫn quay.",
+        "options": "Số hình mỗi giây | Tự tắt màn hình khi không chạm | Tiết kiệm pin và dung lượng | Hiện bảng nhận diện | Giảm số hình khi sân trống | Tìm người mỗi | Không thấy ai mấy lần liền thì coi là sân trống | Số hình mỗi giây khi sân trống | To hơn tiếng nền ít nhất | Chỉ nhận đúng tiếng bóng tennis | Tiếng đủ to nhưng chưa chắc là bóng | Nhận pha bóng | Bằng tiếng | Bằng hình | Bằng Watch | Im bóng bao lâu thì hết pha | Cần mấy dấu để tính là pha bóng | Giảm hình lúc nghỉ | Số hình mỗi giây lúc nghỉ | Giữ thêm trước và sau pha bóng | Chờ Watch sau mỗi phút",
+        "health": "Thiếu số thì app ghi “–” kèm lý do. Số ở đây là ví dụ.",
+        "stop-ask": "Stop kết thúc buổi ở cả iPhone và Watch. Chỉ nghỉ một lúc thì bấm Tạm dừng. Trước khi Stop, vỗ tay ba cái trước máy để hai máy khớp giờ chắc hơn.",
+        "stop-alone": "Stop kết thúc buổi này. Chỉ nghỉ một lúc thì bấm Tạm dừng.",
+        "moved-text": "Máy đã bị xê dịch lúc 16:43. Từ lúc ấy chỗ đứng để trống, tới khi bạn đánh dấu lại vạch: bây giờ hay ở nhà đều được.",
+        "lines-drag": "Kéo từng góc cho vạch vàng trùng vạch thật. Góc nào ngoài hình thì kéo ra nền đen, tới khi các vạch thấy được trùng nhau.",
+        "lines-pulled": "App đã kéo vạch vàng vào vạch sơn. Nhìn lại rồi bấm Dùng vạch này.",
+        "lines-old": "Máy có vẻ vẫn ở chỗ cũ. Vạch vàng trùng hết với vạch thật thì bấm Vẫn khớp.",
+        "senses": "Người: Thấy 1 người, tìm cách đây 2 giây | Tiếng: Bóng tennis, giống 82%, cách đây 1 giây | Hình: Thấy đường bóng | Watch: Cú gần nhất cách đây 8 giây, dữ liệu trễ 3 giây | Trạng thái: Đang trong pha bóng, nhờ tiếng | Camera: 60 hình/giây",
+        "lock": "Màn hình tự tắt thì vẫn quay. Khoá máy là ngừng quay.",
+        "near": "Để hai máy gần nhau và mở app trên Watch.",
+        "options-when": "Có hiệu lực từ lần bấm Start tới. Buổi đang quay giữ cách cũ.",
+        "options-row": "Số hình mỗi giây, màn hình, tiết kiệm pin"
        },
-       "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: thuận tay và trái tay mỗi loại một hàng chấm với tỷ lệ vào sân, ba cú nên xem kèm lý do, nút Chấm, một điều để thử, vòng 88 cú theo phút. Một buổi: mặt sân với mọi cú, số cú từng kết quả, đoạn có bóng, nhịp tim, phần hỏng theo bốn vùng đứng, tốc độ vung. Một cú: hình, bốn số đo trên khoảng hay gặp, đường tốc độ cổ tay chồng lên các cú cùng kiểu ở lúc giật. Chấm: chỉ bấm cú hỏng; đầu clip mới thì nút còn ghi cho cú trước; có dòng cho biết vừa ghi gì, kèm Hoàn tác; cuối cùng xem danh sách các cú không bấm rồi xác nhận là vào. Trả lời: mới có một buổi thì cần thêm hai buổi; khi có chín buổi ví dụ thì thuận tay sau vạch 1–2 m hỏng nhiều hơn ở chỗ khác, và sáu câu hỏi khác. Chuẩn bị quay: chọn sau góc sân hoặc ở lưới. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì phần thiếu tới bằng file. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
+       "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: thuận tay và trái tay mỗi loại một hàng chấm với tỷ lệ vào sân, ba cú nên xem kèm lý do, nút Chấm, một điều để thử, vòng 88 cú theo phút. Một buổi: mặt sân với mọi cú, số cú từng kết quả, đoạn có bóng, nhịp tim, phần hỏng theo bốn vùng đứng, tốc độ vung. Một cú: hình, bốn số đo trên khoảng hay gặp, đường tốc độ cổ tay chồng lên các cú cùng kiểu ở lúc giật. Chấm: chỉ bấm cú hỏng; đầu clip mới thì nút còn ghi cho cú trước; có dòng cho biết vừa ghi gì, kèm Hoàn tác; cuối cùng xem danh sách các cú không bấm rồi xác nhận là vào. Trả lời: mới có một buổi thì cần thêm hai buổi; khi có chín buổi ví dụ thì thuận tay sau vạch 1–2 m hỏng nhiều hơn ở chỗ khác, và sáu câu hỏi khác. Chuẩn bị quay: chọn sau góc sân hoặc ở lưới, bốn mục kiểm, công tắc tiết kiệm và Start. Đánh dấu vạch: hình sân trên nền đen với khung vàng bốn góc kéo được, một góc nằm ngoài hình; hoặc hỏi vạch cũ còn khớp không. Đang quay: đồng hồ, Tạm dừng, Stop, nút tắt màn hình; tạm dừng thì có Quay tiếp; máy bị xê dịch thì có Vạch vẫn khớp và Đánh dấu lại. Sau Stop: Ghi tiếp buổi này. Trang Quay video: số hình mỗi giây, tự tắt màn hình, tiết kiệm. Thể lực: thời gian chơi, nhịp tim và vùng, năng lượng, hai quãng đường. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì phần thiếu tới bằng file. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
       },
       {
        "type": "h3",
@@ -5733,7 +6738,7 @@
             ],
             [
              "P2",
-             "Quay 1080p, 60 hình/giây; giữ nguyên zoom, khoá nét; độ sáng và màu để máy tự chỉnh",
+             "Quay 1080p, 60 hoặc 30 hình/giây; giữ nguyên zoom, khoá nét; độ sáng và màu để máy tự chỉnh",
              "File mở được, không tự đổi nét khi có người chạy qua"
             ],
             [
@@ -5748,8 +6753,23 @@
             ],
             [
              "P5",
-             "Chạm vào các góc vạch sân để hiệu chuẩn",
-             "Có kính phóng; vạch vẽ lại trùng vạch thật; sau góc sân cần ít nhất 8 điểm, ở lưới 6; chạm thiếu hay chạm lệch thì app không nhận"
+             "Kéo bốn góc khung sân vào vạch thật; app kéo vạch vào sơn, hoặc hỏi thêm giao điểm ([khâu 10](#stage-court))",
+             "Vạch vẽ trùng vạch thật; không chắc thì hỏi, không tự nhận"
+            ],
+            [
+             "–",
+             "Tạm dừng, quay tiếp, ghi tiếp ([Session life](#session-life))",
+             "Vẫn là một buổi, một phim"
+            ],
+            [
+             "–",
+             "Quay tiết kiệm ([Filming modes](#filming))",
+             "Không mất cú; đo được đỡ bao nhiêu"
+            ],
+            [
+             "–",
+             "Báo máy bị xê dịch ([The phone was moved](#moved-phone))",
+             "Không ghi chỗ đứng sai"
             ]
            ]
           }
@@ -5858,6 +6878,11 @@
              "P18",
              "Phiên thử nghiệm: chia lượt cách cũ và cách mới",
              "Thứ tự bốc thăm trước, kết quả chỉ hiện khi đủ cú"
+            ],
+            [
+             "–",
+             "Thể lực: một buổi, 7 ngày, 30 ngày ([Health numbers](#health))",
+             "Thiếu số thì “–” kèm lý do"
             ]
            ]
           }
@@ -5892,11 +6917,19 @@
         ],
         [
          "`Features/Capture`, `Features/Live`",
-         "Chuẩn bị quay, chạm vạch sân (khâu 10), quay; xem trực tiếp"
+         "Chuẩn bị quay, đánh dấu vạch, quay, tạm dừng, canh máy xê dịch; xem trực tiếp"
+        ],
+        [
+         "`Features/Capture/Filter`",
+         "Nhận diện lúc quay và giữ hình theo block"
         ],
         [
          "`Features/Review`, `Features/Plays`",
          "Xem lại từng cú, chấm kết quả; xem các đoạn có bóng"
+        ],
+        [
+         "`Features/Health`",
+         "Trang Thể lực"
         ],
         [
          "`Features/Answers`, `Features/Trials`",
@@ -5916,7 +6949,7 @@
         ],
         [
          "`Data`",
-         "Nơi duy nhất đọc ghi đĩa, nói chuyện với Watch và máy chủ; lập bảng cú (khâu 13)"
+         "Nơi duy nhất đọc ghi đĩa, nói chuyện với Watch và máy chủ; lập bảng cú (khâu 13); nhớ vạch sân cũ; ghép các phần phim"
         ],
         [
          "`Resources`",
@@ -5955,6 +6988,11 @@
          "Session",
          "Buổi này khác mọi khi ở đâu?",
          "Các số đo lệch khỏi mức thường, lúc nào hỏng, các pha hỏng, và một pha chạy lại trên mặt sân"
+        ],
+        [
+         "Health",
+         "Tôi chơi bao lâu, tốn sức cỡ nào?",
+         "Thời gian chơi, năng lượng, nhịp tim và vùng, hai quãng đường, theo buổi, 7 ngày, 30 ngày ([Health numbers](#health))"
         ],
         [
          "Questions",
@@ -6340,12 +7378,12 @@
          "Video và tiếng"
         ],
         [
-         "Chỗ đứng, đường chạy, nhịp tim nếu có",
+         "Chỗ đứng, đường chạy; nhịp tim, năng lượng, quãng đường Watch nếu có; nhịp tim tối đa nếu tự gõ",
          "Mẫu cảm biến gốc"
         ],
         [
          "Ngày giờ, bài tập, tay cầm vợt, loại máy, kết quả thử nghiệm, một mã người chơi ngẫu nhiên",
-         "Tên người chơi. Máy chủ chỉ có email dùng để đăng nhập"
+         "Tên người chơi, năm sinh. Máy chủ chỉ có email dùng để đăng nhập"
         ]
        ],
        "caption": "Gửi lại một buổi thì thay bản cũ. Người quản lý máy chủ xem được các số liệu này."
@@ -6384,10 +7422,11 @@
       {
        "type": "ol",
        "items": [
-        "**Ghi thử ở nhà 15 phút**, tắt màn hình Watch: có mất mẫu không? Mất mẫu thì mọi khâu sau đều sai. Cách làm: [Test at home](#install-home).",
+        "**Ghi thử ở nhà 15 phút**, tắt màn hình Watch: có mất mẫu không? Đi 100 m đã đo để biết quãng đường Watch sai bao nhiêu. Cách làm: [Test at home](#install-home).",
         "**Đánh 10 cú thuận, 10 cú trái trên sân**: app có gọi đúng tên không? Đây là rủi ro lớn nhất, vì model học từ một cảm biến khác. Cách làm: [First time on court](#install-court).",
         "**Chấm 100 cú và bấm giờ**: có dưới 10 phút không, và có thấy rõ bóng rơi đâu không? Bóng ở vạch xa chỉ cỡ hai điểm ảnh. Không ai chịu chấm thì không có câu trả lời về cú hỏng.",
-        "**Quay buổi 20 phút**, đứng yên ở điểm đã đo: chỗ đứng lệch bao nhiêu?"
+        "**Quay buổi 20 phút**, đứng yên ở điểm đã đo: chỗ đứng lệch bao nhiêu?",
+        "**Thử riêng những gì chỉ có máy thật mới biết**: tạm dừng và ghi tiếp, cuộc gọi, máy bị xê dịch, vạch cũ, góc ngoài hình. Quay tiết kiệm thử sau cùng: chỉnh ngưỡng tiếng khi tắt giảm hình, rồi mới đo pin."
        ]
       },
       {
@@ -6421,6 +7460,17 @@
          }
         ],
         [
+         "**Tạm dừng, ghi tiếp**",
+         {
+          "text": "Tạm dừng chỉ tắt camera; 30 phút sau Stop còn mở lại được; các phần phim ghép làm một",
+          "label": "How it works today"
+         },
+         {
+          "text": "Phần tính có test; ghép thử bằng phim giả trên Linux, cả khi bị tắt giữa chừng. Phim thật và khoảng trống lúc Quay tiếp: chưa",
+          "label": "Tested so far"
+         }
+        ],
+        [
          "**Khớp giờ**",
          {
           "text": "Vỗ tay, đối chiếu với chuỗi cú; không chắc thì cảnh báo hoặc để người chơi khớp tay",
@@ -6439,6 +7489,28 @@
          },
          {
           "text": "Dữ liệu thật công khai của 10 người, cảm biến Xsens. Chưa thử bằng Apple Watch",
+          "label": "Tested so far"
+         }
+        ],
+        [
+         "**Vạch sân**",
+         {
+          "text": "Kéo bốn góc, được ra ngoài hình; app kéo vào sơn ở 1×, không chắc thì hỏi thêm",
+          "label": "How it works today"
+         },
+         {
+          "text": "Trên máy tính với ảnh CalTennis thật và mô phỏng. Ngón tay trên máy thật: chưa",
+          "label": "Tested so far"
+         }
+        ],
+        [
+         "**Máy bị xê dịch**",
+         {
+          "text": "Báo, để trống chỗ đứng, “Đánh dấu lại” hay “Vạch vẫn khớp”",
+          "label": "How it works today"
+         },
+         {
+          "text": "Luật có test. Mọi ngưỡng là giả định, chưa thử trên máy thật",
           "label": "Tested so far"
          }
         ],
@@ -6500,11 +7572,22 @@
         [
          "**Đoạn có bóng**",
          {
-          "text": "Nghe tiếng bóng; lọc lúc quay là tuỳ chọn, tắt sẵn",
+          "text": "Nghe tiếng bóng sau buổi để xem liền mạch",
           "label": "How it works today"
          },
          {
           "text": "Đáp án dựng sẵn. Tiếng bóng trên sân thật: chưa",
+          "label": "Tested so far"
+         }
+        ],
+        [
+         "**Quay tiết kiệm**",
+         {
+          "text": "Tắt sẵn. Giảm hình khi sân trống, giữ thưa lúc nghỉ, tiếng đủ",
+          "label": "How it works today"
+         },
+         {
+          "text": "Luật có test. Chưa chạy lần nào trong phép thử cả app; chưa thử trên sân",
           "label": "Tested so far"
          }
         ],
@@ -6520,13 +7603,13 @@
          }
         ],
         [
-         "**Nhịp tim**",
+         "**Thể lực**",
          {
-          "text": "Watch đọc, iPhone hiện cùng video và từng cú",
+          "text": "Watch đọc; iPhone và web tính thời gian chơi, năng lượng, nhịp tim, hai quãng đường",
           "label": "How it works today"
          },
          {
-          "text": "Chưa đo trên Watch thật",
+          "text": "Đáp án chung dựng sẵn. Watch thật: chưa",
           "label": "Tested so far"
          }
         ],
@@ -6722,6 +7805,39 @@
           "text": "Thử 15, 45, rồi 120 phút",
           "label": "How to find out"
          }
+        ],
+        [
+         "Tiết kiệm có làm mất cú không, đỡ pin bao nhiêu",
+         {
+          "text": "Hình đã bỏ không lấy lại được",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Thử có tiết kiệm nhưng tắt “Giảm hình lúc nghỉ” để xem app nhận pha ra sao; rồi so pin",
+          "label": "How to find out"
+         }
+        ],
+        [
+         "Bốn góc trên máy thật có dễ kéo không; app có nhận ra máy bị dời không",
+         {
+          "text": "Sai vạch thì sai mọi chỗ đứng",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Đánh dấu nhiều lần một chỗ; đẩy máy 1°, 5° rồi xem app nói gì",
+          "label": "How to find out"
+         }
+        ],
+        [
+         "Quãng đường của Watch trên sân sai bao nhiêu",
+         {
+          "text": "Số hiện ở Thể lực",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Đi quãng đã đo, rồi so",
+          "label": "How to find out"
+         }
         ]
        ],
        "caption": "Các bước thử chi tiết, kèm mức đạt: [`HANDOFF.md`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/HANDOFF.md)."
@@ -6782,6 +7898,39 @@
          "**Thuật toán một khâu**",
          {
           "text": "SPEC mục 4, rồi các file ở hàng Code của khâu ấy. Khâu 9 có thêm bản JS: [`tennis-dashboard-groups.js`](https://github.com/vudat081299/Papers/blob/main/pages/js/tennis-dashboard-groups.js), [`tennis-dashboard-wrist.js`](https://github.com/vudat081299/Papers/blob/main/pages/js/tennis-dashboard-wrist.js)",
+          "label": "Edit"
+         },
+         {
+          "text": "`fixtures`, `check.sh`",
+          "label": "Then"
+         }
+        ],
+        [
+         "**Cách quay, tiết kiệm**",
+         {
+          "text": "SPEC mục 4, [`CaptureOptions.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Model/CaptureOptions.swift) (khoá mới phải có mặc định, để phim cũ còn đọc được), `Features/Capture/Filter`, `CaptureOptionsView.swift`; cập nhật [Filming modes](#filming)",
+          "label": "Edit"
+         },
+         {
+          "text": "`check.sh`, workflow trên máy Mac",
+          "label": "Then"
+         }
+        ],
+        [
+         "**Vạch sân, máy xê dịch**",
+         {
+          "text": "SPEC mục 4; `TennisCore/Analysis/CourtLines`, `Features/Capture` (`CalibrationModel`, `CrossingCheck`, `MoveJudge`)",
+          "label": "Edit"
+         },
+         {
+          "text": "`check.sh`, workflow trên máy Mac",
+          "label": "Then"
+         }
+        ],
+        [
+         "**Số thể lực**",
+         {
+          "text": "SPEC mục 4, `SessionHealth.swift`, `health.py`, `tennis-dashboard-health.js`: viết ba lần",
           "label": "Edit"
          },
          {
@@ -7093,7 +8242,7 @@
         [
          "Chỗ đứng lệch đều về một phía",
          {
-          "text": "Chạm vạch sai, hoặc máy bị xê dịch sau khi chạm",
+          "text": "Đánh dấu vạch sai, hoặc máy dời một chút mà app không báo (dưới 8 điểm ảnh)",
           "label": "Likely cause"
          },
          {
@@ -7108,7 +8257,7 @@
         [
          "Cả buổi không có chỗ đứng",
          {
-          "text": "Chưa chạm vạch sân, hoặc khớp giờ `failed`",
+          "text": "Chưa đánh dấu vạch sân, hoặc khớp giờ `failed`",
           "label": "Likely cause"
          },
          {
@@ -7136,6 +8285,21 @@
          }
         ],
         [
+         "Từ một lúc trở đi không còn chỗ đứng",
+         {
+          "text": "App thấy máy đã đổi chỗ, hoặc buổi mở lại mà vạch chưa được xác nhận",
+          "label": "Likely cause"
+         },
+         {
+          "text": "`calibration.json`: mục có `unknown`; `log.txt`",
+          "label": "Look at"
+         },
+         {
+          "text": "“Đánh dấu lại”, hoặc nếu vạch vẽ vẫn trùng thì “Vạch vẫn khớp” ([chi tiết](#moved-phone))",
+          "label": "Fix"
+         }
+        ],
+        [
          "Thiếu mẫu, có khoảng trống",
          {
           "text": "Watch bị ngắt khi ghi",
@@ -7147,6 +8311,66 @@
          },
          {
           "text": "Không cứu được mẫu đã mất; tìm lý do ngắt trong log",
+          "label": "Fix"
+         }
+        ],
+        [
+         "Phim còn nhiều phần, chỉ một phần được phân tích",
+         {
+          "text": "Thiếu chỗ, các phần khác cỡ hình, hay một phần hỏng",
+          "label": "Likely cause"
+         },
+         {
+          "text": "Màn “Dữ liệu của buổi”; `log.txt`",
+          "label": "Look at"
+         },
+         {
+          "text": "Giải phóng chỗ rồi bấm “Ghép lại” ([chi tiết](#film-parts))",
+          "label": "Fix"
+         }
+        ],
+        [
+         "Video giật lúc nghỉ, hay lúc sân trống",
+         {
+          "text": "Đã bật tiết kiệm: những lúc ấy chỉ còn vài hình mỗi giây",
+          "label": "Likely cause"
+         },
+         {
+          "text": "`film.json`: `keeps`, `options`",
+          "label": "Look at"
+         },
+         {
+          "text": "Không lấy lại được hình. Lần sau tắt tiết kiệm, hay tăng “Giữ thêm trước và sau”",
+          "label": "Fix"
+         }
+        ],
+        [
+         "Đang đánh mà hình thưa",
+         {
+          "text": "Ngưỡng tiếng cao, sân ồn, hoặc không cách nhận nào thấy pha",
+          "label": "Likely cause"
+         },
+         {
+          "text": "Bảng nhận diện; `log.txt`",
+          "label": "Look at"
+         },
+         {
+          "text": "Hạ “Độ to tối thiểu”, bật thêm cách nhận, hoặc tắt tiết kiệm",
+          "label": "Fix"
+         }
+        ],
+        [
+         "Không có nút “Ghi tiếp buổi này”",
+         {
+          "text": "Quá 30 phút, video đã xoá, Watch đang ghi buổi khác hay chưa báo gì",
+          "label": "Likely cause"
+         },
+         {
+          "text": "[Session life](#session-failures)",
+          "label": "Look at"
+         },
+         {
+          "text": "Mở app trên Watch, để gần iPhone",
           "label": "Fix"
          }
         ],
@@ -7286,7 +8510,7 @@
         "**Chọn tài khoản:** trong Xcode, mỗi phần của app đều phải chọn Team là tài khoản của bạn.",
         "**Bấm Run.** App Watch cài kèm. Chưa thấy thì mở app Watch trên iPhone và bấm Install.",
         "**iPhone báo chưa tin nhà phát triển:** Cài đặt, Cài đặt chung, Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.",
-        "**Mở app trên Watch một lần ở nhà** và cho phép các quyền nó hỏi. Bỏ bước này thì ra sân bấm Start trên iPhone, Watch không tự ghi được."
+        "**Mở app trên Watch một lần ở nhà** và cho phép các quyền nó hỏi; trên iPhone cũng cho phép camera, micro, chuyển động và Sức khoẻ. Bỏ bước này thì ra sân bấm Start trên iPhone, Watch không tự ghi được."
        ]
       },
       "**Xong khi:** cả hai app mở được, và Watch không còn hỏi quyền.",
@@ -7347,6 +8571,7 @@
        "items": [
         "Bấm Start trên Watch, hạ tay cho tắt màn hình, đi lại 15 phút, rồi bấm Stop.",
         "Mở app Watch cạnh iPhone tới khi hiện “iPhone đã nhận đủ”.",
+        "Cùng buổi ấy đi một quãng 100 m đã đo, rồi so với “Quãng đường theo Watch” ở Thể lực.",
         "Trên iPhone, mở buổi ấy và xem dòng “Mẫu từ Watch” và “Khoảng trống”.",
         "Mở Xem trực tiếp trên iPhone, bấm Start, vung vài cú. Mang Watch ra xa 10 giây rồi quay lại, bấm Stop. Buổi vẫn phải đủ mẫu."
        ]
@@ -7400,7 +8625,7 @@
       {
        "type": "ol",
        "items": [
-        "Dựng iPhone theo [Camera placement](#camera-placement), chạm ít nhất 8 điểm trên vạch sân (máy ở lưới thì 6).",
+        "Dựng iPhone theo [Camera placement](#camera-placement), kéo bốn góc khung sân vào vạch thật ([khâu 10](#stage-court)).",
         "Bấm Start trên iPhone, vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa. iPhone báo “Watch chưa ghi” thì bấm Start trên Watch.",
         "Đứng yên vài giây đúng giữa vạch cuối sân, rồi đánh như thường. Vỗ lại ở giữa buổi và cuối buổi.",
         "Bấm Stop, chờ Watch gửi xong, rồi chỉ ra mình trong hình.",
@@ -7512,18 +8737,18 @@
         [
          "**Video bỏ lúc nghỉ, nhặt bóng**",
          {
-          "text": "Nghe tiếng bóng để biết đoạn nào có bóng, rồi cắt phần còn lại",
+          "text": "Sau buổi: nghe tiếng bóng rồi cắt phần còn lại. Lúc quay: [tiết kiệm](#rest-blocks), giữ thưa lúc nghỉ",
           "label": "How it is worked out"
          },
          {
-          "text": "**Có trong app**, không cần Watch",
+          "text": "**Có trong app**, không cần Watch. Bản lúc quay chưa thử trên sân",
           "label": "Today"
          }
         ],
         [
          "**Sân nằm đâu trong hình, máy đặt ở đâu**",
          {
-          "text": "Người chơi chạm ít nhất 8 điểm trên vạch sân **ngay trên màn hình** (máy ở lưới thì 6). Kích thước sân là cố định, nên từ đó tính ra mỗi điểm ảnh ứng với chỗ nào trên sân",
+          "text": "Người chơi kéo bốn góc khung sân vào vạch thật **ngay trên màn hình**. Kích thước sân là cố định, nên từ đó tính ra mỗi điểm ảnh ứng với chỗ nào trên sân",
           "label": "How it is worked out"
          },
          {
@@ -7675,13 +8900,13 @@
          }
         ],
         [
-         "**Nhịp tim lúc đánh, calo**",
+         "**Nhịp tim, năng lượng, quãng đường**",
          {
-          "text": "Cảm biến ở lưng Watch",
+          "text": "Cảm biến của Watch, đọc qua HealthKit",
           "label": "How it is worked out"
          },
          {
-          "text": "**Có trong app**",
+          "text": "**Có trong app** ([Health numbers](#health)). Năng lượng là số Watch ước tính",
           "label": "Today"
          }
         ],

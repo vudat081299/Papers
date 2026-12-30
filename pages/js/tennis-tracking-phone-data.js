@@ -6,7 +6,7 @@
   var T = window.TENNIS, V = Kit.viz, D = T.device, R = window.TENNIS_MEASURED.court.rows, fig = document.getElementById('viz-phone-app');
   if (!fig) return;
   /* SCREEN: tên màn → hàm trả các phần tử; st: màn đang mở và lựa chọn trên từng màn. each: chấm từng cú thay vì chỉ bấm cú hỏng (hình không tự chạy thì phải thế). */
-  var P = T.phone = { fig: fig, SCREEN: {}, ENOUGH: 30, st: { screen: 'home', many: false, kind: 'forehand', result: 'all', picked: null, filter: 'all', email: null, sends: false, short: false, place: 'corner', each: V.reduced } };
+  var P = T.phone = { fig: fig, SCREEN: {}, ENOUGH: 30, st: { screen: 'home', many: false, kind: 'forehand', result: 'all', picked: null, filter: 'all', email: null, sends: false, saves: false, place: 'corner', opt: {}, each: V.reduced } };
   /** Chữ trên màn hình app: trường texts của khối viz; %a, %b, %c là số điền vào. */
   P.say = function (key, a, b, c) { return V.ui.text(fig, key).textContent.replace('%a', a).replace('%b', b).replace('%c', c); };
   function list(key) { return P.say(key).split(' | '); }

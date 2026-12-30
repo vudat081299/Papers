@@ -59,6 +59,7 @@
 .tt-w__lines .tt-w__say { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
 .tt-w__lines .tt-w__hint { padding-bottom: 5px; font-size: 13.5px; }
 .tt-w__tiny { font-size: 12px; }
+.tt-w__lines .tt-w__line { color: var(--tt-night-amber); font-size: 12.5px; font-weight: 650; }
 .tt .tt-w__round { width: 122px; height: 122px; border-radius: 50%; background: var(--tt-watch-accent); box-shadow: 0 0 0 6px var(--glow), 0 0 0 8px color-mix(in srgb, var(--tt-watch-accent) 35%, transparent); color: var(--tt-on-watch-accent); font-size: 31px; font-weight: 700; letter-spacing: -.02em; --ring-gap: 9px; }
 .tt .tt-w__round--stop { width: 84px; height: 84px; margin-bottom: 5px; background: var(--tt-night-coral); box-shadow: none; color: var(--tt-on-night-coral); font-size: 24px; --ring-gap: 2px; }
 .tt .tt-w__pill { min-height: 36px; margin-top: 7px; padding: 0 22px; border-radius: 18px; background: var(--tt-watch-accent); color: var(--tt-on-watch-accent); font-size: 17px; font-weight: 700; }
@@ -498,3 +499,47 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
   .tt-piles > div > div { grid-template-rows: repeat(5, 7px); }
   .tt-piles i { width: 7px; height: 7px; }
 }
+
+/* ---------- iPhone: một buổi quay (màn nền tối), Quay video, Thể lực ---------- */
+.tt .tt-night { --ring: var(--tt-white); display: flex; flex-direction: column; gap: 12px; padding: 56px 15px 15px; background: var(--tt-scrim); color: var(--tt-white); }
+.tt-night > * { flex: none; }
+.tt-night p { font-size: 14px; }
+.tt-night > .tt-grow { flex: 1 0 0; }
+.tt .tt-night .tt-link { color: var(--tt-white); }
+.tt-faded { --c: var(--tt-night-faint); }
+.tt-big { font: 700 30px/1.15 var(--sans); letter-spacing: -.03em; }
+.tt-head { text-align: center; }
+.tt-head b { display: block; color: var(--tt-ball); font-size: 14px; }
+.tt-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.tt .tt-pill { display: flex; align-self: flex-start; align-items: center; gap: 8px; min-height: 36px; padding: 6px 13px; border-radius: 18px; background: var(--tt-glass); color: var(--tt-white); font-size: 13.5px; font-weight: 650; text-align: left; }
+.tt-clock { display: block; font-size: 64px; letter-spacing: -.05em; line-height: 1.1; }
+.tt-view { flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; }
+.tt-view--board { aspect-ratio: 252 / 142; background: var(--tt-black); touch-action: none; }
+.tt .tt-view svg { width: 100%; height: 100%; }
+.tt-handle { fill: transparent; stroke: var(--tt-ball); stroke-width: 12px; cursor: grab; }
+.tt-handle.is-on { fill: color-mix(in srgb, var(--tt-ball) 35%, transparent); stroke-width: 20px; }
+.tt-keyrow { display: flex; gap: 9px; }
+.tt-keyrow > * { flex: 1; }
+.tt .tt-btn--glass { background: var(--tt-glass); color: var(--tt-white); }
+.tt-keyrow > .tt-moon { flex: none; width: 58px; }
+.tt .tt-btn--icon { min-width: 56px; }
+.tt-square { width: 13px; height: 13px; border-radius: 3px; background: var(--tt-recording); }
+.tt-moved { display: grid; gap: 8px; padding: 12px; border-radius: 18px; background: var(--tt-glass); }
+.tt-moved > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tt-senses { display: grid; gap: 3px; margin: 0; padding: 11px 13px; border-radius: 18px; background: var(--tt-glass); font-size: 12px; }
+.tt-senses > div { display: grid; grid-template-columns: 6.2em 1fr; gap: 8px; }
+.tt-senses dt { color: var(--tt-night-faint); }
+.tt-senses dd { margin: 0; }
+.tt-after { display: flex; align-items: flex-start; gap: 12px; }
+.tt-ask { --ring: var(--tt-white); position: absolute; z-index: 4; left: 10px; right: 10px; bottom: 10px; display: grid; gap: 8px; padding: 18px 14px 14px; border-radius: 34px; background: var(--tt-night-edge); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--tt-black) 55%, transparent); color: var(--tt-white); text-align: center; }
+.tt .tt-black { --ring: var(--tt-white); display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 14px; width: 100%; padding: 24px 24px 44px; background: var(--tt-black); color: var(--tt-night-faint); font-size: 14px; }
+.tt-option { display: grid; gap: 6px; font-size: 14px; }
+.tt-choice { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 24px; background: var(--tt-tile); }
+.tt .tt-choice button { min-height: 44px; padding: 0 4px; border-radius: 20px; font-size: 13.5px; font-weight: 650; }
+.tt .tt-choice [aria-pressed=true] { background: var(--tt-accent); color: var(--tt-on-accent); }
+.tt-figure { font-size: 28px; }
+.tt-zones { display: grid; gap: 6px; }
+.tt-zonebar { display: flex; height: 26px; overflow: hidden; border-radius: 9px; background: var(--tt-sunken); }
+.tt-zonebar > i { flex: var(--n) 0 0; background: color-mix(in srgb, var(--tt-jade) calc(var(--z) * 20%), var(--tt-muted)); }
+.tt-keyrow > * { white-space: nowrap; }
+.tt-night > .tt-keyrow:last-child { position: sticky; bottom: -15px; margin-bottom: -15px; padding-block: 8px 15px; background: var(--tt-scrim); }
