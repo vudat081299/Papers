@@ -1,4 +1,4 @@
-/* js/tennis-tracking.js — sáu hình của pages/tennis-tracking.html. Số đo thật: tennis-tracking-measured.js (window.TENNIS_MEASURED).
+/* js/tennis-tracking.js — năm hình của pages/tennis-tracking.html. Số đo thật: tennis-tracking-measured.js (window.TENNIS_MEASURED).
    Riêng hình khớp giờ (viz-sync) dùng chuỗi cú dựng sẵn.
    Lời giải thích của hình ở ../data/tennis-tracking.json; ở đây chỉ có nhãn, trục, readout. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
@@ -51,29 +51,7 @@
     V.onTheme(draw);
   })(document.getElementById('viz-threshold'));
 
-  /* 2. Ba máy, bảy bước: stepper #system-steps tô khối đang làm việc. */
-  (function (fig) {
-    if (!fig) return;
-    var COLS = [
-      ['Apple Watch', '--c2', [['Session start', '1'], ['Motion sensor', '100 Hz', '2 3'], ['Local file', '3'], ['Send queue', '3 4']]],
-      ['iPhone', '--c1', [['Session setup', '1'], ['Camera', '1080p60', '2 3'], ['Session folder', '3 4'], ['Clock sync + models', '5'], ['Review screen', 'web if signed in', '6']]],
-      ['Mac', '--c4', [['Labels + EDA', '7'], ['Training', 'Python', '7'], ['Core ML file', '7']]]
-    ];
-    var root = h('div', { class: 'k-arch k-arch--cols', style: 'align-items: start' }, COLS.map(function (c) {
-      var kids = [h('p', { class: 'k-arch__title' }, c[0])];
-      c[2].forEach(function (b, i) {
-        if (i) kids.push(h('span', { class: 'k-arch__arrow', 'aria-hidden': 'true' }));
-        kids.push(h('div', { class: 'k-arch__box', 'data-step': b[b.length - 1], style: '--c: var(' + c[1] + ')' }, [h('b', null, b[0]), b.length > 2 ? h('span', { class: 'k-arch__shape' }, b[1]) : null]));
-      });
-      return h('div', { class: 'k-arch__col' }, kids);
-    }));
-    fig.querySelector('[data-stage]').appendChild(root);
-    function paint(n) { Kit.$$('[data-step]', root).forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-step').split(' ').indexOf(String(n)) >= 0); }); }
-    Kit.on('step', function (d) { if (d.el.id === 'system-steps') paint(d.index + 1); });
-    paint(1);
-  })(document.getElementById('viz-system'));
-
-  /* 3. Vị trí trên sân: chuẩn (hai camera) và một iPhone, mỗi 0.2 giây. Gốc toạ độ ở góc sân, x dọc sân, y ngang sân. */
+  /* 2. Vị trí trên sân: chuẩn (hai camera) và một iPhone, mỗi 0.2 giây. Gốc toạ độ ở góc sân, x dọc sân, y ngang sân. */
   (function (fig) {
     if (!fig) return;
     var D = M.court, R = D.rows, L = 23.77, W = 10.97, i = 0;
@@ -119,7 +97,7 @@
     V.onTheme(draw);
   })(document.getElementById('viz-court'));
 
-  /* 4. Tốc độ xoay cổ tay theo thời gian, 6 loại cú: trung vị; một loại thì thêm vùng 25–75%. */
+  /* 3. Tốc độ xoay cổ tay theo thời gian, 6 loại cú: trung vị; một loại thì thêm vùng 25–75%. */
   (function (fig) {
     if (!fig) return;
     var S = M.strokes, names = Object.keys(S.cls), ORDER = [0, 5, 1, 3, 4, 2], on = { 'Forehand': true, 'Forehand volley': true, 'Smash': true, 'Serve': true };
@@ -150,7 +128,7 @@
     V.onTheme(draw);
   })(document.getElementById('viz-strokes'));
 
-  /* 5. Giảm khung hình: vạch là khung được xem trong 10 giây có hai cú; số khung tính cho hai giờ, 60 hình/giây. */
+  /* 4. Giảm khung hình: vạch là khung được xem trong 10 giây có hai cú; số khung tính cho hai giờ, 60 hình/giây. */
   (function (fig) {
     if (!fig) return;
     var S = M.sampling.slice().reverse(), SH = M.strokeShare, PF = [10, 30, 60], TOTAL = 7200 * 60, HITS = [3.1, 7.4], st = { pos: 2, win: 0, pf: 1 };
@@ -202,7 +180,7 @@
     V.onTheme(draw);
   })(document.getElementById('viz-frames'));
 
-  /* 6. Khớp giờ bằng chuỗi cú: chuỗi dựng sẵn, lệch 3.2 s; đếm số cú trùng (< 0.15 s) ở mọi độ trượt. */
+  /* 5. Khớp giờ bằng chuỗi cú: chuỗi dựng sẵn, lệch 3.2 s; đếm số cú trùng (< 0.15 s) ở mọi độ trượt. */
   (function (fig) {
     if (!fig) return;
     var OFF = 3.2, TOL = 0.15, MAX = 8;

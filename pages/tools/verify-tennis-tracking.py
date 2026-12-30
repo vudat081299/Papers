@@ -44,6 +44,18 @@ def has(s):
     ok(s in RAW, f'thiếu chuỗi trong trang: {s!r}')
 
 
+def block(test, tree=None):
+    """Khối đầu tiên của trang hợp với `test`, ở bất cứ mục nào, nên dời mục không làm hỏng phép kiểm."""
+    tree = json.loads(RAW)['blocks'] if tree is None else tree
+    if isinstance(tree, dict) and test(tree):
+        return tree
+    for b in tree.values() if isinstance(tree, dict) else tree if isinstance(tree, list) else ():
+        found = block(test, b)
+        if found:
+            return found
+    return None
+
+
 def quantile(a, q):
     a = sorted(a)
     i = (len(a) - 1) * q
@@ -338,7 +350,7 @@ has('khoảng 2 trong 100 lần')
 has('khoảng 16 trong 100')
 
 # ---------------------------------------------------------------- E. cộng dồn, hai đường
-drift = next(b for s in json.loads(RAW)['blocks'] if s.get('id') == 'devices' for b in s['blocks'] if isinstance(b, dict) and b.get('type') == 'chart')
+drift = block(lambda b: b.get('type') == 'chart' and str(b.get('title')).startswith('Position error'))
 for sec, err in drift['rows']:
     v = x = 0.0
     for _ in range(sec * 100):      # cộng dồn từng mẫu 100 Hz như một chiếc Watch phải làm
@@ -350,9 +362,7 @@ near((130 - 95) * 100, 3500, 0, 'mẫu lỡ lúc mất sóng')
 has('thiếu 3,500 mẫu')
 has('chừng 490 m')
 # ---------------------------------------------------------------- I. một cú ví dụ
-part = next(b['blocks'] for b in json.loads(RAW)['blocks'] if b.get('id') == 'whole-system')
-at = next(i for i, b in enumerate(part) if isinstance(b, dict) and b.get('id') == 'whole-stroke')
-cell = {r[0].strip('*'): r[1]['text'] for r in next(b for b in part[at:] if isinstance(b, dict) and b.get('type') == 'table')['rows']}
+cell = {r[0].strip('*'): r[1]['text'] for r in block(lambda b: b.get('type') == 'table' and b['head'][:2] == ['Field', 'Example'])['rows']}
 
 
 def shown(k):
@@ -369,9 +379,10 @@ ok(any(all(cell.get(n) == v for n, v in shown(k).items()) for s in SEASON['sessi
 spec = (PAGES.parent / 'tennis-tracking' / 'docs' / 'SPEC.md').read_text(encoding='utf-8')
 line = next(x for x in spec.splitlines() if x.strip().startswith('- `lost`, một ô hỏng thêm 10, 21, 30'))
 ok('2 (20), 17 (86), 60 (98)% với 12 buổi; 10 (58), 91 (100), 100% với 24; 51 (97), 100, 100% với 48' in line and '6 buổi: 8, 22, 54%' in line, 'mô phỏng lost trong SPEC đã đổi, sửa whole-when')
-soon = next(b for b in part if isinstance(b, dict) and b.get('type') == 'table' and b['head'][0].startswith('Extra misses'))['rows']
+soon = block(lambda b: b.get('type') == 'table' and b['head'][0].startswith('Extra misses'))['rows']
 ok([r[1:] for r in soon] == [['8%', '20%', '58%', '97%'], ['22%', '86%', '100%', '100%'], ['54%', '98%', '100%', '100%']], 'whole-when: bảng theo cỡ khác biệt')
-has('"17%",\n         "91%"')
+sure = block(lambda b: b.get('type') == 'table' and b['head'][0] == 'Real difference')['rows']
+ok(sure[0][1:] == ['17%', '91%', '100%'], 'web-questions: mức “đủ chắc” của một chỗ đứng')
 # ---------------------------------------------------------------- F. app
 CODE = PAGES.parent / 'tennis-tracking' / 'analysis' / 'tennis_tracking'
 const = {}

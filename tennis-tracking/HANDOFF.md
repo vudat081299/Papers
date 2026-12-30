@@ -13,8 +13,6 @@
 
 ## CHỜ CHỦ TRANG
 
-Mở máy chủ Supabase và điền hai file cấu hình, theo `backend/README.md`. Chưa làm thì đăng nhập, đồng bộ và đưa cú lên web chưa chạy; mọi thứ khác vẫn chạy.
-
 Thử trên iPhone và Watch thật, theo thứ tự:
 
 1. Cài app theo mục Cài app của `README.md`.
