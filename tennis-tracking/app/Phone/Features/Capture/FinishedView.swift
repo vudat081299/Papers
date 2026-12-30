@@ -7,6 +7,7 @@ struct FinishedView: View {
     let onOpen: () -> Void
     let onStopWatch: () -> Void
     let onNext: () -> Void
+    let onReopen: () -> Void
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
@@ -25,7 +26,7 @@ struct FinishedView: View {
             Text(state.title).font(.largeTitle.bold()).tracking(-0.8).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
             if let note = state.note { Notice(.warning, text: note) }
             if state.isWatchRecording {
-                Notice(.warning, title: "Watch vẫn đang ghi", text: "Muốn quay tiếp buổi này thì bấm Quay tiếp rồi Start. Chơi xong thì dừng Watch.")
+                Notice(.warning, title: "Watch vẫn đang ghi", text: state.canReopen ? "Còn chơi thì bấm Ghi tiếp buổi này. Chơi xong thì dừng Watch." : "Chơi xong thì dừng Watch.")
             }
             VStack(alignment: .leading, spacing: Space.m) {
                 ForEach(state.steps) { FinishedStep(step: $0) }
@@ -51,14 +52,20 @@ struct FinishedView: View {
             } else {
                 Button("Mở buổi này", action: onOpen).buttonStyle(.field)
             }
-            Button(action: onNext) {
-                HStack(spacing: Space.s) {
-                    RecordMark()
-                    Text(state.isWatchRecording ? "Quay tiếp" : "Quay buổi khác")
-                }
-            }
-            .buttonStyle(.fieldGlass)
+            if state.canReopen { film("Ghi tiếp buổi này", onReopen) }
+            // As long as the Watch records this one, there is no other.
+            if !state.canReopen || !state.isWatchRecording { film("Quay buổi khác", onNext) }
         }
+    }
+
+    private func film(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Space.s) {
+                RecordMark()
+                Text(title)
+            }
+        }
+        .buttonStyle(.fieldGlass)
     }
 }
 

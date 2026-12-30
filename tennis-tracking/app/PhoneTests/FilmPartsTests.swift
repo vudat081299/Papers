@@ -249,21 +249,6 @@ final class FilmPartsTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: repository.videoURL(fixture.id).path))
     }
 
-    func testTheLengthOfTheBreaksIsKeptWithTheFilm() async throws {
-        let fixture = try SessionFixture()
-        let (repository, id) = (fixture.repository, fixture.id)
-        try await fixture.send()
-        try await fixture.addVideo()
-        let device = DeviceInfo.iPhone(id: "x", model: nil, os: nil, videoHeight: 1080, frameRate: 60, audioRate: nil)
-        try await repository.openFilm(FilmRecord(device: device, keeps: .all, fromT: 100, toT: 100), session: id)
-        try await repository.extendFilm(id, to: 200, pausedS: 30)
-        try await repository.extendFilm(id, to: 250)
-        // Stopped by mistake and filmed on.
-        try await repository.openFilm(FilmRecord(device: device, keeps: .all, fromT: 300, toT: 300), session: id)
-        let film = try await repository.filmRecord(id)
-        XCTAssertEqual(film?.pausedS, 30)
-        XCTAssertEqual(film?.toT, 300)
-    }
 
     // MARK: Lines after the phone was moved
 

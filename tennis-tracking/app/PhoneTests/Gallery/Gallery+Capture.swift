@@ -23,6 +23,8 @@ extension Gallery {
             state.lines = LinesFit(points: 9, error: 0.42)
             return try await camera(data, .setup(state))
         },
+        GalleryPage("capture-setup-reopen", isWide: true) { try await camera($0, .setup(stopped)) },
+        GalleryPage("capture-setup-reopen-tall") { try await camera($0, .setup(stopped)) },
         // The phone lies on its side while the screen is locked upright.
         GalleryPage("capture-setup-locked") { try await camera($0, .setup(prepared), marked: true) },
         GalleryPage("capture-setup-without-watch", isWide: true) { try await camera($0, .setup(alone), marked: true) },
@@ -61,6 +63,13 @@ extension Gallery {
         state.trials = [SetupState.TrialChoice(id: "a", name: "Đánh sâu")]
         state.trialID = "a"
         state.turn = turn(isRunning: false)
+        return state
+    }
+
+    /// A few minutes after a Stop.
+    private static var stopped: SetupState {
+        var state = fresh
+        state.reopens = "14:05"
         return state
     }
 
@@ -133,6 +142,19 @@ extension Gallery {
         },
         GalleryPage("capture-trial", isWide: true) { try await camera($0, .filming(trial(turn(isRunning: false)))) },
         GalleryPage("capture-trial-tall") { try await camera($0, .filming(trial(turn(isRunning: true)))) },
+        GalleryPage("capture-paused", isWide: true) { try await camera($0, .filming(paused)) },
+        GalleryPage("capture-paused-tall") { try await camera($0, .filming(paused)) },
+        GalleryPage("capture-paused-reminder", isWide: true) { try await camera($0, .filming(forgotten)) },
+        GalleryPage("capture-paused-reminder-tall") { try await camera($0, .filming(forgotten)) },
+        GalleryPage("capture-paused-dimmed", isWide: true) { try await camera($0, .filming(paused), isDimmed: true) },
+        GalleryPage("capture-opening", isWide: true) { data in
+            var state = filming()
+            (state.isOpening, state.canPause) = (true, false)
+            return try await camera(data, .filming(state))
+        },
+        GalleryPage("capture-paused-film", seconds: 4) { ClosedFilmView(films: try closedFilms($0)) },
+        GalleryPage("capture-paused-film-wide", isWide: true, seconds: 4) { ClosedFilmView(films: try closedFilms($0)) },
+        GalleryPage("capture-stop-question") { try await camera($0, .filming(filming()), marked: true, asksToStop: true) },
         GalleryPage("capture-dimmed", isWide: true) { try await camera($0, .filming(filming()), isDimmed: true) },
         GalleryPage("capture-dimmed-alarm", isWide: true) { try await camera($0, .filming(silent(isMissing: true)), isDimmed: true) },
     ]
@@ -141,7 +163,33 @@ extension Gallery {
         var state = FilmingState(startedAt: Date().addingTimeInterval(-seconds), watch: .recording)
         state.battery = 0.74
         state.minutesLeft = 190
+        state.canPause = true
         return state
+    }
+
+    private static var paused: FilmingState {
+        var state = filming()
+        state.pause = .player
+        state.pausedAt = Date()
+        state.canPause = false
+        state.hasClosedFilm = true
+        return state
+    }
+
+    /// The camera and the Watch are both off, and the player plays on.
+    private static var forgotten: FilmingState {
+        var state = paused
+        state.playsWhilePaused = true
+        state.warning = "Pin còn 12%. Nên cắm sạc dự phòng."
+        state.battery = 0.12
+        return state
+    }
+
+    /// The film of the finished session stands in for the one before a pause.
+    private static func closedFilms(_ data: GalleryData) throws -> [ClosedFilm] {
+        let folder = data.app.repository.folder(data.filmed.id)
+        let start = try found(VideoParts.times(1, in: folder).first)
+        return ClosedFilm.all(in: folder, swings: [4, 9, 15].map { start + $0 })
     }
 
     /// Without a Watch, and without the rests.
@@ -184,8 +232,12 @@ extension Gallery {
         GalleryPage("capture-finished") { _ in finished(FinishedState(seconds: 2880, analysis: .waitingForWatch(received: 3, total: 12))) },
         GalleryPage("capture-finished-wide", isWide: true) { _ in finished(FinishedState(seconds: 2880, analysis: .running(.detect, 0.4))) },
         GalleryPage("capture-finished-watch-on") { _ in
-            finished(FinishedState(seconds: 1260, note: "Camera gặp lỗi nên đã dừng quay. Phần đã quay vẫn còn.", isWatchRecording: true,
+            finished(FinishedState(seconds: 1260, note: "Camera gặp lỗi nên đã dừng quay. Phần đã quay vẫn còn.", isWatchRecording: true, canReopen: true,
                                    analysis: .waitingForWatch(received: 0, total: nil)))
+        },
+        GalleryPage("capture-finished-reopen") { _ in finished(FinishedState(seconds: 2880, canReopen: true, analysis: .waitingForWatch(received: 3, total: 12))) },
+        GalleryPage("capture-finished-reopen-wide", isWide: true) { _ in
+            finished(FinishedState(seconds: 2880, canReopen: true, analysis: .waitingForWatch(received: 3, total: 12)))
         },
         GalleryPage("capture-finished-without-watch") { _ in finished(FinishedState(seconds: 2880, hasWatch: false, analysis: .running(.plays, 0.4))) },
         GalleryPage("capture-finished-trial") { _ in
@@ -199,7 +251,7 @@ extension Gallery {
         GalleryPage("capture-failed") { _ in problem(.failed("Không mở được camera sau của máy.")) },
     ]
 
-    private static func finished(_ state: FinishedState) -> FinishedView { FinishedView(state: state, onOpen: {}, onStopWatch: {}, onNext: {}) }
+    private static func finished(_ state: FinishedState) -> FinishedView { FinishedView(state: state, onOpen: {}, onStopWatch: {}, onNext: {}, onReopen: {}) }
     private static func problem(_ problem: CameraProblemView.Problem) -> CameraProblemView { CameraProblemView(problem: problem, onRetry: {}, onClose: {}) }
 
     // MARK: Marking the lines
@@ -233,9 +285,9 @@ extension Gallery {
     // MARK: The picture
 
     private static func camera(_ data: GalleryData, _ stage: CameraScreen<Image>.Stage, marked: Bool = false, isDimmed: Bool = false,
-                               step: SetupStep? = nil) async throws -> CameraScreen<Image> {
+                               step: SetupStep? = nil, asksToStop: Bool = false) async throws -> CameraScreen<Image> {
         let (still, record) = try await film(data)
-        return CameraScreen(stage: stage, now: Date(), calibration: marked ? record : nil, isDimmed: isDimmed, step: step, act: { _ in }) {
+        return CameraScreen(stage: stage, now: Date(), calibration: marked ? record : nil, isDimmed: isDimmed, step: step, asksToStop: asksToStop, act: { _ in }) {
             Image(decorative: still.image, scale: 1).resizable()
         }
     }

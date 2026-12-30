@@ -11,7 +11,7 @@ extension FilmingScene {
         switch self {
         case .filming(.waitForWatch, _): return Palette.nightAmber
         case .filming: return Palette.nightJade
-        case .busy, .alarm, .doubt: return nil
+        case .busy, .paused, .alarm, .doubt: return nil
         }
     }
 }

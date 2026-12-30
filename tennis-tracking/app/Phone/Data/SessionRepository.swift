@@ -209,6 +209,12 @@ actor SessionRepository {
         try store.write(records, SessionStore.File.calibration, session: session)
     }
 
+    /// The phone was put down anew, so from `time` on nobody knows where the lines are.
+    func forgetLines(from time: Double, session id: String) throws {
+        let last = try read([CalibrationRecord].self, SessionStore.File.calibration, id)?.last(where: \.hasLines)
+        try appendCalibration(CalibrationRecord(unknown: CalibrationRecord.reopened, from: time, settledT: time, like: last), session: id)
+    }
+
     /// A calibration for a film that is already analysed makes every later position wrong, so those are worked out again.
     /// `record.validFrom`: the moment of the picture the lines were marked on; from when on they hold is worked out here.
     func recalibrate(_ record: CalibrationRecord, session id: String) throws {

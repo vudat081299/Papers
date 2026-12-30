@@ -25,6 +25,8 @@ struct SessionWork: Codable, Equatable, Sendable {
     var droppedFrames = 0
     /// The phone stopped before the recording was closed properly.
     var recordingOpen = false
+    /// Unix time of the last Stop on this phone.
+    var stoppedAt: Double?
     var wearer: [WearerAnswer] = []
     /// Video time up to which positions have been worked out.
     var locatedUntil: Double?

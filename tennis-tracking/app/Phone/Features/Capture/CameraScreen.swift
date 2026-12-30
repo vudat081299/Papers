@@ -14,6 +14,8 @@ struct CameraScreen<Camera: View>: View {
     var isDimmed = false
     /// The step of the set-up to begin with; `nil` for the list.
     var step: SetupStep?
+    /// While filming: with the question of the Stop button open.
+    var asksToStop = false
     let act: (CaptureAction) -> Void
     @ViewBuilder let camera: Camera
     @State private var showsGuide = true
@@ -28,8 +30,8 @@ struct CameraScreen<Camera: View>: View {
                 picture
                     .frame(width: frame.width, height: frame.height)
                     .offset(x: frame.minX - place.safe.minX, y: frame.minY - place.safe.minY)
-                    .opacity(loud == nil ? 1 : 0)
-                    .accessibilityHidden(loud != nil)
+                    .opacity(hidesPicture ? 0 : 1)
+                    .accessibilityHidden(hidesPicture)
                 // Its own size: the stack is as large as the picture, which can be larger than the display.
                 controls(place).frame(width: proxy.size.width, height: proxy.size.height)
             }
@@ -57,12 +59,14 @@ struct CameraScreen<Camera: View>: View {
     }
 
     private var loud: CourtSignal? { scene?.loud }
+    /// In a pause there is only the last one, which would look like filming.
+    private var hidesPicture: Bool { loud != nil || scene == .paused }
     private var rim: Color? { scene?.rim }
 
     @ViewBuilder private func controls(_ place: PicturePlace) -> some View {
         switch stage {
         case .setup(let state): SetupScreen(state: state, place: place, showsGuide: $showsGuide, step: step, act: act)
-        case .filming(let state): FilmingScreen(state: state, now: now, place: place, act: act)
+        case .filming(let state): FilmingScreen(state: state, now: now, place: place, asksToStop: asksToStop, act: act)
         }
     }
 

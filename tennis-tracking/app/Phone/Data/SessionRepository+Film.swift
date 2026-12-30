@@ -3,8 +3,9 @@ import TennisCore
 
 /// `film.json`: what the camera was asked to do, over all the times a session was filmed.
 extension SessionRepository {
-    /// Start was pressed at `now`, on the video clock. A session that is filmed again goes on with what it has.
-    func openFilm(_ new: FilmRecord, session id: String) throws {
+    /// Start was pressed at `now`, on the video clock. A session that is filmed again goes on with what it has, and the time since then was a break.
+    @discardableResult
+    func openFilm(_ new: FilmRecord, session id: String) throws -> FilmRecord {
         var film = new
         if let old = try filmRecord(id) {
             film.fromT = min(old.fromT, new.fromT)
@@ -12,11 +13,13 @@ extension SessionRepository {
             // Once something was left out, that stays true of the session.
             if old.keeps == .plays { film.keeps = .plays }
             if old.withoutWatch != true { film.withoutWatch = nil }
-            film.pausedS = old.pausedS
+            let away = max(0, new.fromT - old.toT)
+            if away > 0 || old.pausedS != nil { film.pausedS = (old.pausedS ?? 0) + away }
         } else if let first = try frames(id).first {
             film.fromT = min(first, new.fromT)
         }
         try write(film, SessionStore.File.film, session: id)
+        return film
     }
 
     /// Filming went on at least until `time`, also when its last pictures were left out. `pausedS`: how long the player had paused it in all.
@@ -99,6 +102,17 @@ extension SessionRepository {
 
     /// The player freed some room, or hopes that a part can be read now.
     func joinAgain(_ id: String) throws { try updateWork(id) { $0.joinRefused = nil } }
+
+    /// The newest session this phone filmed. One the Watch recorded alone since then does not count.
+    func lastFilm() throws -> LastFilm? {
+        for info in try sessions() {
+            guard let film = try? filmRecord(info.sessionID), let work = try? work(info.sessionID) else { continue }
+            guard let end = work.stoppedAt ?? work.clock.map({ film.toT + $0.offset }) else { return nil }
+            return LastFilm(info: info, endedAt: end, hasRoomForParts: VideoParts.next(in: folder(info.sessionID)) != nil,
+                            isWithoutWatch: film.withoutWatch == true, isRemoved: work.videoRemoved)
+        }
+        return nil
+    }
 
     /// Something of the Watch is here, even if its list has not arrived.
     func hasMotionFiles(_ id: String) -> Bool {

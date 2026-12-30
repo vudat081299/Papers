@@ -66,6 +66,9 @@ struct SetupState: Equatable, Sendable {
     /// Rests are left out while filming.
     var keepsPlaysOnly = false
 
+    /// The session stopped last can go on; when it began.
+    var reopens: String?
+
     var hasConsent = false
     var drill = ""
     var recentDrills: [String] = []
@@ -83,6 +86,14 @@ struct SetupState: Equatable, Sendable {
         }
         if !isLandscape { return .turn }
         return hasConsent ? nil : .step(.people)
+    }
+
+    /// Everybody agreed when that session began.
+    var canReopenNow: Bool {
+        switch blocker {
+        case nil, .step: return true
+        case .camera, .turn, .unsafe: return false
+        }
     }
 
     /// Chosen for a trial, which cannot be played now.

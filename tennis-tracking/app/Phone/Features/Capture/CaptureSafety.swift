@@ -14,13 +14,14 @@ struct CaptureConditions: Equatable, Sendable {
     var freeBytes: Int64?
 }
 
-/// The camera is not filming although nobody pressed Stop. The recording stays open and goes on by itself.
+/// The camera is not filming although nobody pressed Stop. The recording stays open and goes on by itself, unless the player paused it.
 enum CameraPause: Equatable, Sendable {
-    case call, otherApp, background, heat, unknown
+    case player, call, otherApp, background, heat, unknown
 
     /// Part of a sentence, also shown on the Watch.
     var reason: String {
         switch self {
+        case .player: return "bạn đã tạm dừng"
         case .call: return "có cuộc gọi hoặc app khác đang dùng micro"
         case .otherApp: return "app khác đang dùng camera"
         case .background: return "app trên iPhone bị rời khỏi màn hình hoặc máy bị khoá"
@@ -31,6 +32,7 @@ enum CameraPause: Equatable, Sendable {
 
     var advice: String {
         switch self {
+        case .player: return "Bấm Quay tiếp thì camera mở lại."
         case .call: return "Kết thúc cuộc gọi thì app tự quay tiếp."
         case .otherApp: return "Đóng app kia thì app tự quay tiếp."
         case .background: return "Mở lại app này thì app tự quay tiếp."
@@ -40,7 +42,14 @@ enum CameraPause: Equatable, Sendable {
     }
 
     /// The encoder does not survive the background, so the file is closed while there is still time.
-    var closesFile: Bool { self == .background }
+    /// During a break of the player it can be looked at, and nothing is lost if the app is closed.
+    var closesFile: Bool { self == .background || self == .player }
+
+    /// Only the player ends a pause of the player: the end of a call or a cooler phone must not start filming a private talk.
+    var endsByItself: Bool { self != .player }
+
+    /// One thing often leads to another, and then the first reason is the real one. The player's own always counts.
+    static func reason(now: CameraPause?, new: CameraPause) -> CameraPause { new == .player ? new : now ?? new }
 
     /// Let the phone cool for a while, or it would stop again after a few seconds.
     static let minCoolingSeconds = 60.0

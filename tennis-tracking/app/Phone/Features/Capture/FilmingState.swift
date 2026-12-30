@@ -5,8 +5,18 @@ struct FilmingState: Equatable, Sendable {
     enum Stage: Sendable { case starting, filming, finishing }
 
     var stage = Stage.filming
+    /// From here to now is what was filmed.
     var startedAt: Date?
+    /// Up to here, while the player pauses.
+    var pausedAt: Date?
     var pause: CameraPause?
+    /// After a pause, until the first picture is in the film.
+    var isOpening = false
+    var canPause = false
+    /// There is something to look at in the pause.
+    var hasClosedFilm = false
+    /// The Watch feels one swing after another although nothing is filmed.
+    var playsWhilePaused = false
     /// `nil`: filmed without one.
     var watch: WatchVerdict?
     var watchHasRecorded = true
@@ -35,6 +45,8 @@ struct FilmingState: Equatable, Sendable {
         case .finishing: return .busy("Đang đóng file video…")
         case .filming: break
         }
+        if isOpening { return .busy("Đang mở camera…") }
+        if pause == .player { return .paused }
         let signal = CourtSignal(pause: pause, watch: watch, hasRecorded: watchHasRecorded, isMissing: isWatchMissing)
         switch signal.tone {
         case .alarm: return .alarm(signal)
@@ -44,8 +56,24 @@ struct FilmingState: Equatable, Sendable {
         }
     }
 
-    /// The player can have the Watch asked again.
-    var canCallWatch: Bool { if case .notRecording = watch { return true } else { return false } }
+    /// The player can have the Watch asked again. Going on after a pause does that by itself.
+    var canCallWatch: Bool {
+        guard case .notRecording = watch else { return false }
+        return pause != .player
+    }
+
+    func filmed(at now: Date) -> Double? { startedAt.map { max(0, (pausedAt ?? now).timeIntervalSince($0)) } }
+
+    /// In a pause of the player: what else is at rest, and what is not.
+    var pausedText: String {
+        switch watch {
+        case nil: return "Camera và micro đang tắt."
+        case .recording, .separate: return "Camera và micro đang tắt. Watch vẫn ghi."
+        case .lost: return "Camera và micro đang tắt. Chưa biết Watch còn ghi không."
+        case .notRecording: return "Camera, micro và Watch đều không ghi. Bấm Quay tiếp thì iPhone gọi lại Watch."
+        }
+    }
+    static let playsWhilePausedText = "Bạn đang đánh mà iPhone không quay."
 
     /// Long enough to walk back to the phone, short enough not to stay in the way.
     private func asksForClaps(at now: Date) -> Bool { watchSince.map { now.timeIntervalSince($0) < Self.clapSeconds } ?? false }
@@ -60,15 +88,14 @@ struct FilmingState: Equatable, Sendable {
 
     /// Verdicts come some seconds late, so this is what is certain by now.
     func kept(at now: Date) -> String? {
-        guard let keptSeconds, let startedAt else { return nil }
-        let all = now.timeIntervalSince(startedAt)
+        guard let keptSeconds, let all = filmed(at: now) else { return nil }
         return "Đã giữ \(Format.spokenDuration(min(keptSeconds, all))), bỏ lúc nghỉ"
     }
 
     /// Below an alarm about the Watch: what still works. `nil` while the camera stands still.
     func stillFilming(at now: Date) -> String? {
-        guard pause == nil, let startedAt else { return nil }
-        return "iPhone vẫn quay, \(Format.clock(now.timeIntervalSince(startedAt)))." + (watch == .lost ? "" : " Có Watch thì mới tìm được từng cú.")
+        guard pause == nil, let seconds = filmed(at: now) else { return nil }
+        return "iPhone vẫn quay, \(Format.clock(seconds))." + (watch == .lost ? "" : " Có Watch thì mới tìm được từng cú.")
     }
 }
 
@@ -86,6 +113,8 @@ enum FilmingScene: Equatable, Sendable {
     case busy(String)
     /// Nothing is wrong. Without a prompt and a turn: the player just plays.
     case filming(Prompt?, TrialTurn?)
+    /// The player paused; nothing is wrong either.
+    case paused
     /// The camera stands still, or the Watch does not record.
     case alarm(CourtSignal)
     /// Nobody knows whether the Watch still records.
@@ -95,7 +124,7 @@ enum FilmingScene: Equatable, Sendable {
     var loud: CourtSignal? {
         switch self {
         case .alarm(let signal), .doubt(let signal): return signal
-        case .busy, .filming: return nil
+        case .busy, .filming, .paused: return nil
         }
     }
 

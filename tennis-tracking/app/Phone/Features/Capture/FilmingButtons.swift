@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Never scrolled away: Stop, the way to a dark screen, and calling the Watch again while it does not record.
+/// Never scrolled away: Stop, a break, the way to a dark screen, and calling the Watch again while it does not record.
 @MainActor
 struct FilmingButtons: View {
     let state: FilmingState
@@ -28,6 +28,9 @@ struct FilmingButtons: View {
             Label("Tắt màn hình", systemImage: "moon").labelStyle(style).fixedSize(horizontal: isRow, vertical: false)
         }
         .buttonStyle(.fieldGlass)
+        if state.canPause {
+            Button { act(.pause) } label: { Text("Tạm dừng").fixedSize(horizontal: isRow, vertical: false) }.buttonStyle(.fieldGlass)
+        }
         Button(action: onStop) {
             HStack(spacing: Space.s) {
                 RecordMark(isStop: true)

@@ -36,7 +36,7 @@ struct FilmingStatus: View {
                 Image(systemName: "circle.fill").font(.caption).foregroundStyle(Palette.recording)
                     .symbolEffect(.pulse, isActive: !reduceMotion).accessibilityHidden(true)
             }
-        case .alarm, .doubt: EmptyView()
+        case .paused, .alarm, .doubt: EmptyView()
         }
     }
 }
@@ -71,7 +71,7 @@ struct FilmingNotes: View {
             ClapRhythm()
                 .padding(Space.m)
                 .background(Palette.scrimPanel, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
-        case .busy, .filming, .alarm, .doubt: EmptyView()
+        case .busy, .filming, .paused, .alarm, .doubt: EmptyView()
         }
     }
 
