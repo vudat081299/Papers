@@ -84,7 +84,7 @@
       return [dial('mark', ring({ live: true, newMark: true }), [ball, h('b', null, 'Đã đánh dấu ' + st.marks.length)]), top()];
     },
     stop: function (asks) {
-      if (asks) return [ask('Dừng ghi?', say('ask-stop'), 'Stop', stop, 'Ghi tiếp', function () { show('stop'); })];
+      if (asks) return [ask('Dừng ghi?', say('ask-stop'), 'Stop', stop, 'Không dừng', function () { show('stop'); })];
       return [dial('stop', ring({}), [h('b', { class: 'tt-w__hint' }, 'Vỗ tay ba cái'), btn('tt-w__round tt-w__round--stop', 'Stop', function () { show('stop', true); }, 'main'), h('span', null, 'Pin 82%')]), top(phone('iPhone đang quay')), dots(1, 2)];
     },
     over: function () {

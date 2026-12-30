@@ -21,7 +21,7 @@ extension WatchModel.PhoneNote {
     var text: String {
         switch self {
         case .paused: return "iPhone tạm dừng"
-        case .playsOn: return "iPhone đang không quay"
+        case .playsOn: return "iPhone không quay"
         case .moved: return "iPhone bị xê dịch"
         }
     }

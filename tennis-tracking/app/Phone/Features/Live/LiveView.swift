@@ -33,7 +33,7 @@ struct LiveView: View {
         }
         .confirmationDialog("Dừng ghi?", isPresented: $asksToStop, titleVisibility: .visible) {
             Button("Stop", role: .destructive) { Task { await model.stop() } }
-            Button("Ghi tiếp", role: .cancel) {}
+            Button("Không dừng", role: .cancel) {}
         } message: {
             Text("Watch dừng ghi và gửi nốt phần cuối sang iPhone.")
         }
