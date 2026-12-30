@@ -6,6 +6,7 @@ import TennisCore
 struct CaptureView: View {
     @State private var model: CaptureModel
     @State private var snapshot: Snapshot?
+    @State private var isTuning = false
     @State private var films: [ClosedFilm] = []
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -32,6 +33,8 @@ struct CaptureView: View {
                 }
             }
             .sheet(isPresented: Binding(get: { !films.isEmpty }, set: { if !$0 { films = [] } })) { ClosedFilmView(films: films) }
+            .sheet(isPresented: $isTuning) { CaptureOptionsSheet(settings: model.app.settings) }
+            .onChange(of: model.app.settings.capture) { model.useOptions() }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background: model.leftApp()
@@ -78,6 +81,7 @@ struct CaptureView: View {
         case .close: dismiss()
         case .markLines: Task { snapshot = await model.camera.still() }
         case .lookBack: Task { films = await model.closedFilms() }
+        case .tune: isTuning = true
         default: model.act(action)
         }
     }

@@ -55,13 +55,14 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private var isHeld = false
     /// Where the focus was locked. Nobody promises that it is still there after the camera was off.
     private var lockedLens: Float?
+    private var framesPerSecond = 60
 
     // media
     private struct Run {
         var folder: URL
         /// `nil` while the camera is away and its file had to be closed.
         var recorder: (any FilmWriter)?
-        var keeps: FilmRecord.Keeps
+        var options: CaptureOptions
         /// Files whose end is missing.
         var broken: [Int] = []
         /// Frames dropped and kept in files already closed.
@@ -243,12 +244,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         try camera.lockForConfiguration()
         defer { camera.unlockForConfiguration() }
         camera.activeFormat = format
-        camera.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 60)
-        camera.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: 60)
+        camera.setFrameRate(framesPerSecond)
         camera.videoZoomFactor = 1
-        // A short exposure keeps the arm sharp; the camera raises the gain when there is less light.
-        let shortest = CMTime(value: 1, timescale: 240)
-        if format.minExposureDuration <= shortest, shortest <= format.maxExposureDuration { camera.activeMaxExposureDuration = shortest }
         Self.setAutomatic(camera)
         lockedLens = nil
         device = camera
@@ -310,6 +307,20 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    func setFrameRate(_ framesPerSecond: Int) {
+        control.async {
+            self.framesPerSecond = framesPerSecond
+            guard let camera = self.device else { return }
+            do {
+                try camera.lockForConfiguration()
+                defer { camera.unlockForConfiguration() }
+                camera.setFrameRate(framesPerSecond)
+            } catch {
+                Log.fail(.capture, "change to \(framesPerSecond) pictures a second", error)
+            }
+        }
+    }
+
     /// 0° or 180°, so a phone lying on either side records an upright picture.
     func setRotation(_ angle: CGFloat) {
         control.async {
@@ -335,14 +346,15 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     /// In a folder that already holds a film, the new one gets the next free name. `clock`: the one of the session's first film;
     /// `shift`: what the host clock has missed since then.
-    func startRecording(in folder: URL, clock: ClockAnchor, shift: Double, keeps: FilmRecord.Keeps) async throws {
+    func startRecording(in folder: URL, clock: ClockAnchor, shift: Double, options: CaptureOptions) async throws {
+        setFrameRate(options.framesPerSecond)
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             media.async {
                 self.hasGivenUp = false
                 self.shift = shift
                 self.lastWritten = Self.hostTime()
                 continuation.resume(with: Result {
-                    self.run = Run(folder: folder, keeps: keeps, clock: clock)
+                    self.run = Run(folder: folder, options: options, clock: clock)
                     do { try self.startPart() } catch {
                         self.run = nil
                         throw error
@@ -402,7 +414,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         // A file that never took a picture means the next one will not either.
         let isFull = isDiskFull(error) || (error as? AVError)?.code == .diskFull
         var mayGoOn = old.frameCount > 0 && !isFull
-        if !mayGoOn, !isFull, run?.keeps == .plays {
+        if !mayGoOn, !isFull, run?.options.thinsFilm == true {
             // Filming everything is still better than nothing.
             keepEverything()
             mayGoOn = true
@@ -432,15 +444,15 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     private func makeRecorder(_ run: Run) throws -> any FilmWriter {
-        if run.keeps == .plays {
-            do { return try PlayRecorder(folder: run.folder, queue: media, watcher: watcher) } catch { Log.fail(.writer, "leave out the rests", error) }
+        if run.options.thinsFilm {
+            do { return try PlayRecorder(folder: run.folder, options: run.options, queue: media, watcher: watcher) } catch { Log.fail(.writer, "leave out the rests", error) }
             keepEverything()
         }
-        return try MovieRecorder(folder: run.folder)
+        return try MovieRecorder(folder: run.folder, framesPerSecond: run.options.framesPerSecond)
     }
 
     private func keepEverything() {
-        run?.keeps = .all
+        run?.options.thinsRests = false
         onEvent(.kept(nil))
     }
 

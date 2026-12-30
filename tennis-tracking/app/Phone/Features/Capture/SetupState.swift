@@ -63,8 +63,8 @@ struct SetupState: Equatable, Sendable {
     var hasWatch = true
     /// Only the iPhone will record: there is no Watch, or the player does without it.
     var withoutWatch = false
-    /// Rests are left out while filming.
-    var keepsPlaysOnly = false
+    /// Fewer pictures while nobody plays.
+    var saves = false
 
     /// The session stopped last can go on; when it began.
     var reopens: String?
@@ -102,7 +102,7 @@ struct SetupState: Equatable, Sendable {
     var offersNoWatch: Bool { withoutWatch || watch.readiness != .good }
 
     /// Then only the sound tells of a ball.
-    var playsOnlyWarning: String? { withoutWatch ? "Sân rất ồn hay có ve kêu thì đừng bật: app dễ nghe sót bóng." : nil }
+    var savingWarning: String? { withoutWatch ? "Sân rất ồn hay có ve kêu thì đừng bật: app dễ nghe sót bóng." : nil }
 
     /// The colour of a step; `nil` until something is known about it.
     func readiness(_ step: SetupStep) -> Severity? {

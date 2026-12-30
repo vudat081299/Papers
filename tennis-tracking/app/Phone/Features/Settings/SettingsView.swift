@@ -11,6 +11,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: Space.l) {
                     Card("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
+                    filming
                     HeartMaxCard(settings: app.settings)
                     CardFrame("Tài khoản") { CardPart { AccountRow(cloud: app.cloud) } }
                     devices
@@ -24,6 +25,14 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
             .task { model = (try? await CoreMLClassifier.bundled(Wrist.racket)) as? CoreMLClassifier }
+        }
+    }
+
+    private var filming: some View {
+        CardFrame("Quay video") {
+            CardPart {
+                NavigationLink { CaptureOptionsView(settings: app.settings) } label: { RowLabel("Số hình mỗi giây, màn hình, tiết kiệm pin", symbol: "video") }.buttonStyle(.plain)
+            }
         }
     }
 

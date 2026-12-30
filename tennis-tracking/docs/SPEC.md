@@ -30,8 +30,8 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `motion/chunk-00000.tmot` … | Watch | mẫu cảm biến, 100 mẫu/giây, mỗi file 60 giây |
 | `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]`; có thể có `clock_offset`: giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên, chép từ `recording.json`; `device`: khối thiết bị (dưới đây); `heart: [{t, bpm}]`; `energy_kcal`; `distance_m`; `jolts: {count, crc32, bytes}` khi có file dưới đây, `crc32` tính trên nguyên file |
 | `motion/jolts.tjlt` | Watch có gia tốc kế nhanh | lực trên cổ tay 800 mẫu/giây, chỉ một đoạn quanh mỗi nhịp vung; không có thì mọi thứ khác vẫn đủ |
-| `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p60 có tiếng; giờ từng khung hình |
-| `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"`; `from_t, to_t`: lúc bấm Start đầu tiên, Stop cuối cùng; có thể có `paused_s`: tổng số giây ở giữa mà người chơi đã tạm dừng hay đã dừng rồi ghi tiếp; `without_watch: true` khi người chơi quay không cần Watch |
+| `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p, 30 hay 60 hình mỗi giây, có tiếng; giờ từng khung hình |
+| `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"`; `from_t, to_t`: lúc bấm Start đầu tiên, Stop cuối cùng; có thể có `paused_s`: tổng số giây ở giữa mà người chơi đã tạm dừng hay đã dừng rồi ghi tiếp; `options`: cách quay người chơi đã chọn, xem mục 4, Quay tiết kiệm; `without_watch: true` khi người chơi quay không cần Watch |
 | `plays.json` | iPhone | `config`, `hits: [t_video]`, `plays: [{start_t, end_t, hits, strokes, sure}]`, giờ video; xoá làm lại được |
 | `curves.json` | iPhone | `from_s, step_s, wrist_from_s, wrist_step_s, curves: [{event_id, t_watch, curve, snap_s, wrist, height_deg, roll_deg}]`: đường cong tốc độ, lúc giật, đường cổ tay và tư thế tay của mọi cú (trừ `none`), như ở mục 7; chỉ có khi Watch ở tay cầm vợt; xoá làm lại được |
 | `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m, place}`; `place` là `corner` (sau góc sân) hay `net` (ở lưới, nhìn về người chơi), thiếu là `corner`; mục báo máy đã đổi chỗ có thêm `unknown`, `settled_t`, xem mục 4, Máy bị xê dịch |
@@ -388,6 +388,25 @@ Khung hình trong đoạn không biết thì bỏ qua: không có dòng nào tro
 - “Vẫn khớp” ghi `calibration.json` của buổi mới bằng một mục có `valid_from` của buổi ấy.
 - Máy nhấc đi rồi đặt lại gần như không bao giờ khớp; “Chỉnh lại” là đường thường gặp.
 - Tạm dừng rồi quay tiếp mà không ai chạm máy: vạch được giữ, không hỏi.
+
+### Quay tiết kiệm
+
+Cách quay nằm ở `CaptureOptions` (TennisCore), lưu trong app và chép vào `options` của `film.json` lúc bấm Start. Quay tiếp, ghi tiếp dùng lại đúng bản đã chép: các phần của một buổi được ghép nên phải cùng số hình mỗi giây. Buổi quay bằng bản app cũ, không có `options`, thì ghi tiếp với đủ 60 hình.
+
+| Khoá | Giá trị | Mặc định |
+|---|---|---|
+| `fps` | 30, 60; 60 hình là 12 Mbit/giây, 30 hình là 8 | 60 |
+| `dark_after_s` | 0 (không tự tắt màn hình), 5, 10, 30 | 5 |
+| `saves` | công tắc chính; tắt thì không nhận diện gì, giữ đủ hình | tắt |
+| `shows_senses` | hiện bảng nhận diện | bật |
+| `slows_empty_court`, `look_every_s`, `empty_looks`, `empty_fps` | giảm hình khi sân trống; 1, 5; 1–3; 1, 5 | bật, 5, 2, 5 |
+| `min_loudness_db`, `background_ratio` | dB dưới mức tối đa, của 5 ms to nhất; 3, 5, 8, 12 lần năng lượng nền | −60, 5 |
+| `only_tennis_sounds`, `min_tennis_confidence`, `keeps_unsure_sounds` | bật, tắt; 0–1; bật, tắt | bật, 0.5, bật |
+| `finds_plays`, `uses_sound`, `uses_picture`, `uses_watch` | bật, tắt | bật |
+| `play_end_s`, `min_signs`, `margin_s`, `watch_wait_s` | 3, 5, 8; 1, 2; 3, 5, 8, 10; 15, 30, 60 | 5, 1, 5, 60 |
+| `thins_rests`, `rest_fps` | bật, tắt; 1, 2, 5 | bật, 2 |
+
+Mặc định của `min_loudness_db`, `min_tennis_confidence` là số đoán, **chưa thử trên sân**.
 
 ### Đoạn có bóng
 

@@ -79,7 +79,7 @@ extension Gallery {
         state.watch = WatchLine(availability: .notPaired, status: nil)
         state.hasWatch = false
         state.withoutWatch = true
-        state.keepsPlaysOnly = true
+        state.saves = true
         state.trials = []
         state.turn = nil
         return state

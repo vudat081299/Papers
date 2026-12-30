@@ -34,7 +34,7 @@ struct RestRemovalView: View {
 
     private func start() {
         guard let bundle = model.bundle, let first = bundle.frames.first, let last = bundle.frames.last else { return }
-        var film = bundle.film ?? FilmRecord(device: .thisPhone(id: model.app.settings.deviceID), keeps: .plays, fromT: first, toT: last)
+        var film = bundle.film ?? FilmRecord(device: .thisPhone(id: model.app.settings.deviceID, framesPerSecond: 60), keeps: .plays, fromT: first, toT: last)
         film.keeps = .plays
         let (app, id, old) = (model.app, model.sessionID, model.card?.bytes ?? 0)
         let remover = RestRemover(folder: app.repository.folder(id), keep: timeline.worthKeeping, film: film)

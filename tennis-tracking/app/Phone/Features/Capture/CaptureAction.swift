@@ -7,7 +7,7 @@ enum CaptureAction: Equatable, Sendable {
     /// `reopen`: go on with the session that was stopped last. `lookBack`: see what was filmed so far, in a pause.
     case reopen, pause, goOn, lookBack
     case stand(CameraPlace), turnTo(CourtGuide.Corner), use(CameraLens), checkFraming, lockFocus(Bool)
-    case keepPlaysOnly(Bool), skipWatch(Bool)
+    case save(Bool), tune, skipWatch(Bool)
     case consent(Bool), drill(String), trial(String?)
     case dim(Bool), callWatch
     case beginBlock, finishBlock

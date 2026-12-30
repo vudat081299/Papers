@@ -7,6 +7,8 @@ import UIKit
 @Observable
 final class DeviceMonitor {
     private(set) var conditions = CaptureConditions()
+    /// Of the film that is being made, or that Start would make.
+    var framesPerSecond = 60 { didSet { conditions.framesPerSecond = framesPerSecond } }
     @ObservationIgnored private var task: Task<Void, Never>?
 
     var verdict: CaptureSafety.Verdict { CaptureSafety.evaluate(conditions) }
@@ -17,7 +19,7 @@ final class DeviceMonitor {
         task = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
-                self.conditions = Self.read()
+                self.conditions = Self.read(framesPerSecond: self.framesPerSecond)
                 onChange(self.verdict)
                 try? await Task.sleep(for: .seconds(seconds))
             }
@@ -30,7 +32,7 @@ final class DeviceMonitor {
         UIDevice.current.isBatteryMonitoringEnabled = false
     }
 
-    private static func read() -> CaptureConditions {
+    private static func read(framesPerSecond: Int) -> CaptureConditions {
         let device = UIDevice.current
         let heat: CaptureConditions.Heat
         switch ProcessInfo.processInfo.thermalState {
@@ -41,6 +43,7 @@ final class DeviceMonitor {
         @unknown default: heat = .warm
         }
         return CaptureConditions(heat: heat, battery: device.batteryLevel >= 0 ? Double(device.batteryLevel) : nil,
-                                 isCharging: device.batteryState == .charging || device.batteryState == .full, freeBytes: Device.freeBytes)
+                                 isCharging: device.batteryState == .charging || device.batteryState == .full, freeBytes: Device.freeBytes,
+                                 framesPerSecond: framesPerSecond)
     }
 }

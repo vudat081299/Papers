@@ -25,14 +25,14 @@ final class PlayRecorder: FilmWriter, @unchecked Sendable {
     private(set) var taken = 0
 
     /// `watcher`: `nil` when only the sound decides.
-    init(folder: URL, queue: DispatchQueue, watcher: CourtWatcher?, codec: CMVideoCodecType = kCMVideoCodecType_HEVC) throws {
+    init(folder: URL, options: CaptureOptions, queue: DispatchQueue, watcher: CourtWatcher?, codec: CMVideoCodecType = kCMVideoCodecType_HEVC) throws {
         guard let part = VideoParts.next(in: folder) else { throw MovieRecorder.Failure.tooManyParts }
         self.part = part
         self.queue = queue
         self.watcher = watcher
         film = try EncodedFilm(film: VideoParts.video(part, in: folder), frames: VideoParts.frames(part, in: folder), queue: queue)
         do {
-            encoder = try FrameEncoder(codec: codec, queue: queue) { [weak self] in self?.take($0) }
+            encoder = try FrameEncoder(codec: codec, framesPerSecond: options.framesPerSecond, queue: queue) { [weak self] in self?.take($0) }
         } catch {
             // Takes its empty files away; another recorder begins in their place.
             film.finish { _ in }

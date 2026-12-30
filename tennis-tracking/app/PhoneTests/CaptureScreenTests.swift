@@ -102,8 +102,8 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(state.readiness(.watch), .info)
         XCTAssertEqual(state.summary(.watch), "Quay không cần Watch")
         XCTAssertFalse(state.leavesTrial)
-        XCTAssertNotNil(state.playsOnlyWarning)
-        XCTAssertNil(SetupState(watch: WatchLine("Đã kết nối với Watch", .good)).playsOnlyWarning, "the swings help the sound")
+        XCTAssertNotNil(state.savingWarning)
+        XCTAssertNil(SetupState(watch: WatchLine("Đã kết nối với Watch", .good)).savingWarning, "the swings help the sound")
         state.trialID = "t"
         XCTAssertTrue(state.leavesTrial)
         XCTAssertTrue(SetupState(watch: WatchLine(availability: .unreachable, status: nil)).offersNoWatch)

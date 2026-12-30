@@ -22,6 +22,8 @@ final class CaptureModel {
         var info: SessionInfo
         /// Only the iPhone records.
         var withoutWatch = false
+        /// As they were at Start, whatever is changed in the settings since.
+        var options: CaptureOptions
         /// Seconds kept so far; `nil` when everything is.
         var kept: Double?
         /// `nil` until the film runs.
@@ -84,6 +86,7 @@ final class CaptureModel {
         blocks.choose(trialID, from: app.trials)
     }
 
+    var options: CaptureOptions { recording?.options ?? app.settings.capture }
     private var film: FilmFile { FilmFile(engine: engine, repository: app.repository) }
     var session: AVCaptureSession { engine.session }
     var isRecording: Bool { phase == .recording }
@@ -120,6 +123,7 @@ final class CaptureModel {
         guard current == visit else { return }
         if case .ready(let device) = result {
             picture.show(device)
+            useOptions()
             await engine.start()
         }
         guard current == visit else { return }
@@ -132,6 +136,13 @@ final class CaptureModel {
         }
         watchOver()
         await watch.askPermission()
+    }
+
+    /// Before Start every change of the settings counts at once; a film goes on as it began.
+    func useOptions() {
+        guard !isBusy else { return }
+        monitor.framesPerSecond = options.framesPerSecond
+        engine.setFrameRate(options.framesPerSecond)
     }
 
     private func watchOver() {
@@ -230,8 +241,10 @@ final class CaptureModel {
     private func begin(_ info: SessionInfo, isKnown: Bool, withoutWatch: Bool, lines: FilmFile.Lines) async {
         // The blocks of a trial are strokes of the Watch.
         if withoutWatch { blocks.choose(nil) }
-        let plan = FilmFile.Plan(device: .thisPhone(id: app.settings.deviceID), keeps: app.settings.keepsPlaysOnly ? .plays : .all, withoutWatch: withoutWatch)
-        recording = Recording(info: info, withoutWatch: withoutWatch, kept: plan.keeps == .plays ? 0 : nil)
+        let options = app.settings.capture
+        let plan = FilmFile.Plan(device: .thisPhone(id: app.settings.deviceID, framesPerSecond: options.framesPerSecond), options: options,
+                                 withoutWatch: withoutWatch)
+        recording = Recording(info: info, withoutWatch: withoutWatch, options: options)
         reminder.resume()
         swings = SwingLog()
         keeper.prepare()
@@ -244,6 +257,10 @@ final class CaptureModel {
                 record = try await film.open(info, isKnown: false, lines: lines, plan: plan)
             }
             recording?.hold = record.map(FilmingHold.init)
+            // A session that goes on keeps its own.
+            if let options = record?.options { recording?.options = options }
+            monitor.framesPerSecond = self.options.framesPerSecond
+            if self.options.thinsFilm { recording?.kept = 0 }
         } catch {
             Log.fail(.capture, "start filming", error)
             keeper.end()
@@ -252,7 +269,7 @@ final class CaptureModel {
             self.error = "Chưa bắt đầu quay được. " + ErrorText.advice(error)
             return
         }
-        Log.note(.session, (isKnown ? "filming again" : "filming") + ", \(lens.rawValue) lens, keeps \(plan.keeps.rawValue)" + (withoutWatch ? ", no Watch" : ""))
+        Log.note(.session, (isKnown ? "filming again" : "filming") + ", \(lens.rawValue) lens, \(self.options.framesPerSecond) fps, keeps \(self.options.keeps.rawValue)" + (withoutWatch ? ", no Watch" : ""))
         setClock()
         phase = .recording
         do {

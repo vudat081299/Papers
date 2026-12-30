@@ -48,7 +48,7 @@ final class PlayRecorderTests: XCTestCase {
 
     /// A phone call stops the camera for a while.
     func testAfterABreakTheSoundStaysWithThePictures() async throws {
-        guard let recorder = try? MovieRecorder(folder: folder) else { throw XCTSkip("this machine has no encoder") }
+        guard let recorder = try? MovieRecorder(folder: folder, framesPerSecond: 60) else { throw XCTSkip("this machine has no encoder") }
         try await film(with: recorder, seconds: 100, without: 5...78)
         let frames = try times()
         XCTAssertFalse(frames.contains { $0 > Self.start + 5.1 && $0 < Self.start + 77.9 })
@@ -59,7 +59,7 @@ final class PlayRecorderTests: XCTestCase {
     /// A break in the camera's work gives a second file; the analysis makes one film of both, with the break as a hole in its times.
     func testTwoPartsBecomeOneFilm() async throws {
         for (seconds, rest) in [(30, 25.0...30), (100, 0.0...70)] {
-            guard let recorder = try? MovieRecorder(folder: folder) else { throw XCTSkip("this machine has no encoder") }
+            guard let recorder = try? MovieRecorder(folder: folder, framesPerSecond: 60) else { throw XCTSkip("this machine has no encoder") }
             try await film(with: recorder, seconds: seconds, without: rest)
         }
         XCTAssertEqual(VideoParts.films(in: folder), [1, 2])
@@ -80,7 +80,7 @@ final class PlayRecorderTests: XCTestCase {
 
     /// Two plays become one video: pictures and sound follow each other without the rest between them, with and without the time on them.
     func testAnExportedVideoShowsAndSoundsLikeItsPlays() async throws {
-        guard let recorder = try? MovieRecorder(folder: folder) else { throw XCTSkip("this machine has no encoder") }
+        guard let recorder = try? MovieRecorder(folder: folder, framesPerSecond: 60) else { throw XCTSkip("this machine has no encoder") }
         try await film(with: recorder, seconds: 100, without: 12...76)
         let frames = try times()
         // Not at key frames, as in life.
@@ -145,7 +145,7 @@ final class PlayRecorderTests: XCTestCase {
 
     private func makeRecorder() throws -> PlayRecorder {
         for codec in [kCMVideoCodecType_HEVC, kCMVideoCodecType_H264] {
-            if let recorder = try? PlayRecorder(folder: folder, queue: queue, watcher: nil, codec: codec) { return recorder }
+            if let recorder = try? PlayRecorder(folder: folder, options: CaptureOptions(), queue: queue, watcher: nil, codec: codec) { return recorder }
             // What a recorder leaves when it cannot start.
             for part in VideoParts.existing(in: folder) { try? FileManager.default.removeItem(at: VideoParts.frames(part, in: folder)) }
         }

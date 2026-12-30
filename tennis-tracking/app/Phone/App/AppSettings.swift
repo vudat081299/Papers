@@ -14,8 +14,8 @@ final class AppSettings {
     /// `nil` until the player has chosen one: then it follows the racket hand.
     var guideCorner: String? { didSet { store.set(guideCorner, forKey: "guideCorner") } }
     var wideLens: Bool { didSet { store.set(wideLens, forKey: "wideLens") } }
-    /// While filming, leave out what lies between the plays.
-    var keepsPlaysOnly: Bool { didSet { store.set(keepsPlaysOnly, forKey: "keepsPlaysOnly") } }
+    /// How the next session is filmed.
+    var capture: CaptureOptions { didSet { store.set(try? JSONEncoder().encode(capture), forKey: "capture") } }
     /// The player was told once, on a finished session, how much shorter it would have been.
     var playHintSeen: Bool { didSet { store.set(playHintSeen, forKey: "playHintSeen") } }
     /// Both only for the zones of the heart rate. The year never leaves this phone.
@@ -37,7 +37,7 @@ final class AppSettings {
         guideCorner = store.string(forKey: "guideCorner")
         // The wide lens sees the whole baseline from 6 m; at 1x only about 7 of 11 m.
         wideLens = store.object(forKey: "wideLens") as? Bool ?? true
-        keepsPlaysOnly = store.bool(forKey: "keepsPlaysOnly")
+        capture = store.data(forKey: "capture").flatMap { try? JSONDecoder().decode(CaptureOptions.self, from: $0) } ?? Self.firstOptions(store)
         playHintSeen = store.bool(forKey: "playHintSeen")
         birthYear = store.object(forKey: "birthYear") as? Int
         ownHeartMax = store.object(forKey: "ownHeartMax") as? Int
@@ -49,6 +49,13 @@ final class AppSettings {
             playerID = "player-" + UUID().uuidString.lowercased().prefix(8)
             store.set(playerID, forKey: "playerID")
         }
+    }
+
+    /// Whoever left out the rests, with the switch there was before, wants to save now.
+    private static func firstOptions(_ store: UserDefaults) -> CaptureOptions {
+        var options = CaptureOptions()
+        options.saves = store.bool(forKey: "keepsPlaysOnly")
+        return options
     }
 
     /// `nil` until the player has given one of the two.

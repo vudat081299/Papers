@@ -20,7 +20,7 @@ extension CaptureModel {
         state.isFocusLocked = camera.isLocked
         state.hasWatch = app.link.availability.hasWatch
         state.withoutWatch = filmsWithoutWatch
-        state.keepsPlaysOnly = app.settings.keepsPlaysOnly
+        state.saves = app.settings.capture.saves
         if watch.healthIsRefused { state.watchAdvice.append(WatchLauncher.refusedText) }
         if isOnWrongWrist { state.watchAdvice.append(HandText.otherWrist + " " + HandText.howToChange) }
         if canReopen(now: now) { state.reopens = lastFilm?.info.startedDate.map(Format.time) }
@@ -55,7 +55,7 @@ extension CaptureModel {
         state.turn = blocks.turn
         if case .warn(let text) = monitor.verdict { state.warning = text }
         state.battery = monitor.conditions.battery
-        state.minutesLeft = monitor.conditions.freeBytes.map(CaptureSafety.minutesLeft)
+        state.minutesLeft = monitor.conditions.minutesLeft
         state.droppedFrames = recording?.dropped ?? 0
         return state
     }
@@ -74,7 +74,7 @@ extension CaptureModel {
     /// The taps that need nothing but the model.
     func act(_ action: CaptureAction) {
         switch action {
-        case .close, .markLines, .lookBack: break
+        case .close, .markLines, .lookBack, .tune: break
         case .start: Task { await start() }
         case .reopen: Task { await reopen() }
         case .pause: Task { await pause() }
@@ -85,7 +85,7 @@ extension CaptureModel {
         case .use(let lens): Task { await changeLens(lens) }
         case .checkFraming: Task { await camera.checkFraming(lens: lens, place: app.settings.cameraPlace) }
         case .lockFocus(let isOn): Task { await camera.setLocked(isOn) }
-        case .keepPlaysOnly(let isOn): app.settings.keepsPlaysOnly = isOn
+        case .save(let isOn): app.settings.capture.saves = isOn
         case .skipWatch(let isOn): skipsWatch = isOn
         case .consent(let isGiven): consentGiven = isGiven
         case .drill(let name): drill = name
