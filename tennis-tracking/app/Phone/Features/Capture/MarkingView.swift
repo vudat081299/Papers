@@ -5,6 +5,7 @@ import TennisCore
 struct Marking: Identifiable {
     let still: Snapshot
     var old: OldLines?
+    var finder: CourtLineFinder?
     var id: Double { still.time }
 }
 
@@ -32,7 +33,7 @@ struct MarkingView: View {
                 dismiss()
             }
         } else {
-            CalibrationView(image: image, validFrom: marking.still.time, place: place, model: model, onDone: onDone)
+            CalibrationView(image: image, validFrom: marking.still.time, place: place, model: model, finder: marking.finder, onDone: onDone)
         }
     }
 

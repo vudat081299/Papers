@@ -28,6 +28,8 @@ public struct CalibrationRecord: Codable, Equatable, Sendable {
     public var rmsM: Double
     /// Missing in older files, which all come from behind a corner.
     public var place: CameraPlace?
+    /// The app pulled the lines onto the paint; `points` are the crossings of those lines, not the taps. Missing otherwise.
+    public var snapped: Bool?
     /// Why nobody knows where the lines are from `validFrom` on; such a record has no points and no homography.
     public var unknown: String?
     /// From this moment the phone stood still in its new place, so lines marked later hold from here.
@@ -39,9 +41,10 @@ public struct CalibrationRecord: Codable, Equatable, Sendable {
     public static let moved = "moved"
 
     public init(validFrom: Double, imageWidth: Double, imageHeight: Double, points: [CalibrationPoint],
-                homography: [Double], rmsM: Double, place: CameraPlace? = nil) {
+                homography: [Double], rmsM: Double, place: CameraPlace? = nil, snapped: Bool? = nil) {
         self.validFrom = validFrom; self.imageWidth = imageWidth; self.imageHeight = imageHeight
         self.points = points; self.homography = homography; self.rmsM = rmsM; self.place = place
+        self.snapped = snapped
     }
 
     /// "Unknown from here": where the phone stood before no longer counts.
@@ -58,6 +61,6 @@ public struct CalibrationRecord: Codable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case validFrom = "valid_from", imageWidth = "image_width", imageHeight = "image_height"
-        case points, homography, rmsM = "rms_m", place, unknown, settledT = "settled_t"
+        case points, homography, rmsM = "rms_m", place, snapped, unknown, settledT = "settled_t"
     }
 }

@@ -24,10 +24,22 @@ extension CaptureModel {
             moves.goOn()
             return nil
         }
-        guard let last else { return Marking(still: still) }
+        let finder = await lineFinder(for: still)
+        guard let last else { return Marking(still: still, finder: finder) }
         var verdict = CameraShift.Verdict.unsure
         if let picture = app.lines.picture.flatMap(CGImage.decoded) { verdict = await PictureMatch.compare(picture, still.image).verdict }
-        return Marking(still: still, old: OldLines(record: last.record, age: Format.ago(Date(timeIntervalSince1970: last.savedAt), now: Date()), verdict: verdict))
+        var old = OldLines(record: last.record, age: Format.ago(Date(timeIntervalSince1970: last.savedAt), now: Date()), verdict: verdict)
+        if verdict != .moved, let finder, let lines = Homography(m: last.record.homography) {
+            old.check = await Task.detached(priority: .userInitiated) { finder.check(lines) }.value
+        }
+        return Marking(still: still, old: old, finder: finder)
+    }
+
+    /// Only at 1×: the finder was never tried with the bent picture of the other lens.
+    private func lineFinder(for still: Snapshot) async -> CourtLineFinder? {
+        guard lens == .wide, camera.fieldOfView > 0 else { return nil }
+        let focal = CameraLens.focal(angle: camera.fieldOfView, width: Double(still.image.width))
+        return await Task.detached(priority: .userInitiated) { still.image.gray.map { CourtLineFinder(picture: $0, focal: focal) } }.value
     }
 
     /// `still`: the picture they were marked on, or seen to fit.

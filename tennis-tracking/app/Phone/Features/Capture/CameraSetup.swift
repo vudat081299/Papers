@@ -19,6 +19,8 @@ final class CameraSetup {
     @ObservationIgnored private(set) var marked: CGImage?
     /// Where the focus is locked.
     @ObservationIgnored private(set) var lensPosition: Float?
+    /// Horizontal, in degrees, of the format it films in.
+    @ObservationIgnored private(set) var fieldOfView = 0.0
     /// How the picture is turned to stand upright.
     private(set) var rotation = 0
     private(set) var isTakingStill = false
@@ -40,6 +42,7 @@ final class CameraSetup {
             // It focuses by itself again, so lines marked before no longer fit.
             isLocked = false
             calibration = nil
+            fieldOfView = Double(device.activeFormat.videoFieldOfView)
             return .ready(device)
         } catch let failure as CaptureFailure {
             return .failed(failure.message)

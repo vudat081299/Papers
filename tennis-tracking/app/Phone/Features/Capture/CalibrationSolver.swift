@@ -70,9 +70,10 @@ enum CalibrationSolver {
         rms > place.maxRMS ? .bad : rms <= 0.15 ? .good : .fair
     }
 
-    static func record(_ points: [CalibrationPoint], solution: Solution, width: Double, height: Double, validFrom: Double, place: CameraPlace = .corner) -> CalibrationRecord {
+    static func record(_ points: [CalibrationPoint], solution: Solution, width: Double, height: Double, validFrom: Double, place: CameraPlace = .corner,
+                       isSnapped: Bool = false) -> CalibrationRecord {
         CalibrationRecord(validFrom: validFrom, imageWidth: width, imageHeight: height, points: points,
-                          homography: solution.homography.m, rmsM: solution.rmsM, place: place)
+                          homography: solution.homography.m, rmsM: solution.rmsM, place: place, snapped: isSnapped ? true : nil)
     }
 
     /// Centres of the one-metre squares around the court that are inside the picture.

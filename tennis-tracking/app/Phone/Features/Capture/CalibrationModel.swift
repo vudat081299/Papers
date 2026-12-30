@@ -13,6 +13,11 @@ final class CalibrationModel {
     private(set) var solution: CalibrationSolver.Solution?
     /// Points of an earlier picture that nobody has put right on this one yet.
     private(set) var old: Set<String> = []
+    /// The player's own taps, while the lines on the picture are those the app pulled onto the paint.
+    private(set) var taps: [CalibrationPoint]?
+    private(set) var isSnapping = false
+    /// Once is enough: whoever goes back to their own taps, or corrects the pulled lines, keeps what they did.
+    private var hasSnapped = false
     /// The crossing the next tap is for.
     var target: String
 
@@ -50,7 +55,7 @@ final class CalibrationModel {
     /// `nil` until there are enough points: a few always fit well, which says nothing.
     var fit: LinesFit? {
         guard points.count >= place.minPoints, let solution else { return nil }
-        return LinesFit(points: points.count, error: solution.nearRMS, place: place)
+        return LinesFit(points: points.count, error: solution.nearRMS, place: place, isSnapped: isSnapped)
     }
 
     /// The point to tap again, while the fit is not good.
@@ -74,6 +79,7 @@ final class CalibrationModel {
     }
 
     private func set(x: Double, y: Double) {
+        taps = nil
         let placed = CalibrationPoint(name: target, px: min(max(0, x), width), py: min(max(0, y), height))
         points.removeAll { $0.name == target }
         points.append(placed)
@@ -88,13 +94,15 @@ final class CalibrationModel {
     }
 
     func removeTarget() {
+        taps = nil
         points.removeAll { $0.name == target }
         old.remove(target)
         solve()
     }
 
     func removeAll() {
-        (points, old) = ([], [])
+        (points, old, taps) = ([], [], nil)
+        hasSnapped = false
         solution = nil
         target = order[0]
     }
@@ -112,13 +120,44 @@ final class CalibrationModel {
         if let next = rest.first(where: { old.isEmpty ? point($0) == nil : old.contains($0) }) { target = next }
     }
 
+    // MARK: Onto the paint
+
+    var isSnapped: Bool { taps != nil }
+
+    /// Pulls the lines onto the paint, if the picture shows them clearly. `true`: there are new lines to look at.
+    /// Never from old points nobody has checked: the phone may stand somewhere else.
+    func snap(with finder: CourtLineFinder) async -> Bool {
+        guard !hasSnapped, old.isEmpty, let own = solution?.homography else { return false }
+        (hasSnapped, isSnapping) = (true, true)
+        defer { isSnapping = false }
+        guard let painted = await Task.detached(priority: .userInitiated, operation: { finder.snap(own) }).value else { return false }
+        show(painted)
+        return true
+    }
+
+    /// The tapped crossings move to where the painted lines cross.
+    func show(_ painted: Homography) {
+        taps = points
+        points = points.compactMap { point in
+            Court.position(named: point.name).map(painted.toImage).map { CalibrationPoint(name: point.name, px: $0.x, py: $0.y) }
+        }
+        solve()
+    }
+
+    func returnToTaps() {
+        guard let taps else { return }
+        (points, self.taps) = (taps, nil)
+        solve()
+    }
+
     func record(validFrom: Double) -> CalibrationRecord? {
         guard isReady, let solution else { return nil }
-        return CalibrationSolver.record(points, solution: solution, width: width, height: height, validFrom: validFrom, place: place)
+        return CalibrationSolver.record(points, solution: solution, width: width, height: height, validFrom: validFrom, place: place, isSnapped: isSnapped)
     }
 
     /// One short sentence: what is still missing, or how good the fit is.
     var advice: String {
+        if isSnapped { return "App đã kéo vạch vàng vào vạch sơn. Nhìn lại rồi bấm Tiếp tục." }
         if isUntouched { return "Chạm lại từng điểm cho trùng vạch thật. Điểm nào đã trùng thì bấm Đúng rồi." }
         if let solution, CalibrationSolver.isMirrored(points, solution: solution) {
             return "Trái và phải đang bị đổi chỗ. Xoá mọi điểm rồi chạm lại, trái là bên trái khi nhìn từ máy. "

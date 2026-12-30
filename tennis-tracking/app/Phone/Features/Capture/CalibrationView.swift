@@ -6,15 +6,19 @@ import TennisCore
 struct CalibrationView: View {
     let image: CGImage
     let validFrom: Double
+    /// `nil` when the lens is not known, or not one the finder was tried with.
+    let finder: CourtLineFinder?
     let onDone: (CalibrationRecord) -> Void
     @State private var model: CalibrationModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// `place`: where the phone stands, as far as is known. `model`: points tapped before; `nil` starts from nothing.
-    init(image: CGImage, validFrom: Double, place: CameraPlace = .corner, model: CalibrationModel? = nil, onDone: @escaping (CalibrationRecord) -> Void) {
+    init(image: CGImage, validFrom: Double, place: CameraPlace = .corner, model: CalibrationModel? = nil, finder: CourtLineFinder? = nil,
+         onDone: @escaping (CalibrationRecord) -> Void) {
         self.image = image
         self.validFrom = validFrom
+        self.finder = finder
         self.onDone = onDone
         _model = State(initialValue: model ?? CalibrationModel(width: Double(image.width), height: Double(image.height), place: place))
     }
@@ -35,8 +39,13 @@ struct CalibrationView: View {
                 court.frame(maxHeight: .infinity)
                 result
             }
-            Button("Tiếp tục", action: finish).buttonStyle(.field).disabled(!model.isReady)
+            Button { Task { await finish() } } label: {
+                if model.isSnapping { ProgressView() } else { Text("Tiếp tục") }
+            }
+            .buttonStyle(.field).disabled(!model.isReady)
+            if model.isSnapped { Button("Về điểm tôi chạm") { model.returnToTaps() }.buttonStyle(.text(Palette.ink)) }
         }
+        .disabled(model.isSnapping)
         .fieldScreen()
         .preferredColorScheme(.dark)
     }
@@ -46,7 +55,9 @@ struct CalibrationView: View {
             .frame(maxWidth: .infinity)
     }
 
-    private func finish() {
+    /// Lines the app has pulled are looked at first, and used at the next press.
+    private func finish() async {
+        if let finder, await model.snap(with: finder) { return }
         guard let record = model.record(validFrom: validFrom) else { return }
         onDone(record)
         dismiss()
