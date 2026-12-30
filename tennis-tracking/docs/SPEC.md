@@ -408,7 +408,20 @@ Cách quay nằm ở `CaptureOptions` (TennisCore), lưu trong app và chép và
 
 Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm thì tắt hình xem trước và để màn đen. Không tắt khi có cảnh báo lớn, đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch hay đang nhắc vỗ tay, và khi máy bật VoiceOver.
 
-Mặc định của `min_loudness_db`, `min_tennis_confidence` là số đoán, **chưa thử trên sân**.
+**Nhận diện** (`CourtSenses`, nơi duy nhất nhìn và nghe trong lúc camera mở, cả trước Start). Chỉ chạy phần đang bật; rời màn camera thì dừng.
+
+| Dấu | Cách tìm | Dùng cho |
+|---|---|---|
+| Người | `VNDetectHumanRectanglesRequest`, mỗi `look_every_s` một lần: cả hình, rồi quanh chỗ thấy lần trước, rồi từng phần phóng to; thấy ai là dừng, nên số người có thể thiếu | sân trống |
+| Tiếng | hai bước: `HitListener` tìm tiếng gắt đủ to (`min_loudness_db`, `background_ratio`), rồi bộ phân loại có sẵn của Apple (`SNClassifySoundRequest`, nhãn `playing_tennis`) nghe 1 giây quanh nó. Bộ phân loại lỗi hay quá 3 giây chưa trả lời thì tính là bóng | sân trống, pha bóng |
+| Hình | `VNDetectTrajectoriesRequest`, tối đa 30 khung mỗi giây, bận thì bỏ khung; dừng khi máy nóng hay khi camera đang ở FPS sân trống. Đã đánh dấu vạch sân thì chỉ nhận đường bay có quá nửa ở trong vùng sân hay phía trên nó. Một đường bay là một dấu, giờ là lúc nó bắt đầu | pha bóng |
+| Watch | cú vung trong `status` | pha bóng |
+
+**Pha bóng** (`RallyState`): dấu cách dấu trước không quá `play_end_s` thì cùng pha; pha cần đủ `min_signs` cú khác nhau. Cùng một nguồn cách nhau dưới 0.4 giây, hai nguồn khác nhau cách nhau dưới 1 giây (hai đồng hồ lệch nhau) thì là một cú. Tiếng không phải bóng không bao giờ thành pha.
+
+Bảng nhận diện là đoán của lúc ấy; cách giữ hình thì quyết định sau. Mỗi dấu, mỗi tiếng bị loại, mỗi lần vào và ra pha lúc đang quay được ghi vào `log.txt`.
+
+Mặc định của `min_loudness_db`, `min_tennis_confidence`, và các ngưỡng của đường bay (`BallPath`) là số đoán, **chưa thử trên sân**. `playing_tennis` là nhãn cho tiếng một trận tennis; nó tách một cú đánh khỏi tiếng gắt khác tốt tới đâu thì chưa đo.
 
 ### Đoạn có bóng
 
@@ -615,7 +628,8 @@ public struct DeviceInfo, DeviceChannel, HeartReading, FilmRecord, PlayFile, Pla
 public enum Capability { case strokes, kinds, swingSpeed, places, plays, heart }
 public struct Capabilities { init(motion: MotionManifest?, film: FilmRecord?, hasVideo: Bool);  func state(_: Capability) -> State;  func has(_: Capability) -> Bool }   // available, notMeasured, lost
 public enum PlayFinder { static func plays(hits: [Double], strokes: [Double], looks: [(t: Double, sees: Bool)], from: Double, to: Double) -> [PlayRecord] }
-public struct HitListener { init(sampleRate: Double);  mutating func add(_: [Float], at: Double) -> [Double];  var heardUntil: Double? }   // tiếng mới tìm thấy
+public struct HitListener { init(sampleRate: Double, ratio: Double, minLoudness: Double);  mutating func add(_: [Float], at: Double) -> [Hit];  var heardUntil: Double? }   // tiếng mới tìm thấy
+public struct RallyState { init(_: CaptureOptions);  mutating func add(_: BallSign) -> Bool;  func playing(at: Double) -> [BallSign.Source];  func needs(_: ClosedRange<Double>) -> Bool }   // pha bóng từ các dấu
 public struct PlayGate { init(from: Double);  mutating func hit(_: Double);  mutating func look(_: Double, sees: Bool);  mutating func stroke(_: Double);  func verdict(_ t: Double, heardUntil: Double, strokesUntil: Double) -> Verdict }   // keep, drop, wait
 public struct LivePacket { sessionID, clockOffset, samples, absent, bpm, sentAt;  static func encode(_: LivePacket) -> Data?;  static func decode(_: Data) throws -> LivePacket }
 public struct LiveOutlet { mutating func add(_: [MotionSample]);  mutating func next() -> [MotionSample]? }   // Watch

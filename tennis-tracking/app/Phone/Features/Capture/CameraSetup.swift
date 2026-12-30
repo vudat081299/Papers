@@ -14,7 +14,7 @@ final class CameraSetup {
     }
 
     private(set) var isLocked = false
-    private(set) var calibration: CalibrationRecord?
+    private(set) var calibration: CalibrationRecord? { didSet { engine.use(calibration) } }
     private(set) var framing: FramingCheck?
     private(set) var isCheckingFraming = false
     @ObservationIgnored private let engine: CaptureEngine

@@ -145,7 +145,7 @@ final class PlayRecorderTests: XCTestCase {
 
     private func makeRecorder() throws -> PlayRecorder {
         for codec in [kCMVideoCodecType_HEVC, kCMVideoCodecType_H264] {
-            if let recorder = try? PlayRecorder(folder: folder, options: CaptureOptions(), queue: queue, watcher: nil, codec: codec) { return recorder }
+            if let recorder = try? PlayRecorder(folder: folder, options: CaptureOptions(), queue: queue, codec: codec) { return recorder }
             // What a recorder leaves when it cannot start.
             for part in VideoParts.existing(in: folder) { try? FileManager.default.removeItem(at: VideoParts.frames(part, in: folder)) }
         }

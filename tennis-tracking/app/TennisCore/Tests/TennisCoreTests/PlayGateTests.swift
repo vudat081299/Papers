@@ -35,7 +35,7 @@ final class PlayGateTests: XCTestCase {
         var piece = 0
         while position < samples.count {
             let end = min(position + [1024, 700, 1601][piece % 3], samples.count)
-            let hits = listener.add(Array(samples[position..<end]), at: start + Double(position) / Self.rate)
+            let hits = listener.add(Array(samples[position..<end]), at: start + Double(position) / Self.rate).map(\.t)
             each(&listener, hits, start + Double(end) / Self.rate)
             position = end
             piece += 1
@@ -79,8 +79,8 @@ final class PlayGateTests: XCTestCase {
 
     func testABreakInTheSoundMovesTheTimes() {
         var listener = HitListener(sampleRate: Self.rate)
-        var heard = listener.add(sound([2], seconds: 5), at: 0)
-        heard += listener.add(sound([2], seconds: 5, seed: 2), at: 100)
+        var heard = listener.add(sound([2], seconds: 5), at: 0).map(\.t)
+        heard += listener.add(sound([2], seconds: 5, seed: 2), at: 100).map(\.t)
         XCTAssertEqual(heard.count, 2)
         XCTAssertEqual(heard[0], 2, accuracy: 0.02)
         XCTAssertEqual(heard[1], 102, accuracy: 0.02)
@@ -95,6 +95,23 @@ final class PlayGateTests: XCTestCase {
         }
         XCTAssertLessThan(worst, 2.3)
         XCTAssertGreaterThan(heard, 30)
+    }
+
+    func testAQuietKnockDoesNotCount() {
+        // Every third knock is louder than the others.
+        let samples = sound([5, 10, 15, 20], seconds: 25)
+        func heard(_ change: (inout HitListener) -> Void) -> [HitListener.Hit] {
+            var listener = HitListener(sampleRate: Self.rate)
+            // Changed on the way, as by a player who tries the settings.
+            _ = listener.add([Float](repeating: 0.001, count: 16), at: -0.001)
+            change(&listener)
+            return listener.add(samples, at: 0)
+        }
+        let all = heard { _ in }
+        XCTAssertEqual(all.map(\.t), [5, 10, 15, 20].map { $0 }, accuracy: 0.02)
+        let limit = (all[0].loudness + all[1].loudness) / 2
+        XCTAssertEqual(heard { $0.minLoudness = limit }.map(\.t), [5, 20], accuracy: 0.02)
+        XCTAssertEqual(heard { $0.ratio = 1e9 }, [])
     }
 
     func testNoSoundToListenTo() {
@@ -213,4 +230,9 @@ final class PlayGateTests: XCTestCase {
         XCTAssertGreaterThan(dropped, 0)
         XCTAssertLessThan(waiting.count, 60)
     }
+}
+
+private func XCTAssertEqual(_ a: [Double], _ b: [Double], accuracy: Double, line: UInt = #line) {
+    XCTAssertEqual(a.count, b.count, line: line)
+    for (one, other) in zip(a, b) { XCTAssertEqual(one, other, accuracy: accuracy, line: line) }
 }

@@ -55,6 +55,7 @@ struct FilmingNotes: View {
         if case .separate = state.watch { FieldPill("Watch ghi thành phiên riêng. App sẽ ghép hai bản ghi sau.") }
         if scene.turn != nil, let supply = state.supply { FieldPill(supply) }
         if state.stage == .filming {
+            if let senses = state.senses { SensePanel(state: senses, act: act) }
             Button("Máy xê dịch? Đánh dấu lại vạch") { act(.markLines) }
                 .buttonStyle(.text(.white))
                 .shadow(color: Palette.scrim, radius: 4)

@@ -40,7 +40,7 @@ struct PlayFilter {
         }
         if time - soundEnd > Self.longestPause { keep(from: soundEnd, to: time) }
         soundEnd = time + Double(samples.count) / rate
-        for hit in ear?.add(samples, at: time) ?? [] { gate.hit(hit) }
+        for hit in ear?.add(samples, at: time) ?? [] { gate.hit(hit.t) }
     }
 
     mutating func startLook(at time: Double) { looking = time }

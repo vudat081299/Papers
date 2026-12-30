@@ -55,6 +55,8 @@ final class CaptureModel {
     private(set) var lastFilm: LastFilm?
     /// The player paused and plays on.
     private(set) var reminder = PausedPlay()
+    /// What the camera screen says about people and balls; `nil` while nothing is looked for.
+    private(set) var senses: SenseReport?
     var consentGiven = false
     /// Empty for every new session: a name left over from the last one would spoil the comparison between sessions.
     var drill = ""
@@ -143,7 +145,8 @@ final class CaptureModel {
     func useOptions() {
         guard !isBusy else { return }
         monitor.framesPerSecond = options.framesPerSecond
-        engine.setFrameRate(options.framesPerSecond)
+        senses = nil
+        engine.use(options)
     }
 
     private func watchOver() {
@@ -428,6 +431,7 @@ final class CaptureModel {
         switch event {
         case .dropped(let count): recording?.dropped = count
         case .kept(let seconds): recording?.kept = seconds
+        case .sensed(let report): senses = report
         case .interrupted(let reason): keeper.interrupted(reason)
         case .resumed: keeper.resumed()
         case .cameraFailed:

@@ -36,6 +36,8 @@ struct FilmingState: Equatable, Sendable {
     var droppedFrames = 0
     /// What is stored so far when rests are left out; `nil` when everything is.
     var keptSeconds: Double?
+    /// `nil`: the player does not want to see it.
+    var senses: SenseState?
 
     private static let clapSeconds = 60.0
 

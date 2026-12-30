@@ -33,7 +33,7 @@ struct CaptureView: View {
                 }
             }
             .sheet(isPresented: Binding(get: { !films.isEmpty }, set: { if !$0 { films = [] } })) { ClosedFilmView(films: films) }
-            .sheet(isPresented: $isTuning) { CaptureOptionsSheet(settings: model.app.settings) }
+            .sheet(isPresented: $isTuning) { CaptureOptionsSheet(settings: model.app.settings, level: model.senses?.level) }
             .onChange(of: model.app.settings.capture) { model.useOptions() }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {

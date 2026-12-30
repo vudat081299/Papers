@@ -31,6 +31,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         case resumed
         /// Seconds of the film kept so far, while the rests are left out. `nil`: from now on everything is kept.
         case kept(Double?)
+        /// About twice a second while the app looks or listens for something.
+        case sensed(SenseReport)
         /// The camera itself failed; starting it again may help.
         case cameraFailed
         /// No file can be written any more, perhaps because the disk is full.
@@ -87,7 +89,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private let closes = DispatchGroup()
     /// No new file for this recording.
     private var hasGivenUp = false
-    private let watcher = CourtWatcher()
+    private lazy var senses = CourtSenses(queue: media) { [weak self] in self?.take($0) }
+    private var board = SenseBoard(CaptureOptions())
     private var waiting: [CheckedContinuation<Snapshot, Error>] = []
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {
@@ -307,7 +310,20 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
-    func setFrameRate(_ framesPerSecond: Int) {
+    /// Before Start: a change counts at once.
+    func use(_ options: CaptureOptions) {
+        setFrameRate(options.framesPerSecond)
+        media.async { self.lookAndListen(options) }
+    }
+
+    func use(_ calibration: CalibrationRecord?) { media.async { self.senses.use(calibration) } }
+
+    private func lookAndListen(_ options: CaptureOptions) {
+        senses.use(options)
+        board = SenseBoard(options)
+    }
+
+    private func setFrameRate(_ framesPerSecond: Int) {
         control.async {
             self.framesPerSecond = framesPerSecond
             guard let camera = self.device else { return }
@@ -353,6 +369,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                 self.hasGivenUp = false
                 self.shift = shift
                 self.lastWritten = Self.hostTime()
+                self.lookAndListen(options)
                 continuation.resume(with: Result {
                     self.run = Run(folder: folder, options: options, clock: clock)
                     do { try self.startPart() } catch {
@@ -445,7 +462,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     private func makeRecorder(_ run: Run) throws -> any FilmWriter {
         if run.options.thinsFilm {
-            do { return try PlayRecorder(folder: run.folder, options: run.options, queue: media, watcher: watcher) } catch { Log.fail(.writer, "leave out the rests", error) }
+            do { return try PlayRecorder(folder: run.folder, options: run.options, queue: media) } catch { Log.fail(.writer, "leave out the rests", error) }
             keepEverything()
         }
         return try MovieRecorder(folder: run.folder, framesPerSecond: run.options.framesPerSecond)
@@ -466,7 +483,23 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     /// `swings` in Unix time, which both devices share to within a second; the margins around a play are wider.
     func take(_ swings: RecentSwings) {
-        media.async { self.run?.recorder?.take(swings.moved(by: Self.hostTime() + self.shift - Date().timeIntervalSince1970)) }
+        media.async {
+            let swings = swings.moved(by: Self.hostTime() + self.shift - Date().timeIntervalSince1970)
+            self.senses.take(swings)
+            self.run?.recorder?.take(swings)
+        }
+    }
+
+    /// What `senses` found out.
+    private func take(_ news: SenseNews) {
+        let lines = board.take(news)
+        if run != nil { lines.forEach { Log.note(.capture, $0) } }
+    }
+
+    private func report(at time: Double) {
+        guard let (report, line) = board.see(at: time, level: senses.level) else { return }
+        if run != nil, let line { Log.note(.capture, line) }
+        onEvent(.sensed(report))
     }
 
     /// Without frames a waiting snapshot would never be answered.
@@ -511,12 +544,17 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
 extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard run != nil || !waiting.isEmpty, let sample = onHostClock(sampleBuffer) else { return }
+        guard run != nil || !waiting.isEmpty || senses.isOn, let sample = onHostClock(sampleBuffer) else { return }
         guard output === videoOutput else {
+            senses.hear(sample)
             do { try run?.recorder?.append(audio: sample) } catch { replaceRecorder(after: error) }
             return
         }
         answerSnapshots(sample)
+        if senses.isOn {
+            senses.see(sample, isSlow: false)
+            report(at: CMSampleBufferGetPresentationTimeStamp(sample).seconds)
+        }
         guard run != nil else { return }
         if run?.recorder == nil, !hasGivenUp, away == nil { openRecorder() }
         guard let recorder = run?.recorder else { return }

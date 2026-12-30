@@ -18,6 +18,7 @@ struct DimmedView: View {
                 Spacer(minLength: 0)
             }
             if isBlack(scene) {
+                if let line = state.senses?.shortLine { Text(line).font(.footnote).foregroundStyle(Palette.onNightFaint) }
                 Color.clear.accessibilityElement().accessibilityLabel("Vẫn đang quay. Chạm để sáng lại")
             } else {
                 Text("Chạm để sáng lại").font(.headline)

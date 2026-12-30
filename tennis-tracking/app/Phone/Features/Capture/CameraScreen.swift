@@ -60,6 +60,13 @@ struct CameraScreen<Camera: View>: View {
         return nil
     }
 
+    private var senses: SenseState? {
+        switch stage {
+        case .setup(let state): return state.senses
+        case .filming(let state): return state.senses
+        }
+    }
+
     private var loud: CourtSignal? { scene?.loud }
     /// In a pause there is only the last one, which would look like filming.
     private var hidesPicture: Bool { loud != nil || scene == .paused }
@@ -79,6 +86,7 @@ struct CameraScreen<Camera: View>: View {
             Color.black
             camera
             lines
+            if let senses { SenseMarks(state: senses) }
             if case .setup(let state) = stage {
                 if !state.isCameraReady { ProgressView().tint(.white).controlSize(.large) } else if !state.isLandscape { TurnPhone() }
             }

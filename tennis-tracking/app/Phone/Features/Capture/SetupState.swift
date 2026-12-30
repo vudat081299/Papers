@@ -65,6 +65,8 @@ struct SetupState: Equatable, Sendable {
     var withoutWatch = false
     /// Fewer pictures while nobody plays.
     var saves = false
+    /// `nil`: the player does not want to see it.
+    var senses: SenseState?
 
     /// The session stopped last can go on; when it began.
     var reopens: String?
