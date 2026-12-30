@@ -25,7 +25,7 @@ extension Gallery {
         },
         work("plays-export-running", .running(0.42)),
         work("plays-export-done", .done(0)),
-        work("plays-remove-failed", .failed(RestRemover.problem(RestRemover.Failure.timesDoNotFit)), title: "Chỉ giữ đoạn có bóng", bar: "Bỏ đoạn nghỉ"),
+        work("plays-remove-failed", .failed(RestRemover.problem(FilmCopy.Failure.timesDoNotFit)), title: "Chỉ giữ đoạn có bóng", bar: "Bỏ đoạn nghỉ"),
     ]
 
     /// Seconds into the film.

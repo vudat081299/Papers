@@ -73,7 +73,8 @@ struct DemoRun {
         }
 
         let repository = SessionRepository(sessions: sessions, work: root.appendingPathComponent("Work", isDirectory: true))
-        let pipeline = AnalysisPipeline(repository: repository)
+        // The demo is one film, so there is nothing to join.
+        let pipeline = AnalysisPipeline(repository: repository) { _, _ in .keep(JoinRefusal(reason: .unreadable)) }
         let began = Date()
         let report: @Sendable (AnalysisStep, Double) -> Void = { step, share in Progress.shared.note(step, share) }
         var state = try await pipeline.run(truth.session_id, progress: report)
