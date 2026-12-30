@@ -467,7 +467,7 @@ Lúc sân trống nhìn mỗi giây một lần, kể cả khi máy nóng. Thấ
 - Block được xử lý khi đã qua `max(watch_wait_s, margin_s + play_end_s + 3)` giây từ lúc nó hết; `uses_watch` tắt thì bỏ số đầu. Mặc định: block 9:00 xử lý lúc 10:59.
 - Xử lý theo nhóm từ khung khoá này tới khung khoá kế, 0.5 giây một nhóm (0.2 giây khi `rest_fps` là 5). Nhóm nằm trong pha, cộng `margin_s` hai đầu, thì giữ đủ hình. Tiếng to mà không phải bóng cũng vậy khi `keeps_unsure_sounds` bật.
 - Còn lại chỉ giữ khung khoá, tối đa `rest_fps` khung mỗi giây, giữ nguyên giờ của từng khung. Tiếng luôn ghi đủ.
-- Luôn giữ đủ hình: 60 giây đầu của mỗi file; lượt thử cộng `margin_s`; lúc không ai canh, tức cách nhận chắc nhất đang bật (tiếng, rồi hình, rồi Watch) không có dữ liệu.
+- Luôn giữ đủ hình: 60 giây đầu của mỗi file; lượt thử cộng `margin_s`; lúc không ai canh, tức cách nhận chắc nhất đang bật (tiếng, rồi hình, rồi Watch) không có dữ liệu. Trước tin đầu tiên của Watch thì tính là Watch không có dữ liệu.
 - Quá lâu (thời gian chờ + 5 giây) hay quá 260 MB thì nhóm cũ nhất được ghi đủ hình.
 - Stop, tạm dừng, rời app, có cuộc gọi, máy báo thiếu bộ nhớ: ghi ngay mọi thứ đang chờ, đủ hình.
 - App bị tắt đột ngột, hay bộ ghi file hỏng, thì mất phần đang chờ: tới khoảng 2 phút cuối. Ghi thẳng chỉ mất vài giây.
