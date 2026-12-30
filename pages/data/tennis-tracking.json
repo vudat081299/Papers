@@ -47,7 +47,7 @@
     "**Chỉ phải tự dạy phần nhận loại cú** từ cổ tay. Tìm người và dáng người đã có sẵn trong iPhone.",
     "**Muốn có lời khuyên thì cần cả iPhone và Apple Watch.** Chỉ iPhone thì chỉ xem lại được các đoạn có bóng. Thêm Watch mới biết đánh cú gì, vung nhanh cỡ nào, đứng ở đâu.",
     "**Chưa hứa** đường vợt 3D, tốc độ đầu vợt hay thời điểm chạm bóng chính xác từng khung hình.",
-    "**Đang ở đâu**: app iPhone, app Watch và trang web đã viết xong, nhưng chưa ai dùng trên máy thật. Việc kế tiếp là cài lên máy và ra sân một buổi."
+    "**Đang ở đâu**: app iPhone, app Watch và trang web đã viết xong, nhưng chưa ai dùng trên máy thật. Việc kế tiếp là [cài lên máy và ra sân một buổi](#install)."
    ]
   },
   {
@@ -112,7 +112,7 @@
       [
        "**Muốn tải về**",
        {
-        "text": "Chưa có trên App Store và chưa có bản dùng thử",
+        "text": "Chưa có trên App Store và chưa có bản dùng thử. Có máy Mac thì tự cài được: xem [Install and first session](#install)",
         "label": "What to expect"
        }
       ]
@@ -4793,44 +4793,7 @@
      ],
      "caption": "Gửi lại một buổi thì thay bản cũ, không thêm bản trùng. Web chỉ để xem, không phải bản sao lưu."
     },
-    {
-     "type": "details",
-     "deep": true,
-     "summary": "Installation and release",
-     "blocks": [
-      {
-       "type": "table",
-       "sheet": "flow",
-       "variants": [
-        "compact"
-       ],
-       "head": [
-        "Phase",
-        "Install method",
-        "Limits"
-       ],
-       "rows": [
-        [
-         "Tự dùng",
-         "Xcode + Apple Account miễn phí ({en|Personal Team})",
-         "App hết hạn sau 7 ngày, phải cài lại; tối đa 3 thiết bị, 3 app mỗi máy"
-        ],
-        [
-         "Cho bạn bè thử",
-         "{en|Apple Developer Program} + TestFlight",
-         "Có phí hằng năm"
-        ],
-        [
-         "Phát hành",
-         "App Store",
-         "Phải qua duyệt; khai báo rõ quyền camera, chuyển động, sức khoẻ"
-        ]
-       ]
-      },
-      "Một nhóm sinh viên đã ký được app Watch có HealthKit bằng tài khoản miễn phí và ghi 100 mẫu/giây trên Watch Series 7. Hãy thử lại ở [bước 2](#steps), vì điều kiện của Apple có thể đổi.",
-      "**Máy chủ để làm gì?** Hiện chỉ để xem số liệu trên web, xem [Account and web](#account): đăng nhập và một cơ sở dữ liệu nhỏ. Chia sẻ clip hay gom dữ liệu nhiều người thì cần thêm nơi chứa file; chưa làm."
-     ]
-    }
+    "**Máy chủ để làm gì?** Hiện chỉ để xem số liệu trên web: nó lo phần đăng nhập và giữ một cơ sở dữ liệu nhỏ. Cách mở ở [See your numbers on the web](#install-server). Chia sẻ clip hay gom dữ liệu nhiều người thì cần thêm nơi chứa file; chưa làm."
    ]
   },
   {
@@ -5902,6 +5865,257 @@
        "Xem đường vung và tốc độ thật trông ra sao",
        "Xem trang trả lời thế nào khi có đủ dữ liệu"
       ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "install",
+   "level": 1,
+   "title": "Install and first session",
+   "toc": "Install and first session",
+   "blocks": [
+    "App chưa có trên App Store, nên hiện phải **tự cài từ máy Mac**. Làm theo ba chặng: cài app, thử ở nhà, rồi mới ra sân. Đạt chặng trước hãy sang chặng sau.",
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": "Nobody has done this on real devices yet",
+     "blocks": [
+      "App mới chạy trên máy giả lập. Các bước dưới đây viết theo app, **chưa ai làm thử trên iPhone và Watch thật**. Hãy coi buổi đầu là buổi thử, đừng dùng cho trận quan trọng."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "install-app",
+     "text": "Install the apps",
+     "toc": "Install the apps"
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "You need",
+      "Details"
+     ],
+     "rows": [
+      [
+       "**Máy Mac**",
+       {
+        "text": "Có Xcode 16 trở lên",
+        "label": "Details"
+       }
+      ],
+      [
+       "**iPhone**",
+       {
+        "text": "iOS 17 trở lên, và một dây cắm vào Mac",
+        "label": "Details"
+       }
+      ],
+      [
+       "**Apple Watch**",
+       {
+        "text": "watchOS 10 trở lên, đã ghép với iPhone ấy",
+        "label": "Details"
+       }
+      ],
+      [
+       "**Tài khoản Apple**",
+       {
+        "text": "Loại miễn phí cũng được. App chạy 7 ngày, hết hạn thì cài đè lại từ Mac",
+        "label": "Details"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "ol",
+     "items": [
+      "**Chuẩn bị trên Mac:** tải code, đổi tên định danh của app sang tên của bạn, rồi tạo dự án Xcode. Các lệnh để chép nằm ở mục Cài app của [README](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/README.md#cài-app).",
+      "**Nối máy:** cắm iPhone vào Mac, bấm Tin cậy, chờ Xcode thấy cả iPhone lẫn Watch.",
+      "**Bật {en|Developer Mode} trên cả hai máy:** Cài đặt, Quyền riêng tư & Bảo mật, Chế độ nhà phát triển, rồi khởi động lại. Mục này chỉ hiện sau bước 2.",
+      "**Chọn tài khoản:** trong Xcode, mỗi phần của app đều phải chọn Team là tài khoản của bạn.",
+      "**Bấm Run.** App Watch cài kèm. Chưa thấy thì mở app Watch trên iPhone và bấm Install.",
+      "**iPhone báo chưa tin nhà phát triển:** Cài đặt, Cài đặt chung, Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.",
+      "**Mở app trên Watch một lần ở nhà** và cho phép các quyền nó hỏi. Bỏ bước này thì ra sân bấm Start trên iPhone, Watch không tự ghi được."
+     ]
+    },
+    "**Xong khi:** cả hai app mở được, và Watch không còn hỏi quyền.",
+    {
+     "type": "callout",
+     "kind": "danger",
+     "title": "Do not delete the app to reinstall it",
+     "blocks": [
+      "Xoá app là **mất mọi buổi đã ghi**. Hết 7 ngày thì cắm máy và bấm Run lại, dữ liệu còn nguyên."
+     ]
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "Free account, TestFlight or App Store",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Phase",
+        "Install method",
+        "Limits"
+       ],
+       "rows": [
+        [
+         "Tự dùng",
+         "Xcode + Apple Account miễn phí ({en|Personal Team})",
+         "App hết hạn sau 7 ngày, phải cài lại; tối đa 3 thiết bị, 3 app mỗi máy"
+        ],
+        [
+         "Cho bạn bè thử",
+         "{en|Apple Developer Program} + TestFlight",
+         "Có phí hằng năm"
+        ],
+        [
+         "Phát hành",
+         "App Store",
+         "Phải qua duyệt; khai báo rõ quyền camera, chuyển động, sức khoẻ"
+        ]
+       ]
+      },
+      "Một nhóm sinh viên đã ký được app Watch có HealthKit bằng tài khoản miễn phí và ghi 100 mẫu/giây trên Watch Series 7. Điều kiện của Apple có thể đổi, nên khi cài hãy xem app Watch có xin được quyền Sức khoẻ không."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "install-home",
+     "text": "Test at home",
+     "toc": "Test at home"
+    },
+    "Chặng này trả lời một câu: **Watch có ghi đủ và gửi đủ không?** Chưa cần vợt, chưa cần quay phim.",
+    {
+     "type": "ol",
+     "items": [
+      "Bấm Start trên Watch, hạ tay cho tắt màn hình, đi lại 15 phút, rồi bấm Stop.",
+      "Mở app Watch cạnh iPhone tới khi hiện “iPhone đã nhận đủ”.",
+      "Trên iPhone, mở buổi ấy và xem dòng “Mẫu từ Watch” và “Khoảng trống”.",
+      "Mở Xem trực tiếp trên iPhone, bấm Start, vung vài cú. Mang Watch ra xa 10 giây rồi quay lại, bấm Stop. Buổi vẫn phải đủ mẫu."
+     ]
+    },
+    "**Xong khi:** đủ từ 99% số mẫu và không có khoảng trống.",
+    "**Nếu không đạt:** đừng ra sân vội. Ghi lại đời Watch, bản watchOS và hai dòng ấy; lỗi nằm ở phần ghi trên Watch hoặc phần gửi file.",
+    {
+     "type": "h3",
+     "id": "install-court",
+     "text": "First time on court",
+     "toc": "First time on court"
+    },
+    "**Phép thử quyết định:** app có gọi đúng tên cú của bạn không? Đeo Watch ở tay cầm vợt, đánh **10 cú thuận tay rồi 10 cú trái tay**. Đếm riêng cú bị sót, cú “chưa rõ loại”, cú gọi sai.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Right out of 20",
+      "What to do"
+     ],
+     "rows": [
+      [
+       "**18 tới 20**",
+       {
+        "text": "Đi tiếp, quay một buổi 20 phút",
+        "label": "What to do"
+       }
+      ],
+      [
+       "**11 tới 17**",
+       {
+        "text": "Chưa kết luận được. Đánh thêm 20 thuận, 20 trái, rồi tính gộp cả 60 cú",
+        "label": "What to do"
+       }
+      ],
+      [
+       "**Tới 10**, hoặc thuận thành trái",
+       {
+        "text": "Dừng. Xem lại tay cầm vợt và tay đeo Watch trong Cài đặt trước, rồi mới nghi model",
+        "label": "What to do"
+       }
+      ]
+     ],
+     "caption": "Các mốc này do dự án tự đặt trước khi thử, chưa có số đo ngoài sân."
+    },
+    "**Buổi 20 phút có quay**, để xem app có biết bạn đứng ở đâu không:",
+    {
+     "type": "ol",
+     "items": [
+      "Dựng iPhone theo [Camera placement](#camera-placement), chạm ít nhất 8 điểm trên vạch sân (máy ở lưới thì 6).",
+      "Bấm Start trên iPhone, vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa. iPhone báo “Watch chưa ghi” thì bấm Start trên Watch.",
+      "Đứng yên vài giây đúng giữa vạch cuối sân, rồi đánh như thường. Vỗ lại ở giữa buổi và cuối buổi.",
+      "Bấm Stop, chờ Watch gửi xong, rồi chỉ ra mình trong hình.",
+      "Xem lúc đứng yên ấy trên bản đồ sân: app đặt bạn lệch vạch cuối bao nhiêu, về phía nào.",
+      "Chấm các cú: chỉ bấm cú hỏng, cuối cùng xác nhận các cú còn lại đã vào."
+     ]
+    },
+    "**Xong khi:** cú “Không rõ” dưới 10%, và chấm 100 cú mất dưới 10 phút. Có người đứng cạnh sân ghi kết quả thật thì càng tốt: khớp từ 90% là đạt.",
+    "Sau đó cứ ghi và chấm đều. Bao lâu thì có lời khuyên: xem [How long until an answer](#whole-when). Danh sách thử đầy đủ, gồm pin, nóng máy, cuộc gọi đến, nằm ở [HANDOFF](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/HANDOFF.md).",
+    {
+     "type": "h3",
+     "id": "install-server",
+     "text": "See your numbers on the web",
+     "toc": "See your numbers on the web"
+    },
+    "Có hai cách. Cách thứ hai không bắt buộc, mọi phần khác của app vẫn chạy khi không có máy chủ.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Way",
+      "How",
+      "Good for"
+     ],
+     "rows": [
+      [
+       "**Mở file**",
+       {
+        "text": "Trên iPhone bấm “Xuất cho máy tính”, gửi file sang máy tính, thả vào [Tennis Dashboard](tennis-dashboard.html)",
+        "label": "How"
+       },
+       {
+        "text": "Dùng được ngay, không cần tài khoản",
+        "label": "Good for"
+       }
+      ],
+      [
+       "**Tự động**",
+       {
+        "text": "Mở một máy chủ Supabase miễn phí, chừng 10 phút, theo [hướng dẫn máy chủ](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/backend/README.md). Rồi đăng nhập trên iPhone và trên web",
+        "label": "How"
+       },
+       {
+        "text": "Xem trực tiếp trên web, không phải gửi file",
+        "label": "Good for"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "danger",
+     "title": "Keep the secret key out of the project",
+     "blocks": [
+      "Supabase đưa ra hai loại khoá. Chỉ dùng khoá **publishable**. Khoá **secret** đọc được dữ liệu của mọi người, nên không chép vào app, vào web hay gửi cho ai."
      ]
     }
    ]
@@ -7212,10 +7426,10 @@
    "type": "section",
    "id": "steps",
    "level": 1,
-   "title": "Step by step",
-   "toc": "Step by step",
+   "title": "Build it from scratch",
+   "toc": "Build it from scratch",
    "blocks": [
-    "**Đây là đường làm từ số 0, viết trước khi có app.** Muốn dùng app có sẵn thì xem [README](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/README.md). Mỗi bước có việc phải làm và điều kiện xong. **Chưa xong bước này thì đừng sang bước sau**, vì lỗi ở dưới sẽ làm sai mọi thứ ở trên.",
+    "**Đây là đường làm từ số 0, viết trước khi có app.** Muốn dùng app có sẵn thì sang [Install and first session](#install). Mỗi bước có việc phải làm và điều kiện xong. **Chưa xong bước này thì đừng sang bước sau**, vì lỗi ở dưới sẽ làm sai mọi thứ ở trên.",
     {
      "type": "stepper",
      "id": "build-steps",
