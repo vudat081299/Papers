@@ -4,36 +4,37 @@ import TennisCore
 /// A still to mark the lines on, and the old lines when there are any.
 struct Marking: Identifiable {
     let still: Snapshot
+    let stand: CourtGuide.Stand
+    /// The drawing of now, to go on from.
+    var lines: CalibrationRecord?
     var old: OldLines?
     var finder: CourtLineFinder?
     var id: Double { still.time }
 }
 
-/// First the old lines, if there are any, then the crossings.
+/// First the old lines, if there are any, then the four corners.
 @MainActor
 struct MarkingView: View {
     let marking: Marking
-    /// Where the phone stands, as far as is known.
-    let place: CameraPlace
     let onDone: (CalibrationRecord) -> Void
-    @State private var model: CalibrationModel?
+    @State private var isCorrecting = false
     @Environment(\.dismiss) private var dismiss
 
     private var image: CGImage { marking.still.image }
 
     var body: some View {
-        if let old = marking.old, model == nil {
+        if let old = marking.old, !isCorrecting {
             OldLinesView(image: image, old: old) {
                 keep(old)
             } onCorrect: {
-                model = CalibrationModel(width: Double(image.width), height: Double(image.height), place: old.record.cameraPlace, correcting: old.record.points)
-            } onNew: {
-                model = CalibrationModel(width: Double(image.width), height: Double(image.height), place: place)
+                isCorrecting = true
             } onCancel: {
                 dismiss()
             }
         } else {
-            CalibrationView(image: image, validFrom: marking.still.time, place: place, model: model, finder: marking.finder, onDone: onDone)
+            CalibrationView(image: image, validFrom: marking.still.time,
+                            model: CalibrationModel(width: Double(image.width), height: Double(image.height), stand: marking.stand,
+                                                    from: marking.old?.record ?? marking.lines, finder: marking.finder), onDone: onDone)
         }
     }
 

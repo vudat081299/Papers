@@ -30,8 +30,10 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - Đầu Buổi chơi: mỗi loại cú một hàng, tối đa ba, chấm đậm là buổi này, chấm nhạt là các buổi cùng bài tập. Chưa chấm thì hàng là tốc độ vung. Rồi ba cú nên xem kèm lý do, rồi một điều để thử. Vòng buổi chơi nằm ở phần các buổi trước.
 - Bốn chữ: Stop trên iPhone kết thúc buổi ở cả hai máy, Stop trên Watch chỉ dừng Watch; Tạm dừng chỉ tắt camera iPhone; Quay tiếp mở lại camera sau Tạm dừng; Ghi tiếp mở lại buổi đã Stop. Câu hỏi của nút Stop thì trả lời “Không dừng”, không dùng “Ghi tiếp”. Tạm dừng là màn tối, không phải màn báo động.
 - Máy bị xê dịch là lời nhắc, không phải báo động: vẫn quay, một dòng chữ kèm “Đánh dấu lại” và “Vạch vẫn khớp”, ngang hàng nhau. Nói rõ đánh dấu lại ở nhà cũng được. Chỗ đứng từ lúc ấy để trống; không bao giờ hiện chỗ đứng app không chắc.
-- Vạch cũ luôn vẽ lên hình đang thấy và hỏi “Vẫn khớp”, “Chỉnh lại” hay “Đánh dấu mới”. App không tự dùng. App thấy vạch cũ lệch thì “Chỉnh lại” lên làm nút chính.
-- App kéo vạch vào vạch sơn thì vẽ ra cho người chơi nhìn trước, kèm “Dùng vạch này” và “Về điểm tôi chạm”. Không kéo được thì im lặng: điểm chạm vẫn dùng tốt.
+- Vạch cũ luôn vẽ lên hình đang thấy và hỏi “Vẫn khớp” hay “Chỉnh lại”. App không tự dùng. App thấy vạch cũ lệch thì “Chỉnh lại” lên làm nút chính.
+- Đánh dấu vạch chỉ có một cách: kéo bốn góc khung sân, vạch chạy theo tay. Góc ngoài hình thì kéo ra nền đen quanh ảnh. Kéo ở đâu cũng được, góc gần nhất đi theo, nên ngón tay không che góc.
+- App kéo vạch vào vạch sơn thì vẽ ra cho người chơi nhìn trước, kèm “Dùng vạch này” và “Kéo lại bốn góc”. Không kéo được thì hỏi thêm từng giao điểm, đặt sẵn chỗ, chỉ cần bấm “Đúng rồi” hay kéo lại.
+- Hình thiếu một phần chỗ hay đánh thì một câu nói hậu quả và cách sửa, không chặn.
 - Thể lực: số không có là dấu – kèm lý do; vùng nhịp tim một màu từ nhạt tới đậm, không vùng nào là tốt hay xấu; hai quãng đường luôn để riêng.
 - Tỉ lệ vào sân luôn đi kèm tên loại cú, không bao giờ gộp nhiều loại.
 - Không có biểu đồ hỏng theo phút. Chỗ đứng đi kèm phần cú hỏng ở từng vùng.

@@ -7,7 +7,7 @@ struct CourtLines: View {
     let lines: [(Point2, Point2)]
     /// Where the lines should come, not where they are.
     var isGuide = false
-    /// Crossings that were tapped, in the same units.
+    /// Crossings that were marked, in the same units.
     var taps: [Point2] = []
 
     var body: some View {

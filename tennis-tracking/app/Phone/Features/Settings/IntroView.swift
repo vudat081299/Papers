@@ -68,7 +68,7 @@ struct IntroView: View {
                 IntroStep("ruler", "Cạnh \(side.title(.net).lowercased()) lưới, cao 2–3 m",
                           "Trên chân máy hoặc gậy nối. Thấy rõ động tác, không thấy bóng rơi đâu")
             }
-            IntroStep("viewfinder", "Chạm các giao điểm vạch", "Để app đo sân")
+            IntroStep("viewfinder", "Kéo khung sân vào vạch thật", "Để app đo sân")
             IntroStep("hands.clap", "Vỗ ba cái, đầu và cuối buổi", "Để hai máy khớp giờ")
             ClapRhythm().padding(.vertical, Space.s)
         }

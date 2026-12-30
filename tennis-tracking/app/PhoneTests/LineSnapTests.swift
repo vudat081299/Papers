@@ -7,7 +7,7 @@ import XCTest
 @testable import TennisTracking
 #endif
 
-/// The app pulls tapped lines onto the paint, and the player has the last word.
+/// The app pulls the dragged lines onto the paint, and the player has the last word.
 @MainActor
 final class LineSnapTests: XCTestCase {
     private let (width, height) = (1280.0, 720.0)
@@ -40,61 +40,45 @@ final class LineSnapTests: XCTestCase {
         }
     }
 
-    /// Every crossing in the picture, tapped a few pixels off.
-    private func tapped() -> CalibrationModel {
-        let model = CalibrationModel(width: width, height: height, place: .net)
-        for (index, name) in model.order.enumerated() {
-            guard let point = Court.position(named: name).flatMap(place), (0...width).contains(point.x), (0...height).contains(point.y) else { continue }
-            model.target = name
-            model.place(x: point.x + (index.isMultiple(of: 2) ? 3 : -2), y: point.y + (index.isMultiple(of: 3) ? 2 : -2))
+    /// The four handles, each a few pixels off.
+    private func dragged(_ finder: CourtLineFinder) throws -> CalibrationModel {
+        let model = CalibrationModel(width: width, height: height, stand: .init(place: .net), finder: finder)
+        for (index, name) in model.place.handles.enumerated() {
+            let point = try XCTUnwrap(Court.position(named: name).flatMap(place))
+            model.move(name, x: point.x + (index.isMultiple(of: 2) ? 3 : -2), y: point.y + (index.isMultiple(of: 3) ? 2 : -2))
         }
         return model
     }
 
-    private func error(_ model: CalibrationModel) -> Double {
-        model.points.map { point in Court.position(named: point.name).flatMap(place)?.distance(to: Point2(x: point.px, y: point.py)) ?? 99 }.max() ?? 99
-    }
-
-    func testLinesArePulledOnceAndCanBeGivenBack() async throws {
-        let model = tapped(), own = model.points, finder = try finder()
-        XCTAssertTrue(model.isReady)
-        let isPulled = await model.snap(with: finder)
-        XCTAssertTrue(isPulled)
-        XCTAssertLessThan(error(model), 1.5)
-        XCTAssertTrue(model.isReady)
+    func testLinesArePulledAndCanBeGivenBack() async throws {
+        let model = try dragged(finder()), own = model.handles
+        XCTAssertNil(model.record(validFrom: 0), "four points test nothing")
+        await model.goOn()
+        XCTAssertEqual(model.stage, .pulled)
+        XCTAssertTrue(model.isDone)
+        let record = try XCTUnwrap(model.record(validFrom: 0))
+        for point in record.points {
+            XCTAssertLessThan(Court.position(named: point.name).flatMap(place)?.distance(to: Point2(x: point.px, y: point.py)) ?? 99, 1.5, point.name)
+        }
+        XCTAssertEqual(record.points.map(\.name), CameraPlace.net.handles)
+        XCTAssertEqual(record.snapped, true)
         XCTAssertEqual(model.fit?.text, "Tốt · app đã kéo vào vạch sơn")
-        XCTAssertEqual(model.record(validFrom: 0)?.snapped, true)
 
-        model.returnToTaps()
-        XCTAssertEqual(model.points, own)
-        XCTAssertNil(model.record(validFrom: 0)?.snapped)
-        let isPulledAgain = await model.snap(with: finder)
-        XCTAssertFalse(isPulledAgain, "whoever goes back keeps the taps")
+        model.goBack()
+        XCTAssertEqual(model.handles, own)
+        await model.goOn()
+        XCTAssertEqual(model.stage, .crossings, "whoever goes back keeps their own corners")
     }
 
-    func testACorrectedPointIsThePlayersOwn() async throws {
-        let model = tapped(), finder = try finder()
-        _ = await model.snap(with: finder)
-        XCTAssertTrue(model.isSnapped)
-        model.nudge(dx: 1, dy: 0)
-        XCTAssertFalse(model.isSnapped)
-        XCTAssertNil(model.record(validFrom: 0)?.snapped)
-    }
-
-    func testWithoutClearPaintTheTapsStay() async throws {
-        let model = tapped(), own = model.points
-        let isPulled = await model.snap(with: try finder(paint: 112))
-        XCTAssertFalse(isPulled)
-        XCTAssertEqual(model.points, own)
-        XCTAssertTrue(model.isReady)
-    }
-
-    func testOldPointsNobodyCheckedAreNoStart() async throws {
-        let model = CalibrationModel(width: width, height: height, place: .net, correcting: tapped().points)
-        model.nudge(dx: 1, dy: 0)
-        XCTAssertTrue(model.isReady)
-        let isPulled = await model.snap(with: try finder())
-        XCTAssertFalse(isPulled)
+    func testWithoutClearPaintCrossingsAreAskedFor() async throws {
+        let model = try dragged(finder(paint: 112))
+        await model.goOn()
+        XCTAssertEqual(model.stage, .crossings)
+        XCTAssertNil(model.record(validFrom: 0))
+        XCTAssertEqual(model.current, "near_service_center")
+        for _ in 0..<2 { await model.goOn() }
+        XCTAssertTrue(model.isDone)
+        XCTAssertNil(try XCTUnwrap(model.record(validFrom: 0)).snapped)
     }
 
     func testTheFocalLengthOfALens() { XCTAssertEqual(CameraLens.focal(angle: 90, width: 1920), 960, accuracy: 1e-9) }

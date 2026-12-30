@@ -53,7 +53,8 @@ struct DataQuality: Sendable {
         add("Khớp giờ hai máy", Self.text(bundle.sync), concern: Self.concern(bundle.sync))
         if let calibration = bundle.calibrations.last(where: \.hasLines) {
             add("Chỗ đặt máy", Self.places(bundle), concern: bundle.standingDoubt)
-            add("Đánh dấu vạch sân", "\(calibration.points.count) điểm, \(LinesFit(calibration).detail)")
+            add("Đánh dấu vạch sân", LinesFit(calibration).detail)
+            if let missing = MissingGround(calibration) { concerns.append(missing.title + ". Buổi sau: " + missing.turn.lowercased() + ".") }
             if bundle.calibrations.contains(where: { !$0.hasLines }), bundle.frames.contains(where: { bundle.calibration(at: $0) == nil }) {
                 concerns.append("Máy quay đã đổi chỗ mà chưa đánh dấu lại vạch, nên một đoạn không có chỗ đứng.")
             }

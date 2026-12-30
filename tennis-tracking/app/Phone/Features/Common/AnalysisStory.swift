@@ -102,7 +102,7 @@ struct AnalysisStory: Equatable {
         case .queued: return "App phân tích từng buổi một, khi app đang mở."
         case .running: return "Rời app thì tạm dừng, mở lại thì làm tiếp."
         case .paused: return "Phần đã làm vẫn còn. Bấm làm tiếp khi bạn muốn."
-        case .needsCalibration: return "Chạm vào các giao điểm vạch trên hình để app tính được chỗ đứng của bạn."
+        case .needsCalibration: return "Kéo khung sân vào vạch thật trên hình để app tính được chỗ đứng của bạn."
         case .needsWearer(let times):
             return session.isLocated ? "Còn \(times.count) chỗ app chưa chắc ai là bạn. Tới khi bạn trả lời, vị trí ở đó để trống."
                 : "App cần bạn chỉ ra mình một lần, ở phút \(Format.clock((times.first ?? 0) - session.videoStart)). Chỗ nào chưa chắc sau đó sẽ hỏi gộp ở cuối."

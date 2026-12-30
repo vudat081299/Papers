@@ -11,6 +11,13 @@ enum CourtGuide {
         static func forehand(of hand: Hand) -> Corner { hand == .right ? .right : .left }
     }
 
+    /// Where the phone was said to stand.
+    struct Stand: Equatable, Sendable {
+        var place = CameraPlace.corner
+        var corner = Corner.left
+        var lens = CameraLens.wide
+    }
+
     /// The recommended place, behind the left corner; the right one mirrors it.
     static func camera(_ lens: CameraLens) -> CourtCamera {
         switch lens {
@@ -57,16 +64,28 @@ enum CourtGuide {
                 (Point2(x: 0, y: inset), Point2(x: service, y: inset)), (Point2(x: 0, y: Court.width - inset), Point2(x: service, y: Court.width - inset))]
     }()
 
+    /// Where the picture from there has a point of the court, in 0…1 image units.
+    static func image(of point: Point2, _ stand: Stand) -> Point2? {
+        let camera = camera(stand.place, stand.lens)
+        guard stand.corner == .right else { return camera.image(of: point) }
+        return camera.image(of: Point2(x: point.x, y: Court.width - point.y)).map { Point2(x: 1 - $0.x, y: $0.y) }
+    }
+
     /// Line ends in 0…1 image units. Only what a player lines up: beyond the net the lines lie too close together to tell apart.
     static func lines(place: CameraPlace = .corner, corner: Corner, lens: CameraLens) -> [(Point2, Point2)] {
-        let camera = camera(place, lens)
-        func spot(_ point: Point2) -> Point2? {
-            guard corner == .right else { return camera.image(of: point) }
-            return camera.image(of: Point2(x: point.x, y: Court.width - point.y)).map { Point2(x: 1 - $0.x, y: $0.y) }
-        }
+        let stand = Stand(place: place, corner: corner, lens: lens)
         return (place == .corner ? outline : half).compactMap { line in
-            guard let from = spot(line.0), let to = spot(line.1) else { return nil }
+            guard let from = image(of: line.0, stand), let to = image(of: line.1, stand) else { return nil }
             return (from, to)
         }
+    }
+}
+
+@MainActor
+extension AppSettings {
+    /// As the camera was set up last.
+    var stand: CourtGuide.Stand {
+        CourtGuide.Stand(place: cameraPlace, corner: guideCorner.flatMap(CourtGuide.Corner.init) ?? .forehand(of: racketHand),
+                         lens: cameraPlace == .corner && wideLens ? .ultraWide : .wide)
     }
 }

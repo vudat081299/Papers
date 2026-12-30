@@ -87,6 +87,12 @@ extension Gallery {
             state.lines = LinesFit(points: 8, error: 0.1, place: .net, standing: StandingAccuracy(depth: 0.7))
             return try await camera(data, .setup(state), step: .lines)
         },
+        GalleryPage("capture-step-lines-missing", isWide: true) { data in
+            var state = prepared
+            state.lens = .wide
+            state.lines = LinesFit(points: 8, error: 0.08, missing: try cutOff())
+            return try await camera(data, .setup(state), step: .lines)
+        },
         GalleryPage("capture-setup-old-lines", isWide: true) { try await camera($0, .setup(offered)) },
         GalleryPage("capture-step-lines-old", isWide: true) { try await camera($0, .setup(offered), step: .lines) },
         GalleryPage("capture-step-lines-old-tall") { try await camera($0, .setup(offered), step: .lines) },
@@ -372,19 +378,17 @@ extension Gallery {
     // MARK: Marking the lines
 
     private static let marking: [GalleryPage] = [
-        GalleryPage("capture-lines-first", isWide: true) { try await lines($0, count: 0) },
-        GalleryPage("capture-lines-half", isWide: true) { try await lines($0, count: 5) },
-        GalleryPage("capture-lines-half-tall") { try await lines($0, count: 5) },
-        GalleryPage("capture-lines-done", isWide: true) { try await lines($0, count: 12) },
-        GalleryPage("capture-lines-done-tall") { try await lines($0, count: 12) },
-        GalleryPage("capture-lines-off", isWide: true) { try await lines($0, count: 12, slip: 45) },
-        GalleryPage("capture-lines-correct", isWide: true) { data in
-            let (still, record) = try await film(data)
-            let model = CalibrationModel(width: Double(still.image.width), height: Double(still.image.height), place: record.cameraPlace, correcting: record.points)
-            return CalibrationView(image: still.image, validFrom: 0, model: model) { _ in }
-        },
-        GalleryPage("capture-lines-pulled", isWide: true) { try await lines($0, count: 12, isPulled: true) },
-        GalleryPage("capture-lines-pulled-tall") { try await lines($0, count: 12, isPulled: true) },
+        GalleryPage("capture-lines-guide", isWide: true) { try await lines($0, .guide) },
+        GalleryPage("capture-lines-guide-tall") { try await lines($0, .guide) },
+        GalleryPage("capture-lines-corners", isWide: true) { try await lines($0, .dragged) },
+        GalleryPage("capture-lines-outside", isWide: true) { try await lines($0, .outside) },
+        GalleryPage("capture-lines-outside-tall") { try await lines($0, .outside) },
+        GalleryPage("capture-lines-crossed", isWide: true) { try await lines($0, .crossed) },
+        GalleryPage("capture-lines-asked", isWide: true) { try await lines($0, .asked) },
+        GalleryPage("capture-lines-asked-tall") { try await lines($0, .asked) },
+        GalleryPage("capture-lines-done", isWide: true) { try await lines($0, .done) },
+        GalleryPage("capture-lines-done-tall") { try await lines($0, .done) },
+        GalleryPage("capture-lines-too-few", isWide: true) { try await lines($0, .tooFew) },
         GalleryPage("capture-old-lines", isWide: true) { try await oldLines($0, .still) },
         GalleryPage("capture-old-lines-tall") { try await oldLines($0, .still) },
         GalleryPage("capture-old-lines-unsure", isWide: true) { try await oldLines($0, .unsure) },
@@ -409,21 +413,38 @@ extension Gallery {
     private static func oldLines(_ data: GalleryData, _ verdict: CameraShift.Verdict, check: CourtLineFinder.Check = .unsure) async throws -> OldLinesView {
         let (still, record) = try await film(data)
         return OldLinesView(image: still.image, old: OldLines(record: record, age: "2 ngày trước", verdict: verdict, check: check),
-                            onKeep: {}, onCorrect: {}, onNew: {}, onCancel: {})
+                            onKeep: {}, onCorrect: {}, onCancel: {})
     }
 
-    /// `slip`: pixels by which two of the taps miss.
-    private static func lines(_ data: GalleryData, count: Int, slip: Double = 0, isPulled: Bool = false) async throws -> CalibrationView {
+    /// How far the player has come.
+    private enum Marked { case guide, dragged, outside, crossed, asked, done, tooFew }
+
+    private static func lines(_ data: GalleryData, _ marked: Marked) async throws -> CalibrationView {
         let (still, record) = try await film(data)
-        let model = CalibrationModel(width: Double(still.image.width), height: Double(still.image.height))
-        let view = try found(Homography(m: record.homography))
-        for (index, name) in model.order.prefix(count).enumerated() {
-            let place = view.toImage(try found(Court.position(named: name)))
-            model.target = name
-            model.place(x: place.x + (index == 2 ? slip : 1), y: place.y + (index == 7 ? slip : 1))
+        let model = CalibrationModel(width: Double(still.image.width), height: Double(still.image.height), from: marked == .guide ? nil : record)
+        let near = try found(model.point("near_base_left_doubles")), other = try found(model.point("near_base_right_doubles"))
+        switch marked {
+        case .guide: break
+        case .dragged, .asked, .done: model.nudge(dx: 1, dy: 0)
+        case .outside: model.move(near.name, x: -0.25 * model.width, y: 1.2 * model.height)
+        case .crossed: model.move(near.name, x: other.px + 0.1 * model.width, y: other.py)
+        // Every corner on the black: nothing in the picture can test the lines.
+        case .tooFew:
+            for handle in model.handles {
+                model.move(handle.name, x: 2.5 * (handle.px - model.width / 2) + model.width / 2, y: 2.5 * (handle.py - model.height / 2) + model.height / 2)
+            }
         }
-        if isPulled { model.show(view) }
+        if [.asked, .done, .tooFew].contains(marked) { await model.goOn() }
+        while marked == .done, model.current != nil { await model.goOn() }
         return CalibrationView(image: still.image, validFrom: 0, model: model) { _ in }
+    }
+
+    /// A phone turned too far to the right to see the left corner.
+    private static func cutOff() throws -> MissingGround {
+        let phone = CourtCamera(eye: Point2(x: -7, y: 5.5), aim: Point2(x: 6, y: 9), lens: .wide)
+        let seen = Court.points.compactMap { point in phone.image(of: point.position).map { (court: point.position, image: Point2(x: $0.x * 1920, y: $0.y * 1080)) } }
+        let map = try found(Homography.fit(image: seen.map(\.image), court: seen.map(\.court)))
+        return try found(MissingGround(CalibrationRecord(validFrom: 0, imageWidth: 1920, imageHeight: 1080, points: [], homography: map.m, rmsM: 0)))
     }
 
     // MARK: The picture

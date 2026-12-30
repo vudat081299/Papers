@@ -8,7 +8,6 @@ struct OldLinesView: View {
     let old: OldLines
     let onKeep: () -> Void
     let onCorrect: () -> Void
-    let onNew: () -> Void
     let onCancel: () -> Void
 
     var body: some View {
@@ -35,12 +34,7 @@ struct OldLinesView: View {
             case .correctOnly:
                 Button("Chỉnh lại", action: onCorrect).buttonStyle(.field)
             }
-            // In one row: on its side the phone has no room for four large buttons below the question.
-            HStack {
-                Button("Đánh dấu mới", action: onNew).buttonStyle(.text(Palette.ink))
-                Spacer(minLength: Space.l)
-                Button("Huỷ", action: onCancel).buttonStyle(.text(Palette.ink))
-            }
+            Button("Huỷ", action: onCancel).buttonStyle(.text(Palette.ink))
         }
         .fieldScreen()
         .preferredColorScheme(.dark)

@@ -16,6 +16,12 @@ extension CaptureModel {
                               rotation: camera.rotation, imageWidth: CaptureEngine.pictureSize.width, imageHeight: CaptureEngine.pictureSize.height)
     }
 
+    private var stand: CourtGuide.Stand {
+        var stand = app.settings.stand
+        stand.lens = lens
+        return stand
+    }
+
     /// A still to mark the lines on. `fromLast`: with the lines marked last, and whether the phone seems to stand where it stood then.
     func marking(fromLast: Bool) async -> Marking? {
         moves.rest()
@@ -25,14 +31,14 @@ extension CaptureModel {
             return nil
         }
         let finder = await lineFinder(for: still)
-        guard let last else { return Marking(still: still, finder: finder) }
+        guard let last else { return Marking(still: still, stand: stand, lines: camera.calibration, finder: finder) }
         var verdict = CameraShift.Verdict.unsure
         if let picture = app.lines.picture.flatMap(CGImage.decoded) { verdict = await PictureMatch.compare(picture, still.image).verdict }
         var old = OldLines(record: last.record, age: Format.ago(Date(timeIntervalSince1970: last.savedAt), now: Date()), verdict: verdict)
         if verdict != .moved, let finder, let lines = Homography(m: last.record.homography) {
             old.check = await Task.detached(priority: .userInitiated) { finder.check(lines) }.value
         }
-        return Marking(still: still, old: old, finder: finder)
+        return Marking(still: still, stand: stand, old: old, finder: finder)
     }
 
     /// Only at 1×: the finder was never tried with the bent picture of the other lens.

@@ -15,10 +15,22 @@ extension CameraPlace {
     /// Metres, over the crossings of the player's half.
     var maxRMS: Double { self == .corner ? TennisConfig.calibrationMaxNearRMS : TennisConfig.calibrationMaxNetRMS }
 
-    /// The crossings to tap, the ends of the player's baseline first: they matter most for where the player stands.
+    /// Enough crossings, and not all of them at the far end, where a fit leaves errors of metres near the camera.
+    func hasEnough(_ crossings: [String]) -> Bool {
+        func count(_ line: String) -> Int { crossings.filter { $0.hasPrefix(line) }.count }
+        return crossings.count >= minPoints && count("near_base_") >= minBaseline && count("near_service_") >= minService && count("near_") >= minNear
+    }
+
+    /// The ends of lines the player drags: the corners of the doubles court, or from the net the ends of the player's baseline and service line.
+    var handles: [String] {
+        self == .corner ? ["near_base_left_doubles", "near_base_right_doubles", "far_base_left_doubles", "far_base_right_doubles"]
+            : ["near_base_left_doubles", "near_base_right_doubles", "near_service_left_singles", "near_service_right_singles"]
+    }
+
+    /// The crossings that test the lines, those of the service line first: a handle on the wrong line shows there at once.
     var crossings: [String] {
         let names = Court.points.map(\.name)
-        let near = names.filter { $0.hasPrefix("near_") }
+        let near = names.filter { $0.hasPrefix("near_service_") } + names.filter { $0.hasPrefix("near_base_") }
         return self == .corner ? near + names.filter { !$0.hasPrefix("near_") } : near
     }
 

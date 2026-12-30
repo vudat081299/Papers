@@ -29,8 +29,13 @@ struct CalibrateVideoView: View {
     /// Those from before the phone was said to have moved: they may still fit.
     private var oldLines: CalibrationRecord? { still.flatMap { spans.restored(at: $0.time).last } }
 
-    /// The film does not say it before the lines are marked, but most sessions are filmed as the last one was.
-    private var place: CameraPlace { model.bundle?.calibrations.last(where: \.hasLines)?.cameraPlace ?? model.app.settings.cameraPlace }
+    /// Starts from the lines this film has already. Without any, most sessions are filmed as the last one was.
+    private func marking(_ still: VideoStill) -> CalibrationModel {
+        let lines = model.bundle?.calibration(at: still.time) ?? oldLines ?? model.bundle?.calibrations.last(where: \.hasLines)
+        var stand = model.app.settings.stand
+        stand.place = lines?.cameraPlace ?? stand.place
+        return CalibrationModel(width: Double(still.image.width), height: Double(still.image.height), stand: stand, from: lines)
+    }
 
     var body: some View {
         NavigationStack {
@@ -41,7 +46,7 @@ struct CalibrateVideoView: View {
         .task(id: second) { await load() }
         .fullScreenCover(isPresented: $isTapping) {
             if let still {
-                CalibrationView(image: still.image, validFrom: holds(from: still.time), place: place) { record in
+                CalibrationView(image: still.image, validFrom: holds(from: still.time), model: marking(still)) { record in
                     Task {
                         await model.calibrate(record)
                         dismiss()

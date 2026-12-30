@@ -88,9 +88,19 @@ Kéo vạch chạm lệch về vạch sơn, và xét vạch cũ còn khớp khô
 | Kéo vạch, trong giới hạn cho phép | 1,303 | đúng 99.2%; chắc 90.6%; sai mà vẫn chắc: 0 |
 | Xét vạch cũ, app nói “khớp” | 290 | 5 lần sai (1.7%), cả năm lệch 0.30–0.35 m |
 
+Bắt đầu từ bốn giao điểm xa nhau nhất thấy trong hình, bản numpy, 110 khung thật để riêng, 1×; chỗ lệch là mô phỏng:
+
+| Bốn điểm lệch | Đúng | Chắc | Sai mà vẫn chắc |
+|---|---|---|---|
+| 5 điểm ảnh | 98% | 92% | 0 / 110 |
+| 10 điểm ảnh | 96% | 90% | 0 / 110 |
+| 20 điểm ảnh | 85% | 78% | 0 / 110 |
+
+Bốn điểm đặt nhầm giao điểm (biên đơn thay biên đôi, nhầm vạch phía xa), lệch thêm 5 điểm ảnh, 40 khung thật để riêng: 170 ca, kéo về đúng 87, không chắc 82, sai mà vẫn chắc 1 (0.39 m, hai góc gần cùng nhầm). Ca không chắc thì app hỏi thêm giao điểm. Phần ấy là **mô phỏng**, góc lệch 5 điểm ảnh, người chơi luôn đặt đúng giao điểm được hỏi: 18 kiểu nhầm vạch (hai ống kính sau góc, và ở lưới) đều lộ ra sau 3–9 lần hỏi, không góc nhầm nào còn trong kết quả, chỗ tệ nhất lệch 0–0.56 m. Không nhầm thì hỏi 4 lần sau góc, 2 lần ở lưới.
+
 - Nhiều ca lấy từ cùng một khung, và chỉ có 55 chỗ đặt máy: số 0 không có nghĩa là không bao giờ sai.
 - Mốc “đúng” cũng do cách kéo này tạo ra rồi soát bằng mắt. So với hiệu chuẩn của bộ dữ liệu thì lệch chừng 0.1–0.2 m.
-- Khoảng 9% khung bị từ chối, sau góc sân nhiều hơn ở lưới. Khi ấy vạch người chơi chạm được giữ nguyên.
+- Khoảng 9% khung bị từ chối, sau góc sân nhiều hơn ở lưới. Khi ấy app hỏi thêm giao điểm.
 - Chưa thử: sân đất nện, sân cỏ, ống kính 0.5×, sân có vạch của môn khác, sân ở Việt Nam.
 - CalTennis có giấy phép CC BY-NC 4.0 (phi thương mại). Các ngưỡng được chọn trên bộ dữ liệu này. Repo không chứa ảnh nào của nó; ảnh trong test do code vẽ.
 - Bản Swift cho cùng câu trả lời với bản numpy trên 42 khung thật chạy thử, và trên sáu ảnh vẽ trong `fixtures/court-lines.json`.
@@ -129,6 +139,7 @@ Hai dòng về một buổi thật của Silent Impact (khai đúng, và cố t�
 
 ## Chưa kiểm được
 
+- Kéo bốn góc, kể cả góc ngoài hình: chưa thử bằng ngón tay trên máy thật, chưa thử ngoài sân.
 - Dò vạch sân trong app: chưa chạy với camera thật. Trên Linux chỉ thử với ảnh vẽ bằng code; bước đổi khung hình sang ảnh xám và góc nhìn camera báo chưa chạy lần nào.
 - **Chưa ai chạy app trên iPhone và Watch thật.** Máy giả lập không có camera, không có cảm biến thật, không nối Watch với iPhone được như ngoài sân.
 - Watch ghi 15 phút liền khi tắt màn hình có đủ 99% số mẫu không; pin tụt bao nhiêu.

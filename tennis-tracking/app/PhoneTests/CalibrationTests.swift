@@ -35,92 +35,62 @@ final class CalibrationTests: XCTestCase {
         XCTAssertFalse(CalibrationSolver.isMirrored(taps(), solution: CalibrationSolver.solve(taps())!))
     }
 
-    /// One crossing tapped three metres off: the fit exists, but the player would be placed wrongly.
-    @MainActor func testAWrongPointIsNotAccepted() {
-        let model = CalibrationModel(width: 1920, height: 1080)
-        for point in taps() where point.px > 0 && point.px < 1920 {
-            model.target = point.name
-            model.place(x: point.px, y: point.py)
-        }
-        XCTAssertTrue(model.isReady)
-        let wrong = "near_service_center"
-        model.target = wrong
-        let image = camera.toImage(Point2(x: 5.485, y: 8.5))
-        model.place(x: image.x, y: image.y)
-        XCTAssertGreaterThan(model.solution?.nearRMS ?? 0, TennisConfig.calibrationMaxNearRMS)
-        XCTAssertEqual(model.worst, wrong)
-        XCTAssertFalse(model.isReady)
-        XCTAssertNil(model.record(validFrom: 1))
-        XCTAssertTrue(model.advice.contains("Chưa dùng được"))
+    /// One crossing three metres off: the fit exists, but the player would be placed wrongly.
+    func testAWrongPointIsNotAccepted() {
+        let wrong = "near_service_center", image = camera.toImage(Point2(x: 5.485, y: 8.5))
+        let points = taps().filter { $0.name != wrong } + [CalibrationPoint(name: wrong, px: image.x, py: image.y)]
+        let solution = CalibrationSolver.solve(points)
+        XCTAssertGreaterThan(solution?.nearRMS ?? 0, TennisConfig.calibrationMaxNearRMS)
+        XCTAssertEqual(solution?.worst, wrong)
+        XCTAssertFalse(CalibrationSolver.isReady(points, solution: solution))
     }
 
     // MARK: From the net
 
-    /// Taps by the names on screen, on a picture from beside the left post. `height`: of the phone.
-    @MainActor private func fromTheNet(height: Double, place: CameraPlace = .net, isSwapped: Bool = false) throws -> CalibrationModel {
-        let model = CalibrationModel(width: 1920, height: 1080, place: place)
+    /// Every crossing on a picture from beside the left post. `height`: of the phone.
+    private func fromTheNet(height: Double) throws -> CalibrationRecord {
         let camera = CourtCamera(eye: CourtGuide.atNet.eye, height: height, aim: CourtGuide.atNet.aim, lens: .wide)
-        for name in CameraPlace.net.crossings {
-            let court = try XCTUnwrap(Court.position(named: name))
-            let image = try XCTUnwrap(camera.image(of: isSwapped ? Point2(x: court.x, y: Court.width - court.y) : court))
-            model.target = name
-            model.place(x: image.x * 1920, y: image.y * 1080)
+        let points = try CameraPlace.net.crossings.map { name in
+            let image = try XCTUnwrap(camera.image(of: XCTUnwrap(Court.position(named: name))))
+            return CalibrationPoint(name: name, px: image.x * 1920, py: image.y * 1080)
         }
-        return model
+        let solution = try XCTUnwrap(CalibrationSolver.solve(points))
+        XCTAssertTrue(CalibrationSolver.isReady(points, solution: solution, place: .net))
+        return CalibrationSolver.record(points, solution: solution, width: 1920, height: 1080, validFrom: 0, place: .net)
     }
 
-    @MainActor func testEightCrossingsFromTheNetAreEnough() throws {
-        let model = try fromTheNet(height: 2)
-        XCTAssertEqual(model.points.count, 8)
-        XCTAssertTrue(model.isReady)
-        let record = try XCTUnwrap(model.record(validFrom: 0))
-        XCTAssertEqual(record.cameraPlace, .net)
+    func testEightCrossingsFromTheNetAreEnough() throws {
+        let record = try fromTheNet(height: 2)
+        XCTAssertEqual(record.points.count, 8)
         let map = try XCTUnwrap(Homography(m: record.homography))
         let player = Point2(x: -1.5, y: 3)
         XCTAssertEqual(map.toCourt(map.toImage(player)).distance(to: player), 0, accuracy: 1e-6)
         XCTAssertFalse(map.isInFront(court: Point2(x: 20, y: 5)), "the other half is behind the phone")
         XCTAssertNil(PictureFocus.landing(isPlayerFar: false, seenBy: record))
-        for name in ["near_service_center", "near_base_left_singles", "near_base_center"] {
-            model.target = name
-            model.removeTarget()
-        }
-        XCTAssertEqual(model.points.count, 5)
-        XCTAssertFalse(model.isReady)
-        XCTAssertTrue(model.advice.contains("Còn thiếu 1 điểm"))
-        let two = try fromTheNet(height: 2)
-        for name in ["near_service_center", "near_service_left_singles"] {
-            two.target = name
-            two.removeTarget()
-        }
-        XCTAssertEqual(two.points.count, 6)
-        XCTAssertFalse(two.isReady, "one on the service line")
-        XCTAssertTrue(two.advice.contains("vạch giao bóng"))
+        let names = record.points.map(\.name)
+        XCTAssertTrue(CameraPlace.net.hasEnough(CameraPlace.net.handles + ["near_base_center", "near_service_center"]))
+        XCTAssertFalse(CameraPlace.net.hasEnough(names.filter { $0.hasPrefix("near_base") } + ["near_service_center"]), "one on the service line")
     }
 
-    @MainActor func testLeftIsLeftInThePicture() throws {
+    func testLeftIsLeftInThePicture() throws {
         let camera = CourtGuide.atNet
         func x(_ name: String) throws -> Double { try XCTUnwrap(camera.image(of: XCTUnwrap(Court.position(named: name)))).x }
         XCTAssertLessThan(try x("near_base_right_doubles"), try x("near_base_left_doubles"))
         XCTAssertEqual(CourtNames.title("near_base_right_doubles", from: .net), "Vạch cuối phía bạn đứng, biên đôi bên trái")
         XCTAssertEqual(CourtNames.title("near_base_right_doubles"), "Vạch cuối gần máy, biên đôi bên phải")
         XCTAssertEqual(CourtNames.title("near_base_center", from: .net), "Vạch cuối phía bạn đứng, dấu ngắn ở giữa")
-        let swapped = try fromTheNet(height: 2, isSwapped: true)
-        XCTAssertFalse(swapped.isReady)
-        XCTAssertTrue(swapped.advice.contains("đổi chỗ"))
-        swapped.move(to: .corner)
-        XCTAssertTrue(swapped.points.isEmpty)
     }
 
-    @MainActor func testALowPhoneIsWarnedOf() throws {
+    func testALowPhoneIsWarnedOf() throws {
         func level(_ height: Double) throws -> StandingAccuracy.Level? {
-            try StandingAccuracy(XCTUnwrap(fromTheNet(height: height).record(validFrom: 0)))?.level
+            try StandingAccuracy(fromTheNet(height: height))?.level
         }
         XCTAssertEqual(try level(1.07), .poor, "clamped to the post")
         XCTAssertEqual(try level(2), .coarse)
         XCTAssertEqual(try level(3), .fine)
         let corner = CalibrationSolver.record(taps(), solution: CalibrationSolver.solve(taps())!, width: 1920, height: 1080, validFrom: 0)
         XCTAssertEqual(StandingAccuracy(corner)?.level, .fine)
-        let low = try LinesFit(XCTUnwrap(fromTheNet(height: 1.07).record(validFrom: 0)))
+        let low = try LinesFit(fromTheNet(height: 1.07))
         XCTAssertEqual(low.readiness, .warning)
         XCTAssertEqual(low.agreement, .good, "the lines fit, only the phone stands low")
         XCTAssertEqual(low.summary, "Vạch khớp, nhưng máy thấp")
@@ -153,28 +123,5 @@ final class CalibrationTests: XCTestCase {
 
     func testEveryCrossingHasAVietnameseName() {
         for point in Court.points { XCTAssertNotEqual(CourtNames.title(point.name), point.name) }
-    }
-
-    @MainActor func testModelAdvice() {
-        let model = CalibrationModel(width: 1920, height: 1080)
-        XCTAssertTrue(model.target.hasPrefix("near_base"))
-        func tap(_ points: [CalibrationPoint]) {
-            for point in points where point.px > 0 && point.px < 1920 {
-                model.target = point.name
-                model.place(x: point.px, y: point.py)
-            }
-        }
-        tap(taps().filter { !$0.name.hasPrefix("near_base") })
-        XCTAssertGreaterThanOrEqual(model.points.count, 8)
-        XCTAssertFalse(model.isReady)
-        XCTAssertNil(model.record(validFrom: 1))
-        XCTAssertTrue(model.advice.contains("vạch cuối gần máy"))
-        tap(taps())
-        XCTAssertTrue(model.isReady)
-        XCTAssertNotNil(model.record(validFrom: 1))
-        model.removeAll()
-        tap(taps(mirrored: true))
-        XCTAssertFalse(model.isReady)
-        XCTAssertTrue(model.advice.contains("đổi chỗ"))
     }
 }

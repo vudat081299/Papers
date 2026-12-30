@@ -17,8 +17,8 @@ struct OldLines: Equatable, Sendable {
 
     var remark: (severity: Severity, text: String) {
         switch (verdict, check) {
-        case (.moved, _): return (.warning, "Máy không còn ở đúng chỗ cũ. Chỉnh lại thì bắt đầu từ các điểm cũ.")
-        case (_, .moved): return (.warning, "Vạch vàng có vẻ lệch khỏi vạch thật. Chỉnh lại thì bắt đầu từ các điểm cũ.")
+        case (.moved, _): return (.warning, "Máy không còn ở đúng chỗ cũ. Chỉnh lại thì kéo tiếp từ vạch cũ.")
+        case (_, .moved): return (.warning, "Vạch vàng có vẻ lệch khỏi vạch thật. Chỉnh lại thì kéo tiếp từ vạch cũ.")
         case (_, .fits): return (.good, "Vạch cũ có vẻ vẫn khớp. Bạn nhìn lại: vạch vàng trùng hết với vạch thật thì bấm Vẫn khớp.")
         case (.still, .unsure): return (.good, "Máy có vẻ vẫn ở chỗ cũ. Vạch vàng trùng hết với vạch thật thì bấm Vẫn khớp.")
         case (.unsure, .unsure): return (.info, "App không so được với hình lần trước. Bạn nhìn giúp: vạch vàng có trùng hết với vạch thật không?")

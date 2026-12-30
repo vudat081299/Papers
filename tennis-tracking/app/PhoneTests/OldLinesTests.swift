@@ -11,14 +11,6 @@ import XCTest
 final class OldLinesTests: XCTestCase {
     private let setup = RememberedLines.Setup(deviceID: "a", phoneModel: "iPhone16,1", place: .corner, lens: "wide", rotation: 0, imageWidth: 1920, imageHeight: 1080)
 
-    private var points: [CalibrationPoint] {
-        let camera = SessionFixture.camera()
-        return CameraPlace.corner.crossings.compactMap { name in
-            let image = camera.toImage(Court.position(named: name)!)
-            return (0...1920).contains(image.x) && (0...1080).contains(image.y) ? CalibrationPoint(name: name, px: image.x, py: image.y) : nil
-        }
-    }
-
     private func remembered() -> RememberedLines { RememberedLines(record: SessionFixture.calibration(), setup: setup, lensPosition: 0.81, savedAt: 1_000) }
 
     func testOnlyTheSameSetupIsOffered() {
@@ -76,35 +68,20 @@ final class OldLinesTests: XCTestCase {
 
     // MARK: Correcting
 
-    @MainActor func testCorrectingGoesFromOldPointToOldPoint() throws {
-        let model = CalibrationModel(width: 1920, height: 1080, place: .corner, correcting: points)
-        XCTAssertGreaterThanOrEqual(points.count, 8)
-        XCTAssertEqual(model.target, points[0].name)
-        XCTAssertFalse(model.isReady, "untouched lines are the old ones")
-        XCTAssertNil(model.record(validFrom: 0))
-        for point in points {
-            XCTAssertEqual(model.target, point.name)
-            model.place(x: point.px + 12, y: point.py - 7)
+    @MainActor func testCorrectingStartsFromTheOldDrawing() throws {
+        let old = SessionFixture.calibration()
+        let model = CalibrationModel(width: old.imageWidth, height: old.imageHeight, from: old)
+        let map = try XCTUnwrap(Homography(m: old.homography))
+        for handle in model.handles {
+            let place = map.toImage(try XCTUnwrap(Court.position(named: handle.name)))
+            XCTAssertEqual(place.distance(to: Point2(x: handle.px, y: handle.py)), 0, accuracy: 1e-6)
         }
-        XCTAssertTrue(model.old.isEmpty)
-        let record = try XCTUnwrap(model.record(validFrom: 3))
-        XCTAssertEqual(record.points.count, points.count)
-        XCTAssertEqual(record.points.first { $0.name == points[0].name }?.px ?? 0, points[0].px + 12, accuracy: 1e-9)
-    }
-
-    @MainActor func testAPointThatIsRightCanStay() {
-        let model = CalibrationModel(width: 1920, height: 1080, place: .corner, correcting: points)
+        XCTAssertFalse(model.canGoOn, "untouched lines are the old ones")
         model.nudge(dx: 1, dy: 0)
-        XCTAssertEqual(model.target, points[0].name, "a nudge is not finished with one step")
-        XCTAssertEqual(model.old.count, points.count - 1)
-        XCTAssertTrue(model.isReady)
-        model.skip()
-        XCTAssertEqual(model.target, points[1].name)
-        model.accept()
-        XCTAssertEqual(model.target, points[2].name)
-        XCTAssertEqual(model.old.count, points.count - 2)
-        model.removeAll()
-        XCTAssertTrue(model.old.isEmpty && model.points.isEmpty)
+        XCTAssertTrue(model.canGoOn)
+
+        let elsewhere = CalibrationModel(width: 1920, height: 1080, stand: .init(place: .net), from: old)
+        XCTAssertEqual(elsewhere.handles, CalibrationModel(width: 1920, height: 1080, stand: .init(place: .net)).handles, "the guide")
     }
 
     // MARK: In words

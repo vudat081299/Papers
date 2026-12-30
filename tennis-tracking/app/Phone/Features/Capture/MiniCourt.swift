@@ -1,17 +1,15 @@
 import SwiftUI
 import TennisCore
 
-/// The court seen from above, turned so that left and right are as in the picture: which crossing comes next, which are done. A tap chooses another one.
+/// The court seen from above, turned so that left and right are as in the picture: which point is under work, which are done.
 @MainActor
 struct MiniCourt: View {
     var place = CameraPlace.corner
-    let done: Set<String>
-    let target: String
-    /// Fits the others worst: it needs another tap.
-    var worst: String?
-    /// Squares the camera can see, when known.
-    var visible: [Point2] = []
-    let onPick: (String) -> Void
+    /// Those that are done.
+    let points: [String]
+    let target: String?
+    /// Squares the camera can see.
+    let visible: [Point2]
     private let frame = CourtFrame.whole
 
     var body: some View {
@@ -19,36 +17,14 @@ struct MiniCourt: View {
             highlight(&context, size)
             dots(&context, size)
         })
-        .overlay {
-            GeometryReader { proxy in
-                Color.clear.contentShape(Rectangle()).onTapGesture { location in
-                    if let nearest = nearest(to: location, in: proxy.size) { onPick(nearest) }
-                }
-            }
-        }
-        .accessibilityRepresentation {
-            Picker("Điểm đang chạm", selection: Binding(get: { target }, set: { onPick($0) })) {
-                ForEach(place.crossings, id: \.self) { name in
-                    Text(CourtNames.title(name, from: place) + (name == worst ? ", lệch nhiều nhất" : done.contains(name) ? ", đã chạm" : "")).tag(name)
-                }
-            }
-        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Sân nhìn từ trên. " + (target.map { "Đang xem: \(CourtNames.title($0, from: place))" } ?? ""))
     }
 
     /// The phone at the net looks the other way. Turned around, a court looks the same.
     private func shown(_ point: Point2) -> Point2 { place == .corner ? point : Point2(x: Court.length - point.x, y: Court.width - point.y) }
 
-    private var crossings: [(name: String, position: Point2)] {
-        place.crossings.compactMap { name in Court.position(named: name).map { (name, shown($0)) } }
-    }
-
-    private func nearest(to location: CGPoint, in size: CGSize) -> String? {
-        func distance(_ point: Point2) -> CGFloat {
-            let place = frame.place(point, in: size)
-            return hypot(place.x - location.x, place.y - location.y)
-        }
-        return crossings.min { distance($0.position) < distance($1.position) }?.name
-    }
+    private var targetPlace: Point2? { target.flatMap(Court.position(named:)).map(shown) }
 
     private func shade(_ context: inout GraphicsContext, _ size: CGSize) {
         let side = frame.metre(in: size)
@@ -60,7 +36,7 @@ struct MiniCourt: View {
 
     /// The two lines that cross at the point, because a name like "biên đơn" is easy to mix up.
     private func highlight(_ context: inout GraphicsContext, _ size: CGSize) {
-        guard let point = Court.position(named: target).map(shown) else { return }
+        guard let point = targetPlace else { return }
         var path = Path()
         for (a, b) in Court.lines where Self.runs(a, b, through: point) {
             path.move(to: frame.place(a, in: size))
@@ -78,18 +54,12 @@ struct MiniCourt: View {
     private func dots(_ context: inout GraphicsContext, _ size: CGSize) {
         // The singles and doubles lines are 1.4 m apart; their marks must not touch.
         let radius: CGFloat = min(6, frame.metre(in: size) * 0.6)
-        for point in crossings where point.name != target {
-            let centre = frame.place(point.position, in: size)
-            let isDone = done.contains(point.name)
-            if point.name == worst {
-                circle(&context, centre, radius * 1.4, Palette.danger)
-                context.draw(Text("!").font(.system(size: radius * 2.2, weight: .heavy)).foregroundStyle(Palette.onAccent), at: centre)
-                continue
-            }
-            circle(&context, centre, isDone ? radius : radius * 0.7, isDone ? Palette.good : .white.opacity(0.5))
-            if isDone { tick(&context, centre, radius) }
+        for point in points where point != target {
+            guard let centre = Court.position(named: point).map({ frame.place(shown($0), in: size) }) else { continue }
+            circle(&context, centre, radius, Palette.good)
+            tick(&context, centre, radius)
         }
-        guard let point = Court.position(named: target).map(shown) else { return }
+        guard let point = targetPlace else { return }
         let centre = frame.place(point, in: size)
         circle(&context, centre, 11, .black.opacity(0.55))
         circle(&context, centre, 7, Palette.ball)

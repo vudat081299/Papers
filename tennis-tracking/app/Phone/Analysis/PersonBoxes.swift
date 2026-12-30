@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import TennisCore
 
 /// Where to look for people in a picture, and which of the boxes found there are whole people. No image library needed.
 enum PersonBoxes {
@@ -21,6 +22,18 @@ enum PersonBoxes {
 
     /// Whether the picture shows where this person stands. The feet of somebody close to the phone, as at the net, lie below it.
     static func showsFeet(_ box: CGRect, in size: CGSize) -> Bool { box.maxY <= size.height * 0.99 }
+
+    /// The ground under a person: the middle of the lower edge of the box is the only part known to be on it. `scale`: from this picture to the
+    /// one the lines were marked on. `nil` when nobody can tell.
+    ///
+    /// Feet below the picture are nearer than its edge. Behind the baseline that hardly matters, seen from a corner; inside the court, or from the
+    /// net, the player may be metres closer.
+    static func ground(under box: CGRect, in size: CGSize, scale: Double, map: Homography, place: CameraPlace) -> Point2? {
+        let foot = Point2(x: box.midX * scale, y: box.maxY * scale)
+        guard map.isBelowHorizon(image: foot) else { return nil }
+        let ground = map.toCourt(foot)
+        return showsFeet(box, in: size) || place == .corner && ground.x < 0 ? ground : nil
+    }
 
     private static func isCut(_ box: CGRect, by region: CGRect, in size: CGSize) -> Bool {
         let (dx, dy) = (edgeShare * region.width, edgeShare * region.height)

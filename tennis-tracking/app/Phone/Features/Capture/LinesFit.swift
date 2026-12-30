@@ -1,7 +1,7 @@
 import Foundation
 import TennisCore
 
-/// How well the tapped crossings agree, in words.
+/// How well the marked crossings agree, in words.
 struct LinesFit: Equatable, Sendable {
     let points: Int
     /// Metres, on the player's half.
@@ -9,21 +9,26 @@ struct LinesFit: Equatable, Sendable {
     let place: CameraPlace
     /// The app pulled the lines onto the paint, so the error says nothing: the points come from the lines.
     let isSnapped: Bool
+    /// Where strokes are hit and the picture does not reach; `nil` when it holds nearly all of it.
+    let missing: MissingGround?
     /// `nil` when it was not worked out.
     let standing: StandingAccuracy?
 
-    init(points: Int, error: Double, place: CameraPlace = .corner, isSnapped: Bool = false, standing: StandingAccuracy? = nil) {
+    init(points: Int, error: Double, place: CameraPlace = .corner, isSnapped: Bool = false, standing: StandingAccuracy? = nil,
+         missing: MissingGround? = nil) {
         self.place = place
         self.isSnapped = isSnapped
         self.standing = standing
+        self.missing = missing
         self.points = points
         self.error = error
     }
 
     init(_ record: CalibrationRecord) {
-        let isTold = CalibrationSolver.nearCount(record.points) > 0
+        let isTold = record.points.contains { $0.name.hasPrefix("near_") }
         let error = isTold ? Homography(m: record.homography).map { CalibrationSolver.nearRMS(record.points, $0) } ?? record.rmsM : record.rmsM
-        self.init(points: record.points.count, error: error, place: record.cameraPlace, isSnapped: record.snapped == true, standing: StandingAccuracy(record))
+        self.init(points: record.points.count, error: error, place: record.cameraPlace, isSnapped: record.snapped == true, standing: StandingAccuracy(record),
+                  missing: MissingGround(record))
     }
 
     var readiness: Severity {
@@ -39,15 +44,18 @@ struct LinesFit: Equatable, Sendable {
         }
     }
 
-    /// What tapping again would not change: from here the feet cannot be placed well.
+    /// What marking again would not change: from here the feet cannot be placed well.
     var concern: (title: String, text: String)? {
         guard let warning = standing?.warning else { return nil }
         return (agreement == .good ? "Vạch khớp tốt, nhưng máy thấp nên chỗ đứng kém chính xác" : "Máy thấp nên chỗ đứng kém chính xác",
-                warning + " Nâng máy cao hơn rồi chạm lại vạch.")
+                warning + " Nâng máy cao hơn rồi đánh dấu lại vạch.")
     }
 
     /// For the row of the step, where there is room for one line.
-    var summary: String { agreement == .good && concern != nil ? "Vạch khớp, nhưng máy thấp" : text }
+    var summary: String {
+        guard agreement == .good else { return text }
+        return concern != nil ? "Vạch khớp, nhưng máy thấp" : missing != nil ? "Vạch khớp, hình thiếu một góc" : text
+    }
 
     var title: String {
         switch CalibrationSolver.quality(error, place) {

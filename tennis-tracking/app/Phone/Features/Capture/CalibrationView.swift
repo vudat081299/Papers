@@ -1,33 +1,28 @@
 import SwiftUI
 import TennisCore
 
-/// Tap the crossings of the court lines on a still picture (feature P5).
+/// Drag the court onto the lines of a still picture (feature P5).
 @MainActor
 struct CalibrationView: View {
     let image: CGImage
     let validFrom: Double
-    /// `nil` when the lens is not known, or not one the finder was tried with.
-    let finder: CourtLineFinder?
     let onDone: (CalibrationRecord) -> Void
     @State private var model: CalibrationModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// `place`: where the phone stands, as far as is known. `model`: points tapped before; `nil` starts from nothing.
-    init(image: CGImage, validFrom: Double, place: CameraPlace = .corner, model: CalibrationModel? = nil, finder: CourtLineFinder? = nil,
-         onDone: @escaping (CalibrationRecord) -> Void) {
+    init(image: CGImage, validFrom: Double, model: CalibrationModel, onDone: @escaping (CalibrationRecord) -> Void) {
         self.image = image
         self.validFrom = validFrom
-        self.finder = finder
         self.onDone = onDone
-        _model = State(initialValue: model ?? CalibrationModel(width: Double(image.width), height: Double(image.height), place: place))
+        _model = State(initialValue: model)
     }
 
     var body: some View {
         FieldLayout {
             header
-            TapPicture(image: image, model: model)
-            pointTools
+            CourtBoard(image: image, model: model)
+            tools
         } panel: {
             if typeSize.isAccessibilitySize {
                 // The court would shrink to a stamp between lines this tall.
@@ -39,11 +34,7 @@ struct CalibrationView: View {
                 court.frame(maxHeight: .infinity)
                 result
             }
-            Button { Task { await finish() } } label: {
-                if model.isSnapping { ProgressView() } else { Text(model.isSnapped ? "Dùng vạch này" : "Tiếp tục") }
-            }
-            .buttonStyle(.field).disabled(!model.isReady)
-            if model.isSnapped { Button("Về điểm tôi chạm") { model.returnToTaps() }.buttonStyle(.text(Palette.ink)) }
+            buttons
         }
         .disabled(model.isSnapping)
         .fieldScreen()
@@ -51,25 +42,18 @@ struct CalibrationView: View {
     }
 
     private var court: some View {
-        MiniCourt(place: model.place, done: Set(model.points.map(\.name)), target: model.target, worst: model.worst, visible: model.visible) { model.target = $0 }
-            .frame(maxWidth: .infinity)
+        MiniCourt(place: model.place, points: model.check?.confirmed.map(\.name) ?? [], target: model.current, visible: model.visible).frame(maxWidth: .infinity)
     }
 
-    /// Lines the app has pulled are looked at first, and used at the next press.
-    private func finish() async {
-        if let finder, await model.snap(with: finder) { return }
-        guard let record = model.record(validFrom: validFrom) else { return }
-        onDone(record)
-        dismiss()
-    }
-
-    /// What to tap now is the title of the screen.
+    /// The point under work is the title of the screen.
     private var header: some View {
         HStack(spacing: Space.m) {
             Button("Huỷ") { dismiss() }.buttonStyle(.text(Palette.ink))
             VStack(spacing: 0) {
-                if !typeSize.isAccessibilitySize { Text("Chạm vào").font(.footnote).foregroundStyle(Palette.faint) }
-                Text(model.title(model.target))
+                if !typeSize.isAccessibilitySize, model.current != nil {
+                    Text(model.stage == .corners ? "Kéo vào vạch thật" : "Điểm này đúng chưa?").font(.footnote).foregroundStyle(Palette.faint)
+                }
+                Text(model.current.map { model.title($0) } ?? "Vạch sân")
                     .font(.headline)
                     .foregroundStyle(Palette.ball)
                     .minimumScaleFactor(0.7)
@@ -79,10 +63,10 @@ struct CalibrationView: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             Menu {
-                Picker("Máy đặt ở đâu", selection: Binding(get: { model.place }, set: { model.move(to: $0) })) {
+                Picker("Máy đặt ở đâu", selection: Binding(get: { model.place }, set: { model.restart(at: $0) })) {
                     ForEach(CameraPlace.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
-                Button("Xoá mọi điểm", systemImage: "trash", role: .destructive) { model.removeAll() }
+                Button("Kéo lại từ khung mẫu", systemImage: "arrow.counterclockwise") { model.restart(at: model.place) }
             } label: {
                 Image(systemName: "ellipsis.circle").font(.title3).frame(width: Touch.small, height: Touch.small).contentShape(Rectangle())
             }
@@ -93,10 +77,8 @@ struct CalibrationView: View {
 
     // MARK: Under the picture
 
-    @ViewBuilder private var pointTools: some View {
-        if model.point(model.target) == nil {
-            Button("Không thấy? Bỏ qua điểm này") { model.skip() }.buttonStyle(.text(Palette.ink))
-        } else {
+    @ViewBuilder private var tools: some View {
+        if model.current != nil {
             SideBySide(alignment: .center) {
                 HStack(spacing: Space.s) {
                     nudge("arrow.left", "Sang trái", -1, 0)
@@ -105,10 +87,7 @@ struct CalibrationView: View {
                     nudge("arrow.right", "Sang phải", 1, 0)
                 }
             } trailing: {
-                HStack(spacing: Space.l) {
-                    if model.old.contains(model.target) { Button("Đúng rồi") { model.accept() }.buttonStyle(.text(Palette.ink)) }
-                    Button("Xoá điểm") { model.removeTarget() }.buttonStyle(.text(Palette.danger))
-                }
+                if model.stage == .crossings { Button("Không thấy điểm này") { model.skip() }.buttonStyle(.text(Palette.ink)) }
             }
         }
     }
@@ -125,20 +104,35 @@ struct CalibrationView: View {
         .buttonRepeatBehavior(.enabled)
         .accessibilityLabel(title)
         .accessibilityHint("Nhích một điểm ảnh")
+        .accessibilityAction(named: "Nhích 20 điểm ảnh") { model.nudge(dx: dx * 20, dy: dy * 20) }
     }
 
-    // MARK: How well the points fit
+    // MARK: How well the lines fit
 
     private var result: some View {
         VStack(spacing: Space.xs) {
-            if let fit = model.fit, !model.isUntouched {
-                StatusPill(severity: fit.readiness, text: fit.text)
-            } else {
-                Text("\(model.points.count)/\(model.place.minPoints) điểm").font(.headline.monospacedDigit()).contentTransition(.numericText())
-            }
-            Text(model.advice + (model.visible.isEmpty ? "" : " Vùng sáng trên sân là chỗ máy thấy.")).font(.footnote).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            if let fit = model.fit { StatusPill(severity: fit.readiness, text: fit.text) }
+            Text(model.advice).font(.footnote).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var buttons: some View {
+        Button(action: goOn) {
+            if model.isSnapping { ProgressView() } else { Text(model.isDone ? "Dùng vạch này" : model.stage == .corners ? "Tiếp tục" : "Đúng rồi") }
+        }
+        .buttonStyle(.field).disabled(!model.canGoOn)
+        if model.stage != .corners { Button("Kéo lại bốn góc") { model.goBack() }.buttonStyle(.text(Palette.ink)) }
+    }
+
+    private func goOn() {
+        guard model.isDone else {
+            Task { await model.goOn() }
+            return
+        }
+        guard let record = model.record(validFrom: validFrom) else { return }
+        onDone(record)
+        dismiss()
     }
 }

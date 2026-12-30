@@ -210,12 +210,7 @@ final class PlayerLocator {
 
         func people(_ regions: [CGRect]) throws -> [(box: CGRect, point: Point2)] {
             try detector.detect(in: frame.image, regions: regions).compactMap { box in
-                // From the net, whoever comes forward stands metres nearer than the lower edge of the picture shows. From a corner the edge
-                // lies behind the baseline, and is as close to a player who steps back there as other places are.
-                guard calibration.cameraPlace == .corner || PersonBoxes.showsFeet(box, in: size) else { return nil }
-                // The middle of the bottom edge is the only part of a person known to be on the ground.
-                let foot = Point2(x: box.midX * scale, y: box.maxY * scale)
-                return map.isBelowHorizon(image: foot) ? (box, map.toCourt(foot)) : nil
+                PersonBoxes.ground(under: box, in: size, scale: scale, map: map, place: calibration.cameraPlace).map { (box, $0) }
             }
         }
 

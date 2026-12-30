@@ -87,7 +87,7 @@ extension CaptureModel {
         picture.setDimmed(true)
     }
 
-    private var corner: CourtGuide.Corner { app.settings.guideCorner.flatMap(CourtGuide.Corner.init) ?? .forehand(of: app.settings.racketHand) }
+    private var corner: CourtGuide.Corner { app.settings.stand.corner }
     private var openTrials: [Trial] { app.trials.filter { $0.nextIndex != nil } }
 
     /// The taps that need nothing but the model.

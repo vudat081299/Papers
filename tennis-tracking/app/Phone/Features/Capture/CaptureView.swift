@@ -28,7 +28,7 @@ struct CaptureView: View {
                 if marking == nil { model.close() }
             }
             .fullScreenCover(item: $marking, onDismiss: { model.moves.goOn() }) { marking in
-                MarkingView(marking: marking, place: model.app.settings.cameraPlace) { record in
+                MarkingView(marking: marking) { record in
                     Task { await model.useCalibration(record, on: marking.still) }
                 }
             }
