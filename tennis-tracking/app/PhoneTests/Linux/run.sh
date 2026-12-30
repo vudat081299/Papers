@@ -14,7 +14,7 @@ find "$APP/Phone" "$APP/Shared" "$APP/PhoneTests" -name '*.swift' -print0 | xarg
 echo "parse: ok"
 
 # Files without Apple frameworks, plus those whose frameworks have a stub.
-grep -rLE '^(@preconcurrency )?import (SwiftUI|UIKit|AVFoundation|Charts|Vision|CoreML|CoreImage|HealthKit|Security|Network)$' --include='*.swift' "$APP/Phone" "$APP/Shared" \
+grep -rLE '^(@preconcurrency )?import (SwiftUI|UIKit|AVFoundation|Charts|Vision|CoreML|CoreMotion|CoreImage|HealthKit|Security|Network)$' --include='*.swift' "$APP/Phone" "$APP/Shared" \
   | while read -r file; do cp "$file" "$SOURCES/"; done
 cp "$APP/Phone/Analysis/PlayerLocator.swift" "$HERE/Stubs/Media/Media.swift" "$HERE/Stubs/Cloud/Cloud.swift" "$SOURCES/"
 for name in CoreImage CoreGraphics CryptoKit WatchConnectivity os CShim; do cp -R "$HERE/Stubs/$name" "$OUT/Sources/$name"; done

@@ -5,7 +5,7 @@ import TennisCore
 @MainActor
 struct CaptureView: View {
     @State private var model: CaptureModel
-    @State private var snapshot: Snapshot?
+    @State private var marking: Marking?
     @State private var films: [ClosedFilm] = []
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -24,11 +24,11 @@ struct CaptureView: View {
             .task { if model.phase == .preparing { await model.open() } }
             .onDisappear {
                 // The calibration cover may count as leaving; the camera must stay as it is behind it.
-                if snapshot == nil { model.close() }
+                if marking == nil { model.close() }
             }
-            .fullScreenCover(item: $snapshot) { snapshot in
-                CalibrationView(image: snapshot.image, validFrom: snapshot.time, place: model.app.settings.cameraPlace) { record in
-                    Task { await model.useCalibration(record) }
+            .fullScreenCover(item: $marking, onDismiss: { model.moves.goOn() }) { marking in
+                MarkingView(marking: marking, place: model.app.settings.cameraPlace) { record in
+                    Task { await model.useCalibration(record, on: marking.still) }
                 }
             }
             .sheet(isPresented: Binding(get: { !films.isEmpty }, set: { if !$0 { films = [] } })) { ClosedFilmView(films: films) }
@@ -76,13 +76,10 @@ struct CaptureView: View {
     private func act(_ action: CaptureAction) {
         switch action {
         case .close: dismiss()
-        case .markLines: Task { snapshot = await model.camera.still() }
+        case .markLines: Task { marking = await model.marking(fromLast: false) }
+        case .lookAtOldLines: Task { marking = await model.marking(fromLast: true) }
         case .lookBack: Task { films = await model.closedFilms() }
         default: model.act(action)
         }
     }
-}
-
-extension Snapshot: Identifiable {
-    var id: Double { time }
 }

@@ -11,6 +11,8 @@ final class CalibrationModel {
     private(set) var place: CameraPlace
     private(set) var points: [CalibrationPoint] = []
     private(set) var solution: CalibrationSolver.Solution?
+    /// Points of an earlier picture that nobody has put right on this one yet.
+    private(set) var old: Set<String> = []
     /// The crossing the next tap is for.
     var target: String
 
@@ -23,6 +25,18 @@ final class CalibrationModel {
         target = place.crossings[0]
     }
 
+    /// Starts from points that nearly fit. Each tap puts one right and goes on to the next; a point that is right already can stay.
+    convenience init(width: Double, height: Double, place: CameraPlace, correcting points: [CalibrationPoint]) {
+        self.init(width: width, height: height, place: place)
+        self.points = points
+        old = Set(points.map(\.name))
+        target = order.first(where: old.contains) ?? order[0]
+        solve()
+    }
+
+    /// Lines nobody has touched would only repeat the old ones, for which there is a button of its own.
+    var isUntouched: Bool { !old.isEmpty && old.count == points.count }
+
     /// Left and right change sides with it, so what was tapped before means something else now.
     func move(to place: CameraPlace) {
         self.place = place
@@ -31,7 +45,7 @@ final class CalibrationModel {
 
     func title(_ name: String) -> String { CourtNames.title(name, from: place) }
 
-    var isReady: Bool { CalibrationSolver.isReady(points, solution: solution, place: place) }
+    var isReady: Bool { !isUntouched && CalibrationSolver.isReady(points, solution: solution, place: place) }
 
     /// `nil` until there are enough points: a few always fit well, which says nothing.
     var fit: LinesFit? {
@@ -54,36 +68,48 @@ final class CalibrationModel {
     func point(_ name: String) -> CalibrationPoint? { points.first { $0.name == name } }
 
     func place(x: Double, y: Double) {
-        let wasNew = point(target) == nil
+        let wasOpen = point(target) == nil || old.contains(target)
+        set(x: x, y: y)
+        if wasOpen { skip() }
+    }
+
+    private func set(x: Double, y: Double) {
         let placed = CalibrationPoint(name: target, px: min(max(0, x), width), py: min(max(0, y), height))
         points.removeAll { $0.name == target }
         points.append(placed)
+        old.remove(target)
         solve()
-        if wasNew { skip() }
     }
 
     /// Fine correction for a point that is already placed.
     func nudge(dx: Double, dy: Double) {
         guard let current = point(target) else { return }
-        place(x: current.px + dx, y: current.py + dy)
+        set(x: current.px + dx, y: current.py + dy)
     }
 
     func removeTarget() {
         points.removeAll { $0.name == target }
+        old.remove(target)
         solve()
     }
 
     func removeAll() {
-        points = []
+        (points, old) = ([], [])
         solution = nil
         target = order[0]
     }
 
-    /// Goes to the next crossing without a point; stays when every one is done.
+    /// The old point is right on this picture as well.
+    func accept() {
+        old.remove(target)
+        skip()
+    }
+
+    /// Goes to the next crossing: one that is still to be put right, or else one without a point. Stays when every one is done.
     func skip() {
         guard let now = order.firstIndex(of: target) else { return }
         let rest = order[(now + 1)...] + order[..<now]
-        if let next = rest.first(where: { point($0) == nil }) { target = next }
+        if let next = rest.first(where: { old.isEmpty ? point($0) == nil : old.contains($0) }) { target = next }
     }
 
     func record(validFrom: Double) -> CalibrationRecord? {
@@ -93,6 +119,7 @@ final class CalibrationModel {
 
     /// One short sentence: what is still missing, or how good the fit is.
     var advice: String {
+        if isUntouched { return "Chạm lại từng điểm cho trùng vạch thật. Điểm nào đã trùng thì bấm Đúng rồi." }
         if let solution, CalibrationSolver.isMirrored(points, solution: solution) {
             return "Trái và phải đang bị đổi chỗ. Xoá mọi điểm rồi chạm lại, trái là bên trái khi nhìn từ máy. "
                 + "Nếu vẫn vậy, xem lại chỗ đặt máy đã chọn."

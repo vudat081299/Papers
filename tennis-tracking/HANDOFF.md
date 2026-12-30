@@ -4,8 +4,6 @@
 
 ## ĐANG LÀM
 
-- SPEC đã ghi trước code: “Máy bị xê dịch”, “Dùng lại vạch sân” (mục 4).
-
 ## CHƯA LÀM
 
 - App iPhone chỉ chung với trang web câu mất bóng ở đâu và lời khuyên (`Advice.swift`); các câu khác ở tab Trả lời tính riêng nên số có thể khác web, và chưa có đường chạy từng pha. Muốn có thì viết `tennis-dashboard-ask.js`, `tennis-dashboard-facts.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
@@ -40,6 +38,13 @@ Thử trên iPhone và Watch thật, theo thứ tự:
    - Bật “Chỉ giữ đoạn có bóng” và quay 20 phút, một máy khác quay cả buổi để đối chiếu, một lần đeo Watch, một lần không. Đếm số cú bị bỏ mất. Xem hình và tiếng còn khớp sau chỗ bỏ, máy nóng tới đâu. Thử cả lúc có cuộc gọi đến. Chưa thử xong thì đừng dùng cho buổi không quay lại được.
    - Tạm dừng: bấm giờ từ “Quay tiếp” tới khung hình đầu (giờ đầu của `frames-2.tfrm`); hình trước và sau có nét như nhau không; có cuộc gọi, khoá máy, rời app lúc đang tạm dừng thì camera phải vẫn tắt.
    - Tạm dừng hai lần rồi Stop: ba đoạn phải ghép thành một, cú và video khớp ở cả ba. Báo “khác” thì xem `log.txt`.
+   - Máy bị xê dịch (mọi ngưỡng còn là giả định; `log.txt` ghi từng lần so, dòng `place:`, kèm số điểm ảnh):
+     - Để yên 30 phút lúc nắng đổi và có người chạy qua: đếm số lần báo nhầm. Bấm “Vạch vẫn khớp” rồi xem chỗ đứng có đủ không.
+     - Cúi máy 0.5°, 1°, 2° (đo bằng app Thước đo), rồi xoay ngang chừng 2°: bao lâu thì báo, giờ báo có đúng không, Watch có rung không.
+     - Chân máy ngoài gió 10 phút: số dòng `place:` trong `log.txt`.
+     - Tạm dừng, không chạm máy, quay tiếp: không được báo. Tạm dừng, dời máy, quay tiếp: phải báo từ lúc tạm dừng.
+     - Đánh dấu vạch, Stop, hôm sau đặt lại máy: vạch cũ có được mời không, “Chỉnh lại” nhanh hơn “Đánh dấu mới” bao nhiêu.
+     - Lần đầu mở camera trên máy thật có hỏi quyền chuyển động không.
    - Ghi tiếp buổi này sau 5 phút và 29 phút, cả khi app Watch đã đóng.
    - 120 phút có hai lần tạm dừng: pin tụt bao nhiêu, máy nóng tới đâu, so với quay liền.
    - Quay một buổi không cần Watch: xem đoạn có bóng, xuất một đoạn và cả buổi, rồi bỏ các lúc nghỉ.

@@ -434,6 +434,30 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(CalibrationSpans([unknown(50, settled: 50), lines(50)]).record(at: 0), lines(50))
     }
 
+    func testAFalseAlarmIsTakenBackByCopies() {
+        func lines(_ from: Double, _ rms: Double = 0.1) -> CalibrationRecord {
+            CalibrationRecord(validFrom: from, imageWidth: 1920, imageHeight: 1080, points: [], homography: Array(repeating: 1, count: 9), rmsM: rms)
+        }
+        func unknown(_ from: Double, settled: Double) -> CalibrationRecord { CalibrationRecord(unknown: CalibrationRecord.moved, from: from, settledT: settled) }
+
+        XCTAssertEqual(CalibrationSpans([]).restored(at: 5), [])
+        XCTAssertEqual(CalibrationSpans([lines(100)]).restored(at: 200), [], "nobody doubts them")
+        XCTAssertEqual(CalibrationSpans([unknown(100, settled: 110)]).restored(at: 200), [], "there were none before")
+        // Two alarms, and only then the player looks.
+        var records = [lines(100), unknown(200, settled: 210), unknown(300, settled: 320)]
+        XCTAssertEqual(CalibrationSpans(records).restored(at: 250), [lines(200)], "what came later is another matter")
+        let restored = CalibrationSpans(records).restored(at: 400)
+        XCTAssertEqual(restored, [lines(200), lines(300)])
+        records += restored
+        XCTAssertTrue([150, 200, 205, 299, 300, 310, 400].allSatisfy { CalibrationSpans(records).record(at: $0)?.rmsM == 0.1 })
+        XCTAssertEqual(CalibrationSpans(records).restored(at: 400), [])
+        // An alarm right at the start of the film, and one after other lines were marked.
+        XCTAssertEqual(CalibrationSpans([lines(100), unknown(100, settled: 105)]).restored(at: 200), [lines(100)])
+        records = [lines(100), unknown(200, settled: 210), lines(210, 0.2), unknown(300, settled: 320)]
+        XCTAssertEqual(CalibrationSpans(records).restored(at: 330), [lines(300, 0.2)])
+        XCTAssertEqual(CalibrationSpans(records).restored(at: 205), [lines(200)])
+    }
+
     func testARecordWithoutLinesSurvivesItsFile() throws {
         let record = CalibrationRecord(unknown: CalibrationRecord.reopened, from: 7, settledT: 7)
         let data = try TennisJSON.encode(record)

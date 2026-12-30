@@ -35,6 +35,8 @@ public struct CalibrationRecord: Codable, Equatable, Sendable {
 
     /// The session went on after the phone was taken away.
     public static let reopened = "reopened"
+    /// The phone was bumped or turned while it filmed.
+    public static let moved = "moved"
 
     public init(validFrom: Double, imageWidth: Double, imageHeight: Double, points: [CalibrationPoint],
                 homography: [Double], rmsM: Double, place: CameraPlace? = nil) {
