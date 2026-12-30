@@ -150,6 +150,9 @@ final class SenseTests: XCTestCase {
         options.usesSound = false
         options.usesWatch = false
         XCTAssertEqual(state(options).rows.map(\.title), ["Hình", "Trạng thái", "Camera"])
+        report.seemsEmpty = true
+        XCTAssertEqual(state(saving).rows.last?.text, "60 hình/giây, nếu đang quay thì xuống 5 vì sân trống")
+        XCTAssertEqual(state(saving, isFilming: true).rows.last?.text, "60 hình/giây vì sân trống")
         report.people = nil
         XCTAssertEqual(state(saving).rows[0].text, "Tìm không được, nên giữ đủ hình")
     }

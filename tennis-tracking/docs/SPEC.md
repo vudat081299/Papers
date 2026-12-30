@@ -428,6 +428,17 @@ Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm thì t�
 
 Bảng nhận diện là đoán của lúc ấy; cách giữ hình thì quyết định sau. Mỗi dấu, mỗi tiếng bị loại, mỗi lần vào và ra pha lúc đang quay được ghi vào `log.txt`.
 
+**Sân trống** (`CameraPace`, chỉ khi đang quay). Camera xuống `empty_fps` khi có đủ mọi điều sau; thiếu một điều thì quay đủ hình:
+
+- `empty_looks` lần nhìn liền nhau không thấy ai, lần cuối cách không quá `look_every_s` + 3 giây. Lần nhìn bị lỗi, hay máy nóng nên thôi nhìn, thì không tính là trống.
+- Từ lúc camera mở lần này đã thấy người ít nhất một lần. Góc đặt máy xấu thì không bao giờ thấy ai.
+- Đã quay đủ 60 giây (`play_keep_first`), và không trong lượt thử.
+- Micro có tiếng, và `play_end_s` giây qua không có tiếng bóng hay đường bóng nào.
+
+Lúc sân trống nhìn mỗi giây một lần, kể cả khi máy nóng. Thấy người hay nghe tiếng bóng thì lên lại ngay. Không dùng Watch, vì tin của nó tới muộn. Tạm dừng, camera bị ngắt, Stop: trả camera về đủ hình trước.
+
+`HitListener` báo muộn chừng 1 giây. Nếu cú đầu tiên tới lúc máy đang ở FPS thấp mà chưa thấy người, cú ấy chỉ có vài khung. Thường thì người vào sân đã bị nhìn thấy trước đó vài giây.
+
 Mặc định của `min_loudness_db`, `min_tennis_confidence`, và các ngưỡng của đường bay (`BallPath`) là số đoán, **chưa thử trên sân**. `playing_tennis` là nhãn cho tiếng một trận tennis; nó tách một cú đánh khỏi tiếng gắt khác tốt tới đâu thì chưa đo.
 
 ### Đoạn có bóng

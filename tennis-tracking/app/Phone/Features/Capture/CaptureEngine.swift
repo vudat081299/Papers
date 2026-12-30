@@ -94,6 +94,11 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private var hasGivenUp = false
     private lazy var senses = CourtSenses(queue: media) { [weak self] in self?.take($0) }
     private var board = SenseBoard(CaptureOptions())
+    private var options = CaptureOptions()
+    /// Begins with the first picture after the camera was away.
+    private var pace: CameraPace?
+    /// The camera takes the few pictures of an empty court. Only while filming.
+    private var isSlow = false
     private var waiting: [CheckedContinuation<Snapshot, Error>] = []
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {
@@ -174,6 +179,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                 self.media.async {
                     self.away = .player
                     self.isInterrupted = true
+                    self.endPace()
                     self.failSnapshots()
                     if let recorder = self.run?.recorder {
                         self.run?.recorder = nil
@@ -199,6 +205,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             // Pictures already on their way must neither count as filming again nor open a file, which the background refuses.
             self.away = CameraPause.reason(now: self.away, new: reason)
             self.isInterrupted = true
+            self.endPace()
             self.failSnapshots()
             // Before the file is closed: that takes a while, and "filming again" must not overtake it.
             self.onEvent(.interrupted(reason))
@@ -331,21 +338,30 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     func use(_ calibration: CalibrationRecord?) { media.async { self.senses.use(calibration) } }
 
     private func lookAndListen(_ options: CaptureOptions) {
+        self.options = options
         senses.use(options)
         board = SenseBoard(options)
+        pace = nil
     }
 
     private func setFrameRate(_ framesPerSecond: Int) {
         control.async {
             self.framesPerSecond = framesPerSecond
-            guard let camera = self.device else { return }
-            do {
-                try camera.lockForConfiguration()
-                defer { camera.unlockForConfiguration() }
-                camera.setFrameRate(framesPerSecond)
-            } catch {
-                Log.fail(.capture, "change to \(framesPerSecond) pictures a second", error)
-            }
+            self.applyFrameRate()
+        }
+    }
+
+    /// On `control`. Tries until it works: a camera that stays slow would lose a play.
+    private func applyFrameRate() {
+        guard let camera = device else { return }
+        let wanted = framesPerSecond
+        do {
+            try camera.lockForConfiguration()
+            defer { camera.unlockForConfiguration() }
+            camera.setFrameRate(wanted)
+        } catch {
+            Log.fail(.capture, "change to \(wanted) pictures a second", error)
+            control.asyncAfter(deadline: .now() + 0.5) { if self.framesPerSecond == wanted { self.applyFrameRate() } }
         }
     }
 
@@ -402,6 +418,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             media.async {
                 guard let run = self.run else { return continuation.resume(throwing: CaptureFailure.notRunning) }
                 self.hasGivenUp = true
+                self.endPace()
                 self.run?.recorder = nil
                 if let recorder = run.recorder { self.close(recorder) }
                 // An earlier file may still be closing, after the app was left for instance.
@@ -489,6 +506,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     func setBlock(since start: Double?) {
         media.async {
             self.run?.blockStart = start
+            if start != nil { self.setSlow(false) }
             self.run?.recorder?.setBlock(since: start)
         }
     }
@@ -504,12 +522,36 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     /// What `senses` found out.
     private func take(_ news: SenseNews) {
+        pace?.take(news)
+        // At one picture a second the next one is far away.
+        if isSlow { keepPace(at: Self.hostTime() + shift) }
         let lines = board.take(news)
         if run != nil { lines.forEach { Log.note(.capture, $0) } }
     }
 
+    /// How many pictures the camera takes from now on.
+    private func keepPace(at time: Double) {
+        if pace == nil { pace = CameraPace(options, from: time) }
+        pace?.isTrial = run?.blockStart != nil
+        setSlow(run != nil && pace?.isSlow(at: time) == true)
+    }
+
+    /// Before every stop, or the next picture after it would come late.
+    private func endPace() {
+        pace = nil
+        setSlow(false)
+    }
+
+    private func setSlow(_ slow: Bool) {
+        guard slow != isSlow else { return }
+        isSlow = slow
+        let rate = slow ? options.emptyFPS : options.framesPerSecond
+        Log.note(.capture, "\(slow ? "the court is empty" : "somebody may play"), \(rate) fps")
+        setFrameRate(rate)
+    }
+
     private func report(at time: Double) {
-        guard let (report, line) = board.see(at: time, level: senses.level) else { return }
+        guard let (report, line) = board.see(at: time, level: senses.level, seemsEmpty: pace?.isSlow(at: time) == true) else { return }
         if run != nil, let line { Log.note(.capture, line) }
         onEvent(.sensed(report))
     }
@@ -564,8 +606,10 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCapture
         }
         answerSnapshots(sample)
         if senses.isOn {
-            senses.see(sample, isSlow: false)
-            report(at: CMSampleBufferGetPresentationTimeStamp(sample).seconds)
+            let time = CMSampleBufferGetPresentationTimeStamp(sample).seconds
+            keepPace(at: time)
+            senses.see(sample, isSlow: isSlow)
+            report(at: time)
         }
         guard run != nil else { return }
         if run?.recorder == nil, !hasGivenUp, away == nil { openRecorder() }

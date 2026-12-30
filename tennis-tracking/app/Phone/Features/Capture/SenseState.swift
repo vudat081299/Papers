@@ -80,7 +80,11 @@ struct SenseState: Equatable, Sendable {
         return Row(title: "Trạng thái", text: "Đang trong pha bóng, nhờ \(sources.joined(separator: ", "))", isOn: true)
     }
 
-    private func camera(_ report: SenseReport) -> Row { Row(title: "Camera", text: "\(report.framesPerSecond) hình/giây") }
+    private func camera(_ report: SenseReport) -> Row {
+        let rate = "\(report.framesPerSecond) hình/giây"
+        guard options.slowsCamera, report.seemsEmpty else { return Row(title: "Camera", text: rate) }
+        return Row(title: "Camera", text: isFilming ? "\(rate) vì sân trống" : "\(rate), nếu đang quay thì xuống \(options.emptyFPS) vì sân trống")
+    }
 
     private func seconds(_ time: Double, _ report: SenseReport) -> String { "\(Int(max(0, report.now - time))) giây" }
     private func ago(_ time: Double, _ report: SenseReport) -> String { "cách đây \(seconds(time, report))" }
