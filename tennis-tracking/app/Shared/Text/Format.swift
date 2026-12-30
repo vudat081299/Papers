@@ -27,6 +27,14 @@ enum Format {
 
     static func dayAndTime(_ date: Date) -> String { "\(shortDay(date)), \(time(date))" }
 
+    /// "20 phút trước", for something the player did.
+    static func ago(_ date: Date, now: Date) -> String {
+        let minutes = Int(max(0, now.timeIntervalSince(date)) / 60)
+        if minutes < 1 { return "vừa xong" }
+        if minutes < 60 { return "\(minutes) phút trước" }
+        return minutes < 24 * 60 ? "\(minutes / 60) giờ trước" : "\(minutes / (24 * 60)) ngày trước"
+    }
+
     /// 75 becomes "1:15"; 3,675 becomes "1:01:15".
     static func clock(_ seconds: Double) -> String {
         guard seconds.isFinite else { return "–" }
