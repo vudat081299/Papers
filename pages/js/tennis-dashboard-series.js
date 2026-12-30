@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-series.js — hình có một cột cho mỗi buổi.
-   TD.ui.series(card, {label, pick, axis(rows) → {max, fmt, ticks, yLabel}, draw(svg, r, i, cx, bw, y), tip(r), date(r)}) → {update(rows)}. Rê, chạm hoặc ← → để đọc từng cột; bấm, Enter để mở buổi. */
+   TD.ui.series(card, {label, pick, axis(rows) → {max, fmt, ticks, yLabel}, draw(svg, r, i, cx, bw, y), tip(r), date(r), height, least: bề rộng nhỏ nhất}) → {update(rows)}. Rê, chạm hoặc ← → để đọc từng cột; bấm, Enter để mở buổi. */
 (function () {
   'use strict';
   var TD = window.TD, U = TD.ui;
@@ -8,7 +8,7 @@
       live = h('span', { class: 'k-sr', role: 'status' }), box = h('div'), tip, rows = [], at = -1, geo = null, shade = null;
     host.append(box, live); tip = U.tip(host);
     function paint() {
-      var w = V.innerW(card.stage, 240, 2400), ax = o.axis(rows), H = o.height || 236, step, every, lastX = -99;
+      var w = V.innerW(card.stage, o.least || 240, 2400), ax = o.axis(rows), H = o.height || 236, step, every, lastX = -99;
       var svg, f, y, band;
       box.replaceChildren();
       svg = V.svg(box, { w: w, h: H, label: o.label });

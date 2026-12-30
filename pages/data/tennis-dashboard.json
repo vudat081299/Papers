@@ -28,7 +28,8 @@
         "**Nhịp tim của một cú**: số Watch đo gần cú nhất, cách không quá 15 giây. Xa hơn thì để trống.",
         "**Pha**: các cú của bạn cách nhau không quá 5 giây; cú hỏng kết thúc pha. Trang không biết bóng và đối thủ ở đâu.",
         "**Clear, Hint** ở Questions: trang so trong từng buổi rồi hỏi các buổi có nói giống nhau không. Clear cần ít nhất 6 buổi, và mức lệch mà nếu thật ra không có gì thì riêng may rủi chỉ tạo ra dưới 1 trên 1,000 lần. Hint chỉ cần dưới 1 trên 20.",
-        "**Dấu “—”**: không có số đo. Mục Devices của từng buổi ghi rõ thiết bị không đo được, hay có đo mà bị mất."
+        "**Health**: thời gian chơi là lúc Watch ghi được; buổi không có Watch thì là lúc quay, trừ lúc tạm dừng. 7 ngày và 30 ngày đếm lùi từ bây giờ. Nhịp tim trung bình lấy trên mọi số đo. Vùng nhịp tim tính theo phần trăm nhịp tim tối đa: vùng 1 từ 50%, rồi cứ thêm 10% là một vùng; mỗi số đo tính tới số kế tiếp, nhiều nhất 15 giây.",
+        "**Dấu “—”**: không có số đo. Ở Health là “–”, kèm lý do. Mục Devices của từng buổi ghi rõ thiết bị không đo được, hay có đo mà bị mất."
        ]
       }
      ]
@@ -41,7 +42,7 @@
        "type": "ul",
        "items": [
         "Bấm một buổi ở Overview để mở buổi ấy. Trong Session, bấm một cú thì mọi hình tô cùng cú ấy.",
-        "Bộ lọc chỉ có ở Swing và Strokes. Ba trang kia tính trên mọi buổi.",
+        "Bộ lọc chỉ có ở Swing và Strokes. Bốn trang kia tính trên mọi buổi.",
         "Session: bấm một con số để xem nó qua các buổi, bấm một pha để xem lại pha ấy, kéo ngang trên dòng thời gian để phóng to.",
         "Bàn phím: Tab tới hình, {kbd|←} {kbd|→} để đi từng cú hoặc từng buổi, {kbd|Enter} để mở buổi, {kbd|Esc} để bỏ chọn."
        ]
@@ -60,7 +61,8 @@
         "**Từ file**: trang đọc file ngay trong trình duyệt và nhớ ở máy này. Nội dung file không được gửi đi.",
         "Hai nguồn không trộn vào nhau: có cả hai thì chọn **From account** hoặc **From files** ở đầu trang.",
         "Mở thêm file lúc nào cũng được: buổi trùng nhau thì bản xuất sau được giữ.",
-        "**Clear data** xoá các buổi mở từ file khỏi trình duyệt. File gốc và dữ liệu trên iPhone không bị đụng tới."
+        "**Nhịp tim tối đa** gõ ở Health chỉ nằm trong trình duyệt này, không gửi đi đâu. Số đi kèm dữ liệu từ app thì được dùng trước.",
+        "**Clear data** xoá các buổi mở từ file, và nhịp tim tối đa đã gõ, khỏi trình duyệt. File gốc và dữ liệu trên iPhone không bị đụng tới."
        ]
       }
      ]
@@ -118,6 +120,32 @@
     "over_request_rate_limit": "Bạn thử quá nhiều lần. Hãy đợi vài phút.",
     "signup_disabled": "Máy chủ đang tắt đăng ký mới.",
     "other": "Chưa làm được. Hãy thử lại."
+   }
+  },
+  "health": {
+   "played": "Tính cả lúc nghỉ giữa các pha.",
+   "kcal": "Phần do vận động, Watch ước tính.",
+   "watch": "Mọi bước đi lại trong buổi, cả lúc nhặt bóng.",
+   "video": "Chỉ cộng lúc thấy bạn trong hình.",
+   "heart": "Chấm là trung bình của buổi, vạch ngang là cao nhất.",
+   "zones": "Thời gian giữa hai số đo liền nhau, nhiều nhất 15 giây mỗi lần.",
+   "see": "Hình trong mỗi thẻ là từng buổi trong 30 ngày, phần đậm là quãng đang xem. Bấm một buổi để xem riêng. Hai quãng đường đo bằng hai cách nên không cộng vào nhau.",
+   "seen": "Thấy bạn trong {time}.",
+   "some": "Có số ở {n} trên {all} buổi.",
+   "noSessions": "Không có buổi nào trong {n} ngày qua.",
+   "none": "Không buổi nào trong {n} ngày qua có số này.",
+   "noMax": "Cần nhịp tim tối đa để chia vùng. Điền trong Cài đặt của app trên iPhone, hoặc gõ ở dưới.",
+   "maxApp": "Nhịp tim tối đa: {n} bpm, lấy từ app trên iPhone.",
+   "maxOwn": "Chỉ lưu trong trình duyệt này. Để trống rồi Save là xoá.",
+   "maxBad": "Gõ một số nguyên từ 120 tới 230.",
+   "why": {
+    "played": "Không rõ buổi này dài bao lâu.",
+    "noWatch": "Buổi này quay không cần Watch.",
+    "notSent": "Watch không đưa số này: có thể app chưa được phép đọc, hoặc bản app cũ chưa ghi.",
+    "empty": "Dữ liệu của buổi này không có số ấy.",
+    "noVideo": "Buổi này không có video.",
+    "clock": "Chưa khớp được giờ giữa Watch và video.",
+    "unseen": "Video chưa cho biết chỗ đứng."
    }
   },
   "devicesNote": "“Does not measure” là thiết bị không có số đo ấy. “Measured, but lost” là có đo nhưng thiếu dữ liệu.",
@@ -186,7 +214,7 @@
   "stale": "{n} buổi được lưu từ bản trang cũ nên có thể thiếu vài số đo. Mở lại file xuất để đọc lại cho đủ.",
   "notSaved": "Trình duyệt không cho lưu, nên đóng trang là phải mở lại file.",
   "cleared": "Đã xoá dữ liệu khỏi trình duyệt này.",
-  "clearAsk": "Xoá {n} buổi khỏi trình duyệt này? File gốc và dữ liệu trên iPhone vẫn còn.",
+  "clearAsk": "Xoá {n} buổi và nhịp tim tối đa bạn đã gõ khỏi trình duyệt này? File gốc và dữ liệu trên iPhone vẫn còn.",
   "gone": "{n} buổi không có trong lần xuất mọi buổi ngày {date}, nhưng vẫn được tính ở đây. Có thể bạn đã xoá buổi trong app, hoặc app chưa đọc được buổi ấy.",
   "goneAsk": "Bỏ {n} buổi khỏi trang này ({days})? Buổi đã xoá trong app thì chỉ mở lại được bằng file xuất cũ.",
   "goneDone": "Đã bỏ {n} buổi khỏi trang này.",

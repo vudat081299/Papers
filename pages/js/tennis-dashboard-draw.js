@@ -36,6 +36,7 @@
   U.full = when({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   U.vnDate = function (ms) { var d = new Date(ms); return ms ? d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear() : '?'; };
   U.hours = function (s) { var m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2); };
+  U.vnTime = function (s) { var m = Math.round(s / 60); return m < 1 ? Math.round(s) + ' giây' : m < 60 ? m + ' phút' : Math.floor(m / 60) + ' giờ ' + m % 60 + ' phút'; };
   U.lower = function (kind) { return U.KIND[kind].label.toLowerCase(); };
   U.depth = function (d) { return d <= 0 ? Math.abs(d).toFixed(1) + ' m inside the baseline' : d.toFixed(1) + ' m behind the baseline'; };
 
