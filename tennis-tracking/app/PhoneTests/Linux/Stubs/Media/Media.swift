@@ -106,6 +106,12 @@ struct FilmCopy: Sendable {
 
 @MainActor enum ScreenAwake { static func set(_ reason: String, _ active: Bool) {} }
 
+@MainActor
+final class BackgroundTime {
+    init(_ name: String, onExpiry: @escaping @MainActor () -> Void = {}) {}
+    func end() {}
+}
+
 extension ProcessInfo {
     enum ThermalState: Int { case nominal, fair, serious, critical }
     var thermalState: ThermalState { .nominal }

@@ -81,8 +81,6 @@ final class CaptureModel {
     /// On the clock of the film.
     @ObservationIgnored private var swings = SwingLog()
     @ObservationIgnored var screen = ScreenRest()
-    /// The time the system gives to close the film after the app was left.
-    @ObservationIgnored private var closing = UIBackgroundTaskIdentifier.invalid
     /// Changes when the screen is opened or closed, so that an opening still under way knows that it is out of date.
     @ObservationIgnored private var visit = 0
 
@@ -317,8 +315,8 @@ final class CaptureModel {
         guard phase == .recording, let id = recording?.info.sessionID else { return }
         phase = .finishing
         picture.setDimmed(false)
-        let closing = UIApplication.shared.beginBackgroundTask(withName: "close video")
-        defer { UIApplication.shared.endBackgroundTask(closing) }
+        let time = BackgroundTime("close video")
+        defer { time.end() }
         Log.note(.session, "filming ends: \(reason ?? "Stop pressed")")
         watch.end()
         keeper.end()
@@ -467,19 +465,12 @@ final class CaptureModel {
     func leftApp() {
         picture.setDimmed(false)
         guard isRecording else { return }
-        endClosing()
-        closing = UIApplication.shared.beginBackgroundTask(withName: "keep video") { [weak self] in self?.endClosing() }
+        let time = BackgroundTime("keep video")
         keeper.leftApp()
         Task {
             await engine.whenClosed()
-            endClosing()
+            time.end()
         }
-    }
-
-    private func endClosing() {
-        guard closing != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(closing)
-        closing = .invalid
     }
 
     // MARK: The Watch
