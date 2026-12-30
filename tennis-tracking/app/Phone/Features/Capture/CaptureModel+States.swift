@@ -1,6 +1,7 @@
 // Like the model, not part of the tests that run without Apple's frameworks.
 import AVFoundation
 import TennisCore
+import UIKit
 
 /// What the screens draw, as plain values.
 extension CaptureModel {
@@ -68,11 +69,18 @@ extension CaptureModel {
                              trial: finished.trial, analysis: app.analysis.states[id])
     }
 
+    /// Every second. With VoiceOver nobody touches the screen to keep it on.
+    func restScreen(now: Date) {
+        guard isRecording, !picture.isDimmed, !UIAccessibility.isVoiceOverRunning, screen.isDue(at: now, after: options.darkAfterS, filming()) else { return }
+        picture.setDimmed(true)
+    }
+
     private var corner: CourtGuide.Corner { app.settings.guideCorner.flatMap(CourtGuide.Corner.init) ?? .forehand(of: app.settings.racketHand) }
     private var openTrials: [Trial] { app.trials.filter { $0.nextIndex != nil } }
 
     /// The taps that need nothing but the model.
     func act(_ action: CaptureAction) {
+        screen.touch(at: Date())
         switch action {
         case .close, .markLines, .lookBack, .tune: break
         case .start: Task { await start() }
@@ -91,6 +99,8 @@ extension CaptureModel {
         case .drill(let name): drill = name
         case .trial(let id): blocks.choose(id, from: openTrials)
         case .dim(let isOn): picture.setDimmed(isOn)
+        case .touched: break
+        case .asking(let isOpen): screen.isAsking = isOpen
         case .callWatch: Task { await watch.retry() }
         case .beginBlock: beginBlock()
         case .finishBlock: Task { await finishBlock() }

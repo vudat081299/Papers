@@ -77,6 +77,7 @@ final class CaptureModel {
     @ObservationIgnored private var timekeeper: Task<Void, Never>?
     /// On the clock of the film.
     @ObservationIgnored private var swings = SwingLog()
+    @ObservationIgnored var screen = ScreenRest()
     /// Changes when the screen is opened or closed, so that an opening still under way knows that it is out of date.
     @ObservationIgnored private var visit = 0
 
@@ -271,6 +272,7 @@ final class CaptureModel {
         }
         Log.note(.session, (isKnown ? "filming again" : "filming") + ", \(lens.rawValue) lens, \(self.options.framesPerSecond) fps, keeps \(self.options.keeps.rawValue)" + (withoutWatch ? ", no Watch" : ""))
         setClock()
+        screen = ScreenRest()
         phase = .recording
         do {
             // Without this the system mutes every tap and alarm while the microphone is in use.

@@ -10,5 +10,7 @@ enum CaptureAction: Equatable, Sendable {
     case save(Bool), tune, skipWatch(Bool)
     case consent(Bool), drill(String), trial(String?)
     case dim(Bool), callWatch
+    /// The screen was touched somewhere; the question about Stop opened or closed.
+    case touched, asking(Bool)
     case beginBlock, finishBlock
 }

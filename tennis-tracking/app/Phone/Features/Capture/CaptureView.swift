@@ -69,6 +69,10 @@ struct CaptureView: View {
                          calibration: model.camera.calibration, isDimmed: model.picture.isDimmed, act: act) {
                 CameraPreview(model: model)
             }
+            .onChange(of: now) {
+                // Behind another page the screen is in use.
+                if snapshot == nil, films.isEmpty, model.error == nil { model.restScreen(now: now) } else { model.act(.touched) }
+            }
         }
     }
 

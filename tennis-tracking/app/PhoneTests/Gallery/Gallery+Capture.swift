@@ -4,7 +4,21 @@ import TennisCore
 
 /// The simulator has no camera, so a frame of the synthetic film stands in for the live picture.
 extension Gallery {
-    static let capture: [GalleryPage] = setup + recording + after + marking
+    static let capture: [GalleryPage] = options + setup + recording + after + marking
+
+    // MARK: Settings
+
+    private static let options: [GalleryPage] = [
+        GalleryPage("capture-options") { _ in try CaptureOptionsSheet(settings: settings { $0.saves = false }) },
+        GalleryPage("capture-options-saving") { _ in try CaptureOptionsSheet(settings: settings { $0.saves = true }, level: -38) },
+    ]
+
+    /// Of their own: the other pages must not find them changed.
+    private static func settings(_ change: (inout CaptureOptions) -> Void) throws -> AppSettings {
+        let settings = AppSettings(store: try found(UserDefaults(suiteName: "gallery-\(UUID().uuidString)")))
+        change(&settings.capture)
+        return settings
+    }
 
     // MARK: Before Start
 
@@ -156,6 +170,11 @@ extension Gallery {
         GalleryPage("capture-paused-film-wide", isWide: true, seconds: 4) { ClosedFilmView(films: try closedFilms($0)) },
         GalleryPage("capture-stop-question") { try await camera($0, .filming(filming()), marked: true, asksToStop: true) },
         GalleryPage("capture-dimmed", isWide: true) { try await camera($0, .filming(filming()), isDimmed: true) },
+        GalleryPage("capture-dimmed-warned", isWide: true) { data in
+            var state = filming()
+            state.warning = "Pin còn 12%. Nên cắm sạc dự phòng."
+            return try await camera(data, .filming(state), isDimmed: true)
+        },
         GalleryPage("capture-dimmed-alarm", isWide: true) { try await camera($0, .filming(silent(isMissing: true)), isDimmed: true) },
     ]
 

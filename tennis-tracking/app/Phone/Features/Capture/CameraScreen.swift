@@ -38,6 +38,8 @@ struct CameraScreen<Camera: View>: View {
             // The picture may be larger than the display, which must not move the rest.
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
+        .contentShape(Rectangle())
+        .simultaneousGesture(TapGesture().onEnded { act(.touched) })
         .fieldScreen(loud?.background ?? Palette.scrim)
         .edgeFrame(rim)
         .overlay {

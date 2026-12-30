@@ -406,6 +406,8 @@ Cách quay nằm ở `CaptureOptions` (TennisCore), lưu trong app và chép và
 | `play_end_s`, `min_signs`, `margin_s`, `watch_wait_s` | 3, 5, 8; 1, 2; 3, 5, 8, 10; 15, 30, 60 | 5, 1, 5, 60 |
 | `thins_rests`, `rest_fps` | bật, tắt; 1, 2, 5 | bật, 2 |
 
+Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm thì tắt hình xem trước và để màn đen. Không tắt khi có cảnh báo lớn, đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch hay đang nhắc vỗ tay, và khi máy bật VoiceOver.
+
 Mặc định của `min_loudness_db`, `min_tennis_confidence` là số đoán, **chưa thử trên sân**.
 
 ### Đoạn có bóng
