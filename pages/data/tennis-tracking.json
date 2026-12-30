@@ -145,7 +145,7 @@
         "**Đã có**: app iPhone, app Watch, phần phân tích và hai model loại cú, một cho tay cầm vợt, một cho tay kia. Hai app build được bằng Xcode. Trên máy giả lập, app Watch ghi được một buổi ngắn bằng cảm biến giả, app iPhone phân tích trọn một buổi **dựng bằng máy tính** có video: tìm đủ 24 cú, chỗ đứng lệch khoảng 0.3 m.",
         "**Điểm của model trong app**, chấm trên người chưa gặp, trong 368 phút đánh thật của 10 người: thuận tay 0.96, trái tay 0.95, giao bóng và đập 0.97, vô-lê 0.68–0.74 ([[F1 Score]]). Đeo tay kia: 0.86, 0.94, 0.88, và không nhận được vô-lê.",
         "**Điểm ấy chưa tính cú cắt, bỏ nhỏ và lob**: 433 trên 2,259 cú (19%), vì bộ dữ liệu không ghi rõ loại. Xấu nhất, nếu app gọi sai hết số này, thì khi app nói “thuận tay” còn 83% đúng, “trái tay” còn 69%.",
-        "**Mới thêm**: đường cổ tay và các kiểu vung, chấm bằng cách chỉ bấm cú hỏng, đặt máy ở lưới, file giật 800 mẫu/giây, quay chỉ bằng iPhone, lọc đoạn có bóng, xem trực tiếp, nhịp tim, tài khoản. Các phần này mới qua phép thử tự động trên máy tính, chưa thử ngoài sân; muốn dùng tài khoản thì phải mở máy chủ trước.",
+        "**Mới thêm**: đường cổ tay và các kiểu vung, chấm bằng cách chỉ bấm cú hỏng, đặt máy ở lưới, file giật 800 mẫu/giây, quay chỉ bằng iPhone, lọc đoạn có bóng, xem trực tiếp, nhịp tim, tài khoản. Các phần này mới qua phép thử tự động trên máy tính, chưa thử ngoài sân.",
         "**Chưa có**: chưa ai chạy app trên iPhone và Watch thật, chưa ra sân buổi nào. Model dạy bằng cảm biến khác, chưa thử trên Apple Watch.",
         "Các mục dưới kể cách nghĩ và các phép thử **trước khi** làm app, nên số ở đó là của bản thử, không phải của model trong app. App làm khác kế hoạch ở đâu: xem [Plan vs. app today](#app-today)."
        ]
@@ -621,6 +621,420 @@
     },
     {
      "type": "h3",
+     "id": "whole-signals",
+     "text": "What each device can tell you",
+     "toc": "What each device can tell you"
+    },
+    "Ba bảng dưới liệt kê những gì có ích lấy được từ từng máy, và lấy bằng cách nào. Cột cuối nói rõ thứ nào app đã có, thứ nào mới là khả năng.",
+    "**iPhone: hình và tiếng**",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "What you get",
+      "How it is worked out",
+      "Today"
+     ],
+     "rows": [
+      [
+       "**Video ngắn đúng từng cú**",
+       {
+        "text": "Watch cho biết giờ từng cú, app nhảy tới đúng đoạn phim ấy",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**, cần cả Watch",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Video bỏ lúc nghỉ, nhặt bóng**",
+       {
+        "text": "Nghe tiếng bóng để biết đoạn nào có bóng, rồi cắt phần còn lại",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**, không cần Watch",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Sân nằm đâu trong hình, máy đặt ở đâu**",
+       {
+        "text": "Bạn chạm ít nhất 8 điểm trên vạch sân **ngay trên màn hình** (máy ở lưới thì 6). Kích thước sân là cố định, nên từ đó tính ra mỗi điểm ảnh ứng với chỗ nào trên sân",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**. Không phải đi quanh sân",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Chỗ đứng lúc đánh**",
+       {
+        "text": "AI tìm người, lấy điểm bàn chân chạm đất, đổi ra mét bằng hình học ở hàng trên",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**. Lệch 0.15 m ở mức giữa trên video thật",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Tốc độ và đường chạy**",
+       {
+        "text": "Chỗ đứng đổi bao nhiêu mét sau mỗi khoảng thời gian",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**. Là số ước lượng; ở nửa sân xa thì để trống",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Tư thế: xoay vai, khuỵu gối**",
+       {
+        "text": "iPhone có sẵn công cụ tìm khớp vai, hông, gối trong hình",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "Làm được, chưa làm. Chỉ thấy theo góc máy",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Đường bóng, bóng vào hay ra**",
+       {
+        "text": "Tìm bóng trong từng khung hình",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "Mới thử: thấy được bóng, nhưng chưa đủ để gọi vào hay ra",
+        "label": "Today"
+       }
+      ]
+     ],
+     "caption": "Tốc độ chạy đúng là tính bằng hình học: máy chỉ thấy hình phẳng, nhưng bàn chân luôn ở trên mặt sân nên đổi ra mét được. Lúc nhảy, hoặc ra khỏi khung hình, thì không."
+    },
+    "**Watch: đeo ở tay cầm vợt**",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "What you get",
+      "How it is worked out",
+      "Today"
+     ],
+     "rows": [
+      [
+       "**Giờ từng cú, số cú**",
+       {
+        "text": "Cổ tay xoay nhanh vọt lên mỗi lần vung",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Loại cú**",
+       {
+        "text": "AI nhìn 1.5 giây chuyển động",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Tốc độ vung**",
+       {
+        "text": "Con quay trong Watch đo cổ tay xoay bao nhiêu độ mỗi giây",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**. Không phải tốc độ bóng",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Đường cổ tay của từng cú**",
+       {
+        "text": "Cộng dồn gia tốc thành tốc độ, rồi thành đường đi",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**. Chỉ 1 giây quanh cú; dài hơn thì sai số phình ra, xem [vì sao](#drift)",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Lúc chạm bóng**",
+       {
+        "text": "Gia tốc giật mạnh trong tích tắc",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**, tô đậm trên đường cổ tay",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Cẳng tay dốc và xoay cỡ nào trước lúc chạm**",
+       {
+        "text": "So hướng của Watch với hướng trọng lực",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Kiểu vung, độ đều tay**",
+       {
+        "text": "Gom các cú có đường cổ tay giống nhau",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**, trên web, từ khoảng 60 cú cùng loại",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Nhịp tim lúc đánh, calo**",
+       {
+        "text": "Cảm biến ở lưng Watch",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app**",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Nhịp độ buổi tập**",
+       {
+        "text": "Khoảng cách giữa các cú: đánh dồn hay nghỉ lâu, cuối buổi vung có chậm đi",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Có trong app** một phần, ở câu “lúc nào xuống sức”",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Nhịp tim hạ nhanh cỡ nào khi nghỉ**",
+       {
+        "text": "Nhịp tim lúc vừa dứt pha so với sau đó một phút",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "Làm được, chưa làm",
+        "label": "Today"
+       }
+      ],
+      [
+       "**Mặt nào của Watch đi trước**",
+       {
+        "text": "So hướng mặt Watch với hướng cổ tay đang đi",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "Đã thử, rất đúng cho thuận tay và trái tay. Xem ngay dưới",
+        "label": "Today"
+       }
+      ]
+     ],
+     "caption": "Watch đeo ở tay không cầm vợt thì mất tốc độ vung và đường cổ tay của cú đánh."
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Can the side of the Watch name the stroke?",
+     "blocks": [
+      "**Được, với cú thuận tay và trái tay thường.** Đánh thuận tay thì lòng bàn tay đi trước, nên mặt lưng của Watch hướng về phía cổ tay đang lao tới. Đánh trái tay thì mu bàn tay đi trước, nên màn hình đi trước. Đã thử trên 1,826 cú đánh thật của 10 người trong Silent Impact:",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Stroke",
+        "Strokes",
+        "Back first",
+        "Screen first"
+       ],
+       "num": [
+        1,
+        2,
+        3
+       ],
+       "rows": [
+        [
+         "Forehand",
+         "880",
+         "**878**",
+         "2"
+        ],
+        [
+         "Backhand",
+         "344",
+         "2",
+         "**342**"
+        ],
+        [
+         "Forehand volley",
+         "82",
+         "**81**",
+         "1"
+        ],
+        [
+         "Backhand volley",
+         "67",
+         "31",
+         "36"
+        ],
+        [
+         "Serve, smash",
+         "453",
+         "**453**",
+         "0"
+        ]
+       ],
+       "caption": "Nhìn hướng cổ tay đi trong 0.06 giây cuối trước lúc chạm bóng. Cảm biến là Xsens DOT, chưa phải Apple Watch; mười người đều thuận tay phải."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Giao bóng trông y như thuận tay**, vì lòng bàn tay cũng đi trước. Muốn tách phải thêm một dấu hiệu khác, như tay giơ cao.",
+        "**Vô-lê trái thì gần như tung đồng xu**: cú ngắn, cổ tay đi xuống nhiều hơn đi tới.",
+        "**Chưa tính cú cắt, bỏ nhỏ, lob**: bộ dữ liệu không ghi rõ cú nào là cú nào.",
+        "Luật chỉ nói cú **thuộc loại nào**, không biết có phải cú đánh thật không: vung tay không bóng vẫn ra một câu trả lời.",
+        "Vì vậy app vẫn dùng AI. Luật này hợp để **kiểm lại AI**: hai bên nói khác nhau thì hỏi người chơi. App chưa làm việc ấy."
+       ]
+      }
+     ]
+    },
+    "**Cảm biến gắn ở đáy cán vợt**",
+    "Phần này **chưa thử**, chỉ tra từ các nghiên cứu đã công bố. Cảm biến loại này đo giống Watch, nhưng gắn chặt vào vợt nên biết được vợt đang quay thế nào. Watch thì không: vợt còn xoay trong bàn tay.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "What you get",
+      "How it is worked out",
+      "What studies found"
+     ],
+     "rows": [
+      [
+       "**Tốc độ đầu vợt**",
+       {
+        "text": "Vợt cứng, nên biết cán xoay nhanh cỡ nào và vợt dài bao nhiêu là tính ra đầu vợt",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Tin được.** Zepp gần khớp hoàn toàn với hệ camera phòng thí nghiệm (ICC 0.983), nhưng mới thử [một người, 24 cú](https://doi.org/10.1080/14763141.2018.1535619)",
+        "label": "What studies found"
+       }
+      ],
+      [
+       "**Số cú, giờ từng cú**",
+       {
+        "text": "Vợt xoay nhanh rồi giật khi chạm bóng",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Tin được.** Hai cảm biến đếm đúng mọi cú trong [cùng nghiên cứu](https://doi.org/10.1080/14763141.2018.1535619)",
+        "label": "What studies found"
+       }
+      ],
+      [
+       "**Mặt vợt mở hay úp lúc chạm**",
+       {
+        "text": "Con quay cho biết vợt đã xoay bao nhiêu, trọng lực cho biết đâu là phía dưới",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Hứa hẹn.** Lệch dưới 0.5° lúc chạm bóng, đo trên [vợt squash, 10 người](https://doi.org/10.1080/14763141.2017.1391326). Tennis va mạnh hơn, chưa thấy số riêng",
+        "label": "What studies found"
+       }
+      ],
+      [
+       "**Đường đầu vợt: đi lên, đi ngang hay đi xuống**",
+       {
+        "text": "Cộng dồn như đường cổ tay, rồi nối thêm chiều dài vợt",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Tính được** từ hai hàng trên. Cho biết bạn vung kiểu xoáy lên hay cắt; **không** đo được bóng xoáy thật bao nhiêu",
+        "label": "What studies found"
+       }
+      ],
+      [
+       "**Loại cú**",
+       {
+        "text": "AI, như với Watch",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Tạm được.** [90% với ba loại cú](https://doi.org/10.3390/engproc2026163108), 7 người. Sản phẩm bán sẵn thì chỉ khớp ở mức vừa",
+        "label": "What studies found"
+       }
+      ],
+      [
+       "**Tốc độ bóng**",
+       {
+        "text": "Đoán từ tốc độ vợt và độ rung",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Ước lượng.** Lệch chừng 5.8 km/h ở mức giữa, bằng cảm biến gắn ở [dây vợt](https://doi.org/10.1145/3678507), không phải ở cán",
+        "label": "What studies found"
+       }
+      ],
+      [
+       "**Bóng trúng chỗ nào trên mặt vợt**",
+       {
+        "text": "Đoán từ độ rung",
+        "label": "How it is worked out"
+       },
+       {
+        "text": "**Yếu khi đo ở cán**: Babolat Play và Zepp khớp rất ít với thực tế. Gắn ở [dây vợt](https://doi.org/10.1145/3678507) thì lệch chừng 3 cm",
+        "label": "What studies found"
+       }
+      ]
+     ],
+     "caption": "Phải chọn cảm biến chịu được cú xoay và cú giật của vợt; loại đo tới 16 g dễ chạm trần. HEAD đã ngừng cảm biến của họ: [app bị gỡ khỏi Google Play từ 2021](https://www.appbrain.com/app/head-tennis-sensor/com.zepp.head_tennis). Cách chắc hơn là dùng một cảm biến cho lấy số đo gốc."
+    },
+    "**Một mình cảm biến không biết phía nào là lưới.** Trọng lực cho biết đâu là trên, đâu là dưới, nên góc mở hay úp thì đo được. Còn mặt vợt chĩa sang trái hay sang phải sân thì cần một mốc: ví dụ đầu buổi giơ vợt thẳng về phía lưới rồi bấm nút, hoặc lấy hướng từ video.",
+    "**Ghép cả ba thì có thêm gì?**",
+    {
+     "type": "ul",
+     "items": [
+      "**Cổ tay và vợt lệch nhau bao nhiêu:** Watch đo cẳng tay, cảm biến đo vợt. Hiệu của hai bên cho biết cổ tay gập hay bung lúc nào.",
+      "**Hỏng vì mặt vợt hay vì chỗ đứng:** cùng một chỗ đứng, cú vào lưới có úp mặt vợt hơn cú vào sân không?",
+      "**Đánh khi chạy thì mặt vợt có còn ổn định không:** tốc độ chạy từ video, góc mặt vợt từ cảm biến.",
+      "Muốn ghép thì ba máy phải khớp giờ tới vài phần nghìn giây. Tiếng bóng và cú giật lúc chạm là hai mốc dùng được. App hiện chưa nhận cảm biến vợt; phần phân tích trên máy tính mới đọc được bản ghi của nó."
+     ]
+    },
+    {
+     "type": "h3",
      "id": "whole-unknown",
      "text": "What the system does not know",
      "toc": "What the system does not know"
@@ -629,7 +1043,7 @@
      "type": "ul",
      "items": [
       "**Bóng:** tới sâu hay nông, đi đâu, nhanh cỡ nào, vào hay ra. Vào hay hỏng là do người chơi bấm.",
-      "**Vợt:** mặt vợt mở hay úp, trúng tâm hay lệch.",
+      "**Vợt:** mặt vợt mở hay úp, trúng tâm hay lệch. Muốn biết thì cần [cảm biến gắn ở vợt](#whole-signals).",
       "**Đối thủ:** đứng đâu, đánh bóng khó hay dễ.",
       "**Lúc bạn ra khỏi hình:** máy đặt sau góc sân chỉ thấy người chơi 61% thời gian trong video đã thử. Các cú còn lại không có chỗ đứng.",
       "**Nguyên nhân:** hệ thống chỉ thấy hai điều đi cùng nhau. Muốn biết cách đánh mới có tác dụng không thì phải thử xen kẽ.",
@@ -823,7 +1237,7 @@
      "type": "ul",
      "items": [
       "**Video và số đo gốc ở lại iPhone.** Chỉ các con số của từng cú rời máy.",
-      "**Không có tài khoản** thì bấm xuất file trên iPhone rồi mở trên web. Có tài khoản và đồng ý gửi thì buổi mới tự lên web, nhưng máy chủ của dự án **chưa mở**. Xem [Account and web](#account).",
+      "**Không có tài khoản** thì bấm xuất file trên iPhone rồi mở trên web. Có tài khoản và đồng ý gửi thì buổi mới tự lên web, kể cả xem trực tiếp. Xem [Account and web](#account).",
       "**Mất kết nối** thì bản trọn gói đợi trên Watch rồi gửi tiếp. Xem [hai đường từ Watch](#live)."
      ]
     },

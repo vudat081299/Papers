@@ -44,6 +44,21 @@ Tìm ra 88% số cú (khoảng 80–93%); 90% thứ app báo là cú thật. Kh�
 
 Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán. Những nhãn ấy dạy thêm được cho model.
 
+## Mặt nào của Watch đi trước
+
+Luật đơn giản, app chưa dùng: mặt lưng đi trước là thuận tay, màn hình đi trước là trái tay. Thử trên các cú có nhãn trong 368 phút của Silent Impact, lúc chạm bóng tìm quanh nhãn có sẵn:
+
+| Loại cú | Số cú | Mặt lưng đi trước | Màn hình đi trước |
+|---|---|---|---|
+| Thuận tay | 880 | 878 | 2 |
+| Trái tay | 344 | 2 | 342 |
+| Vô-lê thuận | 82 | 81 | 1 |
+| Vô-lê trái | 67 | 31 | 36 |
+| Giao bóng, đập | 453 | 453 | 0 |
+
+- Đừng so thẳng với bảng của model: model phải tự tìm cú, chọn trong năm loại và loại bỏ thứ không phải cú đánh; luật này được cho sẵn cả ba.
+- Chạy lại: `python examples/watch_face_rule.py Detection_Dominant.pkl` trong `analysis/`.
+
 ## Khai nhầm tay
 
 Khai nhầm cả tay cầm vợt lẫn tay đeo thì F1 cả chuỗi còn khoảng 0.2. Chỉ khai nhầm tay cầm vợt thì app dùng model của tay kia: còn 0.06, ba phần tư số cú app báo mang tên sai. App xét các cú có hợp với tay đã khai không (`SPEC.md`, “Khai nhầm tay”) rồi hỏi, không tự đổi.
