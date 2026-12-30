@@ -43,7 +43,7 @@
     "**Số đo từ Watch** cho biết cú xảy ra lúc nào, là cú gì, cổ tay xoay nhanh cỡ nào.",
     "**Video của iPhone** cho biết lúc đánh người chơi đứng đâu, đang chạy hay đứng yên.",
     "**Người chơi** cho biết cú nào hỏng: xem lại từng cú, bấm *Lưới* hoặc *Ngoài*, chừng 10 phút cho 100 cú. Không máy nào trong hệ thống tự biết điều này.",
-    "**Ai tính gì**: iPhone phân tích từng buổi. Web so nhiều buổi, tính ngay trong trình duyệt. Máy chủ chỉ lưu số liệu.",
+    "**Ai tính gì**: iPhone phân tích từng buổi. Câu hỏi qua nhiều buổi thì iPhone và web cùng trả lời; web tính ngay trong trình duyệt. Máy chủ chỉ lưu số liệu.",
     "**Bao lâu có câu trả lời**: số liệu của buổi có ngay; lời khuyên thường phải đợi chừng 12 buổi đã chấm.",
     "**Ba model đã nằm sẵn trong máy**: hai model gọi tên cú do dự án dạy xong, một model tìm người có sẵn trong iOS. Chỉ dạy lại khi muốn cải tiến.",
     "**Tình trạng**: app iPhone, app Watch, web và máy chủ đã viết xong. Chưa ai chạy hai app trên iPhone và Watch thật, xem [Status](#status)."
@@ -107,7 +107,7 @@
      "title": "Problem and users",
      "toc": "Problem and users",
      "blocks": [
-      "Một buổi tennis hai giờ có vài trăm cú, nhưng người chơi chỉ nhớ được vài cú. Vì vậy họ tập theo cảm giác, không biết mình thật sự mất điểm ở đâu. Hệ thống ghi lại **mọi cú** để trả lời bằng số.",
+      "Một buổi tennis có hàng trăm cú, nhưng người chơi chỉ nhớ được vài cú. Vì vậy họ tập theo cảm giác, không biết mình thật sự mất điểm ở đâu. Hệ thống ghi lại **mọi cú** để trả lời bằng số.",
       {
        "type": "defs",
        "items": [
@@ -437,7 +437,7 @@
           "label": "Web"
          },
          {
-          "text": "4 buổi cùng bài tập",
+          "text": "240 cú dùng được, 4 buổi cùng bài tập",
           "label": "Needs at least"
          }
         ],
@@ -579,7 +579,7 @@
           "**Chưa đủ dữ liệu**: app hoặc web nói rõ còn thiếu gì, và cần thêm chừng bao nhiêu cú."
          ]
         },
-        "Trừ BQ7, câu nào cũng chỉ nói hai điều **đi cùng nhau**. Muốn biết đổi cách đánh có tác dụng không thì phải thử: xem [Testing a change](#why-to-how)."
+        "iPhone ghi mức gợi ý là “Mới là dấu hiệu”, và mức chưa đủ dữ liệu là “chưa rõ”. Trừ BQ7, câu nào cũng chỉ nói hai điều **đi cùng nhau**. Muốn biết đổi cách đánh có tác dụng không thì phải thử: xem [Testing a change](#why-to-how)."
        ]
       },
       {
@@ -825,7 +825,7 @@
         ]
        ],
        "id": "whole-charts-table",
-       "caption": "Câu “mất bóng ở đâu” và lời khuyên tính y như nhau ở hai nơi. Các câu khác app tính gọn hơn, nên con số có thể lệch web một chút. Chỉ iPhone có video. Tám câu nói kỹ ở [Eight questions](#web-questions)."
+       "caption": "Câu “mất bóng ở đâu” và lời khuyên tính y như nhau ở hai nơi. Các câu khác hai bên dùng luật khác nhau, nên có thể ra kết luận khác nhau. Chỉ iPhone có video. Tám câu nói kỹ ở [Eight questions](#web-questions)."
       },
       {
        "type": "h3",
@@ -974,7 +974,7 @@
           "label": "Estimate"
          },
          {
-          "text": "6 giây mỗi cú, mức app dùng để báo trước. Chỉ bấm cú hỏng, nhưng vẫn phải xem qua cả các cú vào",
+          "text": "6 giây mỗi cú, mức app dùng để báo trước. Chỉ bấm cú hỏng, nhưng vẫn phải xem qua cả các cú vào. Tập liên tục có thể tới 7.6 cú mỗi phút, tức chừng 450 cú và 45 phút chấm cho một giờ đánh",
           "label": "Worked out from"
          }
         ],
@@ -1086,7 +1086,7 @@
          "Lọc theo thuận tay, trái tay, giao bóng",
          "F1 trung bình ba loại ≥ 0.85 trên buổi chưa dùng để dạy",
          "Bắt buộc",
-         "Đạt trên dữ liệu công khai (0.95–0.97), chưa thử Apple Watch"
+         "Đạt trên dữ liệu công khai (0.95–0.97, không tính cú cắt, bỏ nhỏ, lob), chưa thử Apple Watch"
         ],
         [
          "US4",
@@ -1513,7 +1513,7 @@
        "alt": "Chín việc xếp thành ba hàng. Trên cổ tay: đo chuyển động bằng cảm biến, tìm từng cú bằng phép tính, gọi tên cú bằng AI, vẽ đường cổ tay bằng phép tính. Trong video: khớp giờ bằng phép tính, tìm người bằng AI, đổi điểm ảnh ra mét bằng phép tính. Sau buổi: người chơi bấm cú hỏng, rồi đếm và so bằng phép tính. Tắt AI gọi tên cú thì mọi cú thành chưa rõ loại; tắt AI tìm người thì mất chỗ đứng và tốc độ chạy.",
        "texts": {
         "label": "Nine jobs from the wrist to the answer. AI does two of them: naming the stroke and finding the player.",
-        "all": "Đủ hai model: mỗi cú có tên, chỗ đứng và tốc độ chạy.",
+        "all": "Có cả hai việc AI: mỗi cú có tên, chỗ đứng và tốc độ chạy.",
         "stroke": "Vẫn tìm ra từng cú và tốc độ vung, nhưng cú nào cũng là “chưa rõ loại”, và một cái vung tay không bóng cũng bị đếm. Câu nào so theo loại cú phải đợi bạn tự gán tên.",
         "person": "Không biết bạn đứng đâu, chạy hay đứng. Tên cú, tốc độ vung, đường cổ tay vẫn đủ, và video từng cú vẫn xem được."
        }
@@ -2203,48 +2203,91 @@
        ],
        "head": [
         "What changed",
-        "What the app does with old sessions"
+        "Worked out again",
+        "How to force it"
        ],
        "rows": [
         [
-         "Model gọi tên cú, hoặc một trong năm ngưỡng của khâu 5–7",
+         "Model gọi tên cú; hoặc ngưỡng 400 °/s, 0.8 giây, 0.6, 0.85, 0.5 của khâu 5–7",
          {
-          "text": "Tự tìm và gọi tên lại mọi cú: `strokes.json` ghi bản model và các ngưỡng đã dùng",
-          "label": "What the app does with old sessions"
+          "text": "Tự động: `strokes.json`. Cú đổi giờ thì chỗ đứng cũng tìm lại",
+          "label": "Worked out again"
+         },
+         {
+          "text": "Không cần",
+          "label": "How to force it"
          }
         ],
         [
-         "Khớp giờ được làm lại, hoặc người chơi sửa tay cầm vợt",
+         "Người chơi sửa tay cầm vợt hoặc tay đeo Watch",
          {
-          "text": "Tự làm lại `strokes.json`",
-          "label": "What the app does with old sessions"
+          "text": "Tự động: `strokes.json`",
+          "label": "Worked out again"
+         },
+         {
+          "text": "Trong buổi, chọn “Tay cầm vợt, tay đeo Watch”",
+          "label": "How to force it"
+         }
+        ],
+        [
+         "Khớp giờ bằng tay",
+         {
+          "text": "Tự động: giờ video của từng cú, `plays.json`; giờ đổi quá 0.1 giây thì tìm lại chỗ đứng",
+          "label": "Worked out again"
+         },
+         {
+          "text": "Chọn “Khớp giờ bằng tay”",
+          "label": "How to force it"
          }
         ],
         [
          "Hằng số của đoạn có bóng",
          {
-          "text": "Tự tính lại từ các tiếng đã nghe, không nghe lại video",
-          "label": "What the app does with old sessions"
-         }
-        ],
-        [
-         "Cách bám người, ngưỡng lúc giật",
+          "text": "Tự động: `plays.json`, từ các tiếng đã nghe",
+          "label": "Worked out again"
+         },
          {
-          "text": "**Không** tính lại: buổi cũ giữ số cũ",
-          "label": "What the app does with old sessions"
+          "text": "Không cần",
+          "label": "How to force it"
          }
         ],
         [
-         "Cách tính thống kê, định nghĩa chạy hay đứng",
+         "Cách bám người ở khâu 12",
+         {
+          "text": "Không",
+          "label": "Worked out again"
+         },
+         {
+          "text": "Chọn “Đánh dấu lại vạch sân”: chỗ đứng được tìm lại từ lúc ấy trở đi",
+          "label": "How to force it"
+         }
+        ],
+        [
+         "Ngưỡng lúc giật, đường cổ tay",
+         {
+          "text": "Không",
+          "label": "Worked out again"
+         },
+         {
+          "text": "Xoá `curves.json`",
+          "label": "How to force it"
+         }
+        ],
+        [
+         "Làm mượt vị trí, định nghĩa chạy hay đứng, thống kê",
          {
           "text": "Có ngay cho mọi buổi, vì được tính mỗi lần mở",
-          "label": "What the app does with old sessions"
+          "label": "Worked out again"
+         },
+         {
+          "text": "Không cần",
+          "label": "How to force it"
          }
         ]
        ]
       },
-      "**Nhãn và kết quả không bị rời khỏi cú.** Mỗi cú có mã `event_id`. Khi tìm lại, cú mới nằm gần cú cũ dưới 0.25 giây (0.8 giây nếu đổi model) thì giữ mã cũ, nên phần người chơi đã chấm vẫn đi theo. Code: [`StrokeIdentity.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/StrokeIdentity.swift).",
-      "**Xoá file để làm lại:** được với `strokes.json`, `plays.json`, `curves.json`. Đừng xoá `positions.json`: tiến độ tìm vị trí và các câu trả lời “Đâu là bạn?” nằm ngoài thư mục buổi, ở `Application Support/SessionWork`, nên app sẽ tưởng đã tìm xong. Code: [`SessionWork.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Data/SessionWork.swift).",
+      "**Nhãn và kết quả người chơi đã chấm không mất.** Mỗi cú có mã `event_id`. Khi tìm lại, cú mới nằm gần cú cũ dưới 0.25 giây (0.8 giây nếu đổi model) thì giữ mã cũ. Mã và giờ cú nằm cả trong `labels.json`, `outcomes.json`, nên xoá `strokes.json` thì cú đã chấm vẫn nhận lại được mã. Code: [`StrokeIdentity.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/StrokeIdentity.swift).",
+      "**Xoá file để làm lại:** trong app Tệp của iPhone, mở thư mục của app Tennis Tracking rồi `Sessions`. Chỉ xoá `strokes.json`, `plays.json`, `curves.json`. Đừng xoá `positions.json`: tiến độ tìm chỗ đứng và các câu trả lời “Đâu là bạn?” nằm ở nơi khác (`Application Support/SessionWork`), nên app sẽ tưởng đã tìm xong. Code: [`SessionWork.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Data/SessionWork.swift).",
       {
        "type": "h3",
        "text": "One format for every device",
@@ -2561,7 +2604,7 @@
         ]
        ]
       },
-      "**Số khâu là thứ tự để đọc.** Thứ tự app chạy sau buổi là 3 → 5–9 → 4 → 11–12. Khâu 3 chạy trước được vì nó tự tìm đỉnh xoay từ 0.5 trở lên; hai đỉnh cách nhau ít nhất 0.8 giây. Khâu 10 làm lúc dựng máy. Khâu 13 và 15 tính mỗi lần mở. Khớp giờ hỏng thì dừng trước khâu 11, chờ người chơi khớp tay. App chọn bước kế tiếp chỉ ở một chỗ: [`NextStep.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/NextStep.swift).",
+      "**Số khâu là thứ tự để đọc.** Thứ tự app chạy sau buổi là 3 → 5–9 → 4 → 11–12. Khâu 3 chạy trước được vì nó tự tìm các đỉnh xoay, cùng luật và cùng ngưỡng với khâu 5. Khâu 10 làm lúc dựng máy. Khâu 13 và 15 tính mỗi lần mở. Khớp giờ hỏng thì dừng trước khâu 11, chờ người chơi khớp tay. App chọn bước kế tiếp chỉ ở một chỗ: [`NextStep.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/NextStep.swift).",
       {
        "type": "h3",
        "text": "How to read a stage",
@@ -3024,7 +3067,7 @@
         "**Tìm vỗ tay trên Watch:** đỉnh của độ lớn gia tốc.",
         "**Tìm vỗ tay trong tiếng:** lọc thông cao Butterworth bậc hai để bỏ gió, tính năng lượng từng khung 5 ms, lấy đỉnh.",
         "**Gom ba cái thành cụm** khi khoảng cách đúng nhịp ngắn rồi dài.",
-        "**Ghép cụm hai bên**, chọn nhóm nhiều cặp nhất cùng nói một độ lệch. Hai nhóm ngang nhau thì báo hỏng, không đoán.",
+        "**Ghép cụm hai bên**, chọn độ lệch được nhiều cặp ủng hộ nhất. Hai nhóm ngang nhau thì báo hỏng, không đoán.",
         "**Đối chiếu với chuỗi cú:** trượt chuỗi của Watch dọc chuỗi tiếng bóng, đếm số cặp trùng ở từng độ lệch. Vỗ tay trái với chuỗi rõ thì bỏ vỗ tay.",
         "**Khớp đường thẳng:** các cụm trải dưới 10 phút thì $a=1$ và $b$ là trung vị; dài hơn thì bình phương nhỏ nhất.",
         "**Kiểm:** từ ba cụm, để dành cụm giữa để đo sai số."
@@ -3039,7 +3082,7 @@
         ],
         [
          "Parameters",
-         "Watch ≥ 2.5 g; tiếng ≥ 8 lần trung vị; lọc 1 kHz; nhịp 0.35–0.75 rồi 0.85–1.6 giây; trượt chuỗi cú mỗi 0.05 giây; hai mốc trùng khi cách nhau dưới 0.15 giây; cần 20 cú mỗi bên; trôi tối đa 2 phần vạn; sai số kiểm tối đa 0.100 giây"
+         "Watch ≥ 2.5 g; tiếng ≥ 8 lần trung vị; lọc 1 kHz; nhịp 0.35–0.75 rồi 0.85–1.6 giây; vỗ tay được nhận khi lệch dưới 0.25 giây so với chuỗi cú; trượt chuỗi cú mỗi 0.05 giây; hai mốc trùng khi cách nhau dưới 0.15 giây; cần 20 cú mỗi bên; trôi tối đa 2 phần vạn; sai số kiểm tối đa 0.100 giây"
         ],
         [
          "Output",
@@ -3144,7 +3187,7 @@
           1
          ]
         },
-        "Đây là **mô phỏng**, không phải số đo Watch. Giả định: trôi 11.4 phần triệu, bằng mức hay gặp giữa các iPhone trong bộ CalTennis; cộng một đoạn cong 30 ms do đồng hồ đổi tốc độ giữa buổi; mốc vỗ sai khoảng một khung hình. Độ trôi thật giữa Watch và iPhone phải tự đo.",
+        "Đây là **mô phỏng**, không phải số đo Watch. Giả định: trôi 11.4 phần triệu, bằng mức hay gặp giữa các iPhone trong bộ CalTennis; cộng thêm sai lệch tới 30 ms do đồng hồ đổi tốc độ giữa buổi; mốc vỗ sai khoảng một khung hình. Độ trôi thật giữa Watch và iPhone phải tự đo.",
         "Cách tiện: vỗ mỗi lần nghỉ hoặc đổi sân."
        ]
       },
@@ -3295,11 +3338,11 @@
         ],
         [
          "Weak point",
-         "Cú nhẹ dưới 400 °/s mất luôn, model không cứu được. Con số 99.6% có thể đẹp hơn thật, vì tác giả dữ liệu cũng tìm cú bằng một bộ dò rồi mới gán nhãn"
+         "Cú nhẹ dưới 400 °/s mất luôn, model không cứu được. Con quay của Apple Watch chạm trần ở khoảng 2,000 °/s (1.9% số cú), nên cú rất mạnh bị đo thấp hơn thật. Con số 99.6% có thể đẹp hơn thật, vì tác giả dữ liệu cũng tìm cú bằng một bộ dò rồi mới gán nhãn"
         ],
         [
          "What to try",
-         "Hạ ngưỡng xuống 300 và để model lọc; hoặc quét như tay kia ở khâu 7 rồi so"
+         "Thu cú nhẹ thật trước đã: trên bản ghi hiện có, hạ xuống 300 không tìm thêm được cú nào mà báo nhầm nhiều hơn. Hoặc quét như tay kia ở khâu 7 rồi so"
         ],
         [
          "Code",
@@ -3444,7 +3487,7 @@
        "items": [
         "Cứ 0.1 giây cắt một cửa sổ và hỏi model.",
         "Làm mượt từng xác suất bằng trung bình trượt 5 điểm.",
-        "Lấy đỉnh của “có cú”, tức $1-p(\\text{none})$, từ 0.5 trở lên; hai đỉnh cách nhau ít nhất 0.8 giây.",
+        "Lấy đỉnh của “có cú”, tức $1-p(\\text{none})$ từ 0.5 trở lên; hai đỉnh cách nhau ít nhất 0.8 giây.",
         "Tại đỉnh, chọn loại cú cao nhất; độ chắc là phần của nó trong tổng năm loại."
        ]
       },
@@ -4146,7 +4189,7 @@
         ],
         [
          "What to try",
-         "Nới nhiễu đo theo khoảng cách, sau khi biết khung người thật rung bao nhiêu điểm ảnh"
+         "Người đứng càng xa thì cho phép vị trí đo sai càng nhiều, sau khi biết khung người thật rung bao nhiêu điểm ảnh"
         ],
         [
          "Code",
@@ -4252,7 +4295,7 @@
         ],
         [
          "Parameters",
-         "Câu đầu: mỗi ô ≥ 30 cú; ≥ 3 buổi mới nêu gợi ý, ≥ 6 buổi mới nói đủ chắc; tính lại ở mốc 240, 480, 960 cú, rồi cứ thêm 960. Câu lúc chạy: mốc 240, 480, 960 cú; mỗi nhóm ≥ 30 cú; ≥ 4 buổi; ≥ 80% số cú đã chấm; mức 97.5%; ridge $10^{-6}$; 10,000 lần xáo, từ 13 lượt mỗi cách"
+         "Số cú, số buổi, mốc: [Decision rules](#decision-rule). Ngoài ra: ridge $10^{-6}$, 10,000 lần xáo"
         ],
         [
          "Output",
@@ -4619,7 +4662,7 @@
         [
          "**Kết luận**",
          {
-          "text": "p < 0.05: gợi ý. p < 0.001 và ≥ 6 buổi: đủ chắc",
+          "text": "p < 0.05: gợi ý. p < 0.001 và ≥ 6 buổi: đủ chắc. p đã nhân với số ô đem so",
           "label": "Lost balls, next practice (BQ9, BQ8)"
          },
          {
@@ -4647,8 +4690,9 @@
          }
         ]
        ],
-       "caption": "“240” là hai hằng số riêng: `advice_look` và `miss_min_total`. Web dùng luật của cột đầu cho các câu về cú hỏng, và tính lại sau mỗi buổi với hai câu “tháng này” và “cú mới sửa”. Muốn đổi: xem [Change guide](#change-guide)."
+       "caption": "“240” là hai hằng số riêng: `advice_look` và `miss_min_total`. Mốc sau được tính trong code từ mốc đầu, nên chỉ cần sửa số 240. Trên web, câu về cú hỏng theo luật cột đầu; riêng “tháng này” và “cú mới sửa” tính lại sau mỗi buổi. Vì luật khác nhau, iPhone và web có thể kết luận khác nhau về việc chạy; đó không phải lỗi. Muốn đổi: xem [Change guide](#change-guide)."
       },
+      "**p** là khả năng may rủi tự tạo ra chênh lệch lớn như đã thấy; càng nhỏ thì càng khó là may rủi. **Khoảng tin cậy** là khoảng mà mức hỏng tăng thêm có thể nằm trong; chứa số 0 nghĩa là có thể chạy không làm hỏng thêm.",
       "Kết quả của BQ4 dẫn tới việc gì:",
       {
        "type": "table",
@@ -4715,12 +4759,12 @@
        "deep": true,
        "summary": "Why only at 240, 480 and 960 strokes",
        "blocks": [
-        "Các cú trong một buổi giống nhau: cùng ngày, cùng gió, cùng người đánh sang. 240 cú trong bốn buổi vì vậy nói được ít hơn 240 cú rời nhau. BQ4 vì vậy có bốn luật:",
+        "Các cú trong một buổi giống nhau: cùng ngày, cùng gió, cùng người đánh sang. Vì vậy 240 cú gom trong bốn buổi kém tin cậy hơn 240 cú rải ở nhiều buổi. BQ4 có bốn luật:",
         {
          "type": "ul",
          "items": [
           "Cần ít nhất 240 cú dùng được, **trong ít nhất bốn buổi**, mỗi nhóm từ 30 cú.",
-          "Chỉ tính tại các mốc 240, 480, 960 cú. Xem lại sau từng buổi thì càng xem nhiều càng dễ gặp một kết luận sai.",
+          "Chỉ tính tại các mốc, không tính sau từng buổi. Xem lại sau từng buổi thì càng xem nhiều càng dễ gặp một kết luận sai.",
           "Khoảng tin cậy lấy mức 97.5% thay cho mức 95% thường dùng, và rộng thêm khi có ít buổi hoặc các buổi khác nhau nhiều.",
           "Buổi nào mới ghi kết quả dưới 80% số cú thuận tay thì chưa được tính."
          ]
@@ -4768,7 +4812,7 @@
        "id": "why-simple",
        "toc": "Why logistic regression"
       },
-      "Một người chơi chỉ có vài trăm cú, không đủ cho model phức tạp. Cách đơn giản nhất là so thẳng hai tỷ lệ, nhưng cách ấy hay đổ oan. Thử trên dữ liệu mô phỏng, mỗi lần 200 cú, đã biết trước đáp án:",
+      "Vài trăm cú của một người chơi không đủ cho model phức tạp. Cách đơn giản nhất là so thẳng hai tỷ lệ, nhưng cách ấy hay đổ oan. Thử trên dữ liệu mô phỏng, mỗi lần 200 cú, đã biết trước đáp án:",
       {
        "type": "table",
        "sheet": "flow",
@@ -4813,7 +4857,7 @@
        "label": "Interactive · simulated strokes",
        "title": "When running gets the blame",
        "goal": "Thấy vì sao so thẳng hai tỷ lệ có thể kết luận sai, dù tính không sai chỗ nào.",
-       "caption": "Mỗi chấm là một cú, đặt theo độ sâu; chấm đặc là cú hỏng. Kéo để người đang chạy đứng sâu hơn, rồi đổi sự thật bằng ba nút. **Để ý:** ở “Only depth matters”, chạy hoàn toàn vô tội, nhưng càng đứng sâu hơn thì cách so thẳng càng hay đổ lỗi cho nó. Mỗi lần mô phỏng ở đây là một buổi, không phải luật của app.",
+       "caption": "Mỗi chấm là một cú, đặt theo độ sâu; chấm đặc là cú hỏng. Kéo để người đang chạy đứng sâu hơn, rồi đổi sự thật bằng ba nút. **Để ý:** ở “Only depth matters”, việc chạy không làm hỏng cú, nhưng càng đứng sâu hơn thì cách so thẳng càng hay đổ lỗi cho nó. Mỗi lần mô phỏng ở đây là một buổi, không phải luật của app.",
        "texts": {
         "label": "Two hundred simulated strokes by depth, running and standing, and how often each method blames running",
         "t0": "Sự thật ở đây: chỉ đứng sâu làm hỏng cú. Người đang chạy hỏng nhiều hơn vì họ thường đứng sâu.",
@@ -5326,9 +5370,9 @@
        "type": "ol",
        "items": [
         "**Lấy dữ liệu.** Tải Silent Impact về ngoài repo. Buổi của chính mình thì mở buổi trên iPhone, bấm “Gửi cả buổi sang Mac”; nhãn lấy từ `labels.json` trong thư mục ấy.",
-        "**Gộp và cắt cửa sổ:** `dataset sessions --silent-impact … --out out/all.npz`. Buổi mới sửa nhãn một phần thì thêm `--unlabelled skip`, nếu không cú chưa gán bị coi là “không phải cú”.",
-        "**Dạy và chấm:** `train` cho tay cầm vợt, `train-other-wrist` cho tay kia. Model luôn được chấm trên người nó chưa gặp; chỉ có cú của một người thì chấm trên buổi giữ lại.",
-        "**So trước khi thay.** So `metrics.json` mới với bảng ở [khâu 6](#stage-classify). Mức dự án đã dùng: không loại cú nào giảm F1 quá 0.010.",
+        "**Gộp và cắt cửa sổ:** `dataset sessions --silent-impact … --out out/all.npz`. `labels.json` chỉ có cú người chơi đã đụng tới, nên trước đó hãy gán đủ mọi cú trong buổi, kể cả cú app gọi đúng: ở danh sách cú, chọn nhiều cú rồi “Đổi loại”. Cú không có nhãn bị coi là “không phải cú”; thêm `--unlabelled skip` thì nó bị bỏ qua.",
+        "**Dạy và chấm:** `train` cho tay cầm vợt, `train-other-wrist` cho tay kia. Model luôn được chấm trên người nó chưa gặp; chỉ có cú của một người thì chấm trên buổi giữ lại. Dữ liệu gán nhãn ngoài app thì nhập bằng `--csv` và `--mapping`.",
+        "**So trước khi thay.** Chấm riêng hai nguồn. Silent Impact: `metrics.json` của lần dạy có `--silent-impact-sessions`, so với bảng ở [khâu 6](#stage-classify) và số ở [khâu 7](#stage-other). Apple Watch: giữ lại vài buổi không đem dạy, rồi chạy `evaluate` với model cũ và model mới trên các buổi ấy. Mức dự án đã dùng: F1 của cú thường không giảm quá 0.010. Repo không giữ `model.pt` cũ, nên muốn có thì dạy lại chỉ từ Silent Impact.",
         "**Đạt thì mới thay:** `export` ghi đè file `.mlpackage` trong `app/Phone/Resources/`, rồi `reference` để sinh lại đáp án cho test, rồi `xcodegen`.",
         "**Kiểm bằng Xcode** (Cmd-U) hoặc workflow trên máy Mac. `check.sh` không chạy được Core ML nên không bắt được model hỏng.",
         "Cài app mới: mọi buổi cũ tự được gọi tên lại, phần người chơi đã sửa vẫn giữ."
@@ -5518,7 +5562,7 @@
        "label": "Interactive · app preview, example data",
        "title": "Try the iPhone app",
        "goal": "Xem lại một buổi trong mười giây: hôm nay thế nào, nên xem cú nào, buổi tới thử gì; rồi chấm kết quả và xem kỹ từng cú.",
-       "caption": "Bấm **Chấm** để thử cách chấm cú, bấm **Nine sessions** để thấy app nói gì khi đã có chín buổi. **Để ý:** mới một buổi thì app chưa khuyên gì, chỉ báo còn thiếu bao nhiêu cú để tới mốc 960; chỗ yếu rõ thì lời khuyên có thể tới sớm hơn, từ mốc 240. Loại cú, kết quả, nhịp tim trong hình là ví dụ.",
+       "caption": "Bấm **Chấm** để thử cách chấm cú, bấm **Nine sessions** để thấy app nói gì khi đã có chín buổi. **Để ý:** mới một buổi thì app chưa khuyên gì. Số cú “cần thêm” đếm tới mốc 960, mốc mà không thấy gì cũng coi là đã đủ dữ liệu; chỗ yếu rõ thì lời khuyên có thể tới từ mốc 240. Loại cú, kết quả, nhịp tim trong hình là ví dụ.",
        "texts": {
         "home": "Buổi mẫu, đã chấm sẵn 77 trên 88 cú; buổi thật mới quay thì chưa cú nào được chấm. Mỗi hàng là một loại cú, không bao giờ gộp chung. Mới có một buổi nên chưa có chấm mờ để so.",
         "home-many": "Chấm to là hôm nay, chấm mờ là tám buổi trước cùng bài. Điều để thử lấy từ chỗ mất nhiều bóng nhất.",
@@ -6301,7 +6345,7 @@
         ],
         [
          "Ngày giờ, bài tập, tay cầm vợt, loại máy, kết quả thử nghiệm, một mã người chơi ngẫu nhiên",
-         "Tên người chơi: tài khoản chỉ có email"
+         "Tên người chơi. Máy chủ chỉ có email dùng để đăng nhập"
         ]
        ],
        "caption": "Gửi lại một buổi thì thay bản cũ. Người quản lý máy chủ xem được các số liệu này."
@@ -6321,7 +6365,7 @@
    "type": "part",
    "id": "part-maintain",
    "title": "Maintain",
-   "desc": "Đang ở đâu, đổi gì thì sửa ở đâu, và cài lên máy thật.",
+   "desc": "Đã làm và thử tới đâu, đổi gì thì sửa file nào, gặp lỗi thì xem ở đâu, cài app ra sao.",
    "blocks": [
     {
      "type": "section",
@@ -6342,7 +6386,7 @@
        "items": [
         "**Ghi thử ở nhà 15 phút**, tắt màn hình Watch: có mất mẫu không? Mất mẫu thì mọi khâu sau đều sai. Cách làm: [Test at home](#install-home).",
         "**Đánh 10 cú thuận, 10 cú trái trên sân**: app có gọi đúng tên không? Đây là rủi ro lớn nhất, vì model học từ một cảm biến khác. Cách làm: [First time on court](#install-court).",
-        "**Chấm 100 cú và bấm giờ**: có dưới 10 phút không? Không ai chịu chấm thì không có câu trả lời về cú hỏng.",
+        "**Chấm 100 cú và bấm giờ**: có dưới 10 phút không, và có thấy rõ bóng rơi đâu không? Bóng ở vạch xa chỉ cỡ hai điểm ảnh. Không ai chịu chấm thì không có câu trả lời về cú hỏng.",
         "**Quay buổi 20 phút**, đứng yên ở điểm đã đo: chỗ đứng lệch bao nhiêu?"
        ]
       },
@@ -6614,7 +6658,7 @@
        ],
        "caption": "Điểm F1: chấm trên người model chưa gặp. Dòng 4: tín hiệu thật bị thu nhỏ bằng phép tính, không phải người đánh nhẹ thật. Dòng 5 và 6: cảnh dựng."
       },
-      "Hai ý chưa làm, đã có số đo ủng hộ: mời người chơi đánh [5 cú mỗi loại](#two-players) để model quen tay; dùng [mặt nào của Watch đi trước](#watch-face) để kiểm lại model.",
+      "Hai ý chưa làm, đã có số đo ủng hộ: mời người chơi đánh [5 cú mỗi loại](#two-players) để model quen tay; nhìn [mặt nào của Watch đi trước](#watch-face) lúc vung để kiểm lại model.",
       {
        "type": "h3",
        "text": "Still unknown",
@@ -6880,9 +6924,9 @@
        "items": [
         "Sửa 400 thành 300 ở SPEC mục 4, `strokeThresholdDPS` trong `Config.swift` và `STROKE_THRESHOLD_DPS` trong `config.py`.",
         "Chạy `fixtures`, `check.sh`.",
-        "Đo lại: `train … --silent-impact-sessions` in Recall và Precision trên buổi đánh thật. Ngưỡng này cũng quyết định cửa sổ nào được đem dạy, nên phải dạy lại model rồi mới so.",
-        "Xem lại hai khâu dùng chung ngưỡng: mốc 10% và 22% của [khâu 8](#stage-hands), và số nhịp vung trên mặt Watch.",
-        "Cài app mới: buổi cũ tự tìm cú lại, nhãn và kết quả đã chấm vẫn giữ. Xem [When old sessions are worked out again](#rerun)."
+        "Đo lại: `train … --silent-impact-sessions` in Recall và Precision trên buổi đánh thật. Ngưỡng này cũng quyết định cửa sổ nào được đem dạy, nên phải làm các bước 2–6 của [Retrain and replace](#retrain) rồi mới so.",
+        "Xem lại ba chỗ dùng chung ngưỡng: khớp giờ bằng chuỗi cú ở [khâu 3](#stage-sync), mốc 10% và 22% của [khâu 8](#stage-hands), và số nhịp vung trên mặt Watch.",
+        "Đạt thì thay model, cài app mới. Buổi cũ tự tìm cú lại, nhãn và kết quả đã chấm vẫn giữ. Xem [When old sessions are worked out again](#rerun)."
        ]
       },
       {
@@ -7117,7 +7161,7 @@
           "label": "Look at"
          },
          {
-          "text": "Đăng nhập đúng tài khoản, bật tự đồng bộ. Buổi trên 3 MB hoặc tài khoản quá 40 MB thì máy chủ từ chối",
+          "text": "Đăng nhập đúng tài khoản, bật tự đồng bộ. Buổi thuộc tài khoản khác thì đăng nhập lại tài khoản ấy. Máy chủ từ chối buổi trên 3 MB và tài khoản quá 40 MB: xoá bớt buổi cũ, hoặc “Xuất cho máy tính” rồi mở file trên web",
           "label": "Fix"
          }
         ],
@@ -7532,7 +7576,7 @@
          }
         ]
        ],
-       "caption": "Tốc độ chạy đúng là tính bằng hình học: máy chỉ thấy hình phẳng, nhưng bàn chân luôn ở trên mặt sân nên đổi ra mét được. Lúc nhảy, hoặc ra khỏi khung hình, thì không."
+       "caption": "Tốc độ chạy tính được từ hình phẳng vì bàn chân luôn ở trên mặt sân. Lúc nhảy hoặc ra khỏi khung hình thì không tính được."
       },
       {
        "type": "h3",
@@ -7683,7 +7727,7 @@
        "id": "watch-face",
        "toc": "A simple rule to double-check the model"
       },
-      "Chỉ nhìn mặt nào của Watch đi trước cũng tách được thuận tay và trái tay. Đánh thuận tay thì lòng bàn tay đi trước, nên mặt lưng của Watch hướng về phía cổ tay đang lao tới. Đánh trái tay thì mu bàn tay đi trước, nên màn hình đi trước. Đã thử trên 1,826 cú đánh thật của 10 người trong Silent Impact:",
+      "Chỉ nhìn mặt nào của Watch đi trước cũng tách được thuận tay và trái tay. Đánh thuận tay thì lòng bàn tay đi trước, nên mặt lưng của Watch đi trước. Đánh trái tay thì mu bàn tay đi trước, nên màn hình đi trước. Đã thử trên 1,826 cú đánh thật của 10 người trong Silent Impact:",
       {
        "type": "table",
        "sheet": "flow",
@@ -7963,7 +8007,7 @@
         ],
         [
          "Nhãn có đáng tin không?",
-         "Hai người cùng gán 20% số cú",
+         "Xem các lần báo nhầm rơi vào đâu; nên cho hai người cùng gán 20% số cú",
          "Nhiều báo động rơi vào chỗ không có nhãn",
          "Xem lại các báo động trước khi kết luận model sai"
         ],
@@ -8206,7 +8250,7 @@
        ],
        "caption": "Cú đã cắt sẵn, đánh lặp lại trong phòng thí nghiệm, nên số ngoài sân sẽ thấp hơn. Điều đáng tin là chiều hướng: ít người thì kết quả với người lạ rất thất thường, còn vài cú của chính mình giúp nhiều."
       },
-      "Hai con số nổi bật: 16 người lạ cho F1 thấp nhất 0.964, còn 5 cú mỗi loại của chính người chơi cho 0.986."
+      "Ý mời người chơi đánh 5 cú mỗi loại lúc đầu là từ bảng này; app chưa làm."
      ]
     },
     {
