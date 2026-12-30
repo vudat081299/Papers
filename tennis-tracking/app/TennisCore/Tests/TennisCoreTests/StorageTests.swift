@@ -264,7 +264,9 @@ final class StorageTests: XCTestCase {
     func testMessagesRoundTrip() throws {
         let info = SessionInfo(sessionID: id, playerID: "p1", racketHand: .right, watchWrist: .left, watchModel: "Watch7,5")
         let messages: [LinkMessage] = [
-            .start(info, byPlayer: true), .start(info, byPlayer: false), .stop(sessionID: id), .resend(sessionID: id),
+            .start(info, byPlayer: true), .start(info, byPlayer: false), .start(info, byPlayer: true, resume: true),
+            .stop(sessionID: id), .resend(sessionID: id),
+            .status(WatchStatus(sessionID: "", state: .ready, sampleCount: 0, rateHz: 0, battery: 1, queued: 0, lastSession: id)),
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 99.5, battery: 0.5, queued: 2)),
             .status(WatchStatus(sessionID: "", state: .failed, sampleCount: 0, rateHz: 0, battery: -1, queued: 0, wrist: .left, problem: "p")),
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 100, battery: 1, queued: 0,
@@ -272,6 +274,7 @@ final class StorageTests: XCTestCase {
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 100, battery: 1, queued: 0, swings: RecentSwings([], until: 7.5))),
             .ack(SyncAck(sessionID: id, sampleCount: 5, manifestCRC32: .max)),
             .phone(PhoneState(session: info, sentAt: 1_790_000_000.25)),
+            .phone(PhoneState(session: info, camera: .paused, byPlayer: true, moved: true, resume: true, sentAt: 5)),
             .phone(PhoneState(session: info, wantsRecording: false, camera: .paused, reason: "có cuộc gọi",
                               block: BlockCue(id: "b-1", number: 1, total: 26, title: "Cách mới", way: "dừng", strokes: 10, isRunning: true),
                               sentAt: 5)),
@@ -288,6 +291,13 @@ final class StorageTests: XCTestCase {
         }
         XCTAssertEqual(LinkMessage(dictionary: ["type": "start", "session": info.dictionary]), .start(info, byPlayer: false))
         XCTAssertNil(LinkMessage(dictionary: ["type": "stop"]), "a Stop without a session could end the wrong one")
+        // An app from before these keys is told nothing new.
+        XCTAssertNil(LinkMessage.start(info, byPlayer: true).dictionary["resume"])
+        let plain = LinkMessage.phone(PhoneState(session: info)).dictionary
+        for key in ["by_player", "moved", "resume"] { XCTAssertNil(plain[key], key) }
+        XCTAssertEqual(LinkReply(dictionary: ["ok": false, "reason": "r"]), LinkReply(ok: false, reason: "r"))
+        let gone = LinkReply(ok: false, reason: "r", code: LinkReply.gone)
+        XCTAssertEqual(LinkReply(dictionary: gone.dictionary), gone)
         let metadata = TransferMetadata(kind: .chunk, sessionID: id, index: 3, crc32: .max, count: 6000, session: info)
         XCTAssertEqual(TransferMetadata(dictionary: metadata.dictionary), metadata)
         XCTAssertEqual(LinkReply(dictionary: LinkReply(ok: false, reason: "r").dictionary), LinkReply(ok: false, reason: "r"))

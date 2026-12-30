@@ -25,6 +25,8 @@ final class WatchModel {
     let outbox: Outbox
 
     private var phone = PhoneSide()
+    /// `nil` once it is too late to go on with it.
+    private var last: LastSession?
     @ObservationIgnored private let store: SessionStore
     @ObservationIgnored private let link = PhoneLink()
     @ObservationIgnored private lazy var recorder = Recorder(store: store) { [weak self] in
@@ -49,6 +51,7 @@ final class WatchModel {
         if phase != .recording { await recorder.closeOrphan() }
         if await !outbox.refresh().isEmpty { notice = "Buổi ghi trước bị ngắt giữa chừng. App đã giữ lại phần đã ghi." }
         needsPermission = await recorder.needsPermission()
+        await findLast()
         if phase == .launching { phase = .ready }
         // Only now can a Start from the iPhone be answered.
         link.activate { [weak self] event in
@@ -129,7 +132,9 @@ final class WatchModel {
     func start() async {
         // While the iPhone films, the button joins its session instead of making a second one.
         // One without a camera that was stopped is over: nothing there waits for more of it.
-        if let session = phone.openSession, phone.films(session.sessionID) || !exists(session.sessionID) {
+        // One the iPhone had before and this Watch lost gets no second beginning; the wrist then records on its own.
+        if let session = phone.openSession,
+           exists(session.sessionID) ? phone.films(session.sessionID) : !phone.hasFromBefore(session.sessionID) {
             _ = await start(from: session, byPlayer: true)
             return
         }
@@ -138,12 +143,15 @@ final class WatchModel {
                          resuming: false, canAsk: true)
     }
 
-    private func start(from remote: SessionInfo, byPlayer: Bool) async -> LinkReply {
+    private func start(from remote: SessionInfo, byPlayer: Bool, resume: Bool = false) async -> LinkReply {
         if remote.sessionID == recording?.info.sessionID {
             if phase == .recording { return LinkReply(ok: true) }
             if phase == .starting { return LinkReply(ok: false, reason: "Watch đang bắt đầu…") }
         }
         guard phase == .ready else { return LinkReply(ok: false, reason: "Watch đang bận với một phiên khác.") }
+        if resume, !exists(remote.sessionID) {
+            return LinkReply(ok: false, reason: "Watch không còn giữ buổi này.", code: LinkReply.gone)
+        }
         if let state = (try? store.read(RecordingState.self, RecordingState.fileName, session: remote.sessionID)) ?? nil,
            !state.mayGoOn(byPlayer: byPlayer) {
             return LinkReply(ok: false, reason: "Bạn đã bấm Stop trên Watch. Muốn ghi tiếp buổi này thì bấm Thử lại.")
@@ -153,7 +161,7 @@ final class WatchModel {
         guard reply.ok else { return reply }
         updateProfile(PlayerProfile(playerID: remote.playerID, racketHand: remote.racketHand))
         // Only the clock of a camera needs the claps. A session that goes on has had them.
-        if !resuming, phone.films(remote.sessionID) { claps.begin() }
+        if !resuming, phone.films(remote.sessionID), !phone.isPaused(during: remote.sessionID) { claps.begin() }
         endClapsIfNeeded()
         return reply
     }
@@ -248,6 +256,7 @@ final class WatchModel {
 
     private func received(_ progress: RecordingProgress) {
         guard phase == .starting || phase == .recording, let hasJustStalled = recording?.take(progress) else { return }
+        remindOfPause()
         if hasJustStalled, phase == .recording {
             Log.fail(.sensor, "no samples for \(Int(progress.secondsWithoutSamples)) s", recorder.sensorError)
             play(.failure)
@@ -268,6 +277,7 @@ final class WatchModel {
         device = .current()
         isPhoneReachable = link.isReachable
         outbox.checkForStall()
+        dropLastWhenLate()
         sendStatus()
         guard phase == .recording else { return }
         if let press = phone.press { link.send(.block(press)) }
@@ -287,9 +297,9 @@ final class WatchModel {
         case .activated, .reachabilityChanged:
             isPhoneReachable = link.isReachable
             await outbox.send()
-        case .start(let info, let byPlayer, let answer):
+        case .start(let info, let byPlayer, let resume, let answer):
             phone.forgetStop(of: info.sessionID)
-            answer(await start(from: info, byPlayer: byPlayer))
+            answer(await start(from: info, byPlayer: byPlayer, resume: resume))
         case .stop(let id, let answer):
             await answerStop(of: id, answer)
         case .phone(let state, let stored):
@@ -326,14 +336,16 @@ final class WatchModel {
         if problem == nil { notice = "Đã dừng vì bạn bấm Stop trên iPhone." }
     }
 
-    private func sendStatus() {
+    /// `isOver`: the files are closed, though the screen still says that it saves.
+    private func sendStatus(isOver: Bool = false) {
         // Without the permission a Start from the iPhone fails, so the iPhone has to say so before it.
         let problem = problem ?? (needsPermission && recorder.isMissingWorkoutPermission ? .healthNotAsked : nil)
-        link.send(.status(WatchStatus(phase: phase, recording: recording, problem: problem, battery: device.battery, queued: outbox.waitingFiles,
-                                      now: recorder.now)))
+        link.send(.status(WatchStatus(phase: isOver ? .ready : phase, recording: isOver ? nil : recording, problem: problem, battery: device.battery,
+                                      queued: outbox.waitingFiles, now: recorder.now, last: last)))
     }
 
     private func updateCamera() {
+        updatePhoneNote()
         guard let recording else { return }
         let old = recording.cameraWarning
         let new = phone.warning(during: recording.info.sessionID)
@@ -344,8 +356,38 @@ final class WatchModel {
         switch new {
         case .paused, .stopped: play(.failure)
         case .silent: play(.notification)
-        case nil: if old != .silent { play(.success) }
+        case nil: if old != .silent, phoneNote == nil { play(.success) }
         }
+    }
+
+    /// Calm news of the iPhone, for one line of the first page.
+    enum PhoneNote { case paused, playsOn, moved }
+
+    var phoneNote: PhoneNote? {
+        guard let recording else { return nil }
+        if phone.isPaused(during: recording.info.sessionID) { return recording.paused.hasReminded ? .playsOn : .paused }
+        return phone.hasMoved(during: recording.info.sessionID) ? .moved : nil
+    }
+
+    private func updatePhoneNote() {
+        guard let id = recording?.info.sessionID else { return }
+        if phone.isPaused(during: id) {
+            recording?.paused.pause(at: Date().timeIntervalSince1970)
+            // Nobody films them.
+            claps.end()
+        } else if recording?.paused != PausedPlay() {
+            recording?.paused.resume()
+        }
+        let hasMoved = phone.hasMoved(during: id)
+        if hasMoved, recording?.hasToldMoved == false, phase == .recording { play(.notification) }
+        if recording?.hasToldMoved != hasMoved { recording?.hasToldMoved = hasMoved }
+    }
+
+    /// Who plays on while the camera is paused has most likely forgotten it.
+    private func remindOfPause() {
+        guard phase == .recording, let now = recorder.now, let recent = recording?.recentSwings else { return }
+        let unix = Date().timeIntervalSince1970
+        if recording?.paused.add(recent.moved(by: unix - now).times, now: unix) == true { play(.notification) }
     }
 
     var hasPhoneCamera: Bool { recording.map { phone.films($0.info.sessionID) } ?? false }
@@ -395,6 +437,9 @@ final class WatchModel {
         play(problem == nil ? .stop : .failure)
         await outbox.setRecording(nil)
         await outbox.send()
+        await findLast()
+        // The system may suspend the app as soon as the workout is over, and without this word the iPhone does not offer to go on.
+        sendStatus(isOver: true)
         await recorder.endWorkout()
         recording = nil
         phone.forgetBlock()
@@ -405,6 +450,31 @@ final class WatchModel {
         sendStatus()
     }
 
+    // MARK: - Going on
+
+    /// The session that has just ended was recorded here alone. One the iPhone films goes on from there, or it would miss the camera.
+    var canGoOn: Bool {
+        guard phase == .ready, let last, last.info.sessionID == finished?.id else { return false }
+        return last.info.phoneModel == nil && !phone.names(last.info.sessionID)
+    }
+
+    func goOn() async {
+        dropLastWhenLate()
+        guard canGoOn, let last else { return }
+        // What went wrong is said below Start.
+        if await !record(last.info, resuming: true, canAsk: false).ok { page = .ready }
+    }
+
+    private func findLast() async {
+        let store = store
+        last = await Task.detached { LastSession(in: store) }.value
+        dropLastWhenLate()
+    }
+
+    private func dropLastWhenLate() {
+        if let last, !last.canGoOn(at: Date().timeIntervalSince1970) { self.last = nil }
+    }
+
     // MARK: - Transfer
 
     func sendAgain(_ id: String) async { await outbox.sendAgain(id) }
@@ -413,6 +483,7 @@ final class WatchModel {
         do {
             try await outbox.delete(id)
             if finished?.id == id { finished = nil }
+            await findLast()
         } catch {
             Log.fail(.transfer, "delete a session", error)
             notice = "Chưa xoá được phiên này. Hãy thử lại."
@@ -447,9 +518,18 @@ extension WatchModel {
         updateCamera()
     }
 
-    func pose(_ finished: FinishedSession) {
+    /// `isLast`: it can still go on.
+    func pose(_ finished: FinishedSession, isLast: Bool, info: SessionInfo) {
         self.finished = finished
+        if isLast { last = LastSession(info: info, endedAt: Date().timeIntervalSince1970) }
         page = .over
+    }
+
+    func poseReminder() {
+        let now = Date().timeIntervalSince1970
+        recording?.paused.resume()
+        recording?.paused.pause(at: now - 60)
+        _ = recording?.paused.add([20, 15, 10, 5].map { now - $0 }, now: now)
     }
 }
 #endif

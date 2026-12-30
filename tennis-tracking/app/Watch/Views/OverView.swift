@@ -8,7 +8,8 @@ struct OverView: View {
     let transfer: TransferQueue.Item?
     let isStuck: Bool
     let openList: () -> Void
-
+    /// `nil` when the session cannot go on from here.
+    let goOn: (() -> Void)?
     var body: some View {
         Dial(mood: .over, ring: .session(summary.series, isLive: false)) {
             Text(headline).dialTitle(size: 44).foregroundStyle(Palette.ink)
@@ -16,6 +17,7 @@ struct OverView: View {
             Button(action: openList) { progress }
                 .buttonStyle(.plain)
                 .accessibilityHint("Xem các buổi trên Watch")
+            if let goOn { Button("Ghi tiếp", action: goOn).buttonStyle(PillButtonStyle(role: .quiet)) }
         }
     }
 
@@ -29,7 +31,8 @@ struct OverView: View {
 
     private var progress: some View {
         VStack(spacing: Space.xs) {
-            if let transfer, transfer.state == .sending {
+            // The words below say the same when a button needs the room.
+            if goOn == nil, let transfer, transfer.state == .sending {
                 ShareBar(share: transfer.sentShare).frame(width: 68)
             }
             news.font(.footnote.weight(.semibold))

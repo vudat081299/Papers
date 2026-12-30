@@ -123,7 +123,7 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 |---|---|---|
 | iPhone → Watch | HealthKit `startWatchApp` | mở app trên Watch; phiên đi theo hai dòng dưới |
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player, resume?}`, `{type: "stop", session_id}`; trả lời `{ok, reason, code?}`; `resume: true`: iPhone đã có buổi này từ trước; `code: "gone"`: Watch không còn buổi ấy |
-| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, block?, live?, sent_at}`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
+| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, resume?, block?, live?, sent_at}`; `resume: true`: như trong `start`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?}`; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 12 giây trước `swings_until`, nên mất ba tin liền vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
@@ -135,7 +135,7 @@ Bắt đầu và dừng:
 - `recording: false` và `stop` chỉ có khi người chơi bấm Stop trên iPhone. iPhone ngừng quay vì lý do khác thì `camera` đổi, Watch vẫn ghi và báo người chơi.
 - iPhone chỉ được nói Watch đang ghi khi có `status` với `state: "recording"` nhận sau lúc bấm Start. Quá 10 giây không có `status` thì là không biết.
 - `start` với `session_id` đã có trên Watch là ghi tiếp phiên ấy. Người chơi đã bấm Stop trên Watch thì Watch từ chối, trừ khi `by_player: true` (người chơi vừa bấm trên iPhone).
-- `start` có `resume: true` mà Watch không còn buổi ấy: Watch từ chối với `code: "gone"`, không tạo buổi mới. Nhờ vậy một `session_id` không bao giờ có hai chunk 0 khác nhau.
+- `start` có `resume: true` mà Watch không còn buổi ấy: Watch từ chối với `code: "gone"`, không tạo buổi mới. Tin `phone` có `resume: true` cũng vậy: Watch được iPhone mở, hay người chơi bấm Start trên Watch, đều không tạo lại buổi ấy; bấm Start thì Watch ghi một buổi riêng. Nhờ vậy một `session_id` không bao giờ có hai chunk 0 khác nhau.
 - Watch bỏ qua tin `phone` có `sent_at` không mới hơn lần Stop mà một `start` sau đó đã huỷ.
 - Watch ghi phiên riêng vì bắt đầu trước: Stop trên iPhone gửi `stop` cho cả `session_id` trong `status` mới nhất.
 - `stop` hoặc `recording: false` tới khi Watch đang bắt đầu thì Watch dừng ngay sau khi bắt đầu xong.
@@ -608,6 +608,8 @@ public struct SessionHealth { init(playedS:, energyKcal:, heart: [HeartReading],
   static func total(_: [SessionHealth]) -> HealthTotal;  static func zone(_ bpm: Int, max: Int) -> Int;  static func hrMax(own: Int?, birthYear: Int?, year: Int) -> Int? }
 public struct CalibrationSpans { init(_: [CalibrationRecord]);  func record(at: Double) -> CalibrationRecord?;  func validFrom(markedAt: Double) -> Double?;  var hasLines: Bool }   // mục Máy bị xê dịch
 public struct PausedPlay { mutating func pause(at: Double);  mutating func resume();  mutating func add(_ swings: [Double], now: Double) -> Bool }   // true: nhắc bây giờ; giờ Unix
+public struct PhoneMemory { state: PhoneState?;  mutating func hear(_: PhoneState) -> Bool;  mutating func forgetStop(of: String) }   // Watch: tin mới nhất của iPhone; false: tin cũ
+public struct LastSession { init?(in: SessionStore);  let info: SessionInfo;  func canGoOn(at: Double) -> Bool }   // Watch: buổi mới nhất đã dừng, cho last_session
 public enum SwingCurve { static func make(_: [MotionSample], around: Double) -> [Int?]?;  static func usual(_: [[Int?]]) -> (low, high: [Double?])?
   static func centered(_: [Int?], at: Double) -> [Int?];  static func turnIn(_: [Int?]?, snapS: Double?, kind: StrokeKind) -> Double? }   // usual: một nửa số cú; centered: canh lại theo lúc giật
 

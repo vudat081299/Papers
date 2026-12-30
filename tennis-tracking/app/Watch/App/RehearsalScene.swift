@@ -7,10 +7,11 @@ import TennisCore
 enum RehearsalScene: String, CaseIterable {
     case first, ready, warning, details
     case clap, recording, marked, otherwrist, dimmed
+    case paused, pausedPlay, moved
     case lost, nosamples, battery
     case block, pressed, trial, lostblock
     case stop, status
-    case over, overstuck, overwrist
+    case over, overstuck, overwrist, overAgain
     case sending, received, stuck, session
 
     static let current = UserDefaults.standard.string(forKey: "scene").flatMap(RehearsalScene.init)
@@ -88,9 +89,11 @@ extension WatchModel {
              racketHand: scene.isOnOtherWrist ? wrist.other : wrist, needsPermission: scene == .first)
         switch scene {
         case .first, .ready, .warning, .details: break
-        case .clap, .recording, .marked, .otherwrist, .dimmed, .lost, .nosamples, .battery, .block, .pressed, .trial, .lostblock, .stop, .status:
+        case .clap, .recording, .marked, .otherwrist, .dimmed, .paused, .pausedPlay, .moved, .lost, .nosamples, .battery, .block, .pressed, .trial, .lostblock,
+             .stop, .status:
             record(scene)
         case .over, .overwrist: finish(isStuck: false)
+        case .overAgain: finish(isStuck: false, isLast: true)
         case .overstuck: finish(isStuck: true)
         case .sending: list(.sending, sent: 17, isStuck: false)
         case .received: list(.acknowledged, sent: 49, isStuck: false)
@@ -116,15 +119,19 @@ extension WatchModel {
         default: break
         }
         let isLost = scene == .lost || scene == .lostblock
-        pose(recording, phone: PhoneState(session: recording.info, block: scene.block, sentAt: Date().timeIntervalSince1970 - (isLost ? 60 : 0)),
+        let isPaused = scene == .paused || scene == .pausedPlay
+        pose(recording, phone: PhoneState(session: recording.info, camera: isPaused ? .paused : .filming, byPlayer: isPaused, moved: scene == .moved,
+                                          block: scene.block, sentAt: Date().timeIntervalSince1970 - (isLost ? 60 : 0)),
              blockBegan: play.swings[play.swings.count - 7], isPressed: scene == .pressed)
+        if scene == .pausedPlay { poseReminder() }
     }
 
-    private func finish(isStuck: Bool) {
+    private func finish(isStuck: Bool, isLast: Bool = false) {
         let play = PosedPlay()
         list(.sending, sent: 17, isStuck: isStuck)
         let marks = [9.5, 24.5, 35.5].map(play.time)
-        pose(FinishedSession(id: outbox.items[0].id, summary: PlaySummary(progress: play.progress, marks: marks, measuresSwing: posedInfo.measuresSwing)))
+        pose(FinishedSession(id: outbox.items[0].id, summary: PlaySummary(progress: play.progress, marks: marks, measuresSwing: posedInfo.measuresSwing)),
+             isLast: isLast, info: outbox.items[0].session)
     }
 
     /// The newest session in the given state above one that has arrived.

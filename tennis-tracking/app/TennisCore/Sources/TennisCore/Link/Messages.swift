@@ -3,7 +3,8 @@ import Foundation
 /// WatchConnectivity payloads of SPEC section 3. `dictionary` holds property-list types only.
 public enum LinkMessage: Equatable, Sendable {
     /// `byPlayer`: the player asked for it just now, so it may go on with a session that was stopped on the wrist.
-    case start(SessionInfo, byPlayer: Bool)
+    /// `resume`: the iPhone has this session from before, so a Watch that lost it must not begin it a second time.
+    case start(SessionInfo, byPlayer: Bool, resume: Bool = false)
     /// Carries the id, so a late one cannot end another session.
     case stop(sessionID: String)
     case status(WatchStatus)
@@ -19,7 +20,7 @@ public enum LinkMessage: Equatable, Sendable {
             guard let session = (dictionary["session"] as? [String: Any]).flatMap(SessionInfo.init(dictionary:)) else {
                 return nil
             }
-            self = .start(session, byPlayer: dictionary["by_player"] as? Bool ?? false)
+            self = .start(session, byPlayer: dictionary["by_player"] as? Bool ?? false, resume: dictionary["resume"] as? Bool ?? false)
         case "stop":
             guard let id = dictionary["session_id"] as? String else { return nil }
             self = .stop(sessionID: id)
@@ -44,7 +45,10 @@ public enum LinkMessage: Equatable, Sendable {
 
     public var dictionary: [String: Any] {
         switch self {
-        case .start(let session, let byPlayer): return ["type": "start", "session": session.dictionary, "by_player": byPlayer]
+        case .start(let session, let byPlayer, let resume):
+            var result: [String: Any] = ["type": "start", "session": session.dictionary, "by_player": byPlayer]
+            if resume { result["resume"] = true }
+            return result
         case .stop(let id): return ["type": "stop", "session_id": id]
         case .status(let status): return status.dictionary
         case .ack(let ack): return ack.dictionary
@@ -60,15 +64,24 @@ public struct LinkReply: Equatable, Sendable {
     public var ok: Bool
     /// Empty when `ok`; otherwise a sentence that can be shown to the player.
     public var reason: String
+    /// A refusal the iPhone treats differently from the others, see `gone`.
+    public var code: String?
 
-    public init(ok: Bool, reason: String = "") { self.ok = ok; self.reason = reason }
+    /// Asked to go on with a session the Watch no longer has.
+    public static let gone = "gone"
+
+    public init(ok: Bool, reason: String = "", code: String? = nil) { self.ok = ok; self.reason = reason; self.code = code }
 
     public init?(dictionary: [String: Any]) {
         guard let ok = dictionary["ok"] as? Bool else { return nil }
-        self.init(ok: ok, reason: dictionary["reason"] as? String ?? "")
+        self.init(ok: ok, reason: dictionary["reason"] as? String ?? "", code: dictionary["code"] as? String)
     }
 
-    public var dictionary: [String: Any] { ["ok": ok, "reason": reason] }
+    public var dictionary: [String: Any] {
+        var result: [String: Any] = ["ok": ok, "reason": reason]
+        result["code"] = code
+        return result
+    }
 }
 
 public enum WatchState: String, Codable, Sendable { case ready, starting, recording, saving, failed }
@@ -112,12 +125,14 @@ public struct WatchStatus: Equatable, Sendable {
     public var problem: String
     /// In Unix time. `nil` while nothing is recorded and on the wrist without the racket.
     public var swings: RecentSwings?
+    /// The session that was stopped a short while ago and can go on. `nil` while recording.
+    public var lastSession: String?
 
     public init(sessionID: String, state: WatchState, sampleCount: Int, rateHz: Double, battery: Double, queued: Int,
-                wrist: Hand? = nil, problem: String = "", swings: RecentSwings? = nil) {
+                wrist: Hand? = nil, problem: String = "", swings: RecentSwings? = nil, lastSession: String? = nil) {
         self.sessionID = sessionID; self.state = state; self.sampleCount = sampleCount
         self.rateHz = rateHz; self.battery = battery; self.queued = queued
-        self.wrist = wrist; self.problem = problem; self.swings = swings
+        self.wrist = wrist; self.problem = problem; self.swings = swings; self.lastSession = lastSession
     }
 
     public init?(dictionary: [String: Any]) {
@@ -127,7 +142,8 @@ public struct WatchStatus: Equatable, Sendable {
               let battery = number(dictionary["battery"]), let queued = number(dictionary["queued"]) else { return nil }
         self.init(sessionID: sessionID, state: state, sampleCount: Int(samples), rateHz: rate,
                   battery: battery, queued: Int(queued), wrist: (dictionary["watch_wrist"] as? String).flatMap(Hand.init(rawValue:)),
-                  problem: dictionary["problem"] as? String ?? "", swings: RecentSwings(dictionary: dictionary))
+                  problem: dictionary["problem"] as? String ?? "", swings: RecentSwings(dictionary: dictionary),
+                  lastSession: dictionary["last_session"] as? String)
     }
 
     public var dictionary: [String: Any] {
@@ -136,6 +152,7 @@ public struct WatchStatus: Equatable, Sendable {
         result["watch_wrist"] = wrist?.rawValue
         result["swings"] = swings?.times
         result["swings_until"] = swings?.until
+        result["last_session"] = lastSession
         return result
     }
 }
@@ -182,6 +199,8 @@ public struct PhoneState: Equatable, Sendable {
 
     /// The iPhone speaks every three seconds; a player at the far end of the court can be out of reach for a moment.
     public static let silentAfterSeconds = 30.0
+    /// A phone put away while the player paused is suspended by the system, which is no fault.
+    public static let pausedSilenceSeconds = 1800.0
 
     public var session: SessionInfo
     /// `false` only after the player pressed Stop on the iPhone.
@@ -189,6 +208,12 @@ public struct PhoneState: Equatable, Sendable {
     public var camera: Camera
     /// Why the camera is not filming, as part of a sentence. Empty while it films.
     public var reason: String
+    /// The player paused the camera; everything else that pauses it is a fault.
+    public var byPlayer: Bool
+    /// The phone no longer stands where the lines were marked.
+    public var moved: Bool
+    /// The iPhone has this session from before. A Watch without it must not begin it a second time, on its own either.
+    public var resume: Bool
     public var block: BlockCue?
     /// Somebody is watching the wrist on the iPhone, so the Watch sends `LivePacket`s.
     public var live: Bool
@@ -196,9 +221,11 @@ public struct PhoneState: Equatable, Sendable {
     public var sentAt: Double
 
     public init(session: SessionInfo, wantsRecording: Bool = true, camera: Camera = .filming, reason: String = "",
-                block: BlockCue? = nil, live: Bool = false, sentAt: Double = Date().timeIntervalSince1970) {
+                byPlayer: Bool = false, moved: Bool = false, resume: Bool = false, block: BlockCue? = nil, live: Bool = false,
+                sentAt: Double = Date().timeIntervalSince1970) {
         self.session = session; self.wantsRecording = wantsRecording; self.camera = camera
-        self.reason = reason; self.block = block; self.live = live; self.sentAt = sentAt
+        self.reason = reason; self.byPlayer = byPlayer; self.moved = moved; self.resume = resume
+        self.block = block; self.live = live; self.sentAt = sentAt
     }
 
     init?(dictionary: [String: Any]) {
@@ -206,6 +233,8 @@ public struct PhoneState: Equatable, Sendable {
               let wants = dictionary["recording"] as? Bool, let camera = (dictionary["camera"] as? String).flatMap(Camera.init(rawValue:)),
               let sentAt = number(dictionary["sent_at"]) else { return nil }
         self.init(session: session, wantsRecording: wants, camera: camera, reason: dictionary["reason"] as? String ?? "",
+                  byPlayer: dictionary["by_player"] as? Bool ?? false, moved: dictionary["moved"] as? Bool ?? false,
+                  resume: dictionary["resume"] as? Bool ?? false,
                   block: (dictionary["block"] as? [String: Any]).flatMap(BlockCue.init(dictionary:)),
                   live: dictionary["live"] as? Bool ?? false, sentAt: sentAt)
     }
@@ -214,19 +243,49 @@ public struct PhoneState: Equatable, Sendable {
         var result: [String: Any] = ["type": "phone", "session": session.dictionary, "recording": wantsRecording,
                                      "camera": camera.rawValue, "reason": reason, "sent_at": sentAt]
         result["block"] = block?.dictionary
+        if byPlayer { result["by_player"] = true }
+        if moved { result["moved"] = true }
+        if resume { result["resume"] = true }
         if live { result["live"] = true }
         return result
     }
+
+    public var isPausedByPlayer: Bool { camera == .paused && byPlayer }
+    /// How long the iPhone may say nothing before the Watch doubts that this still holds.
+    public var trustedSeconds: Double { isPausedByPlayer ? Self.pausedSilenceSeconds : Self.silentAfterSeconds }
 
     /// What the Watch has to say about the camera while it records `sessionID`. `silence`: seconds since the last state.
     public func warning(sessionID: String, silence: Double) -> Warning? {
         guard session.sessionID == sessionID, wantsRecording else { return nil }
         switch camera {
         case .stopped: return .stopped(reason)
-        case .paused: return .paused(reason)
-        case .filming: return silence > Self.silentAfterSeconds ? .silent : nil
+        case .paused where !byPlayer: return .paused(reason)
+        case .paused, .filming: return silence > trustedSeconds ? .silent : nil
         case .off: return nil
         }
+    }
+}
+
+/// The newest word of the iPhone. Messages overtake each other, and the system may deliver a stored one much later.
+public struct PhoneMemory: Equatable, Sendable {
+    public private(set) var state: PhoneState?
+    /// Everything said up to here was before a Start that came after it.
+    private var forgottenAt = -Double.infinity
+
+    public init() {}
+
+    /// `false` for a state older than what is known here.
+    public mutating func hear(_ new: PhoneState) -> Bool {
+        guard new.sentAt >= state?.sentAt ?? 0, new.sentAt > forgottenAt else { return false }
+        state = new
+        return true
+    }
+
+    /// A Start was sent after everything known here, so an older Stop for this session no longer counts, not even when it is told again.
+    public mutating func forgetStop(of id: String) {
+        guard let state, state.session.sessionID == id, !state.wantsRecording else { return }
+        forgottenAt = state.sentAt
+        self.state = nil
     }
 }
 

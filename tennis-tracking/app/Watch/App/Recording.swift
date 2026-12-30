@@ -15,7 +15,8 @@ struct Recording {
     /// A write that failed before the recording was announced as started.
     var earlyFailure: RecorderProblem?
     var hasWarnedBattery = false
-
+    var hasToldMoved = false
+    var paused = PausedPlay()
     var isStalled: Bool { progress.secondsWithoutSamples > RecorderLimits.stallSeconds }
 
     /// In session time.
