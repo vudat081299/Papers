@@ -13,7 +13,7 @@ extension CaptureModel {
 
     private var cameraNow: RememberedLines.Setup {
         RememberedLines.Setup(deviceID: app.settings.deviceID, phoneModel: Device.model, place: app.settings.cameraPlace, lens: lens.rawValue,
-                              rotation: camera.rotation, imageWidth: CaptureEngine.pictureSize.width, imageHeight: CaptureEngine.pictureSize.height)
+                              rotation: camera.rotation, imageWidth: CaptureDevices.pictureSize.width, imageHeight: CaptureDevices.pictureSize.height)
     }
 
     /// A still to mark the lines on. `fromLast`: with the lines marked last, and whether the phone seems to stand where it stood then.

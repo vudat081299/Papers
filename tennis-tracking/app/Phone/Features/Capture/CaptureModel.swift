@@ -9,46 +9,6 @@ import UIKit
 @MainActor
 @Observable
 final class CaptureModel {
-    enum Phase: Equatable {
-        case preparing
-        case denied(camera: Bool)
-        case failed(String)
-        case ready, starting, recording, finishing
-        case finished(Finished)
-    }
-
-    /// The recording on screen, kept after Stop so that the Watch can still be stopped.
-    struct Recording {
-        var info: SessionInfo
-        /// Only the iPhone records.
-        var withoutWatch = false
-        /// As they were at Start, whatever is changed in the settings since.
-        var options: CaptureOptions
-        /// Seconds kept so far; `nil` when everything is.
-        var kept: Double?
-        /// `nil` until the film runs.
-        var hold: FilmingHold?
-        /// From here to now is what was filmed: the breaks of the player move it.
-        var startedAt: Date?
-        var dropped = 0
-        /// Another part of the film could follow.
-        var hasRoomForParts = true
-        /// In a pause: something was filmed before it.
-        var hasClosedFilm = false
-    }
-
-    struct Finished: Equatable {
-        var sessionID: String
-        /// At least one picture was filmed.
-        var hasFilmed: Bool
-        /// What the player should know about the film.
-        var note: String?
-        /// The Watch's own session, which the film is joined with later.
-        var watchSessionID: String?
-        /// The trial that was played, and how many of its blocks in this film.
-        var trial: PlayedTrial?
-    }
-
     private(set) var phase: Phase = .preparing
     private(set) var recording: Recording?
     /// The one that could go on, see `ReopenRule`.
@@ -100,7 +60,7 @@ final class CaptureModel {
     /// Not in a block of a trial: its strokes would lack their picture.
     var canPause: Bool { isRecording && !isHeld && recording?.hasRoomForParts == true && blocks.current?.startedAt == nil }
     /// At the net only 1× shows the feet large enough.
-    var lens: CameraLens { app.settings.cameraPlace == .corner && app.settings.wideLens && CaptureEngine.hasUltraWide ? .ultraWide : .wide }
+    var lens: CameraLens { app.settings.cameraPlace == .corner && app.settings.wideLens && CaptureDevices.hasUltraWide ? .ultraWide : .wide }
     /// The Watch's own word when it is there, the player's choice otherwise.
     var isOnWrongWrist: Bool { (app.link.status?.wrist ?? app.settings.watchWrist) != (recording?.info.racketHand ?? app.settings.racketHand) }
 

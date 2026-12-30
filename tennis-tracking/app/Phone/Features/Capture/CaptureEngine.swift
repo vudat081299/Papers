@@ -1,13 +1,6 @@
 @preconcurrency import AVFoundation
-import CoreImage
 import TennisCore
 import UIKit
-
-struct Snapshot: @unchecked Sendable {
-    let image: CGImage
-    /// Host time of the frame, the clock of `frames.tfrm`.
-    let time: Double
-}
 
 enum CaptureFailure: Error, Equatable {
     case noCamera, noMicrophone, noFormat, notRunning
@@ -22,8 +15,8 @@ enum CaptureFailure: Error, Equatable {
     }
 }
 
-/// Camera and microphone. Set-up runs on `control`, everything that touches frames on `media`;
-/// each stored property belongs to one of the two queues.
+/// Films: starts and stops the camera, and hands every frame to the file being made and to what looks and listens. `CaptureDevices` is used on
+/// `control`, everything that touches frames runs on `media`; each stored property belongs to one of the two queues.
 final class CaptureEngine: NSObject, @unchecked Sendable {
     enum Event: Sendable {
         case dropped(Int)
@@ -40,28 +33,16 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         case writerFailed(isFull: Bool)
     }
 
-    /// Of the film and of every still, see `format(of:)`.
-    static let pictureSize = (width: 1920, height: 1080)
-
-    /// Some phones have the lens but film with it at 30 frames a second only.
-    static let hasUltraWide = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .back).flatMap(format(of:)) != nil
-
-    let session = AVCaptureSession()
     private let control = DispatchQueue(label: "capture.control")
     private let media = DispatchQueue(label: "capture.media", qos: .userInitiated)
-    private let videoOutput = AVCaptureVideoDataOutput()
-    private let audioOutput = AVCaptureAudioDataOutput()
     private let onEvent: @Sendable (Event) -> Void
-    private let pictures = CIContext(options: [.cacheIntermediates: false])
+
+    private var observers: [NSObjectProtocol] = []
 
     // control
-    private var device: AVCaptureDevice?
-    private var observers: [NSObjectProtocol] = []
+    private let devices = CaptureDevices()
     /// The player paused. The end of a call, a cooler phone, the app in front again: many things start the camera, and none of them may now.
     private var isHeld = false
-    /// Where the focus was locked. Nobody promises that it is still there after the camera was off.
-    private var lockedLens: Float?
-    private var framesPerSecond = 60
 
     // media
     private struct Run {
@@ -100,11 +81,12 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private var pace: CameraPace?
     /// The camera takes the few pictures of an empty court. Only while filming.
     private var isSlow = false
-    private var waiting: [CheckedContinuation<Snapshot, Error>] = []
+    private let snapshots = SnapshotRequests()
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {
         self.onEvent = onEvent
         super.init()
+        devices.deliver(to: self, on: media)
         let center = NotificationCenter.default
         observers = [
             center.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: nil) { [weak self] note in
@@ -132,6 +114,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     deinit { observers.forEach(NotificationCenter.default.removeObserver) }
 
+    var session: AVCaptureSession { devices.session }
+
     private static func pause(for reason: AVCaptureSession.InterruptionReason?) -> CameraPause {
         switch reason {
         case .videoDeviceNotAvailableInBackground: return .background
@@ -142,10 +126,10 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
-    // MARK: Set-up
+    // MARK: The camera
 
     func configure(lens: CameraLens) async throws -> AVCaptureDevice {
-        try await onControl { try self.setUp(lens: lens) }
+        try await onControl { try self.devices.open(lens) }
     }
 
     func start() async {
@@ -154,13 +138,13 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                 guard !self.isHeld else { return continuation.resume() }
                 if !self.session.isRunning {
                     self.session.startRunning()
-                    self.findFocusAgain()
+                    self.devices.findFocusAgain()
                 }
                 self.media.async {
                     self.away = nil
-                    self.lastWritten = Self.hostTime()
+                    self.lastWritten = HostClock.now
                     if let run = self.run {
-                        self.shift = run.clock.shift(unix: Date().timeIntervalSince1970, uptime: Self.hostTime())
+                        self.shift = run.clock.shift(unix: Date().timeIntervalSince1970, uptime: HostClock.now)
                         if self.shift > 0 { Log.note(.capture, "host clock stood still for \(self.shift) s") }
                     }
                     continuation.resume()
@@ -171,7 +155,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     func halt() {
         control.async { if self.session.isRunning { self.session.stopRunning() } }
-        media.async { self.failSnapshots() }
+        media.async { self.snapshots.fail() }
     }
 
     /// The player's pause: the file is closed and the camera is off until `goOn()`. Returns once the film can be looked at.
@@ -183,7 +167,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                     self.away = .player
                     self.isInterrupted = true
                     self.endPace()
-                    self.failSnapshots()
+                    self.snapshots.fail()
                     if let recorder = self.run?.recorder {
                         self.run?.recorder = nil
                         self.close(recorder)
@@ -209,7 +193,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             self.away = CameraPause.reason(now: self.away, new: reason)
             self.isInterrupted = true
             self.endPace()
-            self.failSnapshots()
+            self.snapshots.fail()
             // Before the file is closed: that takes a while, and "filming again" must not overtake it.
             self.onEvent(.interrupted(reason))
             guard let recorder = self.run?.recorder else { return }
@@ -238,115 +222,11 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
-    static func hostTime() -> Double { CMClockGetTime(CMClockGetHostTimeClock()).seconds }
-
     /// Now, on the clock of `frames.tfrm`.
-    func now() -> Double { media.sync { Self.hostTime() + shift } }
+    func now() -> Double { media.sync { HostClock.now + shift } }
 
     /// Seconds since the camera last delivered a frame that was taken; none are missed while nobody has started it.
-    func silence() -> Double { media.sync { away == nil ? Self.hostTime() - lastWritten : 0 } }
-
-    private func setUp(lens: CameraLens) throws -> AVCaptureDevice {
-        guard let camera = AVCaptureDevice.default(lens == .wide ? .builtInWideAngleCamera : .builtInUltraWideCamera, for: .video, position: .back) else { throw CaptureFailure.noCamera }
-        guard let microphone = AVCaptureDevice.default(for: .audio) else { throw CaptureFailure.noMicrophone }
-        guard let format = Self.format(of: camera) else { throw CaptureFailure.noFormat }
-        session.beginConfiguration()
-        defer { session.commitConfiguration() }
-        session.sessionPreset = .inputPriority
-        session.automaticallyConfiguresCaptureDeviceForWideColor = false
-        session.inputs.forEach(session.removeInput)
-        let cameraInput = try AVCaptureDeviceInput(device: camera)
-        let microphoneInput = try AVCaptureDeviceInput(device: microphone)
-        guard session.canAddInput(cameraInput) else { throw CaptureFailure.noCamera }
-        session.addInput(cameraInput)
-        guard session.canAddInput(microphoneInput) else { throw CaptureFailure.noMicrophone }
-        session.addInput(microphoneInput)
-        if session.outputs.isEmpty {
-            videoOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange]
-            videoOutput.alwaysDiscardsLateVideoFrames = false
-            videoOutput.setSampleBufferDelegate(self, queue: media)
-            audioOutput.setSampleBufferDelegate(self, queue: media)
-            guard session.canAddOutput(videoOutput), session.canAddOutput(audioOutput) else { throw CaptureFailure.noCamera }
-            session.addOutput(videoOutput)
-            session.addOutput(audioOutput)
-        }
-        // Stabilisation moves the picture, which would shift the calibrated lines.
-        videoOutput.connection(with: .video)?.preferredVideoStabilizationMode = .off
-
-        try camera.lockForConfiguration()
-        defer { camera.unlockForConfiguration() }
-        camera.activeFormat = format
-        camera.setFrameRate(framesPerSecond)
-        camera.videoZoomFactor = 1
-        Self.setAutomatic(camera)
-        lockedLens = nil
-        device = camera
-        return camera
-    }
-
-    private static func format(of camera: AVCaptureDevice) -> AVCaptureDevice.Format? {
-        camera.formats.filter { format in
-            let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
-            return Int(size.width) == pictureSize.width && Int(size.height) == pictureSize.height
-                && CMFormatDescriptionGetMediaSubType(format.formatDescription) == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
-                && format.videoSupportedFrameRateRanges.contains { $0.minFrameRate <= 60 && $0.maxFrameRate >= 60 }
-        }
-        // Formats made for slow motion read fewer pixels and see a narrower field.
-        .max { a, b in
-            if a.videoFieldOfView != b.videoFieldOfView { return a.videoFieldOfView < b.videoFieldOfView }
-            return fastest(a) > fastest(b)
-        }
-    }
-
-    private static func fastest(_ format: AVCaptureDevice.Format) -> Double {
-        format.videoSupportedFrameRateRanges.map(\.maxFrameRate).max() ?? 0
-    }
-
-    private static func setAutomatic(_ camera: AVCaptureDevice) {
-        if camera.isFocusModeSupported(.continuousAutoFocus) { camera.focusMode = .continuousAutoFocus }
-        if camera.isExposureModeSupported(.continuousAutoExposure) { camera.exposureMode = .continuousAutoExposure }
-        if camera.isWhiteBalanceModeSupported(.continuousAutoWhiteBalance) { camera.whiteBalanceMode = .continuousAutoWhiteBalance }
-    }
-
-    /// Focus only: refocusing changes the scale of the picture. Light and colour change over an hour outdoors, so they stay
-    /// automatic, within the longest exposure set in `configure`. Zoom never moves after `configure`.
-    /// `position`: where the focus was locked at another time; `nil` where it is now. Returns where it is locked.
-    @discardableResult
-    func setLocked(_ locked: Bool, at position: Float? = nil) async throws -> Float? {
-        try await onControl {
-            guard let camera = self.device else { throw CaptureFailure.notRunning }
-            try camera.lockForConfiguration()
-            defer { camera.unlockForConfiguration() }
-            guard locked else {
-                self.lockedLens = nil
-                Self.setAutomatic(camera)
-                return nil
-            }
-            if let position, camera.isLockingFocusWithCustomLensPositionSupported {
-                camera.setFocusModeLocked(lensPosition: position, completionHandler: nil)
-                self.lockedLens = position
-            } else {
-                if camera.isFocusModeSupported(.locked) { camera.focusMode = .locked }
-                self.lockedLens = camera.lensPosition
-            }
-            return self.lockedLens
-        }
-    }
-
-    private func findFocusAgain() {
-        guard let camera = device, let lockedLens, camera.focusMode != .locked || abs(camera.lensPosition - lockedLens) > 0.001 else { return }
-        do {
-            try camera.lockForConfiguration()
-            defer { camera.unlockForConfiguration() }
-            if camera.isLockingFocusWithCustomLensPositionSupported {
-                camera.setFocusModeLocked(lensPosition: lockedLens, completionHandler: nil)
-            } else if camera.isFocusModeSupported(.locked) {
-                camera.focusMode = .locked
-            }
-        } catch {
-            Log.fail(.capture, "lock the focus again", error)
-        }
-    }
+    func silence() -> Double { media.sync { away == nil ? HostClock.now - lastWritten : 0 } }
 
     /// Before Start: a change counts at once.
     func use(_ options: CaptureOptions) {
@@ -363,33 +243,20 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         pace = nil
     }
 
-    private func setFrameRate(_ framesPerSecond: Int) {
-        control.async {
-            self.framesPerSecond = framesPerSecond
-            self.applyFrameRate()
-        }
+    /// See `CaptureDevices.setLocked`.
+    @discardableResult
+    func setLocked(_ locked: Bool, at position: Float? = nil) async throws -> Float? {
+        try await onControl { try self.devices.setLocked(locked, at: position) }
     }
+
+    func setRotation(_ angle: CGFloat) { control.async { self.devices.setRotation(angle) } }
+
+    private func setFrameRate(_ rate: Int) { control.async { self.applyFrameRate(rate) } }
 
     /// On `control`. Tries until it works: a camera that stays slow would lose a play.
-    private func applyFrameRate() {
-        guard let camera = device else { return }
-        let wanted = framesPerSecond
-        do {
-            try camera.lockForConfiguration()
-            defer { camera.unlockForConfiguration() }
-            camera.setFrameRate(wanted)
-        } catch {
-            Log.fail(.capture, "change to \(wanted) pictures a second", error)
-            control.asyncAfter(deadline: .now() + 0.5) { if self.framesPerSecond == wanted { self.applyFrameRate() } }
-        }
-    }
-
-    /// 0° or 180°, so a phone lying on either side records an upright picture.
-    func setRotation(_ angle: CGFloat) {
-        control.async {
-            guard let connection = self.videoOutput.connection(with: .video), connection.isVideoRotationAngleSupported(angle) else { return }
-            connection.videoRotationAngle = angle
-        }
+    private func applyFrameRate(_ rate: Int) {
+        guard !devices.setFrameRate(rate) else { return }
+        control.asyncAfter(deadline: .now() + 0.5) { if self.devices.framesPerSecond == rate { self.applyFrameRate(rate) } }
     }
 
     private func onControl<T>(_ work: @escaping () throws -> T) async throws -> T {
@@ -403,7 +270,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     func snapshot() async throws -> Snapshot {
         guard session.isRunning else { throw CaptureFailure.notRunning }
         return try await withCheckedThrowingContinuation { continuation in
-            media.async { self.waiting.append(continuation) }
+            media.async { self.snapshots.add(continuation) }
         }
     }
 
@@ -415,7 +282,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             media.async {
                 self.hasGivenUp = false
                 self.shift = shift
-                self.lastWritten = Self.hostTime()
+                self.lastWritten = HostClock.now
                 self.lookAndListen(options)
                 continuation.resume(with: Result {
                     self.run = Run(folder: folder, options: options, clock: clock)
@@ -533,7 +400,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     /// `swings` in Unix time, which both devices share to within a second; the margins around a play are wider.
     func take(_ swings: RecentSwings) {
         media.async {
-            let swings = swings.moved(by: Self.hostTime() + self.shift - Date().timeIntervalSince1970)
+            let swings = swings.moved(by: HostClock.now + self.shift - Date().timeIntervalSince1970)
             self.senses.take(swings)
         }
     }
@@ -543,7 +410,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         run?.recorder?.take(news)
         pace?.take(news)
         // At one picture a second the next one is far away.
-        if isSlow { keepPace(at: Self.hostTime() + shift) }
+        if isSlow { keepPace(at: HostClock.now + shift) }
         let lines = board.take(news)
         if run != nil { lines.forEach { Log.note(.capture, $0) } }
     }
@@ -576,54 +443,18 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     /// Without frames a waiting snapshot would never be answered.
-    func cancelSnapshots() { media.async { self.failSnapshots() } }
-
-    private func failSnapshots() {
-        waiting.forEach { $0.resume(throwing: CaptureFailure.notRunning) }
-        waiting = []
-    }
-
-    private func answerSnapshots(_ sample: CMSampleBuffer) {
-        guard !waiting.isEmpty, let pixels = CMSampleBufferGetImageBuffer(sample) else { return }
-        let image = CIImage(cvPixelBuffer: pixels)
-        guard let picture = pictures.createCGImage(image, from: image.extent) else { return }
-        let snapshot = Snapshot(image: picture, time: CMSampleBufferGetPresentationTimeStamp(sample).seconds)
-        waiting.forEach { $0.resume(returning: snapshot) }
-        waiting = []
-    }
-
-    /// Capture times follow the session's clock, which may be the microphone's. Files use the host clock.
-    private func onHostClock(_ sample: CMSampleBuffer) -> CMSampleBuffer? {
-        let host = CMClockGetHostTimeClock()
-        let clock = session.synchronizationClock ?? host
-        if CFEqual(clock, host), shift == 0 { return sample }
-        var count: CMItemCount = 0
-        // Only asks for the count, so an "array too small" status is expected here.
-        _ = CMSampleBufferGetSampleTimingInfoArray(sample, entryCount: 0, arrayToFill: nil, entriesNeededOut: &count)
-        guard count > 0 else { return nil }
-        var timing = [CMSampleTimingInfo](repeating: .invalid, count: count)
-        guard CMSampleBufferGetSampleTimingInfoArray(sample, entryCount: count, arrayToFill: &timing, entriesNeededOut: nil) == noErr else { return nil }
-        for index in timing.indices {
-            let time = CMSyncConvertTime(timing[index].presentationTimeStamp, from: clock, to: host)
-            timing[index].presentationTimeStamp = shift == 0 ? time : CMTimeAdd(time, CMTime(seconds: shift, preferredTimescale: 90_000))
-            timing[index].decodeTimeStamp = .invalid
-        }
-        var copy: CMSampleBuffer?
-        guard CMSampleBufferCreateCopyWithNewTiming(allocator: kCFAllocatorDefault, sampleBuffer: sample, sampleTimingEntryCount: count,
-                                                    sampleTimingArray: &timing, sampleBufferOut: &copy) == noErr else { return nil }
-        return copy
-    }
+    func cancelSnapshots() { media.async { self.snapshots.fail() } }
 }
 
 extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard run != nil || !waiting.isEmpty || senses.isOn, let sample = onHostClock(sampleBuffer) else { return }
-        guard output === videoOutput else {
+        guard run != nil || !snapshots.isEmpty || senses.isOn, let sample = HostClock.sample(sampleBuffer, from: session.synchronizationClock, shift: shift) else { return }
+        guard output === devices.videoOutput else {
             senses.hear(sample)
             do { try run?.recorder?.append(audio: sample) } catch { replaceRecorder(after: error) }
             return
         }
-        answerSnapshots(sample)
+        snapshots.answer(with: sample)
         if senses.isOn {
             let time = CMSampleBufferGetPresentationTimeStamp(sample).seconds
             keepPace(at: time)
@@ -642,7 +473,7 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCapture
         if recorder.dropped != before { reportDropped() }
         reportKept(recorder)
         guard recorder.taken > taken else { return }
-        lastWritten = Self.hostTime()
+        lastWritten = HostClock.now
         if isInterrupted, away == nil {
             isInterrupted = false
             onEvent(.resumed)
@@ -650,7 +481,7 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCapture
     }
 
     func captureOutput(_ output: AVCaptureOutput, didDrop sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard output === videoOutput, let recorder = run?.recorder else { return }
+        guard output === devices.videoOutput, let recorder = run?.recorder else { return }
         recorder.countDropped()
         reportDropped()
     }
