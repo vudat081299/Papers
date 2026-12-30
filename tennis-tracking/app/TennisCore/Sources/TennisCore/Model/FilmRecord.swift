@@ -10,10 +10,15 @@ public struct FilmRecord: Codable, Equatable, Sendable {
     public var toT: Double
     /// `true` when the player chose to film without a Watch.
     public var withoutWatch: Bool?
+    /// Seconds between the first Start and the last Stop in which the player had paused or stopped the camera.
+    public var pausedS: Double?
 
-    public init(device: DeviceInfo, keeps: Keeps, fromT: Double, toT: Double, withoutWatch: Bool? = nil) {
+    public init(device: DeviceInfo, keeps: Keeps, fromT: Double, toT: Double, withoutWatch: Bool? = nil, pausedS: Double? = nil) {
         self.device = device; self.keeps = keeps; self.fromT = fromT; self.toT = toT; self.withoutWatch = withoutWatch
+        self.pausedS = pausedS
     }
 
-    enum CodingKeys: String, CodingKey { case device, keeps, fromT = "from_t", toT = "to_t", withoutWatch = "without_watch" }
+    enum CodingKeys: String, CodingKey {
+        case device, keeps, fromT = "from_t", toT = "to_t", withoutWatch = "without_watch", pausedS = "paused_s"
+    }
 }

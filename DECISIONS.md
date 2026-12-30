@@ -148,3 +148,27 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: F1 cả chuỗi trên tín hiệu gốc giữ ở 0.90; hai cách kia làm giảm 0.011 và 0.016, quá mức cho phép 0.010.
 - **Mất**: với tín hiệu thu nhỏ nhất (×0.6 / ×0.5), F1 chỉ 0.61, trong khi hai cách kia được 0.87–0.89.
 - **Xem lại khi**: có mẫu thật của người đánh nhẹ.
+
+## 19. Tạm dừng buổi tennis: tắt hẳn camera, ghép phim sau Stop
+
+- **Chọn**: “Tạm dừng” đóng file phim và tắt camera, Watch vẫn ghi; sau Stop các đoạn phim được ghép thành một, không nén lại.
+- **Phương án khác**: để camera chạy, chỉ thôi ghi; giữ nhiều file và phân tích từng file.
+- **Được**: máy được nghỉ thật; file đã đóng thì app bị tắt cũng không mất; mọi khâu sau vẫn chỉ đọc một phim.
+- **Mất**: quay lại chậm chừng 1–2 giây (chưa đo); lúc ghép cần thêm chỗ trống bằng cả phim, thiếu chỗ thì chỉ đoạn dài nhất được phân tích.
+- **Xem lại khi**: máy thật cho thấy camera mở lại chậm, hoặc ghép không được.
+
+## 20. Máy quay tennis bị xê dịch: để trống chỗ đứng, không tự sửa vạch
+
+- **Chọn**: từ lúc máy đổi chỗ, app không ghi chỗ đứng cho tới khi người chơi đánh dấu lại vạch.
+- **Phương án khác**: dời vạch cũ theo độ lệch đo từ hai ảnh.
+- **Được**: không có số sai lặng lẽ lẫn vào câu trả lời.
+- **Mất**: người chơi không đánh dấu lại thì các cú sau đó không có chỗ đứng.
+- **Xem lại khi**: đo được trên sân thật rằng độ lệch từ hai ảnh đủ chính xác.
+
+## 21. Thể lực trên web chỉ nhận nhịp tim tối đa; hai quãng đường để riêng
+
+- **Chọn**: iPhone gửi một con số nhịp tim tối đa, không gửi năm sinh; quãng đường theo Watch và theo video đứng cạnh nhau, không gộp.
+- **Phương án khác**: gửi tuổi; tính sẵn các vùng nhịp tim rồi gửi; lấy trung bình hai quãng đường.
+- **Được**: dữ liệu rời máy ít nhất; iPhone và web dùng chung một công thức.
+- **Mất**: người chưa điền năm sinh thì chưa có vùng nhịp tim.
+- **Xem lại khi**: đo được trên sân thật quãng đường nào đúng hơn.
