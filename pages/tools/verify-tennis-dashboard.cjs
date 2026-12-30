@@ -1,4 +1,4 @@
-/* pages/tools/verify-tennis-dashboard.cjs — bấm thử khung Tennis Dashboard trong trình duyệt: gộp file của hai người, bản đọc cũ, chỗ cuộn khi đổi trang con, Back và Forward, pha chọn sẵn của Replay, tờ in Overview.
+/* pages/tools/verify-tennis-dashboard.cjs — bấm thử khung Tennis Dashboard trong trình duyệt: gộp file của hai người, bản đọc cũ, chỗ cuộn khi đổi trang con, Back và Forward, trang Health, pha chọn sẵn của Replay, tờ in Overview.
    Phép tính và đọc file: verify-tennis-dashboard.py. Tự mở server riêng, mất khoảng nửa phút.
    NODE_PATH=<thư mục có playwright> node pages/tools/verify-tennis-dashboard.cjs     # thoát mã 1 khi có phép kiểm sai */
 'use strict';
@@ -30,13 +30,13 @@ function exported(tag, who, day) {
     await p.goto(url); await p.waitForSelector('#td.is-ready');
     await p.getByRole('button', { name: 'Try a made-up season' }).first().click(); await shown(); await p.waitForTimeout(500);
     is('mở mẫu thì về đầu trang' + at, await p.evaluate(() => scrollY), 0);
-    for (const v of ['Session', 'Swing', 'Questions', 'Strokes']) {
+    for (const v of ['Session', 'Health', 'Swing', 'Questions', 'Strokes']) {
       await p.evaluate(() => scrollTo(0, 900)); await tab(v);
       const gap = await p.evaluate(() => document.querySelector('.td-stage').getBoundingClientRect().top - document.querySelector('.td-bar-top').getBoundingClientRect().bottom);
       is('đổi sang ' + v + ' khi đang cuộn: đầu nội dung nằm ngay dưới thanh' + at, gap >= 0 && gap < 60, true);
     }
     await p.goBack(); await p.waitForTimeout(300); is('Back về trang con trước' + at, await state(), ['made', 'questions']);
-    for (let i = 0; i < 4; i++) { await p.goBack(); await p.waitForTimeout(200); }
+    for (let i = 0; i < 5; i++) { await p.goBack(); await p.waitForTimeout(200); }
     is('Back hết thì về màn mở file' + at, await p.locator('.td-empty').isVisible(), true);
     await p.goForward(); await shown(); is('Forward mở lại mẫu' + at, await state(), ['made', 'overview']);
     await p.reload(); await shown();
@@ -50,6 +50,23 @@ function exported(tag, who, day) {
       is('Overview in ra một tờ', (pdf.match(/\/Type\s*\/Page\b/g) || []).length, 1);
       await p.emulateMedia({ media: 'print' }); is('tờ in không có nút', await p.evaluate(() => [...document.querySelectorAll('#td button')].filter(b => b.offsetParent && !b.classList.contains('td-log__row')).map(b => b.textContent)), []); await p.emulateMedia({ media: 'screen' });
     }
+
+    /* Health: số trống không bao giờ là 0; nhịp tối đa gõ ở đây chỉ nằm trong trình duyệt, số từ app thắng */
+    const nums = () => p.locator('.td-fit__nums dd').allTextContents(), put = async (tag, answers, edit) => { await p.setInputFiles('#td input[type=file]', { name: tag + '.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ kind: MADE.kind, schema: 3, exported_at: '2026-11-30T00:00:00Z', source: 'iphone', synthetic: false, answers: Object.assign({}, MADE.answers, answers), sessions: MADE.sessions.slice(0, 2).map((s, i) => edit(Object.assign({}, s, { session_id: 'h' + i, synthetic: false, started_at: new Date(Date.now() - (i ? 2 : 20) * 864e5).toISOString() }), i)) })) }); await p.waitForTimeout(900); await tab('Health'); };
+    const period = async name => { await p.locator('.td-fit__pick .k-btn-group button', { hasText: name }).click(); await p.waitForTimeout(200); };
+    const wipe = async () => { await p.locator('.td-top button', { hasText: 'Clear data' }).click(); await p.locator('dialog[open] .k-btn--danger').click(); await p.waitForTimeout(500); };
+    await put('h', {}, (s, i) => Object.assign(s, { duration_s: 1000, gap_s: 40, energy_kcal: 100 + i, distance_watch_m: i ? null : 1234, heart: { t: [0, 5, 10], bpm: [100, 150, 200] }, track: null, film_s: null, film_paused_s: null }));
+    is('Health mở ở 7 ngày, số thiếu là “–”' + at, await nums(), ['16 min', '101 kcal', '–', '–', '150 bpm', '200 bpm']);
+    await period('30 days'); is('30 ngày cộng hai buổi' + at, await nums(), ['32 min', '201 kcal', '1.2 km', '–', '150 bpm', '200 bpm']); is('nói mấy buổi có số' + at, await p.getByText('Có số ở 1 trên 2 buổi.').count(), 1);
+    is('chưa có nhịp tối đa thì chưa chia vùng' + at, await p.locator('.td-zones').count(), 0);
+    await p.locator('#td-hr-max').fill('90'); await p.locator('#td-hr-max').press('Enter'); is('số ngoài mức thì báo, không nhận' + at, [await p.locator('.td-hrmax__say.is-bad').count(), await p.locator('.td-zones').count()], [1, 0]);
+    await p.locator('#td-hr-max').fill('200'); await p.locator('#td-hr-max').press('Enter'); await p.waitForTimeout(200); is('gõ xong thì có sáu vùng' + at, await p.locator('.td-zones__time b').allTextContents(), ['0 min', '0 min', '10 s', '0 min', '10 s', '0 min']);
+    await p.goto(url + '?h#health'); await shown(); is('tải lại vẫn nhớ' + at, await p.locator('.td-zones').count(), 1);
+    await p.locator('.td-fit__plot [role=group]').first().press('ArrowRight'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); is('Enter ở một cột thì xem riêng buổi ấy' + at, await nums(), ['16 min', '100 kcal', '1.2 km', '–', '150 bpm', '200 bpm']);
+    await p.getByRole('button', { name: 'Open session' }).click(); await p.waitForTimeout(300); await p.getByRole('button', { name: 'Health numbers' }).click(); await p.waitForTimeout(300); is('Session sang Health giữ nguyên buổi' + at, (await nums())[1], '100 kcal');
+    is('không tràn ngang' + at, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await wipe(); is('Clear data xoá cả nhịp tối đa' + at, await p.evaluate(() => localStorage.getItem('tennis-dashboard-heart-max')), null);
+    await p.evaluate(() => localStorage.setItem('tennis-dashboard-heart-max', '150')); await put('g', { hr_max_bpm: 200 }, s => s); is('số từ app thắng số đã gõ' + at, [await p.getByText('Nhịp tim tối đa: 200 bpm').count(), await p.locator('#td-hr-max').count()], [1, 0]); await wipe();
 
     /* Hai người */
     const count = () => p.locator('.td-count').textContent().then(s => parseInt(s.split('·')[1], 10)), asks = () => p.locator('dialog[open]').count(), opens = async f => { await p.setInputFiles('#td input[type=file]', f); await p.waitForTimeout(900); };

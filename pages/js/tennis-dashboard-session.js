@@ -6,7 +6,7 @@
 
   TD.views.session = function () {
     var h = U.h, T = U.T, st = null, ses = null, rally = null, last = null;
-    var title = h('h2', { lang: 'en' }), facts = h('p', { class: 'td-facts', lang: 'en' }), notes = h('ul', { class: 'td-notes' });
+    var title = h('h2', { lang: 'en' }), line1 = h('span'), facts = h('p', { class: 'td-facts', lang: 'en' }, [line1, ' ', h('button', { class: 'td-cite', type: 'button', onclick: function () { TD.app.go('health', { period: 'session' }); } }, 'Health numbers')]), notes = h('ul', { class: 'td-notes' });
     var choose = U.select('Session', function (v) { TD.app.open(v); }), older = U.hop('Previous session', -1, function () { hop(-1); }),
       newer = U.hop('Next session', 1, function () { hop(1); });
     var diff = U.card('What was different this time?', { cls: 'td-12' }), time = U.card('When did I miss?', { cls: 'td-12' }),
@@ -59,7 +59,7 @@
       title.replaceChildren(
         h('span', { class: ses.drill ? 'td-wide' : null }, U.full(ses.start)), ses.drill ? h('span', { class: 'td-head__drill', lang: 'vi' }, ses.drill) : ''
       );
-      facts.textContent = [
+      line1.textContent = [
         film ? 'Filmed without a Watch' : U.count(ses.strokes.length, 'stroke'), U.hours(ses.duration),
         rates && rates.rate != null ? U.pct(rates.rate) + ' of ' + U.lower(rates.kind) + 's in' : null, ses.kcal == null ? null : U.int(ses.kcal) + ' kcal'
       ].filter(Boolean).join(' · ');

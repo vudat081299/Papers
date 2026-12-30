@@ -1,0 +1,47 @@
+/* pages/css/tennis-dashboard-health.css — trang Health của tennis-dashboard.html. Lưới, thẻ, chú giải: tennis-dashboard.css. */
+.td-fit__grid > .td-fit--quarter { grid-column: span 3; }
+.td-fit__pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s2) var(--s4); }
+.td-fit > .k-viz__stage { display: flex; flex-direction: column; gap: var(--s1); }
+#td .td-fit__nums { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s6); }
+.td-fit__nums dt { color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+.td-fit__nums dd { color: var(--ink); font: 700 30px/1.2 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; }
+.td-fit__nums dd.td-mute { color: var(--ink-3); }
+.td-fit__nums small { color: var(--ink-3); font: 500 14px/1.2 var(--sans); letter-spacing: 0; }
+.td-fit__side { min-height: 1.5em; color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.td-fit--quarter .k-viz__caption { min-height: calc(3em + var(--s2) + var(--s3)); }
+.td-fit__plot { margin-top: auto; min-width: 0; }
+
+/* Vùng nhịp tim */
+.td-zones { display: grid; }
+.td-zones__row { display: grid; grid-template-columns: 116px minmax(0, 1fr) 118px; align-items: center; gap: 0 var(--s4); min-height: 44px; border-top: 1px solid var(--line-2); }
+.td-zones__row:first-child { border-top: 0; }
+.td-zones dt { display: grid; }
+.td-zones dt b { color: var(--ink); font-size: var(--fs-sm); font-weight: 650; line-height: 1.35; }
+.td-zones small { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.td-zones__bar > i { display: block; height: 16px; border-radius: 0 3px 3px 0; }
+.td-zones__time { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--s2); white-space: nowrap; }
+.td-zones__time b { color: var(--ink); font: 650 var(--fs-md)/1.4 var(--display); font-variant-numeric: tabular-nums; }
+.td-zones__time small { min-width: 34px; text-align: right; }
+.td-hrmax { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); color: var(--ink); font-size: 13px; }
+.td-hrmax label { font-weight: 600; }
+.td-hrmax .k-input { width: 84px; }
+.td-hrmax__say { margin-left: var(--s2) !important; color: var(--ink-3); line-height: 1.5; }
+.td-hrmax__say.is-bad { color: var(--danger); }
+
+@media (max-width: 1180px) { .td-fit__grid > .td-fit--quarter { grid-column: span 6; } }
+@media (max-width: 1100px) { .td-fit__grid > :is(.td-5, .td-7) { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .td-fit__grid.td-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .td-fit__grid.td-grid { gap: var(--s2); }
+  .td-fit__pick { justify-content: flex-start; width: 100%; }
+  .td-fit__pick > .k-btn-group { order: -1; width: 100%; }
+  .td-fit__pick > .k-btn-group > .k-btn { flex: 1 1 0; }
+  .td-fit--quarter > .k-viz__head { flex-wrap: nowrap; gap: var(--s1); padding: var(--s2) var(--s3); }
+  .td-fit--quarter > .k-viz__stage { padding: var(--s3); }
+  .td-fit--quarter .k-viz__caption { padding-inline: var(--s3); }
+  .td-fit--quarter .td-fit__nums dd { font-size: 24px; }
+  .td-zones__row { grid-template-columns: 96px minmax(0, 1fr) 104px; gap: 0 var(--s2); }
+  .td-hrmax__say { margin-left: 0 !important; }
+  .td-fit__pick .td-head__pick > .k-dd__btn { flex: 1 1 150px; }
+}
+@media (max-width: 359px) { .td-fit__grid > .td-fit--quarter { grid-column: 1 / -1; } }

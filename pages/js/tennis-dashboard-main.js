@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-main.js — khung của Tennis Dashboard: nhận file (thả, chọn), nhớ dữ liệu, bộ lọc chung, đổi trang con, cú đang chọn, và chọn nguồn: file, tài khoản hay dữ liệu mẫu. Ba nguồn không bao giờ trộn vào nhau.
-   TD.app: {sel, pick(cú), step(±1), open(buổi, cú), go(trang con, chọn sẵn), ask(câu), empty(các buổi)}; empty: lời khi không còn cú nào để vẽ, do bộ lọc hay do buổi chưa có cú. Trang con, bộ mẫu và buổi đang mở nằm trong history.state.td, nên Back, Forward, tải lại trang đều về đúng chỗ. Lời: texts trong pages/data/tennis-dashboard.json. Trang không gửi buổi nào đi đâu. */
+   TD.app: {sel, pick(cú), step(±1), open(buổi, cú), turn(mã buổi): đổi buổi đang mở mà ở nguyên trang con, go(trang con, chọn sẵn), ask(câu), empty(các buổi)}; empty: lời khi không còn cú nào để vẽ, do bộ lọc hay do buổi chưa có cú. Trang con, bộ mẫu và buổi đang mở nằm trong history.state.td, nên Back, Forward, tải lại trang đều về đúng chỗ. Lời: texts trong pages/data/tennis-dashboard.json. Trang không gửi buổi nào đi đâu. */
 (function () {
   'use strict';
   var TD = window.TD, HERE = document.currentScript.src, DAY = 864e5;
@@ -16,7 +16,7 @@
     );
   });
 
-  var VIEWS = [['overview', 'Overview'], ['session', 'Session'], ['questions', 'Questions'], ['swing', 'Swing'], ['table', 'Strokes']];
+  var VIEWS = [['overview', 'Overview'], ['session', 'Session'], ['health', 'Health'], ['questions', 'Questions'], ['swing', 'Swing'], ['table', 'Strokes']];
   /** Trang con ghi sau dấu # của địa chỉ. compare, progress: trang cũ, nay nằm trong session. */
   function viewOf(name) {
     name = name === 'compare' || name === 'progress' ? 'session' : name;
@@ -53,7 +53,7 @@
       view = 'overview', wanted = viewOf(location.hash.slice(1)), sid = null, st = null, views = {}, deep = 0;
     var F = { period: 'all', fromDay: '', toDay: '', drill: 'all', kinds: [], outcomes: [] };
     var app = TD.app = {
-      sel: null, pick: pick, step: step, open: open, go: go, ask: function (id) { go('questions'); if (id) views.questions.ask(id); },
+      sel: null, pick: pick, step: step, open: open, turn: turnTo, go: go, ask: function (id) { go('questions'); if (id) views.questions.ask(id); },
       empty: function (sessions) {
         if (sessions.length && sessions.every(TD.filmOnly)) return T.flags.filmOnly;
         return sessions.some(function (s) { return s.strokes.length; }) ? T.noMatch : T.noStrokes;
@@ -175,11 +175,11 @@
       TD.cloud.on(function () { changedUser(); }); changedUser(true);
       if (TD.cloud.arrived) account.landed(TD.cloud.arrived);
     });
-    /** first: lúc mở trang, giữ bộ mẫu vừa mở lại từ lịch sử. */
+    /** first: lúc mở trang. Giữ bộ mẫu vừa mở lại từ lịch sử; chưa đăng nhập thì trang con ghi trong địa chỉ cũng phải còn. */
     function changedUser(first) {
       source = TD.cloud.user() ? 'account' : 'files'; news = '';
       if (TD.cloud.user() && !first) sample = null;
-      cloud.restart(); live.restart(); if (first && sample) showAccount(); else fresh();
+      cloud.restart(); live.restart(); if (first && (sample || source === 'files')) showAccount(); else fresh();
     }
     host.replaceChildren(file, account.el, live.el, says, zone, page);
 
@@ -293,7 +293,7 @@
     }
     /** Màn hẹp: hàng trang con cuộn ngang, kéo mục đang mở vào giữa. */
     function show() { var b = Kit.$('[aria-pressed=true]', tabs); if (b) tabs.scrollLeft = b.offsetLeft - (tabs.clientWidth - b.offsetWidth) / 2; }
-    /** to: chọn sẵn cho trang con, nay chỉ Swing nhận: {hand, kind, letter} của một nhóm cú. */
+    /** to: chọn sẵn cho trang con, Swing nhận {hand, kind, letter} của một nhóm cú, Health nhận {period}. */
     function go(v, to) {
       if (page.hidden) return;
       var other = v !== view;
@@ -307,7 +307,7 @@
     /* ---------- lịch sử của trình duyệt ---------- */
     /** more: thêm một mục để Back quay lại được; không thì sửa mục đang đứng. */
     function mark(more) {
-      var here = { view: view, sample: sample ? sample.about.id : null, sid: view === 'session' ? sid : null };
+      var here = { view: view, sample: sample ? sample.about.id : null, sid: view === 'session' || view === 'health' ? sid : null };
       history[more ? 'pushState' : 'replaceState'](Object.assign({}, history.state, { td: here }), '', page.hidden ? location.pathname + location.search : '#' + view);
     }
     function restore(to) {
@@ -330,6 +330,8 @@
       if (list.length) pick(list[i < 0 ? (d > 0 ? 0 : list.length - 1) : Kit.clamp(i + d, 0, list.length - 1)]);
     }
     function open(id, s) { sid = id; app.sel = s || null; st.one = one(); go('session'); if (s) views.session.draw(); }
+
+    function turnTo(id) { sid = id; st.one = one(); mark(false); paint(); }
 
     /* ---------- mở file ---------- */
     /** Buổi bị bỏ, gom theo lý do. */
@@ -427,6 +429,7 @@
     }
     function ask() {
       sure('Clear data', U.say(T.clearAsk, { n: mine.sessions.size }), function () {
+        TD.ownMax.set(null);
         TD.store.clear().catch(function (e) { console.info('Tennis Dashboard: not cleared,', e && e.message); }).then(function () {
           mine = { sessions: new Map(), answers: null, same: [] }; fresh(); mark(false); tell([['ok', T.cleared]]); Kit.$('.td-zone .k-btn', zone).focus();
         });

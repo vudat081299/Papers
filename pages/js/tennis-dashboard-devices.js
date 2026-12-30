@@ -8,9 +8,9 @@
     PLACE = { right_wrist: 'right wrist', left_wrist: 'left wrist', racket_handle: 'racket handle', tripod: 'on a tripod', other: null };
   var NAME = {
     acceleration: 'Acceleration', rotation: 'Rotation', gravity: 'Gravity', attitude: 'Orientation', heart_rate: 'Heart rate', energy: 'Energy', video: 'Video',
-    audio: 'Sound'
+    audio: 'Sound', distance: 'Distance'
   };
-  var BODY = ['rotation', 'acceleration', 'gravity', 'attitude', 'heart_rate', 'energy'], CAMERA = ['video', 'audio'], FULL = .8;
+  var BODY = ['rotation', 'acceleration', 'gravity', 'attitude', 'heart_rate', 'energy', 'distance'], CAMERA = ['video', 'audio'], FULL = .8;
 
   function has(d, name) { return d.channels.some(function (c) { return c.name === name; }); }
   function rate(c) {
