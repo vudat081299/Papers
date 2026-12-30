@@ -357,33 +357,40 @@ Máy nghiêng thêm 1° làm chỗ đứng gần máy sai 0.5–0.9 m. App báo 
 
 | Việc | Cách | Ngưỡng |
 |---|---|---|
-| Mốc so sánh | một ảnh và hướng trọng lực, lấy lúc Start (kể cả khi chưa có vạch) và mỗi lần đánh dấu vạch; chỉ giữ trong bộ nhớ | |
+| Mốc so sánh | ảnh mà vạch đã được đánh dấu trên đó; chưa có vạch thì một ảnh lấy ngay sau Start. Kèm hướng trọng lực lúc ảnh khớp lần gần nhất. Chỉ giữ trong bộ nhớ | |
 | Nghi máy động | `CMDeviceMotion`: trung bình 2 giây của trọng lực lệch khỏi mốc, hoặc tốc độ xoay vọt lên. Xoay ngang quanh trục đứng thì trọng lực không đổi, chỉ thấy qua cú vọt | 10 mẫu/giây; 0.3°; 5°/s |
-| Khi nào so ảnh | máy đã yên 2 giây sau khi nghi; mỗi 5 phút; lúc Quay tiếp; khi camera mở lại sau lúc ngắt; ngay trước Stop | |
+| Khi nào so ảnh | máy đã yên 2 giây sau khi nghi; mỗi 5 phút; lúc Quay tiếp; khi camera mở lại sau lúc ngắt | không lúc nào yên thì sau 30 giây vẫn so |
+| Gió làm rung mãi | nghi vì tốc độ xoay mà so thấy đứng yên: lần so sau phải đợi, mỗi lần đợi gấp đôi. Trọng lực lệch thì không phải đợi | 60 giây, tới 5 phút |
+| Lúc Stop | so hai hình của chính phim, trước khi tay chạm vào máy | 8 và 4 giây trước cuối phim |
 | So ảnh | Vision tìm phép biến đổi 3 × 3 từ ảnh mốc sang ảnh mới (rộng 1920). `d` là trung vị quãng dời của một lưới điểm ở hai phần ba dưới của hình | đứng yên: `d` ≤ 4; đã dời: `d` ≥ 8 điểm ảnh; ở giữa, hay phép biến đổi vô lý: chưa rõ |
-| Kết luận | 2 trên 3 lần so cách nhau 2 giây cùng nói một điều; cả ba chưa rõ thì mời người chơi nhìn vạch vàng | |
+| Kết luận | 2 trên 3 lần so cách nhau 2 giây cùng nói một điều. Chưa rõ mà trọng lực lệch nhiều, như khi máy đổ: đã dời. Chưa rõ: mời người chơi nhìn vạch vàng, một lần | 1° |
 
-1° là chừng 18 điểm ảnh ở 0.5×, 28 ở 1×.
+Tính theo hình học của camera, `d` của 1° là 14 (cúi) tới 19 (xoay ngang) điểm ảnh ở 0.5×, 25 tới 28 ở 1×.
 
 `calibration.json` chỉ được thêm mục, không sửa, không xoá mục cũ. Máy đã dời thì thêm một mục không có vạch: `points: []`, `homography: []`, `rms_m: 0`, `unknown: "moved"`/`"reopened"`, và
 
 - `valid_from`: từ lúc này không tin vạch cũ nữa. Là lúc máy bắt đầu động; chỉ thấy qua lần so định kỳ thì là lúc của lần so tốt cuối cùng.
 - `settled_t`: từ lúc này máy đứng yên ở chỗ mới. Với `reopened` thì bằng `valid_from`.
 
+Người chơi đánh dấu lại lúc đang quay mà hình ấy không khớp mốc cũ: thêm một mục `unknown: "moved"` từ lúc bắt đầu nghi (không nghi thì từ lần so tốt cuối cùng) tới hình ấy, rồi mới thêm vạch mới.
+
+iPhone báo một lần, một tiếng nhẹ, không ngừng quay. Nút “Đánh dấu lại” và “Vạch vẫn khớp”; để sau thì trang của buổi mời làm trên video, từ `settled_t` + 1 giây. Bấm nút làm máy rung, nên app đợi 0.7 giây rồi mới chụp hình để đánh dấu.
+
 Vạch nào dùng cho giờ `t` (`CalibrationSpans`):
 
 - Lấy mục có `valid_from` lớn nhất không quá `t`; bằng nhau thì mục thêm sau. Mục ấy có `unknown`: không biết chỗ đứng.
 - Trước mọi mục: dùng mục sớm nhất nếu nó có vạch; nó là `unknown` thì không biết.
 - Đánh dấu trên hình nằm trong đoạn `unknown`: mục mới có `valid_from` bằng `settled_t` của đoạn ấy; hình trước `settled_t` thì không cho đánh dấu. Trong đoạn đã có vạch: `valid_from` là lúc của hình ấy.
-- Người chơi xem và thấy vạch cũ vẫn khớp: chép lại mục có vạch gần nhất trước đó, `valid_from` bằng của mục `unknown`.
+- Người chơi xem và thấy vạch cũ vẫn khớp: chép lại mục có vạch gần nhất trước đó cho mọi mục `unknown` từ mục ấy tới hình đang xem, `valid_from` bằng của từng mục `unknown`. Máy đã dời thật thì không về lại đúng chỗ cũ, nên các lần báo ấy đều nhầm. Chỗ đứng khi ấy giống hệt như chưa từng báo.
+- Chỉ đánh dấu ở đoạn sau, còn đoạn trước lần dời đầu tiên chưa có vạch: app hỏi cả đoạn ấy.
 
 Khung hình trong đoạn không biết thì bỏ qua: không có dòng nào trong `positions.json`. Phân tích chỉ dừng để hỏi vạch khi cả buổi không có mục nào có vạch.
 
 ### Dùng lại vạch sân
 
-- iPhone nhớ một lần đánh dấu gần nhất, ngoài thư mục phiên, không theo bản sao lưu: mục `calibration.json`, ống kính, độ xoay hình, vị trí nét, đời máy, lúc đánh dấu và một ảnh.
+- iPhone nhớ một lần đánh dấu gần nhất, ngoài thư mục phiên, không theo bản sao lưu: mục `calibration.json`, ống kính, độ xoay hình, vị trí nét, đời máy, lúc đánh dấu và một ảnh. Lần đánh dấu trên video ở nhà không được nhớ, vì không biết ống kính và nét. Xoá một buổi hay video của nó thì ảnh ấy cũng bị xoá; khi ấy chỉ còn mắt người chơi so.
 - Chỉ mời dùng lại khi cùng máy, cùng `place`, ống kính, cỡ hình và độ xoay.
-- Vạch cũ vẽ lên hình đang thấy, kèm nó cũ bao lâu. Người chơi chọn “Vẫn khớp”, “Chỉnh lại” (bắt đầu từ các điểm cũ) hoặc “Đánh dấu mới”. Không bao giờ tự dùng.
+- Vạch cũ vẽ lên hình đang thấy, kèm nó cũ bao lâu. Người chơi chọn “Vẫn khớp”, “Chỉnh lại” (bắt đầu từ các điểm cũ) hoặc “Đánh dấu mới”. Không bao giờ tự dùng. “Chỉnh lại” mà chưa đụng điểm nào thì chưa dùng được.
 - So ảnh cho thấy đã dời thì không có “Vẫn khớp”. So ảnh chưa rõ thì vẫn có, vì nắng và bóng đổ khác nhau giữa hai ngày.
 - “Vẫn khớp” ghi `calibration.json` của buổi mới bằng một mục có `valid_from` của buổi ấy.
 - Máy nhấc đi rồi đặt lại gần như không bao giờ khớp; “Chỉnh lại” là đường thường gặp.
@@ -609,7 +616,7 @@ public enum JoltFile { static func decode(_: Data) throws -> [Jolt];  static fun
 public enum HeartRate { static func at(_: Double, in: [HeartReading]) -> Int? }
 public struct SessionHealth { init(playedS:, energyKcal:, heart: [HeartReading], distanceWatchM:, track:, hrMax: Int?)   // mục Thể lực; mỗi số một Optional
   static func total(_: [SessionHealth]) -> HealthTotal;  static func zone(_ bpm: Int, max: Int) -> Int;  static func hrMax(own: Int?, birthYear: Int?, year: Int) -> Int? }
-public struct CalibrationSpans { init(_: [CalibrationRecord]);  func record(at: Double) -> CalibrationRecord?;  func validFrom(markedAt: Double) -> Double?;  var hasLines: Bool }   // mục Máy bị xê dịch
+public struct CalibrationSpans { init(_: [CalibrationRecord]);  func record(at: Double) -> CalibrationRecord?;  func validFrom(markedAt: Double) -> Double?;  func restored(at: Double) -> [CalibrationRecord];  var hasLines: Bool }   // mục Máy bị xê dịch
 public struct PausedPlay { mutating func pause(at: Double);  mutating func resume();  mutating func add(_ swings: [Double], now: Double) -> Bool }   // true: nhắc bây giờ; giờ Unix
 public struct PhoneMemory { state: PhoneState?;  mutating func hear(_: PhoneState) -> Bool;  mutating func forgetStop(of: String) }   // Watch: tin mới nhất của iPhone; false: tin cũ
 public struct LastSession { init?(in: SessionStore);  let info: SessionInfo;  func canGoOn(at: Double) -> Bool }   // Watch: buổi mới nhất đã dừng, cho last_session

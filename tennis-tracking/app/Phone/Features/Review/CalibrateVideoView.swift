@@ -26,6 +26,9 @@ struct CalibrateVideoView: View {
     /// The phone was still being moved, so lines on this picture would hold for no other one.
     private var isMoving: Bool { still.map { spans.validFrom(markedAt: $0.time) == nil } ?? false }
 
+    /// Those from before the phone was said to have moved: they may still fit.
+    private var oldLines: CalibrationRecord? { still.flatMap { spans.restored(at: $0.time).last } }
+
     /// The film does not say it before the lines are marked, but most sessions are filmed as the last one was.
     private var place: CameraPlace { model.bundle?.calibrations.last(where: \.hasLines)?.cameraPlace ?? model.app.settings.cameraPlace }
 
@@ -66,9 +69,20 @@ struct CalibrateVideoView: View {
 
     private var next: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            Text(isFirst ? "Chọn lúc không ai che vạch sân" : "Máy bị xê dịch? Chọn ngay sau lúc đó").font(.title2.bold())
+            Text(title).font(.title2.bold())
             Button("Đánh dấu trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil || isMoving)
-            if isMoving { Notice(.info, text: "Lúc này máy còn đang bị xê dịch. Kéo tới lúc hình đã đứng yên.") }
+            if isMoving {
+                Notice(.info, text: "Lúc này máy còn đang bị xê dịch. Kéo tới lúc hình đã đứng yên.")
+            } else if let still, oldLines != nil {
+                Button("Vạch vẫn khớp") {
+                    Task {
+                        await model.keepLines(at: still.time)
+                        dismiss()
+                    }
+                }
+                .buttonStyle(.secondary)
+                Text("Vạch vàng là vạch cũ. Trùng hết với vạch thật thì không cần đánh dấu lại.").font(.subheadline)
+            }
             if !isFirst {
                 MoreText(["Vạch vàng là lần đánh dấu đang dùng.", "Lần đánh dấu mới áp dụng từ thời điểm bạn chọn trở đi. Phần trước đó giữ như cũ."],
                          title: "Đánh dấu lại thì sao?")
@@ -77,12 +91,17 @@ struct CalibrateVideoView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var title: String {
+        if isFirst { return "Chọn lúc không ai che vạch sân" }
+        return oldLines == nil || isMoving ? "Máy bị xê dịch? Chọn ngay sau lúc đó" : "Vạch vàng còn khớp không?"
+    }
+
     private var picture: some View {
         ZStack {
             Color.black
             if let still {
                 Image(decorative: still.image, scale: 1).resizable()
-                CourtLines(lines: oldLines(still.time))
+                CourtLines(lines: linesNow(still.time))
             } else if failed {
                 Label("Không đọc được hình ở lúc này. Kéo tới lúc khác.", systemImage: "photo.badge.exclamationmark")
                     .font(.subheadline).foregroundStyle(.white).padding(Space.l)
@@ -105,8 +124,8 @@ struct CalibrateVideoView: View {
         failed = loaded == nil
     }
 
-    private func oldLines(_ time: Double) -> [(Point2, Point2)] {
-        guard !isFirst, let record = model.bundle?.calibration(at: time) else { return [] }
+    private func linesNow(_ time: Double) -> [(Point2, Point2)] {
+        guard !isFirst, let record = model.bundle?.calibration(at: time) ?? oldLines else { return [] }
         return CourtLines.projected(record)
     }
 }
