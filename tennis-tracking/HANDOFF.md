@@ -4,6 +4,8 @@
 
 ## ĐANG LÀM
 
+- SPEC đã ghi trước code: “Tạm dừng, dừng, ghi tiếp”, “Video nhiều phần” (mục 3), “Máy bị xê dịch”, “Dùng lại vạch sân” (mục 4).
+
 ## CHƯA LÀM
 
 - App iPhone chỉ chung với trang web câu mất bóng ở đâu và lời khuyên (`Advice.swift`); các câu khác ở tab Trả lời tính riêng nên số có thể khác web, và chưa có đường chạy từng pha. Muốn có thì viết `tennis-dashboard-ask.js`, `tennis-dashboard-facts.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
@@ -18,6 +20,7 @@ Thử trên iPhone và Watch thật, theo thứ tự:
 1. Cài app theo mục Cài app của `README.md`.
 2. Ở nhà: Watch ghi 15 phút, tắt màn hình, gửi sang iPhone. Xem số mẫu và khoảng trống app báo.
    - Lần mở đầu, Watch xin quyền ghi buổi tập và đọc nhịp tim. Máy đã cho quyền từ bản cũ cũng phải được hỏi lần nữa.
+   - Quãng đường: đi bộ 100 m trong lúc ghi rồi so `distance_m`. Từ chối quyền ấy thì buổi vẫn ghi, trang Thể lực hiện –. Ghi tiếp một buổi: quãng đường phải cộng lại.
    - Mở Xem trực tiếp trên iPhone: Start từ iPhone, vung vài cú, mang Watch ra xa 10 giây rồi quay lại, Stop. Xem đường vẽ có mượt, cú hiện chậm bao lâu, buổi có đủ mẫu không. Lúc xem trực tiếp Watch chưa gửi file: đóng màn thì file phải tới ngay. Mở iPhone khi Watch đã ghi sẵn một mình, thử lại.
    - Đo độ trễ lên web: đăng nhập trên iPhone và trên trang web, mở Xem trực tiếp, vung 20 cú, có lúc vung liền tay không nghỉ. Quay phim cả người vung lẫn màn hình web để đếm giây; phải trong 3 giây.
    - Cùng lúc đọc các dòng `live speed`, `live name` trong `log.txt` của buổi hoặc trong app Console trên Mac (`cloud`): mỗi cú có số giây từ đỉnh vung tới lúc gửi và tới lúc máy chủ nhận. Số này gồm cả độ lệch giờ giữa Watch và iPhone.

@@ -828,7 +828,7 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 - `hash`: 16 ký tự đầu của SHA-256 (hex) của `data` như đã gửi. iPhone gửi buổi có `hash` khác lần gửi trước, bằng upsert theo khoá chính, nên gửi lại không tạo dòng trùng.
 - Buổi xoá trên iPhone thì xoá dòng; đang mất mạng thì nhớ lại để xoá sau.
 - Buổi thuộc tài khoản gửi nó lần đầu (`owner` trong `SessionWork`, sổ riêng của app); đăng nhập tài khoản khác thì không gửi buổi ấy. Tài khoản bị xoá trong app, hay email ấy đăng ký lại thành tài khoản mới, thì các buổi của nó được gửi bằng tài khoản mới.
-- Người chơi đồng ý một lần cho mỗi tài khoản thì iPhone mới gửi.
+- Người chơi đồng ý một lần cho mỗi tài khoản thì iPhone mới gửi. Danh sách những gì được gửi dài thêm (`CloudLedger.currentTerms` tăng) thì hỏi lại, chưa đồng ý lại thì không gửi.
 - `hr_max_bpm` đi trong `answers`. Chỗ gõ năm sinh và nhịp tim tối đa ghi rõ: chỉ nhịp tim tối đa được gửi lên web.
 - Watch không đăng nhập: dữ liệu sang iPhone, iPhone gửi bằng tài khoản đang đăng nhập.
 - Web hỏi `session_id, hash` mỗi 20 giây khi trang đang mở, chỉ tải buổi mới hoặc đổi.

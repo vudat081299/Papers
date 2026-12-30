@@ -4,7 +4,7 @@ Bản vẽ chủ trang đã chốt: `design/iphone.jpg`, `design/watch.jpg`. S�
 
 ## Câu hỏi gốc
 
-“Tôi hay hỏng cú trong tình huống nào, và đổi gì thì hỏng ít đi?” Màn nào không giúp trả lời câu này, hoặc không giúp có đủ dữ liệu để trả lời, thì không nên có.
+“Tôi hay hỏng cú trong tình huống nào, và đổi gì thì hỏng ít đi?” Màn nào không giúp trả lời câu này, hoặc không giúp có đủ dữ liệu để trả lời, thì không nên có. Ngoại lệ duy nhất là Thể lực: nó nằm sau một hàng ở Buổi chơi, không có tab riêng.
 
 | Màn iPhone | Câu hỏi của màn |
 |---|---|
@@ -15,6 +15,7 @@ Bản vẽ chủ trang đã chốt: `design/iphone.jpg`, `design/watch.jpg`. S�
 | Một cú | Cú này khác các cú cùng kiểu của tôi chỗ nào? |
 | Chấm kết quả | Cú này có hỏng không? |
 | Trả lời | Tôi mất nhiều bóng nhất ở đâu? Chưa đủ cú: còn thiếu gì mới biết? |
+| Thể lực | Tôi đã chơi bao lâu, tim đập ra sao, đi bao xa: buổi này, 7 ngày, 30 ngày? |
 | Tài khoản | Số liệu của tôi đã lên web chưa, và tôi gửi những gì? |
 | Tập | Lượt này đánh cách nào? Xong: đổi cách đánh có đỡ hỏng không? |
 | Xem trực tiếp | Cú vừa đánh là gì, vung nhanh cỡ nào? Đọc được khi đưa máy cho người khác hay chiếu lên tường. Bấm Stop rồi: đánh mấy cú, loại gì, đã nhận đủ chưa? |
@@ -27,6 +28,7 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 
 - Một màn một câu trả lời, to nhất màn. Một nút chính.
 - Đầu Buổi chơi: mỗi loại cú một hàng, tối đa ba, chấm đậm là buổi này, chấm nhạt là các buổi cùng bài tập. Chưa chấm thì hàng là tốc độ vung. Rồi ba cú nên xem kèm lý do, rồi một điều để thử. Vòng buổi chơi nằm ở phần các buổi trước.
+- Thể lực: số không có là dấu – kèm lý do; vùng nhịp tim một màu từ nhạt tới đậm, không vùng nào là tốt hay xấu; hai quãng đường luôn để riêng.
 - Tỉ lệ vào sân luôn đi kèm tên loại cú, không bao giờ gộp nhiều loại.
 - Không có biểu đồ hỏng theo phút. Chỗ đứng đi kèm phần cú hỏng ở từng vùng.
 - Chấm: chỉ bấm cú hỏng, cuối cùng người chơi xác nhận các cú còn lại đã vào. App không tự ghi cú nào. Bật VoiceOver hay máy đặt ở lưới thì bấm từng cú; các loại cú khác cũng vậy.

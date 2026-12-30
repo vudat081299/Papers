@@ -18,6 +18,9 @@ struct CloudLedger: Codable, Equatable, Sendable {
     var known: [String: String] = [:]
     /// Users who read what is sent and agreed.
     var agreed: Set<String> = []
+    /// The list of what is sent that they read. Raised whenever something is added to it: then everybody is asked again.
+    var terms = CloudLedger.currentTerms
+    static let currentTerms = 2
     var isAutomatic = true
     /// Unix seconds.
     var lastSync: Double?
@@ -31,6 +34,21 @@ struct CloudLedger: Codable, Equatable, Sendable {
         answers[userID] = nil
         agreed.remove(userID)
         known[userID] = nil
+    }
+}
+
+extension CloudLedger {
+    init(from decoder: Decoder) throws {
+        let box = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        account = try box.decodeIfPresent(CloudAccount.self, forKey: .account)
+        known = try box.decode([String: String].self, forKey: .known)
+        // Agreed to a shorter list, so nothing goes out until they have read the new one.
+        if try box.decodeIfPresent(Int.self, forKey: .terms) == Self.currentTerms { agreed = try box.decode(Set<String>.self, forKey: .agreed) }
+        isAutomatic = try box.decode(Bool.self, forKey: .isAutomatic)
+        lastSync = try box.decodeIfPresent(Double.self, forKey: .lastSync)
+        sessions = try box.decode([String: Sent].self, forKey: .sessions)
+        answers = try box.decode([String: Sent].self, forKey: .answers)
     }
 }
 

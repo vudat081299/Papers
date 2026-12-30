@@ -493,4 +493,17 @@ final class CloudSyncTests: XCTestCase {
         await center.syncNow()
         XCTAssertEqual(puts, 1)
     }
+
+    func testAgreementWithAShorterListIsAskedAgain() throws {
+        var ledger = CloudLedger()
+        ledger.agreed = ["u"]
+        ledger.known = ["u": "a@b.c"]
+        let kept = try TennisJSON.decode(CloudLedger.self, from: JSONEncoder().encode(ledger))
+        XCTAssertEqual(kept, ledger)
+        var old = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(ledger)) as? [String: Any])
+        old["terms"] = nil
+        let read = try TennisJSON.decode(CloudLedger.self, from: JSONSerialization.data(withJSONObject: old))
+        XCTAssertEqual(read.agreed, [])
+        XCTAssertEqual(read.known, ledger.known)
+    }
 }
