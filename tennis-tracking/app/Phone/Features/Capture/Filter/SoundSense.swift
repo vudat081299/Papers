@@ -34,7 +34,8 @@ struct SoundSense {
     mutating func hear(_ samples: [Float], rate: Double, at time: Double, _ options: CaptureOptions) -> [HitListener.Hit] {
         // A microphone taken away by the system delivers nothing but zeros. That is no quiet court.
         guard samples.contains(where: { $0 != 0 }) else { return [] }
-        if rate != self.rate {
+        // The ear goes by time: after the clock has jumped back, as after a session in which the phone slept, it would hear nothing until it has caught up.
+        if rate != self.rate || time < end - Self.longestPause {
             self.rate = rate
             ear = HitListener(sampleRate: rate)
         }

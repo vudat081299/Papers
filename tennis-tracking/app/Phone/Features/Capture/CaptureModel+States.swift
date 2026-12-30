@@ -14,7 +14,7 @@ extension CaptureModel {
         state.corner = corner
         state.racketHand = app.settings.racketHand
         state.lens = lens
-        state.hasLensChoice = CaptureEngine.hasUltraWide && app.settings.cameraPlace == .corner
+        state.hasLensChoice = CaptureDevices.hasUltraWide && app.settings.cameraPlace == .corner
         state.framing = camera.framing
         state.isCheckingFraming = camera.isCheckingFraming
         state.lines = camera.calibration.map(LinesFit.init)

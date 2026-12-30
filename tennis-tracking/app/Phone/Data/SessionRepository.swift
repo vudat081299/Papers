@@ -374,6 +374,8 @@ actor SessionRepository {
         try useShortFilm(phoneID)
         // Before any file moves, so that one that cannot be read leaves both sessions whole.
         var merged = try work(phoneID)
+        // Asked here, where nothing comes in between: the player may just have gone on with it, and a film being made must stay where it is.
+        guard !merged.recordingOpen else { throw CocoaError(.fileWriteFileExists) }
         let watch = try work(watchID)
         info.phoneModel = phone.phoneModel
         info.drill = info.drill ?? phone.drill

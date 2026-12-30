@@ -73,6 +73,14 @@ final class SenseTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(sense.heard).lowerBound, 8)
     }
 
+    /// The phone slept in a pause, so the clock of that film ran ahead; the next session is back on the plain one.
+    func testAClockThatJumpsBackLeavesNobodyDeaf() throws {
+        var sense = SoundSense()
+        _ = listen(&sense, 6_000..<6_100, knocks: [605], saving)
+        XCTAssertEqual(listen(&sense, 0..<60, knocks: [3], saving).map(\.t), [3], accuracy: 0.02)
+        XCTAssertLessThanOrEqual(try XCTUnwrap(sense.heard).upperBound, 6)
+    }
+
     func testTheSettingsCountAtOnce() {
         var sense = SoundSense()
         var options = saving

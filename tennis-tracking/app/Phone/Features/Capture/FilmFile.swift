@@ -61,7 +61,7 @@ struct FilmFile {
 
     /// Every film of a session is on the clock of its first one.
     private func run(_ id: String, _ lines: Lines, _ plan: Plan) async throws -> FilmRecord {
-        let (unix, uptime) = (Date().timeIntervalSince1970, CaptureEngine.hostTime())
+        let (unix, uptime) = (Date().timeIntervalSince1970, HostClock.now)
         let clock = try await repository.work(id).clock ?? ClockAnchor(unix: unix, uptime: uptime)
         let shift = clock.shift(unix: unix, uptime: uptime)
         let start = uptime + shift

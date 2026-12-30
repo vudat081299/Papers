@@ -28,6 +28,8 @@ struct PlayFilter {
     private let start: Double
     private var rally: RallyState
     private var known: [BallSign.Source: Coverage] = [:]
+    /// Nobody knows what the wrist did before the Watch first spoke: it may not have recorded yet.
+    private var watchSince: Double?
     /// Kept whatever is heard: the turns of a trial.
     private var certain: [ClosedRange<Double>] = []
     private var trialStart: Double?
@@ -49,7 +51,10 @@ struct PlayFilter {
         switch news {
         case .heard(let range): known[.sound, default: Coverage()].add(range)
         case .watched(let range): known[.picture, default: Coverage()].add(range)
-        case .swings(let swings): known[.watch, default: Coverage()].add(swings.until - RecentSwings.seconds...swings.until)
+        case .swings(let swings):
+            let since = watchSince ?? swings.until
+            watchSince = since
+            known[.watch, default: Coverage()].add(min(max(since, swings.until - RecentSwings.seconds), swings.until)...swings.until)
         case .people, .sound, .ball: break
         }
     }

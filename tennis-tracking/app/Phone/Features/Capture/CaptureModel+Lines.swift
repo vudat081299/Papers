@@ -13,7 +13,7 @@ extension CaptureModel {
 
     private var cameraNow: RememberedLines.Setup {
         RememberedLines.Setup(deviceID: app.settings.deviceID, phoneModel: Device.model, place: app.settings.cameraPlace, lens: lens.rawValue,
-                              rotation: camera.rotation, imageWidth: CaptureEngine.pictureSize.width, imageHeight: CaptureEngine.pictureSize.height)
+                              rotation: camera.rotation, imageWidth: CaptureDevices.pictureSize.width, imageHeight: CaptureDevices.pictureSize.height)
     }
 
     private var stand: CourtGuide.Stand {
@@ -79,6 +79,8 @@ extension CaptureModel {
             Log.fail(.session, "keep the lines", error)
             return self.error = "Chưa lưu được. Hãy bấm lại."
         }
+        // Where a ball may fly counts again, see `noteMove`.
+        engine.use(camera.calibration)
         await moves.trustPlace()
         push(stored: true)
     }
@@ -87,6 +89,8 @@ extension CaptureModel {
     func noteMove(from: Double, settled: Double) async {
         guard let id = recording?.info.sessionID else { return }
         Log.note(.session, "the phone was moved")
+        // A ball may fly anywhere now; where the court was in the old picture says nothing.
+        engine.use(nil)
         do {
             try await app.repository.forgetLines(from: from, settled: settled, because: CalibrationRecord.moved, session: id)
         } catch {

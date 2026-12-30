@@ -121,6 +121,13 @@ final class FilmFilterTests: XCTestCase {
         XCTAssertTrue(isWhole(film, 130..<240))
     }
 
+    func testWhatTheWatchDidNotRecordIsNoRest() {
+        // It begins to record at 100 s.
+        let film = stored(400, options { ($0.usesSound, $0.usesPicture) = (false, false) }, swings: [130]) { $0 < 100 }
+        XCTAssertTrue(isWhole(film, 60..<105))
+        XCTAssertEqual(count(film, 140..<200), 120)
+    }
+
     func testASoundThatMayBeSomethingElse() {
         XCTAssertTrue(isWhole(stored(300, options(), unsure: [100], swings: []), 95..<105))
         XCTAssertEqual(count(stored(300, options { $0.keepsUnsureSounds = false }, unsure: [100], swings: []), 95..<105), 20)

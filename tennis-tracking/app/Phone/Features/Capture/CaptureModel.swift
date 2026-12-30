@@ -9,46 +9,6 @@ import UIKit
 @MainActor
 @Observable
 final class CaptureModel {
-    enum Phase: Equatable {
-        case preparing
-        case denied(camera: Bool)
-        case failed(String)
-        case ready, starting, recording, finishing
-        case finished(Finished)
-    }
-
-    /// The recording on screen, kept after Stop so that the Watch can still be stopped.
-    struct Recording {
-        var info: SessionInfo
-        /// Only the iPhone records.
-        var withoutWatch = false
-        /// As they were at Start, whatever is changed in the settings since.
-        var options: CaptureOptions
-        /// Seconds kept so far; `nil` when everything is.
-        var kept: Double?
-        /// `nil` until the film runs.
-        var hold: FilmingHold?
-        /// From here to now is what was filmed: the breaks of the player move it.
-        var startedAt: Date?
-        var dropped = 0
-        /// Another part of the film could follow.
-        var hasRoomForParts = true
-        /// In a pause: something was filmed before it.
-        var hasClosedFilm = false
-    }
-
-    struct Finished: Equatable {
-        var sessionID: String
-        /// At least one picture was filmed.
-        var hasFilmed: Bool
-        /// What the player should know about the film.
-        var note: String?
-        /// The Watch's own session, which the film is joined with later.
-        var watchSessionID: String?
-        /// The trial that was played, and how many of its blocks in this film.
-        var trial: PlayedTrial?
-    }
-
     private(set) var phase: Phase = .preparing
     private(set) var recording: Recording?
     /// The one that could go on, see `ReopenRule`.
@@ -81,8 +41,6 @@ final class CaptureModel {
     /// On the clock of the film.
     @ObservationIgnored private var swings = SwingLog()
     @ObservationIgnored var screen = ScreenRest()
-    /// The time the system gives to close the film after the app was left.
-    @ObservationIgnored private var closing = UIBackgroundTaskIdentifier.invalid
     /// Changes when the screen is opened or closed, so that an opening still under way knows that it is out of date.
     @ObservationIgnored private var visit = 0
 
@@ -102,7 +60,7 @@ final class CaptureModel {
     /// Not in a block of a trial: its strokes would lack their picture.
     var canPause: Bool { isRecording && !isHeld && recording?.hasRoomForParts == true && blocks.current?.startedAt == nil }
     /// At the net only 1× shows the feet large enough.
-    var lens: CameraLens { app.settings.cameraPlace == .corner && app.settings.wideLens && CaptureEngine.hasUltraWide ? .ultraWide : .wide }
+    var lens: CameraLens { app.settings.cameraPlace == .corner && app.settings.wideLens && CaptureDevices.hasUltraWide ? .ultraWide : .wide }
     /// The Watch's own word when it is there, the player's choice otherwise.
     var isOnWrongWrist: Bool { (app.link.status?.wrist ?? app.settings.watchWrist) != (recording?.info.racketHand ?? app.settings.racketHand) }
 
@@ -271,6 +229,8 @@ final class CaptureModel {
         setClock()
         screen = ScreenRest()
         phase = .recording
+        // Another one is the last from now on; it is looked up after Stop.
+        lastFilm = nil
         do {
             // Without this the system mutes every tap and alarm while the microphone is in use.
             try AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
@@ -315,8 +275,8 @@ final class CaptureModel {
         guard phase == .recording, let id = recording?.info.sessionID else { return }
         phase = .finishing
         picture.setDimmed(false)
-        let closing = UIApplication.shared.beginBackgroundTask(withName: "close video")
-        defer { UIApplication.shared.endBackgroundTask(closing) }
+        let time = BackgroundTime("close video")
+        defer { time.end() }
         Log.note(.session, "filming ends: \(reason ?? "Stop pressed")")
         watch.end()
         keeper.end()
@@ -396,6 +356,8 @@ final class CaptureModel {
         Log.note(.session, "going on")
         reminder.resume()
         await keeper.goOn()
+        // Stop was pressed while the camera opened: the Watch must not hear that filming goes on.
+        guard isRecording else { return }
         recording?.hold?.resume(at: engine.now())
         setClock()
         push(stored: true)
@@ -463,19 +425,12 @@ final class CaptureModel {
     func leftApp() {
         picture.setDimmed(false)
         guard isRecording else { return }
-        endClosing()
-        closing = UIApplication.shared.beginBackgroundTask(withName: "keep video") { [weak self] in self?.endClosing() }
+        let time = BackgroundTime("keep video")
         keeper.leftApp()
         Task {
             await engine.whenClosed()
-            endClosing()
+            time.end()
         }
-    }
-
-    private func endClosing() {
-        guard closing != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(closing)
-        closing = .invalid
     }
 
     // MARK: The Watch
