@@ -112,6 +112,8 @@ private struct SavingSwitch: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Toggle("Tiết kiệm pin và dung lượng", isOn: Binding(get: { isOn }, set: { act(.save($0)) }))
+                // The switch draws a little past its frame, where the panel would cut it off.
+                .padding(.trailing, Space.xs)
                 .font(.subheadline.weight(.semibold))
                 .tint(Palette.good)
                 .frame(minHeight: Touch.small)

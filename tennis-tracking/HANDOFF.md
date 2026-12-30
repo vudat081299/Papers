@@ -13,6 +13,8 @@
 
 ## CHỜ CHỦ TRANG
 
+Chọn có làm hay không: nút Quay tiếp trên Watch; “Dừng cả hai” trên Watch; chấm đỏ mờ trên màn đen; hai máy tự so đồng hồ (vỗ tay vẫn giữ); xuất video dọc bám theo người chơi; nút tự tìm vạch sân khi chưa kéo góc nào.
+
 Thử trên iPhone và Watch thật, theo thứ tự:
 
 1. Cài app theo mục Cài app của `README.md`.

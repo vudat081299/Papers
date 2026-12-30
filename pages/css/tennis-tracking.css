@@ -358,7 +358,7 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 .tt-list li::before, .tt-list li::marker { content: none; }
 .tt-list svg { margin-top: 4px; color: var(--tt-good); }
 .tt-list.is-close svg { color: var(--tt-danger); }
-.tt-rec, .tt-btn--white i { width: 15px; height: 15px; border-radius: 50%; background: var(--tt-recording); }
+.tt-rec, .tt-btn--white i:not(.tt-square) { width: 15px; height: 15px; border-radius: 50%; background: var(--tt-recording); }
 
 /* ---------- iPhone: xem trực tiếp ---------- */
 .tt-live { --ring: var(--tt-white); color-scheme: dark; display: flex; flex: 1; flex-direction: column; gap: 16px; padding: 54px var(--pad) 22px; background: radial-gradient(100% 56% at 50% 52%, var(--tt-night-glow), var(--tt-night) 48%, var(--tt-night-edge)); color: var(--tt-white); }
@@ -438,6 +438,7 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 .tt-field b { font-size: 14.5px; }
 .tt-field p { padding: 11px 14px; border-radius: 14px; background: var(--tt-tile); font-size: 14.5px; }
 .tt-field .is-empty { --c: var(--tt-faint); }
+.tt-plain > .tt-btn + .tt-btn { margin-top: 10px; }
 .tt-plain > .tt-small { padding-bottom: 12px; }
 .tt-plain > .tt-btn + .tt-small { padding-top: 10px; text-align: center; }
 
