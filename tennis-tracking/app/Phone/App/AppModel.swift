@@ -24,18 +24,18 @@ final class AppModel {
 
     convenience init() throws {
         let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        self.init(repository: try SessionRepository.onDevice(), support: support)
+        self.init(repository: try SessionRepository.onDevice(), support: support, server: .bundled())
     }
 
-    /// `support`: where everything is kept that is not part of a session.
-    init(repository: SessionRepository, support: URL) {
+    /// `support`: where everything is kept that is not part of a session. Without a `server` there are no accounts, so a test never calls the real one.
+    init(repository: SessionRepository, support: URL, server: CloudConfig? = nil) {
         settings = AppSettings()
         self.repository = repository
         self.support = support
         ways = StrokeWays(repository: repository)
         trialStore = TrialStore(url: support.appendingPathComponent("trials.json"))
         analysis = AnalysisCenter(repository: repository)
-        let client = CloudConfig.bundled().map { CloudClient(config: $0, http: NetworkHTTP(), store: KeychainTokenStore()) }
+        let client = server.map { CloudClient(config: $0, http: NetworkHTTP(), store: KeychainTokenStore()) }
         cloud = CloudCenter(client: client, repository: repository, ledger: support.appendingPathComponent("cloud.json"))
         cloud.surroundings = CloudCenter.Surroundings { [weak self] in
             self?.analysis.isMakingRoom ?? true
