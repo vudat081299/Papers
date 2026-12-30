@@ -249,6 +249,21 @@ final class FilmPartsTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: repository.videoURL(fixture.id).path))
     }
 
+    /// The Watch's recording arrives just as the player goes on with the film.
+    func testAFilmBeingMadeIsNotMergedAway() async throws {
+        let fixture = try SessionFixture()
+        let repository = fixture.repository
+        try await repository.create(SessionInfo(sessionID: fixture.id, playerID: "p", racketHand: .right, watchWrist: .right))
+        try await fixture.addVideo()
+        try await repository.updateWork(fixture.id) { $0.recordingOpen = true }
+        try await repository.create(SessionInfo(sessionID: "watch", playerID: "p", racketHand: .right, watchWrist: .right))
+        do {
+            try await repository.merge(video: fixture.id, intoWatch: "watch")
+            XCTFail("the parts still to come would have no folder")
+        } catch {}
+        XCTAssertTrue(FileManager.default.fileExists(atPath: repository.videoURL(fixture.id).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: repository.videoURL("watch").path))
+    }
 
     // MARK: Lines after the phone was moved
 
