@@ -4,7 +4,7 @@
 
 ## ĐANG LÀM
 
-- SPEC đã ghi trước code: “Tạm dừng, dừng, ghi tiếp”, “Video nhiều phần” (mục 3), “Máy bị xê dịch”, “Dùng lại vạch sân” (mục 4).
+- SPEC đã ghi trước code: “Máy bị xê dịch”, “Dùng lại vạch sân” (mục 4).
 
 ## CHƯA LÀM
 
@@ -38,6 +38,10 @@ Thử trên iPhone và Watch thật, theo thứ tự:
 5. Kiểm việc chấm kết quả từ video: một người đứng cạnh sân ghi kết quả thật của 100 cú thuận tay. Hôm sau bạn chấm 100 cú ấy từ video. Đi tiếp khi “Không rõ” dưới 10%, khớp với người đứng sân từ 90%, và mất dưới 10 phút. Bóng ở vạch xa chỉ cỡ hai điểm ảnh, nên đây là chỗ dễ hỏng nhất. Phép thử này làm được bằng app Camera, chưa cần cài app.
 6. Những chỗ máy giả lập không thử được: có cuộc gọi đến khi đang quay; Watch ghi 90 phút, tắt màn hình; đóng hẳn app iPhone khi Watch đang gửi; phân tích một buổi 90 phút mất bao lâu, máy nóng tới đâu.
    - Bật “Chỉ giữ đoạn có bóng” và quay 20 phút, một máy khác quay cả buổi để đối chiếu, một lần đeo Watch, một lần không. Đếm số cú bị bỏ mất. Xem hình và tiếng còn khớp sau chỗ bỏ, máy nóng tới đâu. Thử cả lúc có cuộc gọi đến. Chưa thử xong thì đừng dùng cho buổi không quay lại được.
+   - Tạm dừng: bấm giờ từ “Quay tiếp” tới khung hình đầu (giờ đầu của `frames-2.tfrm`); hình trước và sau có nét như nhau không; có cuộc gọi, khoá máy, rời app lúc đang tạm dừng thì camera phải vẫn tắt.
+   - Tạm dừng hai lần rồi Stop: ba đoạn phải ghép thành một, cú và video khớp ở cả ba. Báo “khác” thì xem `log.txt`.
+   - Ghi tiếp buổi này sau 5 phút và 29 phút, cả khi app Watch đã đóng.
+   - 120 phút có hai lần tạm dừng: pin tụt bao nhiêu, máy nóng tới đâu, so với quay liền.
    - Quay một buổi không cần Watch: xem đoạn có bóng, xuất một đoạn và cả buổi, rồi bỏ các lúc nghỉ.
    - Bấm giờ từ lúc Stop tới lúc Watch báo “đã nhận đủ”, rồi tới lúc iPhone phân tích xong.
    - “Xuất cho máy tính” nhiều buổi, gửi sang máy tính, thả vào Tennis Dashboard.

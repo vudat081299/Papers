@@ -28,6 +28,7 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 
 - Một màn một câu trả lời, to nhất màn. Một nút chính.
 - Đầu Buổi chơi: mỗi loại cú một hàng, tối đa ba, chấm đậm là buổi này, chấm nhạt là các buổi cùng bài tập. Chưa chấm thì hàng là tốc độ vung. Rồi ba cú nên xem kèm lý do, rồi một điều để thử. Vòng buổi chơi nằm ở phần các buổi trước.
+- Bốn chữ: Stop kết thúc buổi ở cả hai máy; Tạm dừng chỉ tắt camera iPhone; Quay tiếp mở lại camera sau Tạm dừng; Ghi tiếp buổi này mở lại buổi đã Stop. Tạm dừng là màn tối, không phải màn báo động.
 - Thể lực: số không có là dấu – kèm lý do; vùng nhịp tim một màu từ nhạt tới đậm, không vùng nào là tốt hay xấu; hai quãng đường luôn để riêng.
 - Tỉ lệ vào sân luôn đi kèm tên loại cú, không bao giờ gộp nhiều loại.
 - Không có biểu đồ hỏng theo phút. Chỗ đứng đi kèm phần cú hỏng ở từng vùng.

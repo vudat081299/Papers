@@ -114,6 +114,8 @@ Hai dòng về một buổi thật của Silent Impact (khai đúng, và cố t�
 
 - **Chưa ai chạy app trên iPhone và Watch thật.** Máy giả lập không có camera, không có cảm biến thật, không nối Watch với iPhone được như ngoài sân.
 - Watch ghi 15 phút liền khi tắt màn hình có đủ 99% số mẫu không; pin tụt bao nhiêu.
+- Tạm dừng rồi quay tiếp: bao lâu thì có hình lại, nét có giữ nguyên không, pin và nhiệt đỡ bao nhiêu trong 120 phút.
+- Ghép nhiều đoạn phim quay bằng camera thật. Trên Linux mới kiểm bằng phim giả, có tắt app sau từng thao tác file.
 - Quãng đường theo Watch: chưa biết buổi tập tennis có đưa số không, và lệch bao nhiêu trên sân. Năng lượng và 220 trừ tuổi là ước tính.
 - iPhone quay hai giờ: nhiệt, dung lượng, tiếng và hình có lệch dần không; cuộc gọi đến giữa lúc quay.
 - Stop trên iPhone có tới Watch khi màn hình Watch tắt không; file có về đủ khi app iPhone đang đóng không.
