@@ -22,5 +22,17 @@ public struct CalibrationSpans: Equatable, Sendable {
         return t < settled ? nil : settled
     }
 
+    /// What to add when the player sees at `t` that the lines from before an alarm still fit: a copy of them for every stretch called unknown since.
+    /// A phone that was really moved never comes back to the very same place, so all of those were false alarms. Empty: there are no such lines.
+    public func restored(at t: Double) -> [CalibrationRecord] {
+        guard let now = records.lastIndex(where: { $0.validFrom <= t }), !records[now].hasLines,
+              let known = records[..<now].lastIndex(where: \.hasLines) else { return [] }
+        return records[(known + 1)...now].map { unknown in
+            var lines = records[known]
+            lines.validFrom = unknown.validFrom
+            return lines
+        }
+    }
+
     private func holding(at t: Double) -> CalibrationRecord? { records.last { $0.validFrom <= t } }
 }

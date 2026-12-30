@@ -3,7 +3,9 @@ import TennisCore
 
 /// What a player can ask for on the camera screen. The screen is drawn from values, so it needs no camera to be looked at.
 enum CaptureAction: Equatable, Sendable {
-    case close, start, stop, markLines
+    case close, start, stop
+    /// `lookAtOldLines`: those marked last, on the picture of now. `keepLines`: they still fit although the phone may have moved.
+    case markLines, lookAtOldLines, keepLines
     /// `reopen`: go on with the session that was stopped last. `lookBack`: see what was filmed so far, in a pause.
     case reopen, pause, goOn, lookBack
     case stand(CameraPlace), turnTo(CourtGuide.Corner), use(CameraLens), checkFraming, lockFocus(Bool)

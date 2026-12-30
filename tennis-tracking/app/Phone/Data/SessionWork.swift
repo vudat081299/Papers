@@ -77,6 +77,15 @@ struct SessionWork: Codable, Equatable, Sendable {
         locatedUntil = nil
     }
 
+    /// Other lines hold from `time` on, so nothing found there counts, nor what the player answered about it.
+    mutating func locateAgain(from time: Double) {
+        (positionsDone, positionsSkipped) = (false, false)
+        askingAt = nil
+        unsure.removeAll { $0.tVideo >= time }
+        wearer.removeAll { $0.tVideo >= time }
+        locatedUntil = time.isFinite ? locatedUntil.map { min($0, time) } : nil
+    }
+
     /// "This is not me" at one moment of the video: nothing found from there on counts, and the analysis waits for the question
     /// "which one is you?" at that moment. Every other answer stays. Returns the moment to ask about.
     mutating func denyWearer(at tVideo: Double, positions: inout [PositionRecord]) -> Double {

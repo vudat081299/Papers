@@ -166,7 +166,7 @@ Vị trí và tốc độ:
 
 - Nửa sân xa không đo được tốc độ chạy: khung người rung 3 điểm ảnh đã làm người đứng yên bị xếp là đang chạy ở khoảng một phần ba số cú. Cú ở đó không vào câu “hỏng khi đang chạy”.
 - Nới nhiễu đo theo khoảng cách sửa được chuyện ấy trên cảnh dựng, nhưng phải biết khung người thật rung bao nhiêu điểm ảnh rồi mới dùng.
-- Máy bị xê dịch sau khi chạm vạch sân: app không tự biết. Cúi thêm 1 độ thì chỗ đứng gần máy lệch 0.5–0.9 m, vạch cuối phía xa lệch hơn 10 m; phải chạm lại vạch.
+- Máy bị xê dịch sau khi chạm vạch sân: app tự nhận ra bằng cảm biến và so ảnh, rồi để trống chỗ đứng tới khi đánh dấu lại (`docs/SPEC.md`, mục Máy bị xê dịch). Mọi ngưỡng là giả định; mới thử bằng chuyển động và phép biến đổi dựng sẵn, chưa thử Vision và cảm biến trên máy thật. Dời dưới 8 điểm ảnh (0.3 độ ở 1×, tới 0.6 độ ở 0.5×) thì app không báo là đã dời, và chỗ đứng gần máy có thể lệch tới chừng 0.5 m.
 - Chạm vạch, mô phỏng: chạm lệch 60 điểm ảnh làm chỗ đứng sai trên 1 m thì app còn để lọt tới 15%, lệch 30 điểm ảnh để lọt tới một nửa (`docs/SPEC.md`, mục Chỗ đặt máy); phần ấy phải nhìn vạch vàng có trùng vạch thật không.
 
 Thống kê:

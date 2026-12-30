@@ -44,6 +44,7 @@ struct DimmedView: View {
                 }
             }
             if let warning = state.warning { Label(warning, systemImage: Severity.warning.symbol).font(.headline).foregroundStyle(Palette.nightAmber) }
+            if scene != .paused, let text = state.moveText { Text(text).font(.headline) }
             if scene != .paused { Text("Đừng khoá máy, khoá là ngừng quay") }
         }
         .font(.subheadline)

@@ -94,7 +94,10 @@ struct CalibrationView: View {
                     nudge("arrow.right", "Sang phải", 1, 0)
                 }
             } trailing: {
-                Button("Xoá điểm") { model.removeTarget() }.buttonStyle(.text(Palette.danger))
+                HStack(spacing: Space.l) {
+                    if model.old.contains(model.target) { Button("Đúng rồi") { model.accept() }.buttonStyle(.text(Palette.ink)) }
+                    Button("Xoá điểm") { model.removeTarget() }.buttonStyle(.text(Palette.danger))
+                }
             }
         }
     }
@@ -117,7 +120,7 @@ struct CalibrationView: View {
 
     private var result: some View {
         VStack(spacing: Space.xs) {
-            if let fit = model.fit {
+            if let fit = model.fit, !model.isUntouched {
                 StatusPill(severity: fit.readiness, text: fit.text)
             } else {
                 Text("\(model.points.count)/\(model.place.minPoints) điểm").font(.headline.monospacedDigit()).contentTransition(.numericText())

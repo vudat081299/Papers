@@ -27,6 +27,10 @@ struct FilmingState: Equatable, Sendable {
     var watchSince: Date?
     var isOnWrongWrist = false
     var turn: TrialTurn?
+    /// The phone no longer stands where it was put, or may not.
+    var move: MoveNote?
+    /// Court lines are drawn over the picture.
+    var hasLines = false
 
     var warning: String?
     /// 0…1
@@ -74,6 +78,9 @@ struct FilmingState: Equatable, Sendable {
         }
     }
     static let playsWhilePausedText = "Bạn đang đánh mà iPhone không quay."
+
+    /// Without lines there is nothing to compare by eye, so an open question is not worth asking.
+    var moveText: String? { move.flatMap { $0.isMoved || hasLines ? $0.text(hasLines: hasLines) : nil } }
 
     /// Long enough to walk back to the phone, short enough not to stay in the way.
     private func asksForClaps(at now: Date) -> Bool { watchSince.map { now.timeIntervalSince($0) < Self.clapSeconds } ?? false }

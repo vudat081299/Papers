@@ -18,6 +18,8 @@ extension CaptureModel {
         state.isCheckingFraming = camera.isCheckingFraming
         state.lines = camera.calibration.map(LinesFit.init)
         state.isFocusLocked = camera.isLocked
+        state.oldLines = rememberedLines.map { Format.ago(Date(timeIntervalSince1970: $0.savedAt), now: now) }
+        state.isTakingStill = camera.isTakingStill
         state.hasWatch = app.link.availability.hasWatch
         state.withoutWatch = filmsWithoutWatch
         state.keepsPlaysOnly = app.settings.keepsPlaysOnly
@@ -42,6 +44,8 @@ extension CaptureModel {
         state.startedAt = recording?.startedAt
         state.pause = keeper.pause
         state.isOpening = keeper.isOpening
+        state.move = moves.note
+        state.hasLines = camera.calibration != nil
         state.canPause = canPause
         if let hold = recording?.hold, hold.pausedAt != nil { state.pausedAt = state.startedAt?.addingTimeInterval(hold.filmed(at: 0)) }
         state.hasClosedFilm = recording?.hasClosedFilm == true
@@ -74,7 +78,7 @@ extension CaptureModel {
     /// The taps that need nothing but the model.
     func act(_ action: CaptureAction) {
         switch action {
-        case .close, .markLines, .lookBack: break
+        case .close, .markLines, .lookAtOldLines, .lookBack: break
         case .start: Task { await start() }
         case .reopen: Task { await reopen() }
         case .pause: Task { await pause() }
@@ -83,6 +87,7 @@ extension CaptureModel {
         case .stand(let place): Task { await stand(place) }
         case .turnTo(let corner): app.settings.guideCorner = corner.rawValue
         case .use(let lens): Task { await changeLens(lens) }
+        case .keepLines: Task { await keepLines() }
         case .checkFraming: Task { await camera.checkFraming(lens: lens, place: app.settings.cameraPlace) }
         case .lockFocus(let isOn): Task { await camera.setLocked(isOn) }
         case .keepPlaysOnly(let isOn): app.settings.keepsPlaysOnly = isOn
