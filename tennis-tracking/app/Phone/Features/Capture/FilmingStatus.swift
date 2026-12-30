@@ -55,6 +55,7 @@ struct FilmingNotes: View {
         if case .separate = state.watch { FieldPill("Watch ghi thành phiên riêng. App sẽ ghép hai bản ghi sau.") }
         if scene.turn != nil, let supply = state.supply { FieldPill(supply) }
         if state.stage == .filming {
+            if let senses = state.senses { SensePanel(state: senses, act: act) }
             if let text = state.moveText {
                 moved(text)
             } else {

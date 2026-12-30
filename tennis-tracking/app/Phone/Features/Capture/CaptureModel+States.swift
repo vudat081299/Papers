@@ -1,6 +1,7 @@
 // Like the model, not part of the tests that run without Apple's frameworks.
 import AVFoundation
 import TennisCore
+import UIKit
 
 /// What the screens draw, as plain values.
 extension CaptureModel {
@@ -22,10 +23,11 @@ extension CaptureModel {
         state.isTakingStill = camera.isTakingStill
         state.hasWatch = app.link.availability.hasWatch
         state.withoutWatch = filmsWithoutWatch
-        state.keepsPlaysOnly = app.settings.keepsPlaysOnly
+        state.saves = app.settings.capture.saves
         if watch.healthIsRefused { state.watchAdvice.append(WatchLauncher.refusedText) }
         if isOnWrongWrist { state.watchAdvice.append(HandText.otherWrist + " " + HandText.howToChange) }
         if canReopen(now: now) { state.reopens = lastFilm?.info.startedDate.map(Format.time) }
+        state.senses = senseState(isFilming: false)
         state.hasConsent = consentGiven
         state.drill = drill
         state.recentDrills = SetupState.recentDrills((app.sessions ?? []).map(\.info.drill))
@@ -59,9 +61,14 @@ extension CaptureModel {
         state.turn = blocks.turn
         if case .warn(let text) = monitor.verdict { state.warning = text }
         state.battery = monitor.conditions.battery
-        state.minutesLeft = monitor.conditions.freeBytes.map(CaptureSafety.minutesLeft)
+        state.minutesLeft = monitor.conditions.minutesLeft
         state.droppedFrames = recording?.dropped ?? 0
+        state.senses = senseState(isFilming: true)
         return state
+    }
+
+    private func senseState(isFilming: Bool) -> SenseState? {
+        options.showsSenses ? SenseState(options: options, isFilming: isFilming, report: senses) : nil
     }
 
     func afterStop(_ finished: Finished, now: Date) -> FinishedState {
@@ -72,13 +79,20 @@ extension CaptureModel {
                              trial: finished.trial, analysis: app.analysis.states[id])
     }
 
+    /// Every second. With VoiceOver nobody touches the screen to keep it on.
+    func restScreen(now: Date) {
+        guard isRecording, !picture.isDimmed, !UIAccessibility.isVoiceOverRunning, screen.isDue(at: now, after: options.darkAfterS, filming()) else { return }
+        picture.setDimmed(true)
+    }
+
     private var corner: CourtGuide.Corner { app.settings.guideCorner.flatMap(CourtGuide.Corner.init) ?? .forehand(of: app.settings.racketHand) }
     private var openTrials: [Trial] { app.trials.filter { $0.nextIndex != nil } }
 
     /// The taps that need nothing but the model.
     func act(_ action: CaptureAction) {
+        screen.touch(at: Date())
         switch action {
-        case .close, .markLines, .lookAtOldLines, .lookBack: break
+        case .close, .markLines, .lookAtOldLines, .lookBack, .tune: break
         case .start: Task { await start() }
         case .reopen: Task { await reopen() }
         case .pause: Task { await pause() }
@@ -90,12 +104,14 @@ extension CaptureModel {
         case .keepLines: Task { await keepLines() }
         case .checkFraming: Task { await camera.checkFraming(lens: lens, place: app.settings.cameraPlace) }
         case .lockFocus(let isOn): Task { await camera.setLocked(isOn) }
-        case .keepPlaysOnly(let isOn): app.settings.keepsPlaysOnly = isOn
+        case .save(let isOn): app.settings.capture.saves = isOn
         case .skipWatch(let isOn): skipsWatch = isOn
         case .consent(let isGiven): consentGiven = isGiven
         case .drill(let name): drill = name
         case .trial(let id): blocks.choose(id, from: openTrials)
         case .dim(let isOn): picture.setDimmed(isOn)
+        case .touched: break
+        case .asking(let isOpen): screen.isAsking = isOpen
         case .callWatch: Task { await watch.retry() }
         case .beginBlock: beginBlock()
         case .finishBlock: Task { await finishBlock() }

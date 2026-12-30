@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The screen while it is switched off to stay cool: almost nothing, or the alarm.
+/// The screen while it is switched off to stay cool: black, or what the player must know.
 @MainActor
 struct DimmedView: View {
     let state: FilmingState
@@ -17,11 +17,15 @@ struct DimmedView: View {
                 quiet(scene)
                 Spacer(minLength: 0)
             }
-            Text("Chạm để sáng lại").font(.headline)
+            if isBlack(scene) {
+                if let line = state.senses?.shortLine { Text(line).font(.footnote).foregroundStyle(Palette.onNightFaint) }
+                Color.clear.accessibilityElement().accessibilityLabel("Vẫn đang quay. Chạm để sáng lại")
+            } else {
+                Text("Chạm để sáng lại").font(.headline)
+            }
         }
         .padding(Space.xl)
         .fieldScreen(scene.loud?.background ?? .black)
-        .edgeFrame(scene.rim)
         .contentShape(Rectangle())
         .onTapGesture(perform: onWake)
         .accessibilityElement(children: .combine)
@@ -29,14 +33,17 @@ struct DimmedView: View {
         .accessibilityAction { onWake() }
     }
 
+    private func isBlack(_ scene: FilmingScene) -> Bool {
+        if case .filming(let prompt, _) = scene { return state.warning == nil && state.moveText == nil && (prompt == nil || prompt == .clap) }
+        return false
+    }
+
     @ViewBuilder private func quiet(_ scene: FilmingScene) -> some View {
         VStack(spacing: Space.m) {
-            HStack(spacing: Space.m) {
-                if scene == .paused { Image(systemName: "pause.fill") } else { RecordMark() }
-                Text(scene == .paused ? "Đang tạm dừng" : "Vẫn đang quay")
+            if scene == .paused {
+                Label("Đang tạm dừng", systemImage: "pause.fill").font(.title2.bold())
+                Text(state.pausedText)
             }
-            .font(.title2.bold())
-            if scene == .paused { Text(state.pausedText) }
             if case .filming(.waitForWatch(let signal), _) = scene {
                 ForEach(signal.problems) { problem in
                     Text(problem.title).font(.title2.bold())
@@ -45,7 +52,6 @@ struct DimmedView: View {
             }
             if let warning = state.warning { Label(warning, systemImage: Severity.warning.symbol).font(.headline).foregroundStyle(Palette.nightAmber) }
             if scene != .paused, let text = state.moveText { Text(text).font(.headline) }
-            if scene != .paused { Text("Đừng khoá máy, khoá là ngừng quay") }
         }
         .font(.subheadline)
         .multilineTextAlignment(.center)

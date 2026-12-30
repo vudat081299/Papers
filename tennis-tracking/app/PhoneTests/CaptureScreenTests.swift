@@ -102,8 +102,8 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(state.readiness(.watch), .info)
         XCTAssertEqual(state.summary(.watch), "Quay không cần Watch")
         XCTAssertFalse(state.leavesTrial)
-        XCTAssertNotNil(state.playsOnlyWarning)
-        XCTAssertNil(SetupState(watch: WatchLine("Đã kết nối với Watch", .good)).playsOnlyWarning, "the swings help the sound")
+        XCTAssertNotNil(state.savingWarning)
+        XCTAssertNil(SetupState(watch: WatchLine("Đã kết nối với Watch", .good)).savingWarning, "the swings help the sound")
         state.trialID = "t"
         XCTAssertTrue(state.leavesTrial)
         XCTAssertTrue(SetupState(watch: WatchLine(availability: .unreachable, status: nil)).offersNoWatch)
@@ -125,8 +125,8 @@ final class CaptureScreenTests: XCTestCase {
         var state = FilmingState(startedAt: now, watch: .recording)
         XCTAssertNil(state.kept(at: now.addingTimeInterval(60)))
         state.keptSeconds = 12 * 60
-        XCTAssertEqual(state.kept(at: now.addingTimeInterval(31 * 60)), "Đã giữ 12 phút, bỏ lúc nghỉ")
-        XCTAssertEqual(state.kept(at: now.addingTimeInterval(11 * 60)), "Đã giữ 11 phút, bỏ lúc nghỉ", "never more than was filmed")
+        XCTAssertEqual(state.kept(at: now.addingTimeInterval(31 * 60)), "Đủ hình 12 phút, lúc nghỉ hình thưa")
+        XCTAssertEqual(state.kept(at: now.addingTimeInterval(11 * 60)), "Đủ hình 11 phút, lúc nghỉ hình thưa", "never more than was filmed")
     }
 
     func testTheRemarkOverThePicture() {

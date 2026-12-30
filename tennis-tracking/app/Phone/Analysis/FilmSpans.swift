@@ -1,14 +1,18 @@
 import Foundation
+import TennisCore
 
 /// Stretches of a session that are really in the film. Between them the camera stood still, or a rest was left out.
 struct FilmSpans: Equatable, Sendable {
     /// Pictures lost to a busy phone leave shorter gaps than this.
     static let longestPause = 0.5
+    /// In a film whose rests or empty courts have few pictures, one a second at least.
+    static let longestThinPause = 1.6
 
     /// On the clock of the frames, in time order.
     let spans: [ClosedRange<Double>]
 
-    init(frames: [Double]) {
+    init(frames: [Double], keeps: FilmRecord.Keeps? = nil) {
+        let longestPause = keeps == .thinned ? Self.longestThinPause : Self.longestPause
         var spans: [ClosedRange<Double>] = []
         guard var start = frames.first else {
             self.spans = []
@@ -16,7 +20,7 @@ struct FilmSpans: Equatable, Sendable {
         }
         var last = start
         for time in frames.dropFirst() {
-            if time - last > Self.longestPause {
+            if time - last > longestPause {
                 spans.append(start...last)
                 start = time
             }

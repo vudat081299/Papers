@@ -1,90 +1,84 @@
 import Foundation
 import TennisCore
 
-/// What the phone hears and sees of the court while it films, what the Watch tells of the swings, and what follows for the pictures that wait.
-/// Whatever it cannot be sure of is kept: a part that was left out is gone for good.
-struct PlayFilter {
-    /// A shorter break between two pieces of sound is the clock, not the microphone.
-    static let longestPause = 0.25
-    /// By then a look at the picture has failed, and the sound decides alone.
-    static let longestLook = 3.0
-    /// Then the sound decides without the Watch. As long as `WaitingFilm` allows: a frame that waits for the swings three seconds after it
-    /// gets its verdict just before it would be kept without one.
-    static let longestWatchSilence = 8.4
+/// What becomes of pictures that wait.
+enum FilmVerdict: Equatable, Sendable {
+    case keep, drop, wait
+    /// A rest: only so many pictures a second, with all the sound.
+    case thin(perSecond: Int)
+}
 
-    private var gate: PlayGate
-    private var ear: HitListener?
-    private var rate = 0.0
-    private var soundEnd: Double
-    /// Kept whatever is heard: blocks of a trial, and stretches without sound.
+/// Pictures in memory whose verdict is not there yet.
+struct FilmBacklog: Equatable, Sendable {
+    let seconds: Double
+    let bytes: Int
+    var blocks: Int { Int((seconds / PlayFilter.blockS).rounded(.up)) }
+}
+
+/// Decides which pictures of the film are thinned out, a block of a minute at a time, once the Watch had time to tell its swings.
+/// Whatever it cannot be sure of is kept whole: a picture that was left out is gone for good.
+struct PlayFilter {
+    static let blockS = 60.0
+    /// The senses tell of a moment this much later at most.
+    private static let sensesLateS = 3.0
+    /// Longer than any picture waits.
+    private static let memory = 180.0
+
+    private let options: CaptureOptions
+    private let start: Double
+    private var rally: RallyState
+    private var known: [BallSign.Source: Coverage] = [:]
+    /// Kept whatever is heard: the turns of a trial.
     private var certain: [ClosedRange<Double>] = []
-    private var blockStart: Double?
-    /// The picture that is still being looked at.
-    private var looking: Double?
-    private var hasSeenSomebody = false
-    /// `nil` until a Watch tells of swings.
-    private var swingsUntil: Double?
+    private var trialStart: Double?
 
     /// `start`: the time of the first picture.
-    init(from start: Double) {
-        gate = PlayGate(from: start)
-        soundEnd = start
+    init(_ options: CaptureOptions, from start: Double) {
+        self.options = options
+        self.start = start
+        rally = RallyState(options)
     }
 
-    mutating func hear(_ samples: [Float], rate: Double, at time: Double) {
-        // A microphone taken away by the system delivers nothing but zeros. That is no quiet court.
-        guard samples.contains(where: { $0 != 0 }) else { return }
-        if rate != self.rate {
-            self.rate = rate
-            ear = HitListener(sampleRate: rate)
+    /// From the end of a block to its verdict: the play around its last picture must be known to its end, and the Watch is waited for.
+    static func waitS(_ options: CaptureOptions) -> Double {
+        max(options.marginS + options.playEndS + sensesLateS, options.usesWatch ? options.watchWaitS : 0)
+    }
+
+    mutating func take(_ news: SenseNews) {
+        news.signs.forEach { rally.add($0) }
+        switch news {
+        case .heard(let range): known[.sound, default: Coverage()].add(range)
+        case .watched(let range): known[.picture, default: Coverage()].add(range)
+        case .swings(let swings): known[.watch, default: Coverage()].add(swings.until - RecentSwings.seconds...swings.until)
+        case .people, .sound, .ball: break
         }
-        if time - soundEnd > Self.longestPause { keep(from: soundEnd, to: time) }
-        soundEnd = time + Double(samples.count) / rate
-        for hit in ear?.add(samples, at: time) ?? [] { gate.hit(hit) }
     }
 
-    mutating func startLook(at time: Double) { looking = time }
-
-    /// `sees`: `nil` when the look failed.
-    mutating func endLook(at time: Double, sees: Bool?) {
-        if looking == time { looking = nil }
-        guard let sees else { return }
-        hasSeenSomebody = hasSeenSomebody || sees
-        // From a bad angle nobody is ever found; then an empty picture proves nothing.
-        if hasSeenSomebody { gate.look(time, sees: sees) }
+    /// A turn of a trial runs since `start`; `nil`: it is over at `now`.
+    mutating func setTrial(since start: Double?, now: Double) {
+        if start == nil, let begun = trialStart { certain.append(begun - options.marginS...max(begun, now) + options.marginS) }
+        trialStart = start
     }
 
-    /// On the clock of the film. Swings come seconds after the pictures.
-    mutating func take(_ swings: RecentSwings) {
-        swings.times.forEach { gate.stroke($0) }
-        swingsUntil = max(swings.until, swingsUntil ?? swings.until)
+    mutating func forget(before now: Double) {
+        rally.forget(before: now - Self.memory)
+        certain.removeAll { $0.upperBound < now - Self.memory }
+        for source in known.keys { known[source]?.forget(before: now - Self.memory) }
     }
 
-    /// A block of a trial runs since `start`; `nil`: it is over at `now`.
-    mutating func setBlock(since start: Double?, now: Double) {
-        if start == nil, let begun = blockStart { keep(from: begun, to: now) }
-        blockStart = start
-    }
-
-    /// For a group of pictures shorter than `playBefore`, so its two ends speak for all of it.
-    func verdict(_ group: ClosedRange<Double>, now: Double) -> PlayGate.Verdict {
-        if let blockStart, group.upperBound >= blockStart - TennisConfig.playBefore { return .keep }
+    func verdict(_ group: ClosedRange<Double>, now: Double) -> FilmVerdict {
+        if group.lowerBound < start + TennisConfig.playKeepFirst { return .keep }
+        if let trialStart, group.upperBound >= trialStart - options.marginS { return .keep }
         if certain.contains(where: { $0.overlaps(group) }) { return .keep }
-        let heard = heardUntil(now)
-        let told = swingsUntil.map { max($0, now - Self.longestWatchSilence) } ?? .infinity
-        let ends = [group.lowerBound, group.upperBound].map { gate.verdict($0, heardUntil: heard, strokesUntil: told) }
-        if ends.contains(.keep) { return .keep }
-        return ends.contains(.wait) ? .wait : .drop
+        let blockEnd = start + (((group.lowerBound - start) / Self.blockS).rounded(.down) + 1) * Self.blockS
+        guard now >= blockEnd + Self.waitS(options) else { return .wait }
+        let isRest = !rally.needs(group) && isKnown(group.lowerBound - options.marginS...group.upperBound + options.marginS)
+        return isRest ? .thin(perSecond: options.restFPS) : .keep
     }
 
-    private func heardUntil(_ now: Double) -> Double {
-        let heard = ear?.heardUntil ?? -.infinity
-        guard let looking, now - looking < Self.longestLook else { return heard }
-        return min(heard, looking)
-    }
-
-    private mutating func keep(from: Double, to: Double) {
-        certain.removeAll { $0.upperBound < from - 60 }
-        certain.append(from - TennisConfig.playBefore ... max(from, to) + TennisConfig.playAfter)
+    /// Would a ball in this stretch have been noticed? The surest of the ways that are switched on has to say so.
+    private func isKnown(_ range: ClosedRange<Double>) -> Bool {
+        let source: BallSign.Source = options.usesSound ? .sound : options.usesPicture ? .picture : .watch
+        return known[source]?.covers(range) == true
     }
 }

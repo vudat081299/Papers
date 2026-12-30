@@ -109,7 +109,7 @@ struct AnalysisPipeline: Sendable {
     }
 
     private func listen(_ bundle: SessionBundle, from start: Double, progress: @Sendable (Double) -> Void) async throws -> AudioTrackReader.Sounds {
-        let holes = FilmSpans(frames: bundle.frames).holes.map { $0.lowerBound - start ... $0.upperBound - start }
+        let holes = FilmSpans(frames: bundle.frames, keeps: bundle.film?.keeps).holes.map { $0.lowerBound - start ... $0.upperBound - start }
         let sounds = try await AudioTrackReader.sounds(in: repository.videoURL(bundle.info.sessionID), startTime: start, holes: holes, progress: progress)
         try Task.checkCancellation()
         return sounds

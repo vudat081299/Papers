@@ -1,0 +1,167 @@
+import CoreGraphics
+import Foundation
+import TennisCore
+import XCTest
+#if canImport(PhoneLogic)
+@testable import PhoneLogic
+#else
+@testable import TennisTracking
+#endif
+
+/// What is made of what the camera sees and the microphone hears.
+final class SenseTests: XCTestCase {
+    private static let rate = 16_000.0
+
+    private var saving: CaptureOptions {
+        var options = CaptureOptions()
+        options.saves = true
+        return options
+    }
+
+    // MARK: Sound
+
+    /// A tenth of a second of quiet noise with one sharp knock at the times of `knocks`.
+    private func sound(from: Double, knocks: [Double]) -> [Float] {
+        (0..<Int(Self.rate / 10)).map { index in
+            let time = from + Double(index) / Self.rate
+            var value = 0.004 * sin(Double((index * 7919) % 6007))
+            for knock in knocks where time >= knock && time < knock + 0.03 { value += 0.8 * exp(-(time - knock) * 90) * sin((time - knock) * 2 * .pi * 3_000) }
+            return Float(value)
+        }
+    }
+
+    private func listen(_ sense: inout SoundSense, _ tenths: Range<Int>, knocks: [Double], _ options: CaptureOptions) -> [HitListener.Hit] {
+        tenths.flatMap { sense.hear(sound(from: Double($0) / 10, knocks: knocks), rate: Self.rate, at: Double($0) / 10, options) }
+    }
+
+    func testASoundWaitsForItsVerdict() throws {
+        var sense = SoundSense()
+        let hits = listen(&sense, 0..<60, knocks: [3], saving)
+        XCTAssertEqual(hits.map(\.t), [3], accuracy: 0.02)
+        let hit = try XCTUnwrap(hits.first)
+        XCTAssertEqual(try XCTUnwrap(sense.heard).upperBound, 3, accuracy: 0.02, "nothing after it is known yet")
+        XCTAssertEqual(sense.overdue(), [])
+        XCTAssertTrue(sense.close(hit))
+        XCTAssertFalse(sense.close(hit))
+        XCTAssertGreaterThan(try XCTUnwrap(sense.heard).upperBound, 4)
+        _ = listen(&sense, 60..<100, knocks: [7], saving)
+        XCTAssertEqual(sense.overdue().map(\.t), [], accuracy: 0.02)
+        _ = listen(&sense, 100..<110, knocks: [], saving)
+        XCTAssertEqual(sense.overdue().map(\.t), [7], accuracy: 0.02)
+    }
+
+    func testTheClassifierGetsTheSoundAroundTheHit() throws {
+        var sense = SoundSense()
+        var clip: [Float] = []
+        for tenth in 0..<60 {
+            for hit in listen(&sense, tenth..<tenth + 1, knocks: [3], saving) { clip = sense.clip(around: hit).samples }
+        }
+        XCTAssertGreaterThanOrEqual(Double(clip.count), Self.rate, "a whole second")
+        let loudest = try XCTUnwrap(clip.indices.max { abs(clip[$0]) < abs(clip[$1]) })
+        XCTAssertEqual(Double(loudest) / Double(clip.count), 0.5, accuracy: 0.05)
+    }
+
+    func testABreakIsNotHeard() throws {
+        var sense = SoundSense()
+        XCTAssertNil(sense.heard)
+        _ = listen(&sense, 0..<50, knocks: [], saving)
+        XCTAssertEqual(try XCTUnwrap(sense.heard).lowerBound, 0)
+        // A microphone taken away by a call delivers zeros.
+        for tenth in 50..<80 { _ = sense.hear([Float](repeating: 0, count: 1_600), rate: Self.rate, at: Double(tenth) / 10, saving) }
+        XCTAssertLessThanOrEqual(try XCTUnwrap(sense.heard).upperBound, 5)
+        _ = listen(&sense, 80..<120, knocks: [], saving)
+        XCTAssertEqual(try XCTUnwrap(sense.heard).lowerBound, 8)
+    }
+
+    func testTheSettingsCountAtOnce() {
+        var sense = SoundSense()
+        var options = saving
+        options.minLoudness = -1
+        XCTAssertEqual(listen(&sense, 0..<60, knocks: [3], options), [], "not loud enough")
+        XCTAssertNotNil(sense.level)
+        options.minLoudness = -60
+        XCTAssertEqual(listen(&sense, 60..<120, knocks: [9], options).map(\.t), [9], accuracy: 0.02)
+    }
+
+    func testWhatCountsAsABall() {
+        let hit = HitListener.Hit(t: 3, loudness: -20)
+        var options = saving
+        XCTAssertTrue(CourtSound(hit, confidence: 0.5, options).isBall)
+        XCTAssertFalse(CourtSound(hit, confidence: 0.49, options).isBall)
+        XCTAssertTrue(CourtSound(hit, confidence: nil, options).isBall, "the classifier failed: pictures are kept")
+        XCTAssertEqual(SenseNews.sound(CourtSound(hit, confidence: 0.1, options)).signs, [BallSign(t: 3, source: .sound, isSure: false)])
+        options.onlyTennisSounds = false
+        XCTAssertTrue(CourtSound(hit, confidence: 0.1, options).isBall)
+    }
+
+    // MARK: Picture
+
+    func testOnlyWhatFliesFarEnoughOverTheCourtIsABall() {
+        // 100 pixels a metre, the court from (480, 100) to (1577, 2477): it is seen from straight above.
+        let court = CalibrationRecord(validFrom: 0, imageWidth: 2_000, imageHeight: 2_600, points: [], homography: [0, -0.01, 24.77, 0.01, 0, -4.8, 0, 0, 1], rmsM: 0)
+        let flight = [CGPoint(x: 0.3, y: 0.5), CGPoint(x: 0.5, y: 0.4)]
+        let beside = [CGPoint(x: 0.02, y: 0.5), CGPoint(x: 0.2, y: 0.4)]
+        for path in [BallPath(nil), BallPath(court)] {
+            XCTAssertTrue(path.isBall(flight, confidence: 0.9))
+            XCTAssertFalse(path.isBall(flight, confidence: 0.3))
+            XCTAssertFalse(path.isBall([flight[0], CGPoint(x: 0.31, y: 0.5)], confidence: 0.9), "it hardly moves")
+        }
+        XCTAssertTrue(BallPath(nil).isBall(beside, confidence: 0.9))
+        XCTAssertFalse(BallPath(court).isBall(beside, confidence: 0.9))
+    }
+
+    // MARK: The panel
+
+    func testTheBoardTellsWhatIsNew() throws {
+        var board = SenseBoard(saving)
+        let hit = HitListener.Hit(t: 3, loudness: -20)
+        XCTAssertEqual(board.take(.sound(CourtSound(hit, confidence: 0.87, saving))), ["sign: sound at 3.0, -20 dB, tennis 0.87"])
+        XCTAssertEqual(board.take(.sound(CourtSound(.init(t: 4, loudness: -30), confidence: 0.1, saving))), ["no ball: sound at 4.0, -30 dB, tennis 0.1"])
+        let swings = SenseNews.swings(RecentSwings([3.5], until: 5))
+        XCTAssertEqual(board.take(swings).count, 1)
+        XCTAssertEqual(board.take(swings), [], "told again")
+        let first = try XCTUnwrap(board.see(at: 5, level: -40))
+        XCTAssertEqual(first.line, "play begins at 5.0")
+        XCTAssertEqual(first.report.playingBy, [.sound, .watch])
+        XCTAssertNil(board.see(at: 5.1, level: -40), "twice a second is enough")
+        XCTAssertNil(try XCTUnwrap(board.see(at: 6, level: -40)).line)
+        let last = try XCTUnwrap(board.see(at: 9, level: -40))
+        XCTAssertEqual(last.line, "play is over at 9.0")
+        XCTAssertEqual(last.report.playingBy, [])
+    }
+
+    func testThePanelOnlyShowsWhatRuns() {
+        var report = SenseReport(now: 10)
+        report.people = [CGRect(x: 0.1, y: 0.1, width: 0.1, height: 0.3)]
+        report.lookedAt = 7
+        report.framesPerSecond = 60
+        func state(_ options: CaptureOptions, isFilming: Bool = false) -> SenseState { SenseState(options: options, isFilming: isFilming, report: report) }
+        let off = state(CaptureOptions())
+        XCTAssertTrue(off.isOff)
+        XCTAssertEqual(off.rows, [])
+        XCTAssertEqual(off.boxes, [])
+        XCTAssertNil(off.shortLine)
+        XCTAssertEqual(state(saving).rows.map(\.title), ["Người", "Tiếng", "Hình", "Watch", "Trạng thái", "Camera"])
+        XCTAssertEqual(state(saving).rows[0].text, "Có người (1), tìm cách đây 3 giây")
+        XCTAssertEqual(state(saving).rows[3].text, "Watch chưa ghi")
+        XCTAssertEqual(state(saving).shortLine, "Đang nghỉ, có người")
+        var options = saving
+        options.slowsEmptyCourt = false
+        options.usesSound = false
+        options.usesWatch = false
+        XCTAssertEqual(state(options).rows.map(\.title), ["Hình", "Trạng thái", "Camera"])
+        report.seemsEmpty = true
+        XCTAssertEqual(state(saving).rows.last?.text, "60 hình/giây, nếu đang quay thì xuống 5 vì sân trống")
+        XCTAssertEqual(state(saving, isFilming: true).rows.last?.text, "60 hình/giây vì sân trống")
+        report.backlog = FilmBacklog(seconds: 95, bytes: 140_000_000)
+        XCTAssertEqual(state(saving, isFilming: true).rows.last?.title, "Block")
+        XCTAssertTrue(state(saving, isFilming: true).rows.last?.text.hasPrefix("2 block đang chờ, ") == true)
+        report.people = nil
+        XCTAssertEqual(state(saving).rows[0].text, "Tìm không được, nên giữ đủ hình")
+    }
+}
+
+private func XCTAssertEqual(_ a: [Double], _ b: [Double], accuracy: Double, line: UInt = #line) {
+    XCTAssertEqual(a.count, b.count, line: line)
+    for (one, other) in zip(a, b) { XCTAssertEqual(one, other, accuracy: accuracy, line: line) }
+}

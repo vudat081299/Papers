@@ -12,6 +12,10 @@ struct CaptureConditions: Equatable, Sendable {
     var battery: Double?
     var isCharging = false
     var freeBytes: Int64?
+    /// Of the film: more pictures fill the storage faster.
+    var framesPerSecond = 60
+
+    var minutesLeft: Double? { freeBytes.map { CaptureSafety.minutesLeft(freeBytes: $0, framesPerSecond: framesPerSecond) } }
 }
 
 /// The camera is not filming although nobody pressed Stop. The recording stays open and goes on by itself, unless the player paused it.
@@ -71,13 +75,13 @@ enum CaptureSafety {
 
     /// Longer than the camera needs to deliver its first picture.
     static let maxSecondsWithoutFrames = 3.0
-    static let videoBitsPerSecond = 12_000_000.0
+    static func videoBitsPerSecond(_ framesPerSecond: Int) -> Double { framesPerSecond > 30 ? 12_000_000 : 8_000_000 }
     static let audioBitsPerSecond = 96_000.0
     /// Closing the file and receiving the Watch recording both need room.
     static let reserveBytes: Int64 = 1_000_000_000
 
-    static func minutesLeft(freeBytes: Int64) -> Double {
-        max(0, Double(freeBytes - reserveBytes)) * 8 / (videoBitsPerSecond + audioBitsPerSecond) / 60
+    static func minutesLeft(freeBytes: Int64, framesPerSecond: Int) -> Double {
+        max(0, Double(freeBytes - reserveBytes)) * 8 / (videoBitsPerSecond(framesPerSecond) + audioBitsPerSecond) / 60
     }
 
     static func evaluate(_ now: CaptureConditions) -> Verdict {
@@ -87,8 +91,8 @@ enum CaptureSafety {
         }
         if now.heat == .critical { return .pause(.heat) }
         if now.heat == .hot { return .warn("iPhone đang nóng. Che nắng cho máy nếu được.") }
-        if let free = now.freeBytes, minutesLeft(freeBytes: free) < 20 {
-            return .warn("Bộ nhớ chỉ còn đủ quay khoảng \(Int(minutesLeft(freeBytes: free))) phút.")
+        if let minutes = now.minutesLeft, minutes < 20 {
+            return .warn("Bộ nhớ chỉ còn đủ quay khoảng \(Int(minutes)) phút.")
         }
         if let battery = now.battery, battery <= 0.15, !now.isCharging { return .warn("Pin còn \(Int(battery * 100))%. Nên cắm sạc dự phòng.") }
         return .fine

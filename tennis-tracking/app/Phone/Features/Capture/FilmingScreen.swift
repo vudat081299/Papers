@@ -36,6 +36,7 @@ struct FilmingScreen: View {
                 tall(scene)
             }
         }
+        .onChange(of: asksToStop) { act(.asking(asksToStop)) }
         .confirmationDialog("Dừng quay?", isPresented: $asksToStop, titleVisibility: .visible) {
             Button("Stop", role: .destructive) { act(.stop) }
             if state.canPause { Button("Tạm dừng") { act(.pause) } }

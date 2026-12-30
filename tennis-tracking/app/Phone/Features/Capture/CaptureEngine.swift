@@ -1,6 +1,7 @@
 @preconcurrency import AVFoundation
 import CoreImage
 import TennisCore
+import UIKit
 
 struct Snapshot: @unchecked Sendable {
     let image: CGImage
@@ -31,6 +32,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         case resumed
         /// Seconds of the film kept so far, while the rests are left out. `nil`: from now on everything is kept.
         case kept(Double?)
+        /// About twice a second while the app looks or listens for something.
+        case sensed(SenseReport)
         /// The camera itself failed; starting it again may help.
         case cameraFailed
         /// No file can be written any more, perhaps because the disk is full.
@@ -58,13 +61,14 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private var isHeld = false
     /// Where the focus was locked. Nobody promises that it is still there after the camera was off.
     private var lockedLens: Float?
+    private var framesPerSecond = 60
 
     // media
     private struct Run {
         var folder: URL
         /// `nil` while the camera is away and its file had to be closed.
         var recorder: (any FilmWriter)?
-        var keeps: FilmRecord.Keeps
+        var options: CaptureOptions
         /// Files whose end is missing.
         var broken: [Int] = []
         /// Frames dropped and kept in files already closed.
@@ -89,7 +93,13 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private let closes = DispatchGroup()
     /// No new file for this recording.
     private var hasGivenUp = false
-    private let watcher = CourtWatcher()
+    private lazy var senses = CourtSenses(queue: media) { [weak self] in self?.take($0) }
+    private var board = SenseBoard(CaptureOptions())
+    private var options = CaptureOptions()
+    /// Begins with the first picture after the camera was away.
+    private var pace: CameraPace?
+    /// The camera takes the few pictures of an empty court. Only while filming.
+    private var isSlow = false
     private var waiting: [CheckedContinuation<Snapshot, Error>] = []
 
     init(onEvent: @escaping @Sendable (Event) -> Void) {
@@ -115,6 +125,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                 }
                 onEvent(.cameraFailed)
             },
+            // The pictures that wait take most of the memory.
+            center.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil) { [weak self] _ in self?.flush() },
         ]
     }
 
@@ -170,6 +182,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                 self.media.async {
                     self.away = .player
                     self.isInterrupted = true
+                    self.endPace()
                     self.failSnapshots()
                     if let recorder = self.run?.recorder {
                         self.run?.recorder = nil
@@ -195,6 +208,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             // Pictures already on their way must neither count as filming again nor open a file, which the background refuses.
             self.away = CameraPause.reason(now: self.away, new: reason)
             self.isInterrupted = true
+            self.endPace()
             self.failSnapshots()
             // Before the file is closed: that takes a while, and "filming again" must not overtake it.
             self.onEvent(.interrupted(reason))
@@ -205,6 +219,22 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             } else {
                 do { try recorder.pause() } catch { Log.fail(.writer, "save frame times", error) }
             }
+        }
+    }
+
+    /// Whatever waits goes into the file whole.
+    private func flush() {
+        media.async {
+            guard let recorder = self.run?.recorder else { return }
+            Log.note(.writer, "memory is short, the film is written out")
+            do { try recorder.pause() } catch { Log.fail(.writer, "write out the film", error) }
+        }
+    }
+
+    /// Every file that was to be closed is closed.
+    func whenClosed() async {
+        await withCheckedContinuation { continuation in
+            media.async { self.closes.notify(queue: self.media) { continuation.resume() } }
         }
     }
 
@@ -246,12 +276,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         try camera.lockForConfiguration()
         defer { camera.unlockForConfiguration() }
         camera.activeFormat = format
-        camera.activeVideoMinFrameDuration = CMTime(value: 1, timescale: 60)
-        camera.activeVideoMaxFrameDuration = CMTime(value: 1, timescale: 60)
+        camera.setFrameRate(framesPerSecond)
         camera.videoZoomFactor = 1
-        // A short exposure keeps the arm sharp; the camera raises the gain when there is less light.
-        let shortest = CMTime(value: 1, timescale: 240)
-        if format.minExposureDuration <= shortest, shortest <= format.maxExposureDuration { camera.activeMaxExposureDuration = shortest }
         Self.setAutomatic(camera)
         lockedLens = nil
         device = camera
@@ -322,6 +348,42 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Before Start: a change counts at once.
+    func use(_ options: CaptureOptions) {
+        setFrameRate(options.framesPerSecond)
+        media.async { self.lookAndListen(options) }
+    }
+
+    func use(_ calibration: CalibrationRecord?) { media.async { self.senses.use(calibration) } }
+
+    private func lookAndListen(_ options: CaptureOptions) {
+        self.options = options
+        senses.use(options)
+        board = SenseBoard(options)
+        pace = nil
+    }
+
+    private func setFrameRate(_ framesPerSecond: Int) {
+        control.async {
+            self.framesPerSecond = framesPerSecond
+            self.applyFrameRate()
+        }
+    }
+
+    /// On `control`. Tries until it works: a camera that stays slow would lose a play.
+    private func applyFrameRate() {
+        guard let camera = device else { return }
+        let wanted = framesPerSecond
+        do {
+            try camera.lockForConfiguration()
+            defer { camera.unlockForConfiguration() }
+            camera.setFrameRate(wanted)
+        } catch {
+            Log.fail(.capture, "change to \(wanted) pictures a second", error)
+            control.asyncAfter(deadline: .now() + 0.5) { if self.framesPerSecond == wanted { self.applyFrameRate() } }
+        }
+    }
+
     /// 0° or 180°, so a phone lying on either side records an upright picture.
     func setRotation(_ angle: CGFloat) {
         control.async {
@@ -347,14 +409,16 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     /// In a folder that already holds a film, the new one gets the next free name. `clock`: the one of the session's first film;
     /// `shift`: what the host clock has missed since then.
-    func startRecording(in folder: URL, clock: ClockAnchor, shift: Double, keeps: FilmRecord.Keeps) async throws {
+    func startRecording(in folder: URL, clock: ClockAnchor, shift: Double, options: CaptureOptions) async throws {
+        setFrameRate(options.framesPerSecond)
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             media.async {
                 self.hasGivenUp = false
                 self.shift = shift
                 self.lastWritten = Self.hostTime()
+                self.lookAndListen(options)
                 continuation.resume(with: Result {
-                    self.run = Run(folder: folder, keeps: keeps, clock: clock)
+                    self.run = Run(folder: folder, options: options, clock: clock)
                     do { try self.startPart() } catch {
                         self.run = nil
                         throw error
@@ -373,6 +437,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             media.async {
                 guard let run = self.run else { return continuation.resume(throwing: CaptureFailure.notRunning) }
                 self.hasGivenUp = true
+                self.endPace()
                 self.run?.recorder = nil
                 if let recorder = run.recorder { self.close(recorder) }
                 // An earlier file may still be closing, after the app was left for instance.
@@ -414,7 +479,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         // A file that never took a picture means the next one will not either.
         let isFull = isDiskFull(error) || (error as? AVError)?.code == .diskFull
         var mayGoOn = old.frameCount > 0 && !isFull
-        if !mayGoOn, !isFull, run?.keeps == .plays {
+        if !mayGoOn, !isFull, run?.options.thinsFilm == true {
             // Filming everything is still better than nothing.
             keepEverything()
             mayGoOn = true
@@ -444,15 +509,15 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     private func makeRecorder(_ run: Run) throws -> any FilmWriter {
-        if run.keeps == .plays {
-            do { return try PlayRecorder(folder: run.folder, queue: media, watcher: watcher) } catch { Log.fail(.writer, "leave out the rests", error) }
+        if run.options.thinsFilm {
+            do { return try PlayRecorder(folder: run.folder, options: run.options, queue: media) } catch { Log.fail(.writer, "leave out the rests", error) }
             keepEverything()
         }
-        return try MovieRecorder(folder: run.folder)
+        return try MovieRecorder(folder: run.folder, framesPerSecond: run.options.framesPerSecond)
     }
 
     private func keepEverything() {
-        run?.keeps = .all
+        run?.options.thinsRests = false
         onEvent(.kept(nil))
     }
 
@@ -460,13 +525,54 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     func setBlock(since start: Double?) {
         media.async {
             self.run?.blockStart = start
+            if start != nil { self.setSlow(false) }
             self.run?.recorder?.setBlock(since: start)
         }
     }
 
     /// `swings` in Unix time, which both devices share to within a second; the margins around a play are wider.
     func take(_ swings: RecentSwings) {
-        media.async { self.run?.recorder?.take(swings.moved(by: Self.hostTime() + self.shift - Date().timeIntervalSince1970)) }
+        media.async {
+            let swings = swings.moved(by: Self.hostTime() + self.shift - Date().timeIntervalSince1970)
+            self.senses.take(swings)
+        }
+    }
+
+    /// What `senses` found out.
+    private func take(_ news: SenseNews) {
+        run?.recorder?.take(news)
+        pace?.take(news)
+        // At one picture a second the next one is far away.
+        if isSlow { keepPace(at: Self.hostTime() + shift) }
+        let lines = board.take(news)
+        if run != nil { lines.forEach { Log.note(.capture, $0) } }
+    }
+
+    /// How many pictures the camera takes from now on.
+    private func keepPace(at time: Double) {
+        if pace == nil { pace = CameraPace(options, from: time) }
+        pace?.isTrial = run?.blockStart != nil
+        setSlow(run != nil && pace?.isSlow(at: time) == true)
+    }
+
+    /// Before every stop, or the next picture after it would come late.
+    private func endPace() {
+        pace = nil
+        setSlow(false)
+    }
+
+    private func setSlow(_ slow: Bool) {
+        guard slow != isSlow else { return }
+        isSlow = slow
+        let rate = slow ? options.emptyFPS : options.framesPerSecond
+        Log.note(.capture, "\(slow ? "the court is empty" : "somebody may play"), \(rate) fps")
+        setFrameRate(rate)
+    }
+
+    private func report(at time: Double) {
+        guard let (report, line) = board.see(at: time, level: senses.level, seemsEmpty: pace?.isSlow(at: time) == true, backlog: run?.recorder?.backlog) else { return }
+        if run != nil, let line { Log.note(.capture, line) }
+        onEvent(.sensed(report))
     }
 
     /// Without frames a waiting snapshot would never be answered.
@@ -511,12 +617,19 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
 extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard run != nil || !waiting.isEmpty, let sample = onHostClock(sampleBuffer) else { return }
+        guard run != nil || !waiting.isEmpty || senses.isOn, let sample = onHostClock(sampleBuffer) else { return }
         guard output === videoOutput else {
+            senses.hear(sample)
             do { try run?.recorder?.append(audio: sample) } catch { replaceRecorder(after: error) }
             return
         }
         answerSnapshots(sample)
+        if senses.isOn {
+            let time = CMSampleBufferGetPresentationTimeStamp(sample).seconds
+            keepPace(at: time)
+            senses.see(sample, isSlow: isSlow)
+            report(at: time)
+        }
         guard run != nil else { return }
         if run?.recorder == nil, !hasGivenUp, away == nil { openRecorder() }
         guard let recorder = run?.recorder else { return }

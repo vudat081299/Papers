@@ -5,6 +5,7 @@ import TennisCore
 @MainActor
 struct CaptureView: View {
     @State private var model: CaptureModel
+    @State private var isTuning = false
     @State private var marking: Marking?
     @State private var films: [ClosedFilm] = []
     @Environment(\.dismiss) private var dismiss
@@ -32,6 +33,8 @@ struct CaptureView: View {
                 }
             }
             .sheet(isPresented: Binding(get: { !films.isEmpty }, set: { if !$0 { films = [] } })) { ClosedFilmView(films: films) }
+            .sheet(isPresented: $isTuning) { CaptureOptionsSheet(settings: model.app.settings, level: model.senses?.level) }
+            .onChange(of: model.app.settings.capture) { model.useOptions() }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background: model.leftApp()
@@ -66,6 +69,10 @@ struct CaptureView: View {
                          calibration: model.camera.calibration, isDimmed: model.picture.isDimmed, act: act) {
                 CameraPreview(model: model)
             }
+            .onChange(of: now) {
+                // Behind another page the screen is in use.
+                if marking == nil, films.isEmpty, model.error == nil { model.restScreen(now: now) } else { model.act(.touched) }
+            }
         }
     }
 
@@ -79,6 +86,7 @@ struct CaptureView: View {
         case .markLines: Task { marking = await model.marking(fromLast: false) }
         case .lookAtOldLines: Task { marking = await model.marking(fromLast: true) }
         case .lookBack: Task { films = await model.closedFilms() }
+        case .tune: isTuning = true
         default: model.act(action)
         }
     }

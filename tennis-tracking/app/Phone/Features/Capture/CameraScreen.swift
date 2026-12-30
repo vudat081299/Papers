@@ -38,6 +38,8 @@ struct CameraScreen<Camera: View>: View {
             // The picture may be larger than the display, which must not move the rest.
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
+        .contentShape(Rectangle())
+        .simultaneousGesture(TapGesture().onEnded { act(.touched) })
         .fieldScreen(loud?.background ?? Palette.scrim)
         .edgeFrame(rim)
         .overlay {
@@ -56,6 +58,13 @@ struct CameraScreen<Camera: View>: View {
     private var scene: FilmingScene? {
         if case .filming(let state) = stage { return state.scene(at: now) }
         return nil
+    }
+
+    private var senses: SenseState? {
+        switch stage {
+        case .setup(let state): return state.senses
+        case .filming(let state): return state.senses
+        }
     }
 
     private var loud: CourtSignal? { scene?.loud }
@@ -77,6 +86,7 @@ struct CameraScreen<Camera: View>: View {
             Color.black
             camera
             lines
+            if let senses { SenseMarks(state: senses) }
             if case .setup(let state) = stage {
                 if !state.isCameraReady { ProgressView().tint(.white).controlSize(.large) } else if !state.isLandscape { TurnPhone() }
             }

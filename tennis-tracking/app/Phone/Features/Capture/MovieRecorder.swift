@@ -24,14 +24,14 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
     /// Made with the first picture.
     private var sound: SoundTrack?
 
-    init(folder: URL) throws {
+    init(folder: URL, framesPerSecond: Int) throws {
         guard let part = VideoParts.next(in: folder) else { throw Failure.tooManyParts }
         self.part = part
         self.folder = folder
         writer = try AVAssetWriter(outputURL: VideoParts.video(part, in: folder), fileType: .mov)
         // Fragments keep the file readable if the app is killed before it is closed.
         writer.movieFragmentInterval = CMTime(seconds: 10, preferredTimescale: 600)
-        video = AVAssetWriterInput(mediaType: .video, outputSettings: FilmSettings.video)
+        video = AVAssetWriterInput(mediaType: .video, outputSettings: FilmSettings.video(framesPerSecond: framesPerSecond))
         audio = AVAssetWriterInput(mediaType: .audio, outputSettings: FilmSettings.audio)
         for input in [video, audio] {
             input.expectsMediaDataInRealTime = true
@@ -68,10 +68,11 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
     var frameCount: Int { frames.times.count }
     var taken: Int { frameCount }
     var keptSeconds: Double? { nil }
+    var backlog: FilmBacklog? { nil }
 
     func pause() throws { try frames.flush() }
     func setBlock(since start: Double?) {}
-    func take(_ swings: RecentSwings) {}
+    func take(_ news: SenseNews) {}
 
     func finish(_ completion: @escaping @Sendable (Error?) -> Void) {
         do {

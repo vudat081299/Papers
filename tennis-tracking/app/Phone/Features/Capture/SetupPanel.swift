@@ -42,7 +42,7 @@ struct SetupPanel: View {
                         .buttonStyle(.plain)
                 }
             }
-            PlaysOnlySwitch(isOn: state.keepsPlaysOnly, warning: state.playsOnlyWarning) { act(.keepPlaysOnly($0)) }
+            SavingSwitch(isOn: state.saves, warning: state.savingWarning, act: act)
         }
     }
 
@@ -95,20 +95,21 @@ struct SetupPanel: View {
 
 /// Off unless the player wants it: what is left out is gone.
 @MainActor
-private struct PlaysOnlySwitch: View {
+private struct SavingSwitch: View {
     let isOn: Bool
     let warning: String?
-    let set: (Bool) -> Void
+    let act: (CaptureAction) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Toggle("Chỉ giữ đoạn có bóng", isOn: Binding(get: { isOn }, set: set))
+            Toggle("Tiết kiệm pin và dung lượng", isOn: Binding(get: { isOn }, set: { act(.save($0)) }))
                 .font(.subheadline.weight(.semibold))
                 .tint(Palette.good)
                 .frame(minHeight: Touch.small)
-            Text(["Máy vẫn quay liên tục nhưng không lưu lúc nghỉ. Đoạn đã bỏ không lấy lại được.", warning].compactMap { $0 }.joined(separator: " "))
+            Text(["Máy vẫn quay liên tục, tiếng vẫn đủ, nhưng hình thưa đi lúc nghỉ. Hình đã bỏ không lấy lại được. Chưa thử trên sân.", warning].compactMap { $0 }.joined(separator: " "))
                 .font(.footnote)
                 .foregroundStyle(Palette.faint)
+            Button("Chỉnh cách quay") { act(.tune) }.buttonStyle(.text)
         }
     }
 }

@@ -4,7 +4,37 @@ import TennisCore
 
 /// The simulator has no camera, so a frame of the synthetic film stands in for the live picture.
 extension Gallery {
-    static let capture: [GalleryPage] = setup + recording + after + marking
+    static let capture: [GalleryPage] = options + setup + recording + after + marking
+
+    // MARK: Settings
+
+    private static let options: [GalleryPage] = [
+        GalleryPage("capture-options") { _ in try CaptureOptionsSheet(settings: settings { $0.saves = false }) },
+        GalleryPage("capture-options-saving") { _ in try CaptureOptionsSheet(settings: settings { $0.saves = true }, level: -38) },
+    ]
+
+    private static func senses(people: Int, isPlaying: Bool, isFilming: Bool = false) -> SenseState {
+        var options = CaptureOptions()
+        options.saves = true
+        var report = SenseReport(now: 100)
+        report.people = (0..<people).map { CGRect(x: 0.3 + 0.25 * Double($0), y: 0.35, width: 0.06, height: 0.3) }
+        report.lookedAt = 97
+        report.level = isPlaying ? -28 : -62
+        report.sound = CourtSound(.init(t: isPlaying ? 99 : 60, loudness: -28), confidence: isPlaying ? 0.87 : 0.12, options)
+        if isPlaying { (report.ballPath, report.ballAt) = ([CGPoint(x: 0.4, y: 0.5), CGPoint(x: 0.5, y: 0.38), CGPoint(x: 0.62, y: 0.36)], 99) }
+        (report.swingAt, report.swingsUntil) = (isPlaying ? 98 : 60, 98)
+        report.playingBy = isPlaying ? [.sound, .watch] : []
+        report.framesPerSecond = 60
+        if isFilming { report.backlog = FilmBacklog(seconds: 95, bytes: 140_000_000) }
+        return SenseState(options: options, isFilming: isFilming, report: report)
+    }
+
+    /// Of their own: the other pages must not find them changed.
+    private static func settings(_ change: (inout CaptureOptions) -> Void) throws -> AppSettings {
+        let settings = AppSettings(store: try found(UserDefaults(suiteName: "gallery-\(UUID().uuidString)")))
+        change(&settings.capture)
+        return settings
+    }
 
     // MARK: Before Start
 
@@ -16,6 +46,17 @@ extension Gallery {
             return try await camera(data, .setup(state))
         },
         GalleryPage("capture-setup-ready", isWide: true) { try await camera($0, .setup(prepared), marked: true) },
+        GalleryPage("capture-setup-senses", isWide: true) { data in
+            var state = prepared
+            state.saves = true
+            state.senses = senses(people: 1, isPlaying: true)
+            return try await camera(data, .setup(state))
+        },
+        GalleryPage("capture-setup-senses-tall") { data in
+            var state = prepared
+            state.senses = senses(people: 0, isPlaying: false)
+            return try await camera(data, .setup(state))
+        },
         GalleryPage("capture-setup-hot", isWide: true) { data in
             var state = prepared
             state.safety = .pause(.heat)
@@ -89,7 +130,7 @@ extension Gallery {
         state.watch = WatchLine(availability: .notPaired, status: nil)
         state.hasWatch = false
         state.withoutWatch = true
-        state.keepsPlaysOnly = true
+        state.saves = true
         state.trials = []
         state.turn = nil
         return state
@@ -179,6 +220,31 @@ extension Gallery {
         GalleryPage("capture-paused-film-wide", isWide: true, seconds: 4) { ClosedFilmView(films: try closedFilms($0)) },
         GalleryPage("capture-stop-question") { try await camera($0, .filming(filming()), marked: true, asksToStop: true) },
         GalleryPage("capture-dimmed", isWide: true) { try await camera($0, .filming(filming()), isDimmed: true) },
+        GalleryPage("capture-senses-play", isWide: true) { data in
+            var state = filming()
+            state.senses = senses(people: 2, isPlaying: true, isFilming: true)
+            return try await camera(data, .filming(state))
+        },
+        GalleryPage("capture-senses-rest", isWide: true) { data in
+            var state = filming()
+            state.senses = senses(people: 0, isPlaying: false, isFilming: true)
+            return try await camera(data, .filming(state))
+        },
+        GalleryPage("capture-senses-off", isWide: true) { data in
+            var state = filming()
+            state.senses = SenseState(options: CaptureOptions(), isFilming: true)
+            return try await camera(data, .filming(state))
+        },
+        GalleryPage("capture-dimmed-senses", isWide: true) { data in
+            var state = filming()
+            state.senses = senses(people: 2, isPlaying: true, isFilming: true)
+            return try await camera(data, .filming(state), isDimmed: true)
+        },
+        GalleryPage("capture-dimmed-warned", isWide: true) { data in
+            var state = filming()
+            state.warning = "Pin còn 12%. Nên cắm sạc dự phòng."
+            return try await camera(data, .filming(state), isDimmed: true)
+        },
         GalleryPage("capture-dimmed-alarm", isWide: true) { try await camera($0, .filming(silent(isMissing: true)), isDimmed: true) },
     ]
 

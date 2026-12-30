@@ -18,7 +18,7 @@ struct FilmFile {
     /// What the player chose before Start.
     struct Plan {
         let device: DeviceInfo
-        let keeps: FilmRecord.Keeps
+        let options: CaptureOptions
         let withoutWatch: Bool
     }
 
@@ -81,9 +81,10 @@ struct FilmFile {
             $0.joinRefused = nil
             $0.clock = clock
         }
-        let new = FilmRecord(device: plan.device, keeps: plan.keeps, fromT: start, toT: start, withoutWatch: plan.withoutWatch ? true : nil)
+        let new = FilmRecord(device: plan.device, keeps: plan.options.keeps, fromT: start, toT: start, withoutWatch: plan.withoutWatch ? true : nil,
+                             options: plan.options)
         let film = try await repository.openFilm(new, session: id)
-        try await engine.startRecording(in: repository.folder(id), clock: clock, shift: shift, keeps: plan.keeps)
+        try await engine.startRecording(in: repository.folder(id), clock: clock, shift: shift, options: film.options ?? plan.options)
         return film
     }
 

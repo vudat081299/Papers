@@ -41,7 +41,7 @@ struct SetupScreen: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Đóng")
-            Spacer(minLength: 0)
+            if let senses = state.senses { PanelScroll { SensePanel(state: senses, act: act) } } else { Spacer(minLength: 0) }
             if let note = state.pictureNote(hasGuide: showsGuide) { FieldPill(note) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)

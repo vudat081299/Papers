@@ -10,8 +10,9 @@ extension SessionRepository {
         if let old = try filmRecord(id) {
             film.fromT = min(old.fromT, new.fromT)
             film.toT = max(old.toT, new.toT)
-            // Once something was left out, that stays true of the session.
-            if old.keeps == .plays { film.keeps = .plays }
+            // Its parts are joined, so they are all made the way of the first one.
+            (film.device, film.keeps) = (old.device, old.keeps)
+            film.options = old.options ?? CaptureOptions()
             if old.withoutWatch != true { film.withoutWatch = nil }
             let away = max(0, new.fromT - old.toT)
             if away > 0 || old.pausedS != nil { film.pausedS = (old.pausedS ?? 0) + away }

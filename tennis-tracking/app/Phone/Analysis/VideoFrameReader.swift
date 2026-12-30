@@ -16,6 +16,8 @@ struct VideoFrameReader {
     private let asset: AVURLAsset
     private let track: AVAssetTrack
     private let generator: AVAssetImageGenerator
+    /// For a rest with one picture a second.
+    private let wideGenerator: AVAssetImageGenerator
 
     init(url: URL) async throws {
         asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
@@ -23,15 +25,23 @@ struct VideoFrameReader {
         self.track = track
         let end = try await track.load(.timeRange).end.seconds
         duration = end.isFinite ? end : .infinity
-        generator = AVAssetImageGenerator(asset: asset)
         // Key frames are 0.5 s apart, so this tolerance always allows one, which decodes on its own.
-        generator.requestedTimeToleranceBefore = CMTime(value: 1, timescale: 4)
-        generator.requestedTimeToleranceAfter = CMTime(value: 1, timescale: 4)
+        generator = Self.generator(asset, tolerance: 0.25)
+        wideGenerator = Self.generator(asset, tolerance: 0.6)
+    }
+
+    private static func generator(_ asset: AVAsset, tolerance: Double) -> AVAssetImageGenerator {
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.requestedTimeToleranceBefore = CMTime(seconds: tolerance, preferredTimescale: 600)
+        generator.requestedTimeToleranceAfter = CMTime(seconds: tolerance, preferredTimescale: 600)
         generator.appliesPreferredTrackTransform = true
+        return generator
     }
 
     func keyFrame(near time: Double) async throws -> Frame {
-        let result = try await generator.image(at: CMTime(seconds: time, preferredTimescale: 90_000))
+        let place = CMTime(seconds: time, preferredTimescale: 90_000)
+        let result: (image: CGImage, actualTime: CMTime)
+        do { result = try await generator.image(at: place) } catch where !(error is CancellationError) { result = try await wideGenerator.image(at: place) }
         return Frame(image: CIImage(cgImage: result.image), time: result.actualTime.seconds)
     }
 

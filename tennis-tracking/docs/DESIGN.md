@@ -44,6 +44,8 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - San hô là cú hỏng, xanh ngọc là cú vào, hổ phách là cảnh báo, vàng bóng tennis là cú đã Mark, đỏ chỉ dùng cho việc quay.
 - Trên dải đoạn có bóng, xanh ngọc là lúc có bóng, xám là lúc nghỉ còn trong video.
 - Màu không bao giờ là dấu hiệu duy nhất: hỏng có dấu ×, sọc, hoặc khe hở.
+- Bảng nhận diện (`SensePanel`): chữ nhỏ trên nền tối, dòng nào đang thấy thì chữ màu bóng. Khung người và đường bóng vẽ thẳng lên hình.
+- Màn đen lúc quay: không chữ, không viền, trừ cảnh báo và một dòng của bảng nhận diện khi bảng đang bật. Chạm lần đầu chỉ bật sáng.
 - Vòng buổi chơi (`SessionRing`) là hình chung của hai máy: mỗi vạch một phút, đầu san hô là cú hỏng đã chấm.
 - So một cú với các cú khác: chỉ với **nhóm** của nó (cổ tay đi cùng một đường, SPEC mục 7), không với mọi cú cùng loại. Cú cùng nhóm trước đó: đường mảnh, xám, tối đa 5; “hay gặp” là dải xám nhạt, một nửa số cú cùng nhóm trong buổi; đường của cú đang xem luôn đậm và có màu.
 - Mọi đường chồng nhau ở **lúc giật**, vẽ bằng vạch đứng nét đứt. Gọi là “lúc giật, thường là lúc bóng chạm vợt”, không gọi là lúc chạm bóng. Không so cú nào giật mạnh hơn.

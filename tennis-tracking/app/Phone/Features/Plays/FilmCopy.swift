@@ -8,7 +8,7 @@ struct FilmCopy: Sendable {
 
     /// A third of a picture's length at 60 pictures a second.
     private static let tolerance = 0.005
-    /// A film that was cut off ends with its last pictures or their times missing, whichever was saved later.
+    /// A film that was cut off ends with its last pictures or their times missing, whichever was saved later. One may be missing at any distance.
     private static let looseEnd = 0.5
     private static let patience = 30.0
 
@@ -66,14 +66,14 @@ struct FilmCopy: Sendable {
             progress(index)
         }
         try source.checkEnd()
-        guard index > 0, last - times[index - 1] < Self.looseEnd else { throw Failure.timesDoNotFit }
+        guard index > 0, index >= times.count - 1 || last - times[index - 1] < Self.looseEnd else { throw Failure.timesDoNotFit }
         takeSound(of: source, until: .infinity, first, into: &waiting)
     }
 
     /// As fine as the camera's, so that a time comes back as it was.
     private static func stamp(_ time: Double) -> CMTime { CMTime(seconds: time, preferredTimescale: 1_000_000_000) }
 
-    private func verdict(_ group: ClosedRange<Double>) -> PlayGate.Verdict { keep.map { $0.contains { $0.overlaps(group) } } ?? true ? .keep : .drop }
+    private func verdict(_ group: ClosedRange<Double>) -> FilmVerdict { keep.map { $0.contains { $0.overlaps(group) } } ?? true ? .keep : .drop }
 
     private func takeSound(of source: FilmSource, until time: Double, _ first: Double, into waiting: inout WaitingFilm<CMSampleBuffer>) {
         while let sound = source.nextSound(until: time) {

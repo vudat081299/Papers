@@ -14,7 +14,12 @@ final class CameraSetup {
     }
 
     private(set) var isLocked = false
-    private(set) var calibration: CalibrationRecord? { didSet { if calibration == nil { marked = nil } } }
+    private(set) var calibration: CalibrationRecord? {
+        didSet {
+            if calibration == nil { marked = nil }
+            engine.use(calibration)
+        }
+    }
     /// The picture they were marked on, or seen to fit.
     @ObservationIgnored private(set) var marked: CGImage?
     /// Where the focus is locked.

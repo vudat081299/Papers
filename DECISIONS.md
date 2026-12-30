@@ -172,3 +172,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: dữ liệu rời máy ít nhất; iPhone và web dùng chung một công thức.
 - **Mất**: người chưa điền năm sinh thì chưa có vùng nhịp tim.
 - **Xem lại khi**: đo được trên sân thật quãng đường nào đúng hơn.
+
+## 22. Quay tennis tiết kiệm: giảm hình lúc nghỉ theo block hai phút, không bỏ hẳn
+
+- **Chọn**: hình chờ trong bộ nhớ tới khi Watch kịp gửi, rồi lúc nghỉ chỉ giữ vài hình mỗi giây; tiếng và giờ giữ nguyên.
+- **Phương án khác**: bỏ hẳn lúc nghỉ; quyết định sau vài giây, không chờ Watch; nén lại sau buổi.
+- **Được**: phim liền một mạch, đúng thời gian thật; cú của Watch tới muộn vẫn được tính; đoán sai thì còn hình thưa và tiếng.
+- **Mất**: chờ tới khoảng 200 MB trong bộ nhớ; app bị tắt đột ngột thì mất tới hai phút cuối.
+- **Xem lại khi**: đo trên máy thật thấy không đỡ pin hay dung lượng, hoặc máy hết bộ nhớ.

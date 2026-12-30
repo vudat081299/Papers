@@ -4,17 +4,16 @@ import AVFoundation
 enum FilmSettings {
     static let width = 1920
     static let height = 1080
-    static let framesPerSecond = 60
     static let audioRate = 48_000.0
     /// The analysis reads key frames alone when it only needs the player's place, and a film is cut at key frames.
     static let keyFrameSeconds = 0.5
 
-    static var video: [String: Any] { [
+    static func video(framesPerSecond: Int) -> [String: Any] { [
         AVVideoCodecKey: AVVideoCodecType.hevc,
         AVVideoWidthKey: width,
         AVVideoHeightKey: height,
         AVVideoCompressionPropertiesKey: [
-            AVVideoAverageBitRateKey: Int(CaptureSafety.videoBitsPerSecond),
+            AVVideoAverageBitRateKey: Int(CaptureSafety.videoBitsPerSecond(framesPerSecond)),
             AVVideoExpectedSourceFrameRateKey: framesPerSecond,
             AVVideoMaxKeyFrameIntervalDurationKey: keyFrameSeconds,
             AVVideoAllowFrameReorderingKey: false,

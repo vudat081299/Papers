@@ -30,8 +30,8 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `motion/chunk-00000.tmot` … | Watch | mẫu cảm biến, 100 mẫu/giây, mỗi file 60 giây |
 | `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]`; có thể có `clock_offset`: giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên, chép từ `recording.json`; `device`: khối thiết bị (dưới đây); `heart: [{t, bpm}]`; `energy_kcal`; `distance_m`; `jolts: {count, crc32, bytes}` khi có file dưới đây, `crc32` tính trên nguyên file |
 | `motion/jolts.tjlt` | Watch có gia tốc kế nhanh | lực trên cổ tay 800 mẫu/giây, chỉ một đoạn quanh mỗi nhịp vung; không có thì mọi thứ khác vẫn đủ |
-| `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p60 có tiếng; giờ từng khung hình |
-| `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"`; `from_t, to_t`: lúc bấm Start đầu tiên, Stop cuối cùng; có thể có `paused_s`: tổng số giây ở giữa mà người chơi đã tạm dừng hay đã dừng rồi ghi tiếp; `without_watch: true` khi người chơi quay không cần Watch |
+| `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p, 30 hay 60 hình mỗi giây, có tiếng; giờ từng khung hình |
+| `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"/"thinned"`: đủ hình, đã bỏ hẳn lúc nghỉ, hay chỗ nào cũng có hình nhưng lúc nghỉ hoặc lúc sân trống thưa hơn; `from_t, to_t`: lúc bấm Start đầu tiên, Stop cuối cùng; có thể có `paused_s`: tổng số giây ở giữa mà người chơi đã tạm dừng hay đã dừng rồi ghi tiếp; `options`: cách quay người chơi đã chọn, xem mục 4, Quay tiết kiệm; `without_watch: true` khi người chơi quay không cần Watch |
 | `plays.json` | iPhone | `config`, `hits: [t_video]`, `plays: [{start_t, end_t, hits, strokes, sure}]`, giờ video; xoá làm lại được |
 | `curves.json` | iPhone | `from_s, step_s, wrist_from_s, wrist_step_s, curves: [{event_id, t_watch, curve, snap_s, wrist, height_deg, roll_deg}]`: đường cong tốc độ, lúc giật, đường cổ tay và tư thế tay của mọi cú (trừ `none`), như ở mục 7; chỉ có khi Watch ở tay cầm vợt; xoá làm lại được |
 | `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m, place, snapped}`; `snapped: true` khi app đã kéo vạch vào vạch sơn: `points` là giao điểm của các vạch ấy, không phải chỗ người chơi chạm, nên `rms_m` gần 0 và không nói gì; không kéo thì không có khoá này; `place` là `corner` (sau góc sân) hay `net` (ở lưới, nhìn về người chơi), thiếu là `corner`; mục báo máy đã đổi chỗ có thêm `unknown`, `settled_t`, xem mục 4, Máy bị xê dịch |
@@ -125,7 +125,7 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player, resume?}`, `{type: "stop", session_id}`; trả lời `{ok, reason, code?}`; `resume: true`: iPhone đã có buổi này từ trước; `code: "gone"`: Watch không còn buổi ấy |
 | iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, resume?, block?, live?, sent_at}`; `resume: true`: như trong `start`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
-| Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?}`; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 12 giây trước `swings_until`, nên mất ba tin liền vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
+| Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?}`; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 130 giây trước `swings_until`, nên mất sóng hai phút vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
 | Watch → iPhone | `sendMessageData`, 5 lần một giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
 | Watch → iPhone | `transferFile`, từng chunk, rồi manifest, rồi `jolts.tjlt` | metadata `{type: "chunk"/"jolts"/"manifest"/"log", session_id, index, crc32, count, session}` |
@@ -419,16 +419,73 @@ Kéo các vạch vẽ còn lệch về đúng vạch sơn trong một ảnh xám
 - Chậm: chạy một lần cho một lần bấm, không chạy liên tục.
 - Đúng tới đâu: `REPORT.md`, mục Dò vạch sân.
 
+### Quay tiết kiệm
+
+Cách quay nằm ở `CaptureOptions` (TennisCore), lưu trong app và chép vào `options` của `film.json` lúc bấm Start. Quay tiếp, ghi tiếp dùng lại đúng bản đã chép: các phần của một buổi được ghép nên phải cùng số hình mỗi giây. Buổi quay bằng bản app cũ, không có `options`, thì ghi tiếp với đủ 60 hình.
+
+| Khoá | Giá trị | Mặc định |
+|---|---|---|
+| `fps` | 30, 60; 60 hình là 12 Mbit/giây, 30 hình là 8 | 60 |
+| `dark_after_s` | 0 (không tự tắt màn hình), 5, 10, 30 | 5 |
+| `saves` | công tắc chính; tắt thì không nhận diện gì, giữ đủ hình | tắt |
+| `shows_senses` | hiện bảng nhận diện | bật |
+| `slows_empty_court`, `look_every_s`, `empty_looks`, `empty_fps` | giảm hình khi sân trống; 1, 5; 1–3; 1, 5 | bật, 5, 2, 5 |
+| `min_loudness_db`, `background_ratio` | dB dưới mức tối đa, của 5 ms to nhất; 3, 5, 8, 12 lần năng lượng nền | −60, 5 |
+| `only_tennis_sounds`, `min_tennis_confidence`, `keeps_unsure_sounds` | bật, tắt; 0–1; bật, tắt | bật, 0.5, bật |
+| `finds_plays`, `uses_sound`, `uses_picture`, `uses_watch` | bật, tắt | bật |
+| `play_end_s`, `min_signs`, `margin_s`, `watch_wait_s` | 3, 5, 8; 1, 2; 3, 5, 8, 10; 15, 30, 60 | 5, 1, 5, 60 |
+| `thins_rests`, `rest_fps` | bật, tắt; 1, 2, 5 | bật, 2 |
+
+Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm thì tắt hình xem trước và để màn đen. Không tắt khi có cảnh báo lớn, đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch hay đang nhắc vỗ tay, và khi máy bật VoiceOver.
+
+**Nhận diện** (`CourtSenses`, nơi duy nhất nhìn và nghe trong lúc camera mở, cả trước Start). Chỉ chạy phần đang bật; rời màn camera thì dừng.
+
+| Dấu | Cách tìm | Dùng cho |
+|---|---|---|
+| Người | `VNDetectHumanRectanglesRequest`, mỗi `look_every_s` một lần: cả hình, rồi quanh chỗ thấy lần trước, rồi từng phần phóng to; thấy ai là dừng, nên số người có thể thiếu | sân trống |
+| Tiếng | hai bước: `HitListener` tìm tiếng gắt đủ to (`min_loudness_db`, `background_ratio`), rồi bộ phân loại có sẵn của Apple (`SNClassifySoundRequest`, nhãn `playing_tennis`) nghe 1 giây quanh nó. Bộ phân loại lỗi hay quá 3 giây chưa trả lời thì tính là bóng | sân trống, pha bóng |
+| Hình | `VNDetectTrajectoriesRequest`, tối đa 30 khung mỗi giây, bận thì bỏ khung; dừng khi máy nóng hay khi camera đang ở FPS sân trống. Đã đánh dấu vạch sân thì chỉ nhận đường bay có quá nửa ở trong vùng sân hay phía trên nó. Một đường bay là một dấu, giờ là lúc nó bắt đầu | pha bóng |
+| Watch | cú vung trong `status` | pha bóng |
+
+**Pha bóng** (`RallyState`): dấu cách dấu trước không quá `play_end_s` thì cùng pha; pha cần đủ `min_signs` cú khác nhau. Cùng một nguồn cách nhau dưới 0.4 giây, hai nguồn khác nhau cách nhau dưới 1 giây (hai đồng hồ lệch nhau) thì là một cú. Tiếng không phải bóng không bao giờ thành pha.
+
+Bảng nhận diện là đoán của lúc ấy; cách giữ hình thì quyết định sau. Mỗi dấu, mỗi tiếng bị loại, mỗi lần vào và ra pha lúc đang quay được ghi vào `log.txt`.
+
+**Sân trống** (`CameraPace`, chỉ khi đang quay). Camera xuống `empty_fps` khi có đủ mọi điều sau; thiếu một điều thì quay đủ hình:
+
+- `empty_looks` lần nhìn liền nhau không thấy ai, lần cuối cách không quá `look_every_s` + 3 giây. Lần nhìn bị lỗi, hay máy nóng nên thôi nhìn, thì không tính là trống.
+- Từ lúc camera mở lần này đã thấy người ít nhất một lần. Góc đặt máy xấu thì không bao giờ thấy ai.
+- Đã quay đủ 60 giây (`play_keep_first`), và không trong lượt thử.
+- Micro có tiếng, và `play_end_s` giây qua không có tiếng bóng hay đường bóng nào.
+
+Lúc sân trống nhìn mỗi giây một lần, kể cả khi máy nóng. Thấy người hay nghe tiếng bóng thì lên lại ngay. Không dùng Watch, vì tin của nó tới muộn. Tạm dừng, camera bị ngắt, Stop: trả camera về đủ hình trước.
+
+`HitListener` báo muộn chừng 1 giây. Nếu cú đầu tiên tới lúc máy đang ở FPS thấp mà chưa thấy người, cú ấy chỉ có vài khung. Thường thì người vào sân đã bị nhìn thấy trước đó vài giây.
+
+**Lúc nghỉ** (`PlayFilter`, `WaitingFilm`; chỉ khi `finds_plays`, `thins_rests` cùng bật và còn ít nhất một cách nhận). Hình đã nén và tiếng chờ trong bộ nhớ theo block 60 giây, tính từ khung đầu của file. Các trường hợp khác ghi thẳng.
+
+- Block được xử lý khi đã qua `max(watch_wait_s, margin_s + play_end_s + 3)` giây từ lúc nó hết; `uses_watch` tắt thì bỏ số đầu. Mặc định: block 9:00 xử lý lúc 10:59.
+- Xử lý theo nhóm từ khung khoá này tới khung khoá kế, 0.5 giây một nhóm (0.2 giây khi `rest_fps` là 5). Nhóm nằm trong pha, cộng `margin_s` hai đầu, thì giữ đủ hình. Tiếng to mà không phải bóng cũng vậy khi `keeps_unsure_sounds` bật.
+- Còn lại chỉ giữ khung khoá, tối đa `rest_fps` khung mỗi giây, giữ nguyên giờ của từng khung. Tiếng luôn ghi đủ.
+- Luôn giữ đủ hình: 60 giây đầu của mỗi file; lượt thử cộng `margin_s`; lúc không ai canh, tức cách nhận chắc nhất đang bật (tiếng, rồi hình, rồi Watch) không có dữ liệu.
+- Quá lâu (thời gian chờ + 5 giây) hay quá 260 MB thì nhóm cũ nhất được ghi đủ hình.
+- Stop, tạm dừng, rời app, có cuộc gọi, máy báo thiếu bộ nhớ: ghi ngay mọi thứ đang chờ, đủ hình.
+- App bị tắt đột ngột, hay bộ ghi file hỏng, thì mất phần đang chờ: tới khoảng 2 phút cuối. Ghi thẳng chỉ mất vài giây.
+
+Phim `thinned`: hai khung cách nhau tới 1.6 giây vẫn là phim liền (`FilmSpans`); phim khác thì 0.5 giây.
+
+Mặc định của `min_loudness_db`, `min_tennis_confidence`, và các ngưỡng của đường bay (`BallPath`) là số đoán, **chưa thử trên sân**. `playing_tennis` là nhãn cho tiếng một trận tennis; nó tách một cú đánh khỏi tiếng gắt khác tốt tới đâu thì chưa đo.
+
 ### Đoạn có bóng
 
 | Việc | Cách | Hằng số |
 |---|---|---|
 | Dấu | tiếng bóng (`ClapFinder.onsets`, bỏ dấu cách dấu trước dưới 0.2 s) và cú của Watch khi đã khớp giờ | `play_min_gap` 0.2 |
-| Không có ai | có nhìn hình trong ±3 s quanh một tiếng mà lần nào cũng không thấy người: bỏ tiếng ấy. Chưa nhìn thì giữ. Cú của Watch không bao giờ bị bỏ. Chỉ áp dụng lúc vừa quay vừa lọc, và chỉ sau khi đã thấy người ít nhất một lần | `play_people_reach` 3 |
+| Không có ai | có nhìn hình trong ±3 s quanh một tiếng mà lần nào cũng không thấy người: bỏ tiếng ấy. Chưa nhìn thì giữ. Cú của Watch không bao giờ bị bỏ. Hiện không chỗ nào trong app dùng luật này | `play_people_reach` 3 |
 | Đoạn | hợp của `[dấu − 3 s, dấu + 3 s]`, cắt theo đầu và cuối phim | `play_before` 3, `play_after` 3 |
 | Chắc chắn | `sure`: đoạn có cú của Watch, hoặc từ hai dấu trở lên. Đoạn không chắc vẫn giữ | |
 
-Vừa quay vừa lọc (`keeps: "plays"`): khung hình đã nén và tiếng chưa nén chờ trong bộ nhớ, tối đa 12 giây hay 48 MB, quá mức ấy thì ghi luôn; tới khi biết quanh nó có dấu hay không thì ghi hoặc bỏ. Nghe bằng `HitListener`: như `onsets`, nền tiếng là trung vị 60 giây gần nhất, và chỉ cần to hơn nền 5 lần thay vì 8 (`HitListener.ratio`): cú bỏ sót lúc quay là mất hẳn, còn đoạn giữ thừa thì cắt sau được. Nhịp vung Watch kể trong `status` cũng là dấu: tới muộn, không theo thứ tự giờ, không bị luật “Không có ai” bỏ. iPhone đổi giờ Unix sang giờ phim theo đồng hồ của mình; hai máy lệch dưới một giây là chấp nhận được. Chỉ bỏ một khung khi cả tiếng lẫn nhịp vung đều đã biết tới 3 giây sau nó; Watch im quá 8.4 giây thì chỉ dựa vào tiếng (`PlayFilter.longestWatchSilence`), để kịp quyết định trước trần 12 giây. Chưa có tin nào mang `swings` thì không chờ Watch. 60 giây đầu (`play_keep_first`), lượt thử đang chạy, và lúc không nghe được tiếng thì luôn ghi. Chỗ bỏ là khoảng trống trong giờ khung hình, như khi có cuộc gọi. Ghi lại từ khung hình khoá, nên đoạn dài thêm tối đa 0.5 giây.
+Phim `keeps: "plays"` (đã bỏ hẳn lúc nghỉ, sau buổi hay bằng bản app cũ): chỗ bỏ là khoảng trống trong giờ khung hình, như khi có cuộc gọi.
 
 Chỗ phim bị ngắt, vì bỏ lúc nghỉ hay vì cuộc gọi, tiếng trong file là khoảng lặng dài đúng bằng ấy: bộ ghi của Apple xếp tiếng nối liền nhau, không chèn thì tiếng sau đó lệch khỏi hình.
 
@@ -627,8 +684,8 @@ public struct DeviceInfo, DeviceChannel, HeartReading, FilmRecord, PlayFile, Pla
 public enum Capability { case strokes, kinds, swingSpeed, places, plays, heart }
 public struct Capabilities { init(motion: MotionManifest?, film: FilmRecord?, hasVideo: Bool);  func state(_: Capability) -> State;  func has(_: Capability) -> Bool }   // available, notMeasured, lost
 public enum PlayFinder { static func plays(hits: [Double], strokes: [Double], looks: [(t: Double, sees: Bool)], from: Double, to: Double) -> [PlayRecord] }
-public struct HitListener { init(sampleRate: Double);  mutating func add(_: [Float], at: Double) -> [Double];  var heardUntil: Double? }   // tiếng mới tìm thấy
-public struct PlayGate { init(from: Double);  mutating func hit(_: Double);  mutating func look(_: Double, sees: Bool);  mutating func stroke(_: Double);  func verdict(_ t: Double, heardUntil: Double, strokesUntil: Double) -> Verdict }   // keep, drop, wait
+public struct HitListener { init(sampleRate: Double, ratio: Double, minLoudness: Double);  mutating func add(_: [Float], at: Double) -> [Hit];  var heardUntil: Double? }   // tiếng mới tìm thấy
+public struct RallyState { init(_: CaptureOptions);  mutating func add(_: BallSign) -> Bool;  func playing(at: Double) -> [BallSign.Source];  func needs(_: ClosedRange<Double>) -> Bool }   // pha bóng từ các dấu
 public struct LivePacket { sessionID, clockOffset, samples, absent, bpm, sentAt;  static func encode(_: LivePacket) -> Data?;  static func decode(_: Data) throws -> LivePacket }
 public struct LiveOutlet { mutating func add(_: [MotionSample]);  mutating func next() -> [MotionSample]? }   // Watch
 public struct LiveWindow { mutating func open(now: Double) -> Int?;  mutating func close(_ ticket: Int) }   // Watch: số gói đang trên đường

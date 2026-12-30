@@ -37,7 +37,7 @@ struct PlayActions: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let saving, !model.app.settings.playHintSeen { hint(saving).padding(.vertical, Space.s) }
+            if saving != nil, !model.app.settings.playHintSeen { hint.padding(.vertical, Space.s) }
             Button { sheet = .export(.all(of: timeline)) } label: { RowLabel("Xuất các đoạn thành một video", symbol: "square.and.arrow.up") }.buttonStyle(.plain)
             if let saving {
                 Button { asksToRemove = true } label: { RowLabel("Chỉ giữ đoạn có bóng, bớt khoảng \(saving)", symbol: "scissors") }.buttonStyle(.plain)
@@ -62,9 +62,9 @@ struct PlayActions: View {
         return Format.bytes(Int64(Double(bytes) * share))
     }
 
-    private func hint(_ saving: String) -> some View {
+    private var hint: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Notice(.info, text: "Bật “Chỉ giữ đoạn có bóng” trước khi quay thì buổi như thế này chỉ lưu khoảng \(Format.spokenDuration(timeline.shortSeconds)), nhẹ đi chừng \(saving).")
+            Notice(.info, text: "Bật “Tiết kiệm pin và dung lượng” trước khi quay thì lúc nghỉ hình thưa đi, video nhẹ hơn. Chưa thử trên sân.")
             Button("Đã hiểu") { model.app.settings.playHintSeen = true }.buttonStyle(.text)
         }
     }

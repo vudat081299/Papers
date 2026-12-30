@@ -3,11 +3,11 @@ import TennisCore
 import XCTest
 @testable import TennisTracking
 
-/// The recorder that leaves out the rests, with made-up pictures and sound but the real encoder, writer and reader. Needs a simulator or an iPhone,
+/// The recorder that thins out the rests, with made-up pictures and sound but the real encoder, writer and reader. Needs a simulator or an iPhone,
 /// so the tests on Linux do not have it.
 final class PlayRecorderTests: XCTestCase {
     private static let start = 5_000.0
-    private static let seconds = 100
+    private static let seconds = 140
     /// Fewer pictures than the camera makes: a simulator compresses slowly.
     private static let picturesPerSecond = 10
     private static let knocks = [80.0, 81.5]
@@ -18,18 +18,22 @@ final class PlayRecorderTests: XCTestCase {
     override func setUpWithError() throws { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
     override func tearDown() { try? FileManager.default.removeItem(at: folder) }
 
-    func testRestsAreLeftOutAndTimesStayTrue() async throws {
+    func testRestsAreThinnedAndTimesStayTrue() async throws {
         try await film(with: try makeRecorder(), seconds: Self.seconds)
         let frames = try times()
         try await checkPictures(frames)
         let seconds = frames.map { $0 - Self.start }
         XCTAssertEqual(Double(seconds.filter { $0 < 60 }.count), 60 * Double(Self.picturesPerSecond), accuracy: 2, "the first minute is whole")
-        XCTAssertFalse(seconds.contains { $0 > 61 && $0 < 76 }, "a rest was stored")
-        XCTAssertFalse(seconds.contains { $0 > 85.5 && $0 < 90 }, "a rest was stored")
+        for rest in [61.0..<76, 86..<119] {
+            XCTAssertEqual(Double(seconds.filter(rest.contains).count), 2 * (rest.upperBound - rest.lowerBound), accuracy: 3, "two pictures a second")
+        }
         XCTAssertEqual(Double(seconds.filter { $0 >= 77.1 && $0 <= 84.4 }.count), 7.3 * Double(Self.picturesPerSecond), accuracy: 2, "the play is not whole")
-        try await checkSound(frames)
+        try await checkSound(frames, keeps: .thinned)
+        let reader = try await VideoFrameReader(url: VideoParts.video(1, in: folder))
+        let rest = try await reader.keyFrame(near: 100.3)
+        XCTAssertEqual(rest.time, 100.3, accuracy: 0.6)
 
-        // The same film again, now with most of its first minute taken out.
+        // The same film again, now without its rests and most of its first minute.
         let device = DeviceInfo.iPhone(id: "x", model: nil, os: nil, videoHeight: 1080, frameRate: 60, audioRate: 48_000)
         let keep = [Self.start...Self.start + 10, Self.start + 77...Self.start + 84.5]
         let record = FilmRecord(device: device, keeps: .plays, fromT: Self.start, toT: Self.start + Double(Self.seconds))
@@ -48,7 +52,7 @@ final class PlayRecorderTests: XCTestCase {
 
     /// A phone call stops the camera for a while.
     func testAfterABreakTheSoundStaysWithThePictures() async throws {
-        guard let recorder = try? MovieRecorder(folder: folder) else { throw XCTSkip("this machine has no encoder") }
+        guard let recorder = try? MovieRecorder(folder: folder, framesPerSecond: 60) else { throw XCTSkip("this machine has no encoder") }
         try await film(with: recorder, seconds: 100, without: 5...78)
         let frames = try times()
         XCTAssertFalse(frames.contains { $0 > Self.start + 5.1 && $0 < Self.start + 77.9 })
@@ -59,7 +63,7 @@ final class PlayRecorderTests: XCTestCase {
     /// A break in the camera's work gives a second file; the analysis makes one film of both, with the break as a hole in its times.
     func testTwoPartsBecomeOneFilm() async throws {
         for (seconds, rest) in [(30, 25.0...30), (100, 0.0...70)] {
-            guard let recorder = try? MovieRecorder(folder: folder) else { throw XCTSkip("this machine has no encoder") }
+            guard let recorder = try? MovieRecorder(folder: folder, framesPerSecond: 60) else { throw XCTSkip("this machine has no encoder") }
             try await film(with: recorder, seconds: seconds, without: rest)
         }
         XCTAssertEqual(VideoParts.films(in: folder), [1, 2])
@@ -80,7 +84,7 @@ final class PlayRecorderTests: XCTestCase {
 
     /// Two plays become one video: pictures and sound follow each other without the rest between them, with and without the time on them.
     func testAnExportedVideoShowsAndSoundsLikeItsPlays() async throws {
-        guard let recorder = try? MovieRecorder(folder: folder) else { throw XCTSkip("this machine has no encoder") }
+        guard let recorder = try? MovieRecorder(folder: folder, framesPerSecond: 60) else { throw XCTSkip("this machine has no encoder") }
         try await film(with: recorder, seconds: 100, without: 12...76)
         let frames = try times()
         // Not at key frames, as in life.
@@ -125,6 +129,7 @@ final class PlayRecorderTests: XCTestCase {
                 let sample = try sound.sample(nextSound, at: Self.start + sound.time(nextSound))
                 try queue.sync { try recorder.append(audio: sample) }
             }
+            tell(recorder, at: time)
             if let rest, rest.contains(time) { continue }
             let picture = try pictures.sample(index, at: Self.start + time)
             // The recorder refuses a picture while the encoder is busy. A camera would lose it; here it can wait.
@@ -143,9 +148,23 @@ final class PlayRecorderTests: XCTestCase {
         }
     }
 
+    /// In place of `CourtSenses`: every knock and all that was heard, a second later.
+    private func tell(_ recorder: FilmWriter, at time: Double) {
+        guard time > 1 else { return }
+        queue.sync {
+            for knock in Self.knocks where abs(time - 1 - knock) < 0.05 {
+                recorder.take(.sound(CourtSound(.init(t: Self.start + knock, loudness: -10), confidence: 0.9, CaptureOptions())))
+            }
+            recorder.take(.heard(Self.start...Self.start + time - 1))
+        }
+    }
+
     private func makeRecorder() throws -> PlayRecorder {
+        var options = CaptureOptions()
+        // Nobody waits for a Watch, so that a short film is enough.
+        (options.saves, options.usesWatch, options.marginS, options.playEndS) = (true, false, 3, 3)
         for codec in [kCMVideoCodecType_HEVC, kCMVideoCodecType_H264] {
-            if let recorder = try? PlayRecorder(folder: folder, queue: queue, watcher: nil, codec: codec) { return recorder }
+            if let recorder = try? PlayRecorder(folder: folder, options: options, queue: queue, codec: codec) { return recorder }
             // What a recorder leaves when it cannot start.
             for part in VideoParts.existing(in: folder) { try? FileManager.default.removeItem(at: VideoParts.frames(part, in: folder)) }
         }
@@ -178,9 +197,9 @@ final class PlayRecorderTests: XCTestCase {
     }
 
     /// The knocks are heard at the same place on the clock of the pictures.
-    private func checkSound(_ frames: [Double]) async throws {
+    private func checkSound(_ frames: [Double], keeps: FilmRecord.Keeps = .plays) async throws {
         let first = try XCTUnwrap(frames.first)
-        let holes = FilmSpans(frames: frames).holes.map { $0.lowerBound - first ... $0.upperBound - first }
+        let holes = FilmSpans(frames: frames, keeps: keeps).holes.map { $0.lowerBound - first ... $0.upperBound - first }
         let hits = try await AudioTrackReader.sounds(in: VideoParts.video(1, in: folder), startTime: first, holes: holes) { _ in }.hits
         let track = try await AVURLAsset(url: VideoParts.video(1, in: folder)).loadTracks(withMediaType: .audio).first
         let lies = try await track?.load(.segments).map {

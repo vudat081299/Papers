@@ -119,7 +119,7 @@ Kéo vạch chạm lệch về vạch sơn, và xét vạch cũ còn khớp khô
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
-| Vừa quay vừa lọc, bỏ lúc nghỉ sau buổi, xuất các đoạn thành video, quay bị ngắt giữa chừng: phim 100 giây dựng sẵn qua bộ nén và bộ ghi thật của Apple | workflow (`app/PhoneTests/Device/`) | đạt: đúng đoạn cần giữ, giờ từng hình không đổi, tiếng bóng đúng chỗ trong 0.05 giây. Máy giả lập, 10 hình mỗi giây; chưa thử camera thật 60 hình mỗi giây |
+| Vừa quay vừa giảm hình lúc nghỉ, bỏ lúc nghỉ sau buổi, xuất các đoạn thành video, quay bị ngắt giữa chừng: phim dựng sẵn 100–140 giây qua bộ nén và bộ ghi thật của Apple | workflow (`app/PhoneTests/Device/`) | bản bỏ hẳn lúc nghỉ: đạt; bản giảm hình chưa chạy lần nào. Cần đạt: đúng đoạn cần giữ, giờ từng hình không đổi, tiếng bóng đúng chỗ trong 0.05 giây. Máy giả lập, 10 hình mỗi giây; chưa thử camera thật 60 hình mỗi giây |
 | Máy chủ: mỗi người chỉ chạm được dòng của mình, giới hạn dung lượng cả khi sửa dòng, xoá tài khoản sạch | quick, chạy tay, `backend/test/run.py`, với phần đăng nhập và REST thật của Supabase trên máy này | đạt; chưa thử trên dự án Supabase thật |
 | Cú lên web: 40 cú từ một iPhone giả tới trang đang mở, tính từ lúc đánh | chạy tay | nửa số cú trong 1.64 giây, chậm nhất 1.87 giây; mỗi lượt mạng chậm thêm 200 ms thì 1.88 và 2.21 giây. Đoạn Watch tới iPhone (0.6 giây) và chờ đỉnh cú (0.8 giây) là số giả định, chưa đo |
 
@@ -140,7 +140,8 @@ Hai dòng về một buổi thật của Silent Impact (khai đúng, và cố t�
 - Chỗ đứng có lệch đều không: trên video dựng, khung người của Apple kéo xuống dưới bàn chân, nên chỗ đứng lệch khoảng 0.2 m về phía máy quay. App không bù, vì chưa biết người thật có vậy không.
 - Độ đúng khi tìm người trên sân thật; độ đúng khi tìm cú, gọi tên cú bằng Apple Watch.
 - Cú vung thật mất bao lâu để lên web, qua Bluetooth, mạng và máy chủ thật.
-- Vừa quay vừa lọc lúc nghỉ trên iPhone thật: máy nóng, hình rớt; micro nghe tiếng bóng rõ tới đâu.
+- Quay tiết kiệm trên iPhone thật: đỡ pin và dung lượng bao nhiêu, máy nóng, hình rớt, đổi số hình giữa lúc quay có mất khung không. Camera chậm thì bộ nén có dùng ít dung lượng hơn không cũng chưa biết, vì nó nhắm một số bit mỗi giây.
+- Nhận tiếng bóng bằng bộ phân loại của Apple, nhận đường bóng bay: đúng tới đâu, chưa đo. Mọi ngưỡng là số đoán.
 - Người chơi có chịu chấm kết quả từng cú không. Không chấm thì không có câu trả lời nào về cú hỏng.
 - Mới kiểm kiểu, chưa chạy: Start khi camera đang bị chiếm, Stop khi đang khởi động, Stop khi app vừa bị đóng, nối lại buổi tập sau khi app Watch tắt.
 
@@ -176,9 +177,9 @@ Lọc đoạn có bóng bằng tiếng lúc đang quay (tiếng sân dựng sẵ
 | ve kêu 70 dBA | 87% | 73% | 0% → 0% |
 
 - Cú mất trước hết là cú lẻ của người ở xa: giao hỏng, giao ăn điểm. Trong chuỗi, nghe được cú của người gần là đủ giữ cả chuỗi.
-- Sân yên thì lọc ít tác dụng: gió, bước chân, nói chuyện, nhặt bóng, sân bên giữ lại khoảng 50–90% lúc nghỉ.
+- Các số trên đo khi nghe là tiếng gắt nào cũng nhận, chưa qua bộ phân loại. Sân yên thì lọc ít tác dụng: gió, bước chân, nói chuyện, nhặt bóng, sân bên giữ lại khoảng 50–90% lúc nghỉ.
 - Có Watch ở tay cầm vợt thì giờ các nhịp vung cũng giữ đoạn phim. Mô phỏng với ngưỡng 8 lần, coi như Watch thấy 98% cú của người gần: mất cú ở nền 65 dBA từ 28% còn 6%, ve kêu 70 dBA từ 87% còn 7%. Chưa mô phỏng lại với code đang dùng.
-- Không có Watch mà sân rất ồn hay có ve kêu thì đừng vừa quay vừa lọc: quay hết, vì cú mất lúc quay là mất hẳn.
+- Không có Watch mà sân rất ồn hay có ve kêu thì đừng bật tiết kiệm: quay hết, vì cú mất lúc quay là mất hẳn.
 
 Vị trí và tốc độ:
 

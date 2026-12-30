@@ -31,7 +31,7 @@ struct PlayTimeline: Equatable, Sendable {
     let startedAt: Date?
     /// How many balls were heard in each minute.
     let minutes: MinuteSeries
-    /// Rests were left out while filming, or taken out since.
+    /// The rests were left out or thinned while filming, or taken out since.
     let isShort: Bool
     /// Movie time zero, in seconds since the session began.
     private let movieStart: Double
@@ -39,7 +39,7 @@ struct PlayTimeline: Equatable, Sendable {
     /// `nil` until the plays were looked for, and without a film.
     init?(_ bundle: SessionBundle) {
         guard let file = bundle.plays, let first = bundle.frames.first, let last = bundle.frames.last else { return nil }
-        let film = FilmSpans(frames: bundle.frames)
+        let film = FilmSpans(frames: bundle.frames, keeps: bundle.film?.keeps)
         let watchStart = bundle.sync.flatMap { $0.status == .failed ? nil : $0.toVideo(bundle.startT) }
         // The minutes of the strokes count from the start of the Watch when it was first.
         let zero = [first, bundle.film?.fromT, bundle.manifest == nil ? nil : watchStart].compactMap { $0 }.min() ?? first
@@ -53,7 +53,7 @@ struct PlayTimeline: Equatable, Sendable {
         self.film = film.spans.map { $0.lowerBound - first ... $0.upperBound - first }
         worthKeeping = Self.joined([first...first + TennisConfig.playKeepFirst] + pieces.flatMap(\.clips)).flatMap(film.parts)
         startedAt = bundle.work.clock.map { Date(timeIntervalSince1970: zero + $0.offset) }
-        isShort = bundle.film?.keeps == .plays
+        isShort = bundle.film.map { $0.keeps != .all } ?? false
         minutes = MinuteSeries(minutes: seconds / 60, strokes: file.hits.map { (($0 - zero) / 60, false) })
         movieStart = first - zero
     }
