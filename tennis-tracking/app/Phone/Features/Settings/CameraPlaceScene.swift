@@ -80,8 +80,9 @@ struct CameraPlaceScene: View {
         turned.stroke(body, with: .color(Palette.background), lineWidth: 4)
         turned.fill(body, with: .color(Palette.accent))
         // Two short lines: beside the net there is no room for one long one.
-        for (index, line) in (place == .net ? ["iPhone", "cao 2–3 m"] : ["iPhone"]).enumerated() {
-            let label = Text(line).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
+        let lines: [String] = place == .net ? ["iPhone", "cao 2–3 m"] : ["iPhone"]
+        for index in lines.indices {
+            let label = Text(lines[index]).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
             context.draw(label, at: CGPoint(x: centre.x + (isRight ? 18 : -18), y: centre.y + CGFloat(index) * 16), anchor: isRight ? .leading : .trailing)
         }
     }
