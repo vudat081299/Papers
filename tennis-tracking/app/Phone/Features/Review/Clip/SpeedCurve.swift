@@ -56,7 +56,7 @@ private struct CurvePicture: View {
         ZStack(alignment: .topLeading) {
             if curve.points.isEmpty {
                 Text("Không có dữ liệu cổ tay ở đoạn này")
-                    .font(.footnote).foregroundStyle(Palette.faint)
+                    .smallPrint()
                     .frame(width: size.width, height: size.height)
             } else {
                 let hasCompany = curve.company != nil

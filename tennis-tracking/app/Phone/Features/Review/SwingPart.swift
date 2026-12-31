@@ -13,7 +13,7 @@ struct SwingPart: View {
                 if let histogram = Histogram(shown.values, quartiles: shown.spread.q1...shown.spread.q3) {
                     HistogramChart(histogram: histogram) { Format.number($0) }
                 }
-                Text("Phần đậm là một nửa số cú \(shown.kind.title.lowercased()): \(range(shown)).").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+                Text("Phần đậm là một nửa số cú \(shown.kind.title.lowercased()): \(range(shown)).").smallPrint()
             }
             ForEach(speeds.others) { row in
                 Button { onOpen(row.kind) } label: { ValueRow(row.kind.title, range(row)).font(.subheadline).frame(minHeight: Touch.small) }.buttonStyle(.plain)

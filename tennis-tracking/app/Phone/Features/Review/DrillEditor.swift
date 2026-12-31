@@ -13,24 +13,12 @@ struct DrillEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                Card {
-                    TextField("Ví dụ: thuận tay chéo sân", text: $drill).inputField()
-                    Text("Các buổi cùng tên bài tập được so với nhau, và được gộp lại để xem cuối buổi có hỏng nhiều hơn không.")
-                        .font(.footnote).foregroundStyle(Palette.faint)
-                }
-                .padding(Space.l)
-            }
-            .screenBackground()
-            .navigationTitle("Tên bài tập")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Lưu", action: save) }
+        SheetPage("Tên bài tập", exit: .cancel, other: .init(title: "Lưu", run: save), detents: [.medium]) {
+            Card {
+                TextField("Ví dụ: thuận tay chéo sân", text: $drill).inputField()
+                Text("Các buổi cùng tên bài tập được so với nhau, và được gộp lại để xem cuối buổi có hỏng nhiều hơn không.").smallPrint()
             }
         }
-        .presentationDetents([.medium])
     }
 
     private func save() {

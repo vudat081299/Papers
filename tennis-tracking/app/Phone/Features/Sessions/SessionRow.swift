@@ -38,12 +38,7 @@ struct SessionRow: View {
     }
 
     private var words: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(card.title(showsTime: showsTime)).font(.headline)
-            if let facts = card.facts { Text(facts).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
-        }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        TwoLines(card.title(showsTime: showsTime), card.facts).frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func numbers(_ alignment: HorizontalAlignment) -> some View {
@@ -51,10 +46,10 @@ struct SessionRow: View {
             if let count = card.strokeCount { Text("\(count) cú").font(.headline.monospacedDigit()) }
             if card.isFilmOnly, let seconds = card.playSeconds {
                 Text(Format.spokenDuration(seconds)).font(.headline.monospacedDigit())
-                Text("có bóng").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+                Text("có bóng").smallPrint()
             }
             if let text = digest?.text {
-                Text(text).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint).accessibilityLabel(digest?.spoken ?? text)
+                Text(text).smallPrint().accessibilityLabel(digest?.spoken ?? text)
             }
         }
         .fixedSize()

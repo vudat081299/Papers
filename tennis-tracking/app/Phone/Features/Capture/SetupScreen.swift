@@ -33,14 +33,7 @@ struct SetupScreen: View {
 
     private var overPicture: some View {
         VStack(alignment: .leading) {
-            Button { act(.close) } label: {
-                Image(systemName: "xmark").font(.headline).foregroundStyle(.white)
-                    .frame(width: Touch.small, height: Touch.small)
-                    .background(Palette.scrimPanel, in: Circle())
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Đóng")
+            Button { act(.close) } label: { RoundIcon("xmark", overPicture: true) }.buttonStyle(.plain).accessibilityLabel("Đóng")
             if let senses = state.senses { PanelScroll { SensePanel(state: senses, act: act) } } else { Spacer(minLength: 0) }
             if let note = state.pictureNote(hasGuide: showsGuide) { FieldPill(note) }
         }

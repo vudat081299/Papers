@@ -24,7 +24,7 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
 | `docs/DESIGN.md`, `docs/design/` | mỗi màn trả lời câu hỏi nào, luật vẽ, bản vẽ đã chốt |
 | `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
-| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `why-crashed.py`: in lý do app văng trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
+| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-design.py`: bắt màn hình iPhone tự vẽ lại component đã có; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `why-crashed.py`: in lý do app văng trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
 
 Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 
@@ -115,6 +115,7 @@ python3 tennis-tracking/backend/test/run.py <thư mục ngoài repo>   # máy ch
 | Phần | Kiểm gì | Cần |
 |---|---|---|
 | `contract` | hằng số Swift và Python | Python 3.11 |
+| `design` | màn hình iPhone dùng component chung | Python 3.11 |
 | `python` | `analysis/` | `pip install -e 'tennis-tracking/analysis[test]'` |
 | `web` | số trên hai trang tennis | Node |
 | `swift` | `TennisCore` | Swift; trên Linux đã thử với bản 6.1.3 |
@@ -122,7 +123,7 @@ python3 tennis-tracking/backend/test/run.py <thư mục ngoài repo>   # máy ch
 
 Dòng cuối của `check.sh` nói đã kiểm mấy phần và còn phần nào chưa.
 
-Trên GitHub, `.github/workflows/tennis-tracking-quick.yml` chạy cả năm phần và phép kiểm máy chủ trên Ubuntu mỗi khi thư mục này hoặc các trang tennis đổi trên `main`. Thư mục này đổi, trừ file md, thì `.github/workflows/tennis-tracking.yml` chạy thêm trên máy Mac:
+Trên GitHub, `.github/workflows/tennis-tracking-quick.yml` chạy cả sáu phần và phép kiểm máy chủ trên Ubuntu mỗi khi thư mục này hoặc các trang tennis đổi trên `main`. Thư mục này đổi, trừ file md, thì `.github/workflows/tennis-tracking.yml` chạy thêm trên máy Mac:
 
 - Build hai app bằng Xcode, chạy test.
 - Code phân tích của app iPhone chạy trên một buổi dựng sẵn có video, rồi app mở buổi ấy trên máy giả lập và chụp từng màn hình.

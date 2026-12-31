@@ -7,18 +7,7 @@ struct AccountRow: View {
 
     var body: some View {
         NavigationLink { AccountView(cloud: cloud) } label: {
-            HStack(spacing: Space.m) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.body)
-                    Text(detail).font(.footnote).foregroundStyle(Palette.faint)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
-            }
-            .foregroundStyle(Palette.ink)
-            .multilineTextAlignment(.leading)
-            .frame(minHeight: Touch.small)
-            .contentShape(Rectangle())
+            OpenRow(padding: 0) { TwoLines(title, detail, isSmall: true).frame(maxWidth: .infinity, alignment: .leading) }.foregroundStyle(Palette.ink)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

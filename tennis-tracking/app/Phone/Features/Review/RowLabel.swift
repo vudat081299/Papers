@@ -18,7 +18,7 @@ struct RowLabel: View {
             Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true)
             Text(title)
             Spacer(minLength: Space.s)
-            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
+            RowArrow()
         }
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(Palette.ink)

@@ -1,52 +1,26 @@
 import SwiftUI
 
+extension View {
+    /// Every switch: green when on, and tall enough for a finger.
+    func switchLook() -> some View { tint(Palette.good).frame(minHeight: Touch.small) }
+}
+
 /// One of a few short answers: segments in our colours, or chips for very large text.
 @MainActor
 struct Choice<Value: Hashable>: View {
-    struct Option: Identifiable {
-        let id: Value
-        let name: String
-    }
-
     let title: String
-    let options: [Option]
+    let options: [SegmentBar<Value>.Option]
     @Binding var selection: Value
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(_ title: String, _ options: [(Value, String)], selection: Binding<Value>) {
         self.title = title
-        self.options = options.map { Option(id: $0.0, name: $0.1) }
+        self.options = options.map { .init(id: $0.0, name: $0.1) }
         _selection = selection
     }
 
     var body: some View {
-        if typeSize.isAccessibilitySize { chips } else { segments }
-    }
-
-    private var segments: some View {
-        HStack(spacing: 2) {
-            ForEach(options) { option in
-                let isOn = option.id == selection
-                let shape = RoundedRectangle(cornerRadius: Radius.button - 2, style: .continuous)
-                Button { selection = option.id } label: {
-                    Text(option.name)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(isOn ? Palette.ink : Palette.faint)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, Space.s)
-                        .frame(maxWidth: .infinity, minHeight: Touch.small)
-                        .background(isOn ? Palette.surface : .clear, in: shape)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
-            }
-        }
-        .padding(2)
-        .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(title)
+        if typeSize.isAccessibilitySize { chips } else { SegmentBar(title: title, options: options, selection: selection) { selection = $0 } }
     }
 
     private var chips: some View {

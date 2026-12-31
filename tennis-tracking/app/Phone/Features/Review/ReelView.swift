@@ -43,15 +43,7 @@ struct ReelView: View {
             LazyVStack(spacing: 0) {
                 ForEach(reel.items) { item in
                     let range = reel.range(of: item)
-                    let isOn = range == clip.index
-                    Button { if let range { clip.play(range: range) } } label: {
-                        StrokeRow(item: item)
-                            .padding(.horizontal, Space.m)
-                            .padding(.vertical, Space.s)
-                            .background(isOn ? Palette.jadePale : .clear, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                    PickRow(isOn: range == clip.index, action: { if let range { clip.play(range: range) } }) { StrokeRow(item: item) }
                 }
             }
             .padding(.horizontal, Space.s)

@@ -12,9 +12,7 @@ struct HomeMenu: View {
             Button("Cài đặt", systemImage: "gearshape", action: onSettings)
             Button("Xuất cho máy tính", systemImage: "square.and.arrow.up", action: onExport).disabled(!canExport)
         } label: {
-            Image(systemName: "gearshape").font(.system(size: 19, weight: .medium)).foregroundStyle(Palette.onNight)
-                .frame(width: Touch.small, height: Touch.small)
-                .background(Palette.nightGlass, in: Circle())
+            RoundIcon("gearshape")
         }
         .accessibilityLabel("Cài đặt và xuất")
     }
@@ -72,11 +70,7 @@ struct HomeStrip: View {
             Button(action: onOpen) {
                 HStack(spacing: Space.m) {
                     if let minutes { SessionRing(series: minutes.series, showsRest: false).frame(width: 52, height: 52) }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(.headline)
-                        Text(detail).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint)
-                    }
-                    .lineLimit(1)
+                    TwoLines(title, detail, ink: Palette.onNightFaint).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                 .contentShape(Rectangle())

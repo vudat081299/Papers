@@ -22,7 +22,7 @@ struct MissRows: View {
             } trailing: {
                 HStack(spacing: Space.xs) {
                     Text(rate.text).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(rate.share == nil ? Palette.faint : Palette.ink)
-                    if opens { Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(Palette.faint) }
+                    if opens { RowArrow() }
                 }
             }
             // Without a bar nobody compares two strokes with twenty.

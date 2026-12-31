@@ -19,11 +19,7 @@ struct LiveRow: View {
         Button(action: door.open) {
             OpenRow {
                 Image(systemName: "applewatch.radiowaves.left.and.right").font(.headline).foregroundStyle(door.isRecording ? Palette.good : Palette.faint)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Xem trực tiếp").font(.headline)
-                    Text(door.isRecording ? "Watch đang ghi" : "Từ Watch, không cần quay").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                TwoLines("Xem trực tiếp", door.isRecording ? "Watch đang ghi" : "Từ Watch, không cần quay").frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .buttonStyle(.plain)

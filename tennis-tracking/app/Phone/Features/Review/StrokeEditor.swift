@@ -11,28 +11,17 @@ struct StrokeEditor: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.l) {
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        title("Kết quả")
-                        OutcomeButtons(arrangement: .row, selected: item.outcome) { outcome in close { if outcome != item.outcome { onResult(outcome) } } }
-                        Button("Bỏ kết quả này") { close(onClear) }.buttonStyle(.text)
-                    }
-                    VStack(alignment: .leading, spacing: Space.s) {
-                        title("Loại cú")
-                        KindChips(selected: item.kind) { kind in close { onKind(kind) } }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Space.page)
+        SheetPage("Sửa cú này", exit: .close) {
+            VStack(alignment: .leading, spacing: Space.s) {
+                title("Kết quả")
+                OutcomeButtons(arrangement: .row, selected: item.outcome) { outcome in close { if outcome != item.outcome { onResult(outcome) } } }
+                Button("Bỏ kết quả này") { close(onClear) }.buttonStyle(.text)
             }
-            .screenBackground()
-            .navigationTitle("Sửa cú này")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } } }
+            VStack(alignment: .leading, spacing: Space.s) {
+                title("Loại cú")
+                KindChips(selected: item.kind) { kind in close { onKind(kind) } }
+            }
         }
-        .presentationDetents([.medium, .large])
     }
 
     private func title(_ text: String) -> some View {

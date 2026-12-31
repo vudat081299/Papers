@@ -147,6 +147,13 @@ extension View {
             .background { NightGround().ignoresSafeArea() }
             .environment(\.colorScheme, .dark)
     }
+
+    /// A panel a little lighter than the dark top it stands on.
+    func nightTile() -> some View {
+        padding(Space.l)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.nightGlass, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
 }
 
 /// A page before its first data: only the dark ground, so that nothing flashes and the clock of the phone can be read.
@@ -170,7 +177,7 @@ struct HeroTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(question).font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint)
-            Text(answer).font(.largeTitle.bold()).tracking(-0.8)
+            Text(answer).bigTitle()
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -189,7 +196,7 @@ struct HeroStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(question).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint).lineLimit(1)
+            Text(question).smallPrint(Palette.onNightFaint).lineLimit(1)
             Text(answer).font(.title2.bold())
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -223,7 +230,24 @@ struct RingNumber: View {
     }
 }
 
-/// A coloured dot and what it stands for, in a row under a drawing.
+/// A small mark of a drawing and what it stands for.
+@MainActor
+struct LegendEntry<Mark: View>: View {
+    let text: String
+    let mark: Mark
+
+    init(_ text: String, @ViewBuilder mark: () -> Mark) { (self.text, self.mark) = (text, mark()) }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            mark.accessibilityHidden(true)
+            Text(text)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Coloured dots and what they stand for, in a row under a drawing.
 @MainActor
 struct LegendRow: View {
     struct Entry: Identifiable {
@@ -239,11 +263,7 @@ struct LegendRow: View {
     var body: some View {
         ChipFlow(spacing: Space.l) {
             ForEach(entries) { entry in
-                HStack(spacing: 6) {
-                    Circle().fill(entry.color).frame(width: 9, height: 9).accessibilityHidden(true)
-                    Text(entry.text)
-                }
-                .accessibilityElement(children: .combine)
+                LegendEntry(entry.text) { Circle().fill(entry.color).frame(width: 9, height: 9) }
             }
         }
         .font(.subheadline.weight(.medium))
@@ -275,7 +295,7 @@ struct PagePart<Content: View, Trailing: View>: View {
             if title != nil || remark != nil {
                 VStack(alignment: .leading, spacing: 2) {
                     if let title { SideBySide { Text(title).font(.headline).accessibilityAddTraits(.isHeader) } trailing: { trailing } }
-                    if let remark { Text(remark).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
+                    if let remark { Text(remark).smallPrint() }
                 }
             }
             content
@@ -306,7 +326,7 @@ struct TaskRow: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(.headline)
                 if let share { ShareBar(share: share, color: Palette.jade, height: 8) }
-                Text(remark).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+                Text(remark).smallPrint()
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

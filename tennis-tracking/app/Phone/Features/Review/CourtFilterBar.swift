@@ -29,7 +29,7 @@ struct CourtFilterBar: View {
         } label: {
             HStack(spacing: Space.xs) {
                 Text(name)
-                Image(systemName: "chevron.down").font(.caption.weight(.bold)).accessibilityHidden(true)
+                MenuArrow()
             }
             .lineLimit(1)
             .padding(.horizontal, Space.l)
@@ -44,25 +44,8 @@ struct CourtFilterBar: View {
     private var name: String { choice.kind?.shortTitle ?? "Mọi loại" }
 
     private var results: some View {
-        HStack(spacing: 0) {
-            ForEach(CourtChoice.Result.allCases, id: \.self) { result in
-                let isOn = result == choice.result
-                Button { choice.result = result } label: {
-                    Text(result.title).lineLimit(1).minimumScaleFactor(0.6)
-                        .foregroundStyle(isOn ? Palette.nightInk : Palette.onNight)
-                        .padding(.horizontal, Space.xs)
-                        .frame(maxWidth: .infinity, minHeight: Touch.small - 8)
-                        .background(isOn ? Color.white : .clear, in: Capsule())
-                        .padding(.vertical, Space.xs)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
-            }
+        SegmentBar(title: "Kết quả trên sân", options: CourtChoice.Result.allCases.map { .init(id: $0, name: $0.title) }, selection: choice.result, look: .night) {
+            choice.result = $0
         }
-        .padding(.horizontal, Space.xs)
-        .background(Palette.nightGlass, in: Capsule())
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Kết quả trên sân")
     }
 }

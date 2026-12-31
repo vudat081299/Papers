@@ -25,18 +25,14 @@ struct SessionResultRows: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(row.kind.title), \(result.remark(row)): \(result.text(row))")
             }
-            Text(result.legend).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint).fixedSize(horizontal: false, vertical: true)
+            Text(result.legend).smallPrint(Palette.onNightFaint).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Space.page)
     }
 
     private func name(_ row: SessionResult.Row) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(row.kind.shortTitle).font(.headline)
-            Text(result.remark(row)).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint)
-        }
-        .fixedSize(horizontal: false, vertical: true)
+        TwoLines(row.kind.shortTitle, result.remark(row), ink: Palette.onNightFaint).fixedSize(horizontal: false, vertical: true)
     }
 
     private func strip(_ row: SessionResult.Row) -> some View { DotStrip(value: row.value, earlier: row.earlier, range: result.range(row)).frame(height: 28) }

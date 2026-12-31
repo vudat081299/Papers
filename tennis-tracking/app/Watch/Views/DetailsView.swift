@@ -8,9 +8,7 @@ struct DetailsView: View {
     var body: some View {
         List {
             ForEach(model.readyCautions) { caution in
-                CautionView(caution: caution)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                CautionView(caution: caution).bareRow()
             }
             Group { facts }.cardRow()
         }

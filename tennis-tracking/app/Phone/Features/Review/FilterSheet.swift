@@ -16,40 +16,19 @@ struct FilterSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.l) {
-                    group("Loại cú") { kinds }
-                    group("Chỗ đứng") { zones }
-                    group("Kết quả") { results }
-                    if model.items.contains(where: \.isMarked) { group("Đánh dấu trên Watch") { marked } }
-                    if span.last > 1 { group("Thời điểm trong buổi") { minutes } }
-                }
-                .padding(Space.l)
-            }
-            .screenBackground()
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                Button("Xem \(filter.apply(model.items).count) cú") { dismiss() }
-                    .buttonStyle(.primary)
-                    .contentTransition(.numericText())
-                    .padding(Space.l)
-                    .background(Palette.background.ignoresSafeArea(edges: .bottom))
-            }
-            .navigationTitle("Lọc")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Bỏ lọc") {
-                        filter = StrokeFilter()
-                        dismiss()
-                    }
-                    .disabled(filter.isEmpty)
-                }
-                ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } }
-            }
+        SheetPage("Lọc", exit: .done, other: .init(title: "Bỏ lọc", isEnabled: !filter.isEmpty) {
+            filter = StrokeFilter()
+            dismiss()
+        }) {
+            group("Loại cú") { kinds }
+            group("Chỗ đứng") { zones }
+            group("Kết quả") { results }
+            if model.items.contains(where: \.isMarked) { group("Đánh dấu trên Watch") { marked } }
+            if span.last > 1 { group("Thời điểm trong buổi") { minutes } }
+        } below: {
+            Button("Xem \(filter.apply(model.items).count) cú") { dismiss() }.buttonStyle(.primary).contentTransition(.numericText()).bottomBar()
         }
         .onChange(of: span) { filter.minutes = span.filter }
-        .presentationDetents([.medium, .large])
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

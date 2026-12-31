@@ -9,10 +9,10 @@ struct WeeklyLoadPart: View {
     var body: some View {
         PagePart("Cú mỗi tuần", remark: "Mỗi khúc là một buổi.", isFirst: isFirst) {
             WeekBlocks(load: load)
-            if let average { Text(average).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
+            if let average { Text(average).smallPrint() }
             if let note = load.note {
                 Notice(.warning, text: note)
-                Text(WeeklyLoad.pain).font(.footnote).foregroundStyle(Palette.faint)
+                Text(WeeklyLoad.pain).smallPrint()
             }
         } trailing: {
             MoreText(["Đếm mọi loại cú, chỉ trong những buổi có đeo Watch.", "Mỗi cột là bảy ngày, đếm ngược từ hôm nay, không theo tuần của lịch.", WeeklyLoad.pain])

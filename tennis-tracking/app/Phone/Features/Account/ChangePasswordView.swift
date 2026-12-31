@@ -16,32 +16,19 @@ struct ChangePasswordView: View {
     private var canSave: Bool { !isBusy && !old.isEmpty && new.count >= AccountForm.shortestPassword }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.l) {
-                    // The password app needs to know whose passwords these are.
-                    Text(account.email).font(.subheadline).foregroundStyle(Palette.faint).textContentType(.username)
-                    FieldFrame("Mật khẩu hiện tại") {
-                        SecureField("Mật khẩu hiện tại", text: $old, prompt: Text(verbatim: "")).textContentType(.password)
-                            .focused($field, equals: .old).submitLabel(.next).onSubmit { field = .new }
-                    }
-                    FieldFrame(newTitle) {
-                        SecureField(newTitle, text: $new, prompt: Text(verbatim: "")).textContentType(.newPassword)
-                            .focused($field, equals: .new).submitLabel(.done).onSubmit(save)
-                    }
-                    if let problem { Notice(.error, text: problem) }
-                    Text("Đổi xong, các máy khác đang đăng nhập phải đăng nhập lại.").font(.footnote).foregroundStyle(Palette.faint)
-                }
-                .foregroundStyle(Palette.ink)
-                .padding(Space.l)
+        SheetPage("Đổi mật khẩu", exit: .cancel, other: .init(title: isBusy ? "Đang lưu…" : "Lưu", isEnabled: canSave, run: save), detents: [.large]) {
+            // The password app needs to know whose passwords these are.
+            Text(account.email).font(.subheadline).foregroundStyle(Palette.faint).textContentType(.username)
+            FieldFrame("Mật khẩu hiện tại") {
+                SecureField("Mật khẩu hiện tại", text: $old, prompt: Text(verbatim: "")).textContentType(.password)
+                    .focused($field, equals: .old).submitLabel(.next).onSubmit { field = .new }
             }
-            .screenBackground()
-            .navigationTitle("Đổi mật khẩu")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(isBusy ? "Đang lưu…" : "Lưu", action: save).disabled(!canSave) }
+            FieldFrame(newTitle) {
+                SecureField(newTitle, text: $new, prompt: Text(verbatim: "")).textContentType(.newPassword)
+                    .focused($field, equals: .new).submitLabel(.done).onSubmit(save)
             }
+            if let problem { Notice(.error, text: problem) }
+            Text("Đổi xong, các máy khác đang đăng nhập phải đăng nhập lại.").smallPrint()
         }
         .interactiveDismissDisabled(isBusy)
     }

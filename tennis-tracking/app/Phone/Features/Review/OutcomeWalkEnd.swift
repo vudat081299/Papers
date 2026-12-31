@@ -58,7 +58,7 @@ struct OutcomeWalkEnd<Misses: View>: View {
         if let count = tally.counts[outcome] {
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(count)").font(.title2.bold().monospacedDigit())
-                Text(outcome.title.lowercased()).font(.footnote).foregroundStyle(Palette.faint)
+                Text(outcome.title.lowercased()).smallPrint()
             }
             .accessibilityElement(children: .combine)
         }

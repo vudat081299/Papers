@@ -35,11 +35,7 @@ private struct OtherTrialRow: View {
 
     var body: some View {
         OpenRow {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(trial.name).font(.headline)
-                Text(state).font(.footnote.weight(.medium)).foregroundStyle(answer?.verdict == .works ? Palette.good : Palette.faint)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            TwoLines(trial.name, state, ink: answer?.verdict == .works ? Palette.good : Palette.faint).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

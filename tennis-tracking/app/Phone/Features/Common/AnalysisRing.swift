@@ -58,10 +58,7 @@ struct AnalysisSteps: View {
     }
 
     private func words(_ step: AnalysisStory.Step, _ alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 0) {
-            Text(step.kind.name).font(.subheadline.weight(.semibold))
-            Text(step.detail).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
-        }
+        TwoLines(step.kind.name, step.detail, isSmall: true, alignment: alignment)
     }
 }
 

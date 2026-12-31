@@ -20,13 +20,11 @@ struct CaptureOptionsView: View {
                     if isTuning || showsDetails { details } else { Button("Chỉnh kỹ hơn") { showsDetails = true }.buttonStyle(.secondary) }
                 }
                 Button("Về mặc định") { settings.capture = CaptureOptions() }.buttonStyle(.secondary)
-                Text("Có hiệu lực từ lần Start tới.").font(.footnote).foregroundStyle(Palette.faint)
+                Text("Có hiệu lực từ lần Start tới.").smallPrint()
             }
             .padding(Space.l)
         }
-        .screenBackground()
-        .navigationTitle("Quay video")
-        .navigationBarTitleDisplayMode(.inline)
+        .plainPage("Quay video")
     }
 
     @ViewBuilder private var details: some View {
@@ -68,7 +66,7 @@ struct CaptureOptionsView: View {
                 if let level { SoundMeter(level: level, least: settings.capture.minLoudness) }
                 Text(level == nil ? "Muốn thấy mức tiếng đang nghe thì mở trang này từ màn camera."
                     : "Đánh thử vài cú: tiếng bóng phải vượt vạch, tiếng nói thì không.")
-                    .font(.footnote).foregroundStyle(Palette.faint)
+                    .smallPrint()
             }
             OptionRow("To hơn tiếng nền ít nhất", [(3, "3 lần"), (5, "5 lần"), (8, "8 lần"), (12, "12 lần")], $settings.capture.backgroundRatio)
             OptionSwitch("Chỉ nhận đúng tiếng bóng tennis", $settings.capture.onlyTennisSounds,
@@ -148,7 +146,7 @@ private struct OptionRow<Value: Hashable>: View {
         CardPart(spacing: Space.s) {
             Text(title)
             Choice(title, options, selection: $selection)
-            if let note { Text(note).font(.footnote).foregroundStyle(Palette.faint) }
+            if let note { Text(note).smallPrint() }
         }
     }
 }
@@ -167,8 +165,8 @@ private struct OptionSwitch: View {
 
     var body: some View {
         CardPart(spacing: Space.xs) {
-            Toggle(title, isOn: $isOn).tint(Palette.good)
-            if let note { Text(note).font(.footnote).foregroundStyle(Palette.faint) }
+            Toggle(title, isOn: $isOn).switchLook()
+            if let note { Text(note).smallPrint() }
         }
     }
 }

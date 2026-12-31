@@ -165,10 +165,7 @@ private struct WalkProgress: View {
     let share: Double
 
     var body: some View {
-        GeometryReader { proxy in Capsule().fill(Palette.onNight).frame(width: proxy.size.width * share) }
-            .frame(height: 5)
-            .background(Palette.onNight.opacity(0.22), in: Capsule())
-            .clipShape(Capsule())
+        ShareBar(share: share, color: Palette.onNight, track: Palette.nightGlass, height: 5)
             .padding(.horizontal, Space.page)
             .padding(.bottom, Space.m)
             .background(Palette.scrim)

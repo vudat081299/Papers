@@ -22,32 +22,17 @@ struct HandsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: Space.l) {
-                    Card {
-                        HandPickers(racket: $racket, watch: $watch)
-                        note("Khai nhầm tay thì gần như mọi cú thuận tay và trái tay bị đổi chỗ cho nhau.")
-                    }
-                    Card {
-                        Toggle("Dùng cho cả những buổi sau", isOn: $alsoLater).tint(Palette.good)
-                        note("Lưu xong app đoán lại loại của mọi cú trong buổi này. Những cú bạn đã tự sửa và kết quả đã có thì giữ nguyên.")
-                    }
-                }
-                .padding(Space.l)
+        SheetPage("Tay cầm vợt", exit: .cancel, other: .init(title: "Lưu", isEnabled: !isSaving, run: save)) {
+            Card {
+                HandPickers(racket: $racket, watch: $watch)
+                Text("Khai nhầm tay thì gần như mọi cú thuận tay và trái tay bị đổi chỗ cho nhau.").smallPrint()
             }
-            .screenBackground()
-            .navigationTitle("Tay cầm vợt")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Huỷ") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Lưu") { save() }.disabled(isSaving) }
+            Card {
+                Toggle("Dùng cho cả những buổi sau", isOn: $alsoLater).switchLook()
+                Text("Lưu xong app đoán lại loại của mọi cú trong buổi này. Những cú bạn đã tự sửa và kết quả đã có thì giữ nguyên.").smallPrint()
             }
         }
-        .presentationDetents([.medium, .large])
     }
-
-    private func note(_ text: String) -> some View { Text(text).font(.footnote).foregroundStyle(Palette.faint) }
 
     private func save() {
         isSaving = true

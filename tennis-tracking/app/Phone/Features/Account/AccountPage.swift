@@ -52,8 +52,8 @@ struct AccountPage: View {
                 }
             }
             CardPart(spacing: Space.xs) {
-                Toggle("Tự đồng bộ", isOn: $isAutomatic).font(.body).tint(Palette.good)
-                Text("Gửi sau khi phân tích xong, khi bạn chấm hay sửa cú, và khi có mạng lại. Màn Xem trực tiếp gửi ngay trong lúc chơi.").font(.footnote).foregroundStyle(Palette.faint)
+                Toggle("Tự đồng bộ", isOn: $isAutomatic).font(.body).switchLook()
+                Text("Gửi sau khi phân tích xong, khi bạn chấm hay sửa cú, và khi có mạng lại. Màn Xem trực tiếp gửi ngay trong lúc chơi.").smallPrint()
             }
         }
     }
@@ -76,7 +76,7 @@ struct AccountPage: View {
             CardPart(spacing: 0) {
                 Button("Đổi mật khẩu", action: onPassword).buttonStyle(.text)
                 Button("Đăng xuất", action: onSignOut).buttonStyle(.text)
-                Text("Đăng xuất: số liệu trong iPhone và trên web đều còn.").font(.footnote).foregroundStyle(Palette.faint)
+                Text("Đăng xuất: số liệu trong iPhone và trên web đều còn.").smallPrint()
             }
             CardPart { Button("Xoá tài khoản") { asksToDelete = true }.buttonStyle(.text(Palette.danger)).tightTouch() }
         }

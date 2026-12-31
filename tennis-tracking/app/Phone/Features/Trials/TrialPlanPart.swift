@@ -25,7 +25,7 @@ struct TrialPlanPart: View {
     private func number(_ value: Int, _ name: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("\(value)").font(.title.bold().monospacedDigit()).contentTransition(.numericText())
-            Text(name).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            Text(name).smallPrint()
         }
         .accessibilityElement(children: .combine)
     }

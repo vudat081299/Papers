@@ -66,7 +66,7 @@ struct OpenRow<Content: View>: View {
     var body: some View {
         HStack(spacing: Space.m) {
             content
-            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
+            RowArrow()
         }
         .padding(.vertical, padding)
         .frame(minHeight: Touch.button)

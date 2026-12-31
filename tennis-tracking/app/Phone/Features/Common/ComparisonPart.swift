@@ -15,7 +15,7 @@ struct ComparisonPart: View {
             // Without a number of its own, the last dot would be another session.
             if let current = comparison.current, !comparison.earlier.isEmpty { chart(comparison.earlier.suffix(Self.mostShown) + [current]) }
             if comparison.usual != nil, comparison.current != nil {
-                Text("Vệt nhạt là khoảng hay gặp của bạn.").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+                Text("Vệt nhạt là khoảng hay gặp của bạn.").smallPrint()
             }
         } trailing: {
             if let current = comparison.current { Text(comparison.metric.text(current.value)).font(.title2.bold().monospacedDigit()) }

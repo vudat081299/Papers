@@ -19,7 +19,7 @@ struct KindMenu: View {
         } label: {
             HStack(spacing: Space.xs) {
                 Text(title)
-                Image(systemName: "chevron.down").font(.caption.weight(.bold)).accessibilityHidden(true)
+                MenuArrow()
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Palette.accent)

@@ -24,9 +24,9 @@ struct PlayExportView: View {
                          onStart: start) {
                 PlayStrip(timeline: export.timeline, current: export.play)
             } options: {
-                Toggle("In giờ lên hình", isOn: $printsTime).tint(Palette.good).font(.headline).frame(minHeight: Touch.small)
+                Toggle("In giờ lên hình", isOn: $printsTime).font(.headline).switchLook()
                 Text(printsTime ? "Góc dưới có giờ và phút của buổi chơi. App phải nén lại video, nên lâu hơn nhiều." : "App chép nguyên hình, không nén lại, nên nhanh.")
-                    .font(.footnote).foregroundStyle(Palette.faint)
+                    .smallPrint()
             } done: {
                 Button("Gửi hoặc lưu video") { isSharing = true }.buttonStyle(.primary)
             }

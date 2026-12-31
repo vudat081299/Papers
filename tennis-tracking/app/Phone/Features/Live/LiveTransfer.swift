@@ -6,22 +6,17 @@ import TennisCore
 struct LiveTransfer: View {
     let state: LiveState
     let onOpen: () -> Void
-    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
-        let isWide = height == .compact
-        let layout = isWide ? AnyLayout(HStackLayout(spacing: Space.xl)) : AnyLayout(VStackLayout(spacing: Space.l))
-        layout {
-            PanelScroll {
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    if let transfer = state.transfer { LiveWords(title: transfer.title) { Text(transfer.detail) } }
-                    ShareBar(share: state.share ?? 0, color: Palette.nightJade)
-                    if state.strokes > 0 { LiveTally(state: state) }
-                }
-                .padding(.top, isWide ? 0 : Space.l)
+        WordsAndButtons {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                if let transfer = state.transfer { LiveWords(title: transfer.title) { Text(transfer.detail) } }
+                ShareBar(share: state.share ?? 0, color: Palette.nightJade)
+                if state.strokes > 0 { LiveTally(state: state) }
             }
-            Group { if state.stage == .finished { Button("Mở buổi", action: onOpen).buttonStyle(.field) } else { LiveWait() } }
-                .frame(maxWidth: isWide ? 260 : .infinity)
+            .padding(.top, Space.s)
+        } buttons: {
+            if state.stage == .finished { Button("Mở buổi", action: onOpen).buttonStyle(.field) } else { LiveWait() }
         }
     }
 }
@@ -46,7 +41,7 @@ private struct LiveTally: View {
                 .accessibilityElement(children: .combine)
             }
             Text(state.joinedLate ? "Chỉ đếm từ lúc mở màn này. Mở buổi để xem đủ." : "Đếm trong lúc xem. Số trong buổi có thể khác đôi chút.")
-                .font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint)
+                .smallPrint(Palette.onNightFaint)
         }
     }
 }

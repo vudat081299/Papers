@@ -31,7 +31,7 @@ struct DataQualityView: View {
             ForEach(quality.devices.lines) { line in
                 ValueRow(line.title, line.value).font(.subheadline)
             }
-            if let text = quality.devices.notMeasured { Text(text).font(.footnote).foregroundStyle(Palette.faint) }
+            if let text = quality.devices.notMeasured { Text(text).smallPrint() }
         }
     }
 

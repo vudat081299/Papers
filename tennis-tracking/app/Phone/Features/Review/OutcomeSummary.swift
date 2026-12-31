@@ -41,7 +41,7 @@ struct OutcomeSummary: View {
             }
         } trailing: {
             Text(kind == nil || [0, tally.total].contains(tally.rate.known) ? "\(tally.total) cú" : "\(tally.rate.known) cú rõ kết quả")
-                .font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+                .smallPrint()
         }
         .accessibilityElement(children: .combine)
     }
@@ -52,7 +52,7 @@ struct OutcomeSummary: View {
         let face = HStack(spacing: 6) {
             OutcomeMark(result.outcome)
             Text("\(count(result))").font(.headline.monospacedDigit())
-            Text(result == .missing ? "chưa chấm" : result.title.lowercased()).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            Text(result == .missing ? "chưa chấm" : result.title.lowercased()).smallPrint()
         }
         .frame(minHeight: Touch.small)
         .contentShape(Rectangle())

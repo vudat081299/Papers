@@ -22,7 +22,7 @@ struct LostTop: View {
                     + (cell.otherRate.map { [.init(title: cell.others, strokes: cell.otherStrokes, missed: $0)] } ?? []))
             case .nothing(let strokes, let misses): ComparedCounts(strokes: strokes, misses: misses)
             }
-            Text(answer.scope).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint).fixedSize(horizontal: false, vertical: true)
+            Text(answer.scope).smallPrint(Palette.onNightFaint).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, Space.page)
         .padding(.top, Space.xs)
@@ -47,9 +47,7 @@ private struct ComparedCounts: View {
             Text(Format.count(count)).font(.largeTitle.bold().monospacedDigit())
             Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint)
         }
-        .padding(Space.l)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.nightGlass, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .nightTile()
         .accessibilityElement(children: .combine)
     }
 }

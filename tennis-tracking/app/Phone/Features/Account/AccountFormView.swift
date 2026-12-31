@@ -19,13 +19,13 @@ struct AccountFormView: View {
             fields
             if let problem = form.problem { Notice(.error, text: problem) }
             if let note = form.note { Notice(.good, text: note) }
-            Button(action: goOn) { if form.isBusy { ProgressView().tint(Palette.faint).accessibilityLabel("Đang gửi") } else { Text(button) } }
+            Button(action: goOn) { BusyLabel(button, isBusy: form.isBusy).tint(Palette.faint) }
                 .buttonStyle(.primary)
                 .disabled(!form.canSend)
             others
             if form.step == .confirm {
                 Text("Không thấy email? Xem thư rác. Email này đã có tài khoản từ trước thì không có email mới: hãy đăng nhập.")
-                    .font(.footnote).foregroundStyle(Palette.faint).fixedSize(horizontal: false, vertical: true)
+                    .smallPrint().fixedSize(horizontal: false, vertical: true)
             }
         }
         .foregroundStyle(Palette.ink)
@@ -141,7 +141,7 @@ struct FieldFrame<Input: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             // The field says the same to VoiceOver.
-            Text(title).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint).accessibilityHidden(true)
+            Text(title).smallPrint().accessibilityHidden(true)
             input.inputField()
         }
     }

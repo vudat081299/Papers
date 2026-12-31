@@ -66,14 +66,9 @@ struct PlaysView: View {
         return ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(timeline.plays) { play in
-                    Button { if let index = clips.firstIndex(where: { $0.play == play.id }) { clip.play(range: index) } } label: {
+                    PickRow(isOn: play.id == shown, action: { if let index = clips.firstIndex(where: { $0.play == play.id }) { clip.play(range: index) } }) {
                         PlayRow(play: play, timeline: timeline)
-                            .padding(.horizontal, Space.m)
-                            .padding(.vertical, Space.s)
-                            .background(play.id == shown ? Palette.jadePale : .clear, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(play.id == shown ? .isSelected : [])
                 }
             }
             .padding(.horizontal, Space.s)

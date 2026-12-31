@@ -76,7 +76,7 @@ struct FilmingNotes: View {
             if showsSenses {
                 SensePanel(state: senses, act: act)
             } else {
-                FieldPill(text: senses.shortLine ?? "Bảng nhận diện") { Image(systemName: "chevron.down").font(.caption).accessibilityHidden(true) }
+                FieldPill(text: senses.shortLine ?? "Bảng nhận diện") { MenuArrow() }
                     .frame(minHeight: Touch.small)
             }
         }

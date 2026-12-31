@@ -10,10 +10,7 @@ struct TrialMenu: View {
         Menu {
             Button("Xoá phiên thử", systemImage: "trash", role: .destructive) { asksToDelete = true }
         } label: {
-            Image(systemName: "ellipsis").font(.headline).foregroundStyle(Palette.onNight)
-                .frame(width: Touch.small, height: Touch.small)
-                .background(Palette.nightGlass, in: Circle())
-                .contentShape(Circle())
+            RoundIcon("ellipsis")
         }
         .accessibilityLabel("Thêm")
         .confirmationDialog("Xoá phiên thử?", isPresented: $asksToDelete, titleVisibility: .visible) {

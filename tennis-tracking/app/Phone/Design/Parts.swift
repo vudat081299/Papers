@@ -40,22 +40,17 @@ struct CountCell<Mark: View>: View {
 struct StepRow<Picture: View>: View {
     let title: String
     let detail: String
-    let weight: Font.Weight
     let picture: Picture
 
-    init(_ title: String, _ detail: String, weight: Font.Weight = .medium, @ViewBuilder picture: () -> Picture) {
-        (self.title, self.detail, self.weight) = (title, detail, weight)
+    init(_ title: String, _ detail: String, @ViewBuilder picture: () -> Picture) {
+        (self.title, self.detail) = (title, detail)
         self.picture = picture()
     }
 
     var body: some View {
         HStack(spacing: 14) {
             picture.frame(width: 78, height: 58).roundedPicture(small: true).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(detail).font(.footnote.weight(weight)).foregroundStyle(Palette.faint)
-            }
-            .fixedSize(horizontal: false, vertical: true)
+            TwoLines(title, detail).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -104,7 +99,7 @@ struct MoreText: View {
         Button { isOpen = true } label: {
             HStack(spacing: 2) {
                 Text(title)
-                Image(systemName: "chevron.right").font(.caption.weight(.bold)).accessibilityHidden(true)
+                RowArrow(ink: Palette.accent)
             }
         }
         .buttonStyle(.text)
@@ -118,24 +113,25 @@ struct MoreText: View {
 struct TextSheet: View {
     let title: String
     let paragraphs: [String]
-    @Environment(\.dismiss) private var dismiss
+
+    var body: some View { SheetPage(title, exit: .close) { ForEach(paragraphs, id: \.self) { Text($0).font(.body) } } }
+}
+
+/// A row of a list whose clip runs above it when it is on.
+@MainActor
+struct PickRow<Row: View>: View {
+    let isOn: Bool
+    let action: () -> Void
+    @ViewBuilder let row: Row
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.l) {
-                    ForEach(paragraphs, id: \.self) { Text($0).font(.body) }
-                }
-                .foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Space.l)
-            }
-            .screenBackground()
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Đóng") { dismiss() } } }
+        Button(action: action) {
+            row.padding(.horizontal, Space.m)
+                .padding(.vertical, Space.s)
+                .background(isOn ? Palette.jadePale : .clear, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
         }
-        .presentationDetents([.medium, .large])
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -194,6 +190,14 @@ extension View {
             .padding(.vertical, Space.s)
             .background(Palette.background.ignoresSafeArea(edges: .bottom))
             .overlay(alignment: .top) { Hairline() }
+    }
+
+    /// The one main button of a page, floating over its end.
+    func mainAction<Action: View>(@ViewBuilder _ action: () -> Action) -> some View {
+        let action = action()
+        return safeAreaInset(edge: .bottom, spacing: 0) {
+            action.buttonStyle(.primary).padding(.horizontal, Space.page).padding(.top, Space.xl).padding(.bottom, Space.s).fadesOutBelow()
+        }
     }
 
     /// Buttons that float over the end of a page, which fades out under them.

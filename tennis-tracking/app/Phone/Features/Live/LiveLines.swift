@@ -46,7 +46,7 @@ struct LiveWebLine: View {
             Button(action: onAccount) {
                 HStack(spacing: Space.s) {
                     line
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                    RowArrow(ink: Palette.onNight)
                 }
                 .frame(minHeight: Touch.small)
                 .contentShape(Rectangle())

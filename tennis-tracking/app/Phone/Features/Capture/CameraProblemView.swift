@@ -12,32 +12,25 @@ struct CameraProblemView: View {
     let onRetry: () -> Void
     let onClose: () -> Void
     @Environment(\.openURL) private var openURL
-    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
-        // On its side the phone is too low for the buttons to stand below the words.
-        let layout = height == .compact ? AnyLayout(HStackLayout(spacing: Space.xl)) : AnyLayout(VStackLayout(spacing: Space.l))
-        layout {
-            PanelScroll {
-                Image(systemName: symbol).font(.system(size: 56, weight: .light)).padding(.bottom, Space.s).accessibilityHidden(true)
-                Text(title).font(.largeTitle.bold()).tracking(-0.8).accessibilityAddTraits(.isHeader)
-                Text(text).font(.body)
-            }
-            actions.frame(maxWidth: height == .compact ? 260 : .infinity)
+        WordsAndButtons {
+            Image(systemName: symbol).font(.system(size: 56, weight: .light)).padding(.bottom, Space.s).accessibilityHidden(true)
+            Text(title).bigTitle()
+            Text(text).font(.body)
+        } buttons: {
+            actions
         }
-        .padding(height == .compact ? Space.l : Space.page)
-        .nightScreen()
+        .nightPage()
     }
 
-    private var actions: some View {
-        VStack(spacing: Space.s) {
-            if case .failed = problem {
-                Button("Thử lại", action: onRetry).buttonStyle(.field)
-            } else {
-                Button("Mở Cài đặt") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }.buttonStyle(.field)
-            }
-            Button("Đóng", action: onClose).buttonStyle(.fieldGlass)
+    @ViewBuilder private var actions: some View {
+        if case .failed = problem {
+            Button("Thử lại", action: onRetry).buttonStyle(.field)
+        } else {
+            Button("Mở Cài đặt") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }.buttonStyle(.field)
         }
+        Button("Đóng", action: onClose).buttonStyle(.fieldGlass)
     }
 
     private var symbol: String {

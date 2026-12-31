@@ -29,7 +29,7 @@ struct CameraScreen<Camera: View>: View {
                 // Hidden, not removed: the camera's view has to outlive an alarm.
                 picture
                     .frame(width: frame.width, height: frame.height)
-                    .clipShape(RoundedRectangle(cornerRadius: isBehind ? 0 : Radius.court, style: .continuous))
+                    .roundedPicture(fillsScreen: isBehind)
                     .offset(x: frame.minX - place.safe.minX, y: frame.minY - place.safe.minY)
                     .opacity(hidesPicture ? 0 : 1)
                     .accessibilityHidden(hidesPicture)

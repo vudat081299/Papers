@@ -51,7 +51,7 @@ struct CalibrationView: View {
             Button("Huỷ") { dismiss() }.buttonStyle(.text(Palette.ink))
             VStack(spacing: 0) {
                 if !typeSize.isAccessibilitySize, model.current != nil {
-                    Text(model.stage == .corners ? "Kéo vào vạch thật" : "Điểm này đúng chưa?").font(.footnote).foregroundStyle(Palette.faint)
+                    Text(model.stage == .corners ? "Kéo vào vạch thật" : "Điểm này đúng chưa?").smallPrint()
                 }
                 Text(model.current.map { model.title($0) } ?? "Vạch sân")
                     .font(.headline)
@@ -119,9 +119,7 @@ struct CalibrationView: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        Button(action: goOn) {
-            if model.isSnapping { ProgressView() } else { Text(model.isDone ? "Dùng vạch này" : model.stage == .corners ? "Tiếp tục" : "Đúng rồi") }
-        }
+        Button(action: goOn) { BusyLabel(model.isDone ? "Dùng vạch này" : model.stage == .corners ? "Tiếp tục" : "Đúng rồi", isBusy: model.isSnapping) }
         .buttonStyle(.field).disabled(!model.canGoOn)
         if model.stage != .corners { Button("Kéo lại bốn góc") { model.goBack() }.buttonStyle(.text(Palette.ink)) }
     }

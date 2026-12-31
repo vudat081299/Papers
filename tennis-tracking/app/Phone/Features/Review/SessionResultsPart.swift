@@ -49,7 +49,7 @@ struct SessionResultsPart: View {
         "Thuận tay và trái tay bị đổi chỗ cho nhau? Mở nút ba chấm ở góc trên, chọn Tay cầm vợt, tay đeo Watch.",
     ]
 
-    private func note(_ text: String) -> some View { Text(text).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
+    private func note(_ text: String) -> some View { Text(text).smallPrint() }
 
     private func row(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { RowLabel(title, symbol: symbol) }.buttonStyle(.plain)

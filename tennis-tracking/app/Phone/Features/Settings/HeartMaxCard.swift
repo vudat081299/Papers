@@ -19,7 +19,7 @@ struct HeartMaxCard: View {
             }
             if let problem = form.problem { Notice(.warning, text: problem) }
             Text(form.status).font(.subheadline)
-            Text(HeartMaxForm.note).font(.footnote).foregroundStyle(Palette.faint)
+            Text(HeartMaxForm.note).smallPrint()
         }
         .onChange(of: form) { _, form in (settings.birthYear, settings.ownHeartMax) = (form.knownBirthYear, form.knownOwn) }
     }

@@ -34,7 +34,7 @@ struct StrokePage: View {
                 }
             } else {
                 if let company = curve?.company { note(company) }
-                Text(aboutTheCurve).font(.footnote).foregroundStyle(Palette.faint)
+                Text(aboutTheCurve).smallPrint()
             }
         }
         .padding(.horizontal, Space.page)
@@ -43,7 +43,7 @@ struct StrokePage: View {
     }
 
     private func note(_ company: SwingCompany) -> some View {
-        Text(company.note(item.kind)).font(.footnote).foregroundStyle(Palette.faint)
+        Text(company.note(item.kind)).smallPrint()
     }
 
     @ViewBuilder private var correction: some View {

@@ -37,7 +37,7 @@ struct HealthPage: View {
                 HealthFigure(title: "Trung bình", line: .init(value: report.meanHeart))
                 HealthFigure(title: "Cao nhất", line: .init(value: report.highestHeart))
             }
-            if let note = report.heartNote { Text(note).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
+            if let note = report.heartNote { Text(note).smallPrint() }
             if !report.zones.isEmpty { HeartZones(zones: report.zones) }
             if report.needsHeartMax {
                 Text("Muốn xem thời gian ở từng vùng, app cần nhịp tim tối đa hoặc năm sinh của bạn.").font(.subheadline)
@@ -57,7 +57,7 @@ private struct HealthFigure: View {
         VStack(alignment: .leading, spacing: 2) {
             if let title { Text(title).font(.subheadline.weight(.medium)).foregroundStyle(Palette.faint) }
             Text(line.value).font(.title.bold().monospacedDigit())
-            if let note = line.note { Text(note).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
+            if let note = line.note { Text(note).smallPrint() }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)

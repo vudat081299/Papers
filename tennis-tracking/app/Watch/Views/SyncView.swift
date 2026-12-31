@@ -8,9 +8,7 @@ struct SyncView: View {
     var body: some View {
         List {
             ForEach([model.problemCaution, model.noticeCaution].compactMap { $0 }) { caution in
-                CautionView(caution: caution)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+                CautionView(caution: caution).bareRow()
             }
             if model.outbox.items.isEmpty {
                 Text("Chưa có buổi nào trên Watch.")

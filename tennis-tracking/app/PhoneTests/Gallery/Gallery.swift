@@ -91,8 +91,8 @@ private struct DesignSheet: View {
                 Button("Quay buổi mới") {}.buttonStyle(.primary)
                 Button("Thử cách này") {}.buttonStyle(.secondary)
                 VStack(spacing: Space.m) {
-                    Button {} label: { HStack { RecordMark(); Text("Start") } }.buttonStyle(.field)
-                    Button {} label: { HStack { RecordMark(isStop: true); Text("Stop") } }.buttonStyle(.stop)
+                    Button {} label: { RecordLabel("Start") }.buttonStyle(.field)
+                    Button {} label: { RecordLabel("Stop", isStop: true) }.buttonStyle(.stop)
                     Button("Đặt máy và quay") {}.buttonStyle(.onNight)
                 }
                 .padding(Space.l).background { NightGround() }

@@ -26,7 +26,7 @@ struct QuestionRow: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(question.question).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            Text(question.question).smallPrint()
             Text(question.answer).font(.headline).foregroundStyle(question.isWaiting ? Palette.faint : Palette.ink)
             Text(question.scope).font(.caption.weight(.medium)).foregroundStyle(Palette.faint)
         }

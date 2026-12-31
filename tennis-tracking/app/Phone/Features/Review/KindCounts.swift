@@ -14,7 +14,7 @@ struct KindCounts: View {
                 Button { onOpen(kind) } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         Text("\(counts[kind] ?? 0)").font(.title2.bold().monospacedDigit())
-                        Text(kind.shortTitle.lowercased()).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+                        Text(kind.shortTitle.lowercased()).smallPrint()
                     }
                     .frame(minHeight: Touch.small, alignment: .leading)
                     .contentShape(Rectangle())

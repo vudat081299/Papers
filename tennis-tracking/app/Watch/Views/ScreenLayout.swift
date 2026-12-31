@@ -17,6 +17,9 @@ extension View {
         listRowBackground(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.surface))
     }
 
+    /// A row whose content brings its own ground.
+    func bareRow() -> some View { listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
+
     /// Uses the whole screen below the clock.
     func fillsScreen() -> some View {
         padding(.horizontal, ScreenLayout.side)

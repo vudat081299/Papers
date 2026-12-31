@@ -29,7 +29,7 @@ struct TurnView: View {
 
     private var rest: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            Text(turn.hint).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint)
+            Text(turn.hint).smallPrint(Palette.onNightFaint)
             Text(turn.nextText).font(.subheadline.weight(.semibold))
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -43,7 +43,7 @@ struct TurnText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text(turn.heading).font(.subheadline.weight(.medium).monospacedDigit()).foregroundStyle(Palette.onNightFaint)
-            Text(turn.cue.title).font(.largeTitle.bold()).tracking(-0.8)
+            Text(turn.cue.title).bigTitle()
             Text(turn.cue.way).font(.headline.weight(.medium))
         }
         .fixedSize(horizontal: false, vertical: true)

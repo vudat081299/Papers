@@ -68,7 +68,7 @@ struct SecondaryButtonStyle: ButtonStyle {
 
 /// The red dot in front of every button that starts recording, the red square in front of the one that ends it.
 @MainActor
-struct RecordMark: View {
+private struct RecordMark: View {
     var isStop = false
     @ScaledMetric(relativeTo: .headline) private var side: CGFloat = 16
 
@@ -76,6 +76,33 @@ struct RecordMark: View {
         RoundedRectangle(cornerRadius: isStop ? side * 0.28 : side / 2, style: .continuous)
             .fill(Palette.recording).frame(width: side, height: side).accessibilityHidden(true)
     }
+}
+
+/// The words of a button that starts or ends recording.
+@MainActor
+struct RecordLabel: View {
+    let text: String
+    var isStop = false
+
+    init(_ text: String, isStop: Bool = false) { (self.text, self.isStop) = (text, isStop) }
+
+    var body: some View {
+        HStack(spacing: Space.s) {
+            RecordMark(isStop: isStop)
+            Text(text)
+        }
+    }
+}
+
+/// The words of a button, or a wheel while it works.
+@MainActor
+struct BusyLabel: View {
+    let text: String
+    let isBusy: Bool
+
+    init(_ text: String, isBusy: Bool) { (self.text, self.isBusy) = (text, isBusy) }
+
+    var body: some View { if isBusy { ProgressView().accessibilityLabel("Đang làm") } else { Text(text) } }
 }
 
 /// A text button whose whole 44-point row can be tapped.

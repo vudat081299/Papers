@@ -98,50 +98,25 @@ struct PanelScroll<Content: View>: View {
     private var hasMore: Bool { rest > Space.s }
 }
 
-/// Two or three choices, each as tall as a finger: side by side, or one below the other when their words need the room.
+/// Words that may scroll and the buttons that never do: below them, or beside them on a phone on its side, which is too low for both.
 @MainActor
-struct FieldChoice<Value: Hashable>: View {
-    struct Option: Identifiable {
-        let value: Value
-        let title: String
-        var detail: String?
-        var id: Value { value }
-    }
-
-    let title: String
-    let options: [Option]
-    let selection: Value
-    let onPick: (Value) -> Void
+struct WordsAndButtons<Words: View, Buttons: View>: View {
+    @ViewBuilder let words: Words
+    @ViewBuilder let buttons: Buttons
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 2) { buttons }
-            VStack(spacing: 2) { buttons }
+        let isWide = height == .compact
+        let layout = isWide ? AnyLayout(HStackLayout(spacing: Space.xl)) : AnyLayout(VStackLayout(spacing: Space.l))
+        layout {
+            PanelScroll { words }
+            VStack(spacing: Space.m) { buttons }.frame(maxWidth: isWide ? 260 : .infinity)
         }
-        .padding(2)
-        .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(title)
+        .dynamicTypeSize(...(isWide ? DynamicTypeSize.accessibility1 : .accessibility5))
     }
+}
 
-    private var buttons: some View {
-        ForEach(options) { option in
-            let isOn = option.value == selection
-            let shape = RoundedRectangle(cornerRadius: Radius.button - 2, style: .continuous)
-            Button { onPick(option.value) } label: {
-                VStack(spacing: 0) {
-                    Text(option.title).font(.subheadline.weight(.semibold))
-                    if let detail = option.detail { Text(detail).font(.caption) }
-                }
-                .multilineTextAlignment(.center)
-                .foregroundStyle(isOn ? Palette.onAccent : Palette.ink)
-                .padding(.horizontal, Space.s)
-                .frame(minWidth: Touch.small, maxWidth: .infinity, minHeight: Touch.small)
-                .background(isOn ? Palette.accent : .clear, in: shape)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(isOn ? .isSelected : [])
-        }
-    }
+extension View {
+    /// `WordsAndButtons` as a whole dark screen.
+    func nightPage() -> some View { padding(Space.page).nightScreen() }
 }

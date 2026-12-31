@@ -14,14 +14,8 @@ struct PlayingParts: View {
             if trial.change == .technique, trial.runs.isEmpty {
                 Notice(.warning, text: "Đây là kỹ thuật mới: hãy tập 3 đến 4 tuần cho quen rồi mới chơi lượt đầu.")
             }
-            Button { act(.film) } label: {
-                HStack(spacing: Space.s) {
-                    RecordMark()
-                    Text("Quay lượt \(next + 1)")
-                }
-            }
-            .buttonStyle(.primary)
-            Text("Trên sân, Watch cho biết lượt nào, mấy cú.").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            Button { act(.film) } label: { RecordLabel("Quay lượt \(next + 1)") }.buttonStyle(.primary)
+            Text("Trên sân, Watch cho biết lượt nào, mấy cú.").smallPrint()
                 .multilineTextAlignment(.center).frame(maxWidth: .infinity)
         }
         TrialTasks(progress: progress, played: trial.runs.count, toRecord: toRecord, act: act)
@@ -80,7 +74,7 @@ private struct TrialTasks: View {
 private struct HiddenResultPart: View {
     var body: some View {
         PagePart {
-            Text("Kết quả đang được giấu, xem sớm dễ đoán sai.").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            Text("Kết quả đang được giấu, xem sớm dễ đoán sai.").smallPrint()
             MoreText(["Kết quả hiện ra khi xong mọi lượt và mọi cú đã có kết quả Vào, Lưới hay Ngoài. Xem giữa chừng dễ khiến ta dừng đúng lúc may mắn.",
                       "Khởi động khoảng 10 phút trước lượt đầu mỗi buổi. Những cú ấy không tính."], title: "Vì sao giấu")
         }
@@ -107,7 +101,7 @@ struct ResultParts: View {
                 .padding(.bottom, Space.l)
         }
         PagePart {
-            ForEach(answer.cautions, id: \.self) { Text($0).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint) }
+            ForEach(answer.cautions, id: \.self) { Text($0).smallPrint() }
             SideBySide(alignment: .center) {
                 MoreText(answer.explanation)
             } trailing: {

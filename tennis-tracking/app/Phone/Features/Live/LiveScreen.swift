@@ -32,12 +32,7 @@ struct LiveScreen<Curve: View>: View {
 
     private var topBar: some View {
         HStack(spacing: Space.m) {
-            Button { act(.close) } label: {
-                Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.onNight)
-                    .frame(width: Touch.small, height: Touch.small)
-                    .background(Palette.nightGlass, in: Circle())
-            }
-            .accessibilityLabel("Đóng")
+            Button { act(.close) } label: { RoundIcon("xmark") }.accessibilityLabel("Đóng")
             if state.stage == .playing { LiveSignalLine(signal: state.signal) } else { Text("Xem trực tiếp").font(.subheadline.weight(.semibold)) }
             Spacer(minLength: 0)
             if state.isMadeUp { Text("Số dựng sẵn").font(.footnote.weight(.semibold)).foregroundStyle(Palette.nightAmber) }
@@ -89,7 +84,7 @@ struct LiveScreen<Curve: View>: View {
 
     private var wrist: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text(state.curveCaption).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint).lineLimit(1).minimumScaleFactor(0.7)
+            Text(state.curveCaption).smallPrint(Palette.onNightFaint).lineLimit(1).minimumScaleFactor(0.7)
             curve
         }
         .accessibilityElement(children: .combine)
@@ -97,16 +92,9 @@ struct LiveScreen<Curve: View>: View {
 
     @ViewBuilder private var button: some View {
         switch state.stage {
-        case .ready(let problem): Button { act(.start) } label: { label(problem == nil ? "Start" : "Thử lại") }.buttonStyle(.field)
-        case .playing: Button { act(.stop) } label: { label("Stop", isStop: true) }.buttonStyle(.stop)
+        case .ready(let problem): Button { act(.start) } label: { RecordLabel(problem == nil ? "Start" : "Thử lại") }.buttonStyle(.field)
+        case .playing: Button { act(.stop) } label: { RecordLabel("Stop", isStop: true) }.buttonStyle(.stop)
         default: LiveWait()
-        }
-    }
-
-    private func label(_ text: String, isStop: Bool = false) -> some View {
-        HStack(spacing: Space.s) {
-            RecordMark(isStop: isStop)
-            Text(text)
         }
     }
 }

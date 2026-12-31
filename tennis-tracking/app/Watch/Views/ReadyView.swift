@@ -45,7 +45,7 @@ struct ReadyView: View {
         Button {
             Task { await model.start() }
         } label: {
-            if isStarting { ProgressView() } else { Text("Start") }
+            BusyLabel("Start", isBusy: isStarting)
         }
         .buttonStyle(RoundButtonStyle(diameter: model.readyCautions.isEmpty ? 104 : 80))
         .background { Circle().stroke(Palette.accent.opacity(0.35), lineWidth: 2).padding(-6) }

@@ -18,7 +18,7 @@ struct BlockDotsChart: View {
                 if !isStacked { Color.clear.frame(width: nameWidth, height: 1) }
                 axis
             }
-            Text(remark).font(.footnote.weight(.medium)).foregroundStyle(Palette.onNightFaint).fixedSize(horizontal: false, vertical: true)
+            Text(remark).smallPrint(Palette.onNightFaint).fixedSize(horizontal: false, vertical: true)
         }
     }
 

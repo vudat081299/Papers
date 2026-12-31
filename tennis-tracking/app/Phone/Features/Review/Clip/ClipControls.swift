@@ -28,10 +28,7 @@ struct ClipControls: View {
     private var play: some View {
         Button { clip.toggle() } label: {
             Image(systemName: clip.isPlaying ? "pause.fill" : "play.fill").font(.title2)
-                .foregroundStyle(Palette.nightInk)
-                .frame(width: Touch.button, height: Touch.button)
-                .background(Palette.onNight, in: Circle())
-                .contentShape(Circle())
+                .nightCircle(Touch.button, isOn: true)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(clip.isPlaying ? "Tạm dừng" : "Phát")
@@ -53,15 +50,7 @@ struct ClipControls: View {
 
     private func key<Face: View>(_ title: String, isOn: Bool = false, _ action: @escaping () -> Void, @ViewBuilder face: () -> Face) -> some View {
         let face = face()
-        return Button(action: action) {
-            face
-                .foregroundStyle(isOn ? Palette.nightInk : Palette.onNight)
-                .frame(width: Touch.small, height: Touch.small)
-                .background(isOn ? Palette.onNight : Palette.scrim.opacity(0.5), in: Circle())
-                .background(Palette.nightGlass, in: Circle())
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
+        return Button(action: action) { face.nightCircle(isOn: isOn, overPicture: true) }.buttonStyle(.plain)
         .accessibilityLabel(title)
     }
 }

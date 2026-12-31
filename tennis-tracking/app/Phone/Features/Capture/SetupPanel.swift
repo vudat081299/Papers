@@ -33,13 +33,7 @@ struct SetupPanel: View {
             if let turn = state.turn { Text("\(turn.place): \(turn.cue.title)").font(.subheadline.weight(.semibold)) }
             if case .warn(let text) = state.safety { Notice(.warning, text: text) }
             if let time = state.reopens {
-                Button { act(.reopen) } label: {
-                    HStack(spacing: Space.s) {
-                        RecordMark()
-                        Text("Ghi tiếp buổi \(time)")
-                    }
-                }
-                .buttonStyle(.fieldGlass)
+                Button { act(.reopen) } label: { RecordLabel("Ghi tiếp buổi \(time)") }.buttonStyle(.fieldGlass)
                 .disabled(!state.canReopenNow)
             }
             VStack(spacing: 0) {
@@ -60,13 +54,7 @@ struct SetupPanel: View {
             .buttonStyle(.fieldGlass)
             .disabled(!blocker.leadsSomewhere)
         } else {
-            Button { act(.start) } label: {
-                HStack(spacing: Space.m) {
-                    RecordMark()
-                    Text("Start")
-                }
-            }
-            .buttonStyle(.field)
+            Button { act(.start) } label: { RecordLabel("Start") }.buttonStyle(.field)
         }
     }
 
@@ -114,13 +102,11 @@ private struct SavingSwitch: View {
                 // The switch draws a little past its frame, where the panel would cut it off.
                 .padding(.trailing, Space.xs)
                 .font(.subheadline.weight(.semibold))
-                .tint(Palette.good)
-                .frame(minHeight: Touch.small)
+                .switchLook()
             // The list stays short until the switch is on.
             if isOn {
                 Text([CaptureOptionsView.savingNote, warning].compactMap { $0 }.joined(separator: " "))
-                    .font(.footnote)
-                    .foregroundStyle(Palette.faint)
+                    .smallPrint()
             }
             Button("Chỉnh cách quay") { act(.tune) }.buttonStyle(.text)
         }
@@ -144,13 +130,9 @@ private struct SetupCheck: View {
                 .font(.title2)
                 .foregroundStyle(readiness?.ink ?? Palette.faint)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text(summary).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
-            }
-            .multilineTextAlignment(.leading)
+            TwoLines(title, summary, isSmall: true)
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint).accessibilityHidden(true)
+            RowArrow()
         }
         .frame(maxWidth: .infinity, minHeight: 46)
         .contentShape(Rectangle())

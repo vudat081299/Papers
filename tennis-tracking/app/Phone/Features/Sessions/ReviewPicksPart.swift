@@ -41,13 +41,8 @@ struct ReviewPicksPart: View {
                 }
                 .frame(width: 92, height: 56)
                 .roundedPicture(small: true)
-            VStack(alignment: .leading, spacing: 2) {
-                name(pick.item).font(.headline)
-                Text(pick.reason.words).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
-            }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if !typeSize.isAccessibilitySize { Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.faint) }
+            TwoLines(name(pick.item), pick.reason.words).frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize { RowArrow() }
         }
         .padding(.vertical, Space.s)
         .contentShape(Rectangle())

@@ -32,10 +32,7 @@ struct FilmingButtons: View {
             Button { act(.pause) } label: { Text("Tạm dừng").fixedSize(horizontal: isRow, vertical: false) }.buttonStyle(.fieldGlass)
         }
         Button(action: onStop) {
-            HStack(spacing: Space.s) {
-                RecordMark(isStop: true)
-                Text("Stop")
-            }
+            RecordLabel("Stop", isStop: true)
             .fixedSize(horizontal: isRow, vertical: false)
         }
         .buttonStyle(.stop)

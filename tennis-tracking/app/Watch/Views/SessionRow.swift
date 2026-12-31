@@ -41,7 +41,7 @@ struct SessionRow: View {
         switch item.state {
         case .sending:
             HStack(spacing: Space.s) {
-                ShareBar(share: item.sentShare)
+                ShareBar(share: item.sentShare, color: Palette.accent, track: Palette.muted, height: 5)
                 Text(verbatim: "\(item.sentFiles)/\(item.totalFiles)").monospacedDigit().foregroundStyle(Palette.faint)
             }
             .accessibilityElement(children: .ignore)

@@ -7,25 +7,15 @@ struct SettingsView: View {
     @State private var model: CoreMLClassifier?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: Space.l) {
-                    Card("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
-                    filming
-                    HeartMaxCard(settings: app.settings)
-                    CardFrame("Tài khoản") { CardPart { AccountRow(cloud: app.cloud) } }
-                    devices
-                    about
-                }
-                .padding(Space.l)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .screenBackground()
-            .navigationTitle("Cài đặt")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
-            .task { model = (try? await CoreMLClassifier.bundled(Wrist.racket)) as? CoreMLClassifier }
+        SheetPage("Cài đặt", exit: .done, detents: [.large]) {
+            Card("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
+            filming
+            HeartMaxCard(settings: app.settings)
+            CardFrame("Tài khoản") { CardPart { AccountRow(cloud: app.cloud) } }
+            devices
+            about
         }
+        .task { model = (try? await CoreMLClassifier.bundled(Wrist.racket)) as? CoreMLClassifier }
     }
 
     private var filming: some View {
@@ -41,7 +31,7 @@ struct SettingsView: View {
             CardPart { WatchStatusLabel(link: app.link) }
             CardPart(spacing: Space.xs) {
                 ValueRow("Dung lượng các buổi", Format.bytes((app.sessions ?? []).reduce(0) { $0 + $1.bytes }))
-                Text("Gần hết chỗ? Mở một buổi cũ, bấm nút ba chấm, chọn Chỉ xoá video. Số liệu vẫn còn.").font(.footnote).foregroundStyle(Palette.faint)
+                Text("Gần hết chỗ? Mở một buổi cũ, bấm nút ba chấm, chọn Chỉ xoá video. Số liệu vẫn còn.").smallPrint()
             }
             CardPart { MoreText(PrivacyText.paragraphs, title: PrivacyText.title) }
         }

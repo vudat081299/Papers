@@ -58,15 +58,7 @@ struct SessionPage: View {
                                isUnverified: bundle.hasVideo && bundle.sync?.status == .unverified, otherActions: Array(actions.dropFirst()), onOpen: onOpen, onAction: run)
             details
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let action = actions.first {
-                Button { run(action) } label: { Label(action.title, systemImage: action.symbol) }.buttonStyle(.primary)
-                    .padding(.horizontal, Space.page)
-                    .padding(.top, Space.xl)
-                    .padding(.bottom, Space.s)
-                    .fadesOutBelow()
-            }
-        }
+        .mainAction { if let action = actions.first { Button { run(action) } label: { Label(action.title, systemImage: action.symbol) } } }
         .task(id: Basis(rows: model.rows, drill: bundle.info.drill)) { comparisons = await model.comparisons() }
         .onChange(of: SessionSummary.counts(model.rows)) { _, counts in
             // A correction can empty the chosen kind.

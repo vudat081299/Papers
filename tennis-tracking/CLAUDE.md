@@ -23,6 +23,7 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 - Thay model trong app: chạy lệnh `reference` (`analysis/README.md`) để sinh lại `fixtures/model.json`; test trong app so với file ấy.
 - Màn hình, trạng thái mới của app iPhone: thêm trang vào `app/PhoneTests/Gallery/`; workflow chụp mọi trang ở nền sáng, tối và chữ rất to.
 - Màu, khoảng cách, cỡ chữ, nút lấy từ `app/Shared/Design/` và `app/Phone/Design/`; không viết màu, số lẻ trong màn hình.
+- Vẽ một thứ: tra bảng Component ở `docs/DESIGN.md` trước. Màn thứ hai cần cùng một thứ thì gom thành component, thêm dòng vào bảng ấy và vào `tools/check-design.py`.
 - Vẽ hay sửa màn hình: đọc `docs/DESIGN.md` trước. App có bảng màu riêng (`Palette`), không theo màu của web.
 - Đổi màu, đổi cách vẽ thì sửa cả hai máy bấm thử trên trang: `pages/css/tennis-tracking.css`, `pages/js/tennis-tracking-{device,phone,watch}.js`.
 - Đổi `app/`: xem kết quả workflow Tennis Tracking trên GitHub sau khi push; chỉ ở đó mới có Xcode và máy giả lập.

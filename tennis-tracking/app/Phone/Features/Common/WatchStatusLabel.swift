@@ -19,10 +19,7 @@ struct WatchLineLabel: View {
         // Not a `Label`: in a form its text runs around the symbol once the letters are very large.
         HStack(alignment: .firstTextBaseline, spacing: Space.m) {
             Image(systemName: line.symbol).font(.subheadline).foregroundStyle(line.readiness.ink)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(line.text).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                if !line.detail.isEmpty { Text(line.detail).font(.footnote.monospacedDigit()).foregroundStyle(Palette.faint) }
-            }
+            TwoLines(line.text, line.detail, isSmall: true).monospacedDigit().foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .combine)
     }

@@ -8,7 +8,7 @@ struct StrokeFactRows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(facts.facts) { FactRow(fact: $0) }
-            if !facts.legend.isEmpty { Text(facts.legend).font(.footnote).foregroundStyle(Palette.faint).padding(.top, Space.xs) }
+            if !facts.legend.isEmpty { Text(facts.legend).smallPrint().padding(.top, Space.xs) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -41,12 +41,7 @@ private struct FactRow: View {
         .accessibilityLabel(["\(fact.name) \(fact.value) \(fact.unit)", fact.remark].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
-    private var words: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(fact.name).font(.subheadline.weight(.semibold))
-            if !fact.remark.isEmpty { Text(fact.remark).font(.footnote).foregroundStyle(Palette.faint) }
-        }
-    }
+    private var words: some View { TwoLines(fact.name, fact.remark, isSmall: true) }
 
     private var number: some View {
         Text(fact.value).font(.headline.monospacedDigit()) + Text(fact.unit.isEmpty ? "" : "\u{00A0}" + fact.unit).font(.footnote).foregroundStyle(Palette.faint)

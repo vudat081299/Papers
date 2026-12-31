@@ -27,7 +27,7 @@ struct ChangePicker: View {
                 }
                 .accessibilityHidden(true)
                 Text(kind.title).font(.headline).foregroundStyle(Palette.ink)
-                Text(kind.detail).font(.footnote).foregroundStyle(Palette.faint)
+                Text(kind.detail).smallPrint()
             }
             .multilineTextAlignment(.leading)
             .padding(Space.l)

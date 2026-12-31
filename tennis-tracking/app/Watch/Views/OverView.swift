@@ -33,7 +33,7 @@ struct OverView: View {
         VStack(spacing: Space.xs) {
             // The words below say the same when a button needs the room.
             if goOn == nil, let transfer, transfer.state == .sending {
-                ShareBar(share: transfer.sentShare).frame(width: 68)
+                ShareBar(share: transfer.sentShare, color: Palette.accent, track: Palette.muted, height: 5).frame(width: 68)
             }
             news.font(.footnote.weight(.semibold))
         }

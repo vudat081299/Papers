@@ -37,7 +37,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -q -e './code/tennis-tracking/analysis[test]'
       - name: Constants, Python, web pages
-        run: cd code && bash tennis-tracking/tools/check.sh --strict contract python web
+        run: cd code && bash tennis-tracking/tools/check.sh --strict contract design python web
       - name: Server, with the real Supabase Auth and PostgREST
         if: always()
         run: cd code && python tennis-tracking/backend/test/run.py "$RUNNER_TEMP/backend"

@@ -37,7 +37,7 @@ struct TrialEditor: View {
             TrialField(label: "Tên", example: "đánh chéo sân khi bị ép", text: $draft.name)
             TrialField(label: "Cách cũ", example: "đánh như thường lệ", text: $draft.oldWay)
             TrialField(label: "Cách mới", example: "đánh bóng cao và sâu hơn", text: $draft.newWay)
-            Text("Chỉ đổi một thứ, và đánh hai cách với cùng một lực: app chỉ đếm bóng vào sân.").font(.footnote).foregroundStyle(Palette.faint)
+            Text("Chỉ đổi một thứ, và đánh hai cách với cùng một lực: app chỉ đếm bóng vào sân.").smallPrint()
         }
     }
 
@@ -54,7 +54,7 @@ struct TrialEditor: View {
         .buttonStyle(.primary)
         .disabled(!draft.isComplete || isTaken || isSaving)
         Text("Thứ tự bốc một lần, không đổi. Kết quả chỉ hiện khi xong mọi lượt.")
-            .font(.footnote).foregroundStyle(Palette.faint).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+            .smallPrint().multilineTextAlignment(.center).frame(maxWidth: .infinity)
     }
 }
 

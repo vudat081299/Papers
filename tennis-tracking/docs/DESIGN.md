@@ -66,3 +66,32 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - “Chấm” là ghi vào, ngoài, lưới. “Ghi” chỉ dùng cho việc Watch, iPhone đang thu.
 - Không nói nguyên nhân khi chỉ thấy hai điều đi cùng nhau. Chưa đủ cú thì không hiện số ước lượng.
 - Nền tối và chữ rất to phải dùng được ở mọi màn; iPhone nhỏ nhất là 375 × 667.
+
+## Component
+
+Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/Shared/Design/`, `app/Phone/Design/`; các khung của màn quay ở `Capture/FieldLayout.swift`, `Capture/FieldParts.swift`.
+
+| Cần vẽ | Dùng |
+|---|---|
+| Trang chính: đỉnh xanh đậm, dưới là trang xám | `HeroPage`, `PagePart` |
+| Màn tối toàn chữ và nút: tạm dừng, xong, lỗi camera | `WordsAndButtons`, `nightPage()` |
+| Bảng kéo lên | `SheetPage`; chỉ có lời giải thích thì `TextSheet` |
+| Trang con chỉ đọc hay điền | `plainPage()` |
+| Nút chính nổi ở cuối trang | `mainAction` |
+| Chữ to nhất trang | `bigTitle()` |
+| Tên và dòng nhỏ dưới tên | `TwoLines` |
+| Chữ phụ nhỏ | `smallPrint()` |
+| Hàng mở trang khác | `OpenRow`, mũi tên là `RowArrow` |
+| Chữ mở menu | `MenuArrow` |
+| Hàng chọn để xem clip phía trên | `PickRow` |
+| Chọn một trong vài câu trả lời ngắn | `Choice`; ngoài sân hay trên nền tối thì `SegmentBar` |
+| Công tắc bật, tắt | `switchLook()` |
+| Nút tròn trên nền tối | `RoundIcon`; trên thanh tiêu đề thì `BarIcon` |
+| Nút bắt đầu, dừng ghi | `RecordLabel` |
+| Nút đang chờ | `BusyLabel` |
+| Thanh cho biết được bao nhiêu phần | `ShareBar`, cả hai máy |
+| Ô trên nền tối | `nightTile()` |
+| Chú thích của hình | `LegendRow`, `LegendEntry` |
+| Video, ảnh chụp, hình camera | `roundedPicture()` |
+| Watch: hộp tự có nền, đứng trong danh sách | `bareRow()` |
+| Nhãn trên màn quay | `FieldPill` |

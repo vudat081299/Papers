@@ -21,14 +21,9 @@ struct FilmOnlyPage: View {
             SessionHealthPart(app: model.app, session: model.sessionID) { onOpen(.health) }
             why
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .mainAction {
             if let timeline, model.videoURL != nil {
                 Button { onOpen(.plays(nil)) } label: { Label(timeline.plays.isEmpty ? "Xem cả video" : "Xem liền mạch", systemImage: "play.fill") }
-                    .buttonStyle(.primary)
-                    .padding(.horizontal, Space.page)
-                    .padding(.top, Space.xl)
-                    .padding(.bottom, Space.s)
-                    .fadesOutBelow()
             }
         }
     }

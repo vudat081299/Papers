@@ -52,14 +52,10 @@ struct RateColumns: View {
         VStack(alignment: .leading, spacing: Space.s) {
             BigShare(share: column.missed)
             names(column)
-            GeometryReader { proxy in
-                Capsule().fill(isHighest(column) ? Palette.nightCoral : Palette.onNight).frame(width: proxy.size.width * CGFloat(column.missed / highest))
-            }
-            .frame(height: 12)
+            ShareBar(share: column.missed / highest, color: isHighest(column) ? Palette.nightCoral : Palette.onNight, track: .clear, height: 12)
         }
         .foregroundStyle(Palette.onNight)
-        .padding(Space.l)
-        .background(Palette.nightGlass, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .nightTile()
     }
 
     private func names(_ column: Column) -> some View {

@@ -18,7 +18,7 @@ struct DimmedView: View {
                 Spacer(minLength: 0)
             }
             if isBlack(scene) {
-                if let line = state.senses?.shortLine { Text(line).font(.footnote).foregroundStyle(Palette.onNightFaint) }
+                if let line = state.senses?.shortLine { Text(line).smallPrint(Palette.onNightFaint) }
                 Color.clear.accessibilityElement().accessibilityLabel(wakeText(scene))
             } else {
                 Text(wakeText(scene)).font(.headline).multilineTextAlignment(.center)

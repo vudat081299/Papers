@@ -15,7 +15,7 @@ struct NextPracticePart: View {
         if let suggestion = PracticeSuggestion(practice) {
             PagePart(suggestion.title, isFirst: isFirst) {
                 Text(suggestion.attempt.newWay + ".").font(.subheadline)
-                Text(suggestion.evidence).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+                Text(suggestion.evidence).smallPrint()
                 let link = NavigationLink("Tạo phiên thử") { TrialEditor(suggestion.trial) }
                 if isMain { link.buttonStyle(.primary) } else { link.buttonStyle(.secondary) }
             }

@@ -18,16 +18,13 @@ struct PlaceStep: View {
         if state.corner != forehand {
             Notice(.info, text: "Bạn cầm vợt tay \(state.racketHand.title): \(forehand.title(state.place).lowercased()) là phía thuận tay.")
         }
-        Toggle("Khung sân mẫu", isOn: $showsGuide).tint(Palette.good).frame(minHeight: Touch.small)
-        Button { act(.checkFraming) } label: {
-            if state.isCheckingFraming { ProgressView() } else { Text("Kiểm tra người trong hình") }
-        }
-        .buttonStyle(.fieldGlass)
+        Toggle("Khung sân mẫu", isOn: $showsGuide).switchLook()
+        Button { act(.checkFraming) } label: { BusyLabel("Kiểm tra người trong hình", isBusy: state.isCheckingFraming) }.buttonStyle(.fieldGlass)
         .disabled(state.isCheckingFraming || !state.isCameraReady)
         if let framing = state.framing {
             Notice(framing.isGood ? .good : .warning, text: framing.message)
         } else {
-            Text(FramingCheck.request(state.place)).font(.footnote).foregroundStyle(Palette.faint)
+            Text(FramingCheck.request(state.place)).smallPrint()
         }
         if state.place == .corner {
             MoreText(Self.advice, title: "Sân chật, chọn ống kính")
@@ -68,25 +65,21 @@ struct LinesStep: View {
         } else if let age = state.oldLines {
             Text("App còn vạch bạn đánh dấu \(age), cùng ống kính và chỗ đặt.").font(.subheadline)
             button("Xem vạch cũ trên hình", .lookAtOldLines)
-            Text("Vạch cũ lệch thì kéo tiếp từ đó.").font(.footnote).foregroundStyle(Palette.faint)
+            Text("Vạch cũ lệch thì kéo tiếp từ đó.").smallPrint()
         } else {
             Text("App cần vạch sân để tính chỗ đứng.").font(.subheadline)
             Notice(.info, title: "Máy gắn trên cao?", text: "Về nhà đánh dấu trên video cũng được.")
         }
         button(state.lines != nil ? "Đánh dấu lại" : state.oldLines != nil ? "Đánh dấu mới" : "Đánh dấu ngay", .markLines)
         Toggle("Khoá nét", isOn: Binding(get: { state.isFocusLocked }, set: { act(.lockFocus($0)) }))
-            .tint(Palette.good)
-            .frame(minHeight: Touch.small)
+            .switchLook()
             .disabled(!state.isCameraReady)
-        Text(state.isFocusLocked ? "Mở khoá thì phải đánh dấu lại." : "Bấm Start thì app tự khoá nét.").font(.footnote).foregroundStyle(Palette.faint)
+        Text(state.isFocusLocked ? "Mở khoá thì phải đánh dấu lại." : "Bấm Start thì app tự khoá nét.").smallPrint()
     }
 
     /// Both need a still picture first, which takes a moment.
     private func button(_ title: String, _ action: CaptureAction) -> some View {
-        Button { act(action) } label: {
-            if state.isTakingStill { ProgressView() } else { Text(title) }
-        }
-        .buttonStyle(.fieldGlass)
+        Button { act(action) } label: { BusyLabel(title, isBusy: state.isTakingStill) }.buttonStyle(.fieldGlass)
         .disabled(state.isTakingStill || !state.isLandscape || !state.isCameraReady)
     }
 }
@@ -102,8 +95,7 @@ struct WatchStep: View {
         if state.hasWatch, state.offersNoWatch {
             Toggle("Quay không cần Watch", isOn: Binding(get: { state.withoutWatch }, set: { act(.skipWatch($0)) }))
                 .font(.headline)
-                .tint(Palette.good)
-                .frame(minHeight: Touch.small)
+                .switchLook()
         }
     }
 
@@ -131,16 +123,14 @@ struct PeopleStep: View {
     var body: some View {
         Toggle("Mọi người trên sân đã biết và đồng ý bị quay, có cả tiếng", isOn: Binding(get: { state.hasConsent }, set: { act(.consent($0)) }))
             .font(.headline)
-            .tint(Palette.good)
+            .switchLook()
         if !state.trials.isEmpty { trial }
         Text("Bài tập").font(.headline)
         TextField("Ví dụ: thuận tay chéo sân", text: Binding(get: { state.drill }, set: { act(.drill($0)) }))
             .submitLabel(.done)
-            .padding(.horizontal, Space.m)
-            .frame(minHeight: Touch.small)
-            .background(Palette.sunken, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+            .inputField()
         if !state.recentDrills.isEmpty { recent }
-        Text("Cùng bài thì đặt cùng tên, để so được các buổi.").font(.footnote).foregroundStyle(Palette.faint)
+        Text("Cùng bài thì đặt cùng tên, để so được các buổi.").smallPrint()
     }
 
     private var recent: some View {
@@ -178,13 +168,13 @@ private struct CameraChoices: View {
 
     var body: some View {
         VStack(spacing: Space.s) {
-            FieldChoice(title: "Chỗ đặt máy", options: CameraPlace.allCases.map { .init(value: $0, title: $0.title) }, selection: state.place) { act(.stand($0)) }
-            FieldChoice(title: state.place == .corner ? "Góc sân" : "Cột lưới",
-                        options: CourtGuide.Corner.allCases.map { .init(value: $0, title: $0.title(state.place)) }, selection: state.corner) {
+            SegmentBar(title: "Chỗ đặt máy", options: CameraPlace.allCases.map { .init(id: $0, name: $0.title) }, selection: state.place, look: .field) { act(.stand($0)) }
+            SegmentBar(title: state.place == .corner ? "Góc sân" : "Cột lưới",
+                       options: CourtGuide.Corner.allCases.map { .init(id: $0, name: $0.title(state.place)) }, selection: state.corner, look: .field) {
                 act(.turnTo($0))
             }
             if state.hasLensChoice {
-                FieldChoice(title: "Ống kính", options: CameraLens.allCases.map { .init(value: $0, title: $0.title, detail: gain($0)) }, selection: state.lens) {
+                SegmentBar(title: "Ống kính", options: CameraLens.allCases.map { .init(id: $0, name: $0.title, detail: gain($0)) }, selection: state.lens, look: .field) {
                     act(.use($0))
                 }
             }

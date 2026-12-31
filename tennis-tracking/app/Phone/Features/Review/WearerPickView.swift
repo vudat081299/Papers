@@ -34,7 +34,7 @@ struct WearerPickView: View {
         HeroPage {
             VStack(spacing: Space.m) {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    Text(pick.holdsUpAnalysis ? "Chạm vào bạn để app làm tiếp" : "Chạm vào bạn").font(.largeTitle.bold()).tracking(-0.8).accessibilityAddTraits(.isHeader)
+                    Text(pick.holdsUpAnalysis ? "Chạm vào bạn để app làm tiếp" : "Chạm vào bạn").bigTitle()
                     Text(pick.holdsUpAnalysis ? "App đang dừng để chờ bạn." : "Tới khi bạn trả lời, vị trí ở những chỗ này để trống.")
                         .font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint)
                 }

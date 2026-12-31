@@ -99,23 +99,6 @@ struct SplitBar: View {
     }
 }
 
-/// A share of the whole width.
-@MainActor
-struct ShareBar: View {
-    let share: Double
-    var color: Color
-    var height: CGFloat = 10
-
-    var body: some View {
-        GeometryReader { proxy in
-            Capsule().fill(color).frame(width: max(height, proxy.size.width * min(1, max(0, share)))).opacity(share > 0 ? 1 : 0)
-        }
-        .frame(height: height)
-        .background(Palette.sunken, in: Capsule())
-        .accessibilityHidden(true)
-    }
-}
-
 /// How far a count is on its way to a goal. Thin and grey: it must not look like one more rate.
 @MainActor
 struct GoalBar: View {
@@ -130,7 +113,7 @@ struct GoalBar: View {
                 Spacer(minLength: Space.s)
                 Text("\(done)/\(goal)").monospacedDigit().fixedSize()
             }
-            .font(.footnote).foregroundStyle(Palette.faint)
+            .smallPrint()
             ShareBar(share: Double(done) / Double(max(1, goal)), color: Palette.faint, height: 4)
         }
         .accessibilityElement(children: .combine)

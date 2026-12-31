@@ -1,6 +1,7 @@
 #!/bin/bash
-# Cổng của tennis-tracking/. Dùng: check.sh [--strict] [phần ...]; không nêu phần nào thì chạy cả năm.
+# Cổng của tennis-tracking/. Dùng: check.sh [--strict] [phần ...]; không nêu phần nào thì chạy cả sáu.
 #   contract  hằng số Swift và Python khớp nhau
+#   design    màn hình iPhone dùng component chung, không tự vẽ lại
 #   python    test của analysis/: cần numpy, scipy, pandas, pytest; đổi môi trường bằng PYTHON=<python khác>
 #   web       số trên hai trang tennis: cần node
 #   swift     test của TennisCore: cần swift
@@ -13,11 +14,11 @@ strict=0 parts=() ran=() skipped=()
 for arg in "$@"; do
   case $arg in
     --strict) strict=1 ;;
-    contract|python|web|swift|phone) parts+=("$arg") ;;
+    contract|design|python|web|swift|phone) parts+=("$arg") ;;
     *) echo "Không có phần nào tên $arg."; exit 1 ;;
   esac
 done
-[ ${#parts[@]} -gt 0 ] || parts=(contract python web swift phone)
+[ ${#parts[@]} -gt 0 ] || parts=(contract design python web swift phone)
 
 skip() { skipped+=("$1"); echo "BỎ QUA $1: $2"; }
 # run <phần> <mẫu của dòng kết quả> <lệnh...>: đạt thì in dòng kết quả, sai thì in 40 dòng cuối và dừng.
@@ -32,6 +33,7 @@ verify_web() { python3 ../pages/tools/verify-tennis-dashboard.py && python3 ../p
 for part in "${parts[@]}"; do
   case $part in
     contract) run contract 'hằng số' python3 tools/check-contract.py ;;
+    design) run design 'giao diện' python3 tools/check-design.py ;;
     python)
       if "$PY" -c 'import numpy, scipy, pandas, pytest' 2>/dev/null; then run python passed in_folder analysis "$PY" -m pytest -q
       else skip python "thiếu numpy, scipy, pandas hoặc pytest; cách cài ở analysis/README.md"; fi ;;

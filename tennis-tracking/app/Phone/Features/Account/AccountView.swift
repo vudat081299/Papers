@@ -16,9 +16,7 @@ struct AccountView: View {
 
     var body: some View {
         ScrollView { content.padding(Space.l).disabled(isLeaving) }
-            .screenBackground()
-            .navigationTitle("Tài khoản")
-            .navigationBarTitleDisplayMode(.inline)
+            .plainPage("Tài khoản")
             .scrollDismissesKeyboard(.interactively)
             .sheet(isPresented: $isChangingPassword) {
                 if let account = cloud.account, let client = cloud.client { ChangePasswordView(account: account, client: client) }
