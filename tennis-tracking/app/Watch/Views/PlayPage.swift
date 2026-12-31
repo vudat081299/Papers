@@ -34,7 +34,9 @@ struct PlayPage: View {
         case .alarm:
             if let alarm { AlarmFace(alarm: alarm, startedAt: startedAt, summary: recording.summary, mark: mark) }
         case .playing:
-            PlayingFace(startedAt: startedAt, summary: recording.summary, note: model.phoneNote, mark: mark)
+            PlayingFace(startedAt: startedAt, summary: recording.summary, note: model.phoneNote, isOpening: model.ask.waiting == .goOn, mark: mark) {
+                Task { await model.goOnFilming() }
+            }
         }
     }
 

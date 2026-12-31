@@ -7,10 +7,10 @@ import TennisCore
 enum RehearsalScene: String, CaseIterable {
     case first, ready, warning, details
     case clap, recording, marked, otherwrist, dimmed
-    case paused, pausedPlay, moved
+    case paused, pausedPlay, opening, refused, moved
     case lost, nosamples, battery
     case block, pressed, trial, lostblock
-    case stop, status
+    case stop, stopAsk, stopRefused, status
     case over, overstuck, overwrist, overAgain
     case sending, received, stuck, session
 
@@ -43,7 +43,8 @@ struct RehearsalView: View {
         case nil: RootView().task { await model.rehearse() }
         case .details: NavigationStack { DetailsView() }
         case .marked: if let recording = model.recording { MarkedFace(summary: recording.summary) }
-        case .stop: RecordingView(page: .stop)
+        case .stop, .stopRefused: RecordingView(page: .stop)
+        case .stopAsk: if let recording = model.recording { StopPage(recording: recording, isConfirmingStop: true) }
         case .status:
             StatusView(cautions: model.recordingCautions, startedAt: model.recording?.startedAt, battery: model.device.battery, camera: "iPhone đang quay")
         case .dimmed: RootView().environment(\.isLuminanceReduced, true)
@@ -89,8 +90,8 @@ extension WatchModel {
              racketHand: scene.isOnOtherWrist ? wrist.other : wrist, needsPermission: scene == .first)
         switch scene {
         case .first, .ready, .warning, .details: break
-        case .clap, .recording, .marked, .otherwrist, .dimmed, .paused, .pausedPlay, .moved, .lost, .nosamples, .battery, .block, .pressed, .trial, .lostblock,
-             .stop, .status:
+        case .clap, .recording, .marked, .otherwrist, .dimmed, .paused, .pausedPlay, .opening, .refused, .moved, .lost, .nosamples, .battery, .block, .pressed, .trial, .lostblock,
+             .stop, .stopAsk, .stopRefused, .status:
             record(scene)
         case .over, .overwrist: finish(isStuck: false)
         case .overAgain: finish(isStuck: false, isLast: true)
@@ -119,11 +120,17 @@ extension WatchModel {
         default: break
         }
         let isLost = scene == .lost || scene == .lostblock
-        let isPaused = scene == .paused || scene == .pausedPlay
+        let isPaused = [.paused, .pausedPlay, .opening, .refused].contains(scene)
         pose(recording, phone: PhoneState(session: recording.info, camera: isPaused ? .paused : .filming, byPlayer: isPaused, moved: scene == .moved,
                                           block: scene.block, sentAt: Date().timeIntervalSince1970 - (isLost ? 60 : 0)),
              blockBegan: play.swings[play.swings.count - 7], isPressed: scene == .pressed)
-        if scene == .pausedPlay { poseReminder() }
+        switch scene {
+        case .pausedPlay: poseReminder()
+        case .opening: ask.pose(waiting: .goOn, refusal: nil)
+        case .refused: ask.pose(waiting: nil, refusal: .init(action: .goOn, reason: "Chưa quay tiếp được vì máy đang nóng."))
+        case .stopRefused: ask.pose(waiting: nil, refusal: .init(action: .stop, reason: "Chưa nối được với iPhone."))
+        default: break
+        }
     }
 
     private func finish(isStuck: Bool, isLast: Bool = false) {

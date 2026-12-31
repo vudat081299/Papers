@@ -11,6 +11,7 @@ public enum LinkMessage: Equatable, Sendable {
     case ack(SyncAck)
     case phone(PhoneState)
     case block(BlockPress)
+    case request(PhoneRequest)
     /// The iPhone lost files of this session, for instance because it was full.
     case resend(sessionID: String)
 
@@ -36,6 +37,9 @@ public enum LinkMessage: Equatable, Sendable {
         case "block":
             guard let press = BlockPress(dictionary: dictionary) else { return nil }
             self = .block(press)
+        case "request":
+            guard let request = PhoneRequest(dictionary: dictionary) else { return nil }
+            self = .request(request)
         case "resend":
             guard let id = dictionary["session_id"] as? String else { return nil }
             self = .resend(sessionID: id)
@@ -54,12 +58,13 @@ public enum LinkMessage: Equatable, Sendable {
         case .ack(let ack): return ack.dictionary
         case .phone(let state): return state.dictionary
         case .block(let press): return press.dictionary
+        case .request(let request): return request.dictionary
         case .resend(let id): return ["type": "resend", "session_id": id]
         }
     }
 }
 
-/// Answer to `start` (and `stop`).
+/// Answer to `start`, `stop` and `request`.
 public struct LinkReply: Equatable, Sendable {
     public var ok: Bool
     /// Empty when `ok`; otherwise a sentence that can be shown to the player.
@@ -319,6 +324,25 @@ public struct BlockPress: Equatable, Sendable {
         guard let block, block.id == blockID else { return true }
         return end == nil && block.isRunning
     }
+}
+
+/// A button of the Watch for the camera of the iPhone. The answer only says whether the iPhone will do it; `PhoneState` says when it is done.
+public struct PhoneRequest: Equatable, Sendable {
+    /// `goOn` ends a pause of the player. `stop` ends the session on both devices, like Stop on the iPhone.
+    public enum Action: String, Sendable { case goOn = "go_on", stop }
+
+    public var sessionID: String
+    public var action: Action
+
+    public init(sessionID: String, action: Action) { self.sessionID = sessionID; self.action = action }
+
+    init?(dictionary: [String: Any]) {
+        guard let sessionID = dictionary["session_id"] as? String,
+              let action = (dictionary["action"] as? String).flatMap(Action.init(rawValue:)) else { return nil }
+        self.init(sessionID: sessionID, action: action)
+    }
+
+    var dictionary: [String: Any] { ["type": "request", "session_id": sessionID, "action": action.rawValue] }
 }
 
 public struct SyncAck: Codable, Equatable, Sendable {

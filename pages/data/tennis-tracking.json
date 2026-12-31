@@ -2820,7 +2820,7 @@
           "label": "On the iPhone"
          },
          {
-          "text": "Đã thôi ghi thì iPhone gọi lại",
+          "text": "Có nút “Quay tiếp” ngay trên màn đang chơi, khi app iPhone còn mở trên màn hình. Watch đã thôi ghi thì iPhone gọi lại",
           "label": "On the Watch"
          }
         ],
@@ -2835,7 +2835,7 @@
           "label": "On the iPhone"
          },
          {
-          "text": "Dừng ghi và gửi nốt file",
+          "text": "Dừng ghi và gửi nốt file. Bấm Stop ngay trên Watch thì chọn “Dừng cả hai” hoặc “Chỉ dừng Watch”",
           "label": "On the Watch"
          }
         ],
@@ -2855,7 +2855,7 @@
          }
         ]
        ],
-       "caption": "Luật chung: nút Stop trên iPhone dừng cả hai máy; nút Stop trên Watch chỉ dừng Watch. Câu hỏi “Dừng quay?” có ba đường: Stop, Tạm dừng, Không dừng. Đủ từng điều kiện: [SPEC, mục 3](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/docs/SPEC.md)."
+       "caption": "Luật chung: nút Stop trên iPhone dừng cả hai máy; nút Stop trên Watch hỏi dừng cả hai hay chỉ dừng Watch. iPhone không làm được điều Watch nhờ thì Watch nói lý do. Câu hỏi “Dừng quay?” có ba đường: Stop, Tạm dừng, Không dừng. Đủ từng điều kiện: [SPEC, mục 3](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/docs/SPEC.md)."
       },
       {
        "type": "h3",
@@ -6433,12 +6433,13 @@
         "sync": "Mỗi phút ghi là một phần. Đứt kết nối thì lần sau gửi tiếp phần còn lại.",
         "acked": "iPhone đã đếm đủ mẫu và kiểm tra từng phần, nên giờ mới được xoá. Chạm vào buổi để thấy nút xoá.",
         "locked": "Chưa có nút xoá: iPhone chưa báo đã nhận đủ.",
-        "ask-stop": "iPhone vẫn quay tiếp. Bấm Stop trên iPhone thì dừng cả hai.",
+        "ask-stop": "Chỉ dừng Watch thì iPhone vẫn quay tiếp.",
+        "ask-stop-paused": "Chỉ dừng Watch thì buổi trên iPhone vẫn mở.",
         "ask-delete": "iPhone đã nhận đủ dữ liệu của buổi này.",
-        "paused": "Người chơi tạm dừng iPhone: một dòng nhỏ, không rung, không báo động. Watch vẫn ghi.",
+        "paused": "Người chơi tạm dừng iPhone: một dòng nhỏ, không rung, không báo động. Watch vẫn ghi. Nút Quay tiếp thay chỗ Mark; chạm chỗ khác vẫn là Mark.",
         "moved": "iPhone thấy máy bị xê dịch: một dòng, rung nhẹ một lần. Watch vẫn ghi như thường."
        },
-       "alt": "Màn hình Watch, đều có một vòng quanh mép. Sẵn sàng: vòng trống và nút Start. Vỗ tay ba cái: ba chấm sáng dần. Đang chơi: mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark. Vừa Mark: quả bóng và số lần đánh dấu. Vuốt ngang: nút Stop và pin. Xong buổi: tổng số nhịp vung và thanh gửi. Đồng bộ: từng buổi đã gửi mấy phần; nút xoá chỉ có khi iPhone đã nhận đủ. Trang đang chơi và trang Stop có thêm một dòng khi iPhone tạm dừng hoặc bị xê dịch."
+       "alt": "Màn hình Watch, đều có một vòng quanh mép. Sẵn sàng: vòng trống và nút Start. Vỗ tay ba cái: ba chấm sáng dần. Đang chơi: mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark. Vừa Mark: quả bóng và số lần đánh dấu. Vuốt ngang: nút Stop và pin. Xong buổi: tổng số nhịp vung và thanh gửi. Đồng bộ: từng buổi đã gửi mấy phần; nút xoá chỉ có khi iPhone đã nhận đủ. Trang đang chơi và trang Stop có thêm một dòng khi iPhone tạm dừng hoặc bị xê dịch; lúc tạm dừng, nút Mark đổi thành Quay tiếp. Bấm Stop thì chọn dừng cả hai máy hay chỉ dừng Watch."
       },
       {
        "type": "table",

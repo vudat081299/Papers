@@ -64,7 +64,7 @@ App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích đư
 1. Đeo Watch ở tay cầm vợt là tốt nhất. Đeo tay kia vẫn dùng được, nhưng sót nhiều cú hơn, không có tốc độ vung, không phân biệt được vô-lê.
 2. Đặt iPhone cao, sau góc sân bên thuận tay; app chỉ chỗ đặt. Muốn xem động tác hơn là bóng rơi đâu thì dựng máy cạnh cột lưới, cao 3 m nếu được, ít nhất 2 m, nhìn về mình. Kéo khung sân vàng vào vạch thật; góc nào ngoài hình thì kéo ra nền đen.
 3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “Watch chưa ghi” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa; Watch sáng một chấm cho mỗi cái nó cảm thấy.
-4. Chơi. Cú nào muốn xem lại thì bấm Mark, hoặc chạm đâu cũng được trên mặt Watch. Nghỉ lâu thì bấm Tạm dừng trên iPhone: camera tắt hẳn cho mát máy, Watch vẫn ghi; đánh lại thì bấm Quay tiếp. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối, rồi vuốt ngang trên Watch để thấy Stop.
+4. Chơi. Cú nào muốn xem lại thì bấm Mark, hoặc chạm đâu cũng được trên mặt Watch. Nghỉ lâu thì bấm Tạm dừng trên iPhone: camera tắt hẳn cho mát máy, Watch vẫn ghi; đánh lại thì bấm Quay tiếp, trên iPhone hay trên Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối, rồi vuốt ngang trên Watch để thấy Stop; ở đó chọn dừng cả hai máy hay chỉ dừng Watch.
 5. Watch gửi từng phút ngay trong lúc chơi. Sau Stop, mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
 6. Trên iPhone: chỉ ra mình trong hình, rồi chấm cú thuận, trái, vô-lê: chỉ bấm cú hỏng, cuối cùng xác nhận các cú còn lại đã vào. “Vào” là bóng nảy trong sân đơn, chạm vạch cũng tính.
 

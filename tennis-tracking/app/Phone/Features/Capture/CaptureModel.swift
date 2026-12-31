@@ -241,6 +241,7 @@ final class CaptureModel {
         if !withoutWatch {
             app.link.onBlock = { [weak self] press in Task { await self?.take(press) } }
             app.link.onSwings = { [weak self] in self?.hear($0) }
+            app.link.onRequest = { [weak self] in self?.answer($0) ?? LinkReply(ok: false) }
             watch.begin(info, isKnown: isKnown)
         }
         keeper.begin()
@@ -284,6 +285,7 @@ final class CaptureModel {
         timekeeper?.cancel()
         app.link.onBlock = nil
         app.link.onSwings = nil
+        app.link.onRequest = nil
         await finishBlock()
         let trial = blocks.played(in: id)
         blocks.choose(nil)
@@ -348,11 +350,7 @@ final class CaptureModel {
 
     func goOn() async {
         guard isRecording, keeper.pause == .player else { return }
-        switch monitor.verdict {
-        case .stop(let reason): return error = "Chưa quay tiếp được. \(reason)."
-        case .pause(let pause): return error = "Chưa quay tiếp được vì \(pause.reason)."
-        case .fine, .warn: break
-        }
+        if let obstacle { return error = obstacle }
         Log.note(.session, "going on")
         reminder.resume()
         await keeper.goOn()
@@ -363,6 +361,15 @@ final class CaptureModel {
         push(stored: true)
         await noteTime()
         if recording?.withoutWatch == false { await watch.goOn() }
+    }
+
+    /// Why the camera may not go on now.
+    private var obstacle: String? {
+        switch monitor.verdict {
+        case .stop(let reason): return "Chưa quay tiếp được. \(reason)."
+        case .pause(let pause): return "Chưa quay tiếp được vì \(pause.reason)."
+        case .fine, .warn: return nil
+        }
     }
 
     /// What was filmed so far, for a look at it in a pause.
@@ -471,6 +478,25 @@ final class CaptureModel {
             // An alarm sound of the system, with vibration.
             AudioServicesPlayAlertSound(1005)
         }
+    }
+
+    /// A button on the Watch. It hears at once whether it will be done, and by `push` when it is.
+    private func answer(_ request: PhoneRequest) -> LinkReply {
+        guard isRecording, request.sessionID == recording?.info.sessionID else { return LinkReply(ok: false, reason: "iPhone không đang quay buổi này.") }
+        switch request.action {
+        case .stop:
+            Task { await stop() }
+        case .goOn:
+            // Already on its way, or stopped by something that ends by itself.
+            guard keeper.pause == .player else { break }
+            // The system gives the camera only to an app on the screen.
+            guard UIApplication.shared.applicationState == .active else {
+                return LinkReply(ok: false, reason: "App trên iPhone không ở trên màn hình. Hãy mở app rồi bấm Quay tiếp ở đó.")
+            }
+            if let obstacle { return LinkReply(ok: false, reason: obstacle) }
+            Task { await goOn() }
+        }
+        return LinkReply(ok: true)
     }
 
     // MARK: Trial blocks

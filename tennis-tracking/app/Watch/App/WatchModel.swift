@@ -33,6 +33,7 @@ final class WatchModel {
         Task { await self?.stop(because: .workoutInterrupted) }
     }
     @ObservationIgnored private(set) lazy var claps = ClapPrompt(recorder: recorder)
+    @ObservationIgnored private(set) lazy var ask = PhoneAsk(link: link)
     @ObservationIgnored private var hasLaunched = false
 
     init() {
@@ -332,8 +333,9 @@ final class WatchModel {
     }
 
     private func stopForPhone() async {
+        let isAskedHere = ask.waiting == .stop
         await stop(because: nil)
-        if problem == nil { notice = "Đã dừng vì bạn bấm Stop trên iPhone." }
+        if problem == nil, !isAskedHere { notice = "Đã dừng vì bạn bấm Stop trên iPhone." }
     }
 
     /// `isOver`: the files are closed, though the screen still says that it saves.
@@ -361,7 +363,12 @@ final class WatchModel {
     }
 
     /// Calm news of the iPhone, for one line of the first page.
-    enum PhoneNote { case paused, playsOn, moved }
+    enum PhoneNote {
+        case paused, playsOn, moved
+
+        /// `playsOn` is a pause too, one that was forgotten.
+        var isPause: Bool { self != .moved }
+    }
 
     var phoneNote: PhoneNote? {
         guard let recording else { return nil }
@@ -378,6 +385,11 @@ final class WatchModel {
         } else if recording?.paused != PausedPlay() {
             recording?.paused.resume()
         }
+        if ask.waiting == .goOn, !phone.isPaused(during: id) {
+            ask.settle()
+            // Anything else that keeps the camera off has its own alarm.
+            if phone.warning(during: id) == nil { play(.success) }
+        }
         let hasMoved = phone.hasMoved(during: id)
         if hasMoved, recording?.hasToldMoved == false, phase == .recording { play(.notification) }
         if recording?.hasToldMoved != hasMoved { recording?.hasToldMoved = hasMoved }
@@ -391,6 +403,25 @@ final class WatchModel {
     }
 
     var hasPhoneCamera: Bool { recording.map { phone.films($0.info.sessionID) } ?? false }
+
+    /// The iPhone still has the session open, filming or not.
+    var canStopPhone: Bool {
+        if case .stopped = recording?.cameraWarning { return false }
+        return hasPhoneCamera
+    }
+
+    /// Ends the pause of the camera. `updatePhoneNote` sees when it films.
+    func goOnFilming() async {
+        guard phase == .recording, let id = recording?.info.sessionID else { return }
+        if await ask.send(.goOn, session: id) { ask.refuse(.goOn, "iPhone chưa mở được camera. Hãy xem trên iPhone.") }
+    }
+
+    /// The iPhone closes its film first and then stops this Watch, as with its own Stop.
+    func stopBoth() async {
+        guard phase == .recording, let id = recording?.info.sessionID else { return }
+        // It has agreed, so only its last word got lost.
+        if await ask.send(.stop, session: id) { await stop() }
+    }
 
     private func updateLive() {
         guard phase == .recording, let id = recording?.info.sessionID else { return }
@@ -423,6 +454,7 @@ final class WatchModel {
         guard phase == .recording, var last = recording else { return }
         let id = last.info.sessionID
         claps.end()
+        ask.settle()
         phase = .saving
         problem = reason
         // Who watches live should not wait for the next round.

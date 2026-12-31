@@ -266,6 +266,7 @@ final class StorageTests: XCTestCase {
         let messages: [LinkMessage] = [
             .start(info, byPlayer: true), .start(info, byPlayer: false), .start(info, byPlayer: true, resume: true),
             .stop(sessionID: id), .resend(sessionID: id),
+            .request(PhoneRequest(sessionID: id, action: .goOn)), .request(PhoneRequest(sessionID: id, action: .stop)),
             .status(WatchStatus(sessionID: "", state: .ready, sampleCount: 0, rateHz: 0, battery: 1, queued: 0, lastSession: id)),
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 99.5, battery: 0.5, queued: 2)),
             .status(WatchStatus(sessionID: "", state: .failed, sampleCount: 0, rateHz: 0, battery: -1, queued: 0, wrist: .left, problem: "p")),
@@ -291,6 +292,8 @@ final class StorageTests: XCTestCase {
         }
         XCTAssertEqual(LinkMessage(dictionary: ["type": "start", "session": info.dictionary]), .start(info, byPlayer: false))
         XCTAssertNil(LinkMessage(dictionary: ["type": "stop"]), "a Stop without a session could end the wrong one")
+        XCTAssertNil(LinkMessage(dictionary: ["type": "request", "action": "stop"]))
+        XCTAssertNil(LinkMessage(dictionary: ["type": "request", "session_id": id, "action": "erase"]))
         // An app from before these keys is told nothing new.
         XCTAssertNil(LinkMessage.start(info, byPlayer: true).dictionary["resume"])
         let plain = LinkMessage.phone(PhoneState(session: info)).dictionary

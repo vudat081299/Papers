@@ -13,7 +13,7 @@
 
 ## CHỜ CHỦ TRANG
 
-Chọn có làm hay không: nút Quay tiếp trên Watch; “Dừng cả hai” trên Watch; chấm đỏ mờ trên màn đen; hai máy tự so đồng hồ (vỗ tay vẫn giữ); xuất video dọc bám theo người chơi; nút tự tìm vạch sân khi chưa kéo góc nào.
+Chọn có làm hay không: chấm đỏ mờ trên màn đen; hai máy tự so đồng hồ (vỗ tay vẫn giữ); xuất video dọc bám theo người chơi; nút tự tìm vạch sân khi chưa kéo góc nào.
 
 Thử trên iPhone và Watch thật, theo thứ tự:
 
@@ -39,6 +39,7 @@ Thử trên iPhone và Watch thật, theo thứ tự:
 6. Những chỗ máy giả lập không thử được: có cuộc gọi đến khi đang quay; Watch ghi 90 phút, tắt màn hình; đóng hẳn app iPhone khi Watch đang gửi; phân tích một buổi 90 phút mất bao lâu, máy nóng tới đâu.
    - Quay tiết kiệm (mục 9). Chưa thử xong thì đừng bật cho buổi không quay lại được.
    - Tạm dừng: bấm giờ từ “Quay tiếp” tới khung hình đầu (giờ đầu của `frames-2.tfrm`); hình trước và sau có nét như nhau không; có cuộc gọi, khoá máy, rời app lúc đang tạm dừng thì camera phải vẫn tắt.
+   - Từ Watch: Tạm dừng trên iPhone, đi xuống cuối sân, bấm “Quay tiếp” trên Watch; đo bao lâu thì Watch rung báo đã quay. Khoá màn hình iPhone rồi bấm lại: Watch phải nói vì sao chưa quay. “Dừng cả hai” khi iPhone đang quay, đang tạm dừng, đang khoá, và khi đứng quá xa.
    - Tạm dừng hai lần rồi Stop: ba đoạn phải ghép thành một, cú và video khớp ở cả ba. Báo “khác” thì xem `log.txt`.
    - Máy bị xê dịch (mọi ngưỡng còn là giả định; `log.txt` ghi từng lần so, dòng `place:`, kèm số điểm ảnh):
      - Để yên 30 phút lúc nắng đổi và có người chạy qua: đếm số lần báo nhầm. Bấm “Vạch vẫn khớp” rồi xem chỗ đứng có đủ không.

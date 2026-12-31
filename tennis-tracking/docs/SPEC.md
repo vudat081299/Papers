@@ -127,12 +127,13 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?}`; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 130 giây trước `swings_until`, nên mất sóng hai phút vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
+| Watch → iPhone | `sendMessage` | `{type: "request", session_id, action: "go_on"/"stop"}`; trả lời ngay `{ok, reason}`: iPhone có làm hay không, chưa phải đã làm xong |
 | Watch → iPhone | `sendMessageData`, 5 lần một giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
 | Watch → iPhone | `transferFile`, từng chunk, rồi manifest, rồi `jolts.tjlt` | metadata `{type: "chunk"/"jolts"/"manifest"/"log", session_id, index, crc32, count, session}` |
 
 Bắt đầu và dừng:
 
-- `recording: false` và `stop` chỉ có khi người chơi bấm Stop trên iPhone. iPhone ngừng quay vì lý do khác thì `camera` đổi, Watch vẫn ghi và báo người chơi.
+- `recording: false` và `stop` chỉ có khi người chơi bấm Stop trên iPhone, hay “Dừng cả hai” trên Watch. iPhone ngừng quay vì lý do khác thì `camera` đổi, Watch vẫn ghi và báo người chơi.
 - iPhone chỉ được nói Watch đang ghi khi có `status` với `state: "recording"` nhận sau lúc bấm Start. Quá 10 giây không có `status` thì là không biết.
 - `start` với `session_id` đã có trên Watch là ghi tiếp phiên ấy. Người chơi đã bấm Stop trên Watch thì Watch từ chối, trừ khi `by_player: true` (người chơi vừa bấm trên iPhone).
 - `start` có `resume: true` mà Watch không còn buổi ấy: Watch từ chối với `code: "gone"`, không tạo buổi mới. Tin `phone` có `resume: true` cũng vậy: Watch được iPhone mở, hay người chơi bấm Start trên Watch, đều không tạo lại buổi ấy; bấm Start thì Watch ghi một buổi riêng. Nhờ vậy một `session_id` không bao giờ có hai chunk 0 khác nhau.
@@ -145,6 +146,10 @@ Bắt đầu và dừng:
 Tạm dừng, dừng, ghi tiếp:
 
 - Trên iPhone, “Tạm dừng” chỉ ngừng quay; Stop kết thúc buổi ở cả hai máy.
+- Stop trên Watch, khi iPhone còn mở buổi ấy: chọn “Dừng cả hai” hoặc “Chỉ dừng Watch”.
+- “Dừng cả hai”: Watch gửi `request` `stop`; iPhone đóng phim rồi dừng Watch bằng `stop`, y như Stop trên iPhone. iPhone đã nhận lời mà 20 giây sau Watch chưa được dừng thì Watch tự dừng.
+- “Quay tiếp” trên Watch: gửi `request` `go_on`. iPhone từ chối khi app không ở trên màn hình (iOS không cho mở camera), máy quá nóng, gần hết pin hay hết chỗ. Đã quay rồi thì vẫn trả lời `ok`.
+- iPhone từ chối, không nối được, hay quá 20 giây không trả lời: Watch rung, nói lý do và vẫn ghi. Với “Dừng cả hai” thì cho chọn chỉ dừng Watch.
 - **Tạm dừng**: file phim đang ghi được đóng, camera và micro tắt hẳn (`stopRunning`), không chỉ ngừng ghi. Buổi vẫn mở, Watch vẫn ghi vào cùng một lần tập.
 - Lúc tạm dừng, ống kính, nét và vạch sân đã đánh dấu được giữ. Chỉ nút “Quay tiếp” mở lại camera: hết cuộc gọi, máy nguội, app về lại màn hình thì vẫn tạm dừng.
 - **Quay tiếp**: khoá lại nét ở vị trí cũ, mở file phim mới trong cùng buổi, rồi kiểm máy có bị xê dịch không (mục 4). Watch đã thôi ghi thì iPhone gọi lại bằng `start` với `by_player: true`. `resume: true` có trong mọi `start` và tin `phone` của buổi mà Watch từng ghi; Watch chưa từng ghi buổi ấy thì không có, để nó còn bắt đầu được.

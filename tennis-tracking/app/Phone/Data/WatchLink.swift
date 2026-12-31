@@ -23,6 +23,8 @@ final class WatchLink {
     @ObservationIgnored private var silence: Task<Void, Never>?
     /// The player pressed a block button on the Watch.
     @ObservationIgnored var onBlock: ((BlockPress) -> Void)?
+    /// The player pressed a button for the camera on the Watch. `nil` while nothing is filmed.
+    @ObservationIgnored var onRequest: ((PhoneRequest) -> LinkReply)?
     /// Swings of the last seconds, in Unix time. They come with a status, whatever session it is about.
     @ObservationIgnored var onSwings: ((RecentSwings) -> Void)?
     @ObservationIgnored private var bridge: Bridge?
@@ -44,6 +46,8 @@ final class WatchLink {
             Task { @MainActor in self?.take(status) }
         } onBlock: { [weak self] press in
             Task { @MainActor in self?.onBlock?(press) }
+        } onRequest: { [weak self] request, answer in
+            Task { @MainActor in answer(self?.onRequest?(request) ?? LinkReply(ok: false, reason: "iPhone không đang quay buổi này.")) }
         } onLive: { [weak self] packet in
             // The main queue keeps the order; tasks do not promise it.
             DispatchQueue.main.async { [weak self] in MainActor.assumeIsolated { self?.onLive?(packet) } }
@@ -137,21 +141,30 @@ final class WatchLink {
         }
     }
 
+    /// Can be called from any thread.
+    private struct Answer: @unchecked Sendable {
+        let handler: ([String: Any]) -> Void
+        func callAsFunction(_ reply: LinkReply) { handler(reply.dictionary) }
+    }
+
     /// WatchConnectivity calls back on its own queue, so this object holds no mutable state.
     private final class Bridge: NSObject, WCSessionDelegate, Sendable {
         private let inbox: TransferInbox
         private let onAvailability: @Sendable (Availability) -> Void
         private let onStatus: @Sendable (WatchStatus) -> Void
         private let onBlock: @Sendable (BlockPress) -> Void
+        private let onRequest: @Sendable (PhoneRequest, Answer) -> Void
         private let onLive: @Sendable (LivePacket) -> Void
 
         init(inbox: TransferInbox, onAvailability: @escaping @Sendable (Availability) -> Void,
              onStatus: @escaping @Sendable (WatchStatus) -> Void, onBlock: @escaping @Sendable (BlockPress) -> Void,
+             onRequest: @escaping @Sendable (PhoneRequest, Answer) -> Void,
              onLive: @escaping @Sendable (LivePacket) -> Void) {
             self.inbox = inbox
             self.onAvailability = onAvailability
             self.onStatus = onStatus
             self.onBlock = onBlock
+            self.onRequest = onRequest
             self.onLive = onLive
         }
 
@@ -183,6 +196,7 @@ final class WatchLink {
         func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { receive(message) }
 
         func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
+            if case .request(let request) = LinkMessage(dictionary: message) { return onRequest(request, Answer(handler: replyHandler)) }
             receive(message)
             replyHandler(LinkReply(ok: true).dictionary)
         }

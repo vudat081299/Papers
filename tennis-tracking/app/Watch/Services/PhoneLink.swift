@@ -42,6 +42,16 @@ final class PhoneLink: NSObject, @unchecked Sendable {
         session.sendMessage(message.dictionary, replyHandler: nil, errorHandler: nil)
     }
 
+    func ask(_ request: PhoneRequest, onReply: @escaping @Sendable (LinkReply) -> Void) {
+        guard isReachable else { return onReply(LinkReply(ok: false, reason: "Chưa nối được với iPhone.")) }
+        session.sendMessage(LinkMessage.request(request).dictionary) { reply in
+            onReply(LinkReply(dictionary: reply) ?? LinkReply(ok: false, reason: "iPhone trả lời không đọc được."))
+        } errorHandler: { error in
+            Log.fail(.session, "ask the iPhone", error)
+            onReply(LinkReply(ok: false, reason: "iPhone không trả lời."))
+        }
+    }
+
     /// `onDone`: the iPhone answered or the packet failed; either way it is no longer on its way.
     func sendLive(_ packet: Data, onDone: @escaping @Sendable () -> Void) {
         guard isReachable else { return onDone() }
@@ -59,7 +69,7 @@ final class PhoneLink: NSObject, @unchecked Sendable {
             onEvent(.phone(state, stored: false))
             answer(LinkReply(ok: true))
         case .resend(let id): onEvent(.resend(sessionID: id))
-        case .status, .block, .none:
+        case .status, .block, .request, .none:
             answer(LinkReply(ok: false, reason: "Watch không hiểu yêu cầu. Hãy cập nhật app trên cả hai máy."))
         }
     }

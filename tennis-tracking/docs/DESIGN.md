@@ -28,7 +28,7 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 
 - Một màn một câu trả lời, to nhất màn. Một nút chính.
 - Đầu Buổi chơi: mỗi loại cú một hàng, tối đa ba, chấm đậm là buổi này, chấm nhạt là các buổi cùng bài tập. Chưa chấm thì hàng là tốc độ vung. Rồi ba cú nên xem kèm lý do, rồi một điều để thử. Vòng buổi chơi nằm ở phần các buổi trước.
-- Bốn chữ: Stop trên iPhone kết thúc buổi ở cả hai máy, Stop trên Watch chỉ dừng Watch; Tạm dừng chỉ tắt camera iPhone; Quay tiếp mở lại camera sau Tạm dừng; Ghi tiếp mở lại buổi đã Stop. Câu hỏi của nút Stop thì trả lời “Không dừng”, không dùng “Ghi tiếp”. Tạm dừng là màn tối, không phải màn báo động.
+- Bốn chữ: Stop trên iPhone kết thúc buổi ở cả hai máy, Stop trên Watch hỏi “Dừng cả hai” hay “Chỉ dừng Watch”; Tạm dừng chỉ tắt camera iPhone; Quay tiếp mở lại camera sau Tạm dừng; Ghi tiếp mở lại buổi đã Stop. Câu hỏi của nút Stop thì trả lời “Không dừng”, không dùng “Ghi tiếp”. Tạm dừng là màn tối, không phải màn báo động; trên Watch, nút Quay tiếp thay chỗ nút Mark, chạm chỗ khác vẫn là Mark.
 - Máy bị xê dịch là lời nhắc, không phải báo động: vẫn quay, một dòng chữ kèm “Đánh dấu lại” và “Vạch vẫn khớp”, ngang hàng nhau. Nói rõ đánh dấu lại ở nhà cũng được. Chỗ đứng từ lúc ấy để trống; không bao giờ hiện chỗ đứng app không chắc.
 - Vạch cũ luôn vẽ lên hình đang thấy và hỏi “Vẫn khớp” hay “Chỉnh lại”. App không tự dùng. App thấy vạch cũ lệch thì “Chỉnh lại” lên làm nút chính.
 - Đánh dấu vạch chỉ có một cách: kéo bốn góc khung sân, vạch chạy theo tay. Góc ngoài hình thì kéo ra nền đen quanh ảnh. Kéo ở đâu cũng được, góc gần nhất đi theo, nên ngón tay không che góc.
