@@ -40,7 +40,12 @@ struct PlayStrip: View {
             let isDim = current != nil && current != play.id
             bar(play.start, play.end, share: play.isSure ? 0.8 : 0.5, isDim ? Palette.jadeSoft : Palette.jade)
         }
-        if let playhead { bar(playhead, playhead, share: 1, Palette.coral) }
+        guard let playhead else { return }
+        bar(playhead, playhead, share: 1, Palette.coral)
+        // A knob to hold, whole at both ends too.
+        let knob: CGFloat = 18
+        let x = min(max(CGFloat(playhead) * scale, knob / 2), size.width - knob / 2)
+        context.fill(Path(ellipseIn: CGRect(x: x - knob / 2, y: (size.height - knob) / 2, width: knob, height: knob)), with: .color(Palette.ink))
     }
 }
 

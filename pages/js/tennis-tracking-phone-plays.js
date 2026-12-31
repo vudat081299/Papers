@@ -16,7 +16,11 @@
     function bar(a, b, share, color) { return V.el('rect', { x: x(a), y: H * (1 - share) / 2, width: Math.max(1.5, x(b) - x(a)), height: H * share, rx: 2, fill: 'var(--tt-' + color + ')' }, svg); }
     bar(0, whole(), 0.24, 'muted');
     plays.forEach(function (p) { bar(p.start, p.end, 0.8, current && current !== p.id ? 'jade-soft' : 'jade'); });
-    return { box: box, head: function (t) { if (!this.pin) this.pin = bar(0, 0, 1, 'coral'); this.pin.setAttribute('x', x(t)); } };
+    /* Chỗ đang xem: vạch chỉ đúng giờ, núm tròn để biết là kéo được. */
+    return { box: box, head: function (t) {
+      if (!this.pin) { this.pin = bar(0, 0, 1, 'coral'); this.knob = V.el('circle', { cy: H / 2, r: 9, fill: 'var(--tt-white)' }, svg); }
+      this.pin.setAttribute('x', x(t)); this.knob.setAttribute('cx', Math.min(Math.max(x(t), 9), W - 9));
+    } };
   }
   P.playsPart = function () {
     var plays = P.plays();

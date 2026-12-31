@@ -429,7 +429,9 @@ extension Gallery {
         switch marked {
         case .guide: break
         case .dragged: model.nudge(dx: 1, dy: 0)
-        case .whole: model.toggleFarHalf()
+        case .whole:
+            model.nudge(dx: 1, dy: 0)
+            model.toggleFarHalf()
         case .outside: model.move(near.name, x: -0.25 * model.width, y: 1.2 * model.height)
         case .crossed: model.move(near.name, x: other.px + 0.1 * model.width, y: other.py)
         }

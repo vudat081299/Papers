@@ -97,7 +97,7 @@ private struct PlayingNow: View {
                 .accessibilityElement(children: .combine)
                 jump("forward.end.fill", "Đoạn sau", to: clips.contains { $0.play == play + 1 } ? play + 1 : nil)
             }
-            Text("Kéo thanh dưới hình để tua. Giữ vào hình để xem nhanh 2×.").smallPrint()
+            Text("Kéo thanh dưới hình để tua. Giữ vào hình để xem nhanh 2×.").smallPrint().fixedSize(horizontal: false, vertical: true)
         }
     }
 
