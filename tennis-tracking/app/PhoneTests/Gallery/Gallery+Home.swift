@@ -45,7 +45,17 @@ extension Gallery {
 
     private static let intro: [GalleryPage] = IntroView.Page.allCases.map { page in
         GalleryPage("home-intro-\(page.rawValue + 1)") { data in IntroView(settings: data.app.settings, page: page) }
-    }
+    } + [
+        GalleryPage("home-camera-places") { _ in
+            VStack(spacing: Space.l) {
+                CameraPlaceScene(hand: .left, place: .net).frame(height: 190)
+                CameraPlaceScene(hand: .right, place: .net).frame(height: 190)
+                CameraPlaceScene(hand: .left).frame(height: 190)
+            }
+            .padding(Space.page)
+            .nightScreen()
+        },
+    ]
 
     private static let settings: [GalleryPage] = [
         GalleryPage("home-settings") { _ in SettingsView() },
