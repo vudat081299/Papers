@@ -1,0 +1,3 @@
+// The app identifier and the Apple team, for both apps and their tests. The GitHub workflow reads APP_ID from here too.
+APP_ID = com.Dat-Vu.tennistracking
+DEVELOPMENT_TEAM = P5K28875N2

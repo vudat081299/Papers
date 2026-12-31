@@ -170,7 +170,7 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Chọn**: iPhone gửi một con số nhịp tim tối đa, không gửi năm sinh; quãng đường theo Watch và theo video đứng cạnh nhau, không gộp.
 - **Phương án khác**: gửi tuổi; tính sẵn các vùng nhịp tim rồi gửi; lấy trung bình hai quãng đường.
 - **Được**: dữ liệu rời máy ít nhất; iPhone và web dùng chung một công thức.
-- **Mất**: người chưa điền năm sinh thì chưa có vùng nhịp tim.
+- **Mất**: người chưa có năm sinh trong Cài đặt hay app Sức khoẻ thì chưa có vùng nhịp tim.
 - **Xem lại khi**: đo được trên sân thật quãng đường nào đúng hơn.
 
 ## 22. Quay tennis tiết kiệm: giảm hình lúc nghỉ theo block hai phút, không bỏ hẳn

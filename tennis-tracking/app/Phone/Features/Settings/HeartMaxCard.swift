@@ -1,26 +1,27 @@
 import SwiftUI
 
-/// The year of birth or the player's own highest heart rate. Kept while typing.
+/// The player's own highest heart rate, or the one from the year of birth. Kept while typing.
 @MainActor
 struct HeartMaxCard: View {
     private let settings: AppSettings
-    @State private var form: HeartMaxForm
+    @State private var own: String
 
     init(settings: AppSettings) {
         self.settings = settings
-        _form = State(initialValue: HeartMaxForm(birthYear: settings.birthYear, own: settings.ownHeartMax, year: AppSettings.thisYear))
+        _own = State(initialValue: settings.ownHeartMax.map { "\($0)" } ?? "")
     }
+
+    private var form: HeartMaxForm { HeartMaxForm(own: own, birthYear: settings.birthYear, year: AppSettings.thisYear) }
 
     var body: some View {
         Card("Nhịp tim tối đa") {
-            FieldFrame("Năm sinh") { TextField("Năm sinh", text: $form.birthYear, prompt: Text("Ví dụ: 1990")).keyboardType(.numberPad) }
             FieldFrame("Nhịp tim tối đa của bạn, nếu biết") {
-                TextField("Nhịp tim tối đa của bạn, nếu biết", text: $form.own, prompt: Text("Ví dụ: 185")).keyboardType(.numberPad)
+                TextField("Nhịp tim tối đa của bạn, nếu biết", text: $own, prompt: Text("Ví dụ: 185")).keyboardType(.numberPad)
             }
             if let problem = form.problem { Notice(.warning, text: problem) }
             Text(form.status).font(.subheadline)
             Text(HeartMaxForm.note).smallPrint()
         }
-        .onChange(of: form) { _, form in (settings.birthYear, settings.ownHeartMax) = (form.knownBirthYear, form.knownOwn) }
+        .onChange(of: own) { settings.ownHeartMax = form.knownOwn }
     }
 }

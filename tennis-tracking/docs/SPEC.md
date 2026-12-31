@@ -551,7 +551,9 @@ Của một buổi, 7 ngày và 30 ngày, đếm lùi từ bây giờ. iPhone v�
 
 - Vùng của một số đo: `z = ⌊10 · bpm / hr_max⌋ − 4`, kẹp trong 0…5, chia số nguyên. Vùng 1 từ 50%, 2 từ 60%, 3 từ 70%, 4 từ 80%, 5 từ 90%; 0 là dưới vùng 1.
 - `hr_max`: số người chơi tự gõ (120–230), không có thì 220 − (năm nay − năm sinh). Không có cả hai thì không có vùng, các số khác vẫn có. Mọi buổi dùng số hiện tại.
-- Năm sinh gõ trong Cài đặt, chỉ nằm trên iPhone. App không đọc ngày sinh từ app Sức khoẻ.
+- Năm sinh, giới tính, chiều cao (cm), cân nặng (kg) là số nguyên, chỉ nằm trên iPhone. Phép tính chỉ dùng năm sinh.
+- Mục người chơi chưa gõ thì lấy theo app Sức khoẻ mỗi lần mở app. Mục đã gõ thì giữ; Sức khoẻ ghi khác thì Cài đặt có nút đồng bộ, hỏi lại kèm từng chỗ khác. Đồng bộ xong hay xoá trống thì mục ấy lại theo Sức khoẻ.
+- Sức khoẻ không cho biết người chơi từ chối hay chưa điền: cả hai là không có số.
 - Hai quãng đường không bao giờ cộng, trung bình hay thay cho nhau.
 - Buổi không có một số thì không góp vào tổng của số ấy, và trang ghi bao nhiêu buổi có số. Không buổi nào có thì trống, không phải 0.
 - Không khuyên về sức khoẻ, không nói số nào là tốt hay xấu.
@@ -971,7 +973,7 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 - Buổi xoá trên iPhone thì xoá dòng; đang mất mạng thì nhớ lại để xoá sau.
 - Buổi thuộc tài khoản gửi nó lần đầu (`owner` trong `SessionWork`, sổ riêng của app); đăng nhập tài khoản khác thì không gửi buổi ấy. Tài khoản bị xoá trong app, hay email ấy đăng ký lại thành tài khoản mới, thì các buổi của nó được gửi bằng tài khoản mới.
 - Người chơi đồng ý một lần cho mỗi tài khoản thì iPhone mới gửi. Danh sách những gì được gửi dài thêm (`CloudLedger.currentTerms` tăng) thì hỏi lại, chưa đồng ý lại thì không gửi.
-- `hr_max_bpm` đi trong `answers`. Chỗ gõ năm sinh và nhịp tim tối đa ghi rõ: chỉ nhịp tim tối đa được gửi lên web.
+- `hr_max_bpm` đi trong `answers`. Cài đặt ghi rõ: chỉ nhịp tim tối đa được gửi lên web, bốn mục sức khoẻ thì không.
 - Watch không đăng nhập: dữ liệu sang iPhone, iPhone gửi bằng tài khoản đang đăng nhập.
 - Web hỏi `session_id, hash` mỗi 20 giây khi trang đang mở, chỉ tải buổi mới hoặc đổi.
 - Không gửi video, tiếng, mẫu cảm biến gốc.

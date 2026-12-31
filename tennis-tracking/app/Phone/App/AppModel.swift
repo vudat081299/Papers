@@ -11,6 +11,7 @@ final class AppModel {
     let analysis: AnalysisCenter
     let cloud: CloudCenter
     let health: HealthLog
+    let body: BodySync
     /// The court lines marked last.
     let lines: CalibrationMemory
     private(set) var sessions: [SessionCard]?
@@ -27,12 +28,14 @@ final class AppModel {
 
     convenience init() throws {
         let support = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        self.init(repository: try SessionRepository.onDevice(), support: support, server: .bundled())
+        self.init(repository: try SessionRepository.onDevice(), support: support, server: .bundled(), body: .health)
     }
 
     /// `support`: where everything is kept that is not part of a session. Without a `server` there are no accounts, so a test never calls the real one.
-    init(repository: SessionRepository, support: URL, server: CloudConfig? = nil) {
+    /// Without a `body` nothing is asked of Health.
+    init(repository: SessionRepository, support: URL, server: CloudConfig? = nil, body: BodySource = BodySource()) {
         settings = AppSettings()
+        self.body = BodySync(settings: settings, source: body)
         self.repository = repository
         self.support = support
         ways = StrokeWays(repository: repository)

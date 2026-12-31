@@ -72,14 +72,10 @@ final class HealthTests: XCTestCase {
     }
 
     func testOnlyANumberThatCanBeTrueIsKept() {
-        var form = HeartMaxForm(birthYear: nil, own: nil, year: 2026)
+        var form = HeartMaxForm(own: "", birthYear: nil, year: 2026)
         XCTAssertNil(form.highest)
-        form.birthYear = "19"
+        form = HeartMaxForm(own: "18", birthYear: 1990, year: 2026)
         XCTAssertNil(form.problem, "still typing")
-        XCTAssertNil(form.knownBirthYear)
-        form.birthYear = "1990"
-        XCTAssertEqual(form.highest, 184)
-        form.own = "18"
         XCTAssertEqual(form.highest, 184)
         form.own = "181"
         XCTAssertEqual(form.highest, 181)
@@ -87,7 +83,6 @@ final class HealthTests: XCTestCase {
         XCTAssertNil(form.knownOwn)
         XCTAssertNotNil(form.problem)
         XCTAssertEqual(form.highest, 184)
-        XCTAssertNotNil(HeartMaxForm(birthYear: 1090, own: nil, year: 2026).problem)
     }
 
     @MainActor func testTheSettingsRememberBoth() throws {
@@ -96,11 +91,12 @@ final class HealthTests: XCTestCase {
         defer { store.removePersistentDomain(forName: name) }
         let settings = AppSettings(store: store)
         XCTAssertNil(settings.heartMax)
-        settings.birthYear = AppSettings.thisYear - 40
+        settings.body.type([.birthYear: AppSettings.thisYear - 40])
         XCTAssertEqual(settings.heartMax, 180)
         settings.ownHeartMax = 192
         XCTAssertEqual(AppSettings(store: store).heartMax, 192)
-        (settings.birthYear, settings.ownHeartMax) = (nil, nil)
+        settings.body.type([:])
+        settings.ownHeartMax = nil
         XCTAssertNil(AppSettings(store: store).heartMax)
     }
 
@@ -119,7 +115,7 @@ final class HealthTests: XCTestCase {
         }
         await app.reload()
         app.settings.ownHeartMax = nil
-        app.settings.birthYear = nil
+        app.settings.body.type([:])
         let model = HealthModel(session: nil)
         XCTAssertEqual(model.report.played.value, "–")
         await model.load(app, now: now)

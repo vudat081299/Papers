@@ -20,8 +20,8 @@ final class AppSettings {
     var liveInterval: LiveInterval { didSet { store.set(liveInterval.seconds, forKey: "liveInterval") } }
     /// The player was told once, on a finished session, how much shorter it would have been.
     var playHintSeen: Bool { didSet { store.set(playHintSeen, forKey: "playHintSeen") } }
-    /// Both only for the zones of the heart rate. The year never leaves this phone.
-    var birthYear: Int? { didSet { store.set(birthYear, forKey: "birthYear") } }
+    /// Never leaves this phone.
+    var body: BodyRecord { didSet { store.set(try? JSONEncoder().encode(body), forKey: "body") } }
     var ownHeartMax: Int? { didSet { store.set(ownHeartMax, forKey: "ownHeartMax") } }
     /// Names this iPhone in the sessions it films; random, never a serial number.
     let deviceID: String
@@ -42,7 +42,7 @@ final class AppSettings {
         capture = Self.options(store)
         liveInterval = (store.object(forKey: "liveInterval") as? Double).flatMap(LiveInterval.init(rawValue:)) ?? .standard
         playHintSeen = store.bool(forKey: "playHintSeen")
-        birthYear = store.object(forKey: "birthYear") as? Int
+        body = Self.body(store)
         ownHeartMax = store.object(forKey: "ownHeartMax") as? Int
         deviceID = store.string(forKey: "deviceID") ?? UUID().uuidString.lowercased()
         store.set(deviceID, forKey: "deviceID")
@@ -52,6 +52,14 @@ final class AppSettings {
             playerID = "player-" + UUID().uuidString.lowercased().prefix(8)
             store.set(playerID, forKey: "playerID")
         }
+    }
+
+    /// Once only the year of birth was kept, always typed.
+    private static func body(_ store: UserDefaults) -> BodyRecord {
+        if let data = store.data(forKey: "body"), let known = try? JSONDecoder().decode(BodyRecord.self, from: data) { return known }
+        var body = BodyRecord()
+        if let year = store.object(forKey: "birthYear") as? Int { body.type([.birthYear: year]) }
+        return body
     }
 
     private static func options(_ store: UserDefaults) -> CaptureOptions {
@@ -68,7 +76,8 @@ final class AppSettings {
         return options
     }
 
-    /// `nil` until the player has given one of the two.
+    var birthYear: Int? { body.numbers[.birthYear] }
+    /// `nil` until there is one of the two.
     var heartMax: Int? { SessionHealth.hrMax(own: ownHeartMax, birthYear: birthYear, year: Self.thisYear) }
     /// Not the calendar of the phone: some count other years.
     static var thisYear: Int { Calendar(identifier: .gregorian).component(.year, from: Date()) }
