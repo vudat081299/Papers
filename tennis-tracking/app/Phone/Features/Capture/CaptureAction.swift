@@ -10,7 +10,7 @@ enum CaptureAction: Equatable, Sendable {
     case reopen, pause, goOn, lookBack
     case stand(CameraPlace), turnTo(CourtGuide.Corner), use(CameraLens), checkFraming, lockFocus(Bool)
     case save(Bool), tune, skipWatch(Bool)
-    case consent(Bool), drill(String), trial(String?)
+    case drill(String), trial(String?)
     case dim(Bool), callWatch
     /// The screen was touched somewhere; the question about Stop opened or closed.
     case touched, asking(Bool)

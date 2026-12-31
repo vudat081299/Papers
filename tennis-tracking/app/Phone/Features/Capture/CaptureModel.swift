@@ -17,7 +17,6 @@ final class CaptureModel {
     private(set) var reminder = PausedPlay()
     /// What the camera screen says about people and balls; `nil` while nothing is looked for.
     private(set) var senses: SenseReport?
-    var consentGiven = false
     /// Empty for every new session: a name left over from the last one would spoil the comparison between sessions.
     var drill = ""
     /// The player films without the Watch although there is one.
@@ -165,7 +164,7 @@ final class CaptureModel {
 
     /// Goes on with the session that was stopped last.
     func reopen() async {
-        guard !isBusy, canReopen(now: Date()), let last = lastFilm, phase != .ready || setup().canReopenNow else { return }
+        guard !isBusy, canReopen(now: Date()), let last = lastFilm, phase != .ready || setup().blocker == nil else { return }
         var lines = camera.calibration.map(FilmFile.Lines.marked) ?? .unknown
         let before = phase
         phase = .starting
@@ -321,7 +320,6 @@ final class CaptureModel {
     func prepareNext() async {
         if case .finished(let last) = phase { blocks.choose(last.trial?.id, from: app.trials) }
         recording = nil
-        consentGiven = false
         drill = ""
         skipsWatch = false
         camera.forgetFraming()

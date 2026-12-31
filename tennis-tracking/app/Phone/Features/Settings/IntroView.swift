@@ -1,10 +1,10 @@
 import SwiftUI
 import TennisCore
 
-/// First run: what the app answers and the three steps to it, which hand holds the racket, how to set up, whose consent every session needs.
+/// First run: what the app answers and the three steps to it, which hand holds the racket, how to set up.
 @MainActor
 struct IntroView: View {
-    enum Page: Int, CaseIterable { case idea, hands, setup, consent }
+    enum Page: Int, CaseIterable { case idea, hands, setup }
 
     @Bindable var settings: AppSettings
     @State private var page: Page
@@ -19,7 +19,6 @@ struct IntroView: View {
             idea.tag(Page.idea)
             hands.tag(Page.hands)
             setup.tag(Page.setup)
-            consent.tag(Page.consent)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         .safeAreaInset(edge: .bottom, spacing: 0) { next.bottomBar() }
@@ -35,13 +34,13 @@ struct IntroView: View {
         IntroPage("Chào bạn", "Bạn hay hỏng cú khi nào?") {
             ZStack {
                 GoalRing(share: 0)
-                RingNumber("\(TennisConfig.missMinTotal)", "cú thuận tay cho câu trả lời đầu tiên").frame(width: 124)
+                RingNumber("\(TennisConfig.missMinTotal)", "cú thuận tay").frame(width: 124)
             }
         } content: {
             IntroStep("iphone.gen3", "Đặt iPhone sau góc sân", "App chỉ chỗ đặt và vạch sân")
             IntroStep("applewatch", "Đeo Watch rồi chơi", "App tự tìm ra từng cú. Vừa hỏng? Bấm Mark")
             IntroStep("hand.tap", "Chấm vào hay hỏng", "Chỉ cần bấm cú hỏng")
-            PagePart("Rồi app trả lời") {
+            PagePart("Đủ \(TennisConfig.missMinTotal) cú, app bắt đầu trả lời") {
                 Text("Bạn hỏng nhiều hơn khi đang chạy hay khi đã đứng lại, cuối buổi có hỏng nhiều hơn không, và đổi cách đánh có đỡ hỏng không.")
                     .font(.subheadline).foregroundStyle(Palette.faint)
             }
@@ -76,21 +75,12 @@ struct IntroView: View {
 
     private var side: CourtGuide.Corner { .forehand(of: settings.racketHand) }
 
-    private var consent: some View {
-        IntroPage("Trước khi quay", "Hỏi người cùng sân") { IntroSymbol(name: "person.2.fill") } content: {
-            IntroStep("person.2", "Nói trước với họ", "Cả người ở sân bên cạnh")
-            IntroStep("checkmark.circle", "App nhắc lại mỗi buổi", "Bạn xác nhận rồi mới quay được")
-            IntroStep("lock.iphone", "Video ở lại trong máy", "Số liệu chỉ lên web khi bạn đăng nhập và đồng ý")
-            MoreText(PrivacyText.paragraphs, title: PrivacyText.title).padding(.top, Space.m)
-        }
-    }
-
     // MARK: Going on
 
     private var next: some View {
         VStack(spacing: Space.m) {
             PageDots(page: page.rawValue, count: Page.allCases.count)
-            Button(page == .consent ? "Bắt đầu dùng" : "Tiếp", action: goOn).buttonStyle(.primary)
+            Button(page == Page.allCases.last ? "Bắt đầu dùng" : "Tiếp", action: goOn).buttonStyle(.primary)
         }
     }
 

@@ -27,7 +27,7 @@
         check('Chỗ đặt', 'Thấy đủ người chơi'),
         check('Vạch sân', st.marked ? 'Đã khớp' : 'Có vạch cũ, đánh dấu 2 ngày trước', function () { P.go(st.marked ? 'marking' : 'oldlines', { pulled: false, from: null }); }, 'check-lines', !st.marked),
         check('Watch', watch ? 'Sẵn sàng' : 'Quay không cần Watch', function () { P.go('film', { alone: watch }); }, 'alone', !watch),
-        check('Người và bài', P.say('drill'))]),
+        check('Bài tập', P.say('drill'))]),
       P.part([P.toggle('Tiết kiệm pin và dung lượng', st.saves, function () { P.go('film', { saves: !st.saves }); }, 'saves'), st.saves && P.small(P.say('saving')),
         btn('tt-link', 'Cách quay', function () { P.go('options', { from: 'film' }); }, 'tune')]),
       P.part([rec('Start', '', function () { P.go('filming', { asks: false, moved: false }); }, 'start')])

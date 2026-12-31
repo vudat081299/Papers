@@ -117,16 +117,13 @@ struct WatchStep: View {
 }
 
 @MainActor
-struct PeopleStep: View {
+struct DrillStep: View {
     let state: SetupState
     let act: (CaptureAction) -> Void
 
     var body: some View {
-        Toggle("Mọi người trên sân đã biết và đồng ý bị quay, có cả tiếng", isOn: Binding(get: { state.hasConsent }, set: { act(.consent($0)) }))
-            .font(.headline)
-            .switchLook()
         if !state.trials.isEmpty { trial }
-        Text("Bài tập").font(.headline)
+        Text("Tên bài").font(.headline)
         TextField("Ví dụ: thuận tay chéo sân", text: Binding(get: { state.drill }, set: { act(.drill($0)) }))
             .submitLabel(.done)
             .inputField()

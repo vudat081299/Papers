@@ -3,7 +3,7 @@ import TennisCore
 
 /// The four things to prepare, in order.
 enum SetupStep: Int, CaseIterable, Identifiable, Sendable {
-    case place, lines, watch, people
+    case place, lines, watch, drill
     var id: Int { rawValue }
 
     var title: String {
@@ -11,7 +11,7 @@ enum SetupStep: Int, CaseIterable, Identifiable, Sendable {
         case .place: return "Chỗ đặt"
         case .lines: return "Vạch sân"
         case .watch: return "Watch"
-        case .people: return "Người và bài"
+        case .drill: return "Bài tập"
         }
     }
 }
@@ -27,14 +27,12 @@ struct SetupState: Equatable, Sendable {
     enum Blocker: Equatable, Sendable {
         case camera, turn
         case unsafe(String)
-        case step(SetupStep)
 
         var text: String {
             switch self {
             case .camera: return "Đang mở camera…"
             case .turn: return "Xoay ngang iPhone"
             case .unsafe(let reason): return "Chưa quay được: \(reason)"
-            case .step(let step): return step == .people ? "Còn thiếu: mọi người đồng ý" : "Còn thiếu: \(step.title.lowercased())"
             }
         }
     }
@@ -76,7 +74,6 @@ struct SetupState: Equatable, Sendable {
     /// The session stopped last can go on; when it began.
     var reopens: String?
 
-    var hasConsent = false
     var drill = ""
     var recentDrills: [String] = []
     var trials: [TrialChoice] = []
@@ -91,16 +88,7 @@ struct SetupState: Equatable, Sendable {
         case .stop(let reason, _): return .unsafe(reason)
         case .fine, .warn: break
         }
-        if !isLandscape { return .turn }
-        return hasConsent ? nil : .step(.people)
-    }
-
-    /// Everybody agreed when that session began.
-    var canReopenNow: Bool {
-        switch blocker {
-        case nil, .step: return true
-        case .camera, .turn, .unsafe: return false
-        }
+        return isLandscape ? nil : .turn
     }
 
     /// Chosen for a trial, which cannot be played now.
@@ -118,7 +106,7 @@ struct SetupState: Equatable, Sendable {
         case .lines: return lines?.readiness
         case .watch where withoutWatch: return .info
         case .watch: return watchAdvice.isEmpty || watch.readiness == .error ? watch.readiness : .warning
-        case .people: return hasConsent ? .good : nil
+        case .drill: return drill.isEmpty && trialID == nil ? nil : .good
         }
     }
 
@@ -144,11 +132,10 @@ struct SetupState: Equatable, Sendable {
         case .lines: return lines?.summary ?? oldLines.map { "Có vạch cũ, đánh dấu \($0)" } ?? "Để sau, trên video ở nhà"
         case .watch where withoutWatch: return lacksWatchApp ? "Watch chưa cài app, buổi này sẽ không có từng cú" : "Quay không cần Watch"
         case .watch: return watch.readiness == .good && !watch.detail.isEmpty ? "\(watch.text), \(watch.detail.lowercased())" : watch.text
-        case .people:
-            guard hasConsent else { return "Bắt buộc, vì quay cả tiếng" }
+        case .drill:
             let trial = trials.first { $0.id == trialID }.map { "Phiên thử: \($0.name)" } ?? (trials.isEmpty ? "" : "Chưa chọn phiên thử")
             let play = [trial, drill].filter { !$0.isEmpty }
-            return play.isEmpty ? "Mọi người đã đồng ý" : play.joined(separator: ", ")
+            return play.isEmpty ? "Không bắt buộc" : play.joined(separator: ", ")
         }
     }
 

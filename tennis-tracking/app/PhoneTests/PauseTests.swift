@@ -101,12 +101,12 @@ final class PauseTests: XCTestCase {
 
     func testTheSessionBeforeCanGoOnFromTheSetUp() {
         var state = SetupState(watch: WatchLine("Đã kết nối với Watch", .good))
-        XCTAssertTrue(state.canReopenNow, "everybody agreed when it began")
+        XCTAssertNil(state.blocker)
         state.isLandscape = false
-        XCTAssertFalse(state.canReopenNow)
+        XCTAssertNotNil(state.blocker)
         state.isLandscape = true
         state.safety = .stop("Bộ nhớ iPhone sắp hết", advice: "Xoá bớt video.")
-        XCTAssertFalse(state.canReopenNow)
+        XCTAssertNotNil(state.blocker)
     }
 
     // MARK: Going on after a Stop

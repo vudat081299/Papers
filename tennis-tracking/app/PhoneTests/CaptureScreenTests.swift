@@ -59,9 +59,9 @@ final class CaptureScreenTests: XCTestCase {
 
     func testStartSaysWhatIsMissing() {
         var state = SetupState(watch: WatchLine("Đã kết nối với Watch", .good))
-        XCTAssertEqual(state.blocker, .step(.people))
-        state.hasConsent = true
-        XCTAssertNil(state.blocker, "lines and Watch may come later")
+        XCTAssertNil(state.blocker, "lines, Watch and drill may come later")
+        XCTAssertNil(state.readiness(.drill))
+        XCTAssertEqual(state.summary(.drill), "Không bắt buộc")
         state.safety = .warn("Pin còn 12%.")
         XCTAssertNil(state.blocker)
         state.isLandscape = false
@@ -81,15 +81,14 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertTrue(state.summary(.place).contains("7 m"))
         state.lines = LinesFit(points: 9, error: 0.04)
         state.watchAdvice = ["đổi tay"]
-        state.hasConsent = true
         state.drill = "Giao bóng"
         XCTAssertEqual(SetupStep.allCases.map(state.readiness), [nil, .good, .warning, .good])
         XCTAssertEqual(state.summary(.lines), "Tốt · lệch 4 cm")
-        XCTAssertEqual(state.summary(.people), "Giao bóng")
+        XCTAssertEqual(state.summary(.drill), "Giao bóng")
     }
 
     func testReadyMeansTheWatchToo() {
-        var state = SetupState(watch: WatchLine("Đã kết nối với Watch", .good), hasConsent: true)
+        var state = SetupState(watch: WatchLine("Đã kết nối với Watch", .good))
         XCTAssertEqual(state.title, "Sẵn sàng")
         state.watch = WatchLine(availability: .unreachable, status: nil)
         XCTAssertNil(state.blocker)
@@ -97,7 +96,7 @@ final class CaptureScreenTests: XCTestCase {
     }
 
     func testFilmingWithoutAWatchAsksForNone() {
-        var state = SetupState(watch: WatchLine(availability: .notPaired, status: nil), hasWatch: false, withoutWatch: true, hasConsent: true)
+        var state = SetupState(watch: WatchLine(availability: .notPaired, status: nil), hasWatch: false, withoutWatch: true)
         XCTAssertEqual(state.title, "Sẵn sàng")
         XCTAssertEqual(state.readiness(.watch), .info)
         XCTAssertEqual(state.summary(.watch), "Quay không cần Watch")

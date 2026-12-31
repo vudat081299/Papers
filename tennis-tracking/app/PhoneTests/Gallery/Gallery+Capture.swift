@@ -104,10 +104,10 @@ extension Gallery {
         GalleryPage("capture-setup-old-lines", isWide: true) { try await camera($0, .setup(offered)) },
         GalleryPage("capture-step-lines-old", isWide: true) { try await camera($0, .setup(offered), step: .lines) },
         GalleryPage("capture-step-lines-old-tall") { try await camera($0, .setup(offered), step: .lines) },
-        step("place", .place), step("lines", .lines), step("watch", .watch), step("people", .people),
+        step("place", .place), step("lines", .lines), step("watch", .watch), step("drill", .drill),
         GalleryPage("capture-step-place-tall") { try await camera($0, .setup(troubled), step: .place) },
         GalleryPage("capture-step-watch-tall") { try await camera($0, .setup(troubled), step: .watch) },
-        GalleryPage("capture-step-people-tall") { try await camera($0, .setup(prepared), step: .people) },
+        GalleryPage("capture-step-drill-tall") { try await camera($0, .setup(prepared), step: .drill) },
     ]
 
     private static func step(_ name: String, _ step: SetupStep) -> GalleryPage {
@@ -121,7 +121,6 @@ extension Gallery {
         state.framing = FramingCheck(heights: [0.18], feetCut: false, lens: .ultraWide)
         state.lines = LinesFit(points: 11, error: 0.04)
         state.isFocusLocked = true
-        state.hasConsent = true
         state.drill = "Thuận tay chéo sân"
         state.trials = [SetupState.TrialChoice(id: "a", name: "Đánh sâu")]
         state.trialID = "a"

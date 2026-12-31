@@ -1209,7 +1209,7 @@
         "**Watch chỉ xoá bản ghi** sau khi iPhone xác nhận đã nhận đủ.",
         "**Video, tiếng và mẫu cảm biến gốc không bao giờ lên máy chủ.** Chúng chỉ rời iPhone khi người chơi tự chép sang máy khác. Số liệu từng cú chỉ lên máy chủ khi người chơi đã đăng nhập và đồng ý.",
         "**Máy đã đổi chỗ thì không đoán chỗ đứng.** Để trống tới khi người chơi đánh dấu lại hay xác nhận vạch.",
-        "**Hỏi trước khi quay người khác.** App chỉ cho quay khi người chơi xác nhận mọi người đã đồng ý.",
+        "**Hỏi trước khi quay người khác.** Đây là việc của người quay; app không hỏi thay.",
         "**Chỉ so một người với chính họ.** Hai người khác nhau về chiều cao, tay, đồng hồ và sân, nên đặt hai con số cạnh nhau sẽ hiểu sai.",
         "**Con số nào cũng kèm số cú**, và không nói nguyên nhân khi mới thấy hai điều đi cùng nhau."
        ]
@@ -2788,7 +2788,7 @@
         [
          "**Start**",
          {
-          "text": "Camera đã mở, iPhone nằm ngang, còn pin và chỗ trống, và đã bật “Mọi người trên sân đã biết và đồng ý bị quay, có cả tiếng”. Chỗ đặt, vạch sân và Watch chưa xong vẫn quay được",
+          "text": "Camera đã mở, iPhone nằm ngang, còn pin và chỗ trống. Chỗ đặt, vạch sân và Watch chưa xong vẫn quay được",
           "label": "When it can be done"
          },
          {
@@ -6629,7 +6629,7 @@
        "items": [
         "**Đeo Watch** ở tay cầm vợt. Mở app trên Watch một lần để cho phép các quyền nó hỏi.",
         "**Dựng iPhone nằm ngang**, sau góc sân phía thuận tay, cao hơn đầu bạn. Xem [chỗ đặt máy](#camera-placement).",
-        "Trên iPhone bấm **Quay**, mở mục **Người và bài**, bật “Mọi người trên sân đã biết và đồng ý”.",
+        "Trên iPhone bấm **Quay**, mở mục **Bài tập** và đặt tên bài nếu muốn so các buổi cùng bài.",
         "Mở mục **Vạch sân**, kéo khung vàng cho trùng vạch thật. Chưa kịp thì để sau, làm trên video ở nhà. Xem [cách đánh dấu](#stage-court).",
         "Bấm **Start** trên iPhone. Watch tự ghi theo.",
         "Chờ **viền màn hình xanh**, rồi vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa.",

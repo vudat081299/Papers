@@ -29,7 +29,6 @@ extension CaptureModel {
         if isOnWrongWrist { state.watchAdvice.append(HandText.otherWrist + " " + HandText.howToChange) }
         if canReopen(now: now) { state.reopens = lastFilm?.info.startedDate.map(Format.time) }
         state.senses = senseState(isFilming: false)
-        state.hasConsent = consentGiven
         state.drill = drill
         state.recentDrills = SetupState.recentDrills((app.sessions ?? []).map(\.info.drill))
         state.trialID = blocks.current?.trial.id
@@ -108,7 +107,6 @@ extension CaptureModel {
         case .lockFocus(let isOn): Task { await camera.setLocked(isOn) }
         case .save(let isOn): app.settings.capture.saves = isOn
         case .skipWatch(let isOn): skipsWatch = isOn
-        case .consent(let isGiven): consentGiven = isGiven
         case .drill(let name): drill = name
         case .trial(let id): blocks.choose(id, from: openTrials)
         case .dim(let isOn): picture.setDimmed(isOn)

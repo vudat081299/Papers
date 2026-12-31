@@ -35,7 +35,7 @@ struct SetupPanel: View {
             if case .stop(let reason, let advice) = state.safety { Notice(.warning, title: reason, text: advice) }
             if let time = state.reopens {
                 Button { act(.reopen) } label: { RecordLabel("Ghi tiếp buổi \(time)") }.buttonStyle(.fieldGlass)
-                .disabled(!state.canReopenNow)
+                .disabled(state.blocker != nil)
             }
             VStack(spacing: 0) {
                 ForEach(SetupStep.allCases) { step in
@@ -49,11 +49,7 @@ struct SetupPanel: View {
 
     @ViewBuilder private var start: some View {
         if let blocker = state.blocker {
-            Button(blocker.text) {
-                if case .step(let step) = blocker { open = step }
-            }
-            .buttonStyle(.fieldGlass)
-            .disabled(!blocker.leadsSomewhere)
+            Button(blocker.text) {}.buttonStyle(.fieldGlass).disabled(true)
         } else {
             Button { act(.start) } label: { RecordLabel("Start") }.buttonStyle(.field)
         }
@@ -80,7 +76,7 @@ struct SetupPanel: View {
                 case .place: PlaceStep(state: state, showsGuide: $showsGuide, act: act)
                 case .lines: LinesStep(state: state, act: act)
                 case .watch: WatchStep(state: state, act: act)
-                case .people: PeopleStep(state: state, act: act)
+                case .drill: DrillStep(state: state, act: act)
                 }
             }
         }
@@ -112,10 +108,6 @@ private struct SavingSwitch: View {
             Button("Cách quay") { act(.tune) }.buttonStyle(.text)
         }
     }
-}
-
-private extension SetupState.Blocker {
-    var leadsSomewhere: Bool { if case .step = self { return true } else { return false } }
 }
 
 @MainActor
