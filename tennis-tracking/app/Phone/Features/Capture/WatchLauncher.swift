@@ -5,17 +5,10 @@ import TennisCore
 /// with the wrist down.
 @MainActor
 final class WatchLauncher {
-    private let store = HKHealthStore()
+    private let store = HealthAccess.store
 
-    /// Asked while the camera is being set up, not at Start. Reads nothing.
-    func ask() async {
-        guard HKHealthStore.isHealthDataAvailable(), store.authorizationStatus(for: .workoutType()) == .notDetermined else { return }
-        do {
-            try await store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [])
-        } catch {
-            Log.fail(.watch, "ask for Health", error)
-        }
-    }
+    /// Asked while the camera is being set up, not at Start.
+    func ask() async { await HealthAccess.ask() }
 
     var isRefused: Bool { store.authorizationStatus(for: .workoutType()) == .sharingDenied }
 

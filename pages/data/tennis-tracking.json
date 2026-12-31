@@ -6129,7 +6129,7 @@
        ],
        "caption": "Hai quãng đường không bao giờ cộng hay thay cho nhau. Buổi thiếu một số thì không góp vào tổng, và trang ghi bao nhiêu buổi có số; không buổi nào có thì là “–”, không phải 0."
       },
-      "**Nhịp tim tối đa** là số người chơi tự gõ (120–230), không có thì 220 trừ tuổi, tính từ năm sinh gõ trong Cài đặt; không có cả hai thì không có vùng. Năm sinh chỉ nằm trên iPhone; app không đọc ngày sinh từ app Sức khoẻ. Số tự gõ được gửi theo buổi lên web để hai bên cùng vùng.",
+      "**Nhịp tim tối đa** là số người chơi tự gõ (120–230), không có thì 220 trừ tuổi, tính từ năm sinh trong Cài đặt; không có cả hai thì không có vùng. Năm sinh, giới tính, chiều cao, cân nặng chỉ nằm trên iPhone: mục nào chưa gõ thì app lấy từ app Sức khoẻ, mục đã gõ mà khác thì app hỏi trước khi thay. Hiện mới dùng năm sinh. Nhịp tim tối đa đang dùng được gửi theo buổi lên web để hai bên cùng vùng.",
       "Xem ở đâu: trang **Thể lực** trên iPhone (mở từ một dòng ở Buổi chơi và từ một buổi), và tab Health của [Tennis Dashboard](tennis-dashboard.html). Buổi ghi bằng bản cũ, không có Watch, hay chưa cho đọc số ấy thì số trống.",
       {
        "type": "callout",
@@ -7009,6 +7009,7 @@
         "settings-live": "Hình trễ %a so với lúc vung. Gửi thưa thì Watch đỡ việc, hình trễ hơn.",
         "settings-delays": "chừng nửa giây | 1–2 giây | 2–4 giây | 5–10 giây",
         "settings-account": "Đăng nhập hoặc tạo tài khoản, không bắt buộc",
+        "settings-body": "Mục nào bạn chưa nhập thì app tự lấy từ app Sức khoẻ.",
         "settings-place": "Video, tiếng và mẫu cảm biến gốc chỉ nằm trên iPhone và Watch của bạn.",
         "account-in": "Màn này chỉ để xem thử, không gửi gì đi. Trong app có cả tạo tài khoản và đặt lại mật khẩu.",
         "account-ask": "App nói rõ gửi gì trước, và chưa gửi gì cho tới khi bạn đồng ý.",
@@ -7883,12 +7884,12 @@
          "Video và tiếng"
         ],
         [
-         "Chỗ đứng, đường chạy; nhịp tim, năng lượng, quãng đường Watch nếu có; nhịp tim tối đa nếu tự gõ",
+         "Chỗ đứng, đường chạy; nhịp tim, năng lượng, quãng đường Watch nếu có; nhịp tim tối đa đang dùng",
          "Mẫu cảm biến gốc"
         ],
         [
          "Ngày giờ, bài tập, tay cầm vợt, loại máy, kết quả thử nghiệm, một mã người chơi ngẫu nhiên",
-         "Tên người chơi, năm sinh. Máy chủ chỉ có email dùng để đăng nhập"
+         "Tên người chơi, năm sinh, giới tính, chiều cao, cân nặng. Máy chủ chỉ có email dùng để đăng nhập"
         ]
        ],
        "caption": "Gửi lại một buổi thì thay bản cũ. Người quản lý máy chủ xem được các số liệu này."

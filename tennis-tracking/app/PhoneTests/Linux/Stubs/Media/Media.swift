@@ -117,6 +117,8 @@ extension ProcessInfo {
     var thermalState: ThermalState { .nominal }
 }
 
+extension BodySource { static let health = BodySource() }
+
 /// Stands in for the one that needs HealthKit.
 @MainActor
 final class WatchLauncher {

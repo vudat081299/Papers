@@ -31,6 +31,7 @@ struct TennisTrackingApp: App {
                 case .active:
                     delegate.launch.app?.analysis.unhold("background")
                     delegate.launch.app?.cloud.wake()
+                    if let body = delegate.launch.app?.body { Task { await body.refresh(asks: false) } }
                 default: break
                 }
             }

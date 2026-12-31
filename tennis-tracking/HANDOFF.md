@@ -19,6 +19,7 @@ Thử trên iPhone và Watch thật, theo thứ tự:
 
 1. Cài app theo mục Cài app của `README.md`.
 2. Ở nhà: Watch ghi 15 phút, tắt màn hình, gửi sang iPhone. Xem số mẫu và khoảng trống app báo.
+   - Mở Cài đặt lần đầu: iOS hỏi quyền đọc Sức khoẻ một lần, rồi bốn mục tự điền. Gõ chiều cao khác: nút đồng bộ hiện, hộp hỏi ghi đúng chỗ khác. Từ chối quyền: các ô trống, gõ tay vẫn được.
    - Lần mở đầu, Watch xin quyền ghi buổi tập và đọc nhịp tim. Máy đã cho quyền từ bản cũ cũng phải được hỏi lần nữa.
    - Quãng đường: đi bộ 100 m trong lúc ghi rồi so `distance_m`. Từ chối quyền ấy thì buổi vẫn ghi, trang Thể lực hiện –. Ghi tiếp một buổi: quãng đường phải cộng lại.
    - Mở Xem trực tiếp trên iPhone: Start từ iPhone, vung vài cú, mang Watch ra xa 10 giây rồi quay lại, Stop. Xem đường vẽ có mượt, cú hiện chậm bao lâu, buổi có đủ mẫu không. Lúc xem trực tiếp Watch chưa gửi file: đóng màn thì file phải tới ngay. Mở iPhone khi Watch đã ghi sẵn một mình, thử lại.

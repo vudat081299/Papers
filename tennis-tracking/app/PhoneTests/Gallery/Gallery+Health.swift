@@ -21,6 +21,21 @@ extension Gallery {
             }
             .screenBackground()
         },
+        GalleryPage("health-body", seconds: 2) { _ in
+            let settings = player(birthYear: 1990, own: nil)
+            settings.body.type([.birthYear: 1990, .height: 170, .weight: 70])
+            let sync = BodySync(settings: settings, source: BodySource(read: { [.birthYear: 1990, .sex: 2, .height: 172, .weight: 68] }))
+            await sync.refresh(asks: false)
+            let empty = player(birthYear: nil, own: nil)
+            return ScrollView {
+                VStack(spacing: Space.l) {
+                    BodyCard(settings: settings, sync: sync)
+                    BodyCard(settings: empty, sync: BodySync(settings: empty, source: BodySource()))
+                }
+                .padding(Space.l)
+            }
+            .screenBackground()
+        },
         GalleryPage("health-in-session", seconds: 3) { data in
             HeroPage {
                 HeroTitle("Trang của một buổi", "Phần thể lực").padding(.horizontal, Space.page)
@@ -40,7 +55,8 @@ extension Gallery {
     /// In a store of their own, so that the pages of the app keep theirs.
     private static func player(birthYear: Int?, own: Int?) -> AppSettings {
         let settings = AppSettings(store: UserDefaults(suiteName: "gallery-\(UUID().uuidString)") ?? .standard)
-        (settings.birthYear, settings.ownHeartMax) = (birthYear, own)
+        settings.body.type(birthYear.map { [.birthYear: $0] } ?? [:])
+        settings.ownHeartMax = own
         return settings
     }
 }

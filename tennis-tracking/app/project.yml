@@ -60,7 +60,7 @@ targets:
         NSPhotoLibraryAddUsageDescription: Lưu video bạn vừa xuất vào Ảnh. App không đọc ảnh nào của bạn.
         NSMotionUsageDescription: Nhận ra khi iPhone bị xê dịch lúc đang quay, để không ghi sai chỗ đứng của bạn. Số đo này không được lưu.
         NSHealthUpdateUsageDescription: Khi bạn bấm Start, iPhone mở app trên Apple Watch và Watch ghi một buổi tập tennis vào Sức khoẻ. Không có quyền này, iPhone có thể không tự mở được app trên Watch.
-        NSHealthShareUsageDescription: Watch đọc nhịp tim, năng lượng và quãng đường trong lúc ghi buổi chơi, để bạn xem trên iPhone. Số đo chỉ rời máy khi bạn đăng nhập và đồng ý gửi lên web.
+        NSHealthShareUsageDescription: iPhone đọc năm sinh, giới tính, chiều cao, cân nặng để điền sẵn trong Cài đặt; các mục này ở lại trên máy này. Watch đọc nhịp tim, năng lượng và quãng đường trong lúc ghi buổi chơi, để bạn xem trên iPhone. Số đo của Watch và nhịp tim tối đa tính từ tuổi chỉ rời máy khi bạn đăng nhập và đồng ý gửi lên web.
         # Copy session folders to a Mac with a cable or the Files app.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
@@ -68,7 +68,7 @@ targets:
     entitlements:
       path: Phone/TennisTracking.entitlements
       properties:
-        # Only to open the Watch app from the iPhone.
+        # To open the Watch app from the iPhone, and to read the player's body.
         com.apple.developer.healthkit: true
 
   TennisTrackingWatch:
