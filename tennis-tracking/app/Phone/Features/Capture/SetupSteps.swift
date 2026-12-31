@@ -60,7 +60,7 @@ struct LinesStep: View {
     var body: some View {
         if let lines = state.lines {
             StatusPill(severity: lines.agreement, text: "Vạch: \(lines.text)")
-            Text((lines.isSnapped ? "" : "Đã kiểm \(lines.points) điểm. ") + "Vạch vàng phải trùng vạch thật.").font(.subheadline)
+            Text("Vạch vàng phải trùng nửa sân của bạn.").font(.subheadline)
             if let concern = lines.concern { Notice(lines.standing?.level == .poor ? .warning : .info, title: concern.title, text: concern.text) }
             if let missing = lines.missing { Notice(.info, title: missing.title, text: missing.remedy(canWiden: state.hasLensChoice && state.lens == .wide)) }
         } else if let age = state.oldLines {

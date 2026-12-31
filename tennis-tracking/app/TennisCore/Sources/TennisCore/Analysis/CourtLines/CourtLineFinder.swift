@@ -19,6 +19,12 @@ public struct CourtLineFinder: Sendable {
         return found.drawing.lines
     }
 
+    /// The best of the sure answers, when nobody knows which lens took the picture.
+    public static func snap(_ lines: Homography, with finders: [CourtLineFinder]) -> Homography? {
+        let drawing = CourtDrawing(lines)
+        return finders.compactMap { $0.pull(drawing) }.filter(\.judgement.isSure).max { $0.judgement.rank < $1.judgement.rank }?.drawing.lines
+    }
+
     public func check(_ lines: Homography) -> Check { check(CourtDrawing(lines), against: pull(CourtDrawing(lines))) }
 
     // MARK: The parts of an answer

@@ -34,7 +34,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"/"thinned"`: đủ hình, đã bỏ hẳn lúc nghỉ, hay chỗ nào cũng có hình nhưng lúc nghỉ hoặc lúc sân trống thưa hơn; `from_t, to_t`: lúc bấm Start đầu tiên, Stop cuối cùng; có thể có `paused_s`: tổng số giây ở giữa mà người chơi đã tạm dừng hay đã dừng rồi ghi tiếp; `options`: cách quay người chơi đã chọn, xem mục 4, Quay tiết kiệm; `without_watch: true` khi người chơi quay không cần Watch |
 | `plays.json` | iPhone | `config`, `hits: [t_video]`, `plays: [{start_t, end_t, hits, strokes, sure}]`, giờ video; xoá làm lại được |
 | `curves.json` | iPhone | `from_s, step_s, wrist_from_s, wrist_step_s, curves: [{event_id, t_watch, curve, snap_s, wrist, height_deg, roll_deg}]`: đường cong tốc độ, lúc giật, đường cổ tay và tư thế tay của mọi cú (trừ `none`), như ở mục 7; chỉ có khi Watch ở tay cầm vợt; xoá làm lại được |
-| `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m, place, snapped}`; `snapped: true` khi app đã kéo vạch vào vạch sơn: `points` là bốn góc khung sân trên các vạch ấy, không phải chỗ người chơi kéo, nên `rms_m` gần 0 và không nói gì; không kéo thì không có khoá này, và `points` là các giao điểm người chơi đã xác nhận trong hình; điểm trong `points` có thể nằm ngoài hình; `place` là `corner` (sau góc sân) hay `net` (ở lưới, nhìn về người chơi), thiếu là `corner`; mục báo máy đã đổi chỗ có thêm `unknown`, `settled_t`, xem mục 4, Máy bị xê dịch |
+| `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m, place, snapped}`; `snapped: true` khi app đã kéo vạch vào vạch sơn: `points` là bốn chấm kéo được, nằm trên các vạch ấy, không phải chỗ người chơi kéo, nên `rms_m` gần 0 và không nói gì; không kéo thì không có khoá này, và `points` là các chấm người chơi đã kéo, bốn điểm thì `rms_m` luôn bằng 0; điểm trong `points` có thể nằm ngoài hình; `place` là `corner` (sau góc sân) hay `net` (ở lưới, nhìn về người chơi), thiếu là `corner`; mục báo máy đã đổi chỗ có thêm `unknown`, `settled_t`, xem mục 4, Máy bị xê dịch |
 | `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
 | `strokes.json` | model | `model_version, config` (hằng số đã dùng; đổi thì app gọi tên lại)`, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
 | `labels.json` | người | mảng `{event_id, t_watch, kind, deleted, author, updated_at}`; model không bao giờ ghi vào |
@@ -274,7 +274,7 @@ Mọi hằng số chung nằm ở một chỗ: `TennisCore/Config.swift` và `te
 | Nghe vỗ tay lúc đang vỗ (Watch) | cùng luật Tìm vỗ tay. Sai nhịp thì tính lại từ cái vỗ mới nhất; quá 0.75 s sau cái đầu hoặc 1.6 s sau cái thứ hai thì về không. Đủ ba khi đã qua 0.25 s sau cái thứ ba. Chỉ là Watch cảm thấy, không nói hai đồng hồ đã khớp | như Tìm vỗ tay |
 | Khớp giờ | `t_video = a·t_watch + b`. Vỗ tay phải hợp với chuỗi cú, xem “Chọn giờ” bên dưới. Từ các cụm vỗ tay: trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
 | Khớp bằng chuỗi cú | thử độ lệch mỗi 0.05 s, đếm cặp gần nhau < 0.15 s, lấy đỉnh cao nhất; rồi lấy trung vị độ lệch của các cặp. Mỗi bên cần ≥ 20 cú, và phải có ≥ 20 cặp trùng. **Rõ** khi `nhất − nhì ≥ 1.5·√nhì`; `nhì` là số cặp nhiều nhất ở độ lệch cách chỗ nhất trên 0.5 s | mô phỏng 150 buổi toàn nhiễu: `(nhất − nhì)/√nhì` cao nhất 1.03 |
-| Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện sau góc sân đòi ≥ 8 điểm, ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét), ≥ 4 điểm ở nửa sân gần, và rms của riêng các điểm `near_…` ≤ 0.35 m; ở lưới xem “Chỗ đặt máy” bên dưới |
+| Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | 4 điểm trở lên; app lấy bốn chấm ở nửa sân người chơi, xem “Đánh dấu vạch” bên dưới |
 | Bám người (chỉ app làm) | Kalman vận tốc không đổi (4 trạng thái) cho người chơi và cho từng người khác; ghép mỗi người với khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m (`Δt` tối đa 1 s); quá 1 s không thấy thì mất dấu; người khác được nhớ thêm 3 s | nhiễu đo 0.15 m, gia tốc 3 m/s²; phân vân 0.3, sau khi đứt quãng 0.7 |
 | Làm mượt | cùng Kalman ấy, chạy xuôi rồi ngược (Rauch–Tung–Striebel) | như trên |
 | Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between`; ở nửa sân xa (`x > 11.885`): trống |
@@ -341,37 +341,32 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 |---|---|---|
 | Chỗ đặt | sau góc sân 6 m (0.5×), 7 m (1×), cao 2 m | cạnh cột lưới, cao 3 m nếu dựng được, ít nhất 2 m, trên chân máy hay gậy nối (cột chỉ cao 1.07 m), nhìn về giữa vạch cuối; chỉ 1× |
 | Giao điểm thấy được | gần hết 21 điểm | 8: năm trên vạch cuối, ba trên vạch giao bóng |
-| Tối thiểu | 8 điểm, 4 ở nửa sân gần, 2 trên vạch cuối gần | 6 điểm, 3 trên vạch cuối, 2 trên vạch giao bóng |
-| rms tối đa của các điểm `near_…` | 0.35 m | 0.25 m |
+| rms của các điểm `near_…` quá mức này thì báo “Chưa đạt”, không chặn | 0.35 m | 0.25 m |
 
 `rms_m` trong file vẫn tính trên mọi điểm. Điểm nửa sân xa không dùng để chặn: ở 0.5× lệch một điểm ảnh ở đó đã hơn nửa mét mà không đổi chỗ đứng của người chơi.
 
 #### Đánh dấu vạch
 
-Màn hình thu nhỏ ảnh trên nền đen và vẽ khung sân với bốn góc kéo được: bốn góc sân đôi; ở lưới là hai đầu vạch cuối và hai đầu vạch giao bóng phía người chơi (`CameraPlace.handles`). Bắt đầu từ khung mẫu của chỗ đặt và ống kính; đã có vạch thì từ vạch ấy.
+Màn hình thu nhỏ ảnh trên nền đen và vẽ vạch của **nửa sân người chơi** với bốn chấm kéo được: hai đầu vạch cuối (biên đôi), hai đầu vạch giao bóng (biên đơn), ở mọi chỗ đặt (`CameraPlace.handles`). Bắt đầu từ khung mẫu của chỗ đặt và ống kính; đã có vạch thì từ vạch ấy.
 
-- Góc ngoài hình thì kéo ra nền đen. Nền luôn chừa 12% bề rộng ảnh quanh ảnh và các góc; thả tay thì ảnh tự nhỏ lại nếu cần (`PictureBoard`).
-- “Tiếp tục”: thử `snap` (mục Dò vạch sân). Chắc thì hiện vạch đã kéo, bấm “Dùng vạch này” là xong.
-- Không chắc, ở 0.5× hay trên video thì bốn điểm chưa kiểm được gì, vì luôn khớp nhau. App hỏi thêm giao điểm thấy trong hình, từng điểm một, đặt sẵn ở chỗ khung vẽ: “Đúng rồi” hoặc kéo lại (`CrossingCheck`). Hỏi vạch giao bóng gần trước: góc đặt nhầm vạch thì lộ ra ở đó. Đủ luật ở bảng trên thì thôi hỏi.
-- Góc ngoài hình chỉ là đoán: giữ khung lúc đang hỏi, không vào phép tính cuối, không được đếm.
-- Đủ điểm mà có điểm lệch khỏi khung quá 8 điểm ảnh (hình rộng 1920): hỏi lại điểm lệch nhất, rồi từng góc, mỗi điểm một lần, đặt ở chỗ các điểm khác chỉ tới. Luật tính bằng mét không thấy góc xa nhầm vạch, và ở lưới để lọt một góc nhầm vạch làm chỗ đứng sai 3 m (mô phỏng). Sau đó vẫn theo luật ở bảng trên.
-- Trong hình không đủ giao điểm thì nói ngay: xoay máy, dùng 0.5×, hoặc lùi máy.
-- Khung bị lật hay chéo (có góc nằm sau camera) thì không đi tiếp được.
-- Giới hạn: người bấm “Đúng rồi” mà không nhìn thì các điểm khớp nhau tuyệt đối, app không biết được. Kính lúp luôn mở ở điểm đang hỏi để dễ thấy.
+- Chấm ngoài hình thì kéo ra nền đen. Nền luôn chừa 12% bề rộng ảnh quanh ảnh và các chấm; thả tay thì ảnh tự nhỏ lại nếu cần (`PictureBoard`).
+- “Thêm nửa sân đối thủ”, không bắt buộc: thêm hai góc xa, đặt sẵn ở chỗ bốn chấm kia chỉ tới; phép đổi là bình phương tối thiểu trên sáu điểm. Máy ở lưới không có, vì nửa ấy ở sau máy. Không thêm thì chỉ vẽ vạch tới lưới (`CalibrationRecord.fitsFarHalf`): từ bốn chấm lệch 4 / 8 điểm ảnh, góc xa lệch chừng 12–16 / 24–32 điểm ảnh ở mức giữa (mô phỏng), đủ thấy bằng mắt.
+- “Dùng vạch này”: thử `snap` (mục Dò vạch sân). Chắc thì hiện vạch đã kéo để người chơi xem, bấm lần nữa là dùng; “Kéo lại” là về vạch của mình, và app không kéo nữa. Không chắc thì dùng ngay vạch người chơi kéo.
+- Không hỏi lại điểm nào, không đòi số điểm, không chặn theo sai số: ngón tay lệch vài điểm ảnh là thường, và hình không cần thấy hết sân.
+- Khung bị lật hay chéo (có chấm nằm sau camera) thì không đi tiếp được.
+- Giới hạn: bốn điểm luôn khớp nhau, nên chấm đặt nhầm vạch (biên đơn thay biên đôi) mà `snap` không chắc thì app không biết. Các vạch bên trong được vẽ theo để mắt thấy.
 
 Hình thiếu từ 10% chỗ hay đánh (x từ −2 tới 4 m, cả bề ngang) thì app nói thiếu góc nào và sửa thế nào: xoay máy, 0.5×, lùi hay nâng máy (`MissingGround`). Chỉ báo, không chặn.
 
-Mô phỏng hai ngưỡng ấy, sai chạm vạch 2 / 3 điểm ảnh mỗi trục. “Lọt” là phần bị chạm lệch làm chỗ đứng sai trên 1 m mà app vẫn nhận, ở 30 / 60 điểm ảnh.
+Cái giá của việc không xác nhận thêm điểm, **mô phỏng**: máy cao 2 m, chân người lệch 8 điểm ảnh, sai chỗ đứng (cả hai chiều) giữa / p95, mét. Dòng cuối của mỗi chỗ là cách cũ. `snap` chắc thì sai số kéo tay không còn.
 
-| | Từ chối nhầm | Lọt |
-|---|---|---|
-| Sau góc, 0.5×, 21 điểm | 0.1% / 6.5% | 11% / 1% |
-| Sau góc, 0.5×, 8 điểm | 0.3% / 7.1% | 20% / 9% |
-| Sau góc, 1×, 8 điểm | 0% / 0.1% | 49% / 15% |
-| Ở lưới 2 m, 1×, 8 điểm | 0% / 1.9% | 1% / 0% |
-| Ở lưới 2 m, 1×, 6 điểm | 0.1% / 1.7% | 33% / 13% |
-
-Điểm app hỏi lại trước là điểm mà bỏ nó đi thì các điểm còn lại khớp nhau nhất, tính bằng điểm ảnh. Mô phỏng 8 điểm sau góc, 0.5×: đúng điểm chạm sai 97%; chọn điểm lệch nhiều mét nhất đúng 51%, chọn điểm kéo chỗ đứng đi xa nhất đúng 27%.
+| Chỗ đặt | Bốn chấm, tay lệch 4 điểm ảnh | Bốn chấm, tay lệch 8 | Tám giao điểm, tay lệch 2.5 |
+|---|---|---|---|
+| Sau góc 6 m, 0.5× | 0.40 / 1.28 | 0.59 / 1.88 | 0.29 / 1.14 |
+| Sau góc 6 m, 1× | 0.21 / 0.68 | 0.31 / 0.88 | 0.15 / 0.61 |
+| Sau giữa vạch cuối 6 m, 0.5× | 0.33 / 0.93 | 0.48 / 1.30 | 0.21 / 0.79 |
+| Bên hông sân, 0.5× | 0.36 / 1.76 | 0.48 / 2.29 | 0.31 / 1.56 |
+| Cột lưới, 1× | 0.34 / 1.19 | 0.42 / 1.50 | 0.31 / 1.09 |
 
 Sai chỗ đứng, **mô phỏng**. Nhiễu chân người chỉnh cho khớp số đo thật sau góc sân (giữa 0.15 m, p95 0.40 m), bằng hai cách: 8 điểm ảnh ở mọi khoảng cách, hoặc 2.5% chiều cao người trong hình. Số thật ở lưới chưa đo; nó có thể nằm giữa hai cách. Sai chạm vạch 2–3 điểm ảnh, hình 1920 × 1080. Số mô phỏng chỉ tính chiều dọc sân (độ sâu); số đo thật 0.15 / 0.40 m tính cả hai chiều, nên hai bên không so thẳng với nhau được. “Sai vùng” là phần cú bị xếp sang vùng đứng khác.
 
@@ -449,8 +444,8 @@ Kéo các vạch vẽ còn lệch về đúng vạch sơn trong một ảnh xám
 
 - `snap`: trả vạch đã kéo khi chắc, `nil` khi không.
 - `check`: kéo vạch cũ rồi so hai bản vẽ ở vùng từ 2 m sau tới 4 m trong vạch cuối, phần thấy được. Lệch nhiều nhất ≤ 0.3 m là `fits`, hơn là `moved`; không chắc là `unsure`. Đây là gợi ý, người chơi quyết.
-- Lúc người chơi bấm “Tiếp tục” sau khi kéo bốn góc: `snap`. Chắc thì vẽ vạch đã kéo; bấm “Dùng vạch này” là dùng, “Kéo lại bốn góc” là về khung của mình, và app không kéo nữa. Không chắc thì hỏi thêm giao điểm (mục Đánh dấu vạch).
-- App chỉ dùng ở 1×, lúc camera đang mở: tiêu cự lấy từ góc nhìn camera báo. 0.5× chưa đo; đánh dấu trên video thì không biết ống kính.
+- Gọi lúc người chơi bấm “Dùng vạch này”, xem “Đánh dấu vạch”.
+- Lúc camera mở: tiêu cự lấy từ góc nhìn camera báo, sau khi camera đã nắn thẳng hình. Đánh dấu trên video thì không biết ống kính: thử tiêu cự của cả 0.5× lẫn 1×, lấy bản chắc và khớp hơn. Chỉ 1× đã đo trên ảnh thật; 0.5× mới thử trên ảnh vẽ, nên người chơi luôn xem lại vạch đã kéo.
 - Chỉ kéo từ: góc lệch tới chừng 20 điểm ảnh, máy bị xoay tới chừng 80 điểm ảnh, máy đặt lại trong khoảng 0.3 m. Đã sang chỗ khác thì không kéo từ vạch cũ.
 - Cần tiêu cự của ống kính, tính bằng điểm ảnh của ảnh ấy, sai không quá khoảng 10%.
 - Không tìm vạch từ ảnh trống: ở cột lưới cách ấy sai mà vẫn chắc 2.9%, quá mức 2% đã chọn.

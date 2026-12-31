@@ -133,13 +133,13 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Mất**: vị trí chỉ tin được từ 0.4 giây trước tới 0.2 giây sau lúc giật, sai 5–12 cm khi người chơi đang tăng tốc; cần thấy cú giật; chưa đủ cú thì chưa biết có mấy kiểu.
 - **Xem lại khi**: có mẫu từ Apple Watch thật, trước hết là cỡ của cú giật.
 
-## 17. Chạm vạch sân: app tennis chỉ xét sai số ở nửa sân người chơi
+## 17. Đánh dấu vạch sân: app tennis chỉ cần nửa sân người chơi và không hỏi lại điểm nào
 
-- **Chọn**: chặn khi rms của các điểm ở nửa sân gần máy quá 0.35 m (máy ở lưới: 0.25 m); điểm nửa sân xa vẫn dùng để tính nhưng không chặn.
-- **Phương án khác**: rms của mọi điểm ≤ 0.7 m; đo bằng điểm ảnh.
-- **Được**: người chạm cẩn thận ở ống 0.5× không còn bị trả lại: mô phỏng sai 2 điểm ảnh, đủ 21 điểm, từ chối nhầm từ 27% còn 0.1%.
-- **Mất**: chỉ có 8 điểm thì chạm lệch nhỏ (15 điểm ảnh) mà hại lọt nhiều hơn, 66% thay vì 35% ở 0.5×; phải nhìn vạch vàng có trùng vạch thật không.
-- **Xem lại khi**: có số đo chỗ đứng thật ngoài sân, hoặc app tự dò được vạch.
+- **Chọn**: người chơi kéo bốn chấm ở nửa sân mình; app hút vạch vào sơn khi thấy rõ, không thì dùng đúng như người chơi kéo. Nửa sân đối thủ là tuỳ chọn. Sai số chỉ để báo.
+- **Phương án khác**: kéo bốn góc cả sân rồi xác nhận thêm tới tám giao điểm, lệch quá 8 điểm ảnh thì hỏi lại. Đã dùng: trên điện thoại 8 điểm ảnh chỉ chừng nửa mm, nên app hỏi đi hỏi lại, và hình không thấy hết sân thì kẹt.
+- **Được**: đặt máy ở đâu cũng đánh dấu được, miễn thấy nửa sân của mình; không ai bị kẹt.
+- **Mất**: không hút được vào sơn thì chỗ đứng kém hơn (mô phỏng, sau góc 0.5×, tay lệch 4 điểm ảnh: 0.40 m thay vì 0.29 m); chấm đặt nhầm vạch thì chỉ có mắt người thấy.
+- **Xem lại khi**: có số đo ngoài sân cho thấy app hay không hút được vạch, hoặc chỗ đứng sai nhiều.
 
 ## 18. Model tên cú của app tennis không dạy thêm với cú nhẹ biến đổi
 

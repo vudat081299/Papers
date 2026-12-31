@@ -8,6 +8,8 @@ struct CalibrateVideoView: View {
     let url: URL
     @State private var second: Double
     @State private var still: VideoStill?
+    /// The film does not say which lens it was made with, so both are tried.
+    @State private var finders: [CourtLineFinder] = []
     @State private var isTapping = false
     @State private var failed = false
     @Environment(\.dismiss) private var dismiss
@@ -34,7 +36,7 @@ struct CalibrateVideoView: View {
         let lines = model.bundle?.calibration(at: still.time) ?? oldLines ?? model.bundle?.calibrations.last(where: \.hasLines)
         var stand = model.app.settings.stand
         stand.place = lines?.cameraPlace ?? stand.place
-        return CalibrationModel(width: Double(still.image.width), height: Double(still.image.height), stand: stand, from: lines)
+        return CalibrationModel(width: Double(still.image.width), height: Double(still.image.height), stand: stand, from: lines, finders: finders)
     }
 
     var body: some View {
@@ -126,7 +128,13 @@ struct CalibrateVideoView: View {
         let loaded = try? await Task.detached { try await VideoStill.load(url, at: time, frames: frames) }.value
         guard !Task.isCancelled else { return }
         still = loaded
+        finders = []
         failed = loaded == nil
+        guard let loaded else { return }
+        let found = await Task.detached(priority: .userInitiated) {
+            loaded.image.gray.map { picture in CameraLens.allCases.map { CourtLineFinder(picture: picture, focal: $0.focal(width: Double(loaded.image.width))) } } ?? []
+        }.value
+        if !Task.isCancelled { finders = found }
     }
 
     private func linesNow(_ time: Double) -> [(Point2, Point2)] {

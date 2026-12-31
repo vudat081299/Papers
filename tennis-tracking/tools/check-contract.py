@@ -13,7 +13,7 @@ SWIFT = (ROOT / 'app/TennisCore/Sources/TennisCore/Config.swift').read_text(enco
 PYTHON = (ROOT / 'analysis/tennis_tracking/config.py').read_text(encoding='utf-8')
 
 # Chỉ một bên cần: giao diện app, lúc đang quay, bám người (chỉ app làm), giới hạn cảm biến, bit của file, khoảng ghép nhãn khi chấm điểm.
-ONE_SIDE = {'gyrolimitdps', 'statusintervalseconds', 'calibrationminpoints', 'calibrationminnearbaseline',
+ONE_SIDE = {'gyrolimitdps', 'statusintervalseconds',
             'trackgatebase', 'trackgatespeed', 'trackdoubt', 'trackdoubtaftergap', 'trackothersseconds',
             'playkeepfirst', 'flaggap', 'flagsaturated', 'labelmatchseconds', 'strokekinds'}
 

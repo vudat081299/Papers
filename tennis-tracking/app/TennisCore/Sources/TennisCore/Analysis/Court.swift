@@ -38,6 +38,11 @@ public enum Court {
                 line(serviceLine, width / 2, farService, width / 2), line(net, 0, net, width)]
     }()
 
+    /// The half with `near_` in the names of its crossings, up to the net.
+    public static let nearLines: [(Point2, Point2)] = lines.filter { min($0.0.x, $0.1.x) <= net }.map { from, to in
+        (from, Point2(x: min(to.x, net), y: to.y))
+    }
+
     /// Beyond the net one pixel is many centimetres, so a player who stands still seems to run.
     public static func isFar(x: Double) -> Bool { x > net }
 

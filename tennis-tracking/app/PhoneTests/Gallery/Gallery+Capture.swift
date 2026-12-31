@@ -390,11 +390,8 @@ extension Gallery {
         GalleryPage("capture-lines-outside", isWide: true) { try await lines($0, .outside) },
         GalleryPage("capture-lines-outside-tall") { try await lines($0, .outside) },
         GalleryPage("capture-lines-crossed", isWide: true) { try await lines($0, .crossed) },
-        GalleryPage("capture-lines-asked", isWide: true) { try await lines($0, .asked) },
-        GalleryPage("capture-lines-asked-tall") { try await lines($0, .asked) },
-        GalleryPage("capture-lines-done", isWide: true) { try await lines($0, .done) },
-        GalleryPage("capture-lines-done-tall") { try await lines($0, .done) },
-        GalleryPage("capture-lines-too-few", isWide: true) { try await lines($0, .tooFew) },
+        GalleryPage("capture-lines-whole", isWide: true) { try await lines($0, .whole) },
+        GalleryPage("capture-lines-whole-tall") { try await lines($0, .whole) },
         GalleryPage("capture-old-lines", isWide: true) { try await oldLines($0, .still) },
         GalleryPage("capture-old-lines-tall") { try await oldLines($0, .still) },
         GalleryPage("capture-old-lines-unsure", isWide: true) { try await oldLines($0, .unsure) },
@@ -423,7 +420,7 @@ extension Gallery {
     }
 
     /// How far the player has come.
-    private enum Marked { case guide, dragged, outside, crossed, asked, done, tooFew }
+    private enum Marked { case guide, dragged, outside, crossed, whole }
 
     private static func lines(_ data: GalleryData, _ marked: Marked) async throws -> CalibrationView {
         let (still, record) = try await film(data)
@@ -431,17 +428,11 @@ extension Gallery {
         let near = try found(model.point("near_base_left_doubles")), other = try found(model.point("near_base_right_doubles"))
         switch marked {
         case .guide: break
-        case .dragged, .asked, .done: model.nudge(dx: 1, dy: 0)
+        case .dragged: model.nudge(dx: 1, dy: 0)
+        case .whole: model.toggleFarHalf()
         case .outside: model.move(near.name, x: -0.25 * model.width, y: 1.2 * model.height)
         case .crossed: model.move(near.name, x: other.px + 0.1 * model.width, y: other.py)
-        // Every corner on the black: nothing in the picture can test the lines.
-        case .tooFew:
-            for handle in model.handles {
-                model.move(handle.name, x: 2.5 * (handle.px - model.width / 2) + model.width / 2, y: 2.5 * (handle.py - model.height / 2) + model.height / 2)
-            }
         }
-        if [.asked, .done, .tooFew].contains(marked) { await model.goOn() }
-        while marked == .done, model.current != nil { await model.goOn() }
         return CalibrationView(image: still.image, validFrom: 0, model: model) { _ in }
     }
 

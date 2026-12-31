@@ -80,9 +80,7 @@ SYNC_START_WINDOW = 600.0  # without it, only that the two recordings began arou
 COURT_LENGTH = 23.77
 COURT_WIDTH = 10.97
 HOMOGRAPHY_MIN_POINTS = 4
-CALIBRATION_MIN_POINTS = 8
-CALIBRATION_MIN_NEAR = 4  # of those, on the half of the player
-CALIBRATION_MAX_NEAR_RMS = 0.35  # metres, over the crossings of that half
+CALIBRATION_MAX_NEAR_RMS = 0.35  # metres, over the marked points of the half of the player
 CALIBRATION_MAX_NET_RMS = 0.25  # the same with the phone at the net
 
 # Player tracking

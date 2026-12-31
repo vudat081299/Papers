@@ -1,7 +1,7 @@
 import Foundation
 import TennisCore
 
-/// How well the marked crossings agree, in words.
+/// How well the marked lines agree, in words.
 struct LinesFit: Equatable, Sendable {
     let points: Int
     /// Metres, on the player's half.
@@ -9,6 +9,8 @@ struct LinesFit: Equatable, Sendable {
     let place: CameraPlace
     /// The app pulled the lines onto the paint, so the error says nothing: the points come from the lines.
     let isSnapped: Bool
+    /// Four points always agree, so of what the hand drew only the eye can tell how well it fits.
+    var isByHand: Bool { !isSnapped && points <= TennisConfig.homographyMinPoints }
     /// Where strokes are hit and the picture does not reach; `nil` when it holds nearly all of it.
     let missing: MissingGround?
     /// `nil` when it was not worked out.
@@ -47,17 +49,18 @@ struct LinesFit: Equatable, Sendable {
     /// What marking again would not change: from here the feet cannot be placed well.
     var concern: (title: String, text: String)? {
         guard let warning = standing?.warning else { return nil }
-        return (agreement == .good ? "Vạch khớp tốt, nhưng máy thấp nên chỗ đứng kém chính xác" : "Máy thấp nên chỗ đứng kém chính xác",
+        return (agreement == .good && !isByHand ? "Vạch khớp tốt, nhưng máy thấp nên chỗ đứng kém chính xác" : "Máy thấp nên chỗ đứng kém chính xác",
                 warning + " Nâng máy cao hơn rồi đánh dấu lại vạch.")
     }
 
     /// For the row of the step, where there is room for one line.
     var summary: String {
-        guard agreement == .good else { return text }
-        return concern != nil ? "Vạch khớp, nhưng máy thấp" : missing != nil ? "Vạch khớp, hình thiếu một góc" : text
+        guard agreement == .good, !isByHand || concern != nil || missing != nil else { return text }
+        return concern != nil ? "Đã có vạch, nhưng máy thấp" : missing != nil ? "Đã có vạch, hình thiếu một góc" : text
     }
 
     var title: String {
+        if isByHand { return "Đã đánh dấu" }
         switch CalibrationSolver.quality(error, place) {
         case .good: return "Tốt"
         case .fair: return "Tạm"
@@ -65,7 +68,7 @@ struct LinesFit: Equatable, Sendable {
         }
     }
 
-    var detail: String { isSnapped ? "app đã kéo vào vạch sơn" : "lệch \(Format.number(error * 100)) cm" }
+    var detail: String { isSnapped ? "app đã kéo vào vạch sơn" : isByHand ? "bạn tự kéo" : "lệch \(Format.number(error * 100)) cm" }
 
     var text: String { "\(title) · \(detail)" }
 }

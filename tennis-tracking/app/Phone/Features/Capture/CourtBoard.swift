@@ -38,7 +38,7 @@ struct CourtBoard: View {
             // Also when the system takes the drag away.
             .onChange(of: isDragging) { _, isDragging in if !isDragging { drag = nil } }
             .onTapGesture { location in
-                if model.stage == .corners, let nearest = board.nearest(to: location, of: model.movable) { model.target = nearest.name }
+                if let nearest = board.nearest(to: location, of: model.movable) { model.target = nearest.name }
             }
         }
         .aspectRatio(CGFloat(image.width) / CGFloat(image.height), contentMode: .fit)
@@ -62,12 +62,12 @@ struct CourtBoard: View {
             let place = board.place(x: point.x, y: point.y)
             return Point2(x: place.x / board.size.width, y: place.y / board.size.height)
         }
-        return CourtLines.projected(drawing, width: 1, height: 1).map { (share($0.0), share($0.1)) }
+        return CourtLines.projected(drawing, width: 1, height: 1, isWhole: model.showsFarHalf).map { (share($0.0), share($0.1)) }
     }
 
-    /// The handle under the finger, or the crossing to look at. On the black there is nothing to magnify.
+    /// The handle under the finger. On the black there is nothing to magnify.
     private var magnified: CalibrationPoint? {
-        guard let point = drag.flatMap({ model.point($0.name) }) ?? (model.stage == .crossings ? model.movable.first : nil),
+        guard let point = drag.flatMap({ model.point($0.name) }),
               (0...model.width).contains(point.px), (0...model.height).contains(point.py) else { return nil }
         return point
     }
@@ -80,12 +80,12 @@ struct CourtBoard: View {
     }
 
     @ViewBuilder private var spoken: some View {
-        if model.stage == .corners {
-            Picker("Góc đang kéo, các nút mũi tên sẽ nhích góc này", selection: Binding(get: { model.target }, set: { model.target = $0 })) {
+        if model.stage == .dragging {
+            Picker("Chấm đang kéo, các nút mũi tên sẽ nhích chấm này", selection: Binding(get: { model.target }, set: { model.target = $0 })) {
                 ForEach(model.handles, id: \.name) { Text(model.title($0.name)).tag($0.name) }
             }
         } else {
-            Text("Ảnh sân có vạch vàng. " + (model.current.map { "Đang xem: \(model.title($0))" } ?? ""))
+            Text("Ảnh sân có vạch vàng")
         }
     }
 }

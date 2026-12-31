@@ -1,12 +1,10 @@
 import SwiftUI
 import TennisCore
 
-/// The court seen from above, turned so that left and right are as in the picture: which point is under work, which are done.
+/// The court seen from above, turned so that left and right are as in the picture: which point is under work.
 @MainActor
 struct MiniCourt: View {
     var place = CameraPlace.corner
-    /// Those that are done.
-    let points: [String]
     let target: String?
     /// Squares the camera can see.
     let visible: [Point2]
@@ -15,7 +13,7 @@ struct MiniCourt: View {
     var body: some View {
         CourtSurface(frame: frame, under: { context, size in shade(&context, size) }, over: { context, size in
             highlight(&context, size)
-            dots(&context, size)
+            dot(&context, size)
         })
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Sân nhìn từ trên. " + (target.map { "Đang xem: \(CourtNames.title($0, from: place))" } ?? ""))
@@ -51,14 +49,7 @@ struct MiniCourt: View {
         return isAlong || isAcross
     }
 
-    private func dots(_ context: inout GraphicsContext, _ size: CGSize) {
-        // The singles and doubles lines are 1.4 m apart; their marks must not touch.
-        let radius: CGFloat = min(6, frame.metre(in: size) * 0.6)
-        for point in points where point != target {
-            guard let centre = Court.position(named: point).map({ frame.place(shown($0), in: size) }) else { continue }
-            circle(&context, centre, radius, Palette.good)
-            tick(&context, centre, radius)
-        }
+    private func dot(_ context: inout GraphicsContext, _ size: CGSize) {
         guard let point = targetPlace else { return }
         let centre = frame.place(point, in: size)
         circle(&context, centre, 11, .black.opacity(0.55))
@@ -70,13 +61,5 @@ struct MiniCourt: View {
     private func circle(_ context: inout GraphicsContext, _ centre: CGPoint, _ radius: CGFloat, _ color: Color) {
         let box = CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)
         context.fill(Path(ellipseIn: box), with: .color(color))
-    }
-
-    private func tick(_ context: inout GraphicsContext, _ centre: CGPoint, _ radius: CGFloat) {
-        var path = Path()
-        path.move(to: CGPoint(x: centre.x - radius * 0.48, y: centre.y + radius * 0.04))
-        path.addLine(to: CGPoint(x: centre.x - radius * 0.12, y: centre.y + radius * 0.4))
-        path.addLine(to: CGPoint(x: centre.x + radius * 0.52, y: centre.y - radius * 0.36))
-        context.stroke(path, with: .color(Palette.onBall), style: StrokeStyle(lineWidth: radius * 0.28, lineCap: .round, lineJoin: .round))
     }
 }

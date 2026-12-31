@@ -12,7 +12,7 @@ struct Marking: Identifiable {
     var id: Double { still.time }
 }
 
-/// First the old lines, if there are any, then the four corners.
+/// First the old lines, if there are any, then the lines to drag.
 @MainActor
 struct MarkingView: View {
     let marking: Marking
@@ -34,7 +34,7 @@ struct MarkingView: View {
         } else {
             CalibrationView(image: image, validFrom: marking.still.time,
                             model: CalibrationModel(width: Double(image.width), height: Double(image.height), stand: marking.stand,
-                                                    from: marking.old?.record ?? marking.lines, finder: marking.finder), onDone: onDone)
+                                                    from: marking.old?.record ?? marking.lines, finders: marking.finder.map { [$0] } ?? []), onDone: onDone)
         }
     }
 

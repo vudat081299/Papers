@@ -57,6 +57,9 @@ public struct CalibrationRecord: Codable, Equatable, Sendable {
 
     public var hasLines: Bool { unknown == nil && !homography.isEmpty }
 
+    /// Whether anything on the opponent's half says that the lines fit there too.
+    public var fitsFarHalf: Bool { snapped == true || points.isEmpty || points.contains { $0.name.hasPrefix("far_") } }
+
     public var cameraPlace: CameraPlace { place ?? .corner }
 
     enum CodingKeys: String, CodingKey {

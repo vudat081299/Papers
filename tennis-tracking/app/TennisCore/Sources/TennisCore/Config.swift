@@ -99,13 +99,8 @@ public enum TennisConfig {
     public static let courtLength = 23.77
     public static let courtWidth = 10.97
     public static let homographyMinPoints = 4
-    public static let calibrationMinPoints = 8
-    /// Of those, on the near baseline: points bunched at the far end leave errors of metres near the camera.
-    public static let calibrationMinNearBaseline = 2
-    /// Of those, on the player's half, which alone says whether the lines are good enough.
-    public static let calibrationMinNear = 4
-    /// Metres, over the crossings of the player's half: one pixel at the far lines is over half a metre and says nothing about where
-    /// the player stands. Simulated at 0.5×: sends back 1 in 1000 fits of taps 2 pixels off, 7 in 100 of taps 3 pixels off.
+    /// Metres, over the marked points of the player's half: one pixel at the far lines is over half a metre and says nothing about where
+    /// the player stands. More than this is said to be too much, never refused.
     public static let calibrationMaxNearRMS = 0.35
     /// The same for a phone at the net, which sees that half alone.
     public static let calibrationMaxNetRMS = 0.25

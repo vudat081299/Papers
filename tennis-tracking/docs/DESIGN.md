@@ -34,13 +34,14 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - Bốn chữ: Stop trên iPhone kết thúc buổi ở cả hai máy, Stop trên Watch hỏi “Dừng cả hai” hay “Chỉ dừng Watch”; Tạm dừng chỉ tắt camera iPhone; Quay tiếp mở lại camera sau Tạm dừng; Ghi tiếp mở lại buổi đã Stop. Câu hỏi của nút Stop thì trả lời “Không dừng”, không dùng “Ghi tiếp”. Tạm dừng là màn tối, không phải màn báo động; trên Watch, nút Quay tiếp thay chỗ nút Mark, chạm chỗ khác vẫn là Mark.
 - Máy bị xê dịch là lời nhắc, không phải báo động: vẫn quay, một nhãn “Máy đã bị xê dịch”, rồi hai nút nhỏ “Vạch vẫn khớp” và “Đánh dấu lại vạch”, ngang hàng nhau. Chỗ đứng từ lúc ấy để trống; không bao giờ hiện chỗ đứng app không chắc.
 - Vạch cũ luôn vẽ lên hình đang thấy và hỏi “Vẫn khớp” hay “Chỉnh lại”. App không tự dùng. App thấy vạch cũ lệch thì “Chỉnh lại” lên làm nút chính.
-- Đánh dấu vạch chỉ có một cách: kéo bốn góc khung sân, vạch chạy theo tay. Góc ngoài hình thì kéo ra nền đen quanh ảnh. Kéo ở đâu cũng được, góc gần nhất đi theo, nên ngón tay không che góc.
-- App kéo vạch vào vạch sơn thì vẽ ra cho người chơi nhìn trước, kèm “Dùng vạch này” và “Kéo lại bốn góc”. Không kéo được thì hỏi thêm từng giao điểm, đặt sẵn chỗ, chỉ cần bấm “Đúng rồi” hay kéo lại.
+- Đánh dấu vạch chỉ có một cách: kéo bốn chấm của nửa sân mình, vạch chạy theo tay. Nửa sân đối thủ là tuỳ chọn, một nút dưới hình. Chấm ngoài hình thì kéo ra nền đen quanh ảnh. Kéo ở đâu cũng được, chấm gần nhất đi theo, nên ngón tay không che chấm.
+- Tay người không chuẩn tới từng điểm ảnh: app không hỏi lại điểm nào và không từ chối vạch nào. App hút được vạch vào sơn thì vẽ ra cho người chơi xem, kèm “Dùng vạch này” và “Kéo lại”; không hút được thì dùng vạch của người chơi.
 - Hình thiếu một phần chỗ hay đánh thì một câu nói hậu quả và cách sửa, không chặn.
 - Thể lực: số không có là dấu – kèm lý do; vùng nhịp tim một màu từ nhạt tới đậm, không vùng nào là tốt hay xấu; hai quãng đường luôn để riêng.
 - Tỉ lệ vào sân luôn đi kèm tên loại cú, không bao giờ gộp nhiều loại.
 - Không có biểu đồ hỏng theo phút. Chỗ đứng đi kèm phần cú hỏng ở từng vùng.
 - Chấm: chỉ bấm cú hỏng, cuối cùng người chơi xác nhận các cú còn lại đã vào. App không tự ghi cú nào. Bật VoiceOver hay máy đặt ở lưới thì bấm từng cú; các loại cú khác cũng vậy.
+- Mọi video: chạm là dừng hoặc chạy, kéo ngang trên hình là tua, giữ ngón tay là chạy 2× cho tới khi nhấc. Video dài có thêm thanh tua dưới hình; đang chạy mà tua thì thả tay là chạy tiếp.
 - Clip mới bắt đầu 2 giây trước cú, nên tới lúc bóng được đánh, bấm là chấm cho cú trước, và nút nói rõ điều ấy. Sau đó mới là cú đang xem.
 - Mỗi lần ghi, một cú hay cả nhóm, đều hiện lại bằng chữ kèm Hoàn tác. Mở câu hỏi hay menu thì clip dừng, câu trả lời thuộc về cú lúc mở.
 - Chỗ đặt máy có hai: sau góc sân để thấy bóng rơi đâu, ở lưới để thấy động tác. Hình, lời, khung mẫu theo chỗ đã chọn; trái phải gọi theo hình. Chỗ đứng kém tin thì nói ngay cạnh số, không giấu.

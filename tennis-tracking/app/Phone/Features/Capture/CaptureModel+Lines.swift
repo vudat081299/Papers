@@ -41,9 +41,9 @@ extension CaptureModel {
         return Marking(still: still, stand: stand, old: old, finder: finder)
     }
 
-    /// Only at 1×: the finder was never tried with the bent picture of the other lens.
+    /// Measured at 1× only. At 0.5× too the player looks at what it finds before it counts.
     private func lineFinder(for still: Snapshot) async -> CourtLineFinder? {
-        guard lens == .wide, camera.fieldOfView > 0 else { return nil }
+        guard camera.fieldOfView > 0 else { return nil }
         let focal = CameraLens.focal(angle: camera.fieldOfView, width: Double(still.image.width))
         return await Task.detached(priority: .userInitiated) { still.image.gray.map { CourtLineFinder(picture: $0, focal: focal) } }.value
     }

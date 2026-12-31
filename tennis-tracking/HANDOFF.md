@@ -57,8 +57,9 @@ Thử trên iPhone và Watch thật, theo thứ tự:
      - Chân máy ngoài gió 10 phút: số dòng `place:` trong `log.txt`.
      - Tạm dừng, không chạm máy, quay tiếp: không được báo. Tạm dừng, dời máy, quay tiếp: phải báo từ lúc tạm dừng.
      - Đánh dấu vạch, Stop, hôm sau đặt lại máy: vạch cũ có được mời không, “Chỉnh lại” nhanh hơn kéo từ khung mẫu bao nhiêu.
-     - Kéo vạch (chỉ ở 1×), trên sân của bạn: kéo bốn góc, bấm Tiếp tục. Đếm bao nhiêu lần app kéo, vạch vàng có trùng vạch sơn không, có lần nào kéo sai không. Bấm giờ từ lúc bấm tới lúc vạch hiện. Thử cả sân đất nện hay sân có vạch môn khác nếu có.
-     - Một góc ngoài hình: máy sau góc 3 m, xoay để một góc bị cắt. Kéo góc ấy ra nền đen: có dễ không, mất bao lâu, vạch vàng có trùng không; app nói thiếu góc nào có đúng không. Đứng ở hai chỗ đã đo bằng thước rồi so với bản đồ. Làm cả ở 1× và 0,5×.
+     - Kéo vạch ở 1× và 0,5×, và trên video: kéo bốn chấm gần đúng, bấm Dùng vạch này. Đếm bao nhiêu lần app hút được vào sơn, vạch vàng có trùng vạch sơn không, có lần nào hút sai không. Bấm giờ từ lúc bấm tới lúc vạch hiện. Thử cả sân đất nện hay sân có vạch môn khác nếu có.
+     - Hình không thấy hết sân: máy sau góc 3 m, xoay để một góc bị cắt. Kéo chấm ấy ra nền đen: có dễ không, mất bao lâu, vạch vàng có trùng không; app nói thiếu góc nào có đúng không. Đứng ở hai chỗ đã đo bằng thước rồi so với bản đồ. Làm cả ở 1× và 0,5×.
+     - Thêm nửa sân đối thủ: vạch nửa sân mình có bị lệch đi không, lúc chấm app phóng vào chỗ bóng rơi có đúng hơn không.
      - Mở lại vạch cũ khi máy chưa dời, rồi khi đã xoay chừng 1°: nút chính có đổi từ “Vẫn khớp” sang “Chỉnh lại” không.
      - Lần đầu mở camera trên máy thật có hỏi quyền chuyển động không.
    - Ghi tiếp buổi này sau 5 phút và 29 phút, cả khi app Watch đã đóng.

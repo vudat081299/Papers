@@ -1,7 +1,7 @@
 import SwiftUI
 import TennisCore
 
-/// Drag the court onto the lines of a still picture (feature P5).
+/// Drag the own half of the court onto the lines of a still picture (feature P5).
 @MainActor
 struct CalibrationView: View {
     let image: CGImage
@@ -42,7 +42,7 @@ struct CalibrationView: View {
     }
 
     private var court: some View {
-        MiniCourt(place: model.place, points: model.check?.confirmed.map(\.name) ?? [], target: model.current, visible: model.visible).frame(maxWidth: .infinity)
+        MiniCourt(place: model.place, target: model.current, visible: model.visible).frame(maxWidth: .infinity)
     }
 
     /// The point under work is the title of the screen.
@@ -51,7 +51,7 @@ struct CalibrationView: View {
             Button("Huỷ") { dismiss() }.buttonStyle(.text(Palette.ink))
             VStack(spacing: 0) {
                 if !typeSize.isAccessibilitySize, model.current != nil {
-                    Text(model.stage == .corners ? "Kéo vào vạch thật" : "Điểm này đúng chưa?").smallPrint()
+                    Text("Kéo vào vạch thật").smallPrint()
                 }
                 Text(model.current.map { model.title($0) } ?? "Vạch sân")
                     .font(.headline)
@@ -87,7 +87,10 @@ struct CalibrationView: View {
                     nudge("arrow.right", "Sang phải", 1, 0)
                 }
             } trailing: {
-                if model.stage == .crossings { Button("Không thấy điểm này") { model.skip() }.buttonStyle(.text(Palette.ink)) }
+                if model.offersFarHalf {
+                    Button(model.hasFarHalf ? "Bỏ nửa sân đối thủ" : "Thêm nửa sân đối thủ") { model.toggleFarHalf() }.buttonStyle(.text(Palette.ink))
+                        .accessibilityHint("Không bắt buộc")
+                }
             }
         }
     }
@@ -119,18 +122,16 @@ struct CalibrationView: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        Button(action: goOn) { BusyLabel(model.isDone ? "Dùng vạch này" : model.stage == .corners ? "Tiếp tục" : "Đúng rồi", isBusy: model.isSnapping) }
+        Button(action: goOn) { BusyLabel("Dùng vạch này", isBusy: model.isSnapping) }
         .buttonStyle(.field).disabled(!model.canGoOn)
-        if model.stage != .corners { Button("Kéo lại bốn góc") { model.goBack() }.buttonStyle(.text(Palette.ink)) }
+        if model.stage == .pulled { Button("Kéo lại") { model.goBack() }.buttonStyle(.text(Palette.ink)) }
     }
 
     private func goOn() {
-        guard model.isDone else {
-            Task { await model.goOn() }
-            return
+        Task {
+            guard await model.finish(), let record = model.record(validFrom: validFrom) else { return }
+            onDone(record)
+            dismiss()
         }
-        guard let record = model.record(validFrom: validFrom) else { return }
-        onDone(record)
-        dismiss()
     }
 }

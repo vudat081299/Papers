@@ -47,7 +47,9 @@ final class CameraSetup {
             // It focuses by itself again, so lines marked before no longer fit.
             isLocked = false
             calibration = nil
-            fieldOfView = Double(device.activeFormat.videoFieldOfView)
+            // The camera straightens the picture of the wide lens, which costs it some of the angle.
+            fieldOfView = Double(device.isGeometricDistortionCorrectionEnabled ? device.activeFormat.geometricDistortionCorrectedVideoFieldOfView
+                : device.activeFormat.videoFieldOfView)
             return .ready(device)
         } catch let failure as CaptureFailure {
             return .failed(failure.message)

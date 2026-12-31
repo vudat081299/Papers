@@ -96,13 +96,14 @@ Bắt đầu từ bốn giao điểm xa nhau nhất thấy trong hình, bản nu
 | 10 điểm ảnh | 96% | 90% | 0 / 110 |
 | 20 điểm ảnh | 85% | 78% | 0 / 110 |
 
-Bốn điểm đặt nhầm giao điểm (biên đơn thay biên đôi, nhầm vạch phía xa), lệch thêm 5 điểm ảnh, 40 khung thật để riêng: 170 ca, kéo về đúng 87, không chắc 82, sai mà vẫn chắc 1 (0.39 m, hai góc gần cùng nhầm). Ca không chắc thì app hỏi thêm giao điểm. Phần ấy là **mô phỏng**, góc lệch 5 điểm ảnh, người chơi luôn đặt đúng giao điểm được hỏi: 18 kiểu nhầm vạch (hai ống kính sau góc, và ở lưới) đều lộ ra sau 3–9 lần hỏi, không góc nhầm nào còn trong kết quả, chỗ tệ nhất lệch 0–0.56 m. Không nhầm thì hỏi 4 lần sau góc, 2 lần ở lưới.
+Bốn điểm đặt nhầm giao điểm (biên đơn thay biên đôi, nhầm vạch phía xa), lệch thêm 5 điểm ảnh, 40 khung thật để riêng: 170 ca, kéo về đúng 87, không chắc 82, sai mà vẫn chắc 1 (0.39 m, hai góc gần cùng nhầm). Ca không chắc thì app dùng đúng vạch người chơi kéo, nên chấm đặt nhầm vạch chỉ có mắt người thấy.
 
 - Nhiều ca lấy từ cùng một khung, và chỉ có 55 chỗ đặt máy: số 0 không có nghĩa là không bao giờ sai.
 - Mốc “đúng” cũng do cách kéo này tạo ra rồi soát bằng mắt. So với hiệu chuẩn của bộ dữ liệu thì lệch chừng 0.1–0.2 m.
-- Khoảng 9% khung bị từ chối, sau góc sân nhiều hơn ở lưới. Khi ấy app hỏi thêm giao điểm.
+- Khoảng 9% khung bị từ chối, sau góc sân nhiều hơn ở lưới. Khi ấy app dùng vạch người chơi kéo.
 - Chưa thử: sân đất nện, sân cỏ, ống kính 0.5×, sân có vạch của môn khác, sân ở Việt Nam.
 - CalTennis có giấy phép CC BY-NC 4.0 (phi thương mại). Các ngưỡng được chọn trên bộ dữ liệu này. Repo không chứa ảnh nào của nó; ảnh trong test do code vẽ.
+- 0.5× mới thử trên **ảnh vẽ**, ba chỗ đặt (sau góc, sau giữa, bên hông), hình rộng 1920: bốn chấm lệch 8–11 điểm ảnh thì hút được cả ba, chỗ đứng sai nhiều nhất 0.05 m (hình 1280, mép vạch răng cưa: 0.12 m); lệch 21–27 điểm ảnh thì cả ba đều nói chưa chắc. Thử nhầm tiêu cự của ống kia thì luôn chưa chắc.
 - Bản Swift cho cùng câu trả lời với bản numpy trên 42 khung thật chạy thử, và trên sáu ảnh vẽ trong `fixtures/court-lines.json`.
 - Thời gian, bản release trên **Linux**, một ảnh 1920 × 1080: giữa 0.24 giây, lâu nhất 0.34 giây. Chưa đo trên iPhone.
 
@@ -139,7 +140,7 @@ Hai dòng về một buổi thật của Silent Impact (khai đúng, và cố t�
 
 ## Chưa kiểm được
 
-- Kéo bốn góc, kể cả góc ngoài hình: chưa thử bằng ngón tay trên máy thật, chưa thử ngoài sân.
+- Kéo bốn chấm, kể cả chấm ngoài hình: chưa thử bằng ngón tay trên máy thật, chưa thử ngoài sân.
 - Dò vạch sân trong app: chưa chạy với camera thật. Trên Linux chỉ thử với ảnh vẽ bằng code; bước đổi khung hình sang ảnh xám và góc nhìn camera báo chưa chạy lần nào.
 - **Chưa ai chạy app trên iPhone và Watch thật.** Máy giả lập không có camera, không có cảm biến thật, không nối Watch với iPhone được như ngoài sân.
 - Watch ghi 15 phút liền khi tắt màn hình có đủ 99% số mẫu không; pin tụt bao nhiêu.

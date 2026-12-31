@@ -32,9 +32,10 @@ struct CourtLines: View {
     }
 
     /// Lines drawn back through a calibration. Only parts whose two ends are in front of the camera.
-    static func projected(_ homography: Homography, width: Double, height: Double) -> [(Point2, Point2)] {
+    /// `isWhole`: with the opponent's half. Lines marked on the player's half alone say little about it.
+    static func projected(_ homography: Homography, width: Double, height: Double, isWhole: Bool = true) -> [(Point2, Point2)] {
         // Short pieces, so a line that runs past the camera still shows its visible part.
-        return Court.lines.flatMap { a, b -> [(Point2, Point2)] in
+        return (isWhole ? Court.lines : Court.nearLines).flatMap { a, b -> [(Point2, Point2)] in
             (0..<24).compactMap { step in
                 let ends = [Double(step) / 24, Double(step + 1) / 24].map { t in
                     Point2(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
@@ -48,7 +49,7 @@ struct CourtLines: View {
 
     static func projected(_ record: CalibrationRecord) -> [(Point2, Point2)] {
         guard let homography = Homography(m: record.homography) else { return [] }
-        return projected(homography, width: record.imageWidth, height: record.imageHeight)
+        return projected(homography, width: record.imageWidth, height: record.imageHeight, isWhole: record.fitsFarHalf)
     }
 
     static func taps(_ record: CalibrationRecord) -> [Point2] {
