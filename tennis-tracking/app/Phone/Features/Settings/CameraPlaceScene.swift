@@ -93,6 +93,7 @@ struct CameraPlaceScene: View {
         context.stroke(dot, with: .color(Palette.background), lineWidth: 4)
         context.fill(dot, with: .color(Palette.coral))
         let label = Text("Bạn").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
-        context.draw(label, at: CGPoint(x: centre.x, y: centre.y + 18))
+        // Beside the dot: below it the picture may end.
+        context.draw(label, at: CGPoint(x: centre.x + 13, y: centre.y), anchor: .leading)
     }
 }
