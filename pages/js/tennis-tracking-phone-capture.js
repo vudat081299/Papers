@@ -1,5 +1,5 @@
 /* pages/js/tennis-tracking-phone-capture.js — viz-phone-app: một buổi quay, từ chuẩn bị tới sau Stop (quay, tạm dừng, màn đen, máy bị xê dịch).
-   Đánh dấu vạch: -phone-marking.js; trang “Quay video”: -phone-options.js.
+   Đánh dấu vạch: -phone-marking.js; trang “Cách quay”: -phone-options.js.
    Vẽ theo tennis-tracking/app/Phone/Features/Capture. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
@@ -29,7 +29,7 @@
         check('Watch', watch ? 'Sẵn sàng' : 'Quay không cần Watch', function () { P.go('film', { alone: watch }); }, 'alone', !watch),
         check('Người và bài', P.say('drill'))]),
       P.part([P.toggle('Tiết kiệm pin và dung lượng', st.saves, function () { P.go('film', { saves: !st.saves }); }, 'saves'), st.saves && P.small(P.say('saving')),
-        btn('tt-link', 'Chỉnh cách quay', function () { P.go('options', { from: 'film' }); }, 'tune')]),
+        btn('tt-link', 'Cách quay', function () { P.go('options', { from: 'film' }); }, 'tune')]),
       P.part([rec('Start', '', function () { P.go('filming', { asks: false, moved: false }); }, 'start')])
     ]), h('div', { class: 'tt-band' }), P.nav('Chuẩn bị quay', function () { P.go('home'); }, 'Đóng', 'close')];
   };
@@ -68,7 +68,7 @@
       h('div', { class: 'tt-keyrow' }, [moonKey('paused'), stopKey()])]), st.screen === 'paused' && st.asks && ask()];
   };
   SCREEN.dark = function () {
-    return [btn('tt-black', [h('span', null, st.from === 'paused' ? 'Đang tạm dừng' : st.saves ? 'Đang đánh, có người' : ''), h('span', null, st.from === 'paused' ? 'Chạm để sáng lại' : 'Vẫn đang quay. Chạm để sáng lại')], function () { P.go(st.from); }, 'wake')];
+    return [btn('tt-black', [h('span', null, st.from === 'paused' ? 'Đang tạm dừng' : st.moved ? P.say('moved-text') : st.saves ? 'Đang đánh, có người' : ''), h('span', null, st.from === 'paused' ? 'Chạm để sáng lại' : 'Vẫn đang quay. Chạm để sáng lại')], function () { P.go(st.from); }, 'wake')];
   };
 
   /* ---------- Sau Stop ---------- */

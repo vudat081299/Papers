@@ -44,7 +44,7 @@
     var signal = h('span', { class: 'tt-live__signal tt-num' }), clock = h('span', { class: 'tt-num tt-live__clock' }), big = h('div', { class: 'tt-live__stroke', 'aria-live': 'off' }), caption = P.small(''), count = h('strong'), heart = h('strong'), w = wrist(), svg = w.svg, last;
     function put() {
       var t = st.liveT, seen = hits(t), now = seen[seen.length - 1], state = missing(t) ? 'lost' : t >= LOST[1] && t < LOST[1] + 8 ? 'back' : 'good';
-      if (state === 'lost' || state !== signal.getAttribute('data-now')) { signal.setAttribute('data-now', state); signal.textContent = state === 'good' ? 'Trực tiếp' : P.say('live-' + state, state === 'lost' ? Math.floor(t - LOST[0]) : LOST[1] - LOST[0]); caption.textContent = P.say(state === 'good' ? 'live-axis' : 'live-hole'); P.note(state === 'good' ? 'live-play' : 'live-gap'); }
+      if (state === 'lost' || state !== signal.getAttribute('data-now')) { signal.setAttribute('data-now', state); signal.textContent = state === 'good' ? 'Trực tiếp' : P.say('live-' + state, state === 'lost' ? Math.floor(t - LOST[0]) : LOST[1] - LOST[0]); caption.textContent = P.say(state === 'good' ? 'live-axis' : 'live-hole', P.PACES[st.pace][1]); P.note(state === 'good' ? 'live-play' : 'live-gap'); }
       clock.textContent = D.clock(t); count.textContent = seen.length; if (!missing(t)) heart.textContent = P.bpm(40 + t);
       if (now !== last && (!last || now.t !== last.t)) {
         last = now;

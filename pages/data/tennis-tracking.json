@@ -65,6 +65,10 @@
      "[Product](#part-product)"
     ],
     [
+     "Dùng app lần đầu",
+     "[Your first session](#first-session)"
+    ],
+    [
      "Hiểu dữ liệu đi qua đâu",
      "[System](#part-system), trước hết là [One stroke, nine steps](#viz-pipeline)"
     ],
@@ -617,7 +621,7 @@
         ],
         [
          "Chấm",
-         "Người chơi ghi kết quả của cú. Buổi chỉ được tính cho một loại cú khi đã chấm từ 80% số cú loại ấy."
+         "Người chơi ghi kết quả của cú. Buổi chỉ được tính cho một loại cú khi đã chấm từ 80% số cú có hình của loại ấy."
         ]
        ]
       }
@@ -893,7 +897,7 @@
          }
         ]
        ],
-       "caption": "Câu nào nói về vào hay hỏng thì chỉ tính buổi đã chấm ít nhất 80% số cú của loại ấy. “Đủ chắc” không bao giờ có trước buổi thứ 6."
+       "caption": "Câu nào nói về vào hay hỏng thì chỉ tính buổi đã chấm ít nhất 80% số cú có hình của loại ấy. Cú không có hình thì không ai chấm được, nên không tính là còn thiếu. “Đủ chắc” không bao giờ có trước buổi thứ 6."
       },
       "Chỗ yếu càng rõ thì càng sớm thấy. Bảng này cho biết sau 6, 12, 24, 48 buổi, bao nhiêu phần trăm người chơi nhận được lời khuyên:",
       {
@@ -994,7 +998,7 @@
          }
         ]
        ],
-       "caption": "Đây là ước lượng, chưa ai làm thử ngoài sân. Pin, máy nóng và thời gian iPhone phân tích thì chưa đo. App tính riêng từng loại cú: một loại cần chấm từ 80% số cú của buổi mới được dùng."
+       "caption": "Đây là ước lượng, chưa ai làm thử ngoài sân. Pin, máy nóng và thời gian iPhone phân tích thì chưa đo. App tính riêng từng loại cú: một loại cần chấm từ 80% số cú có hình của buổi mới được dùng."
       }
      ]
     },
@@ -2784,7 +2788,7 @@
         [
          "**Start**",
          {
-          "text": "Chỗ đặt máy, camera và người chơi đã đủ",
+          "text": "Camera đã mở, iPhone nằm ngang, còn pin và chỗ trống, và đã bật “Mọi người trên sân đã biết và đồng ý bị quay, có cả tiếng”. Chỗ đặt, vạch sân và Watch chưa xong vẫn quay được",
           "label": "When it can be done"
          },
          {
@@ -2852,12 +2856,78 @@
           "label": "On the iPhone"
          },
          {
-          "text": "Ghi tiếp cùng buổi. Buổi Watch ghi một mình thì nút “Ghi tiếp” nằm trên Watch",
+          "text": "Ghi tiếp cùng buổi. Buổi Watch ghi một mình thì nút “Ghi tiếp” nằm trên Watch, kể cả khi đã mở xem trực tiếp. Bấm Stop trên iPhone thì không có nút ấy",
           "label": "On the Watch"
          }
         ]
        ],
        "caption": "Luật chung: nút Stop trên iPhone dừng cả hai máy; nút Stop trên Watch hỏi dừng cả hai hay chỉ dừng Watch. iPhone không làm được điều Watch nhờ thì Watch nói lý do. Câu hỏi “Dừng quay?” có ba đường: Stop, Tạm dừng, Không dừng. Đủ từng điều kiện: [SPEC, mục 3](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/docs/SPEC.md)."
+      },
+      {
+       "type": "h3",
+       "text": "When the app stops by itself",
+       "id": "session-stops",
+       "toc": "When the app stops by itself"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "What happens",
+        "On the iPhone",
+        "On the Watch"
+       ],
+       "rows": [
+        [
+         "**Pin yếu**",
+         {
+          "text": "Từ 15%: báo. Từ 5% mà không cắm sạc: đóng file và dừng quay",
+          "label": "On the iPhone"
+         },
+         {
+          "text": "Dưới 10% mà không sạc: không cho Start. Từ 20%: chỉ báo. Đang ghi thì ghi tiếp",
+          "label": "On the Watch"
+         }
+        ],
+        [
+         "**Hết chỗ**",
+         {
+          "text": "Còn quay được dưới 20 phút: báo. Trống dưới 1 GB: đóng file và dừng quay",
+          "label": "On the iPhone"
+         },
+         {
+          "text": "Trống dưới 100 MB: không cho Start. Đang ghi mà còn dưới 20 MB: dừng, phần đã ghi còn nguyên",
+          "label": "On the Watch"
+         }
+        ],
+        [
+         "**Nóng máy**",
+         {
+          "text": "Nóng: báo. Quá nóng: camera tạm ngừng, buổi vẫn mở; nghỉ ít nhất 60 giây và máy nguội bớt thì tự quay tiếp",
+          "label": "On the iPhone"
+         },
+         {
+          "text": "Không có mức riêng",
+          "label": "On the Watch"
+         }
+        ],
+        [
+         "**Cuộc gọi, app khác dùng camera, rời app, khoá máy**",
+         {
+          "text": "Camera ngừng; hết việc ấy, hoặc mở lại app, thì tự quay tiếp",
+          "label": "On the iPhone"
+         },
+         {
+          "text": "Vẫn ghi",
+          "label": "On the Watch"
+         }
+        ]
+       ],
+       "caption": "Lúc iPhone đang tạm dừng do bạn bấm thì chỉ bạn mới cho quay tiếp được."
       },
       {
        "type": "h3",
@@ -2976,7 +3046,7 @@
         "stack"
        ],
        "head": [
-        "Setting in “Quay video”",
+        "Setting in “Cách quay”",
         "Choices",
         "Default",
         "Key in film.json"
@@ -3075,11 +3145,11 @@
         [
          "Số hình mỗi giây khi sân trống",
          {
-          "text": "1, 5",
+          "text": "2, 5",
           "label": "Choices"
          },
          {
-          "text": "5",
+          "text": "2",
           "label": "Default"
          },
          {
@@ -3165,7 +3235,7 @@
         [
          "Giảm hình lúc nghỉ (phần B); số hình lúc nghỉ",
          {
-          "text": "bật, tắt; 1, 2, 5",
+          "text": "bật, tắt; 2, 5",
           "label": "Choices"
          },
          {
@@ -3193,7 +3263,7 @@
          }
         ]
        ],
-       "caption": "Cách chọn được chép vào `options` của `film.json` lúc bấm Start; Quay tiếp và Ghi tiếp dùng lại đúng bản ấy, vì các phần được ghép phải cùng số hình. Đổi trong Cài đặt có hiệu lực từ lần Start tới. Công tắc chính cũng có ở màn chuẩn bị quay, kèm nút “Chỉnh cách quay” mở trang này ngay trên camera."
+       "caption": "Cách chọn được chép vào buổi lúc bấm Start; Quay tiếp và Ghi tiếp dùng lại đúng bản ấy, vì các phần được ghép phải cùng số hình. Đổi trong Cài đặt có hiệu lực từ lần Start tới. Công tắc chính cũng có ở màn chuẩn bị quay, kèm nút “Cách quay” mở trang này ngay trên camera. “Hiện bảng nhận diện” chỉ có khi đã bật tiết kiệm."
       },
       {
        "type": "h3",
@@ -3221,7 +3291,7 @@
         [
          "bật",
          "tắt",
-         "Sân trống thì camera chỉ quay `empty_fps` hình mỗi giây; lúc có người thì đủ hình"
+         "Sân trống thì camera chỉ quay 2 hoặc 5 hình mỗi giây, theo “Số hình mỗi giây khi sân trống”; lúc có người thì đủ hình"
         ],
         [
          "tắt",
@@ -3234,7 +3304,7 @@
          "Cả hai"
         ]
        ],
-       "caption": "Công tắc chính tắt thì coi như tắt cả hai, không tìm gì và `film.json` ghi `keeps: \"all\"`; có A hoặc B thì ghi `\"thinned\"`. Phần B cần “Nhận pha bóng” và ít nhất một cách nhận. Tiếng luôn ghi đủ."
+       "caption": "Công tắc chính tắt thì coi như tắt cả hai, không tìm gì, phim đủ hình. Phần B cần “Nhận pha bóng”, và “Bằng tiếng” hoặc “Bằng hình”. Tiếng luôn ghi đủ."
       },
       {
        "type": "h3",
@@ -3242,7 +3312,9 @@
        "id": "dark-screen",
        "toc": "The screen goes black"
       },
-      "Đủ số giây không ai chạm thì hình xem trước tắt, màn đen, máy vẫn quay; chạm để sáng lại. Không tắt khi có cảnh báo lớn, đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch hay nhắc vỗ tay, và khi bật VoiceOver.",
+      "Đủ số giây không ai chạm thì hình xem trước tắt, màn đen, máy vẫn quay; chạm để sáng lại. Đang bật tiết kiệm và bảng nhận diện thì trên màn đen còn một dòng chữ mờ, ví dụ “Đang đánh, có người”.",
+      "**Màn không tự tối** khi chọn “Không” trong Cách quay, đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch lúc đầu hay nhắc vỗ tay, và khi bật VoiceOver. Số giây đếm từ lúc bắt đầu quay hoặc từ lần chạm cuối.",
+      "**Cảnh báo không giữ màn sáng**, vì lúc quay không ai canh máy. Mất liên lạc với Watch, Watch ngừng ghi, pin yếu hay máy xê dịch thì trên màn đen chỉ có một dòng chữ mờ. Watch ngừng ghi thì iPhone vẫn kêu và rung. Chạm để sáng lại thì thấy cảnh báo đầy đủ.",
       {
        "type": "h3",
        "text": "What the app looks and listens for",
@@ -3265,7 +3337,7 @@
         [
          "**Người**",
          {
-          "text": "Model tìm người của Apple, mỗi `look_every_s` một lần",
+          "text": "Model tìm người của Apple, mỗi 1 hoặc 5 giây một lần, theo “Tìm người mỗi”",
           "label": "How it is found"
          },
          {
@@ -3276,18 +3348,18 @@
         [
          "**Tiếng**",
          {
-          "text": "Tiếng gắt đủ to, rồi bộ nghe có sẵn của Apple hỏi có phải `playing_tennis` không. Bộ nghe lỗi hay quá 3 giây chưa trả lời thì tính là bóng",
+          "text": "Tiếng gắt đủ to, rồi bộ nghe có sẵn của Apple xét có phải tiếng chơi tennis không. Bộ nghe lỗi hay quá 3 giây chưa trả lời thì tính là bóng",
           "label": "How it is found"
          },
          {
-          "text": "Phần A và B",
+          "text": "Phần B",
           "label": "Used for"
          }
         ],
         [
          "**Đường bóng**",
          {
-          "text": "`VNDetectTrajectoriesRequest`, tối đa 30 khung/giây; đã đánh dấu vạch thì chỉ nhận đường bay chủ yếu ở trong hay trên sân. Nghỉ khi máy nóng hay đang quay thưa",
+          "text": "Bộ tìm đường bay có sẵn của Apple, tối đa 30 khung/giây; đã đánh dấu vạch thì chỉ nhận đường bay chủ yếu ở trong hay trên sân. Nghỉ khi máy nóng hay đang quay thưa",
           "label": "How it is found"
          },
          {
@@ -3307,7 +3379,7 @@
          }
         ]
        ],
-       "caption": "Một chỗ duy nhất nhìn và nghe khi camera mở, cả trước Start: `CourtSenses`. Chỉ chạy phần đang bật. Mỗi dấu, mỗi lần vào và ra pha được ghi vào `log.txt`."
+       "caption": "App nhìn và nghe từ lúc camera mở, cả trước Start. Chỉ chạy phần đang bật; cách nhận đã tắt thì không được tính. Mỗi dấu được dùng, mỗi lần vào và ra pha đều ghi vào nhật ký của buổi."
       },
       "Với tiết kiệm bật, màn camera có **bảng nhận diện** (cả trước Start): người, tiếng kèm mức giống, đường bóng, Watch, trạng thái, số hình, và số đoạn “Chờ ghi”. Đó là đoán của lúc ấy; hình được giữ hay bỏ quyết định sau.",
       {
@@ -3319,7 +3391,7 @@
       {
        "type": "ul",
        "items": [
-        "Hai dấu cách nhau không quá `play_end_s` thì cùng một pha. Pha cần đủ `min_signs` cú khác nhau.",
+        "Hai dấu cách nhau không quá “Im bóng bao lâu thì hết pha” (5 giây) thì cùng một pha. Pha cần đủ số cú khác nhau ở “Cần mấy dấu” (1).",
         "Cùng một nguồn cách nhau dưới 0.4 giây, hai nguồn khác nhau dưới 1 giây, thì là một cú.",
         "Tiếng không phải bóng không bao giờ làm thành pha."
        ]
@@ -3330,24 +3402,24 @@
        "id": "empty-court",
        "toc": "Part A: empty court"
       },
-      "Camera xuống `empty_fps` chỉ khi **đủ mọi điều sau**; thiếu một điều thì quay đủ:",
+      "Camera giảm hình chỉ khi **đủ mọi điều sau**; thiếu một điều thì quay đủ:",
       {
        "type": "ul",
        "items": [
-        "`empty_looks` lần liền không thấy ai, lần cuối cách không quá `look_every_s` + 3 giây. Lần tìm bị lỗi hay bị bỏ vì nóng không tính.",
+        "Đủ số lần liền không thấy ai (mặc định 2). Lần cuối cách không quá “Tìm người mỗi” cộng 3 giây. Lần tìm bị lỗi hay bị bỏ vì nóng không tính.",
         "Đã thấy người ít nhất một lần từ khi camera mở: góc đặt xấu thì không bao giờ thấy ai.",
         "Đã quay đủ 60 giây, và không ở trong lượt thử.",
-        "Micro có tiếng, và `play_end_s` giây qua không có tiếng bóng hay đường bóng."
+        "5 giây qua (theo “Im bóng bao lâu thì hết pha”) không thấy đường bóng nào."
        ]
       },
-      "Lúc trống app tìm người mỗi giây. Thấy người hay nghe tiếng bóng là quay đủ lại ngay. Không dùng Watch vì tin của nó tới muộn. Tạm dừng, bị ngắt hay Stop thì trả camera về đủ hình trước. Bộ nghe báo muộn chừng 1 giây, nên nếu người vào sân mà chưa được thấy, cú đầu tiên có thể chỉ có vài khung.",
+      "Lúc trống app tìm người mỗi giây. Thấy người là quay đủ lại ngay. Không dùng tiếng, vì sân lúc nào cũng có tiếng nói chuyện và bóng sân bên. Không dùng Watch, vì tin của nó tới muộn. Tạm dừng, bị ngắt hay Stop thì trả camera về đủ hình trước. Người vào sân mà chưa được thấy thì cú đầu tiên có thể chỉ có vài khung.",
       {
        "type": "h3",
        "text": "Part B: rests, one minute at a time",
        "id": "rest-blocks",
        "toc": "Part B: rests, one minute at a time"
       },
-      "Hình đã nén và tiếng nằm trong bộ nhớ theo **block 60 giây**, tính từ khung đầu của file. Block được quyết định khi đã qua `max(watch_wait_s, margin_s + play_end_s + 3)` giây từ lúc nó hết, để tin của Watch kịp tới. Tắt “Bằng Watch” thì chỉ còn số sau.",
+      "Hình đã nén và tiếng nằm trong bộ nhớ theo **block 60 giây**, tính từ khung đầu của file. Block hết rồi, app chờ thêm mới quyết định: bằng “Chờ Watch sau mỗi phút” (60 giây), để tin của Watch kịp tới. Tắt “Bằng Watch” thì chỉ chờ “Giữ thêm” cộng “Im bóng bao lâu” cộng 3 giây, tức 13 giây; đó cũng là mức chờ ngắn nhất.",
       {
        "type": "flow",
        "arrows": true,
@@ -3367,15 +3439,23 @@
         }
        ]
       },
-      "Nhóm nằm trong pha, cộng `margin_s` hai đầu, được giữ đủ; tiếng to chưa chắc là bóng cũng vậy khi chọn “Giữ đủ hình”. Còn lại chỉ giữ khung khoá, tối đa `rest_fps` hình mỗi giây, nguyên giờ. Video thưa vẫn là phim liền nếu hai khung cách nhau tới 1.6 giây.",
+      "Nhóm nằm trong pha, cộng “Giữ thêm trước và sau pha bóng” ở hai đầu, được giữ đủ; tiếng to chưa chắc là bóng cũng vậy khi chọn “Giữ đủ hình”. Còn lại chỉ giữ khung khoá, tối đa 2 hình mỗi giây (theo “Số hình mỗi giây lúc nghỉ”), nguyên giờ. Video thưa vẫn là phim liền nếu hai khung cách nhau tới 1.6 giây.",
       "**Luôn giữ đủ hình:**",
       {
        "type": "ul",
        "items": [
         "60 giây đầu của mỗi file.",
-        "Lượt thử, cộng `margin_s`.",
-        "Lúc không ai canh: cách nhận chắc nhất đang bật (tiếng, rồi hình, rồi Watch) không có dữ liệu. Trước tin đầu tiên của Watch thì coi như Watch không có dữ liệu.",
+        "Lượt thử, cộng phần giữ thêm ở hai đầu.",
+        "Lúc không ai canh: cách nhận chắc nhất đang bật (tiếng, rồi hình) không có dữ liệu, dù Watch vẫn báo có cú.",
         "Khi phải ghi ngay: Stop, Tạm dừng, rời app, có cuộc gọi, máy báo thiếu bộ nhớ, hay đang chờ quá lâu, quá 260 MB."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "The Watch only helps",
+       "blocks": [
+        "Cần bật “Bằng tiếng” hoặc “Bằng hình”. Chạy xa iPhone thì Watch hay mất sóng, nên app không bỏ hình chỉ dựa vào Watch: tắt cả hai thì app giữ đủ hình."
        ]
       },
       {
@@ -3703,7 +3783,7 @@
          "steps": [
           {
            "title": "1 · Connected",
-           "text": "Mỗi giây một lần, Watch gửi các mẫu mới nhất để iPhone vẽ. Mỗi phút ghi xong thành một file, nhưng file đợi trên Watch, để nhường đường cho gói xem."
+           "text": "Cứ một nhịp (mặc định 1 giây), Watch gửi các mẫu mới nhất để iPhone vẽ. Mỗi phút ghi xong thành một file, nhưng file đợi trên Watch, để nhường đường cho gói xem."
           },
           {
            "title": "2 · Signal lost",
@@ -3732,6 +3812,7 @@
        "id": "live-screen",
        "toc": "What the live screen draws"
       },
+      "Mở ở trang **Buổi chơi**, hàng **Xem trực tiếp**. Hàng ấy chỉ hiện khi iPhone đã ghép với một Watch có cài app.",
       {
        "type": "ul",
        "items": [
@@ -3743,12 +3824,54 @@
       },
       "Dấu, tên cú, tốc độ và số cú hiện đúng lúc đường vẽ chạy tới cú ấy; riêng nhịp gửi 0.2 giây thì chữ hiện ngay khi thấy cú. Nhịp tim không nằm trên đường nên hiện ngay khi tới.",
       {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "While you watch",
+        "What happens"
+       ],
+       "rows": [
+        [
+         "**Khoá iPhone, hay mở app khác**",
+         {
+          "text": "Ngừng xem trực tiếp, trang web cũng đứng. Watch vẫn ghi và gửi file. Mở lại app thì hình chạy tiếp; phần đã lỡ tới bằng file",
+          "label": "What happens"
+         }
+        ],
+        [
+         "**App Watch bị tắt**",
+         {
+          "text": "iPhone ghi “Đang chờ Watch ghi tiếp” và không kết thúc buổi. Mở app trên Watch thì ghi tiếp đúng buổi ấy. Quá 15 phút thì buổi kết thúc",
+          "label": "What happens"
+         }
+        ],
+        [
+         "**Mất sóng, hay đang chờ Watch**",
+         {
+          "text": "iPhone được tự khoá theo cài đặt máy, cho đỡ pin. Có hình lại thì giữ màn sáng",
+          "label": "What happens"
+         }
+        ],
+        [
+         "**Stop trên cổ tay**",
+         {
+          "text": "Buổi kết thúc ngay trên iPhone",
+          "label": "What happens"
+         }
+        ]
+       ]
+      },
+      {
        "type": "h3",
        "text": "How often the Watch sends",
        "id": "live-pace",
        "toc": "How often the Watch sends"
       },
-      "Watch đo 100 lần mỗi giây, nhưng không gửi từng số một. Nó gom lại rồi gửi cả gói. Gửi thưa thì Watch đỡ phải phát sóng liên tục, đổi lại hình trên iPhone chậm hơn. Chọn ở iPhone: **Cài đặt**, mục **Xem trực tiếp**, dòng **Nhịp gửi trực tiếp**.",
+      "Watch đo 100 lần mỗi giây, nhưng không gửi từng số một. Nó gom lại rồi gửi cả gói. Gửi thưa thì Watch đỡ phải phát sóng liên tục, đổi lại hình trên iPhone chậm hơn. Chọn ở iPhone: **Cài đặt**, mục **Xem trực tiếp**, dòng **Nhịp gửi trực tiếp**. Nhịp mới áp dụng từ lần mở màn xem kế tiếp.",
       {
        "type": "table",
        "sheet": "flow",
@@ -3838,7 +3961,7 @@
          "type": "ul",
          "items": [
           "**Gói tới muộn:** hình chạy chậm lại một chút, không quá 10%, để có thêm chỗ để dành. Hình không chạy lùi.",
-          "**Quá một nhịp rưỡi không có gói:** app ghi “Đang chờ Watch”. Quá hai nhịp cộng 1 giây mới ghi “Mất sóng”, nên rớt đúng một gói không bị báo nhầm. Riêng nhịp 0,2 giây: không có “Đang chờ Watch”, quá 2 giây là “Mất sóng”, và hình được nhanh chậm tới 20%.",
+          "**Quá một nhịp rưỡi không có gói:** app ghi “Đang chờ Watch”. Quá hai nhịp cộng 1 giây mới ghi “Mất sóng”, nên rớt đúng một gói không bị báo nhầm. Riêng nhịp 0.2 giây: không có “Đang chờ Watch”, quá 2 giây là “Mất sóng”, và hình được nhanh chậm tới 20%.",
           "**Gói mất hẳn:** đường vẽ để hở đúng chừng ấy giây. File sẽ lấp vào sau.",
           "**Số “trễ”** là giờ của iPhone trừ giờ đo của mẫu ở mép phải. Hai máy có đồng hồ riêng, nên app chỉ tin khi gói nhanh nhất tới nơi trong 0–0.5 giây theo hai đồng hồ ấy. Không tin được thì ghi “trễ **khoảng**”: phần trễ do gom gói và để dành, chưa tính thời gian gói đi. Đồng hồ lệch dưới nửa giây thì app không biết được."
          ]
@@ -4509,7 +4632,7 @@
        "id": "camera-placement",
        "toc": "Camera placement"
       },
-      "Có hai chỗ đặt. **Sau góc sân** để biết hỏng ở đâu. **Ở lưới** để xem động tác. Đường cổ tay lấy từ Watch nên đặt máy chỗ nào cũng như nhau.",
+      "iPhone phải **nằm ngang**; để dọc thì app không cho bấm Start. Có hai chỗ đặt. **Sau góc sân** để biết hỏng ở đâu. **Ở lưới** để xem động tác. Đường cổ tay lấy từ Watch nên đặt máy chỗ nào cũng như nhau.",
       {
        "type": "table",
        "sheet": "flow",
@@ -4588,6 +4711,7 @@
        "toc": "Stage 10 · Calibrate the court"
       },
       "Khung hình chỉ có điểm ảnh, còn câu hỏi cần mét. Kích thước sân là cố định, nên chỉ cần biết vạch nằm đâu trong hình là tính được phép đổi ([[Homography]]). Làm lúc dựng máy, hoặc sau buổi trên một hình của video.",
+      "**Ống kính nào thì app tự kéo vạch?** Máy sau góc sân mặc định dùng 0.5×: ở đó app chưa tự kéo, bạn kéo và xác nhận. Chọn 1× thì app tự kéo vạch vào sơn. Đặt ở lưới thì luôn là 1×.",
       {
        "type": "ol",
        "items": [
@@ -5215,7 +5339,7 @@
         ],
         [
          "Parameters",
-         "Chỉ dùng loại cú đã chấm ít nhất 80% trong buổi. Quá 10% “Không rõ” thì app không so lúc chạy với lúc đứng"
+         "Chỉ dùng loại cú đã chấm ít nhất 80% số cú có hình trong buổi. Quá 10% “Không rõ” thì app không so lúc chạy với lúc đứng"
         ],
         [
          "Output",
@@ -5590,11 +5714,11 @@
         [
          "**Buổi**",
          {
-          "text": "Đã chấm ≥ 80% số cú của loại ấy",
+          "text": "Đã chấm ≥ 80% số cú có hình của loại ấy",
           "label": "Lost balls, next practice (BQ9, BQ8)"
          },
          {
-          "text": "Đã chấm ≥ 80% số cú thuận tay",
+          "text": "Đã chấm ≥ 80% số cú thuận tay có hình",
           "label": "Running, end of session (BQ4, BQ5)"
          },
          {
@@ -5739,7 +5863,7 @@
           "Cần ít nhất 240 cú dùng được, **trong ít nhất bốn buổi**, mỗi nhóm từ 30 cú.",
           "Chỉ tính tại các mốc, không tính sau từng buổi. Xem lại sau từng buổi thì càng xem nhiều càng dễ gặp một kết luận sai.",
           "Khoảng tin cậy lấy mức 97.5% thay cho mức 95% thường dùng, và rộng thêm khi có ít buổi hoặc các buổi khác nhau nhiều.",
-          "Buổi nào mới ghi kết quả dưới 80% số cú thuận tay thì chưa được tính."
+          "Buổi nào mới ghi kết quả dưới 80% số cú thuận tay có hình thì chưa được tính."
          ]
         },
         {
@@ -6495,6 +6619,29 @@
    "blocks": [
     {
      "type": "section",
+     "id": "first-session",
+     "title": "Your first session",
+     "toc": "Your first session",
+     "blocks": [
+      "Tám bước cho một buổi có quay. Chưa cài app thì xem [Install and first session](#install) trước.",
+      {
+       "type": "ol",
+       "items": [
+        "**Đeo Watch** ở tay cầm vợt. Mở app trên Watch một lần để cho phép các quyền nó hỏi.",
+        "**Dựng iPhone nằm ngang**, sau góc sân phía thuận tay, cao hơn đầu bạn. Xem [chỗ đặt máy](#camera-placement).",
+        "Trên iPhone bấm **Quay**, mở mục **Người và bài**, bật “Mọi người trên sân đã biết và đồng ý”.",
+        "Mở mục **Vạch sân**, kéo khung vàng cho trùng vạch thật. Chưa kịp thì để sau, làm trên video ở nhà. Xem [cách đánh dấu](#stage-court).",
+        "Bấm **Start** trên iPhone. Watch tự ghi theo.",
+        "Chờ **viền màn hình xanh**, rồi vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa.",
+        "**Chơi.** Muốn xem lại cú nào thì chạm mặt Watch ngay sau cú ấy. Nghỉ lâu thì bấm [Tạm dừng](#session-life).",
+        "Bấm **Stop**, để hai máy gần nhau tới khi Watch gửi xong, rồi **chỉ ra mình trong hình** khi app hỏi."
+       ]
+      },
+      "Xong thì xem từng cú và [chấm kết quả](#iphone-app): cú nào hỏng thì bấm, cú vào thì để yên."
+     ]
+    },
+    {
+     "type": "section",
      "id": "watch-app",
      "title": "Watch app",
      "toc": "Watch app",
@@ -6517,7 +6664,7 @@
         ],
         [
          "Clap",
-         "Ngay sau Start: nhắc vỗ tay ba cái gần iPhone, Watch cảm thấy cái nào thì chấm ấy sáng"
+         "Chỉ khi iPhone đang quay một buổi mới: nhắc vỗ tay ba cái gần iPhone, Watch cảm thấy cái nào thì chấm ấy sáng. Có nút “Bỏ qua”"
         ],
         [
          "Playing",
@@ -6561,6 +6708,71 @@
         "moved": "iPhone thấy máy bị xê dịch: một dòng, rung nhẹ một lần. Watch vẫn ghi như thường."
        },
        "alt": "Màn hình Watch, đều có một vòng quanh mép. Sẵn sàng: vòng trống và nút Start. Vỗ tay ba cái: ba chấm sáng dần. Đang chơi: mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark. Vừa Mark: quả bóng và số lần đánh dấu. Vuốt ngang: nút Stop và pin. Xong buổi: tổng số nhịp vung và thanh gửi. Đồng bộ: từng buổi đã gửi mấy phần; nút xoá chỉ có khi iPhone đã nhận đủ. Trang đang chơi và trang Stop có thêm một dòng khi iPhone tạm dừng hoặc bị xê dịch; lúc tạm dừng, nút Mark đổi thành Quay tiếp. Bấm Stop thì chọn dừng cả hai máy hay chỉ dừng Watch."
+      },
+      {
+       "type": "h3",
+       "text": "Buttons worth knowing on the Watch",
+       "id": "watch-buttons",
+       "toc": "Buttons worth knowing on the Watch"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Button or setting",
+        "Where",
+        "What it does"
+       ],
+       "rows": [
+        [
+         "**Bỏ qua**",
+         {
+          "text": "Màn vỗ tay",
+          "label": "Where"
+         },
+         {
+          "text": "Vào thẳng màn đang chơi. Không vỗ thì app khớp giờ bằng các cú đánh, kém chắc hơn",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Tay cầm vợt**",
+         {
+          "text": "Màn đầu, chạm dấu iPhone ở góc trên, rồi Người đeo",
+          "label": "Where"
+         },
+         {
+          "text": "Dùng khi bấm Start trên Watch. Bắt đầu từ iPhone thì theo iPhone",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Mã người chơi**",
+         {
+          "text": "Cùng chỗ ấy",
+          "label": "Where"
+         },
+         {
+          "text": "Tên ngắn để phân biệt người đeo khi nhiều người dùng chung một Watch",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Gửi lại**",
+         {
+          "text": "Đồng bộ, khi một buổi gửi mãi chưa xong",
+          "label": "Where"
+         },
+         {
+          "text": "Gửi lại buổi ấy từ đầu. iPhone tự bỏ phần đã có",
+          "label": "What it does"
+         }
+        ]
+       ]
       },
       {
        "type": "table",
@@ -6670,7 +6882,7 @@
        "label": "Interactive · app preview, example data",
        "title": "Try the iPhone app",
        "goal": "Xem lại một buổi trong mười giây: hôm nay thế nào, nên xem cú nào, buổi tới thử gì; rồi chấm kết quả và xem kỹ từng cú.",
-       "caption": "Bấm **Chấm** để thử cách chấm cú, **Nine sessions** để thấy app nói gì khi đã có chín buổi, **Quay** để đi một buổi quay: đánh dấu vạch, Start, Tạm dừng, Quay tiếp, Stop. **Để ý:** mới một buổi thì app chưa khuyên gì. Số cú “cần thêm” đếm tới mốc 960, mốc mà không thấy gì cũng coi là đã đủ dữ liệu; chỗ yếu rõ thì lời khuyên có thể tới từ mốc 240. Loại cú, kết quả, nhịp tim, thể lực và các dòng nhận diện trong hình là ví dụ.",
+       "caption": "Bấm **Chấm** để thử cách chấm cú, **Nine sessions** để thấy app nói gì khi đã có chín buổi, **Quay** để đi một buổi quay: đánh dấu vạch, Start, Tạm dừng, Quay tiếp, Stop. Máy ở đây để dọc cho vừa trang; ngoài sân iPhone phải nằm ngang. **Để ý:** mới một buổi thì app chưa khuyên gì. Số cú “cần thêm” đếm tới mốc 960, mốc mà không thấy gì cũng coi là đã đủ dữ liệu; chỗ yếu rõ thì lời khuyên có thể tới từ mốc 240. Loại cú, kết quả, nhịp tim, thể lực và các dòng nhận diện trong hình là ví dụ.",
        "texts": {
         "home": "Buổi mẫu, đã chấm sẵn 77 trên 88 cú; buổi thật mới quay thì chưa cú nào được chấm. Mỗi hàng là một loại cú, không bao giờ gộp chung. Mới có một buổi nên chưa có chấm mờ để so.",
         "home-many": "Chấm to là hôm nay, chấm mờ là tám buổi trước cùng bài. Điều để thử lấy từ chỗ mất nhiều bóng nhất.",
@@ -6686,7 +6898,7 @@
         "practice": "Chưa có phiên thử nào. Phiên thử so hai cách đánh theo thứ tự bốc thăm.",
         "practice-many": "Chưa có phiên thử nào. Trang đầu và tab Trả lời có một gợi ý để thử: đứng gần vạch hơn.",
         "trial": "Phiên thử so cách cũ với cách mới. Mở từ gợi ý thì tên và hai cách đã điền sẵn.",
-        "film": "Bốn mục kiểm và nút Start. Công tắc tiết kiệm tắt sẵn. Bấm Vạch sân để đánh dấu vạch.",
+        "film": "Bốn mục kiểm và nút Start. Hình ở đây để dọc cho vừa trang; app thật đòi xoay ngang iPhone mới cho Start. Công tắc tiết kiệm tắt sẵn. Bấm Vạch sân để đánh dấu vạch.",
         "settings": "Tài khoản nằm trong Cài đặt. Không đăng nhập, app vẫn chạy đủ.",
         "drawn": "Trong app, nút này bốc thăm lượt nào đánh cách cũ, lượt nào đánh cách mới, rồi chờ bạn quay lượt đầu.",
         "day": "Thứ Hai, 12 tháng 1",
@@ -6698,7 +6910,7 @@
         "zones": "Trong sân | Sát vạch (0–1 m) | Sau vạch 1–2 m | Sau vạch hơn 2 m",
         "court-legend": "Trên sân, dấu × là cú hỏng, chấm trắng nhỏ là cú chưa rõ kết quả. Chạm vào một cú để xem.",
         "standing": "Phần cú hỏng ở mỗi chỗ. Một buổi thôi, chưa nói lên thói quen; dưới 30 cú thì chỉ đếm.",
-        "standing-few": "Chấm từ 80% số cú %a thì app mới nói chỗ nào hỏng bao nhiêu.",
+        "standing-few": "Chấm từ 80% số cú %a có hình thì app mới nói chỗ nào hỏng bao nhiêu.",
         "squares": "Ô càng đậm càng nhiều cú, mỗi ô 1 m. Vạch đậm là vạch cuối.",
         "swings": "Cần 30 cú cùng loại. Nhiều nhất: thuận tay, %a cú.",
         "swing-half": "Phần đậm là một nửa số cú %a: %b.",
@@ -6730,7 +6942,7 @@
         "walk-unsure": "Bạn chấm “Không rõ” cho %a trên %b cú thuận tay, nên app chưa tính được “hỏng khi nào”. Phóng to hình và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú, đừng chỉ chọn cú dễ nhìn.",
         "need": "Chưa đủ cú để biết",
         "need-why": "Cần thêm chừng %a cú rõ kết quả.",
-        "unfinished": "%a cú nằm trong buổi chưa chấm đủ: app chỉ tính buổi đã chấm từ 80% số cú thuận tay dùng được.",
+        "unfinished": "%a cú nằm trong buổi chưa chấm đủ: app chỉ tính buổi đã chấm từ 80% số cú thuận tay có hình và dùng được.",
         "unsure-why": "Nhiều cú “Không rõ” quá thì kết quả dễ lệch. Phóng to và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú.",
         "together": "Đã so %a cú, %b buổi. Mới là dấu hiệu. Đi cùng nhau, chưa chắc cái nào gây ra.",
         "soon": "Chừng 1 phút, chỉ cần bấm cú hỏng",
@@ -6787,13 +6999,15 @@
         "live-start": "Đeo Watch rồi bấm Start. Chỉ Watch ghi, không quay video.",
         "live-open": "Lần đầu, Watch có thể hỏi quyền. Hãy nhìn cổ tay để trả lời.",
         "live-axis-empty": "Cổ tay xoay, 6 giây gần nhất",
-        "live-axis": "Cổ tay xoay, 6 giây gần nhất, trễ 1,6 giây",
+        "live-axis": "Cổ tay xoay, 6 giây gần nhất, trễ %a giây",
         "live-hole": "Phần thiếu Watch sẽ gửi sau",
         "live-lost": "Mất sóng %a giây",
         "live-back": "Đã nối lại, hở %a giây",
         "live-files": "Để hai máy gần nhau. Đóng màn này thì phần còn lại vẫn tới.",
         "live-all": "Đủ cả những đoạn mất sóng lúc đang xem.",
         "live-count": "Đếm trong lúc xem. Số trong buổi có thể khác đôi chút.",
+        "settings-live": "Hình trễ %a so với lúc vung. Gửi thưa thì Watch đỡ việc, hình trễ hơn.",
+        "settings-delays": "chừng nửa giây | 1–2 giây | 2–4 giây | 5–10 giây",
         "settings-account": "Đăng nhập hoặc tạo tài khoản, không bắt buộc",
         "settings-place": "Video, tiếng và mẫu cảm biến gốc chỉ nằm trên iPhone và Watch của bạn.",
         "account-in": "Màn này chỉ để xem thử, không gửi gì đi. Trong app có cả tạo tài khoản và đặt lại mật khẩu.",
@@ -6813,21 +7027,188 @@
         "paused": "Camera và micro tắt, Watch vẫn ghi. Quay tiếp mở lại camera và kiểm máy có bị đụng không.",
         "finished": "Trong 30 phút sau Stop còn ghi tiếp được vào đúng buổi này.",
         "dark": "Màn đen để đỡ tốn pin và đỡ nóng; máy vẫn quay.",
-        "options": "Số hình mỗi giây | Tự tắt màn hình khi không chạm | Tiết kiệm pin và dung lượng | Hiện bảng nhận diện | Giảm số hình khi sân trống | Tìm người mỗi | Không thấy ai mấy lần liền thì coi là sân trống | Số hình mỗi giây khi sân trống | To hơn tiếng nền ít nhất | Chỉ nhận đúng tiếng bóng tennis | Tiếng đủ to nhưng chưa chắc là bóng | Nhận pha bóng | Bằng tiếng | Bằng hình | Bằng Watch | Im bóng bao lâu thì hết pha | Cần mấy dấu để tính là pha bóng | Giảm hình lúc nghỉ | Số hình mỗi giây lúc nghỉ | Giữ thêm trước và sau pha bóng | Chờ Watch sau mỗi phút",
+        "options": "Hai lựa chọn trên cùng dùng cho mọi buổi quay. Bật Tiết kiệm rồi bấm Chỉnh kỹ hơn thì hiện các mức chi tiết. Đổi ở đây có hiệu lực từ lần Start tới.",
+        "options-names": "Số hình mỗi giây | Tự tắt màn hình khi không chạm | Tiết kiệm pin và dung lượng | Hiện bảng nhận diện | Giảm số hình khi sân trống | Tìm người mỗi | Không thấy ai mấy lần liền thì coi là sân trống | Số hình mỗi giây khi sân trống | To hơn tiếng nền ít nhất | Chỉ nhận đúng tiếng bóng tennis | Tiếng đủ to nhưng chưa chắc là bóng | Nhận pha bóng | Bằng tiếng | Bằng hình | Bằng Watch | Im bóng bao lâu thì hết pha | Cần mấy dấu để tính là pha bóng | Giảm hình lúc nghỉ | Số hình mỗi giây lúc nghỉ | Giữ thêm trước và sau pha bóng | Chờ Watch sau mỗi phút",
         "health": "Thiếu số thì app ghi “–” kèm lý do. Số ở đây là ví dụ.",
+        "asks": "Stop kết thúc buổi. Chỉ nghỉ một lúc thì chọn Tạm dừng. Bấm nhầm thì chọn Không dừng.",
         "stop-ask": "Dừng cả iPhone và Watch. Nghỉ một lúc thì bấm Tạm dừng. Nên vỗ tay ba cái trước khi Stop.",
         "stop-alone": "Buổi này sẽ kết thúc. Nghỉ một lúc thì bấm Tạm dừng.",
         "moved-text": "Máy đã bị xê dịch",
         "lines-drag": "Kéo bốn góc cho vạch vàng trùng vạch thật. Góc ngoài hình thì kéo ra nền đen.",
         "lines-pulled": "App đã khớp vạch vàng. Bạn xem lại.",
         "lines-old": "Máy có vẻ vẫn ở chỗ cũ.",
-        "senses": "Người: 1 người · 2 giây trước | Tiếng: Bóng 82% · 1 giây trước | Hình: Thấy bóng | Watch: Cú 8 giây trước · trễ 3 giây | Trạng thái: Đang đánh · tiếng | Camera: 60 hình/giây",
+        "senses": "Người: 1 người · 2 giây trước | Tiếng: Bóng 82% · 1 giây trước | Hình: Thấy bóng | Watch: Cú 8 giây trước · trễ 3 giây | Trạng thái: Đang đánh · tiếng | Camera: 60 hình/giây | Chờ ghi: 1 phút · 90 MB",
         "lock": "Màn tối vẫn quay. Đừng khoá máy.",
         "near": "Để hai máy gần nhau và mở app trên Watch.",
         "options-when": "Có hiệu lực từ lần Start tới.",
-        "options-row": "Số hình mỗi giây, màn hình, tiết kiệm pin"
+        "options-watch": "Chỉ giúp thêm cho tiếng và hình.",
+        "options-nothing": "Cần bật Bằng tiếng hoặc Bằng hình. Watch hay mất sóng khi bạn chạy xa, nên app không chỉ dựa vào Watch: lúc này app giữ đủ hình."
        },
-       "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: thuận tay và trái tay mỗi loại một hàng chấm với tỷ lệ vào sân, ba cú nên xem kèm lý do, nút Chấm, một điều để thử, vòng 88 cú theo phút. Một buổi: mặt sân với mọi cú, số cú từng kết quả, đoạn có bóng, nhịp tim, phần hỏng theo bốn vùng đứng, tốc độ vung. Một cú: hình, bốn số đo trên khoảng hay gặp, đường tốc độ cổ tay chồng lên các cú cùng kiểu ở lúc giật. Chấm: chỉ bấm cú hỏng; đầu clip mới thì nút còn ghi cho cú trước; có dòng cho biết vừa ghi gì, kèm Hoàn tác; cuối cùng xem danh sách các cú không bấm rồi xác nhận là vào. Trả lời: mới có một buổi thì cần thêm hai buổi; khi có chín buổi ví dụ thì thuận tay sau vạch 1–2 m hỏng nhiều hơn ở chỗ khác, và sáu câu hỏi khác. Chuẩn bị quay: chọn sau góc sân hoặc ở lưới, bốn mục kiểm, công tắc tiết kiệm và Start. Đánh dấu vạch: hình sân trên nền đen với khung vàng bốn góc kéo được, một góc nằm ngoài hình; hoặc hỏi vạch cũ còn khớp không. Đang quay: đồng hồ, Tạm dừng, Stop, nút tắt màn hình; tạm dừng thì có Quay tiếp; máy bị xê dịch thì có Vạch vẫn khớp và Đánh dấu lại. Sau Stop: Ghi tiếp buổi này. Trang Quay video: số hình mỗi giây, tự tắt màn hình, tiết kiệm. Thể lực: thời gian chơi, nhịp tim và vùng, năng lượng, hai quãng đường. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì phần thiếu tới bằng file. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
+       "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: thuận tay và trái tay mỗi loại một hàng chấm với tỷ lệ vào sân, ba cú nên xem kèm lý do, nút Chấm, một điều để thử, vòng 88 cú theo phút. Một buổi: mặt sân với mọi cú, số cú từng kết quả, đoạn có bóng, nhịp tim, phần hỏng theo bốn vùng đứng, tốc độ vung. Một cú: hình, bốn số đo trên khoảng hay gặp, đường tốc độ cổ tay chồng lên các cú cùng kiểu ở lúc giật. Chấm: chỉ bấm cú hỏng; đầu clip mới thì nút còn ghi cho cú trước; có dòng cho biết vừa ghi gì, kèm Hoàn tác; cuối cùng xem danh sách các cú không bấm rồi xác nhận là vào. Trả lời: mới có một buổi thì cần thêm hai buổi; khi có chín buổi ví dụ thì thuận tay sau vạch 1–2 m hỏng nhiều hơn ở chỗ khác, và sáu câu hỏi khác. Chuẩn bị quay: chọn sau góc sân hoặc ở lưới, bốn mục kiểm, công tắc tiết kiệm và Start. Đánh dấu vạch: hình sân trên nền đen với khung vàng bốn góc kéo được, một góc nằm ngoài hình; hoặc hỏi vạch cũ còn khớp không. Đang quay: đồng hồ, Tạm dừng, Stop, nút tắt màn hình; tạm dừng thì có Quay tiếp; máy bị xê dịch thì có Vạch vẫn khớp và Đánh dấu lại. Sau Stop: Ghi tiếp buổi này. Trang Cách quay: số hình mỗi giây, tự tắt màn hình, tiết kiệm. Thể lực: thời gian chơi, nhịp tim và vùng, năng lượng, hai quãng đường. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì phần thiếu tới bằng file. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
+      },
+      {
+       "type": "h3",
+       "text": "Buttons worth knowing",
+       "id": "iphone-buttons",
+       "toc": "Buttons worth knowing"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Button or setting",
+        "Where",
+        "What it does"
+       ],
+       "rows": [
+        [
+         "**Khung sân mẫu**",
+         {
+          "text": "Chuẩn bị quay, mục Chỗ đặt",
+          "label": "Where"
+         },
+         {
+          "text": "Vẽ khung đứt nét lên hình. Xoay máy cho vạch sân trùng khung là đúng chỗ",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Góc trái, góc phải**",
+         {
+          "text": "Mục Chỗ đặt",
+          "label": "Where"
+         },
+         {
+          "text": "Máy đứng góc nào; ở lưới thì là cột nào. Nên chọn phía thuận tay, app nhắc khi khác",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Kiểm tra người trong hình**",
+         {
+          "text": "Mục Chỗ đặt",
+          "label": "Where"
+         },
+         {
+          "text": "Một người đứng giữa vạch cuối, app xem người ấy có đủ to và đủ chân không. Tập một mình thì bỏ qua",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Khoá nét**",
+         {
+          "text": "Mục Vạch sân",
+          "label": "Where"
+         },
+         {
+          "text": "Giữ nét không đổi. Bấm Start thì app tự khoá. Mở khoá thì phải đánh dấu lại vạch",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Quay không cần Watch**",
+         {
+          "text": "Mục Watch, khi Watch chưa sẵn sàng",
+          "label": "Where"
+         },
+         {
+          "text": "Vẫn có các đoạn có bóng, nhưng không có từng cú, tốc độ vung, nhịp tim",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Viền xanh quanh màn**",
+         {
+          "text": "Sau Start",
+          "label": "Where"
+         },
+         {
+          "text": "Watch đang ghi. Chờ viền xanh rồi hãy vỗ tay và chơi",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Nút trăng**",
+         {
+          "text": "Đang quay, đang tạm dừng",
+          "label": "Where"
+         },
+         {
+          "text": "Tắt màn hình ngay. Đang quay thì máy vẫn quay tiếp. Chạm để sáng lại. Xem [màn đen](#dark-screen)",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Dòng “Đang đánh, có người”**",
+         {
+          "text": "Màn camera, khi bật tiết kiệm",
+          "label": "Where"
+         },
+         {
+          "text": "Chạm để mở cả bảng nhận diện, chạm lần nữa để thu",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Xem phần vừa quay**",
+         {
+          "text": "Đang tạm dừng",
+          "label": "Where"
+         },
+         {
+          "text": "Mở phim đã quay tới lúc ấy. Tên từng cú thì phải chờ sau Stop",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Độ to tối thiểu**",
+         {
+          "text": "Cách quay, Chỉnh kỹ hơn",
+          "label": "Where"
+         },
+         {
+          "text": "Kéo từ −80 tới −10 dB. Tiếng nhỏ hơn mức này bị bỏ qua. Mở từ màn camera thì có đồng hồ mức tiếng: tiếng bóng phải vượt vạch, tiếng nói thì không",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Về mặc định**",
+         {
+          "text": "Cách quay",
+          "label": "Where"
+         },
+         {
+          "text": "Đưa mọi lựa chọn của trang ấy về như lúc mới cài",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Dung lượng các buổi**",
+         {
+          "text": "Cài đặt, mục Máy",
+          "label": "Where"
+         },
+         {
+          "text": "Mọi buổi đang chiếm bao nhiêu chỗ",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Chỉ xoá video, giữ số liệu**",
+         {
+          "text": "Trong một buổi đã phân tích xong, nút ba chấm",
+          "label": "Where"
+         },
+         {
+          "text": "Lấy lại chỗ trống. Cú, chỗ đứng, kết quả còn; không xem lại hình được nữa",
+          "label": "What it does"
+         }
+        ]
+       ]
       },
       {
        "type": "h3",
@@ -8531,7 +8912,7 @@
         [
          "Phần Live trống trên web",
          {
-          "text": "Màn xem trực tiếp trên iPhone đã đóng, hoặc tự đồng bộ đang tắt",
+          "text": "Màn xem trực tiếp trên iPhone đã đóng, iPhone đang khoá hay mở app khác, hoặc tự đồng bộ đang tắt",
           "label": "Likely cause"
          },
          {
@@ -8546,7 +8927,7 @@
         [
          "Không có lời khuyên",
          {
-          "text": "Chưa đủ cú; buổi chấm dưới 80% số cú; hoặc không chỗ nào hỏng hơn hẳn",
+          "text": "Chưa đủ cú; buổi chấm dưới 80% số cú có hình; hoặc không chỗ nào hỏng hơn hẳn",
           "label": "Likely cause"
          },
          {
@@ -8739,7 +9120,7 @@
         [
          "**Tới 10**, hoặc thuận thành trái",
          {
-          "text": "Dừng. Xem lại tay cầm vợt và tay đeo Watch trong Cài đặt trước, rồi mới nghi model",
+          "text": "Dừng. Trước khi nghi model, xem lại hai thứ: tay cầm vợt ở Cài đặt của app trên iPhone; tay đeo ở Cài đặt của chính Watch, mục Cài đặt chung, Hướng, vì app lấy theo Watch báo",
           "label": "What to do"
          }
         ]
@@ -8750,7 +9131,7 @@
       {
        "type": "ol",
        "items": [
-        "Dựng iPhone theo [Camera placement](#camera-placement), kéo bốn góc khung sân vào vạch thật ([khâu 10](#stage-court)).",
+        "Dựng iPhone **nằm ngang** theo [Camera placement](#camera-placement), kéo bốn góc khung sân vào vạch thật ([khâu 10](#stage-court)).",
         "Bấm Start trên iPhone, vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa. iPhone báo “Watch chưa ghi” thì bấm Start trên Watch.",
         "Đứng yên vài giây đúng giữa vạch cuối sân, rồi đánh như thường. Vỗ lại ở giữa buổi và cuối buổi.",
         "Bấm Stop, chờ Watch gửi xong, rồi chỉ ra mình trong hình.",
@@ -8783,7 +9164,7 @@
         [
          "**Mở file**",
          {
-          "text": "Trên iPhone bấm “Xuất cho máy tính”, gửi file sang máy tính, thả vào [Tennis Dashboard](tennis-dashboard.html)",
+          "text": "Trên iPhone, ở trang Buổi chơi, bấm nút bánh răng rồi “Xuất cho máy tính”, gửi file sang máy tính, thả vào [Tennis Dashboard](tennis-dashboard.html)",
           "label": "How"
          },
          {

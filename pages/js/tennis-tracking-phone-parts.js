@@ -34,12 +34,18 @@
     return h('div', { class: 'tt-side tt-task' }, [h('div', null, [h('b', null, title), share != null && D.bar(share), P.small(remark)]), btn('tt-btn tt-btn--small tt-btn--soft', 'Chấm', fn, 'record')]);
   };
   /** Một dòng mở sang màn khác. */
-  P.open1 = function (icon, title, remark, fn, key) { return btn('tt-line tt-line--two', [D.icon(icon, 21), h('span', null, [h('b', null, title), h('span', { class: 'tt-small' }, remark)]), D.icon('next', 15, 3)], fn, key); };
+  P.open1 = function (icon, title, remark, fn, key) { return btn('tt-line tt-line--two', [D.icon(icon, 21), h('span', null, [h('b', null, title), remark && h('span', { class: 'tt-small' }, remark)]), D.icon('next', 15, 3)], fn, key); };
   P.goals = function (rows) {
     return h('div', { class: 'tt-goals tt-num' }, rows.map(function (r) { return h('div', null, [h('span', null, r[0]), D.bar(r[1] / r[2]), h('b', null, r[1] >= r[2] ? 'đủ' : r[1] + '/' + r[2])]); }));
   };
   /** Công tắc bật tắt. */
   P.toggle = function (label, on, fn, key) { return h('button', { type: 'button', class: 'tt-toggle', role: 'switch', 'aria-checked': String(on), 'data-key': key, onclick: fn }, [h('b', null, label), h('i', { 'aria-hidden': 'true' })]); };
+  /** Một lựa chọn bày sẵn mọi mức. options: [[giá trị, chữ]]. */
+  P.choice = function (name, options, now, fn, key) {
+    return h('div', { class: 'tt-option' }, [h('p', null, name), h('div', { class: 'tt-choice', role: 'group', 'aria-label': name }, options.map(function (o) {
+      return btn('', o[1], function () { fn(o[0]); }, key + '-' + o[0], { 'aria-pressed': String(o[0] === now) });
+    }))]);
+  };
   /** Ô chọn của máy, trông như nút chữ. */
   P.pick = function (cls, label, options, value, fn, key) {
     var el = h('select', { class: cls, 'aria-label': label, 'data-k-dropdown': 'off', 'data-key': key }, options.map(function (o) { return h('option', { value: o[0] }, o[1]); }));

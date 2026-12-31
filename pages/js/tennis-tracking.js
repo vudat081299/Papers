@@ -150,7 +150,7 @@
       V.clear(stage);
       var svg = V.svg(stage, { w: w, h: 214, label: 'Frames analysed in a 10 second example, and share of all frames over two hours' });
       var x = V.linear([0, 10], [10, w - 10]), t;
-      HITS.forEach(function (h) { V.el('rect', { x: x(h - win), y: 24, width: x(h + win) - x(h - win), height: 116, fill: c.c2, 'fill-opacity': 0.14 }, svg); });
+      HITS.forEach(function (h) { [42, 96].forEach(function (y) { V.el('rect', { x: x(h - win), y: y + 1, width: x(h + win) - x(h - win), height: 30, fill: c.c2, 'fill-opacity': 0.14 }, svg); }); });
       function row(y, label, times, color, wd) {
         V.text(svg, 10, y - 5, label, { class: 'k-t-muted' });
         times.forEach(function (a) { V.el('line', { x1: x(a), x2: x(a), y1: y, y2: y + 24, stroke: color, 'stroke-width': wd }, svg); });

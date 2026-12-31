@@ -24,7 +24,7 @@
       dev.replaceChildren.apply(dev, SCREEN[st.screen]().filter(Boolean).concat(h('div', { class: 'tt-p__status', 'aria-hidden': 'true' }, [h('span', { class: 'tt-num' }, '9:41'), h('i')])));
     });
     if (top) dev.querySelector('[data-home]').scrollTop = top;
-    P.note({ home: st.many ? 'home-many' : 'home', answer: st.many ? 'found' : 'answer', walk: st.each || st.others ? 'walk-each' : 'walk', practice: st.many ? 'practice-many' : 'practice', live: { ready: 'live-ready', opening: 'live-ready', playing: 'live-play' }[st.stage] || 'live-end', filming: st.moved ? 'moved' : st.alone ? 'film-alone' : st.saves ? 'film-keep' : 'film-go', account: !st.email ? 'account-in' : st.sends ? 'account-on' : 'account-ask' }[st.screen] || st.screen);
+    P.note({ home: st.many ? 'home-many' : 'home', answer: st.many ? 'found' : 'answer', walk: st.each || st.others ? 'walk-each' : 'walk', practice: st.many ? 'practice-many' : 'practice', live: { ready: 'live-ready', opening: 'live-ready', playing: 'live-play' }[st.stage] || 'live-end', filming: st.asks ? 'asks' : st.moved ? 'moved' : st.alone ? 'film-alone' : st.saves ? 'film-keep' : 'film-go', account: !st.email ? 'account-in' : st.sends ? 'account-on' : 'account-ask' }[st.screen] || st.screen);
   };
 
   /* ---------- Buổi chơi ---------- */
@@ -137,5 +137,5 @@
   fig.querySelector('[data-act=one]').addEventListener('click', function () { many(false); });
   fig.querySelector('[data-act=many]').addEventListener('click', function () { many(true); });
   P.show();
-  V.hold(note, ['home', 'home-many', 'session', 'strokes', 'stroke', 'walk', 'walk-each', 'untapped', 'done', 'answer', 'found', 'practice', 'practice-many', 'trial', 'film', 'film-go', 'film-keep', 'film-alone', 'oldlines', 'marking', 'moved', 'paused', 'finished', 'dark', 'options', 'health', 'settings', 'drawn', 'plays', 'live-ready', 'live-play', 'live-gap', 'live-end', 'account-in', 'account-ask', 'account-on'].map(function (k) { return V.ui.text(fig, k).textContent; }));
+  V.hold(note, ['home', 'home-many', 'session', 'strokes', 'stroke', 'walk', 'walk-each', 'untapped', 'done', 'answer', 'found', 'practice', 'practice-many', 'trial', 'film', 'film-go', 'film-keep', 'film-alone', 'asks', 'oldlines', 'marking', 'moved', 'paused', 'finished', 'dark', 'options', 'health', 'settings', 'drawn', 'plays', 'live-ready', 'live-play', 'live-gap', 'live-end', 'account-in', 'account-ask', 'account-on'].map(function (k) { return V.ui.text(fig, k).textContent; }));
 });
