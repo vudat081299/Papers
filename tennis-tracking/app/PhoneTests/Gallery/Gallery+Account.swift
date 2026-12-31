@@ -27,6 +27,7 @@ extension Gallery {
 
     private static let signedIn: [GalleryPage] = [
         page("done") { $0.online = 12; $0.lastSync = Date(timeIntervalSince1970: 1_768_200_000) },
+        page("unfinished") { $0.online = 12; $0.unfinished = 1; $0.lastSync = Date(timeIntervalSince1970: 1_768_200_000) },
         page("sending") { $0.online = 10; $0.waiting = 2; $0.activity = .running(done: 0, total: 2) },
         page("offline") { $0.online = 10; $0.waiting = 2; $0.activity = .failed(.offline); $0.lastSync = Date(timeIntervalSince1970: 1_768_200_000) },
         page("notes") { $0.online = 9; $0.refused = 1; $0.foreign = 2; $0.isAutomatic = false },

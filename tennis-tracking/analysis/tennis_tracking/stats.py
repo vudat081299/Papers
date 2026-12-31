@@ -142,7 +142,8 @@ def _finished(rows: list[ShotRow]) -> list[str]:
     recorded would change the answer with every tap, and it holds the strokes that are easiest to remember."""
     usable, times = defaultdict(list), defaultdict(list)
     for r in filter(_usable, rows):
-        usable[r.session_id].append(r.outcome is not None)
+        if r.due:
+            usable[r.session_id].append(r.outcome is not None)
         if r.outcome is not None:
             times[r.session_id].append(r.recorded_at or 0.0)
     done = [s for s, known in usable.items() if any(known) and sum(known) >= config.MISS_MIN_RECORDED * len(known)]

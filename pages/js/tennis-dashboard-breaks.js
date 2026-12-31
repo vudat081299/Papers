@@ -86,7 +86,7 @@
     /** Chấm dở: quá một phần năm số pha kết thúc bằng loại cú chấm chưa tới I.SCORED (luật của lời khuyên) thì số pha hỏng đếm ra sẽ thiếu. */
     function half() {
       var n = {}, done = {};
-      ses.strokes.forEach(function (s) { n[s.kind] = (n[s.kind] || 0) + 1; if (s.outcome !== 'missing') done[s.kind] = (done[s.kind] || 0) + 1; });
+      ses.strokes.filter(I.due).forEach(function (s) { n[s.kind] = (n[s.kind] || 0) + 1; if (s.outcome !== 'missing') done[s.kind] = (done[s.kind] || 0) + 1; });
       return all.filter(function (r) { var k = last(r).kind; return (done[k] || 0) < I.SCORED * n[k]; }).length > (1 - I.SCORED) * all.length;
     }
     function say(got) {

@@ -7,7 +7,7 @@ extension PlayerQuestion {
         let question = "Đứng đâu thì tôi hỏng?"
         let explanation = [
             "Chỉ tính cú rõ kết quả và thấy được chỗ đứng, trong những buổi đã chấm từ "
-                + "\(Format.percent(TennisConfig.adviceScored)) số cú loại ấy. Dưới \(TennisConfig.adviceMinStrokes) cú thì chỉ đếm, chưa tính phần trăm.",
+                + "\(Format.percent(TennisConfig.adviceScored)) số cú có hình của loại ấy. Dưới \(TennisConfig.adviceMinStrokes) cú thì chỉ đếm, chưa tính phần trăm.",
             "Đây là đếm, chưa phải so sánh. Chỗ nào làm mất nhiều bóng hơn hẳn thì app nói ở đầu trang.",
         ]
         let kinds = [StrokeKind.forehand, .backhand].compactMap { kind in ZoneMisses(kind, in: sessions) }

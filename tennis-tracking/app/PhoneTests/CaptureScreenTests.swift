@@ -101,6 +101,8 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(state.title, "Sẵn sàng")
         XCTAssertEqual(state.readiness(.watch), .info)
         XCTAssertEqual(state.summary(.watch), "Quay không cần Watch")
+        state.lacksWatchApp = true
+        XCTAssertEqual(state.summary(.watch), "Watch chưa cài app, buổi này sẽ không có từng cú")
         XCTAssertFalse(state.leavesTrial)
         XCTAssertNotNil(state.savingWarning)
         XCTAssertNil(SetupState(watch: WatchLine("Đã kết nối với Watch", .good)).savingWarning, "the swings help the sound")
@@ -130,13 +132,6 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertFalse(state.stopText.contains("vỗ tay"), "the camera cannot hear it")
         (state.watch, state.pause, state.canPause) = (nil, .player, false)
         XCTAssertEqual(state.stopText, "Buổi này sẽ kết thúc.")
-    }
-
-    func testAScreenThatGoesDarkSaysSoBefore() {
-        var state = FilmingState(startedAt: now)
-        XCTAssertFalse(state.lockText.contains("vẫn quay"))
-        state.darkensByItself = true
-        XCTAssertTrue(state.lockText.contains("tối vẫn quay"))
     }
 
     func testTheScreenSaysHowMuchIsKept() {

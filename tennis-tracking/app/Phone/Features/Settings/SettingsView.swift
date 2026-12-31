@@ -23,7 +23,7 @@ struct SettingsView: View {
     private var filming: some View {
         CardFrame("Quay video") {
             CardPart {
-                NavigationLink { CaptureOptionsView(settings: app.settings) } label: { RowLabel("Số hình mỗi giây, màn hình, tiết kiệm pin", symbol: "video") }.buttonStyle(.plain)
+                NavigationLink { CaptureOptionsView(settings: app.settings) } label: { RowLabel("Cách quay", symbol: "video") }.buttonStyle(.plain)
             }
         }
     }

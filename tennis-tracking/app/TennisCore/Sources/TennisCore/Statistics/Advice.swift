@@ -12,6 +12,8 @@ public struct AdviceStroke: Equatable, Sendable {
     public var way: Way?
     public var isMarked: Bool
     public var canWatch: Bool
+    /// As in `ShotRow`: it stays true when the film is deleted, and then nothing can be watched.
+    public var filmed: Bool?
 
     public enum Way: Hashable, Sendable {
         /// Its group, when its kind is told apart.
@@ -21,11 +23,12 @@ public struct AdviceStroke: Equatable, Sendable {
     }
 
     public init(id: String, t: Double, kind: StrokeKind, outcome: ShotOutcome? = nil, depthM: Double? = nil, runMPS: Double? = nil, way: Way? = nil,
-                isMarked: Bool = false, canWatch: Bool = true) {
+                isMarked: Bool = false, canWatch: Bool = true, filmed: Bool? = nil) {
         self.id = id; self.t = t; self.kind = kind; self.outcome = outcome; self.depthM = depthM; self.runMPS = runMPS; self.way = way
-        self.isMarked = isMarked; self.canWatch = canWatch
+        self.isMarked = isMarked; self.canWatch = canWatch; self.filmed = filmed
     }
 
+    public var isDue: Bool { ShotRow.isDue(outcome, filmed: filmed) }
     var isMiss: Bool? { outcome?.isMiss }
     var zone: StandingZone? { Advice.zone(depthM) }
     /// Rounded as in the export: 1.997 m/s is running for the page and for the app.
@@ -74,9 +77,9 @@ public enum Advice {
 
     static func rounded(_ value: Double?) -> Double? { value.map { ($0 * 100).rounded() / 100 } }
 
-    /// `strokes`: of one kind. A kind counts only when nearly all of it is scored: whoever scores only a few strokes picks the misses.
+    /// `strokes`: of one kind. A kind counts only when nearly all of it that is due is scored: whoever scores only a few strokes picks the misses.
     public static func isScored(_ strokes: [AdviceStroke]) -> Bool {
-        Double(strokes.filter { $0.outcome != nil }.count) >= TennisConfig.adviceScored * Double(strokes.count)
+        Double(strokes.filter { $0.outcome != nil }.count) >= TennisConfig.adviceScored * Double(strokes.filter(\.isDue).count)
     }
 
     public static func next(_ report: LostReport) -> NextPractice {

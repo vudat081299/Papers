@@ -22,6 +22,8 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
     var isFar = false
     /// Its clip can be shown, see `SessionBundle.filmed`.
     var isFilmed = false
+    /// See `ShotRow.isDue`.
+    var isDue = true
     var isCorrected: Bool
     /// The player tapped Mark on the Watch right after it.
     var isMarked = false
@@ -49,7 +51,7 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
             return StrokeItem(id: row.eventID, tWatch: event.tWatch, tVideo: event.tVideo, kind: row.kind, modelKind: model[row.eventID],
                               peakDPS: bundle.info.measuresSwing ? row.swingDPS : nil, minute: row.minute, outcome: row.outcome,
                               depth: row.depthM, runMPS: row.runMPS, bpm: HeartRate.at(event.tWatch, in: heart), place: place.map(Court.fold),
-                              isFar: place.map { Court.isFar(x: $0.x) } ?? false, isFilmed: filmed.contains(row.eventID), isCorrected: labelled.contains(row.eventID),
+                              isFar: place.map { Court.isFar(x: $0.x) } ?? false, isFilmed: filmed.contains(row.eventID), isDue: row.isDue, isCorrected: labelled.contains(row.eventID),
                               isMarked: marked.contains(row.eventID))
         }
     }

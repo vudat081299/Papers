@@ -13,8 +13,8 @@ enum MoveNote: Equatable, Sendable {
         }
     }
 
-    /// What is left to do right after Stop.
-    var afterStop: String? {
-        isMoved ? "Máy đã bị xê dịch. Mở buổi này để đánh dấu lại vạch." : nil
+    /// What is left to do right after Stop. Without a Watch there are no places, so no lines to mark either.
+    func afterStop(withoutWatch: Bool) -> String? {
+        isMoved ? "Máy đã bị xê dịch." + (withoutWatch ? "" : " Mở buổi này để đánh dấu lại vạch.") : nil
     }
 }

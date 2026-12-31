@@ -28,6 +28,8 @@ public struct LiveStroke: Equatable, Sendable, Identifiable {
 public struct LiveFeed: Sendable {
     /// Enough for a stroke at the end of one packet of 5 s to be named with the next one, even when that one had to wait.
     public static let keepSeconds = 20.0
+    /// Far longer than two samples are ever apart.
+    private static let longGap = 1.0
 
     public private(set) var sessionID: String?
     public private(set) var clockOffset: Double?
@@ -39,7 +41,7 @@ public struct LiveFeed: Sendable {
     /// In time order. Only the ones that are not settled may still change or go.
     public private(set) var strokes: [LiveStroke] = []
     public private(set) var received = 0
-    /// Samples between the received ones that did not come this way. The files bring them.
+    /// Samples between the received ones that did not come this way. The files bring them, unless the Watch was off for that time.
     public private(set) var missed = 0
     public private(set) var bpm: Int?
     /// Unix time of the newest packet.
@@ -61,7 +63,7 @@ public struct LiveFeed: Sendable {
         for sample in packet.samples where sample.t.isFinite {
             if let last = samples.last {
                 guard sample.seq > last.seq, sample.t > last.t else { continue }
-                missed += Int(sample.seq - last.seq) - 1
+                missed += Self.steps(from: last, to: sample) - 1
             }
             received += 1
             firstT = firstT ?? sample.t
@@ -70,6 +72,12 @@ public struct LiveFeed: Sendable {
         }
         findStrokes()
         if let last = samples.last { samples.removeFirst(samples.partitioningIndex { $0.t >= last.t - Self.keepSeconds }) }
+    }
+
+    /// A Watch that was restarted numbers on where it stopped, so after a long gap the time counts too.
+    private static func steps(from last: MotionSample, to next: MotionSample) -> Int {
+        let (steps, seconds) = (Int(next.seq - last.seq), next.t - last.t)
+        return seconds > longGap ? max(steps, Int((seconds * TennisConfig.sampleRate).rounded())) : steps
     }
 
     /// The samples a model and a curve need for a swing, about a second on both sides. `nil` until it is settled, because by then

@@ -16,7 +16,7 @@ extension SessionRepository {
         return WebSession(info: bundle.info, player: player, manifest: bundle.manifest, found: bundle.strokes?.strokes ?? [],
                           events: bundle.events,
                           labels: bundle.labels, outcomes: bundle.outcomes, positions: bundle.positions, sync: bundle.sync,
-                          blocks: bundle.blocks, samples: samples, synthetic: isSynthetic, film: bundle.film, plays: plays, curves: curves)
+                          blocks: bundle.blocks, samples: samples, synthetic: isSynthetic, film: bundle.film, plays: plays, curves: curves, filmed: bundle.everFilmed)
     }
 
     nonisolated func isReadyForWeb(_ id: String) -> Bool {
@@ -26,11 +26,18 @@ extension SessionRepository {
         return (try? store.read(FilmRecord.self, SessionStore.File.film, session: id))??.withoutWatch == true
     }
 
+    /// Filmed without a Watch, and no film is left: its plays will never be found.
+    nonisolated func hasNothingToSend(_ id: String) -> Bool {
+        !isReadyForWeb(id) && VideoParts.films(in: folder(id)).isEmpty
+            && (try? store.read(FilmRecord.self, SessionStore.File.film, session: id))??.withoutWatch == true
+    }
+
     nonisolated func exists(_ id: String) -> Bool { FileManager.default.fileExists(atPath: folder(id).path) }
 
     /// Changes with every file that `webSession` reads, and with the app that reads them, without opening one.
     nonisolated func fingerprint(_ id: String, schema: Int = TennisConfig.webSchema) -> String {
-        // Films, frame times, the fast samples and the log change without changing a number on the web; the curves only repeat what is in the samples.
+        // Films, the fast samples and the log change without changing a number on the web; the curves only repeat what is in the samples.
+        // Frame times say which strokes are filmed. They are there before the strokes get their time in the film, and leaving out rests changes film.json.
         let left: Set<String> = ["mov", "aside", "tmp", "tfrm", "tjlt", "txt"]
         let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey]
         let folder = folder(id)

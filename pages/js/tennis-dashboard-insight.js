@@ -67,12 +67,14 @@
   /* ---------- trong một buổi ---------- */
   I.miss = function (s) { return s.outcome === 'in' ? 0 : s.outcome === 'net' || s.outcome === 'out' ? 1 : null; };
   I.SCORED = .8;                                                           // chỉ chấm vài cú, thường là cú hỏng đáng nhớ, thì tỉ lệ sai: loại cú nào của buổi chấm chưa tới 80% thì bỏ
+  /** Có kết quả, hoặc có hình để chấm: tỉ lệ đã chấm chỉ tính trên các cú này. File cũ không ghi cú nào có hình thì tính mọi cú. */
+  I.due = function (s) { return s.outcome !== 'missing' || s.filmed !== false; };
   var knownOf = new WeakMap();
   /** Các cú rõ kết quả dùng được cho mọi phép tính về vào, hỏng. */
   I.known = function (session) {
     var got = knownOf.get(session), scored = {}, all;
     if (got) return got;
-    all = S.countBy(session.strokes, 'kind');
+    all = S.countBy(session.strokes.filter(I.due), 'kind');
     session.strokes.forEach(function (s) { if (s.outcome !== 'missing') scored[s.kind] = (scored[s.kind] || 0) + 1; });
     knownOf.set(session, got = session.strokes.filter(function (s) { return I.miss(s) != null && scored[s.kind] >= I.SCORED * all[s.kind]; }));
     return got;

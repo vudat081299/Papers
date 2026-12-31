@@ -200,6 +200,7 @@ private struct AnalysisSheet: View {
                         AnalysisPart(story: story, isMain: index == 1) { _ in }
                     }
                 }
+                if let empty = AnalysisStory(.noVideo, session: .init(isFilmOnly: true)) { AnalysisPart(story: empty, isMain: false) { _ in } }
             }
             .foregroundStyle(Palette.ink)
             .padding(Space.page)

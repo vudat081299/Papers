@@ -293,6 +293,9 @@ public struct PhoneMemory: Equatable, Sendable {
         forgottenAt = state.sentAt
         self.state = nil
     }
+
+    /// The player went on with a session on the Watch at `unix`. A Stop sent before that was for its earlier end, even when it comes later.
+    public mutating func goOn(at unix: Double) { forgottenAt = max(forgottenAt, unix) }
 }
 
 /// The player pressed a block button on the Watch. Times are Unix time, which both devices share closely enough for a block.

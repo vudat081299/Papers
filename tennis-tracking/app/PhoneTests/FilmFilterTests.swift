@@ -22,7 +22,7 @@ final class FilmFilterTests: XCTestCase {
     /// Films `seconds` at ten pictures a second, every fifth a key frame, and returns the times of the stored ones, in seconds since the start.
     /// `sounds` are told a second late, `swings` every three seconds. `lost`: that message of the Watch never arrives.
     private func stored(_ seconds: Int, _ options: CaptureOptions, sounds: [Double] = [], unsure: [Double] = [], swings: [Double]? = nil,
-                        deaf: ClosedRange<Double>? = nil, trial: ClosedRange<Double>? = nil, lost: (Double) -> Bool = { _ in false }) -> [Double] {
+                        deaf: ClosedRange<Double>? = nil, isBlind: Bool = false, trial: ClosedRange<Double>? = nil, lost: (Double) -> Bool = { _ in false }) -> [Double] {
         var filter = PlayFilter(options, from: Self.start)
         var film = WaitingFilm<Double>(maxSeconds: 1_000, maxBytes: .max)
         var stored: [Double] = []
@@ -39,6 +39,7 @@ final class FilmFilterTests: XCTestCase {
                 let from = deaf.map { time > $0.upperBound ? $0.upperBound : 0 } ?? 0
                 if time - 1 > from { filter.take(.heard(Self.start + from...host - 1)) }
             }
+            if time > 1, !isBlind { filter.take(.watched(Self.start...host - 1)) }
             if let swings, tenth % 30 == 0, !lost(time) {
                 filter.take(.swings(RecentSwings(swings.filter { $0 < time - 1.5 }, until: time - 1.5).moved(by: Self.start)))
             }
@@ -69,6 +70,16 @@ final class FilmFilterTests: XCTestCase {
         var film = WaitingFilm<Int>(maxSeconds: .infinity, maxBytes: .max)
         for index in 0..<100 { film.add(frame: index, at: Double(index) / 60, isKey: index % 12 == 0, bytes: 1) }
         XCTAssertEqual(film.settle { _ in .thin(perSecond: 5) }.frames, stride(from: 0, to: 96, by: 12).map { $0 })
+    }
+
+    @MainActor
+    func testOnePictureASecondIsNoLongerAChoice() async throws {
+        let store = try XCTUnwrap(UserDefaults(suiteName: "rests-\(UUID().uuidString)"))
+        for (old, new) in [(1, 2), (2, 2), (5, 5)] {
+            store.set(try JSONEncoder().encode(options { ($0.restFPS, $0.emptyFPS, $0.marginS) = (old, old, 8) }), forKey: "capture")
+            let read = AppSettings(store: store).capture
+            XCTAssertEqual(read, options { ($0.restFPS, $0.emptyFPS, $0.marginS) = (new, new, 8) })
+        }
     }
 
     func testABlockWaitsForTheWatch() {
@@ -114,18 +125,28 @@ final class FilmFilterTests: XCTestCase {
         XCTAssertEqual(stored(300, options(), swings: [], deaf: 0...300).count, 3_000, "a film without a microphone")
     }
 
-    func testOnlyTheWatchAndItIsSilent() {
-        let film = stored(400, options { ($0.usesSound, $0.usesPicture) = (false, false) }, swings: [70]) { $0 > 130 }
-        XCTAssertTrue(isWhole(film, 65..<75))
-        XCTAssertEqual(count(film, 80..<110), 60)
-        XCTAssertTrue(isWhole(film, 130..<240))
+    /// The Watch is out of reach whenever the player runs far from the phone, so no picture is left out on its word alone.
+    func testTheWatchAloneLeavesNothingOut() {
+        let onlyWatch = options { ($0.usesSound, $0.usesPicture) = (false, false) }
+        XCTAssertFalse(onlyWatch.thinsFilm)
+        XCTAssertTrue(options().thinsFilm)
+        XCTAssertEqual(stored(400, onlyWatch, swings: [70], isBlind: true).count, 4_000)
+        XCTAssertEqual(stored(400, options { $0.usesPicture = false }, swings: [70], deaf: 0...400).count, 4_000, "the microphone hears nothing")
+        XCTAssertEqual(stored(400, options { $0.usesSound = false }, swings: [70], isBlind: true).count, 4_000, "nobody looks at the pictures")
     }
 
-    func testWhatTheWatchDidNotRecordIsNoRest() {
-        // It begins to record at 100 s.
-        let film = stored(400, options { ($0.usesSound, $0.usesPicture) = (false, false) }, swings: [130]) { $0 < 100 }
-        XCTAssertTrue(isWhole(film, 60..<105))
-        XCTAssertEqual(count(film, 140..<200), 120)
+    func testTheWatchHelps() {
+        let film = stored(400, options { $0.usesSound = false }, swings: [100]) { $0 > 130 }
+        XCTAssertTrue(isWhole(film, 95..<105))
+        XCTAssertEqual(count(film, 110..<230), 240, "its silence keeps nothing while the pictures are looked at")
+    }
+
+    /// The next court is heard all the time, and the player has switched the sound off.
+    func testWhatIsSwitchedOffKeepsNoPictures() {
+        let withoutSound = options { $0.usesSound = false }
+        let film = stored(400, withoutSound, sounds: [90, 93, 96, 99], unsure: [150], swings: [200])
+        XCTAssertEqual(count(film, 65..<190), 250, "two pictures a second")
+        XCTAssertTrue(isWhole(film, 195..<205))
     }
 
     func testASoundThatMayBeSomethingElse() {

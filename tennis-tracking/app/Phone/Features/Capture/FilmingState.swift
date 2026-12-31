@@ -31,8 +31,6 @@ struct FilmingState: Equatable, Sendable {
     var move: MoveNote?
     /// Court lines are drawn over the picture.
     var hasLines = false
-    /// The screen goes dark soon when nobody touches it.
-    var darkensByItself = false
 
     var warning: String?
     /// 0…1
@@ -64,6 +62,22 @@ struct FilmingState: Equatable, Sendable {
         }
     }
 
+    /// May the screen go dark by itself? Nobody stands at the phone while it films, so no warning keeps the screen on; only what the player
+    /// has just been asked for does, and a camera that does not film.
+    func mayRest(at now: Date) -> Bool {
+        guard pause == nil, turn == nil else { return false }
+        switch scene(at: now) {
+        case .filming(nil, _), .alarm, .doubt: return true
+        case .filming, .busy, .paused: return false
+        }
+    }
+
+    /// All that the dark screen says while it films: what is wrong, or else what the app sees.
+    func darkLine(at now: Date) -> String? {
+        let wrong = [scene(at: now).loud?.problems.first?.title, warning, moveText].compactMap { $0 }
+        return wrong.isEmpty ? senses?.shortLine : wrong.joined(separator: " · ")
+    }
+
     /// The player can have the Watch asked again. Going on after a pause does that by itself.
     var canCallWatch: Bool {
         guard case .notRecording = watch else { return false }
@@ -84,7 +98,7 @@ struct FilmingState: Equatable, Sendable {
     static let playsWhilePausedText = "Bạn đang đánh mà iPhone không quay."
 
     /// A dark screen looks like a locked phone, so what each of them does is said before it happens.
-    var lockText: String { darkensByItself ? "Màn tối vẫn quay. Đừng khoá máy." : "Đừng khoá máy" }
+    static let lockText = "Màn tối vẫn quay. Đừng khoá máy."
 
     /// What the question of the Stop button explains: whom it stops, what to do for a mere break, and the claps while both devices can hear them.
     var stopText: String {

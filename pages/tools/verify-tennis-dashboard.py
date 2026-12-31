@@ -18,7 +18,7 @@ const file = (sessions, o) => JSON.stringify(Object.assign({ kind: 'tennis-track
 
 /* File hỏng */
 is('trống', code('  '), 'empty'); is('không phải JSON', code('PK\u0003\u0004abc'), 'binary'); is('chữ thường', code('hello'), 'binary'); is('đứt giữa chừng', code(file([ses('a', '2026-12-01T00:00:00Z', [])]).slice(0, 90)), 'json');
-is('JSON khác', code('{"a":1}'), 'kind'); is('mảng', code('[1]'), 'kind'); is('thiếu schema', code(file([], { schema: undefined })), 'schema'); is('schema mới hơn', code(file([], { schema: 4 })), 'version'); is('schema 3 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 3 })), 'ok'); is('schema 2 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 2 })), 'ok');
+is('JSON khác', code('{"a":1}'), 'kind'); is('mảng', code('[1]'), 'kind'); is('thiếu schema', code(file([], { schema: undefined })), 'schema'); is('schema mới hơn', code(file([], { schema: 5 })), 'version'); is('schema 3 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 3 })), 'ok'); is('schema 2 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 2 })), 'ok');
 is('sessions không phải mảng', code(file({})), 'schema'); is('không buổi nào', code(file([])), 'none'); is('mọi buổi đều thiếu', code(file([{ session_id: 'a' }, null])), 'broken'); is('có BOM', code('\ufeff' + file([ses('a', '2026-12-01T00:00:00Z', [])])), 'ok');
 
 /* Thiếu trường, khoá lạ */
@@ -66,6 +66,19 @@ const lv = TD.liveRow({ v: 1, session_id: 's', started_at: '2026-12-01T00:00:00Z
 is('live: thiếu thì null, bỏ none', [lv.over, lv.bpm, lv.curve.v, lv.strokes.map(s => [s.id, s.kind, s.swing, s.settled])], [false, null, [1, null, 3], [['a', null, 900, false], ['c', 'unknown', null, true]]]);
 is('live: nhịp gửi, dòng cũ là 0.2', [1, undefined, 0, 'x'].map(e => TD.liveRow({ v: 1, session_id: 's', every_s: e }).every), [1, .2, .2, .2]);
 is('live: không đo tốc độ vung', [TD.liveRow({ v: 1, session_id: 's', measures_swing: false, curve: { to_s: 4, step_s: .04, dps: [1] }, strokes: [{ id: 'a', swing_dps: 5 }] })].map(x => [x.curve, x.strokes[0].swing]), [[null, null]]); is('live: bản lạ', [TD.liveRow({ v: 2, session_id: 's' }), TD.liveRow(null)], [null, null]);
+
+/* Tab ẩn lâu rồi hiện lại: dòng cũ không được coi là đang đánh. Đồng hồ, hẹn giờ và máy chủ đều là giả */
+{ const real = [globalThis.performance, setTimeout, clearTimeout], start = Date.now(), realNow = Date.now; let clock = 0, back = null, row = null;
+  const at = (state, stamp) => ({ updated_at: new Date(start + stamp * 1000).toISOString(), data: { v: 1, session_id: 's', state, strokes: [] } }), served = v => ({ then: f => { if (f) f(v); return served(); } });
+  Object.defineProperty(globalThis, 'performance', { value: { now: () => clock * 1000 }, configurable: true, writable: true }); Date.now = () => start + clock * 1000;
+  globalThis.setTimeout = globalThis.clearTimeout = () => 0; globalThis.addEventListener = () => {}; globalThis.document = { hidden: false, addEventListener: (_, f) => { back = f; } };
+  const cloud = TD.cloud; TD.cloud = { user: () => 'u', get: () => served([row]) };
+  const see = (state, stamp, now) => { clock = now; row = at(state, stamp); back(); return feed.state; }, feed = TD.liveFeed({ changed: () => {} });
+  row = at('playing', 0); feed.restart();
+  is('live: đang đánh, rồi im', [feed.state, see('playing', 1, 1), see('playing', 1, 10), see('playing', 1, 17)], ['playing', 'playing', 'playing', 'lost']);
+  is('live: ẩn rồi hiện, máy kia đã dừng từ lâu', [see('playing', 18, 18), see('playing', 40, 600)], ['playing', 'lost']);
+  is('live: ẩn rồi hiện, vẫn đang đánh', see('playing', 1199, 1200), 'playing'); is('live: ẩn rồi hiện, buổi đã xong', see('over', 1300, 2000), 'over');
+  TD.cloud = cloud; Date.now = realNow; [globalThis.performance, globalThis.setTimeout, globalThis.clearTimeout] = real; delete globalThis.document; delete globalThis.addEventListener; }
 
 /* Gộp file */
 const box = { sessions: new Map(), answers: null }, ans = v => ({ miss: { verdict: v }, fatigue: null, trials: [] });
@@ -182,7 +195,7 @@ const sure = [...Array(12)].map((_, i) => level(i, i < 11 ? [.7, .8, .85][i % 3]
 const advice = shared('advice'), told = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 1e-6 : Array.isArray(b) ? Array.isArray(a) && a.length === b.length && b.every((x, i) => told(a[i], x)) : a && b && typeof a === 'object' ? Object.keys(b).every(k => told(a[k], b[k])) : a === b;
 is('vùng đứng khớp đáp án chung', advice.zones.map(z => S.zone({ depth: z.depth_m })), advice.zones.map(z => z.expected));
 advice.cases.forEach(c => {
-  const ids = {}, of = new Map(), can = new Set(), ss = c.sessions.map((q, i) => ({ id: 's' + i, strokes: q.id.map((id, j) => { const w = q.way[j], o = { i: j, id, t: q.t[j], kind: q.kind[j], depth: q.depth_m[j], run: q.run_mps[j], outcome: q.outcome[j] || 'missing', marked: q.marked[j] }; if (q.can_watch[j]) can.add(o); of.set(o, w === 'odd' ? w : w ? ids[w] || (ids[w] = { id: w }) : null); return o; }) }));
+  const ids = {}, of = new Map(), can = new Set(), ss = c.sessions.map((q, i) => ({ id: 's' + i, strokes: q.id.map((id, j) => { const w = q.way[j], o = { i: j, id, t: q.t[j], kind: q.kind[j], depth: q.depth_m[j], run: q.run_mps[j], outcome: q.outcome[j] || 'missing', filmed: q.filmed ? q.filmed[j] : undefined, marked: q.marked[j] }; if (q.can_watch[j]) can.add(o); of.set(o, w === 'odd' ? w : w ? ids[w] || (ids[w] = { id: w }) : null); return o; }) }));
   const ways = { of, split: s => { const w = of.get(s); return w && w.id ? w : null; } }, A = TD.advice, lost = A.lost(ss, ways), last = ss[ss.length - 1], next = A.next(lost), flat = q => q && Object.assign({}, q, { way: q.way && q.way.id }), want = c.expected;
   const got = { lost: Object.assign({}, lost, { top: flat(lost.top) }), next: flat(next), review: A.review(last, lost, ss, s => can.has(s), ways).map(r => [r.s.id, r.reason]), rates: A.rates(last) };
   is('lời khuyên, ' + c.name, Object.keys(want).filter(k => !told(got[k], want[k])), []);

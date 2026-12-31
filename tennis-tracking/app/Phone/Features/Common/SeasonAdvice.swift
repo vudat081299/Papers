@@ -29,7 +29,7 @@ extension SessionRows {
     func adviceStrokes(_ ways: [String: AdviceStroke.Way] = [:]) -> [AdviceStroke] {
         rows.map { row in
             AdviceStroke(id: row.eventID, t: row.minute * 60, kind: row.kind, outcome: row.outcome, depthM: row.depthM, runMPS: row.runMPS, way: ways[row.eventID],
-                         isMarked: marked.contains(row.eventID), canWatch: filmed.contains(row.eventID))
+                         isMarked: marked.contains(row.eventID), canWatch: filmed.contains(row.eventID), filmed: row.filmed)
         }
     }
 

@@ -27,7 +27,7 @@ enum OutcomeQueue {
             let isBegun = ground.contains { kind in
                 let own = session.rows.filter { $0.kind == kind }
                 let known = own.filter { $0.outcome != nil }.count
-                return known > 0 && Double(known) < TennisConfig.adviceScored * Double(own.count)
+                return known > 0 && Double(known) < TennisConfig.adviceScored * Double(own.filter(\.isDue).count)
             }
             let open = session.filmedRows.filter { ground.contains($0.kind) && $0.outcome == nil }
             return (session, isBegun ? 1 : 0, open.filter(countsForMisses).count, open.count)

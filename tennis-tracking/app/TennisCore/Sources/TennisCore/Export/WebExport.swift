@@ -142,6 +142,8 @@ public struct WebStroke: Codable, Equatable, Sendable {
     public var corrected: Bool
     public var marked: Bool
     public var outcome: ShotOutcome?
+    /// See `ShotRow.filmed`.
+    public var filmed: Bool?
     public var bpm: Int?
     public var swingDPS: Int?
     public var runMPS: Double?
@@ -159,7 +161,7 @@ public struct WebStroke: Codable, Equatable, Sendable {
     public var rollDeg: Int?
 
     enum CodingKeys: String, CodingKey {
-        case id, t, kind, modelKind = "model_kind", confidence, corrected, marked, outcome, bpm, swingDPS = "swing_dps"
+        case id, t, kind, modelKind = "model_kind", confidence, corrected, marked, outcome, filmed, bpm, swingDPS = "swing_dps"
         case runMPS = "run_mps", depthM = "depth_m", x, y, curve
         case snapS = "snap_s", wrist, heightDeg = "height_deg", rollDeg = "roll_deg"
     }
@@ -174,6 +176,7 @@ public struct WebStroke: Codable, Equatable, Sendable {
         try box.encode(corrected, forKey: .corrected)
         try box.encode(marked, forKey: .marked)
         try box.encode(outcome, forKey: .outcome)
+        try box.encode(filmed, forKey: .filmed)
         try box.encode(bpm, forKey: .bpm)
         try box.encode(swingDPS, forKey: .swingDPS)
         try box.encode(runMPS, forKey: .runMPS)

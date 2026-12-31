@@ -237,7 +237,7 @@ public enum TennisConfig {
 
     // The export for the web page
     /// One more whenever a session gets another field here: then every phone sends its sessions again.
-    public static let webSchema = 3
+    public static let webSchema = 4
     /// The curve goes as far after the stroke as before it.
     public static let webCurveFromS = -1.0
     public static let webCurveStepS = 0.02

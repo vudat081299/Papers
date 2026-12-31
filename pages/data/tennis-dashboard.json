@@ -57,7 +57,7 @@
        "type": "ul",
        "items": [
         "**Từ tài khoản**: app trên iPhone gửi số liệu của buổi lên máy chủ, không gửi video, tiếng hay mẫu cảm biến gốc. Khi trang đang mở, nó hỏi buổi mới mỗi 20 giây.",
-        "**Trực tiếp**: khi iPhone mở màn Xem trực tiếp, cú vừa đánh tự hiện ở đầu trang. Lúc ấy iPhone gửi tốc độ cổ tay, nhịp tim và 12 cú gần nhất, mỗi giây chừng hai lần; máy chủ chỉ giữ bản mới nhất, và bỏ nó khi buổi đã gửi xong.",
+        "**Trực tiếp**: khi iPhone mở màn Xem trực tiếp, cú vừa đánh tự hiện ở đầu trang. Lúc ấy iPhone gửi tốc độ cổ tay, nhịp tim và 12 cú gần nhất mỗi khi nhận gói mới từ Watch, thường mỗi giây một lần, thưa hơn nếu chọn nhịp 2 hoặc 5 giây; máy chủ chỉ giữ bản mới nhất, và bỏ nó khi buổi đã gửi xong.",
         "**Từ file**: trang đọc file ngay trong trình duyệt và nhớ ở máy này. Nội dung file không được gửi đi.",
         "Hai nguồn không trộn vào nhau: có cả hai thì chọn **From account** hoặc **From files** ở đầu trang.",
         "Mở thêm file lúc nào cũng được: buổi trùng nhau thì bản xuất sau được giữ.",
@@ -192,7 +192,7 @@
   "madeUp": "{n} trên {all} buổi là dữ liệu dựng sẵn để thử, và đang được tính chung với các buổi khác.",
   "steps": [
    ["Mở app Tennis trên iPhone", "Buổi có trong file khi app đã tìm xong cú. Phân tích xong hết thì mới đủ chỗ đứng và tốc độ chạy."],
-   ["Bấm “Xuất cho máy tính”", "Nút ở góc trên bên phải danh sách Buổi chơi. Xuất từ trong một buổi thì file không có phần kết luận."],
+   ["Bấm “Xuất cho máy tính”", "Ở trang Buổi chơi, bấm nút bánh răng ở góc trên bên phải rồi chọn. Xuất từ trong một buổi thì file không có phần kết luận."],
    ["Đưa file sang máy tính", "AirDrop sang Mac, hoặc lưu vào Tệp rồi mở trên máy tính. Tên file dạng tennis-2026-12-28.json."]
   ],
   "reading": "Đang đọc {name}…",
@@ -249,7 +249,7 @@
    "noPlace": "Chưa thấy chỗ đứng ở cú nào.",
    "partPlace": "Thấy chỗ đứng ở {n} trên {all} cú.",
    "noResult": "Chưa ghi kết quả cú nào: chưa có tỉ lệ vào sân.",
-   "partResult": "Đã ghi kết quả {n} trên {all} cú.",
+   "partResult": "Đã ghi kết quả {n} trên {all} cú có hình.",
    "gap": "Watch mất {n} giây dữ liệu."
   },
   "noDrillName": "chưa đặt tên",
@@ -378,7 +378,7 @@
     "short": "Cần ít nhất 4 buổi cùng bài, mỗi buổi dài từ 20 phút.",
     "trial": "Chưa có phiên thử nào. Tạo trên iPhone: app chia lượt cách cũ và cách mới ngẫu nhiên.",
     "answers": "Chưa có kết luận của app: file chỉ xuất vài buổi, hoặc iPhone chưa gửi lên. Muốn có, hãy xuất từ danh sách Buổi chơi.",
-    "scored": "Nhiều buổi mới chấm vài cú, thường là những cú hỏng, nên tỉ lệ hỏng sẽ sai. Hãy chấm ít nhất 80% số cú của một loại trong mỗi buổi.",
+    "scored": "Nhiều buổi mới chấm vài cú, thường là những cú hỏng, nên tỉ lệ hỏng sẽ sai. Hãy chấm ít nhất 80% số cú có hình của một loại trong mỗi buổi.",
     "long": "Buổi trên 1,500 cú không có đường cổ tay trong file. Lần sau hãy chia buổi dài thành hai phiên trên Watch."
    },
    "lost": {

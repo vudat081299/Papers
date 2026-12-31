@@ -125,11 +125,14 @@ final class LiveTests: XCTestCase {
         var reply = LinkReply(ok: true)
         /// So many refusals come first, while it says that it is starting.
         var startsAfter = 0
+        /// Before it answers a Start.
+        var onStart: () -> Void = {}
 
         func openWatchApp() async -> String? { nil }
         func push(_ state: PhoneState, stored: Bool) { pushed.append(state) }
         func start(_ info: SessionInfo, byPlayer: Bool) async -> LinkReply {
             started.append(info)
+            onStart()
             guard started.count > startsAfter else {
                 say(info.sessionID, .starting)
                 return LinkReply(ok: false, reason: "Watch đang bắt đầu…")
@@ -141,8 +144,8 @@ final class LiveTests: XCTestCase {
             return LinkReply(ok: true)
         }
         /// Heard a little later than everything before it.
-        func say(_ id: String, _ state: WatchState, samples: Int = 0, wrist: Hand = .right) {
-            status = WatchStatus(sessionID: id, state: state, sampleCount: samples, rateHz: 100, battery: 1, queued: 0, wrist: wrist)
+        func say(_ id: String, _ state: WatchState, samples: Int = 0, wrist: Hand = .right, last: String? = nil) {
+            status = WatchStatus(sessionID: id, state: state, sampleCount: samples, rateHz: 100, battery: 1, queued: 0, wrist: wrist, lastSession: last)
             statusDate = Date().addingTimeInterval(0.001)
         }
     }
@@ -157,13 +160,13 @@ final class LiveTests: XCTestCase {
     }
 
     @MainActor
-    private func makeModel() throws -> (LiveModel, FakeWatch, AppModel) {
+    private func makeModel(unix: @escaping @MainActor () -> Double = { Date().timeIntervalSince1970 }) throws -> (LiveModel, FakeWatch, AppModel) {
         let app = AppModel(repository: try SessionFixture().repository, support: SessionFixture.temporary())
         app.settings.racketHand = .right
         app.settings.watchWrist = .right
         app.settings.liveInterval = .fifth
         let watch = FakeWatch()
-        return (LiveModel(app: app, source: watch, namer: LiveNamer { _ in LiveNamer.Loaded(model: ByDirection()) }), watch, app)
+        return (LiveModel(app: app, source: watch, namer: LiveNamer { _ in LiveNamer.Loaded(model: ByDirection()) }, unix: unix), watch, app)
     }
 
     private static func wrist(_ seconds: Double, swings: [(t: Double, x: Float, z: Float)]) -> [MotionSample] {
@@ -245,6 +248,33 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(watch.pushed.last?.wantsRecording, true)
     }
 
+    @MainActor
+    func testAScreenThatIsClosedWhileTheWatchStartsAsksNoMore() async throws {
+        let (model, watch, _) = try makeModel()
+        watch.startsAfter = 100
+        await model.open()
+        let start = Task { await model.start() }
+        while watch.started.isEmpty { await Task.yield() }
+        model.close()
+        await start.value
+        XCTAssertEqual(watch.started.count, 1)
+        XCTAssertEqual(watch.pushed.last?.wantsRecording, false)
+        XCTAssertEqual(model.state().stage, .ready(problem: nil))
+        XCTAssertNil(model.session)
+    }
+
+    /// Its yes was on the way when the screen closed.
+    @MainActor
+    func testAWatchThatHasJustStartedIsStoppedWhenNobodyWatches() async throws {
+        let (model, watch, _) = try makeModel()
+        await model.open()
+        watch.onStart = { model.close() }
+        await model.start()
+        XCTAssertEqual(watch.pushed.last?.wantsRecording, false)
+        XCTAssertEqual(watch.stopped, watch.started.map(\.sessionID))
+        XCTAssertEqual(model.state().stage, .ready(problem: nil))
+    }
+
     /// The first Start of all, on a Watch that has never said where it is worn.
     @MainActor
     func testTheWristIsTheOneTheWatchSays() async throws {
@@ -301,6 +331,105 @@ final class LiveTests: XCTestCase {
         await model.follow()
         XCTAssertEqual(model.state().stage, .receiving(received: 0, total: nil))
         XCTAssertEqual(watch.pushed.last?.wantsRecording, false, "a new Start on the wrist is a new session")
+    }
+
+    // MARK: Away, and a Watch whose app was killed
+
+    @MainActor
+    func testALockedPhoneAsksForNoPackets() async throws {
+        let (model, watch, _) = try makeModel()
+        let id = SessionInfo.newID()
+        watch.say(id, .recording)
+        await model.open()
+        await model.follow()
+        model.leave()
+        XCTAssertNil(watch.pushed.last?.live)
+        XCTAssertEqual(watch.pushed.last?.wantsRecording, true, "the Watch records on")
+        let before = watch.pushed.count
+        try await Task.sleep(for: .seconds(4))
+        XCTAssertGreaterThan(watch.pushed.count, before)
+        XCTAssertTrue(watch.pushed[before...].allSatisfy { $0.live == nil }, "nor when the system wakes it")
+        model.comeBack()
+        XCTAssertEqual(watch.pushed.last?.live, .fifth)
+        XCTAssertEqual(model.state().stage, .playing)
+        // It was stopped on the wrist while nobody looked.
+        try await Task.sleep(for: .milliseconds(5))
+        watch.say("", .ready, last: id)
+        await model.follow()
+        XCTAssertEqual(model.state().stage, .receiving(received: 0, total: nil))
+        model.comeBack()
+        model.leave()
+        XCTAssertEqual(watch.pushed.last?.wantsRecording, false, "a session that is over is not asked for again")
+        model.close()
+    }
+
+    @MainActor
+    func testAWatchWhoseAppWasKilledIsWaitedFor() async throws {
+        var now = 1_000_000.0
+        let (model, watch, _) = try makeModel(unix: { now })
+        let id = SessionInfo.newID()
+        watch.say(id, .recording)
+        await model.follow()
+        try await Task.sleep(for: .milliseconds(5))
+        for state in [WatchState.failed, .ready, .starting] {
+            watch.say(state == .starting ? id : "", state)
+            await model.follow()
+            XCTAssertEqual(model.state().stage, .playing, "\(state)")
+            XCTAssertEqual(model.state().signal, .stopped)
+            XCTAssertFalse(model.isWorthSeeing, "the iPhone may lock itself")
+        }
+        XCTAssertFalse(watch.pushed.contains { !$0.wantsRecording })
+        now += RecordingState.resumeWithinSeconds - 1
+        watch.say("", .failed)
+        await model.follow()
+        XCTAssertEqual(model.state().stage, .playing)
+        // Again within its time, and killed once more: the time begins anew.
+        watch.say(id, .recording)
+        await model.follow()
+        XCTAssertNotEqual(model.state().signal, .stopped)
+        XCTAssertTrue(model.isWorthSeeing)
+        now += 60
+        watch.say("", .failed)
+        await model.follow()
+        XCTAssertEqual(model.state().stage, .playing)
+        now += RecordingState.resumeWithinSeconds
+        await model.follow()
+        XCTAssertEqual(model.state().stage, .receiving(received: 0, total: nil))
+        XCTAssertEqual(watch.pushed.last?.wantsRecording, false)
+    }
+
+    @MainActor
+    func testASessionThatWasStoppedEndsAtOnce() async throws {
+        for (state, isNamed) in [(WatchState.saving, false), (.failed, true), (.ready, true)] {
+            let (model, watch, _) = try makeModel()
+            let id = SessionInfo.newID()
+            watch.say(id, .recording)
+            await model.follow()
+            try await Task.sleep(for: .milliseconds(5))
+            watch.say("", state, last: isNamed ? id : nil)
+            await model.follow()
+            XCTAssertEqual(model.state().stage, .receiving(received: 0, total: nil), "\(state)")
+        }
+    }
+
+    @MainActor
+    func testASessionThatGoesOnOnTheWristCanBeWatchedAgain() async throws {
+        let (first, watch, app) = try makeModel()
+        let id = SessionInfo.newID()
+        watch.say(id, .recording)
+        await first.follow()
+        try await Task.sleep(for: .milliseconds(5))
+        watch.say("", .ready, last: id)
+        await first.follow()
+        XCTAssertEqual(watch.pushed.map(\.wantsRecording), [true, false])
+        try await Task.sleep(for: .milliseconds(5))
+        watch.say(id, .recording)
+        await first.follow()
+        XCTAssertEqual(watch.pushed.count, 2, "the old screen does not stop it again")
+        let again = LiveModel(app: app, source: watch, namer: LiveNamer { _ in LiveNamer.Loaded(model: ByDirection()) })
+        await again.follow()
+        XCTAssertEqual(again.state().stage, .playing)
+        XCTAssertEqual([watch.pushed.last?.session.sessionID, watch.pushed.last?.wantsRecording == true ? "records" : nil], [id, "records"])
     }
 
     @MainActor

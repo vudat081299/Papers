@@ -122,7 +122,7 @@ final class CameraKeeper {
     func follow(_ verdict: CaptureSafety.Verdict, _ conditions: CaptureConditions) {
         // Nothing is filmed in a pause, so nothing has to end; the player hears of it when going on.
         guard stage == .filming, mayStart else { return }
-        if case .stop(let reason) = verdict {
+        if case .stop(let reason, _) = verdict {
             onEvent(.gaveUp(Self.stopped(because: reason)))
         } else if let since = cooling {
             guard CameraPause.canResumeAfterHeat(conditions, pausedFor: Date().timeIntervalSince(since)) else { return }

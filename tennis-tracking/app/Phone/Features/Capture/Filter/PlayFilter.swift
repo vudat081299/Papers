@@ -28,8 +28,6 @@ struct PlayFilter {
     private let start: Double
     private var rally: RallyState
     private var known: [BallSign.Source: Coverage] = [:]
-    /// Nobody knows what the wrist did before the Watch first spoke: it may not have recorded yet.
-    private var watchSince: Double?
     /// Kept whatever is heard: the turns of a trial.
     private var certain: [ClosedRange<Double>] = []
     private var trialStart: Double?
@@ -51,11 +49,7 @@ struct PlayFilter {
         switch news {
         case .heard(let range): known[.sound, default: Coverage()].add(range)
         case .watched(let range): known[.picture, default: Coverage()].add(range)
-        case .swings(let swings):
-            let since = watchSince ?? swings.until
-            watchSince = since
-            known[.watch, default: Coverage()].add(min(max(since, swings.until - RecentSwings.seconds), swings.until)...swings.until)
-        case .people, .sound, .ball: break
+        case .people, .sound, .ball, .swings: break
         }
     }
 
@@ -81,9 +75,10 @@ struct PlayFilter {
         return isRest ? .thin(perSecond: options.restFPS) : .keep
     }
 
-    /// Would a ball in this stretch have been noticed? The surest of the ways that are switched on has to say so.
+    /// Would a ball in this stretch have been noticed? The surest of the ways that are switched on has to say so, and never the
+    /// Watch: it is often out of reach.
     private func isKnown(_ range: ClosedRange<Double>) -> Bool {
-        let source: BallSign.Source = options.usesSound ? .sound : options.usesPicture ? .picture : .watch
+        let source: BallSign.Source = options.usesSound ? .sound : .picture
         return known[source]?.covers(range) == true
     }
 }

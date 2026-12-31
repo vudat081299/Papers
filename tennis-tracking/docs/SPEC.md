@@ -164,7 +164,7 @@ Tạm dừng, dừng, ghi tiếp:
 - **Ghi tiếp buổi này**: mở lại buổi đã Stop, từ lúc bấm Stop (không có Stop thì từ cuối phim) tới 30 phút sau. Nút có ở màn sau Stop và ở màn chuẩn bị quay; không hỏi lại việc mọi người đồng ý, vì đã hỏi ở đầu buổi. Cần đủ: buổi quay mới nhất của iPhone này; video chưa xoá; chưa tới 100 phần; đủ chỗ như một buổi mới; không máy nào đang ghi buổi khác; và tin `status` mới nhất nhận sau lúc Stop có `last_session` đúng buổi ấy, trừ buổi quay không cần Watch.
 - Watch còn đang ghi buổi ấy thì ghi tiếp được dù đã quá 30 phút.
 - Watch trả lời `gone` cho một buổi vừa mở lại: iPhone nói rằng Watch không ghi tiếp được và khuyên Stop rồi bắt đầu buổi mới. Phần đã có của hai máy không đổi.
-- Buổi Watch ghi một mình: Watch có nút “Ghi tiếp”, cùng hạn 30 phút. Buổi có iPhone quay thì chỉ mở lại từ iPhone.
+- Buổi Watch ghi một mình: Watch có nút “Ghi tiếp”, cùng hạn 30 phút, sau Stop trên cổ tay, kể cả khi buổi đã được xem trực tiếp. Buổi có iPhone quay thì chỉ mở lại từ iPhone; buổi dừng bằng Stop trên iPhone thì không có nút. Bấm rồi thì mọi lệnh dừng iPhone gửi trước lúc bấm không còn tính (`PhoneMemory.goOn`).
 - Mở lại sau khi đã rời màn quay, hay app bị tắt rồi bấm Start vào buổi Watch đang ghi: vạch cũ không được tự dùng cho đoạn mới. Vừa đánh dấu ở màn chuẩn bị thì dùng vạch ấy; chưa thì iPhone ghi một mục `unknown: "reopened"` từ đầu đoạn mới, tới khi người chơi xác nhận vạch.
 
 Ghi tiếp sau khi app Watch bị tắt:
@@ -195,9 +195,9 @@ Video nhiều phần:
 Xem trực tiếp:
 
 - Gói `TLIV`, little-endian. Header 48 byte: 4 byte `TLIV`; u16 version = 1; u16 header_size = 48; 16 byte UUID phiên; f64 `clock_offset`; u32 count; u16 `absent`; u16 bpm (0: chưa có); f64 `sent_at` (Unix). Sau đó là `count` mẫu, cách ghi như `.tmot`.
-- Đường này chỉ để xem. Dữ liệu của phiên luôn đến bằng file, nên rớt gói không mất gì; số thứ tự `seq` cho iPhone bỏ mẫu trùng và đếm mẫu chưa tới.
+- Đường này chỉ để xem. Dữ liệu của phiên luôn đến bằng file, nên rớt gói không mất gì; số thứ tự `seq` cho iPhone bỏ mẫu trùng và đếm mẫu chưa tới. Hai mẫu cách nhau quá 1 giây theo `t` mà `seq` vẫn liền, như khi app Watch khởi động lại, thì chỗ trống tính theo `t`: Watch không đo lúc ấy.
 - Nhịp gửi do người chơi chọn ở Cài đặt của iPhone, mặc định 1 giây. Màn mở lần sau thì dùng nhịp mới; Watch đang gửi thì đổi ngay khi nhận `live_every` mới, không mất mẫu.
-- Mỗi gói tối đa 600 mẫu (5 giây là 500 mẫu, 32 KB). Watch bỏ khỏi đường này các mẫu chưa gửi cũ hơn 2 nhịp, ít nhất 2 giây. Watch dừng ghi thì phần chưa gửi bị bỏ.
+- Mỗi gói tối đa 600 mẫu (5 giây là 500 mẫu, 32 KB); nhịp 0.2 giây thì tối đa 100 mẫu, để dồn lại cũng không thành gói lớn. Watch bỏ khỏi đường này các mẫu chưa gửi cũ hơn 2 nhịp, ít nhất 2 giây. Watch dừng ghi thì phần chưa gửi bị bỏ.
 - iPhone trả lời từng gói. Watch để tối đa ba gói chưa có trả lời; gói quá 2 nhịp, ít nhất 5 giây, coi là mất.
 - iPhone im 12 giây thì Watch thôi gửi gói.
 - iPhone giữ 20 giây mẫu gần nhất trong bộ nhớ, không ghi xuống đĩa.
@@ -215,8 +215,12 @@ Xem trực tiếp:
 - Các số này tính khi gói đi mất dưới 0.3 giây; chưa đo trên máy thật.
 - Gói mất hay tới quá muộn: hình không lùi, không đứng, chỗ thiếu là khoảng hở. Quá 1.5 nhịp không có gói: “Đang chờ Watch” (nhịp 0.2 thì không báo). Quá 2 nhịp cộng 1 giây, ít nhất 2 giây: “Mất sóng”. Vậy mất đúng một gói không bị báo mất sóng.
 - Độ trễ trên màn: giờ Unix của iPhone trừ (`t` ở mép phải cộng `clock_offset`). Chỉ tin khi mẫu mới nhất của gói đi nhanh nhất gần đây có tuổi 0–0.5 giây theo cách tính ấy: số âm là hai đồng hồ lệch, số lớn là lệch hoặc đường truyền chậm, không phân biệt được. Không tin được thì ghi “trễ khoảng”, là phần trễ do nhịp gửi và để dành, chưa gồm thời gian gói đi. Hai đồng hồ lệch dưới nửa giây thì không phát hiện được, và số hiện ra lệch theo chừng ấy.
+- Đóng màn lúc Watch đang mở app: iPhone không hỏi gì thêm; Watch lỡ đã ghi thì iPhone bảo dừng.
 - Màn xem trực tiếp mở được khi Watch đang ghi một mình, hoặc tự gửi `start` với `camera: "off"`. Đang quay bằng camera thì không mở được màn này. Đóng màn thì Watch vẫn ghi tiếp.
-- Buổi không quay đã dừng là hết: iPhone gửi `recording: false`, Start sau đó trên Watch là phiên mới.
+- iPhone bị khoá hay app xuống nền lúc đang xem: gửi `PhoneState` không có `live`, thôi gửi dòng `live` lên web; Watch vẫn ghi và gửi file. Mở lại thì xin gói lại, đoạn thiếu là khoảng hở; buổi đã dừng trong lúc ấy thì sang màn kết thúc.
+- App Watch bị tắt giữa buổi: `status` là `failed` hoặc `starting` mà `last_session` không phải buổi ấy, tức buổi còn mở trên Watch. iPhone không gửi `recording: false`, báo “Đang chờ Watch ghi tiếp”, và cho máy tự khoá. Watch ghi lại buổi ấy thì nối tiếp. Quá 15 phút (`RecordingState.resumeWithinSeconds`, đếm từ tin đầu tiên như vậy) thì kết thúc.
+- Buổi dừng thật thì `status` là `saving`, hoặc `last_session` là buổi ấy: kết thúc ngay. Mất liên lạc thì chỉ báo mất sóng, không kết thúc, vì Watch có thể vẫn đang ghi; màn cũng được tự khoá.
+- Buổi không quay đã dừng là hết: iPhone gửi `recording: false`, Start sau đó trên Watch là phiên mới. Chỉ nút “Ghi tiếp” trên Watch mở lại được buổi ấy; mở lại màn xem trực tiếp thì xem tiếp được.
 - Tốc độ vung có ngay khi thấy đỉnh, tên cú tới sau; chưa có tên hoặc thiếu mẫu để đặt tên thì ghi "Cú".
 - Đỉnh chốt khi không mẫu nào tới sau đổi được nó nữa: đỉnh cao nhất trong ±0.8 giây chốt lúc có mẫu 0.8 giây sau nó, dù người chơi còn vung tiếp. Danh sách cuối đúng như luật Tìm cú.
 - Đỉnh cao hơn của cùng cú vung thay đỉnh chưa chốt thì giữ `id` cũ.
@@ -463,45 +467,45 @@ Cách quay nằm ở `CaptureOptions` (TennisCore), lưu trong app và chép và
 | `dark_after_s` | 0 (không tự tắt màn hình), 5, 10, 30 | 5 |
 | `saves` | công tắc chính; tắt thì không nhận diện gì, giữ đủ hình | tắt |
 | `shows_senses` | hiện bảng nhận diện | bật |
-| `slows_empty_court`, `look_every_s`, `empty_looks`, `empty_fps` | giảm hình khi sân trống; 1, 5; 1–3; 1, 5 | bật, 5, 2, 5 |
+| `slows_empty_court`, `look_every_s`, `empty_looks`, `empty_fps` | giảm hình khi sân trống; 1, 5; 1–3; 2, 5 (cài đặt cũ có 1 thì đọc thành 2) | bật, 5, 2, 2 |
 | `min_loudness_db`, `background_ratio` | dB dưới mức tối đa, của 5 ms to nhất; 3, 5, 8, 12 lần năng lượng nền | −60, 5 |
 | `only_tennis_sounds`, `min_tennis_confidence`, `keeps_unsure_sounds` | bật, tắt; 0–1; bật, tắt | bật, 0.5, bật |
 | `finds_plays`, `uses_sound`, `uses_picture`, `uses_watch` | bật, tắt | bật |
 | `play_end_s`, `min_signs`, `margin_s`, `watch_wait_s` | 3, 5, 8; 1, 2; 3, 5, 8, 10; 15, 30, 60 | 5, 1, 5, 60 |
-| `thins_rests`, `rest_fps` | bật, tắt; 1, 2, 5 | bật, 2 |
+| `thins_rests`, `rest_fps` | bật, tắt; 2, 5 (bản app cũ có 1: cài đặt cũ đọc thành 2, `film.json` cũ giữ nguyên) | bật, 2 |
 
-Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm thì tắt hình xem trước và để màn đen. Không tắt khi có cảnh báo lớn, đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch hay đang nhắc vỗ tay, và khi máy bật VoiceOver.
+Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm, đếm từ lúc bắt đầu quay hoặc lần chạm cuối, thì tắt hình xem trước và để màn đen. Cảnh báo không giữ màn sáng và không làm màn sáng lại, vì lúc quay không ai canh máy: mất liên lạc với Watch, Watch đã ngừng ghi, pin yếu, máy xê dịch chỉ còn một dòng chữ mờ trên nền đen; tiếng, rung và báo trên Watch vẫn như cũ. Không tắt khi đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch lúc đầu hay đang nhắc vỗ tay, và khi máy bật VoiceOver. App không ở trước mặt thì không đếm; trở lại thì đếm từ đầu.
 
 **Nhận diện** (`CourtSenses`, nơi duy nhất nhìn và nghe trong lúc camera mở, cả trước Start). Chỉ chạy phần đang bật; rời màn camera thì dừng.
 
 | Dấu | Cách tìm | Dùng cho |
 |---|---|---|
 | Người | `VNDetectHumanRectanglesRequest`, mỗi `look_every_s` một lần: cả hình, rồi quanh chỗ thấy lần trước, rồi từng phần phóng to; thấy ai là dừng, nên số người có thể thiếu | sân trống |
-| Tiếng | hai bước: `HitListener` tìm tiếng gắt đủ to (`min_loudness_db`, `background_ratio`), rồi bộ phân loại có sẵn của Apple (`SNClassifySoundRequest`, nhãn `playing_tennis`) nghe 1 giây quanh nó. Bộ phân loại lỗi hay quá 3 giây chưa trả lời thì tính là bóng | sân trống, pha bóng |
+| Tiếng | hai bước: `HitListener` tìm tiếng gắt đủ to (`min_loudness_db`, `background_ratio`), rồi bộ phân loại có sẵn của Apple (`SNClassifySoundRequest`, nhãn `playing_tennis`) nghe 1 giây quanh nó. Bộ phân loại lỗi hay quá 3 giây chưa trả lời thì tính là bóng | pha bóng |
 | Hình | `VNDetectTrajectoriesRequest`, tối đa 30 khung mỗi giây, bận thì bỏ khung; dừng khi máy nóng hay khi camera đang ở FPS sân trống. Đã đánh dấu vạch sân thì chỉ nhận đường bay có quá nửa ở trong vùng sân hay phía trên nó. Máy vừa bị xê dịch thì chỗ nào cũng nhận, tới khi có vạch mới hay người chơi xác nhận máy vẫn đứng chỗ cũ. Một đường bay là một dấu, giờ là lúc nó bắt đầu | pha bóng |
-| Watch | cú vung trong `status` | pha bóng |
+| Watch | cú vung trong `status`; chỉ giúp thêm cho tiếng và hình | pha bóng |
 
-**Pha bóng** (`RallyState`): dấu cách dấu trước không quá `play_end_s` thì cùng pha; pha cần đủ `min_signs` cú khác nhau. Cùng một nguồn cách nhau dưới 0.4 giây, hai nguồn khác nhau cách nhau dưới 1 giây (hai đồng hồ lệch nhau) thì là một cú. Tiếng không phải bóng không bao giờ thành pha.
+**Pha bóng** (`RallyState`): dấu cách dấu trước không quá `play_end_s` thì cùng pha; pha cần đủ `min_signs` cú khác nhau. Cùng một nguồn cách nhau dưới 0.4 giây, hai nguồn khác nhau cách nhau dưới 1 giây (hai đồng hồ lệch nhau) thì là một cú. Tiếng không phải bóng không bao giờ thành pha. Dấu của cách nhận đã tắt (`uses_*`) thì bỏ qua, ở cả bảng nhận diện lẫn lúc giữ hình.
 
-Bảng nhận diện là đoán của lúc ấy; cách giữ hình thì quyết định sau. Mỗi dấu, mỗi tiếng bị loại, mỗi lần vào và ra pha lúc đang quay được ghi vào `log.txt`.
+Bảng nhận diện là đoán của lúc ấy; cách giữ hình thì quyết định sau. Mỗi dấu được dùng, mỗi tiếng bị loại, mỗi lần vào và ra pha lúc đang quay được ghi vào `log.txt`.
 
 **Sân trống** (`CameraPace`, chỉ khi đang quay). Camera xuống `empty_fps` khi có đủ mọi điều sau; thiếu một điều thì quay đủ hình:
 
 - `empty_looks` lần nhìn liền nhau không thấy ai, lần cuối cách không quá `look_every_s` + 3 giây. Lần nhìn bị lỗi, hay máy nóng nên thôi nhìn, thì không tính là trống.
 - Từ lúc camera mở lần này đã thấy người ít nhất một lần. Góc đặt máy xấu thì không bao giờ thấy ai.
 - Đã quay đủ 60 giây (`play_keep_first`), và không trong lượt thử.
-- Micro có tiếng, và `play_end_s` giây qua không có tiếng bóng hay đường bóng nào.
+- `play_end_s` giây qua không thấy đường bóng nào.
 
-Lúc sân trống nhìn mỗi giây một lần, kể cả khi máy nóng. Thấy người hay nghe tiếng bóng thì lên lại ngay. Không dùng Watch, vì tin của nó tới muộn. Tạm dừng, camera bị ngắt, Stop: trả camera về đủ hình trước.
+Lúc sân trống nhìn mỗi giây một lần, kể cả khi máy nóng. Thấy người thì lên lại ngay. Không dùng tiếng: sân lúc nào cũng có tiếng nói chuyện và bóng sân bên. Không dùng Watch, vì tin của nó tới muộn. Tạm dừng, camera bị ngắt, Stop: trả camera về đủ hình trước.
 
-`HitListener` báo muộn chừng 1 giây. Nếu cú đầu tiên tới lúc máy đang ở FPS thấp mà chưa thấy người, cú ấy chỉ có vài khung. Thường thì người vào sân đã bị nhìn thấy trước đó vài giây.
+Nếu cú đầu tiên tới lúc máy đang ở FPS thấp mà chưa thấy người, cú ấy chỉ có vài khung. Thường thì người vào sân đã bị nhìn thấy trước đó vài giây.
 
-**Lúc nghỉ** (`PlayFilter`, `WaitingFilm`; chỉ khi `finds_plays`, `thins_rests` cùng bật và còn ít nhất một cách nhận). Hình đã nén và tiếng chờ trong bộ nhớ theo block 60 giây, tính từ khung đầu của file. Các trường hợp khác ghi thẳng.
+**Lúc nghỉ** (`PlayFilter`, `WaitingFilm`; chỉ khi `finds_plays`, `thins_rests` cùng bật và còn bật tiếng hoặc hình; Watch hay mất sóng khi người chơi chạy xa nên một mình nó không tính). Hình đã nén và tiếng chờ trong bộ nhớ theo block 60 giây, tính từ khung đầu của file. Các trường hợp khác ghi thẳng.
 
 - Block được xử lý khi đã qua `max(watch_wait_s, margin_s + play_end_s + 3)` giây từ lúc nó hết; `uses_watch` tắt thì bỏ số đầu. Mặc định: block 9:00 xử lý lúc 10:59.
 - Xử lý theo nhóm từ khung khoá này tới khung khoá kế, 0.5 giây một nhóm (0.2 giây khi `rest_fps` là 5). Nhóm nằm trong pha, cộng `margin_s` hai đầu, thì giữ đủ hình. Tiếng to mà không phải bóng cũng vậy khi `keeps_unsure_sounds` bật.
 - Còn lại chỉ giữ khung khoá, tối đa `rest_fps` khung mỗi giây, giữ nguyên giờ của từng khung. Tiếng luôn ghi đủ.
-- Luôn giữ đủ hình: 60 giây đầu của mỗi file; lượt thử cộng `margin_s`; lúc không ai canh, tức cách nhận chắc nhất đang bật (tiếng, rồi hình, rồi Watch) không có dữ liệu. Trước tin đầu tiên của Watch thì tính là Watch không có dữ liệu.
+- Luôn giữ đủ hình: 60 giây đầu của mỗi file; lượt thử cộng `margin_s`; lúc không ai canh, tức cách nhận chắc nhất đang bật (tiếng, rồi hình) không có dữ liệu, dù Watch vẫn có tin.
 - Quá lâu (thời gian chờ + 5 giây) hay quá 260 MB thì nhóm cũ nhất được ghi đủ hình.
 - Stop, tạm dừng, rời app, có cuộc gọi, máy báo thiếu bộ nhớ: ghi ngay mọi thứ đang chờ, đủ hình.
 - App bị tắt đột ngột, hay bộ ghi file hỏng, thì mất phần đang chờ: tới khoảng 2 phút cuối. Ghi thẳng chỉ mất vài giây.
@@ -593,12 +597,13 @@ Mất nhiều bóng nhất ở đâu, buổi tới thử gì, ba cú nên xem l�
 Ba định nghĩa dùng chung, mọi màn hình theo:
 
 - **Vùng đứng**: khoảng cách sau vạch cuối, làm tròn về 0.01 m trước: `inside` dưới 0, `near` dưới 1 m, `mid` dưới 2 m, `far` từ 2 m. Không thêm, không gộp vùng.
-- **Tỉ lệ vào sân**: luôn của **một** loại cú, có tên loại cú đi kèm; không bao giờ gộp mọi loại. `in / (in + net + out)`, hiện khi có ≥ 30 cú rõ kết quả và loại ấy đã chấm ≥ 80% số cú của buổi (`unsure` cũng là đã chấm); chưa đủ thì chỉ nói số cú. Con số của buổi là loại có nhiều cú rõ kết quả nhất.
+- **Cú phải chấm**: cú đã có kết quả, hoặc cú có trong phim (`filmed`), kể cả khi video đã bị người chơi xoá: nếu không, xoá video là buổi chấm dở thành buổi chấm đủ. Cú không có hình mà chưa có kết quả thì không ai chấm được nên không tính. Không biết `filmed` thì tính như có hình. Mọi mức 80% dưới đây là phần đã chấm của các cú phải chấm.
+- **Tỉ lệ vào sân**: luôn của **một** loại cú, có tên loại cú đi kèm; không bao giờ gộp mọi loại. `in / (in + net + out)`, hiện khi có ≥ 30 cú rõ kết quả và loại ấy đã chấm ≥ 80% số cú phải chấm của buổi (`unsure` cũng là đã chấm); chưa đủ thì chỉ nói số cú. Con số của buổi là loại có nhiều cú rõ kết quả nhất.
 - **Tuần**: 7 ngày đếm lùi, không phải tuần theo lịch: nửa tuần theo lịch trông như nghỉ.
 
 | Việc | Cách | Hằng số |
 |---|---|---|
-| Cú dùng được | rõ kết quả, thuộc loại cú đã chấm ≥ 80% trong buổi ấy: người chỉ chấm vài cú thường chọn cú hỏng. Chỉ thuận, trái, hai loại vô lê; không tính giao bóng, đập bóng, vì hỏng quả giao một chưa mất điểm mà máy chưa biết quả nào là quả một. 40 buổi gần nhất còn cú như vậy. Từ một nửa số cú có vị trí thì chỉ giữ cú có vị trí; ít hơn thì bỏ vị trí, không chia vùng | `advice_scored` 0.8, `advice_sessions` 40 |
+| Cú dùng được | rõ kết quả, thuộc loại cú đã chấm ≥ 80% số cú phải chấm trong buổi ấy: người chỉ chấm vài cú thường chọn cú hỏng. Chỉ thuận, trái, hai loại vô lê; không tính giao bóng, đập bóng, vì hỏng quả giao một chưa mất điểm mà máy chưa biết quả nào là quả một. 40 buổi gần nhất còn cú như vậy. Từ một nửa số cú có vị trí thì chỉ giữ cú có vị trí; ít hơn thì bỏ vị trí, không chia vùng | `advice_scored` 0.8, `advice_sessions` 40 |
 | Mốc | đếm cú dùng được (có vị trí hay không) của mọi buổi theo thứ tự. Tính lại ở buổi đầu tiên mà tổng đạt 240, 480, 960, rồi cứ thêm 960; mỗi mốc phải có ≥ 3 buổi. Giữa hai mốc: dùng nguyên các buổi tới mốc vừa qua. Trước mốc đầu: tính trên mọi buổi để biết thiếu gì, không nêu kết luận | `advice_look` 240, `advice_enough` 960 |
 | Ô | cả một loại cú; loại × vùng đứng; loại × kiểu. Mỗi ô ≥ 30 cú, không quá 80% số cú của tất cả, và ô hẹp không quá 80% số cú của loại ấy. Thiếu: dưới 60 cú hay không cú nào hỏng là `results`; dưới hai ô là `cells` | `advice_min_strokes` 30, `advice_part` 0.8 |
 | Mỗi ô | trong từng buổi: độ dốc của hỏng (0/1) theo “ở ô này” (0/1) sau khi trừ trung bình buổi và phần đi theo `t`; gộp các buổi như “Cách chung” ở mục 7. p nhân với số ô, và bằng 1 khi ô không hỏng nhiều hơn; khoảng ở mức `0.05 / số ô` | |
@@ -618,7 +623,7 @@ Ba định nghĩa dùng chung, mọi màn hình theo:
 - BQ4: lấy cú thuận tay có kết quả `in`/`net`/`out`, `run_mps` thuộc `standing` hoặc `running`, có `depth_m`. Bỏ phiên chỉ có một trong hai nhóm: ở đó không tách được “do chạy” khỏi “do hôm ấy”. `y = 1` khi hỏng. Yếu tố: `running` 0/1, `depth_m`, `swing_z` và `minute_z` (chuẩn hoá trên tập đang xét), và biến giả cho từng phiên trừ phiên đầu (sắp theo id). Khớp bằng Newton có chia đôi bước, tối đa 50 vòng, dừng khi bước < 1e-9, ridge 1e-6 trên mọi hệ số trừ hệ số chặn; `ℓ` ở dưới gồm cả phần ridge.
 - Lúc tính BQ4, BQ5:
   - Chỉ tính ở các mốc 240, 480, 960… cú dùng được. Xem lại sau từng buổi thì khoảng 20% người chơi sẽ thấy một kết luận sai.
-  - Chỉ tính buổi đã có kết quả ở ≥ 80% số cú thuận tay dùng được (`unsure` cũng là kết quả).
+  - Chỉ tính buổi đã có kết quả ở ≥ 80% số cú thuận tay dùng được và phải chấm (mục Lời khuyên; `unsure` cũng là kết quả).
   - Xếp buổi theo lúc ghi kết quả (trung vị `recorded_at` của buổi). Xếp theo ngày chơi, hay tính cả buổi đang ghi dở, thì kết luận đổi sau từng lần bấm và mô phỏng cho 9% sai thay vì 2.4%.
   - Lấy nguyên từng buổi theo thứ tự ấy tới buổi đầu tiên làm tổng đạt mốc và mỗi nhóm có ≥ 30 cú, và có ≥ 4 buổi. Buổi sau đó chờ mốc kế.
 - Số đi kèm BQ4, BQ5: `available` là số cú dùng được tới nay, `next_look` là mốc kế (trống khi đã đủ cú mà thiếu nhóm hoặc thiếu buổi), `unfinished` là số cú đang chờ trong các buổi chưa ghi đủ, `without_position` là số cú thuận tay có kết quả rõ mà thiếu `run_mps` hoặc `depth_m` (không thấy người, hoặc người ở nửa sân xa).
@@ -747,7 +752,7 @@ public enum ShotTable { static func build(session: SessionInfo, strokes: [Stroke
   positions: [PositionRecord], startT: Double) -> [ShotRow] }
 public enum MissAnalysis { static func run(_: [ShotRow]) -> MissReport }          // BQ4, BQ8
   // cũng trong MissAnalysis: static func fatigue(_: [ShotRow]) -> FatigueReport { verdict, n, sessions, coefficient?, ciLow?, ciHigh?, available, nextLook?, unfinished }   // BQ5
-public struct AdviceStroke { id, t, kind, outcome?, depthM?, runMPS?, way?, isMarked, canWatch }                 // mục Lời khuyên; way: id của nhóm, "odd", hoặc trống
+public struct AdviceStroke { id, t, kind, outcome?, depthM?, runMPS?, way?, isMarked, canWatch, filmed? }                 // mục Lời khuyên; way: id của nhóm, "odd", hoặc trống
 public enum Advice { static func lost(_: [[AdviceStroke]]) -> LostReport;  static func next(_: LostReport) -> NextPractice;
   static func review(_: [AdviceStroke], _: LostReport) -> [(id: String, reason: ReviewReason)];  static func rates(_: [AdviceStroke]) -> [KindRate];  static func zone(_ depthM: Double?) -> StandingZone? }
 public enum TrialAnalysis { static func run(_: [TrialBlock], seed: UInt64) -> TrialReport
@@ -779,7 +784,7 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `web-export.json` | `note`, `input: {web_player, sessions: [{session, manifest, film, sync, strokes, plays, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so. Buổi không cần Watch thì không có `manifest`, `sync`, `strokes`, `samples` |
 | `plays.json` | `plays: [{name, hits, strokes, looks: [{t, sees}], from, to, expected}]`, `heart: {readings, probes: [{t, expected}]}`, `usual: {curves, low, high}` |
 | `wrist.json` | `cases: [{name, samples: {t, acc, gyro, gravity}, center, side, hand, expected: {snap_s, wrist, height_deg, roll_deg}}]` (`samples` là các cột, ba kênh sau mỗi mẫu ba số; so sau khi mở gói: vị trí lệch không quá 0.008 m, gia tốc 1 đơn vị, `snap_s` 0.001, góc 1°), `sides: [{force_x, expected}]`, `pack: {points, pull, expected}` |
-| `advice.json` | `cases: [{name, sessions: [{id, t, kind, way, depth_m, run_mps, outcome, marked, can_watch}], expected: {lost: {grade, why, need, n, k, tests, top: {scope: kind / zone / way, kind, zone, way, n, k, score} / null, d, lo, hi, p, sessions, same}, next: {do, need, try, kind, zone, way}, review: [[id, lý do]], rates: [{kind, n, known, in, rate}]}}]` (mỗi buổi là các cột, cũ trước; `review`, `rates` của buổi cuối; `score` là bóng mất thêm trước khi chặn dưới), `zones: [{depth_m, expected}]` |
+| `advice.json` | `cases: [{name, sessions: [{id, t, kind, way, depth_m, run_mps, outcome, marked, can_watch, filmed?}], expected: {lost: {grade, why, need, n, k, tests, top: {scope: kind / zone / way, kind, zone, way, n, k, score} / null, d, lo, hi, p, sessions, same}, next: {do, need, try, kind, zone, way}, review: [[id, lý do]], rates: [{kind, n, known, in, rate}]}}]` (mỗi buổi là các cột, cũ trước; `review`, `rates` của buổi cuối; `score` là bóng mất thêm trước khi chặn dưới), `zones: [{depth_m, expected}]` |
 | `groups.json` | `cases: [{name, wrists, ends, expected: {state, letters}}]`: chuỗi `wrist` của các cú theo thứ tự thời gian, `ends` là số cú tính tới cuối mỗi buổi, `letters` là chữ của nhóm từng cú, `null` là cú lẻ |
 | `health.json` | `cases: [{name, hr_max, sessions: [{duration_s, gap_s, film_s, film_paused_s, energy_kcal, distance_watch_m, heart: {t, bpm} / null, track / null}], expected: {sessions: [số], total: số}}]`; một “số” là `{played_s, energy_kcal, bpm_mean, bpm_max, zones_s: [6 số] / null, watch_m, video_m, video_seen_s}`, `total` có thêm `n`: số buổi góp vào từng số; `max: [{own, birth_year, year, expected}]`. Phải có ca buổi cũ thiếu mọi số, ca không có Watch, ca `track` có chỗ trống |
 | `court-lines.json` | `pictures: [{name, width, height, focal, picture, picture_sum, start, expected: {answer, sure, fit, own, skew, height, result}}]`, `parts`: số của từng bước nhỏ. `picture` là lời vẽ, không phải ảnh; `start`, `result`, `h`: ma trận sân → ảnh. Ca không chắc chỉ có `answer`, `sure` |
@@ -804,7 +809,7 @@ Một file JSON gồm nhiều buổi **đã phân tích**, để mở ở `pages
 
 ```text
 {
-  kind: "tennis-tracking-export", schema: 3,
+  kind: "tennis-tracking-export", schema: 4,
   exported_at,                    ISO 8601 UTC
   source: "iphone" / "python",
   synthetic,                      true khi có buổi dựng sẵn (drill "synthetic" hoặc có truth.json)
@@ -845,6 +850,7 @@ Một cú:
 | `kind`, `model_kind`, `confidence` | loại sau khi người sửa; loại model đoán (`null`: cú người chơi tự thêm); độ chắc của model, `null` khi `model_kind` là `null` hoặc loại cú lấy từ nhãn của bộ dữ liệu, không phải model |
 | `corrected`, `marked` | có nhãn của người; được bấm Mark trên Watch |
 | `outcome` | `in` / `net` / `out` / `unsure` / `null` |
+| `filmed` | cú có trong phim, kể cả khi video đã xoá (mục 4, Cú phải chấm). Thiếu khoá hay `null`: không biết, tính như có hình |
 | `bpm` | nhịp tim lúc đánh, số nguyên hoặc `null` |
 | `swing_dps`, `run_mps`, `depth_m` | như `ShotRow`; cú tự thêm mà không có mẫu trong ±0.25 s thì `swing_dps` là `null` |
 | `x`, `y` | chỗ đứng đã gập về một nửa sân theo phép gập của app (`Court.fold`); `null` khi không thấy |
@@ -891,7 +897,7 @@ Cách chung cho mọi câu:
 - So **trong từng buổi** trước, và trong cùng loại cú khi loại cú có thể lẫn vào. Mỗi buổi cho một hiệu số `d` và một trọng số `w`; `d` là độ dốc bình phương nhỏ nhất của hỏng (0/1) theo yếu tố đang hỏi, đã trừ trung bình của nhóm rồi trừ tiếp phần đi theo giờ trong buổi (và các thứ ghi ở cột “trừ thêm”); `w` là tổng bình phương của yếu tố sau khi trừ.
 - Trong từng buổi còn so **trong cùng kiểu cú** (mục Nhóm cú) khi câu hỏi cần. Người chơi thường có hai kiểu một loại cú, mỗi kiểu mạnh nhẹ và hỏng khác nhau; trộn vào thì “đổi kiểu” trông như “đổi tay”.
 - Loại cú nào **chưa tách rõ kiểu** thì câu trả lời ghi `mixed` (`unsure`, `few`, `none`), không bao giờ quá `hint`, và trang nói ra. `power` bỏ hẳn loại cú còn `few`: để lại thì báo “vung mạnh đỡ hỏng” sai ở 100% số người có hai kiểu.
-- Chỉ dùng loại cú đã chấm ít nhất 80% trong buổi ấy (mục 4, Lời khuyên).
+- Chỉ dùng loại cú đã chấm ít nhất 80% số cú phải chấm trong buổi ấy (mục 4, Lời khuyên).
 - Khoá của mọi nhóm là **tay cầm vợt + loại cú**; một buổi chỉ so với buổi cùng tay. Có cả hai tay thì chữ ghi tay nào (`hands`). Riêng `lost` gộp hai tay, vì cùng phép tính với iPhone.
 - `n`, `sessions` trong “Dựa trên …” chỉ đếm cú và buổi có góp vào phép so: nhóm mà yếu tố đang hỏi không đổi thì không đếm.
 - Tên kiểu cú trên mọi trang con: tên tiếng Anh theo dáng (“Up, fast”), `U.swingName`. Kiểu có nhiều cú nhất là “kiểu quen”, tiếng Anh “usual swing”. Không gọi “way A”, “new swing”.
@@ -990,9 +996,9 @@ Bảng `live`: `user_id` (khoá chính), `session_id, data, updated_at`; mỗi n
 - `every_s`: nhịp gửi của Watch. Web vẽ đường cổ tay trễ 0.86 + 1.2 × `every_s` giây, để lúc nào cũng còn số để vẽ. Dòng không có trường này là từ app cũ, coi là 0.2.
 - `count`: số cú đã chốt, không tính cú vung mà model không coi là cú đánh.
 - iPhone gửi ngay khi có cú mới, cú đổi tốc độ hoặc cú có tên, còn lại mỗi khi có gói mới, không quá 0.5 giây một lần; mỗi lúc chỉ một lần gửi đang chạy, chờ xong thì gửi trạng thái mới nhất. Mỗi lần gửi chứa đủ 12 cú, nên hỏng một lần không mất cú nào.
-- Web đang mở hỏi dòng này 2 giây một lần; đang `playing` thì 0.5 giây một lần. `updated_at` cũ hơn 15 giây thì coi là mất tín hiệu, không phải đang đánh.
+- Web đang mở hỏi dòng này 2 giây một lần; đang `playing` thì 0.5 giây một lần. `updated_at` cũ hơn 15 giây thì coi là mất tín hiệu, không phải đang đánh. Quá 15 giây không hỏi được lần nào (tab bị ẩn, mất mạng) thì lần hỏi sau tính như lần đầu: dòng cũ không được coi là đang đánh.
 - Mỗi lần gửi chờ máy chủ tối đa 3 giây; hỏng thì 0.5 giây sau gửi trạng thái mới nhất. Đường này không chờ lượt đồng bộ thường và không chặn nó.
-- Đóng màn khi Watch còn ghi thì iPhone thôi gửi, không ghi `over`.
+- Đóng màn khi Watch còn ghi thì iPhone thôi gửi, không ghi `over`; gói hay tên cú tới sau đó cũng không gửi.
 - Dòng `live` bị máy chủ bỏ khi buổi ấy được gửi vào `sessions` hay bị xoá khỏi đó; dòng im quá một giờ thì bỏ ở lần ghi `sessions` kế tiếp của người ấy.
 - Hết phiên: iPhone ghi `over`, rồi đồng bộ buổi ấy ngay khi phân tích xong; web thấy `over` thì hỏi danh sách buổi dày hơn cho tới khi buổi tới.
 - Ngân sách ở nhịp 0.2: chốt cú 0.8 s, gom gói và đường Watch → iPhone 0.6 s, gửi 0.5 s, web hỏi 0.5 s, mạng 0.4 s. Tốc độ vung hiện trước, tên cú tới sau.

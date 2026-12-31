@@ -39,4 +39,6 @@ struct Recording {
 struct FinishedSession {
     let id: String
     let summary: PlaySummary
+    /// Stop was pressed on the iPhone.
+    var isByPhone = false
 }

@@ -20,10 +20,20 @@ class ShotRow:
     minute: float
     outcome: str | None
     recorded_at: float | None = None  # when the outcome was entered, unix seconds
+    filmed: bool | None = None  # in the film, also when the film was deleted since; None: nobody knows
     t_video: float | None = None  # not part of the shared table; places the stroke in blocks and on court
+
+    @property
+    def due(self) -> bool:
+        return due(self.outcome, self.filmed)
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+def due(outcome: str | None, filmed: bool | None) -> bool:
+    """It has a result, or could have been given one: nobody can score what was not filmed. Shares of scored strokes are taken of these."""
+    return outcome is not None or filmed is not False
 
 
 def latest(records: list[dict]) -> dict[str, dict]:
@@ -77,11 +87,12 @@ def seen_track(positions: list[dict]) -> tuple[np.ndarray, np.ndarray]:
 
 
 def build(session: dict, strokes: list[dict], labels: list[dict], outcomes: list[dict],
-          positions: list[dict], start_t: float, locate=None) -> list[ShotRow]:
+          positions: list[dict], start_t: float, locate=None, in_film=None) -> list[ShotRow]:
     """`start_t` is on the watch clock, so minutes exist even when the clocks are not matched.
 
     A label without a detected stroke still counts as a shot; `locate(t_watch)` gives its
     (t_video, swing_dps), otherwise both stay empty.
+    `in_film(t_video)`: is that moment in the film.
     """
     label_of = latest(labels)
     known = {s["event_id"] for s in strokes}
@@ -109,5 +120,6 @@ def build(session: dict, strokes: list[dict], labels: list[dict], outcomes: list
             depth_m=float(court.depth(here[0])) if here is not None else None,
             minute=(s["t_watch"] - start_t) / 60.0, outcome=result.get("outcome"),
             recorded_at=result.get("updated_at"), t_video=at,
+            filmed=in_film and at is not None and in_film(at),
         ))
     return rows

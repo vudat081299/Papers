@@ -101,6 +101,34 @@ final class PlaysTests: XCTestCase {
         XCTAssertEqual(FilmSpans(frames: frames, keeps: .all), FilmSpans(frames: frames))
     }
 
+    func testOnlyStrokesInTheFilmAreAskedAbout() {
+        func filmed(_ frames: [Double], _ keeps: FilmRecord.Keeps) -> Set<String> {
+            var session = bundle(hits: [], strokes: [10, 60, 120], keeps: keeps)
+            session.sync = SyncRecord(a: 1, b: 0, status: .ok)
+            session.events = session.strokes?.strokes ?? []
+            session.frames = frames
+            return session.filmed
+        }
+        let tenth = stride(from: 0.0, through: 150, by: 0.1)
+        XCTAssertEqual(filmed(tenth.filter { $0 <= 40 || $0 >= 100 }, .all), ["10.0", "120.0"], "the player had paused from 40 to 100 s")
+        XCTAssertEqual(filmed(stride(from: 0.0, through: 150, by: 0.5).map { $0 }, .thinned), ["10.0", "60.0", "120.0"], "two pictures a second are no pause")
+        XCTAssertEqual(filmed([], .all), [])
+    }
+
+    func testAFrameIsAsLongAsWhereEveryPictureIsKept() {
+        var session = bundle(hits: [])
+        for rate in [30.0, 60] {
+            let whole = (0..<Int(60 * rate)).map { Double($0) / rate }
+            session.frames = whole + stride(from: 60.0, through: 3_600, by: 0.5)
+            XCTAssertEqual(session.frameSeconds, 1 / rate, accuracy: 1e-6)
+            // One picture lost at the start.
+            session.frames.remove(at: 3)
+            XCTAssertEqual(session.frameSeconds, 1 / rate, accuracy: 1e-6)
+        }
+        session.frames = [5]
+        XCTAssertEqual(session.frameSeconds, 1.0 / 60)
+    }
+
     // MARK: film.json
 
     private func repository() -> SessionRepository { SessionRepository(sessions: SessionFixture.temporary(), work: SessionFixture.temporary()) }

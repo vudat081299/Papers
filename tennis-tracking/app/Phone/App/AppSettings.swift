@@ -39,7 +39,7 @@ final class AppSettings {
         guideCorner = store.string(forKey: "guideCorner")
         // The wide lens sees the whole baseline from 6 m; at 1x only about 7 of 11 m.
         wideLens = store.object(forKey: "wideLens") as? Bool ?? true
-        capture = store.data(forKey: "capture").flatMap { try? JSONDecoder().decode(CaptureOptions.self, from: $0) } ?? Self.firstOptions(store)
+        capture = Self.options(store)
         liveInterval = (store.object(forKey: "liveInterval") as? Double).flatMap(LiveInterval.init(rawValue:)) ?? .standard
         playHintSeen = store.bool(forKey: "playHintSeen")
         birthYear = store.object(forKey: "birthYear") as? Int
@@ -52,6 +52,13 @@ final class AppSettings {
             playerID = "player-" + UUID().uuidString.lowercased().prefix(8)
             store.set(playerID, forKey: "playerID")
         }
+    }
+
+    private static func options(_ store: UserDefaults) -> CaptureOptions {
+        var options = store.data(forKey: "capture").flatMap { try? JSONDecoder().decode(CaptureOptions.self, from: $0) } ?? firstOptions(store)
+        // One picture a second could be chosen once.
+        (options.restFPS, options.emptyFPS) = (max(2, options.restFPS), max(2, options.emptyFPS))
+        return options
     }
 
     /// Whoever left out the rests, with the switch there was before, wants to save now.

@@ -101,7 +101,7 @@
   A.rates = function (session) {
     var by = S.group(session.strokes, function (s) { return s.kind; });
     return TD.KINDS.filter(function (k) { return k !== 'unknown' && by.has(k); }).map(function (kind) {
-      var list = by.get(kind), r = S.results(list), enough = r.known >= I.MIN && list.length - r.missing >= I.SCORED * list.length;
+      var list = by.get(kind), r = S.results(list), enough = r.known >= I.MIN && list.length - r.missing >= I.SCORED * list.filter(I.due).length;
       return { kind: kind, n: list.length, known: r.known, in: r.in, rate: enough ? r.rate : null };
     }).filter(function (r) { return r.known; }).sort(function (a, b) { return b.known - a.known || TD.KINDS.indexOf(a.kind) - TD.KINDS.indexOf(b.kind); });
   };

@@ -12,6 +12,8 @@ from . import config, detect, devices, formats, media, plays, scan, shots, sync,
 from .formats import Session
 
 CLOCK_RANK = {"failed": 0, "unverified": 1, "ok": 2}
+# `FilmSpans.longestPause` and `longestThinPause` of the app.
+FILM_PAUSE_S, FILM_THIN_PAUSE_S = 0.5, 1.6
 SHOT_COLUMNS = list(shots.ShotRow.__dataclass_fields__)
 
 
@@ -117,6 +119,20 @@ def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predi
     return {"model_version": model_version or "none", "config": used, "strokes": strokes}
 
 
+def film_spans(session: Session):
+    """`FilmSpans` of the app: is a moment of the video clock between two pictures that follow each other closely enough?"""
+    frames, clock = session.frames(), session.sync()
+    if frames is None or not len(frames) or clock is None or clock["status"] == "failed":
+        return lambda t: False
+    pause = FILM_THIN_PAUSE_S if (session.film() or {}).get("keeps") == "thinned" else FILM_PAUSE_S
+
+    def holds(t: float) -> bool:
+        i = int(np.searchsorted(frames, t))
+        return i < len(frames) and bool(frames[i] == t or i > 0 and frames[i] - frames[i - 1] <= pause)
+
+    return holds
+
+
 def load_rows(session: Session) -> list[shots.ShotRow]:
     """Rows from the current strokes, labels and outcomes; run `analyse` first."""
     found = session.strokes()
@@ -138,7 +154,7 @@ def load_rows(session: Session) -> list[shots.ShotRow]:
     def locate(at):
         return to_video(clock, at), None if dps is None else detect.swing_dps(motion["t"], dps, at)
 
-    return shots.build(session.info, strokes, labels, outcomes, session.records("positions"), start, locate)
+    return shots.build(session.info, strokes, labels, outcomes, session.records("positions"), start, locate, film_spans(session))
 
 
 def lost_outcomes(session: Session) -> int:

@@ -3,11 +3,7 @@ import TennisCore
 
 /// Wrist speed for a stretch of the video, or of the Watch clock when there is no video.
 extension ReviewModel {
-    /// Length of one frame, seconds.
-    var frameSeconds: Double {
-        let frames = bundle?.frames.count ?? 0
-        return frames > 1 && duration > 0 ? duration / Double(frames - 1) : 1.0 / 60
-    }
+    var frameSeconds: Double { bundle?.frameSeconds ?? SessionBundle.usualFrameSeconds }
 
     /// Under the clip of one stroke, from its first frame to its last.
     func curve(of item: StrokeItem) async -> ClipCurve {

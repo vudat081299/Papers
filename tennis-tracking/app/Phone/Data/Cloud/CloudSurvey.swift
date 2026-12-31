@@ -37,6 +37,7 @@ struct CloudSurvey: Equatable, Sendable {
         var survey = CloudSurvey()
         for info in try await repository.sessions() {
             let id = info.sessionID
+            if repository.hasNothingToSend(id) { continue }
             let fingerprint = repository.fingerprint(id)
             let owner: String?
             do { owner = try await repository.work(id).owner } catch {

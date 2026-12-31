@@ -46,7 +46,7 @@ def _real_session(r: Recording, number: int) -> dict:
         kind = "unknown" if name == OTHER else name
         strokes.append({
             "id": f"{session[:8]}-{i:04d}", "t": rounded(t, 3), "kind": kind, "model_kind": kind, "confidence": None, "corrected": False,
-            "marked": False, "outcome": None, "bpm": None, "swing_dps": rounded(detect.swing_dps(r.t, dps, t), 0), "run_mps": None,
+            "marked": False, "outcome": None, "filmed": None, "bpm": None, "swing_dps": rounded(detect.swing_dps(r.t, dps, t), 0), "run_mps": None,
             "depth_m": None, "x": None, "y": None, "curve": curves.make(r.t, dps, t),
         } | wrist.make(r.t, r.force, r.gyro, t, side))
     return {

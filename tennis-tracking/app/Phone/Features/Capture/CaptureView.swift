@@ -38,7 +38,9 @@ struct CaptureView: View {
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background: model.leftApp()
-                case .active: model.keeper.cameBack()
+                case .active:
+                    model.act(.touched)
+                    model.keeper.cameBack()
                 // Brightness belongs to the whole phone, so give it back as soon as something covers the app.
                 default: model.picture.setDimmed(false)
                 }
@@ -70,8 +72,8 @@ struct CaptureView: View {
                 CameraPreview(model: model)
             }
             .onChange(of: now) {
-                // Behind another page the screen is in use.
-                if marking == nil, films.isEmpty, model.error == nil { model.restScreen(now: now) } else { model.act(.touched) }
+                // Behind another page, or something of the system, the screen is in use.
+                if scenePhase == .active, marking == nil, films.isEmpty, model.error == nil { model.restScreen(now: now) } else { model.act(.touched) }
             }
         }
     }

@@ -26,6 +26,7 @@ struct PlaceStep: View {
         } else {
             Text(FramingCheck.request(state.place)).smallPrint()
         }
+        Text("Tập một mình thì bỏ qua bước này: khung sân mẫu trùng vạch thật là đủ.").smallPrint()
         if state.place == .corner {
             MoreText(Self.advice, title: "Sân chật, chọn ống kính")
         } else {
@@ -67,7 +68,7 @@ struct LinesStep: View {
             button("Xem vạch cũ trên hình", .lookAtOldLines)
             Text("Vạch cũ lệch thì kéo tiếp từ đó.").smallPrint()
         } else {
-            Text("App cần vạch sân để tính chỗ đứng.").font(.subheadline)
+            Text(state.withoutWatch ? "Quay không có Watch thì không bắt buộc đánh dấu vạch sân." : "App cần vạch sân để tính chỗ đứng.").font(.subheadline)
             Notice(.info, title: "Máy gắn trên cao?", text: "Về nhà đánh dấu trên video cũng được.")
         }
         button(state.lines != nil ? "Đánh dấu lại" : state.oldLines != nil ? "Đánh dấu mới" : "Đánh dấu ngay", .markLines)

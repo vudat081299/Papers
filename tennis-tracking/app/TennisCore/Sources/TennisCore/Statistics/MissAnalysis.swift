@@ -109,8 +109,11 @@ public enum MissAnalysis {
             var times: [String: [Double]] = [:]
             for row in rows where row.kind == .forehand && row.depthM != nil {
                 guard let run = row.runMPS, TrackSmoother.movement(run) != .between else { continue }
-                if usable[row.sessionID] == nil { order.append(row.sessionID) }
-                usable[row.sessionID, default: 0] += 1
+                if usable[row.sessionID] == nil {
+                    order.append(row.sessionID)
+                    usable[row.sessionID] = 0
+                }
+                if row.isDue { usable[row.sessionID, default: 0] += 1 }
                 if row.outcome != nil { times[row.sessionID, default: []].append(row.recordedAt ?? 0) }
             }
             let done = order.enumerated().compactMap { position, id -> (time: Double, position: Int, id: String)? in

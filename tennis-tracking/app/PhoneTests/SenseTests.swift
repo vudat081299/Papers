@@ -138,6 +138,15 @@ final class SenseTests: XCTestCase {
         XCTAssertEqual(last.report.playingBy, [])
     }
 
+    func testASoundThatIsSwitchedOffIsNoSign() throws {
+        var options = saving
+        options.usesSound = false
+        var board = SenseBoard(options)
+        XCTAssertEqual(board.take(.sound(CourtSound(.init(t: 3, loudness: -20), confidence: 0.9, options))), [])
+        XCTAssertEqual(try XCTUnwrap(board.see(at: 3, level: -40)).report.playingBy, [])
+        XCTAssertEqual(board.take(.swings(RecentSwings([3.5], until: 5))), ["sign: watch at 3.5"])
+    }
+
     func testThePanelOnlyShowsWhatRuns() {
         var report = SenseReport(now: 10)
         report.people = [CGRect(x: 0.1, y: 0.1, width: 0.1, height: 0.3)]
@@ -159,7 +168,7 @@ final class SenseTests: XCTestCase {
         options.usesWatch = false
         XCTAssertEqual(state(options).rows.map(\.title), ["Hình", "Trạng thái", "Camera"])
         report.seemsEmpty = true
-        XCTAssertEqual(state(saving).rows.last?.text, "60 hình/giây · sân trống, khi quay còn 5")
+        XCTAssertEqual(state(saving).rows.last?.text, "60 hình/giây · sân trống, khi quay còn 2")
         XCTAssertEqual(state(saving, isFilming: true).rows.last?.text, "60 hình/giây · sân trống")
         report.backlog = FilmBacklog(seconds: 95, bytes: 140_000_000)
         XCTAssertEqual(state(saving, isFilming: true).rows.last?.title, "Chờ ghi")

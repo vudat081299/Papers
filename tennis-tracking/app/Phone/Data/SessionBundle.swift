@@ -27,10 +27,20 @@ struct SessionBundle: Sendable {
     var videoStart: Double? { frames.first }
     var hasClips: Bool { hasVideo && (sync?.status ?? .failed) != .failed }
     /// Strokes inside the film. Only these can be watched, so only these can still be given a result.
-    var filmed: Set<String> {
-        guard hasClips, let first = frames.first, let last = frames.last else { return [] }
-        return Set(events.filter { event in event.tVideo.map { $0 >= first && $0 <= last } ?? false }.map(\.eventID))
+    var filmed: Set<String> { hasVideo ? everFilmed : [] }
+    /// The same when the film has been deleted since. Otherwise deleting it would turn a half scored session into a whole one.
+    var everFilmed: Set<String> {
+        guard (sync?.status ?? .failed) != .failed else { return [] }
+        let film = FilmSpans(frames: frames, keeps: film?.keeps)
+        return Set(events.filter { event in event.tVideo.map { film.contains($0) } ?? false }.map(\.eventID))
     }
+    /// Length of one frame, seconds. Measured at the start, because the first minute has all its pictures whatever is left out later.
+    var frameSeconds: Double {
+        let first = frames.prefix(60)
+        let steps = zip(first.dropFirst(), first).map { $0 - $1 }.sorted()
+        return steps.isEmpty ? Self.usualFrameSeconds : steps[steps.count / 2]
+    }
+    static let usualFrameSeconds = 1.0 / 60
     var videoDuration: Double { (frames.last ?? 0) - (frames.first ?? 0) }
 
     var capabilities: Capabilities { Capabilities(motion: manifest, film: film, hasVideo: hasVideo) }
@@ -39,7 +49,7 @@ struct SessionBundle: Sendable {
     var startT: Double { manifest?.firstT ?? events.first?.tWatch ?? 0 }
 
     var rows: [ShotRow] {
-        ShotTable.build(session: info, strokes: events, labels: labels, outcomes: outcomes, positions: positions, startT: startT)
+        ShotTable.build(session: info, strokes: events, labels: labels, outcomes: outcomes, positions: positions, startT: startT, filmed: everFilmed)
     }
 
     var spans: CalibrationSpans { CalibrationSpans(calibrations) }

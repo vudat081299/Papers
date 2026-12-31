@@ -10,6 +10,12 @@ struct PhoneSide {
     private(set) var press: BlockPress?
     private(set) var blockStart = BlockStart()
     private var heardAt = Date.distantPast
+    private static let wentOnKey = "went_on_at"
+
+    /// The system tells an old Stop again to an app that begins anew, so the moment of "Ghi tiếp" outlives the app.
+    init() {
+        if let at = UserDefaults.standard.object(forKey: Self.wentOnKey) as? Double { memory.goOn(at: at) }
+    }
 
     var state: PhoneState? { memory.state }
     /// `stored`: it waited in the system and may be old. `now`: this moment in the session being recorded. Returns `false` for a state older than the one already here.
@@ -23,6 +29,14 @@ struct PhoneSide {
 
     /// A Start was sent after everything known here, so an older Stop for this session no longer counts.
     mutating func forgetStop(of id: String) { memory.forgetStop(of: id) }
+
+    /// The player goes on with a session here. The live screen has said Stop when it ended.
+    mutating func goOn(with id: String) {
+        let now = Date().timeIntervalSince1970
+        UserDefaults.standard.set(now, forKey: Self.wentOnKey)
+        memory.forgetStop(of: id)
+        memory.goOn(at: now)
+    }
 
     /// Another recording begins or this one is over.
     mutating func forgetBlock() {
@@ -44,8 +58,6 @@ struct PhoneSide {
 
     /// The iPhone has this session from before, so if it is not on this Watch, it was lost here.
     func hasFromBefore(_ id: String) -> Bool { state?.session.sessionID == id && state?.resume == true }
-
-    func names(_ id: String) -> Bool { state?.session.sessionID == id }
 
     func hasStopped(_ id: String) -> Bool { state?.session.sessionID == id && state?.wantsRecording == false }
 

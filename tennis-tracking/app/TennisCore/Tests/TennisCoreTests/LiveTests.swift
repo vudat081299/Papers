@@ -59,7 +59,9 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(outlet.next()?.map(\.seq), Array(0..<60))
         XCTAssertNil(outlet.next())
         outlet.add(still(5, from: 10, seq: 1000))
-        XCTAssertEqual(outlet.next()?.map(\.seq), Array(1299..<1500))
+        XCTAssertEqual(outlet.next()?.map(\.seq), Array(1299..<1399), "an older iPhone app takes no longer packet")
+        XCTAssertEqual(outlet.next()?.map(\.seq), Array(1399..<1499))
+        XCTAssertEqual(outlet.next()?.map(\.seq), [1499])
         outlet.every = .fiveSeconds
         outlet.add(still(20, from: 100, seq: 5000))
         XCTAssertEqual(outlet.next()?.count, LivePacket.maxSamples)
@@ -83,7 +85,7 @@ final class LiveTests: XCTestCase {
         outlet.add(still(3, from: 0))
         XCTAssertNil(outlet.next())
         outlet.every = .fifth
-        XCTAssertEqual(outlet.next()?.count, 300, "a new interval holds at once for what waits")
+        XCTAssertEqual((0..<4).map { _ in outlet.next()?.count }, [100, 100, 100, nil], "a new interval holds at once for what waits")
     }
 
     func testALumpIsCutIntoEvenParts() {
@@ -132,6 +134,18 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(feed.samples.last?.seq, 2999)
         feed.receive(packet(still(1, from: 0), session: SessionInfo.newID()))
         XCTAssertEqual([feed.received, feed.missed, feed.bpm], [100, 0, nil], "another session")
+    }
+
+    /// Its numbers go on where they stopped, only the time tells.
+    func testAWatchThatWasRestartedMissesWhatItDidNotMeasure() {
+        var feed = LiveFeed()
+        feed.receive(packet(still(1, from: 0)))
+        feed.receive(packet(still(1, from: 9, seq: 100)))
+        XCTAssertEqual([feed.received, feed.missed], [200, 800])
+        // A lost packet is counted by its numbers, a small step of the clock not at all.
+        feed.receive(packet(still(1, from: 12, seq: 400)))
+        feed.receive(packet(still(1, from: 13.3, seq: 500)))
+        XCTAssertEqual(feed.missed, 1_000)
     }
 
     func testTheFeedFindsTheStrokesOfTheWholeRecording() throws {

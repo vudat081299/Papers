@@ -43,6 +43,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private let devices = CaptureDevices()
     /// The player paused. The end of a call, a cooler phone, the app in front again: many things start the camera, and none of them may now.
     private var isHeld = false
+    /// The camera was asked for and nobody has switched it off since. Only then may the end of an interruption bring it back.
+    private var isWanted = false
 
     // media
     private struct Run {
@@ -96,7 +98,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
             },
             center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: nil) { [weak self] _ in
                 Log.note(.capture, "interruption ended")
-                Task { await self?.start() }
+                Task { await self?.turnOn(again: true) }
             },
             center.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil) { [weak self] note in
                 let error = note.userInfo?[AVCaptureSessionErrorKey] as? Error
@@ -132,10 +134,14 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         try await onControl { try self.devices.open(lens) }
     }
 
-    func start() async {
+    func start() async { await turnOn(again: false) }
+
+    /// `again`: after an interruption, not because somebody asks for it.
+    private func turnOn(again: Bool) async {
         await withCheckedContinuation { continuation in
             control.async {
-                guard !self.isHeld else { return continuation.resume() }
+                guard !self.isHeld, self.isWanted || !again else { return continuation.resume() }
+                self.isWanted = true
                 if !self.session.isRunning {
                     self.session.startRunning()
                     self.devices.findFocusAgain()
@@ -154,7 +160,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     func halt() {
-        control.async { if self.session.isRunning { self.session.stopRunning() } }
+        control.async { self.switchOff() }
         media.async { self.snapshots.fail() }
     }
 
@@ -174,9 +180,15 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                     }
                     self.closes.notify(queue: self.media) { continuation.resume() }
                 }
-                if self.session.isRunning { self.session.stopRunning() }
+                self.switchOff()
             }
         }
+    }
+
+    /// On `control`. Also while it is not running: after an interruption the system would start it again by itself.
+    private func switchOff() {
+        isWanted = false
+        session.stopRunning()
     }
 
     /// Returns before the first picture; `resumed` tells of that one.
@@ -409,7 +421,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     private func take(_ news: SenseNews) {
         run?.recorder?.take(news)
         pace?.take(news)
-        // At one picture a second the next one is far away.
+        // With so few pictures the next one is far away.
         if isSlow { keepPace(at: HostClock.now + shift) }
         let lines = board.take(news)
         if run != nil { lines.forEach { Log.note(.capture, $0) } }

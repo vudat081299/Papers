@@ -46,10 +46,13 @@ struct PlayExporter: Sendable {
 
     private func stamped(_ composition: AVMutableComposition) -> AVMutableVideoComposition {
         let (export, stamps) = (export, TimeStamps())
-        return AVMutableVideoComposition(asset: composition) { request in
+        let video = AVMutableVideoComposition(asset: composition) { request in
             let label = export.label(at: request.compositionTime.seconds)
             request.finish(with: stamps.picture(of: label, on: request.sourceImage), context: nil)
         }
+        // Otherwise it is the average of the film, too long where a film with thin rests has all its pictures.
+        video.frameDuration = CMTime(seconds: export.timeline.frameSeconds, preferredTimescale: 90_000)
+        return video
     }
 
     private func run(_ session: AVAssetExportSession, _ progress: @escaping @Sendable (Double) -> Void) async throws {

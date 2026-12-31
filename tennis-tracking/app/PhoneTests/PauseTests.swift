@@ -105,7 +105,7 @@ final class PauseTests: XCTestCase {
         state.isLandscape = false
         XCTAssertFalse(state.canReopenNow)
         state.isLandscape = true
-        state.safety = .stop("Bộ nhớ iPhone sắp hết")
+        state.safety = .stop("Bộ nhớ iPhone sắp hết", advice: "Xoá bớt video.")
         XCTAssertFalse(state.canReopenNow)
     }
 

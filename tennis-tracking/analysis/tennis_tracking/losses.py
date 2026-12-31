@@ -12,6 +12,7 @@ from scipy.stats import t as student
 
 from . import config
 from .numbers import rounded
+from .shots import due
 
 GROUND = ("forehand", "backhand", "forehand_volley", "backhand_volley")
 ZONES = ("inside", "near", "mid", "far")
@@ -30,6 +31,11 @@ class Stroke:
     way: str | None = None  # the id of its group when its kind is told apart, "odd", or nothing
     marked: bool = False
     can_watch: bool = True
+    filmed: bool | None = None  # as in `ShotRow`
+
+    @property
+    def due(self) -> bool:
+        return due(self.outcome, self.filmed)
 
     @property
     def miss(self) -> int | None:
@@ -56,7 +62,7 @@ def zone(depth_m: float | None) -> str | None:
 def known(session: list[Stroke]) -> list[Stroke]:
     """Strokes with a clear result, of the kinds that were scored nearly all the way: whoever scores only a few strokes
     picks the misses."""
-    every, scored = Counter(s.kind for s in session), Counter(s.kind for s in session if s.outcome is not None)
+    every, scored = Counter(s.kind for s in session if s.due), Counter(s.kind for s in session if s.outcome is not None)
     return [s for s in session if s.miss is not None and scored[s.kind] >= config.ADVICE_SCORED * every[s.kind]]
 
 
@@ -273,7 +279,7 @@ def rates(session: list[Stroke]) -> list[dict]:
         own = by[kind]
         clear = [s for s in own if s.miss is not None]
         if clear:
-            enough = len(clear) >= config.ADVICE_MIN_STROKES and sum(s.outcome is not None for s in own) >= config.ADVICE_SCORED * len(own)
+            enough = len(clear) >= config.ADVICE_MIN_STROKES and sum(s.outcome is not None for s in own) >= config.ADVICE_SCORED * sum(s.due for s in own)
             landed = sum(not s.miss for s in clear)
             out.append({"kind": kind, "n": len(own), "known": len(clear), "in": landed, "rate": landed / len(clear) if enough else None})
     return sorted(out, key=lambda r: -r["known"])

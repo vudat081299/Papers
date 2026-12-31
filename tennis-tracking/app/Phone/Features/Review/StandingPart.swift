@@ -28,7 +28,7 @@ struct StandingPart: View {
     }
 
     private var remark: String {
-        if misses == nil { return "Chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú \(kind.title.lowercased()) thì app mới nói chỗ nào hỏng bao nhiêu." }
+        if misses == nil { return "Chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú \(kind.title.lowercased()) có hình thì app mới nói chỗ nào hỏng bao nhiêu." }
         return "Phần cú hỏng ở mỗi chỗ. Một buổi thôi, chưa nói lên thói quen; dưới \(TennisConfig.adviceMinStrokes) cú thì chỉ đếm."
     }
 }

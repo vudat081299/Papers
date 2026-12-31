@@ -242,7 +242,9 @@ final class MoveTests: XCTestCase {
         XCTAssertNil(state.moveText, "there are no lines to look at")
         state.hasLines = true
         XCTAssertNotNil(state.moveText)
-        XCTAssertNil(MoveNote.unsure.afterStop)
+        XCTAssertNil(MoveNote.unsure.afterStop(withoutWatch: false))
+        XCTAssertEqual(MoveNote.moved.afterStop(withoutWatch: false), "Máy đã bị xê dịch. Mở buổi này để đánh dấu lại vạch.")
+        XCTAssertEqual(MoveNote.moved.afterStop(withoutWatch: true), "Máy đã bị xê dịch.", "its page has nothing to mark")
         XCTAssertEqual(FilmingState(startedAt: Date(), move: .unsure, hasLines: true).scene(at: Date()), .filming(nil, nil), "never an alarm")
     }
 }

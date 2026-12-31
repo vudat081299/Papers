@@ -24,6 +24,13 @@ final class ScreenRestTests: XCTestCase {
         XCTAssertNil(darkAfter(playing, seconds: 0), "switched off")
     }
 
+    func testTheTimeBeginsWithTheFilm() {
+        var rest = ScreenRest()
+        XCTAssertFalse(rest.isDue(at: now, after: 5, playing), "not at once after Start")
+        XCTAssertFalse(rest.isDue(at: now.addingTimeInterval(4), after: 5, playing))
+        XCTAssertTrue(rest.isDue(at: now.addingTimeInterval(5), after: 5, playing))
+    }
+
     func testATouchStartsTheTimeAnew() {
         var rest = ScreenRest()
         rest.touch(at: now.addingTimeInterval(4))
@@ -40,10 +47,39 @@ final class ScreenRestTests: XCTestCase {
         var claps = playing
         claps.watchSince = now
         for state in [alarm, turn, claps] { XCTAssertNil(darkAfter(state)) }
+        var waiting = playing
+        waiting.watch = .notRecording("Watch chưa trả lời.")
+        XCTAssertNil(darkAfter(waiting), "the first minute, before the alarm")
+        var block = turn
+        block.watch = .lost
+        XCTAssertNil(darkAfter(block), "a block of a trial behind the warning")
         // Five seconds from the moment the alarm is gone, not at once.
         var rest = ScreenRest()
         XCTAssertFalse(rest.isDue(at: now, after: 5, alarm))
         XCTAssertFalse(rest.isDue(at: now.addingTimeInterval(4), after: 5, playing))
         XCTAssertTrue(rest.isDue(at: now.addingTimeInterval(5), after: 5, playing))
+    }
+
+    /// Whoever plays does not stand at the phone.
+    func testNoWarningKeepsTheScreenOnWhileItFilms() {
+        var lost = playing
+        lost.watch = .lost
+        var silent = playing
+        (silent.watch, silent.isWatchMissing) = (.notRecording("Mở app trên Watch."), true)
+        var weak = playing
+        weak.warning = "Pin còn 12%"
+        var moved = playing
+        (moved.move, moved.hasLines) = (.moved, true)
+        for state in [lost, silent, weak, moved] {
+            XCTAssertEqual(darkAfter(state), 5)
+            XCTAssertNil(darkAfter(state, seconds: 0), "switched off")
+            XCTAssertNil(darkAfter(state, isAsking: true))
+        }
+        XCTAssertEqual(lost.darkLine(at: now), "Mất liên lạc với Watch")
+        XCTAssertEqual(silent.darkLine(at: now), "Watch đã ngừng ghi")
+        XCTAssertEqual(weak.darkLine(at: now), "Pin còn 12%")
+        weak.watch = .lost
+        XCTAssertEqual(weak.darkLine(at: now), "Mất liên lạc với Watch · Pin còn 12%")
+        XCTAssertNil(playing.darkLine(at: now))
     }
 }

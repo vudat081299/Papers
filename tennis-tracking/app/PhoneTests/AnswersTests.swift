@@ -190,7 +190,7 @@ final class AnswersTests: XCTestCase {
             XCTAssertEqual(LostAnswer(lost).headline, "Chưa đủ cú để biết")
             XCTAssertTrue(AdviceGoal.missing(lost.needed).hasSuffix(LostAnswer(lost).scope.prefix { $0 != "." } + "."))
         }
-        XCTAssertEqual(answer([]).scope, "Cần thêm chừng 960 cú rõ kết quả. Chỉ tính loại cú đã chấm từ 80% số cú trong buổi.")
+        XCTAssertEqual(answer([]).scope, "Cần thêm chừng 960 cú rõ kết quả. Chỉ tính loại cú đã chấm từ 80% số cú có hình trong buổi.")
         XCTAssertEqual(answer(season(8, weak: false)).headline, "Chưa đủ cú để biết")
         XCTAssertEqual(answer(season(8, weak: false)).scope, "Cần thêm chừng 480 cú rõ kết quả.")
         XCTAssertEqual(answer(season(16, weak: false)).headline, "Chưa thấy chỗ nào hỏng nhiều hơn hẳn", "960 strokes are enough to say so")

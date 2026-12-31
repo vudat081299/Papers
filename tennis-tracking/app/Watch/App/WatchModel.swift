@@ -157,7 +157,7 @@ final class WatchModel {
             if phase == .recording { return LinkReply(ok: true) }
             if phase == .starting { return LinkReply(ok: false, reason: "Watch đang bắt đầu…") }
         }
-        guard phase == .ready else { return LinkReply(ok: false, reason: "Watch đang bận với một phiên khác.") }
+        guard phase == .ready else { return LinkReply(ok: false, reason: "Watch đang bận với một buổi khác.") }
         if resume, !exists(remote.sessionID) {
             return LinkReply(ok: false, reason: "Watch không còn giữ buổi này.", code: LinkReply.gone)
         }
@@ -343,6 +343,7 @@ final class WatchModel {
     private func stopForPhone() async {
         let isAskedHere = ask.waiting == .stop
         await stop(because: nil)
+        finished?.isByPhone = !isAskedHere
         if problem == nil, !isAskedHere { notice = "Đã dừng vì bạn bấm Stop trên iPhone." }
     }
 
@@ -496,15 +497,15 @@ final class WatchModel {
 
     // MARK: - Going on
 
-    /// The session that has just ended was recorded here alone. One the iPhone films goes on from there, or it would miss the camera.
     var canGoOn: Bool {
-        guard phase == .ready, let last, last.info.sessionID == finished?.id else { return false }
-        return last.info.phoneModel == nil && !phone.names(last.info.sessionID)
+        guard phase == .ready, let last, let finished, last.info.sessionID == finished.id else { return false }
+        return last.canGoOnHere(isFilmed: phone.films(finished.id), stoppedByPhone: finished.isByPhone)
     }
 
     func goOn() async {
         dropLastWhenLate()
         guard canGoOn, let last else { return }
+        phone.goOn(with: last.info.sessionID)
         // What went wrong is said below Start.
         if await !record(last.info, resuming: true, canAsk: false).ok { page = .ready }
     }
@@ -530,7 +531,7 @@ final class WatchModel {
             await findLast()
         } catch {
             Log.fail(.transfer, "delete a session", error)
-            notice = "Chưa xoá được phiên này. Hãy thử lại."
+            notice = "Chưa xoá được buổi này. Hãy thử lại."
         }
     }
 

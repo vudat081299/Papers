@@ -404,3 +404,16 @@ def test_keys_left_out_by_the_phone_read_as_empty(small, tmp_path):
         s.write(name, drop(s.records(name)))
     answer = report.answer_player([s])
     assert answer["numbers"]["BQ2"]["without_position"] >= 1
+
+
+def test_a_stroke_is_filmed_between_two_pictures_that_follow_closely(small, tmp_path):
+    """The same numbers as `PlaysTests.testSpansOfAFilm` of the app."""
+    shutil.copy(small[0][0].path / "session.json", tmp_path)
+    (tmp_path / "frames.tfrm").write_bytes(formats.encode_frames([0, 0.1, 0.2, 5, 5.1, 6.1, 9]))
+    formats.write_json(tmp_path / "sync.json", {"a": 1.0, "b": 0.0, "status": "ok"})
+    at = (-0.1, 0, 0.15, 0.2, 3, 5.05, 5.6, 9, 9.1)
+    assert [pipeline.film_spans(formats.Session(tmp_path))(t) for t in at] == [False, True, True, True, False, True, False, True, False]
+    formats.write_json(tmp_path / "film.json", {"keeps": "thinned"})
+    assert pipeline.film_spans(formats.Session(tmp_path))(5.6)
+    formats.write_json(tmp_path / "sync.json", {"a": 1.0, "b": 0.0, "status": "failed"})
+    assert not pipeline.film_spans(formats.Session(tmp_path))(5.05)

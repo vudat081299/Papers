@@ -356,11 +356,11 @@ final class FixtureTests: XCTestCase {
 
     func testAdvice() throws {
         struct Session: Decodable {
-            let id: [String]; let t: [Double]; let kind: [StrokeKind]; let way: [String?]; let depth_m, run_mps: [Double?]; let outcome: [ShotOutcome?]; let marked, can_watch: [Bool]
+            let id: [String]; let t: [Double]; let kind: [StrokeKind]; let way: [String?]; let depth_m, run_mps: [Double?]; let outcome: [ShotOutcome?]; let marked, can_watch: [Bool]; let filmed: [Bool]?
 
             var strokes: [AdviceStroke] {
                 id.indices.map { AdviceStroke(id: id[$0], t: t[$0], kind: kind[$0], outcome: outcome[$0], depthM: depth_m[$0], runMPS: run_mps[$0],
-                                              way: way[$0].map { $0 == "odd" ? .odd : .group($0) }, isMarked: marked[$0], canWatch: can_watch[$0]) }
+                                              way: way[$0].map { $0 == "odd" ? .odd : .group($0) }, isMarked: marked[$0], canWatch: can_watch[$0], filmed: filmed?[$0]) }
             }
         }
         struct Top: Decodable { let scope: String; let kind: StrokeKind; let zone, way: String?; let n, k: Int; let score: Double }
@@ -393,7 +393,7 @@ final class FixtureTests: XCTestCase {
         }
 
         let fixture = try load(Fixture.self, "advice.json")
-        XCTAssertEqual(fixture.cases.count, 16)
+        XCTAssertEqual(fixture.cases.count, 17)
         for item in fixture.cases {
             let sessions = item.sessions.map(\.strokes), expected = item.expected
             let lost = Advice.lost(sessions), pooled = lost.top?.pooled
@@ -487,7 +487,7 @@ final class FixtureTests: XCTestCase {
         struct Session: Decodable {
             let session: SessionInfo; let manifest: MotionManifest?; let film: FilmRecord?; let sync: SyncRecord?; let strokes: StrokeFile?
             let plays: PlayFile?; let labels: [StrokeLabel]; let outcomes: [OutcomeRecord]; let positions: [PositionRecord]
-            let blocks: [BlockRecord]; let samples: Samples?
+            let blocks: [BlockRecord]; let samples: Samples?; let filmed: Set<String>
         }
         struct Input: Decodable { let web_player: String; let sessions: [Session] }
         struct Fixture: Decodable { let input: Input; let expected: JSONValue }
@@ -511,9 +511,9 @@ final class FixtureTests: XCTestCase {
             try writer.append(WebSession(info: item.session, player: fixture.input.web_player, manifest: item.manifest, found: strokes, events: events, labels: item.labels,
                                          outcomes: item.outcomes, positions: item.positions, sync: item.sync, blocks: item.blocks,
                                          samples: samples, synthetic: item.session.drill == "synthetic",
-                                         film: item.film, plays: item.plays))
+                                         film: item.film, plays: item.plays, filmed: item.filmed))
             let rows = ShotTable.build(session: item.session, strokes: events, labels: item.labels, outcomes: item.outcomes,
-                                       positions: item.positions, startT: item.manifest?.firstT ?? 0)
+                                       positions: item.positions, startT: item.manifest?.firstT ?? 0, filmed: item.filmed)
             history.append(TrialSession(info: item.session, blocks: item.blocks, strokes: events, rows: rows))
         }
         // Which sessions an answer rests on is counted by the app, and tested there.
@@ -544,14 +544,14 @@ final class FixtureTests: XCTestCase {
               case .object(let session)? = sessions.first, case .list(let strokes)? = session["strokes"], case .object(let stroke)? = strokes.first else {
             return XCTFail("not an export")
         }
-        XCTAssertEqual(TennisConfig.webSchema, 3)
+        XCTAssertEqual(TennisConfig.webSchema, 4)
         XCTAssertEqual(session.keys.sorted(), [
             "blocks", "curve_from_s", "curve_step_s", "devices", "distance_watch_m", "drill", "duration_s", "energy_kcal", "film_paused_s", "film_s", "gap_s",
             "heart", "measures_swing", "phone_model", "player_id", "plays", "racket_hand", "session_id", "started_at", "strokes", "sync_status", "synthetic", "track",
             "watch_model", "watch_wrist", "wrist_from_s", "wrist_step_s"
         ])
         XCTAssertEqual(stroke.keys.sorted(), [
-            "bpm", "confidence", "corrected", "curve", "depth_m", "height_deg", "id", "kind", "marked", "model_kind", "outcome", "roll_deg", "run_mps",
+            "bpm", "confidence", "corrected", "curve", "depth_m", "filmed", "height_deg", "id", "kind", "marked", "model_kind", "outcome", "roll_deg", "run_mps",
             "snap_s", "swing_dps", "t", "wrist", "x", "y"
         ])
     }

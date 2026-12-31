@@ -31,11 +31,11 @@ final class CaptureOptionsTests: XCTestCase {
         XCTAssertFalse(options.watchesBall)
         options.usesSound = false
         XCTAssertFalse(options.listens)
-        options.usesWatch = false
-        XCTAssertFalse(options.thinsFilm, "nothing is left to find a play with")
+        XCTAssertTrue(options.usesWatch)
+        XCTAssertFalse(options.thinsFilm || options.hearsWatch, "the Watch alone finds no plays")
         options.slowsEmptyCourt = true
-        XCTAssertTrue(options.listens, "a ball also wakes the camera")
-        XCTAssertFalse(options.watchesBall || options.hearsWatch)
+        XCTAssertTrue(options.slowsCamera)
+        XCTAssertFalse(options.listens || options.watchesBall || options.hearsWatch)
     }
 
     func testAnOlderFileKeepsTheDefaultsItDoesNotKnow() throws {

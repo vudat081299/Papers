@@ -13,7 +13,7 @@ public struct CaptureOptions: Codable, Equatable, Sendable {
     public var lookEveryS = 5
     /// Looks without anybody, one after another, until the court counts as empty.
     public var emptyLooks = 2
-    public var emptyFPS = 5
+    public var emptyFPS = 2
 
     // The sound of the ball
     /// Of the loudest 5 ms, dB below full scale.
@@ -45,13 +45,23 @@ public struct CaptureOptions: Codable, Equatable, Sendable {
     // MARK: What follows from the switches
 
     public var slowsCamera: Bool { saves && slowsEmptyCourt }
-    public var looksForPlays: Bool { saves && findsPlays && (usesSound || usesPicture || usesWatch) }
+    /// The Watch only helps: it is out of reach whenever the player runs far from the phone.
+    public var looksForPlays: Bool { saves && findsPlays && (usesSound || usesPicture) }
     /// Pictures wait in memory until it is known whether they belong to a play.
     public var thinsFilm: Bool { looksForPlays && thinsRests }
-    public var listens: Bool { slowsCamera || looksForPlays && usesSound }
+    public var listens: Bool { looksForPlays && usesSound }
     public var watchesBall: Bool { looksForPlays && usesPicture }
     public var hearsWatch: Bool { looksForPlays && usesWatch }
     public var keeps: FilmRecord.Keeps { slowsCamera || thinsFilm ? .thinned : .all }
+
+    /// What it tells of counts for the plays.
+    public func uses(_ source: BallSign.Source) -> Bool {
+        switch source {
+        case .sound: return usesSound
+        case .picture: return usesPicture
+        case .watch: return usesWatch
+        }
+    }
 
     // MARK: Stored
 

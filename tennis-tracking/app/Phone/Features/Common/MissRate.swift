@@ -44,10 +44,10 @@ struct ZoneMisses: Equatable, Sendable {
 }
 
 extension ZoneMisses {
-    /// Whoever scores only a few strokes picks the misses, so nearly all of them must have a result.
+    /// Whoever scores only a few strokes picks the misses, so nearly all that are due must have a result.
     init?(_ kind: StrokeKind, of items: [StrokeItem]) {
         let own = items.filter { $0.kind == kind }
-        guard Double(own.filter { $0.outcome != nil }.count) >= TennisConfig.adviceScored * Double(own.count) else { return nil }
+        guard Double(own.filter { $0.outcome != nil }.count) >= TennisConfig.adviceScored * Double(own.filter(\.isDue).count) else { return nil }
         self.init(kind, own.map { ($0.zone, $0.outcome) })
     }
 }

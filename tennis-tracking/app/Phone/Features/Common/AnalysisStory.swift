@@ -64,6 +64,7 @@ struct AnalysisStory: Equatable {
     var title: String {
         switch state {
         case .waitingForWatch: return "Đang chờ dữ liệu từ Watch"
+        case .noVideo where session.isFilmOnly: return "Buổi này không quay được hình nào"
         case .noVideo: return "Buổi này chỉ có dữ liệu Watch"
         case .queued: return "Đang chờ phân tích"
         case .running(.join, _): return "Đang ghép các đoạn phim"
@@ -98,6 +99,7 @@ struct AnalysisStory: Equatable {
     private var stateWords: String? {
         switch state {
         case .waitingForWatch: return "Để hai máy gần nhau và mở app trên Watch. Dữ liệu còn trong Watch tới khi iPhone nhận đủ."
+        case .noVideo where session.isFilmOnly: return "Không có gì để xem. Bạn có thể xoá buổi này bằng nút ba chấm."
         case .noVideo: return "App vẫn tìm được cú đánh, nhưng không có hình và chỗ đứng."
         case .queued: return "App phân tích từng buổi một, khi app đang mở."
         case .running: return "Rời app thì tạm dừng, mở lại thì làm tiếp."

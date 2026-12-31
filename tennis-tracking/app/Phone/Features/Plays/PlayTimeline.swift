@@ -33,6 +33,8 @@ struct PlayTimeline: Equatable, Sendable {
     let minutes: MinuteSeries
     /// The rests were left out or thinned while filming, or taken out since.
     let isShort: Bool
+    /// Of the film, see `SessionBundle.frameSeconds`.
+    let frameSeconds: Double
     /// Movie time zero, in seconds since the session began.
     private let movieStart: Double
 
@@ -53,6 +55,7 @@ struct PlayTimeline: Equatable, Sendable {
         self.film = film.spans.map { $0.lowerBound - first ... $0.upperBound - first }
         worthKeeping = Self.joined([first...first + TennisConfig.playKeepFirst] + pieces.flatMap(\.clips)).flatMap(film.parts)
         startedAt = bundle.work.clock.map { Date(timeIntervalSince1970: zero + $0.offset) }
+        frameSeconds = bundle.frameSeconds
         isShort = bundle.film.map { $0.keeps != .all } ?? false
         minutes = MinuteSeries(minutes: seconds / 60, strokes: file.hits.map { (($0 - zero) / 60, false) })
         movieStart = first - zero

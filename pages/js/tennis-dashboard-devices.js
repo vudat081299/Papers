@@ -32,7 +32,7 @@
   /** Điều phải biết trước khi đọc số của một buổi. short: hiện cả trong danh sách buổi. Thiếu chút ít (FULL trở lên) thì không báo. known: đầu trang đã nói mọi buổi là dựng sẵn. */
   U.flags = function (s, known) {
     var F = U.T.flags, out = [], n = s.strokes.length, seen = s.strokes.filter(function (q) { return q.x != null; }).length,
-      rec = s.strokes.filter(function (q) { return q.outcome !== 'missing'; }).length;
+      due = s.strokes.filter(TD.insight.due).length, rec = s.strokes.filter(function (q) { return q.outcome !== 'missing'; }).length;
     function add(label, text, warn, short) { out.push({ label: label, text: text, warn: warn, short: short }); }
     if (s.synthetic && !known) add('Made-up data', F.synthetic, true, false);
     if (TD.filmOnly(s)) { add('No Watch', F.filmOnly, false, true); return out; }
@@ -40,7 +40,7 @@
     if (s.sync === 'unverified') add('Clock not checked', F.unverified, true, true);
     if (s.sync === 'failed') add('No position', F.failed, true, true); else if (n && !seen) add('No position', s.sync ? F.noPlace : F.noVideo, false, true);
     else if (seen < n * FULL) add('Position seen', U.say(F.partPlace, { n: seen, all: n }), false, false);
-    if (n && !rec) add('No results', F.noResult, true, true); else if (rec < n * FULL) add('Some results missing', U.say(F.partResult, { n: rec, all: n }), true, true);
+    if (n && !rec) add('No results', F.noResult, true, true); else if (rec < due * FULL) add('Some results missing', U.say(F.partResult, { n: rec, all: due }), true, true);
     if (s.gap >= 1) add('Watch gap', U.say(F.gap, { n: s.gap }), false, false);
     return out;
   };

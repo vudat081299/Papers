@@ -7,6 +7,8 @@ public struct LiveOutlet: Sendable {
     private var waiting: [MotionSample] = []
     /// Samples come here in lumps of up to 0.2 s, so a packet may be this much shorter than the interval.
     private static let slack = 0.1
+    /// An older iPhone app knows only the short packets and throws longer ones away.
+    private static let maxShortSamples = 100
 
     public init(every: LiveInterval = .standard) { self.every = every }
 
@@ -23,7 +25,7 @@ public struct LiveOutlet: Sendable {
     public mutating func next() -> [MotionSample]? {
         guard let oldest = waiting.first, let newest = waiting.last,
               every == .fifth || newest.t - oldest.t >= every.seconds - Self.slack else { return nil }
-        let packet = Array(waiting.prefix(LivePacket.maxSamples))
+        let packet = Array(waiting.prefix(every == .fifth ? Self.maxShortSamples : LivePacket.maxSamples))
         waiting.removeFirst(packet.count)
         return packet
     }

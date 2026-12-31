@@ -16,6 +16,9 @@ extension Gallery {
         },
         GalleryPage("capture-options-saving") { _ in try CaptureOptionsSheet(settings: settings { $0.saves = true }, level: -38) },
         GalleryPage("capture-options-saving-end") { _ in try CaptureOptionsSheet(settings: settings { $0.saves = true }, level: -38).defaultScrollAnchor(.bottom) },
+        GalleryPage("capture-options-nothing-finds") { _ in
+            try CaptureOptionsSheet(settings: settings { ($0.saves, $0.usesSound, $0.usesPicture) = (true, false, false) }).defaultScrollAnchor(.bottom)
+        },
     ]
 
     private static func senses(people: Int, isPlaying: Bool, isFilming: Bool = false) -> SenseState {
@@ -67,6 +70,11 @@ extension Gallery {
             state.safety = .pause(.heat)
             state.framing = FramingCheck(heights: [0.09], feetCut: false, lens: .ultraWide)
             state.lines = LinesFit(points: 9, error: 0.42)
+            return try await camera(data, .setup(state))
+        },
+        GalleryPage("capture-setup-full", isWide: true) { data in
+            var state = prepared
+            state.safety = CaptureSafety.evaluate(CaptureConditions(freeBytes: 0))
             return try await camera(data, .setup(state))
         },
         GalleryPage("capture-setup-reopen", isWide: true) { try await camera($0, .setup(stopped)) },
@@ -269,7 +277,6 @@ extension Gallery {
         state.battery = 0.74
         state.minutesLeft = 190
         state.canPause = true
-        state.darkensByItself = true
         return state
     }
 

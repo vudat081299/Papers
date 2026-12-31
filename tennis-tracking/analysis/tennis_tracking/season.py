@@ -100,7 +100,7 @@ def _strokes(rng, play: Play, t_seen, points, readings, shapes: dict[str, list[W
         event = f"{session[:8]}-{i:04d}"
         strokes.append({
             "id": event, "t": rounded(h.t, 3), "kind": shown, "model_kind": guess, "confidence": rounded(confidence, 3), "corrected": corrected,
-            "marked": bool(rng.random() < 0.015), "outcome": outcome, "bpm": heart.at(h.t, readings), "swing_dps": dps, "run_mps": rounded(run, 2),
+            "marked": bool(rng.random() < 0.015), "outcome": outcome, "filmed": None, "bpm": heart.at(h.t, readings), "swing_dps": dps, "run_mps": rounded(run, 2),
             "depth_m": rounded(depth, 2), "x": rounded(x, 2), "y": rounded(y, 2),
         } | (swing(rng, way, h.z, dps, own_way, strap, drop) if measures else {"curve": None} | wrist.NOTHING))
         rows.append(ShotRow(event, session, shown, dps, run, depth, h.t / 60, outcome, None, h.t))

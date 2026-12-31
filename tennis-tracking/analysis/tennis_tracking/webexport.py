@@ -99,7 +99,7 @@ def export_session(session: Session, rows: list[ShotRow], web_player: str | None
         strokes.append({
             "id": r.event_id, "t": rounded(t_watch[r.event_id] - start, 3), "kind": r.kind, "model_kind": found and found["kind"],
             "confidence": rounded(found and found["confidence"], 3), "corrected": r.event_id in label, "marked": r.event_id in marks,
-            "outcome": r.outcome, "bpm": heart.at(t_watch[r.event_id], readings), "swing_dps": rounded(r.swing_dps, 0) if measures else None, "run_mps": rounded(r.run_mps, 2),
+            "outcome": r.outcome, "filmed": r.filmed, "bpm": heart.at(t_watch[r.event_id], readings), "swing_dps": rounded(r.swing_dps, 0) if measures else None, "run_mps": rounded(r.run_mps, 2),
             "depth_m": rounded(r.depth_m, 2), "x": rounded(x, 2), "y": rounded(y, 2),
             "curve": curves.make(motion["t"], dps, t_watch[r.event_id]) if dps is not None else None,
         } | (wrist.make(motion["t"], force, motion["gyro"], t_watch[r.event_id], side, session.info["racket_hand"]) if force is not None else wrist.NOTHING))

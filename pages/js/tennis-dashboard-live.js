@@ -17,7 +17,7 @@
   };
 
   TD.liveFeed = function (o) {
-    var me = { state: 'none', now: null, restart: restart }, user = null, turn = 0, busy = false, timer = 0, stamp = null, heard = 0, seen = false;
+    var me = { state: 'none', now: null, restart: restart }, user = null, turn = 0, busy = false, timer = 0, stamp = null, heard = 0, seen = false, asked = 0;
     function set(state) { if (me.state !== state) { me.state = state; return true; } return false; }
     function restart() { user = TD.cloud.user(); turn++; busy = false; clearTimeout(timer); me.state = 'none'; me.now = null; stamp = null; seen = false; o.changed(me); tick(); }
     function tick() {
@@ -32,14 +32,14 @@
         timer = setTimeout(tick, Math.max(30, (me.state === 'playing' ? FAST : SLOW) - (performance.now() - began)));
       });
     }
-    /** Đồng hồ của máy chủ và máy này có thể lệch, nên dấu hiệu đang đánh là updated_at có đổi giữa hai lần hỏi; giờ tuyệt đối chỉ dùng ở lần hỏi đầu. */
+    /** Đồng hồ của máy chủ và máy này có thể lệch, nên dấu hiệu đang đánh là updated_at có đổi giữa hai lần hỏi; giờ tuyệt đối chỉ dùng ở lần hỏi đầu và khi đã lâu không hỏi (tab bị ẩn, mất mạng). */
     function take(row) {
-      var first = !seen, fresh = row && row.updated_at !== stamp, now = row ? TD.liveRow(row.data) : null;
-      seen = true;
+      var known = seen, first = !known || performance.now() - asked > LOST, fresh = row && row.updated_at !== stamp, now = row ? TD.liveRow(row.data) : null;
+      seen = true; asked = performance.now();
       if (!now) { stamp = null; me.now = null; if (set('none')) o.changed(me); return; }
       if (!fresh) return;
       stamp = row.updated_at;
-      if (first && Math.abs(Date.now() - Date.parse(stamp)) > LOST) { me.now = now; return; }  // dòng cũ còn nằm lại từ buổi trước
+      if (first && !(known && now.over) && Math.abs(Date.now() - Date.parse(stamp)) > LOST) { me.now = now; return; }  // dòng cũ còn nằm lại; buổi vừa xem mà đã xong thì vẫn báo
       heard = performance.now(); me.now = now; me.state = now.over ? 'over' : 'playing';
       o.changed(me);
     }

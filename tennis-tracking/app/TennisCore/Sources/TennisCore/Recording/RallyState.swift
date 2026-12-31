@@ -23,6 +23,7 @@ public struct RallyState: Equatable, Sendable {
     private let minSigns: Int
     private let marginS: Double
     private let keepsUnsure: Bool
+    private let sources: [BallSign.Source]
     /// In time order.
     public private(set) var signs: [BallSign] = []
 
@@ -31,12 +32,13 @@ public struct RallyState: Equatable, Sendable {
         minSigns = options.minSigns
         marginS = options.marginS
         keepsUnsure = options.keepsUnsureSounds
+        sources = BallSign.Source.allCases.filter(options.uses)
     }
 
-    /// In any order. `false` for a sign that is known already.
+    /// In any order. `false` for a sign that is known already, or of a kind that is switched off.
     @discardableResult
     public mutating func add(_ sign: BallSign) -> Bool {
-        guard !signs.contains(where: { $0.source == sign.source && abs($0.t - sign.t) < Self.sameSignS }) else { return false }
+        guard sources.contains(sign.source), !signs.contains(where: { $0.source == sign.source && abs($0.t - sign.t) < Self.sameSignS }) else { return false }
         signs.insert(sign, at: signs.partitioningIndex { $0.t > sign.t })
         return true
     }

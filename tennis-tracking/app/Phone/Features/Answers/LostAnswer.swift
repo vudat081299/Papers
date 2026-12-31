@@ -31,11 +31,11 @@ struct LostAnswer: Equatable, Sendable {
             state = .waiting(AnswerGoal(title: "Cú rõ kết quả", done: enough - report.needed, goal: enough))
             headline = "Chưa đủ cú để biết"
             scope = "Cần thêm chừng \(Format.count(report.needed)) cú rõ kết quả."
-                + (report.missing == .results ? " Chỉ tính loại cú đã chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú trong buổi." : "")
+                + (report.missing == .results ? " Chỉ tính loại cú đã chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú có hình trong buổi." : "")
         case .results where report.strokes < goal:
             state = .waiting(AnswerGoal(title: "Cú dùng được", done: report.strokes, goal: goal))
             headline = "Cần thêm \(goal - report.strokes) cú đã chấm"
-            scope = "Chỉ tính loại cú đã chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú trong buổi."
+            scope = "Chỉ tính loại cú đã chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú có hình trong buổi."
         case .sessions:
             let sessions = TennisConfig.askHintSessions
             state = .waiting(AnswerGoal(title: "Số buổi", done: report.sessions, goal: sessions, unit: "buổi"))

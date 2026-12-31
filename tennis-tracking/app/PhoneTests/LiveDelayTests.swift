@@ -290,6 +290,24 @@ final class LiveDelayTests: XCTestCase {
         XCTAssertEqual(stage.rows.all.count, sent, "it would look as if somebody still played")
     }
 
+    func testANameThatComesAfterwardsIsNotSent() async throws {
+        let stage = try await makeStage(send: 0.1)
+        await stage.model.open()
+        let samples = Self.wrist([2], seconds: 4)
+        _ = try await play(Array(samples[..<260]), on: stage, delay: 0.3)
+        let id = try XCTUnwrap(stage.model.session?.sessionID)
+        stage.model.receive(LivePacket(sessionID: id, clockOffset: 0, samples: Array(samples[260..<320])))
+        await settle()
+        XCTAssertTrue(stage.model.isNaming)
+        stage.model.close()
+        for _ in 0..<100 {
+            stage.clock.advance(to: stage.clock.now + 0.02)
+            await settle()
+        }
+        XCTAssertEqual(stage.model.hits.map(\.kind), [.forehand])
+        XCTAssertTrue(stage.rows.all.allSatisfy { $0.row.strokes.allSatisfy { $0.kind == nil } }, "it would look as if somebody still played")
+    }
+
     func testTheEndIsToldAndTriedAgain() async throws {
         let stage = try await makeStage(send: 0.1)
         _ = try await play(Self.wrist([2], seconds: 4), on: stage, delay: 0.3)

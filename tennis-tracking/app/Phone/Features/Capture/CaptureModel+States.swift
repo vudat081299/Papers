@@ -22,6 +22,7 @@ extension CaptureModel {
         state.oldLines = rememberedLines.map { Format.ago(Date(timeIntervalSince1970: $0.savedAt), now: now) }
         state.isTakingStill = camera.isTakingStill
         state.hasWatch = app.link.availability.hasWatch
+        state.lacksWatchApp = app.link.availability == .appMissing
         state.withoutWatch = filmsWithoutWatch
         state.saves = app.settings.capture.saves
         if watch.healthIsRefused { state.watchAdvice.append(WatchLauncher.refusedText) }
@@ -48,7 +49,6 @@ extension CaptureModel {
         state.isOpening = keeper.isOpening
         state.move = moves.note
         state.hasLines = camera.calibration != nil
-        state.darkensByItself = options.darkAfterS > 0
         state.canPause = canPause
         if let hold = recording?.hold, hold.pausedAt != nil { state.pausedAt = state.startedAt?.addingTimeInterval(hold.filmed(at: 0)) }
         state.hasClosedFilm = recording?.hasClosedFilm == true

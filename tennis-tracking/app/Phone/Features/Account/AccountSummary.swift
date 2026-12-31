@@ -10,6 +10,8 @@ struct AccountSummary: Equatable {
     var foreign = 0
     /// Their notes on this phone are damaged.
     var unreadable = 0
+    /// Their strokes, or the plays of a film without a Watch, are not found yet.
+    var unfinished = 0
     var lastSync: Date?
     var activity = CloudCenter.Activity.idle
     var isAutomatic = true
@@ -28,6 +30,7 @@ struct AccountSummary: Equatable {
         if waiting > 0 { return "\(waiting) buổi đang chờ" }
         if refused > 0 { return "\(refused) buổi chưa gửi được" }
         if unreadable > 0 { return "\(unreadable) buổi không đọc được" }
+        if online > 0, unfinished > 0 { return "Các buổi đã phân tích đều lên web" }
         return online > 0 ? "Đã lên web hết" : "Chưa có buổi nào để gửi"
     }
 
@@ -39,6 +42,7 @@ struct AccountSummary: Equatable {
         case .idle: break
         }
         if waiting > 0 { return isAutomatic ? "App tự gửi khi có mạng" : "Bấm Đồng bộ ngay để gửi" }
+        if unfinished > 0 { return "Chưa phân tích xong: \(unfinished) buổi, xong thì \(isAutomatic ? "app tự gửi" : "bấm Đồng bộ ngay")." }
         return online > 0 ? "\(online) buổi xem được trên máy tính" : "Buổi nào tìm xong cú đánh thì được gửi"
     }
 }
@@ -49,7 +53,7 @@ extension AccountSummary {
     init?(_ cloud: CloudCenter) {
         guard let account = cloud.account else { return nil }
         self.init(email: account.email, online: cloud.count(.online), waiting: cloud.count(.waiting), refused: cloud.count(.refused), foreign: cloud.count(.foreign),
-                  unreadable: cloud.count(.unreadable),
+                  unreadable: cloud.count(.unreadable), unfinished: cloud.count(.unfinished),
                   lastSync: cloud.ledger.lastSync.map(Date.init(timeIntervalSince1970:)), activity: cloud.activity, isAutomatic: cloud.ledger.isAutomatic)
     }
 }

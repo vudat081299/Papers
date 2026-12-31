@@ -28,6 +28,7 @@ struct PlayExportView: View {
                 Text(printsTime ? "Góc dưới có giờ và phút của buổi chơi. App phải nén lại video, nên lâu hơn nhiều." : "App chép nguyên hình, không nén lại, nên nhanh.")
                     .smallPrint()
             } done: {
+                Text("Video chưa được lưu. Bấm nút dưới để lưu vào Ảnh hoặc gửi đi.").font(.subheadline)
                 Button("Gửi hoặc lưu video") { isSharing = true }.buttonStyle(.primary)
             }
             .nightNavigation("Xuất video")

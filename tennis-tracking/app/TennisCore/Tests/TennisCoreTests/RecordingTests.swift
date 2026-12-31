@@ -355,6 +355,39 @@ final class RecordingTests: XCTestCase {
         XCTAssertTrue(phone.hear(PhoneState(session: info, wantsRecording: false, sentAt: 30)), "a new Stop counts")
     }
 
+    /// The live screen of the iPhone says Stop when a session ends on the wrist, and that word may come late.
+    func testGoingOnOnTheWatchForgetsTheStopBeforeIt() {
+        let info = SessionInfo(playerID: "p", racketHand: .right, watchWrist: .right)
+        for isHeardBefore in [true, false] {
+            var phone = PhoneMemory()
+            XCTAssertTrue(phone.hear(PhoneState(session: info, camera: .off, sentAt: 10)))
+            let stop = PhoneState(session: info, wantsRecording: false, camera: .off, sentAt: 20)
+            if isHeardBefore { XCTAssertTrue(phone.hear(stop)) }
+            phone.forgetStop(of: info.sessionID)
+            phone.goOn(at: 25)
+            XCTAssertNotEqual(phone.state?.wantsRecording, false)
+            XCTAssertFalse(phone.hear(stop))
+            XCTAssertTrue(phone.hear(PhoneState(session: info, camera: .off, live: .second, sentAt: 26)), "the live screen can be opened again")
+            XCTAssertTrue(phone.hear(PhoneState(session: info, wantsRecording: false, sentAt: 30)), "a new Stop counts")
+        }
+        // The app was killed after that and remembers only when it was.
+        var restarted = PhoneMemory()
+        restarted.goOn(at: 25)
+        XCTAssertFalse(restarted.hear(PhoneState(session: info, wantsRecording: false, camera: .off, sentAt: 20)))
+        XCTAssertTrue(restarted.hear(PhoneState(session: info, wantsRecording: false, camera: .off, sentAt: 30)))
+    }
+
+    func testWhichSessionTheWatchOffersToGoOnWith() {
+        func offers(phoneModel: String? = nil, isFilmed: Bool = false, stoppedByPhone: Bool = false) -> Bool {
+            LastSession(info: SessionInfo(playerID: "p", racketHand: .right, watchWrist: .right, phoneModel: phoneModel), endedAt: 0)
+                .canGoOnHere(isFilmed: isFilmed, stoppedByPhone: stoppedByPhone)
+        }
+        XCTAssertTrue(offers(), "also when it was watched live")
+        XCTAssertFalse(offers(phoneModel: "iPhone"))
+        XCTAssertFalse(offers(isFilmed: true))
+        XCTAssertFalse(offers(stoppedByPhone: true))
+    }
+
     func testOnlyTheNewestClosedSessionCanGoOn() throws {
         XCTAssertNil(LastSession(in: store))
         let clock = ClockAnchor(unix: 1_000_000, uptime: 0)

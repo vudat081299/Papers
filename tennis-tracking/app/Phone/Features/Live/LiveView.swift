@@ -8,6 +8,7 @@ struct LiveView: View {
     @State private var asksToStop = false
     @State private var showsAccount = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     private let cloud: CloudCenter
     private let onOpenSession: (String) -> Void
 
@@ -24,6 +25,14 @@ struct LiveView: View {
         }
         .task { await model.open() }
         .onDisappear { model.close() }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background: model.leave()
+            case .active: model.comeBack()
+            // Something of the system lies over it for a moment.
+            default: break
+            }
+        }
         .sheet(isPresented: $showsAccount) {
             NavigationStack {
                 AccountView(cloud: cloud).toolbar {

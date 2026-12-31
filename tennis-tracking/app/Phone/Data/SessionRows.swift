@@ -81,7 +81,7 @@ struct SessionRows: Sendable {
 
     /// Empty when no session is half recorded.
     static func unfinishedNote(_ count: Int) -> String {
-        count == 0 ? "" : " \(count) cú nằm trong buổi chưa chấm đủ: app chỉ tính buổi đã chấm từ \(Format.percent(TennisConfig.missMinRecorded)) số cú thuận tay dùng được."
+        count == 0 ? "" : " \(count) cú nằm trong buổi chưa chấm đủ: app chỉ tính buổi đã chấm từ \(Format.percent(TennisConfig.missMinRecorded)) số cú thuận tay có hình và dùng được."
     }
 
     /// Added to every answer that rests on video times. Empty when all sessions were checked.

@@ -35,12 +35,18 @@ Thử trên iPhone và Watch thật, theo thứ tự:
 3. Trên sân, phép thử quyết định: đeo ở tay cầm vợt, đánh 10 cú thuận rồi 10 cú trái. Đếm riêng ba loại lỗi: sót cú, “chưa rõ loại”, gọi sai.
    - Đúng từ 18 trên 20: đi tiếp.
    - Đúng 11 tới 17: đánh thêm 20 thuận, 20 trái, rồi tính gộp cả 60 cú. 20 cú quá ít để kết luận.
-   - Đúng tới 10, hoặc thuận và trái đổi chỗ cho nhau: dừng. Xem lại tay cầm vợt, tay đeo Watch trong Cài đặt trước, rồi mới nghi model.
+   - Đúng tới 10, hoặc thuận và trái đổi chỗ cho nhau: dừng. Trước khi nghi model, xem lại tay cầm vợt ở Cài đặt của app trên iPhone, và tay đeo ở Cài đặt của chính Watch (Cài đặt chung, Hướng), vì app lấy theo Watch báo.
 4. Một buổi 20 phút có quay, vỗ tay đầu, giữa, cuối. Đứng yên vài giây đúng giữa vạch cuối sân rồi xem chỗ đứng trên bản đồ: lệch bao nhiêu, về phía nào.
    - Làm lại với máy ở lưới, cao 2 m rồi 3 m: đứng yên ở vạch cuối, sau vạch 1 m, 2 m. Số trong SPEC mục Chỗ đặt máy là mô phỏng. Xem cả việc app có tìm ra người cao 15% khung hình không.
 5. Kiểm việc chấm kết quả từ video: một người đứng cạnh sân ghi kết quả thật của 100 cú thuận tay. Hôm sau bạn chấm 100 cú ấy từ video. Đi tiếp khi “Không rõ” dưới 10%, khớp với người đứng sân từ 90%, và mất dưới 10 phút. Bóng ở vạch xa chỉ cỡ hai điểm ảnh, nên đây là chỗ dễ hỏng nhất. Phép thử này làm được bằng app Camera, chưa cần cài app.
 6. Những chỗ máy giả lập không thử được: có cuộc gọi đến khi đang quay; Watch ghi 90 phút, tắt màn hình; đóng hẳn app iPhone khi Watch đang gửi; phân tích một buổi 90 phút mất bao lâu, máy nóng tới đâu.
    - Quay tiết kiệm (mục 9). Chưa thử xong thì đừng bật cho buổi không quay lại được.
+   - Bấm Stop rồi khoá máy ngay, mở lại: chấm xanh, chấm cam ở góc màn phải tắt, tức camera và micro đã tắt hẳn.
+   - Xuất một đoạn rồi lưu vào Ảnh: máy phải hỏi quyền thêm ảnh rồi lưu được, app không bị tắt.
+   - Quay xong, xem lại một cú: tiếng phải ra loa ngoài, không ra loa thoại. Đang nghe nhạc mà mở camera: sau khi quay, nhạc có tự phát tiếp không.
+   - Màn tự tối lúc có cảnh báo: đang quay, màn đã đen, tắt app trên Watch. iPhone phải kêu và rung, màn vẫn đen, có một dòng chữ mờ; chạm thì thấy cảnh báo đỏ.
+   - Khoá iPhone khi đang xem trực tiếp vài phút rồi mở lại: hình chạy tiếp, có báo đoạn hở, file phần đã lỡ tới đủ.
+   - Tắt hẳn app Watch giữa buổi xem trực tiếp: iPhone phải báo “Đang chờ Watch ghi tiếp”, không sang màn kết thúc. Mở lại app Watch: hình chạy tiếp, vẫn một buổi. Stop trên cổ tay thì iPhone phải kết thúc ngay, và Watch còn nút “Ghi tiếp”: bấm rồi thì Watch phải ghi tiếp chứ không tự dừng, mở lại màn xem trực tiếp phải thấy hình.
    - Tạm dừng: bấm giờ từ “Quay tiếp” tới khung hình đầu (giờ đầu của `frames-2.tfrm`); hình trước và sau có nét như nhau không; có cuộc gọi, khoá máy, rời app lúc đang tạm dừng thì camera phải vẫn tắt.
    - Từ Watch: Tạm dừng trên iPhone, đi xuống cuối sân, bấm “Quay tiếp” trên Watch; đo bao lâu thì Watch rung báo đã quay. Khoá màn hình iPhone rồi bấm lại: Watch phải nói vì sao chưa quay. “Dừng cả hai” khi iPhone đang quay, đang tạm dừng, đang khoá, và khi đứng quá xa.
    - Tạm dừng hai lần rồi Stop: ba đoạn phải ghép thành một, cú và video khớp ở cả ba. Báo “khác” thì xem `log.txt`.
@@ -61,7 +67,7 @@ Thử trên iPhone và Watch thật, theo thứ tự:
    - “Xuất cho máy tính” nhiều buổi, gửi sang máy tính, thả vào Tennis Dashboard.
    - Chấm 60 cú bằng cách chỉ bấm cú hỏng: có hiểu lúc nào nút đang ghi cho cú trước không, có cú hỏng nào lọt vào nhóm “còn lại đã vào” không.
 7. Đạt thì thử thêm khoảng 8 người, ít nhất 2 người thuận trái. Sửa nhãn cú gọi sai, nhất là vô-lê và cú cắt, rồi dạy thêm theo `analysis/README.md`.
-8. Chấm kết quả từng cú thuận tay. Câu “tôi hỏng khi nào” cần 240 cú dùng được trong ít nhất bốn buổi, và thường phải tới 480 cú mới thấy khác biệt. Trừ cú không rõ kết quả, không rõ chỗ đứng, để đủ 240 cú phải chấm chừng 600 cú ở nửa sân gần máy; cú ở nửa sân xa không tính. Buổi nào chấm chưa tới 80% số cú thì không được tính.
+8. Chấm kết quả từng cú thuận tay. Câu “tôi hỏng khi nào” cần 240 cú dùng được trong ít nhất bốn buổi, và thường phải tới 480 cú mới thấy khác biệt. Trừ cú không rõ kết quả, không rõ chỗ đứng, để đủ 240 cú phải chấm chừng 600 cú ở nửa sân gần máy; cú ở nửa sân xa không tính. Buổi nào chấm chưa tới 80% số cú có hình thì không được tính.
 9. Quay tiết kiệm, theo thứ tự:
    - Chỉnh tiếng, chưa cần quay: bật “Tiết kiệm pin và dung lượng”, đặt máy cách biên sân 3 m, nhìn bảng nhận diện. Đánh 20 cú, rồi thử tiếng dễ nhầm: vỗ tay, dậm chân, nói to, đập bóng xuống sân, bóng sân bên. Kéo “Độ to tối thiểu” và “Chắc chắn là tiếng tennis” tới khi bắt đủ cú mà ít nhầm nhất. Ghi lại hai số ấy để làm mặc định.
    - Độ đúng: tắt “Giảm hình lúc nghỉ” và “Giảm số hình khi sân trống”, đánh 20 phút. Đối chiếu video với `log.txt` (dòng `sign:`, `no ball:`, `play begins`, `play is over`): từng nguồn sót mấy pha, báo nhầm mấy lúc nghỉ. Còn sót pha thì chưa bật giảm hình.
@@ -79,4 +85,5 @@ Thử trên iPhone và Watch thật, theo thứ tự:
      - Lần 5 tốn hơn 4 rõ rệt mà không bắt thêm pha nào: đặt “Bằng hình” mặc định tắt.
      - Lần 6 không đỡ hơn 4 rõ rệt, hoặc có cú bị quay ở FPS thấp: đặt “Giảm số hình khi sân trống” mặc định tắt.
    - Lúc giảm hình đang bật: có cuộc gọi đến, rời app, Stop giữa buổi. Phim phải mở được, đủ hai phút cuối, hình và tiếng khớp.
-   - Để sân trống hơn một phút rồi bước vào: bảng nhận diện phải lên đủ hình trong khoảng một giây. Xem hình lúc đổi có bị đen, nhoè hay giật không.
+   - Để sân trống hơn một phút, vẫn có tiếng nói chuyện hay bóng sân bên: `log.txt` phải ghi `the court is empty, 2 fps`, và bảng nhận diện hiện chừng 2 hình/giây. Hiện nhiều hơn là camera không nhận mức ấy.
+   - Đang ở mức ấy thì bước vào: bảng nhận diện phải lên đủ hình trong khoảng một giây. Xem hình lúc đổi có bị đen, nhoè hay giật không.

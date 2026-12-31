@@ -10,6 +10,7 @@ import json
 import tempfile
 import uuid
 import zlib
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -293,7 +294,7 @@ def misses(rng) -> dict:
     def add(name, wanted, rows):
         report = stats.miss_analysis(rows)
         assert report["verdict"] == wanted, (name, report)
-        cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video" and (k, v) != ("recorded_at", None)} for r in rows],
+        cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video" and (k, v) not in (("recorded_at", None), ("filmed", None))} for r in rows],
                       "expected": {k: report[k] for k in MISS_KEYS}, "fatigue": stats.fatigue(rows)})
 
     add("run effect, five sessions", "more_misses", miss_rows(rng, 420, sessions=5, run_effect=2.2))
@@ -345,6 +346,13 @@ def misses(rng) -> dict:
             r.outcome = r.recorded_at = None
     add("results entered out of order, one session unfinished", stats.miss_analysis(order)["verdict"], order)
     assert stats.miss_analysis(order)["unfinished"] > 20 and stats.miss_analysis(order)["coefficient"] is not None
+    part = miss_rows(rng, 90, sessions=2, run_effect=2.2, prefix=16)
+    for i, r in enumerate(part):  # the film has holes: a third of the strokes is not in it, and a few of those have a result all the same
+        r.filmed = i % 3 != 0
+        if not r.filmed and i % 30:
+            r.outcome = None
+    add("strokes that were not filmed are not waited for", "not_enough", part)
+    assert stats.miss_analysis(part)["unfinished"] == 0 < stats.miss_analysis([replace(r, filmed=None) for r in part])["unfinished"]
     return {"note": "The likelihood in the interval includes the ridge term of every coefficient but the intercept, the fixed one too. "
                     "An empty ci_low or ci_high with a coefficient means there is no crossing inside [-10, 10].", "cases": cases}
 
@@ -522,6 +530,8 @@ def web_folder(given: dict, root: Path) -> formats.Session:
     for name in WEB_FILES:
         if name in given:
             formats.write_json(folder / f"{name}.json", given[name])
+    if "frames" in given:
+        (folder / "frames.tfrm").write_bytes(formats.encode_frames(given["frames"]))
     if "manifest" not in given:
         return formats.Session(folder)
     s = np.zeros(len(given["samples"]["t"]), dtype=formats.SAMPLE)
@@ -598,6 +608,8 @@ def _with_devices(given: dict) -> dict:
     start, end = (round(clock["a"] * m[k] + clock["b"], 4) for k in ("first_t", "last_t"))
     strokes = [s["t_video"] for s in given["strokes"]["strokes"]]
     hits = [round(t + 0.013, 4) for t in strokes[::2]] + [round(start + 30.5, 4)]
+    # A break in the film: the volley in it cannot be scored.
+    given["frames"] = [round(start + 0.5 * i, 4) for i in range(int(2 * (end - start)) + 1) if not 39 < 0.5 * i < 42]
     given["film"] = {"device": _camera_block("Máy dựng sẵn"), "keeps": "all", "from_t": start, "to_t": end}
     given["plays"] = {"config": plays.CONFIG, "hits": sorted(hits), "plays": plays.find(hits, strokes, [], start, end)}
     return given
@@ -641,6 +653,9 @@ def web_export(rng) -> dict:
         sessions = [web_folder(given, root) for given in (first, second, third)]
         expected = webexport.export(sessions, exported_at="2026-01-03T08:00:00Z", web_player=WEB_PLAYER)
     a, b, c = expected["sessions"]
+    for given, session in zip((first, second, third), (a, b, c)):
+        given["filmed"] = [s["id"] for s in session["strokes"] if s["filmed"]]
+    assert [(s["kind"], s["outcome"]) for s in a["strokes"] if not s["filmed"]] == [("backhand_volley", None)] and not second["filmed"]
     curves = [s["curve"] for s in a["strokes"]]
     assert curves[0][0] is None and curves[0][-1] is not None and any(None in c for c in curves[1:])
     assert None in [s["x"] for s in a["strokes"]] and None in a["track"]["x"] and max(v or 0 for v in a["track"]["x"]) > 20
@@ -654,7 +669,7 @@ def web_export(rng) -> dict:
     assert expected["answers"]["miss"]["n"] > 0 and expected["answers"]["trials"][0]["blocks_done"] > 0
     return {
         "note": "Synthetic. input.sessions[i]: `session`, `manifest`, `sync`, `strokes`, `labels`, `outcomes`, `positions`, `blocks` are the whole JSON files of one "
-                "folder, `film` and `plays` too when the session has them; a session filmed without a Watch has no `manifest`, `sync`, `strokes`, `samples`. `samples` holds columns t (s, Watch clock) and gyro_x, gyro_y, gyro_z (rad/s), every other channel is 0 and `manifest.chunks` is empty. "
+                "folder, `film` and `plays` too when the session has them; `frames` are some times of its pictures (video clock), `filmed` the strokes between them; a session filmed without a Watch has no `manifest`, `sync`, `strokes`, `samples`. `samples` holds columns t (s, Watch clock) and gyro_x, gyro_y, gyro_z (rad/s), every other channel is 0 and `manifest.chunks` is empty. "
                 "`expected` is the exported file for all of input.sessions; `exported_at` and `source` differ by writer.",
         "input": {"web_player": WEB_PLAYER, "sessions": [first, second, third]}, "expected": expected,
     }
@@ -817,6 +832,8 @@ def advice_cases(rng) -> dict:
     add("nearly every stroke is a forehand: forehands are not a cell of their own", lambda k, z, w: 0.05, ("few", "cells"), count=6, change=alike)
     add("a miss at 1.997 m/s is on the run", lambda k, z, w: 0.1, ("few", "results"), count=1, each=14,
         change=lambda _, s: s | {"marked": False, "way": None, "can_watch": True} | ({"run_mps": 1.997, "outcome": "out"} if s["id"] == "3" else {"run_mps": 0.5}))
+    add("half of the backhands are not in the film and have no result", lambda k, z, w: 0.7 if k == "backhand" else 0.1, ("hint", ("kind", "backhand", None, None)), each=70,
+        change=lambda _, s: s | ({"filmed": False, "outcome": None} if s["kind"] == "backhand" and int(s["id"]) % 2 else {"filmed": int(s["id"]) % 7 != 0}))
     edges = [-0.004, -0.006, 0.994, 0.995, 1.994, 1.995, None]
     return {"cases": cases, "zones": [{"depth_m": d, "expected": losses.zone(d)} for d in edges]}
 

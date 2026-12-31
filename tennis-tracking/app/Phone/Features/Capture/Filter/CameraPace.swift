@@ -1,9 +1,10 @@
 import TennisCore
 
-/// Decides from what is seen and heard whether the court is empty, so that the camera may take fewer pictures. In every doubt it says no.
-/// The Watch has no say: it tells too late. Made anew whenever the camera begins again, because somebody may have turned it.
+/// Decides from what is seen whether the court is empty, so that the camera may take fewer pictures. In every doubt it says no.
+/// Sound has no say: people talk and balls are hit on the next court all the time. Nor has the Watch: it tells too late.
+/// Made anew whenever the camera begins again, because somebody may have turned it.
 struct CameraPace {
-    /// A look or a listener that stays silent for so much longer than planned has failed.
+    /// A look that stays silent for so much longer than planned has failed.
     private static let patience = 3.0
 
     private let options: CaptureOptions
@@ -14,7 +15,6 @@ struct CameraPace {
     private var emptyLooks = 0
     private var lastLook = -Double.infinity
     private var lastBall = -Double.infinity
-    private var heardUntil = -Double.infinity
 
     /// `start`: the time of the first picture.
     init(_ options: CaptureOptions, from start: Double) {
@@ -28,10 +28,8 @@ struct CameraPace {
             lastLook = time
             emptyLooks = people?.isEmpty == true ? emptyLooks + 1 : 0
             hasSeenSomebody = hasSeenSomebody || people?.isEmpty == false
-        case .sound(let sound): if sound.isBall { lastBall = max(lastBall, sound.t) }
         case .ball(_, let time): lastBall = max(lastBall, time)
-        case .heard(let range): heardUntil = range.upperBound
-        case .watched, .swings: break
+        case .sound, .heard, .watched, .swings: break
         }
     }
 
@@ -39,6 +37,6 @@ struct CameraPace {
         guard options.slowsCamera, !isTrial, now - start >= TennisConfig.playKeepFirst else { return false }
         // From a bad angle nobody is ever found; then an empty picture proves nothing.
         guard hasSeenSomebody, emptyLooks >= options.emptyLooks, now - lastLook <= Double(options.lookEveryS) + Self.patience else { return false }
-        return now - lastBall > options.playEndS && now - heardUntil <= Self.patience
+        return now - lastBall > options.playEndS
     }
 }

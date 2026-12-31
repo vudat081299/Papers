@@ -114,7 +114,7 @@ struct FilmingScreen: View {
     // MARK: Both
 
     @ViewBuilder private var clock: some View {
-        if let seconds = state.filmed(at: now) { FilmingClock(seconds: seconds, kept: state.kept(at: now), lockText: state.lockText) }
+        if let seconds = state.filmed(at: now) { FilmingClock(seconds: seconds, kept: state.kept(at: now)) }
     }
 
     @ViewBuilder private func buttons(_ scene: FilmingScene) -> some View {
@@ -140,7 +140,6 @@ private struct FilmingClock: View {
     let seconds: Double
     /// How much of it is stored, when that is not everything.
     let kept: String?
-    let lockText: String
     @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 80
 
     var body: some View {
@@ -151,7 +150,7 @@ private struct FilmingClock: View {
                 .accessibilityLabel("Đã quay \(Format.spokenDuration(seconds))")
             VStack(alignment: .leading, spacing: 2) {
                 if let kept { Text(kept).font(.headline).monospacedDigit() }
-                Text(lockText).font(.subheadline.weight(.medium))
+                Text(FilmingState.lockText).font(.subheadline.weight(.medium))
             }
             .fixedSize(horizontal: false, vertical: true)
         }

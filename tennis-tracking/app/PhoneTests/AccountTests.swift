@@ -80,6 +80,12 @@ final class AccountTests: XCTestCase {
         summary.online = 7
         XCTAssertFalse(summary.needsSync)
         XCTAssertEqual(summary.title, "Đã lên web hết")
+        summary.unfinished = 1
+        XCTAssertEqual([summary.title, summary.remark], ["Các buổi đã phân tích đều lên web", "Chưa phân tích xong: 1 buổi, xong thì app tự gửi."])
+        XCTAssertFalse(summary.needsSync)
+        summary.isAutomatic = false
+        XCTAssertEqual(summary.remark, "Chưa phân tích xong: 1 buổi, xong thì bấm Đồng bộ ngay.")
+        summary.isAutomatic = true
         summary.waiting = 2
         XCTAssertEqual([summary.title, summary.remark], ["2 buổi đang chờ", "App tự gửi khi có mạng"])
         XCTAssertTrue(summary.needsSync)

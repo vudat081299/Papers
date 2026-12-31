@@ -32,6 +32,7 @@ struct SetupPanel: View {
             Text(state.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
             if let turn = state.turn { Text("\(turn.place): \(turn.cue.title)").font(.subheadline.weight(.semibold)) }
             if case .warn(let text) = state.safety { Notice(.warning, text: text) }
+            if case .stop(let reason, let advice) = state.safety { Notice(.warning, title: reason, text: advice) }
             if let time = state.reopens {
                 Button { act(.reopen) } label: { RecordLabel("Ghi tiếp buổi \(time)") }.buttonStyle(.fieldGlass)
                 .disabled(!state.canReopenNow)
@@ -108,7 +109,7 @@ private struct SavingSwitch: View {
                 Text([CaptureOptionsView.savingNote, warning].compactMap { $0 }.joined(separator: " "))
                     .smallPrint()
             }
-            Button("Chỉnh cách quay") { act(.tune) }.buttonStyle(.text)
+            Button("Cách quay") { act(.tune) }.buttonStyle(.text)
         }
     }
 }

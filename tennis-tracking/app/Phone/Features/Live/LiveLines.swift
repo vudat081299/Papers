@@ -21,7 +21,7 @@ struct LiveSignalLine: View {
         case .waiting, .late: return "applewatch.radiowaves.left.and.right"
         case .good: return "circle.fill"
         case .recovered: return "checkmark.circle.fill"
-        case .lost: return "applewatch.slash"
+        case .lost, .stopped: return "applewatch.slash"
         }
     }
 
@@ -30,7 +30,7 @@ struct LiveSignalLine: View {
         case .waiting, .late: return Palette.onNightFaint
         case .good: return Palette.recording
         case .recovered: return Palette.nightJade
-        case .lost: return Palette.nightAmber
+        case .lost, .stopped: return Palette.nightAmber
         }
     }
 }

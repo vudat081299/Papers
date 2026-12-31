@@ -32,7 +32,7 @@ struct StrokeListSection: View {
             StrokeRow(item: item).padding(.vertical, Space.s)
         }
         .swipeActions(edge: .trailing) {
-            Button("Không phải cú", systemImage: "nosign", role: .destructive) { Task { await model.reject(item) } }
+            Button("Không phải cú đánh", systemImage: "nosign", role: .destructive) { Task { await model.reject(item) } }
         }
     }
 

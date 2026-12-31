@@ -103,6 +103,12 @@ final class SummaryTests: XCTestCase {
         let open = (40..<51).map { item($0, Point2(x: -1.5, y: 5)) }
         XCTAssertNil(ZoneMisses(.forehand, of: places + open), "whoever scores only a few picks the misses")
         XCTAssertNil(ZoneMisses(.backhand, of: places))
+        let unseen = open.map { item in
+            var item = item
+            item.isDue = false
+            return item
+        }
+        XCTAssertEqual(ZoneMisses(.forehand, of: places + unseen), misses, "nobody can score what was not filmed")
     }
 
     func testKindsAreNeverCountedTogether() {

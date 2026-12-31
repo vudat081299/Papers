@@ -12,6 +12,8 @@ struct CaptureOptionsView: View {
 
     static let savingNote = "Lúc nghỉ, video chỉ còn vài hình mỗi giây và không lấy lại được."
 
+    private static let nothingFindsNote = "Cần bật Bằng tiếng hoặc Bằng hình. Watch hay mất sóng khi bạn chạy xa, nên app không chỉ dựa vào Watch: lúc này app giữ đủ hình."
+
     var body: some View {
         ScrollView {
             VStack(spacing: Space.l) {
@@ -24,7 +26,7 @@ struct CaptureOptionsView: View {
             }
             .padding(Space.l)
         }
-        .plainPage("Quay video")
+        .plainPage("Cách quay")
     }
 
     @ViewBuilder private var details: some View {
@@ -42,18 +44,20 @@ struct CaptureOptionsView: View {
                       note: "Màn hình đen nhưng máy vẫn quay. Chạm để sáng lại.")
             OptionSwitch("Tiết kiệm pin và dung lượng", $settings.capture.saves,
                          note: Self.savingNote)
-            OptionSwitch("Hiện bảng nhận diện", $settings.capture.showsSenses,
-                         note: "Chữ nhỏ trên hình: app đang thấy và nghe gì.")
+            if settings.capture.saves {
+                OptionSwitch("Hiện bảng nhận diện", $settings.capture.showsSenses,
+                             note: "Chữ nhỏ trên hình: app đang thấy và nghe gì.")
+            }
         }
     }
 
     private var emptyCourt: some View {
         CardFrame("Sân trống") {
-            OptionSwitch("Giảm số hình khi sân trống", $settings.capture.slowsEmptyCourt)
+            OptionSwitch("Giảm số hình khi sân trống", $settings.capture.slowsEmptyCourt, note: "Chỉ dựa vào camera, không dựa vào tiếng.")
             if settings.capture.slowsEmptyCourt {
                 OptionRow("Tìm người mỗi", [(1, "1 giây"), (5, "5 giây")], $settings.capture.lookEveryS)
                 OptionRow("Không thấy ai mấy lần liền thì coi là sân trống", [(1, "1 lần"), (2, "2 lần"), (3, "3 lần")], $settings.capture.emptyLooks)
-                OptionRow("Số hình mỗi giây khi sân trống", [(1, "1"), (5, "5")], $settings.capture.emptyFPS)
+                OptionRow("Số hình mỗi giây khi sân trống", [(2, "2"), (5, "5")], $settings.capture.emptyFPS)
             }
         }
     }
@@ -87,9 +91,9 @@ struct CaptureOptionsView: View {
             if settings.capture.findsPlays {
                 OptionSwitch("Bằng tiếng", $settings.capture.usesSound)
                 OptionSwitch("Bằng hình", $settings.capture.usesPicture)
-                OptionSwitch("Bằng Watch", $settings.capture.usesWatch)
+                OptionSwitch("Bằng Watch", $settings.capture.usesWatch, note: "Chỉ giúp thêm cho tiếng và hình.")
                 if !settings.capture.looksForPlays {
-                    CardPart { Notice(.warning, text: "Không còn cách nào để nhận pha bóng, nên app giữ đủ hình.") }
+                    CardPart { Notice(.warning, text: Self.nothingFindsNote) }
                 }
                 OptionRow("Im bóng bao lâu thì hết pha", [(3, "3 giây"), (5, "5 giây"), (8, "8 giây")], $settings.capture.playEndS)
                 OptionRow("Cần mấy dấu để tính là pha bóng", [(1, "1"), (2, "2")], $settings.capture.minSigns,
@@ -103,7 +107,7 @@ struct CaptureOptionsView: View {
             OptionSwitch("Giảm hình lúc nghỉ", $settings.capture.thinsRests,
                          note: "Tắt để thử: app vẫn nhận pha bóng nhưng giữ đủ hình.")
             if settings.capture.thinsRests {
-                OptionRow("Số hình mỗi giây lúc nghỉ", [(1, "1"), (2, "2"), (5, "5")], $settings.capture.restFPS,
+                OptionRow("Số hình mỗi giây lúc nghỉ", [(2, "2"), (5, "5")], $settings.capture.restFPS,
                           note: "Chọn 5 thì cả video nặng hơn.")
                 OptionRow("Giữ thêm trước và sau pha bóng", [(3, "3 giây"), (5, "5 giây"), (8, "8 giây"), (10, "10 giây")], $settings.capture.marginS)
                 OptionRow("Chờ Watch sau mỗi phút", [(15, "15 giây"), (30, "30 giây"), (60, "60 giây")], $settings.capture.watchWaitS,

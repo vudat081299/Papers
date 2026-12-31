@@ -3,8 +3,9 @@ import Foundation
 public enum ShotTable {
     /// `strokes` come from the model; add hand-made ones with `StrokeEvent.manual` first, a label alone has no swing speed.
     /// `positions` are the raw sightings of `positions.json`. `startT` is the start of the session on the Watch clock.
+    /// `filmed`: the strokes in the film; `nil` when nobody knows.
     public static func build(session: SessionInfo, strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord],
-                             positions: [PositionRecord], startT: Double) -> [ShotRow] {
+                             positions: [PositionRecord], startT: Double, filmed: Set<String>? = nil) -> [ShotRow] {
         let label = Dictionary(labels.map { ($0.eventID, $0) }, uniquingKeysWith: { $1.updatedAt >= $0.updatedAt ? $1 : $0 })
         let outcome = attach(outcomes, to: strokes)
         let (t, track) = TrackSmoother.track(positions)
@@ -18,7 +19,7 @@ public enum ShotTable {
                            runMPS: isFar ? nil : stroke.tVideo.flatMap { TrackSmoother.runSpeed(at: $0, t: t, points: track) },
                            depthM: place.map { Court.depth(x: $0.x) },
                            minute: (stroke.tWatch - startT) / 60, outcome: outcome[stroke.eventID]?.outcome,
-                           recordedAt: outcome[stroke.eventID]?.updatedAt)
+                           recordedAt: outcome[stroke.eventID]?.updatedAt, filmed: filmed?.contains(stroke.eventID))
         }
     }
 

@@ -304,7 +304,7 @@ final class CaptureModel {
         if closed.hasFilmed { await moves.lookBack(in: app.repository.folder(id)) }
         let finalID = await app.recordingFinished(id)
         let watchID = try? await app.repository.work(finalID).watchSessionID
-        let told = [note, moves.note?.afterStop].compactMap { $0 }.joined(separator: " ")
+        let told = [note, moves.note?.afterStop(withoutWatch: filmsWithoutWatch)].compactMap { $0 }.joined(separator: " ")
         phase = .finished(Finished(sessionID: finalID, hasFilmed: hasFilmed, note: told.isEmpty ? nil : told, watchSessionID: watchID, trial: trial))
         close()
     }
@@ -366,7 +366,7 @@ final class CaptureModel {
     /// Why the camera may not go on now.
     private var obstacle: String? {
         switch monitor.verdict {
-        case .stop(let reason): return "Chưa quay tiếp được. \(reason)."
+        case .stop(let reason, _): return "Chưa quay tiếp được. \(reason)."
         case .pause(let pause): return "Chưa quay tiếp được vì \(pause.reason)."
         case .fine, .warn: return nil
         }
@@ -473,7 +473,7 @@ final class CaptureModel {
         case .missing:
             // In a break the player may stop the Watch too; going on calls it again.
             guard !isHeld else { return }
-            picture.setDimmed(false)
+            // Heard and felt; a dark screen stays dark, because nobody stands at it.
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             // An alarm sound of the system, with vibration.
             AudioServicesPlayAlertSound(1005)

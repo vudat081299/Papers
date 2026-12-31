@@ -64,6 +64,8 @@ struct SetupState: Equatable, Sendable {
     var watchAdvice: [String] = []
     /// One is paired and has the app, whether it answers or not.
     var hasWatch = true
+    /// One is paired, but this app is not on it.
+    var lacksWatchApp = false
     /// Only the iPhone will record: there is no Watch, or the player does without it.
     var withoutWatch = false
     /// Fewer pictures while nobody plays.
@@ -86,7 +88,7 @@ struct SetupState: Equatable, Sendable {
         if !isCameraReady { return .camera }
         switch safety {
         case .pause(let pause): return .unsafe(pause.reason)
-        case .stop(let reason): return .unsafe(reason)
+        case .stop(let reason, _): return .unsafe(reason)
         case .fine, .warn: break
         }
         if !isLandscape { return .turn }
@@ -140,7 +142,7 @@ struct SetupState: Equatable, Sendable {
             if place == .net { return "Cạnh \(corner.title(.net).lowercased()) lưới, cao 2–3 m" }
             return "Sau \(corner.title().lowercased()), cách vạch cuối \(CourtGuide.distance(lens)) m"
         case .lines: return lines?.summary ?? oldLines.map { "Có vạch cũ, đánh dấu \($0)" } ?? "Để sau, trên video ở nhà"
-        case .watch where withoutWatch: return "Quay không cần Watch"
+        case .watch where withoutWatch: return lacksWatchApp ? "Watch chưa cài app, buổi này sẽ không có từng cú" : "Quay không cần Watch"
         case .watch: return watch.readiness == .good && !watch.detail.isEmpty ? "\(watch.text), \(watch.detail.lowercased())" : watch.text
         case .people:
             guard hasConsent else { return "Bắt buộc, vì quay cả tiếng" }

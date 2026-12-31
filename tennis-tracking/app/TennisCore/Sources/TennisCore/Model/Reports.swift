@@ -13,21 +13,27 @@ public struct ShotRow: Codable, Equatable, Sendable, Identifiable {
     public var outcome: ShotOutcome?
     /// When the result was entered, Unix seconds.
     public var recordedAt: Double?
+    /// Whether it is in the film, also when the film was deleted since. `nil`: nobody knows.
+    public var filmed: Bool?
+
+    /// It has a result, or could have been given one: nobody can score what was not filmed. Shares of scored strokes are taken of these.
+    public var isDue: Bool { Self.isDue(outcome, filmed: filmed) }
+    static func isDue(_ outcome: ShotOutcome?, filmed: Bool?) -> Bool { outcome != nil || filmed != false }
 
     public var id: String { sessionID + "/" + eventID }
     /// `nil` when the player was not seen, or too far away to measure.
     public var movement: Movement? { runMPS.map(TrackSmoother.movement) }
 
     public init(eventID: String, sessionID: String, kind: StrokeKind, swingDPS: Double, runMPS: Double?, depthM: Double?,
-                minute: Double, outcome: ShotOutcome?, recordedAt: Double? = nil) {
-        self.recordedAt = recordedAt
+                minute: Double, outcome: ShotOutcome?, recordedAt: Double? = nil, filmed: Bool? = nil) {
+        self.recordedAt = recordedAt; self.filmed = filmed
         self.eventID = eventID; self.sessionID = sessionID; self.kind = kind; self.swingDPS = swingDPS
         self.runMPS = runMPS; self.depthM = depthM; self.minute = minute; self.outcome = outcome
     }
 
     enum CodingKeys: String, CodingKey {
         case eventID = "event_id", sessionID = "session_id", kind, swingDPS = "swing_dps"
-        case runMPS = "run_mps", depthM = "depth_m", minute, outcome, recordedAt = "recorded_at"
+        case runMPS = "run_mps", depthM = "depth_m", minute, outcome, recordedAt = "recorded_at", filmed
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -41,6 +47,7 @@ public struct ShotRow: Codable, Equatable, Sendable, Identifiable {
         try box.encode(minute, forKey: .minute)
         try box.encode(outcome, forKey: .outcome)
         try box.encode(recordedAt, forKey: .recordedAt)
+        try box.encode(filmed, forKey: .filmed)
     }
 }
 
@@ -80,7 +87,7 @@ public struct MissReport: Codable, Equatable, Sendable {
     public var nextLook: Int?
     /// Forehands with a clear result that had no position in the video.
     public var withoutPosition: Int
-    /// Forehands that wait because fewer than 80% of the usable ones in their session have a result.
+    /// Forehands that wait because fewer than 80% of the usable ones in their session that are due (`ShotRow.isDue`) have a result.
     public var unfinished: Int
 
     public init(verdict: MissVerdict, n: Int, runningCount: Int, standingCount: Int, sessions: Int, droppedSessions: Int,

@@ -29,6 +29,8 @@ extension Gallery {
         page("live-other-wrist-wide", playing(.good, stroke(9, .backhand, nil), measuresSwing: false), isWide: true),
         page("live-lost", playing(.lost(3), stroke(5.8, .backhand, 1_180))),
         page("live-lost-wide", playing(.lost(3), stroke(5.8, .backhand, 1_180)), isWide: true),
+        page("live-watch-stopped", playing(.stopped, stroke(5.8, .backhand, 1_180))),
+        page("live-watch-stopped-early", playing(.stopped, nil)),
         page("live-packet-late", playing(.late, stroke(5.8, .backhand, 1_180))),
         page("live-delay-guessed", playing(.good, hit, isMeasured: false), isSmall: true),
         page("live-never-heard", playing(.lost(12), nil)),

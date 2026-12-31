@@ -6,6 +6,8 @@ import TennisCore
 final class CourtSenses: @unchecked Sendable {
     /// Between two looks at a court that seems empty: whoever comes back must not wait.
     private static let lookEveryWhenSlow = 1.0
+    /// With two pictures a second, one that comes a trifle early must not cost half a second.
+    private static let lookEarlyS = 0.1
     /// A ball is slow enough for every second picture at 60 a second.
     private static let watchEveryS = 1.0 / 31
     /// A longer break and the ball before it was another one.
@@ -68,7 +70,7 @@ final class CourtSenses: @unchecked Sendable {
     // MARK: What comes out
 
     private func look(at pixels: CVPixelBuffer, _ time: Double, every seconds: Double) {
-        guard !isLooking, abs(time - lastLook) >= seconds else { return }
+        guard !isLooking, abs(time - lastLook) >= seconds - Self.lookEarlyS else { return }
         lastLook = time
         isLooking = true
         people.look(at: pixels) { [weak self] found in

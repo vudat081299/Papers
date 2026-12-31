@@ -50,6 +50,7 @@ struct LiveState: Equatable {
         switch signal {
         case .waiting: return "Đang chờ số đo từ Watch…"
         case .lost: return "Đưa iPhone lại gần Watch"
+        case .stopped: return "Mở app trên Watch để ghi tiếp"
         case .good, .late, .recovered: return "Đánh một cú"
         }
     }
@@ -58,6 +59,7 @@ struct LiveState: Equatable {
     var curveCaption: String {
         switch signal {
         case .lost, .recovered: return "Phần thiếu Watch sẽ gửi sau"
+        case .stopped: return "Mở app trên Watch để ghi tiếp"
         case .waiting, .good, .late: return "Cổ tay xoay, \(Int(LiveScale.seconds)) giây gần nhất" + (delay.map { ", \($0.text)" } ?? "")
         }
     }
@@ -99,6 +101,8 @@ enum LiveSignal: Equatable {
     case recovered(Int)
     /// Nothing for this many seconds.
     case lost(Int)
+    /// The Watch says that it does not record, but its session is still open there.
+    case stopped
 
     /// How long a loss is still worth a word.
     static let recoveredFor = 8.0
@@ -129,6 +133,7 @@ enum LiveSignal: Equatable {
         case .late: return "Đang chờ Watch"
         case .recovered(let seconds): return "Đã nối lại, hở \(seconds) giây"
         case .lost(let seconds): return "Mất sóng \(seconds) giây"
+        case .stopped: return "Đang chờ Watch ghi tiếp"
         }
     }
 }
