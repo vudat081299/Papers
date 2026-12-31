@@ -13,6 +13,8 @@ enum RecorderLimits {
     static let phoneRequestMaxAge = 120.0
     /// How long the iPhone may take for what it was asked from here. Closing a long film takes a few seconds.
     static let phoneActionTimeout = 20.0
+    /// How long the playing face says that there is no film.
+    static let absentNoteSeconds = 15.0
     /// Longer than this without a sample is worth a warning on the wrist.
     static let stallSeconds = 5.0
     /// The iPhone asks for the claps just as long.

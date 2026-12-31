@@ -70,7 +70,7 @@
   function share(r) { return Math.floor(r.sent / r.chunks * 100); }
   function got(r) { return r.sent >= r.chunks; }
   var SCREEN = {
-    ready: function () { return [dial('ready', empty(), btn('tt-w__round', 'Start', start, 'main')), top(phone('iPhone đã nối')), pages('ready')]; },
+    ready: function () { return [dial('ready', empty(), [btn('tt-w__round', 'Start', start, 'main'), h('span', null, 'Ghi cùng iPhone')]), top(phone('iPhone đã nối')), pages('ready')]; },
     claps: function () {
       live.felt = CLAPS.filter(function (c) { return st.wait >= c; }).length;
       return [dial('ready', empty(), [h('span', null, 'Đứng gần iPhone'), h('div', { class: 'tt-w__claps', role: 'img', 'aria-label': 'Watch cảm thấy ' + live.felt + ' trên 3 cái vỗ' }, V.range(3).map(function (i) { return h('i', { class: i < live.felt ? 'is-on' : '' }); })),

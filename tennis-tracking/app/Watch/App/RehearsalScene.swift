@@ -6,7 +6,7 @@ import TennisCore
 /// `-large-text` draws it in a very large type size. Pictures of all of them come from the workflow.
 enum RehearsalScene: String, CaseIterable {
     case first, ready, warning, details
-    case clap, recording, marked, otherwrist, dimmed
+    case clap, alone, recording, marked, otherwrist, dimmed
     case paused, pausedPlay, opening, refused, moved
     case lost, nosamples, battery
     case block, pressed, trial, lostblock
@@ -90,7 +90,7 @@ extension WatchModel {
              racketHand: scene.isOnOtherWrist ? wrist.other : wrist, needsPermission: scene == .first)
         switch scene {
         case .first, .ready, .warning, .details: break
-        case .clap, .recording, .marked, .otherwrist, .dimmed, .paused, .pausedPlay, .opening, .refused, .moved, .lost, .nosamples, .battery, .block, .pressed, .trial, .lostblock,
+        case .clap, .alone, .recording, .marked, .otherwrist, .dimmed, .paused, .pausedPlay, .opening, .refused, .moved, .lost, .nosamples, .battery, .block, .pressed, .trial, .lostblock,
              .stop, .stopAsk, .stopRefused, .status:
             record(scene)
         case .over, .overwrist: finish(isStuck: false)
@@ -114,6 +114,7 @@ extension WatchModel {
         case .clap:
             recording.startedAt = Date(timeIntervalSinceNow: -9)
             claps.pose(felt: 2)
+        case .alone: recording = Recording(info: posedInfo, startedAt: Date())
         case .marked: recording.marks.append(play.time(minute: 38.1))
         case .nosamples: recording.progress.secondsWithoutSamples = 12
         case .status: (recording.progress.gapCount, recording.progress.gapSeconds) = (2, 3.4)
@@ -121,7 +122,7 @@ extension WatchModel {
         }
         let isLost = scene == .lost || scene == .lostblock
         let isPaused = [.paused, .pausedPlay, .opening, .refused].contains(scene)
-        pose(recording, phone: PhoneState(session: recording.info, camera: isPaused ? .paused : .filming, byPlayer: isPaused, moved: scene == .moved,
+        pose(recording, phone: PhoneState(session: recording.info, camera: scene == .alone ? .off : isPaused ? .paused : .filming, byPlayer: isPaused, moved: scene == .moved,
                                           block: scene.block, sentAt: Date().timeIntervalSince1970 - (isLost ? 60 : 0)),
              blockBegan: play.swings[play.swings.count - 7], isPressed: scene == .pressed)
         switch scene {

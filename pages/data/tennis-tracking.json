@@ -6424,7 +6424,7 @@
        "goal": "Đi hết một buổi trên Watch: Start, Mark, Stop, rồi gửi sang iPhone.",
        "caption": "Bấm Start, đợi ba cái vỗ tay, đánh dấu vài cú, rồi vuốt ngang trên mặt đồng hồ hoặc bấm Next page để tới nút Stop; đồng hồ ở đây chạy nhanh gấp 60 lần, số nhịp vung là ví dụ. Nút **iPhone** đổi tình trạng máy kia: đang quay, tạm dừng, bị xê dịch. **Để ý:** nút xoá chỉ hiện khi iPhone báo đã nhận đủ. Ngoài sân thường không phải chạm Watch lúc đầu: bấm Start trên iPhone thì Watch ghi theo.",
        "texts": {
-        "ready": "Nút Start to để bấm được khi tay ướt mồ hôi. Góc trên cho biết iPhone đã nối.",
+        "ready": "Nút Start to để bấm được khi tay ướt mồ hôi. Góc trên cho biết iPhone đã nối; dòng dưới nút cho biết có video hay không: “Ghi cùng iPhone” hoặc “Chỉ Watch ghi”.",
         "claps": "Tiếng vỗ có trong cả bản ghi của Watch lẫn video, nên app khớp được giờ hai máy. Ở đây ba cái vỗ tự tới.",
         "playing": "Mỗi vạch là một phút, càng dài càng vung nhiều. Chạm mặt đồng hồ sau cú muốn xem lại là Mark.",
         "marked": "Bóng rơi vào đúng phút vừa đánh dấu, rồi màn đang chơi trở lại.",

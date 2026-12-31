@@ -23,6 +23,7 @@ extension WatchModel.PhoneNote {
         case .paused: return "iPhone tạm dừng"
         case .playsOn: return "iPhone không quay"
         case .moved: return "iPhone bị xê dịch"
+        case .absent: return "Không có video"
         }
     }
 }

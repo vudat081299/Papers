@@ -131,11 +131,7 @@ final class WatchModel {
     // MARK: - Start
 
     func start() async {
-        // While the iPhone films, the button joins its session instead of making a second one.
-        // One without a camera that was stopped is over: nothing there waits for more of it.
-        // One the iPhone had before and this Watch lost gets no second beginning; the wrist then records on its own.
-        if let session = phone.openSession,
-           exists(session.sessionID) ? phone.films(session.sessionID) : !phone.hasFromBefore(session.sessionID) {
+        if let session = joinable {
             _ = await start(from: session, byPlayer: true)
             return
         }
@@ -143,6 +139,18 @@ final class WatchModel {
         _ = await record(SessionInfo(playerID: profile.playerID, racketHand: profile.racketHand, watchWrist: DeviceStatus.wrist),
                          resuming: false, canAsk: true)
     }
+
+    /// While the iPhone films, Start joins its session instead of making a second one.
+    /// One without a camera that was stopped is over: nothing there waits for more of it.
+    /// One the iPhone had before and this Watch lost gets no second beginning; the wrist then records on its own.
+    private var joinable: SessionInfo? {
+        guard let session = phone.openSession,
+              exists(session.sessionID) ? phone.films(session.sessionID) : !phone.hasFromBefore(session.sessionID) else { return nil }
+        return session
+    }
+
+    /// Start here makes a session with a film.
+    var willHaveFilm: Bool { joinable.map { phone.films($0.sessionID) } ?? false }
 
     private func start(from remote: SessionInfo, byPlayer: Bool, resume: Bool = false) async -> LinkReply {
         if remote.sessionID == recording?.info.sessionID {
@@ -365,15 +373,19 @@ final class WatchModel {
     /// Calm news of the iPhone, for one line of the first page.
     enum PhoneNote {
         case paused, playsOn, moved
+        /// Said once, at the beginning: only the Watch records.
+        case absent
 
         /// `playsOn` is a pause too, one that was forgotten.
-        var isPause: Bool { self != .moved }
+        var isPause: Bool { self == .paused || self == .playsOn }
     }
 
     var phoneNote: PhoneNote? {
         guard let recording else { return nil }
         if phone.isPaused(during: recording.info.sessionID) { return recording.paused.hasReminded ? .playsOn : .paused }
-        return phone.hasMoved(during: recording.info.sessionID) ? .moved : nil
+        if phone.hasMoved(during: recording.info.sessionID) { return .moved }
+        let isNew = recording.startedAt.map { Date().timeIntervalSince($0) < RecorderLimits.absentNoteSeconds } ?? false
+        return isNew && !hasPhoneCamera ? .absent : nil
     }
 
     private func updatePhoneNote() {

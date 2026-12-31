@@ -22,7 +22,7 @@ Bản vẽ chủ trang đã chốt: `design/iphone.jpg`, `design/watch.jpg`. S�
 | Xem trực tiếp, dòng về web | Người đang mở trang web có thấy không? Thiếu đăng nhập thì bấm vào dòng ấy |
 | Chuẩn bị quay, đang quay | Máy đã đặt đúng chưa, còn đứng đúng chỗ không? Hai máy có đang ghi không? |
 
-Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng, chỗ đứng, kết quả thử giữa chừng.
+Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng, chỗ đứng, kết quả thử giữa chừng. Nó nói rõ có video hay không: dưới nút Start là “Ghi cùng iPhone” hoặc “Chỉ Watch ghi”, 15 giây đầu của buổi ghi một mình là “Không có video”.
 
 ## Luật chung
 

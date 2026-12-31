@@ -18,7 +18,7 @@ struct PlayingFace: View {
                 .dialTitle(size: 39)
                 .foregroundStyle(Palette.ink)
             if let note {
-                Text(note.text).font(.footnote.weight(.semibold)).foregroundStyle(note == .paused ? Palette.ink : Palette.warning)
+                Text(note.text).font(.footnote.weight(.semibold)).foregroundStyle(note == .paused || note == .absent ? Palette.ink : Palette.warning)
             } else if let line {
                 Text(line).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
             }
