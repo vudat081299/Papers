@@ -29,7 +29,7 @@
   function wait() { return h('button', { type: 'button', class: 'tt-btn tt-btn--wait', disabled: true, 'aria-label': 'Đang đợi Watch' }, h('i', { 'aria-hidden': 'true' })); }
 
   function curve(svg, now) {
-    var w = 330, H = 150, right = missing(now) ? LOST[0] : now, x = V.linear([right - WINDOW, right], [0, w]), seen = hits(now), y = V.linear([0, seen.reduce(function (m, q) { return Math.max(m, q.s.dps); }, LOW)], [H - 1, 26]), runs = [[]];
+    var w = 330, H = 150, right = now, x = V.linear([right - WINDOW, right], [0, w]), seen = hits(now), y = V.linear([0, seen.reduce(function (m, q) { return Math.max(m, q.s.dps); }, LOW)], [H - 1, 26]), runs = [[]];
     V.clear(svg);
     V.el('line', { x1: 0, x2: w, y1: H - 1, y2: H - 1, stroke: 'var(--tt-white)', 'stroke-opacity': 0.25 }, svg);
     V.range(Math.round(WINDOW / 0.03) + 1).forEach(function (i) { var t = right - WINDOW + i * 0.03; if (t < 0 || missing(t)) { if (runs[runs.length - 1].length) runs.push([]); } else runs[runs.length - 1].push([t, Math.max(0, speed(t))]); });

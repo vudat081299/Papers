@@ -1532,7 +1532,7 @@
        "id": "whole-ai",
        "toc": "Where the AI is"
       },
-      "Hai việc dùng AI, bằng ba model: **gọi tên cú** (hai model, mỗi tay đeo một model) và **tìm người trong hình** (một model). Các việc còn lại là cảm biến, phép tính, hoặc người chơi bấm. Lời khuyên cũng không do AI viết: đó là câu soạn sẵn, chọn bằng phép đếm.",
+      "Hai việc trong hình dưới dùng AI, bằng ba model: **gọi tên cú** (hai model, mỗi tay đeo một model) và **tìm người trong hình** (một model). Các việc còn lại là cảm biến, phép tính, hoặc người chơi bấm. Lời khuyên cũng không do AI viết: đó là câu soạn sẵn, chọn bằng phép đếm.",
       {
        "type": "viz",
        "id": "viz-ai",
@@ -1618,7 +1618,9 @@
         ]
        ]
       },
-      "Model không tự học khi app chạy. Muốn nó giỏi hơn thì dạy lại trên máy tính rồi thay file trong app: xem [Models](#models).",
+      "Model gọi tên cú còn **loại báo nhầm**: phép tính tìm mọi lần cổ tay xoay nhanh, model xem từng lần rồi trả lời “không phải cú” cho những lần vung tay không, nên chúng không vào số cú.",
+      "**Bật tiết kiệm lúc quay** thì có thêm AI chạy ngay trên sân, đều là bộ có sẵn của Apple: tìm người mỗi 1 hoặc 5 giây để biết sân trống; nghe để tách tiếng bóng tennis khỏi tiếng khác; và tìm đường bóng bay trong hình. Chúng chỉ quyết định quay bao nhiêu hình mỗi giây, không đụng tới số đo: xem [Filming modes](#filming). Chưa thử trên sân thật.",
+      "Model không tự học khi app chạy. Muốn model gọi tên cú giỏi hơn thì dạy lại trên máy tính rồi thay file trong app: xem [Models](#models).",
       {
        "type": "h3",
        "text": "What each device adds",
@@ -3590,7 +3592,7 @@
           "label": "Content"
          },
          {
-          "text": "`sendMessageData`, năm lần mỗi giây, chỉ khi iPhone mở màn xem",
+          "text": "`sendMessageData`, mỗi giây một gói, chỉ khi iPhone mở màn xem; [đổi được nhịp](#live-pace)",
           "label": "Delivery method"
          },
          {
@@ -3701,11 +3703,11 @@
          "steps": [
           {
            "title": "1 · Connected",
-           "text": "Năm lần mỗi giây, Watch gửi các mẫu mới nhất để iPhone vẽ. Mỗi phút ghi xong thành một file, nhưng file đợi trên Watch, để nhường đường cho gói xem."
+           "text": "Mỗi giây một lần, Watch gửi các mẫu mới nhất để iPhone vẽ. Mỗi phút ghi xong thành một file, nhưng file đợi trên Watch, để nhường đường cho gói xem."
           },
           {
            "title": "2 · Signal lost",
-           "text": "Người chơi ra xa. Hình trực tiếp đứng lại, iPhone báo mất sóng. Watch vẫn ghi như thường, xong file số 2 thì giữ cùng file số 1."
+           "text": "Người chơi ra xa. Hình trực tiếp để hở, iPhone báo mất sóng. Watch vẫn ghi như thường, xong file số 2 thì giữ cùng file số 1."
           },
           {
            "title": "3 · Back again",
@@ -3723,6 +3725,125 @@
         "label": "Recording on the Watch, live packets, files, and the session on the iPhone over three minutes"
        },
        "alt": "Ba phút ghi, 18,000 mẫu. Từ giây 95 tới 130 mất sóng: đường trực tiếp thiếu 3,500 mẫu. Ba file, mỗi file một phút, đều đợi trên Watch vì đang có người xem trực tiếp. Bấm Stop thì cả ba mới đi, và iPhone có đủ 18,000 mẫu."
+      },
+      {
+       "type": "h3",
+       "text": "What the live screen draws",
+       "id": "live-screen",
+       "toc": "What the live screen draws"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Một đường chạy từ phải sang trái**: cổ tay xoay nhanh cỡ nào trong 6 giây gần nhất. Tay để yên thì đường nằm thấp, vung vợt thì nhô lên thành đỉnh.",
+        "**Một dấu trên đỉnh của mỗi cú**, hình dạng và màu theo loại cú.",
+        "**Cú vừa rồi, thật to**: loại cú và tốc độ vung. Bên dưới là số cú và nhịp tim.",
+        "**Số “trễ”** trên đường vẽ: hình đang chậm hơn thật bao nhiêu giây."
+       ]
+      },
+      "Dấu, tên cú, tốc độ và số cú hiện đúng lúc đường vẽ chạy tới cú ấy; riêng nhịp gửi 0.2 giây thì chữ hiện ngay khi thấy cú. Nhịp tim không nằm trên đường nên hiện ngay khi tới.",
+      {
+       "type": "h3",
+       "text": "How often the Watch sends",
+       "id": "live-pace",
+       "toc": "How often the Watch sends"
+      },
+      "Watch đo 100 lần mỗi giây, nhưng không gửi từng số một. Nó gom lại rồi gửi cả gói. Gửi thưa thì Watch đỡ phải phát sóng liên tục, đổi lại hình trên iPhone chậm hơn. Chọn ở iPhone: **Cài đặt**, mục **Xem trực tiếp**, dòng **Nhịp gửi trực tiếp**.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Watch sends every",
+        "Samples in a packet",
+        "Delay on the iPhone",
+        "Good for"
+       ],
+       "rows": [
+        [
+         "0.2 giây",
+         {
+          "text": "20",
+          "label": "Samples in a packet"
+         },
+         {
+          "text": "chừng 0.5 giây",
+          "label": "Delay on the iPhone"
+         },
+         {
+          "text": "Cần thấy cú gần như ngay: đứng cạnh sân chỉ bài, chiếu cho người khác xem, xem trên web",
+          "label": "Good for"
+         }
+        ],
+        [
+         "**1 giây (mặc định)**",
+         {
+          "text": "100",
+          "label": "Samples in a packet"
+         },
+         {
+          "text": "1–2 giây",
+          "label": "Delay on the iPhone"
+         },
+         {
+          "text": "Xem bình thường",
+          "label": "Good for"
+         }
+        ],
+        [
+         "2 giây",
+         {
+          "text": "200",
+          "label": "Samples in a packet"
+         },
+         {
+          "text": "2–4 giây",
+          "label": "Delay on the iPhone"
+         },
+         {
+          "text": "Muốn Watch gửi thưa hơn, chậm vài giây không sao",
+          "label": "Good for"
+         }
+        ],
+        [
+         "5 giây",
+         {
+          "text": "500",
+          "label": "Samples in a packet"
+         },
+         {
+          "text": "5–10 giây",
+          "label": "Delay on the iPhone"
+         },
+         {
+          "text": "Chỉ liếc qua xem buổi đang ra sao",
+          "label": "Good for"
+         }
+        ]
+       ],
+       "caption": "Độ trễ tính theo cách app chạy, khi sóng tốt; chưa đo trên máy thật. Nhịp thưa đỡ được bao nhiêu pin Watch cũng chưa đo."
+      },
+      "**Vì sao gửi thưa mà hình không giật?** Vẽ cả gói ngay khi tới thì hình đứng yên rồi nhảy một đoạn dài. Nên iPhone **chia nhỏ** gói ra và đưa dần cho phần vẽ. Ví dụ nhịp 5 giây: một gói có 500 mẫu, chia thành **25 phần**, mỗi phần 0.2 giây; cứ 0.2 giây đưa một phần. Phần vẽ nhận đều như khi Watch gửi 5 lần mỗi giây.",
+      "**Vì sao phải trễ?** Mẫu đầu tiên của gói 5 giây đã nằm đợi trên Watch 5 giây rồi mới được gửi. iPhone còn để dành thêm nửa nhịp, phòng khi gói sau tới muộn. Vì vậy hình trễ chừng một nhịp rưỡi, nhiều nhất là hai nhịp.",
+      "**Chỉ phần nhìn phải đợi.** Tìm cú, gọi tên cú và gửi lên web làm ngay khi gói tới, dùng cả gói. Mỗi cú chỉ gọi tên một lần, màn hình dùng lại kết quả ấy.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Late packets, lost packets and the delay number",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Gói tới muộn:** hình chạy chậm lại một chút, không quá 10%, để có thêm chỗ để dành. Hình không chạy lùi.",
+          "**Quá một nhịp rưỡi không có gói:** app ghi “Đang chờ Watch”. Quá hai nhịp cộng 1 giây mới ghi “Mất sóng”, nên rớt đúng một gói không bị báo nhầm.",
+          "**Gói mất hẳn:** đường vẽ để hở đúng chừng ấy giây. File sẽ lấp vào sau.",
+          "**Số “trễ”** là giờ của iPhone trừ giờ đo của mẫu ở mép phải. Hai máy có đồng hồ riêng, nên app chỉ tin khi gói nhanh nhất tới nơi trong 0–0.5 giây theo hai đồng hồ ấy. Không tin được thì ghi “trễ **khoảng**”: phần trễ do gom gói và để dành, chưa tính thời gian gói đi. Đồng hồ lệch dưới nửa giây thì app không biết được."
+         ]
+        }
+       ]
       }
      ]
     },
@@ -5903,7 +6024,7 @@
      "title": "Models",
      "toc": "Models",
      "blocks": [
-      "App chạy ba model. Hai model gọi tên cú do dự án dạy **một lần**, đã xong, và nằm sẵn trong app; app không dạy thêm gì khi chạy. Phần này dành cho lúc cần hiểu hoặc dạy lại chúng.",
+      "Hai model gọi tên cú do dự án dạy **một lần**, đã xong, và nằm sẵn trong app; app không dạy thêm gì khi chạy. Các bộ nhận còn lại có sẵn trong iOS. Phần này dành cho lúc cần hiểu hoặc dạy lại hai model của dự án.",
       {
        "type": "table",
        "sheet": "flow",
@@ -5929,7 +6050,7 @@
           "label": "Training needed?"
          },
          {
-          "text": "Một lần cho mỗi đỉnh xoay",
+          "text": "Một lần cho mỗi đỉnh xoay; đỉnh nào “không phải cú” thì loại",
           "label": "When it runs"
          }
         ],
@@ -6660,12 +6781,12 @@
         "film-alone": "Không có Watch thì sau buổi có các đoạn có bóng, không có từng cú hay tốc độ vung.",
         "plays": "Hết đoạn này app nhảy sang đoạn sau, bỏ qua lúc nghỉ. Giờ của buổi vẫn hiện để biết đang ở đâu.",
         "live-ready": "Màn này để người khác xem ngay cú vừa đánh. Không cần quay video.",
-        "live-play": "Loại cú và tốc độ hiện ngay sau mỗi cú. Số trên màn là ví dụ.",
+        "live-play": "Loại cú và tốc độ hiện khi đường vẽ chạy tới cú ấy. Số trên màn là ví dụ.",
         "live-gap": "Mất sóng thì đường bị hở, không nối liền cho đẹp. Phần hở sẽ được file lấp vào.",
         "live-end": "Dữ liệu của buổi lấy từ file, không lấy từ những gì đã hiện trên màn trực tiếp.",
         "live-start": "Đeo Watch rồi bấm Start. Chỉ Watch ghi, không quay video.",
         "live-open": "Lần đầu, Watch có thể hỏi quyền. Hãy nhìn cổ tay để trả lời.",
-        "live-axis": "Cổ tay xoay, 6 giây gần nhất",
+        "live-axis": "Cổ tay xoay, 6 giây gần nhất, trễ 1,6 giây",
         "live-hole": "Phần thiếu Watch sẽ gửi sau",
         "live-lost": "Mất sóng %a giây",
         "live-back": "Đã nối lại, hở %a giây",
@@ -7326,11 +7447,11 @@
         [
          "`live`",
          {
-          "text": "Buổi đang đánh của một người: 12 cú gần nhất và 3 giây đường tốc độ",
+          "text": "Buổi đang đánh của một người: 12 cú gần nhất và 3–10 giây đường tốc độ, tuỳ nhịp gửi của Watch",
           "label": "One row is"
          },
          {
-          "text": "Khoảng hai lần mỗi giây khi đang mở màn xem trực tiếp. Tự xoá khi buổi ấy vào `sessions`",
+          "text": "Khi đang mở màn xem trực tiếp: mỗi khi có gói mới của Watch, hoặc cú mới hay tên cú mới. Tự xoá khi buổi ấy vào `sessions`",
           "label": "Written when"
          }
         ],
@@ -7356,7 +7477,8 @@
        "id": "live-web",
        "toc": "Live view on the web"
       },
-      "Mục tiêu là cú vừa đánh hiện trên web trong 3 giây. iPhone ghi đè dòng `live`; web đang mở hỏi dòng ấy nửa giây một lần khi đang có buổi đánh, 2 giây một lần khi chờ. Tốc độ vung hiện trước, tên cú tới sau. Thử với 40 cú từ một iPhone giả: nửa số cú hiện trong 1.64 giây, chậm nhất 1.87 giây; đoạn từ Watch tới iPhone trong phép thử ấy là số giả định.",
+      "Mục tiêu là cú vừa đánh hiện trên web trong 3 giây, và chỉ bảo đảm được khi [nhịp gửi](#live-pace) là 0.2 giây. iPhone ghi đè dòng `live`; web đang mở hỏi dòng ấy nửa giây một lần khi đang có buổi đánh, 2 giây một lần khi chờ. Tốc độ vung hiện trước, tên cú tới sau. Thử với 40 cú từ một iPhone giả: nửa số cú hiện trong 1.64 giây, chậm nhất 1.87 giây; đoạn từ Watch tới iPhone trong phép thử ấy là số giả định, tương ứng nhịp 0.2 giây.",
+      "Watch gửi thưa thì web cũng nhận thưa: cú hiện muộn hơn, chậm nhất thêm gần một nhịp. iPhone ghi kèm nhịp gửi vào dòng `live` và gửi đoạn đường dài bằng hai nhịp, ít nhất 3 giây. Web dựa vào nhịp ấy để vẽ chậm lại vừa đủ, nên đường không hở và không giật.",
       {
        "type": "h3",
        "text": "Privacy",
@@ -7595,11 +7717,11 @@
         [
          "**Xem trực tiếp**",
          {
-          "text": "Cú hiện trên iPhone và web, chỉ ở buổi không quay video",
+          "text": "Cú hiện trên iPhone và web, chỉ ở buổi không quay video; chọn được nhịp gửi, mặc định 1 giây",
           "label": "How it works today"
          },
          {
-          "text": "Phép thử tự động với gói rớt, gói trùng. Sóng thật: chưa",
+          "text": "Phép thử tự động ở cả bốn nhịp: gói tới đều, tới muộn, rớt một gói, mất sóng 20 giây. Sóng thật, độ trễ thật, pin Watch: chưa",
           "label": "Tested so far"
          }
         ],
@@ -8574,7 +8696,8 @@
         "Mở app Watch cạnh iPhone tới khi hiện “iPhone đã nhận đủ”.",
         "Cùng buổi ấy đi một quãng 100 m đã đo, rồi so với “Quãng đường theo Watch” ở Thể lực.",
         "Trên iPhone, mở buổi ấy và xem dòng “Mẫu từ Watch” và “Khoảng trống”.",
-        "Mở Xem trực tiếp trên iPhone, bấm Start, vung vài cú. Mang Watch ra xa 10 giây rồi quay lại, bấm Stop. Buổi vẫn phải đủ mẫu."
+        "Mở Xem trực tiếp trên iPhone, bấm Start, vung vài cú. Mang Watch ra xa 10 giây rồi quay lại, bấm Stop. Buổi vẫn phải đủ mẫu.",
+        "Xem 20 phút ở mỗi nhịp gửi 0.2, 1 và 5 giây: ghi pin Watch tụt, xem đường vẽ có chạy đều không, và số “trễ” có khớp khi quay phim cả cổ tay lẫn màn hình không."
        ]
       },
       "**Xong khi:** đủ từ 99% số mẫu và không có khoảng trống.",
