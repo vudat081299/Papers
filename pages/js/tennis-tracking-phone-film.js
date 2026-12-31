@@ -5,6 +5,9 @@
   var V = Kit.viz, h = Kit.h, T = window.TENNIS, M = window.TENNIS_MEASURED, D = T.device, P = T.phone, R = M.court.rows, CAM = T.CAMERA, L = T.L, W = T.W, END = 0.72;
   if (!P) return;
   var CURVE = { forehand: 'Forehand', backhand: 'Backhand', fvolley: 'Forehand volley', bvolley: 'Backhand volley', overhead: 'Serve', unknown: 'Backhand volley' };
+  /* Ngón tay đang giữ trên hình. Hết cú thì hình được dựng lại, nên phải nhớ ở ngoài P.clip. */
+  var held = false, was = false, rest = 0, lift = function () {};
+  ['pointerup', 'pointercancel'].forEach(function (name) { document.addEventListener(name, function () { lift(); }); });
   function speeds(s) { return M.strokes.cls[CURVE[s.kind]].med; }
   /** Tốc độ xoay của một cú ở giây t: hình dạng của loại ấy, phóng tới đỉnh của cú, nhanh chậm mỗi cú một khác. */
   P.wrist = function (s, t) {
@@ -85,28 +88,30 @@
     court(svg);
     return svg;
   }
-  /** Hình camera để vẽ vạch sân lên. o.view: viewBox, o.fit: 'meet' để thấy cả viền đen. lines(góc): vẽ lại khung sân qua bốn góc đã cho, theo thứ tự P.corners. */
+  /** Các chấm kéo vạch, trên sân: hai đầu vạch cuối, hai đầu vạch giao bóng phía người chơi, rồi hai góc xa. */
+  P.GROUND = [[L, 0], [L, W], [L - 5.485, 1.372], [L - 5.485, W - 1.372], [0, 0], [0, W]];
+  /** Hình camera để vẽ vạch sân lên. o.view: viewBox, o.fit: 'meet' để thấy cả viền đen. lines(chấm): vẽ lại vạch qua các chấm, theo thứ tự P.GROUND;
+      bốn chấm thì chỉ vẽ nửa sân người chơi. far(chấm): hai góc xa mà bốn chấm ấy chỉ tới. */
   P.view = function (label, o) {
     var box = h('div', { class: 'tt-view' }), svg = scene(box, P.S[0], (o && o.view) || '0 0 1920 1080', label), path;
     if (o && o.fit) { svg.setAttribute('preserveAspectRatio', 'xMidYMid ' + o.fit); box.classList.add('tt-view--board'); }
-    var ground = [[L, 0], [L, W], [0, W], [0, 0]];
     player(V.el('g', null, svg), P.S[0], 0);
     if (o && o.view) {      // ngoài hình chỉ có nền đen
       var frame = V.el('path', { d: 'M-9000 -9000H11000V11000H-9000ZM0 0V1080H1920V0Z', fill: 'var(--tt-black)' }, svg);
       frame.setAttribute('fill-rule', 'evenodd');
     }
     function lines(corners) {
-      var H = T.homography(ground, corners);
+      var H = T.homography(P.GROUND.slice(0, corners.length), corners), net = L / 2, half = corners.length > 4 ? T.LINES : T.LINES.filter(function (l) { return Math.max(l[0][0], l[1][0]) > net; }).map(function (l) { return l.map(function (p) { return [Math.max(p[0], net), p[1]]; }); });
       if (!H) return;
-      var d = T.LINES.map(function (l) { return 'M' + points(l.map(function (p) { return T.apply(H, p); })).replace(' ', 'L'); }).join('');
+      var d = half.map(function (l) { return 'M' + points(l.map(function (p) { return T.apply(H, p); })).replace(' ', 'L'); }).join('');
       if (!path) path = V.el('path', { fill: 'none', stroke: 'var(--tt-ball)', 'stroke-width': o && o.view ? 12 : 8 }, svg);
       path.setAttribute('d', d);
     }
-    return { box: box, svg: svg, lines: lines };
+    return { box: box, svg: svg, lines: lines, far: function (corners) { var H = T.homography(P.GROUND.slice(0, 4), corners); return P.GROUND.slice(4).map(function (p) { return T.apply(H, p); }); } };
   };
   P.still = function (s) { var box = h('span', { class: 'tt-still' }), svg = scene(box, s, near(s, 1.65, 2.3)); player(V.el('g', null, svg), s, 0); return box; };
 
-  /** Hình chạy của một cú. o.close: mở ra đã phóng gần; o.onEnd: hết cú thì gọi (chờ thêm o.grace giây), không có thì chạy lại từ đầu.
+  /** Hình chạy của một cú. o.close: mở ra đã phóng gần; Giữ ngón tay trên hình thì chạy nhanh gấp đôi. o.onEnd: hết cú thì gọi (chờ thêm o.grace giây), không có thì chạy lại từ đầu.
       → {picture, controls, moment(), curve()}: moment() là dải số Watch đo lúc này; curve() dựng đường tốc độ, cũng là thanh tua. */
   P.clip = function (s, o) {
     var on = !V.reduced, slow = false, close = !!o.close, t = -END, pins = [];
@@ -125,9 +130,15 @@
     var controls = h('div', { class: 'tt-keys' }, [
       key('slow', '¼×', function (e) { slow = !slow; e.currentTarget.setAttribute('aria-pressed', String(slow)); }, { 'aria-label': 'Xem chậm bốn lần', 'aria-pressed': 'false' }),
       h('span', null, [key('stepback', D.icon('stepback', 19), function () { hold(Math.max(-END, t - 1 / 60)); }, { 'aria-label': 'Lùi một khung hình' }), play, key('step', D.icon('step', 19), function () { hold(Math.min(END, t + 1 / 60)); }, { 'aria-label': 'Tiến một khung hình' })]), zoom]);
-    P.play = function (dt) { if (!on) return false; t += dt * (slow ? 0.25 : 1); if (t > END + (o.grace || 0)) { if (o.onEnd) return o.onEnd(), false; t = -END; } put(); };
+    var badge = h('span', { class: 'tt-fast' }, '2×');
+    box.append(badge);
+    function speed() { badge.hidden = !held; if (held) on = true; face(); if (on) P.loop.start(); }
+    box.addEventListener('pointerdown', function () { clearTimeout(rest); rest = setTimeout(function () { was = on; held = true; speed(); }, 350); });
+    box.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    lift = function () { clearTimeout(rest); if (held) { held = false; on = was; speed(); } };
+    P.play = function (dt) { if (!on) return false; t += dt * (held ? 2 : slow ? 0.25 : 1); if (t > END + (o.grace || 0)) { if (o.onEnd) return o.onEnd(), false; t = -END; } put(); };
     if (o.onTime) pins.push(o.onTime);
-    face(); frame(); put(); if (on) P.loop.start();
+    speed(); frame(); put();
     return { picture: box, controls: controls, moment: function () { return moment(s, t, pins); }, curve: function () { return curve(s, t, hold, pins); } };
   };
 

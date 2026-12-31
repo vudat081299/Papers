@@ -30,11 +30,20 @@
       if (st.shot + 1 < p.ids.length) P.go('plays', { shot: st.shot + 1 }); else if (st.play < plays.length) open(st.play + 1); else open(1);
     } }), line = strip(plays, p.id, 28);
     line.head(s.t);
+    /* Thanh tua: nhảy tới cú gần chỗ ngón tay nhất. */
+    var seek = h('input', { type: 'range', min: 0, max: Math.round(whole()), step: 1, value: Math.round(s.t), 'aria-label': 'Tua trong buổi', 'data-key': 'seek' });
+    seek.addEventListener('input', function () { line.head(+seek.value); });
+    seek.addEventListener('change', function () {
+      var best = null;
+      plays.forEach(function (q) { q.ids.forEach(function (id, i) { var d = Math.abs(S[id].t - seek.value); if (!best || d < best[0]) best = [d, q.id, i]; }); });
+      P.go('plays', { play: best[1], shot: best[2] });
+    });
+    line.box.classList.add('tt-seek'); line.box.removeAttribute('aria-hidden'); line.box.append(seek);
     function jump(icon, label, n) { return btn('tt-jump', D.icon(icon, 22), function () { open(n); }, icon, { 'aria-label': label, disabled: n < 1 || n > plays.length }); }
-    return [h('div', { class: 'tt-stage' }, [P.nav('Đoạn có bóng', function () { P.go('session'); }, 'Quay lại'), h('div', { class: 'tt-room' }), clip.picture, clip.controls]),
+    return [h('div', { class: 'tt-stage' }, [P.nav('Đoạn có bóng', function () { P.go('session'); }, 'Quay lại'), h('div', { class: 'tt-room' }), clip.picture, clip.controls, line.box]),
       h('div', { class: 'tt-page tt-page--fill' }, h('div', { class: 'tt-p__body', tabindex: '0', role: 'region', 'aria-label': 'Các đoạn có bóng', 'data-home': '' }, [
         h('div', { class: 'tt-side' }, [jump('stepback', 'Đoạn trước', p.id - 1), h('div', { class: 'tt-now tt-num' }, [h('h4', { class: 'tt-h2' }, 'Phút ' + D.clock(s.t)), P.small('đoạn ' + p.id + ' trên ' + plays.length)]), jump('step', 'Đoạn sau', p.id + 1)]),
-        line.box,
+        P.small(P.say('plays-seek')),
         h('div', { class: 'tt-rows' }, plays.map(function (q) {
           return btn('tt-row' + (q === p ? ' is-now' : ''), [h('span', { class: 'tt-small tt-num' }, String(q.id)), h('span', null, [h('b', { class: 'tt-num' }, 'Phút ' + D.clock(q.start)), h('span', { class: 'tt-small tt-num' }, q.ids.length + ' cú')]), h('b', { class: 'tt-num' }, long(q.end - q.start))], function () { open(q.id); }, 'play-' + q.id);
         }))

@@ -46,7 +46,7 @@
     "**Ai tính gì**: iPhone phân tích từng buổi. Câu hỏi qua nhiều buổi thì iPhone và web cùng trả lời; web tính ngay trong trình duyệt. Máy chủ chỉ lưu số liệu.",
     "**Bao lâu có câu trả lời**: số liệu của buổi có ngay; lời khuyên thường phải đợi chừng 12 buổi đã chấm.",
     "**Ba model đã nằm sẵn trong máy**: hai model gọi tên cú do dự án dạy xong, một model tìm người có sẵn trong iOS. Chỉ dạy lại khi muốn cải tiến.",
-    "**Tình trạng**: app iPhone, app Watch, web và máy chủ đã viết xong. Chưa ai chạy hai app trên iPhone và Watch thật; quay tiết kiệm, đánh dấu vạch bốn góc và nhận ra máy bị xê dịch cũng chưa thử ngoài sân, xem [Status](#status)."
+    "**Tình trạng**: app iPhone, app Watch, web và máy chủ đã viết xong. Chưa ai chạy hai app trên iPhone và Watch thật; quay tiết kiệm, đánh dấu vạch sân và nhận ra máy bị xê dịch cũng chưa thử ngoài sân, xem [Status](#status)."
    ]
   },
   {
@@ -650,7 +650,7 @@
         [
          "**Trước khi đánh**",
          {
-          "text": "Chọn **bài tập** (ví dụ đôi công cuối sân), đeo Watch ở **tay cầm vợt**, dựng iPhone, kéo bốn góc khung sân vào vạch thật, bấm Start, vỗ tay ba cái",
+          "text": "Chọn **bài tập** (ví dụ đôi công cuối sân), đeo Watch ở **tay cầm vợt**, dựng iPhone, kéo vạch vàng vào nửa sân của mình, bấm Start, vỗ tay ba cái",
           "label": "The player"
          },
          {
@@ -971,7 +971,7 @@
           "label": "Estimate"
          },
          {
-          "text": "Dựng chân máy 2 phút, còn lại là kéo bốn góc vạch sân, kiểm khung hình và vỗ tay. Chưa ai bấm giờ",
+          "text": "Dựng chân máy 2 phút, còn lại là kéo vạch sân, kiểm khung hình và vỗ tay. Chưa ai bấm giờ",
           "label": "Worked out from"
          }
         ],
@@ -4711,39 +4711,15 @@
        "toc": "Stage 10 · Calibrate the court"
       },
       "Khung hình chỉ có điểm ảnh, còn câu hỏi cần mét. Kích thước sân là cố định, nên chỉ cần biết vạch nằm đâu trong hình là tính được phép đổi ([[Homography]]). Làm lúc dựng máy, hoặc sau buổi trên một hình của video.",
-      "**Ống kính nào thì app tự kéo vạch?** Máy sau góc sân mặc định dùng 0.5×: ở đó app chưa tự kéo, bạn kéo và xác nhận. Chọn 1× thì app tự kéo vạch vào sơn. Đặt ở lưới thì luôn là 1×.",
+      "**Kéo có cần thật chuẩn không?** Không. Ngón tay lệch vài điểm ảnh là bình thường: bạn kéo gần đúng, app tự hút vạch vàng vào vạch sơn. App không hút được thì lấy đúng vạch bạn kéo, không hỏi lại điểm nào.",
       {
        "type": "ol",
        "items": [
         "Còn nhớ vạch lần trước ở đúng chỗ này thì hỏi “Vạch cũ còn khớp không?” trước ([Old lines](#old-lines)).",
-        "Hình thu nhỏ trên nền đen, có khung sân vàng với **bốn góc kéo được**: bốn góc sân đôi; máy ở lưới thì hai đầu vạch cuối và hai đầu vạch giao bóng phía người chơi. Góc nào ngoài hình thì kéo ra nền đen.",
-        "Bấm “Tiếp tục”. Ở 1× với camera đang mở, app kéo các vạch vào sơn. Chắc thì người chơi xem và bấm “Dùng vạch này”, hoặc “Kéo lại bốn góc” (từ đó app không kéo nữa).",
-        "Không chắc, ở 0.5× hay trên video thì bốn góc luôn khớp nhau nên chưa kiểm được gì: app hỏi thêm từng giao điểm trong hình, vạch giao bóng gần trước, “Đúng rồi” hoặc kéo lại, tới khi đủ luật dưới đây.",
+        "Hình thu nhỏ trên nền đen, có vạch vàng của **nửa sân bạn đứng** với bốn chấm kéo được: hai đầu vạch cuối, hai đầu vạch giao bóng. Chấm nào ngoài hình thì kéo ra nền đen.",
+        "Không bắt buộc: “Thêm nửa sân đối thủ” cho thêm hai góc xa. Nửa ấy khớp thì lúc chấm vào hay hỏng, app phóng to đúng chỗ bóng rơi hơn. Chỗ đứng của bạn không cần nó.",
+        "Bấm “Dùng vạch này”. App thử hút các vạch vào sơn. Hút được và chắc thì bạn xem lại một lần, bấm “Dùng vạch này” hoặc “Kéo lại”. Không chắc thì vạch bạn kéo được dùng luôn.",
         "Tính [[Homography]] (chuẩn hoá Hartley rồi DLT) và ghi `calibration.json`."
-       ]
-      },
-      {
-       "type": "table",
-       "sheet": "flow",
-       "variants": [
-        "compact"
-       ],
-       "head": [
-        "Camera",
-        "Crossings needed",
-        "Largest error left on the near half"
-       ],
-       "rows": [
-        [
-         "**Sau góc sân**",
-         "Ít nhất 8, trong đó 4 ở nửa sân gần và 2 trên vạch cuối gần",
-         "0.35 m"
-        ],
-        [
-         "**Ở lưới**",
-         "Ít nhất 6, trong đó 3 trên vạch cuối và 2 trên vạch giao bóng",
-         "0.25 m"
-        ]
        ]
       },
       {
@@ -4759,23 +4735,23 @@
        ],
        "rows": [
         [
-         "Góc sân nằm ngoài hình",
+         "Chấm nằm ngoài hình",
          {
-          "text": "Kéo ra nền đen. Chỗ đặt ấy chỉ là đoán: không vào phép tính cuối, không được đếm",
+          "text": "Kéo ra nền đen, nhìn phần vạch còn thấy trong hình mà căn",
           "label": "What the app does"
          }
         ],
         [
-         "Trong hình không đủ giao điểm",
+         "Hình không thấy hết sân",
          {
-          "text": "Nói ngay: xoay máy, dùng 0.5×, hoặc lùi máy",
+          "text": "Không sao. Chỉ cần nửa sân của bạn, app không đòi nửa kia",
           "label": "What the app does"
          }
         ],
         [
-         "Một điểm lệch khỏi khung quá 8 điểm ảnh (hình rộng 1920)",
+         "Tay kéo lệch một chút",
          {
-          "text": "Hỏi lại điểm lệch nhất, rồi từng góc, mỗi điểm một lần",
+          "text": "Tự hút vào sơn nếu thấy rõ vạch; không thì dùng như bạn kéo. Không hỏi lại",
           "label": "What the app does"
          }
         ],
@@ -4794,9 +4770,9 @@
          }
         ],
         [
-         "Người chơi bấm “Đúng rồi” mà không nhìn",
+         "Kéo nhầm vạch, ví dụ biên đơn thay biên đôi",
          {
-          "text": "**Không ai bắt được**: các điểm khớp nhau tuyệt đối",
+          "text": "**App không chắc bắt được**: nhìn các vạch bên trong, chúng cũng phải trùng",
           "label": "What the app does"
          }
         ]
@@ -4807,19 +4783,19 @@
        "items": [
         [
          "Input",
-         "Một hình tĩnh, bốn góc, và các giao điểm được hỏi thêm"
+         "Một hình tĩnh và bốn chấm trên nửa sân của bạn; thêm hai góc xa nếu bạn muốn"
         ],
         [
          "Output",
-         "`calibration.json`. `snapped: true` khi app đã kéo vạch vào sơn: `points` là bốn góc trên các vạch ấy, `rms_m` gần 0 và không nói gì"
+         "`calibration.json`. `snapped: true` khi app đã kéo vạch vào sơn: `points` là bốn chấm trên các vạch ấy, `rms_m` gần 0 và không nói gì. Bốn chấm kéo tay cũng vậy: bốn điểm luôn khớp nhau"
         ],
         [
          "Measured",
-         "Chạy trên máy tính, ảnh CalTennis thật: trong số 1,303 lần app nói “chắc”, không lần nào sai quá giới hạn; 110 hình, bốn góc kéo lệch 5 / 10 / 20 điểm ảnh: đúng 98 / 96 / 85%. Vạch kéo nhầm (170 ca): 87 tự sửa đúng, 82 nói chưa chắc, 1 chắc mà sai 0.39 m. Chưa thử trên máy thật, sân đất, cỏ, 0.5×, sân nhiều môn"
+         "Chạy trên máy tính, ảnh CalTennis thật: trong số 1,303 lần app nói “chắc”, không lần nào sai quá giới hạn; 110 hình, bốn điểm kéo lệch 5 / 10 / 20 điểm ảnh: đúng 98 / 96 / 85%. Vạch kéo nhầm (170 ca): 87 tự sửa đúng, 82 nói chưa chắc, 1 chắc mà sai 0.39 m. Các số ấy ở 1×; 0.5× mới thử trên ảnh vẽ. Chưa thử trên máy thật, sân đất, cỏ, sân nhiều môn"
         ],
         [
          "Weak point",
-         "Kéo bốn góc và kéo vào sơn chưa thử ngoài sân. Kéo vào sơn chỉ ở 1×; không tìm vạch từ ảnh trống, vì ở cột lưới cách ấy sai mà vẫn chắc 2.9%"
+         "Kéo và hút vào sơn chưa thử ngoài sân. Chỉ kéo tay mà không hút được thì chỗ đứng kém hơn: mô phỏng máy sau góc 6 m, 0.5×, tay lệch 4 / 8 điểm ảnh thì sai 0.40 / 0.59 m ở mức giữa, so với 0.29 m của cách cũ xác nhận tám điểm. Đổi lại không ai bị kẹt ở bước này"
         ],
         [
          "What to try",
@@ -4827,7 +4803,7 @@
         ],
         [
          "Code",
-         "[`court.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/court.py), [`Court.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Court.swift), [`CourtLineFinder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/CourtLines/CourtLineFinder.swift), [`CalibrationModel.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/CalibrationModel.swift), [`CrossingCheck.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/CrossingCheck.swift), [`MissingGround.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MissingGround.swift)"
+         "[`court.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/court.py), [`Court.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Court.swift), [`CourtLineFinder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/CourtLines/CourtLineFinder.swift), [`CalibrationModel.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/CalibrationModel.swift), [`MissingGround.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MissingGround.swift)"
         ]
        ]
       },
@@ -4840,7 +4816,7 @@
        "attrs": {
         "data-k-dock": "off"
        },
-       "caption": "Hình chỉ nói về phép tính: mỗi chấm là một giao điểm đã được đặt, dù do người chơi kéo, xác nhận hay do app kéo vào sơn. Người chơi bắt đầu bằng bốn góc, rồi xác nhận thêm khi cần. Kéo từng chấm, hoặc tăng số điểm. Đường màu là vạch sân tính ra; vòng tròn là chỗ người chơi thật sự đứng. **Để ý:** chỗ đặt điểm quan trọng hơn số điểm. Tám điểm dồn về phía xa vẫn lệch hàng mét; bấm Spread the points để trải chúng ra thì lệch dưới 10 cm.",
+       "caption": "Hình chỉ nói về phép tính: mỗi chấm là một giao điểm đã được đặt, dù do người chơi kéo hay do app kéo vào sơn. Trong app, người chơi chỉ kéo bốn chấm ở nửa sân mình. Kéo từng chấm, hoặc tăng số điểm. Đường màu là vạch sân tính ra; vòng tròn là chỗ người chơi thật sự đứng. **Để ý:** chỗ đặt điểm quan trọng hơn số điểm. Tám điểm dồn về phía xa vẫn lệch hàng mét; bấm Spread the points để trải chúng ra thì lệch dưới 10 cm.",
        "texts": {
         "label": "Camera image with placed line intersections, and the court seen from above",
         "bad": "Có lần thử lệch trên nửa mét: chưa dùng được. Thêm điểm, hoặc chọn các điểm cách xa nhau.",
@@ -6630,7 +6606,7 @@
         "**Đeo Watch** ở tay cầm vợt. Mở app trên Watch một lần để cho phép các quyền nó hỏi.",
         "**Dựng iPhone nằm ngang**, sau góc sân phía thuận tay, cao hơn đầu bạn. Xem [chỗ đặt máy](#camera-placement).",
         "Trên iPhone bấm **Quay**, mở mục **Bài tập** và đặt tên bài nếu muốn so các buổi cùng bài.",
-        "Mở mục **Vạch sân**, kéo khung vàng cho trùng vạch thật. Chưa kịp thì để sau, làm trên video ở nhà. Xem [cách đánh dấu](#stage-court).",
+        "Mở mục **Vạch sân**, kéo vạch vàng cho trùng nửa sân của bạn, lệch chút không sao. Chưa kịp thì để sau, làm trên video ở nhà. Xem [cách đánh dấu](#stage-court).",
         "Bấm **Start** trên iPhone. Watch tự ghi theo.",
         "Chờ **viền màn hình xanh**, rồi vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa.",
         "**Chơi.** Muốn xem lại cú nào thì chạm mặt Watch ngay sau cú ấy. Nghỉ lâu thì bấm [Tạm dừng](#session-life).",
@@ -6991,7 +6967,7 @@
         "film-go": "Đang quay đủ hình. Tạm dừng chỉ tắt camera; Stop kết thúc buổi ở cả hai máy.",
         "film-keep": "Tiết kiệm đang bật: bảng chữ nhỏ cho biết app đang thấy và nghe gì; lúc nghỉ video giữ thưa.",
         "film-alone": "Không có Watch thì sau buổi có các đoạn có bóng, không có từng cú hay tốc độ vung.",
-        "plays": "Hết đoạn này app nhảy sang đoạn sau, bỏ qua lúc nghỉ. Giờ của buổi vẫn hiện để biết đang ở đâu.",
+        "plays": "Hết đoạn này app nhảy sang đoạn sau, bỏ qua lúc nghỉ. Kéo thanh dưới hình để tua, giữ vào hình để chạy 2×. Giờ của buổi vẫn hiện để biết đang ở đâu.",
         "live-ready": "Màn này để người khác xem ngay cú vừa đánh. Không cần quay video.",
         "live-play": "Loại cú và tốc độ hiện khi đường vẽ chạy tới cú ấy. Số trên màn là ví dụ.",
         "live-gap": "Mất sóng thì đường bị hở, không nối liền cho đẹp. Phần hở sẽ được file lấp vào.",
@@ -7035,7 +7011,15 @@
         "stop-ask": "Dừng cả iPhone và Watch. Nghỉ một lúc thì bấm Tạm dừng. Nên vỗ tay ba cái trước khi Stop.",
         "stop-alone": "Buổi này sẽ kết thúc. Nghỉ một lúc thì bấm Tạm dừng.",
         "moved-text": "Máy đã bị xê dịch",
-        "lines-drag": "Kéo bốn góc cho vạch vàng trùng vạch thật. Góc ngoài hình thì kéo ra nền đen.",
+        "lines-drag": "Kéo vạch vàng trùng nửa sân của bạn. Lệch chút không sao. Chấm ngoài hình thì kéo ra nền đen.",
+        "near-base-left": "Vạch cuối gần máy, biên đôi bên trái",
+        "near-base-right": "Vạch cuối gần máy, biên đôi bên phải",
+        "near-service-left": "Vạch giao bóng gần máy, biên đơn bên trái",
+        "near-service-right": "Vạch giao bóng gần máy, biên đơn bên phải",
+        "far-base-left": "Vạch cuối phía xa, biên đôi bên trái",
+        "far-base-right": "Vạch cuối phía xa, biên đôi bên phải",
+        "lines-far": "Kéo thêm hai góc xa cho trùng vạch cuối bên kia.",
+        "plays-seek": "Kéo thanh dưới hình để tua. Giữ vào hình để xem nhanh 2×.",
         "lines-pulled": "App đã khớp vạch vàng. Bạn xem lại.",
         "lines-old": "Máy có vẻ vẫn ở chỗ cũ.",
         "senses": "Người: 1 người · 2 giây trước | Tiếng: Bóng 82% · 1 giây trước | Hình: Thấy bóng | Watch: Cú 8 giây trước · trễ 3 giây | Trạng thái: Đang đánh · tiếng | Camera: 60 hình/giây | Chờ ghi: 1 phút · 90 MB",
@@ -7045,7 +7029,7 @@
         "options-watch": "Chỉ giúp thêm cho tiếng và hình.",
         "options-nothing": "Cần bật Bằng tiếng hoặc Bằng hình. Watch hay mất sóng khi bạn chạy xa, nên app không chỉ dựa vào Watch: lúc này app giữ đủ hình."
        },
-       "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: thuận tay và trái tay mỗi loại một hàng chấm với tỷ lệ vào sân, ba cú nên xem kèm lý do, nút Chấm, một điều để thử, vòng 88 cú theo phút. Một buổi: mặt sân với mọi cú, số cú từng kết quả, đoạn có bóng, nhịp tim, phần hỏng theo bốn vùng đứng, tốc độ vung. Một cú: hình, bốn số đo trên khoảng hay gặp, đường tốc độ cổ tay chồng lên các cú cùng kiểu ở lúc giật. Chấm: chỉ bấm cú hỏng; đầu clip mới thì nút còn ghi cho cú trước; có dòng cho biết vừa ghi gì, kèm Hoàn tác; cuối cùng xem danh sách các cú không bấm rồi xác nhận là vào. Trả lời: mới có một buổi thì cần thêm hai buổi; khi có chín buổi ví dụ thì thuận tay sau vạch 1–2 m hỏng nhiều hơn ở chỗ khác, và sáu câu hỏi khác. Chuẩn bị quay: chọn sau góc sân hoặc ở lưới, bốn mục kiểm, công tắc tiết kiệm và Start. Đánh dấu vạch: hình sân trên nền đen với khung vàng bốn góc kéo được, một góc nằm ngoài hình; hoặc hỏi vạch cũ còn khớp không. Đang quay: đồng hồ, Tạm dừng, Stop, nút tắt màn hình; tạm dừng thì có Quay tiếp; máy bị xê dịch thì có Vạch vẫn khớp và Đánh dấu lại. Sau Stop: Ghi tiếp buổi này. Trang Cách quay: số hình mỗi giây, tự tắt màn hình, tiết kiệm. Thể lực: thời gian chơi, nhịp tim và vùng, năng lượng, hai quãng đường. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì phần thiếu tới bằng file. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
+       "alt": "Các màn hình iPhone, đỉnh xanh đậm và trang sáng bên dưới. Buổi chơi: thuận tay và trái tay mỗi loại một hàng chấm với tỷ lệ vào sân, ba cú nên xem kèm lý do, nút Chấm, một điều để thử, vòng 88 cú theo phút. Một buổi: mặt sân với mọi cú, số cú từng kết quả, đoạn có bóng, nhịp tim, phần hỏng theo bốn vùng đứng, tốc độ vung. Một cú: hình, bốn số đo trên khoảng hay gặp, đường tốc độ cổ tay chồng lên các cú cùng kiểu ở lúc giật. Chấm: chỉ bấm cú hỏng; đầu clip mới thì nút còn ghi cho cú trước; có dòng cho biết vừa ghi gì, kèm Hoàn tác; cuối cùng xem danh sách các cú không bấm rồi xác nhận là vào. Trả lời: mới có một buổi thì cần thêm hai buổi; khi có chín buổi ví dụ thì thuận tay sau vạch 1–2 m hỏng nhiều hơn ở chỗ khác, và sáu câu hỏi khác. Chuẩn bị quay: chọn sau góc sân hoặc ở lưới, bốn mục kiểm, công tắc tiết kiệm và Start. Đánh dấu vạch: hình sân trên nền đen với vạch vàng của nửa sân mình, bốn chấm kéo được, một chấm nằm ngoài hình, có nút thêm nửa sân đối thủ; hoặc hỏi vạch cũ còn khớp không. Đang quay: đồng hồ, Tạm dừng, Stop, nút tắt màn hình; tạm dừng thì có Quay tiếp; máy bị xê dịch thì có Vạch vẫn khớp và Đánh dấu lại. Sau Stop: Ghi tiếp buổi này. Trang Cách quay: số hình mỗi giây, tự tắt màn hình, tiết kiệm. Thể lực: thời gian chơi, nhịp tim và vùng, năng lượng, hai quãng đường. Tập: cách làm một phiên thử. Xem trực tiếp: cú vừa đánh thật to, đường cổ tay sáu giây, nhịp tim; mất sóng thì phần thiếu tới bằng file. Tài khoản: đăng nhập, đồng ý, rồi các buổi tự lên web."
       },
       {
        "type": "h3",
@@ -7096,6 +7080,17 @@
          },
          {
           "text": "Một người đứng giữa vạch cuối, app xem người ấy có đủ to và đủ chân không. Tập một mình thì bỏ qua",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Thêm nửa sân đối thủ**",
+         {
+          "text": "Lúc kéo vạch, dưới hình",
+          "label": "Where"
+         },
+         {
+          "text": "Thêm hai góc xa để kéo. Không bắt buộc: chỗ đứng của bạn chỉ cần nửa sân bạn",
           "label": "What it does"
          }
         ],
@@ -7162,6 +7157,28 @@
          },
          {
           "text": "Mở phim đã quay tới lúc ấy. Tên từng cú thì phải chờ sau Stop",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Thanh tua**",
+         {
+          "text": "Dưới hình, ở Đoạn có bóng và Xem phần vừa quay",
+          "label": "Where"
+         },
+         {
+          "text": "Kéo tới chỗ muốn xem, kể cả lúc nghỉ. Kéo ngang trên hình cũng tua được",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Giữ vào hình**",
+         {
+          "text": "Mọi video trong app",
+          "label": "Where"
+         },
+         {
+          "text": "Chạy nhanh 2× tới khi nhấc tay. Video đang dừng thì chạy lúc giữ, nhấc tay là dừng lại",
           "label": "What it does"
          }
         ],
@@ -7258,7 +7275,7 @@
             ],
             [
              "P5",
-             "Kéo bốn góc khung sân vào vạch thật; app kéo vạch vào sơn, hoặc hỏi thêm giao điểm ([khâu 10](#stage-court))",
+             "Kéo vạch vàng vào nửa sân của mình; app tự hút vạch vào sơn khi thấy rõ ([khâu 10](#stage-court))",
              "Vạch vẽ trùng vạch thật; không chắc thì hỏi, không tự nhận"
             ],
             [
@@ -8001,7 +8018,7 @@
         [
          "**Vạch sân**",
          {
-          "text": "Kéo bốn góc, được ra ngoài hình; app kéo vào sơn ở 1×, không chắc thì hỏi thêm",
+          "text": "Kéo bốn chấm ở nửa sân mình, được ra ngoài hình; app hút vào sơn, không chắc thì dùng như bạn kéo",
           "label": "How it works today"
          },
          {
@@ -8324,7 +8341,7 @@
          }
         ],
         [
-         "Bốn góc trên máy thật có dễ kéo không; app có nhận ra máy bị dời không",
+         "Bốn chấm trên máy thật có dễ kéo không; app có nhận ra máy bị dời không",
          {
           "text": "Sai vạch thì sai mọi chỗ đứng",
           "label": "Why it matters"
@@ -9132,7 +9149,7 @@
       {
        "type": "ol",
        "items": [
-        "Dựng iPhone **nằm ngang** theo [Camera placement](#camera-placement), kéo bốn góc khung sân vào vạch thật ([khâu 10](#stage-court)).",
+        "Dựng iPhone **nằm ngang** theo [Camera placement](#camera-placement), kéo vạch vàng vào nửa sân của mình ([khâu 10](#stage-court)).",
         "Bấm Start trên iPhone, vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa. iPhone báo “Watch chưa ghi” thì bấm Start trên Watch.",
         "Đứng yên vài giây đúng giữa vạch cuối sân, rồi đánh như thường. Vỗ lại ở giữa buổi và cuối buổi.",
         "Bấm Stop, chờ Watch gửi xong, rồi chỉ ra mình trong hình.",
@@ -9255,7 +9272,7 @@
         [
          "**Sân nằm đâu trong hình, máy đặt ở đâu**",
          {
-          "text": "Người chơi kéo bốn góc khung sân vào vạch thật **ngay trên màn hình**. Kích thước sân là cố định, nên từ đó tính ra mỗi điểm ảnh ứng với chỗ nào trên sân",
+          "text": "Người chơi kéo vạch vàng vào nửa sân của mình **ngay trên màn hình**. Kích thước sân là cố định, nên từ đó tính ra mỗi điểm ảnh ứng với chỗ nào trên sân",
           "label": "How it is worked out"
          },
          {

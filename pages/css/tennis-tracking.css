@@ -261,7 +261,9 @@
 .tt-page--fill .tt-p__body { display: flex; flex-direction: column; gap: 12px; padding: 0 var(--pad) 16px; }
 .tt-page--fill .tt-p__body > * { flex: none; }
 .tt-film, .tt-view { flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; }
-.tt-film { margin: 0 14px; }
+.tt-film { position: relative; margin: 0 14px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+.tt-fast { position: absolute; top: 8px; left: 50%; display: grid; place-content: center; width: 44px; height: 44px; margin-left: -22px; border-radius: 50%; background: var(--tt-white); color: var(--tt-night-ink); font-size: 14.5px; font-weight: 650; }
+.tt-fast[hidden] { display: none; }
 .tt .tt-film svg { width: 100%; height: 100% !important; }
 .tt-keys { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 40px; font-size: 14.5px; }
 .tt-keys > span { display: flex; align-items: center; gap: 9px; }
@@ -294,9 +296,10 @@
 .tt-walk .tt-pick { width: 104px; }
 .tt-curve { position: relative; height: 96px; }
 .tt .tt-curve > svg { width: 100%; height: 100% !important; }
-.tt-curve > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-.tt-curve:has(input:focus-visible) { outline: var(--ring-w) solid var(--ring); outline-offset: 2px; }
-html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
+.tt-curve > input, .tt-seek > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.tt-curve:has(input:focus-visible), .tt-seek:has(input:focus-visible) { outline: var(--ring-w) solid var(--ring); outline-offset: 2px; }
+.tt-seek { position: relative; margin: -30px 14px 0; padding: 8px 0 36px; }
+html.k-pointer :is(.tt-curve, .tt-seek):has(input:focus-visible) { outline: none; }
 .tt-thumbs { display: flex; flex: none; gap: 6px; padding: 8px 14px 18px; overflow-x: auto; scrollbar-width: none; background: var(--tt-bg); }
 .tt .tt-thumbs button { position: relative; flex: none; padding: 5px; border-radius: 14px; }
 .tt-thumbs .tt-still { width: 84px; height: 51px; border-radius: 9px; opacity: .75; }
