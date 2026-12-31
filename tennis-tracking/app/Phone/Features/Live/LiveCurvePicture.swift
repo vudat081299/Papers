@@ -38,7 +38,7 @@ struct LiveCurvePicture: View {
                 curve.addLines(line)
                 context.stroke(curve, with: .color(Palette.nightJade), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             }
-            for hit in hits.suffix(8) where scale.contains(hit.t) {
+            for hit in hits.filter({ scale.contains($0.t) }).suffix(8) {
                 // Without a speed there is only a moment: all the marks in one row on top.
                 let peak = place(hit.t, hit.peakDPS ?? .infinity)
                 let box = CGRect(x: peak.x - 8, y: max(0, peak.y - 24), width: 16, height: 16)

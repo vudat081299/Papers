@@ -1,4 +1,5 @@
 import SwiftUI
+import TennisCore
 
 @MainActor
 struct SettingsView: View {

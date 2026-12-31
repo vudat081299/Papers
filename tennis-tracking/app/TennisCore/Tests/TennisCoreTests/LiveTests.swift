@@ -42,10 +42,12 @@ final class LiveTests: XCTestCase {
             XCTAssertEqual(LinkMessage(dictionary: LinkMessage.phone(state).dictionary), .phone(state))
         }
         var old = LinkMessage.phone(state).dictionary
-        for unknown in [nil, 0.0, 3, -1] as [Double?] {
+        for unknown in [0.0, 3, -1] {
             old["live_every"] = unknown
-            XCTAssertEqual(LinkMessage(dictionary: old), .phone(state), "an iPhone that does not say")
+            XCTAssertEqual(LinkMessage(dictionary: old), .phone(state), "a rate this Watch does not know")
         }
+        old["live_every"] = nil
+        XCTAssertEqual(LinkMessage(dictionary: old), .phone(PhoneState(session: info, camera: .off, live: .fifth, sentAt: 5)), "an older iPhone app")
         XCTAssertNil(state.warning(sessionID: id, silence: 1000), "nobody misses a camera that was never on")
         XCTAssertNil(LinkMessage.phone(PhoneState(session: info)).dictionary["live"])
     }

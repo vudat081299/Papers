@@ -3838,7 +3838,7 @@
          "type": "ul",
          "items": [
           "**Gói tới muộn:** hình chạy chậm lại một chút, không quá 10%, để có thêm chỗ để dành. Hình không chạy lùi.",
-          "**Quá một nhịp rưỡi không có gói:** app ghi “Đang chờ Watch”. Quá hai nhịp cộng 1 giây mới ghi “Mất sóng”, nên rớt đúng một gói không bị báo nhầm.",
+          "**Quá một nhịp rưỡi không có gói:** app ghi “Đang chờ Watch”. Quá hai nhịp cộng 1 giây mới ghi “Mất sóng”, nên rớt đúng một gói không bị báo nhầm. Riêng nhịp 0,2 giây: không có “Đang chờ Watch”, quá 2 giây là “Mất sóng”, và hình được nhanh chậm tới 20%.",
           "**Gói mất hẳn:** đường vẽ để hở đúng chừng ấy giây. File sẽ lấp vào sau.",
           "**Số “trễ”** là giờ của iPhone trừ giờ đo của mẫu ở mép phải. Hai máy có đồng hồ riêng, nên app chỉ tin khi gói nhanh nhất tới nơi trong 0–0.5 giây theo hai đồng hồ ấy. Không tin được thì ghi “trễ **khoảng**”: phần trễ do gom gói và để dành, chưa tính thời gian gói đi. Đồng hồ lệch dưới nửa giây thì app không biết được."
          ]
@@ -6786,6 +6786,7 @@
         "live-end": "Dữ liệu của buổi lấy từ file, không lấy từ những gì đã hiện trên màn trực tiếp.",
         "live-start": "Đeo Watch rồi bấm Start. Chỉ Watch ghi, không quay video.",
         "live-open": "Lần đầu, Watch có thể hỏi quyền. Hãy nhìn cổ tay để trả lời.",
+        "live-axis-empty": "Cổ tay xoay, 6 giây gần nhất",
         "live-axis": "Cổ tay xoay, 6 giây gần nhất, trễ 1,6 giây",
         "live-hole": "Phần thiếu Watch sẽ gửi sau",
         "live-lost": "Mất sóng %a giây",

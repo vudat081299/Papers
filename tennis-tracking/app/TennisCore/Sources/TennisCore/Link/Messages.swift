@@ -241,7 +241,7 @@ public struct PhoneState: Equatable, Sendable {
                   byPlayer: dictionary["by_player"] as? Bool ?? false, moved: dictionary["moved"] as? Bool ?? false,
                   resume: dictionary["resume"] as? Bool ?? false,
                   block: (dictionary["block"] as? [String: Any]).flatMap(BlockCue.init(dictionary:)),
-                  live: dictionary["live"] as? Bool == true ? number(dictionary["live_every"]).flatMap(LiveInterval.init(rawValue:)) ?? .standard : nil,
+                  live: dictionary["live"] as? Bool == true ? LiveInterval(told: number(dictionary["live_every"])) : nil,
                   sentAt: sentAt)
     }
 

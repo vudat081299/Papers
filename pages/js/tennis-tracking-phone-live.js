@@ -24,7 +24,7 @@
     var w = wrist(), x = V.linear([0, 1], [0, 330]), y = V.linear([0, 1], [150, 0]);
     V.el('line', { x1: 0, x2: 330, y1: 149, y2: 149, stroke: 'var(--tt-white)', 'stroke-opacity': 0.25 }, w.svg);
     V.el('path', { d: V.path(V.range(81).map(function (i) { var a = i / 80; return [a, 0.62 * Math.exp(-Math.pow((a - 0.66) / 0.05, 2)) + 0.12 * Math.exp(-Math.pow((a - 0.5) / 0.06, 2)) + 0.04]; }), x, y), fill: 'none', stroke: 'var(--tt-white)', 'stroke-opacity': 0.35, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-dasharray': '1 7' }, w.svg);      // giữ chỗ, không phải số của ai
-    return court(said(title, detail), w.box, P.small(P.say('live-axis')), h('strong', { class: 'is-none' }, '–'), h('strong', { class: 'is-none' }, '–'), button);
+    return court(said(title, detail), w.box, P.small(P.say('live-axis-empty')), h('strong', { class: 'is-none' }, '–'), h('strong', { class: 'is-none' }, '–'), button);
   }
   function wait() { return h('button', { type: 'button', class: 'tt-btn tt-btn--wait', disabled: true, 'aria-label': 'Đang đợi Watch' }, h('i', { 'aria-hidden': 'true' })); }
 
@@ -72,6 +72,6 @@
       if (!done) after(FILES * 1000, 'done');
       return shell([said(done ? 'Đã nhận đủ buổi này' : 'Đang nhận nốt từ Watch', P.say(done ? 'live-all' : 'live-files')), D.bar(done ? 1 : 0.6), tally(st.liveHits || []), done ? btn('tt-btn tt-btn--white', 'Đóng', close, 'main') : wait()]);
     }
-    return empty('Mỗi cú hiện ngay ở đây', P.say('live-start'), btn('tt-btn tt-btn--white', [h('i', { 'aria-hidden': 'true' }), 'Start'], function () { go('opening'); }, 'main'));
+    return empty('Mỗi cú hiện ở đây', P.say('live-start'), btn('tt-btn tt-btn--white', [h('i', { 'aria-hidden': 'true' }), 'Start'], function () { go('opening'); }, 'main'));
   };
 });

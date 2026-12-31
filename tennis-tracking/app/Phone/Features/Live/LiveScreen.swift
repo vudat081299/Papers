@@ -76,7 +76,7 @@ struct LiveScreen<Curve: View>: View {
     @ViewBuilder private var words: some View {
         switch state.stage {
         case .ready(let problem?): LiveWords(title: "Chưa bắt đầu được") { Notice(.warning, text: problem) }
-        case .ready: LiveWords(title: "Mỗi cú hiện ngay ở đây") { Text("Đeo Watch rồi bấm Start. Chỉ Watch ghi, không quay video.") }
+        case .ready: LiveWords(title: "Mỗi cú hiện ở đây") { Text("Đeo Watch rồi bấm Start. Chỉ Watch ghi, không quay video.") }
         case .opening: LiveWords(title: "Đang mở app trên Watch…") { Text("Lần đầu, Watch có thể hỏi quyền. Hãy nhìn cổ tay để trả lời.") }
         default: LiveStrokeView(state: state)
         }
