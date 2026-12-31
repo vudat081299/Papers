@@ -14,8 +14,9 @@ extension AVCaptureDevice {
             activeVideoMinFrameDuration = duration
             activeVideoMaxFrameDuration = duration
         }
-        // A short exposure keeps the arm sharp; the camera raises the gain when there is less light. A new rate must not undo it.
-        let shortest = CMTime(value: 1, timescale: 240)
-        if activeFormat.minExposureDuration <= shortest, shortest <= activeFormat.maxExposureDuration { activeMaxExposureDuration = shortest }
+        // As short as it can be under lamps: on 50 Hz mains they go bright and dark every 1/100 s, and a picture that catches only a part of that
+        // flickers. Longer would blur the arm. By daylight the camera itself stays far below. A new rate must not undo it.
+        let longest = CMTime(value: 1, timescale: 100)
+        if activeFormat.minExposureDuration <= longest, longest <= activeFormat.maxExposureDuration { activeMaxExposureDuration = longest }
     }
 }

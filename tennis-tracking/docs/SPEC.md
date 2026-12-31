@@ -474,6 +474,8 @@ Cách quay nằm ở `CaptureOptions` (TennisCore), lưu trong app và chép và
 | `play_end_s`, `min_signs`, `margin_s`, `watch_wait_s` | 3, 5, 8; 1, 2; 3, 5, 8, 10; 15, 30, 60 | 5, 1, 5, 60 |
 | `thins_rests`, `rest_fps` | bật, tắt; 2, 5 (bản app cũ có 1: cài đặt cũ đọc thành 2, `film.json` cũ giữ nguyên) | bật, 2 |
 
+Phơi sáng tự động, mỗi hình tối đa 1/100 giây ở mọi FPS: đúng một nhịp sáng tối của đèn điện 50 Hz nên hình không nháy; dài hơn thì tay vợt nhoè.
+
 Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm, đếm từ lúc bắt đầu quay hoặc lần chạm cuối, thì tắt hình xem trước và để màn đen. Cảnh báo không giữ màn sáng và không làm màn sáng lại, vì lúc quay không ai canh máy: mất liên lạc với Watch, Watch đã ngừng ghi, pin yếu, máy xê dịch chỉ còn một dòng chữ mờ trên nền đen; tiếng, rung và báo trên Watch vẫn như cũ. Không tắt khi đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch lúc đầu hay đang nhắc vỗ tay, và khi máy bật VoiceOver. App không ở trước mặt thì không đếm; trở lại thì đếm từ đầu.
 
 **Nhận diện** (`CourtSenses`, nơi duy nhất nhìn và nghe trong lúc camera mở, cả trước Start). Chỉ chạy phần đang bật; rời màn camera thì dừng.
