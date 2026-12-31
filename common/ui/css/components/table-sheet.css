@@ -62,10 +62,12 @@
   .k-table--roomy :is(th, td):is(:first-child, :last-child) { min-width: 104px; }
 }
 
-/* .k-sheet--flow: bảng dài cao theo trang, không có khung cuộn lồng; tiêu đề dính dưới thanh trên.
-   overflow: clip giữ bo góc mà không tạo khung cuộn (sticky bám theo trang). Dùng cho bảng hẹp (không cần cuộn ngang). */
-.k-sheet--flow .k-sheet__scroll { max-height: none; overflow: hidden; overflow: clip; }
-.k-sheet--flow .k-table thead th { top: var(--nav-h); }
+/* .k-sheet--flow: bảng dài cao theo trang, không có khung cuộn lồng. Rộng hơn khung thì cuộn ngang.
+   Vừa bề ngang thì scroll-hint.js gắn .is-narrow: tiêu đề dính dưới thanh trên. overflow: clip giữ bo góc mà không tạo khung cuộn,
+   nhưng cũng không cho kéo tới phần bị cắt, nên chỉ dùng sau khi đã đo là vừa. */
+.k-sheet--flow .k-sheet__scroll { max-height: none; overflow: auto hidden; }
+.k-sheet--flow .k-sheet__scroll.is-narrow { overflow: clip; }
+.k-sheet--flow .is-narrow > .k-table thead th { top: var(--nav-h); }
 
 /* .k-table--stack: ≤ 640px mỗi hàng thành một thẻ (ô xếp dọc); hàng tiêu đề còn lại là dãy nút sắp xếp.
    td[data-label] hiện nhãn nhỏ trước giá trị. Dùng cho bảng chữ dài (glossary), không dùng cho bảng số cần so cột. */

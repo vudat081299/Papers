@@ -1384,7 +1384,7 @@ Dùng cho mọi bảng số, bảng tra; thêm sắp xếp, lọc khi bảng dà
 | `.k-table--sticky-col`, `--compact`, `--nowrap` | cột đầu đứng yên, hàng thấp, không bẻ dòng |
 | `tr.is-hl`, `tr.is-bad` | hàng đang nói tới; hàng sai (vẫn ghi chữ hoặc ✗ trong ô) |
 | `style="--k-sheet-max: 50vh"` trên `.k-sheet` | chiều cao tối đa khung cuộn (bảng trong `.k-details__body` không cuộn dọc trừ khi đặt biến này) |
-| `.k-sheet--flow` | bảng cao theo trang, tiêu đề dính dưới thanh trên, không khung cuộn lồng (bảng hẹp) |
+| `.k-sheet--flow` | bảng cao theo trang, không khung cuộn lồng. Vừa bề ngang (kit gắn `.is-narrow`) thì tiêu đề dính dưới thanh trên; rộng hơn thì cuộn ngang |
 | `.k-table--stack` | ≤ 640px mỗi hàng thành một thẻ, hàng tiêu đề thành dãy nút sắp xếp; `td[data-label]` hiện nhãn nhỏ |
 
 - Bảng rộng hơn khung: mép còn cột mờ dần (scroll-hint, tự gắn; cũng cho công thức).
