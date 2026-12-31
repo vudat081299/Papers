@@ -1,23 +1,23 @@
-/* pages/js/tennis-dashboard-live-curve.js — đường tốc độ cổ tay chạy từ phải sang trái. Mỗi lần hỏi mang 3 giây cuối; hình vẽ trễ DELAY giây nên luôn có sẵn số để chạy tiếp, không giật giữa hai lần hỏi.
+/* pages/js/tennis-dashboard-live-curve.js — đường tốc độ cổ tay chạy từ phải sang trái. Mỗi lần hỏi mang ít nhất 3 giây cuối; hình vẽ trễ một chút, lâu hơn nhịp gửi của Watch, nên luôn có sẵn số để chạy tiếp, không giật giữa hai lần hỏi.
    TD.ui.liveCurve() → {el, feed(dòng live, thời điểm nhận), stop()}. Máy đặt giảm chuyển động: hình đứng yên, vẽ lại mỗi 2 giây. */
 (function () {
   'use strict';
-  var TD = window.TD, U = TD.ui, SPAN = 8, DELAY = 1.1, STILL = 2000;
+  var TD = window.TD, U = TD.ui, SPAN = 8, STILL = 2000;
 
   U.liveCurve = function () {
-    var h = U.h, el = h('div', { class: 'td-live__curve' }), cv = null, buf = [], marks = [], who = null, ahead = null, head = null, last = 0, frame = 0, drawn = 0, top = 1200;
+    var h = U.h, el = h('div', { class: 'td-live__curve' }), cv = null, buf = [], marks = [], who = null, ahead = null, head = null, last = 0, frame = 0, drawn = 0, top = 1200, delay = 1.1;
     var calm = matchMedia('(prefers-reduced-motion: reduce)');
     function reset(id) { who = id; buf = []; marks = []; ahead = head = null; top = 1200; }
 
     function feed(now, at) {
       if (who !== now.session) reset(now.session);
-      marks = now.strokes;
+      marks = now.strokes; delay = .86 + 1.2 * now.every;                                      // đủ cho một gói, một lần hỏi và một chút tới muộn
       if (now.curve) {
         var c = now.curve, from = c.to - (c.v.length - 1) * c.step, lead = c.to - at / 1000;
         while (buf.length && buf[buf.length - 1].t > from - c.step / 2) buf.pop();             // bản tới sau đầy đủ hơn thì thắng
         c.v.forEach(function (v, i) { buf.push({ t: from + i * c.step, v: v }); });
-        while (buf.length && buf[0].t < c.to - SPAN - 4) buf.shift();
-        ahead = ahead == null || Math.abs(lead - ahead) > 2 ? lead : ahead + (lead - ahead) * .1;   // giờ của cảm biến so với đồng hồ máy này, lọc phần mạng nhanh chậm
+        while (buf.length && buf[0].t < c.to - SPAN - 3 - 2 * delay) buf.shift();
+        ahead = ahead == null || Math.abs(lead - ahead) > Math.max(2, delay) ? lead : ahead + (lead - ahead) * (now.every >= 1 && lead > ahead ? .5 : .1);   // giờ của cảm biến so với đồng hồ máy này, lọc phần mạng nhanh chậm
       }
       if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
     }
@@ -25,7 +25,7 @@
       frame = requestAnimationFrame(step);
       var dt = Math.min(.1, (ms - last) / 1000); last = ms;
       if (ahead == null || !el.isConnected) return;
-      var want = ms / 1000 + ahead - DELAY;
+      var want = ms / 1000 + ahead - delay;
       if (head == null || Math.abs(want - head) > 1.5) head = want; else head += dt * (1 + U.Kit.clamp((want - head) * .8, -.4, .4));   // đuổi kịp bằng cách chạy nhanh chậm hơn, không nhảy
       if (buf.length) head = Math.min(head, buf[buf.length - 1].t);                           // hết số mới (nghỉ, mất tín hiệu, hết phiên): đứng lại, không trôi thành hình trống
       if (calm.matches && ms - drawn < STILL) return;

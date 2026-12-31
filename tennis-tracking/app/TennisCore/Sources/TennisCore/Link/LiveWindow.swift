@@ -2,17 +2,20 @@
 /// instead of a queue of packets that makes everything later.
 public struct LiveWindow: Sendable {
     public static let maxUnanswered = 3
-    /// The system reports a packet that failed, but nothing promises that it always does.
-    public static let lostAfterSeconds = 5.0
+    public var every: LiveInterval
 
     private var sentAt: [Int: Double] = [:]
     private var next = 0
 
-    public init() {}
+    public init(every: LiveInterval = .standard) { self.every = every }
+
+    /// The system reports a packet that failed, but nothing promises that it always does.
+    public var lostAfterSeconds: Double { max(5, 2 * every.seconds) }
 
     /// A ticket for one packet, to be given back when it was answered or failed; `nil` while enough are on their way. `now`: seconds of any steady clock.
     public mutating func open(now: Double) -> Int? {
-        sentAt = sentAt.filter { now - $0.value < Self.lostAfterSeconds }
+        let lostAfter = lostAfterSeconds
+        sentAt = sentAt.filter { now - $0.value < lostAfter }
         guard sentAt.count < Self.maxUnanswered else { return nil }
         next += 1
         sentAt[next] = now

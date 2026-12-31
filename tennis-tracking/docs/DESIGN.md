@@ -19,6 +19,7 @@ Bản vẽ chủ trang đã chốt: `design/iphone.jpg`, `design/watch.jpg`. S�
 | Tài khoản | Số liệu của tôi đã lên web chưa, và tôi gửi những gì? |
 | Tập | Lượt này đánh cách nào? Xong: đổi cách đánh có đỡ hỏng không? |
 | Xem trực tiếp | Cú vừa đánh là gì, vung nhanh cỡ nào? Đọc được khi đưa máy cho người khác hay chiếu lên tường. Bấm Stop rồi: đánh mấy cú, loại gì, đã nhận đủ chưa? |
+| Xem trực tiếp, dòng trên đường vẽ | Hình đang chậm hơn thật bao lâu? Số cú, tên cú hiện đúng lúc đường vẽ tới cú ấy; nhịp tim hiện ngay |
 | Xem trực tiếp, dòng về web | Người đang mở trang web có thấy không? Thiếu đăng nhập thì bấm vào dòng ấy |
 | Chuẩn bị quay, đang quay | Máy đã đặt đúng chưa, còn đứng đúng chỗ không? Hai máy có đang ghi không? |
 
@@ -85,6 +86,7 @@ Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/
 | Chữ mở menu | `MenuArrow` |
 | Hàng chọn để xem clip phía trên | `PickRow` |
 | Chọn một trong vài câu trả lời ngắn | `Choice`; ngoài sân hay trên nền tối thì `SegmentBar` |
+| Một cài đặt trên thẻ: tên, vài lựa chọn, câu giải thích | `OptionRow` |
 | Công tắc bật, tắt | `switchLook()` |
 | Nút tròn trên nền tối | `RoundIcon`; trên thanh tiêu đề thì `BarIcon` |
 | Nút bắt đầu, dừng ghi | `RecordLabel` |

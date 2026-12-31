@@ -20,6 +20,9 @@ final class SavingTests: XCTestCase {
     func testTheOptionsAreRemembered() async throws {
         let (settings, store) = try settings()
         XCTAssertEqual(settings.capture, CaptureOptions())
+        XCTAssertEqual(settings.liveInterval, .second)
+        settings.liveInterval = .fiveSeconds
+        XCTAssertEqual(AppSettings(store: store).liveInterval, .fiveSeconds)
         settings.capture.framesPerSecond = 30
         XCTAssertEqual(AppSettings(store: store).capture.framesPerSecond, 30)
     }

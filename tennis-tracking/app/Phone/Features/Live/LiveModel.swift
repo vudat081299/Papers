@@ -11,9 +11,13 @@ final class LiveModel {
     private var step = Step.ready(nil)
     private(set) var feed = LiveFeed()
     private(set) var playhead = LivePlayhead()
-    /// In time order.
+    /// Everything found so far, in time order: names and the web page do not wait for the picture.
     private(set) var hits: [LiveHit] = []
-    /// The highest speed so far, for the scale of the curve.
+    /// The samples the picture has been given.
+    private(set) var picture: [MotionSample] = []
+    /// The hits the picture has reached.
+    private var shown: [LiveHit] = []
+    /// The highest speed in the picture so far, for its scale.
     private(set) var top = 0.0
     /// `nil` while nothing is watched.
     private(set) var session: SessionInfo?
@@ -28,7 +32,12 @@ final class LiveModel {
     @ObservationIgnored private let namer: any LiveNaming
     @ObservationIgnored private let publisher: LivePublisher
     @ObservationIgnored private let clock: @MainActor () -> Double
+    @ObservationIgnored private let unix: @MainActor () -> Double
     @ObservationIgnored private var loop: Task<Void, Never>?
+    @ObservationIgnored private var pouring: Task<Void, Never>?
+    @ObservationIgnored private var every = LiveInterval.standard
+    /// Samples the picture has not reached.
+    @ObservationIgnored private var drip = LiveDrip()
     @ObservationIgnored private(set) var isNaming = false
     /// By id of the swing.
     @ObservationIgnored private var names: [Double: LiveName] = [:]
@@ -41,14 +50,19 @@ final class LiveModel {
     static let hold = "live"
     /// A Watch that has to open its app first needs a few seconds.
     private static let openSeconds = 25.0
+    /// A part goes to the picture this much before it is needed, and it is asked for twice in that time.
+    private static let ahead = 0.2
+    private static let pictureSeconds = 10.0
 
     init(app: AppModel, source: (any LiveSource)? = nil, namer: any LiveNaming = LiveNamer(), publisher: LivePublisher? = nil,
-         clock: @escaping @MainActor () -> Double = { ProcessInfo.processInfo.systemUptime }) {
+         clock: @escaping @MainActor () -> Double = { ProcessInfo.processInfo.systemUptime },
+         unix: @escaping @MainActor () -> Double = { Date().timeIntervalSince1970 }) {
         self.app = app
         self.source = source ?? app.link
         self.namer = namer
         self.publisher = publisher ?? LivePublisher(cloud: app.cloud)
         self.clock = clock
+        self.unix = unix
     }
 
     func now() -> Double { clock() }
@@ -69,13 +83,20 @@ final class LiveModel {
                 try? await Task.sleep(for: .seconds(1))
             }
         }
+        pouring = Task { [weak self] in
+            while !Task.isCancelled {
+                self?.pour()
+                try? await Task.sleep(for: .seconds(Self.ahead / 2))
+            }
+        }
     }
 
     /// The Watch goes on recording what it records; only an answer that is still awaited is no longer wanted.
     func close() {
         guard loop != nil else { return }
         loop?.cancel()
-        loop = nil
+        pouring?.cancel()
+        (loop, pouring) = (nil, nil)
         source.onLive = nil
         switch step {
         case .playing:
@@ -198,7 +219,7 @@ final class LiveModel {
         guard !joinedLate, let old = session, old.watchWrist != wrist else { return }
         app.settings.watchWrist = wrist
         session?.watchWrist = wrist
-        (hits, names, lookedAt) = ([], [:], -.infinity)
+        (hits, shown, names, lookedAt) = ([], [], [:], -.infinity)
         let (namer, info) = (namer, session ?? old)
         Task { await namer.warmUp(info) }
     }
@@ -206,9 +227,11 @@ final class LiveModel {
     private func watch(_ info: SessionInfo, joinedLate: Bool) {
         session = info
         self.joinedLate = joinedLate
+        every = app.settings.liveInterval
         feed = LiveFeed()
-        playhead = LivePlayhead()
-        (hits, names, top, hole, heardAt, lookedAt) = ([], [:], 0, nil, nil, -.infinity)
+        playhead = LivePlayhead(every: every)
+        drip = LiveDrip()
+        (picture, hits, shown, names, top, hole, heardAt, lookedAt) = ([], [], [], [:], 0, nil, nil, -.infinity)
         let namer = namer
         Task { await namer.warmUp(info) }
         (recordsSince, isConfirmed) = (nil, false)
@@ -238,7 +261,7 @@ final class LiveModel {
 
     private func publish(isOver: Bool = false) {
         guard let session, publisher.isOn, feed.firstT != nil || isOver else { return }
-        publisher.offer(WebLive(info: session, isOver: isOver, feed: feed, hits: hits))
+        publisher.offer(WebLive(info: session, isOver: isOver, every: every, feed: feed, hits: hits))
     }
 
     private func publishEnd() {
@@ -249,7 +272,7 @@ final class LiveModel {
 
     private func push(wantsRecording: Bool = true, live: Bool = true, stored: Bool) {
         guard let session, stored || step == .playing || step == .opening else { return }
-        source.push(PhoneState(session: session, wantsRecording: wantsRecording, camera: .off, live: live), stored: stored)
+        source.push(PhoneState(session: session, wantsRecording: wantsRecording, camera: .off, live: live ? every : nil), stored: stored)
     }
 
     // MARK: The wrist
@@ -258,15 +281,30 @@ final class LiveModel {
         guard step == .playing, packet.sessionID == session?.sessionID else { return }
         let now = clock()
         let missed = feed.missed
+        let known = feed.samples.last?.t ?? -.infinity
         feed.receive(packet)
         if feed.missed > missed { hole = (Double(feed.missed - missed) / TennisConfig.sampleRate, now) }
         heardAt = now
         guard let newest = feed.samples.last else { return }
         playhead.note(newest: newest.t, at: now)
-        top = max(top, packet.samples.lazy.map(\.gyroDPS).max() ?? 0)
-        if session?.measuresSwing == true { showSwings() }
+        drip.add(Array(feed.samples.drop { $0.t <= known }))
+        if session?.measuresSwing == true { showSwings() } else { pour() }
         publish()
         Task { await nameNew() }
+    }
+
+    /// Gives the picture the parts it is about to reach, and the screen the strokes it has reached. Packets of 0.2 s are such parts already
+    /// and are not kept waiting.
+    func pour() {
+        guard step == .playing, let edge = playhead.time(at: clock()) else { return }
+        let isDirect = every == .fifth
+        while let part = drip.next(reached: isDirect ? .infinity : edge + Self.ahead) {
+            picture += part
+            top = max(top, part.lazy.map(\.gyroDPS).max() ?? 0)
+            if let last = part.last { picture.removeFirst(picture.partitioningIndex { $0.t >= last.t - Self.pictureSeconds }) }
+        }
+        let reached = isDirect ? hits : hits.filter { $0.t <= edge }
+        if reached != shown { shown = reached }
     }
 
     /// The speed is on the screen from the first peak on, whether or not a name follows.
@@ -275,6 +313,7 @@ final class LiveModel {
             let name = names[stroke.id]
             return LiveHit(id: stroke.id, t: stroke.t, kind: name?.kind, confidence: name?.confidence, peakDPS: stroke.peakDPS, isSettled: stroke.isSettled && name != nil)
         }
+        pour()
     }
 
     /// One round at a time.
@@ -301,15 +340,18 @@ final class LiveModel {
 
     private func scan(_ session: SessionInfo) async {
         // With every packet: here the model comes first, and half a second between two looks is more than the way to the web can spare.
-        guard let newest = feed.samples.last?.t, newest > lookedAt else { return }
-        lookedAt = newest
-        let settled = hits.filter(\.isSettled)
-        var found = await namer.scan(feed.samples, after: settled.last?.t ?? -.infinity, info: session)
-        guard isWatching(session) else { return }
-        let ids = LiveStroke.ids(for: found.map(\.t), from: hits.filter { !$0.isSettled }.map { ($0.id, $0.t) })
-        for index in found.indices { found[index].id = ids[index] }
-        hits = settled + found
-        publish()
+        while let newest = feed.samples.last?.t, newest > lookedAt {
+            let seen = lookedAt
+            lookedAt = newest
+            let settled = hits.filter(\.isSettled)
+            var found = await namer.scan(feed.samples, seen: seen, after: settled.last?.t ?? -.infinity, info: session)
+            guard isWatching(session) else { return }
+            let ids = LiveStroke.ids(for: found.map(\.t), from: hits.filter { !$0.isSettled }.map { ($0.id, $0.t) })
+            for index in found.indices { found[index].id = ids[index] }
+            hits = settled + found
+            pour()
+            publish()
+        }
     }
 
     /// The names came for a session that is still on the screen, with the Watch on the wrist they were made for.
@@ -319,10 +361,19 @@ final class LiveModel {
 
     func state() -> LiveState {
         let now = clock()
-        return LiveState(stage: stage, signal: LiveSignal(heardAt: heardAt, openedAt: openedAt, hole: hole, now: now), isReachable: source.availability == .reachable,
+        // After Stop nothing is drawn any more, and every stroke counts.
+        let hits = step == .playing ? shown : hits
+        return LiveState(stage: stage, signal: LiveSignal(heardAt: heardAt, openedAt: openedAt, hole: hole, every: every, now: now), delay: delay(at: now), isReachable: source.availability == .reachable,
                          latest: hits.last, strokes: hits.strokeCount, kinds: hits.kindCounts,
                          joinedLate: joinedLate, bpm: feed.bpm, seconds: recordsSince.map { Date().timeIntervalSince($0) },
                          measuresSwing: session?.measuresSwing ?? true, web: web)
+    }
+
+    private func delay(at now: Double) -> LiveDelay? {
+        guard !picture.isEmpty, let held = playhead.held(at: now) else { return nil }
+        // `quickest` compares the clock of the samples with the one of this model; both belong to a real time.
+        let trip = playhead.quickest.flatMap { lag in feed.clockOffset.map { lag + unix() - now - $0 } }
+        return LiveDelay(held: held, trip: trip)
     }
 
     private var web: LiveWeb? { LiveWeb(publisher.cloud, hasArrived: publisher.hasArrived) }

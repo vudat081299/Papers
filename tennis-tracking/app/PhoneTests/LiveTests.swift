@@ -13,7 +13,7 @@ final class LiveTests: XCTestCase {
 
     func testTheSignalSaysHowLongItIsGone() {
         func signal(_ heardAt: Double?, hole: (Double, Double)? = nil, now: Double) -> LiveSignal {
-            LiveSignal(heardAt: heardAt, openedAt: 100, hole: hole.map { (seconds: $0.0, at: $0.1) }, now: now)
+            LiveSignal(heardAt: heardAt, openedAt: 100, hole: hole.map { (seconds: $0.0, at: $0.1) }, every: .fifth, now: now)
         }
         XCTAssertEqual(signal(nil, now: 105), .waiting)
         XCTAssertEqual(signal(nil, now: 112), .lost(12))
@@ -24,6 +24,30 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(signal(204, hole: (0.2, 204), now: 204.5), .good, "nobody sees a fifth of a second")
         XCTAssertEqual(LiveSignal.lost(3).text, "Mất sóng 3 giây")
         XCTAssertEqual(LiveState(stage: .playing, signal: .lost(12)).waiting, "Đưa iPhone lại gần Watch", "nobody is asked to hit a ball that cannot be seen")
+    }
+
+    func testRarePacketsAreNotTakenForALostSignal() {
+        for every in LiveInterval.allCases {
+            func signal(_ silence: Double) -> LiveSignal { LiveSignal(heardAt: 100, openedAt: 0, hole: nil, every: every, now: 100 + silence) }
+            XCTAssertEqual(signal(every.seconds * 1.4), .good, "\(every)")
+            let lost = max(2, 2 * every.seconds + 1)
+            // One packet that did not come.
+            XCTAssertEqual(signal(lost - 0.1), every == .fifth ? .good : .late)
+            XCTAssertEqual(signal(lost), .lost(Int(lost)))
+            XCTAssertEqual(LiveSignal(heardAt: nil, openedAt: 0, hole: nil, every: every, now: every.seconds * 1.5), .waiting)
+        }
+        XCTAssertEqual(LiveSignal.late.text, "Đang chờ Watch")
+    }
+
+    func testTheDelayIsMeasuredOnlyWithClocksThatFit() {
+        XCTAssertEqual(LiveDelay(held: 1.2, trip: 0.2).text, "trễ 1,4 giây")
+        XCTAssertEqual(LiveDelay(held: 1.5, trip: -0.3).text, "trễ khoảng 1,5 giây", "nothing arrives before it was sent")
+        XCTAssertEqual(LiveDelay(held: 1.5, trip: 40).text, "trễ khoảng 1,5 giây")
+        XCTAssertEqual(LiveDelay(held: 1.5, trip: nil).text, "trễ khoảng 1,5 giây")
+        var state = LiveState(stage: .playing, signal: .good)
+        XCTAssertEqual(state.curveCaption, "Cổ tay xoay, 6 giây gần nhất")
+        state.delay = LiveDelay(held: 1.2, trip: 0.2)
+        XCTAssertEqual(state.curveCaption, "Cổ tay xoay, 6 giây gần nhất, trễ 1,4 giây")
     }
 
     // MARK: The curve
@@ -137,6 +161,7 @@ final class LiveTests: XCTestCase {
         let app = AppModel(repository: try SessionFixture().repository, support: SessionFixture.temporary())
         app.settings.racketHand = .right
         app.settings.watchWrist = .right
+        app.settings.liveInterval = .fifth
         let watch = FakeWatch()
         return (LiveModel(app: app, source: watch, namer: LiveNamer { _ in LiveNamer.Loaded(model: ByDirection()) }), watch, app)
     }
@@ -172,7 +197,7 @@ final class LiveTests: XCTestCase {
         let info = try XCTUnwrap(watch.started.first)
         XCTAssertEqual(watch.pushed.last?.session, info)
         XCTAssertEqual(watch.pushed.last?.camera, .off)
-        XCTAssertEqual(watch.pushed.last?.live, true)
+        XCTAssertEqual(watch.pushed.last?.live, .fifth)
         XCTAssertEqual(model.state().stage, .playing)
         XCTAssertEqual(model.state().waiting, "Đang chờ số đo từ Watch…")
 
@@ -258,7 +283,7 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(state.signal, .waiting, "a packet of another session")
 
         model.close()
-        XCTAssertEqual(watch.pushed.last?.live, false)
+        XCTAssertNil(watch.pushed.last?.live)
         XCTAssertEqual(watch.pushed.last?.wantsRecording, true)
         XCTAssertNil(watch.onLive)
     }

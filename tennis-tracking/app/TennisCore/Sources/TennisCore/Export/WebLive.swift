@@ -50,7 +50,6 @@ public struct WebLive: Encodable, Equatable, Sendable {
 
     public static let version = 1
     public static let maxStrokes = 12
-    static let curveSeconds = 3.0
     static let curveStepS = 0.04
 
     public var sessionID: String
@@ -59,26 +58,32 @@ public struct WebLive: Encodable, Equatable, Sendable {
     public var measuresSwing: Bool
     public var bpm: Int?
     public var count: Int
+    /// The page draws this much later, so that it always has something left to draw.
+    public var everyS: Double
     public var curve: Curve
     public var strokes: [Stroke]
 
     /// `strokes`: in time order; only the last ones are kept. `count`: of the whole session.
-    public init(info: SessionInfo, state: State, feed: LiveFeed, count: Int, strokes: [Stroke]) {
+    public init(info: SessionInfo, state: State, every: LiveInterval = .standard, feed: LiveFeed, count: Int, strokes: [Stroke]) {
         sessionID = info.sessionID
         startedAt = info.startedAt
         self.state = state
         measuresSwing = info.measuresSwing
         bpm = feed.bpm
         self.count = count
-        curve = Self.curve(feed.samples, firstT: feed.firstT ?? 0)
+        everyS = every.seconds
+        curve = Self.curve(feed.samples, firstT: feed.firstT ?? 0, seconds: Self.curveSeconds(every))
         self.strokes = strokes.suffix(Self.maxStrokes)
     }
 
+    /// Rows replace each other, so each one has to reach back behind the packet before.
+    static func curveSeconds(_ every: LiveInterval) -> Double { max(3, 2 * every.seconds) }
+
     /// The points lie on whole steps from the first sample on, so a point has the same speed in every row that carries it.
-    static func curve(_ samples: [MotionSample], firstT: Double) -> Curve {
+    static func curve(_ samples: [MotionSample], firstT: Double, seconds: Double) -> Curve {
         guard let last = samples.last else { return Curve(toS: 0, stepS: curveStepS, dps: []) }
         let end = Int(((last.t - firstT) / curveStepS + 1e-6).rounded(.down))
-        let begin = max(0, end - Int((curveSeconds / curveStepS).rounded()) + 1)
+        let begin = max(0, end - Int((seconds / curveStepS).rounded()) + 1)
         guard begin <= end else { return Curve(toS: 0, stepS: curveStepS, dps: []) }
         let dps = (begin...end).map { speed(at: firstT + Double($0) * curveStepS, in: samples) }
         return Curve(toS: WebSession.rounded(Double(end) * curveStepS, 1000), stepS: curveStepS, dps: dps)
@@ -96,7 +101,7 @@ public struct WebLive: Encodable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case v, sessionID = "session_id", startedAt = "started_at", state, measuresSwing = "measures_swing", bpm, count, curve, strokes
+        case v, sessionID = "session_id", startedAt = "started_at", state, measuresSwing = "measures_swing", bpm, count, everyS = "every_s", curve, strokes
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -108,6 +113,7 @@ public struct WebLive: Encodable, Equatable, Sendable {
         try box.encode(measuresSwing, forKey: .measuresSwing)
         try box.encode(bpm, forKey: .bpm)
         try box.encode(count, forKey: .count)
+        try box.encode(everyS, forKey: .everyS)
         try box.encode(curve, forKey: .curve)
         try box.encode(strokes, forKey: .strokes)
     }

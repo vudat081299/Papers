@@ -10,6 +10,7 @@ struct SettingsView: View {
         SheetPage("Cài đặt", exit: .done, detents: [.large]) {
             Card("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
             filming
+            live
             HeartMaxCard(settings: app.settings)
             CardFrame("Tài khoản") { CardPart { AccountRow(cloud: app.cloud) } }
             devices
@@ -23,6 +24,13 @@ struct SettingsView: View {
             CardPart {
                 NavigationLink { CaptureOptionsView(settings: app.settings) } label: { RowLabel("Số hình mỗi giây, màn hình, tiết kiệm pin", symbol: "video") }.buttonStyle(.plain)
             }
+        }
+    }
+
+    private var live: some View {
+        CardFrame("Xem trực tiếp") {
+            OptionRow("Nhịp gửi trực tiếp", LiveInterval.allCases.map { ($0, $0.name) }, Bindable(app.settings).liveInterval,
+                      note: "Hình trễ \(app.settings.liveInterval.expectedDelay) so với lúc vung. Gửi thưa thì Watch đỡ việc, hình trễ hơn.")
         }
     }
 

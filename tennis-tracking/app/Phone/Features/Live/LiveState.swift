@@ -22,6 +22,8 @@ struct LiveState: Equatable {
 
     var stage: Stage
     var signal = LiveSignal.waiting
+    /// `nil` before there is a picture.
+    var delay: LiveDelay?
     /// The Watch would hear a request now.
     var isReachable = true
     var latest: LiveHit?
@@ -48,7 +50,7 @@ struct LiveState: Equatable {
         switch signal {
         case .waiting: return "Đang chờ số đo từ Watch…"
         case .lost: return "Đưa iPhone lại gần Watch"
-        case .good, .recovered: return "Đánh một cú"
+        case .good, .late, .recovered: return "Đánh một cú"
         }
     }
 
@@ -56,7 +58,7 @@ struct LiveState: Equatable {
     var curveCaption: String {
         switch signal {
         case .lost, .recovered: return "Phần thiếu Watch sẽ gửi sau"
-        case .waiting, .good: return "Cổ tay xoay, \(Int(LiveScale.seconds)) giây gần nhất"
+        case .waiting, .good, .late: return "Cổ tay xoay, \(Int(LiveScale.seconds)) giây gần nhất" + (delay.map { ", \($0.text)" } ?? "")
         }
     }
 
@@ -91,25 +93,28 @@ enum LiveSignal: Equatable {
     /// Nothing has come yet.
     case waiting
     case good
+    /// The next packet should be here, and the picture has nothing more to draw. One packet may well get lost.
+    case late
     /// Back again, with this many seconds missing in the picture.
     case recovered(Int)
     /// Nothing for this many seconds.
     case lost(Int)
 
-    /// Longer than the pauses between two packets, even when one of them is late.
-    static let lostAfter = 2.0
     /// How long a loss is still worth a word.
     static let recoveredFor = 8.0
 
     /// `heardAt`, `openedAt`, `now` on one clock. `hole`: the last stretch of samples that did not come, and when that was noticed.
-    init(heardAt: Double?, openedAt: Double, hole: (seconds: Double, at: Double)?, now: Double) {
+    init(heardAt: Double?, openedAt: Double, hole: (seconds: Double, at: Double)?, every: LiveInterval, now: Double) {
         guard let heardAt else {
-            self = now - openedAt < 10 ? .waiting : .lost(Int(now - openedAt))
+            self = now - openedAt < max(10, 3 * every.seconds) ? .waiting : .lost(Int(now - openedAt))
             return
         }
         let silence = now - heardAt
-        if silence >= Self.lostAfter {
+        // Longer than the pause around one packet that did not come.
+        if silence >= max(2, 2 * every.seconds + 1) {
             self = .lost(Int(silence))
+        } else if every != .fifth, silence >= 1.5 * every.seconds {
+            self = .late
         } else if let hole, hole.seconds >= 1, now - hole.at < Self.recoveredFor {
             self = .recovered(Int(hole.seconds.rounded()))
         } else {
@@ -121,6 +126,7 @@ enum LiveSignal: Equatable {
         switch self {
         case .waiting: return "Watch đang ghi"
         case .good: return "Trực tiếp"
+        case .late: return "Đang chờ Watch"
         case .recovered(let seconds): return "Đã nối lại, hở \(seconds) giây"
         case .lost(let seconds): return "Mất sóng \(seconds) giây"
         }

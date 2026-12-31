@@ -32,7 +32,7 @@ struct PhoneSide {
 
     /// What the iPhone films or waits to show live at this moment, as far as the Watch can tell. A Start here joins it.
     var openSession: SessionInfo? {
-        guard let state, state.wantsRecording, state.camera != .off || state.live, silence < state.trustedSeconds else { return nil }
+        guard let state, state.wantsRecording, state.camera != .off || state.live != nil, silence < state.trustedSeconds else { return nil }
         return state.session
     }
 
@@ -52,10 +52,10 @@ struct PhoneSide {
     /// It has spoken of this session and has a camera on it.
     func films(_ id: String) -> Bool { state?.session.sessionID == id && state?.camera != .off }
 
-    /// Somebody has the live screen open there. Not believed for long: it says so every three seconds.
-    func watchesLive(_ id: String) -> Bool {
-        guard let state, state.session.sessionID == id, state.wantsRecording else { return false }
-        return state.live && silence < Self.liveSilenceSeconds
+    /// How often packets are wanted there; `nil` while nobody has the live screen open. Not believed for long: it says so every three seconds.
+    func watchesLive(_ id: String) -> LiveInterval? {
+        guard let state, state.session.sessionID == id, state.wantsRecording, silence < Self.liveSilenceSeconds else { return nil }
+        return state.live
     }
 
     private static let liveSilenceSeconds = 12.0

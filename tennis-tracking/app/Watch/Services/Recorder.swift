@@ -148,15 +148,16 @@ final class Recorder {
 
     // MARK: Live
 
-    /// Sends the wrist to the iPhone as it moves, or stops doing so. Changes nothing about the recording.
-    func setLive(_ isWanted: Bool, session id: String, over link: PhoneLink) {
-        guard isWanted != (live != nil) else { return }
-        guard isWanted, let pipeline, let clock else {
+    /// Sends the wrist to the iPhone this often, or with `nil` no longer. Changes nothing about the recording.
+    func setLive(_ every: LiveInterval?, session id: String, over link: PhoneLink) {
+        if let every, let live { return live.set(every) }
+        guard every != nil || live != nil else { return }
+        guard let every, let pipeline, let clock else {
             live = nil
             pipeline?.stopLive()
             return
         }
-        let sender = LiveSender(sessionID: id, clockOffset: clock.offset, link: link)
+        let sender = LiveSender(sessionID: id, clockOffset: clock.offset, every: every, link: link)
         if let lastBPM { sender.note(bpm: lastBPM) }
         live = sender
         pipeline.startLive { sender.add($0) }

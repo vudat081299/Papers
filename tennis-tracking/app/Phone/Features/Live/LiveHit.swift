@@ -35,8 +35,8 @@ struct LiveHit: Equatable, Sendable, Identifiable {
 }
 
 extension WebLive {
-    init(info: SessionInfo, isOver: Bool, feed: LiveFeed, hits: [LiveHit]) {
-        self.init(info: info, state: isOver ? .over : .playing, feed: feed, count: hits.strokeCount,
+    init(info: SessionInfo, isOver: Bool, every: LiveInterval, feed: LiveFeed, hits: [LiveHit]) {
+        self.init(info: info, state: isOver ? .over : .playing, every: every, feed: feed, count: hits.strokeCount,
                   strokes: hits.suffix(Self.maxStrokes).map { $0.web(firstT: feed.firstT ?? $0.t, clockOffset: feed.clockOffset ?? 0) })
     }
 }

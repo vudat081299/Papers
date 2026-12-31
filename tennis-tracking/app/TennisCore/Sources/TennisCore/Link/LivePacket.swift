@@ -2,7 +2,8 @@ import Foundation
 
 /// New samples on their way to the iPhone while the session is played (`TLIV`, SPEC section 3). Only to look at: the files bring all of it again.
 public struct LivePacket: Equatable, Sendable {
-    public static let maxSamples = 100
+    /// 5 s and some more, about 38 KB.
+    public static let maxSamples = 600
     static let headerSize = 48
     private static let magic = Data("TLIV".utf8)
     private static let version: UInt16 = 1

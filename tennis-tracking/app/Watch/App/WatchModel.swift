@@ -437,9 +437,9 @@ final class WatchModel {
 
     private func updateLive() {
         guard phase == .recording, let id = recording?.info.sessionID else { return }
-        let isLive = phone.watchesLive(id)
-        recorder.setLive(isLive, session: id, over: link)
-        outbox.setLive(isLive ? id : nil)
+        let every = phone.watchesLive(id)
+        recorder.setLive(every, session: id, over: link)
+        outbox.setLive(every == nil ? nil : id)
     }
 
     // MARK: - The block of a trial

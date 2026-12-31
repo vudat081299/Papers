@@ -25,13 +25,14 @@ private final class PretendWatch: LiveSource {
     private(set) var statusDate: Date?
     var onLive: ((LivePacket) -> Void)?
     private var play: Task<Void, Never>?
+    private var outlet = LiveOutlet()
 
     func openWatchApp() async -> String? {
         try? await Task.sleep(for: .seconds(1.5))
         return nil
     }
 
-    func push(_ state: PhoneState, stored: Bool) {}
+    func push(_ state: PhoneState, stored: Bool) { outlet.every = state.live ?? outlet.every }
 
     func start(_ info: SessionInfo, byPlayer: Bool) async -> LinkReply {
         play = Task { [weak self] in
@@ -42,10 +43,16 @@ private final class PretendWatch: LiveSource {
                 let samples = (sent..<(sent + 20)).map(Self.sample)
                 sent += 20
                 guard sent % 3000 > 400 || sent < 3000 else { continue }
-                self?.onLive?(LivePacket(sessionID: info.sessionID, clockOffset: 0, samples: samples, bpm: 118 + sent / 400))
+                self?.send(samples, of: info.sessionID, bpm: 118 + sent / 400)
             }
         }
         return LinkReply(ok: true)
+    }
+
+    private func send(_ samples: [MotionSample], of id: String, bpm: Int) {
+        outlet.add(samples)
+        guard let packet = outlet.next(), let newest = packet.last else { return }
+        onLive?(LivePacket(sessionID: id, clockOffset: Date().timeIntervalSince1970 - newest.t, samples: packet, bpm: bpm))
     }
 
     func stop(_ sessionID: String) async -> LinkReply {

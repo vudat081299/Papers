@@ -123,12 +123,12 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 |---|---|---|
 | iPhone → Watch | HealthKit `startWatchApp` | mở app trên Watch; phiên đi theo hai dòng dưới |
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player, resume?}`, `{type: "stop", session_id}`; trả lời `{ok, reason, code?}`; `resume: true`: iPhone đã có buổi này từ trước; `code: "gone"`: Watch không còn buổi ấy |
-| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, resume?, block?, live?, sent_at}`; `resume: true`: như trong `start`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `block`: `{block_id, number, total, title, way, strokes, running}` |
+| iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, resume?, block?, live?, live_every?, sent_at}`; `resume: true`: như trong `start`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `live_every`: Watch gửi một gói mỗi 0.2, 1, 2 hay 5 giây, thiếu hoặc lạ thì là 1; `block`: `{block_id, number, total, title, way, strokes, running}` |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?}`; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 130 giây trước `swings_until`, nên mất sóng hai phút vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
 | Watch → iPhone | `sendMessage` | `{type: "request", session_id, action: "go_on"/"stop"}`; trả lời ngay `{ok, reason}`: iPhone có làm hay không, chưa phải đã làm xong |
-| Watch → iPhone | `sendMessageData`, 5 lần một giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
+| Watch → iPhone | `sendMessageData`, một gói mỗi `live_every` giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
 | Watch → iPhone | `transferFile`, từng chunk, rồi manifest, rồi `jolts.tjlt` | metadata `{type: "chunk"/"jolts"/"manifest"/"log", session_id, index, crc32, count, session}` |
 
 Bắt đầu và dừng:
@@ -196,13 +196,28 @@ Xem trực tiếp:
 
 - Gói `TLIV`, little-endian. Header 48 byte: 4 byte `TLIV`; u16 version = 1; u16 header_size = 48; 16 byte UUID phiên; f64 `clock_offset`; u32 count; u16 `absent`; u16 bpm (0: chưa có); f64 `sent_at` (Unix). Sau đó là `count` mẫu, cách ghi như `.tmot`.
 - Đường này chỉ để xem. Dữ liệu của phiên luôn đến bằng file, nên rớt gói không mất gì; số thứ tự `seq` cho iPhone bỏ mẫu trùng và đếm mẫu chưa tới.
-- Mỗi gói tối đa 100 mẫu. Watch còn quá 1 giây mẫu chưa gửi thì bỏ phần cũ nhất khỏi đường này.
-- iPhone trả lời từng gói. Watch để tối đa ba gói chưa có trả lời; gói quá 5 giây coi là mất.
+- Nhịp gửi do người chơi chọn ở Cài đặt của iPhone, mặc định 1 giây. Màn mở lần sau thì dùng nhịp mới; Watch đang gửi thì đổi ngay khi nhận `live_every` mới, không mất mẫu.
+- Mỗi gói tối đa 600 mẫu (5 giây là 500 mẫu, 32 KB). Watch bỏ khỏi đường này các mẫu chưa gửi cũ hơn 2 nhịp, ít nhất 2 giây. Watch dừng ghi thì phần chưa gửi bị bỏ.
+- iPhone trả lời từng gói. Watch để tối đa ba gói chưa có trả lời; gói quá 2 nhịp, ít nhất 5 giây, coi là mất.
 - iPhone im 12 giây thì Watch thôi gửi gói.
-- iPhone giữ 10 giây mẫu gần nhất trong bộ nhớ, không ghi xuống đĩa.
+- iPhone giữ 20 giây mẫu gần nhất trong bộ nhớ, không ghi xuống đĩa.
+- Tìm cú, gọi tên cú, nhịp tim và dòng `live` lên web dùng gói gốc ngay khi tới. Mỗi cú gọi tên một lần.
+- Phần vẽ: `LiveDrip` chia gói thành phần 0.2 giây theo giờ của mẫu (gói 5 giây thành 25 phần); `LivePlayhead` giữ một mốc giờ chạy đều là mép phải của hình; phần nào được đưa cho hình 0.2 giây trước khi mép tới nó. Chỉ có một chỗ quyết định độ trễ là `LivePlayhead`. Số cú, tên cú, tốc độ hiện khi mép tới cú.
+- Mép phải đi sau mẫu mới nhất 1.5 nhịp cộng thời gian gói đi; gói tới không đều thì lùi thêm, tối đa 2 nhịp, nhanh chậm không quá 10%. Nhịp 0.2: 0.3 giây, tới 2 giây, 20%; gói đưa thẳng cho hình, cú hiện ngay khi thấy đỉnh, không chờ mép.
+
+  | Nhịp gửi | Hình trễ so với lúc vung |
+  |---|---|
+  | 0.2 giây | chừng 0.5 giây |
+  | 1 giây | 1–2 giây |
+  | 2 giây | 2–4 giây |
+  | 5 giây | 5–10 giây |
+
+- Các số này tính khi gói đi mất dưới 0.3 giây; chưa đo trên máy thật.
+- Gói mất hay tới quá muộn: hình không lùi, không đứng, chỗ thiếu là khoảng hở. Quá 1.5 nhịp không có gói: “Đang chờ Watch” (nhịp 0.2 thì không báo). Quá 2 nhịp cộng 1 giây, ít nhất 2 giây: “Mất sóng”. Vậy mất đúng một gói không bị báo mất sóng.
+- Độ trễ trên màn: giờ Unix của iPhone trừ (`t` ở mép phải cộng `clock_offset`). Chỉ tin khi mẫu mới nhất của gói đi nhanh nhất gần đây có tuổi 0–0.5 giây theo cách tính ấy: số âm là hai đồng hồ lệch, số lớn là lệch hoặc đường truyền chậm, không phân biệt được. Không tin được thì ghi “trễ khoảng”, là phần trễ do nhịp gửi và để dành, chưa gồm thời gian gói đi. Hai đồng hồ lệch dưới nửa giây thì không phát hiện được, và số hiện ra lệch theo chừng ấy.
 - Màn xem trực tiếp mở được khi Watch đang ghi một mình, hoặc tự gửi `start` với `camera: "off"`. Đang quay bằng camera thì không mở được màn này. Đóng màn thì Watch vẫn ghi tiếp.
 - Buổi không quay đã dừng là hết: iPhone gửi `recording: false`, Start sau đó trên Watch là phiên mới.
-- Tốc độ vung hiện ngay khi thấy đỉnh, tên cú tới sau; chưa có tên hoặc thiếu mẫu để đặt tên thì ghi "Cú".
+- Tốc độ vung có ngay khi thấy đỉnh, tên cú tới sau; chưa có tên hoặc thiếu mẫu để đặt tên thì ghi "Cú".
 - Đỉnh chốt khi không mẫu nào tới sau đổi được nó nữa: đỉnh cao nhất trong ±0.8 giây chốt lúc có mẫu 0.8 giây sau nó, dù người chơi còn vung tiếp. Danh sách cuối đúng như luật Tìm cú.
 - Đỉnh cao hơn của cùng cú vung thay đỉnh chưa chốt thì giữ `id` cũ.
 - Cú vung mà model cho là `none` vẫn hiện, ghi "Vung vợt", không tính vào số cú.
@@ -649,7 +664,7 @@ public final class MotionChunkWriter { init(directory: URL, sessionID: String, s
 public final class RecordingPipeline { init(writer:, timeShift:, interval:, onChunkClosed:, onProgress:, onFailure:)
   // onChunkClosed: mỗi chunk vừa đóng, và lúc start() mọi chunk có từ trước; chunk cuối đi cùng manifest nên không báo
   func addHeart(_ t: Double, bpm: Double);  func setEnergy(_ kcal: Double);  func setDistance(_ m: Double)      // t: giờ cảm biến, chưa cộng timeShift; năng lượng, quãng đường của lần tập này
-  func startLive(_: ([MotionSample]) -> Void);  func stopLive() }               // mỗi 0,2 giây, cho LiveOutlet
+  func startLive(_: ([MotionSample]) -> Void);  func stopLive() }               // mỗi 0,2 giây, cho LiveOutlet, dù nhịp gửi là bao nhiêu
 public enum FrameTimes { static func encode(_: [Double]) -> Data;  static func decode(_: Data) throws -> [Double] }
 public enum CRC32 { static func checksum(_: Data) -> UInt32 }
 public struct SessionStore { init(root: URL);  func directory(_ id: String) -> URL;  func list() throws -> [SessionInfo]
@@ -706,10 +721,12 @@ public enum PlayFinder { static func plays(hits: [Double], strokes: [Double], lo
 public struct HitListener { init(sampleRate: Double, ratio: Double, minLoudness: Double);  mutating func add(_: [Float], at: Double) -> [Hit];  var heardUntil: Double? }   // tiếng mới tìm thấy
 public struct RallyState { init(_: CaptureOptions);  mutating func add(_: BallSign) -> Bool;  func playing(at: Double) -> [BallSign.Source];  func needs(_: ClosedRange<Double>) -> Bool }   // pha bóng từ các dấu
 public struct LivePacket { sessionID, clockOffset, samples, absent, bpm, sentAt;  static func encode(_: LivePacket) -> Data?;  static func decode(_: Data) throws -> LivePacket }
-public struct LiveOutlet { mutating func add(_: [MotionSample]);  mutating func next() -> [MotionSample]? }   // Watch
-public struct LiveWindow { mutating func open(now: Double) -> Int?;  mutating func close(_ ticket: Int) }   // Watch: số gói đang trên đường
+public enum LiveInterval: Double { case fifth, second, twoSeconds, fiveSeconds;  static let standard;  var seconds: Double }   // nhịp gửi; PhoneState.live
+public struct LiveOutlet { init(every: LiveInterval);  var every;  mutating func add(_: [MotionSample]);  mutating func next() -> [MotionSample]? }   // Watch; next() là nil khi chưa đủ một nhịp
+public struct LiveWindow { init(every: LiveInterval);  var every;  mutating func open(now: Double) -> Int?;  mutating func close(_ ticket: Int) }   // Watch: số gói đang trên đường
 public struct LiveFeed { mutating func receive(_: LivePacket);  firstT, samples, strokes: [LiveStroke], received, missed, bpm;  func samples(around: LiveStroke) -> [MotionSample]? }   // iPhone; LiveStroke { id, t, peakDPS, isSettled;  static func ids(for: [Double], from: [(id: Double, t: Double)]) -> [Double] }
-public struct WebLive { init(info: SessionInfo, state: State, feed: LiveFeed, count: Int, strokes: [Stroke]) }   // `data` của bảng `live`, mục 8
+public struct LiveDrip { mutating func add(_: [MotionSample]);  mutating func next(reached: Double) -> [MotionSample]? }   // iPhone: chia gói thành phần 0,2 giây cho hình
+public struct WebLive { init(info: SessionInfo, state: State, every: LiveInterval, feed: LiveFeed, count: Int, strokes: [Stroke]) }   // `data` của bảng `live`, mục 8
 public struct WristPath { static func side(_: [MotionSample]) -> Int }                                         // mục Đường cổ tay
 public struct WristRecord { init(_: [MotionSample], around: Double, side: Int, hand: Hand);  snapS, wrist, heightDeg, rollDeg }   // bốn khoá của mỗi cú; `wrist` đã đóng gói
 public struct StrokeGroups { init?(wrists: [String], ends: [Int]);  let state: State;  let letters: [String?] }   // mục Nhóm cú; một tay × một loại cú, cũ trước
@@ -957,24 +974,25 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 
 ### Trực tiếp lên web
 
-Yêu cầu: vung vợt xong, cú ấy hiện trên trang web đang mở trong **tối đa 3 giây**.
+Yêu cầu: vung vợt xong, cú ấy hiện trên trang web đang mở trong **tối đa 3 giây**. Chỉ bảo đảm ở nhịp gửi 0.2 giây; các nhịp khác cộng thêm tới gần một nhịp, nên cú chậm nhất ở nhịp 1 giây có thể vượt một chút, ở 2 và 5 giây thì chắc chắn có cú vượt.
 
 Bảng `live`: `user_id` (khoá chính), `session_id, data, updated_at`; mỗi người một dòng, cùng luật phân quyền. iPhone ghi đè bằng upsert khi màn Xem trực tiếp đang mở, đã đăng nhập, đã đồng ý gửi và đang bật tự đồng bộ.
 
 ```text
 { v: 1, session_id, started_at,
   state: "playing" / "over",
-  measures_swing, bpm / null, count,
-  curve: { to_s, step_s: 0.04, dps: [...] },      3 giây gần nhất, số nguyên hoặc null
+  measures_swing, bpm / null, count, every_s,
+  curve: { to_s, step_s: 0.04, dps: [...] },      2 × every_s giây gần nhất, ít nhất 3, số nguyên hoặc null
   strokes: [{ id, t_s, at, kind / null, confidence / null, swing_dps / null, settled }] }   12 cú gần nhất, cũ trước
 ```
 
 - `t_s`, `to_s`: giây từ mẫu đầu tiên iPhone nhận được của phiên; `at`: giờ Unix của cú. `id` là chuỗi. `kind: null`: chưa có tên; kèm `settled: true` thì là không đặt được tên, hoặc cú vung mà model không coi là cú đánh. `settled: false`: còn có thể đổi. `id` không đổi khi cú được chốt hay có tên.
+- `every_s`: nhịp gửi của Watch. Web vẽ đường cổ tay trễ 0.86 + 1.2 × `every_s` giây, để lúc nào cũng còn số để vẽ. Dòng không có trường này là từ app cũ, coi là 0.2.
 - `count`: số cú đã chốt, không tính cú vung mà model không coi là cú đánh.
-- iPhone gửi ngay khi có cú mới, cú đổi tốc độ hoặc cú có tên, còn lại 0.5 giây một lần; mỗi lúc chỉ một lần gửi đang chạy, chờ xong thì gửi trạng thái mới nhất. Mỗi lần gửi chứa đủ 12 cú, nên hỏng một lần không mất cú nào.
+- iPhone gửi ngay khi có cú mới, cú đổi tốc độ hoặc cú có tên, còn lại mỗi khi có gói mới, không quá 0.5 giây một lần; mỗi lúc chỉ một lần gửi đang chạy, chờ xong thì gửi trạng thái mới nhất. Mỗi lần gửi chứa đủ 12 cú, nên hỏng một lần không mất cú nào.
 - Web đang mở hỏi dòng này 2 giây một lần; đang `playing` thì 0.5 giây một lần. `updated_at` cũ hơn 15 giây thì coi là mất tín hiệu, không phải đang đánh.
 - Mỗi lần gửi chờ máy chủ tối đa 3 giây; hỏng thì 0.5 giây sau gửi trạng thái mới nhất. Đường này không chờ lượt đồng bộ thường và không chặn nó.
 - Đóng màn khi Watch còn ghi thì iPhone thôi gửi, không ghi `over`.
 - Dòng `live` bị máy chủ bỏ khi buổi ấy được gửi vào `sessions` hay bị xoá khỏi đó; dòng im quá một giờ thì bỏ ở lần ghi `sessions` kế tiếp của người ấy.
 - Hết phiên: iPhone ghi `over`, rồi đồng bộ buổi ấy ngay khi phân tích xong; web thấy `over` thì hỏi danh sách buổi dày hơn cho tới khi buổi tới.
-- Ngân sách: chốt cú 0.8 s, gom gói và đường Watch → iPhone 0.6 s, gửi 0.5 s, web hỏi 0.5 s, mạng 0.4 s. Tốc độ vung hiện trước, tên cú tới sau.
+- Ngân sách ở nhịp 0.2: chốt cú 0.8 s, gom gói và đường Watch → iPhone 0.6 s, gửi 0.5 s, web hỏi 0.5 s, mạng 0.4 s. Tốc độ vung hiện trước, tên cú tới sau.

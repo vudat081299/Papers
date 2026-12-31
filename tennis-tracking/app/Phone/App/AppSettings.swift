@@ -16,6 +16,8 @@ final class AppSettings {
     var wideLens: Bool { didSet { store.set(wideLens, forKey: "wideLens") } }
     /// How the next session is filmed.
     var capture: CaptureOptions { didSet { store.set(try? JSONEncoder().encode(capture), forKey: "capture") } }
+    /// How often the Watch sends while the live screen is open.
+    var liveInterval: LiveInterval { didSet { store.set(liveInterval.seconds, forKey: "liveInterval") } }
     /// The player was told once, on a finished session, how much shorter it would have been.
     var playHintSeen: Bool { didSet { store.set(playHintSeen, forKey: "playHintSeen") } }
     /// Both only for the zones of the heart rate. The year never leaves this phone.
@@ -38,6 +40,7 @@ final class AppSettings {
         // The wide lens sees the whole baseline from 6 m; at 1x only about 7 of 11 m.
         wideLens = store.object(forKey: "wideLens") as? Bool ?? true
         capture = store.data(forKey: "capture").flatMap { try? JSONDecoder().decode(CaptureOptions.self, from: $0) } ?? Self.firstOptions(store)
+        liveInterval = (store.object(forKey: "liveInterval") as? Double).flatMap(LiveInterval.init(rawValue:)) ?? .standard
         playHintSeen = store.bool(forKey: "playHintSeen")
         birthYear = store.object(forKey: "birthYear") as? Int
         ownHeartMax = store.object(forKey: "ownHeartMax") as? Int

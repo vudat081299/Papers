@@ -220,13 +220,13 @@ public struct PhoneState: Equatable, Sendable {
     /// The iPhone has this session from before. A Watch without it must not begin it a second time, on its own either.
     public var resume: Bool
     public var block: BlockCue?
-    /// Somebody is watching the wrist on the iPhone, so the Watch sends `LivePacket`s.
-    public var live: Bool
+    /// Somebody is watching the wrist on the iPhone, so the Watch sends a `LivePacket` this often. `nil`: nobody watches.
+    public var live: LiveInterval?
     /// Unix time. A stored state can arrive hours later.
     public var sentAt: Double
 
     public init(session: SessionInfo, wantsRecording: Bool = true, camera: Camera = .filming, reason: String = "",
-                byPlayer: Bool = false, moved: Bool = false, resume: Bool = false, block: BlockCue? = nil, live: Bool = false,
+                byPlayer: Bool = false, moved: Bool = false, resume: Bool = false, block: BlockCue? = nil, live: LiveInterval? = nil,
                 sentAt: Double = Date().timeIntervalSince1970) {
         self.session = session; self.wantsRecording = wantsRecording; self.camera = camera
         self.reason = reason; self.byPlayer = byPlayer; self.moved = moved; self.resume = resume
@@ -241,7 +241,8 @@ public struct PhoneState: Equatable, Sendable {
                   byPlayer: dictionary["by_player"] as? Bool ?? false, moved: dictionary["moved"] as? Bool ?? false,
                   resume: dictionary["resume"] as? Bool ?? false,
                   block: (dictionary["block"] as? [String: Any]).flatMap(BlockCue.init(dictionary:)),
-                  live: dictionary["live"] as? Bool ?? false, sentAt: sentAt)
+                  live: dictionary["live"] as? Bool == true ? number(dictionary["live_every"]).flatMap(LiveInterval.init(rawValue:)) ?? .standard : nil,
+                  sentAt: sentAt)
     }
 
     var dictionary: [String: Any] {
@@ -251,7 +252,7 @@ public struct PhoneState: Equatable, Sendable {
         if byPlayer { result["by_player"] = true }
         if moved { result["moved"] = true }
         if resume { result["resume"] = true }
-        if live { result["live"] = true }
+        if let live { result.merge(["live": true, "live_every": live.seconds]) { $1 } }
         return result
     }
 

@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-live.js — hỏi dòng `live` của tài khoản (tennis-tracking/docs/SPEC.md, mục 8): 0.5 giây một lần khi đang đánh, 2 giây một lần khi chờ, dừng khi tab ẩn, mỗi lúc một lượt hỏi. Không đụng DOM.
    TD.liveFeed({changed(me)}) → me: {state, now, restart()}. state: none, playing, lost (quá 15 giây không có tin), over. now: dòng mới nhất đã đọc bằng TD.liveRow, hoặc null.
-   TD.liveRow(data) → {session, start, over, swing, bpm, count, curve: {to, step, v}, strokes: [{id, t, at, kind, swing, settled}]} hoặc null. kind null: tên còn đang tới; đã chốt mà vẫn không có tên thì là unknown. */
+   TD.liveRow(data) → {session, start, over, swing, bpm, count, every, curve: {to, step, v}, strokes: [{id, t, at, kind, swing, settled}]} hoặc null. kind null: tên còn đang tới; đã chốt mà vẫn không có tên thì là unknown. every: Watch gửi mỗi mấy giây; dòng cũ không ghi thì là 0.2. */
 (function (root) {
   'use strict';
   var TD = root.TD = root.TD || {}, FAST = 500, SLOW = 2000, LOST = 15e3, WAIT = 4000;
@@ -9,7 +9,7 @@
   TD.liveRow = function (d) {
     if (!d || typeof d !== 'object' || d.v !== 1 || !d.session_id) return null;
     var c = d.curve, swing = d.measures_swing !== false;
-    return { session: d.session_id, start: Date.parse(d.started_at) || null, over: d.state === 'over', swing: swing, bpm: num(d.bpm), count: num(d.count),
+    return { session: d.session_id, start: Date.parse(d.started_at) || null, over: d.state === 'over', swing: swing, bpm: num(d.bpm), count: num(d.count), every: num(d.every_s) > 0 ? d.every_s : .2,
       curve: swing && c && Array.isArray(c.dps) && num(c.to_s) != null && num(c.step_s) > 0 ? { to: c.to_s, step: c.step_s, v: c.dps.map(num) } : null,
       strokes: (Array.isArray(d.strokes) ? d.strokes : []).filter(function (s) { return s && s.id != null && s.kind !== 'none'; }).map(function (s) {
         return { id: String(s.id), t: num(s.t_s), at: num(s.at), kind: s.kind == null ? (s.settled === false ? null : 'unknown') : TD.KINDS.indexOf(s.kind) < 0 ? 'unknown' : s.kind, swing: swing ? num(s.swing_dps) : null, settled: s.settled !== false };

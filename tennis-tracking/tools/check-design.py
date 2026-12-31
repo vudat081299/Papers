@@ -21,6 +21,7 @@ RULES = [
     (r'\.fadesOutBelow\(\)', 'mainAction'),
     (r'if [\w.]+ \{ ProgressView\(\) \} else \{ Text\(', 'BusyLabel'),
     (r'\.tint\(Palette\.good\)', 'switchLook()'),
+    (r'CardPart[^\n]*\{\s*Text\([^\n]*\)\s*Choice\(', 'OptionRow'),
     (r'NavigationStack \{\s*ScrollView \{', 'SheetPage'),
     (r'AnyLayout\(HStackLayout\(spacing: Space\.xl\)\) : AnyLayout\(VStackLayout', 'WordsAndButtons'),
 ]

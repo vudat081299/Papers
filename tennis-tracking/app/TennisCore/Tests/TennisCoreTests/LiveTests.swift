@@ -26,31 +26,86 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(try LivePacket.decode(data), sent)
         XCTAssertThrowsError(try LivePacket.decode(data.dropLast(1)))
         XCTAssertThrowsError(try LivePacket.decode(Data("nope".utf8)))
-        XCTAssertThrowsError(try LivePacket.decode(try XCTUnwrap(LivePacket.encode(packet(still(2, from: 0))))), "over the limit")
+        let long = packet(still(5, from: 0))
+        data = try XCTUnwrap(LivePacket.encode(long))
+        XCTAssertEqual(data.count, 48 + 500 * 64, "five seconds in one message")
+        XCTAssertEqual(try LivePacket.decode(data), long)
+        XCTAssertThrowsError(try LivePacket.decode(try XCTUnwrap(LivePacket.encode(packet(still(6.01, from: 0))))), "over the limit")
         XCTAssertNil(LivePacket.encode(packet([], session: "x")))
     }
 
     func testPhoneStateCarriesLiveAndNoCamera() throws {
         let info = SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right)
-        let state = PhoneState(session: info, camera: .off, live: true, sentAt: 5)
-        XCTAssertEqual(LinkMessage(dictionary: LinkMessage.phone(state).dictionary), .phone(state))
+        let state = PhoneState(session: info, camera: .off, live: .second, sentAt: 5)
+        for every in LiveInterval.allCases {
+            let state = PhoneState(session: info, camera: .off, live: every, sentAt: 5)
+            XCTAssertEqual(LinkMessage(dictionary: LinkMessage.phone(state).dictionary), .phone(state))
+        }
+        var old = LinkMessage.phone(state).dictionary
+        for unknown in [nil, 0.0, 3, -1] as [Double?] {
+            old["live_every"] = unknown
+            XCTAssertEqual(LinkMessage(dictionary: old), .phone(state), "an iPhone that does not say")
+        }
         XCTAssertNil(state.warning(sessionID: id, silence: 1000), "nobody misses a camera that was never on")
         XCTAssertNil(LinkMessage.phone(PhoneState(session: info)).dictionary["live"])
     }
 
     func testTheOutletDropsTheOldestWhenThePhoneIsSlow() {
-        var outlet = LiveOutlet()
+        var outlet = LiveOutlet(every: .fifth)
         XCTAssertNil(outlet.next())
         outlet.add(still(0.6, from: 0))
         XCTAssertEqual(outlet.next()?.map(\.seq), Array(0..<60))
         XCTAssertNil(outlet.next())
         outlet.add(still(5, from: 10, seq: 1000))
-        let packets = (0..<3).compactMap { _ in outlet.next() }
-        XCTAssertEqual(packets.map(\.count), [100, 1])
-        XCTAssertEqual(packets.last?.last?.seq, 1499)
+        XCTAssertEqual(outlet.next()?.map(\.seq), Array(1299..<1500))
+        outlet.every = .fiveSeconds
+        outlet.add(still(20, from: 100, seq: 5000))
+        XCTAssertEqual(outlet.next()?.count, LivePacket.maxSamples)
+        XCTAssertNil(outlet.next(), "the rest is not a packet yet")
+        outlet.add(still(1, from: 120, seq: 7000))
+        XCTAssertEqual(outlet.next()?.last?.seq, 7099)
+    }
+
+    func testRarePacketsLoseNoSample() {
+        for every in LiveInterval.allCases {
+            var outlet = LiveOutlet(every: every)
+            var sent: [[MotionSample]] = []
+            for start in stride(from: 0, to: 6000, by: 20) {
+                outlet.add(still(0.2, from: Double(start) / 100, seq: UInt32(start)))
+                while let packet = outlet.next() { sent.append(packet) }
+            }
+            XCTAssertEqual(sent.joined().map(\.seq), Array(0..<6000), "\(every)")
+            XCTAssertEqual(Set(sent.map(\.count)), [Int(every.seconds * 100)])
+        }
+        var outlet = LiveOutlet(every: .fiveSeconds)
+        outlet.add(still(3, from: 0))
+        XCTAssertNil(outlet.next())
+        outlet.every = .fifth
+        XCTAssertEqual(outlet.next()?.count, 300, "a new interval holds at once for what waits")
+    }
+
+    func testALumpIsCutIntoEvenParts() {
+        var drip = LiveDrip()
+        XCTAssertNil(drip.next(reached: .infinity))
+        let lump = still(5, from: 3.07)
+        drip.add(lump)
+        XCTAssertNil(drip.next(reached: 3.06))
+        XCTAssertEqual(drip.next(reached: 3.07), Array(lump[0..<20]))
+        XCTAssertNil(drip.next(reached: 3.26))
+        var parts: [[MotionSample]] = []
+        while let part = drip.next(reached: .infinity) { parts.append(part) }
+        XCTAssertEqual(parts.map(\.count), Array(repeating: 20, count: 24))
+        XCTAssertEqual(parts.joined().map(\.seq), lump[20...].map(\.seq))
+        // By time, so the parts behind a hole do not come too early.
+        drip.add(still(0.3, from: 10) + still(0.3, from: 11.05, seq: 500))
+        parts = []
+        while let part = drip.next(reached: .infinity) { parts.append(part) }
+        XCTAssertEqual(parts.map(\.count), [20, 10, 15, 15])
+        XCTAssertEqual(parts.map { ($0[0].t * 100).rounded() }, [1000, 1020, 1105, 1120])
     }
 
     func testOnlyAFewPacketsAreOnTheirWayAtOnce() throws {
+        XCTAssertEqual(LiveInterval.allCases.map { LiveWindow(every: $0).lostAfterSeconds }, [5, 5, 5, 10])
         var window = LiveWindow()
         let tickets = (0..<3).map { _ in window.open(now: 10) }
         XCTAssertEqual(tickets, [1, 2, 3])
@@ -63,16 +118,16 @@ final class LiveTests: XCTestCase {
 
     func testTheFeedCountsWhatIsMissingAndIgnoresWhatIsThere() {
         var feed = LiveFeed()
-        let all = still(20, from: 0)
+        let all = still(30, from: 0)
         feed.receive(packet(Array(all[0..<100]), bpm: 120))
         feed.receive(packet(Array(all[50..<150])))
         feed.receive(packet(Array(all[0..<100])))
         XCTAssertEqual([feed.received, feed.missed, feed.bpm], [150, 0, 120])
         feed.receive(packet(Array(all[170..<270])))
         XCTAssertEqual([feed.received, feed.missed], [250, 20])
-        for start in stride(from: 270, to: 2000, by: 100) { feed.receive(packet(Array(all[start..<min(start + 100, 2000)]))) }
+        for start in stride(from: 270, to: 3000, by: 100) { feed.receive(packet(Array(all[start..<min(start + 100, 3000)]))) }
         XCTAssertEqual(feed.samples.first?.t ?? 0, 9.99, accuracy: 0.011)
-        XCTAssertEqual(feed.samples.last?.seq, 1999)
+        XCTAssertEqual(feed.samples.last?.seq, 2999)
         feed.receive(packet(still(1, from: 0), session: SessionInfo.newID()))
         XCTAssertEqual([feed.received, feed.missed, feed.bpm], [100, 0, nil], "another session")
     }
@@ -164,12 +219,14 @@ final class LiveTests: XCTestCase {
         let json = String(decoding: try JSONEncoder().encode(row), as: UTF8.self)
         XCTAssertFalse(json.contains("secret"))
         let made = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
-        XCTAssertEqual(Set(made.keys), ["v", "session_id", "started_at", "state", "measures_swing", "bpm", "count", "curve", "strokes"])
+        XCTAssertEqual(Set(made.keys), ["v", "session_id", "started_at", "state", "measures_swing", "bpm", "count", "every_s", "curve", "strokes"])
         XCTAssertTrue(made["bpm"] is NSNull)
         let last = try XCTUnwrap((made["strokes"] as? [[String: Any]])?.last)
         XCTAssertEqual(Set(last.keys), ["id", "t_s", "at", "kind", "confidence", "swing_dps", "settled"])
         XCTAssertTrue(last["kind"] is NSNull)
         XCTAssertEqual(last["swing_dps"] as? Int, 900)
+        XCTAssertEqual(made["every_s"] as? Double, 1)
+        XCTAssertEqual(LiveInterval.allCases.map(WebLive.curveSeconds), [3, 3, 4, 10], "always more than one packet")
         XCTAssertEqual(WebLive(info: info, state: .over, feed: LiveFeed(), count: 0, strokes: []).curve.dps, [])
     }
 

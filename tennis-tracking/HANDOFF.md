@@ -22,7 +22,10 @@ Thử trên iPhone và Watch thật, theo thứ tự:
    - Lần mở đầu, Watch xin quyền ghi buổi tập và đọc nhịp tim. Máy đã cho quyền từ bản cũ cũng phải được hỏi lần nữa.
    - Quãng đường: đi bộ 100 m trong lúc ghi rồi so `distance_m`. Từ chối quyền ấy thì buổi vẫn ghi, trang Thể lực hiện –. Ghi tiếp một buổi: quãng đường phải cộng lại.
    - Mở Xem trực tiếp trên iPhone: Start từ iPhone, vung vài cú, mang Watch ra xa 10 giây rồi quay lại, Stop. Xem đường vẽ có mượt, cú hiện chậm bao lâu, buổi có đủ mẫu không. Lúc xem trực tiếp Watch chưa gửi file: đóng màn thì file phải tới ngay. Mở iPhone khi Watch đã ghi sẵn một mình, thử lại.
-   - Đo độ trễ lên web: đăng nhập trên iPhone và trên trang web, mở Xem trực tiếp, vung 20 cú, có lúc vung liền tay không nghỉ. Quay phim cả người vung lẫn màn hình web để đếm giây; phải trong 3 giây.
+   - Nhịp gửi trực tiếp (Cài đặt, mục Xem trực tiếp): mở Xem trực tiếp 20 phút ở nhịp 0,2 giây, rồi 1, rồi 5, mỗi lần bắt đầu cùng mức pin. Ghi pin Watch tụt. Xem đường vẽ có chạy đều không, có hay hiện “Đang chờ Watch” không.
+     - Số “trễ” có đúng không: quay phim cả cổ tay lẫn màn iPhone, vung một cú, đếm giây tới lúc đường vẽ nhô lên. Số có chữ “khoảng” nghĩa là đồng hồ hai máy lệch nhau hay đường truyền chậm; ghi lại có hay gặp không.
+     - Đổi nhịp lúc Watch đang ghi: đóng màn, đổi trong Cài đặt, mở lại. Độ trễ phải đổi theo.
+   - Đo độ trễ lên web, ở nhịp 0,2 giây: đăng nhập trên iPhone và trên trang web, mở Xem trực tiếp, vung 20 cú, có lúc vung liền tay không nghỉ. Quay phim cả người vung lẫn màn hình web để đếm giây; phải trong 3 giây.
    - Cùng lúc đọc các dòng `live speed`, `live name` trong `log.txt` của buổi hoặc trong app Console trên Mac (`cloud`): mỗi cú có số giây từ đỉnh vung tới lúc gửi và tới lúc máy chủ nhận. Số này gồm cả độ lệch giờ giữa Watch và iPhone.
    - Từ chối đọc nhịp tim rồi ghi: mọi thứ khác phải như thường.
    - Cú giật (chưa thử trên máy thật, cần thử trước mọi thứ dựa vào đường cổ tay và nhóm cú): 20 cú có bóng và 20 cú vung không bóng, xem cỡ giật ở 100 mẫu/giây. Có bóng mà chỉ 2–4 g thì Apple làm mượt gia tốc: phải hạ `snap_min_g` (SPEC mục 4).

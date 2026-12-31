@@ -8,19 +8,29 @@ final class LiveSender: @unchecked Sendable {
     private let clockOffset: Double
     private let link: PhoneLink
     private let lock = NSLock()
-    private var outlet = LiveOutlet()
-    private var window = LiveWindow()
+    private var outlet: LiveOutlet
+    private var window: LiveWindow
     private var bpm: Int?
 
-    init(sessionID: String, clockOffset: Double, link: PhoneLink) {
+    init(sessionID: String, clockOffset: Double, every: LiveInterval, link: PhoneLink) {
         self.sessionID = sessionID
         self.clockOffset = clockOffset
         self.link = link
+        outlet = LiveOutlet(every: every)
+        window = LiveWindow(every: every)
+    }
+
+    /// The player may choose another one while the Watch records.
+    func set(_ every: LiveInterval) {
+        lock.withLock {
+            outlet.every = every
+            window.every = every
+        }
     }
 
     func note(bpm new: Int) { lock.withLock { bpm = new } }
 
-    /// Called five times a second, which is also when packets that had to wait get their next chance.
+    /// Called five times a second, however rarely packets leave. What still waits when the recording ends is dropped: the files have it.
     func add(_ samples: [MotionSample]) {
         lock.withLock { outlet.add(samples) }
         while link.isReachable, let (ticket, data) = nextPacket() {

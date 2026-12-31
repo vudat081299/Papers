@@ -18,7 +18,7 @@ struct LiveSignalLine: View {
 
     private var symbol: String {
         switch signal {
-        case .waiting: return "applewatch.radiowaves.left.and.right"
+        case .waiting, .late: return "applewatch.radiowaves.left.and.right"
         case .good: return "circle.fill"
         case .recovered: return "checkmark.circle.fill"
         case .lost: return "applewatch.slash"
@@ -27,7 +27,7 @@ struct LiveSignalLine: View {
 
     private var ink: Color {
         switch signal {
-        case .waiting: return Palette.onNightFaint
+        case .waiting, .late: return Palette.onNightFaint
         case .good: return Palette.recording
         case .recovered: return Palette.nightJade
         case .lost: return Palette.nightAmber

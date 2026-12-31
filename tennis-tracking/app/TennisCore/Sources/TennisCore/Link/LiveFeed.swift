@@ -26,14 +26,15 @@ public struct LiveStroke: Equatable, Sendable, Identifiable {
 
 /// iPhone side of `LivePacket`: the last seconds of the wrist and every swing so far. Lives in memory only.
 public struct LiveFeed: Sendable {
-    public static let keepSeconds = 10.0
+    /// Enough for a stroke at the end of one packet of 5 s to be named with the next one, even when that one had to wait.
+    public static let keepSeconds = 20.0
 
     public private(set) var sessionID: String?
     public private(set) var clockOffset: Double?
     public private(set) var absent: MotionGroups = []
     /// Session time of the first sample that came.
     public private(set) var firstT: Double?
-    /// The last ten seconds, in time order.
+    /// The last `keepSeconds`, in time order.
     public private(set) var samples: [MotionSample] = []
     /// In time order. Only the ones that are not settled may still change or go.
     public private(set) var strokes: [LiveStroke] = []

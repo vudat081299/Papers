@@ -12,8 +12,8 @@ protocol LiveNaming: Sendable {
     func warmUp(_ info: SessionInfo) async
     /// Names for settled swings, by id. Every swing gets an entry.
     func names(of strokes: [LiveStroke], in feed: LiveFeed, info: SessionInfo) async -> [Double: LiveName]
-    /// Strokes after `done` for a Watch on the other wrist. The ids are their times.
-    func scan(_ samples: [MotionSample], after done: Double, info: SessionInfo) async -> [LiveHit]
+    /// Strokes after `done` for a Watch on the other wrist. The ids are their times. `seen`: the newest sample of the scan before.
+    func scan(_ samples: [MotionSample], seen: Double, after done: Double, info: SessionInfo) async -> [LiveHit]
 }
 
 /// Names the strokes while they come in, with the models that name them again from the files afterwards.
@@ -43,10 +43,13 @@ actor LiveNamer: LiveNaming {
 
     /// Seconds looked at again each time, enough for the smoothing around a stroke.
     private static let reach = 5.0
+    /// The end of the scan before that has to be looked at again, because its last strokes were not settled.
+    private static let overlap = 3.0
 
-    func scan(_ samples: [MotionSample], after done: Double, info: SessionInfo) async -> [LiveHit] {
+    func scan(_ samples: [MotionSample], seen: Double, after done: Double, info: SessionInfo) async -> [LiveHit] {
         guard let last = samples.last?.t else { return [] }
-        let recent = Array(samples.drop { $0.t < last - Self.reach })
+        let from = min(last - Self.reach, seen - Self.overlap)
+        let recent = Array(samples.drop { $0.t < from })
         // A clearer one right after a stroke could still take its place.
         let settled = last - (Double(TennisConfig.windowSamples) / TennisConfig.windowRate - TennisConfig.windowBefore) - TennisConfig.strokeMinDistance
         let found = try? await classifier(Wrist.other).scan(samples: recent, info: info) { _ in }
