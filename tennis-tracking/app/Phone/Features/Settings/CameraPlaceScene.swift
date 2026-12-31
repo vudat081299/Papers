@@ -79,8 +79,11 @@ struct CameraPlaceScene: View {
         let body = Path(roundedRect: CGRect(x: -5, y: -14, width: 10, height: 28), cornerRadius: 3)
         turned.stroke(body, with: .color(Palette.background), lineWidth: 4)
         turned.fill(body, with: .color(Palette.accent))
-        let label = Text(place == .net ? "iPhone, cao 2–3 m" : "iPhone").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
-        context.draw(label, at: CGPoint(x: centre.x + (isRight ? 18 : -18), y: centre.y), anchor: isRight ? .leading : .trailing)
+        // Two short lines: beside the net there is no room for one long one.
+        for (index, line) in (place == .net ? ["iPhone", "cao 2–3 m"] : ["iPhone"]).enumerated() {
+            let label = Text(line).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.ink)
+            context.draw(label, at: CGPoint(x: centre.x + (isRight ? 18 : -18), y: centre.y + CGFloat(index) * 16), anchor: isRight ? .leading : .trailing)
+        }
     }
 
     private func paintPlayer(_ context: inout GraphicsContext, _ frame: CourtFrame, _ size: CGSize) {

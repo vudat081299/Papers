@@ -3,7 +3,8 @@ import SwiftUI
 extension View {
     /// A page that is only read or filled in: our ground, its name in the middle of the bar.
     func plainPage(_ title: String) -> some View {
-        screenBackground().navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+        // iOS 26 draws the scroll indicator over the bar.
+        screenBackground().scrollIndicators(.hidden).navigationTitle(title).navigationBarTitleDisplayMode(.inline)
     }
 }
 
