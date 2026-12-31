@@ -335,6 +335,7 @@ body[data-view="run"] .top,body[data-view="review"] .top{position:static}
   .top,.rb,.rail,.q-nav,.kbd,.rv-filter,.res-act{display:none!important}
   .fb-en p{display:block}
 }
+.quiet-focus :focus-visible:not(input,textarea,select){outline:none !important}
 </style>
 </head>
 <body data-view="menu">
@@ -355,6 +356,10 @@ body[data-view="run"] .top,body[data-view="review"] .top{position:static}
 <noscript><p class="notice">This page needs JavaScript.</p></noscript>
 
 <script>
+/* Viền focus chỉ cho người đang đi bằng phím: mở trang, bấm chuột hay chạm thì tắt; Tab, mũi tên bật lại. Esc trả focus về nút đã mở không tự bật viền. */
+(function(){var r=document.documentElement;r.classList.add('quiet-focus');
+  addEventListener('pointerdown',function(){r.classList.add('quiet-focus');},true);
+  addEventListener('keydown',function(e){if(e.key==='Tab'||/^Arrow/.test(e.key))r.classList.remove('quiet-focus');},true);})();
 /* Thi thử môn IT5425. Khoá lưu: dmv-exam-draft (bài đang làm hoặc vừa nộp), dmv-exam-history (điểm các lần làm), hub-theme.
    Ngân hàng câu hỏi: data/exam/<khoá chương>.json (fetch; mở bằng file:// thì báo chạy http.server).
    Chữ câu hỏi và giải thích vào DOM bằng textContent. */

@@ -59,7 +59,11 @@ function initDialogs() {
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
     d.addEventListener('close', function () { if (d.contains($('toast'))) document.body.append($('toast')); });
     /* Mở / đóng (thuộc tính open, mọi đường: showModal, close, Esc): màu thanh trình duyệt theo lớp mờ. */
-    new MutationObserver(syncBar).observe(d, { attributes: true, attributeFilter: ['open'] });
+    new MutationObserver(function () {
+      syncBar();
+      var at = document.activeElement;   // vừa mở: hộp giữ focus, không để nút × tự có vòng
+      if (d.open && at && d.contains(at) && at.matches('[data-close]')) { d.tabIndex = -1; d.focus({ preventScroll: true }); }
+    }).observe(d, { attributes: true, attributeFilter: ['open'] });
   });
 }
 /* html.ma-tabbing: vòng focus chỉ hiện từ lần bấm Tab đầu (css/base.css); bấm chuột / chạm thì tắt. Focus do script đặt

@@ -386,6 +386,7 @@ table.mini th{font-weight:600;background:var(--sunk)}
   .term{text-decoration:none}
   details:not([open])::details-content{content-visibility:visible;display:block}
 }
+.quiet-focus :focus-visible:not(input,textarea,select){outline:none !important}
 </style>
 </head>
 <body>
@@ -772,6 +773,10 @@ table.mini th{font-weight:600;background:var(--sunk)}
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
 <script>
+/* Viền focus chỉ cho người đang đi bằng phím: mở trang, bấm chuột hay chạm thì tắt; Tab, mũi tên bật lại. Esc trả focus về nút đã mở không tự bật viền. */
+(function(){var r=document.documentElement;r.classList.add('quiet-focus');
+  addEventListener('pointerdown',function(){r.classList.add('quiet-focus');},true);
+  addEventListener('keydown',function(e){if(e.key==='Tab'||/^Arrow/.test(e.key))r.classList.remove('quiet-focus');},true);})();
 (function () {
   'use strict';
 

@@ -84,6 +84,7 @@ kbd { font: 500 11px/1 var(--mono); color: var(--ink-2); border: 1px solid var(-
 .ic { width: 18px; height: 18px; flex: none; }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 6px; }
 .panel:focus-visible { outline: none; border-radius: 0; }
+.quiet-focus :focus-visible:not(input, textarea, select) { outline: none; }
 .skip { position: absolute; left: 16px; top: -60px; padding: 10px 14px; background: var(--ink); color: var(--bg); border-radius: 8px; z-index: 60; font-weight: 600; }
 .skip:focus { top: 8px; }
 

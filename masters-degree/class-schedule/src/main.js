@@ -329,6 +329,12 @@ function bindEvents() {
     }
   });
 
+  // Viền focus chỉ cho người đang đi bằng phím; Esc trả focus về nút đã mở không tự bật viền.
+  const root = document.documentElement;
+  root.classList.add('quiet-focus');
+  addEventListener('pointerdown', () => root.classList.add('quiet-focus'), true);
+  addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) root.classList.remove('quiet-focus'); }, true);
+
   document.addEventListener('keydown', (e) => {
     if (state.panel) {
       if (e.key === 'Escape') { e.preventDefault(); closePanel(); }

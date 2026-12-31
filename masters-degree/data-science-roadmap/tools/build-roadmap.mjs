@@ -312,6 +312,7 @@ const html = `<!doctype html>
 <link rel="stylesheet" href="../../web-builder/web-builder.css">
 <style>
 ${STYLE()}
+  .quiet-focus :focus-visible:not(input,textarea,select){outline:none;--wb-ring:transparent}
 </style>
 </head>
 <body>
@@ -432,6 +433,10 @@ ${capstoneHtml}
 </div>
 
 <script>
+/* Viền focus chỉ cho người đang đi bằng phím: mở trang, bấm chuột hay chạm thì tắt; Tab, mũi tên bật lại. Esc trả focus về nút đã mở không tự bật viền. */
+(function(){var r=document.documentElement;r.classList.add('quiet-focus');
+  addEventListener('pointerdown',function(){r.classList.add('quiet-focus');},true);
+  addEventListener('keydown',function(e){if(e.key==='Tab'||/^Arrow/.test(e.key))r.classList.remove('quiet-focus');},true);})();
 const DATA = ${JSON.stringify(DATA)};
 ${SCRIPT()}
 

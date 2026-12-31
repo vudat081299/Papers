@@ -352,6 +352,7 @@ body.detail-open .detail-backdrop{display:block;}
   .expand-btn{display:none!important;}
   .detail-panel,.detail-backdrop{display:none!important;}
 }
+.quiet-focus :focus-visible:not(input,textarea,select){outline:none !important}
 </style>
 <style id="notes-style">
 /* ===================== NOTES PANEL — ghi chú local, bám phần đang đọc (no AI) ===================== */
@@ -1968,6 +1969,10 @@ print(pareto_front(pts, models))
   </aside>
 
   <script>
+/* Viền focus chỉ cho người đang đi bằng phím: mở trang, bấm chuột hay chạm thì tắt; Tab, mũi tên bật lại. Esc trả focus về nút đã mở không tự bật viền. */
+(function(){var r=document.documentElement;r.classList.add('quiet-focus');
+  addEventListener('pointerdown',function(){r.classList.add('quiet-focus');},true);
+  addEventListener('keydown',function(e){if(e.key==='Tab'||/^Arrow/.test(e.key))r.classList.remove('quiet-focus');},true);})();
   (function () {
     "use strict";
     var root = document.documentElement;
