@@ -443,7 +443,11 @@ final class CloudSyncTests: XCTestCase {
         await locked.start()
         XCTAssertNotNil(locked.account)
         tokens.isLocked = false
-        // A new installation finds the old login in the keychain.
+        // A new installation finds the old login in the keychain. No older app runs beside it, so these two must not write any more.
+        for old in [center, locked] {
+            await old.setAutomatic(false)
+            await old.syncNow()
+        }
         try FileManager.default.removeItem(at: ledger)
         let fresh = makeCenter()
         await fresh.start()
