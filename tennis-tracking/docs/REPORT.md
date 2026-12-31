@@ -103,7 +103,7 @@ Bốn điểm đặt nhầm giao điểm (biên đơn thay biên đôi, nhầm v
 - Khoảng 9% khung bị từ chối, sau góc sân nhiều hơn ở lưới. Khi ấy app dùng vạch người chơi kéo.
 - Chưa thử: sân đất nện, sân cỏ, ống kính 0.5×, sân có vạch của môn khác, sân ở Việt Nam.
 - CalTennis có giấy phép CC BY-NC 4.0 (phi thương mại). Các ngưỡng được chọn trên bộ dữ liệu này. Repo không chứa ảnh nào của nó; ảnh trong test do code vẽ.
-- 0.5× mới thử trên **ảnh vẽ**, ba chỗ đặt (sau góc, sau giữa, bên hông), hình rộng 1920: bốn chấm lệch 8–11 điểm ảnh thì hút được cả ba, chỗ đứng sai nhiều nhất 0.05 m (hình 1280, mép vạch răng cưa: 0.12 m); lệch 21–27 điểm ảnh thì cả ba đều nói chưa chắc. Thử nhầm tiêu cự của ống kia thì luôn chưa chắc.
+- 0.5× mới thử trên **ảnh vẽ**, ba chỗ đặt (sau góc, sau giữa, bên hông), hình rộng 1920: bốn chấm lệch 8–11 điểm ảnh thì hút được cả ba, chỗ đứng sai nhiều nhất 0.05 m; lệch 21–27 điểm ảnh thì cả ba đều nói chưa chắc. Thử nhầm tiêu cự của ống kia thì luôn chưa chắc.
 - Bản Swift cho cùng câu trả lời với bản numpy trên 42 khung thật chạy thử, và trên sáu ảnh vẽ trong `fixtures/court-lines.json`.
 - Thời gian, bản release trên **Linux**, một ảnh 1920 × 1080: giữa 0.24 giây, lâu nhất 0.34 giây. Chưa đo trên iPhone.
 

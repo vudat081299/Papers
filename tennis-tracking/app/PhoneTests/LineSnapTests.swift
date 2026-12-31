@@ -13,6 +13,9 @@ final class LineSnapTests: XCTestCase {
     private let (width, height) = (1280.0, 720.0)
     private let camera = CourtCamera(eye: Point2(x: Court.length / 2, y: -3), aim: Point2(x: 3, y: 5.6), lens: .wide)
 
+    /// A camera blends paint and ground within a pixel. Without this a far line, thinner than a pixel, falls into pieces.
+    private static let parts = [Point2(x: -0.33, y: -0.33), Point2(x: 0.33, y: -0.33), Point2(x: -0.33, y: 0.33), Point2(x: 0.33, y: 0.33)]
+
     private func place(_ court: Point2, _ camera: CourtCamera? = nil) -> Point2? { (camera ?? self.camera).image(of: court).map { Point2(x: $0.x * width, y: $0.y * height) } }
 
     private func finders(paint: UInt8 = 210, _ camera: CourtCamera? = nil, lenses: [CameraLens] = [.wide]) throws -> [CourtLineFinder] {
@@ -21,9 +24,11 @@ final class LineSnapTests: XCTestCase {
         var pixels = [UInt8](repeating: 110, count: Int(width * height))
         for y in 0..<Int(height) {
             for x in 0..<Int(width) {
-                let image = Point2(x: Double(x), y: Double(y))
-                guard view.isBelowHorizon(image: image) else { continue }
-                if isPainted(view.toCourt(image)) { pixels[y * Int(width) + x] = paint }
+                let hits = Self.parts.count { part in
+                    let image = Point2(x: Double(x) + part.x, y: Double(y) + part.y)
+                    return view.isBelowHorizon(image: image) && isPainted(view.toCourt(image))
+                }
+                pixels[y * Int(width) + x] += UInt8(hits * (Int(paint) - 110) / Self.parts.count)
             }
         }
         let picture = try XCTUnwrap(GrayPicture(width: Int(width), height: Int(height), pixels: pixels))
@@ -83,7 +88,6 @@ final class LineSnapTests: XCTestCase {
     }
 
     /// Of a film nobody knows the lens, and at 0.5× most players mark their lines. Metres: a handle may slide along its line without harm.
-    /// This picture is small and its paint has steps, which costs 0.12 m two metres behind the baseline; docs/REPORT.md has the full size.
     func testTheOtherLensIsPulledToo() async throws {
         let camera = CourtGuide.camera(.ultraWide)
         let model = try dragged(finders(camera, lenses: CameraLens.allCases), camera, at: .corner, off: 2)
@@ -91,7 +95,7 @@ final class LineSnapTests: XCTestCase {
         XCTAssertFalse(isDone)
         let map = try XCTUnwrap(Homography(m: XCTUnwrap(model.record(validFrom: 0)).homography))
         for ground in StrikeZone.ground where camera.sees(ground) {
-            XCTAssertLessThan(map.toCourt(try XCTUnwrap(place(ground, camera))).distance(to: ground), 0.15, "\(ground)")
+            XCTAssertLessThan(map.toCourt(try XCTUnwrap(place(ground, camera))).distance(to: ground), 0.1, "\(ground)")
         }
     }
 
