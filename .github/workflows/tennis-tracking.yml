@@ -181,7 +181,8 @@ jobs:
           cd app && mkdir -p shots
           xcrun simctl bootstatus "$PHONE" -b > /dev/null
           xcrun simctl install "$PHONE" build/Build/Products/Debug-iphonesimulator/TennisTracking.app
-          data=$(xcrun simctl get_app_container "$PHONE" com.example.tennistracking data)
+          app=$(sed -n 's/^APP_ID = //p' App.xcconfig)
+          data=$(xcrun simctl get_app_container "$PHONE" "$app" data)
           work="$data/Library/Application Support/SessionWork"
           mkdir -p "$data/Documents/Sessions" "$work"
           cp -R ../demo/answers/* "$data/Documents/Sessions/"
@@ -191,7 +192,7 @@ jobs:
             cp -R ../analysed/Sessions/* "$data/Documents/Sessions/" && cp ../analysed/Work/*.json "$work/"
           fi
           # Lần mở đầu tiên sau khi khởi động rất chậm; mở thử trước để bài kiểm không hết giờ chờ.
-          xcrun simctl launch "$PHONE" com.example.tennistracking; sleep 30; xcrun simctl terminate "$PHONE" com.example.tennistracking
+          xcrun simctl launch "$PHONE" "$app"; sleep 30; xcrun simctl terminate "$PHONE" "$app"
           set -o pipefail
           TEST_RUNNER_TENNIS_SHOTS=$PWD/shots xcodebuild -project TennisTracking.xcodeproj -scheme TennisTracking \
             -destination "id=$PHONE" -derivedDataPath build CODE_SIGN_IDENTITY=- test-without-building \
@@ -319,7 +320,7 @@ jobs:
           for name, (size, udid, title) in (("SMALL", sizes[0]), ("LARGE", sizes[-1])):
               print(f"{name}={udid}\n{name}_MM={size}")
               print(name, title, newest, file=sys.stderr)' >> "$GITHUB_ENV"
-          echo "APP=com.example.tennistracking.watchkitapp" >> "$GITHUB_ENV"
+          echo "APP=$(sed -n 's/^APP_ID = //p' app/App.xcconfig).watchkitapp" >> "$GITHUB_ENV"
       - name: Record a session on the large Watch
         timeout-minutes: 12
         run: |

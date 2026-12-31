@@ -24,7 +24,7 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
 | `docs/DESIGN.md`, `docs/design/` | mỗi màn trả lời câu hỏi nào, luật vẽ, bản vẽ đã chốt |
 | `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
-| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-design.py`: bắt màn hình iPhone tự vẽ lại component đã có; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `why-crashed.py`: in lý do app văng trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
+| `tools/` | `setup-mac.sh`: chuẩn bị máy Mac để cài app; `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-design.py`: bắt màn hình iPhone tự vẽ lại component đã có; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `why-crashed.py`: in lý do app văng trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
 
 Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 
@@ -36,21 +36,25 @@ Cần Mac có Xcode 16 trở lên, iPhone iOS 17, Apple Watch watchOS 10. Tài k
 brew install xcodegen
 ```
 
-Đổi tên định danh app sang tên của bạn, chỉ làm một lần. Thay `ten-cua-ban` bằng chữ thường, không dấu. Đừng commit thay đổi ở `project.yml`: bản build trên GitHub dùng tên cũ.
+Từ gốc repo, mỗi máy Mac chạy một lần. Lệnh này tạo project Xcode, và từ đó `git pull` tự tạo lại project khi app có thay đổi:
 
 ```bash
-cd tennis-tracking/app && sed -i '' 's/com\.example\.tennistracking/com.ten-cua-ban.tennistracking/g' project.yml
+tennis-tracking/tools/setup-mac.sh
 ```
 
 ```bash
-xcodegen && open TennisTracking.xcodeproj
+open tennis-tracking/app/TennisTracking.xcodeproj
 ```
+
+Tên định danh app và mã Team nằm ở `app/App.xcconfig`. Dùng Team khác thì đổi cả hai ở đó: `APP_ID` chỉ gồm chữ thường không dấu, số, `-`, dấu chấm, và chưa ai dùng. Đổi `APP_ID` khi đã cài app là thành một app mới, không thấy các buổi cũ.
+
+Chỉnh trong Xcode, mục General hay Signing, sẽ mất ở lần tạo lại sau: sửa `project.yml` hoặc `App.xcconfig`. File `.xcodeproj` không vào git.
 
 Làm theo đúng thứ tự:
 
 1. Cắm iPhone vào Mac, bấm Tin cậy. Mở Window → Devices and Simulators trong Xcode, chờ thấy cả iPhone lẫn Watch.
 2. Bật Developer Mode trên **cả hai máy**: Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển, rồi khởi động lại. Mục này chỉ hiện sau bước 1.
-3. Chọn từng target, mục Signing & Capabilities, chọn Team của bạn. Để khỏi chọn lại sau mỗi lần `xcodegen`, điền mã Team vào `DEVELOPMENT_TEAM` trong `project.yml`.
+3. Đăng nhập Apple ID ở Xcode → Settings → Accounts. Mục Signing & Capabilities của từng target phải hiện đúng Team, không báo đỏ.
 4. Chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install. Install báo lỗi thì chọn scheme TennisTrackingWatch và bấm Run thẳng lên Watch.
 5. iPhone báo chưa tin nhà phát triển: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.
 6. Mở app trên Watch một lần **ở nhà** và cho phép quyền. Chưa làm bước này thì ra sân bấm Start trên iPhone, Watch không tự ghi được.
