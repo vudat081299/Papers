@@ -269,6 +269,7 @@ body.notes-open .notes-launcher{opacity:0;pointer-events:none}
 .detail-panel.open{transform:none;box-shadow:-24px 0 48px rgba(0,0,0,.35)}
 .detail-head{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-4) var(--sp-5);border-bottom:1px solid var(--border);flex:0 0 auto}
 .detail-title{font-family:var(--font-mono);font-size:var(--fs-label);letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+.detail-panel:focus{outline:none}
 .detail-close{background:none;border:none;color:var(--text-muted);font-size:22px;cursor:pointer;line-height:1}
 .detail-close:hover{color:var(--text-primary)}
 .detail-body{overflow-y:auto;padding:var(--sp-5) var(--sp-6)}
@@ -1591,7 +1592,7 @@ details.soln .ans{margin:var(--sp-3) 0 0;padding:var(--sp-2) var(--sp-4);backgro
 
 <!-- DETAIL PANEL -->
 <div class="detail-backdrop" id="detail-backdrop"></div>
-<aside class="detail-panel" id="detail-panel" role="dialog" aria-modal="false" aria-label="Chi tiết">
+<aside class="detail-panel" id="detail-panel" tabindex="-1" role="dialog" aria-modal="false" aria-label="Chi tiết">
   <div class="detail-head"><span class="detail-title" id="detail-title"></span><button class="detail-close" id="detail-close" aria-label="Đóng">×</button></div>
   <div class="detail-body" id="detail-body"></div>
 </aside>
@@ -1637,7 +1638,7 @@ document.addEventListener('click',function(e){var g=e.target.closest('[data-goto
 
 /* ============ DETAIL PANEL ============ */
 (function(){var panel=document.getElementById('detail-panel'),body=document.getElementById('detail-body'),ttl=document.getElementById('detail-title'),last=null;
-  function open(id,trig){var src=document.getElementById('detail-'+id);if(!src)return;ttl.textContent=src.getAttribute('data-title')||'Chi tiết';body.replaceChildren.apply(body,Array.prototype.slice.call(src.cloneNode(true).childNodes));document.querySelectorAll('.expand-btn[aria-expanded=true]').forEach(function(b){b.setAttribute('aria-expanded','false');});if(trig)trig.setAttribute('aria-expanded','true');panel.classList.add('open');document.body.classList.add('detail-open');body.scrollTop=0;last=trig||null;document.getElementById('detail-close').focus();}
+  function open(id,trig){var src=document.getElementById('detail-'+id);if(!src)return;ttl.textContent=src.getAttribute('data-title')||'Chi tiết';body.replaceChildren.apply(body,Array.prototype.slice.call(src.cloneNode(true).childNodes));document.querySelectorAll('.expand-btn[aria-expanded=true]').forEach(function(b){b.setAttribute('aria-expanded','false');});if(trig)trig.setAttribute('aria-expanded','true');panel.classList.add('open');document.body.classList.add('detail-open');body.scrollTop=0;last=trig||null;panel.focus({preventScroll:true});}
   function close(){panel.classList.remove('open');document.body.classList.remove('detail-open');document.querySelectorAll('.expand-btn[aria-expanded=true]').forEach(function(b){b.setAttribute('aria-expanded','false');});if(last){last.focus();last=null;}}
   document.addEventListener('click',function(e){var t=e.target.closest('[data-expand]');if(t){e.preventDefault();open(t.getAttribute('data-expand'),t);return;}if(e.target.closest('#detail-close')||e.target.id==='detail-backdrop')close();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open'))close();});

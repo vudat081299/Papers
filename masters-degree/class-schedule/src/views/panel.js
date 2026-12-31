@@ -42,7 +42,7 @@ export function renderPanel(state) {
   }
 
   return html`<div class="panel-backdrop" data-action="close-panel"></div>
-  <aside class="panel tone-${course.tone}" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+  <aside class="panel tone-${course.tone}" role="dialog" aria-modal="true" aria-labelledby="panel-title" tabindex="-1">
     <header class="panel-head">
       <span class="grabber" aria-hidden="true"></span>
       <div class="panel-titles">

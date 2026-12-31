@@ -387,7 +387,7 @@ ${capstoneHtml}
      nhường đúng bề rộng ngăn để danh sách bước tự căn giữa lại trong phần còn
      thấy (xem .rm-main + html.rm-open trong STYLE). Cùng luật với dock Notes của
      trang chính — tầng KHÔNG phủ thì phải để trang sau sống. Đóng bằng ✕ hoặc Esc. -->
-<aside class="wb-drawer rm-drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drTitle" hidden>
+<aside class="wb-drawer rm-drawer" id="drawer" tabindex="-1" role="dialog" aria-modal="false" aria-labelledby="drTitle" hidden>
   <!-- Tay kéo: CÙNG lớp .ds-grip và CÙNG hàm makeEdgeResizer() với ngăn phụ + dock
        ghi chú của trang chính (cả CSS lẫn JS đều trích lúc build). Đứng ngoài thân
        cuộn để cuộn nội dung không làm mất tay kéo. -->
@@ -419,7 +419,7 @@ ${capstoneHtml}
      trong hộp ra nền không đóng oan (đúng lỗi phiên (q)). Carousel bên trong do
      DSQuiz.mount() dựng — cùng module với trang chính. -->
 <div class="wb-overlay wb-overlay--blur rm-quizov" id="quizModal">
-  <div class="wb-modal rm-quizmodal" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+  <div class="wb-modal rm-quizmodal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
     <div class="wb-modal__head">
       <div>
         <span class="wb-cap"><span class="wb-ico wb-ico--xs" aria-hidden="true">quiz</span> Tự kiểm kiến thức</span>
@@ -783,6 +783,7 @@ ${vizCss().split('\n').map(l => '  ' + l).join('\n')}
 ${quizCss().split('\n').map(l => '  ' + l).join('\n')}
   /* Popup trắc nghiệm phải nằm TRÊN ngăn tóm tắt: kit cho .wb-overlay 100, .wb-drawer 101. */
   #quizModal{z-index:200}
+  .rm-drawer:focus,.rm-quizmodal:focus{outline:none}
   .rm-quizmodal{width:min(560px,94vw);max-height:88vh}
   .rm-quizmodal .wb-modal__body{padding:20px 22px 24px}
   /* Bỏ khung ngoài — modal đã là khung, đừng lồng hai viền. Dòng này cũng là thứ giữ
@@ -861,7 +862,7 @@ function open(id){const l=byId[id];if(!l)return;lastFocus=document.activeElement
     $('.rm-done__t',db).textContent=v?'Đã xong bước này':'Đánh dấu đã xong';});
   drawer.hidden=false;document.documentElement.classList.add('rm-open');
   requestAnimationFrame(()=>{drawer.classList.add('is-open');});
-  $('#drClose').focus();}
+  drawer.focus({preventScroll:true});}
 function close(){drawer.classList.remove('is-open');
   document.documentElement.classList.remove('rm-open');
   setTimeout(()=>{drawer.hidden=true;},200);
@@ -973,7 +974,7 @@ function openQuiz(){
   const l=curLesson;
   $('#quizModalTitle').textContent=l.t;
   const b=$('#quizModalBody'); b.innerHTML='<div></div>';
-  quizOv.classList.add('is-open'); $('#quizClose').focus();
+  quizOv.classList.add('is-open'); quizOv.firstElementChild.focus({preventScroll:true});
   loadQuiz().then(d=>{
     if(curLesson!==l||!quizOv.classList.contains('is-open'))return;
     const qs=(d||{})[l.id];

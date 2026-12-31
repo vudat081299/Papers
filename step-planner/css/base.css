@@ -28,6 +28,7 @@ code { font: 500 .88em var(--mono); }
 /* Vòng focus chỉ cho bàn phím: chuột, chạm bật lớp quiet-focus, Tab, phím điều hướng gỡ (js/ui/dialogs.js). Mọi luật vẽ vòng
    (outline, nét SVG, quầng) mở bằng :where(:root:not(.quiet-focus)); :where giữ nguyên độ ưu tiên. */
 :where(:root:not(.quiet-focus)) :focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--mark-w); }
+dialog:focus-visible { outline: none; }
 /* Chữ chỉ cho chuột / bàn phím và chỉ cho màn cảm ứng. */
 .only-touch { display: none; }
 @media (pointer: coarse) { .only-touch { display: revert; } .only-mouse { display: none; } }

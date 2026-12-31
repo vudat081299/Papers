@@ -72,6 +72,9 @@ function openerSel(el) {
 function showModalFrom(dlg) {
   openers.set(dlg, openerSel(document.activeElement));
   dlg.showModal();
+  // Mở bằng phím thì nút × (phần tử đầu) tự có vòng focus: để chính hộp giữ focus.
+  const at = document.activeElement;
+  if (at instanceof HTMLElement && at.matches('[data-close]')) { dlg.tabIndex = -1; dlg.focus({ preventScroll: true }); }
 }
 /** Đóng hộp mà focus còn trong hộp ấy (trình duyệt không trả được, sẽ rơi về body) hay đã ở body: về nút mở, hay nút cùng chỗ
  * sau khi vẽ lại; hộp dưới còn mở thì ở trong hộp ấy. Sự kiện close tới ở lượt việc sau close(): hộp đã mở lại thì sự kiện

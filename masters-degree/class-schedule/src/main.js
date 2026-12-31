@@ -240,8 +240,9 @@ function openPanel(courseId, sessionId) {
   state.panel = { courseId, sessionId };
   renderPanelArea(false);
   document.documentElement.classList.add('panel-lock');
-  const close = /** @type {HTMLElement|null} */ ($('panel-root').querySelector('.panel .icon-btn'));
-  close?.focus({ preventScroll: true });
+  // Focus vào panel, không vào nút đóng: mở bằng phím thì nút ấy tự có vòng.
+  const panel = /** @type {HTMLElement|null} */ ($('panel-root').querySelector('.panel'));
+  panel?.focus({ preventScroll: true });
 }
 
 function closePanel() {
@@ -401,7 +402,7 @@ function trapFocus(e) {
   if (!items.length) return;
   const first = items[0];
   const last = items[items.length - 1];
-  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   else if (!panel.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
 }
