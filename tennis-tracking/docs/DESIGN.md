@@ -51,7 +51,7 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - Màu không bao giờ là dấu hiệu duy nhất: hỏng có dấu ×, sọc, hoặc khe hở.
 - Đang quay mà có nhiều điều cần nói thì xếp theo: việc phải làm, cảnh báo, máy bị xê dịch, rồi mới tới bảng nhận diện.
 - Tính năng mới không thêm kiểu ô mới lên màn quay: điều cần biết là một `FieldPill`, việc bấm được là một nút `fieldGlassCompact`. Màn quay yên ổn chỉ có đồng hồ, nhãn Watch, nhãn pin, nút vạch sân và ba nút dưới cùng.
-- Bảng nhận diện (`SensePanel`): chỉ có khi bật tiết kiệm. Đang quay thì thu thành một nhãn, chạm mới mở cả bảng; trước Start thì mở sẵn. Chữ nhỏ trên nền tối, dòng nào đang thấy thì chữ màu bóng. Khung người và đường bóng vẽ thẳng lên hình.
+- Bảng nhận diện (`SensePanel`): chỉ có khi bật tiết kiệm. Trước Start và đang quay đều thu thành một nhãn (`SenseNote`), chạm mới mở cả bảng. Chữ nhỏ trên nền tối, dòng nào đang thấy thì chữ màu bóng. Khung người và đường bóng vẽ thẳng lên hình.
 - Màn đen lúc quay: không chữ, không viền, trừ cảnh báo và một dòng của bảng nhận diện khi bảng đang bật. Chạm lần đầu chỉ bật sáng. Khi màn đen có cảnh báo thì có cả câu “Vẫn đang quay”. Trước khi tối, màn quay đã nói: màn tối vẫn quay, đừng khoá máy.
 - Cài đặt Quay video: người chơi chỉ thấy vài mục chính, các số để dò chỉnh nằm sau “Chỉnh kỹ hơn”. Mở từ màn camera thì hiện hết.
 - Chữ trên hình camera luôn có nền tối: chữ trắng trên trời sáng không đọc được ngoài nắng.

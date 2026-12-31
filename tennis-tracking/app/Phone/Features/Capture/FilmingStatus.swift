@@ -47,7 +47,6 @@ struct FilmingNotes: View {
     let state: FilmingState
     let scene: FilmingScene
     let act: (CaptureAction) -> Void
-    @State private var showsSenses = false
 
     var body: some View {
         prompt
@@ -61,27 +60,13 @@ struct FilmingNotes: View {
                 HStack(spacing: Space.s) { lines }
                 VStack(alignment: .leading, spacing: Space.s) { lines }
             }
-            if let senses = state.senses { sensed(senses) }
+            if let senses = state.senses { SenseNote(state: senses) }
         }
     }
 
     @ViewBuilder private var lines: some View {
         if state.hasLines, state.moveText != nil { Button("Vạch vẫn khớp") { act(.keepLines) }.buttonStyle(.fieldGlassCompact) }
         Button(state.hasLines ? "Đánh dấu lại vạch" : "Đánh dấu vạch sân") { act(.markLines) }.buttonStyle(.fieldGlassCompact)
-    }
-
-    /// One line, as everything else here. A tap opens the whole panel, for whoever tunes the settings.
-    private func sensed(_ senses: SenseState) -> some View {
-        Button { showsSenses.toggle() } label: {
-            if showsSenses {
-                SensePanel(state: senses, act: act)
-            } else {
-                FieldPill(text: senses.shortLine ?? "Bảng nhận diện") { MenuArrow() }
-                    .frame(minHeight: Touch.small)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(showsSenses ? "Thu gọn" : "Mở bảng nhận diện")
     }
 
     @ViewBuilder private var prompt: some View {

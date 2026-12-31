@@ -38,6 +38,8 @@ struct ReviewPicksPart: View {
                     Label(Format.clock(pick.item.minute * 60), systemImage: "play.fill").font(.caption.weight(.semibold).monospacedDigit())
                         .foregroundStyle(Palette.onNight).padding(.horizontal, 6).padding(.vertical, 3)
                         .background(Palette.scrim.opacity(0.7), in: Capsule()).padding(Space.xs)
+                        // The picture does not grow with the text.
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
                 .frame(width: 92, height: 56)
                 .roundedPicture(small: true)

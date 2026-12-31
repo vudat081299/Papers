@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension View {
-    /// Every switch: green when on, and tall enough for a finger.
-    func switchLook() -> some View { tint(Palette.good).frame(minHeight: Touch.small) }
+    /// Every switch: green when on, and tall enough for a finger. It is drawn a little wider than its frame, which a scroll view cuts off.
+    func switchLook() -> some View { tint(Palette.good).padding(.trailing, Space.xs).frame(minHeight: Touch.small) }
 }
 
 /// One of a few short answers: segments in our colours, or chips for very large text.
