@@ -50,7 +50,7 @@ struct StepRow<Picture: View>: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            picture.frame(width: 78, height: 58).clipShape(RoundedRectangle(cornerRadius: Radius.picture, style: .continuous)).accessibilityHidden(true)
+            picture.frame(width: 78, height: 58).roundedPicture(small: true).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
                 Text(detail).font(.footnote.weight(weight)).foregroundStyle(Palette.faint)

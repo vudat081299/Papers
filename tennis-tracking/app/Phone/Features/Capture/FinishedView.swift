@@ -39,7 +39,7 @@ struct FinishedView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            Text("Phân tích chỉ chạy khi app đang mở. Rời app thì tạm dừng, mở lại thì chạy tiếp.").font(.footnote).foregroundStyle(Palette.onNightFaint)
+            Text("Phân tích chỉ chạy khi app đang mở.").font(.footnote).foregroundStyle(Palette.onNightFaint)
         }
     }
 

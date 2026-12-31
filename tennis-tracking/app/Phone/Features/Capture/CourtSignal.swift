@@ -40,7 +40,7 @@ struct CourtSignal: Equatable, Sendable {
             return Problem(symbol: "applewatch.slash", words: ["Watch", hasRecorded ? "đã ngừng ghi" : "chưa ghi"], text: text)
         case .lost:
             return Problem(symbol: "applewatch.slash", words: ["Mất liên lạc", "với Watch"],
-                           text: "Không biết Watch còn ghi không. Xem màn hình Watch, hoặc lại gần iPhone để kiểm tra.")
+                           text: "Lại gần iPhone, hoặc xem màn hình Watch.")
         case .recording, .separate: return nil
         }
     }

@@ -260,13 +260,10 @@
 .tt-page--fill { flex: 1 1 0; display: flex; flex-direction: column; min-height: 0; padding: 20px 0 0; overflow: hidden; }
 .tt-page--fill .tt-p__body { display: flex; flex-direction: column; gap: 12px; padding: 0 var(--pad) 16px; }
 .tt-page--fill .tt-p__body > * { flex: none; }
-.tt-film { overflow: hidden; }
+.tt-film, .tt-view { flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; }
+.tt-film { margin: 0 14px; }
 .tt .tt-film svg { width: 100%; height: 100% !important; }
-.tt-stage > .tt-film:first-child { height: 392px; }
-.tt-stage > .tt-nav + * + .tt-film { aspect-ratio: 16 / 9; }
-.tt-fade { position: absolute; inset: 0 0 auto; height: 130px; background: linear-gradient(color-mix(in srgb, var(--tt-scrim) 70%, transparent), transparent); }
 .tt-keys { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 40px; font-size: 14.5px; }
-.tt-fade + .tt-keys { position: absolute; left: 0; right: 0; bottom: 0; }
 .tt-keys > span { display: flex; align-items: center; gap: 9px; }
 .tt .tt-key { background: linear-gradient(var(--tt-glass), var(--tt-glass)), color-mix(in srgb, var(--tt-scrim) 50%, transparent); font-weight: 650; }
 .tt .tt-key--main, .tt .tt-key[aria-pressed=true] { background: var(--tt-white); color: var(--tt-night-ink); }
@@ -316,13 +313,11 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 .tt .tt-seg [aria-pressed=true] { background: var(--tt-accent); color: var(--tt-on-accent); }
 
 /* dải số của Watch dưới hình, và chú giải các cú trước */
-.tt-stage:has(> .tt-moment) > .tt-film { height: 344px; }
-.tt-moment { display: flex; gap: 14px; padding: 8px var(--pad) 36px; color: var(--tt-night-faint); font-size: 13px; }
+.tt-moment { display: flex; gap: 14px; padding: 8px var(--pad) 0; color: var(--tt-night-faint); font-size: 13px; }
 .tt-moment b { display: inline-block; min-width: 1.8em; color: var(--tt-white); }
 @container (max-width: 270px) { .tt-moment { gap: 8px; font-size: 11.5px; white-space: nowrap; } .tt-moment > :nth-child(2) b { min-width: 4.4em; } .tt .tt-keys { gap: 0; padding-inline: 4px; } }
 .tt-moment > :last-child { margin-left: auto; }
 .tt-moment > :nth-child(2) b { min-width: 5.2em; }
-.tt-keys:has(+ .tt-moment) { bottom: 60px; padding-bottom: 10px; }
 .tt-company { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--tt-faint); font-size: 13px; }
 .tt-company span { display: flex; align-items: center; gap: 6px; }
 .tt-company span::before { content: ""; width: 14px; height: 2.5px; border-radius: 2px; background: var(--tt-jade); }
@@ -339,7 +334,6 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 .tt-missed { display: flex; align-items: center; gap: 6px; }
 .tt-missed svg { color: var(--tt-coral); }
 .tt-room { height: 98px; }
-.tt-stage > .tt-room + .tt-film { aspect-ratio: 16 / 9; }
 .tt-now { flex: 1; text-align: center; }
 .tt .tt-jump { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
 .tt .tt-row.is-now { margin: 0 -10px; width: calc(100% + 20px); padding-inline: 10px; border-radius: 14px; background: var(--tt-tile); }
@@ -515,7 +509,6 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 .tt-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .tt .tt-pill { display: flex; align-self: flex-start; align-items: center; gap: 8px; min-height: 36px; padding: 6px 13px; border-radius: 18px; background: var(--tt-glass); color: var(--tt-white); font-size: 13.5px; font-weight: 650; text-align: left; }
 .tt-clock { display: block; font-size: 64px; letter-spacing: -.05em; line-height: 1.1; }
-.tt-view { flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; }
 .tt-view--board { aspect-ratio: 252 / 142; background: var(--tt-black); touch-action: none; }
 .tt .tt-view svg { width: 100%; height: 100%; }
 .tt-handle { fill: transparent; stroke: var(--tt-ball); stroke-width: 12px; cursor: grab; }
@@ -526,8 +519,7 @@ html.k-pointer .tt-curve:has(input:focus-visible) { outline: none; }
 .tt-keyrow > .tt-moon { flex: none; width: 58px; }
 .tt .tt-btn--icon { min-width: 56px; }
 .tt-square { width: 13px; height: 13px; border-radius: 3px; background: var(--tt-recording); }
-.tt-moved { display: grid; gap: 8px; padding: 12px; border-radius: 18px; background: var(--tt-glass); }
-.tt-moved > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.tt-pill--warn svg { color: var(--tt-night-amber); }
 .tt-senses { display: grid; gap: 3px; margin: 0; padding: 11px 13px; border-radius: 18px; background: var(--tt-glass); font-size: 12px; }
 .tt-senses > div { display: grid; grid-template-columns: 6.2em 1fr; gap: 8px; }
 .tt-senses dt { color: var(--tt-night-faint); }

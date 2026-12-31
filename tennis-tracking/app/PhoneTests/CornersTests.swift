@@ -102,7 +102,7 @@ final class CornersTests: XCTestCase {
         await model.goOn()
         XCTAssertNil(model.current)
         XCTAssertFalse(model.canGoOn)
-        XCTAssertTrue(model.advice.contains("0,5×"), model.advice)
+        XCTAssertTrue(model.advice.contains("quá ít sân"), model.advice)
         model.goBack()
         XCTAssertEqual(model.stage, .corners)
     }

@@ -72,10 +72,10 @@
     return h('div', { class: 'tt-shade' }, sheet);
   }
   SCREEN.stroke = function () {
-    var s = S[st.id], clip = P.clip(s, { tall: true }), named = s.kind !== 'unknown', side = null;
+    var s = S[st.id], clip = P.clip(s, { close: true }), named = s.kind !== 'unknown', side = null;
     if (s.out) side = btn('tt-result tt-result--' + (P.isMiss(s) ? 'miss' : s.out), P.NAME[s.out] + ' · Sửa', function () { st.editing = true; P.show(); P.focus('close'); }, 'edit');
     else if (named) side = P.pick('tt-pick', 'Sai loại cú', [['', 'Sai loại cú']].concat(P.kindOptions()), '', function (k) { rename(s, k); }, 'kind');
-    var kids = stage([clip.picture, h('div', { class: 'tt-fade' }), clip.controls, clip.moment()], h('div', { class: 'tt-p__body', tabindex: '0', role: 'region', 'aria-label': 'Về cú này', 'data-home': '' }, [
+    var kids = stage([h('div', { class: 'tt-room' }), clip.picture, clip.moment(), clip.controls], h('div', { class: 'tt-p__body', tabindex: '0', role: 'region', 'aria-label': 'Về cú này', 'data-home': '' }, [
       h('div', { class: 'tt-side' }, [h('div', null, [h('h4', { class: 'tt-h2' }, [P.KIND[s.kind], s.flag && D.icon('flag', 15, 2.6)]), h('p', { class: 'tt-small tt-num' }, 'phút ' + D.clock(s.t) + ', ' + s.by)]), side]),
       !named && h('div', null, [h('b', null, 'Cú này là loại gì?'), P.kindChips(null, function (k) { rename(s, k); })]),
       !s.out && P.outcomes('', null, function (v, b) { choose(s, v, b); }),

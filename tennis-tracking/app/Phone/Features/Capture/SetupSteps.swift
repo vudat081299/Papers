@@ -11,8 +11,8 @@ struct PlaceStep: View {
         let forehand = CourtGuide.Corner.forehand(of: state.racketHand)
         CameraChoices(state: state, act: act)
         Text(state.place == .corner
-            ? "Sau góc sân phía thuận tay, cách vạch cuối \(CourtGuide.distance(state.lens)) m, cao từ đầu người trở lên, chếch vào giữa sân."
-            : "Dựng chân máy hoặc gậy nối cạnh cột lưới, cao 3 m nếu dựng được, ít nhất 2 m, quay về giữa vạch cuối phía bạn đứng.")
+            ? "Sau góc sân phía thuận tay, cách vạch cuối \(CourtGuide.distance(state.lens)) m, cao hơn đầu người."
+            : "Cạnh cột lưới, cao 2–3 m, quay về phía bạn đứng.")
             .font(.subheadline)
         if state.place == .net { Notice(.info, title: "Hình không thấy bóng rơi đâu", text: Self.unseen) }
         if state.corner != forehand {
@@ -36,7 +36,7 @@ struct PlaceStep: View {
         }
     }
 
-    private static let unseen = "Vừa hỏng thì bấm Mark trên Watch, về nhà chấm lại các cú ấy. Muốn biết mình hỏng ở đâu thì đặt sau góc sân."
+    private static let unseen = "Cú hỏng thì bấm Mark trên Watch để chấm sau."
 
     private static let netAdvice = [
         "Hợp để xem động tác: máy nhìn thẳng vào bạn.",
@@ -68,10 +68,10 @@ struct LinesStep: View {
         } else if let age = state.oldLines {
             Text("App còn vạch bạn đánh dấu \(age), cùng ống kính và chỗ đặt.").font(.subheadline)
             button("Xem vạch cũ trên hình", .lookAtOldLines)
-            Text("Máy đã nhấc đi thì vạch cũ thường lệch. Khi ấy bạn kéo tiếp từ vạch cũ.").font(.footnote).foregroundStyle(Palette.faint)
+            Text("Vạch cũ lệch thì kéo tiếp từ đó.").font(.footnote).foregroundStyle(Palette.faint)
         } else {
             Text("App cần vạch sân để tính chỗ đứng.").font(.subheadline)
-            Notice(.info, title: "Máy gắn trên cao? Để sau", text: "Chạm nhiều lần dễ làm máy xê dịch. Ở nhà, bạn đánh dấu trên một hình của video, kết quả như nhau.")
+            Notice(.info, title: "Máy gắn trên cao?", text: "Về nhà đánh dấu trên video cũng được.")
         }
         button(state.lines != nil ? "Đánh dấu lại" : state.oldLines != nil ? "Đánh dấu mới" : "Đánh dấu ngay", .markLines)
         Toggle("Khoá nét", isOn: Binding(get: { state.isFocusLocked }, set: { act(.lockFocus($0)) }))
@@ -109,7 +109,7 @@ struct WatchStep: View {
 
     @ViewBuilder private var without: some View {
         if !state.hasWatch { WatchLineLabel(line: state.watch) }
-        Text("iPhone tìm đoạn có bóng bằng tiếng đập bóng, để bạn xem lại liền mạch.").font(.subheadline)
+        Text("iPhone tự tìm đoạn có bóng để bạn xem lại.").font(.subheadline)
         Notice(.info, text: "Không có Watch thì không có từng cú, tốc độ vung và nhịp tim.")
         if state.leavesTrial { Notice(.warning, text: "Phiên thử cần Watch, nên buổi này không tính vào phiên thử.") }
     }
@@ -117,7 +117,7 @@ struct WatchStep: View {
     @ViewBuilder private var with: some View {
         WatchLineLabel(line: state.watch)
         ForEach(state.watchAdvice, id: \.self) { Notice(.warning, text: $0) }
-        Text("Bấm Start thì iPhone mở app trên Watch và bảo Watch ghi. Chờ viền màn hình thành xanh rồi hãy chơi.").font(.subheadline)
+        Text("Bấm Start thì Watch ghi theo. Chờ viền xanh rồi hãy chơi.").font(.subheadline)
         Text("Khi viền đã xanh, vỗ tay ba cái").font(.headline)
         ClapRhythm()
     }

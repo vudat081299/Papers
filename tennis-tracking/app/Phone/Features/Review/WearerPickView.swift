@@ -41,7 +41,7 @@ struct WearerPickView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Space.page)
-                WearerPicture(pick: pick)
+                WearerPicture(pick: pick).padding(.horizontal, Space.l)
                 Text("Người nhỏ quá thì chụm hai ngón để phóng to").font(.subheadline.weight(.medium)).multilineTextAlignment(.center)
                     .padding(.horizontal, Space.page)
             }
@@ -64,7 +64,8 @@ struct WearerPickView: View {
     private var lying: some View {
         HStack(spacing: 0) {
             // Not under the title, which would be black on black.
-            WearerPicture(pick: pick).frame(maxHeight: .infinity).background(.black, ignoresSafeAreaEdges: [.leading, .bottom])
+            WearerPicture(pick: pick).padding(Space.m).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Palette.scrim, ignoresSafeAreaEdges: [.leading, .bottom])
             ScrollView { VStack(alignment: .leading, spacing: 0) { answers(faceWidth: 60) }.padding(Space.m) }
                 .scrollBounceBehavior(.basedOnSize)
                 .safeAreaInset(edge: .bottom, spacing: 0) {

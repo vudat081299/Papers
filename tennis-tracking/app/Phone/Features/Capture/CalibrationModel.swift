@@ -144,17 +144,17 @@ final class CalibrationModel {
     /// One short sentence: what to do now.
     var advice: String {
         switch stage {
-        case .pulled: return "App đã kéo vạch vàng vào vạch sơn. Nhìn lại rồi bấm Dùng vạch này."
+        case .pulled: return "App đã khớp vạch vàng. Bạn xem lại."
         case .corners:
-            guard own != nil else { return "Khung sân đang bị lật hoặc chéo. Góc trái phải nằm bên trái, góc xa nằm phía trên." }
-            return "Kéo từng góc cho vạch vàng trùng vạch thật. Góc nào ngoài hình thì kéo ra nền đen, tới khi các vạch thấy được trùng nhau."
+            guard own != nil else { return "Khung sân đang bị lật. Góc xa phải nằm phía trên." }
+            return "Kéo bốn góc cho vạch vàng trùng vạch thật. Góc ngoài hình thì kéo ra nền đen."
         case .crossings:
             guard let check else { return "" }
             if check.isReady { return "Vạch vàng phải trùng vạch thật." }
-            if check.isAskedAgain { return "Điểm này không khớp với các điểm khác. Xem đúng vạch chưa, kéo lại nếu cần, rồi bấm Đúng rồi." }
-            if check.asked != nil { return "Vòng tròn đã nằm đúng giao điểm này chưa? Chưa thì kéo vào cho đúng." }
+            if check.isAskedAgain { return "Điểm này lệch so với các điểm khác. Kiểm lại giúp app." }
+            if check.asked != nil { return "Vòng tròn chưa đúng giao điểm thì kéo vào." }
             return check.hasEnough ? "Các điểm chưa khớp nhau. Hãy kéo lại bốn góc."
-                : "Hình thấy quá ít giao điểm nên app chưa chắc được vạch. Xoay máy vào sân, dùng 0,5×, hoặc lùi máy, rồi đánh dấu lại."
+                : "Hình thấy quá ít sân. Xoay hoặc lùi máy, rồi đánh dấu lại."
         }
     }
 

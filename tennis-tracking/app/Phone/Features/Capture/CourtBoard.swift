@@ -42,7 +42,7 @@ struct CourtBoard: View {
             }
         }
         .aspectRatio(CGFloat(image.width) / CGFloat(image.height), contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.court, style: .continuous))
+        .roundedPicture()
         .accessibilityRepresentation { spoken }
     }
 

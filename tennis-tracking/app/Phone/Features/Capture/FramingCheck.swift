@@ -18,7 +18,7 @@ struct FramingCheck: Equatable, Sendable {
         guard let tallest = heights.first else { return "Chưa thấy ai trong hình. " + Self.request(place) }
         if feetCut { return "Chân người chơi bị cắt khỏi hình. \(place == .corner ? "Lùi máy ra sau hoặc chếch" : "Chếch") máy xuống." }
         guard isGood else {
-            return "Người chơi chỉ cao \(Format.percent(tallest)) khung hình; đứng giữa vạch cuối thì nên từ \(Format.percent(least)). App vẫn tìm được, nhưng đặt máy gần hơn sẽ chắc hơn."
+            return "Người chơi hơi nhỏ: cao \(Format.percent(tallest)) khung hình, nên từ \(Format.percent(least)). Đặt máy gần hơn."
         }
         return "Tốt: thấy đủ người chơi từ đầu tới chân."
     }

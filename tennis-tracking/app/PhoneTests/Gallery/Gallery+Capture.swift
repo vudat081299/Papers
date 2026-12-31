@@ -181,7 +181,7 @@ extension Gallery {
         GalleryPage("capture-watch-lost-tall") { try await camera($0, .filming(lost)) },
         GalleryPage("capture-recording-warned", isWide: true) { data in
             var state = filming()
-            state.warning = "Pin còn 12%. Nên cắm sạc dự phòng."
+            state.warning = "Pin còn 12%"
             state.battery = 0.12
             state.isOnWrongWrist = true
             state.watch = .separate("b")
@@ -258,7 +258,7 @@ extension Gallery {
         },
         GalleryPage("capture-dimmed-warned", isWide: true) { data in
             var state = filming()
-            state.warning = "Pin còn 12%. Nên cắm sạc dự phòng."
+            state.warning = "Pin còn 12%"
             return try await camera(data, .filming(state), isDimmed: true)
         },
         GalleryPage("capture-dimmed-alarm", isWide: true) { try await camera($0, .filming(silent(isMissing: true)), isDimmed: true) },
@@ -275,14 +275,14 @@ extension Gallery {
 
     private static var moved: FilmingState {
         var state = filming()
-        state.move = .moved(at: Date().addingTimeInterval(-300))
+        state.move = .moved
         state.hasLines = true
         return state
     }
 
     private static var crowded: FilmingState {
         var state = moved
-        state.warning = "iPhone đang nóng. Che nắng cho máy nếu được."
+        state.warning = "iPhone đang nóng"
         state.senses = senses(people: 2, isPlaying: true, isFilming: true)
         state.keptSeconds = 420
         return state
@@ -301,7 +301,7 @@ extension Gallery {
     private static var forgotten: FilmingState {
         var state = paused
         state.playsWhilePaused = true
-        state.warning = "Pin còn 12%. Nên cắm sạc dự phòng."
+        state.warning = "Pin còn 12%"
         state.battery = 0.12
         return state
     }

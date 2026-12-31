@@ -94,7 +94,8 @@ struct FilmingScreen: View {
         VStack(spacing: 0) {
             FilmingStatus(state: state, scene: scene)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .padding(Space.l)
+                .padding(.vertical, Space.m)
+                .padding(.horizontal, PicturePlace.edge + Space.m)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .frame(height: place.above().height)
             VStack(alignment: .leading, spacing: Space.m) {
@@ -148,8 +149,11 @@ private struct FilmingClock: View {
                 .font(.system(size: size, weight: .bold)).monospacedDigit().tracking(-3)
                 .lineLimit(1).minimumScaleFactor(0.4)
                 .accessibilityLabel("Đã quay \(Format.spokenDuration(seconds))")
-            if let kept { Text(kept).font(.headline).monospacedDigit().fixedSize(horizontal: false, vertical: true) }
-            Text(lockText).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 2) {
+                if let kept { Text(kept).font(.headline).monospacedDigit() }
+                Text(lockText).font(.subheadline.weight(.medium))
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(.white)
     }

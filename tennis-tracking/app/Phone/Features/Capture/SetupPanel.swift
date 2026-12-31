@@ -41,7 +41,6 @@ struct SetupPanel: View {
                 }
                 .buttonStyle(.fieldGlass)
                 .disabled(!state.canReopenNow)
-                Text("Quay nối vào buổi vừa Stop; bấm Start thì thành buổi mới. Vạch sân đánh dấu lại bây giờ hay ở nhà đều được.").font(.footnote).foregroundStyle(Palette.faint)
             }
             VStack(spacing: 0) {
                 ForEach(SetupStep.allCases) { step in
@@ -117,9 +116,12 @@ private struct SavingSwitch: View {
                 .font(.subheadline.weight(.semibold))
                 .tint(Palette.good)
                 .frame(minHeight: Touch.small)
-            Text([CaptureOptionsView.savingNote, warning].compactMap { $0 }.joined(separator: " "))
-                .font(.footnote)
-                .foregroundStyle(Palette.faint)
+            // The list stays short until the switch is on.
+            if isOn {
+                Text([CaptureOptionsView.savingNote, warning].compactMap { $0 }.joined(separator: " "))
+                    .font(.footnote)
+                    .foregroundStyle(Palette.faint)
+            }
             Button("Chỉnh cách quay") { act(.tune) }.buttonStyle(.text)
         }
     }

@@ -233,11 +233,11 @@ final class MoveTests: XCTestCase {
 
     // MARK: What the player reads
 
-    func testTheWordsFitWhatIsKnown() throws {
-        var state = FilmingState(move: .moved(at: Date()), hasLines: true)
-        XCTAssertTrue(try XCTUnwrap(state.moveText).contains("để trống"))
+    func testTheWordsFitWhatIsKnown() {
+        var state = FilmingState(move: .moved, hasLines: true)
+        XCTAssertEqual(state.moveText, "Máy đã bị xê dịch")
         state.hasLines = false
-        XCTAssertTrue(try XCTUnwrap(state.moveText).contains("hai lần"))
+        XCTAssertEqual(state.moveText, "Máy đã bị xê dịch")
         state.move = .unsure
         XCTAssertNil(state.moveText, "there are no lines to look at")
         state.hasLines = true

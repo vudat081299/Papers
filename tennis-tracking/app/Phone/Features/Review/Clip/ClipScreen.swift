@@ -7,10 +7,10 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
     enum Picture {
         /// Nothing was filmed: only the timeline is drawn, as high as it is by itself.
         case missing
-        /// From edge to edge, with the controls and the timeline under it.
-        case wide
-        /// Up behind the navigation bar, with the controls on its lower part. The page shows the timeline itself.
-        case tall
+        /// With the controls and the timeline under it.
+        case full
+        /// The page needs the room and shows the timeline itself; on a low phone the controls lie on the picture.
+        case short
     }
 
     let clip: ClipPlayer
@@ -26,7 +26,7 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
     private let page: Page
     @Binding private var framing: PictureFraming
 
-    init(_ clip: ClipPlayer, frame: Double, picture: Picture = .wide, focus: PictureFocus? = nil, moment: MomentStrip? = nil,
+    init(_ clip: ClipPlayer, frame: Double, picture: Picture = .full, focus: PictureFocus? = nil, moment: MomentStrip? = nil,
          framing: Binding<PictureFraming>,
          @ViewBuilder track: () -> Track, @ViewBuilder side: () -> Side, @ViewBuilder page: () -> Page) {
         self.clip = clip
@@ -46,8 +46,8 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
         GeometryReader { proxy in
             switch picture {
             case .missing: unfilmed
-            case .wide, .tall:
-                if proxy.size.width > proxy.size.height { lying } else if picture == .wide { wide } else { tall(proxy) }
+            case .full, .short:
+                if proxy.size.width > proxy.size.height { lying } else { upright(controlsOver: picture == .short && isLow(proxy)) }
             }
         }
         .background(Palette.scrim.ignoresSafeArea())
@@ -65,43 +65,30 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
         } page: { page }
     }
 
-    private var wide: some View {
-        PictureStage {
+    /// `isOver`: the controls lie on the picture.
+    private func upright(controlsOver isOver: Bool) -> some View {
+        let controls = ClipControls(clip: clip, frame: frame, framing: $framing)
+        return PictureStage {
             VStack(spacing: Space.m) {
                 VStack(spacing: Space.s) {
                     video.aspectRatio(16 / 9, contentMode: .fit)
+                        .overlay(alignment: .bottom) { if isOver { controls.padding(Space.s) } }
+                        .padding(.horizontal, Space.l)
                     if let moment { moment.padding(.horizontal, Space.page) }
                 }
-                ClipControls(clip: clip, frame: frame, framing: $framing).padding(.horizontal, Space.l)
-                if Self.hasTrack { track.frame(maxHeight: 76).padding(.horizontal, Space.page) }
+                if !isOver { controls.padding(.horizontal, Space.l) }
+                if Self.hasTrack, picture != .short { track.frame(maxHeight: 76).padding(.horizontal, Space.page) }
             }
+            .padding(.top, Space.xs)
             .padding(.bottom, Radius.page + Space.m)
         } page: { page }
     }
 
-    private func tall(_ proxy: GeometryProxy) -> some View {
-        let whole = proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
-        // The page needs 396 points for the facts of a stroke; the picture takes what is left.
-        let height: CGFloat = min(460, max(280, whole - 368))
-        return PictureStage {
-            VStack(spacing: 0) {
-                filmed.frame(maxHeight: .infinity)
-                if let moment { moment.padding(.horizontal, Space.page).padding(.vertical, 6).padding(.bottom, Radius.page) }
-            }
-            .frame(height: height)
-        } page: { page }
-        .ignoresSafeArea(edges: .top)
-    }
+    /// Lower than this, the facts of a stroke and the controls do not both fit under the picture.
+    private static var lowPhone: CGFloat { 760 }
 
-    /// The picture with its controls. The round corners of the page lie over it only when no numbers are between the two.
-    private var filmed: some View {
-        video
-            .overlay(alignment: .top) {
-                LinearGradient(colors: [Palette.scrim.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom).frame(height: 140).allowsHitTesting(false)
-            }
-            .overlay(alignment: .bottom) {
-                ClipControls(clip: clip, frame: frame, framing: $framing).padding(.horizontal, Space.l).padding(.bottom, moment == nil ? Radius.page + 14 : Space.s)
-            }
+    private func isLow(_ proxy: GeometryProxy) -> Bool {
+        proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom < Self.lowPhone
     }
 
     // MARK: On its side

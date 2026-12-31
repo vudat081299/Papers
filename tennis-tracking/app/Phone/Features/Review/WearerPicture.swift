@@ -38,7 +38,7 @@ struct WearerPicture: View {
             }
         }
         .aspectRatio(CGFloat(image.width) / CGFloat(image.height), contentMode: .fit)
-        .clipped()
+        .roundedPicture()
         // Another moment of the video begins with the whole frame.
         .onChange(of: pick.time) { zoom = PictureZoom() }
     }
@@ -53,7 +53,9 @@ struct WearerPicture: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black)
         .aspectRatio(16 / 9, contentMode: .fit)
+        .roundedPicture()
     }
 
     private func pinching(in size: CGSize) -> some Gesture {

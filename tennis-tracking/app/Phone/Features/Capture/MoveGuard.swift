@@ -19,8 +19,6 @@ final class MoveGuard {
     /// Changes when a picture that is still being compared no longer matters.
     @ObservationIgnored private var round = 0
     @ObservationIgnored private var loop: Task<Void, Never>?
-    /// What Unix time shows more than the clock of the film.
-    @ObservationIgnored private var unixAhead = 0.0
     @ObservationIgnored private let motion = MotionWatch()
     @ObservationIgnored private let engine: CaptureEngine
     /// Since when the old place is uncertain, and since when the phone stands still in the new one.
@@ -90,7 +88,6 @@ final class MoveGuard {
 
     private func feel() {
         let now = engine.now()
-        unixAhead = Date().timeIntervalSince1970 - now
         motion.start(ahead: now - ProcessInfo.processInfo.systemUptime)
     }
 
@@ -118,8 +115,7 @@ final class MoveGuard {
         case .moved(let from, let settled):
             reference = image
             hasAsked = false
-            // A second time before the first is answered: places are missing since the first.
-            if !isMoved { note = .moved(at: Date(timeIntervalSince1970: from + unixAhead)) }
+            note = .moved
             await onMove(from, settled)
         }
     }

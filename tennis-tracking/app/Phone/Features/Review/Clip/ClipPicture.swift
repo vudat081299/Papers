@@ -39,7 +39,7 @@ struct ClipPicture: View {
             // The phone was turned: the old place means nothing in the new frame.
             .onChange(of: size) { if case .free = framing { framing = .whole } }
         }
-        .clipped()
+        .roundedPicture()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Video")
     }

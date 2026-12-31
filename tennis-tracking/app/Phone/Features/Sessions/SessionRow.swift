@@ -34,7 +34,7 @@ struct SessionRow: View {
             if let videoURL { VideoThumbnail(url: videoURL, second: card.videoSeconds / 3) } else { CourtGlyph() }
         }
         .frame(width: 78, height: 46)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.picture, style: .continuous))
+        .roundedPicture(small: true)
     }
 
     private var words: some View {

@@ -58,7 +58,7 @@ struct WearerFaces: View {
                 }
             }
             .frame(width: width, height: width * 4 / 3)
-            .clipShape(shape)
+            .roundedPicture()
             .overlay { if isChosen { shape.strokeBorder(Palette.accent, lineWidth: 4) } }
             .overlay(alignment: .topLeading) { PersonNumber(number: number, isChosen: isChosen).padding(6) }
             .contentShape(Rectangle())

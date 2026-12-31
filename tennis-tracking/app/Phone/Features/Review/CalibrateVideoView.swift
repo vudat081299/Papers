@@ -62,7 +62,7 @@ struct CalibrateVideoView: View {
     /// The moment of the video to mark the lines on.
     private var chooser: some View {
         VStack(spacing: Space.xs) {
-            picture
+            picture.padding(.horizontal, Space.l)
             Text(Format.clock(second)).font(.title2.bold().monospacedDigit()).accessibilityHidden(true).padding(.top, Space.s)
             Slider(value: $second, in: 0...duration) { Text("Thời điểm trong video") }
                 .tint(Palette.onNight)
@@ -77,7 +77,7 @@ struct CalibrateVideoView: View {
             Text(title).font(.title2.bold())
             Button("Đánh dấu trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil || isMoving)
             if isMoving {
-                Notice(.info, text: "Lúc này máy còn đang bị xê dịch. Kéo tới lúc hình đã đứng yên.")
+                Notice(.info, text: "Máy còn đang xê dịch. Kéo tới lúc hình đứng yên.")
             } else if let still, oldLines != nil {
                 Button("Vạch vẫn khớp") {
                     Task {
@@ -86,7 +86,6 @@ struct CalibrateVideoView: View {
                     }
                 }
                 .buttonStyle(.secondary)
-                Text("Vạch vàng là vạch cũ. Trùng hết với vạch thật thì không cần đánh dấu lại.").font(.subheadline)
             }
             if !isFirst {
                 MoreText(["Vạch vàng là lần đánh dấu đang dùng.", "Lần đánh dấu mới áp dụng từ thời điểm bạn chọn trở đi. Phần trước đó giữ như cũ."],
@@ -115,6 +114,7 @@ struct CalibrateVideoView: View {
             }
         }
         .aspectRatio(16 / 9, contentMode: .fit)
+        .roundedPicture()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(failed ? "Không đọc được hình ở lúc này" : "Khung hình ở \(Format.clock(second))")
     }

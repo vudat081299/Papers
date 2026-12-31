@@ -26,10 +26,12 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 
 ## Luật chung
 
+- Lời nhắc trên màn quay: một dòng ngắn nói chuyện gì xảy ra (“iPhone đang nóng”, “Máy đã bị xê dịch”). Không lý do, không giờ giấc, không cách sửa; cách sửa là nút.
+- Mọi video, ảnh chụp, hình camera bo góc nhẹ bằng `roundedPicture()`, có lề hai bên. Chỉ hình camera phủ kín màn lúc quay ngang là không bo. Không tự `clipShape` ở từng màn.
 - Một màn một câu trả lời, to nhất màn. Một nút chính.
 - Đầu Buổi chơi: mỗi loại cú một hàng, tối đa ba, chấm đậm là buổi này, chấm nhạt là các buổi cùng bài tập. Chưa chấm thì hàng là tốc độ vung. Rồi ba cú nên xem kèm lý do, rồi một điều để thử. Vòng buổi chơi nằm ở phần các buổi trước.
 - Bốn chữ: Stop trên iPhone kết thúc buổi ở cả hai máy, Stop trên Watch hỏi “Dừng cả hai” hay “Chỉ dừng Watch”; Tạm dừng chỉ tắt camera iPhone; Quay tiếp mở lại camera sau Tạm dừng; Ghi tiếp mở lại buổi đã Stop. Câu hỏi của nút Stop thì trả lời “Không dừng”, không dùng “Ghi tiếp”. Tạm dừng là màn tối, không phải màn báo động; trên Watch, nút Quay tiếp thay chỗ nút Mark, chạm chỗ khác vẫn là Mark.
-- Máy bị xê dịch là lời nhắc, không phải báo động: vẫn quay, một dòng chữ kèm “Đánh dấu lại” và “Vạch vẫn khớp”, ngang hàng nhau. Nói rõ đánh dấu lại ở nhà cũng được. Chỗ đứng từ lúc ấy để trống; không bao giờ hiện chỗ đứng app không chắc.
+- Máy bị xê dịch là lời nhắc, không phải báo động: vẫn quay, một nhãn “Máy đã bị xê dịch”, rồi hai nút nhỏ “Vạch vẫn khớp” và “Đánh dấu lại vạch”, ngang hàng nhau. Chỗ đứng từ lúc ấy để trống; không bao giờ hiện chỗ đứng app không chắc.
 - Vạch cũ luôn vẽ lên hình đang thấy và hỏi “Vẫn khớp” hay “Chỉnh lại”. App không tự dùng. App thấy vạch cũ lệch thì “Chỉnh lại” lên làm nút chính.
 - Đánh dấu vạch chỉ có một cách: kéo bốn góc khung sân, vạch chạy theo tay. Góc ngoài hình thì kéo ra nền đen quanh ảnh. Kéo ở đâu cũng được, góc gần nhất đi theo, nên ngón tay không che góc.
 - App kéo vạch vào vạch sơn thì vẽ ra cho người chơi nhìn trước, kèm “Dùng vạch này” và “Kéo lại bốn góc”. Không kéo được thì hỏi thêm từng giao điểm, đặt sẵn chỗ, chỉ cần bấm “Đúng rồi” hay kéo lại.
@@ -47,8 +49,9 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - Trên dải đoạn có bóng, xanh ngọc là lúc có bóng, xám là lúc nghỉ còn trong video.
 - Màu không bao giờ là dấu hiệu duy nhất: hỏng có dấu ×, sọc, hoặc khe hở.
 - Đang quay mà có nhiều điều cần nói thì xếp theo: việc phải làm, cảnh báo, máy bị xê dịch, rồi mới tới bảng nhận diện.
-- Bảng nhận diện (`SensePanel`): chỉ có khi bật tiết kiệm. Chữ nhỏ trên nền tối, dòng nào đang thấy thì chữ màu bóng. Khung người và đường bóng vẽ thẳng lên hình.
-- Màn đen lúc quay: không chữ, không viền, trừ cảnh báo và một dòng của bảng nhận diện khi bảng đang bật. Chạm lần đầu chỉ bật sáng. Khi màn đen có cảnh báo thì có cả câu “Vẫn đang quay”. Trước khi tối, màn quay đã nói: tự tắt thì vẫn quay, khoá máy là ngừng.
+- Tính năng mới không thêm kiểu ô mới lên màn quay: điều cần biết là một `FieldPill`, việc bấm được là một nút `fieldGlassCompact`. Màn quay yên ổn chỉ có đồng hồ, nhãn Watch, nhãn pin, nút vạch sân và ba nút dưới cùng.
+- Bảng nhận diện (`SensePanel`): chỉ có khi bật tiết kiệm. Đang quay thì thu thành một nhãn, chạm mới mở cả bảng; trước Start thì mở sẵn. Chữ nhỏ trên nền tối, dòng nào đang thấy thì chữ màu bóng. Khung người và đường bóng vẽ thẳng lên hình.
+- Màn đen lúc quay: không chữ, không viền, trừ cảnh báo và một dòng của bảng nhận diện khi bảng đang bật. Chạm lần đầu chỉ bật sáng. Khi màn đen có cảnh báo thì có cả câu “Vẫn đang quay”. Trước khi tối, màn quay đã nói: màn tối vẫn quay, đừng khoá máy.
 - Cài đặt Quay video: người chơi chỉ thấy vài mục chính, các số để dò chỉnh nằm sau “Chỉnh kỹ hơn”. Mở từ màn camera thì hiện hết.
 - Chữ trên hình camera luôn có nền tối: chữ trắng trên trời sáng không đọc được ngoài nắng.
 - Vòng buổi chơi (`SessionRing`) là hình chung của hai máy: mỗi vạch một phút, đầu san hô là cú hỏng đã chấm.

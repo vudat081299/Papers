@@ -40,7 +40,7 @@ enum CameraPause: Equatable, Sendable {
         case .call: return "Kết thúc cuộc gọi thì app tự quay tiếp."
         case .otherApp: return "Đóng app kia thì app tự quay tiếp."
         case .background: return "Mở lại app này thì app tự quay tiếp."
-        case .heat: return "Che nắng cho máy. App tự quay tiếp khi máy nguội bớt."
+        case .heat: return "Máy nguội thì app tự quay tiếp."
         case .unknown: return "App đang thử mở lại camera."
         }
     }
@@ -90,11 +90,11 @@ enum CaptureSafety {
             return .stop("Pin iPhone còn dưới 5%")
         }
         if now.heat == .critical { return .pause(.heat) }
-        if now.heat == .hot { return .warn("iPhone đang nóng. Che nắng cho máy nếu được.") }
+        if now.heat == .hot { return .warn("iPhone đang nóng") }
         if let minutes = now.minutesLeft, minutes < 20 {
-            return .warn("Bộ nhớ chỉ còn đủ quay khoảng \(Int(minutes)) phút.")
+            return .warn("Chỉ còn quay được \(Int(minutes)) phút")
         }
-        if let battery = now.battery, battery <= 0.15, !now.isCharging { return .warn("Pin còn \(Int(battery * 100))%. Nên cắm sạc dự phòng.") }
+        if let battery = now.battery, battery <= 0.15, !now.isCharging { return .warn("Pin còn \(Int(battery * 100))%") }
         return .fine
     }
 }

@@ -12,7 +12,6 @@ struct StrokeStrip: View {
     let onPick: (String) -> Void
 
     private static let size = CGSize(width: 92, height: 56)
-    private let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
 
     var body: some View {
         ScrollViewReader { reader in
@@ -32,10 +31,10 @@ struct StrokeStrip: View {
         return Button { onPick(item.id) } label: {
             picture(item)
                 .overlay(alignment: .bottomTrailing) { if let outcome = item.outcome { result(outcome) } }
-                .clipShape(shape)
+                .roundedPicture(small: true)
                 .opacity(isOn ? 1 : 0.75)
                 .padding(3)
-                .overlay { if isOn { RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
+                .overlay { if isOn { RoundedRectangle(cornerRadius: Radius.picture + 3, style: .continuous).strokeBorder(Palette.ink, lineWidth: 2.5) } }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

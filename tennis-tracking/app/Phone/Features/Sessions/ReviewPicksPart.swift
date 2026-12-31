@@ -40,7 +40,7 @@ struct ReviewPicksPart: View {
                         .background(Palette.scrim.opacity(0.7), in: Capsule()).padding(Space.xs)
                 }
                 .frame(width: 92, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.picture, style: .continuous))
+                .roundedPicture(small: true)
             VStack(alignment: .leading, spacing: 2) {
                 name(pick.item).font(.headline)
                 Text(pick.reason.words).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)

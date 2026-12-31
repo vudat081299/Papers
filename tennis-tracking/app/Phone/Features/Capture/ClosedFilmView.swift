@@ -50,7 +50,7 @@ private struct ClosedFilmPlayer: View {
                         Text("Có Watch ở tay cầm vợt thì nhảy được tới từng lần vung.").font(.subheadline).foregroundStyle(Palette.faint)
                     } else {
                         HStack(spacing: Space.m) { stops }
-                        Text("Nhảy tới trước mỗi lần vung khoảng hai giây. Tên cú và chỗ đứng có sau Stop.").font(.subheadline).foregroundStyle(Palette.faint)
+                        Text("Tên cú và chỗ đứng có sau Stop.").font(.subheadline).foregroundStyle(Palette.faint)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

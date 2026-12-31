@@ -75,34 +75,34 @@ struct FilmingState: Equatable, Sendable {
     /// In a pause of the player: what else is at rest, and what is not.
     var pausedText: String {
         switch watch {
-        case nil: return "Camera và micro đang tắt."
-        case .recording, .separate: return "Camera và micro đang tắt. Watch vẫn ghi."
-        case .lost: return "Camera và micro đang tắt. Chưa biết Watch còn ghi không."
-        case .notRecording: return "Camera, micro và Watch đều không ghi. Bấm Quay tiếp thì iPhone gọi lại Watch."
+        case nil: return "Camera và micro đã tắt."
+        case .recording, .separate: return "Camera đã tắt, Watch vẫn ghi."
+        case .lost: return "Camera đã tắt. Chưa rõ Watch còn ghi không."
+        case .notRecording: return "Camera và Watch đều không ghi."
         }
     }
     static let playsWhilePausedText = "Bạn đang đánh mà iPhone không quay."
 
     /// A dark screen looks like a locked phone, so what each of them does is said before it happens.
-    var lockText: String { darkensByItself ? "Màn hình tự tắt thì vẫn quay. Khoá máy là ngừng quay." : "Đừng khoá máy, khoá là ngừng quay" }
+    var lockText: String { darkensByItself ? "Màn tối vẫn quay. Đừng khoá máy." : "Đừng khoá máy" }
 
     /// What the question of the Stop button explains: whom it stops, what to do for a mere break, and the claps while both devices can hear them.
     var stopText: String {
-        [watch == nil ? "Stop kết thúc buổi này." : "Stop kết thúc buổi ở cả iPhone và Watch.",
-         canPause ? "Chỉ nghỉ một lúc thì bấm Tạm dừng." : nil,
-         pause == nil && watch?.hasRecording == true ? "Trước khi Stop, vỗ tay ba cái trước máy để hai máy khớp giờ chắc hơn." : nil]
+        [watch == nil ? "Buổi này sẽ kết thúc." : "Dừng cả iPhone và Watch.",
+         canPause ? "Nghỉ một lúc thì bấm Tạm dừng." : nil,
+         pause == nil && watch?.hasRecording == true ? "Nên vỗ tay ba cái trước khi Stop." : nil]
             .compactMap { $0 }.joined(separator: " ")
     }
 
     /// Without lines there is nothing to compare by eye, so an open question is not worth asking.
-    var moveText: String? { move.flatMap { $0.isMoved || hasLines ? $0.text(hasLines: hasLines) : nil } }
+    var moveText: String? { move.flatMap { $0.isMoved || hasLines ? $0.text : nil } }
 
     /// Long enough to walk back to the phone, short enough not to stay in the way.
     private func asksForClaps(at now: Date) -> Bool { watchSince.map { now.timeIntervalSince($0) < Self.clapSeconds } ?? false }
 
     /// Nobody knows how long the battery lasts, so only its charge is said. The storage and the rate of the film are known.
     var supply: String? {
-        let parts = [battery.map { "Pin \(Format.percent($0))" }, minutesLeft.map { "bộ nhớ đủ quay \(Format.spokenDuration($0 * 60))" },
+        let parts = [battery.map { "Pin \(Format.percent($0))" }, minutesLeft.map { "đủ chỗ \(Format.spokenDuration($0 * 60))" },
                      droppedFrames > 0 ? "rớt \(droppedFrames) hình" : nil].compactMap { $0 }
         guard let first = parts.first else { return nil }
         return ([first.prefix(1).uppercased() + first.dropFirst()] + parts.dropFirst()).joined(separator: ", ")
@@ -111,7 +111,7 @@ struct FilmingState: Equatable, Sendable {
     /// Verdicts come some seconds late, so this is what is certain by now.
     func kept(at now: Date) -> String? {
         guard let keptSeconds, let all = filmed(at: now) else { return nil }
-        return "Đủ hình \(Format.spokenDuration(min(keptSeconds, all))), lúc nghỉ hình thưa"
+        return "Đủ hình \(Format.spokenDuration(min(keptSeconds, all)))"
     }
 
     /// Below an alarm about the Watch: what still works. `nil` while the camera stands still.

@@ -19,7 +19,7 @@ struct StrokePreview: View {
         Button(action: onOpen) {
             picture
                 .overlay(alignment: .bottom) { words }
-                .clipShape(shape)
+                .roundedPicture()
                 .overlay { shape.strokeBorder(.white, lineWidth: 2) }
                 .contentShape(shape)
         }

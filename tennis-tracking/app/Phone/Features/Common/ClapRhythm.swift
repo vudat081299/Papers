@@ -16,7 +16,7 @@ struct ClapRhythm: View {
                     pattern(time: context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: cycle))
                 }
             }
-            Text("Vỗ hai cái liền, đợi khoảng một giây, rồi vỗ cái thứ ba. Đứng cách iPhone dưới 2\u{00A0}m.")
+            Text("Hai cái liền, đợi một giây, thêm một cái.")
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -124,27 +124,27 @@ final class CaptureScreenTests: XCTestCase {
     func testTheQuestionOfStopSaysWhatStopsAndWhatABreakNeeds() {
         var state = FilmingState(startedAt: now, watch: .recording)
         state.canPause = true
-        XCTAssertTrue(state.stopText.hasPrefix("Stop kết thúc buổi ở cả iPhone và Watch. Chỉ nghỉ một lúc thì bấm Tạm dừng."))
+        XCTAssertTrue(state.stopText.hasPrefix("Dừng cả iPhone và Watch. Nghỉ một lúc thì bấm Tạm dừng."))
         XCTAssertTrue(state.stopText.contains("vỗ tay"))
         state.pause = .heat
         XCTAssertFalse(state.stopText.contains("vỗ tay"), "the camera cannot hear it")
         (state.watch, state.pause, state.canPause) = (nil, .player, false)
-        XCTAssertEqual(state.stopText, "Stop kết thúc buổi này.")
+        XCTAssertEqual(state.stopText, "Buổi này sẽ kết thúc.")
     }
 
     func testAScreenThatGoesDarkSaysSoBefore() {
         var state = FilmingState(startedAt: now)
-        XCTAssertFalse(state.lockText.contains("tự tắt"))
+        XCTAssertFalse(state.lockText.contains("vẫn quay"))
         state.darkensByItself = true
-        XCTAssertTrue(state.lockText.contains("tự tắt thì vẫn quay"))
+        XCTAssertTrue(state.lockText.contains("tối vẫn quay"))
     }
 
     func testTheScreenSaysHowMuchIsKept() {
         var state = FilmingState(startedAt: now, watch: .recording)
         XCTAssertNil(state.kept(at: now.addingTimeInterval(60)))
         state.keptSeconds = 12 * 60
-        XCTAssertEqual(state.kept(at: now.addingTimeInterval(31 * 60)), "Đủ hình 12 phút, lúc nghỉ hình thưa")
-        XCTAssertEqual(state.kept(at: now.addingTimeInterval(11 * 60)), "Đủ hình 11 phút, lúc nghỉ hình thưa", "never more than was filmed")
+        XCTAssertEqual(state.kept(at: now.addingTimeInterval(31 * 60)), "Đủ hình 12 phút")
+        XCTAssertEqual(state.kept(at: now.addingTimeInterval(11 * 60)), "Đủ hình 11 phút", "never more than was filmed")
     }
 
     func testTheRemarkOverThePicture() {
@@ -241,10 +241,10 @@ final class CaptureScreenTests: XCTestCase {
         state.battery = 0.74
         XCTAssertEqual(state.supply, "Pin 74%")
         state.minutesLeft = 190
-        XCTAssertEqual(state.supply, "Pin 74%, bộ nhớ đủ quay 3 giờ 10 phút")
+        XCTAssertEqual(state.supply, "Pin 74%, đủ chỗ 3 giờ 10 phút")
         state.battery = nil
         state.droppedFrames = 3
-        XCTAssertEqual(state.supply, "Bộ nhớ đủ quay 3 giờ 10 phút, rớt 3 hình")
+        XCTAssertEqual(state.supply, "Đủ chỗ 3 giờ 10 phút, rớt 3 hình")
     }
 
     // MARK: Where the picture stands
@@ -256,6 +256,7 @@ final class CaptureScreenTests: XCTestCase {
             for picture in [place.beside(), place.behind(), place.above()] {
                 XCTAssertEqual(picture.width / picture.height, 16 / 9, accuracy: 0.001)
             }
+            XCTAssertGreaterThanOrEqual(place.beside().minX, max(place.safe.minX, PicturePlace.edge))
             XCTAssertLessThanOrEqual(place.beside().maxX + place.panelWidth, place.safe.maxX)
             XCTAssertGreaterThan(place.beside().width, place.panelWidth)
             XCTAssertTrue(place.behind().contains(CGRect(origin: .zero, size: place.display)), "no black at the edges")

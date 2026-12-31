@@ -15,7 +15,7 @@ struct OldLinesView: View {
             Image(decorative: image, scale: 1).resizable()
                 .overlay { CourtLines(lines: CourtLines.projected(old.record)) }
                 .aspectRatio(CGFloat(image.width) / CGFloat(image.height), contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.court, style: .continuous))
+                .roundedPicture()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Ảnh sân bây giờ, có vạch vàng của lần đánh dấu trước")
         } panel: {

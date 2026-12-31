@@ -95,7 +95,7 @@ extension CaptureModel {
             try await app.repository.forgetLines(from: from, settled: settled, because: CalibrationRecord.moved, session: id)
         } catch {
             Log.fail(.session, "note that the phone was moved", error)
-            self.error = "Máy đã bị xê dịch mà app chưa ghi lại được. Chỗ đứng từ lúc này có thể sai."
+            self.error = "Máy đã bị xê dịch, chỗ đứng từ lúc này có thể sai."
         }
         guard isRecording else { return }
         // Soft, and without shaking the phone once more.

@@ -1,5 +1,15 @@
 import SwiftUI
 
+extension View {
+    /// The ground of all words while filming: dark enough over a bright picture, and still seen on the dark page.
+    func fieldPanel() -> some View {
+        background {
+            let shape = RoundedRectangle(cornerRadius: Radius.button, style: .continuous)
+            shape.fill(Palette.scrimPanel).overlay { shape.fill(Palette.nightGlass) }
+        }
+    }
+}
+
 /// A few words over the picture.
 @MainActor
 struct FieldPill<Mark: View>: View {
@@ -15,7 +25,7 @@ struct FieldPill<Mark: View>: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 15)
         .padding(.vertical, Space.s)
-        .background(Palette.scrimPanel, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+        .fieldPanel()
         .accessibilityElement(children: .combine)
     }
 }
@@ -45,15 +55,17 @@ struct FieldPrompt: View {
 
 /// The buttons next to the white one: dark on the picture, on black and on the red of an alarm.
 struct FieldGlassStyle: ButtonStyle {
+    /// Among the notes: as wide as its words.
+    var isCompact = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
+            .font(isCompact ? .subheadline.weight(.semibold) : .headline)
             .multilineTextAlignment(.center)
             .foregroundStyle(isEnabled ? Palette.onNight : Palette.onNightFaint)
-            .padding(.horizontal, Space.page)
-            .frame(maxWidth: .infinity, minHeight: Touch.field)
+            .padding(.horizontal, isCompact ? Space.l : Space.page)
+            .frame(maxWidth: isCompact ? nil : .infinity, minHeight: isCompact ? Touch.small : Touch.field)
             .background { Capsule().fill(Palette.scrimPanel).overlay { Capsule().fill(Palette.nightGlass) } }
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
@@ -62,4 +74,5 @@ struct FieldGlassStyle: ButtonStyle {
 
 extension ButtonStyle where Self == FieldGlassStyle {
     static var fieldGlass: FieldGlassStyle { FieldGlassStyle() }
+    static var fieldGlassCompact: FieldGlassStyle { FieldGlassStyle(isCompact: true) }
 }

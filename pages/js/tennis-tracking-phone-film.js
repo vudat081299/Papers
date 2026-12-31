@@ -33,8 +33,8 @@
   function court(svg) {
     var a = px(-6.4, 0), b = px(-6.4, W), slope = (b[1] - a[1]) / (b[0] - a[0]), N = L / 2;      // chân rào sau nửa sân xa
     function fence(x) { return a[1] + (x - a[0]) * slope; }
-    V.el('rect', { x: -60, y: -400, width: 2040, height: 1900, fill: 'var(--tt-film-ground)' }, svg);
-    poly(svg, [[-60, fence(-60)], [1980, fence(1980)], [1980, -400], [-60, -400]], 'film-fence');
+    V.el('rect', { x: -900, y: -400, width: 3720, height: 1900, fill: 'var(--tt-film-ground)' }, svg);
+    poly(svg, [[-900, fence(-900)], [2820, fence(2820)], [2820, -400], [-900, -400]], 'film-fence');
     V.range(15).forEach(function (i) { V.el('ellipse', { cx: i * 142 - 30, cy: 10 + i * 37 % 40, rx: 120, ry: 74 + i * 29 % 34, fill: 'var(--tt-film-' + (i % 3 ? 'tree' : 'leaf') + ')' }, svg); });
     poly(svg, [px(0, 0), px(0, W), px(L, W), px(L, 0)], 'film-court');
     T.LINES.forEach(function (l) {
@@ -106,10 +106,10 @@
   };
   P.still = function (s) { var box = h('span', { class: 'tt-still' }), svg = scene(box, s, near(s, 1.65, 2.3)); player(V.el('g', null, svg), s, 0); return box; };
 
-  /** Hình chạy của một cú. o.tall: khung cao, mở ra đã phóng gần; o.onEnd: hết cú thì gọi (chờ thêm o.grace giây), không có thì chạy lại từ đầu.
+  /** Hình chạy của một cú. o.close: mở ra đã phóng gần; o.onEnd: hết cú thì gọi (chờ thêm o.grace giây), không có thì chạy lại từ đầu.
       → {picture, controls, moment(), curve()}: moment() là dải số Watch đo lúc này; curve() dựng đường tốc độ, cũng là thanh tua. */
   P.clip = function (s, o) {
-    var on = !V.reduced, slow = false, close = !!o.tall, t = -END, pins = [];
+    var on = !V.reduced, slow = false, close = !!o.close, t = -END, pins = [];
     var box = h('div', { class: 'tt-film' }), svg = scene(box, s, '0 0 1920 1080', 'Player on court, seen from the phone'), g = V.el('g', null, svg);
     function put() { player(g, s, Math.min(t, END)); pins.forEach(function (f) { f(t); }); }
     function hold(v) { t = v; on = false; face(); put(); }
@@ -118,7 +118,7 @@
     play.classList.add('tt-key--main');
     function face() { play.replaceChildren(D.icon(on ? 'pause' : 'play', 22, 2.6)); play.setAttribute('aria-label', on ? 'Tạm dừng' : 'Phát'); }
     function frame() {
-      svg.setAttribute('viewBox', close ? near(s, o.tall ? 0.9 : 1.78, o.tall ? 2.35 : 2) : '0 0 1920 1080');
+      svg.setAttribute('viewBox', close ? near(s, 1.78, 2) : '0 0 1920 1080');
       svg.setAttribute('preserveAspectRatio', 'xMidYMid ' + (close ? 'slice' : 'meet'));
       zoom.replaceChildren(D.icon(close ? 'wider' : 'closer', 19)); zoom.setAttribute('aria-label', close ? 'Xem cả hình' : 'Phóng to');
     }

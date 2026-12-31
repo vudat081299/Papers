@@ -20,7 +20,7 @@ struct SenseState: Equatable, Sendable {
     var report: SenseReport?
 
     var isOff: Bool { !options.slowsCamera && !options.looksForPlays }
-    static let offText = "Mọi cách nhận diện đều đang tắt, nên app giữ đủ hình."
+    static let offText = "Nhận diện đang tắt, app giữ đủ hình."
 
     var rows: [Row] {
         guard !isOff, let report else { return [] }
@@ -36,10 +36,10 @@ struct SenseState: Equatable, Sendable {
         return report.ballPath
     }
 
-    /// All there is room for on the dark screen.
+    /// All there is room for on the dark screen and among the notes.
     var shortLine: String? {
         guard !isOff, let report else { return nil }
-        let play = options.looksForPlays ? self.play(report).text : nil
+        let play = options.looksForPlays ? (report.playingBy.isEmpty ? "đang nghỉ" : "đang đánh") : nil
         let somebody = options.slowsCamera && report.lookedAt != nil ? report.people.map { $0.isEmpty ? "không có người" : "có người" } : nil
         let words = [play, somebody].compactMap { $0 }.joined(separator: ", ")
         return words.isEmpty ? nil : words.prefix(1).uppercased() + words.dropFirst()
@@ -47,26 +47,26 @@ struct SenseState: Equatable, Sendable {
 
     private func people(_ report: SenseReport) -> Row {
         guard let time = report.lookedAt else { return Row(title: "Người", text: "Đang tìm…") }
-        guard let people = report.people else { return Row(title: "Người", text: "Tìm không được, nên giữ đủ hình") }
-        let found = people.isEmpty ? "Không có người" : "Thấy \(people.count) người"
-        return Row(title: "Người", text: "\(found), tìm \(ago(time, report))", isOn: !people.isEmpty)
+        guard let people = report.people else { return Row(title: "Người", text: "Không tìm được") }
+        let found = people.isEmpty ? "Không có người" : "\(people.count) người"
+        return Row(title: "Người", text: "\(found) · \(ago(time, report))", isOn: !people.isEmpty)
     }
 
     private func sound(_ report: SenseReport) -> Row {
-        guard let sound = report.sound else { return Row(title: "Tiếng", text: "Chưa có tiếng nào đủ to") }
-        let kind = sound.confidence.map { "\(sound.isBall ? "Bóng tennis" : "Không phải bóng"), giống \(Format.percent($0))" } ?? "Đủ to, tính là bóng"
-        return Row(title: "Tiếng", text: "\(kind), \(ago(sound.t, report))", isOn: sound.isBall && report.now - sound.t < Self.shownS)
+        guard let sound = report.sound else { return Row(title: "Tiếng", text: "Chưa nghe thấy") }
+        let kind = sound.confidence.map { "\(sound.isBall ? "Bóng" : "Không phải bóng") \(Format.percent($0))" } ?? "Bóng"
+        return Row(title: "Tiếng", text: "\(kind) · \(ago(sound.t, report))", isOn: sound.isBall && report.now - sound.t < Self.shownS)
     }
 
     private func ball(_ report: SenseReport) -> Row {
-        ballPath.isEmpty ? Row(title: "Hình", text: "Không thấy đường bóng") : Row(title: "Hình", text: "Thấy đường bóng", isOn: true)
+        ballPath.isEmpty ? Row(title: "Hình", text: "Không thấy bóng") : Row(title: "Hình", text: "Thấy bóng", isOn: true)
     }
 
     private func watch(_ report: SenseReport) -> Row {
-        guard isFilming, let until = report.swingsUntil else { return Row(title: "Watch", text: isFilming ? "Chưa gửi cú nào" : "Watch chưa ghi") }
-        let late = "dữ liệu trễ \(seconds(until, report))"
-        guard let swing = report.swingAt else { return Row(title: "Watch", text: "Chưa có cú nào, \(late)") }
-        return Row(title: "Watch", text: "Cú gần nhất \(ago(swing, report)), \(late)", isOn: report.now - swing < options.playEndS)
+        guard isFilming, let until = report.swingsUntil else { return Row(title: "Watch", text: isFilming ? "Chưa có cú" : "Chưa ghi") }
+        let late = "trễ \(seconds(until, report))"
+        guard let swing = report.swingAt else { return Row(title: "Watch", text: "Chưa có cú · \(late)") }
+        return Row(title: "Watch", text: "Cú \(ago(swing, report)) · \(late)", isOn: report.now - swing < options.playEndS)
     }
 
     private func play(_ report: SenseReport) -> Row {
@@ -78,17 +78,17 @@ struct SenseState: Equatable, Sendable {
             case .watch: return "Watch"
             }
         }
-        return Row(title: "Trạng thái", text: "Đang trong pha bóng, nhờ \(sources.joined(separator: ", "))", isOn: true)
+        return Row(title: "Trạng thái", text: "Đang đánh · \(sources.joined(separator: ", "))", isOn: true)
     }
 
     private func camera(_ report: SenseReport) -> Row {
         let rate = "\(report.framesPerSecond) hình/giây"
         guard options.slowsCamera, report.seemsEmpty else { return Row(title: "Camera", text: rate) }
-        return Row(title: "Camera", text: isFilming ? "\(rate) vì sân trống" : "\(rate), nếu đang quay thì xuống \(options.emptyFPS) vì sân trống")
+        return Row(title: "Camera", text: isFilming ? "\(rate) · sân trống" : "\(rate) · sân trống, khi quay còn \(options.emptyFPS)")
     }
 
-    private func waiting(_ backlog: FilmBacklog) -> Row { Row(title: "Chờ ghi", text: "\(backlog.blocks) đoạn một phút, \(Format.bytes(Int64(backlog.bytes)))") }
+    private func waiting(_ backlog: FilmBacklog) -> Row { Row(title: "Chờ ghi", text: "\(backlog.blocks) phút · \(Format.bytes(Int64(backlog.bytes)))") }
 
     private func seconds(_ time: Double, _ report: SenseReport) -> String { "\(Int(max(0, report.now - time))) giây" }
-    private func ago(_ time: Double, _ report: SenseReport) -> String { "cách đây \(seconds(time, report))" }
+    private func ago(_ time: Double, _ report: SenseReport) -> String { "\(seconds(time, report)) trước" }
 }

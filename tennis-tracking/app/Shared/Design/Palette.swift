@@ -57,7 +57,7 @@ extension Palette {
     static let bar = Color(light: 0x0A2B21, dark: 0x26312C)
     /// Behind words over a picture.
     static let scrim = Color(hex: 0x04100C)
-    static let scrimPanel = scrim.opacity(0.66)
+    static let scrimPanel = scrim.opacity(0.82)
 }
 
 /// The light behind the dial of the Watch. It fades to black at the edge, except when something is wrong.
@@ -121,7 +121,9 @@ enum Radius {
     static let page: CGFloat = 28
     static let card: CGFloat = 22
     static let tile: CGFloat = 24
+    /// A court and every large picture, see `roundedPicture`.
     static let court: CGFloat = 14
+    /// A small one in a row.
     static let picture: CGFloat = 12
     static let button: CGFloat = 18
     static let bar: CGFloat = 4

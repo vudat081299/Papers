@@ -27,7 +27,7 @@ struct SensePanel: View {
         .foregroundStyle(.white)
         .padding(Space.m)
         .frame(maxWidth: 340, alignment: .leading)
-        .background(Palette.scrimPanel, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+        .fieldPanel()
     }
 }
 

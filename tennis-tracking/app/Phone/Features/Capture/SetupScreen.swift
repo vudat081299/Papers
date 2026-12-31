@@ -45,6 +45,7 @@ struct SetupScreen: View {
             if let note = state.pictureNote(hasGuide: showsGuide) { FieldPill(note) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .padding(Space.m)
+        .padding(.vertical, Space.m)
+        .padding(.horizontal, height == .compact ? Space.m + max(0, PicturePlace.edge - place.safe.minX) : PicturePlace.edge + Space.m)
     }
 }

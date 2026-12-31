@@ -28,7 +28,7 @@
         check('Vạch sân', st.marked ? 'Đã khớp' : 'Có vạch cũ, đánh dấu 2 ngày trước', function () { P.go(st.marked ? 'marking' : 'oldlines', { pulled: false, from: null }); }, 'check-lines', !st.marked),
         check('Watch', watch ? 'Sẵn sàng' : 'Quay không cần Watch', function () { P.go('film', { alone: watch }); }, 'alone', !watch),
         check('Người và bài', P.say('drill'))]),
-      P.part([P.toggle('Tiết kiệm pin và dung lượng', st.saves, function () { P.go('film', { saves: !st.saves }); }, 'saves'), P.small(P.say('saving')),
+      P.part([P.toggle('Tiết kiệm pin và dung lượng', st.saves, function () { P.go('film', { saves: !st.saves }); }, 'saves'), st.saves && P.small(P.say('saving')),
         btn('tt-link', 'Chỉnh cách quay', function () { P.go('options', { from: 'film' }); }, 'tune')]),
       P.part([rec('Start', '', function () { P.go('filming', { asks: false, moved: false }); }, 'start')])
     ]), h('div', { class: 'tt-band' }), P.nav('Chuẩn bị quay', function () { P.go('home'); }, 'Đóng', 'close')];
@@ -40,10 +40,9 @@
     var rows = P.say('senses').split(' | ').map(function (r) { return r.split(': '); }).filter(function (r) { return !(st.alone && r[0] === 'Watch'); });
     return h('dl', { class: 'tt-senses' }, rows.map(function (r) { return h('div', null, [h('dt', null, r[0]), h('dd', null, r[1])]); }));
   }
-  function movedNote() {
-    return h('div', { class: 'tt-moved' }, [h('b', null, P.say('moved-text')), h('div', null, [
-      btn('tt-btn tt-btn--glass tt-btn--small', 'Vạch vẫn khớp', function () { P.go('filming', { moved: false }); }, 'keep-lines'),
-      btn('tt-btn tt-btn--glass tt-btn--small', 'Đánh dấu lại', function () { P.go('marking', { from: 'filming', pulled: false }); }, 'mark-again')])]);
+  function lineKeys() {
+    return h('div', { class: 'tt-pills' }, [st.moved && btn('tt-btn tt-btn--glass tt-btn--small', 'Vạch vẫn khớp', function () { P.go('filming', { moved: false }); }, 'keep-lines'),
+      btn('tt-btn tt-btn--glass tt-btn--small', 'Đánh dấu lại vạch', function () { P.go('marking', { from: 'filming', pulled: false }); }, 'mark-again')]);
   }
   function ask() {
     return h('div', { class: 'tt-ask', role: 'dialog', 'aria-label': 'Dừng quay?' }, [h('b', null, 'Dừng quay?'), h('p', null, P.say(st.alone ? 'stop-alone' : 'stop-ask')),
@@ -55,21 +54,21 @@
     var view = P.view('Picture from the camera with the marked court lines');
     view.lines(P.corners);
     return [night('Đang quay', [
-      h('div', { class: 'tt-pills' }, [h('span', { class: 'tt-pill' }, [h('i', { 'aria-hidden': 'true', class: 'tt-rec' }), st.alone ? 'Đang quay, không có Watch' : 'Watch đang ghi']), h('span', { class: 'tt-pill' }, 'Pin 74%, bộ nhớ đủ quay 3 giờ 10 phút')]),
+      h('div', { class: 'tt-pills' }, [h('span', { class: 'tt-pill' }, [h('i', { 'aria-hidden': 'true', class: 'tt-rec' }), st.alone ? 'Đang quay, không có Watch' : 'Watch đang ghi']), h('span', { class: 'tt-pill' }, 'Pin 74%, đủ chỗ 3 giờ 10 phút')]),
       view.box,
-      h('div', null, [h('strong', { class: 'tt-clock tt-num' }, '12:34'), st.saves && h('b', null, 'Đủ hình 12 phút, lúc nghỉ hình thưa'), h('p', null, P.say('lock'))]),
-      st.moved ? movedNote() : btn('tt-pill', 'Máy xê dịch? Đánh dấu lại vạch', function () { P.go('marking', { from: 'filming', pulled: false }); }, 'mark-again'),
-      st.saves && senses(),
-      h('div', { class: 'tt-keyrow' }, [moonKey('filming'), btn('tt-btn tt-btn--glass', 'Tạm dừng', function () { P.go('paused'); }, 'pause'), stopKey()])]), st.asks && ask()];
+      h('div', null, [h('strong', { class: 'tt-clock tt-num' }, '12:34'), st.saves && h('b', null, 'Đủ hình 12 phút'), h('p', null, P.say('lock'))]),
+      st.moved && h('span', { class: 'tt-pill tt-pill--warn' }, [D.icon('warn', 16, 2.4), P.say('moved-text')]), lineKeys(),
+      st.saves && (st.senses ? senses() : btn('tt-pill', 'Đang đánh, có người', function () { P.go('filming', { senses: true }); }, 'senses')),
+      h('div', { class: 'tt-grow' }), h('div', { class: 'tt-keyrow' }, [moonKey('filming'), btn('tt-btn tt-btn--glass', 'Tạm dừng', function () { P.go('paused'); }, 'pause'), stopKey()])]), st.asks && ask()];
   };
   SCREEN.paused = function () {
     return [night('Đang tạm dừng', [h('h4', { class: 'tt-big' }, 'Đang tạm dừng'), h('b', { class: 'tt-num' }, 'Đã quay 12:34'),
-      h('p', null, st.alone ? 'Camera và micro đang tắt.' : 'Camera và micro đang tắt. Watch vẫn ghi.'), h('p', { class: 'tt-faded' }, 'Pin 74%, bộ nhớ đủ quay 3 giờ 10 phút'), h('div', { class: 'tt-grow' }),
+      h('p', null, st.alone ? 'Camera và micro đã tắt.' : 'Camera đã tắt, Watch vẫn ghi.'), h('p', { class: 'tt-faded' }, 'Pin 74%, đủ chỗ 3 giờ 10 phút'), h('div', { class: 'tt-grow' }),
       rec('Quay tiếp', 'tt-btn--white', function () { P.go('filming', { moved: true }); }, 'main'),
       h('div', { class: 'tt-keyrow' }, [moonKey('paused'), stopKey()])]), st.screen === 'paused' && st.asks && ask()];
   };
   SCREEN.dark = function () {
-    return [btn('tt-black', [h('span', null, st.from === 'paused' ? 'Đang tạm dừng' : st.saves ? 'Đang trong pha bóng, có người' : ''), h('span', null, st.from === 'paused' ? 'Chạm để sáng lại' : 'Vẫn đang quay. Chạm để sáng lại')], function () { P.go(st.from); }, 'wake')];
+    return [btn('tt-black', [h('span', null, st.from === 'paused' ? 'Đang tạm dừng' : st.saves ? 'Đang đánh, có người' : ''), h('span', null, st.from === 'paused' ? 'Chạm để sáng lại' : 'Vẫn đang quay. Chạm để sáng lại')], function () { P.go(st.from); }, 'wake')];
   };
 
   /* ---------- Sau Stop ---------- */

@@ -9,13 +9,17 @@ struct PicturePlace: Equatable, Sendable {
     /// The words next to the picture: a fixed share of the display, between what a long word needs and what a sentence needs.
     var panelWidth: CGFloat { min(280, max(224, display.width * 0.3)) }
     static let gap: CGFloat = 20
+    /// Between the picture and the edge of the display.
+    static let edge: CGFloat = 16
 
     /// The whole picture is seen, because the player aims the phone by its edges.
     func beside() -> CGRect {
         let right = max(Self.gap, display.width - safe.maxX)
-        let width = min(display.width - right - panelWidth - Self.gap, display.height * 16 / 9)
+        // Beside the camera of the phone, not under it.
+        let left = max(Self.edge, safe.minX)
+        let width = min(display.width - left - right - panelWidth - Self.gap, display.height * 16 / 9)
         let height = width * 9 / 16
-        return CGRect(x: 0, y: (display.height - height) / 2, width: width, height: height)
+        return CGRect(x: left, y: (display.height - height) / 2, width: width, height: height)
     }
 
     /// Fills a display on its side; the edges that do not fit are only hidden, not left out of the film.
@@ -26,5 +30,8 @@ struct PicturePlace: Equatable, Sendable {
     }
 
     /// Across the top of an upright phone.
-    func above() -> CGRect { CGRect(x: 0, y: safe.minY, width: display.width, height: display.width * 9 / 16) }
+    func above() -> CGRect {
+        let width = display.width - 2 * Self.edge
+        return CGRect(x: Self.edge, y: safe.minY, width: width, height: width * 9 / 16)
+    }
 }
