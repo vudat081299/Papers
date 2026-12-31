@@ -1,10 +1,25 @@
 import SwiftUI
 
-/// What the app sees and hears, for whoever tries out the settings.
+/// What the app sees and hears in one line, as everything else over the picture. A tap opens the whole panel, for whoever tunes the settings.
 @MainActor
-struct SensePanel: View {
+struct SenseNote: View {
     let state: SenseState
-    let act: (CaptureAction) -> Void
+    @State private var isOpen = false
+
+    var body: some View {
+        Button { isOpen.toggle() } label: {
+            if isOpen { SensePanel(state: state) } else {
+                FieldPill(text: state.shortLine ?? "Bảng nhận diện") { MenuArrow() }.frame(minHeight: Touch.small)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(isOpen ? "Thu gọn" : "Mở bảng nhận diện")
+    }
+}
+
+@MainActor
+private struct SensePanel: View {
+    let state: SenseState
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
@@ -21,7 +36,6 @@ struct SensePanel: View {
                 .accessibilityElement(children: .combine)
             }
             if state.options.listens, let level = state.report?.level { SoundMeter(level: level, least: state.options.minLoudness) }
-            if !state.isFilming { Button("Chỉnh") { act(.tune) }.buttonStyle(.text(.white)) }
         }
         .font(.caption.weight(.medium).monospacedDigit())
         .foregroundStyle(.white)

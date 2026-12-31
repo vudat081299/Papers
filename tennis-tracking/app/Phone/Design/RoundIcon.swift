@@ -19,7 +19,8 @@ struct RoundIcon: View {
 
     init(_ symbol: String, overPicture: Bool = false) { (self.symbol, self.overPicture) = (symbol, overPicture) }
 
-    var body: some View { Image(systemName: symbol).font(.headline).nightCircle(overPicture: overPicture) }
+    // The circle does not grow with the text, so the sign may not either.
+    var body: some View { Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).nightCircle(overPicture: overPicture) }
 }
 
 /// The same, smaller, in a navigation bar with a dark ground.
@@ -29,5 +30,5 @@ struct BarIcon: View {
 
     init(_ symbol: String) { self.symbol = symbol }
 
-    var body: some View { Image(systemName: symbol).font(.subheadline.weight(.bold)).nightCircle(36) }
+    var body: some View { Image(systemName: symbol).font(.system(size: 15, weight: .bold)).nightCircle(36) }
 }
