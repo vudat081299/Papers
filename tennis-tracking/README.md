@@ -46,7 +46,7 @@ tennis-tracking/tools/setup-mac.sh
 open tennis-tracking/app/TennisTracking.xcodeproj
 ```
 
-Tên định danh app và mã Team nằm ở `app/App.xcconfig`. Dùng Team khác thì đổi cả hai ở đó: `APP_ID` chỉ gồm chữ thường không dấu, số, `-`, dấu chấm, và chưa ai dùng. Đổi `APP_ID` khi đã cài app là thành một app mới, không thấy các buổi cũ.
+Tên định danh app và mã Team nằm ở `app/App.xcconfig`. Dùng Team khác thì đổi cả hai ở đó: `APP_ID` chỉ gồm chữ không dấu, số, `-`, dấu chấm, và chưa ai dùng. Đổi `APP_ID` khi đã cài app là thành một app mới, không thấy các buổi cũ.
 
 Chỉnh trong Xcode, mục General hay Signing, sẽ mất ở lần tạo lại sau: sửa `project.yml` hoặc `App.xcconfig`. File `.xcodeproj` không vào git.
 
