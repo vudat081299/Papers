@@ -16,12 +16,19 @@ final class ClipPlayer {
     private(set) var finishes = 0
     /// A quarter of the real speed.
     var isSlow = false { didSet { if isPlaying { player?.rate = rate } } }
+    /// Twice the real speed, while a finger rests on the picture.
+    private(set) var isFast = false
     /// It has played to the end and was not touched since.
     var isAtEnd: Bool { !isPlaying && ranges.last.map { time >= $0.upperBound - 0.05 } == true }
-    private var rate: Float { isSlow ? 0.25 : 1 }
+    private var rate: Float { isFast ? 2 : isSlow ? 0.25 : 1 }
 
     @ObservationIgnored private var ranges: [ClosedRange<Double>] = []
+    /// Everything that is stored, for sliding through what is not among the ranges.
+    @ObservationIgnored private var film: [ClosedRange<Double>] = []
     @ObservationIgnored private var loops = true
+    @ObservationIgnored private var isSliding = false
+    /// It played before the finger came.
+    @ObservationIgnored private var goesOn = false
     /// Asked to play before the player was there.
     @ObservationIgnored private var playsWhenOpen = false
     @ObservationIgnored private var observer: Any?
@@ -58,13 +65,15 @@ final class ClipPlayer {
         statusWatch = nil
         player = nil
         isSeeking = false
+        (isFast, isSliding) = (false, false)
     }
 
     /// Plays one range again and again; `nil` when there is nothing to see.
     func show(_ range: ClosedRange<Double>?) { show(range.map { [$0] } ?? [], loops: true) }
 
-    func show(_ ranges: [ClosedRange<Double>], loops: Bool) {
+    func show(_ ranges: [ClosedRange<Double>], loops: Bool, film: [ClosedRange<Double>] = []) {
         self.ranges = ranges
+        self.film = film
         self.loops = loops
         guard !ranges.isEmpty else { return pause() }
         play(range: 0)
@@ -89,6 +98,7 @@ final class ClipPlayer {
         guard let player else { return playsWhenOpen = true }
         if let last = ranges.last, time >= last.upperBound - 0.05 { index = 0; seek(to: ranges[0].lowerBound) }
         isPlaying = true
+        isSliding = false
         player.rate = rate
     }
 
@@ -105,6 +115,39 @@ final class ClipPlayer {
         pause()
         guard ranges.indices.contains(index) else { return }
         seek(to: min(ranges[index].upperBound, max(ranges[index].lowerBound, time)))
+    }
+
+    /// Anywhere between the first and the last range. It stands still under the finger and goes on after `endSlide` if it played before.
+    func slide(to time: Double) {
+        guard let stop = ClipRoute.stop(at: time, among: ranges, film: film) else { return }
+        if !isSliding {
+            goesOn = isPlaying
+            pause()
+            isSliding = true
+        }
+        index = stop.index
+        seek(to: stop.time)
+    }
+
+    func endSlide() {
+        guard isSliding else { return }
+        isSliding = false
+        // At the very end there is nothing to go on with, and playing would begin again.
+        if goesOn, !isAtEnd { play() }
+    }
+
+    func speedUp() {
+        guard player != nil, !ranges.isEmpty, !isFast, !isSliding else { return }
+        goesOn = isPlaying
+        isFast = true
+        play()
+    }
+
+    /// Back to how it was: playing at its speed, or standing still.
+    func endSpeedUp() {
+        guard isFast else { return }
+        isFast = false
+        if !goesOn { pause() } else if isPlaying { player?.rate = rate }
     }
 
     func step(_ seconds: Double) { scrub(to: time + seconds) }

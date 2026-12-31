@@ -26,7 +26,9 @@ struct WholeVideoBar: View {
     }
 
     private var slider: some View {
-        Slider(value: Binding(get: { min(clip.time, duration) }, set: { clip.scrub(to: $0) }), in: 0...max(1, duration)) { Text("Vị trí trong video") }
+        Slider(value: Binding(get: { min(clip.time, duration) }, set: { clip.slide(to: $0) }), in: 0...max(1, duration)) {
+            Text("Vị trí trong video")
+        } onEditingChanged: { isOn in if !isOn { clip.endSlide() } }
             .tint(Palette.accent)
             .accessibilityValue(Format.clock(clip.time))
     }

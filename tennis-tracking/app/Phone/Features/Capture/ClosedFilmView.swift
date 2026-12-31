@@ -37,7 +37,7 @@ private struct ClosedFilmPlayer: View {
     @State private var framing = PictureFraming.whole
 
     var body: some View {
-        ClipScreen(clip, frame: 1 / 60, framing: $framing) {
+        ClipScreen(clip, frame: 1 / 60, reach: .session, framing: $framing) {
             WholeVideoBar(clip: clip, duration: film.duration)
         } side: {
             VStack(spacing: Space.s) { stops }.frame(width: 120)
@@ -46,6 +46,7 @@ private struct ClosedFilmPlayer: View {
                 VStack(alignment: .leading, spacing: Space.l) {
                     if clip.failed { Notice(.warning, text: "Chưa mở được đoạn này. Sau Stop app sẽ đọc lại.") }
                     if films.count > 1 { parts }
+                    Text("Giữ vào hình để xem nhanh 2×.").smallPrint()
                     if film.stops.isEmpty {
                         Text("Có Watch ở tay cầm vợt thì nhảy được tới từng lần vung.").font(.subheadline).foregroundStyle(Palette.faint)
                     } else {

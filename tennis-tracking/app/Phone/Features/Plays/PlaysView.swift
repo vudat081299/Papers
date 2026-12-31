@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Plays one part after another and skips the rests. The real time in the session is always there.
+/// Plays one part after another and skips the rests; the strip under the picture slides anywhere. The real time in the session is always there.
 @MainActor
 struct PlaysView: View {
     let model: ReviewModel
@@ -16,8 +16,8 @@ struct PlaysView: View {
     private var clips: [(range: ClosedRange<Double>, play: Int)] { timeline.plays.isEmpty ? timeline.film.map { ($0, 0) } : timeline.clips }
 
     var body: some View {
-        ClipScreen(clip, frame: model.frameSeconds, framing: $framing) {
-            EmptyView()
+        ClipScreen(clip, frame: model.frameSeconds, reach: .session, framing: $framing) {
+            PlaySlider(clip: clip, timeline: timeline, current: current?.id)
         } side: {
             EmptyView()
         } page: {
@@ -32,7 +32,7 @@ struct PlaysView: View {
         .onAppear {
             guard !hasStarted else { return }
             hasStarted = true
-            clip.show(clips.map(\.range), loops: false)
+            clip.show(clips.map(\.range), loops: false, film: timeline.film)
             if let start, let index = clips.firstIndex(where: { $0.play == start }) { clip.play(range: index) }
         }
         .plays(model.videoURL, on: clip)
@@ -86,7 +86,7 @@ private struct PlayingNow: View {
 
     var body: some View {
         let play = clips.indices.contains(clip.index) ? clips[clip.index].play : 0
-        VStack(spacing: Space.s) {
+        VStack(spacing: Space.xs) {
             HStack(spacing: Space.s) {
                 jump("backward.end.fill", "Đoạn trước", to: play > 1 ? play - 1 : nil)
                 VStack(spacing: 2) {
@@ -97,12 +97,13 @@ private struct PlayingNow: View {
                 .accessibilityElement(children: .combine)
                 jump("forward.end.fill", "Đoạn sau", to: clips.contains { $0.play == play + 1 } ? play + 1 : nil)
             }
-            PlayStrip(timeline: timeline, current: play, playhead: timeline.sessionTime(ofMovie: clip.time), height: 28)
+            Text("Kéo thanh dưới hình để tua. Giữ vào hình để xem nhanh 2×.").smallPrint()
         }
     }
 
     private func detail(_ play: Int) -> String {
-        [play > 0 ? "đoạn \(play) trên \(timeline.plays.count)" : nil, timeline.date(ofMovie: clip.time).map { "lúc " + Format.time($0) }]
+        let isRest = clips.indices.contains(clip.index) && clip.time < clips[clip.index].range.lowerBound
+        return [play > 0 ? (isRest ? "lúc nghỉ, trước đoạn \(play)" : "đoạn \(play) trên \(timeline.plays.count)") : nil, timeline.date(ofMovie: clip.time).map { "lúc " + Format.time($0) }]
             .compactMap { $0 }.joined(separator: " · ")
     }
 

@@ -8,12 +8,14 @@ struct PlayStrip: View {
     var current: Int?
     var playhead: Double?
     var height: CGFloat = 40
+    /// Where there is less room than `height`.
+    var least: CGFloat?
 
     var body: some View {
         VStack(spacing: Space.xs) {
-            Canvas { context, size in draw(&context, size) }.frame(height: height)
+            Canvas { context, size in draw(&context, size) }.frame(minHeight: least ?? height, maxHeight: height)
             HStack {
-                Text("phút 0")
+                Text(playhead.map { Format.clock($0) } ?? "phút 0")
                 Spacer()
                 Text(Format.clock(timeline.seconds))
             }
@@ -40,6 +42,39 @@ struct PlayStrip: View {
         }
         if let playhead { bar(playhead, playhead, share: 1, Palette.coral) }
     }
+}
+
+/// The strip under a video: a finger slides through the whole session.
+@MainActor
+struct PlaySlider: View {
+    let clip: ClipPlayer
+    let timeline: PlayTimeline
+    let current: Int?
+    @GestureState private var isDragging = false
+
+    var body: some View {
+        let now = timeline.sessionTime(ofMovie: clip.time)
+        PlayStrip(timeline: timeline, current: current, playhead: now, height: Touch.small, least: Space.xl)
+            .overlay {
+                GeometryReader { proxy in
+                    Color.clear.contentShape(Rectangle())
+                        .gesture(DragGesture(minimumDistance: 0)
+                            .updating($isDragging) { _, isDragging, _ in isDragging = true }
+                            .onChanged { slide(to: Double($0.location.x / max(1, proxy.size.width)) * timeline.seconds) })
+                }
+            }
+            // Also when the system takes the drag away.
+            .onChange(of: isDragging) { if !isDragging { clip.endSlide() } }
+            .accessibilityElement()
+            .accessibilityLabel("Vị trí trong buổi")
+            .accessibilityValue("Phút \(Format.clock(now))")
+            .accessibilityAdjustableAction { way in
+                slide(to: now + (way == .increment ? 15 : -15))
+                clip.endSlide()
+            }
+    }
+
+    private func slide(to second: Double) { clip.slide(to: timeline.movieTime(ofSession: second)) }
 }
 
 /// One play in a list.

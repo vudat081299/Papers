@@ -17,6 +17,8 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
     /// Length of one frame, seconds.
     let frame: Double
     let picture: Picture
+    /// How far a drag over the picture goes.
+    let reach: ClipPicture.Reach
     /// What the button to come closer goes to.
     let focus: PictureFocus?
     /// Under the picture, never over the players. `nil` when the Watch says nothing about the video.
@@ -26,12 +28,14 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
     private let page: Page
     @Binding private var framing: PictureFraming
 
-    init(_ clip: ClipPlayer, frame: Double, picture: Picture = .full, focus: PictureFocus? = nil, moment: MomentStrip? = nil,
+    init(_ clip: ClipPlayer, frame: Double, picture: Picture = .full, reach: ClipPicture.Reach = .stroke, focus: PictureFocus? = nil,
+         moment: MomentStrip? = nil,
          framing: Binding<PictureFraming>,
          @ViewBuilder track: () -> Track, @ViewBuilder side: () -> Side, @ViewBuilder page: () -> Page) {
         self.clip = clip
         self.frame = frame
         self.picture = picture
+        self.reach = reach
         self.focus = focus
         self.moment = moment
         _framing = framing
@@ -53,7 +57,7 @@ struct ClipScreen<Track: View, Side: View, Page: View>: View {
         .background(Palette.scrim.ignoresSafeArea())
     }
 
-    private var video: some View { ClipPicture(clip: clip, focus: focus, framing: $framing) }
+    private var video: some View { ClipPicture(clip: clip, focus: focus, reach: reach, framing: $framing) }
 
     // MARK: Upright
 

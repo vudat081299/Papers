@@ -106,6 +106,8 @@ struct PlayTimeline: Equatable, Sendable {
     /// Seconds since the session began, for a place in the movie.
     func sessionTime(ofMovie time: Double) -> Double { time + movieStart }
 
+    func movieTime(ofSession second: Double) -> Double { second - movieStart }
+
     /// Time of day, to the second.
     func date(ofMovie time: Double) -> Date? { startedAt?.addingTimeInterval(sessionTime(ofMovie: time)) }
 }
