@@ -6,6 +6,7 @@
   margin: 0; padding: 0; border: 0; overflow: hidden; overscroll-behavior: contain;
   background: var(--scrim); color: var(--ink);
 }
+.k-modal:focus-visible { outline: none; }   /* popup giữ focus lúc mới mở, không phải chỗ bấm */
 .k-modal::backdrop { background: transparent; }
 .k-modal[open] { display: flex; }
 .k-modal__panel {

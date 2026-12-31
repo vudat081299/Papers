@@ -163,7 +163,7 @@
       stale = true;
       if (v === 'tree') find(); else output();
     }
-    function expand() { rightBox.replaceWith(spot); big.append(rightBox, says); max.innerHTML = Kit.icon('close'); max.setAttribute('aria-label', 'Exit expanded view'); document.documentElement.classList.add('k-lock'); big.showModal(); }
+    function expand() { rightBox.replaceWith(spot); big.append(rightBox, says); max.innerHTML = Kit.icon('close'); max.setAttribute('aria-label', 'Exit expanded view'); document.documentElement.classList.add('k-lock'); big.showModal(); max.focus({ preventScroll: true }); }
 
     /* ---------- viết lại, tải về ---------- */
     function reformat(pretty) {

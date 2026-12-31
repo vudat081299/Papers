@@ -310,7 +310,8 @@ Hình có vạch đọc số, thẻ số, ô tô sáng thì đi theo chuột khi
 - Màu nhấn là họ ngọc, cùng họ với hình thu nhỏ: `--accent` (nền nút chính, ô đã chọn; chữ trên nó `--on-accent`), `--accent-strong` (chữ, viền),
   `--accent-2` (chấm, vạch, nền pha nhạt; không làm chữ), `--accent-soft`. Đổi cả trang: mục Brand colour.
 - Bề mặt: thẻ trắng, viền `--line`, bóng `--shadow-1`; thẻ bấm được khi rê: viền `--accent-strong`, bóng `--shadow-2`.
-- Bấm chuột hoặc chạm: `<html>` mang `.k-pointer`, không có vòng nào, kể cả khi JS vẽ lại hình rồi `focus()` lại. Ô nhập đang gõ thì viền đậm lên.
+- Popup vừa mở (`modal.js`) tự giữ focus, không đưa vào nút ×. Popup tự viết cũng vậy: focus vào hộp (`tabindex="-1"`), không vào nút đóng.
+- Trang vừa mở, bấm chuột hoặc chạm: `<html>` mang `.k-pointer`, không có vòng nào, kể cả khi JS vẽ lại hình rồi `focus()` lại. Ô nhập đang gõ thì viền đậm lên.
 - Bôi đen chữ: chỉ nội dung và ô nhập. Nút, nhãn, thanh điều hướng, điều khiển, chữ trong hình thì không (`user-select: none`, một chỗ ở `base/elements.css`).
   Component mới dùng `button`, `label`, `role=…` thì tự theo; phần khác thêm class vào danh sách ấy. Ngoại lệ: `.k-select`, `.k-noselect`.
 - Vừa chọn vừa focus bằng phím: đọc ra đúng hai tín hiệu (viền chọn, vòng focus).

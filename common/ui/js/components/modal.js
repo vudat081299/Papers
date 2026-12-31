@@ -29,6 +29,9 @@ Kit.define('modal', function (Kit) {
     d.classList.add('is-measure');
     document.documentElement.classList.add('k-lock');
     d.showModal();
+    // Trình duyệt đưa focus vào nút × đầu tiên, mở bằng phím thì × có vòng: đưa focus về chính popup, Tab tới × mới có vòng.
+    var at = document.activeElement;
+    if (at && at.hasAttribute('data-k-close')) { d.tabIndex = -1; d.focus({ preventScroll: true }); }
     if (Kit.math && Kit.math.render) Kit.math.render(d);
     var body = Kit.$('.k-modal__body', d); if (body) body.scrollTop = 0;
     shape(d);
