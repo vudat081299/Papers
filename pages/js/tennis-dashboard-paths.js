@@ -111,24 +111,27 @@
       c.font = col.mono; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; words(c, '0.5 m', x, y - 7, col.ink3, col.bg);
     }
 
-    /* ---------- từng cú: gộp theo màu, mỗi màu một nét; đang xoay thì chỉ vẽ một phần ba cho mượt ---------- */
+    /* ---------- từng cú: gộp theo màu, mỗi màu một nét; đang xoay thì vẫn đủ mọi cú, chỉ nối các điểm đo, bỏ điểm làm tròn thêm, cho mượt ---------- */
     function gather() {
       var fs = d.ghosts.map(function (s) { return fine(U.wristPath(s)); }), n = fs.reduce(function (a, f) { return a + f.n; }, 0), at = 0;
-      cloud = { n: n, v: new Float32Array(3 * n), bin: new Int8Array(n), who: new Uint16Array(n) };
+      cloud = { n: n, v: new Float32Array(3 * n), bin: new Int8Array(n), who: new Uint16Array(n), starts: [] };
       fs.forEach(function (f, j) {
-        cloud.v.set(f.v, 3 * at);
+        cloud.v.set(f.v, 3 * at); cloud.starts.push(at);
         for (var i = 0; i < f.n; i++) { cloud.bin[at + i] = i === f.n - 1 ? -1 : Math.floor(f.heat[i] * BINS / LEVELS) + (i < f.zero ? 0 : BINS); cloud.who[at + i] = j; }
         at += f.n;
       });
     }
     function ghosts(c, tones) {
       if (!cloud.n) return;
-      var q = g.all(cloud.v), soft = Math.min(.55, Math.max(.16, 14 / d.ghosts.length)) * (d.lines.some(function (l) { return l.edge; }) ? .6 : 1), bin, i, on;
+      var q = g.all(cloud.v), soft = Math.min(.55, Math.max(.16, 14 / d.ghosts.length)) * (d.lines.some(function (l) { return l.edge; }) ? .6 : 1), step = turning ? FINE : 1, bin, i, j, end, on;
       if (!d.lines.length) soft = .8;
       c.lineWidth = d.lines.length ? 1 : 1.6; c.lineJoin = 'round';
       for (bin = 2 * BINS - 1; bin >= 0; bin--) {
-        c.beginPath(); on = false;
-        for (i = 0; i < cloud.n; i++) { if (cloud.bin[i] !== bin || turning && cloud.who[i] % 3) { on = false; continue; } if (!on) c.moveTo(q[3 * i], q[3 * i + 1]); c.lineTo(q[3 * i + 3], q[3 * i + 4]); on = true; }
+        c.beginPath();
+        for (j = 0; j < cloud.starts.length; j++) {
+          on = false; end = (j + 1 < cloud.starts.length ? cloud.starts[j + 1] : cloud.n) - 1;
+          for (i = cloud.starts[j]; i < end; i += step) { if (cloud.bin[i] !== bin) { on = false; continue; } if (!on) c.moveTo(q[3 * i], q[3 * i + 1]); c.lineTo(q[3 * (i + step)], q[3 * (i + step) + 1]); on = true; }
+        }
         c.strokeStyle = tones[Math.round((bin % BINS) / (BINS - 1) * (LEVELS - 1))]; c.globalAlpha = bin < BINS ? soft : soft * .5; c.stroke();
       }
       c.globalAlpha = 1; cloud.q = q;
