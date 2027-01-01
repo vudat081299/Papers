@@ -30,5 +30,7 @@ struct RootView: View {
             NavigationStack { SyncView() }.tag(WatchModel.Page.sync)
         }
         .tabViewStyle(.verticalPage)
+        // Built anew when a page comes or goes: taking one out from under the page on the screen can leave the screen black.
+        .id(model.finished?.id)
     }
 }
