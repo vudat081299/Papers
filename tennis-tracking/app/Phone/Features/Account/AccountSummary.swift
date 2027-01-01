@@ -6,6 +6,8 @@ struct AccountSummary: Equatable {
     var online = 0
     var waiting = 0
     var refused = 0
+    /// Deleted on the web page.
+    var removed = 0
     /// Belong to another account.
     var foreign = 0
     /// Their notes on this phone are damaged.
@@ -31,6 +33,7 @@ struct AccountSummary: Equatable {
         if refused > 0 { return "\(refused) buổi chưa gửi được" }
         if unreadable > 0 { return "\(unreadable) buổi không đọc được" }
         if online > 0, unfinished > 0 { return "Các buổi đã phân tích đều lên web" }
+        if online == 0, removed > 0 { return "Không còn buổi nào trên web" }
         return online > 0 ? "Đã lên web hết" : "Chưa có buổi nào để gửi"
     }
 
@@ -43,6 +46,9 @@ struct AccountSummary: Equatable {
         }
         if waiting > 0 { return isAutomatic ? "App tự gửi khi có mạng" : "Bấm Đồng bộ ngay để gửi" }
         if unfinished > 0 { return "Chưa phân tích xong: \(unfinished) buổi, xong thì \(isAutomatic ? "app tự gửi" : "bấm Đồng bộ ngay")." }
+        if removed > 0 {
+            return (online > 0 ? "\(online) buổi xem được trên máy tính. " : "") + "Bạn đã xoá \(removed) buổi khỏi web; muốn gửi lại thì mở buổi ấy, bấm nút ba chấm."
+        }
         return online > 0 ? "\(online) buổi xem được trên máy tính" : "Buổi nào tìm xong cú đánh thì được gửi"
     }
 }
@@ -52,7 +58,7 @@ extension AccountSummary {
     /// `nil` when nobody is signed in.
     init?(_ cloud: CloudCenter) {
         guard let account = cloud.account else { return nil }
-        self.init(email: account.email, online: cloud.count(.online), waiting: cloud.count(.waiting), refused: cloud.count(.refused), foreign: cloud.count(.foreign),
+        self.init(email: account.email, online: cloud.count(.online), waiting: cloud.count(.waiting), refused: cloud.count(.refused), removed: cloud.count(.removed), foreign: cloud.count(.foreign),
                   unreadable: cloud.count(.unreadable), unfinished: cloud.count(.unfinished),
                   lastSync: cloud.ledger.lastSync.map(Date.init(timeIntervalSince1970:)), activity: cloud.activity, isAutomatic: cloud.ledger.isAutomatic)
     }

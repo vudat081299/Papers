@@ -11,6 +11,8 @@ struct CloudLedger: Codable, Equatable, Sendable {
         var hash: String?
         /// The server does not take it as it is.
         var isRefused = false
+        /// Deleted on the web page, so it stays away. Optional, for ledgers from before.
+        var isRemoved: Bool?
     }
 
     var account: CloudAccount?

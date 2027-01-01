@@ -995,6 +995,8 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 - Buổi có sổ riêng trên iPhone bị hỏng thì không gửi, vì không biết nó thuộc tài khoản nào; các buổi khác vẫn gửi.
 - `hash`: 16 ký tự đầu của SHA-256 (hex) của `data` như đã gửi. iPhone gửi buổi có `hash` khác lần gửi trước, bằng upsert theo khoá chính, nên gửi lại không tạo dòng trùng.
 - Buổi xoá trên iPhone thì xoá dòng; đang mất mạng thì nhớ lại để xoá sau.
+- Buổi xoá trên web (nút Delete from web ở trang Session) thì chỉ dòng ấy mất, buổi trên iPhone còn nguyên. Đầu mỗi lần đồng bộ iPhone hỏi mọi `session_id` đang có; buổi máy chủ từng nhận mà nay không còn thì ghi `isRemoved`, không gửi lại và không tính vào `answers`, cho tới khi người chơi bấm Gửi lại lên web.
+- Đồng bộ một chiều: iPhone không tải buổi nào từ máy chủ về.
 - Buổi thuộc tài khoản gửi nó lần đầu (`owner` trong `SessionWork`, sổ riêng của app); đăng nhập tài khoản khác thì không gửi buổi ấy. Tài khoản bị xoá trong app, hay email ấy đăng ký lại thành tài khoản mới, thì các buổi của nó được gửi bằng tài khoản mới.
 - Người chơi đồng ý một lần cho mỗi tài khoản thì iPhone mới gửi. Danh sách những gì được gửi dài thêm (`CloudLedger.currentTerms` tăng) thì hỏi lại, chưa đồng ý lại thì không gửi.
 - `hr_max_bpm` đi trong `answers`. Cài đặt ghi rõ: chỉ nhịp tim tối đa được gửi lên web, bốn mục sức khoẻ thì không.

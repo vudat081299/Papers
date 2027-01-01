@@ -53,7 +53,7 @@
       view = 'overview', wanted = viewOf(location.hash.slice(1)), sid = null, st = null, views = {}, deep = 0;
     var F = { period: 'all', fromDay: '', toDay: '', drill: 'all', kinds: [], outcomes: [] };
     var app = TD.app = {
-      sel: null, pick: pick, step: step, open: open, turn: turnTo, go: go, ask: function (id) { go('questions'); if (id) views.questions.ask(id); },
+      sel: null, pick: pick, step: step, open: open, turn: turnTo, go: go, remove: removeOne, inAccount: function () { return !sample && source === 'account'; }, ask: function (id) { go('questions'); if (id) views.questions.ask(id); },
       empty: function (sessions) {
         if (sessions.length && sessions.every(TD.filmOnly)) return T.flags.filmOnly;
         return sessions.some(function (s) { return s.strokes.length; }) ? T.noMatch : T.noStrokes;
@@ -426,6 +426,18 @@
         TD.store.drop(ids).catch(function (e) { console.info('Tennis Dashboard: not removed,', e && e.message); });
         sync(); tell([['ok', U.say(T.goneDone, { n: ids.length })]]); Kit.$('.k-btn', top).focus();
       });
+    }
+    /** Xoá một buổi của tài khoản khỏi máy chủ. Chờ máy chủ nhận rồi mới đóng hộp hỏi. */
+    function removeOne(s) {
+      var A = T.account, bad = h('p', { class: 'td-acct__bad', role: 'alert' }), yes = h('button', { class: 'k-btn k-btn--danger k-btn--primary', type: 'button', onclick: function () {
+        bad.textContent = ''; yes.disabled = true; yes.setAttribute('aria-busy', 'true');
+        cloud.remove(s.id).then(function () { Kit.modal.close(d); if (sid === s.id) { sid = null; sync(); } tell([['ok', U.say(A.dropped, { date: U.vnDate(s.start) })]]); }, function (e) {
+          yes.disabled = false; yes.removeAttribute('aria-busy'); bad.textContent = A.errors[e.code] || A.errors.other;
+        });
+      } }, 'Delete from web'), no = h('button', { class: 'k-btn', type: 'button', onclick: function () { Kit.modal.close(d); } }, 'Keep');
+      var d = Kit.modal.create({ title: 'Delete from web', body: h('div', null, [h('p', null, U.say(A.dropAsk, { date: U.vnDate(s.start) })), bad]), center: true, foot: h('div', { class: 'k-btns' }, [yes, no]) });
+      d.addEventListener('close', function () { d.remove(); });
+      Kit.modal.open(d);
     }
     function ask() {
       sure('Clear data', U.say(T.clearAsk, { n: mine.sessions.size }), function () {

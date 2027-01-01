@@ -15,8 +15,9 @@
     var prev = U.hop('Previous stroke', -1, function () { TD.app.step(-1); }), next = U.hop('Next stroke', 1, function () { TD.app.step(1); }),
       told = h('div', { class: 'td-sel__say', role: 'status' });
     time.el.insertBefore(h('div', { class: 'td-sel' }, [told, h('div', { class: 'k-btns' }, [prev, next])]), time.foot);
+    var away = h('div', { class: 'k-btns' }, [U.btn('Delete from web', function () { TD.app.remove(ses); })]);
     var el = h('div', { class: 'td-view' }, [h('div', { class: 'td-head' }, [h('div', null, [title, facts]), h('div', { class: 'td-head__pick' }, [older, choose, newer])]), notes,
-      h('div', { class: 'td-grid' }, [diff.el, time.el, broke.el, again.el]), gear.el]);
+      h('div', { class: 'td-grid' }, [diff.el, time.el, broke.el, again.el]), gear.el, away]);
 
     function hop(d) { var s = st.all[st.all.indexOf(ses) + d]; if (s) TD.app.open(s.id); }
     function show(r) { rally = r; breaks.mark(r); if (!again.el.hidden) replay.show(r); }
@@ -51,6 +52,7 @@
       var i, rates, film, seen;
       st = state;
       if (!st.one) return;
+      away.hidden = !TD.app.inAccount();
       if (ses === st.one.session && el.isConnected) { line.update(ses, st.answers && st.answers.trials); draw(); return; }
       ses = st.one.session; last = null; rally = null; i = st.all.indexOf(ses); film = TD.filmOnly(ses); rates = TD.advice.rates(ses)[0];
       choose.fill(st.all.slice().reverse().map(function (x) { return [x.id, U.full(x.start), x.drill || null]; }), ses.id);

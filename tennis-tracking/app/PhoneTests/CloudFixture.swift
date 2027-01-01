@@ -44,6 +44,8 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
             stored = stored.filter { $0.value["user_id"] as? String != user }
         }
     }
+    /// As on the web page.
+    func deleteSession(_ id: String, of user: String) { lock.withLock { stored["session \(user) \(id)"] = nil } }
     func endAccessTokens() { lock.withLock { accesses = [:] } }
     func endLogins() { lock.withLock { accesses = [:]; refreshes = [] } }
 
@@ -95,6 +97,10 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
             if refused.contains(id) { return Self.refusal(400, "23514") }
             stored["session \(user) \(id)"] = body
             return HTTPReply(status: 201)
+        case ("GET", "/rest/v1/sessions"):
+            // Two at a time: nobody may take a short answer for the whole.
+            let ids = stored.keys.filter { $0.hasPrefix("session \(user) ") }.map { String($0.split(separator: " ")[2]) }.sorted()
+            return HTTPReply(status: 200, body: try JSONSerialization.data(withJSONObject: ids.dropFirst(Int(query["offset"] ?? "0")!).prefix(2).map { ["session_id": $0] }))
         case ("DELETE", "/rest/v1/sessions"): stored["session \(query["user_id"]!.dropFirst(3)) \(query["session_id"]!.dropFirst(3))"] = nil
         case ("POST", "/rest/v1/answers"): stored["answers \(user)"] = body
         case ("POST", "/rest/v1/live"):

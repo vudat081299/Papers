@@ -7965,7 +7965,7 @@
        "type": "ul",
        "items": [
         "**Quay người khác:** video có hình và tiếng của mọi người trên sân. Có trẻ em thì phải hỏi cha mẹ hoặc người giám hộ. App chưa có chế độ riêng cho trẻ em.",
-        "**Xoá buổi** trên iPhone thì dòng trên máy chủ mất ở lần đồng bộ sau. **Xoá tài khoản** thì mọi dòng mất theo. Bản còn trên Watch và file đã xuất phải tự xoá."
+        "**Xoá buổi** trên iPhone thì dòng trên máy chủ mất ở lần đồng bộ sau. **Xoá trên web** (nút Delete from web ở trang Session) thì buổi trên iPhone vẫn còn, và không tự gửi lại. **Xoá tài khoản** thì mọi dòng mất theo. Bản còn trên Watch và file đã xuất phải tự xoá."
        ]
       }
      ]

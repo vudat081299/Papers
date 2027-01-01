@@ -95,6 +95,9 @@ struct SessionDetailView: View {
             Section { corrections }
             Section(model.card.map { "Dung lượng \(Format.bytes($0.bytes))" } ?? "") {
                 Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(!hasNumbers)
+                if model.app.cloud.standings[model.sessionID] == .removed {
+                    Button("Gửi lại lên web", systemImage: "icloud.and.arrow.up") { Task { await model.app.cloud.restore(model.sessionID) } }
+                }
                 Button("Gửi cả buổi sang Mac", systemImage: "square.and.arrow.up") { sheet = .share }
                 Button("Lưu vào Tệp", systemImage: "folder") { sheet = .export }
                 // Before that the app still needs the film itself.

@@ -8,7 +8,7 @@ enum CloudMark: Equatable {
         switch standing {
         case .online: self = .online
         case .waiting, .refused: self = .waiting
-        case .foreign, .unfinished, .unreadable, nil: return nil
+        case .foreign, .removed, .unfinished, .unreadable, nil: return nil
         }
     }
 

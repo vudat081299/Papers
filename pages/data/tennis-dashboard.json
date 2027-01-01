@@ -101,6 +101,8 @@
    "linkOld": "Link đã hết hạn hoặc đã dùng rồi. Hãy lấy link mới.",
    "linkOther": "Link vừa mở là của một tài khoản khác, nên trang không đổi gì. Nếu đó là link của bạn: đăng xuất ở đây, rồi lấy link mới.",
    "manage": "Đăng xuất thì các buổi của tài khoản biến khỏi trình duyệt này, nhưng vẫn còn trên máy chủ và iPhone.",
+   "dropAsk": "Xoá buổi ngày {date} khỏi máy chủ và trang này? Buổi trên iPhone vẫn còn, và app không tự gửi lại.",
+   "dropped": "Đã xoá buổi ngày {date} khỏi web.",
    "removeAsk": "Xoá hẳn tài khoản {email} và mọi buổi trên máy chủ? Không lấy lại được. Buổi trên iPhone vẫn còn.",
    "removed": "Đã xoá tài khoản và mọi buổi trên máy chủ.",
    "errors": {

@@ -151,6 +151,12 @@ final class CloudCenter {
         await sync()
     }
 
+    /// One that was deleted on the web page goes there again.
+    func restore(_ session: String) async {
+        await change { $0.sessions[session] = nil }
+        await syncNow()
+    }
+
     func stop() { running?.cancel() }
 
     /// One pass at a time: whoever comes during one waits for its end.

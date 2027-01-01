@@ -66,6 +66,28 @@ final class CloudSyncTests: XCTestCase {
     private func sent(_ id: String, _ user: String = "user-a") -> [String: Any]? { server.rows["session \(user) \(id)"] }
     private var puts: Int { server.count("POST", "/rest/v1/sessions") }
 
+    func testASessionDeletedOnTheWebStaysAwayUntilAskedFor() async throws {
+        for (day, id) in ["one", "two", "three"].enumerated() { try await add(id, day: day + 1) }
+        let center = try await makeSignedIn()
+        XCTAssertEqual(puts, 3)
+        server.deleteSession("two", of: "user-a")
+        try await repository.updateInfo("two") { $0.drill = "changed" }
+        await center.syncNow()
+        XCTAssertNil(sent("two"))
+        XCTAssertEqual(center.standings, ["one": .online, "two": .removed, "three": .online])
+        XCTAssertTrue(repository.exists("two"))
+        await center.syncNow()
+        XCTAssertEqual(puts, 3)
+        await center.restore("two")
+        XCTAssertNotNil(sent("two"))
+        XCTAssertEqual(center.standings["two"], .online)
+    }
+
+    func testALedgerFromBeforeIsStillRead() throws {
+        let old = #"{"owner":"user-a","fingerprint":"f","hash":"h","isRefused":false}"#
+        XCTAssertNil(try JSONDecoder().decode(CloudLedger.Sent.self, from: Data(old.utf8)).isRemoved)
+    }
+
     // MARK: What is sent
 
     func testNothingGoesOutBeforeThePlayerAgrees() async throws {
@@ -157,13 +179,13 @@ final class CloudSyncTests: XCTestCase {
         let center = try await makeSignedIn()
         server.clearLog()
         await center.syncNow()
-        XCTAssertEqual(server.requests.count, 0)
+        XCTAssertEqual(server.requests.filter { $0.method != "GET" }.count, 0)
 
         // The same numbers in a newer file.
         let file = repository.folder("one").appendingPathComponent(SessionStore.File.strokes)
         try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: 60)], ofItemAtPath: file.path)
         await center.syncNow()
-        XCTAssertEqual(server.requests.count, 0)
+        XCTAssertEqual(server.requests.filter { $0.method != "GET" }.count, 0)
         XCTAssertEqual(center.standings["one"], .online)
 
         _ = try await repository.saveOutcome(.net, eventID: "one-0", tWatch: 10, session: "one")

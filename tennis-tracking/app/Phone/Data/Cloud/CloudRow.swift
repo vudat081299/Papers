@@ -51,6 +51,22 @@ extension CloudClient {
         _ = try await call("POST", "/rest/v1/live", query: [.init(name: "on_conflict", value: "user_id")], headers: Self.merge, body: row, timeout: 3, as: userID)
     }
 
+    /// Every session of the user that the server has.
+    func sessionIDs(as userID: String) async throws -> Set<String> {
+        struct Row: Decodable { let session_id: String }
+        var found: Set<String> = []
+        // The server decides how many it gives at once, so only an empty answer is the end.
+        while true {
+            let query = [URLQueryItem(name: "select", value: "session_id"), URLQueryItem(name: "user_id", value: "eq.\(userID)"),
+                         URLQueryItem(name: "order", value: "session_id"), URLQueryItem(name: "offset", value: String(found.count))]
+            let data = try await call("GET", "/rest/v1/sessions", query: query, as: userID)
+            guard let rows = try? JSONDecoder().decode([Row].self, from: data) else { throw CloudError.unreadable }
+            let before = found.count
+            found.formUnion(rows.map(\.session_id))
+            if found.count == before { return found }
+        }
+    }
+
     func delete(session id: String, as userID: String) async throws {
         let row = [URLQueryItem(name: "user_id", value: "eq.\(userID)"), URLQueryItem(name: "session_id", value: "eq.\(id)")]
         _ = try await call("DELETE", "/rest/v1/sessions", query: row, headers: ["Prefer": "return=minimal"], as: userID)

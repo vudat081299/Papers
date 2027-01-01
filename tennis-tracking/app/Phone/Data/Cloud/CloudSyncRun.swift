@@ -9,7 +9,7 @@ protocol WebAnswerSource: Sendable {
     func answers(of sessions: [String]) async throws -> WebAnswers?
 }
 
-/// One pass: deletes the rows of deleted sessions, sends what changed, then the answers. Every row is noted at once, so a pass cut off half-way
+/// One pass: notes what was deleted on the web page, deletes the rows of deleted sessions, sends what changed, then the answers. Every row is noted at once, so a pass cut off half-way
 /// goes on where it stopped.
 struct CloudSyncRun: Sendable {
     let userID: String
@@ -23,6 +23,7 @@ struct CloudSyncRun: Sendable {
     var isAsked = false
 
     func run(progress: @Sendable (_ done: Int, _ total: Int) -> Void) async throws {
+        try await noteRemoved()
         let survey = try await CloudSurvey.read(repository, ledger.read(), for: userID)
         for id in survey.gone {
             try await client.delete(session: id, as: userID)
@@ -39,6 +40,17 @@ struct CloudSyncRun: Sendable {
         try Task.checkCancellation()
         try await sendAnswers(survey.own)
         progress(work.count, work.count)
+    }
+
+    /// Rows the server once took and has no more: the player deleted them on the web page, and they must not come back with the next change.
+    private func noteRemoved() async throws {
+        let userID = userID
+        let sent = try await ledger.read().sessions.filter { $0.value.owner == userID && $0.value.hash != nil && $0.value.isRemoved != true }
+        guard !sent.isEmpty else { return }
+        let there = try await client.sessionIDs(as: userID)
+        let removed = sent.keys.filter { !there.contains($0) }
+        guard !removed.isEmpty else { return }
+        try await ledger.update { ledger in removed.forEach { ledger.sessions[$0]?.isRemoved = true } }
     }
 
     private func send(_ entry: CloudSurvey.Entry) async throws {

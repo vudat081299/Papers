@@ -1,11 +1,11 @@
 /* pages/js/tennis-dashboard-cloud-sync.js — giữ bản chép của các buổi trong tài khoản khớp với máy chủ: hỏi (session_id, hash) mỗi 20 giây khi trang đang mở, chỉ tải buổi mới, buổi đổi, buổi do bộ đọc cũ đọc (TD.READER); bỏ buổi đã xoá. Tải nhiều buổi thì báo changed một lần ở cuối, vì mỗi lần báo là tính lại mọi hình.
-   TD.sync({changed(tin), state()}) → {box: {sessions, answers}, at (lần khớp gần nhất), left (số buổi còn phải tải), error, unread, restart(), hurry(có?)}: hurry hỏi 3 giây một lần khi đang đợi buổi vừa đánh. tin: {added, updated, removed, first}; first: lần nạp đầu sau khi mở trang hay đăng nhập. */
+   TD.sync({changed(tin), state()}) → {box: {sessions, answers}, at (lần khớp gần nhất), left (số buổi còn phải tải), error, unread, restart(), remove(mã buổi) → Promise, hurry(có?)}: hurry hỏi 3 giây một lần khi đang đợi buổi vừa đánh. tin: {added, updated, removed, first}; first: lần nạp đầu sau khi mở trang hay đăng nhập. */
 (function () {
   'use strict';
   var TD = window.TD, EVERY = 20e3, SOON = 3e3, PAGE = 1000, MANY = 8;                                    // PAGE: máy chủ trả nhiều nhất chừng ấy dòng một lần
 
   TD.sync = function (o) {
-    var me = { box: empty(), at: 0, left: 0, error: null, unread: 0, restart: restart, hurry: function (yes) { if (soon === yes) return; soon = yes; if (yes) tick(); } }, soon = false, user = null, turn = 0, busy = false, timer = 0, first = true, broken = new Map();
+    var me = { box: empty(), at: 0, left: 0, error: null, unread: 0, restart: restart, remove: remove, hurry: function (yes) { if (soon === yes) return; soon = yes; if (yes) tick(); } }, soon = false, user = null, turn = 0, busy = false, timer = 0, first = true, broken = new Map();
     function empty() { return { sessions: new Map(), answers: null }; }
     function log(e) { console.info('Tennis Dashboard: account copy not kept,', e && e.message); }
 
@@ -18,6 +18,14 @@
         var ours = old && Array.from(old.sessions.values()).every(function (s) { return s.user === now.id; });
         if (ours) { me.box = { sessions: old.sessions, answers: old.answers && old.answers.user === now.id ? old.answers : null }; o.changed({ added: old.sessions.size, updated: 0, removed: 0, first: true }); }
         return (old && !ours ? TD.kept.clear().catch(log) : Promise.resolve()).then(tick);
+      });
+    }
+    /** Xoá một buổi trên máy chủ rồi bỏ khỏi bản chép. */
+    function remove(id) {
+      var mine = turn;
+      return TD.cloud.drop('sessions?session_id=eq.' + encodeURIComponent(id)).then(function () {
+        if (mine !== turn || !me.box.sessions.delete(id)) return;
+        TD.kept.drop([id]).catch(log); o.changed({ added: 0, updated: 0, removed: 1, first: false });
       });
     }
     function tick() {
