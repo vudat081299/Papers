@@ -38,7 +38,8 @@ struct SwipeRow<ID: Hashable, Label: View>: View {
             .coordinateSpace(name: id)
             .scrollIndicators(.hidden)
             .scrollTargetBehavior(SwipeStops(width: Self.width))
-            .onAppear { if isOpen { reader.scrollTo(Part.button, anchor: .trailing) } }
+            // Not in `onAppear`: nothing is laid out yet, and it would not move.
+            .task { if isOpen { reader.scrollTo(Part.button, anchor: .trailing) } }
             .onChange(of: isOpen) { if !isOpen { withAnimation { reader.scrollTo(Part.row, anchor: .leading) } } }
         }
     }
