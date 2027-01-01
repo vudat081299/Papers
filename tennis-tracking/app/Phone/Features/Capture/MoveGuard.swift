@@ -27,9 +27,15 @@ final class MoveGuard {
     init(engine: CaptureEngine, onMove: @escaping @MainActor (Double, Double) async -> Void) {
         self.engine = engine
         self.onMove = onMove
+        engine.use(stillness: { [motion] in motion.isStill })
     }
 
     var isMoved: Bool { note?.isMoved == true }
+
+    /// The lines were marked before Start: from now on balls are looked for, and only while the phone stands still.
+    func wake() {
+        if judge == nil { feel() }
+    }
 
     // MARK: Around a film
 
@@ -38,6 +44,9 @@ final class MoveGuard {
         if judge == nil {
             judge = MoveJudge(at: time)
             reference = marked
+            // What was felt before Start, on another clock, says nothing of the film.
+            motion.stop()
+            motion.forget()
         } else {
             judge?.comeBack(at: time)
         }

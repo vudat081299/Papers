@@ -29,7 +29,7 @@ struct CameraPace {
             emptyLooks = people?.isEmpty == true ? emptyLooks + 1 : 0
             hasSeenSomebody = hasSeenSomebody || people?.isEmpty == false
         case .ball(_, let time): lastBall = max(lastBall, time)
-        case .sound, .heard, .watched, .swings: break
+        case .sound, .heard, .watched, .swings, .flights: break
         }
     }
 

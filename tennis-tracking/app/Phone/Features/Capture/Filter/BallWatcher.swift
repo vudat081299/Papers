@@ -10,6 +10,7 @@ final class BallWatcher: @unchecked Sendable {
         let points: [CGPoint]
         let confidence: Float
         let start: Double
+        let seconds: Double
     }
 
     private struct Picture: @unchecked Sendable { let sample: CMSampleBuffer }
@@ -38,7 +39,8 @@ final class BallWatcher: @unchecked Sendable {
             return nil
         }
         return (request.results ?? []).map { found in
-            Flight(id: found.uuid, points: found.detectedPoints.map { CGPoint(x: $0.x, y: 1 - $0.y) }, confidence: found.confidence, start: found.timeRange.start.seconds)
+            Flight(id: found.uuid, points: found.detectedPoints.map { CGPoint(x: $0.x, y: 1 - $0.y) }, confidence: found.confidence, start: found.timeRange.start.seconds,
+                   seconds: found.timeRange.duration.seconds)
         }
     }
 

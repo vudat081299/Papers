@@ -502,8 +502,17 @@ Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm, đếm 
 |---|---|---|
 | Người | `VNDetectHumanRectanglesRequest`, mỗi `look_every_s` một lần: cả hình, rồi quanh chỗ thấy lần trước, rồi từng phần phóng to; thấy ai là dừng, nên số người có thể thiếu | sân trống |
 | Tiếng | hai bước: `HitListener` tìm tiếng gắt đủ to (`min_loudness_db`, `background_ratio`), rồi bộ phân loại có sẵn của Apple (`SNClassifySoundRequest`, nhãn `playing_tennis`) nghe 1 giây quanh nó. Bộ phân loại lỗi hay quá 3 giây chưa trả lời thì tính là bóng | pha bóng |
-| Hình | `VNDetectTrajectoriesRequest`, tối đa 30 khung mỗi giây, bận thì bỏ khung; dừng khi máy nóng hay khi camera đang ở FPS sân trống. Đã đánh dấu vạch sân thì chỉ nhận đường bay có quá nửa ở trong vùng sân hay phía trên nó. Máy vừa bị xê dịch thì chỗ nào cũng nhận, tới khi có vạch mới hay người chơi xác nhận máy vẫn đứng chỗ cũ. Một đường bay là một dấu, giờ là lúc nó bắt đầu | pha bóng |
+| Hình | `VNDetectTrajectoriesRequest`, tối đa 30 khung mỗi giây, bận thì bỏ khung; dừng khi máy nóng hay khi camera đang ở FPS sân trống. Chỉ tìm khi đã đánh dấu vạch sân và máy đứng yên; xem “Đường bóng” dưới đây. Một đường bay là một dấu, giờ là lúc nó bắt đầu | pha bóng |
 | Watch | cú vung trong `status`; chỉ giúp thêm cho tiếng và hình | pha bóng |
+
+**Đường bóng** (`BallPath`). Mọi ngưỡng là số đoán, chưa đo trên sân. Độ dài tính theo bề ngang hình.
+
+- Chưa có vạch sân, hay máy vừa bị xê dịch: không tìm, tới khi có vạch mới hay người chơi xác nhận máy vẫn đứng chỗ cũ.
+- Máy đang động (`CameraStillness`: xoay từ 5°/giây, hay trọng lực lệch từ 0.3°, trong 2 giây qua): không tìm. Dùng cảm biến chuyển động 10 lần mỗi giây, vốn đã chạy lúc quay; trước Start chỉ bật khi đã đánh dấu vạch.
+- Một đường là bóng khi đủ: độ chắc từ 0.6; dài từ 0.04; nhanh từ 0.15 mỗi giây; không quay ngược chiều ngang; không gấp khúc (điểm giữa lệch khỏi hai điểm bên cạnh quá 20% quãng giữa chúng); vồng lên chứ không võng xuống, vì trọng lực kéo bóng xuống; quá nửa số điểm ở trong vùng sân hay phía trên nó.
+- Từ 3 đường như thế cùng lúc là hình bị rung: bỏ hết, tìm lại từ đầu.
+- Lúc không tìm thì đoạn ấy là “không biết”: tắt tiếng mà chỉ dùng hình thì app giữ đủ hình.
+- `log.txt` có một dòng `flights:` mỗi 30 giây: số đường là bóng (`ball`) và số bị bỏ theo lý do (`unsure`, `short`, `slow`, `jerky`, `lifted`, `outside`, `shake`).
 
 **Pha bóng** (`RallyState`): dấu cách dấu trước không quá `play_end_s` thì cùng pha; pha cần đủ `min_signs` cú khác nhau. Cùng một nguồn cách nhau dưới 0.4 giây, hai nguồn khác nhau cách nhau dưới 1 giây (hai đồng hồ lệch nhau) thì là một cú. Tiếng không phải bóng không bao giờ thành pha. Dấu của cách nhận đã tắt (`uses_*`) thì bỏ qua, ở cả bảng nhận diện lẫn lúc giữ hình.
 
