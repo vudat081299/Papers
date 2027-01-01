@@ -3,11 +3,11 @@
 .k-stepper__bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
 .k-stepper__count { color: var(--ink-3); font: 600 var(--fs-xs)/1 var(--mono); white-space: nowrap; }
 .k-stepper__dots { display: flex; flex: 1; min-width: 0; }
-.k-stepper__dot { position: relative; flex: 1 1 0; height: 14px; padding: 0; border: 0; background: linear-gradient(var(--line), var(--line)) 14px 50% / calc(100% - 14px) 2px no-repeat; }
-.k-stepper__dot:last-child { flex: none; width: 14px; background: none; }
-.k-stepper__dot::after { content: ""; position: absolute; left: 1px; top: 1px; width: 12px; height: 12px; border: 2px solid var(--line-btn); border-radius: 50%; background: var(--surface); transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
-.k-stepper__dot::before { content: ""; position: absolute; inset: -8px 0; }
-@media (pointer: coarse) { .k-stepper__dot::before { inset: -15px 0; } }
+.k-stepper__dot { position: relative; flex: 1 1 0; height: 24px; margin-block: -5px; padding: 0; border: 0; background: linear-gradient(var(--line), var(--line)) 14px 50% / calc(100% - 14px) 2px no-repeat; }
+.k-stepper__dot:last-child { flex: none; width: 24px; background: none; }
+.k-stepper__dot::after { content: ""; position: absolute; left: 1px; top: 6px; width: 12px; height: 12px; border: 2px solid var(--line-btn); border-radius: 50%; background: var(--surface); transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.k-stepper__dot::before { content: ""; position: absolute; inset: -3px 0; }
+@media (pointer: coarse) { .k-stepper__dot::before { inset: -10px 0; } }
 .k-stepper__dot.is-done { background-image: linear-gradient(var(--accent-2), var(--accent-2)); }
 .k-stepper__dot.is-done::after { border-color: var(--accent-2); background: var(--accent-2); }
 .k-stepper__dot.is-on::after { border-width: 3.5px; border-color: var(--accent-strong); }

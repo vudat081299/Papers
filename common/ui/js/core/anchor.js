@@ -2,7 +2,7 @@
    (KaTeX, hình viz, font, khối gập mở ra). Trình duyệt chỉ cuộn một lần lúc đầu, nên nội dung phía trên lớn thêm làm người đọc
    rơi xuống quá đích. Ở đây: canh lại đích mỗi khi bố cục đổi, trong tối đa 4 giây, và dừng ngay khi người đọc tự cuộn / bấm.
    Kit.anchor.start(ms, gap): canh theo hàm gap() → số px còn phải cuộn (null: chưa biết) thay cho #neo; đang canh như vậy thì start(ms) thường bị bỏ qua (lang-switch.js).
-   Không chạy khi tải lại / quay lại (trình duyệt tự khôi phục vị trí cũ). Độ lệch = scroll-padding-top của <html> + scroll-margin-top của đích. */
+   Không chạy khi tải lại / quay lại (trình duyệt tự khôi phục vị trí cũ). Kit.anchor.returned(): hash vừa đổi vì Back, Forward; nghe hashchange mà thấy true thì chỉ khôi phục lựa chọn, đừng cuộn. Độ lệch = scroll-padding-top của <html> + scroll-margin-top của đích. */
 (function (Kit) {
   'use strict';
   var stopAt = 0, target = null, gap = null, ro = null;
@@ -42,7 +42,21 @@
     later();
     setTimeout(settle, ms - 50);
   }
-  Kit.anchor = { settle: settle, start: start };
+  /* Mỗi mục lịch sử mang một số kSeen; gặp lại số đã có là Back hoặc Forward. Nghe ở pha capture để chạy trước mọi component.
+     Chỗ đọc của từng mục tự nhớ: mục từng bị replaceState đổi #neo thì Chromium cuộn về neo thay vì về chỗ cũ. */
+  var back = false, was = {}, cur = 0;
+  function seen() {
+    var n = (history.state || {}).kSeen;
+    if (!n) history.replaceState(Object.assign({}, history.state, { kSeen: n = Date.now() + Math.random() }), '');
+    return n;
+  }
+  cur = seen();
+  addEventListener('hashchange', function () {
+    was[cur] = scrollY; back = !!(history.state || {}).kSeen; cur = seen();
+    var y = was[cur]; if (back && y !== undefined) start(600, function () { return y - scrollY; });
+  }, true);
+  addEventListener('click', function () { back = false; }, true);
+  Kit.anchor = { settle: settle, start: start, returned: function () { return back; } };
   var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
   if (location.hash && !(nav && (nav.type === 'reload' || nav.type === 'back_forward'))) {
     var go = function () { start(4000); };

@@ -34,6 +34,7 @@ Kit.define('uml-sequence', function (Kit) {
           if (r.else) { y += 1; V.el('path', { d: 'M' + side + ',' + y + 'H' + (W - 2 - (side - L)), class: 'k-uml__rule' }, frames); y += 6 + LH * guard(r.else, y, first ? frames : g); if (first) top = y; return; }
           if (r.end) {
             y += 2; U.box(frames, side, top0.y, W - 2 - side - (side - L), y - top0.y, { r: 12, cls: 'is-frame' });
+            V.el('path', { d: 'M' + side + ',' + (top0.y + 22) + 'V' + (top0.y + 12) + 'q0,-12 12,-12h32v14l-8,8Z', class: 'k-uml__pill' }, frames);      // nền đặc: cột của máy đầu không đi xuyên qua chữ
             V.el('path', { d: 'M' + side + ',' + (top0.y + 22) + 'h36l8,-8V' + top0.y, class: 'k-uml__line is-thin' }, frames); U.text(frames, side + (top0.name === 'loop' ? 7 : 11), top0.y + 3, top0.name, { bold: true });
             open.pop(); y += 6; return;
           }
@@ -77,7 +78,8 @@ Kit.define('uml-sequence', function (Kit) {
       now = k; mark();
       if (still || !bands[k]) return;
       var box = bands[k][1].getBoundingClientRect(), bar = steps.getBoundingClientRect();
-      if (box.top < 70 || box.bottom > bar.top - 8) window.scrollBy({ top: box.top < 70 ? box.top - 150 : box.bottom - bar.top + 60, behavior: V.reduced ? 'auto' : 'smooth' });
+      var low = f.fig.classList.contains('is-wide') ? innerHeight : bar.top;      // khung hẹp: thanh bước dính đáy màn hình
+      if (box.top < 70 || box.bottom > low - 8) window.scrollBy({ top: box.top < 70 ? box.top - 150 : box.bottom - low + 60, behavior: V.reduced ? 'auto' : 'smooth' });
       if (V.reduced) return;
       rows.filter(function (r) { return r.step === k && r.path; }).forEach(function (r, i) {
         r.path.style.setProperty('--len', r.path.getTotalLength()); r.path.style.setProperty('--wait', i * DRAW + 's');

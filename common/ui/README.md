@@ -75,6 +75,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | `mount` | `{root}` |
 | `ready` | `{modules}` |
 
+- `Kit.anchor.returned()`: trong `hashchange`, `true` là hash đổi vì Back, Forward; khi ấy chỉ khôi phục lựa chọn, kit tự đưa trang về chỗ đọc cũ.
 - `Kit.anchor.settle()`: canh lại đích `#neo` (gọi sau khi tự chèn nội dung lớn phía trên đích lúc tải).
 - `Kit.mount(root)`: chèn thêm HTML sau khi trang tải (popup, `<template>`) thì gọi hàm này lúc `root` đã hiện; kit nạp module còn thiếu,
   dựng component trong `root`, rồi phát `mount`.
@@ -503,6 +504,7 @@ Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên 
 |---|---|
 | `nav.k-nav__in[aria-label=Primary]` | landmark điều hướng chính (trang cũ dùng `div.k-nav__in` thì kit tự gắn `role=navigation`) |
 | `data-k-nav-toggle` | mở / đóng `.k-nav__panel`; Esc, bấm ra ngoài thì đóng. `.k-nav__menu-btn`, nút theme để trống thì kit tự vẽ biểu tượng |
+| `data-k-nav-spy` trên `.k-nav` | link `#id` của mục đang đọc mang `aria-current="location"` và được tô |
 | `[data-k-chapters]` | điền danh sách chương từ `window.COURSE` |
 | `.k-progress` | vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`), chỉ hiện ≥ 1100px |
 | `aside.k-sidebar[data-k-page]` | tuỳ chọn: cột trái của cả trang (mục Page sidebar); khi ấy bỏ nút Menu |
@@ -999,7 +1001,7 @@ Dùng cho vài khối cùng cấp, mỗi lúc xem một khối.
 
 - Tab thứ n ↔ panel thứ n. Kit gắn `role`, `aria`, phím ← → Home End.
 - `data-k-tab-default="2"`: tab mở đầu (đếm từ 1).
-- Panel hay thứ nằm trong panel có `id`: link `#id` tự mở đúng tab, kể cả tab lồng nhau.
+- Panel hay thứ nằm trong panel có `id`: link `#id` tự mở đúng tab, kể cả tab lồng nhau. Nó ở đầu panel thì trang dừng ở hàng tab. Tab đang chọn luôn cuộn vào tầm nhìn; Back, Forward chỉ đổi tab, không cuộn.
 - API: `Kit.tabs.select(root, index)` (đếm từ 0); `Kit.tabs.reveal(el)` mở mọi tab đang che `el`. Đổi tab phát `tabs {index, el}`.
 
 ## Content blocks <!-- #cat-content-blocks -->
@@ -1785,7 +1787,7 @@ Bộ hình phân tích thiết kế hệ thống, dùng chung một cách vẽ:
 - Nét màu chữ là đang có. Nét đứt màu `--c2` đứng yên, kèm chữ “Chưa có” (`todo: true`), là chưa có; đừng dùng màu và nét ấy cho nghĩa khác.
 - Nét đứt chảy theo chiều gửi: `uml-map` chảy mọi đường đang có; `uml-sequence` chỉ chảy bước đang chọn; `uml-activity`, `uml-decision`, `uml-state` chỉ chảy đường nối với ô đang chọn. `uml-class`, `uml-layers` là quan hệ tĩnh nên không chảy. Hình khuất màn hình thì dừng; giảm chuyển động hoặc in thì là nét liền.
 - Mảng đặc màu chữ chỉ dành cho thứ đang chọn.
-- Bấm hoặc rê vào một phần tử: phần liên quan giữ nguyên, phần còn lại mờ. Mở trang thì phần tử chính đã chọn sẵn, chưa mờ gì.
+- Bấm hoặc rê vào một phần tử: phần liên quan giữ nguyên, nét của phần còn lại nhạt đi, chữ thì không. Mở trang thì phần tử chính đã chọn sẵn, chưa mờ gì.
 - Ô đọc nằm dưới hoặc cạnh hình. Nằm dưới thì bấm một phần tử, ô ấy dính đáy màn hình; bấm nút đóng, Esc hoặc bấm lại thì thôi.
 - Khung hẹp hơn 600px: hình tự đổi sang bố cục dọc. Xem cả 390px và 320px trước khi xong.
 - Cỡ: mọi chữ trong hình bằng `--fs-sm`, như bảng và lời dưới hình; phân cấp bằng độ đậm và màu, không bằng cỡ. Hình rộng tối đa 880px, đứng sát lề trái, không phóng theo màn hình; `uml-sequence` rộng hơn vì có cột bước đứng cạnh. Hình cao quá thì rút chữ, gộp bước, chuyển lời phụ vào `info`; đừng thu cỡ chữ.
@@ -1912,7 +1914,7 @@ Dùng cho một chuỗi điều kiện: trả lời Có thì đi tiếp xuống,
 | `sections[].title`, `code`, `icon` | tên phần, lớp hoặc file lo phần ấy, máy |
 | `nodes[].kind` | `start`, `ask`, `act`, `end` |
 | `nodes[].exits` | mỗi câu một nhánh “Không” |
-| `nodes[].info` | lời hiện khi bấm; bỏ trống thì đọc các nhánh “Không” |
+| `nodes[].info` | lời hiện khi bấm, hoặc một danh sách các ý; bỏ trống thì đọc các nhánh “Không” |
 | `nodes[].main`, `yes`, `no` | việc chính; đổi chữ trên nhánh |
 
 ### State diagram — `uml.css`, `uml-state.js` <!-- #uml-state -->
@@ -2010,13 +2012,14 @@ File dữ liệu:
 |---|---|
 | `structures{}` | `title`, `kind` (một đơn vị là gì), `fields`, `samples`, `sample_origin`, `limits_overall`, `notes` |
 | `structures{}.fields[]` | `name`, `type`, `unit`, `nullable`, `key` (`PK`, `FK`), `limit`, `enforced_by` (ai chặn), `values` (các giá trị được phép), `default`, `offset` và `size` (byte), `meaning`, `source` (chỗ trong code, hiện khi bấm Where in code) |
+| `structures{}.parts` | `{ "name", "ids": [cấu trúc…] }`: các phần còn lại của cùng một file, hiện nối tiếp trong một tab |
 | `unused`, ở cột hoặc cả cấu trúc | nhãn “Not used yet”: có gửi mà chưa ai đọc; viết lý do hoặc `true` |
 | khối lồng | tên có dấu chấm (`data.strokes[].kind`), hoặc `fields` trong cột, hoặc `ref` là id của một cấu trúc khác; không có `ref` thì dò tên trong `type` |
 | `paths[]` | `id`, `from`, `to`, `use_case`, `transport`, `when`, `structures`: đường nào mang cấu trúc nào |
 | `places`, `legend.enforced_by` | tên của mỗi máy trong `from`, `to`; lời giải thích từng nhãn ai chặn |
 | `checked_at_commit`, `checked_on` | phần tử trống có `data-k-as-of="<file>"` hiện “Matches the code as of …” |
 
-- `uml-map` có `contract`: bấm một đường thì bảng dữ liệu của đường ấy hiện dưới hình. Đường ghép với `paths` theo hai máy (id hoặc tên) và use case: tên trên đường, hoặc tên trong `also` của link khi không muốn ghi lên hình. Một đường mang nhiều use case thì có một hàng tab cho use case, một hàng cho cấu trúc. Path không có đường cùng chiều thì nằm ở đường chiều ngược lại, kèm dòng Direction. Đường `todo` hiện “No format yet”. `cases`: `{ tên use case: link }`. Có path mà không có đường thì kit báo ở console khi chạy ở máy.
+- `uml-map` có `contract`: bấm một đường thì bảng dữ liệu của đường ấy hiện dưới hình. Đường ghép với `paths` theo hai máy (id hoặc tên) và use case: tên trên đường, hoặc tên trong `also` của link khi không muốn ghi lên hình. Một đường mang nhiều use case thì có một hàng tab cho use case, một hàng cho cấu trúc; màn hẹp thì hàng cấu trúc thành ô chọn. Path không có đường cùng chiều thì nằm ở đường chiều ngược lại, kèm dòng Direction. Đường `todo` hiện “No format yet”. `cases`: `{ tên use case: link }`. Có path mà không có đường thì kit báo ở console khi chạy ở máy.
 - `uml-class` có `contract`: lớp có `structure` lấy cột từ file.
 - Link `#data-<id>` mở cấu trúc ấy, `#data-<id>.<cột lồng>` mở thẳng khối lồng. Nơi nghe link: `uml-map` có `contract`, không có thì hình `show` đầu tiên.
 - In ra giấy: nơi nghe link in đủ mọi cấu trúc, mọi tầng.

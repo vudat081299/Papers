@@ -54,7 +54,7 @@ Kit.define('uml-class', function (Kit) {
         var g = V.el('g', { class: 'k-uml__link' }, s.back), todo = l.todo || C[l.to].todo || C[l.from].todo, a = pts[0], b = pts[1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L;
         if (l.kind === 'own' || !l.kind) { U.head(g, a[0], a[1], dx, dy, 'own'); pts = [[a[0] + dx * 15, a[1] + dy * 15]].concat(pts.slice(1)); U.line(g, pts, { todo: todo, r: 6 }); }
         else U.arrow(g, pts, { todo: todo, r: 6, head: l.kind === 'make' ? 'open' : null });
-        if (l.n || l.text) U.text(g, tx, ty, [l.n, l.text].filter(Boolean).join(' '), { bold: !!l.n, halo: true, anchor: anchor });
+        if (l.n || l.text) U.text(g, tx, ty - 3, [l.n, l.text].filter(Boolean).join(' '), { bold: !!l.n, anchor: anchor });
         s.spot.add(g, [l.from, l.to]);
       }
 
@@ -67,7 +67,7 @@ Kit.define('uml-class', function (Kit) {
         links.forEach(function (l) {
           if (!tree(l)) return;
           var turned = up[l.from] === l.to, p = at[turned ? l.to : l.from], c = at[turned ? l.from : l.to], x = p.x + 12;
-          draw(l, turned ? [[c.x, c.m], [x, c.m], [x, p.b]] : [[x, p.b], [x, c.m], [c.x, c.m]], c.x - 5, c.m - 17, 'end');
+          draw(l, turned ? [[c.x, c.m], [x, c.m], [x, p.b]] : [[x, p.b], [x, c.m], [c.x, c.m]], c.x - 3, c.m - 17, 'end');
         });
         return H + 3;
       }

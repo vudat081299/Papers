@@ -9,6 +9,8 @@
    Cột: { "name", "type", "unit", "nullable", "key", "limit", "enforced_by", "meaning", "source" }. Khối lồng viết bằng một trong ba cách: tên có dấu chấm ("data.strokes[].kind"),
         "fields" nằm trong cột, hoặc "type" nhắc id hay title của một cấu trúc khác.
         Thêm được: "ref" (id cấu trúc nằm trong), "values" (các giá trị được phép), "default", "offset" và "size" (byte), "unused" (true hoặc lý do: có gửi mà chưa ai đọc).
+   Cấu trúc có thêm "parts": { "name": tên của cả file, "ids": [id…] }: các phần nối tiếp của cùng một file nhị phân, bảng của chúng nằm ngay dưới bảng này, chung một tab.
+   Khung hẹp: các cấu trúc của một use case chọn bằng một select thay cho hàng tab.
    Cạnh "structures": "legend.enforced_by" giải thích từng nhãn ai chặn; "places": tên của mỗi máy trong "from", "to"; "checked_at_commit", "checked_on" cho dòng [data-k-as-of=file].
    Link: #data-<id> mở cấu trúc ấy, #data-<id>.<cột lồng> mở thẳng khối lồng; nơi nghe link là uml-map, không có thì hình "show" đầu tiên. In ra giấy thì mọi cấu trúc của nơi ấy hiện đủ mọi tầng.
    Xuất (Kit.contract): load(nguồn) → Promise của {list, by, paths, sources(id)}; viewer(model, {links, home}) → {el, show([{structure, path}], {title, note}, chọn?), open(hash)} */
@@ -50,14 +52,17 @@ Kit.define('contract', function (Kit) {
     /** Cấu trúc mà không cấu trúc nào khác trong danh sách chứa: các thứ còn lại mở ra từ đó. */
     m.roots = function (ids) {
       var held = {};
-      ids.forEach(function (id) { m.inside(id).forEach(function (x) { if (x !== id) held[x] = true; }); });
+      ids.forEach(function (id) { m.inside(id).concat(rest(id)).forEach(function (x) { if (x !== id) held[x] = true; }); });
       return ids.filter(function (id) { return !held[id]; });
     };
+    function rest(id) { return m.rest(id).map(function (s) { return s.id; }); }
+    /** Các phần đi sau id trong cùng một file. */
+    m.rest = function (id) { return list((m.by[id].parts || {}).ids).map(function (x) { return m.by[x]; }).filter(Boolean); };
     /** Mọi cấu trúc nằm trong id, kể cả qua nhiều tầng. */
     m.inside = function (id) { var out = []; (function walk(kids) { kids.forEach(function (k) { var c = m.kids(k, id); if (k.via) { if (out.indexOf(k.via.id) >= 0) return; out.push(k.via.id); } walk(c); }); })(m.tree(id).kids); return out; };
     /** Đường từ cấu trúc id tới cấu trúc want: tên các cột phải mở; không tới được thì null. */
     m.reach = function (id, want) {
-      if (id === want) return [];
+      if (id === want || rest(id).indexOf(want) >= 0) return [];
       return (function walk(kids, trail, seen) {
         for (var i = 0; i < kids.length; i++) {
           var c = m.kids(kids[i], id), v = kids[i].via, t = trail.concat(bare(kids[i].name)); if (!c.length || v && seen.indexOf(v.id) >= 0) continue;
@@ -153,8 +158,8 @@ Kit.define('contract', function (Kit) {
   /* ---------- phần xem ---------- */
   function viewer(m, o) {
     o = o || {};
-    var links = o.links || {}, head = h('div', { class: 'k-contract__head' }), cases = tablist(t('Use cases on this line'), '', function (i) { pick(groups[i].from); }), tabs = tablist(t('Data on this line'), ' is-sub', function (i) { pick(group().from + i); }), body = h('div', { class: 'k-contract__body' });
-    var anchors = o.home ? h('span', { class: 'k-contract__anchors' }, m.list.map(function (s) { return h('span', { id: 'data-' + s.id }); })) : null, el = h('div', { class: 'k-contract__view' }, [anchors, head, cases, tabs, body]), entries = [], groups = [], now = 0, trail = [];
+    var links = o.links || {}, head = h('div', { class: 'k-contract__head' }), cases = tablist(t('Use cases on this line'), '', function (i) { pick(groups[i].from); }), tabs = tablist(t('Data on this line'), ' is-sub', function (i) { pick(group().from + i); }, true), body = h('div', { class: 'k-contract__body' });
+    var anchors = o.home ? h('span', { class: 'k-contract__anchors' }, m.list.map(function (s) { return h('span', { id: 'data-' + s.id }); })) : null, el = h('div', { class: 'k-contract__view' }, [anchors, head, cases, tabs, h('div', { class: 'k-contract__pick' }, tabs.pick), body]), entries = [], groups = [], now = 0, trail = [];
     function group() { return groups.filter(function (g) { return now >= g.from && now < g.from + g.names.length; })[0]; }
     function hash() { var s = entries[now] && m.by[entries[now].structure]; if (o.home && s) history.replaceState(history.state, '', '#data-' + [s.id].concat(trail.map(function (n) { return bare(n.name); })).join('.')); }
     function crumb(s) {
@@ -176,9 +181,11 @@ Kit.define('contract', function (Kit) {
       cases.fill(groups.map(function (x) { return x.name; }), groups.indexOf(g)); tabs.fill(g ? g.names : [], g ? now - g.from : 0);
       if (!e) return void body.replaceChildren();
       var src = s && JSON.stringify(s.fields || []).indexOf('"source"') >= 0 ? h('button', { class: 'k-contract__where', type: 'button', 'aria-pressed': String(el.classList.contains('has-src')), onclick: function () { this.setAttribute('aria-pressed', String(el.classList.toggle('has-src'))); } }, t('Where in code')) : null;
-      body.replaceChildren.apply(body, [facts(m, e, links)].concat(s ? [h('div', { class: 'k-contract__bar' }, [crumb(s), src])].concat(level(m, s, trail, function (n) { move(trail.concat(n)); }), trail.length ? [] : notes(s, e.path), legend(m)) : [], list(e.note)).filter(Boolean));
+      body.replaceChildren.apply(body, [facts(m, e, links)].concat(s ? [h('div', { class: 'k-contract__bar' }, [crumb(s), src])].concat(level(m, s, trail, function (n) { move(trail.concat(n)); }), trail.length ? [] : notes(s, e.path), trail.length ? [] : more(s), legend(m)) : [], list(e.note)).filter(Boolean));
       if (Kit.scrollHint && Kit.scrollHint.scan) Kit.scrollHint.scan(body);
     }
+    /** Các phần đi sau của cùng một file. */
+    function more(s) { return [].concat.apply([], m.rest(s.id).map(function (x) { return [h('div', { class: 'k-contract__bar is-part' }, h('b', null, x.title))].concat(level(m, x, [], null), notes(x)); })); }
     function pick(i) { now = i; trail = []; paint(); hash(); }
     function show(list, title, at) {
       entries = list; now = at || 0; trail = [];
@@ -187,7 +194,7 @@ Kit.define('contract', function (Kit) {
       list.forEach(function (e, i) {
         var u = e.path && e.path.use_case || '', g = groups[groups.length - 1], s = m.by[e.structure];
         if (!g || g.name !== u) groups.push(g = { name: u, from: i, names: [] });
-        g.names.push(s ? s.title : u);
+        g.names.push(s ? (s.parts || {}).name || s.title : u);
       });
       paint();
     }
@@ -211,16 +218,18 @@ Kit.define('contract', function (Kit) {
     if (o.home) printAll(el, m);
     return { el: el, show: show, into: into, steady: steady };
   }
-  /** Một hàng tab; ít hơn hai thì ẩn. fill(tên, đang chọn). */
-  function tablist(label, cls, on) {
+  /** Một hàng tab; ít hơn hai thì ẩn. fill(tên, đang chọn). pick: thêm một select thay hàng tab ở khung hẹp, đặt ngay sau nó. */
+  function tablist(label, cls, on, pick) {
     var el = h('div', { class: 'k-tabs__list k-contract__tabs' + cls, role: 'tablist', 'aria-label': label }), was = null, at = 0;
+    el.pick = pick ? h('select', { class: 'k-select', 'aria-label': label, onchange: function () { on(this.selectedIndex); } }) : null;
     el.addEventListener('keydown', function (ev) {
       var b = Kit.$$('[role=tab]', el), n = b.length, j = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: n - 1 }[ev.key];
       if (j !== undefined) { ev.preventDefault(); on((j + n) % n); Kit.$$('[role=tab]', el)[(j + n) % n].focus(); }
     });
     el.fill = function (names, now) {
       at = now; el.hidden = names.length < 2;
-      if (was !== names.join('|')) { was = names.join('|'); el.replaceChildren.apply(el, names.map(function (x, i) { return h('button', { class: 'k-tabs__tab', role: 'tab', type: 'button', onclick: function () { on(i); } }, x); })); }
+      if (was !== names.join('|')) { was = names.join('|'); el.replaceChildren.apply(el, names.map(function (x, i) { return h('button', { class: 'k-tabs__tab', role: 'tab', type: 'button', onclick: function () { on(i); } }, x); })); if (el.pick) el.pick.replaceChildren.apply(el.pick, names.map(function (x) { return h('option', null, x); })); }
+      if (el.pick) { el.pick.parentNode.hidden = el.hidden; if (names.length) el.pick.selectedIndex = now; }
       Kit.$$('[role=tab]', el).forEach(function (b, i) { b.setAttribute('aria-selected', String(i === now)); b.tabIndex = i === now ? 0 : -1; });
     };
     return el;
@@ -237,7 +246,9 @@ Kit.define('contract', function (Kit) {
     function go() {
       var w = target(m); if (!w) return;
       if (Kit.tabs && Kit.tabs.reveal) Kit.tabs.reveal(view.el);
-      view.into((open(w[0]) || []).concat(w.slice(1))); view.el.scrollIntoView();
+      view.into((open(w[0]) || []).concat(w.slice(1)));
+      if (Kit.anchor && Kit.anchor.returned()) return;      // Back, Forward: chỉ khôi phục lựa chọn
+      view.el.scrollIntoView();
       if (Kit.anchor) Kit.anchor.start(1500);
     }
     addEventListener('hashchange', go);

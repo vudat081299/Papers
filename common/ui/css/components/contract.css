@@ -16,6 +16,8 @@
 .k-contract__tabs.is-sub > .k-tabs__tab { --pill: transparent; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--ink-3); font-weight: 450; }
 .k-contract__tabs.is-sub > .k-tabs__tab[aria-selected=true] { border-color: var(--ink); background: none; color: var(--ink); font-weight: 600; }
 
+.k-contract__pick { display: none; }
+
 /* Dòng đầu: nhãn nhỏ trên, lời dưới */
 .k-contract__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s2) var(--s5); margin-top: var(--s3); }
 .k-contract__facts > div { display: grid; gap: 1px; align-content: start; }
@@ -27,6 +29,7 @@
 
 /* Đang ở đâu trong dữ liệu */
 .k-contract__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s4); border-bottom: 1px solid var(--ink); }
+.k-contract__bar.is-part { margin-top: var(--s5); padding-bottom: var(--s1); }
 .k-contract__crumb { display: flex; flex-wrap: wrap; align-items: center; min-height: var(--h-sm); color: var(--ink); font: 400 var(--fs-sm)/1.4 var(--mono); }
 .k-contract__crumb > .is-title { font-family: var(--sans); }
 .k-contract__crumb > span { margin: 0 var(--s2); color: var(--ink-3); }
@@ -75,6 +78,9 @@
 .k-contract__note, .k-contract__none { margin: var(--s3) 0 0; color: var(--ink-3); max-width: 90ch; }
 
 @media (max-width: 640px) {
+  .k-contract__tabs.is-sub:not([hidden]) { display: none; }
+  .k-contract__pick:not([hidden]) { display: block; margin-top: var(--s3); }
+  .k-contract__pick > * { width: 100%; }
   .k-contract__facts { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
   .k-contract__facts > div { grid-template-columns: 7.5em minmax(0, 1fr); gap: var(--s2); }
   .k-contract__facts > div > span { font-size: inherit; }

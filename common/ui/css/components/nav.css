@@ -22,7 +22,7 @@
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .k-nav__link svg { width: 14px; height: 14px; transition: transform var(--dur) var(--ease); }
-.k-nav__link[aria-current=page], .k-nav__link[aria-expanded=true] { background: var(--chip); color: var(--ink); }
+.k-nav__link[aria-current], .k-nav__link[aria-expanded=true] { background: var(--chip); color: var(--ink); }
 .k-nav__link[aria-expanded=true] svg { transform: rotate(180deg); }
 @media (hover: hover) { .k-nav__link:hover { background: var(--chip); color: var(--ink); } }
 .k-nav__spacer { flex: 1; }

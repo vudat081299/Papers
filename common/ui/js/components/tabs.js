@@ -1,6 +1,7 @@
 /* components/tabs.js — <div class="k-tabs"><div class="k-tabs__list"><button class="k-tabs__tab">A</button>…</div>
    <div class="k-tabs__panel">…</div>…</div>. Tab thứ n ↔ panel thứ n. Kit gắn role, aria, phím ← → Home End.
    data-k-tab-default="2" chọn tab mở đầu (đếm từ 1). Link #id trỏ tới một panel hay thứ nằm trong panel đang ẩn thì tab ấy tự mở, kể cả tab lồng nhau.
+   Hàng tab rộng hơn khung thì cuộn ngang, tab đang chọn luôn nằm trong tầm nhìn. Link tới thứ đứng đầu một panel thì dừng ở hàng tab (--k-tabs-head, tabs.css). Back, Forward: chỉ mở lại tab, trình duyệt giữ chỗ đọc.
    Phát k:tabs {index, el}. Xuất: Kit.tabs.select(root, index), Kit.tabs.reveal(el) → có phải mở tab nào không. */
 Kit.define('tabs', function (Kit) {
   'use strict';
@@ -20,8 +21,15 @@ Kit.define('tabs', function (Kit) {
       if (p.panels[j]) p.panels[j].hidden = !on;
       if (on && focus) t.focus();
     });
+    center(Kit.$('.k-tabs__list', root), p.tabs[i]);
     Kit.emit('tabs', { index: i, el: root });
     dispatchEvent(new Event('resize'));
+  }
+  /** Cuộn ngang hàng tab cho tab đang chọn vào giữa; không đụng tới chỗ cuộn của trang. */
+  function center(list, t) {
+    if (!t || list.scrollWidth <= list.clientWidth) return;
+    var a = list.getBoundingClientRect(), b = t.getBoundingClientRect();
+    list.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2;
   }
   /** Mở mọi tab đang che el, từ ngoài vào trong. */
   function reveal(el) {
@@ -33,7 +41,7 @@ Kit.define('tabs', function (Kit) {
   function follow() {
     var id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* hash hỏng */ }
     var t = id && document.getElementById(id);
-    if (t && reveal(t)) { t.scrollIntoView(); if (Kit.anchor) Kit.anchor.start(1500); }      // hình trong tab vừa mở còn vẽ lại: giữ đích đứng yên
+    if (t && reveal(t) && !(Kit.anchor && Kit.anchor.returned())) { t.scrollIntoView(); if (Kit.anchor) Kit.anchor.start(1500); }      // hình trong tab vừa mở còn vẽ lại: giữ đích đứng yên
   }
   return {
     select: select, reveal: reveal,

@@ -1,5 +1,5 @@
 /* components/uml-decision.js — activity diagram của một chuỗi câu hỏi: đường thẳng đi xuống là "Có", mỗi câu trả lời "Không" rẽ sang phải và dừng ở đó. figure.k-viz.k-uml.k-uml-decision.
-   JSON: { "label", "hint"?, "sections": [ { "title", "code"?, "icon"?, "nodes": [ { "kind": "start" | "ask" | "act" | "end", "text", "sub"?, "info"?, "main"?: việc chính, "exits"?: [ "…" ], "yes"?, "no"? } ] } ] }
+   JSON: { "label", "hint"?, "sections": [ { "title", "code"?, "icon"?, "nodes": [ { "kind": "start" | "ask" | "act" | "end", "text", "sub"?, "info"?: lời, hoặc một danh sách: dòng đầu là câu dẫn, các dòng sau là gạch đầu dòng, "main"?: việc chính, "exits"?: [ "…" ], "yes"?, "no"? } ] } ] }
    Bấm một ô: đường đi tới ô ấy chảy, ô đọc nói thêm (info, rồi các nhánh Không).
    sections: các phần, mỗi phần do một lớp hoặc một máy lo; yes, no: đổi chữ trên nhánh. */
 Kit.define('uml-decision', function (Kit) {
@@ -11,9 +11,10 @@ Kit.define('uml-decision', function (Kit) {
     d.sections.forEach(function (sec) {
       sec.nodes.forEach(function (n) {
         n.id = 'n' + items.length;
-        items.push({ id: n.id, title: n.text, tag: sec.code || sec.title, text: n.info || n.sub || (n.exits || []).map(function (e) { return (n.no || Kit.t('No')) + ': ' + e; }).join(' ') });
+        items.push({ id: n.id, title: n.text, tag: sec.code || sec.title, text: Array.isArray(n.info) ? points(n.info) : n.info || n.sub || (n.exits || []).map(function (e) { return (n.no || Kit.t('No')) + ': ' + e; }).join(' ') });
       });
     });
+    function points(l) { return l.map(function (x, i) { return Kit.h('span', { class: i ? 'k-uml__point' : null }, x); }); }
     var mixed = d.sections.some(function (x) { return x.icon !== d.sections[0].icon; });      // mọi phần cùng một máy thì không lặp lại hình máy
     U.scene(f, function (s) {
       var slim = s.slim, W = s.W, LH = U.lh(), left = slim ? 0 : 164, mw = slim ? 172 : 330, cx = left + mw / 2 + (slim ? 10 : 0), ex = cx + mw / 2 + (slim ? 40 : 58), ew = W - ex - (slim ? 7 : 14), tip = slim ? 13 : 18, y = 2, prev = null, ids = items.map(function (x) { return x.id; }), back = s.back, front = s.front;

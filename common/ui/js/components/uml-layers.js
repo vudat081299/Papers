@@ -51,7 +51,7 @@ Kit.define('uml-layers', function (Kit) {
         var way = side ? Math.sign(b.cx - a.cx) : 0, drop = over ? Math.sign(b.cy - a.cy) : 0, g = V.el('g', { class: 'k-uml__link' }, s.back);
         var p = [[a.cx + way * a.w / 2, a.cy + drop * a.h / 2], [b.cx - way * b.w / 2, b.cy - drop * b.h / 2]];
         if (l.kind === 'own') { U.head(g, p[0][0], p[0][1], way, drop, 'own'); p[0] = [p[0][0] + 15 * way, p[0][1] + 15 * drop]; U.line(g, p); } else U.arrow(g, p, { head: l.kind === 'make' ? 'open' : null });
-        if (l.n) U.text(g, p[1][0] + (way ? -6 * way : 8), p[1][1] - 18, l.n, { bold: true, halo: true, anchor: way > 0 ? 'end' : 'start' });
+        if (l.n) U.text(g, p[1][0] + (way ? -6 * way : 8), p[1][1] - 21, l.n, { bold: true, anchor: way > 0 ? 'end' : 'start' });
         s.spot.add(g, [l.from, l.to]);
       });
       return y + 2;

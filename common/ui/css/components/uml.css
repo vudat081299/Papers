@@ -54,9 +54,11 @@
 .k-uml__icon { fill: none; stroke: color-mix(in oklab, var(--tone) 86%, var(--ink)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .k-uml__node { cursor: pointer; }
 
-/* Đang nói tới: nét đậm hơn; đang chọn: viên, ô tô đặc và chữ đảo màu; phần không liên quan lùi lại */
-.k-uml__part { transition: opacity var(--dur) var(--ease); }
-.k-uml__svg.is-lit .k-uml__part:not(.is-on) { opacity: .32; }
+/* Đang nói tới: nét đậm hơn; đang chọn: viên, ô tô đặc và chữ đảo màu; phần không liên quan chỉ nhạt nét, chữ giữ nguyên để đọc tiếp được.
+   Use case là một menu: không nhạt gì, thứ liên quan có nền. */
+.k-uml:not(.k-uml-usecase) .k-uml__svg.is-lit .k-uml__part:not(.is-on) > :is(.k-uml__line, .k-uml__head, .k-uml__device) { opacity: .32; }
+.k-uml:not(.k-uml-usecase) .k-uml__svg.is-lit .k-uml__part:not(.is-on) > .k-uml__box { stroke: var(--uml-thin); }
+.k-uml-usecase .k-uml__svg.is-lit .k-uml__part.is-on:not([aria-pressed=true]) > .k-uml__pill { fill: color-mix(in oklab, var(--ink) 9%, var(--uml-bg)); }
 .k-uml__link.is-on:not(.is-todo) { --uml-e: var(--ink); }
 .k-uml__link:is([aria-pressed=true], .is-picked) > .k-uml__line { stroke-width: 2.75; }
 .k-uml__svg [aria-pressed=true] > .k-uml__pill, .k-uml__svg [aria-pressed=true] > .k-uml__box { fill: var(--ink); stroke: var(--ink); stroke-dasharray: none; }
@@ -78,10 +80,15 @@
 /* Chú giải hai kiểu nét của bản đồ */
 .k-uml__legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin: 0 !important; padding: 0 !important; color: var(--ink-2); font-size: var(--fs-sm); list-style: none; }
 .k-uml__legend li { display: flex; align-items: center; gap: var(--s2); margin: 0 !important; }
-.k-uml__sample { flex: none; width: 35px; height: 2px; background: repeating-linear-gradient(90deg, var(--ink) 0 7px, transparent 7px 14px); }
+.k-uml__sample { flex: none; width: 35px; height: 2px; }
 .k-uml__sample.is-todo { background: repeating-linear-gradient(90deg, var(--c2) 0 3px, transparent 3px 8px); }
-.k-uml__legend .is-still { display: none; }
-@media screen and (prefers-reduced-motion: no-preference) { .k-uml__sample:not(.is-todo) { animation: k-uml-sample 1s linear infinite; } .k-uml.is-away .k-uml__sample { animation-play-state: paused; } }
+.k-uml__legend .is-moving { display: none; }
+.k-uml__sample:not(.is-todo) { background: var(--ink); }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .k-uml__legend .is-moving { display: inline; } .k-uml__legend .is-still { display: none; }
+  .k-uml__sample:not(.is-todo) { background: repeating-linear-gradient(90deg, var(--ink) 0 7px, transparent 7px 14px); }
+  .k-uml__sample:not(.is-todo) { animation: k-uml-sample 1s linear infinite; } .k-uml.is-away .k-uml__sample { animation-play-state: paused; }
+}
 @keyframes k-uml-sample { to { background-position: 14px 0; } }
 
 /* Ô đọc: dưới hình, hoặc cạnh hình (.k-uml--side) khi màn đủ rộng. Nằm dưới và có thứ đang chọn thì dính đáy màn hình */
@@ -116,6 +123,10 @@
 .k-uml__panel { padding-top: var(--s4); border-top: 2px solid var(--ink); }
 .k-uml__data { min-height: var(--uml-data, 320px); }
 
+/* Lời của ô đọc viết thành danh sách */
+.k-uml__point { position: relative; display: block; margin-top: var(--s1); padding-left: var(--s4); }
+.k-uml__point::before { content: "–"; position: absolute; left: 0; color: var(--ink-3); }
+
 /* Link của một đường: mỗi link một cột, mỗi lời một dòng có nhãn */
 .k-uml__links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--s4) var(--s7); }
 .k-uml__link-info { display: grid; gap: var(--s1); align-content: start; }
@@ -144,6 +155,7 @@
 .k-uml__band.is-on .k-uml__no .k-uml__t { fill: var(--uml-bg); }
 .k-uml__row { cursor: pointer; }
 .k-uml__row.is-on { --uml-e: var(--ink); }
+.k-uml__row.is-on .k-uml__t.is-soft { fill: var(--ink-2); }      /* nền của bước làm chữ phụ tụt dưới 4,5:1 */
 .k-uml__row.is-on .k-uml__t.is-halo { stroke: color-mix(in oklab, var(--ink) 6%, var(--uml-bg)); }
 @media screen and (prefers-reduced-motion: no-preference) {
   .k-uml__row.is-on .k-uml__flow:not(.is-draw) { stroke-dasharray: 7 7; animation: k-dash-flow 60s linear infinite; }
@@ -154,12 +166,20 @@
 @keyframes k-uml-show { from { opacity: 0; } }
 .k-uml__steps { position: sticky; bottom: var(--k-dock-b, 0); z-index: 5; border-top: 2px solid var(--ink); background: var(--uml-bg); --accent-2: color-mix(in oklab, var(--ink) 55%, var(--uml-bg)); --accent-strong: var(--ink); --surface: var(--uml-bg); }
 .k-uml__steps .k-stepper { box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-.k-uml__steps .k-stepper__steps { grid-column: 1 / -1; grid-row: 2; }
+/* Nút ở hàng dưới cùng nên đứng yên khi sang bước; lời ở trên nút, cao vừa bằng lời đang hiện để che hình ít nhất. */
+.k-uml__steps .k-stepper__steps { grid-column: 1 / -1; grid-row: 1; min-height: 0 !important; }
 .k-uml__steps :is(.k-stepper__bar, .k-stepper__nav) { padding: var(--s3) 0; border: 0; }
 .k-uml__steps .k-stepper__nav { padding-left: var(--s5); }
-.k-uml__steps .k-stepper__step { padding: 0 0 var(--s3); }
+.k-uml__steps .k-stepper__step { padding: var(--s3) 0 0; }
+.k-uml__steps .k-stepper__step > p { white-space: pre-line; }
 
-.k-uml.is-wide .k-uml__steps .k-stepper__steps { display: none; }      /* lời của bước đã nằm ngay cạnh bước trong hình */
+/* Khung rộng: lời của bước đã nằm cạnh bước trong hình, nên thanh bước chỉ còn nút; nó đứng yên cùng hàng với tên hình, không che gì. */
+.k-uml.is-wide .k-uml__steps .k-stepper__steps { display: none; }
+.k-uml-sequence.is-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--s3) var(--s5); align-items: center; }
+.k-uml-sequence.is-wide > * { grid-column: 1 / -1; }
+.k-uml-sequence.is-wide > .k-viz__head { grid-area: 1 / 1; padding: 0; }
+.k-uml-sequence.is-wide > .k-uml__steps { grid-area: 1 / 2; position: static; border: 0; }
+.k-uml-sequence.is-wide .k-uml__steps :is(.k-stepper__bar, .k-stepper__nav) { padding-block: 0; }
 
 @media (max-width: 640px) {
   .k-uml > .k-uml__keys { display: grid; }
