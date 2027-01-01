@@ -1,5 +1,7 @@
 /* pages/css/tennis-fake-iphone.css — bố cục hai thẻ và danh sách cú của tennis-fake-iphone.html. Phần tài khoản dùng tennis-dashboard.css; nút: UI Kit. */
 #fw { --viz-bg: var(--surface); display: grid; gap: var(--s5); }
+#fw:empty { min-height: 660px; }   /* giữ chỗ tới khi JS dựng xong, để phần dưới không nhảy; bằng chiều cao lúc chưa đăng nhập */
+@media (max-width: 640px) { #fw:empty { min-height: 820px; } }
 #fw [hidden] { display: none !important; }
 #fw :is(p, h2, ol) { margin: 0; }
 .fw-panel { display: grid; gap: var(--s5); }
