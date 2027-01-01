@@ -1775,6 +1775,101 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
           <section class="k-section" id="viz-charts">
             <div class="k-section__head"><h3 lang="en">Charts from data</h3></div>
             <div data-k-gallery="diagrams">
+              <template id="uml-map" data-title="System map" data-thumb="uml-map" data-keywords="kien truc he thong ban do architecture system map component block may chu server client app ai gui gi cho ai data flow mui ten">
+                <p>Dùng khi hệ thống gồm vài máy hoặc vài khối, và cần biết chúng gửi gì cho nhau. Bấm một mũi tên: gửi gì, bằng cách nào, khi nào.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/uml-map.js · js/components/uml-base.js · css/components/uml.css">
+                  <figure class="k-viz k-uml-map">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Architecture</span>A library app on two screens</h3></header>
+                    <script type="application/json">{"label":"App, server và trang web của thư viện","hint":"Bấm một mũi tên.","nodes":[{"id":"phone","name":"iPhone","sub":"mượn sách","icon":"phone","at":[0,0],"slim":[0,0],"parts":["Giỏ sách",{"text":"Search","topic":"find"}]},{"id":"server","name":"Server","sub":"giữ số liệu","icon":"server","at":[1,0],"slim":[0,1],"parts":["loans","books"]},{"id":"web","name":"Web","sub":"cho thủ thư","icon":"web","at":[2,0],"slim":[0,2],"parts":[{"text":"Search","topic":"find"}]}],"links":[{"from":"phone","to":"server","text":"phiếu mượn","facts":[["Gửi gì","Mã sách và mã người đọc."],["Bằng cách nào","HTTPS, POST."],["Khi nào","Lúc bấm Mượn."]]},{"from":"server","to":"phone","text":"nhắc trả","todo":true,"facts":[["Gửi gì","Ngày phải trả."],["Bằng cách nào","Thông báo đẩy."],["Khi nào","Trước hạn một ngày."]]},{"from":"server","to":"web","text":"danh sách","facts":[["Gửi gì","Sách đang được mượn."],["Bằng cách nào","HTTPS, GET."],["Khi nào","Mỗi lần mở trang."]]}],"topics":[{"id":"find","title":"Tìm sách ở hai nơi","tag":"iPhone và Web","facts":[["Ở iPhone","Tìm theo tên, theo mã vạch."],["Ở Web","Tìm theo người đang mượn."]],"links":[3]}]}</script>
+                    <figcaption class="k-viz__caption">Nét đứt là việc chưa làm.</figcaption>
+                  </figure>
+                </div>
+                <p>Chú giải chung của một trang có nhiều hình loại này:</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/uml-key.js · js/components/uml-base.js · css/components/uml.css">
+                  <figure class="k-viz k-uml-key">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">How to read</span>One colour per device</h3></header>
+                    <script type="application/json">{"machines":[{"icon":"person","name":"Người đọc","text":"mượn sách"},{"icon":"phone","name":"iPhone","text":"app"},{"icon":"server","name":"Server"},{"icon":"web","name":"Web"}],"lines":[{"kind":"now","text":"đang có"},{"kind":"todo","text":"chưa có"},{"kind":"reply","text":"trả lời"},{"kind":"own","text":"chứa"},{"kind":"pick","text":"đang chọn"}],"shapes":[{"kind":"act","text":"việc"},{"kind":"ask","text":"câu hỏi"},{"kind":"start","text":"bắt đầu"},{"kind":"end","text":"kết thúc"}]}</script>
+                  </figure>
+                </div>
+                <p><a href="kit-reference.html#uml-map" lang="en">Full API reference</a></p>
+              </template>
+              <template id="uml-usecase" data-title="Use case diagram" data-thumb="uml-usecase" data-keywords="use case ca su dung ca dung actor tac nhan chuc nang phan tich thiet ke he thong uml requirement yeu cau ai lam gi">
+                <p>Dùng để kể hệ thống làm được những việc gì, cho ai. Các use case xếp theo nhóm, mỗi người nối vào cả nhóm bằng một đường.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/uml-usecase.js · js/components/uml-base.js · css/components/uml.css">
+                  <figure class="k-viz k-uml-usecase">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Use case</span>What the library app does</h3></header>
+                    <script type="application/json">{"label":"Các use case của app thư viện","system":"Library app","icon":"phone","actors":[{"side":"left","id":"reader","name":"Người đọc","icon":"person"},{"side":"right","id":"server","name":"Server","icon":"server"}],"groups":[{"title":"Account","cases":[{"id":"in","text":"Đăng nhập","by":["reader","server"],"info":"Bằng số thẻ thư viện."},{"id":"out","text":"Đăng xuất","by":["reader"],"info":"Giỏ sách còn nguyên."}]},{"title":"Loans","cases":[{"id":"take","text":"Mượn sách","by":["reader","server"],"info":"Quét mã ở gáy sách."},{"id":"queue","text":"Xếp hàng chờ","by":["reader","server"],"extend":"take","info":"Chỉ khi sách đang có người mượn."},{"id":"remind","text":"Nhắc ngày trả","by":["server"],"todo":true,"info":"Trước hạn một ngày."}]}]}</script>
+                    <figcaption class="k-viz__caption">«extend»: việc chỉ xảy ra trong một số trường hợp của use case kia.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="kit-reference.html#uml-usecase" lang="en">Full API reference</a></p>
+              </template>
+              <template id="uml-sequence" data-title="Sequence diagram" data-thumb="uml-sequence" data-keywords="sequence diagram trinh tu thong diep goi api request response message lifeline tung buoc uml ai gui gi truoc sau tin bi mat">
+                <p>Dùng khi thứ tự các tin giữa vài máy là điều cần hiểu. Đi từng bước; có tin bị mất và khung rẽ nhánh.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/uml-sequence.js · js/components/uml-base.js · css/components/uml.css">
+                  <figure class="k-viz k-uml-sequence">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sequence</span>Borrow one book</h3></header>
+                    <script type="application/json">{"label":"Mượn một cuốn sách","actors":[{"id":"reader","name":"Người đọc","icon":"person"},{"id":"phone","name":"iPhone","icon":"phone"},{"id":"server","name":"Server","icon":"server"}],"steps":[{"title":"Quét mã","text":"Mã vạch ở gáy sách.","rows":[{"from":"reader","to":"phone","text":"quét mã"},{"at":"phone","text":"đọc mã sách"}]},{"title":"Hỏi server","text":"Sách có thể đã có người mượn.","rows":[{"from":"phone","to":"server","text":"POST loans"},{"alt":"[còn sách]"},{"from":"server","to":"phone","text":"ngày phải trả","reply":true},{"else":"[hết sách]"},{"from":"server","to":"phone","text":"số thứ tự chờ","reply":true},{"end":true}]},{"title":"Mất mạng","text":"App giữ phiếu lại và gửi sau.","rows":[{"loop":"[tới khi có mạng]"},{"from":"phone","to":"server","text":"gửi lại phiếu","lost":true},{"at":"phone","text":"giữ phiếu, chờ"},{"end":true}]}]}</script>
+                    <figcaption class="k-viz__caption">Bấm Next, hoặc bấm thẳng vào một dải.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="kit-reference.html#uml-sequence" lang="en">Full API reference</a></p>
+              </template>
+              <template id="uml-activity" data-title="Activity diagram" data-thumb="uml-activity" data-keywords="activity diagram hoat dong quy trinh swimlane lan boi workflow luong viec song song re nhanh fork join ai lam viec nao">
+                <p>Dùng cho một quy trình qua tay nhiều người hoặc nhiều máy, có rẽ nhánh và việc làm song song. Mỗi người một làn.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/uml-activity.js · js/components/uml-base.js · css/components/uml.css">
+                  <figure class="k-viz k-uml-activity">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Activity</span>From shelf to desk</h3></header>
+                    <script type="application/json">{"label":"Mượn sách ở thư viện","lanes":[{"id":"reader","name":"Người đọc","icon":"person"},{"id":"phone","name":"iPhone","icon":"phone"},{"id":"server","name":"Server","icon":"server"}],"rows":[[{"id":"s","lane":"reader","kind":"start"}],[{"id":"scan","lane":"reader","text":"Quét mã sách","info":"Mã ở gáy sách."}],[{"id":"free","lane":"server","kind":"ask","text":"Còn sách?","info":"Server giữ số bản còn lại."},{"id":"wait","lane":"phone","text":"Hiện số thứ tự chờ"}],[{"id":"due","lane":"phone","text":"Hiện ngày trả","info":"Mượn được hai tuần."}],[{"id":"e","lane":"reader","kind":"end"}]],"links":[["s","scan"],["scan","free"],["free","wait","Không","side"],["free","due","Có"],["due","e"]]}</script>
+                    <figcaption class="k-viz__caption">Ô sáu cạnh là câu hỏi.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="kit-reference.html#uml-activity" lang="en">Full API reference</a></p>
+              </template>
+              <template id="uml-decision" data-title="Decision spine" data-thumb="uml-decision" data-keywords="decision flow cau hoi co khong dieu kien kiem tra guard checklist luong quyet dinh vi sao bi tu choi nhanh loi validation">
+                <p>Dùng cho một chuỗi điều kiện: trả lời Có thì đi tiếp xuống, trả lời Không thì rẽ ra và dừng ở đó.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/uml-decision.js · js/components/uml-base.js · css/components/uml.css">
+                  <figure class="k-viz k-uml-decision">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Activity</span>May this book leave?</h3></header>
+                    <script type="application/json">{"label":"Điều kiện để mượn được sách","sections":[{"title":"Người đọc","code":"Account","icon":"phone","nodes":[{"kind":"start","text":"Bấm Mượn"},{"kind":"ask","text":"Thẻ còn hạn?","exits":["Mời gia hạn thẻ"]}]},{"title":"Cuốn sách","code":"Loans","icon":"server","nodes":[{"kind":"ask","text":"Còn bản nào?","exits":["Xếp hàng chờ","Gợi ý cuốn khác"]},{"kind":"act","text":"Ghi phiếu mượn","main":true},{"kind":"end","text":"Xong"}]}]}</script>
+                    <figcaption class="k-viz__caption">Bấm một ô để thấy đường đi tới nó. Ô đậm là việc chính.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="kit-reference.html#uml-decision" lang="en">Full API reference</a></p>
+              </template>
+              <template id="uml-state" data-title="State diagram" data-thumb="uml-state" data-keywords="state machine trang thai may trang thai chuyen trang thai transition vong doi life cycle status uml su kien">
+                <p>Dùng khi một thứ có vài trạng thái và cần biết điều gì đưa nó sang trạng thái khác. Bấm một ô hoặc một mũi tên để đọc lý do.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/uml-state.js · js/components/uml-base.js · css/components/uml.css">
+                  <figure class="k-viz k-uml-state">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">State</span>The life of one copy</h3></header>
+                    <script type="application/json">{"label":"Trạng thái của một cuốn sách","icon":"server","states":[{"id":"shelf","name":"onShelf","sub":"trên kệ","at":[0,0],"first":true,"info":"Ai cũng mượn được."},{"id":"out","name":"onLoan","sub":"đang mượn","at":[1,0],"main":true,"info":"Có ngày phải trả."},{"id":"late","name":"overdue","sub":"quá hạn","at":[2,0],"info":"Người mượn bị nhắc."}],"moves":[{"from":"shelf","to":"out","text":"mượn","shift":[-12,0]},{"from":"out","to":"shelf","text":"trả","shift":[12,0],"nudge":[0,36]},{"from":"out","to":"late","text":"hết hạn"},{"from":"late","to":"shelf","text":"trả muộn","via":"under"}]}</script>
+                    <figcaption class="k-viz__caption">Tên trạng thái lấy từ code.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="kit-reference.html#uml-state" lang="en">Full API reference</a></p>
+              </template>
+              <template id="uml-class" data-title="Class diagram" data-thumb="uml-class" data-keywords="class diagram so do lop er entity relationship database bang du lieu khoa chinh khoa ngoai schema thuoc tinh quan he module table">
+                <p>Dùng cho các lớp, các bảng dữ liệu hoặc các file của một hệ thống, và quan hệ giữa chúng. Bấm một ô để xem nó nối với ô nào.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/uml-class.js · js/components/uml-base.js · css/components/uml.css">
+                  <figure class="k-viz k-uml-class">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Class</span>Books, copies and loans</h3></header>
+                    <script type="application/json">{"label":"Bảng dữ liệu của thư viện","columns":[["Loan"],["Book"],["Copy","Author"]],"slim":[["Book",0],["Copy",1],["Author",1],["Loan",0]],"classes":{"Book":{"sub":"một đầu sách","icon":"server","attrs":["PK isbn: text","title: text"],"main":true,"info":"Một đầu sách có nhiều bản."},"Copy":{"sub":"một bản in","icon":"server","attrs":["PK id: uuid","FK isbn: text"],"info":"Mỗi bản có mã riêng ở gáy."},"Author":{"icon":"server","attrs":["PK id: uuid","name: text"]},"Loan":{"sub":"một lần mượn","icon":"server","attrs":["PK id: uuid","FK isbn: text","due: date"],"info":"Mỗi lần mượn một dòng."}},"links":[{"from":"Book","to":"Copy","kind":"own","n":"1..*"},{"from":"Book","to":"Author","kind":"use"},{"from":"Loan","to":"Book","kind":"use"}]}</script>
+                    <figcaption class="k-viz__caption">Hình thoi đặc: chứa. Mũi tên đặc: dùng tới.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="kit-reference.html#uml-class" lang="en">Full API reference</a></p>
+              </template>
+              <template id="uml-layers" data-title="Layer diagram" data-thumb="uml-layers" data-keywords="layer diagram so do tang kien truc phan tang layered architecture tang giao dien tang du lieu module package dependency phu thuoc goi xuong clean architecture">
+                <p>Dùng cho một app chia theo tầng: tầng trên gọi tầng dưới. Hình chỉ vẽ sẵn quan hệ giữa các ô cạnh nhau; bấm một ô thì các đường tới tầng khác hiện ra.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/uml-layers.js · js/components/uml-base.js · css/components/uml.css">
+                  <figure class="k-viz k-uml-layers">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Class</span>Screens on top, data below</h3></header>
+                    <script type="application/json">{"label":"Các phần của app thư viện","layers":[{"title":"Screens","sub":"các màn hình","rows":[["Shelf","Loans"]]},{"title":"Data","sub":"lưu và gửi","rows":[["Cache","Store","Api"]]}],"classes":{"Shelf":{"sub":"kệ sách","icon":"phone","info":"Hiện sách còn trên kệ.","main":true},"Loans":{"sub":"sách đang mượn","icon":"phone","info":"Hiện ngày phải trả."},"Cache":{"sub":"bản chép","icon":"phone","info":"Xem được khi mất mạng."},"Store":{"sub":"kho chung","icon":"phone","info":"Cửa duy nhất để lấy số liệu."},"Api":{"sub":"gọi server","icon":"phone","info":"Gắn thẻ thư viện vào mỗi lời gọi."}},"links":[{"from":"Shelf","to":"Store","kind":"use"},{"from":"Loans","to":"Store","kind":"use"},{"from":"Store","to":"Cache","kind":"own","n":"1"},{"from":"Store","to":"Api","kind":"use"}]}</script>
+                    <figcaption class="k-viz__caption">Bấm một ô: các đường tới tầng khác hiện ra.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="kit-reference.html#uml-layers" lang="en">Full API reference</a></p>
+              </template>
               <template id="demo-chart-bar" data-keywords="bieu do cot thanh ngang bar column chart so lieu csv table data excel so sanh xep hang ranking" data-title="Bar chart" data-thumb="chart-bar" data-alias="chart charts">
                 <p>Viết số liệu vào một bảng HTML, không viết JS. Tên mục dài thì cột tự nằm ngang.</p>
                   <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">

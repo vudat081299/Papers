@@ -11,6 +11,7 @@ Mỗi máy dùng riêng cũng được:
 | cảm biến khác | nhập bản ghi bằng `import-recording`, xem `analysis/README.md`; chưa nối thẳng vào app |
 
 Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Papers/pages/tennis-tracking.html). Thư mục này là code.
+Sơ đồ cả hệ thống, use case, sequence, state, class, bảng dữ liệu: [trang Tennis System Design](https://vudat081299.github.io/Papers/pages/tennis-system-design.html).
 
 | Thư mục | Là gì |
 |---|---|

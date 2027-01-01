@@ -14,7 +14,6 @@ struct SessionRing: View {
     var isLive = false
     /// Longest tick, as a share of the width.
     var reach: CGFloat = 0.15
-    var showsRest = true
     /// Behind something that matters more: how much of the ring is left to see.
     var strength = 1.0
     /// The last ball stands out, right after it was set.
@@ -28,7 +27,12 @@ struct SessionRing: View {
             let most = Double(max(1, series.busiest))
             for index in 0..<MinuteSeries.capacity {
                 guard index < series.ticks.count else {
-                    if showsRest { context.fill(ring.dot(index), with: .color(.white.opacity(index.isMultiple(of: 5) ? 0.5 : 0.28))) }
+                    // The rest of the hour. In a small ring every other dot is left out, or they would run into one line.
+                    if !ring.isSmall {
+                        context.fill(ring.dot(index), with: .color(.white.opacity(index.isMultiple(of: 5) ? 0.5 : 0.28)))
+                    } else if index.isMultiple(of: 2) {
+                        context.fill(ring.dot(index), with: .color(.white.opacity(0.5)))
+                    }
                     continue
                 }
                 let tick = series.ticks[index]
@@ -113,10 +117,13 @@ private struct RingShape {
     let base: CGFloat
     let reach: CGFloat
     let width: CGFloat
+    /// Beside a title instead of in the middle of a page.
+    let isSmall: Bool
 
     init(size: CGSize, reach share: CGFloat) {
         let side = min(size.width, size.height)
         centre = CGPoint(x: size.width / 2, y: size.height / 2)
+        isSmall = side < 100
         width = max(1.4, side * 0.0185)
         reach = side * share
         base = side / 2 - width / 2 - reach

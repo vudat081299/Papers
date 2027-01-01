@@ -1,4 +1,4 @@
-/* HÌNH TỪ DỮ LIỆU — phần dùng chung của component ngành (common/ui/fields/) và labelled: giữ chỗ khi chờ JS, vùng chữ dưới hình.
+/* HÌNH TỪ DỮ LIỆU — phần dùng chung của component ngành (common/ui/fields/), labelled, data-check, uml-*: giữ chỗ khi chờ JS, vùng chữ dưới hình.
    JS: js/components/data-figure.js. */
 .k-viz:not(.is-ready):has(> script[type="application/json"]) { display: flex; flex-direction: column; min-height: var(--k-reserve, 420px); }
 .k-viz:not(.is-ready):has(> script[type="application/json"]) > .k-viz__caption { margin-top: auto; }    /* lời chú nằm sẵn ở đáy chỗ giữ, hình dựng xong không bị đẩy */

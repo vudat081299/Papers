@@ -2,12 +2,13 @@
    (tab, nút bật, bước, trang đang mở) phải tô lại bằng màu hệ thống. Thêm component có trạng thái "đang chọn" thì thêm vào danh sách này. */
 @media (forced-colors: active) {
   .k-tabs__tab:is([aria-selected=true], [aria-current=page]), .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true], .k-icbtn[aria-pressed=true]:not([data-k-theme]),
-  .k-token[aria-pressed=true], .k-match__item[aria-pressed=true], .k-labelled__dot[aria-pressed=true], .k-labelled__list button[aria-pressed=true],
+  .k-token[aria-pressed=true], .k-match__item[aria-pressed=true], .k-labelled__dot[aria-pressed=true], .k-labelled__list button[aria-pressed=true], .k-uml__key[aria-pressed=true],
   .k-multi .k-quiz__opt[aria-checked=true], .k-hub__hit[aria-selected=true], .k-dd__opt[aria-selected=true],
   .k-nav__link[aria-current=page], .k-nav__chapters a[aria-current=page] {
     forced-color-adjust: none; border-color: Highlight !important; background: Highlight !important; color: HighlightText !important;
   }
   .k-tabs__tab:is([aria-selected=true], [aria-current=page]) *, .k-btn[aria-pressed=true] *, .k-token[aria-pressed=true] *, .k-nav__chapters a[aria-current=page] *, .k-dd__opt[aria-selected=true] * { color: HighlightText !important; }
+  .k-uml__key[aria-pressed=true] * { color: HighlightText !important; }
   .k-stepper__dot::after { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
   .k-stepper__dot.is-done::after { background: CanvasText; }
   .k-stepper__dot.is-on::after { border-color: Highlight; background: Highlight; }

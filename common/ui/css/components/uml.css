@@ -1,0 +1,127 @@
+/* SƠ ĐỒ PHÂN TÍCH THIẾT KẾ — figure.k-viz.k-uml-key | -map | -usecase | -sequence | -activity | -decision | -state | -class | -layers. JS: js/components/uml-*.js, phần chung ở uml-base.js.
+   Mỗi máy một màu: --uml-person, --uml-watch, --uml-phone, --uml-server, --uml-web; trang đổi bằng cách đặt các biến ấy. data-tone trên một nhóm chọn màu, --tone là màu đang dùng.
+   Nét liền: đang có. Nét đứt màu --c2 (.is-todo): chưa có; màu ấy không dùng cho nghĩa khác. Thứ đang chọn: nét đậm màu chữ, số tô đặc. */
+:is(.k-uml-key, .k-uml-map, .k-uml-usecase, .k-uml-sequence, .k-uml-activity, .k-uml-decision, .k-uml-state, .k-uml-class, .k-uml-layers) {
+  --uml-c-person: var(--uml-person, var(--viz-ink)); --uml-c-watch: var(--uml-watch, var(--c4)); --uml-c-phone: var(--uml-phone, var(--c5)); --uml-c-server: var(--uml-server, var(--c3)); --uml-c-web: var(--uml-web, var(--c6));
+  --tone: var(--viz-ink); --uml-now: color-mix(in oklab, var(--viz-ink) 11%, var(--viz-bg)); --k-reserve: 620px;
+}
+.k-uml [data-tone=person] { --tone: var(--uml-c-person); }
+.k-uml [data-tone=watch] { --tone: var(--uml-c-watch); }
+.k-uml [data-tone=phone] { --tone: var(--uml-c-phone); }
+.k-uml [data-tone=server] { --tone: var(--uml-c-server); }
+.k-uml [data-tone=web] { --tone: var(--uml-c-web); }
+.k-uml > .k-viz__stage { padding: var(--s4) var(--s3); }
+.k-uml__svg { user-select: none; -webkit-user-select: none; }
+
+/* Chữ */
+.k-uml__svg .k-uml__t { fill: var(--ink); }
+.k-uml__svg .k-uml__t.is-bold { font-weight: 650; }
+.k-uml__svg .k-uml__t.is-mono { font-family: var(--mono); }
+.k-uml__svg .k-uml__t.is-soft { fill: var(--ink-3); }
+.k-uml__svg .k-uml__t.is-hot { fill: color-mix(in oklab, var(--c2) 72%, var(--ink)); }
+.k-uml__svg .k-uml__t.is-tone { fill: color-mix(in oklab, var(--tone) 70%, var(--ink)); }
+.k-uml__svg .k-uml__t.is-halo { paint-order: stroke; stroke: var(--uml-paper, var(--viz-bg)); stroke-width: 7px; stroke-linejoin: round; }
+
+/* Nét và khối */
+.k-uml__line { fill: none; stroke: var(--uml-e, var(--viz-ink)); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--dur) var(--ease); }
+.k-uml__line.is-thin { stroke: var(--viz-axis); stroke-width: 1.25; }
+.k-uml__line.is-main { stroke-width: 2; }
+.k-uml__head { fill: var(--uml-e, var(--viz-ink)); stroke: var(--uml-e, var(--viz-ink)); stroke-width: 1; stroke-linejoin: round; transition: fill var(--dur) var(--ease), stroke var(--dur) var(--ease); }
+.k-uml__reach { fill: none; stroke: transparent; stroke-width: 22; pointer-events: stroke; }
+.k-uml__link { --uml-e: color-mix(in oklab, var(--tone) 78%, var(--ink)); }
+.k-uml__link.k-hot { cursor: pointer; }
+.k-uml__rule { fill: none; stroke: var(--viz-edge); stroke-width: 1; stroke-dasharray: 2 4; stroke-linecap: round; }
+.k-uml__life { stroke: color-mix(in oklab, var(--tone) 42%, var(--viz-card)); stroke-width: 2; stroke-linecap: round; }
+.k-uml__box { fill: var(--viz-card); stroke: var(--viz-edge); stroke-width: 1.25; transition: fill var(--dur) var(--ease), stroke var(--dur) var(--ease); }
+.k-uml__box:is(.is-machine, .is-state, .is-act) { fill: color-mix(in oklab, var(--tone) 9%, var(--viz-card)); stroke: color-mix(in oklab, var(--tone) 38%, var(--viz-card)); }
+.k-uml__box.is-main { fill: color-mix(in oklab, var(--tone) 22%, var(--viz-card)); stroke: color-mix(in oklab, var(--tone) 72%, var(--viz-card)); stroke-width: 1.75; }
+.k-uml__box.is-ask { fill: var(--viz-card); stroke: color-mix(in oklab, var(--tone) 66%, var(--viz-card)); stroke-width: 1.5; }
+.k-uml__box.is-system { fill: color-mix(in oklab, var(--tone) 5%, var(--viz-bg)); stroke: color-mix(in oklab, var(--tone) 46%, var(--viz-card)); stroke-width: 1.5; }
+.k-uml__box.is-group { fill: color-mix(in oklab, var(--viz-card) 62%, var(--viz-bg)); stroke: var(--viz-edge); stroke-width: 1; }
+.k-uml__box.is-case { stroke: color-mix(in oklab, var(--viz-ink) 46%, var(--viz-card)); }
+.k-uml__box.is-class { stroke: color-mix(in oklab, var(--tone) 42%, var(--viz-card)); }
+.k-uml__box.is-frame { fill: none; stroke: var(--viz-axis); }
+.k-uml__box.is-todo { fill: none; stroke: var(--c2); }
+.k-uml__cap { fill: color-mix(in oklab, var(--tone) 12%, var(--viz-card)); pointer-events: none; }
+.k-uml__cap.is-main { fill: color-mix(in oklab, var(--tone) 27%, var(--viz-card)); }
+.k-uml__lane { fill: color-mix(in oklab, var(--tone) 6%, var(--viz-bg)); stroke: color-mix(in oklab, var(--tone) 18%, var(--viz-bg)); }
+.k-uml__box.is-chip { stroke: color-mix(in oklab, var(--tone) 26%, var(--viz-card)); stroke-width: 1; }
+.k-uml__link.is-far { --uml-e: var(--ink); pointer-events: none; }
+.k-uml__solid { fill: var(--viz-ink); }
+.k-uml__ring { fill: var(--viz-card); stroke: var(--viz-ink); stroke-width: 1.75; }
+.k-uml__link.is-todo { --uml-e: var(--c2); }
+
+/* Máy */
+.k-uml__tile > rect { fill: color-mix(in oklab, var(--tone) 17%, var(--viz-card)); stroke: color-mix(in oklab, var(--tone) 50%, var(--viz-card)); stroke-width: 1.25; }
+.k-uml__icon { fill: none; stroke: color-mix(in oklab, var(--tone) 84%, var(--ink)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+/* Số, nhãn "Chưa có", chấm chạy */
+.k-uml__no circle { fill: var(--viz-card); stroke: var(--uml-e, var(--viz-ink)); stroke-width: 1.25; transition: fill var(--dur) var(--ease), stroke var(--dur) var(--ease); }
+.k-uml__no .k-uml__t { transition: fill var(--dur) var(--ease); }
+.k-uml__soon { fill: var(--viz-hot-soft); stroke: color-mix(in oklab, var(--c2) 46%, var(--viz-card)); }
+.k-uml__dot { fill: var(--ink); stroke: var(--viz-card); stroke-width: 2; pointer-events: none; }
+.k-uml__lost { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+
+/* Làm nổi: phần không liên quan mờ đi; thứ đang chọn có nét đậm màu chữ */
+.k-uml__part { transition: opacity var(--dur) var(--ease); }
+.k-uml__svg.is-lit .k-uml__part:not(.is-on) { opacity: .34; }
+.k-uml-class .is-lit .k-uml__link:not(.is-on) { opacity: .14; }      /* nhiều đường chung một thân: độ đậm cộng dồn */
+.k-uml-layers .k-uml__link.is-far:not(.is-on) { opacity: 0 !important; }
+.k-uml__svg.is-lit .k-uml__part.is-on > .k-uml__line { stroke-width: 2.25; }
+.k-uml__svg .k-uml__link:is([aria-pressed=true], .is-picked) > .k-uml__line { stroke-width: 3; }
+.k-uml__link:is([aria-pressed=true], .is-picked):not(.is-todo) { --uml-e: var(--ink); }
+.k-uml__link:is([aria-pressed=true], .is-picked) > .k-uml__no circle { fill: var(--uml-e); }
+.k-uml__svg .k-uml__link:is([aria-pressed=true], .is-picked) > .k-uml__no .k-uml__t { fill: var(--viz-card); }
+.k-uml__part[aria-pressed=true] > .k-uml__box { stroke: var(--ink); stroke-width: 2.5; }
+.k-uml__part[aria-pressed=true]:not(:has(> .k-uml__box)) > .k-uml__tile > rect { stroke: var(--ink); stroke-width: 2.25; }
+@media (hover: hover) { .k-uml__part.k-hot:hover > .k-uml__box:not(.is-todo) { stroke: color-mix(in oklab, var(--tone) 50%, var(--ink)); } }
+
+/* Ô đọc: nằm dưới hình; có thứ đang chọn thì dính đáy màn hình, để bấm ở đâu cũng đọc được ngay */
+.k-uml__read { position: relative; background: var(--surface); }
+.k-uml__read > .k-viz__info { max-height: max(200px, 36vh); overflow-y: auto; overscroll-behavior: contain; }
+.k-uml__read.is-open { position: sticky; bottom: var(--k-dock-b, 0); z-index: 5; box-shadow: var(--shadow-dock); }
+.k-uml__read.is-open .k-viz__fact-t { padding-right: 44px; }
+.k-icbtn.k-uml__close { position: absolute; top: 4px; right: 8px; }
+.k-uml__read:not(.is-open) > .k-uml__close { display: none; }
+
+/* Chú giải: máy, nét, hình dạng, mỗi loại một hàng */
+.k-uml-key { --k-reserve: 210px; }
+.k-uml-key ul { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); margin: 0 !important; padding: 0 !important; list-style: none; }
+.k-uml-key li { display: flex; align-items: center; gap: var(--s2); min-width: 0; margin: 0 !important; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.4; }
+.k-uml-key li svg { flex: none; }
+.k-uml-key li b { display: block; color: var(--ink); font-size: var(--fs-md); font-weight: 650; }
+.k-uml-key .k-uml-key__machines { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); }
+.k-uml-key .k-uml-key__row { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2) var(--s4); margin-top: var(--s4) !important; padding-top: var(--s4) !important; border-top: 1px solid var(--viz-edge); }
+
+/* Danh sách số dưới hình, chỉ ở khung hẹp; ba ô gửi gì, cách nào, khi nào */
+.k-uml > .k-uml__keys { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--s2); padding: var(--s2) var(--s3); border-top: 1px solid var(--line-2); }
+.k-uml__key { display: flex; align-items: center; gap: var(--s2); min-height: var(--h-sm); padding: 3px var(--s2); border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink); font: 400 var(--fs-sm)/1.3 var(--sans); text-align: left; cursor: pointer; }
+.k-uml__key b { flex: none; min-width: 1.5em; color: var(--ink-3); font: 600 var(--fs-xs)/1 var(--mono); text-align: center; }
+.k-uml__key[aria-pressed=true] { border-color: var(--ink); background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.k-uml__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s5); margin-top: 4px; }
+.k-uml__facts b { display: block; color: var(--ink-3); font: 600 var(--fs-xs)/1.5 var(--sans); }
+
+/* Sequence: dải của bước, thanh bước dính đáy để nút Next luôn trong tầm mắt */
+.k-uml__band { cursor: pointer; }
+.k-uml__band > rect { fill: transparent; transition: fill var(--dur) var(--ease); }
+.k-uml__band.is-on > rect { fill: var(--uml-now); }
+.k-uml__band.is-on .k-uml__no circle { fill: var(--ink); stroke: var(--ink); }
+.k-uml__band.is-on .k-uml__no .k-uml__t { fill: var(--viz-card); }
+.k-uml__row { cursor: pointer; transition: opacity var(--dur) var(--ease); }
+.k-uml__row > g { --uml-e: color-mix(in oklab, var(--tone) 82%, var(--ink)); }
+.k-uml__row.is-on { --uml-paper: var(--uml-now); }
+.k-uml__row.is-on .k-uml__line { stroke-width: 2.25; }
+@media (hover: hover) { .k-uml__band:not(.is-on):hover > rect { fill: color-mix(in oklab, var(--viz-ink) 5%, transparent); } }
+.k-uml__steps { position: sticky; bottom: var(--k-dock-b, 0); z-index: 5; background: var(--surface); box-shadow: var(--shadow-dock); --accent-2: color-mix(in oklab, var(--ink) 55%, var(--surface)); --accent-strong: var(--ink); }
+
+@media (max-width: 640px) {
+  .k-uml > .k-viz__stage { padding: var(--s3) var(--s2); }
+  .k-uml > .k-uml__keys { display: grid; }
+  .k-uml__facts { grid-template-columns: minmax(0, 1fr); }
+  .k-uml-key .k-uml-key__row, .k-uml-key .k-uml-key__machines { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .k-uml-key { --k-reserve: 520px; }
+  .k-uml__read > .k-viz__info { padding: var(--s3) var(--s4); max-height: max(150px, 32vh); }
+  .k-uml__steps .k-stepper__step { padding: var(--s3) var(--s4); }
+  .k-uml__steps .k-stepper__bar, .k-uml__steps .k-stepper__nav { padding-block: var(--s2); }
+}
+@media (pointer: coarse) { .k-uml__key { min-height: var(--h-touch); } }

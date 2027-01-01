@@ -73,7 +73,7 @@ struct HomeStrip: View {
         HStack(spacing: Space.m) {
             Button(action: onOpen) {
                 HStack(spacing: Space.m) {
-                    if let minutes { SessionRing(series: minutes.series, showsRest: false).frame(width: 52, height: 52) }
+                    if let minutes { SessionRing(series: minutes.series).frame(width: 52, height: 52) }
                     TwoLines(title, detail, ink: Palette.onNightFaint).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)

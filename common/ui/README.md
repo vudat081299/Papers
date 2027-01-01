@@ -131,6 +131,16 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | data-figure | `figure.k-viz > script[type="application/json"]`: hình dựng từ dữ liệu | `js/components/data-figure.js` |
 | labelled | `.k-labelled` | `js/components/labelled.js` |
 | data-check | `.k-data-check` | `js/components/data-check.js` |
+| uml-base | phần chung của `uml-*` | `js/components/uml-base.js` |
+| uml-map | `.k-uml-map` | `js/components/uml-map.js` |
+| uml-key | `.k-uml-key` | `js/components/uml-key.js` |
+| uml-usecase | `.k-uml-usecase` | `js/components/uml-usecase.js` |
+| uml-sequence | `.k-uml-sequence` | `js/components/uml-sequence.js` |
+| uml-activity | `.k-uml-activity` | `js/components/uml-activity.js` |
+| uml-decision | `.k-uml-decision` | `js/components/uml-decision.js` |
+| uml-state | `.k-uml-state` | `js/components/uml-state.js` |
+| uml-class | `.k-uml-class` | `js/components/uml-class.js` |
+| uml-layers | `.k-uml-layers` | `js/components/uml-layers.js` |
 | field-switch | `[data-k-fields]` | `js/components/field-switch.js` |
 | lang-switch | `[data-k-lang]`; trang có `html[data-k-langs]` thì chạy ngay khi DOM sẵn sàng, trước nội dung JSON | `js/components/lang-switch.js` |
 | card-grid | `[data-k-roadmap]`, `[data-k-collection]` | `js/components/card-grid.js` |
@@ -1733,6 +1743,216 @@ Hai bên có ray rộng bằng nhau nên mọi mũi tên thẳng một trục. K
 `.k-arch--cols`: nhiều cột cạnh nhau (encoder | decoder), tự xếp dọc trên điện thoại. `.k-arch__box--io`: ô vào / ra (bầu dục).
 `[data-repeat]`: khung nét đứt, hai tờ xếp sau. Màu: `--c` trên một ô (chấm trước tên); `--k-skip` (đường tắt), `--k-on` (khối đang nói tới) trên `.k-arch`.
 Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ). Mẫu đồng bộ với stepper: `kit.html#demo-arch`.
+
+### System diagrams — `uml.css`, `uml-base.js`, `uml-key.js` <!-- #uml -->
+
+Bộ hình phân tích thiết kế hệ thống, dùng chung một cách vẽ:
+
+| Cần trả lời | Hình |
+|---|---|
+| Hệ thống gồm máy nào, gửi gì cho nhau? | [`uml-map`](#uml-map) |
+| Làm được việc gì, cho ai? | [`uml-usecase`](#uml-usecase) |
+| Ai gửi tin gì, trước sau ra sao? | [`uml-sequence`](#uml-sequence) |
+| Quy trình đi qua tay những ai? | [`uml-activity`](#uml-activity) |
+| Phải qua những điều kiện nào? | [`uml-decision`](#uml-decision) |
+| Đang ở trạng thái nào, vì sao chuyển? | [`uml-state`](#uml-state) |
+| Dữ liệu, lớp, bảng nối với nhau thế nào? | [`uml-class`](#uml-class) |
+| App chia tầng ra sao, phần nào gọi phần nào? | [`uml-layers`](#uml-layers) |
+
+- `icon`: `person`, `watch`, `phone`, `camera`, `server`, `web`; `chart`: một việc phân tích, màu trung tính. Mỗi máy một màu ở mọi hình; trang đổi màu bằng `--uml-person`, `--uml-watch`, `--uml-phone`, `--uml-server`, `--uml-web` ở `:root`.
+- Nét liền là đang có. Nét đứt màu `--c2` (`todo: true`) là chưa có; đừng dùng màu và nét ấy cho nghĩa khác.
+- Thứ đang chọn: nét đậm màu chữ, số tô đặc. Phần chính (`main`): nền đậm hơn cùng màu máy.
+- Bấm hoặc rê vào một phần tử: phần liên quan giữ nguyên, phần còn lại mờ. Mở trang thì phần tử chính đã chọn sẵn, chưa mờ gì.
+- Ô đọc nằm dưới hình. Bấm một phần tử thì ô ấy dính đáy màn hình; bấm nút đóng, Esc hoặc bấm lại thì thôi.
+- Khung hẹp hơn 600px: hình tự đổi sang bố cục dọc. Xem cả hai khổ trước khi xong.
+- `--k-reserve`: chiều cao giữ chỗ, mặc định 620px; hình cao hơn hẳn thì trang đặt lại theo id.
+- Chữ trong dữ liệu là chữ thường, không đọc cú pháp trong dòng.
+
+Chú giải dùng chung cho cả trang, đặt trước hình đầu tiên: `figure.k-viz.k-uml-key`, dữ liệu `{"machines": [{icon, name, text}], "lines": [{"kind": "now" | "todo" | "reply" | "own" | "lost" | "pick", "text"}], "shapes": [{"kind": "act" | "main" | "ask" | "bar" | "start" | "end" | "many", "text"}]}`.
+
+### System map — `uml.css`, `uml-map.js` <!-- #uml-map -->
+
+Demo: [kit.html#uml-map](kit.html#uml-map)
+
+Dùng khi hệ thống gồm vài máy hoặc vài khối, và cần biết chúng gửi gì cho nhau. Bấm một mũi tên: gửi gì, bằng cách nào, khi nào. Quy ước chung: [System diagrams](#uml).
+
+```html
+<figure class="k-viz k-uml-map">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Architecture</span>A library app on two screens</h3></header>
+  <script type="application/json">{"label":"App, server và trang web của thư viện","hint":"Bấm một mũi tên.","nodes":[{"id":"phone","name":"iPhone","sub":"mượn sách","icon":"phone","at":[0,0],"slim":[0,0],"parts":["Giỏ sách",{"text":"Search","topic":"find"}]},{"id":"server","name":"Server","sub":"giữ số liệu","icon":"server","at":[1,0],"slim":[0,1],"parts":["loans","books"]},{"id":"web","name":"Web","sub":"cho thủ thư","icon":"web","at":[2,0],"slim":[0,2],"parts":[{"text":"Search","topic":"find"}]}],"links":[{"from":"phone","to":"server","text":"phiếu mượn","facts":[["Gửi gì","Mã sách và mã người đọc."],["Bằng cách nào","HTTPS, POST."],["Khi nào","Lúc bấm Mượn."]]},{"from":"server","to":"phone","text":"nhắc trả","todo":true,"facts":[["Gửi gì","Ngày phải trả."],["Bằng cách nào","Thông báo đẩy."],["Khi nào","Trước hạn một ngày."]]},{"from":"server","to":"web","text":"danh sách","facts":[["Gửi gì","Sách đang được mượn."],["Bằng cách nào","HTTPS, GET."],["Khi nào","Mỗi lần mở trang."]]}],"topics":[{"id":"find","title":"Tìm sách ở hai nơi","tag":"iPhone và Web","facts":[["Ở iPhone","Tìm theo tên, theo mã vạch."],["Ở Web","Tìm theo người đang mượn."]],"links":[3]}]}</script>
+  <figcaption class="k-viz__caption">Nét đứt là việc chưa làm.</figcaption>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `nodes[].at` | `[cột, hàng, số hàng chiếm]` ở khung rộng |
+| `nodes[].slim` | `[cột, hàng]` ở khung hẹp |
+| `nodes[].icon`, `small` | máy (bảng trên); thẻ thấp, hình nằm bên trái tên |
+| `nodes[].parts` | các phần bên trong: chữ, hoặc `{text, topic}` là nhãn bấm được |
+| `links[].from`, `to`, `text` | hai máy; tên ngắn trên mũi tên, tối đa chừng 14 ký tự |
+| `links[].title`, `facts` | tên đầy đủ; `[[nhãn, lời]…]` hiện dưới hình |
+| `links[].todo`, `under` | chưa có; đi vòng bên dưới các máy |
+| `topics` | `[{id, title, tag, facts, links: [số mũi tên…]}]`: một việc nằm ở vài máy; bấm một nhãn thì mọi nhãn cùng `topic` và các mũi tên ấy cùng sáng |
+| `rowGaps` | khoảng cách dọc sau từng hàng, mặc định 18 |
+
+### Use case diagram — `uml.css`, `uml-usecase.js` <!-- #uml-usecase -->
+
+Demo: [kit.html#uml-usecase](kit.html#uml-usecase)
+
+Dùng để kể hệ thống làm được những việc gì, cho ai. Các use case xếp theo nhóm, mỗi người nối vào cả nhóm bằng một đường. Quy ước chung: [System diagrams](#uml).
+
+```html
+<figure class="k-viz k-uml-usecase">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Use case</span>What the library app does</h3></header>
+  <script type="application/json">{"label":"Các use case của app thư viện","system":"Library app","icon":"phone","actors":[{"side":"left","id":"reader","name":"Người đọc","icon":"person"},{"side":"right","id":"server","name":"Server","icon":"server"}],"groups":[{"title":"Account","cases":[{"id":"in","text":"Đăng nhập","by":["reader","server"],"info":"Bằng số thẻ thư viện."},{"id":"out","text":"Đăng xuất","by":["reader"],"info":"Giỏ sách còn nguyên."}]},{"title":"Loans","cases":[{"id":"take","text":"Mượn sách","by":["reader","server"],"info":"Quét mã ở gáy sách."},{"id":"queue","text":"Xếp hàng chờ","by":["reader","server"],"extend":"take","info":"Chỉ khi sách đang có người mượn."},{"id":"remind","text":"Nhắc ngày trả","by":["server"],"todo":true,"info":"Trước hạn một ngày."}]}]}</script>
+  <figcaption class="k-viz__caption">«extend»: việc chỉ xảy ra trong một số trường hợp của use case kia.</figcaption>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `system`, `icon` | tên và máy của khung |
+| `actors[].side` | `left`, `right`; `in`: máy nằm trong hệ thống, đứng ở đầu khung, không có đường nối |
+| `actors[].info` | lời hiện khi bấm vào actor; bỏ trống thì liệt kê use case của nó |
+| `groups[].cases[].by` | id các actor tham gia |
+| `cases[].info`, `href` | lời hiện khi bấm; link tới đặc tả |
+| `cases[].todo`, `extend` | chưa có; id của use case đứng ngay trước mà nó mở rộng |
+
+### Sequence diagram — `uml.css`, `uml-sequence.js` <!-- #uml-sequence -->
+
+Demo: [kit.html#uml-sequence](kit.html#uml-sequence)
+
+Dùng khi thứ tự các tin giữa vài máy là điều cần hiểu. Đi từng bước; có tin bị mất và khung rẽ nhánh. Quy ước chung: [System diagrams](#uml).
+
+```html
+<figure class="k-viz k-uml-sequence">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sequence</span>Borrow one book</h3></header>
+  <script type="application/json">{"label":"Mượn một cuốn sách","actors":[{"id":"reader","name":"Người đọc","icon":"person"},{"id":"phone","name":"iPhone","icon":"phone"},{"id":"server","name":"Server","icon":"server"}],"steps":[{"title":"Quét mã","text":"Mã vạch ở gáy sách.","rows":[{"from":"reader","to":"phone","text":"quét mã"},{"at":"phone","text":"đọc mã sách"}]},{"title":"Hỏi server","text":"Sách có thể đã có người mượn.","rows":[{"from":"phone","to":"server","text":"POST loans"},{"alt":"[còn sách]"},{"from":"server","to":"phone","text":"ngày phải trả","reply":true},{"else":"[hết sách]"},{"from":"server","to":"phone","text":"số thứ tự chờ","reply":true},{"end":true}]},{"title":"Mất mạng","text":"App giữ phiếu lại và gửi sau.","rows":[{"loop":"[tới khi có mạng]"},{"from":"phone","to":"server","text":"gửi lại phiếu","lost":true},{"at":"phone","text":"giữ phiếu, chờ"},{"end":true}]}]}</script>
+  <figcaption class="k-viz__caption">Bấm Next, hoặc bấm thẳng vào một dải.</figcaption>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `actors` | 2 tới 5 máy, từ trái sang phải |
+| `steps[].title`, `text` | lời của bước, trong thanh bước ở đáy hình |
+| `rows: from`, `to`, `text` | một tin; `reply`: trả lời; `lost`: mất giữa đường |
+| `rows: at`, `text` | việc một máy tự làm |
+| `rows: alt`, `else`, `end` | mở khung rẽ nhánh, nhánh kế (bao nhiêu cũng được), đóng khung |
+| `rows: loop` | mở khung lặp lại; các khung lồng nhau và kéo qua nhiều bước được |
+
+### Activity diagram — `uml.css`, `uml-activity.js` <!-- #uml-activity -->
+
+Demo: [kit.html#uml-activity](kit.html#uml-activity)
+
+Dùng cho một quy trình qua tay nhiều người hoặc nhiều máy, có rẽ nhánh và việc làm song song. Mỗi người một làn. Quy ước chung: [System diagrams](#uml).
+
+```html
+<figure class="k-viz k-uml-activity">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Activity</span>From shelf to desk</h3></header>
+  <script type="application/json">{"label":"Mượn sách ở thư viện","lanes":[{"id":"reader","name":"Người đọc","icon":"person"},{"id":"phone","name":"iPhone","icon":"phone"},{"id":"server","name":"Server","icon":"server"}],"rows":[[{"id":"s","lane":"reader","kind":"start"}],[{"id":"scan","lane":"reader","text":"Quét mã sách","info":"Mã ở gáy sách."}],[{"id":"free","lane":"server","kind":"ask","text":"Còn sách?","info":"Server giữ số bản còn lại."},{"id":"wait","lane":"phone","text":"Hiện số thứ tự chờ"}],[{"id":"due","lane":"phone","text":"Hiện ngày trả","info":"Mượn được hai tuần."}],[{"id":"e","lane":"reader","kind":"end"}]],"links":[["s","scan"],["scan","free"],["free","wait","Không","side"],["free","due","Có"],["due","e"]]}</script>
+  <figcaption class="k-viz__caption">Ô sáu cạnh là câu hỏi.</figcaption>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `lanes` | các làn, từ trái sang phải; `icon` là một máy, hoặc vài máy chung làn: `["server", "web"]` |
+| `rows` | từng hàng từ trên xuống; mỗi hàng là các nút `{id, lane, kind, text, sub, info, todo, icon}`; `null` là chỗ trống; `icon`: máy của nút khi làn có vài máy |
+| `kind` | `act` (mặc định), `ask`, `start`, `end`, `bar`: vạch tách hoặc gộp việc song song, kéo tới làn `to` |
+| `links` | `[từ, tới, chữ, kiểu]`; kiểu `side`: ra từ cạnh; `back`: quay lên một nút phía trên |
+
+### Decision spine — `uml.css`, `uml-decision.js` <!-- #uml-decision -->
+
+Demo: [kit.html#uml-decision](kit.html#uml-decision)
+
+Dùng cho một chuỗi điều kiện: trả lời Có thì đi tiếp xuống, trả lời Không thì rẽ ra và dừng ở đó. Quy ước chung: [System diagrams](#uml).
+
+```html
+<figure class="k-viz k-uml-decision">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Activity</span>May this book leave?</h3></header>
+  <script type="application/json">{"label":"Điều kiện để mượn được sách","sections":[{"title":"Người đọc","code":"Account","icon":"phone","nodes":[{"kind":"start","text":"Bấm Mượn"},{"kind":"ask","text":"Thẻ còn hạn?","exits":["Mời gia hạn thẻ"]}]},{"title":"Cuốn sách","code":"Loans","icon":"server","nodes":[{"kind":"ask","text":"Còn bản nào?","exits":["Xếp hàng chờ","Gợi ý cuốn khác"]},{"kind":"act","text":"Ghi phiếu mượn","main":true},{"kind":"end","text":"Xong"}]}]}</script>
+  <figcaption class="k-viz__caption">Bấm một ô để thấy đường đi tới nó. Ô đậm là việc chính.</figcaption>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `sections[].title`, `code`, `icon` | tên phần, lớp hoặc file lo phần ấy, máy |
+| `nodes[].kind` | `start`, `ask`, `act`, `end` |
+| `nodes[].exits` | mỗi câu một nhánh “Không” |
+| `nodes[].info` | lời hiện khi bấm; bỏ trống thì đọc các nhánh “Không” |
+| `nodes[].main`, `yes`, `no` | việc chính; đổi chữ trên nhánh |
+
+### State diagram — `uml.css`, `uml-state.js` <!-- #uml-state -->
+
+Demo: [kit.html#uml-state](kit.html#uml-state)
+
+Dùng khi một thứ có vài trạng thái và cần biết điều gì đưa nó sang trạng thái khác. Bấm một ô hoặc một mũi tên để đọc lý do. Quy ước chung: [System diagrams](#uml).
+
+```html
+<figure class="k-viz k-uml-state">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">State</span>The life of one copy</h3></header>
+  <script type="application/json">{"label":"Trạng thái của một cuốn sách","icon":"server","states":[{"id":"shelf","name":"onShelf","sub":"trên kệ","at":[0,0],"first":true,"info":"Ai cũng mượn được."},{"id":"out","name":"onLoan","sub":"đang mượn","at":[1,0],"main":true,"info":"Có ngày phải trả."},{"id":"late","name":"overdue","sub":"quá hạn","at":[2,0],"info":"Người mượn bị nhắc."}],"moves":[{"from":"shelf","to":"out","text":"mượn","shift":[-12,0]},{"from":"out","to":"shelf","text":"trả","shift":[12,0],"nudge":[0,36]},{"from":"out","to":"late","text":"hết hạn"},{"from":"late","to":"shelf","text":"trả muộn","via":"under"}]}</script>
+  <figcaption class="k-viz__caption">Tên trạng thái lấy từ code.</figcaption>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `states[].at` | `[cột, hàng]` |
+| `states[].first`, `main` | trạng thái bắt đầu; trạng thái chính |
+| `moves[].via` | bỏ trống: thẳng, hoặc ngang rồi dọc; `v`: dọc rồi ngang; `over`, `under`: đi vòng |
+| `moves[].shift`, `nudge`, `left` | dời điểm ra, điểm vào dọc theo cạnh; dời chữ; chữ bên trái đường |
+| `moves[].y` | mũi tên đi ra từ một khung: ở ngang hàng ô nào |
+| `frames` | `[{title, ids, id}]`: khung bao vài trạng thái; có `id` thì mũi tên đi ra được từ cả khung |
+| `rowGap` | khoảng cách hàng, mặc định 72 |
+
+### Class diagram — `uml.css`, `uml-class.js` <!-- #uml-class -->
+
+Demo: [kit.html#uml-class](kit.html#uml-class)
+
+Dùng cho các lớp, các bảng dữ liệu hoặc các file của một hệ thống, và quan hệ giữa chúng. Bấm một ô để xem nó nối với ô nào. Quy ước chung: [System diagrams](#uml).
+
+```html
+<figure class="k-viz k-uml-class">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Class</span>Books, copies and loans</h3></header>
+  <script type="application/json">{"label":"Bảng dữ liệu của thư viện","columns":[["Loan"],["Book"],["Copy","Author"]],"slim":[["Book",0],["Copy",1],["Author",1],["Loan",0]],"classes":{"Book":{"sub":"một đầu sách","icon":"server","attrs":["PK isbn: text","title: text"],"main":true,"info":"Một đầu sách có nhiều bản."},"Copy":{"sub":"một bản in","icon":"server","attrs":["PK id: uuid","FK isbn: text"],"info":"Mỗi bản có mã riêng ở gáy."},"Author":{"icon":"server","attrs":["PK id: uuid","name: text"]},"Loan":{"sub":"một lần mượn","icon":"server","attrs":["PK id: uuid","FK isbn: text","due: date"],"info":"Mỗi lần mượn một dòng."}},"links":[{"from":"Book","to":"Copy","kind":"own","n":"1..*"},{"from":"Book","to":"Author","kind":"use"},{"from":"Loan","to":"Book","kind":"use"}]}</script>
+  <figcaption class="k-viz__caption">Hình thoi đặc: chứa. Mũi tên đặc: dùng tới.</figcaption>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `columns` | id các ô theo từng cột, từ trên xuống |
+| `slim` | `[[id, bậc thụt]…]`: thứ tự ở khung hẹp; ô không có ở đây chỉ còn là một dòng `→` trong ô nối tới nó |
+| `classes{}` | `name`, `sub`, `icon`, `attrs` (`"tên: kiểu"`, mở đầu `PK `, `FK ` thì thành nhãn khoá), `info`, `main`, `todo`, `beside`: id ô ở cột khác đứng ngang hàng |
+| `links[].kind` | `own` chứa, `use` dùng tới, `make` sinh ra |
+| `links[].n`, `side` | số lượng ở đầu `to`; `left`, `right`, `down`: cạnh mà đường đi ra |
+| `gaps` | khoảng cách dọc của từng cột, mặc định 26 |
+
+### Layer diagram — `uml.css`, `uml-layers.js` <!-- #uml-layers -->
+
+Demo: [kit.html#uml-layers](kit.html#uml-layers)
+
+Dùng cho một app chia theo tầng: tầng trên gọi tầng dưới. Hình chỉ vẽ sẵn quan hệ giữa các ô cạnh nhau; bấm một ô thì các đường tới tầng khác hiện ra. Quy ước chung: [System diagrams](#uml).
+
+```html
+<figure class="k-viz k-uml-layers">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Class</span>Screens on top, data below</h3></header>
+  <script type="application/json">{"label":"Các phần của app thư viện","layers":[{"title":"Screens","sub":"các màn hình","rows":[["Shelf","Loans"]]},{"title":"Data","sub":"lưu và gửi","rows":[["Cache","Store","Api"]]}],"classes":{"Shelf":{"sub":"kệ sách","icon":"phone","info":"Hiện sách còn trên kệ.","main":true},"Loans":{"sub":"sách đang mượn","icon":"phone","info":"Hiện ngày phải trả."},"Cache":{"sub":"bản chép","icon":"phone","info":"Xem được khi mất mạng."},"Store":{"sub":"kho chung","icon":"phone","info":"Cửa duy nhất để lấy số liệu."},"Api":{"sub":"gọi server","icon":"phone","info":"Gắn thẻ thư viện vào mỗi lời gọi."}},"links":[{"from":"Shelf","to":"Store","kind":"use"},{"from":"Loans","to":"Store","kind":"use"},{"from":"Store","to":"Cache","kind":"own","n":"1"},{"from":"Store","to":"Api","kind":"use"}]}</script>
+  <figcaption class="k-viz__caption">Bấm một ô: các đường tới tầng khác hiện ra.</figcaption>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `layers[].title`, `sub` | tên tầng; một câu nói tầng ấy làm gì |
+| `layers[].rows` | từng hàng, mỗi hàng là id các ô; `null` là chỗ trống, để hai ô cần nối đứng thẳng cột |
+| `classes{}` | `name`, `sub`, `icon`, `info`, `main` |
+| `links[].kind`, `n` | `own` chứa, `use` dùng tới, `make` sinh ra; số lượng ở đầu `to` |
+| `call` | chữ trên mũi tên giữa hai tầng đầu, mặc định “gọi xuống” |
 
 ## Kit.viz
 

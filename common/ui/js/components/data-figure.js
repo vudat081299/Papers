@@ -1,4 +1,4 @@
-/* components/data-figure.js — khung chung của hình dựng từ dữ liệu người dùng (component của common/ui/fields/<ngành>/, và labelled.js).
+/* components/data-figure.js — khung chung của hình dựng từ dữ liệu người dùng (component của common/ui/fields/<ngành>/, labelled.js, data-check.js, uml-*.js).
    Markup: figure.k-viz.<class> > header.k-viz__head + script[type="application/json"] (dữ liệu) + figcaption. Sửa JSON là đổi hình.
    Trong file nội dung JSON: khối "data-figure" (CONTENT-SCHEMA.md). Giữ chỗ lúc chờ: --k-reserve (css/components/data-figure.css).
    Viết component:  Kit.define('bio-punnett', function (Kit) { return Kit.dataFigure.module('k-bio-punnett', function (f) { … }); });

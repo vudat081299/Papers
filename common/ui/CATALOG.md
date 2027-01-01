@@ -4,7 +4,7 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 
 - Tìm theo từ khoá **không dấu**, tiếng Việt hoặc tiếng Anh: `grep -in '<từ khoá>' common/ui/CATALOG.md`. Gõ có dấu, hoặc nhiều từ rời nhau: `node common/ui/tools/kit-catalog.cjs --find '<từ khoá>'`.
 - Xem HTML mẫu của một ô: `grep -n 'template id="<id>"' -A40 common/ui/kit.html` (bộ ngành: `common/ui/kits/<ngành>.html`). Đọc mục README: `grep -n '#<neo>' common/ui/README.md` rồi đọc từ dòng ấy; bộ ngành: `common/ui/fields/<ngành>/README.md`, cùng neo.
-- Cột Khối JSON: `type` dùng trong file nội dung, cú pháp ở `CONTENT-SCHEMA.md`. Tên có gạch nối của cột `name`, và `labelled`, `data-check`: là `name` của khối `data-figure`.
+- Cột Khối JSON: `type` dùng trong file nội dung, cú pháp ở `CONTENT-SCHEMA.md`. Tên có gạch nối của cột `name`, và `labelled`: là `name` của khối `data-figure`.
 - Khối `viz`: JSON chỉ giữ lời; phần vẽ là JS. Chép từ file `demo/snippets/…` ở cột File, tra hàm (tên không kèm `V.`): `grep -nE '\b<tên>\(' common/ui/README.md`.
 
 <!-- catalog:start -->
@@ -100,6 +100,14 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 
 | Component (`kit.html#…`) | Là gì, dùng khi nào | Khối JSON | README, hàm | File | Từ khoá |
 |---|---|---|---|---|---|
+| System map `#uml-map` | Dùng khi hệ thống gồm vài máy hoặc vài khối, và cần biết chúng gửi gì cho nhau | `uml-map` | `#uml-map` | `js/components/uml-map.js` | kien truc he thong ban do architecture system map component block may chu server client app ai gui gi cho ai data flow mui ten |
+| Use case diagram `#uml-usecase` | Dùng để kể hệ thống làm được những việc gì, cho ai | `uml-usecase` | `#uml-usecase` | `js/components/uml-usecase.js` | use case ca su dung ca dung actor tac nhan chuc nang phan tich thiet ke he thong uml requirement yeu cau ai lam gi |
+| Sequence diagram `#uml-sequence` | Dùng khi thứ tự các tin giữa vài máy là điều cần hiểu | `uml-sequence` | `#uml-sequence` | `js/components/uml-sequence.js` | sequence diagram trinh tu thong diep goi api request response message lifeline tung buoc uml ai gui gi truoc sau tin bi mat |
+| Activity diagram `#uml-activity` | Dùng cho một quy trình qua tay nhiều người hoặc nhiều máy, có rẽ nhánh và việc làm song song | `uml-activity` | `#uml-activity` | `js/components/uml-activity.js` | activity diagram hoat dong quy trinh swimlane lan boi workflow luong viec song song re nhanh fork join ai lam viec nao |
+| Decision spine `#uml-decision` | Dùng cho một chuỗi điều kiện: trả lời Có thì đi tiếp xuống, trả lời Không thì rẽ ra và dừng ở đó | `uml-decision` | `#uml-decision` | `js/components/uml-decision.js` | decision flow cau hoi co khong dieu kien kiem tra guard checklist luong quyet dinh vi sao bi tu choi nhanh loi validation |
+| State diagram `#uml-state` | Dùng khi một thứ có vài trạng thái và cần biết điều gì đưa nó sang trạng thái khác | `uml-state` | `#uml-state` | `js/components/uml-state.js` | state machine trang thai may trang thai chuyen trang thai transition vong doi life cycle status uml su kien |
+| Class diagram `#uml-class` | Dùng cho các lớp, các bảng dữ liệu hoặc các file của một hệ thống, và quan hệ giữa chúng | `uml-class` | `#uml-class` | `js/components/uml-class.js` | class diagram so do lop er entity relationship database bang du lieu khoa chinh khoa ngoai schema thuoc tinh quan he module table |
+| Layer diagram `#uml-layers` | Dùng cho một app chia theo tầng: tầng trên gọi tầng dưới | `uml-layers` | `#uml-layers` | `js/components/uml-layers.js` | layer diagram so do tang kien truc phan tang layered architecture tang giao dien tang du lieu module package dependency phu thuoc goi xuong clean architecture |
 | Bar chart `#demo-chart-bar` | Viết số liệu vào một bảng HTML, không viết JS | `chart` | `#chart` | `chart.css` | bieu do cot thanh ngang bar column chart so lieu csv table data excel so sanh xep hang ranking |
 | Grouped, stacked `#demo-chart-groups` | Thêm cột vào bảng là thêm chuỗi. data-stacked xếp chồng, "percent" quy về 100% | `chart` | `#chart` | `chart.css` | bieu do cot nhom chong grouped stacked bar percent so sanh nhieu chuoi simpson |
 | Line chart `#demo-chart-line` | Cột 1 là số thì trục x đúng tỉ lệ. Rê chuột hoặc bấm ← → để đọc mọi đường cùng lúc | `chart` | `#chart` | `chart.css` | bieu do duong line chart nhieu duong time series thoi gian xu huong dong thoi gian timeline chuoi thoi gian |
