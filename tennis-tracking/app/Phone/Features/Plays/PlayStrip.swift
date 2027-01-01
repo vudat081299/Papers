@@ -94,8 +94,8 @@ struct PlayRow: View {
         HStack(spacing: Space.m) {
             Text("\(play.id)").font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Palette.faint).frame(minWidth: 28, alignment: .leading)
             LargeTextStack(spacing: Space.s, stacked: 2) {
-                TwoLines("Phút \(Format.clock(play.start))", detail).monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-                Text(Format.exactDuration(play.seconds)).font(.subheadline.weight(.semibold).monospacedDigit())
+                RowWords("Phút \(Format.clock(play.start))", detail).monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
+                Text(Format.exactDuration(play.seconds)).monospacedDigit().foregroundStyle(Palette.faint)
             }
         }
         .foregroundStyle(Palette.ink)

@@ -24,12 +24,12 @@ struct HandPickers: View {
         SignRow(symbol: symbol, tint: tint) {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    Text(title)
+                    Text(title).rowName()
                     choice(title, hand)
                 }
             } else {
                 HStack(spacing: Space.s) {
-                    Text(title)
+                    Text(title).rowName()
                     Spacer(minLength: 0)
                     choice(title, hand).fixedSize()
                 }

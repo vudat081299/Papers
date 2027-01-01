@@ -17,7 +17,7 @@ struct SwingPart: View {
             }
             if !speeds.others.isEmpty {
                 CardFrame {
-                    ForEach(speeds.others) { row in Button { onOpen(row.kind) } label: { OpenRow { ValueRow(row.kind.title, range(row)).font(.subheadline) } }.buttonStyle(.row) }
+                    ForEach(speeds.others) { row in Button { onOpen(row.kind) } label: { OpenRow { ValueRow(row.kind.title, range(row)) } }.buttonStyle(.row) }
                 }
             }
         } trailing: {

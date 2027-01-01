@@ -31,6 +31,8 @@ Chữ trên Watch:
 - Dòng nhỏ giữ chỗ cả khi trống, nút không đổi cỡ: đổi trạng thái thì không gì xê dịch.
 - Lỗi trên Watch chỉ hiện tên. Nghĩa là gì, sửa ra sao thì iPhone nói (`WatchTroubles`), từ các thông số Watch gửi sang. Chỉ lý do Watch không ghi được mới có cả câu ở trang Chi tiết, vì lúc ấy có thể không có iPhone.
 
+Danh sách trên Watch (Đồng bộ, Buổi, Chi tiết): hàng là `cardRow()`, chữ cách mép trái `Space.l`; tên đậm, giá trị xám ở dưới; biểu tượng nhỏ và đậm, sát chữ (`.labelStyle(.row)`).
+
 ## Luật chung
 
 - Lời nhắc trên màn quay: một dòng ngắn nói chuyện gì xảy ra (“iPhone đang nóng”, “Máy đã bị xê dịch”). Không lý do, không giờ giấc, không cách sửa; cách sửa là nút.
@@ -56,6 +58,8 @@ Chữ trên Watch:
 - Máy xoay ngang: nền, đỉnh xanh và trang bên dưới phủ tới hai mép máy, chữ và nút đứng trong vùng không bị tai thỏ che. Dòng đầu cách mép trên ít nhất `Space.l`.
 - iPhone: đỉnh màn xanh rất đậm chứa câu trả lời hoặc hình chính, dưới là trang xám ấm. Dùng `HeroPage`, `PagePart`; thẻ không viền chỉ dùng cho các hàng (`CardFrame`).
 - Danh sách và cài đặt làm như Cài đặt của iPhone, Telegram: tiêu đề nhóm đứng ngoài thẻ, các hàng trong thẻ lùi vào so với tiêu đề; dấu trắng trên ô màu thành một cột, chữ thành một cột, đường kẻ bắt đầu từ cột chữ; giá trị đang có màu xám ở cuối hàng; lời giải thích dưới thẻ.
+- Trong một hàng chỉ có ba kiểu chữ, không lẫn nhau: tên đậm; một điều nói về nó, chữ thường màu xám, ở dòng dưới; giá trị màu xám ở cuối hàng. Cần nói hơn thế thì để ở trang hàng ấy mở ra.
+- Các câu trả lời khác: hàng là tên ngắn (“Hỏng khi chạy”) và câu trả lời; còn thiếu thì số đang có trên số cần ở cuối hàng. Câu hỏi đầy đủ, hình và lời dặn nằm ở trang của câu ấy.
 - Màn Cài đặt: cái gì phải gõ hay có nhiều mục thì nằm ở trang con, hàng chỉ nói tên và giá trị.
 - Buổi thiếu Watch hoặc thiếu video: nhãn “No Watch”, “No Video” (`DataTags`), không viết câu. Trang một buổi có mục Data với nhãn của cả hai máy, đứng đầu trang khi thiếu, cuối trang khi đủ. Trong danh sách và ở đỉnh màn chỉ hiện nhãn của cái thiếu. Trang web dùng cùng chữ.
 - Không nền trắng tinh, không nền hay nút xanh lá vừa. Nút chính xanh rất đậm; trên nền tối thì trắng.
@@ -95,7 +99,7 @@ Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/
 | Trang con chỉ đọc hay điền | `plainPage()` |
 | Nút chính nổi ở cuối trang | `mainAction` |
 | Chữ to nhất trang | `bigTitle()` |
-| Tên và dòng nhỏ dưới tên | `TwoLines` |
+| Tên và dòng nhỏ dưới tên | trong hàng của `CardFrame`: `RowWords`; chỗ khác: `TwoLines` |
 | Chữ phụ nhỏ | `smallPrint()` |
 | Nhóm hàng | `CardFrame`; nút của hàng thì `.buttonStyle(.row)` |
 | Hàng có dấu: mở trang, cho biết giá trị | `RowLabel`; nội dung riêng thì `SignRow` |

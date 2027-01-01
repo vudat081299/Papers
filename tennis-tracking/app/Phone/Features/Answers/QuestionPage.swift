@@ -21,12 +21,12 @@ struct QuestionPage: View {
             .padding(Space.page)
         }
         .screenBackground()
-        .bandNavigation(question.page.title)
+        .bandNavigation(question.subject.title)
     }
 
     private var heading: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text(question.question).font(.subheadline.weight(.medium)).foregroundStyle(Palette.faint)
+            Text(question.subject.question).font(.subheadline.weight(.medium)).foregroundStyle(Palette.faint)
             Text(question.answer).font(.title.bold()).accessibilityAddTraits(.isHeader)
             Text(question.scope).font(.subheadline).foregroundStyle(Palette.faint)
         }

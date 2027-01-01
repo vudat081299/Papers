@@ -1,6 +1,30 @@
 import SwiftUI
 
 // Rows of a `CardFrame`, like the settings of the phone: the signs in one column, the names in one column, a thin line that begins at the names.
+// Three looks that never mix: the name is bold, what is said about it is grey and below, its value is grey and at the end.
+
+extension View {
+    /// The name of a row, the only bold words in it.
+    func rowName() -> some View { font(.headline) }
+}
+
+/// The name of a row, and below it the one thing to say about it.
+@MainActor
+struct RowWords: View {
+    let name: String
+    let detail: String?
+    var ink = Palette.faint
+
+    init(_ name: String, _ detail: String?, ink: Color = Palette.faint) { (self.name, self.detail, self.ink) = (name, detail, ink) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(name).rowName()
+            if let detail, !detail.isEmpty { Text(detail).font(.subheadline).foregroundStyle(ink) }
+        }
+        .multilineTextAlignment(.leading)
+    }
+}
 
 /// The white sign on its coloured tile at the head of a row.
 @MainActor
@@ -53,20 +77,24 @@ struct SignRow<Content: View>: View {
     }
 }
 
-/// A sign, what it is, its value in grey, and what a tap does.
+/// What a tap on a row does.
+enum RowEnd { case arrow, menu, none }
+
+/// A sign, what it is, its value in grey, and what a tap does. `below`: a tag under the words.
 @MainActor
-struct RowLabel: View {
-    enum End { case arrow, menu, none }
+struct RowLabel<Below: View>: View {
 
     let title: String
     let detail: String?
     let symbol: String
     let tint: Color
     let value: String?
-    let end: End
+    let end: RowEnd
+    let below: Below
 
-    init(_ title: String, _ detail: String? = nil, symbol: String, tint: Color = Palette.signNight, value: String? = nil, end: End = .arrow) {
+    init(_ title: String, _ detail: String? = nil, symbol: String, tint: Color = Palette.signNight, value: String? = nil, end: RowEnd = .arrow, @ViewBuilder below: () -> Below) {
         (self.title, self.detail, self.symbol, self.tint, self.value, self.end) = (title, detail, symbol, tint, value, end)
+        self.below = below()
     }
 
     var body: some View {
@@ -88,11 +116,16 @@ struct RowLabel: View {
     }
 
     private var words: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            if let detail, !detail.isEmpty { Text(detail).smallPrint() }
+        VStack(alignment: .leading, spacing: 6) {
+            RowWords(title, detail)
+            below
         }
-        .multilineTextAlignment(.leading)
+    }
+}
+
+extension RowLabel where Below == EmptyView {
+    init(_ title: String, _ detail: String? = nil, symbol: String, tint: Color = Palette.signNight, value: String? = nil, end: RowEnd = .arrow) {
+        self.init(title, detail, symbol: symbol, tint: tint, value: value, end: end) { EmptyView() }
     }
 }
 

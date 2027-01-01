@@ -148,8 +148,11 @@ final class AnswersTests: XCTestCase {
         XCTAssertTrue(PlayerQuestion.running(MissAnswer(report(.notEnough)), missed).isWaiting)
         let found = PlayerQuestion.running(MissAnswer(report(.moreMisses, rates: (0.37, 0.2))), missed)
         XCTAssertTrue(found.scope.contains("chưa chắc cái nào gây ra"))
-        XCTAssertEqual(found.picture, .misses([MissRate("Đang chạy", strokes: 91, share: 0.37), MissRate("Đã đứng lại", strokes: 152, share: 0.2)]))
-        XCTAssertTrue(PlayerQuestion.running(MissAnswer(report(.moreMisses, withoutPosition: 201, rates: (0.37, 0.2))), missed).scope.contains("201 trên"))
+        XCTAssertEqual(found.page.figures.first?.picture, .misses([MissRate("Đang chạy", strokes: 91, share: 0.37), MissRate("Đã đứng lại", strokes: 152, share: 0.2)]))
+        let blind = PlayerQuestion.running(MissAnswer(report(.moreMisses, withoutPosition: 201, rates: (0.37, 0.2))), missed)
+        XCTAssertTrue(blind.scope.contains("201 trên"))
+        XCTAssertNotNil(blind.warning, "the list says it too")
+        XCTAssertNil(found.warning)
     }
 
     // MARK: Where the balls are lost
@@ -224,7 +227,7 @@ final class AnswersTests: XCTestCase {
         let question = PlayerQuestion.usualPlace([session(1, [], places: behind), session(2, [], places: deep), session(3, [])])
         XCTAssertEqual(question.answer, "Sát vạch (0–1 m)")
         XCTAssertEqual(question.scope, "32 cú, 2 buổi")
-        XCTAssertEqual(question.picture, .ground([CourtCell(x: -1, y: 5): 20, CourtCell(x: -6, y: 5): 12]), "far away is drawn at the edge")
+        XCTAssertEqual(question.page.figures.first?.picture, .ground([CourtCell(x: -1, y: 5): 20, CourtCell(x: -6, y: 5): 12]), "far away is drawn at the edge")
     }
 
     func testTheSwingComesFromTheNewestSessionThatMeasuredIt() {

@@ -1,41 +1,32 @@
 import SwiftUI
 
-/// A question, its answer in a few words and a small picture. It opens the fuller picture.
+/// What a question is about, and its answer below; the question itself, its pictures and what it rests on are on the page it opens.
 @MainActor
 struct QuestionRow: View {
     let question: PlayerQuestion
-    @Environment(\.dynamicTypeSize) private var typeSize
-    private static let pictureWidth: CGFloat = 100
 
     var body: some View {
         NavigationLink { QuestionPage(question: question) } label: {
-            OpenRow(padding: Space.m) {
-                if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: Space.m) {
-                        words
-                        picture
-                    }
-                } else {
-                    words
-                    picture
-                }
+            RowLabel(question.subject.title, question.answer, symbol: question.subject.symbol, tint: question.subject.tint, value: progress) {
+                if let warning = question.warning { StatusPill(severity: .warning, text: warning) }
             }
         }
         .buttonStyle(.row)
+        .accessibilityHint(question.subject.question)
     }
 
-    private var words: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(question.question).smallPrint()
-            Text(question.answer).font(.headline).foregroundStyle(question.isWaiting ? Palette.faint : Palette.ink)
-            Text(question.scope).font(.caption.weight(.medium)).foregroundStyle(Palette.faint)
+    private var progress: String? { question.progress.map { "\($0.text) \($0.unit)" } }
+}
+
+private extension PlayerQuestion.Subject {
+    var tint: Color {
+        switch self {
+        case .places: return Palette.signCoral
+        case .running: return Palette.signAmber
+        case .ground: return Palette.signJade
+        case .tiredness: return Palette.signViolet
+        case .lastSession: return Palette.signBlue
+        case .swing: return Palette.signNight
         }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private var picture: some View {
-        if let picture = question.picture { SmallPicture(picture: picture).frame(width: Self.pictureWidth) }
     }
 }

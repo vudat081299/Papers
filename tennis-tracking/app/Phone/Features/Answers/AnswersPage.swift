@@ -22,7 +22,7 @@ struct AnswersPage: View {
         if let next = results.toRecord { PagePart { RecordTask(next: next) { onRecord(next) } } }
         if results.missed.total > 0 { MissedPart(missed: results.missed) }
         if !results.questions.isEmpty {
-            PagePart("Các câu hỏi khác") { CardFrame { ForEach(results.questions) { QuestionRow(question: $0) } } }
+            PagePart("Các câu trả lời khác") { CardFrame { ForEach(results.questions) { QuestionRow(question: $0) } } }
         }
         MoreText(LostAnswer.explanation, title: "Câu trả lời trên từ đâu ra?")
     }

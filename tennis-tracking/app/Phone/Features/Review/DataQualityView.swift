@@ -13,7 +13,7 @@ struct DataQualityView: View {
             VStack(spacing: Space.l) {
                 verdict
                 if quality.hasUnverifiedClocks { clocks }
-                CardFrame("Số đo") { ForEach(quality.lines) { ValueRow($0.title, $0.value).font(.subheadline).groupRow() } }
+                CardFrame("Số đo") { ForEach(quality.lines) { ValueRow($0.title, $0.value).groupRow() } }
                 if !quality.devices.lines.isEmpty { devices }
             }
             .padding(Space.l)
@@ -23,7 +23,7 @@ struct DataQualityView: View {
     }
 
     private var devices: some View {
-        CardFrame("Thiết bị", footer: quality.devices.notMeasured) { ForEach(quality.devices.lines) { ValueRow($0.title, $0.value).font(.subheadline).groupRow() } }
+        CardFrame("Thiết bị", footer: quality.devices.notMeasured) { ForEach(quality.devices.lines) { ValueRow($0.title, $0.value).groupRow() } }
     }
 
     private var clocks: some View {

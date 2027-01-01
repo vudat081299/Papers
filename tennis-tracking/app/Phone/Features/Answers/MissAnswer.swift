@@ -22,8 +22,6 @@ struct MissAnswer: Equatable, Sendable {
         case tooManyUnsure(unsure: Int, recorded: Int)
     }
 
-    static let question = "Chạy thì tôi có hỏng thuận tay nhiều hơn không?"
-
     let state: State
     let headline: String
     /// What the answer rests on, or why there is none.

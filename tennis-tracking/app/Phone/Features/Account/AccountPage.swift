@@ -50,7 +50,7 @@ struct AccountPage: View {
                 }
             }
             CardPart(spacing: Space.xs) {
-                Toggle("Tự đồng bộ", isOn: $isAutomatic).font(.body).switchLook()
+                Toggle("Tự đồng bộ", isOn: $isAutomatic).rowName().switchLook()
                 Text("Gửi sau khi phân tích xong, khi bạn chấm hay sửa cú, và khi có mạng lại. Màn Xem trực tiếp gửi ngay trong lúc chơi.").smallPrint()
             }
         }

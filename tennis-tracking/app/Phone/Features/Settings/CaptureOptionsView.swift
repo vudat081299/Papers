@@ -68,7 +68,7 @@ struct CaptureOptionsView: View {
     private var sound: some View {
         CardFrame("Tiếng bóng") {
             CardPart {
-                Text("Độ to tối thiểu: \(Format.number(settings.capture.minLoudness)) dB")
+                Text("Độ to tối thiểu: \(Format.number(settings.capture.minLoudness)) dB").rowName()
                 Slider(value: $settings.capture.minLoudness, in: SoundMeter.range, step: 1) { Text("Độ to tối thiểu") }.tint(Palette.accent)
                 if let level { SoundMeter(level: level, least: settings.capture.minLoudness) }
                 Text(level == nil ? "Muốn thấy mức tiếng đang nghe thì mở trang này từ màn camera."
@@ -80,7 +80,7 @@ struct CaptureOptionsView: View {
                          note: "Dùng bộ nhận tiếng có sẵn của iPhone.")
             if settings.capture.onlyTennisSounds {
                 CardPart {
-                    Text("Chắc chắn là tiếng tennis từ \(Format.percent(settings.capture.minTennisConfidence))")
+                    Text("Chắc chắn là tiếng tennis từ \(Format.percent(settings.capture.minTennisConfidence))").rowName()
                     Slider(value: $settings.capture.minTennisConfidence, in: 0...1, step: 0.05) { Text("Mức chắc chắn") }.tint(Palette.accent)
                 }
                 OptionRow("Tiếng đủ to nhưng chưa chắc là bóng", [(true, "Giữ đủ hình"), (false, "Coi như nghỉ")], $settings.capture.keepsUnsureSounds)
@@ -149,7 +149,7 @@ private struct OptionSwitch: View {
 
     var body: some View {
         CardPart(spacing: Space.xs) {
-            Toggle(title, isOn: $isOn).switchLook()
+            Toggle(title, isOn: $isOn).rowName().switchLook()
             if let note { Text(note).smallPrint() }
         }
     }

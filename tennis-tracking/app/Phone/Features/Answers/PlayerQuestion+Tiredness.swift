@@ -4,18 +4,17 @@ import TennisCore
 extension PlayerQuestion {
     /// BQ5. The library picks the drill with the most usable sessions: another drill late in a session would look like tiredness.
     static func tiredness(_ report: FatigueReport, unverified: Int = 0) -> PlayerQuestion {
-        let question = "Cuối buổi tôi có hỏng nhiều hơn không?"
         guard let drill = report.drill else {
-            return PlayerQuestion(question, answer: "Chưa đủ buổi", scope: "Đặt tên bài tập cho các buổi. App chỉ so những buổi tập cùng một bài.", isWaiting: true,
-                                  page: Page(title: "Cuối buổi", explanation: ["Đổi bài thì tỷ lệ hỏng cũng đổi, nên app chỉ so những buổi tập cùng một bài."]))
+            return PlayerQuestion(.tiredness, answer: "Chưa đủ buổi", scope: "Đặt tên bài tập cho các buổi. App chỉ so những buổi tập cùng một bài.", isWaiting: true,
+                                  page: Page(explanation: ["Đổi bài thì tỷ lệ hỏng cũng đổi, nên app chỉ so những buổi tập cùng một bài."]))
         }
         let size = "\(Format.count(report.n)) cú, \(report.sessions) buổi bài “\(drill)”. Chỉ đúng khi cả buổi tập một bài."
         let look = Milestones(available: report.available, next: report.nextLook)
         let strokes = report.nextLook.map { AnswerGoal(title: "Cú thuận tay", done: report.available, goal: $0) }
 
         func result(_ answer: String, _ method: String) -> PlayerQuestion {
-            PlayerQuestion(question, answer: answer, scope: size, picture: strokes.map { .goals([$0]) },
-                           page: Page(title: "Cuối buổi", figures: [Figure(title: "Lần tính tới", remark: look.remark, picture: .milestones(look))], explanation: [
+            PlayerQuestion(.tiredness, answer: answer, scope: size,
+                           page: Page(figures: [Figure(title: "Lần tính tới", remark: look.remark, picture: .milestones(look))], explanation: [
                                method,
                                "Đổi bài giữa buổi sẽ làm sai câu này. Bóng, nắng, bạn tập cũng đổi dần trong buổi, nên mệt chỉ là một cách giải thích.",
                                SessionRows.unfinishedNote(report.unfinished),
@@ -32,9 +31,9 @@ extension PlayerQuestion {
         case .notEnough:
             let sessions = AnswerGoal(title: "Số buổi", done: report.sessions, goal: TennisConfig.missMinSessions, unit: "buổi")
             let goals = [sessions] + (strokes.map { [$0] } ?? [])
-            return PlayerQuestion(question, answer: "Chưa đủ buổi", scope: need(report, drill: drill), isWaiting: true,
-                                  picture: goals.first { !$0.isReached }.map { .goals([$0]) },
-                                  page: Page(title: "Cuối buổi", figures: [Figure(title: "Bài “\(drill)”", picture: .goals(goals))], explanation: [
+            return PlayerQuestion(.tiredness, answer: "Chưa đủ buổi", scope: need(report, drill: drill), isWaiting: true,
+                                  progress: goals.first { !$0.isReached },
+                                  page: Page(figures: [Figure(title: "Bài “\(drill)”", picture: .goals(goals))], explanation: [
                                       "Cần ít nhất \(TennisConfig.missMinSessions) buổi cùng bài, có cả cú vào lẫn cú hỏng, lúc chạy lẫn lúc đứng.",
                                       SessionRows.unfinishedNote(report.unfinished),
                                   ].paragraphs))

@@ -56,7 +56,7 @@ struct ManualClockView: View {
                 Text(match.first == nil ? "Giao bóng, hoặc cú đầu tiên sau một lúc nghỉ, là dễ tìm nhất trên video." : "Hai cú khớp nhau thì giờ mới đáng tin.")
                     .font(.subheadline).foregroundStyle(Palette.faint)
                 candidates
-                Toggle("Hiện mọi cú", isOn: Bindable(match).showsAll).switchLook()
+                Toggle("Hiện mọi cú", isOn: Bindable(match).showsAll).rowName().switchLook()
                 if match.first != nil {
                     Button("Chỉ dùng một cú, ghi là chưa kiểm") { save() }.buttonStyle(.text).disabled(match.isSaving)
                 }
@@ -72,11 +72,16 @@ struct ManualClockView: View {
     @ViewBuilder private var candidates: some View {
         let shown = match.candidates
         if shown.isEmpty { Text("Buổi này không có cú nào khác cách đủ xa để kiểm lại.").font(.subheadline) }
-        LazyVStack(spacing: Space.xs) {
-            ForEach(shown) { item in
-                Button { pick(item) } label: { StrokeRow(item: item, note: "\(Format.clock(item.minute * 60)) · \(match.hint(item))") }
-                    .buttonStyle(.plain)
-                Hairline()
+        if !shown.isEmpty {
+            CardFrame {
+                LazyVStack(spacing: 0) {
+                    ForEach(shown) { item in
+                        Button { pick(item) } label: {
+                            StrokeRow(item: item, note: "\(Format.clock(item.minute * 60)) · \(match.hint(item))").groupRow(after: StrokeRow.lead - Space.l)
+                        }
+                        .buttonStyle(.row)
+                    }
+                }
             }
         }
     }

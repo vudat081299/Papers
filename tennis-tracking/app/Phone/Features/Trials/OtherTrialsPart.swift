@@ -34,7 +34,7 @@ private struct OtherTrialRow: View {
 
     var body: some View {
         OpenRow {
-            TwoLines(trial.name, state, ink: answer?.verdict == .works ? Palette.good : Palette.faint).frame(maxWidth: .infinity, alignment: .leading)
+            RowWords(trial.name, state, ink: answer?.verdict == .works ? Palette.good : Palette.faint).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

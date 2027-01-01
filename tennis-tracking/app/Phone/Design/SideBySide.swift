@@ -35,7 +35,7 @@ struct ValueRow: View {
     }
 
     var body: some View {
-        SideBySide { Text(title).foregroundStyle(Palette.ink) } trailing: { Text(value).monospacedDigit().foregroundStyle(Palette.faint) }
+        SideBySide { Text(title).rowName().foregroundStyle(Palette.ink) } trailing: { Text(value).monospacedDigit().foregroundStyle(Palette.faint) }
             .accessibilityElement(children: .combine)
     }
 }

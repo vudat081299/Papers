@@ -17,14 +17,12 @@ struct ReviewPicksPart: View {
     var isFirst = false
     let onWatch: (String) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    private static let pictureWidth: CGFloat = 92
 
     var body: some View {
         PagePart(title, isFirst: isFirst) {
-            VStack(spacing: 0) {
-                ForEach(picks) { pick in
-                    if pick.id != picks.first?.id { Hairline() }
-                    Button { onWatch(pick.id) } label: { row(pick) }.buttonStyle(.plain)
-                }
+            CardFrame {
+                ForEach(picks) { pick in Button { onWatch(pick.id) } label: { row(pick) }.buttonStyle(.row) }
             }
         }
     }
@@ -41,22 +39,19 @@ struct ReviewPicksPart: View {
                         // The picture does not grow with the text.
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 }
-                .frame(width: 92, height: 56)
+                .frame(width: Self.pictureWidth, height: 56)
                 .roundedPicture(small: true)
-            TwoLines(name(pick.item), pick.reason.words).frame(maxWidth: .infinity, alignment: .leading)
-            if !typeSize.isAccessibilitySize { RowArrow() }
+            VStack(alignment: .leading, spacing: 3) {
+                SideBySide { Text(pick.item.kind.title).rowName() } trailing: { if let outcome = pick.item.outcome { OutcomeTag(outcome: outcome) } }
+                Text(pick.reason.words).font(.subheadline).foregroundStyle(Palette.faint)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, Space.s)
-        .contentShape(Rectangle())
+        .foregroundStyle(Palette.ink)
+        .groupRow(after: typeSize.isAccessibilitySize ? 0 : Self.pictureWidth + Space.m)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(pick.item.spoken(note: pick.reason.words))
         .accessibilityAddTraits(.isButton)
-    }
-
-    private func name(_ item: StrokeItem) -> Text {
-        let place = item.depth.map { ", \(Format.depth($0).lowercased())" } ?? ""
-        guard let outcome = item.outcome else { return Text(item.kind.title + place) }
-        return Text(Image(systemName: outcome.symbol)).foregroundStyle(outcome.ink) + Text(" \(outcome.title)").foregroundStyle(outcome.ink)
-            + Text(" · \(item.kind.title.lowercased())\(place)")
     }
 }

@@ -57,10 +57,11 @@ struct SessionRow: View {
                 if let count { Text(count).monospacedDigit().fixedSize() }
             }
             .font(.headline)
-            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                Text(card.facts ?? " ").lineLimit(1)
-                Spacer(minLength: 0)
-                if let result { Text(result).fixedSize().accessibilityLabel(spokenResult ?? result) }
+            // A long drill beside its result: the result goes below, nothing is cut off.
+            SideBySide {
+                Text(card.facts ?? " ")
+            } trailing: {
+                if let result { Text(result).accessibilityLabel(spokenResult ?? result) }
             }
             .smallPrint()
         }

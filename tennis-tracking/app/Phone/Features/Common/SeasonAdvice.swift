@@ -40,12 +40,12 @@ extension SessionRows {
 extension ReviewReason {
     var words: String {
         switch self {
-        case .marked: return "bạn đã bấm Mark"
-        case .lost: return "đúng chỗ bạn mất nhiều bóng nhất"
-        case .pair: return "cùng chỗ, để so với cú trên"
-        case .odd: return "tay đi khác mọi kiểu quen của bạn"
-        case .running: return "đánh lúc đang chạy"
-        case .miss: return "cú hỏng gần cuối buổi"
+        case .marked: return "Bạn đã bấm Mark"
+        case .lost: return "Đúng chỗ bạn mất nhiều bóng nhất"
+        case .pair: return "Cùng chỗ, để so với cú trên"
+        case .odd: return "Tay đi khác mọi kiểu quen của bạn"
+        case .running: return "Đánh lúc đang chạy"
+        case .miss: return "Cú hỏng gần cuối buổi"
         }
     }
 }

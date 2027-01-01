@@ -22,11 +22,7 @@ struct MissedSessionsView: View {
 
     private func row(_ session: SessionStrokes) -> some View {
         OpenRow {
-            SideBySide {
-                Text(session.date.map(Format.day) ?? "Buổi cũ").font(.headline)
-            } trailing: {
-                Text("\(session.count) cú hỏng").font(.subheadline.monospacedDigit()).foregroundStyle(Palette.faint)
-            }
+            ValueRow(session.date.map(Format.day) ?? "Buổi cũ", "\(session.count) cú hỏng")
         }
         .foregroundStyle(Palette.ink)
     }

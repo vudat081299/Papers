@@ -11,25 +11,28 @@ extension PlayerQuestion {
 
     /// `comparisons` is empty when the session has no named drill.
     static func lastSession(day: String, _ comparisons: [SessionComparison]) -> PlayerQuestion {
-        let question = "Buổi gần nhất có khác thường không?"
         let explanation = [
             "Mỗi chấm là một buổi cùng bài tập, chấm to là buổi \(day). Dải màu là khoảng hay gặp của bạn.",
             "Cần \(TennisConfig.unusualMinHistory) buổi trước cùng bài, mỗi buổi từ \(TennisConfig.unusualMinStrokes) cú. Đổi bài thì con số cũng đổi, nên app chỉ so buổi cùng bài.",
         ]
-        let page = Page(title: "Buổi gần nhất", figures: comparisons.map(figure), explanation: explanation)
+        let page = Page(figures: comparisons.map(figure), explanation: explanation)
         // What stands out comes first, then what can be compared at all.
         guard let shown = comparisons.first(where: \.isUnusual) ?? comparisons.first(where: { $0.verdict == .usual }), let current = shown.current, let usual = shown.usual else {
-            return PlayerQuestion(question, answer: "Chưa so được", scope: need(comparisons, day: day), isWaiting: true, page: page)
+            return PlayerQuestion(.lastSession, answer: "Chưa so được", scope: need(comparisons, day: day), isWaiting: true, progress: progress(comparisons), page: page)
         }
         let band = "\(shown.metric.text(current.value)), hay gặp \(shown.metric.text(usual.lowerBound)) đến \(shown.metric.text(usual.upperBound))"
-        return PlayerQuestion(question, answer: shown.isUnusual ? shown.surprise : "Chưa thấy khác thường",
-                              scope: "Buổi \(day), \(shown.metric.title.lowercased()) \(band)", picture: figure(shown).picture, page: page)
+        return PlayerQuestion(.lastSession, answer: shown.isUnusual ? shown.surprise : "Chưa thấy khác thường",
+                              scope: "Buổi \(day), \(shown.metric.title.lowercased()) \(band)", page: page)
     }
 
     private static func figure(_ comparison: SessionComparison) -> Figure {
         let values = (comparison.earlier.suffix(12) + [comparison.current].compactMap { $0 }).map(\.value)
         return Figure(title: comparison.metric.title, remark: comparison.sentence,
                       picture: .sessions(values, usual: comparison.current == nil ? nil : comparison.usual, metric: comparison.metric))
+    }
+
+    private static func progress(_ comparisons: [SessionComparison]) -> AnswerGoal? {
+        comparisons.first { $0.current != nil }.map { AnswerGoal(title: "Số buổi", done: $0.earlier.count, goal: TennisConfig.unusualMinHistory, unit: "buổi") }
     }
 
     private static func need(_ comparisons: [SessionComparison], day: String) -> String {

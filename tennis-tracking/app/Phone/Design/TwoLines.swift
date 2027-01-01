@@ -10,7 +10,7 @@ extension View {
     }
 }
 
-/// What it is, and a few small words about it. In every row of a list.
+/// What it is, and a few small words about it. In the rows of a `CardFrame` it is `RowWords`.
 @MainActor
 struct TwoLines: View {
     let title: Text

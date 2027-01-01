@@ -448,7 +448,7 @@ final class ReviewFlowTests: XCTestCase {
         let results = try XCTUnwrap(answers.results)
         XCTAssertEqual(results.missed.total, 0, "nothing is recorded yet")
         XCTAssertEqual(results.practice, .record)
-        XCTAssertEqual(Set(results.questions.map(\.question)).count, results.questions.count)
+        XCTAssertEqual(Set(results.questions.map(\.subject)).count, results.questions.count)
         let next = try XCTUnwrap(results.toRecord)
         XCTAssertEqual(next.id, model.sessionID)
         XCTAssertEqual(next.count, 4)

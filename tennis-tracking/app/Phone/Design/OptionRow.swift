@@ -17,7 +17,7 @@ struct OptionRow<Value: Hashable>: View {
 
     var body: some View {
         CardPart(spacing: Space.s) {
-            Text(title)
+            Text(title).rowName()
             Choice(title, options, selection: $selection)
             if let note { Text(note).smallPrint() }
         }
