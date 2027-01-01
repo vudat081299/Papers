@@ -118,6 +118,7 @@ final class CaptureModel {
     func close() {
         guard !isBusy else { return }
         visit += 1
+        moves.leave()
         picture.close()
         engine.halt()
         monitor.stop()

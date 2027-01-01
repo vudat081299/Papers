@@ -14,6 +14,8 @@ enum SenseNews: Equatable, Sendable {
     /// Every ball seen flying in this stretch was told.
     case watched(ClosedRange<Double>)
     case swings(RecentSwings)
+    /// What flew by lately, for the log.
+    case flights(String)
 
     /// What of it tells of a ball in play.
     var signs: [BallSign] {
@@ -21,9 +23,16 @@ enum SenseNews: Equatable, Sendable {
         case .sound(let sound): return [BallSign(t: sound.t, source: .sound, isSure: sound.isBall)]
         case .ball(_, let time): return [BallSign(t: time, source: .picture)]
         case .swings(let swings): return swings.times.map { BallSign(t: $0, source: .watch) }
-        case .people, .heard, .watched: return []
+        case .people, .heard, .watched, .flights: return []
         }
     }
+}
+
+/// Why no ball is looked for in the picture although the player wants it. Nothing is missed then, only not known.
+enum BallPause: Equatable, Sendable {
+    case noLines
+    /// The phone moves, and with it everything in the picture.
+    case moving
 }
 
 /// One sound loud enough to be a ball.

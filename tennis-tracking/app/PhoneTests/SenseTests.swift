@@ -104,18 +104,70 @@ final class SenseTests: XCTestCase {
 
     // MARK: Picture
 
-    func testOnlyWhatFliesFarEnoughOverTheCourtIsABall() {
-        // 100 pixels a metre, the court from (480, 100) to (1577, 2477): it is seen from straight above.
-        let court = CalibrationRecord(validFrom: 0, imageWidth: 2_000, imageHeight: 2_600, points: [], homography: [0, -0.01, 24.77, 0.01, 0, -4.8, 0, 0, 1], rmsM: 0)
-        let flight = [CGPoint(x: 0.3, y: 0.5), CGPoint(x: 0.5, y: 0.4)]
-        let beside = [CGPoint(x: 0.02, y: 0.5), CGPoint(x: 0.2, y: 0.4)]
-        for path in [BallPath(nil), BallPath(court)] {
-            XCTAssertTrue(path.isBall(flight, confidence: 0.9))
-            XCTAssertFalse(path.isBall(flight, confidence: 0.3))
-            XCTAssertFalse(path.isBall([flight[0], CGPoint(x: 0.31, y: 0.5)], confidence: 0.9), "it hardly moves")
+    /// 100 pixels a metre, the court from (480, 100) to (1577, 2477): it is seen from straight above.
+    private let court = CalibrationRecord(validFrom: 0, imageWidth: 2_000, imageHeight: 2_600, points: [], homography: [0, -0.01, 24.77, 0.01, 0, -4.8, 0, 0, 1], rmsM: 0)
+
+    /// Six points across the picture; `height` at each share of the way.
+    private func flight(from x: Double = 0.3, way: Double = 0.2, height: (Double) -> Double = { 0.4 + 0.1 * $0 * $0 }) -> [CGPoint] {
+        (0..<6).map { CGPoint(x: x + way * Double($0) / 5, y: height(Double($0) / 5)) }
+    }
+
+    private func verdict(_ points: [CGPoint], confidence: Float = 0.9, seconds: Double = 0.2) throws -> BallPath.Verdict {
+        try XCTUnwrap(BallPath(court)).verdicts([(points, confidence, seconds)])[0]
+    }
+
+    func testOnlyWhatFliesLikeABallOverTheCourtIsOne() throws {
+        XCTAssertNil(BallPath(nil), "without lines nothing is looked for")
+        XCTAssertEqual(try verdict(flight()), .ball)
+        XCTAssertEqual(try verdict(flight().reversed()), .ball, "from right to left")
+        XCTAssertEqual(try verdict(flight { 0.4 + 0.4 * ($0 - 0.5) * ($0 - 0.5) }), .ball, "up and down again")
+        XCTAssertEqual(try verdict((0..<6).map { CGPoint(x: 0.5, y: 0.1 + 0.06 * Double($0)) }), .ball, "straight down")
+        XCTAssertEqual(try verdict(flight(), confidence: 0.3), .unsure)
+        XCTAssertEqual(try verdict(flight(way: 0.01) { _ in 0.4 }), .short)
+        XCTAssertEqual(try verdict(flight(), seconds: 3), .slow, "somebody walks")
+        XCTAssertEqual(try verdict(flight { 0.5 - 0.4 * ($0 - 0.5) * ($0 - 0.5) }), .lifted, "an arm that swings")
+        XCTAssertEqual(try verdict(flight(from: 0.02)), .outside)
+        let steps = [0, 1, 2, 3, 4, 5].map { CGPoint(x: 0.3 + 0.04 * $0, y: Int($0) % 2 == 0 ? 0.4 : 0.44) }
+        XCTAssertEqual(try verdict(steps), .jerky)
+        XCTAssertEqual(try verdict([0.3, 0.4, 0.5, 0.47, 0.44, 0.42].map { CGPoint(x: $0, y: 0.4) }), .jerky, "it turns back")
+    }
+
+    /// Pictures are left out while the finder is busy, so the steps are not alike.
+    func testALostPictureDoesNotSpoilAFlight() throws {
+        var points = (0..<9).map { CGPoint(x: 0.3 + 0.03 * Double($0), y: 0.4 + 0.002 * Double($0 * $0)) }
+        points.removeSubrange(3...4)
+        XCTAssertEqual(try verdict(points, seconds: 0.3), .ball)
+    }
+
+    func testManyAtOnceAreThePhoneThatMoves() throws {
+        let path = try XCTUnwrap(BallPath(court))
+        let one = (points: flight(), confidence: Float(0.9), seconds: 0.2), slow = (points: flight(), confidence: Float(0.9), seconds: 3.0)
+        XCTAssertEqual(path.verdicts([one, slow, one]), [.ball, .slow, .ball])
+        XCTAssertEqual(path.verdicts([one, slow, one, one]), [.shake, .slow, .shake, .shake])
+    }
+
+    func testTheLogCountsEveryFlightOnce() {
+        var tally = FlightTally()
+        let (ball, other) = (UUID(), UUID())
+        tally.add(.short, of: ball)
+        tally.add(.ball, of: ball)
+        tally.add(.slow, of: ball)
+        tally.add(.lifted, of: other)
+        XCTAssertNil(tally.line(at: 100))
+        XCTAssertNil(tally.line(at: 129))
+        XCTAssertEqual(tally.line(at: 130), "flights: 1 ball, 1 lifted")
+        XCTAssertNil(tally.line(at: 161), "nothing flew")
+        tally.add(.slow, of: other)
+        XCTAssertEqual(tally.line(at: 5), "flights: 0 ball, 1 slow", "the clock of another session")
+    }
+
+    func testThePanelSaysWhyNoBallIsLookedFor() {
+        func text(_ pause: BallPause?) -> String? {
+            var report = SenseReport(now: 10)
+            report.ballPause = pause
+            return SenseState(options: saving, report: report).rows.first { $0.title == "Hình" }?.text
         }
-        XCTAssertTrue(BallPath(nil).isBall(beside, confidence: 0.9))
-        XCTAssertFalse(BallPath(court).isBall(beside, confidence: 0.9))
+        XCTAssertEqual([text(.noLines), text(.moving), text(nil)], ["Cần đánh dấu vạch sân", "Máy đang rung, tạm nghỉ", "Không thấy bóng"])
     }
 
     // MARK: The panel

@@ -76,6 +76,7 @@ Thử trên iPhone và Watch thật, theo thứ tự:
 9. Quay tiết kiệm, theo thứ tự:
    - Chỉnh tiếng, chưa cần quay: bật “Tiết kiệm pin và dung lượng”, đặt máy cách biên sân 3 m, nhìn bảng nhận diện. Đánh 20 cú, rồi thử tiếng dễ nhầm: vỗ tay, dậm chân, nói to, đập bóng xuống sân, bóng sân bên. Kéo “Độ to tối thiểu” và “Chắc chắn là tiếng tennis” tới khi bắt đủ cú mà ít nhầm nhất. Ghi lại hai số ấy để làm mặc định.
    - Độ đúng: tắt “Giảm hình lúc nghỉ” và “Giảm số hình khi sân trống”, đánh 20 phút. Đối chiếu video với `log.txt` (dòng `sign:`, `no ball:`, `play begins`, `play is over`): từng nguồn sót mấy pha, báo nhầm mấy lúc nghỉ. Còn sót pha thì chưa bật giảm hình.
+   - Đường bóng: đặt máy đứng yên, đánh dấu vạch, đánh 10 phút rồi nghỉ 5 phút. Cộng các dòng `flights:` trong `log.txt`. Lúc nghỉ vẫn nhiều `ball`: siết ngưỡng ở `BallPath`. Lúc đánh ít `ball` mà nhiều `slow`, `jerky`, `lifted`: nới đúng ngưỡng ấy. Cầm máy lên quay cái bàn: không được có vệt vàng, bảng nhận diện ghi lý do.
    - Đèn: quay dưới đèn đã làm hình nhấp nháy, ở 30 rồi 60 hình/giây, cả hai ống kính. Hình xem trước và video đều phải hết nháy; tay và vợt lúc vung có nhoè quá không. Rồi đổi Tốc độ màn chập sang 1/240, 1/500 ngay trên màn camera: hình tối đi, nháy lại tới đâu, vợt nét hơn bao nhiêu.
    - Pin: cùng máy, cùng chỗ, cùng mức pin lúc đầu, mỗi kiểu 20 phút. Ghi pin tụt, độ nóng, cỡ file.
 

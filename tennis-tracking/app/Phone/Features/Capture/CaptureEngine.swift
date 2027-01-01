@@ -248,6 +248,9 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     func use(_ calibration: CalibrationRecord?) { media.async { self.senses.use(calibration) } }
 
+    /// `stillness`: does the phone stand still now?
+    func use(stillness: @escaping @Sendable () -> Bool) { media.async { self.senses.use(stillness: stillness) } }
+
     private func lookAndListen(_ options: CaptureOptions) {
         self.options = options
         senses.use(options)
@@ -457,7 +460,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     private func report(at time: Double) {
-        guard let (report, line) = board.see(at: time, level: senses.level, seemsEmpty: pace?.isSlow(at: time) == true,
+        guard let (report, line) = board.see(at: time, level: senses.level, ballPause: senses.ballPause, seemsEmpty: pace?.isSlow(at: time) == true,
                                                 thinsRests: run.map { $0.options.thinsFilm && $0.blockStart == nil } ?? false, backlog: run?.recorder?.backlog) else { return }
         if run != nil, let line { Log.note(.capture, line) }
         onEvent(.sensed(report))
