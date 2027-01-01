@@ -99,15 +99,15 @@
       return [page('Đồng bộ', [!runs.length && h('p', null, 'Chưa có buổi nào trên Watch.')].concat(runs.map(function (r) {
         var bar = D.bar(r.sent / r.chunks), n = h('span', { class: 'tt-num' }, Math.floor(r.sent) + '/' + r.chunks);
         if (!got(r)) live.sending = function () { bar.firstChild.style.setProperty('--w', r.sent / r.chunks * 100 + '%'); n.textContent = Math.floor(r.sent) + '/' + r.chunks; };
-        return btn('tt-w__card', [h('span', null, [h('b', null, r.when), D.spoken(r.secs)]), got(r) ? h('span', { class: 'tt-w__got' }, [D.icon('check', 14, 2.8), 'iPhone đã nhận đủ']) : h('span', null, [bar, n])], function () { st.open = r; show('session'); }, r.id);
+        return btn('tt-w__card', [h('span', null, [h('b', null, r.when), D.spoken(r.secs)]), got(r) ? h('span', { class: 'tt-w__got' }, [D.icon('check', 11, 3.6), 'iPhone đã nhận đủ']) : h('span', null, [bar, n])], function () { st.open = r; show('session'); }, r.id);
       }))), top(), pages('sync')];
     },
     session: function (asks) {
-      var r = st.open, sent = h('b', { class: 'tt-num' }, got(r) ? 'iPhone đã nhận đủ' : 'Đã gửi ' + Math.floor(r.sent) + '/' + r.chunks + ' phần');
+      var r = st.open, sent = h('span', { class: 'tt-num' }, got(r) ? 'iPhone đã nhận đủ' : 'Đã gửi ' + Math.floor(r.sent) + '/' + r.chunks + ' phần');
       if (asks) return [ask('Xoá buổi này khỏi Watch?', say('ask-delete'), 'Xoá', remove, 'Giữ lại', function () { show('session'); })];
       if (!got(r)) live.sending = function () { sent.textContent = 'Đã gửi ' + Math.floor(r.sent) + '/' + r.chunks + ' phần'; };
-      function row(name, value) { return h('div', { class: 'tt-w__card' }, [h('span', null, name), value]); }
-      return [page('Buổi', [row('Bắt đầu lúc', h('b', null, r.when)), row('Gửi sang iPhone', sent), row('Đã ghi', h('b', null, D.spoken(r.secs))), got(r) && btn('tt-w__card tt-w__card--del', 'Xoá khỏi Watch', function () { show('session', true); }, 'main')]), top()];
+      function row(name, value) { return h('div', { class: 'tt-w__card' }, [h('b', null, name), value]); }
+      return [page('Buổi', [row('Bắt đầu lúc', h('span', null, r.when)), row('Gửi sang iPhone', sent), row('Đã ghi', h('span', null, D.spoken(r.secs))), got(r) && btn('tt-w__card tt-w__card--del', 'Xoá khỏi Watch', function () { show('session', true); }, 'main')]), top()];
     }
   };
 

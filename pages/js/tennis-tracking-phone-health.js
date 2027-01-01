@@ -15,8 +15,9 @@
   function value(name, v) { return h('div', { class: 'tt-side tt-value tt-num' }, [h('span', null, name), h('b', null, v)]); }
   P.healthPart = function () {
     var n = numbers(1);
-    return P.part([value('Thời gian chơi', n.played), value('Năng lượng, ước tính', n.energy), value('Nhịp tim trung bình', String(n.mean)), value('Nhịp tim cao nhất', String(n.max)), value('Quãng đường theo Watch', n.watch), value('Quãng đường theo video', n.film),
-      P.open1('heart', 'Vùng nhịp tim, 7 ngày, 30 ngày', 'Trang Thể lực', function () { P.go('health', { from: 'session' }); }, 'health')], 'Thể lực');
+    return P.part([P.group([['clock', 'jade', 'Thời gian chơi', n.played], ['flame', 'amber', 'Năng lượng, ước tính', n.energy], ['heartfill', 'red', 'Nhịp tim trung bình', String(n.mean)], ['heartup', 'red', 'Nhịp tim cao nhất', String(n.max)],
+      ['applewatch', 'blue', 'Quãng đường theo Watch', n.watch], ['videofill', 'blue', 'Quãng đường theo video', n.film]].map(function (r) { return P.open1(r[0], r[2], null, null, null, { tint: r[1], value: r[3] }); })
+      .concat(P.open1('chart', 'Xem thêm', 'Vùng nhịp tim, 7 ngày, 30 ngày', function () { P.go('health', { from: 'session' }); }, 'health')))], 'Thể lực');
   };
   function zones(times) {
     var seconds = [0, 0, 0, 0, 0, 0];

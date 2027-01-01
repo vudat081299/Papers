@@ -49,7 +49,7 @@
         h('div', { class: 'tt-side' }, [jump('stepback', 'Đoạn trước', p.id - 1), h('div', { class: 'tt-now tt-num' }, [h('h4', { class: 'tt-h2' }, 'Phút ' + D.clock(s.t)), P.small('đoạn ' + p.id + ' trên ' + plays.length)]), jump('step', 'Đoạn sau', p.id + 1)]),
         P.small(P.say('plays-seek')),
         h('div', { class: 'tt-rows' }, plays.map(function (q) {
-          return btn('tt-row' + (q === p ? ' is-now' : ''), [h('span', { class: 'tt-small tt-num' }, String(q.id)), h('span', null, [h('b', { class: 'tt-num' }, 'Phút ' + D.clock(q.start)), h('span', { class: 'tt-small tt-num' }, q.ids.length + ' cú')]), h('b', { class: 'tt-num' }, long(q.end - q.start))], function () { open(q.id); }, 'play-' + q.id);
+          return btn('tt-row' + (q === p ? ' is-now' : ''), [h('span', { class: 'tt-small tt-num' }, String(q.id)), h('span', null, [h('b', { class: 'tt-num' }, 'Phút ' + D.clock(q.start)), h('span', { class: 'tt-small tt-num' }, q.ids.length + ' cú')]), h('span', { class: 'tt-cell__value tt-num' }, long(q.end - q.start))], function () { open(q.id); }, 'play-' + q.id);
         }))
       ]))];
   };

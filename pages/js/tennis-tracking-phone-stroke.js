@@ -154,7 +154,7 @@
     return P.heroPage({ label: 'Bạn đã xem hết', hero: [P.title('Bạn đã xem hết', ids.length + ' cú không bấm gì')], page: [
       P.part([P.main('Ghi ' + ids.length + ' cú là vào', function () { ids.forEach(function (id) { S[id].out = 'in'; }); P.go('done', { last: { landed: ids } }); }, 'landed'),
         P.soft('Chấm lại từng cú', function () { judge(ids); }, 'judge'), st.last && undoRow()], 'Các cú ấy đều vào?', P.say('untapped-why')),
-      P.part(h('div', { class: 'tt-doubts' }, ids.map(function (id) { return btn('tt-line', [D.icon('play', 17), h('b', { class: 'tt-num' }, D.clock(S[id].t) + ' · ' + P.KIND[S[id].kind]), D.icon('next', 15, 3)], function () { judge([id]); }, 'judge-' + id); })), ids.length + ' cú sẽ ghi là vào', P.say('doubt'))
+      P.part(P.group(ids.map(function (id) { return P.open1('play', P.KIND[S[id].kind], null, function () { judge([id]); }, 'judge-' + id, { value: D.clock(S[id].t) }); })), ids.length + ' cú sẽ ghi là vào', P.say('doubt'))
     ] }).concat(P.nav('', function () { P.go(st.from); }, 'Đóng', 'close'));
   };
   /* Câu “còn thiếu bao nhiêu” sau khi chấm, và thanh tới lần tính sau. */

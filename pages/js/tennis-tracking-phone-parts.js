@@ -33,8 +33,27 @@
   P.task = function (title, share, remark, fn) {
     return h('div', { class: 'tt-side tt-task' }, [h('div', null, [h('b', null, title), share != null && D.bar(share), P.small(remark)]), btn('tt-btn tt-btn--small tt-btn--soft', 'Chấm', fn, 'record')]);
   };
-  /** Một dòng mở sang màn khác. */
-  P.open1 = function (icon, title, remark, fn, key) { return btn('tt-line tt-line--two', [D.icon(icon, 21), h('span', null, [h('b', null, title), remark && h('span', { class: 'tt-small' }, remark)]), D.icon('next', 15, 3)], fn, key); };
+
+  /* ---------- Bảng dòng, như Cài đặt của máy ---------- */
+  /** Một bảng sáng bo góc chứa các dòng; tên nhóm nhỏ màu xám đứng ngoài, lùi ra trái hơn dòng; lời giải thích ở dưới. */
+  P.group = function (rows, title, foot) {
+    return h('div', { class: 'tt-group' }, [title && h('p', { class: 'tt-group__title' }, title), h('div', { class: 'tt-panel' }, rows), foot && P.small(foot)]);
+  };
+  /** Ký hiệu trắng trên ô màu; tint: tên một màu --tt-sign-*. */
+  P.sign = function (icon, tint) { return h('i', { class: 'tt-sign', style: '--sign: var(--tt-sign-' + (tint || 'night') + ')', 'aria-hidden': 'true' }, D.icon(icon, 18, 2.4)); };
+  /** Một dòng của bảng. fn trống thì chỉ để đọc. o: {tint, value, end: tên ký hiệu cuối dòng, '' là không có}. */
+  P.open1 = function (icon, title, remark, fn, key, o) {
+    o = o || {};
+    var end = o.end != null ? o.end : fn ? 'next' : '';
+    var kids = [P.sign(icon, o.tint), h('span', { class: 'tt-cell__body' }, [h('span', null, [h('b', null, title), remark && h('span', { class: 'tt-small' }, remark)]), o.value != null && h('span', { class: 'tt-cell__value tt-num' }, o.value)]), end && h('span', { class: 'tt-cell__end' }, D.icon(end, 14, 3))];
+    return fn ? btn('tt-cell', kids, fn, key) : h('div', { class: 'tt-cell' }, kids);
+  };
+  /** Nhãn thiết bị của một buổi. onlyMissing: trong danh sách chỉ nhắc cái không có. */
+  P.tags = function (watch, video, onlyMissing) {
+    return h('span', { class: 'tt-tags' }, [[watch, 'Watch', 'applewatch'], [video, 'Video', 'videofill']].filter(function (t) { return !(onlyMissing && t[0]); }).map(function (t) {
+      return h('span', { class: 'tt-cap' + (t[0] ? ' is-on' : '') }, [h('i', { 'aria-hidden': 'true' }, D.icon(t[2], 14, 2.4)), (t[0] ? '' : 'No ') + t[1]]);
+    }));
+  };
   P.goals = function (rows) {
     return h('div', { class: 'tt-goals tt-num' }, rows.map(function (r) { return h('div', null, [h('span', null, r[0]), D.bar(r[1] / r[2]), h('b', null, r[1] >= r[2] ? 'đủ' : r[1] + '/' + r[2])]); }));
   };

@@ -7,18 +7,40 @@
   var st = P.st, SCREEN = P.SCREEN;
   function count() { return st.many ? P.PAST.length + 1 : 1; }
   function page(title, back, kids) { return [h('div', { class: 'tt-p__body tt-plain', tabindex: '0', role: 'region', 'aria-label': title, 'data-home': '' }, kids), h('div', { class: 'tt-band' }), P.nav(title, function () { P.go(back); }, 'Quay lại')]; }
-  function value(name, v) { return h('div', { class: 'tt-side tt-value tt-num' }, [h('span', null, name), h('b', null, v)]); }
   function big(title, remark) { return h('div', null, [h('h4', { class: 'tt-h2' }, title), P.small(remark)]); }
   function list(key, icon) { return h('ul', { class: 'tt-list is-' + icon }, P.say(key).split(' | ').map(function (t) { return h('li', null, [D.icon(icon, 14, 3), h('span', null, t)]); })); }
 
+  /* Tay cầm vợt, tay đeo Watch: Trái đứng bên trái. */
+  function hand(icon, tint, name, key) {
+    var now = st[key] || 'right';
+    return h('div', { class: 'tt-cell' }, [P.sign(icon, tint), h('span', { class: 'tt-cell__body' }, [h('b', null, name), h('span', { class: 'tt-choice tt-choice--small tt-cell__value', role: 'group', 'aria-label': name }, [['left', 'Trái'], ['right', 'Phải']].map(function (o) {
+      return btn('', o[1], function () { var on = {}; on[key] = o[0]; P.go('settings', on); }, key + '-' + o[0], { 'aria-pressed': String(o[0] === now) });
+    }))])]);
+  }
+  /* Dòng mở ra một thực đơn: ô chọn của máy phủ kín dòng. */
+  function pace() {
+    var row = P.open1('waves', 'Gửi trực tiếp mỗi', null, null, null, { tint: 'blue', value: P.PACES[st.pace][0] + ' giây', end: 'down' });
+    row.classList.add('tt-cell--menu');
+    row.append(P.pick('tt-cell__pick', 'Gửi trực tiếp mỗi', P.PACES.map(function (p, i) { return [String(i), p[0] + ' giây']; }), String(st.pace), function (i) { P.go('settings', { pace: +i }); }, 'pace'));
+    return row;
+  }
   SCREEN.settings = function () {
     var detail = !st.email ? P.say('settings-account') : st.sends ? 'Đã lên web hết' : 'Chưa gửi gì lên web';
-    return page('Cài đặt', 'home', [P.part([P.open1('cloud', st.email || 'Đăng nhập', detail, function () { P.go('account'); }, 'account')], 'Tài khoản'),
-      P.part([value('Tay cầm vợt', 'Phải'), value('Tay đeo Watch', 'Phải')], 'Người chơi'),
-      P.part([P.open1('video', 'Cách quay', null, function () { P.go('options', { from: 'settings' }); }, 'options')], 'Quay video'),
-      P.part([P.choice('Nhịp gửi trực tiếp', P.PACES.map(function (p, i) { return [i, p[0] + ' giây']; }), st.pace, function (i) { P.go('settings', { pace: i }); }, 'pace'), P.small(P.say('settings-live', P.say('settings-delays').split(' | ')[st.pace]))], 'Xem trực tiếp'),
-      P.part([value('Năm sinh', '1990'), value('Giới tính', 'Nam'), value('Chiều cao', '172 cm'), value('Cân nặng', '68 kg'), P.small(P.say('settings-body'))], 'Thông tin sức khoẻ'),
-      P.part([value('Watch', 'Đã nối'), P.small(P.say('settings-place'))], 'Máy')]);
+    return page('Cài đặt', 'home', [
+      P.group([P.open1('person', st.email || 'Đăng nhập', detail, function () { P.go('account'); }, 'account', { tint: 'blue' })]),
+      P.group([hand('racket', 'jade', 'Tay cầm vợt', 'racket'), hand('applewatch', 'grey', 'Tay đeo Watch', 'wrist')], 'Người chơi'),
+      (st.racket || 'right') !== (st.wrist || 'right') && P.small(P.say('other-wrist')),
+      P.group([P.open1('heartfill', 'Sức khoẻ', 'Năm sinh, chiều cao, nhịp tim tối đa', function () { P.go('body'); }, 'body', { tint: 'red' })]),
+      P.group([P.open1('videofill', 'Cách quay', null, function () { P.go('options', { from: 'settings' }); }, 'options', { tint: 'coral', value: (st.opt.fps || 60) + ' hình/giây' }), pace()],
+        'Ghi buổi chơi', P.say('settings-live', P.say('settings-delays').split(' | ')[st.pace])),
+      P.group([P.open1('applewatch', 'Đã kết nối với Watch', null, null, null, { tint: 'jade' })], 'Máy')].filter(Boolean));
+  };
+  function field(name, text) { return h('div', { class: 'tt-field' }, [h('b', null, name), h('p', { class: 'tt-num' }, text)]); }
+  function part(kids) { return h('div', { class: 'tt-panel__part' }, kids); }
+  SCREEN.body = function () {
+    return page('Sức khoẻ', 'settings', [
+      P.group([part([field('Năm sinh', '1990'), field('Giới tính', 'Nam'), field('Chiều cao, cm', '172'), field('Cân nặng, kg', '68'), P.small(P.say('settings-body'))])], 'Thông tin sức khoẻ'),
+      P.group([part([field('Nhịp tim tối đa của bạn, nếu biết', '190'), h('p', null, 'Đang dùng 190 nhịp mỗi phút.'), P.small(P.say('settings-heart'))])], 'Nhịp tim tối đa')]);
   };
   function signIn() {
     return [big('Đăng nhập', P.say('account-why')), h('div', { class: 'tt-field' }, [h('b', null, 'Email'), h('p', null, EMAIL)]), h('div', { class: 'tt-field' }, [h('b', null, 'Mật khẩu'), h('p', null, '••••••••••')]),
@@ -30,8 +52,10 @@
       btn('tt-btn', 'Đồng ý gửi', function () { P.go('account', { sends: true }); }, 'main'), btn('tt-link', 'Không gửi, đăng xuất', leave, 'leave')];
   }
   function account() {
-    return [P.part([big('Đã lên web hết', count() + ' buổi xem được trên máy tính'), value('Đã lên web', count() + ' buổi'), P.toggle('Tự đồng bộ', st.auto !== false, function () { P.go('account', { auto: st.auto === false }); }, 'auto'), P.small(P.say('account-auto'))]),
-      P.part([P.small(P.say('account-open'))], 'Xem trên máy tính'), P.part([value('Email', st.email), btn('tt-link', 'Đăng xuất', leave, 'leave'), P.small(P.say('account-leave'))], 'Tài khoản')];
+    return [P.group([part([big('Đã lên web hết', count() + ' buổi xem được trên máy tính')]), h('div', { class: 'tt-panel__part' }, h('div', { class: 'tt-side tt-value tt-value--row tt-num' }, [h('b', null, 'Đã lên web'), h('span', { class: 'tt-cell__value' }, count() + ' buổi')])),
+        part([P.toggle('Tự đồng bộ', st.auto !== false, function () { P.go('account', { auto: st.auto === false }); }, 'auto'), P.small(P.say('account-auto'))])]),
+      P.group([part([P.small(P.say('account-open'))])], 'Xem trên máy tính'),
+      P.group([P.open1('envelope', 'Email', st.email, null, null, { tint: 'blue' }), P.open1('signout', 'Đăng xuất', null, leave, 'leave', { tint: 'grey', end: '' })], 'Tài khoản', P.say('account-leave'))];
   }
   SCREEN.account = function () { return page('Tài khoản', 'settings', !st.email ? signIn() : st.sends ? account() : consent()).map(function (e, i) { if (!i) e.classList.add('tt-form'); return e; }); };
 });

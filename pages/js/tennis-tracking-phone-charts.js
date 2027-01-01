@@ -17,9 +17,8 @@
       return h('div', null, [h('span', null, [h('b', null, P.SHORT[q.kind]), h('small', null, q.n + ' cú' + (q.value == null ? ', chưa chấm đủ' : ''))]), c.el, h('strong', null, q.value == null ? '–' : P.percent(q.value))]);
     }));
   };
-  /** Phần cú hỏng của từng nhóm: [{title, n, miss}]. Dưới 30 cú thì chỉ đếm, không có thanh. small: hình nhỏ cạnh câu trả lời. */
-  P.missRows = function (rows, small) {
-    if (small) return h('div', { class: 'tt-missbars', 'aria-hidden': 'true' }, rows.map(function (q) { return D.bar(q.n < P.ENOUGH ? 0 : q.miss / q.n, 'tt-bar--coral'); }));
+  /** Phần cú hỏng của từng nhóm: [{title, n, miss}]. Dưới 30 cú thì chỉ đếm, không có thanh. */
+  P.missRows = function (rows) {
     return h('div', { class: 'tt-misses tt-num' }, rows.map(function (q) {
       var few = q.n < P.ENOUGH;
       return h('div', null, [h('div', { class: 'tt-side' }, [h('span', null, q.title), h('b', { class: few ? 'is-few' : '' }, few ? q.miss + ' trên ' + q.n + ' cú' : P.percent(q.miss / q.n) + ' của ' + q.n + ' cú')]), !few && D.bar(q.miss / q.n, 'tt-bar--coral')]);
@@ -39,13 +38,13 @@
     V.el('rect', { x: 0, y: (ahead[1] + 1) * side - 0.8, width: 11 * side, height: 1.6, fill: 'var(--tt-ink)' }, c.svg);
     return c.el;
   };
-  /** Tốc độ vung: 14 cột, ba cột giữa là một nửa số cú nằm giữa. ends: ghi số ở hai đầu phần đậm. */
-  P.histogram = function (values, ends) {
-    var a = T.quantile(values, 0.25), b = T.quantile(values, 0.75), w = (b - a) / 3, start = a - 5 * w, n = V.range(14).map(function () { return 0; }), H = ends ? 84 : 44, step = 322 / 14;
+  /** Tốc độ vung: 14 cột, ba cột giữa là một nửa số cú nằm giữa, có số ở hai đầu phần đậm. */
+  P.histogram = function (values) {
+    var a = T.quantile(values, 0.25), b = T.quantile(values, 0.75), w = (b - a) / 3, start = a - 5 * w, n = V.range(14).map(function () { return 0; }), H = 84, step = 322 / 14;
     values.forEach(function (v) { n[Math.max(0, Math.min(13, Math.floor((v - start) / w)))]++; });
-    var most = Math.max.apply(null, n), c = box('', 322, H + (ends ? 18 : 0));
+    var most = Math.max.apply(null, n), c = box('', 322, H + 18);
     n.forEach(function (v, i) { if (v) { var t = Math.max(2, H * v / most); V.el('rect', { x: i * step + 1.2, y: H - t, width: step - 2.4, height: t, rx: 2, fill: 'var(--tt-' + (i > 4 && i < 8 ? 'jade' : 'muted') + ')' }, c.svg); } });
-    if (ends) [[5, a, 'end'], [8, b, 'start']].forEach(function (e) { V.text(c.svg, e[0] * step + (e[2] === 'end' ? 14 : -14), H + 15, D.count(Math.round(e[1] / 10) * 10), { 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--tt-faint)' }); });
+    [[5, a, 'end'], [8, b, 'start']].forEach(function (e) { V.text(c.svg, e[0] * step + (e[2] === 'end' ? 14 : -14), H + 15, D.count(Math.round(e[1] / 10) * 10), { 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--tt-faint)' }); });
     return c.el;
   };
   /** Một số của cú này trên khoảng hay gặp (một nửa số cú cùng loại). → null khi chưa đủ 30 cú, có thì {el, remark}. words: [thấp hơn, cao hơn]. */

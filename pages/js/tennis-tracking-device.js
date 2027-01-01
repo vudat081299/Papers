@@ -8,12 +8,23 @@
     back: 'm15 5-7 7 7 7', next: 'm9 5 7 7-7 7', down: 'm5 9 7 7 7-7', close: 'M6 6l12 12M18 6 6 18', phone: 'M8 3h8v18H8zM11 18h2',
     play: 'M8 5.5v13l10.5-6.5z', pause: 'M8.5 6v12M15.5 6v12', stepback: 'M17 6v12l-8-6zM5.5 6v12', step: 'M7 6v12l8-6zM18.5 6v12', closer: 'M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6', wider: 'M19 10h-5V5M5 14h5v5M14 10l6-6M10 14l-6 6',
     flag: 'M6 21V4h11l-2.2 4 2.2 4H6', list: 'M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1', ring: 'M12 4a8 8 0 1 1-.01 0', bubble: 'M4 5h16v11.5h-8L7.5 20.5v-4H4zM8 9h8M8 12.5h5', swap: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
-    warn: 'M12 4 21 19.5H3zM12 10v4.2M12 17v.1', moon: 'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z', video: 'M3.5 7h11v10h-11zM14.5 10.5 20.5 7v10l-6-3.5z',
-    heart: 'M12 20C5 15 3.5 11.5 3.5 8.8A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8.5 1.2C20.5 11.5 19 15 12 20', cloud: 'M7 18.5a4.3 4.3 0 0 1-.4-8.6 5.6 5.6 0 0 1 10.8-.6A4.6 4.6 0 0 1 17 18.5zM9 13.5l2.2 2.2 4-4.4', watch: 'M8.5 6.5 9.3 3h5.4l.8 3.5M8.5 17.5 9.3 21h5.4l.8-3.5M7 6.5h10v11H7zM20 9.5a4.5 4.5 0 0 1 0 5M4 9.5a4.5 4.5 0 0 0 0 5', reel: 'M4 7h16v12H4zM7 4h10M10.5 10.3v5.4l4.5-2.7z',
+    warn: 'M12 4 21 19.5H3zM12 10v4.2M12 17v.1', moon: 'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z',
+    heart: 'M12 20C5 15 3.5 11.5 3.5 8.8A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8.5 1.2C20.5 11.5 19 15 12 20', reel: 'M4 7h16v12H4zM7 4h10M10.5 10.3v5.4l4.5-2.7z',
     gear: 'M12 8.7a3.3 3.3 0 1 1-.01 0M12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9', branch: 'M4 12h5l4-6h7M17 3l3 3-3 3M9 12l4 6h7M17 15l3 3-3 3', shuffle: 'M3 7h4l9 10h5M18 14l3 3-3 3M3 17h4l3-3.3M13 10.3 16 7h5M18 4l3 3-3 3'
   };
+  /* Ký hiệu trên ô màu đầu dòng và nhãn thiết bị; nét đặc như SF Symbols “.fill”. */
+  Object.assign(ICON, {
+    person: 'M12 4a4 4 0 1 1-.01 0zM4.5 20c.6-4.4 3.600-6.500 7.5-6.500s6.9 2.1 7.5 6.500z', racket: 'M14.500 3.500a6 6 0 1 1-.01 0zM10.3 13.700 4 20M19 17.500a1.800 1.800 0 1 1-.01 0',
+    applewatch: 'M8.500 6.500 9.300 3h5.400l.8 3.500M8.500 17.500 9.300 21h5.400l.8-3.500M7 6.500h10v11H7z', heartfill: ICON.heart + 'z', heartup: ICON.heart + 'M12 16v-5.500M9.700 12.500 12 10.200l2.3 2.3',
+    videofill: 'M3.500 7h11v10h-11zM17 10.500 20.5 8.500v7L17 13.500z', waves: 'M12 11a1 1 0 1 1-.01 0M8.500 8.500a5 5 0 0 0 0 7M15.500 8.500a5 5 0 0 1 0 7M5.500 5.500a9.200 9.200 0 0 0 0 13M18.500 5.500a9.200 9.200 0 0 1 0 13',
+    clock: 'M12 3.500a8.500 8.500 0 1 1-.01 0M12 7.500V12l3 2', flame: 'M12 3c1 4 6 5.500 6 11a6 6 0 0 1-12 0c0-2.500 1.200-4 2.5-5 0 2 1 3 2 3 1.500-2.500.5-6 1.500-9z', chart: 'M5 20v-6M12 20V5M19 20v-10',
+    run: 'M14.5 3.5a1.5 1.5 0 1 1-.01 0M8 9l4-2 3 3.500 3.5 1M12.500 10 10 14l4 2.500 1 4.500M10 14l-2.500 3H4', pin: 'M12 3a3.500 3.500 0 1 1-.01 0M12 10v8M7 16c-2.500.6-4 1.5-4 2.500C3 20 7 21 12 21s9-1 9-2.500c0-1-1.500-1.900-4-2.500',
+    battery: 'M3 8h15v8H3zM21 11v2M6.5 11v2', calendar: 'M4 5.500h16V20H4zM4 10h16M8 3v5M16 3v5', gauge: 'M4 18a9 9 0 1 1 16 0M12 14l4-5',
+    envelope: 'M3.500 6h17v12h-17zM4 7l8 6 8-6', signout: 'M10 4H5v16h5M9 12h11M16 8l4 4-4 4'
+  });
+  var SOLID = ['play', 'person', 'heartfill', 'videofill', 'flame'];
   D.icon = function (name, size, width) {
-    var svg = V.el('svg', { viewBox: '0 0 24 24', width: size || 18, height: size || 18, fill: name === 'play' ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': width || 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+    var svg = V.el('svg', { viewBox: '0 0 24 24', width: size || 18, height: size || 18, fill: SOLID.indexOf(name) >= 0 ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': width || 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
     V.el('path', { d: ICON[name], 'stroke-dasharray': name === 'ring' ? '.1 4.9' : null }, svg);
     return svg;
   };

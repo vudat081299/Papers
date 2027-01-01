@@ -15,28 +15,27 @@
     var c = P.lost();
     return { head: c.title, kids: [P.columns([{ title: c.title, n: c.n, miss: c.miss }, { title: 'Ở chỗ khác', n: c.others, miss: c.otherMiss }]), P.small(P.say('together', D.count(c.size), c.sessions))] };
   }
-  /** Một câu hỏi khác: câu hỏi, câu trả lời ngắn, dựa trên gì, hình nhỏ. */
-  function ask(question, answer, scope, picture, waiting) { return h('div', { class: 'tt-ask' }, [h('div', null, [P.small(question), h('b', { class: waiting ? 'is-waiting' : '' }, answer), h('p', { class: 'tt-tiny' }, scope)]), picture]); }
-  function towards(have, next, unit) { return h('div', { class: 'tt-towards tt-num' }, [h('span', null, String(have)), h('span', null, next + ' ' + unit), D.bar(have / next, 'tt-bar--faint')]); }
-  function q(key) { return P.say('q-' + key); }
+  /* Các câu trả lời khác: mỗi dòng là tên ngắn và câu trả lời; đang chờ thì số đã có nằm ở cuối dòng. Câu hỏi đầy đủ và hình ở trang của app, bản thử không có. */
+  function answer(icon, tint, name, text, have, goal, unit) { return P.open1(icon, name, text, null, null, { tint: tint, value: goal && have + '/' + goal + ' ' + unit }); }
   function places() {
-    var z = P.zones('forehand', true), full = (z || []).filter(function (o) { return o.n >= GROUP; }).map(function (o) { return o.miss / o.n; });
-    if (!full.length) return ask(q('places'), 'Chưa đủ cú', P.say('s-places-few'), null, true);
-    var n = z.concat(P.zones('backhand', true)).reduce(function (a, o) { return a + o.n; }, 0), low = P.percent(Math.min.apply(null, full)), high = P.percent(Math.max.apply(null, full));
-    return ask(q('places'), low === high ? 'Hỏng ' + low : 'Hỏng ' + low + ' tới ' + high + ', tuỳ chỗ', P.say('s-places', D.count(n)), P.missRows(z, true));
+    var full = (P.zones('forehand', true) || []).filter(function (o) { return o.n >= GROUP; }).map(function (o) { return o.miss / o.n; });
+    var low = full.length && P.percent(Math.min.apply(null, full)), high = full.length && P.percent(Math.max.apply(null, full));
+    return answer('close', 'coral', 'Chỗ hay hỏng', !full.length ? 'Chưa đủ cú' : low === high ? 'Hỏng ' + low : 'Hỏng ' + low + ' tới ' + high + ', tuỳ chỗ');
   }
   function running(u) {
-    if (st.many) return ask(q('run'), P.say('a-run'), P.say('s-run'));
-    if (u.tooUnsure) return ask(q('run'), 'Chưa rõ', P.say('unsure-why'), null, true);
-    return ask(q('run'), 'Cần thêm ' + (FIRST - u.n) + ' cú', P.say('s-run-few') + (u.unfinished ? ' ' + P.say('unfinished', u.unfinished) : ''), towards(u.n, FIRST, 'cú'), true);
+    function row(text, have) { return answer('run', 'amber', 'Hỏng khi chạy', text, have, have != null && FIRST, 'cú'); }
+    return st.many ? row(P.say('a-run')) : u.tooUnsure ? row('Chưa rõ') : row('Cần thêm ' + (FIRST - u.n) + ' cú', u.n);
   }
   function usual() {
     var n = P.ZONES.map(function (t, z) { return S.filter(function (s) { return P.zone(s.deep) === z; }).length; });
-    return ask(q('stand'), P.ZONES[n.indexOf(Math.max.apply(null, n))], D.count(st.many ? S.length + P.PAST.reduce(function (a, p) { return a + p.n; }, 0) : S.length) + ' cú, ' + (st.many ? 9 : 1) + ' buổi', P.squares(S));
+    return answer('pin', 'jade', 'Chỗ hay đứng', P.ZONES[n.indexOf(Math.max.apply(null, n))]);
   }
-  function tired(u) { return st.many ? ask(q('tired'), 'Chưa thấy khác biệt', P.say('s-tired', P.LONG.usable, P.LONG.sessions), towards(P.LONG.usable + u.n, NEXT, 'cú')) : ask(q('tired'), 'Chưa đủ buổi', P.say('s-tired-few', u.sessions), towards(u.sessions, 4, 'buổi'), true); }
-  function last() { return ask(q('last'), 'Chưa so được', P.say('s-last', st.many ? P.LONG.sessions : 0), null, true); }
-  function speed() { var v = P.forehands().map(function (s) { return s.dps; }); return ask(q('swing'), P.speedRange(v), P.say('s-swing', v.length), P.histogram(v)); }
+  function tired(u) {
+    function row(text, have, goal, unit) { return answer('battery', 'violet', 'Hỏng cuối buổi', text, have, goal, unit); }
+    return st.many ? row('Chưa thấy khác biệt') : row('Chưa đủ buổi', u.sessions, 4, 'buổi');
+  }
+  function last() { return answer('calendar', 'blue', 'Buổi gần nhất', 'Chưa so được', st.many ? P.LONG.sessions : 0, 10, 'buổi'); }
+  function speed() { return answer('gauge', 'night', 'Tốc độ vung', P.speedRange(P.forehands().map(function (s) { return s.dps; }))); }
   /* Cú thuận tay hỏng của buổi ví dụ, cộng tám buổi trước khi đang xem chín buổi. */
   function missed() {
     var t = P.tally(P.forehands()), out = t.out + (st.many ? P.LONG.out : 0), net = t.net + (st.many ? P.LONG.net : 0), all = out + net, sessions = st.many ? 9 : 1;
@@ -48,7 +47,7 @@
   SCREEN.answer = function () {
     var u = P.report(), t = top(), n = P.open().length, all = P.ground().length;
     var task = n > 0 && P.part([P.task('Buổi ' + P.say('short-day') + ' còn ' + n + ' cú chưa chấm', 1 - n / all, P.say('soon'), P.record)]);
-    return P.heroPage({ label: 'Trả lời', hero: [P.title(P.say('q-lost'), t.head)].concat(t.kids), strip: P.title(P.say('q-lost'), t.head), page: [P.nextPart(), task, missed(), places(), running(u), usual(), tired(u), last(), speed()], foot: P.tabs() });
+    return P.heroPage({ label: 'Trả lời', hero: [P.title(P.say('q-lost'), t.head)].concat(t.kids), strip: P.title(P.say('q-lost'), t.head), page: [P.nextPart(), task, missed(), P.part([P.group([places(), running(u), usual(), tired(u), last(), speed()])], 'Các câu trả lời khác')], foot: P.tabs() });
   };
 
   /* ---------- Tập ---------- */

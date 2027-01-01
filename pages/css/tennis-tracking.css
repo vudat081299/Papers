@@ -12,6 +12,8 @@
   --tt-arm-new: rgb(80 217 168 / .32); --tt-arm-old: rgb(255 255 255 / .32);
   --tt-glow-ready: #0d4a38; --tt-glow-play: #0a2f25; --tt-glow-mark: #3d4a10; --tt-glow-stop: #3a1510; --tt-glow-over: #0f5a44;
   --tt-watch-accent: #50d9a8; --tt-on-watch-accent: #04261a;
+  /* ô màu sau ký hiệu trắng đầu dòng: như nhau ở hai nền */
+  --tt-sign-night: #115541; --tt-sign-jade: #17805f; --tt-sign-blue: #1f7fa8; --tt-sign-violet: #6c69e0; --tt-sign-amber: #a8650a; --tt-sign-coral: #d4512f; --tt-sign-red: #bf3a34; --tt-sign-grey: #5e6e66;
   --tt-forehand: light-dark(#1f7fa8, #3fa9c8); --tt-backhand: light-dark(#dd5535, #f58464); --tt-fvolley: light-dark(#10936a, #50d9a8); --tt-bvolley: light-dark(#b04a86, #f4bce2); --tt-overhead: light-dark(#6c69e0, #a3a0ff);
   /* vỏ máy, và cảnh vẽ thay cho video */
   --tt-case: #2b2f2d; --tt-strap: light-dark(#c9d2cc, #1a201d);
@@ -78,7 +80,7 @@
 .tt-w__page { position: absolute; inset: 40px 10px 0; display: flex; flex-direction: column; gap: 6px; padding-bottom: 26px; overflow-y: auto; scrollbar-width: none; --ring-gap: -3px; }
 .tt-w__page > * { flex: none; }
 .tt-w__title { --c: var(--tt-watch-accent); padding-left: 12px; font-size: 21px; line-height: 1.25; }
-.tt .tt-w__card { display: grid; gap: 4px; box-sizing: border-box; width: 100%; min-height: 56px; padding: 8px 14px; border-radius: 18px; background: var(--tt-surface); color: var(--tt-faint); font-size: 13px; text-align: left; align-content: center; }
+.tt .tt-w__card { display: grid; gap: 4px; box-sizing: border-box; width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border-radius: 18px; background: var(--tt-surface); color: var(--tt-faint); font-size: 13px; text-align: left; align-content: center; }
 .tt-w__card > span { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tt-w__card b { color: var(--tt-ink); font-size: 14.5px; font-weight: 650; }
 .tt-w__card .tt-bar { flex: 1; height: 5px; background: var(--tt-muted); }
@@ -109,7 +111,7 @@
 .tt-strip::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; right: 0; height: 28px; background: radial-gradient(circle at 28px 28px, transparent 27.5px, var(--tt-night-edge) 28px) 0 0 / 28px 28px no-repeat, radial-gradient(circle at 0 28px, transparent 27.5px, var(--tt-night-edge) 28px) 100% 0 / 28px 28px no-repeat; }
 .tt-strip .tt-title h4 { font-size: 21px; }
 .tt-ministrip { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.25; }
-.tt .tt-ministrip .tt-ring { width: 56px; }
+.tt .tt-ministrip .tt-ring { width: 47px; }
 .tt-ministrip p { --c: var(--tt-night-faint); font-size: 13px; }
 .tt-top { padding: 0 var(--pad); }
 .tt .tt-title { padding: 0 var(--pad); text-align: left; }
@@ -143,7 +145,7 @@
 .tt-small { --c: var(--tt-faint); color: var(--c); font-size: 13px; text-wrap: pretty; }
 .tt-tiny { --c: var(--tt-faint); font-size: 12px; text-wrap: pretty; }
 .tt-h2 { font: 700 21px/1.2 var(--sans); letter-spacing: -.025em; }
-.tt-h2 svg, .tt-row b svg { display: inline-block; margin-left: 7px; }
+.tt-h2 svg { display: inline-block; margin-left: 7px; }
 .tt-task > div { display: grid; flex: 1; gap: 6px; }
 .tt .tt-btn { display: flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 100%; min-height: 50px; padding: 0 16px; border-radius: 25px; background: var(--tt-accent); color: var(--tt-on-accent); font-size: 16px; font-weight: 650; --ring-gap: 2px; }
 .tt .tt-btn--small { flex: none; width: auto; min-height: 44px; padding: 0 19px; font-size: 14.5px; white-space: nowrap; }
@@ -172,7 +174,6 @@
 .tt .tt-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 60px; padding: 6px 0; text-align: left; --ring-gap: -2px; }
 .tt-row + .tt-row { border-top: 1px solid var(--tt-line); }
 .tt-row b { display: block; }
-.tt-row > .tt-still { width: 72px; height: 44px; border-radius: 12px; }
 .tt-still { display: block; overflow: hidden; background: var(--tt-film-ground); }
 .tt .tt-still svg { width: 100%; height: 100% !important; }
 
@@ -189,23 +190,68 @@
 .tt-thumb { position: relative; width: 92px; height: 56px; overflow: hidden; border-radius: 12px; }
 .tt-thumb .tt-still { height: 100%; }
 .tt-thumb small { position: absolute; left: 4px; bottom: 4px; display: flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 9px; background: color-mix(in srgb, var(--tt-scrim) 70%, transparent); color: var(--tt-white); font-size: 11.5px; font-weight: 650; }
-.tt-pickrow b { font-size: 15px; text-wrap: pretty; }
-.tt-pickrow em { font-style: normal; white-space: nowrap; }
-.tt-pickrow em svg { display: inline-block; margin: 0 3px 0 0; vertical-align: -2px; }
-.tt-pickrow .is-miss { color: var(--tt-danger); }
-.tt-pickrow .is-in { color: var(--tt-good); }
 .tt-nightcard { padding: 4px 0 18px; border-radius: 22px; background: radial-gradient(100% 70% at 50% 45%, var(--tt-night-glow), var(--tt-night) 60%, var(--tt-night-edge)); color: var(--tt-white); }
-.tt-past { text-align: right; }
-.tt-past small { display: block; color: var(--tt-faint); font-size: 12px; }
 .tt-misses { display: grid; gap: 12px; }
 .tt-misses > div { display: grid; gap: 6px; font-size: 14.5px; }
 .tt .tt-misses b { font-size: 14.5px; }
 .tt-misses .is-few { color: var(--tt-faint); }
-.tt-misses .tt-bar, .tt-missbars .tt-bar { height: 8px; }
+.tt-misses .tt-bar { height: 8px; }
 .tt-bar--coral > i { background: var(--tt-coral); }
-.tt-missbars { display: grid; gap: 6px; }
-.tt-ask > :is(.tt-missbars, .tt-chart) { flex: none; width: 104px; }
 .tt-ground { display: grid; grid-template-columns: 1fr 52%; gap: 14px; }
+
+/* ---------- iPhone: bảng dòng ---------- */
+.tt-group { display: grid; gap: 8px; min-width: 0; }
+.tt-group > * { min-width: 0; }
+.tt .tt-group__title { --c: var(--tt-faint); padding: 8px 4px 0; font-size: 14.5px; font-weight: 650; }
+.tt-group > .tt-small { padding: 0 16px; }
+.tt-panel { overflow: hidden; border-radius: 22px; background: var(--tt-surface); --ring-gap: -3px; }
+.tt-panel > * { --lead: 16px; position: relative; }
+.tt-panel > * + *::before { content: ""; position: absolute; top: 0; right: 0; left: var(--lead); height: 1px; background: var(--tt-line); }
+.tt .tt-cell { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 52px; padding: 8px 16px; font-size: 16px; text-align: left; }
+.tt button:is(.tt-cell):active { background: var(--tt-sunken); opacity: 1; }
+.tt-sign { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--sign); color: var(--tt-white); }
+.tt-cell__body { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; min-width: 0; }
+.tt-cell__body > span:first-child > * { display: block; overflow-wrap: anywhere; }
+/* Ba kiểu chữ trong một dòng: tên đậm; một điều nói về nó, xám, ở dòng dưới; giá trị xám ở cuối. */
+.tt .tt-panel :is(.tt-cell, .tt-sess) b { font-size: 16px; font-weight: 650; }
+.tt-panel :is(.tt-cell, .tt-sess) .tt-small, .tt-plain .tt-row .tt-small { font-size: 14px; font-weight: 400; }
+.tt-cell__value { margin-left: auto; color: var(--tt-faint); font-size: 15px; font-weight: 400; }
+.tt-cell__end { display: flex; flex: none; color: var(--tt-faint); }
+.tt-cell--menu:focus-within { outline: var(--ring-w) solid var(--ring); outline-offset: -3px; }
+.tt-cell__pick { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.tt .tt-cell--stroke { display: grid; grid-template-columns: 28px 1fr auto auto; gap: 8px; min-height: 60px; }
+.tt-cell--stroke > svg:first-child { justify-self: center; }
+.tt-cell--stroke b { display: block; }
+.tt-cell--stroke b svg { display: inline-block; margin-left: 7px; }
+.tt-sess { display: grid; grid-template-columns: 64px 1fr; align-items: start; gap: 12px; padding: 12px 16px; }
+.tt-panel > .tt-sess { --lead: 92px; }
+.tt-panel > .tt-cell { --lead: 58px; }
+.tt-panel > .tt-cell--plain { --lead: 16px; }
+.tt-panel > .tt-cell--stroke { --lead: 52px; }
+.tt .tt-sess > .tt-still { width: 64px; height: 42px; border-radius: 12px; }
+.tt .tt-still--court { background: var(--tt-night-glow); }
+.tt-sess > span:last-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
+.tt-sess > span > span:not(.tt-tags) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; }
+.tt .tt-panel .tt-sess b { overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.tt-sess > span > span:first-child > b:first-child { min-width: 0; }
+.tt-sess > span > span:first-child { flex-wrap: nowrap; column-gap: 6px; }
+.tt-sess > span > span > :last-child:not(:first-child) { flex: none; white-space: nowrap; }
+.tt-sess > span > .tt-tags { margin-top: 6px; }
+.tt-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tt-cap { display: flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 14px; background: var(--tt-tile); color: var(--tt-faint); font-size: 13px; font-weight: 650; white-space: nowrap; }
+.tt-cap.is-on { background: color-mix(in srgb, var(--tt-good) 16%, transparent); color: var(--tt-good); }
+.tt-cap i { position: relative; display: flex; }
+.tt-cap:not(.is-on) i::after { content: ""; position: absolute; top: 50%; left: -1px; right: -1px; height: 1.5px; background: currentColor; transform: rotate(-40deg); }
+.tt-panel > .tt-cell--pick { --lead: 120px; }
+.tt .tt-cell--pick { display: grid; grid-template-columns: 92px 1fr; }
+.tt-cell--pick > span:last-child { display: grid; gap: 3px; min-width: 0; }
+.tt-cell--pick > span:last-child > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; }
+.tt-panel__part { display: grid; gap: 10px; padding: 16px; font-size: 14.5px; }
+.tt-panel__part > * { min-width: 0; }
+.tt .tt-choice--small { flex: none; padding: 3px; background: var(--tt-tile); }
+.tt .tt-choice--small button { min-width: 56px; min-height: 34px; }
+.tt-plain > .tt-group ~ .tt-group, .tt-plain > .tt-group ~ .tt-small { margin-top: 16px; }
+.tt-plain > .tt-chips ~ .tt-group, .tt-plain > .tt-side ~ .tt-group { margin-top: 12px; }
 
 /* ---------- iPhone: một buổi ---------- */
 .tt-p__body > .tt-hero:has(.tt-courtbox) { padding-top: 0; }
@@ -240,7 +286,6 @@
 .tt-counts { gap: 8px 20px; color: var(--tt-faint); font-size: 13px; }
 .tt .tt-counts button { padding: 0; color: inherit; font-size: inherit; font-weight: 500; text-align: left; }
 .tt-counts strong { display: block; font-size: 21px; letter-spacing: -.02em; line-height: 1.2; }
-.tt .tt-line { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; min-height: 44px; padding: 0; font-size: 15px; font-weight: 650; text-align: left; }
 .tt-plain { padding: 108px var(--pad) 24px; }
 .tt-band { position: absolute; z-index: 3; top: 0; left: 0; right: 0; height: 98px; background: var(--tt-night); }
 .tt-chips { display: flex; flex: none; gap: 7px; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; }
@@ -338,10 +383,6 @@ html.k-pointer :is(.tt-curve, .tt-seek):has(input:focus-visible) { outline: none
 
 /* ---------- iPhone: đoạn có bóng, nhịp tim, chuẩn bị quay, tài khoản ---------- */
 .tt .tt-line-box svg { width: 100%; height: auto !important; }
-.tt .tt-line--two { width: 100%; }
-.tt .tt-doubts .tt-line { width: 100%; }
-.tt-line--two b, .tt-line--two .tt-small { display: block; }
-.tt-line--two .tt-small { font-weight: 500; }
 .tt-missed { display: flex; align-items: center; gap: 6px; }
 .tt-missed svg { color: var(--tt-coral); }
 .tt-room { height: 98px; }
@@ -357,6 +398,8 @@ html.k-pointer :is(.tt-curve, .tt-seek):has(input:focus-visible) { outline: none
 .tt-toggle[aria-checked=true] i { background: var(--tt-jade); }
 .tt-toggle[aria-checked=true] i::after { transform: translateX(20px); }
 .tt-value { min-height: 34px; font-size: 14.5px; }
+.tt .tt-value > b { color: var(--tt-faint); font-weight: 500; }
+.tt .tt-value--row > b { color: var(--tt-ink); font-size: 16px; font-weight: 650; }
 .tt-form { display: flex; flex-direction: column; gap: 14px; }
 .tt-form > * { flex: none; }
 .tt-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
@@ -427,12 +470,6 @@ html.k-pointer :is(.tt-curve, .tt-seek):has(input:focus-visible) { outline: none
 .tt-piles .is-net i { border: 2.7px solid var(--tt-coral); background: none; }
 .tt-piles span { color: var(--tt-faint); font-size: 13px; }
 .tt-piles b { color: var(--tt-ink); }
-.tt-ask { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--tt-line); }
-.tt-ask > div:first-child { display: grid; flex: 1; gap: 3px; }
-.tt-ask .is-waiting { color: var(--tt-faint); }
-.tt-towards { display: grid; flex: none; grid-template-columns: 1fr auto; gap: 5px; width: 104px; color: var(--tt-faint); font-size: 12.5px; }
-.tt-towards .tt-bar { grid-column: 1 / -1; }
-.tt-bar--faint > i { background: var(--tt-faint); }
 .tt-unsure { display: grid; gap: 10px; margin: 18px 0 14px; padding: 0 var(--pad); }
 .tt-unsure strong { color: var(--tt-night-amber); font-size: 40px; line-height: 1; }
 .tt-unsure .tt-bar { height: 16px; border-radius: 8px; background: var(--tt-glass); }
@@ -457,13 +494,17 @@ html.k-pointer :is(.tt-curve, .tt-seek):has(input:focus-visible) { outline: none
   .tt-dots b { font-size: 14.5px; white-space: nowrap; }
   .tt-dots strong { font-size: 20px; }
   .tt-thumb { width: 76px; height: 50px; }
-  .tt-pickrow b { font-size: 14px; }
+  .tt .tt-cell--pick { grid-template-columns: 76px 1fr; }
+  .tt-panel > .tt-cell--pick { --lead: 104px; }
   .tt-misses > div, .tt .tt-misses b { font-size: 13.5px; }
   .tt-facts > div { grid-template-columns: 1fr 27% 5.2em; }
   .tt-legend { gap: 4px 10px; font-size: 13px; }
   .tt-weeks { gap: 6px; }
   .tt-weeks span { font-size: 10.5px; }
-  .tt-row > .tt-still { width: 56px; height: 40px; }
+  .tt .tt-cell { font-size: 14.5px; }
+  .tt-cell__value { font-size: 13.5px; }
+  .tt-sess { font-size: 14px; }
+  .tt .tt-panel .tt-sess b { font-size: 14px; }
   .tt .tt-row { gap: 10px; }
   .tt-row b { font-size: 14px; }
   .tt-glass-pick { padding: 0 6px 0 10px; }
@@ -502,6 +543,23 @@ html.k-pointer :is(.tt-curve, .tt-seek):has(input:focus-visible) { outline: none
   .tt-keys { padding-inline: 10px; }
   .tt-keys > span { gap: 4px; }
   .tt-row .tt-small { font-size: 12px; }
+  .tt .tt-cell { gap: 10px; padding-inline: 12px; }
+  .tt-panel > .tt-cell { --lead: 52px; }
+  .tt-panel > .tt-cell--plain { --lead: 12px; }
+  .tt-panel > .tt-cell--stroke { --lead: 34px; }
+  .tt .tt-cell--stroke { grid-template-columns: 14px 1fr auto auto; gap: 8px; padding-inline: 12px 10px; }
+  .tt-sess { gap: 8px; padding-inline: 10px; grid-template-columns: 48px 1fr; }
+  .tt-panel > .tt-sess { --lead: 66px; }
+  .tt .tt-sess > .tt-still { width: 48px; height: 36px; }
+  .tt .tt-panel .tt-sess b { font-size: 12.5px; }
+  .tt .tt-panel .tt-cell b { font-size: 14.5px; }
+  .tt-panel .tt-sess .tt-small { font-size: 12px; }
+  .tt-panel .tt-cell .tt-small { font-size: 12.5px; }
+  .tt-panel .tt-cell--stroke .tt-small { font-size: 11.5px; }
+  .tt .tt-cell--pick { grid-template-columns: 72px 1fr; }
+  .tt-panel > .tt-cell--pick { --lead: 94px; }
+  .tt-cell--pick .tt-thumb { width: 72px; }
+  .tt .tt-choice--small button { min-width: 40px; font-size: 12.5px; }
   .tt-goals > div { gap: 8px; }
   .tt-piles > div > div { grid-template-rows: repeat(5, 7px); }
   .tt-piles i { width: 7px; height: 7px; }
@@ -541,6 +599,7 @@ html.k-pointer :is(.tt-curve, .tt-seek):has(input:focus-visible) { outline: none
 .tt-ask { --ring: var(--tt-white); position: absolute; z-index: 4; left: 10px; right: 10px; bottom: 10px; display: grid; gap: 8px; padding: 18px 14px 14px; border-radius: 34px; background: var(--tt-night-edge); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--tt-black) 55%, transparent); color: var(--tt-white); text-align: center; }
 .tt .tt-black { --ring: var(--tt-white); display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 14px; width: 100%; padding: 24px 24px 44px; background: var(--tt-black); color: var(--tt-night-faint); font-size: 14px; }
 .tt-option { display: grid; gap: 6px; font-size: 14px; }
+.tt-option > p { font-size: 16px; font-weight: 650; }
 .tt-choice { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 24px; background: var(--tt-tile); }
 .tt .tt-choice button { min-height: 44px; padding: 0 4px; border-radius: 20px; font-size: 13.5px; font-weight: 650; }
 .tt .tt-choice [aria-pressed=true] { background: var(--tt-accent); color: var(--tt-on-accent); }
