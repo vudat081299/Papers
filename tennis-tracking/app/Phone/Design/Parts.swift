@@ -192,11 +192,11 @@ extension View {
             .overlay(alignment: .top) { Hairline() }
     }
 
-    /// The one main button of a page, floating over its end.
-    func mainAction<Action: View>(@ViewBuilder _ action: () -> Action) -> some View {
+    /// The one main button of a page, floating over its end. `isShown`: without a button nothing fades out either.
+    func mainAction<Action: View>(isShown: Bool = true, @ViewBuilder _ action: () -> Action) -> some View {
         let action = action()
         return safeAreaInset(edge: .bottom, spacing: 0) {
-            action.buttonStyle(.primary).padding(.horizontal, Space.page).padding(.top, Space.xl).padding(.bottom, Space.s).fadesOutBelow()
+            if isShown { action.buttonStyle(.primary).padding(.horizontal, Space.page).padding(.top, Space.xl).padding(.bottom, Space.s).fadesOutBelow() }
         }
     }
 

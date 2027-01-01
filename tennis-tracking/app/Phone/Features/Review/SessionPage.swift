@@ -62,7 +62,7 @@ struct SessionPage: View {
             details
             if sources.isComplete { data(sources) }
         }
-        .mainAction { if let action = actions.first { Button { run(action) } label: { Label(action.title, systemImage: action.symbol) } } }
+        .mainAction(isShown: !actions.isEmpty) { if let action = actions.first { Button { run(action) } label: { Label(action.title, systemImage: action.symbol) } } }
         .task(id: Basis(rows: model.rows, drill: bundle.info.drill)) { comparisons = await model.comparisons() }
         .onChange(of: SessionSummary.counts(model.rows)) { _, counts in
             // A correction can empty the chosen kind.
