@@ -349,7 +349,7 @@
         var yes = false, d = Kit.modal.create({
           title: 'Whose sessions are these?', body: h('p', null, U.say(T.whose[why], { name: name })), center: true, foot: h('div', { class: 'k-btns' }, [
             h('button', { class: 'k-btn', type: 'button', onclick: function () { yes = true; Kit.modal.close(d); } }, 'Same player'),
-            h('button', { class: 'k-btn k-btn--primary', type: 'button', onclick: function () { Kit.modal.close(d); } }, 'Someone else')
+            h('button', { class: 'k-btn k-btn--primary', type: 'button', autofocus: true, onclick: function () { Kit.modal.close(d); } }, 'Someone else')
           ])
         });
         d.addEventListener('close', function () { d.remove(); ok(yes); });
@@ -413,10 +413,7 @@
         .then(function () { if (b) { b.disabled = false; b.removeAttribute('aria-busy'); } });
     }
     function sure(title, text, act) {
-      var yes = h('button', { class: 'k-btn k-btn--danger k-btn--primary', type: 'button', onclick: function () { Kit.modal.close(d); act(); } }, title),
-        no = h('button', { class: 'k-btn', type: 'button', onclick: function () { Kit.modal.close(d); } }, 'Keep');
-      var d = Kit.modal.create({ title: title, body: h('p', null, text), center: true, foot: h('div', { class: 'k-btns' }, [yes, no]) });
-      Kit.modal.open(d);
+      Kit.modal.confirm({ title: title, text: text, safe: 'Keep', action: title, destructive: true }).then(function (yes) { if (yes) act(); });
     }
     function drop(gone) {
       var ids = gone.map(function (s) { return s.id; }),
@@ -429,15 +426,15 @@
     }
     /** Xoá một buổi của tài khoản khỏi máy chủ. Chờ máy chủ nhận rồi mới đóng hộp hỏi. */
     function removeOne(s) {
-      var A = T.account, bad = h('p', { class: 'td-acct__bad', role: 'alert' }), yes = h('button', { class: 'k-btn k-btn--danger k-btn--primary', type: 'button', onclick: function () {
-        bad.textContent = ''; yes.disabled = true; yes.setAttribute('aria-busy', 'true');
-        cloud.remove(s.id).then(function () { Kit.modal.close(d); if (sid === s.id) { sid = null; sync(); } tell([['ok', U.say(A.dropped, { date: U.vnDate(s.start) })]]); }, function (e) {
-          yes.disabled = false; yes.removeAttribute('aria-busy'); bad.textContent = A.errors[e.code] || A.errors.other;
-        });
-      } }, 'Delete from web'), no = h('button', { class: 'k-btn', type: 'button', onclick: function () { Kit.modal.close(d); } }, 'Keep');
-      var d = Kit.modal.create({ title: 'Delete from web', body: h('div', null, [h('p', null, U.say(A.dropAsk, { date: U.vnDate(s.start) })), bad]), center: true, foot: h('div', { class: 'k-btns' }, [yes, no]) });
-      d.addEventListener('close', function () { d.remove(); });
-      Kit.modal.open(d);
+      var A = T.account;
+      Kit.modal.confirm({
+        title: 'Delete from web', text: U.say(A.dropAsk, { date: U.vnDate(s.start) }), safe: 'Keep', action: 'Delete from web', destructive: true,
+        run: function () { return cloud.remove(s.id); }, fail: function (e) { return A.errors[e.code] || A.errors.other; }
+      }).then(function (yes) {
+        if (!yes) return;
+        if (sid === s.id) { sid = null; sync(); }
+        tell([['ok', U.say(A.dropped, { date: U.vnDate(s.start) })]]);
+      });
     }
     function ask() {
       sure('Clear data', U.say(T.clearAsk, { n: mine.sessions.size }), function () {

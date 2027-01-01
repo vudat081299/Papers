@@ -27,9 +27,9 @@
     /* ---------- popup ---------- */
     function open(what, note) {
       if (!box) { box = Kit.modal.create({ title: ' ', body: h('div'), center: true }); box.classList.add('td-acct__box'); title = Kit.$('.k-modal__title', box); }
-      title.textContent = { signIn: 'Sign in', signUp: 'Create account', forgot: 'Reset password', password: 'New password', manage: 'Account', sent: 'Check your email', remove: 'Delete account' }[what];
+      title.textContent = { signIn: 'Sign in', signUp: 'Create account', forgot: 'Reset password', password: 'New password', manage: 'Account', sent: 'Check your email' }[what];
       title.lang = 'en';
-      Kit.$('.k-modal__body', box).replaceChildren({ manage: manage, sent: sent, remove: remove }[what] ? { manage: manage, sent: sent, remove: remove }[what](note) : form(what, note));
+      Kit.$('.k-modal__body', box).replaceChildren({ manage: manage, sent: sent }[what] ? { manage: manage, sent: sent }[what](note) : form(what, note));
       if (!box.open) Kit.modal.open(box);
       var first = Kit.$('input', box);
       if (first) setTimeout(function () { first.focus(); }, 60);
@@ -60,11 +60,12 @@
     function sent(text) { return h('div', { class: 'td-acct__form' }, [h('p', null, text), h('div', { class: 'k-btns' }, [link('Back to sign in', 'signIn')])]); }
     function manage() {
       return h('div', { class: 'td-acct__form' }, [h('p', null, [h('b', null, (TD.cloud.user() || {}).email), h('br'), A.manage]),
-        h('div', { class: 'k-btns' }, [h('button', { class: 'k-btn', type: 'button', lang: 'en', onclick: function () { TD.cloud.signOut(); close(); } }, 'Sign out'), h('button', { class: 'k-btn', type: 'button', lang: 'en', onclick: function () { open('password'); } }, 'Change password'), h('button', { class: 'k-btn k-btn--danger', type: 'button', lang: 'en', onclick: function () { open('remove'); } }, 'Delete account')])]);
+        h('div', { class: 'k-btns' }, [h('button', { class: 'k-btn', type: 'button', lang: 'en', onclick: function () { TD.cloud.signOut(); close(); } }, 'Sign out'), h('button', { class: 'k-btn', type: 'button', lang: 'en', onclick: function () { open('password'); } }, 'Change password'), h('button', { class: 'k-btn k-btn--danger', type: 'button', lang: 'en', onclick: remove }, 'Delete account')])]);
     }
     function remove() {
-      var bad = h('p', { class: 'td-acct__bad', role: 'alert' }), yes = h('button', { class: 'k-btn k-btn--danger k-btn--primary', type: 'button', lang: 'en', onclick: function () { run(yes, bad, TD.cloud.remove, function () { close(); o.said('ok', A.removed); }); } }, 'Delete account');
-      return h('div', { class: 'td-acct__form' }, [h('p', null, U.say(A.removeAsk, { email: (TD.cloud.user() || {}).email })), bad, h('div', { class: 'k-btns' }, [yes, h('button', { class: 'k-btn', type: 'button', lang: 'en', onclick: close }, 'Keep')])]);
+      close();
+      Kit.modal.confirm({ title: 'Delete account', text: U.say(A.removeAsk, { email: (TD.cloud.user() || {}).email }), safe: 'Keep', action: 'Delete account', destructive: true, run: TD.cloud.remove, fail: why })
+        .then(function (yes) { if (yes) o.said('ok', A.removed); });
     }
     /** Trang vừa mở từ link trong email. */
     function landed(a) {
