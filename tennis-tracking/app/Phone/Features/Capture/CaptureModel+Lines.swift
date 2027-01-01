@@ -48,6 +48,7 @@ extension CaptureModel {
     func useCalibration(_ record: CalibrationRecord, on still: Snapshot) async {
         camera.use(record, on: still.image, from: stand)
         await remember(record, still)
+        if phase == .ready { moves.wake() }
         guard isRecording, let id = recording?.info.sessionID else { return }
         do {
             if let from = await moves.mark(on: still) {
@@ -85,7 +86,7 @@ extension CaptureModel {
     func noteMove(from: Double, settled: Double) async {
         guard let id = recording?.info.sessionID else { return }
         Log.note(.session, "the phone was moved")
-        // A ball may fly anywhere now; where the court was in the old picture says nothing.
+        // Where the court was in the old picture says nothing, so balls are looked for again once it is known.
         engine.use(nil)
         do {
             try await app.repository.forgetLines(from: from, settled: settled, because: CalibrationRecord.moved, session: id)

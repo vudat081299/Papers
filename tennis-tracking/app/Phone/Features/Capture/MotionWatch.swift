@@ -15,13 +15,21 @@ final class MotionWatch: @unchecked Sendable {
     }()
     private let lock = NSLock()
     private var felt = CameraStillness()
+    private var ahead = 0.0
 
     /// `nil` when the phone cannot feel it, as on the simulator.
     var stillness: CameraStillness? { manager.isDeviceMotionAvailable ? lock.withLock { felt } : nil }
 
+    /// Also when it cannot tell, or is not asked to feel now.
+    var isStill: Bool {
+        guard manager.isDeviceMotionActive else { return true }
+        return lock.withLock { felt.isCalm(at: ProcessInfo.processInfo.systemUptime + ahead) }
+    }
+
     /// `ahead`: what the clock of the film shows more than the time since the phone was switched on.
     func start(ahead: Double) {
         guard manager.isDeviceMotionAvailable, !manager.isDeviceMotionActive else { return }
+        lock.withLock { self.ahead = ahead }
         manager.deviceMotionUpdateInterval = 0.1
         manager.startDeviceMotionUpdates(to: queue) { [weak self] motion, _ in
             guard let self, let motion else { return }
