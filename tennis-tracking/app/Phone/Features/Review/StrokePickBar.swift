@@ -27,7 +27,7 @@ struct StrokePickBar: View {
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .padding(.horizontal, Space.l)
             .padding(.vertical, Space.xs)
-            .background(Palette.surface.ignoresSafeArea(edges: .bottom))
+            .background(Palette.surface.ignoresSafeArea(edges: [.bottom, .horizontal]))
         }
     }
 

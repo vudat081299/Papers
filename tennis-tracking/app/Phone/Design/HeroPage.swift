@@ -22,28 +22,42 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
     private var isScrolled: Bool { pageTop <= stripBottom }
 
     var body: some View {
+        // The grounds reach the edges of the phone, the words stay clear of its notch. On its side both are far apart.
+        GeometryReader { proxy in
+            let insets = proxy.safeAreaInsets
+            // On its side a phone shows no clock, and nothing else keeps the first line away from the edge.
+            let top = max(0, Space.l - insets.top)
+            scroll(insets, top: top)
+                .overlay(alignment: .top) { strip(insets, top: top) }
+                .ignoresSafeArea(.container, edges: .horizontal)
+        }
+        .background(ground)
+        .onPreferenceChange(PageTop.self) { top in Task { @MainActor in pageTop = top } }
+        .onPreferenceChange(StripBottom.self) { bottom in Task { @MainActor in stripBottom = bottom } }
+    }
+
+    private func scroll(_ insets: EdgeInsets, top: CGFloat) -> some View {
         ScrollView {
             VStack(spacing: 0) {
                 hero
+                    .besideNotch(insets)
+                    .padding(.top, top)
                     .foregroundStyle(Palette.onNight)
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, Radius.page + Space.l)
                     .background(alignment: .top) { if isBelowBand { BandFade() } }
                     .background { NightGround().padding(.top, -NightGround.above) }
-                page
+                page(insets)
             }
         }
-        .background(ground)
-        .overlay(alignment: .top) { strip }
-        .onPreferenceChange(PageTop.self) { top in Task { @MainActor in pageTop = top } }
-        .onPreferenceChange(StripBottom.self) { bottom in Task { @MainActor in stripBottom = bottom } }
     }
 
-    private var page: some View {
+    private func page(_ insets: EdgeInsets) -> some View {
         VStack(alignment: .leading, spacing: 0) { content }
             .foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Space.page)
+            .besideNotch(insets)
             .padding(.top, 22)
             .padding(.bottom, Space.xl)
             .background {
@@ -64,9 +78,11 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
         .ignoresSafeArea()
     }
 
-    private var strip: some View {
+    private func strip(_ insets: EdgeInsets, top: CGFloat) -> some View {
         VStack(spacing: 0) {
             compact
+                .besideNotch(insets)
+                .padding(.top, top)
                 .foregroundStyle(Palette.onNight)
                 .frame(maxWidth: .infinity)
                 .background { GeometryReader { proxy in Color.clear.preference(key: StripBottom.self, value: proxy.frame(in: .global).maxY) } }
@@ -80,6 +96,10 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
         .accessibilityElement(children: isScrolled ? .contain : .ignore)
         .accessibilityHidden(!isScrolled)
     }
+}
+
+private extension View {
+    func besideNotch(_ insets: EdgeInsets) -> some View { padding(.leading, insets.leading).padding(.trailing, insets.trailing) }
 }
 
 extension HeroPage where Compact == NoStrip {

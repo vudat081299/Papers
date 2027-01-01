@@ -9,6 +9,7 @@ extension Gallery {
         GalleryPage("answers-waiting") { _ in answers(.waiting) },
         GalleryPage("answers-first-day") { _ in answers(.nothing) },
         GalleryPage("answers-found") { _ in answers(.found) },
+        GalleryPage("answers-wide", isWide: true) { _ in answers(.found) },
         GalleryPage("answers-same") { _ in answers(.same) },
         GalleryPage("answers-scrolled") { _ in answers(.found, isScrolled: true) },
         GalleryPage("answers-questions") { _ in questions(Samples.known) },
