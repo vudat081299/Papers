@@ -424,7 +424,7 @@ Biểu đồ từ số liệu. Demo: [kit.html#demo-chart-bar](kit.html#demo-cha
 
 ### `data-figure` <!-- #data-figure -->
 
-Hình dựng từ dữ liệu: component của một ngành (`common/ui/fields/<ngành>/`) hoặc `labelled` của bộ chung.
+Hình dựng từ dữ liệu: component của một ngành (`common/ui/fields/<ngành>/`) hoặc `labelled`, [`data-check`](#data-check), [`uml-*`](#uml) của bộ chung.
 
 ```json
 {"type": "data-figure", "name": "bio-punnett", "label": "Punnett square", "title": "Aa × Aa",
@@ -444,6 +444,19 @@ Bảng dữ liệu bôi đỏ cột, ô sai. Demo: [kit.html#data-check](kit.htm
  "caption": "Bấm ô đỏ để xem vì sao."}
 ```
 Trường của `data`: [`README.md`](README.md#data-check), mục Data check. Chữ trong `data` là chữ thường, không đọc cú pháp trong dòng.
+
+### `uml-*` <!-- #uml -->
+
+Sơ đồ phân tích thiết kế: `uml-key`, `uml-map`, `uml-usecase`, `uml-sequence`, `uml-activity`, `uml-decision`, `uml-state`, `uml-class`, `uml-layers`. Chọn hình nào: [`README.md`](README.md#uml), mục System diagrams.
+
+```json
+{"type": "data-figure", "name": "uml-class", "label": "Class", "title": "A book has many copies",
+ "data": {"label": "Sách và bản in", "columns": [["Book"], ["Copy"]],
+          "classes": {"Book": {"icon": "server", "attrs": ["PK isbn: text"]}, "Copy": {"icon": "server", "attrs": ["PK id: uuid", "FK isbn: text"]}},
+          "links": [{"from": "Book", "to": "Copy", "kind": "own", "n": "1..*"}]},
+ "caption": "Hình thoi đặc: chứa."}
+```
+Trường của `data`: mục của từng hình trong [`README.md`](README.md#uml). Chữ trong `data` là chữ thường, không đọc cú pháp trong dòng.
 
 ### `el` <!-- #el -->
 

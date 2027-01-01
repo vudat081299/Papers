@@ -68,7 +68,17 @@
     { name: 'chart', files: ['js/components/chart.js'], sel: '[data-k-chart]', deps: ['viz'] },
     { name: 'data-figure', files: ['js/components/data-figure.js'], sel: 'figure.k-viz > script[type="application/json"]', deps: ['viz'] },   // hình dựng từ dữ liệu: mọi component ngành và labelled
     { name: 'labelled', files: ['js/components/labelled.js'], sel: '.k-labelled', deps: ['data-figure'] },
-    { name: 'data-check', files: ['js/components/data-check.js'], sel: '.k-data-check', deps: ['data-figure'] }
+    { name: 'data-check', files: ['js/components/data-check.js'], sel: '.k-data-check', deps: ['data-figure'] },
+    { name: 'uml-base', files: ['js/components/uml-base.js'], sel: '[class*=k-uml-]', deps: ['viz'] },   // phần chung của bộ sơ đồ uml-*
+    { name: 'uml-key', files: ['js/components/uml-key.js'], sel: '.k-uml-key', deps: ['data-figure', 'uml-base'] },
+    { name: 'uml-map', files: ['js/components/uml-map.js'], sel: '.k-uml-map', deps: ['data-figure', 'uml-base'] },
+    { name: 'uml-usecase', files: ['js/components/uml-usecase.js'], sel: '.k-uml-usecase', deps: ['data-figure', 'uml-base'] },
+    { name: 'uml-activity', files: ['js/components/uml-activity.js'], sel: '.k-uml-activity', deps: ['data-figure', 'uml-base'] },
+    { name: 'uml-decision', files: ['js/components/uml-decision.js'], sel: '.k-uml-decision', deps: ['data-figure', 'uml-base'] },
+    { name: 'uml-state', files: ['js/components/uml-state.js'], sel: '.k-uml-state', deps: ['data-figure', 'uml-base'] },
+    { name: 'uml-class', files: ['js/components/uml-class.js'], sel: '.k-uml-class', deps: ['data-figure', 'uml-base'] },
+    { name: 'uml-layers', files: ['js/components/uml-layers.js'], sel: '.k-uml-layers', deps: ['data-figure', 'uml-base'] },
+    { name: 'uml-sequence', files: ['js/components/uml-sequence.js'], sel: '.k-uml-sequence', deps: ['data-figure', 'uml-base', 'stepper'] }
   ];
   var byName = {};
   MANIFEST.forEach(function (m) { byName[m.name] = m; });

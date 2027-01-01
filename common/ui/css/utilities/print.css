@@ -13,6 +13,11 @@
   details::details-content { content-visibility: visible; height: auto; opacity: 1; }
   .k-stepper__step[hidden], .k-tabs__panel[hidden] { display: block !important; }
   .k-stepper__step + .k-stepper__step { border-top: 1px dashed var(--line); }
+  .k-uml__steps, .k-uml__read { position: static !important; box-shadow: none !important; }
+  .k-uml__read > .k-viz__info { max-height: none; }
+  .k-uml__close { display: none !important; }
+  .k-uml__svg .k-uml__part { opacity: 1 !important; }
+  .k-uml { break-inside: auto; }      /* sơ đồ cao hơn một trang giấy thì được ngắt */
   .k-stepper, .k-stepper__steps { min-height: 0 !important; }
   .k-tabs__panel[data-label]::before { content: attr(data-label); display: block; margin-bottom: var(--s2); color: var(--ink); font: 650 var(--fs-body)/1.35 var(--display); }
   .k-sheet, .k-sheet__scroll, .k-tablewrap, [data-k-scroll-x], pre { max-height: none !important; overflow: visible !important; -webkit-mask: none !important; mask: none !important; }
