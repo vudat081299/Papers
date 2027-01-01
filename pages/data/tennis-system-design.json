@@ -281,8 +281,8 @@
          10
         ],
         "nudge": [
-         -54,
-         -28
+         10,
+         0
         ]
        }
       ],
@@ -659,8 +659,8 @@
          0
         ],
         "slimNudge": [
-         -98,
-         0
+         -114,
+         -4
         ]
        },
        {
@@ -670,6 +670,10 @@
         "title": "Run trial",
         "sides": "bottom left",
         "slimSides": "bottom left",
+        "slimNudge": [
+          -6,
+          16
+        ],
         "facts": [
          [
           "What",
@@ -6614,16 +6618,8 @@
         {
          "id": "setup",
          "lane": "player",
-         "text": "Đặt máy, mở màn quay",
-         "info": "Chọn chỗ đứng của máy. Đánh dấu vạch sân được luôn, hoặc để sau buổi. Tay cầm vợt và tay đeo Watch lấy từ Cài đặt của iPhone."
-        }
-       ],
-       [
-        {
-         "id": "go",
-         "lane": "player",
-         "text": "Bấm Start",
-         "info": "Một lần, ở iPhone."
+         "text": "Đặt máy, bấm Start",
+         "info": "Chọn chỗ đứng của máy. Đánh dấu vạch sân được luôn, hoặc để sau buổi. Tay cầm vợt và tay đeo Watch lấy từ Cài đặt của iPhone. Start chỉ bấm một lần, ở iPhone."
         }
        ],
        [
@@ -6637,7 +6633,7 @@
        [
         {
          "id": "fork",
-         "lane": "watch",
+         "lane": "player",
          "to": "phone",
          "kind": "bar"
         }
@@ -6658,41 +6654,10 @@
        ],
        [
         {
-         "id": "join",
-         "lane": "watch",
-         "to": "phone",
-         "kind": "bar"
-        }
-       ],
-       [
-        {
-         "id": "clap",
-         "lane": "player",
-         "text": "Vỗ tay ba cái",
-         "info": "Khi cả hai máy đã ghi. Ba tiếng vỗ giúp hai máy khớp giờ, chỉ cần làm một lần."
-        }
-       ],
-       [
-        {
          "id": "play",
          "lane": "player",
-         "text": "Chơi",
-         "info": "Hai máy vẫn ghi cho tới khi bấm Stop."
-        }
-       ],
-       [
-        {
-         "id": "rest",
-         "lane": "player",
-         "text": "Nghỉ giữa buổi?",
-         "info": "Nghỉ lâu thì nên tạm dừng để iPhone nguội và đỡ tốn pin.",
-         "kind": "ask"
-        },
-        {
-         "id": "pause",
-         "lane": "phone",
-         "text": "Tạm dừng, rồi quay tiếp",
-         "info": "Camera tắt hẳn, Watch vẫn ghi. Quay tiếp thì không phải vỗ tay lại."
+         "text": "Vỗ tay ba cái, rồi chơi",
+         "info": "Ba tiếng vỗ giúp hai máy khớp giờ, chỉ cần làm một lần. Hai máy ghi cho tới khi bấm Stop. Nghỉ lâu thì nên bấm Tạm dừng cho iPhone nguội và đỡ tốn pin: camera tắt hẳn, Watch vẫn ghi, quay tiếp thì không phải vỗ tay lại."
         }
        ],
        [
@@ -6701,6 +6666,14 @@
          "lane": "player",
          "text": "Bấm Stop",
          "info": "Ở iPhone, hoặc “Dừng cả hai” ở Watch. Dừng xong, Watch lưu một buổi tập vào Sức khoẻ của Apple."
+        }
+       ],
+       [
+        {
+         "id": "join",
+         "lane": "player",
+         "to": "phone",
+         "kind": "bar"
         }
        ],
        [
@@ -6738,19 +6711,9 @@
         {
          "id": "recv",
          "lane": "cloud",
-         "text": "BE nhận",
-         "info": "Số liệu buổi nằm trên BE.",
+         "text": "BE nhận, Dashboard hiện",
+         "info": "Số liệu buổi nằm trên BE. Dashboard thấy buổi ở lần hỏi kế tiếp, trong chừng {{poll}}.",
          "icon": "server"
-        }
-       ],
-       [
-        null,
-        {
-         "id": "show",
-         "lane": "cloud",
-         "text": "Dashboard hiện",
-         "info": "Dashboard thấy buổi ở lần hỏi kế tiếp, trong chừng {{poll}}.",
-         "icon": "web"
         }
        ],
        [
@@ -6778,10 +6741,6 @@
        ],
        [
         "setup",
-        "go"
-       ],
-       [
-        "go",
         "open"
        ],
        [
@@ -6797,6 +6756,14 @@
         "film"
        ],
        [
+        "fork",
+        "play"
+       ],
+       [
+        "play",
+        "stop"
+       ],
+       [
         "wrec",
         "join"
        ],
@@ -6805,36 +6772,11 @@
         "join"
        ],
        [
+        "stop",
+        "join"
+       ],
+       [
         "join",
-        "clap"
-       ],
-       [
-        "clap",
-        "play"
-       ],
-       [
-        "play",
-        "rest"
-       ],
-       [
-        "rest",
-        "pause",
-        "Yes",
-        "side"
-       ],
-       [
-        "pause",
-        "play",
-        "",
-        "back"
-       ],
-       [
-        "rest",
-        "stop",
-        "No"
-       ],
-       [
-        "stop",
         "close"
        ],
        [
@@ -6857,10 +6799,6 @@
        ],
        [
         "recv",
-        "show"
-       ],
-       [
-        "show",
         "read"
        ],
        [
@@ -6874,7 +6812,7 @@
        ]
       ]
      },
-     "caption": "Use cases: [Record session](#use-record-session) · [Stop session](#use-stop-session) · [Analyse session](#use-analyse-session) · [See conclusions](#use-see-conclusions). Không có Watch: iPhone vẫn quay và tìm đoạn có bóng, nhưng không có từng cú. Chỉ có Watch: phần của iPhone chỉ còn phân tích."
+     "caption": "Use cases: [Record session](#use-record-session) · [Pause session](#use-pause-session) · [Stop session](#use-stop-session) · [Analyse session](#use-analyse-session) · [See conclusions](#use-see-conclusions). Không có Watch: iPhone vẫn quay và tìm đoạn có bóng, nhưng không có từng cú. Chỉ có Watch: phần của iPhone chỉ còn phân tích."
     }
    ]
   },
@@ -8045,7 +7983,7 @@
              },
              {
               "kind": "ask",
-              "text": "Camera, Xem trực tiếp đều đóng, và app đang mở?",
+              "text": "App mở, camera và Xem trực tiếp đóng?",
               "info": "Phân tích tốn máy, nên nhường camera và màn trực tiếp. Rời app thì dừng, mở lại thì làm tiếp. Mỗi lúc chỉ phân tích một buổi.",
               "exits": [
                "Xếp hàng chờ"
@@ -8054,12 +7992,11 @@
              {
               "kind": "act",
               "text": "1 · Ghép các đoạn video",
-              "sub": "chỉ khi video có từ hai đoạn",
-              "info": "Làm trước mọi việc khác, kể cả khi file của Watch còn đang về."
+              "info": "Chỉ làm khi video có từ hai đoạn. Làm trước mọi việc khác, kể cả khi file của Watch còn đang về."
              },
              {
               "kind": "ask",
-              "text": "Đủ số đo của Watch, hoặc buổi không có Watch?",
+              "text": "Đủ số đo của Watch, hoặc không có Watch?",
               "info": "Đủ nghĩa là mọi file trong bản kê đã nằm ở iPhone. Không cần chờ file cú giật.",
               "exits": [
                "Chờ file từ Watch"
@@ -8083,14 +8020,12 @@
              {
               "kind": "act",
               "text": "2 · Khớp giờ Watch và video",
-              "sub": "bỏ qua nếu không có video",
-              "info": "Dùng tiếng vỗ tay và tiếng đánh, có trong cả hai máy. Khớp không được thì vẫn đi tiếp và hỏi sau."
+              "info": "Bỏ qua nếu không có video. Dùng tiếng vỗ tay và tiếng đánh, có trong cả hai máy. Khớp không được thì vẫn đi tiếp và hỏi sau."
              },
              {
               "kind": "act",
               "text": "3 · Tìm cú và đoán loại",
-              "sub": "từ số đo cổ tay",
-              "info": "Xong bước này là buổi đã đủ điều kiện gửi lên BE."
+              "info": "Tính từ số đo cổ tay. Xong bước này là buổi đã đủ điều kiện gửi lên BE."
              },
              {
               "kind": "ask",
@@ -8103,8 +8038,7 @@
              {
               "kind": "act",
               "text": "4 · Tìm đoạn có bóng",
-              "sub": "từ tiếng bóng trong video",
-              "info": "Để xem liền mạch, bỏ phần đi nhặt bóng."
+              "info": "Nghe tiếng bóng trong video. Để xem liền mạch, bỏ phần đi nhặt bóng."
              }
             ]
            },
@@ -8195,7 +8129,7 @@
              },
              {
               "kind": "ask",
-              "text": "Tự đồng bộ đang bật, hoặc người chơi vừa bấm Đồng bộ ngay?",
+              "text": "Tự đồng bộ bật, hoặc bấm Đồng bộ ngay?",
               "info": "Công tắc Tự đồng bộ nằm ở trang tài khoản.",
               "exits": [
                "Không gửi"
@@ -8234,7 +8168,7 @@
              },
              {
               "kind": "ask",
-              "text": "Buổi thuộc tài khoản này, hoặc chưa thuộc ai?",
+              "text": "Buổi của tài khoản này, hoặc chưa của ai?",
               "info": "Buổi đã được một tài khoản khác nhận thì không gửi bằng tài khoản này.",
               "exits": [
                "Không gửi (foreign)"

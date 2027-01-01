@@ -32,7 +32,7 @@ Kit.define('uml-map', function (Kit) {
       if (!same) lines.push(same = { id: 'l' + lines.length, from: l.from, to: l.to, todo: l.todo, links: [], sides: l.sides, slimSides: l.slimSides, nudge: l.nudge, slimNudge: l.slimNudge, slot: lines.filter(function (x) { return x.from === l.from && x.to === l.to; }).length });
       same.links.push(l);
     });
-    function words(l) { return (l.todo ? Kit.t('Not built') + ': ' : '') + l.links.map(function (x) { return x.text; }).join(', '); }
+    function words(l, seen) { return (l.todo && !(seen && d.legend) ? Kit.t('Not built') + ': ' : '') + l.links.map(function (x) { return x.text; }).join(', '); }
     function pair(l) { return by[l.from].name + ' → ' + by[l.to].name; }
     var items = lines.map(function (l) { var one = l.links.length === 1; return { id: l.id, title: one ? l.links[0].title : pair(l), tag: [one && pair(l), l.todo && Kit.t('Not built')].filter(Boolean).join(' · '), text: facts(l.links, one) }; })
       .concat(d.nodes.map(function (n) { return { id: n.id, title: n.name, tag: n.sub, text: n.info || '' }; }));
@@ -40,8 +40,7 @@ Kit.define('uml-map', function (Kit) {
 
     var panel = d.contract ? data() : null;
     var scene = U.scene(f, function (s) {
-      var cols = 1 + Math.max.apply(null, d.nodes.map(function (n) { return n.at[0]; })), slim = s.slim || s.W < cols * 245 * Math.max(.75, d.scale || 1), W = slim ? Math.min(s.W, 460) : s.W, tiny = W < 320, k = (d.scale || 1) * (slim ? tiny ? .58 : .72 : 1), at = {}, used = {}, size = tiny ? 11.500 : slim ? 12.500 : 14, arcs = lines.some(function (l) { return /^r\S* r/.test(l.slimSides || ''); }), sided = slim && d.nodes.some(function (n) { return n.slim[0]; }), big = { size: tiny ? 14 : slim ? 15 : 17, bold: true }, small = { size: slim ? 12 : 13.500 }, H;
-      if (W < s.W) [s.back, s.front].forEach(function (g) { g.setAttribute('transform', 'translate(' + (s.W - W) / 2 + ' 0)'); });      // nhiều máy quá thì khung vừa cũng dùng bố cục dọc, đứng giữa
+      var cols = 1 + Math.max.apply(null, d.nodes.map(function (n) { return n.at[0]; })), slim = s.slim || s.W < cols * 205 * Math.max(.75, d.scale || 1), W = slim ? Math.min(s.W, 460) : s.W, tiny = W < 320, LH = U.lh(), k = (d.scale || 1) * (slim ? tiny ? .42 : .5 : .62), at = {}, used = {}, arcs = lines.some(function (l) { return /^r\S* r/.test(l.slimSides || ''); }), sided = slim && d.nodes.some(function (n) { return n.slim[0]; }), big = { bold: true }, H, peak = 0;
       function spot(n) { return slim ? n.slim : n.at; }
       function rowOf(r) { return d.nodes.filter(function (n) { return spot(n)[1] === r; }); }
       var rows = 1 + Math.max.apply(null, d.nodes.map(function (n) { return spot(n)[1]; })), cx = [];
@@ -49,7 +48,7 @@ Kit.define('uml-map', function (Kit) {
         /* Khe giữa các cột rộng bằng nhau. */
         var cw = []; for (var c = 0; c < cols; c++) cw[c] = Math.max.apply(null, d.nodes.filter(function (n) { return n.at[0] === c; }).map(function (n) { return Math.max(D.SIZE[n.icon][0] * k, U.width(n.name, big)); }).concat(40));
         /* Lời phụ rộng hơn máy thì chừa thêm ở hai mép. */
-        function rim(c) { return Math.max.apply(null, d.nodes.filter(function (n) { return n.at[0] === c && n.sub; }).map(function (n) { return (Math.min(150, U.width(n.sub, small)) - cw[c]) / 2; }).concat(0)) + 4; }
+        function rim(c) { return Math.max.apply(null, d.nodes.filter(function (n) { return n.at[0] === c && n.sub; }).map(function (n) { return (Math.min(150, U.width(n.sub)) - cw[c]) / 2; }).concat(0)) + 4; }
         var free = (W - rim(0) - rim(cols - 1) - cw.reduce(function (p, q) { return p + q; }, 0)) / Math.max(1, cols - 1), x = rim(0);
         cw.forEach(function (w, i) { cx[i] = x + w / 2; x += w + free; });
       }
@@ -65,54 +64,57 @@ Kit.define('uml-map', function (Kit) {
           V.el('rect', { x: b.left - 4, y: top - 4, width: w + 8, height: hh + 8, fill: 'transparent' }, g);
           D.draw(g, n.icon, px, top + hh, k);
           if (beside) {
-            room = W - b.right - 24; sub = n.sub ? U.even(n.sub, room, small) : [];
-            t = U.pill(g, b.right + 18, b.y - 10 - sub.length * 8, n.name, big); if (sub.length) U.text(g, b.right + 18, b.y + 12 - sub.length * 8, sub, { size: 12, cls: 'is-soft' });
+            room = W - b.right - 24; sub = n.sub ? U.even(n.sub, room) : [];
+            t = U.pill(g, b.right + 18, b.y - (1 + sub.length) * LH / 2, n.name, big); if (sub.length) U.text(g, b.right + 18, b.y + (1 - sub.length) * LH / 2, sub, { cls: 'is-soft' });
           } else {
-            room = slim ? 104 : Math.max(w, 150); sub = n.sub ? U.even(n.sub, room, small) : [];
-            t = U.pill(g, px, b.bottom + 9, U.even(n.name, room, big), Object.assign({ anchor: 'middle' }, big)); if (sub.length) U.text(g, px, t.y + t.h + 1, sub, { size: small.size, cls: 'is-soft', anchor: 'middle' });
-            b.bottom = t.y + t.h + (sub.length ? sub.length * U.lh(small) + 3 : 0);
+            room = slim ? 104 : Math.max(w, 150); sub = n.sub ? U.even(n.sub, room) : [];
+            t = U.pill(g, px, b.bottom + 6, U.even(n.name, room, big), Object.assign({ anchor: 'middle' }, big)); if (sub.length) U.text(g, px, t.y + t.h + 1, sub, { cls: 'is-soft', anchor: 'middle' });
+            b.bottom = t.y + t.h + (sub.length ? sub.length * LH + 3 : 0);
           }
-          low = Math.max(low, b.bottom);
+          b.half = Math.max(w, sub.length && !beside ? Math.max.apply(null, sub.map(function (q) { return U.width(q); })) : 0) / 2; low = Math.max(low, b.bottom);
           s.spot.hot(s.spot.add(g, near), n.id, { label: n.name + (n.sub ? ', ' + n.sub : ''), x: px, y: b.y, w: w, h: hh });
         });
-        H = low; y = low + (tiny ? 92 : slim ? 78 : 50);
+        H = low; y = low + (slim ? 84 : 40);
       }
       function row(l) { return spot(by[l.from])[1] === spot(by[l.to])[1]; }
       function gap(l, i) { return Math.abs(spot(by[l.from])[i] - spot(by[l.to])[i]); }
       function over(l) { return !(slim ? l.slimSides : l.sides) && row(l) && gap(l, 0) > 1; }
+      function side(b, y) { return y > b.top + b.h ? b.half : b.w / 2; }      // thấp hơn máy là tới chỗ có tên
       function port(b, side) { var q = side.split(':'), o = OUT[q[0]], off = +q[1] || 0; return { o: o, p: [o[0] ? b.x + o[0] * (b.w / 2 + 11) : b.x + off, o[1] ? (o[1] < 0 ? b.top - 9 : b.bottom + 8) : b.y + off] }; }
       lines.forEach(function (l) {
-        var a = at[l.from], b = at[l.to], g = V.el('g', { class: 'k-uml__link' + (l.todo ? ' is-todo' : '') }, s.back), o = { todo: l.todo, flow: !l.todo }, said = words(l), ts = { size: size, cls: l.todo ? 'is-hot' : '' }, mid, t, P, Q, sides = slim ? l.slimSides : l.sides, go, up, m, room;
+        var a = at[l.from], b = at[l.to], g = V.el('g', { class: 'k-uml__link' + (l.todo ? ' is-todo' : '') }, s.back), o = { todo: l.todo, flow: !l.todo }, said = words(l, true), ts = { cls: l.todo ? 'is-hot' : '' }, mid, t, P, Q, sides = slim ? l.slimSides : l.sides, go, up, m, room;
         if (!sides && row(l) && gap(l, 0) === 1) {
           /* Hai máy cạnh nhau: đi ở trên, về ở dưới. */
           go = b.x > a.x ? 1 : -1; m = Math.max(a.bottom - a.h < b.bottom - b.h ? b.y : a.y, 0); m = (a.h < b.h ? a : b).y;
-          up = go > 0 ? -1 : 1; var way = l.from + '>' + l.to, y0 = m + up * (15 + (used[way] || 0)), x0 = go > 0 ? a.right + 11 : a.left - 11, x1 = go > 0 ? b.left - 11 : b.right + 11, bow = y0 + up * 11;
+          up = go > 0 ? -1 : 1; var way = l.from + '>' + l.to, y0 = m + up * (15 + (used[way] || 0)), x0 = a.x + go * (side(a, y0) + 11), x1 = b.x - go * (side(b, y0) + 11), bow = y0 + up * 11;
           mid = U.curve(g, [x0, y0], [x0 + (x1 - x0) * .3, bow], [x1 - (x1 - x0) * .3, bow], [x1, y0], o);
-          room = Math.abs(x1 - x0) - 8; said = U.even(said, room, ts);
-          t = U.pill(g, mid[0], up < 0 ? mid[1] - 9 - said.length * U.lh(ts) : mid[1] + 9, said, Object.assign({ anchor: 'middle' }, ts));
-          used[way] = (used[way] || 0) + said.length * U.lh(ts) + 28;      // đường sau của cùng chiều nằm ngoài chữ của đường trước
+          room = Math.abs(x1 - x0) + 4; said = U.even(said, room, ts);
+          t = U.pill(g, mid[0], up < 0 ? mid[1] - 9 - said.length * U.lh() : mid[1] + 9, said, Object.assign({ anchor: 'middle' }, ts));
+          used[way] = (used[way] || 0) + said.length * LH + 26;      // đường sau của cùng chiều nằm ngoài chữ của đường trước
         } else if (!sides && !row(l) && Math.abs(a.x - b.x) < 2 && gap(l, 1) === 1) {
           /* Hai máy trên dưới: đi xuống ở bên phải, đi lên ở bên trái. */
           go = b.y > a.y ? 1 : -1; var xx = a.x + go * (12 + l.slot * 15), ya = go > 0 ? a.bottom + 7 : a.top - 9, yb = go > 0 ? b.top - 9 : b.bottom + 7;
           mid = U.curve(g, [xx, ya], [xx + go * 9, ya + (yb - ya) * .3], [xx + go * 9, yb - (yb - ya) * .3], [xx, yb], o);
-          room = W / 2 - (slim ? (go < 0 ? sided && spot(by[l.from])[1] + spot(by[l.to])[1] === 1 : arcs) ? 78 : go > 0 && d.nodes.some(function (n) { return n.slim[0] > 0 && n.slim[1] >= Math.min(spot(by[l.from])[1], spot(by[l.to])[1]); }) ? 92 : 46 : 0); if (slim && sided && go < 0 && spot(by[l.from])[1] + spot(by[l.to])[1] === 1) room = Math.min(room, 116); said = U.even(said, room, ts); var many = lines.filter(function (x) { return x.from === l.from && x.to === l.to; }).length, lift = many > 1 ? (l.slot ? 1 : -1) * (said.length * U.lh(ts) / 2 + 4) : 0;
-          t = U.pill(g, mid[0] + go * (14 + (many > 1 && !l.slot ? 15 : 0)), mid[1] + lift - said.length * U.lh(ts) / 2, said, Object.assign({ anchor: go > 0 ? 'start' : 'end' }, ts));
+          room = W / 2 - (slim ? (go < 0 ? sided && spot(by[l.from])[1] + spot(by[l.to])[1] === 1 : arcs) ? W > 400 ? 96 : 78 : go > 0 && d.nodes.some(function (n) { return n.slim[0] > 0 && n.slim[1] >= Math.min(spot(by[l.from])[1], spot(by[l.to])[1]); }) ? 92 : 46 : 0); if (slim && sided && go < 0 && spot(by[l.from])[1] + spot(by[l.to])[1] === 1) room = Math.min(room, 116); said = U.even(said, room, ts); var many = lines.filter(function (x) { return x.from === l.from && x.to === l.to; }).length, lift = many > 1 ? (l.slot ? 1 : -1) * (said.length * U.lh() / 2 + 4) : 0;
+          t = U.pill(g, mid[0] + go * (14 + (many > 1 && !l.slot ? 15 : 0)), mid[1] + lift - said.length * U.lh() / 2, said, Object.assign({ anchor: go > 0 ? 'start' : 'end' }, ts));
         } else {
           var q = (sides || (row(l) ? 'top top' : slim ? 'right right' : 'right left')).split(' '), nd = (slim ? l.slimNudge : l.nudge) || [0, 0], arc = slim && /^r.* r/.test(q.join(' '));
           P = port(a, q[0]); Q = port(b, q[1]);
           var reach = Math.hypot(P.p[0] - Q.p[0], P.p[1] - Q.p[1]) * .42, c1 = [P.p[0] + P.o[0] * reach, P.p[1] + P.o[1] * reach], c2 = [Q.p[0] + Q.o[0] * reach, Q.p[1] + Q.o[1] * reach];
-          if (q[0][0] === 't' && q[1][0] === 't') { c1[1] = c2[1] = Math.min(P.p[1], Q.p[1]) - 42; c1[0] += (Q.p[0] - P.p[0]) * .12; c2[0] -= (Q.p[0] - P.p[0]) * .12; }      // vòng qua trên đầu máy ở giữa
+          if (q[0][0] === 't' && q[1][0] === 't') { c1[1] = c2[1] = Math.min(P.p[1], Q.p[1]) - 32; c1[0] += (Q.p[0] - P.p[0]) * .12; c2[0] -= (Q.p[0] - P.p[0]) * .12; }      // vòng qua trên đầu máy ở giữa
           if (arc) c1[0] = c2[0] = (8 * (W - 5) - P.p[0] - Q.p[0]) / 6;      // vòng sát mép phải
           mid = U.curve(g, P.p, c1, c2, Q.p, o);
           room = l.links[0].room || 200; var flat = slim && row(l);
           said = U.even(said, slim ? Math.min(room, flat ? Math.abs(P.p[0] - Q.p[0]) + 10 : 76) : room, ts);
           var stand = Math.abs(P.p[0] - Q.p[0]) < 2;      // đường ngắn: chữ đứng cạnh đường, không đè lên
-          t = U.pill(g, arc ? W - 2 : mid[0] + nd[0] + (stand ? 20 : 0), mid[1] + nd[1] - said.length * U.lh(ts) * (flat ? 1 : .5) - (flat ? 7 : 0), said, Object.assign({ anchor: arc ? 'end' : stand ? 'start' : 'middle' }, ts));
+          t = U.pill(g, arc ? W - 2 : mid[0] + nd[0] + (stand ? 20 : 0), mid[1] + nd[1] - said.length * U.lh() * (flat ? 1 : .5) - (flat ? 7 : 0), said, Object.assign({ anchor: arc ? 'end' : stand ? 'start' : 'middle' }, ts));
         }
+        peak = Math.min(peak, t.y - 2); H = Math.max(H, t.y + t.h);
         V.el('path', { d: g.querySelector('path').getAttribute('d'), class: 'k-uml__reach' }, g);
         s.spot.hot(s.spot.add(g, [l.id, l.from, l.to]), l.id, { label: pair(l) + ': ' + words(l), x: t.x + t.w / 2, y: t.y + t.h / 2, w: t.w, h: t.h });
       });
-      return H + 6;
+      s.up = Math.floor(peak);
+      return H + 4;
     }, { items: items, panel: panel, hint: d.hint || Kit.t('Choose an arrow to see what it carries.'), side: d.side, begin: first.id });
     /* Bảng dữ liệu: đường của hình ghép với "paths" của file theo hai máy (id hoặc tên) và use case. */
     function data() {

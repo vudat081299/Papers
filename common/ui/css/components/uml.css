@@ -1,5 +1,6 @@
 /* SƠ ĐỒ PHÂN TÍCH THIẾT KẾ — figure.k-viz.k-uml-map | -usecase | -sequence | -activity | -decision | -state | -class | -layers. JS: js/components/uml-*.js, phần chung ở uml-base.js, hình máy ở uml-devices.js.
    Nét mảnh trên nền trang, không khung, không mảng màu. Mỗi máy một màu nhấn: --uml-person, --uml-watch, --uml-phone, --uml-server, --uml-web; trang đổi bằng cách đặt các biến ấy. data-tone chọn màu, --tone là màu đang dùng.
+   Mọi chữ trong hình một cỡ: --fs-sm, như bảng và lời dưới hình; to nhỏ không phân cấp, chỉ có đậm và màu. Hình không phóng theo màn hình: bề rộng do uml-base.js đặt.
    Mảng đặc màu chữ: chỉ thứ đang chọn. Nét đứt màu --c2 (.is-todo): chưa có; màu ấy không dùng cho nghĩa khác, và nét ấy không bao giờ chạy. */
 :is(.k-uml-map, .k-uml-usecase, .k-uml-sequence, .k-uml-activity, .k-uml-decision, .k-uml-state, .k-uml-class, .k-uml-layers) {
   --uml-c-person: var(--uml-person, var(--viz-ink)); --uml-c-watch: var(--uml-watch, var(--c4)); --uml-c-phone: var(--uml-phone, var(--c5)); --uml-c-server: var(--uml-server, var(--c3)); --uml-c-web: var(--uml-web, var(--c6));
@@ -7,6 +8,7 @@
   --tone: var(--viz-ink); --k-reserve: 620px; overflow: visible; border: 0; border-radius: 0; background: none;
 }
 .k-specimen :is(.k-uml-map, .k-uml-usecase, .k-uml-sequence, .k-uml-activity, .k-uml-decision, .k-uml-state, .k-uml-class, .k-uml-layers) { --uml-bg: var(--surface); }      /* ô mẫu của kit có nền thẻ */
+.k-uml-map:not(.k-uml) > * { visibility: hidden; }      /* chưa vẽ xong: tên và lời dưới hình còn đổi chỗ, hiện sớm thì trang giật */
 .k-uml [data-tone=person] { --tone: var(--uml-c-person); }
 .k-uml [data-tone=watch] { --tone: var(--uml-c-watch); }
 .k-uml [data-tone=phone] { --tone: var(--uml-c-phone); }
@@ -16,12 +18,11 @@
 .k-uml > .k-viz__head .k-label { display: none; }
 .k-uml > .k-viz__stage { padding: 0; background: none; }
 .k-uml > .k-viz__caption { padding: var(--s3) 0 0; border: 0; color: var(--ink-3); }
-.k-uml__svg { user-select: none; -webkit-user-select: none; }
+.k-uml__svg { max-width: 100%; user-select: none; -webkit-user-select: none; }
 
 /* Chữ */
-.k-uml__svg .k-uml__t { fill: var(--ink); transition: fill var(--dur) var(--ease); }
+.k-uml__svg .k-uml__t { fill: var(--ink); font-size: var(--fs-sm); transition: fill var(--dur) var(--ease); }
 .k-uml__svg .k-uml__t.is-bold { font-weight: 650; }
-.k-uml__svg .k-uml__t.is-mono { font-family: var(--mono); }
 .k-uml__svg .k-uml__t.is-soft { fill: var(--ink-3); }
 .k-uml__svg .k-uml__t.is-hot { fill: color-mix(in oklab, var(--c2) 72%, var(--ink)); }
 .k-uml__svg .k-uml__t.is-halo { paint-order: stroke; stroke: var(--uml-bg); stroke-width: 7px; stroke-linejoin: round; }
@@ -91,7 +92,7 @@
 /* Còn lời ở dưới thì mép dưới có bóng; lớp nền trôi theo chữ che bóng khi đã tới cuối. */
 .k-uml__read > .k-viz__info.is-more {
   background: linear-gradient(transparent, var(--uml-bg) 70%) bottom / 100% 40px no-repeat local, linear-gradient(transparent, color-mix(in oklab, var(--ink) 16%, transparent)) bottom / 100% 14px no-repeat scroll; }
-.k-uml__read .k-viz__fact-t b { font-size: var(--fs-lg); letter-spacing: -.015em; }
+.k-uml__read .k-viz__fact-t b { font-size: var(--fs-md); }
 .k-uml__read .k-viz__fact-t + p { margin-top: var(--s1); }
 .k-uml__read.is-open { position: sticky; bottom: var(--k-dock-b, 0); z-index: 5; }
 .k-icbtn.k-uml__close { position: absolute; top: 6px; right: 0; }
@@ -103,6 +104,14 @@
 .k-uml--side.is-wide > .k-uml__read { grid-column: 2; grid-row: 2 / span 3; position: sticky; top: calc(var(--nav-h) + var(--s4)); bottom: auto; margin-top: 0; }
 .k-uml--side.is-wide > .k-uml__read > .k-viz__info { max-height: none; }
 .k-uml--side.is-wide > .k-uml__read > .k-uml__close { display: none; }
+/* Hình có bảng dữ liệu: chú giải và lời dưới hình sang cột bên, bảng chiếm cả bề ngang ở dưới. */
+.k-uml.has-contract.is-wide { display: grid; grid-template-columns: minmax(0, 1fr) var(--uml-read); grid-template-rows: auto auto 1fr; column-gap: var(--s7); align-items: start; }
+.k-uml.has-contract.is-wide > * { grid-column: 1 / -1; }
+.k-uml.has-contract.is-wide > .k-viz__head { display: contents; }
+.k-uml.has-contract.is-wide > .k-viz__head > * { grid-column: 1 / -1; grid-row: 1; padding-bottom: var(--s3); }
+.k-uml.has-contract.is-wide > .k-viz__stage { grid-column: 1; grid-row: 2 / span 2; }
+.k-uml.has-contract.is-wide .k-uml__legend { grid-column: 2; grid-row: 2; flex-direction: column; padding: var(--s3) 0 !important; border-top: 2px solid var(--ink); }
+.k-uml.has-contract.is-wide > .k-viz__caption { grid-column: 2; grid-row: 3; padding: 0; }
 
 /* Bảng dữ liệu thay ô đọc */
 .k-uml__panel { padding-top: var(--s4); border-top: 2px solid var(--ink); }

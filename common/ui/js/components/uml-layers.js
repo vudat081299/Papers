@@ -14,36 +14,38 @@ Kit.define('uml-layers', function (Kit) {
     function title(id) { return C[id].name || id; }
 
     U.scene(f, function (s) {
-      var slim = s.slim, W = s.W, big = W < 320 ? 12.500 : 14, at = {}, y = 2, pad = slim ? 10 : 16, gap = slim ? 10 : 46, cols = slim ? 2 : Math.max.apply(null, d.layers.map(function (l) { return Math.max.apply(null, l.rows.map(function (r) { return r.length; })); })), w = (W - 2 - 2 * pad - (cols - 1) * gap) / cols;
-      function lines(id, w) { return { t: U.wrap(title(id), w - 8, { size: big, bold: true }), u: C[id].sub ? U.wrap(C[id].sub, w - 20, { size: 12 }) : [] }; }
-      function tall(id, w) { var l = lines(id, w); return 18 + l.t.length * 19 + l.u.length * 16; }
+      var slim = s.slim, W = s.W, LH = U.lh(), at = {}, y = 2, pad = slim ? 10 : 16, gap = slim ? 10 : 46, cols = slim ? 2 : Math.max.apply(null, d.layers.map(function (l) { return Math.max.apply(null, l.rows.map(function (r) { return r.length; })); })), w = (W - 2 - 2 * pad - (cols - 1) * gap) / cols;
+      function lines(id, w) { return { t: U.wrap(title(id), w - 8, { bold: true }), u: C[id].sub ? U.wrap(C[id].sub, w - 20) : [] }; }
+      function inline(l, w) { return w > 400 && l.t.length === 1 && l.u.length === 1; }      // ô dài cả hàng: tên và lời phụ nằm một dòng
+      function tall(id, w) { var l = lines(id, w); if (inline(l, w)) return 12 + LH; return 12 + (l.t.length + l.u.length) * LH; }
       function put(id, x, y, w, h, where) {
-        var c = C[id], g = V.el('g', null, s.front), near = [id], l = lines(id, w), ty = y + (h - l.t.length * 19 - l.u.length * 16) / 2;
+        var c = C[id], g = V.el('g', null, s.front), near = [id], l = lines(id, w), flat = inline(l, w), ty = y + (h - (flat ? 1 : l.t.length + l.u.length) * LH) / 2;
         links.forEach(function (k) { if (k.from === id) near.push(k.to); if (k.to === id) near.push(k.from); });
         U.box(g, x, y, w, h, { r: 12 });
-        U.text(g, x + w / 2, ty, l.t, { size: big, bold: true, anchor: 'middle' }); U.text(g, x + w / 2, ty + l.t.length * 19, l.u, { size: 12, cls: 'is-soft', anchor: 'middle' });
+        if (flat) { var tw = U.width(l.t[0], { bold: true }), x0 = x + (w - tw - 10 - U.width(l.u[0])) / 2; U.text(g, x0, ty, l.t, { bold: true }); U.text(g, x0 + tw + 10, ty, l.u, { cls: 'is-soft' }); }
+        else { U.text(g, x + w / 2, ty, l.t, { bold: true, anchor: 'middle' }); U.text(g, x + w / 2, ty + l.t.length * LH, l.u, { cls: 'is-soft', anchor: 'middle' }); }
         at[id] = Object.assign({ x: x, y: y, w: w, h: h, cx: x + w / 2, cy: y + h / 2 }, where);
         s.spot.hot(s.spot.add(g, near), id, { label: title(id) + (c.sub ? ', ' + c.sub : ''), x: x + w / 2, y: y + h / 2, w: w, h: h });
       }
       d.layers.forEach(function (l, i) {
-        var top = y, rows = l.rows, band = U.box(s.back, 1, top, W - 2, 10, { r: 20, cls: 'is-frame' }), head = U.text(s.back, pad + 2, y + 9, l.title, { size: 14, bold: true });
-        if (l.sub) { var beside = !slim || head.w + 16 + U.width(l.sub, { size: 12 }) < W - 2 * pad; U.text(s.back, beside ? pad + 14 + head.w : pad + 2, y + (beside ? 11 : 28), l.sub, { size: 12, cls: 'is-soft', w: W - 2 * pad }); if (!beside) y += 18; }
-        y += 36;
+        var top = y, rows = l.rows, band = U.box(s.back, 1, top, W - 2, 10, { r: 20, cls: 'is-frame' }), head = U.text(s.back, pad + 2, y + 7, l.title, { bold: true });
+        if (l.sub) { var beside = !slim || head.w + 16 + U.width(l.sub) < W - 2 * pad; U.text(s.back, beside ? pad + 14 + head.w : pad + 2, y + (beside ? 7 : 25), l.sub, { cls: 'is-soft', w: W - 2 * pad }); if (!beside) y += 18; }
+        y += 30;
         if (slim) { var all = [].concat.apply([], rows).filter(Boolean); rows = []; for (var k = 0; k < all.length; k += 2) rows.push(all.slice(k, k + 2)); }
         rows.forEach(function (r, j) {
           var one = r.length === 1 && rows.length === 1, cell = one ? W - 2 - 2 * pad : w, h = Math.max.apply(null, r.filter(Boolean).map(function (id) { return tall(id, cell); }));
           r.forEach(function (id, k) { if (id) put(id, one ? 1 + pad : 1 + pad + k * (w + gap), y, cell, h, { row: i + '.' + j, col: k, layer: i, line: j }); });
-          y += h + (j < rows.length - 1 ? slim ? 10 : 40 : 0);
+          y += h + (j < rows.length - 1 ? slim ? 10 : 28 : 0);
         });
-        y += pad; band.setAttribute('height', y - top);
-        if (i < d.layers.length - 1) { U.arrow(s.back, [[W / 2, y + 1], [W / 2, y + 25]], {}); if (!i) U.text(s.back, W / 2 + 12, y + 4, d.call || Kit.t('calls'), { size: 12.500, bold: true }); y += 27; }
+        y += 10; band.setAttribute('height', y - top);
+        if (i < d.layers.length - 1) { U.arrow(s.back, [[W / 2, y + 1], [W / 2, y + 20]], {}); if (!i) U.text(s.back, W / 2 + 12, y + 1, d.call || Kit.t('calls'), { bold: true }); y += 22; }
       });
       links.forEach(function (l) {
         var a = at[l.from], b = at[l.to], close = !slim && a.layer === b.layer && (a.row === b.row ? Math.abs(a.col - b.col) === 1 : a.col === b.col && Math.abs(a.line - b.line) === 1);
         var g = V.el('g', { class: 'k-uml__link' + (close ? '' : ' is-far') }, close ? s.back : s.front), p = route(a, b, l.kind === 'own'), n = p.length - 1;
         var way = Math.sign(p[1][0] - p[0][0]), drop = Math.sign(p[1][1] - p[0][1]);
         if (l.kind === 'own') { U.head(g, p[0][0], p[0][1], way, drop, 'own'); p[0] = [p[0][0] + 15 * way, p[0][1] + 15 * drop]; U.line(g, p); } else U.arrow(g, p, { head: l.kind === 'make' ? 'open' : null });
-        if (l.n && close) U.text(g, p[n][0] + (way ? -6 * way : 8), p[n][1] - 18, l.n, { size: 12, bold: true, halo: true, anchor: way > 0 ? 'end' : 'start' });
+        if (l.n && close) U.text(g, p[n][0] + (way ? -6 * way : 8), p[n][1] - 18, l.n, { bold: true, halo: true, anchor: way > 0 ? 'end' : 'start' });
         s.spot.add(g, [l.from, l.to]);
       });
       /** Đường từ ô a tới ô b: thẳng nếu không vướng ô nào, không thì đi trong khe giữa các cột rồi rẽ vào cạnh ô b. */

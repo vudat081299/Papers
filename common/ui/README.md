@@ -1788,6 +1788,7 @@ Bộ hình phân tích thiết kế hệ thống, dùng chung một cách vẽ:
 - Bấm hoặc rê vào một phần tử: phần liên quan giữ nguyên, phần còn lại mờ. Mở trang thì phần tử chính đã chọn sẵn, chưa mờ gì.
 - Ô đọc nằm dưới hoặc cạnh hình. Nằm dưới thì bấm một phần tử, ô ấy dính đáy màn hình; bấm nút đóng, Esc hoặc bấm lại thì thôi.
 - Khung hẹp hơn 600px: hình tự đổi sang bố cục dọc. Xem cả 390px và 320px trước khi xong.
+- Cỡ: mọi chữ trong hình bằng `--fs-sm`, như bảng và lời dưới hình; phân cấp bằng độ đậm và màu, không bằng cỡ. Hình rộng tối đa 880px, đứng sát lề trái, không phóng theo màn hình; `uml-sequence` rộng hơn vì có cột bước đứng cạnh. Hình cao quá thì rút chữ, gộp bước, chuyển lời phụ vào `info`; đừng thu cỡ chữ.
 - Hình không có nền riêng, chữ trên đường có miếng nền che nét. Đặt hình trong một thẻ thì đặt `--uml-bg` bằng màu nền của thẻ ấy.
 - `--k-reserve`: chiều cao giữ chỗ, mặc định 620px; hình cao khác hẳn thì trang đặt lại theo id.
 - Nhãn của kit trong hình (“Chưa có”, “Có”, “Không”…) đổi riêng cho một trang bằng `window.KIT_STRINGS`.
