@@ -86,7 +86,9 @@
 .tt-w__card > span { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tt-w__card b { color: var(--tt-ink); font-size: 14.5px; font-weight: 650; }
 .tt-w__card .tt-bar { flex: 1; height: 5px; background: var(--tt-muted); }
-.tt-w__card .tt-w__got { justify-content: flex-start; gap: 5px; color: var(--tt-good); }
+.tt-w__card .tt-w__got { display: flex; align-items: center; gap: 5px; color: var(--tt-good); }
+.tt .tt-w__card--row { min-height: 42px; }
+.tt .tt-w__card--sync { min-height: 42px; background: var(--tt-sunken); color: var(--tt-ink); font-size: 14.5px; font-weight: 650; text-align: center; }
 .tt .tt-w__card--del { min-height: 46px; color: var(--tt-night-coral); font-size: 15px; font-weight: 600; text-align: center; }
 .tt-w__ask { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 20px 18px 14px; background: var(--tt-black); text-align: center; }
 .tt-w__ask b { font-size: 17px; font-weight: 700; line-height: 1.25; }

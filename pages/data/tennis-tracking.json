@@ -3565,6 +3565,7 @@
         "Bấm Stop thì gửi phần cuối, bản kê khai, rồi file giật nếu có. iPhone phân tích ngay khi đủ các phần và bản kê, không đợi file giật.",
         "iPhone bỏ file trùng, tính lại CRC-32 từng file.",
         "Đủ và đúng hết thì iPhone gửi lời xác nhận. Hỏng thì xin gửi lại.",
+        "Lời xác nhận có thể lạc. Nối lại được, gửi xong file cuối, hoặc bạn bấm Đồng bộ, thì Watch hỏi iPhone đang có những phần nào. iPhone đọc đĩa rồi trả lời, và Watch chỉ gửi phần thiếu.",
         "Watch chỉ cho xoá buổi sau khi xác nhận khớp số mẫu và mã kiểm."
        ]
       },
@@ -3577,7 +3578,7 @@
         ],
         [
          "Parameters",
-         "Xin gửi lại tối đa 5 lần một buổi trong một lần mở app; chỉ xin khi iPhone còn trên 200 MB trống"
+         "Xin gửi lại tối đa 5 lần một buổi trong một lần mở app. iPhone còn dưới 200 MB trống thì không nhận thêm, và Watch báo “iPhone hết chỗ trống”"
         ],
         [
          "Output",
@@ -3593,7 +3594,7 @@
         ],
         [
          "What to try",
-         "Bấm giờ từ lúc Stop tới lúc Watch báo “đã nhận đủ”"
+         "Bấm giờ từ lúc Stop tới lúc Watch báo “iPhone đã có đủ”"
         ],
         [
          "Code",
@@ -6674,7 +6675,7 @@
         ],
         [
          "Sync",
-         "Từng buổi đã gửi mấy phần. Khi iPhone đã nhận đủ mới có nút xoá khỏi Watch"
+         "Mọi buổi đã sang iPhone chưa, còn chừng mấy phút, vì sao đang dừng. Khi iPhone đã nhận đủ mới có nút xoá khỏi Watch"
         ]
        ]
       },
@@ -6692,7 +6693,7 @@
         "marked": "Bóng rơi vào đúng phút vừa đánh dấu, rồi màn đang chơi trở lại.",
         "stop": "Stop ở trang riêng, để không bấm nhầm giữa buổi, và phải bấm thêm một lần để chắc.",
         "over": "Vòng đầy đủ là hình của cả buổi. Watch đang gửi sang iPhone; bấm vào dòng gửi để xem từng buổi.",
-        "sync": "Mỗi phút ghi là một phần. Đứt kết nối thì lần sau gửi tiếp phần còn lại.",
+        "sync": "Thẻ trên cùng nói chung cho mọi buổi, buổi mới nhất đi trước. Đứt kết nối thì lần sau Watch hỏi iPhone còn thiếu gì, rồi chỉ gửi phần thiếu.",
         "acked": "iPhone đã đếm đủ mẫu và kiểm tra từng phần, nên giờ mới được xoá. Chạm vào buổi để thấy nút xoá.",
         "locked": "Chưa có nút xoá: iPhone chưa báo đã nhận đủ.",
         "ask-stop": "Chỉ dừng Watch thì iPhone vẫn quay tiếp.",
@@ -6701,7 +6702,7 @@
         "paused": "Người chơi tạm dừng iPhone: một dòng nhỏ, không rung, không báo động. Watch vẫn ghi. Nút Quay tiếp thay chỗ Mark; chạm chỗ khác vẫn là Mark.",
         "moved": "iPhone thấy máy bị xê dịch: một dòng, rung nhẹ một lần. Watch vẫn ghi như thường."
        },
-       "alt": "Màn hình Watch, đều có một vòng quanh mép. Sẵn sàng: vòng trống và nút Start. Vỗ tay ba cái: ba chấm sáng dần. Đang chơi: mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark. Vừa Mark: quả bóng và số lần đánh dấu. Vuốt ngang: nút Stop và pin. Xong buổi: tổng số nhịp vung và thanh gửi. Đồng bộ: từng buổi đã gửi mấy phần; nút xoá chỉ có khi iPhone đã nhận đủ. Trang đang chơi và trang Stop có thêm một dòng khi iPhone tạm dừng hoặc bị xê dịch; lúc tạm dừng, nút Mark đổi thành Quay tiếp. Bấm Stop thì chọn dừng cả hai máy hay chỉ dừng Watch."
+       "alt": "Màn hình Watch, đều có một vòng quanh mép. Sẵn sàng: vòng trống và nút Start. Vỗ tay ba cái: ba chấm sáng dần. Đang chơi: mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark. Vừa Mark: quả bóng và số lần đánh dấu. Vuốt ngang: nút Stop và pin. Xong buổi: tổng số nhịp vung và thanh gửi. Đồng bộ: một thẻ nói chung mọi buổi đã gửi tới đâu, nút Đồng bộ khi không gửi gì, rồi từng buổi kèm phần trăm hoặc dấu đã nhận; nút xoá chỉ có khi iPhone đã nhận đủ. Trang đang chơi và trang Stop có thêm một dòng khi iPhone tạm dừng hoặc bị xê dịch; lúc tạm dừng, nút Mark đổi thành Quay tiếp. Bấm Stop thì chọn dừng cả hai máy hay chỉ dừng Watch."
       },
       {
        "type": "h3",
@@ -6756,13 +6757,13 @@
          }
         ],
         [
-         "**Gửi lại**",
+         "**Đồng bộ**",
          {
-          "text": "Đồng bộ, khi một buổi gửi mãi chưa xong",
+          "text": "Trang cuối của app Watch, khi không có gì đang gửi",
           "label": "Where"
          },
          {
-          "text": "Gửi lại buổi ấy từ đầu. iPhone tự bỏ phần đã có",
+          "text": "Hỏi iPhone còn thiếu gì ở mọi buổi, rồi chỉ gửi phần thiếu. Watch tự làm việc này mỗi khi nối lại, nên ít khi phải bấm",
           "label": "What it does"
          }
         ]
@@ -9131,7 +9132,7 @@
        "type": "ol",
        "items": [
         "Bấm Start trên Watch, hạ tay cho tắt màn hình, đi lại 15 phút, rồi bấm Stop.",
-        "Mở app Watch cạnh iPhone tới khi hiện “iPhone đã nhận đủ”.",
+        "Mở app Watch cạnh iPhone tới khi trang Đồng bộ hiện “iPhone đã có đủ”.",
         "Cùng buổi ấy đi một quãng 100 m đã đo, rồi so với “Quãng đường theo Watch” ở Thể lực.",
         "Trên iPhone, mở buổi ấy và xem dòng “Mẫu từ Watch” và “Khoảng trống”.",
         "Mở Xem trực tiếp trên iPhone, bấm Start, vung vài cú. Mang Watch ra xa 10 giây rồi quay lại, bấm Stop. Buổi vẫn phải đủ mẫu.",
