@@ -29,6 +29,15 @@ Thử trên iPhone và Watch thật, theo thứ tự:
      - Đổi nhịp lúc Watch đang ghi: đóng màn, đổi trong Cài đặt, mở lại. Độ trễ phải đổi theo.
    - Đo độ trễ lên web, ở nhịp 0,2 giây: đăng nhập trên iPhone và trên trang web, mở Xem trực tiếp, vung 20 cú, có lúc vung liền tay không nghỉ. Quay phim cả người vung lẫn màn hình web để đếm giây; phải trong 3 giây.
    - Cùng lúc đọc các dòng `live speed`, `live name` trong `log.txt` của buổi hoặc trong app Console trên Mac (`cloud`): mỗi cú có số giây từ đỉnh vung tới lúc gửi và tới lúc máy chủ nhận. Số này gồm cả độ lệch giờ giữa Watch và iPhone.
+   - Gửi sang iPhone (trang Đồng bộ trên Watch; luật đã có test, đường truyền thật thì chưa thử):
+     - Các buổi cũ đang kẹt ở “Chờ iPhone xác nhận”: cài bản mới lên cả hai máy, mở trang Đồng bộ cạnh iPhone. Chừng vài giây phải thành ✓ mà không gửi lại từ đầu.
+     - Đóng hẳn app iPhone, để iPhone khoá, bấm Đồng bộ trên Watch: phải có câu trả lời trong 30 giây. Hay ra “iPhone chưa trả lời” thì ghi lại, kèm iOS bản nào.
+     - Phần trăm có tăng đều trong lúc gửi `jolts.tjlt` không, hay đứng rồi nhảy. Số phút còn lại có gần đúng không.
+     - Đang gửi thì mang Watch ra xa vài phút rồi quay lại: thẻ đổi sang “Chưa nối iPhone” rồi tự gửi tiếp, buổi cuối vẫn đủ mẫu.
+     - Ghi hai buổi lúc iPhone ở xa rồi mang lại gần: buổi mới hơn phải xong trước.
+     - Xoá một buổi trên iPhone khi Watch chưa gửi xong: Watch phải thành ✓, iPhone không hiện lại buổi ấy.
+     - Xoá app trên iPhone, cài lại, bấm Đồng bộ trên Watch: các buổi Watch còn giữ phải sang lại.
+     - Làm đầy bộ nhớ iPhone tới dưới 200 MB: Watch phải báo “iPhone hết chỗ trống”. Dọn rồi bấm Đồng bộ: gửi tiếp.
    - Từ chối đọc nhịp tim rồi ghi: mọi thứ khác phải như thường.
    - Cú giật (chưa thử trên máy thật, cần thử trước mọi thứ dựa vào đường cổ tay và nhóm cú): 20 cú có bóng và 20 cú vung không bóng, xem cỡ giật ở 100 mẫu/giây. Có bóng mà chỉ 2–4 g thì Apple làm mượt gia tốc: phải hạ `snap_min_g` (SPEC mục 4).
    - Gia tốc 800 mẫu/giây (chưa thử trên máy thật), Watch Series 8, Ultra trở lên. Đọc `motion/jolts.tjlt` bằng `tennis_tracking.jolts`, đo: có đủ nhịp vung như `manifest.json` ghi không; tần số thật; trần đo; giờ của nó và của 100 mẫu/giây có khớp dưới 5 ms không (so chỗ giật trong hai luồng).
@@ -68,7 +77,7 @@ Thử trên iPhone và Watch thật, theo thứ tự:
    - Ghi tiếp buổi này sau 5 phút và 29 phút, cả khi app Watch đã đóng.
    - 120 phút có hai lần tạm dừng: pin tụt bao nhiêu, máy nóng tới đâu, so với quay liền.
    - Quay một buổi không cần Watch: xem đoạn có bóng, xuất một đoạn và cả buổi, rồi bỏ các lúc nghỉ.
-   - Bấm giờ từ lúc Stop tới lúc Watch báo “đã nhận đủ”, rồi tới lúc iPhone phân tích xong.
+   - Bấm giờ từ lúc Stop tới lúc Watch báo “iPhone đã có đủ”, rồi tới lúc iPhone phân tích xong.
    - “Xuất cho máy tính” nhiều buổi, gửi sang máy tính, thả vào Tennis Dashboard.
    - Chấm 60 cú bằng cách chỉ bấm cú hỏng: có hiểu lúc nào nút đang ghi cho cú trước không, có cú hỏng nào lọt vào nhóm “còn lại đã vào” không.
 7. Đạt thì thử thêm khoảng 8 người, ít nhất 2 người thuận trái. Sửa nhãn cú gọi sai, nhất là vô-lê và cú cắt, rồi dạy thêm theo `analysis/README.md`.

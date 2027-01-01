@@ -26,7 +26,6 @@ struct SessionView: View {
         if item.state != .damaged {
             DetailRow(title: "Đã ghi", value: recorded(item))
         }
-        if item.isOnItsWay { SendAgainButton(id: id) }
         if item.state == .acknowledged {
             Button("Xoá khỏi Watch", systemImage: "trash", role: .destructive) { deleting = item }
         }
@@ -34,7 +33,7 @@ struct SessionView: View {
 
     private func state(_ item: TransferQueue.Item) -> String {
         switch item.state {
-        case .sending: return "Đã gửi \(item.sentFiles)/\(item.totalFiles) phần"
+        case .sending: return item.share > 0 ? "Đã gửi \(Format.percent(item.share))" : "Đang chờ"
         case .waitingForAck: return "Đã gửi, chờ iPhone xác nhận"
         case .acknowledged: return "iPhone đã nhận đủ"
         case .damaged: return "Không đọc được bản ghi. App vẫn giữ file."

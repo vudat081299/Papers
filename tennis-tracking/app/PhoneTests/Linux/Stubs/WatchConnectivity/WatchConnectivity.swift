@@ -7,6 +7,10 @@ public class WCSessionFile {
     public var metadata: [String: Any]? { nil }
 }
 
+public class WCSessionUserInfoTransfer {
+    public var userInfo: [String: Any] { [:] }
+}
+
 public protocol WCSessionDelegate: AnyObject {
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?)
     func sessionDidBecomeInactive(_ session: WCSession)
@@ -26,5 +30,7 @@ public class WCSession {
     public func sendMessage(_ message: [String: Any], replyHandler: (([String: Any]) -> Void)?, errorHandler: ((Error) -> Void)? = nil) {}
     public var applicationContext: [String: Any] { [:] }
     public func updateApplicationContext(_ applicationContext: [String: Any]) throws {}
-    public func transferUserInfo(_ info: [String: Any]) {}
+    @discardableResult
+    public func transferUserInfo(_ info: [String: Any]) -> WCSessionUserInfoTransfer { WCSessionUserInfoTransfer() }
+    public var outstandingUserInfoTransfers: [WCSessionUserInfoTransfer] { [] }
 }

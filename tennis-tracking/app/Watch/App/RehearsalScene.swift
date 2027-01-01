@@ -12,7 +12,7 @@ enum RehearsalScene: String, CaseIterable {
     case block, pressed, trial, lostblock
     case stop, stopAsk, stopRefused, status
     case over, overstuck, overAgain
-    case sending, received, stuck, session, deleted
+    case sending, apart, asking, received, full, missing, stuck, session, deleted
 
     static let current = UserDefaults.standard.string(forKey: "scene").flatMap(RehearsalScene.init)
     static let hasLargeText = ProcessInfo.processInfo.arguments.contains("-large-text")
@@ -92,16 +92,20 @@ extension WatchModel {
         case .clap, .alone, .recording, .marked, .dimmed, .paused, .pausedPlay, .opening, .refused, .moved, .lost, .nosamples, .battery, .block, .pressed, .trial, .lostblock,
              .stop, .stopAsk, .stopRefused, .status:
             record(scene)
-        case .over: finish(isStuck: false)
-        case .overAgain: finish(isStuck: false, isLast: true)
-        case .overstuck: finish(isStuck: true)
+        case .over: finish(.sending(sessions: 1, share: 0.62, secondsLeft: 170))
+        case .overAgain: finish(.sending(sessions: 1, share: 0.62, secondsLeft: 170), isLast: true)
+        case .overstuck: finish(.apart(share: 0.62))
         case .deleted:
-            finish(isStuck: false)
+            finish(.received(sessions: 3), isReceived: true)
             page = .sync
             Task { await poseDeleted() }
-        case .sending: list(.sending, sent: 17, isStuck: false)
-        case .received: list(.acknowledged, sent: 49, isStuck: false)
-        case .stuck, .session: list(.sending, sent: 17, isStuck: true)
+        case .sending: list(.sending(sessions: 2, share: 0.62, secondsLeft: 170))
+        case .apart: list(.apart(share: 0.62))
+        case .asking: list(.asking)
+        case .received, .session: list(.received(sessions: 3), isReceived: true)
+        case .full: list(.phoneFull)
+        case .missing: list(.appMissing)
+        case .stuck: list(.stuck)
         }
     }
 
@@ -133,25 +137,26 @@ extension WatchModel {
         }
     }
 
-    private func finish(isStuck: Bool, isLast: Bool = false) {
+    private func finish(_ status: TransferStatus, isReceived: Bool = false, isLast: Bool = false) {
         let play = PosedPlay()
-        list(.sending, sent: 17, isStuck: isStuck)
+        list(status, isReceived: isReceived)
         let marks = [9.5, 24.5, 35.5].map(play.time)
         pose(FinishedSession(id: outbox.items[0].id, summary: PlaySummary(progress: play.progress, marks: marks, measuresSwing: true)),
              isLast: isLast, info: outbox.items[0].session)
     }
 
-    /// The newest session in the given state above one that has arrived.
-    private func list(_ state: TransferQueue.State, sent: Int, isStuck: Bool) {
-        outbox.pose([session("2026-12-27T10:32:00Z", state, sent: sent, of: 49), session("2026-12-26T02:10:00Z", .acknowledged, sent: 62, of: 62)],
-                    isStuck: isStuck)
+    /// The newest session on its way, one waiting behind it, and one that has arrived. `isReceived`: all three have.
+    private func list(_ status: TransferStatus, isReceived: Bool = false) {
+        outbox.pose([session("2026-12-27T10:32:00Z", minutes: 48, share: isReceived ? 1 : 0.62), session("2026-12-26T02:10:00Z", minutes: 61, share: isReceived ? 1 : 0),
+                     session("2026-12-24T00:30:00Z", minutes: 90, share: 1)], status)
         page = .sync
     }
 
-    private func session(_ startedAt: String, _ state: TransferQueue.State, sent: Int, of total: Int) -> TransferQueue.Item {
-        let minutes = total - 1
+    private func session(_ startedAt: String, minutes: Int, share: Double) -> TransferQueue.Item {
+        let bytes = minutes * 384_000
         return TransferQueue.Item(session: SessionInfo(sessionID: startedAt, playerID: "", racketHand: .right, watchWrist: .right, startedAt: startedAt),
-                                  state: state, sentFiles: sent, totalFiles: total, sampleCount: minutes * 6000, duration: Double(minutes * 60), gapCount: 0)
+                                  state: share < 1 ? .sending : .acknowledged, sentBytes: share * Double(bytes), totalBytes: bytes,
+                                  waitingFiles: share < 1 ? 20 : 0, largestWaiting: 384_000, sampleCount: minutes * 6000, duration: Double(minutes * 60), gapCount: 0)
     }
 }
 #endif

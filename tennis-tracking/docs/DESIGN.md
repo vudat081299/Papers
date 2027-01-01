@@ -32,6 +32,15 @@ Chữ trên Watch:
 - Hình tròn bên trong vòng buổi chơi, như quả bóng sau khi Mark, đứng đúng tâm vòng; chữ treo bên dưới, không đẩy hình lệch lên.
 - Lỗi trên Watch chỉ hiện tên. Nghĩa là gì, sửa ra sao thì iPhone nói (`WatchTroubles`), từ các thông số Watch gửi sang. Chỉ lý do Watch không ghi được mới có cả câu ở trang Chi tiết, vì lúc ấy có thể không có iPhone.
 
+Trang Đồng bộ trên Watch trả lời một câu: iPhone đã có đủ chưa, chưa thì vì sao.
+
+- Một thẻ `TransferCard` nói chung cho mọi buổi: tên trạng thái đậm, thanh tiến độ nếu đang gửi dở, một dòng nhỏ.
+- Một nút “Đồng bộ” cho mọi buổi, chỉ có khi không gửi, không hỏi. Không có nút riêng cho từng buổi.
+- Hàng chỉ có ngày giờ và một dấu: phần trăm, “Chờ”, “…” khi đang hỏi, ✓. Chạm vào thì mở buổi; nút xoá ở đó, khi iPhone đã nhận đủ.
+- Nói đúng lý do đang dừng: chưa nối, iPhone chưa mở khoá, chưa có app, hết chỗ, không trả lời. Đừng bảo để gần khi lý do là chuyện khác.
+- iPhone có đủ thì rung nhẹ một lần cho cả lượt, không rung cho từng buổi.
+- Chưa đo được tốc độ thì chỉ ghi phần trăm, không đoán số phút.
+
 Danh sách trên Watch (Đồng bộ, Buổi, Chi tiết): hàng là `cardRow()`, chữ cách mép trái `Space.l`; tên đậm, giá trị xám ở dưới; biểu tượng nhỏ và đậm, sát chữ (`.labelStyle(.row)`).
 
 ## Luật chung
@@ -125,5 +134,6 @@ Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/
 | Video, ảnh chụp, hình camera | `roundedPicture()` |
 | Watch: hộp tự có nền, đứng trong danh sách | `bareRow()` |
 | Watch: dòng nhỏ trên mặt tròn | `DialNote` |
+| Watch: thẻ nói mọi buổi đã sang iPhone tới đâu | `TransferCard`; nút dưới nó là `cardRow(fill:)` nền sáng hơn |
 | Nhãn trên màn quay | `FieldPill`; số hình đang lưu thì `RateNote` |
 | Sân nhìn từ trên | `CourtSurface`; kéo chỗ đặt máy thì `PhoneOnCourt` |

@@ -38,7 +38,12 @@ final class WatchModel {
     init() {
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         store = SessionStore(root: documents.appendingPathComponent("Sessions", isDirectory: true))
-        outbox = Outbox(store: store, sender: link)
+        outbox = Outbox(store: store, link: link)
+        outbox.onAllReceived = { [weak self] in
+            guard let self, phase == .ready else { return }
+            // Lightly: good news nobody has to act on.
+            play(.click)
+        }
     }
 
     // MARK: - Launch
@@ -276,7 +281,7 @@ final class WatchModel {
     private func tick() async {
         device = .current()
         isPhoneReachable = link.isReachable
-        outbox.checkForStall()
+        await outbox.look()
         dropLastWhenLate()
         sendStatus()
         guard phase == .recording else { return }
@@ -310,7 +315,7 @@ final class WatchModel {
             if phase == .recording, let recording, phone.hasStopped(recording.info.sessionID) { await stopForPhone() }
         case .resend(let id):
             Log.note(.transfer, "the iPhone asks for the files again")
-            await outbox.sendAgain(id)
+            await outbox.phoneLost(id)
         case .acknowledged(let ack):
             await outbox.acknowledge(ack)
         case .fileFinished(let metadata, let delivered):
@@ -513,8 +518,6 @@ final class WatchModel {
 
     // MARK: - Transfer
 
-    func sendAgain(_ id: String) async { await outbox.sendAgain(id) }
-
     func delete(_ id: String) async {
         do {
             try await outbox.delete(id)
@@ -566,7 +569,7 @@ extension WatchModel {
     func poseDeleted() async {
         guard let id = finished?.id else { return }
         try? await Task.sleep(for: .seconds(1))
-        outbox.pose(outbox.items.filter { $0.id != id }, isStuck: false)
+        outbox.pose(outbox.items.filter { $0.id != id }, .received(sessions: outbox.items.count - 1))
         await forget(id)
     }
 

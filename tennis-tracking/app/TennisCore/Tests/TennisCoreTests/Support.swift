@@ -22,13 +22,17 @@ enum Fixtures {
 final class FakeSender: FileSender, @unchecked Sendable {
     private let lock = NSLock()
     private var files: [(URL, TransferMetadata)] = []
+    private var firstShare = 0.0
     private var ready = true
     private(set) var sentCount = 0
 
     var canSend: Bool { get { lock.withLock { ready } } set { lock.withLock { ready = newValue } } }
+    /// How much of the first file is over already.
+    var share: Double { get { lock.withLock { firstShare } } set { lock.withLock { firstShare = newValue } } }
     func queued() -> [TransferMetadata] { lock.withLock { files.map(\.1) } }
+    func outgoing() -> [OutgoingFile] { lock.withLock { files.enumerated().map { OutgoingFile(metadata: $1.1, share: $0 == 0 ? firstShare : 0) } } }
     func send(_ file: URL, metadata: TransferMetadata) { lock.withLock { files.append((file, metadata)); sentCount += 1 } }
-    func cancel(sessionID: String) { lock.withLock { files.removeAll { $0.1.sessionID == sessionID } } }
+    func cancel(where isUnwanted: (TransferMetadata) -> Bool) { lock.withLock { files.removeAll { isUnwanted($0.1) } } }
     func takeFirst() -> (URL, TransferMetadata)? { lock.withLock { files.isEmpty ? nil : files.removeFirst() } }
 }
 

@@ -52,6 +52,21 @@ final class PhoneLink: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Wakes the app on the iPhone when it is closed.
+    func ask(_ question: HoldingQuestion) async -> HoldingReply {
+        guard isReachable else { return .silent }
+        return await withCheckedContinuation { continuation in
+            let answer = FirstAnswer(continuation)
+            session.sendMessage(LinkMessage.have(question).dictionary) { reply in
+                answer.take(HoldingReply(dictionary: reply))
+            } errorHandler: { error in
+                Log.fail(.transfer, "ask the iPhone what it has", error)
+                answer.take(.silent)
+            }
+            DispatchQueue.global().asyncAfter(deadline: .now() + RecorderLimits.askTimeout) { answer.take(.silent) }
+        }
+    }
+
     /// `onDone`: the iPhone answered or the packet failed; either way it is no longer on its way.
     func sendLive(_ packet: Data, onDone: @escaping @Sendable () -> Void) {
         guard isReachable else { return onDone() }
@@ -69,18 +84,44 @@ final class PhoneLink: NSObject, @unchecked Sendable {
             onEvent(.phone(state, stored: false))
             answer(LinkReply(ok: true))
         case .resend(let id): onEvent(.resend(sessionID: id))
-        case .status, .block, .request, .none:
+        case .status, .block, .request, .have, .none:
             answer(LinkReply(ok: false, reason: "Watch không hiểu yêu cầu. Hãy cập nhật app trên cả hai máy."))
         }
     }
 }
 
-extension PhoneLink: FileSender {
-    var canSend: Bool { session.activationState == .activated && session.isCompanionAppInstalled }
+/// The answer or the end of the patience, whichever comes first.
+private final class FirstAnswer: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<HoldingReply, Never>?
 
-    func queued() -> [TransferMetadata] {
-        session.outstandingFileTransfers.compactMap {
-            $0.file.metadata.flatMap(TransferMetadata.init(dictionary:))
+    init(_ continuation: CheckedContinuation<HoldingReply, Never>) { self.continuation = continuation }
+
+    func take(_ reply: HoldingReply) {
+        let waiting = lock.withLock {
+            defer { continuation = nil }
+            return continuation
+        }
+        waiting?.resume(returning: reply)
+    }
+}
+
+extension PhoneLink {
+    var reach: PhoneReach {
+        guard session.activationState == .activated else { return .apart }
+        // What the system says about the app there can be old; a phone that answers has it.
+        if session.isReachable { return .connected }
+        if !session.isCompanionAppInstalled { return .appMissing }
+        return session.iOSDeviceNeedsUnlockAfterRebootForReachability ? .locked : .apart
+    }
+}
+
+extension PhoneLink: FileSender {
+    var canSend: Bool { session.activationState == .activated && (session.isCompanionAppInstalled || session.isReachable) }
+
+    func outgoing() -> [OutgoingFile] {
+        session.outstandingFileTransfers.compactMap { transfer in
+            transfer.file.metadata.flatMap(TransferMetadata.init(dictionary:)).map { OutgoingFile(metadata: $0, share: transfer.progress.fractionCompleted) }
         }
     }
 
@@ -88,9 +129,9 @@ extension PhoneLink: FileSender {
         session.transferFile(file, metadata: metadata.dictionary)
     }
 
-    func cancel(sessionID: String) {
+    func cancel(where isUnwanted: (TransferMetadata) -> Bool) {
         for transfer in session.outstandingFileTransfers
-        where transfer.file.metadata.flatMap(TransferMetadata.init(dictionary:))?.sessionID == sessionID {
+        where transfer.file.metadata.flatMap(TransferMetadata.init(dictionary:)).map(isUnwanted) == true {
             transfer.cancel()
         }
     }

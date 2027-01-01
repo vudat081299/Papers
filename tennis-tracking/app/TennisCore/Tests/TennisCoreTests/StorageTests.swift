@@ -266,6 +266,7 @@ final class StorageTests: XCTestCase {
         let messages: [LinkMessage] = [
             .start(info, byPlayer: true), .start(info, byPlayer: false), .start(info, byPlayer: true, resume: true),
             .stop(sessionID: id), .resend(sessionID: id),
+            .have(HoldingQuestion([])), .have(HoldingQuestion([SyncAck(sessionID: id, sampleCount: 5, manifestCRC32: .max)])),
             .request(PhoneRequest(sessionID: id, action: .goOn)), .request(PhoneRequest(sessionID: id, action: .stop)),
             .status(WatchStatus(sessionID: "", state: .ready, sampleCount: 0, rateHz: 0, battery: 1, queued: 0, lastSession: id)),
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 99.5, battery: 0.5, queued: 2)),

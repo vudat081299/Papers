@@ -272,7 +272,7 @@ final class AppModel {
         case .storageFull:
             error = "iPhone hết bộ nhớ nên chưa nhận được dữ liệu từ Watch. Hãy xoá bớt buổi cũ; app sẽ tự xin Watch gửi lại. Dữ liệu vẫn còn trong Watch."
         case .damaged:
-            error = "Một phần dữ liệu từ Watch bị lỗi trên đường truyền. Hãy bấm Gửi lại trên Watch."
+            error = "Một phần dữ liệu từ Watch bị lỗi trên đường truyền. Watch sẽ tự gửi lại khi ở gần."
         }
     }
 

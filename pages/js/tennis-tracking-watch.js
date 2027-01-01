@@ -14,7 +14,7 @@
 
   var FAST = 60, CLAPS = [1.1, 1.7, 3.2, 3.9], MARKED = 1.6;      // đồng hồ chạy nhanh 60 lần; giây của ba cái vỗ, rồi lúc sang màn đang chơi; màn vừa Mark giữ 1.6 giây
   /* chunks: mỗi phút một phần, cộng một phần ghi danh sách */
-  var OLD = { id: 'old', when: '26/12, 08:10', secs: 2520, chunks: 43, sent: 43 }, runs = [OLD], over = null, st = { screen: 'ready', t: 0, wait: 0, marks: [], open: null }, live = {};
+  var OLD = { id: 'old', when: '26/12, 08:10', secs: 2520, chunks: 43, sent: 43 }, runs = [OLD], over = null, st = { screen: 'ready', t: 0, wait: 0, marks: [], open: null, asking: 0 }, live = {};
 
   /* ---------- Nhịp vung ví dụ ---------- */
   var seed = T.rng(7), minutes = [];
@@ -31,6 +31,7 @@
   var loop = V.loop(function (dt) {
     if (st.screen === 'claps') { st.wait += dt; var felt = CLAPS.filter(function (c) { return st.wait >= c; }).length; if (felt === 4) play(); else if (felt !== live.felt) show('claps'); return; }
     if (st.screen === 'playing' || st.screen === 'marked' || st.screen === 'stop') { record(dt); return; }
+    if (st.asking > 0) { st.asking -= dt; if (st.asking <= 0 && st.screen === 'sync') show('sync'); return; }
     var r = runs[0]; if (!r || r.sent >= r.chunks) return false;
     r.sent = Math.min(r.chunks, r.sent + dt * Math.max(1.4, r.chunks / 5));
     if (r.sent >= r.chunks && st.screen !== 'ready') return show(st.screen);      // vẽ lại: dấu đã nhận, nút xoá mở
@@ -55,6 +56,8 @@
     runs = [over].concat(runs.filter(function (r) { return r === OLD; }));
     show('over'); loop.start();
   }
+  /* Nút Đồng bộ: hỏi iPhone một lát, rồi iPhone báo vẫn có đủ. */
+  function sync() { st.asking = 1.4; show('sync'); loop.start(); }
   function remove() { var gone = st.open; runs = runs.filter(function (r) { return r !== gone; }); if (gone === over) over = null; show('sync'); }
 
   /* ---------- Màn hình ---------- */
@@ -69,6 +72,15 @@
   function ask(title, text, yes, act, no, back, also) { return h('div', { class: 'tt-w__ask', role: 'dialog', 'aria-label': title }, [h('b', null, title), h('p', null, text), btn('is-stop', yes, act, 'main'), also && btn('is-stop', also, act, 'also'), btn('', no, back, 'keep')]); }
   function share(r) { return Math.floor(r.sent / r.chunks * 100); }
   function got(r) { return r.sent >= r.chunks; }
+  /* Thẻ trạng thái chung của trang Đồng bộ. */
+  function news() {
+    var waiting = runs.filter(function (r) { return !got(r); });
+    if (st.asking > 0) return [h('b', null, 'Đang hỏi iPhone…'), h('span', null, 'Xem còn thiếu gì')];
+    if (!waiting.length) return [h('b', { class: 'tt-w__got' }, [D.icon('check', 13, 3.4), 'iPhone đã có đủ']), h('span', null, runs.length + ' buổi, lúc 10:09')];
+    var r = waiting[0], bar = D.bar(share(r) / 100), left = h('span', { class: 'tt-num' }, share(r) + '%, còn dưới 1 phút');
+    live.parts.push(function (r) { bar.firstChild.style.setProperty('--w', share(r) + '%'); left.textContent = share(r) + '%, còn dưới 1 phút'; });
+    return [h('b', { class: 'tt-w__got' }, 'Đang gửi ' + waiting.length + ' buổi'), h('span', null, bar), left];
+  }
   var SCREEN = {
     ready: function () { return [dial('ready', empty(), [btn('tt-w__round', 'Start', start, 'main'), h('span', null, 'Có video')]), top(phone('iPhone đã nối')), pages('ready')]; },
     claps: function () {
@@ -97,16 +109,19 @@
       return [dial('over', over.ring, [h('b', { class: 'tt-w__big' }, D.count(over.swings)), h('span', null, 'nhịp vung · ' + D.spoken(over.secs)), btn('tt-w__text', [!got(over) && bar, news], function () { show('sync'); }, 'main', { 'aria-description': 'Xem các buổi trên Watch' })]), top(), pages('over')];
     },
     sync: function () {
-      return [page('Đồng bộ', [!runs.length && h('p', null, 'Chưa có buổi nào trên Watch.')].concat(runs.map(function (r) {
-        var bar = D.bar(r.sent / r.chunks), n = h('span', { class: 'tt-num' }, Math.floor(r.sent) + '/' + r.chunks);
-        if (!got(r)) live.sending = function () { bar.firstChild.style.setProperty('--w', r.sent / r.chunks * 100 + '%'); n.textContent = Math.floor(r.sent) + '/' + r.chunks; };
-        return btn('tt-w__card', [h('span', null, [h('b', null, r.when), D.spoken(r.secs)]), got(r) ? h('span', { class: 'tt-w__got' }, [D.icon('check', 11, 3.6), 'iPhone đã nhận đủ']) : h('span', null, [bar, n])], function () { st.open = r; show('session'); }, r.id);
+      live.parts = []; live.sending = function (r) { live.parts.forEach(function (f) { f(r); }); };
+      var head = runs.length ? [h('div', { class: 'tt-w__card' }, news())] : [h('p', null, 'Chưa có buổi nào trên Watch.')];
+      if (runs.length && runs.every(got) && !(st.asking > 0)) head.push(btn('tt-w__card tt-w__card--sync', 'Đồng bộ', sync, 'main'));
+      return [page('Đồng bộ', head.concat(runs.map(function (r) {
+        var mark = h('span', { class: got(r) ? 'tt-w__got' : 'tt-w__got tt-num' }, got(r) ? D.icon('check', 13, 3.4) : share(r) + '%');
+        if (!got(r)) live.parts.push(function (r) { mark.textContent = share(r) + '%'; });
+        return btn('tt-w__card tt-w__card--row', h('span', null, [h('b', null, r.when), mark]), function () { st.open = r; show('session'); }, r.id, { 'aria-label': r.when + (got(r) ? ', iPhone đã nhận đủ' : ', đang gửi') });
       }))), top(), pages('sync')];
     },
     session: function (asks) {
-      var r = st.open, sent = h('span', { class: 'tt-num' }, got(r) ? 'iPhone đã nhận đủ' : 'Đã gửi ' + Math.floor(r.sent) + '/' + r.chunks + ' phần');
+      var r = st.open, sent = h('span', { class: 'tt-num' }, got(r) ? 'iPhone đã nhận đủ' : 'Đã gửi ' + share(r) + '%');
       if (asks) return [ask('Xoá buổi này khỏi Watch?', say('ask-delete'), 'Xoá', remove, 'Giữ lại', function () { show('session'); })];
-      if (!got(r)) live.sending = function () { sent.textContent = 'Đã gửi ' + Math.floor(r.sent) + '/' + r.chunks + ' phần'; };
+      if (!got(r)) live.sending = function () { sent.textContent = 'Đã gửi ' + share(r) + '%'; };
       function row(name, value) { return h('div', { class: 'tt-w__card' }, [h('b', null, name), value]); }
       return [page('Buổi', [row('Bắt đầu lúc', h('span', null, r.when)), row('Gửi sang iPhone', sent), row('Đã ghi', h('span', null, D.spoken(r.secs))), got(r) && btn('tt-w__card tt-w__card--del', 'Xoá khỏi Watch', function () { show('session', true); }, 'main')]), top()];
     }

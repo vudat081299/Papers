@@ -521,23 +521,6 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(all.filter(\.isAlarm).count, 3)
     }
 
-    func testATransferIsStuckOnlyWhenNothingMoves() {
-        func item(_ id: String, _ state: TransferQueue.State, sent: Int) -> TransferQueue.Item {
-            TransferQueue.Item(session: SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right), state: state,
-                               sentFiles: sent, totalFiles: 3, sampleCount: 9000, duration: 90, gapCount: 0)
-        }
-        var stall = TransferStall()
-        XCTAssertFalse(stall.check([item("a", .sending, sent: 0), item("b", .sending, sent: 0)], now: 1000))
-        XCTAssertFalse(stall.check([item("a", .sending, sent: 1), item("b", .sending, sent: 0)], now: 1119))
-        XCTAssertFalse(stall.check([item("a", .sending, sent: 1), item("b", .sending, sent: 0)], now: 1230), "b waits behind a")
-        XCTAssertTrue(stall.check([item("a", .sending, sent: 1), item("b", .sending, sent: 0)], now: 1239))
-        stall.restart(now: 1240)
-        XCTAssertFalse(stall.check([item("a", .sending, sent: 1), item("b", .sending, sent: 0)], now: 1300))
-        XCTAssertFalse(stall.check([item("a", .waitingForAck, sent: 3), item("b", .acknowledged, sent: 3)], now: 1310))
-        XCTAssertTrue(stall.check([item("a", .waitingForAck, sent: 3), item("b", .acknowledged, sent: 3)], now: 1430))
-        XCTAssertFalse(stall.check([item("a", .acknowledged, sent: 3), item("c", .damaged, sent: 0)], now: 9000), "nothing left to send")
-    }
-
     func testBlockPressIsSentUntilThePhoneShowsIt() {
         var block = BlockCue(id: "t-1", number: 1, total: 26, title: "", way: "", strokes: 10, isRunning: false)
         var press = BlockPress(sessionID: "s", blockID: "t-1", begin: 5)

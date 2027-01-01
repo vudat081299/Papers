@@ -23,7 +23,7 @@ struct RootView: View {
         return TabView(selection: $model.page) {
             ReadyView().tag(WatchModel.Page.ready)
             if let finished = model.finished {
-                OverView(summary: finished.summary, transfer: model.outbox.items.first { $0.id == finished.id }, isStuck: model.outbox.isStuck,
+                OverView(summary: finished.summary, transfer: model.outbox.items.first { $0.id == finished.id }, status: model.outbox.status,
                          openList: { model.page = .sync }, goOn: model.canGoOn ? { Task { await model.goOn() } } : nil)
                 .tag(WatchModel.Page.over)
             }

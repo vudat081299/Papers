@@ -116,8 +116,8 @@ final class SendingWhileRecordingTests: XCTestCase {
         try await close(writer, queue)
         XCTAssertEqual(sender.queued().map(\.item), [.chunk(2), .manifest])
         items = await queue.items()
-        XCTAssertEqual(items.map(\.sentFiles), [2])
-        XCTAssertEqual(items.map(\.totalFiles), [4])
+        XCTAssertEqual(items.map(\.waitingFiles), [2])
+        XCTAssertEqual(items.map(\.share).first ?? 0, 120.0 / 130, accuracy: 0.001)
         try await deliver(sender, queue, to: phone)
         XCTAssertEqual(sender.sentCount, 4)
         XCTAssertEqual(phone.repeated, 0)
@@ -265,7 +265,7 @@ final class SendingWhileRecordingTests: XCTestCase {
         var wrong = old[0]
         wrong.crc32 ^= 1
         await queue.finished(wrong, delivered: true)
-        let sent = await queue.items().first?.sentFiles
+        let sent = await queue.items().first?.sentBytes
         XCTAssertEqual(sent, 0)
         try await deliver(sender, queue, to: phone)
         try assertSame(phone)

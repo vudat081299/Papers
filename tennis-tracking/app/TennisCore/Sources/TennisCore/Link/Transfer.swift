@@ -59,6 +59,15 @@ public struct TransferLedger: Codable, Equatable, Sendable {
     }
 
     public var sampleCount: Int { received.values.reduce(0) { $0 + $1.count } }
+
+    /// What to tell a Watch that asks. `claim`: the recording as the Watch has it. `manifestCRC32`: of the manifest here.
+    public func holding(for claim: SyncAck, manifestCRC32: UInt32?) -> SessionHolding {
+        if isComplete, let manifest, manifestCRC32 == claim.manifestCRC32 {
+            let ack = SyncAck(sessionID: claim.sessionID, sampleCount: manifest.sampleCount, manifestCRC32: claim.manifestCRC32)
+            return SessionHolding(sessionID: claim.sessionID, state: .whole(ack))
+        }
+        return SessionHolding(sessionID: claim.sessionID, state: .parts(chunks: received.mapValues(\.crc32), manifest: manifestCRC32, jolts: jolts?.crc32))
+    }
 }
 
 /// Watch side: what is left to send of one session. While it is recorded only its closed chunks are known; the manifest makes it whole.
@@ -161,7 +170,25 @@ public struct TransferOutbox: Codable, Equatable, Sendable {
         if items.contains(item) { delivered.insert(item) }
     }
 
-    /// "Gửi lại": nothing counts as delivered until it is acknowledged.
+    /// What the iPhone would have to confirm. `nil` while the session is recorded.
+    public var claim: SyncAck? { manifestCRC32.map { SyncAck(sessionID: sessionID, sampleCount: sampleCount, manifestCRC32: $0) } }
+
+    /// Takes over what the iPhone really has. `asked`: this outbox when the question left; what arrived after that is newer than the answer.
+    /// Returns the files that were delivered and are not there.
+    public mutating func settle(with there: SessionHolding, asked: TransferOutbox) -> Set<Item> {
+        guard there.sessionID == sessionID, manifestCRC32 == asked.manifestCRC32 else { return [] }
+        if let ack = there.ack, acknowledge(ack) { return [] }
+        if isAcknowledged, !asked.isAcknowledged { return [] }
+        let held = Set(items.filter { crc32(of: $0) != nil && there.crc32(of: $0) == crc32(of: $0) })
+        let before = asked.isAcknowledged ? Set(items) : asked.delivered
+        let since = delivered.subtracting(before)
+        // The iPhone lost a session it had confirmed, for instance with its app.
+        isAcknowledged = false
+        delivered = held.union(since)
+        return before.subtracting(held)
+    }
+
+    /// An iPhone that only says that files are lost: nothing counts as delivered until it is acknowledged.
     public mutating func sendAgain() {
         if !isAcknowledged { delivered = [] }
     }

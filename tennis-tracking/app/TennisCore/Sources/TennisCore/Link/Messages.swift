@@ -14,6 +14,8 @@ public enum LinkMessage: Equatable, Sendable {
     case request(PhoneRequest)
     /// The iPhone lost files of this session, for instance because it was full.
     case resend(sessionID: String)
+    /// Answered with a `HoldingAnswer`.
+    case have(HoldingQuestion)
 
     public init?(dictionary: [String: Any]) {
         switch dictionary["type"] as? String {
@@ -43,6 +45,9 @@ public enum LinkMessage: Equatable, Sendable {
         case "resend":
             guard let id = dictionary["session_id"] as? String else { return nil }
             self = .resend(sessionID: id)
+        case "have":
+            guard let question = HoldingQuestion(dictionary: dictionary) else { return nil }
+            self = .have(question)
         default: return nil
         }
     }
@@ -60,6 +65,7 @@ public enum LinkMessage: Equatable, Sendable {
         case .block(let press): return press.dictionary
         case .request(let request): return request.dictionary
         case .resend(let id): return ["type": "resend", "session_id": id]
+        case .have(let question): return question.dictionary
         }
     }
 }
@@ -482,7 +488,7 @@ extension SessionInfo {
 }
 
 /// Numbers come back as `NSNumber` on Apple platforms and as plain Swift types on Linux.
-private func number(_ value: Any?) -> Double? {
+func number(_ value: Any?) -> Double? {
     switch value {
     case let value as Double: return value.isFinite ? value : nil
     case let value as Int: return Double(value)

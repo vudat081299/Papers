@@ -76,6 +76,7 @@ final class WatchLink {
                         Log.note(.transfer, "asking the Watch for \(id) again")
                         WCSession.default.transferUserInfo(LinkMessage.resend(sessionID: id).dictionary)
                     }
+                    Self.sendWaitingAcks()
                 }
                 // The system does not always tell when the app arrives on the Watch.
                 for _ in 0..<12 {
@@ -142,23 +143,34 @@ final class WatchLink {
 
     /// Queued by the system: it reaches the Watch even if that app is closed now.
     nonisolated static func acknowledge(_ ack: SyncAck) {
-        ackLock.withLock {
-            let waiting = UserDefaults.standard.array(forKey: "waitingAcks") ?? []
-            UserDefaults.standard.set(waiting + [LinkMessage.ack(ack).dictionary], forKey: "waitingAcks")
-        }
+        changeWaitingAcks { $0.add(ack) }
         sendWaitingAcks()
     }
 
     nonisolated private static let ackLock = NSLock()
+    nonisolated private static let acksKey = "waitingAcks"
+
+    /// Kept until the system has delivered them.
+    @discardableResult
+    nonisolated private static func changeWaitingAcks(_ change: (inout WaitingAcks) -> Void = { _ in }) -> WaitingAcks {
+        ackLock.withLock {
+            let old = WaitingAcks(stored: UserDefaults.standard.array(forKey: acksKey) ?? [])
+            var new = old
+            change(&new)
+            if new != old { UserDefaults.standard.set(new.stored, forKey: acksKey) }
+            return new
+        }
+    }
+
+    nonisolated fileprivate static func finished(_ userInfo: [String: Any], isDelivered: Bool) {
+        guard isDelivered, case .ack(let ack) = LinkMessage(dictionary: userInfo) else { return }
+        changeWaitingAcks { $0.delivered(ack) }
+    }
 
     nonisolated static func sendWaitingAcks() {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
-        ackLock.withLock {
-            for case let message as [String: Any] in UserDefaults.standard.array(forKey: "waitingAcks") ?? [] {
-                WCSession.default.transferUserInfo(message)
-            }
-            UserDefaults.standard.removeObject(forKey: "waitingAcks")
-        }
+        let onTheirWay = WCSession.default.outstandingUserInfoTransfers.compactMap { SyncAck(dictionary: $0.userInfo) }
+        for ack in changeWaitingAcks().unsent(onTheirWay) { WCSession.default.transferUserInfo(LinkMessage.ack(ack).dictionary) }
     }
 
     private func ask(_ message: LinkMessage) async -> LinkReply {
@@ -179,6 +191,7 @@ final class WatchLink {
     private struct Answer: @unchecked Sendable {
         let handler: ([String: Any]) -> Void
         func callAsFunction(_ reply: LinkReply) { handler(reply.dictionary) }
+        func callAsFunction(_ answer: HoldingAnswer) { handler(answer.dictionary) }
     }
 
     /// WatchConnectivity calls back on its own queue, so this object holds no mutable state.
@@ -218,14 +231,29 @@ final class WatchLink {
         }
 
         func sessionWatchStateDidChange(_ session: WCSession) { onChange() }
-        func sessionReachabilityDidChange(_ session: WCSession) { onChange() }
+        func sessionReachabilityDidChange(_ session: WCSession) {
+            onChange()
+            if session.isReachable { WatchLink.sendWaitingAcks() }
+        }
+
+        func session(_ session: WCSession, didFinish userInfoTransfer: WCSessionUserInfoTransfer, error: Error?) {
+            if let error { Log.fail(.transfer, "deliver a word to the Watch", error) }
+            WatchLink.finished(userInfoTransfer.userInfo, isDelivered: error == nil)
+        }
 
         func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { receive(message) }
 
         func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
-            if case .request(let request) = LinkMessage(dictionary: message) { return onRequest(request, Answer(handler: replyHandler)) }
-            receive(message)
-            replyHandler(LinkReply(ok: true).dictionary)
+            let answer = Answer(handler: replyHandler)
+            switch LinkMessage(dictionary: message) {
+            case .request(let request): onRequest(request, answer)
+            case .have(let question):
+                let inbox = inbox
+                Task { answer(await inbox.answer(question)) }
+            default:
+                receive(message)
+                answer(LinkReply(ok: true))
+            }
         }
 
         /// The Watch sends the next packets only while the last ones are answered.

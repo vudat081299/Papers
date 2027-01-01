@@ -128,6 +128,7 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, problem, last_session?, swings?, swings_until?, troubles?, gap_count?, gap_seconds?}`; `troubles`: điều đang hỏng trên Watch, nặng nhất trước, gồm `no_samples`, `battery_low`, `storage_low`, `slow_samples`, `gaps`; iPhone giải thích và chỉ cách sửa, từ lạ thì bỏ qua; `gap_count`, `gap_seconds`: số đoạn không có số đo và tổng giây; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 130 giây trước `swings_until`, nên mất sóng hai phút vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và buổi không khai Watch ở tay kia; khai tay kia thì iPhone bỏ qua |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
 | Watch → iPhone | `sendMessage` | `{type: "request", session_id, action: "go_on"/"stop"}`; trả lời ngay `{ok, reason}`: iPhone có làm hay không, chưa phải đã làm xong |
+| Watch → iPhone | `sendMessage`, khi cần biết iPhone còn thiếu gì | `{type: "have", sessions: [{session_id, sample_count, manifest_crc32}]}`, tối đa 10 phiên đã đóng mỗi câu, mới nhất trước; trả lời `{ok: true, full?, sessions: [{session_id, state, …}]}`, xem Hỏi phần thiếu |
 | Watch → iPhone | `sendMessageData`, một gói mỗi `live_every` giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
 | Watch → iPhone | `transferFile`, từng chunk, rồi manifest, rồi `jolts.tjlt` | metadata `{type: "chunk"/"jolts"/"manifest"/"log", session_id, index, crc32, count, session}` |
 
@@ -243,13 +244,33 @@ Gửi file:
 - Phiên Watch đang ghi mà iPhone mới có vài chunk thì chưa vào danh sách buổi. Watch báo thôi ghi, hoặc im quá 10 giây, thì hiện là đang chờ Watch.
 - Mở app: buổi đã đủ mà chưa từng ack thì ack lại.
 - Buổi người chơi đã xoá trên iPhone: bỏ file đến sau, vẫn ack bằng `count` và `crc32` của manifest để Watch thôi gửi và cho xoá.
+- iPhone giữ ack trong `waitingAcks` tới khi hệ thống báo đã giao (`didFinish userInfoTransfer`); giao hỏng thì gửi lại ở lần nối sau, hoặc sau một phút.
 - App iPhone bị tắt khi đang cất một file: lần mở sau bỏ phần dở và xin lại phiên ấy. Mỗi lần mở app, phiên chưa ack, thiếu chunk, manifest hay `jolts.tjlt`, mà 10 phút không nhận gì thì được xin lại một lần.
 - File không cất được hoặc hỏng, và hai trường hợp trên: iPhone gửi `resend` khi còn trên 200 MB trống, tối đa 5 lần một phiên trong một lần mở app.
-- Watch chỉ cho xoá phiên sau khi nhận ack khớp `sample_count` và CRC của manifest. Nhận `resend` hoặc bấm "Gửi lại" thì gửi lại những phần chưa ack.
+- Watch chỉ cho xoá phiên khi iPhone đã xác nhận đúng `sample_count` và CRC của manifest, bằng `ack` hoặc bằng câu trả lời `have`.
+- Nhận `resend`: nối được thì Watch hỏi `have`; không nối được, phiên đang ghi, hoặc app iPhone bản cũ thì coi như iPhone chưa có phần nào và gửi lại.
+- Thứ tự gửi: phiên mới nhất trước; trong một phiên là chunk, manifest, `jolts.tjlt`. Lúc không ghi, file của phiên cũ đã xếp hàng mà chưa bắt đầu đi thì nhường chỗ cho phiên mới hơn.
+- Tiến độ tính theo byte: `bytes` trong manifest của phần đã giao, cộng phần đang đi theo `WCSessionFileTransfer.progress`. Chưa có xác nhận thì nhiều nhất là 99%.
 - `crc32` của chunk tính trên phần mẫu (như trong header); của manifest tính trên nguyên file, `index` của manifest là số chunk. `session` là `session.json`, để iPhone biết phiên do Watch tự bắt đầu. `log` không cần ack.
 - Watch giữ thêm các file chỉ nó dùng: `motion/marks.partial.json` (dấu Mark trước khi đóng phiên), `motion/vitals.partial.json` (khối thiết bị, nhịp tim, năng lượng trước khi đóng phiên), `outbox.json` (đã gửi tới đâu), `recording.json`.
 - Chunk đã đóng mà hỏng khi cứu phiên: đổi tên `.corrupt`, ghi chỗ trống vào `gaps`; phần còn lại vẫn dùng được.
 - Watch bắt đầu được khi không có iPhone; phiên ghép sau theo `session_id`. Đang có iPhone quay thì Start trên Watch ghi vào phiên của iPhone.
+
+Hỏi phần thiếu (`have`):
+
+- Watch hỏi khi: nối lại được iPhone, mở app, giao xong file cuối mà chưa có ack, nhận `resend`, gửi mãi không nhúc nhích, hoặc người chơi bấm “Đồng bộ”. Tự hỏi thì chỉ hỏi các phiên chưa xác nhận, hai lần cách nhau ít nhất 10 giây, không hỏi lúc đang ghi. Bấm nút thì hỏi mọi phiên. Không hỏi định kỳ.
+- iPhone cất nốt file đang chờ rồi đọc lại từ đĩa, không dựa vào sổ cũ, kể cả khi app ở nền. `state` là một trong ba:
+  - `whole`: manifest đúng CRC được hỏi, đủ mọi chunk và `jolts.tjlt`. Kèm `sample_count`, `manifest_crc32` đọc từ đĩa.
+  - `deleted`: người chơi đã xoá phiên trên iPhone. Kèm lại hai số được hỏi; Watch coi như đã xác nhận.
+  - `parts`: còn lại, gồm cả phiên iPhone chưa biết. Kèm `manifest_crc32`, `jolts_crc32` nếu có, và `chunks`: Data, mỗi chunk 8 byte: `index` rồi `crc32`, UInt32 little-endian.
+- `full: true`: iPhone còn dưới 200 MB. Watch thôi giao file cho tới câu trả lời không còn `full`.
+- Giới hạn của `sendMessage` là 65,536 byte: iPhone dừng ở 40,000 byte `chunks`, phiên không có trong câu trả lời, hoặc quá 10 phiên, thì Watch hỏi tiếp câu nữa. Mỗi câu chờ tối đa 30 giây.
+- Watch chỉ gửi phần iPhone không có hoặc có với CRC khác. File giao xong, ack tới sau lúc hỏi thì vẫn được tính. Hỏi bằng nút mà iPhone không còn giữ một phiên đã xác nhận thì phiên ấy trở lại chưa xác nhận và được gửi lại.
+- Phần đã giao mà iPhone vẫn nói thiếu thì tự gửi lại tối đa 3 vòng liền không thêm được phần nào; sau đó chờ người chơi bấm “Đồng bộ”.
+- iPhone trả lời không có `sessions` là app bản cũ: bấm nút thì gửi lại mọi phần của phiên chưa xác nhận, iPhone cũ bỏ phần trùng và ack lại; tự hỏi thì không làm gì. Watch bản cũ không hỏi, vẫn dùng `ack` và `resend`.
+- Không byte nào đi trong 120 giây, cộng 1 giây cho mỗi 20 KB của file lớn nhất đang chờ, thì Watch tự huỷ, hỏi và giao lại một lần; thêm một quãng như vậy nữa thì báo “Chưa gửi được”. Chỉ đếm khi đang nối và không ghi.
+
+Trang Đồng bộ trên Watch: một thẻ trạng thái chung, một nút “Đồng bộ” cho mọi buổi, các buổi mới nhất trước chỉ hiện trạng thái. Chọn trạng thái theo thứ tự (`TransferStatus`): đang hỏi; đã có đủ; iPhone chưa có app; iPhone khởi động lại chưa mở khoá; chưa nối; iPhone hết chỗ; iPhone không trả lời; chưa gửi được; chờ xác nhận (cũng là đang hỏi); đang gửi. Chỉ lúc đang hỏi và đang gửi là không có nút.
 
 Watch hiện gì lúc đang ghi:
 
@@ -720,9 +741,15 @@ public struct TransferLedger { mutating func receiveChunk(index: Int, data: Data
   mutating func receiveManifest(_: MotionManifest);  mutating func receiveJolts(_ data: Data) throws -> Bool   // false: trùng
   var hasMotion: Bool   // đủ chunk và manifest, phân tích được
   var hasPromisedJolts: Bool;  var isComplete: Bool   // cả hai, gửi ack được
-  var missing: [Int];  func promises(_ index: Int) -> Bool }
+  var missing: [Int];  func promises(_ index: Int) -> Bool
+  func holding(for: SyncAck, manifestCRC32: UInt32?) -> SessionHolding }   // câu trả lời cho have
+public struct TransferPace { mutating func take(_: [TransferQueue.Item], now: Double);  var share: Double;  var secondsLeft: Double? }
+public struct TransferStall { mutating func check(_: [TransferQueue.Item], now: Double) -> Verdict }   // moving, tryAgain, stuck
+public enum TransferStatus { init?(_: [TransferQueue.Item], reach: PhoneReach, isAsking: Bool, trouble: Trouble?, isStuck: Bool, pace: TransferPace) }   // thẻ của trang Đồng bộ
+public struct WaitingAcks { mutating func add(_: SyncAck);  func unsent(_ onTheirWay: [SyncAck]) -> [SyncAck];  mutating func delivered(_: SyncAck) }   // iPhone
 public actor TransferQueue { func setRecording(_ id: String?);  func add(_: MotionChunkInfo, of: SessionInfo)   // chunk vừa đóng, rồi pump()
   func refresh() throws -> [String];  func pump();  func finished(_: TransferMetadata, delivered: Bool);  func acknowledge(_: SyncAck) -> Bool
+  func sync(_: Reason, ask: (HoldingQuestion) async -> HoldingReply) async -> Outcome   // hỏi iPhone còn thiếu gì, rồi chỉ gửi phần ấy
   func setLive(_ id: String?) }   // phiên đang được xem trực tiếp: đang ghi phiên ấy thì pump() không giao file
 
 public enum StrokeDetector { static func peaks(t: [Double], dps: [Double]) -> [Int] }

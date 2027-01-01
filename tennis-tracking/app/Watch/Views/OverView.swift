@@ -6,7 +6,8 @@ struct OverView: View {
     let summary: PlaySummary
     /// `nil` until its files are listed.
     let transfer: TransferQueue.Item?
-    let isStuck: Bool
+    /// Of all sessions together: why nothing moves.
+    let status: TransferStatus?
     let openList: () -> Void
     /// `nil` when the session cannot go on from here.
     let goOn: (() -> Void)?
@@ -33,7 +34,7 @@ struct OverView: View {
         VStack(spacing: Space.xs) {
             // The words below say the same when a button needs the room.
             if goOn == nil, let transfer, transfer.state == .sending {
-                ShareBar(share: transfer.sentShare, color: Palette.accent, track: Palette.muted, height: 5).frame(width: 68)
+                ShareBar(share: transfer.share, color: status?.canSync == true ? Palette.faint : Palette.accent, track: Palette.muted, height: 5).frame(width: 68)
             }
             news.font(.footnote.weight(.semibold))
         }
@@ -44,9 +45,10 @@ struct OverView: View {
     private var news: Text {
         switch transfer?.state {
         case nil: return Text("Chuẩn bị gửi…").foregroundStyle(Palette.faint)
-        case .sending where isStuck: return Text("Chưa gửi được").foregroundStyle(Palette.warning)
-        case .sending: return Text("Gửi \(Format.percent(transfer?.sentShare ?? 0))").foregroundStyle(Palette.accent)
-        case .waitingForAck: return Text("Chờ iPhone").foregroundStyle(isStuck ? Palette.warning : Palette.faint)
+        case .sending, .waitingForAck:
+            if let status, status.canSync { return Text(status.title).foregroundStyle(status.ink) }
+            if transfer?.state == .waitingForAck { return Text("Chờ iPhone").foregroundStyle(Palette.faint) }
+            return Text("Gửi \(Format.percent(transfer?.share ?? 0))").foregroundStyle(Palette.accent)
         case .acknowledged: return Text("Đã gửi đủ").foregroundStyle(Palette.good)
         case .damaged: return Text("Không đọc được").foregroundStyle(Palette.warning)
         }

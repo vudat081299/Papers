@@ -95,6 +95,54 @@ final class TransferTests: XCTestCase {
         XCTAssertEqual(asked, 5)
     }
 
+    /// The ack of a session can get lost on the way: the Watch asks, and the answer comes from the files.
+    func testTheWatchIsToldWhatIsOnTheDisk() async throws {
+        let fixture = try SessionFixture(), id = fixture.id
+        try await fixture.send()
+        let ack = try XCTUnwrap(fixture.events.acks.last)
+        func answer(_ claim: SyncAck) async -> SessionHolding? { await fixture.inbox.answer(HoldingQuestion([claim])).sessions.first }
+        var told = await answer(ack)
+        XCTAssertEqual(told?.state, .whole(ack))
+
+        // The Watch has gone on with it since.
+        var longer = ack
+        longer.manifestCRC32 ^= 1
+        let sums = Dictionary(uniqueKeysWithValues: fixture.manifest.chunks.map { ($0.index, $0.crc32) })
+        told = await answer(longer)
+        XCTAssertEqual(told?.state, .parts(chunks: sums, manifest: ack.manifestCRC32, jolts: nil))
+
+        // A file that is gone is missing, whatever the running app remembers.
+        try FileManager.default.removeItem(at: fixture.repository.folder(id).appendingPathComponent(SessionStore.File.chunk(0)))
+        told = await answer(ack)
+        XCTAssertEqual(told?.state, .parts(chunks: sums.filter { $0.key != 0 }, manifest: ack.manifestCRC32, jolts: nil))
+
+        try await fixture.send(chunks: [0], manifest: false)
+        told = await answer(ack)
+        XCTAssertEqual(told?.state, .whole(ack), "the file that comes again is kept")
+
+        let unknown = SyncAck(sessionID: SessionInfo.newID(), sampleCount: 1, manifestCRC32: 1)
+        told = await answer(unknown)
+        XCTAssertEqual(told?.state, .parts(chunks: [:], manifest: nil, jolts: nil))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.repository.folder(unknown.sessionID).path))
+
+        try await fixture.inbox.delete(id)
+        told = await answer(longer)
+        XCTAssertEqual(told?.state, .deleted(longer))
+    }
+
+    func testFilesStillInTheInboxCountAndAFullPhoneSaysSo() async throws {
+        let fixture = try SessionFixture()
+        let ack = SyncAck(sessionID: fixture.id, sampleCount: 1, manifestCRC32: 1)
+        let data = MotionFile.encode([MotionSample(t: 1, seq: 0, acc: .zero, gyro: .zero, gravity: .zero, quat: .zero)], chunkIndex: 0)
+        let file = SessionFixture.temporary(), crc32 = try MotionFile.info(data).crc32
+        try data.write(to: file)
+        try fixture.inbox.accept(file: file, metadata: TransferMetadata(kind: .chunk, sessionID: fixture.id, index: 0, crc32: crc32, count: 1))
+        fixture.disk.freeBytes = 1_000_000
+        let answer = await fixture.inbox.answer(HoldingQuestion([ack]))
+        XCTAssertTrue(answer.isFull)
+        XCTAssertEqual(answer.sessions.map(\.state), [.parts(chunks: [0: crc32], manifest: nil, jolts: nil)])
+    }
+
     private func restarted(_ fixture: SessionFixture) -> TransferInbox {
         TransferInbox(folder: fixture.inbox.folder, repository: fixture.repository, freeBytes: { nil }, settings: { _ in fatalError("known") }) { _ in }
     }
