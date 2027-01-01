@@ -296,6 +296,7 @@ actor SessionRepository {
 
     /// Corrects which hand held the racket and which wore the Watch. Names are worked out again; labels stay.
     func setHands(racket: Hand, watch: Hand, session id: String) throws {
+        if let old = try info(id), old.racketHand != racket { mirrorRolls(id) }
         try updateInfo(id) {
             $0.racketHand = racket
             $0.watchWrist = watch

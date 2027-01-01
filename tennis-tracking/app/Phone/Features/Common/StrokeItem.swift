@@ -69,3 +69,14 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
         }
     }
 }
+
+extension StrokeItem {
+    /// The whole line for VoiceOver. `note`: instead of where it was hit.
+    func spoken(note: String? = nil) -> String {
+        var parts = [kind.title, "lúc \(Format.clock(minute * 60))"]
+        if let note { parts.append(note) } else if let zone { parts.append(zone.title) }
+        if kind != .none { parts.append(outcome.map { "kết quả " + $0.title } ?? "chưa chấm") }
+        if isMarked { parts.append("đã đánh dấu") }
+        return parts.joined(separator: ", ")
+    }
+}

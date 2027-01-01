@@ -183,8 +183,8 @@ private struct RowsSheet: View {
     var body: some View {
         ScrollView {
             CardFrame {
-                SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: true)
-                SessionRow(card: alone, state: .done, digest: nil, videoURL: videoURL, showsTime: false)
+                SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: true, cloud: .online)
+                SessionRow(card: alone, state: .done, digest: nil, videoURL: videoURL, showsTime: false, cloud: .waiting)
                 SwipeRow(id: filmed.id, opened: .constant(filmed.id), title: "Xoá cả buổi", short: "Xoá", symbol: "trash", action: {}, onTap: {}) {
                     SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: false)
                 }

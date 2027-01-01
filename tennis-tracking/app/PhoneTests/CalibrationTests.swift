@@ -25,7 +25,7 @@ final class CalibrationTests: XCTestCase {
 
     /// Every crossing on a picture from beside the left post. `height`: of the phone.
     private func fromTheNet(height: Double) throws -> CalibrationRecord {
-        let camera = CourtCamera(eye: CourtGuide.atNet.eye, height: height, aim: CourtGuide.atNet.aim, lens: .wide)
+        let camera = PlacedCamera(eye: CourtGuide.atNet.eye, height: height, aim: CourtGuide.atNet.aim, lens: .wide)
         let points = try CameraPlace.handles.map { name in
             let image = try XCTUnwrap(camera.image(of: XCTUnwrap(Court.position(named: name))))
             return CalibrationPoint(name: name, px: image.x * 1920, py: image.y * 1080)

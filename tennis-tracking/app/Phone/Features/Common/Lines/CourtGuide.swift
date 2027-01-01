@@ -24,7 +24,7 @@ enum CourtGuide {
     }
 
     /// The recommended place behind the left corner; the right one mirrors it.
-    static func camera(_ lens: CameraLens) -> CourtCamera { Stand(.corner, .left, lens).camera }
+    static func camera(_ lens: CameraLens) -> PlacedCamera { Stand(.corner, .left, lens).camera }
     /// Beside the left post. At 0.5× the player is half as large from there, and where the feet are twice as uncertain.
     static let atNet = Stand(.net, .left, .wide).camera
 
@@ -35,7 +35,7 @@ enum CourtGuide {
     private static let wideDistance: Int = {
         let needed = [0, Court.width].flatMap { side in [-2, 0, Court.length].map { Point2(x: $0, y: side) } }
         return (4...20).first { distance in
-            needed.allSatisfy(CourtCamera(eye: Point2(x: -Double(distance), y: 0), aim: aim, lens: .wide).sees)
+            needed.allSatisfy(PlacedCamera(eye: Point2(x: -Double(distance), y: 0), aim: aim, lens: .wide).sees)
         } ?? 20
     }()
 
@@ -65,7 +65,7 @@ extension CourtGuide {
         /// The phone was carried there: lines and people were seen from somewhere else. Close by, only the drawing is put right.
         func isElsewhere(than old: Stand) -> Bool { place != old.place || spot.distance(to: old.spot) > 3 }
         var side: Side { spot.y < Court.width / 2 ? .left : .right }
-        var camera: CourtCamera { CourtCamera(eye: spot, aim: aim, lens: lens) }
+        var camera: PlacedCamera { PlacedCamera(eye: spot, aim: aim, lens: lens) }
 
         func seesOwnHalf(_ lens: CameraLens) -> Bool { ownHalf.allSatisfy(Stand(spot: spot, lens: lens).camera.sees) }
 
@@ -77,7 +77,7 @@ extension CourtGuide {
             for step in 0..<12 {
                 let back = pow(1.2, Double(step))
                 let eye = Point2(x: aim.x + (spot.x - aim.x) * back, y: aim.y + (spot.y - aim.y) * back)
-                let camera = CourtCamera(eye: eye, aim: aim, lens: lens)
+                let camera = PlacedCamera(eye: eye, aim: aim, lens: lens)
                 found = names.compactMap { name in Court.position(named: name).flatMap { camera.image(of: $0) }.map { (name, $0) } }
                 if found.count == names.count, found.allSatisfy({ reach.contains($0.point.x) && reach.contains($0.point.y) }) { break }
             }

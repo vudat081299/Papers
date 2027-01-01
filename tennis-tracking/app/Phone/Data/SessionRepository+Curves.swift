@@ -87,11 +87,22 @@ extension SessionRepository {
         return file
     }
 
+    /// Of the kept curves only the sign of the roll depends on the racket hand, so this also works when the recording is gone.
+    func mirrorRolls(_ id: String) {
+        guard var file = (try? store.read(CurveFile.self, SessionStore.File.curves, session: id)) ?? nil else { return }
+        for index in file.curves.indices { file.curves[index].path.rollDeg = file.curves[index].path.rollDeg.map { -$0 } }
+        keep(file, session: id)
+    }
+
     /// While the rest of a recording is still on its way the last curves are cut short, so they are not kept.
     private func saveCurves(_ file: CurveFile, from bundle: SessionBundle) {
         let id = bundle.info.sessionID
         guard hasAllMotion(id), (try? store.read(MotionManifest.self, SessionStore.File.manifest, session: id)) == bundle.manifest else { return }
-        // On one line: with a line for every number the file would be three times as long.
+        keep(file, session: id)
+    }
+
+    /// On one line: with a line for every number the file would be three times as long.
+    private func keep(_ file: CurveFile, session id: String) {
         try? JSONEncoder().encode(file).write(to: store.url(SessionStore.File.curves, session: id), options: .atomic)
     }
 

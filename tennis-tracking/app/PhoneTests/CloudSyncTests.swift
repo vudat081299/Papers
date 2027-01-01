@@ -83,6 +83,20 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(center.standings["two"], .online)
     }
 
+    /// Declared on the other wrist, a session has no swing speed on the web; put right on the iPhone, it must have one there too.
+    func testCorrectedHandsReachTheWeb() async throws {
+        try await add("one")
+        try await repository.setHands(racket: .right, watch: .left, session: "one")
+        let center = try await makeSignedIn()
+        XCTAssertEqual((sent("one")?["data"] as? [String: Any])?["measures_swing"] as? Bool, false)
+        try await repository.setHands(racket: .left, watch: .left, session: "one")
+        center.changed()
+        try await eventually("sent again") { puts == 2 && center.standings["one"] == .online }
+        let data = try XCTUnwrap(sent("one")?["data"] as? [String: Any])
+        XCTAssertEqual([data["racket_hand"] as? String, data["watch_wrist"] as? String], ["left", "left"])
+        XCTAssertEqual(data["measures_swing"] as? Bool, true)
+    }
+
     func testALedgerFromBeforeIsStillRead() throws {
         let old = #"{"owner":"user-a","fingerprint":"f","hash":"h","isRefused":false}"#
         XCTAssertNil(try JSONDecoder().decode(CloudLedger.Sent.self, from: Data(old.utf8)).isRemoved)

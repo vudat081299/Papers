@@ -1,5 +1,5 @@
 /* pages/js/tennis-tracking-phone-plays.js — viz-phone-app: đoạn có bóng và nhịp tim cả buổi.
-   Vẽ theo tennis-tracking/app/Phone/Features/Plays, Review/HeartPart. */
+   Vẽ theo tennis-tracking/app/Phone/Features/Plays, Review/Session/HeartPart. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, D = window.TENNIS.device, P = window.TENNIS.phone, btn = D.btn;

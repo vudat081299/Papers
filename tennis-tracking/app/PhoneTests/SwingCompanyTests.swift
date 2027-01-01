@@ -162,6 +162,18 @@ final class SwingCompanyTests: XCTestCase {
 
     // MARK: The file
 
+    func testCorrectedHandsTurnTheKeptRollAround() async throws {
+        try store("a", day: 1, kinds: [.forehand, .forehand])
+        let before = await repository.curves(try await repository.bundle("a"))
+        XCTAssertNotEqual(before?.curves.first?.path.rollDeg ?? 0, 0)
+        try await repository.setHands(racket: .left, watch: .left, session: "a")
+        let turned = await repository.curves(try await repository.bundle("a"))
+        try FileManager.default.removeItem(at: repository.store.url(SessionStore.File.curves, session: "a"))
+        let made = await repository.curves(try await repository.bundle("a"))
+        XCTAssertEqual(turned, made)
+        XCTAssertNotEqual(turned, before)
+    }
+
     func testTheCurvesAreWorkedOutOnce() async throws {
         try store("a", day: 1, kinds: [.forehand, .none])
         let made = await repository.curves(try await repository.bundle("a"))

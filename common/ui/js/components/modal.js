@@ -2,8 +2,9 @@
    Trang sau đứng yên khi mở (html.k-lock; chỗ của thanh cuộn được giữ nên không giật ngang).
    Dáng: đo chiều cao trước khi vẽ. Dưới 45% màn → hộp giữa (.k-modal--center), còn lại là tấm đáy. Ép dáng: viết sẵn .k-modal--center,
    hoặc data-k-modal="sheet | center". Popup rộng, chứa hình: .k-modal--wide. Lật nhiều nội dung mà khung đứng yên: .k-modal--fixed.
-   Xuất: Kit.modal.open(el|id), close(el|id), create({title, body: Node|string(HTML), center, sheet, wide, fixed, foot: Node}) → dialog.
-   Phát k:modal {open, el}. */
+   Xuất: Kit.modal.open(el|id), close(el|id), create({title, body: Node|string(HTML), center, sheet, wide, fixed, foot: Node}) → dialog,
+   confirm({title, text | body, safe, action, destructive, run, fail}) → Promise<boolean>: hỏi trước khi làm một việc.
+   Nút có autofocus được chọn sẵn khi mở: Enter là bấm nó, nên đặt ở nút an toàn. Phát k:modal {open, el}. */
 Kit.define('modal', function (Kit) {
   'use strict';
   var SHORT = .45, bound = false;
@@ -32,7 +33,7 @@ Kit.define('modal', function (Kit) {
     d.scrollTop = 0;   // showModal focus nút × và cuộn lớp phủ tới nó: tấm đang đợi dưới đáy màn (gallery.js) bị lôi lên giữa chừng
     // Trình duyệt đưa focus vào nút × đầu tiên, mở bằng phím thì × có vòng: đưa focus về chính popup, Tab tới × mới có vòng.
     var at = document.activeElement;
-    if (at && at.hasAttribute('data-k-close')) { d.tabIndex = -1; d.focus({ preventScroll: true }); }
+    if (at && at.hasAttribute('data-k-close') && !at.autofocus) { d.tabIndex = -1; d.focus({ preventScroll: true }); }
     if (Kit.math && Kit.math.render) Kit.math.render(d);
     var body = Kit.$('.k-modal__body', d); if (body) body.scrollTop = 0;
     shape(d);
@@ -98,12 +99,32 @@ Kit.define('modal', function (Kit) {
     wire(d);
     return d;
   }
+  /* Hỏi một câu hai nút. safe được chọn sẵn; Esc, nút ×, lớp mờ cũng là safe. run trả về Promise thì popup chờ nó, hỏng thì ở lại với lời của fail. */
+  function confirm(o) {
+    return new Promise(function (answer) {
+      var done = false, bad = Kit.h('p', { class: 'k-modal__bad', role: 'alert' }),
+        safe = Kit.h('button', { class: 'k-btn', type: 'button', autofocus: true, 'data-k-close': '' }, o.safe || Kit.t('Cancel')),
+        act = Kit.h('button', { class: 'k-btn k-btn--primary' + (o.destructive ? ' k-btn--danger' : ''), type: 'button', onclick: go }, o.action),
+        d = create({ title: o.title, center: true, body: Kit.h('div', null, [o.body || Kit.h('p', null, o.text || ''), bad]), foot: Kit.h('div', { class: 'k-btns' }, [safe, act]) });
+      function yes() { done = true; close(d); }
+      function go() {
+        if (!o.run) return yes();
+        bad.textContent = ''; act.disabled = true; act.setAttribute('aria-busy', 'true');
+        new Promise(function (ok) { ok(o.run()); }).then(yes, function (e) {
+          act.disabled = false; act.removeAttribute('aria-busy');
+          bad.textContent = o.fail ? o.fail(e) : e && e.message || String(e);
+        });
+      }
+      d.addEventListener('close', function (e) { if (e.target === d) { d.remove(); answer(done); } });
+      open(d);
+    });
+  }
   function mount(root) {
     Kit.$$('dialog.k-modal', root).forEach(wire);
     Kit.$$('[data-k-open]', root).forEach(function (b) { b.setAttribute('aria-haspopup', 'dialog'); });
   }
   return {
-    open: open, close: close, create: create, mount: mount,
+    open: open, close: close, create: create, confirm: confirm, mount: mount,
     init: function () {
       mount();
       if (bound) return;

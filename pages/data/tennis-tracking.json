@@ -3491,7 +3491,7 @@
         "Ngưỡng tiếng, mức chắc chắn và ngưỡng đường bay là số đoán. Bộ nghe của Apple tách tiếng bóng khỏi tiếng gắt khác tốt tới đâu chưa đo. Pin, nhiệt và dung lượng đỡ được bao nhiêu cũng chưa đo. Sân rất ồn hay có ve kêu mà không có Watch thì đừng bật."
        ]
       },
-      "Code: [`CaptureOptions.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Model/CaptureOptions.swift), [`RallyState.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Recording/RallyState.swift), [`CourtSenses.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Filter/CourtSenses.swift), [`CameraPace.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Filter/CameraPace.swift), [`PlayFilter.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Filter/PlayFilter.swift), [`WaitingFilm.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Filter/WaitingFilm.swift), [`ScreenRest.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/ScreenRest.swift)."
+      "Code: [`CaptureOptions.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Model/CaptureOptions.swift), [`RallyState.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Recording/RallyState.swift), [`CourtSenses.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Senses/CourtSenses.swift), [`CameraPace.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Senses/CameraPace.swift), [`PlayFilter.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Recording/PlayFilter.swift), [`WaitingFilm.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Common/Film/WaitingFilm.swift), [`ScreenRest.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Filming/ScreenRest.swift)."
      ]
     },
     {
@@ -3547,7 +3547,7 @@
         ],
         [
          "Code",
-         "[`MotionSensor.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/MotionSensor.swift), [`Recorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/Recorder.swift), [`MotionChunkWriter.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionChunkWriter.swift), [`JoltFile.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Files/JoltFile.swift), [`BatchedAccelerometer.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/BatchedAccelerometer.swift), [`MovieRecorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MovieRecorder.swift)"
+         "[`MotionSensor.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/MotionSensor.swift), [`Recorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/Recorder.swift), [`MotionChunkWriter.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionChunkWriter.swift), [`JoltFile.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Files/JoltFile.swift), [`BatchedAccelerometer.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Watch/Services/BatchedAccelerometer.swift), [`MovieRecorder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Recording/MovieRecorder.swift)"
         ]
        ]
       },
@@ -4821,7 +4821,7 @@
         ],
         [
          "Code",
-         "[`court.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/court.py), [`Court.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Court.swift), [`CourtLineFinder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/CourtLines/CourtLineFinder.swift), [`CalibrationModel.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/CalibrationModel.swift), [`MissingGround.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MissingGround.swift)"
+         "[`court.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/court.py), [`Court.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Court.swift), [`CourtLineFinder.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/CourtLines/CourtLineFinder.swift), [`CalibrationModel.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Common/Lines/CalibrationModel.swift), [`MissingGround.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Common/Lines/MissingGround.swift)"
         ]
        ]
       },
@@ -4946,7 +4946,7 @@
        ]
       },
       "Người chơi chọn: **Đánh dấu lại** (ngay, hoặc ở nhà trên video, từ lúc máy đã đứng yên), hoặc **Vạch vẫn khớp**, chép lại vạch cũ cho đoạn đã để trống. `calibration.json` chỉ thêm mục, không sửa: đoạn không biết là một mục `unknown: \"moved\"` không có vạch, kèm `settled_t`; `\"reopened\"` là buổi mở lại mà vạch chưa được xác nhận. Dời dưới 8 điểm ảnh (0.3° ở 1×, tới 0.6° ở 0.5×) không bị báo; chỗ đứng gần máy khi ấy có thể lệch tới chừng nửa mét.",
-      "Code: [`MoveGuard.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MoveGuard.swift), [`MoveJudge.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/MoveJudge.swift), [`CameraShift.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/CameraShift.swift), [`CalibrationSpans.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Model/CalibrationSpans.swift).",
+      "Code: [`MoveGuard.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Move/MoveGuard.swift), [`MoveJudge.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Move/MoveJudge.swift), [`CameraShift.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Move/CameraShift.swift), [`CalibrationSpans.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Model/CalibrationSpans.swift).",
       {
        "type": "h3",
        "text": "Old lines",
@@ -4964,7 +4964,7 @@
        ]
       },
       "Trong 290 lần app nói vạch cũ còn khớp, 5 lần sai 0.30–0.35 m (chạy trên máy tính).",
-      "Code: [`OldLines.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/OldLines.swift), [`CalibrationMemory.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Data/CalibrationMemory.swift).",
+      "Code: [`OldLines.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Capture/Marking/OldLines.swift), [`CalibrationMemory.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Data/CalibrationMemory.swift).",
       {
        "type": "h3",
        "text": "Stage 11 · Find people",
@@ -5152,7 +5152,7 @@
         ],
         [
          "Code",
-         "[`Tracking.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Tracking.swift), [`track.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/track.py), [`PlayerLocator.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/PlayerLocator.swift), [`WearerPolicy.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/WearerPolicy.swift)"
+         "[`Tracking.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/Tracking.swift), [`track.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/track.py), [`PlayerLocator.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Analysis/PlayerLocator.swift), [`WearerPolicy.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Data/WearerPolicy.swift)"
         ]
        ]
       },
@@ -5353,7 +5353,7 @@
         ],
         [
          "Code",
-         "[`OutcomeWalk.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Review/OutcomeWalk.swift), [`MissTaps.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Review/MissTaps.swift)"
+         "[`OutcomeWalk.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Review/Outcome/OutcomeWalk.swift), [`MissTaps.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/Phone/Features/Review/Outcome/MissTaps.swift)"
         ]
        ]
       },
@@ -7480,7 +7480,7 @@
          "Chuẩn bị quay, đánh dấu vạch, quay, tạm dừng, canh máy xê dịch; xem trực tiếp"
         ],
         [
-         "`Features/Capture/Filter`",
+         "`Features/Capture/Senses`, `Features/Capture/Recording`",
          "Nhận diện lúc quay và giữ hình theo block"
         ],
         [
@@ -8469,7 +8469,7 @@
         [
          "**Cách quay, tiết kiệm**",
          {
-          "text": "SPEC mục 4, [`CaptureOptions.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Model/CaptureOptions.swift) (khoá mới phải có mặc định, để phim cũ còn đọc được), `Features/Capture/Filter`, `CaptureOptionsView.swift`; cập nhật [Filming modes](#filming)",
+          "text": "SPEC mục 4, [`CaptureOptions.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Model/CaptureOptions.swift) (khoá mới phải có mặc định, để phim cũ còn đọc được), `Features/Capture/Senses`, `Features/Capture/Recording`, `CaptureOptionsView.swift`; cập nhật [Filming modes](#filming)",
           "label": "Edit"
          },
          {
@@ -8480,7 +8480,7 @@
         [
          "**Vạch sân, máy xê dịch**",
          {
-          "text": "SPEC mục 4; `TennisCore/Analysis/CourtLines`, `Features/Capture` (`CourtGuide`, `CalibrationModel`, `MoveJudge`)",
+          "text": "SPEC mục 4; `TennisCore/Analysis/CourtLines`, `Features/Common/Lines` (`CourtGuide`, `CalibrationModel`), `Features/Capture/Move` (`MoveJudge`)",
           "label": "Edit"
          },
          {

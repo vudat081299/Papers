@@ -56,7 +56,7 @@
     'Try again': 'Làm lại', 'Check': 'Kiểm tra', '← Previous': '← Trước', 'Next →': 'Sau →', 'Show all': 'Hiện tất cả', '← Course': '← Khoá học',
     'Step {n} / {total}': 'Bước {n} / {total}', 'All {total} steps': 'Cả {total} bước', 'Step {n}': 'Bước {n}', 'Step {n}: {title}': 'Bước {n}: {title}', 'step': 'bước', 'generated': 'sinh ra',
     'On this page': 'Mục lục', 'On this page ({n} read)': 'Mục lục (đã đọc {n})', 'Expand all': 'Mở tất cả', 'Collapse all': 'Gập tất cả', '↑ Back to top': '↑ Lên đầu trang',
-    'Link to this section': 'Link tới mục này', 'Close': 'Đóng', 'Copy': 'Chép', 'Copied': 'Đã chép', 'Copy failed': 'Không chép được', 'Read more →': 'Đọc thêm →',
+    'Link to this section': 'Link tới mục này', 'Close': 'Đóng', 'Cancel': 'Huỷ', 'Copy': 'Chép', 'Copied': 'Đã chép', 'Copy failed': 'Không chép được', 'Read more →': 'Đọc thêm →',
     'Clear search': 'Xoá ô tìm', 'Clear filter': 'Xoá bộ lọc', 'Search…': 'Tìm…', 'Filter options': 'Lọc lựa chọn', 'No matches': 'Không có kết quả',
     'Filter rows…': 'Lọc hàng…', 'Filter rows': 'Lọc hàng', 'No matching rows': 'Không có hàng nào khớp', '{n} rows': '{n} hàng', '{n} / {total} rows': '{n} / {total} hàng',
     'Term': 'Thuật ngữ', 'Vietnamese': 'Tiếng Việt', 'Meaning': 'Nghĩa', '~{n} min read': '~{n} phút đọc', 'Dark theme': 'Giao diện tối', 'Charts move only while pressed': 'Hình chỉ đi theo khi nhấn giữ chuột',

@@ -1,6 +1,6 @@
 /* pages/js/tennis-tracking-phone-place.js — viz-phone-app: sân nhỏ nhìn từ trên, kéo hình iPhone tới chỗ đặt máy; phím mũi tên dời 1 m.
    P.spotPart(): cả ô “Chỗ đặt máy”; P.spotWords(): tên chỗ đang đặt. Toạ độ mét như app: x = 0 là vạch cuối phía người chơi, y = 0 là biên trái.
-   Vẽ và gọi tên theo tennis-tracking/app/Phone/Features/Capture/PhoneOnCourt và CourtGuide. */
+   Vẽ và gọi tên theo tennis-tracking/app/Phone/Features/Common/Lines/PhoneOnCourt và CourtGuide. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, T = window.TENNIS, P = T.phone;
