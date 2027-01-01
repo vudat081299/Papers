@@ -13,9 +13,9 @@ html:root {
 .k-hero { padding: var(--s6) 0 var(--s4); }
 .k-hero h1 { font-size: clamp(30px, 4vw, 48px); }
 @media (min-width: 1000px) {
-  .k-hero { display: grid; grid-template-columns: auto minmax(0, 420px); justify-content: space-between; align-items: end; }
+  .k-hero { display: grid; grid-template-columns: minmax(0, 1fr) 290px; column-gap: var(--s7); align-items: end; }      /* cột phải thẳng với cột bên của các hình */
   .k-hero > .k-eyebrow { grid-column: 1 / -1; }
-  .k-hero__lead { margin: 0; font-size: var(--fs-body); }
+  .k-hero__lead { margin: 0; font-size: var(--fs-md); line-height: 1.5; }
 }
 /* Bộ chọn hình: một hàng chữ, tên đang chọn tô đặc như mọi thứ đang chọn trong hình. */
 .k-tabs__list { padding: 0; gap: 2px; border: 0; background: none; box-shadow: none; }
@@ -42,7 +42,7 @@ html:root {
 }
 .sd-name { scroll-margin-top: calc(var(--nav-h) + 60px); }
 .sd-vn { display: block; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.45; }
-.sd-mark { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 30px; padding: 0 var(--s2); border-radius: 999px; color: var(--ink); font-weight: 600; white-space: nowrap; text-decoration: none; }
+.sd-mark { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 30px; padding: 0 var(--s2); border-radius: 999px; color: var(--ink); font-weight: 600; white-space: nowrap; text-decoration: underline 1px; text-underline-offset: 5px; }
 .sd-mark:hover { background: var(--ink); color: var(--bg); }
 .sd-mark.is-todo { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); }
 .sd-mark.is-todo:hover { background: color-mix(in oklab, var(--c2) 72%, var(--ink)); color: var(--bg); }
@@ -56,32 +56,34 @@ html:root {
   .sd-matrix .k-table :is(thead th:last-child, td:nth-child(5):not(:has(a))) { display: none; }
   .sd-matrix .k-table th[colspan] { grid-column: 1 / -1; padding: var(--s2) 0 0; }
   .sd-matrix .k-table thead th { font-size: 11.5px; letter-spacing: 0; white-space: nowrap; }
-  .sd-mark { min-width: 44px; min-height: 44px; padding: 0; font-size: 12.5px; white-space: normal; text-align: center; line-height: 1.25; }
+  .sd-mark { min-width: 44px; min-height: 44px; padding: 0; font-size: 12.5px; white-space: normal; text-align: center; line-height: 1.35; text-underline-offset: 2px; }
 }
 
 #plan td:first-child { min-width: 132px; }
 
-/* Chín mục trên thanh: dưới 960px không đủ chỗ, dùng nút menu. */
+/* Mười mục trên thanh: khe hẹp lại để tên trang hiện đủ; dưới 1240px bỏ tên trang, dưới 960px dùng nút menu. */
+.k-nav__links .k-nav__link { padding-inline: var(--s2); }
+@media (min-width: 961px) and (max-width: 1239px) { .k-brand__sub { display: none; } }
 @media (max-width: 960px) { .k-nav__links { display: none; } .k-nav__menu-btn { display: inline-flex !important; } }
 
 /* Chỗ giữ cho từng hình lúc tải: chiều cao đo ở 1280px và 390px. */
 #fig-architecture { --k-reserve: 691px; } #fig-two-places { --k-reserve: 318px; } #fig-uc-system { --k-reserve: 414px; }
 #fig-uc-iphone { --k-reserve: 548px; } #fig-uc-dashboard { --k-reserve: 428px; } #fig-uc-watch { --k-reserve: 280px; } #fig-act-session { --k-reserve: 747px; }
-#fig-seq-signup { --k-reserve: 741px; } #fig-seq-start { --k-reserve: 794px; } #fig-seq-stop { --k-reserve: 771px; } #fig-seq-files { --k-reserve: 880px; }
-#fig-seq-sync { --k-reserve: 1056px; } #fig-seq-fetch { --k-reserve: 634px; } #fig-seq-live { --k-reserve: 776px; } #fig-seq-remove { --k-reserve: 666px; }
-#fig-seq-delete { --k-reserve: 648px; } #fig-act-analysis { --k-reserve: 789px; } #fig-act-send { --k-reserve: 1006px; } #fig-state-watch { --k-reserve: 315px; }
-#fig-state-open { --k-reserve: 311px; } #fig-state-film { --k-reserve: 321px; } #fig-state-sync { --k-reserve: 467px; } #fig-state-pass { --k-reserve: 293px; }
-#fig-class-recorded { --k-reserve: 368px; } #fig-class-found { --k-reserve: 485px; } #fig-class-edited { --k-reserve: 444px; } #fig-class-sent { --k-reserve: 796px; }
-#fig-class-iphone { --k-reserve: 683px; } #fig-class-watch { --k-reserve: 421px; } #fig-class-dashboard { --k-reserve: 569px; } #fig-db-tables { --k-reserve: 386px; }
-#fig-db-access { --k-reserve: 637px; }
+#fig-seq-signup { --k-reserve: 707px; } #fig-seq-start { --k-reserve: 760px; } #fig-seq-stop { --k-reserve: 736px; } #fig-seq-files { --k-reserve: 845px; }
+#fig-seq-sync { --k-reserve: 615px; } #fig-seq-sync-rest { --k-reserve: 585px; } #fig-seq-fetch { --k-reserve: 599px; } #fig-seq-live { --k-reserve: 741px; }
+#fig-seq-remove { --k-reserve: 632px; } #fig-seq-delete { --k-reserve: 650px; } #fig-act-analysis { --k-reserve: 789px; } #fig-act-send { --k-reserve: 849px; }
+#fig-state-watch { --k-reserve: 315px; } #fig-state-open { --k-reserve: 311px; } #fig-state-film { --k-reserve: 321px; } #fig-state-sync { --k-reserve: 467px; }
+#fig-state-pass { --k-reserve: 293px; } #fig-class-recorded { --k-reserve: 368px; } #fig-class-found { --k-reserve: 485px; } #fig-class-edited { --k-reserve: 444px; }
+#fig-class-sent { --k-reserve: 796px; } #fig-class-iphone { --k-reserve: 683px; } #fig-class-watch { --k-reserve: 421px; } #fig-class-dashboard { --k-reserve: 569px; }
+#fig-db-tables { --k-reserve: 386px; } #fig-db-access { --k-reserve: 631px; }
 @media (max-width: 640px) {
   #fig-architecture { --k-reserve: 1154px; } #fig-two-places { --k-reserve: 597px; } #fig-uc-system { --k-reserve: 1351px; }
   #fig-uc-iphone { --k-reserve: 1788px; } #fig-uc-dashboard { --k-reserve: 1246px; } #fig-uc-watch { --k-reserve: 877px; } #fig-act-session { --k-reserve: 1056px; }
-  #fig-seq-signup { --k-reserve: 890px; } #fig-seq-start { --k-reserve: 1033px; } #fig-seq-stop { --k-reserve: 976px; } #fig-seq-files { --k-reserve: 1051px; }
-  #fig-seq-sync { --k-reserve: 1316px; } #fig-seq-fetch { --k-reserve: 692px; } #fig-seq-live { --k-reserve: 847px; } #fig-seq-remove { --k-reserve: 994px; }
-  #fig-seq-delete { --k-reserve: 835px; } #fig-act-analysis { --k-reserve: 1440px; } #fig-act-send { --k-reserve: 1770px; } #fig-state-watch { --k-reserve: 915px; }
-  #fig-state-open { --k-reserve: 840px; } #fig-state-film { --k-reserve: 907px; } #fig-state-sync { --k-reserve: 1158px; } #fig-state-pass { --k-reserve: 786px; }
-  #fig-class-recorded { --k-reserve: 883px; } #fig-class-found { --k-reserve: 1030px; } #fig-class-edited { --k-reserve: 896px; } #fig-class-sent { --k-reserve: 1199px; }
-  #fig-class-iphone { --k-reserve: 1241px; } #fig-class-watch { --k-reserve: 1053px; } #fig-class-dashboard { --k-reserve: 1011px; } #fig-db-tables { --k-reserve: 941px; }
-  #fig-db-access { --k-reserve: 905px; }
+  #fig-seq-signup { --k-reserve: 864px; } #fig-seq-start { --k-reserve: 1008px; } #fig-seq-stop { --k-reserve: 899px; } #fig-seq-files { --k-reserve: 922px; }
+  #fig-seq-sync { --k-reserve: 741px; } #fig-seq-sync-rest { --k-reserve: 939px; } #fig-seq-fetch { --k-reserve: 692px; } #fig-seq-live { --k-reserve: 822px; }
+  #fig-seq-remove { --k-reserve: 994px; } #fig-seq-delete { --k-reserve: 784px; } #fig-act-analysis { --k-reserve: 1440px; } #fig-act-send { --k-reserve: 1640px; }
+  #fig-state-watch { --k-reserve: 915px; } #fig-state-open { --k-reserve: 840px; } #fig-state-film { --k-reserve: 907px; } #fig-state-sync { --k-reserve: 1170px; }
+  #fig-state-pass { --k-reserve: 786px; } #fig-class-recorded { --k-reserve: 883px; } #fig-class-found { --k-reserve: 1030px; } #fig-class-edited { --k-reserve: 896px; }
+  #fig-class-sent { --k-reserve: 1199px; } #fig-class-iphone { --k-reserve: 1241px; } #fig-class-watch { --k-reserve: 1053px; } #fig-class-dashboard { --k-reserve: 1011px; }
+  #fig-db-tables { --k-reserve: 941px; } #fig-db-access { --k-reserve: 905px; }
 }

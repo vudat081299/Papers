@@ -1,5 +1,5 @@
 {
- "checked_at_commit": "fd29864",
+ "checked_at_commit": "ecc7a2b",
  "checked_on": "2027-01-01",
  "legend": {
   "enforced_by": {
@@ -774,6 +774,22 @@
    "pattern": "for _ in 0\\.\\.<(\\d+)",
    "meaning": "iPhone khác vừa ghi kết luận: số lần đọc và gộp lại",
    "page_value": "answers_tries"
+  },
+  {
+   "id": "awaited_retry_s",
+   "value": 3,
+   "file": "tennis-tracking/app/Phone/Data/Cloud/CloudCenter.swift",
+   "pattern": "awaited\\.isEmpty \\|\\| failures > \\d+ \\? Self\\.pause\\(afterFailures: failures\\) : (\\d+)",
+   "meaning": "Còn buổi vừa xem trực tiếp đang chờ: thử gửi lại sau chừng này, giây",
+   "page_value": "retry_live"
+  },
+  {
+   "id": "awaited_retries",
+   "value": 5,
+   "file": "tennis-tracking/app/Phone/Data/Cloud/CloudCenter.swift",
+   "pattern": "awaited\\.isEmpty \\|\\| failures > (\\d+)",
+   "meaning": "Số lần hỏng liền nhau mà còn thử lại nhanh như trên",
+   "page_value": "retry_live_times"
   }
  ],
  "structures": {
@@ -1489,7 +1505,13 @@
     "tmot_sample_bytes",
     "chunk_seconds",
     "sample_rate"
-   ]
+   ],
+   "parts": {
+    "name": "File số đo từng phút (.tmot)",
+    "ids": [
+     "tmot_sample"
+    ]
+   }
   },
   "tmot_sample": {
    "title": "File số đo từng phút (.tmot): một mẫu",
@@ -2324,7 +2346,14 @@
    "sample_origin": "made up",
    "limits_overall": "Little-endian, không đệm. Header 8 byte, rồi từng nhịp vung: 24 byte đầu và các mẫu 8 byte của nó.",
    "notes": "Chỉ có trên Watch có gia tốc kế nhanh, khi buổi khai Watch ở tay cầm vợt. iPhone nhận và giữ, chưa phép tính nào dùng.",
-   "unused": "iPhone kiểm mã CRC32 rồi giữ, chưa phép tính nào đọc."
+   "unused": "iPhone kiểm mã CRC32 rồi giữ, chưa phép tính nào đọc.",
+   "parts": {
+    "name": "File cú giật (jolts.tjlt)",
+    "ids": [
+     "tjlt_swing",
+     "tjlt_sample"
+    ]
+   }
   },
   "tjlt_swing": {
    "title": "File cú giật: đầu mỗi nhịp vung",
@@ -2966,7 +2995,13 @@
    "constants": [
     "live_packets_waiting",
     "live_packet_max_samples"
-   ]
+   ],
+   "parts": {
+    "name": "Gói số đo trực tiếp (TLIV)",
+    "ids": [
+     "tmot_sample"
+    ]
+   }
   },
   "block_press": {
    "title": "Bấm bắt đầu, kết thúc lượt thử (block)",
@@ -5029,7 +5064,13 @@
    "notes": null,
    "constants": [
     "tfrm_header_bytes"
-   ]
+   ],
+   "parts": {
+    "name": "Giờ khung hình (frames.tfrm)",
+    "ids": [
+     "tfrm_frame"
+    ]
+   }
   },
   "tfrm_frame": {
    "title": "Giờ khung hình: một khung",
