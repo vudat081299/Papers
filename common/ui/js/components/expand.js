@@ -22,7 +22,7 @@ Kit.define('expand', function (Kit) {
     if (!t) return;
     var d = t.closest('details'), changed = false;
     while (d) { if (!d.open) { d.open = true; changed = true; } d = d.parentElement.closest('details'); }
-    if (changed) t.scrollIntoView();
+    if (changed) { t.scrollIntoView(); if (Kit.anchor) Kit.anchor.start(1500); }      // phần vừa mở còn vẽ lại: giữ đích đứng yên
   }
   return {
     all: function (open) { all(open); }, mount: sync,

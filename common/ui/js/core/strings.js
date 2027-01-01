@@ -30,8 +30,11 @@
     'Choose an event to read about it.': 'Bấm một mốc để đọc.',
     'Choose a numbered spot to read its note.': 'Bấm một chỗ có số để đọc chú giải.',
     'Choose an event to read about it. Turn on Measure and choose two events to see the time between them.': 'Bấm một mốc để xem. Bật Measure rồi bấm hai mốc để đo khoảng cách.',
+    'moving dashes, in the direction of the data: exists': 'nét chạy theo chiều gửi: đang có', 'solid line: exists': 'nét liền: đang có', 'orange, standing still: not built': 'nét cam đứng yên: chưa có',
     'Choose an arrow to see what it carries.': 'Bấm một mũi tên để xem nó mang gì.', 'Choose a use case to read it, or an actor to see its use cases.': 'Bấm một use case hoặc một máy để đọc.',
     'Choose a step to read more.': 'Bấm một bước để đọc thêm.', 'Choose a state or an arrow to read it.': 'Bấm một trạng thái hoặc một mũi tên để đọc.', 'Choose a box to read it and see what it is linked to.': 'Bấm một ô để đọc và xem nó nối với ô nào.',
+    'Not used yet': 'Chưa dùng tới', 'default': 'mặc định', 'byte {from}–{to}': 'byte {from}–{to}',
+    'No format yet': 'Chưa có khuôn dữ liệu', 'test data': 'dữ liệu thử', '{n} items': '{n} mục', 'yes': 'có', 'no': 'không', 'No columns listed.': 'Chưa kể cột nào.', 'Could not load the data description.': 'Không tải được file mô tả dữ liệu.',
     'Not built': 'Chưa có', 'calls': 'gọi xuống', 'Full specification': 'Đặc tả đầy đủ', 'Yes': 'Có', 'No': 'Không',
     'Choose a row to read how that point is weighed.': 'Bấm một dòng để đọc cách cân nhắc chỗ ấy.',
     'Choose a sector to see what flows in and out.': 'Bấm một khu vực để xem dòng vào, dòng ra.',
@@ -47,6 +50,8 @@
     'Markdown renderer could not load; showing the source of': 'Không tải được bộ dựng markdown; đang hiện bản gốc của'
   };
   var viUi = {
+    'Name': 'Tên', 'Type': 'Kiểu', 'Limit': 'Giới hạn', 'Null': 'Null', 'Meaning': 'Nghĩa', 'Sample': 'Mẫu', 'Use case': 'Use case', 'How': 'Bằng cách nào', 'When': 'Khi nào', 'Kind': 'Dạng', 'Whole limit': 'Giới hạn cả khối', 'Direction': 'Chiều', 'Use cases on this line': 'Các use case trên đường này',
+    'Carried by': 'Đi trên đường', 'Structure': 'Cấu trúc', 'What': 'Thứ gì', 'Column': 'Cột', 'Where in code': 'Chỗ trong code', 'Open {name}, {n} columns': 'Mở {name}, {n} cột', 'Data on this line': 'Dữ liệu trên đường này', 'Where you are in the data': 'Đang ở đâu trong dữ liệu',
     'Part {n} of {total}': 'Phần {n} / {total}', 'Mark as read': 'Đánh dấu đã đọc', '{n} of {total} read': 'đã đọc {n} / {total}',
     'Try again': 'Làm lại', 'Check': 'Kiểm tra', '← Previous': '← Trước', 'Next →': 'Sau →', 'Show all': 'Hiện tất cả', '← Course': '← Khoá học',
     'Step {n} / {total}': 'Bước {n} / {total}', 'All {total} steps': 'Cả {total} bước', 'Step {n}': 'Bước {n}', 'Step {n}: {title}': 'Bước {n}: {title}', 'step': 'bước', 'generated': 'sinh ra',

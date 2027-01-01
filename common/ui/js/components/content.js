@@ -365,6 +365,7 @@ Kit.define('content', function (Kit) {
       h.appendChild(fill(el('h1', { lang: b.titleLang === undefined ? (Kit.langs ? null : 'en') : b.titleLang }), b.title));
       if (b.vi != null) h.appendChild(fill(el('p', { class: 'k-hero__vi' }), b.vi));
       if (b.lead != null) h.appendChild(fill(el('p', { class: 'k-hero__lead' }), b.lead));
+      if (b.asOf) h.appendChild(el('p', { class: 'k-hero__as-of', lang: 'en', 'data-k-as-of': b.asOf }));
       if (b.meta) {
         var m = el('div', { class: 'k-meta' }), parts = [];
         if (b.meta.stars != null) parts.push(el('span', { class: 'k-stars', 'data-stars': b.meta.stars, 'data-label': b.meta.starsLabel }));
@@ -526,7 +527,7 @@ Kit.define('content', function (Kit) {
       var l = el('div', { class: 'k-tabs__list' });
       (b.tabs || []).forEach(function (x) { l.appendChild(fill(el('button', { class: 'k-tabs__tab' }), x.label)); });
       t.appendChild(l);
-      (b.tabs || []).forEach(function (x) { t.appendChild(body(x.blocks, el('div', { class: 'k-tabs__panel' }))); });
+      (b.tabs || []).forEach(function (x) { t.appendChild(body(x.blocks, el('div', { class: 'k-tabs__panel', id: x.id }))); });
       return t;
     },
     stepper: function (b) {
@@ -748,7 +749,18 @@ Kit.define('content', function (Kit) {
     Kit.lib('katex').then(function () { Kit.ready(function (K) { K.math.ready.then(function () { return document.fonts.ready; }).then(show, show); }); }, show);
     setTimeout(show, 1000);
   }
+  /** "values": { khoá: chữ }: viết {{khoá}} ở mọi chỗ trong file, kể cả trong dữ liệu của hình; đổi một con số chỉ sửa một chỗ. */
+  function fillIn(data) {
+    var v = data && !Array.isArray(data) && data.values; if (!v) return data;
+    return (function walk(x) {
+      if (typeof x === 'string') return x.indexOf('{{') < 0 ? x : x.replace(/\{\{(\w+)\}\}/g, function (all, k) { if (v[k] == null) { console.warn('Kit.content: no value "' + k + '" in "values"'); return all; } return v[k]; });
+      if (Array.isArray(x)) return x.map(walk);
+      if (x && typeof x === 'object') { var o = {}; Object.keys(x).forEach(function (k) { o[k] = k === 'values' && x === data ? v : walk(x[k]); }); return o; }
+      return x;
+    })(data);
+  }
   function render(data, mount) {
+    data = fillIn(data);
     var w = Kit.lint && Kit.lint.json(data, NEED), d = w ? w.data : data, frag = parts(levels(blocks(Array.isArray(d) ? d : d.blocks)));
     if (w) w.report();
     hold(frag, mount);

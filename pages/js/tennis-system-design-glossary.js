@@ -1,8 +1,8 @@
 /* pages/js/tennis-system-design-glossary.js — thuật ngữ riêng của page Tennis System Design. Khuôn: common/ui/README.md, mục Glossary. */
 window.GLOSSARY = Object.assign(window.GLOSSARY || {}, {
-  'watch': { en: 'Watch', vi: 'App trên Apple Watch', short: 'Ghi chuyển động của cổ tay và nhịp tim, rồi chuyển hết sang iPhone. Không đăng nhập, không gọi máy chủ.' },
-  'iphone': { en: 'iPhone', vi: 'App trên iPhone', short: 'Quay video, nhận số đo của Watch, tìm từng cú, và là máy duy nhất gửi số liệu buổi lên máy chủ.' },
-  'be': { en: 'BE', vi: 'Máy chủ', short: 'Viết tắt của back end. Ở đây là một dự án Supabase, giữ tài khoản và số liệu đã phân tích.', more: 'Supabase là dịch vụ cho thuê sẵn cơ sở dữ liệu PostgreSQL kèm phần đăng nhập.' },
+  'watch': { en: 'Watch', vi: 'App trên Apple Watch', short: 'Ghi chuyển động của cổ tay và nhịp tim, rồi chuyển hết sang iPhone. Không đăng nhập, không gọi BE.' },
+  'iphone': { en: 'iPhone', vi: 'App trên iPhone', short: 'Quay video, nhận số đo của Watch, tìm từng cú, và là máy duy nhất gửi số liệu buổi lên BE.' },
+  'be': { en: 'BE', vi: 'Phần chạy trên server', short: 'Viết tắt của back end. Ở đây là một dự án Supabase, giữ tài khoản và số liệu đã phân tích.', more: 'Supabase là dịch vụ cho thuê sẵn cơ sở dữ liệu PostgreSQL kèm phần đăng nhập.' },
   'dashboard': { en: 'Dashboard', vi: 'Trang web xem số liệu', short: 'Trang Tennis Dashboard. Mọi phép tính chạy trong trình duyệt của người xem.' },
   'use-case': { en: 'Use Case', vi: 'Một việc nhờ hệ thống làm', short: 'Một việc trọn vẹn mà người dùng hoặc một hệ thống khác nhờ hệ thống này làm, ví dụ “ghi một buổi tập”.' },
   'keychain': { en: 'Keychain', vi: 'Kho khoá của iOS', short: 'Chỗ iOS cất thứ bí mật, được mã hoá và tách khỏi dữ liệu thường của app.' },
@@ -13,8 +13,8 @@ window.GLOSSARY = Object.assign(window.GLOSSARY || {}, {
   'indexeddb': { en: 'IndexedDB', vi: 'Kho dữ liệu của trình duyệt', short: 'Chỗ trang web cất dữ liệu ngay trên máy người xem, còn lại sau khi đóng trang.' },
   'healthkit': { en: 'HealthKit', vi: 'Kho sức khoẻ của Apple', short: 'Phần của iOS và watchOS quản nhịp tim, buổi tập. Ở đây còn dùng để iPhone mở app trên Watch.' },
   'rls': { en: 'RLS', vi: 'Luật theo từng dòng', short: 'Viết tắt của Row Level Security. Cơ sở dữ liệu tự kiểm mỗi dòng có thuộc người đang hỏi không trước khi trả ra.' },
-  'token': { en: 'Token', vi: 'Thẻ đăng nhập', short: 'Một chuỗi bí mật máy chủ cấp sau khi đăng nhập. App gửi kèm mỗi lời gọi để chứng minh mình là ai; nó hết hạn sau một thời gian và phải xin lại.' },
-  'manifest': { en: 'Manifest', vi: 'Bản kê file', short: 'File cuối của một buổi, liệt kê buổi có những file nào, bao nhiêu mẫu, mã kiểm của từng file. iPhone dựa vào đó để biết đã đủ chưa.' },
+  'token': { en: 'Token', vi: 'Thẻ đăng nhập', short: 'Một chuỗi bí mật BE cấp sau khi đăng nhập. App gửi kèm mỗi lời gọi để chứng minh mình là ai; nó hết hạn sau một thời gian và phải xin lại.' },
+  'manifest': { en: 'Manifest', vi: 'Bản kê file', short: 'File viết sau khi Stop, liệt kê buổi có những file nào, bao nhiêu mẫu, mã CRC32 của từng file. iPhone dựa vào đó để biết đã đủ chưa.' },
   'chunk': { en: 'Chunk', vi: 'File số đo từng phút', short: 'Watch không ghi cả buổi vào một file mà cắt mỗi phút một file, để gửi dần và hỏng thì chỉ mất một phần.' },
   'watchconnectivity': { en: 'WatchConnectivity', vi: 'Đường nối Watch và iPhone', short: 'Phần có sẵn của Apple để hai app trên Watch và iPhone gửi tin nhắn và file cho nhau.' },
   'cascade': { en: 'Cascade', vi: 'Xoá kéo theo', short: 'Luật của cơ sở dữ liệu: xoá dòng cha thì các dòng con trỏ tới nó cũng bị xoá.' },

@@ -3,6 +3,7 @@
 Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, app iPhone, phần phân tích và dạy model. Luật chung: `../CLAUDE.md`.
 
 - `docs/SPEC.md` là hợp đồng chung: định dạng file, hằng số, API, fixture. Đổi ở đó trước, rồi sửa cả Swift lẫn Python trong cùng commit.
+- `pages/tennis-system-design.html` phải luôn đúng với hệ thống: đổi luồng, use case, tin giữa hai máy, bảng BE, quyền hay file của buổi thì sửa `pages/data/tennis-system-design.json` và `tennis-system-design-contract.json` trong cùng commit. Máy chỉ so được tên cột, kiểu, con số (`tools/check.sh web`); lời và hình thì tự đọc lại.
 - Tư duy, hình, EDA nằm ở trang trên: trỏ tới, không chép vào thư mục này.
 - Hằng số chỉ nằm ở `app/TennisCore/Sources/TennisCore/Config.swift` và `analysis/tennis_tracking/config.py`, cùng tên, cùng giá trị. Ngưỡng chỉ app dùng thì nằm cạnh luật dùng nó.
 - Phép tính nằm ở `TennisCore`; `Watch/` và `Phone/` chỉ có giao diện và phần gọi thư viện của Apple.
