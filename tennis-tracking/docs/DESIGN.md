@@ -71,6 +71,7 @@ Chữ trên Watch:
 - Số đo lúc đang xem video nằm một dòng dưới hình, không đè lên hình; số đổi mà không xê dịch.
 - Màn chờ số giữ sẵn đúng chỗ của hình, số, nút: đường chấm mờ, dấu –, nút xoay. Không số giả; số tới thì không gì xê dịch.
 - Tiêu đề trước, câu giải thích ở dưới nó.
+- Ô nhập nào cũng có chữ gợi ý bên trong: ví dụ, hoặc “Nhập …” với mật khẩu. Tên ô và điều kiện (từ mấy ký tự, đơn vị) nằm ngoài ô, để lúc gõ vẫn thấy.
 - Độ dài dưới mười phút ghi cả giây (`Format.exactDuration`).
 - Chữ: chín cỡ của hệ thống, đậm 500, 600, 700. Chữ phụ không mờ hơn `Palette.faint`.
 - “Chấm” là ghi vào, ngoài, lưới. “Ghi” chỉ dùng cho việc Watch, iPhone đang thu.

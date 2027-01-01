@@ -21,8 +21,8 @@ struct BodyCard: View {
                 Choice(BodyField.sex.title, BodySex.allCases.map { (BodySex?.some($0), $0.title) }, selection: $form.sex)
             }
             LargeTextStack(alignment: .top, spacing: Space.m) {
-                number(.height, $form.height, "cm")
-                number(.weight, $form.weight, "kg")
+                number(.height, $form.height, "Ví dụ: 170")
+                number(.weight, $form.weight, "Ví dụ: 65")
             }
             if let problem = form.problem { Notice(.warning, text: problem) }
             if !sync.differences.isEmpty { offer }

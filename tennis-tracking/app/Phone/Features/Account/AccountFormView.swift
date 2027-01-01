@@ -36,8 +36,8 @@ struct AccountFormView: View {
 
     @ViewBuilder private var fields: some View {
         switch form.step {
-        case .signIn: emailField(then: .next); passwordField("Mật khẩu", .password)
-        case .signUp: emailField(then: .next); passwordField("Mật khẩu mới, từ \(AccountForm.shortestPassword) ký tự", .newPassword)
+        case .signIn: emailField(then: .next); passwordField("Mật khẩu", "Nhập mật khẩu", .password)
+        case .signUp: emailField(then: .next); passwordField("Mật khẩu mới, từ \(AccountForm.shortestPassword) ký tự", "Nhập mật khẩu mới", .newPassword)
         case .recover: emailField(then: .send)
         case .confirm, .recoverSent: EmptyView()
         }
@@ -56,9 +56,9 @@ struct AccountFormView: View {
         }
     }
 
-    private func passwordField(_ title: String, _ content: UITextContentType) -> some View {
+    private func passwordField(_ title: String, _ prompt: String, _ content: UITextContentType) -> some View {
         FieldFrame(title) {
-            SecureField(title, text: $form.password, prompt: Text(verbatim: ""))
+            SecureField(title, text: $form.password, prompt: Text(prompt))
                 .textContentType(content)
                 .focused($field, equals: .password)
                 .submitLabel(.go)
