@@ -141,7 +141,7 @@
         title: 'Sentence set', center: true,
         body: '<p class="sb-now"></p><p>' + esc(T.deckLead) + '</p><input type="file" accept=".md,.markdown,.txt,.csv,.tsv,.xlsx" aria-label="Sentence file" hidden>' +
           '<button class="k-btn" type="button" data-file>Choose file</button><label class="k-control sb-paste"><span class="k-control__label">' + esc(T.deckPaste) + '</span><textarea class="k-input" rows="4" spellcheck="false" placeholder="' + esc(T.deckSample) + '"></textarea></label><p class="k-control__hint" role="status"></p>',
-        foot: Kit.h('div', { class: 'k-btns' }, [Kit.h('button', { class: 'k-btn k-btn--primary', type: 'button', 'data-paste': true }, 'Use pasted text'), Kit.h('button', { class: 'k-btn', type: 'button', 'data-bank': true }, 'Use sentence bank'), Kit.h('button', { class: 'k-btn', type: 'button', 'data-mine': true }, 'Use my set')])
+        foot: Kit.h('div', { class: 'k-btns' }, [Kit.h('button', { class: 'k-btn', type: 'button', 'data-bank': true }, 'Use sentence bank'), Kit.h('button', { class: 'k-btn', type: 'button', 'data-mine': true }, 'Use my set'), Kit.h('button', { class: 'k-btn k-btn--primary', type: 'button', 'data-paste': true }, 'Use pasted text')])
       });
       var file = el.dlg.querySelector('[type=file]'), ta = el.dlg.querySelector('textarea');
       file.addEventListener('change', function () { read(file.files[0]); file.value = ''; });

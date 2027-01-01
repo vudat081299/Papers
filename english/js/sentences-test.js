@@ -264,7 +264,7 @@
         title: 'Export mistakes', center: true,
         body: '<p>' + app.esc(app.T.exportLead) + '</p><div class="sb-opts"><div class="k-btn-group" role="group" aria-label="Scope"><button class="k-btn k-btn--sm" type="button" data-scope="0"></button><button class="k-btn k-btn--sm" type="button" data-scope="1"></button></div>' +
           '<label class="k-choice"><input type="checkbox"><span>Include model sentence</span></label></div><textarea class="k-input sb-out" rows="9" readonly spellcheck="false" aria-label="Mistakes as a Markdown table"></textarea><p class="k-control__hint" role="status"></p>',
-        foot: Kit.h('div', { class: 'k-btns' }, [Kit.h('button', { class: 'k-btn k-btn--primary', type: 'button', 'data-copy': 'prompt' }, 'Copy with AI prompt'), Kit.h('button', { class: 'k-btn', type: 'button', 'data-copy': 'table' }, 'Copy table')])
+        foot: Kit.h('div', { class: 'k-btns' }, [Kit.h('button', { class: 'k-btn', type: 'button', 'data-copy': 'table' }, 'Copy table'), Kit.h('button', { class: 'k-btn k-btn--primary', type: 'button', 'data-copy': 'prompt' }, 'Copy with AI prompt')])
       });
       exp.dlg.addEventListener('change', paintExport);
       exp.dlg.addEventListener('click', function (e) {

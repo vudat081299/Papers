@@ -1332,8 +1332,28 @@ Dùng cho popup: chi tiết không chen vào mạch đọc. Đóng thì đọc t
 | `.k-modal--center`, `data-k-modal="sheet\|center"` | ép dáng |
 | `.k-modal--wide` | popup chứa hình |
 | `.k-modal--fixed` | lật nhiều nội dung mà khung đứng yên |
-| `div.k-modal__foot` sau `.k-modal__body` | hàng nút không cuộn |
+| `div.k-modal__foot > .k-btns` sau `.k-modal__body` | hàng nút không cuộn, nằm bên phải |
+| `autofocus` ở một nút | nút ấy được chọn sẵn khi mở: Enter là bấm nó |
 | `[data-k-open="id"]`, `[data-k-close]` | nút mở, nút đóng (nút × tự thêm) |
+
+- Thứ tự nút: nút thoát trước, nút hành động cuối cùng, ở ngoài cùng bên phải.
+- Hỏi trước khi xoá, bỏ dữ liệu: gọi `Kit.modal.confirm`, đừng tự dựng. Nút an toàn được chọn sẵn nên Enter là bấm nó; Esc, nút ×, lớp mờ cũng là nó.
+
+```js
+Kit.modal.confirm({ title: 'Delete note', text: 'Xoá ghi chú này?', safe: 'Keep', action: 'Delete', destructive: true })
+  .then(function (yes) { if (yes) remove(); });
+```
+
+| Option | Effect |
+|---|---|
+| `title`, `text` hoặc `body: Node` | tên popup, câu hỏi |
+| `safe` | chữ nút an toàn, mặc định `Cancel` |
+| `action` | chữ nút hành động, ở ngoài cùng bên phải |
+| `destructive: true` | nút hành động màu đỏ |
+| `run: fn` | việc phải làm. Trả về Promise thì popup chờ xong mới đóng; hỏng thì popup ở lại và báo lỗi |
+| `fail: fn(e)` | đổi lỗi của `run` thành câu cho người đọc |
+
+Trả về Promise: `true` khi đã bấm nút hành động (và `run` xong), `false` khi giữ lại.
 
 - Esc đóng tooltip, dropdown đang mở trước, rồi mới đóng popup. Tooltip của chữ trong popup gắn vào chính popup.
 - Lớp mờ đóng popup chỉ khi nhấn và thả đều trên nó.

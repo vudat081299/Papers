@@ -1715,11 +1715,12 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                 <p><a href="kit-reference.html#search" lang="en">Full API reference</a></p>
               </template>
               <template id="modal" data-title="Popup" data-thumb="modal" data-keywords="dialog modal sheet hop thoai tam day overlay">
-                <p>Nội dung dài là tấm đáy, cuộn bên trong; nội dung ngắn tự thành hộp giữa. Ép dáng bằng <code>data-k-modal</code>. Đóng bằng nút ×, Esc, hoặc bấm nền mờ.</p>
+                <p>Nội dung dài là tấm đáy, cuộn bên trong; nội dung ngắn tự thành hộp giữa. Ép dáng bằng <code>data-k-modal</code>. Đóng bằng nút ×, Esc, hoặc bấm nền mờ. Hàng nút nằm bên phải, nút hành động ở ngoài cùng; hỏi trước khi xoá thì gọi <code>Kit.modal.confirm</code>, nút giữ lại được chọn sẵn.</p>
                 <div class="k-specimen" data-files="css/components/modal.css · js/components/modal.js">
                   <div class="k-btns">
                     <button class="k-btn" type="button" data-k-open="demo-sheet">Open details</button>
                     <button class="k-btn" type="button" data-k-open="demo-center">Open dialog</button>
+                    <button class="k-btn" type="button" onclick="Kit.modal.confirm({ title: 'Delete note', text: 'Xoá ghi chú này? Xoá rồi thì không lấy lại được.', safe: 'Keep', action: 'Delete', destructive: true })">Ask before delete</button>
                     <button class="k-btn" type="button" data-k-open="demo-glossary">Open glossary</button>
                   </div>
                   <dialog class="k-modal" id="demo-sheet" data-k-modal="sheet"><div class="k-modal__panel">
