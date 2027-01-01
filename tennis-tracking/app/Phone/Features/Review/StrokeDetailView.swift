@@ -90,7 +90,7 @@ struct StrokeDetailView: View {
 
     /// On a phone on its side, where the strip has no room.
     private func arrow(_ symbol: String, _ title: String, _ step: Int) -> some View {
-        Button { browser.move(by: step) } label: { BarIcon(symbol) }
+        Button { browser.move(by: step) } label: { RoundIcon(symbol) }
             .disabled(!browser.canMove(by: step))
             .accessibilityLabel(title)
     }

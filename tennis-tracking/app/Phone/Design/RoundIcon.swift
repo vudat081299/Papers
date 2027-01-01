@@ -23,12 +23,21 @@ struct RoundIcon: View {
     var body: some View { Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).nightCircle(overPicture: overPicture) }
 }
 
-/// The same, smaller, in a navigation bar with a dark ground.
+/// The same, smaller, for a navigation bar only: from iOS 26 the bar draws its own glass round every button, and a second circle would show inside it.
 @MainActor
 struct BarIcon: View {
     let symbol: String
 
     init(_ symbol: String) { self.symbol = symbol }
 
-    var body: some View { Image(systemName: symbol).font(.system(size: 15, weight: .bold)).nightCircle(36) }
+    var body: some View {
+        // An app built with an older Xcode gets no glass, even on iOS 26.
+        #if compiler(>=6.2)
+        if #available(iOS 26, *) { sign.foregroundStyle(Palette.onNight) } else { sign.nightCircle(36) }
+        #else
+        sign.nightCircle(36)
+        #endif
+    }
+
+    private var sign: some View { Image(systemName: symbol).font(.system(size: 15, weight: .bold)) }
 }

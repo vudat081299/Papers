@@ -41,7 +41,7 @@ extension Gallery {
         GalleryPage("trial-earlier") { _ in
             NavigationStack {
                 page(Samples.trial(played: 5), TrialProgress(ready: 5, planned: 26), isMainPage: false) { EmptyView() }
-                    .nightNavigation("Đến sớm, bước nhỏ").toolbar { TrialMenu {} }
+                    .nightNavigation("Đến sớm, bước nhỏ").toolbar { TrialMenu(isInBar: true) {} }
             }
         },
         GalleryPage("trial-new") { _ in NavigationStack { TrialEditor() } },
