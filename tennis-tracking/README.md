@@ -71,7 +71,7 @@ App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích đư
 2. Đặt iPhone cao hơn đầu, đâu quanh sân cũng được miễn hình thấy nửa sân của mình. Tốt nhất là sau góc sân bên thuận tay; muốn xem động tác hơn là bóng rơi đâu thì cạnh cột lưới, cao 2–3 m, nhìn về mình. Trong app: kéo hình iPhone trên sân nhỏ tới chỗ ấy, rồi kéo vạch vàng vào nửa sân của mình; chấm nào ngoài hình thì kéo ra nền đen.
 3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “Watch chưa ghi” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa; Watch sáng một chấm cho mỗi cái nó cảm thấy.
 4. Chơi. Cú nào muốn xem lại thì bấm Mark, hoặc chạm đâu cũng được trên mặt Watch. Nghỉ lâu thì bấm Tạm dừng trên iPhone: camera tắt hẳn cho mát máy, Watch vẫn ghi; đánh lại thì bấm Quay tiếp, trên iPhone hay trên Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối, rồi vuốt ngang trên Watch để thấy Stop; ở đó chọn dừng cả hai máy hay chỉ dừng Watch.
-5. Watch gửi từng phút ngay trong lúc chơi. Sau Stop, mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
+5. Watch gửi từng phút ngay trong lúc chơi. Sau Stop, mở trang Đồng bộ trên Watch cạnh iPhone tới khi báo “iPhone đã có đủ”. Đang dừng thì trang ấy nói vì sao; nút “Đồng bộ” chỉ gửi phần iPhone còn thiếu.
 6. Trên iPhone: chỉ ra mình trong hình, rồi chấm cú thuận, trái, vô-lê: chỉ bấm cú hỏng, cuối cùng xác nhận các cú còn lại đã vào. “Vào” là bóng nảy trong sân đơn, chạm vạch cũng tính.
 
 App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú và từ bốn buổi trở lên, để không kết luận sai do xem lại nhiều lần hay do một hôm khác thường.

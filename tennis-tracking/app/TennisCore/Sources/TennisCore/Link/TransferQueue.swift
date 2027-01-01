@@ -1,12 +1,21 @@
 import Foundation
 
+/// A file handed to the system and not finished yet.
+public struct OutgoingFile: Equatable, Sendable {
+    public var metadata: TransferMetadata
+    /// 0–1. Stays 0 when the system does not tell.
+    public var share: Double
+
+    public init(metadata: TransferMetadata, share: Double) { self.metadata = metadata; self.share = share }
+}
+
 /// The part of WatchConnectivity that `TransferQueue` needs.
 public protocol FileSender: Sendable {
     var canSend: Bool { get }
-    /// Files handed to the system and not finished yet, also those from before a restart of the app.
-    func queued() -> [TransferMetadata]
+    /// Also those from before a restart of the app.
+    func outgoing() -> [OutgoingFile]
     func send(_ file: URL, metadata: TransferMetadata)
-    func cancel(sessionID: String)
+    func cancel(where isUnwanted: (TransferMetadata) -> Bool)
 }
 
 /// Watch side: gets every session to the iPhone, its closed chunks already while it is recorded, and allows deleting it only after a matching ack.
@@ -23,8 +32,12 @@ public actor TransferQueue {
     public struct Item: Equatable, Sendable, Identifiable {
         public var session: SessionInfo
         public var state: State
-        public var sentFiles: Int
-        public var totalFiles: Int
+        /// With the part of the file under way.
+        public var sentBytes: Double
+        public var totalBytes: Int
+        public var waitingFiles: Int
+        /// Bytes of the largest file that is not there yet.
+        public var largestWaiting: Int
         public var sampleCount: Int
         /// Seconds from the first to the last sample.
         public var duration: Double
@@ -33,16 +46,41 @@ public actor TransferQueue {
         /// The iPhone does not have all of it yet.
         public var isOnItsWay: Bool { state == .sending || state == .waitingForAck }
 
-        public init(session: SessionInfo, state: State, sentFiles: Int, totalFiles: Int, sampleCount: Int, duration: Double, gapCount: Int) {
+        /// Only the iPhone can say that it is all there.
+        public static let maxShare = 0.99
+        public var share: Double { state == .acknowledged ? 1 : totalBytes > 0 ? min(Self.maxShare, sentBytes / Double(totalBytes)) : 0 }
+
+        public init(session: SessionInfo, state: State, sentBytes: Double, totalBytes: Int, waitingFiles: Int, largestWaiting: Int,
+                    sampleCount: Int, duration: Double, gapCount: Int) {
             self.session = session; self.state = state
-            self.sentFiles = sentFiles; self.totalFiles = totalFiles
+            self.sentBytes = sentBytes; self.totalBytes = totalBytes
+            self.waitingFiles = waitingFiles; self.largestWaiting = largestWaiting
             self.sampleCount = sampleCount; self.duration = duration; self.gapCount = gapCount
         }
     }
 
     public enum QueueError: Error, Equatable, Sendable { case notAcknowledged }
 
+    /// Why the iPhone is asked what it has.
+    public enum Reason: Equatable, Sendable {
+        /// The iPhone came back, or everything was delivered and no ack came.
+        case automatic
+        /// Nothing has moved for long.
+        case stall
+        /// The iPhone said that it lost files of this session.
+        case lost(String)
+        /// The player pressed the button: every session is asked about, also those that were confirmed.
+        case player
+
+        /// The system may sit on files for ever, so they are handed over anew.
+        var isFresh: Bool { self == .stall || self == .player }
+    }
+
+    public enum Outcome: Equatable, Sendable { case settled, phoneFull, noAnswer }
+
     static let outboxFile = "outbox.json"
+    /// A file the iPhone cannot keep, because it is damaged here, must not travel for ever.
+    static let maxRounds = 3
 
     private struct Entry {
         var session: SessionInfo
@@ -50,13 +88,32 @@ public actor TransferQueue {
         var manifest: MotionManifest?
         /// `nil` when the session cannot be read.
         var outbox: TransferOutbox?
+
+        func bytes(of item: TransferOutbox.Item) -> Int {
+            switch item {
+            case .chunk(let index):
+                guard let chunks = manifest?.chunks else { return 0 }
+                // Nearly always at its own place.
+                if chunks.indices.contains(index), chunks[index].index == index { return chunks[index].bytes }
+                return chunks.first { $0.index == index }?.bytes ?? 0
+            case .jolts: return manifest?.jolts?.bytes ?? 0
+            // Next to nothing.
+            case .manifest, .log: return 0
+            }
+        }
     }
+
+    /// Times in a row that files were delivered and the iPhone had no more than before.
+    private struct Rounds { var held = 0, count = 0 }
 
     private let store: SessionStore
     private let sender: FileSender
     private var entries: [String: Entry] = [:]
     private var recording: String?
     private var live: String?
+    private var rounds: [String: Rounds] = [:]
+    /// Files would only get lost there.
+    private var isPhoneFull = false
 
     public init(store: SessionStore, sender: FileSender) {
         self.store = store
@@ -69,7 +126,7 @@ public actor TransferQueue {
         recording = id
         guard let id, let entry = entries[id], entry.outbox?.isWhole != false else { return }
         entries[id] = entry.outbox.map { Entry(session: entry.session, manifest: nil, outbox: $0.reopened()) }
-        sender.cancel(sessionID: id)
+        cancelAll(of: id)
     }
 
     /// The session somebody watches live now. While it is recorded no more files are handed over: they would slow down what is shown.
@@ -129,15 +186,21 @@ public actor TransferQueue {
         return rescued
     }
 
-    /// Hands to the system every file it does not hold yet. Safe to call at any time.
-    public func pump() {
-        guard sender.canSend, !isHeld else { return }
-        let queued = Dictionary(grouping: sender.queued(), by: \.sessionID)
-        for (id, entry) in entries.sorted(by: { $0.value.session.startedAt < $1.value.session.startedAt }) {
+    /// Hands to the system every file it does not hold yet, the newest session first. Safe to call at any time.
+    public func pump() { handOver(isFresh: false) }
+
+    /// `isFresh`: also those the system holds already.
+    private func handOver(isFresh: Bool) {
+        guard sender.canSend, !isHeld, !isPhoneFull else { return }
+        let outgoing = sender.outgoing()
+        let newestFirst = entries.sorted { ($0.value.session.startedAt, $0.key) > ($1.value.session.startedAt, $1.key) }
+        let unwanted = (isFresh ? outgoing : inTheWay(outgoing, newestFirst)).map(\.metadata)
+        // The system may list a cancelled one a little longer, so it is not asked again.
+        let kept = outgoing.filter { !unwanted.contains($0.metadata) }
+        if !unwanted.isEmpty { sender.cancel { unwanted.contains($0) } }
+        for (id, entry) in newestFirst {
             guard let outbox = entry.outbox else { continue }
-            // A file on its way from before the recording went on is not the one that is wanted now.
-            let holds = (queued[id] ?? []).filter { outbox.crc32(of: $0.item) == $0.crc32 }.map(\.item)
-            for item in outbox.pending(queued: Set(holds)) {
+            for item in outbox.pending(queued: held(kept, outbox)) {
                 switch item {
                 case .manifest:
                     guard let manifest = entry.manifest, let crc32 = outbox.manifestCRC32 else { continue }
@@ -167,6 +230,88 @@ public actor TransferQueue {
         }
     }
 
+    /// What the system holds of the files that are wanted now. One from before the recording went on is not among them.
+    private func held(_ outgoing: [OutgoingFile], _ outbox: TransferOutbox) -> Set<TransferOutbox.Item> {
+        Set(outgoing.map(\.metadata).filter { $0.sessionID == outbox.sessionID && outbox.crc32(of: $0.item) == $0.crc32 }.map(\.item))
+    }
+
+    /// Files the iPhone has already, and those of older sessions in front of a newer one. What is under way goes on: its bytes would be lost.
+    private func inTheWay(_ outgoing: [OutgoingFile], _ newestFirst: [(key: String, value: Entry)]) -> [OutgoingFile] {
+        let newest = recording == nil ? newestFirst.first { $0.value.outbox.map { !$0.pending(queued: held(outgoing, $0)).isEmpty } ?? false }?.value : nil
+        return outgoing.filter { file in
+            guard file.metadata.kind != .log, let entry = entries[file.metadata.sessionID], let outbox = entry.outbox else { return false }
+            if outbox.isAcknowledged || outbox.delivered.contains(file.metadata.item) { return true }
+            return file.share == 0 && newest.map { entry.session.startedAt < $0.session.startedAt } ?? false
+        }
+    }
+
+    private func cancelAll(of id: String) { sender.cancel { $0.sessionID == id } }
+
+    // MARK: Asking the iPhone
+
+    /// Asks the iPhone what it has, believes it, and sends the rest. Only the closed sessions; the one being recorded is not whole yet.
+    public func sync(_ reason: Reason, ask: @Sendable (HoldingQuestion) async -> HoldingReply) async -> Outcome {
+        if reason == .player { rounds = [:] }
+        if case .lost(let id) = reason, entries[id]?.outbox?.isWhole != true {
+            sendAgain(id)
+            return .settled
+        }
+        var left = entries.values.sorted { ($0.session.startedAt, $0.session.sessionID) > ($1.session.startedAt, $1.session.sessionID) }
+            .compactMap(\.outbox).filter { $0.isWhole && (reason == .player || !$0.isAcknowledged) }
+        var isFull = false
+        while !left.isEmpty {
+            let asked = left.prefix(HoldingQuestion.maxSessions)
+            switch await ask(HoldingQuestion(asked.compactMap(\.claim))) {
+            case .silent:
+                if case .lost(let id) = reason { change(id) { $0.sendAgain() } }
+                // The files may still get through. Cancelling them for a phone that is only away would waste what is under way.
+                handOver(isFresh: reason == .stall)
+                return .noAnswer
+            case .notUnderstood:
+                askTheOldWay(reason)
+                return .settled
+            case .answer(let answer):
+                let told = Set(answer.sessions.map(\.sessionID))
+                for outbox in asked { answer.sessions.first { $0.sessionID == outbox.sessionID }.map { settle($0, asked: outbox) } }
+                isFull = answer.isFull
+                let before = left.count
+                left.removeAll { told.contains($0.sessionID) }
+                guard left.count < before else { return .noAnswer }
+            }
+        }
+        isPhoneFull = isFull
+        handOver(isFresh: reason.isFresh)
+        // Without room, but with everything that is here, nothing is wrong.
+        return isFull && entries.values.contains { $0.outbox?.isAcknowledged == false } ? .phoneFull : .settled
+    }
+
+    private func settle(_ holding: SessionHolding, asked: TransferOutbox) {
+        let id = asked.sessionID
+        guard var outbox = entries[id]?.outbox else { return }
+        let lost = outbox.settle(with: holding, asked: asked)
+        if outbox.isAcknowledged {
+            rounds[id] = nil
+        } else if !lost.isEmpty {
+            var round = rounds[id] ?? Rounds()
+            // `delivered` is now what the iPhone holds.
+            round = outbox.delivered.count > round.held ? Rounds(held: outbox.delivered.count, count: 1) : Rounds(held: round.held, count: round.count + 1)
+            rounds[id] = round
+            guard round.count <= Self.maxRounds else { return }
+        }
+        change(id) { $0 = outbox }
+        if outbox.isAcknowledged { cancelAll(of: id) }
+    }
+
+    /// An iPhone app from before the question skips what it has and answers with an ack.
+    private func askTheOldWay(_ reason: Reason) {
+        switch reason {
+        case .automatic, .stall: break
+        case .lost(let id): change(id) { $0.sendAgain() }
+        case .player: for id in entries.keys { change(id) { $0.sendAgain() } }
+        }
+        handOver(isFresh: reason.isFresh)
+    }
+
     /// Call when the system finished a file. A failed one is offered again by the next `pump()`.
     public func finished(_ metadata: TransferMetadata, delivered: Bool) {
         guard delivered else { return }
@@ -180,10 +325,11 @@ public actor TransferQueue {
     public func acknowledge(_ ack: SyncAck) -> Bool {
         var matched = false
         change(ack.sessionID) { matched = $0.acknowledge(ack) }
-        if matched { sender.cancel(sessionID: ack.sessionID) }
+        if matched { cancelAll(of: ack.sessionID) }
         return matched
     }
 
+    /// The iPhone lost files and cannot be asked which.
     public func sendAgain(_ id: String) {
         change(id) { $0.sendAgain() }
         pump()
@@ -191,26 +337,37 @@ public actor TransferQueue {
 
     public func delete(_ id: String) throws {
         guard entries[id]?.outbox?.isAcknowledged == true else { throw QueueError.notAcknowledged }
-        sender.cancel(sessionID: id)
+        cancelAll(of: id)
         try store.delete(session: id)
         entries[id] = nil
     }
 
     /// The finished sessions, newest first.
     public func items() -> [Item] {
-        entries.values.filter { $0.outbox?.isWhole != false }.map { entry in
-            let files = entry.outbox?.items.count ?? 0
-            let sent = entry.outbox?.delivered.count ?? 0
-            let state: State
-            if let outbox = entry.outbox {
-                state = outbox.isAcknowledged ? .acknowledged : sent == files ? .waitingForAck : .sending
-            } else {
-                state = .damaged
-            }
-            return Item(session: entry.session, state: state, sentFiles: sent, totalFiles: files,
-                        sampleCount: entry.manifest?.sampleCount ?? 0,
-                        duration: entry.manifest.map { $0.lastT - $0.firstT } ?? 0, gapCount: entry.manifest?.gaps.count ?? 0)
-        }.sorted { ($0.session.startedAt, $0.id) > ($1.session.startedAt, $1.id) }
+        let outgoing = sender.outgoing()
+        return entries.values.filter { $0.outbox?.isWhole != false }.map { item($0, outgoing) }
+            .sorted { ($0.session.startedAt, $0.id) > ($1.session.startedAt, $1.id) }
+    }
+
+    private func item(_ entry: Entry, _ outgoing: [OutgoingFile]) -> Item {
+        let all = entry.outbox?.items ?? [], waiting = entry.outbox?.pending(queued: []) ?? []
+        let total = all.reduce(0) { $0 + entry.bytes(of: $1) }
+        let sizes = waiting.map(entry.bytes)
+        let state: State
+        if let outbox = entry.outbox {
+            state = outbox.isAcknowledged ? .acknowledged : waiting.isEmpty ? .waitingForAck : .sending
+        } else {
+            state = .damaged
+        }
+        var underWay = 0.0
+        for file in outgoing where file.share > 0 && file.metadata.sessionID == entry.session.sessionID {
+            let item = file.metadata.item
+            if waiting.contains(item), entry.outbox?.crc32(of: item) == file.metadata.crc32 { underWay += min(1, file.share) * Double(entry.bytes(of: item)) }
+        }
+        let sent = Double(total - sizes.reduce(0, +)) + underWay
+        return Item(session: entry.session, state: state, sentBytes: min(sent, Double(total)), totalBytes: total, waitingFiles: waiting.count,
+                    largestWaiting: sizes.max() ?? 0, sampleCount: entry.manifest?.sampleCount ?? 0,
+                    duration: entry.manifest.map { $0.lastT - $0.firstT } ?? 0, gapCount: entry.manifest?.gaps.count ?? 0)
     }
 
     /// What arrives before `refresh` or the first chunk after a restart changes the file alone.

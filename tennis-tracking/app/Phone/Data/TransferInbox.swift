@@ -179,6 +179,24 @@ actor TransferInbox {
         }
     }
 
+    /// What the Watch asks for, read from the disk as it is now: a remembered ledger would not know of files that got lost since.
+    func answer(_ question: HoldingQuestion) async -> HoldingAnswer {
+        await drain()
+        var answer = HoldingAnswer(isFull: freeBytes() ?? .max < Self.minFreeBytes)
+        for claim in question.sessions {
+            guard answer.add(holding(claim)) else { break }
+        }
+        return answer
+    }
+
+    private func holding(_ claim: SyncAck) -> SessionHolding {
+        if isDeleted(claim.sessionID) { return SessionHolding(sessionID: claim.sessionID, state: .deleted(claim)) }
+        let ledger = ledgerOnDisk(claim.sessionID)
+        // Or a lost file would be taken for a repeated one when it comes again.
+        if ledgers[claim.sessionID] != nil { ledgers[claim.sessionID] = ledger }
+        return ledger.holding(for: claim, manifestCRC32: ack(claim.sessionID)?.manifestCRC32)
+    }
+
     // MARK: Deleting
 
     /// Files still on their way must not bring the session back, and the Watch must not send them for ever.
@@ -281,6 +299,12 @@ actor TransferInbox {
     /// After a restart the ledger is rebuilt from the files that are really on disk.
     private func ledger(_ id: String) -> TransferLedger {
         if let known = ledgers[id] { return known }
+        let ledger = ledgerOnDisk(id)
+        ledgers[id] = ledger
+        return ledger
+    }
+
+    private func ledgerOnDisk(_ id: String) -> TransferLedger {
         var ledger = TransferLedger()
         let motion = repository.folder(id).appendingPathComponent("motion", isDirectory: true)
         let files = (try? FileManager.default.contentsOfDirectory(at: motion, includingPropertiesForKeys: nil)) ?? []
@@ -294,7 +318,6 @@ actor TransferInbox {
            let manifest = try? TennisJSON.decode(MotionManifest.self, from: data) {
             ledger.receiveManifest(manifest)
         }
-        ledgers[id] = ledger
         return ledger
     }
 

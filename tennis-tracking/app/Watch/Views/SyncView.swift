@@ -16,36 +16,34 @@ struct SyncView: View {
                     .listRowInsets(.listWords)
                     .listRowBackground(Color.clear)
             }
-            ForEach(model.outbox.items) { item in
-                row(item).cardRow()
-                // A row of its own: a button inside the link would also open the link.
-                if model.outbox.isStuck, item.isOnItsWay { SendAgainButton(id: item.id).labelStyle(.row).cardRow() }
+            if let status = model.outbox.status {
+                TransferCard(status: status, confirmedAt: model.outbox.confirmedAt).cardRow()
+                if status.canSync { syncButton }
             }
+            ForEach(model.outbox.items) { row($0).cardRow() }
         }
         .navigationTitle("Đồng bộ")
         .confirmsDeleting($deleting)
+    }
+
+    private var syncButton: some View {
+        Button { Task { await model.outbox.sync() } } label: {
+            Label("Đồng bộ", systemImage: "arrow.clockwise").labelStyle(.row).font(.headline).frame(maxWidth: .infinity)
+        }
+        .foregroundStyle(Palette.ink)
+        .cardRow(fill: Palette.sunken)
     }
 
     private func row(_ item: TransferQueue.Item) -> some View {
         NavigationLink {
             SessionView(id: item.id)
         } label: {
-            SessionRow(item: item, isStuck: model.outbox.isStuck)
+            SessionRow(item: item, status: model.outbox.status)
         }
         .swipeActions {
-            if item.isOnItsWay { SendAgainButton(id: item.id).tint(Palette.accent) }
             // The Watch draws only the sign of a swipe button, so without one it is an empty circle.
             if item.state == .acknowledged { Button("Xoá", systemImage: "trash") { deleting = item }.tint(Palette.stop) }
         }
-    }
-}
-
-struct SendAgainButton: View {
-    let id: String
-    @Environment(WatchModel.self) private var model
-
-    var body: some View {
-        Button("Gửi lại", systemImage: "arrow.clockwise") { Task { await model.sendAgain(id) } }
     }
 }
 

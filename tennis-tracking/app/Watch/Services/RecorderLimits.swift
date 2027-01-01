@@ -8,6 +8,13 @@ enum RecorderLimits {
     static let lowBattery = 0.20
     static let firstSampleTimeout = 3.0
     static let transferRetrySeconds = 30.0
+    /// Before the iPhone is asked what it has: its ack may be on the way. And between two such questions.
+    static let askDelay = 3.0
+    static let askPause = 10.0
+    /// The iPhone may have to open its app and read hours of samples first.
+    static let askTimeout = 30.0
+    /// How long the page says at least that it asks.
+    static let askShown = 1.0
     /// How long a launch by the iPhone waits for the session, and how old a stored request may be.
     static let phoneRequestTimeout = 20.0
     static let phoneRequestMaxAge = 120.0

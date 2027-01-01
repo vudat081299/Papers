@@ -13,9 +13,9 @@ enum ScreenLayout {
 
 extension View {
     /// A row of a list in our colours. Its words stand clear of the round corners, which the system's own margin does not do.
-    func cardRow() -> some View {
+    func cardRow(fill: Color = Palette.surface) -> some View {
         listRowInsets(.listWords)
-            .listRowBackground(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.surface))
+            .listRowBackground(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(fill))
     }
 
     /// A row whose content brings its own ground.
