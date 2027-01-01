@@ -93,6 +93,6 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual([summary.title, summary.remark], ["Đang gửi", "Buổi 2 trên 2"])
         summary.activity = .failed(.offline)
         XCTAssertEqual(summary.remark, "Không nối được với máy chủ. Kiểm tra mạng rồi thử lại. App sẽ tự thử lại.")
-        XCTAssertEqual([CloudMark(.online), CloudMark(.refused), CloudMark(.foreign), CloudMark(nil)], [.online, .waiting, nil, nil])
+        XCTAssertEqual([CloudMark(.online), CloudMark(.refused), CloudMark(.removed), CloudMark(.foreign), CloudMark(nil)], [.online, .refused, .removed, nil, nil])
     }
 }

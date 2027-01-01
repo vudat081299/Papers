@@ -10,6 +10,8 @@ struct SessionRow: View {
     /// `nil` without a film.
     let videoURL: URL?
     let showsTime: Bool
+    /// `nil` when nobody is signed in.
+    var cloud: CloudMark?
     @Environment(\.dynamicTypeSize) private var typeSize
     private static let pictureWidth: CGFloat = 64
 
@@ -19,6 +21,7 @@ struct SessionRow: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     picture
                     TwoLines(title, card.facts)
+                    if let cloud { Label(cloud.text, systemImage: cloud.symbol).smallPrint() }
                     numbers
                     tags
                 }
@@ -59,12 +62,19 @@ struct SessionRow: View {
             .font(.headline)
             // A long drill beside its result: the result goes below, nothing is cut off.
             SideBySide {
-                Text(card.facts ?? " ")
+                facts
             } trailing: {
                 if let result { Text(result).accessibilityLabel(spokenResult ?? result) }
             }
             .smallPrint()
         }
+    }
+
+    /// One text, so that the cloud stands on the line of the words.
+    private var facts: some View {
+        let words = card.facts ?? " "
+        guard let cloud else { return Text(words).accessibilityLabel(words) }
+        return (Text(Image(systemName: cloud.symbol)) + Text(" " + words)).accessibilityLabel([cloud.text, card.facts].compactMap { $0 }.joined(separator: ", "))
     }
 
     private var numbers: some View {

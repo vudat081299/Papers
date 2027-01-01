@@ -9,8 +9,7 @@ struct HomePage: View {
     let sessions: [SessionCard]
     let states: [String: AnalysisState]
     let videoURL: (String) -> URL
-    /// Of the newest session.
-    let cloud: CloudMark?
+    let cloud: (String) -> CloudMark?
     let menu: HomeMenu
     /// `nil` without a Watch.
     var live: LiveDoor?
@@ -37,16 +36,16 @@ struct HomePage: View {
                 switch top {
                 case .result(let minutes):
                     HomeHeading(eyebrow: [day, newest.info.drill].compactMap { $0 }.joined(separator: " · "), title: result?.headline ?? "\(minutes.strokes) \(minutes.caption)",
-                                sources: newest.sources, cloud: cloud, onDelete: { onDelete(newest) }, menu: menu, onOpen: openNewest)
+                                sources: newest.sources, cloud: cloud(newest.id), onDelete: { onDelete(newest) }, menu: menu, onOpen: openNewest)
                     if let result { SessionResultRows(result: result) } else { ProgressView().tint(Palette.onNight).frame(height: 160) }
                 case .analysis(let story, let minutes):
-                    HomeHeading(eyebrow: day, title: story.title, sources: newest.sources, cloud: cloud, onDelete: { onDelete(newest) }, menu: menu, onOpen: openNewest)
+                    HomeHeading(eyebrow: day, title: story.title, sources: newest.sources, cloud: cloud(newest.id), onDelete: { onDelete(newest) }, menu: menu, onOpen: openNewest)
                     AnalysisRing(story: story, minutes: minutes)
                 case .plays(let plays):
-                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, sources: newest.sources, cloud: cloud, onDelete: { onDelete(newest) }, menu: menu, onOpen: openNewest)
+                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, sources: newest.sources, cloud: cloud(newest.id), onDelete: { onDelete(newest) }, menu: menu, onOpen: openNewest)
                     PlaysHero(timeline: plays)
                 case .unknown:
-                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, sources: newest.sources, cloud: cloud, onDelete: { onDelete(newest) }, menu: menu, onOpen: openNewest)
+                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, sources: newest.sources, cloud: cloud(newest.id), onDelete: { onDelete(newest) }, menu: menu, onOpen: openNewest)
                     RingFrame { GoalRing(share: 0, reach: 0.15) } middle: { ProgressView().tint(Palette.onNight) }
                 }
             }
@@ -148,7 +147,7 @@ struct HomePage: View {
                     ForEach(sessions.dropFirst()) { card in
                         SwipeRow(id: card.id, opened: $opened, title: "Xoá cả buổi", short: "Xoá", symbol: "trash", action: { onDelete(card) }, onTap: { onOpen(card) }) {
                             SessionRow(card: card, state: states[card.id], digest: digest(card), videoURL: card.hasVideo ? videoURL(card.id) : nil,
-                                       showsTime: sameDay.contains(card.id))
+                                       showsTime: sameDay.contains(card.id), cloud: cloud(card.id))
                         }
                     }
                 }

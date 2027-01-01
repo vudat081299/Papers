@@ -1,19 +1,36 @@
 import Foundation
 
-/// Beside the day of the newest session: is it on the web yet? `nil` when nothing is to be said.
+/// Is a session on the web yet? In words above the newest one, as a picture in the rows of the others. `nil` when nothing is to be said.
 enum CloudMark: Equatable {
-    case online, waiting
+    case online, waiting, refused, removed
 
     init?(_ standing: CloudStanding?) {
         switch standing {
         case .online: self = .online
-        case .waiting, .refused: self = .waiting
-        case .foreign, .removed, .unfinished, .unreadable, nil: return nil
+        case .waiting: self = .waiting
+        case .refused: self = .refused
+        case .removed: self = .removed
+        case .foreign, .unfinished, .unreadable, nil: return nil
         }
     }
 
-    var text: String { self == .online ? "đã lên web" : "chờ lên web" }
-    var symbol: String { self == .online ? "checkmark.icloud" : "icloud.and.arrow.up" }
+    var text: String {
+        switch self {
+        case .online: return "đã lên web"
+        case .waiting: return "chờ lên web"
+        case .refused: return "web không nhận"
+        case .removed: return "đã xoá trên web"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .online: return "checkmark.icloud"
+        case .waiting: return "icloud.and.arrow.up"
+        case .refused: return "exclamationmark.icloud"
+        case .removed: return "xmark.icloud"
+        }
+    }
 }
 
 @MainActor
