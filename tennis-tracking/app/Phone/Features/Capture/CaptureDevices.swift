@@ -1,4 +1,5 @@
 @preconcurrency import AVFoundation
+import TennisCore
 
 /// The camera and the microphone behind the picture: the lens, the pictures a second, the focus. `CaptureEngine` calls it on its control queue only.
 final class CaptureDevices: @unchecked Sendable {
@@ -16,6 +17,8 @@ final class CaptureDevices: @unchecked Sendable {
     private var device: AVCaptureDevice?
     /// What was asked for last, also before the camera is open.
     private(set) var framesPerSecond = 60
+    /// Counts from the next `setFrameRate`.
+    var shutter = CaptureOptions().shutter
     /// Where the focus was locked. Nobody promises that it is still there after the camera was off.
     private var lockedLens: Float?
 
@@ -55,7 +58,7 @@ final class CaptureDevices: @unchecked Sendable {
         try camera.lockForConfiguration()
         defer { camera.unlockForConfiguration() }
         camera.activeFormat = format
-        camera.setFrameRate(framesPerSecond)
+        camera.setFrameRate(framesPerSecond, shutter: shutter)
         camera.videoZoomFactor = 1
         Self.setAutomatic(camera)
         lockedLens = nil
@@ -96,7 +99,7 @@ final class CaptureDevices: @unchecked Sendable {
         do {
             try device.lockForConfiguration()
             defer { device.unlockForConfiguration() }
-            device.setFrameRate(framesPerSecond)
+            device.setFrameRate(framesPerSecond, shutter: shutter)
             return true
         } catch {
             Log.fail(.capture, "change to \(framesPerSecond) pictures a second", error)
@@ -111,7 +114,7 @@ final class CaptureDevices: @unchecked Sendable {
     }
 
     /// Focus only: refocusing changes the scale of the picture. Light and colour change over an hour outdoors, so they stay
-    /// automatic, within the longest exposure set in `setFrameRate`. Zoom never moves after `open`.
+    /// automatic, within `shutter`. Zoom never moves after `open`.
     /// `position`: where the focus was locked at another time; `nil` where it is now. Returns where it is locked.
     func setLocked(_ locked: Bool, at position: Float?) throws -> Float? {
         guard let camera = device else { throw CaptureFailure.notRunning }

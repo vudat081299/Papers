@@ -12,6 +12,8 @@ struct CaptureOptionsView: View {
 
     static let savingNote = "Lúc nghỉ, video chỉ còn vài hình mỗi giây và không lấy lại được."
 
+    private static let shutterNote = "1/100 giây: không nháy dưới đèn. 1/240, 1/500: vợt đỡ nhoè, nhưng dưới đèn hình tối và dễ nháy. Trời nắng thì máy tự chụp nhanh hơn."
+
     private static let nothingFindsNote = "Cần bật Bằng tiếng hoặc Bằng hình. Watch hay mất sóng khi bạn chạy xa, nên app không chỉ dựa vào Watch: lúc này app giữ đủ hình."
 
     var body: some View {
@@ -40,6 +42,7 @@ struct CaptureOptionsView: View {
         CardFrame {
             OptionRow("Số hình mỗi giây", [(30, "30"), (60, "60")], $settings.capture.framesPerSecond,
                       note: "30 nhẹ máy hơn, 60 xem chậm rõ hơn.")
+            OptionRow("Tốc độ màn chập", [(100, "1/100"), (240, "1/240"), (500, "1/500")], $settings.capture.shutter, note: Self.shutterNote)
             OptionRow("Tự tắt màn hình khi không chạm", [(0, "Không"), (5, "5 giây"), (10, "10 giây"), (30, "30 giây")], $settings.capture.darkAfterS,
                       note: "Màn hình đen nhưng máy vẫn quay. Chạm để sáng lại.")
             OptionSwitch("Tiết kiệm pin và dung lượng", $settings.capture.saves,

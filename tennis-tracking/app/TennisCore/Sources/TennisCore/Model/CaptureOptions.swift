@@ -2,6 +2,9 @@
 /// The defaults of the sound are guesses: nobody has tried them on a court yet.
 public struct CaptureOptions: Codable, Equatable, Sendable {
     public var framesPerSecond = 60
+    /// The longest a picture may take light: one part in so many of a second. 100 is one beat of a lamp on 50 Hz mains, so lamps do not flicker;
+    /// more blurs a racket less. By daylight the camera itself stays below all of them.
+    public var shutter = 100
     /// The screen goes dark when nobody touched it for so long; 0: never.
     public var darkAfterS = 5
     /// The main switch. Off: nothing is looked for, and every picture is kept.
@@ -66,7 +69,7 @@ public struct CaptureOptions: Codable, Equatable, Sendable {
     // MARK: Stored
 
     enum CodingKeys: String, CodingKey {
-        case framesPerSecond = "fps", darkAfterS = "dark_after_s", saves, showsSenses = "shows_senses"
+        case framesPerSecond = "fps", shutter, darkAfterS = "dark_after_s", saves, showsSenses = "shows_senses"
         case slowsEmptyCourt = "slows_empty_court", lookEveryS = "look_every_s", emptyLooks = "empty_looks", emptyFPS = "empty_fps"
         case minLoudness = "min_loudness_db", backgroundRatio = "background_ratio", onlyTennisSounds = "only_tennis_sounds"
         case minTennisConfidence = "min_tennis_confidence", keepsUnsureSounds = "keeps_unsure_sounds"
@@ -83,6 +86,7 @@ public struct CaptureOptions: Codable, Equatable, Sendable {
             value = try box.decodeIfPresent(Value.self, forKey: key) ?? value
         }
         try read(.framesPerSecond, &framesPerSecond)
+        try read(.shutter, &shutter)
         try read(.darkAfterS, &darkAfterS)
         try read(.saves, &saves)
         try read(.showsSenses, &showsSenses)

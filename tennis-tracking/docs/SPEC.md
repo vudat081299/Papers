@@ -459,6 +459,7 @@ Cách quay nằm ở `CaptureOptions` (TennisCore), lưu trong app và chép và
 | Khoá | Giá trị | Mặc định |
 |---|---|---|
 | `fps` | 30, 60; 60 hình là 12 Mbit/giây, 30 hình là 8 | 60 |
+| `shutter` | 100, 240, 500: mỗi hình lấy sáng lâu nhất 1/100, 1/240, 1/500 giây | 100 |
 | `dark_after_s` | 0 (không tự tắt màn hình), 5, 10, 30 | 5 |
 | `saves` | công tắc chính; tắt thì không nhận diện gì, giữ đủ hình | tắt |
 | `shows_senses` | hiện bảng nhận diện | bật |
@@ -469,7 +470,7 @@ Cách quay nằm ở `CaptureOptions` (TennisCore), lưu trong app và chép và
 | `play_end_s`, `min_signs`, `margin_s`, `watch_wait_s` | 3, 5, 8; 1, 2; 3, 5, 8, 10; 15, 30, 60 | 5, 1, 5, 60 |
 | `thins_rests`, `rest_fps` | bật, tắt; 2, 5 (bản app cũ có 1: cài đặt cũ đọc thành 2, `film.json` cũ giữ nguyên) | bật, 2 |
 
-Phơi sáng tự động, mỗi hình tối đa 1/100 giây ở mọi FPS: đúng một nhịp sáng tối của đèn điện 50 Hz nên hình không nháy; dài hơn thì tay vợt nhoè.
+Phơi sáng tự động, mỗi hình lấy sáng lâu nhất 1/`shutter` giây ở mọi FPS. 1/100 là đúng một nhịp sáng tối của đèn điện 50 Hz nên hình không nháy. Ngắn hơn thì tay vợt đỡ nhoè, nhưng dưới đèn hình tối và có thể nháy. Trời nắng thì máy tự chụp ngắn hơn cả ba mức.
 
 Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm, đếm từ lúc bắt đầu quay hoặc lần chạm cuối, thì tắt hình xem trước và để màn đen. Cảnh báo không giữ màn sáng và không làm màn sáng lại, vì lúc quay không ai canh máy: mất liên lạc với Watch, Watch đã ngừng ghi, pin yếu, máy xê dịch chỉ còn một dòng chữ mờ trên nền đen; tiếng, rung và báo trên Watch vẫn như cũ. Không tắt khi đang hỏi “Dừng quay?”, có lượt thử, camera đang ngừng, đang chờ Watch lúc đầu hay đang nhắc vỗ tay, và khi máy bật VoiceOver. App không ở trước mặt thì không đếm; trở lại thì đếm từ đầu.
 

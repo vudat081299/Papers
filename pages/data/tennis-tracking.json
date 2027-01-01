@@ -3068,6 +3068,21 @@
          }
         ],
         [
+         "Tốc độ màn chập",
+         {
+          "text": "1/100, 1/240, 1/500 giây",
+          "label": "Choices"
+         },
+         {
+          "text": "1/100 giây",
+          "label": "Default"
+         },
+         {
+          "text": "`shutter`",
+          "label": "Key in film.json"
+         }
+        ],
+        [
          "Tự tắt màn hình khi không chạm",
          {
           "text": "Không, 5, 10, 30 giây",
@@ -3265,6 +3280,7 @@
        ],
        "caption": "Cách chọn được chép vào buổi lúc bấm Start; Quay tiếp và Ghi tiếp dùng lại đúng bản ấy, vì các phần được ghép phải cùng số hình. Đổi trong Cài đặt có hiệu lực từ lần Start tới. Công tắc chính cũng có ở màn chuẩn bị quay, kèm nút “Cách quay” mở trang này ngay trên camera. “Hiện bảng nhận diện” chỉ có khi đã bật tiết kiệm."
       },
+      "**Tốc độ màn chập** là thời gian lâu nhất mỗi hình được lấy sáng. Đèn điện 50 Hz sáng tối 100 lần mỗi giây, mắt không thấy. Mỗi hình lấy trọn 1/100 giây thì hình nào cũng sáng như nhau, video không nháy. 1/240, 1/500 giây thì vợt đỡ nhoè, nhưng dưới đèn có hình trúng lúc sáng, có hình trúng lúc tối nên video nháy, và cả video tối hơn. Trời nắng thì máy tự chụp nhanh hơn cả ba mức, chọn mức nào cũng như nhau.",
       {
        "type": "h3",
        "text": "What saving does",
@@ -7005,7 +7021,7 @@
         "finished": "Trong 30 phút sau Stop còn ghi tiếp được vào đúng buổi này.",
         "dark": "Màn đen để đỡ tốn pin và đỡ nóng; máy vẫn quay.",
         "options": "Hai lựa chọn trên cùng dùng cho mọi buổi quay. Bật Tiết kiệm rồi bấm Chỉnh kỹ hơn thì hiện các mức chi tiết. Đổi ở đây có hiệu lực từ lần Start tới.",
-        "options-names": "Số hình mỗi giây | Tự tắt màn hình khi không chạm | Tiết kiệm pin và dung lượng | Hiện bảng nhận diện | Giảm số hình khi sân trống | Tìm người mỗi | Không thấy ai mấy lần liền thì coi là sân trống | Số hình mỗi giây khi sân trống | To hơn tiếng nền ít nhất | Chỉ nhận đúng tiếng bóng tennis | Tiếng đủ to nhưng chưa chắc là bóng | Nhận pha bóng | Bằng tiếng | Bằng hình | Bằng Watch | Im bóng bao lâu thì hết pha | Cần mấy dấu để tính là pha bóng | Giảm hình lúc nghỉ | Số hình mỗi giây lúc nghỉ | Giữ thêm trước và sau pha bóng | Chờ Watch sau mỗi phút",
+        "options-names": "Số hình mỗi giây | Tốc độ màn chập | Tự tắt màn hình khi không chạm | Tiết kiệm pin và dung lượng | Hiện bảng nhận diện | Giảm số hình khi sân trống | Tìm người mỗi | Không thấy ai mấy lần liền thì coi là sân trống | Số hình mỗi giây khi sân trống | To hơn tiếng nền ít nhất | Chỉ nhận đúng tiếng bóng tennis | Tiếng đủ to nhưng chưa chắc là bóng | Nhận pha bóng | Bằng tiếng | Bằng hình | Bằng Watch | Im bóng bao lâu thì hết pha | Cần mấy dấu để tính là pha bóng | Giảm hình lúc nghỉ | Số hình mỗi giây lúc nghỉ | Giữ thêm trước và sau pha bóng | Chờ Watch sau mỗi phút",
         "health": "Thiếu số thì app ghi “–” kèm lý do. Số ở đây là ví dụ.",
         "asks": "Stop kết thúc buổi. Chỉ nghỉ một lúc thì chọn Tạm dừng. Bấm nhầm thì chọn Không dừng.",
         "stop-ask": "Dừng cả iPhone và Watch. Nghỉ một lúc thì bấm Tạm dừng. Nên vỗ tay ba cái trước khi Stop.",
@@ -7026,6 +7042,7 @@
         "lock": "Màn tối vẫn quay. Đừng khoá máy.",
         "near": "Để hai máy gần nhau và mở app trên Watch.",
         "options-when": "Có hiệu lực từ lần Start tới.",
+        "options-shutter": "1/100 giây: không nháy dưới đèn. 1/240, 1/500: vợt đỡ nhoè, nhưng dưới đèn hình tối và dễ nháy. Trời nắng thì máy tự chụp nhanh hơn.",
         "options-watch": "Chỉ giúp thêm cho tiếng và hình.",
         "options-nothing": "Cần bật Bằng tiếng hoặc Bằng hình. Watch hay mất sóng khi bạn chạy xa, nên app không chỉ dựa vào Watch: lúc này app giữ đủ hình."
        },
@@ -7179,6 +7196,17 @@
          },
          {
           "text": "Chạy nhanh 2× tới khi nhấc tay. Video đang dừng thì chạy lúc giữ, nhấc tay là dừng lại",
+          "label": "What it does"
+         }
+        ],
+        [
+         "**Tốc độ màn chập**",
+         {
+          "text": "Cách quay",
+          "label": "Where"
+         },
+         {
+          "text": "Quay dưới đèn thì để 1/100. Ban ngày trời râm muốn vợt nét hơn thì chọn 1/240 hay 1/500. Đổi trên màn camera thì thấy ngay",
           "label": "What it does"
          }
         ],

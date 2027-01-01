@@ -242,7 +242,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
 
     /// Before Start: a change counts at once.
     func use(_ options: CaptureOptions) {
-        setFrameRate(options.framesPerSecond)
+        setCamera(options)
         media.async { self.lookAndListen(options) }
     }
 
@@ -262,6 +262,13 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     func setRotation(_ angle: CGFloat) { control.async { self.devices.setRotation(angle) } }
+
+    private func setCamera(_ options: CaptureOptions) {
+        control.async {
+            self.devices.shutter = options.shutter
+            self.applyFrameRate(options.framesPerSecond)
+        }
+    }
 
     private func setFrameRate(_ rate: Int) { control.async { self.applyFrameRate(rate) } }
 
@@ -289,7 +296,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     /// In a folder that already holds a film, the new one gets the next free name. `clock`: the one of the session's first film;
     /// `shift`: what the host clock has missed since then.
     func startRecording(in folder: URL, clock: ClockAnchor, shift: Double, options: CaptureOptions) async throws {
-        setFrameRate(options.framesPerSecond)
+        setCamera(options)
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             media.async {
                 self.hasGivenUp = false

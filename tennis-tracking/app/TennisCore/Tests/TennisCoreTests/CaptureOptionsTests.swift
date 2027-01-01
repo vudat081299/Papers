@@ -42,6 +42,8 @@ final class CaptureOptionsTests: XCTestCase {
         var expected = CaptureOptions()
         expected.restFPS = 1
         XCTAssertEqual(try JSONDecoder().decode(CaptureOptions.self, from: Data(#"{"rest_fps": 1, "from_the_future": 3}"#.utf8)), expected)
+        XCTAssertEqual(expected.shutter, 100, "no flicker under lamps unless the player wants it otherwise")
+        expected.shutter = 240
         XCTAssertEqual(try JSONDecoder().decode(CaptureOptions.self, from: JSONEncoder().encode(expected)), expected)
     }
 }

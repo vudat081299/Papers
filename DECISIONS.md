@@ -181,10 +181,10 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Mất**: chờ tới khoảng 200 MB trong bộ nhớ; app bị tắt đột ngột thì mất tới hai phút cuối.
 - **Xem lại khi**: đo trên máy thật thấy không đỡ pin hay dung lượng, hoặc máy hết bộ nhớ.
 
-## 23. Camera của app tennis phơi sáng tối đa 1/100 giây
+## 23. Camera của app tennis phơi sáng tối đa 1/100 giây, người chơi đổi được
 
-- **Chọn**: trần 1/100 giây, bằng một nhịp sáng tối của đèn điện 50 Hz.
-- **Phương án khác**: trần 1/240 giây cho tay vợt nét; để máy tự chọn; thêm lựa chọn trong Cài đặt.
+- **Chọn**: trần 1/100 giây, bằng một nhịp sáng tối của đèn điện 50 Hz. Trong Cách quay đổi được sang 1/240, 1/500.
+- **Phương án khác**: mặc định 1/240 giây cho tay vợt nét; để máy tự chọn; cố định một mức, không cho đổi.
 - **Được**: quay dưới đèn không nhấp nháy, ở 30 lẫn 60 hình mỗi giây; hình trong nhà sáng và ít nhiễu hơn.
-- **Mất**: dưới đèn, bóng và tay vợt nhoè hơn 1/240 giây. Nơi dùng điện 60 Hz vẫn có thể nháy nhẹ.
+- **Mất**: thêm một lựa chọn phải hiểu; ở mặc định, dưới đèn bóng và tay vợt nhoè hơn 1/240 giây. Nơi dùng điện 60 Hz vẫn có thể nháy nhẹ.
 - **Xem lại khi**: máy tìm người, tìm bóng dưới đèn kém đi rõ rệt, hoặc có người dùng ở nước điện 60 Hz.
