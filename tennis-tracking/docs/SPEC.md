@@ -1030,14 +1030,30 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 |---|---|
 | `sessions` | `user_id, session_id, started_at, hash, data, updated_at`; khoá chính `(user_id, session_id)`; `data` là một phần tử `sessions` của mục 7 |
 | `answers` | `user_id` (khoá chính), `hash, data, updated_at`; `data` là `answers` của mục 7 |
+| `removed_sessions` | `user_id, session_id, removed_at`; khoá chính `(user_id, session_id)`: dấu của buổi đã xoá khỏi `sessions` |
 
 - Mỗi người chỉ đọc, ghi, xoá được dòng của mình (row level security). `rpc/delete_account` xoá tài khoản, mọi dòng của nó và các dòng của nó trong nhật ký đăng nhập (`auth.audit_log_entries`, có email).
 - Giới hạn: một buổi 3 MB (tính trên chữ của `jsonb`, dài hơn lúc gửi vì có dấu cách: 1,000 cú trong 2 giờ là khoảng 1.3 MB, 1,500 cú 1.9 MB), `answers` 200 KB, `live` 20 KB; mỗi tài khoản 40 MB buổi trên đĩa và 5,000 buổi, đầy thì không thêm được buổi mới nhưng vẫn sửa được buổi cũ, tới 45 MB. Dòng không dài ra thì lúc nào cũng sửa được.
 - Buổi có sổ riêng trên iPhone bị hỏng thì không gửi, vì không biết nó thuộc tài khoản nào; các buổi khác vẫn gửi.
 - `hash`: 16 ký tự đầu của SHA-256 (hex) của `data` như đã gửi. iPhone gửi buổi có `hash` khác lần gửi trước, bằng upsert theo khoá chính, nên gửi lại không tạo dòng trùng.
-- Buổi xoá trên iPhone thì xoá dòng; đang mất mạng thì nhớ lại để xoá sau.
-- Buổi xoá trên web (nút Delete from web ở trang Session) thì chỉ dòng ấy mất, buổi trên iPhone còn nguyên. Đầu mỗi lần đồng bộ iPhone hỏi mọi `session_id` đang có; buổi máy chủ từng nhận mà nay không còn thì ghi `isRemoved`, không gửi lại và không tính vào `answers`, cho tới khi người chơi bấm Gửi lại lên web.
-- Đồng bộ một chiều: iPhone không tải buổi nào từ máy chủ về.
+- Buổi xoá trên iPhone thì xoá dòng, rồi bỏ dấu của buổi ấy; đang mất mạng thì nhớ lại để xoá sau. Nhờ vậy buổi gửi lại từ Watch vẫn lên web. Buổi đã bị xoá trên web từ trước thì dấu được giữ. Gộp hai buổi cũng xoá một dòng theo cách này.
+- Buổi xoá trên web (nút Delete from web ở trang Session) thì chỉ dòng ấy mất, buổi trên iPhone còn nguyên và không tự gửi lại, kể cả từ app vừa cài lại hay iPhone khác, cho tới khi người chơi bấm Gửi lại lên web.
+  - Máy chủ tự ghi dấu khi một dòng `sessions` bị xoá, và tự bỏ dấu khi dòng ấy được thêm lại; web không gửi thêm yêu cầu nào. Mỗi tài khoản giữ 5,000 dấu mới nhất. Người dùng chỉ đọc và bỏ được dấu của mình, không tự ghi.
+  - Đầu mỗi lần đồng bộ iPhone hỏi mọi `session_id` đang có; buổi máy chủ từng nhận mà nay không còn thì ghi `isRemoved`, không gửi lại và không tính vào `answers`.
+  - Còn buổi chờ gửi mà sổ của máy này chưa từng ghi là đã nhận thì hỏi thêm `removed_sessions`; buổi có dấu cũng ghi `isRemoved` và thuộc tài khoản này.
+  - Gửi lại lên web: sổ ghi `isWanted`, lượt ấy bỏ qua dấu cho tới khi máy chủ nhận.
+  - Máy chủ chưa có bảng này (`PGRST205`): coi như không có dấu nào, mọi thứ khác như thường.
+- Đồng bộ một chiều: iPhone không tải buổi nào từ máy chủ về. Nó chỉ đọc `session_id` và dòng `answers`.
+- `answers` là một dòng chung cho mọi iPhone của tài khoản. Chỉ khi phần của máy mình đổi, iPhone mới đọc dòng ấy, gộp theo bảng dưới rồi ghi. “Của máy này”: bằng đúng giá trị máy này đã gửi, theo sổ (`CloudLedger.SentAnswers.told`). “Thiếu buổi”: máy chủ có buổi mà phần tính của máy này không dùng, như buổi của iPhone khác hay buổi đang phân tích lại.
+
+| Trường | Ghi gì |
+|---|---|
+| `hr_max_bpm` | máy này có số thì lấy số ấy; không có thì giữ số trên máy chủ, trừ khi số ấy là của máy này: nghĩa là vừa bị xoá, ghi `null` |
+| `trials` | gộp theo `trial_id`. Thử nghiệm máy này không có thì giữ, trừ khi là của máy này: nghĩa là vừa bị xoá, bỏ. Cả hai cùng có thì lấy của máy này, trừ khi nó thiếu buổi và bản trên máy chủ không phải của nó mà có `blocks_done` lớn hơn |
+| `miss`, `fatigue` | lấy của máy này, trừ khi nó thiếu buổi và bản trên máy chủ không phải của nó mà có `available` lớn hơn. Hai phần xét riêng |
+
+- Máy này không còn cú nào: chỉ rút các thử nghiệm của nó, phần khác giữ nguyên; máy chủ cũng không còn buổi nào khác thì xoá cả dòng `answers`.
+- Ghi `answers` có điều kiện: `PATCH`, `DELETE` chỉ trúng dòng còn `hash` vừa đọc; chưa có dòng thì `POST` với `resolution=ignore-duplicates`. Không trúng dòng nào nghĩa là máy khác vừa ghi: đọc và gộp lại, tối đa ba lần, rồi để lượt sau.
 - Buổi thuộc tài khoản gửi nó lần đầu (`owner` trong `SessionWork`, sổ riêng của app); đăng nhập tài khoản khác thì không gửi buổi ấy. Tài khoản bị xoá trong app, hay email ấy đăng ký lại thành tài khoản mới, thì các buổi của nó được gửi bằng tài khoản mới.
 - Người chơi đồng ý một lần cho mỗi tài khoản thì iPhone mới gửi. Danh sách những gì được gửi dài thêm (`CloudLedger.currentTerms` tăng) thì hỏi lại, chưa đồng ý lại thì không gửi.
 - `hr_max_bpm` đi trong `answers`. Cài đặt ghi rõ: chỉ nhịp tim tối đa được gửi lên web, bốn mục sức khoẻ thì không.

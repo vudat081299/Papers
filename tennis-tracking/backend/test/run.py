@@ -17,9 +17,10 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from local_server import KEY, LocalServer
+from local_server import KEY, SCHEMA, LocalServer
 
 ONE, TWO = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+THREE = "33333333-3333-4333-8333-333333333333"
 MERGE = {"Prefer": "resolution=merge-duplicates,return=representation"}
 bad = []
 
@@ -125,6 +126,45 @@ def growing_account(server, a: str, user: str):
     check("quá nhiều dòng nhỏ: bị chặn", held, True)
     server.sql("delete from public.sessions where hash = 'dddddddddddddddd'")
 
+
+def removed(server, a: str, b: str, b_user: str):
+    """What was deleted is remembered until it is sent again, for its owner alone."""
+    path, sent = "/rest/v1/sessions?on_conflict=user_id,session_id", "/rest/v1/removed_sessions"
+
+    def marks(token: str) -> list:
+        return [r["session_id"] for r in call(server, "GET", f"{sent}?select=session_id&order=session_id", token=token)[1]]
+
+    server.sql("delete from public.removed_sessions")
+    call(server, "POST", path, row(THREE, "a"), a, MERGE)
+    check("buổi còn đó thì không có dấu", marks(a), [])
+    call(server, "DELETE", f"/rest/v1/sessions?session_id=eq.{THREE}", token=a)
+    check("xoá buổi: máy chủ nhớ", marks(a), [THREE])
+    server.sql(SCHEMA.read_text(), user="postgres")
+    check("chạy lại schema.sql: dấu còn nguyên", marks(a), [THREE])
+    check("b không thấy dấu của a", marks(b), [])
+    call(server, "DELETE", f"{sent}?session_id=eq.{THREE}", token=b)
+    check("b không bỏ được dấu của a", marks(a), [THREE])
+    for name, body in (("mình", {"session_id": TWO}), ("người khác", {"session_id": TWO, "user_id": b_user})):
+        check(f"không tự ghi được dấu cho {name}", call(server, "POST", sent, body, a)[0], 403)
+    check("không sửa được dấu", call(server, "PATCH", sent, {"session_id": TWO}, a)[0], 403)
+    for method, body in (("GET", None), ("DELETE", None)):
+        check(f"chưa đăng nhập: {method} removed_sessions bị từ chối", call(server, method, sent, body)[0], 401)
+    call(server, "POST", path, row(THREE, "a"), b, MERGE)
+    check("b gửi buổi cùng mã: dấu của a còn", marks(a), [THREE])
+    call(server, "DELETE", f"/rest/v1/sessions?session_id=eq.{THREE}", token=b)
+    check("gửi lại buổi: 201", call(server, "POST", path, row(THREE, "b"), a, MERGE)[0], 201)
+    check("gửi lại buổi: hết dấu", (marks(a), marks(b)), ([], [THREE]))
+    check("sửa buổi đang có: vẫn không có dấu", (call(server, "POST", path, row(THREE, "c"), a, MERGE)[0], marks(a)), (200, []))
+    call(server, "DELETE", f"/rest/v1/sessions?session_id=eq.{THREE}", token=a)
+    check("iPhone bỏ dấu của buổi nó tự xoá", (call(server, "DELETE", f"{sent}?session_id=eq.{THREE}", token=a)[0], marks(a)), (204, []))
+    server.sql(f"insert into public.removed_sessions (user_id, session_id, removed_at) select '{b_user}', gen_random_uuid(), now() - interval '1 day' from generate_series(1, 5000)")
+    call(server, "POST", path, row(TWO, "a"), b, MERGE)
+    call(server, "DELETE", f"/rest/v1/sessions?session_id=eq.{TWO}", token=b)
+    left = server.sql(f"select count(*), bool_or(session_id = '{TWO}') from public.removed_sessions where user_id = '{b_user}'")
+    check("nhớ 5,000 buổi mới nhất", left, "5000|t")
+    server.sql(f"delete from public.removed_sessions where user_id = '{b_user}'")
+
+
 def live_ends(server, a: str):
     def left() -> list:
         return call(server, "GET", "/rest/v1/live?select=session_id", token=a)[1]
@@ -132,7 +172,7 @@ def live_ends(server, a: str):
     def show(session_id: str):
         call(server, "POST", "/rest/v1/live?on_conflict=user_id", {"session_id": session_id, "data": {"v": 1}}, a, MERGE)
 
-    path, other = "/rest/v1/sessions?on_conflict=user_id,session_id", "33333333-3333-4333-8333-333333333333"
+    path, other = "/rest/v1/sessions?on_conflict=user_id,session_id", THREE
     show(other)
     call(server, "POST", path, row(ONE, "b", 3), a, MERGE)
     check("live: gửi buổi khác thì còn", left(), [{"session_id": other}])
@@ -160,7 +200,7 @@ def strangers(server, a: str, a_user: str, b: str, b_user: str):
         for method, body in (("GET", None), ("POST", {"data": {}}), ("PATCH", {"data": {}}), ("DELETE", None)):
             check(f"chưa đăng nhập: {method} {name} bị từ chối", call(server, method, mine, body)[0], 401)
     check("chưa đăng nhập: không gọi được delete_account", call(server, "POST", "/rest/v1/rpc/delete_account", {})[0], 401)
-    for name in ("touch_updated_at", "end_live"):
+    for name in ("touch_updated_at", "end_live", "remember_removed"):
         check(f"không gọi được hàm trigger {name}", call(server, "POST", f"/rest/v1/rpc/{name}", {}, a)[0] in (403, 404), True)
     check("thiếu khoá công khai", call(server, "GET", "/rest/v1/sessions", headers={"apikey": ""})[0], 401)
     check("quyền trên các bảng", server.sql("select string_agg(distinct grantee || ' ' || privilege_type, ', ' order by grantee || ' ' || privilege_type) from "
@@ -171,10 +211,11 @@ def strangers(server, a: str, a_user: str, b: str, b_user: str):
 def leaving(server, a: str, refresh: str, a_user: str, b: str):
     check("b gửi buổi cùng mã với a", call(server, "POST", "/rest/v1/sessions", row(ONE, "a"), b)[0], 201)
     check("a xoá một buổi", call(server, "DELETE", f"/rest/v1/sessions?session_id=eq.{TWO}", token=a)[0], 204)
+    check("a có dấu của buổi đã xoá", server.sql(f"select count(*) > 0 from public.removed_sessions where user_id = '{a_user}'"), "t")
     check("a xoá tài khoản", call(server, "POST", "/rest/v1/rpc/delete_account", {}, a)[0], 204)
     left = server.sql(f"select (select count(*) from auth.users where id = '{a_user}'), (select count(*) from public.sessions where user_id = '{a_user}'), "
-                      f"(select count(*) from public.answers where user_id = '{a_user}'), (select count(*) from public.live where user_id = '{a_user}'), (select count(*) from public.sessions), (select count(*) from auth.users)")
-    check("a hết sạch, b còn nguyên", left, "0|0|0|0|1|1")
+                      f"(select count(*) from public.answers where user_id = '{a_user}'), (select count(*) from public.live where user_id = '{a_user}'), (select count(*) from public.removed_sessions where user_id = '{a_user}'), (select count(*) from public.sessions), (select count(*) from auth.users)")
+    check("a hết sạch, b còn nguyên", left, "0|0|0|0|0|1|1")
     check("nhật ký đăng nhập không còn email của a", server.sql(f"select count(*) from auth.audit_log_entries where payload::text like '%{a_user}%' or payload::text like '%a@example.com%'"), "0")
     check("token cũ của a không ghi lại được", call(server, "POST", "/rest/v1/sessions", row(ONE, "a"), a)[0], 409)
     check("a không làm mới token được nữa", call(server, "POST", "/auth/v1/token?grant_type=refresh_token", {"refresh_token": refresh})[0], 400)
@@ -201,6 +242,7 @@ def main():
         full_account(server, a["access_token"], a["user"]["id"])
         growing_account(server, a["access_token"], a["user"]["id"])
         live_ends(server, a["access_token"])
+        removed(server, a["access_token"], b["access_token"], b["user"]["id"])
         strangers(server, a["access_token"], a["user"]["id"], b["access_token"], b["user"]["id"])
         leaving(server, a["access_token"], a["refresh_token"], a["user"]["id"], b["access_token"])
     print(f"{len(bad)} phép kiểm sai" if bad else "mọi phép kiểm đúng")

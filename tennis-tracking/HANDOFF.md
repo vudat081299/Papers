@@ -15,6 +15,8 @@
 
 Chọn có làm hay không: chấm đỏ mờ trên màn đen; hai máy tự so đồng hồ (vỗ tay vẫn giữ); xuất video dọc bám theo người chơi; nút tự tìm vạch sân khi chưa kéo góc nào.
 
+Chạy lại `backend/schema.sql` trên Supabase (`backend/README.md`, mục Cập nhật máy chủ đang chạy). Chưa chạy thì buổi đã xoá trên web vẫn lên lại khi cài lại app. Chạy rồi: xoá một buổi thử trên web, xoá app rồi cài lại, đăng nhập, gửi lại buổi ấy từ Watch; buổi ấy không được tự lên web, và nút ba chấm của nó phải có “Gửi lại lên web”.
+
 Thử trên iPhone và Watch thật, theo thứ tự:
 
 1. Cài app theo mục Cài app của `README.md`.

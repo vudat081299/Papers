@@ -20,6 +20,14 @@ create table if not exists public.answers (
   updated_at timestamptz not null default now()
 );
 
+-- Sessions deleted while the account stays: no phone sends them again by itself, not even one that was set up anew.
+create table if not exists public.removed_sessions (
+  user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
+  session_id uuid        not null,
+  removed_at timestamptz not null default now(),
+  primary key (user_id, session_id)
+);
+
 -- One row per person, written over twice a second while a session is shown live.
 create table if not exists public.live (
   user_id    uuid        primary key default auth.uid() references auth.users (id) on delete cascade,
@@ -86,9 +94,29 @@ end $$;
 create or replace trigger sessions_end_live after insert or update or delete on public.sessions
   for each row execute function public.end_live();
 
+-- A session is either here or remembered as removed, never both: a phone that sends one again clears its mark with the same request.
+-- Owner rights, so that nobody can fill the table by hand. When the whole account goes, there is nobody left to remember it for.
+create or replace function public.remember_removed() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' then
+    delete from public.removed_sessions where user_id = new.user_id and session_id = new.session_id;
+  elsif exists (select from auth.users where id = old.user_id) then
+    insert into public.removed_sessions (user_id, session_id) values (old.user_id, old.session_id) on conflict do nothing;
+    -- As many as an account may have sessions.
+    delete from public.removed_sessions where user_id = old.user_id and session_id in (
+      select session_id from public.removed_sessions where user_id = old.user_id order by removed_at desc offset 5000);
+  end if;
+  return null;
+end $$;
+
+create or replace trigger sessions_removed after insert or delete on public.sessions
+  for each row execute function public.remember_removed();
+
 alter table public.sessions enable row level security;
 alter table public.answers enable row level security;
 alter table public.live enable row level security;
+alter table public.removed_sessions enable row level security;
 
 -- (select auth.uid()) runs once per query, not once per row.
 drop policy if exists "read own" on public.sessions;
@@ -121,6 +149,12 @@ create policy "change own" on public.live for update to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "delete own" on public.live for delete to authenticated using ((select auth.uid()) = user_id);
 
+-- Marks are written by the trigger alone; the phone takes back the one of a session that it deleted itself.
+drop policy if exists "read own" on public.removed_sessions;
+drop policy if exists "delete own" on public.removed_sessions;
+create policy "read own" on public.removed_sessions for select to authenticated using ((select auth.uid()) = user_id);
+create policy "delete own" on public.removed_sessions for delete to authenticated using ((select auth.uid()) = user_id);
+
 -- Owner rights, because `authenticated` cannot touch auth.users. The rows go with it (on delete cascade).
 create or replace function public.delete_account() returns void
 language plpgsql security definer set search_path = '' as $$
@@ -137,9 +171,11 @@ begin
 end $$;
 
 -- Older projects hand out every right on new tables and functions; newer ones hand out none.
-revoke all on public.sessions, public.answers, public.live from public, anon, authenticated;
+revoke all on public.sessions, public.answers, public.live, public.removed_sessions from public, anon, authenticated;
 grant select, insert, update, delete on public.sessions, public.answers, public.live to authenticated;
-revoke all on function public.touch_updated_at(), public.limit_sessions(), public.end_live(), public.delete_account() from public, anon, authenticated;
+grant select, delete on public.removed_sessions to authenticated;
+revoke all on function public.touch_updated_at(), public.limit_sessions(), public.end_live(), public.remember_removed(),
+  public.delete_account() from public, anon, authenticated;
 grant execute on function public.delete_account() to authenticated;
 
 commit;

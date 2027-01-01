@@ -66,10 +66,10 @@ final class CloudClientTests: XCTestCase {
 
     func testATokenIsReplacedBeforeItsEnd() async throws {
         let client = try await signedIn()
-        try await client.deleteAnswers(as: "user-a")
+        try await client.delete(session: "one", as: "user-a")
         XCTAssertEqual(server.count("POST", "/auth/v1/token"), 0)
         clock.now += 3590
-        try await client.deleteAnswers(as: "user-a")
+        try await client.delete(session: "one", as: "user-a")
         XCTAssertEqual(server.count("POST", "/auth/v1/token"), 1)
         XCTAssertEqual(try store.load()?.accessToken, "access-2")
         XCTAssertEqual(server.requests.last?.headers["Authorization"], "Bearer access-2")
@@ -82,7 +82,7 @@ final class CloudClientTests: XCTestCase {
         server.endAccessTokens()
         server.onRequest = { _ in try? await Task.sleep(nanoseconds: 5_000_000) }
         try await withThrowingTaskGroup(of: Void.self) { group in
-            for _ in 0..<8 { group.addTask { try await client.deleteAnswers(as: "user-a") } }
+            for _ in 0..<8 { group.addTask { try await client.delete(session: "one", as: "user-a") } }
             try await group.waitForAll()
         }
         XCTAssertEqual(server.count("POST", "/auth/v1/token"), 1)
@@ -94,15 +94,15 @@ final class CloudClientTests: XCTestCase {
         for trouble in [Result<HTTPReply, URLError>.success(HTTPReply(status: 503, body: Data("<html>".utf8))), .success(FakeServer.refusal(429, "over_request_rate_limit")),
                         .success(HTTPReply(status: 200, body: Data("<html>Wi-Fi</html>".utf8))), .failure(URLError(.timedOut))] {
             server.answer(trouble)
-            let error = await failure { try await client.deleteAnswers(as: "user-a") }
+            let error = await failure { try await client.delete(session: "one", as: "user-a") }
             XCTAssertNotNil(error)
             XCTAssertNotEqual(error, .signedOut)
             XCTAssertNotNil(try store.load())
         }
-        try await client.deleteAnswers(as: "user-a")
+        try await client.delete(session: "one", as: "user-a")
 
         server.endLogins()
-        let error = await failure { try await client.deleteAnswers(as: "user-a") }
+        let error = await failure { try await client.delete(session: "one", as: "user-a") }
         XCTAssertEqual(error, .signedOut)
         XCTAssertNil(try store.load())
     }
@@ -115,7 +115,7 @@ final class CloudClientTests: XCTestCase {
 
     func testNothingIsSentAsSomebodyElse() async throws {
         let client = try await signedIn()
-        let error = await failure { try await client.deleteAnswers(as: "user-b") }
+        let error = await failure { try await client.delete(session: "one", as: "user-b") }
         XCTAssertEqual(error, .signedOut)
         XCTAssertTrue(server.requests.isEmpty)
         XCTAssertNotNil(try store.load())

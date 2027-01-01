@@ -65,6 +65,7 @@ final class CloudSyncTests: XCTestCase {
 
     private func sent(_ id: String, _ user: String = "user-a") -> [String: Any]? { server.rows["session \(user) \(id)"] }
     private var puts: Int { server.count("POST", "/rest/v1/sessions") }
+    private var answerWrites: Int { server.requests.filter { $0.url.path == "/rest/v1/answers" && $0.method != "GET" }.count }
 
     func testASessionDeletedOnTheWebStaysAwayUntilAskedFor() async throws {
         for (day, id) in ["one", "two", "three"].enumerated() { try await add(id, day: day + 1) }
@@ -205,7 +206,7 @@ final class CloudSyncTests: XCTestCase {
         _ = try await repository.saveOutcome(.net, eventID: "one-0", tWatch: 10, session: "one")
         center.changed()
         try await eventually("sent again") { self.puts == 1 && center.activity == .idle && center.standings["one"] == .online }
-        XCTAssertEqual(server.count("POST", "/rest/v1/answers"), 1)
+        XCTAssertEqual(answerWrites, 1)
         XCTAssertTrue(waits.all.contains(4))
     }
 
@@ -242,10 +243,10 @@ final class CloudSyncTests: XCTestCase {
         trial.id = "t"
         trial.record(index: 0, sessionID: "one")
         await center.syncNow()
-        XCTAssertEqual([puts, server.count("POST", "/rest/v1/answers")], [1, 0], "without the trial the answers are the same")
+        XCTAssertEqual([puts, answerWrites], [1, 0], "without the trial the answers are the same")
         trials = [trial]
         await center.syncNow()
-        XCTAssertEqual([puts, server.count("POST", "/rest/v1/answers")], [1, 1])
+        XCTAssertEqual([puts, answerWrites], [1, 1])
     }
 
     func testANewHeartMaxChangesTheAnswersAlone() async throws {
@@ -256,10 +257,10 @@ final class CloudSyncTests: XCTestCase {
         server.clearLog()
         hrMax = 185
         await center.syncNow()
-        XCTAssertEqual([puts, server.count("POST", "/rest/v1/answers")], [0, 1])
+        XCTAssertEqual([puts, answerWrites], [0, 1])
         XCTAssertEqual(told() as? Int, 185)
         await center.syncNow()
-        XCTAssertEqual(server.count("POST", "/rest/v1/answers"), 1)
+        XCTAssertEqual(answerWrites, 1)
         hrMax = nil
         await center.syncNow()
         XCTAssertTrue(told() is NSNull)
@@ -298,11 +299,12 @@ final class CloudSyncTests: XCTestCase {
         let center = try await makeSignedIn()
         try await add("one")
         waits.stopsAt = 20
-        server.isOnline = false
+        let server = server
+        server.onRequest = { if $0.method == "POST" { server.answer(.failure(URLError(.timedOut))) } }
         await center.syncNow()
         // Deleted before it is known whether it ever arrived.
         try await repository.delete("one")
-        server.isOnline = true
+        server.onRequest = nil
         server.clearLog()
         await center.syncNow()
         XCTAssertEqual(server.count("DELETE", "/rest/v1/sessions"), 1)
@@ -390,6 +392,7 @@ final class CloudSyncTests: XCTestCase {
         await center.syncNow()
         XCTAssertNil(sent("phone"))
         XCTAssertNotNil(sent("watch"))
+        XCTAssertEqual(server.marks, [])
         let owner = try await repository.work("watch").owner
         XCTAssertEqual(owner, "user-a")
     }
