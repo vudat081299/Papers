@@ -1,5 +1,5 @@
 {
- "checked_at_commit": "32b235a",
+ "checked_at_commit": "97ef5d8",
  "checked_on": "2027-01-01",
  "legend": {
   "enforced_by": {
@@ -286,7 +286,7 @@
   },
   {
    "id": "jolt_time_unit_s",
-   "value": 2e-05,
+   "value": 0.00002,
    "file": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/JoltFile.swift",
    "pattern": "timeUnit = ([\\de.-]+)",
    "meaning": "Đơn vị giờ trong file cú giật, giây"
@@ -331,50 +331,50 @@
   {
    "id": "film_width",
    "value": 1920,
-   "file": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift",
+   "file": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift",
    "pattern": "width = (\\d+)",
    "meaning": "Chiều ngang video, px"
   },
   {
    "id": "film_height",
    "value": 1080,
-   "file": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift",
+   "file": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift",
    "pattern": "height = (\\d+)",
    "meaning": "Chiều cao video, px"
   },
   {
    "id": "film_audio_hz",
    "value": 48000,
-   "file": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift",
+   "file": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift",
    "pattern": "audioRate = ([\\d_.]+)",
    "meaning": "Tần số lấy mẫu tiếng, Hz"
   },
   {
    "id": "film_key_s",
    "value": 0.5,
-   "file": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift",
+   "file": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift",
    "pattern": "keyFrameSeconds = ([\\d.]+)",
    "meaning": "Khoảng dài nhất giữa hai khung hình chính, giây"
   },
   {
    "id": "film_bits_fast",
    "value": 12000000,
-   "file": "tennis-tracking/app/Phone/Features/Capture/CaptureSafety.swift",
+   "file": "tennis-tracking/app/Phone/Features/Common/Film/FilmBitRate.swift",
    "pattern": "> 30 \\? ([\\d_]+)",
    "meaning": "Bit mỗi giây của hình, trên 30 hình mỗi giây"
   },
   {
    "id": "film_bits_slow",
    "value": 8000000,
-   "file": "tennis-tracking/app/Phone/Features/Capture/CaptureSafety.swift",
+   "file": "tennis-tracking/app/Phone/Features/Common/Film/FilmBitRate.swift",
    "pattern": "> 30 \\? [\\d_]+ : ([\\d_]+)",
    "meaning": "Bit mỗi giây của hình, tới 30 hình mỗi giây"
   },
   {
    "id": "film_bits_audio",
    "value": 96000,
-   "file": "tennis-tracking/app/Phone/Features/Capture/CaptureSafety.swift",
-   "pattern": "audioBitsPerSecond = ([\\d_.]+)",
+   "file": "tennis-tracking/app/Phone/Features/Common/Film/FilmBitRate.swift",
+   "pattern": "audio = ([\\d_.]+)",
    "meaning": "Bit mỗi giây của tiếng"
   },
   {
@@ -898,8 +898,8 @@
     {
      "name": "rotation",
      "unit": "°/s",
-     "rate_hz": 40.0,
-     "limit": 2000.0
+     "rate_hz": 40,
+     "limit": 2000
     },
     {
      "name": "heart_rate",
@@ -1068,8 +1068,8 @@
       {
        "name": "rotation",
        "unit": "°/s",
-       "rate_hz": 40.0,
-       "limit": 2000.0
+       "rate_hz": 40,
+       "limit": 2000
       },
       "…"
      ]
@@ -2083,7 +2083,7 @@
    "samples": [
     {
      "session_id": "00000000-0000-0000-0000-0000003eb001",
-     "sample_rate": 40.0,
+     "sample_rate": 40,
      "sample_count": 1679,
      "first_t": 5000.25,
      "last_t": 5052.22224,
@@ -3657,7 +3657,7 @@
   "watch_launch": {
    "title": "Mở app trên Watch",
    "kind": "object",
-   "source": "tennis-tracking/app/Phone/Features/Capture/WatchLauncher.swift:23",
+   "source": "tennis-tracking/app/Phone/Features/Common/WatchLauncher.swift:23",
    "source_hash": "0c4e0c52",
    "check": {
     "kind": "lines"
@@ -3672,7 +3672,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Loại buổi tập; Watch chỉ dùng nó để được mở.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/WatchLauncher.swift:20",
+     "source": "tennis-tracking/app/Phone/Features/Common/WatchLauncher.swift:20",
      "source_hash": "6ead051f",
      "values": [
       "tennis"
@@ -3687,7 +3687,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Trong nhà hay ngoài trời: không nói.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/WatchLauncher.swift:21",
+     "source": "tennis-tracking/app/Phone/Features/Common/WatchLauncher.swift:21",
      "source_hash": "4209e384",
      "values": [
       "unknown"
@@ -3707,7 +3707,7 @@
   "video_file": {
    "title": "Video của buổi (video.mov)",
    "kind": "media",
-   "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:4",
+   "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:4",
    "source_hash": "ac6c71dd",
    "check": {
     "kind": "lines"
@@ -3722,7 +3722,7 @@
      "limit": "nhiều nhất 100 phần",
      "enforced_by": "app",
      "meaning": "Loại file; phần quay sau là video-2.mov, video-3.mov…",
-     "source": "tennis-tracking/app/Phone/Features/Capture/MovieRecorder.swift:31",
+     "source": "tennis-tracking/app/Phone/Features/Capture/Recording/MovieRecorder.swift:29",
      "source_hash": "a1a9bdb2",
      "limit_source": "tennis-tracking/app/Phone/Data/VideoParts.swift:32",
      "limit_source_hash": "7396a683",
@@ -3739,7 +3739,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Cách nén hình.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:12",
+     "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:12",
      "source_hash": "4c8c26f6"
     },
     {
@@ -3751,7 +3751,7 @@
      "limit": "luôn 1920",
      "enforced_by": "app",
      "meaning": "Chiều ngang.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:5",
+     "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:5",
      "source_hash": "d816c413",
      "constants": [
       "film_width"
@@ -3766,7 +3766,7 @@
      "limit": "luôn 1080",
      "enforced_by": "app",
      "meaning": "Chiều cao.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:6",
+     "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:6",
      "source_hash": "28374168",
      "constants": [
       "film_height"
@@ -3781,7 +3781,7 @@
      "limit": "30 hoặc 60, mặc định 60",
      "enforced_by": "app",
      "meaning": "Hình mỗi giây, chọn trong Cài đặt; khi bật tiết kiệm thì lúc nghỉ, lúc sân trống ít hình hơn.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:17",
+     "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:17",
      "source_hash": "bde96daf",
      "limit_source": "tennis-tracking/app/Phone/Features/Settings/CaptureOptionsView.swift:43",
      "limit_source_hash": "da83b5ea"
@@ -3795,10 +3795,10 @@
      "limit": "12,000,000 khi trên 30 hình mỗi giây, còn lại 8,000,000",
      "enforced_by": "app",
      "meaning": "Cỡ trung bình của hình.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:16",
-     "source_hash": "e21d2cfb",
-     "limit_source": "tennis-tracking/app/Phone/Features/Capture/CaptureSafety.swift:78",
-     "limit_source_hash": "e847327e",
+     "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:16",
+     "source_hash": "53579d1d",
+     "limit_source": "tennis-tracking/app/Phone/Features/Common/Film/FilmBitRate.swift:3",
+     "limit_source_hash": "e02a989c",
      "constants": [
       "film_bits_fast",
       "film_bits_slow"
@@ -3813,7 +3813,7 @@
      "limit": "tới 0.5",
      "enforced_by": "app",
      "meaning": "Khoảng dài nhất giữa hai khung hình chính; video chỉ cắt được ở đó.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:9",
+     "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:9",
      "source_hash": "af7045fd",
      "constants": [
       "film_key_s"
@@ -3828,7 +3828,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Cách nén tiếng, một kênh.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:24",
+     "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:24",
      "source_hash": "cbfda0c5"
     },
     {
@@ -3840,7 +3840,7 @@
      "limit": "luôn 48,000",
      "enforced_by": "app",
      "meaning": "Tần số lấy mẫu tiếng.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:7",
+     "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:7",
      "source_hash": "2c9039b9",
      "constants": [
       "film_audio_hz"
@@ -3855,10 +3855,10 @@
      "limit": "luôn 96,000",
      "enforced_by": "app",
      "meaning": "Cỡ trung bình của tiếng.",
-     "source": "tennis-tracking/app/Phone/Features/Capture/Filter/FilmSettings.swift:27",
-     "source_hash": "9811788c",
-     "limit_source": "tennis-tracking/app/Phone/Features/Capture/CaptureSafety.swift:79",
-     "limit_source_hash": "ec31e543",
+     "source": "tennis-tracking/app/Phone/Features/Common/Film/FilmSettings.swift:27",
+     "source_hash": "2adc0e3a",
+     "limit_source": "tennis-tracking/app/Phone/Features/Common/Film/FilmBitRate.swift:4",
+     "limit_source_hash": "aad07171",
      "constants": [
       "film_bits_audio"
      ]
@@ -4035,7 +4035,7 @@
      "source_hash": "e169030e",
      "limit_source": "tennis-tracking/app/Phone/Features/Settings/CaptureOptionsView.swift:72",
      "limit_source_hash": "a77acee5",
-     "default": -60.0
+     "default": -60
     },
     {
      "name": "background_ratio",
@@ -4050,7 +4050,7 @@
      "source_hash": "476415e0",
      "limit_source": "tennis-tracking/app/Phone/Features/Settings/CaptureOptionsView.swift:78",
      "limit_source_hash": "1bcba2c1",
-     "default": 5.0
+     "default": 5
     },
     {
      "name": "only_tennis_sounds",
@@ -4158,7 +4158,7 @@
      "source_hash": "feff842c",
      "limit_source": "tennis-tracking/app/Phone/Features/Settings/CaptureOptionsView.swift:101",
      "limit_source_hash": "6513f7b4",
-     "default": 5.0
+     "default": 5
     },
     {
      "name": "min_signs",
@@ -4188,7 +4188,7 @@
      "source_hash": "2a08bc52",
      "limit_source": "tennis-tracking/app/Phone/Features/Settings/CaptureOptionsView.swift:115",
      "limit_source_hash": "de0ba65f",
-     "default": 5.0
+     "default": 5
     },
     {
      "name": "watch_wait_s",
@@ -4203,7 +4203,7 @@
      "source_hash": "b71b1fa6",
      "limit_source": "tennis-tracking/app/Phone/Features/Settings/CaptureOptionsView.swift:116",
      "limit_source_hash": "5ea7fbae",
-     "default": 60.0
+     "default": 60
     },
     {
      "name": "thins_rests",
@@ -5208,7 +5208,7 @@
      "measures_swing": true,
      "sync_status": "unverified",
      "strokes": "…",
-     "curve_from_s": -1.0,
+     "curve_from_s": -1,
      "curve_step_s": 0.02,
      "wrist_from_s": -0.6,
      "wrist_step_s": 0.02,
@@ -5237,7 +5237,7 @@
      "measures_swing": false,
      "sync_status": null,
      "strokes": [],
-     "curve_from_s": -1.0,
+     "curve_from_s": -1,
      "curve_step_s": 0.02,
      "wrist_from_s": -0.6,
      "wrist_step_s": 0.02,
@@ -5877,8 +5877,8 @@
       {
        "name": "rotation",
        "unit": "°/s",
-       "rate_hz": 40.0,
-       "limit": 2000.0
+       "rate_hz": 40,
+       "limit": 2000
       },
       "…"
      ]
@@ -5936,7 +5936,7 @@
     {
      "t": [
       1.235,
-      6.0,
+      6,
       11.1,
       "…"
      ],
@@ -6013,7 +6013,7 @@
    ],
    "samples": [
     {
-     "start_s": 0.0,
+     "start_s": 0,
      "end_s": 16.263,
      "sure": true
     },
@@ -8691,7 +8691,7 @@
    "structures": [
     "watch_launch"
    ],
-   "source": "tennis-tracking/app/Phone/Features/Capture/WatchLauncher.swift:23",
+   "source": "tennis-tracking/app/Phone/Features/Common/WatchLauncher.swift:23",
    "source_hash": "0c4e0c52"
   },
   {
@@ -8758,7 +8758,7 @@
     "device_info",
     "device_channel"
    ],
-   "source": "tennis-tracking/app/Phone/Features/Capture/MovieRecorder.swift:31",
+   "source": "tennis-tracking/app/Phone/Features/Capture/Recording/MovieRecorder.swift:29",
    "source_hash": "a1a9bdb2"
   },
   {
