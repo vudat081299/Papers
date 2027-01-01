@@ -24,9 +24,12 @@ struct CloudSyncRun: Sendable {
 
     func run(progress: @Sendable (_ done: Int, _ total: Int) -> Void) async throws {
         try await noteRemoved()
-        let survey = try await CloudSurvey.read(repository, ledger.read(), for: userID)
+        var survey = try await CloudSurvey.read(repository, ledger.read(), for: userID)
+        if try await noteMarked(survey) { survey = try await CloudSurvey.read(repository, ledger.read(), for: userID) }
         for id in survey.gone {
             try await client.delete(session: id, as: userID)
+            // One deleted on the web page before keeps its mark: it may still come back here from a backup or from the Watch.
+            if try await ledger.read().sessions[id]?.isRemoved != true { try await client.unmark(session: id, as: userID) }
             try await ledger.update { $0.sessions[id] = nil }
         }
         let work = survey.entries.filter {
@@ -53,6 +56,24 @@ struct CloudSyncRun: Sendable {
         try await ledger.update { ledger in removed.forEach { ledger.sessions[$0]?.isRemoved = true } }
     }
 
+    /// Sessions of which this phone does not know whether the server ever had them, as after a new installation: the server remembers
+    /// those deleted on the web page. Asked only when there is one. `true`: some were noted.
+    private func noteMarked(_ survey: CloudSurvey) async throws -> Bool {
+        let (userID, known) = (userID, try await ledger.read().sessions)
+        let unknown = survey.entries.filter {
+            guard $0.standing == .waiting else { return false }
+            guard let sent = known[$0.info.sessionID], sent.owner == userID else { return true }
+            return sent.hash == nil && sent.isWanted != true
+        }.map(\.info.sessionID)
+        guard !unknown.isEmpty else { return false }
+        let marked = try await client.removedIDs(as: userID).intersection(unknown)
+        guard !marked.isEmpty else { return false }
+        // The server has had them, so they belong to this account.
+        for id in marked { try await repository.claim(id, for: userID) }
+        try await ledger.update { ledger in marked.forEach { ledger.sessions[$0] = .init(owner: userID, isRemoved: true) } }
+        return true
+    }
+
     private func send(_ entry: CloudSurvey.Entry) async throws {
         let id = entry.info.sessionID
         let (userID, fingerprint) = (userID, entry.fingerprint)
@@ -73,12 +94,13 @@ struct CloudSyncRun: Sendable {
         }
         // Before it goes out: an answer that never comes back must not leave a row that nobody remembers.
         try await repository.claim(id, for: userID)
-        try await ledger.update { $0.sessions[id] = .init(owner: userID) }
+        let isWanted = before?.owner == userID ? before?.isWanted : nil
+        try await ledger.update { $0.sessions[id] = .init(owner: userID, isWanted: isWanted) }
         do {
             try await client.put(session: id, startedAt: entry.info.startedAt, data, as: userID)
             try await ledger.update { $0.sessions[id] = .init(owner: userID, fingerprint: fingerprint, hash: data.hash) }
         } catch let error as CloudError where error.isAboutTheRow {
-            try await ledger.update { $0.sessions[id] = .init(owner: userID, fingerprint: fingerprint, isRefused: true) }
+            try await ledger.update { $0.sessions[id] = .init(owner: userID, fingerprint: fingerprint, isRefused: true, isWanted: isWanted) }
         }
     }
 

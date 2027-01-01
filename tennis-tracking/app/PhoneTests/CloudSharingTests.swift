@@ -44,6 +44,14 @@ final class CloudSharingTests: XCTestCase {
             if let trial { try await play(trial, in: id) }
         }
 
+        /// The app was installed again and its sessions came back; what it remembers about the web did not.
+        func reinstall() async throws {
+            await center.signOut()
+            ledger = SessionFixture.temporary().appendingPathComponent("cloud.json")
+            for info in try await repository.sessions() { try await repository.updateWork(info.sessionID) { $0.owner = nil } }
+            try await signIn()
+        }
+
         func play(_ id: String, in session: String) async throws {
             try await repository.appendBlock(BlockRecord(blockID: "b", trialID: id, startT: 0, endT: 20, drill: "d", arm: "old", plannedStrokes: 3, plannedBlocks: 2), session: session)
             var trial = Trial.draw(name: id, oldWay: "a", newWay: "b", blocksPerArm: 13, strokesPerBlock: 10, seed: 1)
@@ -201,6 +209,85 @@ final class CloudSharingTests: XCTestCase {
         try await first.repository.delete("one")
         await first.center.syncNow()
         XCTAssertNil(try answers(), "no session is left")
+    }
+
+    // MARK: Sessions deleted on the web page
+
+    func testADeletedSessionStaysAwayAfterANewInstallation() async throws {
+        let phone = phone()
+        for id in ["one", "two", "three", "four"] { try await phone.add(id) }
+        try await phone.signIn()
+        for id in ["one", "two", "three"] { server.deleteSession(id, of: "user-a") }
+        server.clearLog()
+        try await phone.reinstall()
+        XCTAssertEqual(phone.center.standings, ["one": .removed, "two": .removed, "three": .removed, "four": .online])
+        XCTAssertEqual(server.count("POST", "/rest/v1/sessions"), 1)
+        let owner = try await phone.repository.work("one").owner
+        XCTAssertEqual(owner, "user-a", "another account does not get it either")
+
+        // A change does not bring it back, and nothing unknown is left to ask about.
+        try await phone.repository.updateInfo("one") { $0.drill = "changed" }
+        server.clearLog()
+        await phone.center.syncNow()
+        XCTAssertEqual(server.requests.filter { $0.url.path != "/rest/v1/sessions" || $0.method != "GET" }.count, 0)
+    }
+
+    func testSendingAgainClearsTheMark() async throws {
+        let phone = phone()
+        for id in ["one", "two"] { try await phone.add(id) }
+        try await phone.signIn()
+        server.deleteSession("one", of: "user-a")
+        try await phone.reinstall()
+        XCTAssertEqual(phone.center.standings["one"], .removed)
+
+        // The wish outlives a lost network.
+        let server = server
+        server.onRequest = { if $0.method == "POST", $0.url.path == "/rest/v1/sessions" { server.answer(.failure(URLError(.timedOut))) } }
+        await phone.center.restore("one")
+        XCTAssertEqual(phone.center.standings["one"], .waiting)
+        XCTAssertEqual(server.marks, ["user-a one"])
+        server.onRequest = nil
+        await phone.center.syncNow()
+        XCTAssertEqual(phone.center.standings["one"], .online)
+        XCTAssertEqual(server.marks, [])
+        try await phone.reinstall()
+        XCTAssertEqual(phone.center.standings["one"], .online)
+
+        // Deleted once more, it stays away once more.
+        server.deleteSession("one", of: "user-a")
+        await phone.center.syncNow()
+        XCTAssertEqual(phone.center.standings["one"], .removed)
+    }
+
+    func testASessionDeletedOnThePhoneLeavesNoMark() async throws {
+        let phone = phone()
+        for id in ["one", "two", "three"] { try await phone.add(id) }
+        try await phone.signIn()
+        server.deleteSession("two", of: "user-a")
+        for id in ["one", "two"] { try await phone.repository.delete(id) }
+        await phone.center.syncNow()
+        XCTAssertEqual(server.marks, ["user-a two"], "the web page deleted that one first")
+        // The Watch still had them.
+        for id in ["one", "two"] { try await phone.add(id) }
+        await phone.center.syncNow()
+        XCTAssertEqual(phone.center.standings, ["one": .online, "two": .removed, "three": .online])
+    }
+
+    func testAServerWithoutTheMarksWorksAsBefore() async throws {
+        server.remembersRemoved = false
+        let phone = phone()
+        for id in ["one", "two", "three"] { try await phone.add(id) }
+        try await phone.signIn()
+        server.deleteSession("one", of: "user-a")
+        try await phone.repository.delete("three")
+        await phone.center.syncNow()
+        XCTAssertEqual(phone.center.activity, .idle)
+        XCTAssertEqual(phone.center.standings, ["one": .removed, "two": .online])
+        await phone.center.restore("one")
+        XCTAssertEqual(phone.center.standings["one"], .online)
+        server.deleteSession("one", of: "user-a")
+        try await phone.reinstall()
+        XCTAssertEqual(phone.center.standings["one"], .online, "nobody remembers")
     }
 
     private func made(_ available: Int, trials: [WebTrial] = [], hrMax: Int? = nil) -> WebAnswers {

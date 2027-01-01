@@ -285,11 +285,12 @@ final class CloudSyncTests: XCTestCase {
         let center = try await makeSignedIn()
         try await add("one")
         waits.stopsAt = 20
-        server.isOnline = false
+        let server = server
+        server.onRequest = { if $0.method == "POST" { server.answer(.failure(URLError(.timedOut))) } }
         await center.syncNow()
         // Deleted before it is known whether it ever arrived.
         try await repository.delete("one")
-        server.isOnline = true
+        server.onRequest = nil
         server.clearLog()
         await center.syncNow()
         XCTAssertEqual(server.count("DELETE", "/rest/v1/sessions"), 1)
@@ -377,6 +378,7 @@ final class CloudSyncTests: XCTestCase {
         await center.syncNow()
         XCTAssertNil(sent("phone"))
         XCTAssertNotNil(sent("watch"))
+        XCTAssertEqual(server.marks, [])
         let owner = try await repository.work("watch").owner
         XCTAssertEqual(owner, "user-a")
     }

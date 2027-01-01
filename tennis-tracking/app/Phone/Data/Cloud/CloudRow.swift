@@ -86,14 +86,21 @@ extension CloudClient {
     }
 
     /// Every session of the user that the server has.
-    func sessionIDs(as userID: String) async throws -> Set<String> {
+    func sessionIDs(as userID: String) async throws -> Set<String> { try await ids(in: "sessions", as: userID) }
+
+    /// Every session that was deleted on the web page. None on a server that does not remember them yet.
+    func removedIDs(as userID: String) async throws -> Set<String> {
+        do { return try await ids(in: "removed_sessions", as: userID) } catch let error as CloudError where error.isAboutTheTable { return [] }
+    }
+
+    private func ids(in table: String, as userID: String) async throws -> Set<String> {
         struct Row: Decodable { let session_id: String }
         var found: Set<String> = []
         // The server decides how many it gives at once, so only an empty answer is the end.
         while true {
             let query = [URLQueryItem(name: "select", value: "session_id"), URLQueryItem(name: "user_id", value: "eq.\(userID)"),
                          URLQueryItem(name: "order", value: "session_id"), URLQueryItem(name: "offset", value: String(found.count))]
-            let data = try await call("GET", "/rest/v1/sessions", query: query, as: userID)
+            let data = try await call("GET", "/rest/v1/\(table)", query: query, as: userID)
             guard let rows = try? JSONDecoder().decode([Row].self, from: data) else { throw CloudError.unreadable }
             let before = found.count
             found.formUnion(rows.map(\.session_id))
@@ -101,8 +108,15 @@ extension CloudClient {
         }
     }
 
-    func delete(session id: String, as userID: String) async throws {
+    func delete(session id: String, as userID: String) async throws { try await delete(id, from: "sessions", as: userID) }
+
+    /// The server marks whatever is deleted; a session that was deleted on the phone needs no mark.
+    func unmark(session id: String, as userID: String) async throws {
+        do { try await delete(id, from: "removed_sessions", as: userID) } catch let error as CloudError where error.isAboutTheTable {}
+    }
+
+    private func delete(_ id: String, from table: String, as userID: String) async throws {
         let row = [URLQueryItem(name: "user_id", value: "eq.\(userID)"), URLQueryItem(name: "session_id", value: "eq.\(id)")]
-        _ = try await call("DELETE", "/rest/v1/sessions", query: row, headers: ["Prefer": "return=minimal"], as: userID)
+        _ = try await call("DELETE", "/rest/v1/\(table)", query: row, headers: ["Prefer": "return=minimal"], as: userID)
     }
 }

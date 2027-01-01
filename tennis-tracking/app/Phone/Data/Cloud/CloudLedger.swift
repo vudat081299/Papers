@@ -13,6 +13,8 @@ struct CloudLedger: Codable, Equatable, Sendable {
         var isRefused = false
         /// Deleted on the web page, so it stays away. Optional, for ledgers from before.
         var isRemoved: Bool?
+        /// "Gửi lại lên web": the mark on the server does not count until the row is there again. Optional as above.
+        var isWanted: Bool?
     }
 
     struct SentAnswers: Codable, Equatable, Sendable {

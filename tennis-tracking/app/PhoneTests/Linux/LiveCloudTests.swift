@@ -60,6 +60,23 @@ final class LiveCloudTests: XCTestCase {
         try await newer.delete(third)
         await twin.syncNow()
 
+        // Deleted on the web page: a phone that remembers nothing leaves it there, until it is asked to send it.
+        try await client.delete(session: ids[1], as: account.userID)
+        let fresh = CloudCenter(client: twin.client!, repository: repository, ledger: SessionFixture.temporary())
+        fresh.surroundings = center.surroundings
+        let tokens = try await twin.client!.login()
+        await fresh.start()
+        await twin.client!.keep(tokens!)
+        await fresh.signedIn(account)
+        await fresh.agree()
+        await fresh.setAutomatic(false)
+        await fresh.syncNow()
+        XCTAssertEqual(fresh.standings, [ids[0]: .online, ids[1]: .removed])
+        await fresh.restore(ids[1])
+        XCTAssertEqual(fresh.standings, [ids[0]: .online, ids[1]: .online])
+        let marks = try await client.removedIDs(as: account.userID)
+        XCTAssertEqual(marks, [], "the deleted one of the other phone left none either")
+
         // A result changes one row, a deleted session takes its own away.
         _ = try await repository.saveOutcome(.net, eventID: "\(ids[0])-0", tWatch: 10, session: ids[0])
         try await repository.delete(ids[1])

@@ -14,6 +14,7 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
     private let lock = NSLock()
     private var seen: [HTTPRequest] = []
     private var stored: [String: [String: Any]] = [:]
+    private var marked: Set<String> = []
     private var refreshes: Set<String> = []
     private var accesses: [String: String] = [:]
     private var count = 0
@@ -24,6 +25,8 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
     var wantsConfirmation = false
     /// Sessions it answers with 400.
     var refused: Set<String> = []
+    /// `false`: a server whose owner has not run the newest `schema.sql`.
+    var remembersRemoved = true
     /// Called before each answer.
     var onRequest: (@Sendable (HTTPRequest) async -> Void)?
 
@@ -31,6 +34,8 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
     var requests: [HTTPRequest] { lock.withLock { seen } }
     /// "session user id" and "answers user".
     var rows: [String: [String: Any]] { lock.withLock { stored } }
+    /// "user id" of the sessions that were deleted.
+    var marks: Set<String> { lock.withLock { marked } }
     func count(_ method: String, _ path: String) -> Int { requests.filter { $0.method == method && $0.url.path == path }.count }
     func clearLog() { lock.withLock { seen = [] } }
     /// The next answers, whatever is asked.
@@ -42,10 +47,15 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
             let user = accounts.removeValue(forKey: email)?.id
             refreshes = refreshes.filter { !$0.hasSuffix(" " + email) }
             stored = stored.filter { $0.value["user_id"] as? String != user }
+            marked = marked.filter { !$0.hasPrefix("\(user ?? "") ") }
         }
     }
     /// As on the web page.
-    func deleteSession(_ id: String, of user: String) { lock.withLock { stored["session \(user) \(id)"] = nil } }
+    func deleteSession(_ id: String, of user: String) { lock.withLock { remove(id, of: user) } }
+    /// The trigger of `schema.sql`.
+    private func remove(_ id: String, of user: String) {
+        if stored.removeValue(forKey: "session \(user) \(id)") != nil, remembersRemoved { marked.insert("\(user) \(id)") }
+    }
     /// As another phone, or a version of the app from before, writes it.
     func setAnswers(_ data: Any?, hash: String, of user: String) { lock.withLock { stored["answers \(user)"] = data.map { ["user_id": user, "hash": hash, "data": $0] } } }
     func endAccessTokens() { lock.withLock { accesses = [:] } }
@@ -90,6 +100,10 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
         case ("POST", "/rest/v1/rpc/delete_account"):
             accounts = accounts.filter { $0.value.id != user }
             stored = stored.filter { $0.value["user_id"] as? String != user }
+            marked = marked.filter { !$0.hasPrefix("\(user) ") }
+        case (_, "/rest/v1/removed_sessions") where !remembersRemoved: return Self.refusal(404, "PGRST205")
+        case ("DELETE", "/rest/v1/removed_sessions"): marked.remove("\(user) \(query["session_id"]!.dropFirst(3))")
+        case ("GET", "/rest/v1/removed_sessions"): return try page(marked.filter { $0.hasPrefix("\(user) ") }.map { String($0.split(separator: " ")[1]) }, query)
         case ("POST", "/rest/v1/sessions"):
             XCTAssertEqual(query["on_conflict"], "user_id,session_id")
             XCTAssertEqual(request.headers["Prefer"], "resolution=merge-duplicates,return=minimal")
@@ -98,12 +112,11 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
             guard accounts.contains(where: { $0.value.id == user }) else { return Self.refusal(409, "23503") }
             if refused.contains(id) { return Self.refusal(400, "23514") }
             stored["session \(user) \(id)"] = body
+            marked.remove("\(user) \(id)")
             return HTTPReply(status: 201)
         case ("GET", "/rest/v1/sessions"):
-            // Two at a time: nobody may take a short answer for the whole.
-            let ids = stored.keys.filter { $0.hasPrefix("session \(user) ") }.map { String($0.split(separator: " ")[2]) }.sorted()
-            return HTTPReply(status: 200, body: try JSONSerialization.data(withJSONObject: ids.dropFirst(Int(query["offset"] ?? "0")!).prefix(2).map { ["session_id": $0] }))
-        case ("DELETE", "/rest/v1/sessions"): stored["session \(query["user_id"]!.dropFirst(3)) \(query["session_id"]!.dropFirst(3))"] = nil
+            return try page(stored.keys.filter { $0.hasPrefix("session \(user) ") }.map { String($0.split(separator: " ")[2]) }, query)
+        case ("DELETE", "/rest/v1/sessions"): remove(String(query["session_id"]!.dropFirst(3)), of: user)
         case ("GET", "/rest/v1/answers"):
             return HTTPReply(status: 200, body: try JSONSerialization.data(withJSONObject: [stored["answers \(user)"]].compactMap { $0 }))
         case (let method, "/rest/v1/answers"):
@@ -123,6 +136,11 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
         default: return Self.refusal(404, "not_found")
         }
         return HTTPReply(status: 204)
+    }
+
+    /// Two at a time: nobody may take a short answer for the whole.
+    private func page(_ ids: [String], _ query: [String: String]) throws -> HTTPReply {
+        HTTPReply(status: 200, body: try JSONSerialization.data(withJSONObject: ids.sorted().dropFirst(Int(query["offset"] ?? "0")!).prefix(2).map { ["session_id": $0] }))
     }
 
     private func login(_ email: String) -> HTTPReply {

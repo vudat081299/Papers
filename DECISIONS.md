@@ -204,3 +204,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: không đổi bảng, không đổi trang web; iPhone mới không xoá nhịp tim tối đa và thử nghiệm của máy cũ.
 - **Mất**: mỗi máy chỉ tính từ buổi của nó, nên `miss`, `fatigue` là của máy có nhiều cú hơn, không phải tổng. Cài lại app rồi thì máy không nhận ra thử nghiệm cũ là của mình để xoá.
 - **Xem lại khi**: iPhone tải được buổi từ máy chủ về, hoặc nhiều người dùng hai máy cùng lúc.
+
+## 26. Nhớ buổi tennis đã xoá trên web: bảng dấu riêng, trigger ghi
+
+- **Chọn**: xoá hẳn dòng `sessions`; một trigger ghi mã buổi vào bảng nhỏ `removed_sessions`, thêm lại buổi thì trigger bỏ dấu.
+- **Phương án khác**: giữ dòng và đánh dấu “đã xoá” ngay trong `sessions`; để trang web gửi thêm một yêu cầu ghi dấu.
+- **Được**: số liệu mất thật khi xoá; trang web và app cũ chạy tiếp, không cần cập nhật cùng lúc; không có lúc xoá xong mà chưa ghi dấu.
+- **Mất**: trigger không biết ai xoá, nên iPhone phải tự bỏ dấu của buổi nó xoá; chủ dự án phải chạy lại `schema.sql`.
+- **Xem lại khi**: muốn xoá trên web thì iPhone cũng xoá theo.

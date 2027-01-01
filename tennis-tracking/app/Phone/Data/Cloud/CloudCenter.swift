@@ -153,7 +153,8 @@ final class CloudCenter {
 
     /// One that was deleted on the web page goes there again.
     func restore(_ session: String) async {
-        await change { $0.sessions[session] = nil }
+        guard let account else { return }
+        await change { $0.sessions[session] = .init(owner: account.userID, isWanted: true) }
         await syncNow()
     }
 

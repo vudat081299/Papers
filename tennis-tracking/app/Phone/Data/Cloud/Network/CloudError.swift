@@ -46,6 +46,12 @@ enum CloudError: Error, Equatable, Sendable {
         return status == 401 || code == "23503"
     }
 
+    /// The server has no such table: its owner has not run the newest `schema.sql` yet.
+    var isAboutTheTable: Bool {
+        guard case .refused(404, let code) = self else { return false }
+        return code == "PGRST205" || code == "42P01"
+    }
+
     /// This one row is not taken, so the others can go on without it.
     var isAboutTheRow: Bool {
         guard case .refused(let status, _) = self, !doubtsLogin else { return false }
