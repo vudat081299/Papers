@@ -89,7 +89,7 @@ Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/
 | Chọn một trong vài câu trả lời ngắn | `Choice`; ngoài sân hay trên nền tối thì `SegmentBar` |
 | Một cài đặt trên thẻ: tên, vài lựa chọn, câu giải thích | `OptionRow` |
 | Công tắc bật, tắt | `switchLook()` |
-| Nút tròn trên nền tối | `RoundIcon`; trên thanh tiêu đề thì `BarIcon` |
+| Nút tròn trên nền tối | `RoundIcon`; trên thanh tiêu đề (`.toolbar`) thì `BarIcon`, vì từ iOS 26 thanh ấy tự vẽ nền kính |
 | Nút bắt đầu, dừng ghi | `RecordLabel` |
 | Nút đang chờ | `BusyLabel` |
 | Thanh cho biết được bao nhiêu phần | `ShareBar`, cả hai máy |

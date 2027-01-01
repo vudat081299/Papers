@@ -27,7 +27,7 @@ struct StrokeListView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Group {
                         ReelLink(model: model, items: shown)
-                        Menu("Thêm", systemImage: "ellipsis.circle") {
+                        Menu("Thêm", systemImage: "ellipsis") {
                             Button(picked == nil ? "Chọn nhiều cú" : "Thôi chọn nhiều", systemImage: "checkmark.circle") { picked = picked == nil ? [] : nil }
                         }
                     }

@@ -19,7 +19,7 @@ struct TrialDetailView: View {
             TrialScreen(model: model, trial: trial, isMainPage: false) { EmptyView() }
                 .tint(Palette.accent)
                 .nightNavigation(trial.name)
-                .toolbar { TrialMenu { await model.delete() } }
+                .toolbar { TrialMenu(isInBar: true) { await model.delete() } }
         } else {
             EmptyState("Phiên này đã bị xoá", text: "Các buổi đã quay vẫn còn ở mục Buổi chơi.")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

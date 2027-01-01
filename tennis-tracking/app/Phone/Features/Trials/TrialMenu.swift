@@ -3,6 +3,7 @@ import SwiftUI
 /// Deleting a trial, behind a menu and a question.
 @MainActor
 struct TrialMenu: View {
+    var isInBar = false
     let onDelete: () async -> Void
     @State private var asksToDelete = false
 
@@ -10,7 +11,7 @@ struct TrialMenu: View {
         Menu {
             Button("Xoá phiên thử", systemImage: "trash", role: .destructive) { asksToDelete = true }
         } label: {
-            RoundIcon("ellipsis")
+            if isInBar { BarIcon("ellipsis") } else { RoundIcon("ellipsis") }
         }
         .accessibilityLabel("Thêm")
         .confirmationDialog("Xoá phiên thử?", isPresented: $asksToDelete, titleVisibility: .visible) {
