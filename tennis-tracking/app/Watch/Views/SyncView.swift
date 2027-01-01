@@ -13,12 +13,13 @@ struct SyncView: View {
             if model.outbox.items.isEmpty {
                 Text("Chưa có buổi nào trên Watch.")
                     .foregroundStyle(Palette.faint)
+                    .listRowInsets(.listWords)
                     .listRowBackground(Color.clear)
             }
             ForEach(model.outbox.items) { item in
                 row(item).cardRow()
                 // A row of its own: a button inside the link would also open the link.
-                if model.outbox.isStuck, item.isOnItsWay { SendAgainButton(id: item.id).cardRow() }
+                if model.outbox.isStuck, item.isOnItsWay { SendAgainButton(id: item.id).labelStyle(.row).cardRow() }
             }
         }
         .navigationTitle("Đồng bộ")

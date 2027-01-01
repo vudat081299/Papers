@@ -12,9 +12,10 @@ enum ScreenLayout {
 }
 
 extension View {
-    /// A row of a list in our colours.
+    /// A row of a list in our colours. Its words stand clear of the round corners, which the system's own margin does not do.
     func cardRow() -> some View {
-        listRowBackground(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.surface))
+        listRowInsets(.listWords)
+            .listRowBackground(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.surface))
     }
 
     /// A row whose content brings its own ground.
@@ -40,4 +41,22 @@ extension View {
             }
         }
     }
+}
+
+extension EdgeInsets {
+    static let listWords = EdgeInsets(top: Space.s, leading: Space.l, bottom: Space.s, trailing: Space.m)
+}
+
+/// In a row of a list: a small bold sign close to its words. The list itself would draw it large and thin in a column of its own.
+struct RowLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+            configuration.icon.font(.caption2.weight(.heavy))
+            configuration.title
+        }
+    }
+}
+
+extension LabelStyle where Self == RowLabelStyle {
+    static var row: RowLabelStyle { RowLabelStyle() }
 }

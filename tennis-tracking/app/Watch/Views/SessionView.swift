@@ -10,7 +10,7 @@ struct SessionView: View {
 
     var body: some View {
         List {
-            if let item { Group { rows(item) }.cardRow() }
+            if let item { Group { rows(item) }.labelStyle(.row).cardRow() }
         }
         .navigationTitle("Buổi")
         .confirmsDeleting($deleting)

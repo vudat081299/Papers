@@ -27,14 +27,15 @@ struct DetailsView: View {
     }
 }
 
+/// The name bold, its value grey below it, as in the rows on the iPhone.
 struct DetailRow: View {
     let title: String
     let value: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.footnote).foregroundStyle(Palette.faint)
-            Text(value).foregroundStyle(Palette.ink)
+            Text(title).font(.headline).foregroundStyle(Palette.ink)
+            Text(value).font(.footnote).foregroundStyle(Palette.faint)
         }
         .accessibilityElement(children: .combine)
     }

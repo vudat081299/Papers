@@ -19,9 +19,8 @@ struct SessionRow: View {
                     duration
                 }
             }
-            state.font(.footnote)
+            state.font(.footnote.weight(.medium)).labelStyle(.row)
         }
-        .padding(.vertical, Space.xs)
         .accessibilityElement(children: .combine)
     }
 
