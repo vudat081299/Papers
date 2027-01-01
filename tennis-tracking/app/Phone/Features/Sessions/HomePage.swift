@@ -66,8 +66,10 @@ struct HomePage: View {
                 }
                 history(isFirst: false)
             } else {
-                result(nextTask(among: sessions))
-                history(isFirst: false)
+                let task = nextTask(among: sessions)
+                result(task)
+                // Nothing above it while the advice is being worked out: no line on top of the page then.
+                history(isFirst: task == nil && model.advice == nil)
             }
         }
         .tint(Palette.accent)

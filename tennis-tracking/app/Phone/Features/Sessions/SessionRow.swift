@@ -86,7 +86,8 @@ struct SessionRow: View {
     @ViewBuilder private var tags: some View {
         let status = SessionStatus(state)
         if status != nil || !card.sources.isComplete {
-            VStack(alignment: .leading, spacing: 6) {
+            // On one line while they fit.
+            ChipFlow(spacing: 6) {
                 if !card.sources.isComplete { DataTags(sources: card.sources, onlyMissing: true) }
                 if let status { StatusPill(status) }
             }
