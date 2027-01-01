@@ -1,5 +1,5 @@
 /* pages/js/tennis-tracking-phone-marking.js — viz-phone-app: vạch cũ còn khớp không, và kéo nửa sân của người chơi vào vạch thật (chấm được ra ngoài hình; nửa sân đối thủ là tuỳ chọn).
-   Bản thử coi lần “Dùng vạch này” nào sau khi kéo cũng kéo được vạch vào sơn. Vẽ theo tennis-tracking/app/Phone/Features/Common/Lines/CalibrationView và Features/Capture/OldLinesView. */
+   Bản thử coi lần “Dùng vạch này” nào sau khi kéo cũng kéo được vạch vào sơn. Vẽ theo tennis-tracking/app/Phone/Features/Common/Lines/CalibrationView và Features/Capture/Marking/OldLinesView. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, T = window.TENNIS, D = T.device, P = T.phone, btn = D.btn;
