@@ -29,6 +29,7 @@ Chữ trên Watch:
 
 - Mỗi dòng nhỏ là một biểu tượng kèm một hai chữ (`DialNote`), không câu.
 - Dòng nhỏ giữ chỗ cả khi trống, nút không đổi cỡ: đổi trạng thái thì không gì xê dịch.
+- Hình tròn bên trong vòng buổi chơi, như quả bóng sau khi Mark, đứng đúng tâm vòng; chữ treo bên dưới, không đẩy hình lệch lên.
 - Lỗi trên Watch chỉ hiện tên. Nghĩa là gì, sửa ra sao thì iPhone nói (`WatchTroubles`), từ các thông số Watch gửi sang. Chỉ lý do Watch không ghi được mới có cả câu ở trang Chi tiết, vì lúc ấy có thể không có iPhone.
 
 Danh sách trên Watch (Đồng bộ, Buổi, Chi tiết): hàng là `cardRow()`, chữ cách mép trái `Space.l`; tên đậm, giá trị xám ở dưới; biểu tượng nhỏ và đậm, sát chữ (`.labelStyle(.row)`).

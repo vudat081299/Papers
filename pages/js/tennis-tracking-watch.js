@@ -82,9 +82,10 @@
     },
     marked: function () {
       var ball = V.el('svg', { viewBox: '0 0 160 160', class: 'tt-w__ball', 'aria-hidden': 'true' });
-      [1, 2, 3].forEach(function (i) { V.el('circle', { cx: 80, cy: 80, r: 34 + i * 11.5, fill: 'none', stroke: 'var(--tt-ball)', 'stroke-width': 2, 'stroke-opacity': 0.66 - 0.16 * i }, ball); });
-      D.ball(ball, 80, 80, 34);
-      return [dial('mark', ring({ live: true, newMark: true }), [ball, h('b', null, 'Mark ' + st.marks.length)]), top()];
+      // Sóng hở ở dưới, chỗ của chữ.
+      [1, 2, 3].forEach(function (i) { V.el('circle', { cx: 80, cy: 80, r: 29 + i * 11, fill: 'none', stroke: 'var(--tt-ball)', 'stroke-width': 2, 'stroke-linecap': 'round', pathLength: 100, 'stroke-dasharray': '76 24', transform: 'rotate(133.2 80 80)', 'stroke-opacity': 0.66 - 0.16 * i }, ball); });
+      D.ball(ball, 80, 80, 29);
+      return [dial('mark', ring({ live: true, newMark: true }), [h('span', { class: 'tt-w__marked' }, [ball, h('b', null, 'Mark ' + st.marks.length)])]), top()];
     },
     stop: function (asks) {
       if (asks) return [ask('Dừng ghi?', say(PHONE[at][3] === 'paused' ? 'ask-stop-paused' : 'ask-stop'), 'Dừng cả hai', stop, 'Không dừng', function () { show('stop'); }, 'Chỉ dừng Watch')];
