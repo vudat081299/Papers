@@ -17,59 +17,59 @@ Kit.define('uml-sequence', function (Kit) {
     V.ui(f.fig, { ui: [h('div', { class: 'k-uml__steps' }, steps)] });
 
     U.scene(f, function (s) {
-      var slim = s.slim, wide = s.W >= U.WIDE - 2, W = wide ? s.W - 352 : s.W, note = W + 64, svg = s.svg, size = slim ? 12.500 : 13.500, L = wide ? 12 : slim ? 24 : 26, x0 = slim ? 52 : 74, x1 = W - (slim ? 34 : 70), xs = {}, y = slim ? 66 : 74;
+      var slim = s.slim, wide = s.W >= U.WIDE - 2, W = wide ? s.W - (d.actors.length > 3 ? 446 : 546) : s.W, note = W + 56, svg = s.svg, LH = U.lh(), L = wide ? 12 : slim ? 24 : 26, x0 = slim ? 52 : 74, x1 = W - (slim ? 34 : 70), xs = {}, y = 58;
       var back = V.el('g', null, svg), rail = V.el('g', null, svg), frames = V.el('g', null, svg), front = V.el('g', null, svg), open = [];
       rows = []; bands = [];
       d.actors.forEach(function (a, i) {
         var x = xs[a.id] = x0 + (x1 - x0) * i / (n - 1);
-        D.icon(front, a.icon, x, 17, slim ? 1 : 1.25);
-        U.text(front, x, slim ? 33 : 37, a.name, { size: slim ? 12 : 14, bold: true, anchor: 'middle' });
+        D.icon(front, a.icon, x, 13, .95);
+        U.text(front, x, 29, a.name, { bold: true, anchor: 'middle' });
       });
-      function guard(t, at, to) { var x = L + 10 * open.length + 46, o = { size: slim ? 12.500 : 13, bold: true, halo: true, w: W - x - 12 }; U.text(to, x, at + 4, t, o); return U.wrap(t, o.w, o).length; }
+      function guard(t, at, to) { var x = L + 10 * open.length + 46, o = { bold: true, halo: true, w: W - x - 12 }; U.text(to, x, at + 3, t, o); return U.wrap(t, o.w, o).length; }
       d.steps.forEach(function (st, k) {
         var top = y, g = V.el('g', { class: 'k-uml__row' }, front), b = V.el('g', { class: 'k-uml__band' }, back), first = true;
         st.rows.forEach(function (r) {
-          if (r.alt || r.loop) { y += 8; open.push({ y: y, name: r.loop ? 'loop' : 'alt' }); y += 12 + 18 * guard(r.alt || r.loop, y, first ? frames : g); if (first) top = y; return; }
+          if (r.alt || r.loop) { y += 4; open.push({ y: y, name: r.loop ? 'loop' : 'alt' }); y += 8 + LH * guard(r.alt || r.loop, y, first ? frames : g); if (first) top = y; return; }
           var side = L + 10 * (open.length - 1), top0 = open.length ? open[open.length - 1] : null;      // khung lồng bên trong thụt vào 10px mỗi bậc
-          if (r.else) { y += 2; V.el('path', { d: 'M' + side + ',' + y + 'H' + (W - 2 - (side - L)), class: 'k-uml__rule' }, frames); y += 10 + 18 * guard(r.else, y, first ? frames : g); if (first) top = y; return; }
+          if (r.else) { y += 1; V.el('path', { d: 'M' + side + ',' + y + 'H' + (W - 2 - (side - L)), class: 'k-uml__rule' }, frames); y += 6 + LH * guard(r.else, y, first ? frames : g); if (first) top = y; return; }
           if (r.end) {
             y += 2; U.box(frames, side, top0.y, W - 2 - side - (side - L), y - top0.y, { r: 12, cls: 'is-frame' });
-            V.el('path', { d: 'M' + side + ',' + (top0.y + 22) + 'h34l8,-8V' + top0.y, class: 'k-uml__line is-thin' }, frames); U.text(frames, side + (top0.name === 'alt' ? 10 : 6), top0.y + 3, top0.name, { size: 12.500, bold: true });
-            open.pop(); y += 10; return;
+            V.el('path', { d: 'M' + side + ',' + (top0.y + 22) + 'h36l8,-8V' + top0.y, class: 'k-uml__line is-thin' }, frames); U.text(frames, side + (top0.name === 'alt' ? 11 : 7), top0.y + 3, top0.name, { bold: true });
+            open.pop(); y += 6; return;
           }
           first = false;
-          var m = V.el('g', null, g), o = { size: size, halo: true }, lines, tall, row = { step: k };
+          var m = V.el('g', null, g), o = { halo: true }, lines, tall, row = { step: k };
           if (r.at) {
             var x = xs[r.at], last = r.at === d.actors[n - 1].id && n > 1, free = Math.min.apply(null, d.actors.map(function (o) { return last ? x - xs[o.id] : xs[o.id] - x; }).filter(function (v) { return v > 0; }).concat(last ? x - L : W - x)) - 44, room = free >= 96 ? free : last ? x - L - 50 : Math.min(W - x - 42, 300)      /* đủ chỗ thì chữ dừng trước cột kế bên */, q = last ? -1 : 1;
-            lines = U.wrap(r.text, room, o); tall = Math.max(24, lines.length * U.lh(o));
-            var mid = y + 6 + tall / 2;
-            U.line(m, [[x, mid - 9], [x + 24 * q, mid - 9], [x + 24 * q, mid + 9], [x + 4 * q, mid + 9]], { r: 6 }); U.head(m, x + 1.500 * q, mid + 9, -q, 0);
-            U.text(m, x + 34 * q, mid - lines.length * U.lh(o) / 2, lines, { size: size, halo: true, anchor: last ? 'end' : 'start' });
-            y += tall + 12;
+            lines = U.wrap(r.text, room, o); tall = Math.max(20, lines.length * LH);
+            var mid = y + 4 + tall / 2;
+            U.line(m, [[x, mid - 7], [x + 20 * q, mid - 7], [x + 20 * q, mid + 7], [x + 4 * q, mid + 7]], { r: 5 }); U.head(m, x + 1.500 * q, mid + 7, -q, 0);
+            U.text(m, x + 28 * q, mid - lines.length * LH / 2, lines, { halo: true, anchor: last ? 'end' : 'start' });
+            y += tall + 7;
           } else {
             var from = xs[r.from], to = xs[r.to], dir = to > from ? 1 : -1, span = Math.abs(to - from), end = r.lost ? from + dir * span * .62 : to;
-            lines = U.wrap(r.text, slim ? Math.max(span - 10, 190) : Math.max(span - 24, 150), o); tall = lines.length * U.lh(o);
-            var tw = Math.max.apply(null, lines.map(function (l) { return U.width(l, o); })), cx = Kit.clamp((from + to) / 2, L + 8 + tw / 2, W - 6 - tw / 2), ly = y + 6 + tall + 7;
-            U.text(m, cx, y + 5, lines, { size: size, halo: true, anchor: 'middle' });
+            lines = U.wrap(r.text, slim ? Math.max(span - 10, 190) : Math.max(span - 24, 150), o); tall = lines.length * LH;
+            var tw = Math.max.apply(null, lines.map(function (l) { return U.width(l, o); })), cx = Kit.clamp((from + to) / 2, L + 8 + tw / 2, W - 6 - tw / 2), ly = y + tall + 7;
+            U.text(m, cx, y + 2, lines, { halo: true, anchor: 'middle' });
             if (r.lost) { row.path = U.line(m, [[from, ly], [end, ly]], { flow: true }); V.el('path', { d: 'M' + (end - 5) + ',' + (ly - 5) + 'l10,10m0,-10l-10,10', class: 'k-uml__lost' }, m); } else row.path = U.arrow(m, [[from, ly], [to - dir, ly]], { head: r.reply ? 'open' : null, flow: true });
-            y += tall + 22;
+            y += tall + 13;
           }
           rows.push(row);
         });
         if (wide) {
-          var t = U.text(g, note, top + 6, st.title, { size: 15, bold: true, w: s.W - note - 12 }), p = U.text(g, note, top + 8 + t.h, st.text, { size: 13.500, w: s.W - note - 12, cls: 'is-soft' });
-          y = Math.max(y, top + t.h + p.h + 20);
+          var t = U.text(g, note, top + 5, st.title, { bold: true, w: s.W - note - 12 }), p = U.text(g, note, top + 6 + t.h, st.text, { w: s.W - note - 12, cls: 'is-soft' });
+          y = Math.max(y, top + t.h + p.h + 14);
         }
         V.el('rect', { x: 0, y: top, width: s.W, height: y - top - 2, rx: 12 }, b);
-        U.badge(b, wide ? note - 24 : 11, top + 16, k + 1, slim ? 10 : 11);
+        U.badge(b, wide ? note - 24 : 11, top + 16, k + 1);
         b.addEventListener('click', function () { pick(k); }); g.addEventListener('click', function () { pick(k); });
         bands.push([b, g]);
       });
       y += 4;
-      d.actors.forEach(function (a) { V.el('path', { d: 'M' + xs[a.id] + ',' + (slim ? 54 : 62) + 'V' + y, class: 'k-uml__life' }, rail); });
+      d.actors.forEach(function (a) { V.el('path', { d: 'M' + xs[a.id] + ',52V' + y, class: 'k-uml__life' }, rail); });
       mark();
       return y + 4;
-    });
+    }, { max: 1206 });
     function mark() { bands.forEach(function (b, i) { b[0].classList.toggle('is-on', i === now); b[1].classList.toggle('is-on', i === now); }); }
     function pick(k) { Kit.stepper.go(steps, k); }
     /** Sang bước k: các tin của nó được vẽ lần lượt. still: lúc mới mở trang, đứng sẵn đủ hình. */

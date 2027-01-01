@@ -23,15 +23,15 @@ Kit.define('uml-state', function (Kit) {
           if (inner) y += 24;
           if (q.first) y += 32;
           var ports = ends(q.id).length, h = Math.max(tall(q, w), 15 * ports + 6);
-          at[q.id] = { x: 8 + w / 2, y: y + h / 2, w: w, h: h }; y += h + 42; H = y - 38;
+          at[q.id] = { x: 8 + w / 2, y: y + h / 2, w: w, h: h }; y += h + 36; H = y - 32;
         });
       } else {
         var C = Math.max.apply(null, d.states.map(function (q) { return q.at[0]; })) + 1, R = Math.max.apply(null, d.states.map(function (q) { return q.at[1]; })) + 1; edge = (d.frames || []).length ? 16 : 3; var cw = Math.min(180, (W - 2 * edge - (C - 1) * 74) / C), gap = C > 1 ? (W - 2 * edge - C * cw) / (C - 1) : 0, hs = [], ys = [], top = d.states.some(function (q) { return q.first && q.at[1] < 1; }) || d.moves.some(function (m) { return m.via === 'over' && by[m.from].at[1] < 1; }) ? 42 : (d.frames || []).some(function (r) { return r.ids.some(function (i) { return by[i].at[1] < 1; }); }) ? 34 : 4;
-        for (var r = 0; r < R; r++) { hs[r] = Math.max.apply(null, d.states.filter(function (q) { return Math.round(q.at[1]) === r; }).map(function (q) { return tall(q, cw); }).concat(50)); ys[r] = top + hs[r] / 2; top += hs[r] + (d.rowGap || 72); }
+        for (var r = 0; r < R; r++) { hs[r] = Math.max.apply(null, d.states.filter(function (q) { return Math.round(q.at[1]) === r; }).map(function (q) { return tall(q, cw); }).concat(32)); ys[r] = top + hs[r] / 2; top += hs[r] + (d.rowGap || 58); }
         d.states.forEach(function (q) { var r = Math.floor(q.at[1]), y = ys[r] + (q.at[1] - r) * ((ys[r + 1] || ys[r]) - ys[r]); at[q.id] = { x: edge + cw / 2 + q.at[0] * (cw + gap), y: y, w: cw, h: hs[Math.round(q.at[1])] }; });
-        H = top - (d.rowGap || 72) + (d.moves.some(function (m) { return m.via === 'under' && Math.max(by[m.from].at[1], by[m.to].at[1]) >= R - 1; }) ? 42 : (d.frames || []).length ? 18 : 4);
+        H = top - (d.rowGap || 58) + (d.moves.some(function (m) { return m.via === 'under' && Math.max(by[m.from].at[1], by[m.to].at[1]) >= R - 1; }) ? 42 : (d.frames || []).length ? 18 : 4);
       }
-      function tall(q, w) { return Math.max(50, 24 + 19 + (q.sub ? U.wrap(q.sub, w - 20, { size: 12 }).length * 16 : 0)); }
+      function tall(q, w) { return Math.max(32, 12 + U.lh() * (1 + (q.sub ? U.wrap(q.sub, w - 16).length : 0))); }
       /* Khung hẹp: mũi tên sang ô kế tiếp đi thẳng xuống, các mũi tên khác vòng ra bên phải. Đường ngắn nằm trong, đường dài nằm ngoài;
          trên cạnh một ô, đường đi lên đứng trên, đường đi xuống đứng dưới, nhờ vậy chúng không cắt nhau. */
       function row(id) { return d.states.indexOf(whole[id] ? by[whole[id].ids[whole[id].ids.length - 1]] : by[id]); }
@@ -58,7 +58,7 @@ Kit.define('uml-state', function (Kit) {
       }
       (d.frames || []).forEach(function (fr) {
         var b = fr.ids.map(function (i) { return at[i]; }), p = slim ? 7 : 14, x = Math.min.apply(null, b.map(function (o) { return o.x - o.w / 2; })) - p, x2 = Math.max.apply(null, b.map(function (o) { return o.x + o.w / 2; })) + p, y = Math.min.apply(null, b.map(function (o) { return o.y - o.h / 2; })) - (slim ? 23 : 30), y2 = Math.max.apply(null, b.map(function (o) { return o.y + o.h / 2; })) + p;
-        V.el('rect', { x: x, y: y, width: x2 - x, height: y2 - y, rx: 20, class: 'k-uml__box is-frame' }, frames); U.text(frames, x + 12, y + (slim ? 3 : 7), fr.title, { size: 12.500, bold: true, cls: 'is-soft' });
+        V.el('rect', { x: x, y: y, width: x2 - x, height: y2 - y, rx: 20, class: 'k-uml__box is-frame' }, frames); U.text(frames, x + 12, y + (slim ? 3 : 7), fr.title, { bold: true, cls: 'is-soft' });
         if (fr.id) at[fr.id] = { x: (x + x2) / 2, y: (y + y2) / 2, w: x2 - x, h: y2 - y };
       });
       d.states.forEach(function (q) {
@@ -67,8 +67,8 @@ Kit.define('uml-state', function (Kit) {
         s.spot.add(g, near);
         if (q.first) { var t0 = b.y - b.h / 2; V.el('circle', { cx: b.x, cy: t0 - 29, r: 8, class: 'k-uml__solid' }, g); U.arrow(g, [[b.x, t0 - 21], [b.x, t0 - 1]]); }
         U.box(g, b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, { r: 16 });
-        var sub = q.sub ? U.wrap(q.sub, b.w - 20, { size: 12 }) : [], ty = b.y - (19 + sub.length * 16) / 2;
-        U.text(g, b.x, ty, q.name, { size: 14, bold: true, anchor: 'middle' }); if (sub.length) U.text(g, b.x, ty + 20, sub, { size: 12, anchor: 'middle', cls: 'is-soft' });
+        var sub = q.sub ? U.wrap(q.sub, b.w - 16) : [], ty = b.y - U.lh() * (1 + sub.length) / 2;
+        U.text(g, b.x, ty, q.name, { bold: true, anchor: 'middle' }); if (sub.length) U.text(g, b.x, ty + U.lh(), sub, { anchor: 'middle', cls: 'is-soft' });
         s.spot.hot(g, q.id, { label: q.name + (q.sub ? ', ' + q.sub : ''), x: b.x, y: b.y, w: b.w, h: b.h });
       });
       d.moves.forEach(function (m, i) {
@@ -89,11 +89,11 @@ Kit.define('uml-state', function (Kit) {
         V.el('path', { d: 'M' + pts.join('L'), class: 'k-uml__reach' }, g);
         U.arrow(g, pts, { flow: true });
         var nd = m.nudge || [0, 0];
-        if (slim) U.badge(g, mx, my, i + 1, 9);
+        if (slim) U.badge(g, mx, my, i + 1);
         else {
-          var to = { size: 13 }, room = m.room || (horiz ? Math.max(58, Math.abs(pts[pts.length > 2 ? 1 : 0][0] - pts[pts.length > 2 ? 2 : 1][0]) - 26) : 118), lines = U.wrap(m.text, room, to), lw = Math.max.apply(null, lines.map(function (l) { return U.width(l, to); }));
-          if (horiz) { U.pill(g, mx + nd[0], my - 8 - lines.length * 17 + nd[1], lines, { size: 13, anchor: 'middle' }); }
-          else { var out = m.left || mx + 14 + nd[0] + lw > W - 2; U.pill(g, mx + (out ? -12 : 12) + nd[0], my - lines.length * 8.500 + nd[1], lines, { size: 13, anchor: out ? 'end' : 'start' }); }
+          var to = {}, room = m.room || (horiz ? Math.max(58, Math.abs(pts[pts.length > 2 ? 1 : 0][0] - pts[pts.length > 2 ? 2 : 1][0]) - 26) : 118), lines = U.wrap(m.text, room, to), lw = Math.max.apply(null, lines.map(function (l) { return U.width(l, to); }));
+          if (horiz) { U.pill(g, mx + nd[0], my - 6 - lines.length * U.lh() + nd[1], lines, { anchor: 'middle' }); }
+          else { var out = m.left || mx + 14 + nd[0] + lw > W - 2; U.pill(g, mx + (out ? -12 : 12) + nd[0], my - lines.length * U.lh() / 2 + nd[1], lines, { anchor: out ? 'end' : 'start' }); }
         }
         s.spot.hot(s.spot.add(g, [m.id, m.from, m.to].concat(whole[m.from] ? whole[m.from].ids : [])), m.id, { label: m.text, x: slim ? mx : null, y: my, w: 26, h: 26 });
       });

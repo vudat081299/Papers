@@ -6,7 +6,7 @@
    side: cạnh của from mà đường đi ra, khi máy không tự đoán được. Thuộc tính mở đầu bằng "PK ", "FK " được in thành nhãn khoá. */
 Kit.define('uml-class', function (Kit) {
   'use strict';
-  var V = Kit.viz, U = Kit.umlBase, D = Kit.umlDevices, LH = 18, mono = { size: 12, mono: true };
+  var V = Kit.viz, U = Kit.umlBase, D = Kit.umlDevices, LH = 18;
   /** "contract": cột của lớp có "structure" lấy từ file dữ liệu (js/components/contract.js), không viết lại trong hình. */
   return Kit.dataFigure.module('k-uml-class', function (f) {
     if (!f.data.contract) return build(f);
@@ -27,24 +27,24 @@ Kit.define('uml-class', function (Kit) {
     function title(id) { return C[id].name || id; }
     U.scene(f, function (s) {
       var slim = s.slim, W = s.W, at = {}, H = 0;
-      function rows(id, w) { return (C[id].attrs || []).map(function (a) { var k = (a.match(/^((?:PK |FK )+)/) || ['', ''])[1], rest = a.slice(k.length); return { key: k.trim(), lines: U.wrap(rest, w - 20 - (k ? 8 * k.trim().length + 8 : 0), mono) }; }); }
-      function tall(id, w) { var r = rows(id, w), n = r.reduce(function (p, x) { return p + x.lines.length; }, 0), t = U.wrap(title(id), w - 20, { size: 14, bold: true }).length, u = C[id].sub ? U.wrap(C[id].sub, w - 20, { size: 12 }).length : 0; return 14 + t * 19 + u * 16 + (n ? n * LH + 13 : 0) + (C[id].todo ? 22 : 0) + (slim && extra(id) ? 25 : 0); }
+      function rows(id, w) { return (C[id].attrs || []).map(function (a) { var k = (a.match(/^((?:PK |FK )+)/) || ['', ''])[1], rest = a.slice(k.length); return { key: k.trim(), lines: U.wrap(rest, w - 20 - (k ? U.width(k.trim(), { bold: true }) + 8 : 0)) }; }); }
+      function tall(id, w) { var r = rows(id, w), n = r.reduce(function (p, x) { return p + x.lines.length; }, 0), t = U.wrap(title(id), w - 20, { bold: true }).length, u = C[id].sub ? U.wrap(C[id].sub, w - 20).length : 0; return 10 + (t + u) * LH + (n ? n * LH + 9 : 0) + (C[id].todo ? 22 : 0) + (slim && extra(id) ? 25 : 0); }
       function extra(id) { return links.filter(function (l) { return l.from === id && !tree(l); }).map(function (l) { return '→ ' + title(l.to) + (deep[l.to] == null ? ', ' + C[l.to].sub : ''); }).join('  '); }
       function put(id, x, y, w) {
-        var c = C[id], h = tall(id, w), g = V.el('g', null, s.front), near = [id], t = U.wrap(title(id), w - 20, { size: 14, bold: true }), r = rows(id, w), u = c.sub ? U.wrap(c.sub, w - 20, { size: 12 }) : [], hh = 12 + t.length * 19 + u.length * 16, yy;
+        var c = C[id], h = tall(id, w), g = V.el('g', null, s.front), near = [id], t = U.wrap(title(id), w - 20, { bold: true }), r = rows(id, w), u = c.sub ? U.wrap(c.sub, w - 20) : [], hh = 9 + (t.length + u.length) * LH, yy;
         links.forEach(function (l) { if (l.from === id) near.push(l.to); if (l.to === id) near.push(l.from); });
         U.box(g, x, y, w, h, { r: 12, todo: c.todo });
         if (mixed && c.icon) D.icon(g, c.icon, x + w - 17, y + 19, .78);
         if (r.length) V.el('path', { d: 'M' + (x + 1) + ',' + (y + hh) + 'h' + (w - 2), class: 'k-uml__rule' }, g);
-        U.text(g, x + 10, y + 6, t, { size: 14, bold: true });
-        if (u.length) U.text(g, x + 10, y + 7 + t.length * 19, u, { size: 12, cls: 'is-soft' });
-        yy = y + hh + 6;
+        U.text(g, x + 10, y + 5, t, { bold: true });
+        if (u.length) U.text(g, x + 10, y + 5 + t.length * LH, u, { cls: 'is-soft' });
+        yy = y + hh + 4;
         r.forEach(function (a) {
           var off = 0;
-          if (a.key) { U.text(g, x + 10, yy, a.key, { size: 11, bold: true, mono: true, cls: 'is-soft' }); off = 8 * a.key.length + 6; }
-          a.lines.forEach(function (l, i) { var k = i ? -1 : l.indexOf(':'); if (k < 0) U.text(g, x + 10 + off, yy, l, { size: 12, mono: true, cls: i ? 'is-soft' : '' }); else { U.text(g, x + 10 + off, yy, l.slice(0, k + 1), mono); U.text(g, x + 10 + off + U.width(l.slice(0, k + 2), mono), yy, l.slice(k + 2), { size: 12, mono: true, cls: 'is-soft' }); } yy += LH; });
+          if (a.key) { U.text(g, x + 10, yy, a.key, { bold: true, cls: 'is-soft' }); off = U.width(a.key, { bold: true }) + 8; }
+          a.lines.forEach(function (l, i) { var k = i ? -1 : l.indexOf(':'); if (k < 0) U.text(g, x + 10 + off, yy, l, { cls: i ? 'is-soft' : '' }); else { U.text(g, x + 10 + off, yy, l.slice(0, k + 1)); U.text(g, x + 10 + off + U.width(l.slice(0, k + 2)), yy, l.slice(k + 2), { cls: 'is-soft' }); } yy += LH; });
         });
-        if (slim && extra(id)) { U.text(g, x + 10, yy + 1, extra(id), { size: 12, cls: 'is-soft' }); yy += 22; }
+        if (slim && extra(id)) { U.text(g, x + 10, yy + 1, extra(id), { cls: 'is-soft' }); yy += 22; }
         if (c.todo) U.soon(g, x + w / 2, yy);
         at[id] = { x: x, y: y, w: w, h: h, r: x + w, b: y + h, m: y + 22 };
         s.spot.hot(s.spot.add(g, near), id, { label: title(id) + (c.sub ? ', ' + c.sub : ''), x: x + w / 2, y: y + h / 2, w: w, h: h });
@@ -54,7 +54,7 @@ Kit.define('uml-class', function (Kit) {
         var g = V.el('g', { class: 'k-uml__link' }, s.back), todo = l.todo || C[l.to].todo || C[l.from].todo, a = pts[0], b = pts[1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L;
         if (l.kind === 'own' || !l.kind) { U.head(g, a[0], a[1], dx, dy, 'own'); pts = [[a[0] + dx * 15, a[1] + dy * 15]].concat(pts.slice(1)); U.line(g, pts, { todo: todo, r: 6 }); }
         else U.arrow(g, pts, { todo: todo, r: 6, head: l.kind === 'make' ? 'open' : null });
-        if (l.n || l.text) U.text(g, tx, ty, [l.n, l.text].filter(Boolean).join(' '), { size: 12, bold: !!l.n, halo: true, anchor: anchor });
+        if (l.n || l.text) U.text(g, tx, ty, [l.n, l.text].filter(Boolean).join(' '), { bold: !!l.n, halo: true, anchor: anchor });
         s.spot.add(g, [l.from, l.to]);
       }
 
@@ -75,7 +75,7 @@ Kit.define('uml-class', function (Kit) {
       function beside(c) { return c.some(function (id) { return C[id].beside; }); }
       d.columns.map(function (c, i) { return i; }).sort(function (a, b) { return beside(d.columns[a]) - beside(d.columns[b]); }).forEach(function (i) {
         var y = 2;
-        d.columns[i].forEach(function (id) { var o = at[C[id].beside]; if (o) y = Math.max(y, o.y); put(id, 1 + i * (w + gap), y, w); y += at[id].h + ((d.gaps || [])[i] || 26); });
+        d.columns[i].forEach(function (id) { var o = at[C[id].beside]; if (o) y = Math.max(y, o.y); put(id, 1 + i * (w + gap), y, w); y += at[id].h + ((d.gaps || [])[i] || 20); });
       });
       /* Đường đi: ra ở cạnh nào, qua khe nào; các đường chung nguồn hoặc chung đích đi một thân. */
       links.forEach(function (l) {

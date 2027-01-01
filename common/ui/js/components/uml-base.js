@@ -1,25 +1,26 @@
 /* components/uml-base.js — phần dùng chung của bộ sơ đồ phân tích thiết kế: uml-map, uml-usecase, uml-sequence, uml-activity, uml-decision, uml-state, uml-class, uml-layers.
-   Vẽ ở bề rộng thật, chữ tự xuống dòng, hàng cao theo chữ; khung hẹp hơn NARROW thì mỗi sơ đồ đổi sang bố cục dọc. Hình của máy: uml-devices.js.
+   Một đơn vị trong hình là 1px, không phóng theo màn hình: rộng nhất MOST, đứng sát lề trái. Mọi chữ trong hình cùng một cỡ với chữ của bảng và lời dưới hình (--fs-sm); phân cấp bằng độ đậm và màu.
+   Chữ tự xuống dòng, hàng cao theo chữ; khung hẹp hơn NARROW thì mỗi sơ đồ đổi sang bố cục dọc. Hình của máy: uml-devices.js.
    Quy ước chung:
    - Nét mảnh, không mảng màu. Mỗi máy một màu nhấn nhỏ. Mảng đặc màu chữ chỉ dành cho thứ đang chọn.
    - Nét màu chữ là đang có. Nét đứt màu cam, đứng yên, kèm chữ "Chưa có" (todo: true) là chưa có.
    - flow: true: đường có thứ đang đi trên đó. Đường đang nói tới thì nét đứt chảy theo chiều vẽ; giảm chuyển động hoặc in ra giấy thì là nét liền. Hình ra khỏi màn hình thì dừng (.is-away).
    Xuất (Kit.umlBase):
-   scene(f, draw, o)  khung svg và ô đọc. draw(s) vẽ lại khi bề rộng đổi, trả về chiều cao; s = {W, slim, svg, back, front, spot}
-                      o: {panel: {el, show(id)} thay cho ô đọc; items: [{id, title, tag, text}], hint, side: ô đọc nằm cạnh hình khi khung rộng từ WIDE (không có thì nằm dưới), keys: [{id, n, text, todo}], begin: id chọn sẵn lúc mở trang, onPick(id)}
+   scene(f, draw, o)  khung svg và ô đọc. draw(s) vẽ lại khi bề rộng đổi, trả về chiều cao; s = {W, slim, svg, back, front, spot}; đặt s.up (số âm) khi hình có phần nằm trên y = 0
+                      o: {max: bề rộng lớn nhất thay cho MOST; panel: {el, show(id)} thay cho ô đọc; items: [{id, title, tag, text}], hint, side: ô đọc nằm cạnh hình khi khung rộng từ WIDE (không có thì nằm dưới), keys: [{id, n, text, todo}], begin: id chọn sẵn lúc mở trang, onPick(id)}
    s.spot             làm nổi: add(g, [id…]) ghi phần tử sáng lên cùng các id ấy; hot(g, id, {label, x, y, w, h}) biến thành nút; pick(id), light(id)
    text, width, wrap, even, lh, line, head, arrow, curve, pill, box, badge, soon
    Ô đọc nằm dưới hình mà hình cao hơn màn hình: có thứ đang chọn thì ô ấy dính đáy màn hình, có nút đóng (cũng đóng bằng Esc). */
 Kit.define('uml-base', function (Kit) {
   'use strict';
-  var V = Kit.viz, NARROW = 600, WIDE = 900, ctx = document.createElement('canvas').getContext('2d'), family = {};
+  var V = Kit.viz, NARROW = 600, WIDE = 900, MOST = 880, FS = 0, ctx = document.createElement('canvas').getContext('2d'), family = '';
   var seen = 'IntersectionObserver' in window ? new IntersectionObserver(function (l) { l.forEach(function (e) { e.target.classList.toggle('is-away', !e.isIntersecting); }); }) : null;
 
   /* ---------- chữ ---------- */
+  function fs() { return FS = FS || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs-sm')) || 14; }
   function face(o) {
-    var k = o.mono ? '--mono' : '--sans';
-    if (!family[k]) family[k] = getComputedStyle(document.documentElement).getPropertyValue(k);
-    return (o.bold ? 650 : 400) + ' ' + (o.size || 14) + 'px ' + family[k];
+    family = family || getComputedStyle(document.documentElement).getPropertyValue('--sans');
+    return (o.bold ? 650 : 400) + ' ' + fs() + 'px ' + family;
   }
   function width(s, o) { ctx.font = face(o || {}); return ctx.measureText(s).width; }
   function wrap(s, w, o) {
@@ -40,13 +41,13 @@ Kit.define('uml-base', function (Kit) {
     for (var k = w - 8; n > 1 && k > w * .45; k -= 8) { next = wrap(s, k, o); if (next.length > n || next.some(function (l) { return width(l, o) > w; })) break; out = next; }
     return out;
   }
-  function lh(o) { return Math.round((o.size || 14) * 1.32); }
-  /** Chữ nhiều dòng; y là mép trên. o: {w, size, bold, mono, anchor, cls, halo: viền nền quanh chữ khi chữ nằm trên đường} → {w, h}. */
+  function lh() { return Math.round(fs() * 1.3); }
+  /** Chữ nhiều dòng; y là mép trên. o: {w, bold, anchor, cls, halo: viền nền quanh chữ khi chữ nằm trên đường} → {w, h}. */
   function text(g, x, y, s, o) {
     o = o || {};
-    var lines = Array.isArray(s) ? s : wrap(s, o.w || 9999, o), h = lh(o);
+    var lines = Array.isArray(s) ? s : wrap(s, o.w || 9999, o), h = lh();
     lines.forEach(function (l, i) {
-      V.text(g, x, y + h * (i + .76), l, { class: 'k-uml__t' + (o.bold ? ' is-bold' : '') + (o.mono ? ' is-mono' : '') + (o.halo ? ' is-halo' : '') + (o.cls ? ' ' + o.cls : ''), 'text-anchor': o.anchor || 'start', style: 'font-size:' + (o.size || 14) + 'px' });
+      V.text(g, x, y + h * (i + .76), l, { class: 'k-uml__t' + (o.bold ? ' is-bold' : '') + (o.halo ? ' is-halo' : '') + (o.cls ? ' ' + o.cls : ''), 'text-anchor': o.anchor || 'start' });
     });
     return { w: Math.max.apply(null, lines.map(function (l) { return width(l, o); })), h: h * lines.length };
   }
@@ -98,12 +99,12 @@ Kit.define('uml-base', function (Kit) {
   /** Số nhỏ của một mũi tên hay một bước. */
   function badge(g, x, y, n, r) {
     var k = V.el('g', { class: 'k-uml__no' }, g);
-    V.el('circle', { cx: x, cy: y, r: r || 10 }, k);
-    text(k, x, y - 8, String(n), { size: 12, bold: true, anchor: 'middle' });
+    V.el('circle', { cx: x, cy: y, r: r || 11 }, k);
+    text(k, x, y - lh() / 2, String(n), { bold: true, anchor: 'middle' });
     return k;
   }
   /** Chữ "Chưa có", giữa là x, mép trên y. */
-  function soon(g, x, y) { text(g, x, y, Kit.t('Not built'), { size: 12.500, bold: true, anchor: 'middle', cls: 'is-hot' }); }
+  function soon(g, x, y) { text(g, x, y, Kit.t('Not built'), { bold: true, anchor: 'middle', cls: 'is-hot' }); }
 
   /* ---------- làm nổi phần tử liên quan ---------- */
   function spot(f, onPick) {
@@ -198,12 +199,12 @@ Kit.define('uml-base', function (Kit) {
       if (s.svg) s.svg.remove();
       var svg = s.svg = V.svg(f.stage, { w: w, h: 10, label: f.data.label });
       svg.classList.add('k-uml__svg');
-      s.W = w; s.slim = w < NARROW; s.back = V.el('g', null, svg); s.front = V.el('g', null, svg);
+      s.W = w; s.up = 0; s.slim = w < NARROW; s.back = V.el('g', null, svg); s.front = V.el('g', null, svg);
       s.spot.reset(svg);
       var h = Math.ceil(draw(s));
-      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); svg.setAttribute('height', h);
+      svg.setAttribute('viewBox', '0 ' + s.up + ' ' + w + ' ' + (h - s.up)); svg.setAttribute('height', h - s.up); svg.style.width = w + 'px';
       s.spot.restore();
-    }, { min: 280, max: 1216 });
+    }, { min: 280, max: o && o.max || MOST });
     if (o && o.begin != null) { s.spot.begin(o.begin); read.show(o.begin); }
     return s;
   }
