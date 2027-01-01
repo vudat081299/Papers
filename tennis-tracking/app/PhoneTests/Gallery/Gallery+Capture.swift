@@ -468,7 +468,7 @@ extension Gallery {
 
     /// A phone turned too far to the right to see the left corner.
     private static func cutOff() throws -> MissingGround {
-        let phone = CourtCamera(eye: Point2(x: -7, y: 5.5), aim: Point2(x: 6, y: 9), lens: .wide)
+        let phone = PlacedCamera(eye: Point2(x: -7, y: 5.5), aim: Point2(x: 6, y: 9), lens: .wide)
         let seen = Court.points.compactMap { point in phone.image(of: point.position).map { (court: point.position, image: Point2(x: $0.x * 1920, y: $0.y * 1080)) } }
         let map = try found(Homography.fit(image: seen.map(\.image), court: seen.map(\.court)))
         return try found(MissingGround(CalibrationRecord(validFrom: 0, imageWidth: 1920, imageHeight: 1080, points: [], homography: map.m, rmsM: 0)))

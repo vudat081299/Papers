@@ -27,7 +27,7 @@ final class PlayRecorder: FilmWriter, @unchecked Sendable {
     private(set) var taken = 0
 
     init(folder: URL, options: CaptureOptions, queue: DispatchQueue, codec: CMVideoCodecType = kCMVideoCodecType_HEVC) throws {
-        guard let part = VideoParts.next(in: folder) else { throw MovieRecorder.Failure.tooManyParts }
+        guard let part = VideoParts.next(in: folder) else { throw FilmFailure.tooManyParts }
         self.part = part
         self.options = options
         self.queue = queue

@@ -10,7 +10,7 @@ import XCTest
 
 /// What the picture does not hold of the court, and of the player.
 final class PictureEdgeTests: XCTestCase {
-    private func missing(_ camera: CourtCamera) throws -> MissingGround? {
+    private func missing(_ camera: PlacedCamera) throws -> MissingGround? {
         let court = Court.points.map(\.position).filter { camera.image(of: $0) != nil }
         let map = try XCTUnwrap(Homography.fit(image: court.map { let p = camera.image(of: $0)!; return Point2(x: p.x * 1920, y: p.y * 1080) }, court: court))
         return MissingGround(CalibrationRecord(validFrom: 0, imageWidth: 1920, imageHeight: 1080, points: [], homography: map.m, rmsM: 0))
@@ -18,12 +18,12 @@ final class PictureEdgeTests: XCTestCase {
 
     func testAClearHoleIsNamedWithItsRemedy() throws {
         for lens in CameraLens.allCases { XCTAssertNil(try missing(CourtGuide.camera(lens)), "\(lens)") }
-        let left = try XCTUnwrap(missing(CourtCamera(eye: Point2(x: -7, y: 5.5), aim: Point2(x: 6, y: 9), lens: .wide)))
+        let left = try XCTUnwrap(missing(PlacedCamera(eye: Point2(x: -7, y: 5.5), aim: Point2(x: 6, y: 9), lens: .wide)))
         XCTAssertTrue(left.title.contains("góc trái"), left.title)
         XCTAssertEqual(left.turn, "Xoay máy sang trái một chút")
         XCTAssertTrue(left.remedy(canWiden: true).contains("dùng 0,5×"))
         XCTAssertFalse(left.remedy(canWiden: false).contains("0,5×"))
-        let right = try XCTUnwrap(missing(CourtCamera(eye: Point2(x: -7, y: 5.5), aim: Point2(x: 6, y: 2), lens: .wide)))
+        let right = try XCTUnwrap(missing(PlacedCamera(eye: Point2(x: -7, y: 5.5), aim: Point2(x: 6, y: 2), lens: .wide)))
         XCTAssertEqual(right.turn, "Xoay máy sang phải một chút")
     }
 

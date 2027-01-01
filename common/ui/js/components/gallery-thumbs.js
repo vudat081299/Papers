@@ -291,40 +291,42 @@ Kit.define('thumbs', function () {
       map(rows, function (r, i) { return i === 1 ? halo(r[0] + 8, r[1], 5) : C(r[0], r[1], 5, { f: 'card', s: 'g4', w: 1.5 }); }) +
       rep(5, function (i) { var y = 22 + i * 21; return (i === 1 ? R(140, y - 8, 46, 16, 4, { f: 'a1', s: 'a', w: 1 }) : '') + C(147, y, 3, { f: i === 1 ? 'a' : 'g3' }) + tb(154, y, [26, 24, 20, 27, 18][i], i === 1 ? 'a' : 'ink'); });
   };
-  /* Sơ đồ phân tích thiết kế (uml-*.js) */
-  function umlBox(x, y, w, h, hot) { return card(x, y, w, h, 6, hot ? 'a1' : 'card', hot ? 'a' : 'edge'); }
-  function umlAsk(x, y, w, h) { return P(D('M', x, y, 'l', 8, -h / 2, 'h', w - 16, 'l', 8, h / 2, 'l', -8, h / 2, 'h', 16 - w, 'Z'), { f: 'card', s: 'g4', w: 1.3 }); }
-  T['uml-map'] = function () {      // ba máy, mũi tên có số ở giữa
-    return map([14, 79, 144], function (x, i) { return card(x, 22, 42, 84, 7, ['g1', 'card', 'g1'][i]) + R(x + 13, 34, 16, 16, 5, { f: 'g2', s: 'g4', w: 1 }) + tb(x + 11, 60, 20, 'ink', 3.4) + map([74, 86], function (y) { return R(x + 7, y, 28, 8, 3, { f: 'card', s: 'edge', w: 1 }) + tb(x + 12, y + 4, 18); }); }) +
-      arrow(56, 46, 78, 46, 'a', 2, 6) + halo(67, 46, 4) + arrow(79, 82, 57, 82, 'g4', 1.5, 5.5) + ring(67, 82, 4) + arrow(121, 46, 143, 46, 'g4', 1.5, 5.5) + ring(132, 46, 4) + P('M143 82H125', { s: 'a', w: 1.5, da: '4 3' }) + tip(122, 82, Math.PI, 'a', 5.5);
+  /* Sơ đồ phân tích thiết kế (uml-*.js): nét mảnh, không mảng màu; thứ đang chọn là mảng đặc màu chữ, chỉ nét "chưa có" mang màu điểm */
+  function umlBox(x, y, w, h, on) { return R(x, y, w, h, 6, { f: on ? 'ink' : 'card', s: on ? 'ink' : 'g4', w: 1.3 }) + tb(x + w * .22, y + h / 2, w * .56, on ? 'card' : 'ink'); }
+  function umlAsk(x, y, w, h) { return P(D('M', x, y, 'l', 8, -h / 2, 'h', w - 16, 'l', 8, h / 2, 'l', -8, h / 2, 'h', 16 - w, 'Z'), { f: 'card', s: 'g4', w: 1.3 }) + tb(x + w * .28, y, w * .44); }
+  function umlGo(x1, y1, x2, y2, c) { return arrow(x1, y1, x2, y2, c || 'g4', 1.4, 5); }
+  function umlWay(d, x, y, a) { return P(d, { s: 'g4', w: 1.4 }) + tip(x, y, a, 'g4', 5); }
+  function umlHead(x, tall) { return R(x - 6, tall ? 10 : 13, 12, tall ? 18 : 12, 3, { f: 'card', s: 'g4', w: 1.4 }); }
+  T['uml-map'] = function () {      // ba máy vẽ bằng nét, hai đường đang có, một đường chưa có
+    var o = { f: 'card', s: 'ink', w: 1.6 };
+    return R(18, 34, 32, 58, 7, o) + tb(29, 39, 10, 'ink', 1.6) + P('M84 46C84 36 116 36 116 46V82C116 92 84 92 84 82ZM84 46C84 56 116 56 116 46', o) + R(146, 42, 40, 44, 5, o) + P('M146 52H186', o) + map([34, 100, 166], function (x) { return tb(x - 11, 102, 22, 'ink', 3.4); }) +
+      arrow(54, 56, 79, 56, 'g4', 1.5, 5.5, '4 3') + arrow(120, 56, 142, 56, 'g4', 1.5, 5.5, '4 3') + P('M79 76H60', { s: 'a', w: 1.6, da: '1.5 3' }) + tip(55, 76, Math.PI, 'a', 5.5);
   };
-  T['uml-usecase'] = function () {  // người bên trái, khung hệ thống, các ca hình bầu dục
-    function oval(x, y, hot) { return el('ellipse', { cx: x, cy: y, rx: 27, ry: 11 }, { f: hot ? 'a1' : 'card', s: hot ? 'a' : 'g4', w: 1.3 }) + tb(x - 15, y, 30, hot ? 'a' : 'ink'); }
-    return R(52, 13, 134, 102, 8, { f: 'g1', fo: .55, s: 'edge', w: 1.2 }) + map([22, 70], function (y) { return card(58, y, 122, 39, 6); }) + P('M36 64H44V42H58M44 64V89H58', { s: 'g4', w: 1.5 }) + ring(25, 58, 6) + P('M15 76C15 65 35 65 35 76', { s: 'g4', w: 1.8 }) +
-      oval(89.5, 42) + oval(148.5, 42) + oval(89.5, 90, 1) + oval(148.5, 90);
+  T['uml-usecase'] = function () {  // người bên trái, khung hệ thống, hai nhóm việc xếp thành dòng
+    return R(48, 14, 138, 100, 10, { f: 'none', s: 'g3', w: 1.3 }) + C(28, 54, 6, { f: 'none', s: 'ink', w: 1.5 }) + P('M17 76C17 62 39 62 39 76M39 68H48', { f: 'none', s: 'ink', w: 1.5 }) + R(56, 37, 58, 13, 4, { f: 'ink' }) +
+      map([62, 124], function (x, k) { return tb(x, 27, 26, 'mute') + rep(4, function (i) { var y = 43.5 + i * 17, on = !k && !i; return tb(x, y, [30, 24, 34, 22][(i + k) % 4], on ? 'card' : 'ink') + R(x + 43, y - 4, 5, 8, 1.5, { f: 'none', s: on ? 'card' : 'g4', w: 1.1 }) + (on ? '' : P(D('M', x, y + 8.5, 'h', 50), { s: 'grid', w: .9 })); }); });
   };
-  T['uml-sequence'] = function () { // ba cột, các tin đi qua lại, một tin nổi
-    var X = [34, 100, 166];
-    return map(X, function (x) { return P(D('M', x, 30, 'V', 116), { s: 'g2', w: 2 }) + card(x - 17, 13, 34, 17, 5, 'g1') + tb(x - 10, 21.5, 20, 'ink'); }) + R(14, 55, 172, 22, 5, { f: 'a1' }) + arrow(34, 46, 99, 46, 'g4', 1.6, 6) + tb(54, 40, 24) + arrow(100, 70, 165, 70, 'a', 2.2, 7) + tb(118, 62, 30, 'a') +
-      P('M166 90H103', { s: 'g4', w: 1.6 }) + P('M109 86.500 102 90 109 93.500', { s: 'g4', w: 1.6 }) + tb(120, 84, 26) + arrow(100, 108, 35, 108, 'g4', 1.6, 6) + tb(54, 102, 28);
+  T['uml-sequence'] = function () { // ba cột, bước đang chọn là một dải, tin của nó là nét đứt
+    return R(14, 52, 172, 30, 6, { f: 'g1', fo: .7 }) + map([34, 90, 146], function (x, i) { return P(D('M', x, 32, 'V', 116), { s: 'g2', w: 1.5 }) + umlHead(x, i === 1); }) + umlGo(34, 44, 89, 44) + arrow(90, 62, 145, 62, 'ink', 1.7, 5.5, '5 3') + arrow(146, 75, 91, 75, 'ink', 1.7, 5.5, '5 3') + umlGo(146, 94, 91, 94) + umlGo(90, 108, 35, 108) + C(163, 62, 5, { f: 'ink' }) + tb(171, 62, 12, 'ink') + ring(163, 94, 4.5) + tb(171, 94, 12);
   };
   T['uml-activity'] = function () { // ba làn, việc đi từ trên xuống, có một câu hỏi
-    return map([14, 73, 132], function (x, i) { return R(x, 12, 54, 104, 7, { f: i === 1 ? 'g1' : 'g1', fo: i === 1 ? .9 : .5, s: 'edge', w: .8 }) + tb(x + 17, 20, 20, 'g4', 3.4); }) + C(41, 32, 4, { f: 'g4' }) + P('M41 36V44H100V47', { s: 'g4', w: 1.5 }) + tip(100, 50, Math.PI / 2, 'g4', 5) + umlBox(79, 50, 42, 15) + tb(88, 57.5, 24, 'ink') + arrow(100, 65, 100, 73, 'g4', 1.5, 5) + umlAsk(77, 82, 46, 17) + tb(88, 82, 24) +
-      arrow(123, 82, 137, 82, 'a', 1.8, 5.5) + umlBox(138, 74, 42, 16, 1) + tb(147, 82, 24, 'a') + P('M100 90.500V103H65', { s: 'g4', w: 1.5 }) + tip(63, 103, Math.PI, 'g4', 5) + umlBox(20, 95, 42, 15) + tb(29, 102.5, 24, 'ink');
+    return map([71, 129], function (x) { return P(D('M', x, 12, 'V', 116), { s: 'g2', w: 1.2 }); }) + map([42, 100, 158], function (x, i) { return umlHead(x, i === 1); }) + C(42, 38, 4, { f: 'ink' }) + umlWay('M42 42V46H100V49', 100, 52, Math.PI / 2) + umlBox(79, 53, 42, 15, 1) + umlGo(100, 68, 100, 75) + umlAsk(77, 84, 46, 17) + umlGo(123, 84, 136, 84) + umlBox(137, 76, 42, 16) + umlWay('M100 92.500V105H66', 64, 105, Math.PI) + umlBox(21, 97, 42, 15);
   };
   T['uml-decision'] = function () { // trục câu hỏi đi xuống, câu trả lời Không rẽ phải
-    return map([26, 58], function (y) { return umlAsk(22, y, 84, 20) + tb(44, y, 40, 'ink') + arrow(106, y, 127, y, 'g4', 1.5, 5.5) + card(128, y - 9, 56, 18, 5) + tb(136, y, 34) + arrow(64, y + 10, 64, y + 21, 'g4', 2, 5.5); }) + umlBox(22, 80, 84, 18, 1) + tb(40, 89, 48, 'a', 3.4) + arrow(64, 99, 64, 107, 'g4', 1.5, 5) + C(64, 111, 4.5, { f: 'card', s: 'g4', w: 1.4 }) + C(64, 111, 2.2, { f: 'g4' });
+    return map([26, 58], function (y) { return umlAsk(22, y, 84, 20) + umlGo(106, y, 128, y) + tb(134, y, 44) + umlGo(64, y + 10, 64, y + 21); }) + umlBox(22, 80, 84, 18, 1) + umlGo(64, 98, 64, 106) + ring(64, 111, 4.5, 'ink') + C(64, 111, 2.2, { f: 'ink' });
   };
-  T['uml-state'] = function () {    // bốn trạng thái, một cái đang ở
-    function s(x, y, hot) { return card(x, y, 50, 24, 9, hot ? 'a1' : 'card', hot ? 'a' : 'g3') + tb(x + 11, y + 9.5, 28, hot ? 'a' : 'ink', 3.4) + tb(x + 15, y + 16, 20); }
-    return C(39, 15, 3.5, { f: 'g4' }) + arrow(39, 18, 39, 29, 'g4', 1.4, 5) + s(14, 30) + s(136, 30, 1) + s(136, 86) + s(14, 86) + arrow(64, 38, 135, 38, 'a', 2, 6.5) + arrow(136, 48, 65, 48, 'g4', 1.5, 5.5) + arrow(161, 54, 161, 85, 'g4', 1.5, 5.5) + arrow(136, 98, 65, 98, 'g4', 1.5, 5.5) + arrow(39, 86, 39, 55, 'g4', 1.5, 5.5);
+  T['uml-state'] = function () {    // bốn trạng thái, một cái đang chọn
+    return C(39, 14, 3.5, { f: 'ink' }) + umlGo(39, 17, 39, 29) + umlBox(14, 30, 50, 24) + umlBox(136, 30, 50, 24, 1) + umlBox(136, 86, 50, 24) + umlBox(14, 86, 50, 24) + arrow(64, 37, 135, 37, 'ink', 1.7, 5.5, '5 3') + arrow(136, 47, 65, 47, 'ink', 1.7, 5.5, '5 3') + umlGo(161, 54, 161, 85) + umlGo(136, 98, 65, 98) + umlGo(39, 86, 39, 55);
   };
   T['uml-class'] = function () {    // một lớp chứa hai lớp
-    function c(x, y, h, n, hot) { return card(x, y, 62, h, 6) + P(D('M', x, y + 15, 'V', y + 6, 'Q', x, y, x + 6, y, 'H', x + 56, 'Q', x + 62, y, x + 62, y + 6, 'V', y + 15, 'Z'), { f: hot ? 'a1' : 'g1', s: hot ? 'a' : 'g3', w: 1 }) + tb(x + 9, y + 8, 30, hot ? 'a' : 'g4', 3.6) + rep(n, function (i) { return tb(x + 9, y + 24 + i * 9, [26, 38, 20, 32][i]) + tb(x + 9, y + 24 + i * 9, [13, 17, 10, 15][i], 'ink'); }); }
-    return P('M88 24H107V80H123M107 24H123', { s: 'g4', w: 1.6 }) + P('M77 24 83 20.500 89 24 83 27.500Z', { f: 'g4' }) + c(14, 14, 58, 4, 1) + c(124, 14, 42, 2) + c(124, 70, 44, 2);
+    function c(x, y, h, n, on) { return R(x, y, 62, h, 6, { f: on ? 'ink' : 'card', s: on ? 'ink' : 'g4', w: 1.3 }) + P(D('M', x, y + 15, 'H', x + 62), { s: on ? 'card' : 'g2', w: 1 }) + tb(x + 9, y + 8, 30, on ? 'card' : 'ink', 3.4) + rep(n, function (i) { return tb(x + 9, y + 24 + i * 9, [26, 38, 20, 32][i], on ? 'g3' : 'mute'); }); }
+    return P('M88 24H107V80H123M107 24H123', { f: 'none', s: 'ink', w: 1.5 }) + c(14, 14, 58, 4, 1) + c(124, 14, 42, 2) + c(124, 70, 44, 2) + P('M77 24 83 20.500 89 24 83 27.500Z', { f: 'ink' });
   };
   T['uml-layers'] = function () {   // ba tầng, tầng trên gọi tầng dưới
-    return map([8, 46, 84], function (y, i) { return R(14, y, 172, 30, 7, { f: 'g1', fo: .55, s: 'edge', w: .8 }) + map([[62], [24, 78, 132], [51, 105]][i], function (x, k) { var w = i ? 44 : 76, hot = !i || i === 1 && k === 1; return umlBox(x, y + 8, w, 15, hot) + tb(x + 9, y + 15.5, w - 22, hot ? 'a' : 'ink'); }); }) + arrow(100, 39, 100, 45, 'g4', 1.6, 5) + arrow(100, 77, 100, 83, 'g4', 1.6, 5) + arrow(68, 61.5, 77, 61.5, 'g4', 1.4, 4.5) + arrow(122, 61.5, 131, 61.5, 'g4', 1.4, 4.5);
+    return map([8, 46, 84], function (y, i) { return R(14, y, 172, 30, 8, { f: 'none', s: 'g2', w: 1.3 }) + map([[62], [24, 78, 132], [51, 105]][i], function (x) { return umlBox(x, y + 7.5, i ? 44 : 76, 15, !i); }); }) + umlGo(100, 38.500, 100, 45) + umlGo(100, 76.500, 100, 83) + umlGo(68, 61, 77, 61) + umlGo(122, 61, 131, 61);
+  };
+  T.contract = function () {        // bảng cột: tên, kiểu, giới hạn; một hàng mở được
+    return tb(14, 20, 34, 'ink', 4) + P('M14 32H186', { s: 'ink', w: 1.5 }) + map([45, 62, 79, 96], function (y, i) { return tb(14, y, [40, 30, 46, 34][i], i === 2 ? 'a' : 'ink', 3.4) + tb(76, y, [22, 28, 24, 18][i], 'g4', 3) + tb(118, y, [44, 34, 52, 40][i], 'mute', 3) + P(D('M14', y + 8.5, 'H186'), { s: 'g2', w: 1 }); }) + P('M66 75.500 69.500 79 66 82.500', { f: 'none', s: 'a', w: 1.6 });
   };
   T['data-check'] = function () {   // bảng có một cột và một ô bôi đỏ
     var X = [22, 62, 102, 142], bad = function (r, c) { return c === 2 || (r === 1 && c === 1); };

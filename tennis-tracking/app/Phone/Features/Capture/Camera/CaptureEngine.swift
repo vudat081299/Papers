@@ -352,7 +352,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
                 self.run?.dropped += recorder.dropped - dropped
                 self.run?.frames += recorder.frameCount
                 self.run?.kept += recorder.keptSeconds ?? 0
-                if let error, error as? MovieRecorder.Failure != .noFrames { self.run?.broken.append(part) }
+                if let error, error as? FilmFailure != .noFrames { self.run?.broken.append(part) }
                 if let error { Log.fail(.writer, "close part \(part)", error) } else { Log.note(.writer, "part \(part) closed") }
                 then()
                 self.closes.leave()

@@ -7,4 +7,5 @@
 }
 @media (hover: hover) { .k-tabs__tab:hover { color: var(--ink); } }
 .k-tabs__panel { padding-top: var(--s4); }
+.k-tabs__panel[id] { scroll-margin-top: calc(var(--nav-h) + 72px); }      /* link #id: thấy cả hàng tab ở trên */
 .k-tabs__panel > :last-child { margin-bottom: 0; }

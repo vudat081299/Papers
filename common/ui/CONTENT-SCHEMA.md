@@ -34,6 +34,8 @@ Một khối là **chuỗi** (= một đoạn `<p>`) hoặc **object có `type`*
 (thuộc tính trong danh sách trắng, xem khối `el`). "Thân" (`blocks`, `explain`, `caption`, `alt`, `body`) là mảng khối; viết một
 chuỗi thì là một đoạn.
 
+`values`, cạnh `blocks`: `{ "poll": "20 giây" }`. Viết `{{poll}}` ở bất kỳ chữ nào trong file, kể cả trong `data` của hình. Con số dùng ở nhiều chỗ thì để ở đây, đổi một lần là đủ.
+
 ## Inline syntax <!-- #inline -->
 
 Mọi trường chữ (trừ `tex`, `code`, `raw`) đọc theo cú pháp dưới. Không có HTML: `<`, `&` là chữ thường.
@@ -110,7 +112,7 @@ Demo: [kit.html#hero](kit.html#hero)
  "actions": [ …khối… ]}
 ```
 → `header.k-hero > p.k-eyebrow (span · span.k-meta__sep · span) + h1[lang=en] + p.k-hero__vi + p.k-hero__lead + div.k-meta
-(span.k-stars[data-stars][data-label], span[data-k-readtime], span…) + div.k-hero__actions`. `titleLang` đổi `lang` của h1. `blocks`: hình đứng cuối hero, ví dụ `units`.
+(span.k-stars[data-stars][data-label], span[data-k-readtime], span…) + div.k-hero__actions`. `titleLang` đổi `lang` của h1. `asOf`: đường dẫn file dữ liệu của [`contract`](#contract); sau `lead` có dòng nhỏ “Matches the code as of …” lấy từ `checked_at_commit`, `checked_on` của file ấy. `blocks`: hình đứng cuối hero, ví dụ `units`.
 
 ### `tldr` <!-- #tldr -->
 
@@ -270,12 +272,12 @@ Demo: [kit.html#tree](kit.html#tree)
 Demo: [kit.html#tabs](kit.html#tabs) · [kit.html#stepper](kit.html#stepper) · [kit.html#expand](kit.html#expand)
 
 ```json
-{"type": "tabs", "tabs": [{"label": "1 · Scores", "blocks": ["…"]}, {"label": "2 · Softmax", "blocks": ["…"]}]}
+{"type": "tabs", "tabs": [{"label": "1 · Scores", "id": "scores", "blocks": ["…"]}, {"label": "2 · Softmax", "blocks": ["…"]}]}
 {"type": "stepper", "id": "mech-steps", "label": "One attention layer, step by step",
  "steps": [{"title": "1 · Input", "text": "$X$ = …"}, {"title": "2 · Project", "blocks": ["…", "…"]}]}
 {"type": "details", "deep": true, "summary": "Counting parameters", "blocks": [ … ]}
 ```
-→ `div.k-tabs > div.k-tabs__list > button.k-tabs__tab…` + `div.k-tabs__panel…` (`default` → `data-k-tab-default`);
+→ `div.k-tabs > div.k-tabs__list > button.k-tabs__tab…` + `div.k-tabs__panel#id…` (`default` → `data-k-tab-default`; có `id` thì link `#id` mở đúng tab);
 `div.k-stepper#id[aria-label] > ol.k-stepper__steps > li.k-stepper__step > h4.k-stepper__title + …` (cấp tiêu đề tự chỉnh: một cấp dưới
 tiêu đề gần nhất phía trước, ví dụ stepper ngay dưới h2 của section → h3);
 `details.k-details(.k-details--deep) > summary + div.k-details__body` (`open: true` mở sẵn).
@@ -447,7 +449,7 @@ Trường của `data`: [`README.md`](README.md#data-check), mục Data check. C
 
 ### `uml-*` <!-- #uml -->
 
-Sơ đồ phân tích thiết kế: `uml-key`, `uml-map`, `uml-usecase`, `uml-sequence`, `uml-activity`, `uml-decision`, `uml-state`, `uml-class`, `uml-layers`. Chọn hình nào: [`README.md`](README.md#uml), mục System diagrams.
+Sơ đồ phân tích thiết kế: `uml-map`, `uml-usecase`, `uml-sequence`, `uml-activity`, `uml-decision`, `uml-state`, `uml-class`, `uml-layers`. Chọn hình nào: [`README.md`](README.md#uml), mục System diagrams.
 
 ```json
 {"type": "data-figure", "name": "uml-class", "label": "Class", "title": "A book has many copies",
@@ -457,6 +459,15 @@ Sơ đồ phân tích thiết kế: `uml-key`, `uml-map`, `uml-usecase`, `uml-se
  "caption": "Hình thoi đặc: chứa."}
 ```
 Trường của `data`: mục của từng hình trong [`README.md`](README.md#uml). Chữ trong `data` là chữ thường, không đọc cú pháp trong dòng.
+
+### `contract` <!-- #contract -->
+
+Bảng cột, giới hạn và dòng mẫu của các cấu trúc dữ liệu, đọc từ một file JSON riêng.
+
+```json
+{"type": "data-figure", "name": "contract", "title": "Every column of a loan", "data": {"contract": "data/library-contract.json", "show": ["loan"]}}
+```
+Trường của `data` và của file: [`README.md`](README.md#contract), mục Data contract.
 
 ### `el` <!-- #el -->
 

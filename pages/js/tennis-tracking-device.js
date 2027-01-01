@@ -1,5 +1,5 @@
 /* pages/js/tennis-tracking-device.js — phần chung của hai máy bấm thử (tennis-tracking-watch.js, tennis-tracking-phone*.js): window.TENNIS.device.
-   Ký hiệu, dấu của loại cú, vòng buổi chơi, bóng: vẽ theo tennis-tracking/app/Shared/Design. Màu --tt-*: pages/css/tennis-tracking.css. */
+   Ký hiệu, dấu của loại cú, vòng buổi chơi, bóng: vẽ theo tennis-tracking/app/Shared/Design, app/Phone/Design/KindMark. Màu --tt-*: pages/css/tennis-tracking.css. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, D = window.TENNIS.device = {}, SIDE = 300, MINUTES = 60;

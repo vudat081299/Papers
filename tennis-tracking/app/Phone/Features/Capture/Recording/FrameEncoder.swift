@@ -42,7 +42,7 @@ final class FrameEncoder: @unchecked Sendable {
         let settings: [CFString: Any] = [
             kVTCompressionPropertyKey_RealTime: true,
             kVTCompressionPropertyKey_AllowFrameReordering: false,
-            kVTCompressionPropertyKey_AverageBitRate: Int(CaptureSafety.videoBitsPerSecond(framesPerSecond)),
+            kVTCompressionPropertyKey_AverageBitRate: Int(FilmBitRate.video(framesPerSecond)),
             kVTCompressionPropertyKey_ExpectedFrameRate: framesPerSecond,
             kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration: secondsPerKey,
         ]

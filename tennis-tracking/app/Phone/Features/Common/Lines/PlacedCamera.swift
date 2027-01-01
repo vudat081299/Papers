@@ -2,7 +2,7 @@ import Foundation
 import TennisCore
 
 /// A pinhole camera, for working out what a phone put down there will see.
-struct CourtCamera: Sendable {
+struct PlacedCamera: Sendable {
     /// The spot on the ground below it.
     let eye: Point2
     let height: Double

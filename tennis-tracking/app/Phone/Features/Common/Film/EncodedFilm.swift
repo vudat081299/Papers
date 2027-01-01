@@ -36,7 +36,7 @@ final class EncodedFilm: @unchecked Sendable {
 
     func append(frames new: [CMSampleBuffer], sound: [CMSampleBuffer]) throws {
         // What comes now does not count: at the end that is everything that still waited for a verdict.
-        guard waitingFrames.count < Self.mostWaiting else { throw MovieRecorder.Failure.cannotStart }
+        guard waitingFrames.count < Self.mostWaiting else { throw FilmFailure.cannotStart }
         if writer == nil, let first = new.first { try open(with: first) }
         waitingFrames += new
         if writer != nil { waitingSound += sound }
@@ -68,7 +68,7 @@ final class EncodedFilm: @unchecked Sendable {
         }
     }
 
-    private var failure: Error { writer?.error ?? MovieRecorder.Failure.cannotStart }
+    private var failure: Error { writer?.error ?? FilmFailure.cannotStart }
 
     /// Nothing may be appended for a while, so what still waits goes on into the file by itself.
     func drain() {
@@ -97,7 +97,7 @@ final class EncodedFilm: @unchecked Sendable {
         if waitingFrames.isEmpty { endVideo() }
         if waitingSound.isEmpty { endAudio() }
         guard video != nil || audio != nil else { return close(completion, failure: nil) }
-        guard Date() < deadline else { return close(completion, failure: MovieRecorder.Failure.cannotStart) }
+        guard Date() < deadline else { return close(completion, failure: FilmFailure.cannotStart) }
         queue.asyncAfter(deadline: .now() + 0.02) { self.finish(until: deadline, completion) }
     }
 
@@ -117,12 +117,12 @@ final class EncodedFilm: @unchecked Sendable {
             if let writer, writer.status == .writing { writer.cancelWriting() }
             try? FileManager.default.removeItem(at: film)
             try? FileManager.default.removeItem(at: framesURL)
-            return completion(problem ?? MovieRecorder.Failure.noFrames)
+            return completion(problem ?? FilmFailure.noFrames)
         }
         guard writer.status == .writing else { return completion(problem ?? failure) }
         endVideo()
         endAudio()
-        writer.finishWriting { completion(writer.status == .completed ? problem : writer.error ?? MovieRecorder.Failure.cannotStart) }
+        writer.finishWriting { completion(writer.status == .completed ? problem : writer.error ?? FilmFailure.cannotStart) }
     }
 
     private func open(with first: CMSampleBuffer) throws {
@@ -135,10 +135,10 @@ final class EncodedFilm: @unchecked Sendable {
         for input in [video, audio].compactMap({ $0 }) {
             // Otherwise pictures would have to wait for sound that may never come.
             input.expectsMediaDataInRealTime = true
-            guard writer.canAdd(input) else { throw MovieRecorder.Failure.cannotStart }
+            guard writer.canAdd(input) else { throw FilmFailure.cannotStart }
             writer.add(input)
         }
-        guard writer.startWriting() else { throw writer.error ?? MovieRecorder.Failure.cannotStart }
+        guard writer.startWriting() else { throw writer.error ?? FilmFailure.cannotStart }
         let start = CMSampleBufferGetPresentationTimeStamp(first)
         writer.startSession(atSourceTime: start)
         (self.writer, self.video, self.audio) = (writer, video, audio.map { SoundTrack($0, from: start.seconds) })

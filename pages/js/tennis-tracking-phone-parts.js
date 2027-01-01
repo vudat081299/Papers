@@ -1,5 +1,5 @@
 /* pages/js/tennis-tracking-phone-parts.js — mảnh dùng lại của viz-phone-app: trang có đỉnh xanh đậm, thanh ba tab, dòng việc, thanh chia, mặt sân. Biểu đồ nhỏ: -phone-charts.js.
-   Vẽ theo tennis-tracking/app/Phone/Design và Features/Review/CourtStageView. */
+   Vẽ theo tennis-tracking/app/Phone/Design và Features/Review/Session/CourtStageView. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, T = window.TENNIS, D = T.device, P = T.phone, btn = D.btn;

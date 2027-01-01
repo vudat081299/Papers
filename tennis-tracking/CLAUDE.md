@@ -3,10 +3,12 @@
 Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, app iPhone, phần phân tích và dạy model. Luật chung: `../CLAUDE.md`.
 
 - `docs/SPEC.md` là hợp đồng chung: định dạng file, hằng số, API, fixture. Đổi ở đó trước, rồi sửa cả Swift lẫn Python trong cùng commit.
+- `pages/tennis-system-design.html` phải luôn đúng với hệ thống: đổi luồng, use case, tin giữa hai máy, bảng BE, quyền hay file của buổi thì sửa `pages/data/tennis-system-design.json` và `tennis-system-design-contract.json` trong cùng commit. Máy chỉ so được tên cột, kiểu, con số (`tools/check.sh web`); lời và hình thì tự đọc lại.
 - Tư duy, hình, EDA nằm ở trang trên: trỏ tới, không chép vào thư mục này.
 - Hằng số chỉ nằm ở `app/TennisCore/Sources/TennisCore/Config.swift` và `analysis/tennis_tracking/config.py`, cùng tên, cùng giá trị. Ngưỡng chỉ app dùng thì nằm cạnh luật dùng nó.
 - Phép tính nằm ở `TennisCore`; `Watch/` và `Phone/` chỉ có giao diện và phần gọi thư viện của Apple.
 - `Phone/`: `App` dựng mọi thứ, `Features/<luồng>` có màn hình và model của nó, `Analysis` phân tích, `Data` là nơi duy nhất chạm đĩa và nối với Watch. Chỉ gọi theo chiều `Features → Analysis → Data → TennisCore`; feature này chỉ mở màn hình của feature kia. `Analysis` và `Data` không có View.
+- Hai feature trở lên cùng dùng thì để ở `Features/Common`: `Clip` (xem video), `Film` (ghi, chép phim), `Lines` (vạch sân, chỗ đặt máy). Component giao diện thì để ở `Phone/Design`; Watch cũng dùng mới để ở `Shared/Design`.
 - `Watch/`: `App`, `Services` (cảm biến, buổi tập, liên lạc), `Views`.
 - `*View` chỉ vẽ. Nạp, tính, ghi nằm ở model của luồng ấy: `*Model`, hoặc tên của việc (`OutcomeWalk`, `ClockMatch`). Luật thuần là danh từ (`CaptureSafety`, `WearerPolicy`).
 - Sửa file mà phân tích đang dùng thì gọi qua `AnalysisCenter.whilePaused`. Bước kế tiếp của phân tích chỉ quyết ở `NextStep`.

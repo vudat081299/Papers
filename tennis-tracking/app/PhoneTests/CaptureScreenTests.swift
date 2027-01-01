@@ -13,7 +13,7 @@ final class CaptureScreenTests: XCTestCase {
 
     func testTheCameraOfTheGuideMatchesTheTestSession() throws {
         // The fixture was drawn at 1× from the place recommended for 0.5×.
-        let camera = CourtCamera(eye: Point2(x: -6, y: 0), aim: Point2(x: 9, y: 5.5), lens: .wide)
+        let camera = PlacedCamera(eye: Point2(x: -6, y: 0), aim: Point2(x: 9, y: 5.5), lens: .wide)
         let known = SessionFixture.camera()
         for point in Court.points {
             let image = try XCTUnwrap(camera.image(of: point.position))
@@ -32,7 +32,7 @@ final class CaptureScreenTests: XCTestCase {
         }
         XCTAssertEqual(CourtGuide.distance(.ultraWide), 6)
         XCTAssertEqual(CourtGuide.distance(.wide), 7)
-        let near = CourtCamera(eye: Point2(x: -6, y: 0), aim: CourtGuide.aim, lens: .wide)
+        let near = PlacedCamera(eye: Point2(x: -6, y: 0), aim: CourtGuide.aim, lens: .wide)
         XCTAssertFalse(near.sees(Point2(x: -2, y: Court.width)), "1× does not see enough from 6 m")
     }
 
@@ -43,7 +43,7 @@ final class CaptureScreenTests: XCTestCase {
             for tall in [1.55, 1.7, 1.9] {
                 XCTAssertTrue(FramingCheck(heights: [camera.share(of: tall, at: middle)], feetCut: false, lens: lens).isGood, "\(lens) \(tall)")
             }
-            let far = CourtCamera(eye: Point2(x: camera.eye.x - 6, y: 0), aim: camera.aim, lens: lens)
+            let far = PlacedCamera(eye: Point2(x: camera.eye.x - 6, y: 0), aim: camera.aim, lens: lens)
             let check = FramingCheck(heights: [far.share(of: 1.7, at: middle)], feetCut: false, lens: lens)
             XCTAssertFalse(check.isGood)
             XCTAssertTrue(check.message.contains("gần hơn"))

@@ -3,7 +3,7 @@
 #   contract  hằng số Swift và Python khớp nhau
 #   design    màn hình iPhone dùng component chung, không tự vẽ lại
 #   python    test của analysis/: cần numpy, scipy, pandas, pytest; đổi môi trường bằng PYTHON=<python khác>
-#   web       số trên hai trang tennis: cần node
+#   web       số trên hai trang tennis, trang thiết kế hệ thống khớp với code: cần node
 #   swift     test của TennisCore: cần swift
 #   phone     test phần tính của app iPhone: cần Linux có swift; trên Mac thì chạy trong Xcode (Cmd-U)
 # Máy thiếu công cụ thì phần ấy bị bỏ và dòng cuối nói rõ. --strict: bỏ phần nào cũng là lỗi (mã 1).
@@ -28,7 +28,7 @@ run() {
   ran+=("$part"); echo "$part: $(printf '%s\n' "$out" | grep -E "$line" | tail -1)"
 }
 in_folder() { cd "$1" && shift && "$@"; }
-verify_web() { python3 ../pages/tools/verify-tennis-dashboard.py && python3 ../pages/tools/verify-tennis-tracking.py && python3 ../pages/tools/verify-tennis-fake-iphone.py; }
+verify_web() { python3 ../pages/tools/verify-tennis-dashboard.py && python3 ../pages/tools/verify-tennis-tracking.py && python3 ../pages/tools/verify-tennis-fake-iphone.py && node tools/check-contract-doc.cjs; }
 
 for part in "${parts[@]}"; do
   case $part in
@@ -37,7 +37,7 @@ for part in "${parts[@]}"; do
     python)
       if "$PY" -c 'import numpy, scipy, pandas, pytest' 2>/dev/null; then run python passed in_folder analysis "$PY" -m pytest -q
       else skip python "thiếu numpy, scipy, pandas hoặc pytest; cách cài ở analysis/README.md"; fi ;;
-    web) if command -v node >/dev/null; then run web 'phép kiểm' verify_web; else skip web "máy này không có node"; fi ;;
+    web) if command -v node >/dev/null; then run web 'phép kiểm|hợp đồng' verify_web; else skip web "máy này không có node"; fi ;;
     swift) if command -v swift >/dev/null; then run swift Executed in_folder app/TennisCore swift test; else skip swift "máy này không có swift"; fi ;;
     phone)
       if ! command -v swift >/dev/null; then skip phone "máy này không có swift"

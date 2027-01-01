@@ -5,6 +5,7 @@
 .k-hero h1, .k-hero__title { margin: 0; color: var(--ink); font: 750 var(--fs-h1)/1.04 var(--display); letter-spacing: -.035em; }
 .k-hero__vi { margin: var(--s2) 0 0; color: var(--ink-3); font-size: var(--fs-lg); }
 .k-hero__lead { max-width: 62ch; margin: var(--s4) 0 0; color: var(--ink-2); font-size: var(--fs-lg); line-height: 1.6; }
+.k-hero__as-of { min-height: 1.6em; line-height: 1.6; margin: var(--s2) 0 0; color: var(--ink-3); font-size: var(--fs-xs); }
 .k-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s4); color: var(--ink-3); font-size: var(--fs-sm); }
 .k-meta > * { display: inline-flex; align-items: center; gap: 6px; }
 .k-meta__sep { width: 3px; height: 3px; border-radius: 50%; background: var(--ink-4); }
