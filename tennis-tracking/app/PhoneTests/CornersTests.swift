@@ -14,12 +14,12 @@ final class CornersTests: XCTestCase {
     private let (width, height) = (1920.0, 1080.0)
     private let far = CameraPlace.corner.moreHandles
 
-    private func image(_ name: String, _ camera: CourtCamera) -> Point2? {
+    private func image(_ name: String, _ camera: PlacedCamera) -> Point2? {
         Court.position(named: name).flatMap { camera.image(of: $0) }.map { Point2(x: $0.x * width, y: $0.y * height) }
     }
 
     /// Every handle lies `slip` pixels beside its place, each in another direction.
-    private func dragged(_ camera: CourtCamera, _ place: CameraPlace = .corner, slip: Double, more: Bool = false) throws -> CalibrationModel {
+    private func dragged(_ camera: PlacedCamera, _ place: CameraPlace = .corner, slip: Double, more: Bool = false) throws -> CalibrationModel {
         let model = CalibrationModel(width: width, height: height, stand: .init(place, .left, camera.lens))
         if more { model.toggleFarHalf() }
         for (index, name) in model.handles.map(\.name).enumerated() {
@@ -30,7 +30,7 @@ final class CornersTests: XCTestCase {
     }
 
     /// Metres, half of the places in the picture where strokes are hit are off by less.
-    private func error(_ record: CalibrationRecord, _ camera: CourtCamera) throws -> Double {
+    private func error(_ record: CalibrationRecord, _ camera: PlacedCamera) throws -> Double {
         let map = try XCTUnwrap(Homography(m: record.homography))
         return Stats.median(StrikeZone.ground.compactMap { ground in
             camera.sees(ground) ? camera.image(of: ground).map { map.toCourt(Point2(x: $0.x * width, y: $0.y * height)).distance(to: ground) } : nil
@@ -102,9 +102,9 @@ final class CornersTests: XCTestCase {
     func testAFingerIsNeverSentBack() async throws {
         let middle = Court.width / 2
         let phones = [("behind the corner", CourtGuide.camera(.ultraWide)), ("1×", CourtGuide.camera(.wide)),
-                      ("behind the middle", CourtCamera(eye: Point2(x: -6, y: middle), aim: Point2(x: 9, y: middle), lens: .ultraWide)),
-                      ("close, most of the far half outside", CourtCamera(eye: Point2(x: -3, y: 0), aim: Point2(x: 3, y: 5.5), lens: .wide)),
-                      ("beside the court", CourtCamera(eye: Point2(x: 3, y: -4), aim: Point2(x: 3, y: middle), lens: .ultraWide))]
+                      ("behind the middle", PlacedCamera(eye: Point2(x: -6, y: middle), aim: Point2(x: 9, y: middle), lens: .ultraWide)),
+                      ("close, most of the far half outside", PlacedCamera(eye: Point2(x: -3, y: 0), aim: Point2(x: 3, y: 5.5), lens: .wide)),
+                      ("beside the court", PlacedCamera(eye: Point2(x: 3, y: -4), aim: Point2(x: 3, y: middle), lens: .ultraWide))]
         for (name, camera) in phones {
             for slip in [0.0, 6, 25] {
                 let model = try dragged(camera, slip: slip)

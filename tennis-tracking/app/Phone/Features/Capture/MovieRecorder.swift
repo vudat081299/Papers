@@ -12,8 +12,6 @@ struct RecordingResult: Sendable {
 /// Writes one video file and the time of every frame. Lives on the capture queue only.
 /// A break in the frames, such as a phone call, stays a break in the movie's time line.
 final class MovieRecorder: FilmWriter, @unchecked Sendable {
-    enum Failure: Error { case cannotStart, noFrames, tooManyParts }
-
     let part: Int
     private let folder: URL
     private let writer: AVAssetWriter
@@ -25,7 +23,7 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
     private var sound: SoundTrack?
 
     init(folder: URL, framesPerSecond: Int) throws {
-        guard let part = VideoParts.next(in: folder) else { throw Failure.tooManyParts }
+        guard let part = VideoParts.next(in: folder) else { throw FilmFailure.tooManyParts }
         self.part = part
         self.folder = folder
         writer = try AVAssetWriter(outputURL: VideoParts.video(part, in: folder), fileType: .mov)
@@ -35,11 +33,11 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
         audio = AVAssetWriterInput(mediaType: .audio, outputSettings: FilmSettings.audio)
         for input in [video, audio] {
             input.expectsMediaDataInRealTime = true
-            guard writer.canAdd(input) else { throw Failure.cannotStart }
+            guard writer.canAdd(input) else { throw FilmFailure.cannotStart }
             writer.add(input)
         }
         frames = try FrameLog(VideoParts.frames(part, in: folder))
-        guard writer.startWriting() else { throw writer.error ?? Failure.cannotStart }
+        guard writer.startWriting() else { throw writer.error ?? FilmFailure.cannotStart }
     }
 
     func append(video sample: CMSampleBuffer) throws {
@@ -50,17 +48,17 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
         }
         guard video.isReadyForMoreMediaData else {
             // An input of a failed writer is never ready again; without this the film would end without a word.
-            if writer.status == .failed { throw writer.error ?? Failure.cannotStart }
+            if writer.status == .failed { throw writer.error ?? FilmFailure.cannotStart }
             dropped += 1
             return
         }
-        guard video.append(sample) else { throw writer.error ?? Failure.cannotStart }
+        guard video.append(sample) else { throw writer.error ?? FilmFailure.cannotStart }
         try frames.append(time.seconds)
     }
 
     func append(audio sample: CMSampleBuffer) throws {
         // Sound the disk had no time for is lost and leaves silence.
-        if sound?.append(sample) == .refused { throw writer.error ?? Failure.cannotStart }
+        if sound?.append(sample) == .refused { throw writer.error ?? FilmFailure.cannotStart }
     }
 
     func countDropped() { if sound != nil { dropped += 1 } }
@@ -86,18 +84,18 @@ final class MovieRecorder: FilmWriter, @unchecked Sendable {
             // An empty pair would look like a video to everything that comes after.
             try? FileManager.default.removeItem(at: VideoParts.video(part, in: folder))
             try? FileManager.default.removeItem(at: VideoParts.frames(part, in: folder))
-            completion(Failure.noFrames)
+            completion(FilmFailure.noFrames)
             return
         }
         guard writer.status == .writing else {
-            completion(writer.error ?? Failure.cannotStart)
+            completion(writer.error ?? FilmFailure.cannotStart)
             return
         }
         video.markAsFinished()
         audio.markAsFinished()
         let writer = writer
         writer.finishWriting {
-            completion(writer.status == .completed ? nil : writer.error ?? Failure.cannotStart)
+            completion(writer.status == .completed ? nil : writer.error ?? FilmFailure.cannotStart)
         }
     }
 

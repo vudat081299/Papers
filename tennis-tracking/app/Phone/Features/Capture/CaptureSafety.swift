@@ -75,13 +75,11 @@ enum CaptureSafety {
 
     /// Longer than the camera needs to deliver its first picture.
     static let maxSecondsWithoutFrames = 3.0
-    static func videoBitsPerSecond(_ framesPerSecond: Int) -> Double { framesPerSecond > 30 ? 12_000_000 : 8_000_000 }
-    static let audioBitsPerSecond = 96_000.0
     /// Closing the file and receiving the Watch recording both need room.
     static let reserveBytes: Int64 = 1_000_000_000
 
     static func minutesLeft(freeBytes: Int64, framesPerSecond: Int) -> Double {
-        max(0, Double(freeBytes - reserveBytes)) * 8 / (videoBitsPerSecond(framesPerSecond) + audioBitsPerSecond) / 60
+        max(0, Double(freeBytes - reserveBytes)) * 8 / (FilmBitRate.video(framesPerSecond) + FilmBitRate.audio) / 60
     }
 
     static func evaluate(_ now: CaptureConditions) -> Verdict {

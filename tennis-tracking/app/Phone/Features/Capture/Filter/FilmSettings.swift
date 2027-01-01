@@ -13,7 +13,7 @@ enum FilmSettings {
         AVVideoWidthKey: width,
         AVVideoHeightKey: height,
         AVVideoCompressionPropertiesKey: [
-            AVVideoAverageBitRateKey: Int(CaptureSafety.videoBitsPerSecond(framesPerSecond)),
+            AVVideoAverageBitRateKey: Int(FilmBitRate.video(framesPerSecond)),
             AVVideoExpectedSourceFrameRateKey: framesPerSecond,
             AVVideoMaxKeyFrameIntervalDurationKey: keyFrameSeconds,
             AVVideoAllowFrameReorderingKey: false,
@@ -24,6 +24,6 @@ enum FilmSettings {
         AVFormatIDKey: kAudioFormatMPEG4AAC,
         AVSampleRateKey: audioRate,
         AVNumberOfChannelsKey: 1,
-        AVEncoderBitRateKey: Int(CaptureSafety.audioBitsPerSecond),
+        AVEncoderBitRateKey: Int(FilmBitRate.audio),
     ] }
 }

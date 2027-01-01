@@ -11,14 +11,14 @@ import XCTest
 @MainActor
 final class LineSnapTests: XCTestCase {
     private let (width, height) = (1280.0, 720.0)
-    private let camera = CourtCamera(eye: Point2(x: Court.length / 2, y: -3), aim: Point2(x: 3, y: 5.6), lens: .wide)
+    private let camera = PlacedCamera(eye: Point2(x: Court.length / 2, y: -3), aim: Point2(x: 3, y: 5.6), lens: .wide)
 
     /// A camera blends paint and ground within a pixel. Without this a far line, thinner than a pixel, falls into pieces.
     private static let parts = [Point2(x: -0.33, y: -0.33), Point2(x: 0.33, y: -0.33), Point2(x: -0.33, y: 0.33), Point2(x: 0.33, y: 0.33)]
 
-    private func place(_ court: Point2, _ camera: CourtCamera? = nil) -> Point2? { (camera ?? self.camera).image(of: court).map { Point2(x: $0.x * width, y: $0.y * height) } }
+    private func place(_ court: Point2, _ camera: PlacedCamera? = nil) -> Point2? { (camera ?? self.camera).image(of: court).map { Point2(x: $0.x * width, y: $0.y * height) } }
 
-    private func finders(paint: UInt8 = 210, _ camera: CourtCamera? = nil, lenses: [CameraLens] = [.wide]) throws -> [CourtLineFinder] {
+    private func finders(paint: UInt8 = 210, _ camera: PlacedCamera? = nil, lenses: [CameraLens] = [.wide]) throws -> [CourtLineFinder] {
         let corners = [Point2(x: 0, y: 0), Point2(x: 0, y: 10), Point2(x: 6, y: 0), Point2(x: 6, y: 10)]
         let view = try XCTUnwrap(Homography.fit(image: corners.compactMap { place($0, camera) }, court: corners))
         var pixels = [UInt8](repeating: 110, count: Int(width * height))
@@ -46,7 +46,7 @@ final class LineSnapTests: XCTestCase {
     }
 
     /// The four handles, each a few pixels off.
-    private func dragged(_ finders: [CourtLineFinder], _ camera: CourtCamera? = nil, at place: CameraPlace = .net, off: Double = 1) throws -> CalibrationModel {
+    private func dragged(_ finders: [CourtLineFinder], _ camera: PlacedCamera? = nil, at place: CameraPlace = .net, off: Double = 1) throws -> CalibrationModel {
         let model = CalibrationModel(width: width, height: height, stand: .init(place), finders: finders)
         for (index, name) in CameraPlace.handles.enumerated() {
             let point = try XCTUnwrap(Court.position(named: name).flatMap { self.place($0, camera) })
@@ -55,7 +55,7 @@ final class LineSnapTests: XCTestCase {
         return model
     }
 
-    private func worst(_ record: CalibrationRecord, _ camera: CourtCamera? = nil) -> Double {
+    private func worst(_ record: CalibrationRecord, _ camera: PlacedCamera? = nil) -> Double {
         record.points.map { point in Court.position(named: point.name).flatMap { place($0, camera) }?.distance(to: Point2(x: point.px, y: point.py)) ?? 99 }.max() ?? 99
     }
 
