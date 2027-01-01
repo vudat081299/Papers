@@ -118,6 +118,9 @@ private struct TopSheet: View {
         return MinuteSeries(minutes: 48, strokes: strokes, marks: [9.5, 30.5, 43.5])
     }()
 
+    /// Seven strokes in 35 seconds: a single tick, which only the rest of the ring makes a clock.
+    private static let short = MinuteSeries(minutes: 0.6, strokes: (0..<7).map { (minute: Double($0) * 0.08, isMiss: false) }, marks: [0.3])
+
     private static let speeds: [Double] = (0..<118).map { index in
         let turn = Double(index)
         return 1540 + 260 * sin(turn * 1.7) * cos(turn * 0.31)
@@ -138,7 +141,8 @@ private struct TopSheet: View {
                 .padding(.horizontal, Space.page)
             } compact: {
                 HStack {
-                    SessionRing(series: Self.series, showsRest: false).frame(width: 52, height: 52)
+                    SessionRing(series: Self.series).frame(width: 52, height: 52)
+                    SessionRing(series: Self.short).frame(width: 52, height: 52)
                     Text("Thứ Hai, 12 tháng 1").font(.headline)
                     Spacer()
                 }
