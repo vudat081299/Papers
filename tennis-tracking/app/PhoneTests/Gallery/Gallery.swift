@@ -65,7 +65,8 @@ enum Gallery {
     static let parts = [
         GalleryPage("design") { _ in DesignSheet() },
         GalleryPage("design-top") { _ in NavigationStack { TopSheet() } },
-        GalleryPage("design-scrolled") { _ in TopSheet(startsBelow: true) }
+        GalleryPage("design-scrolled") { _ in TopSheet(startsBelow: true) },
+        GalleryPage("design-scrolled-wide", isWide: true) { _ in TopSheet(startsBelow: true) }
     ]
 }
 

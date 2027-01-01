@@ -21,7 +21,7 @@ struct PictureStage<Picture: View, Page: View>: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .background {
                     UnevenRoundedRectangle(topLeadingRadius: Radius.page, topTrailingRadius: Radius.page, style: .continuous)
-                        .fill(Palette.background).ignoresSafeArea(edges: .bottom)
+                        .fill(Palette.background).ignoresSafeArea(edges: [.bottom, .horizontal])
                 }
         }
         .background(Palette.scrim.ignoresSafeArea())

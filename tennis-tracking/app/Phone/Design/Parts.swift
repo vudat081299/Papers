@@ -188,7 +188,7 @@ extension View {
     func bottomBar() -> some View {
         padding(.horizontal, Space.l)
             .padding(.vertical, Space.s)
-            .background(Palette.background.ignoresSafeArea(edges: .bottom))
+            .background(Palette.background.ignoresSafeArea(edges: [.bottom, .horizontal]))
             .overlay(alignment: .top) { Hairline() }
     }
 
@@ -204,7 +204,7 @@ extension View {
     func fadesOutBelow() -> some View {
         background {
             LinearGradient(colors: [Palette.background.opacity(0), Palette.background, Palette.background], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .bottom)
+                .ignoresSafeArea(edges: [.bottom, .horizontal])
                 .allowsHitTesting(false)
         }
     }

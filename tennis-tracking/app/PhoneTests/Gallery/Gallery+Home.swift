@@ -7,6 +7,7 @@ extension Gallery {
 
     private static let homePages: [GalleryPage] = [
         GalleryPage("home", seconds: 4) { data in SessionListView(path: .constant([])).environment(data.app) },
+        GalleryPage("home-wide", isWide: true, seconds: 4) { data in SessionListView(path: .constant([])).environment(data.app) },
         GalleryPage("home-first-day") { _ in FirstDayPage(menu: menu) {}.mainBar(filmsItself: true) },
         GalleryPage("home-unscored") { data in ResultSheet(isOpen: true, review: await data.review(data.filmed)) },
         GalleryPage("home-scored") { data in ResultSheet(isOpen: false, review: await data.review(data.filmed)) },
@@ -46,6 +47,7 @@ extension Gallery {
     private static let intro: [GalleryPage] = IntroView.Page.allCases.map { page in
         GalleryPage("home-intro-\(page.rawValue + 1)") { data in IntroView(settings: data.app.settings, page: page) }
     } + [
+        GalleryPage("home-intro-wide", isWide: true) { data in IntroView(settings: data.app.settings) },
         GalleryPage("home-camera-places") { _ in
             VStack(spacing: Space.l) {
                 PhoneOnCourt(stand: .init(.net, .left, .wide)) { _ in }.frame(height: 190)

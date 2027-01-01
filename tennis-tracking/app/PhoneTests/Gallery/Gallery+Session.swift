@@ -8,6 +8,7 @@ extension Gallery {
     private static let sessionPages: [GalleryPage] = [
         GalleryPage("session-short", seconds: 4) { data in behind { SessionDetailView(app: data.app, sessionID: data.filmed.id) { _ in } } },
         GalleryPage("session-long", seconds: 4) { data in behind { SessionDetailView(app: data.app, sessionID: data.long.id) { _ in } } },
+        GalleryPage("session-wide", isWide: true, seconds: 4) { data in behind { SessionDetailView(app: data.app, sessionID: data.long.id) { _ in } } },
         GalleryPage("session-picked", seconds: 4) { data in
             let model = await data.review(data.filmed)
             behind { page(model, selected: model.items.first { $0.place != nil && $0.outcome?.isMiss == true }?.id).nightNavigation("Thứ Hai, 12 tháng 1") }

@@ -52,6 +52,7 @@ Chữ trên Watch:
 - Mỗi lần ghi, một cú hay cả nhóm, đều hiện lại bằng chữ kèm Hoàn tác. Mở câu hỏi hay menu thì clip dừng, câu trả lời thuộc về cú lúc mở.
 - Chỗ đặt máy là một điểm người chơi kéo tới trên sân nhỏ, đâu quanh sân cũng được, áng chừng thôi. Không bắt chọn góc hay cột. Mỗi chỗ nhiều nhất một câu: điều quan trọng nhất cần biết ở đó. Chỗ nên đặt là chỗ hình iPhone đứng sẵn.
 - Trái phải trong lúc kéo vạch gọi theo hình. Chỗ đứng kém tin thì nói ngay cạnh số, không giấu.
+- Máy xoay ngang: nền, đỉnh xanh và trang bên dưới phủ tới hai mép máy, chữ và nút đứng trong vùng không bị tai thỏ che. Dòng đầu cách mép trên ít nhất `Space.l`.
 - iPhone: đỉnh màn xanh rất đậm chứa câu trả lời hoặc hình chính, dưới là trang xám ấm. Dùng `HeroPage`, `PagePart`; không xếp thẻ có viền.
 - Không nền trắng tinh, không nền hay nút xanh lá vừa. Nút chính xanh rất đậm; trên nền tối thì trắng.
 - San hô là cú hỏng, xanh ngọc là cú vào, hổ phách là cảnh báo, vàng bóng tennis là cú đã Mark, đỏ chỉ dùng cho việc quay.

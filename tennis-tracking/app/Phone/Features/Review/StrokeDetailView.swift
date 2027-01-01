@@ -99,7 +99,7 @@ struct StrokeDetailView: View {
         if browser.ids.count > 1 {
             StrokeStrip(items: browser.items, current: browser.item?.id, videoURL: model.videoURL, time: model.videoTime) { browser.go(to: $0) }
                 .padding(.vertical, Space.s)
-                .background(Palette.background.ignoresSafeArea(edges: .bottom))
+                .background(Palette.background.ignoresSafeArea(edges: [.bottom, .horizontal]))
         }
     }
 
