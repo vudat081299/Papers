@@ -25,7 +25,7 @@ struct FilmingState: Equatable, Sendable {
     var isCallingWatch = false
     /// Claps count only from here on.
     var watchSince: Date?
-    var isOnWrongWrist = false
+    var watchTroubles = WatchTroubles()
     var turn: TrialTurn?
     /// The phone no longer stands where it was put, or may not.
     var move: MoveNote?
@@ -74,7 +74,7 @@ struct FilmingState: Equatable, Sendable {
 
     /// All that the dark screen says while it films: what is wrong, or else what the app sees.
     func darkLine(at now: Date) -> String? {
-        let wrong = [scene(at: now).loud?.problems.first?.title, warning, moveText].compactMap { $0 }
+        let wrong = [scene(at: now).loud?.problems.first?.title, watchTroubles.urgent, warning, moveText].compactMap { $0 }
         return wrong.isEmpty ? senses?.shortLine : wrong.joined(separator: " · ")
     }
 

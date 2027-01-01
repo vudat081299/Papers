@@ -263,6 +263,11 @@ final class WatchModel {
                                   isBatteryLow: device.isBatteryLow, isOnOtherWrist: isOnWrongWrist)
     }
 
+    private var troubles: [WatchTrouble] {
+        if recording != nil { return issues.compactMap(WatchTrouble.init) }
+        return [device.isBatteryLow ? .batteryLow : nil, device.isStorageLow ? .storageLow : nil].compactMap { $0 }
+    }
+
     private func received(_ progress: RecordingProgress) {
         guard phase == .starting || phase == .recording, let hasJustStalled = recording?.take(progress) else { return }
         remindOfPause()
@@ -317,6 +322,8 @@ final class WatchModel {
             updateLive()
             endClapsIfNeeded()
             if phase == .recording, let recording, phone.hasStopped(recording.info.sessionID) { await stopForPhone() }
+        case .player(let player):
+            updateProfile(PlayerProfile(playerID: player.playerID, racketHand: player.racketHand))
         case .resend(let id):
             Log.note(.transfer, "the iPhone asks for the files again")
             await outbox.sendAgain(id)
@@ -352,7 +359,7 @@ final class WatchModel {
         // Without the permission a Start from the iPhone fails, so the iPhone has to say so before it.
         let problem = problem ?? (needsPermission && recorder.isMissingWorkoutPermission ? .healthNotAsked : nil)
         link.send(.status(WatchStatus(phase: isOver ? .ready : phase, recording: isOver ? nil : recording, problem: problem, battery: device.battery,
-                                      queued: outbox.waitingFiles, now: recorder.now, last: last)))
+                                      queued: outbox.waitingFiles, now: recorder.now, last: last, troubles: isOver ? [] : troubles)))
     }
 
     private func updateCamera() {

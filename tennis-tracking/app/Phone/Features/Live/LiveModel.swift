@@ -422,7 +422,7 @@ final class LiveModel {
         return LiveState(stage: stage, signal: signal, delay: delay(at: now), isReachable: source.availability == .reachable,
                          latest: hits.last, strokes: hits.strokeCount, kinds: hits.kindCounts,
                          joinedLate: joinedLate, bpm: feed.bpm, seconds: recordsSince.map { Date().timeIntervalSince($0) },
-                         measuresSwing: session?.measuresSwing ?? true, web: web)
+                         measuresSwing: session?.measuresSwing ?? true, trouble: signal == .stopped ? nil : WatchTroubles(source.status).urgent, web: web)
     }
 
     private var signal: LiveSignal {

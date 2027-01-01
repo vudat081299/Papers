@@ -5,6 +5,7 @@ import SwiftUI
 struct FilmingStatus: View {
     let state: FilmingState
     let scene: FilmingScene
+    let act: (CaptureAction) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -31,8 +32,9 @@ struct FilmingStatus: View {
         case .busy(let text): FieldPill(text)
         case .filming(.waitForWatch(let signal), _):
             FieldPill(text: signal.problems.first?.title ?? "") { Image(systemName: "applewatch.slash").foregroundStyle(Palette.nightAmber).accessibilityHidden(true) }
+        case .filming where state.watch != nil: WatchNote(troubles: state.watchTroubles) { act(.asking($0)) }
         case .filming:
-            FieldPill(text: state.watch == nil ? "Đang quay, không có Watch" : "Watch đang ghi") {
+            FieldPill(text: "Đang quay, không có Watch") {
                 Image(systemName: "circle.fill").font(.caption).foregroundStyle(Palette.recording)
                     .symbolEffect(.pulse, isActive: !reduceMotion).accessibilityHidden(true)
             }
@@ -51,7 +53,6 @@ struct FilmingNotes: View {
     var body: some View {
         prompt
         if let warning = state.warning { FieldPill(text: warning) { warningMark } }
-        if state.isOnWrongWrist { FieldPill("Watch khác tay cầm vợt") }
         if case .separate = state.watch { FieldPill("Watch ghi riêng, app sẽ ghép sau") }
         if scene.turn != nil, let supply = state.supply { FieldPill(supply) }
         if state.stage == .filming {

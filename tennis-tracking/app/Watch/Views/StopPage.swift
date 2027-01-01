@@ -11,11 +11,7 @@ struct StopPage: View {
     var body: some View {
         Dial(mood: .stop, ring: .session(recording.summary.series, isLive: false)) {
             // While the camera is paused nobody hears them.
-            if isEnding {
-                Text("Đang dừng cả hai…").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
-            } else if model.hasPhoneCamera, !isPaused {
-                Text("Vỗ tay ba cái").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
-            }
+            DialNote(text: isEnding ? "Đang dừng…" : model.hasPhoneCamera && !isPaused ? "Vỗ tay ba cái" : "", color: Palette.ink)
             Button("Stop") { isConfirmingStop = true }
                 .buttonStyle(RoundButtonStyle(role: .stop, diameter: 82))
                 .layoutPriority(-1)
@@ -53,7 +49,7 @@ struct StopPage: View {
     /// The worst thing there is to know, or the battery.
     private var status: some View {
         let caution = model.recordingCautions.first
-        return Text(caution?.title ?? model.device.battery.map { "Pin \(Format.percent($0))" } ?? "Tình trạng")
+        return Text(caution?.short ?? model.device.battery.map { "Pin \(Format.percent($0))" } ?? "Tình trạng")
             .font(.footnote.weight(.medium))
             .foregroundStyle(caution?.severity.ink ?? Palette.faint)
             .padding(.vertical, 2)

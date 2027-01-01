@@ -17,6 +17,7 @@ final class PhoneLink: NSObject, @unchecked Sendable {
         case stop(sessionID: String, Answer)
         /// `stored`: it waited in the system and may be old.
         case phone(PhoneState, stored: Bool)
+        case player(LinkPlayer)
         case resend(sessionID: String)
         case acknowledged(SyncAck)
         case fileFinished(TransferMetadata, delivered: Bool)
@@ -109,6 +110,7 @@ extension PhoneLink: WCSessionDelegate {
     }
 
     private func readContext(_ context: [String: Any]) {
+        if let player = LinkPlayer(context: context) { onEvent(.player(player)) }
         if case .phone(let state) = LinkMessage(dictionary: context) { onEvent(.phone(state, stored: true)) }
     }
 

@@ -11,18 +11,18 @@ struct ReadyView: View {
             start.layoutPriority(-1)
             if let caution = model.readyCautions.first {
                 Button { showsDetails = true } label: {
-                    Text("\(Image(systemName: caution.severity.symbol)) \(caution.title)")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(caution.severity.ink)
-                        .lineLimit(2)
+                    DialNote(symbol: caution.severity.symbol, text: caution.short, color: caution.severity.ink)
                         .contentShape(Rectangle().inset(by: -Space.m))
                 }
                 .buttonStyle(.plain)
+                .padding(.top, Space.s)
+                .accessibilityLabel(caution.title)
                 .accessibilityHint("Xem chi tiết")
-            } else if !isStarting {
-                Text(model.willHaveFilm ? "Ghi cùng iPhone" : "Chỉ Watch ghi").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            } else {
+                DialNote(symbol: model.willHaveFilm ? "video.fill" : "video.slash.fill", text: model.willHaveFilm ? "Có video" : "Không video")
                     // Clear of the line around the button.
                     .padding(.top, Space.s)
+                    .opacity(isStarting ? 0 : 1)
             }
         }
         // Not a toolbar: in a page of a vertical TabView it brings the app down.
@@ -47,7 +47,7 @@ struct ReadyView: View {
         } label: {
             BusyLabel("Start", isBusy: isStarting)
         }
-        .buttonStyle(RoundButtonStyle(diameter: model.readyCautions.isEmpty ? 104 : 80))
+        .buttonStyle(RoundButtonStyle(diameter: 104))
         .background { Circle().stroke(Palette.accent.opacity(0.35), lineWidth: 2).padding(-6) }
         .disabled(model.phase != .ready)
         .accessibilityLabel(isStarting ? "Đang bắt đầu" : "Start")

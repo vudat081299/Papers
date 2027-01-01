@@ -87,6 +87,21 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(state.summary(.drill), "Giao bóng")
     }
 
+    func testTheWatchTellsWhatIsWrong() {
+        var status = WatchStatus(sessionID: "s", state: .recording, sampleCount: 9, rateHz: 80, battery: 0.18, queued: 0)
+        XCTAssertEqual(WatchTroubles(status).items, [])
+        (status.troubles, status.gaps) = ([.batteryLow, .slowSamples, .gaps], WatchGaps(count: 2, seconds: 3.4))
+        let troubles = WatchTroubles(status)
+        XCTAssertEqual(troubles.items.map(\.title), ["Watch còn 18% pin", "Watch đo thiếu, 80 trên 100 mẫu/giây", "Watch có 2 đoạn không đo được, tổng 3,4 giây"])
+        XCTAssertEqual(troubles.advice.count, 3)
+        XCTAssertEqual(FilmingState(watchTroubles: troubles).watchTroubles.urgent, "Watch còn 18% pin")
+        XCTAssertNil(WatchTroubles(nil).urgent)
+        status.troubles = [.gaps]
+        let hint = WatchTroubles(status, isOnWrongWrist: true)
+        XCTAssertEqual(hint.items.count, 2)
+        XCTAssertNil(hint.urgent, "what can wait does not speak up")
+    }
+
     func testReadyMeansTheWatchToo() {
         var state = SetupState(watch: WatchLine("Đã kết nối với Watch", .good))
         XCTAssertEqual(state.title, "Sẵn sàng")

@@ -26,7 +26,7 @@ extension CaptureModel {
         state.withoutWatch = filmsWithoutWatch
         state.saves = app.settings.capture.saves
         if watch.healthIsRefused { state.watchAdvice.append(WatchLauncher.refusedText) }
-        if isOnWrongWrist { state.watchAdvice.append(HandText.otherWrist + " " + HandText.howToChange) }
+        if !state.withoutWatch { state.watchAdvice += app.link.troubles(now: now, isOnWrongWrist: isOnWrongWrist).advice }
         if canReopen(now: now) { state.reopens = lastFilm?.info.startedDate.map(Format.time) }
         state.senses = senseState(isFilming: false)
         state.drill = drill
@@ -56,7 +56,7 @@ extension CaptureModel {
         state.isWatchMissing = !withoutWatch && watch.isMissing
         state.isCallingWatch = watch.isCalling
         state.watchSince = withoutWatch ? nil : watch.recordsSince
-        state.isOnWrongWrist = !withoutWatch && isOnWrongWrist
+        if !withoutWatch { state.watchTroubles = app.link.troubles(isOnWrongWrist: isOnWrongWrist) }
         state.keptSeconds = recording?.kept
         state.turn = blocks.turn
         if case .warn(let text) = monitor.verdict { state.warning = text }

@@ -7,10 +7,9 @@ struct ClapFace: View {
 
     var body: some View {
         Dial(mood: .ready, ring: .empty) {
-            Text("Đứng gần iPhone").font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+            Image(systemName: "iphone").font(.title3).foregroundStyle(Palette.faint).accessibilityLabel("Đứng gần iPhone")
             dots
-            Text("Vỗ tay ba cái").font(.title3.bold()).foregroundStyle(Palette.ink)
-            Text("hai cái liền, đợi, cái nữa").font(.footnote).foregroundStyle(Palette.faint)
+            Text("Vỗ tay ba cái").font(.title3.bold()).foregroundStyle(Palette.ink).accessibilityHint("Hai cái liền, đợi, cái nữa")
             Button(action: skip) {
                 Text("Bỏ qua")
                     .font(.footnote.weight(.semibold))
@@ -22,7 +21,7 @@ struct ClapFace: View {
         }
     }
 
-    /// As far apart as the claps are in time.
+    /// As far apart as the claps are in time: this is what says how to clap.
     private var dots: some View {
         HStack(spacing: Space.xs) {
             dot(1)

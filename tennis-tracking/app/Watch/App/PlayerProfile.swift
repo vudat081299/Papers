@@ -1,7 +1,7 @@
 import Foundation
 import TennisCore
 
-/// Who wears the Watch, for sessions started without the iPhone. A session from the iPhone overwrites it.
+/// Who wears the Watch, for sessions started without the iPhone. Chosen on the iPhone, which leaves it here.
 struct PlayerProfile: Equatable, Sendable {
     var playerID = "player-1"
     var racketHand = Hand.right

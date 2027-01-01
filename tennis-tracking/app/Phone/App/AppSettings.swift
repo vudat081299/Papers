@@ -6,7 +6,13 @@ import TennisCore
 @MainActor
 @Observable
 final class AppSettings {
-    var racketHand: Hand { didSet { store.set(racketHand.rawValue, forKey: "racketHand") } }
+    var racketHand: Hand {
+        didSet {
+            store.set(racketHand.rawValue, forKey: "racketHand")
+            onRacketHand?()
+        }
+    }
+    @ObservationIgnored var onRacketHand: (() -> Void)?
     var watchWrist: Hand { didSet { store.set(watchWrist.rawValue, forKey: "watchWrist") } }
     var introSeen: Bool { didSet { store.set(introSeen, forKey: "introSeen") } }
     /// Where the phone stood last.

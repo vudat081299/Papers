@@ -124,8 +124,9 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 | iPhone → Watch | HealthKit `startWatchApp` | mở app trên Watch; phiên đi theo hai dòng dưới |
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player, resume?}`, `{type: "stop", session_id}`; trả lời `{ok, reason, code?}`; `resume: true`: iPhone đã có buổi này từ trước; `code: "gone"`: Watch không còn buổi ấy |
 | iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, resume?, block?, live?, live_every?, sent_at}`; `resume: true`: như trong `start`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `live_every`: Watch gửi một gói mỗi 0.2, 1, 2 hay 5 giây, lạ thì là 1; thiếu (app iPhone bản cũ) thì là 0.2; `block`: `{block_id, number, total, title, way, strokes, running}` |
+| iPhone → Watch | `updateApplicationContext`, khi mở app, khi đổi tay cầm vợt, khi Watch vừa nối | thêm khoá `player: {player_id, racket_hand, sent_at}` cạnh tin `phone` gần nhất; Start trên Watch lấy tay cầm vợt từ đây |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
-| Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?}`; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 130 giây trước `swings_until`, nên mất sóng hai phút vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
+| Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?, troubles?, gap_count?, gap_seconds?}`; `troubles`: điều đang hỏng trên Watch, nặng nhất trước, gồm `no_samples`, `battery_low`, `storage_low`, `slow_samples`, `gaps`; iPhone giải thích và chỉ cách sửa, từ lạ thì bỏ qua; `gap_count`, `gap_seconds`: số đoạn không có số đo và tổng giây; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 130 giây trước `swings_until`, nên mất sóng hai phút vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
 | Watch → iPhone | `sendMessage` | `{type: "request", session_id, action: "go_on"/"stop"}`; trả lời ngay `{ok, reason}`: iPhone có làm hay không, chưa phải đã làm xong |
 | Watch → iPhone | `sendMessageData`, một gói mỗi `live_every` giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
@@ -160,7 +161,7 @@ Tạm dừng, dừng, ghi tiếp:
 - Lượt thử đang chạy thì không có nút Tạm dừng.
 - Stop lúc đang tạm dừng: `to_t` là lúc bấm Tạm dừng.
 - Đang tạm dừng mà vẫn đánh: từ 4 nhịp vung trong 60 giây thì cả hai máy nhắc là iPhone không quay. Không tính 10 giây đầu; nhắc lại sớm nhất sau 120 giây. Không có Watch, hay Watch ở tay không cầm vợt, thì không nhắc được. Ba số này là giả định, chưa đo.
-- Watch thấy `paused` với `by_player: true` thì ghi “iPhone tạm dừng”, không báo động, kể cả khi iPhone im, tới 30 phút. Trong 30 phút ấy Start trên Watch vẫn vào buổi của iPhone.
+- Watch thấy `paused` với `by_player: true` thì ghi “Tạm dừng”, không báo động, kể cả khi iPhone im, tới 30 phút. Trong 30 phút ấy Start trên Watch vẫn vào buổi của iPhone.
 - **Ghi tiếp buổi này**: mở lại buổi đã Stop, từ lúc bấm Stop (không có Stop thì từ cuối phim) tới 30 phút sau. Nút có ở màn sau Stop và ở màn chuẩn bị quay. Cần đủ: buổi quay mới nhất của iPhone này; video chưa xoá; chưa tới 100 phần; đủ chỗ như một buổi mới; không máy nào đang ghi buổi khác; và tin `status` mới nhất nhận sau lúc Stop có `last_session` đúng buổi ấy, trừ buổi quay không cần Watch.
 - Watch còn đang ghi buổi ấy thì ghi tiếp được dù đã quá 30 phút.
 - Watch trả lời `gone` cho một buổi vừa mở lại: iPhone nói rằng Watch không ghi tiếp được và khuyên Stop rồi bắt đầu buổi mới. Phần đã có của hai máy không đổi.
@@ -253,8 +254,8 @@ Watch hiện gì lúc đang ghi:
 - Lượt thử: số nhịp vung từ lúc lượt bắt đầu. Watch không biết lúc ấy (iPhone im quá 10 giây, hoặc app vừa mở lại) thì không hiện số. Lượt chỉ kết thúc khi bấm “Xong lượt”.
 - Mark: chạm bất kỳ chỗ nào trên trang đầu ngoài các nút, trừ lúc đang chờ vỗ tay. Từ watchOS 11, chụm hai ngón là Mark; đang có lượt thử thì là nút của lượt.
 - Buổi vừa xong: vòng đầy đủ và tiến độ gửi, giữ trong bộ nhớ tới lần Start sau.
-- iPhone tạm dừng: một dòng “iPhone tạm dừng” ở trang đầu, không rung, không đổi màu báo động. Vẫn đánh thì đổi thành lời nhắc và rung một lần.
-- `moved: true`: một dòng “iPhone bị xê dịch”, rung nhẹ một lần. Watch vẫn ghi như thường.
+- iPhone tạm dừng: một dòng “Tạm dừng” ở trang đầu, không rung, không đổi màu báo động. Vẫn đánh thì đổi thành lời nhắc và rung một lần.
+- `moved: true`: một dòng “Bị xê dịch”, rung nhẹ một lần. Watch vẫn ghi như thường.
 
 ## 4. Thuật toán
 
@@ -797,7 +798,7 @@ Cách vẽ ảnh trong `court-lines.json` (`PaintedCourt.swift`): mỗi điểm 
 
 Một file JSON gồm nhiều buổi **đã phân tích**, để mở ở `pages/tennis-dashboard.html`. App iPhone ghi (`source: "iphone"`), lệnh Python `export-web` ghi cùng định dạng (`source: "python"`). Tên file: `tennis-<yyyy-mm-dd>.json`, theo ngày xuất.
 
-- Không có video, tiếng, mẫu cảm biến gốc, nhật ký, `player_id` của `session.json` (người chơi gõ gì vào đó trên Watch cũng được).
+- Không có video, tiếng, mẫu cảm biến gốc, nhật ký, `player_id` của `session.json`.
 - `player_id` trong file này là mã khác: một UUID iPhone tạo ngẫu nhiên ở lần đầu cần tới rồi giữ lại, giống nhau ở mọi buổi máy ấy xuất; không suy ra được là ai. File do Python xuất ghi `null`: không rõ của ai.
 - `schema` tăng một mỗi khi một buổi có thêm khoá; `FixtureTests` giữ danh sách khoá cạnh số ấy. iPhone thấy buổi đã gửi bằng số cũ thì gửi lại.
 - Kết luận BQ7 lấy từ `answers`, trang web không tính lại. BQ4, BQ5 có trong file nhưng trang không hiện: `chase` và `tired` ở cuối mục này trả lời thay. Trang tự tính những gì ghi ở “Phần trang web tự tính” cuối mục này, từ `strokes` và `track`, nên file cũ vẫn dùng được.

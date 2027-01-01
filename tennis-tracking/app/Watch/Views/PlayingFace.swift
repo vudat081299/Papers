@@ -18,9 +18,10 @@ struct PlayingFace: View {
                 .dialTitle(size: 39)
                 .foregroundStyle(Palette.ink)
             if let note {
-                Text(note.text).font(.footnote.weight(.semibold)).foregroundStyle(note == .paused || note == .absent ? Palette.ink : Palette.warning)
-            } else if let line {
-                Text(line).font(.footnote.weight(.medium)).foregroundStyle(Palette.faint)
+                DialNote(symbol: note.symbol, text: note.short, color: note == .paused || note == .absent ? Palette.ink : Palette.warning)
+                    .accessibilityLabel(note.text)
+            } else {
+                DialNote(text: line)
             }
             if note?.isPause == true {
                 Button(isOpening ? "Đang mở…" : "Quay tiếp", action: goOn)
@@ -34,8 +35,8 @@ struct PlayingFace: View {
     }
 
     /// Without a true number of swings, the marks are what can be counted.
-    private var line: String? {
+    private var line: String {
         if let swings = summary.swings { return "\(Format.count(swings)) nhịp vung" }
-        return summary.marks > 0 ? "\(summary.marks) lần Mark" : nil
+        return summary.marks > 0 ? "\(summary.marks) lần Mark" : ""
     }
 }

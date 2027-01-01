@@ -154,13 +154,19 @@ extension Gallery {
         return state
     }
 
+    private static var watchTroubles: WatchTroubles {
+        var status = WatchStatus(sessionID: "s", state: .recording, sampleCount: 9, rateHz: 100, battery: 0.18, queued: 0)
+        (status.troubles, status.gaps) = ([.batteryLow, .gaps], WatchGaps(count: 2, seconds: 3.4))
+        return WatchTroubles(status, isOnWrongWrist: true)
+    }
+
     private static var troubled: SetupState {
         var state = fresh
         state.corner = .left
         state.lens = .wide
         state.framing = FramingCheck(heights: [0.12], feetCut: false, lens: .wide)
         state.watch = WatchLine(availability: .unreachable, status: nil)
-        state.watchAdvice = [WatchLauncher.refusedText]
+        state.watchAdvice = [WatchLauncher.refusedText] + watchTroubles.advice
         return state
     }
 
@@ -190,8 +196,14 @@ extension Gallery {
             var state = filming()
             state.warning = "Pin còn 12%"
             state.battery = 0.12
-            state.isOnWrongWrist = true
+            state.watchTroubles = watchTroubles
             state.watch = .separate("b")
+            return try await camera(data, .filming(state), marked: true)
+        },
+        // Nothing but a small sign, until the player asks.
+        GalleryPage("capture-watch-hint", isWide: true) { data in
+            var state = filming()
+            state.watchTroubles = WatchTroubles(isOnWrongWrist: true)
             return try await camera(data, .filming(state), marked: true)
         },
         GalleryPage("capture-finishing", isWide: true) { data in

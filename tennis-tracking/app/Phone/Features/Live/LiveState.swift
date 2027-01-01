@@ -36,6 +36,8 @@ struct LiveState: Equatable {
     /// Of the recording.
     var seconds: Double?
     var measuresSwing = true
+    /// What spoils the recording on the Watch.
+    var trouble: String?
     /// `nil`: this app has no server.
     var web: LiveWeb?
     /// The numbers come from the simulator.
@@ -66,6 +68,7 @@ struct LiveState: Equatable {
 
     /// Under the last stroke.
     var remark: String? {
+        if let trouble { return trouble }
         guard !measuresSwing else { return nil }
         return "Watch không ở tay cầm vợt nên không có tốc độ vung."
     }

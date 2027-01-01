@@ -298,6 +298,18 @@ final class StorageTests: XCTestCase {
         XCTAssertNil(LinkMessage.start(info, byPlayer: true).dictionary["resume"])
         let plain = LinkMessage.phone(PhoneState(session: info)).dictionary
         for key in ["by_player", "moved", "resume"] { XCTAssertNil(plain[key], key) }
+        var troubled = WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 80, battery: 0.1, queued: 0)
+        XCTAssertNil(LinkMessage.status(troubled).dictionary["troubles"])
+        (troubled.troubles, troubled.gaps) = ([.batteryLow, .gaps], WatchGaps(count: 2, seconds: 3.5))
+        var told = LinkMessage.status(troubled).dictionary
+        XCTAssertEqual(LinkMessage(dictionary: told), .status(troubled))
+        told["troubles"] = ["battery_low", "from_later", "gaps"]
+        XCTAssertEqual(LinkMessage(dictionary: told), .status(troubled), "a newer Watch app")
+        let player = LinkPlayer(playerID: "p", racketHand: .left), both = player.added(to: plain, at: 7)
+        XCTAssertEqual(LinkPlayer(context: both), player)
+        XCTAssertEqual(LinkMessage(dictionary: both), LinkMessage(dictionary: plain), "the state beside it stays")
+        XCTAssertEqual(LinkPlayer(context: player.added(to: [:], at: 7)), player)
+        XCTAssertNil(LinkPlayer(context: plain), "an older iPhone app")
         XCTAssertEqual(LinkReply(dictionary: ["ok": false, "reason": "r"]), LinkReply(ok: false, reason: "r"))
         let gone = LinkReply(ok: false, reason: "r", code: LinkReply.gone)
         XCTAssertEqual(LinkReply(dictionary: gone.dictionary), gone)

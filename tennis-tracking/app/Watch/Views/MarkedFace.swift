@@ -8,7 +8,7 @@ struct MarkedFace: View {
     var body: some View {
         Dial(mood: .mark, ring: .session(summary.series, isLive: true)) {
             ball
-            Text("Đã đánh dấu \(summary.marks)").font(.headline).foregroundStyle(Palette.ink)
+            Text("Mark \(summary.marks)").font(.headline).foregroundStyle(Palette.ink)
         }
     }
 

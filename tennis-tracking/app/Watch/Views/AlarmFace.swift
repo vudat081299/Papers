@@ -15,7 +15,8 @@ struct AlarmFace: View {
                 .foregroundStyle(alarm.severity.ink)
                 .accessibilityHidden(true)
             Text(alarm.title).font(.title3.bold()).foregroundStyle(Palette.onNight)
-            RecordingClock(label: "\(alarm.note) · ", startedAt: startedAt)
+            // A clock that runs says that the Watch still records.
+            RecordingClock(startedAt: startedAt)
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(Palette.onNightFaint)
             MarkButton(count: summary.marks, role: .onAlarm, mark: mark)

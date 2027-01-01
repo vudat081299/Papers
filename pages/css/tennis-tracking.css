@@ -58,7 +58,6 @@
 .tt-w__lines .tt-w__big { font-size: 42px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
 .tt-w__lines .tt-w__say { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
 .tt-w__lines .tt-w__hint { padding-bottom: 5px; font-size: 13.5px; }
-.tt-w__tiny { font-size: 12px; }
 .tt-w__lines .tt-w__line { color: var(--tt-night-amber); font-size: 12.5px; font-weight: 650; }
 .tt .tt-w__round { width: 122px; height: 122px; border-radius: 50%; background: var(--tt-watch-accent); box-shadow: 0 0 0 6px var(--glow), 0 0 0 8px color-mix(in srgb, var(--tt-watch-accent) 35%, transparent); color: var(--tt-on-watch-accent); font-size: 31px; font-weight: 700; letter-spacing: -.02em; --ring-gap: 9px; }
 .tt-w__lines .tt-w__round:not(.tt-w__round--stop) + span { margin-top: 11px; }

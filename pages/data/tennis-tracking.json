@@ -2811,7 +2811,7 @@
           "label": "On the iPhone"
          },
          {
-          "text": "Vẫn ghi vào cùng một lần tập, hiện “iPhone tạm dừng”, không báo động, tới 30 phút",
+          "text": "Vẫn ghi vào cùng một lần tập, hiện “Tạm dừng”, không báo động, tới 30 phút",
           "label": "On the Watch"
          }
         ],
@@ -4937,7 +4937,7 @@
         [
          "**Báo**",
          {
-          "text": "Một thông báo, một tiếng nhẹ, vẫn quay. Watch hiện “iPhone bị xê dịch”, rung nhẹ, vẫn ghi",
+          "text": "Một thông báo, một tiếng nhẹ, vẫn quay. Watch hiện “Bị xê dịch”, rung nhẹ, vẫn ghi",
           "label": "How it works"
          }
         ]
@@ -6660,7 +6660,7 @@
         ],
         [
          "Playing",
-         "Vòng mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark (đánh dấu cú muốn xem lại); chạm chỗ nào trên màn cũng là Mark. Thêm một dòng khi “iPhone tạm dừng” hay “iPhone bị xê dịch”"
+         "Vòng mỗi vạch một phút, đồng hồ, số nhịp vung và nút Mark (đánh dấu cú muốn xem lại); chạm chỗ nào trên màn cũng là Mark. Thêm một dòng khi iPhone tạm dừng hay bị xê dịch"
         ],
         [
          "Stop",
@@ -6672,7 +6672,7 @@
         ],
         [
          "Sync",
-         "Từng buổi đã gửi mấy phần. Khi hiện “iPhone đã nhận đủ” mới có nút xoá khỏi Watch"
+         "Từng buổi đã gửi mấy phần. Khi iPhone đã nhận đủ mới có nút xoá khỏi Watch"
         ]
        ]
       },
@@ -6684,7 +6684,7 @@
        "goal": "Đi hết một buổi trên Watch: Start, Mark, Stop, rồi gửi sang iPhone.",
        "caption": "Bấm Start, đợi ba cái vỗ tay, đánh dấu vài cú, rồi vuốt ngang trên mặt đồng hồ hoặc bấm Next page để tới nút Stop; đồng hồ ở đây chạy nhanh gấp 60 lần, số nhịp vung là ví dụ. Nút **iPhone** đổi tình trạng máy kia: đang quay, tạm dừng, bị xê dịch. **Để ý:** nút xoá chỉ hiện khi iPhone báo đã nhận đủ. Ngoài sân thường không phải chạm Watch lúc đầu: bấm Start trên iPhone thì Watch ghi theo.",
        "texts": {
-        "ready": "Nút Start to để bấm được khi tay ướt mồ hôi. Góc trên cho biết iPhone đã nối; dòng dưới nút cho biết có video hay không: “Ghi cùng iPhone” hoặc “Chỉ Watch ghi”.",
+        "ready": "Nút Start to để bấm được khi tay ướt mồ hôi. Góc trên cho biết iPhone đã nối; dòng dưới nút cho biết có video hay không: “Có video” hoặc “Không video”.",
         "claps": "Tiếng vỗ có trong cả bản ghi của Watch lẫn video, nên app khớp được giờ hai máy. Ở đây ba cái vỗ tự tới.",
         "playing": "Mỗi vạch là một phút, càng dài càng vung nhiều. Chạm mặt đồng hồ sau cú muốn xem lại là Mark.",
         "marked": "Bóng rơi vào đúng phút vừa đánh dấu, rồi màn đang chơi trở lại.",

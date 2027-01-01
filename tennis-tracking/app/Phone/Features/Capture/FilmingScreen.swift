@@ -51,7 +51,7 @@ struct FilmingScreen: View {
     private func wide(_ scene: FilmingScene) -> some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: Space.m) {
-                FilmingStatus(state: state, scene: scene)
+                FilmingStatus(state: state, scene: scene, act: act)
                 PanelScroll { FilmingNotes(state: state, scene: scene, act: act) }.frame(maxWidth: 380)
                 bottom(scene)
             }
@@ -92,7 +92,7 @@ struct FilmingScreen: View {
 
     private func tall(_ scene: FilmingScene) -> some View {
         VStack(spacing: 0) {
-            FilmingStatus(state: state, scene: scene)
+            FilmingStatus(state: state, scene: scene, act: act)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .padding(.vertical, Space.m)
                 .padding(.horizontal, PicturePlace.edge + Space.m)

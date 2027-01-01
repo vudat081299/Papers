@@ -45,9 +45,9 @@ struct OverView: View {
         switch transfer?.state {
         case nil: return Text("Chuẩn bị gửi…").foregroundStyle(Palette.faint)
         case .sending where isStuck: return Text("Chưa gửi được").foregroundStyle(Palette.warning)
-        case .sending: return Text("Đang gửi \(Format.percent(transfer?.sentShare ?? 0))").foregroundStyle(Palette.accent)
-        case .waitingForAck: return Text("Chờ iPhone xác nhận").foregroundStyle(isStuck ? Palette.warning : Palette.faint)
-        case .acknowledged: return Text("iPhone đã nhận đủ").foregroundStyle(Palette.good)
+        case .sending: return Text("Gửi \(Format.percent(transfer?.sentShare ?? 0))").foregroundStyle(Palette.accent)
+        case .waitingForAck: return Text("Chờ iPhone").foregroundStyle(isStuck ? Palette.warning : Palette.faint)
+        case .acknowledged: return Text("Đã gửi đủ").foregroundStyle(Palette.good)
         case .damaged: return Text("Không đọc được").foregroundStyle(Palette.warning)
         }
     }

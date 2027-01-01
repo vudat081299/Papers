@@ -104,6 +104,23 @@ struct Dial<Lines: View>: View {
     }
 }
 
+/// The small line of a dial: a sign and a word or two. It keeps its place when there is nothing to say, so nothing else on the face moves.
+struct DialNote: View {
+    var symbol: String?
+    let text: String
+    var color = Palette.faint
+
+    var body: some View {
+        HStack(spacing: Space.xs) {
+            if let symbol { Image(systemName: symbol).imageScale(.small).accessibilityHidden(true) }
+            Text(text.isEmpty ? " " : text)
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(color)
+        .accessibilityHidden(text.isEmpty)
+    }
+}
+
 extension View {
     /// The largest words of a dial. The empty room above and below them goes to the other lines.
     func dialTitle(size: CGFloat) -> some View { modifier(DialTitle(size: size)) }
