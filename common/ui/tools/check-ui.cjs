@@ -102,11 +102,12 @@ async function raw(p, page, id) {
   await q.context().close();
   return gap.length ? [`mở bằng cú bấm khác mở thẳng bằng link (${gap.slice(0, 4).join(', ')}): module ${a.bare.join(', ')} có init() mà thiếu mount(root)`] : [];
 }
-/* Chạy trong trang: hình đang thấy mà còn đổi sau 3 giây dù không ai bấm. Đứng yên trọn 250 ms là đạt. Quầng (…halo) được phép. */
+/* Chạy trong trang: hình đang thấy mà còn đổi sau 3 giây dù không ai bấm. Đứng yên trọn 250 ms là đạt. Quầng (…halo) được phép;
+   trong sơ đồ .k-uml thì nét đứt chảy theo chiều gửi (k-dash-flow, k-uml-sample) cũng được phép. */
 const restless = async () => {
   const top = document.querySelector('dialog.k-gallery-sheet[open]') || document, wait = t => new Promise(r => setTimeout(r, t));
   let figs = [...top.querySelectorAll('figure.k-viz')].filter(f => { const r = f.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && f.checkVisibility(); });
-  const halo = e => /halo/.test(e.getAttribute('class') || ''), all = figs;
+  const halo = e => /halo/.test(e.getAttribute('class') || ''), all = figs, flows = a => /^k-(dash-flow|uml-sample)$/.test(a.animationName || '') && a.effect.target.closest('.k-uml');
   const print = f => [...f.querySelectorAll('canvas')].map(c => { const s = document.createElement('canvas'); s.width = s.height = 48; const x = s.getContext('2d', { willReadFrequently: true }); try { x.drawImage(c, 0, 0, 48, 48); return x.getImageData(0, 0, 48, 48).data.join(); } catch (e) { return ''; } }).join();
   const start = performance.now(), why = new Map();
   while (figs.length && performance.now() - start < 3000) {
@@ -114,7 +115,7 @@ const restless = async () => {
     const obs = new MutationObserver(l => { const seen = new Set(); l.forEach(m => { if (!halo(m.target)) { const f = m.target.closest && m.target.closest('figure.k-viz'); if (hits.has(f)) seen.add(f); } }); seen.forEach(f => hits.set(f, hits.get(f) + 1)); });
     figs.forEach(f => obs.observe(f, { subtree: true, childList: true, attributes: true }));
     await wait(250); obs.disconnect();
-    const css = new Set(document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && !halo(a.effect.target)).map(a => a.effect.target.closest('figure.k-viz')));
+    const css = new Set(document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && !halo(a.effect.target) && !flows(a)).map(a => a.effect.target.closest('figure.k-viz')));
     figs = figs.filter(f => hits.get(f) > 2 || css.has(f) || pic.get(f) !== print(f));      // một hai lần đổi: vẽ xong muộn, không phải đang chạy
   }
   return figs.map(f => `hình ${f.id ? '#' + f.id : [...all].indexOf(f) + 1} “${((f.querySelector('.k-viz__title') || {}).textContent || '').trim().slice(0, 50)}” tự chạy khi chưa bấm gì. Sửa: chỉ chạy sau khi bấm Play`);

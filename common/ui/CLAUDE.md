@@ -45,6 +45,7 @@ Lệnh trong tài liệu của kit chạy từ gốc repo.
 - Trên điện thoại chữ SVG ≥ 11px thật, điều khiển vẫn thấy được khi kéo.
 - Chỉ cho chuyển động khi chính sự vận động là điều phải thấy; so sánh trạng thái thì đặt cạnh nhau hoặc để vết.
 - Không gì tự chạy khi mở trang: mô phỏng chờ bấm Play, chuyển động trang trí chờ rê chuột. Chuyển động không đẩy phần tử khác.
+- Ngoại lệ duy nhất: nét đứt của sơ đồ `uml-*` chảy theo chiều gửi, vì chiều ấy là điều phải thấy.
 - Máy đặt `prefers-reduced-motion` thì vẫn xem được mọi kết quả của hình.
 - Bấm nút sang trạng thái khác thì trạng thái cũ còn vết, hoặc vật chạy sang chỗ mới.
 - Tiêu đề, caption, chú giải đúng ở mọi trạng thái của hình.

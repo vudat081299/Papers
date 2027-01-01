@@ -310,7 +310,7 @@ window.HUB = {
       kind: 'Design doc',
       title: 'Tennis System Design',
       hint: 'Sơ đồ cả hệ thống',
-      desc: 'Phân tích thiết kế hệ thống Tennis Tracking bằng sơ đồ bấm được: Watch, iPhone, máy chủ, Dashboard gửi gì cho nhau, từng use case, từng bước, từng bảng.',
+      desc: 'Phân tích thiết kế hệ thống Tennis Tracking bằng sơ đồ bấm được: Watch, iPhone, BE, Dashboard gửi gì cho nhau, từng use case, từng bước, từng bảng.',
       tags: ['System design', 'UML', 'Tennis'],
       keywords: 'quần vợt kiến trúc hệ thống use case sequence diagram activity state class ER database Supabase phân tích thiết kế Apple Watch iPhone dashboard đồng bộ'
     },

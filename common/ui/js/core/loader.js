@@ -69,8 +69,9 @@
     { name: 'data-figure', files: ['js/components/data-figure.js'], sel: 'figure.k-viz > script[type="application/json"]', deps: ['viz'] },   // hình dựng từ dữ liệu: mọi component ngành và labelled
     { name: 'labelled', files: ['js/components/labelled.js'], sel: '.k-labelled', deps: ['data-figure'] },
     { name: 'data-check', files: ['js/components/data-check.js'], sel: '.k-data-check', deps: ['data-figure'] },
-    { name: 'uml-base', files: ['js/components/uml-base.js'], sel: '[class*=k-uml-]', deps: ['viz'] },   // phần chung của bộ sơ đồ uml-*
-    { name: 'uml-key', files: ['js/components/uml-key.js'], sel: '.k-uml-key', deps: ['data-figure', 'uml-base'] },
+    { name: 'contract', files: ['js/components/contract.js'], sel: '.k-contract, [data-k-as-of]', deps: ['data-figure'] },   // uml-map có "contract" thì tự gọi Kit.use
+    { name: 'uml-devices', files: ['js/components/uml-devices.js'], sel: '[class*=k-uml-]', deps: ['viz'] },
+    { name: 'uml-base', files: ['js/components/uml-base.js'], sel: '[class*=k-uml-]', deps: ['viz', 'uml-devices'] },   // phần chung của bộ sơ đồ uml-*
     { name: 'uml-map', files: ['js/components/uml-map.js'], sel: '.k-uml-map', deps: ['data-figure', 'uml-base'] },
     { name: 'uml-usecase', files: ['js/components/uml-usecase.js'], sel: '.k-uml-usecase', deps: ['data-figure', 'uml-base'] },
     { name: 'uml-activity', files: ['js/components/uml-activity.js'], sel: '.k-uml-activity', deps: ['data-figure', 'uml-base'] },

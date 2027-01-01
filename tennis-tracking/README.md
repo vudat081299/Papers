@@ -25,7 +25,7 @@ Sơ đồ cả hệ thống, use case, sequence, state, class, bảng dữ liệ
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
 | `docs/DESIGN.md`, `docs/design/` | mỗi màn trả lời câu hỏi nào, luật vẽ, bản vẽ đã chốt |
 | `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
-| `tools/` | `setup-mac.sh`: chuẩn bị máy Mac để cài app; `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-design.py`: bắt màn hình iPhone tự vẽ lại component đã có; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `why-crashed.py`: in lý do app văng trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
+| `tools/` | `setup-mac.sh`: chuẩn bị máy Mac để cài app; `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-contract-doc.cjs`: so trang thiết kế hệ thống (`pages/tennis-system-design.html`) với code, lệch dòng thì chạy thêm `--fix`, đã đọc và sửa contract thì `--accept`; `check-design.py`: bắt màn hình iPhone tự vẽ lại component đã có; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `why-crashed.py`: in lý do app văng trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
 
 Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 

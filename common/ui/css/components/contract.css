@@ -1,0 +1,112 @@
+/* BẢNG DỮ LIỆU — figure.k-viz.k-contract, và ô dữ liệu dưới uml-map. JS: js/components/contract.js. Chữ mono cho thứ viết đúng như trong code. Khung hẹp: mỗi cột dữ liệu thành một hàng gọn, không cuộn ngang. */
+.k-contract { --k-reserve: 420px; border: 0; background: none; overflow: visible; }
+.k-contract > .k-viz__head { padding: 0 0 var(--s3); border: 0; }
+.k-contract > .k-viz__head .k-label { display: none; }
+.k-contract > .k-viz__stage { padding: 0; background: none; }
+.k-contract > .k-viz__caption { padding: var(--s3) 0 0; border: 0; color: var(--ink-3); }
+.k-contract__view { position: relative; min-width: 0; font-size: var(--fs-sm); line-height: 1.5; scroll-margin-top: calc(var(--nav-h) + var(--s5)); }
+.k-contract__anchors, .k-contract__anchors > span { position: absolute; top: 0; scroll-margin-top: calc(var(--nav-h) + var(--s5)); }
+.k-contract__head .k-viz__fact-t { margin: 0; }
+.k-contract__head p { margin: 0; color: var(--ink-2); }
+.k-contract__tabs { flex-wrap: wrap; margin-top: var(--s3); }
+.k-contract__tabs[hidden] { display: none; }
+/* Hàng thứ hai, các cấu trúc của một use case: chữ và gạch chân, nhẹ hơn hàng trên */
+.k-contract__tabs.is-sub:not([hidden]) { display: flex; }
+.k-contract__tabs.is-sub { gap: 0 var(--s4); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.k-contract__tabs.is-sub > .k-tabs__tab { --pill: transparent; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--ink-3); font-weight: 450; }
+.k-contract__tabs.is-sub > .k-tabs__tab[aria-selected=true] { border-color: var(--ink); background: none; color: var(--ink); font-weight: 600; }
+
+/* Dòng đầu: nhãn nhỏ trên, lời dưới */
+.k-contract__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s2) var(--s5); margin-top: var(--s3); }
+.k-contract__facts > div { display: grid; gap: 1px; align-content: start; }
+.k-contract__facts > div > span { color: var(--ink-3); font-size: var(--fs-xs); }
+.k-contract__facts > div > b { color: var(--ink); font-weight: 450; }
+
+@media not all and (max-width: 640px) { .k-contract__facts > div:has(.k-contract__way) { grid-column: span 2; } }
+.k-contract__way { display: block; }
+
+/* Đang ở đâu trong dữ liệu */
+.k-contract__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s4); border-bottom: 1px solid var(--ink); }
+.k-contract__crumb { display: flex; flex-wrap: wrap; align-items: center; min-height: var(--h-sm); color: var(--ink); font: 400 var(--fs-sm)/1.4 var(--mono); }
+.k-contract__crumb > .is-title { font-family: var(--sans); }
+.k-contract__crumb > span { margin: 0 var(--s2); color: var(--ink-3); }
+.k-contract__crumb > button, .k-contract__where { min-height: var(--h-sm); padding: 0; border: 0; background: none; color: var(--ink-3); font: inherit; cursor: pointer; }
+.k-contract__crumb > button { text-decoration: underline; text-underline-offset: 3px; }
+.k-contract__where { flex: none; padding-left: var(--s2); font: 400 var(--fs-xs)/1.4 var(--sans); }
+.k-contract__where[aria-pressed=true] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .k-contract__crumb > button:hover, .k-contract__where:hover, .k-contract__open:hover { color: var(--ink); } }
+
+/* Bảng cột */
+.k-contract__table { border-collapse: collapse; font-size: var(--fs-sm); line-height: 1.5; }
+.k-contract__cols { width: 100%; margin: 0; table-layout: fixed; }
+.k-contract__cols :is(th, td) { padding: 7px var(--s4) 7px 0; border: 0; border-bottom: 1px solid var(--line-2); background: none; color: var(--ink-2); font-weight: 400; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.k-contract__cols thead th, .k-contract__rows thead th { background: none; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--sans); letter-spacing: 0; text-transform: none; }
+.k-contract__cols code { padding: 0; border: 0; background: none; color: inherit; font-size: .95em; }
+.k-contract__cols tbody th { color: var(--ink); }
+@media not all and (max-width: 640px) {
+  .k-contract__table .is-short { white-space: nowrap; }
+  .k-contract__cols:not(.is-plain) :is(th, td):nth-child(1) { width: 24%; }
+  .k-contract__cols:not(.is-plain) :is(th, td):nth-child(2) { width: 17%; }
+  .k-contract__cols:not(.is-plain) :is(th, td):nth-child(3) { width: 23%; }
+  .k-contract__cols:not(.is-plain) :is(th, td):nth-child(4) { width: 84px; }
+}
+.k-contract__key { margin-right: 6px; padding: 1px 4px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--ink-2); font: 600 10.5px/1.3 var(--mono); }
+.k-contract__open { display: inline-flex; align-items: center; gap: var(--s2); min-height: 24px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.k-contract__open > code { text-decoration: underline; text-underline-offset: 3px; }
+.k-contract__open > span { flex: none; color: var(--ink-3); font: 400 var(--fs-xs)/1 var(--mono); }
+.k-contract__unit { margin-left: 6px; color: var(--ink-3); }
+.k-contract__by { display: inline-block; padding: 0 5px; border-radius: 4px; background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink-2); font-size: var(--fs-xs); white-space: nowrap; }
+.k-contract__sub { display: block; margin-top: 1px; color: var(--ink-3); font-size: var(--fs-xs); }
+.k-contract__unused { display: block; margin-top: 2px; color: var(--ink-3); font-size: var(--fs-xs); }
+.k-contract__unused b { padding: 0 5px; border: 1px dashed var(--line-strong); border-radius: 4px; color: var(--ink-2); font-weight: 500; white-space: nowrap; }
+.k-contract__src { display: none; margin-top: 2px; color: var(--ink-3); font: 400 11.5px/1.4 var(--mono); }
+.has-src .k-contract__src { display: block; }
+.k-contract .is-none, .k-contract__view .is-none, .k-contract__print .is-none { color: var(--ink-3); }
+.k-contract__cols .is-again { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Dòng mẫu */
+.k-contract__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); margin: var(--s4) 0 0; color: var(--ink-3); }
+.k-contract__h b { color: var(--ink); font-weight: 650; }
+.k-contract__rows { overflow-x: auto; }
+.k-contract__rows :is(th, td) { max-width: 30ch; padding: 6px var(--s5) 6px 0; border: 0; border-bottom: 1px solid var(--line-2); background: none; color: var(--ink); font: 400 12.5px/1.45 var(--mono); text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.k-contract__rows thead th { font-family: var(--mono); }
+.k-contract__rows .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.k-contract__legend { display: flex; flex-wrap: wrap; gap: 2px var(--s4); margin: var(--s4) 0 0; color: var(--ink-3); font-size: var(--fs-xs); }
+.k-contract__note, .k-contract__none { margin: var(--s3) 0 0; color: var(--ink-3); max-width: 90ch; }
+
+@media (max-width: 640px) {
+  .k-contract__facts { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+  .k-contract__facts > div { grid-template-columns: 7.5em minmax(0, 1fr); gap: var(--s2); }
+  .k-contract__facts > div > span { font-size: inherit; }
+  .k-contract__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .k-contract__cols, .k-contract__cols tbody, .k-contract__rows table, .k-contract__rows tbody { display: block; width: 100%; }
+  .k-contract__cols tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--line-2); }
+  .k-contract__cols tr > :is(th, td):is(th, td) { width: auto; padding: 0; border: 0; }
+  .k-contract__cols tr > td:nth-child(2) { max-width: 46vw; text-align: right; }
+  .k-contract__cols tr > :is(td:nth-child(3), td:nth-child(5)) { grid-column: 1 / -1; }
+  .k-contract__cols:not(.is-plain) tr > td:nth-child(4) { grid-row: 2; grid-column: 2; justify-self: end; font-size: var(--fs-xs); }
+  .k-contract__cols:not(.is-plain) tr > td:nth-child(3) { grid-row: 2; grid-column: 1; }
+  .k-contract__cols:not(.is-plain) tr > td:nth-child(4)::before { content: attr(data-label) " "; color: var(--ink-3); }
+  .k-contract__cols.is-plain tr { grid-template-columns: minmax(0, 1fr); }
+  .k-contract__cols.is-plain tr > td:is(td) { position: relative; grid-column: 1; max-width: none; padding-left: 8em; text-align: left; }
+  .k-contract__cols.is-plain tr > td::before { content: attr(data-label); position: absolute; left: 0; color: var(--ink-3); }
+  .k-contract__rows { overflow: visible; -webkit-mask: none; mask: none; }
+  .k-contract__rows tr { display: block; padding: var(--s2) 0; border-bottom: 1px solid var(--ink-4); }
+  .k-contract__rows tr > td:is(td) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s3); max-width: none; padding: 3px 0; border: 0; overflow-wrap: anywhere; }
+  .k-contract__rows td::before { content: attr(data-label); color: var(--ink-3); text-align: left; }
+}
+@media (pointer: coarse) { .k-contract__crumb > button, .k-contract__where, .k-contract__open { min-height: var(--h-touch); min-width: var(--h-touch); } }
+@media print {
+  .k-contract__view:has(> .k-contract__anchors) { display: none; }
+  .k-contract__print { --fs-sm: 11px; --fs-xs: 10px; font-size: 11px; line-height: 1.4; }
+  .k-contract__print .k-contract__cols :is(th, td) { padding-block: 3px; line-height: 1.35; }
+  .k-contract__print tr { break-inside: avoid; }
+  /* Dòng mẫu có nhiều cột hơn bề rộng tờ giấy: viết thành từng cặp tên, giá trị */
+  .k-contract__rows { overflow: visible; -webkit-mask: none; mask: none; }
+  .k-contract__rows thead { display: none; }
+  .k-contract__rows :is(table, tbody) { display: block; }
+  .k-contract__rows tbody tr { display: flex; flex-wrap: wrap; gap: 2px var(--s4); padding: var(--s2) 0; border-bottom: 1px solid var(--line-2); }
+  .k-contract__rows tr > td:is(td) { display: block; max-width: 100%; padding: 0; border: 0; text-align: left; overflow-wrap: anywhere; }
+  .k-contract__rows td::before { content: attr(data-label) ": "; color: var(--ink-3); }
+  .k-contract__print .k-contract__h { margin-top: var(--s5); break-after: avoid; }
+}

@@ -131,9 +131,10 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | data-figure | `figure.k-viz > script[type="application/json"]`: hình dựng từ dữ liệu | `js/components/data-figure.js` |
 | labelled | `.k-labelled` | `js/components/labelled.js` |
 | data-check | `.k-data-check` | `js/components/data-check.js` |
+| contract | `.k-contract`; `uml-map`, `uml-class` có `contract` | `js/components/contract.js` |
+| uml-devices | hình các máy của `uml-*` | `js/components/uml-devices.js` |
 | uml-base | phần chung của `uml-*` | `js/components/uml-base.js` |
 | uml-map | `.k-uml-map` | `js/components/uml-map.js` |
-| uml-key | `.k-uml-key` | `js/components/uml-key.js` |
 | uml-usecase | `.k-uml-usecase` | `js/components/uml-usecase.js` |
 | uml-sequence | `.k-uml-sequence` | `js/components/uml-sequence.js` |
 | uml-activity | `.k-uml-activity` | `js/components/uml-activity.js` |
@@ -998,7 +999,8 @@ Dùng cho vài khối cùng cấp, mỗi lúc xem một khối.
 
 - Tab thứ n ↔ panel thứ n. Kit gắn `role`, `aria`, phím ← → Home End.
 - `data-k-tab-default="2"`: tab mở đầu (đếm từ 1).
-- API: `Kit.tabs.select(root, index)` (đếm từ 0). Đổi tab phát `tabs {index, el}`.
+- Panel hay thứ nằm trong panel có `id`: link `#id` tự mở đúng tab, kể cả tab lồng nhau.
+- API: `Kit.tabs.select(root, index)` (đếm từ 0); `Kit.tabs.reveal(el)` mở mọi tab đang che `el`. Đổi tab phát `tabs {index, el}`.
 
 ## Content blocks <!-- #cat-content-blocks -->
 
@@ -1744,7 +1746,7 @@ Hai bên có ray rộng bằng nhau nên mọi mũi tên thẳng một trục. K
 `[data-repeat]`: khung nét đứt, hai tờ xếp sau. Màu: `--c` trên một ô (chấm trước tên); `--k-skip` (đường tắt), `--k-on` (khối đang nói tới) trên `.k-arch`.
 Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ). Mẫu đồng bộ với stepper: `kit.html#demo-arch`.
 
-### System diagrams — `uml.css`, `uml-base.js`, `uml-key.js` <!-- #uml -->
+### System diagrams — `uml.css`, `uml-base.js`, `uml-devices.js` <!-- #uml -->
 
 Bộ hình phân tích thiết kế hệ thống, dùng chung một cách vẽ:
 
@@ -1759,16 +1761,17 @@ Bộ hình phân tích thiết kế hệ thống, dùng chung một cách vẽ:
 | Dữ liệu, lớp, bảng nối với nhau thế nào? | [`uml-class`](#uml-class) |
 | App chia tầng ra sao, phần nào gọi phần nào? | [`uml-layers`](#uml-layers) |
 
-- `icon`: `person`, `watch`, `phone`, `camera`, `server`, `web`; `chart`: một việc phân tích, màu trung tính. Mỗi máy một màu ở mọi hình; trang đổi màu bằng `--uml-person`, `--uml-watch`, `--uml-phone`, `--uml-server`, `--uml-web` ở `:root`.
-- Nét liền là đang có. Nét đứt màu `--c2` (`todo: true`) là chưa có; đừng dùng màu và nét ấy cho nghĩa khác.
-- Thứ đang chọn: nét đậm màu chữ, số tô đặc. Phần chính (`main`): nền đậm hơn cùng màu máy.
+- `icon`: `person`, `watch`, `phone`, `camera`, `health`, `server`, `web`; `chart`: một việc phân tích. Mỗi máy vài nét mảnh và một màu nhấn nhỏ; trang đổi màu bằng `--uml-person`, `--uml-watch`, `--uml-phone`, `--uml-server`, `--uml-web` ở `:root`.
+- Nét màu chữ là đang có. Nét đứt màu `--c2` đứng yên, kèm chữ “Chưa có” (`todo: true`), là chưa có; đừng dùng màu và nét ấy cho nghĩa khác.
+- Nét đứt chảy theo chiều gửi: `uml-map` chảy mọi đường đang có; `uml-sequence` chỉ chảy bước đang chọn; `uml-activity`, `uml-decision`, `uml-state` chỉ chảy đường nối với ô đang chọn. `uml-class`, `uml-layers` là quan hệ tĩnh nên không chảy. Hình khuất màn hình thì dừng; giảm chuyển động hoặc in thì là nét liền.
+- Mảng đặc màu chữ chỉ dành cho thứ đang chọn.
 - Bấm hoặc rê vào một phần tử: phần liên quan giữ nguyên, phần còn lại mờ. Mở trang thì phần tử chính đã chọn sẵn, chưa mờ gì.
-- Ô đọc nằm dưới hình. Bấm một phần tử thì ô ấy dính đáy màn hình; bấm nút đóng, Esc hoặc bấm lại thì thôi.
-- Khung hẹp hơn 600px: hình tự đổi sang bố cục dọc. Xem cả hai khổ trước khi xong.
-- `--k-reserve`: chiều cao giữ chỗ, mặc định 620px; hình cao hơn hẳn thì trang đặt lại theo id.
+- Ô đọc nằm dưới hoặc cạnh hình. Nằm dưới thì bấm một phần tử, ô ấy dính đáy màn hình; bấm nút đóng, Esc hoặc bấm lại thì thôi.
+- Khung hẹp hơn 600px: hình tự đổi sang bố cục dọc. Xem cả 390px và 320px trước khi xong.
+- Hình không có nền riêng, chữ trên đường có miếng nền che nét. Đặt hình trong một thẻ thì đặt `--uml-bg` bằng màu nền của thẻ ấy.
+- `--k-reserve`: chiều cao giữ chỗ, mặc định 620px; hình cao khác hẳn thì trang đặt lại theo id.
+- Nhãn của kit trong hình (“Chưa có”, “Có”, “Không”…) đổi riêng cho một trang bằng `window.KIT_STRINGS`.
 - Chữ trong dữ liệu là chữ thường, không đọc cú pháp trong dòng.
-
-Chú giải dùng chung cho cả trang, đặt trước hình đầu tiên: `figure.k-viz.k-uml-key`, dữ liệu `{"machines": [{icon, name, text}], "lines": [{"kind": "now" | "todo" | "reply" | "own" | "lost" | "pick", "text"}], "shapes": [{"kind": "act" | "main" | "ask" | "bar" | "start" | "end" | "many", "text"}]}`.
 
 ### System map — `uml.css`, `uml-map.js` <!-- #uml-map -->
 
@@ -1779,34 +1782,38 @@ Dùng khi hệ thống gồm vài máy hoặc vài khối, và cần biết chú
 ```html
 <figure class="k-viz k-uml-map">
   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Architecture</span>A library app on two screens</h3></header>
-  <script type="application/json">{"label":"App, server và trang web của thư viện","hint":"Bấm một mũi tên.","nodes":[{"id":"phone","name":"iPhone","sub":"mượn sách","icon":"phone","at":[0,0],"slim":[0,0],"parts":["Giỏ sách",{"text":"Search","topic":"find"}]},{"id":"server","name":"Server","sub":"giữ số liệu","icon":"server","at":[1,0],"slim":[0,1],"parts":["loans","books"]},{"id":"web","name":"Web","sub":"cho thủ thư","icon":"web","at":[2,0],"slim":[0,2],"parts":[{"text":"Search","topic":"find"}]}],"links":[{"from":"phone","to":"server","text":"phiếu mượn","facts":[["Gửi gì","Mã sách và mã người đọc."],["Bằng cách nào","HTTPS, POST."],["Khi nào","Lúc bấm Mượn."]]},{"from":"server","to":"phone","text":"nhắc trả","todo":true,"facts":[["Gửi gì","Ngày phải trả."],["Bằng cách nào","Thông báo đẩy."],["Khi nào","Trước hạn một ngày."]]},{"from":"server","to":"web","text":"danh sách","facts":[["Gửi gì","Sách đang được mượn."],["Bằng cách nào","HTTPS, GET."],["Khi nào","Mỗi lần mở trang."]]}],"topics":[{"id":"find","title":"Tìm sách ở hai nơi","tag":"iPhone và Web","facts":[["Ở iPhone","Tìm theo tên, theo mã vạch."],["Ở Web","Tìm theo người đang mượn."]],"links":[3]}]}</script>
-  <figcaption class="k-viz__caption">Nét đứt là việc chưa làm.</figcaption>
+  <script type="application/json">{"label":"App, server và trang web của thư viện","legend":true,"begin":["phone","server"],"nodes":[{"id":"phone","name":"iPhone","sub":"mượn sách","icon":"phone","at":[0,0],"slim":[0,0],"info":"App của người đọc."},{"id":"server","name":"Server","sub":"giữ số liệu","icon":"server","at":[1,0],"slim":[0,1],"info":"Giữ sách và phiếu mượn."},{"id":"web","name":"Web","sub":"cho thủ thư","icon":"web","at":[2,0],"slim":[0,2],"info":"Trang của thủ thư."}],"links":[{"from":"phone","to":"server","text":"phiếu mượn","title":"Phiếu mượn","facts":[["Gửi gì","Mã sách và số thẻ."],["Bằng cách nào","HTTPS, POST."],["Khi nào","Lúc bấm Mượn."]]},{"from":"server","to":"phone","text":"nhắc trả","title":"Nhắc trả","todo":true,"facts":[["Gửi gì","Ngày phải trả."],["Bằng cách nào","Thông báo đẩy."],["Khi nào","Trước hạn một ngày."]]},{"from":"server","to":"web","text":"danh sách","title":"Danh sách","facts":[["Gửi gì","Sách đang được mượn."],["Bằng cách nào","HTTPS, GET."],["Khi nào","Mỗi lần mở trang."]]}]}</script>
+  <figcaption class="k-viz__caption">Nét chạy theo chiều gửi là đang có. Nét cam đứng yên là chưa có.</figcaption>
 </figure>
 ```
 
 | Field | Effect |
 |---|---|
-| `nodes[].at` | `[cột, hàng, số hàng chiếm]` ở khung rộng |
-| `nodes[].slim` | `[cột, hàng]` ở khung hẹp |
-| `nodes[].icon`, `small` | máy (bảng trên); thẻ thấp, hình nằm bên trái tên |
-| `nodes[].parts` | các phần bên trong: chữ, hoặc `{text, topic}` là nhãn bấm được |
-| `links[].from`, `to`, `text` | hai máy; tên ngắn trên mũi tên, tối đa chừng 14 ký tự |
-| `links[].title`, `facts` | tên đầy đủ; `[[nhãn, lời]…]` hiện dưới hình |
-| `links[].todo`, `under` | chưa có; đi vòng bên dưới các máy |
-| `topics` | `[{id, title, tag, facts, links: [số mũi tên…]}]`: một việc nằm ở vài máy; bấm một nhãn thì mọi nhãn cùng `topic` và các mũi tên ấy cùng sáng |
-| `rowGaps` | khoảng cách dọc sau từng hàng, mặc định 18 |
+| `nodes[].at` | `[cột, hàng]` ở khung rộng |
+| `nodes[].slim` | `[cột, hàng]` ở khung hẹp; cột `0` ở giữa, `-1` bên trái, `1` bên phải |
+| `nodes[].icon`, `sub`, `info` | máy; lời phụ dưới tên; lời hiện khi bấm vào máy |
+| `links[].from`, `to`, `text` | hai máy; tên ngắn trên đường. Các link cùng chiều giữa hai máy gộp thành một đường |
+| `links[].title`, `facts` | tên đầy đủ; `[[nhãn, lời]…]` hiện ở ô đọc |
+| `links[].todo` | chưa có |
+| `links[].href`, `more` | link ở cuối ô đọc và chữ của nó |
+| `links[].also` | use case đi cùng đường mà không ghi trên hình; chỉ dùng khi có `contract` |
+| `links[].sides`, `slimSides` | cạnh ra và cạnh vào: `"right left"`, `"bottom:-24 left"` (số là px lệch). Chỉ cần khi kit đoán chưa đẹp |
+| `links[].nudge`, `slimNudge` | `[x, y]` dời chữ, tính bằng px |
+| `begin` | `[từ, tới]`: đường chọn sẵn lúc mở trang |
+| `contract`, `cases` | bảng dữ liệu của từng đường thay cho `facts`: [Data contract](#contract) |
+| `side`, `scale`, `legend` | ô đọc đứng cạnh hình; cỡ hình máy, mặc định 1; chú giải hai kiểu nét |
 
 ### Use case diagram — `uml.css`, `uml-usecase.js` <!-- #uml-usecase -->
 
 Demo: [kit.html#uml-usecase](kit.html#uml-usecase)
 
-Dùng để kể hệ thống làm được những việc gì, cho ai. Các use case xếp theo nhóm, mỗi người nối vào cả nhóm bằng một đường. Quy ước chung: [System diagrams](#uml).
+Dùng để kể hệ thống làm được những việc gì, cho ai. Mỗi use case một dòng chữ, xếp theo nhóm; dấu nhỏ cuối dòng cho biết máy nào cùng làm. Quy ước chung: [System diagrams](#uml).
 
 ```html
 <figure class="k-viz k-uml-usecase">
   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Use case</span>What the library app does</h3></header>
   <script type="application/json">{"label":"Các use case của app thư viện","system":"Library app","icon":"phone","actors":[{"side":"left","id":"reader","name":"Người đọc","icon":"person"},{"side":"right","id":"server","name":"Server","icon":"server"}],"groups":[{"title":"Account","cases":[{"id":"in","text":"Đăng nhập","by":["reader","server"],"info":"Bằng số thẻ thư viện."},{"id":"out","text":"Đăng xuất","by":["reader"],"info":"Giỏ sách còn nguyên."}]},{"title":"Loans","cases":[{"id":"take","text":"Mượn sách","by":["reader","server"],"info":"Quét mã ở gáy sách."},{"id":"queue","text":"Xếp hàng chờ","by":["reader","server"],"extend":"take","info":"Chỉ khi sách đang có người mượn."},{"id":"remind","text":"Nhắc ngày trả","by":["server"],"todo":true,"info":"Trước hạn một ngày."}]}]}</script>
-  <figcaption class="k-viz__caption">«extend»: việc chỉ xảy ra trong một số trường hợp của use case kia.</figcaption>
+  <figcaption class="k-viz__caption">Mũi tên ngắn chỉ lên: việc chỉ xảy ra trong một số trường hợp của việc ở ngay trên.</figcaption>
 </figure>
 ```
 
@@ -1817,7 +1824,8 @@ Dùng để kể hệ thống làm được những việc gì, cho ai. Các use
 | `actors[].info` | lời hiện khi bấm vào actor; bỏ trống thì liệt kê use case của nó |
 | `groups[].cases[].by` | id các actor tham gia |
 | `cases[].info`, `href` | lời hiện khi bấm; link tới đặc tả |
-| `cases[].todo`, `extend` | chưa có; id của use case đứng ngay trước mà nó mở rộng |
+| `cases[].todo` | `true`: cả việc chưa có; tên một máy: chỉ riêng máy ấy chưa có |
+| `cases[].extend` | id của use case đứng ngay trước mà nó mở rộng |
 
 ### Sequence diagram — `uml.css`, `uml-sequence.js` <!-- #uml-sequence -->
 
@@ -1829,14 +1837,14 @@ Dùng khi thứ tự các tin giữa vài máy là điều cần hiểu. Đi t�
 <figure class="k-viz k-uml-sequence">
   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sequence</span>Borrow one book</h3></header>
   <script type="application/json">{"label":"Mượn một cuốn sách","actors":[{"id":"reader","name":"Người đọc","icon":"person"},{"id":"phone","name":"iPhone","icon":"phone"},{"id":"server","name":"Server","icon":"server"}],"steps":[{"title":"Quét mã","text":"Mã vạch ở gáy sách.","rows":[{"from":"reader","to":"phone","text":"quét mã"},{"at":"phone","text":"đọc mã sách"}]},{"title":"Hỏi server","text":"Sách có thể đã có người mượn.","rows":[{"from":"phone","to":"server","text":"POST loans"},{"alt":"[còn sách]"},{"from":"server","to":"phone","text":"ngày phải trả","reply":true},{"else":"[hết sách]"},{"from":"server","to":"phone","text":"số thứ tự chờ","reply":true},{"end":true}]},{"title":"Mất mạng","text":"App giữ phiếu lại và gửi sau.","rows":[{"loop":"[tới khi có mạng]"},{"from":"phone","to":"server","text":"gửi lại phiếu","lost":true},{"at":"phone","text":"giữ phiếu, chờ"},{"end":true}]}]}</script>
-  <figcaption class="k-viz__caption">Bấm Next, hoặc bấm thẳng vào một dải.</figcaption>
+  <figcaption class="k-viz__caption">Bấm Next, hoặc bấm thẳng vào một bước.</figcaption>
 </figure>
 ```
 
 | Field | Effect |
 |---|---|
 | `actors` | 2 tới 5 máy, từ trái sang phải |
-| `steps[].title`, `text` | lời của bước, trong thanh bước ở đáy hình |
+| `steps[].title`, `text` | lời của bước: ngang hàng với bước ở khung rộng, trong thanh bước ở khung hẹp |
 | `rows: from`, `to`, `text` | một tin; `reply`: trả lời; `lost`: mất giữa đường |
 | `rows: at`, `text` | việc một máy tự làm |
 | `rows: alt`, `else`, `end` | mở khung rẽ nhánh, nhánh kế (bao nhiêu cũng được), đóng khung |
@@ -1873,7 +1881,7 @@ Dùng cho một chuỗi điều kiện: trả lời Có thì đi tiếp xuống,
 <figure class="k-viz k-uml-decision">
   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Activity</span>May this book leave?</h3></header>
   <script type="application/json">{"label":"Điều kiện để mượn được sách","sections":[{"title":"Người đọc","code":"Account","icon":"phone","nodes":[{"kind":"start","text":"Bấm Mượn"},{"kind":"ask","text":"Thẻ còn hạn?","exits":["Mời gia hạn thẻ"]}]},{"title":"Cuốn sách","code":"Loans","icon":"server","nodes":[{"kind":"ask","text":"Còn bản nào?","exits":["Xếp hàng chờ","Gợi ý cuốn khác"]},{"kind":"act","text":"Ghi phiếu mượn","main":true},{"kind":"end","text":"Xong"}]}]}</script>
-  <figcaption class="k-viz__caption">Bấm một ô để thấy đường đi tới nó. Ô đậm là việc chính.</figcaption>
+  <figcaption class="k-viz__caption">Bấm một ô để thấy đường đi tới nó.</figcaption>
 </figure>
 ```
 
@@ -1953,6 +1961,43 @@ Dùng cho một app chia theo tầng: tầng trên gọi tầng dưới. Hình c
 | `classes{}` | `name`, `sub`, `icon`, `info`, `main` |
 | `links[].kind`, `n` | `own` chứa, `use` dùng tới, `make` sinh ra; số lượng ở đầu `to` |
 | `call` | chữ trên mũi tên giữa hai tầng đầu, mặc định “gọi xuống” |
+
+### Data contract — `contract.css`, `contract.js` <!-- #contract -->
+
+Demo: [kit.html#contract](kit.html#contract)
+
+Dùng để kể một cấu trúc dữ liệu: có cột gì, kiểu gì, giới hạn gì và ai chặn, kèm một hai dòng mẫu. Khối lồng mở ngay tại chỗ, có đường dẫn để quay lại. Một file dữ liệu dùng cho nhiều hình của trang; sửa một chỗ là mọi nơi đổi theo.
+
+```html
+<figure class="k-viz k-contract">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Data</span>What a loan looks like</h3></header>
+  <script type="application/json">{"contract": "data/library-contract.json", "show": ["loan", "scan"]}</script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `contract` | đường dẫn file dữ liệu, tính từ trang; hoặc chính dữ liệu ấy |
+| `show` | `[id…]`: xem vài cấu trúc, mỗi cấu trúc một tab |
+| `index` | `true`: bảng mọi cấu trúc và đường mang nó |
+| `fields` | `[{ "name", "at": ["loan.id"…] }]`: cùng một thứ nằm ở những cột nào |
+
+File dữ liệu:
+
+| Field | Effect |
+|---|---|
+| `structures{}` | `title`, `kind` (một đơn vị là gì), `fields`, `samples`, `sample_origin`, `limits_overall`, `notes` |
+| `structures{}.fields[]` | `name`, `type`, `unit`, `nullable`, `key` (`PK`, `FK`), `limit`, `enforced_by` (ai chặn), `values` (các giá trị được phép), `default`, `offset` và `size` (byte), `meaning`, `source` (chỗ trong code, hiện khi bấm Where in code) |
+| `unused`, ở cột hoặc cả cấu trúc | nhãn “Not used yet”: có gửi mà chưa ai đọc; viết lý do hoặc `true` |
+| khối lồng | tên có dấu chấm (`data.strokes[].kind`), hoặc `fields` trong cột, hoặc `ref` là id của một cấu trúc khác; không có `ref` thì dò tên trong `type` |
+| `paths[]` | `id`, `from`, `to`, `use_case`, `transport`, `when`, `structures`: đường nào mang cấu trúc nào |
+| `places`, `legend.enforced_by` | tên của mỗi máy trong `from`, `to`; lời giải thích từng nhãn ai chặn |
+| `checked_at_commit`, `checked_on` | phần tử trống có `data-k-as-of="<file>"` hiện “Matches the code as of …” |
+
+- `uml-map` có `contract`: bấm một đường thì bảng dữ liệu của đường ấy hiện dưới hình. Đường ghép với `paths` theo hai máy (id hoặc tên) và use case: tên trên đường, hoặc tên trong `also` của link khi không muốn ghi lên hình. Một đường mang nhiều use case thì có một hàng tab cho use case, một hàng cho cấu trúc. Path không có đường cùng chiều thì nằm ở đường chiều ngược lại, kèm dòng Direction. Đường `todo` hiện “No format yet”. `cases`: `{ tên use case: link }`. Có path mà không có đường thì kit báo ở console khi chạy ở máy.
+- `uml-class` có `contract`: lớp có `structure` lấy cột từ file.
+- Link `#data-<id>` mở cấu trúc ấy, `#data-<id>.<cột lồng>` mở thẳng khối lồng. Nơi nghe link: `uml-map` có `contract`, không có thì hình `show` đầu tiên.
+- In ra giấy: nơi nghe link in đủ mọi cấu trúc, mọi tầng.
 
 ## Kit.viz
 
@@ -2058,6 +2103,7 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 - Chuyển động khi rê chuột vào hình: quầng tự nở; nét đứt có class `k-dash-flow` chảy chậm theo chiều vẽ. `V.hop`, và `V.bez`, `V.vector`, cạnh `V.graph` có `dash`,
   tự có class ấy; `V.line` thì thêm `flow: true`. Đổi chiều: `--k-flow-dir: reverse` trên phần tử. Vạch tham chiếu, trục thì để yên. Kit tự tắt khi
   `prefers-reduced-motion` hoặc máy không có chuột.
+- Ngoại lệ: bộ sơ đồ [`uml-*`](#uml) cho nét đứt chảy ngay khi mở trang, vì chiều chảy là chiều gửi dữ liệu.
 
 ### Ready-made figures — `Kit.viz` <!-- #viz-helpers #hinh-dung-san-trong-kit-viz -->
 

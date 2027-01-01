@@ -41,6 +41,7 @@ Tên có tiền tố ngành (`stat-`, `hist-`…) là `name` của khối `data-
 | Quy trình qua tay những ai, rẽ ở đâu? | `uml-activity` có làn; một chuỗi điều kiện: `uml-decision` | `flow` |
 | Đang ở trạng thái nào, vì sao chuyển? | `uml-state` | `flow` |
 | Các lớp, các bảng nối với nhau thế nào? | `uml-class` | `table` |
+| Dữ liệu có cột gì, giới hạn gì, ai chặn? | `contract`; của từng đường trong `uml-map`: trường `contract` | `table` chép tay |
 | App chia tầng ra sao, phần nào gọi phần nào? | `uml-layers` | `flow` |
 | Lặp lại theo vòng? | `bio-cycle` | `flow` |
 | Các nhóm chồng nhau ra sao? | `stat-venn` | bảng |
@@ -123,7 +124,7 @@ Số dưới là kinh nghiệm. Có lý do thì được lệch.
 - Mỗi bước đúng một chỗ mang màu điểm (`c2`, class `k-halo`): thứ vừa đổi. Bước nào cũng có, kể cả bước khó nhất.
 - Mỗi lúc một nhóm chuyển động. Nhiều vật phải đi thì đi cùng lúc, cùng hướng, như một khối.
 - Trong một khung, một màu một nghĩa. "Vừa xong" và "sắp tới" là hai nghĩa.
-- Thứ mang nghĩa không được chỉ hiện khi rê chuột, vì màn cảm ứng không có rê. `k-dash-flow` chỉ chạy khi rê: chỉ để trang trí.
+- Thứ mang nghĩa không được chỉ hiện khi rê chuột, vì màn cảm ứng không có rê. `k-dash-flow` chỉ chạy khi rê: chỉ để trang trí. Ngoại lệ: bộ `uml-*`, nét chảy ngay khi mở trang vì chiều chảy là chiều gửi dữ liệu; chiều ấy vẫn có mũi tên và chữ nói.
 
 ## Giữ vết
 

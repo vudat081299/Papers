@@ -1,16 +1,19 @@
-/* components/uml-base.js — phần dùng chung của bộ sơ đồ phân tích thiết kế: uml-key, uml-map, uml-usecase, uml-sequence, uml-activity, uml-decision, uml-state, uml-class, uml-layers.
-   Vẽ ở bề rộng thật, chữ tự xuống dòng, hàng cao theo chữ; khung hẹp hơn NARROW thì mỗi sơ đồ đổi sang bố cục dọc.
-   Máy: icon = person, watch, phone, camera, server, web; chart là một việc không thuộc riêng máy nào. Mỗi máy một màu nhạt (--uml-… trong css/components/uml.css), giống nhau ở mọi sơ đồ.
-   Quy ước: nét liền là đang có; nét đứt (todo: true) là chưa có. Nét đứt không dùng cho việc khác.
+/* components/uml-base.js — phần dùng chung của bộ sơ đồ phân tích thiết kế: uml-map, uml-usecase, uml-sequence, uml-activity, uml-decision, uml-state, uml-class, uml-layers.
+   Vẽ ở bề rộng thật, chữ tự xuống dòng, hàng cao theo chữ; khung hẹp hơn NARROW thì mỗi sơ đồ đổi sang bố cục dọc. Hình của máy: uml-devices.js.
+   Quy ước chung:
+   - Nét mảnh, không mảng màu. Mỗi máy một màu nhấn nhỏ. Mảng đặc màu chữ chỉ dành cho thứ đang chọn.
+   - Nét màu chữ là đang có. Nét đứt màu cam, đứng yên, kèm chữ "Chưa có" (todo: true) là chưa có.
+   - flow: true: đường có thứ đang đi trên đó. Đường đang nói tới thì nét đứt chảy theo chiều vẽ; giảm chuyển động hoặc in ra giấy thì là nét liền. Hình ra khỏi màn hình thì dừng (.is-away).
    Xuất (Kit.umlBase):
-   scene(f, draw, o)  khung svg và ô đọc dưới hình. draw(s) vẽ lại khi bề rộng đổi, trả về chiều cao; s = {W, slim, svg, back, front, spot}
-                      o: {items: [{id, title, tag, text}], hint, keys: [{id, n, text, todo}], begin: id chọn sẵn lúc mở trang, onPick(id)}
+   scene(f, draw, o)  khung svg và ô đọc. draw(s) vẽ lại khi bề rộng đổi, trả về chiều cao; s = {W, slim, svg, back, front, spot}
+                      o: {panel: {el, show(id)} thay cho ô đọc; items: [{id, title, tag, text}], hint, side: ô đọc nằm cạnh hình khi khung rộng từ WIDE (không có thì nằm dưới), keys: [{id, n, text, todo}], begin: id chọn sẵn lúc mở trang, onPick(id)}
    s.spot             làm nổi: add(g, [id…]) ghi phần tử sáng lên cùng các id ấy; hot(g, id, {label, x, y, w, h}) biến thành nút; pick(id), light(id)
-   text, width, wrap, lh, line, head, arrow, box, icon, tile, badge, soon, travel, facts
-   Có thứ đang chọn và hình cao hơn màn hình: ô đọc dính đáy màn hình, có nút đóng (cũng đóng bằng Esc), trang tự cuộn để nó không che thứ vừa bấm. */
+   text, width, wrap, even, lh, line, head, arrow, curve, pill, box, badge, soon
+   Ô đọc nằm dưới hình mà hình cao hơn màn hình: có thứ đang chọn thì ô ấy dính đáy màn hình, có nút đóng (cũng đóng bằng Esc). */
 Kit.define('uml-base', function (Kit) {
   'use strict';
-  var V = Kit.viz, NARROW = 600, ctx = document.createElement('canvas').getContext('2d'), family = {};
+  var V = Kit.viz, NARROW = 600, WIDE = 900, ctx = document.createElement('canvas').getContext('2d'), family = {};
+  var seen = 'IntersectionObserver' in window ? new IntersectionObserver(function (l) { l.forEach(function (e) { e.target.classList.toggle('is-away', !e.isIntersecting); }); }) : null;
 
   /* ---------- chữ ---------- */
   function face(o) {
@@ -31,6 +34,12 @@ Kit.define('uml-base', function (Kit) {
     });
     return out;
   }
+  /** Như wrap, các dòng dài gần bằng nhau: không để một chữ lẻ ở dòng cuối. */
+  function even(s, w, o) {
+    var out = wrap(s, w, o), n = out.length, next;
+    for (var k = w - 8; n > 1 && k > w * .45; k -= 8) { next = wrap(s, k, o); if (next.length > n || next.some(function (l) { return width(l, o) > w; })) break; out = next; }
+    return out;
+  }
   function lh(o) { return Math.round((o.size || 14) * 1.32); }
   /** Chữ nhiều dòng; y là mép trên. o: {w, size, bold, mono, anchor, cls, halo: viền nền quanh chữ khi chữ nằm trên đường} → {w, h}. */
   function text(g, x, y, s, o) {
@@ -44,79 +53,64 @@ Kit.define('uml-base', function (Kit) {
 
   /* ---------- nét ---------- */
   function toward(p, q, a) { var L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0] + (q[0] - p[0]) / L * a, p[1] + (q[1] - p[1]) / L * a]; }
-  /** Đường gấp khúc bo góc qua các điểm. o: {r, todo, cls}. */
+  function stroke(g, d, o) { return V.el('path', { d: d, class: 'k-uml__line' + (o.todo ? ' is-todo' : o.flow ? ' k-uml__flow' : '') + (o.cls ? ' ' + o.cls : '') }, g); }
+  /** Đường gấp khúc bo góc qua các điểm. o: {r, todo, flow, cls}. */
   function line(g, pts, o) {
     o = o || {};
     pts = pts.filter(function (p, i) { return !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > .5; });
-    var r = o.r == null ? 9 : o.r, d = 'M' + pts[0];
+    var r = o.r == null ? 12 : o.r, d = 'M' + pts[0];
     for (var i = 1; i < pts.length; i++) {
       var p = pts[i], q = pts[i - 1], n = pts[i + 1];
       if (!n) { d += 'L' + p; break; }
       var a = Math.min(r, Math.hypot(p[0] - q[0], p[1] - q[1]) / 2), b = Math.min(r, Math.hypot(n[0] - p[0], n[1] - p[1]) / 2);
       d += 'L' + toward(p, q, a) + 'Q' + p + ' ' + toward(p, n, b);
     }
-    return V.el('path', { d: d, class: 'k-uml__line' + (o.cls ? ' ' + o.cls : ''), 'stroke-dasharray': o.todo ? '5 4' : null }, g);
+    return stroke(g, d, o);
   }
-  /** Đầu mũi tên tại (x, y), hướng (dx, dy). kind: bỏ trống là tam giác đặc; 'open' hai nét; 'own' hình thoi đặc, đuôi ở (x, y). */
+  /** Đầu mũi tên tại (x, y), hướng (dx, dy). kind: bỏ trống là tam giác đặc; 'open' hai nét; 'own' hình thoi, đuôi ở (x, y). */
   function head(g, x, y, dx, dy, kind) {
-    if (kind === 'own') return V.el('path', { d: 'M' + [x, y] + 'L' + [x + dx * 8 - dy * 5, y + dy * 8 + dx * 5] + 'L' + [x + dx * 16, y + dy * 16] + 'L' + [x + dx * 8 + dy * 5, y + dy * 8 - dx * 5] + 'Z', class: 'k-uml__head' }, g);
-    var s = 8, a = [x - dx * s - dy * s * .5, y - dy * s + dx * s * .5], b = [x - dx * s + dy * s * .5, y - dy * s - dx * s * .5];
-    return V.el('path', { d: 'M' + a + 'L' + [x, y] + 'L' + b + (kind === 'open' ? '' : 'Z'), class: kind === 'open' ? 'k-uml__line' : 'k-uml__head' }, g);
+    function at(a, b) { return [x + dx * a - dy * b, y + dy * a + dx * b]; }
+    if (kind === 'own') return V.el('path', { d: 'M' + [x, y] + 'L' + at(7, 4.500) + 'L' + at(14, 0) + 'L' + at(7, -4.500) + 'Z', class: 'k-uml__head' }, g);
+    return V.el('path', { d: 'M' + at(-7.500, 4) + 'L' + [x, y] + 'L' + at(-7.500, -4) + (kind === 'open' ? '' : 'Z'), class: kind === 'open' ? 'k-uml__line' : 'k-uml__head' }, g);
   }
   /** Mũi tên: đường và đầu, hướng lấy từ đoạn cuối. o: như line, thêm head: kind. */
   function arrow(g, pts, o) {
     o = o || {};
     var n = pts.length, p = pts[n - 1], q = pts[n - 2], L = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, dx = (p[0] - q[0]) / L, dy = (p[1] - q[1]) / L;
-    var e = line(g, pts.slice(0, -1).concat([[p[0] - dx * 2, p[1] - dy * 2]]), o);
+    var e = line(g, pts.slice(0, -1).concat([[p[0] - dx * 3, p[1] - dy * 3]]), o);
     head(g, p[0], p[1], dx, dy, o.head);
     return e;
   }
-  function box(g, x, y, w, h, o) { o = o || {}; return V.el('rect', { x: x, y: y, width: w, height: h, rx: o.r == null ? 9 : o.r, class: 'k-uml__box' + (o.cls ? ' ' + o.cls : ''), 'stroke-dasharray': o.todo ? '5 4' : null }, g); }
-
-  /* ---------- máy ---------- */
-  var TONES = { person: 'person', watch: 'watch', phone: 'phone', camera: 'phone', server: 'server', web: 'web', chart: 'person' };
-  /** Hình vẽ nét của một máy, tâm (x, y), cỡ gốc khoảng 24px. */
-  function icon(g, kind, x, y, scale) {
-    var k = V.el('g', { class: 'k-uml__icon', transform: 'translate(' + x + ',' + y + ') scale(' + (scale || 1) + ')' }, g);
-    function p(d, c) { V.el('path', { d: d, class: c }, k); }
-    function r(a, b, w, h, rx) { V.el('rect', { x: a, y: b, width: w, height: h, rx: rx }, k); }
-    if (kind === 'person') { V.el('circle', { cx: 0, cy: -4.500, r: 4.500 }, k); p('M-8.500,10C-8.500,1.500 8.500,1.500 8.500,10'); }
-    else if (kind === 'watch') { p('M-3.800,-7.500L-3,-12H3L3.800,-7.500M-3.800,7.500L-3,12H3L3.800,7.500'); r(-7, -7.500, 14, 15, 4.500); p('M0,-3V.5L2.500,2'); }
-    else if (kind === 'phone') { r(-6.500, -11.500, 13, 23, 3.500); p('M-2,8.300H2'); }
-    else if (kind === 'camera') { r(-11, -7, 15, 14, 3.500); p('M4,-1.500L10.500,-5.500V5.500L4,1.500'); }
-    else if (kind === 'server') { V.el('ellipse', { cx: 0, cy: -7.500, rx: 9, ry: 3.500 }, k); p('M-9,-7.500V7.500C-9,12.200 9,12.200 9,7.500V-7.500M-9,0C-9,4.700 9,4.700 9,0'); }
-    else if (kind === 'web') { r(-12, -9.500, 24, 19, 3.500); p('M-12,-4.500H12M-6.500,5.500V1M-1.500,5.500V-1M3.500,5.500V2.500'); }
-    else if (kind === 'chart') p('M-10,-10V10H10M-5,5V0M1,5V-6M7,5V-2');
-    return k;
+  /** Mũi tên cong từ a tới b; p, q là hai điểm kéo. Trả về điểm giữa đường. */
+  function curve(g, a, p, q, b, o) {
+    var L = Math.hypot(b[0] - q[0], b[1] - q[1]) || 1, dx = (b[0] - q[0]) / L, dy = (b[1] - q[1]) / L;
+    stroke(g, 'M' + a + 'C' + p + ' ' + q + ' ' + [b[0] - dx * 3, b[1] - dy * 3], o || {});
+    head(g, b[0], b[1], dx, dy);
+    return [(a[0] + 3 * p[0] + 3 * q[0] + b[0]) / 8, (a[1] + 3 * p[1] + 3 * q[1] + b[1]) / 8];
   }
-  /** Ô vuông bo góc mang hình của máy; r là nửa cạnh. */
-  function tile(g, kind, x, y, r) {
-    var k = V.el('g', { class: 'k-uml__tile', 'data-tone': TONES[kind] }, g);
-    V.el('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, rx: kind === 'person' ? r : r * .6 }, k);
-    icon(k, kind, x, y, r / 20);
-    return k;
+  function box(g, x, y, w, h, o) { o = o || {}; return V.el('rect', { x: x, y: y, width: w, height: h, rx: o.r == null ? 10 : o.r, class: 'k-uml__box' + (o.todo ? ' is-todo' : '') + (o.cls ? ' ' + o.cls : '') }, g); }
+  /** Chữ trên một viên cùng màu nền; khi nút chứa nó đang được chọn, viên tô đặc và chữ đảo màu. Như text, (x, y) là mép trên của chữ. → {x, y, w, h} của viên. */
+  function pill(g, x, y, s, o) {
+    var r = V.el('rect', { class: 'k-uml__pill' }, g), t = text(g, x, y, s, o), px = 9, py = 3, left = o.anchor === 'middle' ? x - t.w / 2 : o.anchor === 'end' ? x - t.w : x, b = { x: left - px, y: y - py, w: t.w + 2 * px, h: t.h + 2 * py };
+    ['x', 'y'].forEach(function (k) { r.setAttribute(k, b[k]); }); r.setAttribute('width', b.w); r.setAttribute('height', b.h); r.setAttribute('rx', Math.min(12, b.h / 2));
+    return b;
   }
-  /** Số trong vòng tròn. */
+  /** Số nhỏ của một mũi tên hay một bước. */
   function badge(g, x, y, n, r) {
     var k = V.el('g', { class: 'k-uml__no' }, g);
     V.el('circle', { cx: x, cy: y, r: r || 10 }, k);
     text(k, x, y - 8, String(n), { size: 12, bold: true, anchor: 'middle' });
     return k;
   }
-  /** Nhãn "Chưa có", giữa là x, mép trên y. */
-  function soon(g, x, y) {
-    var s = Kit.t('Not built'), w = width(s, { size: 12, bold: true }) + 14;
-    V.el('rect', { x: x - w / 2, y: y, width: w, height: 18, rx: 9, class: 'k-uml__soon' }, g);
-    text(g, x, y + 1.500, s, { size: 12, bold: true, anchor: 'middle', cls: 'is-hot' });
-  }
+  /** Chữ "Chưa có", giữa là x, mép trên y. */
+  function soon(g, x, y) { text(g, x, y, Kit.t('Not built'), { size: 12.500, bold: true, anchor: 'middle', cls: 'is-hot' }); }
 
   /* ---------- làm nổi phần tử liên quan ---------- */
   function spot(f, onPick) {
     var parts = [], hots = [], pinned = null, soft = false, svg = null, api;      // soft: chọn sẵn lúc mở trang, chưa làm mờ gì
     function light(id) {
       if (!svg) return;
-      if (soft && id === pinned) id = null;
-      svg.classList.toggle('is-lit', id != null);
+      svg.classList.toggle('is-lit', id != null && !(soft && id === pinned));
       parts.forEach(function (p) { p[0].classList.toggle('is-on', id != null && p[1].indexOf(id) >= 0); });
     }
     function mark() {
@@ -146,23 +140,37 @@ Kit.define('uml-base', function (Kit) {
 
   /* ---------- ô đọc dưới hình ---------- */
   function reader(f, o, pick) {
+    if (o.panel) return panel(f, o.panel, pick);
     var info = f.info(o.items, o.hint), keys = o.keys && o.keys.length ? keyList(o.keys, pick) : null;
     var close = Kit.h('button', { class: 'k-icbtn k-icbtn--ghost k-uml__close', type: 'button', 'aria-label': Kit.t('Close'), html: Kit.icon('close'), onclick: function () { pick(null); } });
     var box = Kit.h('div', { class: 'k-uml__read' }, [info, close]);
     V.ui(f.fig, { ui: keys ? [keys, box] : [box] });
     f.fig.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('is-open')) pick(null); });
+    /* Lời đang hiện dài hơn ô thì báo còn chữ ở dưới. */
+    function more() { var on = Kit.$('.is-on', info); info.classList.toggle('is-more', !!on && on.offsetHeight > info.clientHeight + 4); }
+    new ResizeObserver(more).observe(info);
     return {
       show: function (id, open) {
         var k = o.items.findIndex(function (x) { return x.id === id; });
-        info.show(k < 0 ? null : k); info.scrollTop = 0;
+        info.show(k < 0 ? null : k); info.scrollTop = 0; more();
         if (keys) keys.show(id);
         box.classList.toggle('is-open', !!open && k >= 0);
       },
-      /** Cuộn trang vừa đủ để ô đọc không che thứ vừa bấm. */
+      /** Cuộn trang vừa đủ để ô đọc không che thứ vừa bấm; ô đọc đứng cạnh hình thì không phải cuộn. */
       clear: function (g) {
         var top = box.getBoundingClientRect().top, all = g.getBoundingClientRect(), r = all.height < top - 100 ? all : (Kit.$('.k-uml__no', g) || g).getBoundingClientRect(), over = Math.min(r.bottom + 10 - top, r.top - 84);
-        if (over > 0 && r.bottom > 0) window.scrollBy({ top: over, behavior: V.reduced ? 'auto' : 'smooth' });
+        if (over > 0 && r.bottom > 0 && box.getBoundingClientRect().left < f.stage.getBoundingClientRect().right - 10) window.scrollBy({ top: over, behavior: V.reduced ? 'auto' : 'smooth' });
       }
+    };
+  }
+  /** Ô đọc do hình tự dựng (bảng dữ liệu): dài ngắn tự do nên không dính đáy; chọn xong mà đầu ô còn ở cuối màn hình thì cuộn cho nó lên. */
+  function panel(f, p, pick) {
+    var box = Kit.h('div', { class: 'k-uml__read k-uml__panel' }, p.el);
+    V.ui(f.fig, { ui: [box] });
+    f.fig.addEventListener('keydown', function (e) { if (e.key === 'Escape' && f.stage.contains(e.target)) pick(null); });
+    return {
+      show: function (id) { p.show(id); },
+      clear: function () { var over = box.getBoundingClientRect().top - innerHeight * .55; if (over > 0) window.scrollBy({ top: over, behavior: V.reduced ? 'auto' : 'smooth' }); }
     };
   }
   /** Danh sách số và tên ngắn, mỗi mục một nút; chỉ hiện khi khung hẹp, lúc trên hình chỉ còn số. */
@@ -175,8 +183,13 @@ Kit.define('uml-base', function (Kit) {
 
   /* ---------- khung vẽ ---------- */
   function scene(f, draw, o) {
-    var s = {}, read = o && o.items ? reader(f, o, function (id) { s.spot.pick(id); }) : null;
+    var s = {}, read = o && (o.items || o.panel) ? reader(f, o, function (id) { s.spot.pick(id); }) : null;
     f.fig.classList.add('k-uml');
+    /* Khung đủ rộng (.is-wide): ô đọc hoặc lời của bước đứng cạnh hình. Đang ẩn trong tab thì tạm đoán theo màn hình. */
+    function breadth() { var w = f.fig.clientWidth || (s.svg ? 0 : innerWidth - 64); if (w) f.fig.classList.toggle('is-wide', w >= WIDE); }
+    breadth(); new ResizeObserver(breadth).observe(f.fig);
+    if (o && o.side) f.fig.classList.add('k-uml--side');
+    if (seen) seen.observe(f.fig);
     s.spot = spot(f, function (id, g) {
       if (read) { read.show(id, true); if (g) read.clear(g); }
       if (o && o.onPick) o.onPick(id);
@@ -190,21 +203,10 @@ Kit.define('uml-base', function (Kit) {
       var h = Math.ceil(draw(s));
       svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); svg.setAttribute('height', h);
       s.spot.restore();
-    }, { min: 280, max: 940 });
+    }, { min: 280, max: 1216 });
     if (o && o.begin != null) { s.spot.begin(o.begin); read.show(o.begin); }
     return s;
   }
-  /** Chấm chạy dọc một đường, cho thấy chiều. Trả về hàm dừng. */
-  function travel(svg, path, ms) {
-    if (V.reduced || !path) return function () {};
-    var L = path.getTotalLength(), dot = V.el('circle', { r: 5, class: 'k-uml__dot' }, svg);
-    var run = V.tween(0, L, ms || 700, function (v) { var p = path.getPointAtLength(v); dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); });
-    run.then(function () { dot.remove(); });
-    return function () { run.cancel(); dot.remove(); };
-  }
 
-  /** [[nhãn, lời]…] thành hàng cột cho f.info. */
-  function facts(list) { return Kit.h('span', { class: 'k-uml__facts' }, list.map(function (x) { return Kit.h('span', null, [Kit.h('b', null, x[0]), x[1]]); })); }
-
-  return { NARROW: NARROW, TONES: TONES, width: width, wrap: wrap, lh: lh, text: text, line: line, head: head, arrow: arrow, box: box, icon: icon, tile: tile, badge: badge, soon: soon, scene: scene, travel: travel, facts: facts };
+  return { NARROW: NARROW, WIDE: WIDE, width: width, wrap: wrap, even: even, lh: lh, text: text, line: line, head: head, arrow: arrow, curve: curve, pill: pill, box: box, badge: badge, soon: soon, scene: scene };
 });

@@ -65,6 +65,7 @@
 ["general","uml-state","State diagram","state machine trang thai may trang thai chuyen trang thai transition vong doi life cycle status uml su kien"],
 ["general","uml-class","Class diagram","class diagram so do lop er entity relationship database bang du lieu khoa chinh khoa ngoai schema thuoc tinh quan he module table"],
 ["general","uml-layers","Layer diagram","layer diagram so do tang kien truc phan tang layered architecture tang giao dien tang du lieu module package dependency phu thuoc goi xuong clean architecture"],
+["general","contract","Data contract","data contract schema cau truc du lieu cot kieu gioi han rang buoc khoa chinh null mau json api bang column type limit constraint sample data dictionary tu dien du lieu"],
 ["general","demo-chart-bar","Bar chart","bieu do cot thanh ngang bar column chart so lieu csv table data excel so sanh xep hang ranking"],
 ["general","demo-chart-groups","Grouped, stacked","bieu do cot nhom chong grouped stacked bar percent so sanh nhieu chuoi simpson"],
 ["general","demo-chart-line","Line chart","bieu do duong line chart nhieu duong time series thoi gian xu huong dong thoi gian timeline chuoi thoi gian"],

@@ -17,7 +17,7 @@ const FIGS = figures();                                                    // t�
 const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /* Ô trong kit.html khác tên khối JSON tương ứng (null: ô trùng tên mà không phải khối ấy). */
-const BLOCK = { callouts: 'callout', blocks: 'compare', definitions: 'defs', expand: 'details', codeblock: 'code', multi: 'quiz', labelled: 'data-figure', 'data-check': 'data-figure', 'uml-map': 'data-figure', 'uml-usecase': 'data-figure', 'uml-sequence': 'data-figure', 'uml-activity': 'data-figure', 'uml-decision': 'data-figure', 'uml-state': 'data-figure', 'uml-class': 'data-figure', 'uml-layers': 'data-figure', footnotes: 'refs', sheet: 'table', slider: null, tokens: null, 'demo-tokens': 'tokens' };
+const BLOCK = { callouts: 'callout', blocks: 'compare', definitions: 'defs', expand: 'details', codeblock: 'code', multi: 'quiz', labelled: 'data-figure', 'data-check': 'data-figure', 'uml-map': 'data-figure', 'uml-usecase': 'data-figure', 'uml-sequence': 'data-figure', 'uml-activity': 'data-figure', 'uml-decision': 'data-figure', 'uml-state': 'data-figure', 'uml-class': 'data-figure', 'uml-layers': 'data-figure', contract: 'data-figure', footnotes: 'refs', sheet: 'table', slider: null, tokens: null, 'demo-tokens': 'tokens' };
 /* CSS nền, không phải thứ để chọn: không đòi có mục trong kit.html. */
 const BASE = new Set(['data-figure', 'field-switch', 'nav', 'preview', 'scroll-hint', 'scroll-progress', 'sidenav', 'specimen', 'theme-toggle', 'token-sheet']);
 

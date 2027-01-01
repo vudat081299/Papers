@@ -269,13 +269,7 @@ Kit.define('markdown', function (Kit) {
     });
     if (Kit.toc && Kit.toc.rebuild) Kit.toc.rebuild();
   }
-  function showTab(el) {
-    var panel = el.closest('.k-tabs__panel');
-    if (!panel || !panel.hidden || !Kit.tabs) return;
-    var root = panel.closest('.k-tabs');
-    var panels = Kit.$$('.k-tabs__panel', root).filter(function (p) { return p.closest('.k-tabs') === root; });
-    Kit.tabs.select(root, panels.indexOf(panel));
-  }
+  function showTab(el) { if (Kit.tabs) Kit.tabs.reveal(el); }
   /* Mở tab chứa neo, bỏ lọc nếu neo đang bị ẩn, rồi cuộn tới. */
   function reveal(id) {
     var el = id && document.getElementById(id);

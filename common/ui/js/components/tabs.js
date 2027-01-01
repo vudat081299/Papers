@@ -1,6 +1,7 @@
 /* components/tabs.js — <div class="k-tabs"><div class="k-tabs__list"><button class="k-tabs__tab">A</button>…</div>
    <div class="k-tabs__panel">…</div>…</div>. Tab thứ n ↔ panel thứ n. Kit gắn role, aria, phím ← → Home End.
-   data-k-tab-default="2" chọn tab mở đầu (đếm từ 1). Phát k:tabs {index, el}. Xuất: Kit.tabs.select(root, index). */
+   data-k-tab-default="2" chọn tab mở đầu (đếm từ 1). Link #id trỏ tới một panel hay thứ nằm trong panel đang ẩn thì tab ấy tự mở, kể cả tab lồng nhau.
+   Phát k:tabs {index, el}. Xuất: Kit.tabs.select(root, index), Kit.tabs.reveal(el) → có phải mở tab nào không. */
 Kit.define('tabs', function (Kit) {
   'use strict';
   function parts(root) {
@@ -22,9 +23,25 @@ Kit.define('tabs', function (Kit) {
     Kit.emit('tabs', { index: i, el: root });
     dispatchEvent(new Event('resize'));
   }
+  /** Mở mọi tab đang che el, từ ngoài vào trong. */
+  function reveal(el) {
+    var list = [], p = el && el.closest('.k-tabs__panel');
+    while (p) { if (p.hidden) list.unshift(p); p = p.parentElement.closest('.k-tabs__panel'); }
+    list.forEach(function (p) { var root = p.closest('.k-tabs'); select(root, parts(root).panels.indexOf(p)); });
+    return list.length > 0;
+  }
+  function follow() {
+    var id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* hash hỏng */ }
+    var t = id && document.getElementById(id);
+    if (t && reveal(t)) { t.scrollIntoView(); if (Kit.anchor) Kit.anchor.start(1500); }      // hình trong tab vừa mở còn vẽ lại: giữ đích đứng yên
+  }
   return {
-    select: select,
-    init: function () { this.mount(document); },
+    select: select, reveal: reveal,
+    init: function () {
+      this.mount(document); follow();
+      addEventListener('hashchange', follow);
+      document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) follow(); });      // bấm lại link của neo đang mở
+    },
     mount: function (scope) {
       Kit.$$('.k-tabs', scope).filter(function (r) { return !Kit.$('.k-tabs__list[role]', r); }).forEach(function (root) {
         var p = parts(root), list = Kit.$('.k-tabs__list', root);
