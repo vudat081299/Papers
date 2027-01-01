@@ -90,7 +90,7 @@ Danh sách trên Watch (Đồng bộ, Buổi, Chi tiết): hàng là `cardRow()`
 
 ## Component
 
-Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/Shared/Design/`, `app/Phone/Design/`; các khung của màn quay ở `Capture/FieldLayout.swift`, `Capture/FieldParts.swift`.
+Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/Shared/Design/`, `app/Phone/Design/`; mảnh chỉ màn quay dùng ở `Capture/FieldParts.swift`. Chỉ iPhone dùng thì đặt ở `Phone/Design/`.
 
 | Cần vẽ | Dùng |
 |---|---|
@@ -114,6 +114,9 @@ Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/
 | Một cài đặt trên thẻ: tên, vài lựa chọn, câu giải thích | `OptionRow` |
 | Công tắc bật, tắt | `switchLook()` |
 | Nút tròn trên nền tối | `RoundIcon`; trên thanh tiêu đề (`.toolbar`) thì `BarIcon`, vì từ iOS 26 thanh ấy tự vẽ nền kính |
+| Ô nhập có tên ở trên | `FieldFrame` |
+| Kết quả một cú ở cuối hàng | `OutcomeTag` |
+| Độ to của tiếng so với mức tối thiểu | `SoundMeter` |
 | Nút bắt đầu, dừng ghi | `RecordLabel` |
 | Nút đang chờ | `BusyLabel` |
 | Thanh cho biết được bao nhiêu phần | `ShareBar`, cả hai máy |

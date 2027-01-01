@@ -17,7 +17,7 @@ Sơ đồ cả hệ thống, use case, sequence, state, class, bảng dữ liệ
 |---|---|
 | `app/TennisCore/` | mọi phép tính của app, Swift thuần, chạy được trên Linux |
 | `app/Watch/`, `app/Phone/` | hai app SwiftUI |
-| `app/Shared/` | log, tên máy, chữ, cách viết số và ngày, màu, mặt sân, nút: biên dịch vào cả hai app |
+| `app/Shared/` | log, tên máy, chữ, cách viết số và ngày, màu, nút, vòng buổi chơi: biên dịch vào cả hai app |
 | `app/project.yml` | mô tả project Xcode cho XcodeGen |
 | `backend/` | máy chủ giữ tài khoản và số liệu của buổi: bảng, luật truy cập, cách mở, phép thử |
 | `analysis/` | đọc phiên, EDA, báo cáo, dạy model, xuất Core ML (Python) |

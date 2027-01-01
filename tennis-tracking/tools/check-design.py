@@ -24,6 +24,8 @@ RULES = [
     (r'CardPart[^\n]*\{\s*Text\([^\n]*\)\s*Choice\(', 'OptionRow'),
     (r'NavigationStack \{\s*ScrollView \{', 'SheetPage'),
     (r'AnyLayout\(HStackLayout\(spacing: Space\.xl\)\) : AnyLayout\(VStackLayout', 'WordsAndButtons'),
+    (r'smallPrint\(\)\.accessibilityHidden\(true\)\s*\n[^\n]*\.inputField\(\)', 'FieldFrame'),
+    (r'foregroundStyle\(outcome\.ink\)\s*\.fixedSize\(\)', 'OutcomeTag'),
 ]
 # Có lý do để vẽ riêng: Text ghép với Text thì không nhận modifier của View.
 ALLOWED = re.compile(r' \+ Text\(')
@@ -33,8 +35,6 @@ for path in sorted(SCREENS.rglob('*.swift')):
     text = path.read_text(encoding='utf-8')
     for pattern, component in RULES:
         for found in re.finditer(pattern, text):
-            if component == 'WordsAndButtons' and path.name == 'FieldLayout.swift':
-                continue
             start = text.rfind('\n', 0, found.start()) + 1
             if ALLOWED.search(text[start:text.find('\n', found.end())]):
                 continue
