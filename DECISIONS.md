@@ -173,7 +173,7 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Mất**: người chưa có năm sinh trong Cài đặt hay app Sức khoẻ thì chưa có vùng nhịp tim.
 - **Xem lại khi**: đo được trên sân thật quãng đường nào đúng hơn.
 
-## 22. Quay tennis tiết kiệm: giảm hình lúc nghỉ theo block hai phút, không bỏ hẳn
+## 22. Quay tennis tiết kiệm: giảm hình lúc nghỉ theo block một phút, không bỏ hẳn
 
 - **Chọn**: hình chờ trong bộ nhớ tới khi Watch kịp gửi, rồi lúc nghỉ chỉ giữ vài hình mỗi giây; tiếng và giờ giữ nguyên.
 - **Phương án khác**: bỏ hẳn lúc nghỉ; quyết định sau vài giây, không chờ Watch; nén lại sau buổi.
@@ -188,3 +188,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: quay dưới đèn không nhấp nháy, ở 30 lẫn 60 hình mỗi giây; hình trong nhà sáng và ít nhiễu hơn.
 - **Mất**: thêm một lựa chọn phải hiểu; ở mặc định, dưới đèn bóng và tay vợt nhoè hơn 1/240 giây. Nơi dùng điện 60 Hz vẫn có thể nháy nhẹ.
 - **Xem lại khi**: máy tìm người, tìm bóng dưới đèn kém đi rõ rệt, hoặc có người dùng ở nước điện 60 Hz.
+
+## 24. Chỗ đặt iPhone ở app tennis: một điểm kéo trên sân, không phải danh sách chỗ
+
+- **Chọn**: người chơi kéo hình iPhone trên sân nhỏ tới chỗ đặt; app suy ra máy nhìn từ phía sau hay phía trước, vẽ sẵn vạch để kéo và nói một câu về chỗ ấy.
+- **Phương án khác**: chọn sau góc hay ở lưới, trái hay phải, rồi xoay máy cho trùng khung đứt nét. Đã dùng: người đặt máy ở giữa hay bên hông không có gì để chọn, và khung không khớp.
+- **Được**: đặt đâu cũng quay được; bốn chấm bắt đầu gần chỗ đúng.
+- **Mất**: không còn khung để canh máy trước khi kéo vạch; chỗ kém vẫn dùng được, chỉ có một câu nhắc.
+- **Xem lại khi**: người dùng hay đặt ở chỗ kém, hoặc vạch vẽ sẵn lệch nhiều so với vạch thật.

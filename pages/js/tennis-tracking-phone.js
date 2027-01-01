@@ -1,6 +1,6 @@
 /* pages/js/tennis-tracking-phone.js — viz-phone-app: máy iPhone bấm thử, tab Buổi chơi, một buổi, danh sách cú; nạp sau cùng vì mở màn đầu tiên.
    Dữ liệu: -phone-data.js; mảnh dùng lại: -phone-parts.js, -phone-charts.js; hình: -phone-film.js; một cú, chấm: -phone-stroke.js; Trả lời, Tập: -phone-answers.js;
-   đoạn có bóng, nhịp tim: -phone-plays.js; một buổi quay: -phone-capture.js, -marking.js, -options.js; Thể lực: -phone-health.js; xem trực tiếp: -phone-live.js; Cài đặt, tài khoản: -phone-account.js.
+   đoạn có bóng, nhịp tim: -phone-plays.js; một buổi quay: -phone-capture.js, -place.js, -marking.js, -options.js; Thể lực: -phone-health.js; xem trực tiếp: -phone-live.js; Cài đặt, tài khoản: -phone-account.js.
    Vẽ theo tennis-tracking/app/Phone/Features/Sessions và Features/Review. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';

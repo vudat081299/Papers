@@ -310,9 +310,18 @@ html.k-pointer :is(.tt-curve, .tt-seek):has(input:focus-visible) { outline: none
 .tt-sheet { display: grid; gap: 8px; box-sizing: border-box; width: 100%; padding: 10px var(--pad) 26px; border-radius: 28px 28px 0 0; background: var(--tt-bg); }
 .tt-more { appearance: none; border: 0; font: 700 20px/1 var(--sans); text-align: center; text-align-last: center; cursor: pointer; }
 .tt-more option { background: var(--tt-surface); color: var(--tt-ink); font-size: 15px; }
-.tt-seg { display: grid; grid-template-columns: 1fr 1.35fr; padding: 4px; border-radius: 24px; background: var(--tt-tile); }
-.tt .tt-seg button { min-height: 44px; padding: 0 8px; border-radius: 20px; font-size: 13.5px; font-weight: 650; }
-.tt .tt-seg [aria-pressed=true] { background: var(--tt-accent); color: var(--tt-on-accent); }
+.tt-spotcourt { overflow: hidden; border-radius: 14px; background: var(--tt-tile); }
+.tt-spotcourt__own { fill: color-mix(in srgb, var(--tt-ball) 62%, transparent); }
+.tt-spotcourt__view { fill: color-mix(in srgb, var(--tt-ink) 13%, transparent); }
+.tt-spotcourt__lines { fill: none; stroke: var(--tt-faint); stroke-width: 1.6px; }
+.tt-spotcourt__net { stroke: var(--tt-ink); stroke-width: 3px; }
+.tt .tt-spotcourt text { fill: var(--tt-ink); font-size: 20px; font-weight: 700; }
+.tt-spotcourt__phone { cursor: grab; }
+.tt-spotcourt__phone:focus { outline: none; }
+.tt-spotcourt__phone:focus-visible .tt-spotcourt__halo { stroke: var(--tt-accent); stroke-width: 4px; }
+.tt-spotcourt__touch { fill: transparent; }
+.tt-spotcourt__halo { fill: color-mix(in srgb, var(--tt-ink) 20%, transparent); }
+.tt-spotcourt__body { fill: var(--tt-ink); }
 
 /* dải số của Watch dưới hình, và chú giải các cú trước */
 .tt-moment { display: flex; gap: 14px; padding: 8px var(--pad) 0; color: var(--tt-night-faint); font-size: 13px; }
@@ -511,6 +520,8 @@ html.k-pointer :is(.tt-curve, .tt-seek):has(input:focus-visible) { outline: none
 .tt-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .tt .tt-pill { display: flex; align-self: flex-start; align-items: center; gap: 8px; min-height: 36px; padding: 6px 13px; border-radius: 18px; background: var(--tt-glass); color: var(--tt-white); font-size: 13.5px; font-weight: 650; text-align: left; }
 .tt-clock { display: block; font-size: 64px; letter-spacing: -.05em; line-height: 1.1; }
+.tt .tt-rate { display: grid; gap: 0; }
+.tt-rate small { color: var(--tt-night-faint); font-size: 12px; font-weight: 550; }
 .tt-view--board { aspect-ratio: 252 / 142; background: var(--tt-black); touch-action: none; }
 .tt .tt-view svg { width: 100%; height: 100%; }
 .tt-handle { fill: transparent; stroke: var(--tt-ball); stroke-width: 12px; cursor: grab; }

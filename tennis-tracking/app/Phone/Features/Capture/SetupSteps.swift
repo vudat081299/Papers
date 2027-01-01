@@ -1,54 +1,37 @@
 import SwiftUI
 import TennisCore
 
+/// Anywhere beside the court will do: the lines tell the app the rest.
 @MainActor
 struct PlaceStep: View {
     let state: SetupState
-    @Binding var showsGuide: Bool
     let act: (CaptureAction) -> Void
 
     var body: some View {
-        let forehand = CourtGuide.Corner.forehand(of: state.racketHand)
-        CameraChoices(state: state, act: act)
-        Text(state.place == .corner
-            ? "Sau góc sân phía thuận tay, cách vạch cuối \(CourtGuide.distance(state.lens)) m, cao hơn đầu người."
-            : "Cạnh cột lưới, cao 2–3 m, quay về phía bạn đứng.")
-            .font(.subheadline)
-        if state.place == .net { Notice(.info, title: "Hình không thấy bóng rơi đâu", text: Self.unseen) }
-        if state.corner != forehand {
-            Notice(.info, text: "Bạn cầm vợt tay \(state.racketHand.title): \(forehand.title(state.place).lowercased()) là phía thuận tay.")
+        PhoneOnCourt(stand: state.stand) { act(.stand($0)) }.disabled(!state.isCameraReady)
+        TwoLines(state.stand.words, "Kéo iPhone tới đúng chỗ bạn đặt. Áng chừng là được.", isSmall: true)
+        if let remark = state.stand.remark(canWiden: state.hasLensChoice) { Notice(remark.severity, title: remark.title, text: remark.text) }
+        if state.hasLensChoice {
+            SegmentBar(title: "Ống kính", options: CameraLens.allCases.map { .init(id: $0, name: $0.title) }, selection: state.stand.lens, look: .field) { act(.use($0)) }
+                .disabled(!state.isCameraReady)
         }
-        Toggle("Khung sân mẫu", isOn: $showsGuide).switchLook()
         Button { act(.checkFraming) } label: { BusyLabel("Kiểm tra người trong hình", isBusy: state.isCheckingFraming) }.buttonStyle(.fieldGlass)
         .disabled(state.isCheckingFraming || !state.isCameraReady)
         if let framing = state.framing {
             Notice(framing.isGood ? .good : .warning, text: framing.message)
         } else {
-            Text(FramingCheck.request(state.place)).smallPrint()
+            Text(FramingCheck.request + " Tập một mình thì bỏ qua.").smallPrint()
         }
-        Text("Tập một mình thì bỏ qua bước này: khung sân mẫu trùng vạch thật là đủ.").smallPrint()
-        if state.place == .corner {
-            MoreText(Self.advice, title: "Sân chật, chọn ống kính")
-        } else {
-            MoreText(Self.netAdvice, title: "Vì sao phải cao, vì sao cạnh cột")
-        }
+        MoreText(Self.advice, title: "Đặt ở đâu thì tốt nhất")
     }
 
-    private static let unseen = "Cú hỏng thì bấm Mark trên Watch để chấm sau."
-
-    private static let netAdvice = [
-        "Hợp để xem động tác: máy nhìn thẳng vào bạn.",
-        "Cột lưới chỉ cao khoảng 1 m. Kẹp thẳng lên cột thì máy nhìn quá thấp, chỗ đứng sau vạch lệch cỡ nửa mét trở lên. "
-            + "Cao 2 m thì vùng đứng vẫn kém chắc, và app sẽ nhắc. Cao 3 m thì đỡ hơn nhiều.",
-        "Đừng đặt chính giữa lưới: bóng dễ trúng máy.",
-        "Đổi sân thì quay máy theo và đánh dấu lại vạch.",
-    ]
-
     private static let advice = [
-        "0,5× thấy hết sân từ \(CourtGuide.distance(.ultraWide)) m sau vạch cuối. Đổi lại, bóng ở vạch xa rất nhỏ, khó nhìn ra Vào hay Ngoài.",
-        "1× thấy bóng to gần gấp đôi, nhưng phải lùi \(CourtGuide.distance(.wide)) m mới thấy đủ vạch cuối và chỗ đứng sau vạch.",
-        "Nhiều sân chỉ có khoảng 5,5 m sau vạch cuối. Khi đó dùng 0,5× và kẹp máy lên hàng rào.",
-        "Dùng chân máy hoặc kẹp gắn hàng rào, đừng tựa máy vào túi: máy xê dịch thì vạch sân lệch.",
+        "Muốn biết cú hỏng ở đâu: đặt sau góc sân phía tay cầm vợt, cao hơn đầu người. Hình thấy cả chỗ bóng rơi.",
+        "Muốn xem động tác: đặt cạnh cột lưới, quay về phía bạn, cao 2–3 m. Cột chỉ cao khoảng 1 m, kẹp thẳng lên cột thì chỗ đứng lệch nửa mét trở lên.",
+        "0,5× thấy hết sân từ \(CourtGuide.distance(.ultraWide)) m sau vạch cuối, nhưng bóng ở vạch xa rất nhỏ. 1× thấy bóng to gần gấp đôi, và phải lùi \(CourtGuide.distance(.wide)) m.",
+        "Sân chật, chỉ có khoảng 5,5 m sau vạch cuối: dùng 0,5× và kẹp máy lên hàng rào.",
+        "Dùng chân máy hoặc kẹp gắn hàng rào, đừng tựa máy vào túi: máy xê dịch thì vạch sân lệch. Đừng đặt chính giữa lưới, bóng dễ trúng máy.",
+        "Đổi sân thì quay máy theo và đánh dấu lại vạch.",
     ]
 }
 
@@ -62,9 +45,9 @@ struct LinesStep: View {
             StatusPill(severity: lines.agreement, text: "Vạch: \(lines.text)")
             Text("Vạch vàng phải trùng nửa sân của bạn.").font(.subheadline)
             if let concern = lines.concern { Notice(lines.standing?.level == .poor ? .warning : .info, title: concern.title, text: concern.text) }
-            if let missing = lines.missing { Notice(.info, title: missing.title, text: missing.remedy(canWiden: state.hasLensChoice && state.lens == .wide)) }
+            if let missing = lines.missing { Notice(.info, title: missing.title, text: missing.remedy(canWiden: state.hasLensChoice && state.stand.lens == .wide)) }
         } else if let age = state.oldLines {
-            Text("App còn vạch bạn đánh dấu \(age), cùng ống kính và chỗ đặt.").font(.subheadline)
+            Text("App còn vạch bạn đánh dấu \(age), cùng ống kính.").font(.subheadline)
             button("Xem vạch cũ trên hình", .lookAtOldLines)
             Text("Vạch cũ lệch thì kéo tiếp từ đó.").smallPrint()
         } else {
@@ -110,7 +93,7 @@ struct WatchStep: View {
     @ViewBuilder private var with: some View {
         WatchLineLabel(line: state.watch)
         ForEach(state.watchAdvice, id: \.self) { Notice(.warning, text: $0) }
-        Text("Bấm Start thì Watch ghi theo. Chờ viền xanh rồi hãy chơi.").font(.subheadline)
+        Text("Bấm Start thì iPhone gọi Watch ghi theo, kể cả khi màn Watch đã tắt. Chờ viền xanh rồi hãy chơi.").font(.subheadline)
         Text("Khi viền đã xanh, vỗ tay ba cái").font(.headline)
         ClapRhythm()
     }
@@ -155,32 +138,5 @@ struct DrillStep: View {
         }
         .frame(minHeight: Touch.small)
         if let turn = state.turn { Text("\(turn.place): \(turn.cue.title), \(turn.cue.way)").font(.subheadline) }
-    }
-}
-
-/// Where, on which side, through which lens.
-@MainActor
-private struct CameraChoices: View {
-    let state: SetupState
-    let act: (CaptureAction) -> Void
-
-    var body: some View {
-        VStack(spacing: Space.s) {
-            SegmentBar(title: "Chỗ đặt máy", options: CameraPlace.allCases.map { .init(id: $0, name: $0.title) }, selection: state.place, look: .field) { act(.stand($0)) }
-            SegmentBar(title: state.place == .corner ? "Góc sân" : "Cột lưới",
-                       options: CourtGuide.Corner.allCases.map { .init(id: $0, name: $0.title(state.place)) }, selection: state.corner, look: .field) {
-                act(.turnTo($0))
-            }
-            if state.hasLensChoice {
-                SegmentBar(title: "Ống kính", options: CameraLens.allCases.map { .init(id: $0, name: $0.title, detail: gain($0)) }, selection: state.lens, look: .field) {
-                    act(.use($0))
-                }
-            }
-        }
-        .disabled(!state.isCameraReady)
-    }
-
-    private func gain(_ lens: CameraLens) -> String {
-        lens == .ultraWide ? "thấy hết sân" : "rõ bóng, lùi \(CourtGuide.distance(lens)) m"
     }
 }

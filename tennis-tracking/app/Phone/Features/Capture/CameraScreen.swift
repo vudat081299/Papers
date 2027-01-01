@@ -18,7 +18,6 @@ struct CameraScreen<Camera: View>: View {
     var asksToStop = false
     let act: (CaptureAction) -> Void
     @ViewBuilder let camera: Camera
-    @State private var showsGuide = true
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
@@ -77,7 +76,7 @@ struct CameraScreen<Camera: View>: View {
 
     @ViewBuilder private func controls(_ place: PicturePlace) -> some View {
         switch stage {
-        case .setup(let state): SetupScreen(state: state, place: place, showsGuide: $showsGuide, step: step, act: act)
+        case .setup(let state): SetupScreen(state: state, place: place, step: step, act: act)
         case .filming(let state): FilmingScreen(state: state, now: now, place: place, asksToStop: asksToStop, act: act)
         }
     }
@@ -101,15 +100,12 @@ struct CameraScreen<Camera: View>: View {
     @ViewBuilder private var lines: some View {
         if let calibration {
             CourtLines(lines: CourtLines.projected(calibration), taps: isSetup ? CourtLines.taps(calibration) : [])
-        } else if case .setup(let state) = stage, state.isLandscape, showsGuide {
-            CourtLines(lines: CourtGuide.lines(place: state.place, corner: state.corner, lens: state.lens), isGuide: true)
         }
     }
 
     private var pictureLabel: String {
         if case .setup(let state) = stage, !state.isLandscape { return TurnPhone.title }
         if calibration != nil { return "Hình từ camera, có vạch sân đã đánh dấu" }
-        if case .setup = stage, showsGuide { return "Hình từ camera, có khung sân mẫu để canh" }
         return "Hình từ camera"
     }
 }

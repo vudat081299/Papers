@@ -12,15 +12,11 @@ extension CaptureModel {
     }
 
     private var cameraNow: RememberedLines.Setup {
-        RememberedLines.Setup(deviceID: app.settings.deviceID, phoneModel: Device.model, place: app.settings.cameraPlace, lens: lens.rawValue,
+        RememberedLines.Setup(deviceID: app.settings.deviceID, phoneModel: Device.model, place: stand.place, lens: lens.rawValue,
                               rotation: camera.rotation, imageWidth: CaptureDevices.pictureSize.width, imageHeight: CaptureDevices.pictureSize.height)
     }
 
-    private var stand: CourtGuide.Stand {
-        var stand = app.settings.stand
-        stand.lens = lens
-        return stand
-    }
+    var stand: CourtGuide.Stand { app.settings.stand(lens) }
 
     /// A still to mark the lines on. `fromLast`: with the lines marked last, and whether the phone seems to stand where it stood then.
     func marking(fromLast: Bool) async -> Marking? {
@@ -50,7 +46,7 @@ extension CaptureModel {
 
     /// `still`: the picture they were marked on, or seen to fit.
     func useCalibration(_ record: CalibrationRecord, on still: Snapshot) async {
-        camera.use(record, on: still.image)
+        camera.use(record, on: still.image, from: stand)
         await remember(record, still)
         guard isRecording, let id = recording?.info.sessionID else { return }
         do {

@@ -151,3 +151,10 @@ final class CaptureDevices: @unchecked Sendable {
         }
     }
 }
+
+@MainActor
+extension AppSettings {
+    /// The chosen one, if this iPhone has it.
+    var lens: CameraLens { wideLens && CaptureDevices.hasUltraWide ? .ultraWide : .wide }
+    var stand: CourtGuide.Stand { stand(lens) }
+}

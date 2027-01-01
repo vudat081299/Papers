@@ -47,7 +47,7 @@ final class LineSnapTests: XCTestCase {
 
     /// The four handles, each a few pixels off.
     private func dragged(_ finders: [CourtLineFinder], _ camera: CourtCamera? = nil, at place: CameraPlace = .net, off: Double = 1) throws -> CalibrationModel {
-        let model = CalibrationModel(width: width, height: height, stand: .init(place: place), finders: finders)
+        let model = CalibrationModel(width: width, height: height, stand: .init(place), finders: finders)
         for (index, name) in CameraPlace.handles.enumerated() {
             let point = try XCTUnwrap(Court.position(named: name).flatMap { self.place($0, camera) })
             model.move(name, x: point.x + off * (index.isMultiple(of: 2) ? 3 : -2), y: point.y + off * (index.isMultiple(of: 3) ? 2 : -2))

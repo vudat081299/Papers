@@ -20,7 +20,7 @@ final class CornersTests: XCTestCase {
 
     /// Every handle lies `slip` pixels beside its place, each in another direction.
     private func dragged(_ camera: CourtCamera, _ place: CameraPlace = .corner, slip: Double, more: Bool = false) throws -> CalibrationModel {
-        let model = CalibrationModel(width: width, height: height, stand: .init(place: place, lens: camera.lens))
+        let model = CalibrationModel(width: width, height: height, stand: .init(place, .left, camera.lens))
         if more { model.toggleFarHalf() }
         for (index, name) in model.handles.map(\.name).enumerated() {
             let spot = try XCTUnwrap(image(name, camera)), turn = Double(index) * 2.1
@@ -37,15 +37,65 @@ final class CornersTests: XCTestCase {
         })
     }
 
-    func testTheGuideIsTheStart() async throws {
-        for place in CameraPlace.allCases {
-            for corner in CourtGuide.Corner.allCases {
-                let model = CalibrationModel(width: width, height: height, stand: .init(place: place, corner: corner))
-                XCTAssertEqual(model.handles.map(\.name), CameraPlace.handles)
-                XCTAssertNotNil(model.drawing, "\(place) \(corner)")
-                XCTAssertFalse(model.canGoOn, "nobody has looked at it yet")
+    func testTheStartIsInReachWhereverThePhoneStands() async throws {
+        for x in stride(from: -8.0, through: Court.length + 8, by: 2) {
+            for y in stride(from: -4.5, through: Court.width + 4.5, by: 2) {
+                for lens in CameraLens.allCases {
+                    let spot = CourtGuide.Stand.nearest(to: Point2(x: x, y: y))
+                    let model = CalibrationModel(width: width, height: height, stand: .init(spot: spot, lens: lens))
+                    XCTAssertEqual(model.handles.map(\.name), CameraPlace.handles)
+                    XCTAssertNotNil(model.drawing, "\(spot) \(lens)")
+                    XCTAssertTrue(model.handles.allSatisfy { (-0.2 * width...1.2 * width).contains($0.px) && (-0.2 * height...1.2 * height).contains($0.py) }, "\(spot)")
+                    XCTAssertFalse(model.canGoOn, "nobody has looked at it yet")
+                }
             }
         }
+    }
+
+    // MARK: Where the phone stands
+
+    func testTheSpotSaysWhatTheAppNeeds() async {
+        func stand(_ x: Double, _ y: Double, _ lens: CameraLens = .ultraWide) -> CourtGuide.Stand { .init(spot: Point2(x: x, y: y), lens: lens) }
+        XCTAssertEqual([stand(-6, 0), stand(-6, 5), stand(1, -2), stand(5, -2), stand(30, 5)].map(\.place), [.corner, .corner, .corner, .net, .net])
+        XCTAssertEqual([stand(-6, 0), stand(-6.4, 11), stand(-8, 5.5), stand(4, -2), stand(11.9, 12), stand(18, 12), stand(29, 5)].map(\.words),
+                       ["Sau góc trái, cách 6 m", "Sau góc phải, cách 6 m", "Sau giữa vạch cuối, cách 8 m", "Bên trái sân", "Cạnh cột phải của lưới",
+                        "Bên kia lưới, phía phải", "Sau vạch cuối bên kia"])
+        for lens in CameraLens.allCases { XCTAssertNil(CourtGuide.Stand(.corner, .right, lens).remark(canWiden: true), "the recommended place") }
+        XCTAssertEqual(stand(29, 5).remark(canWiden: true)?.severity, .warning)
+        XCTAssertTrue(stand(-6, 0, .wide).remark(canWiden: true)?.text.contains("0,5×") == true, "1× from 6 m misses the corner")
+        XCTAssertTrue(stand(-6, 0, .wide).remark(canWiden: false)?.text.contains("0,5×") == false)
+        XCTAssertTrue(stand(Court.length / 2, -0.9).remark(canWiden: true)?.text.contains("1×") == true)
+        XCTAssertTrue(CourtGuide.Stand(.net, .left, .wide).remark(canWiden: true)?.text.contains("1×") == false)
+    }
+
+    func testThePhoneStaysOffTheCourt() async {
+        XCTAssertEqual(CourtGuide.Stand.nearest(to: Point2(x: 1, y: 5)), Point2(x: -0.5, y: 5))
+        XCTAssertEqual(CourtGuide.Stand.nearest(to: Point2(x: 10, y: 10)), Point2(x: 10, y: Court.width + 0.5))
+        XCTAssertEqual(CourtGuide.Stand.nearest(to: Point2(x: -3, y: 5)), Point2(x: -3, y: 5))
+        XCTAssertEqual(CourtGuide.Stand.nearest(to: Point2(x: -30, y: -30)), Point2(x: -8, y: -4.5))
+    }
+
+    func testTheSpotIsRememberedAndTheOldChoiceTakenOver() async throws {
+        func store(_ values: [String: Any]) throws -> UserDefaults {
+            let store = try XCTUnwrap(UserDefaults(suiteName: "spot-\(UUID().uuidString)"))
+            for (key, value) in values { store.set(value, forKey: key) }
+            return store
+        }
+        let fresh = AppSettings(store: try store(["racketHand": "left"]))
+        XCTAssertNil(fresh.phoneSpot)
+        XCTAssertEqual(fresh.stand(.ultraWide).spot, Point2(x: -6, y: 0), "the forehand side")
+        fresh.racketHand = .right
+        XCTAssertEqual(fresh.stand(.wide).spot, Point2(x: -7, y: Court.width))
+
+        let old = try store(["cameraPlace": "net", "guideCorner": "left"])
+        let net = AppSettings(store: old)
+        XCTAssertFalse(net.wideLens, "1× as before")
+        XCTAssertEqual(net.stand(.wide), CourtGuide.Stand(.net, .left, .wide))
+        net.phoneSpot = Point2(x: 3, y: -2)
+        net.wideLens = true
+        let again = AppSettings(store: old)
+        XCTAssertEqual(again.stand(.ultraWide), CourtGuide.Stand(spot: Point2(x: 3, y: -2), lens: .ultraWide))
+        XCTAssertEqual(AppSettings(store: try store(["cameraPlace": "corner"])).phoneSpot, nil, "never chosen by hand")
     }
 
     /// A finger is a few pixels off. That is taken as it is: no second question, whatever the picture holds.
@@ -53,7 +103,7 @@ final class CornersTests: XCTestCase {
         let middle = Court.width / 2
         let phones = [("behind the corner", CourtGuide.camera(.ultraWide)), ("1×", CourtGuide.camera(.wide)),
                       ("behind the middle", CourtCamera(eye: Point2(x: -6, y: middle), aim: Point2(x: 9, y: middle), lens: .ultraWide)),
-                      ("close, most of the far half outside", CourtCamera(distance: 3, aim: Point2(x: 3, y: 5.5), lens: .wide)),
+                      ("close, most of the far half outside", CourtCamera(eye: Point2(x: -3, y: 0), aim: Point2(x: 3, y: 5.5), lens: .wide)),
                       ("beside the court", CourtCamera(eye: Point2(x: 3, y: -4), aim: Point2(x: 3, y: middle), lens: .ultraWide))]
         for (name, camera) in phones {
             for slip in [0.0, 6, 25] {
@@ -96,7 +146,7 @@ final class CornersTests: XCTestCase {
     func testOldLinesAreTheStart() async throws {
         let camera = CourtGuide.camera(.wide)
         let old = try XCTUnwrap(dragged(camera, slip: 0, more: true).record(validFrom: 0))
-        let model = CalibrationModel(width: width, height: height, stand: .init(lens: .wide), from: old)
+        let model = CalibrationModel(width: width, height: height, stand: .init(), from: old)
         XCTAssertEqual(model.handles.map(\.name), CameraPlace.handles)
         for handle in model.handles { XCTAssertLessThan(handle.point.distance(to: try XCTUnwrap(image(handle.name, camera))), 1e-3) }
     }
@@ -120,6 +170,22 @@ final class CornersTests: XCTestCase {
     func testOnlyTheMarkedHalfIsDrawn() async {
         XCTAssertEqual(Court.nearLines.flatMap { [$0.0.x, $0.1.x] }.max(), Court.length / 2)
         XCTAssertEqual(Court.nearLines.count, Court.lines.count - 2)
+    }
+
+    func testLinesAreForgottenOnlyWhenThePhoneWasCarriedAway() async {
+        let marked = CourtGuide.Stand(spot: Point2(x: -6, y: 0), lens: .ultraWide)
+        func isElsewhere(_ x: Double, _ y: Double) -> Bool { CourtGuide.Stand(spot: Point2(x: x, y: y), lens: .ultraWide).isElsewhere(than: marked) }
+        XCTAssertFalse(isElsewhere(-4, 1))
+        XCTAssertTrue(isElsewhere(-6, 4))
+        XCTAssertTrue(CourtGuide.Stand(spot: Point2(x: 3, y: -2)).isElsewhere(than: CourtGuide.Stand(spot: Point2(x: 1, y: -2))), "now in front of the player")
+    }
+
+    func testTheFingerFindsThePlaceItSees() async {
+        let size = CGSize(width: 300, height: 180), place = Point2(x: -5, y: 3)
+        for isOnItsSide in [true, false] {
+            let frame = CourtFrame(depth: -9...32, across: -5...16, isOnItsSide: isOnItsSide)
+            XCTAssertEqual(frame.point(at: frame.place(place, in: size), in: size).distance(to: place), 0, accuracy: 1e-6)
+        }
     }
 
     // MARK: The board

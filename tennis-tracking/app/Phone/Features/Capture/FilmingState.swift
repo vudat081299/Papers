@@ -38,6 +38,8 @@ struct FilmingState: Equatable, Sendable {
     /// Until the storage is full, at the rate of the film.
     var minutesLeft: Double?
     var droppedFrames = 0
+    /// `nil` until the first pictures.
+    var rate: FilmRate?
     /// What is stored whole so far when rests are thinned out; `nil` when everything is.
     var keptSeconds: Double?
     /// `nil`: the player does not want to see it.

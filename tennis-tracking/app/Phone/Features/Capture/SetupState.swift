@@ -42,10 +42,8 @@ struct SetupState: Equatable, Sendable {
     var isLandscape = true
     var safety = CaptureSafety.Verdict.fine
 
-    var place = CameraPlace.corner
-    var corner = CourtGuide.Corner.right
-    var racketHand = Hand.right
-    var lens = CameraLens.ultraWide
+    var stand = CourtGuide.Stand(.corner, .right, .ultraWide)
+    /// The phone has the 0.5× lens.
     var hasLensChoice = true
     var framing: FramingCheck?
     var isCheckingFraming = false
@@ -113,22 +111,21 @@ struct SetupState: Equatable, Sendable {
     /// Start works while the Watch does not answer, but then nobody should read that everything is ready.
     var title: String { blocker == nil && (withoutWatch || readiness(.watch) == .good) ? "Sẵn sàng" : "Chuẩn bị quay" }
 
-    /// Over the picture: the last thing known about it, or how to turn the phone. `hasGuide`: the dashed lines are drawn.
-    func pictureNote(hasGuide: Bool) -> String? {
+    /// Over the picture: the last thing known about it, or how to turn the phone.
+    var pictureNote: String? {
         guard isCameraReady, isLandscape else { return nil }
         if let framing {
             guard framing.isGood else { return "Xem lại chỗ đặt" }
             return lines?.readiness == .good ? "Thấy đủ người, vạch sân đã khớp" : "Thấy đủ người chơi"
         }
-        return lines == nil && hasGuide ? "Xoay máy cho vạch sân trùng khung đứt nét" : nil
+        return lines == nil ? "Xoay máy cho thấy nửa sân của bạn" : nil
     }
 
     func summary(_ step: SetupStep) -> String {
         switch step {
         case .place:
             if let framing { return framing.isGood ? "Thấy đủ người chơi" : "Xem lại chỗ đặt" }
-            if place == .net { return "Cạnh \(corner.title(.net).lowercased()) lưới, cao 2–3 m" }
-            return "Sau \(corner.title().lowercased()), cách vạch cuối \(CourtGuide.distance(lens)) m"
+            return stand.words
         case .lines: return lines?.summary ?? oldLines.map { "Có vạch cũ, đánh dấu \($0)" } ?? "Để sau, trên video ở nhà"
         case .watch where withoutWatch: return lacksWatchApp ? "Watch chưa cài app, buổi này sẽ không có từng cú" : "Quay không cần Watch"
         case .watch: return watch.readiness == .good && !watch.detail.isEmpty ? "\(watch.text), \(watch.detail.lowercased())" : watch.text

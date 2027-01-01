@@ -37,7 +37,7 @@ struct IntroView: View {
                 RingNumber("\(TennisConfig.missMinTotal)", "cú thuận tay").frame(width: 124)
             }
         } content: {
-            IntroStep("iphone.gen3", "Đặt iPhone sau góc sân", "App chỉ chỗ đặt và vạch sân")
+            IntroStep("iphone.gen3", "Đặt iPhone cạnh sân", "App chỉ chỗ tốt nhất và cách kéo vạch")
             IntroStep("applewatch", "Đeo Watch rồi chơi", "App tự tìm ra từng cú. Vừa hỏng? Bấm Mark")
             IntroStep("hand.tap", "Chấm vào hay hỏng", "Chỉ cần bấm cú hỏng")
             PagePart("Đủ \(TennisConfig.missMinTotal) cú, app bắt đầu trả lời") {
@@ -58,22 +58,14 @@ struct IntroView: View {
 
     private var setup: some View {
         IntroPage("Mỗi buổi chơi", "Đặt máy và vỗ tay") {
-            CameraPlaceScene(hand: settings.racketHand, place: settings.cameraPlace).environment(\.colorScheme, .dark)
+            PhoneOnCourt(stand: settings.stand) { settings.phoneSpot = $0 }.environment(\.colorScheme, .dark)
         } content: {
-            Choice("Chỗ đặt máy", CameraPlace.allCases.map { ($0, $0.title) }, selection: $settings.cameraPlace).padding(.bottom, Space.s)
-            if settings.cameraPlace == .corner {
-                IntroStep("ruler", "Sau \(side.title().lowercased())", "Phía thuận tay, cao quá đầu. Thấy bóng rơi đâu")
-            } else {
-                IntroStep("ruler", "Cạnh \(side.title(.net).lowercased()) lưới, cao 2–3 m",
-                          "Trên chân máy hoặc gậy nối. Thấy rõ động tác, không thấy bóng rơi đâu")
-            }
-            IntroStep("viewfinder", "Kéo khung sân vào vạch thật", "Để app đo sân")
+            IntroStep("ruler", settings.stand.words, "Đặt đâu cũng được, cao hơn đầu bạn. Kéo iPhone trên sân tới chỗ bạn hay đặt")
+            IntroStep("viewfinder", "Kéo vạch vàng vào nửa sân của bạn", "Để app đo sân")
             IntroStep("hands.clap", "Vỗ ba cái, đầu và cuối buổi", "Để hai máy khớp giờ")
             ClapRhythm().padding(.vertical, Space.s)
         }
     }
-
-    private var side: CourtGuide.Corner { .forehand(of: settings.racketHand) }
 
     // MARK: Going on
 

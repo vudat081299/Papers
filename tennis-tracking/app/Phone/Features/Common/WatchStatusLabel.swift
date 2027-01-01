@@ -26,7 +26,10 @@ struct WatchLineLabel: View {
 }
 
 extension WatchLink {
-    func line(now: Date) -> WatchLine { WatchLine(availability: availability, status: isFresh(now: now) ? status : nil) }
+    func line(now: Date) -> WatchLine {
+        WatchLine(availability: availability, status: isFresh(now: now) ? status : nil, wasRecording: status?.state == .recording)
+    }
+
     func troubles(now: Date = Date(), isOnWrongWrist: Bool) -> WatchTroubles {
         WatchTroubles(isFresh(now: now) ? status : nil, isOnWrongWrist: isOnWrongWrist)
     }

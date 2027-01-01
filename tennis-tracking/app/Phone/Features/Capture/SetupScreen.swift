@@ -5,7 +5,6 @@ import SwiftUI
 struct SetupScreen: View {
     let state: SetupState
     let place: PicturePlace
-    @Binding var showsGuide: Bool
     let step: SetupStep?
     let act: (CaptureAction) -> Void
     @Environment(\.verticalSizeClass) private var height
@@ -19,7 +18,7 @@ struct SetupScreen: View {
                 .padding(.bottom, height == .compact ? max(0, place.safe.maxY - place.beside().maxY) : 0)
                 .frame(maxWidth: .infinity, maxHeight: height == .compact ? .infinity : place.above().height, alignment: .topLeading)
             VStack(alignment: .leading, spacing: Space.s) {
-                SetupPanel(state: state, showsGuide: $showsGuide, open: step, act: act)
+                SetupPanel(state: state, open: step, act: act)
             }
             .frame(width: height == .compact ? place.panelWidth : nil)
             .frame(maxWidth: height == .compact ? nil : .infinity, maxHeight: .infinity)
@@ -35,7 +34,7 @@ struct SetupScreen: View {
         VStack(alignment: .leading) {
             Button { act(.close) } label: { RoundIcon("xmark", overPicture: true) }.buttonStyle(.plain).accessibilityLabel("Đóng")
             if let senses = state.senses { PanelScroll { SenseNote(state: senses) } } else { Spacer(minLength: 0) }
-            if let note = state.pictureNote(hasGuide: showsGuide) { FieldPill(note) }
+            if let note = state.pictureNote { FieldPill(note) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.vertical, Space.m)

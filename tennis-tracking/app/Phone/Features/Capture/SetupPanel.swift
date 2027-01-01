@@ -4,14 +4,12 @@ import SwiftUI
 @MainActor
 struct SetupPanel: View {
     let state: SetupState
-    @Binding var showsGuide: Bool
     let act: (CaptureAction) -> Void
     @State private var open: SetupStep?
 
     /// `open`: the step to begin with.
-    init(state: SetupState, showsGuide: Binding<Bool>, open: SetupStep?, act: @escaping (CaptureAction) -> Void) {
+    init(state: SetupState, open: SetupStep?, act: @escaping (CaptureAction) -> Void) {
         self.state = state
-        _showsGuide = showsGuide
         self.act = act
         _open = State(initialValue: open)
     }
@@ -73,7 +71,7 @@ struct SetupPanel: View {
         PanelScroll {
             VStack(alignment: .leading, spacing: Space.m) {
                 switch step {
-                case .place: PlaceStep(state: state, showsGuide: $showsGuide, act: act)
+                case .place: PlaceStep(state: state, act: act)
                 case .lines: LinesStep(state: state, act: act)
                 case .watch: WatchStep(state: state, act: act)
                 case .drill: DrillStep(state: state, act: act)
@@ -82,7 +80,11 @@ struct SetupPanel: View {
         }
         // Good lines leave nothing to do here.
         .onChange(of: state.lines) { _, lines in if step == .lines, lines?.readiness == .good { open = nil } }
-        Button(step == .lines && state.lines == nil ? "Để sau, trên video ở nhà" : "Xong") { open = nil }.buttonStyle(.fieldGlass)
+        if step == .place, state.lines == nil {
+            Button("Tiếp: kéo vạch") { open = .lines }.buttonStyle(.field)
+        } else {
+            Button(step == .lines && state.lines == nil ? "Để sau, trên video ở nhà" : "Xong") { open = nil }.buttonStyle(.fieldGlass)
+        }
     }
 }
 

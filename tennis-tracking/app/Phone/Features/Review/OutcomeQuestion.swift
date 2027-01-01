@@ -42,7 +42,7 @@ struct OutcomeQuestion: View {
                     .accessibilityLabel("lúc \(Format.clock(item.minute * 60))")
             }
             if isLandingUnseen {
-                Text("Máy ở lưới, hình không thấy bóng rơi đâu. Không nhớ chắc thì bấm Không rõ.").smallPrint()
+                Text("Máy đứng trước mặt bạn, hình không thấy bóng rơi đâu. Không nhớ chắc thì bấm Không rõ.").smallPrint()
             }
             OutcomeButtons(arrangement: .grid, selected: selected, onTap: onResult)
             WalkUndo(text: undo, onUndo: onUndo)

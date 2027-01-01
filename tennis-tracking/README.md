@@ -66,7 +66,7 @@ App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích đư
 ## Một buổi tập
 
 1. Đeo Watch ở tay cầm vợt là tốt nhất. Đeo tay kia vẫn dùng được, nhưng sót nhiều cú hơn, không có tốc độ vung, không phân biệt được vô-lê.
-2. Đặt iPhone cao, sau góc sân bên thuận tay; app chỉ chỗ đặt. Muốn xem động tác hơn là bóng rơi đâu thì dựng máy cạnh cột lưới, cao 3 m nếu được, ít nhất 2 m, nhìn về mình. Kéo khung sân vàng vào vạch thật; góc nào ngoài hình thì kéo ra nền đen.
+2. Đặt iPhone cao hơn đầu, đâu quanh sân cũng được miễn hình thấy nửa sân của mình. Tốt nhất là sau góc sân bên thuận tay; muốn xem động tác hơn là bóng rơi đâu thì cạnh cột lưới, cao 2–3 m, nhìn về mình. Trong app: kéo hình iPhone trên sân nhỏ tới chỗ ấy, rồi kéo vạch vàng vào nửa sân của mình; chấm nào ngoài hình thì kéo ra nền đen.
 3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “Watch chưa ghi” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba cái trước ống kính: hai cái liền, đợi, cái nữa; Watch sáng một chấm cho mỗi cái nó cảm thấy.
 4. Chơi. Cú nào muốn xem lại thì bấm Mark, hoặc chạm đâu cũng được trên mặt Watch. Nghỉ lâu thì bấm Tạm dừng trên iPhone: camera tắt hẳn cho mát máy, Watch vẫn ghi; đánh lại thì bấm Quay tiếp, trên iPhone hay trên Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối, rồi vuốt ngang trên Watch để thấy Stop; ở đó chọn dừng cả hai máy hay chỉ dừng Watch.
 5. Watch gửi từng phút ngay trong lúc chơi. Sau Stop, mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
@@ -80,7 +80,9 @@ Tính năng khác:
 
 - **Không có Watch**: ở màn chuẩn bị quay, chọn quay không cần Watch.
 - **Tiết kiệm pin và dung lượng**: tắt sẵn. Bật thì máy vẫn quay liên tục, tiếng vẫn đủ, nhưng lúc sân trống và lúc nghỉ hình thưa đi; hình đã bỏ không lấy lại được. Chỉnh ở Cài đặt, Cách quay. Chưa thử trên sân.
-- **30 hay 60 hình mỗi giây, tự tắt màn hình**: cũng ở Cài đặt, Cách quay.
+- **30 hay 60 hình mỗi giây, tốc độ màn chập, tự tắt màn hình**: cũng ở Cài đặt, Cách quay.
+- **Đang lưu bao nhiêu hình mỗi giây**: lúc quay hiện ở góc trên, cạnh số đã cài (màn đã đen thì chạm để xem); ít hơn thì có lý do.
+- **Màn Watch tắt**: đang ghi thì vẫn đo, vẫn gửi, vẫn xem trực tiếp được (theo thiết kế, chưa đo trên máy thật). Chưa bấm Start thì app trên Watch ngủ, iPhone báo “Watch chưa trả lời”; bấm Start trên iPhone là gọi nó dậy.
 - **Bảng nhận diện**: khi bật tiết kiệm, hiện trên màn camera app đang thấy người, nghe bóng thế nào, để chỉnh trước khi quay.
 - **Xem trực tiếp**: ở trang Buổi chơi. Watch ghi, cú vừa đánh hiện trên iPhone, trễ 1–2 giây; muốn nhanh hơn thì chọn “Nhịp gửi trực tiếp” 0,2 giây trong Cài đặt. Mất sóng thì phần thiếu tới bằng file.
 - **Nhịp tim**: hiện cạnh video và từng cú, khi bạn cho Watch đọc.
@@ -130,6 +132,7 @@ Dòng cuối của `check.sh` nói đã kiểm mấy phần và còn phần nào
 Trên GitHub, `.github/workflows/tennis-tracking-quick.yml` chạy cả sáu phần và phép kiểm máy chủ trên Ubuntu mỗi khi thư mục này hoặc các trang tennis đổi trên `main`. Thư mục này đổi, trừ file md, thì `.github/workflows/tennis-tracking.yml` chạy thêm trên máy Mac:
 
 - Build hai app bằng Xcode, chạy test.
+- Test Python, kèm so hai model Core ML với PyTorch.
 - Code phân tích của app iPhone chạy trên một buổi dựng sẵn có video, rồi app mở buổi ấy trên máy giả lập và chụp từng màn hình.
 - Dựng riêng từng màn hình, từng trạng thái của app iPhone (`app/PhoneTests/Gallery/`), nền sáng, nền tối và chữ rất to; chụp từng trạng thái của app Watch trên chiếc nhỏ nhất và lớn nhất.
 - Khi chạy workflow bằng tay: chính app trên iPhone giả lập phân tích cả buổi ấy, mất chừng nửa giờ.

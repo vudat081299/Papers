@@ -15,12 +15,6 @@ struct CourtCamera: Sendable {
 
     init(eye: Point2, height: Double = 2, aim: Point2, lens: CameraLens) { (self.eye, self.height, self.aim, self.lens) = (eye, height, aim, lens) }
 
-    /// Behind the left corner. `distance`: metres behind the baseline.
-    init(distance: Double, aim: Point2, lens: CameraLens) { self.init(eye: Point2(x: -distance, y: 0), aim: aim, lens: lens) }
-
-    /// Metres behind the baseline.
-    var distance: Double { -eye.x }
-
     /// In 0…1 image units, `nil` behind the camera. `up`: metres above the ground.
     func image(of ground: Point2, up: Double = 0) -> Point2? {
         let (along, across) = (aim.x - eye.x, aim.y - eye.y)

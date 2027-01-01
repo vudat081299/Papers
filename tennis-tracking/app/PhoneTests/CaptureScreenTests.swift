@@ -13,7 +13,7 @@ final class CaptureScreenTests: XCTestCase {
 
     func testTheCameraOfTheGuideMatchesTheTestSession() throws {
         // The fixture was drawn at 1× from the place recommended for 0.5×.
-        let camera = CourtCamera(distance: 6, aim: Point2(x: 9, y: 5.5), lens: .wide)
+        let camera = CourtCamera(eye: Point2(x: -6, y: 0), aim: Point2(x: 9, y: 5.5), lens: .wide)
         let known = SessionFixture.camera()
         for point in Court.points {
             let image = try XCTUnwrap(camera.image(of: point.position))
@@ -32,7 +32,7 @@ final class CaptureScreenTests: XCTestCase {
         }
         XCTAssertEqual(CourtGuide.distance(.ultraWide), 6)
         XCTAssertEqual(CourtGuide.distance(.wide), 7)
-        let near = CourtCamera(distance: 6, aim: CourtGuide.camera(.wide).aim, lens: .wide)
+        let near = CourtCamera(eye: Point2(x: -6, y: 0), aim: CourtGuide.aim, lens: .wide)
         XCTAssertFalse(near.sees(Point2(x: -2, y: Court.width)), "1× does not see enough from 6 m")
     }
 
@@ -43,7 +43,7 @@ final class CaptureScreenTests: XCTestCase {
             for tall in [1.55, 1.7, 1.9] {
                 XCTAssertTrue(FramingCheck(heights: [camera.share(of: tall, at: middle)], feetCut: false, lens: lens).isGood, "\(lens) \(tall)")
             }
-            let far = CourtCamera(distance: camera.distance + 6, aim: camera.aim, lens: lens)
+            let far = CourtCamera(eye: Point2(x: camera.eye.x - 6, y: 0), aim: camera.aim, lens: lens)
             let check = FramingCheck(heights: [far.share(of: 1.7, at: middle)], feetCut: false, lens: lens)
             XCTAssertFalse(check.isGood)
             XCTAssertTrue(check.message.contains("gần hơn"))
@@ -77,7 +77,7 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(SetupStep.allCases.map(state.readiness), [nil, nil, .good, nil])
         XCTAssertTrue(state.summary(.place).contains("6 m"))
         XCTAssertEqual(state.summary(.lines), "Để sau, trên video ở nhà")
-        state.lens = .wide
+        state.stand = .init(.corner, .right, .wide)
         XCTAssertTrue(state.summary(.place).contains("7 m"))
         state.lines = LinesFit(points: 9, error: 0.04)
         state.watchAdvice = ["đổi tay"]
@@ -158,14 +158,13 @@ final class CaptureScreenTests: XCTestCase {
 
     func testTheRemarkOverThePicture() {
         var state = SetupState(watch: WatchLine("Đã kết nối với Watch", .good))
-        XCTAssertEqual(state.pictureNote(hasGuide: true), "Xoay máy cho vạch sân trùng khung đứt nét")
-        XCTAssertNil(state.pictureNote(hasGuide: false))
+        XCTAssertEqual(state.pictureNote, "Xoay máy cho thấy nửa sân của bạn")
         state.framing = FramingCheck(heights: [0.3], feetCut: false, lens: .ultraWide)
-        XCTAssertEqual(state.pictureNote(hasGuide: true), "Thấy đủ người chơi")
+        XCTAssertEqual(state.pictureNote, "Thấy đủ người chơi")
         state.lines = LinesFit(points: 9, error: 0.04)
-        XCTAssertEqual(state.pictureNote(hasGuide: true), "Thấy đủ người, vạch sân đã khớp")
+        XCTAssertEqual(state.pictureNote, "Thấy đủ người, vạch sân đã khớp")
         state.isLandscape = false
-        XCTAssertNil(state.pictureNote(hasGuide: true))
+        XCTAssertNil(state.pictureNote)
     }
 
     func testLinesThatDoNotFitAreNotCalledGood() {

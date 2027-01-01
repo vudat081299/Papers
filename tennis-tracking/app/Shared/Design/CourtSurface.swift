@@ -1,25 +1,6 @@
 import SwiftUI
 import TennisCore
 
-/// The part of the court a drawing shows, in metres, and where each point lands. The net is up, like in the video.
-struct CourtFrame: Equatable, Sendable {
-    /// Metres from the near baseline; negative is behind it.
-    var depth: ClosedRange<Double>
-    /// Metres from the left doubles line.
-    var across: ClosedRange<Double>
-
-    static let whole = CourtFrame(depth: -3...(Court.length + 3), across: -3...(Court.width + 3))
-
-    var ratio: CGFloat { (across.upperBound - across.lowerBound) / (depth.upperBound - depth.lowerBound) }
-
-    func metre(in size: CGSize) -> CGFloat { size.width / (across.upperBound - across.lowerBound) }
-
-    func place(_ point: Point2, in size: CGSize) -> CGPoint {
-        let metre = metre(in: size)
-        return CGPoint(x: (point.y - across.lowerBound) * metre, y: (depth.upperBound - point.x) * metre)
-    }
-}
-
 /// The court from above: thin lines on a pale floor, so that what is painted on it stands out.
 /// `under` is painted below the lines, `over` above them. When only one half is shown, nothing is drawn beyond the net.
 @MainActor
@@ -37,21 +18,15 @@ struct CourtSurface: View {
     private var drawing: some View {
         Canvas { context, size in
             let end = min(frame.depth.upperBound, frame.depth.upperBound < Court.length ? Court.length / 2 : Court.length)
-            let floor = rect(Point2(x: end, y: 0), Point2(x: 0, y: Court.width), size)
-            context.fill(Path(floor), with: .color(Palette.courtFloor))
+            context.fill(Path(frame.rect(Point2(x: end, y: 0), Point2(x: 0, y: Court.width), in: size)), with: .color(Palette.courtFloor))
             under(&context, size)
             var near = context
-            near.clip(to: Path(CGRect(x: 0, y: floor.minY, width: size.width, height: size.height - floor.minY)))
+            near.clip(to: Path(frame.rect(Point2(x: end, y: frame.across.lowerBound), Point2(x: frame.depth.lowerBound, y: frame.across.upperBound), in: size)))
             lines(&near, size)
             net(&context, size)
             over(&context, size)
         }
         .aspectRatio(frame.ratio, contentMode: .fit)
-    }
-
-    private func rect(_ topLeft: Point2, _ bottomRight: Point2, _ size: CGSize) -> CGRect {
-        let (a, b) = (frame.place(topLeft, in: size), frame.place(bottomRight, in: size))
-        return CGRect(x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y)
     }
 
     private func lines(_ context: inout GraphicsContext, _ size: CGSize) {
@@ -72,9 +47,9 @@ struct CourtSurface: View {
     }
 
     private func net(_ context: inout GraphicsContext, _ size: CGSize) {
-        let (left, right) = (frame.place(Point2(x: Court.length / 2, y: -0.9), in: size), frame.place(Point2(x: Court.length / 2, y: Court.width + 0.9), in: size))
         let thickness = max(2, frame.metre(in: size) * 0.14)
-        let band = CGRect(x: left.x, y: left.y - thickness / 2, width: right.x - left.x, height: thickness)
+        let band = frame.rect(Point2(x: Court.length / 2, y: -0.9), Point2(x: Court.length / 2, y: Court.width + 0.9), in: size)
+            .insetBy(dx: frame.isOnItsSide ? -thickness / 2 : 0, dy: frame.isOnItsSide ? 0 : -thickness / 2)
         context.fill(Path(roundedRect: band, cornerRadius: thickness / 2), with: .color(Palette.net))
     }
 }

@@ -10,11 +10,8 @@ extension CaptureModel {
         state.isCameraReady = phase == .ready
         state.isLandscape = picture.isLandscape
         state.safety = monitor.verdict
-        state.place = app.settings.cameraPlace
-        state.corner = corner
-        state.racketHand = app.settings.racketHand
-        state.lens = lens
-        state.hasLensChoice = CaptureDevices.hasUltraWide && app.settings.cameraPlace == .corner
+        state.stand = stand
+        state.hasLensChoice = CaptureDevices.hasUltraWide
         state.framing = camera.framing
         state.isCheckingFraming = camera.isCheckingFraming
         state.lines = camera.calibration.map(LinesFit.init)
@@ -63,6 +60,7 @@ extension CaptureModel {
         state.battery = monitor.conditions.battery
         state.minutesLeft = monitor.conditions.minutesLeft
         state.droppedFrames = recording?.dropped ?? 0
+        state.rate = senses?.rate
         state.senses = senseState(isFilming: true)
         return state
     }
@@ -86,7 +84,6 @@ extension CaptureModel {
         picture.setDimmed(true)
     }
 
-    private var corner: CourtGuide.Corner { app.settings.stand.corner }
     private var openTrials: [Trial] { app.trials.filter { $0.nextIndex != nil } }
 
     /// The taps that need nothing but the model.
@@ -99,11 +96,10 @@ extension CaptureModel {
         case .pause: Task { await pause() }
         case .goOn: Task { await goOn() }
         case .stop: Task { await stop() }
-        case .stand(let place): Task { await stand(place) }
-        case .turnTo(let corner): app.settings.guideCorner = corner.rawValue
+        case .stand(let spot): stand(at: spot)
         case .use(let lens): Task { await changeLens(lens) }
         case .keepLines: Task { await keepLines() }
-        case .checkFraming: Task { await camera.checkFraming(lens: lens, place: app.settings.cameraPlace) }
+        case .checkFraming: Task { await camera.checkFraming(from: stand) }
         case .lockFocus(let isOn): Task { await camera.setLocked(isOn) }
         case .save(let isOn): app.settings.capture.saves = isOn
         case .skipWatch(let isOn): skipsWatch = isOn

@@ -391,6 +391,7 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
         let recorder = try makeRecorder(run)
         recorder.setBlock(since: run.blockStart)
         self.run?.recorder = recorder
+        board.newPart()
         Log.note(.writer, "part \(recorder.part) started")
     }
 
@@ -456,7 +457,8 @@ final class CaptureEngine: NSObject, @unchecked Sendable {
     }
 
     private func report(at time: Double) {
-        guard let (report, line) = board.see(at: time, level: senses.level, seemsEmpty: pace?.isSlow(at: time) == true, backlog: run?.recorder?.backlog) else { return }
+        guard let (report, line) = board.see(at: time, level: senses.level, seemsEmpty: pace?.isSlow(at: time) == true,
+                                                thinsRests: run.map { $0.options.thinsFilm && $0.blockStart == nil } ?? false, backlog: run?.recorder?.backlog) else { return }
         if run != nil, let line { Log.note(.capture, line) }
         onEvent(.sensed(report))
     }
@@ -474,12 +476,12 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCapture
             return
         }
         snapshots.answer(with: sample)
+        let time = CMSampleBufferGetPresentationTimeStamp(sample).seconds
         if senses.isOn {
-            let time = CMSampleBufferGetPresentationTimeStamp(sample).seconds
             keepPace(at: time)
             senses.see(sample, isSlow: isSlow)
-            report(at: time)
         }
+        if senses.isOn || run != nil { report(at: time) }
         guard run != nil else { return }
         if run?.recorder == nil, !hasGivenUp, away == nil { openRecorder() }
         guard let recorder = run?.recorder else { return }
@@ -492,6 +494,7 @@ extension CaptureEngine: AVCaptureVideoDataOutputSampleBufferDelegate, AVCapture
         if recorder.dropped != before { reportDropped() }
         reportKept(recorder)
         guard recorder.taken > taken else { return }
+        board.store(at: time)
         lastWritten = HostClock.now
         if isInterrupted, away == nil {
             isInterrupted = false

@@ -123,14 +123,14 @@ Bốn điểm đặt nhầm giao điểm (biên đơn thay biên đôi, nhầm v
 | Chính app trên iPhone giả lập phân tích buổi ấy, mất 19 phút | workflow, khi chạy bằng tay | tìm đủ 24 / 24 cú, cả 24 cú có chỗ đứng; thấy người ở 95% số khung; chỗ đứng lệch trung vị 0.27 m |
 | Bấm qua từng màn hình của app iPhone trên máy giả lập, chụp từng màn; màn hình quay chỉ tới chỗ báo không có camera | workflow | đạt |
 | Dựng riêng từng màn hình, từng trạng thái của app iPhone với dữ liệu dựng sẵn: nền sáng, nền tối, chữ rất to. Hình camera ở đây là ảnh, không phải camera | workflow (`app/PhoneTests/Gallery/`) | dựng đủ, không màn nào treo; đẹp hay không thì người xem |
-| 25 trạng thái của app Watch trên chiếc nhỏ nhất và lớn nhất, 13 trạng thái với chữ rất to | workflow | hiện đủ, không văng |
+| 34 trạng thái của app Watch trên chiếc nhỏ nhất và lớn nhất, 17 trạng thái với chữ rất to | workflow | hiện đủ, không văng |
 | App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | đạt: 7016 mẫu trong 70 giây, không mất mẫu nào |
 | File xuất cho Tennis Dashboard: Swift và Python cùng ra đáp án trong `fixtures/web-export.json`; trang so với số tính lại riêng từ file mẫu | workflow, `check.sh`, `pages/tools/verify-tennis-dashboard.py` | đạt với dữ liệu dựng sẵn; chưa thử file từ iPhone thật, chưa thử Safari |
 | Đường cổ tay và lúc giật quanh mỗi cú, trên 21 buổi thật của Silent Impact, 10 người, 2,257 cú, hạ xuống 100 Hz | chạy tay | có đường ở 99.7% số cú, thấy cú giật ở 98.4%; 92% số cú nằm trong nhóm có đa số cùng nhãn (`docs/SPEC.md`, mục 4 và 7). Swift, Python và JS cùng đáp án trong `fixtures/wrist.json`, `fixtures/groups.json`. Chưa thử với Apple Watch: ngưỡng cú giật phải xem lại đầu tiên |
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
-| Vừa quay vừa giảm hình lúc nghỉ, bỏ lúc nghỉ sau buổi, xuất các đoạn thành video, quay bị ngắt giữa chừng: phim dựng sẵn 100–140 giây qua bộ nén và bộ ghi thật của Apple | workflow (`app/PhoneTests/Device/`) | bản bỏ hẳn lúc nghỉ: đạt; bản giảm hình chưa chạy lần nào. Cần đạt: đúng đoạn cần giữ, giờ từng hình không đổi, tiếng bóng đúng chỗ trong 0.05 giây. Máy giả lập, 10 hình mỗi giây; chưa thử camera thật 60 hình mỗi giây |
+| Vừa quay vừa giảm hình lúc nghỉ, bỏ lúc nghỉ sau buổi, xuất các đoạn thành video, quay bị ngắt giữa chừng: phim dựng sẵn 100–140 giây qua bộ nén và bộ ghi thật của Apple | workflow (`app/PhoneTests/Device/`) | đạt, cả bản bỏ hẳn lúc nghỉ lẫn bản giảm hình: đúng đoạn cần giữ, giờ từng hình không đổi, tiếng bóng đúng chỗ trong 0.05 giây. Máy giả lập, 10 hình mỗi giây; chưa thử camera thật 60 hình mỗi giây |
 | Máy chủ: mỗi người chỉ chạm được dòng của mình, giới hạn dung lượng cả khi sửa dòng, xoá tài khoản sạch | quick, chạy tay, `backend/test/run.py`, với phần đăng nhập và REST thật của Supabase trên máy này | đạt; chưa thử trên dự án Supabase thật |
 | Cú lên web: 40 cú từ một iPhone giả tới trang đang mở, tính từ lúc đánh | chạy tay | nửa số cú trong 1.64 giây, chậm nhất 1.87 giây; mỗi lượt mạng chậm thêm 200 ms thì 1.88 và 2.21 giây. Đoạn Watch tới iPhone (0.6 giây) và chờ đỉnh cú (0.8 giây) là số giả định, chưa đo |
 
@@ -140,6 +140,7 @@ Hai dòng về một buổi thật của Silent Impact (khai đúng, và cố t�
 
 ## Chưa kiểm được
 
+- Kéo hình iPhone trên sân nhỏ, số hình đang lưu lúc quay: mới kiểm luật bằng test, chưa thử bằng ngón tay và camera thật.
 - Kéo bốn chấm, kể cả chấm ngoài hình: chưa thử bằng ngón tay trên máy thật, chưa thử ngoài sân.
 - Dò vạch sân trong app: chưa chạy với camera thật. Trên Linux chỉ thử với ảnh vẽ bằng code; bước đổi khung hình sang ảnh xám và góc nhìn camera báo chưa chạy lần nào.
 - **Chưa ai chạy app trên iPhone và Watch thật.** Máy giả lập không có camera, không có cảm biến thật, không nối Watch với iPhone được như ngoài sân.

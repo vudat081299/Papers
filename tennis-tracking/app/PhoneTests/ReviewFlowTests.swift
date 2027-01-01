@@ -172,7 +172,7 @@ final class ReviewFlowTests: XCTestCase {
         try await model.app.repository.appendCalibration(record, session: model.sessionID)
         await model.load()
         XCTAssertEqual(model.items.map(model.isLandingUnseen), [false, false, false, true], "by the time of the stroke")
-        XCTAssertTrue(try DataQuality(XCTUnwrap(model.bundle)).lines.contains { $0.value.contains("sau góc sân và ở lưới") })
+        XCTAssertTrue(try DataQuality(XCTUnwrap(model.bundle)).lines.contains { $0.value.contains("sau lưng bạn và trước mặt bạn") })
         let walk = OutcomeWalk(review: model, purpose: .ground)
         await walk.open()
         XCTAssertFalse(walk.goesOnByItself)

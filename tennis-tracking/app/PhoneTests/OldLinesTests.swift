@@ -80,8 +80,8 @@ final class OldLinesTests: XCTestCase {
         model.nudge(dx: 1, dy: 0)
         XCTAssertTrue(model.canGoOn)
 
-        let elsewhere = CalibrationModel(width: 1920, height: 1080, stand: .init(place: .net), from: old)
-        XCTAssertEqual(elsewhere.handles, CalibrationModel(width: 1920, height: 1080, stand: .init(place: .net)).handles, "the guide")
+        let elsewhere = CalibrationModel(width: 1920, height: 1080, stand: .init(.net), from: old)
+        XCTAssertEqual(elsewhere.handles, CalibrationModel(width: 1920, height: 1080, stand: .init(.net)).handles, "the guide")
     }
 
     // MARK: In words

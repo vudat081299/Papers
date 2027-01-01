@@ -63,10 +63,10 @@ struct CalibrationView: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             Menu {
-                Picker("Máy đặt ở đâu", selection: Binding(get: { model.place }, set: { model.restart(at: $0) })) {
+                Picker("Máy đứng phía nào", selection: Binding(get: { model.place }, set: { model.restart(at: $0) })) {
                     ForEach(CameraPlace.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
-                Button("Kéo lại từ khung mẫu", systemImage: "arrow.counterclockwise") { model.restart(at: model.place) }
+                Button("Kéo lại từ đầu", systemImage: "arrow.counterclockwise") { model.restart(at: model.place) }
             } label: {
                 Image(systemName: "ellipsis.circle").font(.title3).frame(width: Touch.small, height: Touch.small).contentShape(Rectangle())
             }

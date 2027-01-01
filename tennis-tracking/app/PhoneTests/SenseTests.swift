@@ -138,6 +138,58 @@ final class SenseTests: XCTestCase {
         XCTAssertEqual(last.report.playingBy, [])
     }
 
+    /// Every picture from `range`, as the camera delivers them.
+    private func film(_ board: inout SenseBoard, _ range: Range<Int>, perSecond: Int = 60, stored: Int? = nil, seemsEmpty: Bool = false, thinsRests: Bool = true,
+                      listens: Bool = true) -> FilmRate? {
+        var rate: FilmRate?
+        for picture in range.lowerBound * perSecond..<range.upperBound * perSecond {
+            let time = Double(picture) / Double(perSecond)
+            if listens { _ = board.take(.heard(time...time)) }
+            rate = board.see(at: time, level: nil, seemsEmpty: seemsEmpty, thinsRests: thinsRests)?.report.rate ?? rate
+            if picture % perSecond < stored ?? perSecond { board.store(at: time) }
+        }
+        return rate
+    }
+
+    func testTheScreenSaysHowManyPicturesAreStored() {
+        var board = SenseBoard(saving)
+        XCTAssertEqual(film(&board, 0..<50), FilmRate(saved: 60, wanted: 60), "the first minute is kept whole")
+        XCTAssertEqual(film(&board, 50..<70), FilmRate(saved: 2, wanted: 60, reason: .rest))
+        _ = board.take(.sound(CourtSound(.init(t: 70, loudness: -20), confidence: 0.9, saving)))
+        XCTAssertEqual(film(&board, 70..<74), FilmRate(saved: 60, wanted: 60), "a ball, and the seconds kept after it")
+        XCTAssertEqual(film(&board, 74..<80, thinsRests: false), FilmRate(saved: 60, wanted: 60), "a trial, or nothing is left out")
+        XCTAssertEqual(film(&board, 80..<90, perSecond: 2, seemsEmpty: true), FilmRate(saved: 2, wanted: 60, reason: .emptyCourt))
+        XCTAssertEqual(film(&board, 90..<92, thinsRests: false), FilmRate(saved: 60, wanted: 60), "the camera has just sped up")
+        XCTAssertEqual(film(&board, 92..<94, perSecond: 30, thinsRests: false)?.reason, nil, "a hitch says nothing yet")
+        XCTAssertEqual(film(&board, 94..<100, perSecond: 30, thinsRests: false), FilmRate(saved: 30, wanted: 60, reason: .slowPhone))
+        XCTAssertEqual(film(&board, 100..<110, stored: 30, thinsRests: false)?.reason, .slowPhone, "the camera keeps up, the film does not")
+    }
+
+    func testEveryPartOfTheFilmBeginsWithAWholeMinute() {
+        var board = SenseBoard(saving)
+        XCTAssertEqual(film(&board, 0..<80)?.reason, .rest)
+        board.newPart()
+        XCTAssertEqual(film(&board, 100..<150), FilmRate(saved: 60, wanted: 60))
+        XCTAssertEqual(film(&board, 150..<170)?.reason, .rest)
+        XCTAssertEqual(film(&board, 170..<200, listens: false), FilmRate(saved: 60, wanted: 60), "nobody can tell, so nothing is left out")
+    }
+
+    func testAnEmptyCourtInARestStoresTheFewerOfTheTwo() {
+        var options = saving
+        (options.emptyFPS, options.restFPS) = (5, 2)
+        var board = SenseBoard(options)
+        XCTAssertEqual(film(&board, 0..<40, perSecond: 5, seemsEmpty: true)?.saved, 5)
+        XCTAssertEqual(film(&board, 40..<70, perSecond: 5, seemsEmpty: true), FilmRate(saved: 2, wanted: 60, reason: .emptyCourt))
+    }
+
+    func testTheRateInWords() {
+        let whole = FilmRate(saved: 60, wanted: 60)
+        XCTAssertEqual([whole.title, whole.detail], ["Đang lưu 60 hình/giây", "Bạn cài: 60"])
+        XCTAssertEqual(FilmRate(saved: 2, wanted: 60, reason: .emptyCourt).detail, "Bạn cài: 60 · đang giảm vì sân trống")
+        XCTAssertEqual(FilmRate(saved: 2, wanted: 30, reason: .rest).detail, "Bạn cài: 30 · đang giảm vì nghỉ")
+        XCTAssertEqual(FilmRate(saved: 41, wanted: 60, reason: .slowPhone).detail, "Bạn cài: 60 · máy không kịp")
+    }
+
     func testASoundThatIsSwitchedOffIsNoSign() throws {
         var options = saving
         options.usesSound = false

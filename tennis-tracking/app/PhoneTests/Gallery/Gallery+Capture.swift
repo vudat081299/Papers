@@ -86,18 +86,23 @@ extension Gallery {
         GalleryPage("capture-step-without-watch", isWide: true) { try await camera($0, .setup(alone), step: .watch) },
         GalleryPage("capture-step-place-net", isWide: true) { data in
             var state = fresh
-            (state.place, state.lens, state.hasLensChoice) = (.net, .wide, false)
+            state.stand = .init(.net, .right, .wide)
+            return try await camera(data, .setup(state), step: .place)
+        },
+        GalleryPage("capture-step-place-far", isWide: true) { data in
+            var state = fresh
+            state.stand.spot = Point2(x: Court.length + 5, y: 4)
             return try await camera(data, .setup(state), step: .place)
         },
         GalleryPage("capture-step-lines-low", isWide: true) { data in
             var state = prepared
-            state.place = .net
+            state.stand = .init(.net, .right, .wide)
             state.lines = LinesFit(points: 8, error: 0.1, place: .net, standing: StandingAccuracy(depth: 0.7))
             return try await camera(data, .setup(state), step: .lines)
         },
         GalleryPage("capture-step-lines-missing", isWide: true) { data in
             var state = prepared
-            state.lens = .wide
+            state.stand.lens = .wide
             state.lines = LinesFit(points: 8, error: 0.08, missing: try cutOff())
             return try await camera(data, .setup(state), step: .lines)
         },
@@ -162,8 +167,7 @@ extension Gallery {
 
     private static var troubled: SetupState {
         var state = fresh
-        state.corner = .left
-        state.lens = .wide
+        state.stand = .init(spot: Point2(x: 4, y: -2), lens: .wide)
         state.framing = FramingCheck(heights: [0.12], feetCut: false, lens: .wide)
         state.watch = WatchLine(availability: .unreachable, status: nil)
         state.watchAdvice = [WatchLauncher.refusedText] + watchTroubles.advice
@@ -175,6 +179,9 @@ extension Gallery {
     private static let recording: [GalleryPage] = [
         GalleryPage("capture-recording-wide", isWide: true) { try await camera($0, .filming(filming()), marked: true) },
         GalleryPage("capture-recording-tall") { try await camera($0, .filming(filming()), marked: true) },
+        GalleryPage("capture-recording-empty", isWide: true) { try await camera($0, .filming(slowed(.emptyCourt))) },
+        GalleryPage("capture-recording-empty-tall") { try await camera($0, .filming(slowed(.emptyCourt))) },
+        GalleryPage("capture-recording-slow", isWide: true) { try await camera($0, .filming(slowed(.slowPhone, to: 41)), marked: true) },
         GalleryPage("capture-recording-plays", isWide: true) { try await camera($0, .filming(playsOnly), marked: true) },
         GalleryPage("capture-recording-plays-tall") { try await camera($0, .filming(playsOnly), marked: true) },
         GalleryPage("capture-recording-claps", isWide: true) { data in
@@ -288,6 +295,13 @@ extension Gallery {
         state.battery = 0.74
         state.minutesLeft = 190
         state.canPause = true
+        state.rate = FilmRate(saved: 60, wanted: 60)
+        return state
+    }
+
+    private static func slowed(_ reason: FilmRate.Reason, to saved: Int = 2) -> FilmingState {
+        var state = filming()
+        state.rate = FilmRate(saved: saved, wanted: 60, reason: reason)
         return state
     }
 
