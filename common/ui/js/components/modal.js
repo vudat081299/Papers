@@ -29,6 +29,7 @@ Kit.define('modal', function (Kit) {
     d.classList.add('is-measure');
     document.documentElement.classList.add('k-lock');
     d.showModal();
+    d.scrollTop = 0;   // showModal focus nút × và cuộn lớp phủ tới nó: tấm đang đợi dưới đáy màn (gallery.js) bị lôi lên giữa chừng
     // Trình duyệt đưa focus vào nút × đầu tiên, mở bằng phím thì × có vòng: đưa focus về chính popup, Tab tới × mới có vòng.
     var at = document.activeElement;
     if (at && at.hasAttribute('data-k-close')) { d.tabIndex = -1; d.focus({ preventScroll: true }); }
