@@ -34,7 +34,8 @@ struct SyncView: View {
         }
         .swipeActions {
             if item.isOnItsWay { SendAgainButton(id: item.id).tint(Palette.accent) }
-            if item.state == .acknowledged { Button("Xoá") { deleting = item }.tint(Palette.stop) }
+            // The Watch draws only the sign of a swipe button, so without one it is an empty circle.
+            if item.state == .acknowledged { Button("Xoá", systemImage: "trash") { deleting = item }.tint(Palette.stop) }
         }
     }
 }
