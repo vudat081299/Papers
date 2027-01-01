@@ -77,7 +77,7 @@ final class DataSafetyTests: XCTestCase {
         let folder = SessionFixture.temporary()
         let repository = makeRepository(work: folder)
         try await repository.updateWork("s") {
-            $0.handsCorrected = true
+            $0.namesStale = true
             $0.wearer = [.init(tVideo: 1, position: nil)]
             $0.syncFailure = .noClaps
         }
@@ -91,24 +91,22 @@ final class DataSafetyTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), text)
     }
 
-    /// The player names the drill while the Watch says which wrist it is on.
+    /// The player names the drill while the first file of the Watch arrives.
     func testEditsOfOneSessionKeepEachOther() async throws {
         for _ in 0..<100 {
             let repository = makeRepository()
             let info = SessionInfo(playerID: "p", racketHand: .right, watchWrist: .right)
             let id = info.sessionID
             var watch = info
-            watch.watchWrist = .left
             watch.watchModel = "Watch7,5"
             let fromWatch = watch
             try await repository.create(info)
             async let drill: Void = repository.updateInfo(id) { $0.drill = "crosscourt" }
-            async let wrist: Void = repository.noteWatch(fromWatch, session: id)
-            _ = try await (drill, wrist)
+            async let model: Void = repository.noteWatch(fromWatch, session: id)
+            _ = try await (drill, model)
             let end = try await repository.info(id)
             XCTAssertEqual(end?.drill, "crosscourt")
             XCTAssertEqual(end?.watchModel, "Watch7,5")
-            XCTAssertEqual(end?.watchWrist, .left)
         }
     }
 

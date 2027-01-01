@@ -6,18 +6,18 @@ import TennisCore
 /// `-large-text` draws it in a very large type size. Pictures of all of them come from the workflow.
 enum RehearsalScene: String, CaseIterable {
     case first, ready, warning, details
-    case clap, alone, recording, marked, otherwrist, dimmed
+    case clap, alone, recording, marked, dimmed
     case paused, pausedPlay, opening, refused, moved
     case lost, nosamples, battery
     case block, pressed, trial, lostblock
     case stop, stopAsk, stopRefused, status
-    case over, overstuck, overwrist, overAgain
+    case over, overstuck, overAgain
     case sending, received, stuck, session
 
     static let current = UserDefaults.standard.string(forKey: "scene").flatMap(RehearsalScene.init)
     static let hasLargeText = ProcessInfo.processInfo.arguments.contains("-large-text")
 
-    fileprivate var isOnOtherWrist: Bool { [.warning, .details, .otherwrist, .overwrist].contains(self) }
+    fileprivate var hasLowBattery: Bool { [.warning, .details, .battery].contains(self) }
 
     fileprivate var block: BlockCue? {
         guard [.block, .pressed, .trial, .lostblock].contains(self) else { return nil }
@@ -85,15 +85,14 @@ private struct PosedPlay {
 
 extension WatchModel {
     func show(_ scene: RehearsalScene) {
-        let wrist = DeviceStatus.wrist
-        pose(DeviceStatus(battery: scene == .battery ? 0.18 : 0.82, isCharging: false, freeBytes: 12_400_000_000),
-             racketHand: scene.isOnOtherWrist ? wrist.other : wrist, needsPermission: scene == .first)
+        pose(DeviceStatus(battery: scene.hasLowBattery ? 0.18 : 0.82, isCharging: false, freeBytes: 12_400_000_000),
+             needsPermission: scene == .first)
         switch scene {
         case .first, .ready, .warning, .details: break
-        case .clap, .alone, .recording, .marked, .otherwrist, .dimmed, .paused, .pausedPlay, .opening, .refused, .moved, .lost, .nosamples, .battery, .block, .pressed, .trial, .lostblock,
+        case .clap, .alone, .recording, .marked, .dimmed, .paused, .pausedPlay, .opening, .refused, .moved, .lost, .nosamples, .battery, .block, .pressed, .trial, .lostblock,
              .stop, .stopAsk, .stopRefused, .status:
             record(scene)
-        case .over, .overwrist: finish(isStuck: false)
+        case .over: finish(isStuck: false)
         case .overAgain: finish(isStuck: false, isLast: true)
         case .overstuck: finish(isStuck: true)
         case .sending: list(.sending, sent: 17, isStuck: false)
@@ -102,19 +101,15 @@ extension WatchModel {
         }
     }
 
-    private var posedInfo: SessionInfo {
-        SessionInfo(playerID: profile.playerID, racketHand: profile.racketHand, watchWrist: DeviceStatus.wrist)
-    }
-
     private func record(_ scene: RehearsalScene) {
         let play = PosedPlay()
-        var recording = Recording(info: posedInfo, startedAt: Date(timeIntervalSinceNow: -play.seconds), progress: play.progress,
+        var recording = Recording(info: .begunOnWatch(), startedAt: Date(timeIntervalSinceNow: -play.seconds), progress: play.progress,
                                   marks: [play.time(minute: 9.5), play.time(minute: 24.5)])
         switch scene {
         case .clap:
             recording.startedAt = Date(timeIntervalSinceNow: -9)
             claps.pose(felt: 2)
-        case .alone: recording = Recording(info: posedInfo, startedAt: Date())
+        case .alone: recording = Recording(info: .begunOnWatch(), startedAt: Date())
         case .marked: recording.marks.append(play.time(minute: 38.1))
         case .nosamples: recording.progress.secondsWithoutSamples = 12
         case .status: (recording.progress.gapCount, recording.progress.gapSeconds) = (2, 3.4)
@@ -138,7 +133,7 @@ extension WatchModel {
         let play = PosedPlay()
         list(.sending, sent: 17, isStuck: isStuck)
         let marks = [9.5, 24.5, 35.5].map(play.time)
-        pose(FinishedSession(id: outbox.items[0].id, summary: PlaySummary(progress: play.progress, marks: marks, measuresSwing: posedInfo.measuresSwing)),
+        pose(FinishedSession(id: outbox.items[0].id, summary: PlaySummary(progress: play.progress, marks: marks, measuresSwing: true)),
              isLast: isLast, info: outbox.items[0].session)
     }
 
@@ -151,7 +146,7 @@ extension WatchModel {
 
     private func session(_ startedAt: String, _ state: TransferQueue.State, sent: Int, of total: Int) -> TransferQueue.Item {
         let minutes = total - 1
-        return TransferQueue.Item(session: SessionInfo(sessionID: startedAt, playerID: profile.playerID, racketHand: .right, watchWrist: .right, startedAt: startedAt),
+        return TransferQueue.Item(session: SessionInfo(sessionID: startedAt, playerID: "", racketHand: .right, watchWrist: .right, startedAt: startedAt),
                                   state: state, sentFiles: sent, totalFiles: total, sampleCount: minutes * 6000, duration: Double(minutes * 60), gapCount: 0)
     }
 }

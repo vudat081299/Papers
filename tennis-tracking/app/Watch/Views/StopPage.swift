@@ -49,7 +49,7 @@ struct StopPage: View {
     /// The worst thing there is to know, or the battery.
     private var status: some View {
         let caution = model.recordingCautions.first
-        return Text(caution?.short ?? model.device.battery.map { "Pin \(Format.percent($0))" } ?? "Tình trạng")
+        return Text(caution?.title ?? model.device.battery.map { "Pin \(Format.percent($0))" } ?? "Tình trạng")
             .font(.footnote.weight(.medium))
             .foregroundStyle(caution?.severity.ink ?? Palette.faint)
             .padding(.vertical, 2)

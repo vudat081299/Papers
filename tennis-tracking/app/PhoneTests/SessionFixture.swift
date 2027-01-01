@@ -40,12 +40,18 @@ struct SessionFixture {
     final class Disk: @unchecked Sendable { var freeBytes: Int64? = 10_000_000_000 }
     let disk = Disk()
 
+    /// Who the made-up phone says plays.
+    final class Settings: @unchecked Sendable { var info = SessionInfo(playerID: "p", racketHand: .right, watchWrist: .right) }
+    let settings = Settings()
+
     init(claps: Bool = true, strokes: [Double] = strokeTimes) throws {
         let repository = SessionRepository(sessions: Self.temporary(), work: Self.temporary())
-        let (events, disk) = (events, disk)
+        let (events, disk, settings) = (events, disk, settings)
         self.repository = repository
         inbox = TransferInbox(folder: Self.temporary(), repository: repository, freeBytes: { disk.freeBytes }) { id in
-            SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right)
+            var info = settings.info
+            info.sessionID = id
+            return info
         } onEvent: { events.add($0) }
 
         let clapTimes = [3.0, 3.5, 4.7, 70, 70.5, 71.7, 150, 150.5, 151.7]

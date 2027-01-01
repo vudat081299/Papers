@@ -60,8 +60,6 @@ final class AppModel {
         // Files on their way to a session folder; the Watch keeps its own copy until they have arrived.
         SessionRepository.excludeFromBackup(inbox.folder)
         link.onRecordingChange = { [weak self] ended in Task { await self?.watchRecordingChanged(ended) } }
-        settings.onRacketHand = { [weak self] in self?.tellWatchWhoPlays() }
-        tellWatchWhoPlays()
         link.activate(inbox: inbox)
         let recovery = Task { await closeInterruptedRecordings() }
         self.recovery = recovery
@@ -78,13 +76,9 @@ final class AppModel {
         }
     }
 
-    private func tellWatchWhoPlays() { link.tell(LinkPlayer(playerID: settings.playerID, racketHand: settings.racketHand)) }
-
     private func makeInbox() -> TransferInbox {
-        let template = settings.newSession(phoneModel: nil)
-        return TransferInbox(folder: support.appendingPathComponent("Inbox", isDirectory: true), repository: repository) { id in
-            // Only for a Watch that sent no session details; the date is the day the file arrived.
-            SessionInfo(sessionID: id, playerID: template.playerID, racketHand: template.racketHand, watchWrist: template.watchWrist)
+        TransferInbox(folder: support.appendingPathComponent("Inbox", isDirectory: true), repository: repository) { [settings] id in
+            await settings.newSession(id: id, phoneModel: nil)
         } onEvent: { [weak self] event in
             switch event {
             case .complete(let ack), .discarded(let ack): WatchLink.acknowledge(ack)

@@ -30,7 +30,7 @@ extension WatchLink {
         WatchLine(availability: availability, status: isFresh(now: now) ? status : nil, wasRecording: status?.state == .recording)
     }
 
-    func troubles(now: Date = Date(), isOnWrongWrist: Bool) -> WatchTroubles {
-        WatchTroubles(isFresh(now: now) ? status : nil, isOnWrongWrist: isOnWrongWrist)
+    func troubles(now: Date = Date()) -> WatchTroubles {
+        WatchTroubles(isFresh(now: now) ? status : nil)
     }
 }

@@ -9,7 +9,7 @@ struct DeviceFacts: Equatable, Sendable {
 
     init(_ bundle: SessionBundle) {
         if let sensor = bundle.manifest?.device {
-            lines += Self.sensor(sensor)
+            lines += Self.sensor(sensor.worn(on: bundle.info.watchWrist))
             notMeasured = Self.missing(bundle.capabilities, from: sensor)
         }
         if let camera = bundle.film?.device { lines += Self.camera(camera) }

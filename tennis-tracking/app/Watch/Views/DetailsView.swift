@@ -1,7 +1,7 @@
 import SwiftUI
 import TennisCore
 
-/// Behind the line under Start: every caution in full, the two hands, and the state of the Watch.
+/// Behind the line under Start: every caution in full and the state of the Watch.
 struct DetailsView: View {
     @Environment(WatchModel.self) private var model
 
@@ -16,8 +16,6 @@ struct DetailsView: View {
     }
 
     @ViewBuilder private var facts: some View {
-        DetailRow(title: "Cầm vợt, chọn trên iPhone", value: "Tay \(model.profile.racketHand.title)")
-        DetailRow(title: "Đeo Watch", value: "Tay \(DeviceStatus.wrist.title)")
         DetailRow(title: "Pin", value: battery)
         DetailRow(title: "iPhone", value: model.isPhoneReachable ? "Đã nối" : "Chưa nối, vẫn ghi được")
         DetailRow(title: "Bộ nhớ trống", value: model.device.freeBytes.map(Format.bytes) ?? "Chưa rõ")

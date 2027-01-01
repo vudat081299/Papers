@@ -16,7 +16,7 @@ extension WatchStatus {
         let progress = recording?.progress ?? RecordingProgress()
         self.init(sessionID: recording?.info.sessionID ?? "", state: state, sampleCount: progress.sampleCount,
                   rateHz: phase == .recording ? progress.rateHz : 0, battery: battery ?? -1, queued: queued,
-                  wrist: DeviceStatus.wrist, problem: problem?.message ?? "")
+                  problem: problem?.message ?? "")
         if phase == .recording, let now { swings = recording?.recentSwings?.moved(by: Date().timeIntervalSince1970 - now) }
         self.troubles = troubles
         if phase == .recording, progress.gapCount > 0 { gaps = WatchGaps(count: progress.gapCount, seconds: progress.gapSeconds) }

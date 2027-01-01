@@ -48,6 +48,7 @@ public struct DeviceInfo: Codable, Equatable, Sendable {
     }
     public enum Placement: String, Codable, Sendable {
         case rightWrist = "right_wrist", leftWrist = "left_wrist", racketHandle = "racket_handle", tripod, other
+        static func wrist(_ hand: Hand) -> Placement { hand == .right ? .rightWrist : .leftWrist }
         public init(from decoder: Decoder) throws { self = Self(rawValue: try String(from: decoder)) ?? .other }
     }
     public enum Axes: String, Codable, Sendable {
@@ -73,11 +74,19 @@ public struct DeviceInfo: Codable, Equatable, Sendable {
         self.placement = placement; self.axes = axes; self.note = note; self.channels = channels
     }
 
+    /// The file was written by the Watch, which does not know the hands; the session does.
+    public func worn(on wrist: Hand) -> DeviceInfo {
+        guard [.rightWrist, .leftWrist].contains(placement) else { return self }
+        var device = self
+        device.placement = .wrist(wrist)
+        return device
+    }
+
     /// Health does not tell an app that reading was refused. When that is not known, say `false`:
     /// `MotionChunkWriter` lists the heart rate, the energy and the distance as soon as a first number arrives.
     public static func appleWatch(id: String, model: String?, os: String?, wrist: Hand, readsHeart: Bool) -> DeviceInfo {
         let rate = TennisConfig.sampleRate
-        return DeviceInfo(id: id, kind: .watch, maker: "Apple", model: model, os: os, placement: wrist == .right ? .rightWrist : .leftWrist,
+        return DeviceInfo(id: id, kind: .watch, maker: "Apple", model: model, os: os, placement: .wrist(wrist),
                           axes: .coreMotion, channels: [
                               DeviceChannel(.acceleration, unit: "g", rateHz: rate),
                               DeviceChannel(.rotation, unit: "°/s", rateHz: rate, limit: TennisConfig.gyroLimitDPS),

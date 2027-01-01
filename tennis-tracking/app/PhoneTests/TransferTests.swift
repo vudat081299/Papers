@@ -18,7 +18,7 @@ final class TransferTests: XCTestCase {
 
         // The ledger is rebuilt from disk after a restart; chunk 0 arrives a second time.
         let events = SessionFixture.EventLog()
-        let restarted = TransferInbox(folder: fixture.inbox.folder, repository: fixture.repository, freeBytes: { nil }, fallback: { _ in fatalError("known") }) {
+        let restarted = TransferInbox(folder: fixture.inbox.folder, repository: fixture.repository, freeBytes: { nil }, settings: { _ in fatalError("known") }) {
             events.add($0)
         }
         try await fixture.send(manifest: false, through: restarted)
@@ -96,7 +96,7 @@ final class TransferTests: XCTestCase {
     }
 
     private func restarted(_ fixture: SessionFixture) -> TransferInbox {
-        TransferInbox(folder: fixture.inbox.folder, repository: fixture.repository, freeBytes: { nil }, fallback: { _ in fatalError("known") }) { _ in }
+        TransferInbox(folder: fixture.inbox.folder, repository: fixture.repository, freeBytes: { nil }, settings: { _ in fatalError("known") }) { _ in }
     }
 
     /// The app was closed between the two halves of keeping a file. The Watch counts it as delivered, so only the iPhone can ask.
@@ -135,14 +135,36 @@ final class TransferTests: XCTestCase {
         XCTAssertFalse(whole.contains(fixture.id), "nothing is missing")
     }
 
-    func testTheWatchDecidesWhichWristItWasOn() async throws {
+    func testASessionBegunOnTheWatchGetsItsPlayerFromTheSettings() async throws {
+        let fixture = try SessionFixture()
+        fixture.settings.info = SessionInfo(playerID: "friend", racketHand: .left, watchWrist: .right)
+        var watch = SessionInfo.begunOnWatch()
+        (watch.sessionID, watch.startedAt, watch.watchModel) = (fixture.id, "2026-01-12T10:00:00Z", "Watch7,5")
+        try await fixture.send(chunks: [0], manifest: false, session: watch)
+        // The next player changes the settings while the rest arrives.
+        fixture.settings.info = SessionInfo(playerID: "p", racketHand: .right, watchWrist: .right)
+        try await fixture.send(session: watch)
+        let info = try await fixture.repository.info(fixture.id)
+        XCTAssertEqual([info?.playerID, info?.racketHand.rawValue, info?.watchWrist.rawValue], ["friend", "left", "right"])
+        XCTAssertEqual([info?.startedAt, info?.watchModel], [watch.startedAt, "Watch7,5"])
+    }
+
+    /// Started from the iPhone, or by an app that still knew the player.
+    func testAPlayerTheWatchKnowsIsKept() async throws {
+        let fixture = try SessionFixture()
+        try await fixture.send(session: SessionInfo(sessionID: fixture.id, playerID: "q", racketHand: .left, watchWrist: .left))
+        let info = try await fixture.repository.info(fixture.id)
+        XCTAssertEqual([info?.playerID, info?.racketHand.rawValue, info?.watchWrist.rawValue], ["q", "left", "left"])
+    }
+
+    func testTheHandsAreTheOnesChosenOnThePhone() async throws {
         let fixture = try SessionFixture()
         try await fixture.repository.create(SessionInfo(sessionID: fixture.id, playerID: "p", racketHand: .right, watchWrist: .right,
                                                         phoneModel: "phone", drill: "crosscourt"))
         let watch = SessionInfo(sessionID: fixture.id, playerID: "p", racketHand: .right, watchWrist: .left, watchModel: "Watch7,5")
         try await fixture.send(session: watch)
         let info = try await fixture.repository.info(fixture.id)
-        XCTAssertEqual(info?.watchWrist, .left)
+        XCTAssertEqual(info?.watchWrist, .right)
         XCTAssertEqual(info?.watchModel, "Watch7,5")
         XCTAssertEqual(info?.drill, "crosscourt")
         XCTAssertEqual(info?.phoneModel, "phone")

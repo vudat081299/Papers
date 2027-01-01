@@ -37,7 +37,7 @@ struct BlockFace: View {
     }
 
     private var news: Text {
-        if let alarm { return Text(alarm.short).foregroundStyle(mood.tint ?? Palette.warning) }
+        if let alarm { return Text(alarm.title).foregroundStyle(mood.tint ?? Palette.warning) }
         // As long as the line it replaces. A picture in it would not shrink with the words, and leaves them tiny on the small Watch.
         if press == .startUnconfirmed { return Text("Chưa báo iPhone").foregroundStyle(Palette.warning) }
         return Text("Lượt \(block.number)/\(block.total)").foregroundStyle(Palette.faint)

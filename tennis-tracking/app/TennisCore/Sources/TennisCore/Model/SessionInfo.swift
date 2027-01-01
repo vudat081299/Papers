@@ -26,6 +26,17 @@ public struct SessionInfo: Codable, Equatable, Sendable, Identifiable {
         self.watchModel = watchModel; self.phoneModel = phoneModel; self.drill = drill
     }
 
+    /// The Watch knows neither the player nor the hands. It counts swings as on the racket wrist until the iPhone fills them in.
+    public static func begunOnWatch() -> SessionInfo { SessionInfo(playerID: "", racketHand: .right, watchWrist: .right) }
+
+    /// With the player and the hands of `settings` when it was begun on the Watch.
+    public func completed(from settings: SessionInfo) -> SessionInfo {
+        guard playerID.isEmpty else { return self }
+        var info = self
+        info.playerID = settings.playerID; info.racketHand = settings.racketHand; info.watchWrist = settings.watchWrist
+        return info
+    }
+
     /// `false` when the Watch is on the other wrist: its rotation is then not the swing, so no swing speed is shown.
     public var measuresSwing: Bool { racketHand == watchWrist }
 

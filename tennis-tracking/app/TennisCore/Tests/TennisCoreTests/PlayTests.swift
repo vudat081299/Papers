@@ -133,7 +133,7 @@ final class PlayTests: XCTestCase {
             PlayFace(isJustMarked: marked, isListening: listening, hasBlock: block, issues: issues)
         }
         XCTAssertEqual(face(), .playing)
-        XCTAssertEqual(face([.gaps, .otherWrist]), .playing)
+        XCTAssertEqual(face([.gaps, .slowSamples]), .playing)
         XCTAssertEqual(face([.camera(.silent)]), .alarm)
         XCTAssertEqual(face(block: true, [.camera(.silent)]), .block)
         XCTAssertEqual(face(listening: true, block: true), .claps)
@@ -141,7 +141,7 @@ final class PlayTests: XCTestCase {
     }
 
     func testClapsMakeRoomForABlockOrAnAlarm() {
-        XCTAssertFalse(PlayFace.endsClaps(block: nil, issues: [.batteryLow, .otherWrist]))
+        XCTAssertFalse(PlayFace.endsClaps(block: nil, issues: [.batteryLow, .gaps]))
         XCTAssertFalse(PlayFace.endsClaps(block: block(isRunning: false), issues: []))
         XCTAssertTrue(PlayFace.endsClaps(block: block(isRunning: true), issues: []))
         XCTAssertTrue(PlayFace.endsClaps(block: nil, issues: [.camera(.stopped(""))]))

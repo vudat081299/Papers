@@ -503,9 +503,8 @@ final class RecordingTests: XCTestCase {
     }
 
     func testIssuesOfARunningRecordingWorstFirst() {
-        func issues(_ progress: RecordingProgress, isStalled: Bool = false, camera: PhoneState.Warning? = nil, isBatteryLow: Bool = false,
-                    isOnOtherWrist: Bool = false) -> [RecordingIssue] {
-            RecordingIssue.all(progress: progress, isStalled: isStalled, camera: camera, isBatteryLow: isBatteryLow, isOnOtherWrist: isOnOtherWrist)
+        func issues(_ progress: RecordingProgress, isStalled: Bool = false, camera: PhoneState.Warning? = nil, isBatteryLow: Bool = false) -> [RecordingIssue] {
+            RecordingIssue.all(progress: progress, isStalled: isStalled, camera: camera, isBatteryLow: isBatteryLow)
         }
         XCTAssertEqual(issues(RecordingProgress()), [], "no rate to judge before the first batch")
         var progress = RecordingProgress()
@@ -514,8 +513,8 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(issues(progress), [])
         progress.rateHz = 80
         progress.gapCount = 1
-        XCTAssertEqual(issues(progress, isOnOtherWrist: true), [.slowSamples, .gaps, .otherWrist])
-        XCTAssertFalse(issues(progress, isOnOtherWrist: true).contains(where: \.isAlarm))
+        XCTAssertEqual(issues(progress), [.slowSamples, .gaps])
+        XCTAssertFalse(issues(progress).contains(where: \.isAlarm))
         progress.rateHz = 0
         let all = issues(progress, isStalled: true, camera: .silent, isBatteryLow: true)
         XCTAssertEqual(all, [.noSamples, .camera(.silent), .batteryLow, .gaps])

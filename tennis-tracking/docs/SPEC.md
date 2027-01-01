@@ -26,7 +26,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 
 | File | Ai ghi | Nội dung |
 |---|---|---|
-| `session.json` | iPhone (Watch tự tạo khi mất kết nối) | `schema: 1, session_id, player_id, racket_hand: "right"/"left", watch_wrist: "right"/"left", started_at` (ISO 8601 UTC)`, watch_model, phone_model, drill` |
+| `session.json` | iPhone; buổi bắt đầu trên Watch thì Watch tạo, iPhone điền người chơi và hai tay | `schema: 1, session_id, player_id, racket_hand: "right"/"left", watch_wrist: "right"/"left", started_at` (ISO 8601 UTC)`, watch_model, phone_model, drill` |
 | `motion/chunk-00000.tmot` … | Watch | mẫu cảm biến, 100 mẫu/giây, mỗi file 60 giây |
 | `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]`; có thể có `clock_offset`: giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên, chép từ `recording.json`; `device`: khối thiết bị (dưới đây); `heart: [{t, bpm}]`; `energy_kcal`; `distance_m`; `jolts: {count, crc32, bytes}` khi có file dưới đây, `crc32` tính trên nguyên file |
 | `motion/jolts.tjlt` | Watch có gia tốc kế nhanh | lực trên cổ tay 800 mẫu/giây, chỉ một đoạn quanh mỗi nhịp vung; không có thì mọi thứ khác vẫn đủ |
@@ -107,7 +107,7 @@ Vì sao có: ở 100 mẫu/giây, cú giật khi chạm bóng chỉ rơi vào m�
 Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_size = 8. Rồi từng nhịp vung, cũ trước: f64 `center` (đỉnh xoay, giờ phiên), f64 `first_t`, u32 `count`, u32 CRC-32 của phần mẫu, và `count` mẫu 8 byte: u16 giờ từ `first_t` (đơn vị 0.00002 s), 3×i16 lực (đơn vị 1/512 g, kẹp ở ±64 g).
 
 - Lực là số đọc thẳng của gia tốc kế, gồm cả trọng lực: bằng `gravity + acc`, tức `−f` của mục 4.
-- Nguồn: `CMBatchedSensorManager` (watchOS 10), chỉ khi `isAccelerometerSupported` và đang có buổi tập; Apple nêu Apple Watch Series 8 và Ultra, 800 mẫu/giây, mỗi giây giao một lần. Tần số thật tính từ giờ của mẫu. Chỉ ghi khi Watch ở tay cầm vợt.
+- Nguồn: `CMBatchedSensorManager` (watchOS 10), chỉ khi `isAccelerometerSupported` và đang có buổi tập; Apple nêu Apple Watch Series 8 và Ultra, 800 mẫu/giây, mỗi giây giao một lần. Tần số thật tính từ giờ của mẫu. Không ghi khi buổi khai Watch ở tay kia.
 - Đoạn: từ 0.35 s trước tới 0.25 s sau mỗi nhịp vung đã chốt (`SwingCounter`): trùm khoảng tìm lúc giật của mục 4, mỗi đầu thêm 0.1 s. Nhịp vung ở khoảng một giây cuối buổi có thể không có đoạn.
 - Cỡ: 480 mẫu, 3.9 KB mỗi nhịp vung; 1,000 nhịp là 3.9 MB, so với 46 MB của mẫu gốc trong 2 giờ. Ghi cả buổi ở 800 mẫu/giây sẽ là 46 MB nữa.
 - Không đi đường `TLIV`, không gửi lúc đang ghi: nhịp vung mới còn nối vào cuối file. Bị cắt ngang thì giữ các nhịp vung còn nguyên.
@@ -124,20 +124,19 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 | iPhone → Watch | HealthKit `startWatchApp` | mở app trên Watch; phiên đi theo hai dòng dưới |
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player, resume?}`, `{type: "stop", session_id}`; trả lời `{ok, reason, code?}`; `resume: true`: iPhone đã có buổi này từ trước; `code: "gone"`: Watch không còn buổi ấy |
 | iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, resume?, block?, live?, live_every?, sent_at}`; `resume: true`: như trong `start`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `live_every`: Watch gửi một gói mỗi 0.2, 1, 2 hay 5 giây, lạ thì là 1; thiếu (app iPhone bản cũ) thì là 0.2; `block`: `{block_id, number, total, title, way, strokes, running}` |
-| iPhone → Watch | `updateApplicationContext`, chỉ khi Watch chưa biết: lần đầu, đổi `player_id` hay tay cầm vợt, Watch khác, app Watch cài lại | thêm khoá `player: {player_id, racket_hand, sent_at}` cạnh tin `phone` gần nhất; `sent_at`: lúc gửi lần đầu, giữ nguyên khi tay không đổi; Start trên Watch lấy tay cầm vợt từ đây |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
-| Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?, troubles?, gap_count?, gap_seconds?}`; `troubles`: điều đang hỏng trên Watch, nặng nhất trước, gồm `no_samples`, `battery_low`, `storage_low`, `slow_samples`, `gaps`; iPhone giải thích và chỉ cách sửa, từ lạ thì bỏ qua; `gap_count`, `gap_seconds`: số đoạn không có số đo và tổng giây; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 130 giây trước `swings_until`, nên mất sóng hai phút vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
+| Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, problem, last_session?, swings?, swings_until?, troubles?, gap_count?, gap_seconds?}`; `troubles`: điều đang hỏng trên Watch, nặng nhất trước, gồm `no_samples`, `battery_low`, `storage_low`, `slow_samples`, `gaps`; iPhone giải thích và chỉ cách sửa, từ lạ thì bỏ qua; `gap_count`, `gap_seconds`: số đoạn không có số đo và tổng giây; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 130 giây trước `swings_until`, nên mất sóng hai phút vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và buổi không khai Watch ở tay kia; khai tay kia thì iPhone bỏ qua |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
 | Watch → iPhone | `sendMessage` | `{type: "request", session_id, action: "go_on"/"stop"}`; trả lời ngay `{ok, reason}`: iPhone có làm hay không, chưa phải đã làm xong |
 | Watch → iPhone | `sendMessageData`, một gói mỗi `live_every` giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
 | Watch → iPhone | `transferFile`, từng chunk, rồi manifest, rồi `jolts.tjlt` | metadata `{type: "chunk"/"jolts"/"manifest"/"log", session_id, index, crc32, count, session}` |
 
-Tay cầm vợt (`PlayerPost`):
+Người chơi và hai tay:
 
-- iPhone ghi bản đã gửi vào `player.json` trong `WCSession.watchDirectoryURL`, chỉ sau khi `updateApplicationContext` không báo lỗi. Cùng người, cùng tay thì mở app hay nối lại không gửi nữa; gửi lỗi thì lần mở app, đổi kết nối hay đổi tay kế tiếp gửi lại.
-- iOS cho mỗi Watch một thư mục riêng và xoá nó khi app bị gỡ hay Watch bị huỷ ghép, nên Watch khác và app cài lại đều được gửi. iPhone đang mở mà thấy Watch chưa có app thì cũng xoá `player.json`.
-- Hệ thống chỉ giữ một context: tin `phone` được lưu luôn kèm `player`, với `sent_at` cũ khi tay không đổi.
-- Watch giữ tay cầm vợt trong máy. Tay trong `start` chỉ dùng cho buổi ấy; Watch chỉ nhớ nó khi chưa từng được iPhone cho biết.
+- Chỉ chọn ở Cài đặt của iPhone. Watch không hỏi, không so, không báo gì về tay.
+- Buổi bắt đầu trên Watch có `player_id` rỗng (`SessionInfo.begunOnWatch`), hai tay là `right` tạm. File đầu tiên tới thì iPhone điền `player_id`, `racket_hand`, `watch_wrist` từ Cài đặt lúc ấy. Cho người khác mượn: đổi tay trong Cài đặt trước khi buổi được gửi; quên thì sửa ở buổi ấy.
+- Buổi bắt đầu từ iPhone mang sẵn hai tay của Cài đặt lúc Start; Watch giữ nguyên.
+- `device.placement` của Watch trong `manifest.json` chỉ là giá trị tạm; app và file xuất lấy theo `watch_wrist` của buổi (`DeviceInfo.worn`).
 
 Bắt đầu và dừng:
 
@@ -149,7 +148,6 @@ Bắt đầu và dừng:
 - Watch bỏ qua tin `phone` có `sent_at` không mới hơn lần Stop mà một `start` sau đó đã huỷ.
 - Watch ghi phiên riêng vì bắt đầu trước: Stop trên iPhone gửi `stop` cho cả `session_id` trong `status` mới nhất.
 - `stop` hoặc `recording: false` tới khi Watch đang bắt đầu thì Watch dừng ngay sau khi bắt đầu xong.
-- `watch_wrist` lấy theo Watch: qua `status` khi đang quay, qua `session` của file khi nhận; trừ khi người chơi đã sửa tay trên iPhone.
 - `block` nào iPhone đã qua thì bỏ qua. Chỉ có `end` tới nơi vẫn đủ, vì nó mang cả `begin`.
 
 Tạm dừng, dừng, ghi tiếp:
@@ -257,7 +255,7 @@ Watch hiện gì lúc đang ghi:
 
 - Vỗ tay ba cái: ngay sau Start của một phiên mới có iPhone quay. Hết khi đủ ba, khi bấm “Bỏ qua”, sau 60 giây, khi lượt thử bắt đầu, khi có báo động; pin yếu và lượt chưa bắt đầu thì chờ được. Watch ghi một mình hoặc ghi tiếp phiên cũ thì không hiện.
 - Vòng buổi chơi: mỗi vạch một phút của phiên, dài theo số nhịp vung; bóng ở phút có Mark. Quá 60 phút thì mỗi vạch hai phút.
-- Watch ở tay không cầm vợt: không có số nhịp vung, các vạch như nhau, vẫn có giờ và dấu Mark.
+- Buổi bắt đầu từ iPhone và khai Watch ở tay không cầm vợt: không có số nhịp vung, các vạch như nhau, vẫn có giờ và dấu Mark.
 - Ghi tiếp sau khi app bị tắt: Watch đọc lại các chunk đã có để đếm phần trước; chưa đọc xong hoặc không đọc được thì không hiện số nhịp vung.
 - Lượt thử: số nhịp vung từ lúc lượt bắt đầu. Watch không biết lúc ấy (iPhone im quá 10 giây, hoặc app vừa mở lại) thì không hiện số. Lượt chỉ kết thúc khi bấm “Xong lượt”.
 - Mark: chạm bất kỳ chỗ nào trên trang đầu ngoài các nút, trừ lúc đang chờ vỗ tay. Từ watchOS 11, chụm hai ngón là Mark; đang có lượt thử thì là nút của lượt.
@@ -276,7 +274,7 @@ Mọi hằng số chung nằm ở một chỗ: `TennisCore/Config.swift` và `te
 | Cửa sổ cho model | 90 mẫu, 60 mẫu/giây, từ −1.0 s tới trước +0.5 s quanh đỉnh; nội suy tuyến tính theo giờ; 6 kênh: lực riêng `−(gravity + acc)` x y z (g), `gyro x y z` (rad/s). `racket_hand` là `left`: lật gương về tay phải, đổi dấu lực riêng x và gyro y, z. Thiếu dữ liệu hoặc có khoảng trống > 0.05 s trong cửa sổ: `unknown` | 1.5 s |
 | Loại cú | 1D CNN: ba lớp `Conv1d(k=7, pad=3) → BatchNorm → ReLU → MaxPool(2)`, 6→32→64→64 kênh; trung bình theo thời gian; `Linear(64, 6)`. Đầu vào chia cho độ lớn trung bình bình phương của tập dạy, một số cho ba kênh lực, một số cho ba kênh gyro; phép chia nằm trong model. Khi dạy, mỗi đoạn được xoay theo một hướng ngẫu nhiên trong không gian, để model không phụ thuộc cách đeo. Thứ tự lớp: 5 loại cú rồi `none` | xác suất cao nhất < 0.6, hoặc là vô lê mà < 0.85: `unknown` |
 | Watch đeo tay không cầm vợt | tay ấy không có đỉnh xoay rõ lúc đánh, nên không tìm đỉnh. Model riêng (`StrokeClassifierOtherWrist`, cùng kiến trúc) được hỏi mỗi 0.1 s một cửa sổ; xác suất từng lớp lấy trung bình trượt 5 điểm (ngoài hai đầu và chỗ không có cửa sổ coi là `none`); cực đại của `1 − p(none)` theo luật Tìm cú. Loại là lớp cú cao nhất, độ chắc là phần của nó trong tổng năm lớp cú; dưới 0.6 hoặc là vô lê: `unknown` | bước 0.1 s; ngưỡng 0.5; 0.8 s |
-| Đếm nhịp vung trên Watch | luật Tìm cú, chạy trên từng mẫu trong lúc ghi; mỗi lúc cho đúng kết quả của Tìm cú trên phần đã có. Là nhịp vung, chưa phải cú: vung không trúng bóng cũng đếm. Watch đeo tay không cầm vợt thì không đếm | như Tìm cú |
+| Đếm nhịp vung trên Watch | luật Tìm cú, chạy trên từng mẫu trong lúc ghi; mỗi lúc cho đúng kết quả của Tìm cú trên phần đã có. Là nhịp vung, chưa phải cú: vung không trúng bóng cũng đếm. Buổi khai Watch ở tay không cầm vợt thì không đếm; buổi bắt đầu trên Watch thì luôn đếm, nên đeo tay kia số ấy không đáng tin | như Tìm cú |
 | Khai nhầm tay | chấm mỗi đỉnh của Tìm cú hai lần bằng model tay cầm vợt, dù khai đeo tay nào: cửa sổ theo tay đã khai và cửa sổ ấy lật gương. Độ chắc của một bản là xác suất cao nhất trong năm lớp cú. Kết luận: xem “Khai nhầm tay” bên dưới. App chỉ hỏi, không tự đổi tay | ≥ 20 cú, bản lật chắc hơn ở > 55%; ≥ 100 đỉnh, chắc từ 0.9 ở ≤ 10% hoặc ≥ 22% số đỉnh |
 | Khi chưa có model | mọi đỉnh thành `unknown`, người dùng tự gán | |
 | Tìm vỗ tay | Watch: đỉnh của `‖acc‖`; video: lọc bỏ tiếng trầm (gió), rồi lấy đỉnh của năng lượng tiếng theo khung 5 ms. Ba đỉnh có khoảng cách khớp nhịp ngắn–dài (0.35–0.75 s rồi 0.85–1.6 s) thành một cụm | acc ≥ 2.5 g; tiếng ≥ 8 × trung vị; lọc thông cao 1 kHz |

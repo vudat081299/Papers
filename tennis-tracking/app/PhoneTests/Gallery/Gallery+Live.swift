@@ -25,8 +25,8 @@ extension Gallery {
         page("live-web-ready", LiveState(stage: .ready(problem: nil), web: .ready)),
         page("live-late", playing(.good, stroke(9, .forehandVolley, 1_120), joinedLate: true)),
         page("live-unknown", playing(.recovered(3), stroke(9, .unknown, 960))),
-        page("live-other-wrist", playing(.good, stroke(9, .backhand, nil), measuresSwing: false)),
-        page("live-other-wrist-wide", playing(.good, stroke(9, .backhand, nil), measuresSwing: false), isWide: true),
+        page("live-other-wrist", playing(.good, stroke(9, .backhand, nil))),
+        page("live-other-wrist-wide", playing(.good, stroke(9, .backhand, nil)), isWide: true),
         page("live-lost", playing(.lost(3), stroke(5.8, .backhand, 1_180))),
         page("live-lost-wide", playing(.lost(3), stroke(5.8, .backhand, 1_180)), isWide: true),
         page("live-watch-stopped", playing(.stopped, stroke(5.8, .backhand, 1_180))),
@@ -50,10 +50,10 @@ extension Gallery {
         LiveHit(id: t, t: t, kind: kind, confidence: nil, peakDPS: dps, isSettled: isSettled)
     }
 
-    private static func playing(_ signal: LiveSignal, _ hit: LiveHit?, bpm: Int = 142, joinedLate: Bool = false, measuresSwing: Bool = true, web: LiveWeb? = nil,
+    private static func playing(_ signal: LiveSignal, _ hit: LiveHit?, bpm: Int = 142, joinedLate: Bool = false, web: LiveWeb? = nil,
                                 isMeasured: Bool = true) -> LiveState {
         LiveState(stage: .playing, signal: signal, delay: signal == .waiting ? nil : LiveDelay(held: 1.5, trip: isMeasured ? 0.2 : nil), latest: hit, strokes: hit == nil ? 0 : 24, joinedLate: joinedLate, bpm: signal == .waiting ? nil : bpm,
-                  seconds: 274, measuresSwing: measuresSwing, web: web)
+                  seconds: 274, web: web)
     }
 
     private static func over(_ stage: LiveState.Stage, isReachable: Bool = true) -> LiveState {
@@ -66,7 +66,7 @@ extension Gallery {
             // Nothing has come yet: the picture of the first seconds.
             let isEmpty = state.signal == .waiting || (isLost(state) && hits.isEmpty)
             LiveScreen(state: state, act: { _ in }) {
-                LiveCurvePicture(samples: isEmpty ? [] : wrist(until: isLost(state) ? 7 : state.signal == .late ? 9.4 : 10, hits: state.measuresSwing ? hits : [stroke(5.8, .backhand, 420), stroke(9, .backhand, 510)]),
+                LiveCurvePicture(samples: isEmpty ? [] : wrist(until: isLost(state) ? 7 : state.signal == .late ? 9.4 : 10, hits: state.latest?.peakDPS != nil ? hits : [stroke(5.8, .backhand, 420), stroke(9, .backhand, 510)]),
                                  hits: hits, right: isEmpty ? nil : 10, top: 1_540)
             }
             // The smallest iPhone, with its clock above.

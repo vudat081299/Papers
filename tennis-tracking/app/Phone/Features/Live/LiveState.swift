@@ -35,8 +35,7 @@ struct LiveState: Equatable {
     var bpm: Int?
     /// Of the recording.
     var seconds: Double?
-    var measuresSwing = true
-    /// What spoils the recording on the Watch.
+    /// What spoils the recording on the Watch. Said under the last stroke.
     var trouble: String?
     /// `nil`: this app has no server.
     var web: LiveWeb?
@@ -64,13 +63,6 @@ struct LiveState: Equatable {
         case .stopped: return "Mở app trên Watch để ghi tiếp"
         case .waiting, .good, .late: return "Cổ tay xoay, \(Int(LiveScale.seconds)) giây gần nhất" + (delay.map { ", \($0.text)" } ?? "")
         }
-    }
-
-    /// Under the last stroke.
-    var remark: String? {
-        if let trouble { return trouble }
-        guard !measuresSwing else { return nil }
-        return "Watch không ở tay cầm vợt nên không có tốc độ vung."
     }
 
     var transfer: (title: String, detail: String)? {

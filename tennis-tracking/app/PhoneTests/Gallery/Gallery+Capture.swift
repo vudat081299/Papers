@@ -162,7 +162,7 @@ extension Gallery {
     private static var watchTroubles: WatchTroubles {
         var status = WatchStatus(sessionID: "s", state: .recording, sampleCount: 9, rateHz: 100, battery: 0.18, queued: 0)
         (status.troubles, status.gaps) = ([.batteryLow, .gaps], WatchGaps(count: 2, seconds: 3.4))
-        return WatchTroubles(status, isOnWrongWrist: true)
+        return WatchTroubles(status)
     }
 
     private static var troubled: SetupState {
@@ -210,7 +210,9 @@ extension Gallery {
         // Nothing but a small sign, until the player asks.
         GalleryPage("capture-watch-hint", isWide: true) { data in
             var state = filming()
-            state.watchTroubles = WatchTroubles(isOnWrongWrist: true)
+            var status = WatchStatus(sessionID: "s", state: .recording, sampleCount: 9, rateHz: 100, battery: 0.8, queued: 0)
+            (status.troubles, status.gaps) = ([.gaps], WatchGaps(count: 2, seconds: 3.4))
+            state.watchTroubles = WatchTroubles(status)
             return try await camera(data, .filming(state), marked: true)
         },
         GalleryPage("capture-finishing", isWide: true) { data in

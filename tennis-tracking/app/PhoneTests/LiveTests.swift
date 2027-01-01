@@ -144,8 +144,8 @@ final class LiveTests: XCTestCase {
             return LinkReply(ok: true)
         }
         /// Heard a little later than everything before it.
-        func say(_ id: String, _ state: WatchState, samples: Int = 0, wrist: Hand = .right, last: String? = nil) {
-            status = WatchStatus(sessionID: id, state: state, sampleCount: samples, rateHz: 100, battery: 1, queued: 0, wrist: wrist, lastSession: last)
+        func say(_ id: String, _ state: WatchState, samples: Int = 0, last: String? = nil) {
+            status = WatchStatus(sessionID: id, state: state, sampleCount: samples, rateHz: 100, battery: 1, queued: 0, lastSession: last)
             statusDate = Date().addingTimeInterval(0.001)
         }
     }
@@ -273,26 +273,6 @@ final class LiveTests: XCTestCase {
         XCTAssertEqual(watch.pushed.last?.wantsRecording, false)
         XCTAssertEqual(watch.stopped, watch.started.map(\.sessionID))
         XCTAssertEqual(model.state().stage, .ready(problem: nil))
-    }
-
-    /// The first Start of all, on a Watch that has never said where it is worn.
-    @MainActor
-    func testTheWristIsTheOneTheWatchSays() async throws {
-        let (model, watch, app) = try makeModel()
-        app.settings.watchWrist = .left
-        await model.start()
-        let id = try XCTUnwrap(model.session?.sessionID)
-        XCTAssertFalse(model.state().measuresSwing)
-        let all = Self.wrist(9, swings: [(2, 0, 20), (6, 0, 20)])
-        await send(Array(all[..<400]), of: id, to: model)
-        try await Task.sleep(for: .milliseconds(5))
-        watch.say(id, .recording, wrist: .right)
-        await model.follow()
-        XCTAssertTrue(model.state().measuresSwing)
-        XCTAssertEqual(app.settings.watchWrist, .right)
-        await send(Array(all[400...]), of: id, to: model)
-        XCTAssertEqual(model.hits.map { ($0.t * 10).rounded() / 10 }, [2, 6])
-        XCTAssertTrue(model.hits.allSatisfy { $0.peakDPS != nil && $0.kind == .forehand })
     }
 
     @MainActor
@@ -434,12 +414,12 @@ final class LiveTests: XCTestCase {
 
     @MainActor
     func testTheOtherWristHasNamesButNoSpeed() async throws {
-        let (model, watch, _) = try makeModel()
+        let (model, watch, app) = try makeModel()
+        app.settings.watchWrist = .left
         let id = SessionInfo.newID()
-        watch.say(id, .recording, wrist: .left)
+        watch.say(id, .recording)
         await model.follow()
-        XCTAssertFalse(model.state().measuresSwing)
-        XCTAssertNotNil(model.state().remark)
+        XCTAssertNil(model.state().trouble)
         await send(Self.wrist(9, swings: [(3, 0, 20)]), of: id, to: model)
         XCTAssertEqual(model.hits.count, 1)
         XCTAssertNil(model.hits.first?.peakDPS)

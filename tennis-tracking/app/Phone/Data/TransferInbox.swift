@@ -27,7 +27,8 @@ actor TransferInbox {
 
     nonisolated let folder: URL
     private let repository: SessionRepository
-    private let fallback: @Sendable (String) -> SessionInfo
+    /// From the settings of now: who plays, and with which hands.
+    private let settings: @Sendable (String) async -> SessionInfo
     private let onEvent: @Sendable (TransferEvent) -> Void
     private var ledgers: [String: TransferLedger] = [:]
     private let freeBytes: @Sendable () -> Int64?
@@ -44,12 +45,12 @@ actor TransferInbox {
     static let minFreeBytes: Int64 = 200_000_000
     private static let maxRequests = 5
 
-    init(folder: URL, repository: SessionRepository, freeBytes: @escaping @Sendable () -> Int64? = { Device.freeBytes }, fallback: @escaping @Sendable (String) -> SessionInfo,
+    init(folder: URL, repository: SessionRepository, freeBytes: @escaping @Sendable () -> Int64? = { Device.freeBytes }, settings: @escaping @Sendable (String) async -> SessionInfo,
          onEvent: @escaping @Sendable (TransferEvent) -> Void) {
         self.folder = folder
         self.repository = repository
         self.freeBytes = freeBytes
-        self.fallback = fallback
+        self.settings = settings
         self.onEvent = onEvent
     }
 
@@ -218,7 +219,9 @@ actor TransferInbox {
             return
         }
         if try await repository.info(id) == nil {
-            var info = envelope.session ?? fallback(id)
+            let settings = await settings(id)
+            // Without details from the Watch the date is the day the file arrived.
+            var info = envelope.session?.completed(from: settings) ?? settings
             info.sessionID = id
             try await repository.create(info)
         } else if let watch = envelope.session {

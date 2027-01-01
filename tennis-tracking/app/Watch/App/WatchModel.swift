@@ -20,7 +20,6 @@ final class WatchModel {
     private(set) var isPhoneReachable = false
     /// The system has not asked the player yet. The first screen says why before it does.
     private(set) var needsPermission = false
-    private(set) var profile = PlayerProfile.load()
     var page = Page.ready
     let outbox: Outbox
 
@@ -116,17 +115,8 @@ final class WatchModel {
         if problem == .healthNotAsked { problem = nil }
     }
 
-    func updateProfile(_ new: PlayerProfile) {
-        guard new != profile else { return }
-        profile = new
-        new.save()
-    }
-
     func dismissProblem() { problem = nil }
     func dismissNotice() { notice = nil }
-
-    /// Strokes are read from the racket wrist, so this must be said before play.
-    var isOnWrongWrist: Bool { DeviceStatus.wrist != (recording?.info.racketHand ?? profile.racketHand) }
 
     // MARK: - Start
 
@@ -136,8 +126,7 @@ final class WatchModel {
             return
         }
         guard phase == .ready else { return }
-        _ = await record(SessionInfo(playerID: profile.playerID, racketHand: profile.racketHand, watchWrist: DeviceStatus.wrist),
-                         resuming: false, canAsk: true)
+        _ = await record(.begunOnWatch(), resuming: false, canAsk: true)
     }
 
     /// While the iPhone films, Start joins its session instead of making a second one.
@@ -168,8 +157,6 @@ final class WatchModel {
         let resuming = exists(remote.sessionID)
         let reply = await record(remote, resuming: resuming, canAsk: false)
         guard reply.ok else { return reply }
-        // An older session may have another hand than the one chosen now, and the iPhone tells that one only once.
-        if profile.isUnknown { updateProfile(PlayerProfile(playerID: remote.playerID, racketHand: remote.racketHand)) }
         // Only the clock of a camera needs the claps. A session that goes on has had them.
         if !resuming, phone.films(remote.sessionID), !phone.isPaused(during: remote.sessionID) { claps.begin() }
         endClapsIfNeeded()
@@ -179,8 +166,6 @@ final class WatchModel {
     private func record(_ given: SessionInfo, resuming: Bool, canAsk: Bool) async -> LinkReply {
         var info = given
         info.watchModel = Device.model
-        // Only the Watch knows this; the iPhone sends what the player once chose there.
-        info.watchWrist = DeviceStatus.wrist
         let before = problem
         phase = .starting
         problem = nil
@@ -200,8 +185,8 @@ final class WatchModel {
         recording?.startedAt = resuming ? info.startedDate ?? Date() : Date()
         phase = .recording
         finished = nil
-        Log.note(.session, (resuming ? "recording again" : "recording") + ", wrist \(info.watchWrist.rawValue), racket \(info.racketHand.rawValue)")
-        play(isOnWrongWrist ? .failure : .start)
+        Log.note(.session, resuming ? "recording again" : "recording")
+        play(.start)
         updateCamera()
         updateLive()
         if recording?.stopAsked == true || phone.hasStopped(info.sessionID) {
@@ -261,7 +246,7 @@ final class WatchModel {
     var issues: [RecordingIssue] {
         guard let recording else { return [] }
         return RecordingIssue.all(progress: recording.progress, isStalled: recording.isStalled, camera: recording.cameraWarning,
-                                  isBatteryLow: device.isBatteryLow, isOnOtherWrist: isOnWrongWrist)
+                                  isBatteryLow: device.isBatteryLow)
     }
 
     private var troubles: [WatchTrouble] {
@@ -323,8 +308,6 @@ final class WatchModel {
             updateLive()
             endClapsIfNeeded()
             if phase == .recording, let recording, phone.hasStopped(recording.info.sessionID) { await stopForPhone() }
-        case .player(let player):
-            updateProfile(PlayerProfile(playerID: player.playerID, racketHand: player.racketHand))
         case .resend(let id):
             Log.note(.transfer, "the iPhone asks for the files again")
             await outbox.sendAgain(id)
@@ -549,9 +532,8 @@ final class WatchModel {
 #if targetEnvironment(simulator)
 extension WatchModel {
     /// States put together by hand, for pictures. `launch` has not run, so nothing changes them afterwards.
-    func pose(_ device: DeviceStatus, racketHand: Hand, needsPermission: Bool) {
+    func pose(_ device: DeviceStatus, needsPermission: Bool) {
         self.device = device
-        profile.racketHand = racketHand
         isPhoneReachable = true
         self.needsPermission = needsPermission
         phase = .ready

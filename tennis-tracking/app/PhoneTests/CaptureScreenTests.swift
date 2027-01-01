@@ -97,8 +97,8 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(FilmingState(watchTroubles: troubles).watchTroubles.urgent, "Watch còn 18% pin")
         XCTAssertNil(WatchTroubles(nil).urgent)
         status.troubles = [.gaps]
-        let hint = WatchTroubles(status, isOnWrongWrist: true)
-        XCTAssertEqual(hint.items.count, 2)
+        let hint = WatchTroubles(status)
+        XCTAssertEqual(hint.items.count, 1)
         XCTAssertNil(hint.urgent, "what can wait does not speak up")
     }
 

@@ -59,8 +59,6 @@ final class CaptureModel {
     /// Not in a block of a trial: its strokes would lack their picture.
     var canPause: Bool { isRecording && !isHeld && recording?.hasRoomForParts == true && blocks.current?.startedAt == nil }
     var lens: CameraLens { app.settings.lens }
-    /// The Watch's own word when it is there, the player's choice otherwise.
-    var isOnWrongWrist: Bool { (app.link.status?.wrist ?? app.settings.watchWrist) != (recording?.info.racketHand ?? app.settings.racketHand) }
 
     /// There is none to wait for, or the player does without. A Watch that already records is never left out.
     var filmsWithoutWatch: Bool {
@@ -154,7 +152,6 @@ final class CaptureModel {
         let withoutWatch = filmsWithoutWatch
         phase = .starting
         let known = withoutWatch ? nil : await sessionOnTheWatch()
-        if let wrist = app.link.status?.wrist { app.settings.watchWrist = wrist }
         await begin(known ?? app.settings.newSession(phoneModel: Device.model, drill: drill), isKnown: known != nil, withoutWatch: withoutWatch,
                     lines: camera.calibration.map(FilmFile.Lines.marked) ?? (known == nil ? .same : .unknown))
     }
@@ -375,6 +372,8 @@ final class CaptureModel {
     }
 
     private func hear(_ recent: RecentSwings) {
+        // The other wrist turns without a swing, and a swing may pass unseen.
+        guard recording?.info.measuresSwing != false else { return }
         engine.take(recent)
         let unix = Date().timeIntervalSince1970
         let ahead = engine.now() - unix
@@ -454,16 +453,6 @@ final class CaptureModel {
                 try await app.repository.updateWork(info.sessionID) { $0.watchSessionID = id }
             } catch {
                 Log.fail(.session, "note the Watch session", error)
-            }
-        case .worn(let wrist):
-            // `session.json` was written before the Watch had said which wrist it is on.
-            guard info.watchWrist != wrist else { return }
-            do {
-                try await app.repository.updateInfo(info.sessionID) { $0.watchWrist = wrist }
-                recording?.info.watchWrist = wrist
-                app.settings.watchWrist = wrist
-            } catch {
-                Log.fail(.session, "write the wrist", error)
             }
         case .missing:
             // In a break the player may stop the Watch too; going on calls it again.

@@ -28,9 +28,9 @@ struct LiveStrokeView: View {
         VStack(alignment: .leading, spacing: Space.s) {
             if let hit = state.latest {
                 stroke(hit)
-                if let remark = state.remark { Text(remark).font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint) }
+                if let trouble = state.trouble { Text(trouble).font(.subheadline.weight(.medium)).foregroundStyle(Palette.onNightFaint) }
             } else {
-                LiveWords(title: state.waiting) { if let remark = state.remark { Text(remark) } }
+                LiveWords(title: state.waiting) { if let trouble = state.trouble { Text(trouble) } }
             }
         }
         .minimumScaleFactor(0.5)

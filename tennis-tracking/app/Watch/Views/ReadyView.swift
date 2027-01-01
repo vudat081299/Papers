@@ -11,7 +11,7 @@ struct ReadyView: View {
             start.layoutPriority(-1)
             if let caution = model.readyCautions.first {
                 Button { showsDetails = true } label: {
-                    DialNote(symbol: caution.severity.symbol, text: caution.short, color: caution.severity.ink)
+                    DialNote(symbol: caution.severity.symbol, text: caution.title, color: caution.severity.ink)
                         .contentShape(Rectangle().inset(by: -Space.m))
                 }
                 .buttonStyle(.plain)

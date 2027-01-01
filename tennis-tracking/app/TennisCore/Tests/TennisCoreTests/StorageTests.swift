@@ -269,7 +269,7 @@ final class StorageTests: XCTestCase {
             .request(PhoneRequest(sessionID: id, action: .goOn)), .request(PhoneRequest(sessionID: id, action: .stop)),
             .status(WatchStatus(sessionID: "", state: .ready, sampleCount: 0, rateHz: 0, battery: 1, queued: 0, lastSession: id)),
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 99.5, battery: 0.5, queued: 2)),
-            .status(WatchStatus(sessionID: "", state: .failed, sampleCount: 0, rateHz: 0, battery: -1, queued: 0, wrist: .left, problem: "p")),
+            .status(WatchStatus(sessionID: "", state: .failed, sampleCount: 0, rateHz: 0, battery: -1, queued: 0, problem: "p")),
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 100, battery: 1, queued: 0,
                                 swings: RecentSwings([1_790_000_001.5, 1_790_000_003.25], until: 1_790_000_004))),
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 100, battery: 1, queued: 0, swings: RecentSwings([], until: 7.5))),
@@ -305,11 +305,6 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(LinkMessage(dictionary: told), .status(troubled))
         told["troubles"] = ["battery_low", "from_later", "gaps"]
         XCTAssertEqual(LinkMessage(dictionary: told), .status(troubled), "a newer Watch app")
-        let player = LinkPlayer(playerID: "p", racketHand: .left), both = player.added(to: plain, at: 7)
-        XCTAssertEqual(LinkPlayer(context: both), player)
-        XCTAssertEqual(LinkMessage(dictionary: both), LinkMessage(dictionary: plain), "the state beside it stays")
-        XCTAssertEqual(LinkPlayer(context: player.added(to: [:], at: 7)), player)
-        XCTAssertNil(LinkPlayer(context: plain), "an older iPhone app")
         XCTAssertEqual(LinkReply(dictionary: ["ok": false, "reason": "r"]), LinkReply(ok: false, reason: "r"))
         let gone = LinkReply(ok: false, reason: "r", code: LinkReply.gone)
         XCTAssertEqual(LinkReply(dictionary: gone.dictionary), gone)

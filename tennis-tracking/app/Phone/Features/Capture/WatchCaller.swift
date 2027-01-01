@@ -11,8 +11,6 @@ final class WatchCaller {
         case due(stored: Bool)
         /// It records under its own id.
         case separate(String)
-        /// It records this session, worn on this wrist.
-        case worn(Hand)
         /// It does not record, and the player has to know.
         case missing
     }
@@ -160,7 +158,6 @@ final class WatchCaller {
             playerAsked = false
             isMissing = false
             if case .separate(let id) = verdict, isFirst { await onEvent(.separate(id)) }
-            if verdict == .recording, let wrist = status?.wrist { await onEvent(.worn(wrist)) }
         } else if case .notRecording = verdict, !isMissing, Date() > patience {
             isMissing = true
             await onEvent(.missing)

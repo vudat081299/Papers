@@ -9188,7 +9188,7 @@
         [
          "**Tới 10**, hoặc thuận thành trái",
          {
-          "text": "Dừng. Trước khi nghi model, xem lại hai thứ: tay cầm vợt ở Cài đặt của app trên iPhone; tay đeo ở Cài đặt của chính Watch, mục Cài đặt chung, Hướng, vì app lấy theo Watch báo",
+          "text": "Dừng. Trước khi nghi model, xem lại tay cầm vợt và tay đeo Watch ở Cài đặt của app trên iPhone: app chỉ tin hai mục ấy",
           "label": "What to do"
          }
         ]

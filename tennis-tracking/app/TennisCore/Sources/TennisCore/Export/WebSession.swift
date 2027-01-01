@@ -81,7 +81,7 @@ extension WebSession {
         wristFromS = TennisConfig.webWristFromS
         wristStepS = TennisConfig.webWristStepS
         self.track = effort.track
-        devices = [manifest?.device, film?.device].compactMap { $0.map(WebDevice.init) }
+        devices = [manifest?.device?.worn(on: info.watchWrist), film?.device].compactMap { $0.map(WebDevice.init) }
         self.heart = effort.heart
         energyKcal = effort.energyKcal
         distanceWatchM = effort.distanceWatchM

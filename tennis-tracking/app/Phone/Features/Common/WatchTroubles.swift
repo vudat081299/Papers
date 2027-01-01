@@ -15,11 +15,10 @@ struct WatchTroubles: Equatable, Sendable {
     private(set) var items: [Item] = []
 
     /// `status`: the last one, only while it is fresh.
-    init(_ status: WatchStatus? = nil, isOnWrongWrist: Bool = false) {
+    init(_ status: WatchStatus? = nil) {
         if let status {
             items = status.troubles.map { Item(title: Self.title($0, status), remedy: Self.remedy($0), isUrgent: $0.isUrgent) }
         }
-        if isOnWrongWrist { items.append(Item(title: "Watch khác tay cầm vợt", remedy: HandText.otherWrist + " " + HandText.howToChange)) }
     }
 
     /// Said without being asked, even on a dark screen.

@@ -162,8 +162,7 @@ final class LiveModel {
     func start() async {
         guard case .ready = step else { return }
         step = .opening
-        var info = app.settings.newSession(phoneModel: nil)
-        if let wrist = source.status?.wrist { info.watchWrist = wrist }
+        let info = app.settings.newSession(phoneModel: nil)
         watch(info, joinedLate: false)
         askedAt = Date()
         push(stored: true)
@@ -233,7 +232,6 @@ final class LiveModel {
         case .playing, .stopping:
             if recorded == session?.sessionID, recorded != nil {
                 (isConfirmed, stoppedAt) = (true, nil)
-                if let wrist = status.wrist { correct(wrist) }
             } else if let recorded {
                 await join(recorded)
             } else if isConfirmed, !mayGoOn(status) {
@@ -254,8 +252,7 @@ final class LiveModel {
 
     private func join(_ id: String) async {
         var info = app.settings.newSession(id: id, phoneModel: nil)
-        if let wrist = source.status?.wrist { info.watchWrist = wrist }
-        // Once the first file is here, the Watch itself has said whose hands these are.
+        // Once the first file is here, its hands may have been corrected.
         if let known = (try? await app.repository.info(id)) ?? nil { info = known }
         guard step != .over, session?.sessionID != id else { return }
         watch(info, joinedLate: true)
@@ -264,17 +261,6 @@ final class LiveModel {
         isConfirmed = true
         began(at: Date().addingTimeInterval(-recorded))
         push(stored: false)
-    }
-
-    /// Start was pressed before the Watch had ever said which wrist it is on; peaks of the wrong arm are no strokes.
-    /// The samples stay, and the next packet looks at them in the other way.
-    private func correct(_ wrist: Hand) {
-        guard !joinedLate, let old = session, old.watchWrist != wrist else { return }
-        app.settings.watchWrist = wrist
-        session?.watchWrist = wrist
-        (hits, shown, names, lookedAt) = ([], [], [:], -.infinity)
-        let (namer, info) = (namer, session ?? old)
-        Task { await namer.warmUp(info) }
     }
 
     private func watch(_ info: SessionInfo, joinedLate: Bool) {
@@ -422,7 +408,7 @@ final class LiveModel {
         return LiveState(stage: stage, signal: signal, delay: delay(at: now), isReachable: source.availability == .reachable,
                          latest: hits.last, strokes: hits.strokeCount, kinds: hits.kindCounts,
                          joinedLate: joinedLate, bpm: feed.bpm, seconds: recordsSince.map { Date().timeIntervalSince($0) },
-                         measuresSwing: session?.measuresSwing ?? true, trouble: signal == .stopped ? nil : WatchTroubles(source.status).urgent, web: web)
+                         trouble: signal == .stopped ? nil : WatchTroubles(source.status).urgent, web: web)
     }
 
     private var signal: LiveSignal {

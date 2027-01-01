@@ -7,8 +7,6 @@ struct Caution: Identifiable {
     let title: String
     /// Only for what the iPhone may not hear of: why the Watch does not record.
     var text: String?
-    /// On a dial, where the title would be too long.
-    var brief: String?
     /// Worth colouring the screen during play.
     var isAlarm = false
     /// What an alarm looks like.
@@ -17,7 +15,6 @@ struct Caution: Identifiable {
     var dismiss: (() -> Void)?
 
     var id: String { title }
-    var short: String { brief ?? title }
 }
 
 extension WatchModel.PhoneNote {
@@ -59,13 +56,8 @@ extension WatchModel {
         if device.isBatteryLow, problem != .batteryLow {
             cautions.append(Caution(severity: .warning, title: "Pin yếu"))
         }
-        if isOnWrongWrist {
-            cautions.append(Caution(severity: .warning, title: "Khác tay cầm vợt", brief: Self.otherWrist))
-        }
         return cautions + [noticeCaution].compactMap { $0 }
     }
-
-    private static let otherWrist = "Khác tay"
 
     /// During play, worst first.
     var recordingCautions: [Caution] {
@@ -82,7 +74,7 @@ extension WatchModel {
 
     private func caution(_ issue: RecordingIssue) -> Caution {
         let (severity, title): (Severity, String)
-        var (symbol, brief): (String?, String?) = (nil, nil)
+        var symbol: String?
         switch issue {
         case .noSamples: (severity, title) = (.error, "Không đo được")
         case .camera(.paused), .camera(.stopped): (severity, title, symbol) = (.error, "iPhone ngừng", "iphone.slash")
@@ -90,9 +82,8 @@ extension WatchModel {
         case .batteryLow: (severity, title, symbol) = (.warning, device.battery.map { "Pin \(Format.percent($0))" } ?? "Pin yếu", "battery.25")
         case .slowSamples: (severity, title) = (.warning, "Thiếu mẫu")
         case .gaps: (severity, title) = (.warning, "Có khoảng trống")
-        case .otherWrist: (severity, title, brief) = (.warning, "Khác tay cầm vợt", Self.otherWrist)
         }
-        return Caution(severity: severity, title: title, brief: brief, isAlarm: issue.isAlarm, symbol: symbol)
+        return Caution(severity: severity, title: title, isAlarm: issue.isAlarm, symbol: symbol)
     }
 }
 

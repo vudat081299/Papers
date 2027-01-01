@@ -64,39 +64,6 @@ public enum LinkMessage: Equatable, Sendable {
     }
 }
 
-/// Who plays, as chosen on the iPhone. Left with the system, so that a Start on the Watch knows it too.
-public struct LinkPlayer: Codable, Equatable, Sendable {
-    public var playerID: String
-    public var racketHand: Hand
-    private static let key = "player"
-
-    public init(playerID: String, racketHand: Hand) { self.playerID = playerID; self.racketHand = racketHand }
-
-    public init?(context: [String: Any]) {
-        guard let player = context[Self.key] as? [String: Any], let id = player["player_id"] as? String, !id.isEmpty,
-              let hand = (player["racket_hand"] as? String).flatMap(Hand.init(rawValue:)) else { return nil }
-        self.init(playerID: id, racketHand: hand)
-    }
-
-    /// The system keeps one context, so the player goes beside the last `PhoneState`. `unix`: when this player was first sent, see `SentPlayer`.
-    public func added(to context: [String: Any], at unix: Double) -> [String: Any] {
-        context.merging([Self.key: ["player_id": playerID, "racket_hand": racketHand.rawValue, "sent_at": unix] as [String: Any]]) { $1 }
-    }
-}
-
-/// The player a Watch was last told about.
-public struct SentPlayer: Codable, Equatable, Sendable {
-    public let player: LinkPlayer
-    /// Unix time.
-    public let sentAt: Double
-
-    /// The same as `last` while the player is the same: then nothing has to be sent.
-    public static func next(_ player: LinkPlayer, after last: SentPlayer?, now: Double) -> SentPlayer {
-        if let last, last.player == player { return last }
-        return SentPlayer(player: player, sentAt: now)
-    }
-}
-
 /// Answer to `start`, `stop` and `request`.
 public struct LinkReply: Equatable, Sendable {
     public var ok: Bool
@@ -161,7 +128,7 @@ public enum WatchTrouble: String, Sendable {
         case .batteryLow: self = .batteryLow
         case .slowSamples: self = .slowSamples
         case .gaps: self = .gaps
-        case .camera, .otherWrist: return nil
+        case .camera: return nil
         }
     }
 }
@@ -184,8 +151,6 @@ public struct WatchStatus: Equatable, Sendable {
     public var battery: Double
     /// Files waiting to reach the iPhone.
     public var queued: Int
-    /// The wrist set in the Watch's own settings; `nil` from an app that does not say.
-    public var wrist: Hand?
     /// Why it is not recording, as a sentence for the player. Empty when there is nothing to say.
     public var problem: String
     /// In Unix time. `nil` while nothing is recorded and on the wrist without the racket.
@@ -198,10 +163,10 @@ public struct WatchStatus: Equatable, Sendable {
     public var gaps: WatchGaps?
 
     public init(sessionID: String, state: WatchState, sampleCount: Int, rateHz: Double, battery: Double, queued: Int,
-                wrist: Hand? = nil, problem: String = "", swings: RecentSwings? = nil, lastSession: String? = nil) {
+                problem: String = "", swings: RecentSwings? = nil, lastSession: String? = nil) {
         self.sessionID = sessionID; self.state = state; self.sampleCount = sampleCount
         self.rateHz = rateHz; self.battery = battery; self.queued = queued
-        self.wrist = wrist; self.problem = problem; self.swings = swings; self.lastSession = lastSession
+        self.problem = problem; self.swings = swings; self.lastSession = lastSession
     }
 
     public init?(dictionary: [String: Any]) {
@@ -210,8 +175,7 @@ public struct WatchStatus: Equatable, Sendable {
               let samples = number(dictionary["sample_count"]), let rate = number(dictionary["rate_hz"]),
               let battery = number(dictionary["battery"]), let queued = number(dictionary["queued"]) else { return nil }
         self.init(sessionID: sessionID, state: state, sampleCount: Int(samples), rateHz: rate,
-                  battery: battery, queued: Int(queued), wrist: (dictionary["watch_wrist"] as? String).flatMap(Hand.init(rawValue:)),
-                  problem: dictionary["problem"] as? String ?? "", swings: RecentSwings(dictionary: dictionary),
+                  battery: battery, queued: Int(queued), problem: dictionary["problem"] as? String ?? "", swings: RecentSwings(dictionary: dictionary),
                   lastSession: dictionary["last_session"] as? String)
         // One that only a newer Watch app knows is left out.
         troubles = (dictionary["troubles"] as? [Any] ?? []).compactMap { ($0 as? String).flatMap(WatchTrouble.init(rawValue:)) }
@@ -221,7 +185,6 @@ public struct WatchStatus: Equatable, Sendable {
     public var dictionary: [String: Any] {
         var result: [String: Any] = ["type": "status", "session_id": sessionID, "state": state.rawValue, "sample_count": sampleCount,
                                      "rate_hz": rateHz, "battery": battery, "queued": queued, "problem": problem]
-        result["watch_wrist"] = wrist?.rawValue
         result["swings"] = swings?.times
         result["swings_until"] = swings?.until
         result["last_session"] = lastSession

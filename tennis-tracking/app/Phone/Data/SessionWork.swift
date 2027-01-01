@@ -45,8 +45,6 @@ struct SessionWork: Codable, Equatable, Sendable {
     var unreadableFrames = 0
     /// The hands were corrected, the clocks matched anew, or the recording got longer, so the strokes have to be worked out again.
     var namesStale = false
-    /// The player said which hand wore the Watch; files that still arrive must not undo it.
-    var handsCorrected = false
     /// Do the strokes fit the declared hands? `nil`: analysed by a version that did not look.
     var hands: HandVerdict?
     /// "Đã đúng" to the question about the hands of this session.

@@ -22,7 +22,4 @@ struct DeviceStatus: Equatable, Sendable {
         status.freeBytes = Device.freeBytes
         return status
     }
-
-    @MainActor
-    static var wrist: Hand { WKInterfaceDevice.current().wristLocation == .right ? .right : .left }
 }

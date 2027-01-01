@@ -363,7 +363,7 @@ jobs:
             # Vài lần đầu là đủ biết vì sao; mỗi lần tìm mất gần nửa phút.
             [ ${#failed[@]} -gt 3 ] || { echo "$3 is not running"; python3 ../tools/why-crashed.py "$1" TennisTracking crashes; }
           }
-          scenes="first ready warning details clap alone recording marked otherwrist dimmed paused pausedPlay opening refused moved lost nosamples battery block pressed trial lostblock stop stopAsk stopRefused status over overstuck overwrist overAgain sending received stuck session"
+          scenes="first ready warning details clap alone recording marked dimmed paused pausedPlay opening refused moved lost nosamples battery block pressed trial lostblock stop stopAsk stopRefused status over overstuck overAgain sending received stuck session"
 
           # Khởi động trong lúc chụp đồng hồ lớn.
           xcrun simctl boot "$SMALL"

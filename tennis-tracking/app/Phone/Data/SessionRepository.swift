@@ -159,14 +159,8 @@ actor SessionRepository {
         if new != old { try create(new) }
     }
 
-    /// The Watch knows which wrist it was on; the phone only knew what was once chosen. The player knows best.
-    func noteWatch(_ watch: SessionInfo, session id: String) throws {
-        let isCorrected = try work(id).handsCorrected
-        try updateInfo(id) {
-            if !isCorrected { $0.watchWrist = watch.watchWrist }
-            $0.watchModel = watch.watchModel
-        }
-    }
+    /// The hands stay as the player chose them here.
+    func noteWatch(_ watch: SessionInfo, session id: String) throws { try updateInfo(id) { $0.watchModel = watch.watchModel } }
 
     func write<T: Encodable & Sendable>(_ value: T, _ name: String, session: String) throws {
         try store.write(value, name, session: session)
@@ -308,7 +302,6 @@ actor SessionRepository {
         }
         try updateWork(id) {
             $0.namesStale = true
-            $0.handsCorrected = true
             $0.hands = nil
             $0.handsConfirmed = false
         }
@@ -395,7 +388,6 @@ actor SessionRepository {
             try store.write(film, SessionStore.File.film, session: watchID)
         }
         merged.watchSessionID = nil
-        merged.handsCorrected = watch.handsCorrected
         merged.namesStale = watch.namesStale
         merged.orphans = watch.orphans
         merged.manualPeaks = watch.manualPeaks
