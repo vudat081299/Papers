@@ -27,6 +27,7 @@ struct HomeMenu: View {
 struct HomeHeading: View {
     let eyebrow: String
     let title: String
+    var sources = DataSources(hasWatch: true, hasVideo: true)
     /// `nil` when nobody is signed in.
     var cloud: CloudMark?
     let menu: HomeMenu
@@ -46,12 +47,13 @@ struct HomeHeading: View {
                     // One text, so that the arrow stays with the last word.
                     (Text(title) + Text("\u{00A0}") + Text(Image(systemName: "chevron.right")).font(.title3.bold())).font(.title.bold()).tracking(-0.6)
                         .multilineTextAlignment(.leading)
+                    if !sources.isComplete { DataTags(sources: sources, onlyMissing: true, isOnNight: true).padding(.top, Space.s) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel([eyebrow, title, cloud?.text].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityLabel(([eyebrow, title, cloud?.text].compactMap { $0 } + sources.missing).joined(separator: ", "))
             .accessibilityHint("Mở buổi này")
             menu
         }

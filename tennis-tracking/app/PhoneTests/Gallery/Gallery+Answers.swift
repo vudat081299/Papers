@@ -59,7 +59,7 @@ extension Gallery {
 
     private static func questions(_ questions: [PlayerQuestion]) -> some View {
         NavigationStack {
-            ScrollView { VStack(spacing: 0) { ForEach(questions) { QuestionRow(question: $0) } }.padding(Space.page) }
+            ScrollView { CardFrame { ForEach(questions) { QuestionRow(question: $0) } }.padding(Space.page) }
                 .screenBackground()
                 .bandNavigation("Các câu khác")
         }

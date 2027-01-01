@@ -57,7 +57,7 @@ struct LargeTextStack<Content: View>: View {
     }
 }
 
-/// A row that opens another page.
+/// A row of a `CardFrame` that opens another page and has no sign.
 @MainActor
 struct OpenRow<Content: View>: View {
     var padding: CGFloat = Space.s
@@ -68,9 +68,7 @@ struct OpenRow<Content: View>: View {
             content
             RowArrow()
         }
-        .padding(.vertical, padding)
-        .frame(minHeight: Touch.button)
-        .contentShape(Rectangle())
+        .groupRow(vertical: padding)
         .accessibilityElement(children: .combine)
     }
 }

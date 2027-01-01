@@ -156,7 +156,7 @@ final class HomeTests: XCTestCase {
     func testStoryOfAFilmWithoutAPicture() throws {
         let story = try XCTUnwrap(AnalysisStory(.noVideo, session: .init(isFilmOnly: true)))
         XCTAssertEqual([story.title, story.words], ["Buổi này không quay được hình nào", "Không có gì để xem. Bạn có thể xoá buổi này bằng nút ba chấm."])
-        XCTAssertEqual(AnalysisStory(.noVideo, session: .init(strokes: 9))?.title, "Buổi này chỉ có dữ liệu Watch")
+        XCTAssertEqual(AnalysisStory(.noVideo, session: .init(strokes: 9))?.title, "No Video")
     }
 
     // MARK: Pointing at the player

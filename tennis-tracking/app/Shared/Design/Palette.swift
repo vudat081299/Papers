@@ -138,6 +138,18 @@ enum Touch {
     static let field: CGFloat = 64
 }
 
+/// The tiles behind the white signs of rows, the same in both appearances.
+extension Palette {
+    static let signNight = Color(hex: 0x115541)
+    static let signJade = Color(hex: 0x17805F)
+    static let signBlue = Color(hex: 0x1F7FA8)
+    static let signViolet = Color(hex: 0x6C69E0)
+    static let signAmber = Color(hex: 0xA8650A)
+    static let signCoral = Color(hex: 0xD4512F)
+    static let signRed = Color(hex: 0xBF3A34)
+    static let signGrey = Color(hex: 0x5E6E66)
+}
+
 extension StrokeKind {
     /// The same colours as on the dashboard. Always drawn with `KindMark`, so colour is never the only sign.
     var color: Color {

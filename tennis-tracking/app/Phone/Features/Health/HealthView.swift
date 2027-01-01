@@ -22,7 +22,7 @@ struct HealthView: View {
         HealthPage(report: model.report, span: Bindable(model).span) { showsSettings = true }
             .screenBackground()
             .nightNavigation("Thể lực")
-            .sheet(isPresented: $showsSettings, onDismiss: { app.cloud.changed() }) { SettingsView().environment(app) }
+            .sheet(isPresented: $showsSettings, onDismiss: { app.cloud.changed() }) { HealthSettingsSheet(app: app) }
             .task(id: Basis(sessions: app.sessions, revision: app.analysis.revision, heartMax: app.settings.heartMax)) { await model.load(app) }
     }
 }

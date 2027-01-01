@@ -30,7 +30,7 @@ struct StrokePreview: View {
 
     @ViewBuilder private var picture: some View {
         if let film { VideoThumbnail(url: film.url, second: film.second) } else {
-            Palette.nightEdge.overlay { Text("Không có hình").smallPrint(Palette.onNightFaint) }
+            Palette.nightEdge.overlay { Image(systemName: "video.slash").font(.title3).foregroundStyle(Palette.onNightFaint).accessibilityHidden(true) }
         }
     }
 

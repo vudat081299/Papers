@@ -95,7 +95,7 @@ private struct StripSheet: View {
                     ForEach(timelines.indices, id: \.self) { index in
                         Text(timelines[index].headline).font(.headline)
                         PlayStrip(timeline: timelines[index], current: index == 0 ? nil : 6, playhead: index == 0 ? nil : 1_900)
-                        ForEach(timelines[index].plays.prefix(3)) { PlayRow(play: $0, timeline: timelines[index]) }
+                        CardFrame { ForEach(timelines[index].plays.prefix(3)) { PlayRow(play: $0, timeline: timelines[index]).groupRow(after: PlayRow.lead) } }
                     }
                 }
                 .padding(Space.page)

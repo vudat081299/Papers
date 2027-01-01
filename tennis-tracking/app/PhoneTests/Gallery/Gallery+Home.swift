@@ -61,6 +61,7 @@ extension Gallery {
 
     private static let settings: [GalleryPage] = [
         GalleryPage("home-settings") { _ in SettingsView() },
+        GalleryPage("home-settings-health") { data in HealthSettingsSheet(app: data.app) },
         GalleryPage("home-hands") { data in HandsView(model: await data.review(data.filmed)) },
         GalleryPage("home-hands-asked") { data in HandsSheet(model: await data.review(data.filmed)) },
         GalleryPage("home-drill") { data in DrillEditor(model: await data.review(data.filmed)) },
@@ -140,7 +141,7 @@ private struct PartsSheet: View {
 
     var body: some View {
         HeroPage {
-            HomeHeading(eyebrow: "Buổi gần nhất", title: "Thứ Hai, 12 tháng 1", menu: Gallery.menu) {}
+            HomeHeading(eyebrow: "Buổi gần nhất", title: "Thứ Hai, 12 tháng 1", sources: DataSources(hasWatch: false, hasVideo: false), menu: Gallery.menu) {}
         } content: {
             ForEach(tasks.indices, id: \.self) { index in
                 let task = tasks[index]
@@ -167,14 +168,22 @@ private struct RowsSheet: View {
     let card: SessionCard
     let filmed: SessionCard
     let videoURL: URL
+    /// Filmed without a Watch.
+    private var alone: SessionCard {
+        var card = filmed
+        (card.isFilmOnly, card.hasMotion, card.strokeCount, card.playSeconds) = (true, false, nil, 74)
+        return card
+    }
+
     private let states: [AnalysisState] = [
         .waitingForWatch(received: 3, total: 12), .queued, .running(.locate, 0.42), .needsCalibration, .needsWearer([12]), .blocked(""), .paused, .failed(""),
     ]
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
+            CardFrame {
                 SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: true)
+                SessionRow(card: alone, state: .done, digest: nil, videoURL: videoURL, showsTime: false)
                 ForEach(states.indices, id: \.self) { index in SessionRow(card: card, state: states[index], digest: nil, videoURL: nil, showsTime: false) }
             }
             .padding(Space.page)

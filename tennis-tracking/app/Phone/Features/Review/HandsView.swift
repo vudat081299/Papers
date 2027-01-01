@@ -23,10 +23,7 @@ struct HandsView: View {
 
     var body: some View {
         SheetPage("Tay cầm vợt", exit: .cancel, other: .init(title: "Lưu", isEnabled: !isSaving, run: save)) {
-            Card {
-                HandPickers(racket: $racket, watch: $watch)
-                Text("Khai nhầm tay thì gần như mọi cú thuận tay và trái tay bị đổi chỗ cho nhau.").smallPrint()
-            }
+            HandPickers(racket: $racket, watch: $watch, footer: "Khai nhầm tay thì gần như mọi cú thuận tay và trái tay bị đổi chỗ cho nhau.")
             Card {
                 Toggle("Dùng cho cả những buổi sau", isOn: $alsoLater).switchLook()
                 Text("Lưu xong app đoán lại loại của mọi cú trong buổi này. Những cú bạn đã tự sửa và kết quả đã có thì giữ nguyên.").smallPrint()

@@ -15,8 +15,10 @@ struct SwingPart: View {
                 }
                 Text("Phần đậm là một nửa số cú \(shown.kind.title.lowercased()): \(range(shown)).").smallPrint()
             }
-            ForEach(speeds.others) { row in
-                Button { onOpen(row.kind) } label: { ValueRow(row.kind.title, range(row)).font(.subheadline).frame(minHeight: Touch.small) }.buttonStyle(.plain)
+            if !speeds.others.isEmpty {
+                CardFrame {
+                    ForEach(speeds.others) { row in Button { onOpen(row.kind) } label: { OpenRow { ValueRow(row.kind.title, range(row)).font(.subheadline) } }.buttonStyle(.row) }
+                }
             }
         } trailing: {
             if speeds.shown != nil { MoreText(Self.reading, title: "Cách đọc") }

@@ -36,11 +36,17 @@ struct PlayActions: View {
     @State private var asksToRemove = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if saving != nil, !model.app.settings.playHintSeen { hint.padding(.vertical, Space.s) }
-            Button { sheet = .export(.all(of: timeline)) } label: { RowLabel("Xuất các đoạn thành một video", symbol: "square.and.arrow.up") }.buttonStyle(.plain)
-            if let saving {
-                Button { asksToRemove = true } label: { RowLabel("Chỉ giữ đoạn có bóng, bớt khoảng \(saving)", symbol: "scissors") }.buttonStyle(.plain)
+        VStack(alignment: .leading, spacing: Space.s) {
+            if saving != nil, !model.app.settings.playHintSeen { hint }
+            CardFrame {
+                Button { sheet = .export(.all(of: timeline)) } label: {
+                    RowLabel("Xuất thành một video", "Ghép các đoạn có bóng", symbol: "square.and.arrow.up", tint: Palette.signBlue)
+                }
+                .buttonStyle(.row)
+                if let saving {
+                    Button { asksToRemove = true } label: { RowLabel("Bỏ các đoạn nghỉ", "Bớt khoảng \(saving)", symbol: "scissors", tint: Palette.signCoral) }
+                        .buttonStyle(.row)
+                }
             }
         }
         .sheet(item: $sheet) { sheet in

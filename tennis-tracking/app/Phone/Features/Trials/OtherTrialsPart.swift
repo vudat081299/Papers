@@ -16,10 +16,9 @@ struct OtherTrialsPart: View {
     private var part: some View {
         PagePart(trials.isEmpty ? nil : "Các phiên khác") {
             if !trials.isEmpty {
-                VStack(spacing: 0) {
+                CardFrame {
                     ForEach(trials) { trial in
-                        if trial != trials.first { Hairline() }
-                        NavigationLink(value: trial.id) { OtherTrialRow(trial: trial, answer: answers[trial.id]) }.buttonStyle(.plain)
+                        NavigationLink(value: trial.id) { OtherTrialRow(trial: trial, answer: answers[trial.id]) }.buttonStyle(.row)
                     }
                 }
             }

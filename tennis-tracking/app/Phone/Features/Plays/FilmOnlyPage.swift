@@ -15,11 +15,15 @@ struct FilmOnlyPage: View {
             PlaysHero(timeline: timeline).padding(.top, Space.s)
         } content: {
             if let story = model.story { AnalysisPart(story: story, isMain: false, onRequest: onRequest) }
+            if let bundle = model.bundle {
+                DataPart(sources: DataSources(bundle), isFirst: model.story == nil) {
+                    if !model.partners.isEmpty { Button("Ghép với bản ghi của Watch") { onRequest(.merge) }.buttonStyle(.secondary) }
+                }
+            }
             if let timeline {
                 if timeline.plays.isEmpty { silent } else { plays(timeline) }
             }
             SessionHealthPart(app: model.app, session: model.sessionID) { onOpen(.health) }
-            why
         }
         .mainAction {
             if let timeline, model.videoURL != nil {
@@ -29,17 +33,15 @@ struct FilmOnlyPage: View {
     }
 
     private func plays(_ timeline: PlayTimeline) -> some View {
-        PagePart("\(timeline.plays.count) đoạn có bóng", isFirst: model.story == nil) {
+        PagePart("\(timeline.plays.count) đoạn có bóng") {
             PlayStrip(timeline: timeline)
             if model.videoURL != nil { PlayActions(model: model, timeline: timeline) }
-            LazyVStack(spacing: 0) {
-                ForEach(timeline.plays) { play in
-                    if model.videoURL == nil {
-                        PlayRow(play: play, timeline: timeline)
-                    } else {
-                        Button { onOpen(.plays(play.id)) } label: { PlayRow(play: play, timeline: timeline) }.buttonStyle(.plain)
+            CardFrame {
+                LazyVStack(spacing: 0) {
+                    ForEach(timeline.plays) { play in
+                        let row = PlayRow(play: play, timeline: timeline).groupRow(after: PlayRow.lead)
+                        if model.videoURL == nil { row } else { Button { onOpen(.plays(play.id)) } label: { row }.buttonStyle(.row) }
                     }
-                    Hairline()
                 }
             }
             MoreText(PlayTimeline.method)
@@ -47,15 +49,8 @@ struct FilmOnlyPage: View {
     }
 
     private var silent: some View {
-        PagePart("Không nghe thấy tiếng đập bóng", isFirst: model.story == nil) {
+        PagePart("Không nghe thấy tiếng đập bóng") {
             Text("Micro có thể bị che, hoặc máy đặt quá xa. Video vẫn còn nguyên để bạn tự xem.").font(.subheadline)
-        }
-    }
-
-    private var why: some View {
-        PagePart("Vì sao không có từng cú?") {
-            Text("Buổi này quay không cần Watch. Từng cú, tốc độ vung và nhịp tim đều do Watch đo.").font(.subheadline)
-            if !model.partners.isEmpty { Button("Ghép với bản ghi của Watch") { onRequest(.merge) }.buttonStyle(.secondary) }
         }
     }
 }

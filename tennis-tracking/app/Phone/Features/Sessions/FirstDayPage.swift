@@ -35,7 +35,7 @@ struct FirstDayPage: View {
                 StepRow("Chấm vào hay hỏng", "Chỉ cần bấm cú hỏng") { ResultKeys() }
                 Button("Đặt máy và quay", action: onFilm).buttonStyle(.primary)
                 Text("Chỉ có iPhone hay chỉ có Watch cũng dùng được.").smallPrint()
-                if let live { LiveRow(door: live) }
+                if let live { CardFrame { LiveRow(door: live) } }
             }
         }
         .tint(Palette.accent)

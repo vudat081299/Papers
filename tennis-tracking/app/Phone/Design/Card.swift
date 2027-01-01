@@ -1,40 +1,48 @@
 import SwiftUI
 
-/// A panel a little lighter than the page, for sheets and settings. The main pages put their parts straight on the page, see `PagePart`. `content` is made of parts, each with its own
-/// padding.
+/// A panel a little lighter than the page with its rows or parts, each with its own padding: `RowLabel`, `groupRow`, `CardPart`. Its small title stands above it, further left than the
+/// rows, and what there is to know about them below it. On a main page `PagePart` has the title.
 @MainActor
 struct CardFrame<Content: View, Trailing: View>: View {
     let title: String?
+    let footer: String?
     let content: Content
     let trailing: Trailing
 
-    init(_ title: String? = nil, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing) {
+    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
+        self.footer = footer
         self.content = content()
         self.trailing = trailing()
     }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.s) {
             if let title {
-                SideBySide { Text(title).font(.headline).accessibilityAddTraits(.isHeader) } trailing: { trailing }
-                    .padding(.horizontal, Space.l)
-                    .padding(.vertical, 14)
+                SideBySide {
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.faint).accessibilityAddTraits(.isHeader)
+                } trailing: { trailing }
+                    .padding(.horizontal, Space.xs)
+                    .padding(.top, Space.s)
             }
-            content
+            VStack(alignment: .leading, spacing: 0) { content }
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.surface)
+                // Hides the line on top of the first part.
+                .overlay(alignment: .top) { Palette.surface.frame(height: 1).allowsHitTesting(false) }
+                .clipShape(shape)
+            if let footer { Text(footer).smallPrint().padding(.horizontal, Space.l).fixedSize(horizontal: false, vertical: true) }
         }
-        .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface)
-        // Hides the line on top of the first part when there is no title.
-        .overlay(alignment: .top) { if title == nil { Palette.surface.frame(height: 1) } }
-        .clipShape(shape)
     }
 }
 
 extension CardFrame where Trailing == EmptyView {
-    init(_ title: String? = nil, @ViewBuilder content: () -> Content) { self.init(title, content: content, trailing: { EmptyView() }) }
+    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content) {
+        self.init(title, footer: footer, content: content, trailing: { EmptyView() })
+    }
 }
 
 /// A card with one part.
@@ -70,7 +78,7 @@ struct CardPart<Content: View>: View {
         VStack(alignment: .leading, spacing: spacing) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Space.l)
-            .overlay(alignment: .top) { Hairline() }
+            .overlay(alignment: .top) { Hairline().padding(.leading, Space.l) }
     }
 }
 
@@ -123,7 +131,7 @@ struct CardRowBackground: View {
                     .padding(.bottom, isLast ? 0 : -Radius.card * 2)
             }
             .clipped()
-            .overlay(alignment: .top) { if !isFirst { Hairline().padding(.horizontal, 1) } }
+            .overlay(alignment: .top) { if !isFirst { Hairline().padding(.leading, StrokeRow.lead) } }
             .padding(.horizontal, Space.l)
     }
 }

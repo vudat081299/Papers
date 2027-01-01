@@ -53,7 +53,10 @@ Chữ trên Watch:
 - Chỗ đặt máy là một điểm người chơi kéo tới trên sân nhỏ, đâu quanh sân cũng được, áng chừng thôi. Không bắt chọn góc hay cột. Mỗi chỗ nhiều nhất một câu: điều quan trọng nhất cần biết ở đó. Chỗ nên đặt là chỗ hình iPhone đứng sẵn.
 - Trái phải trong lúc kéo vạch gọi theo hình. Chỗ đứng kém tin thì nói ngay cạnh số, không giấu.
 - Máy xoay ngang: nền, đỉnh xanh và trang bên dưới phủ tới hai mép máy, chữ và nút đứng trong vùng không bị tai thỏ che. Dòng đầu cách mép trên ít nhất `Space.l`.
-- iPhone: đỉnh màn xanh rất đậm chứa câu trả lời hoặc hình chính, dưới là trang xám ấm. Dùng `HeroPage`, `PagePart`; không xếp thẻ có viền.
+- iPhone: đỉnh màn xanh rất đậm chứa câu trả lời hoặc hình chính, dưới là trang xám ấm. Dùng `HeroPage`, `PagePart`; thẻ không viền chỉ dùng cho các hàng (`CardFrame`).
+- Danh sách và cài đặt làm như Cài đặt của iPhone, Telegram: tiêu đề nhóm đứng ngoài thẻ, các hàng trong thẻ lùi vào so với tiêu đề; dấu trắng trên ô màu thành một cột, chữ thành một cột, đường kẻ bắt đầu từ cột chữ; giá trị đang có màu xám ở cuối hàng; lời giải thích dưới thẻ.
+- Màn Cài đặt: cái gì phải gõ hay có nhiều mục thì nằm ở trang con, hàng chỉ nói tên và giá trị.
+- Buổi thiếu Watch hoặc thiếu video: nhãn “No Watch”, “No Video” (`DataTags`), không viết câu. Trang một buổi có mục Data với nhãn của cả hai máy, đứng đầu trang khi thiếu, cuối trang khi đủ. Trong danh sách và ở đỉnh màn chỉ hiện nhãn của cái thiếu. Trang web dùng cùng chữ.
 - Không nền trắng tinh, không nền hay nút xanh lá vừa. Nút chính xanh rất đậm; trên nền tối thì trắng.
 - San hô là cú hỏng, xanh ngọc là cú vào, hổ phách là cảnh báo, vàng bóng tennis là cú đã Mark, đỏ chỉ dùng cho việc quay.
 - Trên dải đoạn có bóng, xanh ngọc là lúc có bóng, xám là lúc nghỉ còn trong video.
@@ -93,7 +96,11 @@ Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/
 | Chữ to nhất trang | `bigTitle()` |
 | Tên và dòng nhỏ dưới tên | `TwoLines` |
 | Chữ phụ nhỏ | `smallPrint()` |
-| Hàng mở trang khác | `OpenRow`, mũi tên là `RowArrow` |
+| Nhóm hàng | `CardFrame`; nút của hàng thì `.buttonStyle(.row)` |
+| Hàng có dấu: mở trang, cho biết giá trị | `RowLabel`; nội dung riêng thì `SignRow` |
+| Hàng chọn một giá trị từ menu; hàng mở lời giải thích | `ChoiceRow`; `TextRow` |
+| Hàng không có dấu | `OpenRow`, `groupRow()`; mũi tên là `RowArrow` |
+| Buổi có Watch, có video không | `DataTags`, `DataPart` |
 | Chữ mở menu | `MenuArrow` |
 | Hàng chọn để xem clip phía trên | `PickRow` |
 | Chọn một trong vài câu trả lời ngắn | `Choice`; ngoài sân hay trên nền tối thì `SegmentBar` |

@@ -11,6 +11,30 @@ struct WatchStatusLabel: View {
     }
 }
 
+/// The same as a row of a card.
+@MainActor
+struct WatchStatusRow: View {
+    let link: WatchLink
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 3)) { context in
+            let line = link.line(now: context.date)
+            RowLabel(line.text, line.detail, symbol: line.symbol, tint: line.readiness.sign, end: .none)
+        }
+    }
+}
+
+private extension Severity {
+    var sign: Color {
+        switch self {
+        case .good: return Palette.signJade
+        case .info: return Palette.signGrey
+        case .warning: return Palette.signAmber
+        case .error: return Palette.signRed
+        }
+    }
+}
+
 @MainActor
 struct WatchLineLabel: View {
     let line: WatchLine

@@ -8,7 +8,10 @@ struct StrokeRow: View {
     /// Instead of where it was hit.
     var note: String?
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .body) private var markWidth: CGFloat = 28
+    /// From the edge of its card to its words.
+    static let lead = Space.l + mark + Space.s
+    private static let mark: CGFloat = 28
+    @ScaledMetric(relativeTo: .body) private var markWidth = StrokeRow.mark
 
     var body: some View {
         // Beside the name once the text takes several lines, not halfway down.

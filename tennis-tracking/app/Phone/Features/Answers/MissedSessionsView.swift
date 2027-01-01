@@ -7,10 +7,11 @@ struct MissedSessionsView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(group.sessions) { session in
-                    if session != group.sessions.first { Hairline() }
-                    NavigationLink(value: AnswersRoute.strokes(session, group.movement)) { row(session) }.buttonStyle(.plain)
+            CardFrame {
+                LazyVStack(spacing: 0) {
+                    ForEach(group.sessions) { session in
+                        NavigationLink(value: AnswersRoute.strokes(session, group.movement)) { row(session) }.buttonStyle(.row)
+                    }
                 }
             }
             .padding(Space.page)

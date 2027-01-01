@@ -22,10 +22,12 @@ struct UntappedPage: View {
                 if undo != nil { WalkUndo(text: undo, onUndo: onUndo) }
             }
             PagePart("\(strokes.count) cú sẽ ghi là vào", remark: "Ngờ cú nào thì chạm để xem và chấm lại cú ấy.") {
-                LazyVStack(spacing: 0) {
-                    ForEach(strokes) { stroke in
-                        Button { onJudge([stroke]) } label: { RowLabel("\(Format.clock(stroke.minute * 60)) · \(stroke.kind.title)", symbol: "play.circle") }
-                            .buttonStyle(.plain)
+                CardFrame {
+                    LazyVStack(spacing: 0) {
+                        ForEach(strokes) { stroke in
+                            Button { onJudge([stroke]) } label: { RowLabel(stroke.kind.title, symbol: "play.fill", value: Format.clock(stroke.minute * 60)) }
+                                .buttonStyle(.row)
+                        }
                     }
                 }
             }

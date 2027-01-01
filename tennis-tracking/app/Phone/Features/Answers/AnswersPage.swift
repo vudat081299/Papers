@@ -21,11 +21,10 @@ struct AnswersPage: View {
         NextPracticePart(practice: results.practice, needed: results.needed, isFirst: true)
         if let next = results.toRecord { PagePart { RecordTask(next: next) { onRecord(next) } } }
         if results.missed.total > 0 { MissedPart(missed: results.missed) }
-        ForEach(results.questions) { question in
-            Hairline()
-            QuestionRow(question: question)
+        if !results.questions.isEmpty {
+            PagePart("Các câu hỏi khác") { CardFrame { ForEach(results.questions) { QuestionRow(question: $0) } } }
         }
-        MoreText(LostAnswer.explanation, title: "Câu trả lời trên từ đâu ra?").padding(.top, Space.l)
+        MoreText(LostAnswer.explanation, title: "Câu trả lời trên từ đâu ra?")
     }
 }
 

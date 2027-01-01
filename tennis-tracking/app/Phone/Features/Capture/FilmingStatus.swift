@@ -40,7 +40,7 @@ struct FilmingStatus: View {
             FieldPill(text: signal.problems.first?.title ?? "") { Image(systemName: "applewatch.slash").foregroundStyle(Palette.nightAmber).accessibilityHidden(true) }
         case .filming where state.watch != nil: WatchNote(troubles: state.watchTroubles) { act(.asking($0)) }
         case .filming:
-            FieldPill(text: "Đang quay, không có Watch") {
+            FieldPill(text: DataSources.noWatch) {
                 Image(systemName: "circle.fill").font(.caption).foregroundStyle(Palette.recording)
                     .symbolEffect(.pulse, isActive: !reduceMotion).accessibilityHidden(true)
             }

@@ -7,9 +7,9 @@ struct AccountRow: View {
 
     var body: some View {
         NavigationLink { AccountView(cloud: cloud) } label: {
-            OpenRow(padding: 0) { TwoLines(cloud.entry, detail, isSmall: true).frame(maxWidth: .infinity, alignment: .leading) }.foregroundStyle(Palette.ink)
+            RowLabel(cloud.entry, detail, symbol: "person.fill", tint: Palette.signBlue)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.row)
         .accessibilityElement(children: .combine)
     }
 

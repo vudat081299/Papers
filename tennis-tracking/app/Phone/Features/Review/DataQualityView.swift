@@ -13,11 +13,7 @@ struct DataQualityView: View {
             VStack(spacing: Space.l) {
                 verdict
                 if quality.hasUnverifiedClocks { clocks }
-                Card("Số đo") {
-                    ForEach(quality.lines) { line in
-                        ValueRow(line.title, line.value).font(.subheadline)
-                    }
-                }
+                CardFrame("Số đo") { ForEach(quality.lines) { ValueRow($0.title, $0.value).font(.subheadline).groupRow() } }
                 if !quality.devices.lines.isEmpty { devices }
             }
             .padding(Space.l)
@@ -27,12 +23,7 @@ struct DataQualityView: View {
     }
 
     private var devices: some View {
-        Card("Thiết bị") {
-            ForEach(quality.devices.lines) { line in
-                ValueRow(line.title, line.value).font(.subheadline)
-            }
-            if let text = quality.devices.notMeasured { Text(text).smallPrint() }
-        }
+        CardFrame("Thiết bị", footer: quality.devices.notMeasured) { ForEach(quality.devices.lines) { ValueRow($0.title, $0.value).font(.subheadline).groupRow() } }
     }
 
     private var clocks: some View {
@@ -68,7 +59,8 @@ struct DataQualityLabel: View {
     let quality: DataQuality
 
     var body: some View {
-        let severity: Severity = quality.concerns.isEmpty ? .good : .warning
-        RowLabel(quality.concerns.isEmpty ? "Dữ liệu tốt" : "Dữ liệu cần xem: \(quality.concerns.count) điều", symbol: severity.symbol, tint: severity.ink)
+        let isGood = quality.concerns.isEmpty
+        RowLabel("Chất lượng", symbol: isGood ? "checkmark" : "exclamationmark.triangle.fill", tint: isGood ? Palette.signJade : Palette.signAmber,
+                 value: isGood ? "Tốt" : "Cần xem \(quality.concerns.count) điều")
     }
 }

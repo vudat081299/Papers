@@ -31,7 +31,7 @@ enum HomeSubject: Equatable {
     func summary(_ headline: String?) -> String {
         switch self {
         case .result(let minutes): return headline ?? "\(minutes.strokes) \(minutes.caption)"
-        case .plays(let plays): return plays?.headline ?? "Quay không cần Watch"
+        case .plays(let plays): return plays?.headline ?? DataSources.noWatch
         case .analysis(let story, _): return story.title
         case .unknown: return "Đang mở…"
         }

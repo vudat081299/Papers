@@ -26,16 +26,27 @@ struct StatusPill: View {
     let text: String
     var symbol: String?
 
+    var body: some View { CapsuleTag(text: text, symbol: symbol ?? severity.symbol, ink: severity.ink, fill: severity.fill) }
+}
+
+/// A word or two with a symbol in a capsule.
+@MainActor
+struct CapsuleTag: View {
+    let text: String
+    let symbol: String
+    let ink: Color
+    let fill: Color
+
     var body: some View {
         HStack(spacing: Space.xs) {
-            Image(systemName: symbol ?? severity.symbol)
+            Image(systemName: symbol)
             Text(text)
         }
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(severity.ink)
+        .foregroundStyle(ink)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(severity.fill, in: Capsule())
+        .background(fill, in: Capsule())
         .accessibilityElement(children: .combine)
     }
 }

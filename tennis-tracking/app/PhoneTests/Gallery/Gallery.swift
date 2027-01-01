@@ -83,6 +83,13 @@ private struct DesignSheet: View {
                     }
                     SplitBar.outcomes([.in: 60, .net: 12, .out: 16, .unsure: 5], missing: 9)
                 }
+                CardFrame("Người chơi", footer: "Chữ của mọi hàng thẳng một cột.") {
+                    RowLabel("Cách quay", symbol: "video.fill", tint: Palette.signCoral, value: "60 hình/giây")
+                    RowLabel("Xem trực tiếp", "Từ Watch, không cần quay", symbol: "dot.radiowaves.left.and.right", tint: Palette.signBlue)
+                    OpenRow { ValueRow("Không có dấu", "12 cú") }
+                }
+                DataTags(sources: DataSources(hasWatch: true, hasVideo: true))
+                DataTags(sources: DataSources(hasWatch: false, hasVideo: false))
                 CourtScene().frame(height: 160)
                 Card {
                     GoalBar(title: "Lần tính tới", done: 371, goal: 480)

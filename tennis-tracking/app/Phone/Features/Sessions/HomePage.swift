@@ -35,16 +35,16 @@ struct HomePage: View {
                 switch top {
                 case .result(let minutes):
                     HomeHeading(eyebrow: [day, newest.info.drill].compactMap { $0 }.joined(separator: " · "), title: result?.headline ?? "\(minutes.strokes) \(minutes.caption)",
-                                cloud: cloud, menu: menu, onOpen: openNewest)
+                                sources: newest.sources, cloud: cloud, menu: menu, onOpen: openNewest)
                     if let result { SessionResultRows(result: result) } else { ProgressView().tint(Palette.onNight).frame(height: 160) }
                 case .analysis(let story, let minutes):
-                    HomeHeading(eyebrow: day, title: story.title, cloud: cloud, menu: menu, onOpen: openNewest)
+                    HomeHeading(eyebrow: day, title: story.title, sources: newest.sources, cloud: cloud, menu: menu, onOpen: openNewest)
                     AnalysisRing(story: story, minutes: minutes)
                 case .plays(let plays):
-                    HomeHeading(eyebrow: "Buổi gần nhất, không có Watch", title: day, cloud: cloud, menu: menu, onOpen: openNewest)
+                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, sources: newest.sources, cloud: cloud, menu: menu, onOpen: openNewest)
                     PlaysHero(timeline: plays)
                 case .unknown:
-                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, cloud: cloud, menu: menu, onOpen: openNewest)
+                    HomeHeading(eyebrow: "Buổi gần nhất", title: day, sources: newest.sources, cloud: cloud, menu: menu, onOpen: openNewest)
                     RingFrame { GoalRing(share: 0, reach: 0.15) } middle: { ProgressView().tint(Palette.onNight) }
                 }
             }
@@ -53,7 +53,7 @@ struct HomePage: View {
             HomeStrip(minutes: review?.minutes, title: day, detail: top.summary(result?.headline), menu: menu, onOpen: openNewest)
         } content: {
             // What happens now comes first; the offer alone waits below.
-            if let live, live.isRecording { LiveRow(door: live).padding(.bottom, Space.l) }
+            if let live, live.isRecording { CardFrame { LiveRow(door: live) }.padding(.bottom, Space.l) }
             if case .analysis(let story, _) = top {
                 AnalysisPage(story: story, toRecord: review?.groundToRecord ?? 0, howToRecord: howToRecord, onRequest: onRequest) { onRecord(newest, .ground) }
                 // Nothing to do in this session: maybe in an earlier one.
@@ -127,24 +127,28 @@ struct HomePage: View {
     @ViewBuilder private func history(isFirst: Bool) -> some View {
         let offer = live.flatMap { $0.isRecording ? nil : $0 }
         if let minutes = review?.minutes { MinuteRingPart(minutes: minutes, isFirst: isFirst) }
-        if let offer { PagePart(isFirst: isFirst && review?.minutes == nil) { LiveRow(door: offer) } }
-        if let load = model.load { WeeklyLoadPart(load: load, isFirst: isFirst && offer == nil) }
+        if let load = model.load { WeeklyLoadPart(load: load, isFirst: isFirst && review?.minutes == nil) }
         PagePart {
-            Button(action: onHealth) { RowLabel("Thể lực", symbol: "heart") }.buttonStyle(.plain)
+            CardFrame {
+                if let offer { LiveRow(door: offer) }
+                Button(action: onHealth) { RowLabel("Thể lực", symbol: "heart.fill", tint: Palette.signRed) }.buttonStyle(.row)
+            }
         }
         if sessions.count > 1 { earlier }
     }
 
     private var earlier: some View {
         PagePart("Trước đó") {
-            LazyVStack(spacing: 0) {
-                ForEach(sessions.dropFirst()) { card in
-                    Button { onOpen(card) } label: {
-                        SessionRow(card: card, state: states[card.id], digest: digest(card), videoURL: card.hasVideo ? videoURL(card.id) : nil,
-                                   showsTime: sameDay.contains(card.id))
+            CardFrame {
+                LazyVStack(spacing: 0) {
+                    ForEach(sessions.dropFirst()) { card in
+                        Button { onOpen(card) } label: {
+                            SessionRow(card: card, state: states[card.id], digest: digest(card), videoURL: card.hasVideo ? videoURL(card.id) : nil,
+                                       showsTime: sameDay.contains(card.id))
+                        }
+                        .buttonStyle(.row)
+                        .contextMenu { Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { onDelete(card) } }
                     }
-                    .buttonStyle(.plain)
-                    .contextMenu { Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { onDelete(card) } }
                 }
             }
         }

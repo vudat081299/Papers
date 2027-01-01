@@ -11,48 +11,85 @@ struct SessionRow: View {
     let videoURL: URL?
     let showsTime: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
+    private static let pictureWidth: CGFloat = 64
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
+        Group {
             if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: Space.xs) { picture; words; numbers(.leading) }
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    picture
+                    TwoLines(title, card.facts)
+                    numbers
+                    tags
+                }
+                .groupRow(vertical: Space.m)
             } else {
-                HStack(spacing: Space.m) { picture; words; numbers(.trailing) }
+                HStack(alignment: .top, spacing: Space.m) {
+                    picture
+                    VStack(alignment: .leading, spacing: 2) {
+                        words
+                        tags.padding(.top, 6)
+                    }
+                }
+                .groupRow(after: Self.pictureWidth + Space.m, vertical: Space.m)
             }
-            if let status = SessionStatus(state) { StatusPill(status) }
         }
         .foregroundStyle(Palette.ink)
-        .padding(.vertical, Space.s)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .top) { Hairline() }
-        .contentShape(Rectangle())
     }
+
+    private var title: String { card.title(showsTime: showsTime) }
 
     private var picture: some View {
         Group {
             // Away from the start, where the player still walks to the baseline.
             if let videoURL { VideoThumbnail(url: videoURL, second: card.videoSeconds / 3) } else { CourtGlyph() }
         }
-        .frame(width: 78, height: 46)
+        .frame(width: Self.pictureWidth, height: 42)
         .roundedPicture(small: true)
     }
 
+    /// Two lines, each with its number at the end, so that a long day only meets a short number.
     private var words: some View {
-        TwoLines(card.title(showsTime: showsTime), card.facts).frame(maxWidth: .infinity, alignment: .leading)
+        VStack(spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                Text(title).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                if let count { Text(count).monospacedDigit().fixedSize() }
+            }
+            .font(.headline)
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                Text(card.facts ?? " ").lineLimit(1)
+                Spacer(minLength: 0)
+                if let result { Text(result).fixedSize().accessibilityLabel(spokenResult ?? result) }
+            }
+            .smallPrint()
+        }
     }
 
-    private func numbers(_ alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 2) {
-            if let count = card.strokeCount { Text("\(count) cú").font(.headline.monospacedDigit()) }
-            if card.isFilmOnly, let seconds = card.playSeconds {
-                Text(Format.spokenDuration(seconds)).font(.headline.monospacedDigit())
-                Text("có bóng").smallPrint()
-            }
-            if let text = digest?.text {
-                Text(text).smallPrint().accessibilityLabel(digest?.spoken ?? text)
+    private var numbers: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let count { Text(count).font(.headline.monospacedDigit()) }
+            if let result { Text(result).smallPrint().accessibilityLabel(spokenResult ?? result) }
+        }
+    }
+
+    private var count: String? {
+        if card.isFilmOnly { return card.playSeconds.map { Format.spokenDuration($0) } }
+        return card.strokeCount.map { "\($0) cú" }
+    }
+
+    private var result: String? { card.isFilmOnly ? card.playSeconds.map { _ in "có bóng" } : digest?.text }
+    private var spokenResult: String? { card.isFilmOnly ? nil : digest?.spoken }
+
+    /// What the session was recorded without, and what it waits for.
+    @ViewBuilder private var tags: some View {
+        let status = SessionStatus(state)
+        if status != nil || !card.sources.isComplete {
+            VStack(alignment: .leading, spacing: 6) {
+                if !card.sources.isComplete { DataTags(sources: card.sources, onlyMissing: true) }
+                if let status { StatusPill(status) }
             }
         }
-        .fixedSize()
     }
 }
 

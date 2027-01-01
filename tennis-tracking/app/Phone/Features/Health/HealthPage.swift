@@ -41,7 +41,7 @@ struct HealthPage: View {
             if !report.zones.isEmpty { HeartZones(zones: report.zones) }
             if report.needsHeartMax {
                 Text("Muốn xem thời gian ở từng vùng, app cần nhịp tim tối đa hoặc năm sinh của bạn.").font(.subheadline)
-                Button("Điền trong Cài đặt", action: onSettings).buttonStyle(.secondary)
+                Button("Điền ở đây", action: onSettings).buttonStyle(.secondary)
             }
         }
     }

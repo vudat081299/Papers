@@ -50,13 +50,17 @@ struct SessionPage: View {
     var body: some View {
         let map = CourtMap(model.items, showing: choice)
         let actions = SessionAction.all(model.items)
+        let sources = DataSources(bundle)
         HeroPage {
             if model.items.contains(where: { $0.place != nil }) { court(map) } else { ring }
         } content: {
             news(isMain: actions.isEmpty)
-            SessionResultsPart(items: model.items, map: map, choice: choice, facts: model.card?.facts, isFirst: model.story == nil,
-                               isUnverified: bundle.hasVideo && bundle.sync?.status == .unverified, otherActions: Array(actions.dropFirst()), onOpen: onOpen, onAction: run)
+            // What is missing explains the empty places below it.
+            if !sources.isComplete { data(sources) }
+            SessionResultsPart(items: model.items, map: map, choice: choice, facts: model.card?.facts, isFirst: story == nil && sources.isComplete,
+                               hasVideo: bundle.hasVideo, isUnverified: bundle.hasVideo && bundle.sync?.status == .unverified, otherActions: Array(actions.dropFirst()), onOpen: onOpen, onAction: run)
             details
+            if sources.isComplete { data(sources) }
         }
         .mainAction { if let action = actions.first { Button { run(action) } label: { Label(action.title, systemImage: action.symbol) } } }
         .task(id: Basis(rows: model.rows, drill: bundle.info.drill)) { comparisons = await model.comparisons() }
@@ -86,9 +90,12 @@ struct SessionPage: View {
 
     // MARK: Page
 
+    /// Without a film the tags in `data` say it.
+    private var story: AnalysisStory? { model.story.flatMap { $0.state == .noVideo ? nil : $0 } }
+
     /// What the analysis or the declared hands ask. Nothing when all is well.
     @ViewBuilder private func news(isMain: Bool) -> some View {
-        if let story = model.story { AnalysisPart(story: story, isMain: isMain, onRequest: onRequest) }
+        if let story { AnalysisPart(story: story, isMain: isMain, onRequest: onRequest) }
         if let check = HandCheck(info: bundle.info, work: bundle.work, items: model.items) {
             HandQuestion(check: check, onOpen: onHands) { Task { await model.confirmHands() } }.padding(.bottom, Space.m)
         }
@@ -106,11 +113,16 @@ struct SessionPage: View {
         }
         if bundle.swingPlace != nil, !model.items.isEmpty { SwingPart(speeds: SwingSpeeds(model.rows, chosen: choice.kind)) { onOpen(.strokes(of: $0)) } }
         if !model.items.isEmpty { ComparisonsSection(comparisons: comparisons, onNameDrill: onNameDrill) }
-        PagePart {
-            let quality = DataQuality(bundle)
-            Button { onOpen(.quality) } label: { DataQualityLabel(quality: quality) }.buttonStyle(.plain)
-            if !model.rejected.isEmpty {
-                Button { onOpen(.rejected) } label: { RowLabel("\(model.rejected.count) nhịp không tính là cú", symbol: "nosign") }.buttonStyle(.plain)
+    }
+
+    private func data(_ sources: DataSources) -> some View {
+        DataPart(sources: sources, isFirst: story == nil && !sources.isComplete) {
+            CardFrame {
+                Button { onOpen(.quality) } label: { DataQualityLabel(quality: DataQuality(bundle)) }.buttonStyle(.row)
+                if !model.rejected.isEmpty {
+                    Button { onOpen(.rejected) } label: { RowLabel("Nhịp không tính là cú", symbol: "nosign", tint: Palette.signGrey, value: "\(model.rejected.count)") }
+                        .buttonStyle(.row)
+                }
             }
         }
     }

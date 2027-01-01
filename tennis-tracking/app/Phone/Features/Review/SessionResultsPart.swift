@@ -10,6 +10,7 @@ struct SessionResultsPart: View {
     /// Drill and length.
     let facts: String?
     let isFirst: Bool
+    let hasVideo: Bool
     /// The clocks were matched, but nothing confirmed it.
     let isUnverified: Bool
     let otherActions: [SessionAction]
@@ -22,15 +23,20 @@ struct SessionResultsPart: View {
                 onOpen(.strokes(title: result.title, StrokeFilter(kinds: choice.kind.map { [$0] } ?? [], results: [result])))
             }
             if !map.spots.isEmpty { note("Trên sân, dấu × là cú hỏng, chấm trắng nhỏ là cú chưa rõ kết quả. Chạm vào một cú để xem.") }
-            if !map.withoutPlace.isEmpty { withoutPlace }
+            if hasVideo, !map.withoutPlace.isEmpty { withoutPlace }
             if isUnverified {
                 Label("Buổi này chưa kiểm được giờ giữa Watch và video.", systemImage: Severity.warning.symbol).font(.footnote).foregroundStyle(Palette.warning)
             }
             Hairline()
             KindCounts(items: items) { onOpen(.strokes(of: $0)) }
             SideBySide { if let facts { note(facts) } } trailing: { MoreText(Self.kindNotes, title: "Cách gọi loại cú") }
-            row("Tất cả \(items.count) cú", "list.bullet") { onOpen(.strokes(title: "Các cú", StrokeFilter())) }
-            ForEach(otherActions, id: \.self) { action in row(action.title, action.symbol) { onAction(action) } }
+            CardFrame {
+                Button { onOpen(.strokes(title: "Các cú", StrokeFilter())) } label: { RowLabel("Tất cả các cú", symbol: "list.bullet", value: "\(items.count)") }
+                    .buttonStyle(.row)
+                ForEach(otherActions, id: \.self) { action in
+                    Button { onAction(action) } label: { RowLabel(action.title, symbol: action.symbol, tint: Palette.signCoral) }.buttonStyle(.row)
+                }
+            }
         }
     }
 
@@ -50,8 +56,4 @@ struct SessionResultsPart: View {
     ]
 
     private func note(_ text: String) -> some View { Text(text).smallPrint() }
-
-    private func row(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { RowLabel(title, symbol: symbol) }.buttonStyle(.plain)
-    }
 }

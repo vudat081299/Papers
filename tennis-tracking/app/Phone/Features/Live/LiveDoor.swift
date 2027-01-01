@@ -17,12 +17,9 @@ struct LiveRow: View {
 
     var body: some View {
         Button(action: door.open) {
-            OpenRow {
-                Image(systemName: "applewatch.radiowaves.left.and.right").font(.headline).foregroundStyle(door.isRecording ? Palette.good : Palette.faint)
-                TwoLines("Xem trực tiếp", door.isRecording ? "Watch đang ghi" : "Từ Watch, không cần quay").frame(maxWidth: .infinity, alignment: .leading)
-            }
+            RowLabel("Xem trực tiếp", door.isRecording ? "Watch đang ghi" : "Từ Watch, không cần quay", symbol: "dot.radiowaves.left.and.right",
+                     tint: door.isRecording ? Palette.signJade : Palette.signBlue)
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(Palette.ink)
+        .buttonStyle(.row)
     }
 }

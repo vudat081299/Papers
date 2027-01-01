@@ -5,7 +5,7 @@ import SwiftUI
 struct QuestionRow: View {
     let question: PlayerQuestion
     @Environment(\.dynamicTypeSize) private var typeSize
-    private static let pictureWidth: CGFloat = 112
+    private static let pictureWidth: CGFloat = 100
 
     var body: some View {
         NavigationLink { QuestionPage(question: question) } label: {
@@ -21,7 +21,7 @@ struct QuestionRow: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.row)
     }
 
     private var words: some View {

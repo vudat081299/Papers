@@ -87,6 +87,8 @@ struct PlaySlider: View {
 struct PlayRow: View {
     let play: PlayTimeline.Play
     let timeline: PlayTimeline
+    /// From its number to its words.
+    static let lead = 28 + Space.m
 
     var body: some View {
         HStack(spacing: Space.m) {

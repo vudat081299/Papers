@@ -37,11 +37,9 @@ struct AccountPage: View {
                 let button = Button("Đồng bộ ngay", action: onSync).disabled(summary.isRunning)
                 if summary.needsSync { button.buttonStyle(.primary) } else { button.buttonStyle(.secondary) }
             }
-            CardPart {
-                ValueRow("Đã lên web", "\(summary.online) buổi")
-                if summary.waiting > 0 { ValueRow("Đang chờ", "\(summary.waiting) buổi") }
-                ValueRow("Lần đồng bộ gần nhất", summary.lastSync.map(Format.dayAndTime) ?? "Chưa có")
-            }
+            ValueRow("Đã lên web", "\(summary.online) buổi").groupRow()
+            if summary.waiting > 0 { ValueRow("Đang chờ", "\(summary.waiting) buổi").groupRow() }
+            ValueRow("Lần đồng bộ gần nhất", summary.lastSync.map(Format.dayAndTime) ?? "Chưa có").groupRow()
             if summary.refused + summary.foreign + summary.unreadable > 0 {
                 CardPart {
                     if summary.refused > 0 { Notice(.warning, text: "Máy chủ không nhận \(summary.refused) buổi. Các buổi khác không bị ảnh hưởng. Bấm Đồng bộ ngay để thử lại.") }
@@ -63,22 +61,19 @@ struct AccountPage: View {
             CardPart(spacing: Space.s) {
                 Text("Mở trang này rồi đăng nhập bằng cùng tài khoản:").font(.subheadline)
                 Text(CloudConfig.dashboard.absoluteString).font(.footnote.monospaced()).textSelection(.enabled)
-                Button("Gửi đường dẫn") { isSharing = true }.buttonStyle(.secondary)
             }
-            CardPart { MoreText(["Có gửi: " + SentText.sent.joined(separator: "; ") + ".", "Không gửi: " + SentText.kept.joined(separator: "; ") + ".", SentText.place,
-                                 "Trang web chỉ để xem, không phải bản sao lưu: đăng nhập trên iPhone khác thì các buổi không về máy ấy."], title: "Những gì được gửi") }
+            Button { isSharing = true } label: { RowLabel("Gửi đường dẫn", symbol: "square.and.arrow.up", tint: Palette.signBlue, end: .none) }.buttonStyle(.row)
+            TextRow("Những gì được gửi", symbol: "list.bullet", ["Có gửi: " + SentText.sent.joined(separator: "; ") + ".", "Không gửi: " + SentText.kept.joined(separator: "; ") + ".", SentText.place,
+                                 "Trang web chỉ để xem, không phải bản sao lưu: đăng nhập trên iPhone khác thì các buổi không về máy ấy."])
         }
     }
 
     private var account: some View {
-        CardFrame("Tài khoản") {
-            CardPart { ValueRow("Email", summary.email) }
-            CardPart(spacing: 0) {
-                Button("Đổi mật khẩu", action: onPassword).buttonStyle(.text)
-                Button("Đăng xuất", action: onSignOut).buttonStyle(.text)
-                Text("Đăng xuất: số liệu trong iPhone và trên web đều còn.").smallPrint()
-            }
-            CardPart { Button("Xoá tài khoản") { asksToDelete = true }.buttonStyle(.text(Palette.danger)).tightTouch() }
+        CardFrame("Tài khoản", footer: "Đăng xuất: số liệu trong iPhone và trên web đều còn.") {
+            RowLabel("Email", summary.email, symbol: "envelope.fill", tint: Palette.signBlue, end: .none)
+            Button(action: onPassword) { RowLabel("Đổi mật khẩu", symbol: "key.fill", tint: Palette.signAmber) }.buttonStyle(.row)
+            Button(action: onSignOut) { RowLabel("Đăng xuất", symbol: "rectangle.portrait.and.arrow.right", tint: Palette.signGrey, end: .none) }.buttonStyle(.row)
+            Button { asksToDelete = true } label: { RowLabel("Xoá tài khoản", symbol: "trash.fill", tint: Palette.signRed, end: .none) }.buttonStyle(.row)
         }
     }
 }
