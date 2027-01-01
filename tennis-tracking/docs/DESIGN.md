@@ -45,6 +45,7 @@ Chữ trên Watch:
 - Hình thiếu một phần chỗ hay đánh thì một câu nói hậu quả và cách sửa, không chặn.
 - Thể lực: số không có là dấu – kèm lý do; vùng nhịp tim một màu từ nhạt tới đậm, không vùng nào là tốt hay xấu; hai quãng đường luôn để riêng.
 - Tỉ lệ vào sân luôn đi kèm tên loại cú, không bao giờ gộp nhiều loại.
+- Cột của biểu đồ đếm có số 0 vẫn là một vạch mỏng, cùng màu với cột.
 - Không có biểu đồ hỏng theo phút. Chỗ đứng đi kèm phần cú hỏng ở từng vùng.
 - Chấm: chỉ bấm cú hỏng, cuối cùng người chơi xác nhận các cú còn lại đã vào. App không tự ghi cú nào. Bật VoiceOver hay máy đứng trước mặt người chơi thì bấm từng cú; các loại cú khác cũng vậy.
 - Mọi video: chạm là dừng hoặc chạy, kéo ngang trên hình là tua, giữ ngón tay là chạy 2× cho tới khi nhấc. Video dài có thêm thanh tua dưới hình; đang chạy mà tua thì thả tay là chạy tiếp.

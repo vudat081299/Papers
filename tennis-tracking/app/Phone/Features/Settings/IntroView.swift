@@ -15,12 +15,16 @@ struct IntroView: View {
     }
 
     var body: some View {
-        TabView(selection: $page) {
-            idea.tag(Page.idea)
-            hands.tag(Page.hands)
-            setup.tag(Page.setup)
+        GeometryReader { proxy in
+            TabView(selection: $page) {
+                idea.tag(Page.idea)
+                hands.tag(Page.hands)
+                setup.tag(Page.setup)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .environment(\.pagerInsets, proxy.safeAreaInsets)
+            .ignoresSafeArea(.container, edges: .horizontal)
         }
-        .tabViewStyle(.page(indexDisplayMode: .never))
         .safeAreaInset(edge: .bottom, spacing: 0) { next.bottomBar() }
         // Behind the clock of the phone, which the pages do not reach.
         .background { VStack(spacing: 0) { Palette.nightEdge; Palette.background }.ignoresSafeArea() }

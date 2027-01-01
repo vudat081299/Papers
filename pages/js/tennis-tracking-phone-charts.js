@@ -69,7 +69,7 @@
   P.weeks = function (weeks) {
     var sum = weeks.map(function (w) { return w.reduce(function (a, b) { return a + b; }, 0); }), most = Math.max.apply(null, sum);
     return h('div', { class: 'tt-weeks tt-num' }, weeks.map(function (w, i) {
-      return h('div', { class: i ? '' : 'is-now' }, [h('b', null, String(sum[i]))].concat(w.map(function (n) { return h('i', { style: 'height: ' + Math.max(2, Math.round(62 * n / most) - 2) + 'px' }); }), h('span', null, i ? i + ' tuần trước' : '7 ngày qua')));
+      return h('div', { class: i ? '' : 'is-now' }, [h('b', null, String(sum[i]))].concat(!w.length ? h('i', { style: 'height: 3px' }) : w.map(function (n) { return h('i', { style: 'height: ' + Math.max(2, Math.round(62 * n / most) - 2) + 'px' }); }), h('span', null, i ? i + ' tuần trước' : '7 ngày qua')));
     }).reverse());
   };
   /** Hai tỷ lệ hỏng thành hai cột cao đúng tỷ lệ; cột thấp quá thì chữ đứng trên cột. */

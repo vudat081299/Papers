@@ -10,6 +10,7 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
     @State private var pageTop = CGFloat.infinity
     @State private var stripBottom = CGFloat.zero
     @Environment(\.isBelowBand) private var isBelowBand
+    @Environment(\.pagerInsets) private var pagerInsets
 
     init(@ViewBuilder hero: () -> Hero, @ViewBuilder compact: () -> Compact, @ViewBuilder content: () -> Content) {
         self.hero = hero()
@@ -24,7 +25,7 @@ struct HeroPage<Hero: View, Compact: View, Content: View>: View {
     var body: some View {
         // The grounds reach the edges of the phone, the words stay clear of its notch. On its side both are far apart.
         GeometryReader { proxy in
-            let insets = proxy.safeAreaInsets
+            let insets = proxy.safeAreaInsets.widened(to: pagerInsets)
             // On its side a phone shows no clock, and nothing else keeps the first line away from the edge.
             let top = max(0, Space.l - insets.top)
             scroll(insets, top: top)
@@ -135,11 +136,27 @@ private struct BandFade: View {
     var body: some View { LinearGradient(colors: [Palette.nightEdge, .clear], startPoint: .top, endPoint: .bottom).frame(height: 96) }
 }
 
+private struct PagerInsetsKey: EnvironmentKey {
+    static let defaultValue = EdgeInsets()
+}
+
+private extension EdgeInsets {
+    func widened(to other: EdgeInsets) -> EdgeInsets {
+        EdgeInsets(top: top, leading: max(leading, other.leading), bottom: bottom, trailing: max(trailing, other.trailing))
+    }
+}
+
 private struct BelowBandKey: EnvironmentKey {
     static let defaultValue = false
 }
 
 extension EnvironmentValues {
+    /// Pages side by side reach the edges of the phone and no longer know where its notch is: what holds them says it.
+    var pagerInsets: EdgeInsets {
+        get { self[PagerInsetsKey.self] }
+        set { self[PagerInsetsKey.self] = newValue }
+    }
+
     /// A band of the darkest green ends where the page begins: a navigation bar, or what is behind the clock of the phone.
     var isBelowBand: Bool {
         get { self[BelowBandKey.self] }

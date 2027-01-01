@@ -31,6 +31,8 @@ struct WeeklyLoadPart: View {
 private struct WeekBlocks: View {
     let load: WeeklyLoad
     private static let height: CGFloat = 66
+    /// A week without a stroke is still a column.
+    private static let empty: CGFloat = 3
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -48,6 +50,7 @@ private struct WeekBlocks: View {
                 ForEach(Array(load.sessions[week].enumerated().reversed()), id: \.offset) { _, strokes in
                     block(week).frame(height: max(2, Self.height * share(strokes) - 2))
                 }
+                if load.sessions[week].isEmpty { block(week).frame(height: Self.empty) }
             }
             Text(WeeklyLoad.title(week)).font(.caption.weight(.medium)).foregroundStyle(Palette.faint).lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -65,6 +68,7 @@ private struct WeekBlocks: View {
                     ForEach(Array(load.sessions[week].enumerated()), id: \.offset) { _, strokes in
                         block(week).frame(width: max(2, proxy.size.width * share(strokes) - 2))
                     }
+                    if load.sessions[week].isEmpty { block(week).frame(width: Self.empty) }
                 }
             }
             .frame(height: 20)

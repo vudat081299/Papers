@@ -25,7 +25,7 @@ struct FilmOnlyPage: View {
             }
             SessionHealthPart(app: model.app, session: model.sessionID) { onOpen(.health) }
         }
-        .mainAction {
+        .mainAction(isShown: timeline != nil && model.videoURL != nil) {
             if let timeline, model.videoURL != nil {
                 Button { onOpen(.plays(nil)) } label: { Label(timeline.plays.isEmpty ? "Xem cả video" : "Xem liền mạch", systemImage: "play.fill") }
             }
