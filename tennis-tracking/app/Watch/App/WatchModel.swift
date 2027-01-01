@@ -168,7 +168,8 @@ final class WatchModel {
         let resuming = exists(remote.sessionID)
         let reply = await record(remote, resuming: resuming, canAsk: false)
         guard reply.ok else { return reply }
-        updateProfile(PlayerProfile(playerID: remote.playerID, racketHand: remote.racketHand))
+        // An older session may have another hand than the one chosen now, and the iPhone tells that one only once.
+        if profile.isUnknown { updateProfile(PlayerProfile(playerID: remote.playerID, racketHand: remote.racketHand)) }
         // Only the clock of a camera needs the claps. A session that goes on has had them.
         if !resuming, phone.films(remote.sessionID), !phone.isPaused(during: remote.sessionID) { claps.begin() }
         endClapsIfNeeded()

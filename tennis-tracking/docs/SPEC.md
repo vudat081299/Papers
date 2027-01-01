@@ -124,13 +124,20 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 | iPhone → Watch | HealthKit `startWatchApp` | mở app trên Watch; phiên đi theo hai dòng dưới |
 | iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player, resume?}`, `{type: "stop", session_id}`; trả lời `{ok, reason, code?}`; `resume: true`: iPhone đã có buổi này từ trước; `code: "gone"`: Watch không còn buổi ấy |
 | iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped"/"off", reason, by_player?, moved?, resume?, block?, live?, live_every?, sent_at}`; `resume: true`: như trong `start`; `by_player: true` đi với `paused`: người chơi tự tạm dừng; `moved: true`: máy đã bị xê dịch và chưa đánh dấu lại vạch; `off`: phiên này không quay, Watch không cảnh báo và không chờ vỗ tay; `live: true`: iPhone đang mở màn xem trực tiếp; `live_every`: Watch gửi một gói mỗi 0.2, 1, 2 hay 5 giây, lạ thì là 1; thiếu (app iPhone bản cũ) thì là 0.2; `block`: `{block_id, number, total, title, way, strokes, running}` |
-| iPhone → Watch | `updateApplicationContext`, khi mở app, khi đổi tay cầm vợt, khi Watch vừa nối | thêm khoá `player: {player_id, racket_hand, sent_at}` cạnh tin `phone` gần nhất; Start trên Watch lấy tay cầm vợt từ đây |
+| iPhone → Watch | `updateApplicationContext`, chỉ khi Watch chưa biết: lần đầu, đổi `player_id` hay tay cầm vợt, Watch khác, app Watch cài lại | thêm khoá `player: {player_id, racket_hand, sent_at}` cạnh tin `phone` gần nhất; `sent_at`: lúc gửi lần đầu, giữ nguyên khi tay không đổi; Start trên Watch lấy tay cầm vợt từ đây |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem, last_session?, swings?, swings_until?, troubles?, gap_count?, gap_seconds?}`; `troubles`: điều đang hỏng trên Watch, nặng nhất trước, gồm `no_samples`, `battery_low`, `storage_low`, `slow_samples`, `gaps`; iPhone giải thích và chỉ cách sửa, từ lạ thì bỏ qua; `gap_count`, `gap_seconds`: số đoạn không có số đo và tổng giây; `last_session`: `session_id` của buổi vừa dừng mà Watch còn giữ và ghi tiếp được, chỉ có khi Watch không ghi; `swings`: giờ Unix của các nhịp vung (`SwingCounter`) trong 130 giây trước `swings_until`, nên mất sóng hai phút vẫn không sót nhịp nào; `swings_until`: mọi nhịp trước lúc ấy đã chốt. Hai trường chỉ có khi đang ghi và Watch ở tay cầm vợt |
 | Watch → iPhone | `sendMessage`, lặp tới khi `block` của iPhone đổi theo | `{type: "block", session_id, block_id, begin, end?}`, giờ Unix |
 | Watch → iPhone | `sendMessage` | `{type: "request", session_id, action: "go_on"/"stop"}`; trả lời ngay `{ok, reason}`: iPhone có làm hay không, chưa phải đã làm xong |
 | Watch → iPhone | `sendMessageData`, một gói mỗi `live_every` giây, chỉ khi `live: true` | gói `TLIV` dưới đây |
 | Watch → iPhone | `transferFile`, từng chunk, rồi manifest, rồi `jolts.tjlt` | metadata `{type: "chunk"/"jolts"/"manifest"/"log", session_id, index, crc32, count, session}` |
+
+Tay cầm vợt (`PlayerPost`):
+
+- iPhone ghi bản đã gửi vào `player.json` trong `WCSession.watchDirectoryURL`, chỉ sau khi `updateApplicationContext` không báo lỗi. Cùng người, cùng tay thì mở app hay nối lại không gửi nữa; gửi lỗi thì lần mở app, đổi kết nối hay đổi tay kế tiếp gửi lại.
+- iOS cho mỗi Watch một thư mục riêng và xoá nó khi app bị gỡ hay Watch bị huỷ ghép, nên Watch khác và app cài lại đều được gửi. iPhone đang mở mà thấy Watch chưa có app thì cũng xoá `player.json`.
+- Hệ thống chỉ giữ một context: tin `phone` được lưu luôn kèm `player`, với `sent_at` cũ khi tay không đổi.
+- Watch giữ tay cầm vợt trong máy. Tay trong `start` chỉ dùng cho buổi ấy; Watch chỉ nhớ nó khi chưa từng được iPhone cho biết.
 
 Bắt đầu và dừng:
 

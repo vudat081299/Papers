@@ -20,6 +20,7 @@ public class WCSession {
     public var activationState: WCSessionActivationState { .notActivated }
     public var isPaired: Bool { false }
     public var isWatchAppInstalled: Bool { false }
+    public var watchDirectoryURL: URL? { nil }
     public var isReachable: Bool { false }
     public func activate() {}
     public func sendMessage(_ message: [String: Any], replyHandler: (([String: Any]) -> Void)?, errorHandler: ((Error) -> Void)? = nil) {}

@@ -6,6 +6,9 @@ struct PlayerProfile: Equatable, Sendable {
     var playerID = "player-1"
     var racketHand = Hand.right
 
+    /// Nobody has told this Watch who plays.
+    var isUnknown: Bool { playerID == PlayerProfile().playerID }
+
     private static let playerKey = "player_id"
     private static let handKey = "racket_hand"
 

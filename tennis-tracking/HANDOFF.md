@@ -34,6 +34,7 @@ Thử trên iPhone và Watch thật, theo thứ tự:
    - Gia tốc 800 mẫu/giây (chưa thử trên máy thật), Watch Series 8, Ultra trở lên. Đọc `motion/jolts.tjlt` bằng `tennis_tracking.jolts`, đo: có đủ nhịp vung như `manifest.json` ghi không; tần số thật; trần đo; giờ của nó và của 100 mẫu/giây có khớp dưới 5 ms không (so chỗ giật trong hai luồng).
    - Cùng Watch ấy, ghi 60 phút có và 60 phút không có luồng 800 mẫu/giây: pin tụt bao nhiêu mỗi bên, 100 mẫu/giây có thêm khoảng trống không. Tốn pin rõ rệt hay làm mất mẫu thì bỏ dòng `catchJolts` trong `Recorder.swift`.
    - Watch đời cũ không có cảm biến ấy: buổi phải ghi như thường, `manifest.json` không có `jolts`.
+   - Tay cầm vợt chỉ gửi khi cần: đổi tay trong Cài đặt của iPhone, bấm Start trên Watch, xem Watch có theo tay mới không. Đóng hẳn app iPhone, gỡ rồi cài lại app Watch, mở app iPhone: Watch phải biết lại tay. Tài liệu Apple nói thư mục của Watch bị xoá khi “your app” bị gỡ, không nói rõ app ở máy nào.
 3. Trên sân, phép thử quyết định: đeo ở tay cầm vợt, đánh 10 cú thuận rồi 10 cú trái. Đếm riêng ba loại lỗi: sót cú, “chưa rõ loại”, gọi sai.
    - Đúng từ 18 trên 20: đi tiếp.
    - Đúng 11 tới 17: đánh thêm 20 thuận, 20 trái, rồi tính gộp cả 60 cú. 20 cú quá ít để kết luận.

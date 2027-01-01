@@ -39,6 +39,8 @@ final class WatchLink {
     /// Swings of the last seconds, in Unix time. They come with a status, whatever session it is about.
     @ObservationIgnored var onSwings: ((RecentSwings) -> Void)?
     @ObservationIgnored private var player: LinkPlayer?
+    /// The folder is not defined before the activation.
+    @ObservationIgnored private let post = PlayerPost { WCSession.default.activationState == .activated ? WCSession.default.watchDirectoryURL : nil }
     @ObservationIgnored private var bridge: Bridge?
     @ObservationIgnored private var upkeep: Task<Void, Never>?
 
@@ -55,7 +57,7 @@ final class WatchLink {
         let bridge = Bridge(inbox: inbox) { [weak self] in
             Task { @MainActor in
                 self?.look()
-                // A Watch that was just paired, or whose app is new, knows nobody yet.
+                // Another Watch may be paired now.
                 self?.leavePlayer()
             }
         } onStatus: { [weak self] status in
@@ -100,6 +102,8 @@ final class WatchLink {
         guard new != availability else { return }
         Log.note(.watch, "the Watch is \(new)")
         availability = new
+        if new == .appMissing { post.forget() }
+        leavePlayer()
     }
 
     func take(_ new: WatchStatus) {
@@ -134,7 +138,9 @@ final class WatchLink {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
         let message = LinkMessage.phone(state).dictionary
         if stored {
-            leave(player?.added(to: message, at: Date().timeIntervalSince1970) ?? message)
+            leave {
+                if let player { try post.leave(player, with: message, send: $0) } else { try $0(message) }
+            }
         }
         if availability == .reachable { WCSession.default.sendMessage(message, replyHandler: nil, errorHandler: nil) }
     }
@@ -147,12 +153,12 @@ final class WatchLink {
 
     private func leavePlayer() {
         guard let player, WCSession.isSupported(), WCSession.default.activationState == .activated, WCSession.default.isWatchAppInstalled else { return }
-        leave(player.added(to: WCSession.default.applicationContext, at: Date().timeIntervalSince1970))
+        leave { try post.leave(player, beside: WCSession.default.applicationContext, send: $0) }
     }
 
-    private func leave(_ context: [String: Any]) {
+    private func leave(_ work: (_ send: ([String: Any]) throws -> Void) throws -> Void) {
         do {
-            try WCSession.default.updateApplicationContext(context)
+            try work { try WCSession.default.updateApplicationContext($0) }
         } catch {
             Log.fail(.watch, "leave the state for the Watch", error)
         }

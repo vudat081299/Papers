@@ -65,7 +65,7 @@ public enum LinkMessage: Equatable, Sendable {
 }
 
 /// Who plays, as chosen on the iPhone. Left with the system, so that a Start on the Watch knows it too.
-public struct LinkPlayer: Equatable, Sendable {
+public struct LinkPlayer: Codable, Equatable, Sendable {
     public var playerID: String
     public var racketHand: Hand
     private static let key = "player"
@@ -78,9 +78,22 @@ public struct LinkPlayer: Equatable, Sendable {
         self.init(playerID: id, racketHand: hand)
     }
 
-    /// The system keeps one context, so the player goes beside the last `PhoneState`. `unix` makes it new, or the system would not hand it over again.
+    /// The system keeps one context, so the player goes beside the last `PhoneState`. `unix`: when this player was first sent, see `SentPlayer`.
     public func added(to context: [String: Any], at unix: Double) -> [String: Any] {
         context.merging([Self.key: ["player_id": playerID, "racket_hand": racketHand.rawValue, "sent_at": unix] as [String: Any]]) { $1 }
+    }
+}
+
+/// The player a Watch was last told about.
+public struct SentPlayer: Codable, Equatable, Sendable {
+    public let player: LinkPlayer
+    /// Unix time.
+    public let sentAt: Double
+
+    /// The same as `last` while the player is the same: then nothing has to be sent.
+    public static func next(_ player: LinkPlayer, after last: SentPlayer?, now: Double) -> SentPlayer {
+        if let last, last.player == player { return last }
+        return SentPlayer(player: player, sentAt: now)
     }
 }
 
