@@ -1859,7 +1859,7 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                   <figure class="k-viz k-uml-layers">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Class</span>Screens on top, data below</h3></header>
                     <script type="application/json">{"label":"Các phần của app thư viện","layers":[{"title":"Screens","sub":"các màn hình","rows":[["Shelf","Loans"]]},{"title":"Data","sub":"lưu và gửi","rows":[["Cache","Store","Api"]]}],"classes":{"Shelf":{"sub":"kệ sách","icon":"phone","info":"Hiện sách còn trên kệ.","main":true},"Loans":{"sub":"sách đang mượn","icon":"phone","info":"Hiện ngày phải trả."},"Cache":{"sub":"bản chép","icon":"phone","info":"Xem được khi mất mạng."},"Store":{"sub":"kho chung","icon":"phone","info":"Cửa duy nhất để lấy số liệu."},"Api":{"sub":"gọi server","icon":"phone","info":"Gắn thẻ thư viện vào mỗi lời gọi."}},"links":[{"from":"Shelf","to":"Store","kind":"use"},{"from":"Loans","to":"Store","kind":"use"},{"from":"Store","to":"Cache","kind":"own","n":"1"},{"from":"Store","to":"Api","kind":"use"}]}</script>
-                    <figcaption class="k-viz__caption">Bấm một ô: các đường tới tầng khác hiện ra.</figcaption>
+                    <figcaption class="k-viz__caption">Bấm một ô: ô đọc kể nó dùng ô nào, ô nào dùng nó.</figcaption>
                   </figure>
                 </div>
                 <p><a href="kit-reference.html#uml-layers" lang="en">Full API reference</a></p>

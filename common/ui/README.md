@@ -1869,6 +1869,7 @@ Dùng khi thứ tự các tin giữa vài máy là điều cần hiểu. Đi t�
 | `rows: from`, `to`, `text` | một tin; `reply`: trả lời; `lost`: mất giữa đường |
 | `rows: at`, `text` | việc một máy tự làm |
 | `rows: alt`, `else`, `end` | mở khung rẽ nhánh, nhánh kế (bao nhiêu cũng được), đóng khung |
+| `rows: opt` | mở khung chỉ chạy khi có điều kiện, không có nhánh kế |
 | `rows: loop` | mở khung lặp lại; các khung lồng nhau và kéo qua nhiều bước được |
 
 ### Activity diagram — `uml.css`, `uml-activity.js` <!-- #uml-activity -->
@@ -1965,13 +1966,13 @@ Dùng cho các lớp, các bảng dữ liệu hoặc các file của một hệ 
 
 Demo: [kit.html#uml-layers](kit.html#uml-layers)
 
-Dùng cho một app chia theo tầng: tầng trên gọi tầng dưới. Hình chỉ vẽ sẵn quan hệ giữa các ô cạnh nhau; bấm một ô thì các đường tới tầng khác hiện ra. Quy ước chung: [System diagrams](#uml).
+Dùng cho một app chia theo tầng: tầng trên gọi tầng dưới. Hình chỉ vẽ nét giữa các ô cạnh nhau; bấm một ô thì ô đọc kể nó dùng những ô nào, ô nào dùng nó. Quy ước chung: [System diagrams](#uml).
 
 ```html
 <figure class="k-viz k-uml-layers">
   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Class</span>Screens on top, data below</h3></header>
   <script type="application/json">{"label":"Các phần của app thư viện","layers":[{"title":"Screens","sub":"các màn hình","rows":[["Shelf","Loans"]]},{"title":"Data","sub":"lưu và gửi","rows":[["Cache","Store","Api"]]}],"classes":{"Shelf":{"sub":"kệ sách","icon":"phone","info":"Hiện sách còn trên kệ.","main":true},"Loans":{"sub":"sách đang mượn","icon":"phone","info":"Hiện ngày phải trả."},"Cache":{"sub":"bản chép","icon":"phone","info":"Xem được khi mất mạng."},"Store":{"sub":"kho chung","icon":"phone","info":"Cửa duy nhất để lấy số liệu."},"Api":{"sub":"gọi server","icon":"phone","info":"Gắn thẻ thư viện vào mỗi lời gọi."}},"links":[{"from":"Shelf","to":"Store","kind":"use"},{"from":"Loans","to":"Store","kind":"use"},{"from":"Store","to":"Cache","kind":"own","n":"1"},{"from":"Store","to":"Api","kind":"use"}]}</script>
-  <figcaption class="k-viz__caption">Bấm một ô: các đường tới tầng khác hiện ra.</figcaption>
+  <figcaption class="k-viz__caption">Bấm một ô: ô đọc kể nó dùng ô nào, ô nào dùng nó.</figcaption>
 </figure>
 ```
 

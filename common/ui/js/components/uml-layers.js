@@ -1,16 +1,21 @@
 /* components/uml-layers.js — các lớp chính của một app, xếp theo tầng: tầng trên gọi tầng dưới. figure.k-viz.k-uml.k-uml-layers.
    JSON: { "label", "hint"?, "call"?: chữ trên mũi tên giữa hai tầng, "layers": [ { "title", "sub"?, "rows": [ [ id hoặc null… ] ] } ],
            "classes": { id: { "name"?, "sub"?, "icon"?: máy, "info"?, "main"? } }, "links": [ { "from", "to", "kind": "own" | "use" | "make", "n"? } ] }
-   null: chỗ trống trong hàng. Quan hệ giữa hai ô kề nhau trong một tầng luôn được vẽ; các quan hệ khác chỉ hiện khi bấm hoặc rê vào một ô, để hình không rối.
-   Khung hẹp: mỗi hàng hai ô, mọi quan hệ chỉ hiện khi bấm. */
+   null: chỗ trống trong hàng. Chỉ quan hệ giữa hai ô kề nhau trong một tầng có nét. Mọi quan hệ của ô đang chọn: ô đọc kể tên (Uses, Used by), các ô ấy sáng lên.
+   Khung hẹp: mỗi hàng hai ô, không vẽ nét nào. */
 Kit.define('uml-layers', function (Kit) {
   'use strict';
-  var V = Kit.viz, U = Kit.umlBase;
+  var V = Kit.viz, U = Kit.umlBase, h = Kit.h;
   return Kit.dataFigure.module('k-uml-layers', function (f) {
     var d = f.data, C = d.classes || {}, ids = Object.keys(C), links = d.links || [];
     f.need(ids.length && Array.isArray(d.layers), 'Cần "classes" và "layers".');
     d.layers.forEach(function (l) { l.rows.forEach(function (r) { r.forEach(function (id) { f.need(id == null || C[id], '"layers" nhắc tới "' + id + '", mà "classes" không có.'); }); }); });
     links.forEach(function (l) { f.need(C[l.from] && C[l.to], 'Quan hệ ' + l.from + ' → ' + l.to + ': không có lớp ấy.'); });
+    /** Lời của một ô, rồi tên các ô nó dùng và các ô dùng nó. */
+    function told(id) {
+      function row(label, from, to) { var l = links.filter(function (k) { return k[from] === id; }).map(function (k) { return title(k[to]); }); return l.length ? h('span', { class: 'k-uml__fact' }, [h('b', null, Kit.t(label)), h('span', null, l.join(', '))]) : null; }
+      return h('span', { class: 'k-uml__links' }, h('span', { class: 'k-uml__link-info' }, [C[id].info ? h('span', null, C[id].info) : null, row('Uses', 'from', 'to'), row('Used by', 'to', 'from')].filter(Boolean)));
+    }
     function title(id) { return C[id].name || id; }
 
     U.scene(f, function (s) {
@@ -40,31 +45,18 @@ Kit.define('uml-layers', function (Kit) {
         y += 10; band.setAttribute('height', y - top);
         if (i < d.layers.length - 1) { U.arrow(s.back, [[W / 2, y + 1], [W / 2, y + 20]], {}); if (!i) U.text(s.back, W / 2 + 12, y + 1, d.call || Kit.t('calls'), { bold: true }); y += 22; }
       });
-      links.forEach(function (l) {
-        var a = at[l.from], b = at[l.to], close = !slim && a.layer === b.layer && (a.row === b.row ? Math.abs(a.col - b.col) === 1 : a.col === b.col && Math.abs(a.line - b.line) === 1);
-        var g = V.el('g', { class: 'k-uml__link' + (close ? '' : ' is-far') }, close ? s.back : s.front), p = route(a, b, l.kind === 'own'), n = p.length - 1;
-        var way = Math.sign(p[1][0] - p[0][0]), drop = Math.sign(p[1][1] - p[0][1]);
+      if (!slim) links.forEach(function (l) {
+        var a = at[l.from], b = at[l.to], side = a.row === b.row && Math.abs(a.col - b.col) === 1, over = a.layer === b.layer && a.col === b.col && Math.abs(a.line - b.line) === 1;
+        if (!side && !over) return;
+        var way = side ? Math.sign(b.cx - a.cx) : 0, drop = over ? Math.sign(b.cy - a.cy) : 0, g = V.el('g', { class: 'k-uml__link' }, s.back);
+        var p = [[a.cx + way * a.w / 2, a.cy + drop * a.h / 2], [b.cx - way * b.w / 2, b.cy - drop * b.h / 2]];
         if (l.kind === 'own') { U.head(g, p[0][0], p[0][1], way, drop, 'own'); p[0] = [p[0][0] + 15 * way, p[0][1] + 15 * drop]; U.line(g, p); } else U.arrow(g, p, { head: l.kind === 'make' ? 'open' : null });
-        if (l.n && close) U.text(g, p[n][0] + (way ? -6 * way : 8), p[n][1] - 18, l.n, { bold: true, halo: true, anchor: way > 0 ? 'end' : 'start' });
+        if (l.n) U.text(g, p[1][0] + (way ? -6 * way : 8), p[1][1] - 18, l.n, { bold: true, halo: true, anchor: way > 0 ? 'end' : 'start' });
         s.spot.add(g, [l.from, l.to]);
       });
-      /** Đường từ ô a tới ô b: thẳng nếu không vướng ô nào, không thì đi trong khe giữa các cột rồi rẽ vào cạnh ô b. */
-      function route(a, b, own) {
-        var down = b.cy > a.cy ? 1 : -1, x, gx, last = b.col === cols - 1;
-        if (a.row === b.row && Math.abs(a.col - b.col) === 1) { x = b.cx > a.cx ? 1 : -1; return [[a.cx + x * a.w / 2, a.cy], [b.cx - x * b.w / 2, b.cy]]; }
-        if (a.row === b.row) { x = a.y + a.h + 9; return [[a.cx, a.y + a.h], [a.cx, x], [b.cx, x], [b.cx, b.y + b.h]]; }
-        x = a.w > b.w ? b.cx : Kit.clamp(a.cx, b.x + 16, b.x + b.w - 16);
-        if (x > a.x && x < a.x + a.w && ids.every(function (id) { var o = at[id]; return o === a || o === b || x < o.x || x > o.x + o.w || (o.cy - a.cy) * down < 0 || (b.cy - o.cy) * down < 0; })) return [[x, a.cy + down * a.h / 2], [x, b.cy - down * b.h / 2]];
-        if (b.w > w + 1) gx = a.col === cols - 1 ? a.x - gap / 2 : a.x + a.w + gap / 2;
-        else gx = (b.col === 0 || !last && b.cx < a.cx) && a.w <= w + 1 || b.col === 0 ? b.x + b.w + gap / 2 : b.x - gap / 2;
-        var end = b.w > w + 1 ? [[gx, b.cy - down * b.h / 2]] : [[gx, b.cy], [gx < b.x ? b.x : b.x + b.w, b.cy]], edge = a.cy + down * a.h / 2;
-        if (gx > a.x && gx < a.x + a.w) return [[gx, edge]].concat(end);
-        x = a.cx + Math.sign(gx - a.cx) * a.w * (own ? .36 : .18);
-        return [[x, edge], [x, edge + down * (slim ? 5 : 9)], [gx, edge + down * (slim ? 5 : 9)]].concat(end);
-      }
       return y + 2;
     }, {
-      items: ids.map(function (id) { return { id: id, title: title(id), tag: C[id].sub, text: C[id].info || '' }; }), hint: d.hint || Kit.t('Choose a box to read it and see what it is linked to.'),
+      items: ids.map(function (id) { return { id: id, title: title(id), tag: C[id].sub, text: told(id) }; }), hint: d.hint || Kit.t('Choose a box to read it and see what it is linked to.'),
       begin: ids.filter(function (id) { return C[id].main; })[0] || ids[0], side: true
     });
   });

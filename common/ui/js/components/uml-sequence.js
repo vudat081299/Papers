@@ -2,7 +2,7 @@
    JSON: { "label", "actors": [ { "id", "name", "icon" } ],
            "steps": [ { "title", "text", "rows": [ hàng… ] } ] }
    hàng: { "from", "to", "text", "reply"?: trả lời, "lost"?: tin mất giữa đường } | { "at", "text" }: việc làm tại chỗ
-       | { "alt": "[…]" } mở khung rẽ nhánh | { "else": "[…]" } nhánh kế | { "loop": "[…]" } mở khung lặp lại | { "end": true } đóng khung vừa mở. Khung lồng nhau và kéo qua nhiều bước được.
+       | { "alt": "[…]" } mở khung rẽ nhánh | { "opt": "[…]" } mở khung chỉ chạy khi có điều kiện, không có nhánh kế | { "else": "[…]" } nhánh kế | { "loop": "[…]" } mở khung lặp lại | { "end": true } đóng khung vừa mở. Khung lồng nhau và kéo qua nhiều bước được.
    Bấm một bước, nút Previous / Next, hoặc phím mũi tên trong thanh bước: các tin của bước được vẽ lần lượt rồi chảy nhẹ. Khung hẹp: lời của bước nằm trong thanh dính đáy màn hình. */
 Kit.define('uml-sequence', function (Kit) {
   'use strict';
@@ -23,18 +23,18 @@ Kit.define('uml-sequence', function (Kit) {
       d.actors.forEach(function (a, i) {
         var x = xs[a.id] = x0 + (x1 - x0) * i / (n - 1);
         D.icon(front, a.icon, x, 13, .95);
-        U.text(front, x, 29, a.name, { bold: true, anchor: 'middle' });
+        U.text(front, Math.min(x, W - U.width(a.name, { bold: true }) / 2 - 1), 29, a.name, { bold: true, anchor: 'middle' });
       });
       function guard(t, at, to) { var x = L + 10 * open.length + 46, o = { bold: true, halo: true, w: W - x - 12 }; U.text(to, x, at + 3, t, o); return U.wrap(t, o.w, o).length; }
       d.steps.forEach(function (st, k) {
         var top = y, g = V.el('g', { class: 'k-uml__row' }, front), b = V.el('g', { class: 'k-uml__band' }, back), first = true;
         st.rows.forEach(function (r) {
-          if (r.alt || r.loop) { y += 4; open.push({ y: y, name: r.loop ? 'loop' : 'alt' }); y += 8 + LH * guard(r.alt || r.loop, y, first ? frames : g); if (first) top = y; return; }
+          var kind = ['alt', 'opt', 'loop'].filter(function (k) { return r[k]; })[0]; if (kind) { y += 4; open.push({ y: y, name: kind }); y += 8 + LH * guard(r[kind], y, first ? frames : g); if (first) top = y; return; }
           var side = L + 10 * (open.length - 1), top0 = open.length ? open[open.length - 1] : null;      // khung lồng bên trong thụt vào 10px mỗi bậc
           if (r.else) { y += 1; V.el('path', { d: 'M' + side + ',' + y + 'H' + (W - 2 - (side - L)), class: 'k-uml__rule' }, frames); y += 6 + LH * guard(r.else, y, first ? frames : g); if (first) top = y; return; }
           if (r.end) {
             y += 2; U.box(frames, side, top0.y, W - 2 - side - (side - L), y - top0.y, { r: 12, cls: 'is-frame' });
-            V.el('path', { d: 'M' + side + ',' + (top0.y + 22) + 'h36l8,-8V' + top0.y, class: 'k-uml__line is-thin' }, frames); U.text(frames, side + (top0.name === 'alt' ? 11 : 7), top0.y + 3, top0.name, { bold: true });
+            V.el('path', { d: 'M' + side + ',' + (top0.y + 22) + 'h36l8,-8V' + top0.y, class: 'k-uml__line is-thin' }, frames); U.text(frames, side + (top0.name === 'loop' ? 7 : 11), top0.y + 3, top0.name, { bold: true });
             open.pop(); y += 6; return;
           }
           first = false;

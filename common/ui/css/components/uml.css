@@ -57,8 +57,6 @@
 /* Đang nói tới: nét đậm hơn; đang chọn: viên, ô tô đặc và chữ đảo màu; phần không liên quan lùi lại */
 .k-uml__part { transition: opacity var(--dur) var(--ease); }
 .k-uml__svg.is-lit .k-uml__part:not(.is-on) { opacity: .32; }
-.k-uml-layers .k-uml__link.is-far:not(.is-on) { opacity: 0 !important; }      /* quan hệ với tầng khác chỉ hiện khi chọn một ô */
-.k-uml__link.is-far { pointer-events: none; }
 .k-uml__link.is-on:not(.is-todo) { --uml-e: var(--ink); }
 .k-uml__link:is([aria-pressed=true], .is-picked) > .k-uml__line { stroke-width: 2.75; }
 .k-uml__svg [aria-pressed=true] > .k-uml__pill, .k-uml__svg [aria-pressed=true] > .k-uml__box { fill: var(--ink); stroke: var(--ink); stroke-dasharray: none; }
@@ -93,6 +91,7 @@
 .k-uml__read > .k-viz__info.is-more {
   background: linear-gradient(transparent, var(--uml-bg) 70%) bottom / 100% 40px no-repeat local, linear-gradient(transparent, color-mix(in oklab, var(--ink) 16%, transparent)) bottom / 100% 14px no-repeat scroll; }
 .k-uml__read .k-viz__fact-t b { font-size: var(--fs-md); }
+.k-uml__read .k-viz__fact-t span { font: 400 var(--fs-sm)/1.4 var(--sans); }
 .k-uml__read .k-viz__fact-t + p { margin-top: var(--s1); }
 .k-uml__read.is-open { position: sticky; bottom: var(--k-dock-b, 0); z-index: 5; }
 .k-icbtn.k-uml__close { position: absolute; top: 6px; right: 0; }
@@ -134,7 +133,7 @@
 /* Danh sách số dưới hình, chỉ ở khung hẹp */
 .k-uml > .k-uml__keys { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px var(--s2); padding: var(--s3) 0; }
 .k-uml__key { display: flex; align-items: center; gap: var(--s2); min-height: var(--h-sm); padding: 3px var(--s2); border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 400 var(--fs-sm)/1.3 var(--sans); text-align: left; cursor: pointer; }
-.k-uml__key b { flex: none; min-width: 1.5em; font: 600 var(--fs-xs)/1 var(--mono); text-align: center; }
+.k-uml__key b { flex: none; min-width: 1.5em; font: 600 var(--fs-sm)/1 var(--sans); text-align: center; }
 .k-uml__key[aria-pressed=true] { background: var(--ink); color: var(--uml-bg); }
 
 /* Sequence: bước đang xem có vạch bên trái, số tô đặc, các tin được vẽ lần lượt rồi chảy nhẹ */

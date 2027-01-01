@@ -23,14 +23,14 @@ Kit.define('uml-activity', function (Kit) {
       d.lanes.forEach(function (l, i) {
         var icons = lane[l.id].icons, cell = W / L;
         function heads(x, y, k) { icons.forEach(function (c, j) { D.icon(s.front, c, x + (j - (icons.length - 1) / 2) * 32 * k, y, k); }); }
-        if (slim) { heads(cell * (i + .5), 14, .95); U.text(s.front, cell * (i + .5), 31, l.name, { bold: true, anchor: 'middle' }); }
+        if (slim) { heads(cell * (i + .5), 14, .95); U.text(s.front, Math.min(cell * (i + .5), W - U.width(l.name, { bold: true }) / 2 - 1), 31, l.name, { bold: true, anchor: 'middle' }); }
         else { if (i) V.el('path', { class: 'k-uml__rule' }, rules); heads((i + .5) * lw, 13, .95); U.text(s.front, (i + .5) * lw, 29, l.name, { bold: true, anchor: 'middle' }); }
       });
       d.rows.forEach(function (r) {
         var tall = 0, bar = r[0] && r[0].kind === 'bar', asks = r.some(function (n) { return n && n.kind === 'ask'; }), mid = asks || r.indexOf(null) >= 0 ? 46 : 12;
         r.forEach(function (n, k) {
           if (!n) return;
-          var w = slim ? Math.min(r.length === 1 ? 236 : (W - mid * (r.length - 1) - 26) / r.length, 236) : lw - (lw > 240 ? 52 : 28), cx = slim ? (W - 22) / 2 + 4 + (k - (r.length - 1) / 2) * (w + mid) : (lane[n.lane].i + .5) * lw, b = { x: cx, w: w, n: n };
+          var w = slim ? Math.min(r.length === 1 ? 236 : (W - mid * (r.length - 1) - 26) / r.length, 236) : lw - (lw > 240 ? 52 : 34), cx = slim ? (W - 22) / 2 + 4 + (k - (r.length - 1) / 2) * (w + mid) : (lane[n.lane].i + .5) * lw, b = { x: cx, w: w, n: n };
           if (n.kind === 'bar') { var z = lane[n.to || n.lane].i; b.x0 = slim ? 24 : lane[n.lane].i * lw + 22; b.x1 = slim ? W - 44 : (z + 1) * lw - 22; b.h = 5; }
           else if (n.kind === 'start' || n.kind === 'end') { b.h = 22; b.w = 22; }
           else {
