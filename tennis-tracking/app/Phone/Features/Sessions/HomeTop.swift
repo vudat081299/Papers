@@ -30,6 +30,8 @@ struct HomeHeading: View {
     var sources = DataSources(hasWatch: true, hasVideo: true)
     /// `nil` when nobody is signed in.
     var cloud: CloudMark?
+    /// Offered after a long press.
+    var onDelete: (() -> Void)?
     let menu: HomeMenu
     let onOpen: () -> Void
 
@@ -55,6 +57,7 @@ struct HomeHeading: View {
             .buttonStyle(.plain)
             .accessibilityLabel(([eyebrow, title, cloud?.text].compactMap { $0 } + sources.missing).joined(separator: ", "))
             .accessibilityHint("Mở buổi này")
+            .contextMenu { if let onDelete { Button("Xoá cả buổi", systemImage: "trash", role: .destructive, action: onDelete) } }
             menu
         }
         .padding(.horizontal, Space.page)

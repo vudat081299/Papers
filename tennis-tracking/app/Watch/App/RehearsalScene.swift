@@ -12,7 +12,7 @@ enum RehearsalScene: String, CaseIterable {
     case block, pressed, trial, lostblock
     case stop, stopAsk, stopRefused, status
     case over, overstuck, overAgain
-    case sending, received, stuck, session
+    case sending, received, stuck, session, deleted
 
     static let current = UserDefaults.standard.string(forKey: "scene").flatMap(RehearsalScene.init)
     static let hasLargeText = ProcessInfo.processInfo.arguments.contains("-large-text")
@@ -95,6 +95,10 @@ extension WatchModel {
         case .over: finish(isStuck: false)
         case .overAgain: finish(isStuck: false, isLast: true)
         case .overstuck: finish(isStuck: true)
+        case .deleted:
+            finish(isStuck: false)
+            page = .sync
+            Task { await poseDeleted() }
         case .sending: list(.sending, sent: 17, isStuck: false)
         case .received: list(.acknowledged, sent: 49, isStuck: false)
         case .stuck, .session: list(.sending, sent: 17, isStuck: true)

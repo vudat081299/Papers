@@ -185,6 +185,9 @@ private struct RowsSheet: View {
             CardFrame {
                 SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: true)
                 SessionRow(card: alone, state: .done, digest: nil, videoURL: videoURL, showsTime: false)
+                SwipeRow(id: filmed.id, opened: .constant(filmed.id), title: "Xoá cả buổi", short: "Xoá", symbol: "trash", action: {}, onTap: {}) {
+                    SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: false)
+                }
                 ForEach(states.indices, id: \.self) { index in SessionRow(card: card, state: states[index], digest: nil, videoURL: nil, showsTime: false) }
             }
             .padding(Space.page)

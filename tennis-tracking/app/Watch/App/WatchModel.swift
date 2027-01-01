@@ -518,12 +518,21 @@ final class WatchModel {
     func delete(_ id: String) async {
         do {
             try await outbox.delete(id)
-            if finished?.id == id { finished = nil }
             await findLast()
+            await forget(id)
         } catch {
             Log.fail(.transfer, "delete a session", error)
             notice = "Chưa xoá được buổi này. Hãy thử lại."
         }
+    }
+
+    /// Takes the page of a deleted session away, once the question and the page about it have left the screen: a page that goes in the middle of that can leave it black.
+    private func forget(_ id: String) async {
+        guard finished?.id == id else { return }
+        try? await Task.sleep(for: .seconds(0.6))
+        guard finished?.id == id, phase == .ready else { return }
+        if page == .over { page = .sync }
+        finished = nil
     }
 
     private func play(_ haptic: WKHapticType) { WKInterfaceDevice.current().play(haptic) }
@@ -551,6 +560,14 @@ extension WatchModel {
         _ = phone.hear(state, stored: true, at: blockBegan)
         if isPressed { _ = phone.pressBlock(during: recording.info.sessionID, at: blockBegan) }
         updateCamera()
+    }
+
+    /// The session on the page above the list was deleted from the list.
+    func poseDeleted() async {
+        guard let id = finished?.id else { return }
+        try? await Task.sleep(for: .seconds(1))
+        outbox.pose(outbox.items.filter { $0.id != id }, isStuck: false)
+        await forget(id)
     }
 
     /// `isLast`: it can still go on.
