@@ -1,0 +1,32 @@
+/* pages/css/tennis-system-design.css — nền giấy ấm, khung trang màu trung tính vì màu cam chỉ dùng cho chỗ chưa có, và cột rộng hơn cho sơ đồ của tennis-system-design.html. Chỉ đổi token của kit. */
+html:root {
+  --bg: light-dark(#f3f1ec, #121211); --surface: light-dark(#faf8f4, #191918); --surface-2: light-dark(#ece8e0, #232321); --line: light-dark(#dcd7cc, #33322f); --line-2: light-dark(#e6e1d7, #282725);
+  --viz-bg: light-dark(#f6f3ed, #161615); --viz-bg-2: light-dark(#f6f3ed, #161615); --viz-card: light-dark(#fdfbf7, #21211f); --viz-edge: light-dark(#cfc8ba, #45433e); --viz-axis: light-dark(#9a9488, #77736a); --viz-hot-soft: light-dark(#ece7db, #2c2a25);
+  --accent: light-dark(#34322d, #ece7dc); --on-accent: light-dark(#faf8f4, #1c1b19); --accent-strong: light-dark(#4b4537, #ddd5c4); --accent-2: light-dark(#8d8471, #8f8773);
+  --ink: light-dark(#12110e, #f2efe8); --ink-2: light-dark(#4b4840, #bdb8ac); --ink-3: light-dark(#6c685e, #97917f); --ink-4: light-dark(#837e73, #6a665c); --viz-ink: light-dark(#5c574c, #b9b2a2);
+  --line-btn: light-dark(#c4bdaf, #4b4840); --line-strong: light-dark(#8a8477, #6e695e); --pill: light-dark(#faf8f4, #35332f);
+  --uml-watch: light-dark(#a9741a, #e8bd62); --uml-phone: light-dark(#2f6fb5, #7fb2ee); --uml-server: light-dark(#7552b8, #b79cf2); --uml-web: light-dark(#b5436f, #f09ab8);
+  --measure: 860px;
+}
+/* Sơ đồ dùng hết cột; chữ giữ bề rộng dễ đọc. */
+.k-article .k-section > :is(p, ul, ol), .k-hero :is(p, h1) { max-width: 720px; }
+
+/* Chỗ giữ sẵn cho từng hình khi trang đang tải, bằng chiều cao thật của nó: máy tính, rồi điện thoại. */
+#fig-key { --k-reserve: 380px; } #fig-architecture { --k-reserve: 700px; } #fig-plan-map { --k-reserve: 647px; } #fig-uc-system { --k-reserve: 1092px; }
+#fig-uc-iphone { --k-reserve: 1502px; } #fig-uc-dashboard { --k-reserve: 997px; } #fig-uc-watch { --k-reserve: 891px; } #fig-act-session { --k-reserve: 1577px; }
+#fig-seq-signup { --k-reserve: 1086px; } #fig-seq-delete { --k-reserve: 990px; } #fig-seq-start { --k-reserve: 1122px; } #fig-seq-stop { --k-reserve: 1184px; }
+#fig-seq-files { --k-reserve: 1060px; } #fig-seq-sync { --k-reserve: 1175px; } #fig-seq-live { --k-reserve: 1008px; } #fig-seq-fetch { --k-reserve: 876px; }
+#fig-act-analysis { --k-reserve: 1357px; } #fig-act-send { --k-reserve: 1571px; } #fig-state-watch { --k-reserve: 489px; } #fig-state-open { --k-reserve: 466px; }
+#fig-state-film { --k-reserve: 495px; } #fig-state-sync { --k-reserve: 630px; } #fig-state-pass { --k-reserve: 489px; } #fig-class-recorded { --k-reserve: 562px; }
+#fig-class-found { --k-reserve: 702px; } #fig-class-edited { --k-reserve: 635px; } #fig-class-sent { --k-reserve: 975px; } #fig-class-iphone { --k-reserve: 971px; }
+#fig-class-watch { --k-reserve: 588px; } #fig-class-dashboard { --k-reserve: 861px; } #fig-db-tables { --k-reserve: 540px; } #fig-db-access { --k-reserve: 586px; }
+@media (max-width: 640px) {
+  #fig-key { --k-reserve: 701px; } #fig-architecture { --k-reserve: 1411px; } #fig-plan-map { --k-reserve: 1195px; } #fig-uc-system { --k-reserve: 1698px; }
+  #fig-uc-iphone { --k-reserve: 2309px; } #fig-uc-dashboard { --k-reserve: 1438px; } #fig-uc-watch { --k-reserve: 1386px; } #fig-act-session { --k-reserve: 1624px; }
+  #fig-seq-signup { --k-reserve: 1126px; } #fig-seq-delete { --k-reserve: 1095px; } #fig-seq-start { --k-reserve: 1220px; } #fig-seq-stop { --k-reserve: 1231px; }
+  #fig-seq-files { --k-reserve: 1156px; } #fig-seq-sync { --k-reserve: 1298px; } #fig-seq-live { --k-reserve: 1089px; } #fig-seq-fetch { --k-reserve: 917px; }
+  #fig-act-analysis { --k-reserve: 1824px; } #fig-act-send { --k-reserve: 2101px; } #fig-state-watch { --k-reserve: 1018px; } #fig-state-open { --k-reserve: 898px; }
+  #fig-state-film { --k-reserve: 968px; } #fig-state-sync { --k-reserve: 1057px; } #fig-state-pass { --k-reserve: 854px; } #fig-class-recorded { --k-reserve: 887px; }
+  #fig-class-found { --k-reserve: 1179px; } #fig-class-edited { --k-reserve: 1004px; } #fig-class-sent { --k-reserve: 1251px; } #fig-class-iphone { --k-reserve: 1300px; }
+  #fig-class-watch { --k-reserve: 1134px; } #fig-class-dashboard { --k-reserve: 1098px; } #fig-db-tables { --k-reserve: 905px; } #fig-db-access { --k-reserve: 830px; }
+}

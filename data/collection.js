@@ -305,6 +305,16 @@ window.HUB = {
       keywords: 'quần vợt thống kê buổi tập import JSON export iPhone Apple Watch biểu đồ nhiệt đồ forehand backhand CSV so sánh buổi'
     },
     {
+      section: 'data-science-ai',
+      href: 'pages/tennis-system-design.html',
+      kind: 'Design doc',
+      title: 'Tennis System Design',
+      hint: 'Sơ đồ cả hệ thống',
+      desc: 'Phân tích thiết kế hệ thống Tennis Tracking bằng sơ đồ bấm được: Watch, iPhone, máy chủ, Dashboard gửi gì cho nhau, từng use case, từng bước, từng bảng.',
+      tags: ['System design', 'UML', 'Tennis'],
+      keywords: 'quần vợt kiến trúc hệ thống use case sequence diagram activity state class ER database Supabase phân tích thiết kế Apple Watch iPhone dashboard đồng bộ'
+    },
+    {
       section: 'science',
       href: 'pages/chemistry.html',
       key: 'c',
