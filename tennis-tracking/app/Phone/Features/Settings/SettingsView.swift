@@ -9,12 +9,12 @@ struct SettingsView: View {
 
     var body: some View {
         SheetPage("Cài đặt", exit: .done, detents: [.large]) {
+            CardFrame("Tài khoản") { CardPart { AccountRow(cloud: app.cloud) } }
             Card("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
             filming
             live
             BodyCard(settings: app.settings, sync: app.body)
             HeartMaxCard(settings: app.settings)
-            CardFrame("Tài khoản") { CardPart { AccountRow(cloud: app.cloud) } }
             devices
             about
         }

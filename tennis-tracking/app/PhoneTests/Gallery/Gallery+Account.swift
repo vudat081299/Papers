@@ -62,7 +62,7 @@ private struct AccountFrame<Content: View>: View {
 
 /// The heading of the first page with each mark.
 private struct MarksSheet: View {
-    private let menu = HomeMenu(canExport: true, onSettings: {}, onExport: {})
+    private let menu = HomeMenu(canExport: true, onSettings: {}, onAccount: {}, onExport: {})
 
     var body: some View {
         VStack(spacing: Space.xl) {

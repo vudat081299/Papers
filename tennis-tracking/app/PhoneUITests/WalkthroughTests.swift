@@ -27,7 +27,7 @@ final class WalkthroughTests: XCTestCase {
 
     /// The top of the first page and the strip that stands in for it each have one.
     private var gear: XCUIElement {
-        let all = app.buttons.matching(identifier: "Cài đặt và xuất")
+        let all = app.buttons.matching(identifier: "Cài đặt, tài khoản, xuất")
         _ = all.firstMatch.waitForExistence(timeout: 15)
         return all.allElementsBoundByIndex.first(where: \.isHittable) ?? all.firstMatch
     }

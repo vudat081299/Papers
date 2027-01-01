@@ -88,7 +88,7 @@ Tính năng khác:
 - **Xem trực tiếp**: ở trang Buổi chơi. Watch ghi, cú vừa đánh hiện trên iPhone, trễ 1–2 giây; muốn nhanh hơn thì chọn “Nhịp gửi trực tiếp” 0,2 giây trong Cài đặt. Mất sóng thì phần thiếu tới bằng file.
 - **Nhịp tim**: hiện cạnh video và từng cú, khi bạn cho Watch đọc.
 - **Xem lại một cú**: đường cổ tay của cú đứng trên đường mờ của các cú cùng kiểu trước đó.
-- **Tài khoản**: không bắt buộc. Đăng nhập trên iPhone và đồng ý thì số liệu tự lên web. Watch không cần đăng nhập.
+- **Tài khoản**: bánh răng, Đăng nhập; không bắt buộc. Đăng nhập trên iPhone và đồng ý thì số liệu tự lên web. Watch không cần đăng nhập.
 
 Mọi phép tính chạy trên máy của bạn, không cần mạng. Video, tiếng và mẫu cảm biến gốc không bao giờ được app gửi đi; số liệu chỉ lên máy chủ khi bạn đăng nhập và đồng ý.
 

@@ -4,17 +4,21 @@ import SwiftUI
 @MainActor
 struct HomeMenu: View {
     let canExport: Bool
+    /// The e-mail of whoever is signed in.
+    var account = "Đăng nhập"
     let onSettings: () -> Void
+    let onAccount: () -> Void
     let onExport: () -> Void
 
     var body: some View {
         Menu {
             Button("Cài đặt", systemImage: "gearshape", action: onSettings)
+            Button(account, systemImage: "person.crop.circle", action: onAccount)
             Button("Xuất cho máy tính", systemImage: "square.and.arrow.up", action: onExport).disabled(!canExport)
         } label: {
             RoundIcon("gearshape")
         }
-        .accessibilityLabel("Cài đặt và xuất")
+        .accessibilityLabel("Cài đặt, tài khoản, xuất")
     }
 }
 

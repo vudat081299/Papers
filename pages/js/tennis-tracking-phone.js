@@ -54,7 +54,7 @@
   SCREEN.home = function () {
     var left = P.open().length, rates = P.rates(), known = rates.filter(function (q) { return q.value != null; }), picks = P.picks();
     var head = known.length ? known.map(function (q, i) { return i ? P.KIND[q.kind].toLowerCase() + ' ' + P.percent(q.value) : 'Thuận tay vào ' + P.percent(q.value); }).join(', ') : S.length + ' cú trong ' + P.MINUTES + ' phút';
-    function gear() { return btn('tt-glass', D.icon('gear', 22, 1.9), function () { P.go('settings'); }, 'gear', { 'aria-label': 'Cài đặt và xuất' }); }
+    function gear() { return btn('tt-glass', D.icon('gear', 22, 1.9), function () { P.go('settings'); }, 'gear', { 'aria-label': 'Cài đặt, tài khoản, xuất' }); }
     return P.heroPage({
       label: 'Buổi chơi',
       hero: [h('div', { class: 'tt-side tt-top tt-headline' }, [btn('tt-title', [h('span', null, DAY + ' · ' + P.say('drill') + (st.sends ? ' · đã lên web' : '')), h('b', null, [head, D.icon('next', 19, 3)])], open, 'latest', { 'aria-label': DAY + ', ' + head }), gear()]),

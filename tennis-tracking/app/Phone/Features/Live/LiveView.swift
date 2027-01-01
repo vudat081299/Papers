@@ -33,13 +33,7 @@ struct LiveView: View {
             default: break
             }
         }
-        .sheet(isPresented: $showsAccount) {
-            NavigationStack {
-                AccountView(cloud: cloud).toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button("Đóng") { showsAccount = false } }
-                }
-            }
-        }
+        .sheet(isPresented: $showsAccount) { AccountSheet(cloud: cloud) }
         .confirmationDialog("Dừng ghi?", isPresented: $asksToStop, titleVisibility: .visible) {
             Button("Stop", role: .destructive) { Task { await model.stop() } }
             Button("Không dừng", role: .cancel) {}

@@ -21,7 +21,7 @@ extension Gallery {
         analysing("home-failed", .failed("Phân tích bị dừng. " + ErrorText.advice(nil)), hasStrokes: false),
     ]
 
-    fileprivate static let menu = HomeMenu(canExport: false, onSettings: {}, onExport: {})
+    fileprivate static let menu = HomeMenu(canExport: false, onSettings: {}, onAccount: {}, onExport: {})
 
     /// The top and the page of a session that is still worked on.
     private static func analysing(_ name: String, _ state: AnalysisState, hasStrokes: Bool) -> GalleryPage {

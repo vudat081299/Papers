@@ -23,12 +23,13 @@ struct SessionListView: View {
     }
 
     private enum Sheet: Identifiable {
-        case settings, export
+        case settings, account, export
         case record(ReviewModel, OutcomeWalkView.Purpose)
 
         var id: String {
             switch self {
             case .settings: return "settings"
+            case .account: return "account"
             case .export: return "export"
             case .record(let review, _): return review.sessionID
             }
@@ -97,7 +98,7 @@ struct SessionListView: View {
     }
 
     private var menu: HomeMenu {
-        HomeMenu(canExport: app.sessions?.isEmpty == false, onSettings: { sheet = .settings }, onExport: { sheet = .export })
+        HomeMenu(canExport: app.sessions?.isEmpty == false, account: app.cloud.entry, onSettings: { sheet = .settings }, onAccount: { sheet = .account }, onExport: { sheet = .export })
     }
 
     private func record(_ card: SessionCard, _ purpose: OutcomeWalkView.Purpose) {
@@ -108,6 +109,7 @@ struct SessionListView: View {
     @ViewBuilder private func content(_ sheet: Sheet) -> some View {
         switch sheet {
         case .settings: SettingsView()
+        case .account: AccountSheet(cloud: app.cloud)
         case .export: WebExportView(app: app)
         case .record(let review, let purpose): OutcomeWalkView(model: review, purpose: purpose)
         }

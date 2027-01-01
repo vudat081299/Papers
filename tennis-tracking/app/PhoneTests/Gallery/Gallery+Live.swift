@@ -40,7 +40,7 @@ extension Gallery {
         page("live-done", over(.finished)),
         page("live-done-wide", over(.finished), isWide: true),
         GalleryPage("live-row") { data in
-            FirstDayPage(menu: HomeMenu(canExport: false, onSettings: {}, onExport: {}), live: LiveDoor(isRecording: true) {}) {}.mainBar(filmsItself: true)
+            FirstDayPage(menu: HomeMenu(canExport: false, onSettings: {}, onAccount: {}, onExport: {}), live: LiveDoor(isRecording: true) {}) {}.mainBar(filmsItself: true)
         },
     ]
 
