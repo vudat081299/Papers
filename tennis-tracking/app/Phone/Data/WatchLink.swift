@@ -9,9 +9,20 @@ import WatchConnectivity
 final class WatchLink {
     enum Availability: Equatable, Sendable {
         case unsupported, notPaired, appMissing, unreachable, reachable
+
+        /// What the system says, unless the Watch proves it wrong: its word about the app there can be old. `wasHeard`: the app on the Watch has spoken.
+        init(isActivated: Bool, isPaired: Bool, isInstalled: Bool, isReachable: Bool, wasHeard: Bool) {
+            if !isActivated { self = .unreachable }
+            else if !isPaired { self = .notPaired }
+            else if isReachable { self = .reachable }
+            else { self = isInstalled || wasHeard ? .unreachable : .appMissing }
+        }
     }
 
     private(set) var availability: Availability = .unreachable
+    /// The app on the Watch has spoken, and the system has not said since that it was removed.
+    @ObservationIgnored private var wasHeard = false
+    @ObservationIgnored private var wasInstalled = false
     private(set) var status: WatchStatus?
     private(set) var statusDate: Date?
     /// The session the Watch records now, `nil` once it says otherwise or has been silent for too long to know. Changes rarely, unlike `status`.
@@ -41,9 +52,9 @@ final class WatchLink {
 
     func activate(inbox: TransferInbox) {
         guard WCSession.isSupported() else { availability = .unsupported; return }
-        let bridge = Bridge(inbox: inbox) { [weak self] availability in
+        let bridge = Bridge(inbox: inbox) { [weak self] in
             Task { @MainActor in
-                self?.availability = availability
+                self?.look()
                 // A Watch that was just paired, or whose app is new, knows nobody yet.
                 self?.leavePlayer()
             }
@@ -61,7 +72,7 @@ final class WatchLink {
         WCSession.default.delegate = bridge
         WCSession.default.activate()
         // Files that could not be stored are fetched again without the player having to do anything.
-        upkeep = Task {
+        upkeep = Task { [weak self] in
             while !Task.isCancelled {
                 if WCSession.default.activationState == .activated {
                     for id in await inbox.takeRequests() {
@@ -69,14 +80,35 @@ final class WatchLink {
                         WCSession.default.transferUserInfo(LinkMessage.resend(sessionID: id).dictionary)
                     }
                 }
-                try? await Task.sleep(for: .seconds(60))
+                // The system does not always tell when the app arrives on the Watch.
+                for _ in 0..<12 {
+                    try? await Task.sleep(for: .seconds(5))
+                    self?.look()
+                }
             }
         }
+    }
+
+    /// Asks the system again.
+    func look() {
+        guard WCSession.isSupported() else { return }
+        let session = WCSession.default
+        if wasInstalled, !session.isWatchAppInstalled { wasHeard = false }
+        wasInstalled = session.isWatchAppInstalled
+        let new = Availability(isActivated: session.activationState == .activated, isPaired: session.isPaired, isInstalled: session.isWatchAppInstalled,
+                               isReachable: session.isReachable, wasHeard: wasHeard)
+        guard new != availability else { return }
+        Log.note(.watch, "the Watch is \(new)")
+        availability = new
     }
 
     func take(_ new: WatchStatus) {
         status = new
         statusDate = Date()
+        if !wasHeard {
+            wasHeard = true
+            look()
+        }
         if let swings = new.swings { onSwings?(swings) }
         note(recording: new.state == .recording && !new.sessionID.isEmpty ? new.sessionID : nil)
         silence?.cancel()
@@ -170,48 +202,41 @@ final class WatchLink {
     /// WatchConnectivity calls back on its own queue, so this object holds no mutable state.
     private final class Bridge: NSObject, WCSessionDelegate, Sendable {
         private let inbox: TransferInbox
-        private let onAvailability: @Sendable (Availability) -> Void
+        private let onChange: @Sendable () -> Void
         private let onStatus: @Sendable (WatchStatus) -> Void
         private let onBlock: @Sendable (BlockPress) -> Void
         private let onRequest: @Sendable (PhoneRequest, Answer) -> Void
         private let onLive: @Sendable (LivePacket) -> Void
 
-        init(inbox: TransferInbox, onAvailability: @escaping @Sendable (Availability) -> Void,
+        init(inbox: TransferInbox, onChange: @escaping @Sendable () -> Void,
              onStatus: @escaping @Sendable (WatchStatus) -> Void, onBlock: @escaping @Sendable (BlockPress) -> Void,
              onRequest: @escaping @Sendable (PhoneRequest, Answer) -> Void,
              onLive: @escaping @Sendable (LivePacket) -> Void) {
             self.inbox = inbox
-            self.onAvailability = onAvailability
+            self.onChange = onChange
             self.onStatus = onStatus
             self.onBlock = onBlock
             self.onRequest = onRequest
             self.onLive = onLive
         }
 
-        private func report(_ session: WCSession) {
-            if session.activationState != .activated { onAvailability(.unreachable) }
-            else if !session.isPaired { onAvailability(.notPaired) }
-            else if !session.isWatchAppInstalled { onAvailability(.appMissing) }
-            else { onAvailability(session.isReachable ? .reachable : .unreachable) }
-        }
-
         func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
             if let error { Log.fail(.transfer, "activate WatchConnectivity", error) }
-            report(session)
+            onChange()
             WatchLink.sendWaitingAcks()
             let inbox = inbox
             Task { await inbox.drain() }
         }
 
-        func sessionDidBecomeInactive(_ session: WCSession) { report(session) }
+        func sessionDidBecomeInactive(_ session: WCSession) { onChange() }
 
         func sessionDidDeactivate(_ session: WCSession) {
             // Another Watch was paired; the new one needs a fresh activation.
             session.activate()
         }
 
-        func sessionWatchStateDidChange(_ session: WCSession) { report(session) }
-        func sessionReachabilityDidChange(_ session: WCSession) { report(session) }
+        func sessionWatchStateDidChange(_ session: WCSession) { onChange() }
+        func sessionReachabilityDidChange(_ session: WCSession) { onChange() }
 
         func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { receive(message) }
 

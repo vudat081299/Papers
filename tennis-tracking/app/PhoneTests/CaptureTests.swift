@@ -42,6 +42,17 @@ final class CaptureTests: XCTestCase {
         XCTAssertEqual(line(status(.recording, "a"), wasRecording: true), "Watch đang ghi", "heard a moment ago, its screen is off")
     }
 
+    func testAnAppThatSpeaksIsThereWhateverTheSystemSays() {
+        func availability(isPaired: Bool = true, isInstalled: Bool = false, isReachable: Bool = false, wasHeard: Bool = false) -> WatchLink.Availability {
+            .init(isActivated: true, isPaired: isPaired, isInstalled: isInstalled, isReachable: isReachable, wasHeard: wasHeard)
+        }
+        XCTAssertEqual(availability(), .appMissing)
+        XCTAssertEqual(availability(wasHeard: true), .unreachable)
+        XCTAssertEqual(availability(isReachable: true), .reachable)
+        XCTAssertEqual(availability(isInstalled: true), .unreachable)
+        XCTAssertEqual(availability(isPaired: false, wasHeard: true), .notPaired)
+    }
+
     func testStopReachesAWatchThatStartedFirst() {
         XCTAssertEqual(WatchVerdict.idsToStop(status: status(.recording, "b"), isFresh: true, sessionID: "a"), ["a", "b"])
         XCTAssertEqual(WatchVerdict.idsToStop(status: status(.recording, "a"), isFresh: true, sessionID: "a"), ["a"])

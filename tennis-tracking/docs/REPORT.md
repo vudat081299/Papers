@@ -143,7 +143,7 @@ Hai dòng về một buổi thật của Silent Impact (khai đúng, và cố t�
 - Kéo hình iPhone trên sân nhỏ, số hình đang lưu lúc quay: mới kiểm luật bằng test, chưa thử bằng ngón tay và camera thật.
 - Kéo bốn chấm, kể cả chấm ngoài hình: chưa thử bằng ngón tay trên máy thật, chưa thử ngoài sân.
 - Dò vạch sân trong app: chưa chạy với camera thật. Trên Linux chỉ thử với ảnh vẽ bằng code; bước đổi khung hình sang ảnh xám và góc nhìn camera báo chưa chạy lần nào.
-- **Chưa ai chạy app trên iPhone và Watch thật.** Máy giả lập không có camera, không có cảm biến thật, không nối Watch với iPhone được như ngoài sân.
+- **App đã cài lên iPhone và Watch thật, nhưng chưa buổi nào ngoài sân được kiểm số đo.** Máy giả lập không có camera, không có cảm biến thật, không nối Watch với iPhone được như ngoài sân.
 - Watch ghi 15 phút liền khi tắt màn hình có đủ 99% số mẫu không; pin tụt bao nhiêu.
 - Tạm dừng rồi quay tiếp: bao lâu thì có hình lại, nét có giữ nguyên không, pin và nhiệt đỡ bao nhiêu trong 120 phút.
 - Ghép nhiều đoạn phim quay bằng camera thật. Trên Linux mới kiểm bằng phim giả, có tắt app sau từng thao tác file.

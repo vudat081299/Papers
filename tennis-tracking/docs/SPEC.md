@@ -135,6 +135,7 @@ Little-endian, đóng sát. Header 8 byte: `TJLT`, u16 version = 1, u16 header_s
 Bắt đầu và dừng:
 
 - `recording: false` và `stop` chỉ có khi người chơi bấm Stop trên iPhone, hay “Dừng cả hai” trên Watch. iPhone ngừng quay vì lý do khác thì `camera` đổi, Watch vẫn ghi và báo người chơi.
+- Watch có app hay chưa: hỏi lại iOS mỗi 5 giây. iOS nói chưa cài (`isWatchAppInstalled`) mà Watch đang nối được hoặc đã gửi `status` thì coi là đã cài; iOS báo app vừa bị gỡ thì quên `status` cũ ấy.
 - iPhone chỉ được nói Watch đang ghi khi có `status` với `state: "recording"` nhận sau lúc bấm Start. Quá 10 giây không có `status` thì là không biết.
 - `start` với `session_id` đã có trên Watch là ghi tiếp phiên ấy. Người chơi đã bấm Stop trên Watch thì Watch từ chối, trừ khi `by_player: true` (người chơi vừa bấm trên iPhone).
 - `start` có `resume: true` mà Watch không còn buổi ấy: Watch từ chối với `code: "gone"`, không tạo buổi mới. Tin `phone` có `resume: true` cũng vậy: Watch được iPhone mở, hay người chơi bấm Start trên Watch, đều không tạo lại buổi ấy; bấm Start thì Watch ghi một buổi riêng. Nhờ vậy một `session_id` không bao giờ có hai chunk 0 khác nhau.

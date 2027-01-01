@@ -22,7 +22,7 @@ enum WatchVerdict: Equatable, Sendable {
         switch availability {
         case .unsupported: return .notRecording("Máy này không dùng được với Apple Watch.")
         case .notPaired: return .notRecording("Chưa ghép đôi Apple Watch với iPhone này.")
-        case .appMissing: return .notRecording("Watch chưa cài app Tennis Tracking. Cài trong app Watch trên iPhone.")
+        case .appMissing: return .notRecording("iPhone chưa thấy app trên Watch. Mở app Tennis Tracking trên Watch; chưa cài thì cài trong app Watch trên iPhone.")
         case .unreachable, .reachable: break
         }
         if isFresh, let status {

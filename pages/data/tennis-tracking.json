@@ -46,7 +46,7 @@
     "**Ai tính gì**: iPhone phân tích từng buổi. Câu hỏi qua nhiều buổi thì iPhone và web cùng trả lời; web tính ngay trong trình duyệt. Máy chủ chỉ lưu số liệu.",
     "**Bao lâu có câu trả lời**: số liệu của buổi có ngay; lời khuyên thường phải đợi chừng 12 buổi đã chấm.",
     "**Ba model đã nằm sẵn trong máy**: hai model gọi tên cú do dự án dạy xong, một model tìm người có sẵn trong iOS. Chỉ dạy lại khi muốn cải tiến.",
-    "**Tình trạng**: app iPhone, app Watch, web và máy chủ đã viết xong. Chưa ai chạy hai app trên iPhone và Watch thật; quay tiết kiệm, đánh dấu vạch sân và nhận ra máy bị xê dịch cũng chưa thử ngoài sân, xem [Status](#status)."
+    "**Tình trạng**: app iPhone, app Watch, web và máy chủ đã viết xong. Hai app đã cài lên iPhone và Watch thật, nhưng chưa buổi nào ngoài sân được kiểm số đo; quay tiết kiệm, đánh dấu vạch sân và nhận ra máy bị xê dịch cũng chưa thử ngoài sân, xem [Status](#status)."
    ]
   },
   {
@@ -7984,7 +7984,7 @@
      "title": "Status and weak points",
      "toc": "Status",
      "blocks": [
-      "Mọi phần đã viết xong, và đã thử được những gì thử được trên máy tính. **Chưa ai chạy hai app trên iPhone và Apple Watch thật**, nên chưa có số đo nào ngoài sân từ chính app.",
+      "Mọi phần đã viết xong, và đã thử được những gì thử được trên máy tính. Hai app đã cài lên iPhone và Apple Watch thật, **nhưng chưa buổi nào ngoài sân được kiểm số đo**.",
       {
        "type": "h3",
        "text": "What to do next",
@@ -9081,7 +9081,7 @@
         "**Nối máy:** cắm iPhone vào Mac, bấm Tin cậy, chờ Xcode thấy cả iPhone lẫn Watch.",
         "**Bật {en|Developer Mode} trên cả hai máy:** Cài đặt, Quyền riêng tư & Bảo mật, Chế độ nhà phát triển, rồi khởi động lại. Mục này chỉ hiện sau bước 2.",
         "**Chọn tài khoản:** trong Xcode, mỗi phần của app đều phải chọn Team là tài khoản của bạn.",
-        "**Bấm Run.** App Watch cài kèm. Chưa thấy thì mở app Watch trên iPhone và bấm Install.",
+        "**Bấm Run.** App Watch cài kèm. Chưa thấy thì mở app Watch trên iPhone và bấm Install. Watch có app mà iPhone vẫn báo chưa thấy, thường vì app trên Watch cài từ lúc app còn tên định danh cũ: xoá app trên Watch rồi bấm Run lại. Đừng xoá app trên iPhone.",
         "**iPhone báo chưa tin nhà phát triển:** Cài đặt, Cài đặt chung, Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.",
         "**Mở app trên Watch một lần ở nhà** và cho phép các quyền nó hỏi; trên iPhone cũng cho phép camera, micro, chuyển động và Sức khoẻ. Bỏ bước này thì ra sân bấm Start trên iPhone, Watch không tự ghi được."
        ]

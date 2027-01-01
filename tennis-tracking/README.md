@@ -46,7 +46,7 @@ tennis-tracking/tools/setup-mac.sh
 open tennis-tracking/app/TennisTracking.xcodeproj
 ```
 
-Tên định danh app và mã Team nằm ở `app/App.xcconfig`. Dùng Team khác thì đổi cả hai ở đó: `APP_ID` chỉ gồm chữ không dấu, số, `-`, dấu chấm, và chưa ai dùng. Đổi `APP_ID` khi đã cài app là thành một app mới, không thấy các buổi cũ.
+Tên định danh app và mã Team nằm ở `app/App.xcconfig`. Dùng Team khác thì đổi cả hai ở đó: `APP_ID` chỉ gồm chữ không dấu, số, `-`, dấu chấm, và chưa ai dùng. Đổi `APP_ID` khi đã cài app là thành một app mới, không thấy các buổi cũ, và app trên Watch cũng phải cài lại.
 
 Chỉnh trong Xcode, mục General hay Signing, sẽ mất ở lần tạo lại sau: sửa `project.yml` hoặc `App.xcconfig`. File `.xcodeproj` không vào git.
 
@@ -56,12 +56,13 @@ Làm theo đúng thứ tự:
 2. Bật Developer Mode trên **cả hai máy**: Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển, rồi khởi động lại. Mục này chỉ hiện sau bước 1.
 3. Đăng nhập Apple ID ở Xcode → Settings → Accounts. Mục Signing & Capabilities của từng target phải hiện đúng Team, không báo đỏ.
 4. Chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install. Install báo lỗi thì chọn scheme TennisTrackingWatch và bấm Run thẳng lên Watch.
+   - Watch có app mà iPhone vẫn báo “chưa thấy app trên Watch”: thường là app trên Watch cài từ `APP_ID` khác. Chờ Watch gửi xong các buổi, xoá app **trên Watch** (đừng xoá trên iPhone), rồi Run lại scheme TennisTracking để cài cả hai từ cùng một bản.
 5. iPhone báo chưa tin nhà phát triển: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.
 6. Mở app trên Watch một lần **ở nhà** và cho phép quyền. Chưa làm bước này thì ra sân bấm Start trên iPhone, Watch không tự ghi được.
 
 Dùng tài khoản miễn phí thì bấm Run lại trước khi hết 7 ngày. Đừng xoá app để cài lại: xoá app là mất mọi buổi đã ghi.
 
-App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích được trọn một buổi dựng sẵn có video, app Watch ghi được một buổi ngắn; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục CHỜ CHỦ TRANG trong `HANDOFF.md`.
+App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích được trọn một buổi dựng sẵn có video, app Watch ghi được một buổi ngắn; **đã cài lên iPhone, Watch thật, nhưng chưa buổi nào ngoài sân được kiểm số đo**. Buổi đầu hãy coi là buổi thử, theo mục CHỜ CHỦ TRANG trong `HANDOFF.md`.
 
 ## Một buổi tập
 

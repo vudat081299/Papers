@@ -116,7 +116,7 @@ final class CaptureScreenTests: XCTestCase {
         XCTAssertEqual(state.readiness(.watch), .info)
         XCTAssertEqual(state.summary(.watch), "Quay không cần Watch")
         state.lacksWatchApp = true
-        XCTAssertEqual(state.summary(.watch), "Watch chưa cài app, buổi này sẽ không có từng cú")
+        XCTAssertEqual(state.summary(.watch), "Chưa thấy app trên Watch, buổi này sẽ không có từng cú")
         XCTAssertFalse(state.leavesTrial)
         XCTAssertNotNil(state.savingWarning)
         XCTAssertNil(SetupState(watch: WatchLine("Đã kết nối với Watch", .good)).savingWarning, "the swings help the sound")

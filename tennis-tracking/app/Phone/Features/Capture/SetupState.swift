@@ -127,7 +127,7 @@ struct SetupState: Equatable, Sendable {
             if let framing { return framing.isGood ? "Thấy đủ người chơi" : "Xem lại chỗ đặt" }
             return stand.words
         case .lines: return lines?.summary ?? oldLines.map { "Có vạch cũ, đánh dấu \($0)" } ?? "Để sau, trên video ở nhà"
-        case .watch where withoutWatch: return lacksWatchApp ? "Watch chưa cài app, buổi này sẽ không có từng cú" : "Quay không cần Watch"
+        case .watch where withoutWatch: return lacksWatchApp ? "Chưa thấy app trên Watch, buổi này sẽ không có từng cú" : "Quay không cần Watch"
         case .watch: return watch.readiness == .good && !watch.detail.isEmpty ? "\(watch.text), \(watch.detail.lowercased())" : watch.text
         case .drill:
             let trial = trials.first { $0.id == trialID }.map { "Phiên thử: \($0.name)" } ?? (trials.isEmpty ? "" : "Chưa chọn phiên thử")

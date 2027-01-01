@@ -21,7 +21,7 @@ struct WatchLine: Equatable, Sendable {
         switch availability {
         case .unsupported: self.init("Máy này không dùng được với Apple Watch", symbol: "applewatch.slash", .info)
         case .notPaired: self.init("Chưa ghép đôi Apple Watch", symbol: "applewatch.slash", .warning)
-        case .appMissing: self.init("Watch chưa cài app Tennis Tracking", symbol: "applewatch.slash", .warning)
+        case .appMissing: self.init("iPhone chưa thấy app trên Watch", detail: "Đã cài rồi thì mở app Tennis Tracking trên Watch", symbol: "applewatch.slash", .warning)
         case .unreachable, .reachable:
             if let status {
                 self.init(status)
