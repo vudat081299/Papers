@@ -6,9 +6,13 @@
    --fix     writes the new line numbers, and the commit and the day of the check.
    --accept  also takes the text that now stands at each cited line. Only after reading it again and correcting the contract.
    How a structure is compared is in its `check`:
-     swift-dict     keys of `var dictionary` and of `init?(dictionary:)`     swift-codable  CodingKeys, property types, optionals
-     sql            columns of schema.sql                                     binary         offsets, sizes, the fixture when there is one
-     lines          only the cited lines                                                                                            */
+     swift-dict     keys of `var dictionary` and of `init?(dictionary:)`, types of what is written there
+     swift-codable  CodingKeys, property types, optionals, defaults
+     sql            columns of schema.sql              sql-row  the columns that a `select=` asks for, as schema.sql has them
+     binary         offsets, sizes, the fixture when there is one
+     body           keys of the literal on the cited line: { key: … } or ["key": …]
+     lines          only the cited lines: a wrong type or `nullable` in the contract is not seen. The last line says how many fields.
+   Not compared at all: words without a constant behind them, such as “800 mẫu mỗi giây”.                                          */
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
 
@@ -17,7 +21,7 @@ const accept = process.argv.includes('--accept'), fix = accept || process.argv.i
 const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8')), { structures, paths, constants } = contract;
 const ALWAYS = 'không', NULL = 'được', MISSING = 'có thể thiếu khoá';
 const TT = 'tennis-tracking/', CORE = TT + 'app/TennisCore/Sources/TennisCore/', SCHEMA = TT + 'backend/schema.sql';
-const errors = [], moved = [], files = new Map(), nowAt = new Map();
+const errors = [], moved = [], loose = [], undirected = [], files = new Map(), nowAt = new Map();
 const wrong = (where, what) => errors.push(`${where}: ${what}`);
 
 function text(file) {
@@ -36,12 +40,14 @@ function sameSet(where, what, code, doc) {
 
 // ---------- cited lines
 
-function cited(where, holder, name) {
+/** `inside`: the type of the structure. A line that looks the same in another type is another line. */
+function cited(where, holder, name, inside) {
   const source = holder[name];
   if (!source) return;
   const cut = source.lastIndexOf(':'), file = source.slice(0, cut), line = Number(source.slice(cut + 1)), lines = text(file).split('\n'), key = name + '_hash';
   if (lines[line - 1] !== undefined && hash(lines[line - 1]) === holder[key]) return;
-  const same = lines.map((l, i) => (hash(l) === holder[key] ? i + 1 : 0)).filter(Boolean).sort((a, b) => Math.abs(a - line) - Math.abs(b - line));
+  const within = inside && inside.files.includes(file) ? lineRange(text(file), inside.type) : null;
+  const same = lines.map((l, i) => (hash(l) === holder[key] ? i + 1 : 0)).filter((n) => n && (!within || n >= within[0] && n <= within[1])).sort((a, b) => Math.abs(a - line) - Math.abs(b - line));
   if (same.length) {
     nowAt.set(source, same[0]);
     moved.push(`${where}: ${source} → dòng ${same[0]}`);
@@ -63,6 +69,10 @@ function block(source, head, from = 0) {
     if (clean[i] === '}' && --depth === 0) return source.slice(from + found.index, i + 1);
   }
   return null;
+}
+function lineRange(source, name) {
+  const body = block(source, `\\b(struct|enum|class) ${name}\\b`), start = body ? source.slice(0, source.indexOf(body)).split('\n').length : 0;
+  return body && [start, start + body.split('\n').length - 1];
 }
 function swiftType(file, name) {
   const body = block(text(file), `\\b(struct|enum|class) ${name}\\b`);
@@ -91,10 +101,29 @@ function writtenKeys(body, linkCase) {
   }
   return keys;
 }
+/** key → what is written there, as text: `"index": index` → index. */
+function writtenWords(body, linkCase) {
+  let code = block(body, 'var dictionary: \\[String: Any\\]');
+  if (linkCase) code = code.slice(code.indexOf(`case .${linkCase}(`)).split(/\n\s*case \./)[0];
+  return new Map([...code.matchAll(/"(\w+)"(?:: |\] = )([^,\]\n]+)/g)].map((m) => [m[1], m[2].trim()]));
+}
+/** The contract's type for `word`: a literal, or a property of the type. `null`: the word says too little. */
+function wordFits(word, source, props, f) {
+  if (/^"/.test(word)) return f.type === 'string';
+  if (/^(true|false)$/.test(word)) return f.type === 'bool';
+  const [, name, rest] = /^(?:\w+\()?(\w+)\??((?:\.\w+)*)\)?$/.exec(word) || [], swift = name && (new RegExp(`\\b(?:var|let) ${name}: ([^={\\n]+)`).exec(props) || [])[1];
+  if (!swift) return null;
+  const bare = swift.trim().replace(/\?$/, '');
+  if (rest === '.rawValue') return f.type === 'string';
+  if (rest === '.dictionary' || !rest) return typeFits(bare, f.type, f);
+  const inner = block(source, `\\b(struct|enum) ${bare}\\b`);
+  return inner && (new RegExp(`\\b(?:var|let) ${rest.slice(1)}: ([^={\\n]+)`).exec(inner) || [])[1] ? typeFits(new RegExp(`\\b(?:var|let) ${rest.slice(1)}: ([^={\\n]+)`).exec(inner)[1].trim(), f.type, f) : null;
+}
 /** Also those read by a type that is handed the whole dictionary. */
 function readKeys(source, body, linkCase) {
   let code = block(body, 'init\\?\\(dictionary: \\[String: Any\\]\\)');
-  if (linkCase) code = code.slice(code.indexOf(`case "${linkCase}":`)).split(/\n\s*case "/)[0];
+  // What stands before the first case is read for every case.
+  if (linkCase) code = code.split(/\n\s*case "/)[0] + code.slice(code.indexOf(`case "${linkCase}":`)).split(/\n\s*case "/)[0];
   const own = [...code.matchAll(/dictionary\["(\w+)"\]/g)].map((m) => m[1]), handed = [...code.matchAll(/(\w+)\(dictionary: dictionary\)/g)].map((m) => block(source, `extension ${m[1]}\\b`));
   return [...new Set(own.concat(...handed.filter(Boolean).map((b) => readKeys(source, b))))];
 }
@@ -118,20 +147,22 @@ function split(body) {
   }
   return { types, rest };
 }
-/** JSON key → its Swift type; `encoded`: the keys that an encoder of its own writes, null and all. */
+/** JSON key → its Swift type; `starts`: what it is set to at first; `encoded`: the keys that an encoder of its own writes, null and all. */
 function codableKeys(body) {
-  const { types, rest } = split(body), props = new Map(), keys = new Map(), coding = types.find((t) => t.startsWith('enum CodingKeys'));
-  for (const m of surface(rest).matchAll(/^\s*(?:public |private\(set\) )*(?:var|let) (\w+)(?:: ([^={\n]+?))?(?: = ([^\n{]+))?\s*$/gm)) {
+  const { types, rest } = split(body), props = new Map(), starts = new Map(), keys = new Map(), coding = types.find((t) => /^enum \w+: String, CodingKey\b/.test(t));
+  const lined = surface(rest).replace(/[;{]/g, '$&\n').replace(/;/g, '').replace(/\}/g, '\n}');
+  for (const m of lined.matchAll(/^\s*(?:public |private\(set\) )*(?:var|let) (\w+)(?:: ([^={\n]+?))?(?: = ([^\n{]+))?\s*$/gm)) {
+    if (m[3]) starts.set(m[1], m[3].trim());
     props.set(m[1], (m[2] || (/^"/.test(m[3]) ? 'String' : /^(true|false)$/.test(m[3]) ? 'Bool' : /^-?\d+\.\d+$/.test(m[3]) ? 'Double' : 'Int')).trim());
   }
-  if (!coding) return { keys: props, encoded: null };
+  if (!coding) return { keys: props, starts, encoded: null };
   const jsonName = new Map();
   for (const [, list] of coding.matchAll(/\bcase ([^\n}]+)/g)) {
     for (const one of list.split(',')) { const [name, key] = one.split('=').map((s) => s.trim()); jsonName.set(name, key ? key.slice(1, -1) : name); }
   }
-  for (const [name, key] of jsonName) keys.set(key, props.get(name));
+  for (const [name, key] of jsonName) { keys.set(key, props.get(name)); if (starts.has(name)) starts.set(key, starts.get(name)); }
   const encoder = block(rest, 'func encode\\(to');
-  return { keys, encoded: encoder ? [...encoder.matchAll(/\.encode\(.*, forKey: \.(\w+)\)/g)].map((m) => jsonName.get(m[1])) : null };
+  return { keys, starts, encoded: encoder ? [...encoder.matchAll(/\.encode\(.*, forKey: \.(\w+)\)/g)].map((m) => jsonName.get(m[1])) : null };
 }
 const SIMPLE = { String: 'string', Int: 'int', UInt32: 'uint32', Double: 'float64', Bool: 'bool' };
 function typeFits(swift, doc, field) {
@@ -147,19 +178,50 @@ function typeFits(swift, doc, field) {
 
 const names = (s) => s.fields.map((f) => f.name);
 const compare = {
-  lines() {},
+  lines(id, s) { for (const f of s.fields) loose.push(`${id}.${f.name}`); },
+
+  body(id, s) {
+    const cut = s.source.lastIndexOf(':'), line = text(s.source.slice(0, cut)).split('\n')[(nowAt.get(s.source) || Number(s.source.slice(cut + 1))) - 1];
+    const literal = line.slice(Math.max(line.lastIndexOf('{ '), line.lastIndexOf('["'))).split(/[\]}]/)[0];
+    sameSet(id, 'khoá', [...literal.matchAll(/[[{,] ?"?(\w+)"?: /g)].map((m) => m[1]), names(s));
+    for (const f of s.fields) if (f.nullable !== ALWAYS || f.type !== 'string') wrong(`${id}.${f.name}`, `code luôn gửi khoá này, kiểu string; contract ghi ${f.type}, “${f.nullable}”`);
+  },
+
+  'sql-row'(id, s, check) {
+    const table = tables().get(check.table), cut = s.source.lastIndexOf(':'), line = text(s.source.slice(0, cut)).split('\n')[(nowAt.get(s.source) || Number(s.source.slice(cut + 1))) - 1];
+    const asked = /select=([\w,]+)/.exec(line), TYPE = { uuid: 'string (uuid)', text: 'string', timestamptz: 'string (ISO 8601)', jsonb: 'object' };
+    if (asked) sameSet(id, 'cột được hỏi', asked[1].split(','), names(s));
+    for (const f of s.fields) {
+      const column = table.get(f.name);
+      if (!column) wrong(`${id}.${f.name}`, `bảng ${check.table} không có cột này`);
+      else if (column.nullable !== (f.nullable !== ALWAYS) || TYPE[column.type] !== f.type.replace(/<.*/, '')) wrong(`${id}.${f.name}`, `ghi ${f.type}, “${f.nullable}”; schema.sql là ${column.type}${column.nullable ? '' : ' not null'}`);
+    }
+  },
 
   'swift-dict'(id, s, check) {
     const source = text(check.file), body = check.dictAfter ? block(source, check.dictAfter.replace(/\s*\{$/, '')) : swiftType(check.file, check.type);
-    const written = writtenKeys(body, check.case), read = readKeys(source, body, check.case);
+    const written = writtenKeys(body, check.case), read = readKeys(source, body, check.case), { with: other } = check;
+    if (other) {
+      // The keys of another type stand among its own.
+      const theirs = swiftType(other.file, other.type);
+      for (const [key, free] of writtenKeys(theirs)) if (!other.without.includes(key)) written.set(key, free);
+      read.push(...readKeys(text(other.file), theirs));
+    }
+    for (const key of check.without || []) written.delete(key);
     sameSet(id, 'khoá được gửi', [...written.keys()], names(s));
-    // The type of a message is read one level up.
-    sameSet(id, 'khoá được đọc', read.filter((k) => k !== 'type'), names(s).filter((k) => k !== 'type'));
+    // The type of a message is read one level up; `unused` says that nobody reads the key.
+    const unread = (k) => k === 'type' || !!(s.fields.find((f) => f.name === k) || {}).unused;
+    sameSet(id, 'khoá được đọc', [...new Set(read)].filter((k) => !unread(k)), names(s).filter((k) => !unread(k)));
     for (const f of s.fields) if (written.has(f.name) && written.get(f.name) !== (f.nullable === MISSING)) wrong(`${id}.${f.name}`, `nullable là “${f.nullable}”, code thì ${written.get(f.name) ? 'có lúc không gửi khoá' : 'luôn gửi khoá'}`);
+    const words = writtenWords(body, check.case), props = check.props ? swiftType(check.props, check.type) : swiftType(check.file, check.type);
+    for (const f of s.fields) {
+      const fit = words.has(f.name) ? wordFits(words.get(f.name), source, props, f) : null;
+      if (fit === null) loose.push(`${id}.${f.name}`); else if (!fit) wrong(`${id}.${f.name}`, `kiểu là ${f.type}, code ghi ${words.get(f.name)}`);
+    }
   },
 
   'swift-codable'(id, s, check) {
-    const { keys, encoded } = codableKeys(swiftType(check.file, check.type)), free = check.nil === 'null' || encoded ? NULL : MISSING;
+    const { keys, starts, encoded } = codableKeys(swiftType(check.file, check.type)), free = check.nil === 'null' || encoded ? NULL : MISSING;
     sameSet(id, 'khoá', [...keys.keys()], names(s));
     if (encoded) sameSet(id, 'khoá được ghi', encoded, names(s));
     for (const f of s.fields) {
@@ -168,6 +230,7 @@ const compare = {
       const optional = type.endsWith('?'), bare = optional ? type.slice(0, -1) : type, expected = optional ? free : ALWAYS;
       if (f.nullable !== expected) wrong(`${id}.${f.name}`, `nullable là “${f.nullable}”, code là “${expected}” (${type})`);
       if (!typeFits(bare, f.type, f)) wrong(`${id}.${f.name}`, `kiểu là ${f.type}, code là ${type}`);
+      if (f.default !== undefined && String(f.default) !== starts.get(f.name) && Number(f.default) !== Number(starts.get(f.name))) wrong(`${id}.${f.name}`, `mặc định là ${f.default}, code là ${starts.get(f.name)}`);
     }
   },
 
@@ -184,7 +247,7 @@ const compare = {
       if (column.foreign !== /\bFK\b/.test(f.key || '')) wrong(`${id}.${f.name}`, 'khoá ngoại lệch với schema.sql');
     }
     const shape = new RegExp(`constraint ${check.table}_shape check \\(([\\s\\S]*?)\\);`).exec(text(SCHEMA)), limit = (name) => (s.fields.find((f) => f.name === name) || {}).limit || '';
-    if (!shape) return wrong(id, 'schema.sql không còn constraint _shape');
+    if (!shape) { if (limit('data') || table.has('data')) wrong(id, 'schema.sql không còn constraint _shape'); return; }
     const characters = /hash ~ '\^\[0-9a-f\]\{(\d+)\}\$'/.exec(shape[1]), bytes = /octet_length\(data::text\) <= (\d+)/.exec(shape[1]);
     if (!!characters !== !!limit('hash') || characters && !says(limit('hash'), Number(characters[1]))) wrong(`${id}.hash`, 'giới hạn lệch với schema.sql');
     if (!bytes || !says(limit('data'), Number(bytes[1]))) wrong(`${id}.data`, `giới hạn lệch với schema.sql (${bytes && bytes[1]} byte)`);
@@ -268,7 +331,10 @@ const guard = (where, work) => { try { work(); } catch (e) { wrong(where, e.mess
 for (const c of constants) guard(`hằng số ${c.id}`, () => {
   const m = new RegExp(c.pattern).exec(text(c.file));
   if (!m) wrong(`hằng số ${c.id}`, `không thấy trong ${c.file}`);
-  else if (Number(m[1].replace(/_/g, '')) !== c.value) wrong(`hằng số ${c.id}`, `contract ghi ${c.value}, code là ${m[1]} (${c.file}). Sửa cả chữ nhắc tới nó`);
+  else {
+    const code = m.slice(1).map((n) => Number(n.replace(/_/g, '')));
+    if (String(code) !== String(c.value)) wrong(`hằng số ${c.id}`, `contract ghi ${c.value}, code là ${code} (${c.file}). Sửa cả chữ nhắc tới nó`);
+  }
 });
 function numbers(where, holder, words) {
   for (const id of holder.constants || []) {
@@ -279,11 +345,12 @@ function numbers(where, holder, words) {
 
 let fields = 0;
 for (const [id, s] of Object.entries(structures)) guard(id, () => {
+  const inside = s.check.type && { type: s.check.type, files: [s.check.file, s.check.props] };
   cited(id, s, 'source');
   for (const f of s.fields) {
     fields++;
     const where = `${id}.${f.name}`;
-    guard(where, () => { cited(where, f, 'source'); cited(where, f, 'limit_source'); values(where, f); });
+    guard(where, () => { cited(where, f, 'source', inside); cited(where, f, 'limit_source'); values(where, f); });
     numbers(where, f, [f.limit, f.meaning].join(' '));
     if (![ALWAYS, NULL, MISSING].includes(f.nullable)) wrong(where, `nullable lạ: ${f.nullable}`);
     if (f.limit ? !['be', 'app', 'convention'].includes(f.enforced_by) : f.enforced_by) wrong(where, 'limit và enforced_by phải đi cùng nhau');
@@ -304,12 +371,31 @@ for (const p of paths) guard(p.id, () => {
 
 // A constant with `page_value` is quoted by the page: `values.<page_value>` of its JSON.
 guard(PAGE, () => {
-  const quoted = json(PAGE).values, UNIT = { '%': 0.01, MB: 1e6, KB: 1e3, 'phút': 60, 'giờ': 3600 };
+  const quoted = json(PAGE).values, TIME = { 'giây': 1, 'phút': 60, 'giờ': 3600 }, COUNT = { '%': 0.01, MB: 1e6, KB: 1e3, 'mẫu': 1, 'cú': 1, 'lượt': 1, 'lần': 1, 'buổi': 1 };
   for (const c of constants.filter((x) => x.page_value)) {
-    const m = /^([\d.,]+) ?(\S+)/.exec(quoted[c.page_value] || '');
-    if (!m) { wrong(`${PAGE} values.${c.page_value}`, 'không có, hoặc không bắt đầu bằng số'); continue; }
-    const value = Number(m[1].replace(/,/g, '')) * (UNIT[m[2]] || 1) * (c.id.endsWith('_ms') ? 1000 : 1);
-    if (Math.abs(value - c.value) > 1e-9 * Math.max(1, c.value)) wrong(`${PAGE} values.${c.page_value}`, `ghi ${quoted[c.page_value]}, code là ${c.value} (${c.id})`);
+    // The end of the id says what the constant counts in: _s, _ms, _hours, or no time at all.
+    const where = `${PAGE} values.${c.page_value}`, words = quoted[c.page_value] || '', found = [...words.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => Number(m[0].replace(/,/g, ''))), unit = words.split(/[\d ]/).at(-1);
+    const per = /_ms$/.test(c.id) ? 1000 : /_s$/.test(c.id) ? 1 : /_hours$/.test(c.id) ? 1 / 3600 : 0, size = (per ? TIME : COUNT)[unit];
+    if (!size) { wrong(where, `“${words}”: đơn vị phải là ${Object.keys(per ? TIME : COUNT).join(', ')}`); continue; }
+    const got = found.map((n) => n * size * (per || 1)), want = [].concat(c.value);
+    if (got.length !== want.length || got.some((n, i) => Math.abs(n - want[i]) > 1e-9 * Math.max(1, want[i]))) wrong(where, `ghi ${words}, code là ${c.value} (${c.id})`);
+  }
+});
+
+// Who sends: the machine whose code makes the call. For HTTPS that is always the phone or the web page, also when it asks for rows.
+guard('chiều của đường', () => {
+  const machine = (file) => (/app\/Watch\//.test(file) ? 'watch' : /app\/Phone\//.test(file) ? 'phone' : /^pages\/js\//.test(file) ? 'web' : null);
+  const swift = (name) => fs.readdirSync(path.join(root, TT, 'app', name), { recursive: true }).filter((n) => n.endsWith('.swift')).map((n) => fs.readFileSync(path.join(root, TT, 'app', name, n), 'utf8')).join('\n');
+  const code = { watch: swift('Watch'), phone: swift('Phone') };
+  for (const p of paths.filter((x) => x.source)) {
+    const cut = p.source.lastIndexOf(':'), here = machine(p.source.slice(0, cut)), cases = p.structures.map((id) => structures[id]).filter((s) => s && s.fields[0] && s.fields[0].name === 'type' && s.fields[0].values && s.fields[0].values.length === 1).map((s) => s.fields[0].values[0]);
+    let from = null, to = null;
+    if (/^HTTPS (GET|DELETE|POST|\/auth)|^HTTPS, trả lời/.test(p.transport)) [from, to] = /^HTTPS (GET|, )|^HTTPS,/.test(p.transport) ? ['be', here] : [here, 'be'];
+    else if (/^WatchConnectivity/.test(p.transport)) {
+      const sends = (m) => here ? here === m : (cases.length ? cases : ['LivePacket']).every((v) => new RegExp(v === 'LivePacket' ? 'LivePacket\\.encode\\(' : `(LinkMessage|send\\(|ask\\()\\.${v}\\(`).test(code[m]));
+      from = ['watch', 'phone'].find(sends); to = from === 'watch' ? 'phone' : 'watch';
+    } else if (/^HealthKit startWatchApp/.test(p.transport)) [from, to] = ['phone', 'watch'];
+    if (!from) undirected.push(p.id); else if (p.from !== from || p.to !== to) wrong(p.id, `ghi ${p.from} → ${p.to}, code là ${from} → ${to}`);
   }
 });
 
@@ -317,7 +403,7 @@ guard(PAGE, () => {
 guard('đủ cấu trúc', () => {
   const all = Object.values(structures), types = (kind, file) => all.filter((s) => s.check.kind === kind && s.check.file === file).map((s) => s.check.type);
   const messages = text(CORE + 'Link/Messages.swift'), sent = [...block(messages, 'enum LinkMessage').matchAll(/case "(\w+)":/g)].map((m) => m[1]);
-  sameSet('Messages.swift', 'loại tin', sent, all.filter((s) => s.check.file === CORE + 'Link/Messages.swift' && s.fields[0].name === 'type' && s.fields[0].values.length === 1).map((s) => s.fields[0].values[0]));
+  sameSet('Messages.swift', 'loại tin', sent, all.filter((s) => s.check.kind === 'swift-dict' && s.fields[0].name === 'type' && s.fields[0].values.length === 1).map((s) => s.fields[0].values[0]));
   for (const name of fs.readdirSync(path.join(root, CORE + 'Link')).filter((n) => n.endsWith('.swift'))) {
     const file = CORE + 'Link/' + name, source = text(file);
     const owners = [...source.matchAll(/\b(?:struct|enum|extension) (\w+)[^\n]*\{/g)].map((m) => m[1]).filter((t, i, list) => list.indexOf(t) === i && (block(source, `\\b(struct|enum|extension) ${t}\\b`) || '').includes('var dictionary: [String: Any]'));
@@ -327,16 +413,21 @@ guard('đủ cấu trúc', () => {
     const file = CORE + 'Export/' + name, codable = [...text(file).matchAll(/\bstruct (\w+): (?:Codable|Encodable|Decodable)\b/g)].map((m) => m[1]);
     sameSet(name, 'khối gửi lên web', codable, types('swift-codable', file));
   }
+  const inCode = (file) => text(file).replace(/\/\/[^\n]*/g, ''), dir = TT + 'app/Phone/Data/Cloud/', swiftHeaders = fs.readdirSync(path.join(root, dir)).filter((n) => n.endsWith('.swift')).map((n) => inCode(dir + n)).join('\n');
+  const headers = [...swiftHeaders.matchAll(/var all = (\[.*\])|all(\["[\w-]+"\]) = |headers: (\["[^\]]+\])|let merge = (\[.*\])/g)].flatMap((m) => [...m.slice(1).filter(Boolean).join().matchAll(/[[ ]"([\w-]+)"[:\]]/g)].map((k) => k[1]));
+  const webHeaders = [...inCode('pages/js/tennis-dashboard-cloud.js').matchAll(/head = \{ (\w+):|head\.(\w+) = |head\['([\w-]+)'\] = /g)].map((m) => m[1] || m[2] || m[3]);
+  sameSet('api_headers', 'header', [...new Set(headers.concat(webHeaders))], names(structures.api_headers));
   sameSet('schema.sql', 'bảng', [...tables().keys()], all.filter((s) => s.check.kind === 'sql').map((s) => s.check.table));
   sameSet('paths', 'cấu trúc', Object.keys(structures), [...new Set(paths.flatMap((p) => p.structures))]);
 });
 
 if (fix) {
-  contract.checked_at_commit = execFileSync('git', ['-C', root, 'rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim();
-  contract.checked_on = new Date().toISOString().slice(0, 10);
+  // A check that failed is no check.
+  if (!errors.length) contract.checked_at_commit = execFileSync('git', ['-C', root, 'rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim();
+  if (!errors.length) contract.checked_on = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(contractPath, JSON.stringify(contract, null, 1) + '\n');
 }
 if (moved.length) console.log(`${moved.length} dòng nguồn đã dời chỗ${fix ? ', đã ghi số dòng mới' : ', chạy --fix để ghi số dòng mới'}`);
 for (const e of errors) console.log('LỆCH ' + e);
-console.log(errors.length ? `hợp đồng dữ liệu: ${errors.length} chỗ lệch` : `hợp đồng dữ liệu: đúng với code (${Object.keys(structures).length} cấu trúc, ${fields} trường, ${constants.length} hằng số, ${paths.length} đường)`);
+console.log(errors.length ? `hợp đồng dữ liệu: ${errors.length} chỗ lệch` : `hợp đồng dữ liệu: đúng với code (${Object.keys(structures).length} cấu trúc, ${fields} trường, ${constants.length} hằng số, ${paths.length} đường). Chỉ so bằng dòng nguồn: kiểu của ${loose.length} trường; chiều của ${undirected.length} đường`);
 process.exit(errors.length ? 1 : 0);
