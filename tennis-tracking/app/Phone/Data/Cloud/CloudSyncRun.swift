@@ -82,18 +82,35 @@ struct CloudSyncRun: Sendable {
         }
     }
 
+    /// Other phones of the account write the same row, so it is read before it is written, and written only while it is still as it was read.
     private func sendAnswers(_ own: [CloudSurvey.Entry]) async throws {
         let userID = userID
+        let ids = own.map(\.info.sessionID)
         let fingerprint = CloudData.hash((own.map(\.fingerprint) + [answers.version]).joined(separator: "\n"))
         let before = try await ledger.read().answers[userID]
         guard before?.fingerprint != fingerprint else { return }
-        guard let made = try await answers.answers(of: own.map(\.info.sessionID)) else {
-            if before != nil { try await client.deleteAnswers(as: userID) }
-            try await ledger.update { $0.answers[userID] = nil }
+        let mine = try await answers.answers(of: ids)
+        // This phone has nothing to say and never had.
+        guard mine != nil || before != nil else { return }
+        var told = before?.told
+        for _ in 0..<3 {
+            let there = try await client.answers(as: userID)
+            // A ledger from before knows only the hash: a row nobody touched since is all its own.
+            if told == nil, let data = there?.data, there?.hash == before?.hash { told = [data] }
+            let hasAll = try await client.sessionIDs(as: userID).isSubset(of: ids)
+            let data = try WebAnswers.merged(mine, into: there?.data, told: told ?? [], hasAll: hasAll).map { try CloudData($0) }
+            if data?.hash != there?.hash {
+                // Before it goes out: the row may arrive and its answer not.
+                if let mine {
+                    let said = (told ?? []).filter { $0 != mine } + [mine]
+                    try await ledger.update { $0.answers[userID] = .init(hash: before?.hash, told: said) }
+                }
+                guard try await client.replaceAnswers(there?.hash, with: data, as: userID) else { continue }
+            }
+            try await ledger.update { $0.answers[userID] = mine.map { .init(fingerprint: fingerprint, hash: data?.hash, told: [$0]) } }
             return
         }
-        let data = try CloudData(made)
-        if before?.hash != data.hash { try await client.put(answers: data, as: userID) }
-        try await ledger.update { $0.answers[userID] = .init(owner: userID, fingerprint: fingerprint, hash: data.hash) }
+        // Another phone writes all the time; the next try has its own time.
+        throw CloudError.refused(status: 409, code: "answers_changed")
     }
 }

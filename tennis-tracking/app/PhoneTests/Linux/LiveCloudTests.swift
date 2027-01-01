@@ -15,14 +15,12 @@ final class LiveCloudTests: XCTestCase {
         let repository = SessionRepository(sessions: SessionFixture.temporary(), work: SessionFixture.temporary())
         let client = CloudClient(config: CloudConfig(url: url, key: key), http: NetworkHTTP(), store: MemoryTokens())
         let center = CloudCenter(client: client, repository: repository, ledger: SessionFixture.temporary())
-        center.surroundings = .init(answers: { WebAnswersSource(repository: repository, trials: []) })
+        center.surroundings = .init(answers: { WebAnswersSource(repository: repository, trials: [], hrMax: 185) })
         await center.start()
 
         let ids = [UUID(), UUID()].map { $0.uuidString.lowercased() }
         for id in ids {
-            try await repository.create(SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right))
-            let stroke = StrokeEvent(eventID: "\(id)-0", tWatch: 10, tVideo: nil, peakDPS: 900, kind: .forehand, confidence: 0.9)
-            try await repository.write(StrokeFile(modelVersion: "m", strokes: [stroke]), SessionStore.File.strokes, session: id)
+            try await Self.add(id, to: repository)
         }
 
         // Signing up, with the sign that a query would lose.
@@ -43,6 +41,24 @@ final class LiveCloudTests: XCTestCase {
         }
         let first = try await rows()
         XCTAssertEqual(first, center.ledger.sessions.mapValues { $0.hash ?? "" })
+
+        // A second phone without a heart rate keeps the one of the first.
+        let (newer, twin) = try await Self.phone(url, key)
+        let third = UUID().uuidString.lowercased()
+        try await Self.add(third, to: newer)
+        await twin.signedIn(try await twin.client!.signIn(email: email, password: "first-pass-1"))
+        await twin.agree()
+        await twin.setAutomatic(false)
+        await twin.syncNow()
+        XCTAssertEqual(twin.activity, .idle)
+        let shared = try await client.answers(as: account.userID)
+        XCTAssertEqual(shared?.data?.hrMaxBpm, 185)
+        XCTAssertEqual(shared?.hash, twin.ledger.answers[account.userID]?.hash)
+        let (late, new) = (try await client.replaceAnswers("0000000000000000", with: CloudData(["a": 1]), as: account.userID),
+                           try await client.replaceAnswers(nil, with: CloudData(["a": 1]), as: account.userID))
+        XCTAssertFalse(late || new, "written only over the row that was read")
+        try await newer.delete(third)
+        await twin.syncNow()
 
         // A result changes one row, a deleted session takes its own away.
         _ = try await repository.saveOutcome(.net, eventID: "\(ids[0])-0", tWatch: 10, session: ids[0])
@@ -69,9 +85,25 @@ final class LiveCloudTests: XCTestCase {
         let other = CloudClient(config: CloudConfig(url: url, key: key), http: NetworkHTTP(), store: MemoryTokens())
         _ = try await other.signIn(email: email, password: "second-pass-2")
         try await other.deleteAccount(account.userID)
-        _ = try await repository.saveOutcome(.in, eventID: "\(ids[0])-0", tWatch: 10, session: ids[0])
+        // Until the token runs out, only a new row tells that its user is gone.
+        try await Self.add(UUID().uuidString.lowercased(), to: repository)
         await center.syncNow()
         XCTAssertTrue(center.hasLostLogin)
+    }
+
+    private static func phone(_ url: String, _ key: String) async throws -> (SessionRepository, CloudCenter) {
+        let repository = SessionRepository(sessions: SessionFixture.temporary(), work: SessionFixture.temporary())
+        let client = CloudClient(config: CloudConfig(url: url, key: key), http: NetworkHTTP(), store: MemoryTokens())
+        let center = CloudCenter(client: client, repository: repository, ledger: SessionFixture.temporary())
+        center.surroundings = .init(answers: { WebAnswersSource(repository: repository, trials: []) })
+        await center.start()
+        return (repository, center)
+    }
+
+    private static func add(_ id: String, to repository: SessionRepository) async throws {
+        try await repository.create(SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right))
+        let stroke = StrokeEvent(eventID: "\(id)-0", tWatch: 10, tVideo: nil, peakDPS: 900, kind: .forehand, confidence: 0.9)
+        try await repository.write(StrokeFile(modelVersion: "m", strokes: [stroke]), SessionStore.File.strokes, session: id)
     }
 
     private func refused(_ code: String, line: UInt = #line, _ work: () async throws -> Void) async {

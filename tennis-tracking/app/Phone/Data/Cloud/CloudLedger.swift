@@ -15,6 +15,16 @@ struct CloudLedger: Codable, Equatable, Sendable {
         var isRemoved: Bool?
     }
 
+    struct SentAnswers: Codable, Equatable, Sendable {
+        /// Of everything they are made from, so that they need not be counted again. `nil` until the answer of the server came.
+        var fingerprint: String?
+        /// Of the row as this phone last left it.
+        var hash: String?
+        /// What this phone may have said in that row: the last thing it knows to have arrived, and everything it tried to say since. Without
+        /// it nobody could tell a value cleared here from one that another phone knows. Optional, for ledgers from before.
+        var told: [WebAnswers]?
+    }
+
     var account: CloudAccount?
     /// E-mail by user, of everyone who signed in on this phone.
     var known: [String: String] = [:]
@@ -29,7 +39,7 @@ struct CloudLedger: Codable, Equatable, Sendable {
     /// By session. One whose folder is gone still has a row to delete.
     var sessions: [String: Sent] = [:]
     /// By user.
-    var answers: [String: Sent] = [:]
+    var answers: [String: SentAnswers] = [:]
 
     mutating func forget(_ userID: String) {
         sessions = sessions.filter { $0.value.owner != userID }
@@ -50,7 +60,7 @@ extension CloudLedger {
         isAutomatic = try box.decode(Bool.self, forKey: .isAutomatic)
         lastSync = try box.decodeIfPresent(Double.self, forKey: .lastSync)
         sessions = try box.decode([String: Sent].self, forKey: .sessions)
-        answers = try box.decode([String: Sent].self, forKey: .answers)
+        answers = try box.decode([String: SentAnswers].self, forKey: .answers)
     }
 }
 

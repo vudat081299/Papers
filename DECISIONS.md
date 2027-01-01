@@ -196,3 +196,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: đặt đâu cũng quay được; bốn chấm bắt đầu gần chỗ đúng.
 - **Mất**: không còn khung để canh máy trước khi kéo vạch; chỗ kém vẫn dùng được, chỉ có một câu nhắc.
 - **Xem lại khi**: người dùng hay đặt ở chỗ kém, hoặc vạch vẽ sẵn lệch nhiều so với vạch thật.
+
+## 25. Nhiều iPhone một tài khoản tennis: gộp `answers` ngay trên iPhone
+
+- **Chọn**: trước khi ghi, iPhone đọc dòng `answers`, giữ thứ nó không biết, và chỉ ghi khi dòng còn như lúc đọc.
+- **Phương án khác**: mỗi iPhone một dòng rồi trang web gộp; tính `answers` trên máy chủ từ mọi buổi.
+- **Được**: không đổi bảng, không đổi trang web; iPhone mới không xoá nhịp tim tối đa và thử nghiệm của máy cũ.
+- **Mất**: mỗi máy chỉ tính từ buổi của nó, nên `miss`, `fatigue` là của máy có nhiều cú hơn, không phải tổng. Cài lại app rồi thì máy không nhận ra thử nghiệm cũ là của mình để xoá.
+- **Xem lại khi**: iPhone tải được buổi từ máy chủ về, hoặc nhiều người dùng hai máy cùng lúc.

@@ -36,8 +36,42 @@ extension CloudClient {
         _ = try await call("POST", "/rest/v1/sessions", query: [.init(name: "on_conflict", value: "user_id,session_id")], headers: Self.merge, body: row, as: userID)
     }
 
-    func put(answers data: CloudData, as userID: String) async throws {
-        _ = try await call("POST", "/rest/v1/answers", query: [.init(name: "on_conflict", value: "user_id")], headers: Self.merge, body: data.row(["user_id": userID]), as: userID)
+    func answers(as userID: String) async throws -> CloudAnswers? {
+        struct Row: Decodable {
+            let hash: String
+            let data: WebAnswers?
+            enum Key: String, CodingKey { case hash, data }
+            init(from decoder: Decoder) throws {
+                let box = try decoder.container(keyedBy: Key.self)
+                hash = try box.decode(String.self, forKey: .hash)
+                // Written by another version of the app: no reason to stop sending.
+                data = try? box.decode(WebAnswers.self, forKey: .data)
+            }
+        }
+        let query = [URLQueryItem(name: "select", value: "hash,data"), URLQueryItem(name: "user_id", value: "eq.\(userID)")]
+        let data = try await call("GET", "/rest/v1/answers", query: query, as: userID)
+        guard let rows = try? JSONDecoder().decode([Row].self, from: data) else { throw CloudError.unreadable }
+        return rows.first.map { CloudAnswers(hash: $0.hash, data: $0.data) }
+    }
+
+    /// Writes the answers, or deletes them, only while the row is still the one with the hash `old` (`nil`: there is none).
+    /// `false`: another phone was faster, nothing has changed.
+    func replaceAnswers(_ old: String?, with new: CloudData?, as userID: String) async throws -> Bool {
+        let row = [URLQueryItem(name: "user_id", value: "eq.\(userID)"), URLQueryItem(name: "hash", value: "eq.\(old ?? "")")]
+        // The server answers with the rows it touched.
+        let touched = URLQueryItem(name: "select", value: "hash"), tell = "return=representation"
+        let reply: Data
+        switch (old, new) {
+        case (nil, nil): return true
+        case (nil, let new?):
+            reply = try await call("POST", "/rest/v1/answers", query: [.init(name: "on_conflict", value: "user_id"), touched],
+                                   headers: ["Prefer": "resolution=ignore-duplicates,\(tell)"], body: new.row(["user_id": userID]), as: userID)
+        case (_?, let new?): reply = try await call("PATCH", "/rest/v1/answers", query: row + [touched], headers: ["Prefer": tell], body: new.row([:]), as: userID)
+        case (_?, nil): reply = try await call("DELETE", "/rest/v1/answers", query: row + [touched], headers: ["Prefer": tell], as: userID)
+        }
+        struct Row: Decodable { let hash: String }
+        guard let rows = try? JSONDecoder().decode([Row].self, from: reply) else { throw CloudError.unreadable }
+        return !rows.isEmpty
     }
 
     /// Replaces the one live row of the user. Gives up soon: half a second later there is a newer one.
@@ -70,9 +104,5 @@ extension CloudClient {
     func delete(session id: String, as userID: String) async throws {
         let row = [URLQueryItem(name: "user_id", value: "eq.\(userID)"), URLQueryItem(name: "session_id", value: "eq.\(id)")]
         _ = try await call("DELETE", "/rest/v1/sessions", query: row, headers: ["Prefer": "return=minimal"], as: userID)
-    }
-
-    func deleteAnswers(as userID: String) async throws {
-        _ = try await call("DELETE", "/rest/v1/answers", query: [.init(name: "user_id", value: "eq.\(userID)")], headers: ["Prefer": "return=minimal"], as: userID)
     }
 }

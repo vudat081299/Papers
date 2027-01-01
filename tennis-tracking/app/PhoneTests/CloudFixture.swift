@@ -46,6 +46,8 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
     }
     /// As on the web page.
     func deleteSession(_ id: String, of user: String) { lock.withLock { stored["session \(user) \(id)"] = nil } }
+    /// As another phone, or a version of the app from before, writes it.
+    func setAnswers(_ data: Any?, hash: String, of user: String) { lock.withLock { stored["answers \(user)"] = data.map { ["user_id": user, "hash": hash, "data": $0] } } }
     func endAccessTokens() { lock.withLock { accesses = [:] } }
     func endLogins() { lock.withLock { accesses = [:]; refreshes = [] } }
 
@@ -102,14 +104,22 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
             let ids = stored.keys.filter { $0.hasPrefix("session \(user) ") }.map { String($0.split(separator: " ")[2]) }.sorted()
             return HTTPReply(status: 200, body: try JSONSerialization.data(withJSONObject: ids.dropFirst(Int(query["offset"] ?? "0")!).prefix(2).map { ["session_id": $0] }))
         case ("DELETE", "/rest/v1/sessions"): stored["session \(query["user_id"]!.dropFirst(3)) \(query["session_id"]!.dropFirst(3))"] = nil
-        case ("POST", "/rest/v1/answers"): stored["answers \(user)"] = body
+        case ("GET", "/rest/v1/answers"):
+            return HTTPReply(status: 200, body: try JSONSerialization.data(withJSONObject: [stored["answers \(user)"]].compactMap { $0 }))
+        case (let method, "/rest/v1/answers"):
+            // Answers with the rows it touched, as PostgREST does when asked to.
+            let key = "answers \(user)", there = stored[key]
+            XCTAssertEqual(query["select"], "hash")
+            XCTAssertEqual(request.headers["Prefer"], method == "POST" ? "resolution=ignore-duplicates,return=representation" : "return=representation")
+            guard method == "POST" ? there == nil : there != nil && "eq.\(there!["hash"]!)" == query["hash"] else { return HTTPReply(status: 200, body: Data("[]".utf8)) }
+            stored[key] = method == "DELETE" ? nil : (there ?? [:]).merging(body) { $1 }
+            return HTTPReply(status: 200, body: Data(#"[{"hash":"h"}]"#.utf8))
         case ("POST", "/rest/v1/live"):
             XCTAssertEqual(query["on_conflict"], "user_id")
             XCTAssertEqual(Set(body.keys), ["user_id", "session_id", "data"])
             XCTAssertEqual(request.timeout, 3)
             guard body["user_id"] as? String == user else { return Self.refusal(403, "42501") }
             stored["live \(user)"] = body
-        case ("DELETE", "/rest/v1/answers"): stored["answers \(user)"] = nil
         default: return Self.refusal(404, "not_found")
         }
         return HTTPReply(status: 204)
