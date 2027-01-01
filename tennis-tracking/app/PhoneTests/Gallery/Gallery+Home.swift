@@ -48,9 +48,9 @@ extension Gallery {
     } + [
         GalleryPage("home-camera-places") { _ in
             VStack(spacing: Space.l) {
-                CameraPlaceScene(hand: .left, place: .net).frame(height: 190)
-                CameraPlaceScene(hand: .right, place: .net).frame(height: 190)
-                CameraPlaceScene(hand: .left).frame(height: 190)
+                PhoneOnCourt(stand: .init(.net, .left, .wide)) { _ in }.frame(height: 190)
+                PhoneOnCourt(stand: .init(spot: Point2(x: 3, y: Court.width + 2), lens: .ultraWide)) { _ in }.frame(height: 190)
+                PhoneOnCourt(stand: .init(.corner, .left, .ultraWide)) { _ in }.frame(height: 190)
             }
             .padding(Space.page)
             .nightScreen()

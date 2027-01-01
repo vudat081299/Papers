@@ -69,8 +69,13 @@ final class CameraSetup {
 
     func forgetFraming() { framing = nil }
 
-    /// Lines and people were seen from where the phone stood before.
-    func moved() { (framing, calibration) = (nil, nil) }
+    /// Where the phone stood when the lines were marked or the framing was checked, whichever was last.
+    @ObservationIgnored private var seenFrom: CourtGuide.Stand?
+
+    func stands(at stand: CourtGuide.Stand) {
+        guard let seenFrom, stand.isElsewhere(than: seenFrom) else { return }
+        (framing, calibration, self.seenFrom) = (nil, nil, nil)
+    }
 
     func setLocked(_ locked: Bool) async {
         do {
@@ -99,12 +104,13 @@ final class CameraSetup {
         if !locked { calibration = nil }
     }
 
-    func checkFraming(lens: CameraLens, place: CameraPlace) async {
+    func checkFraming(from stand: CourtGuide.Stand) async {
         isCheckingFraming = true
         defer { isCheckingFraming = false }
         do {
             let snapshot = try await engine.snapshot()
-            framing = try await Task.detached { try FramingCheck.run(snapshot, lens: lens, place: place) }.value
+            framing = try await Task.detached { try FramingCheck.run(snapshot, lens: stand.lens, place: stand.place) }.value
+            seenFrom = stand
         } catch {
             Log.fail(.capture, "check the picture", error)
             onProblem("Chưa kiểm tra được khung hình. Hãy thử lại.")
@@ -128,5 +134,5 @@ final class CameraSetup {
         }
     }
 
-    func use(_ record: CalibrationRecord, on still: CGImage) { (calibration, marked) = (record, still) }
+    func use(_ record: CalibrationRecord, on still: CGImage, from stand: CourtGuide.Stand) { (calibration, marked, seenFrom) = (record, still, stand) }
 }

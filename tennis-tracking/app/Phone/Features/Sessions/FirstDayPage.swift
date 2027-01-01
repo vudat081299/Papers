@@ -28,7 +28,7 @@ struct FirstDayPage: View {
             .padding(.top, Space.s)
         } content: {
             VStack(alignment: .leading, spacing: Space.l) {
-                StepRow("Đặt iPhone sau góc sân", "App chỉ chỗ đặt và vạch sân") { CourtGlyph(showsPhone: true) }
+                StepRow("Đặt iPhone cạnh sân", "App chỉ chỗ tốt nhất và cách kéo vạch") { CourtGlyph(showsPhone: true) }
                 StepRow("Đeo Watch rồi chơi", "App tự tìm ra từng cú") {
                     SessionRing(series: Self.example, showsRest: false).padding(5).frame(maxWidth: .infinity).background(Palette.night)
                 }

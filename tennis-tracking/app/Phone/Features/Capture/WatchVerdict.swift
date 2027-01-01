@@ -6,7 +6,7 @@ enum WatchVerdict: Equatable, Sendable {
     case recording
     /// It records under its own id; the two are joined afterwards.
     case separate(String)
-    /// It was recording when it was last heard. Nobody knows about now.
+    /// It was recording, or about to, when it was last heard. Nobody knows about now.
     case lost
     /// The text says why, or what to do.
     case notRecording(String)
@@ -18,6 +18,7 @@ enum WatchVerdict: Equatable, Sendable {
             guard isFresh else { return .lost }
             return status.sessionID == sessionID ? .recording : .separate(status.sessionID)
         }
+        if !isFresh, status?.state == .starting { return .lost }
         switch availability {
         case .unsupported: return .notRecording("Máy này không dùng được với Apple Watch.")
         case .notPaired: return .notRecording("Chưa ghép đôi Apple Watch với iPhone này.")

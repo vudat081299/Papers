@@ -34,8 +34,8 @@ struct CalibrateVideoView: View {
     /// Starts from the lines this film has already. Without any, most sessions are filmed as the last one was.
     private func marking(_ still: VideoStill) -> CalibrationModel {
         let lines = model.bundle?.calibration(at: still.time) ?? oldLines ?? model.bundle?.calibrations.last(where: \.hasLines)
-        var stand = model.app.settings.stand
-        stand.place = lines?.cameraPlace ?? stand.place
+        let last = model.app.settings.stand
+        let stand = last.turned(to: lines?.cameraPlace ?? last.place)
         return CalibrationModel(width: Double(still.image.width), height: Double(still.image.height), stand: stand, from: lines, finders: finders)
     }
 

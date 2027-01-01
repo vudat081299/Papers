@@ -21,6 +21,7 @@ final class CaptureTests: XCTestCase {
         XCTAssertEqual(judge(status(.recording, "a")), .recording)
         XCTAssertEqual(judge(status(.recording, "b")), .separate("b"))
         XCTAssertEqual(judge(status(.recording, "a"), fresh: false, .unreachable), .lost)
+        XCTAssertEqual(judge(status(.starting, "a"), fresh: false, .unreachable), .lost, "it may well have begun")
         XCTAssertEqual(judge(status(.failed, problem: "Pin dưới 10%.")), .notRecording("Pin dưới 10%."))
         XCTAssertEqual(judge(nil, problem: "không mở được"), .notRecording("không mở được"))
         let silent: [WatchVerdict] = [judge(nil), judge(nil, .unreachable), judge(nil, .notPaired), judge(nil, .appMissing), judge(nil, .unsupported),
@@ -30,6 +31,15 @@ final class CaptureTests: XCTestCase {
             XCTAssertFalse(text.isEmpty)
             XCTAssertFalse(verdict.hasRecording)
         }
+    }
+
+    func testASilentWatchIsNotSaidToHaveStopped() {
+        func line(_ status: WatchStatus?, wasRecording: Bool) -> String {
+            WatchLine(availability: .unreachable, status: status, wasRecording: wasRecording).text
+        }
+        XCTAssertEqual(line(nil, wasRecording: false), "Watch chưa trả lời")
+        XCTAssertEqual(line(nil, wasRecording: true), "Mất liên lạc với Watch")
+        XCTAssertEqual(line(status(.recording, "a"), wasRecording: true), "Watch đang ghi", "heard a moment ago, its screen is off")
     }
 
     func testStopReachesAWatchThatStartedFirst() {

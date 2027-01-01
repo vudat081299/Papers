@@ -28,7 +28,7 @@ final class CalibrationModel {
     /// The handle the arrows move.
     var target = CameraPlace.handles[0]
 
-    /// `lines`: an earlier drawing to start from, if it was made from the same place; otherwise the guide is the start.
+    /// `lines`: an earlier drawing to start from, if it was made from the same place; otherwise where the phone stands is the start.
     init(width: Double, height: Double, stand: CourtGuide.Stand = .init(), from lines: CalibrationRecord? = nil, finders: [CourtLineFinder] = []) {
         (self.width, self.height, self.stand, self.finders) = (width, height, stand, finders)
         let old = lines.flatMap { $0.cameraPlace == stand.place ? Homography(m: $0.homography) : nil }
@@ -65,9 +65,9 @@ final class CalibrationModel {
         move(current, x: point.px + dx, y: point.py + dy)
     }
 
-    /// Back to the guide.
+    /// Back to the first drawing, or to that of a phone on the other side of the player.
     func restart(at place: CameraPlace) {
-        stand.place = place
+        stand = stand.turned(to: place)
         handles = Self.guide(CameraPlace.handles, stand, width, height)
         own = Self.court(through: handles)
         target = CameraPlace.handles[0]
@@ -77,7 +77,11 @@ final class CalibrationModel {
     // MARK: The opponent's half, for whoever wants it
 
     var hasFarHalf: Bool { handles.contains { place.moreHandles.contains($0.name) } }
-    var offersFarHalf: Bool { stage == .dragging && !place.moreHandles.isEmpty }
+    /// Not where it would begin far outside the picture, as from beside the court.
+    var offersFarHalf: Bool {
+        guard stage == .dragging, !place.moreHandles.isEmpty else { return false }
+        return hasFarHalf || own.flatMap { Self.points(place.moreHandles, on: $0) }?.allSatisfy { abs($0.px - width / 2) < width } == true
+    }
 
     func toggleFarHalf() {
         let more = place.moreHandles
@@ -159,8 +163,6 @@ final class CalibrationModel {
     }
 
     private static func guide(_ names: [String], _ stand: CourtGuide.Stand, _ width: Double, _ height: Double) -> [CalibrationPoint] {
-        names.compactMap { name in
-            Court.position(named: name).flatMap { CourtGuide.image(of: $0, stand) }.map { CalibrationPoint(name: name, px: $0.x * width, py: $0.y * height) }
-        }
+        stand.image(of: names).map { CalibrationPoint(name: $0.name, px: $0.point.x * width, py: $0.point.y * height) }
     }
 }

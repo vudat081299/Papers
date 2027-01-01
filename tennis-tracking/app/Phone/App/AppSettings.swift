@@ -9,10 +9,8 @@ final class AppSettings {
     var racketHand: Hand { didSet { store.set(racketHand.rawValue, forKey: "racketHand") } }
     var watchWrist: Hand { didSet { store.set(watchWrist.rawValue, forKey: "watchWrist") } }
     var introSeen: Bool { didSet { store.set(introSeen, forKey: "introSeen") } }
-    /// Where the phone stood last.
-    var cameraPlace: CameraPlace { didSet { store.set(cameraPlace.rawValue, forKey: "cameraPlace") } }
-    /// `nil` until the player has chosen one: then it follows the racket hand.
-    var guideCorner: String? { didSet { store.set(guideCorner, forKey: "guideCorner") } }
+    /// Where the phone stood last, on the court. `nil` until the player has put it somewhere: then it follows the racket hand.
+    var phoneSpot: Point2? { didSet { store.set(phoneSpot.map { [$0.x, $0.y] }, forKey: "phoneSpot") } }
     var wideLens: Bool { didSet { store.set(wideLens, forKey: "wideLens") } }
     /// How the next session is filmed.
     var capture: CaptureOptions { didSet { store.set(try? JSONEncoder().encode(capture), forKey: "capture") } }
@@ -35,8 +33,8 @@ final class AppSettings {
         racketHand = store.string(forKey: "racketHand").flatMap(Hand.init(rawValue:)) ?? .right
         watchWrist = store.string(forKey: "watchWrist").flatMap(Hand.init(rawValue:)) ?? .right
         introSeen = store.bool(forKey: "introSeen")
-        cameraPlace = store.string(forKey: "cameraPlace").flatMap(CameraPlace.init(rawValue:)) ?? .corner
-        guideCorner = store.string(forKey: "guideCorner")
+        Self.moveOldPlace(store)
+        phoneSpot = (store.array(forKey: "phoneSpot") as? [Double]).flatMap { $0.count == 2 ? Point2(x: $0[0], y: $0[1]) : nil }
         // The wide lens sees the whole baseline from 6 m; at 1x only about 7 of 11 m.
         wideLens = store.object(forKey: "wideLens") as? Bool ?? true
         capture = Self.options(store)
@@ -52,6 +50,20 @@ final class AppSettings {
             playerID = "player-" + UUID().uuidString.lowercased().prefix(8)
             store.set(playerID, forKey: "playerID")
         }
+    }
+
+    /// Once there were four places to choose from, and 1× at the net.
+    private static func moveOldPlace(_ store: UserDefaults) {
+        let keys = (place: "cameraPlace", side: "guideCorner")
+        let isAtNet = store.string(forKey: keys.place) == CameraPlace.net.rawValue
+        let side = store.string(forKey: keys.side).flatMap(CourtGuide.Side.init)
+        [keys.place, keys.side].forEach(store.removeObject)
+        guard isAtNet || side != nil else { return }
+        if isAtNet { store.set(false, forKey: "wideLens") }
+        let hand = store.string(forKey: "racketHand").flatMap(Hand.init(rawValue:)) ?? .right
+        let isWide = store.object(forKey: "wideLens") as? Bool ?? true
+        let spot = CourtGuide.spot(isAtNet ? .net : .corner, side ?? .forehand(of: hand), isWide ? .ultraWide : .wide)
+        store.set([spot.x, spot.y], forKey: "phoneSpot")
     }
 
     /// Once only the year of birth was kept, always typed.

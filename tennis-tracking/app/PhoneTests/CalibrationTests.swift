@@ -76,7 +76,6 @@ final class CalibrationTests: XCTestCase {
     }
 
     func testTheGuideAtTheNet() {
-        for corner in CourtGuide.Corner.allCases { XCTAssertEqual(CourtGuide.lines(place: .net, corner: corner, lens: .wide).count, 4) }
         for name in CameraPlace.handles { XCTAssertTrue(CourtGuide.atNet.sees(Court.position(named: name)!), name) }
         for y in [0, Court.width] { XCTAssertTrue(CourtGuide.atNet.sees(Point2(x: -2, y: y))) }
         XCTAssertGreaterThan(CourtGuide.leastShare(.wide, .net), 0.1)
@@ -87,10 +86,6 @@ final class CalibrationTests: XCTestCase {
         let cells = CalibrationSolver.visibleCells(camera, width: 1920, height: 1080)
         XCTAssertTrue(cells.contains(Point2(x: 11.5, y: 5.5)))
         XCTAssertFalse(cells.contains(Point2(x: -4.5, y: 12.5)))
-    }
-
-    func testGuideShowsTheWholeCourtForBothCorners() {
-        for corner in CourtGuide.Corner.allCases { XCTAssertEqual(CourtGuide.lines(corner: corner, lens: .wide).count, 5) }
     }
 
     func testEveryCrossingHasAVietnameseName() {

@@ -16,8 +16,8 @@ struct WatchLine: Equatable, Sendable {
         self.readiness = readiness
     }
 
-    /// `status`: the last one, only while it is fresh.
-    init(availability: WatchLink.Availability, status: WatchStatus?) {
+    /// `status`: the last one, only while it is fresh. `wasRecording`: the last one said so, however old it is.
+    init(availability: WatchLink.Availability, status: WatchStatus?, wasRecording: Bool = false) {
         switch availability {
         case .unsupported: self.init("Máy này không dùng được với Apple Watch", symbol: "applewatch.slash", .info)
         case .notPaired: self.init("Chưa ghép đôi Apple Watch", symbol: "applewatch.slash", .warning)
@@ -27,8 +27,11 @@ struct WatchLine: Equatable, Sendable {
                 self.init(status)
             } else if availability == .reachable {
                 self.init("Đã kết nối với Watch", .good)
+            } else if wasRecording {
+                self.init("Mất liên lạc với Watch", detail: "Lần cuối Watch đang ghi, và nó vẫn tự ghi tiếp", symbol: "applewatch.slash", .warning)
             } else {
-                self.init("Chưa liên lạc được với Watch", detail: "Không biết Watch có đang ghi không", symbol: "applewatch.slash", .warning)
+                // With its screen off and nothing to record, the app there sleeps.
+                self.init("Watch chưa trả lời", detail: "App trên Watch đang ngủ, hoặc Watch ở xa", symbol: "applewatch.slash", .warning)
             }
         }
     }

@@ -8,7 +8,8 @@ enum CaptureAction: Equatable, Sendable {
     case markLines, lookAtOldLines, keepLines
     /// `reopen`: go on with the session that was stopped last. `lookBack`: see what was filmed so far, in a pause.
     case reopen, pause, goOn, lookBack
-    case stand(CameraPlace), turnTo(CourtGuide.Corner), use(CameraLens), checkFraming, lockFocus(Bool)
+    /// `stand`: where the phone stands now, on the court.
+    case stand(Point2), use(CameraLens), checkFraming, lockFocus(Bool)
     case save(Bool), tune, skipWatch(Bool)
     case drill(String), trial(String?)
     case dim(Bool), callWatch

@@ -73,7 +73,7 @@ struct DataQuality: Sendable {
     /// The phone may have been carried from one place to the other.
     private static func places(_ bundle: SessionBundle) -> String {
         let places = Set(bundle.calibrations.filter(\.hasLines).map(\.cameraPlace))
-        return CameraPlace.allCases.filter(places.contains).map { $0 == .corner ? "sau góc sân" : "ở lưới" }.joined(separator: " và ")
+        return CameraPlace.allCases.filter(places.contains).map { $0.title.lowercased() }.joined(separator: " và ")
     }
 
     private static func concern(_ sync: SyncRecord?) -> String? {

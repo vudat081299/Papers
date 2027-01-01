@@ -58,8 +58,7 @@ final class CaptureModel {
     var isHeld: Bool { keeper.pause == .player || keeper.isOpening }
     /// Not in a block of a trial: its strokes would lack their picture.
     var canPause: Bool { isRecording && !isHeld && recording?.hasRoomForParts == true && blocks.current?.startedAt == nil }
-    /// At the net only 1× shows the feet large enough.
-    var lens: CameraLens { app.settings.cameraPlace == .corner && app.settings.wideLens && CaptureDevices.hasUltraWide ? .ultraWide : .wide }
+    var lens: CameraLens { app.settings.lens }
     /// The Watch's own word when it is there, the player's choice otherwise.
     var isOnWrongWrist: Bool { (app.link.status?.wrist ?? app.settings.watchWrist) != (recording?.info.racketHand ?? app.settings.racketHand) }
 
@@ -142,12 +141,10 @@ final class CaptureModel {
         await open()
     }
 
-    func stand(_ place: CameraPlace) async {
-        guard phase == .ready, place != app.settings.cameraPlace else { return }
-        let before = lens
-        app.settings.cameraPlace = place
-        camera.moved()
-        if lens != before { await open() }
+    func stand(at spot: Point2) {
+        guard phase == .ready else { return }
+        app.settings.phoneSpot = spot
+        camera.stands(at: stand)
     }
 
     // MARK: Recording

@@ -23,6 +23,7 @@ Thử trên iPhone và Watch thật, theo thứ tự:
    - Lần mở đầu, Watch xin quyền ghi buổi tập và đọc nhịp tim. Máy đã cho quyền từ bản cũ cũng phải được hỏi lần nữa.
    - Quãng đường: đi bộ 100 m trong lúc ghi rồi so `distance_m`. Từ chối quyền ấy thì buổi vẫn ghi, trang Thể lực hiện –. Ghi tiếp một buổi: quãng đường phải cộng lại.
    - Mở Xem trực tiếp trên iPhone: Start từ iPhone, vung vài cú, mang Watch ra xa 10 giây rồi quay lại, Stop. Xem đường vẽ có mượt, cú hiện chậm bao lâu, buổi có đủ mẫu không. Lúc xem trực tiếp Watch chưa gửi file: đóng màn thì file phải tới ngay. Mở iPhone khi Watch đã ghi sẵn một mình, thử lại.
+   - Khoá màn Watch, hạ tay 2 phút lúc chưa bấm Start, rồi lúc đang ghi. Chưa Start: iPhone báo “Watch chưa trả lời”, bấm Start trên iPhone thì Watch phải tự dậy và ghi; thử cả nút ghi tiếp buổi vừa dừng. Đang ghi: iPhone phải vẫn nói “Watch đang ghi” và đường vẽ trực tiếp vẫn chạy; không thì là lỗi, gửi `watch-log.txt`.
    - Nhịp gửi trực tiếp (Cài đặt, mục Xem trực tiếp): mở Xem trực tiếp 20 phút ở nhịp 0,2 giây, rồi 1, rồi 5, mỗi lần bắt đầu cùng mức pin. Ghi pin Watch tụt. Xem đường vẽ có chạy đều không, có hay hiện “Đang chờ Watch” không.
      - Số “trễ” có đúng không: quay phim cả cổ tay lẫn màn iPhone, vung một cú, đếm giây tới lúc đường vẽ nhô lên. Số có chữ “khoảng” nghĩa là đồng hồ hai máy lệch nhau hay đường truyền chậm; ghi lại có hay gặp không.
      - Đổi nhịp lúc Watch đang ghi: đóng màn, đổi trong Cài đặt, mở lại. Độ trễ phải đổi theo.
@@ -56,8 +57,9 @@ Thử trên iPhone và Watch thật, theo thứ tự:
      - Cúi máy 0.5°, 1°, 2° (đo bằng app Thước đo), rồi xoay ngang chừng 2°: bao lâu thì báo, giờ báo có đúng không, Watch có rung không.
      - Chân máy ngoài gió 10 phút: số dòng `place:` trong `log.txt`.
      - Tạm dừng, không chạm máy, quay tiếp: không được báo. Tạm dừng, dời máy, quay tiếp: phải báo từ lúc tạm dừng.
-     - Đánh dấu vạch, Stop, hôm sau đặt lại máy: vạch cũ có được mời không, “Chỉnh lại” nhanh hơn kéo từ khung mẫu bao nhiêu.
+     - Đánh dấu vạch, Stop, hôm sau đặt lại máy: vạch cũ có được mời không, “Chỉnh lại” nhanh hơn kéo từ đầu bao nhiêu.
      - Kéo vạch ở 1× và 0,5×, và trên video: kéo bốn chấm gần đúng, bấm Dùng vạch này. Đếm bao nhiêu lần app hút được vào sơn, vạch vàng có trùng vạch sơn không, có lần nào hút sai không. Bấm giờ từ lúc bấm tới lúc vạch hiện. Thử cả sân đất nện hay sân có vạch môn khác nếu có.
+     - Chỗ đặt: kéo hình iPhone trên sân nhỏ bằng ngón tay, có trúng chỗ muốn không, trang có bị cuộn theo không; ở phần giới thiệu, kéo ngang có lật sang trang khác không. Đặt máy sau giữa vạch cuối, bên hông, cạnh lưới: vạch vẽ sẵn có gần vạch thật không, câu nói về chỗ ấy có đúng không.
      - Hình không thấy hết sân: máy sau góc 3 m, xoay để một góc bị cắt. Kéo chấm ấy ra nền đen: có dễ không, mất bao lâu, vạch vàng có trùng không; app nói thiếu góc nào có đúng không. Đứng ở hai chỗ đã đo bằng thước rồi so với bản đồ. Làm cả ở 1× và 0,5×.
      - Thêm nửa sân đối thủ: vạch nửa sân mình có bị lệch đi không, lúc chấm app phóng vào chỗ bóng rơi có đúng hơn không.
      - Mở lại vạch cũ khi máy chưa dời, rồi khi đã xoay chừng 1°: nút chính có đổi từ “Vẫn khớp” sang “Chỉnh lại” không.
@@ -88,5 +90,6 @@ Thử trên iPhone và Watch thật, theo thứ tự:
      - Lần 5 tốn hơn 4 rõ rệt mà không bắt thêm pha nào: đặt “Bằng hình” mặc định tắt.
      - Lần 6 không đỡ hơn 4 rõ rệt, hoặc có cú bị quay ở FPS thấp: đặt “Giảm số hình khi sân trống” mặc định tắt.
    - Lúc giảm hình đang bật: có cuộc gọi đến, rời app, Stop giữa buổi. Phim phải mở được, đủ hai phút cuối, hình và tiếng khớp.
+   - Ô “Đang lưu … hình/giây” lúc quay: so với số khung thật trong `frames.tfrm` ở ba lúc: đang đánh, đang nghỉ, sân trống. Máy nóng thì có hiện “máy không kịp” không.
    - Để sân trống hơn một phút, vẫn có tiếng nói chuyện hay bóng sân bên: `log.txt` phải ghi `the court is empty, 2 fps`, và bảng nhận diện hiện chừng 2 hình/giây. Hiện nhiều hơn là camera không nhận mức ấy.
    - Đang ở mức ấy thì bước vào: bảng nhận diện phải lên đủ hình trong khoảng một giây. Xem hình lúc đổi có bị đen, nhoè hay giật không.

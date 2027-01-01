@@ -40,18 +40,20 @@ Watch lo ghi đủ dữ liệu, không trả lời: không có tỷ lệ hỏng,
 - Thể lực: số không có là dấu – kèm lý do; vùng nhịp tim một màu từ nhạt tới đậm, không vùng nào là tốt hay xấu; hai quãng đường luôn để riêng.
 - Tỉ lệ vào sân luôn đi kèm tên loại cú, không bao giờ gộp nhiều loại.
 - Không có biểu đồ hỏng theo phút. Chỗ đứng đi kèm phần cú hỏng ở từng vùng.
-- Chấm: chỉ bấm cú hỏng, cuối cùng người chơi xác nhận các cú còn lại đã vào. App không tự ghi cú nào. Bật VoiceOver hay máy đặt ở lưới thì bấm từng cú; các loại cú khác cũng vậy.
+- Chấm: chỉ bấm cú hỏng, cuối cùng người chơi xác nhận các cú còn lại đã vào. App không tự ghi cú nào. Bật VoiceOver hay máy đứng trước mặt người chơi thì bấm từng cú; các loại cú khác cũng vậy.
 - Mọi video: chạm là dừng hoặc chạy, kéo ngang trên hình là tua, giữ ngón tay là chạy 2× cho tới khi nhấc. Video dài có thêm thanh tua dưới hình; đang chạy mà tua thì thả tay là chạy tiếp.
 - Clip mới bắt đầu 2 giây trước cú, nên tới lúc bóng được đánh, bấm là chấm cho cú trước, và nút nói rõ điều ấy. Sau đó mới là cú đang xem.
 - Mỗi lần ghi, một cú hay cả nhóm, đều hiện lại bằng chữ kèm Hoàn tác. Mở câu hỏi hay menu thì clip dừng, câu trả lời thuộc về cú lúc mở.
-- Chỗ đặt máy có hai: sau góc sân để thấy bóng rơi đâu, ở lưới để thấy động tác. Hình, lời, khung mẫu theo chỗ đã chọn; trái phải gọi theo hình. Chỗ đứng kém tin thì nói ngay cạnh số, không giấu.
+- Chỗ đặt máy là một điểm người chơi kéo tới trên sân nhỏ, đâu quanh sân cũng được, áng chừng thôi. Không bắt chọn góc hay cột. Mỗi chỗ nhiều nhất một câu: điều quan trọng nhất cần biết ở đó. Chỗ nên đặt là chỗ hình iPhone đứng sẵn.
+- Trái phải trong lúc kéo vạch gọi theo hình. Chỗ đứng kém tin thì nói ngay cạnh số, không giấu.
 - iPhone: đỉnh màn xanh rất đậm chứa câu trả lời hoặc hình chính, dưới là trang xám ấm. Dùng `HeroPage`, `PagePart`; không xếp thẻ có viền.
 - Không nền trắng tinh, không nền hay nút xanh lá vừa. Nút chính xanh rất đậm; trên nền tối thì trắng.
 - San hô là cú hỏng, xanh ngọc là cú vào, hổ phách là cảnh báo, vàng bóng tennis là cú đã Mark, đỏ chỉ dùng cho việc quay.
 - Trên dải đoạn có bóng, xanh ngọc là lúc có bóng, xám là lúc nghỉ còn trong video.
 - Màu không bao giờ là dấu hiệu duy nhất: hỏng có dấu ×, sọc, hoặc khe hở.
 - Đang quay mà có nhiều điều cần nói thì xếp theo: việc phải làm, cảnh báo, máy bị xê dịch, rồi mới tới bảng nhận diện.
-- Tính năng mới không thêm kiểu ô mới lên màn quay: điều cần biết là một `FieldPill`, việc bấm được là một nút `fieldGlassCompact`. Màn quay yên ổn chỉ có đồng hồ, nhãn Watch, nhãn pin, nút vạch sân và ba nút dưới cùng.
+- Màn quay yên ổn luôn có số hình đang lưu: dòng to là số đang lưu, dòng nhỏ là số đã cài và lý do nếu ít hơn (`RateNote`). App tự giảm thì chữ màu bóng, máy không kịp thì hổ phách.
+- Tính năng mới không thêm kiểu ô mới lên màn quay: điều cần biết là một `FieldPill`, việc bấm được là một nút `fieldGlassCompact`. Màn quay yên ổn chỉ có đồng hồ, nhãn Watch, số hình đang lưu, nhãn pin, nút vạch sân và ba nút dưới cùng.
 - Bảng nhận diện (`SensePanel`), và công tắc của nó ở Cách quay: chỉ có khi bật tiết kiệm. Trước Start và đang quay đều thu thành một nhãn (`SenseNote`), chạm mới mở cả bảng. Chữ nhỏ trên nền tối, dòng nào đang thấy thì chữ màu bóng. Khung người và đường bóng vẽ thẳng lên hình.
 - Màn đen lúc quay: không viền, không nền màu, nhiều nhất một dòng chữ mờ: cảnh báo nếu có, không thì dòng của bảng nhận diện khi bảng đang bật. Cảnh báo không giữ màn sáng; chỉ camera đã ngừng quay mới hiện cảnh báo lớn. Chạm lần đầu chỉ bật sáng, lúc ấy cảnh báo hiện đầy đủ. Trước khi tối, màn quay đã nói: màn tối vẫn quay, đừng khoá máy.
 - Trang Cách quay trong Cài đặt: người chơi chỉ thấy vài mục chính, các số để dò chỉnh nằm sau “Chỉnh kỹ hơn”. Mở từ màn camera thì hiện hết.
@@ -97,4 +99,5 @@ Cùng một loại giao diện thì dùng cùng một component. Nằm ở `app/
 | Chú thích của hình | `LegendRow`, `LegendEntry` |
 | Video, ảnh chụp, hình camera | `roundedPicture()` |
 | Watch: hộp tự có nền, đứng trong danh sách | `bareRow()` |
-| Nhãn trên màn quay | `FieldPill` |
+| Nhãn trên màn quay | `FieldPill`; số hình đang lưu thì `RateNote` |
+| Sân nhìn từ trên | `CourtSurface`; kéo chỗ đặt máy thì `PhoneOnCourt` |

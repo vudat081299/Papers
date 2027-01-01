@@ -12,13 +12,13 @@ struct FramingCheck: Equatable, Sendable {
     private var least: Double { CourtGuide.leastShare(lens, place) }
     var isGood: Bool { !feetCut && (heights.first ?? 0) >= least }
 
-    static func request(_ place: CameraPlace) -> String { "Nhờ người chơi đứng giữa \(place.baseline) rồi kiểm tra." }
+    static let request = "Nhờ người chơi đứng giữa vạch cuối phía bạn rồi kiểm tra."
 
     var message: String {
-        guard let tallest = heights.first else { return "Chưa thấy ai trong hình. " + Self.request(place) }
+        guard let tallest = heights.first else { return "Chưa thấy ai trong hình. " + Self.request }
         if feetCut { return "Chân người chơi bị cắt khỏi hình. \(place == .corner ? "Lùi máy ra sau hoặc chếch" : "Chếch") máy xuống." }
         guard isGood else {
-            return "Người chơi hơi nhỏ: cao \(Format.percent(tallest)) khung hình, nên từ \(Format.percent(least)). Đặt máy gần hơn."
+            return "Người chơi hơi nhỏ: cao \(Format.percent(tallest)) khung hình, nên từ \(Format.percent(least)). Đặt máy gần hơn\(lens == .ultraWide && place == .net ? ", hoặc dùng 1×" : "")."
         }
         return "Tốt: thấy đủ người chơi từ đầu tới chân."
     }

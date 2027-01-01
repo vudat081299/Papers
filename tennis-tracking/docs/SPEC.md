@@ -34,7 +34,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"/"thinned"`: đủ hình, đã bỏ hẳn lúc nghỉ, hay chỗ nào cũng có hình nhưng lúc nghỉ hoặc lúc sân trống thưa hơn; `from_t, to_t`: lúc bấm Start đầu tiên, Stop cuối cùng; có thể có `paused_s`: tổng số giây ở giữa mà người chơi đã tạm dừng hay đã dừng rồi ghi tiếp; `options`: cách quay người chơi đã chọn, xem mục 4, Quay tiết kiệm; `without_watch: true` khi người chơi quay không cần Watch |
 | `plays.json` | iPhone | `config`, `hits: [t_video]`, `plays: [{start_t, end_t, hits, strokes, sure}]`, giờ video; xoá làm lại được |
 | `curves.json` | iPhone | `from_s, step_s, wrist_from_s, wrist_step_s, curves: [{event_id, t_watch, curve, snap_s, wrist, height_deg, roll_deg}]`: đường cong tốc độ, lúc giật, đường cổ tay và tư thế tay của mọi cú (trừ `none`), như ở mục 7; chỉ có khi Watch ở tay cầm vợt; xoá làm lại được |
-| `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m, place, snapped}`; `snapped: true` khi app đã kéo vạch vào vạch sơn: `points` là bốn chấm kéo được, nằm trên các vạch ấy, không phải chỗ người chơi kéo, nên `rms_m` gần 0 và không nói gì; không kéo thì không có khoá này, và `points` là các chấm người chơi đã kéo, bốn điểm thì `rms_m` luôn bằng 0; điểm trong `points` có thể nằm ngoài hình; `place` là `corner` (sau góc sân) hay `net` (ở lưới, nhìn về người chơi), thiếu là `corner`; mục báo máy đã đổi chỗ có thêm `unknown`, `settled_t`, xem mục 4, Máy bị xê dịch |
+| `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m, place, snapped}`; `snapped: true` khi app đã kéo vạch vào vạch sơn: `points` là bốn chấm kéo được, nằm trên các vạch ấy, không phải chỗ người chơi kéo, nên `rms_m` gần 0 và không nói gì; không kéo thì không có khoá này, và `points` là các chấm người chơi đã kéo, bốn điểm thì `rms_m` luôn bằng 0; điểm trong `points` có thể nằm ngoài hình; `place` là `corner` (máy nhìn từ phía sau người chơi) hay `net` (nhìn từ phía trước), thiếu là `corner`; mục báo máy đã đổi chỗ có thêm `unknown`, `settled_t`, xem mục 4, Máy bị xê dịch |
 | `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
 | `strokes.json` | model | `model_version, config` (hằng số đã dùng; đổi thì app gọi tên lại)`, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
 | `labels.json` | người | mảng `{event_id, t_watch, kind, deleted, author, updated_at}`; model không bao giờ ghi vào |
@@ -299,7 +299,7 @@ Chi tiết để hai bên ra cùng số:
   - Chuỗi cú không rõ (máy bắn bóng, sân bên ồn): nhận vỗ tay khi biết giờ Unix hoặc có ≥ 2 cặp, và số cú trùng ở độ lệch ấy không thua rõ chỗ nhiều nhất (cùng công thức 1.5·√).
   - Còn lại: ba cặp vỗ tay `ok` ở đúng giờ Unix thì nhận, vì micro có thể không nghe được cú nào; không thì `failed`, người chơi khớp bằng tay.
 - Kalman: tốc độ đầu là 0, độ lệch chuẩn 3 m/s; nhiễu là gia tốc không đổi trong mỗi bước. Đứt quãng trên 1 s thì bắt đầu đường mới, và không có tốc độ ở trong quãng đứt.
-- Máy ở lưới: khung người chạm mép dưới của cả hình (cách ≤ 1% bề cao) thì không thấy chân, không dùng để đo chỗ đứng, vì người chơi có thể đứng gần máy hơn mép hình nhiều mét. Máy sau góc sân: chỉ lấy mép hình làm chân khi chỗ ấy trên sân nằm sau vạch cuối, sát chỗ người chơi lùi lại; mép rơi vào trong sân thì cũng bỏ.
+- Máy ở phía trước (`net`): khung người chạm mép dưới của cả hình (cách ≤ 1% bề cao) thì không thấy chân, không dùng để đo chỗ đứng, vì người chơi có thể đứng gần máy hơn mép hình nhiều mét. Máy ở phía sau (`corner`): chỉ lấy mép hình làm chân khi chỗ ấy trên sân nằm sau vạch cuối, sát chỗ người chơi lùi lại; mép rơi vào trong sân thì cũng bỏ.
 - Khung người chạm mép vùng tìm mà mép ấy nằm trong hình (cách ≤ 2% bề rộng, bề cao của vùng) là khung bị cắt: không dùng để đo chỗ đứng. Người ấy được tìm lại một lần trong vùng quanh họ.
 - Mất dấu người:
   - Bộ bám đứng yên ở trạng thái mất dấu tới khi được gọi `reset`.
@@ -335,11 +335,26 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 
 ### Chỗ đặt máy
 
-`near_*` luôn là nửa sân người chơi đứng, dù máy ở đâu; `left`, `right` luôn là trái, phải của người đứng sau vạch cuối ấy và nhìn về lưới. Vì vậy vùng đứng, độ sâu, `isFar` và trang web không cần biết máy đặt ở đâu. Ở lưới, giao diện gọi trái phải theo hình người dùng thấy rồi ghi tên theo toạ độ sân. Đổi sân thì phải quay máy và đánh dấu lại vạch.
+`near_*` luôn là nửa sân người chơi đứng, dù máy ở đâu; `left`, `right` luôn là trái, phải của người đứng sau vạch cuối ấy và nhìn về lưới. Vì vậy vùng đứng, độ sâu, `isFar` và trang web không cần biết máy đặt ở đâu. Máy ở phía trước người chơi thì giao diện gọi trái phải theo hình người dùng thấy rồi ghi tên theo toạ độ sân. Đổi sân thì phải quay máy và đánh dấu lại vạch.
 
-| | Sau góc sân (`corner`) | Ở lưới (`net`) |
+Người chơi kéo hình iPhone trên một sân nhỏ tới chỗ đặt (`PhoneOnCourt`), đâu quanh sân cũng được, áng chừng. App nhớ một điểm theo toạ độ sân (`AppSettings.phoneSpot`); chưa kéo lần nào thì là sau góc sân phía tay cầm vợt, 6 m ở 0.5×, 7 m ở 1×. Code: `CourtGuide.Stand`.
+
+| Từ điểm ấy | Cách |
+|---|---|
+| Điểm nằm trên sân | đẩy ra cạnh sân gần nhất, cách 0.5 m; xa nhất 8 m sau vạch cuối, 4.5 m ngoài biên |
+| Hướng nhìn | coi như máy quay về (2; 5.485), giữa nửa sân người chơi gần vạch cuối |
+| `place` | `x` ≤ 2: `corner`; hơn: `net`. Cũng là lúc trái của sân còn nằm bên trái hình hay không |
+| Vạch vẽ sẵn để kéo | bốn chấm mà camera lỗ kim đứng ở đó, cao 2 m, sẽ thấy. Chấm nào rơi quá 20% ngoài hình thì vẽ như máy lùi ra xa hơn, để tay với tới |
+| Cách chỗ lúc đánh dấu hay kiểm người hơn 3 m, hoặc `place` đổi | coi như máy đã mang đi: bỏ vạch đang có và lần kiểm người |
+| Bên kia lưới hơn 1.5 m | cảnh báo chỗ đứng có thể lệch 1–3 m (từ hình học: 6 điểm ảnh ở giữa vạch cuối phủ 0.7–3.5 m), không chặn |
+| Hình có thể không thấy đủ nửa sân và 2 m sau vạch cuối | nhắc lùi máy, hoặc dùng 0.5× |
+| `net` | nhắc khó thấy bóng rơi bên kia, nên cao 2–3 m; đang 0.5× mà 1× cũng thấy đủ thì mời dùng 1× |
+
+Hai chỗ nên đặt:
+
+| | Sau góc sân (`corner`) | Cạnh cột lưới (`net`) |
 |---|---|---|
-| Chỗ đặt | sau góc sân 6 m (0.5×), 7 m (1×), cao 2 m | cạnh cột lưới, cao 3 m nếu dựng được, ít nhất 2 m, trên chân máy hay gậy nối (cột chỉ cao 1.07 m), nhìn về giữa vạch cuối; chỉ 1× |
+| Chỗ đặt | sau góc sân 6 m (0.5×), 7 m (1×), cao 2 m | cạnh cột lưới, cao 3 m nếu dựng được, ít nhất 2 m, trên chân máy hay gậy nối (cột chỉ cao 1.07 m), nhìn về giữa vạch cuối; nên 1× |
 | Giao điểm thấy được | gần hết 21 điểm | 8: năm trên vạch cuối, ba trên vạch giao bóng |
 | rms của các điểm `near_…` quá mức này thì báo “Chưa đạt”, không chặn | 0.35 m | 0.25 m |
 
@@ -347,10 +362,10 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 
 #### Đánh dấu vạch
 
-Màn hình thu nhỏ ảnh trên nền đen và vẽ vạch của **nửa sân người chơi** với bốn chấm kéo được: hai đầu vạch cuối (biên đôi), hai đầu vạch giao bóng (biên đơn), ở mọi chỗ đặt (`CameraPlace.handles`). Bắt đầu từ khung mẫu của chỗ đặt và ống kính; đã có vạch thì từ vạch ấy.
+Màn hình thu nhỏ ảnh trên nền đen và vẽ vạch của **nửa sân người chơi** với bốn chấm kéo được: hai đầu vạch cuối (biên đôi), hai đầu vạch giao bóng (biên đơn), ở mọi chỗ đặt (`CameraPlace.handles`). Bắt đầu từ vạch vẽ sẵn theo chỗ đặt và ống kính; đã có vạch thì từ vạch ấy.
 
 - Chấm ngoài hình thì kéo ra nền đen. Nền luôn chừa 12% bề rộng ảnh quanh ảnh và các chấm; thả tay thì ảnh tự nhỏ lại nếu cần (`PictureBoard`).
-- “Thêm nửa sân đối thủ”, không bắt buộc: thêm hai góc xa, đặt sẵn ở chỗ bốn chấm kia chỉ tới; phép đổi là bình phương tối thiểu trên sáu điểm. Máy ở lưới không có, vì nửa ấy ở sau máy. Không thêm thì chỉ vẽ vạch tới lưới (`CalibrationRecord.fitsFarHalf`): từ bốn chấm lệch 4 / 8 điểm ảnh, góc xa lệch chừng 12–16 / 24–32 điểm ảnh ở mức giữa (mô phỏng), đủ thấy bằng mắt.
+- “Thêm nửa sân đối thủ”, không bắt buộc: thêm hai góc xa, đặt sẵn ở chỗ bốn chấm kia chỉ tới; phép đổi là bình phương tối thiểu trên sáu điểm. Máy ở phía trước người chơi thì không có; máy ở hông mà hai góc ấy nằm quá xa ngoài hình cũng không. Không thêm thì chỉ vẽ vạch tới lưới (`CalibrationRecord.fitsFarHalf`): từ bốn chấm lệch 4 / 8 điểm ảnh, góc xa lệch chừng 12–16 / 24–32 điểm ảnh ở mức giữa (mô phỏng), đủ thấy bằng mắt.
 - “Dùng vạch này”: thử `snap` (mục Dò vạch sân). Chắc thì hiện vạch đã kéo để người chơi xem, bấm lần nữa là dùng; “Kéo lại” là về vạch của mình, và app không kéo nữa. Không chắc thì dùng ngay vạch người chơi kéo.
 - Không hỏi lại điểm nào, không đòi số điểm, không chặn theo sai số: ngón tay lệch vài điểm ảnh là thường, và hình không cần thấy hết sân.
 - Khung bị lật hay chéo (có chấm nằm sau camera) thì không đi tiếp được.
@@ -380,10 +395,10 @@ Sai chỗ đứng, **mô phỏng**. Nhiễu chân người chỉnh cho khớp s�
 | Cột lưới, 2 m, 0.5× | 0.21–0.67 | 0.6–2.2 | 23–56% |
 
 - Sáu điểm so với đủ tám, sai chạm 2 điểm ảnh, cao 2 m, 1×: riêng phần sai do chạm vạch tăng 1.2 lần ở mức giữa, 1.3 lần ở p95; tính cả nhiễu chân thì chỉ 1.00–1.04 lần, bộ sáu điểm xấu nhất 1.04–1.07 lần.
-- Ở 0.5× người chơi chỉ cao 8% khung hình (1×: 15%), mà 1× đã thấy đủ tám điểm và chỗ đứng sau vạch, nên ở lưới app chỉ dùng 1×.
+- Ở 0.5× người chơi chỉ cao 8% khung hình (1×: 15%), mà 1× đã thấy đủ tám điểm và chỗ đứng sau vạch, nên ở lưới nên dùng 1×; chọn 0.5× thì app nhắc, không chặn.
 - App ước sai số của từng buổi từ `homography`: số mét mà 6 điểm ảnh theo chiều dọc phủ ở giữa vạch cuối. Tới 0.25 m: không nói gì. Tới 0.4 m: báo tới một phần ba số cú có thể sai vùng. Hơn nữa: báo tới một nửa, và đòi nâng máy. Báo ở màn chuẩn bị quay, ở phần đứng đâu thì hỏng và ở độ tin dữ liệu.
 - Xếp sai vùng không phụ thuộc cú vào hay hỏng nên làm mờ khác biệt giữa các vùng chứ không tạo ra khác biệt giả. Lời khuyên vì thế vẫn dùng các buổi ấy.
-- Ở lưới, hình không thấy bóng rơi đâu: màn chấm nhắc điều ấy và không tự coi cú không bấm là vào. Trên sân thì bấm Mark khi vừa hỏng.
+- Máy ở phía trước (`net`), hình không thấy bóng rơi đâu: màn chấm nhắc điều ấy và không tự coi cú không bấm là vào. Trên sân thì bấm Mark khi vừa hỏng.
 
 ### Máy bị xê dịch
 
@@ -486,6 +501,15 @@ Tự tắt màn hình (`ScreenRest`): đủ số giây không ai chạm, đếm 
 **Pha bóng** (`RallyState`): dấu cách dấu trước không quá `play_end_s` thì cùng pha; pha cần đủ `min_signs` cú khác nhau. Cùng một nguồn cách nhau dưới 0.4 giây, hai nguồn khác nhau cách nhau dưới 1 giây (hai đồng hồ lệch nhau) thì là một cú. Tiếng không phải bóng không bao giờ thành pha. Dấu của cách nhận đã tắt (`uses_*`) thì bỏ qua, ở cả bảng nhận diện lẫn lúc giữ hình.
 
 Bảng nhận diện là đoán của lúc ấy; cách giữ hình thì quyết định sau. Mỗi dấu được dùng, mỗi tiếng bị loại, mỗi lần vào và ra pha lúc đang quay được ghi vào `log.txt`.
+
+**Số hình đang lưu** (`FilmRate`, hiện trên màn quay khi màn còn sáng và không có báo động, cả khi tắt tiết kiệm), xét theo thứ tự:
+
+| Khi | Hiện |
+|---|---|
+| camera đang ở `empty_fps` | `empty_fps`, hoặc `rest_fps` nếu nhỏ hơn và phim cũng đang bỏ bớt lúc nghỉ; “đang giảm vì sân trống” |
+| phim đang bỏ bớt lúc nghỉ, phần phim này đã quá 60 giây, không trong lượt thử, lúc này không có pha bóng nào, và cách nhận chính (tiếng, hay hình khi tắt tiếng) còn báo trong 10 giây qua | `rest_fps`, “đang giảm vì nghỉ”. Là đoán của lúc ấy: Watch báo muộn một cú thì đoạn đó vẫn giữ đủ hình |
+| 3 giây liền phim nhận dưới 80% `fps` | số đo được, “máy không kịp” |
+| còn lại | `fps` |
 
 **Sân trống** (`CameraPace`, chỉ khi đang quay). Camera xuống `empty_fps` khi có đủ mọi điều sau; thiếu một điều thì quay đủ hình:
 
@@ -638,7 +662,7 @@ Ba định nghĩa dùng chung, mọi màn hình theo:
 - BQ7, thứ tự lượt trước khi xáo: theo lúc chơi, tức phiên xếp theo `started_at`, trong phiên theo vị trí trong `blocks.json`; lượt đánh lại nằm ở chỗ bản ghi sau cùng.
 - BQ7, phép tính: thống kê là hiệu trung bình tỷ lệ vào sân theo lượt (`new − old`). Xáo nhãn giữa các lượt 10,000 lần, `p = (số lần |hiệu| ≥ |hiệu thật| − 1e-12, cộng 1) / 10,001`. Số ngẫu nhiên: SplitMix64, xáo Fisher–Yates từ cuối về đầu, `j = next() % (i + 1)`. Chưa đủ 13 lượt mỗi cách: `not_enough`, không hiện hiệu số. `p` < 0.05: `works` hoặc `worse`; còn lại `unclear`. App vẽ thêm các hiệu số của chính 10,000 lần xáo ấy (`compare`, chỉ có ở Swift): mỗi cột rộng một số lẻ bước, một bước là `(1/lượt mới + 1/lượt cũ) / số cú của lượt dài nhất`, hiệu thật nằm giữa một cột; `p` không đổi.
 - Lượt đã đánh mà không có cú nào rõ kết quả thì đánh lại được, giữ nguyên chỗ và cách đánh đã bốc thăm. App không có nút đánh lại cho lượt đã có kết quả rõ.
-- Khối lượng tuần: nhắc khi số cú 7 ngày qua, bớt đi một buổi trung bình, vượt 1.5 × trung bình các tuần trọn trước đó.
+- Khối lượng tuần: nhắc khi số cú 7 ngày qua, bớt đi một buổi trung bình, vượt 1.5 × trung bình các tuần trọn trước đó. Chỉ xét 4 tuần gần nhất, và phải chơi được ít nhất 3 tuần trọn.
 - BQ6: chỉ so các buổi cùng một bài tập (tên bài cắt khoảng trắng); buổi không ghi bài thì không so. So tỷ lệ vào sân của cú thuận tay và tốc độ vung trung vị của cú thuận tay (app iPhone thêm trái tay). Mỗi buổi, kể cả buổi đang xét, cần ≥ 30 cú cho con số ấy; dưới 10 buổi trước: `not_enough`. Khác thường khi lệch khỏi trung vị các buổi trước quá `max(3 × 1.4826 × MAD, 2 × noise)`. Tỷ lệ tính trên thang logit, `ln((k + 0.5)/(n − k + 0.5))` với `k` cú vào trong `n`, và `noise` chia cho `p(1 − p)`: tính thẳng trên phần trăm thì mốc trên thường vượt 100%, ngày hay không bao giờ được báo. Hai mốc đổi ngược về tỷ lệ của `n` cú, kẹp trong [0, 1]. `noise` của một tỷ lệ: `√(p(1−p)·(1/n + 1/N))`, `p` là trung vị cũ kẹp trong [0.01, 0.99], `n` cú buổi này, `N` tổng số cú các buổi trước. `noise` của tốc độ vung: `1.2533 × (q3 − q1)/1.349 × √(1/n + 1/N)` với q1, q3 của buổi này. Mô phỏng tỷ lệ vào sân, 10 buổi trước, 60 cú mỗi buổi: phong độ không đổi thì báo nhầm 2–3% số buổi; phong độ từng ngày dao động 5 điểm % thì 4–5%, 10 điểm thì 6–8%.
 - BQ8: chỉ khi BQ4 ra `more_misses`: `saved` = tổng của `p(running = 1) − p(running = 0)` trên các cú đang chạy.
 - BQ2: đầu trang một buổi luôn vẽ từng cú trên sân, dù nhiều hay ít. Phần “Đứng ở đâu” đếm cú theo ô 1 m, chỉ khi có ≥ 30 cú có vị trí. BQ3: dưới 30 cú cùng loại thì ghi “chưa rõ”. Watch không đeo ở tay cầm vợt thì không hiện tốc độ vung và không so buổi bằng tốc độ vung; BQ4 vẫn dùng nó làm yếu tố điều chỉnh.
@@ -702,7 +726,7 @@ public struct BlockStart { mutating func follow(_: BlockCue?, at: Double);  func
 public struct MinuteSeries { init(minutes: Double, strokes: [(minute: Double, isMiss: Bool)], marks: [Double]);  let ticks: [Tick] }   // vòng buổi chơi
 public struct PlaySummary { init(progress: RecordingProgress, marks: [Double], measuresSwing: Bool);  let swings: Int?;  let series: MinuteSeries }
 public enum PlayFace { case marked, claps, block, alarm, playing }   // trang đầu của Watch lúc đang chơi
-public enum ClockSync { static func fit(watch: [[Double]], video: [[Double]]) -> SyncRecord
+public enum ClockSync { static func fit(watch: [[Double]], video: [[Double]], allowed: (Double) -> Bool = mọi độ lệch) -> SyncRecord
   static func alignStrokes(watch: [Double], video: [Double], maxShift: Double) -> StrokeMatch?   // offset, matches, runnerUp, isClear
   static func resolve(watchClaps: [[Double]], videoClaps: [[Double]], watchStrokes: [Double], videoHits: [Double],
                       expected: Double, knowsRealTime: Bool) -> SyncRecord }
@@ -749,7 +773,7 @@ public enum SwingCurve { static func make(_: [MotionSample], around: Double) -> 
 
 public struct ShotRow { … }
 public enum ShotTable { static func build(session: SessionInfo, strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord],
-  positions: [PositionRecord], startT: Double) -> [ShotRow] }
+  positions: [PositionRecord], startT: Double, filmed: Set<String>? = nil) -> [ShotRow] }
 public enum MissAnalysis { static func run(_: [ShotRow]) -> MissReport }          // BQ4, BQ8
   // cũng trong MissAnalysis: static func fatigue(_: [ShotRow]) -> FatigueReport { verdict, n, sessions, coefficient?, ciLow?, ciHigh?, available, nextLook?, unfinished }   // BQ5
 public struct AdviceStroke { id, t, kind, outcome?, depthM?, runMPS?, way?, isMarked, canWatch, filmed? }                 // mục Lời khuyên; way: id của nhóm, "odd", hoặc trống

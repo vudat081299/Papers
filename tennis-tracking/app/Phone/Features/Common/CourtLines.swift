@@ -5,8 +5,6 @@ import TennisCore
 @MainActor
 struct CourtLines: View {
     let lines: [(Point2, Point2)]
-    /// Where the lines should come, not where they are.
-    var isGuide = false
     /// Crossings that were marked, in the same units.
     var taps: [Point2] = []
 
@@ -17,9 +15,8 @@ struct CourtLines: View {
                 path.move(to: CGPoint(x: a.x * size.width, y: a.y * size.height))
                 path.addLine(to: CGPoint(x: b.x * size.width, y: b.y * size.height))
             }
-            let dash: [CGFloat] = isGuide ? [8, 6] : []
-            context.stroke(path, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: isGuide ? 3.5 : 5, lineCap: .round, dash: dash))
-            context.stroke(path, with: .color(isGuide ? .white : Palette.ball), style: StrokeStyle(lineWidth: isGuide ? 2 : 2.5, lineCap: .round, dash: dash))
+            context.stroke(path, with: .color(.black.opacity(0.55)), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+            context.stroke(path, with: .color(Palette.ball), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             for tap in taps {
                 let dot = Path(ellipseIn: CGRect(x: tap.x * size.width - 4, y: tap.y * size.height - 4, width: 8, height: 8))
                 context.fill(dot, with: .color(.white))
