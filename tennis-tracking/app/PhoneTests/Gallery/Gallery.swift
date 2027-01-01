@@ -149,8 +149,8 @@ private struct TopSheet: View {
                 .padding(.horizontal, Space.page)
             } compact: {
                 HStack {
-                    SessionRing(series: Self.series).frame(width: 52, height: 52)
-                    SessionRing(series: Self.short).frame(width: 52, height: 52)
+                    SessionRing(series: Self.series).frame(width: SessionRing.small, height: SessionRing.small)
+                    SessionRing(series: Self.short).frame(width: SessionRing.small, height: SessionRing.small)
                     Text("Thứ Hai, 12 tháng 1").font(.headline)
                     Spacer()
                 }

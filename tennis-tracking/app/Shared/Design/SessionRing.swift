@@ -5,6 +5,9 @@ import TennisCore
 /// is the share of recorded misses, set apart by a gap so that it reads without colour. The ground is always dark.
 @MainActor
 struct SessionRing: View {
+    /// Beside a title.
+    static let small: CGFloat = 44
+
     let series: MinuteSeries
     /// Of the ticks, while the session is still worked on.
     var progress: Double?
@@ -124,7 +127,8 @@ private struct RingShape {
         let side = min(size.width, size.height)
         centre = CGPoint(x: size.width / 2, y: size.height / 2)
         isSmall = side < 100
-        width = max(1.4, side * 0.0185)
+        // Thinner than this nothing is seen, thicker the minutes of the ring beside a title touch.
+        width = max(1.2, side * 0.0185)
         reach = side * share
         base = side / 2 - width / 2 - reach
     }
