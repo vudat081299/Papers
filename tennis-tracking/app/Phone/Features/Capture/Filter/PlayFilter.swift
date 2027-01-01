@@ -49,7 +49,7 @@ struct PlayFilter {
         switch news {
         case .heard(let range): known[.sound, default: Coverage()].add(range)
         case .watched(let range): known[.picture, default: Coverage()].add(range)
-        case .people, .sound, .ball, .swings: break
+        case .people, .sound, .ball, .swings, .flights: break
         }
     }
 

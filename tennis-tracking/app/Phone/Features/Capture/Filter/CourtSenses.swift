@@ -19,7 +19,9 @@ final class CourtSenses: @unchecked Sendable {
     private let judge = SoundJudge()
     private let balls = BallWatcher()
     private var options = CaptureOptions()
-    private var path = BallPath(nil)
+    private var path: BallPath?
+    private var tally = FlightTally()
+    private var isStill: @Sendable () -> Bool = { true }
     private var sound = SoundSense()
     // The clock of the film can jump, also back, when another session begins.
     private var isLooking = false
@@ -40,8 +42,13 @@ final class CourtSenses: @unchecked Sendable {
 
     func use(_ options: CaptureOptions) { self.options = options }
 
-    /// Only what flies over the court is a ball, once its lines are marked.
+    /// Only what flies over the court is a ball, so without its lines none is looked for.
     func use(_ calibration: CalibrationRecord?) { path = BallPath(calibration) }
+
+    /// Asked before every picture that is searched, because a moving phone makes everything fly. Feeling it costs far less than the search.
+    func use(stillness: @escaping @Sendable () -> Bool) { isStill = stillness }
+
+    private(set) var ballPause: BallPause?
 
     // MARK: What comes in
 
@@ -86,16 +93,27 @@ final class CourtSenses: @unchecked Sendable {
         let isNew = watchedSince == nil || abs(time - lastWatched) > Self.longestBreak
         if isNew { watchedSince = time }
         lastWatched = time
+        guard let path else { return pause(.noLines) }
+        guard isStill() else { return pause(.moving) }
+        ballPause = nil
         isWatching = true
         balls.watch(sample, isNew: isNew) { [weak self] flights in
-            self?.queue.async { self?.watched(flights, at: time) }
+            self?.queue.async { self?.watched(flights, by: path, at: time) }
         }
     }
 
-    private func watched(_ flights: [BallWatcher.Flight]?, at time: Double) {
+    /// The stretch stays unknown, and its pictures are kept when nothing else tells.
+    private func pause(_ reason: BallPause) { (ballPause, watchedSince) = (reason, nil) }
+
+    private func watched(_ flights: [BallWatcher.Flight]?, by path: BallPath, at time: Double) {
         isWatching = false
         guard let flights, let since = watchedSince else { return watchedSince = nil }
-        for flight in flights where path.isBall(flight.points, confidence: flight.confidence) {
+        let verdicts = path.verdicts(flights.map { ($0.points, $0.confidence, $0.seconds) })
+        for (flight, verdict) in zip(flights, verdicts) { tally.add(verdict, of: flight.id) }
+        if let line = tally.line(at: time) { onNews(.flights(line)) }
+        // All of them are forgotten: a new request begins with the next picture.
+        if verdicts.contains(.shake) { return watchedSince = nil }
+        for (flight, verdict) in zip(flights, verdicts) where verdict == .ball {
             onNews(.ball(path: flight.points, at: min(max(flight.start, since), time)))
         }
         onNews(.watched(since...max(since, time)))

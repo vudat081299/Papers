@@ -12,6 +12,7 @@ struct SenseReport: Equatable, Sendable {
     var sound: CourtSound?
     var ballPath: [CGPoint] = []
     var ballAt: Double?
+    var ballPause: BallPause?
     var swingAt: Double?
     /// Every swing before this moment was told.
     var swingsUntil: Double?
@@ -56,6 +57,7 @@ struct SenseBoard {
 
     /// Returns what is worth a line in the log: every new sign, and every sound that was none.
     mutating func take(_ news: SenseNews) -> [String] {
+        if case .flights(let line) = news { return [line] }
         switch news {
         case .people(let people, let time): (report.people, report.lookedAt) = (people, time)
         case .sound(let sound): report.sound = sound
@@ -63,6 +65,7 @@ struct SenseBoard {
         case .swings(let swings): (report.swingAt, report.swingsUntil) = (swings.times.max() ?? report.swingAt, swings.until)
         case .heard(let range): if options.usesSound { knownUntil = range.upperBound }
         case .watched(let range): if !options.usesSound { knownUntil = range.upperBound }
+        case .flights: break
         }
         return news.signs.filter { rally.add($0) }.map { sign in
             var line = "\(sign.isSure ? "sign" : "no ball"): \(sign.source.rawValue) at \(Self.text(sign.t))"
@@ -77,7 +80,8 @@ struct SenseBoard {
     mutating func store(at time: Double) { stored.append(time) }
 
     /// Asked with every picture; answers twice a second. `thinsRests`: the film leaves pictures out now when nobody plays. `line`: a play began or ended.
-    mutating func see(at now: Double, level: Double?, seemsEmpty: Bool = false, thinsRests: Bool = false, backlog: FilmBacklog? = nil) -> (report: SenseReport, line: String?)? {
+    mutating func see(at now: Double, level: Double?, ballPause: BallPause? = nil, seemsEmpty: Bool = false, thinsRests: Bool = false,
+                      backlog: FilmBacklog? = nil) -> (report: SenseReport, line: String?)? {
         pictures.append(now)
         firstPicture = firstPicture ?? now
         guard now - lastReport >= Self.reportEveryS || now < lastReport else { return nil }
@@ -89,6 +93,7 @@ struct SenseBoard {
         let wasPlaying = !report.playingBy.isEmpty
         report.now = now
         report.level = level
+        report.ballPause = ballPause
         report.seemsEmpty = seemsEmpty
         report.backlog = backlog
         report.framesPerSecond = pictures.count

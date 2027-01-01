@@ -49,7 +49,7 @@ struct CaptureOptionsView: View {
                          note: Self.savingNote)
             if settings.capture.saves {
                 OptionSwitch("Hiện bảng nhận diện", $settings.capture.showsSenses,
-                             note: "Chữ nhỏ trên hình: app đang thấy và nghe gì.")
+                             note: "Chữ nhỏ cho biết app đang thấy và nghe gì. Khung trắng là người, vệt vàng là đường bóng bay. Không nằm trong video.")
             }
         }
     }
@@ -93,7 +93,7 @@ struct CaptureOptionsView: View {
             OptionSwitch("Nhận pha bóng", $settings.capture.findsPlays, note: "Pha bóng là lúc đang đánh qua lại. Còn lại là lúc nghỉ.")
             if settings.capture.findsPlays {
                 OptionSwitch("Bằng tiếng", $settings.capture.usesSound)
-                OptionSwitch("Bằng hình", $settings.capture.usesPicture)
+                OptionSwitch("Bằng hình", $settings.capture.usesPicture, note: "Cần đánh dấu vạch sân và đặt máy đứng yên.")
                 OptionSwitch("Bằng Watch", $settings.capture.usesWatch, note: "Chỉ giúp thêm cho tiếng và hình.")
                 if !settings.capture.looksForPlays {
                     CardPart { Notice(.warning, text: Self.nothingFindsNote) }

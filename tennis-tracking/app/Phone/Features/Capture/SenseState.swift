@@ -59,7 +59,10 @@ struct SenseState: Equatable, Sendable {
     }
 
     private func ball(_ report: SenseReport) -> Row {
-        ballPath.isEmpty ? Row(title: "Hình", text: "Không thấy bóng") : Row(title: "Hình", text: "Thấy bóng", isOn: true)
+        if ballPath.isEmpty, let pause = report.ballPause {
+            return Row(title: "Hình", text: pause == .noLines ? "Cần đánh dấu vạch sân" : "Máy đang rung, tạm nghỉ")
+        }
+        return ballPath.isEmpty ? Row(title: "Hình", text: "Không thấy bóng") : Row(title: "Hình", text: "Thấy bóng", isOn: true)
     }
 
     private func watch(_ report: SenseReport) -> Row {

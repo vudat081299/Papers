@@ -3375,7 +3375,7 @@
         [
          "**Đường bóng**",
          {
-          "text": "Bộ tìm đường bay có sẵn của Apple, tối đa 30 khung/giây; đã đánh dấu vạch thì chỉ nhận đường bay chủ yếu ở trong hay trên sân. Nghỉ khi máy nóng hay đang quay thưa",
+          "text": "Bộ tìm đường bay có sẵn của Apple, tối đa 30 khung/giây, chỉ khi đã đánh dấu vạch sân và máy đứng yên. Chỉ nhận đường đủ nhanh, không gấp khúc, không võng xuống, chủ yếu ở trong hay trên sân; từ ba đường cùng lúc thì coi là hình rung và bỏ hết. Nghỉ khi máy nóng hay đang quay thưa",
           "label": "How it is found"
          },
          {
