@@ -188,6 +188,8 @@
 .td-hop > svg { transform: rotate(90deg); }
 .td-hop.is-next > svg { transform: rotate(-90deg); }
 .td-facts { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
+.td-data { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-top: var(--s2) !important; }
+.td-data[hidden] { display: none; }
 #td .td-notes { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); padding: 0; list-style: none; }
 #td .td-notes li { margin: 0; color: var(--ink-2); font-size: 13px; line-height: 1.7; }
 .td-view > .td-head + .td-notes { margin-top: calc(-1 * var(--s3)); }
@@ -378,6 +380,7 @@
   .td-log__head > :not(:nth-child(3)) { display: none; }
   .td-log__row { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 0 var(--s2); padding-block: var(--s2); }
   .td-log__dots { grid-area: 2 / 1 / auto / -1; }
+  .td-log__dots.is-none { display: none; }
   .td-log__more { grid-area: 3 / 1 / auto / -1; }
   .td-log__more:empty { display: none; }
   .td-log__rate { flex-direction: row-reverse; }

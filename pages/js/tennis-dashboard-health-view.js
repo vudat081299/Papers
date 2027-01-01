@@ -41,9 +41,12 @@
           return h('div', null, [h('dt', { class: q[1] ? null : 'k-sr' }, q[1] || o.title), h('dd', { class: got ? null : 'td-mute' }, [p[0], p[1] ? h('small', null, ' ' + p[1]) : null])]);
         }));
         side.textContent = !got ? why(o.key, list) : [o.side ? o.side(r) : '', n < list.length ? U.say(L.some, { n: n, all: list.length }) : ''].filter(Boolean).join(' ');
+        side.lang = english(side.textContent);
         plot.update(days);
       } };
     }
+    /** “No Watch”, “No Video” là chữ tiếng Anh nằm giữa vùng tiếng Việt. */
+    function english(text) { return text === L.why.noWatch || text === L.why.noVideo ? 'en' : 'vi'; }
     function bar(svg, r, cx, bw, y, f, key) {
       var top = y(r.r[key]); V.el('rect', { x: cx - bw / 2, y: Math.min(top, f.y0 - 1), width: bw, height: Math.max(1, f.y0 - top), rx: Math.min(2, bw / 2), fill: 'var(--' + (r.on ? 'viz-4' : 'viz-mute') + ')' }, svg);
     }
@@ -59,8 +62,8 @@
       if (!list.length) return U.say(L.noSessions, { n: +period });
       if (period !== 'session') return U.say(L.none, { n: +period });
       if (key === 'played') return L.why.played;
-      if (key === 'video') return s.film == null || TD.measures(s, 'video') === false ? L.why.noVideo : s.sync === 'failed' ? L.why.clock : L.why.unseen;
-      return TD.filmOnly(s) ? L.why.noWatch : c && TD.measures(s, c) === false ? L.why.notSent : L.why.empty;
+      if (key === 'video') return !U.sources(s).video ? L.why.noVideo : s.sync === 'failed' ? L.why.clock : L.why.unseen;
+      return !U.sources(s).watch ? L.why.noWatch : c && TD.measures(s, c) === false ? L.why.notSent : L.why.empty;
     }
 
     function plain(v) { var a = axis(Math.max.apply(null, v.concat(1)), 1); a.fmt = U.int; return a; }
@@ -98,7 +101,8 @@
       facts.textContent = solo ? s.drill || '' : U.date(st.now - period * DAY) + ' – ' + U.date(st.now) + ' · ' + U.count(list.length, 'session');
       facts.lang = solo ? 'vi' : 'en';
       cards.concat(heart).forEach(function (c) { c.update(r, list); });
-      zones.update(r, max, !!app, r.mean == null ? why('mean', list) : '');
+      var none = r.mean == null ? why('mean', list) : '';
+      zones.update(r, max, !!app, none, english(none));
     }
     return { el: el, show: function (to) { period = to.period || period; draw(); }, update: function (state) {
       // Bộ dữ liệu khác: mở ở quãng ngắn nhất có buổi

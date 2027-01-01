@@ -58,7 +58,7 @@
     var view = P.view('Picture from the camera with the marked court lines');
     view.lines(P.corners);
     return [night('Đang quay', [
-      h('div', { class: 'tt-pills' }, [h('span', { class: 'tt-pill' }, [h('i', { 'aria-hidden': 'true', class: 'tt-rec' }), st.alone ? 'Đang quay, không có Watch' : 'Watch đang ghi']), rate(), h('span', { class: 'tt-pill' }, 'Pin 74%, đủ chỗ 3 giờ 10 phút')]),
+      h('div', { class: 'tt-pills' }, [h('span', { class: 'tt-pill' }, [h('i', { 'aria-hidden': 'true', class: 'tt-rec' }), st.alone ? h('span', { lang: 'en' }, 'No Watch') : 'Watch đang ghi']), rate(), h('span', { class: 'tt-pill' }, 'Pin 74%, đủ chỗ 3 giờ 10 phút')]),
       view.box,
       h('div', null, [h('strong', { class: 'tt-clock tt-num' }, '12:34'), st.saves && h('b', null, 'Đủ hình 12 phút'), h('p', null, P.say('lock'))]),
       st.moved && h('span', { class: 'tt-pill tt-pill--warn' }, [D.icon('warn', 16, 2.4), P.say('moved-text')]), lineKeys(),

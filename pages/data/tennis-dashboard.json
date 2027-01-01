@@ -142,10 +142,10 @@
    "maxBad": "Gõ một số nguyên từ 120 tới 230.",
    "why": {
     "played": "Không rõ buổi này dài bao lâu.",
-    "noWatch": "Buổi này quay không cần Watch.",
+    "noWatch": "No Watch",
     "notSent": "Watch không đưa số này: có thể app chưa được phép đọc, hoặc bản app cũ chưa ghi.",
     "empty": "Dữ liệu của buổi này không có số ấy.",
-    "noVideo": "Buổi này không có video.",
+    "noVideo": "No Video",
     "clock": "Chưa khớp được giờ giữa Watch và video.",
     "unseen": "Video chưa cho biết chỗ đứng."
    }
@@ -244,10 +244,9 @@
    "synthetic": "Buổi dựng sẵn để thử, không phải buổi đánh thật.",
    "noSwing": "Watch không đeo ở tay cầm vợt: không có tốc độ vung.",
    "noRotation": "Thiết bị không đo tốc độ xoay: không có tốc độ vung.",
-   "filmOnly": "Buổi này quay không cần Watch, nên không có cú nào để đếm.",
+   "filmOnly": "Không có Watch nên không có cú để đếm.",
    "unverified": "Chưa kiểm được giờ giữa Watch và video, nên chỗ đứng và tốc độ chạy có thể lệch.",
    "failed": "Chưa khớp được giờ giữa Watch và video: không có vị trí.",
-   "noVideo": "Chưa có vị trí: không có video, hoặc app chưa phân tích xong.",
    "noPlace": "Chưa thấy chỗ đứng ở cú nào.",
    "partPlace": "Thấy chỗ đứng ở {n} trên {all} cú.",
    "noResult": "Chưa ghi kết quả cú nào: chưa có tỉ lệ vào sân.",

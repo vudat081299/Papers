@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-health-zones.js — thẻ “Time in each heart rate zone” của trang Health, và nhịp tim tối đa.
    TD.ownMax: get() → số người xem đã gõ hoặc null; set(số | null). Chỉ nằm trong localStorage của trình duyệt này; số đi kèm file hay tài khoản luôn được ưu tiên.
-   TD.ui.zones(đã đổi số) → {el, update(số của TD.health, nhịp tối đa đang dùng, số ấy từ app?, vì sao không có nhịp tim)}. */
+   TD.ui.zones(đã đổi số) → {el, update(số của TD.health, nhịp tối đa đang dùng, số ấy từ app?, vì sao không có nhịp tim, ngôn ngữ của lời ấy)}. */
 (function () {
   'use strict';
   var TD = window.TD, U = TD.ui, KEY = 'tennis-dashboard-heart-max', typed = null;
@@ -38,9 +38,9 @@
         ]);
       });
     }
-    return { el: card.el, update: function (r, max, fromApp, why) {
+    return { el: card.el, update: function (r, max, fromApp, why, lang) {
       if (r.zones) { list.replaceChildren.apply(list, rows(r.zones, max)); if (list.parentNode !== card.stage) card.stage.replaceChildren(list); }
-      else card.stage.replaceChildren(h('p', { class: 'td-none' }, r.mean == null ? why : L.noMax));
+      else card.stage.replaceChildren(h('p', { class: 'td-none', lang: r.mean == null ? lang : null }, r.mean == null ? why : L.noMax));
       if (fromApp) card.foot.replaceChildren(h('p', { class: 'td-fine' }, U.say(L.maxApp, { n: max })));
       else {
         if (form.parentNode !== card.foot) card.foot.replaceChildren(form);

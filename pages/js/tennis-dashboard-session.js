@@ -6,7 +6,8 @@
 
   TD.views.session = function () {
     var h = U.h, T = U.T, st = null, ses = null, rally = null, last = null;
-    var title = h('h2', { lang: 'en' }), line1 = h('span'), facts = h('p', { class: 'td-facts', lang: 'en' }, [line1, ' ', h('button', { class: 'td-cite', type: 'button', onclick: function () { TD.app.go('health', { period: 'session' }); } }, 'Health numbers')]), notes = h('ul', { class: 'td-notes' });
+    var title = h('h2', { lang: 'en' }), line1 = h('span'), facts = h('p', { class: 'td-facts', lang: 'en' }, [line1, ' ', h('button', { class: 'td-cite', type: 'button', onclick: function () { TD.app.go('health', { period: 'session' }); } }, 'Health numbers')]), notes = h('ul', { class: 'td-notes' }),
+      data = h('p', { class: 'td-data', lang: 'en' });
     var choose = U.select('Session', function (v) { TD.app.open(v); }), older = U.hop('Previous session', -1, function () { hop(-1); }),
       newer = U.hop('Next session', 1, function () { hop(1); });
     var diff = U.card('What was different this time?', { cls: 'td-12' }), time = U.card('When did I miss?', { cls: 'td-12' }),
@@ -16,7 +17,7 @@
       told = h('div', { class: 'td-sel__say', role: 'status' });
     time.el.insertBefore(h('div', { class: 'td-sel' }, [told, h('div', { class: 'k-btns' }, [prev, next])]), time.foot);
     var away = h('div', { class: 'k-btns' }, [U.btn('Delete from web', function () { TD.app.remove(ses); })]);
-    var el = h('div', { class: 'td-view' }, [h('div', { class: 'td-head' }, [h('div', null, [title, facts]), h('div', { class: 'td-head__pick' }, [older, choose, newer])]), notes,
+    var el = h('div', { class: 'td-view' }, [h('div', { class: 'td-head' }, [h('div', null, [title, facts, data]), h('div', { class: 'td-head__pick' }, [older, choose, newer])]), notes,
       h('div', { class: 'td-grid' }, [diff.el, time.el, broke.el, again.el]), gear.el, away]);
 
     function hop(d) { var s = st.all[st.all.indexOf(ses) + d]; if (s) TD.app.open(s.id); }
@@ -49,7 +50,7 @@
       last = s; line.draw(); replay.draw(); chosen();
     }
     return { el: el, draw: draw, update: function (state) {
-      var i, rates, film, seen;
+      var i, rates, film, seen, tags;
       st = state;
       if (!st.one) return;
       away.hidden = !TD.app.inAccount();
@@ -62,9 +63,10 @@
         h('span', { class: ses.drill ? 'td-wide' : null }, U.full(ses.start)), ses.drill ? h('span', { class: 'td-head__drill', lang: 'vi' }, ses.drill) : ''
       );
       line1.textContent = [
-        film ? 'Filmed without a Watch' : U.count(ses.strokes.length, 'stroke'), U.hours(ses.duration),
+        film ? null : U.count(ses.strokes.length, 'stroke'), U.hours(ses.duration),
         rates && rates.rate != null ? U.pct(rates.rate) + ' of ' + U.lower(rates.kind) + 's in' : null, ses.kcal == null ? null : U.int(ses.kcal) + ' kcal'
       ].filter(Boolean).join(' · ');
+      tags = U.sourceTags(ses); data.hidden = !tags; data.replaceChildren(h('span', { class: 'td-mute' }, 'Data'), tags || '');
       notes.replaceChildren.apply(notes, said().concat(U.flags(ses, st.all.every(function (q) { return q.synthetic; }))).map(function (f) {
         return h('li', null, [h('span', { class: 'k-chip k-chip--' + (f.warn ? 'warn' : 'outline'), lang: 'en' }, f.label), ' ', f.text]);
       }));

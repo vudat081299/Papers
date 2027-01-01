@@ -35,19 +35,20 @@
       bar.style.width = 100 * s.strokes.length / most + '%';
       return bar;
     }
-    /** Điều khác mọi khi, cú đánh dấu, rồi thứ còn thiếu. */
+    /** Điều khác mọi khi, cú đánh dấu, rồi thứ còn thiếu; Watch, video thiếu thì thành nhãn ở cuối. */
     function notes(r) {
       var s = r.session, marked = s.strokes.filter(function (q) { return q.marked; }).length, odd = TD.insight.unlike(s, st.all).odd.slice(0, 2);
       return odd.map(function (o) { return h('b', null, U.unlikeName(o) + (o.now.value > o.mid ? ' ↑' : ' ↓')); }).concat(
         marked ? h('span', null, marked + ' marked') : [],
         U.flags(s, true).filter(function (f) {
           return f.short && !(f.label === 'No results' && !rated) && !(f.label === 'No position' && !placed);
-        }).map(function (f) { return h('span', { title: f.text }, f.label); })
+        }).map(function (f) { return h('span', { title: f.text }, f.label); }),
+        U.sourceTags(s, true) || []
       );
     }
     function row(r) {
       var s = r.session, top = r.top, value = !top ? '—' : top.rate == null ? T.unclear : U.pct(top.rate), name = top ? U.KIND[top.kind].label : '';
-      r.host = h('span', { class: 'td-log__dots' }); r.more = h('span', { class: 'td-log__more' });
+      r.host = h('span', { class: 'td-log__dots' + (rated && !(top && (top.rate != null || r.past.length)) ? ' is-none' : '') }); r.more = h('span', { class: 'td-log__more' });
       return h('button', { class: 'td-log__row', type: 'button', lang: 'en', onclick: function () { TD.app.open(s.id); } }, [
         h('b', { class: 'td-log__day' }, U.day(s.start)), h('span', { class: 'td-log__drill', lang: 'vi' }, s.drill || T.noDrillName), r.host,
         rated ? h(
@@ -84,7 +85,7 @@
         ]) : 'Strokes by type',
         '', '', 'Notes'
       ].map(function (c) { return h('span', null, c); }));
-      card.el.classList.toggle('is-plain', !rated && !st.all.some(function (s) { return s.strokes.some(function (q) { return q.marked; }); }));
+      card.el.classList.toggle('is-plain', !rated && !st.all.some(function (s) { return U.sourceTags(s, true) || s.strokes.some(function (q) { return q.marked; }); }));
       card.note(rated ? L.see : st.about ? [st.about.days, st.about.unknown].filter(Boolean).join(' ') : '');
       card.foot.replaceChildren(rated ? '' : U.legendKinds(U.kindsIn([].concat.apply([], st.all.map(function (s) { return s.strokes; })))));
       fill();
