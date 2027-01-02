@@ -6,8 +6,7 @@
 
 ## CHƯA LÀM
 
-- App iPhone chỉ chung với trang web câu mất bóng ở đâu và lời khuyên (`Advice.swift`); các câu khác ở tab Trả lời tính riêng nên số có thể khác web, và chưa có đường chạy từng pha. Muốn có thì viết `tennis-dashboard-ask.js`, `tennis-dashboard-facts.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
-- Người cầm vợt cả hai tay: câu `lost` và lời khuyên còn gộp hai tay làm một. Sửa thì đổi cùng lúc `pages/js/tennis-dashboard-advice.js`, `analysis/tennis_tracking/losses.py`, `Advice.swift`, `LostBalls.swift`, và thêm ca hai tay vào `fixtures/advice.json`.
+- App iPhone chưa có các câu chỉ web trả lời (kiểu nào vào nhiều hơn, cú mới sửa, tháng này, vung mạnh) và chưa có đường chạy từng pha. Muốn có thì viết phần ấy của `tennis-dashboard-ask.js`, `tennis-dashboard-facts.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
 
 ## NỢ
 
@@ -15,7 +14,13 @@
 
 Chọn có làm hay không: chấm đỏ mờ trên màn đen; hai máy tự so đồng hồ (vỗ tay vẫn giữ); xuất video dọc bám theo người chơi; nút tự tìm vạch sân khi chưa kéo góc nào.
 
-Chạy lại `backend/schema.sql` trên Supabase (`backend/README.md`, mục Cập nhật máy chủ đang chạy). Chưa chạy thì buổi đã xoá trên web vẫn lên lại khi cài lại app. Chạy rồi: xoá một buổi thử trên web, xoá app rồi cài lại, đăng nhập, gửi lại buổi ấy từ Watch; buổi ấy không được tự lên web, và nút ba chấm của nó phải có “Gửi lại lên web”.
+Chạy lại `backend/schema.sql` trên Supabase (`backend/README.md`, mục Cập nhật máy chủ đang chạy). Chưa chạy thì buổi đã xoá trên web vẫn lên lại khi cài lại app. Chạy rồi: xoá một buổi thử trên web, xoá app rồi cài lại, đăng nhập, gửi lại buổi ấy từ Watch; buổi ấy không được tự lên web, và nút ba chấm của nó phải có “Gửi lại lên web”. Chưa chạy thì ô sửa cú trên Dashboard cũng không hiện.
+
+Chạy rồi thì thử đồng bộ hai chiều trên máy thật, app bản mới:
+
+- Sửa kết quả một cú trên Dashboard, mở app: cú ấy trên iPhone phải đổi theo, và chip “Waiting for iPhone” trên web phải mất.
+- Sửa cùng một cú khác nhau ở web và iPhone lúc iPhone mất mạng, rồi bật mạng: app phải hỏi chọn bên nào.
+- iPhone thứ hai, hay xoá app rồi cài lại: đăng nhập, chọn “Chỉ tải về xem”; các buổi phải về, không có video.
 
 Thử trên iPhone và Watch thật, theo thứ tự:
 

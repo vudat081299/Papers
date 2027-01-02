@@ -418,15 +418,15 @@
           "label": "Level"
          },
          {
-          "text": "✓ chỉ cú thuận tay",
+          "text": "✓ thuận và trái tay",
           "label": "iPhone"
          },
          {
-          "text": "✓ tính cách khác",
+          "text": "✓ cùng cách tính",
           "label": "Web"
          },
          {
-          "text": "240 cú dùng được; iPhone cần 4 buổi",
+          "text": "240 cú, 3 buổi có cả hai",
           "label": "Needs at least"
          }
         ],
@@ -437,15 +437,15 @@
           "label": "Level"
          },
          {
-          "text": "✓ xem cú hỏng",
+          "text": "✓ hỏng, sức vung, kiểu quen",
           "label": "iPhone"
          },
          {
-          "text": "✓ xem cả sức vung",
+          "text": "✓ cùng cách tính",
           "label": "Web"
          },
          {
-          "text": "240 cú dùng được, 4 buổi cùng bài tập",
+          "text": "240 cú, 4 buổi dài từ 20 phút, cùng bài tập",
           "label": "Needs at least"
          }
         ],
@@ -1370,7 +1370,7 @@
         [
          "**Web**",
          {
-          "text": "[Tennis Dashboard](tennis-dashboard.html): xem một buổi hoặc cả mùa. [Fake iPhone](tennis-fake-iphone.html): gửi buổi giả để thử web",
+          "text": "[Tennis Dashboard](tennis-dashboard.html): xem một buổi hoặc cả mùa, sửa loại cú và kết quả. [Fake iPhone](tennis-fake-iphone.html): gửi buổi giả để thử web",
           "label": "Job"
          },
          {
@@ -1403,7 +1403,7 @@
        "label": "Diagram",
        "title": "Where your data goes",
        "goal": "Thấy dữ liệu đi từ cổ tay tới trang web bằng đường nào, và đường nào là bản chuẩn.",
-       "caption": "Nét liền là bản trọn gói, dùng để lưu và phân tích. Nét đứt là đường trực tiếp, chỉ để xem; trong lúc ấy file đợi trên Watch. **Để ý:** video, tiếng và số đo gốc dừng lại ở iPhone.",
+       "caption": "Nét liền là bản trọn gói, dùng để lưu và phân tích. Nét đứt là đường trực tiếp, chỉ để xem; trong lúc ấy file đợi trên Watch. Hình chỉ vẽ chiều đi; chiều về là buổi tải về iPhone khác để xem và chỗ sửa trên web, xem [Accounts and server](#account). **Để ý:** video, tiếng và số đo gốc dừng lại ở iPhone.",
        "alt": "Watch đo chuyển động và nhịp tim, gửi iPhone từng phần. iPhone phân tích, rồi gửi máy chủ số liệu các buổi đã xong. Trang web lấy số liệu từ máy chủ. Khi mở màn xem trực tiếp, có thêm một đường gửi ngay số đo và các cú mới nhất, chỉ để xem. Không có tài khoản thì xuất file từ iPhone rồi mở trên web.",
        "texts": {
         "label": "Data goes from the Watch to the iPhone, then to the server and the web page. Solid lines are full packages, dashed lines are live. A file from the iPhone can also go straight to the web page."
@@ -1496,8 +1496,8 @@
            "title": "9 · Answer",
            "blocks": [
             "**Vào:** Bảng gồm mọi cú, mỗi cú một dòng như trên.",
-            "**Thuật toán:** **[[Logistic Regression]]**: chạy có làm tăng khả năng hỏng không, khi đã xét cả chỗ đứng?",
-            "**Ra:** một câu trả lời kèm mức chắc chắn, hoặc “chưa rõ”."
+            "**Thuật toán:** trong từng buổi, so cú lúc chạy với cú lúc đứng cùng loại, trừ đi phần do chỗ đứng, rồi gộp các buổi.",
+            "**Ra:** một câu trả lời kèm mức chắc chắn, hoặc “chưa đủ cú”."
            ]
           }
          ]
@@ -1518,7 +1518,7 @@
         "s6": "Vạch sân có kích thước chuẩn, nên điểm ảnh ở chân đổi được ra mét.",
         "s7": "Vòng nhỏ là vị trí đo được, hơi rung. Đường liền là sau khi làm mượt.",
         "s8": "Máy chưa biết cú này tốt hay hỏng. Người chơi xem lại và bấm một nút.",
-        "s9": "Cú này thành một dòng. Phải đủ 240 dòng, trong ít nhất bốn buổi, app mới trả lời. Hai tỷ lệ ở đây là ví dụ."
+        "s9": "Cú này thành một dòng. Phải đủ 240 dòng, trong ít nhất ba buổi, app mới trả lời. Hai tỷ lệ ở đây là ví dụ."
        },
        "alt": "Watch ghi tốc độ xoay cổ tay. Đỉnh 1,480 °/s lúc 812.40 s được gọi tên là thuận tay, nằm ở 815.61 s trên video. Chân người chơi đi từ điểm ảnh (778, 561) tới (469, 554), tức từ (25.06, 10.56) tới (25.49, 9.45) mét: 1.19 m trong 0.5 giây, 2.4 m/s. Người chơi bấm Lưới. Cú này thành một dòng trong bảng để so tỷ lệ hỏng khi chạy và khi đứng."
       },
@@ -5369,11 +5369,11 @@
        "type": "ol",
        "items": [
         "**Mất nhiều bóng nhất ở đâu:** chia cú thuận tay, trái tay, vô-lê thành ô: cả một loại, loại ấy ở một vùng đứng, loại ấy đánh một kiểu.",
-        "Trong từng buổi, so mỗi ô với các cú còn lại, rồi gộp các buổi. Nêu ô mất thêm nhiều bóng nhất, kèm một điều để thử.",
-        "**Chạy thì có hỏng nhiều hơn không:** bỏ buổi chỉ có toàn cú chạy hoặc toàn cú đứng.",
-        "[[Logistic Regression]] với các yếu tố: đang chạy, độ sâu, tốc độ vung, phút trong buổi, và một biến riêng cho mỗi buổi.",
-        "Khớp model bằng phương pháp Newton. Một số hạng phạt rất nhỏ (ridge) giữ cho phép tính không văng khi dữ liệu ít.",
-        "Tính [[Confidence Interval]] của mức hỏng tăng thêm. Các buổi càng khác nhau thì khoảng càng rộng (cách tính: profile likelihood, SPEC mục 4).",
+        "Trong từng buổi, so mỗi ô với các cú còn lại, rồi gộp các buổi. Nêu ô mất thêm nhiều bóng nhất, kèm một điều để thử. Hai tay cầm vợt tính riêng.",
+        "**Chạy thì có hỏng nhiều hơn không:** trong từng buổi, so cú lúc chạy với cú lúc đứng, cùng tay, cùng loại cú, cùng lúc trong pha bóng (cú mở đầu hay cú giữa pha). Buổi chỉ có toàn cú chạy hoặc toàn cú đứng thì không nói được gì.",
+        "Trước khi so, trừ đi phần hỏng đi theo phút trong buổi và theo độ sâu: xem [Why take depth out](#why-simple).",
+        "**Về cuối buổi có đuối không:** cũng trong từng buổi, xem ba dấu hiệu theo thời gian: hỏng nhiều hơn, vung nhẹ đi khi đánh cùng một kiểu, bỏ kiểu quen. Chỉ dùng các buổi dài của một bài tập.",
+        "Gộp các buổi thành một con số kèm [[Confidence Interval]]. Mỗi buổi là một mẫu, nên các buổi càng khác nhau thì khoảng càng rộng (cách tính: SPEC mục 4).",
         "Chỉ kết luận ở các mốc định trước, để không bị kết luận sai do xem đi xem lại.",
         "Thử nghiệm cách mới: [[Permutation Test]] trên hiệu tỷ lệ vào sân theo lượt."
        ]
@@ -5383,23 +5383,23 @@
        "items": [
         [
          "Input",
-         "Cú có kết quả rõ, kèm vùng đứng và kiểu đánh; câu lúc chạy chỉ lấy cú thuận tay có tốc độ chạy và độ sâu"
+         "Cú có kết quả rõ, kèm vùng đứng và kiểu đánh; câu lúc chạy lấy cú thuận, trái có tốc độ chạy"
         ],
         [
          "Parameters",
-         "Số cú, số buổi, mốc: [Decision rules](#decision-rule). Ngoài ra: ridge $10^{-6}$, 10,000 lần xáo"
+         "Số cú, số buổi, mốc: [Decision rules](#decision-rule). Ngoài ra: 10,000 lần xáo"
         ],
         [
          "Output",
-         "Câu trả lời kèm số cú, hoặc “chưa rõ”"
+         "Câu trả lời kèm số cú và mức chắc chắn, hoặc còn thiếu gì"
         ],
         [
          "Measured",
-         "Câu lúc chạy, mô phỏng tỷ lệ hỏng tăng từ 20% lên 40% khi chạy: thấy ra 12% số lần ở 240 cú / 4 buổi, 82% ở 480 / 8, gần như luôn ở 960 / 16. Báo nhầm tổng cộng 2–5%"
+         "Câu lúc chạy, mô phỏng tỷ lệ hỏng tăng từ 20% lên 40% khi chạy: thấy ra 34% số lần ở 240 cú / 4 buổi, 82% ở 480 / 8, gần như luôn ở 960 / 16. Không có gì thật thì báo nhầm “có dấu hiệu” ở 4–6% số lần, mỗi mốc"
         ],
         [
          "Weak point",
-         "Ở mốc 240 cú gần như chưa thấy gì, nên người chơi có thể nản. Đổi bài tập giữa buổi làm câu “cuối buổi” sai mà app không biết"
+         "Ở mốc 240 cú phần lớn người chơi chưa thấy gì, nên có thể nản. Đổi bài tập giữa buổi làm câu “cuối buổi” sai mà app không biết"
         ],
         [
          "What to try",
@@ -5407,7 +5407,7 @@
         ],
         [
          "Code",
-         "[`losses.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/losses.py), [`Advice.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/Advice.swift), [`stats.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/stats.py), [`MissAnalysis.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/MissAnalysis.swift), [`TrialAnalysis.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/TrialAnalysis.swift)"
+         "[`losses.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/losses.py), [`Advice.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/Advice.swift), [`questions.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/questions.py), [`SeasonQuestions.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/SeasonQuestions.swift), [`stats.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/stats.py), [`TrialAnalysis.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/TrialAnalysis.swift)"
         ]
        ]
       },
@@ -5454,17 +5454,17 @@
          "blocks": [
           {
            "type": "p",
-           "text": "**Tôi hỏng cú thuận tay trong tình huống nào?**"
+           "text": "**Chạy thì tôi có hỏng nhiều hơn không?**"
           },
-          "**Thuật toán:** [[Logistic Regression]]. Nó ước lượng khả năng hỏng của từng cú từ nhiều yếu tố **cùng lúc**, nên tách được phần do chạy và phần do đứng sâu.",
+          "**Thuật toán:** so trong từng buổi, trừ phần do đứng sâu, rồi gộp các buổi. Người đang chạy thường cũng đứng sâu, nên phải tách hai phần ấy ra.",
           {
            "type": "ol",
            "items": [
-            "Lấy các cú thuận tay có kết quả rõ. Bỏ khoảng giữa 1–2 m/s.",
-            "Mỗi cú có bốn yếu tố: đang chạy hay không, đứng sâu bao nhiêu, vung nhanh cỡ nào, đánh lúc nào trong buổi. Có nhiều buổi thì thêm yếu tố “buổi nào”.",
-            "Khớp model. Đọc hệ số của “đang chạy” và [[Confidence Interval]] 97.5% của nó, xem [Decision rule](#decision-rule).",
-            "Khoảng tin cậy nằm hẳn trên 0 thì kết luận. Còn chứa 0 thì ghi “chưa thấy khác biệt”; chưa đủ cú mới là “chưa rõ”.",
-            "Đổi hệ số ra hai tỷ lệ hỏng dễ đọc: khi chạy và khi đứng, ở cùng một độ sâu."
+            "Lấy các cú thuận, trái có kết quả rõ. Bỏ khoảng giữa 1–2 m/s.",
+            "Trong từng buổi, so cú lúc chạy với cú lúc đứng, cùng tay, cùng loại cú, cùng lúc trong pha bóng. Trừ đi phần hỏng đi theo phút trong buổi và theo độ sâu.",
+            "Gộp các buổi thành một mức chênh và [[Confidence Interval]] của nó, xem [Decision rule](#decision-rule). Các buổi lệch nhau tới mức khoảng rộng quá 100 điểm phần trăm thì không nêu khoảng.",
+            "Mức chênh rõ hẳn thì kết luận, hoặc nói “có dấu hiệu”. Từ 960 cú mà chưa rõ thì ghi “chưa thấy khác biệt”; ít hơn thì ghi “chưa đủ cú để biết”.",
+            "Chia mức chênh làm hai: phần đi cùng việc đổi sang kiểu khác khi chạy, và phần vẫn có khi giữ nguyên kiểu. Hai phần có thể ngược chiều nhau. Chỉ chia khi có ít nhất 3 buổi mà cùng một kiểu có cả lúc chạy lẫn lúc đứng."
            ]
           },
           {
@@ -5472,10 +5472,10 @@
            "kind": "note",
            "title": "What the answer looks like",
            "blocks": [
-            "“Khi đang chạy, bạn hỏng khoảng 38% số cú; khi đã đứng lại, 18%. Tính trên 240 cú. Đứng sâu chưa thấy ảnh hưởng rõ.” (ví dụ)"
+            "“Nhiều hơn khi đang chạy. So như vậy thì lúc chạy hỏng nhiều hơn khoảng 29 điểm phần trăm (có thể từ 19 tới 38). 552 cú, 14 buổi. Đi cùng nhau, chưa chắc cái nào gây ra.” (ví dụ)"
            ]
           },
-          "**Cần tối thiểu:** 240 cú thuận tay ở hai nhóm, trong ít nhất bốn buổi, mỗi nhóm từ 30 cú. Thường phải chừng 480 cú trong tám buổi mới thấy khác biệt."
+          "**Cần tối thiểu:** 240 cú đã chấm, ba buổi có cả cú lúc chạy và cú lúc đứng, mỗi bên từ 30 cú. Thường phải chừng 480 cú trong tám buổi mới thấy khác biệt."
          ]
         },
         {
@@ -5565,15 +5565,15 @@
          "blocks": [
           {
            "type": "p",
-           "text": "**Cuối buổi tôi có hỏng nhiều hơn không?**"
+           "text": "**Cuối buổi tôi có đuối đi không?**"
           },
-          "**Thuật toán:** logistic regression như BQ4, đọc hệ số của yếu tố thời gian.",
+          "**Thuật toán:** như BQ4, nhưng hỏi theo thời gian: cứ thêm 10 phút thì thay đổi bao nhiêu.",
           {
            "type": "ol",
            "items": [
-            "Chỉ dùng các buổi tập **cùng một bài**. Đổi bài giữa buổi thì so sánh hỏng ngay, mà app không tự biết được.",
-            "Đưa vào phút thứ mấy của buổi, cùng chỗ đứng và tốc độ chạy.",
-            "Đọc hệ số thời gian và khoảng tin cậy."
+            "Chỉ dùng các buổi dài từ 20 phút, tập **cùng một bài**. Đổi bài giữa buổi thì so sánh hỏng ngay, mà app không tự biết được.",
+            "Trong từng buổi, xem ba dấu hiệu: hỏng nhiều hơn, vung nhẹ đi khi đánh cùng một kiểu, bỏ kiểu quen. Hai dấu hiệu sau không cần chấm kết quả.",
+            "Gộp các buổi, rồi nêu dấu hiệu rõ nhất. Xem ba dấu hiệu cùng lúc nên phải đòi chắc hơn. Nếu thấy được thì nói thêm từ phút thứ mấy."
            ]
           },
           {
@@ -5581,10 +5581,10 @@
            "kind": "note",
            "title": "What the answer looks like",
            "blocks": [
-            "“Chưa thấy khác biệt: tỷ lệ hỏng có tăng nhẹ nhưng nằm trong mức dao động bình thường.” (ví dụ)"
+            "“Càng về cuối càng hỏng. Cứ thêm 10 phút thì phần cú hỏng tăng khoảng 23 điểm phần trăm (có thể từ 16 tới 31). Từ phút 20 đã khác hẳn 10 phút đầu. 480 cú, 7 buổi.” (ví dụ)"
            ]
           },
-          "**Cần tối thiểu:** ít nhất bốn buổi đặt cùng tên bài, đầu và cuối buổi tập giống nhau."
+          "**Cần tối thiểu:** bốn buổi dài từ 20 phút đặt cùng tên bài, cộng lại 240 cú thuận, trái; đầu và cuối buổi tập giống nhau."
          ]
         },
         {
@@ -5698,7 +5698,7 @@
           "label": "Lost balls, next practice (BQ9, BQ8)"
          },
          {
-          "text": "Thuận tay, có chỗ đứng và tốc độ chạy",
+          "text": "Thuận, trái tay. Câu lúc chạy: biết rõ đang chạy hay đã đứng lại",
           "label": "Running, end of session (BQ4, BQ5)"
          },
          {
@@ -5713,7 +5713,7 @@
           "label": "Lost balls, next practice (BQ9, BQ8)"
          },
          {
-          "text": "Đã chấm ≥ 80% số cú thuận tay có hình",
+          "text": "Đã chấm ≥ 80% số cú có hình của loại ấy. Câu cuối buổi: các buổi dài từ 20 phút của một bài; sức vung và kiểu cú không cần chấm",
           "label": "Running, end of session (BQ4, BQ5)"
          },
          {
@@ -5728,7 +5728,7 @@
           "label": "Lost balls, next practice (BQ9, BQ8)"
          },
          {
-          "text": "240 cú, 4 buổi, mỗi nhóm 30 cú",
+          "text": "Lúc chạy: 240 cú, 3 buổi, mỗi bên 30 cú. Cuối buổi: 240 cú, 4 buổi",
           "label": "Running, end of session (BQ4, BQ5)"
          },
          {
@@ -5743,7 +5743,7 @@
           "label": "Lost balls, next practice (BQ9, BQ8)"
          },
          {
-          "text": "240, 480, 960 cú, rồi gấp đôi mãi",
+          "text": "240, 480, 960 cú, rồi cứ thêm 960",
           "label": "Running, end of session (BQ4, BQ5)"
          },
          {
@@ -5758,7 +5758,7 @@
           "label": "Lost balls, next practice (BQ9, BQ8)"
          },
          {
-          "text": "Khi khoảng tin cậy 97.5% nằm hẳn một bên số 0",
+          "text": "Cùng hai mức ấy. Câu cuối buổi: p nhân với số dấu hiệu đem xem",
           "label": "Running, end of session (BQ4, BQ5)"
          },
          {
@@ -5773,7 +5773,7 @@
           "label": "Lost balls, next practice (BQ9, BQ8)"
          },
          {
-          "text": "`miss_*`",
+          "text": "`ask_*`, `tired_*`",
           "label": "Running, end of session (BQ4, BQ5)"
          },
          {
@@ -5782,7 +5782,7 @@
          }
         ]
        ],
-       "caption": "“240” là hai hằng số riêng: `advice_look` và `miss_min_total`. Mốc sau được tính trong code từ mốc đầu, nên chỉ cần sửa số 240. Trên web, câu về cú hỏng theo luật cột đầu; riêng “tháng này” và “cú mới sửa” tính lại sau mỗi buổi. Vì luật khác nhau, iPhone và web có thể kết luận khác nhau về việc chạy; đó không phải lỗi. Muốn đổi: xem [Change guide](#change-guide)."
+       "caption": "Các câu cùng dùng mốc đầu `advice_look`; mốc sau được tính trong code từ mốc đầu, nên chỉ cần sửa số 240. Cùng dữ liệu thì iPhone và web cho cùng kết luận. Trên web, riêng “tháng này” và “cú mới sửa” tính lại sau mỗi buổi. `miss_*` là luật cũ, chỉ còn cho phần kết luận iPhone gửi lên máy chủ. Muốn đổi: xem [Change guide](#change-guide)."
       },
       "**p** là khả năng may rủi tự tạo ra chênh lệch lớn như đã thấy; càng nhỏ thì càng khó là may rủi. **Khoảng tin cậy** là khoảng mà mức hỏng tăng thêm có thể nằm trong; chứa số 0 nghĩa là có thể chạy không làm hỏng thêm.",
       "Kết quả của BQ4 dẫn tới việc gì:",
@@ -5800,9 +5800,9 @@
        ],
        "rows": [
         [
-         "Chưa đủ 240 cú dùng được trong ít nhất bốn buổi",
+         "Chưa tới mốc 240 cú và ba buổi, hoặc chưa thấy gì mà chưa tới 960 cú",
          {
-          "text": "Chưa rõ",
+          "text": "Chưa đủ cú để biết",
           "label": "Conclusion"
          },
          {
@@ -5811,9 +5811,9 @@
          }
         ],
         [
-         "Đủ cú, khoảng tin cậy 97.5% nằm hẳn trên 0",
+         "Tới mốc, p < 0.05 (từ 6 buổi và p < 0.001 thì là đủ chắc)",
          {
-          "text": "Khi đang chạy thì hỏng nhiều hơn",
+          "text": "Có dấu hiệu, hoặc chắc hẳn: nhiều hơn khi đang chạy",
           "label": "Conclusion"
          },
          {
@@ -5822,7 +5822,7 @@
          }
         ],
         [
-         "Đủ cú, khoảng tin cậy còn chứa 0",
+         "Từ 960 cú mà p vẫn từ 0.05 trở lên",
          {
           "text": "Chưa thấy khác biệt",
           "label": "Conclusion"
@@ -5833,18 +5833,18 @@
          }
         ],
         [
-         "Hơn 10% số cú ghi “Không rõ”",
+         "Nhiều buổi mới chấm dở",
          {
           "text": "Không kết luận",
           "label": "Conclusion"
          },
          {
-          "text": "Đổi chỗ đặt máy cho thấy bóng rõ hơn",
+          "text": "Chấm từ 80% số cú có hình của mỗi loại",
           "label": "Next action"
          }
         ]
        ],
-       "caption": "Theo mô phỏng, khi chạy mà tỷ lệ hỏng tăng từ khoảng 20% lên 40% thì 240 cú trong bốn buổi chỉ thấy ra 12% số lần, 480 cú trong tám buổi thấy ra 82%. Cú ở khoảng giữa không tính vào số này."
+       "caption": "Theo mô phỏng, khi chạy mà tỷ lệ hỏng tăng từ khoảng 20% lên 40% thì 240 cú trong bốn buổi chỉ thấy ra 34% số lần, 480 cú trong tám buổi thấy ra 82%, phần lớn mới là “có dấu hiệu”."
       },
       {
        "type": "details",
@@ -5855,10 +5855,10 @@
         {
          "type": "ul",
          "items": [
-          "Cần ít nhất 240 cú dùng được, **trong ít nhất bốn buổi**, mỗi nhóm từ 30 cú.",
+          "Cần ít nhất 240 cú đã chấm, **ba buổi có cả hai**, mỗi bên từ 30 cú.",
           "Chỉ tính tại các mốc, không tính sau từng buổi. Xem lại sau từng buổi thì càng xem nhiều càng dễ gặp một kết luận sai.",
-          "Khoảng tin cậy lấy mức 97.5% thay cho mức 95% thường dùng, và rộng thêm khi có ít buổi hoặc các buổi khác nhau nhiều.",
-          "Buổi nào mới ghi kết quả dưới 80% số cú thuận tay có hình thì chưa được tính."
+          "Mỗi buổi là một mẫu: khoảng tin cậy rộng thêm khi có ít buổi hoặc các buổi khác nhau nhiều.",
+          "Loại cú nào mới chấm dưới 80% số cú có hình trong một buổi thì buổi ấy chưa được tính."
          ]
         },
         {
@@ -5876,7 +5876,7 @@
           [
            "240",
            "4",
-           "12%"
+           "34%"
           ],
           [
            "480",
@@ -5894,17 +5894,17 @@
           1,
           2
          ],
-         "caption": "Mô phỏng theo đúng luật của app, 60 cú dùng được mỗi buổi. Cột cuối: cơ hội thấy mức tăng từ 20% lên 40%. Bốn buổi mới là mức tối thiểu; thường phải tới tám buổi mới thấy khác biệt."
+         "caption": "Mô phỏng theo đúng luật của app, 60 cú dùng được mỗi buổi, thói quen mỗi buổi một khác. Cột cuối: cơ hội thấy mức tăng từ 20% lên 40%, tính cả “có dấu hiệu”. Riêng “đủ chắc” là 0%, 12% và 72%."
         }
        ]
       },
       {
        "type": "h3",
-       "text": "Why logistic regression",
+       "text": "Why take depth out",
        "id": "why-simple",
-       "toc": "Why logistic regression"
+       "toc": "Why take depth out"
       },
-      "Vài trăm cú của một người chơi không đủ cho model phức tạp. Cách đơn giản nhất là so thẳng hai tỷ lệ, nhưng cách ấy hay đổ oan. Thử trên dữ liệu mô phỏng, mỗi lần 200 cú, đã biết trước đáp án:",
+      "Cách đơn giản nhất là so thẳng hai tỷ lệ hỏng, nhưng cách ấy hay đổ oan. App so trong từng buổi, trừ đi phần hỏng đi theo độ sâu, rồi mới gộp các buổi. Thử trên người chơi mô phỏng, mỗi người sáu buổi, mỗi buổi 100 cú, đã biết trước đáp án:",
       {
        "type": "table",
        "sheet": "flow",
@@ -5914,49 +5914,49 @@
        "head": [
         "Simulated scenario",
         "Direct rate comparison",
-        "Logistic regression"
+        "App method"
        ],
        "rows": [
         [
          "Không có gì ảnh hưởng: báo oan “do chạy”",
-         "2.6%",
-         "2.5%"
+         "2.1%",
+         "1.6%"
         ],
         {
          "hl": true,
          "cells": [
           "Chỉ đứng sâu làm hỏng: báo oan “do chạy”",
-          "**27.2%**",
-          "**2.4%**"
+          "**67.3%**",
+          "**3.1%**"
          ]
         },
         [
          "Chạy làm hỏng thật (20% lên 40%): phát hiện được",
-         "81.8%",
-         "75.5%"
+         "99.7%",
+         "94.2%"
         ]
        ],
        "num": [
         1,
         2
        ],
-       "caption": "3,000 lần mô phỏng mỗi dòng. Giả định: đang chạy chiếm khoảng 30% số cú, và người đang chạy thường cũng đang đứng sâu. Bảng này so hai cách tính **trong một buổi**, không phải luật kết luận của app: app cần nhiều buổi, xem [Decision rule](#decision-rule)."
+       "caption": "1,000 người mô phỏng mỗi dòng. Giả định: đang chạy chiếm khoảng 30% số cú, và người đang chạy đứng sâu hơn 1 m. Bảng này chỉ so hai cách tính; app còn đòi đủ cú và chỉ kết luận ở các mốc, xem [Decision rule](#decision-rule)."
       },
-      "Dòng giữa là lý do chọn logistic regression. Người đang chạy thường cũng đứng sâu, nên so thẳng hai tỷ lệ dễ **đổ oan cho việc chạy**.",
+      "Dòng giữa là lý do phải trừ độ sâu. Người đang chạy thường cũng đứng sâu, nên so thẳng hai tỷ lệ dễ **đổ oan cho việc chạy**. Càng nhiều cú thì cách so thẳng càng chắc chắn vào điều sai.",
       {
        "type": "viz",
        "id": "viz-confound",
        "label": "Interactive · simulated strokes",
        "title": "When running gets the blame",
        "goal": "Thấy vì sao so thẳng hai tỷ lệ có thể kết luận sai, dù tính không sai chỗ nào.",
-       "caption": "Mỗi chấm là một cú, đặt theo độ sâu; chấm đặc là cú hỏng. Kéo để người đang chạy đứng sâu hơn, rồi đổi sự thật bằng ba nút. **Để ý:** ở “Only depth matters”, việc chạy không làm hỏng cú, nhưng càng đứng sâu hơn thì cách so thẳng càng hay đổ lỗi cho nó. Mỗi lần mô phỏng ở đây là một buổi, không phải luật của app.",
+       "caption": "Mỗi chấm là một cú của một trong sáu buổi, đặt theo độ sâu; chấm đặc là cú hỏng. Kéo để người đang chạy đứng sâu hơn, rồi đổi sự thật bằng ba nút. **Để ý:** ở “Only depth matters”, việc chạy không làm hỏng cú, nhưng càng đứng sâu hơn thì cách so thẳng càng hay đổ lỗi cho nó. Hai thanh dưới là 1,000 người mô phỏng.",
        "texts": {
-        "label": "Two hundred simulated strokes by depth, running and standing, and how often each method blames running",
+        "label": "One hundred simulated strokes by depth, running and standing, and how often each method blames running",
         "t0": "Sự thật ở đây: chỉ đứng sâu làm hỏng cú. Người đang chạy hỏng nhiều hơn vì họ thường đứng sâu.",
         "t1": "Sự thật ở đây: không gì ảnh hưởng cả. Hai cách đều hiếm khi báo oan.",
         "t2": "Sự thật ở đây: chạy làm tỷ lệ hỏng tăng từ 20% lên 40%. Thanh càng dài càng tốt: tìm ra đúng nguyên nhân."
        },
-       "alt": "Mô phỏng 1,000 buổi, mỗi buổi 200 cú, 30% lúc đang chạy, tính lại ngay trong trang nên khác bảng trên một chút. Khi chỉ độ sâu làm hỏng cú và người đang chạy đứng sâu hơn 1 m: so thẳng đổ oan cho chạy ở 26.5% số buổi, logistic regression 3.3%. Sâu hơn 1.6 m: 60.8% và 2.5%. Khi không gì ảnh hưởng: 1.5% và 2.5%. Khi chạy làm hỏng thật: tìm ra ở 79.0% và 72.3% số buổi."
+       "alt": "Mô phỏng 1,000 người, mỗi người sáu buổi, mỗi buổi 100 cú, 30% lúc đang chạy, tính lại ngay trong trang. Khi chỉ độ sâu làm hỏng cú và người đang chạy đứng sâu hơn 1 m: so thẳng đổ oan cho chạy ở 67.3% số người, cách của app 3.1%. Sâu hơn 1.6 m: 97.8% và 3.4%. Khi không gì ảnh hưởng: 2.1% và 1.6%. Khi chạy làm hỏng thật: tìm ra ở 99.7% và 94.2% số người."
       },
       {
        "type": "details",
@@ -5966,7 +5966,7 @@
         {
          "type": "ul",
          "items": [
-          "**Random Forest**, xếp hạng yếu tố bằng điểm quan trọng mặc định: khi chỉ “chạy” có tác dụng, nó đặt “chạy” lên đầu ở 1% số lần; logistic regression là 87%. Điểm mặc định này thiên vị các yếu tố có nhiều giá trị như tốc độ vung.",
+          "**Random Forest**, xếp hạng yếu tố bằng điểm quan trọng mặc định: khi chỉ “chạy” có tác dụng, nó đặt “chạy” lên đầu ở 1% số lần. Điểm mặc định này thiên vị các yếu tố có nhiều giá trị như tốc độ vung.",
           "**So bốn yếu tố rồi chọn cái nổi nhất**: khi thật ra không yếu tố nào có tác dụng, vẫn “thấy” ít nhất một khác biệt ở 17.8% số lần. Vì vậy phải chọn trước một so sánh chính.",
           "Cả hai kết quả là mô phỏng với 200 cú mỗi lần, chưa phải dữ liệu của người chơi thật."
          ]
@@ -6934,9 +6934,9 @@
         "tap-misses": "Vào thì để yên, hỏng mới bấm.",
         "saved": "Kết quả lưu ngay khi bấm.",
         "walk-bar": "Cú rõ kết quả, tới lần tính lời khuyên sau",
-        "walk-first": "Cần thêm ít nhất %a cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào”.",
-        "walk-next": "Cần thêm ít nhất %a cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào” lần tiếp theo.",
-        "walk-unsure": "Bạn chấm “Không rõ” cho %a trên %b cú thuận tay, nên app chưa tính được “hỏng khi nào”. Phóng to hình và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú, đừng chỉ chọn cú dễ nhìn.",
+        "walk-first": "Cần thêm ít nhất %a cú thuận, trái, vô-lê rõ kết quả thì app mới tính câu “Hỏng khi chạy”.",
+        "walk-next": "Cần thêm ít nhất %a cú thuận, trái, vô-lê rõ kết quả thì app tính lại câu “Hỏng khi chạy”.",
+        "walk-partly": "%a cú chưa được tính: app chỉ tính loại cú đã chấm từ 80% số cú có hình trong buổi.",
         "need": "Chưa đủ cú để biết",
         "need-why": "Cần thêm chừng %a cú rõ kết quả.",
         "together": "Đã so %a cú, %b buổi. Mới là dấu hiệu. Đi cùng nhau, chưa chắc cái nào gây ra.",
@@ -6944,7 +6944,6 @@
         "misses": "Cứ 100 cú thuận tay hỏng, đếm từ %a cú, %b buổi",
         "few-misses": "%a cú thuận tay hỏng, %b buổi. Còn ít nên chưa tính tỷ lệ",
         "q-lost": "Tôi mất nhiều bóng nhất ở đâu?",
-        "a-run": "Chưa thấy khác biệt",
         "dots-first": "Tỷ lệ vào sân. Đây là buổi %a đầu tiên có số này.",
         "dots-many": "Tỷ lệ vào sân. Chấm mờ: 8 buổi %a trước. Đủ 10 buổi thì app mới nói khác thường hay không.",
         "why-marked": "Bạn đã bấm Mark",
@@ -7006,9 +7005,9 @@
         "account-on": "Từ giờ buổi nào phân tích xong thì tự lên web. Watch không cần đăng nhập.",
         "account-why": "Để xem số liệu các buổi trên trang web. Không đăng nhập, app vẫn chạy đủ.",
         "account-new": "Chưa có tài khoản thì tạo mới bằng email và mật khẩu.",
-        "account-auto": "Gửi sau khi phân tích xong, khi bạn chấm hay sửa cú, và khi có mạng lại.",
+        "account-auto": "Gửi sau khi phân tích xong, khi bạn chấm hay sửa cú, và khi có mạng lại. Cùng lúc đó tải buổi mới và phần bạn sửa trên web về.",
         "account-open": "Mở trang Tennis Dashboard rồi đăng nhập bằng cùng tài khoản.",
-        "account-leave": "Đăng xuất: số liệu trong iPhone và trên web đều còn.",
+        "account-leave": "Đăng xuất: buổi ghi bằng iPhone này và số liệu trên web đều còn. Buổi tải từ web không còn trên máy; đăng nhập lại thì có lại.",
         "sent": "Số liệu từng cú: loại, tốc độ và đường đi của cổ tay, tư thế cẳng tay lúc vào bóng, kết quả | Chỗ bạn đứng và đường chạy trên sân | Nhịp tim, năng lượng và quãng đường, nếu Watch có ghi | Nhịp tim tối đa bạn đặt trong Cài đặt, không có năm sinh | Ngày giờ, đoạn có bóng, tên bài tập, tay cầm vợt, loại máy đã dùng | Một mã người chơi ngẫu nhiên, để web biết các buổi là của cùng một người; không phải tên bạn | Các thử nghiệm và kết luận app rút ra từ mọi buổi | Khi mở màn Xem trực tiếp: tốc độ cổ tay, nhịp tim và từng cú, gửi ngay trong lúc chơi",
         "kept": "Video và tiếng | Mẫu cảm biến gốc của Watch",
         "saving": "Lúc nghỉ, video chỉ còn vài hình mỗi giây và không lấy lại được.",
@@ -7527,7 +7526,7 @@
      "title": "Web dashboard",
      "toc": "Web dashboard",
      "blocks": [
-      "iPhone để xem ngay sau buổi, web để nhìn cả mùa: [Tennis Dashboard](tennis-dashboard.html) đọc file xuất từ app, hoặc tự nhận buổi mới khi [đăng nhập](#account). Trang tính ngay trong trình duyệt.",
+      "iPhone để xem ngay sau buổi, web để nhìn cả mùa: [Tennis Dashboard](tennis-dashboard.html) đọc file xuất từ app, hoặc tự nhận buổi mới khi [đăng nhập](#account). Buổi trong tài khoản thì sửa được loại cú và kết quả ngay trên trang. Trang tính ngay trong trình duyệt.",
       {
        "type": "table",
        "sheet": "flow",
@@ -7608,7 +7607,7 @@
         ],
         [
          "Sao phải chạy là hỏng?",
-         "Lúc chạy với lúc đứng. Hỏng thêm vì đổi sang kiểu khác, hay cùng kiểu mà vẫn hỏng?",
+         "Lúc chạy với lúc đứng. Hỏng thêm đi cùng việc đổi sang kiểu khác, hay cùng kiểu mà vẫn hỏng?",
          "Hai thanh, phần hỏng thêm chia hai màu"
         ],
         [
@@ -7711,8 +7710,7 @@
          "items": [
           "Con số trong một “gợi ý” thường **lớn hơn thật**, nên trang ghi kèm khoảng có thể.",
           "Cuối buổi hay đổi cách tập, nên hỏng nhiều hơn về cuối chưa chắc là do mệt.",
-          "Trang không biết đối thủ mạnh yếu, bóng khó dễ. Vung nhẹ đi cũng làm bóng vào sân nhiều hơn.",
-          "Người cầm vợt cả hai tay: câu “mất bóng ở đâu” còn gộp hai tay làm một."
+          "Trang không biết đối thủ mạnh yếu, bóng khó dễ. Vung nhẹ đi cũng làm bóng vào sân nhiều hơn."
          ]
         }
        ]
@@ -7838,6 +7836,7 @@
      "toc": "Accounts and server",
      "blocks": [
       "Người chơi đăng nhập trên iPhone và đồng ý một lần; từ đó buổi nào phân tích xong cũng tự lên máy chủ. Mở [Tennis Dashboard](tennis-dashboard.html) bằng cùng tài khoản là thấy. Watch không đăng nhập: dữ liệu của nó sang iPhone, iPhone gửi thay.",
+      "Dữ liệu đi **hai chiều**. Buổi có trên máy chủ mà iPhone không có bản ghi (máy mới, hay buổi ghi bằng máy khác) thì iPhone tải số liệu về để xem: không có video, không sửa được trên máy ấy. Trên Dashboard, người chơi sửa được **loại cú và kết quả** của buổi trong tài khoản; iPhone giữ bản ghi gốc nhận chỗ sửa ở lần đồng bộ sau rồi gửi lại buổi.",
       {
        "type": "viz",
        "id": "viz-account",
@@ -7879,7 +7878,18 @@
           "label": "One row is"
          },
          {
-          "text": "iPhone phân tích xong, hoặc buổi ấy được sửa",
+          "text": "iPhone phân tích xong, buổi ấy được sửa trên iPhone, hoặc iPhone vừa nhận chỗ sửa từ web",
+          "label": "Written when"
+         }
+        ],
+        [
+         "`stroke_edits`",
+         {
+          "text": "Một chỗ người chơi sửa trên web: loại hay kết quả của một cú",
+          "label": "One row is"
+         },
+         {
+          "text": "Sửa ở trang Session của Dashboard. iPhone giữ bản ghi gốc đưa chỗ sửa vào buổi, gửi lại buổi, rồi đánh dấu là đã lấy",
           "label": "Written when"
          }
         ],
@@ -7897,7 +7907,7 @@
         [
          "`answers`",
          {
-          "text": "Kết luận iPhone tính từ nhiều buổi. Web chỉ dùng kết quả thử nghiệm (BQ7); BQ4 và BQ5 có trong dữ liệu nhưng web tự tính theo cách của nó",
+          "text": "Kết luận iPhone tính từ nhiều buổi. Web chỉ dùng kết quả thử nghiệm (BQ7); BQ4 và BQ5 ở đây còn theo công thức cũ, không màn nào dùng: iPhone và web đều tính lại từ các buổi",
           "label": "One row is"
          },
          {
@@ -7917,10 +7927,10 @@
          }
         ]
        ],
-       "caption": "Ba lần gửi này độc lập: số liệu ở `live` không được chuyển sang `sessions`, iPhone gửi lại bản đầy đủ. Người dùng nằm ở `auth.users` của Supabase. Cột, giới hạn và luật truy cập: [`schema.sql`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/backend/schema.sql), SPEC mục 8."
+       "caption": "iPhone gửi `sessions`, `live`, `answers` độc lập với nhau: số liệu ở `live` không được chuyển sang `sessions`, iPhone gửi lại bản đầy đủ. Người dùng nằm ở `auth.users` của Supabase. Cột, giới hạn và luật truy cập: [`schema.sql`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/backend/schema.sql), SPEC mục 8."
       },
       "**Ai đọc được gì** do database quyết định, bằng row level security: mỗi người chỉ đọc, ghi, xoá được dòng của mình. Khoá trong app và web là khoá **publishable**, được phép công khai. Khoá **secret** đọc được mọi dòng, nên không bao giờ đưa vào repo.",
-      "**Nhịp đồng bộ:** iPhone gửi buổi mới sau 4 giây; sửa buổi đã gửi thì đợi 30 giây yên, chậm nhất 120 giây; gửi hỏng thì thử lại, thưa dần từ 30 giây tới 1 giờ. Web hỏi danh sách buổi mỗi 20 giây, chỉ tải buổi mới hoặc đã đổi.",
+      "**Nhịp đồng bộ:** iPhone gửi buổi mới sau 4 giây; sửa buổi đã gửi thì đợi 30 giây yên, chậm nhất 120 giây; gửi hỏng thì thử lại, thưa dần từ 30 giây tới 1 giờ. Mỗi lần đồng bộ, iPhone còn nhận chỗ sửa từ web và tải tối đa 10 buổi máy này chưa có, mới nhất trước. Web hỏi danh sách buổi mỗi 20 giây, chỉ tải buổi mới hoặc đã đổi.",
       {
        "type": "h3",
        "text": "Live view on the web",
@@ -7965,7 +7975,7 @@
        "type": "ul",
        "items": [
         "**Quay người khác:** video có hình và tiếng của mọi người trên sân. Có trẻ em thì phải hỏi cha mẹ hoặc người giám hộ. App chưa có chế độ riêng cho trẻ em.",
-        "**Xoá buổi** trên iPhone thì dòng trên máy chủ mất ở lần đồng bộ sau. **Xoá trên web** (nút Delete from web ở trang Session) thì buổi trên iPhone vẫn còn, và không tự gửi lại, kể cả khi cài lại app; máy chủ chỉ giữ mã của buổi ấy. **Xoá tài khoản** thì mọi dòng mất theo. Bản còn trên Watch và file đã xuất phải tự xoá."
+        "**Xoá buổi** trên iPhone thì dòng trên máy chủ mất ở lần đồng bộ sau. **Xoá trên web** (nút Delete from web ở trang Session) thì chỉ iPhone còn bản ghi gốc mới giữ được buổi, và nó không tự gửi lại; iPhone chỉ có bản tải từ web thì cũng mất buổi ấy. Không máy nào còn bản gốc thì buổi **mất hẳn**; máy chủ chỉ giữ mã của buổi. **Xoá tài khoản** thì mọi dòng mất theo, và cũng chỉ bản ghi gốc trên iPhone là còn. Bản còn trên Watch và file đã xuất phải tự xoá."
        ]
       }
      ]
@@ -8548,6 +8558,17 @@
          "**Câu “mất bóng ở đâu” và lời khuyên**",
          {
           "text": "Viết ba lần, sửa cả ba: [`Advice.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/Advice.swift) và [`LostBalls.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/LostBalls.swift), [`losses.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/losses.py), [`tennis-dashboard-advice.js`](https://github.com/vudat081299/Papers/blob/main/pages/js/tennis-dashboard-advice.js)",
+          "label": "Edit"
+         },
+         {
+          "text": "`fixtures`, `check.sh`",
+          "label": "Then"
+         }
+        ],
+        [
+         "**Câu “chạy thì hỏng” và “cuối buổi đuối”**",
+         {
+          "text": "Viết ba lần, sửa cả ba: [`SeasonQuestions.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/SeasonQuestions.swift) cùng hai file [`ChaseReport.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/ChaseReport.swift), [`TiredReport.swift`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/app/TennisCore/Sources/TennisCore/Statistics/TiredReport.swift); [`questions.py`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/tennis_tracking/questions.py); [`tennis-dashboard-ask.js`](https://github.com/vudat081299/Papers/blob/main/pages/js/tennis-dashboard-ask.js)",
           "label": "Edit"
          },
          {
