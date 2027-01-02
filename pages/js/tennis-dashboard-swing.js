@@ -64,8 +64,8 @@
     function redraw() {
       var s = TD.app.sel, on = has(what === 'group' ? part.strokes : view[what], s) ? s : null, ghosts = what === 'group' ? U.some(part.strokes, MANY) : view[what], lines = [], scene;
       if (part.mean) lines.push({ path: part.mean, width: on ? 6 : 8, arrow: true, dim: !!on });
-      if (on) lines.push({ path: U.wristPath(on), width: 5, arrow: true, edge: true, dash: on.snap == null });
-      scene = { hand: view.hand, ghosts: ghosts, lines: lines, bounds: U.pathBounds(U.some(part.strokes, MANY).concat(on ? [on] : []).map(U.wristPath)) };
+      if (on) lines.push({ path: U.wristPath(on), width: 5, arrow: true, edge: true });
+      scene = { hand: view.hand, blind: !!on && on.snap == null, ghosts: ghosts, lines: lines, bounds: U.pathBounds(U.some(part.strokes, MANY).concat(on ? [on] : []).map(U.wristPath)) };
       fig.update(scene);
       minis.forEach(function (m) { m.fig.update(Object.assign({}, scene, { ghosts: [], bounds: U.pathBounds(lines.length ? lines.map(function (l) { return l.path; }) : ghosts.map(U.wristPath), W.VIEWS[m.name](view.hand)), lines: lines.map(function (l) { return Object.assign({}, l, { width: l.width * .6 }); }) })); m.fig.look(m.name, true); });
       tell(on, ghosts); listing.draw();
@@ -75,7 +75,7 @@
       if (!s) { picked.replaceChildren(h('p', { class: 'td-say' }, U.say(ghosts.length < n ? L.pickSome : L.pick, { shown: ghosts.length, n: n }))); return; }
       m = W.measure(U.wristPath(s));
       function pair(name, v) { return h('div', null, [h('dt', null, name), h('dd', null, v)]); }
-      picked.replaceChildren(h('div', { class: 'td-sel__say' }, [h('b', { class: 'td-sel__name', lang: 'en' }, U.day(s.s.start) + ', ' + U.minute(s.t) + ' · ' + U.OUT[s.outcome]), h('dl', { class: 'td-pairs', lang: 'en' }, [pair('Speed', m.speed.toFixed(1) + ' (group ' + g.speed.toFixed(1) + ') m/s'), pair('Path in', m.way.toFixed(1) + ' (' + g.way.toFixed(1) + ') m'), pair('Direction', U.lift(m.lift) + ' (' + U.lift(g.lift) + ')'), pair('Acceleration', Math.round(m.pull) + ' (' + Math.round(g.pull) + ') g')]), s.snap == null ? h('p', { class: 'td-fine' }, L.blind) : null].filter(Boolean)),
+      picked.replaceChildren(h('div', { class: 'td-sel__say' }, [h('b', { class: 'td-sel__name', lang: 'en' }, U.day(s.s.start) + ', ' + U.minute(s.t) + ' · ' + U.OUT[s.outcome]), s.snap == null ? h('span', { class: 'k-chip k-chip--outline', lang: 'en' }, 'No jolt') : null, h('dl', { class: 'td-pairs', lang: 'en' }, [pair('Speed', m.speed.toFixed(1) + ' (group ' + g.speed.toFixed(1) + ') m/s'), pair('Path in', m.way.toFixed(1) + ' (' + g.way.toFixed(1) + ') m'), pair('Direction', U.lift(m.lift) + ' (' + U.lift(g.lift) + ')'), pair('Acceleration', Math.round(m.pull) + ' (' + Math.round(g.pull) + ') g')]), s.snap == null ? h('p', { class: 'td-fine' }, L.blind) : null].filter(Boolean)),
         h('div', { class: 'k-btns' }, U.btn('Clear', function () { TD.app.pick(null); }, { cls: 'k-btn--ghost' })));
     }
     /** Nhóm được gọi từ trang khác; bị bộ lọc giấu thì để nguyên chỗ đang mở. */

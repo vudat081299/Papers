@@ -537,7 +537,7 @@
    "heat": "Đậm nhất là chỗ gia tốc giật mạnh nhất trong chính đường này, thường là lúc bóng chạm vợt. Đừng so độ đậm giữa hai cú. Acceleration là gia tốc lớn nhất của cổ tay quanh lúc ấy, đã bỏ trọng lực; số này dễ thấp hơn thật, nên đừng dựa vào nó để nói cú nào mạnh hơn.",
    "pick": "Đường đậm là trung bình, đường mảnh là từng cú. Bấm một đường để đặt cú ấy cạnh trung bình.",
    "pickSome": "Đường đậm là trung bình, đường mảnh là {shown} trong {n} cú. Bấm một đường để đặt cú ấy cạnh trung bình.",
-   "blind": "Không thấy cú giật: canh theo lúc cổ tay xoay nhanh nhất. Có thể là vung không bóng.",
+   "blind": "Không thấy cú giật, có thể là vung không bóng. Chấm rỗng là lúc cổ tay xoay nhanh nhất.",
    "list": {
     "group": "Cú mới nhất ở trên; min là phút trong buổi, tính từ đầu buổi. Tốc độ cổ tay ngay trước lúc giật, độ dài đường vào, rồi gia tốc lớn nhất.",
     "odd": "Cú lẻ: đường đi không giống nhóm nào.",
