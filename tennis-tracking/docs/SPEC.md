@@ -649,7 +649,7 @@ Giới hạn, đo trên 21 buổi đánh thật của Silent Impact (10 người
 - 98–99% số cú có cú giật. Trong 0.3 s trước đó, chỉ 2–3% số cú thuận, trái có mức giật ấy, nhưng giao bóng thì 27%: giao hụt bóng không nhận ra được. Khung vợt hay chân giậm cũng giật như bóng, nên gọi là “lúc giật”, thường là lúc bóng chạm vợt.
 - Lúc giật đọc từ 120 Hz và 100 Hz cách nhau không quá 11 ms ở 91% cú thuận, 86% cú trái, 73% giao bóng. Lệch 10 ms là hướng tay lệch 9–10°: không kết luận gì từ một cú lệch ít hơn thế.
 - Nếu Watch làm mượt gia tốc thì cỡ giật giảm còn khoảng một phần ba. Ngưỡng 2 g phải xem lại trên Watch thật trước tiên.
-- Cỡ giật không so được giữa hai cú: nó tuỳ bóng chạm giữa hai mẫu ở đâu, và 17% số cú có một trục chạm trần 16 g quanh lúc ấy (giao bóng 61%). Màu của đường chỉ nói giật **ở đâu**.
+- Cỡ giật không so được giữa hai cú: nó tuỳ bóng chạm giữa hai mẫu ở đâu, và 17% số cú có một trục chạm trần 16 g quanh lúc ấy (giao bóng 61%). Màu của đường chỉ nói giật **ở đâu**. Trang Swing có ghi gia tốc lớn nhất trong ±0.04 s quanh lúc giật (cú không thấy giật: của cả đường) để tham khảo, kèm lời dặn ấy.
 - Sai số của vị trí: cảm biến 1–5 cm quanh lúc giật; người chơi đang tăng tốc 2 m/s trong cửa sổ thì 5–12 cm. Tin được trong khoảng −0.4 tới +0.2 s; ở hai đầu có thể lệch 17–34 cm.
 - Hướng cẳng tay một mình chỉ giải thích 68, 52, 30% đường đi ấy (thuận, trái, giao bóng); vì vậy đường không vẽ từ khuỷu.
 - Độ duỗi khuỷu không đo được: bán kính tính từ gia tốc và tốc độ xoay của hai đoạn 0.04 s liền nhau chỉ khớp 0.4–0.7. Tay duỗi hơn chỉ thấy qua đường dài và rộng hơn.

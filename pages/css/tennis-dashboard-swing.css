@@ -75,7 +75,7 @@
 .td-list__bar .k-btn { flex: 1 1 auto; padding-inline: 8px; font-size: 13px; }
 .td-list__rows { flex: 1 1 0; min-height: 0; overflow-y: auto; }
 .td-list__rows > .k-btn { width: 100%; }
-.td-line { display: grid; grid-template-columns: minmax(0, 1fr) auto 68px 48px; align-items: center; gap: var(--s2); width: 100%; min-height: 36px; padding: 2px var(--s4); border: 0; border-bottom: 1px solid var(--line-2); background: none; color: var(--ink-2); font: 400 13px/1.4 var(--sans); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+.td-line { display: grid; grid-template-columns: minmax(0, 1fr) auto 58px 40px 32px; align-items: center; gap: var(--s2); width: 100%; min-height: 36px; padding: 2px var(--s4); border: 0; border-bottom: 1px solid var(--line-2); background: none; color: var(--ink-2); font: 400 13px/1.4 var(--sans); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
 .td-line b { color: var(--ink); font-weight: 600; }
 .td-line__v { text-align: right; }
 .td-line__out { color: var(--ink-3); }

@@ -1,7 +1,7 @@
 /* pages/js/tennis-dashboard-wrist.js — đường đi của cổ tay quanh một cú (tennis-tracking/docs/SPEC.md, mục 4 "Đường cổ tay" và mục 7): giải nén, trung bình, số đo, chiếu. Thuần tính toán, chạy được bằng Node.
    Đơn vị mét. Gốc là lúc giật (cú không thấy giật: lúc cổ tay xoay nhanh nhất); y là hướng cổ tay đi ngay trước đó, z lên trời, x sang phải. Không phải hướng lưới. Người thuận trái không bị lật gương.
    W.path(cú) → {n, from, step, zero, p, pull, snap} hoặc null; p: Float32Array 3 số mỗi điểm, pull: gia tốc (g) mỗi điểm, zero: điểm ở gốc, snap: có thấy giật không. Cú phải có .s (buổi).
-   W.at(path, giây) → {p: [x, y, z], pull}. W.mean(các cú) → path thêm {count, off: [khoảng cách thường gặp tới trung bình, m]}. W.apart(path, path) → [m]. W.measure(path) → {speed, lift, way}. W.heat(path) → [0–1] để tô màu. W.turn(cú) → tốc độ xoay lúc vào bóng, °/s, hoặc null.
+   W.at(path, giây) → {p: [x, y, z], pull}. W.mean(các cú) → path thêm {count, off: [khoảng cách thường gặp tới trung bình, m]}. W.apart(path, path) → [m]. W.measure(path) → {speed, lift, way, pull}. W.pull(cú) → gia tốc ấy, g, hoặc null khi không có đường. W.heat(path) → [0–1] để tô màu. W.turn(cú) → tốc độ xoay lúc vào bóng, °/s, hoặc null.
    W.view(quay, ngửa) → hàm (x, y, z) → [ngang, đứng lên, xa]; W.VIEWS: behind, side, above; side nhận tay cầm vợt. */
 (function (root) {
   'use strict';
@@ -50,17 +50,23 @@
     for (k = 0; k < one.n; k++) { for (i = 0; i < many; i++) d[i] = gap(ps[i].p, m.p, 3 * k, 3 * k); d.sort(); m.off.push(d[many >> 1]); }
     return m;
   };
-  /** speed: m/s ngay trước gốc. lift: tay đi lên bao nhiêu độ lúc ấy, âm là đi xuống. way: đoạn vào dài bao nhiêu mét. Không có số đo từ gia tốc: nhiều cảm biến chạm trần quanh 16 g, nên cú giật chỉ dùng để tìm lúc chạm. */
+  /** speed: m/s ngay trước gốc. lift: tay đi lên bao nhiêu độ lúc ấy, âm là đi xuống. way: đoạn vào dài bao nhiêu mét. pull: gia tốc lớn nhất quanh lúc giật, g; chỉ để tham khảo, đừng dùng để kết luận cú nào mạnh hơn (SPEC, mục 4 “Đường cổ tay”). */
   W.measure = function (p) {
     var z = 3 * p.zero, a = z - 3 * Math.round(W.AIM / p.step), long = 0, k;
     for (k = W.index(p, W.INTO); k < p.zero; k++) long += gap(p.p, p.p, 3 * k, 3 * k + 3);
-    return { speed: gap(p.p, p.p, a, z) / W.AIM, lift: Math.atan2(p.p[z + 2] - p.p[a + 2], Math.hypot(p.p[z] - p.p[a], p.p[z + 1] - p.p[a + 1])) * DEG, way: long };
+    return { speed: gap(p.p, p.p, a, z) / W.AIM, lift: Math.atan2(p.p[z + 2] - p.p[a + 2], Math.hypot(p.p[z] - p.p[a], p.p[z + 1] - p.p[a + 1])) * DEG, way: long, pull: peak(p) };
   };
 
-  /** Màu chỉ CHỖ giật trong chính cú ấy: 1 là mức quanh gốc. Không so được giữa hai cú, vì cú giật ngắn hơn khoảng cách hai mẫu và nhiều cảm biến chạm trần. */
-  W.heat = function (p) {
+  /** Gia tốc lớn nhất quanh gốc; cú không thấy giật thì của cả đường. */
+  function peak(p) {
     var near = Math.round(.04 / p.step), top = 0, k;
     for (k = p.snap ? p.zero - near : 0; k <= (p.snap ? p.zero + near : p.n - 1); k++) top = Math.max(top, p.pull[k] || 0);
+    return top;
+  }
+  W.pull = function (s) { var p = W.path(s); return p && peak(p); };
+  /** Màu chỉ CHỖ giật trong chính cú ấy: 1 là mức quanh gốc. Không so được giữa hai cú, vì cú giật ngắn hơn khoảng cách hai mẫu và nhiều cảm biến chạm trần. */
+  W.heat = function (p) {
+    var top = peak(p);
     return Array.from(p.pull, function (v) { return top ? Math.min(1, v / top) : 0; });
   };
   /** Tốc độ xoay cổ tay ngay trước lúc giật, từ đường cong: trung bình bốn điểm từ −0.08 tới −0.02 giây; giao bóng, đập: lớn nhất từ −0.2 tới −0.02. Vô lê, chưa rõ loại, không thấy giật: null. */

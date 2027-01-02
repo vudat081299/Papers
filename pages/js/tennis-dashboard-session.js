@@ -31,7 +31,7 @@
       var s = TD.app.sel, f;
       if (!s || s.s !== ses) { told.replaceChildren(h('p', { class: 'td-say' }, T.pick)); return; }
       f = [['Time', U.clock(s.t)], ['Result', U.OUT[s.outcome]],
-        ['Swing', s.swing == null ? null : U.int(s.swing) + ' °/s'], ['Heart', s.bpm == null ? null : s.bpm + ' bpm'],
+        ['Swing', s.swing == null ? null : U.int(s.swing) + ' °/s'], ['Acceleration', U.pull(s)], ['Heart', s.bpm == null ? null : s.bpm + ' bpm'],
         ['Running', s.run == null ? null : s.run.toFixed(1) + ' m/s, ' + U.MOVE[S.movement(s.run)]],
         ['Stood', s.depth == null ? null : U.depth(s.depth)],
         ['Type from', s.corrected || !s.model ? 'you' : 'model' + (s.conf == null ? '' : ', ' + U.pct(s.conf) + ' sure')]].filter(function (q) { return q[1] != null; });

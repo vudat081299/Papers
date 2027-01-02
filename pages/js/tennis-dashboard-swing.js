@@ -5,7 +5,7 @@
   'use strict';
   var TD = window.TD, U = TD.ui, S = TD.stats, W = TD.wrist, MANY = 150;
 
-  function middle(list) { var out = {}, all = list.map(function (s) { return W.measure(U.wristPath(s)); }); ['speed', 'lift', 'way'].forEach(function (key) { out[key] = S.spread(all.map(function (m) { return m[key]; })).mid; }); return out; }
+  function middle(list) { var out = {}, all = list.map(function (s) { return W.measure(U.wristPath(s)); }); ['speed', 'lift', 'way', 'pull'].forEach(function (key) { out[key] = S.spread(all.map(function (m) { return m[key]; })).mid; }); return out; }
   /** Các mục của TD.groups, chỉ còn cú qua bộ lọc. */
   function viewsOf(st) {
     var inside = new Set(st.strokes);
@@ -75,7 +75,7 @@
       if (!s) { picked.replaceChildren(h('p', { class: 'td-say' }, U.say(ghosts.length < n ? L.pickSome : L.pick, { shown: ghosts.length, n: n }))); return; }
       m = W.measure(U.wristPath(s));
       function pair(name, v) { return h('div', null, [h('dt', null, name), h('dd', null, v)]); }
-      picked.replaceChildren(h('div', { class: 'td-sel__say' }, [h('b', { class: 'td-sel__name', lang: 'en' }, U.day(s.s.start) + ', ' + U.minute(s.t) + ' · ' + U.OUT[s.outcome]), h('dl', { class: 'td-pairs', lang: 'en' }, [pair('Speed', m.speed.toFixed(1) + ' (group ' + g.speed.toFixed(1) + ') m/s'), pair('Path in', m.way.toFixed(1) + ' (' + g.way.toFixed(1) + ') m'), pair('Direction', U.lift(m.lift) + ' (' + U.lift(g.lift) + ')')]), s.snap == null ? h('p', { class: 'td-fine' }, L.blind) : null].filter(Boolean)),
+      picked.replaceChildren(h('div', { class: 'td-sel__say' }, [h('b', { class: 'td-sel__name', lang: 'en' }, U.day(s.s.start) + ', ' + U.minute(s.t) + ' · ' + U.OUT[s.outcome]), h('dl', { class: 'td-pairs', lang: 'en' }, [pair('Speed', m.speed.toFixed(1) + ' (group ' + g.speed.toFixed(1) + ') m/s'), pair('Path in', m.way.toFixed(1) + ' (' + g.way.toFixed(1) + ') m'), pair('Direction', U.lift(m.lift) + ' (' + U.lift(g.lift) + ')'), pair('Acceleration', Math.round(m.pull) + ' (' + Math.round(g.pull) + ') g')]), s.snap == null ? h('p', { class: 'td-fine' }, L.blind) : null].filter(Boolean)),
         h('div', { class: 'k-btns' }, U.btn('Clear', function () { TD.app.pick(null); }, { cls: 'k-btn--ghost' })));
     }
     /** Nhóm được gọi từ trang khác; bị bộ lọc giấu thì để nguyên chỗ đang mở. */

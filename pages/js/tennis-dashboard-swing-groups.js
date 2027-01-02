@@ -42,7 +42,7 @@
     }
     function facts(p) {
       var m = p.measure;
-      return h('dl', { class: 'td-pairs', lang: 'en' }, [['Speed', m.speed.toFixed(1) + ' m/s'], ['Path in', m.way.toFixed(1) + ' m'], ['Direction', U.lift(m.lift)]].map(function (f) { return h('div', null, [h('dt', null, f[0]), h('dd', null, f[1])]); }));
+      return h('dl', { class: 'td-pairs', lang: 'en' }, [['Speed', m.speed.toFixed(1) + ' m/s'], ['Path in', m.way.toFixed(1) + ' m'], ['Direction', U.lift(m.lift)], ['Acceleration', Math.round(m.pull) + ' g']].map(function (f) { return h('div', null, [h('dt', null, f[0]), h('dd', null, f[1])]); }));
     }
     function tile(view, p, small) {
       var first = view.parts[0], only = view.parts.length === 1, paths = p.strokes.length ? U.some(p.strokes, FEW) : [], share = p.strokes.length / Math.max(1, view.n);

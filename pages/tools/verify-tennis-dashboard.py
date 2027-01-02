@@ -148,6 +148,8 @@ const ws = wrists([wpack(line(0, .08, .06), hot), null, wpack(line(.02, .08, .06
 is('đường cổ tay: gốc ở lúc giật, mét', [w0.n, w0.zero, flat(w0.p.slice(90, 93)), flat(w0.p.slice(0, 3)), W.at(w0, .01).p], [51, 30, [0, 0, 0], [0, -2.4, -1.8], [0, .04, .03]]);
 is('không có, hỏng', ws.strokes.map(q => W.has(q)), [true, false, true, false]);
 is('số đo: 5 m/s, đi lên 36.87°, đoạn vào 2 m', (m => [m.speed, m.lift, m.way])(W.measure(w0)), [5, 36.869898, 2]);
+is('gia tốc: lớn nhất quanh lúc giật, bỏ chỗ ở xa; không thấy giật thì lấy cả đường', [0, null].map(snap_s => +W.measure(W.path(wrists([{ wrist: wpack(line(0, .08, .06), hot.map((x, k) => k === 5 ? 40 : x)), snap_s }]).strokes[0])).pull.toFixed(1)), [20, 40]);
+is('gia tốc từng cú: có trong CSV, không có đường thì trống', [ws.strokes.map(q => W.pull(q)).map(v => v && Math.round(v)), S.csv(ws.strokes).split('\r\n').slice(0, 3).map(r => r.split(',').pop())], [[20, null, 20, null], ['accel_g', '20', '']]);
 is('màu đậm nhất ở chỗ giật, không phụ thuộc cú mạnh hay nhẹ', [W.heat(w0).indexOf(Math.max(...W.heat(w0))), Math.max(...W.heat(w0)), Math.max(...W.heat(W.path(wrists([wpack(line(0, .08, .06), hot.map(x => x / 2))]).strokes[0])))], [30, 1, 1]);
 is('hai đường cách nhau, trung bình', [W.apart(w0, W.path(ws.strokes[2]))[0], W.mean([ws.strokes[0], ws.strokes[2]]).off[0], W.mean([ws.strokes[0], ws.strokes[2]]).count], [.6, .3, 2]);
 is('nhìn đường cổ tay: phải là phải với cả hai tay', ['right', 'left'].map(hand => W.view(...W.VIEWS.behind(hand))(...at3).slice(0, 2)), [[1, 3], [1, 3]]);
