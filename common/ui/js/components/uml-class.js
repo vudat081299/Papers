@@ -71,7 +71,7 @@ Kit.define('uml-class', function (Kit) {
         });
         return H + 3;
       }
-      var n = d.columns.length, gap = n > 3 ? 54 : 68, w = (W - 2 - (n - 1) * gap) / n;
+      var n = d.columns.length, gap = n > 3 ? 58 : 68, w = (W - 2 - (n - 1) * gap) / n;
       function beside(c) { return c.some(function (id) { return C[id].beside; }); }
       d.columns.map(function (c, i) { return i; }).sort(function (a, b) { return beside(d.columns[a]) - beside(d.columns[b]); }).forEach(function (i) {
         var y = 2;
@@ -93,13 +93,20 @@ Kit.define('uml-class', function (Kit) {
         if (all.indexOf(key) < 0) all.push(key);
         l.lane = all.indexOf(key);
       });
+      /** Các đoạn dọc trong một khe đứng giữa khe, trừ khi số lượng ở đầu to cần nhiều chỗ hơn: chúng lùi về phía from cho chữ khỏi đè, tới sát hình thoi thì thôi. fan: từ giữa khe tới đoạn ngoài cùng. */
+      function shift(i, fan) {
+        var list = aside.filter(function (l) { return l.gap === i; }), side = list[0].in;
+        if (list.some(function (l) { return l.in !== side; })) return 0;
+        var need = Math.max.apply(null, list.map(function (l) { return l.n && !l.text ? U.width(l.n, { bold: true }) + 12 : 0; }));
+        return Math.max(0, Math.min(need + fan - gap / 2, gap / 2 - fan - 17)) * (side === 'left' ? -1 : 1);
+      }
       links.forEach(function (l) {
         var a = at[l.from], b = at[l.to];
         if (l.way === 'down') {
           var dn = b.y > a.y, x = a.x + 26, twin = links.some(function (o) { return o.from === l.to && o.to === l.from; }); if (twin && !dn) x += 40;
           draw(l, [[x, dn ? a.b : a.y], [x, dn ? b.y : b.b]], x + 8, dn ? (a.b + b.y) / 2 - 8 : (b.b + a.y) / 2 - 8, 'start'); return;
         }
-        var R = l.way === 'right', total = lanes[l.gap].length, lx = 1 + l.gap * (w + gap) + w + gap / 2 + (total > 1 ? (l.lane - (total - 1) / 2) * Math.min(10, (gap - 38) / (total - 1)) : 0), ex = l.in === 'left' ? b.x : b.r, sx = R ? a.r : a.x;
+        var R = l.way === 'right', total = lanes[l.gap].length, step = total > 1 ? Math.min(10, (gap - 38) / (total - 1)) : 0, lx = 1 + l.gap * (w + gap) + w + gap / 2 + (l.lane - (total - 1) / 2) * step + shift(l.gap, (total - 1) / 2 * step), ex = l.in === 'left' ? b.x : b.r, sx = R ? a.r : a.x;
         var ky = port(l.from, outs(l.from, l.way).indexOf(l.out)), end = port(l.to, outs(l.to, l.in).length + ins(l.to, l.in).indexOf(l.out));
         draw(l, Math.abs(ky - end) < 2 ? [[sx, ky], [ex, ky]] : [[sx, ky], [lx, ky], [lx, end], [ex, end]], ex + (l.in === 'left' ? -6 : 6), end - 17, l.in === 'left' ? 'end' : 'start');
       });
