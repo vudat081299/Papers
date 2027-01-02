@@ -106,12 +106,12 @@
       [['Standing', p.stand, p.stand.rate], ['Running', p.run, parts.length ? p.stand.rate : p.run.rate]].forEach(function (r, i) {
         var y = i * H + 24, end = r[2];
         P.strong(svg, 0, left ? y + 17 : y - 6, r[0], 'start'); P.mute(svg, left ? 0 : 70, left ? y + 32 : y - 6, U.count(r[1].n, 'stroke'), 'start');
-        P.bar(svg, left, y, x(end) - left, 24, MISS, .4);
+        P.bar(svg, left, y, x(end) - left, 24, 'var(--td-miss-soft)');
         if (i) parts.forEach(function (s) { P.bar(svg, x(end) + 2, y, x(end + s.d) - x(end) - 2, 24, V.css(s.color)); end += s.d; });
         P.strong(svg, x(end) + 8, y + 17, U.pct(end), 'start');
       });
     });
-    P.legend(card, [{ label: 'Missed', kind: 'dot', color: 'viz-hot' }].concat(parts.map(function (s) { return { label: s.label, kind: 'dot', color: s.color }; })));
+    P.legend(card, [{ label: 'Missed', kind: 'dot', color: 'td-miss-soft' }].concat(parts.map(function (s) { return { label: s.label, kind: 'dot', color: s.color }; })));
     return {};
   };
 
@@ -158,9 +158,14 @@
   };
 
   /* 8. Mỗi 10 phút một chấm, so với 10 phút đầu */
-  F.tired = function (card, a) {
+  F.tired = function (card, a, st, again, tell) {
     var V = U.V, NAME = { miss: 'Missed', turn: 'Speed into the ball', main: 'Usual swing' }, bins = a.plot.bins, ids = a.plot.measures.map(function (m) { return m.id; }), now = a.measure || ids[0], host;
-    if (ids.length > 1) card.tools.replaceChildren(U.seg('Measure', ids.map(function (id) { return [id, NAME[id]]; }), now, function (v) { now = v; draw(); }));
+    if (ids.length > 1) card.tools.replaceChildren(U.seg('Measure', ids.map(function (id) { return [id, NAME[id]]; }), now, function (v) { now = v; draw(); if (a.grade !== 'few') tell(own(v)); }));
+    /** Câu trả lời của riêng số đo đang xem: lời phải đi cùng hình. */
+    function own(id) {
+      var m = a.plot.measures.filter(function (q) { return q.id === id; })[0];
+      return id === a.measure ? a : Object.assign({}, a, m, { id: 'tired', measure: id, one: true, same: null, from: null, mixed: id === 'miss' ? null : a.mixed });
+    }
     function signed(t) { var v = Math.round(t * 100); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + (now === 'turn' ? '%' : ''); }
     function draw() {
       host.replaceChildren();

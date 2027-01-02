@@ -114,7 +114,7 @@
         var seen = all.some(function (q) { return q.i === r.i; });
         open = r; none.hidden = seen; field.hidden = player.el.hidden = !seen;
         name.replaceChildren(h('b', null, U.count(r.strokes.length, 'stroke')), h(
-          'span', null, (r.strokes.length > 1 ? U.clock(r.to - r.from) + ' long · ' : '') + 'at ' + U.clock(r.from) + (r.end ? ' · ' + U.OUT[r.end].toLowerCase() : '')
+          'span', null, (r.strokes.length > 1 ? U.clock(r.to - r.from) + ' long · ' : '') + (r.end ? U.OUT[r.end].toLowerCase() + ' at ' : 'last stroke at ') + U.clock(r.to)
         ));
         player.range(r.from - PAD, r.to + PAD, r.to + PAD);
       },

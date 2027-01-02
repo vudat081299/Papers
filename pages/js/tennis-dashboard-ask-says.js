@@ -62,8 +62,10 @@
     return [U.say(L.short, o), U.say(L.yes, o), L.only];
   };
   SAY.chase = function (a, L) {
+    /** Chỉ một phần là rõ. Hai phần cùng chiều thì hình vẽ cả hai, nên nói cả hai độ lớn: phần rõ có khi là phần nhỏ. */
+    function part(id) { return p.style.d > 0 && p.same.d > 0 ? U.say(L.each, { style: points(p.style.d), same: points(p.same.d) }) + ' ' + L.sure[id] : L[id]; }
     var p = a.parts, raw = a.plot.run.rate - a.plot.stand.rate, o = Object.assign(size(a), { run: U.pct(a.plot.run.rate), stand: U.pct(a.plot.stand.rate), raw: points(raw) }), more = [];
-    if (found(a) && a.d > 0) more.push(!p ? L.whole : found(p.style) && found(p.same) ? U.say(L.both, { style: points(p.style.d), same: points(p.same.d) }) : found(p.style) ? L.style : found(p.same) ? L.same : L.unsplit);
+    if (found(a) && a.d > 0) more.push(!p ? L.whole : found(p.style) && found(p.same) ? U.say(L.both, { style: points(p.style.d), same: points(p.same.d) }) : found(p.style) || found(p.same) ? part(found(p.style) ? 'style' : 'same') : L.unsplit);
     if (a.shift && found(a.shift)) more.push(U.say(a.shift.d > 0 ? L.shift : L.shiftLess, { d: points(a.shift.d) }));
     if (found(a)) return [U.say(L.short, o), U.say(L.yes, o)].concat(more);
     return (Math.abs(raw) >= SEEN ? [gap(raw), U.say(L.gap, o)] : [L.shortNo, L.no]).concat(more);
@@ -77,7 +79,7 @@
   };
   SAY.trial = function (a, L) {
     var o = { title: a.trial.title, done: a.trial.done, d: points(a.d || 0), dir: a.d > 0 ? L.up : L.down, but: found(a) ? '' : U.T.ask.but };
-    if (!found(a) && Math.abs(a.d || 0) < SEEN) return [L.shortNo, U.say(L.no, o)];
+    if (!found(a) && Math.abs(a.d || 0) < SEEN) return [U.say(L.shortNo, o), U.say(L.no, o)];
     return [found(a) ? U.say(L.short, o) : gap(a.d), U.say(L.yes, o)];
   };
   SAY.power = function (a, L) {
@@ -85,7 +87,7 @@
     return [found(a) ? U.say(L.short, size(a)) : gap(a.d * a.span), U.say(L.yes, size(a, a.span))];
   };
   SAY.tired = function (a, L) {
-    if (!found(a) && !(a.worse && Math.abs(a.d) >= .01)) return [L.shortNo, U.say(L.no, { drill: a.drill })];
+    if (!found(a) && !(a.worse && Math.abs(a.d) >= .01)) return [L.shortNo, U.say(a.one ? L.noOne[a.measure] : L.no, { drill: a.drill })];
     var o = Object.assign(size(a), { drill: a.drill, from: a.from });
     return [U.say(L.short[a.measure], o), U.say(L.yes[a.measure], o), a.from ? U.say(L.from, o) : ''];
   };

@@ -6,7 +6,7 @@
   U.player = function (o) {
     var h = U.h, V = U.V, from = 0, to = 1, at = 0, rate = o.rate || 1, bound = null;
     var out = h('output', { class: 'td-player__at' }), input = h('input', { class: 'k-range', type: 'range', min: 0, max: 1, step: o.step, value: 0, 'aria-label': o.label }), ticks = h('div', { class: 'td-player__ticks', 'aria-hidden': 'true' });
-    var play = h('button', { class: 'k-icbtn td-player__play', type: 'button', onclick: function () { if (loop.running) { stop(); return; } if (at >= to - 1e-6) put(from); icon(true); loop.start(); } });
+    var play = h('button', { class: 'k-icbtn td-player__play', type: 'button', onclick: function () { if (loop.running) { stop(); return; } if (at > to - o.step) put(from); icon(true); loop.start(); } });
     var el = h('div', { class: 'td-player', lang: 'en' }, [play, h('div', { class: 'td-player__line' }, [input, ticks]), out].concat(o.extra || []));
     var loop = V.loop(function (dt) { var next = Math.min(to, at + dt * rate); put(next); if (next >= to) { icon(false); return false; } }, el);
     function icon(on) { play.innerHTML = U.Kit.icon(on ? 'pause' : 'play'); play.setAttribute('aria-label', on ? 'Pause' : 'Play'); }

@@ -272,6 +272,8 @@
     "way": "bằng kiểu khác",
     "kind": "với các cú khác"
    },
+   "until": "Tính tới buổi {day}.",
+   "tried": "Đã thử",
    "proof": "Hỏng {rate} trong {n} cú; {where} hỏng {other}.",
    "proofOnly": "Hỏng {rate} trong {n} cú.",
    "keep": "Chưa thấy chỗ nào hỏng nhiều hơn hẳn. Cứ giữ bài đang tập.",
@@ -297,6 +299,18 @@
   "unlike": {
    "odd": "{odd} con số khác thường so với {n} buổi “{drill}” trước đó.",
    "usual": "Không có gì khác hẳn {n} buổi “{drill}” trước đó.",
+   "mean": {
+    "in": "Phần cú vào sân, trong các cú đã có kết quả.",
+    "main": "Phần cú đánh bằng kiểu bạn đánh nhiều nhất (kiểu đầu tiên ở trang Swing).",
+    "even": "Tốc độ vung giữa các cú chênh nhau bao nhiêu. Càng thấp càng đều tay.",
+    "peak": "Lúc cổ tay xoay nhanh nhất trong mỗi cú; số ở giữa của buổi.",
+    "swing": "Cổ tay xoay nhanh bao nhiêu lúc vào bóng; số ở giữa của buổi, chỉ tính kiểu bạn đánh nhiều nhất.",
+    "path": "Đường cổ tay trung bình của buổi cách các buổi khác bao xa.",
+    "depth": "Khoảng cách tới vạch cuối lúc đánh; số ở giữa của buổi.",
+    "back": "Phần lần bạn kịp về chỗ hay đứng chờ trước cú tiếp theo.",
+    "run": "Quãng chạy chia cho số phút thấy bạn trong video.",
+    "heart": "Số ở giữa của nhịp tim cả buổi. Trang Health ghi trung bình nên lệch vài nhịp."
+   },
    "few": "Mới có {n} buổi “{drill}” trước đó. Cần 10 buổi mới biết thế nào là khác thường.",
    "first": "Đây là buổi “{drill}” đầu tiên nên chưa có gì để so.",
    "noDrill": "Hãy đặt tên bài tập trên iPhone: trang chỉ so các buổi cùng bài.",
@@ -336,7 +350,7 @@
    "plain": "Mỗi hàng canh ở cú cuối. Hai cú cách nhau quá 5 giây là sang hàng mới."
   },
   "replay": {
-   "see": "Đường chạy đậm dần theo giờ, lưới ở phía trên.",
+   "see": "Đường chạy đậm dần theo giờ, lưới ở phía trên. Số là thứ tự cú, đặt ở chỗ bạn đứng lúc đánh, không phải chỗ bóng rơi.",
    "none": "Không thấy chỗ đứng trong pha này."
   },
   "ask": {
@@ -434,6 +448,11 @@
     "short": "Phải chạy thì hỏng {dir} hơn.",
     "shortNo": "Chạy hay đứng chưa thấy khác.",
     "both": "Khoảng {style} điểm là do bạn đổi sang kiểu khác, {same} điểm là cùng kiểu vẫn hỏng hơn.",
+    "each": "Ước chừng {style} điểm là do bạn đổi sang kiểu khác, {same} điểm là cùng kiểu mà vẫn hỏng hơn.",
+    "sure": {
+     "style": "Mới thấy rõ phần do đổi kiểu.",
+     "same": "Mới thấy rõ phần cùng kiểu."
+    },
     "style": "Phần thấy rõ là do bạn đổi sang kiểu khác khi chạy.",
     "same": "Phần thấy rõ là cùng một kiểu mà vẫn hỏng hơn, không phải do đổi kiểu.",
     "unsplit": "Chưa đủ rõ để chia phần nào do đổi kiểu, phần nào do cùng kiểu mà hỏng.",
@@ -460,8 +479,8 @@
     "up": "nhiều hơn",
     "down": "ít hơn",
     "no": "“{title}”: xong {done} lượt mà chưa thấy hai cách khác hẳn nhau.",
-    "short": "Cách mới vào sân {dir}.",
-    "shortNo": "Hai cách chưa khác hẳn nhau.",
+    "short": "“{title}”: vào sân {dir}.",
+    "shortNo": "“{title}”: chưa khác hẳn cách cũ.",
     "few": "“{title}” mới xong {done} trên {planned} lượt. Trang chỉ mở kết quả khi xong mọi lượt.",
     "see": "Mỗi chấm là một lượt, vạch là trung bình của từng cách. Kết luận lấy từ app iPhone. Đếm bóng vào sân nên đánh nhẹ cho an toàn cũng được điểm cao.",
     "at": "App tính lúc xuất dữ liệu, ngày {date}.",
@@ -487,6 +506,11 @@
     },
     "from": "Từ phút {from} đã khác hẳn 10 phút đầu.",
     "no": "Ở bài “{drill}”, chưa thấy cuối buổi hỏng nhiều hơn, vung nhẹ hơn hay bỏ kiểu quen.",
+    "noOne": {
+     "miss": "Ở bài “{drill}”, chưa thấy cuối buổi hỏng nhiều hơn.",
+     "turn": "Ở bài “{drill}”, chưa thấy cuối buổi vung nhẹ hơn.",
+     "main": "Ở bài “{drill}”, chưa thấy cuối buổi bỏ kiểu quen nhiều hơn."
+    },
     "shortNo": "Chưa thấy đuối về cuối buổi.",
     "see": "Mỗi chấm là 10 phút, so với 10 phút đầu của chính buổi ấy, cùng loại cú. Vạch là khoảng tin cậy 95%. Cuối buổi hay đổi cách tập, nên hỏng hơn chưa chắc là do mệt."
    },
