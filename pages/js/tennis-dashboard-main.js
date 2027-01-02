@@ -209,7 +209,7 @@
       return el;
     }
     var ymd = TD.stats.ymd, midnight = TD.stats.midnight;
-    function range() { var all = TD.sorted(box()); F.fromDay = ymd(all[0].start); F.toDay = ymd(all[all.length - 1].start); }
+    function range() { F.fromDay = ymd(st.all[0].start); F.toDay = ymd(st.now); }
 
     /* ---------- tính lại theo bộ lọc rồi vẽ trang con đang mở ---------- */
     function sync() {
@@ -219,7 +219,8 @@
       f = { from: null, to: null, drill: F.drill === 'all' ? null : F.drill.slice(2), kinds: F.kinds, outcomes: F.outcomes };
       if (F.period === 'custom') {
         if (F.fromDay) f.from = midnight(F.fromDay); if (F.toDay) f.to = midnight(F.toDay, 1);
-      } else if (F.period !== 'all') f.from = now - F.period * DAY;
+      } else if (F.period === 'today') f.from = midnight(ymd(now));
+      else if (F.period !== 'all') f.from = now - F.period * DAY;
       rows = all.filter(function (s) { return S.inScope(s, f); }).map(function (s) {
         var q = S.filter(s, f); return { session: s, strokes: q, res: S.results(q), kinds: S.countBy(q, 'kind') };
       });
@@ -236,7 +237,7 @@
       st.one = one();
       sid = st.one ? st.one.session.id : sid;
 
-      period.fill([['all', 'All dates'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['365', 'Last 12 months'], ['custom', 'Choose dates…']], F.period);
+      period.fill([['all', 'All dates'], ['today', 'Today'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['365', 'Last 12 months'], ['custom', 'Choose dates…']], F.period);
       dates.hidden = F.period !== 'custom'; from.value = F.fromDay; to.value = F.toDay;
       drill.fill(
         [['all', 'All drills']].concat(Object.keys(names).sort().map(function (n) { return ['d:' + n, n || 'No name', U.count(names[n], 'session')]; })), F.drill
