@@ -35,10 +35,10 @@ struct HomeHeading: View {
     let menu: HomeMenu
     let onOpen: () -> Void
 
-    /// One text, so that it breaks like one for very large letters.
+    /// One text, so that it breaks like one for very large letters. The cloud goes first, where it is never left alone on a line.
     private var line: Text {
         guard let cloud else { return Text(eyebrow) }
-        return Text(eyebrow) + Text(" · ") + Text(Image(systemName: cloud.symbol)) + Text(" \(cloud.text)")
+        return Text(Image(systemName: cloud.symbol)) + Text(" " + [cloud.remark, eyebrow].compactMap { $0 }.joined(separator: " · "))
     }
 
     var body: some View {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Is a session on the web yet? In words above the newest one, as a picture in the rows of the others. `nil` when nothing is to be said.
+/// Is a session on the web yet? Shown as a picture; VoiceOver reads `text`. `nil` when nothing is to be said.
 enum CloudMark: Equatable {
     case online, waiting, refused, removed
 
@@ -20,6 +20,14 @@ enum CloudMark: Equatable {
         case .waiting: return "chờ lên web"
         case .refused: return "web không nhận"
         case .removed: return "đã xoá trên web"
+        }
+    }
+
+    /// Beside the picture, only where something went wrong.
+    var remark: String? {
+        switch self {
+        case .online, .waiting: return nil
+        case .refused, .removed: return text
         }
     }
 

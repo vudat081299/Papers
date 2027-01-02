@@ -77,7 +77,7 @@
     function gear() { return btn('tt-glass', D.icon('gear', 22, 1.9), function () { P.go('settings'); }, 'gear', { 'aria-label': 'Cài đặt, tài khoản, xuất' }); }
     return P.heroPage({
       label: 'Buổi chơi',
-      hero: [h('div', { class: 'tt-side tt-top tt-headline' }, [btn('tt-title', [h('span', null, DAY + ' · ' + P.say('drill') + (st.sends ? ' · đã lên web' : '')), h('b', null, [head, D.icon('next', 19, 3)])], open, 'latest', { 'aria-label': DAY + ', ' + head }), gear()]),
+      hero: [h('div', { class: 'tt-side tt-top tt-headline' }, [btn('tt-title', [h('span', null, [st.sends && D.icon('cloud', 17, 2), DAY + ' · ' + P.say('drill')]), h('b', null, [head, D.icon('next', 19, 3)])], open, 'latest', { 'aria-label': DAY + ', ' + (st.sends ? 'đã lên web, ' : '') + head }), gear()]),
         P.dotRows(rates), P.small(P.say(st.many ? 'dots-many' : 'dots-first', P.say('drill')))],
       strip: h('div', { class: 'tt-top tt-ministrip' }, [dial(true), h('div', null, [h('b', null, DAY), h('p', null, head)])]),
       page: [P.part([P.group(picks.map(pick))], 'Xem ' + picks.length + ' cú này'),

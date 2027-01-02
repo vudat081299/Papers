@@ -124,6 +124,7 @@
 .tt-p__body:has(~ .tt-nav) > .tt-hero { padding-top: 104px; }
 .tt-title > h4 { margin-top: 3px; font: 700 31px/1.1 var(--sans); letter-spacing: -.035em; text-wrap: balance; }
 .tt-title > b { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
+.tt-title span > svg { display: inline-block; margin-right: 5px; vertical-align: -3px; }
 .tt-title b > svg { display: inline-block; margin-left: 4px; }
 .tt .tt-glass, .tt .tt-key { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--tt-glass); color: var(--tt-white); }
 .tt-nav { --ring: var(--tt-white); position: absolute; z-index: 4; top: 48px; left: 14px; right: 14px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; color: var(--tt-white); font-size: 16px; font-weight: 650; text-align: center; }

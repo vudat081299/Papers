@@ -21,7 +21,9 @@ struct SessionRow: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     picture
                     TwoLines(title, card.facts)
-                    if let cloud { Label(cloud.text, systemImage: cloud.symbol).smallPrint() }
+                    if let cloud {
+                        (Text(Image(systemName: cloud.symbol)) + Text(cloud.remark.map { " " + $0 } ?? "")).smallPrint().accessibilityLabel(cloud.text)
+                    }
                     numbers
                     tags
                 }
