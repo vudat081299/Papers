@@ -23,7 +23,7 @@
     var h = U.h, T = U.T, L = T.swing, st = null, views = [], view = null, part = null, what = 'group', turn = 0, ready = '', aim = null;
     var facts = h('p', { class: 'td-facts', lang: 'en' }), nothing = h('div', { class: 'k-empty td-none-match' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'No wrist paths here'), h('p')]), wait = h('p', { class: 'td-none td-swing__wait', role: 'status' }, L.wait);
     var groups = U.swingGroups(function (v, p, list) { choose(v, p, list); if (matchMedia('(max-width: 860px)').matches || list !== 'group') (list === 'group' ? big : listing).el.scrollIntoView({ block: matchMedia('(max-width: 860px)').matches ? 'start' : 'nearest', behavior: U.V.reduced ? 'auto' : 'smooth' }); });
-    var big = U.card('', { cls: 'td-big' }), listing = U.swingList(function (v) { what = v; redraw(); }), versus = U.swingCompare(), hold = U.swingHold(), knows = U.card('What the Watch knows', { cls: 'td-fold' });
+    var big = U.card('', { cls: 'td-big' }), listing = U.swingList(function (v) { choose(view, part, v); U.Kit.$('.td-list__bar [aria-pressed=true]', listing.el).focus(); }), versus = U.swingCompare(), hold = U.swingHold(), knows = U.card('What the Watch knows', { cls: 'td-fold' });
     U.foldable(knows);
     var free = U.btn('3D', function () { turnTo('3d'); }, { attrs: { 'aria-pressed': 'true' } });
     big.tools.append(free);
@@ -75,7 +75,7 @@
       if (!s) { picked.replaceChildren(h('p', { class: 'td-say' }, U.say(ghosts.length < n ? L.pickSome : L.pick, { shown: ghosts.length, n: n }))); return; }
       m = W.measure(U.wristPath(s));
       function pair(name, v) { return h('div', null, [h('dt', null, name), h('dd', null, v)]); }
-      picked.replaceChildren(h('div', { class: 'td-sel__say' }, [h('b', { class: 'td-sel__name', lang: 'en' }, U.day(s.s.start) + ', ' + U.minute(s.t) + ' · ' + U.OUT[s.outcome]), s.snap == null ? h('span', { class: 'k-chip k-chip--outline', lang: 'en' }, 'No jolt') : null, h('dl', { class: 'td-pairs', lang: 'en' }, [pair('Speed', m.speed.toFixed(1) + ' (group ' + g.speed.toFixed(1) + ') m/s'), pair('Path in', m.way.toFixed(1) + ' (' + g.way.toFixed(1) + ') m'), pair('Direction', U.lift(m.lift) + ' (' + U.lift(g.lift) + ')'), pair('Acceleration', Math.round(m.pull) + ' (' + Math.round(g.pull) + ') g')]), s.snap == null ? h('p', { class: 'td-fine' }, L.blind) : null].filter(Boolean)),
+      picked.replaceChildren(h('div', { class: 'td-sel__say' }, [h('b', { class: 'td-sel__name', lang: 'en' }, U.day(s.s.start) + ', ' + U.minute(s.t) + ' · ' + U.OUT[s.outcome]), h('dl', { class: 'td-pairs', lang: 'en' }, [pair('Speed', m.speed.toFixed(1) + ' (group ' + g.speed.toFixed(1) + ') m/s'), pair('Path in', m.way.toFixed(1) + ' (' + g.way.toFixed(1) + ') m'), pair('Direction', U.lift(m.lift) + ' (' + U.lift(g.lift) + ')'), pair('Acceleration', Math.round(m.pull) + ' (' + Math.round(g.pull) + ') g')]), s.snap == null ? h('p', { class: 'td-fine' }, [h('span', { class: 'k-chip k-chip--outline', lang: 'en' }, 'No jolt'), ' ' + L.blind]) : null].filter(Boolean)),
         h('div', { class: 'k-btns' }, U.btn('Clear', function () { TD.app.pick(null); }, { cls: 'k-btn--ghost' })));
     }
     /** Nhóm được gọi từ trang khác; bị bộ lọc giấu thì để nguyên chỗ đang mở. */

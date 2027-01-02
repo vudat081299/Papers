@@ -74,6 +74,13 @@ function exported(tag, who, day) {
     await put('t', {}, (s, i) => Object.assign(s, { started_at: new Date(dawn - (i ? 0 : 1000)).toISOString() })); await pick('today'); is('Today chỉ giữ buổi từ nửa đêm' + at, await kept(), '1 session'); await wipe();
     await put('u', {}, s => s); await pick('today'); is('hôm nay chưa có buổi nào' + at, await kept(), '0 sessions'); await pick('custom'); is('Choose dates mở tới hôm nay' + at, await p.locator('input[aria-label="To date"]').inputValue(), today); await wipe();
 
+    /* Swing: đổi danh sách thì các dòng phải đổi theo; cú không thấy giật có nhãn riêng */
+    let hidden = 0;
+    await put('w', {}, s => Object.assign(s, { strokes: s.strokes.map(q => q.kind === 'forehand' && q.wrist && q.snap_s != null && hidden < 3 ? (hidden++, Object.assign({}, q, { snap_s: null })) : q) }));
+    await tab('Swing'); await p.locator('.td-list button', { hasText: 'No jolt (' }).waitFor(); await p.locator('.td-list button', { hasText: 'No jolt (' }).click(); await p.waitForTimeout(200);
+    is('bấm No jolt thì chỉ còn cú không thấy giật' + at, await p.locator('.td-line').count(), 3); await p.locator('.td-line').first().click(); await p.waitForTimeout(200);
+    is('cú ấy có nhãn No jolt, danh sách giữ nguyên' + at, [await p.locator('.td-sel .k-chip').allTextContents(), await p.locator('.td-line').count()], [['No jolt'], 3]); await tab('Health'); await wipe();
+
     /* Hai người */
     const count = () => p.locator('.td-count').textContent().then(s => parseInt(s.split('·')[1], 10)), asks = () => p.locator('dialog[open]').count(), opens = async f => { await p.setInputFiles('#td input[type=file]', f); await p.waitForTimeout(900); };
     const a = exported('a', 'one', '2026-12-01T00:00:00Z'), b = exported('b', 'two', '2026-12-02T00:00:00Z'), c = exported('c', null, '2026-12-03T00:00:00Z');
