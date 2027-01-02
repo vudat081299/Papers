@@ -28,7 +28,7 @@
   };
 
   /* ---------- Buổi chơi ---------- */
-  function dial() { return D.ring({ ticks: P.ticks(), marks: P.marks(), reach: 0.15 }); }
+  function dial(small) { return D.ring({ ticks: P.ticks(), marks: P.marks(), reach: 0.15, small: small }); }
   function legend() {
     var miss = S.filter(P.isMiss).length, marks = P.marks().length;
     return h('div', { class: 'tt-legend' }, [['night-jade', 'mỗi vạch 1 phút'], miss && ['night-coral', miss + ' hỏng'], marks && ['ball', marks + ' đánh dấu']].filter(Boolean).map(function (k) { return h('span', { style: '--c: var(--tt-' + k[0] + ')' }, k[1]); }));
@@ -79,7 +79,7 @@
       label: 'Buổi chơi',
       hero: [h('div', { class: 'tt-side tt-top tt-headline' }, [btn('tt-title', [h('span', null, DAY + ' · ' + P.say('drill') + (st.sends ? ' · đã lên web' : '')), h('b', null, [head, D.icon('next', 19, 3)])], open, 'latest', { 'aria-label': DAY + ', ' + head }), gear()]),
         P.dotRows(rates), P.small(P.say(st.many ? 'dots-many' : 'dots-first', P.say('drill')))],
-      strip: h('div', { class: 'tt-top tt-ministrip' }, [dial(), h('div', null, [h('b', null, DAY), h('p', null, head)])]),
+      strip: h('div', { class: 'tt-top tt-ministrip' }, [dial(true), h('div', null, [h('b', null, DAY), h('p', null, head)])]),
       page: [P.part([P.group(picks.map(pick))], 'Xem ' + picks.length + ' cú này'),
         left ? P.part([P.main('Chấm', P.record, 'record')], 'Chấm ' + left + ' cú', P.say('tap-misses')) : null,
         P.nextPart(),

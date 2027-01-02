@@ -5,8 +5,8 @@ import TennisCore
 /// is the share of recorded misses, set apart by a gap so that it reads without colour. The ground is always dark.
 @MainActor
 struct SessionRing: View {
-    /// Beside a title.
-    static let small: CGFloat = 44
+    /// Beside a title, as high as its two lines. So small, two minutes share a tick.
+    static let small: CGFloat = 36
 
     let series: MinuteSeries
     /// Of the ticks, while the session is still worked on.
@@ -27,15 +27,12 @@ struct SessionRing: View {
             var context = canvas
             context.opacity = strength
             let ring = RingShape(size: size, reach: reach)
+            let series = ring.isSmall ? series.paired : series
             let most = Double(max(1, series.busiest))
-            for index in 0..<MinuteSeries.capacity {
+            for index in 0..<ring.capacity {
                 guard index < series.ticks.count else {
-                    // The rest of the hour. In a small ring every other dot is left out, or they would run into one line.
-                    if !ring.isSmall {
-                        context.fill(ring.dot(index), with: .color(.white.opacity(index.isMultiple(of: 5) ? 0.5 : 0.28)))
-                    } else if index.isMultiple(of: 2) {
-                        context.fill(ring.dot(index), with: .color(.white.opacity(0.5)))
-                    }
+                    // The rest of the hour.
+                    context.fill(ring.dot(index), with: .color(.white.opacity(ring.isSmall || index.isMultiple(of: 5) ? 0.5 : 0.28)))
                     continue
                 }
                 let tick = series.ticks[index]
@@ -68,8 +65,8 @@ struct GoalRing: View {
     var body: some View {
         Canvas { context, size in
             let ring = RingShape(size: size, reach: reach)
-            for index in 0..<MinuteSeries.capacity {
-                if Double(index) < share * Double(MinuteSeries.capacity) {
+            for index in 0..<ring.capacity {
+                if Double(index) < share * Double(ring.capacity) {
                     context.stroke(ring.tick(index, from: 0, to: 1), with: .color(Palette.nightJade), style: ring.style)
                 } else {
                     context.fill(ring.dot(index), with: .color(.white.opacity(0.4)))
@@ -122,13 +119,14 @@ private struct RingShape {
     let width: CGFloat
     /// Beside a title instead of in the middle of a page.
     let isSmall: Bool
+    var capacity: Int { isSmall ? MinuteSeries.capacity / 2 : MinuteSeries.capacity }
 
     init(size: CGSize, reach share: CGFloat) {
         let side = min(size.width, size.height)
         centre = CGPoint(x: size.width / 2, y: size.height / 2)
         isSmall = side < 100
-        // Thinner than this nothing is seen, thicker the minutes of the ring beside a title touch.
-        width = max(1.2, side * 0.0185)
+        // Thinner than this the round ends are not seen, thicker the ticks of the ring beside a title touch.
+        width = max(1.4, side * 0.0185)
         reach = side * share
         base = side / 2 - width / 2 - reach
     }
@@ -136,7 +134,7 @@ private struct RingShape {
     var style: StrokeStyle { StrokeStyle(lineWidth: width, lineCap: .round) }
 
     private func point(_ index: Int, _ radius: CGFloat) -> CGPoint {
-        let angle: Double = (Double(index) + 0.5) / Double(MinuteSeries.capacity) * 2 * Double.pi
+        let angle: Double = (Double(index) + 0.5) / Double(capacity) * 2 * Double.pi
         return CGPoint(x: centre.x + radius * CGFloat(sin(angle)), y: centre.y - radius * CGFloat(cos(angle)))
     }
 

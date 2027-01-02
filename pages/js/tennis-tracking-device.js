@@ -60,18 +60,24 @@
     var seams = V.el('g', { 'clip-path': 'url(#' + id + ')', fill: 'none', stroke: 'var(--tt-white)', 'stroke-width': Math.max(1, r * 0.1) }, svg);
     [-1, 1].forEach(function (side) { V.el('circle', { cx: x + side * r * 1.18, cy: y + side * r * 0.28, r: r * 0.92 }, seams); });
   };
-  /** o.ticks: [{n, miss}] mỗi vạch; o.reach: vạch dài nhất, theo bề rộng; o.marks: vạch có Mark; o.live: vạch cuối sáng; o.newMark: bóng cuối to; o.rest: độ mờ của chấm chờ. */
+  /** o.ticks: [{n, miss}] mỗi vạch; o.reach: vạch dài nhất, theo bề rộng; o.marks: vạch có Mark; o.live: vạch cuối sáng; o.newMark: bóng cuối to; o.rest: độ mờ của chấm chờ; o.small: vòng nhỏ cạnh tiêu đề, hai phút một vạch. */
   D.ring = function (o) {
-    var svg = ringSvg(), w = SIDE * 0.0185, reach = SIDE * o.reach, base = SIDE / 2 - w / 2 - reach, most = Math.max.apply(null, o.ticks.map(function (t) { return t.n; }).concat(1));
-    function angle(i) { return (i + 0.5) / MINUTES * 2 * Math.PI; }
+    var turn = MINUTES;
+    if (o.small) {
+      turn = MINUTES / 2;
+      o = Object.assign({}, o, { rest: 0.5, marks: (o.marks || []).map(function (i) { return i >> 1; }).filter(function (i, k, a) { return a.indexOf(i) === k; }),
+        ticks: o.ticks.filter(function (t, i) { return i % 2 === 0; }).map(function (t, k) { var u = o.ticks[2 * k + 1] || { n: 0, miss: 0 }; return { n: t.n + u.n, miss: t.miss + u.miss }; }) });
+    }
+    var svg = ringSvg(), w = SIDE * (o.small ? 0.039 : 0.0185), reach = SIDE * o.reach, base = SIDE / 2 - w / 2 - reach, most = Math.max.apply(null, o.ticks.map(function (t) { return t.n; }).concat(1));
+    function angle(i) { return (i + 0.5) / turn * 2 * Math.PI; }
     function line(i, from, to, color) { V.el('path', { d: 'M' + polar(base + reach * from, angle(i)) + 'L' + polar(Math.max(base + reach * from + 0.4, to), angle(i)), stroke: 'var(--tt-' + color + ')', 'stroke-width': w, 'stroke-linecap': 'round' }, svg); }
-    V.range(MINUTES).forEach(function (i) {
+    V.range(turn).forEach(function (i) {
       var t = o.ticks[i], all = t && t.n / most, good = t && (t.n - t.miss) / most;
       if (!t) { var p = polar(base + w / 2, angle(i)).split(' '); V.el('circle', { cx: p[0], cy: p[1], r: Math.max(0.7, w * 0.28), fill: 'var(--tt-white)', 'fill-opacity': o.rest || (i % 5 ? 0.28 : 0.5) }, svg); return; }
       line(i, 0, base + reach * good - (t.miss ? w * 1.3 : 0), o.live && i === o.ticks.length - 1 ? 'white' : 'night-jade');      // khe hở để đầu hỏng đọc được cả khi không thấy màu
       if (t.miss) line(i, good, base + reach * all, 'night-coral');
     });
-    (o.marks || []).forEach(function (i, k, a) { var p = polar(base + w * 0.3, angle(i)).split(' '); D.ball(svg, +p[0], +p[1], SIDE * (o.newMark && k === a.length - 1 ? 0.038 : 0.021)); });
+    (o.marks || []).forEach(function (i, k, a) { var p = polar(base + w * 0.3, angle(i)).split(' '); D.ball(svg, +p[0], +p[1], SIDE * (o.small ? 0.069 : o.newMark && k === a.length - 1 ? 0.038 : 0.021)); });
     return svg;
   };
   /** Vòng chia đoạn: colors là màu từng đoạn. */

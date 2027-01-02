@@ -20,6 +20,14 @@ final class MinuteSeriesTests: XCTestCase {
         XCTAssertEqual(MinuteSeries(minutes: 61, strokes: []).ticks.count, 31)
     }
 
+    func testPairsKeepEveryStroke() {
+        let series = MinuteSeries(minutes: 5, strokes: [(0.1, false), (1.2, true), (2.0, false), (4.5, true)], marks: [0.5, 1.5, 4.1]).paired
+        XCTAssertEqual(series.ticks, [.init(strokes: 2, missed: 1), .init(strokes: 1), .init(strokes: 1, missed: 1)])
+        XCTAssertEqual(series.minutesPerTick, 2)
+        XCTAssertEqual(series.marks, [0, 2])
+        XCTAssertTrue(MinuteSeries.empty.paired.ticks.isEmpty)
+    }
+
     func testNothingIsLostOutsideTheSession() {
         let series = MinuteSeries(minutes: 2, strokes: [(-0.2, false), (2.4, true), (.nan, false)])
         XCTAssertEqual(series.ticks, [.init(strokes: 1), .init(strokes: 1, missed: 1)])

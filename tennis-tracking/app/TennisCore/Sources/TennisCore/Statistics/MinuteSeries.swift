@@ -24,6 +24,17 @@ public struct MinuteSeries: Equatable, Sendable {
 
     private init() { (ticks, minutesPerTick, marks) = ([], 1, []) }
 
+    private init(ticks: [Tick], minutesPerTick: Int, marks: [Int]) { (self.ticks, self.minutesPerTick, self.marks) = (ticks, minutesPerTick, marks) }
+
+    /// Two ticks in one, for a ring of half the `capacity`.
+    public var paired: MinuteSeries {
+        let pairs = stride(from: 0, to: ticks.count, by: 2).map { start in
+            let pair = ticks[start..<min(start + 2, ticks.count)]
+            return Tick(strokes: pair.reduce(0) { $0 + $1.strokes }, missed: pair.reduce(0) { $0 + $1.missed })
+        }
+        return MinuteSeries(ticks: pairs, minutesPerTick: minutesPerTick * 2, marks: Set(marks.map { $0 / 2 }).sorted())
+    }
+
     /// Minutes count from the start of the session. What lies outside of it counts for its first or last tick.
     public init(minutes length: Double, strokes: [(minute: Double, isMiss: Bool)], marks: [Double] = []) {
         let whole = max(1, Int(max(length, 0).rounded(.up)))

@@ -115,7 +115,7 @@
 .tt-strip::after { content: ""; position: absolute; top: calc(100% - 1px); left: 0; right: 0; height: 28px; background: radial-gradient(circle at 28px 28px, transparent 27.5px, var(--tt-night-edge) 28px) 0 0 / 28px 28px no-repeat, radial-gradient(circle at 0 28px, transparent 27.5px, var(--tt-night-edge) 28px) 100% 0 / 28px 28px no-repeat; }
 .tt-strip .tt-title h4 { font-size: 21px; }
 .tt-ministrip { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.25; }
-.tt .tt-ministrip .tt-ring { width: 47px; }
+.tt .tt-ministrip .tt-ring { width: 38px; }
 .tt-ministrip p { --c: var(--tt-night-faint); font-size: 13px; }
 .tt-top { padding: 0 var(--pad); }
 .tt .tt-title { padding: 0 var(--pad); text-align: left; }
