@@ -50,8 +50,8 @@ struct GalleryData {
         try await other.library.copies.belong(to: "gallery")
         for card in cards {
             guard let web = try await app.repository.webSession(app.repository.bundle(card.id)) else { continue }
-            let row = Data(#"{"hash":"h","data":"#.utf8) + (try JSONEncoder().encode(web)) + Data("}".utf8)
-            try await other.library.copies.save(JSONDecoder().decode(CloudSession.self, from: row), as: card.id)
+            // Not decoded from a row: the app leaves the synthetic ones on the web.
+            try await other.library.copies.save(CloudSession(hash: "h", session: web), as: card.id)
         }
         await other.reload()
         return other
