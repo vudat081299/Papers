@@ -33,6 +33,8 @@
     return m >= 60 ? Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2) + ':' + r : m + ':' + r;
   };
   function when(o) { var f = new Intl.DateTimeFormat('en-GB', o); return function (ms) { return f.format(ms); }; }
+  /** Cuộn tới phần vừa đổi vì một cú bấm. at: 'start' | 'nearest'. */
+  U.reveal = function (el, at, now) { el.scrollIntoView({ block: at, behavior: now || U.V.reduced ? 'auto' : 'smooth' }); };
   U.day = when({ day: 'numeric', month: 'short' });
   U.date = when({ day: 'numeric', month: 'short', year: 'numeric' });
   U.full = when({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

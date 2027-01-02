@@ -44,6 +44,11 @@
       var m = p.measure;
       return h('dl', { class: 'td-pairs', lang: 'en' }, [['Speed', m.speed.toFixed(1) + ' m/s'], ['Path in', m.way.toFixed(1) + ' m'], ['Direction', U.lift(m.lift)], ['Acceleration', Math.round(m.pull) + ' g']].map(function (f) { return h('div', null, [h('dt', null, f[0]), h('dd', null, f[1])]); }));
     }
+    /** Vào sân bao nhiêu, cùng luật chấm với trang Questions. */
+    function goes(view, p) {
+      var known = new Set([].concat.apply([], Array.from(new Set(p.strokes.map(function (s) { return s.s; }))).map(TD.insight.known))), r = TD.insight.missRate(p.strokes.filter(function (s) { return known.has(s); }));
+      return r.n >= TD.insight.MIN ? ' · ' + U.pct(1 - r.rate) + ' in' : '';
+    }
     function tile(view, p, small) {
       var first = view.parts[0], only = view.parts.length === 1, paths = p.strokes.length ? U.some(p.strokes, FEW) : [], share = p.strokes.length / Math.max(1, view.n);
       var shown = view.parts.map(function (q) { return U.some(q.strokes, FEW); }).reduce(function (a, b) { return a.concat(b); }, []).map(U.wristPath);
@@ -52,7 +57,7 @@
         return { name: v, box: box, tall: tall, bounds: U.pathBounds(shown, TD.wrist.VIEWS[v](view.hand)), fig: U.paths(box, { still: true, h: tall, label: U.KIND[view.kind].label + ' ' + p.group.letter + ', wrist path seen from ' + v }) };
       });
       var lines = [p !== first && first.mean && !small ? { path: first.mean, color: 'ink-3', dim: true, dash: true, width: 2.4 } : null, p.mean ? { path: p.mean, width: small ? 4 : 6, arrow: true } : null].filter(Boolean);
-      var count = h('span', { class: 'td-group__n', lang: 'en' }, U.count(p.strokes.length, 'stroke') + (!only ? ' · ' + U.pct(share) : small && STATE[view.entry.state] ? ' · ' + STATE[view.entry.state].toLowerCase() : ''));
+      var count = h('span', { class: 'td-group__n', lang: 'en' }, (small || only ? U.count(p.strokes.length, 'stroke') : U.int(p.strokes.length)) + (!only ? ' · ' + U.pct(share) + ' of ' + (small ? 'them' : U.lowers(view.kind)) : small && STATE[view.entry.state] ? ' · ' + STATE[view.entry.state].toLowerCase() : '') + goes(view, p));
       var b = h('button', { class: 'td-group' + (only ? ' is-only' : ''), type: 'button', 'aria-pressed': 'false', onclick: function () { choose(view, p, 'group'); } }, [
         h('span', { class: 'td-group__plots' }, views.map(function (v) { return v.box; })),
         h('span', { class: 'td-group__text' }, [h('span', { class: 'td-group__name', lang: 'en' }, [U.swingBadge(p), h('b', null, small ? U.KIND[view.kind].label : U.swingName(p)), small ? null : count]),

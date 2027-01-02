@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-breaks.js — thẻ “Where did my rallies break?”: mỗi pha hỏng một hàng, mọi hàng canh ở cú cuối, kể cả pha một cú; gom theo loại cú cuối. Bấm một hàng để xem lại pha ấy.
-   TD.ui.breaks(card, chọn(pha)) → {update(buổi, mọi buổi), mark(pha), first}. Pha: TD.insight.rallies, TD.insight.breaks. Câu đầu nói tỉ lệ hỏng trên mọi cú của từng loại, không nói loại nào hay kết thúc pha: loại đánh nhiều thì tự nhiên kết thúc nhiều pha. */
+   TD.ui.breaks(card, chọn(pha, vừa bấm?)) → {update(buổi, mọi buổi), mark(pha), first}. Pha: TD.insight.rallies, TD.insight.breaks. Câu đầu nói tỉ lệ hỏng trên mọi cú của từng loại, không nói loại nào hay kết thúc pha: loại đánh nhiều thì tự nhiên kết thúc nhiều pha. */
 (function () {
   'use strict';
   // LEAST: loại cú ít hơn từng này thì không nói tỉ lệ. LONG: giây trước cú cuối còn vẽ
@@ -30,10 +30,10 @@
           'button',
           {
             class: 'td-break', type: 'button', lang: 'en', 'aria-pressed': String(!!at && r.i === at.i),
-            'aria-label': U.count(r.strokes.length, 'stroke') + ', from ' + U.clock(r.from) + ', last: ' + U.lower(s.kind) + ', ' + U.OUT[s.outcome].toLowerCase(),
-            onclick: function () { choose(r); }
+            'aria-label': U.count(r.strokes.length, 'stroke') + ', last at ' + U.clock(s.t) + ': ' + U.lower(s.kind) + ', ' + U.OUT[s.outcome].toLowerCase(),
+            onclick: function () { choose(r, true); }
           },
-          [h('span', { class: 'td-break__at' }, U.clock(r.from)), host, h('span', { class: 'td-break__end' }, [
+          [h('span', { class: 'td-break__at' }, U.clock(s.t)), host, h('span', { class: 'td-break__end' }, [
             U.KIND[s.kind].label, s.outcome === 'missing' ? '' : h('small', null, U.OUT[s.outcome].toLowerCase())
           ])]
         )

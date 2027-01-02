@@ -4,7 +4,7 @@
   var TD = window.TD, U = TD.ui, S = TD.stats, SIZE = 100, BPM = 8;                                   // BPM: cột chỉ hiện khi có cú đo được nhịp tim
 
   TD.views.table = function () {
-    var h = U.h, T = U.T, st = null, rows = [], sort = { col: 0, dir: -1 }, page = 0, beats = false, only = false,
+    var h = U.h, T = U.T, st = null, rows = [], kept = 0, sort = { col: 0, dir: -1 }, page = 0, beats = false, only = false,
       box = h('div', { class: 'td-table td-table--tall', tabindex: '0', role: 'region', 'aria-label': 'Strokes' }), pager = h('div', { class: 'td-pager' }),
       said = h('span', { class: 'td-mute', role: 'status' });
     var save = U.btn('Download CSV', download), marked = U.btn('', function () { only = !only; page = 0; order(); draw(); }, { cls: 'k-btn--pill' });
@@ -21,6 +21,7 @@
       box, pager
     ]);
 
+    box.addEventListener('scroll', function () { if (box.isConnected) kept = box.scrollTop; }, { passive: true });
     function order() {                                                                       // ô trống luôn đứng cuối
       var get = COLS[sort.col][1], keyed = st.strokes.filter(function (s) { return !only || s.marked; }).map(function (s, i) { return [get(s), i, s]; });
       keyed.sort(function (a, b) { return a[0] == null || b[0] == null ? (a[0] == null) - (b[0] == null) || a[1] - b[1] : sort.dir * (a[0] - b[0]) || a[1] - b[1]; });
@@ -48,7 +49,7 @@
         }))),
         h('tbody', null, rows.slice(from, from + SIZE).map(function (s) {
           function n(v, d) { return h('td', { class: 'num' }, v == null ? '—' : d == null ? U.int(v) : U.V.fmt(v, d)); }
-          return h('tr', { class: s === sel ? 'is-hl' : null }, [
+          return h('tr', { class: s === sel ? 'is-hl' : null, onclick: function (e) { if (!e.target.closest('button') && !String(getSelection())) TD.app.open(s.s.id, s); } }, [
             h('td', null, [h('span', { class: 'td-wide' }, U.full(s.s.start)), h('span', { class: 'td-narrow' }, U.day(s.s.start))]),
             h('td', { class: 'num' }, U.btn(U.clock(s.t), function () { TD.app.open(s.s.id, s); }, { cls: 'k-btn--ghost td-link', attrs: { 'aria-label': 'Open the stroke at ' + U.clock(s.t) } })),
             h('td', null, [U.dot(U.KIND[s.kind].color), ' ', U.KIND[s.kind].label]),
@@ -80,7 +81,8 @@
     return {
       el: el,
       update: function (state) {
-        var n = state.strokes.filter(function (s) { return s.marked; }).length; st = state; page = 0; marked.hidden = !n;
+        var n = state.strokes.filter(function (s) { return s.marked; }).length; if (st === state) { draw(); box.scrollTop = kept; return; }                            // quay lại từ trang khác: vẫn trang ấy, chỗ ấy
+        st = state; page = 0; marked.hidden = !n;
         marked.textContent = 'Marked (' + U.int(n) + ')'; only = only && n > 0; beats = st.strokes.some(function (s) { return s.bpm != null; });
         if (sort.col === BPM && !beats) sort = { col: 0, dir: -1 }; said.textContent = ''; order(); draw();
       },

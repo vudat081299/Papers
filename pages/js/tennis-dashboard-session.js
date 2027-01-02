@@ -14,14 +14,15 @@
       broke = U.card('Where did my rallies break?', { cls: 'td-7' }), again = U.card('Replay', { cls: 'td-5' });
     var unlike = U.unlike(diff), line = U.timeline(time), breaks = U.breaks(broke, show), replay = U.replay(again), gear = U.devices();
     var prev = U.hop('Previous stroke', -1, function () { TD.app.step(-1); }), next = U.hop('Next stroke', 1, function () { TD.app.step(1); }),
-      told = h('div', { class: 'td-sel__say', role: 'status' });
+      told = h('div', { class: 'td-sel__say', role: 'status', tabindex: '-1' });
     time.el.insertBefore(h('div', { class: 'td-sel' }, [told, h('div', { class: 'k-btns' }, [prev, next])]), time.foot);
     var away = h('div', { class: 'k-btns' }, [U.btn('Delete from web', function () { TD.app.remove(ses); })]);
     var el = h('div', { class: 'td-view' }, [h('div', { class: 'td-head' }, [h('div', null, [title, facts, data]), h('div', { class: 'td-head__pick' }, [older, choose, newer])]), notes,
       h('div', { class: 'td-grid' }, [diff.el, time.el, broke.el, again.el]), gear.el, away]);
 
     function hop(d) { var s = st.all[st.all.indexOf(ses) + d]; if (s) TD.app.open(s.id); }
-    function show(r) { rally = r; breaks.mark(r); if (!again.el.hidden) replay.show(r); }
+    /** tapped: người xem vừa bấm pha ấy; màn hẹp thì Replay nằm ngoài màn nên cuộn tới. */
+    function show(r, tapped) { rally = r; breaks.mark(r); if (!again.el.hidden) { replay.show(r); if (tapped) U.reveal(again.el, 'nearest'); } }
     /** Điều của riêng bộ mẫu mà nhìn vào buổi dễ hiểu nhầm: ngày không thật, cú không tên. */
     function said() {
       var a = st.about || {}, nameless = ses.strokes.some(function (s) { return s.kind === 'unknown'; });
@@ -61,21 +62,23 @@
       notes.hidden = !notes.children.length;
       if (!diff.el.hidden) unlike.update(ses, st.all);
     }
-    return { el: el, draw: draw, update: function (state) {
+    /** Tới từ bảng Strokes: cú vừa bấm phải ở trong màn. */
+    function find() { U.reveal(time.el, 'start', true); told.focus({ preventScroll: true }); }
+    return { el: el, draw: draw, find: find, update: function (state) {
       var rates, film, seen, tags;
       st = state;
       if (!st.one) return;
       away.hidden = !TD.app.inAccount();
       // buổi khác tới hay bị xoá: pha và cú đang xem vẫn giữ
       if (ses === st.one.session && el.isConnected) { if (key !== st.key) among(); line.update(ses, st.answers && st.answers.trials); draw(); return; }
-      ses = st.one.session; last = null; rally = null; film = TD.filmOnly(ses); rates = TD.advice.rates(ses)[0];
+      ses = st.one.session; last = null; rally = null; film = TD.filmOnly(ses); rates = TD.advice.rates(ses).filter(function (r) { return r.rate != null; }).slice(0, 2);
       // màn hẹp: ngày giờ đã có ở ô chọn
       title.replaceChildren(
         h('span', { class: ses.drill ? 'td-wide' : null }, U.full(ses.start)), ses.drill ? h('span', { class: 'td-head__drill', lang: 'vi' }, ses.drill) : ''
       );
       line1.textContent = [
         film ? null : U.count(ses.strokes.length, 'stroke'), U.hours(ses.duration),
-        rates && rates.rate != null ? U.pct(rates.rate) + ' of ' + U.lowers(rates.kind) + ' in' : null, ses.kcal == null ? null : U.int(ses.kcal) + ' kcal'
+        rates.length ? rates.map(function (r) { return U.pct(r.rate) + ' of ' + U.lowers(r.kind); }).join(', ') + ' in' : null, ses.kcal == null ? null : U.int(ses.kcal) + ' kcal'
       ].filter(Boolean).join(' · ');
       tags = U.sourceTags(ses); data.hidden = !tags; data.replaceChildren(h('span', { class: 'td-mute' }, 'Data'), tags || '');
       diff.el.hidden = film || !ses.strokes.length; time.el.hidden = film;

@@ -22,7 +22,7 @@
   TD.views.swing = function () {
     var h = U.h, T = U.T, L = T.swing, st = null, views = [], view = null, part = null, what = 'group', turn = 0, ready = '', aim = null;
     var facts = h('p', { class: 'td-facts', lang: 'en' }), nothing = h('div', { class: 'k-empty td-none-match' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'No wrist paths here'), h('p')]), wait = h('p', { class: 'td-none td-swing__wait', role: 'status' }, L.wait);
-    var groups = U.swingGroups(function (v, p, list) { choose(v, p, list); if (matchMedia('(max-width: 860px)').matches || list !== 'group') (list === 'group' ? big : listing).el.scrollIntoView({ block: matchMedia('(max-width: 860px)').matches ? 'start' : 'nearest', behavior: U.V.reduced ? 'auto' : 'smooth' }); });
+    var groups = U.swingGroups(function (v, p, list) { choose(v, p, list); U.reveal((list === 'group' ? big : listing).el, 'start'); });
     var big = U.card('', { cls: 'td-big' }), listing = U.swingList(function (v) { choose(view, part, v); U.Kit.$('.td-list__bar [aria-pressed=true]', listing.el).focus(); }), versus = U.swingCompare(), hold = U.swingHold(), knows = U.card('What the Watch knows', { cls: 'td-fold' });
     U.foldable(knows);
     var free = U.btn('3D', function () { turnTo('3d'); }, { attrs: { 'aria-pressed': 'true' } });
@@ -39,6 +39,9 @@
     knows.stage.append(h('dl', { class: 'td-proof' }, [['Measured', 'measured'], ['Estimated', 'estimated'], ['Not known', 'unknown']].map(function (r) { return h('div', null, [h('dt', { class: 'k-chip k-chip--outline', lang: 'en' }, r[0]), h('dd', null, L[r[1]])]); })));
     var body = h('div', { class: 'td-view' }, [groups.el, h('div', { class: 'td-grid td-swing' }, [h('div', { class: 'td-8 td-col' }, big.el), h('div', { class: 'td-4 td-col td-swing__list' }, listing.el)]), versus.el, hold.el, knows.el]);
     var el = h('div', { class: 'td-view' }, [h('div', { class: 'td-head' }, h('div', null, [h('h2', { lang: 'en' }, 'Your strokes'), facts])), wait, nothing, body]);
+
+    // màn hẹp: danh sách nằm dưới hình, bấm một cú thì phải thấy hình của nó
+    listing.el.addEventListener('click', function (e) { if (e.target.closest('.td-line') && TD.app.sel && matchMedia('(max-width: 860px)').matches) U.reveal(big.el, 'start'); });
 
     function pressed(v) { free.setAttribute('aria-pressed', String(v === '3d')); minis.forEach(function (m) { m.el.setAttribute('aria-pressed', String(m.name === v)); }); }
     function turnTo(v) { pressed(v); fig.look(v); }

@@ -53,7 +53,7 @@
       view = 'overview', wanted = viewOf(location.hash.slice(1)), sid = null, st = null, views = {}, deep = 0;
     var F = { period: 'all', fromDay: '', toDay: '', drill: 'all', kinds: [], outcomes: [] };
     var app = TD.app = {
-      sel: null, pick: pick, step: step, open: open, turn: turnTo, go: go, remove: removeOne, inAccount: function () { return !sample && source === 'account'; }, ask: function (id) { go('questions'); if (id) views.questions.ask(id); },
+      sel: null, pick: pick, step: step, open: open, turn: turnTo, go: go, remove: removeOne, inAccount: function () { return !sample && source === 'account'; }, ask: function (id) { go('questions'); if (id) { views.questions.ask(id); mark(false); } }, note: function () { mark(false); },
       empty: function (sessions) {
         if (sessions.length && sessions.every(TD.filmOnly)) return T.flags.filmOnly;
         return sessions.some(function (s) { return s.strokes.length; }) ? T.noMatch : T.noStrokes;
@@ -169,6 +169,7 @@
     }
     function showAccount() {
       var A = T.account, off = cloud.error && !cloud.left;
+      account.el.hidden = !!sample && !TD.cloud.user();                                      // đang xem mẫu: mời đăng nhập đã nói ở màn đầu
       account.show({ open: online, sync: cloud, source: sample ? '' : source, files: mine.sessions.size, fresh: news });
       // chưa hỏi xong máy chủ lần nào thì chưa được nói tài khoản trống
       waitsFor.textContent = cloud.at ? 'No sessions yet' : off ? 'Not connected' : 'Loading your sessions';
@@ -247,7 +248,7 @@
       reset.hidden = !on; more.textContent = on ? 'Filters (' + on + ')' : 'Filters';
       count.textContent = U.int(strokes.length) + (
         strokes.length === total && rows.length === all.length ? '' : ' of ' + U.int(all.reduce(function (n, s) { return n + s.strokes.length; }, 0))
-      ) + ' strokes · ' + U.count(rows.length, 'session');
+      ) + ' strokes · ' + U.count(F.kinds.length || F.outcomes.length ? rows.filter(function (r) { return r.strokes.length; }).length : rows.length, 'session');
       what.replaceChildren(
         h('b', null, all.length > 1 ? U.date(all[0].start) + ' – ' + U.date(newest.start) : U.date(newest.start)),
         h('span', null, U.count(all.length, 'session') + (st.live ? ', from your account' : ', exported ' + U.date(st.newest)))
@@ -305,6 +306,7 @@
     function go(v, to) {
       if (page.hidden) return;
       var other = v !== view;
+      if (other) keep();
       turn(v, to); mark(other);
       // Trang con mới bắt đầu từ đầu nội dung của nó: thanh lọc dính nên che mất chừng ấy
       var css = getComputedStyle(bar), edge = stage.getBoundingClientRect().top + scrollY - (css.position === 'sticky' ? bar.offsetHeight + parseFloat(css.top) : 0) - 16;
@@ -315,18 +317,29 @@
     /* ---------- lịch sử của trình duyệt ---------- */
     /** more: thêm một mục để Back quay lại được; không thì sửa mục đang đứng. */
     function mark(more) {
-      var here = { view: view, sample: sample ? sample.about.id : null, sid: view === 'session' || view === 'health' ? sid : null };
+      var here = { view: view, sample: sample ? sample.about.id : null, sid: view === 'session' || view === 'health' ? sid : null, q: view === 'questions' && views.questions ? views.questions.at() : null, y: more ? 0 : scrollY };
       history[more ? 'pushState' : 'replaceState'](Object.assign({}, history.state, { td: here }), '', page.hidden ? location.pathname + location.search : '#' + view);
     }
+    /** Ghi chỗ đang cuộn vào mục đang đứng, để Back về đúng chỗ. */
+    var resting = 0;
+    function keep() {
+      clearTimeout(resting);
+      var at = history.state && history.state.td;
+      if (at && !page.hidden) history.replaceState(Object.assign({}, history.state, { td: Object.assign({}, at, { y: scrollY }) }), '');
+    }
+    addEventListener('scroll', function () { clearTimeout(resting); resting = setTimeout(keep, 150); }, { passive: true });
     function restore(to) {
       var about = T.samples.filter(function (a) { return a.id === to.sample; })[0];
-      function land() { if (page.hidden) return; if (to.sid) { sid = to.sid; st.one = one(); } turn(viewOf(to.view) || 'overview'); }
+      function land() { if (page.hidden) return; if (to.sid) { sid = to.sid; st.one = one(); } turn(viewOf(to.view) || 'overview'); if (to.q && view === 'questions') views.questions.ask(to.q); back(to.y); }
+      /** Hình vẽ xong thì trang mới đủ cao, và trình duyệt cũng tự cuộn một lần: đặt lại sau đó. */
+      function back(y) { if (y == null) return; requestAnimationFrame(function () { scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(function () { scrollTo({ top: y, behavior: 'instant' }); }); }); }
       asked++;
       if ((sample ? sample.about.id : null) === (about ? about.id : null)) land();
       else if (about) demo(about, null, land);
       else { sample = null; fresh(); land(); }
     }
     addEventListener('popstate', function (e) {
+      clearTimeout(resting);
       var hash = location.hash.slice(1), at = e.state && e.state.td;
       if (at || !hash || viewOf(hash)) restore(at || { view: hash, sample: null });               // neo khác, như link Skip to content: không đổi gì
     });
@@ -337,7 +350,7 @@
       var list = view === 'session' && st.one ? st.one.strokes : app.sel ? st.strokes.filter(function (s) { return s.s === app.sel.s; }) : [], i = list.indexOf(app.sel);
       if (list.length) pick(list[i < 0 ? (d > 0 ? 0 : list.length - 1) : Kit.clamp(i + d, 0, list.length - 1)]);
     }
-    function open(id, s) { sid = id; app.sel = s || null; st.one = one(); go('session'); if (s) views.session.draw(); }
+    function open(id, s) { sid = id; app.sel = s || null; st.one = one(); go('session'); if (s) { views.session.draw(); views.session.find(); } }
 
     function turnTo(id) { sid = id; st.one = one(); mark(false); paint(); }
 
