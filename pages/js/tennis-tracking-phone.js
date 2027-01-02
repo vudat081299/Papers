@@ -50,13 +50,16 @@
     return box;
   }
   function sessionRow(x) {
-    return h('div', { class: 'tt-sess' }, [x.picture, h('span', null, [h('span', null, [h('b', null, x.day), h('b', { class: 'tt-num' }, x.count)]), h('span', { class: 'tt-small' }, [h('span', null, x.facts), x.result && h('span', { class: 'tt-num' }, x.result)]), (!x.watch || !x.video) && P.tags(x.watch, x.video, true)])]);
+    function mark(icon, off, say) { return h('i', { class: off ? 'is-off' : null, role: 'img', 'aria-label': say }, D.icon(icon, 15, 2.2)); }
+    var marks = [!x.watch && mark('applewatch', true, 'No Watch'), !x.video && mark('videofill', true, 'No Video'), st.sends && mark('cloud', false, 'đã lên web')];
+    return h('div', { class: 'tt-sess' }, [x.picture, h('span', null, [h('span', null, [h('b', null, x.day), x.count && h('span', { class: 'tt-num' }, x.count)]),
+      h('span', { class: 'tt-small' }, x.facts), h('span', { class: 'tt-small tt-num' }, [h('span', null, x.result), h('span', { class: 'tt-marks' }, marks)])])]);
   }
   function earlier() {
-    var rows = P.PAST.map(function (p, i) { return { picture: P.still(S[(i * 5 + 6) % S.length]), day: p.day, count: p.n + ' cú', facts: P.say('drill') + ' · ' + Math.round(p.n / 5.5) + ' phút', result: 'thuận tay vào ' + P.percent(p.rate), watch: true, video: true }; });
+    var rows = P.PAST.map(function (p, i) { return { picture: P.still(S[(i * 5 + 6) % S.length]), day: p.day, count: p.n + ' cú', facts: P.say('drill') + ' · ' + Math.round(p.n / 5.5) + ' phút', result: 'Thuận tay vào ' + P.percent(p.rate), watch: true, video: true }; });
     var days = P.say('past-partial').split(' | ');
     rows.splice(1, 0, { picture: glyph(), day: days[0], count: NO_VIDEO.n + ' cú', facts: P.say('drill-serve'), watch: true, video: false });
-    rows.splice(3, 0, { picture: P.still(S[3]), day: days[1], count: '18 phút', facts: '52 phút', result: 'có bóng', watch: false, video: true });
+    rows.splice(3, 0, { picture: P.still(S[3]), day: days[1], facts: '52 phút', result: '18 phút có bóng', watch: false, video: true });
     return P.part([P.group(rows.map(sessionRow))], 'Trước đó');
   }
   /* Một cú nên xem: hình, tên cú đậm với kết quả ở cuối dòng, lý do ở dưới. */
