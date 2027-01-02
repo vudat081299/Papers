@@ -59,8 +59,12 @@ struct SessionRow: View {
     private var words: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                // First in line for the room, so that it shrinks only where a small phone leaves it none.
-                Text(title).rowName().lineLimit(1).minimumScaleFactor(0.8).layoutPriority(1)
+                // Smaller only where a small phone leaves no room: a text that may shrink does so on iOS 26 even with room to spare.
+                ViewThatFits(in: .horizontal) {
+                    Text(title).rowName().lineLimit(1)
+                    Text(title).rowName().lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .layoutPriority(1)
                 Spacer(minLength: 0)
                 if let count { Text(count).monospacedDigit().foregroundStyle(Palette.faint).fixedSize() }
             }
