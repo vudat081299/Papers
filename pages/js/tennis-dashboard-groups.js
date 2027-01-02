@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-groups.js — gom các cú có đường cổ tay giống nhau (tennis-tracking/docs/SPEC.md, mục 7 "Nhóm cú"). Thuần tính toán, không ngẫu nhiên, chạy được bằng Node.
    TD.groups(các buổi, cũ trước) → [{hand, kind, state, groups: [Group], hold, odd: [cú], blind: [cú], n}], nhiều cú trước; người thuận trái và thuận phải không bao giờ chung một mục.
-   Group = {id, letter, hand, kind, strokes, mean, measure: {speed, lift, way}, spread: {speed, lift, way}, name: [up | level | down, fast | slow, long | short]}. odd: cú lẻ, không giống nhóm nào. blind: không thấy giật nên không gom.
+   Group = {id, letter, hand, kind, strokes, mean, measure: {speed, lift, way, pull}, spread: {speed, lift, way, pull}, name: [up | level | down, fast | slow, long | short]}. odd: cú lẻ, không giống nhóm nào. blind: không thấy giật nên không gom.
    state: split (tách rõ) | unsure (có dấu hiệu nhiều kiểu mà chưa tách rõ) | one (một kiểu) | few (dưới ENOUGH cú: chưa biết có mấy kiểu).
    Thuận tay, trái tay có thêm measure.height, measure.roll và hold: Map(cú → {height, roll}): cẳng tay chếch lên bao nhiêu độ, cổ tay xoay bao nhiêu độ so với mức giữa của nhóm đông nhất trong chính buổi ấy (đồng hồ mỗi buổi đeo lệch một chút).
    TD.groupOf(các buổi) → Map(cú → Group | 'odd' | 'blind'). Gọi lại với cùng danh sách buổi thì trả kết quả cũ.
@@ -167,7 +167,7 @@
     shapes.forEach(function (x, i) { var q = nearest(x, learnt); (q.d > G.ODD * learnt[q.k].usual ? odd : learnt[q.k].strokes).push(seen[i]); });
     var groups = learnt.filter(function (g) { return g.strokes.length; }).map(function (g) {
       var each = g.strokes.map(function (s) { return W.measure(W.path(s)); }), half = {}, mid = {};
-      ['speed', 'lift', 'way'].forEach(function (key) { var v = each.map(function (m) { return m[key]; }); v = Float64Array.from(v).sort(); mid[key] = median(v); half[key] = (S.quantile(v, .75) - S.quantile(v, .25)) / 2; });
+      ['speed', 'lift', 'way', 'pull'].forEach(function (key) { var v = each.map(function (m) { return m[key]; }); v = Float64Array.from(v).sort(); mid[key] = median(v); half[key] = (S.quantile(v, .75) - S.quantile(v, .25)) / 2; });
       return { id: [hand, kind, g.letter].join('-'), letter: g.letter, hand: hand, kind: kind, strokes: g.strokes, mean: W.mean(g.strokes), measure: mid, spread: half };
     }).sort(function (a, b) { return b.strokes.length - a.strokes.length || (a.letter < b.letter ? -1 : 1); });
     names(groups);

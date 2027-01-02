@@ -27,7 +27,3 @@ struct SessionStatus: Equatable {
         self.symbol = symbol
     }
 }
-
-extension StatusPill {
-    init(_ status: SessionStatus) { self.init(severity: status.severity, text: status.text, symbol: status.symbol) }
-}

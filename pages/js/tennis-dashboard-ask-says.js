@@ -72,7 +72,10 @@
     function side(r, text) { return r ? U.say(text, { d: points(r.d), dir: r.d > 0 ? U.T.ask.more : U.T.ask.less }) : ''; }
     if (!style && !same) return L.unsplit;
     if (style && style.d < 0 || same && same.d < 0) return [side(style, L.styleSide), side(same, L.sameSide)].filter(Boolean).join('; ') + '.';
-    return style && same ? U.say(L.both, { style: points(style.d), same: points(same.d) }) : style ? L.style : L.same;
+    var both = { style: points(p.style.d), same: points(p.same.d) };
+    if (style && same) return U.say(L.both, both);
+    // Chỉ một phần là rõ. Hai phần cùng chiều thì hình vẽ cả hai, nên nói cả hai độ lớn: phần rõ có khi là phần nhỏ.
+    return p.style.d > 0 && p.same.d > 0 ? U.say(L.each, both) + ' ' + L.sure[style ? 'style' : 'same'] : style ? L.style : L.same;
   }
   SAY.chase = function (a, L) {
     var p = a.parts, raw = a.plot.run.rate - a.plot.stand.rate, o = Object.assign(size(a), { run: U.pct(a.plot.run.rate), stand: U.pct(a.plot.stand.rate), raw: points(raw) }), more = [];
@@ -90,7 +93,7 @@
   };
   SAY.trial = function (a, L) {
     var o = { title: a.trial.title, done: a.trial.done, d: points(a.d || 0), dir: a.d > 0 ? L.up : L.down, but: found(a) ? '' : U.T.ask.but };
-    if (!found(a) && Math.abs(a.d || 0) < SEEN) return [L.shortNo, U.say(L.no, o)];
+    if (!found(a) && Math.abs(a.d || 0) < SEEN) return [U.say(L.shortNo, o), U.say(L.no, o)];
     return [found(a) ? U.say(L.short, o) : gap(a.d), U.say(L.yes, o)];
   };
   SAY.power = function (a, L) {
@@ -98,7 +101,7 @@
     return [found(a) ? U.say(L.short, size(a)) : gap(a.d * a.span), U.say(L.yes, size(a, a.span))];
   };
   SAY.tired = function (a, L) {
-    if (!found(a) && !(a.worse && Math.abs(a.d) >= .01)) return [L.shortNo, U.say(L.no, { drill: a.drill })];
+    if (!found(a) && !(a.worse && Math.abs(a.d) >= .01)) return [L.shortNo, U.say(a.one ? L.noOne[a.measure] : L.no, { drill: a.drill })];
     var o = Object.assign(size(a, 1, a.measure === 'turn' ? U.turnShare : null), { drill: a.drill, from: a.from });
     return [found(a) ? U.say(L.short[a.measure], o) : L.shortNo, U.say(L.yes[a.measure], o), a.from ? U.say(L.from, o) : ''];
   };

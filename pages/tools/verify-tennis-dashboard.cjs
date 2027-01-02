@@ -1,4 +1,4 @@
-/* pages/tools/verify-tennis-dashboard.cjs — bấm thử khung Tennis Dashboard trong trình duyệt: gộp file của hai người, bản đọc cũ, chỗ cuộn khi đổi trang con, Back và Forward, trang Health, pha chọn sẵn của Replay, tờ in Overview; và tài khoản với máy chủ giả: buổi mới tới, mất mạng, hết phiên, xem trực tiếp, sửa cú.
+/* pages/tools/verify-tennis-dashboard.cjs — bấm thử khung Tennis Dashboard trong trình duyệt: gộp file của hai người, bản đọc cũ, chỗ cuộn khi đổi trang con, Back và Forward, trang Health, bộ lọc ngày, pha chọn sẵn của Replay, tờ in Overview; và tài khoản với máy chủ giả: buổi mới tới, mất mạng, hết phiên, xem trực tiếp, sửa cú.
    Phép tính và đọc file: verify-tennis-dashboard.py. Tự mở server riêng, mất chừng một phút.
    NODE_PATH=<thư mục có playwright> node pages/tools/verify-tennis-dashboard.cjs     # thoát mã 1 khi có phép kiểm sai */
 'use strict';
@@ -166,6 +166,19 @@ function account(browser, url, w, h, at) {
     is('không tràn ngang' + at, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await wipe(); is('Clear data xoá cả nhịp tối đa' + at, await p.evaluate(() => localStorage.getItem('tennis-dashboard-heart-max')), null);
     await p.evaluate(() => localStorage.setItem('tennis-dashboard-heart-max', '150')); await put('g', { hr_max_bpm: 200 }, s => s); is('số từ app thắng số đã gõ' + at, [await p.getByText('Nhịp tim tối đa: 200 bpm').count(), await p.locator('#td-hr-max').count()], [1, 0]); await wipe();
+
+    /* Bộ lọc ngày: Today tính từ nửa đêm trên máy người xem; Choose dates mở tới hôm nay dù buổi mới nhất đã cũ */
+    const pick = async v => { await p.locator('select[aria-label="Period"]').evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event('change')); }, v); await p.waitForTimeout(300); }, kept = () => p.locator('.td-count').textContent().then(s => s.split('· ')[1]);
+    const dawn = new Date().setHours(0, 0, 0, 0), local = new Date(dawn), today = local.getFullYear() + '-' + String(local.getMonth() + 1).padStart(2, '0') + '-' + String(local.getDate()).padStart(2, '0');
+    await put('t', {}, (s, i) => Object.assign(s, { started_at: new Date(dawn - (i ? 0 : 1000)).toISOString() })); await pick('today'); is('Today chỉ giữ buổi từ nửa đêm' + at, await kept(), '1 session'); await wipe();
+    await put('u', {}, s => s); await pick('today'); is('hôm nay chưa có buổi nào' + at, await kept(), '0 sessions'); await pick('custom'); is('Choose dates mở tới hôm nay' + at, await p.locator('input[aria-label="To date"]').inputValue(), today); await wipe();
+
+    /* Swing: đổi danh sách thì các dòng phải đổi theo; cú không thấy giật có nhãn riêng */
+    let hidden = 0;
+    await put('w', {}, s => Object.assign(s, { strokes: s.strokes.map(q => q.kind === 'forehand' && q.wrist && q.snap_s != null && hidden < 3 ? (hidden++, Object.assign({}, q, { snap_s: null })) : q) }));
+    await tab('Swing'); await p.locator('.td-list button', { hasText: 'No jolt (' }).waitFor(); await p.locator('.td-list button', { hasText: 'No jolt (' }).click(); await p.waitForTimeout(200);
+    is('bấm No jolt thì chỉ còn cú không thấy giật' + at, await p.locator('.td-line').count(), 3); await p.locator('.td-line').first().click(); await p.waitForTimeout(200);
+    is('cú ấy có nhãn No jolt, danh sách giữ nguyên' + at, [await p.locator('.td-sel .k-chip').allTextContents(), await p.locator('.td-line').count()], [['No jolt'], 3]); await tab('Health'); await wipe();
 
     /* Hai người */
     const count = () => p.locator('.td-count').textContent().then(s => parseInt(s.split('·')[1], 10)), asks = () => p.locator('dialog[open]').count(), opens = async f => { await p.setInputFiles('#td input[type=file]', f); await p.waitForTimeout(900); };

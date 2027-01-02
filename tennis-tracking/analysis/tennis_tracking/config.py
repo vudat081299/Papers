@@ -179,7 +179,7 @@ GROUP_MOST = 5
 GROUP_ODD = 2.0  # times the usual distance: like no group
 
 # The export for the web page
-WEB_SCHEMA = 5
+WEB_SCHEMA = 6
 WEB_CURVE_FROM_S = -1.0  # and as far after the stroke
 WEB_CURVE_STEP_S = 0.02
 WEB_CURVE_REACH_S = 0.05

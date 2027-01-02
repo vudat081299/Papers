@@ -182,6 +182,12 @@ private struct RowsSheet: View {
         return card
     }
 
+    private var copy: SessionCard {
+        var card = card
+        card.isCopy = true
+        return card
+    }
+
     private let states: [AnalysisState] = [
         .waitingForWatch(received: 3, total: 12), .queued, .running(.locate, 0.42), .needsCalibration, .needsWearer([12]), .blocked(""), .paused, .failed(""),
     ]
@@ -189,12 +195,13 @@ private struct RowsSheet: View {
     var body: some View {
         ScrollView {
             CardFrame {
-                SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: true, cloud: .online)
+                SessionRow(card: filmed, state: .done, digest: .init(open: 21, rate: nil), videoURL: videoURL, showsTime: true, cloud: .online)
                 SessionRow(card: alone, state: .done, digest: nil, videoURL: videoURL, showsTime: false, cloud: .waiting)
+                SessionRow(card: copy, state: nil, digest: nil, videoURL: nil, showsTime: false)
                 SwipeRow(id: filmed.id, opened: .constant(filmed.id), title: "Xoá cả buổi", short: "Xoá", symbol: "trash", action: {}, onTap: {}) {
                     SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: false)
                 }
-                ForEach(states.indices, id: \.self) { index in SessionRow(card: card, state: states[index], digest: nil, videoURL: nil, showsTime: false) }
+                ForEach(states.indices, id: \.self) { index in SessionRow(card: card, state: states[index], digest: nil, videoURL: nil, showsTime: false, cloud: .online) }
             }
             .padding(Space.page)
         }

@@ -10,7 +10,7 @@
     card.stage.append(bar, box);
     function row(s) {
       var m = W.measure(U.wristPath(s)), b = h('button', { class: 'td-line', type: 'button', lang: 'en', 'aria-pressed': 'false', onclick: function () { TD.app.pick(TD.app.sel === s ? null : s); } }, [
-        h('span', null, [h('b', null, U.day(s.s.start)), ' · ' + U.minute(s.t)]), h('span', { class: 'td-line__out' }, s.outcome === 'missing' ? '' : U.OUT[s.outcome]), s.snap == null ? h('span', { class: 'k-chip k-chip--outline' }, 'No jolt') : h('span', { class: 'td-line__v' }, m.speed.toFixed(1) + ' m/s'), h('span', { class: 'td-line__v' }, m.way.toFixed(1) + ' m')]);
+        h('span', null, [h('b', null, U.day(s.s.start)), ' · ' + U.minute(s.t)]), h('span', { class: 'td-line__out' }, s.outcome === 'missing' ? '' : U.OUT[s.outcome]), s.snap == null ? h('span', { class: 'k-chip k-chip--outline' }, 'No jolt') : h('span', { class: 'td-line__v' }, m.speed.toFixed(1) + ' m/s'), h('span', { class: 'td-line__v' }, m.way.toFixed(1) + ' m'), h('span', { class: 'td-line__v' }, Math.round(m.pull) + ' g')]);
       rows.set(s, b);
       return b;
     }

@@ -25,6 +25,7 @@ class Path:
     points: np.ndarray  # COUNT x 3, metres
     pull: np.ndarray  # COUNT, how hard the wrist is accelerated, g
     hold: tuple[float, float] | None = None  # height and roll of the forearm just before `center`, degrees
+    watch: np.ndarray | None = None  # where the face and the top edge of the Watch point at that moment: two unit vectors, in the frame of `points`
 
 
 def hand_side(force: np.ndarray) -> int:
@@ -67,11 +68,16 @@ def _summed(t: np.ndarray, values: np.ndarray) -> np.ndarray:
     return np.concatenate([np.zeros((1, 3)), np.cumsum((values[1:] + values[:-1]) / 2 * np.diff(t)[:, None], axis=0)])
 
 
+def _axis(t: np.ndarray, turned: np.ndarray, axis: int) -> np.ndarray:
+    """Where this axis of the Watch points just before the hit: 0 along the screen, 1 to its top edge, 2 out of the face."""
+    found = np.array([np.interp(-config.WRIST_HOLD_S, t, turned[:, i, axis]) for i in range(3)])
+    return found / np.linalg.norm(found)
+
+
 def _hold(t: np.ndarray, turned: np.ndarray, up: np.ndarray, side: int) -> tuple[float, float]:
     """Height: the forearm above the level. Roll: how far the back of the hand is turned about it from as far up as it goes,
     + clockwise seen from the elbow."""
-    hand, back = (np.array([np.interp(-config.WRIST_HOLD_S, t, turned[:, i, axis]) for i in range(3)]) for axis in (0, 2))
-    hand *= side / np.linalg.norm(hand)
+    hand, back = side * _axis(t, turned, 0), _axis(t, turned, 2)
     return float(np.degrees(np.arcsin(np.clip(hand @ up, -1, 1)))), float(np.degrees(np.arctan2(back @ np.cross(hand, up), back @ up - (back @ hand) * (hand @ up))))
 
 
@@ -110,8 +116,9 @@ def path(t: np.ndarray, force: np.ndarray, gyro: np.ndarray, center: float, side
     ahead = aim / level
     hard = np.linalg.norm(pull, axis=1)
     near = np.abs(t[:, None] - GRID) <= config.WEB_WRIST_REACH_S  # a jerk lasts one sample and must not fall between two points
-    return Path(points @ np.stack([np.cross(ahead, up), ahead, up], axis=1), np.maximum(np.interp(GRID, t, hard), np.where(near, hard[:, None], 0).max(axis=0)),
-                _hold(t, turned, up, side) if side else None)
+    frame = np.stack([np.cross(ahead, up), ahead, up], axis=1)
+    return Path(points @ frame, np.maximum(np.interp(GRID, t, hard), np.where(near, hard[:, None], 0).max(axis=0)),
+                _hold(t, turned, up, side) if side else None, np.array([_axis(t, turned, 2), _axis(t, turned, 1)]) @ frame)
 
 
 def _whole(values: np.ndarray) -> np.ndarray:
@@ -133,7 +140,7 @@ def unpack(text: str) -> Path:
     return Path(points - points[CENTER], raw[:, 3] * config.WEB_WRIST_UNIT_G)
 
 
-NOTHING = {"snap_s": None, "wrist": None, "height_deg": None, "roll_deg": None}
+NOTHING = {"snap_s": None, "wrist": None, "height_deg": None, "roll_deg": None, "face": None, "top": None}
 
 
 def make(t: np.ndarray, force: np.ndarray, gyro: np.ndarray, center: float, side: int, hand: str = "right") -> dict:
@@ -143,6 +150,7 @@ def make(t: np.ndarray, force: np.ndarray, gyro: np.ndarray, center: float, side
     found = path(t, force, gyro, center if at is None else at, side)
     if found is None:
         return NOTHING
+    face, top = (None, None) if at is None else ([rounded(float(v), 2) for v in axis] for axis in found.watch)
     height, roll = found.hold if found.hold and at is not None else (None, None)
     return {"snap_s": None if at is None else rounded(at - center, 3), "wrist": pack(found), "height_deg": rounded(height, 0),
-            "roll_deg": rounded(-roll if hand == "left" and roll is not None else roll, 0)}
+            "roll_deg": rounded(-roll if hand == "left" and roll is not None else roll, 0), "face": face, "top": top}

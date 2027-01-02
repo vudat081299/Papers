@@ -1,5 +1,5 @@
 {
- "checked_at_commit": "399a43f",
+ "checked_at_commit": "d84f33a",
  "checked_on": "2027-01-02",
  "legend": {
   "enforced_by": {
@@ -129,7 +129,7 @@
   },
   {
    "id": "web_schema",
-   "value": 5,
+   "value": 6,
    "file": "tennis-tracking/app/TennisCore/Sources/TennisCore/Config.swift",
    "pattern": "webSchema = (\\d+)",
    "meaning": "Phiên bản của số liệu buổi gửi lên web"
@@ -584,7 +584,7 @@
   },
   {
    "id": "web_read_schema",
-   "value": 5,
+   "value": 6,
    "file": "pages/js/tennis-dashboard-parse.js",
    "pattern": "TD\\.SCHEMA = (\\d+)",
    "meaning": "Phiên bản file xuất cao nhất Dashboard đọc được"
@@ -5691,7 +5691,7 @@
      "meaning": "Mã buổi.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:61",
      "source_hash": "1da4cc65",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:69",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:72",
      "limit_source_hash": "0ba8b751"
     },
     {
@@ -5717,7 +5717,7 @@
      "meaning": "Lúc bắt đầu, giờ UTC.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:64",
      "source_hash": "2c0c2093",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:70",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:73",
      "limit_source_hash": "221da663"
     },
     {
@@ -5813,7 +5813,7 @@
      "meaning": "Thời gian Watch ghi.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:71",
      "source_hash": "690dafec",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:71",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:74",
      "limit_source_hash": "244ea7be",
      "constants": [
       "web_day_s"
@@ -5830,7 +5830,7 @@
      "meaning": "Tổng các khoảng trống của Watch.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:72",
      "source_hash": "e2b2921f",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:85",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:88",
      "limit_source_hash": "87d62d98",
      "constants": [
       "web_day_s"
@@ -5878,7 +5878,7 @@
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:75",
      "source_hash": "9dd80d73",
      "ref": "web_stroke",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:72",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:75",
      "limit_source_hash": "471e5992",
      "constants": [
       "web_strokes_most"
@@ -6007,7 +6007,7 @@
      "meaning": "Năng lượng vận động.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:86",
      "source_hash": "a6423e9c",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:86",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:89",
      "limit_source_hash": "3816ae2d"
     },
     {
@@ -6021,7 +6021,7 @@
      "meaning": "Quãng đường Watch đếm.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:88",
      "source_hash": "8a0b6d65",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:86",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:89",
      "limit_source_hash": "3816ae2d"
     },
     {
@@ -6048,7 +6048,7 @@
      "meaning": "Từ Start đầu tới Stop cuối của camera, kể cả tạm dừng.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:92",
      "source_hash": "72ba6b90",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:71",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:74",
      "limit_source_hash": "244ea7be",
      "constants": [
       "web_day_s"
@@ -6065,7 +6065,7 @@
      "meaning": "Phần tạm dừng trong film_s.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:93",
      "source_hash": "b1349588",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:86",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:89",
      "limit_source_hash": "3816ae2d"
     },
     {
@@ -6249,7 +6249,7 @@
      "meaning": "Model chắc tới đâu.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:151",
      "source_hash": "5211c9b1",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:92",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:95",
      "limit_source_hash": "72d0a686"
     },
     {
@@ -6318,8 +6318,8 @@
      "meaning": "Nhịp tim gần cú nhất.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:157",
      "source_hash": "4758cc1d",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:93",
-     "limit_source_hash": "3f14784a",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:96",
+     "limit_source_hash": "14175f4f",
      "constants": [
       "heart_reach_s"
      ]
@@ -6335,8 +6335,8 @@
      "meaning": "Cổ tay xoay nhanh nhất.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:158",
      "source_hash": "71a5ccd9",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:93",
-     "limit_source_hash": "3f14784a"
+     "limit_source": "pages/js/tennis-dashboard-parse.js:96",
+     "limit_source_hash": "14175f4f"
     },
     {
      "name": "run_mps",
@@ -6349,8 +6349,8 @@
      "meaning": "Tốc độ chạy lúc đánh, 2 chữ số thập phân.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:159",
      "source_hash": "3deb2add",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:93",
-     "limit_source_hash": "3f14784a"
+     "limit_source": "pages/js/tennis-dashboard-parse.js:96",
+     "limit_source_hash": "14175f4f"
     },
     {
      "name": "depth_m",
@@ -6363,8 +6363,8 @@
      "meaning": "Đứng sau vạch cuối sân bao xa; âm là trong sân.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:160",
      "source_hash": "200c9a0b",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:93",
-     "limit_source_hash": "3f14784a"
+     "limit_source": "pages/js/tennis-dashboard-parse.js:96",
+     "limit_source_hash": "14175f4f"
     },
     {
      "name": "x",
@@ -6377,7 +6377,7 @@
      "meaning": "Chỗ đứng theo chiều ngang, đã gập về một nửa sân.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:162",
      "source_hash": "449b32ca",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:90",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:93",
      "limit_source_hash": "2d1f8cbb"
     },
     {
@@ -6391,7 +6391,7 @@
      "meaning": "Chỗ đứng theo chiều dài sân, đã gập.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:163",
      "source_hash": "60bb58ea",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:90",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:93",
      "limit_source_hash": "2d1f8cbb"
     },
     {
@@ -6405,7 +6405,7 @@
      "meaning": "Tốc độ xoay cổ tay từ 1 giây trước tới 1 giây sau cú: 101 điểm; null là chỗ trống.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:165",
      "source_hash": "434dc65f",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:27",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:30",
      "limit_source_hash": "d9c72a8c",
      "constants": [
       "web_curve_most"
@@ -6422,8 +6422,8 @@
      "meaning": "Từ cú tới lúc cổ tay giật; null khi không thấy giật.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:167",
      "source_hash": "830b4ec4",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:93",
-     "limit_source_hash": "3f14784a"
+     "limit_source": "pages/js/tennis-dashboard-parse.js:96",
+     "limit_source_hash": "14175f4f"
     },
     {
      "name": "wrist",
@@ -6454,8 +6454,8 @@
      "meaning": "Góc nâng cẳng tay ngay trước lúc giật.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:170",
      "source_hash": "098d5880",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:93",
-     "limit_source_hash": "3f14784a"
+     "limit_source": "pages/js/tennis-dashboard-parse.js:96",
+     "limit_source_hash": "14175f4f"
     },
     {
      "name": "roll_deg",
@@ -6468,8 +6468,36 @@
      "meaning": "Góc xoay cẳng tay ngay trước lúc giật; tay trái đã đổi dấu.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:171",
      "source_hash": "105f0c0f",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:93",
-     "limit_source_hash": "3f14784a"
+     "limit_source": "pages/js/tennis-dashboard-parse.js:96",
+     "limit_source_hash": "14175f4f"
+    },
+    {
+     "name": "face",
+     "type": "array<float64>",
+     "unit": null,
+     "nullable": "được",
+     "key": null,
+     "limit": "3 số, mỗi số từ −1 tới 1; null khi không thấy giật",
+     "enforced_by": "app",
+     "meaning": "Mặt đồng hồ chĩa về đâu 0.015 giây trước lúc giật: phải, trước, lên.",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:173",
+     "source_hash": "b2be74c2",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:96",
+     "limit_source_hash": "14175f4f"
+    },
+    {
+     "name": "top",
+     "type": "array<float64>",
+     "unit": null,
+     "nullable": "được",
+     "key": null,
+     "limit": "3 số, mỗi số từ −1 tới 1; null khi không thấy giật",
+     "enforced_by": "app",
+     "meaning": "Cạnh trên của đồng hồ chĩa về đâu, cùng lúc và cùng trục với face.",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:174",
+     "source_hash": "edc24c6b",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:96",
+     "limit_source_hash": "14175f4f"
     }
    ],
    "samples": [
@@ -6498,7 +6526,9 @@
      "snap_s": null,
      "wrist": null,
      "height_deg": null,
-     "roll_deg": null
+     "roll_deg": null,
+     "face": null,
+     "top": null
     },
     {
      "id": "w1-01",
@@ -6525,10 +6555,20 @@
      "snap_s": 0.02,
      "wrist": "AAAAAAD9/wAB/P8AAP3/AAD8…",
      "height_deg": 3,
-     "roll_deg": 34
+     "roll_deg": 34,
+     "face": [
+      0.02,
+      -0.55,
+      0.83
+     ],
+     "top": [
+      -0.14,
+      0.82,
+      0.55
+     ]
     }
    ],
-   "sample_origin": "tennis-tracking/fixtures/web-export.json; bốn trường snap_s, wrist, height_deg, roll_deg của dòng 2 lấy ở tennis-tracking/fixtures/wrist.json",
+   "sample_origin": "tennis-tracking/fixtures/web-export.json; sáu trường snap_s, wrist, height_deg, roll_deg, face, top của dòng 2 lấy ở tennis-tracking/fixtures/wrist.json",
    "limits_overall": null,
    "notes": null,
    "fixture": "expected.sessions[].strokes[]"
@@ -6587,7 +6627,7 @@
   "wrist_point": {
    "title": "Một điểm trong wrist",
    "kind": "binary",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:78",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:84",
    "source_hash": "6cda8565",
    "check": {
     "kind": "binary",
@@ -6604,7 +6644,7 @@
      "limit": "−127 tới 127, quá thì kẹp",
      "enforced_by": "app",
      "meaning": "Bước từ điểm trước, trục x.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:78",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:84",
      "source_hash": "6cda8565",
      "offset": 0,
      "size": 1
@@ -6618,7 +6658,7 @@
      "limit": "−127 tới 127, quá thì kẹp",
      "enforced_by": "app",
      "meaning": "Bước từ điểm trước, trục y.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:78",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:84",
      "source_hash": "6cda8565",
      "offset": 1,
      "size": 1
@@ -6632,7 +6672,7 @@
      "limit": "−127 tới 127, quá thì kẹp",
      "enforced_by": "app",
      "meaning": "Bước từ điểm trước, trục z.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:78",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:84",
      "source_hash": "6cda8565",
      "offset": 2,
      "size": 1
@@ -6646,7 +6686,7 @@
      "limit": "0 tới 255, quá thì kẹp",
      "enforced_by": "app",
      "meaning": "Lực kéo ở cổ tay.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:81",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Analysis/WristPath.swift:87",
      "source_hash": "dbfdbb31",
      "offset": 3,
      "size": 1
@@ -6680,7 +6720,7 @@
   "web_device": {
    "title": "Một thiết bị của buổi",
    "kind": "object",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:205",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:210",
    "source_hash": "9d8ddfc5",
    "check": {
     "kind": "swift-codable",
@@ -6697,7 +6737,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Loại thiết bị.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:206",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:211",
      "source_hash": "cc520207",
      "values": [
       "watch",
@@ -6716,7 +6756,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Hãng.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:207",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:212",
      "source_hash": "ed00738e"
     },
     {
@@ -6728,7 +6768,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Đời máy.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:208",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:213",
      "source_hash": "b1ac0b28"
     },
     {
@@ -6740,7 +6780,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Hệ điều hành và phiên bản.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:209",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:214",
      "source_hash": "0f3010fa"
     },
     {
@@ -6752,7 +6792,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Chỗ gắn máy; với Watch là tay đeo đã khai.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:210",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:215",
      "source_hash": "e64450b9",
      "values": [
       "right_wrist",
@@ -6772,7 +6812,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Trục của cảm biến; null với camera.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:211",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:216",
      "source_hash": "73a78c6f",
      "values": [
       "core_motion",
@@ -6790,7 +6830,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Ghi chú thêm.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:212",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:217",
      "source_hash": "5bc20acd"
     },
     {
@@ -6802,7 +6842,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Những gì máy đo được; không có trong mảng là máy không đo được.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:213",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:218",
      "source_hash": "729eadb6",
      "ref": "device_channel"
     }
@@ -6835,7 +6875,7 @@
   "web_heart": {
    "title": "Nhịp tim cả buổi",
    "kind": "object",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:235",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:240",
    "source_hash": "69d94630",
    "check": {
     "kind": "swift-codable",
@@ -6852,7 +6892,7 @@
      "limit": "Dashboard chỉ nhận −60 tới 86,400",
      "enforced_by": "app",
      "meaning": "Lúc đo, tính từ đầu buổi.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:236",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:241",
      "source_hash": "0146ad6c",
      "limit_source": "pages/js/tennis-dashboard-parse.js:20",
      "limit_source_hash": "8534600e",
@@ -6869,9 +6909,9 @@
      "limit": "Dashboard chỉ nhận 0 tới 300",
      "enforced_by": "app",
      "meaning": "Nhịp tim, cùng thứ tự với t.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:237",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:242",
      "source_hash": "76413c39",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:55",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:58",
      "limit_source_hash": "1219a61f"
     }
    ],
@@ -6899,7 +6939,7 @@
   "web_play": {
    "title": "Một đoạn có bóng",
    "kind": "object",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:240",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:245",
    "source_hash": "26f43e63",
    "check": {
     "kind": "swift-codable",
@@ -6916,9 +6956,9 @@
      "limit": "−60 tới 86,400 và nhỏ hơn end_s, không thì Dashboard bỏ đoạn",
      "enforced_by": "app",
      "meaning": "Bắt đầu, tính từ đầu buổi.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:241",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:246",
      "source_hash": "b39df5e4",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:59",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:62",
      "limit_source_hash": "05a1ef0f",
      "constants": [
       "web_day_s"
@@ -6933,9 +6973,9 @@
      "limit": "tới 86,400 và lớn hơn start_s",
      "enforced_by": "app",
      "meaning": "Kết thúc.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:242",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:247",
      "source_hash": "75c8f03f",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:59",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:62",
      "limit_source_hash": "05a1ef0f",
      "constants": [
       "web_day_s"
@@ -6950,7 +6990,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "false: chưa chắc là có bóng.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:243",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:248",
      "source_hash": "c6dbe274"
     }
    ],
@@ -6974,7 +7014,7 @@
   "web_track": {
    "title": "Đường chạy",
    "kind": "object",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:249",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:254",
    "source_hash": "0da60725",
    "check": {
     "kind": "swift-codable",
@@ -6991,9 +7031,9 @@
      "limit": "Dashboard chỉ nhận 0.01 tới 60",
      "enforced_by": "app",
      "meaning": "Bước giữa hai điểm; luôn 0.5.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:250",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:255",
      "source_hash": "ed74327d",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:46",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:49",
      "limit_source_hash": "84513d52",
      "constants": [
       "track_step_s"
@@ -7008,9 +7048,9 @@
      "limit": "Dashboard chỉ nhận −60 tới 86,400",
      "enforced_by": "app",
      "meaning": "Giờ của điểm đầu.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:251",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:256",
      "source_hash": "c3319b4b",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:46",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:49",
      "limit_source_hash": "84513d52",
      "constants": [
       "web_day_s"
@@ -7025,9 +7065,9 @@
      "limit": "Dashboard chỉ nhận −100 tới 100",
      "enforced_by": "app",
      "meaning": "Chiều ngang trên sân thật, không gập; null là không thấy người.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:252",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:257",
      "source_hash": "5ba80cce",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:48",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:51",
      "limit_source_hash": "6cb0e610"
     },
     {
@@ -7039,9 +7079,9 @@
      "limit": "Dashboard chỉ nhận −100 tới 100",
      "enforced_by": "app",
      "meaning": "Chiều dài sân, cùng số điểm với x.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:253",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:258",
      "source_hash": "822393e8",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:48",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:51",
      "limit_source_hash": "6cb0e610"
     }
    ],
@@ -7071,7 +7111,7 @@
   "web_block": {
    "title": "Một lượt thử trong buổi",
    "kind": "object",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:260",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:265",
    "source_hash": "ac8ac158",
    "check": {
     "kind": "swift-codable",
@@ -7088,7 +7128,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Mã lượt. Dashboard không giữ.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:261",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:266",
      "source_hash": "5c0e1400",
      "unused": "Bộ đọc của Dashboard bỏ."
     },
@@ -7101,7 +7141,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Phiên thử của lượt.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:262",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:267",
      "source_hash": "55d87251"
     },
     {
@@ -7113,7 +7153,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Tên bài của lượt.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:263",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:268",
      "source_hash": "6c846cd2"
     },
     {
@@ -7125,7 +7165,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "old: cách cũ. new: cách mới.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:264",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:269",
      "source_hash": "e2b5a8e7",
      "values": [
       "old",
@@ -7141,9 +7181,9 @@
      "limit": "−60 tới 86,400, không thì Dashboard bỏ lượt",
      "enforced_by": "app",
      "meaning": "Bắt đầu, tính từ đầu buổi; null khi không ghép được giờ.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:265",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:270",
      "source_hash": "82a0df12",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:88",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:91",
      "limit_source_hash": "f42081bc",
      "constants": [
       "web_day_s"
@@ -7158,9 +7198,9 @@
      "limit": "−60 tới 86,400, không thì Dashboard bỏ lượt",
      "enforced_by": "app",
      "meaning": "Kết thúc.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:266",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:271",
      "source_hash": "97932edd",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:88",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:91",
      "limit_source_hash": "f42081bc",
      "constants": [
       "web_day_s"
@@ -7185,7 +7225,7 @@
   "web_answers": {
    "title": "Kết luận của iPhone",
    "kind": "object",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:283",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:288",
    "source_hash": "c84f5af0",
    "check": {
     "kind": "swift-codable",
@@ -7202,7 +7242,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Chạy nhiều thì có hỏng nhiều hơn không. Dashboard giữ nhưng không hiện.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:284",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:289",
      "source_hash": "c5b6f226",
      "ref": "web_miss",
      "unused": "Dashboard giữ nhưng không hiện."
@@ -7216,7 +7256,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Cuối buổi có hỏng nhiều hơn không. Dashboard giữ nhưng không hiện.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:285",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:290",
      "source_hash": "5af3581e",
      "ref": "web_fatigue",
      "unused": "Dashboard giữ nhưng không hiện."
@@ -7230,7 +7270,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Kết luận từng phiên thử.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:286",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:291",
      "source_hash": "13c48806",
      "ref": "web_trial"
     },
@@ -7243,9 +7283,9 @@
      "limit": "120 tới 230; iPhone và Dashboard cùng chặn",
      "enforced_by": "app",
      "meaning": "Nhịp tim tối đa dùng chia vùng; null khi người chơi chưa cho.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:288",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:293",
      "source_hash": "133b4dad",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:100",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:103",
      "limit_source_hash": "5a624644",
      "constants": [
       "hr_max_low",
@@ -7272,7 +7312,7 @@
   "web_miss": {
    "title": "Kết luận: hỏng khi chạy",
    "kind": "object",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:305",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:310",
    "source_hash": "363fd2ee",
    "check": {
     "kind": "swift-codable",
@@ -7289,7 +7329,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Kết luận.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:306",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:311",
      "source_hash": "836b7bf9",
      "values": [
       "too_many_unsure",
@@ -7309,7 +7349,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú thuận tay đã dùng để tính.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:307",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:312",
      "source_hash": "33c7b0f3"
     },
     {
@@ -7321,7 +7361,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú dùng được đang có.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:308",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:313",
      "source_hash": "b552b7db"
     },
     {
@@ -7333,7 +7373,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Đủ chừng này cú thì tính lần tới.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:309",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:314",
      "source_hash": "2351ebc2"
     },
     {
@@ -7345,7 +7385,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú không biết chỗ đứng.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:310",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:315",
      "source_hash": "7ff88ddd"
     },
     {
@@ -7357,7 +7397,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú chưa chấm xong.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:311",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:316",
      "source_hash": "29f32cab"
     },
     {
@@ -7369,7 +7409,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú đánh khi chạy.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:312",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:317",
      "source_hash": "e2860586"
     },
     {
@@ -7381,7 +7421,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú đánh khi đứng.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:313",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:318",
      "source_hash": "f8d5b7b1"
     },
     {
@@ -7393,7 +7433,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Log tỉ số chênh của hỏng, chạy so với đứng; dương là chạy thì hỏng nhiều hơn.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:314",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:319",
      "source_hash": "c216a509"
     },
     {
@@ -7405,7 +7445,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Đầu dưới khoảng tin cậy; có coefficient mà null là không có chặn dưới.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:315",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:320",
      "source_hash": "2e0b09f9"
     },
     {
@@ -7417,7 +7457,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Đầu trên khoảng tin cậy; có coefficient mà null là không có chặn trên.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:316",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:321",
      "source_hash": "5af8b1de"
     },
     {
@@ -7429,7 +7469,7 @@
      "limit": "0 tới 1",
      "enforced_by": "convention",
      "meaning": "Tỉ lệ hỏng khi chạy.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:317",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:322",
      "source_hash": "7bc783c6"
     },
     {
@@ -7441,7 +7481,7 @@
      "limit": "0 tới 1",
      "enforced_by": "convention",
      "meaning": "Tỉ lệ hỏng khi đứng.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:318",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:323",
      "source_hash": "0ee49f0d"
     },
     {
@@ -7453,7 +7493,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú đã không hỏng nếu được đứng mà đánh; chỉ có khi verdict là more_misses.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:319",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:324",
      "source_hash": "17820824"
     },
     {
@@ -7465,7 +7505,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số buổi chưa kiểm được giờ ghép.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:320",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:325",
      "source_hash": "36d443af"
     }
    ],
@@ -7496,7 +7536,7 @@
   "web_fatigue": {
    "title": "Kết luận: xuống sức",
    "kind": "object",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:358",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:363",
    "source_hash": "4f988c5f",
    "check": {
     "kind": "swift-codable",
@@ -7513,7 +7553,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Kết luận.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:359",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:364",
      "source_hash": "836b7bf9",
      "values": [
       "too_many_unsure",
@@ -7533,7 +7573,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú đã dùng để tính.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:360",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:365",
      "source_hash": "33c7b0f3"
     },
     {
@@ -7545,7 +7585,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số buổi đã dùng.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:361",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:366",
      "source_hash": "466643d0"
     },
     {
@@ -7557,7 +7597,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Bài tập được xét.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:362",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:367",
      "source_hash": "6c846cd2"
     },
     {
@@ -7569,7 +7609,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú dùng được đang có.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:363",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:368",
      "source_hash": "b552b7db"
     },
     {
@@ -7581,7 +7621,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Đủ chừng này cú thì tính lần tới.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:364",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:369",
      "source_hash": "2351ebc2"
     },
     {
@@ -7593,7 +7633,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số cú chưa chấm xong.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:365",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:370",
      "source_hash": "29f32cab"
     },
     {
@@ -7605,7 +7645,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Log tỉ số chênh của hỏng khi giờ trong buổi muộn thêm một độ lệch chuẩn; dương là về cuối hỏng nhiều hơn.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:366",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:371",
      "source_hash": "c216a509"
     },
     {
@@ -7617,7 +7657,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Đầu dưới khoảng tin cậy; có coefficient mà null là không có chặn dưới.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:367",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:372",
      "source_hash": "2e0b09f9"
     },
     {
@@ -7629,7 +7669,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Đầu trên khoảng tin cậy; có coefficient mà null là không có chặn trên.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:368",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:373",
      "source_hash": "5af8b1de"
     },
     {
@@ -7641,7 +7681,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số buổi chưa kiểm được giờ ghép.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:369",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:374",
      "source_hash": "36d443af"
     }
    ],
@@ -7668,7 +7708,7 @@
   "web_trial": {
    "title": "Kết luận: một phiên thử",
    "kind": "object",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:399",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:404",
    "source_hash": "8a802c8e",
    "check": {
     "kind": "swift-codable",
@@ -7685,7 +7725,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Mã phiên thử.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:400",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:405",
      "source_hash": "839cf893"
     },
     {
@@ -7697,7 +7737,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Tên phiên thử.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:401",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:406",
      "source_hash": "e65af33f"
     },
     {
@@ -7709,7 +7749,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Cách mới có hơn không.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:402",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:407",
      "source_hash": "1bcb7f7c",
      "values": [
       "not_enough",
@@ -7728,7 +7768,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số lượt đã xong.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:403",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:408",
      "source_hash": "49a0af96"
     },
     {
@@ -7740,7 +7780,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số lượt dự định.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:404",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:409",
      "source_hash": "c6b52fb0"
     },
     {
@@ -7752,7 +7792,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Tỉ lệ vào sân trung bình mỗi lượt, cách mới trừ cách cũ; null tới khi đủ lượt.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:405",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:410",
      "source_hash": "9585f6c4"
     },
     {
@@ -7764,7 +7804,7 @@
      "limit": "0 tới 1",
      "enforced_by": "convention",
      "meaning": "Trị số p; null tới khi đủ lượt.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:406",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:411",
      "source_hash": "c5f7bbd5"
     }
    ],
@@ -9733,7 +9773,7 @@
      "meaning": "Dấu nhận ra loại file.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:6",
      "source_hash": "b795e98f",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:111",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:114",
      "limit_source_hash": "5e8c197a",
      "values": [
       "tennis-tracking-export"
@@ -9745,12 +9785,12 @@
      "unit": null,
      "nullable": "không",
      "key": null,
-     "limit": "hiện là 5; Dashboard không mở file trên 5",
+     "limit": "hiện là 6; Dashboard không mở file trên 6",
      "enforced_by": "app",
      "meaning": "Phiên bản.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:9",
      "source_hash": "deda93e0",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:113",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:116",
      "limit_source_hash": "a772baf1",
      "constants": [
       "web_schema",
@@ -9809,7 +9849,7 @@
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:14",
      "source_hash": "36abcc7b",
      "ref": "web_session",
-     "limit_source": "pages/js/tennis-dashboard-parse.js:115",
+     "limit_source": "pages/js/tennis-dashboard-parse.js:118",
      "limit_source_hash": "fac5e5cd"
     },
     {

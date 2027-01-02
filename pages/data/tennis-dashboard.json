@@ -288,6 +288,8 @@
     "way": "bằng kiểu khác",
     "kind": "với các cú khác"
    },
+   "until": "Tính tới buổi {day}.",
+   "tried": "Đã thử",
    "proof": "Hỏng {rate} trong {n} cú; {where} hỏng {other}.",
    "proofOnly": "Hỏng {rate} trong {n} cú.",
    "keep": "Chưa thấy chỗ nào hỏng nhiều hơn hẳn. Cứ giữ bài đang tập.",
@@ -313,6 +315,18 @@
   "unlike": {
    "odd": "{odd} con số khác thường so với {n} buổi “{drill}” trước đó.",
    "usual": "Không có gì khác hẳn {n} buổi “{drill}” trước đó.",
+   "mean": {
+    "in": "Phần cú vào sân, trong các cú đã có kết quả.",
+    "main": "Phần cú đánh bằng kiểu bạn đánh nhiều nhất (kiểu đầu tiên ở trang Swing).",
+    "even": "Tốc độ vung giữa các cú chênh nhau bao nhiêu. Càng thấp càng đều tay.",
+    "peak": "Lúc cổ tay xoay nhanh nhất trong mỗi cú; số ở giữa của buổi.",
+    "swing": "Cổ tay xoay nhanh bao nhiêu lúc vào bóng; số ở giữa của buổi, chỉ tính kiểu bạn đánh nhiều nhất.",
+    "path": "Đường cổ tay trung bình của buổi cách các buổi khác bao xa.",
+    "depth": "Khoảng cách tới vạch cuối lúc đánh; số ở giữa của buổi.",
+    "back": "Phần lần bạn kịp về chỗ hay đứng chờ trước cú tiếp theo.",
+    "run": "Quãng chạy chia cho số phút thấy bạn trong video.",
+    "heart": "Số ở giữa của nhịp tim cả buổi. Trang Health ghi trung bình nên lệch vài nhịp."
+   },
    "few": "Mới có {n} buổi “{drill}” trước đó. Cần 10 buổi mới biết thế nào là khác thường.",
    "first": "Đây là buổi “{drill}” đầu tiên nên chưa có gì để so.",
    "noDrill": "Hãy đặt tên bài tập trên iPhone: trang chỉ so các buổi cùng bài.",
@@ -352,7 +366,7 @@
    "plain": "Mỗi hàng canh ở cú cuối. Hai cú cách nhau quá 5 giây là sang hàng mới."
   },
   "replay": {
-   "see": "Đường chạy đậm dần theo giờ, lưới ở phía trên.",
+   "see": "Đường chạy đậm dần theo giờ, lưới ở phía trên. Số là thứ tự cú, đặt ở chỗ bạn đứng lúc đánh, không phải chỗ bóng rơi.",
    "none": "Không thấy chỗ đứng trong pha này."
   },
   "ask": {
@@ -450,6 +464,11 @@
     "short": "Phải chạy thì hỏng {dir} hơn.",
     "shortNo": "Chạy hay đứng chưa thấy khác.",
     "both": "Khoảng {style} điểm đi cùng việc đổi sang kiểu khác, {same} điểm vẫn có khi giữ nguyên kiểu.",
+    "each": "Ước chừng {style} điểm đi cùng việc đổi sang kiểu khác, {same} điểm vẫn có khi giữ nguyên kiểu.",
+    "sure": {
+     "style": "Mới thấy rõ phần đi cùng việc đổi kiểu.",
+     "same": "Mới thấy rõ phần trong cùng một kiểu."
+    },
     "style": "Phần thấy rõ đi cùng việc đổi sang kiểu khác khi chạy.",
     "same": "Phần thấy rõ nằm ngay trong cùng một kiểu, không đi cùng việc đổi kiểu.",
     "styleSide": "đánh kiểu khác khi chạy đi cùng việc hỏng {dir} hơn khoảng {d} điểm",
@@ -478,8 +497,8 @@
     "up": "nhiều hơn",
     "down": "ít hơn",
     "no": "“{title}”: xong {done} lượt mà chưa thấy hai cách khác hẳn nhau.",
-    "short": "Cách mới vào sân {dir}.",
-    "shortNo": "Hai cách chưa khác hẳn nhau.",
+    "short": "“{title}”: vào sân {dir}.",
+    "shortNo": "“{title}”: chưa khác hẳn cách cũ.",
     "few": "“{title}” mới xong {done} trên {planned} lượt. Trang chỉ mở kết quả khi xong mọi lượt.",
     "see": "Mỗi chấm là một lượt, vạch là trung bình của từng cách. Kết luận lấy từ app iPhone. Đếm bóng vào sân nên đánh nhẹ cho an toàn cũng được điểm cao.",
     "at": "App tính lúc xuất dữ liệu, ngày {date}.",
@@ -505,6 +524,11 @@
     },
     "from": "Từ phút {from} đã khác hẳn 10 phút đầu.",
     "no": "Ở bài “{drill}”, chưa thấy cuối buổi hỏng nhiều hơn, vung nhẹ hơn hay bỏ kiểu quen.",
+    "noOne": {
+     "miss": "Ở bài “{drill}”, chưa thấy cuối buổi hỏng nhiều hơn.",
+     "turn": "Ở bài “{drill}”, chưa thấy cuối buổi vung nhẹ hơn.",
+     "main": "Ở bài “{drill}”, chưa thấy cuối buổi bỏ kiểu quen nhiều hơn."
+    },
     "shortNo": "Chưa thấy đuối về cuối buổi.",
     "see": "Mỗi chấm là 10 phút, so với 10 phút đầu của chính buổi ấy, cùng loại cú. Vạch là khoảng tin cậy 95%; chấm không có vạch là các buổi chưa đủ đều để nêu khoảng. Cuối buổi hay đổi cách tập, nên hỏng hơn chưa chắc là do mệt."
    },
@@ -554,12 +578,16 @@
     "down": "đi xuống {deg}°",
     "level": "đi ngang"
    },
-   "heat": "Đậm nhất là chỗ gia tốc giật mạnh nhất trong chính đường này, thường là lúc bóng chạm vợt. Đừng so độ đậm giữa hai cú.",
+   "watch": {
+     "note": "Trung bình {n} cú, đo ngay trước lúc giật; một nửa số cú lệch dưới {deg}°. Vẽ với núm xoay ở bên phải màn hình.",
+     "loose": "{n} cú này mỗi cú đồng hồ quay một hướng (một nửa lệch quá {deg}°), nên chưa có hướng chung để vẽ."
+   },
+   "heat": "Đậm nhất là chỗ gia tốc giật mạnh nhất trong chính đường này, thường là lúc bóng chạm vợt. Đừng so độ đậm giữa hai cú. Acceleration là gia tốc lớn nhất của cổ tay quanh lúc ấy, đã bỏ trọng lực; số này dễ thấp hơn thật, nên đừng dựa vào nó để nói cú nào mạnh hơn.",
    "pick": "Đường đậm là trung bình, đường mảnh là từng cú. Bấm một đường để đặt cú ấy cạnh trung bình.",
    "pickSome": "Đường đậm là trung bình, đường mảnh là {shown} trong {n} cú. Bấm một đường để đặt cú ấy cạnh trung bình.",
-   "blind": "Không thấy cú giật: canh theo lúc cổ tay xoay nhanh nhất. Có thể là vung không bóng.",
+   "blind": "Không thấy cú giật, có thể là vung không bóng. Chấm rỗng là lúc cổ tay xoay nhanh nhất.",
    "list": {
-    "group": "Cú mới nhất ở trên; min là phút trong buổi, tính từ đầu buổi. Tốc độ cổ tay ngay trước lúc giật, rồi độ dài đường vào.",
+    "group": "Cú mới nhất ở trên; min là phút trong buổi, tính từ đầu buổi. Tốc độ cổ tay ngay trước lúc giật, độ dài đường vào, rồi gia tốc lớn nhất.",
     "odd": "Cú lẻ: đường đi không giống nhóm nào.",
     "blind": "Không thấy cú giật. Có thể là vung không bóng.",
     "none": "Không có cú nào."

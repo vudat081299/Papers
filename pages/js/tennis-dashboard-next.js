@@ -28,19 +28,27 @@
         });
       });
     }
+    /** Phiên thử đã xong và thấy khác: bằng chứng mạnh nhất trang có, vì chia ngẫu nhiên. Không gắn vào lời khuyên: phiên thử không ghi làm với cú nào. */
+    function tried(st) {
+      var a = TD.asked(st, 'trial');
+      return a.grade !== 'clear' && a.grade !== 'hint' ? [] : [h('p', { class: 'td-lead__why' }, [U.askChip(a), h('span', null, [
+        N.tried + ' ' + U.askSays(a).long + ' ', h('button', { class: 'td-cite', type: 'button', lang: 'en', onclick: function () { TD.app.ask('trial'); } }, 'See the trial')
+      ])])];
+    }
     return { el: card.el, wait: function () { told.replaceChildren(h('p', { class: 'td-lead__say' }, T.ask.counting)); }, update: function (st) {
       var lost = TD.asked(st, 'lost'), next = TD.advice.next(lost), top = lost.top, other = top && rest(lost), map, held, bold;
-      told.replaceChildren.apply(told, next.do === 'cell' ? [
+      var till = lost.look && lost.look.until, late = till != null && st.all.some(function (s) { return s.start > till && s.strokes.length; });
+      told.replaceChildren.apply(told, (next.do === 'cell' ? [
         h('p', { class: 'td-lead__name', lang: 'en' }, name(next, lost.hands)),
         h('p', { class: 'td-lead__do' }, [h('b', null, N.try), ' ' + N.ways[next.try] + '.']),
         h('p', { class: 'td-lead__why' }, [U.askChip(lost), h('span', null, U.say(other ? N.proof : N.proofOnly, {
           rate: U.pct(top.rate), n: top.n, other: other, where: N.where[top.scope]
-        }))])
-      ] : [h('p', { class: 'td-lead__say' }, next.do === 'record' && lost.why ? U.say(T.ask.why[lost.why], { need: lost.need }) : N[next.do])]);
+        }) + (late ? ' ' + U.say(N.until, { day: U.day(till) }) : ''))])
+      ] : [h('p', { class: 'td-lead__say' }, next.do === 'record' && lost.why ? U.say(T.ask.why[lost.why], { need: lost.need }) : N[next.do])]).concat(tried(st)));
       map = TD.insight.spots(st.all); held = spots.update(map, next.do === 'cell' ? next : null);
       bold = map.some(function (k) { return k.cells.some(function (c) { return c.bold; }); });
       card.note((spots.el.hidden ? [held.length ? null : N.fewPlace] : [N.see, next.zone ? N.frame : null, bold ? N.bold : null])
-        .concat(reasons(held, map, next.do === 'record' ? lost.why : null), U.askLook ? U.askLook(lost) : null).filter(Boolean).join(' '));
+        .concat(reasons(held, map, next.do === 'record' ? lost.why : null), next.do === 'cell' ? null : U.askLook(lost)).filter(Boolean).join(' '));
     } };
   };
 })();

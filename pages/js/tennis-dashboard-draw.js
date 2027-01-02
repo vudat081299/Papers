@@ -33,6 +33,8 @@
     return m >= 60 ? Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2) + ':' + r : m + ':' + r;
   };
   function when(o) { var f = new Intl.DateTimeFormat('en-GB', o); return function (ms) { return f.format(ms); }; }
+  /** Cuộn tới phần vừa đổi vì một cú bấm. at: 'start' | 'nearest'. */
+  U.reveal = function (el, at, now) { el.scrollIntoView({ block: at, behavior: now || U.V.reduced ? 'auto' : 'smooth' }); };
   U.day = when({ day: 'numeric', month: 'short' });
   U.date = when({ day: 'numeric', month: 'short', year: 'numeric' });
   U.full = when({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -44,9 +46,10 @@
   U.depth = function (d) { return d <= 0 ? Math.abs(d).toFixed(1) + ' m inside the baseline' : d.toFixed(1) + ' m behind the baseline'; };
 
   /** Mọi chữ của một cú, cho thẻ số và trình đọc màn hình. */
+  U.pull = function (s) { var g = TD.wrist.pull(s); return g == null ? null : Math.round(g) + ' g'; };
   U.stroke = function (s) {
     return [U.KIND[s.kind].label + ' · ' + U.OUT[s.outcome], [
-      U.clock(s.t), s.swing == null ? null : U.int(s.swing) + ' °/s', s.run == null ? null : s.run.toFixed(1) + ' m/s', s.depth == null ? null : U.depth(s.depth),
+      U.clock(s.t), s.swing == null ? null : U.int(s.swing) + ' °/s', U.pull(s), s.run == null ? null : s.run.toFixed(1) + ' m/s', s.depth == null ? null : U.depth(s.depth),
       s.bpm == null ? null : s.bpm + ' bpm'
     ].filter(Boolean).join(' · ')].join('\n');
   };

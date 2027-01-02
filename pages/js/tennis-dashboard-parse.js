@@ -6,8 +6,8 @@
 (function (root) {
   'use strict';
   var TD = root.TD = root.TD || {};
-  TD.SCHEMA = 5;
-  TD.READER = 4;
+  TD.SCHEMA = 6;
+  TD.READER = 6;
   // Số ngoài các mức này chắc chắn là hỏng, và đủ làm treo trang: DAY giây một buổi, MANY cú, LONG điểm một đường cong, năm trong YEARS
   var DAY = 86400, MANY = 20000, LONG = 1000, YEARS = [Date.UTC(2000, 0), Date.UTC(2100, 0)];
   TD.KINDS = ['forehand', 'backhand', 'forehand_volley', 'backhand_volley', 'overhead', 'unknown'];
@@ -20,6 +20,9 @@
   function clock(v) { return within(v, -60, DAY); }                          // giây trong buổi; đồng hồ hai máy lệch nhau một chút thì có số âm nhỏ
   function text(v) { return typeof v === 'string' && v.trim() ? v.trim() : null; }
   function list(v) { return Array.isArray(v) ? v : []; }
+
+  /** Hướng dài 1: ba số phải, trước, lên. */
+  function facing(v) { return Array.isArray(v) && v.length === 3 && v.every(function (x) { return within(x, -1, 1) != null; }) && Math.abs(Math.hypot(v[0], v[1], v[2]) - 1) < .05 ? v : null; }
 
   /** Đường cong của mọi cú một buổi nằm chung một mảng số nguyên, −1 là chỗ trống: nhẹ gấp nhiều lần mảng lồng nhau. */
   function curves(raw) {
@@ -90,7 +93,7 @@
         var x = within(s.x, -100, 100), y = within(s.y, -100, 100), seen = x != null && y != null;
         return {
           i: i, id: String(s.id == null ? i : s.id), t: s.t, kind: TD.KINDS.indexOf(s.kind) < 0 ? 'unknown' : s.kind, model: text(s.model_kind), conf: within(s.confidence, 0, 1), corrected: s.corrected === true, marked: s.marked === true,
-          outcome: TD.OUTCOMES.indexOf(s.outcome) < 0 ? 'missing' : s.outcome, filmed: s.filmed !== false, swing: swing ? within(s.swing_dps, 0, 20000) : null, snap: within(s.snap_s, -10, 10), height: within(s.height_deg, -360, 360), roll: within(s.roll_deg, -360, 360), bpm: within(s.bpm, 1, 300), run: within(s.run_mps, 0, 50), depth: within(s.depth_m, -100, 100), x: seen ? x : null, y: seen ? y : null
+          outcome: TD.OUTCOMES.indexOf(s.outcome) < 0 ? 'missing' : s.outcome, filmed: s.filmed !== false, swing: swing ? within(s.swing_dps, 0, 20000) : null, snap: within(s.snap_s, -10, 10), height: within(s.height_deg, -360, 360), roll: within(s.roll_deg, -360, 360), face: facing(s.face), top: facing(s.top), bpm: within(s.bpm, 1, 300), run: within(s.run_mps, 0, 50), depth: within(s.depth_m, -100, 100), x: seen ? x : null, y: seen ? y : null
         };
       })
     };

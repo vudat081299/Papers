@@ -169,11 +169,14 @@ public struct WebStroke: Codable, Equatable, Sendable {
     public var wrist: String?
     public var heightDeg: Int?
     public var rollDeg: Int?
+    /// See `WristRecord`.
+    public var face: [Double]?
+    public var top: [Double]?
 
     enum CodingKeys: String, CodingKey {
         case id, t, kind, modelKind = "model_kind", confidence, corrected, marked, outcome, filmed, bpm, swingDPS = "swing_dps"
         case runMPS = "run_mps", depthM = "depth_m", x, y, curve
-        case snapS = "snap_s", wrist, heightDeg = "height_deg", rollDeg = "roll_deg"
+        case snapS = "snap_s", wrist, heightDeg = "height_deg", rollDeg = "roll_deg", face, top
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -198,6 +201,8 @@ public struct WebStroke: Codable, Equatable, Sendable {
         try box.encode(wrist, forKey: .wrist)
         try box.encode(heightDeg, forKey: .heightDeg)
         try box.encode(rollDeg, forKey: .rollDeg)
+        try box.encode(face, forKey: .face)
+        try box.encode(top, forKey: .top)
     }
 }
 

@@ -71,9 +71,10 @@ Danh sách trên Watch (Đồng bộ, Buổi, Chi tiết): hàng là `cardRow()`
 - Trong một hàng chỉ có ba kiểu chữ, không lẫn nhau: tên đậm; một điều nói về nó, chữ thường màu xám, ở dòng dưới; giá trị màu xám ở cuối hàng. Cần nói hơn thế thì để ở trang hàng ấy mở ra.
 - Các câu trả lời khác: hàng là tên ngắn (“Hỏng khi chạy”) và câu trả lời; còn thiếu thì số đang có trên số cần ở cuối hàng. Câu hỏi đầy đủ, hình và lời dặn nằm ở trang của câu ấy.
 - Màn Cài đặt: cái gì phải gõ hay có nhiều mục thì nằm ở trang con, hàng chỉ nói tên và giá trị.
-- Buổi thiếu Watch hoặc thiếu video: nhãn “No Watch”, “No Video” (`DataTags`), không viết câu. Trang một buổi có mục Data với nhãn của cả hai máy, đứng đầu trang khi thiếu, cuối trang khi đủ. Trong danh sách và ở đỉnh màn chỉ hiện nhãn của cái thiếu. Trang web dùng cùng chữ.
-- Bản xem tải từ web: nhãn “Từ web” thay cho “No Video”, kể cả trong danh sách; mục Data đứng đầu trang với `CopyNotice`. Lời riêng cho bản này chỉ nằm ở `CopyWords`. Không nút, menu nào sửa được; loại cú là chữ, kết quả là `OutcomeTag`.
-- Máy này và web ghi khác nhau: `Notice(.warning)` ngay dưới tên cú, hai nút `.text` bên dưới, như câu hỏi về tay. App đã chọn bản sửa sau, nên không hộp thoại nào chặn đường.
+- Buổi thiếu Watch hoặc thiếu video: nhãn “No Watch”, “No Video” (`DataTags`), không viết câu. Trang một buổi có mục Data với nhãn của cả hai máy, đứng đầu trang khi thiếu, cuối trang khi đủ. Ở đỉnh màn chỉ hiện nhãn của cái thiếu; trong danh sách buổi, cái thiếu chỉ là một hình nhỏ cạnh đám mây. Trang web dùng cùng chữ.
+- Hàng của một buổi trước (`SessionRow`) luôn ba dòng như nhau: ngày và số cú; bài tập và số phút; rồi một điều đáng nói nhất, việc đang chờ hoặc kết quả, với các hình nhỏ ở cuối dòng. Không nhãn có nền.
+- Bản xem tải từ web: nhãn “Từ web” thay cho “No Video”, trong danh sách là hình đám mây có mũi tên xuống; mục Data đứng đầu trang với `CopyNotice`. Lời riêng cho bản này chỉ nằm ở `CopyWords`. Không nút, menu nào sửa được; loại cú là chữ, kết quả là `OutcomeTag`.
+- Máy này và web ghi khác nhau: `Notice(.warning)` ngay dưới tên cú, hai nút `.text` bên dưới, như câu hỏi về tay. App giữ bản của máy này tới khi người chơi chọn, nên không hộp thoại nào chặn đường.
 - Không nền trắng tinh, không nền hay nút xanh lá vừa. Nút chính xanh rất đậm; trên nền tối thì trắng.
 - San hô là cú hỏng, xanh ngọc là cú vào, hổ phách là cảnh báo, vàng bóng tennis là cú đã Mark, đỏ chỉ dùng cho việc quay.
 - Trên dải đoạn có bóng, xanh ngọc là lúc có bóng, xám là lúc nghỉ còn trong video.

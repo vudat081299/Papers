@@ -201,7 +201,7 @@ final class VitalsTests: XCTestCase {
         XCTAssertEqual(device.channels.map(\.name), ["smell"])
         XCTAssertEqual(try keys(FilmRecord(device: camera, keeps: .all, fromT: 0, toT: 1)), ["device", "keeps", "from_t", "to_t"])
         XCTAssertEqual(try keys(PlayFile(hits: [], plays: [])), ["config", "hits", "plays"])
-        XCTAssertEqual(try keys(CurveFile(curves: [])), ["from_s", "step_s", "wrist_from_s", "wrist_step_s", "curves"])
+        XCTAssertEqual(try keys(CurveFile(curves: [])), ["from_s", "step_s", "wrist_from_s", "wrist_step_s", "wrist_hold_s", "curves"])
     }
 
     // MARK: Capabilities

@@ -20,7 +20,8 @@ extension WebSession {
         for (index, stroke) in strokes.enumerated() {
             guard let curve = stroke.curve else { continue }
             records.append(.init(eventID: stroke.id, tWatch: stroke.t, curve: curve,
-                                 path: WristRecord(snapS: stroke.snapS, wrist: stroke.wrist, heightDeg: stroke.heightDeg, rollDeg: stroke.rollDeg)))
+                                 path: WristRecord(snapS: stroke.snapS, wrist: stroke.wrist, heightDeg: stroke.heightDeg, rollDeg: stroke.rollDeg,
+                                                   face: stroke.face, top: stroke.top)))
             (session.strokes[index].curve, session.strokes[index].wrist) = (nil, nil)
         }
         return (session, CurveFile(fromS: curveFromS, stepS: curveStepS, wristFromS: wristFromS, wristStepS: wristStepS, curves: records))

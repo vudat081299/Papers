@@ -5,7 +5,7 @@
   'use strict';
   var TD = window.TD, U = TD.ui, S = TD.stats, W = TD.wrist, MANY = 150;
 
-  function middle(list) { var out = {}, all = list.map(function (s) { return W.measure(U.wristPath(s)); }); ['speed', 'lift', 'way'].forEach(function (key) { out[key] = S.spread(all.map(function (m) { return m[key]; })).mid; }); return out; }
+  function middle(list) { var out = {}, all = list.map(function (s) { return W.measure(U.wristPath(s)); }); ['speed', 'lift', 'way', 'pull'].forEach(function (key) { out[key] = S.spread(all.map(function (m) { return m[key]; })).mid; }); return out; }
   /** Các mục của TD.groups, chỉ còn cú qua bộ lọc. */
   function viewsOf(st) {
     var inside = new Set(st.strokes);
@@ -22,8 +22,8 @@
   TD.views.swing = function () {
     var h = U.h, T = U.T, L = T.swing, st = null, views = [], view = null, part = null, what = 'group', turn = 0, ready = '', aim = null;
     var facts = h('p', { class: 'td-facts', lang: 'en' }), nothing = h('div', { class: 'k-empty td-none-match' }, [h('p', { class: 'k-empty__title', lang: 'en' }, 'No wrist paths here'), h('p')]), wait = h('p', { class: 'td-none td-swing__wait', role: 'status' }, L.wait);
-    var groups = U.swingGroups(function (v, p, list) { choose(v, p, list); if (matchMedia('(max-width: 860px)').matches || list !== 'group') (list === 'group' ? big : listing).el.scrollIntoView({ block: matchMedia('(max-width: 860px)').matches ? 'start' : 'nearest', behavior: U.V.reduced ? 'auto' : 'smooth' }); });
-    var big = U.card('', { cls: 'td-big' }), listing = U.swingList(function (v) { what = v; redraw(); }), versus = U.swingCompare(), hold = U.swingHold(), knows = U.card('What the Watch knows', { cls: 'td-fold' });
+    var groups = U.swingGroups(function (v, p, list) { choose(v, p, list); U.reveal((list === 'group' ? big : listing).el, 'start'); });
+    var big = U.card('', { cls: 'td-big' }), listing = U.swingList(function (v) { choose(view, part, v); U.Kit.$('.td-list__bar [aria-pressed=true]', listing.el).focus(); }), versus = U.swingCompare(), hold = U.swingHold(), knows = U.card('What the Watch knows', { cls: 'td-fold' });
     U.foldable(knows);
     var free = U.btn('3D', function () { turnTo('3d'); }, { attrs: { 'aria-pressed': 'true' } });
     big.tools.append(free);
@@ -32,13 +32,16 @@
       var box = h('span', { class: 'td-mini__box' }), b = h('button', { class: 'td-mini', type: 'button', 'aria-pressed': 'false', onclick: function () { turnTo(v[0]); } }, [box, h('span', { lang: 'en' }, v[1])]);
       return { name: v[0], el: b, fig: U.paths(box, { still: true, label: 'Wrist path seen from ' + v[0], h: function (w) { return Math.round(Math.min(w * .7, 170)); } }) };
     });
-    var picked = h('div', { class: 'td-sel', 'aria-live': 'polite' });
-    big.stage.after(h('div', { class: 'td-minis', role: 'group', 'aria-label': 'Three flat views' }, minis.map(function (m) { return m.el; })), picked);
+    var picked = h('div', { class: 'td-sel', 'aria-live': 'polite' }), worn = U.watchRow(), watch = null;
+    big.stage.after(h('div', { class: 'td-minis', role: 'group', 'aria-label': 'Three flat views' }, minis.map(function (m) { return m.el; })), picked, worn.el);
     big.foot.append(h('span', { class: 'td-ramp td-ramp--pull', lang: 'en' }, ['Gentle', h('i', { 'aria-hidden': 'true' }), 'Jolt']), h('span', { class: 'td-key', lang: 'en' }, [h('i', { class: 'is-into' }), 'Before the jolt']), h('span', { class: 'td-key', lang: 'en' }, [h('i', { class: 'is-after' }), 'After']), h('span', { class: 'td-key', lang: 'en' }, [h('i', { class: 'is-way' }), 'Direction of the hand']));
     big.note(L.heat);
     knows.stage.append(h('dl', { class: 'td-proof' }, [['Measured', 'measured'], ['Estimated', 'estimated'], ['Not known', 'unknown']].map(function (r) { return h('div', null, [h('dt', { class: 'k-chip k-chip--outline', lang: 'en' }, r[0]), h('dd', null, L[r[1]])]); })));
     var body = h('div', { class: 'td-view' }, [groups.el, h('div', { class: 'td-grid td-swing' }, [h('div', { class: 'td-8 td-col' }, big.el), h('div', { class: 'td-4 td-col td-swing__list' }, listing.el)]), versus.el, hold.el, knows.el]);
     var el = h('div', { class: 'td-view' }, [h('div', { class: 'td-head' }, h('div', null, [h('h2', { lang: 'en' }, 'Your strokes'), facts])), wait, nothing, body]);
+
+    // màn hẹp: danh sách nằm dưới hình, bấm một cú thì phải thấy hình của nó
+    listing.el.addEventListener('click', function (e) { if (e.target.closest('.td-line') && TD.app.sel && matchMedia('(max-width: 860px)').matches) U.reveal(big.el, 'start'); });
 
     function pressed(v) { free.setAttribute('aria-pressed', String(v === '3d')); minis.forEach(function (m) { m.el.setAttribute('aria-pressed', String(m.name === v)); }); }
     function turnTo(v) { pressed(v); fig.look(v); }
@@ -58,16 +61,17 @@
       groups.mark(p);
       big.title.replaceChildren(U.KIND[v.kind].label + ' ', U.swingBadge(p), ' ' + U.swingName(p));
       listing.update(v, p, list);
+      watch = W.watch(p.strokes); worn.update(watch, p.mean);
       if (moved) versus.update(v, p, st.one && st.one.session);
       redraw();
     }
     function redraw() {
       var s = TD.app.sel, on = has(what === 'group' ? part.strokes : view[what], s) ? s : null, ghosts = what === 'group' ? U.some(part.strokes, MANY) : view[what], lines = [], scene;
       if (part.mean) lines.push({ path: part.mean, width: on ? 6 : 8, arrow: true, dim: !!on });
-      if (on) lines.push({ path: U.wristPath(on), width: 5, arrow: true, edge: true, dash: on.snap == null });
-      scene = { hand: view.hand, ghosts: ghosts, lines: lines, bounds: U.pathBounds(U.some(part.strokes, MANY).concat(on ? [on] : []).map(U.wristPath)) };
+      if (on) lines.push({ path: U.wristPath(on), width: 5, arrow: true, edge: true });
+      scene = { hand: view.hand, watch: watch && watch.steady ? watch : null, blind: !!on && on.snap == null, ghosts: ghosts, lines: lines, bounds: U.pathBounds(U.some(part.strokes, MANY).concat(on ? [on] : []).map(U.wristPath)) };
       fig.update(scene);
-      minis.forEach(function (m) { m.fig.update(Object.assign({}, scene, { ghosts: [], bounds: U.pathBounds(lines.length ? lines.map(function (l) { return l.path; }) : ghosts.map(U.wristPath), W.VIEWS[m.name](view.hand)), lines: lines.map(function (l) { return Object.assign({}, l, { width: l.width * .6 }); }) })); m.fig.look(m.name, true); });
+      minis.forEach(function (m) { m.fig.update(Object.assign({}, scene, { watch: null, ghosts: [], bounds: U.pathBounds(lines.length ? lines.map(function (l) { return l.path; }) : ghosts.map(U.wristPath), W.VIEWS[m.name](view.hand)), lines: lines.map(function (l) { return Object.assign({}, l, { width: l.width * .6 }); }) })); m.fig.look(m.name, true); });
       tell(on, ghosts); listing.draw();
     }
     function tell(s, ghosts) {
@@ -75,7 +79,7 @@
       if (!s) { picked.replaceChildren(h('p', { class: 'td-say' }, U.say(ghosts.length < n ? L.pickSome : L.pick, { shown: ghosts.length, n: n }))); return; }
       m = W.measure(U.wristPath(s));
       function pair(name, v) { return h('div', null, [h('dt', null, name), h('dd', null, v)]); }
-      picked.replaceChildren(h('div', { class: 'td-sel__say' }, [h('b', { class: 'td-sel__name', lang: 'en' }, U.day(s.s.start) + ', ' + U.minute(s.t) + ' · ' + U.OUT[s.outcome]), h('dl', { class: 'td-pairs', lang: 'en' }, [pair('Speed', m.speed.toFixed(1) + ' (group ' + g.speed.toFixed(1) + ') m/s'), pair('Path in', m.way.toFixed(1) + ' (' + g.way.toFixed(1) + ') m'), pair('Direction', U.lift(m.lift) + ' (' + U.lift(g.lift) + ')')]), s.snap == null ? h('p', { class: 'td-fine' }, L.blind) : null].filter(Boolean)),
+      picked.replaceChildren(h('div', { class: 'td-sel__say' }, [h('b', { class: 'td-sel__name', lang: 'en' }, U.day(s.s.start) + ', ' + U.minute(s.t) + ' · ' + U.OUT[s.outcome]), h('dl', { class: 'td-pairs', lang: 'en' }, [pair('Speed', m.speed.toFixed(1) + ' (group ' + g.speed.toFixed(1) + ') m/s'), pair('Path in', m.way.toFixed(1) + ' (' + g.way.toFixed(1) + ') m'), pair('Direction', U.lift(m.lift) + ' (' + U.lift(g.lift) + ')'), pair('Acceleration', Math.round(m.pull) + ' (' + Math.round(g.pull) + ') g')]), s.snap == null ? h('p', { class: 'td-fine' }, [h('span', { class: 'k-chip k-chip--outline', lang: 'en' }, 'No jolt'), ' ' + L.blind]) : null].filter(Boolean)),
         h('div', { class: 'k-btns' }, U.btn('Clear', function () { TD.app.pick(null); }, { cls: 'k-btn--ghost' })));
     }
     /** Nhóm được gọi từ trang khác; bị bộ lọc giấu thì để nguyên chỗ đang mở. */

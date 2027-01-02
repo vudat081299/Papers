@@ -18,7 +18,8 @@ grep -rLE '^(@preconcurrency )?import (SwiftUI|UIKit|AVFoundation|Charts|Vision|
   | while read -r file; do cp "$file" "$SOURCES/"; done
 cp "$APP/Phone/Analysis/PlayerLocator.swift" "$HERE/Stubs/Media/Media.swift" "$HERE/Stubs/Cloud/Cloud.swift" "$SOURCES/"
 for name in CoreImage CoreGraphics CryptoKit WatchConnectivity os CShim; do cp -R "$HERE/Stubs/$name" "$OUT/Sources/$name"; done
-cp "$APP"/PhoneTests/*.swift "$HERE"/*.swift "$OUT/Tests/PhoneLogicTests/"
+# A test that puts a page on a screen runs in Xcode only.
+grep -LE '^import (SwiftUI|UIKit)$' "$APP"/PhoneTests/*.swift "$HERE"/*.swift | while read -r file; do cp "$file" "$OUT/Tests/PhoneLogicTests/"; done
 # The tests find the shared fixtures two folders above themselves, as in the repo.
 rm -rf "$OUT/fixtures" && cp -R "$APP/../fixtures" "$OUT/fixtures"
 

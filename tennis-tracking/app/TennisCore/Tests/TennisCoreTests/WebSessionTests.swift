@@ -71,7 +71,7 @@ final class WebSessionTests: XCTestCase {
             for (old, new) in zip(web.strokes, session.strokes) {
                 guard let record = curves.curves.first(where: { $0.eventID == old.id }) else { XCTAssertEqual(new, old); continue }
                 XCTAssertEqual(record, CurveFile.Record(eventID: old.id, tWatch: old.t, curve: try XCTUnwrap(old.curve),
-                                                        path: WristRecord(snapS: old.snapS, wrist: old.wrist, heightDeg: old.heightDeg, rollDeg: old.rollDeg)))
+                                                        path: WristRecord(snapS: old.snapS, wrist: old.wrist, heightDeg: old.heightDeg, rollDeg: old.rollDeg, face: old.face, top: old.top)))
                 var back = new
                 (back.curve, back.wrist) = (old.curve, old.wrist)
                 XCTAssertEqual(back, old, "nothing else is taken away")

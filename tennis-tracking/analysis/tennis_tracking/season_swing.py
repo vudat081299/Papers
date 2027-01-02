@@ -24,14 +24,18 @@ class Way:
     curves: np.ndarray  # 1 at the peak
     snaps: np.ndarray
     holds: np.ndarray  # height and roll, the roll against `level`
+    watches: np.ndarray  # strokes x 2 x 3: where the face and the top edge of the Watch point
+    hand: int = 1  # +1 when the crown side of the Watch is the side of the hand
 
     @staticmethod
     def of(strokes: list[dict], level: float) -> Way:
         paths = [wrist.unpack(k["wrist"]) for k in strokes]
         height, roll = np.array([[k["height_deg"], k["roll_deg"]] for k in strokes], float).T
+        watches = np.array([[k["face"], k["top"]] for k in strokes])
+        crown_up = np.cross(watches[:, 1], watches[:, 0])[:, 2]
         return Way(float(np.median([k["swing_dps"] for k in strokes])), np.array([p.points for p in paths]), np.array([p.pull for p in paths]),
                    np.array([np.array(k["curve"]) / k["swing_dps"] for k in strokes]), np.array([k["snap_s"] for k in strokes]),
-                   np.stack([height, (roll - level + 180) % 360 - 180], axis=1))
+                   np.stack([height, (roll - level + 180) % 360 - 180], axis=1), watches, 1 if crown_up @ np.sin(np.radians(height)) >= 0 else -1)
 
 
 def ways(sessions: list[list[dict]]) -> list[Way]:
@@ -58,6 +62,10 @@ def swing(rng, way: Way, z: float, dps: float, own_way: np.ndarray, strap_deg: f
     curve = way.curves[i] * np.exp(0.06 * smooth_noise(rng, len(way.curves[i]), 2.5, 1)[:, 0])
     curve[len(curve) // 2] = 1
     height, roll = way.holds[i] + rng.normal(0, 3, 2) + (0, strap_deg)
+    # A strap that sits turned on the arm turns the Watch about the forearm.
+    crown = np.cross(way.watches[i][1], way.watches[i][0])
+    face, top = way.watches[i] @ wrist.turns(np.radians(way.hand * strap_deg) * crown[None] / np.linalg.norm(crown))[0].T
     path = wrist.Path((points - points[wrist.CENTER]) * np.exp(0.05 * z), way.pull[i])
     return {"curve": [rounded(float(v), 0) for v in np.minimum(curve, 1) * dps], "snap_s": rounded(float(way.snaps[i]), 3), "wrist": wrist.pack(path),
-            "height_deg": rounded(float(height), 0), "roll_deg": rounded((float(roll) + 180) % 360 - 180, 0)}
+            "height_deg": rounded(float(height), 0), "roll_deg": rounded((float(roll) + 180) % 360 - 180, 0),
+            "face": [rounded(float(v), 2) for v in face], "top": [rounded(float(v), 2) for v in top]}

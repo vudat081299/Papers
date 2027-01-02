@@ -386,7 +386,7 @@
     a = answer('tired', best.r, {
       drill: drill, measure: best.id, worse: best.r.d * best.worse > 0, early: got.some(function (m) { return m.id !== 'miss'; }), tests: got.length,
       mixed: best.id === 'miss' ? null : mixed(ways, used(flat(list.map(function (s) { return s.strokes; })))),
-      plot: { bins: bins, measures: got.map(function (m) { return { id: m.id, n: m.n, d: m.r.d, lo: m.r.lo, hi: m.r.hi, p: m.r.p }; }) }
+      plot: { bins: bins, measures: got.map(function (m) { return { id: m.id, n: m.n, grade: I.grade(m.r), worse: m.r.d * m.worse > 0, d: m.r.d, lo: m.r.lo, hi: m.r.hi, p: m.r.p }; }) }
     });
     a.from = a.grade === 'clear' || a.grade === 'hint' ? fadesFrom(bins, best) : null;
     return a;
