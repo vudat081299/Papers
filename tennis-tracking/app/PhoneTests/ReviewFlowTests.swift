@@ -77,7 +77,9 @@ final class ReviewFlowTests: XCTestCase {
         let walk = OutcomeWalk(review: model, purpose: .ground)
         await walk.open()
         XCTAssertTrue(walk.goesOnByItself)
+        XCTAssertFalse(walk.asksBeforeClosing)
         await walk.clipEnded()
+        XCTAssertTrue(walk.asksBeforeClosing, "one went by without a tap, and nobody has said that it went in")
         XCTAssertEqual(walk.item?.id, walk.ids?[1])
         walk.back()
         XCTAssertFalse(walk.goesOnByItself, "a stroke that was gone back to stays")
@@ -88,6 +90,7 @@ final class ReviewFlowTests: XCTestCase {
         _ = await walk.choose(.net)
         while walk.item != nil { await walk.clipEnded() }
         let untapped = walk.untapped.map(\.id)
+        XCTAssertFalse(walk.asksBeforeClosing, "the question is on screen")
         XCTAssertEqual(Set(untapped), ["0", "2", "3"])
         XCTAssertTrue(untapped.allSatisfy { model.item($0)?.outcome == nil }, "the app records nothing by itself")
         await walk.confirmLanded()

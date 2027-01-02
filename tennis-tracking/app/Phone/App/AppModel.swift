@@ -16,6 +16,8 @@ final class AppModel {
     let lines: CalibrationMemory
     private(set) var sessions: [SessionCard]?
     private(set) var trials: [Trial] = []
+    /// Recordings that were joined with the Watch's own: its id by theirs. A screen may still show the old one.
+    private(set) var replaced: [String: String] = [:]
     var error: String?
 
     @ObservationIgnored let repository: SessionRepository
@@ -122,6 +124,7 @@ final class AppModel {
     nonisolated private static func advice(_ sessions: [SessionRows], ways: StrokeWays.Ways) async -> SeasonAdvice { SeasonAdvice(sessions, ways: ways) }
 
     func delete(_ id: String) async {
+        guard id != link.recordingID else { return error = "Watch đang ghi buổi này. Dừng trên Watch rồi hãy xoá." }
         do {
             try await analysis.whilePaused(id) { try await inbox.delete(id) }
         } catch {
@@ -204,6 +207,7 @@ final class AppModel {
             await reload()
             return false
         }
+        replaced[phoneID] = watchID
         await updateTrials(or: Self.trialIsBehind) { try await $0.renameSession(phoneID, to: watchID) }
         await reload()
         return true
@@ -217,6 +221,8 @@ final class AppModel {
            await merge(video: id, intoWatch: watchID) {
             return watchID
         }
+        // The last file of the Watch may have come while the film was being closed; then the two are joined already.
+        let id = replaced[id] ?? id
         await analysis.refresh(id)
         return id
     }

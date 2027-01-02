@@ -37,6 +37,8 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
     /// "user id" of the sessions that were deleted.
     var marks: Set<String> { lock.withLock { marked } }
     func count(_ method: String, _ path: String) -> Int { requests.filter { $0.method == method && $0.url.path == path }.count }
+    /// Sessions that went out, new ones and changed ones.
+    var uploads: Int { count("POST", "/rest/v1/sessions") + count("PATCH", "/rest/v1/sessions") }
     func clearLog() { lock.withLock { seen = [] } }
     /// The next answers, whatever is asked.
     func answer(_ replies: Result<HTTPReply, URLError>...) { lock.withLock { script += replies } }
@@ -114,6 +116,15 @@ final class FakeServer: HTTPSending, @unchecked Sendable {
             stored["session \(user) \(id)"] = body
             marked.remove("\(user) \(id)")
             return HTTPReply(status: 201)
+        case ("PATCH", "/rest/v1/sessions"):
+            XCTAssertEqual(query["select"], "hash")
+            XCTAssertEqual(request.headers["Prefer"], "return=representation")
+            XCTAssertEqual(query["user_id"], "eq.\(user)")
+            let id = query["session_id"]!.dropFirst(3), key = "session \(user) \(id)"
+            guard let there = stored[key] else { return HTTPReply(status: 200, body: Data("[]".utf8)) }
+            if refused.contains(String(id)) { return Self.refusal(400, "23514") }
+            stored[key] = there.merging(body) { $1 }
+            return HTTPReply(status: 200, body: Data(#"[{"hash":"h"}]"#.utf8))
         case ("GET", "/rest/v1/sessions"):
             return try page(stored.keys.filter { $0.hasPrefix("session \(user) ") }.map { String($0.split(separator: " ")[2]) }, query)
         case ("DELETE", "/rest/v1/sessions"): remove(String(query["session_id"]!.dropFirst(3)), of: user)

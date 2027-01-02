@@ -1,6 +1,6 @@
 {
- "checked_at_commit": "ecc7a2b",
- "checked_on": "2027-01-01",
+ "checked_at_commit": "b162ae1",
+ "checked_on": "2027-01-02",
  "legend": {
   "enforced_by": {
    "be": "BE từ chối nếu sai",
@@ -437,9 +437,25 @@
    "id": "sync_after_change_s",
    "value": 4,
    "file": "tennis-tracking/app/Phone/Data/Cloud/CloudCenter.swift",
-   "pattern": "failures == 0 \\{ schedule\\(after: (\\d+)\\)",
-   "meaning": "Sau một thay đổi, iPhone chờ rồi mới gửi, giây",
+   "pattern": "hash == nil \\}\\) \\{[\\s\\S]*?schedule\\(after: (\\d+)\\)",
+   "meaning": "Buổi BE chưa có: iPhone chờ chừng này giây rồi gửi",
    "page_value": "sync_after"
+  },
+  {
+   "id": "sync_edit_quiet_s",
+   "value": 30,
+   "file": "tennis-tracking/app/Phone/Data/Cloud/CloudCenter.swift",
+   "pattern": "quiet = ([\\d.]+)",
+   "meaning": "Buổi BE đã có: chờ chừng này giây sau lần sửa cuối rồi gửi",
+   "page_value": "edit_quiet"
+  },
+  {
+   "id": "sync_edit_patience_s",
+   "value": 120,
+   "file": "tennis-tracking/app/Phone/Data/Cloud/CloudCenter.swift",
+   "pattern": "patience = ([\\d.]+)",
+   "meaning": "Sửa liên tục thì chờ nhiều nhất chừng này giây",
+   "page_value": "edit_patience"
   },
   {
    "id": "token_margin_s",
@@ -596,6 +612,14 @@
    "pattern": "minFreeBytesToStart: Int64 = ([\\d_]+)",
    "meaning": "Chỗ trống ít nhất để Watch bắt đầu, byte",
    "page_value": "min_space"
+  },
+  {
+   "id": "continue_space",
+   "value": 20000000,
+   "file": "tennis-tracking/app/Watch/Services/RecorderLimits.swift",
+   "pattern": "minFreeBytesToContinue: Int64 = ([\\d_]+)",
+   "meaning": "Chỗ trống ít nhất để Watch ghi tiếp buổi bị ngắt, byte",
+   "page_value": "continue_space"
   },
   {
    "id": "phone_action_s",
@@ -1336,7 +1360,7 @@
   "tmot_header": {
    "title": "File số đo từng phút (.tmot): header",
    "kind": "binary",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:89",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:91",
    "source_hash": "0ce34d5f",
    "check": {
     "kind": "binary",
@@ -1354,7 +1378,7 @@
      "limit": "phải là TMOT",
      "enforced_by": "app",
      "meaning": "Dấu nhận ra loại file.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:91",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:93",
      "source_hash": "20339174",
      "offset": 0,
      "size": 4
@@ -1368,7 +1392,7 @@
      "limit": "phải bằng 1",
      "enforced_by": "app",
      "meaning": "Phiên bản định dạng.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:92",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:94",
      "source_hash": "b90e98c1",
      "offset": 4,
      "size": 2
@@ -1382,7 +1406,7 @@
      "limit": "phải bằng 32",
      "enforced_by": "app",
      "meaning": "Cỡ header.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:93",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:95",
      "source_hash": "e8d4c53a",
      "offset": 6,
      "size": 2,
@@ -1399,7 +1423,7 @@
      "limit": "phải khớp với absent; đủ bốn nhóm là 64",
      "enforced_by": "app",
      "meaning": "Cỡ một mẫu: 16 + 12 × số nhóm có mặt; Apple Watch luôn đủ cả bốn nên là 64.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:94",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:96",
      "source_hash": "f5e7dd08",
      "offset": 8,
      "size": 2,
@@ -1416,7 +1440,7 @@
      "limit": "0 tới 15",
      "enforced_by": "app",
      "meaning": "Nhóm không có trong mẫu: bit 0 acc, 1 gyro, 2 gravity, 3 quat.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:95",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:97",
      "source_hash": "097ae800",
      "limit_source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:64",
      "limit_source_hash": "9de0e665",
@@ -1432,7 +1456,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số thứ tự file, từ 0.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:96",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:98",
      "source_hash": "8d0393a6",
      "offset": 12,
      "size": 4
@@ -1446,10 +1470,10 @@
      "limit": "phải khớp độ dài file",
      "enforced_by": "app",
      "meaning": "Số mẫu; 0 khi file chưa đóng. File chưa đóng không bao giờ được nhận ở iPhone.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:97",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:99",
      "source_hash": "8fdbf51b",
-     "limit_source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:82",
-     "limit_source_hash": "9a646a57",
+     "limit_source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:84",
+     "limit_source_hash": "25df9e69",
      "offset": 16,
      "size": 4
     },
@@ -1462,7 +1486,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Giờ của mẫu đầu, đồng hồ cảm biến.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:98",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:100",
      "source_hash": "62c7c4f4",
      "offset": 20,
      "size": 8
@@ -1476,9 +1500,9 @@
      "limit": "phải khớp, sai thì file bị coi là hỏng",
      "enforced_by": "app",
      "meaning": "CRC-32 của phần mẫu; 0 khi file chưa đóng.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:99",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:101",
      "source_hash": "cc2691dc",
-     "limit_source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:86",
+     "limit_source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:88",
      "limit_source_hash": "9cc176c4",
      "offset": 28,
      "size": 4
@@ -1516,7 +1540,7 @@
   "tmot_sample": {
    "title": "File số đo từng phút (.tmot): một mẫu",
    "kind": "binary",
-   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:103",
+   "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:105",
    "source_hash": "e6a9bc1c",
    "check": {
     "kind": "binary",
@@ -1534,7 +1558,7 @@
      "limit": "luôn tăng; mẫu không tăng thì Watch bỏ",
      "enforced_by": "app",
      "meaning": "Giờ của mẫu, đồng hồ cảm biến của Watch.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:106",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:108",
      "source_hash": "6f42ed13",
      "limit_source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionChunkWriter.swift:101",
      "limit_source_hash": "2d0fbbbe",
@@ -1550,7 +1574,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số thứ tự trong buổi, đi tiếp qua mọi file.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:107",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:109",
      "source_hash": "b85301f9",
      "offset": 8,
      "size": 4
@@ -1564,7 +1588,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Bit 0: trước mẫu này có khoảng trống. Bit 1: con quay chạm trần đo.",
-     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:108",
+     "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Files/MotionFile.swift:110",
      "source_hash": "9b04d0e8",
      "offset": 12,
      "size": 4,
@@ -2052,7 +2076,7 @@
      "meaning": "Buổi của bản kê.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Model/MotionManifest.swift:27",
      "source_hash": "1da4cc65",
-     "limit_source": "tennis-tracking/app/Phone/Data/TransferInbox.swift:253",
+     "limit_source": "tennis-tracking/app/Phone/Data/TransferInbox.swift:282",
      "limit_source_hash": "c4f2c89a"
     },
     {
@@ -6199,7 +6223,7 @@
      "meaning": "Đường đi của cổ tay, đóng gói: 51 điểm × 4 byte = 272 ký tự.",
      "source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebExport.swift:159",
      "source_hash": "c0b4cd1d",
-     "limit_source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebSession.swift:105",
+     "limit_source": "tennis-tracking/app/TennisCore/Sources/TennisCore/Export/WebSession.swift:112",
      "limit_source_hash": "fcc9cf9e",
      "constants": [
       "wrist_max_strokes"
@@ -7878,7 +7902,7 @@
   "row_filter": {
    "title": "Điều kiện chọn dòng",
    "kind": "query",
-   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:118",
+   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:128",
    "source_hash": "b9c3cd52",
    "check": {
     "kind": "lines"
@@ -7893,7 +7917,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Chỉ dòng của người này; Dashboard không gửi, BE tự giới hạn theo RLS.",
-     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:119",
+     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:129",
      "source_hash": "36dc7309"
     },
     {
@@ -7905,7 +7929,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Buổi cần xoá, hoặc cần bỏ dấu đã xoá.",
-     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:119",
+     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:129",
      "source_hash": "36dc7309"
     },
     {
@@ -7917,7 +7941,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Chỉ khi ghi hoặc xoá kết luận: dòng phải còn đúng như lúc đọc.",
-     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:60",
+     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:73",
      "source_hash": "fc16f680"
     }
    ],
@@ -8708,8 +8732,8 @@
   "row_session": {
    "title": "Một buổi tải về",
    "kind": "object",
-   "source": "pages/js/tennis-dashboard-cloud-sync.js:62",
-   "source_hash": "74e4cda6",
+   "source": "pages/js/tennis-dashboard-cloud-sync.js:64",
+   "source_hash": "7f819b26",
    "check": {
     "kind": "sql-row",
     "table": "sessions"
@@ -8724,8 +8748,8 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Mã buổi.",
-     "source": "pages/js/tennis-dashboard-cloud-sync.js:62",
-     "source_hash": "74e4cda6"
+     "source": "pages/js/tennis-dashboard-cloud-sync.js:64",
+     "source_hash": "7f819b26"
     },
     {
      "name": "hash",
@@ -8736,8 +8760,8 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Giữ lại để so lần sau.",
-     "source": "pages/js/tennis-dashboard-cloud-sync.js:62",
-     "source_hash": "74e4cda6"
+     "source": "pages/js/tennis-dashboard-cloud-sync.js:64",
+     "source_hash": "7f819b26"
     },
     {
      "name": "updated_at",
@@ -8748,8 +8772,8 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Lần ghi cuối ở BE.",
-     "source": "pages/js/tennis-dashboard-cloud-sync.js:62",
-     "source_hash": "74e4cda6"
+     "source": "pages/js/tennis-dashboard-cloud-sync.js:64",
+     "source_hash": "7f819b26"
     },
     {
      "name": "data",
@@ -8760,8 +8784,8 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Số liệu buổi.",
-     "source": "pages/js/tennis-dashboard-cloud-sync.js:62",
-     "source_hash": "74e4cda6",
+     "source": "pages/js/tennis-dashboard-cloud-sync.js:64",
+     "source_hash": "7f819b26",
      "ref": "web_session"
     }
    ],
@@ -8783,7 +8807,7 @@
   "row_answers_hash": {
    "title": "Kết luận đổi chưa",
    "kind": "object",
-   "source": "pages/js/tennis-dashboard-cloud-sync.js:81",
+   "source": "pages/js/tennis-dashboard-cloud-sync.js:84",
    "source_hash": "74acc09c",
    "check": {
     "kind": "sql-row",
@@ -8799,7 +8823,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Khác bản đang giữ thì hỏi tiếp cả dòng.",
-     "source": "pages/js/tennis-dashboard-cloud-sync.js:81",
+     "source": "pages/js/tennis-dashboard-cloud-sync.js:84",
      "source_hash": "74acc09c"
     }
    ],
@@ -8815,7 +8839,7 @@
   "row_answers": {
    "title": "Kết luận tải về",
    "kind": "object",
-   "source": "pages/js/tennis-dashboard-cloud-sync.js:84",
+   "source": "pages/js/tennis-dashboard-cloud-sync.js:87",
    "source_hash": "689bb8ae",
    "check": {
     "kind": "sql-row",
@@ -8831,7 +8855,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Giữ lại để so lần sau.",
-     "source": "pages/js/tennis-dashboard-cloud-sync.js:84",
+     "source": "pages/js/tennis-dashboard-cloud-sync.js:87",
      "source_hash": "689bb8ae"
     },
     {
@@ -8843,7 +8867,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Lần ghi cuối ở BE.",
-     "source": "pages/js/tennis-dashboard-cloud-sync.js:84",
+     "source": "pages/js/tennis-dashboard-cloud-sync.js:87",
      "source_hash": "689bb8ae"
     },
     {
@@ -8855,7 +8879,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Kết luận.",
-     "source": "pages/js/tennis-dashboard-cloud-sync.js:84",
+     "source": "pages/js/tennis-dashboard-cloud-sync.js:87",
      "source_hash": "689bb8ae",
      "ref": "web_answers"
     }
@@ -8920,7 +8944,7 @@
   "row_session_id": {
    "title": "Một mã buổi iPhone hỏi về",
    "kind": "object",
-   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:97",
+   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:107",
    "source_hash": "5752e2a7",
    "check": {
     "kind": "sql-row",
@@ -8936,7 +8960,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Hỏi bảng sessions: buổi BE đang có. Hỏi bảng removed_sessions: buổi đã bị xoá.",
-     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:97",
+     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:107",
      "source_hash": "5752e2a7"
     }
    ],
@@ -8969,7 +8993,7 @@
      "limit": null,
      "enforced_by": null,
      "meaning": "Nhớ lại để lúc ghi biết dòng có bị máy khác sửa chưa.",
-     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:43",
+     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:56",
      "source_hash": "57aa2e22"
     },
     {
@@ -8982,7 +9006,7 @@
      "enforced_by": null,
      "meaning": "Kết luận đang có trên BE. App không đọc được bản này thì bỏ qua và vẫn gửi.",
      "ref": "web_answers",
-     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:43",
+     "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:56",
      "source_hash": "57aa2e22"
     }
    ],
@@ -8995,7 +9019,7 @@
    "sample_origin": "made up",
    "limits_overall": "Tới 1 dòng; không có dòng là chưa có kết luận.",
    "notes": null,
-   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:51",
+   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:64",
    "source_hash": "7aaeb858"
   },
   "export_file": {
@@ -9542,8 +9566,8 @@
    "from": "phone",
    "to": "be",
    "use_case": "Sync to BE",
-   "transport": "HTTPS POST /rest/v1/sessions?on_conflict=user_id,session_id",
-   "when": "4 giây sau một thay đổi, khi đã đăng nhập, đã đồng ý gửi và bật tự đồng bộ. Chỉ gửi buổi có hash đổi.",
+   "transport": "HTTPS POST, PATCH /rest/v1/sessions",
+   "when": "4 giây sau khi có buổi mới, 30 giây sau lần sửa cuối của buổi đã gửi, chậm nhất 120 giây, khi đã đăng nhập, đã đồng ý gửi và bật tự đồng bộ. Chỉ gửi buổi có hash đổi.",
    "structures": [
     "table_sessions",
     "api_headers",
@@ -9560,9 +9584,11 @@
    "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:36",
    "source_hash": "1944c6c1",
    "constants": [
-    "sync_after_change_s"
+    "sync_after_change_s",
+    "sync_edit_quiet_s",
+    "sync_edit_patience_s"
    ],
-   "notes": "iPhone không gửi updated_at."
+   "notes": "iPhone không gửi updated_at. BE đã nhận buổi ấy rồi thì PATCH đúng dòng, không tạo lại dòng đã bị xoá."
   },
   {
    "id": "phone-be-answers",
@@ -9580,8 +9606,8 @@
     "web_fatigue",
     "web_trial"
    ],
-   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:67",
-   "source_hash": "dfb6ef8e",
+   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:72",
+   "source_hash": "899a6e2d",
    "notes": "Chưa có dòng thì POST, có rồi thì PATCH đúng dòng vừa đọc. Máy khác vừa ghi thì đọc và gộp lại, tối đa 3 lần. Không còn gì để giữ thì DELETE.",
    "constants": [
     "answers_tries"
@@ -9601,7 +9627,7 @@
     "live_stroke",
     "api_headers"
    ],
-   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:85",
+   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:95",
    "source_hash": "d219bfe0",
    "constants": [
     "live_row_every_s"
@@ -9620,7 +9646,7 @@
     "table_removed_sessions",
     "api_headers"
    ],
-   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:120",
+   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:130",
    "source_hash": "0b5e2889"
   },
   {
@@ -9634,7 +9660,7 @@
     "row_session_id",
     "auth_error"
    ],
-   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:103",
+   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:113",
    "source_hash": "18a9b372"
   },
   {
@@ -9649,7 +9675,7 @@
     "web_answers",
     "auth_error"
    ],
-   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:52",
+   "source": "tennis-tracking/app/Phone/Data/Cloud/CloudRow.swift:65",
    "source_hash": "e76361f4"
   },
   {
@@ -9775,7 +9801,7 @@
     "web_fatigue",
     "web_trial"
    ],
-   "source": "pages/js/tennis-dashboard-cloud-sync.js:81",
+   "source": "pages/js/tennis-dashboard-cloud-sync.js:84",
    "source_hash": "74acc09c"
   },
   {

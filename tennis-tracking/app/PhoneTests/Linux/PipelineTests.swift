@@ -188,6 +188,56 @@ final class PipelineTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(moved?.first ?? nil), try XCTUnwrap(times?.first ?? nil) + 1, accuracy: 0.02)
     }
 
+    /// A film that cannot be opened costs the picture, not the strokes the Watch has measured.
+    func testAnUnreadableFilmKeepsTheStrokes() async throws {
+        let fixture = try SessionFixture(strokes: SessionFixture.rallies)
+        try await fixture.send()
+        try await fixture.addVideo(calibrated: false)
+        FakeMedia.soundError = CocoaError(.fileReadCorruptFile)
+        let pipeline = AnalysisPipeline(repository: fixture.repository)
+        var state = try await pipeline.run(fixture.id) { _, _ in }
+        XCTAssertEqual(state, .blocked(NextStep.message(for: .noVideoSound)))
+        var bundle = try await fixture.repository.bundle(fixture.id)
+        XCTAssertFalse(try XCTUnwrap(bundle.strokes?.strokes).isEmpty)
+        XCTAssertEqual(bundle.sync?.status, .failed)
+        // Another try, once it can be opened.
+        FakeMedia.soundError = nil
+        for time in SessionFixture.rallies { FakeMedia.sounds.hits.append(SessionFixture.videoStart + 7.3 + time) }
+        state = try await pipeline.run(fixture.id) { _, _ in }
+        bundle = try await fixture.repository.bundle(fixture.id)
+        XCTAssertNotEqual(bundle.sync?.status, .failed)
+        XCTAssertEqual(state, .needsCalibration)
+    }
+
+    func testAFilmWithoutFrameTimesKeepsTheStrokes() async throws {
+        let fixture = try SessionFixture(strokes: SessionFixture.rallies)
+        try await fixture.send()
+        try await fixture.addVideo(calibrated: false)
+        try FrameTimes.encode([]).write(to: fixture.repository.folder(fixture.id).appendingPathComponent(SessionStore.File.frames))
+        let state = try await AnalysisPipeline(repository: fixture.repository).run(fixture.id) { _, _ in }
+        XCTAssertEqual(state, .blocked(NextStep.message(for: .noVideoSound)))
+        let bundle = try await fixture.repository.bundle(fixture.id)
+        XCTAssertFalse(try XCTUnwrap(bundle.strokes?.strokes).isEmpty)
+    }
+
+    /// The Watch sends a file while the player changes the hands: the change that ends first must not let the analysis run into the other.
+    @MainActor
+    func testTheAnalysisWaitsForTheLastOfTwoEdits() async throws {
+        let fixture = try await prepared()
+        let center = AnalysisCenter(repository: fixture.repository), id = fixture.id
+        let (steps, end) = AsyncStream<Void>.makeStream()
+        let long = Task { try await center.whilePaused(id) { for await _ in steps {} } }
+        await Task.yield()
+        try await center.whilePaused(id) {}
+        XCTAssertNil(center.current)
+        XCTAssertNil(center.states[id])
+        end.finish()
+        try await long.value
+        XCTAssertEqual(center.current, id)
+        for _ in 0..<600 where center.states[id] != .done { try await Task.sleep(nanoseconds: 100_000_000) }
+        XCTAssertEqual(center.states[id], .done)
+    }
+
     func testFailedSyncKeepsStrokesWithoutVideo() async throws {
         let fixture = try SessionFixture(claps: false, strokes: SessionFixture.rallies)
         try await fixture.send()

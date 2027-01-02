@@ -39,7 +39,7 @@ struct StrokeDetailView: View {
             .confirmationDialog("Không phải cú đánh?", isPresented: $asksToReject, titleVisibility: .visible) {
                 Button("Bỏ khỏi danh sách", role: .destructive) { Task { await browser.reject() } }
             } message: {
-                Text("Bạn có thể lấy lại trong mục Nhịp bị loại.")
+                Text(browser.item?.isAdded == true ? "Cú này do bạn thêm nên bỏ là mất hẳn." : "Bạn có thể lấy lại trong mục Nhịp bị loại.")
             }
             .confirmationDialog("App bám nhầm người?", isPresented: $asksToDeny, titleVisibility: .visible) {
                 Button("Chỉ lại tôi") { Task { await denyWearer() } }

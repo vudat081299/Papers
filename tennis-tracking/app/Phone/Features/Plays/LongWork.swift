@@ -49,6 +49,12 @@ final class LongWork<Output: Sendable> {
 
     func cancel() { task?.cancel() }
 
+    /// Returns once it is over: some steps cannot be stopped any more.
+    func end() async {
+        cancel()
+        await task?.value
+    }
+
     private func show(_ share: Double) {
         // Reports may arrive out of order, and after the end.
         guard case .running(let old) = phase, share >= old else { return }

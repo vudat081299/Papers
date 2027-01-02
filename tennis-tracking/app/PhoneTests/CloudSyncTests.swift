@@ -18,6 +18,7 @@ final class CloudSyncTests: XCTestCase {
     private var hrMax: Int?
     private var isBusy = false
     private let waits = Waits()
+    private let clock = FakeClock()
 
     /// Every wait ends at once; its length is noted.
     private final class Waits: @unchecked Sendable {
@@ -33,8 +34,9 @@ final class CloudSyncTests: XCTestCase {
     }
 
     private func makeCenter() -> CloudCenter {
-        let waits = waits
-        let center = CloudCenter(client: CloudClient(config: .fake, http: server, store: tokens), repository: repository, ledger: ledger, wait: { try await waits.wait($0) })
+        let (waits, clock) = (waits, clock)
+        let center = CloudCenter(client: CloudClient(config: .fake, http: server, store: tokens), repository: repository, ledger: ledger, wait: { try await waits.wait($0) },
+                                 now: { clock.now })
         center.surroundings = .init(isBusy: { self.isBusy }, answers: { WebAnswersSource(repository: self.repository, trials: self.trials, hrMax: self.hrMax) })
         return center
     }
@@ -64,7 +66,7 @@ final class CloudSyncTests: XCTestCase {
     }
 
     private func sent(_ id: String, _ user: String = "user-a") -> [String: Any]? { server.rows["session \(user) \(id)"] }
-    private var puts: Int { server.count("POST", "/rest/v1/sessions") }
+    private var puts: Int { server.uploads }
     private var answerWrites: Int { server.requests.filter { $0.url.path == "/rest/v1/answers" && $0.method != "GET" }.count }
 
     func testASessionDeletedOnTheWebStaysAwayUntilAskedFor() async throws {
@@ -96,6 +98,42 @@ final class CloudSyncTests: XCTestCase {
         let data = try XCTUnwrap(sent("one")?["data"] as? [String: Any])
         XCTAssertEqual([data["racket_hand"] as? String, data["watch_wrist"] as? String], ["left", "left"])
         XCTAssertEqual(data["measures_swing"] as? Bool, true)
+    }
+
+    /// Deleted there after this pass has asked what the server has.
+    func testADeletionOnTheWebDuringAPassIsKept() async throws {
+        try await add("one")
+        let center = try await makeSignedIn()
+        _ = try await repository.saveOutcome(.net, eventID: "one-0", tWatch: 10, session: "one")
+        let server = server
+        server.onRequest = { if $0.method != "GET", $0.url.path == "/rest/v1/sessions" { server.deleteSession("one", of: "user-a") } }
+        await center.syncNow()
+        XCTAssertNil(sent("one"))
+        XCTAssertEqual(server.marks, ["user-a one"])
+        XCTAssertEqual(center.standings["one"], .removed)
+        server.onRequest = nil
+        await center.restore("one")
+        XCTAssertNotNil(sent("one"))
+        XCTAssertEqual(server.marks, [])
+        XCTAssertEqual(center.standings["one"], .online)
+    }
+
+    /// Nobody asked to be signed out, so they are told, and the file is kept.
+    func testADamagedLedgerIsKeptAndTheLoginIsSaidToBeLost() async throws {
+        try await add("one")
+        _ = try await makeSignedIn()
+        try Data("{".utf8).write(to: ledger)
+        let center = makeCenter()
+        await center.recall()
+        await center.start()
+        XCTAssertNil(center.account)
+        XCTAssertTrue(center.hasLostLogin)
+        XCTAssertNil(try tokens.load())
+        XCTAssertEqual(try Data(contentsOf: ledger.appendingPathExtension("damaged")), Data("{".utf8))
+        try await signIn(center, "a@example.com")
+        await center.agree()
+        try await eventually("sent") { center.standings["one"] == .online }
+        XCTAssertFalse(center.hasLostLogin)
     }
 
     func testALedgerFromBeforeIsStillRead() throws {
@@ -207,7 +245,7 @@ final class CloudSyncTests: XCTestCase {
         center.changed()
         try await eventually("sent again") { self.puts == 1 && center.activity == .idle && center.standings["one"] == .online }
         XCTAssertEqual(answerWrites, 1)
-        XCTAssertTrue(waits.all.contains(4))
+        XCTAssertTrue(waits.all.contains(30))
     }
 
     /// An app that writes more about a session sends every one again.
@@ -355,8 +393,109 @@ final class CloudSyncTests: XCTestCase {
         let center = try await makeSignedIn()
         try await add("one")
         isBusy = true
+        waits.stopsAt = 20
         await center.syncNow()
         XCTAssertEqual(puts, 0)
+    }
+
+    /// The camera is on when the next try is due.
+    func testATryDuringARecordingIsNotLost() async throws {
+        let center = try await makeSignedIn()
+        try await add("one")
+        server.isOnline = false
+        isBusy = true
+        waits.stopsAt = 20
+        center.wake()
+        try await eventually("put off") { waits.all.last == 30 }
+        // Leaving the app sends what is put off.
+        (isBusy, server.isOnline) = (false, true)
+        await center.hurry()
+        XCTAssertEqual(center.standings["one"], .online)
+    }
+
+    /// The server gives up on one session every time; its own trouble, not that of the others.
+    func testTroubleWithOneSessionDoesNotHoldBackTheOthers() async throws {
+        let center = try await makeSignedIn()
+        try await add("old", day: 1)
+        try await add("new", day: 2)
+        waits.stopsAt = 20
+        let server = server
+        server.onRequest = {
+            if $0.method == "POST", $0.url.path == "/rest/v1/sessions", String(decoding: $0.body!, as: UTF8.self).contains(#""session_id":"new""#) {
+                server.answer(.success(FakeServer.refusal(500, "57014")))
+            }
+        }
+        await center.syncNow()
+        XCTAssertEqual(center.standings, ["new": .waiting, "old": .online])
+        XCTAssertNotNil(server.rows["answers user-a"])
+        XCTAssertEqual(center.activity, .failed(.refused(status: 500, code: "57014")))
+        try await eventually("planned") { (24...36).contains(waits.all.last ?? 0) }
+        server.onRequest = nil
+        await center.syncNow()
+        XCTAssertEqual(center.standings["new"], .online)
+        XCTAssertEqual(center.activity, .idle)
+    }
+
+    func testALostNetworkStopsThePass() async throws {
+        let center = try await makeSignedIn()
+        try await add("old", day: 1)
+        try await add("new", day: 2)
+        waits.stopsAt = 20
+        let server = server
+        server.onRequest = { if $0.method == "POST" { server.answer(.failure(URLError(.timedOut))) } }
+        server.clearLog()
+        await center.syncNow()
+        XCTAssertEqual([puts, answerWrites], [1, 0])
+        XCTAssertEqual(center.activity, .failed(.offline))
+    }
+
+    // MARK: How soon
+
+    /// The player goes through the strokes of one session and says how each ended.
+    func testEditsOneAfterTheOtherGoOutTogether() async throws {
+        try await add("one")
+        let center = try await makeSignedIn()
+        waits.stopsAt = 20
+        server.clearLog()
+        for index in 0..<3 {
+            _ = try await repository.saveOutcome(.net, eventID: "one-\(index)", tWatch: 10 + Double(index) * 5, session: "one")
+            clock.now += 20
+            center.changed()
+            try await eventually("seen") { center.standings["one"] == .waiting && waits.all.last == 30 }
+        }
+        XCTAssertEqual(server.requests.count, 0)
+        await center.hurry()
+        XCTAssertEqual(puts, 1)
+        XCTAssertEqual(center.standings["one"], .online)
+    }
+
+    /// Somebody who never stops for half a minute still sees it on the web.
+    func testEndlessEditsGoOutAfterTwoMinutes() async throws {
+        try await add("one")
+        let center = try await makeSignedIn()
+        waits.stopsAt = 1
+        for (seconds, pause) in [(0.0, 30.0), (80, 30), (25, 15), (100, 0)] {
+            clock.now += seconds
+            _ = try await repository.saveOutcome(seconds == 80 ? .net : .out, eventID: "one-0", tWatch: 10, session: "one")
+            center.changed()
+            try await eventually("\(pause)") { waits.all.last == pause }
+        }
+        try await eventually("sent") { puts == 2 && center.standings["one"] == .online }
+        // The two minutes begin anew.
+        _ = try await repository.saveOutcome(.net, eventID: "one-1", tWatch: 15, session: "one")
+        center.changed()
+        try await eventually("anew") { waits.all.last == 30 }
+    }
+
+    func testANewSessionDoesNotWaitForTheEdits() async throws {
+        try await add("one")
+        let center = try await makeSignedIn()
+        waits.stopsAt = 20
+        _ = try await repository.saveOutcome(.net, eventID: "one-0", tWatch: 10, session: "one")
+        try await add("two", day: 2)
+        center.changed()
+        try await eventually("sent") { center.standings == ["one": .online, "two": .online] }
+        XCTAssertTrue(waits.all.contains(4))
     }
 
     // MARK: Deleting, accounts

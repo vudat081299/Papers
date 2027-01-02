@@ -36,6 +36,19 @@ extension CloudClient {
         _ = try await call("POST", "/rest/v1/sessions", query: [.init(name: "on_conflict", value: "user_id,session_id")], headers: Self.merge, body: row, as: userID)
     }
 
+    /// Replaces a row that the server has. `false`: it is not there any more, nothing has changed.
+    func change(session id: String, startedAt: String, _ data: CloudData, as userID: String) async throws -> Bool {
+        let query = [URLQueryItem(name: "user_id", value: "eq.\(userID)"), URLQueryItem(name: "session_id", value: "eq.\(id)"), URLQueryItem(name: "select", value: "hash")]
+        return try await touched(call("PATCH", "/rest/v1/sessions", query: query, headers: ["Prefer": "return=representation"], body: data.row(["started_at": startedAt]), as: userID))
+    }
+
+    /// The server was asked to answer with the rows it touched.
+    private func touched(_ reply: Data) throws -> Bool {
+        struct Row: Decodable { let hash: String }
+        guard let rows = try? JSONDecoder().decode([Row].self, from: reply) else { throw CloudError.unreadable }
+        return !rows.isEmpty
+    }
+
     func answers(as userID: String) async throws -> CloudAnswers? {
         struct Row: Decodable {
             let hash: String
@@ -58,20 +71,17 @@ extension CloudClient {
     /// `false`: another phone was faster, nothing has changed.
     func replaceAnswers(_ old: String?, with new: CloudData?, as userID: String) async throws -> Bool {
         let row = [URLQueryItem(name: "user_id", value: "eq.\(userID)"), URLQueryItem(name: "hash", value: "eq.\(old ?? "")")]
-        // The server answers with the rows it touched.
-        let touched = URLQueryItem(name: "select", value: "hash"), tell = "return=representation"
+        let hash = URLQueryItem(name: "select", value: "hash"), tell = "return=representation"
         let reply: Data
         switch (old, new) {
         case (nil, nil): return true
         case (nil, let new?):
-            reply = try await call("POST", "/rest/v1/answers", query: [.init(name: "on_conflict", value: "user_id"), touched],
+            reply = try await call("POST", "/rest/v1/answers", query: [.init(name: "on_conflict", value: "user_id"), hash],
                                    headers: ["Prefer": "resolution=ignore-duplicates,\(tell)"], body: new.row(["user_id": userID]), as: userID)
-        case (_?, let new?): reply = try await call("PATCH", "/rest/v1/answers", query: row + [touched], headers: ["Prefer": tell], body: new.row([:]), as: userID)
-        case (_?, nil): reply = try await call("DELETE", "/rest/v1/answers", query: row + [touched], headers: ["Prefer": tell], as: userID)
+        case (_?, let new?): reply = try await call("PATCH", "/rest/v1/answers", query: row + [hash], headers: ["Prefer": tell], body: new.row([:]), as: userID)
+        case (_?, nil): reply = try await call("DELETE", "/rest/v1/answers", query: row + [hash], headers: ["Prefer": tell], as: userID)
         }
-        struct Row: Decodable { let hash: String }
-        guard let rows = try? JSONDecoder().decode([Row].self, from: reply) else { throw CloudError.unreadable }
-        return !rows.isEmpty
+        return try touched(reply)
     }
 
     /// Replaces the one live row of the user. Gives up soon: half a second later there is a newer one.

@@ -108,6 +108,9 @@ final class ClipPlayer {
         player?.pause()
     }
 
+    /// The system stopped the picture: a call, or the app was out of sight.
+    func comeBack() { if isPlaying { player?.rate = rate } }
+
     func toggle() { if isPlaying { pause() } else { play() } }
 
     /// Stands still at one moment of the range on screen.

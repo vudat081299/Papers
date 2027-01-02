@@ -81,6 +81,9 @@ final class OutcomeWalk {
     /// Strokes that went by without a tap and still have no result.
     var untapped: [StrokeItem] { review.items.filter { taps.passed.contains($0.id) && $0.outcome == nil } }
 
+    /// Closed in the middle, the strokes seen so far would be forgotten: they are asked about first.
+    var asksBeforeClosing: Bool { item != nil && !untapped.isEmpty }
+
     var stage: Stage {
         if let item { return .asking(item) }
         if ids != nil { return .done }

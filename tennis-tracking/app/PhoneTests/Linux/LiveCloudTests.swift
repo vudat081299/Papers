@@ -84,6 +84,8 @@ final class LiveCloudTests: XCTestCase {
         let second = try await rows()
         XCTAssertEqual(Array(second.keys), [ids[0]])
         XCTAssertNotEqual(second[ids[0]], first[ids[0]])
+        let isThere = try await client.change(session: ids[1], startedAt: "2026-01-01T08:00:00Z", CloudData(["a": 1]), as: account.userID)
+        XCTAssertFalse(isThere, "a change does not bring back what was deleted")
 
         // Refusals, in the words of the server.
         await refused("invalid_credentials") { try await client.changePassword(from: "guess", to: "second-pass-2", of: account) }

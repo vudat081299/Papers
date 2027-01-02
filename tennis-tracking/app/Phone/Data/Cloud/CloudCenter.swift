@@ -30,6 +30,7 @@ final class CloudCenter {
     @ObservationIgnored private let repository: SessionRepository
     @ObservationIgnored private let store: CloudLedgerStore
     @ObservationIgnored private let wait: @Sendable (Double) async throws -> Void
+    @ObservationIgnored private let now: @Sendable () -> Double
     @ObservationIgnored private let network = NetworkWatch()
     @ObservationIgnored private var mayStart = false
     @ObservationIgnored private var hasStarted = false
@@ -37,14 +38,18 @@ final class CloudCenter {
     @ObservationIgnored private var running: Task<Void, Never>?
     /// Something changed during a pass.
     @ObservationIgnored private var isBehind = false
+    /// When the first change came that no pass has taken along.
+    @ObservationIgnored private var changedSince: Double?
     @ObservationIgnored private var failures = 0
     /// Sessions somebody waits for at the web page.
     @ObservationIgnored private var awaited: Set<String> = []
 
-    init(client: CloudClient?, repository: SessionRepository, ledger: URL, wait: @escaping @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) }) {
+    init(client: CloudClient?, repository: SessionRepository, ledger: URL, wait: @escaping @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) },
+         now: @escaping @Sendable () -> Double = { Date().timeIntervalSince1970 }) {
         self.client = client
         self.repository = repository
         self.wait = wait
+        self.now = now
         store = CloudLedgerStore(url: ledger)
     }
 
@@ -71,7 +76,10 @@ final class CloudCenter {
         do {
             ledger = try await store.read()
             // The keychain outlives the app: after a new installation nobody is signed in.
-            if account == nil { await client.forget() } else if try await client.login() == nil { await loseLogin() }
+            if await store.wasDamaged {
+                await client.forget()
+                await loseLogin()
+            } else if account == nil { await client.forget() } else if try await client.login() == nil { await loseLogin() }
         } catch CloudError.locked {
             // Still signed in, only not before the phone is unlocked.
         } catch {
@@ -85,26 +93,42 @@ final class CloudCenter {
         wake()
     }
 
-    /// A session, a result or a trial changed. Waits a little, because results come one after the other.
+    /// Every upload carries a whole session, so edits wait until the player has made none for this long…
+    private static let quiet = 30.0
+    /// …but never longer than this.
+    private static let patience = 120.0
+
+    /// A session, a result or a trial changed.
     func changed() {
         guard hasStarted, account != nil else { return }
         isBehind = running != nil
+        changedSince = changedSince ?? now()
+        // Planned before anything is read: the player may leave the app right now.
+        if failures == 0, timer == nil { schedule(after: Self.quiet) }
         Task {
             await look()
-            sendAwaited()
+            plan()
         }
-        // While the server is away, the next try has its time already.
-        if failures == 0 { schedule(after: 4) }
     }
 
     /// This session was watched live on the web, so it goes there as soon as its analysis is over, whatever failed before.
     func expect(_ id: String) { awaited.insert(id) }
 
-    private func sendAwaited() {
+    /// When what changed goes out.
+    private func plan() {
         let skipped = surroundings?.skipping() ?? []
-        guard awaited.contains(where: { standings[$0] == .waiting && !skipped.contains($0) }) else { return }
-        failures = 0
-        schedule(after: 0)
+        let waiting = standings.filter { $0.value == .waiting && !skipped.contains($0.key) }.keys
+        if waiting.contains(where: awaited.contains) {
+            failures = 0
+            schedule(after: 0)
+        } else if failures > 0 {
+            // While the server is away, the next try has its time already.
+        } else if waiting.contains(where: { ledger.sessions[$0]?.hash == nil }) {
+            // New to the web. A little later, because several may arrive one after the other.
+            schedule(after: 4)
+        } else if let changedSince {
+            schedule(after: max(0, min(Self.quiet, changedSince + Self.patience - now())))
+        }
     }
 
     /// The app is on screen again, or the network is back.
@@ -163,10 +187,11 @@ final class CloudCenter {
     /// One pass at a time: whoever comes during one waits for its end.
     private func sync(isAsked: Bool = false) async {
         if let running { return await running.value }
-        guard let client, let account, hasAgreed, let surroundings, !surroundings.isBusy() else { return }
+        guard let client, let account, hasAgreed, let surroundings else { return }
+        if surroundings.isBusy() { return schedule(after: Self.quiet) }
         let pass = CloudSyncRun(userID: account.userID, client: client, repository: repository, ledger: store, answers: surroundings.answers(),
                                 skipping: surroundings.skipping(), isAsked: isAsked)
-        isBehind = false
+        (isBehind, changedSince) = (false, nil)
         activity = .running(done: 0, total: 0)
         let task = Task { await carryOut(pass) }
         running = task
@@ -197,7 +222,7 @@ final class CloudCenter {
             let pause = awaited.isEmpty || failures > 5 ? Self.pause(afterFailures: failures) : 3
             schedule(after: pause * .random(in: 0.8...1.2))
         } else if isBehind {
-            schedule(after: awaited.isEmpty ? 1 : 0)
+            plan()
         }
     }
 
@@ -233,7 +258,7 @@ final class CloudCenter {
         await running?.value
         timer?.cancel()
         timer = nil
-        (failures, isBehind) = (0, false)
+        (failures, isBehind, changedSince) = (0, false, nil)
     }
 
     // MARK: Account

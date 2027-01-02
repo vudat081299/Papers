@@ -26,9 +26,11 @@ struct RestRemovalView: View {
         .interactiveDismissDisabled(work.isRunning)
         .onAppear(perform: start)
         .onDisappear {
-            work.cancel()
-            // Only now: this screen belongs to a part of the page that the shorter film no longer has.
-            if work.output != nil { Task { await model.load() } }
+            Task {
+                await work.end()
+                // Only now: this screen belongs to a part of the page that the shorter film no longer has.
+                await model.load()
+            }
         }
     }
 
@@ -40,7 +42,9 @@ struct RestRemovalView: View {
         let remover = RestRemover(folder: app.repository.folder(id), keep: timeline.worthKeeping, film: film)
         work.start(problem: RestRemover.problem) { progress in
             try await remover.makeShortFilm(progress: progress)
-            return max(0, old - (try await app.useShortFilm(id)))
+            try Task.checkCancellation()
+            // From here on it is not stopped half-way, whatever happens to this screen.
+            return max(0, old - (try await Task { try await app.useShortFilm(id) }.value))
         }
     }
 }

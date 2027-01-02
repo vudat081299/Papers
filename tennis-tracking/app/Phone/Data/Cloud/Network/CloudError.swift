@@ -57,4 +57,10 @@ enum CloudError: Error, Equatable, Sendable {
         guard case .refused(let status, _) = self, !doubtsLogin else { return false }
         return [400, 409, 413, 422].contains(status)
     }
+
+    /// The server answers, and could not do this one thing.
+    var isServerTrouble: Bool {
+        guard case .refused(let status, _) = self else { return false }
+        return status >= 500
+    }
 }

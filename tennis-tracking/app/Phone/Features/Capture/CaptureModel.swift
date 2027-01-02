@@ -56,6 +56,8 @@ final class CaptureModel {
     var isBusy: Bool { [.starting, .recording, .finishing].contains(phase) }
     /// The camera is off because the player wants it so, or about to be back.
     var isHeld: Bool { keeper.pause == .player || keeper.isOpening }
+    /// By the player; what was filmed so far can be looked at.
+    var isPaused: Bool { isRecording && keeper.pause == .player }
     /// Not in a block of a trial: its strokes would lack their picture.
     var canPause: Bool { isRecording && !isHeld && recording?.hasRoomForParts == true && blocks.current?.startedAt == nil }
     var lens: CameraLens { app.settings.lens }
@@ -297,9 +299,8 @@ final class CaptureModel {
         await film.noteEnd(of: id, closed, note: note)
         if closed.hasFilmed { await moves.lookBack(in: app.repository.folder(id)) }
         let finalID = await app.recordingFinished(id)
-        let watchID = try? await app.repository.work(finalID).watchSessionID
         let told = [note, moves.note?.afterStop(withoutWatch: filmsWithoutWatch)].compactMap { $0 }.joined(separator: " ")
-        phase = .finished(Finished(sessionID: finalID, hasFilmed: hasFilmed, note: told.isEmpty ? nil : told, watchSessionID: watchID, trial: trial))
+        phase = .finished(Finished(sessionID: finalID, hasFilmed: hasFilmed, note: told.isEmpty ? nil : told, trial: trial))
         close()
     }
 
@@ -322,10 +323,7 @@ final class CaptureModel {
     }
 
     /// The film may have been joined with the Watch's own session since it was closed.
-    func currentID(of finished: Finished) -> String {
-        if app.sessions?.contains(where: { $0.id == finished.sessionID }) == true { return finished.sessionID }
-        return finished.watchSessionID ?? finished.sessionID
-    }
+    func currentID(of finished: Finished) -> String { app.replaced[finished.sessionID] ?? finished.sessionID }
 
     // MARK: Pause
 
@@ -342,7 +340,7 @@ final class CaptureModel {
     }
 
     func goOn() async {
-        guard isRecording, keeper.pause == .player else { return }
+        guard isPaused else { return }
         if let obstacle { return error = obstacle }
         Log.note(.session, "going on")
         reminder.resume()
@@ -367,7 +365,7 @@ final class CaptureModel {
 
     /// What was filmed so far, for a look at it in a pause.
     func closedFilms() async -> [ClosedFilm] {
-        guard keeper.pause == .player, let id = recording?.info.sessionID else { return [] }
+        guard isPaused, let id = recording?.info.sessionID else { return [] }
         let (folder, times) = (app.repository.folder(id), swings.times)
         return await Task.detached { ClosedFilm.all(in: folder, swings: times) }.value
     }

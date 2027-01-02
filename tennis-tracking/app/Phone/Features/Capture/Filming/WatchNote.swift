@@ -21,6 +21,7 @@ struct WatchNote: View {
         }
         .animation(reduceMotion ? nil : .easeInOut, value: troubles.urgent)
         .onChange(of: isOpen) { onOpen(isOpen) }
+        .onDisappear { if isOpen { onOpen(false) } }
         // It went away by itself while it was being read.
         .onChange(of: troubles.items.isEmpty) { if troubles.items.isEmpty { isOpen = false } }
     }

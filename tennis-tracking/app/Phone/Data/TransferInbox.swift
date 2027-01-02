@@ -190,7 +190,7 @@ actor TransferInbox {
     }
 
     private func holding(_ claim: SyncAck) -> SessionHolding {
-        if isDeleted(claim.sessionID) { return SessionHolding(sessionID: claim.sessionID, state: .deleted(claim)) }
+        if isDeleted(claim.sessionID, at: claim.sampleCount) { return SessionHolding(sessionID: claim.sessionID, state: .deleted(claim)) }
         let ledger = ledgerOnDisk(claim.sessionID)
         // Or a lost file would be taken for a repeated one when it comes again.
         if ledgers[claim.sessionID] != nil { ledgers[claim.sessionID] = ledger }
@@ -203,6 +203,7 @@ actor TransferInbox {
     func delete(_ id: String) async throws {
         let known = Self.deletedSessions
         UserDefaults.standard.set(Array(known.suffix(Self.maxDeleted)) + [id], forKey: Self.deletedKey)
+        Self.note(sampleCount: ack(id)?.sampleCount, ofDeleted: id)
         // What is being stored now does not know yet that the session goes.
         await draining?.value
         let ack = ack(id)
@@ -213,12 +214,38 @@ actor TransferInbox {
             throw error
         }
         ledgers[id] = nil
-        if let ack { onEvent(.discarded(ack)) }
+        // A longer recording that came just now has ended the deletion.
+        if let ack, isDeleted(id) { onEvent(.discarded(ack)) }
     }
 
     private static let maxDeleted = 500
     private static var deletedSessions: [String] { UserDefaults.standard.stringArray(forKey: deletedKey) ?? [] }
     private func isDeleted(_ id: String) -> Bool { Self.deletedSessions.contains(id) }
+
+    /// How long each deleted session was, beside the older list that knows only their ids.
+    private static let deletedCountsKey = "deletedSampleCounts"
+    private static var deletedCounts: [String: Int] { UserDefaults.standard.dictionary(forKey: deletedCountsKey) as? [String: Int] ?? [:] }
+
+    private static func note(sampleCount: Int?, ofDeleted id: String) {
+        let deleted = Set(deletedSessions)
+        var counts = deletedCounts.filter { deleted.contains($0.key) }
+        counts[id] = sampleCount
+        UserDefaults.standard.set(counts, forKey: deletedCountsKey)
+    }
+
+    /// `sampleCount`: of the closed recording on the Watch. Longer than what was deleted: the Watch went on with it since, and nobody has deleted that.
+    private func isDeleted(_ id: String, at sampleCount: Int) -> Bool {
+        guard isDeleted(id) else { return false }
+        guard let deleted = Self.deletedCounts[id] else {
+            // Its manifest was not here when it was deleted.
+            Self.note(sampleCount: sampleCount, ofDeleted: id)
+            return true
+        }
+        if sampleCount <= deleted { return true }
+        Log.note(.transfer, "\(id) went on after it was deleted")
+        UserDefaults.standard.set(Self.deletedSessions.filter { $0 != id }, forKey: Self.deletedKey)
+        return false
+    }
 
     // MARK: Storing
 
@@ -226,11 +253,13 @@ actor TransferInbox {
         // The id becomes a folder name.
         guard UUID(uuidString: envelope.sessionID) != nil else { throw CocoaError(.fileReadCorruptFile) }
         let id = envelope.sessionID.lowercased()
-        guard !isDeleted(id) else {
-            if envelope.kind == TransferMetadata.Kind.manifest.rawValue {
-                onEvent(.discarded(SyncAck(sessionID: id, sampleCount: envelope.count, manifestCRC32: envelope.crc32)))
+        if isDeleted(id) {
+            guard envelope.kind == TransferMetadata.Kind.manifest.rawValue else { return }
+            if isDeleted(id, at: envelope.count) {
+                return onEvent(.discarded(SyncAck(sessionID: id, sampleCount: envelope.count, manifestCRC32: envelope.crc32)))
             }
-            return
+            // Its chunks came first and were dropped.
+            want(id)
         }
         if envelope.kind == TransferMetadata.Kind.log.rawValue {
             if try await repository.info(id) != nil { try write(data, to: repository.folder(id).appendingPathComponent(SessionLog.watchFileName)) }

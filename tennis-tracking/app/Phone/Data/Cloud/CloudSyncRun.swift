@@ -10,7 +10,7 @@ protocol WebAnswerSource: Sendable {
 }
 
 /// One pass: notes what was deleted on the web page, deletes the rows of deleted sessions, sends what changed, then the answers. Every row is noted at once, so a pass cut off half-way
-/// goes on where it stopped.
+/// goes on where it stopped. What the server cannot do for one session does not hold back the others; no answer at all ends the pass.
 struct CloudSyncRun: Sendable {
     let userID: String
     let client: CloudClient
@@ -26,11 +26,9 @@ struct CloudSyncRun: Sendable {
         try await noteRemoved()
         var survey = try await CloudSurvey.read(repository, ledger.read(), for: userID)
         if try await noteMarked(survey) { survey = try await CloudSurvey.read(repository, ledger.read(), for: userID) }
+        var trouble: CloudError?
         for id in survey.gone {
-            try await client.delete(session: id, as: userID)
-            // One deleted on the web page before keeps its mark: it may still come back here from a backup or from the Watch.
-            if try await ledger.read().sessions[id]?.isRemoved != true { try await client.unmark(session: id, as: userID) }
-            try await ledger.update { $0.sessions[id] = nil }
+            do { try await delete(id) } catch let error as CloudError where error.isServerTrouble { trouble = error }
         }
         let work = survey.entries.filter {
             ($0.standing == .waiting || isAsked && $0.standing == .refused) && !skipping.contains($0.info.sessionID)
@@ -38,11 +36,20 @@ struct CloudSyncRun: Sendable {
         for (index, entry) in work.enumerated() {
             try Task.checkCancellation()
             progress(index, work.count)
-            try await send(entry)
+            do { try await send(entry) } catch let error as CloudError where error.isServerTrouble { trouble = error }
         }
         try Task.checkCancellation()
         try await sendAnswers(survey.own)
         progress(work.count, work.count)
+        // What is left gets its next try.
+        if let trouble { throw trouble }
+    }
+
+    private func delete(_ id: String) async throws {
+        try await client.delete(session: id, as: userID)
+        // One deleted on the web page before keeps its mark: it may still come back here from a backup or from the Watch.
+        if try await ledger.read().sessions[id]?.isRemoved != true { try await client.unmark(session: id, as: userID) }
+        try await ledger.update { $0.sessions[id] = nil }
     }
 
     /// Rows the server once took and has no more: the player deleted them on the web page, and they must not come back with the next change.
@@ -97,7 +104,15 @@ struct CloudSyncRun: Sendable {
         let isWanted = before?.owner == userID ? before?.isWanted : nil
         try await ledger.update { $0.sessions[id] = .init(owner: userID, isWanted: isWanted) }
         do {
-            try await client.put(session: id, startedAt: entry.info.startedAt, data, as: userID)
+            if before?.owner == userID, before?.hash != nil {
+                // Only changed, never added: the player may have deleted it on the web page a moment ago.
+                guard try await client.change(session: id, startedAt: entry.info.startedAt, data, as: userID) else {
+                    try await ledger.update { $0.sessions[id] = .init(owner: userID, isRemoved: true) }
+                    return
+                }
+            } else {
+                try await client.put(session: id, startedAt: entry.info.startedAt, data, as: userID)
+            }
             try await ledger.update { $0.sessions[id] = .init(owner: userID, fingerprint: fingerprint, hash: data.hash) }
         } catch let error as CloudError where error.isAboutTheRow {
             try await ledger.update { $0.sessions[id] = .init(owner: userID, fingerprint: fingerprint, isRefused: true, isWanted: isWanted) }

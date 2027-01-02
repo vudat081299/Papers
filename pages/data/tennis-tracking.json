@@ -617,7 +617,7 @@
         ],
         [
          "Bài tập",
-         "Kiểu buổi người chơi chọn trước khi quay. Chỉ so các buổi cùng bài tập."
+         "Kiểu buổi người chơi chọn trước khi quay. Chỉ so các buổi cùng bài tập, cùng tay cầm vợt."
         ],
         [
          "Chấm",
@@ -2889,7 +2889,7 @@
           "label": "On the iPhone"
          },
          {
-          "text": "Dưới 10% mà không sạc: không cho Start. Từ 20%: chỉ báo. Đang ghi thì ghi tiếp",
+          "text": "Dưới 10% mà không sạc: không cho Start, trừ khi ghi tiếp buổi bị ngắt. Từ 20%: chỉ báo. Đang ghi thì ghi tiếp",
           "label": "On the Watch"
          }
         ],
@@ -2900,7 +2900,7 @@
           "label": "On the iPhone"
          },
          {
-          "text": "Trống dưới 100 MB: không cho Start. Đang ghi mà còn dưới 20 MB: dừng, phần đã ghi còn nguyên",
+          "text": "Trống dưới 100 MB: không cho Start; ghi tiếp buổi bị ngắt thì chỉ cần 20 MB. Đang ghi mà còn dưới 20 MB: dừng, phần đã ghi còn nguyên",
           "label": "On the Watch"
          }
         ],
@@ -2971,7 +2971,7 @@
         [
          "App Watch bị tắt",
          {
-          "text": "Mở lại trong 15 phút kể từ mẫu cuối thì tự ghi tiếp; chỗ ngắt ghi vào `gaps`",
+          "text": "Mở lại trong 15 phút kể từ mẫu cuối thì tự ghi tiếp, kể cả khi pin yếu; chỗ ngắt ghi vào `gaps`",
           "label": "What the app does"
          }
         ],
@@ -7257,7 +7257,7 @@
         [
          "**Chỉ xoá video, giữ số liệu**",
          {
-          "text": "Trong một buổi đã phân tích xong, nút ba chấm",
+          "text": "Trong một buổi, nút ba chấm. Hiện khi phân tích đã xong, hoặc đã dừng mà có cú",
           "label": "Where"
          },
          {
@@ -7920,7 +7920,7 @@
        "caption": "Ba lần gửi này độc lập: số liệu ở `live` không được chuyển sang `sessions`, iPhone gửi lại bản đầy đủ. Người dùng nằm ở `auth.users` của Supabase. Cột, giới hạn và luật truy cập: [`schema.sql`](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/backend/schema.sql), SPEC mục 8."
       },
       "**Ai đọc được gì** do database quyết định, bằng row level security: mỗi người chỉ đọc, ghi, xoá được dòng của mình. Khoá trong app và web là khoá **publishable**, được phép công khai. Khoá **secret** đọc được mọi dòng, nên không bao giờ đưa vào repo.",
-      "**Nhịp đồng bộ:** iPhone gửi 4 giây sau khi buổi có thay đổi; gửi hỏng thì thử lại, thưa dần từ 30 giây tới 1 giờ. Web hỏi danh sách buổi mỗi 20 giây, chỉ tải buổi mới hoặc đã đổi.",
+      "**Nhịp đồng bộ:** iPhone gửi buổi mới sau 4 giây; sửa buổi đã gửi thì đợi 30 giây yên, chậm nhất 120 giây; gửi hỏng thì thử lại, thưa dần từ 30 giây tới 1 giờ. Web hỏi danh sách buổi mỗi 20 giây, chỉ tải buổi mới hoặc đã đổi.",
       {
        "type": "h3",
        "text": "Live view on the web",

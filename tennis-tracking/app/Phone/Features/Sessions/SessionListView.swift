@@ -89,7 +89,7 @@ struct SessionListView: View {
         HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, cloud: { app.cloud.mark($0) }, menu: menu, live: live, onOpen: { path.append($0.id) },
                  onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record, onWatch: { watched = Watched(stroke: $0, among: $1) }, onHealth: { showsHealth = true })
             .refreshable { await refresh() }
-            .asksToDelete($deleting) { card in Task { await app.delete(card.id) } }
+            .asksToDelete($deleting, cloud: app.cloud) { card in Task { await app.delete(card.id) } }
     }
 
     private var live: LiveDoor? {

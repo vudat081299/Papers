@@ -132,6 +132,59 @@ final class DataSafetyTests: XCTestCase {
         XCTAssertEqual(early.sampleCount, half.manifest.sampleCount)
     }
 
+    /// Deleted here, then gone on with on the Watch: what was added exists nowhere else, so the Watch must not hear that it is safe.
+    func testASessionGoneOnWithAfterItsDeletionComesBackWhole() async throws {
+        var fixture = try SessionFixture()
+        let id = fixture.id, deleted = fixture.manifest
+        try await fixture.send()
+        try await fixture.inbox.delete(id)
+        // What was deleted stays deleted, also when it is sent once more.
+        try await fixture.send()
+        var ids = try await fixture.repository.sessions().map(\.sessionID)
+        XCTAssertEqual(ids, [])
+
+        try fixture.goOn(strokes: [175, 180])
+        let count = fixture.manifest.sampleCount, added = fixture.manifest.chunks.map(\.index).filter { !deleted.chunks.map(\.index).contains($0) }
+        XCTAssertFalse(added.isEmpty)
+        // The Watch sends only what the iPhone never had, minute by minute, and the manifest last.
+        try await fixture.send(chunks: added, manifest: false)
+        try await fixture.send(chunks: [])
+        XCTAssertFalse(fixture.events.all.contains { if case .discarded(let ack) = $0 { return ack.sampleCount == count } else { return false } })
+        XCTAssertFalse(fixture.events.acks.contains { $0.sampleCount == count })
+        var wanted = await fixture.inbox.takeRequests()
+        XCTAssertTrue(wanted.contains(id), "the Watch is asked for all of it")
+
+        // An old Watch sends everything again, a new one asks first.
+        let answer = await fixture.inbox.answer(HoldingQuestion([SyncAck(sessionID: id, sampleCount: count, manifestCRC32: 1)]))
+        guard case .parts(let chunks, _, _) = answer.sessions.first?.state else { return XCTFail("\(answer.sessions)") }
+        XCTAssertEqual(chunks, [:])
+        try await fixture.send()
+        ids = try await fixture.repository.sessions().map(\.sessionID)
+        XCTAssertEqual(ids, [id])
+        XCTAssertEqual(fixture.events.acks.last?.sampleCount, count)
+        wanted = await fixture.inbox.takeRequests()
+        XCTAssertFalse(wanted.contains(id))
+    }
+
+    /// The question of the Watch may come before its files do.
+    func testAQuestionAboutALongerSessionEndsItsDeletion() async throws {
+        let fixture = try SessionFixture(), id = fixture.id, count = fixture.manifest.sampleCount
+        func state(_ sampleCount: Int) async -> SessionHolding.State? {
+            await fixture.inbox.answer(HoldingQuestion([SyncAck(sessionID: id, sampleCount: sampleCount, manifestCRC32: 1)])).sessions.first?.state
+        }
+        // Nobody knows how long it was: deleted before its manifest came, or by an older version of the app. The first one to say so tells.
+        try await fixture.send(chunks: [0], manifest: false)
+        try await fixture.inbox.delete(id)
+        for _ in 0..<2 {
+            let told = await state(count)
+            XCTAssertEqual(told, .deleted(SyncAck(sessionID: id, sampleCount: count, manifestCRC32: 1)))
+        }
+        let told = await state(count + 1)
+        XCTAssertEqual(told, .parts(chunks: [:], manifest: nil, jolts: nil))
+        try await fixture.send()
+        XCTAssertEqual(fixture.events.acks.last?.sampleCount, count)
+    }
+
     func testAnInterruptedFilmIsRepairedAtLaunch() async throws {
         let fixture = try SessionFixture()
         try await fixture.send()

@@ -50,6 +50,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 - Giờ gốc của Watch là đồng hồ của `CMDeviceMotion.timestamp`; của video là host time của khung hình. Hai giờ này chỉ nối với nhau qua `sync.json`.
 - Mẫu gốc không bao giờ bị sửa.
 - `sync.json` khớp bằng tay: `a = 1`, một hoặc hai `anchors`. Hai cú cách nhau ≥ 60 s và cùng cho một độ lệch (≤ 0.1 s) thì `ok`, còn lại `unverified`.
+- `recording.json`: lúc mở để ghi thì `isOpen: true`. Ghi tiếp mà không chạy được thì file về đúng như trước lúc bấm (`SessionOpening`): buổi đã Stop vẫn là đã Stop, buổi bị ngắt vẫn được thử lại.
 - `marks`: mỗi dấu chỉ vào cú cuối cùng trong 10 giây trước nó.
 - `kind`: `forehand`, `backhand`, `forehand_volley`, `backhand_volley`, `overhead` (giao bóng và đập, gộp ở bản đầu), `none` (không phải cú), `unknown` (chưa rõ).
 
@@ -96,7 +97,7 @@ Little-endian, đóng sát, không đệm. Header 32 byte:
 
 Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trống trước mẫu này; bit 1: con quay chạm trần); `acc` 3×f32 (gia tốc đã bỏ trọng lực, g); `gyro` 3×f32 (rad/s); `gravity` 3×f32 (g); `quat` 3×f32 (x, y, z sau khi đổi dấu cho w ≥ 0; w = √(1 − x² − y² − z²)). Nhóm vắng mặt thì bỏ hẳn, các nhóm sau dồn lên.
 
-- File chưa đóng (app bị tắt đột ngột): số mẫu = phần nguyên của (độ dài − 32) / sample_size; bỏ phần lẻ ở cuối. File đã đóng mà `count` hoặc CRC sai thì báo lỗi.
+- File chưa đóng (app bị tắt đột ngột): số mẫu = phần nguyên của (độ dài − 32) / sample_size; bỏ phần lẻ ở cuối, rồi bỏ từ mẫu đầu tiên có giờ không lớn hơn mẫu trước nó, kể cả mẫu cuối của chunk trước (mất điện có thể để lại đuôi toàn số 0); bản nguyên vẹn được giữ cạnh đó, Watch đặt đuôi `.corrupt`, Python đặt `.bak`. File đã đóng mà `count` hoặc CRC sai thì báo lỗi.
 - Watch ghi xuống đĩa mỗi giây một lần, nên tắt đột ngột mất tối đa khoảng 1 giây.
 - Khoảng trống: hai mẫu liền nhau cách trên 0.050 s. Ghi vào manifest, không nội suy che đi.
 
@@ -178,7 +179,7 @@ Tạm dừng, dừng, ghi tiếp:
 Ghi tiếp sau khi app Watch bị tắt:
 
 - `recording.json` trong thư mục phiên trên Watch: `{isOpen, clock: {offset}, stoppedByPlayer?}`; `offset` là giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên.
-- Mở lại app trong 15 phút kể từ mẫu cuối thì tự ghi tiếp, lấy lại phiên tập HealthKit còn chạy nếu có.
+- Mở lại app trong 15 phút kể từ mẫu cuối thì tự ghi tiếp, lấy lại phiên tập HealthKit còn chạy nếu có. Không xét pin, chỉ cần còn 20 MB (`StartRule`).
 - Chunk mới và `seq` mới đi tiếp từ số lớn nhất đã có; đoạn ngắt nằm trong `gaps`.
 - Đồng hồ cảm biến đứng khi máy ngủ và về 0 khi khởi động lại. Phần thiếu (trên 0,5 giây, so với giờ Unix) được cộng vào `t` của mẫu mới, để cả phiên có một trục giờ. iPhone làm như vậy với giờ khung hình sau khi bị ngắt và khi quay tiếp phiên cũ, luôn so với lần Start đầu tiên của phiên.
 - Phiên đã đóng, đã gửi rồi ghi tiếp thì có manifest mới. iPhone nhận manifest khác bản đang có thì tìm lại cú và vị trí; mã cú cũ giữ nguyên.
@@ -244,6 +245,10 @@ Gửi file:
 - Phiên Watch đang ghi mà iPhone mới có vài chunk thì chưa vào danh sách buổi. Watch báo thôi ghi, hoặc im quá 10 giây, thì hiện là đang chờ Watch.
 - Mở app: buổi đã đủ mà chưa từng ack thì ack lại.
 - Buổi người chơi đã xoá trên iPhone: bỏ file đến sau, vẫn ack bằng `count` và `crc32` của manifest để Watch thôi gửi và cho xoá.
+  - iPhone nhớ mã buổi (`deletedSessions`) và số mẫu lúc xoá (`deletedSampleCounts`). Chưa biết số mẫu thì lấy số đầu tiên Watch nói ra.
+  - Manifest, hay câu hỏi `have`, có nhiều mẫu hơn số ấy: Watch đã ghi tiếp sau khi xoá. Buổi thôi là đã xoá, iPhone không ack mà xin lại cả buổi, gồm cả phần cũ.
+  - Chunk của phần ghi tiếp tới trước manifest thì vẫn bị bỏ; lần xin lại ấy lấy chúng về.
+- Watch đang ghi buổi nào thì iPhone không cho xoá buổi ấy.
 - iPhone giữ ack trong `waitingAcks` tới khi hệ thống báo đã giao (`didFinish userInfoTransfer`); giao hỏng thì gửi lại ở lần nối sau, hoặc sau một phút.
 - App iPhone bị tắt khi đang cất một file: lần mở sau bỏ phần dở và xin lại phiên ấy. Mỗi lần mở app, phiên chưa ack, thiếu chunk, manifest hay `jolts.tjlt`, mà 10 phút không nhận gì thì được xin lại một lần.
 - File không cất được hoặc hỏng, và hai trường hợp trên: iPhone gửi `resend` khi còn trên 200 MB trống, tối đa 5 lần một phiên trong một lần mở app.
@@ -261,7 +266,7 @@ Hỏi phần thiếu (`have`):
 - Watch hỏi khi: nối lại được iPhone, mở app, giao xong file cuối mà chưa có ack, nhận `resend`, gửi mãi không nhúc nhích, hoặc người chơi bấm “Đồng bộ”. Tự hỏi thì chỉ hỏi các phiên chưa xác nhận, hai lần cách nhau ít nhất 10 giây, không hỏi lúc đang ghi. Bấm nút thì hỏi mọi phiên. Không hỏi định kỳ.
 - iPhone cất nốt file đang chờ rồi đọc lại từ đĩa, không dựa vào sổ cũ, kể cả khi app ở nền. `state` là một trong ba:
   - `whole`: manifest đúng CRC được hỏi, đủ mọi chunk và `jolts.tjlt`. Kèm `sample_count`, `manifest_crc32` đọc từ đĩa.
-  - `deleted`: người chơi đã xoá phiên trên iPhone. Kèm lại hai số được hỏi; Watch coi như đã xác nhận.
+  - `deleted`: người chơi đã xoá phiên trên iPhone, và Watch không có nhiều mẫu hơn lúc xoá. Kèm lại hai số được hỏi; Watch coi như đã xác nhận.
   - `parts`: còn lại, gồm cả phiên iPhone chưa biết. Kèm `manifest_crc32`, `jolts_crc32` nếu có, và `chunks`: Data, mỗi chunk 8 byte: `index` rồi `crc32`, UInt32 little-endian.
 - `full: true`: iPhone còn dưới 200 MB. Watch thôi giao file cho tới câu trả lời không còn `full`.
 - Giới hạn của `sendMessage` là 65,536 byte: iPhone dừng ở 40,000 byte `chunks`, phiên không có trong câu trả lời, hoặc quá 10 phiên, thì Watch hỏi tiếp câu nữa. Mỗi câu chờ tối đa 30 giây.
@@ -326,6 +331,7 @@ Chi tiết để hai bên ra cùng số:
   - Chuỗi cú rõ: dùng những cặp vỗ tay lệch ≤ 0.25 s so với nó; không có cặp nào như vậy thì lấy độ lệch của chuỗi cú, `unverified`.
   - Chuỗi cú không rõ (máy bắn bóng, sân bên ồn): nhận vỗ tay khi biết giờ Unix hoặc có ≥ 2 cặp, và số cú trùng ở độ lệch ấy không thua rõ chỗ nhiều nhất (cùng công thức 1.5·√).
   - Còn lại: ba cặp vỗ tay `ok` ở đúng giờ Unix thì nhận, vì micro có thể không nghe được cú nào; không thì `failed`, người chơi khớp bằng tay.
+  - Không nghe được phim (file hỏng, thiếu `frames.tfrm`): `a = 1, b = 0, failed`. Cú vẫn được tìm từ số đo của Watch, không có giờ video; mỗi lần người chơi cho thử lại thì app nghe lại.
 - Kalman: tốc độ đầu là 0, độ lệch chuẩn 3 m/s; nhiễu là gia tốc không đổi trong mỗi bước. Đứt quãng trên 1 s thì bắt đầu đường mới, và không có tốc độ ở trong quãng đứt.
 - Máy ở phía trước (`net`): khung người chạm mép dưới của cả hình (cách ≤ 1% bề cao) thì không thấy chân, không dùng để đo chỗ đứng, vì người chơi có thể đứng gần máy hơn mép hình nhiều mét. Máy ở phía sau (`corner`): chỉ lấy mép hình làm chân khi chỗ ấy trên sân nằm sau vạch cuối, sát chỗ người chơi lùi lại; mép rơi vào trong sân thì cũng bỏ.
 - Khung người chạm mép vùng tìm mà mép ấy nằm trong hình (cách ≤ 2% bề rộng, bề cao của vùng) là khung bị cắt: không dùng để đo chỗ đứng. Người ấy được tìm lại một lần trong vùng quanh họ.
@@ -700,7 +706,7 @@ Ba định nghĩa dùng chung, mọi màn hình theo:
 - BQ7, phép tính: thống kê là hiệu trung bình tỷ lệ vào sân theo lượt (`new − old`). Xáo nhãn giữa các lượt 10,000 lần, `p = (số lần |hiệu| ≥ |hiệu thật| − 1e-12, cộng 1) / 10,001`. Số ngẫu nhiên: SplitMix64, xáo Fisher–Yates từ cuối về đầu, `j = next() % (i + 1)`. Chưa đủ 13 lượt mỗi cách: `not_enough`, không hiện hiệu số. `p` < 0.05: `works` hoặc `worse`; còn lại `unclear`. App vẽ thêm các hiệu số của chính 10,000 lần xáo ấy (`compare`, chỉ có ở Swift): mỗi cột rộng một số lẻ bước, một bước là `(1/lượt mới + 1/lượt cũ) / số cú của lượt dài nhất`, hiệu thật nằm giữa một cột; `p` không đổi.
 - Lượt đã đánh mà không có cú nào rõ kết quả thì đánh lại được, giữ nguyên chỗ và cách đánh đã bốc thăm. App không có nút đánh lại cho lượt đã có kết quả rõ.
 - Khối lượng tuần: nhắc khi số cú 7 ngày qua, bớt đi một buổi trung bình, vượt 1.5 × trung bình các tuần trọn trước đó. Chỉ xét 4 tuần gần nhất, và phải chơi được ít nhất 3 tuần trọn.
-- BQ6: chỉ so các buổi cùng một bài tập (tên bài cắt khoảng trắng); buổi không ghi bài thì không so. So tỷ lệ vào sân của cú thuận tay và tốc độ vung trung vị của cú thuận tay (app iPhone thêm trái tay). Mỗi buổi, kể cả buổi đang xét, cần ≥ 30 cú cho con số ấy; dưới 10 buổi trước: `not_enough`. Khác thường khi lệch khỏi trung vị các buổi trước quá `max(3 × 1.4826 × MAD, 2 × noise)`. Tỷ lệ tính trên thang logit, `ln((k + 0.5)/(n − k + 0.5))` với `k` cú vào trong `n`, và `noise` chia cho `p(1 − p)`: tính thẳng trên phần trăm thì mốc trên thường vượt 100%, ngày hay không bao giờ được báo. Hai mốc đổi ngược về tỷ lệ của `n` cú, kẹp trong [0, 1]. `noise` của một tỷ lệ: `√(p(1−p)·(1/n + 1/N))`, `p` là trung vị cũ kẹp trong [0.01, 0.99], `n` cú buổi này, `N` tổng số cú các buổi trước. `noise` của tốc độ vung: `1.2533 × (q3 − q1)/1.349 × √(1/n + 1/N)` với q1, q3 của buổi này. Mô phỏng tỷ lệ vào sân, 10 buổi trước, 60 cú mỗi buổi: phong độ không đổi thì báo nhầm 2–3% số buổi; phong độ từng ngày dao động 5 điểm % thì 4–5%, 10 điểm thì 6–8%.
+- BQ6: chỉ so các buổi cùng một bài tập (tên bài cắt khoảng trắng); buổi không ghi bài thì không so. App iPhone còn đòi cùng `racket_hand`. So tỷ lệ vào sân của cú thuận tay và tốc độ vung trung vị của cú thuận tay (app iPhone thêm trái tay). Mỗi buổi, kể cả buổi đang xét, cần ≥ 30 cú cho con số ấy; dưới 10 buổi trước: `not_enough`. Khác thường khi lệch khỏi trung vị các buổi trước quá `max(3 × 1.4826 × MAD, 2 × noise)`. Tỷ lệ tính trên thang logit, `ln((k + 0.5)/(n − k + 0.5))` với `k` cú vào trong `n`, và `noise` chia cho `p(1 − p)`: tính thẳng trên phần trăm thì mốc trên thường vượt 100%, ngày hay không bao giờ được báo. Hai mốc đổi ngược về tỷ lệ của `n` cú, kẹp trong [0, 1]. `noise` của một tỷ lệ: `√(p(1−p)·(1/n + 1/N))`, `p` là trung vị cũ kẹp trong [0.01, 0.99], `n` cú buổi này, `N` tổng số cú các buổi trước. `noise` của tốc độ vung: `1.2533 × (q3 − q1)/1.349 × √(1/n + 1/N)` với q1, q3 của buổi này. Mô phỏng tỷ lệ vào sân, 10 buổi trước, 60 cú mỗi buổi: phong độ không đổi thì báo nhầm 2–3% số buổi; phong độ từng ngày dao động 5 điểm % thì 4–5%, 10 điểm thì 6–8%.
 - BQ8: chỉ khi BQ4 ra `more_misses`: `saved` = tổng của `p(running = 1) − p(running = 0)` trên các cú đang chạy.
 - BQ2: đầu trang một buổi luôn vẽ từng cú trên sân, dù nhiều hay ít. Phần “Đứng ở đâu” đếm cú theo ô 1 m, chỉ khi có ≥ 30 cú có vị trí. BQ3: dưới 30 cú cùng loại thì ghi “chưa rõ”. Watch không đeo ở tay cầm vợt thì không hiện tốc độ vung và không so buổi bằng tốc độ vung; BQ4 vẫn dùng nó làm yếu tố điều chỉnh.
 - Phiên có `sync` là `unverified` vẫn được tính vị trí, nhưng câu trả lời dùng tới nó phải ghi ngay trong câu: bao nhiêu buổi chưa kiểm được giờ. `failed`: không có vị trí, không có giờ video.
@@ -726,8 +732,13 @@ public final class MotionChunkWriter { init(directory: URL, sessionID: String, s
   init(resuming: URL, sessionID: String, sampleRate: Double, device: DeviceInfo? = nil) throws                 // ghi tiếp
   func addHeart(_ t: Double, bpm: Double);  func setEnergy(_ kcal: Double);  func setDistance(_ m: Double);  var chunks: [MotionChunkInfo]     // đã đóng
   func append(_: [MotionSample]) throws;  func addMark(_ t: Double);  func finish() throws -> MotionManifest
-  static func recover(directory: URL, sessionID: String, sampleRate: Double) throws -> MotionManifest }   // sau khi app bị tắt đột ngột
+  static func recover(directory: URL, sessionID: String, sampleRate: Double) throws -> MotionManifest   // sau khi app bị tắt đột ngột
+  static func lastTime(directory: URL) -> Double? }   // giờ mẫu cuối mà recover sẽ giữ; không đổi gì trên đĩa
+public struct StartRule { init(minBattery:, minFreeBytes:, minFreeBytesAfterCut:)   // Watch; buổi bị ngắt giữa chừng: không xét pin, chỗ trống chỉ cần mức của buổi đang ghi
+  func lack(battery: Double?, isCharging: Bool, freeBytes: Int64?, wasCutOff: Bool) -> Lack? }   // storage, battery; nil: ghi được
+public struct SessionOpening { init(_ id: String, clock: ClockAnchor, in: SessionStore) throws;  func takeBack() throws }   // recording.json: mở để ghi; trả lại như cũ khi không ghi được
 public final class RecordingPipeline { init(writer:, timeShift:, interval:, onChunkClosed:, onProgress:, onFailure:)
+  var now: Double   // giờ phiên lúc này, vẫn chạy khi cảm biến đứng; số mẫu mỗi giây tính từ mẫu đầu tiên, không từ lúc Start
   // onChunkClosed: mỗi chunk vừa đóng, và lúc start() mọi chunk có từ trước; chunk cuối đi cùng manifest nên không báo
   func addHeart(_ t: Double, bpm: Double);  func setEnergy(_ kcal: Double);  func setDistance(_ m: Double)      // t: giờ cảm biến, chưa cộng timeShift; năng lượng, quãng đường của lần tập này
   func startLive(_: ([MotionSample]) -> Void);  func stopLive() }               // mỗi 0,2 giây, cho LiveOutlet, dù nhịp gửi là bao nhiêu
@@ -806,6 +817,7 @@ public protocol FastAccelerometer { var isSupported: Bool;  func start(onSamples
 public enum JoltFile { static func decode(_: Data) throws -> [Jolt];  static func info(_: Data) -> JoltFileInfo? }
 public enum HeartRate { static func at(_: Double, in: [HeartReading]) -> Int? }
 public struct SessionHealth { init(playedS:, energyKcal:, heart: [HeartReading], distanceWatchM:, track:, hrMax: Int?)   // mục Thể lực; mỗi số một Optional
+  init(web: WebSession, hrMax: Int?)   // buổi tải từ web về
   static func total(_: [SessionHealth]) -> HealthTotal;  static func zone(_ bpm: Int, max: Int) -> Int;  static func hrMax(own: Int?, birthYear: Int?, year: Int) -> Int? }
 public struct CalibrationSpans { init(_: [CalibrationRecord]);  func record(at: Double) -> CalibrationRecord?;  func validFrom(markedAt: Double) -> Double?;  func restored(at: Double) -> [CalibrationRecord];  var hasLines: Bool }   // mục Máy bị xê dịch
 public struct PausedPlay { mutating func pause(at: Double);  mutating func resume();  mutating func add(_ swings: [Double], now: Double) -> Bool }   // true: nhắc bây giờ; giờ Unix
@@ -817,6 +829,11 @@ public enum SwingCurve { static func make(_: [MotionSample], around: Double) -> 
 public struct ShotRow { … }
 public enum ShotTable { static func build(session: SessionInfo, strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord],
   positions: [PositionRecord], startT: Double, filmed: Set<String>? = nil) -> [ShotRow] }
+public struct StrokeEdit { sessionID, strokeID, field, value?, was?, tS, editID, updatedAt, takenAt?;  var time: Double;  var key: String }   // một dòng của `stroke_edits`, mục 8
+public struct EditMerge { init(_: [StrokeEdit], strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord], startT: Double, done: [String: Done], clashes: [Clash])
+  labels, outcomes, done, clashes, settled }   // mục 8, Phần sửa từ trang web
+extension WebSession { func laying(_: [StrokeEdit]) -> WebSession;  func current(_: [StrokeEdit]) -> [StrokeEdit];  var playerEdits: [StrokeEdit];  func withoutCurves() -> (session: WebSession, curves: CurveFile) }
+  // phủ phần sửa để xem; phần sửa máy khác đã lấy thì theo dòng `sessions`; loại cú, kết quả người chơi đã ghi, dạng phần sửa để trả vào bản gốc qua EditMerge; tách đường cong ra file riêng
 public enum MissAnalysis { static func run(_: [ShotRow]) -> MissReport }          // BQ4, BQ8
   // cũng trong MissAnalysis: static func fatigue(_: [ShotRow]) -> FatigueReport { verdict, n, sessions, coefficient?, ciLow?, ciHigh?, available, nextLook?, unfinished }   // BQ5
 public struct AdviceStroke { id, t, kind, outcome?, depthM?, runMPS?, way?, isMarked, canWatch, filmed? }                 // mục Lời khuyên; way: id của nhóm, "odd", hoặc trống
@@ -836,6 +853,7 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | File | Khoá |
 |---|---|
 | `motion.json` | `samples: [{t, seq, flags, acc, gyro, gravity, quat}]`, `chunk_index`, `file_base64`, `crc32`, `gaps: [{after_seq, seconds}]` |
+| `recovery.json` | `cases: [{name, files: [base64 của từng chunk, chunk cuối chưa đóng], expected: {sample_count, first_t, last_t, gaps, chunks: [[count, crc32]]}}]`; phải có ca đuôi toàn số 0, mẫu cuối bị cắt dở, giờ không phải số, giờ chạy lùi |
 | `peaks.json` | `cases: [{t, dps, expected}]` |
 | `window.json` | `samples` (như trên), `center`, `expected`, `expected_left` (540 số; tay phải, tay trái) |
 | `claps.json` | `watch: {samples: [{t, acc}], expected}`, `audio: {sample_rate, start_time, samples, onsets, expected}` |
@@ -848,7 +866,7 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `hands.json` | `cases: [{name, declared, mirrored, worn, expected}]`; `declared`, `mirrored`: mỗi đỉnh một dòng xác suất |
 | `model.json` | `windows` (540 số mỗi cửa sổ), `models: {<tên gói>: {version, probabilities}}`; sinh lại bằng lệnh `reference` mỗi khi đổi model trong app |
 | `trial.json` | `cases: [{blocks: [{arm, in, total}], seed, expected: {verdict, diff, p}}]`, `plans: [{blocks_per_arm, seed, expected}]` |
-| `web-export.json` | `note`, `input: {web_player, sessions: [{session, manifest, film, sync, strokes, plays, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so. Buổi không cần Watch thì không có `manifest`, `sync`, `strokes`, `samples` |
+| `web-export.json` | `note`, `input: {web_player, sessions: [{session, manifest, film, sync, strokes, plays, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so. Buổi không cần Watch thì không có `manifest`, `sync`, `strokes`, `samples`. Phải có ca `watch_wrist` khác `device.placement` |
 | `plays.json` | `plays: [{name, hits, strokes, looks: [{t, sees}], from, to, expected}]`, `heart: {readings, probes: [{t, expected}]}`, `usual: {curves, low, high}` |
 | `wrist.json` | `cases: [{name, samples: {t, acc, gyro, gravity}, center, side, hand, expected: {snap_s, wrist, height_deg, roll_deg}}]` (`samples` là các cột, ba kênh sau mỗi mẫu ba số; so sau khi mở gói: vị trí lệch không quá 0.008 m, gia tốc 1 đơn vị, `snap_s` 0.001, góc 1°), `sides: [{force_x, expected}]`, `pack: {points, pull, expected}` |
 | `advice.json` | `cases: [{name, sessions: [{id, t, kind, way, depth_m, run_mps, outcome, marked, can_watch, filmed?}], expected: {lost: {grade, why, need, n, k, tests, top: {scope: kind / zone / way, kind, zone, way, n, k, score} / null, d, lo, hi, p, sessions, same}, next: {do, need, try, kind, zone, way}, review: [[id, lý do]], rates: [{kind, n, known, in, rate}]}}]` (mỗi buổi là các cột, cũ trước; `review`, `rates` của buổi cuối; `score` là bóng mất thêm trước khi chặn dưới), `zones: [{depth_m, expected}]` |
@@ -1031,12 +1049,29 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 | `sessions` | `user_id, session_id, started_at, hash, data, updated_at`; khoá chính `(user_id, session_id)`; `data` là một phần tử `sessions` của mục 7 |
 | `answers` | `user_id` (khoá chính), `hash, data, updated_at`; `data` là `answers` của mục 7 |
 | `removed_sessions` | `user_id, session_id, removed_at`; khoá chính `(user_id, session_id)`: dấu của buổi đã xoá khỏi `sessions` |
+| `stroke_edits` | `user_id, session_id, stroke_id, field, value, was, t_s, edit_id, updated_at, taken_at`; khoá chính `(user_id, session_id, stroke_id, field)`; khoá ngoại tới `sessions`: phần người chơi sửa trên web, một dòng cho một trường của một cú |
 
 - Mỗi người chỉ đọc, ghi, xoá được dòng của mình (row level security). `rpc/delete_account` xoá tài khoản, mọi dòng của nó và các dòng của nó trong nhật ký đăng nhập (`auth.audit_log_entries`, có email).
+- `stroke_edits`: đọc, thêm, sửa được dòng của mình, không xoá được. Bỏ một phần sửa là ghi `value: null`. Xoá buổi, xoá tài khoản thì phần sửa mất theo; gửi lại buổi bằng upsert thì còn nguyên.
+  - `field`: `kind` hoặc `outcome`; `was`: giá trị trong `sessions.data` lúc sửa; `t_s`: `t` của cú. Máy chủ chỉ chặn theo khuôn chữ (`a-z`, `_`, tối đa 32 ký tự; `stroke_id` tối đa 64 byte), không theo danh sách.
+  - Máy chủ ghi `edit_id`, `updated_at`. Mỗi lần thêm hay sửa: `edit_id` mới, `taken_at` về `null` (đang chờ iPhone lấy).
+  - `PATCH` có `taken_at` mới chỉ đánh dấu đã lấy, bằng giờ máy chủ; mọi trường khác trong thân bị bỏ qua.
+  - Mỗi tài khoản tối đa 20,000 dòng; đầy thì không thêm được, vẫn sửa được dòng đã có.
 - Giới hạn: một buổi 3 MB (tính trên chữ của `jsonb`, dài hơn lúc gửi vì có dấu cách: 1,000 cú trong 2 giờ là khoảng 1.3 MB, 1,500 cú 1.9 MB), `answers` 200 KB, `live` 20 KB; mỗi tài khoản 40 MB buổi trên đĩa và 5,000 buổi, đầy thì không thêm được buổi mới nhưng vẫn sửa được buổi cũ, tới 45 MB. Dòng không dài ra thì lúc nào cũng sửa được.
 - Buổi có sổ riêng trên iPhone bị hỏng thì không gửi, vì không biết nó thuộc tài khoản nào; các buổi khác vẫn gửi.
-- `hash`: 16 ký tự đầu của SHA-256 (hex) của `data` như đã gửi. iPhone gửi buổi có `hash` khác lần gửi trước, bằng upsert theo khoá chính, nên gửi lại không tạo dòng trùng.
+- `hash`: 16 ký tự đầu của SHA-256 (hex) của `data` như đã gửi. iPhone gửi buổi có `hash` khác lần gửi trước.
+- Buổi chưa biết máy chủ có hay chưa: upsert theo khoá chính, nên gửi lại không tạo dòng trùng. Buổi máy chủ đã nhận: `PATCH`; không trúng dòng nào nghĩa là vừa bị xoá trên web, ghi `isRemoved`.
+- Gửi lúc nào (`CloudCenter.plan`):
+  - Buổi vừa xem trực tiếp: ngay khi phân tích xong. Buổi web chưa có: 4 giây sau thay đổi cuối.
+  - Sửa buổi đã có trên web: 30 giây sau lần sửa cuối, để nhiều lần sửa đi chung một lượt; sửa liên tục thì chậm nhất 120 giây sau lần đầu.
+  - Rời app, mở app, có mạng lại, bấm Đồng bộ ngay: gửi ngay. Camera hoặc màn Xem trực tiếp đang mở: 30 giây sau xem lại.
+- Lỗi khi gửi:
+  - 400, 409, 413, 422: máy chủ không nhận riêng buổi ấy; bỏ qua cho tới khi buổi đổi hoặc người chơi bấm Đồng bộ ngay.
+  - Từ 500 trở lên: gửi tiếp các buổi khác và `answers`, rồi thử lại buổi ấy như khi mất mạng.
+  - Không có trả lời: dừng lượt. Thử lại sau 30 giây, rồi gấp đôi, nhiều nhất một giờ.
+- `cloud.json` (sổ đồng bộ) hỏng: đổi tên thành `cloud.json.damaged`, ghi nhật ký, báo phiên đăng nhập đã hết. Đăng nhập và đồng ý lại thì mọi buổi được so và gửi lại từ đầu.
 - Buổi xoá trên iPhone thì xoá dòng, rồi bỏ dấu của buổi ấy; đang mất mạng thì nhớ lại để xoá sau. Nhờ vậy buổi gửi lại từ Watch vẫn lên web. Buổi đã bị xoá trên web từ trước thì dấu được giữ. Gộp hai buổi cũng xoá một dòng theo cách này.
+  - Hai iPhone cùng giữ một buổi: xoá ở máy này thì máy kia coi là đã xoá trên web, giữ buổi và không tự gửi lại.
 - Buổi xoá trên web (nút Delete from web ở trang Session) thì chỉ dòng ấy mất, buổi trên iPhone còn nguyên và không tự gửi lại, kể cả từ app vừa cài lại hay iPhone khác, cho tới khi người chơi bấm Gửi lại lên web.
   - Máy chủ tự ghi dấu khi một dòng `sessions` bị xoá, và tự bỏ dấu khi dòng ấy được thêm lại; web không gửi thêm yêu cầu nào. Mỗi tài khoản giữ 5,000 dấu mới nhất. Người dùng chỉ đọc và bỏ được dấu của mình, không tự ghi.
   - Đầu mỗi lần đồng bộ iPhone hỏi mọi `session_id` đang có; buổi máy chủ từng nhận mà nay không còn thì ghi `isRemoved`, không gửi lại và không tính vào `answers`.
@@ -1062,6 +1097,18 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 - Không gửi video, tiếng, mẫu cảm biến gốc.
 - Token nằm trong Keychain (iPhone, không theo bản sao lưu sang máy khác), `localStorage` (web). Mật khẩu không được lưu.
 - Link trong email của một tài khoản khác với tài khoản đang mở trên web thì không đổi tài khoản đang mở.
+
+### Phần sửa từ trang web
+
+Một phần sửa (`StrokeEdit`) đổi một trường của một cú: `field` là `kind` hoặc `outcome`; `value: null` là bỏ phần sửa; `was` là giá trị trong dòng `sessions` lúc sửa; `edit_id` đổi ở mỗi lần sửa. `EditMerge` ghép chúng vào `labels.json`, `outcomes.json`, từ cũ tới mới:
+
+- `field` hay `value` không hiểu (kể cả `kind` là `none`, `unknown`): để yên, không coi là xong.
+- Phần sửa đã có `taken_at` (một iPhone khác đã lấy và đã gửi lại buổi): iPhone còn lại lấy giá trị đang có trong dòng `sessions`, với giờ của phần sửa, không lấy `value`; người chơi có thể đã đổi tiếp ở máy kia. Giá trị trong dòng đổi nữa thì lấy tiếp. Cú không còn trong dòng thì bỏ qua.
+- `edit_id` đã làm rồi (`done`): không làm lại, dù người chơi đã đổi cú ấy về sau.
+- Tìm cú: đúng id; không có thì cú gần `t_s` nhất, cách dưới 0.25 s, mà không phần sửa nào gọi đúng id. Cặp gần nhau nhất ghép trước, mỗi cú một lần; cả hai trường của một cú luôn tới cùng một cú. Không có nữa thì giữ id cũ.
+- Máy đang có đúng `value`: không ghi gì. Máy chưa có gì, đang có `was`, hoặc đang có giá trị lấy từ phần sửa trước: lấy của web.
+- Còn lại là hai bên cùng sửa: giờ sau thắng, bằng giờ thì giữ của máy; giá trị kia nằm trong `clashes` để người chơi chọn lại.
+- Lấy của web: nhãn có `author: "web"`. `null` thì xoá kết quả, hoặc xoá nhãn để về loại app đoán; cú app không tự tìm ra thì giữ nhãn, vì bỏ nhãn là mất cú.
 
 ### Trực tiếp lên web
 

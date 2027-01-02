@@ -69,17 +69,28 @@ extension CloudLedger {
 actor CloudLedgerStore {
     private let url: URL
     private var known: CloudLedger?
+    /// The file could not be read and a new one was begun, so nobody knows any more who was signed in.
+    private(set) var wasDamaged = false
 
     init(url: URL) { self.url = url }
 
-    /// Throws while the file cannot be opened, as before the first unlock of the phone. A damaged one starts anew: everything is sent once more.
+    /// Throws while the file cannot be opened, as before the first unlock of the phone. A damaged one is put aside and starts anew: everything is sent once more.
     func read() throws -> CloudLedger {
         if let known { return known }
         guard FileManager.default.fileExists(atPath: url.path) else { return CloudLedger() }
         let data = try Data(contentsOf: url)
-        let ledger = (try? TennisJSON.decode(CloudLedger.self, from: data)) ?? CloudLedger()
-        known = ledger
-        return ledger
+        do { known = try TennisJSON.decode(CloudLedger.self, from: data) } catch {
+            Log.fail(.cloud, "read the ledger", error)
+            keepDamaged()
+            (known, wasDamaged) = (CloudLedger(), true)
+        }
+        return known ?? CloudLedger()
+    }
+
+    private func keepDamaged() {
+        let kept = url.appendingPathExtension("damaged")
+        try? FileManager.default.removeItem(at: kept)
+        do { try FileManager.default.moveItem(at: url, to: kept) } catch { Log.fail(.cloud, "keep the damaged ledger", error) }
     }
 
     @discardableResult

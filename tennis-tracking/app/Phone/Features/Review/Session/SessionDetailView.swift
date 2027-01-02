@@ -36,13 +36,13 @@ struct SessionDetailView: View {
             .navigationDestination(item: $route, destination: destination)
             .sheet(item: $sheet, content: sheetContent)
             .carriesOut($request, for: model, onReplaced: onReplaced)
-            .asksToDelete($deleting) { _ in delete() }
+            // The Watch's own recording came while this one was on screen, and the two were joined.
+            .onChange(of: model.app.replaced[model.sessionID], initial: true) { if let id = $1 { onReplaced(id) } }
+            .asksToDelete($deleting, cloud: model.app.cloud) { _ in delete() }
             .confirmationDialog("Chỉ xoá video?", isPresented: $asksToDeleteVideo, titleVisibility: .visible) {
                 Button("Xoá video, giữ số liệu", role: .destructive, action: deleteVideo)
             } message: {
-                let open = model.items.filter(\.isToRecord).count
-                Text(isFilmOnly ? "App vẫn nhớ lúc nào có bóng. Bạn không xem lại hình được nữa." : "Cú đánh, chỗ đứng và kết quả vẫn còn, vẫn được tính trong mục Trả lời. Bạn không xem lại hình được nữa."
-                     + (open == 0 ? "" : " Còn \(open) cú chưa chấm, xoá rồi thì không xem lại để chấm được."))
+                Text(DeletionWarning.video(model.state, isFilmOnly: isFilmOnly, open: model.items.filter(\.isToRecord).count))
             }
             .errorAlert("Có lỗi", message: Bindable(model).error)
     }
@@ -100,8 +100,7 @@ struct SessionDetailView: View {
                 }
                 Button("Gửi cả buổi sang Mac", systemImage: "square.and.arrow.up") { sheet = .share }
                 Button("Lưu vào Tệp", systemImage: "folder") { sheet = .export }
-                // Before that the app still needs the film itself.
-                if model.videoURL != nil, model.state == .done {
+                if model.canDeleteVideo(model.state) {
                     Button("Chỉ xoá video, giữ số liệu", systemImage: "video.slash") { asksToDeleteVideo = true }
                 }
                 Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { deleting = model.card }

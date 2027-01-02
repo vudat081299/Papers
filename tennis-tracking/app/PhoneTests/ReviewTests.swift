@@ -131,6 +131,16 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(SessionComparison.make(current: "s20", sessions: before + [otherHand]).map(\.metric), [.rate(.forehand)])
         let mixed = before.map { SessionRows(info: info($0.info.sessionID == "s1" ? 1 : 2, drill: "chéo sân", wrist: .left), rows: $0.rows) }
         XCTAssertEqual(SessionComparison.make(current: "s20", sessions: mixed + [now])[1].earlier.count, 0)
+
+        // The racket in the other hand is another stroke, also where the swing says nothing.
+        let otherRacket = before.map { session in
+            var session = session
+            session.info.racketHand = .left
+            return session
+        }
+        let lonely = SessionComparison.make(current: "s20", sessions: otherRacket + [now])
+        XCTAssertEqual(lonely.map(\.earlier.count), [0, 0, 0])
+        XCTAssertEqual(SessionComparison.make(current: "s20", sessions: otherRacket + before + [now]).map(\.verdict), made.map(\.verdict))
     }
 
     func testTrialShowsNothingBeforeTheEnd() {

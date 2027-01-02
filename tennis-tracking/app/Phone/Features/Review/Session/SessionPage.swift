@@ -120,7 +120,7 @@ struct SessionPage: View {
             CardFrame {
                 Button { onOpen(.quality) } label: { DataQualityLabel(quality: DataQuality(bundle)) }.buttonStyle(.row)
                 if !model.rejected.isEmpty {
-                    Button { onOpen(.rejected) } label: { RowLabel("Nhịp không tính là cú", symbol: "nosign", tint: Palette.signGrey, value: "\(model.rejected.count)") }
+                    Button { onOpen(.rejected) } label: { RowLabel("Nhịp bị loại", symbol: "nosign", tint: Palette.signGrey, value: "\(model.rejected.count)") }
                         .buttonStyle(.row)
                 }
             }

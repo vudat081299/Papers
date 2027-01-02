@@ -91,21 +91,38 @@ struct AnalysisPipeline: Sendable {
         progress(0)
         let id = bundle.info.sessionID
         let samples = try await repository.motion(id)
-        guard let videoStart = bundle.videoStart, let watchStart = samples.first?.t else { throw CocoaError(.fileReadCorruptFile) }
+        guard let watchStart = samples.first?.t else { throw CocoaError(.fileReadCorruptFile) }
+        // Otherwise a damaged film would take the strokes of the Watch with it.
+        guard let videoStart = bundle.videoStart, let sounds = try await heard(bundle, from: videoStart, progress: progress) else {
+            return try await settle(SyncRecord(a: 1, b: 0, status: .failed), .noVideoSound, session: id)
+        }
         let peaks = StrokeDetector.peaks(t: samples.map(\.t), dps: samples.map(\.gyroDPS))
-        let sounds = try await listen(bundle, from: videoStart, progress: progress)
         // Heard once for both steps; with the strokes the plays are worked out again.
         if let plays = PlaySearch.file(hits: sounds.hits, in: bundle) { try await repository.write(plays, SessionStore.File.plays, session: id) }
         let starts = SyncResolver.Starts(watch: watchStart, video: videoStart, watchClock: bundle.manifest?.clockOffset, videoClock: bundle.work.clock)
         let result = SyncResolver.resolve(watchClaps: ClapFinder.watch(samples: samples), videoClaps: sounds.claps, watchStrokes: peaks.map { samples[$0].t },
                                           videoHits: sounds.hits, starts: starts)
+        try await settle(result.record, result.failure, session: id)
+    }
+
+    private func settle(_ record: SyncRecord, _ failure: SyncFailure?, session id: String) async throws {
         // First, because the strokes on disk still carry the video times of the old match.
         try await repository.updateWork(id) {
-            $0.syncFailure = result.failure
+            $0.syncFailure = failure
             $0.namesStale = true
         }
-        try await repository.write(result.record, SessionStore.File.sync, session: id)
-        Log.note(.analysis, "clocks \(result.record.status.rawValue), \(result.record.anchors.count) anchors" + (result.failure.map { ", \($0.rawValue)" } ?? ""))
+        try await repository.write(record, SessionStore.File.sync, session: id)
+        Log.note(.analysis, "clocks \(record.status.rawValue), \(record.anchors.count) anchors" + (failure.map { ", \($0.rawValue)" } ?? ""))
+    }
+
+    /// `nil` when the film cannot be read: the strokes tell most of it, and the player may try again.
+    private func heard(_ bundle: SessionBundle, from start: Double, progress: @Sendable (Double) -> Void) async throws -> AudioTrackReader.Sounds? {
+        do {
+            return try await listen(bundle, from: start, progress: progress)
+        } catch where !(error is CancellationError) && !Task.isCancelled {
+            Log.fail(.analysis, "listen to the film", error)
+            return nil
+        }
     }
 
     private func listen(_ bundle: SessionBundle, from start: Double, progress: @Sendable (Double) -> Void) async throws -> AudioTrackReader.Sounds {
@@ -120,12 +137,7 @@ struct AnalysisPipeline: Sendable {
         guard let start = bundle.videoStart else { return }
         var hits = bundle.plays?.hits
         if hits == nil {
-            do {
-                hits = try await listen(bundle, from: start, progress: progress).hits
-            } catch where !(error is CancellationError) && !Task.isCancelled && !bundle.isFilmOnly {
-                // The strokes tell most of it, and places can still be worked out.
-                Log.fail(.analysis, "listen for the ball", error)
-            }
+            hits = bundle.isFilmOnly ? try await listen(bundle, from: start, progress: progress).hits : try await heard(bundle, from: start, progress: progress)?.hits
         }
         guard let plays = PlaySearch.file(hits: hits ?? [], in: bundle) else { return }
         try await repository.write(plays, SessionStore.File.plays, session: bundle.info.sessionID)
