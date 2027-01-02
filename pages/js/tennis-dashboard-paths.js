@@ -203,7 +203,7 @@
       c.restore();
     }
     /** Đồng hồ đứng riêng ở góc: đặt lên đường đi thì che mất chỗ cần xem. */
-    function gauge(c, col) { var size = U.Kit.clamp(cv.w * .055, 24, 42); U.drawWatch(c, W.view(now[0], now[1]), d.watch, { x: 2.15 * size + 26, y: 2.15 * size + 20, size: size, col: col }); }
+    function gauge(c, col) { var size = U.Kit.clamp(cv.w * .065, 24, 50); U.drawWatch(c, W.view(now[0], now[1]), d.watch, { x: 2.15 * size + 26, y: 2.15 * size + 20, size: size, col: col }); }
     function bridge(c, main, col) {
       var p = main.slice(0, 2).map(function (m) { var i = U.Kit.clamp(Math.round((d.mark.t - m.f.from) / m.f.step), 0, m.f.n - 1); return [m.q[3 * i], m.q[3 * i + 1]]; }), at = out([(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], 30);
       c.strokeStyle = col.ink; c.lineWidth = 2; c.beginPath(); line(c, p[0], p[1]); c.stroke();
