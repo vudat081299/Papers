@@ -18,7 +18,7 @@ const file = (sessions, o) => JSON.stringify(Object.assign({ kind: 'tennis-track
 
 /* File hỏng */
 is('trống', code('  '), 'empty'); is('không phải JSON', code('PK\u0003\u0004abc'), 'binary'); is('chữ thường', code('hello'), 'binary'); is('đứt giữa chừng', code(file([ses('a', '2026-12-01T00:00:00Z', [])]).slice(0, 90)), 'json');
-is('JSON khác', code('{"a":1}'), 'kind'); is('mảng', code('[1]'), 'kind'); is('thiếu schema', code(file([], { schema: undefined })), 'schema'); is('schema mới hơn', code(file([], { schema: 5 })), 'version'); is('schema 3 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 3 })), 'ok'); is('schema 2 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 2 })), 'ok');
+is('JSON khác', code('{"a":1}'), 'kind'); is('mảng', code('[1]'), 'kind'); is('thiếu schema', code(file([], { schema: undefined })), 'schema'); is('schema mới hơn', code(file([], { schema: 6 })), 'version'); is('schema 3 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 3 })), 'ok'); is('schema 2 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 2 })), 'ok');
 is('sessions không phải mảng', code(file({})), 'schema'); is('không buổi nào', code(file([])), 'none'); is('mọi buổi đều thiếu', code(file([{ session_id: 'a' }, null])), 'broken'); is('có BOM', code('\ufeff' + file([ses('a', '2026-12-01T00:00:00Z', [])])), 'ok');
 
 /* Thiếu trường, khoá lạ */
@@ -286,7 +286,10 @@ is('cú thật: không bỏ gì, không phải dựng sẵn', [R.skipped, R.synt
 is('cú thật: không bịa', [wrong(hits, s => ['outcome', 'x', 'y', 'run_mps', 'depth_m', 'bpm', 'confidence'].some(k => s[k] !== null)), wrong(JR.sessions, s => ['track', 'heart', 'plays', 'energy_kcal', 'film_s', 'sync_status', 'gap_s'].some(k => s[k] !== null) || s.synthetic || s.blocks.length)], [0, 0]);
 is('cú thật: ghi nguồn, ghi không phải Apple Watch', wrong(JR.sessions, s => !/Not an Apple Watch.*CC BY 4\.0/.test(s.devices[0].note)), 0);
 is('hai bộ: đường cổ tay dài 272, tốc độ là đỉnh đường cong', [...J2, ...hits].filter(s => s.wrist !== null && s.wrist.length !== 272 || s.curve !== null && (s.curve.length !== 101 || Math.abs(s.curve[50] - s.swing_dps) > .1 * s.swing_dps)).length, 0); is('hai bộ: gần như cú nào cũng có đường', [J2, hits].map(list => wrong(list.filter(s => s.swing_dps !== null), s => !s.wrist) < .03 * list.length), [true, true]);
-is('cỡ file dưới trần', [sizeOf('sample') < 4e6, sizeOf('real') < 1e6], [true, true]);
+const worn = kind => W.watch(R.sessions.flatMap(s => s.strokes.filter(k => k.kind === kind))), say = w => [w.face, w.crown, w.top].map(W.side);
+is('đồng hồ của cú thật: cú thuận, giao bóng mỗi loại gần như một hướng', ['forehand', 'overhead'].map(k => (w => [w.steady, w.off < 25, ...say(w)])(worn(k))), [[true, true, 'Down', 'Right', 'Backward'], [true, true, 'Backward', 'Up', 'Left']]);
+is('đồng hồ: ít cú thì không vẽ, mỗi cú một hướng thì không có hướng chung, hai phía thì nói cả hai', (up => [W.watch(up.slice(0, 7)), W.watch(up).off, W.watch(up.map((k, i) => i % 2 ? k : { face: [0, 0, -1], top: [1, 0, 0] }).slice(0, 9)).steady, W.side([.6, 0, -.8])])(Array(9).fill({ face: [0, 0, 1], top: [0, 1, 0] })), [null, 0, false, 'Down and right']);
+is('cỡ file dưới trần', [sizeOf('sample') < 4.2e6, sizeOf('real') < 1e6], [true, true]);
 
 /* Khung trang: file script có thật và không file nào bị bỏ quên; loại cú không trùng màu hỏng, màu vào; thử nghiệm chưa xong không lộ cách mới */
 const page = fs.readFileSync(root + 'tennis-dashboard.html', 'utf8'), linked = [...page.matchAll(/js\/(tennis-dashboard-[\w-]+\.js)/g)].map(m => m[1]), onDisk = fs.readdirSync(root + 'js').filter(f => /^tennis-dashboard-/.test(f));

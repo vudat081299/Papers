@@ -333,7 +333,7 @@ final class FixtureTests: XCTestCase {
 
     func testWrist() throws {
         struct Samples: Decodable { let t: [Double]; let acc, gyro, gravity: [Vec3] }
-        struct Expected: Decodable { let snap_s: Double?; let wrist: String?; let height_deg, roll_deg: Int? }
+        struct Expected: Decodable { let snap_s: Double?; let wrist: String?; let height_deg, roll_deg: Int?; let face, top: [Double]? }
         struct Case: Decodable { let name: String; let samples: Samples; let center: Double; let side: Int; let hand: Hand; let expected: Expected }
         struct Side: Decodable { let force_x: [Float]; let expected: Int }
         struct Pack: Decodable { let points: [[Double]]; let pull: [Double]; let expected: String }
@@ -349,6 +349,10 @@ final class FixtureTests: XCTestCase {
             assertClose(made.snapS, item.expected.snap_s, 0.001, item.name + " snap")
             same(made.heightDeg, item.expected.height_deg, item.name + " height")
             same(made.rollDeg, item.expected.roll_deg, item.name + " roll")
+            for (mine, theirs) in [(made.face, item.expected.face), (made.top, item.expected.top)] {
+                XCTAssertEqual(mine?.count, theirs?.count, item.name)
+                for (a, b) in zip(mine ?? [], theirs ?? []) { assertClose(a, b, 0.02, item.name + " Watch") }
+            }
             guard let text = made.wrist, let expected = item.expected.wrist else { XCTAssertEqual(made.wrist, item.expected.wrist, item.name); continue }
             XCTAssertEqual(text.count, expected.count)
             let (mine, theirs) = (try XCTUnwrap(WristPath(packed: text)), try XCTUnwrap(WristPath(packed: expected)))
@@ -571,15 +575,15 @@ final class FixtureTests: XCTestCase {
               case .object(let session)? = sessions.first, case .list(let strokes)? = session["strokes"], case .object(let stroke)? = strokes.first else {
             return XCTFail("not an export")
         }
-        XCTAssertEqual(TennisConfig.webSchema, 4)
+        XCTAssertEqual(TennisConfig.webSchema, 5)
         XCTAssertEqual(session.keys.sorted(), [
             "blocks", "curve_from_s", "curve_step_s", "devices", "distance_watch_m", "drill", "duration_s", "energy_kcal", "film_paused_s", "film_s", "gap_s",
             "heart", "measures_swing", "phone_model", "player_id", "plays", "racket_hand", "session_id", "started_at", "strokes", "sync_status", "synthetic", "track",
             "watch_model", "watch_wrist", "wrist_from_s", "wrist_step_s"
         ])
         XCTAssertEqual(stroke.keys.sorted(), [
-            "bpm", "confidence", "corrected", "curve", "depth_m", "filmed", "height_deg", "id", "kind", "marked", "model_kind", "outcome", "roll_deg", "run_mps",
-            "snap_s", "swing_dps", "t", "wrist", "x", "y"
+            "bpm", "confidence", "corrected", "curve", "depth_m", "face", "filmed", "height_deg", "id", "kind", "marked", "model_kind", "outcome", "roll_deg", "run_mps",
+            "snap_s", "swing_dps", "t", "top", "wrist", "x", "y"
         ])
     }
 

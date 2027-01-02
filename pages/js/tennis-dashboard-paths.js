@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-paths.js — vẽ đường cổ tay (TD.wrist) trên canvas 2D: xoay được, hoặc khung nhỏ đứng yên. Mọi đường đặt trùng nhau ở lúc giật.
    U.paths(chỗ đặt, {label, h: px hoặc fn(w), still}) → {update(cảnh), look('3d' | 'behind' | 'side' | 'above', ngay?), draw(), name}
-     cảnh = {hand, ghosts: [cú], lines: [Line], bounds: U.pathBounds(…), scale: px mỗi mét (bỏ trống: vừa khung; bounds có view thì vừa đúng góc nhìn ấy), mark: {t, text} | null, blind: cú đang chọn không thấy giật, gốc là lúc xoay nhanh nhất: chấm rỗng}
+     cảnh = {hand, ghosts: [cú], lines: [Line], bounds: U.pathBounds(…), scale: px mỗi mét (bỏ trống: vừa khung; bounds có view thì vừa đúng góc nhìn ấy), mark: {t, text} | null, watch: W.watch(…) | null: vẽ đồng hồ ở góc trên bên trái, xoay cùng hình, blind: cú đang chọn không thấy giật, gốc là lúc xoay nhanh nhất: chấm rỗng}
      Line = {path, color: token hay màu CSS | null (null: tô theo độ giật), dash, width, dim, edge: viền màu chữ, arrow: có mũi tên tiếp tuyến, parts: [{from, to}] đoạn được tô nền, s: cú}
      ghosts: từng cú, nét mảnh. mark: ở giây t nối hai đường đầu tiên bằng một vạch có chữ.
    U.wristPath(cú): W.path, giữ lại. U.pathBounds(các path, view?) → {mid: [x, y, z], r, low, w, h}: khung chứa gần hết các đường; w, h: bề rộng, cao khi nhìn từ view. U.heat(phần tử) → dãy màu từ nhạt tới chỗ giật.
@@ -198,9 +198,12 @@
         }
         place(c, col, names.concat(put));
       }
+      if (d.watch) gauge(c, col);
       ruler(c, col);
       c.restore();
     }
+    /** Đồng hồ đứng riêng ở góc: đặt lên đường đi thì che mất chỗ cần xem. */
+    function gauge(c, col) { var size = U.Kit.clamp(cv.w * .055, 24, 42); U.drawWatch(c, W.view(now[0], now[1]), d.watch, { x: 2.15 * size + 26, y: 2.15 * size + 20, size: size, col: col }); }
     function bridge(c, main, col) {
       var p = main.slice(0, 2).map(function (m) { var i = U.Kit.clamp(Math.round((d.mark.t - m.f.from) / m.f.step), 0, m.f.n - 1); return [m.q[3 * i], m.q[3 * i + 1]]; }), at = out([(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], 30);
       c.strokeStyle = col.ink; c.lineWidth = 2; c.beginPath(); line(c, p[0], p[1]); c.stroke();

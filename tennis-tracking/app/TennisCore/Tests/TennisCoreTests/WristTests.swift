@@ -133,6 +133,14 @@ final class WristTests: XCTestCase {
         XCTAssertNil(before.remainder(for: strokes([6])))
     }
 
+    func testAFileFromBeforeTheWatchWasDrawnIsMadeAgainButKeepsItsPaths() {
+        let events = strokes([5])
+        var file = CurveFile(strokes: events, samples: samples(seconds: 10, strokes: [5]), hand: .right, measuresPath: true)
+        file.wristHoldS = nil
+        XCTAssertFalse(file.holds(events))
+        XCTAssertEqual(file.remainder(for: events), file)
+    }
+
     /// A row over 3 MB of `jsonb` text is refused by the server. Postgres puts a space after every comma and colon.
     func testTheLongestRowFitsTheServer() throws {
         let count = TennisConfig.webWristMaxStrokes
@@ -140,7 +148,7 @@ final class WristTests: XCTestCase {
             StrokeEvent(eventID: UUID().uuidString.lowercased(), tWatch: 100 + Double($0) * 4.8, tVideo: 100 + Double($0) * 4.8, peakDPS: 1999,
                         kind: .forehandVolley, confidence: 0.123)
         }
-        let path = WristRecord(snapS: -0.123, wrist: String(repeating: "A", count: 272), heightDeg: -88, rollDeg: -178)
+        let path = WristRecord(snapS: -0.123, wrist: String(repeating: "A", count: 272), heightDeg: -88, rollDeg: -178, face: [-0.57, -0.58, -0.59], top: [-0.57, -0.58, -0.59])
         let curves = CurveFile(curves: events.map { .init(eventID: $0.eventID, tWatch: $0.tWatch, curve: [Int?](repeating: 1888, count: 101), path: path) })
         var motion = manifest([])
         (motion.sampleCount, motion.lastT) = (720_000, 7300)

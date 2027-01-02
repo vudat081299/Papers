@@ -32,8 +32,8 @@
       var box = h('span', { class: 'td-mini__box' }), b = h('button', { class: 'td-mini', type: 'button', 'aria-pressed': 'false', onclick: function () { turnTo(v[0]); } }, [box, h('span', { lang: 'en' }, v[1])]);
       return { name: v[0], el: b, fig: U.paths(box, { still: true, label: 'Wrist path seen from ' + v[0], h: function (w) { return Math.round(Math.min(w * .7, 170)); } }) };
     });
-    var picked = h('div', { class: 'td-sel', 'aria-live': 'polite' });
-    big.stage.after(h('div', { class: 'td-minis', role: 'group', 'aria-label': 'Three flat views' }, minis.map(function (m) { return m.el; })), picked);
+    var picked = h('div', { class: 'td-sel', 'aria-live': 'polite' }), worn = U.watchRow(), watch = null;
+    big.stage.after(h('div', { class: 'td-minis', role: 'group', 'aria-label': 'Three flat views' }, minis.map(function (m) { return m.el; })), picked, worn.el);
     big.foot.append(h('span', { class: 'td-ramp td-ramp--pull', lang: 'en' }, ['Gentle', h('i', { 'aria-hidden': 'true' }), 'Jolt']), h('span', { class: 'td-key', lang: 'en' }, [h('i', { class: 'is-into' }), 'Before the jolt']), h('span', { class: 'td-key', lang: 'en' }, [h('i', { class: 'is-after' }), 'After']), h('span', { class: 'td-key', lang: 'en' }, [h('i', { class: 'is-way' }), 'Direction of the hand']));
     big.note(L.heat);
     knows.stage.append(h('dl', { class: 'td-proof' }, [['Measured', 'measured'], ['Estimated', 'estimated'], ['Not known', 'unknown']].map(function (r) { return h('div', null, [h('dt', { class: 'k-chip k-chip--outline', lang: 'en' }, r[0]), h('dd', null, L[r[1]])]); })));
@@ -58,6 +58,7 @@
       groups.mark(p);
       big.title.replaceChildren(U.KIND[v.kind].label + ' ', U.swingBadge(p), ' ' + U.swingName(p));
       listing.update(v, p, list);
+      watch = W.watch(p.strokes); worn.update(watch, p.mean);
       if (moved) versus.update(v, p, st.one && st.one.session);
       redraw();
     }
@@ -65,9 +66,9 @@
       var s = TD.app.sel, on = has(what === 'group' ? part.strokes : view[what], s) ? s : null, ghosts = what === 'group' ? U.some(part.strokes, MANY) : view[what], lines = [], scene;
       if (part.mean) lines.push({ path: part.mean, width: on ? 6 : 8, arrow: true, dim: !!on });
       if (on) lines.push({ path: U.wristPath(on), width: 5, arrow: true, edge: true });
-      scene = { hand: view.hand, blind: !!on && on.snap == null, ghosts: ghosts, lines: lines, bounds: U.pathBounds(U.some(part.strokes, MANY).concat(on ? [on] : []).map(U.wristPath)) };
+      scene = { hand: view.hand, watch: watch && watch.steady ? watch : null, blind: !!on && on.snap == null, ghosts: ghosts, lines: lines, bounds: U.pathBounds(U.some(part.strokes, MANY).concat(on ? [on] : []).map(U.wristPath)) };
       fig.update(scene);
-      minis.forEach(function (m) { m.fig.update(Object.assign({}, scene, { ghosts: [], bounds: U.pathBounds(lines.length ? lines.map(function (l) { return l.path; }) : ghosts.map(U.wristPath), W.VIEWS[m.name](view.hand)), lines: lines.map(function (l) { return Object.assign({}, l, { width: l.width * .6 }); }) })); m.fig.look(m.name, true); });
+      minis.forEach(function (m) { m.fig.update(Object.assign({}, scene, { watch: null, ghosts: [], bounds: U.pathBounds(lines.length ? lines.map(function (l) { return l.path; }) : ghosts.map(U.wristPath), W.VIEWS[m.name](view.hand)), lines: lines.map(function (l) { return Object.assign({}, l, { width: l.width * .6 }); }) })); m.fig.look(m.name, true); });
       tell(on, ghosts); listing.draw();
     }
     function tell(s, ghosts) {

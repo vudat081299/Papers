@@ -534,6 +534,10 @@
     "down": "đi xuống {deg}°",
     "level": "đi ngang"
    },
+   "watch": {
+     "note": "Trung bình {n} cú, đo ngay trước lúc giật; một nửa số cú lệch dưới {deg}°. Vẽ với núm xoay ở bên phải màn hình.",
+     "loose": "{n} cú này mỗi cú đồng hồ quay một hướng (một nửa lệch quá {deg}°), nên chưa có hướng chung để vẽ."
+   },
    "heat": "Đậm nhất là chỗ gia tốc giật mạnh nhất trong chính đường này, thường là lúc bóng chạm vợt. Đừng so độ đậm giữa hai cú. Acceleration là gia tốc lớn nhất của cổ tay quanh lúc ấy, đã bỏ trọng lực; số này dễ thấp hơn thật, nên đừng dựa vào nó để nói cú nào mạnh hơn.",
    "pick": "Đường đậm là trung bình, đường mảnh là từng cú. Bấm một đường để đặt cú ấy cạnh trung bình.",
    "pickSome": "Đường đậm là trung bình, đường mảnh là {shown} trong {n} cú. Bấm một đường để đặt cú ấy cạnh trung bình.",

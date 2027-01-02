@@ -2,6 +2,8 @@
    Đơn vị mét. Gốc là lúc giật (cú không thấy giật: lúc cổ tay xoay nhanh nhất); y là hướng cổ tay đi ngay trước đó, z lên trời, x sang phải. Không phải hướng lưới. Người thuận trái không bị lật gương.
    W.path(cú) → {n, from, step, zero, p, pull, snap} hoặc null; p: Float32Array 3 số mỗi điểm, pull: gia tốc (g) mỗi điểm, zero: điểm ở gốc, snap: có thấy giật không. Cú phải có .s (buổi).
    W.at(path, giây) → {p: [x, y, z], pull}. W.mean(các cú) → path thêm {count, off: [khoảng cách thường gặp tới trung bình, m]}. W.apart(path, path) → [m]. W.measure(path) → {speed, lift, way, pull}. W.pull(cú) → gia tốc ấy, g, hoặc null khi không có đường. W.heat(path) → [0–1] để tô màu. W.turn(cú) → tốc độ xoay lúc vào bóng, °/s, hoặc null.
+   W.watch(các cú) → {face, crown, top: [x, y, z] dài 1, n, off: nửa số cú lệch dưới từng này độ, steady} hoặc null khi dưới LEAST cú có số đo. steady false: mỗi cú một hướng, không có hướng chung để vẽ.
+   W.angle(a, b) → độ giữa hai hướng. W.aim(path) → hướng tay đi ngay trước lúc giật. W.side(hướng) → 'Down and right'.
    W.view(quay, ngửa) → hàm (x, y, z) → [ngang, đứng lên, xa]; W.VIEWS: behind, side, above; side nhận tay cầm vợt. */
 (function (root) {
   'use strict';
@@ -88,6 +90,33 @@
     return function (x, y, z) { var u = x * c + y * s, far = y * c - x * s; return [u, z * cp + far * sp, far * cp - z * sp]; };
   };
   W.VIEWS = { behind: function () { return [0, 0]; }, side: function (hand) { return [hand === 'left' ? -90 : 90, 0]; }, above: function () { return [0, 90]; } };
+
+  /* ---------- đồng hồ quay về phía nào ngay trước lúc giật (SPEC, mục 4 “Đường cổ tay”): cùng trục với đường ---------- */
+  var LEAST = 8, LOOSE = 45, SIDES = [['Right', 'Left'], ['Ahead', 'Backward'], ['Up', 'Down']];
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function unit(a) { var l = Math.sqrt(dot(a, a)) || 1; return a.map(function (v) { return v / l; }); }
+  function less(a, b, k) { return a.map(function (v, i) { return v - k * b[i]; }); }
+  function frame(face, top) { face = unit(face); top = unit(less(top, face, dot(top, face))); return { face: face, top: top, crown: cross(top, face) }; }
+  /** Xoay bao nhiêu độ thì từ tư thế này sang tư thế kia. */
+  function turn(a, b) { return Math.acos(Math.max(-1, Math.min(1, (dot(a.face, b.face) + dot(a.top, b.top) + dot(a.crown, b.crown) - 1) / 2))) * DEG; }
+
+  W.watch = function (strokes) {
+    var all = strokes.filter(function (s) { return s.face && s.top; }).map(function (s) { return frame(s.face, s.top); }), sum = { face: [0, 0, 0], top: [0, 0, 0] }, mean, off;
+    if (all.length < LEAST) return null;
+    all.forEach(function (f) { ['face', 'top'].forEach(function (k) { sum[k] = less(sum[k], f[k], -1); }); });
+    mean = frame(sum.face, sum.top);
+    off = all.map(function (f) { return turn(f, mean); }).sort(function (a, b) { return a - b; });
+    // Nửa kia quay ngược hẳn lại thì số giữa vẫn nhỏ, nên hỏi cả phần năm xa nhất.
+    return Object.assign(mean, { n: all.length, off: off[all.length >> 1], steady: off[all.length >> 1] <= LOOSE && off[Math.floor(.8 * all.length)] <= 2 * LOOSE });
+  };
+  W.angle = function (a, b) { return Math.acos(Math.max(-1, Math.min(1, dot(unit(a), unit(b))))) * DEG; };
+  W.aim = function (p) { var z = 3 * p.zero, a = z - 3 * Math.round(W.AIM / p.step); return unit([0, 1, 2].map(function (c) { return p.p[z + c] - p.p[a + c]; })); };
+  /** Một hoặc hai phía rõ nhất. */
+  W.side = function (v) {
+    var got = v.map(function (x, i) { return [Math.abs(x), SIDES[i][x < 0 ? 1 : 0]]; }).sort(function (a, b) { return b[0] - a[0]; });
+    return got[0][1] + (got[1][0] > .42 ? ' and ' + got[1][1].toLowerCase() : '');
+  };
 
   if (typeof module !== 'undefined') module.exports = TD;
 })(typeof window === 'undefined' ? globalThis : window);

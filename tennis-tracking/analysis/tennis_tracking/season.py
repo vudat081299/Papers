@@ -103,7 +103,7 @@ def _strokes(rng, play: Play, t_seen, points, readings, shapes: dict[str, list[W
             "marked": bool(rng.random() < 0.015), "outcome": outcome, "filmed": None, "bpm": heart.at(h.t, readings), "swing_dps": dps, "run_mps": rounded(run, 2),
             "depth_m": rounded(depth, 2), "x": rounded(x, 2), "y": rounded(y, 2),
         } | (swing(rng, way, h.z, dps, own_way, strap, drop) if measures else {"curve": None} | wrist.NOTHING))
-        rows.append(ShotRow(event, session, shown, dps, run, depth, h.t / 60, outcome, None, h.t))
+        rows.append(ShotRow(event, session, shown, dps, run, depth, h.t / 60, outcome, filmed=True, t_video=h.t))
     return strokes, rows
 
 

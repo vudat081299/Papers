@@ -125,7 +125,7 @@ extension WebSession {
                              runMPS: row.runMPS.map { Self.rounded($0, 100) }, depthM: row.depthM.map { Self.rounded($0, 100) },
                              x: place.map { Self.rounded($0.x, 100) }, y: place.map { Self.rounded($0.y, 100) },
                              curve: !isMeasured ? nil : known.map { $0[row.eventID]?.curve } ?? SwingCurve.make(samples, around: stroke.tWatch),
-                             snapS: path.snapS, wrist: path.wrist, heightDeg: path.heightDeg, rollDeg: path.rollDeg)
+                             snapS: path.snapS, wrist: path.wrist, heightDeg: path.heightDeg, rollDeg: path.rollDeg, face: path.face, top: path.top)
         }
     }
 

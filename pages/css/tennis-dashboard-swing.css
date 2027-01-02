@@ -66,6 +66,12 @@
 .td-key .is-after { height: 3px; opacity: .7; }
 .td-key .is-way { height: 0; border-top: 2px dashed var(--ink); border-radius: 0; background: none; }
 
+/* Hướng đồng hồ */
+.td-watch { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s5); padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+.td-watch__name { min-width: 150px; color: var(--ink); font-size: var(--fs-md); }
+.td-watch dd > .td-fine { display: block; font-weight: 400; }
+.td-watch > p { flex-basis: 100%; }
+
 /* Danh sách cú: cao bằng hình lớn, cuộn trong khung */
 .td-swing__list { position: relative; min-height: 420px; }
 .td-list { position: absolute; inset: 0; scroll-margin-top: calc(var(--nav-h) + 64px); }

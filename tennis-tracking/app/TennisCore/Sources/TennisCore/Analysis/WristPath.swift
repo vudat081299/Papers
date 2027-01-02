@@ -10,6 +10,9 @@ public struct WristPath: Equatable, Sendable {
     /// + clockwise seen from the elbow.
     struct Hold: Equatable, Sendable { var height, roll: Double }
 
+    /// Where the face and the top edge of the Watch point just before the hit: unit vectors in the frame of `points`.
+    struct Facing: Equatable, Sendable { var face, top: Vector }
+
     static let count = Int(((TennisConfig.webWristToS - TennisConfig.webWristFromS) / TennisConfig.webWristStepS).rounded()) + 1
     /// The point of the hit.
     static let center = Int((-TennisConfig.webWristFromS / TennisConfig.webWristStepS).rounded())
@@ -18,6 +21,7 @@ public struct WristPath: Equatable, Sendable {
     /// How hard the wrist is accelerated, g.
     var pull: [Double]
     var hold: Hold?
+    var facing: Facing?
 
     // MARK: From the samples
 
@@ -62,9 +66,11 @@ public struct WristPath: Equatable, Sendable {
         guard level >= TennisConfig.wristMinAimM else { return nil }
         let ahead = aim / level
         let right = cross(ahead, swing.up)
-        points = way.map { Vector(dot($0 - origin, right), dot($0 - origin, ahead), dot($0 - origin, swing.up)) }
+        func framed(_ v: Vector) -> Vector { Vector(dot(v, right), dot(v, ahead), dot(v, swing.up)) }
+        points = way.map { framed($0 - origin) }
         pull = grid.map(swing.hardest)
         hold = side == 0 ? nil : swing.hold(side: Double(side))
+        facing = Facing(face: framed(swing.beforeHit(swing.zs)), top: framed(swing.beforeHit(swing.ys)))
     }
 
     // MARK: Packed
@@ -106,8 +112,8 @@ public struct WristPath: Equatable, Sendable {
     /// In the frame of its first sample; times are seconds from the hit.
     private struct Swing {
         private var times: [Double] = []
-        /// The x and the z axis of the Watch.
-        private var xs: [Vector] = [], zs: [Vector] = []
+        /// The axes of the Watch: along the screen, to its top edge, out of the face.
+        private(set) var xs: [Vector] = [], ys: [Vector] = [], zs: [Vector] = []
         private var hard: [Double] = []
         private(set) var way: [Vector] = []
         private(set) var up = Vector.zero
@@ -127,7 +133,7 @@ public struct WristPath: Equatable, Sendable {
                     (x, y, z) = (carried(axes[0]), carried(axes[1]), carried(axes[2]))
                 }
                 before = sample
-                times.append(sample.t - center); xs.append(x); zs.append(z)
+                times.append(sample.t - center); xs.append(x); ys.append(y); zs.append(z)
                 let own = force(sample)
                 felt.append(own.x * x + own.y * y + own.z * z)
             }
@@ -178,10 +184,13 @@ public struct WristPath: Equatable, Sendable {
             return result
         }
 
+        func beforeHit(_ axis: [Vector]) -> Vector {
+            let found = between(axis, -TennisConfig.wristHoldS)
+            return found / length(found)
+        }
+
         func hold(side: Double) -> Hold {
-            var hand = side * between(xs, -TennisConfig.wristHoldS)
-            hand /= length(hand)
-            let back = between(zs, -TennisConfig.wristHoldS)
+            let (hand, back) = (side * beforeHit(xs), beforeHit(zs))
             return Hold(height: asin(min(1, max(-1, dot(hand, up)))) * 180 / .pi,
                         roll: atan2(dot(back, cross(hand, up)), dot(back, up) - dot(back, hand) * dot(hand, up)) * 180 / .pi)
         }
@@ -190,16 +199,19 @@ public struct WristPath: Equatable, Sendable {
     private static let gravity = 9.80665
 }
 
-/// What is kept of one stroke, in `curves.json` and in the export: four keys beside the others of the stroke. Everything is `nil` without a path.
+/// What is kept of one stroke, in `curves.json` and in the export: six keys beside the others of the stroke. Everything is `nil` without a path.
 public struct WristRecord: Codable, Equatable, Sendable {
     /// From the time of the stroke to the jolt. `nil` when there was none: the path is then laid on the fastest turn of the wrist.
     public var snapS: Double?
     public var wrist: String?
     public var heightDeg: Int?
     public var rollDeg: Int?
+    /// Where the face and the top edge of the Watch point: right, ahead, up.
+    public var face: [Double]?
+    public var top: [Double]?
 
-    public init(snapS: Double? = nil, wrist: String? = nil, heightDeg: Int? = nil, rollDeg: Int? = nil) {
-        self.snapS = snapS; self.wrist = wrist; self.heightDeg = heightDeg; self.rollDeg = rollDeg
+    public init(snapS: Double? = nil, wrist: String? = nil, heightDeg: Int? = nil, rollDeg: Int? = nil, face: [Double]? = nil, top: [Double]? = nil) {
+        self.snapS = snapS; self.wrist = wrist; self.heightDeg = heightDeg; self.rollDeg = rollDeg; self.face = face; self.top = top
     }
 
     /// `side`: from `WristPath.side`. The roll of a left-handed player is mirrored, so that the same way of holding has the same sign.
@@ -211,9 +223,13 @@ public struct WristRecord: Codable, Equatable, Sendable {
         snapS = WebSession.rounded(snap - center, 1000)
         heightDeg = path.hold.flatMap { SwingCurve.whole($0.height) }
         rollDeg = path.hold.flatMap { SwingCurve.whole(hand == .left ? -$0.roll : $0.roll) }
+        face = path.facing.map { Self.hundredths($0.face) }
+        top = path.facing.map { Self.hundredths($0.top) }
     }
 
-    enum CodingKeys: String, CodingKey { case snapS = "snap_s", wrist, heightDeg = "height_deg", rollDeg = "roll_deg" }
+    private static func hundredths(_ v: WristPath.Vector) -> [Double] { [v.x, v.y, v.z].map { WebSession.rounded($0, 100) } }
+
+    enum CodingKeys: String, CodingKey { case snapS = "snap_s", wrist, heightDeg = "height_deg", rollDeg = "roll_deg", face, top }
 
     /// Says `null` for what is not known.
     public func encode(to encoder: Encoder) throws {
@@ -222,6 +238,8 @@ public struct WristRecord: Codable, Equatable, Sendable {
         try box.encode(wrist, forKey: .wrist)
         try box.encode(heightDeg, forKey: .heightDeg)
         try box.encode(rollDeg, forKey: .rollDeg)
+        try box.encode(face, forKey: .face)
+        try box.encode(top, forKey: .top)
     }
 }
 

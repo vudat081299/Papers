@@ -33,7 +33,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p, 30 hay 60 hình mỗi giây, có tiếng; giờ từng khung hình |
 | `film.json` | iPhone | `device`: khối thiết bị của máy quay; `keeps: "all"/"plays"/"thinned"`: đủ hình, đã bỏ hẳn lúc nghỉ, hay chỗ nào cũng có hình nhưng lúc nghỉ hoặc lúc sân trống thưa hơn; `from_t, to_t`: lúc bấm Start đầu tiên, Stop cuối cùng; có thể có `paused_s`: tổng số giây ở giữa mà người chơi đã tạm dừng hay đã dừng rồi ghi tiếp; `options`: cách quay người chơi đã chọn, xem mục 4, Quay tiết kiệm; `without_watch: true` khi người chơi quay không cần Watch |
 | `plays.json` | iPhone | `config`, `hits: [t_video]`, `plays: [{start_t, end_t, hits, strokes, sure}]`, giờ video; xoá làm lại được |
-| `curves.json` | iPhone | `from_s, step_s, wrist_from_s, wrist_step_s, curves: [{event_id, t_watch, curve, snap_s, wrist, height_deg, roll_deg}]`: đường cong tốc độ, lúc giật, đường cổ tay và tư thế tay của mọi cú (trừ `none`), như ở mục 7; chỉ có khi Watch ở tay cầm vợt; xoá làm lại được |
+| `curves.json` | iPhone | `from_s, step_s, wrist_from_s, wrist_step_s, wrist_hold_s, curves: [{event_id, t_watch, curve, snap_s, wrist, height_deg, roll_deg, face, top}]`: đường cong tốc độ, lúc giật, đường cổ tay và tư thế tay của mọi cú (trừ `none`), như ở mục 7; chỉ có khi Watch ở tay cầm vợt; xoá làm lại được |
 | `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m, place, snapped}`; `snapped: true` khi app đã kéo vạch vào vạch sơn: `points` là bốn chấm kéo được, nằm trên các vạch ấy, không phải chỗ người chơi kéo, nên `rms_m` gần 0 và không nói gì; không kéo thì không có khoá này, và `points` là các chấm người chơi đã kéo, bốn điểm thì `rms_m` luôn bằng 0; điểm trong `points` có thể nằm ngoài hình; `place` là `corner` (máy nhìn từ phía sau người chơi) hay `net` (nhìn từ phía trước), thiếu là `corner`; mục báo máy đã đổi chỗ có thêm `unknown`, `settled_t`, xem mục 4, Máy bị xê dịch |
 | `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
 | `strokes.json` | model | `model_version, config` (hằng số đã dùng; đổi thì app gọi tên lại)`, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
@@ -642,6 +642,7 @@ Mỗi cú có một đường: cổ tay đi qua đâu, từ 0.6 s trước tới
 | Đóng gói | mỗi điểm bốn byte: ba byte có dấu là bước từ điểm trước (hiệu của hai vị trí đã làm tròn về 0.004 m; điểm đầu là 0; kẹp ±127), một byte không dấu là gia tốc (0.2 g, kẹp 255). Làm tròn nửa thì ra xa 0; base64 | `web_wrist_unit_m`, `web_wrist_unit_g` |
 | Bàn tay ở phía nào | trung bình `f` theo x trên cả phiên: âm là x chỉ về bàn tay (`side` = 1), dương là về khuỷu (−1); dưới 0.2 g là 0 | `wrist_min_hang_g` 0.2 |
 | Tư thế tay | ở `c − 0.015 s`, nội suy tuyến tính `h = side · R x` (chuẩn hoá) và `b = R z`. Độ cao: `asin(h·u)`, dương là bàn tay cao hơn khuỷu. Độ xoay: `atan2(b·(h × u), b·u − (b·h)(h·u))`, người thuận trái thì đổi dấu: dương là ngửa tay hơn. Không thấy giật, `side` = 0: trống | `wrist_hold_s` 0.015 |
+| Hướng đồng hồ | cũng ở `c − 0.015 s`: `face = R z`, `top = R y` (chuẩn hoá), viết theo ba trục trên. Cạnh có núm xoay là `top × face`, tức trục x. Không cần biết bàn tay ở phía nào; không lật gương cho người thuận trái. Không thấy giật: trống | `wrist_hold_s` 0.015 |
 | Tốc độ xoay lúc vào bóng | tính từ `curve` và `snap_s`, không ghi trong file: trung bình `curve` nội suy tại `snap_s − 0.02·j`, j = 1…4. Giao bóng, đập: số lớn nhất với j = 1…10. Vô lê, không thấy giật, có điểm trống: không có | `turn_in_points` 4, `turn_in_serve_points` 10 |
 
 Giới hạn, đo trên 21 buổi đánh thật của Silent Impact (10 người, 2,257 cú, cảm biến Xsens hạ xuống 100 Hz, **chưa phải Apple Watch**):
@@ -654,6 +655,8 @@ Giới hạn, đo trên 21 buổi đánh thật của Silent Impact (10 người
 - Hướng cẳng tay một mình chỉ giải thích 68, 52, 30% đường đi ấy (thuận, trái, giao bóng); vì vậy đường không vẽ từ khuỷu.
 - Độ duỗi khuỷu không đo được: bán kính tính từ gia tốc và tốc độ xoay của hai đoạn 0.04 s liền nhau chỉ khớp 0.4–0.7. Tay duỗi hơn chỉ thấy qua đường dài và rộng hơn.
 - Tư thế tay: hai nửa mẫu xen kẽ của cùng một cú khớp nhau 0.78–0.93 ở cú thuận, cú trái; gần 0 ở giao bóng, nên trang không hiện cho giao bóng, đập, vô lê. Độ xoay chỉ dùng khi đã trừ mức giữa của chính buổi ấy, vì đồng hồ mỗi buổi đeo lệch một chút. Nó là độ xoay của cổ tay đeo đồng hồ, không phải góc mặt vợt.
+- Hướng đồng hồ gần như một hướng cho cả loại cú: một người, 8 buổi, nửa số cú lệch trung bình dưới 20° (289 cú thuận), 20° (46 cú trái), 18° (226 giao bóng, đập); vô lê 35–43° (44 cú). Vì vậy trang web vẽ một chiếc cho mỗi nhóm, và không vẽ khi con số ấy trên 45°, một phần năm số cú lệch trên 90°, hay dưới 8 cú (`W.watch`, `pages/js/tennis-dashboard-watch.js`).
+- Chưa kiểm trên Watch thật: trục x chỉ về phía núm xoay khi Watch cài “Digital Crown bên phải”. Tài liệu của Apple không nói trục có đổi theo cài đặt “bên trái” hay không.
 
 ### Lời khuyên
 
@@ -868,7 +871,7 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `trial.json` | `cases: [{blocks: [{arm, in, total}], seed, expected: {verdict, diff, p}}]`, `plans: [{blocks_per_arm, seed, expected}]` |
 | `web-export.json` | `note`, `input: {web_player, sessions: [{session, manifest, film, sync, strokes, plays, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so. Buổi không cần Watch thì không có `manifest`, `sync`, `strokes`, `samples`. Phải có ca `watch_wrist` khác `device.placement` |
 | `plays.json` | `plays: [{name, hits, strokes, looks: [{t, sees}], from, to, expected}]`, `heart: {readings, probes: [{t, expected}]}`, `usual: {curves, low, high}` |
-| `wrist.json` | `cases: [{name, samples: {t, acc, gyro, gravity}, center, side, hand, expected: {snap_s, wrist, height_deg, roll_deg}}]` (`samples` là các cột, ba kênh sau mỗi mẫu ba số; so sau khi mở gói: vị trí lệch không quá 0.008 m, gia tốc 1 đơn vị, `snap_s` 0.001, góc 1°), `sides: [{force_x, expected}]`, `pack: {points, pull, expected}` |
+| `wrist.json` | `cases: [{name, samples: {t, acc, gyro, gravity}, center, side, hand, expected: {snap_s, wrist, height_deg, roll_deg, face, top}}]` (`samples` là các cột, ba kênh sau mỗi mẫu ba số; so sau khi mở gói: vị trí lệch không quá 0.008 m, gia tốc 1 đơn vị, `snap_s` 0.001, góc 1°, mỗi số của `face`, `top` 0.02), `sides: [{force_x, expected}]`, `pack: {points, pull, expected}` |
 | `advice.json` | `cases: [{name, sessions: [{id, t, kind, way, depth_m, run_mps, outcome, marked, can_watch, filmed?}], expected: {lost: {grade, why, need, n, k, tests, top: {scope: kind / zone / way, kind, zone, way, n, k, score} / null, d, lo, hi, p, sessions, same}, next: {do, need, try, kind, zone, way}, review: [[id, lý do]], rates: [{kind, n, known, in, rate}]}}]` (mỗi buổi là các cột, cũ trước; `review`, `rates` của buổi cuối; `score` là bóng mất thêm trước khi chặn dưới), `zones: [{depth_m, expected}]` |
 | `groups.json` | `cases: [{name, wrists, ends, expected: {state, letters}}]`: chuỗi `wrist` của các cú theo thứ tự thời gian, `ends` là số cú tính tới cuối mỗi buổi, `letters` là chữ của nhóm từng cú, `null` là cú lẻ |
 | `health.json` | `cases: [{name, hr_max, sessions: [{duration_s, gap_s, film_s, film_paused_s, energy_kcal, distance_watch_m, heart: {t, bpm} / null, track / null}], expected: {sessions: [số], total: số}}]`; một “số” là `{played_s, energy_kcal, bpm_mean, bpm_max, zones_s: [6 số] / null, watch_m, video_m, video_seen_s}`, `total` có thêm `n`: số buổi góp vào từng số; `max: [{own, birth_year, year, expected}]`. Phải có ca buổi cũ thiếu mọi số, ca không có Watch, ca `track` có chỗ trống |
@@ -894,7 +897,7 @@ Một file JSON gồm nhiều buổi **đã phân tích**, để mở ở `pages
 
 ```text
 {
-  kind: "tennis-tracking-export", schema: 4,
+  kind: "tennis-tracking-export", schema: 5,
   exported_at,                    ISO 8601 UTC
   source: "iphone" / "python",
   synthetic,                      true khi có buổi dựng sẵn (drill "synthetic" hoặc có truth.json)
@@ -941,8 +944,9 @@ Một cú:
 | `x`, `y` | chỗ đứng đã gập về một nửa sân theo phép gập của app (`Court.fold`); `null` khi không thấy |
 | `curve` | tốc độ xoay cổ tay (°/s) nội suy tuyến tính mỗi 0.02 s từ −1.0 tới +1.0 s quanh cú, 101 số; điểm không có mẫu trong ±0.05 s là `null`, ngoài hai đầu bản ghi mà còn trong ±0.05 s thì lấy mẫu ngoài cùng; cả mảng `null` khi `measures_swing` sai hoặc không đọc được mẫu |
 | `snap_s` | lúc giật trừ `t`, giây, ba số lẻ; `null`: không thấy giật, đường canh theo đỉnh xoay |
-| `wrist` | đường cổ tay (mục 4, Đường cổ tay): chuỗi base64 272 ký tự, 51 điểm × 4 byte; `null` khi không có đường, hoặc buổi có trên 1500 cú (`web_wrist_max_strokes`); khi ấy ba khoá kia cũng `null`. Thiếu khoá thì như `null`: trang ẩn phần ấy |
+| `wrist` | đường cổ tay (mục 4, Đường cổ tay): chuỗi base64 272 ký tự, 51 điểm × 4 byte; `null` khi không có đường, hoặc buổi có trên 1500 cú (`web_wrist_max_strokes`); khi ấy năm khoá kia cũng `null`. Thiếu khoá thì như `null`: trang ẩn phần ấy |
 | `height_deg`, `roll_deg` | tư thế tay 0.015 s trước lúc giật, độ, số nguyên; `null` khi không thấy giật hoặc không biết bàn tay ở phía nào |
+| `face`, `top` | mặt và cạnh trên của đồng hồ chĩa về đâu 0.015 s trước lúc giật (mục 4, Hướng đồng hồ): mỗi khoá ba số, hai chữ số thập phân, theo trục của đường cổ tay: phải, trước, lên; `null` khi không thấy giật. File `schema` dưới 5 không có: trang ẩn phần ấy |
 
 `track`: điểm thứ i ở giây `from_s + i · step_s`; `from_s` là bội của 0.5 đầu tiên không nhỏ hơn giờ của điểm thấy đầu tiên. Có giá trị khi hai điểm thấy kề hai bên cách nhau không quá 1.0 s (nội suy tuyến tính), còn lại `null`. Điểm cuối không muộn hơn điểm thấy cuối cùng; không có điểm nào thì cả `track` là `null`.
 

@@ -21,6 +21,7 @@ Thử trên iPhone và Watch thật, theo thứ tự:
 
 1. Cài app theo mục Cài app của `README.md`.
 2. Ở nhà: Watch ghi 15 phút, tắt màn hình, gửi sang iPhone. Xem số mẫu và khoảng trống app báo.
+   - Hướng đồng hồ: vung chậm 10 cú thuận giống nhau, ghi buổi, mở trang Swing trên web. Chiếc đồng hồ ở góc hình phải quay như đồng hồ thật lúc chạm bóng. Làm lại với Cài đặt Watch › Digital Crown bên trái: núm xoay vẽ sai phía thì ghi thêm cài đặt ấy vào khối thiết bị.
    - Mở Cài đặt lần đầu: iOS hỏi quyền đọc Sức khoẻ một lần, rồi bốn mục tự điền. Gõ chiều cao khác: nút đồng bộ hiện, hộp hỏi ghi đúng chỗ khác. Từ chối quyền: các ô trống, gõ tay vẫn được.
    - Lần mở đầu, Watch xin quyền ghi buổi tập và đọc nhịp tim. Máy đã cho quyền từ bản cũ cũng phải được hỏi lần nữa.
    - Quãng đường: đi bộ 100 m trong lúc ghi rồi so `distance_m`. Từ chối quyền ấy thì buổi vẫn ghi, trang Thể lực hiện –. Ghi tiếp một buổi: quãng đường phải cộng lại.
