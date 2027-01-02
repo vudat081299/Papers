@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   var TD = root.TD = root.TD || {};
-  TD.SCHEMA = 4;
+  TD.SCHEMA = 5;
   TD.READER = 4;
   // Số ngoài các mức này chắc chắn là hỏng, và đủ làm treo trang: DAY giây một buổi, MANY cú, LONG điểm một đường cong, năm trong YEARS
   var DAY = 86400, MANY = 20000, LONG = 1000, YEARS = [Date.UTC(2000, 0), Date.UTC(2100, 0)];

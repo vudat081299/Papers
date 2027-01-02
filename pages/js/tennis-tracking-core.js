@@ -31,24 +31,6 @@
   function tr(A) { return A[0].map(function (_, j) { return A.map(function (r) { return r[j]; }); }); }
   T.inv = function (A) { return T.solve(A, A.map(function (r, i) { return r.map(function (_, j) { return +(i === j); }); })); };
 
-  /** Hồi quy logistic (Newton); X có cột 1 đầu tiên. → {b, se} */
-  T.logit = function (X, y) {
-    var p = X[0].length, b = X[0].map(function () { return 0; }), H, g, i, j, k, it;
-    for (it = 0; it < 30; it++) {
-      H = b.map(function (_, r) { return b.map(function (_, c) { return r === c ? 1e-6 : 0; }); }); g = b.map(function () { return [0]; });
-      for (i = 0; i < X.length; i++) {
-        var z = 0; for (j = 0; j < p; j++) z += X[i][j] * b[j];
-        var q = 1 / (1 + Math.exp(-z)), w = q * (1 - q);
-        for (j = 0; j < p; j++) { g[j][0] += X[i][j] * (y[i] - q); for (k = 0; k < p; k++) H[j][k] += w * X[i][j] * X[i][k]; }
-      }
-      var s = T.solve(H, g); if (!s) return null;
-      var m = 0; for (j = 0; j < p; j++) { b[j] += s[j][0]; m = Math.max(m, Math.abs(s[j][0])); }
-      if (m < 1e-8) break;
-    }
-    var C = T.inv(H);
-    return C && { b: b, se: b.map(function (_, i) { return Math.sqrt(C[i][i]); }) };
-  };
-
   function norm(P) {
     var n = P.length, cx = 0, cy = 0, d = 0;
     P.forEach(function (p) { cx += p[0] / n; cy += p[1] / n; });

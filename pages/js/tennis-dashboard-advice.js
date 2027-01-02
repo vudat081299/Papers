@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-advice.js — mất nhiều bóng nhất ở đâu, buổi tới tập gì, ba cú nên xem lại, tỉ lệ vào sân của một buổi. Thuần tính toán, chạy được bằng Node.
    App iPhone và Python nói cùng những điều này: luật ở tennis-tracking/docs/SPEC.md, mục 4 "Lời khuyên"; đáp án chung ở fixtures/advice.json. Đổi ở đây thì đổi cả losses.py và Swift.
-   A.lost(các buổi, ways) → {grade, why, need, look, d, lo, hi, p, sessions, same, n, k, tests, top, plot: {cells, zones, total}}; why khi few: results | cells | sessions | strokes (có so mà chưa đủ cú để biết); need: còn thiếu chừng mấy cú rõ kết quả để biết là có hay không; look: như I.looked, bỏ sessions; ô = {key, scope: kind | zone | way, kind, zone, way, n, k, rate, ci, d, score}; n: mọi cú trong quãng, used: số cú góp vào phép so của top. top thêm extra (bóng mất thêm), per_session, share. A.recent(các buổi) → các buổi đem tính, tới mốc gần nhất. A.next(lost) → {do: cell | keep | record, need, try, kind, zone, way}; keep: đã đủ cú mà không thấy chỗ nào khác, record: còn thiếu. A.review(buổi, lost, các buổi, can, ways) → [{s, reason}]. A.rates(buổi) → [{kind, n, known, in, rate}].
+   A.lost(các buổi, ways) → {grade, why, need, look, d, lo, hi, p, sessions, same, n, k, tests, top, plot: {cells, zones, total, hands: {right, left}: như total, của từng tay}}; why khi few: results | cells | sessions | strokes (có so mà chưa đủ cú để biết); need: còn thiếu chừng mấy cú rõ kết quả để biết là có hay không; look: như I.looked, bỏ sessions; ô = {key, scope: kind | zone | way, hand, kind, zone, way, n, k, rate, ci, d, score}; n: mọi cú trong quãng, used: số cú góp vào phép so của top. top thêm extra (bóng mất thêm), per_session, share. A.recent(các buổi) → các buổi đem tính, tới mốc gần nhất. A.next(lost) → {do: cell | keep | record, need, try, hand, kind, zone, way}; keep: đã đủ cú mà không thấy chỗ nào khác, record: còn thiếu. A.review(buổi, lost, các buổi, can, ways) → [{s, reason}]. A.rates(buổi) → [{kind, n, known, in, rate}].
    ways: như TD.ways(các buổi); để trống thì tự lấy. */
 (function (root) {
   'use strict';
@@ -10,6 +10,7 @@
   A.PART = .8;                                                             // ô chiếm quá từng này số cú của loại (hay của tất cả) thì không còn gì để so
   A.GROUND = ['forehand', 'backhand', 'forehand_volley', 'backhand_volley'];   // giao bóng, đập: hỏng quả giao một chưa mất điểm, mà máy chưa biết quả nào là quả một
   A.REVIEW = 3;
+  var HANDS = ['right', 'left'];                                           // cầm vợt tay nào là một người chơi khác: không gộp, không so tay này với tay kia
 
   function grounds(session) { return I.known(session).filter(function (q) { return A.GROUND.indexOf(q.kind) >= 0; }); }
   A.look = function (sessions) { return I.looked(sessions, function (s) { return grounds(s).length; }); };
@@ -29,17 +30,22 @@
     var all = [].concat.apply([], played), seen = all.filter(function (s) { return s.depth != null; }), zones = seen.length >= all.length / 2, cells = [], total, big, real = 0, top;
     if (zones) { all = seen; played = played.map(function (q) { return q.filter(function (s) { return s.depth != null; }); }); }
     total = I.missRate(all);
-    var plot = { cells: cells, zones: zones, total: total };
+    var plot = { cells: cells, zones: zones, total: total, hands: {} };
     if (all.length < 2 * I.MIN || !total.k) return { id: 'lost', grade: 'few', why: 'results', d: null, lo: null, hi: null, p: 1, sessions: 0, same: 0, n: all.length, k: total.k, tests: 0, top: null, plot: plot };
-    A.GROUND.forEach(function (kind) {
-      var own = all.filter(function (s) { return s.kind === kind; });
+    HANDS.forEach(function (hand) {
+      var mine = all.filter(function (s) { return I.hand(s) === hand; });
+      plot.hands[hand] = I.missRate(mine);
+      A.GROUND.forEach(function (kind) { split(hand, kind, mine); });
+    });
+    function split(hand, kind, mine) {
+      var own = mine.filter(function (s) { return s.kind === kind; });
       function add(scope, zone, way, list) {
-        if (list.length >= I.MIN && list.length <= A.PART * all.length && (scope === 'kind' || list.length <= A.PART * own.length)) cells.push(Object.assign(I.missRate(list), { key: [kind, zone || '', way ? way.id : ''].join('/'), scope: scope, kind: kind, zone: zone, way: way, mine: new Set(list) }));
+        if (list.length >= I.MIN && list.length <= A.PART * mine.length && (scope === 'kind' || list.length <= A.PART * own.length)) cells.push(Object.assign(I.missRate(list), { key: [hand, kind, zone || '', way ? way.id : ''].join('/'), scope: scope, hand: hand, kind: kind, zone: zone, way: way, mine: new Set(list) }));
       }
       add('kind', null, null, own);
       if (zones) S.ZONES.forEach(function (z) { add('zone', z, null, own.filter(function (s) { return S.zone(s) === z; })); });
       Array.from(S.group(own, ways.split)).sort(function (a, b) { return a[0].id < b[0].id ? -1 : 1; }).forEach(function (w) { add('way', null, w[0], w[1]); });
-    });
+    }
     if (cells.length < 2) return { id: 'lost', grade: 'few', why: 'cells', d: null, lo: null, hi: null, p: 1, sessions: 0, same: 0, n: all.length, k: total.k, tests: cells.length, top: null, plot: plot };
     cells.forEach(function (c) {
       c.r = I.pool(played.map(function (list) { return I.slope(list.map(function (s) { return { g: 0, x: c.mine.has(s) ? 1 : 0, y: I.miss(s), by: [s.t] }; })); }), .05 / cells.length);
@@ -53,7 +59,7 @@
     // Trong những ô đã qua phép thử thì lấy ô mất nhiều bóng nhất. Cả một loại cú chỉ thắng ô hẹp của chính nó khi mất nhiều hơn hẳn.
     big = cells.filter(function (c) { return c.r.p < I.HINT; });
     if (!big.length) big = cells;
-    top = big.filter(function (c) { return c.scope !== 'kind' || big.every(function (q) { return q.scope === 'kind' || q.kind !== c.kind || c.score > A.WHOLE * q.score; }); }).reduce(function (a, c) { return c.score > a.score ? c : a; });
+    top = big.filter(function (c) { return c.scope !== 'kind' || big.every(function (q) { return q.scope === 'kind' || q.hand !== c.hand || q.kind !== c.kind || c.score > A.WHOLE * q.score; }); }).reduce(function (a, c) { return c.score > a.score ? c : a; });
     var r = top.r;
     if (r.lo != null) r.d = Math.max(r.lo, top.d);
     cells.forEach(function (c) { if (c !== top) delete c.r; }); delete top.r;
@@ -65,8 +71,8 @@
   var TRY = { inside: 'early', near: 'back', mid: 'closer', far: 'closer' };
   A.next = function (lost) {
     var top = lost.top, found = lost.grade === 'clear' || lost.grade === 'hint';
-    if (!found) return { do: lost.grade === 'few' ? 'record' : 'keep', need: lost.need, try: null, kind: null, zone: null, way: null };
-    return { do: 'cell', need: 0, try: top.scope === 'zone' ? TRY[top.zone] : top.scope === 'way' ? 'other_way' : 'margin', kind: top.kind, zone: top.zone, way: top.way };
+    if (!found) return { do: lost.grade === 'few' ? 'record' : 'keep', need: lost.need, try: null, hand: null, kind: null, zone: null, way: null };
+    return { do: 'cell', need: 0, try: top.scope === 'zone' ? TRY[top.zone] : top.scope === 'way' ? 'other_way' : 'margin', hand: top.hand, kind: top.kind, zone: top.zone, way: top.way };
   };
 
   /** Mỗi lý do góp một cú, theo thứ tự; hết lượt mà chưa đủ ba thì quay lại lý do đầu. Buổi chưa chấm cú nào: cú đánh dấu và cú lạ vẫn nêu được. can(cú): xem lại được không. */
@@ -75,7 +81,7 @@
     var found = lost && (lost.grade === 'clear' || lost.grade === 'hint') ? lost.top : null, list = session.strokes.filter(can || function () { return true; }).slice().reverse(), raw = !session.strokes.some(function (s) { return I.miss(s) != null; });
     var bad = list.filter(function (s) { return I.miss(s) === 1; }), used = new Set(), out = [], more = true;
     function speed(s) { return s.run == null ? 0 : Math.round(s.run * 100) / 100; }
-    function there(s) { return !!found && s.kind === found.kind && (!found.zone || S.zone(s) === found.zone) && (!found.way || ways.split(s) === found.way); }
+    function there(s) { return !!found && s.kind === found.kind && I.hand(s) === found.hand && (!found.zone || S.zone(s) === found.zone) && (!found.way || ways.split(s) === found.way); }
     var queues = [
       ['marked', list.filter(function (s) { return s.marked && I.miss(s) === 1; }).concat(list.filter(function (s) { return s.marked && I.miss(s) !== 1; }))],
       ['lost', bad.filter(there)],

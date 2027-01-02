@@ -15,7 +15,8 @@
     var unlike = U.unlike(diff), line = U.timeline(time), breaks = U.breaks(broke, show), replay = U.replay(again), gear = U.devices();
     var prev = U.hop('Previous stroke', -1, function () { TD.app.step(-1); }), next = U.hop('Next stroke', 1, function () { TD.app.step(1); }),
       told = h('div', { class: 'td-sel__say', role: 'status' });
-    time.el.insertBefore(h('div', { class: 'td-sel' }, [told, h('div', { class: 'k-btns' }, [prev, next])]), time.foot);
+    var fix = TD.editRow();
+    time.el.insertBefore(h('div', { class: 'td-sel' }, [told, h('div', { class: 'k-btns' }, [prev, next])]), time.foot); time.el.insertBefore(fix.el, time.foot);
     var away = h('div', { class: 'k-btns' }, [U.btn('Delete from web', function () { TD.app.remove(ses); })]);
     var el = h('div', { class: 'td-view' }, [h('div', { class: 'td-head' }, [h('div', null, [title, facts, data]), h('div', { class: 'td-head__pick' }, [older, choose, newer])]), notes,
       h('div', { class: 'td-grid' }, [diff.el, time.el, broke.el, again.el]), gear.el, away]);
@@ -29,8 +30,9 @@
     }
     function chosen() {
       var s = TD.app.sel, f;
+      fix.update(s, ses);
       if (!s || s.s !== ses) { told.replaceChildren(h('p', { class: 'td-say' }, T.pick)); return; }
-      f = [['Time', U.clock(s.t)], ['Result', U.OUT[s.outcome]],
+      f = [['Time', U.clock(s.t)], ['Result', fix.el.hidden ? U.OUT[s.outcome] : null],
         ['Swing', s.swing == null ? null : U.int(s.swing) + ' °/s'], ['Heart', s.bpm == null ? null : s.bpm + ' bpm'],
         ['Running', s.run == null ? null : s.run.toFixed(1) + ' m/s, ' + U.MOVE[S.movement(s.run)]],
         ['Stood', s.depth == null ? null : U.depth(s.depth)],
@@ -62,12 +64,14 @@
       if (!diff.el.hidden) unlike.update(ses, st.all);
     }
     return { el: el, draw: draw, update: function (state) {
-      var rates, film, seen, tags;
+      var rates, film, seen, tags, same, was = rally;
       st = state;
       if (!st.one) return;
       away.hidden = !TD.app.inAccount();
       // buổi khác tới hay bị xoá: pha và cú đang xem vẫn giữ
       if (ses === st.one.session && el.isConnected) { if (key !== st.key) among(); line.update(ses, st.answers && st.answers.trials); draw(); return; }
+      // cùng buổi, số đã đổi (vừa sửa một cú, iPhone vừa gửi lại): dựng lại hình mà đứng nguyên ở pha đang xem
+      same = !!ses && ses.id === st.one.session.id && el.isConnected;
       ses = st.one.session; last = null; rally = null; film = TD.filmOnly(ses); rates = TD.advice.rates(ses)[0];
       // màn hẹp: ngày giờ đã có ở ô chọn
       title.replaceChildren(
@@ -77,14 +81,16 @@
         film ? null : U.count(ses.strokes.length, 'stroke'), U.hours(ses.duration),
         rates && rates.rate != null ? U.pct(rates.rate) + ' of ' + U.lowers(rates.kind) + ' in' : null, ses.kcal == null ? null : U.int(ses.kcal) + ' kcal'
       ].filter(Boolean).join(' · ');
-      tags = U.sourceTags(ses); data.hidden = !tags; data.replaceChildren(h('span', { class: 'td-mute' }, 'Data'), tags || '');
+      tags = U.sourceTags(ses); data.hidden = !tags && !ses.edited;
+      data.replaceChildren(tags ? h('span', { class: 'td-mute' }, 'Data') : '', tags || '', ses.edited ? h('span', { class: 'k-chip k-chip--warn' }, U.count(ses.edited, 'edit') + ' waiting for iPhone') : '');
       diff.el.hidden = film || !ses.strokes.length; time.el.hidden = film;
       among();
       if (!film) line.update(ses, st.answers && st.answers.trials);
       prev.disabled = next.disabled = !ses.strokes.length;
-      breaks.update(ses, st.all); seen = replay.update(ses) && !broke.el.hidden; again.el.hidden = !seen;
+      breaks.update(ses, st.all, same); seen = replay.update(ses) && !broke.el.hidden; again.el.hidden = !seen;
       broke.el.classList.toggle('td-12', !seen);
-      if (breaks.first) show(breaks.first);
+      was = same && was && TD.insight.rallies(ses).filter(function (r) { return r.from <= was.to && was.from <= r.to; })[0];
+      if (was || breaks.first) show(was || breaks.first);
       gear.update(ses); draw();
     } };
   };

@@ -27,7 +27,7 @@
 
   /** Mỗi hàng một chấm: đổi bao nhiêu điểm %, kèm khoảng đã tính cho mọi hàng cùng lúc. */
   function changes(host, w, rows, name) {
-    var V = U.V, thin = w < 620, left = thin ? 8 : 300, ROW = thin ? 50 : 34, H = rows.length * ROW, ends = [0].concat(rows.map(function (r) { return r.lo; }), rows.map(function (r) { return r.hi; }));
+    var V = U.V, thin = w < 620, left = thin ? 8 : 300, ROW = thin ? 50 : 34, H = rows.length * ROW, ends = rows.reduce(function (v, r) { return v.concat(r.d, r.lo || 0, r.hi || 0); }, [0]);
     var svg = V.svg(host, { w: w, h: H + 24, label: 'Change of the in rate for every stroke and drill' }), x = V.linear([Math.max(-.6, Math.min.apply(null, ends)), Math.min(.6, Math.max.apply(null, ends))], [left, w - 52]);
     x.ticks(thin ? 3 : 5).forEach(function (t) {
       rows.forEach(function (_, i) { P.line(svg, x(t), i * ROW + (thin ? 24 : 0), x(t), (i + 1) * ROW - (thin ? 6 : 0), t ? 'var(--c-grid)' : 'var(--c-axis)'); });   // màn hẹp: chừa dòng tên
@@ -38,7 +38,8 @@
       function at(v) { return U.Kit.clamp(x(v), left, w - 52); }
       P.title(g, name(r) + ': ' + signed(r.d) + ' points, ' + U.count(r.now + r.before, 'session'));
       (sure ? P.strong : P.mute)(g, 0, thin ? y - 16 : y + 4, name(r), 'start').style.fontSize = '13px';
-      P.line(g, at(r.lo), y, at(r.hi), y, color, 3).setAttribute('stroke-opacity', .4); P.dot(g, at(r.d), y, 5.5, color);
+      if (r.lo != null) P.line(g, at(r.lo), y, at(r.hi), y, color, 3).setAttribute('stroke-opacity', .4);
+      P.dot(g, at(r.d), y, 5.5, color);
       (sure ? P.strong : P.mute)(g, w, y + 4, signed(r.d), 'end').style.fontSize = '13px';
     });
   }

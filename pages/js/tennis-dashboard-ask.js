@@ -44,6 +44,8 @@
     return ['none', 'few', 'unsure'].filter(function (s) { return states.indexOf(s) >= 0; })[0] || null;
   }
   function results(sessions) { return sessions.some(function (s) { return I.known(s).length; }); }
+  /** I.pool, bỏ khoảng quá rộng. Lời khuyên (`lost`) dùng khoảng thô để co con số, nên không bỏ ở I.pool. */
+  function pool(parts, level) { return I.bounded(I.pool(parts, level)); }
   /** p khi làm nhiều phép thử cùng lúc. */
   function times(r, tests) { r.p = Math.min(1, r.p * tests); return r; }
 
@@ -70,7 +72,7 @@
   /** Một kiểu với các kiểu kia của cùng loại cú, trong từng buổi và từng vai. */
   function against(kind, way, tests) {
     var by = S.group(flat(kind.ways.map(function (w) { return w.known; })), function (s) { return s.s; }), mine = new Set(way.known);
-    return times(I.pool(Array.from(by).map(function (e) {
+    return times(pool(Array.from(by).map(function (e) {
       var role = I.roles(e[0]);
       return I.slope(e[1].map(function (s) { return { g: role.get(s), x: mine.has(s) ? 1 : 0, y: I.miss(s), by: [s.t, s.depth, s.run] }; }));
     }), .05 / tests), tests);
@@ -158,7 +160,7 @@
     if (!k) return few('change', 'wrist');
     list = measures(k, sessions, since, o.contexts);
     // Một phép thử cho mỗi số đo: p nhân lên, khoảng nới ra theo.
-    list.forEach(function (m) { Object.assign(m, times(beforeAfter(m.points, 'practice', .05 / list.length), list.length), { unit: UNIT[m.id] }); });
+    list.forEach(function (m) { Object.assign(m, (m.id === 'share' ? I.bounded : Object)(times(beforeAfter(m.points, 'practice', .05 / list.length), list.length)), { unit: UNIT[m.id] }); });
     var more = { early: true, kind: k.kind, hand: k.hand, since: since, tests: list.length, mixed: mixed(ways, [k]), plot: { measures: list } };
     if (since == null || !list.some(function (m) { return m.sessions; })) return few('change', since == null ? 'since' : 'sides', Object.assign(more, { n: k.n }));
     list.sort(function (a, b) { return !a.sessions - !b.sessions || a.p - b.p; });
@@ -177,13 +179,13 @@
     function at(q, skip) { var w = 0, d = 0; q.forEach(function (p, i) { if (i !== skip) { w += p.w; d += p.w * p.d; } }); return w ? d / w : 0; }
     var d = at(a) - at(b), v = a.map(function (_, i) { return at(a, i) - at(b, i); }), m = mean(v), t = I.critical(.05 / tests, n - 1);
     var se = Math.sqrt((n - 1) / n * v.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0));
-    return { d: d, lo: d - t * se, hi: d + t * se, p: se > 0 ? Math.min(1, tests * I.tail(d / se, n - 1)) : 1, sessions: n };
+    return I.bounded({ d: d, lo: d - t * se, hi: d + t * se, p: se > I.SAME ? Math.min(1, tests * I.tail(d / se, n - 1)) : 1, sessions: n });
   }
   /** Khi chạy có bớt đánh kiểu chính không: không cần kết quả. */
   function leavesMain(split, main, ways) {
     var sides = [0, 1].map(function (x) { return split.filter(function (q) { return running(q) === x; }).length; }), r;
     if (Math.min(sides[0], sides[1]) < I.MIN) return null;
-    r = I.pool(Array.from(S.group(split, function (q) { return q.s; })).map(function (e) {
+    r = pool(Array.from(S.group(split, function (q) { return q.s; })).map(function (e) {
       var role = I.roles(e[0]);
       return I.slope(e[1].map(function (q) { return { g: own(q) + role.get(q), x: running(q), y: main.has(ways.of.get(q)) ? 0 : 1, by: [q.t, q.depth] }; }));
     }));
@@ -212,11 +214,12 @@
     }) };
     var more = { early: !!shift && shift.grade !== 'few', shift: shift, parts: null, plot: plot }, lack = mixed(ways, kinds);
     if (Math.min(stand.length, run.length) < I.MIN) return few('chase', results(sessions) ? 'running' : 'results', Object.assign(more, { n: stand.length + run.length }));
-    if (!lack && one.length >= I.HINT_SESSIONS) {
-      var style = differs(one, same, 2), rest = times(I.pool(same, .025), 2);
+    var rest = times(pool(same, .025), 2);
+    if (!lack && rest.sessions >= I.HINT_SESSIONS) {                       // ít buổi có cùng một kiểu ở cả hai bên thì phần còn lại không phải là do đổi kiểu
+      var style = differs(one, same, 2);
       style.grade = I.grade(style); rest.grade = I.grade(rest); more.parts = { style: style, same: rest };
     }
-    var a = answer('chase', I.pool(one), more);
+    var a = answer('chase', pool(one), more);
     a.mixed = lack;                                                        // hiệu chung không bị lẫn kiểu làm sai, chỉ là không chia được làm hai phần
     return a;
   };
@@ -256,7 +259,8 @@
     bins = [0, 1, 2, 3, 4].map(function (i) { return all.slice(Math.round(all.length * i / 5), Math.round(all.length * (i + 1) / 5)); });
     kinds = used(all.map(function (p) { return p.s; }));
     function strength(q) { return mean(q.map(function (p) { return p.z; })); }
-    return answer('power', r, { mixed: mixed(ways, kinds), kinds: kinds, span: strength(bins[4]) - strength(bins[0]), plot: { bins: bins.map(function (part) {
+    var span = strength(bins[4]) - strength(bins[0]);
+    return answer('power', I.bounded(r, span), { mixed: mixed(ways, kinds), kinds: kinds, span: span, plot: { bins: bins.map(function (part) {
       return Object.assign(I.missRate(part.map(function (p) { return p.s; })), { off: I.median(part.map(function (p) { return p.off; })) });
     }) } });
   };
@@ -292,7 +296,7 @@
     }));
     var swung = hard.sessions >= I.HINT_SESSIONS && hard.se != null, slope = swung ? hard.d : 0;
     function sides(points, key, extra, level) {
-      return I.between(points.filter(function (p) { return p.part !== 'older'; }).map(function (p) { return { value: p[key], late: p.part === 'now', block: p.block, n: p.n }; }), extra, level);
+      return I.bounded(I.between(points.filter(function (p) { return p.part !== 'older'; }).map(function (p) { return { value: p[key], late: p.part === 'now', block: p.block, n: p.n }; }), extra, level));
     }
     /** Độ dốc theo sức vung cũng chỉ là ước lượng: sai số của nó cộng vào. */
     function change(points, level) { var soft = swung ? sides(points, 'effort').d : 0; return sides(points, 'value', soft * soft * (hard.se || 0) * (hard.se || 0), level); }
@@ -316,7 +320,7 @@
     r.sessions = r.now + r.before; r.same = null;
     return answer('month', r, {
       mixed: mixed(ways, used(flat(points.map(function (p) { return I.known(p.session); })))), raw: raw.d, mix: raw.d - fixed.d, effort: swung ? fixed.d - r.d : null,
-      softer: swung ? { d: Math.exp(soft.d) - 1, lo: Math.exp(soft.lo) - 1, hi: Math.exp(soft.hi) - 1 } : null, plot: plot
+      softer: swung && soft.lo != null ? { d: Math.exp(soft.d) - 1, lo: Math.exp(soft.lo) - 1, hi: Math.exp(soft.hi) - 1 } : null, plot: plot
     });
   };
 
@@ -341,7 +345,7 @@
       function here(q) { return ground(q) && Math.floor(q.t / I.BIN) === b; }
       var bin = { from: b * 10, to: b * 10 + 10, n: flat(list.map(function (s) { return s.strokes.filter(here); })).length, miss: I.missRate(flat(list.map(function (s) { return I.known(s).filter(here); }))), change: {} };
       got.forEach(function (m) {
-        var r = b ? I.pool(m.rows.map(function (rows) {
+        var r = b ? pool(m.rows.map(function (rows) {
           return I.slope(rows.filter(function (q) { return q.bin === 0 || q.bin === b; }).map(function (q) { return { g: q.g, x: q.bin ? 1 : 0, y: q.y }; }));
         })) : { d: 0, lo: 0, hi: 0, p: 1, sessions: list.length };
         bin.change[m.id] = r.sessions < I.HINT_SESSIONS ? null : { d: r.d, lo: r.lo, hi: r.hi, p: r.p };
@@ -371,7 +375,7 @@
     if (list.length < I.LONGS) return few('tired', 'short', { drill: drill, sessions: list.length });
     var all = signs(ways), got = all.map(function (m) {
       var rows = list.map(function (s) { return m.rows(s, I.roles(s)).map(function (r) { r.bin = Math.floor(r.t / I.BIN); r.x = r.t / 600; return r; }); }), n = flat(rows).length;
-      return n < 5 * I.MIN ? null : { id: m.id, worse: m.worse, n: n, rows: rows, r: I.pool(rows.map(I.slope), .05 / all.length) };
+      return n < 5 * I.MIN ? null : { id: m.id, worse: m.worse, n: n, rows: rows, r: pool(rows.map(I.slope), .05 / all.length) };
     }).filter(Boolean);
     if (!got.length) return few('tired', results(sessions) || ways.kinds.length ? 'sessions' : 'results', { drill: drill });
     got.forEach(function (m) {
@@ -447,6 +451,7 @@
   I.ask = function (id, sessions, o) {
     var ways = TD.ways(sessions), look = lookOf(id, sessions), a = Q[id](look ? look.sessions : sessions, o || {}, ways), hands = new Set(sessions.filter(function (s) { return s.strokes.length; }).map(function (s) { return hand({ s: s }); }));
     if (look) settle(a, look);
+    if (a.need == null) a.need = 0;
     a.hands = hands.size > 1; a.why = exactly(a.why, sessions);
     return a;
   };

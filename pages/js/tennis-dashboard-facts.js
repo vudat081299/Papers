@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-facts.js — phép tính của Overview và Session: đứng đâu thì hỏng, buổi này khác mọi khi ở đâu, pha gãy ở đâu. Không đụng DOM, chạy được bằng Node. Luật: tennis-tracking/docs/SPEC.md, mục 7.
-   I.spots(các buổi) → [{hand, kind, n, k, rate, why, cells: [{zone, side: left | middle | right, n, k, rate, ci, d, p, bold}]}]. Mỗi tay cầm vợt có dùng một bộ thuận, trái riêng.
+   I.spots(các buổi) → [{hand, kind, n, k, rate, why, cells: [{zone, side: left | middle | right, n, k, rate, ci, d, p, bold}], zones: [{zone, n, k, rate}]}]. zones: cả vùng, không chia ngang, cùng số với app iPhone. Mỗi tay cầm vợt có dùng một bộ thuận, trái riêng.
      why: vì sao không ghi tỉ lệ (khi ấy mọi rate là null): video (không biết chỗ đứng) | scored (chấm dở) | results (chưa đủ cú có kết quả); null là đủ.
    I.unlike(buổi, mọi buổi) → {same, rows, odd}: dòng như I.history, thêm id `path` (mét); odd: các dòng khác thường.
    I.breaks(buổi, mọi buổi) → {fed, rallies, broken: [{i, strokes, last, end}], first, ends: [{kind, n, share, usual}]}. */
@@ -41,7 +41,9 @@
       q = I.pool(played.map(function (p) { return I.slope(p.map(function (s) { return { g: 0, x: here(s) ? 1 : 0, y: I.miss(s), by: [s.t] }; })); }));
       c.d = q.d; c.p = q.sessions < I.HINT_SESSIONS ? 1 : q.p;
     }); });
-    return Object.assign(I.missRate(all), { hand: hand, kind: kind, cells: cells, why: why }, why ? { rate: null, ci: null } : null);
+    var deep = [].concat.apply([], recent.map(function (s) { return I.known(s).filter(function (q) { return q.kind === kind && q.depth != null; }); }));
+    var zones = S.ZONES.map(function (zone) { var r = I.missRate(deep.filter(function (s) { return S.zone(s) === zone; })); return { zone: zone, n: r.n, k: r.k, rate: why || r.n < I.MIN ? null : r.rate }; });
+    return Object.assign(I.missRate(all), { hand: hand, kind: kind, cells: cells, zones: zones, why: why }, why ? { rate: null, ci: null } : null);
   }
 
   /** Đường cổ tay trung bình của buổi cách mọi khi bao xa, cùng dạng với các dòng khác. */

@@ -2,7 +2,7 @@
    Vẽ theo tennis-tracking/app/Phone/Features/Answers và Features/Trials. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
-  var h = Kit.h, T = window.TENNIS, D = T.device, P = T.phone, S = P && P.S, FIRST = 240, NEXT = 480, GROUP = 30;
+  var h = Kit.h, T = window.TENNIS, D = T.device, P = T.phone, S = P && P.S, GROUP = 30;
   if (!P) return;
   var st = P.st, SCREEN = P.SCREEN;
   function ring(svg, number, caption) { return h('div', { class: 'tt-dial tt-dial--goal' }, [svg, h('div', { class: 'tt-num' }, [h('strong', null, number), h('span', null, caption)])]); }
@@ -23,17 +23,18 @@
     return answer('close', 'coral', 'Chỗ hay hỏng', !full.length ? 'Chưa đủ cú' : low === high ? 'Hỏng ' + low : 'Hỏng ' + low + ' tới ' + high + ', tuỳ chỗ');
   }
   function running(u) {
-    function row(text, have) { return answer('run', 'amber', 'Hỏng khi chạy', text, have, have != null && FIRST, 'cú'); }
-    return st.many ? row(P.say('a-run')) : u.tooUnsure ? row('Chưa rõ') : row('Cần thêm ' + (FIRST - u.n) + ' cú', u.n);
+    function row(text, have, goal, unit) { return answer('run', 'amber', 'Hỏng khi chạy', text, have, goal, unit); }
+    if (st.many) return row(P.say('need'), P.season(), P.TOLD, 'cú');
+    if (!u.run && !u.still) return row('Chưa có cú nào đã chấm đủ', 0, P.TOLD, 'cú');
+    if (u.run < GROUP) return row('Cần thêm cú lúc chạy', u.run, GROUP, 'cú');
+    return u.still < GROUP ? row('Cần thêm cú lúc đứng', u.still, GROUP, 'cú') : row('Cần thêm 2 buổi', 1, 3, 'buổi');
   }
   function usual() {
     var n = P.ZONES.map(function (t, z) { return S.filter(function (s) { return P.zone(s.deep) === z; }).length; });
     return answer('pin', 'jade', 'Chỗ hay đứng', P.ZONES[n.indexOf(Math.max.apply(null, n))]);
   }
-  function tired(u) {
-    function row(text, have, goal, unit) { return answer('battery', 'violet', 'Hỏng cuối buổi', text, have, goal, unit); }
-    return st.many ? row('Chưa thấy khác biệt') : row('Chưa đủ buổi', u.sessions, 4, 'buổi');
-  }
+  /* Cần bốn buổi dài từ 20 phút cùng một bài. */
+  function tired() { return answer('battery', 'violet', 'Đuối cuối buổi', 'Chưa đủ buổi', P.MINUTES < 20 ? 0 : st.many ? 4 : 1, 4, 'buổi'); }
   function last() { return answer('calendar', 'blue', 'Buổi gần nhất', 'Chưa so được', st.many ? P.LONG.sessions : 0, 10, 'buổi'); }
   function speed() { return answer('gauge', 'night', 'Tốc độ vung', P.speedRange(P.forehands().map(function (s) { return s.dps; }))); }
   /* Cú thuận tay hỏng của buổi ví dụ, cộng tám buổi trước khi đang xem chín buổi. */
@@ -47,7 +48,7 @@
   SCREEN.answer = function () {
     var u = P.report(), t = top(), n = P.open().length, all = P.ground().length;
     var task = n > 0 && P.part([P.task('Buổi ' + P.say('short-day') + ' còn ' + n + ' cú chưa chấm', 1 - n / all, P.say('soon'), P.record)]);
-    return P.heroPage({ label: 'Trả lời', hero: [P.title(P.say('q-lost'), t.head)].concat(t.kids), strip: P.title(P.say('q-lost'), t.head), page: [P.nextPart(), task, missed(), P.part([P.group([places(), running(u), usual(), tired(u), last(), speed()])], 'Các câu trả lời khác')], foot: P.tabs() });
+    return P.heroPage({ label: 'Trả lời', hero: [P.title(P.say('q-lost'), t.head)].concat(t.kids), strip: P.title(P.say('q-lost'), t.head), page: [P.nextPart(), task, missed(), P.part([P.group([places(), running(u), usual(), tired(), last(), speed()])], 'Các câu trả lời khác')], foot: P.tabs() });
   };
 
   /* ---------- Tập ---------- */

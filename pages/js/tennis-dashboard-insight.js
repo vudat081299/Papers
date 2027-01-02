@@ -33,9 +33,12 @@
   }
   /** Xác suất hai phía của Student. */
   I.tail = function (t, df) { return !(df > 0) ? 1 : isFinite(t) ? beta(df / (df + t * t), df / 2, .5) : 0; };
-  I.critical = function (p, df) { var lo = 0, hi = 1e4; if (!(df > 0)) return Infinity; for (var i = 0; i < 80; i++) { var m = (lo + hi) / 2; if (I.tail(m, df) > p) lo = m; else hi = m; } return (lo + hi) / 2; };
+  I.critical = function (p, df) { var lo = 0, hi = 1e4; if (!(df > 0)) return Infinity; while (hi < 1e300 && I.tail(hi, df) > p) hi *= 2; for (var i = 0; i < 1100 && hi - lo > 1e-12 * hi; i++) { var m = (lo + hi) / 2; if (I.tail(m, df) > p) lo = m; else hi = m; } return (lo + hi) / 2; };
 
-  function result(d, se, df, level) { var t = I.critical(level || .05, df); return { d: d, se: se, lo: d - t * se, hi: d + t * se, p: se > 0 ? I.tail(d / se, df) : 1 }; }
+  I.SAME = 1e-9;                                                           // sai số nhỏ hơn chừng này là số lẻ của máy: mọi buổi nói y hệt nhau thì không tính được mức chắc
+  function result(d, se, df, level) { var t = I.critical(level || .05, df); return { d: d, se: se, lo: d - t * se, hi: d + t * se, p: se > I.SAME ? I.tail(d / se, df) : 1 }; }
+  /** Hiệu của hai tỉ lệ không thể quá ±1; ln quá ±1 cũng vậy. Khoảng chạm tới đó là các buổi quá ít hay quá lệch nhau: thôi nêu khoảng, mức chắc vẫn theo p. times: nhân với bao nhiêu thì ra con số sẽ nói. */
+  I.bounded = function (r, times) { var k = Math.abs(times == null ? 1 : times); if (r.lo != null && !(r.lo * k >= -1 && r.hi * k <= 1)) r.lo = r.hi = null; return r; };
   /** parts: [{d, w, n}], mỗi buổi một. Trung bình có trọng số; sai số đo bằng chính độ lệch giữa các buổi. lo–hi là khoảng 95%, hay 1 − level. n, sessions: chỉ các cú, các buổi có góp vào phép so. */
   I.pool = function (parts, level) {
     var use = parts.filter(function (q) { return q.w > 0; }), n = use.length, w = 0, d = 0, w2 = 0, v = 0, same = 0, strokes = 0;

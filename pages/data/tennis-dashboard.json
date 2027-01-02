@@ -57,6 +57,7 @@
        "type": "ul",
        "items": [
         "**Từ tài khoản**: app trên iPhone gửi số liệu của buổi lên máy chủ, không gửi video, tiếng hay mẫu cảm biến gốc. Khi trang đang mở, nó hỏi buổi mới mỗi 20 giây.",
+        "**Sửa một cú**: ở Session, chọn cú rồi đổi **Result** hoặc **Stroke type**. Trang tính lại ngay, còn iPhone nhận ở lần đồng bộ sau. Chỉ sửa được buổi trong tài khoản.",
         "**Trực tiếp**: khi iPhone mở màn Xem trực tiếp, cú vừa đánh tự hiện ở đầu trang. Lúc ấy iPhone gửi tốc độ cổ tay, nhịp tim và 12 cú gần nhất mỗi khi nhận gói mới từ Watch, thường mỗi giây một lần, thưa hơn nếu chọn nhịp 2 hoặc 5 giây; máy chủ chỉ giữ bản mới nhất, và bỏ nó khi buổi đã gửi xong.",
         "**Từ file**: trang đọc file ngay trong trình duyệt và nhớ ở máy này. Nội dung file không được gửi đi.",
         "Hai nguồn không trộn vào nhau: có cả hai thì chọn **From account** hoặc **From files** ở đầu trang.",
@@ -102,10 +103,11 @@
    "confirmed": "Đã xác nhận email. Bạn đang đăng nhập.",
    "linkOld": "Link đã hết hạn hoặc đã dùng rồi. Hãy lấy link mới.",
    "linkOther": "Link vừa mở là của một tài khoản khác, nên trang không đổi gì. Nếu đó là link của bạn: đăng xuất ở đây, rồi lấy link mới.",
-   "manage": "Đăng xuất thì các buổi của tài khoản biến khỏi trình duyệt này, nhưng vẫn còn trên máy chủ và iPhone.",
-   "dropAsk": "Xoá buổi ngày {date} khỏi máy chủ và trang này? Buổi trên iPhone vẫn còn, và app không tự gửi lại.",
+   "manage": "Đăng xuất thì các buổi của tài khoản biến khỏi trình duyệt này, nhưng vẫn còn trên máy chủ.",
+   "dropAsk": "Xoá buổi ngày {date} khỏi máy chủ và trang này? Chỉ iPhone còn bản ghi gốc mới giữ được buổi này, và nó không tự gửi lại. iPhone chỉ có bản tải từ web thì cũng mất buổi ấy. Trang này không biết iPhone nào còn bản gốc; không máy nào còn thì buổi mất hẳn.",
+   "gone": "Buổi ngày {date} vừa bị xoá ở nơi khác nên không còn ở đây.",
    "dropped": "Đã xoá buổi ngày {date} khỏi web.",
-   "removeAsk": "Xoá hẳn tài khoản {email} và mọi buổi trên máy chủ? Không lấy lại được. Buổi trên iPhone vẫn còn.",
+   "removeAsk": "Xoá hẳn tài khoản {email} và mọi buổi trên máy chủ? Không lấy lại được. Chỉ iPhone còn bản ghi gốc mới giữ được buổi; buổi không máy nào còn bản gốc thì mất hẳn.",
    "removed": "Đã xoá tài khoản và mọi buổi trên máy chủ.",
    "errors": {
     "offline": "Chưa nối được máy chủ. Hãy kiểm tra mạng.",
@@ -242,6 +244,20 @@
   "unclear": "not clear",
   "noSwing": "Watch không đeo ở tay cầm vợt, nên không có tốc độ vung và đường cong cổ tay.",
   "pick": "Bấm một cú để xem chi tiết.",
+  "edit": {
+   "idle": "Ghi sai thì sửa ở đây. iPhone nhận ở lần đồng bộ sau.",
+   "saving": "Đang lưu…",
+   "waiting": "Đã lưu. iPhone nhận ở lần đồng bộ sau, cần bản app mới nhất.",
+   "failed": "Chưa lưu được cú lúc {time}, đã trả về giá trị cũ. {why}",
+   "lost": "Chưa lưu được cú lúc {time}. {why}",
+   "maybe": "Có thể chưa lưu được cú lúc {time}. {why}",
+   "dropAsk": "Buổi này còn {n} cú đã sửa mà iPhone chưa nhận; xoá thì mất các chỗ sửa ấy.",
+   "errors": {
+    "23503": "Buổi này không còn trên máy chủ.",
+    "23514": "Tài khoản đã đạt số lần sửa tối đa.",
+    "PGRST205": "Máy chủ chưa cập nhật nên chưa sửa được ở đây. Bạn vẫn sửa được trong app."
+   }
+  },
   "flags": {
    "synthetic": "Buổi dựng sẵn để thử, không phải buổi đánh thật.",
    "noSwing": "Watch không đeo ở tay cầm vợt: không có tốc độ vung.",
@@ -276,7 +292,7 @@
    "proofOnly": "Hỏng {rate} trong {n} cú.",
    "keep": "Chưa thấy chỗ nào hỏng nhiều hơn hẳn. Cứ giữ bài đang tập.",
    "record": "Chấm thêm kết quả để biết nên tập gì.",
-   "see": "Số trong ô: tỉ lệ hỏng khi đứng ở đó, lưới ở phía trên. Càng đỏ càng hơn mức chung của cú ấy; ô trống: dưới 30 cú.",
+   "see": "Số trong ô: tỉ lệ hỏng khi đứng ở đó, cuối hàng là cả hàng, lưới ở phía trên. Càng đỏ càng hơn mức chung của cú ấy; ô trống: dưới 30 cú.",
    "frame": "Khung đậm: chỗ nên tập.",
    "bold": "Số đậm: khác hẳn chỗ khác.",
    "lack": {
@@ -385,11 +401,11 @@
     "long": "Buổi trên 1,500 cú không có đường cổ tay trong file. Lần sau hãy chia buổi dài thành hai phiên trên Watch."
    },
    "lost": {
-    "yes": "{what}: hỏng {k} trên {n} cú, nhiều hơn các cú còn lại khoảng {d} điểm %{but} (có thể từ {lo} tới {hi}).",
+    "yes": "{what}: hỏng {k} trên {n} cú, nhiều hơn các cú còn lại khoảng {d} điểm %{but} {range}.",
     "cost": "Chừng này cú thì mất thêm khoảng {extra} bóng, mỗi buổi khoảng {per} bóng.",
     "no": "Chưa thấy chỗ nào hỏng nhiều hơn hẳn. Nhiều bóng hỏng nhất là {what}: {share} số bóng hỏng.",
     "shortNo": "Chưa thấy chỗ nào hỏng nhiều hơn hẳn.",
-    "see": "Mỗi ô là một chỗ đứng, con số là phần cú hỏng; ô càng đỏ càng hỏng nhiều hơn mức chung của chính loại cú ấy. Khung đậm là chỗ đang nói tới, số đậm là khác hẳn chỗ khác. Chỗ nổi nhất thường nổi một phần nhờ may rủi, nên con số trong câu trả lời đã được kéo bớt xuống. Không tính giao bóng.",
+    "see": "Mỗi ô là một chỗ đứng, con số là phần cú hỏng, cuối hàng là cả hàng; ô càng đỏ càng hỏng nhiều hơn mức chung của chính loại cú ấy. Khung đậm là chỗ đang nói tới, số đậm là khác hẳn chỗ khác. Chỗ nổi nhất thường nổi một phần nhờ may rủi, nên con số trong câu trả lời đã được kéo bớt xuống. Không tính giao bóng.",
     "bars": "Mỗi thanh là một nhóm cú, dài theo số cú, phần đỏ là hỏng, xếp theo tỉ lệ hỏng. Không tính giao bóng."
    },
    "ways": {
@@ -399,7 +415,7 @@
      "one": "{kind} chỉ có một kiểu.",
      "few": "{kind} chưa đủ cú để biết có mấy kiểu."
     },
-    "yes": "{kind}, kiểu {way} hỏng {dir} hơn các kiểu còn lại khoảng {d} điểm %{but} (có thể từ {lo} tới {hi}).",
+    "yes": "{kind}, kiểu {way} hỏng {dir} hơn các kiểu còn lại khoảng {d} điểm %{but} {range}.",
     "no": "Chưa thấy kiểu nào vào sân nhiều hơn hẳn.",
     "single": "Mỗi loại cú mới thấy một kiểu nên chưa có gì để so.",
     "short": "{kind}: kiểu {way} hỏng {dir} hơn.",
@@ -429,22 +445,24 @@
     "see": "Mỗi điểm là trung bình một buổi: chấm đặc là tập, chấm rỗng là đấu. Vạch ngang là trung bình các buổi tập trước và sau ngày bạn chọn. Câu này không cần kết quả vào hay hỏng, nên có thể vung đã đổi mà bóng chưa vào nhiều hơn, hoặc ngược lại."
    },
    "chase": {
-    "yes": "Khi phải chạy, cú hỏng {dir} hơn lúc đứng vững khoảng {d} điểm % (có thể từ {lo} tới {hi}).",
+    "yes": "Khi phải chạy, cú hỏng {dir} hơn lúc đứng vững khoảng {d} điểm % {range}.",
     "no": "Chưa thấy cú đánh lúc chạy hỏng nhiều hơn.",
     "short": "Phải chạy thì hỏng {dir} hơn.",
     "shortNo": "Chạy hay đứng chưa thấy khác.",
-    "both": "Khoảng {style} điểm là do bạn đổi sang kiểu khác, {same} điểm là cùng kiểu vẫn hỏng hơn.",
-    "style": "Phần thấy rõ là do bạn đổi sang kiểu khác khi chạy.",
-    "same": "Phần thấy rõ là cùng một kiểu mà vẫn hỏng hơn, không phải do đổi kiểu.",
-    "unsplit": "Chưa đủ rõ để chia phần nào do đổi kiểu, phần nào do cùng kiểu mà hỏng.",
-    "whole": "Các kiểu cú chưa tách rõ nên chưa chia được phần nào do đổi kiểu.",
+    "both": "Khoảng {style} điểm đi cùng việc đổi sang kiểu khác, {same} điểm vẫn có khi giữ nguyên kiểu.",
+    "style": "Phần thấy rõ đi cùng việc đổi sang kiểu khác khi chạy.",
+    "same": "Phần thấy rõ nằm ngay trong cùng một kiểu, không đi cùng việc đổi kiểu.",
+    "styleSide": "đánh kiểu khác khi chạy đi cùng việc hỏng {dir} hơn khoảng {d} điểm",
+    "sameSide": "giữ nguyên kiểu thì lúc chạy hỏng {dir} hơn khoảng {d} điểm",
+    "unsplit": "Chưa đủ rõ để chia phần nào đi cùng việc đổi kiểu, phần nào nằm trong cùng một kiểu.",
+    "whole": "Các kiểu cú chưa tách rõ nên chưa biết phần nào đi cùng việc đổi kiểu.",
     "shift": "Khi chạy, bạn bỏ kiểu quen thường hơn khoảng {d} điểm %.",
     "shiftLess": "Khi chạy, bạn giữ kiểu quen thường hơn khoảng {d} điểm %.",
     "see": "Phần cú hỏng, thuận và trái tay gộp lại. Đứng là chạy dưới 1 m/s lúc đánh, chạy là trên 2 m/s. Cú ở giữa hai mức không tính.",
-    "gap": "Lúc chạy hỏng {run}, lúc đứng hỏng {stand}: chênh {raw} điểm % nhưng chưa đủ chắc. So trong từng buổi và cùng loại cú thì lúc chạy hỏng {dir} hơn {d} điểm (có thể từ {lo} tới {hi})."
+    "gap": "Lúc chạy hỏng {run}, lúc đứng hỏng {stand}: chênh {raw} điểm % nhưng chưa đủ chắc. So trong từng buổi và cùng loại cú thì lúc chạy hỏng {dir} hơn {d} điểm {range}."
    },
    "month": {
-    "yes": "Mỗi loại cú so với chính nó, vào sân {dir} khoảng {d} điểm %{but} (có thể từ {lo} tới {hi}). So {now} buổi trong 30 ngày này với {before} buổi cùng bài trong 90 ngày trước.",
+    "yes": "Mỗi loại cú so với chính nó, vào sân {dir} khoảng {d} điểm %{but} {range}. So {now} buổi trong 30 ngày này với {before} buổi cùng bài trong 90 ngày trước.",
     "up": "tăng",
     "down": "giảm",
     "no": "Mỗi loại cú so với chính nó, tháng này vào sân chưa khác 90 ngày trước.",
@@ -453,7 +471,7 @@
     "raw": "Số thô chênh {raw} điểm %, trong đó {mix} là do đổi tỉ lệ các kiểu cú và {effort} là do sức vung.",
     "softer": "Tháng này bạn vung nhẹ đi khoảng {d}%.",
     "harder": "Tháng này bạn vung mạnh lên khoảng {d}%.",
-    "see": "Hình trên: mỗi loại cú ở mỗi bài đổi bao nhiêu điểm %, vạch là khoảng có thể; đậm là hàng đủ chắc hoặc mới là gợi ý. Hình dưới: từng buổi của hàng đang chọn, tính lại như thể mọi buổi có cùng tỉ lệ kiểu cú và cùng sức vung. Gặp bóng dễ hơn cũng làm vào sân nhiều hơn, trang không thấy được điều đó."
+    "see": "Hình trên: mỗi loại cú ở mỗi bài đổi bao nhiêu điểm %, vạch là khoảng có thể, không có vạch là các buổi chưa đủ đều để nêu khoảng; đậm là hàng đủ chắc hoặc mới là gợi ý. Hình dưới: từng buổi của hàng đang chọn, tính lại như thể mọi buổi có cùng tỉ lệ kiểu cú và cùng sức vung. Gặp bóng dễ hơn cũng làm vào sân nhiều hơn, trang không thấy được điều đó."
    },
    "trial": {
     "yes": "“{title}”: cách mới vào sân {dir} cách cũ khoảng {d} điểm %{but}, sau {done} lượt chia ngẫu nhiên.",
@@ -468,7 +486,7 @@
     "older": "Có buổi được xuất sau lần tính này."
    },
    "power": {
-    "yes": "Trong cùng một kiểu cú, nhóm vung mạnh nhất hỏng {dir} hơn nhóm nhẹ nhất khoảng {d} điểm %{but} (có thể từ {lo} tới {hi}).",
+    "yes": "Trong cùng một kiểu cú, nhóm vung mạnh nhất hỏng {dir} hơn nhóm nhẹ nhất khoảng {d} điểm %{but} {range}.",
     "no": "Trong cùng một kiểu cú, chưa thấy vung mạnh hơn thì hỏng nhiều hay ít hơn.",
     "short": "Cùng kiểu, vung càng mạnh càng hỏng {dir} hơn.",
     "shortNo": "Vung mạnh chưa thấy khác gì.",
@@ -476,19 +494,19 @@
    },
    "tired": {
     "yes": {
-     "miss": "Ở bài “{drill}”, cứ thêm 10 phút thì hỏng thêm khoảng {d} điểm %{but} (có thể từ {lo} tới {hi}).",
-     "turn": "Ở bài “{drill}”, cứ thêm 10 phút thì cùng một kiểu cú vung nhẹ đi khoảng {d}%{but} (có thể từ {lo} tới {hi}).",
-     "main": "Ở bài “{drill}”, cứ thêm 10 phút thì kiểu quen bớt khoảng {d} điểm %{but} (có thể từ {lo} tới {hi})."
+     "miss": "Ở bài “{drill}”, cứ thêm 10 phút thì hỏng thêm khoảng {d} điểm %{but} {range}.",
+     "turn": "Ở bài “{drill}”, cứ thêm 10 phút thì cùng một kiểu cú vung nhẹ đi khoảng {d}%{but} {range}.",
+     "main": "Ở bài “{drill}”, cứ thêm 10 phút thì kiểu quen bớt khoảng {d} điểm %{but} {range}."
     },
     "short": {
-     "miss": "Càng về cuối càng hỏng nhiều{but}.",
-     "turn": "Càng về cuối càng vung nhẹ{but}.",
-     "main": "Càng về cuối càng bỏ kiểu quen{but}."
+     "miss": "Càng về cuối càng hỏng nhiều.",
+     "turn": "Càng về cuối càng vung nhẹ.",
+     "main": "Càng về cuối càng bỏ kiểu quen."
     },
     "from": "Từ phút {from} đã khác hẳn 10 phút đầu.",
     "no": "Ở bài “{drill}”, chưa thấy cuối buổi hỏng nhiều hơn, vung nhẹ hơn hay bỏ kiểu quen.",
     "shortNo": "Chưa thấy đuối về cuối buổi.",
-    "see": "Mỗi chấm là 10 phút, so với 10 phút đầu của chính buổi ấy, cùng loại cú. Vạch là khoảng tin cậy 95%. Cuối buổi hay đổi cách tập, nên hỏng hơn chưa chắc là do mệt."
+    "see": "Mỗi chấm là 10 phút, so với 10 phút đầu của chính buổi ấy, cùng loại cú. Vạch là khoảng tin cậy 95%; chấm không có vạch là các buổi chưa đủ đều để nêu khoảng. Cuối buổi hay đổi cách tập, nên hỏng hơn chưa chắc là do mệt."
    },
    "path": {
     "when": {
@@ -505,6 +523,8 @@
    },
    "but": " nhưng chưa đủ chắc",
    "gap": "Chênh {d} điểm % nhưng chưa đủ chắc.",
+   "range": "(có thể từ {lo} tới {hi})",
+   "noRange": "(chưa đủ đều giữa các buổi để nêu khoảng)",
    "hands": {
     "left": "(tay trái cầm vợt)",
     "right": "(tay phải cầm vợt)"

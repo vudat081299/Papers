@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-breaks.js — thẻ “Where did my rallies break?”: mỗi pha hỏng một hàng, mọi hàng canh ở cú cuối, kể cả pha một cú; gom theo loại cú cuối. Bấm một hàng để xem lại pha ấy.
-   TD.ui.breaks(card, chọn(pha)) → {update(buổi, mọi buổi), mark(pha), first}. Pha: TD.insight.rallies, TD.insight.breaks. Câu đầu nói tỉ lệ hỏng trên mọi cú của từng loại, không nói loại nào hay kết thúc pha: loại đánh nhiều thì tự nhiên kết thúc nhiều pha. */
+   TD.ui.breaks(card, chọn(pha)) → {update(buổi, mọi buổi, vẫn buổi ấy?), mark(pha), first}. Pha: TD.insight.rallies, TD.insight.breaks. Câu đầu nói tỉ lệ hỏng trên mọi cú của từng loại, không nói loại nào hay kết thúc pha: loại đánh nhiều thì tự nhiên kết thúc nhiều pha. */
 (function () {
   'use strict';
   // LEAST: loại cú ít hơn từng này thì không nói tỉ lệ. LONG: giây trước cú cuối còn vẽ
@@ -100,10 +100,11 @@
       return out.join(' ');
     }
     return api = {
-      update: function (session, sessions) {
+      update: function (session, sessions, again) {
         var got = I.breaks(session, sessions), rated = session.strokes.some(function (s) { return I.miss(s) != null; });
         ses = session; all = I.rallies(session); bad = all.filter(function (r) { return I.miss(last(r)) === 1; });
-        at = null; limit = PAGE; mode = bad.length > 2 ? 'broken' : 'all';                 // một, hai pha hỏng thì xem cả buổi
+        at = null;
+        if (!again || !bad.length) { limit = PAGE; mode = bad.length > 2 ? 'broken' : 'all'; }   // một, hai pha hỏng thì xem cả buổi
         seg.hidden = !bad.length; rates = rate(session);
         card.el.hidden = !rated && !session.track || !session.strokes.length;                 // chưa biết pha nào gãy, cũng không có gì để xem lại
         card.title.textContent = !rated || got.fed ? (got.fed ? 'Runs of feeds' : 'Rallies') : 'Where did my rallies break?';

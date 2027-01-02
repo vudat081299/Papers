@@ -85,7 +85,7 @@
     }
     return {
       update: function (session, trials) {
-        var fresh = ses !== session, bad;
+        var fresh = !ses || ses.id !== session.id, bad;
         ses = session; list = ses.strokes; rated = list.some(function (s) { return I.miss(s) != null; }); bad = list.filter(missed);
         open = ses.blocks.map(function (b) { return b.trial; }).filter(function (id) {
           return id && !(trials || []).some(function (t) { return t.trial_id === id && t.verdict !== 'not_enough'; });

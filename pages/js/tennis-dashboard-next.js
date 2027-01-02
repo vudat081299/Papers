@@ -8,12 +8,13 @@
     card.stage.append(told); spots = U.spots(card.stage);
     card.tools.append(U.btn('Why', function () { TD.app.ask('lost'); }, { cls: 'k-btn--ghost' }));
 
-    function name(n) {
-      return U.KIND[n.kind].label + (n.zone ? ', ' + (n.zone === 'inside' ? 'inside the court' : U.ZONE[n.zone].toLowerCase()) : n.way ? ', ' + U.swingName({ group: n.way }).toLowerCase() : '');
+    /** hands: người chơi có buổi cầm vợt cả hai tay. */
+    function name(n, hands) {
+      return U.askKind(n, hands) + (n.zone ? ', ' + (n.zone === 'inside' ? 'inside the court' : U.ZONE[n.zone].toLowerCase()) : n.way ? ', ' + U.swingName({ group: n.way }).toLowerCase() : '');
     }
-    /** Cùng loại cú ở chỗ khác hỏng bao nhiêu; ô là cả một loại cú thì so với mọi cú còn lại. */
+    /** Cùng loại cú ở chỗ khác hỏng bao nhiêu; ô là cả một loại cú thì so với mọi cú còn lại của tay ấy. */
     function rest(lost) {
-      var top = lost.top, all = top.scope === 'kind' ? lost.plot.total : lost.plot.cells.filter(function (c) { return c.scope === 'kind' && c.kind === top.kind; })[0];
+      var top = lost.top, all = top.scope === 'kind' ? lost.plot.hands[top.hand] : lost.plot.cells.filter(function (c) { return c.scope === 'kind' && c.hand === top.hand && c.kind === top.kind; })[0];
       return all && all.n > top.n ? U.pct((all.k - top.k) / (all.n - top.n)) : null;
     }
     /** Vì sao thiếu sân, gom theo lý do. said: lý do câu đầu thẻ đã nói. Loại cú chưa đánh bao giờ thì chỉ nhắc khi không có sân nào. */
@@ -30,7 +31,7 @@
     return { el: card.el, wait: function () { told.replaceChildren(h('p', { class: 'td-lead__say' }, T.ask.counting)); }, update: function (st) {
       var lost = TD.asked(st, 'lost'), next = TD.advice.next(lost), top = lost.top, other = top && rest(lost), map, held, bold;
       told.replaceChildren.apply(told, next.do === 'cell' ? [
-        h('p', { class: 'td-lead__name', lang: 'en' }, name(next)),
+        h('p', { class: 'td-lead__name', lang: 'en' }, name(next, lost.hands)),
         h('p', { class: 'td-lead__do' }, [h('b', null, N.try), ' ' + N.ways[next.try] + '.']),
         h('p', { class: 'td-lead__why' }, [U.askChip(lost), h('span', null, U.say(other ? N.proof : N.proofOnly, {
           rate: U.pct(top.rate), n: top.n, other: other, where: N.where[top.scope]
