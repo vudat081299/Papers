@@ -1,0 +1,622 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Pitch",
+    "Apple Watch + iPhone"
+   ],
+   "title": "Tennis Tracking",
+   "vi": "Biết mình hỏng khi nào, và buổi tới nên thử gì",
+   "lead": "Đeo Watch, đặt iPhone cạnh sân, đánh như mọi khi. App ghi từng cú, rồi dùng chính các buổi của bạn để chỉ ra chỗ hay mất bóng.",
+   "actions": [
+    {
+     "type": "el",
+     "tag": "a",
+     "class": "k-btn k-btn--primary",
+     "attrs": {
+      "href": "tennis-dashboard.html"
+     },
+     "text": "Try the sample dashboard"
+    },
+    {
+     "type": "el",
+     "tag": "a",
+     "class": "k-btn",
+     "attrs": {
+      "href": "#ask"
+     },
+     "text": "What we ask for"
+    }
+   ]
+  },
+  {
+   "type": "tldr",
+   "big": "Xem số xong, người chơi vẫn chưa biết nên tập gì. Chúng tôi muốn trả lời câu tiếp theo: vậy tôi nên sửa gì?",
+   "items": [
+    "**Khách hàng đầu tiên:** người chơi phong trào đánh đều mỗi tuần, có iPhone và Apple Watch. Huấn luyện viên là kênh giới thiệu, sau đó là khách hàng.",
+    "**Đã có:** app iPhone, app Watch và trang xem trên máy tính. Model gọi tên cú đạt điểm cao trên dữ liệu công khai.",
+    "**Chưa có:** số đo được kiểm ngoài sân, người dùng thử và doanh thu.",
+    "**Kiếm tiền:** miễn phí tới câu trả lời rõ đầu tiên, rồi 600,000đ/năm (giá giả định), bằng 2–3 giờ học riêng, để biết nên tập gì ở những buổi không có thầy.",
+    "**Chúng tôi xin:** sân, người chơi thử và lời khuyên. Không xin tiền ở bước này."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "problem",
+   "title": "Players see numbers, not what to fix",
+   "toc": "Problem",
+   "blocks": [
+    "Một buổi tập có hàng trăm cú, người chơi chỉ nhớ vài cú đẹp và vài cú hỏng đáng tiếc. Đồng hồ cho họ nhịp tim, calo, có app đếm cả số cú. Xem xong, họ vẫn không biết buổi tới nên tập gì.",
+    "Huấn luyện viên thấy lỗi bằng mắt, trong giờ dạy. Những buổi học viên tự đánh thì không ai ghi lại.",
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": "Still a hypothesis",
+     "blocks": [
+      "Đây là điều chúng tôi tin, chưa phải điều đã hỏi. Cần hỏi người chơi: lần gần nhất bạn sửa được một lỗi là nhờ đâu, và bạn đã trả tiền cho cái gì để giỏi hơn?"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "product",
+   "title": "Wear it, play, see the answer",
+   "toc": "What the app does",
+   "blocks": [
+    {
+     "type": "flow",
+     "arrows": true,
+     "items": [
+      {
+       "title": "Wear",
+       "text": "Đeo Watch ở tay cầm vợt, đặt iPhone thấy nửa sân của mình, bấm Start."
+      },
+      {
+       "title": "Play",
+       "text": "Đánh như mọi khi. Watch đo cổ tay, iPhone quay video."
+      },
+      {
+       "title": "Mark misses",
+       "text": "App tìm từng cú và phát lại. Người chơi chỉ bấm những cú hỏng."
+      },
+      {
+       "title": "Get an answer",
+       "text": "App gom nhiều buổi, chỉ ra chỗ hay hỏng và một điều để thử."
+      }
+     ]
+    },
+    "Ví dụ một câu trả lời: trái tay không kém ở mọi chỗ, mà hỏng nhiều nhất khi đứng sau vạch cuối sân 1–2 m. Điều để thử: lên gần vạch hơn nửa mét trước khi đánh. Đây là gợi ý để thử, không phải kết luận về nguyên nhân.",
+    {
+     "type": "chart",
+     "chart": "bar",
+     "title": "Backhands missed, by where the player stood",
+     "unit": "%",
+     "highlight": "1–2 m behind",
+     "yLabel": "Missed (%)",
+     "columns": [
+      "Where",
+      "Missed"
+     ],
+     "rows": [
+      [
+       "Inside the court",
+       29
+      ],
+      [
+       "0–1 m behind",
+       21
+      ],
+      [
+       "1–2 m behind",
+       40
+      ],
+      [
+       "Over 2 m behind",
+       25
+      ]
+     ],
+     "caption": "Dữ liệu dựng bằng máy tính để minh hoạ, không phải người thật. “Behind” là phía sau vạch cuối sân."
+    },
+    "Chỉ có Watch thì app vẫn đếm cú, đo tốc độ vung và nhịp tim. Câu “hỏng khi nào” cần cả Watch lẫn iPhone."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "value",
+   "title": "What players and coaches get",
+   "toc": "Value",
+   "blocks": [
+    {
+     "type": "h3",
+     "text": "For players",
+     "tocSkip": true
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Feature",
+      "What you get",
+      "Why it matters"
+     ],
+     "rows": [
+      [
+       "**Tự tìm và gọi tên từng cú**",
+       "Số cú thuận tay, trái tay, giao bóng của mỗi buổi",
+       "Không phải đếm, không phải nhớ"
+      ],
+      [
+       "**Video của từng cú**",
+       "Xem thẳng cú cần xem",
+       "Không phải tua qua lúc nhặt bóng"
+      ],
+      [
+       "**Hỏng khi nào**",
+       "Tỉ lệ hỏng theo chỗ đứng, theo lúc chạy hay đứng yên, kèm số cú",
+       "Biết tập vào đâu"
+      ],
+      [
+       "**Thử cách mới**",
+       "App chia lượt đánh cách cũ và cách mới, rồi so kết quả",
+       "Sau đủ lượt thử, biết cách mới đỡ hỏng, tệ hơn hay chưa rõ"
+      ],
+      [
+       "**“Chưa rõ”**",
+       "App nói thẳng khi chưa đủ dữ liệu",
+       "Không sửa nhầm vì một hôm xui"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "text": "For coaches",
+     "tocSkip": true
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Feature",
+      "What you get",
+      "Why it matters"
+     ],
+     "rows": [
+      [
+       "**Xem trực tiếp**",
+       "Cú vừa đánh hiện trên iPhone sau khoảng 1–2 giây (theo thiết kế, chưa đo ngoài sân), khi dùng Watch và không quay video",
+       "Chỉnh ngay trong giờ học"
+      ],
+      [
+       "**Xem lại cùng học viên**",
+       "Video và số liệu từng cú trên iPhone của học viên",
+       "Cùng nhìn một bằng chứng"
+      ],
+      [
+       "**Theo dõi nhiều học viên** (dự kiến)",
+       "Một danh sách các học viên đã đồng ý chia sẻ",
+       "Biết họ tự tập ra sao giữa hai buổi"
+      ],
+      [
+       "**Giao bài và xem tiến bộ** (dự kiến)",
+       "Một điều cần thử cho mỗi học viên, kèm kết quả",
+       "Học viên thấy mình tiến bộ tới đâu"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "data",
+   "title": "Each session makes the answers stronger",
+   "toc": "Data as the asset",
+   "blocks": [
+    {
+     "type": "flow",
+     "arrows": true,
+     "items": [
+      {
+       "title": "Raw data",
+       "text": "Chuyển động cổ tay, video, nhịp tim."
+      },
+      {
+       "title": "Every stroke",
+       "text": "Loại cú, chỗ đứng, tốc độ vung, vào hay hỏng."
+      },
+      {
+       "title": "An answer",
+       "text": "Hỏng khi nào, nên thử gì.",
+       "on": true
+      },
+      {
+       "title": "Next session",
+       "text": "Người chơi thử, ghi tiếp, câu trả lời chắc hơn."
+      }
+     ]
+    },
+    "**Giá trị nằm ở lịch sử của chính người chơi.** App bắt đầu xét câu “hỏng khi nào” từ 240 cú dùng được, trong ít nhất bốn buổi; theo mô phỏng, thường phải khoảng 480 cú, tám buổi mới thấy rõ. Trước đó, người chơi đã có video từng cú và số liệu mỗi buổi. Dùng càng lâu, câu trả lời càng chắc, và họ càng có lý do ở lại.",
+    "**Nhãn sửa giúp model tốt lên (dự kiến).** Khi app gọi sai tên cú, người chơi sửa lại. Nếu họ đồng ý chia sẻ, các nhãn ấy có thể dùng để dạy lại model. Cách gom nhãn từ nhiều người chưa được xây.",
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Privacy by design",
+     "blocks": [
+      "Mọi phân tích chạy ngay trên máy. App không bao giờ gửi video đi. Số liệu chỉ lên máy chủ khi người chơi đăng nhập và đồng ý."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "evidence",
+   "title": "What we can show today",
+   "toc": "Evidence so far",
+   "blocks": [
+    "Model gọi tên cú được chấm trên buổi đánh thật của 10 người nó chưa gặp, trong bộ dữ liệu công khai [Silent Impact](https://github.com/jyp0802/Silent-Impact), cảm biến đeo ở tay cầm vợt.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Stroke",
+      "[[F1 Score]]"
+     ],
+     "rows": [
+      [
+       "Thuận tay",
+       "0.96"
+      ],
+      [
+       "Trái tay",
+       "0.95"
+      ],
+      [
+       "Giao bóng, đập",
+       "0.97"
+      ]
+     ],
+     "num": [
+      1
+     ],
+     "caption": "F1 gộp hai việc, không bỏ sót và không gọi nhầm; 1 là hoàn hảo. Vô-lê còn kém hơn, cú cắt và bỏ nhỏ chưa được chấm: xem [báo cáo đầy đủ](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/docs/REPORT.md)."
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": "Not proven yet",
+     "blocks": [
+      "Cảm biến của bộ dữ liệu này không phải Apple Watch, và app chưa được kiểm số đo ngoài sân. Một model cũ hơn, thử với bản ghi Apple Watch của 4 người, chỉ đạt 0.80 thuận tay và 0.88 trái tay. Model hiện tại chưa thử trên Apple Watch. Đeo ở tay không cầm vợt thì app sót nhiều cú hơn và không đo được tốc độ vung."
+     ]
+    },
+    "Muốn xem người chơi nhận được gì, mở [Tennis Dashboard](tennis-dashboard.html) và chọn một bộ dữ liệu mẫu."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "market",
+   "title": "A large sport, with strong competitors",
+   "toc": "Market and competition",
+   "blocks": [
+    {
+     "type": "ul",
+     "items": [
+      "**Thế giới:** gần [106 triệu người chơi tennis](https://www.world.tennis/en/news-and-media/articles/itf-global-tennis-report-participation-hits-106-million-in-five-years/) (ITF, 2024), trong đó [châu Á 35.3 triệu](https://www.washingtontimes.com/news/2024/nov/28/number-tennis-players-worldwide-goes-past-100-mill/).",
+      "**Thiết bị:** Apple chiếm [23% số smartwatch xuất xưởng năm 2025](https://9to5mac.com/2026/02/26/nearly-one-in-four-smartwatches-shipped-in-2025-was-an-apple-watch/). Con số này không cho biết bao nhiêu người chơi tennis có Apple Watch.",
+      "**Việt Nam:** chúng tôi chưa tìm được số đáng tin. Cách làm là đếm từ dưới lên: số sân và CLB ở một thành phố × số người đánh đều ở mỗi nơi × tỉ lệ có iPhone và Apple Watch. Hỏi huấn luyện viên để kiểm lại."
+     ]
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Option",
+      "What it offers",
+      "Listed price"
+     ],
+     "rows": [
+      [
+       "[SwingVision](https://apps.apple.com/us/app/swingvision-tennis-pickleball/id989461317)",
+       "Quay bằng iPhone, tự gọi bóng vào hay ra, đếm điểm",
+       "Plus 95.99, Pro 179.99 USD/năm"
+      ],
+      [
+       "[TennisKeeper](https://apps.apple.com/us/app/tenniskeeper-swings-scores/id1097388824)",
+       "App Watch, có phân tích cú vung",
+       "Phân tích cú vung nằm ở phần trả phí"
+      ],
+      [
+       "[TennisWatch](https://apps.apple.com/us/app/tennis-tracker-tenniswatch/id6762076340)",
+       "App tennis cho Apple Watch",
+       "Pro 49.99 USD/năm"
+      ],
+      [
+       "[Học 1 kèm 1 ở TP.HCM](https://hoctennishcm.net/khoa-hoc-tennis-ca-nhan-tai-tphcm/)",
+       "Có người chỉ và sửa tại chỗ",
+       "Khoảng 200,000–350,000đ/giờ, chưa gồm sân"
+      ]
+     ],
+     "caption": "Giá tra đầu tháng 1/2027, qua kết quả tìm kiếm, có thể đổi. Giá học là giá quảng cáo của một nơi dạy."
+    },
+    "SwingVision cho thấy có người chịu đầu tư vào loại sản phẩm này: [6 triệu USD vòng Series A năm 2023](https://www.prweb.com/releases/swingvision-scores-6-million-series-a-to-bring-ai-to-athletes-301960272.html), rồi [khoảng 2.08 triệu USD từ 654 người](https://wefunder.com/swingvisioncf2025/) qua gọi vốn cộng đồng. Họ đi trước, và tự gọi được bóng vào hay ra; với chúng tôi, người chơi phải tự bấm cú hỏng.",
+    "**Chúng tôi đặt cược vào một việc:** chỉ ra chỗ hay hỏng, cho thử một thay đổi, rồi đo xem có đỡ không. Kèm theo đó là tiếng Việt từ đầu, và video không rời máy. Chúng tôi chưa dùng thử để so trực tiếp với từng đối thủ."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "business",
+   "title": "Free until the first answer",
+   "toc": "Business model",
+   "blocks": [
+    "Người chơi chỉ nên trả tiền sau khi đã thấy app nói đúng về mình. Vì vậy bản miễn phí đi tới hết câu trả lời rõ đầu tiên.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Plan",
+      "For whom",
+      "What is included",
+      "Assumed price"
+     ],
+     "rows": [
+      [
+       "**Free**",
+       "Người mới thử",
+       "Ghi buổi, đếm cú, xem lại video, câu “hỏng khi nào” rõ đầu tiên",
+       "0đ"
+      ],
+      {
+       "hl": true,
+       "cells": [
+        "**Player**",
+        "Người đánh đều mỗi tuần",
+        "Mọi câu trả lời, lời khuyên, thử cách mới, so nhiều tháng",
+        "600,000đ/năm"
+       ]
+      },
+      [
+       "**Coach** (dự kiến)",
+       "Huấn luyện viên, CLB",
+       "Theo dõi nhiều học viên, giao bài, xem tiến bộ",
+       "2,400,000đ/năm"
+      ]
+     ],
+     "caption": "**Giá giả định**, phải kiểm bằng người trả tiền thật. 600,000đ bằng khoảng 2–3 giờ học 1 kèm 1 theo giá ở trên; SwingVision Plus chừng 2.5 triệu đồng/năm, tính theo tỷ giá giả định 26,000đ/USD. App hiện chưa thu tiền."
+    },
+    "**Cách bán:** huấn luyện viên giới thiệu cho học viên, buổi thử ở CLB và sân, rồi App Store. **Chi phí lớn nhất** là công người làm; phân tích chạy trên máy người dùng nên tiền máy chủ có thể nhỏ.",
+    "**Một người dùng Player** để lại khoảng 350,000đ năm đầu và 470,000đ mỗi năm gia hạn (số minh hoạ). Mức này chưa trừ công người làm, nên điều cần biết sớm nhất là bao nhiêu người ở lại và chịu trả tiền.",
+    {
+     "type": "details",
+     "summary": "Unit economics, line by line",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Per player",
+        "First year",
+        "Renewal year"
+       ],
+       "rows": [
+        [
+         "Giá gói",
+         "600,000đ",
+         "600,000đ"
+        ],
+        [
+         "Apple giữ 15%",
+         "−90,000đ",
+         "−90,000đ"
+        ],
+        [
+         "Huấn luyện viên giới thiệu, 20%",
+         "−120,000đ",
+         "0đ"
+        ],
+        [
+         "Máy chủ, hỗ trợ",
+         "−40,000đ",
+         "−40,000đ"
+        ],
+        {
+         "hl": true,
+         "cells": [
+          "**Còn lại**",
+          "**350,000đ**",
+          "**470,000đ**"
+         ]
+        }
+       ],
+       "num": [
+        1,
+        2
+       ],
+       "caption": "**Số minh hoạ.** Trừ mức 15% của Apple, áp dụng khi được nhận vào chương trình cho doanh nghiệp nhỏ, các khoản khác đều là giả định."
+      },
+      "Với 100 người ở năm đầu: 35,000,000đ, trừ phí lập trình viên khoảng 2,574,000đ, còn 32,426,000đ. Khoản này chưa trừ công người làm, tiếp thị và thuế. Giả sử một người làm toàn thời gian tốn 20,000,000đ/tháng, cần khoảng 690 người trả tiền trong năm đầu mới đủ trả công người ấy. Gói Coach chưa tính vào đây."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Business model canvas",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Block",
+        "Our plan"
+       ],
+       "rows": [
+        [
+         "Customer segments",
+         "Người chơi phong trào có iPhone và Apple Watch; sau đó là huấn luyện viên, CLB"
+        ],
+        [
+         "Value proposition",
+         "Biết mình hỏng khi nào và nên thử gì"
+        ],
+        [
+         "Channels",
+         "Huấn luyện viên giới thiệu, buổi thử ở CLB và sân, App Store"
+        ],
+        [
+         "Customer relationships",
+         "Mỗi buổi ghi thêm làm câu trả lời chắc hơn"
+        ],
+        [
+         "Revenue streams",
+         "Gói Player trước, gói Coach sau. Không bán dữ liệu người chơi"
+        ],
+        [
+         "Key resources",
+         "App, model gọi tên cú, lịch sử từng cú mà người chơi đồng ý lưu"
+        ],
+        [
+         "Key activities",
+         "Kiểm độ đúng ngoài sân, nói chuyện với người chơi, cải tiến câu trả lời"
+        ],
+        [
+         "Key partners",
+         "Huấn luyện viên, CLB, chủ sân"
+        ],
+        [
+         "Cost structure",
+         "Công người làm là lớn nhất; rồi hoa hồng giới thiệu, [phí App Store 15%](https://developer.apple.com/app-store/small-business-program/), máy chủ, [phí lập trình viên 99 USD/năm](https://developer.apple.com/programs/whats-included/)"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "risks",
+   "title": "What could go wrong, and how we test it",
+   "toc": "Risks",
+   "blocks": [
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Risk",
+      "How we test it"
+     ],
+     "rows": [
+      [
+       "**Gọi sai cú trên Apple Watch thật**",
+       "Đánh 20 cú trên sân và đếm từng lỗi, trước khi mời ai dùng"
+      ],
+      [
+       "**Người chơi bỏ sớm, hoặc không trả tiền.** Phải đánh nhiều buổi và tự bấm cú hỏng mới có câu trả lời",
+       "Đo bao nhiêu người còn dùng sau một tháng, rồi mời trả tiền thật"
+      ],
+      [
+       "**Câu trả lời rõ tới quá muộn**",
+       "Đo số buổi tới câu trả lời rõ đầu tiên; quá lâu thì đổi ranh giới giữa bản miễn phí và bản trả tiền"
+      ],
+      [
+       "**Đối thủ thêm tính năng tương tự**",
+       "Hỏi người dùng thử điều gì khiến họ ở lại; đi sâu vào nhóm người chơi và huấn luyện viên Việt Nam"
+      ],
+      [
+       "**Người chơi chuyển sang pickleball.** App hiện chỉ làm cho tennis",
+       "Hỏi các sân và người dùng thử họ đang chơi gì, rồi mới quyết có làm thêm hay không"
+      ],
+      [
+       "**Một phần app chưa được phép dùng để kinh doanh.** Một số ngưỡng dò vạch sân được chọn bằng CalTennis, bộ dữ liệu phi thương mại (CC BY-NC)",
+       "Chọn lại các ngưỡng bằng dữ liệu tự quay trước khi thu tiền"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "next",
+   "title": "Four steps, in order",
+   "toc": "Next steps",
+   "blocks": [
+    {
+     "type": "flow",
+     "arrows": true,
+     "class": "k-flow--rows",
+     "items": [
+      {
+       "title": "20 strokes on court",
+       "text": "10 cú thuận tay, 10 cú trái tay với Apple Watch thật. Đúng từ 18 trên 20 thì đi tiếp.",
+       "on": true
+      },
+      {
+       "title": "About 8 players",
+       "text": "Mỗi người chơi vài buổi. Xem họ có chịu bấm cú hỏng không, và có hiểu một câu trả lời mẫu không."
+      },
+      {
+       "title": "20–30 players",
+       "text": "Đo bao nhiêu người còn dùng sau một tháng."
+      },
+      {
+       "title": "Charge for it",
+       "text": "Mời người còn dùng trả tiền để kiểm mức giá. Lúc ấy mới tính chuyện mở rộng."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "ask",
+   "title": "Help us get on court",
+   "toc": "What we ask for",
+   "blocks": [
+    "Chúng tôi không xin tiền. Ở bước này, ba thứ sau có ích hơn:",
+    {
+     "type": "ul",
+     "items": [
+      "**Sân:** vài buổi ở một sân hoặc CLB cho phép đặt iPhone quay.",
+      "**Người chơi thử:** người đánh đều mỗi tuần, có iPhone và Apple Watch; thêm một, hai huấn luyện viên.",
+      "**Lời khuyên:** giả định nào ở trên nghe sai nhất, và nên kiểm nó thế nào cho rẻ?"
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Get in touch",
+     "blocks": [
+      "Bạn giúp được một trong ba việc? Hãy trả lời người đã gửi bạn trang này."
+     ]
+    }
+   ]
+  }
+ ]
+}
