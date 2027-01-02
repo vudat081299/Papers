@@ -21,7 +21,7 @@ struct StrokeListView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .screenBackground()
-            .safeAreaInset(edge: .bottom, spacing: 0) { StrokePickBar(model: model, shown: shown, picked: $picked) }
+            .staysBelow { StrokePickBar(model: model, shown: shown, picked: $picked) }
             .bandNavigation(title)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {

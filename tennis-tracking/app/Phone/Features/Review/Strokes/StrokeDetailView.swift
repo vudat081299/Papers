@@ -75,7 +75,7 @@ struct StrokeDetailView: View {
             .frame(width: 124)
         } page: {
             ScrollView { if let item = browser.item { page(item) } }
-                .safeAreaInset(edge: .bottom, spacing: 0) { strip }
+                .staysBelow { strip }
         }
     }
 

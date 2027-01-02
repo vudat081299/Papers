@@ -16,6 +16,10 @@ final class SheetEndTests: XCTestCase {
         try await check(TextSheet(title: "Thử", paragraphs: Array(repeating: "Một đoạn văn dài vừa đủ để trang phải cuộn khi có nhiều đoạn như vậy.", count: 30)))
     }
 
+    func testPageWithoutItsMainButton() async throws {
+        try await check(ScrollView { Text("Một trang không có nút ở đáy.").padding() }.mainAction(isShown: false) { Button("Xong") {} })
+    }
+
     private func check(_ page: some View) async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let window = UIWindow(windowScene: scene)

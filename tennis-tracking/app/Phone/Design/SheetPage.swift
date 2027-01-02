@@ -54,7 +54,7 @@ struct SheetPage<Content: View, Below: View>: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .plainPage(title)
-            .safeAreaInset(edge: .bottom, spacing: 0) { below }
+            .staysBelow { below }
             .toolbar {
                 ToolbarItem(placement: exit == .cancel ? .cancellationAction : .confirmationAction) { Button(exit.rawValue) { dismiss() } }
                 if let other {
