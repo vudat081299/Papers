@@ -4,7 +4,7 @@
    Dùng ở: advice.js (mất bóng ở đâu), ask.js (tám câu), facts.js (Overview, Session), compare.js. */
 (function (root) {
   'use strict';
-  var TD = root.TD = root.TD || {}, S = TD.stats, I = TD.insight = {}, DAY = 864e5;
+  var TD = root.TD = root.TD || {}, S = TD.stats, I = TD.insight = {}, DAY = 864e5, GROUND = ['forehand', 'backhand'];
   I.CLEAR = .001; I.HINT = .05;                                            // mức p. Trang tính lại sau mỗi buổi và hỏi tám câu, nên "đủ chắc" phải khắt khe hơn 0.05 nhiều
   I.CLEAR_SESSIONS = 6; I.HINT_SESSIONS = 3;
   I.MIN = 30;                                                              // như TD.stats.MIN
@@ -179,12 +179,14 @@
   };
   /** Tốc độ xoay lúc vào bóng, chỉ trong kiểu chính: trộn cú căng với cú cắt thì con số nói tỉ lệ hai kiểu, không nói tay. */
   function turns(s, ctx) { return S.spread(!ctx.main ? [] : s.strokes.filter(function (k) { return ctx.ways.of.get(k) === ctx.main; }).map(TD.wrist.turn)); }
-  /** better: 'up' cao hơn là tốt, 'down' thấp hơn là tốt, null: không có hướng tốt, chỉ báo khác thường. least: mỗi buổi cần bao nhiêu (thường là MIN). of(buổi, {kind, main: kiểu chính của loại cú ấy, ways, home}) → {value, n} hoặc null. */
+  /** kinds: true là hai loại cú nhiều nhất của buổi, mảng là đúng các loại ấy. better: 'up' cao hơn là tốt, 'down' thấp hơn là tốt, null: không có hướng tốt, chỉ báo khác thường. least: mỗi buổi cần bao nhiêu (thường là MIN). of(buổi, {kind, main: kiểu chính của loại cú ấy, ways, home}) → {value, n} hoặc null. */
   I.MEASURES = [
     { id: 'in', kinds: true, better: 'up', noise: 'share', of: function (s, ctx) { return rate(ctx.kind)(s); } },
     { id: 'main', kinds: true, better: null, noise: 'share', of: function (s, ctx) { var q = s.strokes.filter(function (k) { return k.kind === ctx.kind && k.snap != null && ctx.ways.of.has(k); }); return q.length && ctx.main && ctx.ways.state(ctx.kind, handOf(s)) === 'split' ? { value: q.filter(function (k) { return ctx.ways.of.get(k) === ctx.main; }).length / q.length, n: q.length } : null; } },
     { id: 'even', kinds: true, better: 'down', noise: 'spread', least: 15, of: function (s, ctx) { var q = turns(s, ctx); return q.n && q.mid > 0 ? { value: (q.q3 - q.q1) / 2 / q.mid, n: q.n } : null; } },
     { id: 'swing', kinds: true, better: null, noise: 'middle', least: 15, of: function (s, ctx) { var q = turns(s, ctx); return q.n ? { value: q.mid, n: q.n, iqr: q.q3 - q.q1 } : null; } },
+    // Đúng con số và công thức của app (BQ6, "Tốc độ vung"): đỉnh tốc độ của mọi cú thuận, hay trái, không chia kiểu. `swing` là lúc vào bóng, chỉ trong kiểu chính.
+    { id: 'peak', kinds: GROUND, better: null, noise: 'middle', of: function (s, ctx) { var q = S.spread(s.strokes.filter(function (k) { return k.kind === ctx.kind; }).map(function (k) { return k.swing; })); return q.clear ? { value: q.mid, n: q.n, iqr: q.q3 - q.q1 } : null; } },
     { id: 'depth', better: null, noise: 'middle', of: function (s) { var q = S.spread(s.strokes.filter(function (k) { return k.kind === 'forehand' || k.kind === 'backhand'; }).map(function (k) { return k.depth; })); return q.n ? { value: q.mid, n: q.n, iqr: q.q3 - q.q1 } : null; } },
     { id: 'back', better: 'up', noise: 'share', of: function (s, ctx) { var q = I.recoveries(s, ctx.home); return q.length ? { value: q.filter(function (r) { return r.back; }).length / q.length, n: q.length } : null; } },
     { id: 'run', better: null, noise: 'none', of: function (s) { if (!s.track || !s.recorded) return null; var q = S.speed(s.track, s.recorded), min = q.seen * s.recorded / 60; return min >= 5 ? { value: q.metres / min, n: s.strokes.length } : null; } },
@@ -225,7 +227,7 @@
   I.history = function (session, sessions) {
     var same = I.earlier(session, sessions), home = I.home(same.concat([session])), rows = [], ways = TD.ways(sessions), mains = I.mains(session, ways);
     I.MEASURES.forEach(function (m) {
-      (m.kinds ? mains : [{ kind: null, way: null }]).forEach(function (own) {
+      (m.kinds === true ? mains : (m.kinds || [null]).map(function (kind) { return { kind: kind, way: null }; })).forEach(function (own) {
         var kind = own.kind, ctx = { kind: kind, main: own.way, ways: ways, home: home }, least = m.least || I.MIN, now = once(m, session, ctx), past, v, u;
         if (!now) return;
         past = same.map(function (s) { var r = once(m, s, ctx); return r && r.n >= least ? { session: s, value: r.value, n: r.n } : null; }).filter(Boolean);

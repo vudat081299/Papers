@@ -21,7 +21,7 @@
        "type": "ul",
        "items": [
         "**In rate**: số cú vào sân chia cho số cú rõ kết quả (vào, lưới, ngoài). Cú “Không rõ” và cú chưa ghi không được tính.",
-        "**Swing**: [[Swing Speed]] do Watch đo, không phải tốc độ bóng, và không nói cú đó hay hay dở. Chỉ có khi Watch đeo ở tay cầm vợt.",
+        "**Swing**: [[Swing Speed]] do Watch đo, không phải tốc độ bóng, và không nói cú đó hay hay dở. Chỉ có khi Watch đeo ở tay cầm vợt. Trang có hai con số: **Peak swing speed** là lúc cổ tay xoay nhanh nhất trong cú, tính mọi cú, như “Tốc độ vung” trong app; **Speed into the ball** là ngay trước lúc chạm bóng, chỉ tính kiểu cú bạn hay đánh nhất, nên thường thấp hơn.",
         "**Vạch dọc quanh một điểm**: [[Confidence Interval]] 95% của tỉ lệ. **Dải nhạt**: [[Middle Half]] của các cú, vạch giữa là [[Median]].",
         "**Not clear**: con số dựa trên dưới 30 cú. Điểm vẫn được vẽ, nhưng để rỗng và không ghi kết luận.",
         "**Đứng**: chạy dưới 1 m/s lúc đánh. **Chạy**: từ 2 m/s.",
@@ -89,6 +89,8 @@
    "lastSeen": "Lần cập nhật gần nhất: {time}.",
    "unread": "{n} buổi trang này chưa đọc được: hãy tải lại trang, hoặc cập nhật app.",
    "waiting": "Tài khoản này chưa có buổi nào. Mở app trên iPhone, đăng nhập cùng email: buổi nào phân tích xong sẽ tự hiện ở đây.",
+   "waitingLoad": "Đang lấy các buổi của tài khoản này. Nhiều buổi dài thì có thể mất vài phút.",
+   "waitingOff": "Trang chưa hỏi được máy chủ nên chưa biết tài khoản có những buổi nào. Có mạng lại thì các buổi tự hiện ở đây.",
    "signIn": "Dùng email và mật khẩu bạn đã đặt trong app trên iPhone.",
    "signUp": "Một tài khoản dùng chung cho app trên iPhone và trang này.",
    "passwordHint": "Ít nhất 8 ký tự.",

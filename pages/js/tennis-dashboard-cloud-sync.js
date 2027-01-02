@@ -2,10 +2,10 @@
    TD.sync({changed(tin), state()}) → {box: {sessions, answers}, at (lần khớp gần nhất), left (số buổi còn phải tải), error, unread, restart(), remove(mã buổi) → Promise, hurry(có?)}: hurry hỏi 3 giây một lần khi đang đợi buổi vừa đánh. tin: {added, updated, removed, first}; first: lần nạp đầu sau khi mở trang hay đăng nhập. */
 (function () {
   'use strict';
-  var TD = window.TD, EVERY = 20e3, SOON = 3e3, PAGE = 1000, MANY = 8;                                    // PAGE: máy chủ trả nhiều nhất chừng ấy dòng một lần
+  var TD = window.TD, EVERY = 20e3, SOON = 3e3, PAGE = 1000, MANY = 8, HEAVY = 120e3, LONG = 20e3, QUICK = 5e3;   // PAGE: máy chủ trả nhiều nhất chừng ấy dòng một lần. HEAVY: chờ một lượt tải buổi tối đa chừng ấy; lượt lâu quá LONG thì lượt sau xin nửa số buổi, nhanh dưới QUICK thì gấp đôi
 
   TD.sync = function (o) {
-    var me = { box: empty(), at: 0, left: 0, error: null, unread: 0, restart: restart, remove: remove, hurry: function (yes) { if (soon === yes) return; soon = yes; if (yes) tick(); } }, soon = false, user = null, turn = 0, busy = false, timer = 0, first = true, broken = new Map();
+    var me = { box: empty(), at: 0, left: 0, error: null, unread: 0, restart: restart, remove: remove, hurry: function (yes) { if (soon === yes) return; soon = yes; if (yes) tick(); } }, soon = false, many = MANY, user = null, turn = 0, busy = false, timer = 0, first = true, broken = new Map();
     function empty() { return { sessions: new Map(), answers: null }; }
     function log(e) { console.info('Tennis Dashboard: account copy not kept,', e && e.message); }
 
@@ -59,9 +59,12 @@
     }
     function fetchSome(mine, want, news) {
       if (!want.length || mine !== turn) return Promise.resolve();
-      return TD.cloud.get('sessions?select=session_id,hash,updated_at,data&session_id=in.(' + want.slice(0, MANY).join(',') + ')').then(function (rows) {
+      var lot = want.slice(0, many), began = Date.now();
+      function less() { many = Math.max(1, Math.floor(lot.length / 2)); }
+      return TD.cloud.get('sessions?select=session_id,hash,updated_at,data&session_id=in.(' + lot.join(',') + ')', HEAVY).catch(function (e) { less(); throw e; }).then(function (rows) {
         if (mine !== turn) return;
-        var put = [];
+        var put = [], took = Date.now() - began;
+        if (took > LONG) less(); else if (took < QUICK) many = Math.min(MANY, many * 2);
         rows.forEach(function (r) {
           var s = TD.row(r.data, Date.parse(r.updated_at));
           if (!s) { broken.set(r.session_id, r.hash); return; }
@@ -70,10 +73,10 @@
           if (me.box.sessions.has(s.id)) news.updated++; else news.added++;
           me.box.sessions.set(s.id, s); put.push(s);
         });
-        me.left = Math.max(0, want.length - MANY);
+        me.left = want.length - lot.length;
         if (put.length) TD.kept.save(put, me.box.answers).catch(log);
         o.state();
-        return fetchSome(mine, want.slice(MANY), news);
+        return fetchSome(mine, want.slice(lot.length), news);
       });
     }
     function answers(mine) {

@@ -447,7 +447,8 @@
   .td-gain { min-height: 46px; padding-block: 0; }
   .td-gain__plot { height: 40px; }
   #td .td-gain__plot svg { width: 100%; height: 40px !important; }
-  .td-log__more { font-size: 12px; }
+  .td-log__row { min-height: 38px; }
+  .td-log__more { font-size: 12px; line-height: 1.35; }
   /* Danh sách chưa mở hết thì in năm buổi gần nhất; đã bấm Show all thì in đủ */
   .td-card:not(.is-plain) .td-log:not(:has(> :nth-child(9))) > :nth-child(n + 6), .td-card:has(.td-log):not(.is-plain) .k-viz__caption { display: none; }
 }

@@ -19,7 +19,7 @@
       say = now === 'off' ? A.closed : now === 'out' ? A.invite : y.left ? U.say(A.fetching, { n: y.left }) : y.error ? why({ code: y.error }) + (y.at ? ' ' + U.say(A.lastSeen, { time: time(y.at) }) : '') : y.at ? U.say(y.box.sessions.size ? A.seen : A.seenNone, { time: time(y.at) }) : A.loading;
       if (now === 'on' && y.unread) say += ' ' + U.say(A.unread, { n: y.unread });
       line.replaceChildren.apply(line, [user ? h('b', null, user.email) : null, say].filter(Boolean));
-      line.classList.toggle('is-bad', now === 'on' && !!y.error);
+      line.classList.toggle('is-bad', now === 'on' && !!y.error && !y.left);
       if (news.textContent !== s.fresh) { news.textContent = s.fresh; news.classList.toggle('k-chip', !!s.fresh); news.classList.toggle('k-chip--ok', !!s.fresh); }
       seg.hidden = !(user && s.files); seg.set(s.source);
     }

@@ -141,9 +141,8 @@
 
     /* ---------- tài khoản ---------- */
     var account = TD.account({ pick: function (v) { sample = null; source = v; fresh(); }, said: function (kind, text) { tell([[kind, text]]); } }), online = false,
-      waits = h('div', { class: 'k-empty td-zone' }, [
-        h('p', { class: 'k-empty__title', lang: 'en' }, 'No sessions yet'), h('p', null, T.account.waiting), h('div', { class: 'k-btns' }, tries('k-btn'))
-      ]);
+      waitsFor = h('p', { class: 'k-empty__title', lang: 'en' }), waitsWhy = h('p'),
+      waits = h('div', { class: 'k-empty td-zone' }, [waitsFor, waitsWhy, h('div', { class: 'k-btns' }, tries('k-btn'))]);
     zone.prepend(waits);
     var cloud = TD.sync({ state: showAccount, changed: function (r) {
       if (!r.first) say(r);
@@ -156,7 +155,7 @@
     } });
     var live = TD.live({
       quiet: function () { return !!sample || !!document.querySelector('dialog[open]') || scrollY > 200 || !page.hidden && (view !== 'overview' || source === 'files'); },
-      has: function (id) { return cloud.box.sessions.has(id); }, waiting: function (yes) { cloud.hurry(yes); }, layout: function () {
+      has: function (id) { var s = cloud.box.sessions.get(id); return s ? s.hash : null; }, waiting: function (yes) { cloud.hurry(yes); }, layout: function () {
         document.getElementById('main').classList.toggle('is-live', !!live && live.isOpen());
       },
       arrived: function (id) { sample = null; source = 'account'; fresh(); open(id); scrollTo({ top: 0, behavior: 'instant' }); }
@@ -168,18 +167,26 @@
       if (!parts.length) return;
       news = parts.join(', '); clearTimeout(newsTimer); newsTimer = setTimeout(function () { news = ''; showAccount(); }, 60e3);
     }
-    function showAccount() { account.show({ open: online, sync: cloud, source: sample ? '' : source, files: mine.sessions.size, fresh: news }); }
+    function showAccount() {
+      var A = T.account, off = cloud.error && !cloud.left;
+      account.show({ open: online, sync: cloud, source: sample ? '' : source, files: mine.sessions.size, fresh: news });
+      // chưa hỏi xong máy chủ lần nào thì chưa được nói tài khoản trống
+      waitsFor.textContent = cloud.at ? 'No sessions yet' : off ? 'Not connected' : 'Loading your sessions';
+      waitsWhy.textContent = cloud.at ? A.waiting : off ? A.waitingOff : A.waitingLoad;
+    }
     TD.cloud.ready().then(function (yes) {
       online = yes; showAccount();
       if (!yes) return;
-      TD.cloud.on(function () { changedUser(); }); changedUser(true);
+      TD.cloud.on(function (why) { changedUser(false, why); }); changedUser(true);
       if (TD.cloud.arrived) account.landed(TD.cloud.arrived);
     });
-    /** first: lúc mở trang. Giữ bộ mẫu vừa mở lại từ lịch sử; chưa đăng nhập thì trang con ghi trong địa chỉ cũng phải còn. */
-    function changedUser(first) {
+    /** why: mất phiên mà người xem không bấm Sign out; dữ liệu biến khỏi trang nên phải nói vì sao.
+        first: lúc mở trang. Giữ bộ mẫu vừa mở lại từ lịch sử; chưa đăng nhập thì trang con ghi trong địa chỉ cũng phải còn. */
+    function changedUser(first, why) {
       source = TD.cloud.user() ? 'account' : 'files'; news = '';
       if (TD.cloud.user() && !first) sample = null;
       cloud.restart(); live.restart(); if (first && (sample || source === 'files')) showAccount(); else fresh();
+      if (why) tell([['warn', T.account.errors[why]]]);
     }
     host.replaceChildren(file, account.el, live.el, says, zone, page);
 
@@ -250,16 +257,16 @@
         var whole = h('p', { class: 'td-cite__all', hidden: true }, [
           sample.about.credit.text + ' ', cite({ text: 'Paper', href: sample.about.credit.href }), ' · ', cite(sample.about.license)
         ]);
-        var source = h(
+        var origin = h(
           'button',
           {
             class: 'td-cite', type: 'button', lang: 'en', 'aria-expanded': 'false',
-            onclick: function () { whole.hidden = !whole.hidden; source.setAttribute('aria-expanded', String(!whole.hidden)); }
+            onclick: function () { whole.hidden = !whole.hidden; origin.setAttribute('aria-expanded', String(!whole.hidden)); }
           },
           'Source and licence'
         );
         if (noted !== sample) notice.replaceChildren(
-          h('span', { class: 'k-chip k-chip--' + (made ? 'warn' : 'accent'), lang: 'en' }, sample.about.chip), h('span', null, sample.about.note), source, whole
+          h('span', { class: 'k-chip k-chip--' + (made ? 'warn' : 'accent'), lang: 'en' }, sample.about.chip), h('span', null, sample.about.note), origin, whole
         );
       } else notice.replaceChildren(h('span', { class: 'k-chip k-chip--warn', lang: 'en' }, 'Made-up data'),
         made === all.length ? T.madeUpAll : U.say(T.madeUp, { n: made, all: all.length }));

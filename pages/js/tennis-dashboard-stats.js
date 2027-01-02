@@ -17,10 +17,10 @@
     var v = values.filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; });
     return { n: v.length, q1: S.quantile(v, .25), mid: S.quantile(v, .5), q3: S.quantile(v, .75), lo: v.length ? v[0] : null, hi: v.length ? v[v.length - 1] : null, clear: v.length >= S.MIN };
   };
-  /** Khoảng tin cậy 95% của một tỉ lệ (Wilson): không vượt 0 và 1, dùng được khi ít cú. */
+  /** Khoảng tin cậy 95% của một tỉ lệ (Wilson): không vượt 0 và 1, dùng được khi ít cú. k tính từ một tỉ lệ đã chỉnh có thể ra ngoài 0…n. */
   S.wilson = function (k, n) {
     if (!n) return null;
-    var z = 1.959964, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+    var z = 1.959964, p = Math.min(1, Math.max(0, k / n)), d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
     return [Math.max(0, c - h), Math.min(1, c + h)];
   };
   /** Vào sân trên số cú rõ kết quả (vào, lưới, ngoài). */

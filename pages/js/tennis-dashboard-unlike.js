@@ -8,7 +8,7 @@
     in: { name: 'In rate', fmt: U.pct, share: true }, path: {
       name: 'Wrist path shift', fmt: function (v) { return Math.round(v * 100) + ' cm'; }
     }, main: { name: 'Usual swing used', fmt: U.pct, share: true }, even: { name: 'Swing spread', fmt: function (v) { return '±' + Math.round(v * 100) + '%'; } },
-    swing: { name: 'Swing speed', fmt: unit('°/s') }, depth: {
+    peak: { name: 'Peak swing speed', fmt: unit('°/s') }, swing: { name: 'Speed into the ball', fmt: unit('°/s') }, depth: {
       name: 'Behind the baseline', fmt: unit('m', 1)
     }, back: { name: 'Back in time', fmt: U.pct, share: true }, run: { name: 'Metres per minute', fmt: unit('m/min') }, heart: { name: 'Heart rate', fmt: unit('bpm') }
   };
@@ -86,10 +86,10 @@
       return { title: title, update: s.update };
     }
     return { update: function (session, sessions) {
-      var got = I.unlike(session, sessions);
-      ses = session; same = got.same; odd = got.odd.length; whole = false;
+      var got = I.unlike(session, sessions), kept = ses && ses.id === session.id ? at : null;
+      ses = session; same = got.same; odd = got.odd.length; whole = whole && !!kept;
       rows = got.odd.concat(got.rows.filter(function (r) { return got.odd.indexOf(r) < 0; }));
-      at = rows.filter(function (r) { return r.past.length; })[0] || null;
+      at = rows.filter(function (r) { return r.past.length && kept && r.id === kept.id && r.kind === kept.kind; })[0] || rows.filter(function (r) { return r.past.length; })[0] || null;
       told.textContent = !session.drill ? L.noDrill : !same ? U.say(L.first, { drill: session.drill }) : !rows.length ? L.nothing : U.say(
         odd ? L.odd : rows.every(function (r) { return r.verdict === 'not_enough' || r.verdict === 'thin'; }) ? L.few : L.usual,
         { n: same, odd: odd, drill: session.drill }

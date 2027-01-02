@@ -5,7 +5,7 @@
   var TD = window.TD, U = TD.ui = {};
   U.KIND = {
     forehand: { label: 'Forehand', color: 'c5' }, backhand: { label: 'Backhand', color: 'c4' }, forehand_volley: { label: 'Forehand volley', color: 'kind-fv' },
-    backhand_volley: { label: 'Backhand volley', color: 'kind-bv' }, overhead: { label: 'Serve, smash', color: 'c3' }, unknown: { label: 'Unknown', color: 'ink-3' }
+    backhand_volley: { label: 'Backhand volley', color: 'kind-bv' }, overhead: { label: 'Serve, smash', many: 'serves, smashes', color: 'c3' }, unknown: { label: 'Unknown', color: 'ink-3' }
   };
   U.OUT = { in: 'In', net: 'Net', out: 'Out', unsure: 'Unsure', missing: 'Not recorded' };
   U.ZONE = { inside: 'Inside the court', near: '0–1 m behind the baseline', mid: '1–2 m behind the baseline', far: 'Over 2 m behind the baseline' };
@@ -25,6 +25,8 @@
   };
   U.int = function (n) { return Math.round(n).toLocaleString('en-US'); };
   U.pct = function (p) { return Math.round(p * 100) + '%'; };
+  /** Tỉ lệ vào sân đã đưa về cùng sức vung có thể ra ngoài 0–100%: phép so dùng số gốc, còn vẽ và ghi thì kẹp lại. */
+  U.within = function (p) { return p == null ? null : Math.min(1, Math.max(0, p)); };
   U.count = function (n, one, many) { return U.int(n) + ' ' + (n === 1 ? one : many || one + 's'); };
   U.clock = function (s) {
     s = Math.max(0, Math.round(s)); var m = Math.floor(s / 60), r = ('0' + s % 60).slice(-2);
@@ -38,6 +40,7 @@
   U.hours = function (s) { var m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2); };
   U.vnTime = function (s) { var m = Math.round(s / 60); return m < 1 ? Math.round(s) + ' giây' : m < 60 ? m + ' phút' : Math.floor(m / 60) + ' giờ ' + m % 60 + ' phút'; };
   U.lower = function (kind) { return U.KIND[kind].label.toLowerCase(); };
+  U.lowers = function (kind) { return U.KIND[kind].many || U.lower(kind) + 's'; };
   U.depth = function (d) { return d <= 0 ? Math.abs(d).toFixed(1) + ' m inside the baseline' : d.toFixed(1) + ' m behind the baseline'; };
 
   /** Mọi chữ của một cú, cho thẻ số và trình đọc màn hình. */

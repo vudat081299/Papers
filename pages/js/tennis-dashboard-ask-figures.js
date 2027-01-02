@@ -159,7 +159,7 @@
 
   /* 8. Mỗi 10 phút một chấm, so với 10 phút đầu */
   F.tired = function (card, a) {
-    var V = U.V, NAME = { miss: 'Missed', turn: 'Swing speed', main: 'Usual swing' }, bins = a.plot.bins, ids = a.plot.measures.map(function (m) { return m.id; }), now = a.measure || ids[0], host;
+    var V = U.V, NAME = { miss: 'Missed', turn: 'Speed into the ball', main: 'Usual swing' }, bins = a.plot.bins, ids = a.plot.measures.map(function (m) { return m.id; }), now = a.measure || ids[0], host;
     if (ids.length > 1) card.tools.replaceChildren(U.seg('Measure', ids.map(function (id) { return [id, NAME[id]]; }), now, function (v) { now = v; draw(); }));
     function signed(t) { var v = Math.round(t * 100); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + (now === 'turn' ? '%' : ''); }
     function draw() {

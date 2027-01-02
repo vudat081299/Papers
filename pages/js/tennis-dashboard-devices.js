@@ -62,7 +62,7 @@
       due = s.strokes.filter(TD.insight.due).length, rec = s.strokes.filter(function (q) { return q.outcome !== 'missing'; }).length;
     function add(label, text, warn, short) { out.push({ label: label, text: text, warn: warn, short: short }); }
     if (s.synthetic && !known) add('Made-up data', F.synthetic, true, false);
-    if (TD.filmOnly(s)) return out;
+    if (TD.filmOnly(s)) { add('Video only', F.filmOnly, false, false); return out; }
     if (!s.swing) add('No swing speed', TD.measures(s, 'rotation') === false ? F.noRotation : F.noSwing, false, true);
     if (s.sync === 'unverified') add('Clock not checked', F.unverified, true, true);
     if (s.sync === 'failed') add('No position', F.failed, true, true); else if (n && !seen) { if (U.sources(s).video) add('No position', F.noPlace, false, true); }

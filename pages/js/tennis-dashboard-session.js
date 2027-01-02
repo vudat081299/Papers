@@ -5,7 +5,7 @@
   var TD = window.TD, U = TD.ui, S = TD.stats;
 
   TD.views.session = function () {
-    var h = U.h, T = U.T, st = null, ses = null, rally = null, last = null;
+    var h = U.h, T = U.T, st = null, ses = null, key = '', rally = null, last = null;
     var title = h('h2', { lang: 'en' }), line1 = h('span'), facts = h('p', { class: 'td-facts', lang: 'en' }, [line1, ' ', h('button', { class: 'td-cite', type: 'button', onclick: function () { TD.app.go('health', { period: 'session' }); } }, 'Health numbers')]), notes = h('ul', { class: 'td-notes' }),
       data = h('p', { class: 'td-data', lang: 'en' });
     var choose = U.select('Session', function (v) { TD.app.open(v); }), older = U.hop('Previous session', -1, function () { hop(-1); }),
@@ -49,30 +49,37 @@
       }
       last = s; line.draw(); replay.draw(); chosen();
     }
+    /** Những gì đổi theo các buổi khác: ô chọn buổi, hai nút đi tới, ghi chú, phần so với các buổi trước. */
+    function among() {
+      var i = st.all.indexOf(ses);
+      key = st.key;
+      choose.fill(st.all.slice().reverse().map(function (x) { return [x.id, U.full(x.start), x.drill || null]; }), ses.id);
+      older.disabled = i <= 0; newer.disabled = i >= st.all.length - 1;
+      notes.replaceChildren.apply(notes, said().concat(U.flags(ses, st.all.every(function (q) { return q.synthetic; }))).map(function (f) {
+        return h('li', null, [h('span', { class: 'k-chip k-chip--' + (f.warn ? 'warn' : 'outline'), lang: 'en' }, f.label), ' ', f.text]);
+      }));
+      notes.hidden = !notes.children.length;
+      if (!diff.el.hidden) unlike.update(ses, st.all);
+    }
     return { el: el, draw: draw, update: function (state) {
-      var i, rates, film, seen, tags;
+      var rates, film, seen, tags;
       st = state;
       if (!st.one) return;
       away.hidden = !TD.app.inAccount();
-      if (ses === st.one.session && el.isConnected) { line.update(ses, st.answers && st.answers.trials); draw(); return; }
-      ses = st.one.session; last = null; rally = null; i = st.all.indexOf(ses); film = TD.filmOnly(ses); rates = TD.advice.rates(ses)[0];
-      choose.fill(st.all.slice().reverse().map(function (x) { return [x.id, U.full(x.start), x.drill || null]; }), ses.id);
-      older.disabled = i <= 0; newer.disabled = i >= st.all.length - 1;
+      // buổi khác tới hay bị xoá: pha và cú đang xem vẫn giữ
+      if (ses === st.one.session && el.isConnected) { if (key !== st.key) among(); line.update(ses, st.answers && st.answers.trials); draw(); return; }
+      ses = st.one.session; last = null; rally = null; film = TD.filmOnly(ses); rates = TD.advice.rates(ses)[0];
       // màn hẹp: ngày giờ đã có ở ô chọn
       title.replaceChildren(
         h('span', { class: ses.drill ? 'td-wide' : null }, U.full(ses.start)), ses.drill ? h('span', { class: 'td-head__drill', lang: 'vi' }, ses.drill) : ''
       );
       line1.textContent = [
         film ? null : U.count(ses.strokes.length, 'stroke'), U.hours(ses.duration),
-        rates && rates.rate != null ? U.pct(rates.rate) + ' of ' + U.lower(rates.kind) + 's in' : null, ses.kcal == null ? null : U.int(ses.kcal) + ' kcal'
+        rates && rates.rate != null ? U.pct(rates.rate) + ' of ' + U.lowers(rates.kind) + ' in' : null, ses.kcal == null ? null : U.int(ses.kcal) + ' kcal'
       ].filter(Boolean).join(' · ');
       tags = U.sourceTags(ses); data.hidden = !tags; data.replaceChildren(h('span', { class: 'td-mute' }, 'Data'), tags || '');
-      notes.replaceChildren.apply(notes, said().concat(U.flags(ses, st.all.every(function (q) { return q.synthetic; }))).map(function (f) {
-        return h('li', null, [h('span', { class: 'k-chip k-chip--' + (f.warn ? 'warn' : 'outline'), lang: 'en' }, f.label), ' ', f.text]);
-      }));
-      notes.hidden = !notes.children.length;
       diff.el.hidden = film || !ses.strokes.length; time.el.hidden = film;
-      if (!diff.el.hidden) unlike.update(ses, st.all);
+      among();
       if (!film) line.update(ses, st.answers && st.answers.trials);
       prev.disabled = next.disabled = !ses.strokes.length;
       breaks.update(ses, st.all); seen = replay.update(ses) && !broke.el.hidden; again.el.hidden = !seen;
