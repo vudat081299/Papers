@@ -13,9 +13,9 @@ extension ReviewModel {
         return SessionMinutes(bundle, items: items)
     }
 
-    /// `nil` once the analysis is done.
+    /// `nil` once the analysis is done, and for a copy, which has none.
     var story: AnalysisStory? {
-        state.flatMap { AnalysisStory($0, session: AnalysisStory.Session(bundle, hasPartners: !partners.isEmpty), timeLeft: app.analysis.timeLeft(sessionID)) }
+        isReadOnly ? nil : state.flatMap { AnalysisStory($0, session: AnalysisStory.Session(bundle, hasPartners: !partners.isEmpty), timeLeft: app.analysis.timeLeft(sessionID)) }
     }
 
     /// Strokes the advice counts, whose clip can be watched and that have no result yet.

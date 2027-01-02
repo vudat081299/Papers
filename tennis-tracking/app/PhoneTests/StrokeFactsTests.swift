@@ -83,6 +83,14 @@ final class StrokeFactsTests: XCTestCase {
         XCTAssertEqual(StrokeFacts(stroke(run: 2.8), among: usual).facts.first?.value, "2,8")
     }
 
+    /// Nothing can be judged or named there, so nothing is held back and nothing is asked for.
+    func testACopyOfTheWebAsksForNothing() {
+        let facts = StrokeFacts(stroke(run: 2.8, outcome: nil), among: usual, isReadOnly: true)
+        XCTAssertEqual(facts.facts.first?.value, "2,8")
+        XCTAssertEqual(StrokeFacts(stroke(kind: .unknown), among: usual, isReadOnly: true).legend, CopyWords.unnamedStroke)
+        XCTAssertEqual(StrokeFacts(stroke(kind: .unknown), among: usual).legend, "Chọn loại cú để so với các cú cùng loại.")
+    }
+
     func testWhatWasNotMeasuredIsNotShown() {
         XCTAssertEqual(StrokeFacts(stroke(depth: nil), among: usual).facts.map(\.name), ["Chỗ đứng", "Tốc độ vung"], "no place, no running speed")
         XCTAssertEqual(StrokeFacts(stroke(swing: nil), among: usual).facts.map(\.name), ["Tốc độ chạy", "Sau vạch cuối"], "the Watch was on the other wrist")

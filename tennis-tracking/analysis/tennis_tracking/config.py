@@ -127,6 +127,14 @@ ASK_CLEAR = 0.001  # p. Asked eight at a time and again after every session, so 
 ASK_HINT = 0.05
 ASK_CLEAR_SESSIONS = 6
 ASK_HINT_SESSIONS = 3
+ASK_RALLY_GAP_S = 5.0  # a longer wait between two strokes begins a new rally
+ASK_SERVE_GAP_S = 60.0  # a serve this soon after a missed first one is the second
+ASK_FED_MISSES = 10  # fewer misses cannot show whether the balls are fed
+TIRED_SPAN_S = 1200.0  # from the first stroke to the last: a shorter session does not tire
+TIRED_SESSIONS = 4
+TIRED_BIN_S = 600.0
+TIRED_MAX_BINS = 12
+TIRED_MIN_STROKES = 150  # of one sign, over all sessions
 
 # Where the balls go, what to practise next
 ADVICE_MIN_STROKES = 30
@@ -171,7 +179,7 @@ GROUP_MOST = 5
 GROUP_ODD = 2.0  # times the usual distance: like no group
 
 # The export for the web page
-WEB_SCHEMA = 4
+WEB_SCHEMA = 5
 WEB_CURVE_FROM_S = -1.0  # and as far after the stroke
 WEB_CURVE_STEP_S = 0.02
 WEB_CURVE_REACH_S = 0.05

@@ -103,6 +103,8 @@ def export_session(session: Session, rows: list[ShotRow], web_player: str | None
             "depth_m": rounded(r.depth_m, 2), "x": rounded(x, 2), "y": rounded(y, 2),
             "curve": curves.make(motion["t"], dps, t_watch[r.event_id]) if dps is not None else None,
         } | (wrist.make(motion["t"], force, motion["gyro"], t_watch[r.event_id], side, session.info["racket_hand"]) if force is not None else wrist.NOTHING))
+    t_found = {e: s["t_watch"] for e, s in model.items()}
+    rejected = [{"id": e, "t": rounded(t_found.get(e, l["t_watch"]) - start, 3)} for e, l in label.items() if l["deleted"] or l["kind"] == "none"]
     blocks = [
         {k: b.get(k) for k in ("block_id", "trial_id", "drill", "arm")}
         | {f"{end}_s": rounded(to_session(b[f"{end}_t"]), 3) if placed and b.get(f"{end}_t") is not None else None for end in ("start", "end")}
@@ -114,6 +116,7 @@ def export_session(session: Session, rows: list[ShotRow], web_player: str | None
         "duration_s": rounded(manifest["last_t"] - manifest["first_t"], 3) if manifest else None,
         "gap_s": rounded(math.fsum(g["seconds"] for g in manifest["gaps"]), 3) if manifest else None,
         "measures_swing": measures, "sync_status": clock["status"] if clock else None, "strokes": strokes,
+        "rejected": sorted(rejected, key=lambda r: (r["t"], r["id"])),
         "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,
         "wrist_from_s": config.WEB_WRIST_FROM_S, "wrist_step_s": config.WEB_WRIST_STEP_S,
         "track": path(t_seen, points, to_session) if placed else None, "blocks": blocks,

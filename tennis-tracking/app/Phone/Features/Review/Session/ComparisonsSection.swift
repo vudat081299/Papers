@@ -6,14 +6,17 @@ import TennisCore
 struct ComparisonsSection: View {
     /// `nil` while they are worked out; empty when the drill has no name.
     let comparisons: [SessionComparison]?
-    let onNameDrill: () -> Void
+    /// `nil` when the session cannot be named here.
+    var onNameDrill: (() -> Void)?
 
     var body: some View {
         if let comparisons {
             let drawn = comparisons.filter { !$0.earlier.isEmpty }
             if comparisons.isEmpty {
-                PagePart(Self.title, remark: "App chỉ so các buổi cùng một bài tập, vì đổi bài thì con số cũng đổi.") {
-                    Button("Đặt tên bài tập", action: onNameDrill).buttonStyle(.secondary)
+                if let onNameDrill {
+                    PagePart(Self.title, remark: "App chỉ so các buổi cùng một bài tập, vì đổi bài thì con số cũng đổi.") {
+                        Button("Đặt tên bài tập", action: onNameDrill).buttonStyle(.secondary)
+                    }
                 }
             } else if drawn.isEmpty {
                 PagePart(Self.title, remark: "Chưa có buổi trước cùng bài đủ \(TennisConfig.unusualMinStrokes) cú để so.") {}

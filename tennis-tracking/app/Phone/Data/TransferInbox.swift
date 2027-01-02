@@ -219,7 +219,7 @@ actor TransferInbox {
     }
 
     private static let maxDeleted = 500
-    private static var deletedSessions: [String] { UserDefaults.standard.stringArray(forKey: deletedKey) ?? [] }
+    static var deletedSessions: [String] { UserDefaults.standard.stringArray(forKey: deletedKey) ?? [] }
     private func isDeleted(_ id: String) -> Bool { Self.deletedSessions.contains(id) }
 
     /// How long each deleted session was, beside the older list that knows only their ids.

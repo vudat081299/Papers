@@ -11,6 +11,8 @@ struct SwingCompany: Equatable, Sendable {
         case noJolt
         /// The samples do not tell which way the wrist went.
         case noPath
+        /// Its session has too many strokes to take part in the groups.
+        case tooLong
     }
 
     /// More lines than this hide the one that matters.
@@ -62,6 +64,7 @@ struct SwingCompany: Equatable, Sendable {
         case .odd: return "Cú này đi khác mọi kiểu \(name) của bạn, nên không so với kiểu nào."
         case .noJolt: return "Không thấy cú giật, có thể là vung không bóng. App không so cú này với cú khác."
         case .noPath: return "Không đủ dữ liệu để biết cổ tay đi đường nào, nên không so với cú khác."
+        case .tooLong: return "Buổi này có trên \(Format.count(TennisConfig.webWristMaxStrokes)) cú, nên app không xếp kiểu cho cú của buổi. Lần sau hãy chia buổi dài thành hai buổi trên Watch."
         case .group(_, _, count: 1, isOnly: true): return "Chưa có cú \(name) nào khác để so."
         case .group(let letter, let state, let count, let isOnly):
             let whom = isOnly ? "So với \(Format.number(Double(count - 1))) cú \(name) khác của bạn, mọi buổi."
@@ -79,23 +82,25 @@ struct SwingCompany: Equatable, Sendable {
 /// Finds the company of a stroke, and remembers what it takes while the player goes from stroke to stroke.
 @MainActor
 final class SwingHistory {
-    private let repository: SessionRepository
+    private let library: SessionLibrary
     private var file: CurveFile?
     /// Goes on when the player goes on to another stroke: that one needs it, too.
     private var others: Task<[SessionWays], Never>?
     private let memory = GroupMemory()
 
-    init(repository: SessionRepository) { self.repository = repository }
+    init(library: SessionLibrary) { self.library = library }
 
     deinit { others?.cancel() }
 
     /// `nil` when nothing measured the swing.
     func company(of item: StrokeItem, in bundle: SessionBundle) async -> SwingCompany? {
         guard item.kind != .none, item.kind != .unknown, let place = bundle.swingPlace else { return nil }
-        if file?.holds(bundle.namedStrokes.map(\.stroke)) != true { file = await repository.curves(bundle) }
+        if file?.holds(bundle.namedStrokes.map(\.stroke)) != true { file = await library.curves(bundle) }
         guard let file, let path = file.byStroke[item.id]?.path else { return nil }
         guard path.wrist != nil else { return SwingCompany(.noPath) }
         guard let snapS = path.snapS else { return SwingCompany(.noJolt) }
+
+        guard !bundle.isTooLongForWays else { return SwingCompany(.tooLong) }
 
         let ways = await ways(of: item.kind, in: bundle.ways(in: file), beside: bundle.info, at: place)
         guard let groups = await memory.groups(of: .init(hand: bundle.info.racketHand, kind: item.kind), ways.all, ends: ways.ends),
@@ -109,12 +114,12 @@ final class SwingHistory {
         let missing = SwingCompany.most - session.filter { $0.tWatch < item.tWatch }.count
         let before = missing > 0 ? alike.prefix { $0.session != bundle.info.sessionID }.suffix(missing) : []
         return SwingCompany(.group(letter: letter, state: groups.state, count: alike.count, isOnly: Set(groups.letters.compactMap { $0 }).count == 1),
-                            of: item, snapS: snapS, session: session, before: await repository.swings(Array(before), of: item.kind))
+                            of: item, snapS: snapS, session: session, before: await library.swings(Array(before), of: item.kind))
     }
 
     /// Every stroke of the kind by date, and how many there are up to the end of each session.
     private func ways(of kind: StrokeKind, in session: SessionWays, beside info: SessionInfo, at place: SwingPlace) async -> (all: [SwingWay], ends: [Int]) {
-        let task = others ?? Task { [repository] in await repository.ways(beside: info, at: place) }
+        let task = others ?? Task { [library] in await library.ways(beside: info, at: place) }
         others = task
         let sessions = (await task.value + [session]).sorted { $0.order < $1.order }
         var (all, ends): ([SwingWay], [Int]) = ([], [])

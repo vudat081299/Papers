@@ -85,14 +85,6 @@ final class RepairTests: XCTestCase {
         XCTAssertEqual(OutcomeQueue.forehands(rows), ["early", "late", "noPlace", "between"])
         XCTAssertEqual(OutcomeQueue.ground(rows), ["early", "late", "noPlace", "between", "backhand"])
         XCTAssertEqual(OutcomeQueue.open(rows, among: ["done", "backhand", "late"]), ["backhand", "late"])
-
-        func needed(_ available: Int, running: Int, next: Int?, _ verdict: MissVerdict = .notEnough) -> Int {
-            OutcomeQueue.needed(MissReport(verdict: verdict, n: available, runningCount: running, standingCount: available - running, sessions: 1,
-                                           droppedSessions: 0, unsureCount: 0, recordedCount: available, available: available, nextLook: next))
-        }
-        XCTAssertEqual(needed(100, running: 50, next: 240), 140)
-        XCTAssertEqual(needed(300, running: 10, next: nil), 20)
-        XCTAssertEqual(needed(300, running: 100, next: 480, .noDifferenceSeen), 180)
     }
 
     func testBegunSessionsComeFirst() {
@@ -108,22 +100,27 @@ final class RepairTests: XCTestCase {
     }
 
     func testNoteOfTheWalk() {
-        func report(_ verdict: MissVerdict, n: Int, next: Int?, unfinished: Int = 0) -> MissReport {
-            MissReport(verdict: verdict, n: n, runningCount: n / 2, standingCount: n - n / 2, sessions: 2, droppedSessions: 0,
-                       unsureCount: 40, recordedCount: 300, available: n, nextLook: next, unfinished: unfinished)
+        /// `scored`: how many of the forehands have a result; every other one is on the run.
+        func note(_ sessions: [Int], of strokes: Int = 100, before: [Int] = [], isSeen: Bool = true) -> String {
+            func played(_ day: Int, _ count: Int) -> SessionRows {
+                let info = SessionInfo(sessionID: "\(day)", playerID: "p", racketHand: .right, watchWrist: .right, startedAt: "2026-01-0\(day + 1)T08:00:00Z")
+                return SessionRows(info: info, rows: (0..<strokes).map { index in
+                    let run = index % 2 == 0 ? 3 : 0.2, result: ShotOutcome = (index + day) % 7 == 0 ? .out : .in
+                    return row("\(day)-\(index)", minute: Double(index), run: isSeen ? run : nil, outcome: index < count ? result : nil)
+                })
+            }
+            func report(_ scored: [Int]) -> ChaseReport { SeasonQuestions(scored.enumerated().map { played($0, $1).season() }, ways: [:]).chase() }
+            return OutcomeWalk.note(report(sessions), before: report(before), clear: sessions.reduce(0, +))
         }
-        let start = report(.notEnough, n: 100, next: 240, unfinished: 30)
-        let note = OutcomeQueue.note(start, before: start)
-        XCTAssertTrue(note.contains("ít nhất 110 cú"))
-        XCTAssertTrue(note.contains("30 cú nằm trong buổi chưa chấm đủ"))
-        XCTAssertFalse(OutcomeQueue.note(report(.notEnough, n: 100, next: 240), before: start).contains("chưa chấm đủ"))
-        XCTAssertTrue(OutcomeQueue.note(report(.notEnough, n: 100, next: 240, unfinished: 200), before: start).contains("ít nhất 1 cú"))
-        let reached = report(.noDifferenceSeen, n: 250, next: 480)
-        XCTAssertTrue(OutcomeQueue.note(reached, before: start).contains("Đã đủ cú"))
-        XCTAssertTrue(OutcomeQueue.note(reached, before: reached).contains("ít nhất 230 cú"))
-        let unclear = OutcomeQueue.note(report(.tooManyUnsure, n: 250, next: nil), before: start)
-        XCTAssertTrue(unclear.contains("40 trên 300 cú"))
-        XCTAssertFalse(unclear.contains("Đã đủ cú"))
+        XCTAssertEqual(note([100]), "Cần thêm ít nhất 140 cú thuận, trái, vô-lê rõ kết quả thì app mới tính câu “Hỏng khi chạy”.")
+        XCTAssertEqual(note([100, 30]), "Cần thêm ít nhất 110 cú thuận, trái, vô-lê rõ kết quả thì app mới tính câu “Hỏng khi chạy”. "
+            + "30 cú chưa được tính: app chỉ tính loại cú đã chấm từ 80% số cú có hình trong buổi.")
+        XCTAssertEqual(note([250], of: 250), "Đủ cú rồi. Chấm thêm buổi khác, từ 3 buổi thì app mới tính câu “Hỏng khi chạy”.")
+        XCTAssertTrue(note([100, 100, 100], before: [100, 100, 20]).hasPrefix("App vừa tính lại câu “Hỏng khi chạy”, vẫn chưa đủ"), "nothing seen in so few strokes says nothing")
+        let many = [Int](repeating: 250, count: 4)
+        XCTAssertEqual(note(many, of: 250, before: Array(many.prefix(3))), "Đã đủ cú để app tính câu “Hỏng khi chạy”. Xem ở mục Trả lời.")
+        XCTAssertEqual(note(many, of: 250, before: many), "Cần thêm ít nhất 920 cú thuận, trái, vô-lê rõ kết quả thì app tính lại câu “Hỏng khi chạy”.")
+        XCTAssertTrue(note(many, of: 250, before: Array(many.prefix(3)), isSeen: false).contains("vẫn chưa đủ"))
     }
 
     func testNotInThePictureEndsTheQuestion() {

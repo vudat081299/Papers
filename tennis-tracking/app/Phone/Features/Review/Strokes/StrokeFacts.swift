@@ -19,20 +19,21 @@ struct StrokeFacts: Equatable, Sendable {
     let legend: String
 
     /// `peers`: the strokes whose wrist goes the same way; only the speed of the swing depends on that. `nil` when it is not known: then all of the kind.
-    init(_ item: StrokeItem, among items: [StrokeItem], peers: Set<String>? = nil) {
+    /// `isReadOnly`: nothing is judged or named on this phone.
+    init(_ item: StrokeItem, among items: [StrokeItem], peers: Set<String>? = nil, isReadOnly: Bool = false) {
         let isNamed = item.kind != .none && item.kind != .unknown
         let alike = isNamed ? items.filter { $0.kind == item.kind } : []
         let swungAlike = peers.map { peers in alike.filter { peers.contains($0.id) } } ?? alike
-        facts = [Self.run(item, alike), Self.place(item, alike), Self.swing(item, swungAlike),
+        facts = [Self.run(item, alike, isHidden: item.outcome == nil && !isReadOnly), Self.place(item, alike), Self.swing(item, swungAlike),
                  Self.heart(item, alike, isMeasured: items.contains { $0.bpm != nil })].compactMap { $0 }
-        legend = Self.legend(item.kind, hasBand: facts.contains { $0.usual != nil }, count: alike.count, hasPeers: peers.map { $0.count < alike.count } ?? false)
+        legend = Self.legend(item.kind, hasBand: facts.contains { $0.usual != nil }, count: alike.count, hasPeers: peers.map { $0.count < alike.count } ?? false, isReadOnly: isReadOnly)
     }
 
-    /// Knowing it beforehand would colour the judgement of a doubtful ball.
-    private static func run(_ item: StrokeItem, _ alike: [StrokeItem]) -> StrokeFact? {
+    /// `isHidden`: knowing it beforehand would colour the judgement of a doubtful ball.
+    private static func run(_ item: StrokeItem, _ alike: [StrokeItem], isHidden: Bool) -> StrokeFact? {
         let name = "Tốc độ chạy"
         guard item.depth != nil, item.kind != .none else { return nil }
-        guard item.outcome != nil else { return StrokeFact(name: name, value: "?", remark: "hiện sau khi chấm") }
+        guard !isHidden else { return StrokeFact(name: name, value: "?", remark: "hiện sau khi chấm") }
         guard !item.isFar, let speed = item.runMPS else { return StrokeFact(name: name, value: "–", remark: item.isFar ? "nửa sân xa, không đo được" : "không đo được") }
         return compared(name, speed, Format.number(speed, digits: 1), "m/s", with: alike.filter { !$0.isFar }.compactMap(\.runMPS),
                         below: "chậm hơn hay gặp", above: "nhanh hơn hay gặp")
@@ -71,9 +72,9 @@ struct StrokeFacts: Equatable, Sendable {
         return StrokeFact(name: name, value: text, unit: unit, remark: remark, usual: range.picture(of: value))
     }
 
-    private static func legend(_ kind: StrokeKind, hasBand: Bool, count: Int, hasPeers: Bool) -> String {
+    private static func legend(_ kind: StrokeKind, hasBand: Bool, count: Int, hasPeers: Bool, isReadOnly: Bool) -> String {
         if kind == .none { return "" }
-        if kind == .unknown { return "Chọn loại cú để so với các cú cùng loại." }
+        if kind == .unknown { return isReadOnly ? CopyWords.unnamedStroke : "Chọn loại cú để so với các cú cùng loại." }
         let name = kind.title.lowercased()
         if hasBand {
             return "Vệt đậm: một nửa số cú \(name) của bạn trong buổi này\(hasPeers ? "; tốc độ vung chỉ tính các cú cùng kiểu" : ""). "

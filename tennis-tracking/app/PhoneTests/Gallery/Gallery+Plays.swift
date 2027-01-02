@@ -12,6 +12,8 @@ extension Gallery {
         },
         GalleryPage("plays-film-only") { data in try await filmOnly(data, hits: hits) },
         GalleryPage("plays-film-only-silent") { data in try await filmOnly(data, hits: []) },
+        GalleryPage("plays-film-only-from-web") { data in try await filmOnly(data, hits: hits, isCopy: true) },
+        GalleryPage("plays-film-only-silent-from-web") { data in try await filmOnly(data, hits: [], isCopy: true) },
         GalleryPage("plays-view", seconds: 4) { data in try await player(data) },
         GalleryPage("plays-view-wide", isWide: true, seconds: 4) { data in try await player(data) },
         // As the sheet it is, over what it came from.
@@ -31,8 +33,12 @@ extension Gallery {
     /// Seconds into the film.
     private static let hits = [6.0, 7.2, 8.9, 24, 25.1, 26.4, 28, 44]
 
-    private static func filmOnly(_ data: GalleryData, hits: [Double]) async throws -> some View {
-        let model = try await data.playing(data.filmed, hits: hits, withoutWatch: true)
+    private static func filmOnly(_ data: GalleryData, hits: [Double], isCopy: Bool = false) async throws -> some View {
+        var model = try await data.playing(data.filmed, hits: hits, withoutWatch: true)
+        if isCopy {
+            model = ReviewModel(app: try await GalleryData(app: model.app).elsewhere(model.app.sessions!), sessionID: model.sessionID)
+            await model.load()
+        }
         return behind { FilmOnlyPage(model: model, timeline: model.plays, onOpen: { _ in }, onRequest: { _ in }).nightNavigation("Thứ Hai, 12 tháng 1") }
     }
 

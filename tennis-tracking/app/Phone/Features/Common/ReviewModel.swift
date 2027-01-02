@@ -25,9 +25,11 @@ final class ReviewModel {
     init(app: AppModel, sessionID: String) {
         self.app = app
         self.sessionID = sessionID
-        swings = SwingHistory(repository: app.repository)
+        swings = SwingHistory(library: app.library)
     }
 
+    /// Only what the web has of the session: there is nothing here to change.
+    var isReadOnly: Bool { bundle?.isCopy == true }
     var state: AnalysisState? { app.analysis.states[sessionID] }
     var videoURL: URL? { bundle?.hasVideo == true ? app.repository.videoURL(sessionID) : nil }
     var videoStart: Double { bundle?.videoStart ?? 0 }
@@ -67,7 +69,7 @@ final class ReviewModel {
             var current: Int, result: Reading
             repeat {
                 current = round
-                result = try await Self.read(app.repository, sessionID)
+                result = try await Self.read(app.library, sessionID)
             } while current != round
             bundle = result.bundle
             items = result.items
@@ -77,16 +79,17 @@ final class ReviewModel {
             loadFailed = false
         } catch {
             Log.fail(.data, "read a session", error)
-            loadFailed = true
+            // A copy whose session was deleted on the web: what is on screen stays until its page is closed.
+            loadFailed = !isReadOnly
         }
     }
 
     private typealias Reading = (bundle: SessionBundle, rows: [ShotRow], items: [StrokeItem], rejected: [StrokeItem], plays: PlayTimeline?)
 
-    nonisolated private static func read(_ repository: SessionRepository, _ id: String) async throws -> Reading {
-        let bundle = try await repository.bundle(id)
+    nonisolated private static func read(_ library: SessionLibrary, _ id: String) async throws -> Reading {
+        let bundle = try await library.bundle(id)
         let rows = bundle.rows
-        return (bundle, rows, StrokeItem.build(bundle, rows: rows), StrokeItem.rejected(bundle), PlayTimeline(bundle))
+        return (bundle, rows, StrokeItem.build(bundle, rows: rows), StrokeItem.rejected(bundle), bundle.copy.map { PlayTimeline($0) } ?? PlayTimeline(bundle))
     }
 
     // MARK: Labels
@@ -110,8 +113,14 @@ final class ReviewModel {
         }
     }
 
+    /// The player's own kind goes, and the one the app found holds again.
+    @discardableResult
+    func useGuess(for item: StrokeItem) async -> Bool {
+        await edit { repository, id in _ = try await repository.removeLabel(item.id, session: id) }
+    }
+
     func add(at tVideo: Double, kind: StrokeKind) async -> Bool {
-        guard !isAdding, let sync = bundle?.sync, sync.status != .failed else { return false }
+        guard !isReadOnly, !isAdding, let sync = bundle?.sync, sync.status != .failed else { return false }
         if items.contains(where: { item in item.isAdded && item.tVideo.map { abs($0 - tVideo) < TennisConfig.eventMatchSeconds } == true }) {
             error = "Bạn đã thêm một cú ở đúng chỗ này rồi."
             return false
@@ -128,6 +137,7 @@ final class ReviewModel {
 
     @discardableResult
     func setOutcomes(_ outcome: ShotOutcome?, for strokes: [StrokeItem]) async -> Bool {
+        guard !isReadOnly else { return false }
         guard !strokes.isEmpty else { return true }
         let ids = Set(strokes.map(\.id))
         do {
@@ -135,6 +145,7 @@ final class ReviewModel {
             let recordedAt = Dictionary(saved.map { ($0.eventID, $0.updatedAt) }, uniquingKeysWith: { $1 })
             round += 1
             bundle?.outcomes = saved
+            bundle?.work.clashes.removeAll { $0.field == StrokeEdit.Field.outcome && ids.contains($0.strokeID) }
             for index in items.indices where ids.contains(items[index].id) { items[index].outcome = outcome }
             for index in rows.indices where ids.contains(rows[index].eventID) {
                 rows[index].outcome = outcome
@@ -161,6 +172,7 @@ final class ReviewModel {
 
     @discardableResult
     private func edit(_ change: (SessionRepository, String) async throws -> Void) async -> Bool {
+        guard !isReadOnly else { return false }
         do {
             try await change(app.repository, sessionID)
         } catch {

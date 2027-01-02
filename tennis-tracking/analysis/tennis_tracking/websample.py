@@ -52,7 +52,7 @@ def _real_session(r: Recording, number: int) -> dict:
     return {
         "session_id": session, "player_id": None, "started_at": f"2024-01-{number:02d}T00:00:00Z", "drill": DRILL, "racket_hand": "right", "watch_wrist": "right",
         "watch_model": None, "phone_model": None, "synthetic": False, "duration_s": rounded(float(r.t[-1] - r.t[0]), 3), "gap_s": None,
-        "measures_swing": True, "sync_status": None, "strokes": strokes,
+        "measures_swing": True, "sync_status": None, "strokes": strokes, "rejected": [],
         "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,
         "wrist_from_s": config.WEB_WRIST_FROM_S, "wrist_step_s": config.WEB_WRIST_STEP_S, "track": None, "blocks": [], "devices": [SENSOR],
         "heart": None, "energy_kcal": None, "distance_watch_m": None, "plays": None, "film_s": None, "film_paused_s": None,

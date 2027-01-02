@@ -14,6 +14,7 @@ public struct AdviceStroke: Equatable, Sendable {
     public var canWatch: Bool
     /// As in `ShotRow`: it stays true when the film is deleted, and then nothing can be watched.
     public var filmed: Bool?
+    public var hand: Hand
 
     public enum Way: Hashable, Sendable {
         /// Its group, when its kind is told apart.
@@ -23,9 +24,9 @@ public struct AdviceStroke: Equatable, Sendable {
     }
 
     public init(id: String, t: Double, kind: StrokeKind, outcome: ShotOutcome? = nil, depthM: Double? = nil, runMPS: Double? = nil, way: Way? = nil,
-                isMarked: Bool = false, canWatch: Bool = true, filmed: Bool? = nil) {
+                isMarked: Bool = false, canWatch: Bool = true, filmed: Bool? = nil, hand: Hand = .right) {
         self.id = id; self.t = t; self.kind = kind; self.outcome = outcome; self.depthM = depthM; self.runMPS = runMPS; self.way = way
-        self.isMarked = isMarked; self.canWatch = canWatch; self.filmed = filmed
+        self.isMarked = isMarked; self.canWatch = canWatch; self.filmed = filmed; self.hand = hand
     }
 
     public var isDue: Bool { ShotRow.isDue(outcome, filmed: filmed) }
@@ -76,6 +77,9 @@ public enum Advice {
     }
 
     static func rounded(_ value: Double?) -> Double? { value.map { ($0 * 100).rounded() / 100 } }
+
+    /// Seconds into the session, rounded as in the export.
+    public static func seconds(minute: Double) -> Double { (minute * 60_000).rounded() / 1000 }
 
     /// `strokes`: of one kind. A kind counts only when nearly all of it that is due is scored: whoever scores only a few strokes picks the misses.
     public static func isScored(_ strokes: [AdviceStroke]) -> Bool {

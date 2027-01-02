@@ -186,6 +186,19 @@ public enum TennisConfig {
     public static let askHint = 0.05
     public static let askClearSessions = 6
     public static let askHintSessions = 3
+    /// A longer wait between two strokes begins a new rally.
+    public static let askRallyGapS = 5.0
+    /// A serve this soon after a missed first one is the second.
+    public static let askServeGapS = 60.0
+    /// Fewer misses cannot show whether the balls are fed.
+    public static let askFedMisses = 10
+    /// From the first stroke to the last: a shorter session does not tire.
+    public static let tiredSpanS = 1200.0
+    public static let tiredSessions = 4
+    public static let tiredBinS = 600.0
+    public static let tiredMaxBins = 12
+    /// Of one sign, over all sessions.
+    public static let tiredMinStrokes = 150
 
     // Where the balls go, what to practise next
     public static let adviceMinStrokes = 30
@@ -232,7 +245,7 @@ public enum TennisConfig {
 
     // The export for the web page
     /// One more whenever a session gets another field here: then every phone sends its sessions again.
-    public static let webSchema = 4
+    public static let webSchema = 5
     /// The curve goes as far after the stroke as before it.
     public static let webCurveFromS = -1.0
     public static let webCurveStepS = 0.02

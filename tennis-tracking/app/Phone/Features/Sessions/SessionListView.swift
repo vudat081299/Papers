@@ -49,7 +49,7 @@ struct SessionListView: View {
                 .navigationTitle(MainPage.sessions.title)
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: String.self) { id in
-                    SessionDetailView(app: app, sessionID: id) { path = [$0] }
+                    SessionDetailView(app: app, sessionID: id, onGone: { path = [] }) { path = [$0] }
                         // A joined session has a new id and needs a fresh screen.
                         .id(id)
                 }
@@ -76,7 +76,7 @@ struct SessionListView: View {
     @ViewBuilder private var content: some View {
         if let sessions = app.sessions {
             if sessions.isEmpty {
-                FirstDayPage(menu: menu, live: live) { navigation.film(nil) }.mainBar(filmsItself: true)
+                FirstDayPage(menu: menu, live: live, isFetching: app.cloud.isFetching) { navigation.film(nil) }.mainBar(filmsItself: true)
             } else {
                 home(sessions).mainBar()
             }
@@ -89,7 +89,7 @@ struct SessionListView: View {
         HomePage(model: model, sessions: sessions, states: app.analysis.states, videoURL: app.repository.videoURL, cloud: { app.cloud.mark($0) }, menu: menu, live: live, onOpen: { path.append($0.id) },
                  onDelete: { deleting = $0 }, onRequest: { request = $0 }, onRecord: record, onWatch: { watched = Watched(stroke: $0, among: $1) }, onHealth: { showsHealth = true })
             .refreshable { await refresh() }
-            .asksToDelete($deleting, cloud: app.cloud) { card in Task { await app.delete(card.id) } }
+            .asksToDelete($deleting, cloud: app.cloud) { card in Task { await app.remove(card) } }
     }
 
     private var live: LiveDoor? {
@@ -98,7 +98,7 @@ struct SessionListView: View {
     }
 
     private var menu: HomeMenu {
-        HomeMenu(canExport: app.sessions?.isEmpty == false, account: app.cloud.entry, onSettings: { sheet = .settings }, onAccount: { sheet = .account }, onExport: { sheet = .export })
+        HomeMenu(canExport: app.sessions?.contains { !$0.isCopy } == true, account: app.cloud.entry, onSettings: { sheet = .settings }, onAccount: { sheet = .account }, onExport: { sheet = .export })
     }
 
     private func record(_ card: SessionCard, _ purpose: OutcomeWalkView.Purpose) {

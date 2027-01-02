@@ -27,7 +27,7 @@ struct StrokeDetailView: View {
     var body: some View {
         screen
             .nightNavigation(browser.title, band: isFilmed ? Palette.scrim : Palette.nightEdge)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
+            .toolbar { if !model.isReadOnly { ToolbarItem(placement: .topBarTrailing) { menu } } }
             .toolbar(.hidden, for: .tabBar)
             .plays(model.videoURL, on: clip)
             .showsStroke(browser.item, of: model, on: clip, curve: $curve)
@@ -64,7 +64,7 @@ struct StrokeDetailView: View {
             }
         } side: {
             VStack(spacing: Space.s) {
-                if let item = browser.item, item.kind != .none {
+                if let item = browser.item, item.kind != .none, !model.isReadOnly {
                     OutcomeButtons(arrangement: .column, selected: browser.chosen ?? item.outcome, onTap: choose)
                 }
                 HStack(spacing: Space.s) {
@@ -80,8 +80,9 @@ struct StrokeDetailView: View {
     }
 
     private func page(_ item: StrokeItem) -> some View {
-        StrokePage(item: item, facts: StrokeFacts(item, among: model.items, peers: curve?.company?.peers), chosen: browser.chosen, curve: curve, clip: isFilmed ? clip : nil,
-                   aboutTheCurve: aboutTheCurve, onResult: choose, onKind: rename, onEdit: { question = .edit })
+        StrokePage(item: item, facts: StrokeFacts(item, among: model.items, peers: curve?.company?.peers, isReadOnly: model.isReadOnly), chosen: browser.chosen, curve: curve, clip: isFilmed ? clip : nil,
+                   aboutTheCurve: aboutTheCurve, isReadOnly: model.isReadOnly, clashes: model.clashes(of: item),
+                   onResult: choose, onKind: rename, onEdit: { question = .edit }, onSettle: { clash, keepsCurrent in Task { await model.settle(clash, keepsCurrent: keepsCurrent) } })
     }
 
     private var aboutTheCurve: String {

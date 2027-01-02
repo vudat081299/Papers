@@ -37,32 +37,9 @@ enum OutcomeQueue {
         .map { next in (next.session, next.open, next.open + next.session.rows.filter { ground.contains($0.kind) && $0.outcome != nil }.count) }
     }
 
-    /// What the walk says about the miss analysis. `before`: the report when the walk started.
-    static func note(_ report: MissReport, before: MissReport) -> String {
-        let waiting = SessionRows.unfinishedNote(report.unfinished)
-        switch report.verdict {
-        case .tooManyUnsure:
-            return "Bạn chấm “Không rõ” cho \(report.unsureCount) trên \(report.recordedCount) cú thuận tay, nên app chưa tính được “hỏng khi nào”. Phóng to hình và xem chậm để ít cú “Không rõ” hơn; vẫn chấm mọi cú, đừng chỉ chọn cú dễ nhìn." + waiting
-        case .notEnough:
-            return "Cần thêm ít nhất \(max(1, needed(report) - report.unfinished)) cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào”." + waiting
-        case .moreMisses, .fewerMisses, .noDifferenceSeen:
-            if report.n != before.n || before.verdict == .notEnough || before.verdict == .tooManyUnsure {
-                return "Đã đủ cú để app tính câu trả lời “hỏng khi nào”. Xem ở mục Trả lời." + waiting
-            }
-            return "Cần thêm ít nhất \(max(1, needed(report) - report.unfinished)) cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào” lần tiếp theo." + waiting
-        }
-    }
-
     /// Known place, and clearly running or clearly standing.
     static func countsForMisses(_ row: ShotRow) -> Bool {
         guard row.kind == .forehand, row.depthM != nil, let speed = row.runMPS else { return false }
         return TrackSmoother.movement(speed) != .between
-    }
-
-    /// Usable forehands still missing before the app can say anything, or say anything new.
-    static func needed(_ report: MissReport) -> Int {
-        let groups = report.verdict == .notEnough
-            ? max(0, TennisConfig.missMinGroup - report.runningCount) + max(0, TennisConfig.missMinGroup - report.standingCount) : 0
-        return max(groups, (report.nextLook ?? 0) - report.available)
     }
 }

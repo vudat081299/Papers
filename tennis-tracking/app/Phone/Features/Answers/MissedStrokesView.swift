@@ -1,13 +1,13 @@
 import SwiftUI
 import TennisCore
 
-/// The missed forehands of one session, played one after another.
+/// The missed strokes of one session, played one after another.
 @MainActor
 struct MissedStrokesView: View {
     @State private var model: ReviewModel
     private let movement: Movement?
 
-    /// `movement`: only the strokes hit while running or standing; `nil` for all.
+    /// `movement`: the forehands and backhands hit while running or standing; `nil` for all forehands.
     init(app: AppModel, sessionID: String, movement: Movement? = nil) {
         _model = State(initialValue: ReviewModel(app: app, sessionID: sessionID))
         self.movement = movement
@@ -26,11 +26,7 @@ struct MissedStrokesView: View {
         } else if model.bundle == nil {
             ProgressView("Đang mở…").frame(maxWidth: .infinity, maxHeight: .infinity).bandNavigation("Cú hỏng")
         } else {
-            ReelView(model: model, items: model.items.filter(isShown))
+            ReelView(model: model, items: model.items.filter { MissedForehands.isShown($0.kind, $0.outcome, runMPS: $0.runMPS, movement: movement) })
         }
-    }
-
-    private func isShown(_ item: StrokeItem) -> Bool {
-        item.kind == .forehand && item.outcome?.isMiss == true && (movement == nil || item.runMPS.map(TrackSmoother.movement) == movement)
     }
 }

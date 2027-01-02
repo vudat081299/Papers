@@ -4,7 +4,7 @@ iPhone gửi số liệu của buổi lên một dự án Supabase; trang [Tenni
 
 | File | Là gì |
 |---|---|
-| `schema.sql` | bốn bảng, luật ai đọc được gì, hàm xoá tài khoản |
+| `schema.sql` | năm bảng, luật ai đọc được gì, hàm xoá tài khoản |
 | `test/run.py` | chạy `schema.sql` với máy chủ đăng nhập và REST thật của Supabase, trên máy này |
 
 ## Mở máy chủ
@@ -32,9 +32,9 @@ Mỗi khi `schema.sql` đổi:
 
 1. Mở dự án ở [supabase.com/dashboard](https://supabase.com/dashboard), vào **SQL Editor**, mở một query mới.
 2. Dán **toàn bộ** `schema.sql` mới, bấm **Run**. Thấy “Success. No rows returned” là xong. Buổi, `answers`, tài khoản còn nguyên.
-3. Mở **Table Editor**: phải thấy bảng `removed_sessions`.
+3. Mở **Table Editor**: phải thấy bảng `removed_sessions` và `stroke_edits`.
 
-Không phải cập nhật app hay trang web cùng lúc. Chưa chạy bản mới thì buổi đã xoá trên web vẫn lên lại khi cài lại app. Buổi xoá **trước** khi chạy không có dấu: muốn nó không lên lại thì gửi lại rồi xoá lần nữa.
+Không phải cập nhật app hay trang web cùng lúc. Chưa có `stroke_edits` thì chưa sửa được cú trên Dashboard, mọi thứ khác như thường. Chưa có `removed_sessions` thì buổi đã xoá trên web vẫn lên lại khi cài lại app; buổi xoá **trước** khi chạy không có dấu: muốn nó không lên lại thì gửi lại rồi xoá lần nữa.
 
 ## Xác nhận email
 

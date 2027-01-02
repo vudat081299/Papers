@@ -14,7 +14,7 @@ final class LiveCloudTests: XCTestCase {
         guard let url = environment["TENNIS_CLOUD_URL"], let key = environment["TENNIS_CLOUD_KEY"] else { throw XCTSkip("no server") }
         let repository = SessionRepository(sessions: SessionFixture.temporary(), work: SessionFixture.temporary())
         let client = CloudClient(config: CloudConfig(url: url, key: key), http: NetworkHTTP(), store: MemoryTokens())
-        let center = CloudCenter(client: client, repository: repository, ledger: SessionFixture.temporary())
+        let center = CloudCenter(client: client, repository: repository, copies: CopyStore(folder: SessionFixture.temporary()), ledger: SessionFixture.temporary())
         center.surroundings = .init(answers: { WebAnswersSource(repository: repository, trials: [], hrMax: 185) })
         await center.start()
 
@@ -62,7 +62,7 @@ final class LiveCloudTests: XCTestCase {
 
         // Deleted on the web page: a phone that remembers nothing leaves it there, until it is asked to send it.
         try await client.delete(session: ids[1], as: account.userID)
-        let fresh = CloudCenter(client: twin.client!, repository: repository, ledger: SessionFixture.temporary())
+        let fresh = CloudCenter(client: twin.client!, repository: repository, copies: CopyStore(folder: SessionFixture.temporary()), ledger: SessionFixture.temporary())
         fresh.surroundings = center.surroundings
         let tokens = try await twin.client!.login()
         await fresh.start()
@@ -84,7 +84,7 @@ final class LiveCloudTests: XCTestCase {
         let second = try await rows()
         XCTAssertEqual(Array(second.keys), [ids[0]])
         XCTAssertNotEqual(second[ids[0]], first[ids[0]])
-        let isThere = try await client.change(session: ids[1], startedAt: "2026-01-01T08:00:00Z", CloudData(["a": 1]), as: account.userID)
+        let isThere = try await client.change(session: ids[1], from: first[ids[1]]!, startedAt: "2026-01-01T08:00:00Z", CloudData(["a": 1]), as: account.userID)
         XCTAssertFalse(isThere, "a change does not bring back what was deleted")
 
         // Refusals, in the words of the server.
@@ -110,10 +110,57 @@ final class LiveCloudTests: XCTestCase {
         XCTAssertTrue(center.hasLostLogin)
     }
 
-    private static func phone(_ url: String, _ key: String) async throws -> (SessionRepository, CloudCenter) {
+    /// Corrected on the web page, taken by the phone with the recording, looked at on another one.
+    func testACorrectionGoesRoundAndASessionComesAsACopy() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let url = environment["TENNIS_CLOUD_URL"], let key = environment["TENNIS_CLOUD_KEY"] else { throw XCTSkip("no server") }
+        let (repository, center) = try await Self.phone(url, key)
+        let id = UUID().uuidString.lowercased(), email = "live-\(UUID().uuidString.lowercased().prefix(8))@example.com"
+        try await Self.add(id, to: repository)
+        guard case .signedIn(let account) = try await center.client!.signUp(email: email, password: "first-pass-1") else { return XCTFail("the server wants a confirmation") }
+        await center.signedIn(account)
+        await center.agree()
+        await center.setAutomatic(false)
+        await center.syncNow()
+
+        let folder = SessionFixture.temporary()
+        let (_, other) = try await Self.phone(url, key, copies: folder)
+        await other.signedIn(try await other.client!.signIn(email: email, password: "first-pass-1"))
+        await other.setAutomatic(false)
+        await other.syncNow()
+        XCTAssertEqual(other.activity, .idle)
+        XCTAssertEqual(other.shelf, .init(shown: 1))
+        func copied() async -> WebStroke? { await CopyStore(folder: folder).session(id)?.strokes.first }
+
+        // As the page writes it.
+        let edit = #"{"session_id":"\#(id)","stroke_id":"\#(id)-0","field":"outcome","value":"net","was":null,"t_s":0}"#
+        _ = try await other.client!.call("POST", "/rest/v1/stroke_edits", query: [.init(name: "on_conflict", value: "user_id,session_id,stroke_id,field")],
+                                         headers: ["Prefer": "resolution=merge-duplicates,return=minimal"], body: Data(edit.utf8), as: account.userID)
+        await other.syncNow()
+        var stroke = await copied()
+        XCTAssertEqual(stroke?.outcome, .net, "laid over the copy")
+        await center.syncNow()
+        XCTAssertEqual(center.activity, .idle)
+        let bundle = try await repository.bundle(id)
+        XCTAssertEqual(bundle.outcomes.map(\.outcome), [.net])
+        let waiting = try await center.client!.edits(as: account.userID), row = try await center.client!.session(id, as: account.userID)
+        XCTAssertEqual(waiting, [])
+        XCTAssertEqual(row?.session?.strokes.first?.outcome, .net)
+        await other.syncNow()
+        stroke = await copied()
+        XCTAssertEqual(stroke?.outcome, .net)
+
+        try await repository.delete(id)
+        await center.syncNow()
+        await other.syncNow()
+        XCTAssertEqual(other.shelf, .init())
+        try await center.deleteAccount()
+    }
+
+    private static func phone(_ url: String, _ key: String, copies: URL = SessionFixture.temporary()) async throws -> (SessionRepository, CloudCenter) {
         let repository = SessionRepository(sessions: SessionFixture.temporary(), work: SessionFixture.temporary())
         let client = CloudClient(config: CloudConfig(url: url, key: key), http: NetworkHTTP(), store: MemoryTokens())
-        let center = CloudCenter(client: client, repository: repository, ledger: SessionFixture.temporary())
+        let center = CloudCenter(client: client, repository: repository, copies: CopyStore(folder: copies), ledger: SessionFixture.temporary())
         center.surroundings = .init(answers: { WebAnswersSource(repository: repository, trials: []) })
         await center.start()
         return (repository, center)

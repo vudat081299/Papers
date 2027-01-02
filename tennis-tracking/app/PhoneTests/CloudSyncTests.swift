@@ -35,7 +35,7 @@ final class CloudSyncTests: XCTestCase {
 
     private func makeCenter() -> CloudCenter {
         let (waits, clock) = (waits, clock)
-        let center = CloudCenter(client: CloudClient(config: .fake, http: server, store: tokens), repository: repository, ledger: ledger, wait: { try await waits.wait($0) },
+        let center = CloudCenter(client: CloudClient(config: .fake, http: server, store: tokens), repository: repository, copies: CopyStore(folder: SessionFixture.temporary()), ledger: ledger, wait: { try await waits.wait($0) },
                                  now: { clock.now })
         center.surroundings = .init(isBusy: { self.isBusy }, answers: { WebAnswersSource(repository: self.repository, trials: self.trials, hrMax: self.hrMax) })
         return center
@@ -519,7 +519,7 @@ final class CloudSyncTests: XCTestCase {
         // The last one takes the answers with it.
         try await repository.delete("two")
         await center.syncNow()
-        XCTAssertTrue(server.rows.isEmpty)
+        XCTAssertEqual(Array(server.rows.keys), [])
     }
 
     func testAJoinedSessionLeavesOneRow() async throws {
@@ -637,7 +637,7 @@ final class CloudSyncTests: XCTestCase {
     }
 
     func testWithoutAServerNothingHappens() async throws {
-        let center = CloudCenter(client: nil, repository: repository, ledger: ledger)
+        let center = CloudCenter(client: nil, repository: repository, copies: CopyStore(folder: SessionFixture.temporary()), ledger: ledger)
         await center.start()
         center.changed()
         center.wake()

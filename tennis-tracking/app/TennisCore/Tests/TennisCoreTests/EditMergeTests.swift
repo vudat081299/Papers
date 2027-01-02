@@ -30,8 +30,8 @@ final class EditMergeTests: XCTestCase {
     }
 
     private func merge(_ edits: [StrokeEdit], strokes: [StrokeEvent]? = nil, labels: [StrokeLabel] = [], outcomes: [OutcomeRecord] = [],
-                       done: [String: Done] = [:], clashes: [Clash] = []) -> EditMerge {
-        EditMerge(edits, strokes: strokes ?? [stroke("a")], labels: labels, outcomes: outcomes, startT: startT, done: done, clashes: clashes)
+                       told: [[StrokeWord]] = [], done: [String: Done] = [:], clashes: [Clash] = []) -> EditMerge {
+        EditMerge(edits, strokes: strokes ?? [stroke("a")], labels: labels, outcomes: outcomes, startT: startT, told: told, done: done, clashes: clashes)
     }
 
     // MARK: 1, 2. Which edits are looked at
@@ -50,7 +50,7 @@ final class EditMergeTests: XCTestCase {
     func testAnEditIsTakenOnce() {
         for one in [edit("outcome", "net"), edit("kind", "backhand")] {
             let first = merge([one])
-            XCTAssertEqual(first.done, ["a \(one.field)": Done(editID: "e1", value: one.value)])
+            XCTAssertEqual(first.done, ["a \(one.field)": Done(editID: "e1", value: one.value, at: noon)])
             let second = merge([one], done: first.done)
             XCTAssertEqual(second.settled, [one], "the server may still have to be told")
             XCTAssertEqual(second.labels, [])
@@ -100,6 +100,28 @@ final class EditMergeTests: XCTestCase {
         }
     }
 
+    /// The phone has said since what the page had in view by chance, or as the guess of the app.
+    func testTheSameValueChosenAnewOnThePhoneIsAskedAbout() {
+        let (edits, mine) = ([edit("kind", "overhead", was: "forehand"), edit("outcome", "net", was: "in", id: "e2")], [result("a", .in, at: noon + 60)])
+        let named = [label("a", .forehand, at: noon + 60)]
+        for (words, asks) in [([], true), ([StrokeWord(id: "a", t: 10, kind: "forehand", outcome: "in")], false), ([StrokeWord(id: "old", t: 10.1, kind: "forehand", outcome: "in")], false)] {
+            let merge = merge(edits, labels: named, outcomes: mine, told: [words])
+            XCTAssertEqual(merge.clashes.map(\.here), asks ? ["forehand", "in"] : [])
+            XCTAssertEqual(merge.outcomes.map(\.outcome), [asks ? .in : .net])
+        }
+        // Taken from the page once, changed here, and chosen here again.
+        let first = merge([edit("outcome", "net")], told: [[]])
+        let again = merge([edit("outcome", "out", was: "in", id: "e2")], outcomes: [result("a", .net, at: noon + 60)], told: [[StrokeWord(id: "a", t: 10, outcome: "in")]], done: first.done)
+        XCTAssertEqual(again.clashes.map(\.here), ["net"])
+    }
+
+    /// The player took the stroke away on the phone, and the page did not know.
+    func testAStrokeThatIsScoredThereComesBack() {
+        let merge = merge([edit("outcome", "net", stroke: "mine", t: 50)], told: [[StrokeWord(id: "mine", t: 50, kind: "overhead")]])
+        XCTAssertEqual(merge.labels, [StrokeLabel(eventID: "mine", tWatch: 150, kind: .overhead, author: "web", updatedAt: noon)])
+        XCTAssertEqual(merge.outcomes, [result("mine", .net, at: noon, t: 150)])
+    }
+
     /// A second correction before the phone has sent the first: `was` is still the value from before both.
     func testAValueTakenFromThePageGivesWayToTheNextOne() {
         let first = merge([edit("kind", "overhead", was: "forehand"), edit("outcome", "net", id: "e2")])
@@ -140,8 +162,8 @@ final class EditMergeTests: XCTestCase {
         let mine = [result("a", .net, at: 2)]
         // The player has chosen anew, with the value of the phone in view.
         XCTAssertEqual(merge([edit("outcome", "in", was: "net")], outcomes: mine, clashes: [old, other]).clashes, [other])
-        // Nothing new was said, so the question stays.
-        XCTAssertEqual(merge([edit("outcome", "net")], outcomes: mine, clashes: [old, other]).clashes, [old, other])
+        // The page says what the phone has: nothing is left to ask.
+        XCTAssertEqual(merge([edit("outcome", "net")], outcomes: mine, clashes: [old, other]).clashes, [other])
         // Another one takes its place.
         let new = merge([edit("outcome", "in", was: "out")], outcomes: mine, clashes: [old, other]).clashes
         XCTAssertEqual(new, [other, Clash(strokeID: "a", field: "outcome", here: "net", hereAt: 2, web: "in", webAt: noon, tookWeb: true)])
@@ -154,7 +176,7 @@ final class EditMergeTests: XCTestCase {
             let merge = merge([edit("outcome", nil, was: "in")], outcomes: outcomes)
             XCTAssertEqual(merge.outcomes, [])
             XCTAssertEqual(merge.clashes, [])
-            XCTAssertEqual(merge.done, ["a outcome": Done(editID: "e1", value: nil)])
+            XCTAssertEqual(merge.done, ["a outcome": Done(editID: "e1", value: nil, at: noon)])
         }
         let changed = merge([edit("outcome", nil, was: "in")], outcomes: [result("a", .out, at: noon + 60)])
         XCTAssertEqual(changed.outcomes.map(\.outcome), [.out])
@@ -193,16 +215,27 @@ final class EditMergeTests: XCTestCase {
         XCTAssertEqual(self.merge([edit("kind", "overhead", was: "backhand", stroke: "old")], strokes: [], labels: [label("mine", .backhand, at: 0, t: 110.2)]).labels.map(\.eventID), ["mine"])
     }
 
-    func testTwoEditsNeverShareAStroke() {
-        // `b` is nearer, and the later of the two.
-        let edits = [edit("outcome", "in", stroke: "a1", t: 10.2), edit("outcome", "net", stroke: "b1", t: 10.05, id: "e2", later: 9)]
-        let merge = merge(edits, strokes: [stroke("x", 110)])
-        XCTAssertEqual(merge.outcomes, [result("a1", .in, at: noon, t: 110.2), result("x", .net, at: noon + 9)])
-        XCTAssertEqual(merge.clashes, [])
-        // One that is named by its id is not up for the others.
-        let named = self.merge([edit("outcome", "in", stroke: "old", t: 10.01), edit("kind", "backhand", stroke: "x", id: "e2", later: 9)], strokes: [stroke("x", 110)])
-        XCTAssertEqual(named.outcomes.map(\.eventID), ["old"])
-        XCTAssertEqual(named.labels.map(\.eventID), ["x"])
+    /// Strokes are 0.8 s apart, so two ids this close are one stroke: another phone has sent the session in between.
+    func testTwoIdsOfOneStroke() {
+        for ids in [["old", "x"], ["x", "old"], ["a", "b"]] {
+            let edits = [edit("kind", "backhand", stroke: ids[0], t: 10.01), edit("kind", "overhead", was: "backhand", stroke: ids[1], t: 10.1, id: "e2", later: 9)]
+            for first in [[], [edits[0]]] {
+                let before = merge(first, strokes: [stroke("x", 110)])
+                let merge = merge(edits, strokes: [stroke("x", 110)], labels: before.labels, told: [before.labels.map { StrokeWord(id: $0.eventID, t: 10, kind: $0.kind.rawValue) }], done: before.done)
+                XCTAssertEqual(merge.labels, [StrokeLabel(eventID: "x", tWatch: 110, kind: .overhead, author: "web", updatedAt: noon + 9)], "\(ids)")
+                XCTAssertEqual(merge.settled, edits)
+            }
+        }
+    }
+
+    /// The row came from another phone, which finds a stroke that this one misses.
+    func testAStrokeOfAnotherPhoneIsLeftForIt() {
+        for one in [edit("outcome", "net", stroke: "theirs", t: 40), edit("kind", nil, stroke: "theirs", t: 40)] {
+            let merge = merge([one])
+            XCTAssertEqual(merge.settled, [], one.field)
+            XCTAssertEqual(merge.done, [:])
+            XCTAssertEqual(merge.outcomes, [])
+        }
     }
 
     func testAStrokeThatIsGoneKeepsItsId() {

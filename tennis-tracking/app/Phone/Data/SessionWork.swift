@@ -65,6 +65,13 @@ struct SessionWork: Codable, Equatable, Sendable {
     var acknowledged: UInt32?
     /// The account that sent this session to the web first; no other one sends it.
     var owner: String?
+    /// Corrections of the web page that are in the files already, see `EditMerge`.
+    var edits: [String: EditMerge.Done] = [:]
+    /// Strokes that say one thing here and another on the web, until the player settles them.
+    var clashes: [EditMerge.Clash] = []
+    /// What the player had said in the last row of the web that both sides agreed on, and in those sent since without an answer, see `RowMerge`.
+    /// A backup brings back its own, so that what the web has learned since counts as news.
+    var told: [[StrokeWord]] = []
 
     /// The strokes are at other places in the video, so other frames matter now. The player's answers stay.
     mutating func restartPositions() {

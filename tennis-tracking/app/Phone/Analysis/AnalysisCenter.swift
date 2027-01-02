@@ -34,6 +34,9 @@ final class AnalysisCenter {
         states[id] = .waitingForWatch(received: received, total: total)
     }
 
+    /// Sessions changed in a way no analysis has anything to do with, as on the web.
+    func noteChange() { revision += 1 }
+
     /// Reads where a session stands and continues it when nothing is asked of the player.
     func refresh(_ id: String) async {
         guard editing[id] == nil else { return }

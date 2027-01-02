@@ -19,4 +19,12 @@ enum NearestStrokes {
         }
         return result
     }
+
+    /// The id among `strokes` of every one of `wanted`: its own, else that of the nearest one nobody names. `known`: ids that count although their strokes are not
+    /// there.
+    static func match(_ wanted: [Place], among strokes: [Place], known: Set<String> = []) -> [String: String] {
+        let ids = known.union(strokes.map(\.id)), named = Set(wanted.map(\.id))
+        let found = find(wanted.filter { !ids.contains($0.id) }, among: strokes.filter { !named.contains($0.id) })
+        return found.merging(named.intersection(ids).map { ($0, $0) }, uniquingKeysWith: { $1 })
+    }
 }

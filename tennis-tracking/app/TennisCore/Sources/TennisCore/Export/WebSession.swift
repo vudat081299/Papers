@@ -106,7 +106,7 @@ extension WebSession {
         let rows = ShotTable.build(session: info, strokes: events, labels: labels, outcomes: outcomes, positions: positions, startT: startT, filmed: filmed)
         let event = Dictionary(events.map { ($0.eventID, $0) }, uniquingKeysWith: { first, _ in first })
         let model = Dictionary(found.map { ($0.eventID, $0) }, uniquingKeysWith: { first, _ in first })
-        let labelled = Set(labels.map(\.eventID))
+        let labelled = Dictionary(labels.map { ($0.eventID, $0) }, uniquingKeysWith: { $1.updatedAt >= $0.updatedAt ? $1 : $0 })
         let marked = Marks.strokes(manifest?.marks ?? [], in: rows.compactMap { row in event[row.eventID].map { (id: row.eventID, t: $0.tWatch) } })
         let known = curves.map { Dictionary($0.curves.map { ($0.eventID, $0) }, uniquingKeysWith: { first, _ in first }) }
         let knowsPath = isMeasured && rows.count <= TennisConfig.webWristMaxStrokes && Capabilities(motion: manifest, film: film, hasVideo: false).has(.kinds)
@@ -118,7 +118,7 @@ extension WebSession {
                 ?? WristRecord(samples, around: stroke.tWatch, side: side, hand: info.racketHand)
             return WebStroke(id: row.eventID, t: Self.rounded(stroke.tWatch - startT, 1000), kind: row.kind, modelKind: model[row.eventID]?.kind,
                              confidence: model[row.eventID].map { Self.rounded($0.confidence, 1000) },
-                             corrected: labelled.contains(row.eventID), marked: marked.contains(row.eventID), outcome: row.outcome, filmed: row.filmed,
+                             corrected: labelled[row.eventID] != nil, marked: marked.contains(row.eventID), outcome: row.outcome, filmed: row.filmed,
                              bpm: HeartRate.at(stroke.tWatch, in: heart),
                              // 0: a stroke added where the Watch recorded nothing, so there is no measurement.
                              swingDPS: isMeasured && row.swingDPS > 0 ? SwingCurve.whole(row.swingDPS) : nil,
@@ -127,6 +127,9 @@ extension WebSession {
                              curve: !isMeasured ? nil : known.map { $0[row.eventID]?.curve } ?? SwingCurve.make(samples, around: stroke.tWatch),
                              snapS: path.snapS, wrist: path.wrist, heightDeg: path.heightDeg, rollDeg: path.rollDeg)
         }
+        rejected = labelled.values.filter { $0.deleted || $0.kind == .none }
+            .map { WebRejection(id: $0.eventID, t: Self.rounded((event[$0.eventID]?.tWatch ?? $0.tWatch) - startT, 1000)) }
+            .sorted { ($0.t, $0.id) < ($1.t, $1.id) }
     }
 
     /// Halves go away from zero. The sum turns −0 into 0.

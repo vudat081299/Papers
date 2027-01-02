@@ -37,7 +37,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m, place, snapped}`; `snapped: true` khi app đã kéo vạch vào vạch sơn: `points` là bốn chấm kéo được, nằm trên các vạch ấy, không phải chỗ người chơi kéo, nên `rms_m` gần 0 và không nói gì; không kéo thì không có khoá này, và `points` là các chấm người chơi đã kéo, bốn điểm thì `rms_m` luôn bằng 0; điểm trong `points` có thể nằm ngoài hình; `place` là `corner` (máy nhìn từ phía sau người chơi) hay `net` (nhìn từ phía trước), thiếu là `corner`; mục báo máy đã đổi chỗ có thêm `unknown`, `settled_t`, xem mục 4, Máy bị xê dịch |
 | `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
 | `strokes.json` | model | `model_version, config` (hằng số đã dùng; đổi thì app gọi tên lại)`, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
-| `labels.json` | người | mảng `{event_id, t_watch, kind, deleted, author, updated_at}`; model không bao giờ ghi vào |
+| `labels.json` | người | mảng `{event_id, t_watch, kind, deleted, author, updated_at}`; `author` là `player`, hay `web` khi sửa trên trang web (mục 8); model không bao giờ ghi vào |
 | `outcomes.json` | người | mảng `{event_id, t_watch, outcome: "in"/"net"/"out"/"unsure", updated_at}`; `t_watch` để gắn lại khi `strokes.json` làm lại |
 | `positions.json` | iPhone | mảng `{t_video, x, y, seen}`; `seen: false` thì `x`, `y` là `null` |
 | `video-2.mov`, `frames-2.tfrm`, … | iPhone | các phần quay sau khi file trước đã đóng (mục 3, Video nhiều phần); ghép xong thì không còn |
@@ -45,6 +45,14 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `log.txt`, `watch-log.txt` | iPhone, Watch | nhật ký lỗi, không có dữ liệu cá nhân |
 | `recording.json` | Watch | chỉ nằm trên Watch, để ghi tiếp khi app bị tắt |
 | `blocks.json` | iPhone | mảng `{block_id, trial_id, start_t, end_t, drill, arm: "old"/"new"/null, planned_strokes, planned_blocks}`; `planned_blocks` là tổng số lượt đã bốc thăm của thử nghiệm; `drill`, `planned_strokes` được phép trống |
+
+Ngoài thư mục phiên, trên iPhone:
+
+| Ở đâu | Nội dung |
+|---|---|
+| `SessionWork/<session_id>.json` | sổ riêng của app cho một buổi; có `owner`, `edits` (phần sửa của web đã lấy, theo `stroke_id` và `field`), `clashes` (chỗ hai bên cùng sửa, chờ người chơi xem), `told` (gốc chung với dòng trên web, mục 8) |
+| `SessionWork/deleted.json` | các buổi người chơi đã xoá trên máy này, ghi trước khi thư mục bị xoá, bỏ khi web đã xoá theo |
+| `WebCopies/` | bản xem: các buổi của tài khoản mà máy này không có bản ghi (mục 8). `owner.json` (tài khoản), `edits.json` (phần sửa phủ lên), mỗi buổi một thư mục với `copy.json` (phần tử `sessions` của mục 7, không có đường cong) và `curves.json` (khuôn như trên). Xoá lúc nào cũng được: lần đồng bộ sau tải lại |
 
 - `curves.json` ghi sau khi tìm cú, hoặc khi cần mà chưa có. Thiếu một cú, cú đổi giờ, hay một trong bốn khoá `…from_s`, `…step_s` thiếu hoặc khác bản này thì làm lại; `manifest.json` đổi thì xoá. Mẫu gốc không còn đủ hay không đọc được thì giữ số cũ của những cú chưa đổi giờ, cú không có `wrist` để trống. File xuất cho web lấy năm số ấy của mỗi cú từ đây.
 - Giờ gốc của Watch là đồng hồ của `CMDeviceMotion.timestamp`; của video là host time của khung hình. Hai giờ này chỉ nối với nhau qua `sync.json`.
@@ -659,7 +667,7 @@ Giới hạn, đo trên 21 buổi đánh thật của Silent Impact (10 người
 
 Mất nhiều bóng nhất ở đâu, buổi tới thử gì, ba cú nên xem lại, tỉ lệ vào sân của một buổi. App iPhone và trang web nói cùng một điều khi có cùng dữ liệu. Code: `losses.py`, `pages/js/tennis-dashboard-advice.js`; đáp án chung `fixtures/advice.json`.
 
-Đầu vào: mọi buổi có cú, theo `started_at` rồi `session_id`; mỗi cú có `t`, `kind` (nhãn của người thắng), `outcome`, `depth_m`, `run_mps`, được đánh dấu không, xem lại được không, và `way`. `way` là `id` của nhóm cú (mục 7, Nhóm cú, gom trên chính các buổi ấy) khi loại cú ấy ở trạng thái `split`; là `odd` khi cú không giống nhóm nào; còn lại trống.
+Đầu vào: mọi buổi có cú, theo `started_at` rồi `session_id`; mỗi buổi có `racket_hand`, mỗi cú có `t`, `kind` (nhãn của người thắng), `outcome`, `depth_m`, `run_mps` (làm tròn như file xuất), được đánh dấu không, xem lại được không, và `way`. `way` là `id` của nhóm cú (mục 7, Nhóm cú, gom trên chính các buổi ấy) khi loại cú ấy ở trạng thái `split`; là `odd` khi cú không giống nhóm nào; còn lại trống. Buổi trên 1500 cú (`web_wrist_max_strokes`) không góp vào nhóm nào, vì file xuất bỏ đường cổ tay của nó.
 
 Ba định nghĩa dùng chung, mọi màn hình theo:
 
@@ -672,22 +680,54 @@ Ba định nghĩa dùng chung, mọi màn hình theo:
 |---|---|---|
 | Cú dùng được | rõ kết quả, thuộc loại cú đã chấm ≥ 80% số cú phải chấm trong buổi ấy: người chỉ chấm vài cú thường chọn cú hỏng. Chỉ thuận, trái, hai loại vô lê; không tính giao bóng, đập bóng, vì hỏng quả giao một chưa mất điểm mà máy chưa biết quả nào là quả một. 40 buổi gần nhất còn cú như vậy. Từ một nửa số cú có vị trí thì chỉ giữ cú có vị trí; ít hơn thì bỏ vị trí, không chia vùng | `advice_scored` 0.8, `advice_sessions` 40 |
 | Mốc | đếm cú dùng được (có vị trí hay không) của mọi buổi theo thứ tự. Tính lại ở buổi đầu tiên mà tổng đạt 240, 480, 960, rồi cứ thêm 960; mỗi mốc phải có ≥ 3 buổi. Giữa hai mốc: dùng nguyên các buổi tới mốc vừa qua. Trước mốc đầu: tính trên mọi buổi để biết thiếu gì, không nêu kết luận | `advice_look` 240, `advice_enough` 960 |
-| Ô | cả một loại cú; loại × vùng đứng; loại × kiểu. Mỗi ô ≥ 30 cú, không quá 80% số cú của tất cả, và ô hẹp không quá 80% số cú của loại ấy. Thiếu: dưới 60 cú hay không cú nào hỏng là `results`; dưới hai ô là `cells` | `advice_min_strokes` 30, `advice_part` 0.8 |
-| Mỗi ô | trong từng buổi: độ dốc của hỏng (0/1) theo “ở ô này” (0/1) sau khi trừ trung bình buổi và phần đi theo `t`; gộp các buổi như “Cách chung” ở mục 7. p nhân với số ô, và bằng 1 khi ô không hỏng nhiều hơn; khoảng ở mức `0.05 / số ô` | |
+| Ô | của từng tay cầm vợt, tay phải trước: cả một loại cú; loại × vùng đứng; loại × kiểu. Mỗi ô ≥ 30 cú, cả một loại không quá 80% số cú của tay ấy, và ô hẹp không quá 80% số cú của loại ấy. Thiếu: dưới 60 cú hay không cú nào hỏng là `results`; dưới hai ô là `cells` | `advice_min_strokes` 30, `advice_part` 0.8 |
+| Mỗi ô | trong từng buổi: độ dốc của hỏng (0/1) theo “ở ô này” (0/1) sau khi trừ trung bình buổi và phần đi theo `t`; gộp các buổi như “Cách chung” ở mục 7. p nhân với số ô của cả hai tay, và bằng 1 khi ô không hỏng nhiều hơn; khoảng ở mức `0.05 / số ô` | |
 | Kéo về 0 | `T` = trung bình của `d² − se²` trên các ô (ô chỉ có một buổi góp 0), không dưới 1e-6; `d' = d · T/(T + se²)`; bóng mất thêm = `số cú · d'` | |
-| Chọn ô | trong các ô có p < 0.05 (không có thì mọi ô), ô mất thêm nhiều bóng nhất. Cả một loại cú chỉ được chọn khi mất hơn 1.25 lần mỗi ô hẹp của chính nó. `d` nói ra là `d'`, không dưới đầu dưới của khoảng | `advice_whole` 1.25 |
+| Chọn ô | trong các ô có p < 0.05 (không có thì mọi ô), ô mất thêm nhiều bóng nhất. Cả một loại cú chỉ được chọn khi mất hơn 1.25 lần mỗi ô hẹp của chính nó, cùng tay. `d` nói ra là `d'`, không dưới đầu dưới của khoảng | `advice_whole` 1.25 |
 | Mức | `few` dưới 3 buổi (`sessions`), chưa tới mốc đầu, hay không thấy gì mà mới có dưới 960 cú (`strokes`: chưa đủ cú để biết, khác với đã đủ mà không thấy); `clear` p < 0.001 và ≥ 6 buổi; `hint` p < 0.05; `none` | `ask_clear`, `ask_hint`, `ask_clear_sessions`, `ask_hint_sessions` |
 | Buổi tới | `clear`, `hint`: `cell`, kèm một điều để thử: vùng `mid`, `far` → `closer` (đứng lên gần vạch hơn nửa mét); `near` → `back` (lùi thêm nửa mét); `inside` → `early` (đến sớm, bước nhỏ); một kiểu → `other_way` (dùng kiểu kia); cả loại cú → `margin` (đánh cao qua lưới hơn). Mọi `few`: `record`, chấm tiếp, kèm `need` = 960 trừ số cú đã có, không dưới 0. `none`: `keep`, giữ bài đang tập | |
 | Xem lại | mỗi lý do góp một cú theo thứ tự, hết lượt chưa đủ 3 thì quay lại từ đầu: `marked` (cú đánh dấu, cú hỏng trước), `lost` (hỏng ở đúng ô vừa nêu, khi mức là `clear`, `hint`), `pair` (cú vào ở cùng ô, gần giờ nhất với cú `lost` vừa nêu, trùng thì cú trước; chỉ một lần: hai cú cạnh nhau mới thấy khác ở đâu), `odd` (thuận, trái hỏng, không giống kiểu nào; buổi chưa chấm cú nào thì không cần hỏng), `running` (hỏng khi chạy ≥ 2 m/s, tốc độ làm tròn về 0.01 trước khi so vì file xuất ghi hai số lẻ; nhanh nhất trước), `miss` (cú hỏng bất kỳ, chỉ khi lượt ấy các lý do khác hết cú). Trong một lý do, cú sau cùng đi trước. Chỉ cú xem lại được | `advice_review` 3 |
 
 - Điều để thử là một ý để bốc thăm hai cách, không phải lời chữa: phép so chỉ thấy hai điều đi cùng nhau.
-- Câu này thay câu “hỏng khi chạy” (BQ4, chỉ thuận tay) ở đầu tab Trả lời và ở gợi ý tập của app. `miss`, `fatigue` vẫn tính và vẫn nằm trong file xuất.
+- Chữ chỉ ghi tay nào khi người chơi có buổi của cả hai tay.
+- Đứng đâu thì hỏng (`Advice.places`, `Season.places`, `I.spots`) dùng đúng các buổi của lời khuyên: tới mốc gần nhất, 40 buổi cuối. Mỗi tay có buổi trong ấy (chưa có buổi nào thì tay phải) có hai phần: thuận, trái; mỗi phần đếm cú có chỗ đứng theo bốn vùng, dưới 30 cú ở một vùng thì không ghi tỉ lệ. `why` khác trống thì cả phần ấy không có tỉ lệ nào:
+  - `scored`: dưới 3 buổi góp được cú, mà trong mọi buổi của tay ấy có từ 3 buổi chấm dở loại này (dưới 80%), không ít hơn số buổi chấm đủ. Chấm dở hay lệch về cú hỏng, nên vài buổi lọt qua mức 80% cũng không đáng tin.
+  - `results`: dưới 30 cú, và có cú biết chỗ đứng hoặc chưa có cú nào dùng được. `video`: dưới 30 cú vì không biết chỗ đứng cú nào.
 - Mô phỏng ở mục 7.
+
+### Hai câu hỏi so sánh
+
+`chase`: chạy thì có hỏng nhiều hơn không. `tired`: về cuối buổi có đuối không. App iPhone và trang web cho cùng con số khi có cùng dữ liệu. Code: `questions.py`, `SeasonQuestions` (`ChaseReport.swift`, `TiredReport.swift`), `pages/js/tennis-dashboard-ask.js`; đáp án chung `fixtures/questions.json`. Cách gộp các buổi, bốn mức và ý nghĩa của từng câu ở mục 7, “Phần trang web tự tính”.
+
+Đầu vào như Lời khuyên, lấy **mọi** cú của buổi kể cả `unknown` (để chia pha), thêm:
+
+- `group`: chữ của nhóm cú; `odd` khi không giống nhóm nào; `blind` khi có đường cổ tay mà không thấy giật; còn lại trống. `state` của từng tay + loại cú, không có nhóm nào thì là `none`. Nhóm có nhiều cú nhất là kiểu quen, bằng nhau thì chữ nhỏ hơn. Nhóm gom trên mọi buổi, không chỉ các buổi tới mốc.
+- `turn_dps`: tốc độ xoay lúc vào bóng (mục Đường cổ tay), chỉ cú thuận, trái.
+- `t` làm tròn 3 chữ số, `depth_m`, `run_mps` 2 chữ số, nửa thì ra xa 0, **trước khi** tính.
+
+| Việc | Cách | Hằng số |
+|---|---|---|
+| Bóng mớm | trong các cú hỏng có cú theo sau, quá nửa có cú kế trong ≤ 5 giây; dưới 10 cú hỏng thì coi như không | `ask_fed_misses` 10 |
+| Vai của cú | cú mở pha là `first`: cú đầu buổi, cách cú trước > 5 giây, hoặc cú trước hỏng mà không phải bóng mớm; còn lại `later`. `second`: cú mở pha là `overhead`, cú trước cũng là `overhead` có vai `first`, bị hỏng, cách ≤ 60 giây | `ask_rally_gap_s` 5, `ask_serve_gap_s` 60 |
+| Độ dốc một buổi | mỗi cột trừ trung bình của nhóm so; ô trống tính bằng trung bình. Rồi trừ lần lượt phần đi theo từng cột “trừ thêm” khỏi mọi cột sau nó. `n` là số cú của những nhóm mà yếu tố đang hỏi có đổi | |
+| `chase` | mốc và các buổi như `lost`. Cú thuận, trái dùng được, `run_mps` từ 2 (chạy) hoặc dưới 1 (đứng). So trong cùng tay + loại cú + vai, trừ thêm `t` rồi `depth_m`. Cần ≥ 30 cú mỗi bên | `running_from`, `standing_below` |
+| `chase`, chia đôi | `same`: thêm `group` vào nhóm so, khoảng ở mức 0.025, p × 2. `style` = hiệu chung − `same`, sai số bằng cách bỏ lần lượt từng buổi, `S − 1` bậc tự do, khoảng ở mức 0.025, p × 2. Chỉ khi mọi loại cú có ≥ 30 cú đều `split` hoặc `one`, và ≥ 3 buổi góp được vào `same` (cùng một kiểu mà có cả chạy lẫn đứng); không thì `parts` trống, không coi phần thiếu là 0 | |
+| `chase`, `shift` | phần cú không theo kiểu quen lúc chạy so với lúc đứng, không cần kết quả; ≥ 30 cú `split` mỗi bên | |
+| `tired`, các buổi | bài có nhiều buổi dài nhất (bằng nhau thì bài xuất hiện trước); buổi dài: có tên bài, cú cuối cách cú đầu ≥ 1200 giây. Mốc đếm cú thuận, trái của các buổi ấy, kể cả chưa có kết quả; qua mốc thì chọn lại bài trong các buổi tới mốc. Cần ≥ 4 buổi | `tired_span_s` 1200, `tired_sessions` 4 |
+| `tired`, ba dấu hiệu | độ dốc theo `t / 600`: `miss` hỏng (lên là xấu); `turn` ln của `turn_dps` trong cùng `group`, loại cú khác `few` (xuống là xấu); `main` phần kiểu quen của loại `split` (xuống là xấu). Mỗi dấu hiệu cần ≥ 150 cú. Khoảng ở mức `0.05 / 3`; p nhân số dấu hiệu còn lại, và bằng 1 khi không theo chiều xấu. Nêu dấu hiệu có p nhỏ nhất, bằng nhau thì theo thứ tự trên | `tired_min_strokes` 150 |
+| `tired`, `bins`, `from` | mỗi quãng 10 phút so với 10 phút đầu của chính buổi ấy, tối đa 12 quãng. `from` là quãng sớm nhất có p < 0.05 mà mọi quãng sau cùng chiều xấu | `tired_bin_s` 600, `tired_max_bins` 12 |
+| Khoảng | một đầu vượt ±1 (của `turn`: ±1 trên thang ln) thì `lo`, `hi` cùng trống: các buổi chưa đủ đều để nêu khoảng. `d`, `p`, `grade` giữ nguyên. `lost` vẫn dùng `lo` thật để co số về 0 | |
+| Sai số gần 0 | sai số ≤ 1e-9 chỉ là nhiễu làm tròn: p = 1. Áp cho cả `lost` | |
+| Chưa đủ | `chase`: `video` không biết tốc độ cú nào; `running`, `results` thiếu một bên; `sessions`; `strokes` chưa qua mốc đầu, hay không thấy gì mà dưới 960 cú. `tired`: `short` thiếu buổi dài; `sessions`, `results` không dấu hiệu nào đủ cú; `played` chưa qua mốc đầu. Đổi thành `scored`, `drill` theo mục 7 | |
+
+- iPhone: câu chữ theo đúng mức. `hint` ghi “có dấu hiệu”, không nói như kết luận; `none` kèm khoảng, không nói là không có khác biệt. Khoảng trống thì ghi “chưa đủ đều giữa các buổi để nêu khoảng”. `turn` đổi ra phần trăm bằng `exp(x) − 1`. `style`, `same` mỗi phần nói chiều của chính nó.
+- BQ4, BQ5 ở mục Thống kê là công thức cũ. Tab Trả lời không dùng; chúng chỉ còn cho `answers.miss`, `answers.fatigue` (mục 7, 8: khuôn gửi lên máy chủ và luật gộp của các app đang chạy).
+- Chấm xong một buổi, app nói còn bao nhiêu cú nữa thì tính lại `chase`, cùng mốc với lời khuyên.
 
 ### Thống kê
 
 - Bảng cú (`ShotRow`): `event_id, session_id, kind, swing_dps, run_mps` (hoặc trống; luôn trống ở nửa sân xa)`, depth_m` (hoặc trống)`, minute, outcome, recorded_at` (giây Unix). Nhãn của người thắng nhãn của model. `kind` là `none` hoặc đã xoá thì không vào bảng.
-- BQ4: lấy cú thuận tay có kết quả `in`/`net`/`out`, `run_mps` thuộc `standing` hoặc `running`, có `depth_m`. Bỏ phiên chỉ có một trong hai nhóm: ở đó không tách được “do chạy” khỏi “do hôm ấy”. `y = 1` khi hỏng. Yếu tố: `running` 0/1, `depth_m`, `swing_z` và `minute_z` (chuẩn hoá trên tập đang xét), và biến giả cho từng phiên trừ phiên đầu (sắp theo id). Khớp bằng Newton có chia đôi bước, tối đa 50 vòng, dừng khi bước < 1e-9, ridge 1e-6 trên mọi hệ số trừ hệ số chặn; `ℓ` ở dưới gồm cả phần ridge.
+- BQ4 và BQ5 chỉ còn cho file xuất (cuối mục trên). BQ4: lấy cú thuận tay có kết quả `in`/`net`/`out`, `run_mps` thuộc `standing` hoặc `running`, có `depth_m`. Bỏ phiên chỉ có một trong hai nhóm: ở đó không tách được “do chạy” khỏi “do hôm ấy”. `y = 1` khi hỏng. Yếu tố: `running` 0/1, `depth_m`, `swing_z` và `minute_z` (chuẩn hoá trên tập đang xét), và biến giả cho từng phiên trừ phiên đầu (sắp theo id). Khớp bằng Newton có chia đôi bước, tối đa 50 vòng, dừng khi bước < 1e-9, ridge 1e-6 trên mọi hệ số trừ hệ số chặn; `ℓ` ở dưới gồm cả phần ridge.
 - Lúc tính BQ4, BQ5:
   - Chỉ tính ở các mốc 240, 480, 960… cú dùng được. Xem lại sau từng buổi thì khoảng 20% người chơi sẽ thấy một kết luận sai.
   - Chỉ tính buổi đã có kết quả ở ≥ 80% số cú thuận tay dùng được và phải chấm (mục Lời khuyên; `unsure` cũng là kết quả).
@@ -830,15 +870,21 @@ public struct ShotRow { … }
 public enum ShotTable { static func build(session: SessionInfo, strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord],
   positions: [PositionRecord], startT: Double, filmed: Set<String>? = nil) -> [ShotRow] }
 public struct StrokeEdit { sessionID, strokeID, field, value?, was?, tS, editID, updatedAt, takenAt?;  var time: Double;  var key: String }   // một dòng của `stroke_edits`, mục 8
-public struct EditMerge { init(_: [StrokeEdit], strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord], startT: Double, done: [String: Done], clashes: [Clash])
+public struct EditMerge { init(_: [StrokeEdit], strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord], startT: Double, told: [[StrokeWord]], done: [String: Done], clashes: [Clash])
   labels, outcomes, done, clashes, settled }   // mục 8, Phần sửa từ trang web
-extension WebSession { func laying(_: [StrokeEdit]) -> WebSession;  func current(_: [StrokeEdit]) -> [StrokeEdit];  var playerEdits: [StrokeEdit];  func withoutCurves() -> (session: WebSession, curves: CurveFile) }
-  // phủ phần sửa để xem; phần sửa máy khác đã lấy thì theo dòng `sessions`; loại cú, kết quả người chơi đã ghi, dạng phần sửa để trả vào bản gốc qua EditMerge; tách đường cong ra file riêng
+public struct StrokeWord { id, t, kind?, outcome? }   // điều người chơi nói về một cú; kind "none": đã loại
+public struct RowMerge { init(_: WebSession, told: [[StrokeWord]], strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord], startT: Double, clashes: [EditMerge.Clash])
+  labels, outcomes, clashes, isAhead }   // mục 8, Hai iPhone cùng giữ một buổi; isAhead: máy có điều dòng chưa có
+extension WebSession { func laying(_: [StrokeEdit]) -> WebSession;  var words: [StrokeWord];  func withoutCurves() -> (session: WebSession, curves: CurveFile) }
+  // phủ phần sửa để xem; điều người chơi nói về các cú; tách đường cong ra file riêng
 public enum MissAnalysis { static func run(_: [ShotRow]) -> MissReport }          // BQ4, BQ8
   // cũng trong MissAnalysis: static func fatigue(_: [ShotRow]) -> FatigueReport { verdict, n, sessions, coefficient?, ciLow?, ciHigh?, available, nextLook?, unfinished }   // BQ5
-public struct AdviceStroke { id, t, kind, outcome?, depthM?, runMPS?, way?, isMarked, canWatch, filmed? }                 // mục Lời khuyên; way: id của nhóm, "odd", hoặc trống
+public struct AdviceStroke { id, t, kind, outcome?, depthM?, runMPS?, way?, isMarked, canWatch, filmed?, hand }                 // mục Lời khuyên; way: id của nhóm, "odd", hoặc trống
 public enum Advice { static func lost(_: [[AdviceStroke]]) -> LostReport;  static func next(_: LostReport) -> NextPractice;
-  static func review(_: [AdviceStroke], _: LostReport) -> [(id: String, reason: ReviewReason)];  static func rates(_: [AdviceStroke]) -> [KindRate];  static func zone(_ depthM: Double?) -> StandingZone? }
+  static func review(_: [AdviceStroke], _: LostReport) -> [(id: String, reason: ReviewReason)];  static func rates(_: [AdviceStroke]) -> [KindRate];  static func zone(_ depthM: Double?) -> StandingZone?;
+  static func recent(_: [[AdviceStroke]]) -> [[AdviceStroke]];  static func places(_: [[AdviceStroke]]) -> [MissPlaces] }   // recent: các buổi lời khuyên đang dùng; places: đứng đâu thì hỏng
+public struct SeasonSession { startedAt, drill?, strokes: [SeasonStroke] }   // SeasonStroke { stroke: AdviceStroke, group?, turnDPS? }
+public struct SeasonQuestions { init(_: [SeasonSession], ways: [HandKind: KindWays]);  func chase() -> ChaseReport;  func tired() -> TiredReport }   // mục Hai câu hỏi so sánh
 public enum TrialAnalysis { static func run(_: [TrialBlock], seed: UInt64) -> TrialReport
   static func compare(_: [TrialBlock], seed: UInt64) -> (report: TrialReport, chance: TrialChance?) }   // BQ7; TrialChance { counts, first, width }
 public enum SessionSummary { static func counts(_: [ShotRow]) -> [StrokeKind: Int]; static func swing(_: [ShotRow]) -> SwingSpread?;
@@ -869,7 +915,8 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `web-export.json` | `note`, `input: {web_player, sessions: [{session, manifest, film, sync, strokes, plays, labels, outcomes, positions, blocks, samples: {t, gyro_x, gyro_y, gyro_z}}]}`, `expected`: cả file của mục 7 cho các buổi ấy; bỏ qua `exported_at`, `source` khi so. Buổi không cần Watch thì không có `manifest`, `sync`, `strokes`, `samples`. Phải có ca `watch_wrist` khác `device.placement` |
 | `plays.json` | `plays: [{name, hits, strokes, looks: [{t, sees}], from, to, expected}]`, `heart: {readings, probes: [{t, expected}]}`, `usual: {curves, low, high}` |
 | `wrist.json` | `cases: [{name, samples: {t, acc, gyro, gravity}, center, side, hand, expected: {snap_s, wrist, height_deg, roll_deg}}]` (`samples` là các cột, ba kênh sau mỗi mẫu ba số; so sau khi mở gói: vị trí lệch không quá 0.008 m, gia tốc 1 đơn vị, `snap_s` 0.001, góc 1°), `sides: [{force_x, expected}]`, `pack: {points, pull, expected}` |
-| `advice.json` | `cases: [{name, sessions: [{id, t, kind, way, depth_m, run_mps, outcome, marked, can_watch, filmed?}], expected: {lost: {grade, why, need, n, k, tests, top: {scope: kind / zone / way, kind, zone, way, n, k, score} / null, d, lo, hi, p, sessions, same}, next: {do, need, try, kind, zone, way}, review: [[id, lý do]], rates: [{kind, n, known, in, rate}]}}]` (mỗi buổi là các cột, cũ trước; `review`, `rates` của buổi cuối; `score` là bóng mất thêm trước khi chặn dưới), `zones: [{depth_m, expected}]` |
+| `advice.json` | `cases: [{name, sessions: [{hand?, id, t, kind, way, depth_m, run_mps, outcome, marked, can_watch, filmed?}], expected: {lost: {grade, why, need, n, k, tests, top: {scope: kind / zone / way, hand, kind, zone, way, n, k, score} / null, d, lo, hi, p, sessions, same}, next: {do, need, try, hand, kind, zone, way}, review: [[id, lý do]], rates: [{kind, n, known, in, rate}]}}]` (mỗi buổi là các cột, cũ trước; `hand` của cả buổi, không có là tay phải; `review`, `rates` của buổi cuối; `score` là bóng mất thêm trước khi chặn dưới), `zones: [{depth_m, expected}]` |
+| `questions.json` | `cases: [{name, states: [{hand, kind, state, usual}], sessions: [{started_at_ms, hand, drill, t, kind, outcome, filmed, depth_m, run_mps, group, turn_dps}], expected: {chase, tired, places}}]`, mỗi buổi là các cột, cũ trước. Ca đầu ghi đủ; buổi thứ i của các ca sau chỉ ghi khoá **khác** buổi thứ i của ca đầu, có khoá mà là `null` thì là `null`. `chase`: `{grade, why, need, look: {at, have, next, until}, mixed, d, lo, hi, p, n, sessions, same, stand, run: {n, k}, kinds: [{hand, kind, stand, run, other: [lúc đứng, lúc chạy]}], parts: {style, same}, shift}`. `tired`: `{grade, why, need, look, mixed, d, …, drill, measure, worse, from, tests, measures: [{id, n, d, lo, hi, p}], bins: [{from, n, miss, change: {miss, turn, main}}]}`. `places`: `[{hand, kind, why, zones: [{zone, n, k, rate}]}]`. Dung sai 1e-6. Phải có ca cho mỗi lý do chưa đủ, ca hai tay, ca `from` sau quãng đầu, ca `clear` bị hạ vì `mixed`, ca khoảng trống vì quá rộng, ca `style` ngược chiều `same`, ca `parts` trống vì dưới 3 buổi, ca `why` của `places` là `scored`, ca mọi buổi giống hệt nhau |
 | `groups.json` | `cases: [{name, wrists, ends, expected: {state, letters}}]`: chuỗi `wrist` của các cú theo thứ tự thời gian, `ends` là số cú tính tới cuối mỗi buổi, `letters` là chữ của nhóm từng cú, `null` là cú lẻ |
 | `health.json` | `cases: [{name, hr_max, sessions: [{duration_s, gap_s, film_s, film_paused_s, energy_kcal, distance_watch_m, heart: {t, bpm} / null, track / null}], expected: {sessions: [số], total: số}}]`; một “số” là `{played_s, energy_kcal, bpm_mean, bpm_max, zones_s: [6 số] / null, watch_m, video_m, video_seen_s}`, `total` có thêm `n`: số buổi góp vào từng số; `max: [{own, birth_year, year, expected}]`. Phải có ca buổi cũ thiếu mọi số, ca không có Watch, ca `track` có chỗ trống |
 | `court-lines.json` | `pictures: [{name, width, height, focal, picture, picture_sum, start, expected: {answer, sure, fit, own, skew, height, result}}]`, `parts`: số của từng bước nhỏ. `picture` là lời vẽ, không phải ảnh; `start`, `result`, `h`: ma trận sân → ảnh. Ca không chắc chỉ có `answer`, `sure` |
@@ -885,6 +932,7 @@ Một file JSON gồm nhiều buổi **đã phân tích**, để mở ở `pages
 - Không có video, tiếng, mẫu cảm biến gốc, nhật ký, `player_id` của `session.json`.
 - `player_id` trong file này là mã khác: một UUID iPhone tạo ngẫu nhiên ở lần đầu cần tới rồi giữ lại, giống nhau ở mọi buổi máy ấy xuất; không suy ra được là ai. File do Python xuất ghi `null`: không rõ của ai.
 - `schema` tăng một mỗi khi một buổi có thêm khoá; `FixtureTests` giữ danh sách khoá cạnh số ấy. iPhone thấy buổi đã gửi bằng số cũ thì gửi lại.
+- Khoá thêm vào `sessions` phải Optional khi đọc: iPhone đọc lại các buổi trên máy chủ, có buổi do bản app cũ gửi. Thêm khoá mà bản xem cũng cần thì tăng `CopyStore.reader` để máy tải lại.
 - Kết luận BQ7 lấy từ `answers`, trang web không tính lại. BQ4, BQ5 có trong file nhưng trang không hiện: `chase` và `tired` ở cuối mục này trả lời thay. Trang tự tính những gì ghi ở “Phần trang web tự tính” cuối mục này, từ `strokes` và `track`, nên file cũ vẫn dùng được.
 - `t` trong file này là giây tính từ mẫu Watch đầu tiên của buổi (`first_t`). Giờ video đổi sang giờ Watch qua `sync.json`.
 - Buổi quay không cần Watch: giờ gốc là `from_t` của `film.json`, `strokes` rỗng, có `plays`.
@@ -894,7 +942,7 @@ Một file JSON gồm nhiều buổi **đã phân tích**, để mở ở `pages
 
 ```text
 {
-  kind: "tennis-tracking-export", schema: 4,
+  kind: "tennis-tracking-export", schema: 5,
   exported_at,                    ISO 8601 UTC
   source: "iphone" / "python",
   synthetic,                      true khi có buổi dựng sẵn (drill "synthetic" hoặc có truth.json)
@@ -915,6 +963,7 @@ Một phần tử của `sessions`:
 | `measures_swing` | Watch ở tay cầm vợt; `false` thì mọi `swing_dps`, `curve` là `null` |
 | `sync_status` | `ok` / `unverified` / `failed` / `null` |
 | `strokes` | mảng cú, theo thứ tự `t`; đúng các cú có trong bảng cú (`ShotRow`), nhãn của người thắng nhãn model |
+| `rejected` | mảng `{id, t}`, theo `t`: cú người chơi đã loại, không có trong `strokes`. Thiếu khoá: bản app cũ ghi, không biết cú nào bị loại |
 | `curve_from_s`, `curve_step_s` | −1.0 và 0.02 |
 | `wrist_from_s`, `wrist_step_s` | −0.6 và 0.02; file cũ không có hai khoá này |
 | `track` | `{step_s: 0.5, from_s, x: [...], y: [...]}` hoặc `null`: đường chạy đã làm mượt, toạ độ sân thật (chưa gập); chỗ không thấy người là `null` ở cả hai |
@@ -975,7 +1024,7 @@ Code: `pages/js/tennis-dashboard-groups.js`, `analysis/tennis_tracking/groups.py
 
 ### Phần trang web tự tính
 
-Code: `pages/js/tennis-dashboard-insight.js` (nền thống kê), `-advice.js` (Lời khuyên, mục 4), `-ask.js` (tám câu), `-facts.js` (Overview, Session). Tính trên **mọi buổi** của nguồn đang mở; bộ lọc không làm đổi.
+Code: `pages/js/tennis-dashboard-insight.js` (nền thống kê), `-advice.js` (Lời khuyên, mục 4), `-ask.js` (tám câu; `chase`, `tired` cũng có trên iPhone, từng bước ở mục 4, Hai câu hỏi so sánh), `-facts.js` (Overview, Session). Tính trên **mọi buổi** của nguồn đang mở; bộ lọc không làm đổi.
 
 Cách chung cho mọi câu:
 
@@ -983,7 +1032,7 @@ Cách chung cho mọi câu:
 - Trong từng buổi còn so **trong cùng kiểu cú** (mục Nhóm cú) khi câu hỏi cần. Người chơi thường có hai kiểu một loại cú, mỗi kiểu mạnh nhẹ và hỏng khác nhau; trộn vào thì “đổi kiểu” trông như “đổi tay”.
 - Loại cú nào **chưa tách rõ kiểu** thì câu trả lời ghi `mixed` (`unsure`, `few`, `none`), không bao giờ quá `hint`, và trang nói ra. `power` bỏ hẳn loại cú còn `few`: để lại thì báo “vung mạnh đỡ hỏng” sai ở 100% số người có hai kiểu.
 - Chỉ dùng loại cú đã chấm ít nhất 80% số cú phải chấm trong buổi ấy (mục 4, Lời khuyên).
-- Khoá của mọi nhóm là **tay cầm vợt + loại cú**; một buổi chỉ so với buổi cùng tay. Có cả hai tay thì chữ ghi tay nào (`hands`). Riêng `lost` gộp hai tay, vì cùng phép tính với iPhone.
+- Khoá của mọi nhóm là **tay cầm vợt + loại cú**; một buổi chỉ so với buổi cùng tay. Có cả hai tay thì chữ ghi tay nào (`hands`).
 - `n`, `sessions` trong “Dựa trên …” chỉ đếm cú và buổi có góp vào phép so: nhóm mà yếu tố đang hỏi không đổi thì không đếm.
 - Tên kiểu cú trên mọi trang con: tên tiếng Anh theo dáng (“Up, fast”), `U.swingName`. Kiểu có nhiều cú nhất là “kiểu quen”, tiếng Anh “usual swing”. Không gọi “way A”, “new swing”.
 - Lý do khi `few` phải chỉ đúng việc cần làm. Chấm dở (≥ 3 buổi có loại cú chấm dưới 80%, và không ít hơn số buổi chấm đủ): `scored`, thay cho `results`, `sessions`, `running`, `months`. Có buổi trên 1500 cú: `long`, thay cho `wrist`. Quá nửa số buổi không có tên bài: `drill`, thay cho `months`, `sides`, `short`.
@@ -1022,7 +1071,7 @@ Cách chung cho mọi câu:
 - **Pha**: các cú của người chơi cách nhau ≤ 5 s; cú hỏng kết thúc pha. Trong 21 buổi thật, khoảng cách hai cú của một người đông nhất ở 3–3.5 s và thưa hẳn sau 5 s. `plays` không phải pha: nó gồm cả tiếng bóng của người khác và nối các đoạn cách nhau tới 6 s. Đối thủ đánh hỏng, bóng của sân bên, cú app bỏ sót thì trang không biết.
 - **Bóng mớm**: buổi có ≥ 10 cú hỏng mà quá nửa có cú kế trong 5 s. Ở đó không có pha; “loạt bóng” chỉ cắt theo giờ. Dưới 10 cú hỏng thì chưa biết.
 - **Về kịp**: ở giữa hai cú liền nhau của một pha (gần lúc đối thủ chạm bóng), người chơi cách chỗ hay đứng chờ không quá 1.5 m. Chỗ hay đứng chờ là trung vị vị trí ở những lúc ấy, trên các buổi cùng bài tập, cần ≥ 30 lần. Bỏ nửa sân xa, cặp mà cú sau là vô lê, giao bóng, đập, hay đứng trong sân quá 2 m. Không có video, `sync` là `failed`, hay buổi bóng mớm thì không trả lời.
-- **Đứng đâu thì hỏng** (`I.spots`): bốn quãng sau vạch × ba phần ngang sân đôi, thuận và trái riêng. Ô dưới 30 cú không ghi tỉ lệ. Ô đậm: khác các cú còn lại của chính loại ấy trong từng buổi, p nhân số ô, dưới 0.05; không có gì thật thì 5–7% số người vẫn thấy một ô đậm. Cùng 40 buổi gần nhất và cùng luật chấm với `lost`. `why`: `scored` (dưới ba buổi chấm đủ mà nhiều buổi chấm dở), `results` (dưới 30 cú), `video` (không biết chỗ đứng); khi ấy mọi `rate` là `null`. `lost` nêu được loại cú nào thì loại ấy có tỉ lệ.
+- **Đứng đâu thì hỏng** (`I.spots`): bốn quãng sau vạch × ba phần ngang sân đôi, thuận và trái riêng. Ô dưới 30 cú không ghi tỉ lệ. Ô đậm: khác các cú còn lại của chính loại ấy trong từng buổi, p nhân số ô, dưới 0.05; không có gì thật thì 5–7% số người vẫn thấy một ô đậm. Các buổi và `why` ở mục 4, Lời khuyên, chung với app iPhone. `lost` nêu được loại cú nào thì loại ấy có tỉ lệ.
 - **Buổi này khác mọi khi ở đâu** (`I.unlike`): chỉ với các buổi trước cùng bài tập có tên, luật BQ6. Tỉ lệ vào sân, độ đều, về kịp có hướng tốt: `better`, `worse`. Phần kiểu quen, sức vung, khoảng cách sau vạch, đường cổ tay, mét chạy mỗi phút, nhịp tim: chỉ `high`, `low`. Độ đều (nửa độ rộng nửa giữa chia trung vị) và sức vung chỉ tính trong kiểu quen, mỗi buổi ≥ 15 cú; các số khác ≥ 30. `noise` của độ đều: `1.17 × giá trị / √n`; của mét chạy và nhịp tim: 0. Chỉ hai loại cú nhiều nhất của buổi.
   - Ba tỉ lệ (vào sân, kiểu quen, về kịp) tính luật BQ6 cho tỷ lệ, như app.
   - Còn trong khoảng thường gặp mà cao hay thấp hơn **mọi** buổi trước: `best`, `worst` (không có hướng tốt thì `most`, `least`), nói rõ là chưa vượt mức lên xuống thường ngày. Tay không đổi thì vẫn phải có một buổi cao nhất.
@@ -1032,6 +1081,7 @@ Cách chung cho mọi câu:
 - Thấy được gì, khi khác biệt có thật. Tỉ lệ ra “Đủ chắc” với 12, 24, 48 buổi, 100 cú mỗi buổi, 400 người mỗi cỡ (trong ngoặc: tính cả gợi ý):
   - `lost`, một ô hỏng thêm 10, 21, 30 điểm %: 2 (20), 17 (86), 60 (98)% với 12 buổi; 10 (58), 91 (100), 100% với 24; 51 (97), 100, 100% với 48. Mới 3 buổi: gợi ý 4, 5, 8%; 6 buổi: 8, 22, 54%; 9 buổi: 8, 29, 60%.
   - `ways`, kiểu thứ hai hỏng thêm 15 điểm: 13 (86), 74 (100), 100%.
+  - `chase` ở từng mốc, hỏng tăng từ 20% lên 40% lúc chạy, 60 cú dùng được mỗi buổi, thói quen mỗi buổi một khác (lệch chuẩn 0.4 và 0.5 logit), 1,000 người; gợi ý trở lên (trong ngoặc: “Đủ chắc”): 34 (0)% ở 240 cú / 4 buổi, 82 (12)% ở 480 / 8, 99 (72)% ở 960 / 16. Không có gì thật: 4–6%.
   - `chase`, lúc chạy hỏng thêm 14 điểm trong cùng kiểu: 5 (60), 38 (93), 93 (100)%; chỉ đúng phần “cùng kiểu” ở 41, 80, 100%.
   - `chase`, lúc chạy hỏng thêm 9 điểm vì đổi kiểu: 1 (26), 4 (50), 35 (84)%; chỉ đúng phần “đổi kiểu” ở 14, 45, 84%.
   - `power`, nhóm mạnh nhất hỏng hơn nhóm nhẹ nhất 14 điểm: 16 (87), 81 (99), 100%.
@@ -1060,7 +1110,12 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 - Giới hạn: một buổi 3 MB (tính trên chữ của `jsonb`, dài hơn lúc gửi vì có dấu cách: 1,000 cú trong 2 giờ là khoảng 1.3 MB, 1,500 cú 1.9 MB), `answers` 200 KB, `live` 20 KB; mỗi tài khoản 40 MB buổi trên đĩa và 5,000 buổi, đầy thì không thêm được buổi mới nhưng vẫn sửa được buổi cũ, tới 45 MB. Dòng không dài ra thì lúc nào cũng sửa được.
 - Buổi có sổ riêng trên iPhone bị hỏng thì không gửi, vì không biết nó thuộc tài khoản nào; các buổi khác vẫn gửi.
 - `hash`: 16 ký tự đầu của SHA-256 (hex) của `data` như đã gửi. iPhone gửi buổi có `hash` khác lần gửi trước.
-- Buổi chưa biết máy chủ có hay chưa: upsert theo khoá chính, nên gửi lại không tạo dòng trùng. Buổi máy chủ đã nhận: `PATCH`; không trúng dòng nào nghĩa là vừa bị xoá trên web, ghi `isRemoved`.
+- Một lượt đồng bộ (`CloudSyncRun`), theo thứ tự: đọc phần sửa chưa lấy, **rồi mới** đọc `session_id, hash, started_at`; ghi nhận buổi bị xoá ở hai bên; gộp các dòng có `hash` lạ; đưa phần sửa vào buổi; gửi buổi; đánh dấu phần sửa đã lấy; `answers`; tải bản xem. Gộp trước phần sửa, vì người chơi sửa trên web khi đang nhìn dòng ấy. Chưa đồng ý gửi thì chỉ đọc, gộp và tải.
+- Danh sách buổi và phần sửa đọc từng trang theo khoá (`session_id`, `edit_id` lớn hơn cái cuối), không theo số thứ tự: dòng thêm hay mất giữa chừng không làm sót dòng khác.
+- Ghi buổi có điều kiện: chưa có dòng thì `POST` với `resolution=ignore-duplicates`; có rồi thì `PATCH` chỉ trúng dòng còn `hash` đã biết. Không trúng thì hỏi lại `hash`: không còn dòng nghĩa là vừa bị xoá trên web, ghi `isRemoved`; còn dòng thì gặp `hash` lạ. Tối đa ba lần, rồi để lượt sau.
+- `hash` lạ (máy khác ghi, hay máy này mất sổ): gộp dòng ấy vào file của máy (mục Hai iPhone cùng giữ một buổi), rồi mới được ghi đè. Bản xem còn đúng `hash` ấy thì dùng nó, không thì tải dòng. Máy không có gì mới để nói thì chỉ nhớ `hash`, không gửi: hai máy cùng giữ một buổi không ghi đè nhau mãi.
+- Trước khi gửi, sổ ghi `tried`: trả lời bị mất thì lượt sau vẫn nhận ra dòng do chính mình ghi.
+- Web có bản đủ hơn (`fuller`): dòng trên web có `film_s` mà máy này không có video của buổi ấy, hoặc dòng ấy bản app này không đọc được. Máy không ghi đè, cho tới khi người chơi chọn “Thay bằng bản ở máy này” (`isWanted`). Buổi ấy không tính vào `answers`.
 - Gửi lúc nào (`CloudCenter.plan`):
   - Buổi vừa xem trực tiếp: ngay khi phân tích xong. Buổi web chưa có: 4 giây sau thay đổi cuối.
   - Sửa buổi đã có trên web: 30 giây sau lần sửa cuối, để nhiều lần sửa đi chung một lượt; sửa liên tục thì chậm nhất 120 giây sau lần đầu.
@@ -1070,15 +1125,24 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
   - Từ 500 trở lên: gửi tiếp các buổi khác và `answers`, rồi thử lại buổi ấy như khi mất mạng.
   - Không có trả lời: dừng lượt. Thử lại sau 30 giây, rồi gấp đôi, nhiều nhất một giờ.
 - `cloud.json` (sổ đồng bộ) hỏng: đổi tên thành `cloud.json.damaged`, ghi nhật ký, báo phiên đăng nhập đã hết. Đăng nhập và đồng ý lại thì mọi buổi được so và gửi lại từ đầu.
-- Buổi xoá trên iPhone thì xoá dòng, rồi bỏ dấu của buổi ấy; đang mất mạng thì nhớ lại để xoá sau. Nhờ vậy buổi gửi lại từ Watch vẫn lên web. Buổi đã bị xoá trên web từ trước thì dấu được giữ. Gộp hai buổi cũng xoá một dòng theo cách này.
+- Buổi xoá trên iPhone thì xoá dòng, rồi bỏ dấu của buổi ấy; đang mất mạng thì nhớ lại để xoá sau. Chỉ xoá khi buổi có trong `deleted.json`: thư mục mất vì lý do khác thì dòng trên web là bản duy nhất còn lại, và nó về máy thành bản xem. Còn dòng chưa xoá được thì lượt ấy không ghi `answers`. Nhờ vậy buổi gửi lại từ Watch vẫn lên web. Buổi đã bị xoá trên web từ trước thì dấu được giữ. Gộp hai buổi cũng xoá một dòng theo cách này.
+  - Sổ ghi `isDeleted` trước khi xoá dòng. Đứt trước khi bỏ được dấu thì lượt sau làm nốt, không coi là bị xoá trên web.
+  - `deleted.json` chưa ghi được (máy chưa mở khoá) thì thử lại trước mỗi lượt; chưa ghi được thì lượt ấy dừng, để buổi vừa xoá không bị coi là mất thư mục.
+  - Hộp hỏi xoá nói web cũng mất khi sổ biết web có, hoặc có thể có, buổi ấy. Sổ không biết (máy khác vừa gửi lại) thì chỉ máy này mất, web giữ nguyên và bản xem bị ẩn.
   - Hai iPhone cùng giữ một buổi: xoá ở máy này thì máy kia coi là đã xoá trên web, giữ buổi và không tự gửi lại.
 - Buổi xoá trên web (nút Delete from web ở trang Session) thì chỉ dòng ấy mất, buổi trên iPhone còn nguyên và không tự gửi lại, kể cả từ app vừa cài lại hay iPhone khác, cho tới khi người chơi bấm Gửi lại lên web.
   - Máy chủ tự ghi dấu khi một dòng `sessions` bị xoá, và tự bỏ dấu khi dòng ấy được thêm lại; web không gửi thêm yêu cầu nào. Mỗi tài khoản giữ 5,000 dấu mới nhất. Người dùng chỉ đọc và bỏ được dấu của mình, không tự ghi.
-  - Đầu mỗi lần đồng bộ iPhone hỏi mọi `session_id` đang có; buổi máy chủ từng nhận mà nay không còn thì ghi `isRemoved`, không gửi lại và không tính vào `answers`.
+  - Đầu mỗi lần đồng bộ iPhone hỏi mọi `session_id` đang có; buổi máy chủ từng nhận mà nay không còn thì ghi `isRemoved`, không gửi lại và không tính vào `answers`. Dòng có lại (iPhone khác gửi lại) thì bỏ `isRemoved` và đồng bộ như thường.
   - Còn buổi chờ gửi mà sổ của máy này chưa từng ghi là đã nhận thì hỏi thêm `removed_sessions`; buổi có dấu cũng ghi `isRemoved` và thuộc tài khoản này.
   - Gửi lại lên web: sổ ghi `isWanted`, lượt ấy bỏ qua dấu cho tới khi máy chủ nhận.
-  - Máy chủ chưa có bảng này (`PGRST205`): coi như không có dấu nào, mọi thứ khác như thường.
-- Đồng bộ một chiều: iPhone không tải buổi nào từ máy chủ về. Nó chỉ đọc `session_id` và dòng `answers`.
+  - Máy chủ chưa có bảng này (404 với mã `PGRST205` hoặc `42P01`): coi như không có dấu nào, mọi thứ khác như thường.
+- Bản xem (`CopyStore`): buổi có trên web mà máy này không có bản ghi thì tải về để xem, mới nhất trước, mỗi lượt tối đa 10 buổi, còn dưới 200 MB trống thì dừng.
+  - Chỉ để xem: không sửa, không phân tích, không gửi, không có video, không tính vào `answers` của máy này. Các câu trả lời hiện trong app thì có tính.
+  - Chỉ ghi file khi đọc được trọn buổi. Dòng có `synthetic: true` không tải. Dòng không đọc được thì nhớ lại và báo, tải lại khi `hash`, bản app hay `reader` đổi.
+  - Phần sửa chưa iPhone nào lấy thì phủ lên bản xem, như trên web.
+  - Có bản ghi của buổi ấy (Watch gửi lại, gộp buổi) thì bản xem nhường chỗ ngay; phân tích xong và có mạng thì điều người chơi nói trên web vào bản ghi, rồi bản xem bị xoá.
+  - Mất dòng trên web thì mất bản xem. “Bỏ khỏi iPhone này” chỉ ghi vào sổ (`hidden`), web còn nguyên; “Hiện lại” ở trang Tài khoản bỏ hết các ghi ấy.
+  - Đăng xuất, đổi tài khoản, xoá tài khoản thì xoá mọi bản xem; đăng xuất bỏ tài khoản khỏi sổ trước rồi mới dọn và báo máy chủ, để không lượt nào tải lại. Phiên đăng nhập tự hết hạn thì giữ.
 - `answers` là một dòng chung cho mọi iPhone của tài khoản. Chỉ khi phần của máy mình đổi, iPhone mới đọc dòng ấy, gộp theo bảng dưới rồi ghi. “Của máy này”: bằng đúng giá trị máy này đã gửi, theo sổ (`CloudLedger.SentAnswers.told`). “Thiếu buổi”: máy chủ có buổi mà phần tính của máy này không dùng, như buổi của iPhone khác hay buổi đang phân tích lại.
 
 | Trường | Ghi gì |
@@ -1093,22 +1157,58 @@ Máy chủ là một dự án Supabase của chủ app; `backend/schema.sql` t�
 - Người chơi đồng ý một lần cho mỗi tài khoản thì iPhone mới gửi. Danh sách những gì được gửi dài thêm (`CloudLedger.currentTerms` tăng) thì hỏi lại, chưa đồng ý lại thì không gửi.
 - `hr_max_bpm` đi trong `answers`. Cài đặt ghi rõ: chỉ nhịp tim tối đa được gửi lên web, bốn mục sức khoẻ thì không.
 - Watch không đăng nhập: dữ liệu sang iPhone, iPhone gửi bằng tài khoản đang đăng nhập.
-- Web hỏi `session_id, hash` mỗi 20 giây khi trang đang mở, chỉ tải buổi mới hoặc đổi.
+- Web, mỗi 20 giây khi trang đang mở: hỏi các dòng `stroke_edits` còn `taken_at` null, **rồi mới** hỏi `session_id, hash`, chỉ tải buổi mới hoặc đổi. iPhone gửi buổi rồi mới đánh dấu đã lấy, nên hỏi ngược lại thì giá trị cũ nháy lên. Phần sửa chưa lấy thì phủ lên buổi.
+- Web chỉ sửa được buổi của tài khoản. Buổi mẫu, buổi mở từ file, buổi có `synthetic: true` thì không; máy chủ chưa có `stroke_edits` (mã `PGRST205`, `42P01` hoặc `42501`) thì không hiện ô sửa, 10 phút sau hỏi lại.
+- Code web: `pages/js/tennis-dashboard-cloud.js` (gọi máy chủ), `-cloud-sync.js` (bản chép của tài khoản), `-edits.js` (phần sửa), `-store.js` (IndexedDB), `-live.js` (trực tiếp).
 - Không gửi video, tiếng, mẫu cảm biến gốc.
 - Token nằm trong Keychain (iPhone, không theo bản sao lưu sang máy khác), `localStorage` (web). Mật khẩu không được lưu.
 - Link trong email của một tài khoản khác với tài khoản đang mở trên web thì không đổi tài khoản đang mở.
 
 ### Phần sửa từ trang web
 
+iPhone giữ bản ghi của buổi là nơi duy nhất viết lại dòng `sessions`. Nó lấy phần sửa vào file, gửi lại buổi, rồi mới đánh dấu `taken_at`; đứt giữa chừng thì lượt sau làm lại và ra cùng kết quả. Máy chủ chưa có bảng này (404 với mã `PGRST205` hoặc `42P01`): coi như không có phần sửa nào, không báo lỗi.
+
 Một phần sửa (`StrokeEdit`) đổi một trường của một cú: `field` là `kind` hoặc `outcome`; `value: null` là bỏ phần sửa; `was` là giá trị trong dòng `sessions` lúc sửa; `edit_id` đổi ở mỗi lần sửa. `EditMerge` ghép chúng vào `labels.json`, `outcomes.json`, từ cũ tới mới:
 
 - `field` hay `value` không hiểu (kể cả `kind` là `none`, `unknown`): để yên, không coi là xong.
-- Phần sửa đã có `taken_at` (một iPhone khác đã lấy và đã gửi lại buổi): iPhone còn lại lấy giá trị đang có trong dòng `sessions`, với giờ của phần sửa, không lấy `value`; người chơi có thể đã đổi tiếp ở máy kia. Giá trị trong dòng đổi nữa thì lấy tiếp. Cú không còn trong dòng thì bỏ qua.
 - `edit_id` đã làm rồi (`done`): không làm lại, dù người chơi đã đổi cú ấy về sau.
-- Tìm cú: đúng id; không có thì cú gần `t_s` nhất, cách dưới 0.25 s, mà không phần sửa nào gọi đúng id. Cặp gần nhau nhất ghép trước, mỗi cú một lần; cả hai trường của một cú luôn tới cùng một cú. Không có nữa thì giữ id cũ.
-- Máy đang có đúng `value`: không ghi gì. Máy chưa có gì, đang có `was`, hoặc đang có giá trị lấy từ phần sửa trước: lấy của web.
+- Tìm cú: đúng id; không có thì cú gần `t_s` nhất, cách dưới 0.25 s, mà không phần sửa nào gọi đúng id. Cặp gần nhau nhất ghép trước, mỗi cú một lần; cả hai trường của một cú luôn tới cùng một cú. Khi lấy về máy, id còn lại mà cách một cú dưới 0.25 s thì cũng là cú ấy: iPhone khác đã gửi lại buổi, nên trang gọi cú bằng id khác. Không có nữa thì giữ id cũ; cú thêm đã gỡ trên máy mà web vừa chấm thì có lại.
+- Phần sửa kết quả, hay về loại app đoán, của cú máy này không có và gốc cũng không biết loại: để nguyên trên máy chủ cho iPhone có cú ấy lấy.
+- Máy đang có đúng `value`: không ghi gì, và chỗ đang chờ người chơi xem (nếu có) hết chờ. Máy chưa có gì, đang có giá trị lấy từ phần sửa trước, hoặc đang có `was` và đó cũng là giá trị ở gốc chung: lấy của web.
 - Còn lại là hai bên cùng sửa: giờ sau thắng, bằng giờ thì giữ của máy; giá trị kia nằm trong `clashes` để người chơi chọn lại.
+- Người chơi chọn lại ở trang của cú, hay sửa cú ấy theo cách nào cũng được: lưu như vừa sửa trên máy này, và chỗ ấy hết chờ.
 - Lấy của web: nhãn có `author: "web"`. `null` thì xoá kết quả, hoặc xoá nhãn để về loại app đoán; cú app không tự tìm ra thì giữ nhãn, vì bỏ nhãn là mất cú.
+
+### Hai iPhone cùng giữ một buổi
+
+Mỗi máy nhớ **gốc chung** (`told` trong `SessionWork`): điều người chơi nói về các cú (loại, kết quả, cú bị loại, cú thêm) trong dòng mà máy và web khớp nhau lần cuối. Ghi lại sau mỗi lần gửi xong hay gộp xong. Trước khi gửi thì ghi thêm điều sắp gửi, vì trả lời có thể mất.
+
+Gặp dòng có `hash` lạ thì `RowMerge` gộp ba bên, từng cú, từng trường:
+
+| Dòng trên web | Máy này | Kết quả |
+|---|---|---|
+| bằng gốc | bất kỳ | giữ của máy, kể cả khi trống |
+| khác gốc | bằng gốc | lấy của dòng, kể cả khi trống |
+| khác gốc | đã đổi, khác dòng | giữ của máy, kể cả khi trống, ghi `clashes` |
+| khác gốc | đã đổi, giống dòng | giữ nguyên, chỗ đang chờ hết chờ |
+
+- Gốc chỉ đúng với thư mục và dòng mà nó nói tới. Xoá `told`, `edits`, `clashes` khi: thư mục buổi mất mà không qua nút xoá rồi được tạo lại; một lượt đồng bộ thấy thư mục mất; dòng bị xoá trên web rồi máy khác gửi lại. Nhờ vậy thứ không còn trong file không bị coi là người chơi đã bỏ.
+- Buổi chờ gửi mà chưa có gốc thì đọc dòng trên web và gộp trước, kể cả khi `hash` là của chính máy này.
+- Chưa có gốc (cài lại app, mất thư mục, máy chưa từng khớp với web): coi gốc là trống. Vậy có giá trị thắng trống, hai giá trị khác nhau thì giữ của máy và ghi `clashes`.
+- Trả lời của lần gửi trước bị mất: dòng đúng điều vừa gửi thì không có gì mới. Dòng đúng gốc cũ thì không biết lần gửi chưa tới hay đã tới rồi bị sửa lại, nên giữ của máy và ghi `clashes`.
+- Bản sao lưu cũ mang theo gốc cũ, nên điều web có sau đó được tính là mới.
+- Ghép cú như ở phần sửa: đúng id, không có thì gần nhất dưới 0.25 s.
+- Cú người chơi đã nói tới ở máy này mà dòng không có, cũng không nằm trong `rejected`:
+  - Gốc không có cú ấy: máy kia không tìm ra nó. Giữ của máy và gửi.
+  - Gốc có: máy kia đã gỡ nó. Cú thêm thì gỡ theo; cú app máy này tìm ra thì thành cú bị loại. Máy này vừa sửa cú ấy thì giữ và ghi `clashes`.
+  - Cú ấy đang bị loại ở máy này: không có gì để gửi, vì hai bên đều không thấy nó.
+- Cú máy này không tìm ra, hay cú thêm đã gỡ ở máy này, mà dòng có điều mới người chơi nói: thành cú thêm. Đã gỡ ở máy này mà dòng vẫn như gốc thì gửi lại.
+- Dòng không có khoá `rejected` là của bản app cũ. Bản ấy ghi đè mà không đọc trước, nên giá trị thiếu hay khác trên dòng không lấy đi được gì của máy: giữ và ghi `clashes`.
+- Cú bị loại thì kết quả của nó còn trong file, để có lại khi người chơi bỏ loại.
+- Mất theo thư mục: kết quả của cú đang bị loại, và việc loại một cú mà máy kia không tìm ra, vì dòng trên web không giữ hai điều ấy.
+- Không thấy được: bản app cũ ghi đè, rồi một máy bản mới ghi tiếp trước khi máy thứ ba đọc. Máy thứ ba coi giá trị thiếu là đã bỏ.
+- Không thấy được: nơi khác đổi một giá trị rồi đổi lại đúng như gốc, trong lúc máy này cũng đổi nó mà chưa đồng bộ. Khi ấy máy giữ của mình và không hỏi.
+- Giá trị lấy từ dòng mang giờ đánh cú ấy, vì dòng không ghi người chơi nói lúc nào.
 
 ### Trực tiếp lên web
 

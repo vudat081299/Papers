@@ -101,7 +101,7 @@ final class LiveDelayTests: XCTestCase {
         app.settings.watchWrist = wrist
         app.settings.liveInterval = every
         let cloud = CloudCenter(client: CloudClient(config: .fake, http: FakeServer(), store: MemoryTokens()), repository: repository,
-                                ledger: SessionFixture.temporary().appendingPathComponent("cloud.json"))
+                                copies: CopyStore(folder: SessionFixture.temporary()), ledger: SessionFixture.temporary().appendingPathComponent("cloud.json"))
         await cloud.start()
         await cloud.signedIn(try await cloud.client!.signIn(email: "a@example.com", password: "password-a"))
         await cloud.agree()

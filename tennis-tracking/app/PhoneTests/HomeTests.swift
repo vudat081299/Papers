@@ -87,6 +87,7 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(rate.text(rate.rows[1]), "–")
         let nameless = played(3, forehandsIn: 30, drill: nil)
         XCTAssertTrue(SessionResult(nameless, among: [nameless]).legend.contains("Đặt tên bài tập"))
+        XCTAssertTrue(SessionResult(nameless, among: [nameless], isCopy: true).legend.hasSuffix(CopyWords.noDrill))
     }
 
     func testTheRingCountsMinutesMissesAndMarks() {

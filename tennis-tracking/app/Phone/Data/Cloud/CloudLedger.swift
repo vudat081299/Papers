@@ -11,10 +11,19 @@ struct CloudLedger: Codable, Equatable, Sendable {
         var hash: String?
         /// The server does not take it as it is.
         var isRefused = false
+        /// Deleted here, and the server is being told. Its row may be gone already, which is then no word of the web page. Optional as below.
+        var isDeleted: Bool?
         /// Deleted on the web page, so it stays away. Optional, for ledgers from before.
         var isRemoved: Bool?
         /// "Gửi lại lên web": the mark on the server does not count until the row is there again. Optional as above.
         var isWanted: Bool?
+        /// Of what was sent last, while its answer has not come: a row with this hash is from here, too.
+        var tried: String?
+        /// The row has more than this phone could send, so it stays as it is: see `CloudSyncRun.meet`.
+        var isFuller: Bool?
+
+        /// As far as this phone knows.
+        var isOnWeb: Bool { isRemoved != true && (hash ?? tried) != nil }
     }
 
     struct SentAnswers: Codable, Equatable, Sendable {
@@ -42,10 +51,13 @@ struct CloudLedger: Codable, Equatable, Sendable {
     var sessions: [String: Sent] = [:]
     /// By user.
     var answers: [String: SentAnswers] = [:]
+    /// Copies from the web that the player does not want on this phone: the user by session. Nothing is deleted on the web for it.
+    var hidden: [String: String] = [:]
 
     mutating func forget(_ userID: String) {
         sessions = sessions.filter { $0.value.owner != userID }
         answers[userID] = nil
+        hidden = hidden.filter { $0.value != userID }
         agreed.remove(userID)
         known[userID] = nil
     }
@@ -63,6 +75,7 @@ extension CloudLedger {
         lastSync = try box.decodeIfPresent(Double.self, forKey: .lastSync)
         sessions = try box.decode([String: Sent].self, forKey: .sessions)
         answers = try box.decode([String: SentAnswers].self, forKey: .answers)
+        hidden = try box.decodeIfPresent([String: String].self, forKey: .hidden) ?? [:]
     }
 }
 

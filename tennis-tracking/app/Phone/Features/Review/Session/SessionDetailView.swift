@@ -15,36 +15,61 @@ struct SessionDetailView: View {
     @State private var sheet: Sheet?
     @State private var deleting: SessionCard?
     @State private var asksToDeleteVideo = false
+    @State private var asksToReplaceWeb = false
+    private let onGone: () -> Void
     private let onReplaced: (String) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
-    /// `onReplaced` receives the new id when this recording is joined with another.
-    init(app: AppModel, sessionID: String, onReplaced: @escaping (String) -> Void) {
+    /// `onGone`: a copy of the web is not there any more, so this page and all behind it have to close. `onReplaced` receives the new id when this recording is joined with another.
+    init(app: AppModel, sessionID: String, onGone: @escaping () -> Void = {}, onReplaced: @escaping (String) -> Void) {
         _model = State(initialValue: ReviewModel(app: app, sessionID: sessionID))
+        self.onGone = onGone
         self.onReplaced = onReplaced
     }
 
+    // In three steps: one long chain takes the compiler too long.
     var body: some View {
+        asking
+            .task(id: model.app.analysis.revision) { await model.load() }
+            .task { if model.card?.isCopy != true { await model.app.analysis.refresh(model.sessionID) } }
+            // The Watch's own recording came while this one was on screen, and the two were joined.
+            .onChange(of: model.app.replaced[model.sessionID], initial: true) { if let id = $1 { onReplaced(id) } }
+            // Put away here, or deleted on the web page while it was on screen.
+            .onChange(of: model.card) { if $0?.isCopy == true, $1 == nil { close() } }
+            .errorAlert("Có lỗi", message: Bindable(model).error)
+    }
+
+    private var page: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .screenBackground()
             .tint(Palette.accent)
             .nightNavigation(model.bundle?.info.startedDate.map(Format.day) ?? "Buổi chơi")
             .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
-            .task(id: model.app.analysis.revision) { await model.load() }
-            .task { await model.app.analysis.refresh(model.sessionID) }
             .navigationDestination(item: $route, destination: destination)
             .sheet(item: $sheet, content: sheetContent)
+    }
+
+    private var asking: some View {
+        page
             .carriesOut($request, for: model, onReplaced: onReplaced)
-            // The Watch's own recording came while this one was on screen, and the two were joined.
-            .onChange(of: model.app.replaced[model.sessionID], initial: true) { if let id = $1 { onReplaced(id) } }
-            .asksToDelete($deleting, cloud: model.app.cloud) { _ in delete() }
+            .asksToDelete($deleting, cloud: model.app.cloud) { delete($0) }
             .confirmationDialog("Chỉ xoá video?", isPresented: $asksToDeleteVideo, titleVisibility: .visible) {
                 Button("Xoá video, giữ số liệu", role: .destructive, action: deleteVideo)
             } message: {
                 Text(DeletionWarning.video(model.state, isFilmOnly: isFilmOnly, open: model.items.filter(\.isToRecord).count))
             }
-            .errorAlert("Có lỗi", message: Bindable(model).error)
+            .confirmationDialog("Thay bản trên web?", isPresented: $asksToReplaceWeb, titleVisibility: .visible) {
+                Button("Thay bằng bản ở máy này", role: .destructive, action: sendAgain)
+            } message: {
+                Text("Bản trên web có chỗ đứng và tốc độ chạy đo từ video. Bản ở máy này không có. Thay rồi thì không lấy lại được.")
+            }
+    }
+
+    private func close() {
+        (route, sheet, deleting) = (nil, nil, nil)
+        onGone()
     }
 
     // MARK: Content
@@ -92,21 +117,29 @@ struct SessionDetailView: View {
 
     private var menu: some View {
         Menu {
-            Section { corrections }
-            Section(model.card.map { "Dung lượng \(Format.bytes($0.bytes))" } ?? "") {
-                Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(!hasNumbers)
-                if model.app.cloud.standings[model.sessionID] == .removed {
-                    Button("Gửi lại lên web", systemImage: "icloud.and.arrow.up") { Task { await model.app.cloud.restore(model.sessionID) } }
-                }
-                Button("Gửi cả buổi sang Mac", systemImage: "square.and.arrow.up") { sheet = .share }
-                Button("Lưu vào Tệp", systemImage: "folder") { sheet = .export }
-                if model.canDeleteVideo(model.state) {
-                    Button("Chỉ xoá video, giữ số liệu", systemImage: "video.slash") { asksToDeleteVideo = true }
-                }
-                Button("Xoá cả buổi", systemImage: "trash", role: .destructive) { deleting = model.card }
+            if model.isReadOnly {
+                Button("Mở Tennis Dashboard", systemImage: "safari") { openURL(CloudConfig.dashboard) }
+            } else {
+                Section { corrections }
+                Section(model.card.map { "Dung lượng \(Format.bytes($0.bytes))" } ?? "") { files }
             }
+            if let card = model.card { Button(card.removal, systemImage: card.removalSymbol, role: .destructive) { deleting = card } }
         } label: { BarIcon("ellipsis") }
             .accessibilityLabel("Thêm")
+    }
+
+    @ViewBuilder private var files: some View {
+        Button("Xuất cho máy tính", systemImage: "desktopcomputer") { sheet = .web }.disabled(!hasNumbers)
+        switch model.app.cloud.standings[model.sessionID] {
+        case .removed: Button("Gửi lại lên web", systemImage: "icloud.and.arrow.up", action: sendAgain)
+        case .fuller: Button("Thay bằng bản ở máy này", systemImage: "icloud.and.arrow.up") { asksToReplaceWeb = true }
+        default: EmptyView()
+        }
+        Button("Gửi cả buổi sang Mac", systemImage: "square.and.arrow.up") { sheet = .share }
+        Button("Lưu vào Tệp", systemImage: "folder") { sheet = .export }
+        if model.canDeleteVideo(model.state) {
+            Button("Chỉ xoá video, giữ số liệu", systemImage: "video.slash") { asksToDeleteVideo = true }
+        }
     }
 
     private var hasNumbers: Bool { model.bundle?.strokes != nil || (isFilmOnly && model.bundle?.plays != nil) }
@@ -127,12 +160,15 @@ struct SessionDetailView: View {
         Button("Đánh dấu lại vạch sân", systemImage: "viewfinder") { request = .calibrate }.disabled(model.videoURL == nil)
     }
 
-    private func delete() {
+    private func delete(_ card: SessionCard) {
         Task {
-            await model.app.delete(model.sessionID)
-            dismiss()
+            await model.app.remove(card)
+            // The page of a copy closes by itself once the copy is gone.
+            if !card.isCopy { dismiss() }
         }
     }
+
+    private func sendAgain() { Task { await model.app.cloud.restore(model.sessionID) } }
 
     private func deleteVideo() {
         Task {

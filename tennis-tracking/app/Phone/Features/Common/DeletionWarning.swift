@@ -17,7 +17,7 @@ enum DeletionWarning {
     /// The server has it under the account that is signed in, so deleting it here deletes it there too.
     static func isOnWeb(_ id: String, _ ledger: CloudLedger) -> Bool {
         guard let sent = ledger.sessions[id] else { return false }
-        return sent.hash != nil && sent.isRemoved != true && sent.owner == ledger.account?.userID
+        return sent.isOnWeb && sent.owner == ledger.account?.userID
     }
 
     /// `open`: strokes without a result that only the film can answer.

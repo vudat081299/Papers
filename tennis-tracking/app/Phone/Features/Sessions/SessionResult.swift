@@ -21,14 +21,17 @@ struct SessionResult: Equatable, Sendable {
     let isRate: Bool
     let rows: [Row]
     let drill: String?
+    /// Only on the web: it cannot be given a name here.
+    let isCopy: Bool
 
-    init(_ now: SessionRows, among sessions: [SessionRows]) {
+    init(_ now: SessionRows, among sessions: [SessionRows], isCopy: Bool = false) {
         let isRate = now.rates.contains { $0.share != nil }
         let counts = SessionSummary.counts(now.rows)
         // A number of fewer strokes would jump with every new one.
         let kinds = StrokeKind.playable.filter { counts[$0, default: 0] >= TennisConfig.adviceMinStrokes }.sorted { counts[$0, default: 0] > counts[$1, default: 0] }
         self.isRate = isRate
         drill = now.drill
+        self.isCopy = isCopy
         rows = !isRate && !now.info.measuresSwing ? [] : kinds.prefix(Self.mostRows).map { kind in
             let comparison = SessionComparison.make(isRate ? .rate(kind) : .swing(kind), now, sessions)
             return Row(kind: kind, strokes: counts[kind, default: 0], value: comparison.current?.value, earlier: comparison.earlier.suffix(Self.mostEarlier).map(\.value),
@@ -59,7 +62,7 @@ struct SessionResult: Equatable, Sendable {
         guard !rows.isEmpty else { return "Chưa loại cú nào đủ \(TennisConfig.adviceMinStrokes) cú để nói con số." }
         let count = rows.map(\.earlier.count).max() ?? 0
         let number = isRate ? "Tỷ lệ vào sân." : "Tốc độ vung ở giữa, °/s."
-        guard let drill else { return number + " Đặt tên bài tập thì app so được với các buổi cùng bài." }
+        guard let drill else { return number + " " + (isCopy ? CopyWords.noDrill : "Đặt tên bài tập thì app so được với các buổi cùng bài.") }
         guard count > 0 else { return number + " Đây là buổi \(drill) đầu tiên có số này." }
         let dots = " Chấm mờ: \(count) buổi \(drill) trước."
         return number + dots + (count < TennisConfig.unusualMinHistory ? " Đủ \(TennisConfig.unusualMinHistory) buổi thì app mới nói khác thường hay không." : "")

@@ -27,13 +27,17 @@ struct StrokeListView: View {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Group {
                         ReelLink(model: model, items: shown)
-                        Menu("Thêm", systemImage: "ellipsis") {
-                            Button(picked == nil ? "Chọn nhiều cú" : "Thôi chọn nhiều", systemImage: "checkmark.circle") { picked = picked == nil ? [] : nil }
-                        }
+                        if !model.isReadOnly { chooser }
                     }
                     .tint(Palette.onNight)
                 }
             }
             .errorAlert("Có lỗi", message: Bindable(model).error)
+    }
+
+    private var chooser: some View {
+        Menu("Thêm", systemImage: "ellipsis") {
+            Button(picked == nil ? "Chọn nhiều cú" : "Thôi chọn nhiều", systemImage: "checkmark.circle") { picked = picked == nil ? [] : nil }
+        }
     }
 }

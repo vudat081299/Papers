@@ -383,18 +383,18 @@ final class FixtureTests: XCTestCase {
 
     func testAdvice() throws {
         struct Session: Decodable {
-            let id: [String]; let t: [Double]; let kind: [StrokeKind]; let way: [String?]; let depth_m, run_mps: [Double?]; let outcome: [ShotOutcome?]; let marked, can_watch: [Bool]; let filmed: [Bool]?
+            let id: [String]; let t: [Double]; let kind: [StrokeKind]; let way: [String?]; let depth_m, run_mps: [Double?]; let outcome: [ShotOutcome?]; let marked, can_watch: [Bool]; let filmed: [Bool]?; let hand: Hand?
 
             var strokes: [AdviceStroke] {
                 id.indices.map { AdviceStroke(id: id[$0], t: t[$0], kind: kind[$0], outcome: outcome[$0], depthM: depth_m[$0], runMPS: run_mps[$0],
-                                              way: way[$0].map { $0 == "odd" ? .odd : .group($0) }, isMarked: marked[$0], canWatch: can_watch[$0], filmed: filmed?[$0]) }
+                                              way: way[$0].map { $0 == "odd" ? .odd : .group($0) }, isMarked: marked[$0], canWatch: can_watch[$0], filmed: filmed?[$0], hand: hand ?? .right) }
             }
         }
-        struct Top: Decodable { let scope: String; let kind: StrokeKind; let zone, way: String?; let n, k: Int; let score: Double }
+        struct Top: Decodable { let scope: String; let hand: Hand; let kind: StrokeKind; let zone, way: String?; let n, k: Int; let score: Double }
         struct Lost: Decodable {
             let grade: LostReport.Grade; let why: LostReport.Missing?; let need, n, k, tests, sessions, same: Int; let top: Top?; let d, lo, hi: Double?; let p: Double
         }
-        struct Next: Decodable, Equatable { let `do`: String; let need: Int; let `try`, kind, zone, way: String? }
+        struct Next: Decodable, Equatable { let `do`: String; let need: Int; let `try`, hand, kind, zone, way: String? }
         struct Rate: Decodable { let kind: StrokeKind; let n, known, `in`: Int; let rate: Double? }
         struct Expected: Decodable { let lost: Lost; let next: Next; let review: [[String]]; let rates: [Rate] }
         struct Case: Decodable { let name: String; let sessions: [Session]; let expected: Expected }
@@ -411,16 +411,16 @@ final class FixtureTests: XCTestCase {
         }
         func next(_ report: LostReport) -> Next {
             switch Advice.next(report) {
-            case .keep: return Next(do: "keep", need: report.needed, try: nil, kind: nil, zone: nil, way: nil)
-            case .record: return Next(do: "record", need: report.needed, try: nil, kind: nil, zone: nil, way: nil)
+            case .keep: return Next(do: "keep", need: report.needed, try: nil, hand: nil, kind: nil, zone: nil, way: nil)
+            case .record: return Next(do: "record", need: report.needed, try: nil, hand: nil, kind: nil, zone: nil, way: nil)
             case .attempt(let attempt, let cell):
                 let names = names(cell)
-                return Next(do: "cell", need: report.needed, try: attempt.rawValue, kind: names[1], zone: names[2], way: names[3])
+                return Next(do: "cell", need: report.needed, try: attempt.rawValue, hand: cell.hand.rawValue, kind: names[1], zone: names[2], way: names[3])
             }
         }
 
         let fixture = try load(Fixture.self, "advice.json")
-        XCTAssertEqual(fixture.cases.count, 17)
+        XCTAssertEqual(fixture.cases.count, 21)
         for item in fixture.cases {
             let sessions = item.sessions.map(\.strokes), expected = item.expected
             let lost = Advice.lost(sessions), pooled = lost.top?.pooled
@@ -429,6 +429,7 @@ final class FixtureTests: XCTestCase {
             XCTAssertEqual([lost.needed, lost.strokes, lost.misses, lost.tests, pooled?.sessions ?? 0, pooled?.same ?? 0],
                            [expected.lost.need, expected.lost.n, expected.lost.k, expected.lost.tests, expected.lost.sessions, expected.lost.same], item.name)
             XCTAssertEqual(names(lost.top), [expected.lost.top?.scope, expected.lost.top?.kind.rawValue, expected.lost.top?.zone, expected.lost.top?.way], item.name)
+            XCTAssertEqual(lost.top?.hand, expected.lost.top?.hand, item.name)
             XCTAssertEqual([lost.top?.strokes, lost.top?.misses], [expected.lost.top?.n, expected.lost.top?.k], item.name)
             assertClose(lost.top?.score, expected.lost.top?.score, 1e-6, item.name)
             assertClose(lost.top?.extra, expected.lost.d, 1e-6, item.name)
@@ -444,6 +445,130 @@ final class FixtureTests: XCTestCase {
             for (rate, wanted) in zip(rates, expected.rates) { assertClose(rate.share, wanted.rate, 1e-6, item.name) }
         }
         for zone in fixture.zones { XCTAssertEqual(Advice.zone(zone.depth_m), zone.expected, "\(zone.depth_m ?? .nan)") }
+    }
+
+    /// Every case after the first writes only the columns that differ from the session at the same place in the first.
+    func testQuestions() throws {
+        struct Columns: Decodable {
+            let started_at_ms: Double?; let hand: Hand?; let drill: String?; let t: [Double]?; let kind: [StrokeKind]?; let outcome: [ShotOutcome?]?
+            let filmed: [Bool?]?; let depth_m, run_mps, turn_dps: [Double?]?; let group: [String?]?
+            /// An empty drill is written as `null`, which is not the same as not written.
+            let writesDrill: Bool
+
+            enum CodingKeys: CodingKey { case started_at_ms, hand, drill, t, kind, outcome, filmed, depth_m, run_mps, turn_dps, group }
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                started_at_ms = try c.decodeIfPresent(Double.self, forKey: .started_at_ms); hand = try c.decodeIfPresent(Hand.self, forKey: .hand)
+                drill = try c.decodeIfPresent(String.self, forKey: .drill); writesDrill = c.contains(.drill)
+                t = try c.decodeIfPresent([Double].self, forKey: .t); kind = try c.decodeIfPresent([StrokeKind].self, forKey: .kind)
+                outcome = try c.decodeIfPresent([ShotOutcome?].self, forKey: .outcome); filmed = try c.decodeIfPresent([Bool?].self, forKey: .filmed)
+                depth_m = try c.decodeIfPresent([Double?].self, forKey: .depth_m); run_mps = try c.decodeIfPresent([Double?].self, forKey: .run_mps)
+                turn_dps = try c.decodeIfPresent([Double?].self, forKey: .turn_dps); group = try c.decodeIfPresent([String?].self, forKey: .group)
+            }
+
+            func session(over first: Columns) -> SeasonSession {
+                let t = t ?? first.t!, kind = kind ?? first.kind!, outcome = outcome ?? first.outcome!, filmed = filmed ?? first.filmed!, hand = hand ?? first.hand!
+                let depth = depth_m ?? first.depth_m!, run = run_mps ?? first.run_mps!, turn = turn_dps ?? first.turn_dps!, group = group ?? first.group!
+                return SeasonSession(startedAt: Date(timeIntervalSince1970: (started_at_ms ?? first.started_at_ms!) / 1000), drill: writesDrill ? drill : first.drill, strokes: t.indices.map { i in
+                    SeasonStroke(AdviceStroke(id: "", t: t[i], kind: kind[i], outcome: outcome[i], depthM: depth[i], runMPS: run[i], filmed: filmed[i], hand: hand),
+                                 group: group[i].map { $0 == "odd" ? .odd : $0 == "blind" ? .blind : .letter($0) }, turnDPS: turn[i])
+                })
+            }
+        }
+        struct State: Decodable { let hand: Hand; let kind: StrokeKind; let state: StrokeGroups.State; let usual: String }
+        struct Look: Decodable, Equatable { let at, have, next: Int; let until: Double? }
+        struct Count: Decodable, Equatable { let n, k: Int }
+        struct Numbers: Decodable { let grade: LostReport.Grade?; let d, lo, hi: Double?; let p: Double; let n, sessions, same: Int? }
+        struct Parts: Decodable { let style, same: Numbers }
+        struct Kind: Decodable { let hand: Hand; let kind: StrokeKind; let stand, run: Count; let other: [Double?] }
+        struct Chase: Decodable {
+            let grade: LostReport.Grade; let why: QuestionGap?; let need: Int; let look: Look; let mixed: MixedWays?; let parts: Parts?; let shift: Numbers?; let stand, run: Count?
+            let kinds: [Kind]?; let d, lo, hi: Double?; let p: Double; let n, sessions, same: Int
+        }
+        struct Measure: Decodable { let id: TiredReport.Sign; let n: Int; let d, lo, hi: Double?; let p: Double }
+        struct Bin: Decodable { let from, n: Int; let miss: Count; let change: [String: Numbers?] }
+        struct Tired: Decodable {
+            let grade: LostReport.Grade; let why: QuestionGap?; let need: Int; let look: Look?; let mixed: MixedWays?; let drill: String?; let measure: TiredReport.Sign?; let worse: Bool?
+            let from: Int?; let tests: Int; let measures: [Measure]?; let bins: [Bin]?; let d, lo, hi: Double?; let p: Double; let n, sessions, same: Int
+        }
+        struct Zone: Decodable { let zone: StandingZone; let n, k: Int; let rate: Double? }
+        struct Places: Decodable { let hand: Hand; let kind: StrokeKind; let why: MissPlaces.Missing?; let zones: [Zone] }
+        struct Expected: Decodable { let chase: Chase; let tired: Tired; let places: [Places] }
+        struct Case: Decodable { let name: String; let states: [State]; let sessions: [Columns]; let expected: Expected }
+        struct Fixture: Decodable { let cases: [Case] }
+
+        func check(_ found: PooledSlope?, d: Double?, lo: Double?, hi: Double?, p: Double?, _ name: String) {
+            assertClose(found?.d, d, 1e-6, "\(name), d")
+            assertClose(found?.range?.lowerBound, lo, 1e-6, "\(name), low")
+            assertClose(found?.range?.upperBound, hi, 1e-6, "\(name), high")
+            assertClose(found?.p, p, 1e-6, "\(name), p")
+        }
+        func check(_ found: PooledSlope?, _ expected: Numbers?, _ name: String) {
+            check(found, d: expected?.d, lo: expected?.lo, hi: expected?.hi, p: expected?.p, name)
+            if let grade = expected?.grade { XCTAssertEqual(found?.grade, grade, name) }
+            if let n = expected?.n { XCTAssertEqual([found?.strokes, found?.sessions, found?.same], [n, expected?.sessions, expected?.same], name) }
+        }
+        func look(_ look: SeasonLook?, _ until: Date?) -> Look? { look.map { Look(at: $0.at, have: $0.have, next: $0.next, until: until.map { ($0.timeIntervalSince1970 * 1000).rounded() }) } }
+        func count(_ count: MissCount) -> Count { Count(n: count.strokes, k: count.misses) }
+
+        let fixture = try load(Fixture.self, "questions.json")
+        XCTAssertEqual(fixture.cases.count, 24)
+        for item in fixture.cases {
+            let sessions = zip(item.sessions, fixture.cases[0].sessions).map { $0.session(over: $1) }, name = item.name
+            let ways = Dictionary(uniqueKeysWithValues: item.states.map { (HandKind(hand: $0.hand, kind: $0.kind), KindWays(state: $0.state, usual: $0.usual)) })
+            let questions = SeasonQuestions(sessions, ways: ways)
+
+            let chase = questions.chase(), wanted = item.expected.chase
+            XCTAssertEqual(chase.grade, wanted.grade, name)
+            XCTAssertEqual(chase.missing, wanted.why, name)
+            XCTAssertEqual(chase.needed, wanted.need, name)
+            XCTAssertEqual(chase.mixed, wanted.mixed, name)
+            XCTAssertEqual(look(chase.look, chase.until), wanted.look, name)
+            check(chase.difference, d: wanted.d, lo: wanted.lo, hi: wanted.hi, p: wanted.p, "\(name), chase")
+            XCTAssertEqual([chase.difference.strokes, chase.difference.sessions, chase.difference.same], [wanted.n, wanted.sessions, wanted.same], name)
+            check(chase.byWay, wanted.parts?.style, "\(name), style")
+            check(chase.sameWay, wanted.parts?.same, "\(name), same")
+            check(chase.shift, wanted.shift, "\(name), shift")
+            XCTAssertEqual(count(chase.standing), wanted.stand ?? Count(n: 0, k: 0), name)
+            XCTAssertEqual(count(chase.running), wanted.run ?? Count(n: 0, k: 0), name)
+            XCTAssertEqual(chase.kinds.map(\.own), (wanted.kinds ?? []).map { HandKind(hand: $0.hand, kind: $0.kind) }, name)
+            for (kind, expected) in zip(chase.kinds, wanted.kinds ?? []) {
+                XCTAssertEqual([count(kind.standing), count(kind.running)], [expected.stand, expected.run], name)
+                assertClose(kind.otherStanding, expected.other[0], 1e-6, name)
+                assertClose(kind.otherRunning, expected.other[1], 1e-6, name)
+            }
+
+            let tired = questions.tired(), late = item.expected.tired
+            XCTAssertEqual(tired.grade, late.grade, name)
+            XCTAssertEqual(tired.missing, late.why, name)
+            XCTAssertEqual(tired.needed, late.need, name)
+            XCTAssertEqual(tired.mixed, late.mixed, name)
+            XCTAssertEqual(look(tired.look, tired.until), late.look, name)
+            XCTAssertEqual(tired.drill, late.drill, name)
+            XCTAssertEqual(tired.sign, late.measure, name)
+            XCTAssertEqual(tired.from, late.from, name)
+            XCTAssertEqual(tired.measures.map(\.sign), (late.measures ?? []).map(\.id), name)
+            XCTAssertEqual(tired.measures.map(\.strokes), (late.measures ?? []).map(\.n), name)
+            for (measure, expected) in zip(tired.measures, late.measures ?? []) {
+                check(measure.change, d: expected.d, lo: expected.lo, hi: expected.hi, p: expected.p, "\(name), \(expected.id)")
+            }
+            if let worse = late.worse {
+                XCTAssertEqual(tired.isWorse, worse, name)
+                XCTAssertEqual([tired.change.strokes, tired.change.sessions, tired.change.same], [late.n, late.sessions, late.same], name)
+            }
+            XCTAssertEqual(tired.bins.map(\.minute), (late.bins ?? []).map(\.from), name)
+            for (bin, expected) in zip(tired.bins, late.bins ?? []) {
+                XCTAssertEqual([bin.strokes, bin.misses.strokes, bin.misses.misses], [expected.n, expected.miss.n, expected.miss.k], name)
+                for sign in TiredReport.Sign.allCases { check(bin.change[sign], expected.change[sign.rawValue] ?? nil, "\(name), \(sign) from \(bin.minute)") }
+            }
+
+            let places = Advice.places(sessions.map { $0.strokes.map(\.stroke) })
+            XCTAssertEqual(places.map(\.own), item.expected.places.map { HandKind(hand: $0.hand, kind: $0.kind) }, name)
+            XCTAssertEqual(places.map { $0.zones.map { [$0.count.strokes, $0.count.misses] } }, item.expected.places.map { $0.zones.map { [$0.n, $0.k] } }, name)
+            XCTAssertEqual(places.map(\.missing), item.expected.places.map(\.why), name)
+            for (zone, expected) in zip(places.flatMap(\.zones), item.expected.places.flatMap(\.zones)) { assertClose(zone.rate, expected.rate, 1e-9, name) }
+        }
     }
 
     func testHealth() throws {
@@ -571,10 +696,10 @@ final class FixtureTests: XCTestCase {
               case .object(let session)? = sessions.first, case .list(let strokes)? = session["strokes"], case .object(let stroke)? = strokes.first else {
             return XCTFail("not an export")
         }
-        XCTAssertEqual(TennisConfig.webSchema, 4)
+        XCTAssertEqual(TennisConfig.webSchema, 5)
         XCTAssertEqual(session.keys.sorted(), [
             "blocks", "curve_from_s", "curve_step_s", "devices", "distance_watch_m", "drill", "duration_s", "energy_kcal", "film_paused_s", "film_s", "gap_s",
-            "heart", "measures_swing", "phone_model", "player_id", "plays", "racket_hand", "session_id", "started_at", "strokes", "sync_status", "synthetic", "track",
+            "heart", "measures_swing", "phone_model", "player_id", "plays", "racket_hand", "rejected", "session_id", "started_at", "strokes", "sync_status", "synthetic", "track",
             "watch_model", "watch_wrist", "wrist_from_s", "wrist_step_s"
         ])
         XCTAssertEqual(stroke.keys.sorted(), [

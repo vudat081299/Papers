@@ -180,7 +180,7 @@ def build(shapes: dict[str, list[Way]], seed: int, e: Effects) -> tuple[list[dic
         track = None if film_only else webexport.path(t_seen, points, lambda t: t)
         sessions.append(info | {
             "synthetic": True, "duration_s": None if film_only else duration, "gap_s": None if film_only else 0.4 if number % 11 == 7 else 0.0,
-            "measures_swing": not (film_only or other_wrist), "sync_status": None if film_only else status, "strokes": strokes,
+            "measures_swing": not (film_only or other_wrist), "sync_status": None if film_only else status, "strokes": strokes, "rejected": [],
             "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,
             "wrist_from_s": config.WEB_WRIST_FROM_S, "wrist_step_s": config.WEB_WRIST_STEP_S,
             "track": track,

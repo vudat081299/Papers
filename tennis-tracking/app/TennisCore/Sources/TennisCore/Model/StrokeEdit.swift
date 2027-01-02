@@ -32,7 +32,12 @@ public struct StrokeEdit: Codable, Equatable, Sendable {
 }
 
 extension StrokeEdit {
-    enum Change: Equatable { case kind(StrokeKind?), outcome(ShotOutcome?) }
+    enum Change: Equatable {
+        case kind(StrokeKind?), outcome(ShotOutcome?)
+
+        /// Enough to show a stroke that is not there yet.
+        var hasKind: Bool { if case .kind(_?) = self { true } else { false } }
+    }
 
     /// `nil`: for an app that knows more than this one.
     var change: Change? {
@@ -60,8 +65,6 @@ extension StrokeEdit {
     /// Which of `strokes` each edited stroke is: the one with its id, else the nearest that no other edit names.
     static func strokes(of edits: [StrokeEdit], known: Set<String>, among strokes: [NearestStrokes.Place], startT: Double = 0) -> [String: String] {
         let times = Dictionary(edits.map { ($0.strokeID, startT + $0.tS) }, uniquingKeysWith: { $1 })
-        let lost = times.filter { !known.contains($0.key) }.map { (id: $0.key, t: $0.value) }
-        let found = NearestStrokes.find(lost, among: strokes.filter { times[$0.id] == nil })
-        return found.merging(known.filter { times[$0] != nil }.map { ($0, $0) }, uniquingKeysWith: { $1 })
+        return NearestStrokes.match(times.map { (id: $0.key, t: $0.value) }, among: strokes, known: known)
     }
 }

@@ -12,17 +12,12 @@ struct MissRate: Equatable, Hashable, Identifiable, Sendable {
     var route: AnswersRoute?
     var id: String { title }
 
-    init(_ title: String, strokes: Int, misses: Int) {
-        (self.title, self.strokes, self.misses) = (title, strokes, misses)
+    init(_ title: String, strokes: Int, misses: Int, route: AnswersRoute? = nil) {
+        (self.title, self.strokes, self.misses, self.route) = (title, strokes, misses, route)
         share = strokes < TennisConfig.adviceMinStrokes ? nil : Double(misses) / Double(strokes)
     }
 
-    /// A share that is more than a count, for example one with other differences taken out.
-    init(_ title: String, strokes: Int, share: Double, route: AnswersRoute? = nil) {
-        (self.title, self.strokes, self.route) = (title, strokes, route)
-        misses = Int((share * Double(strokes)).rounded())
-        self.share = share
-    }
+    init(_ place: MissPlaces.Zone) { (title, strokes, misses, share) = (place.zone.title, place.count.strokes, place.count.misses, place.rate) }
 
     var text: String { share.map { "\(Format.percent($0)) của \(Format.count(strokes)) cú" } ?? "\(misses) trên \(strokes) cú" }
 }

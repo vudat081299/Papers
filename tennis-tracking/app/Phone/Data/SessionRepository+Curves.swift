@@ -53,7 +53,12 @@ extension SessionBundle {
         }
     }
 
+    /// The export leaves the paths of such a session out. Learning from it here would give the other sessions other groups than on the web page.
+    var isTooLongForWays: Bool { namedStrokes.count > TennisConfig.webWristMaxStrokes }
+
+    /// None of a session that is too long.
     func ways(in file: CurveFile) -> SessionWays {
+        guard !isTooLongForWays else { return SessionWays(order: (info.startedAt, info.sessionID), ways: [:]) }
         let records = file.byStroke
         let known = namedStrokes.compactMap { stroke, kind -> (kind: StrokeKind, way: SwingWay)? in
             guard let path = records[stroke.eventID]?.path, path.snapS != nil, let wrist = path.wrist else { return nil }
@@ -104,27 +109,5 @@ extension SessionRepository {
     /// On one line: with a line for every number the file would be three times as long.
     private func keep(_ file: CurveFile, session id: String) {
         try? JSONEncoder().encode(file).write(to: store.url(SessionStore.File.curves, session: id), options: .atomic)
-    }
-
-    /// Every other session of the same racket hand and the same sensor, the oldest first.
-    nonisolated func ways(beside info: SessionInfo, at place: SwingPlace) async -> [SessionWays] {
-        let sessions = ((try? store.list()) ?? []).filter { $0.sessionID != info.sessionID && $0.racketHand == info.racketHand && $0.measuresSwing }
-        var found: [SessionWays] = []
-        for session in sessions.reversed() where !Task.isCancelled {
-            guard let bundle = try? await bundle(session.sessionID), bundle.swingPlace == place, let file = await curves(bundle) else { continue }
-            found.append(bundle.ways(in: file))
-        }
-        return found
-    }
-
-    /// The strokes behind `ways`, in the same order.
-    nonisolated func swings(_ ways: [SwingWay], of kind: StrokeKind) async -> [Swing] {
-        var found: [String: Swing] = [:]
-        for id in Set(ways.map(\.session)) {
-            guard let bundle = try? await bundle(id), let file = await curves(bundle) else { continue }
-            let wanted = Set(ways.filter { $0.session == id }.map(\.stroke))
-            for swing in bundle.swings(of: kind, in: file) where wanted.contains(swing.id) { found[swing.id] = swing }
-        }
-        return ways.compactMap { found[$0.stroke] }
     }
 }

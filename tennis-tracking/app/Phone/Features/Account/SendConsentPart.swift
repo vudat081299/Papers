@@ -19,7 +19,7 @@ struct SendConsentPart: View {
             }
             Text(SentText.place).smallPrint()
             Button("Đồng ý gửi", action: onAgree).buttonStyle(.primary)
-            Button("Không gửi, đăng xuất", action: onSignOut).buttonStyle(.text)
+            Button("Đăng xuất", action: onSignOut).buttonStyle(.text)
         }
         .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, alignment: .leading)

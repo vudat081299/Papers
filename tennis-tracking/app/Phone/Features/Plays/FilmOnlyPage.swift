@@ -17,6 +17,7 @@ struct FilmOnlyPage: View {
             if let story = model.story { AnalysisPart(story: story, isMain: false, onRequest: onRequest) }
             if let bundle = model.bundle {
                 DataPart(sources: DataSources(bundle), isFirst: model.story == nil) {
+                    if model.isReadOnly { CopyNotice(isFilmOnly: true) }
                     if !model.partners.isEmpty { Button("Ghép với bản ghi của Watch") { onRequest(.merge) }.buttonStyle(.secondary) }
                 }
             }
@@ -50,7 +51,7 @@ struct FilmOnlyPage: View {
 
     private var silent: some View {
         PagePart("Không nghe thấy tiếng đập bóng") {
-            Text("Micro có thể bị che, hoặc máy đặt quá xa. Video vẫn còn nguyên để bạn tự xem.").font(.subheadline)
+            Text("Micro có thể bị che, hoặc máy đặt quá xa." + (model.videoURL == nil ? "" : " Video vẫn còn nguyên để bạn tự xem.")).font(.subheadline)
         }
     }
 }

@@ -5,11 +5,13 @@ import TennisCore
 actor SessionRepository {
     nonisolated let store: SessionStore
     private let workFolder: URL
+    private var deletions: DeletedSessions
     private var motionCache: (id: String, samples: [MotionSample])?
 
     init(sessions: URL, work: URL) {
         store = SessionStore(root: sessions)
         workFolder = work
+        deletions = DeletedSessions(url: work.appendingPathComponent("deleted.json"))
     }
 
     static func onDevice() throws -> SessionRepository {
@@ -149,7 +151,15 @@ actor SessionRepository {
 
     // MARK: Writing
 
-    func create(_ info: SessionInfo) throws { try store.write(info, SessionStore.File.session, session: info.sessionID) }
+    func create(_ info: SessionInfo) throws {
+        // Its folder may have gone without `delete`, and nothing of what it said is in the new one.
+        if !FileManager.default.fileExists(atPath: store.url(SessionStore.File.session, session: info.sessionID).path) {
+            do { try forgetAgreement(info.sessionID) } catch { Log.fail(.data, "forget what a lost session said", error) }
+        }
+        try store.write(info, SessionStore.File.session, session: info.sessionID)
+        // Deleted before, and the Watch brought it back.
+        do { try deletions.remove(info.sessionID) } catch { Log.fail(.data, "note that a session is back", error) }
+    }
 
     /// Reads, changes and writes `session.json` in one turn, because the player, the camera and the Watch all edit it.
     func updateInfo(_ id: String, _ change: @Sendable (inout SessionInfo) -> Void) throws {
@@ -234,19 +244,23 @@ actor SessionRepository {
 
     @discardableResult
     func saveLabels(_ new: [StrokeLabel], session: String) throws -> [StrokeLabel] {
+        try expect(session)
         let ids = Set(new.map(\.eventID))
         var labels = try read([StrokeLabel].self, SessionStore.File.labels, session) ?? []
         labels.removeAll { ids.contains($0.eventID) }
         labels += new
         labels.sort { $0.tWatch < $1.tWatch }
         try store.write(labels, SessionStore.File.labels, session: session)
+        settle(ids, StrokeEdit.Field.kind, session: session)
         return labels
     }
 
     func removeLabel(_ eventID: String, session: String) throws -> [StrokeLabel] {
+        try expect(session)
         var labels = try read([StrokeLabel].self, SessionStore.File.labels, session) ?? []
         labels.removeAll { $0.eventID == eventID }
         try store.write(labels, SessionStore.File.labels, session: session)
+        settle([eventID], StrokeEdit.Field.kind, session: session)
         return labels
     }
 
@@ -257,12 +271,26 @@ actor SessionRepository {
 
     /// The same result for several strokes, written once.
     func saveOutcomes(_ outcome: ShotOutcome?, _ strokes: [(eventID: String, tWatch: Double)], session: String) throws -> [OutcomeRecord] {
+        try expect(session)
         let ids = Set(strokes.map(\.eventID))
         var outcomes = try read([OutcomeRecord].self, SessionStore.File.outcomes, session) ?? []
         outcomes.removeAll { ids.contains($0.eventID) }
         if let outcome { outcomes += strokes.map { OutcomeRecord(eventID: $0.eventID, tWatch: $0.tWatch, outcome: outcome) } }
         try store.write(outcomes, SessionStore.File.outcomes, session: session)
+        settle(ids, StrokeEdit.Field.outcome, session: session)
         return outcomes
+    }
+
+    /// A file written for a session that is only a copy from the web would make a folder, and that would pass for its recording.
+    private func expect(_ id: String) throws {
+        guard try info(id) != nil else { throw CocoaError(.fileNoSuchFile) }
+    }
+
+    /// The player has just said what holds for these strokes.
+    private func settle(_ strokes: Set<String>, _ field: String, session id: String) {
+        @Sendable func isSettled(_ clash: EditMerge.Clash) -> Bool { clash.field == field && strokes.contains(clash.strokeID) }
+        guard let work = try? work(id), work.clashes.contains(where: isSettled) else { return }
+        do { try updateWork(id) { $0.clashes.removeAll(where: isSettled) } } catch { Log.fail(.data, "settle a stroke that two places say differently", error) }
     }
 
     /// A clock set by hand. `sync.json` is never recomputed while its status is not `failed`.
@@ -344,9 +372,28 @@ actor SessionRepository {
     }
 
     func delete(_ id: String) throws {
-        try store.delete(session: id)
+        // Before the folder goes: without the note the row on the web would stay.
+        let isNoted = (try? deletions.add([id])) != nil
+        do { try store.delete(session: id) } catch {
+            try? deletions.remove(id)
+            throw error
+        }
         if motionCache?.id == id { motionCache = nil }
         try? FileManager.default.removeItem(at: workURL(id))
+        // The disk was full; now there is room.
+        if !isNoted { do { _ = try deletions.ids() } catch { Log.fail(.data, "note a deleted session", error) } }
+    }
+
+    /// Deleted here, and the web may not have heard of it. Throws while that cannot be told.
+    func deletedSessions() throws -> Set<String> { try deletions.ids() }
+
+    /// The web has heard of it.
+    func forgetDeleted(_ id: String) throws { try deletions.remove(id) }
+
+    /// Once after the update that brought `deleted.json`: what the app knew of until then.
+    func rememberDeleted(_ ids: [String]) {
+        guard deletions.isNew else { return }
+        do { try deletions.add(Set(ids.filter { !exists($0) })) } catch { Log.fail(.data, "note what was deleted before", error) }
     }
 
     /// The films alone: they are nearly all of the size. Frame times stay, because the length of the session comes from them.
@@ -394,6 +441,7 @@ actor SessionRepository {
         merged.manualPeaks = watch.manualPeaks
         merged.acknowledged = watch.acknowledged
         merged.owner = watch.owner ?? merged.owner
+        (merged.edits, merged.clashes, merged.told) = (watch.edits, watch.clashes, watch.told)
         try saveWork(merged, watchID)
         try delete(phoneID)
     }

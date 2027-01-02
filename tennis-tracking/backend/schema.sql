@@ -28,6 +28,22 @@ create table if not exists public.removed_sessions (
   primary key (user_id, session_id)
 );
 
+-- What the player corrects on the web page, one row for each stroke and field. The phone takes them over and sends the session again.
+create table if not exists public.stroke_edits (
+  user_id    uuid             not null default auth.uid(),
+  session_id uuid             not null,
+  stroke_id  text             not null,
+  field      text             not null,
+  value      text,
+  was        text,
+  t_s        double precision not null,
+  edit_id    uuid             not null default gen_random_uuid(),
+  updated_at timestamptz      not null default now(),
+  taken_at   timestamptz,
+  primary key (user_id, session_id, stroke_id, field),
+  foreign key (user_id, session_id) references public.sessions (user_id, session_id) on delete cascade
+);
+
 -- One row per person, written over twice a second while a session is shown live.
 create table if not exists public.live (
   user_id    uuid        primary key default auth.uid() references auth.users (id) on delete cascade,
@@ -48,6 +64,11 @@ alter table public.answers add constraint answers_shape check (
   hash ~ '^[0-9a-f]{16}$' and jsonb_typeof(data) = 'object' and octet_length(data::text) <= 200000);
 alter table public.live drop constraint if exists live_shape;
 alter table public.live add constraint live_shape check (jsonb_typeof(data) = 'object' and octet_length(data::text) <= 20000);
+
+alter table public.stroke_edits drop constraint if exists stroke_edits_shape;
+alter table public.stroke_edits add constraint stroke_edits_shape check (
+  octet_length(stroke_id) between 1 and 64 and field ~ '^[a-z_]{1,32}$' and t_s between -60 and 86400
+  and coalesce(value, '') ~ '^[a-z_]{0,32}$' and coalesce(was, '') ~ '^[a-z_]{0,32}$');
 
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql set search_path = '' as $$
@@ -113,10 +134,40 @@ end $$;
 create or replace trigger sessions_removed after insert or delete on public.sessions
   for each row execute function public.remember_removed();
 
+create or replace function public.touch_edit() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  -- The phone only says that it has it; everything else is a new choice of the player.
+  if tg_op = 'UPDATE' and new.taken_at is not null and new.taken_at is distinct from old.taken_at then
+    new := old;
+    new.taken_at := now();
+  else
+    new.edit_id := gen_random_uuid();
+    new.updated_at := now();
+    new.taken_at := null;
+  end if;
+  return new;
+end $$;
+create or replace trigger stroke_edits_touch before insert or update on public.stroke_edits
+  for each row execute function public.touch_edit();
+
+-- Only a new row counts: a full account may still change the edits it has.
+create or replace function public.limit_edits() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if (select count(*) > 20000 from public.stroke_edits where user_id = new.user_id) then
+    raise exception 'too many edits' using errcode = '23514';
+  end if;
+  return null;
+end $$;
+create or replace trigger stroke_edits_limit after insert on public.stroke_edits
+  for each row execute function public.limit_edits();
+
 alter table public.sessions enable row level security;
 alter table public.answers enable row level security;
 alter table public.live enable row level security;
 alter table public.removed_sessions enable row level security;
+alter table public.stroke_edits enable row level security;
 
 -- (select auth.uid()) runs once per query, not once per row.
 drop policy if exists "read own" on public.sessions;
@@ -155,6 +206,15 @@ drop policy if exists "delete own" on public.removed_sessions;
 create policy "read own" on public.removed_sessions for select to authenticated using ((select auth.uid()) = user_id);
 create policy "delete own" on public.removed_sessions for delete to authenticated using ((select auth.uid()) = user_id);
 
+-- Nobody deletes an edit: taking it back is an edit too, or the phone would not hear of it. The rows go with their session.
+drop policy if exists "read own" on public.stroke_edits;
+drop policy if exists "add own" on public.stroke_edits;
+drop policy if exists "change own" on public.stroke_edits;
+create policy "read own" on public.stroke_edits for select to authenticated using ((select auth.uid()) = user_id);
+create policy "add own" on public.stroke_edits for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "change own" on public.stroke_edits for update to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
 -- Owner rights, because `authenticated` cannot touch auth.users. The rows go with it (on delete cascade).
 create or replace function public.delete_account() returns void
 language plpgsql security definer set search_path = '' as $$
@@ -171,11 +231,12 @@ begin
 end $$;
 
 -- Older projects hand out every right on new tables and functions; newer ones hand out none.
-revoke all on public.sessions, public.answers, public.live, public.removed_sessions from public, anon, authenticated;
+revoke all on public.sessions, public.answers, public.live, public.removed_sessions, public.stroke_edits from public, anon, authenticated;
 grant select, insert, update, delete on public.sessions, public.answers, public.live to authenticated;
 grant select, delete on public.removed_sessions to authenticated;
+grant select, insert, update on public.stroke_edits to authenticated;
 revoke all on function public.touch_updated_at(), public.limit_sessions(), public.end_live(), public.remember_removed(),
-  public.delete_account() from public, anon, authenticated;
+  public.touch_edit(), public.limit_edits(), public.delete_account() from public, anon, authenticated;
 grant execute on function public.delete_account() to authenticated;
 
 commit;

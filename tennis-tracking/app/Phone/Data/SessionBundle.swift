@@ -21,6 +21,8 @@ struct SessionBundle: Sendable {
     var positions: [PositionRecord] = []
     var blocks: [BlockRecord] = []
     var work = SessionWork()
+    /// Set when this phone has only what the web has of the session, see `init(copy:)`.
+    var copy: WebSession?
 
     /// Filmed without a Watch and not joined with one since: there are no strokes, and none will come.
     var isFilmOnly: Bool { film?.withoutWatch == true && manifest == nil }
@@ -30,6 +32,7 @@ struct SessionBundle: Sendable {
     var filmed: Set<String> { hasVideo ? everFilmed : [] }
     /// The same when the film has been deleted since. Otherwise deleting it would turn a half scored session into a whole one.
     var everFilmed: Set<String> {
+        if let copy { return Set(copy.strokes.filter { $0.filmed == true }.map(\.id)) }
         guard (sync?.status ?? .failed) != .failed else { return [] }
         let film = FilmSpans(frames: frames, keeps: film?.keeps)
         return Set(events.filter { event in event.tVideo.map { film.contains($0) } ?? false }.map(\.eventID))
@@ -49,7 +52,27 @@ struct SessionBundle: Sendable {
     var startT: Double { manifest?.firstT ?? events.first?.tWatch ?? 0 }
 
     var rows: [ShotRow] {
-        ShotTable.build(session: info, strokes: events, labels: labels, outcomes: outcomes, positions: positions, startT: startT, filmed: everFilmed)
+        let rows = ShotTable.build(session: info, strokes: events, labels: labels, outcomes: outcomes, positions: positions, startT: startT, filmed: everFilmed)
+        guard let copy else { return rows }
+        let known = Dictionary(copy.strokes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return rows.map { row in
+            var row = row
+            (row.runMPS, row.depthM, row.filmed) = (known[row.eventID]?.runMPS, known[row.eventID]?.depthM, known[row.eventID]?.filmed)
+            return row
+        }
+    }
+
+    /// Where the player stood at each stroke that was seen: `place` folded to one end of the court, `isFar` beyond the net, which the web does not say.
+    var places: [String: (place: Point2, isFar: Bool)] {
+        if let copy {
+            return Dictionary(copy.strokes.compactMap { stroke in
+                stroke.x.flatMap { x in stroke.y.map { (stroke.id, (place: Point2(x: x, y: $0), isFar: false)) } }
+            }, uniquingKeysWith: { first, _ in first })
+        }
+        let (times, track) = TrackSmoother.track(positions)
+        return Dictionary(events.compactMap { event in
+            event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }.map { (event.eventID, (place: Court.fold($0), isFar: Court.isFar(x: $0.x))) }
+        }, uniquingKeysWith: { first, _ in first })
     }
 
     var spans: CalibrationSpans { CalibrationSpans(calibrations) }

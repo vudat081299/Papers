@@ -41,7 +41,8 @@ def test_a_depth_is_rounded_before_it_gets_a_zone():
 def test_a_milestone_is_not_moved_by_the_sessions_after_it():
     weak = season(lambda k, z: 0.6 if k == "backhand" else 0.1, sessions=6)
     strong = season(lambda k, z: 0.0 if k == "backhand" else 0.9, sessions=3)
-    assert losses.looked(weak)[1:] == (500, 600)
+    _, seen = losses.recent(weak)
+    assert (seen.at, seen.have, seen.next) == (500, 600, 960)
     first, later = losses.lost(weak), losses.lost(weak + strong)
     assert (first.grade, first.r.d) == (later.grade, later.r.d) and later.found
 
@@ -61,3 +62,14 @@ def test_nearly_all_strokes_have_nothing_to_be_compared_with():
     sessions = [[Stroke(str(i), 6.0 * i, "backhand" if i % 9 == 0 else "forehand", "out" if i % 2 and i % 9 else "in", 0.5) for i in range(90)] for _ in range(6)]
     found = losses.lost(sessions)
     assert (found.grade, found.why, found.top) == ("few", "cells", None)
+
+
+def test_each_hand_is_a_player_of_its_own():
+    """Left-handed sessions have only forehands: those have nothing of the same hand to be compared with."""
+    season_ = season(lambda k, z: 0.5 if k == "backhand" else 0.1, sessions=12)
+    for session in season_[1::3]:
+        for s in session:
+            s.hand, s.kind = "left", "forehand"
+    found = losses.lost(season_)
+    assert found.next() | {"hand": "right", "kind": "backhand"} == found.next()
+    assert not any(c.hand == "left" and c.scope == "kind" for c in found.cells)

@@ -48,7 +48,7 @@ final class SwingCompanyTests: XCTestCase {
     private func company(_ id: String, of stroke: Int) async throws -> SwingCompany? {
         let bundle = try await repository.bundle(id)
         let items = StrokeItem.build(bundle, rows: bundle.rows)
-        return await SwingHistory(repository: repository).company(of: items[stroke], in: bundle)
+        return await SwingHistory(library: SessionLibrary(own: repository, copies: CopyStore(folder: SessionFixture.temporary()))).company(of: items[stroke], in: bundle)
     }
 
     private func kept(_ id: String) throws -> CurveFile? { try repository.store.read(CurveFile.self, SessionStore.File.curves, session: id) }

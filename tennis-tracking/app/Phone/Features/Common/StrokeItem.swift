@@ -43,15 +43,15 @@ struct StrokeItem: Identifiable, Equatable, Hashable, Sendable {
         let filmed = bundle.filmed
         let heart = bundle.manifest?.heart ?? []
         let labelled = Set(bundle.labels.map(\.eventID))
-        let (times, track) = TrackSmoother.track(bundle.positions)
+        // `ShotRow` keeps only the depth; the map also needs the sideways place.
+        let places = bundle.places
         return rows.compactMap { row in
             guard let event = events[row.eventID] else { return nil }
-            // `ShotRow` keeps only the depth; the map also needs the sideways place.
-            let place = event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }
+            let stood = places[row.eventID]
             return StrokeItem(id: row.eventID, tWatch: event.tWatch, tVideo: event.tVideo, kind: row.kind, modelKind: model[row.eventID],
                               peakDPS: bundle.info.measuresSwing ? row.swingDPS : nil, minute: row.minute, outcome: row.outcome,
-                              depth: row.depthM, runMPS: row.runMPS, bpm: HeartRate.at(event.tWatch, in: heart), place: place.map(Court.fold),
-                              isFar: place.map { Court.isFar(x: $0.x) } ?? false, isFilmed: filmed.contains(row.eventID), isDue: row.isDue, isCorrected: labelled.contains(row.eventID),
+                              depth: row.depthM, runMPS: row.runMPS, bpm: HeartRate.at(event.tWatch, in: heart), place: stood?.place,
+                              isFar: stood?.isFar ?? false, isFilmed: filmed.contains(row.eventID), isDue: row.isDue, isCorrected: labelled.contains(row.eventID),
                               isMarked: marked.contains(row.eventID))
         }
     }

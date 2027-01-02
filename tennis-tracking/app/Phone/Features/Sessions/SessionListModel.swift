@@ -28,7 +28,7 @@ final class SessionListModel {
         digests = Dictionary(rows.map { ($0.info.sessionID, SessionDigest($0)) }, uniquingKeysWith: { $1 })
         let weeks = WeeklyLoad(rows)
         load = weeks.isEmpty ? nil : weeks
-        result = rows.first { $0.info.sessionID == newest.id }.map { SessionResult($0, among: rows) }
+        result = rows.first { $0.info.sessionID == newest.id }.map { SessionResult($0, among: rows, isCopy: newest.isCopy) }
         // The ways of the wrist are read from the samples of every session the first time, so the rest does not wait for them.
         let advice = await app.advice(rows)
         if !Task.isCancelled { self.advice = advice }

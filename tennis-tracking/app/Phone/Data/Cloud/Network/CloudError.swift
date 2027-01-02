@@ -12,6 +12,9 @@ enum CloudError: Error, Equatable, Sendable {
     /// The phone does not hand out the login right now.
     case locked
 
+    /// Another phone wrote the same session every time this one tried to.
+    static let sessionChanged = CloudError.refused(status: 409, code: "session_changed")
+
     init(_ reply: HTTPReply) {
         struct Body: Decodable {
             let code: String?

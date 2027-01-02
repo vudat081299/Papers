@@ -58,7 +58,7 @@ struct SessionPage: View {
             // What is missing explains the empty places below it.
             if !sources.isComplete { data(sources) }
             SessionResultsPart(items: model.items, map: map, choice: choice, facts: model.card?.facts, isFirst: story == nil && sources.isComplete,
-                               hasVideo: bundle.hasVideo, isUnverified: bundle.hasVideo && bundle.sync?.status == .unverified, otherActions: Array(actions.dropFirst()), onOpen: onOpen, onAction: run)
+                               hasVideo: bundle.hasVideo, isUnverified: bundle.hasVideo && bundle.sync?.status == .unverified, isReadOnly: model.isReadOnly, otherActions: Array(actions.dropFirst()), onOpen: onOpen, onAction: run)
             details
             if sources.isComplete { data(sources) }
         }
@@ -96,7 +96,15 @@ struct SessionPage: View {
     /// What the analysis or the declared hands ask. Nothing when all is well.
     @ViewBuilder private func news(isMain: Bool) -> some View {
         if let story { AnalysisPart(story: story, isMain: isMain, onRequest: onRequest) }
-        if let check = HandCheck(info: bundle.info, work: bundle.work, items: model.items) {
+        let clashing = model.clashing
+        if !clashing.isEmpty {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Notice(.warning, title: "\(clashing.count) cú sửa khác nhau", text: "Máy này và web ghi khác nhau. Mở từng cú để xem app đang dùng bên nào và chọn lại nếu chưa đúng.")
+                Button("Xem") { onOpen(.stroke(clashing[0], among: clashing)) }.buttonStyle(.text).padding(.horizontal, Space.m)
+            }
+            .padding(.bottom, Space.m)
+        }
+        if !model.isReadOnly, let check = HandCheck(info: bundle.info, work: bundle.work, items: model.items) {
             HandQuestion(check: check, onOpen: onHands) { Task { await model.confirmHands() } }.padding(.bottom, Space.m)
         }
     }
@@ -109,20 +117,24 @@ struct SessionPage: View {
         // Never several kinds together: a session with more serves would look worse by that alone.
         if model.items.contains(where: { $0.place != nil }), let kind = choice.kind ?? OutcomeQueue.ground.first(where: { kind in model.items.contains { $0.kind == kind } }) {
             StandingPart(kind: kind, squares: StandingSquares(model.items.filter { $0.kind == kind }), misses: ZoneMisses(kind, of: model.items),
-                         doubt: bundle.standingDoubt)
+                         doubt: bundle.standingDoubt, isReadOnly: model.isReadOnly)
         }
         if bundle.swingPlace != nil, !model.items.isEmpty { SwingPart(speeds: SwingSpeeds(model.rows, chosen: choice.kind)) { onOpen(.strokes(of: $0)) } }
-        if !model.items.isEmpty { ComparisonsSection(comparisons: comparisons, onNameDrill: onNameDrill) }
+        if !model.items.isEmpty { ComparisonsSection(comparisons: comparisons, onNameDrill: model.isReadOnly ? nil : onNameDrill) }
     }
 
     private func data(_ sources: DataSources) -> some View {
         DataPart(sources: sources, isFirst: story == nil && !sources.isComplete) {
-            CardFrame {
-                Button { onOpen(.quality) } label: { DataQualityLabel(quality: DataQuality(bundle)) }.buttonStyle(.row)
-                if !model.rejected.isEmpty {
-                    Button { onOpen(.rejected) } label: { RowLabel("Nhịp bị loại", symbol: "nosign", tint: Palette.signGrey, value: "\(model.rejected.count)") }
-                        .buttonStyle(.row)
-                }
+            if model.isReadOnly { CopyNotice() } else { records }
+        }
+    }
+
+    private var records: some View {
+        CardFrame {
+            Button { onOpen(.quality) } label: { DataQualityLabel(quality: DataQuality(bundle)) }.buttonStyle(.row)
+            if !model.rejected.isEmpty {
+                Button { onOpen(.rejected) } label: { RowLabel("Nhịp bị loại", symbol: "nosign", tint: Palette.signGrey, value: "\(model.rejected.count)") }
+                    .buttonStyle(.row)
             }
         }
     }

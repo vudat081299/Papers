@@ -21,6 +21,8 @@ final class AppModel {
     var error: String?
 
     @ObservationIgnored let repository: SessionRepository
+    /// Every session there is to look at. What changes one goes through `repository`.
+    @ObservationIgnored let library: SessionLibrary
     @ObservationIgnored private let trialStore: TrialStore
     @ObservationIgnored private let ways: StrokeWays
     @ObservationIgnored private lazy var inbox = makeInbox()
@@ -40,19 +42,24 @@ final class AppModel {
         self.body = BodySync(settings: settings, source: body)
         self.repository = repository
         self.support = support
-        ways = StrokeWays(repository: repository)
-        health = HealthLog(repository: repository)
+        let library = SessionLibrary(own: repository, copies: CopyStore(folder: support.appendingPathComponent("WebCopies", isDirectory: true)))
+        self.library = library
+        ways = StrokeWays(library: library)
+        health = HealthLog(library: library)
         lines = CalibrationMemory(folder: support)
         trialStore = TrialStore(url: support.appendingPathComponent("trials.json"))
         analysis = AnalysisCenter(repository: repository) { folder, progress in try await FilmJoiner(folder: folder).join(progress: progress) }
         let client = server.map { CloudClient(config: $0, http: NetworkHTTP(), store: KeychainTokenStore()) }
-        cloud = CloudCenter(client: client, repository: repository, ledger: support.appendingPathComponent("cloud.json"))
+        cloud = CloudCenter(client: client, repository: repository, copies: library.copies, ledger: support.appendingPathComponent("cloud.json"))
         cloud.surroundings = CloudCenter.Surroundings { [weak self] in
             self?.analysis.isMakingRoom ?? true
         } skipping: { [weak self] in
             Set([self?.analysis.current].compactMap { $0 })
         } answers: { [weak self] in
             WebAnswersSource(repository: repository, trials: self?.trials ?? [], hrMax: self?.settings.heartMax)
+        } onNews: { [weak self] in
+            await self?.list()
+            self?.analysis.noteChange()
         }
     }
 
@@ -67,20 +74,24 @@ final class AppModel {
         self.recovery = recovery
         Task {
             await cloud.recall()
+            await repository.rememberDeleted(TransferInbox.deletedSessions)
             await loadTrials()
             await recovery.value
             await inbox.drain()
             await reload()
             Log.note(.app, "opened, \(sessions?.count ?? 0) sessions")
-            for card in sessions ?? [] { await analysis.refresh(card.id) }
+            for card in sessions ?? [] where !card.isCopy { await analysis.refresh(card.id) }
             await inbox.acknowledgeWholeSessions()
             await cloud.start()
         }
     }
 
     private func makeInbox() -> TransferInbox {
-        TransferInbox(folder: support.appendingPathComponent("Inbox", isDirectory: true), repository: repository) { [settings] id in
-            await settings.newSession(id: id, phoneModel: nil)
+        TransferInbox(folder: support.appendingPathComponent("Inbox", isDirectory: true), repository: repository) { [settings, library] id in
+            var info = await settings.newSession(id: id, phoneModel: nil)
+            // Recorded before the hands in the settings changed, or on another phone.
+            if let copy = await library.copies.session(id) { (info.racketHand, info.watchWrist) = (copy.racketHand, copy.watchWrist) }
+            return info
         } onEvent: { [weak self] event in
             switch event {
             case .complete(let ack), .discarded(let ack): WatchLink.acknowledge(ack)
@@ -95,14 +106,18 @@ final class AppModel {
     }
 
     func reload() async {
+        await list()
+        cloud.changed()
+    }
+
+    private func list() async {
         do {
-            sessions = try await SessionCard.all(in: repository).filter { !isOnlyBeingRecorded($0) }
+            sessions = try await SessionCard.all(in: library).filter { !isOnlyBeingRecorded($0) }
         } catch {
             Log.fail(.data, "read the list of sessions", error)
             sessions = sessions ?? []
             self.error = "Không đọc được danh sách buổi chơi."
         }
-        cloud.changed()
     }
 
     /// The first files arrive while the Watch still records. Until it stops there is nothing to open and nothing to wait for.
@@ -115,13 +130,22 @@ final class AppModel {
     }
 
     /// Rows of every session, oldest first, for answers that need more than one.
-    func allRows() async -> [SessionRows] { await SessionRows.all(in: repository) }
+    func allRows() async -> [SessionRows] { await SessionRows.all(in: library) }
 
     /// `sessions`: oldest first, see `allRows`.
     func advice(_ sessions: [SessionRows]) async -> SeasonAdvice { await Self.advice(sessions, ways: ways.all(sessions.map(\.info))) }
 
     /// Not on the main actor: it goes through every stroke.
     nonisolated private static func advice(_ sessions: [SessionRows], ways: StrokeWays.Ways) async -> SeasonAdvice { SeasonAdvice(sessions, ways: ways) }
+
+    /// What the button of its card promises.
+    func remove(_ card: SessionCard) async { if card.isCopy { await putAway(card.id) } else { await delete(card.id) } }
+
+    /// A session that is only a copy of the web: it stays there.
+    private func putAway(_ id: String) async {
+        await cloud.hide(id)
+        await list()
+    }
 
     func delete(_ id: String) async {
         guard id != link.recordingID else { return error = "Watch đang ghi buổi này. Dừng trên Watch rồi hãy xoá." }
@@ -132,6 +156,7 @@ final class AppModel {
             self.error = "Chưa xoá được buổi này. Hãy thử lại."
             return await reload()
         }
+        await cloud.drop(id)
         lines.forgetPicture()
         await updateTrials(or: Self.trialIsBehind) { try await $0.forgetSession(id) }
         await reload()
@@ -193,7 +218,7 @@ final class AppModel {
         // Part of its own recording is here already.
         if case .waitingForWatch(let received, _) = analysis.states[card.id], received > 0 { return [] }
         return (sessions ?? [])
-            .filter { $0.hasMotion && !$0.hasVideo && !$0.videoRemoved && abs($0.date.timeIntervalSince(card.date)) < 3 * 3600 }
+            .filter { !$0.isCopy && $0.hasMotion && !$0.hasVideo && !$0.videoRemoved && abs($0.date.timeIntervalSince(card.date)) < 3 * 3600 }
             .sorted { abs($0.date.timeIntervalSince(card.date)) < abs($1.date.timeIntervalSince(card.date)) }
     }
 

@@ -49,7 +49,7 @@ extension PlayerQuestion.Subject {
         case .places: return "Chỗ hay hỏng"
         case .running: return "Hỏng khi chạy"
         case .ground: return "Chỗ hay đứng"
-        case .tiredness: return "Hỏng cuối buổi"
+        case .tiredness: return "Đuối cuối buổi"
         case .lastSession: return "Buổi gần nhất"
         case .swing: return "Tốc độ vung"
         }
@@ -59,9 +59,9 @@ extension PlayerQuestion.Subject {
     var question: String {
         switch self {
         case .places: return "Đứng đâu thì tôi hỏng?"
-        case .running: return "Chạy thì tôi có hỏng thuận tay nhiều hơn không?"
+        case .running: return "Chạy thì tôi có hỏng nhiều hơn không?"
         case .ground: return "Tôi hay đứng ở đâu?"
-        case .tiredness: return "Cuối buổi tôi có hỏng nhiều hơn không?"
+        case .tiredness: return "Cuối buổi tôi có đuối đi không?"
         case .lastSession: return "Buổi gần nhất có khác thường không?"
         case .swing: return "Tôi vung nhanh cỡ nào?"
         }

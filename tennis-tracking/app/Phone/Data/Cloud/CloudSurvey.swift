@@ -12,6 +12,8 @@ enum CloudStanding: Equatable, Sendable {
     case foreign
     /// The player deleted it on the web page; here it stays.
     case removed
+    /// The web has numbers from a film that this phone does not have, so what is there stays.
+    case fuller
     /// Its private notes cannot be read, so nobody knows whether another account has sent it.
     case unreadable
     /// Nothing to send until its strokes are found.
@@ -28,12 +30,14 @@ struct CloudSurvey: Equatable, Sendable {
 
     /// Newest first.
     var entries: [Entry] = []
-    /// Deleted here, still on the server.
+    /// Deleted here, perhaps still on the server.
     var gone: [String] = []
+    /// Sent once, and their folders are missing although nobody deleted them here.
+    var lost: [String] = []
 
     var standings: [String: CloudStanding] { Dictionary(entries.map { ($0.info.sessionID, $0.standing) }, uniquingKeysWith: { $1 }) }
     /// Their numbers together make the answers.
-    var own: [Entry] { entries.filter { ![.foreign, .removed, .unfinished, .unreadable].contains($0.standing) } }
+    var own: [Entry] { entries.filter { ![.foreign, .removed, .fuller, .unfinished, .unreadable].contains($0.standing) } }
 
     static func read(_ repository: SessionRepository, _ ledger: CloudLedger, for userID: String) async throws -> CloudSurvey {
         var survey = CloudSurvey()
@@ -55,13 +59,16 @@ struct CloudSurvey: Equatable, Sendable {
             } else if !repository.isReadyForWeb(id) {
                 standing = .unfinished
             } else if let sent = ledger.sessions[id], sent.owner == userID, sent.fingerprint == fingerprint {
-                standing = sent.isRefused ? .refused : .online
+                standing = sent.isRefused ? .refused : sent.isFuller == true ? .fuller : .online
             } else {
                 standing = .waiting
             }
             survey.entries.append(Entry(info: info, standing: standing, fingerprint: fingerprint))
         }
-        survey.gone = ledger.sessions.filter { $0.value.owner == userID && !repository.exists($0.key) }.map(\.key).sorted()
+        // In this order, because a session may be deleted right now: the note is written before the folder goes.
+        let missing = ledger.sessions.filter { $0.value.owner == userID && !repository.exists($0.key) }.map(\.key).sorted()
+        let deleted = try await repository.deletedSessions()
+        (survey.gone, survey.lost) = (missing.filter(deleted.contains), missing.filter { !deleted.contains($0) })
         return survey
     }
 }
