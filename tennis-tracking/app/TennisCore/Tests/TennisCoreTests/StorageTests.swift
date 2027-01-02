@@ -185,6 +185,20 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(try MotionFile.decode((Data([0]) + good).dropFirst()), samples(5))
     }
 
+    /// An `Int` has 32 bits on some Watches: such numbers must be refused before anything is computed with them.
+    func testImpossibleNumbersInAHeaderAreRefused() throws {
+        for (index, count) in [(0, 40_000_000), (0, Int(UInt32.max)), (Int(UInt32.max), 1)] {
+            let data = MotionFile.header(index: index, count: count, firstT: 0, crc32: 1) + Data(count: 64)
+            XCTAssertThrowsError(try MotionFile.decode(data), "\(index), \(count)") { XCTAssertTrue($0 is MotionFileError) }
+        }
+        // The number of a chunk that was still open does not matter: the samples count.
+        let open = MotionFile.header(index: Int(UInt32.max), count: 0, firstT: 0, crc32: 0) + MotionFile.payload(samples(5))
+        XCTAssertEqual(try MotionFile.decode(open).count, 5)
+        try FileManager.default.createDirectory(at: motion, withIntermediateDirectories: true)
+        try open.write(to: chunk(0))
+        XCTAssertEqual(try MotionChunkWriter.recover(directory: session, sessionID: id, sampleRate: 100).chunks.map(\.index), [0])
+    }
+
     func testFrameTimes() throws {
         let times = [10.5, 10.516, 10.533]
         let file = FrameTimes.encode(times)

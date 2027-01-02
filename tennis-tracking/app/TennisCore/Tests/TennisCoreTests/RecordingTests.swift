@@ -296,6 +296,98 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(items.map(\.gapCount), [1])
     }
 
+    /// The first sample comes a moment after Start. That moment is no lack of samples.
+    func testALateFirstSampleIsNoLackOfSamples() async throws {
+        let info = try session()
+        let writer = try MotionChunkWriter(directory: store.directory(info.sessionID), sessionID: info.sessionID, sampleRate: 100)
+        let progress = Box<RecordingProgress>()
+        let pipeline = RecordingPipeline(writer: writer, interval: 0.1, onProgress: { progress.add($0) }, onFailure: { _ in })
+        pipeline.start()
+        let first = ProcessInfo.processInfo.systemUptime + 0.3
+        var sent = 0
+        while sent < 70 {
+            try await Task.sleep(nanoseconds: 5_000_000)
+            while sent < 70, first + Double(sent) / 100 <= ProcessInfo.processInfo.systemUptime {
+                pipeline.buffer.append(t: first + Double(sent) / 100, acc: .zero, gyro: .zero, gravity: .zero, quaternion: (0, 0, 0, 1))
+                sent += 1
+            }
+        }
+        _ = try await pipeline.finish()
+        let judged = progress.values.filter { $0.sampleCount > 0 }
+        XCTAssertGreaterThan(judged.count, 3)
+        // A busy machine delivers late, so this is less strict than the warning itself; counted from Start it would begin below 50.
+        XCTAssertTrue(judged.allSatisfy { $0.rateHz == 0 || $0.rateHz > 75 }, "\(judged.map(\.rateHz))")
+        XCTAssertGreaterThan(judged.last?.rateHz ?? 0, 75)
+    }
+
+    func testOneSampleTellsNoRate() {
+        var progress = RecordingProgress()
+        progress.sampleCount = 1
+        XCTAssertEqual(RecordingIssue.all(progress: progress, isStalled: false, camera: nil, isBatteryLow: false), [])
+    }
+
+    /// Swings are told to the iPhone as so many seconds before now. While the sensor stands still they must not seem to move on.
+    func testTimeGoesOnWhileTheSensorStandsStill() async throws {
+        let info = try session()
+        let writer = try MotionChunkWriter(directory: store.directory(info.sessionID), sessionID: info.sessionID, sampleRate: 100)
+        let pipeline = RecordingPipeline(writer: writer, timeShift: 1000, onProgress: { _ in }, onFailure: { _ in })
+        let start = pipeline.now
+        XCTAssertEqual(start, ProcessInfo.processInfo.systemUptime + 1000, accuracy: 0.1)
+        var paused = PausedPlay()
+        paused.pause(at: Date().timeIntervalSince1970 - 60)
+        var seen: [Double] = []
+        for _ in 0..<5 {
+            try await Task.sleep(nanoseconds: 120_000_000)
+            let unix = Date().timeIntervalSince1970
+            let swings = RecentSwings([start - 25, start - 5], until: start).moved(by: unix - pipeline.now).times
+            seen.append(swings[0])
+            XCTAssertFalse(paused.add(swings, now: unix), "two swings stay two")
+        }
+        XCTAssertEqual(seen[0], try XCTUnwrap(seen.last), accuracy: 0.1)
+    }
+
+    /// Going on that fails leaves the session as it was. Otherwise the Watch records into it by itself at the next raise of the wrist.
+    func testGoingOnThatFailsIsTakenBack() throws {
+        let info = try session()
+        try record(info, seconds: 2)
+        let clock = ClockAnchor(unix: 1_000, uptime: 0)
+        var stopped = RecordingState(isOpen: false, clock: clock)
+        stopped.stoppedByPlayer = true
+        func state() throws -> RecordingState? { try store.read(RecordingState.self, RecordingState.fileName, session: info.sessionID) }
+        func resumes() throws -> Bool {
+            try XCTUnwrap(state()).shouldResume(lastT: MotionChunkWriter.lastTime(directory: store.directory(info.sessionID)), unix: 1_060)
+        }
+
+        try store.write(stopped, RecordingState.fileName, session: info.sessionID)
+        let opening = try SessionOpening(info.sessionID, clock: clock, in: store)
+        XCTAssertEqual(try state(), RecordingState(isOpen: true, clock: clock))
+        XCTAssertTrue(try resumes(), "a crash from here on goes on by itself")
+        try opening.takeBack()
+        XCTAssertEqual(try state(), stopped)
+        XCTAssertFalse(try resumes())
+        XCTAssertFalse(try XCTUnwrap(state()).mayGoOn(byPlayer: false))
+
+        // One that a crash cut off is tried again.
+        try store.write(RecordingState(isOpen: true, clock: clock), RecordingState.fileName, session: info.sessionID)
+        try SessionOpening(info.sessionID, clock: clock, in: store).takeBack()
+        XCTAssertTrue(try resumes())
+    }
+
+    func testACutRecordingGoesOnWithLittleBattery() {
+        let rule = StartRule(minBattery: 0.10, minFreeBytes: 100, minFreeBytesAfterCut: 20)
+        func lack(_ battery: Double?, _ free: Int64?, charging: Bool = false, cut: Bool = false) -> StartRule.Lack? {
+            rule.lack(battery: battery, isCharging: charging, freeBytes: free, wasCutOff: cut)
+        }
+        XCTAssertNil(lack(0.10, 100))
+        XCTAssertNil(lack(nil, nil), "the system does not say")
+        XCTAssertEqual(lack(0.08, 500), .battery)
+        XCTAssertNil(lack(0.08, 500, charging: true))
+        XCTAssertNil(lack(0.08, 500, cut: true), "a running recording goes on to the last percent as well")
+        XCTAssertEqual(lack(0.5, 99), .storage)
+        XCTAssertNil(lack(0.01, 20, cut: true))
+        XCTAssertEqual(lack(0.5, 19, cut: true), .storage)
+    }
+
     func testClockAnchorAndResumeWindow() {
         let anchor = ClockAnchor(unix: 1_000_000, uptime: 500)
         XCTAssertEqual(anchor.shift(unix: 1_000_100, uptime: 600), 0)

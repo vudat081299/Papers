@@ -64,7 +64,8 @@ public enum MotionFile {
             guard Int(headerBytes) == headerSize, absent.isSubset(of: .all), Int(sampleBytes) == sampleSize(without: absent) else {
                 throw MotionFileError.unsupportedLayout
             }
-            return Header(chunkIndex: Int(integer(raw, 12) as UInt32), count: Int(integer(raw, 16) as UInt32),
+            // An `Int` has 32 bits on some Watches, and a damaged file can hold any number.
+            return Header(chunkIndex: Int(clamping: integer(raw, 12) as UInt32), count: Int(clamping: integer(raw, 16) as UInt32),
                           firstT: Double(bitPattern: integer(raw, 20)), crc32: integer(raw, 28), absent: absent)
         }
     }
@@ -79,7 +80,8 @@ public enum MotionFile {
 
     private static func check(_ data: Data, _ header: Header) throws {
         let body = data.count - headerSize
-        guard body == header.count * header.sampleSize else {
+        // Not a product, which may not fit into 32 bits.
+        guard header.count == body / header.sampleSize, body % header.sampleSize == 0 else {
             throw MotionFileError.countMismatch(expected: header.count, found: body / header.sampleSize)
         }
         let found = CRC32.checksum(data.dropFirst(headerSize))

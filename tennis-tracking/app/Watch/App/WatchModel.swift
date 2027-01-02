@@ -73,7 +73,7 @@ final class WatchModel {
     /// After a crash or a kill during play: go on with the same session without being asked.
     private func resumeInterrupted() async {
         guard isIdle, let info = await Recorder.interrupted(in: store), isIdle,
-              await record(info, resuming: true, canAsk: false).ok else { return }
+              await record(info, resuming: true, canAsk: false, wasCutOff: true).ok else { return }
         notice = "App vừa bị ngắt và đang ghi tiếp buổi này. Đoạn bị ngắt không có số đo."
     }
 
@@ -155,12 +155,12 @@ final class WatchModel {
         if resume, !exists(remote.sessionID) {
             return LinkReply(ok: false, reason: "Watch không còn giữ buổi này.", code: LinkReply.gone)
         }
-        if let state = (try? store.read(RecordingState.self, RecordingState.fileName, session: remote.sessionID)) ?? nil,
-           !state.mayGoOn(byPlayer: byPlayer) {
+        let state = (try? store.read(RecordingState.self, RecordingState.fileName, session: remote.sessionID)) ?? nil
+        if let state, !state.mayGoOn(byPlayer: byPlayer) {
             return LinkReply(ok: false, reason: "Bạn đã bấm Stop trên Watch. Muốn ghi tiếp buổi này thì bấm Thử lại.")
         }
         let resuming = exists(remote.sessionID)
-        let reply = await record(remote, resuming: resuming, canAsk: false)
+        let reply = await record(remote, resuming: resuming, canAsk: false, wasCutOff: state?.isOpen == true)
         guard reply.ok else { return reply }
         // Only the clock of a camera needs the claps. A session that goes on has had them.
         if !resuming, phone.films(remote.sessionID), !phone.isPaused(during: remote.sessionID) { claps.begin() }
@@ -168,7 +168,8 @@ final class WatchModel {
         return reply
     }
 
-    private func record(_ given: SessionInfo, resuming: Bool, canAsk: Bool) async -> LinkReply {
+    /// `wasCutOff`: the app was closed in the middle of this recording.
+    private func record(_ given: SessionInfo, resuming: Bool, canAsk: Bool, wasCutOff: Bool = false) async -> LinkReply {
         var info = given
         info.watchModel = Device.model
         let before = problem
@@ -181,7 +182,7 @@ final class WatchModel {
         sendStatus()
         do {
             device = .current()
-            try await recorder.checkBeforeStart(device, canAsk: canAsk)
+            try await recorder.checkBeforeStart(device, canAsk: canAsk, wasCutOff: wasCutOff)
             try await begin(info, resuming: resuming)
         } catch {
             recording = nil

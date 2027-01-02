@@ -13,6 +13,7 @@ public final class RecordingPipeline: @unchecked Sendable {
     // Touched only on `queue`.
     private var timer: DispatchSourceTimer?
     private var unsaved: [MotionSample] = []
+    /// Empty until the first sample: the sensor needs a moment, and that is no lack of samples.
     private var history: [(time: Double, count: Int)] = []
     private var lastArrival = 0.0
     private var hasFailed = false
@@ -49,9 +50,7 @@ public final class RecordingPipeline: @unchecked Sendable {
     public func start() {
         queue.async { [self] in
             guard timer == nil else { return }
-            let now = ProcessInfo.processInfo.systemUptime
-            lastArrival = now
-            history = [(now, 0)]
+            lastArrival = ProcessInfo.processInfo.systemUptime
             let timer = DispatchSource.makeTimerSource(queue: queue)
             timer.schedule(deadline: .now() + interval, repeating: interval, leeway: .milliseconds(50))
             timer.setEventHandler { [weak self] in self?.tick() }
@@ -62,6 +61,9 @@ public final class RecordingPipeline: @unchecked Sendable {
             writer.onChunkClosed = onChunkClosed
         }
     }
+
+    /// This moment in session time. It goes on while the sensor stands still: whatever is told as so long ago would seem to move otherwise.
+    public var now: Double { sessionTime(ProcessInfo.processInfo.systemUptime) }
 
     /// The time in the session for a time of the sensor, like the ones given to `buffer`.
     public func sessionTime(_ t: Double) -> Double { t + buffer.timeShift }
@@ -196,7 +198,7 @@ public final class RecordingPipeline: @unchecked Sendable {
             return
         }
         keepJolts(until: swings.knownUntil)
-        history.append((ProcessInfo.processInfo.systemUptime, buffer.receivedCount))
+        if !history.isEmpty { history.append((ProcessInfo.processInfo.systemUptime, buffer.receivedCount)) }
         if history.count > 6 { history.removeFirst(history.count - 6) }
         onProgress(currentProgress())
     }
@@ -204,8 +206,9 @@ public final class RecordingPipeline: @unchecked Sendable {
     /// Moves new samples from the sensor's side to this one, where there is time to look at them.
     private func take() {
         let batch = buffer.drain()
-        guard !batch.isEmpty else { return }
+        guard let first = batch.first, let last = batch.last else { return }
         lastArrival = ProcessInfo.processInfo.systemUptime
+        if history.isEmpty { history = [(lastArrival - max(0, last.t - first.t), 1)] }
         unsaved += batch
         swings.add(batch)
         claps?.onSamples(batch)

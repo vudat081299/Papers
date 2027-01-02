@@ -19,6 +19,11 @@ def block(id: str, kind: str, placement: str, channels: list[dict], *, maker=Non
     return {"id": id, "kind": kind, "maker": maker, "model": model, "os": os, "placement": placement, "axes": axes, "note": note, "channels": channels}
 
 
+def worn(device: dict, wrist: str) -> dict:
+    """The manifest knows only the wrist that was set when the recording began; `watch_wrist` of the session can be corrected later."""
+    return device | {"placement": f"{wrist}_wrist"} if device["placement"] in ("right_wrist", "left_wrist") else device
+
+
 def measures(session: Session, name: str) -> bool:
     """Recordings from before the block come from an Apple Watch, which measures every kind of motion."""
     device = (session.manifest() or {}).get("device")

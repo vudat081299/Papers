@@ -56,6 +56,38 @@ def motion(rng) -> dict:
             "crc32": zlib.crc32(data[32:]), "gaps": formats.find_gaps(s)}
 
 
+def recovery(rng) -> dict:
+    """Files that a cut-off recording leaves behind, and what is still of use in them."""
+    s = _random_samples(rng, np.round(1234.5 + np.arange(24) * 0.01, 6))
+    closed, zeros = formats.encode_motion(s[:12], 0), bytes(64 * 3)
+    no_time, back = s[12:].copy(), s[12:].copy()
+    no_time["t"][5], back["t"][7] = np.nan, s["t"][15]
+    cases = []
+
+    def add(name, kept, *files):
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / "motion").mkdir()
+            for i, data in enumerate(files):
+                formats.chunk_path(root, i).write_bytes(data)
+            m, left = formats.recover_motion(Path(root), "s"), formats.read_motion(Path(root))
+        assert left.tobytes() == s[:kept].tobytes(), name
+        cases.append({"name": name, "files": [base64.b64encode(data).decode() for data in files],
+                      "expected": {k: m[k] for k in ("sample_count", "first_t", "last_t", "gaps")} | {"chunks": [[c["count"], c["crc32"]] for c in m["chunks"]]}})
+
+    def left_open(samples, index=1):
+        return formats.encode_motion(samples, index, closed=False)
+
+    add("between two writes", 24, closed, left_open(s[12:]))
+    add("in the middle of a sample", 23, closed, left_open(s[12:])[:-10])
+    add("zeros after the last sample", 24, closed, left_open(s[12:]) + zeros + bytes(10))
+    add("zeros after the last sample of the only chunk", 9, left_open(s[:9], 0) + zeros)
+    add("zeros between samples", 18, closed, left_open(s[12:18]) + zeros + left_open(s[18:])[32:])
+    add("nothing but zeros in the last chunk", 12, closed, left_open(s[:0]) + zeros)
+    add("a time that is no number", 17, closed, left_open(no_time))
+    add("a time that goes back", 19, closed, left_open(back))
+    return {"cases": cases}
+
+
 def peaks(rng) -> dict:
     cases = []
 
@@ -542,7 +574,7 @@ def web_folder(given: dict, root: Path) -> formats.Session:
     return formats.Session(folder)
 
 
-def _web_input(rng, number: int, t0: float, length: float, strokes: list, holes, *, wrist: str, clock: dict, away=(), marks=()) -> dict:
+def _web_input(rng, number: int, t0: float, length: float, strokes: list, holes, *, wrist: str, clock: dict, hand="right", away=(), marks=()) -> dict:
     """`strokes`: (seconds, kind of the model or None when the player added it, confidence, label, outcome).
     Label: a kind, "deleted" or None. `holes`: no samples there. `away`: nobody seen there."""
     session_id = str(uuid.UUID(int=0x3EB_000 + number))
@@ -581,7 +613,7 @@ def _web_input(rng, number: int, t0: float, length: float, strokes: list, holes,
     s = np.zeros(len(t), dtype=formats.SAMPLE)
     s["t"], s["seq"] = t, np.arange(len(t))
     return {
-        "session": {"schema": config.SCHEMA, "session_id": session_id, "player_id": "synthetic-1", "racket_hand": "right", "watch_wrist": wrist,
+        "session": {"schema": config.SCHEMA, "session_id": session_id, "player_id": "synthetic-1", "racket_hand": hand, "watch_wrist": wrist,
                     "started_at": f"2026-01-0{number}T08:00:00Z", "watch_model": "synthetic", "phone_model": "synthetic", "drill": "synthetic"},
         "manifest": {"session_id": session_id, "sample_rate": 40.0, "sample_count": len(t), "first_t": float(t[0]), "last_t": float(t[-1]),
                      "gaps": formats.find_gaps(s), "marks": [round(t0 + m, 3) for m in marks], "chunks": []},
@@ -649,11 +681,14 @@ def web_export(rng) -> dict:
     second = _web_input(rng, 2, 9100.5, 14.0, [(3.2, "forehand", 0.71, None, "in"), (6.75, "unknown", 0.44, "backhand", "net"), (10.4, None, None, "forehand", "out")],
                         holes=[(8.0, 8.4)], wrist="left", clock={"a": 1.0, "b": 0.0, "status": "failed"}, marks=[7.5])
     first, third = _with_devices(first), _film_only(rng, 3)
+    # Begun on the Watch, which did not know yet that the player is left-handed.
+    fourth = _web_input(rng, 4, 700.5, 6.0, [(2.5, "forehand", 0.9, None, "in")], holes=[(5.0, 5.1)], hand="left", wrist="left", clock={"a": 1.0, "b": 12.0, "status": "ok"}) | {"outcomes": [], "blocks": []}
+    fourth["manifest"]["device"] = first["manifest"]["device"]
     with tempfile.TemporaryDirectory() as root:
-        sessions = [web_folder(given, root) for given in (first, second, third)]
+        sessions = [web_folder(given, root) for given in (first, second, third, fourth)]
         expected = webexport.export(sessions, exported_at="2026-01-03T08:00:00Z", web_player=WEB_PLAYER)
-    a, b, c = expected["sessions"]
-    for given, session in zip((first, second, third), (a, b, c)):
+    a, b, c, d = expected["sessions"]
+    for given, session in zip((first, second, third, fourth), (a, b, c, d)):
         given["filmed"] = [s["id"] for s in session["strokes"] if s["filmed"]]
     assert [(s["kind"], s["outcome"]) for s in a["strokes"] if not s["filmed"]] == [("backhand_volley", None)] and not second["filmed"]
     curves = [s["curve"] for s in a["strokes"]]
@@ -666,12 +701,13 @@ def web_export(rng) -> dict:
     assert None in pulses and 98 in pulses and a["energy_kcal"] == 42 and a["distance_watch_m"] == 813 and a["film_paused_s"] is None and len(a["devices"]) == 2 and a["plays"] and a["film_s"] > 0
     assert (b["devices"], b["heart"], b["energy_kcal"], b["distance_watch_m"], b["plays"], b["film_s"]) == ([], None, None, None, None, None)
     assert c["strokes"] == [] and c["duration_s"] is None and c["film_paused_s"] == 12.346 and c["sync_status"] is None and [p["sure"] for p in c["plays"]] == [True, False, True, False] and c["track"]
+    assert first["manifest"]["device"]["placement"] == "right_wrist" and [x["devices"][0]["placement"] for x in (a, d)] == ["right_wrist", "left_wrist"] and d["measures_swing"]
     assert expected["answers"]["miss"]["n"] > 0 and expected["answers"]["trials"][0]["blocks_done"] > 0
     return {
         "note": "Synthetic. input.sessions[i]: `session`, `manifest`, `sync`, `strokes`, `labels`, `outcomes`, `positions`, `blocks` are the whole JSON files of one "
                 "folder, `film` and `plays` too when the session has them; `frames` are some times of its pictures (video clock), `filmed` the strokes between them; a session filmed without a Watch has no `manifest`, `sync`, `strokes`, `samples`. `samples` holds columns t (s, Watch clock) and gyro_x, gyro_y, gyro_z (rad/s), every other channel is 0 and `manifest.chunks` is empty. "
                 "`expected` is the exported file for all of input.sessions; `exported_at` and `source` differ by writer.",
-        "input": {"web_player": WEB_PLAYER, "sessions": [first, second, third]}, "expected": expected,
+        "input": {"web_player": WEB_PLAYER, "sessions": [first, second, third, fourth]}, "expected": expected,
     }
 
 
@@ -877,7 +913,7 @@ def health_cases(rng) -> dict:
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
             "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans,
             "web-export": web_export, "hands": hand_cases, "plays": play_cases, "wrist": wrists, "groups": group_cases, "advice": advice_cases,
-            "health": health_cases}
+            "health": health_cases, "recovery": recovery}
 
 
 def write_all(directory: Path) -> list[Path]:

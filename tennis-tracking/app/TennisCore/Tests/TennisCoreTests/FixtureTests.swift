@@ -42,6 +42,33 @@ final class FixtureTests: XCTestCase {
         assertClose([gaps.map(\.seconds)], [fixture.gaps.map(\.seconds)], "gaps")
     }
 
+    /// Both sides keep the same samples of a recording that was cut off, and the Watch knows when it ended before it touches the files.
+    func testRecovery() throws {
+        struct Expected: Decodable { let sample_count: Int; let first_t, last_t: Double; let gaps: [MotionGap]; let chunks: [[UInt32]] }
+        struct Case: Decodable { let name: String; let files: [String]; let expected: Expected }
+        struct Fixture: Decodable { let cases: [Case] }
+        for item in try load(Fixture.self, "recovery.json").cases {
+            let session = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            let folder = session.appendingPathComponent("motion")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: session) }
+            let files = try item.files.map { try XCTUnwrap(Data(base64Encoded: $0)) }
+            for (index, data) in files.enumerated() { try data.write(to: folder.appendingPathComponent(MotionFile.fileName(index))) }
+
+            XCTAssertEqual(MotionChunkWriter.lastTime(directory: session), item.expected.last_t, item.name)
+            let manifest = try MotionChunkWriter.recover(directory: session, sessionID: "s", sampleRate: 100)
+            XCTAssertEqual(manifest.sampleCount, item.expected.sample_count, item.name)
+            XCTAssertEqual([manifest.firstT, manifest.lastT], [item.expected.first_t, item.expected.last_t], item.name)
+            XCTAssertEqual(manifest.gaps, item.expected.gaps, item.name)
+            XCTAssertEqual(manifest.chunks.map { [UInt32($0.count), $0.crc32] }, item.expected.chunks, item.name)
+
+            // Nothing that was read is thrown away for good.
+            let whole = try MotionFile.decode(XCTUnwrap(files.last)).count + (files.count > 1 ? MotionFile.decode(files[0]).count : 0)
+            let aside = folder.appendingPathComponent(MotionFile.fileName(files.count - 1) + ".corrupt")
+            XCTAssertEqual(try? Data(contentsOf: aside), whole > item.expected.sample_count ? files.last : nil, item.name)
+        }
+    }
+
     func testPeaks() throws {
         struct Fixture: Decodable { struct Case: Decodable { let name: String; let t, dps: [Double]; let expected: [Int] }; let cases: [Case] }
         let cases = try load(Fixture.self, "peaks.json").cases

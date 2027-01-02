@@ -117,7 +117,7 @@ def export_session(session: Session, rows: list[ShotRow], web_player: str | None
         "curve_from_s": config.WEB_CURVE_FROM_S, "curve_step_s": config.WEB_CURVE_STEP_S,
         "wrist_from_s": config.WEB_WRIST_FROM_S, "wrist_step_s": config.WEB_WRIST_STEP_S,
         "track": path(t_seen, points, to_session) if placed else None, "blocks": blocks,
-        "devices": [{k: v for k, v in d["device"].items() if k != "id"} for d in (manifest, film) if d and d.get("device")],
+        "devices": [{k: v for k, v in devices.worn(d["device"], session.info["watch_wrist"]).items() if k != "id"} for d in (manifest, film) if d and d.get("device")],
         "heart": {"t": [rounded(r["t"] - start, 3) for r in readings], "bpm": [r["bpm"] for r in readings]} if readings else None,
         "energy_kcal": rounded((manifest or {}).get("energy_kcal"), 0), "distance_watch_m": rounded((manifest or {}).get("distance_m"), 0),
         "plays": [{"start_s": rounded(to_session(p["start_t"]), 3), "end_s": rounded(to_session(p["end_t"]), 3), "sure": p["sure"]} for p in found_plays["plays"]]

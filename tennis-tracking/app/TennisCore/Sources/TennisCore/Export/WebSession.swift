@@ -49,6 +49,13 @@ extension SessionHealth {
                   distanceWatchM: effort.distanceWatchM, track: effort.track, hrMax: hrMax)
     }
 
+    /// Of a session that came from the web.
+    public init(web: WebSession, hrMax: Int?) {
+        self.init(playedS: Self.played(durationS: web.durationS, gapS: web.gapS, filmS: web.filmS, filmPausedS: web.filmPausedS),
+                  energyKcal: web.energyKcal, heart: web.heart.map { zip($0.t, $0.bpm).map(HeartReading.init) } ?? [],
+                  distanceWatchM: web.distanceWatchM, track: web.track, hrMax: hrMax)
+    }
+
     /// The Watch records during a pause of the camera, too, so its time comes first.
     static func played(durationS: Double?, gapS: Double?, filmS: Double?, filmPausedS: Double?) -> Double? {
         (durationS.map { $0 - (gapS ?? 0) } ?? filmS.map { $0 - (filmPausedS ?? 0) }).map { max(0, $0) }

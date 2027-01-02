@@ -10,6 +10,7 @@ final class Recorder {
     private let workout = WorkoutKeeper()
     private var pipeline: RecordingPipeline?
     private var clock: ClockAnchor?
+    private var opening: SessionOpening?
     private var live: LiveSender?
     private var lastBPM: Int?
 
@@ -30,12 +31,14 @@ final class Recorder {
         do { try await workout.requestPermission() } catch { Log.fail(.workout, "ask for Health", error) }
     }
 
-    func checkBeforeStart(_ device: DeviceStatus, canAsk: Bool) async throws {
+    /// `wasCutOff`: see `StartRule`.
+    func checkBeforeStart(_ device: DeviceStatus, canAsk: Bool, wasCutOff: Bool) async throws {
         guard sensor.isAvailable else { throw RecorderProblem.noMotionSensor }
         guard workout.isAvailable else { throw RecorderProblem.healthUnavailable }
-        if let free = device.freeBytes, free < RecorderLimits.minFreeBytesToStart { throw RecorderProblem.storageLow }
-        if let battery = device.battery, battery < RecorderLimits.minBatteryToStart, !device.isCharging {
-            throw RecorderProblem.batteryLow
+        switch RecorderLimits.start.lack(battery: device.battery, isCharging: device.isCharging, freeBytes: device.freeBytes, wasCutOff: wasCutOff) {
+        case .storage: throw RecorderProblem.storageLow
+        case .battery: throw RecorderProblem.batteryLow
+        case nil: break
         }
         if workout.permission == .notDetermined {
             guard canAsk else { throw RecorderProblem.healthNotAsked }
@@ -74,10 +77,11 @@ final class Recorder {
                onFailure: @escaping @Sendable (RecorderProblem) -> Void) async throws -> [Double] {
         let pipeline: RecordingPipeline
         let clock: ClockAnchor
+        let opening: SessionOpening
         let device = DeviceInfo.thisWatch(wrist: info.watchWrist)
         do {
-            (pipeline, clock) = try await Self.makePipeline(info, resuming: resuming, device: device, store: store, onChunkClosed: onChunkClosed,
-                                                            onProgress: onProgress) { error in
+            (pipeline, clock, opening) = try await Self.makePipeline(info, resuming: resuming, device: device, store: store, onChunkClosed: onChunkClosed,
+                                                                     onProgress: onProgress) { error in
                 Log.fail(.writer, "write samples", error)
                 onFailure(.writing(error))
             }
@@ -89,6 +93,7 @@ final class Recorder {
         }
         self.pipeline = pipeline
         self.clock = clock
+        self.opening = opening
         workout.onHeart = { [weak self] date, bpm in self?.addHeart(at: date, bpm: bpm) }
         workout.onEnergy = { [weak self] in self?.pipeline?.setEnergy($0) }
         workout.onDistance = { [weak self] in self?.pipeline?.setDistance($0) }
@@ -117,7 +122,7 @@ final class Recorder {
     private nonisolated static func makePipeline(_ info: SessionInfo, resuming: Bool, device: DeviceInfo, store: SessionStore,
                                                  onChunkClosed: @escaping @Sendable (MotionChunkInfo) -> Void,
                                                  onProgress: @escaping @Sendable (RecordingProgress) -> Void,
-                                                 onFailure: @escaping @Sendable (Error) -> Void) async throws -> (RecordingPipeline, ClockAnchor) {
+                                                 onFailure: @escaping @Sendable (Error) -> Void) async throws -> (RecordingPipeline, ClockAnchor, SessionOpening) {
         let (id, folder) = (info.sessionID, store.directory(info.sessionID))
         let (unix, uptime) = (Date().timeIntervalSince1970, ProcessInfo.processInfo.systemUptime)
         var clock = ClockAnchor(unix: unix, uptime: uptime)
@@ -134,9 +139,10 @@ final class Recorder {
         let writer = resuming
             ? try MotionChunkWriter(resuming: folder, sessionID: id, sampleRate: TennisConfig.sampleRate, device: device)
             : try MotionChunkWriter(directory: folder, sessionID: id, sampleRate: TennisConfig.sampleRate, device: device)
-        try store.write(RecordingState(isOpen: true, clock: clock), RecordingState.fileName, session: id)
+        let opening = try SessionOpening(id, clock: clock, in: store)
         if resuming { Log.note(.writer, "goes on after \(writer.sampleCount) samples, clock shift \(shift)") }
-        return (RecordingPipeline(writer: writer, timeShift: shift, onChunkClosed: onChunkClosed, onProgress: onProgress, onFailure: onFailure), clock)
+        let pipeline = RecordingPipeline(writer: writer, timeShift: shift, onChunkClosed: onChunkClosed, onProgress: onProgress, onFailure: onFailure)
+        return (pipeline, clock, opening)
     }
 
     /// Health gives real time and the samples count the seconds since the Watch started, so go back from now by the age of the reading.
@@ -164,10 +170,10 @@ final class Recorder {
     }
 
     /// This moment in session time, `nil` when nothing is recorded.
-    var now: Double? { pipeline?.sessionTime(sensor.now) }
+    var now: Double? { pipeline?.now }
 
     /// Returns the session time of the mark.
-    func mark() -> Double? { pipeline?.mark(at: sensor.now) }
+    func mark() -> Double? { pipeline?.mark(at: ProcessInfo.processInfo.systemUptime) }
 
     func listenForClaps(_ onChange: @escaping @Sendable (ClapListener.Rhythm) -> Void) { pipeline?.listenForClaps(onChange) }
     func stopListening() { pipeline?.stopListening() }
@@ -199,6 +205,8 @@ final class Recorder {
 
     /// Lets go of a recording that did not get under way.
     func abandon() async {
+        // First, like in `finish`.
+        do { try opening?.takeBack() } catch { Log.fail(.writer, "note that the session did not go on", error) }
         await sensor.stop()
         _ = try? await pipeline?.finish()
         letGo()
@@ -206,7 +214,7 @@ final class Recorder {
     }
 
     private func letGo() {
-        (pipeline, clock, live, lastBPM) = (nil, nil, nil, nil)
+        (pipeline, clock, opening, live, lastBPM) = (nil, nil, nil, nil, nil)
         (workout.onHeart, workout.onEnergy, workout.onDistance) = (nil, nil, nil)
     }
 }
