@@ -87,7 +87,7 @@ public struct RecordingState: Codable, Equatable, Sendable {
 public struct RecordingProgress: Equatable, Sendable {
     /// Samples safely on disk.
     public var sampleCount = 0
-    /// Samples a second over the last few seconds of real time.
+    /// Samples a second over the last few seconds of real time, counted from the first sample. 0 while there are fewer than two.
     public var rateHz = 0.0
     public var gapCount = 0
     /// Total length of the gaps.

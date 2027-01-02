@@ -124,6 +124,7 @@
 .tt-p__body:has(~ .tt-nav) > .tt-hero { padding-top: 104px; }
 .tt-title > h4 { margin-top: 3px; font: 700 31px/1.1 var(--sans); letter-spacing: -.035em; text-wrap: balance; }
 .tt-title > b { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
+.tt-title span > svg { display: inline-block; margin-right: 5px; vertical-align: -3px; }
 .tt-title b > svg { display: inline-block; margin-left: 4px; }
 .tt .tt-glass, .tt .tt-key { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--tt-glass); color: var(--tt-white); }
 .tt-nav { --ring: var(--tt-white); position: absolute; z-index: 4; top: 48px; left: 14px; right: 14px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; color: var(--tt-white); font-size: 16px; font-weight: 650; text-align: center; }
@@ -227,25 +228,27 @@
 .tt-cell--stroke > svg:first-child { justify-self: center; }
 .tt-cell--stroke b { display: block; }
 .tt-cell--stroke b svg { display: inline-block; margin-left: 7px; }
-.tt-sess { display: grid; grid-template-columns: 64px 1fr; align-items: start; gap: 12px; padding: 12px 16px; }
+.tt-sess { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 12px; padding: 12px 16px; }
 .tt-panel > .tt-sess { --lead: 92px; }
 .tt-panel > .tt-cell { --lead: 58px; }
 .tt-panel > .tt-cell--plain { --lead: 16px; }
 .tt-panel > .tt-cell--stroke { --lead: 52px; }
-.tt .tt-sess > .tt-still { width: 64px; height: 42px; border-radius: 12px; }
+.tt .tt-sess > .tt-still { width: 64px; height: 48px; border-radius: 12px; }
 .tt .tt-still--court { background: var(--tt-night-glow); }
 .tt-sess > span:last-child { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
-.tt-sess > span > span:not(.tt-tags) { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; }
+.tt-sess > span > span { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; }
 .tt .tt-panel .tt-sess b { overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
 .tt-sess > span > span:first-child > b:first-child { min-width: 0; }
 .tt-sess > span > span:first-child { flex-wrap: nowrap; column-gap: 6px; }
 .tt-sess > span > span > :last-child:not(:first-child) { flex: none; white-space: nowrap; }
-.tt-sess > span > .tt-tags { margin-top: 6px; }
+.tt-sess .tt-num { color: var(--tt-faint); font-size: 14px; }
+.tt-marks { display: flex; align-self: center; gap: 6px; }
+.tt-marks i { position: relative; display: flex; }
 .tt-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tt-cap { display: flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 14px; background: var(--tt-tile); color: var(--tt-faint); font-size: 13px; font-weight: 650; white-space: nowrap; }
 .tt-cap.is-on { background: color-mix(in srgb, var(--tt-good) 16%, transparent); color: var(--tt-good); }
 .tt-cap i { position: relative; display: flex; }
-.tt-cap:not(.is-on) i::after { content: ""; position: absolute; top: 50%; left: -1px; right: -1px; height: 1.5px; background: currentColor; transform: rotate(-40deg); }
+:is(.tt-cap:not(.is-on) i, .tt-marks .is-off)::after { content: ""; position: absolute; top: 50%; left: -1px; right: -1px; height: 1.5px; background: currentColor; transform: rotate(-40deg); }
 .tt-panel > .tt-cell--pick { --lead: 120px; }
 .tt .tt-cell--pick { display: grid; grid-template-columns: 92px 1fr; }
 .tt-cell--pick > span:last-child { display: grid; gap: 3px; min-width: 0; }

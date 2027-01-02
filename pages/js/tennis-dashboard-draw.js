@@ -5,7 +5,7 @@
   var TD = window.TD, U = TD.ui = {};
   U.KIND = {
     forehand: { label: 'Forehand', color: 'c5' }, backhand: { label: 'Backhand', color: 'c4' }, forehand_volley: { label: 'Forehand volley', color: 'kind-fv' },
-    backhand_volley: { label: 'Backhand volley', color: 'kind-bv' }, overhead: { label: 'Serve, smash', color: 'c3' }, unknown: { label: 'Unknown', color: 'ink-3' }
+    backhand_volley: { label: 'Backhand volley', color: 'kind-bv' }, overhead: { label: 'Serve, smash', many: 'serves, smashes', color: 'c3' }, unknown: { label: 'Unknown', color: 'ink-3' }
   };
   U.OUT = { in: 'In', net: 'Net', out: 'Out', unsure: 'Unsure', missing: 'Not recorded' };
   U.ZONE = { inside: 'Inside the court', near: '0–1 m behind the baseline', mid: '1–2 m behind the baseline', far: 'Over 2 m behind the baseline' };
@@ -25,12 +25,16 @@
   };
   U.int = function (n) { return Math.round(n).toLocaleString('en-US'); };
   U.pct = function (p) { return Math.round(p * 100) + '%'; };
+  /** Tỉ lệ vào sân đã đưa về cùng sức vung có thể ra ngoài 0–100%: phép so dùng số gốc, còn vẽ và ghi thì kẹp lại. */
+  U.within = function (p) { return p == null ? null : Math.min(1, Math.max(0, p)); };
   U.count = function (n, one, many) { return U.int(n) + ' ' + (n === 1 ? one : many || one + 's'); };
   U.clock = function (s) {
     s = Math.max(0, Math.round(s)); var m = Math.floor(s / 60), r = ('0' + s % 60).slice(-2);
     return m >= 60 ? Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2) + ':' + r : m + ':' + r;
   };
   function when(o) { var f = new Intl.DateTimeFormat('en-GB', o); return function (ms) { return f.format(ms); }; }
+  /** Cuộn tới phần vừa đổi vì một cú bấm. at: 'start' | 'nearest'. */
+  U.reveal = function (el, at, now) { el.scrollIntoView({ block: at, behavior: now || U.V.reduced ? 'auto' : 'smooth' }); };
   U.day = when({ day: 'numeric', month: 'short' });
   U.date = when({ day: 'numeric', month: 'short', year: 'numeric' });
   U.full = when({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -38,12 +42,14 @@
   U.hours = function (s) { var m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2); };
   U.vnTime = function (s) { var m = Math.round(s / 60); return m < 1 ? Math.round(s) + ' giây' : m < 60 ? m + ' phút' : Math.floor(m / 60) + ' giờ ' + m % 60 + ' phút'; };
   U.lower = function (kind) { return U.KIND[kind].label.toLowerCase(); };
+  U.lowers = function (kind) { return U.KIND[kind].many || U.lower(kind) + 's'; };
   U.depth = function (d) { return d <= 0 ? Math.abs(d).toFixed(1) + ' m inside the baseline' : d.toFixed(1) + ' m behind the baseline'; };
 
   /** Mọi chữ của một cú, cho thẻ số và trình đọc màn hình. */
+  U.pull = function (s) { var g = TD.wrist.pull(s); return g == null ? null : Math.round(g) + ' g'; };
   U.stroke = function (s) {
     return [U.KIND[s.kind].label + ' · ' + U.OUT[s.outcome], [
-      U.clock(s.t), s.swing == null ? null : U.int(s.swing) + ' °/s', s.run == null ? null : s.run.toFixed(1) + ' m/s', s.depth == null ? null : U.depth(s.depth),
+      U.clock(s.t), s.swing == null ? null : U.int(s.swing) + ' °/s', U.pull(s), s.run == null ? null : s.run.toFixed(1) + ' m/s', s.depth == null ? null : U.depth(s.depth),
       s.bpm == null ? null : s.bpm + ' bpm'
     ].filter(Boolean).join(' · ')].join('\n');
   };

@@ -7,7 +7,7 @@ Mỗi máy dùng riêng cũng được:
 |---|---|
 | chỉ iPhone | tìm các đoạn có bóng bằng tiếng, xem liền mạch; chưa có từng cú |
 | chỉ Watch, và iPhone để xem | từng cú, tốc độ vung, nhịp tim; xem trực tiếp trên iPhone lúc đang đánh |
-| cả hai | thêm video của từng cú, chỗ đứng, tốc độ chạy, và câu “hỏng khi nào” |
+| cả hai | thêm video của từng cú, chỗ đứng, tốc độ chạy, và câu “chạy thì có hỏng nhiều hơn không” |
 | cảm biến khác | nhập bản ghi bằng `import-recording`, xem `analysis/README.md`; chưa nối thẳng vào app |
 
 Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Papers/pages/tennis-tracking.html). Thư mục này là code.
@@ -74,7 +74,7 @@ App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích đư
 5. Watch gửi từng phút ngay trong lúc chơi. Sau Stop, mở trang Đồng bộ trên Watch cạnh iPhone tới khi báo “iPhone đã có đủ”. Đang dừng thì trang ấy nói vì sao; nút “Đồng bộ” chỉ gửi phần iPhone còn thiếu.
 6. Trên iPhone: chỉ ra mình trong hình, rồi chấm cú thuận, trái, vô-lê: chỉ bấm cú hỏng, cuối cùng xác nhận các cú còn lại đã vào. “Vào” là bóng nảy trong sân đơn, chạm vạch cũng tính.
 
-App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú và từ bốn buổi trở lên, để không kết luận sai do xem lại nhiều lần hay do một hôm khác thường.
+App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói còn thiếu gì. Câu so sánh (mất bóng ở đâu, chạy thì hỏng, cuối buổi đuối) chỉ tính lại ở mốc 240, 480, 960 cú rồi cứ thêm 960, và từ ba hay bốn buổi trở lên, để không kết luận sai do xem lại nhiều lần hay do một hôm khác thường.
 
 Máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay cầm vợt của một buổi, bấm “Đây không phải tôi” khi app bám nhầm người, sửa loại cú, thêm hoặc bỏ cú. Cú model không chắc được ghi “chưa rõ loại” để bạn tự gán; nhãn ấy dùng để dạy thêm được.
 

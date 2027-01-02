@@ -9,6 +9,7 @@ import shutil
 import socket
 import socketserver
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -58,6 +59,7 @@ class LocalServer:
         try:
             self._start()
         except BaseException:
+            self._tell()
             self.__exit__()
             raise
         return self
@@ -69,6 +71,13 @@ class LocalServer:
             process.terminate()
             process.wait(20)
         self.home.cleanup()
+
+    def _tell(self):
+        """What the servers said last, for whoever reads only the output of this run."""
+        for name in ("postgres", "auth", "rest"):
+            log = self.folder / f"{name}.log"
+            if log.exists():
+                print(f"--- {log.name}", *log.read_text(encoding="utf-8", errors="replace").splitlines()[-15:], sep="\n", file=sys.stderr)
 
     def sql(self, text: str, user: str = "supabase_admin") -> str:
         done = subprocess.run([self.bin / "psql", "-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
@@ -122,7 +131,7 @@ class LocalServer:
         self._spawn([self.bin / "postgres", "-D", data, "-p", str(self.port + 1), "-k", "", "-c", "listen_addresses=127.0.0.1"],
                     "postgres", cwd="/", **user)
         ready = [self.bin / "pg_isready", "-q", "-h", "127.0.0.1", "-p", str(self.port + 1)]
-        _until(lambda: subprocess.run(ready).returncode == 0, "Postgres")
+        until(lambda: subprocess.run(ready).returncode == 0, "Postgres")
         subprocess.run([self.bin / "createdb", "-h", "127.0.0.1", "-p", str(self.port + 1), "-U", "supabase_admin", "local"], check=True)
 
     def _auth_settings(self) -> dict:
@@ -160,10 +169,10 @@ class LocalServer:
                 return error.code in good
             except OSError:
                 return False
-        _until(answers, path)
+        until(answers, path)
 
 
-def _until(ready, what: str, seconds: float = 40):
+def until(ready, what: str, seconds: float = 40):
     end = time.monotonic() + seconds
     while not ready():
         if time.monotonic() > end:

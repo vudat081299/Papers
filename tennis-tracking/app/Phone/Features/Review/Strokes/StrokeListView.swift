@@ -21,19 +21,23 @@ struct StrokeListView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .screenBackground()
-            .safeAreaInset(edge: .bottom, spacing: 0) { StrokePickBar(model: model, shown: shown, picked: $picked) }
+            .staysBelow { StrokePickBar(model: model, shown: shown, picked: $picked) }
             .bandNavigation(title)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Group {
                         ReelLink(model: model, items: shown)
-                        Menu("Thêm", systemImage: "ellipsis") {
-                            Button(picked == nil ? "Chọn nhiều cú" : "Thôi chọn nhiều", systemImage: "checkmark.circle") { picked = picked == nil ? [] : nil }
-                        }
+                        if !model.isReadOnly { chooser }
                     }
                     .tint(Palette.onNight)
                 }
             }
             .errorAlert("Có lỗi", message: Bindable(model).error)
+    }
+
+    private var chooser: some View {
+        Menu("Thêm", systemImage: "ellipsis") {
+            Button(picked == nil ? "Chọn nhiều cú" : "Thôi chọn nhiều", systemImage: "checkmark.circle") { picked = picked == nil ? [] : nil }
+        }
     }
 }

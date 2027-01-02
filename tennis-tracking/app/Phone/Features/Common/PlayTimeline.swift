@@ -61,6 +61,18 @@ struct PlayTimeline: Equatable, Sendable {
         movieStart = first - zero
     }
 
+    /// Of a session that is only on the web: there is no film to watch and no single sound, only when the ball was in play.
+    init?(_ web: WebSession) {
+        guard let found = web.plays, let whole = web.filmS ?? web.durationS else { return nil }
+        plays = found.enumerated().map { Play(id: $0 + 1, start: $1.startS, end: $1.endS, isSure: $1.sure, strokes: 0, clips: [$1.startS...$1.endS]) }
+        seconds = whole
+        (stored, film, worthKeeping, movieStart) = ([], [], [], 0)
+        startedAt = Timestamp.date(web.startedAt)
+        minutes = .empty
+        isShort = true
+        frameSeconds = SessionBundle.usualFrameSeconds
+    }
+
     private static func joined(_ ranges: [ClosedRange<Double>]) -> [ClosedRange<Double>] {
         ranges.sorted { $0.lowerBound < $1.lowerBound }.reduce(into: []) { result, range in
             guard let last = result.last, range.lowerBound <= last.upperBound else { return result.append(range) }

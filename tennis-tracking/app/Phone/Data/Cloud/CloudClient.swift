@@ -42,6 +42,15 @@ actor CloudClient {
         do { try store.clear() } catch { Log.fail(.cloud, "remove the login", error) }
     }
 
+    /// Only of this phone, and at once: whoever signs in while the server is told stays signed in. Without a network the server keeps a login that nobody has any more.
+    func signOut(_ userID: String) async {
+        let token = try? await token(of: userID)
+        guard tokens.map({ $0.userID == userID && (token == nil || $0.accessToken == token) }) ?? true else { return }
+        forget()
+        guard let token else { return }
+        _ = try? await answer(to: request("POST", "/auth/v1/logout", [.init(name: "scope", value: "local")], headers: [:], body: nil, token: token))
+    }
+
     // MARK: Calls
 
     /// Without a login.

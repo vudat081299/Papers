@@ -66,7 +66,7 @@ enum NextStep: Equatable, Sendable {
         case .clapsDisagree:
             return "App nghe thấy vài cụm tiếng vỗ nhưng không chắc cụm nào ứng với cụm nào. Bạn chỉ cho app một cú trên video là khớp được, mất khoảng một phút."
         case .noVideoSound:
-            return "Video này không có tiếng nên app không tự khớp được. Bạn chỉ cho app một cú trên video là khớp được, mất khoảng một phút. Để lần sau app tự khớp, hãy bật quyền micro."
+            return "App không nghe được tiếng của video này nên không tự khớp được. Bạn chỉ cho app một cú trên video là khớp được, mất khoảng một phút. Để lần sau app tự khớp, hãy xem quyền micro đã bật chưa."
         }
     }
 }

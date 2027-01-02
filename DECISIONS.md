@@ -122,7 +122,7 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Chọn**: tính bằng JS ngay trên trang, từ bảng cú và đường chạy; chỉ BQ7 (thử nghiệm) lấy kết luận của app.
 - **Phương án khác**: tính trên iPhone rồi gửi kết quả; tính trên máy chủ.
 - **Được**: file xuất từ trước dùng được ngay; thêm câu hỏi không phải cập nhật app; dữ liệu không rời trình duyệt.
-- **Mất**: iPhone chỉ chung với web câu mất bóng ở đâu và lời khuyên, viết riêng bằng Swift và so qua `fixtures/advice.json`; các câu khác ở tab Trả lời tính theo cách riêng nên số có thể khác web.
+- **Mất**: bốn phần có cả trên iPhone (mất bóng ở đâu kèm lời khuyên, đứng đâu thì hỏng, chạy thì hỏng, cuối buổi đuối) phải viết ba lần, bằng JS, Python, Swift, và giữ khớp qua `fixtures/advice.json`, `fixtures/questions.json`. Các câu còn lại chỉ web có. File gửi lên máy chủ vẫn mang kết luận BQ4, BQ5 theo công thức cũ để app cũ đọc được, không màn nào hiện.
 - **Xem lại khi**: đưa thêm câu lên iPhone.
 
 ## 16. Đường vung của app tennis là vị trí cổ tay, canh ở lúc giật
@@ -203,7 +203,7 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Phương án khác**: mỗi iPhone một dòng rồi trang web gộp; tính `answers` trên máy chủ từ mọi buổi.
 - **Được**: không đổi bảng, không đổi trang web; iPhone mới không xoá nhịp tim tối đa và thử nghiệm của máy cũ.
 - **Mất**: mỗi máy chỉ tính từ buổi của nó, nên `miss`, `fatigue` là của máy có nhiều cú hơn, không phải tổng. Cài lại app rồi thì máy không nhận ra thử nghiệm cũ là của mình để xoá.
-- **Xem lại khi**: iPhone tải được buổi từ máy chủ về, hoặc nhiều người dùng hai máy cùng lúc.
+- **Xem lại khi**: nhiều người dùng hai máy cùng lúc. Bản xem tải từ web không tính vào `answers`, vì nó đã nằm trong phần của máy có bản ghi gốc.
 
 ## 26. Nhớ buổi tennis đã xoá trên web: bảng dấu riêng, trigger ghi
 
@@ -212,3 +212,19 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: số liệu mất thật khi xoá; trang web và app cũ chạy tiếp, không cần cập nhật cùng lúc; không có lúc xoá xong mà chưa ghi dấu.
 - **Mất**: trigger không biết ai xoá, nên iPhone phải tự bỏ dấu của buổi nó xoá; chủ dự án phải chạy lại `schema.sql`.
 - **Xem lại khi**: muốn xoá trên web thì iPhone cũng xoá theo.
+
+## 27. Buổi tennis tải từ web về iPhone là bản xem, không phải buổi thứ hai
+
+- **Chọn**: cất riêng ở `WebCopies`, chỉ để xem; không gửi lên, không phân tích. Bản ghi gốc tới thì bản xem nhường chỗ.
+- **Phương án khác**: dựng lại đủ các file của buổi từ dòng `sessions`; gửi cả bản ghi gốc và video lên máy chủ.
+- **Được**: bản thiếu không bao giờ đè bản đủ; máy chủ vẫn nhẹ, không giữ video.
+- **Mất**: cài lại app thì không lấy lại được video và số đo gốc; muốn sửa cú của bản xem thì sửa trên web.
+- **Xem lại khi**: máy chủ giữ bản ghi gốc.
+
+## 28. Sửa cú tennis ở nhiều nơi: gộp ba bên từng cú, iPhone là nơi viết lại buổi
+
+- **Chọn**: trang web ghi phần sửa vào bảng `stroke_edits`; iPhone có bản ghi gốc lấy về rồi gửi lại buổi. Mỗi iPhone nhớ điều đã khớp lần cuối với máy chủ để biết bên nào vừa đổi. Hai bên đổi khác nhau thì giữ của máy và hỏi người chơi.
+- **Phương án khác**: trang web sửa thẳng dòng `sessions`; giờ sau thắng; mỗi lần sửa là một sự kiện giữ mãi.
+- **Được**: sửa trên web không mất khi iPhone gửi lại buổi; máy không chạm vào cú thì không đè lên máy vừa sửa.
+- **Mất**: phần sửa chỉ vào hẳn buổi khi một iPhone có bản ghi gốc đồng bộ; đổi rồi đổi lại đúng giá trị cũ ở nơi khác thì máy không nhận ra.
+- **Xem lại khi**: cần sửa buổi mà không iPhone nào còn bản ghi gốc.

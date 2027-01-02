@@ -28,13 +28,18 @@ struct SeasonAdvice: Equatable, Sendable {
 extension SessionRows {
     func adviceStrokes(_ ways: [String: AdviceStroke.Way] = [:]) -> [AdviceStroke] {
         rows.map { row in
-            AdviceStroke(id: row.eventID, t: row.minute * 60, kind: row.kind, outcome: row.outcome, depthM: row.depthM, runMPS: row.runMPS, way: ways[row.eventID],
-                         isMarked: marked.contains(row.eventID), canWatch: filmed.contains(row.eventID), filmed: row.filmed)
+            AdviceStroke(id: row.eventID, t: Advice.seconds(minute: row.minute), kind: row.kind, outcome: row.outcome, depthM: row.depthM, runMPS: row.runMPS, way: ways[row.eventID],
+                         isMarked: marked.contains(row.eventID), canWatch: filmed.contains(row.eventID), filmed: row.filmed, hand: info.racketHand)
         }
     }
 
     /// Balls in, a kind at a time; the first one is the number of the session.
-    var rates: [KindRate] { Advice.rates(adviceStrokes()) }
+    var rates: [KindRate] { Self.rates(of: rows) }
+
+    /// The page of a session and the end of recording results say the same.
+    static func rates(of rows: [ShotRow]) -> [KindRate] {
+        Advice.rates(rows.map { AdviceStroke(id: $0.eventID, t: 0, kind: $0.kind, outcome: $0.outcome, filmed: $0.filmed) })
+    }
 }
 
 extension ReviewReason {

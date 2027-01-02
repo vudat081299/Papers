@@ -25,6 +25,9 @@
   "poll": "20 giây",
   "poll_soon": "3 giây",
   "sync_after": "4 giây",
+  "edit_quiet": "30 giây",
+  "edit_patience": "120 giây",
+  "continue_space": "20 MB",
   "batch": "8 buổi",
   "live_silent": "12 giây",
   "room_new": "40 MB",
@@ -42,7 +45,10 @@
   "marks_most": "5,000 buổi",
   "answers_tries": "3 lần",
   "retry_live": "3 giây",
-  "retry_live_times": "5 lần"
+  "retry_live_times": "5 lần",
+  "copies": "10 buổi",
+  "send_tries": "3 lần",
+  "edits_most": "20,000 phần sửa"
  },
  "blocks": [
   {
@@ -111,12 +117,12 @@
          0,
          1
         ],
-        "info": "Máy ở giữa: nhận số đo từ Watch, quay video, tìm từng cú, rồi gửi số liệu buổi và kết luận lên BE."
+        "info": "Máy ở giữa: nhận số đo từ Watch, quay video, tìm từng cú, rồi gửi số liệu buổi và kết luận lên BE. Buổi máy này không có bản ghi thì tải về để xem."
        },
        {
         "id": "be",
         "name": "BE",
-        "sub": "tài khoản, số liệu",
+        "sub": "giữ số liệu",
         "icon": "server",
         "at": [
          2,
@@ -126,7 +132,7 @@
          0,
          2
         ],
-        "info": "Một dự án Supabase: phần Auth giữ tài khoản, cơ sở dữ liệu giữ số liệu buổi, kết luận và số liệu trực tiếp. BE không tự phân tích gì."
+        "info": "Một dự án Supabase: phần Auth giữ tài khoản, cơ sở dữ liệu giữ số liệu buổi, phần sửa, kết luận và số liệu trực tiếp. BE không tự phân tích gì."
        },
        {
         "id": "web",
@@ -141,7 +147,7 @@
          0,
          3
         ],
-        "info": "Dashboard chạy hết trong trình duyệt: lấy số liệu buổi từ BE rồi tự tính thống kê và lời khuyên."
+        "info": "Dashboard chạy hết trong trình duyệt: lấy số liệu buổi từ BE rồi tự tính thống kê và lời khuyên. Sửa một cú thì ghi phần sửa lên BE."
        },
        {
         "id": "health",
@@ -241,10 +247,7 @@
         "from": "be",
         "to": "phone",
         "text": "Sync from BE",
-        "title": "Sync from BE",
-        "todo": true,
-        "href": "#todo-down",
-        "more": "How to build"
+        "title": "Sync from BE"
        },
        {
         "from": "be",
@@ -283,10 +286,7 @@
         "from": "web",
         "to": "be",
         "text": "Edit session",
-        "title": "Edit session",
-        "todo": true,
-        "href": "#todo-edit",
-        "more": "How to build"
+        "title": "Edit session"
        },
        {
         "from": "phone",
@@ -362,7 +362,7 @@
        "Delete session": "#use-delete-session"
       }
      },
-     "caption": "Tên trên mỗi đường là tên của một use case. Tra ở [All use cases](#uc-find). Chưa có: [Sync from BE](#use-sync-from-be) · [Edit session](#use-edit-session) · [Save analysis](#use-save-analysis)."
+     "caption": "Tên trên mỗi đường là tên của một use case. Tra ở [All use cases](#uc-find). Chưa có: [Save analysis](#use-save-analysis)."
     },
     {
      "type": "details",
@@ -461,7 +461,7 @@
         ],
         [
          "`labels.json`, `outcomes.json`",
-         "Người chơi",
+         "Người chơi. Sửa ở Dashboard thì iPhone ghi vào khi đồng bộ",
          "Không",
          "Mất mọi chỗ đã sửa và đã chấm."
         ],
@@ -506,13 +506,25 @@
          "`SessionWork/<mã buổi>.json`",
          "iPhone",
          "Không",
-         "Mất câu trả lời “ai là bạn”, và việc buổi thuộc tài khoản nào."
+         "Mất câu trả lời “ai là bạn”, việc buổi thuộc tài khoản nào, phần sửa nào đã lấy, lần khớp cuối với BE, và các chỗ hai bên ghi khác nhau."
+        ],
+        [
+         "`SessionWork/deleted.json`",
+         "iPhone, khi người chơi xoá buổi",
+         "Không",
+         "BE không được báo xoá: dòng của buổi còn ở BE, rồi về iPhone thành bản xem."
+        ],
+        [
+         "`WebCopies/`",
+         "iPhone, khi đồng bộ",
+         "Có, tải lại từ BE",
+         "Không mất gì. Đây là các bản xem: buổi của tài khoản mà máy này không có bản ghi."
         ],
         [
          "`cloud.json`",
          "iPhone",
          "Không",
-         "Bị đăng xuất, mất sổ đồng bộ và lời đồng ý. Đăng nhập và đồng ý lại thì gửi lại từ đầu; BE ghi đè nên không trùng. Buổi đã xoá ở Dashboard thì BE còn nhớ, nên không lên lại."
+         "File hỏng thì iPhone cất bản hỏng thành `cloud.json.damaged`, đăng xuất và báo. Mất sổ đồng bộ và lời đồng ý. Đăng nhập và đồng ý lại thì mọi buổi được so lại với BE, rồi chỉ gửi buổi có gì mới. Buổi đã xoá ở Dashboard thì BE còn nhớ, nên không lên lại."
         ],
         [
          "`trials.json`",
@@ -579,6 +591,11 @@
          "`RecorderLimits.minFreeBytesToStart`"
         ],
         [
+         "Chỗ trống ít nhất để Watch ghi tiếp buổi bị ngắt; không xét pin",
+         "{{continue_space}}",
+         "`RecorderLimits.minFreeBytesToContinue`"
+        ],
+        [
          "iPhone chờ Watch trả lời lúc Start",
          "{{call}}",
          "`WatchCaller.secondsToAnswer`"
@@ -624,7 +641,7 @@
          "`TransferQueue.maxRounds`"
         ],
         [
-         "Chỗ trống ít nhất để iPhone xin gửi lại",
+         "Chỗ trống ít nhất để iPhone xin gửi lại, hoặc tải bản xem",
          "{{resend_space}}",
          "`TransferInbox.minFreeBytes`"
         ],
@@ -662,6 +679,16 @@
          "iPhone khác vừa ghi kết luận: đọc và gộp lại nhiều nhất",
          "{{answers_tries}}",
          "`CloudSyncRun.sendAnswers`"
+        ],
+        [
+         "Dòng của buổi trên BE vừa bị máy khác ghi: đọc lại và ghi nhiều nhất",
+         "{{send_tries}}",
+         "`CloudSyncRun.tries`"
+        ],
+        [
+         "Số bản xem iPhone tải trong một lượt",
+         "{{copies}}",
+         "`CloudSyncRun.copiesPerPass`"
         ],
         [
          "Nhịp mẫu trực tiếp từ Watch, chọn được",
@@ -704,9 +731,14 @@
          "`tennis-dashboard-cloud-sync.js, SOON`"
         ],
         [
-         "iPhone gửi lên BE sau một thay đổi",
+         "iPhone gửi buổi BE chưa có",
          "{{sync_after}}",
-         "`CloudCenter.schedule`"
+         "`CloudCenter.plan`"
+        ],
+        [
+         "iPhone gửi buổi BE đã có, tính từ lần sửa cuối",
+         "{{edit_quiet}}, chậm nhất {{edit_patience}}",
+         "`CloudCenter.quiet, patience`"
         ],
         [
          "Số buổi Dashboard tải mỗi lần",
@@ -747,6 +779,11 @@
          "Số buổi đã xoá mà BE nhớ cho một tài khoản",
          "{{marks_most}}",
          "`schema.sql, remember_removed`"
+        ],
+        [
+         "Số phần sửa nhiều nhất của một tài khoản",
+         "{{edits_most}}",
+         "`schema.sql, limit_edits`"
         ],
         [
          "Số liệu trực tiếp im bao lâu thì BE dọn",
@@ -814,7 +851,7 @@
    "id": "two-places",
    "title": "See conclusions, on two devices",
    "blocks": [
-    "Kết luận là điều rút ra từ nhiều buổi: mất bóng ở đâu, có xuống sức không, buổi tới tập gì. iPhone tìm ra từng cú rồi tự tính kết luận. Dashboard không tìm lại cú, nhưng tự tính lại kết luận từ số liệu buổi. Vì vậy cùng một câu hỏi, hai nơi **không phải lúc nào cũng ra cùng một con số**.",
+    "Kết luận là điều rút ra từ nhiều buổi: mất bóng ở đâu, có xuống sức không, buổi tới tập gì. iPhone tìm ra từng cú rồi tự tính kết luận. Dashboard không tìm lại cú, nhưng tự tính lại kết luận từ số liệu buổi. Câu nào cả hai nơi cùng trả lời thì dùng **chung một công thức**: cùng các buổi thì ra cùng con số.",
     {
      "type": "data-figure",
      "name": "uml-map",
@@ -920,7 +957,7 @@
          ],
          [
           "Conclusions",
-          "Hỏng khi chạy, xuống sức, phiên thử, nhịp tim tối đa."
+          "Phiên thử và nhịp tim tối đa. Có kèm hỏng khi chạy, xuống sức tính theo công thức cũ, cho app bản cũ đọc; không màn nào hiện."
          ]
         ]
        },
@@ -965,11 +1002,11 @@
         "facts": [
          [
           "Same formula",
-          "Mất bóng ở đâu, và lời khuyên buổi tới. Cùng các buổi thì ra cùng kết quả."
+          "Mất bóng ở đâu, lời khuyên buổi tới, đứng đâu thì hỏng, hỏng khi chạy, xuống sức. Người cầm vợt cả hai tay thì tính riêng từng tay."
          ],
          [
-          "Own formula",
-          "Hỏng khi chạy, xuống sức và các câu khác. Số có thể khác iPhone."
+          "Only here",
+          "Các câu còn lại của Dashboard. iPhone không có."
          ]
         ],
         "nudge": [
@@ -1020,7 +1057,13 @@
      ],
      "rows": [
       [
-       "**Mất bóng ở đâu, buổi tới tập gì?**",
+       "**Mất bóng ở đâu, đứng đâu thì hỏng, buổi tới tập gì?**",
+       "Tự tính",
+       "Tự tính lại, cùng công thức",
+       "{.k-chip|Same} nếu cùng các buổi"
+      ],
+      [
+       "**Hỏng nhiều hơn khi chạy? Có xuống sức không?**",
        "Tự tính",
        "Tự tính lại, cùng công thức",
        "{.k-chip|Same} nếu cùng các buổi"
@@ -1030,12 +1073,6 @@
        "Tự tính rồi gửi",
        "Hiện đúng kết luận của iPhone",
        "{.k-chip|Same}"
-      ],
-      [
-       "**Hỏng nhiều hơn khi chạy? Có xuống sức không?**",
-       "Tự tính rồi gửi",
-       "Có nhận nhưng không hiện; tính theo cách riêng",
-       "{.k-chip|May differ}"
       ],
       [
        "**Các câu còn lại**, như tốc độ vung, chỗ hay đứng, kiểu cú",
@@ -1568,7 +1605,7 @@
             "type": "el",
             "tag": "span",
             "class": "sd-vn",
-            "text": "Lấy số liệu buổi và kết luận từ BE về. Cùng một việc, chỉ khác máy nhận. iPhone chưa làm được."
+            "text": "Lấy số liệu từ BE về. iPhone lấy buổi mà máy không có bản ghi và phần sửa từ Dashboard; Dashboard lấy mọi buổi và kết luận."
            }
           ]
          },
@@ -1578,12 +1615,12 @@
            {
             "type": "el",
             "tag": "a",
-            "class": "sd-mark is-todo",
+            "class": "sd-mark",
             "attrs": {
              "href": "#uc-p-down",
-             "aria-label": "Sync from BE, iPhone, not built"
+             "aria-label": "Sync from BE, iPhone"
             },
-            "text": "Not built"
+            "text": "nhận"
            }
           ]
          },
@@ -1601,7 +1638,7 @@
            }
           ]
          },
-         "[architecture](#fig-architecture) · [sequence](#fig-seq-fetch) · [database](#fig-db-access)"
+         "[architecture](#fig-architecture) · [sequence: iPhone](#fig-seq-copies) · [sequence: Dashboard](#fig-seq-fetch) · [database](#fig-db-access)"
         ],
         [
          {
@@ -2292,16 +2329,16 @@
            {
             "type": "el",
             "tag": "a",
-            "class": "sd-mark is-todo",
+            "class": "sd-mark",
             "attrs": {
              "href": "#uc-d-edit",
-             "aria-label": "Edit session, Dashboard, not built"
+             "aria-label": "Edit session, Dashboard"
             },
-            "text": "Not built"
+            "text": "✓"
            }
           ]
          },
-         "[architecture](#fig-architecture) · [class](#fig-class-edited)"
+         "[architecture](#fig-architecture) · [sequence](#fig-seq-edit) · [class](#fig-class-edited) · [database](#fig-db-access)"
         ],
         [
          {
@@ -2572,7 +2609,7 @@
             "type": "el",
             "tag": "span",
             "class": "sd-vn",
-            "text": "Xoá một buổi. Watch: chỉ bản trên Watch. iPhone: mất ở iPhone, rồi BE và Dashboard nếu đang đăng nhập đúng tài khoản; bản trên Watch còn. Dashboard: mất ở BE và Dashboard, iPhone còn."
+            "text": "Xoá một buổi. Watch: chỉ bản trên Watch. iPhone: mất ở iPhone, rồi BE và Dashboard nếu đang đăng nhập đúng tài khoản; bản trên Watch còn. Dashboard: mất ở BE và Dashboard; chỉ iPhone có bản ghi gốc còn giữ."
            }
           ]
          },
@@ -2789,9 +2826,8 @@
                "be",
                "web"
               ],
-              "info": "Lấy số liệu buổi và kết luận từ BE về. Cùng một việc, chỉ khác máy nhận. iPhone chưa làm được.",
-              "href": "#use-sync-from-be",
-              "todo": "iPhone"
+              "info": "Lấy số liệu từ BE về. iPhone lấy buổi mà máy không có bản ghi và phần sửa từ Dashboard; Dashboard lấy mọi buổi và kết luận.",
+              "href": "#use-sync-from-be"
              },
              {
               "id": "s-save",
@@ -2871,11 +2907,11 @@
               "by": [
                "player",
                "phone",
+               "be",
                "web"
               ],
-              "info": "Sửa loại cú, chấm kết quả.",
-              "href": "#use-edit-session",
-              "todo": "Dashboard"
+              "info": "Sửa loại cú, chấm kết quả. Sửa ở Dashboard thì iPhone nhận ở lượt đồng bộ sau.",
+              "href": "#use-edit-session"
              },
              {
               "id": "s-ans",
@@ -2898,7 +2934,7 @@
                "be",
                "web"
               ],
-              "info": "Xoá một buổi. Watch: chỉ bản trên Watch. iPhone: mất ở iPhone, rồi BE và Dashboard nếu đang đăng nhập đúng tài khoản; bản trên Watch còn. Dashboard: mất ở BE và Dashboard, iPhone còn.",
+              "info": "Xoá một buổi. Watch: chỉ bản trên Watch. iPhone: mất ở iPhone, rồi BE và Dashboard nếu đang đăng nhập đúng tài khoản; bản trên Watch còn. Dashboard: mất ở BE và Dashboard; chỉ iPhone có bản ghi gốc còn giữ.",
               "href": "#use-delete-session"
              }
             ]
@@ -2939,7 +2975,7 @@
             "icon": "watch"
            },
            {
-            "info": "Nhận số liệu buổi, kết luận và số liệu trực tiếp; giữ tài khoản.",
+            "info": "Nhận số liệu buổi, kết luận và số liệu trực tiếp; trả về buổi và phần sửa; giữ tài khoản.",
             "side": "right",
             "id": "be",
             "name": "BE",
@@ -2987,7 +3023,7 @@
                "player",
                "be"
               ],
-              "info": "Đăng xuất. Chỉ dừng việc gửi. Buổi trên iPhone và trên BE đều còn.",
+              "info": "Đăng xuất. Dừng đồng bộ và bỏ các bản xem. Buổi ghi bằng iPhone này và buổi trên BE đều còn.",
               "href": "#uc-p-out"
              },
              {
@@ -3006,7 +3042,7 @@
               "by": [
                "player"
               ],
-              "info": "Cho phép đồng bộ số liệu lên BE. Hỏi một lần cho mỗi tài khoản. Chưa đồng ý thì không buổi nào được gửi.",
+              "info": "Cho phép đồng bộ số liệu lên BE. Hỏi một lần cho mỗi tài khoản. Chưa đồng ý thì không buổi nào được gửi; tải về để xem thì vẫn được.",
               "href": "#uc-p-agree"
              }
             ]
@@ -3058,9 +3094,8 @@
               "by": [
                "be"
               ],
-              "info": "Lấy số liệu buổi và kết luận từ BE về. Dashboard đã làm được việc này; iPhone thì chưa.",
-              "href": "#uc-p-down",
-              "todo": true
+              "info": "Lấy số liệu từ BE về. Buổi máy này không có bản ghi thì tải về để xem; phần sửa từ Dashboard thì ghép vào buổi. Chạy trong cùng lượt với Sync to BE.",
+              "href": "#uc-p-down"
              }
             ]
            },
@@ -3191,7 +3226,7 @@
               "by": [
                "player"
               ],
-              "info": "Sửa loại cú, chấm kết quả. Sửa loại cú, chấm vào, lưới, ngoài hoặc không rõ.",
+              "info": "Sửa loại cú, chấm vào, lưới, ngoài hoặc không rõ. Phần sửa từ Dashboard cũng về đây.",
               "href": "#uc-p-edit"
              },
              {
@@ -3456,7 +3491,7 @@
                    "type": "ol",
                    "items": [
                     "Người chơi bấm Đăng xuất.",
-                    "iPhone dừng lượt gửi đang chạy.",
+                    "iPhone bỏ tài khoản khỏi sổ, dừng lượt đồng bộ đang chạy, rồi bỏ các bản xem tải từ BE.",
                     "iPhone báo BE kết thúc phiên của máy này rồi xoá token."
                    ]
                   }
@@ -3471,7 +3506,7 @@
                 [
                  "Result",
                  [
-                  "Buổi giữ nguyên ở cả hai nơi. Đăng nhập tài khoản khác thì các buổi cũ không bị gửi sang tài khoản ấy."
+                  "Buổi ghi bằng iPhone này giữ nguyên, buổi trên BE cũng vậy. Bản xem về lại khi đăng nhập lại. Đăng nhập tài khoản khác thì các buổi cũ không bị gửi sang tài khoản ấy."
                  ]
                 ],
                 [
@@ -3508,8 +3543,8 @@
                    "items": [
                     "Người chơi bấm Xoá tài khoản và xác nhận.",
                     "iPhone dừng lượt gửi đang chạy rồi gọi hàm `delete_account`.",
-                    "BE xoá tài khoản; mọi số liệu buổi, kết luận và số liệu trực tiếp mất theo.",
-                    "iPhone gỡ các buổi khỏi tài khoản ấy."
+                    "BE xoá tài khoản; mọi số liệu buổi, phần sửa, kết luận và số liệu trực tiếp mất theo.",
+                    "iPhone bỏ các bản xem, và gỡ buổi của máy này khỏi tài khoản ấy."
                    ]
                   }
                  ]
@@ -3523,7 +3558,7 @@
                 [
                  "Result",
                  [
-                  "Trên BE không còn gì. Các buổi trên iPhone gửi lại được bằng bất kỳ tài khoản mới nào.",
+                  "Trên BE không còn gì. Các buổi ghi bằng iPhone này gửi lại được bằng bất kỳ tài khoản mới nào.",
                   "Danh sách buổi đã xoá ở Dashboard cũng mất theo tài khoản: các buổi ấy còn trên iPhone thì lên BE lại khi dùng tài khoản mới."
                  ]
                 ],
@@ -3562,7 +3597,7 @@
                     "iPhone hiện màn “Gửi số liệu lên web?”, liệt kê những gì sẽ gửi và không gửi.",
                     "Người chơi bấm “Đồng ý gửi”.",
                     "iPhone ghi lời đồng ý vào `CloudLedger` rồi bắt đầu đồng bộ.",
-                    "Về sau: công tắc “Tự đồng bộ” ở trang tài khoản tạm tắt hoặc bật lại việc gửi."
+                    "Về sau: công tắc “Tự đồng bộ” ở trang tài khoản tạm tắt hoặc bật lại việc tự đồng bộ, cả gửi lẫn tải về."
                    ]
                   }
                  ]
@@ -3570,13 +3605,14 @@
                 [
                  "Exceptions",
                  [
-                  "Bấm “Không gửi, đăng xuất”: iPhone đăng xuất, không gửi gì."
+                  "Bấm “Không gửi, đăng xuất”: iPhone đăng xuất, không gửi gì.",
+                  "Chưa đồng ý: phần “Chỉ tải về xem” vẫn tải các buổi đã có trên BE. Bấm “Tải về ngay” để tải liền. [Sync from BE](#uc-p-down)"
                  ]
                 ],
                 [
                  "Result",
                  [
-                  "Đồng ý rồi thì buổi mới tự lên BE. Tắt “Tự đồng bộ” thì chỉ gửi khi bấm “Đồng bộ ngay” hoặc “Gửi lại lên web”."
+                  "Đồng ý rồi thì buổi mới tự lên BE. Tắt “Tự đồng bộ” thì không tự gửi, cũng không tự tải về: chỉ chạy khi bấm “Đồng bộ ngay”, “Gửi lại lên web”, “Thay bằng bản ở máy này” hoặc “Hiện lại”."
                  ]
                 ],
                 [
@@ -3809,10 +3845,13 @@
                   {
                    "type": "ol",
                    "items": [
-                    "iPhone hỏi BE còn những mã buổi nào. Buổi máy này chưa từng gửi thì hỏi thêm `removed_sessions`. Buổi đã bị xoá ở Dashboard thì bỏ qua từ đây.",
-                    "Xoá trên BE những buổi đã xoá ở iPhone, rồi bỏ dấu đã xoá của chúng, trừ buổi từng bị xoá ở Dashboard.",
-                    "So cỡ và giờ sửa của các file với lần gửi trước để tìm buổi đã đổi.",
-                    "Với từng buổi đã đổi: dựng số liệu buổi, tính [[Hash]]. Khác lần trước thì ghi nhận buổi cho tài khoản này, [[Upsert]], rồi ghi sổ ngay.",
+                    "iPhone đọc phần sửa đang chờ, rồi đọc danh sách buổi của BE: mã buổi, hash, giờ bắt đầu. Hai việc này dùng chung với [Sync from BE](#uc-p-down).",
+                    "Buổi đã bị xoá ở Dashboard thì ghi nhớ và bỏ qua. Buổi máy này chưa từng gửi thì hỏi thêm `removed_sessions`.",
+                    "Xoá trên BE những buổi có trong `deleted.json`, rồi bỏ dấu đã xoá của chúng, trừ buổi từng bị xoá ở Dashboard.",
+                    "Gộp các dòng có hash lạ vào file, rồi mới ghép phần sửa.",
+                    "Tìm buổi cần gửi: file khác lần gửi trước, hoặc hash trên BE không phải hash máy này biết.",
+                    "Với từng buổi: dựng số liệu buổi, tính [[Hash]], và ghi: chưa có dòng thì thêm; có rồi thì chỉ ghi khi dòng còn đúng hash đã biết. Gửi xong ghi sổ ngay.",
+                    "Đánh dấu đã lấy cho các phần sửa nằm trong buổi vừa gửi.",
                     "Phần kết luận của máy này đổi: đọc kết luận đang có trên BE, gộp, rồi ghi."
                    ]
                   }
@@ -3827,6 +3866,11 @@
                     "Mất mạng: dừng lượt này, thử lại sau {{retry}}, rồi 1, 2, 4 phút, lâu nhất {{retry_max}}.",
                     "Còn buổi vừa xem trực tiếp đang chờ: thử lại sau {{retry_live}}, tới {{retry_live_times}} hỏng rồi mới lâu dần như trên.",
                     "BE từ chối đúng một buổi: bỏ qua buổi ấy, gửi tiếp buổi khác.",
+                    "BE có trả lời nhưng đang hỏng ở một buổi (lỗi từ 500): vẫn gửi buổi khác và phần kết luận, rồi thử lại buổi ấy sau.",
+                    "Dòng của buổi vừa bị máy khác ghi: gộp dòng ấy vào file rồi ghi, tối đa {{send_tries}}, sau đó để lượt sau.",
+                    "Bản trên BE có số đo từ video mà máy này không có video, hoặc bản app này không đọc được nó: không ghi đè. Muốn thay thì mở buổi, bấm nút ba chấm, chọn “Thay bằng bản ở máy này”.",
+                    "Còn buổi đã xoá ở iPhone mà chưa xoá được trên BE: lượt ấy không ghi kết luận.",
+                    "Buổi vừa bị xoá ở Dashboard ngay trước lúc gửi: không tạo lại, ghi nhớ là đã xoá.",
                     "Bị cắt ngang: buổi nào xong đã có trong sổ, lượt sau làm tiếp từ chỗ dở.",
                     "Phiên đăng nhập hết hạn: dừng và mời đăng nhập lại.",
                     "iPhone khác vừa ghi kết luận: đọc và gộp lại, tối đa {{answers_tries}}, rồi để lượt sau."
@@ -3857,7 +3901,7 @@
             {
              "type": "details",
              "id": "uc-p-down",
-             "summary": "Sync from BE {small|Lấy số liệu buổi và kết luận từ BE về} {.k-chip|Not built}",
+             "summary": "Sync from BE {small|Tải buổi và phần sửa từ BE về iPhone}",
              "blocks": [
               {
                "type": "slots",
@@ -3869,7 +3913,8 @@
                 [
                  "Preconditions",
                  [
-                  "Đã đăng nhập trên một iPhone chưa có buổi."
+                  "Đã đăng nhập. Chưa đồng ý gửi vẫn tải về được.",
+                  "“Tự đồng bộ” đang bật, hoặc người chơi bấm “Đồng bộ ngay”; chưa đồng ý gửi thì nút ấy là “Tải về ngay”."
                  ]
                 ],
                 [
@@ -3878,8 +3923,11 @@
                   {
                    "type": "ol",
                    "items": [
-                    "Dự kiến: iPhone hỏi BE danh sách buổi.",
-                    "Dự kiến: tải các buổi chưa có trên máy và chỉ cho xem, vì không kèm video và số đo gốc."
+                    "Đầu lượt đồng bộ, iPhone đọc phần sửa chưa iPhone nào lấy, rồi mới đọc danh sách buổi.",
+                    "Phần sửa của buổi có bản ghi trên máy: ghép vào file của buổi.",
+                    "Cuối lượt, iPhone tìm buổi có trên BE mà máy không có bản ghi. Chỉ tải buổi chưa có bản xem, hoặc hash đã đổi.",
+                    "Tải từng buổi, mới nhất trước, mỗi lượt tối đa {{copies}}. Còn nữa thì chạy lượt kế ngay.",
+                    "Phủ phần sửa đang chờ lên bản xem, rồi hiện cạnh các buổi của máy."
                    ]
                   }
                  ]
@@ -3887,18 +3935,33 @@
                 [
                  "Exceptions",
                  [
-                  "Chưa có, nên chưa định trường hợp hỏng."
+                  {
+                   "type": "ul",
+                   "items": [
+                    "Mất mạng: dừng lượt này, thử lại sau {{retry}} rồi lâu dần. Buổi tải xong thì đã cất.",
+                    "Còn dưới {{resend_space}} trống: dừng tải và báo còn bao nhiêu buổi.",
+                    "Buổi do app mới hơn gửi: đếm và báo, tải lại khi cập nhật app.",
+                    "Bản ghi gốc tới sau, như khi Watch gửi lại: app dùng bản ghi. Phân tích xong và có mạng, điều người chơi nói trên web vào bản ghi, rồi bản xem bị bỏ.",
+                    "Không muốn giữ: “Bỏ khỏi iPhone này”. Buổi trên BE còn nguyên; “Hiện lại” ở trang Tài khoản đưa nó về."
+                   ]
+                  }
                  ]
                 ],
                 [
                  "Result",
                  [
-                  "Hôm nay: khôi phục iPhone mới từ bản sao lưu thì có lại mọi buổi, trừ video. Chỉ đăng nhập thôi thì buổi cũ chỉ xem được ở Dashboard, còn kết luận trên BE vẫn giữ nhịp tim tối đa và phiên thử của máy cũ."
+                  "iPhone mới đăng nhập là thấy lại các buổi cũ.",
+                  "Bản xem chỉ để xem: không có video và bản ghi gốc, không sửa, không phân tích, không gửi ngược lên. Kết luận trên iPhone có tính cả các buổi này.",
+                  "Buổi bị xoá trên BE thì bản xem mất theo."
                  ]
                 ],
                 [
+                 "Data",
+                 "[Một dòng trong danh sách buổi, iPhone đọc](#data-row_phone_listing) · [Một buổi iPhone tải về](#data-row_phone_session) · [Một phần sửa iPhone đọc về](#data-row_phone_edit)"
+                ],
+                [
                  "Diagrams",
-                 "[Who sends what to whom](#fig-architecture) {small|architecture} · [Sync from BE: ask for the list, get only what changed](#fig-seq-fetch) {small|sequence} · [Who reads, who writes](#fig-db-access) {small|database} · [All devices](#use-sync-from-be)"
+                 "[Who sends what to whom](#fig-architecture) {small|architecture} · [Sync from BE: copies to look at, on the iPhone](#fig-seq-copies) {small|sequence} · [Edit session: from the Dashboard to the iPhone](#fig-seq-edit) {small|sequence} · [Who reads, who writes](#fig-db-access) {small|database} · [All devices](#use-sync-from-be)"
                 ]
                ]
               }
@@ -4539,7 +4602,7 @@
                    "items": [
                     "Mở tab Buổi chơi.",
                     "Xem buổi gần nhất, các tuần vừa qua và việc còn phải làm. Buổi thiếu một máy có nhãn No Watch hoặc No Video.",
-                    "Nhìn đám mây ở mỗi buổi để biết nó đã lên web chưa: đã lên web, chờ lên web, web không nhận, đã xoá trên web. Chỉ có khi người chơi đã đồng ý gửi.",
+                    "Nhìn đám mây ở mỗi buổi để biết nó đã lên web chưa: đã lên web, chờ lên web, web không nhận, đã xoá trên web, web có bản đủ hơn. Chỉ có khi người chơi đã đồng ý gửi.",
                     "Bấm một buổi để vào chi tiết."
                    ]
                   }
@@ -4548,7 +4611,7 @@
                 [
                  "Exceptions",
                  [
-                  "Chưa có buổi nào: app chỉ cách bắt đầu."
+                  "Chưa có buổi nào: app chỉ cách bắt đầu. Vừa đăng nhập trên iPhone mới: app báo đang tải các buổi về."
                  ]
                 ],
                 [
@@ -4602,7 +4665,8 @@
                    "type": "ul",
                    "items": [
                     "No Video: vẫn xem được số liệu, không xem được clip.",
-                    "No Watch: chỉ có đoạn có bóng, không có từng cú."
+                    "No Watch: chỉ có đoạn có bóng, không có từng cú.",
+                    "Bản xem từ BE: có số liệu từng cú, không có clip."
                    ]
                   }
                  ]
@@ -4655,7 +4719,14 @@
                 [
                  "Exceptions",
                  [
-                  "Buổi không còn video: vẫn sửa được loại cú, nhưng không chấm thêm kết quả được."
+                  {
+                   "type": "ul",
+                   "items": [
+                    "Buổi không còn video: vẫn sửa được loại cú, nhưng không chấm thêm kết quả được.",
+                    "Cùng một cú mà Dashboard cũng vừa sửa: lần sửa sau thắng. App ghi “Máy này và web ghi khác nhau” để chọn lại.",
+                    "Bản xem từ BE: không sửa được ở máy này. Sửa ở Dashboard, hoặc ở iPhone có bản ghi của buổi."
+                   ]
+                  }
                  ]
                 ],
                 [
@@ -4670,7 +4741,7 @@
                 ],
                 [
                  "Diagrams",
-                 "[Who sends what to whom](#fig-architecture) {small|architecture} · [Edit session: what the player corrects](#fig-class-edited) {small|class} · [All devices](#use-edit-session)"
+                 "[Who sends what to whom](#fig-architecture) {small|architecture} · [Edit session: from the Dashboard to the iPhone](#fig-seq-edit) {small|sequence} · [Edit session: what the player corrects](#fig-class-edited) {small|class} · [All devices](#use-edit-session)"
                 ]
                ]
               }
@@ -4819,7 +4890,7 @@
                 [
                  "Exceptions",
                  [
-                  "File của một buổi không có kết luận, vì kết luận cần mọi buổi."
+                  "File của một buổi không có kết luận, vì kết luận cần mọi buổi. Bản xem từ BE không xuất được."
                  ]
                 ],
                 [
@@ -4855,7 +4926,7 @@
                 [
                  "Preconditions",
                  [
-                  "Buổi đã phân tích xong và còn video."
+                  "Buổi còn video, và đã phân tích xong. Phân tích hỏng hoặc đang chờ người chơi mà đã có cú đánh thì cũng bỏ được."
                  ]
                 ],
                 [
@@ -4879,7 +4950,7 @@
                 [
                  "Result",
                  [
-                  "iPhone có thêm chỗ trống. Số liệu còn nguyên ở mọi nơi."
+                  "iPhone có thêm chỗ trống. Số liệu còn nguyên ở mọi nơi. Bỏ khi chưa phân tích xong thì phần còn lại, như khớp giờ và chỗ đứng, không làm được nữa."
                  ]
                 ],
                 [
@@ -4915,9 +4986,9 @@
                    "type": "ol",
                    "items": [
                     "Chọn “Xoá cả buổi” ở một trong ba chỗ: vuốt trái một buổi cũ trong danh sách; nhấn giữ tiêu đề của buổi mới nhất; hoặc mở buổi rồi bấm nút ba chấm.",
-                    "iPhone hỏi lại một lần, dừng phân tích buổi ấy rồi xoá thư mục của nó. Mã buổi được nhớ lại, nên file của Watch tới sau bị bỏ. Ảnh sân của lần đánh dấu vạch gần nhất cũng bị xoá.",
+                    "iPhone hỏi lại một lần, nói rõ nếu buổi cũng mất trên web, dừng phân tích buổi ấy rồi xoá thư mục của nó. Mã buổi và số mẫu lúc xoá được nhớ lại, nên file của Watch tới sau bị bỏ. Ảnh sân của lần đánh dấu vạch gần nhất cũng bị xoá.",
                     "iPhone báo đã nhận đủ (ack) để Watch thôi gửi.",
-                    "Lượt đồng bộ kế tiếp xoá dòng của buổi trên BE, và bỏ dấu đã xoá mà BE vừa ghi. Buổi từng bị xoá ở Dashboard thì dấu được giữ. Dashboard bỏ bản chép ở lần hỏi sau."
+                    "Lượt đồng bộ kế tiếp xoá dòng của buổi trên BE, và bỏ dấu đã xoá mà BE vừa ghi. Chỉ xoá buổi có trong `deleted.json`, tức là người chơi đã bấm xoá; thư mục mất vì lý do khác thì dòng trên BE còn, và về iPhone thành bản xem. Buổi từng bị xoá ở Dashboard thì dấu được giữ. Dashboard bỏ bản chép ở lần hỏi sau."
                    ]
                   }
                  ]
@@ -4928,9 +4999,13 @@
                   {
                    "type": "ul",
                    "items": [
+                    "Watch đang ghi đúng buổi ấy: iPhone không cho xoá.",
+                    "Xoá rồi mà Watch ghi tiếp buổi ấy: Watch có nhiều mẫu hơn lúc xoá, nên iPhone nhận lại cả buổi.",
                     "Đang đăng xuất, hoặc đăng nhập tài khoản khác: dòng trên BE còn tới khi đăng nhập lại đúng tài khoản đã gửi buổi.",
                     "“Tự đồng bộ” đang tắt: dòng trên BE còn tới khi bấm Đồng bộ ngay.",
-                    "Mất mạng: xoá trên BE khi có mạng lại."
+                    "Mất mạng: xoá trên BE khi có mạng lại. Đứt giữa chừng thì lượt sau làm nốt.",
+                    "iPhone khác vừa gửi lại buổi mà máy này chưa biết: chỉ máy này mất, BE giữ nguyên.",
+                    "Bản xem từ BE: nút là “Bỏ khỏi iPhone này”, không xoá gì trên BE."
                    ]
                   }
                  ]
@@ -4975,14 +5050,14 @@
           "hint": "Bấm một use case hoặc một máy để đọc.",
           "actors": [
            {
-            "info": "Đăng nhập một lần, sau đó chỉ xem.",
+            "info": "Đăng nhập một lần rồi xem. Cú ghi sai thì sửa ngay ở đây.",
             "side": "left",
             "id": "player",
             "name": "Người chơi",
             "icon": "person"
            },
            {
-            "info": "Giữ tài khoản và số liệu buổi. Dashboard đọc và xoá được buổi, chưa sửa được.",
+            "info": "Giữ tài khoản và số liệu buổi. Dashboard đọc, xoá được buổi, và sửa được loại cú, kết quả.",
             "side": "right",
             "id": "be",
             "name": "BE",
@@ -5054,7 +5129,7 @@
               "by": [
                "be"
               ],
-              "info": "Lấy số liệu buổi và kết luận từ BE về. Chỉ tải buổi có hash khác bản đang giữ.",
+              "info": "Lấy số liệu từ BE về. Chỉ tải buổi có hash khác bản đang giữ, rồi phủ phần sửa đang chờ iPhone.",
               "href": "#uc-d-get"
              },
              {
@@ -5063,7 +5138,7 @@
               "by": [
                "be"
               ],
-              "info": "Lưu kết luận của Dashboard lên BE. Hôm nay Dashboard chỉ đọc số liệu buổi.",
+              "info": "Lưu kết luận của Dashboard lên BE. Hôm nay Dashboard tính lại mỗi lần mở.",
               "href": "#uc-d-save",
               "todo": true
              }
@@ -5107,9 +5182,8 @@
                "player",
                "be"
               ],
-              "info": "Sửa loại cú, chấm kết quả. Hôm nay muốn sửa thì làm ở iPhone.",
-              "href": "#uc-d-edit",
-              "todo": true
+              "info": "Sửa loại cú, chấm kết quả ở trang Session. iPhone nhận ở lượt đồng bộ sau.",
+              "href": "#uc-d-edit"
              },
              {
               "id": "d-ask",
@@ -5163,7 +5237,7 @@
                "player",
                "be"
               ],
-              "info": "Xoá một buổi. Buổi mất ở BE và Dashboard. Buổi trên iPhone còn nguyên và không tự gửi lại.",
+              "info": "Xoá một buổi. Buổi mất ở BE và Dashboard. Chỉ iPhone có bản ghi gốc còn giữ, và không tự gửi lại. Không có thì mất hẳn.",
               "href": "#uc-d-rm"
              }
             ]
@@ -5493,10 +5567,11 @@
                   {
                    "type": "ol",
                    "items": [
-                    "Hỏi BE danh sách mã buổi và hash.",
-                    "So với bản chép trong [[IndexedDB]].",
+                    "Đọc các phần sửa chưa iPhone nào lấy.",
+                    "Rồi mới đọc danh sách mã buổi và hash.",
+                    "So với bản chép trong [[IndexedDB]]. Bỏ các buổi không còn trên BE.",
                     "Tải các buổi khác hash, mỗi lần {{batch}}.",
-                    "Bỏ các buổi không còn trên BE. Lấy kết luận của iPhone nếu nó đổi."
+                    "Phủ phần sửa lên buổi. Lấy kết luận của iPhone nếu nó đổi."
                    ]
                   }
                  ]
@@ -5521,7 +5596,7 @@
                 ],
                 [
                  "Data",
-                 "[Một dòng trong danh sách buổi](#data-row_hash) · [Một buổi tải về](#data-row_session) · [Kết luận tải về](#data-row_answers)"
+                 "[Một dòng trong danh sách buổi](#data-row_hash) · [Một buổi tải về](#data-row_session) · [Kết luận tải về](#data-row_answers) · [Một phần sửa, phía Dashboard](#data-web_edit)"
                 ],
                 [
                  "Diagrams",
@@ -5761,7 +5836,7 @@
             {
              "type": "details",
              "id": "uc-d-edit",
-             "summary": "Edit session {small|Sửa loại cú, chấm kết quả} {.k-chip|Not built}",
+             "summary": "Edit session {small|Sửa loại cú, chấm kết quả}",
              "blocks": [
               {
                "type": "slots",
@@ -5772,9 +5847,7 @@
                 ],
                 [
                  "Preconditions",
-                 [
-                  "Dự kiến: đã đăng nhập."
-                 ]
+                 "Đang xem một buổi của tài khoản. Buổi mẫu và buổi mở từ file không sửa được."
                 ],
                 [
                  "Main flow",
@@ -5782,8 +5855,10 @@
                   {
                    "type": "ol",
                    "items": [
-                    "Dự kiến: sửa loại cú, chấm kết quả ngay trên Dashboard rồi lưu lên BE.",
-                    "Dự kiến: iPhone lấy phần đã sửa về. Vì vậy phải làm việc iPhone lấy số liệu buổi từ BE trước, nếu không bản trên iPhone sẽ đè mất."
+                    "Ở trang Session, chọn một cú, rồi đổi Result hoặc Stroke type.",
+                    "Dashboard hiện ngay giá trị mới và ghi phần sửa vào `stroke_edits`. Cú mang nhãn “Waiting for iPhone”.",
+                    "Muốn bỏ phần sửa thì bấm “Undo”.",
+                    "Lượt đồng bộ sau, iPhone có bản ghi của buổi lấy phần sửa, gửi lại buổi, rồi đánh dấu đã lấy."
                    ]
                   }
                  ]
@@ -5791,18 +5866,33 @@
                 [
                  "Exceptions",
                  [
-                  "Chưa có, nên chưa định trường hợp hỏng."
+                  {
+                   "type": "ul",
+                   "items": [
+                    "Mất mạng lúc lưu: cú về giá trị cũ, Dashboard báo để sửa lại.",
+                    "Người chơi cũng đã sửa cú ấy trên iPhone: lần sửa sau thắng, và app iPhone hỏi lại.",
+                    "Không iPhone nào còn bản ghi của buổi: phần sửa vẫn được giữ, và luôn phủ lên buổi khi xem.",
+                    "Đã có {{edits_most}}: không thêm được, vẫn đổi được phần sửa đã có.",
+                    "Xoá buổi khi còn phần sửa đang chờ: phần sửa mất theo. Hộp hỏi nói rõ còn bao nhiêu cú.",
+                    "BE chưa có bảng `stroke_edits`: trang Session không hiện ô sửa."
+                   ]
+                  }
                  ]
                 ],
                 [
                  "Result",
                  [
-                  "Hôm nay Dashboard xem và xoá được buổi, còn sửa thì làm ở iPhone."
+                  "Hình và kết luận trên Dashboard tính lại ngay với giá trị mới.",
+                  "Chỉ sửa được loại cú và kết quả. Xoá cú thừa, thêm cú sót thì làm ở iPhone."
                  ]
                 ],
                 [
+                 "Data",
+                 "[Một phần sửa, phía Dashboard](#data-web_edit) · [Bảng stroke_edits: mỗi phần sửa một dòng](#data-table_stroke_edits)"
+                ],
+                [
                  "Diagrams",
-                 "[Who sends what to whom](#fig-architecture) {small|architecture} · [Edit session: what the player corrects](#fig-class-edited) {small|class} · [All devices](#use-edit-session)"
+                 "[Who sends what to whom](#fig-architecture) {small|architecture} · [Edit session: from the Dashboard to the iPhone](#fig-seq-edit) {small|sequence} · [Edit session: what the player corrects](#fig-class-edited) {small|class} · [Who reads, who writes](#fig-db-access) {small|database} · [All devices](#use-edit-session)"
                 ]
                ]
               }
@@ -6114,8 +6204,9 @@
                 [
                  "Result",
                  [
-                  "Buổi mất ở BE và Dashboard. BE nhớ mã buổi trong `removed_sessions`.",
-                  "Buổi trên iPhone còn nguyên. iPhone nhận ra ở lượt đồng bộ kế tiếp và không tự gửi lại, kể cả app vừa cài lại hay iPhone khác.",
+                  "Buổi mất ở BE và Dashboard, kèm phần sửa đang chờ iPhone. BE nhớ mã buổi trong `removed_sessions`.",
+                  "Chỉ iPhone có bản ghi gốc còn giữ buổi. Không iPhone nào có thì buổi mất hẳn.",
+                  "iPhone ấy nhận ra ở lượt đồng bộ kế tiếp và không tự gửi lại, kể cả app vừa cài lại hay iPhone khác.",
                   "Muốn đưa lên lại: mở buổi trên iPhone, bấm nút ba chấm, chọn “Gửi lại lên web”."
                  ]
                 ],
@@ -6140,7 +6231,7 @@
          "kind": "danger",
          "title": "Delete session and Delete account are very different",
          "blocks": [
-          "**Delete session** ở Dashboard xoá một buổi trên BE. **Delete account** xoá mọi buổi trên BE. Cả hai đều không đụng tới buổi trên iPhone.",
+          "**Delete session** ở Dashboard xoá một buổi trên BE. **Delete account** xoá mọi buổi trên BE. Cả hai đều không đụng tới bản ghi gốc trên iPhone; bản xem tải từ BE thì mất theo. Không iPhone nào còn bản ghi gốc thì buổi mất hẳn.",
           "Xoá tài khoản từ Dashboard thì buổi trên iPhone chỉ đồng bộ lại được khi đăng ký lại bằng **đúng email cũ**. Muốn đổi sang email khác thì xoá tài khoản từ iPhone."
          ]
         }
@@ -6398,7 +6489,7 @@
                    "items": [
                     "Người chơi mở trang Đồng bộ và bấm “Đồng bộ”. Watch cũng tự hỏi khi nối lại iPhone, khi mở app, và khi giao hết file mà chưa có ack; lúc đang ghi thì không tự hỏi. Nhận tin `resend` thì hỏi ngay.",
                     "Watch hỏi iPhone đang có gì (have). Tự hỏi thì chỉ hỏi buổi chưa xác nhận; bấm nút thì hỏi mọi buổi.",
-                    "iPhone đã có đủ, hoặc đã xoá buổi: coi như đã nhận đủ.",
+                    "iPhone đã có đủ, hoặc đã xoá buổi: coi như đã nhận đủ. Xoá rồi mà Watch ghi tiếp thì iPhone xin lại cả buổi.",
                     "Còn thiếu: chỉ gửi file iPhone không có, hoặc có mà khác mã CRC32."
                    ]
                   }
@@ -6596,7 +6687,7 @@
                   {
                    "type": "ol",
                    "items": [
-                    "Mở lại app, hoặc iPhone gọi app dậy.",
+                    "Mở lại app, hoặc iPhone gọi app dậy. Không xét pin, chỉ cần còn {{continue_space}}.",
                     "Watch đọc `recording.json` và ghi tiếp, không hỏi."
                    ]
                   }
@@ -7843,8 +7934,8 @@
           ],
           "steps": [
            {
-            "title": "Có gì đổi không?",
-            "text": "So cỡ và giờ sửa của các file với lần gửi trước. Cách này nhanh vì không phải mở file ra đọc. Phần này tên là CloudSurvey.",
+            "title": "Có gì mới không?",
+            "text": "So cỡ và giờ sửa của các file với lần gửi trước, không mở file ra đọc. Phần này tên là CloudSurvey. Buổi đã gửi mà hash trên BE nay khác thì cũng phải xem lại.",
             "rows": [
              {
               "at": "phone",
@@ -7853,12 +7944,39 @@
             ]
            },
            {
+            "title": "Bản trên BE có lạ không?",
+            "text": "Hash lạ nghĩa là máy khác đã ghi, hoặc máy này mất sổ. iPhone so ba bên với lần khớp cuối, từng cú một: chỉ một bên đổi thì lấy bên ấy; hai bên đổi khác nhau thì giữ của máy và hỏi lại. Chỗ gộp này tên là RowMerge. Xong hết các dòng lạ mới ghép phần sửa từ Dashboard. Bản trên BE có số đo từ video mà máy này không có thì giữ bản ấy, không gửi. Máy này không có gì mới thì chỉ nhớ hash.",
+            "rows": [
+             {
+              "loop": "[từng buổi cần xem]"
+             },
+             {
+              "opt": "[hash trên BE lạ]"
+             },
+             {
+              "from": "phone",
+              "to": "be",
+              "text": "xin số liệu buổi"
+             },
+             {
+              "from": "be",
+              "to": "phone",
+              "text": "số liệu buổi và hash",
+              "reply": true
+             },
+             {
+              "at": "phone",
+              "text": "gộp vào file của buổi"
+             },
+             {
+              "end": true
+             }
+            ]
+           },
+           {
             "title": "Dựng số liệu buổi",
             "text": "File đổi chưa chắc nội dung gửi đi đổi. Vì vậy so thêm một lần bằng hash của số liệu buổi (WebSession).",
             "rows": [
-             {
-              "loop": "[từng buổi đã đổi]"
-             },
              {
               "at": "phone",
               "text": "dựng số liệu buổi, tính hash"
@@ -7866,16 +7984,16 @@
             ]
            },
            {
-            "title": "Gửi, rồi ghi sổ ngay",
-            "text": "Hash khác thì gửi. Trước khi gửi, iPhone ghi nhận buổi cho tài khoản này. Gửi xong buổi nào ghi sổ (CloudLedger) buổi ấy, nên lượt bị cắt ngang thì lượt sau làm tiếp từ chỗ dở. Upsert nghĩa là có rồi thì ghi đè, nên gửi lại không tạo dòng trùng. BE từ chối riêng một buổi thì bỏ qua buổi ấy. Mất mạng thì dừng cả lượt, thử lại sau {{retry}} rồi lâu dần, nhiều nhất {{retry_max}}.",
+            "title": "Gửi có điều kiện, rồi ghi sổ ngay",
+            "text": "Chưa có dòng thì thêm. Có rồi thì chỉ ghi khi dòng còn đúng hash đã biết. Không trúng dòng nào thì hỏi lại hash: dòng đã mất là vừa bị xoá ở Dashboard, iPhone ghi nhớ và không tạo lại; dòng còn đó thì gộp lại từ bước 2, tối đa {{send_tries}}. Sổ (CloudLedger) ghi cả hash sắp gửi, nên trả lời bị mất thì lượt sau vẫn nhận ra dòng của mình. BE từ chối riêng một buổi thì các buổi khác vẫn đi. Mất mạng thì dừng cả lượt, thử lại sau {{retry}} rồi lâu dần, nhiều nhất {{retry_max}}.",
             "rows": [
              {
-              "alt": "[hash khác]"
+              "alt": "[hash khác bản trên BE]"
              },
              {
               "from": "phone",
               "to": "be",
-              "text": "gửi số liệu buổi"
+              "text": "ghi, nếu hash trên BE chưa đổi"
              },
              {
               "from": "be",
@@ -7900,7 +8018,7 @@
              {
               "from": "phone",
               "to": "be",
-              "text": "gửi số liệu buổi",
+              "text": "ghi số liệu buổi",
               "lost": true
              },
              {
@@ -7947,17 +8065,28 @@
           "steps": [
            {
             "title": "Đầu lượt: khớp phần đã xoá",
-            "text": "Hai chiều. Buổi BE từng nhận mà nay không còn là buổi đã xoá ở Dashboard: iPhone ghi nhớ và không gửi lại. App vừa cài lại hay iPhone khác thì chưa biết điều đó, nên hỏi thêm bảng removed_sessions. Buổi đã xoá ở iPhone thì dòng trên BE mất ở đây, kèm dấu mà BE vừa ghi. Dấu có từ trước, vì buổi từng bị xoá ở Dashboard, thì giữ.",
+            "text": "Đọc phần sửa đang chờ rồi mới đọc danh sách. Buổi BE từng nhận mà nay không còn là buổi đã xoá ở Dashboard: iPhone ghi nhớ và không gửi lại. Buổi có lại trên BE thì đồng bộ như thường. App vừa cài lại thì chưa biết điều đó, nên hỏi thêm bảng removed_sessions. Chiều kia: chỉ buổi người chơi đã bấm xoá, có trong deleted.json, mới bị xoá trên BE, kèm dấu mà BE vừa ghi. Dấu có từ trước, vì buổi từng bị xoá ở Dashboard, thì giữ.",
             "rows": [
              {
               "from": "phone",
               "to": "be",
-              "text": "còn những mã buổi nào?"
+              "text": "phần sửa nào đang chờ?"
              },
              {
               "from": "be",
               "to": "phone",
-              "text": "mã buổi",
+              "text": "phần sửa",
+              "reply": true
+             },
+             {
+              "from": "phone",
+              "to": "be",
+              "text": "có những buổi nào?"
+             },
+             {
+              "from": "be",
+              "to": "phone",
+              "text": "mã buổi, hash, giờ bắt đầu",
               "reply": true
              },
              {
@@ -7996,7 +8125,7 @@
            },
            {
             "title": "Cuối lượt: gộp, rồi gửi kết luận",
-            "text": "Mọi iPhone dùng chung một dòng; chỉ ghi khi phần của máy này đổi.\nNhịp tim tối đa: số của máy này, không có thì giữ số trên BE.\nHỏng khi chạy, xuống sức: của máy này. Lấy bản của máy khác chỉ khi máy này thiếu buổi và bản kia có nhiều cú hơn.\nPhiên thử: giữ phiên của máy khác; trùng phiên thì xét như trên, theo số lượt.\nThứ máy này từng gửi mà nay đã xoá thì bỏ. Máy khác vừa ghi thì đọc và gộp lại, tối đa {{answers_tries}}.",
+            "text": "Mọi iPhone dùng chung một dòng; chỉ ghi khi phần của máy này đổi, và không còn buổi nào chờ xoá trên BE.\nNhịp tim tối đa: số của máy này, không có thì giữ số trên BE.\nHỏng khi chạy, xuống sức: của máy này. Lấy bản của máy khác chỉ khi máy này thiếu buổi và bản kia có nhiều cú hơn.\nPhiên thử: giữ phiên của máy khác; trùng phiên thì xét như trên, theo số lượt.\nThứ máy này từng gửi mà nay đã xoá thì bỏ. Máy khác vừa ghi thì đọc và gộp lại, tối đa {{answers_tries}}.",
             "rows": [
              {
               "from": "phone",
@@ -8032,12 +8161,12 @@
            }
           ]
          },
-         "caption": "Use cases: [Sync to BE](#use-sync-to-be) · [Delete session](#use-delete-session). Giữa hai việc này, iPhone gửi các buổi: [Sync to BE: send each session](#fig-seq-sync)."
+         "caption": "Use cases: [Sync to BE](#use-sync-to-be) · [Delete session](#use-delete-session). Giữa hai việc này, iPhone gộp các dòng có hash lạ, ghép phần sửa, [gửi các buổi](#fig-seq-sync), rồi [đánh dấu phần sửa đã lấy](#fig-seq-edit). Sau kết luận là việc cuối cùng: [tải bản xem](#fig-seq-copies)."
         }
        ]
       },
       {
-       "label": "Sync from BE",
+       "label": "Sync from BE: Dashboard",
        "id": "seq-fetch",
        "blocks": [
         {
@@ -8071,9 +8200,20 @@
             ]
            },
            {
-            "title": "Hỏi danh sách",
-            "text": "Chỉ hỏi mã buổi và hash, nên BE trả về rất ít. Lặp lại mỗi {{poll}} khi tab đang hiện.",
+            "title": "Hỏi phần sửa, rồi hỏi danh sách",
+            "text": "Phần sửa là chỗ người chơi sửa trên Dashboard mà chưa iPhone nào lấy. iPhone gửi buổi trước, đánh dấu đã lấy sau, nên Dashboard hỏi theo chiều ngược lại; nếu không, giá trị cũ sẽ nháy lên. Danh sách chỉ có mã buổi và hash, nên rất nhẹ. Lặp lại mỗi {{poll}} khi tab đang hiện.",
             "rows": [
+             {
+              "from": "web",
+              "to": "be",
+              "text": "phần sửa nào đang chờ?"
+             },
+             {
+              "from": "be",
+              "to": "web",
+              "text": "phần sửa",
+              "reply": true
+             },
              {
               "from": "web",
               "to": "be",
@@ -8099,7 +8239,7 @@
            },
            {
             "title": "Tải buổi khác",
-            "text": "Mỗi lần {{batch}}, tải xong nhóm nào cất nhóm ấy.",
+            "text": "Mỗi lần {{batch}}, tải xong nhóm nào cất nhóm ấy. Phần sửa đang chờ được phủ lên buổi; bản chép vẫn giữ nguyên như BE gửi.",
             "rows": [
              {
               "loop": "[mỗi nhóm {{batch}}]"
@@ -8117,7 +8257,7 @@
              },
              {
               "at": "web",
-              "text": "cất vào bản chép"
+              "text": "cất, rồi phủ phần sửa"
              },
              {
               "end": true
@@ -8154,6 +8294,253 @@
           ]
          },
          "caption": "Use case: [Sync from BE](#use-sync-from-be). Dashboard chỉ thấy dữ liệu của chính tài khoản đang đăng nhập. BE bảo đảm việc này."
+        }
+       ]
+      },
+      {
+       "label": "Sync from BE: iPhone",
+       "id": "seq-copies",
+       "blocks": [
+        {
+         "type": "data-figure",
+         "name": "uml-sequence",
+         "id": "fig-seq-copies",
+         "title": "Sync from BE: copies to look at, on the iPhone",
+         "data": {
+          "label": "Sync from BE: copies to look at, on the iPhone",
+          "actors": [
+           {
+            "id": "phone",
+            "name": "iPhone",
+            "icon": "phone"
+           },
+           {
+            "id": "be",
+            "name": "BE",
+            "icon": "server"
+           }
+          ],
+          "steps": [
+           {
+            "title": "Đầu lượt: hỏi phần sửa, rồi hỏi danh sách",
+            "text": "Dùng chung với Sync to BE. Chưa đồng ý gửi thì vẫn hỏi và tải, chỉ không ghi gì lên BE. Hỏi phần sửa trước, để phần sửa nào vừa được lấy thì đã nằm trong buổi của danh sách.",
+            "rows": [
+             {
+              "from": "phone",
+              "to": "be",
+              "text": "phần sửa nào đang chờ?"
+             },
+             {
+              "from": "be",
+              "to": "phone",
+              "text": "phần sửa",
+              "reply": true
+             },
+             {
+              "from": "phone",
+              "to": "be",
+              "text": "có những buổi nào?"
+             },
+             {
+              "from": "be",
+              "to": "phone",
+              "text": "mã buổi, hash, giờ bắt đầu",
+              "reply": true
+             }
+            ]
+           },
+           {
+            "title": "Cuối lượt: chọn buổi cần tải",
+            "text": "Chỉ xét buổi mà máy này không có bản ghi. Bỏ qua buổi đã xoá ở máy này và buổi đã “Bỏ khỏi iPhone này”. Chỉ tải buổi chưa có bản xem, hoặc hash đã đổi.",
+            "rows": [
+             {
+              "at": "phone",
+              "text": "bỏ bản xem của buổi không còn"
+             },
+             {
+              "at": "phone",
+              "text": "tìm buổi chưa có, hoặc hash đổi"
+             }
+            ]
+           },
+           {
+            "title": "Tải từng buổi",
+            "text": "Mới nhất trước, tối đa {{copies}} một lượt; còn nữa thì chạy lượt kế ngay. Dưới {{resend_space}} trống thì dừng và báo. Số liệu cất trong WebCopies, tách khỏi buổi của máy, nên không bao giờ bị gửi hay phân tích.",
+            "rows": [
+             {
+              "loop": "[mỗi buổi, tối đa {{copies}}]"
+             },
+             {
+              "from": "phone",
+              "to": "be",
+              "text": "xin số liệu buổi"
+             },
+             {
+              "from": "be",
+              "to": "phone",
+              "text": "số liệu buổi và hash",
+              "reply": true
+             },
+             {
+              "at": "phone",
+              "text": "cất bản xem"
+             },
+             {
+              "end": true
+             }
+            ]
+           },
+           {
+            "title": "Phủ phần sửa, rồi hiện",
+            "text": "Phần sửa chưa iPhone nào lấy thì phủ lên bản xem, như trên Dashboard. Kết luận trên iPhone tính cả các buổi này.",
+            "rows": [
+             {
+              "at": "phone",
+              "text": "phủ phần sửa đang chờ"
+             },
+             {
+              "at": "phone",
+              "text": "hiện trong danh sách buổi"
+             }
+            ]
+           }
+          ]
+         },
+         "caption": "Use case: [Sync from BE](#use-sync-from-be). Bản xem không có video và bản ghi gốc. Có bản ghi của buổi ấy thì bản xem nhường chỗ."
+        }
+       ]
+      },
+      {
+       "label": "Edit session",
+       "id": "seq-edit",
+       "blocks": [
+        {
+         "type": "data-figure",
+         "name": "uml-sequence",
+         "id": "fig-seq-edit",
+         "title": "Edit session: from the Dashboard to the iPhone",
+         "data": {
+          "label": "Edit session: from the Dashboard to the iPhone",
+          "actors": [
+           {
+            "id": "player",
+            "name": "Người chơi",
+            "icon": "person"
+           },
+           {
+            "id": "web",
+            "name": "Dashboard",
+            "icon": "web"
+           },
+           {
+            "id": "be",
+            "name": "BE",
+            "icon": "server"
+           },
+           {
+            "id": "phone",
+            "name": "iPhone",
+            "icon": "phone"
+           }
+          ],
+          "steps": [
+           {
+            "title": "Sửa trên Dashboard",
+            "text": "Ở trang Session, chọn một cú rồi đổi Result hoặc Stroke type. Dashboard hiện ngay giá trị mới; không lưu được thì trả về giá trị cũ và báo.",
+            "rows": [
+             {
+              "from": "player",
+              "to": "web",
+              "text": "đổi kết quả hoặc loại cú"
+             },
+             {
+              "at": "web",
+              "text": "hiện giá trị mới"
+             }
+            ]
+           },
+           {
+            "title": "Ghi phần sửa lên BE",
+            "text": "Mỗi trường của một cú là một dòng ở bảng stroke_edits. Dòng trong sessions không đổi. Mỗi lần sửa, BE đặt edit_id mới và để trống taken_at: đang chờ iPhone. Bỏ phần sửa cũng là một lần ghi, với giá trị trống.",
+            "rows": [
+             {
+              "from": "web",
+              "to": "be",
+              "text": "ghi phần sửa"
+             },
+             {
+              "at": "be",
+              "text": "edit_id mới, chưa lấy"
+             },
+             {
+              "from": "be",
+              "to": "web",
+              "text": "đã ghi",
+              "reply": true
+             }
+            ]
+           },
+           {
+            "title": "iPhone lấy phần sửa",
+            "text": "Ở đầu lượt đồng bộ kế tiếp. Chỉ iPhone có bản ghi của buổi, đã tìm xong cú, mới ghép phần sửa vào file. Hai bên cùng sửa một cú thì lần sau thắng, và app hỏi lại người chơi. Chỗ ghép này tên là EditMerge.",
+            "rows": [
+             {
+              "from": "phone",
+              "to": "be",
+              "text": "phần sửa nào đang chờ?"
+             },
+             {
+              "from": "be",
+              "to": "phone",
+              "text": "phần sửa",
+              "reply": true
+             },
+             {
+              "at": "phone",
+              "text": "ghép vào file của buổi"
+             }
+            ]
+           },
+           {
+            "title": "Gửi lại buổi, rồi mới đánh dấu",
+            "text": "Đúng thứ tự này: bị ngắt ở giữa thì phần sửa vẫn đang chờ, lượt sau làm lại và ra cùng kết quả. Người chơi vừa sửa tiếp thì edit_id đã khác, nên lần sửa mới vẫn chờ.",
+            "rows": [
+             {
+              "from": "phone",
+              "to": "be",
+              "text": "gửi lại số liệu buổi"
+             },
+             {
+              "from": "phone",
+              "to": "be",
+              "text": "đánh dấu đã lấy"
+             }
+            ]
+           },
+           {
+            "title": "Dashboard nhận buổi mới",
+            "text": "Dashboard hỏi phần sửa trước, hỏi danh sách sau, nên không lúc nào thấy lại giá trị cũ.",
+            "rows": [
+             {
+              "from": "web",
+              "to": "be",
+              "text": "phần sửa? danh sách buổi?"
+             },
+             {
+              "from": "be",
+              "to": "web",
+              "text": "buổi có hash mới",
+              "reply": true
+             },
+             {
+              "at": "web",
+              "text": "thôi phủ phần sửa"
+             }
+            ]
+           }
+          ]
+         },
+         "caption": "Use cases: [Edit session](#use-edit-session) · [Sync from BE](#use-sync-from-be) · [Sync to BE](#use-sync-to-be). Chưa đồng ý gửi thì iPhone ghép phần sửa nhưng chưa gửi lại và chưa đánh dấu."
         }
        ]
       },
@@ -8339,7 +8726,7 @@
           "steps": [
            {
             "title": "Xoá trên iPhone",
-            "text": "Mất ở iPhone ngay, rồi ở BE và Dashboard sau lượt đồng bộ kế tiếp. Bản trên Watch còn: ack chỉ bảo Watch thôi gửi và cho phép xoá. BE ghi dấu mọi buổi bị xoá; iPhone bỏ dấu ấy, vì đây là nó tự xoá. Tự đồng bộ đang tắt thì dòng trên BE còn tới khi bấm “Đồng bộ ngay”.",
+            "text": "Mất ở iPhone ngay, rồi ở BE và Dashboard sau lượt đồng bộ kế tiếp. iPhone ghi mã buổi vào deleted.json trước khi xoá: chỉ buổi có trong đó mới bị xoá trên BE. Bản trên Watch còn: ack chỉ bảo Watch thôi gửi và cho phép xoá. BE ghi dấu mọi buổi bị xoá; iPhone bỏ dấu ấy, vì đây là nó tự xoá. Tự đồng bộ đang tắt thì dòng trên BE còn tới khi bấm “Đồng bộ ngay”.",
             "rows": [
              {
               "from": "player",
@@ -8348,7 +8735,7 @@
              },
              {
               "at": "phone",
-              "text": "xoá thư mục của buổi"
+              "text": "ghi deleted.json, xoá thư mục"
              },
              {
               "from": "phone",
@@ -8379,7 +8766,7 @@
            },
            {
             "title": "Xoá trên Dashboard",
-            "text": "Mất ở BE và Dashboard. Buổi trên iPhone còn nguyên và không tự lên lại, kể cả khi cài lại app hay dùng iPhone khác: BE nhớ mã buổi. Muốn đưa lên: “Gửi lại lên web” trên iPhone.",
+            "text": "Mất ở BE và Dashboard, kèm phần sửa đang chờ. Chỉ iPhone có bản ghi gốc còn giữ buổi; không có thì mất hẳn. iPhone ấy không tự gửi lại, kể cả khi cài lại app hay dùng iPhone khác: BE nhớ mã buổi. Muốn đưa lên: “Gửi lại lên web” trên iPhone.",
             "rows": [
              {
               "from": "player",
@@ -8423,7 +8810,7 @@
            }
           ]
          },
-         "caption": "Use case: [Delete session](#use-delete-session). Xoá trên iPhone rồi thì không lấy lại được, kể cả khi Watch còn bản của mình: iPhone nhớ mã các buổi đã xoá và không nhận lại, trừ khi cài lại app. Watch chưa gửi xong bản kê thì ack đi sau, khi bản kê tới."
+         "caption": "Use case: [Delete session](#use-delete-session). Bản xem tải từ BE thì chỉ “Bỏ khỏi iPhone này”, không xoá gì trên BE. Xoá trên iPhone rồi thì không lấy lại được, kể cả khi Watch còn bản của mình: iPhone nhớ mã các buổi đã xoá và không nhận lại, trừ khi Watch ghi tiếp buổi ấy hoặc cài lại app. Watch chưa gửi xong bản kê thì ack đi sau, khi bản kê tới."
         }
        ]
       },
@@ -8463,7 +8850,7 @@
           "steps": [
            {
             "title": "Xác nhận",
-            "text": "App nói rõ: xoá trên BE, buổi trên iPhone còn. Lượt gửi đang chạy thì dừng trước.",
+            "text": "App nói rõ: xoá trên BE, buổi ghi bằng iPhone này còn. Lượt đồng bộ đang chạy thì dừng trước.",
             "rows": [
              {
               "from": "player",
@@ -8478,7 +8865,7 @@
            },
            {
             "title": "BE xoá",
-            "text": "Hàm delete_account chỉ xoá được chính tài khoản đang gọi. Mọi số liệu buổi, kết luận và số liệu trực tiếp mất theo nhờ khoá ngoại.",
+            "text": "Hàm delete_account chỉ xoá được chính tài khoản đang gọi. Mọi số liệu buổi, phần sửa, kết luận và số liệu trực tiếp mất theo nhờ khoá ngoại.",
             "rows": [
              {
               "from": "phone",
@@ -8499,7 +8886,7 @@
            },
            {
             "title": "iPhone giữ lại buổi",
-            "text": "Các buổi được gỡ khỏi tài khoản cũ, token bị xoá. Tài khoản mới nào cũng gửi được chúng. Kể cả buổi từng xoá ở Dashboard: BE nhớ điều đó theo tài khoản, nên nay không còn nhớ.",
+            "text": "Các bản xem bị bỏ. Buổi ghi bằng iPhone này được gỡ khỏi tài khoản cũ, token bị xoá. Tài khoản mới nào cũng gửi được chúng. Kể cả buổi từng xoá ở Dashboard: BE nhớ điều đó theo tài khoản, nên nay không còn nhớ.",
             "rows": [
              {
               "at": "phone",
@@ -8784,7 +9171,7 @@
               "info": [
                "Cần đủ bốn điều:",
                "Đang đăng nhập.",
-               "Đã đồng ý gửi. Lời đồng ý gắn với từng tài khoản.",
+               "Đã đồng ý gửi, cho đúng tài khoản này. Chưa đồng ý thì lượt ấy vẫn chạy nhưng chỉ tải về.",
                "“Tự đồng bộ” đang bật, hoặc vừa bấm “Đồng bộ ngay” hay “Gửi lại lên web”.",
                "Camera và Xem trực tiếp đều đang đóng. Đóng Xem trực tiếp thì gửi ngay; đóng camera thì chờ lần có thay đổi kế tiếp, thường là khi phân tích xong."
               ],
@@ -8841,11 +9228,12 @@
              },
              {
               "kind": "ask",
-              "text": "File khác lần gửi trước?",
-              "info": "So cỡ và giờ sửa của file, không mở file ra đọc. Buổi từng bị từ chối chỉ gửi lại khi nó đổi hoặc người chơi bấm Đồng bộ ngay.",
+              "text": "File hoặc hash trên BE khác lần trước?",
+              "info": "So cỡ và giờ sửa của file, không mở file ra đọc. Hash trên BE khác là máy khác đã ghi. Buổi từng bị từ chối chỉ gửi lại khi nó đổi hoặc người chơi bấm Đồng bộ ngay.",
               "exits": [
                "Đã ở trên BE (online)",
-               "BE từng từ chối (refused)"
+               "BE từng từ chối (refused)",
+               "Web có bản đủ hơn (fuller)"
               ]
              }
             ]
@@ -8865,6 +9253,14 @@
              },
              {
               "kind": "ask",
+              "text": "Máy này có đủ như bản trên BE?",
+              "info": "Chỉ xét khi hash trên BE lạ. iPhone đọc dòng ấy và gộp vào file của mình. Bản trên BE có số đo từ video mà máy này không có video thì giữ bản ấy, trừ khi người chơi chọn “Thay bằng bản ở máy này”.",
+              "exits": [
+               "Không ghi đè (fuller)"
+              ]
+             },
+             {
+              "kind": "ask",
               "text": "Mọi file của buổi đọc được?",
               "info": "Thiếu một phần mà vẫn gửi thì bản trên BE sẽ sai.",
               "exits": [
@@ -8873,7 +9269,7 @@
              },
              {
               "kind": "ask",
-              "text": "Hash khác lần gửi trước?",
+              "text": "Hash khác bản trên BE?",
               "info": "File đổi chưa chắc nội dung gửi đi đổi.",
               "exits": [
                "Không gửi, chỉ nhớ dấu vết mới"
@@ -8883,15 +9279,16 @@
               "kind": "act",
               "text": "Gửi số liệu buổi",
               "sub": null,
-              "info": "Upsert: có rồi thì ghi đè, chưa có thì thêm.",
+              "info": "Chưa có dòng thì thêm. Có rồi thì chỉ ghi khi dòng còn đúng hash đã biết.",
               "main": true
              },
              {
               "kind": "ask",
               "text": "BE nhận?",
-              "info": "Ba kiểu hỏng, ba cách xử lý: bỏ riêng buổi ấy, chờ rồi thử lại, hoặc nhờ người chơi đăng nhập.",
+              "info": "Dòng đã mất là vừa bị xoá ở Dashboard: ghi nhớ, không tạo lại (removed).",
               "exits": [
                "Từ chối buổi này: gửi buổi kế (refused)",
+               "Máy khác vừa ghi: đọc lại, tối đa {{send_tries}}",
                "Mất mạng, BE bận: thử lại sau {{retry}} tới {{retry_max}}",
                "Hết phiên: dừng, mời đăng nhập lại"
               ]
@@ -9015,7 +9412,7 @@
             "from": "starting",
             "to": "ready",
             "text": "không bắt đầu được",
-            "info": "Thiếu quyền, pin dưới {{min_battery}}, còn dưới {{min_space}}, hoặc không mở được phiên tập. Watch nói lý do và báo cho iPhone.",
+            "info": "Thiếu quyền, pin dưới {{min_battery}} mà không sạc, còn dưới {{min_space}}, hoặc không mở được phiên tập. Buổi bị ngắt giữa chừng thì không xét pin, chỉ cần còn {{continue_space}}. Watch nói lý do và báo cho iPhone.",
             "shift": [
              12,
              0
@@ -9341,7 +9738,7 @@
          "data": {
           "label": "Trạng thái đồng bộ của một buổi",
           "icon": "phone",
-          "rowGap": 76,
+          "rowGap": 60,
           "states": [
            {
             "id": "unfinished",
@@ -9383,7 +9780,7 @@
              2,
              0
             ],
-            "info": "Bản trên BE đúng bằng bản trên iPhone."
+            "info": "Bản trên BE là bản iPhone này biết, và không có gì mới để gửi."
            },
            {
             "id": "removed",
@@ -9393,7 +9790,17 @@
              2,
              1
             ],
-            "info": "Người chơi xoá buổi này ở Dashboard. Buổi còn nguyên trên iPhone, không tự gửi lại và không tính vào kết luận gửi lên."
+            "info": "Người chơi xoá buổi này ở Dashboard. iPhone này có bản ghi gốc nên còn giữ buổi, không tự gửi lại và không tính vào kết luận gửi lên."
+           },
+           {
+            "id": "fuller",
+            "name": "fuller",
+            "sub": "web có bản đủ hơn",
+            "at": [
+             1,
+             2
+            ],
+            "info": "Bản trên BE có số đo từ video mà máy này không có video, hoặc bản app này không đọc được nó. iPhone không ghi đè. Buổi không tính vào kết luận gửi lên."
            },
            {
             "id": "unreadable",
@@ -9401,7 +9808,7 @@
             "sub": "sổ của buổi bị hỏng",
             "at": [
              0,
-             2
+             3
             ],
             "info": "Không biết buổi thuộc ai nên không gửi. Buổi vẫn xem được trên iPhone."
            },
@@ -9411,7 +9818,7 @@
             "sub": "của tài khoản khác",
             "at": [
              1,
-             2
+             3
             ],
             "info": "Buổi đã được gửi bằng một tài khoản khác nên không gửi bằng tài khoản này."
            }
@@ -9446,7 +9853,7 @@
             "from": "online",
             "to": "waiting",
             "text": "buổi đổi",
-            "info": "Sửa loại cú, chấm kết quả, có thêm chỗ đứng, hoặc app lên bản mới.",
+            "info": "Sửa loại cú, chấm kết quả, lấy phần sửa từ Dashboard, có thêm chỗ đứng, hoặc app lên bản mới.",
             "shift": [
              12,
              0
@@ -9462,7 +9869,7 @@
             "text": "BE từ chối",
             "info": "BE trả lỗi nói về chính dòng này.",
             "shift": [
-             -34,
+             -66,
              -11
             ],
             "via": "v"
@@ -9474,12 +9881,12 @@
             "info": "Sửa gì đó trong buổi thì nó được xếp hàng lại. Bấm Đồng bộ ngay thì nó được gửi thẳng trong lượt ấy.",
             "shift": [
              11,
-             -8
+             -42
             ],
             "left": true,
             "nudge": [
-             0,
-             84
+             -46,
+             76
             ]
            },
            {
@@ -9496,15 +9903,44 @@
             "from": "removed",
             "to": "waiting",
             "text": "gửi lại",
-            "info": "Người chơi chọn “Gửi lại lên web” trong menu của buổi. iPhone bỏ qua dấu đã xoá và gửi ngay; mất mạng thì buổi nằm ở waiting. BE nhận thì tự bỏ dấu.",
+            "info": "Người chơi chọn “Gửi lại lên web” trong menu của buổi. iPhone bỏ qua dấu đã xoá và gửi ngay; mất mạng thì buổi nằm ở waiting. BE nhận thì tự bỏ dấu. iPhone khác gửi lại thì buổi cũng rời removed.",
             "shift": [
              0,
-             34
+             60
+            ]
+           },
+           {
+            "from": "waiting",
+            "to": "fuller",
+            "text": "BE đủ hơn",
+            "info": "Hash trên BE lạ. iPhone đọc dòng ấy và thấy máy này không có đủ như vậy. Buổi đang online mà máy khác ghi bản đủ hơn thì cũng sang đây.",
+            "shift": [
+             -12,
+             0
+            ],
+            "left": true,
+            "nudge": [
+             0,
+             62
+            ]
+           },
+           {
+            "from": "fuller",
+            "to": "waiting",
+            "text": "thay",
+            "info": "Người chơi chọn “Thay bằng bản ở máy này” trong menu của buổi. Buổi đổi thì cũng được xét lại.",
+            "shift": [
+             12,
+             0
+            ],
+            "nudge": [
+             0,
+             62
             ]
            }
           ]
          },
-         "caption": "Use cases: [Sync to BE](#use-sync-to-be) · [Delete session](#use-delete-session). Khung dưới: `unreadable` khi sổ riêng của buổi bị hỏng, `foreign` khi người chơi đăng nhập tài khoản khác. Đăng nhập lại tài khoản cũ thì buổi về trạng thái trước đó. Danh sách buổi trên iPhone vẽ bốn trạng thái `online`, `waiting`, `refused`, `removed` bằng hình đám mây."
+         "caption": "Use cases: [Sync to BE](#use-sync-to-be) · [Delete session](#use-delete-session). Khung dưới: `unreadable` khi sổ riêng của buổi bị hỏng, `foreign` khi người chơi đăng nhập tài khoản khác. Đăng nhập lại tài khoản cũ thì buổi về trạng thái trước đó. Danh sách buổi trên iPhone vẽ năm trạng thái `online`, `waiting`, `refused`, `removed`, `fuller` bằng hình đám mây. Bản xem tải từ BE không có trạng thái nào ở đây."
         }
        ]
       },
@@ -9530,18 +9966,18 @@
              0,
              0
             ],
-            "info": "Mọi thứ đã gửi, hoặc đang chờ tới giờ gửi.",
+            "info": "Mọi thứ đã khớp với BE, hoặc đang chờ tới giờ.",
             "first": true
            },
            {
             "id": "running",
             "name": "running",
-            "sub": "đang gửi",
+            "sub": "đang gửi hoặc tải về",
             "at": [
              1,
              0
             ],
-            "info": "Mỗi lúc chỉ có một lượt. App hiện đã xong mấy buổi trên tổng số.",
+            "info": "Mỗi lúc chỉ có một lượt. Thứ tự: hỏi phần sửa, hỏi danh sách, khớp phần đã xoá, gộp các dòng có hash lạ, ghép phần sửa, gửi buổi, đánh dấu phần sửa đã lấy, gửi kết luận, tải bản xem. Chưa đồng ý gửi thì chỉ hỏi, gộp, ghép và tải.",
             "main": true
            },
            {
@@ -9569,8 +10005,8 @@
            {
             "from": "idle",
             "to": "running",
-            "text": "tới giờ gửi",
-            "info": "Chừng {{sync_after}} sau khi có thay đổi; ngay lập tức khi mở app, có mạng lại, hoặc bấm Đồng bộ ngay.",
+            "text": "tới giờ",
+            "info": "Buổi mới: {{sync_after}}. Sửa buổi đã gửi: {{edit_quiet}} sau lần sửa cuối, chậm nhất {{edit_patience}}. Gửi ngay khi mở app, rời app, có mạng lại, hoặc bấm Đồng bộ ngay.",
             "shift": [
              -12,
              0
@@ -9580,7 +10016,7 @@
             "from": "running",
             "to": "idle",
             "text": "xong",
-            "info": "Ghi giờ đồng bộ gần nhất.",
+            "info": "Ghi giờ đồng bộ gần nhất. Còn bản xem chưa tải thì chạy lượt kế ngay.",
             "shift": [
              12,
              0
@@ -9628,7 +10064,7 @@
            }
           ]
          },
-         "caption": "Use case: [Sync to BE](#use-sync-to-be). Lỗi của riêng một buổi không làm cả lượt hỏng: buổi ấy thành `refused`, lượt gửi vẫn chạy tiếp."
+         "caption": "Use case: [Sync to BE](#use-sync-to-be). Lỗi của riêng một buổi không làm cả lượt hỏng: buổi ấy thành `refused`, lượt đồng bộ vẫn chạy tiếp. Tắt “Tự đồng bộ” thì không lượt nào tự chạy, cả gửi lẫn tải về. Việc tải về: [Sync from BE](#use-sync-from-be)."
         }
        ]
       }
@@ -9885,9 +10321,10 @@
             "attrs": [
              "owner: String?",
              "acknowledged: UInt32?",
-             "videoRemoved: Bool"
+             "videoRemoved: Bool",
+             "told: Array<[StrokeWord]>"
             ],
-            "info": "Việc đã làm tới đâu. owner là tài khoản đã nhận buổi này, ghi trước khi gửi. Sổ này không được gửi đi."
+            "info": "Việc đã làm tới đâu. owner là tài khoản đã nhận buổi này, ghi trước khi gửi. told là điều người chơi nói về các cú ở lần khớp cuối với BE. Sổ này không được gửi đi."
            }
           },
           "links": [
@@ -9951,7 +10388,8 @@
             "BlockRecord"
            ],
            [
-            "SessionBundle"
+            "SessionBundle",
+            "StrokeEdit"
            ],
            [
             "StrokeLabel",
@@ -9984,6 +10422,10 @@
            [
             "BlockRecord",
             1
+           ],
+           [
+            "StrokeEdit",
+            0
            ]
           ],
           "classes": {
@@ -10040,6 +10482,17 @@
             "icon": "phone",
             "attrs": null,
             "info": "Phân tích lại thì cú được tìm lại từ đầu, nên nhãn nhớ cả giờ tWatch để tìm đúng cú của nó."
+           },
+           "StrokeEdit": {
+            "sub": "phần sửa từ Dashboard",
+            "icon": "web",
+            "attrs": [
+             "strokeID: String",
+             "field: kind, outcome",
+             "value: String?",
+             "editID: String"
+            ],
+            "info": "Một dòng của bảng stroke_edits: một trường của một cú. EditMerge ghép nó vào StrokeLabel hoặc OutcomeRecord. Hai bên cùng sửa thì lần sau thắng, giá trị kia được giữ để người chơi chọn lại."
            }
           },
           "links": [
@@ -10076,10 +10529,20 @@
             "from": "OutcomeRecord",
             "to": "StrokeEvent",
             "kind": "use"
+           },
+           {
+            "from": "StrokeEdit",
+            "to": "StrokeLabel",
+            "kind": "make"
+           },
+           {
+            "from": "StrokeEdit",
+            "to": "OutcomeRecord",
+            "kind": "make"
            }
           ]
          },
-         "caption": "Use case: [Edit session](#use-edit-session). [[Homography]] đổi hình thành chỗ trên mặt sân. `StrokeLabel` và `OutcomeRecord` trỏ tới cú bằng eventID, và nhớ thêm giờ tWatch để tìm lại đúng cú sau khi phân tích lại."
+         "caption": "Use case: [Edit session](#use-edit-session). [[Homography]] đổi hình thành chỗ trên mặt sân. `StrokeLabel` và `OutcomeRecord` trỏ tới cú bằng eventID, và nhớ thêm giờ tWatch để tìm lại đúng cú sau khi phân tích lại. `StrokeEdit` tới từ BE: [Edit session: from the Dashboard to the iPhone](#fig-seq-edit)."
         }
        ]
       },
@@ -10337,7 +10800,7 @@
            },
            {
             "title": "Data",
-            "sub": "lưu và gửi",
+            "sub": "lưu, gửi và tải về",
             "rows": [
              [
               "WatchLink",
@@ -10350,6 +10813,12 @@
               "CloudCenter",
               "CloudSyncRun",
               "CloudClient"
+             ],
+             [
+              "SessionLibrary",
+              "CopyStore",
+              null,
+              null
              ]
             ]
            },
@@ -10428,17 +10897,17 @@
            "CloudLedgerStore": {
             "sub": "sổ đồng bộ",
             "icon": "phone",
-            "info": "Nhớ tài khoản, lời đồng ý, dấu vết và hash của lần gửi trước."
+            "info": "Nhớ tài khoản, lời đồng ý, dấu vết và hash của lần gửi trước, và các bản xem đã bỏ khỏi máy."
            },
            "CloudCenter": {
             "sub": "điều khiển đồng bộ",
             "icon": "phone",
-            "info": "Quyết định khi nào gửi, thử lại lúc nào, buổi nào đang ở trạng thái gì."
+            "info": "Quyết định khi nào đồng bộ, thử lại lúc nào, buổi nào đang ở trạng thái gì."
            },
            "CloudSyncRun": {
-            "sub": "một lượt gửi",
+            "sub": "một lượt đồng bộ",
             "icon": "phone",
-            "info": "Hỏi mã buổi trên BE, xoá, gửi từng buổi, gửi kết luận, rồi kết thúc."
+            "info": "Đọc phần sửa và danh sách buổi, khớp phần đã xoá, gộp các dòng có hash lạ, ghép phần sửa, gửi từng buổi, đánh dấu phần sửa đã lấy, gửi kết luận, rồi tải bản xem."
            },
            "CloudClient": {
             "sub": "gọi BE",
@@ -10450,6 +10919,16 @@
             "icon": "phone",
             "info": "Một gói tính toán thuần, không có màn hình, chạy và test được trên máy tính. Mọi tầng đều dùng.",
             "name": "TennisCore"
+           },
+           "SessionLibrary": {
+            "sub": "mọi buổi để xem",
+            "icon": "phone",
+            "info": "Gộp buổi ghi bằng máy này với bản xem từ BE. Chỉ đọc. Có bản ghi của buổi thì bản xem ẩn đi."
+           },
+           "CopyStore": {
+            "sub": "kho bản xem",
+            "icon": "phone",
+            "info": "Giữ các buổi tải từ BE trong thư mục WebCopies, và phần sửa phủ lên chúng. Tách khỏi SessionRepository nên không bao giờ bị gửi, phân tích hay xuất."
            }
           },
           "links": [
@@ -10580,6 +11059,31 @@
            {
             "from": "WatchLink",
             "to": "TransferInbox",
+            "kind": "use"
+           },
+           {
+            "from": "AppModel",
+            "to": "SessionLibrary",
+            "kind": "own"
+           },
+           {
+            "from": "SessionLibrary",
+            "to": "SessionRepository",
+            "kind": "use"
+           },
+           {
+            "from": "SessionLibrary",
+            "to": "CopyStore",
+            "kind": "use"
+           },
+           {
+            "from": "CloudCenter",
+            "to": "CopyStore",
+            "kind": "use"
+           },
+           {
+            "from": "CloudSyncRun",
+            "to": "CopyStore",
             "kind": "use"
            }
           ]
@@ -10869,7 +11373,7 @@
              [
               "cloud",
               "store",
-              null
+              "edits"
              ]
             ]
            }
@@ -10928,7 +11432,7 @@
             "name": "TD.sync",
             "sub": "-cloud-sync.js",
             "icon": "web",
-            "info": "Hỏi danh sách buổi, so hash, tải buổi đã đổi."
+            "info": "Hỏi phần sửa rồi hỏi danh sách buổi, so hash, tải buổi đã đổi, gửi phần sửa."
            },
            "read": {
             "name": "TD.read, TD.row",
@@ -10947,6 +11451,12 @@
             "sub": "-store.js",
             "icon": "web",
             "info": "IndexedDB của trình duyệt: store giữ buổi từ file, kept giữ bản chép của tài khoản."
+           },
+           "edits": {
+            "name": "TD.edits, TD.editDesk",
+            "sub": "-edits.js",
+            "icon": "web",
+            "info": "Phủ phần sửa lên buổi, giữ sổ các phần sửa đang gửi hoặc đang chờ iPhone. Cùng file này vẽ hàng ô sửa ở trang Session."
            }
           },
           "links": [
@@ -11054,6 +11564,16 @@
             "from": "insight",
             "to": "advice",
             "kind": "use"
+           },
+           {
+            "from": "sync",
+            "to": "edits",
+            "kind": "use"
+           },
+           {
+            "from": "pages",
+            "to": "edits",
+            "kind": "use"
            }
           ]
          },
@@ -11070,7 +11590,7 @@
    "id": "database",
    "title": "Database",
    "blocks": [
-    "Bốn bảng trên BE: `sessions` giữ số liệu buổi, `answers` giữ kết luận của iPhone, `live` giữ số liệu trực tiếp, `removed_sessions` nhớ buổi đã bị xoá.",
+    "Năm bảng trên BE: `sessions` giữ số liệu buổi, `stroke_edits` giữ phần sửa từ Dashboard, `answers` giữ kết luận của iPhone, `live` giữ số liệu trực tiếp, `removed_sessions` nhớ buổi đã bị xoá.",
     {
      "type": "tabs",
      "tabs": [
@@ -11082,11 +11602,14 @@
          "type": "data-figure",
          "name": "uml-class",
          "id": "fig-db-tables",
-         "title": "Four tables, all hanging from the account",
+         "title": "Five tables, all hanging from the account",
          "data": {
-          "label": "Bốn bảng sessions, removed_sessions, answers, live và bảng tài khoản auth.users",
+          "label": "Năm bảng sessions, stroke_edits, removed_sessions, answers, live và bảng tài khoản auth.users",
           "hint": "Bấm một bảng để xem ai ghi, khi nào, và giới hạn.",
           "columns": [
+           [
+            "stroke_edits"
+           ],
            [
             "sessions",
             "removed_sessions"
@@ -11107,6 +11630,10 @@
            [
             "sessions",
             1
+           ],
+           [
+            "stroke_edits",
+            2
            ],
            [
             "removed_sessions",
@@ -11156,6 +11683,12 @@
             "icon": "server",
             "info": "Chỉ BE ghi: xoá một dòng ở sessions thì thêm một dòng ở đây, thêm lại buổi thì bỏ đi. Nhờ vậy app vừa cài lại không tự gửi lại buổi đã xoá ở Dashboard.",
             "structure": "table_removed_sessions"
+           },
+           "stroke_edits": {
+            "sub": "một dòng một phần sửa",
+            "icon": "server",
+            "info": "Dashboard ghi, iPhone đọc rồi đánh dấu đã lấy. Một trường của một cú chỉ có một dòng. Xoá buổi thì phần sửa của nó mất theo.",
+            "structure": "table_stroke_edits"
            }
           },
           "links": [
@@ -11182,21 +11715,28 @@
             "to": "live",
             "n": "0..1",
             "kind": "own"
+           },
+           {
+            "from": "sessions",
+            "to": "stroke_edits",
+            "n": "0..*",
+            "kind": "own"
            }
           ],
           "contract": "data/tennis-system-design-contract.json"
          },
-         "caption": "Use cases: [Sync to BE](#use-sync-to-be) · [Sync from BE](#use-sync-from-be) · [View live](#use-view-live). Cả bốn bảng nối tới tài khoản bằng luật [[Cascade]]: xoá tài khoản thì mọi dòng mất theo. Cột `data` có kiểu [[jsonb]], chứa trọn một khối số liệu."
+         "caption": "Use cases: [Sync to BE](#use-sync-to-be) · [Sync from BE](#use-sync-from-be) · [Edit session](#use-edit-session) · [View live](#use-view-live). Bốn bảng nối thẳng tới tài khoản, `stroke_edits` nối qua `sessions`, đều bằng luật [[Cascade]]: xoá tài khoản thì mọi dòng mất theo. Cột `data` có kiểu [[jsonb]], chứa trọn một khối số liệu."
         },
         {
          "type": "data-figure",
          "name": "contract",
          "id": "fig-db-columns",
-         "title": "Every column of the four tables",
+         "title": "Every column of the five tables",
          "data": {
           "contract": "data/tennis-system-design-contract.json",
           "show": [
            "table_sessions",
+           "table_stroke_edits",
            "table_answers",
            "table_live",
            "table_removed_sessions"
@@ -11231,11 +11771,19 @@
             ],
             [
              "Xoá một buổi",
-             "Ghi mã buổi vào `removed_sessions`, giữ {{marks_most}} mới nhất. Xoá cả tài khoản thì không ghi."
+             "Ghi mã buổi vào `removed_sessions`, giữ {{marks_most}} mới nhất. Xoá cả tài khoản thì không ghi. Phần sửa của buổi mất theo."
             ],
             [
              "Thêm lại buổi ấy",
              "Bỏ mã khỏi `removed_sessions`."
+            ],
+            [
+             "Thêm hoặc đổi một phần sửa",
+             "Đặt `edit_id` mới và để trống `taken_at`. Đã đủ {{edits_most}} thì từ chối phần sửa mới; đổi phần sửa đã có vẫn được."
+            ],
+            [
+             "iPhone đánh dấu phần sửa đã lấy",
+             "Đặt `taken_at` bằng giờ của BE, mọi cột khác giữ nguyên."
             ],
             [
              "Gọi `delete_account`",
@@ -11291,7 +11839,7 @@
           ],
           [
            "**Mã tài khoản** (user ID)",
-           "Một tài khoản. BE chia số liệu theo mã này, không theo mã người chơi: mọi dòng trong bốn bảng đều mang nó, nên mỗi tài khoản chỉ thấy số liệu của mình.",
+           "Một tài khoản. BE chia số liệu theo mã này, không theo mã người chơi: mọi dòng trong năm bảng đều mang nó, nên mỗi tài khoản chỉ thấy số liệu của mình.",
            "BE tạo khi [Sign up / sign in](#use-sign-up-sign-in).",
            "Không đổi. Xoá tài khoản rồi đăng ký lại thì có mã mới."
           ],
@@ -11300,6 +11848,12 @@
            "Một cú. Chỗ người chơi sửa, chấm bám theo mã này.",
            "iPhone tạo khi tìm cú, hoặc khi người chơi thêm cú.",
            "Giữ nguyên khi tìm cú lại, nếu cú mới trùng giờ với cú cũ."
+          ],
+          [
+           "**Mã phần sửa** (edit ID)",
+           "Một lần sửa từ Dashboard. iPhone dùng nó để đánh dấu đúng lần sửa đã lấy.",
+           "BE tạo ngẫu nhiên.",
+           "Đổi mỗi lần người chơi sửa lại."
           ],
           [
            "**Mã lượt, mã phiên thử** (block ID, trial ID)",
@@ -11336,7 +11890,8 @@
              "web_session.session_id",
              "table_sessions.session_id",
              "table_live.session_id",
-             "table_removed_sessions.session_id"
+             "table_removed_sessions.session_id",
+             "table_stroke_edits.session_id"
             ]
            },
            {
@@ -11360,13 +11915,21 @@
              "table_sessions.user_id",
              "table_answers.user_id",
              "table_live.user_id",
-             "table_removed_sessions.user_id"
+             "table_removed_sessions.user_id",
+             "table_stroke_edits.user_id"
             ]
            },
            {
             "name": "Mã cú (stroke ID)",
             "at": [
-             "web_stroke.id"
+             "web_stroke.id",
+             "table_stroke_edits.stroke_id"
+            ]
+           },
+           {
+            "name": "Mã phần sửa (edit ID)",
+            "at": [
+             "table_stroke_edits.edit_id"
             ]
            },
            {
@@ -11404,7 +11967,7 @@
          "id": "fig-db-access",
          "title": "Who reads, who writes",
          "data": {
-          "label": "iPhone ghi ba bảng, đọc kết luận và mã buổi; Dashboard đọc ba bảng và xoá được buổi; BE tự ghi bảng removed_sessions",
+          "label": "iPhone ghi ba bảng, đọc buổi, phần sửa và kết luận; Dashboard đọc bốn bảng, xoá được buổi, ghi phần sửa; BE tự ghi bảng removed_sessions",
           "hint": "Bấm một mũi tên để xem đọc, ghi gì.",
           "nodes": [
            {
@@ -11419,7 +11982,7 @@
              -1,
              1
             ],
-            "info": "Ghi sessions, answers và live. Xoá được dòng trong sessions, answers và removed_sessions."
+            "info": "Ghi sessions, answers và live; đọc sessions, answers, stroke_edits và removed_sessions. Ở stroke_edits chỉ đánh dấu đã lấy. Xoá được dòng trong sessions, answers và removed_sessions."
            },
            {
             "id": "sessions",
@@ -11473,11 +12036,11 @@
             "icon": "server",
             "at": [
              1,
-             3
+             4
             ],
             "slim": [
              0,
-             3
+             4
             ],
             "info": "Một dòng một buổi đã bị xoá khỏi sessions. BE tự ghi, không ai ghi tay được. Dashboard không đọc bảng này."
            },
@@ -11493,7 +12056,22 @@
              1,
              1
             ],
-            "info": "Đọc sessions, answers và live. Chỉ xoá được buổi trong bảng sessions."
+            "info": "Đọc sessions, stroke_edits, answers và live. Ghi được stroke_edits. Xoá được buổi trong bảng sessions."
+           },
+           {
+            "id": "edits",
+            "name": "stroke_edits",
+            "sub": "phần sửa",
+            "icon": "server",
+            "at": [
+             1,
+             3
+            ],
+            "slim": [
+             0,
+             3
+            ],
+            "info": "Một dòng một phần sửa: một trường của một cú. Dashboard ghi, iPhone lấy."
            }
           ],
           "links": [
@@ -11505,15 +12083,23 @@
             "facts": [
              [
               "What",
-              "Ghi số liệu buổi. Xoá dòng của buổi đã xoá ở iPhone. Hỏi mã buổi để biết buổi nào đã bị xoá ở Dashboard."
+              "Ghi số liệu buổi, chỉ khi dòng còn như lúc đọc. Xoá dòng của buổi người chơi đã xoá ở iPhone."
              ],
              [
               "When",
               "Mỗi lượt đồng bộ."
              ]
             ],
-            "sides": "top left",
-            "slimSides": "top left"
+            "sides": "top:-8 left:-15",
+            "slimSides": "top:-8 left:-10",
+            "nudge": [
+             -24,
+             -13
+            ],
+            "slimNudge": [
+             -6,
+             -30
+            ]
            },
            {
             "from": "phone",
@@ -11556,8 +12142,8 @@
               "BE tự xoá khi buổi đã vào sessions."
              ]
             ],
-            "sides": "bottom left",
-            "slimSides": "bottom left"
+            "sides": "bottom:16 left",
+            "slimSides": "bottom:12 left"
            },
            {
             "from": "phone",
@@ -11574,8 +12160,16 @@
               "Hỏi khi có buổi máy này chưa từng gửi. Bỏ dấu sau khi xoá một buổi."
              ]
             ],
-            "sides": "bottom:-16 left",
-            "slimSides": "bottom:-16 left"
+            "sides": "bottom:-18 left",
+            "slimSides": "bottom:-16 left",
+            "nudge": [
+             -12,
+             14
+            ],
+            "slimNudge": [
+             62,
+             100
+            ]
            },
            {
             "from": "sessions",
@@ -11619,7 +12213,7 @@
              ],
              [
               "Note",
-              "Buổi trên iPhone còn nguyên và không tự gửi lại: BE ghi mã buổi vào removed_sessions."
+              "Chỉ iPhone có bản ghi gốc còn giữ buổi, không có thì mất hẳn. iPhone ấy không tự gửi lại: BE ghi mã buổi vào removed_sessions."
              ]
             ],
             "sides": "top:10 right:-15",
@@ -11666,14 +12260,144 @@
               "Mỗi {{live_slow}} khi chờ, mỗi {{live_fast}} khi đang đánh."
              ]
             ],
-            "sides": "right bottom",
-            "slimSides": "right bottom"
+            "sides": "right bottom:-18",
+            "slimSides": "right bottom:-14"
+           },
+           {
+            "from": "sessions",
+            "to": "phone",
+            "text": "Sync from BE",
+            "title": "Sync from BE",
+            "facts": [
+             [
+              "What",
+              "Đọc danh sách buổi, rồi số liệu của buổi cần tải."
+             ],
+             [
+              "When",
+              "Danh sách: đầu mỗi lượt đồng bộ. Số liệu buổi: khi máy không có bản ghi của buổi, hoặc hash trên BE lạ."
+             ]
+            ],
+            "sides": "left:19 top:15",
+            "slimSides": "left:14 top:8",
+            "nudge": [
+             44,
+             20
+            ],
+            "slimNudge": [
+             22,
+             30
+            ]
+           },
+           {
+            "from": "edits",
+            "to": "phone",
+            "text": "Sync from BE",
+            "title": "Sync from BE",
+            "facts": [
+             [
+              "What",
+              "Đọc phần sửa chưa iPhone nào lấy."
+             ],
+             [
+              "When",
+              "Đầu mỗi lượt đồng bộ, trước khi đọc danh sách buổi."
+             ]
+            ],
+            "sides": "left:-9 bottom:4",
+            "slimSides": "left:-9 bottom:4",
+            "nudge": [
+             40,
+             -22
+            ],
+            "slimNudge": [
+             18,
+             -18
+            ]
+           },
+           {
+            "from": "phone",
+            "to": "edits",
+            "text": "Sync to BE",
+            "title": "Sync to BE",
+            "facts": [
+             [
+              "What",
+              "Đánh dấu phần sửa đã lấy, không đổi gì khác."
+             ],
+             [
+              "When",
+              "Sau khi buổi có phần sửa ấy đã được gửi lại."
+             ]
+            ],
+            "sides": "bottom:-8 left:9",
+            "slimSides": "bottom:-6 left:9",
+            "nudge": [
+             -26,
+             14
+            ],
+            "slimNudge": [
+             34,
+             116
+            ]
+           },
+           {
+            "from": "web",
+            "to": "edits",
+            "text": "Edit session",
+            "title": "Edit session",
+            "facts": [
+             [
+              "What",
+              "Ghi loại cú hoặc kết quả người chơi vừa chọn."
+             ],
+             [
+              "When",
+              "Ngay khi chọn ở trang Session."
+             ]
+            ],
+            "sides": "bottom:10 right:9",
+            "slimSides": "bottom:8 right:9",
+            "nudge": [
+             30,
+             14
+            ],
+            "slimNudge": [
+             8,
+             20
+            ]
+           },
+           {
+            "from": "edits",
+            "to": "web",
+            "text": "Sync from BE",
+            "title": "Sync from BE",
+            "facts": [
+             [
+              "What",
+              "Đọc phần sửa chưa iPhone nào lấy, để phủ lên buổi."
+             ],
+             [
+              "When",
+              "Mỗi {{poll}}, trước khi hỏi danh sách buổi."
+             ]
+            ],
+            "sides": "right:-9 bottom:-4",
+            "slimSides": "right:-9 bottom:-4",
+            "nudge": [
+             -40,
+             -22
+            ],
+            "slimNudge": [
+             -18,
+             -18
+            ]
            }
           ],
           "scale": 0.56,
           "side": true
          },
-         "caption": "Use cases: [Sync to BE](#use-sync-to-be) · [Sync from BE](#use-sync-from-be) · [View live](#use-view-live) · [Delete session](#use-delete-session). Tài khoản nằm ở `auth.users`, cả iPhone lẫn Dashboard đều dùng."
+         "caption": "Use cases: [Sync to BE](#use-sync-to-be) · [Sync from BE](#use-sync-from-be) · [Edit session](#use-edit-session) · [View live](#use-view-live) · [Delete session](#use-delete-session). Tài khoản nằm ở `auth.users`, cả iPhone lẫn Dashboard đều dùng."
         },
         {
          "type": "callout",
@@ -11681,7 +12405,7 @@
          "title": "What BE allows",
          "id": "be-allows",
          "blocks": [
-          "Ai đăng nhập cũng đọc, ghi, xoá được dòng trong `sessions`, `answers`, `live`, nhưng chỉ dòng **của chính mình**, nhờ luật [[RLS]] trong `schema.sql`. Bảng `removed_sessions` thì chỉ đọc và xoá được: BE tự ghi.",
+          "Ai đăng nhập cũng đọc, ghi, xoá được dòng trong `sessions`, `answers`, `live`, nhưng chỉ dòng **của chính mình**, nhờ luật [[RLS]] trong `schema.sql`. Bảng `stroke_edits` thì đọc, thêm, sửa được, không xoá được: bỏ một phần sửa là ghi giá trị trống, để iPhone còn biết. Bảng `removed_sessions` thì chỉ đọc và xoá được: BE tự ghi.",
           "**Nới luật ấy là hỏng Dashboard.** Code của Dashboard không tự lọc theo `user_id`, mà tin hẳn vào RLS. Cho một người đọc thêm dòng của người khác thì số liệu hai người lẫn vào nhau; cho xoá thì “Delete from web” xoá được buổi của người khác. iPhone thì có tự lọc."
          ]
         }
@@ -11716,9 +12440,9 @@
           "type": "ol",
           "items": [
            "SPEC.md, mục 7.",
-           "Bên gửi: `WebSession` trong `WebExport.swift`, và `webexport.py`.",
+           "Bên gửi: `WebSession` trong `WebExport.swift`, và `webexport.py`. Khoá mới phải là Optional, vì iPhone đọc lại cả buổi do app cũ gửi.",
            "Tăng số phiên bản ở cả ba: `TennisConfig.webSchema`, `WEB_SCHEMA` trong `config.py`, `TD.SCHEMA` trong `tennis-dashboard-parse.js`. Nhờ vậy buổi cũ được gửi lại. Phép thử “schema mới hơn” trong `verify-tennis-dashboard.py` dùng một số cố định: cho nó lớn hơn số mới.",
-           "Bên đọc: `tennis-dashboard-parse.js`, và tăng `TD.READER` để buổi đã chép được đọc lại.",
+           "Bên đọc: `tennis-dashboard-parse.js`, và tăng `TD.READER` để buổi đã chép được đọc lại. Bản xem trên iPhone cũng cần thì tăng `CopyStore.reader`.",
            "Danh sách khoá trong `FixtureTests.swift`, rồi sinh lại `fixtures/`: `python -m tennis_tracking fixtures` trong `analysis/`.",
            "Hai file mẫu của Dashboard: thêm khoá ở `_real_session` trong `websample.py`, rồi sinh lại bằng lệnh `web-samples` ([cách chạy](https://github.com/vudat081299/Papers/blob/main/tennis-tracking/analysis/README.md)). Lệnh ấy cần bộ dữ liệu Silent Impact.",
            "File dữ liệu của trang này."
@@ -11858,7 +12582,7 @@
    "id": "gap",
    "title": "Not built yet",
    "blocks": [
-    "Ba việc chưa có, xếp theo thứ tự nên làm.",
+    "Một việc chưa có.",
     {
      "type": "el",
      "tag": "div",
@@ -11911,48 +12635,6 @@
            {
             "type": "el",
             "tag": "span",
-            "id": "todo-down",
-            "class": "sd-name",
-            "text": "**[Sync from BE](#use-sync-from-be)**"
-           },
-           {
-            "type": "el",
-            "tag": "span",
-            "class": "sd-vn",
-            "text": "trên iPhone"
-           }
-          ]
-         },
-         "iPhone gửi lên, xoá, và hỏi mã buổi; chưa lấy được buổi nào về. Đổi iPhone hôm nay thì sao: xem [đặc tả](#uc-p-down).",
-         "iPhone làm như Dashboard: hỏi danh sách, lấy các buổi chưa có. Lưu thành buổi “chỉ xem” vì không kèm video và số đo gốc. Bản lấy về không được gửi ngược lên."
-        ],
-        [
-         {
-          "blocks": [
-           {
-            "type": "el",
-            "tag": "span",
-            "id": "todo-edit",
-            "class": "sd-name",
-            "text": "**[Edit session](#use-edit-session)**"
-           },
-           {
-            "type": "el",
-            "tag": "span",
-            "class": "sd-vn",
-            "text": "trên Dashboard"
-           }
-          ]
-         },
-         "Dashboard đã có List sessions, Review session và Delete session. Chưa sửa được loại cú, kết quả.",
-         "Làm **sau** Sync from BE trên iPhone: iPhone phải lấy được phần đã sửa, nếu không lần Sync to BE kế tiếp của nó sẽ đè mất."
-        ],
-        [
-         {
-          "blocks": [
-           {
-            "type": "el",
-            "tag": "span",
             "id": "todo-save",
             "class": "sd-name",
             "text": "**[Save analysis](#use-save-analysis)**"
@@ -11978,7 +12660,7 @@
      "title": "Not measured yet",
      "blocks": [
       "App chưa được kiểm trên sân với máy thật. Độ trễ của View live, thời gian phân tích một buổi dài, và thời gian camera mở lại đều là con số thiết kế hoặc giả định.",
-      "Dự án Supabase phải được chạy lại `schema.sql` bản mới thì mới có bảng `removed_sessions`. Chưa chạy thì đồng bộ vẫn như thường, nhưng buổi đã xoá ở Dashboard sẽ lên lại khi cài lại app."
+      "Dự án Supabase phải được chạy lại `schema.sql` bản mới thì mới có bảng `removed_sessions` và `stroke_edits`. Chưa chạy thì đồng bộ vẫn như thường, nhưng buổi đã xoá ở Dashboard sẽ lên lại khi cài lại app, và chưa sửa được cú trên Dashboard."
      ]
     }
    ]

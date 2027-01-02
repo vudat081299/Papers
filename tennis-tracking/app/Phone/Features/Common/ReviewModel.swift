@@ -15,20 +15,36 @@ final class ReviewModel {
     /// `nil` until the parts with a ball in play were looked for.
     private(set) var plays: PlayTimeline?
     private(set) var loadFailed = false
+    /// A stroke is being added; a second tap would add it twice.
+    private(set) var isAdding = false
     var error: String?
+    /// Changes with every edit and every new reading, so that what was read before is not shown after it.
+    @ObservationIgnored private var round = 0
     @ObservationIgnored let swings: SwingHistory
 
     init(app: AppModel, sessionID: String) {
         self.app = app
         self.sessionID = sessionID
-        swings = SwingHistory(repository: app.repository)
+        swings = SwingHistory(library: app.library)
     }
 
+    /// Only what the web has of the session: there is nothing here to change.
+    var isReadOnly: Bool { bundle?.isCopy == true }
     var state: AnalysisState? { app.analysis.states[sessionID] }
     var videoURL: URL? { bundle?.hasVideo == true ? app.repository.videoURL(sessionID) : nil }
     var videoStart: Double { bundle?.videoStart ?? 0 }
     var duration: Double { bundle?.videoDuration ?? 0 }
     var lastMinute: Double { items.last?.minute ?? 0 }
+
+    /// The film may go while the numbers stay: nothing more is to be learned from it, or the app cannot. Otherwise it waits for an answer, or is at work.
+    func canDeleteVideo(_ state: AnalysisState?) -> Bool {
+        guard videoURL != nil else { return false }
+        switch state {
+        case .done: return true
+        case .blocked, .failed: return bundle?.strokes != nil
+        default: return false
+        }
+    }
 
     func item(_ id: String) -> StrokeItem? { items.first { $0.id == id } ?? rejected.first { $0.id == id } }
 
@@ -48,8 +64,13 @@ final class ReviewModel {
     }
 
     func load() async {
+        round += 1
         do {
-            let result = try await Self.read(app.repository, sessionID)
+            var current: Int, result: Reading
+            repeat {
+                current = round
+                result = try await Self.read(app.library, sessionID)
+            } while current != round
             bundle = result.bundle
             items = result.items
             rows = result.rows
@@ -58,15 +79,17 @@ final class ReviewModel {
             loadFailed = false
         } catch {
             Log.fail(.data, "read a session", error)
-            loadFailed = true
+            // A copy whose session was deleted on the web: what is on screen stays until its page is closed.
+            loadFailed = !isReadOnly
         }
     }
 
-    nonisolated private static func read(_ repository: SessionRepository, _ id: String) async throws
-        -> (bundle: SessionBundle, rows: [ShotRow], items: [StrokeItem], rejected: [StrokeItem], plays: PlayTimeline?) {
-        let bundle = try await repository.bundle(id)
+    private typealias Reading = (bundle: SessionBundle, rows: [ShotRow], items: [StrokeItem], rejected: [StrokeItem], plays: PlayTimeline?)
+
+    nonisolated private static func read(_ library: SessionLibrary, _ id: String) async throws -> Reading {
+        let bundle = try await library.bundle(id)
         let rows = bundle.rows
-        return (bundle, rows, StrokeItem.build(bundle, rows: rows), StrokeItem.rejected(bundle), PlayTimeline(bundle))
+        return (bundle, rows, StrokeItem.build(bundle, rows: rows), StrokeItem.rejected(bundle), bundle.copy.map { PlayTimeline($0) } ?? PlayTimeline(bundle))
     }
 
     // MARK: Labels
@@ -90,8 +113,20 @@ final class ReviewModel {
         }
     }
 
+    /// The player's own kind goes, and the one the app found holds again.
+    @discardableResult
+    func useGuess(for item: StrokeItem) async -> Bool {
+        await edit { repository, id in _ = try await repository.removeLabel(item.id, session: id) }
+    }
+
     func add(at tVideo: Double, kind: StrokeKind) async -> Bool {
-        guard let sync = bundle?.sync, sync.status != .failed else { return false }
+        guard !isReadOnly, !isAdding, let sync = bundle?.sync, sync.status != .failed else { return false }
+        if items.contains(where: { item in item.isAdded && item.tVideo.map { abs($0 - tVideo) < TennisConfig.eventMatchSeconds } == true }) {
+            error = "Bạn đã thêm một cú ở đúng chỗ này rồi."
+            return false
+        }
+        isAdding = true
+        defer { isAdding = false }
         let label = StrokeLabel(eventID: UUID().uuidString.lowercased(), tWatch: sync.toWatch(tVideo), kind: kind, author: "player")
         return await edit { repository, id in _ = try await repository.saveLabel(label, session: id) }
     }
@@ -102,12 +137,15 @@ final class ReviewModel {
 
     @discardableResult
     func setOutcomes(_ outcome: ShotOutcome?, for strokes: [StrokeItem]) async -> Bool {
+        guard !isReadOnly else { return false }
         guard !strokes.isEmpty else { return true }
         let ids = Set(strokes.map(\.id))
         do {
             let saved = try await app.repository.saveOutcomes(outcome, strokes.map { ($0.id, $0.tWatch) }, session: sessionID)
             let recordedAt = Dictionary(saved.map { ($0.eventID, $0.updatedAt) }, uniquingKeysWith: { $1 })
+            round += 1
             bundle?.outcomes = saved
+            bundle?.work.clashes.removeAll { $0.field == StrokeEdit.Field.outcome && ids.contains($0.strokeID) }
             for index in items.indices where ids.contains(items[index].id) { items[index].outcome = outcome }
             for index in rows.indices where ids.contains(rows[index].eventID) {
                 rows[index].outcome = outcome
@@ -134,6 +172,7 @@ final class ReviewModel {
 
     @discardableResult
     private func edit(_ change: (SessionRepository, String) async throws -> Void) async -> Bool {
+        guard !isReadOnly else { return false }
         do {
             try await change(app.repository, sessionID)
         } catch {

@@ -1,11 +1,11 @@
 import Foundation
 import TennisCore
 
-/// The missed forehands of all sessions: how they missed, and where to watch them.
+/// The missed forehands of all sessions: how they missed, and where to watch them; and the missed ground strokes on the run and standing.
 struct MissedForehands: Equatable, Sendable {
     /// Missed strokes that can be watched, by session, newest first.
     struct Group: Hashable, Sendable {
-        /// `nil`: whatever the player was doing.
+        /// `nil`: forehands, whatever the player was doing. Otherwise forehands and backhands.
         let movement: Movement?
         let sessions: [SessionStrokes]
 
@@ -27,15 +27,15 @@ struct MissedForehands: Equatable, Sendable {
 
     /// `sessions`: oldest first.
     init(_ sessions: [SessionRows]) {
-        let missed = sessions.map { session in (session: session, rows: session.rows.filter(Self.isOne)) }.filter { !$0.rows.isEmpty }
+        let missed = sessions.map { session in (session: session, rows: session.rows.filter { Self.isShown($0.kind, $0.outcome, runMPS: $0.runMPS, movement: nil) }) }.filter { !$0.rows.isEmpty }
         let rows = missed.flatMap(\.rows)
         out = rows.filter { $0.outcome == .out }.count
         net = rows.count - out
         self.sessions = missed.count
 
         func group(_ movement: Movement?) -> Group {
-            Group(movement: movement, sessions: missed.reversed().compactMap { session, rows in
-                let count = rows.filter { session.filmed.contains($0.eventID) && (movement == nil || $0.movement == movement) }.count
+            Group(movement: movement, sessions: sessions.reversed().compactMap { session in
+                let count = session.rows.filter { session.filmed.contains($0.eventID) && Self.isShown($0.kind, $0.outcome, runMPS: $0.runMPS, movement: movement) }.count
                 return count == 0 ? nil : SessionStrokes(id: session.info.sessionID, date: session.info.startedDate, count: count)
             })
         }
@@ -44,7 +44,10 @@ struct MissedForehands: Equatable, Sendable {
         standing = group(.standing)
     }
 
-    private static func isOne(_ row: ShotRow) -> Bool { row.kind == .forehand && row.outcome?.isMiss == true }
+    static func isShown(_ kind: StrokeKind, _ outcome: ShotOutcome?, runMPS: Double?, movement: Movement?) -> Bool {
+        guard outcome?.isMiss == true else { return false }
+        return movement == nil ? kind == .forehand : [.forehand, .backhand].contains(kind) && runMPS.map(TrackSmoother.movement) == movement
+    }
 
     var total: Int { out + net }
     /// Fewer would make a share jump with every new stroke.

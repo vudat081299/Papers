@@ -4,7 +4,7 @@
    Dùng ở: advice.js (mất bóng ở đâu), ask.js (tám câu), facts.js (Overview, Session), compare.js. */
 (function (root) {
   'use strict';
-  var TD = root.TD = root.TD || {}, S = TD.stats, I = TD.insight = {}, DAY = 864e5;
+  var TD = root.TD = root.TD || {}, S = TD.stats, I = TD.insight = {}, DAY = 864e5, GROUND = ['forehand', 'backhand'];
   I.CLEAR = .001; I.HINT = .05;                                            // mức p. Trang tính lại sau mỗi buổi và hỏi tám câu, nên "đủ chắc" phải khắt khe hơn 0.05 nhiều
   I.CLEAR_SESSIONS = 6; I.HINT_SESSIONS = 3;
   I.MIN = 30;                                                              // như TD.stats.MIN
@@ -33,9 +33,12 @@
   }
   /** Xác suất hai phía của Student. */
   I.tail = function (t, df) { return !(df > 0) ? 1 : isFinite(t) ? beta(df / (df + t * t), df / 2, .5) : 0; };
-  I.critical = function (p, df) { var lo = 0, hi = 1e4; if (!(df > 0)) return Infinity; for (var i = 0; i < 80; i++) { var m = (lo + hi) / 2; if (I.tail(m, df) > p) lo = m; else hi = m; } return (lo + hi) / 2; };
+  I.critical = function (p, df) { var lo = 0, hi = 1e4; if (!(df > 0)) return Infinity; while (hi < 1e300 && I.tail(hi, df) > p) hi *= 2; for (var i = 0; i < 1100 && hi - lo > 1e-12 * hi; i++) { var m = (lo + hi) / 2; if (I.tail(m, df) > p) lo = m; else hi = m; } return (lo + hi) / 2; };
 
-  function result(d, se, df, level) { var t = I.critical(level || .05, df); return { d: d, se: se, lo: d - t * se, hi: d + t * se, p: se > 0 ? I.tail(d / se, df) : 1 }; }
+  I.SAME = 1e-9;                                                           // sai số nhỏ hơn chừng này là số lẻ của máy: mọi buổi nói y hệt nhau thì không tính được mức chắc
+  function result(d, se, df, level) { var t = I.critical(level || .05, df); return { d: d, se: se, lo: d - t * se, hi: d + t * se, p: se > I.SAME ? I.tail(d / se, df) : 1 }; }
+  /** Hiệu của hai tỉ lệ không thể quá ±1; ln quá ±1 cũng vậy. Khoảng chạm tới đó là các buổi quá ít hay quá lệch nhau: thôi nêu khoảng, mức chắc vẫn theo p. times: nhân với bao nhiêu thì ra con số sẽ nói. */
+  I.bounded = function (r, times) { var k = Math.abs(times == null ? 1 : times); if (r.lo != null && !(r.lo * k >= -1 && r.hi * k <= 1)) r.lo = r.hi = null; return r; };
   /** parts: [{d, w, n}], mỗi buổi một. Trung bình có trọng số; sai số đo bằng chính độ lệch giữa các buổi. lo–hi là khoảng 95%, hay 1 − level. n, sessions: chỉ các cú, các buổi có góp vào phép so. */
   I.pool = function (parts, level) {
     var use = parts.filter(function (q) { return q.w > 0; }), n = use.length, w = 0, d = 0, w2 = 0, v = 0, same = 0, strokes = 0;
@@ -179,12 +182,14 @@
   };
   /** Tốc độ xoay lúc vào bóng, chỉ trong kiểu chính: trộn cú căng với cú cắt thì con số nói tỉ lệ hai kiểu, không nói tay. */
   function turns(s, ctx) { return S.spread(!ctx.main ? [] : s.strokes.filter(function (k) { return ctx.ways.of.get(k) === ctx.main; }).map(TD.wrist.turn)); }
-  /** better: 'up' cao hơn là tốt, 'down' thấp hơn là tốt, null: không có hướng tốt, chỉ báo khác thường. least: mỗi buổi cần bao nhiêu (thường là MIN). of(buổi, {kind, main: kiểu chính của loại cú ấy, ways, home}) → {value, n} hoặc null. */
+  /** kinds: true là hai loại cú nhiều nhất của buổi, mảng là đúng các loại ấy. better: 'up' cao hơn là tốt, 'down' thấp hơn là tốt, null: không có hướng tốt, chỉ báo khác thường. least: mỗi buổi cần bao nhiêu (thường là MIN). of(buổi, {kind, main: kiểu chính của loại cú ấy, ways, home}) → {value, n} hoặc null. */
   I.MEASURES = [
     { id: 'in', kinds: true, better: 'up', noise: 'share', of: function (s, ctx) { return rate(ctx.kind)(s); } },
     { id: 'main', kinds: true, better: null, noise: 'share', of: function (s, ctx) { var q = s.strokes.filter(function (k) { return k.kind === ctx.kind && k.snap != null && ctx.ways.of.has(k); }); return q.length && ctx.main && ctx.ways.state(ctx.kind, handOf(s)) === 'split' ? { value: q.filter(function (k) { return ctx.ways.of.get(k) === ctx.main; }).length / q.length, n: q.length } : null; } },
     { id: 'even', kinds: true, better: 'down', noise: 'spread', least: 15, of: function (s, ctx) { var q = turns(s, ctx); return q.n && q.mid > 0 ? { value: (q.q3 - q.q1) / 2 / q.mid, n: q.n } : null; } },
     { id: 'swing', kinds: true, better: null, noise: 'middle', least: 15, of: function (s, ctx) { var q = turns(s, ctx); return q.n ? { value: q.mid, n: q.n, iqr: q.q3 - q.q1 } : null; } },
+    // Đúng con số và công thức của app (BQ6, "Tốc độ vung"): đỉnh tốc độ của mọi cú thuận, hay trái, không chia kiểu. `swing` là lúc vào bóng, chỉ trong kiểu chính.
+    { id: 'peak', kinds: GROUND, better: null, noise: 'middle', of: function (s, ctx) { var q = S.spread(s.strokes.filter(function (k) { return k.kind === ctx.kind; }).map(function (k) { return k.swing; })); return q.clear ? { value: q.mid, n: q.n, iqr: q.q3 - q.q1 } : null; } },
     { id: 'depth', better: null, noise: 'middle', of: function (s) { var q = S.spread(s.strokes.filter(function (k) { return k.kind === 'forehand' || k.kind === 'backhand'; }).map(function (k) { return k.depth; })); return q.n ? { value: q.mid, n: q.n, iqr: q.q3 - q.q1 } : null; } },
     { id: 'back', better: 'up', noise: 'share', of: function (s, ctx) { var q = I.recoveries(s, ctx.home); return q.length ? { value: q.filter(function (r) { return r.back; }).length / q.length, n: q.length } : null; } },
     { id: 'run', better: null, noise: 'none', of: function (s) { if (!s.track || !s.recorded) return null; var q = S.speed(s.track, s.recorded), min = q.seen * s.recorded / 60; return min >= 5 ? { value: q.metres / min, n: s.strokes.length } : null; } },
@@ -225,7 +230,7 @@
   I.history = function (session, sessions) {
     var same = I.earlier(session, sessions), home = I.home(same.concat([session])), rows = [], ways = TD.ways(sessions), mains = I.mains(session, ways);
     I.MEASURES.forEach(function (m) {
-      (m.kinds ? mains : [{ kind: null, way: null }]).forEach(function (own) {
+      (m.kinds === true ? mains : (m.kinds || [null]).map(function (kind) { return { kind: kind, way: null }; })).forEach(function (own) {
         var kind = own.kind, ctx = { kind: kind, main: own.way, ways: ways, home: home }, least = m.least || I.MIN, now = once(m, session, ctx), past, v, u;
         if (!now) return;
         past = same.map(function (s) { var r = once(m, s, ctx); return r && r.n >= least ? { session: s, value: r.value, n: r.n } : null; }).filter(Boolean);

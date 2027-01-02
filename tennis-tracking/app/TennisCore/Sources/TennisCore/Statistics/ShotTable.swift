@@ -25,25 +25,13 @@ public enum ShotTable {
 
     /// The newest result of each stroke. A result whose stroke has another id since `strokes.json` was made anew goes to
     /// the nearest stroke without one, by `t_watch`.
-    private static func attach(_ outcomes: [OutcomeRecord], to strokes: [StrokeEvent]) -> [String: OutcomeRecord] {
+    static func attach(_ outcomes: [OutcomeRecord], to strokes: [StrokeEvent]) -> [String: OutcomeRecord] {
         let newest = Dictionary(outcomes.map { ($0.eventID, $0) }, uniquingKeysWith: { $1.updatedAt >= $0.updatedAt ? $1 : $0 })
         let known = Set(strokes.map(\.eventID))
         var result = newest.filter { known.contains($0.key) }
-        let free = strokes.filter { result[$0.eventID] == nil }
-        let lost = newest.values.filter { !known.contains($0.eventID) }
-        var pairs: [(gap: Double, stroke: StrokeEvent, record: OutcomeRecord)] = []
-        for record in lost {
-            guard let t = record.tWatch else { continue }
-            for stroke in free where abs(stroke.tWatch - t) < TennisConfig.eventMatchSeconds {
-                pairs.append((abs(stroke.tWatch - t), stroke, record))
-            }
-        }
-        var used: Set<String> = []
-        for pair in pairs.sorted(by: { ($0.gap, $0.stroke.tWatch, $0.record.eventID) < ($1.gap, $1.stroke.tWatch, $1.record.eventID) })
-        where result[pair.stroke.eventID] == nil && !used.contains(pair.record.eventID) {
-            result[pair.stroke.eventID] = pair.record
-            used.insert(pair.record.eventID)
-        }
+        let lost = newest.values.compactMap { record in record.tWatch.map { (id: record.eventID, t: $0) } }.filter { !known.contains($0.id) }
+        let free = strokes.filter { result[$0.eventID] == nil }.map { (id: $0.eventID, t: $0.tWatch) }
+        for (old, new) in NearestStrokes.find(lost, among: free) { result[new] = newest[old] }
         return result
     }
 }

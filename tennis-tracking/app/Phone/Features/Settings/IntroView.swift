@@ -38,13 +38,14 @@ struct IntroView: View {
         IntroPage("Chào bạn", "Bạn hay hỏng cú khi nào?") {
             ZStack {
                 GoalRing(share: 0)
-                RingNumber("\(TennisConfig.missMinTotal)", "cú thuận tay").frame(width: 124)
+                RingNumber("\(TennisConfig.adviceLook)", "cú rõ kết quả").frame(width: 124)
             }
         } content: {
             IntroStep("iphone.gen3", "Đặt iPhone cạnh sân", "App chỉ chỗ tốt nhất và cách kéo vạch")
             IntroStep("applewatch", "Đeo Watch rồi chơi", "App tự tìm ra từng cú. Vừa hỏng? Bấm Mark")
             IntroStep("hand.tap", "Chấm vào hay hỏng", "Chỉ cần bấm cú hỏng")
-            PagePart("Đủ \(TennisConfig.missMinTotal) cú, app bắt đầu trả lời") {
+            PagePart("Đủ \(TennisConfig.adviceLook) cú trong \(TennisConfig.askHintSessions) buổi, app bắt đầu trả lời",
+                     remark: "Tính cú thuận, trái, vô lê rõ kết quả, của loại cú đã chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú có hình trong buổi.") {
                 Text("Bạn hỏng nhiều hơn khi đang chạy hay khi đã đứng lại, cuối buổi có hỏng nhiều hơn không, và đổi cách đánh có đỡ hỏng không.")
                     .font(.subheadline).foregroundStyle(Palette.faint)
             }

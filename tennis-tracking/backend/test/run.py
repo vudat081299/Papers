@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from local_server import KEY, SCHEMA, LocalServer
+from local_server import KEY, SCHEMA, LocalServer, until
 
 ONE, TWO = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
 THREE = "33333333-3333-4333-8333-333333333333"
@@ -188,6 +188,90 @@ def live_ends(server, a: str):
     show(ONE)
 
 
+def edits(server, a: str, a_user: str, b: str, b_user: str):
+    """Corrections made on the web page: kept when the phone sends the session, marked when it took them, gone with the session."""
+    sessions, table = "/rest/v1/sessions?on_conflict=user_id,session_id", "/rest/v1/stroke_edits"
+    path, echo = f"{table}?on_conflict=user_id,session_id,stroke_id,field", {"Prefer": "return=representation"}
+    edit = {"session_id": THREE, "stroke_id": "s1", "field": "outcome", "value": "net", "was": "in", "t_s": 12.5}
+
+    def rows(token: str = a) -> list:
+        return call(server, "GET", f"{table}?order=stroke_id", token=token)[1]
+
+    def put(token: str = a, **more) -> int:
+        return call(server, "POST", path, edit | more, token, MERGE)[0]
+
+    def mark(ids: list, **more) -> list:
+        """As the phone does it; the rows that were marked."""
+        where = f"{table}?user_id=eq.{a_user}&edit_id=in.({','.join(ids)})&taken_at=is.null"
+        return call(server, "PATCH", where, {"taken_at": "2001-01-01T00:00:00Z"} | more, a, echo)[1]
+
+    # A server from before this table: everything else is there, with its data.
+    call(server, "POST", sessions, row(THREE, "a"), a, MERGE)
+    old = server.sql("drop table public.stroke_edits; drop function public.touch_edit(), public.limit_edits(); notify pgrst, 'reload schema'; "
+                     "select count(*), max(updated_at) from public.sessions", user="postgres")
+    until(lambda: "PGRST205" in str(call(server, "GET", table, token=a)[1]), "the old schema")  # how the app and the page know it
+    server.sql(SCHEMA.read_text(), user="postgres")
+    until(lambda: call(server, "GET", table, token=a)[0] == 200, "the new schema")
+    check("chạy schema.sql đè lên bản cũ: có bảng, buổi còn nguyên",
+          (rows(), server.sql("select count(*), max(updated_at) from public.sessions")), ([], old))
+
+    check("sửa cú của buổi chưa có: bị chặn", put(session_id="55555555-5555-4555-8555-555555555555"), 409)
+    check("sửa một cú", put(edit_id=ONE, updated_at="2001-01-01T00:00:00Z", taken_at="2001-01-01T00:00:00Z"), 201)
+    first = rows()[0]
+    check("phần sửa: đúng nội dung, đang chờ", {k: first[k] for k in [*edit, "user_id", "taken_at"]}, edit | {"user_id": a_user, "taken_at": None})
+    check("edit_id, updated_at do máy chủ ghi", (first["edit_id"] != ONE, first["updated_at"] > "2002"), (True, True))
+    server.sql(SCHEMA.read_text(), user="postgres")
+    check("chạy lại schema.sql: phần sửa còn nguyên", rows(), [first])
+    check("iPhone gửi lại buổi", call(server, "POST", sessions, row(THREE, "b", 3), a, MERGE)[0], 200)
+    check("iPhone gửi lại buổi: phần sửa còn nguyên", rows(), [first])
+
+    put(stroke_id="s2")
+    second = rows()[1]
+    got = mark([first["edit_id"], ONE], value="out", was=None, stroke_id="s9", edit_id=ONE, user_id=b_user)
+    check("đánh dấu đã lấy: chỉ taken_at đổi", [r | {"taken_at": None} for r in got], [first])
+    check("taken_at là giờ máy chủ", got[0]["taken_at"] > first["updated_at"], True)
+    check("edit_id ngoài danh sách thì không bị đánh dấu", rows()[1], second)
+    check("đã đánh dấu thì không đánh dấu lại", mark([first["edit_id"]]), [])
+    check("chọn lại đúng giá trị ấy", put(), 200)
+    again = rows()[0]
+    check("sửa lại: edit_id mới, lại đang chờ", (again["edit_id"] != first["edit_id"], again["updated_at"] > first["updated_at"], again["taken_at"]), (True, True, None))
+    check("dấu tới muộn của lần sửa cũ không trúng dòng nào", (mark([first["edit_id"]]), rows()[0]), ([], again))
+    check("đánh dấu nhiều dòng một lần", len(mark([again["edit_id"], second["edit_id"]])), 2)
+    check("bỏ phần sửa: value null, lại đang chờ", (put(value=None), rows()[0]["value"], rows()[0]["taken_at"]), (200, None, None))
+    for name, more in (("field", {"field": "outcome2!"}), ("value", {"value": "Net <b>"}), ("was", {"was": "x" * 33}), ("t_s", {"t_s": 1e9}),
+                       ("stroke_id dài", {"stroke_id": "x" * 65}), ("stroke_id rỗng", {"stroke_id": ""})):
+        check(f"phần sửa sai khuôn bị chặn: {name}", put(**more), 400)
+
+    mine, before = f"{table}?user_id=eq.{a_user}", rows()
+    check("a không xoá được phần sửa", call(server, "DELETE", mine, token=a)[0], 403)
+    check("a không đổi được chủ của phần sửa", call(server, "PATCH", mine, {"user_id": b_user}, a)[0], 403)
+    check("b không đọc được phần sửa của a", call(server, "GET", mine, token=b), (200, []))
+    check("b không sửa được phần sửa của a", call(server, "PATCH", mine, {"value": "out"}, b, echo), (200, []))
+    check("b không đánh dấu được phần sửa của a", call(server, "PATCH", mine, {"taken_at": "2001-01-01T00:00:00Z"}, b, echo), (200, []))
+    check("b không xoá được phần sửa của a", call(server, "DELETE", mine, token=b)[0], 403)
+    check("b không ghi được dưới tên a", (put(b, user_id=a_user), put(b, user_id=a_user, stroke_id="s3")), (403, 403))
+    check("b không sửa được cú của buổi chỉ a có", put(b), 409)
+    for method, body in (("GET", None), ("POST", edit), ("PATCH", {"value": "out"}), ("DELETE", None)):
+        check(f"chưa đăng nhập: {method} stroke_edits bị từ chối", call(server, method, mine, body)[0], 401)
+    check("phần sửa của a còn nguyên", rows(), before)
+
+    server.sql(f"""alter table public.stroke_edits disable trigger stroke_edits_limit;
+        insert into public.stroke_edits (user_id, session_id, stroke_id, field, t_s) select '{a_user}', '{THREE}', 'x' || n, 'kind', 1 from generate_series(3, 20000) n;
+        alter table public.stroke_edits enable trigger stroke_edits_limit""")
+    check("đủ 20,000 phần sửa: thêm thì bị chặn, sửa dòng đã có thì được", (put(stroke_id="y"), put(value="out")), (400, 200))
+
+    call(server, "POST", sessions, row(THREE, "a"), b, MERGE)
+    put(b)
+    call(server, "DELETE", f"/rest/v1/sessions?session_id=eq.{THREE}", token=a)
+    check("xoá buổi: phần sửa của a mất theo, của b còn", (rows(), len(rows(b))), ([], 1))
+    call(server, "POST", sessions, row(THREE, "a"), a, MERGE)
+    check("gửi lại buổi đã xoá: không có phần sửa cũ", rows(), [])
+    for token in (a, b):
+        call(server, "DELETE", f"/rest/v1/sessions?session_id=eq.{THREE}", token=token)
+    server.sql("delete from public.removed_sessions")
+    check("để lại một phần sửa của a ở buổi 1", put(session_id=ONE), 201)
+
+
 def strangers(server, a: str, a_user: str, b: str, b_user: str):
     for name in ("sessions", "answers", "live"):
         mine = f"/rest/v1/{name}?user_id=eq.{a_user}"
@@ -200,12 +284,14 @@ def strangers(server, a: str, a_user: str, b: str, b_user: str):
         for method, body in (("GET", None), ("POST", {"data": {}}), ("PATCH", {"data": {}}), ("DELETE", None)):
             check(f"chưa đăng nhập: {method} {name} bị từ chối", call(server, method, mine, body)[0], 401)
     check("chưa đăng nhập: không gọi được delete_account", call(server, "POST", "/rest/v1/rpc/delete_account", {})[0], 401)
-    for name in ("touch_updated_at", "end_live", "remember_removed"):
+    for name in ("touch_updated_at", "end_live", "remember_removed", "touch_edit", "limit_edits"):
         check(f"không gọi được hàm trigger {name}", call(server, "POST", f"/rest/v1/rpc/{name}", {}, a)[0] in (403, 404), True)
     check("thiếu khoá công khai", call(server, "GET", "/rest/v1/sessions", headers={"apikey": ""})[0], 401)
-    check("quyền trên các bảng", server.sql("select string_agg(distinct grantee || ' ' || privilege_type, ', ' order by grantee || ' ' || privilege_type) from "
-          "information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC')"),
-          "authenticated DELETE, authenticated INSERT, authenticated SELECT, authenticated UPDATE")
+    everything = "DELETE, INSERT, SELECT, UPDATE"
+    check("quyền trên các bảng", server.sql("select table_name, grantee, string_agg(privilege_type, ', ' order by privilege_type) from "
+          "information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC') group by 1, 2 order by 1").split("\n"),
+          [f"answers|authenticated|{everything}", f"live|authenticated|{everything}", "removed_sessions|authenticated|DELETE, SELECT",
+           f"sessions|authenticated|{everything}", "stroke_edits|authenticated|INSERT, SELECT, UPDATE"])
 
 
 def leaving(server, a: str, refresh: str, a_user: str, b: str):
@@ -214,8 +300,9 @@ def leaving(server, a: str, refresh: str, a_user: str, b: str):
     check("a có dấu của buổi đã xoá", server.sql(f"select count(*) > 0 from public.removed_sessions where user_id = '{a_user}'"), "t")
     check("a xoá tài khoản", call(server, "POST", "/rest/v1/rpc/delete_account", {}, a)[0], 204)
     left = server.sql(f"select (select count(*) from auth.users where id = '{a_user}'), (select count(*) from public.sessions where user_id = '{a_user}'), "
-                      f"(select count(*) from public.answers where user_id = '{a_user}'), (select count(*) from public.live where user_id = '{a_user}'), (select count(*) from public.removed_sessions where user_id = '{a_user}'), (select count(*) from public.sessions), (select count(*) from auth.users)")
-    check("a hết sạch, b còn nguyên", left, "0|0|0|0|0|1|1")
+                      f"(select count(*) from public.answers where user_id = '{a_user}'), (select count(*) from public.live where user_id = '{a_user}'), (select count(*) from public.removed_sessions where user_id = '{a_user}'), "
+                      f"(select count(*) from public.stroke_edits where user_id = '{a_user}'), (select count(*) from public.sessions), (select count(*) from auth.users)")
+    check("a hết sạch, b còn nguyên", left, "0|0|0|0|0|0|1|1")
     check("nhật ký đăng nhập không còn email của a", server.sql(f"select count(*) from auth.audit_log_entries where payload::text like '%{a_user}%' or payload::text like '%a@example.com%'"), "0")
     check("token cũ của a không ghi lại được", call(server, "POST", "/rest/v1/sessions", row(ONE, "a"), a)[0], 409)
     check("a không làm mới token được nữa", call(server, "POST", "/auth/v1/token?grant_type=refresh_token", {"refresh_token": refresh})[0], 400)
@@ -243,6 +330,7 @@ def main():
         growing_account(server, a["access_token"], a["user"]["id"])
         live_ends(server, a["access_token"])
         removed(server, a["access_token"], b["access_token"], b["user"]["id"])
+        edits(server, a["access_token"], a["user"]["id"], b["access_token"], b["user"]["id"])
         strangers(server, a["access_token"], a["user"]["id"], b["access_token"], b["user"]["id"])
         leaving(server, a["access_token"], a["refresh_token"], a["user"]["id"], b["access_token"])
     print(f"{len(bad)} phép kiểm sai" if bad else "mọi phép kiểm đúng")

@@ -12,17 +12,22 @@ struct StrokePage: View {
     /// `nil` when nothing was filmed: the curve then stands on top of the page.
     let clip: ClipPlayer?
     let aboutTheCurve: String
+    var isReadOnly = false
+    var clashes: [StrokeClash] = []
     let onResult: (ShotOutcome) -> Void
     let onKind: (StrokeKind) -> Void
     let onEdit: () -> Void
+    /// `true`: what the app uses now stays.
+    let onSettle: (StrokeClash, Bool) -> Void
 
     private var isNamed: Bool { item.kind != .none && item.kind != .unknown }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             StrokeHeading(item: item, detail: "phút \(Format.clock(item.minute * 60)), \(item.namedBy)") { correction }
-            if !isNamed { naming }
-            if item.outcome == nil, item.kind != .none { OutcomeButtons(arrangement: .row, selected: chosen, onTap: onResult) }
+            ForEach(clashes, id: \.text) { clash in ClashNotice(clash: clash) { onSettle(clash, $0) } }
+            if !isNamed, !isReadOnly { naming }
+            if !isReadOnly, item.outcome == nil, item.kind != .none { OutcomeButtons(arrangement: .row, selected: chosen, onTap: onResult) }
             StrokeFactRows(facts: facts)
             if let clip {
                 PagePart("Cổ tay xoay nhanh cỡ nào", remark: aboutTheCurve) {
@@ -47,7 +52,9 @@ struct StrokePage: View {
     }
 
     @ViewBuilder private var correction: some View {
-        if let outcome = item.outcome {
+        if isReadOnly {
+            if let outcome = item.outcome { OutcomeTag(outcome: outcome) }
+        } else if let outcome = item.outcome {
             Button("\(outcome.title) · Sửa", action: onEdit).buttonStyle(ResultButtonStyle(outcome: outcome))
         } else if isNamed {
             KindMenu(title: "Sai loại cú", current: item.kind, onPick: onKind)

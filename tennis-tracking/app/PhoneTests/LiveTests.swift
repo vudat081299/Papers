@@ -484,4 +484,19 @@ final class LiveTests: XCTestCase {
         await app.analysis.refresh(fixture.id)
         XCTAssertEqual(app.analysis.states[fixture.id], .waitingForWatch(received: 1, total: nil))
     }
+
+    /// Going on with an older session: what the Watch adds now would be lost with it.
+    @MainActor
+    func testASessionTheWatchRecordsNowIsNotDeleted() async throws {
+        let fixture = try SessionFixture()
+        let app = AppModel(repository: fixture.repository, support: SessionFixture.temporary())
+        try await fixture.send()
+        app.link.take(WatchStatus(sessionID: fixture.id, state: .recording, sampleCount: 1, rateHz: 100, battery: 1, queued: 0))
+        await app.delete(fixture.id)
+        XCTAssertTrue(fixture.repository.exists(fixture.id))
+        XCTAssertEqual(app.error, "Watch đang ghi buổi này. Dừng trên Watch rồi hãy xoá.")
+        app.link.take(WatchStatus(sessionID: "", state: .ready, sampleCount: 1, rateHz: 100, battery: 1, queued: 0))
+        await app.delete(fixture.id)
+        XCTAssertFalse(fixture.repository.exists(fixture.id))
+    }
 }

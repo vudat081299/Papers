@@ -12,12 +12,18 @@ extension StandingZone {
     }
 }
 
+extension HandKind {
+    /// `namesHand`: for a player who has sessions of both hands.
+    func title(namesHand: Bool) -> String { kind.title + (namesHand ? " (vợt tay \(hand.title))" : "") }
+}
+
 extension LostReport.Cell {
     var title: String {
+        let name = HandKind(hand: hand, kind: kind).title(namesHand: isOneOfTwoHands)
         switch scope {
-        case .kind: return kind.title
-        case .zone(let zone): return "\(kind.title), \(zone.title.lowercased())"
-        case .way(let id): return "\(kind.title), kiểu \(id.split(separator: "-").last ?? "")"
+        case .kind: return name
+        case .zone(let zone): return "\(name), \(zone.title.lowercased())"
+        case .way(let id): return "\(name), kiểu \(id.split(separator: "-").last ?? "")"
         }
     }
 

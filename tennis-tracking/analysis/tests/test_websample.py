@@ -73,6 +73,7 @@ def test_the_season_follows_its_plan(files):
     drills = [s["drill"] for s in d["sessions"]]
     assert [drills.count(k) for k in (season.CROSS, season.MATCH, season.SERVE, season.FED, None)] == [17, 8, 3, 2, 2]
     assert sorted(t["verdict"] for t in d["answers"]["trials"])[0] == "not_enough"
+    assert sum(t["blocks_done"] for t in d["answers"]["trials"]) == sum(len(s["blocks"]) for s in d["sessions"]) > 0
     for s in d["sessions"]:
         gaps = np.diff([k["t"] for k in s["strokes"]])
         missed = [k["outcome"] in ("net", "out") for k in s["strokes"][:-1]]
@@ -97,7 +98,7 @@ def test_a_made_up_swing_keeps_the_ball_where_it_was_and_comes_in_lower():
     rng = np.random.default_rng(0)
     points = 5 * wrist.GRID[None, :, None] * np.array([0.2, 1, 0.5]) + rng.normal(0, 0.01, (6, wrist.COUNT, 3))
     points -= points[:, wrist.CENTER : wrist.CENTER + 1]
-    way = season_swing.Way(1000, points, np.ones((6, wrist.COUNT)), np.ones((6, 101)), np.zeros(6), np.zeros((6, 2)))
+    way = season_swing.Way(1000, points, np.ones((6, wrist.COUNT)), np.ones((6, 101)), np.zeros(6), np.zeros((6, 2)), np.tile(np.eye(3)[[2, 1]], (6, 1, 1)))
     usual, low = (np.mean([wrist.unpack(season_swing.swing(np.random.default_rng(i), way, 0, 1000, np.zeros(3), 0, drop)["wrist"]).points for i in range(40)], axis=0) for drop in (0, 0.1))
     assert np.all(usual[wrist.CENTER] == 0) and np.all(low[wrist.CENTER] == 0)
     gap = (low - usual)[:, 2]

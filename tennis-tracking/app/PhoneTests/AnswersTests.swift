@@ -9,13 +9,6 @@ import XCTest
 
 /// What the pages of the answers and the trials say, from plain values.
 final class AnswersTests: XCTestCase {
-    private func report(_ verdict: MissVerdict, running: Int = 91, standing: Int = 152, available: Int = 371, nextLook: Int? = 480, unfinished: Int = 0,
-                        withoutPosition: Int = 0, rates: (Double, Double)? = nil) -> MissReport {
-        MissReport(verdict: verdict, n: running + standing, runningCount: running, standingCount: standing, sessions: 7, droppedSessions: 0, unsureCount: 0,
-                   recordedCount: 400, runningRate: rates?.0, standingRate: rates?.1, available: available, nextLook: nextLook,
-                   withoutPosition: withoutPosition, unfinished: unfinished)
-    }
-
     private func row(_ id: Int, _ outcome: ShotOutcome?, depth: Double? = 1, kind: StrokeKind = .forehand) -> ShotRow {
         ShotRow(eventID: "\(id)", sessionID: "s", kind: kind, swingDPS: 1000, runMPS: 0, depthM: depth, minute: 0, outcome: outcome)
     }
@@ -34,68 +27,179 @@ final class AnswersTests: XCTestCase {
         }
     }
 
+    /// Forehands and backhands in one rally after another, half of them on the run. `missed`: out of a hundred, on the run and standing.
+    private func chasing(_ days: Int, missed: (running: Int, standing: Int), minutes: Double = 20, drill: String? = nil) -> [SessionRows] {
+        (1...days).map { day in
+            session(day, (0..<80).map { index in
+                let runs = (index / 2 + day) % 2 == 0
+                var row = row(index, (index * 37 + day * 53) % 100 < (runs ? missed.running : missed.standing) ? .out : .in, depth: Double((index * 13 + day) % 17) / 10,
+                              kind: index % 2 == 0 ? .forehand : .backhand)
+                row.runMPS = runs ? 2.5 : 0.5
+                row.minute = minutes * Double(index) / 80
+                return row
+            }, drill: drill)
+        }
+    }
+
+    private func running(_ sessions: [SessionRows]) -> PlayerQuestion {
+        .running(SeasonQuestions(sessions.map { $0.season() }, ways: [:]).chase(), sessions, MissedForehands(sessions))
+    }
+
+    private func tiredness(_ sessions: [SessionRows]) -> PlayerQuestion { .tiredness(SeasonQuestions(sessions.map { $0.season() }, ways: [:]).tired()) }
+
+    private func detail(_ question: PlayerQuestion) -> String { question.page.explanation.joined(separator: " ") }
+
     // MARK: When the player misses
 
+    func testThePartsOfADifferenceAreNoCauses() {
+        let all = [(0.064, 0.031), (0.004, 0.031), (0.064, nil), (nil, 0.031), (nil, nil)].map { PlayerQuestion.parts(style: $0.0, same: $0.1) }
+        XCTAssertEqual(all[0], "Trong đó khoảng 6 điểm đi cùng việc đổi sang kiểu khác, khoảng 3 điểm vẫn có khi giữ nguyên kiểu.")
+        XCTAssertTrue(all[1].contains("dưới 1 điểm") && !all[1].contains("khoảng dưới"))
+        for text in all { XCTAssertFalse(text.contains(" do "), text) }
+        XCTAssertEqual(ChangeWords.about(-0.064), "khoảng 6")
+        XCTAssertEqual([1e30, -.infinity, .nan].map(ChangeWords.about), ["khoảng 1000000", "khoảng 1000000", "khoảng 0"], "no number may end the app")
+    }
+
+    func testEachPartOfADifferenceHasItsOwnDirection() {
+        XCTAssertEqual(PlayerQuestion.parts(style: -0.17, same: 0.39), "Đánh kiểu khác khi chạy đi cùng việc hỏng ít hơn khoảng 17 điểm; giữ nguyên kiểu thì lúc chạy hỏng nhiều hơn khoảng 39 điểm.")
+        XCTAssertEqual(PlayerQuestion.parts(style: -0.17, same: nil), "Đánh kiểu khác khi chạy đi cùng việc hỏng ít hơn khoảng 17 điểm.")
+        XCTAssertEqual(PlayerQuestion.parts(style: nil, same: -0.004), "Giữ nguyên kiểu thì lúc chạy hỏng ít hơn dưới 1 điểm.")
+    }
+
+    /// One session knows nearly everything: the others hardly count, so how much sessions differ is not known.
+    func testARangeThatSaysNothingIsNotToldAndDoesNotEndTheApp() {
+        func one(_ index: Int, _ day: Int) -> ShotRow {
+            var row = row(index, (index * 37 + day * 53) % 100 < 25 ? .net : .in, depth: Double((index * 13 + day) % 17) / 10)
+            let runs = day == 1 ? index % 2 == 0 : day < 4 && index % 30 == 7
+            row.runMPS = runs ? 2.5 : 0.5
+            row.minute = Double(index) * (day == 1 ? 3 : 0.3)
+            return row
+        }
+        let uneven = (1...16).map { day in session(day, (0..<80).map { one($0, day) }, drill: "Rally") }
+        for question in [running(uneven), tiredness(uneven)] { XCTAssertTrue(detail(question).contains("(chưa đủ đều giữa các buổi để nêu khoảng)"), detail(question)) }
+    }
+
+    /// Swings are compared as logarithms, and told as shares.
+    func testASofterSwingIsToldAsAShare() throws {
+        func stroke(_ index: Int, _ day: Int) -> SeasonStroke {
+            let t = Double(index) * 30, noise = Double((index * 37 + day * 53) % 11 - 5) / 100
+            let fall = -0.5 * t / 600
+            return SeasonStroke(AdviceStroke(id: "", t: t, kind: .forehand, outcome: nil), group: .letter("A"), turnDPS: 900 * exp(fall + noise))
+        }
+        let softer = (1...8).map { day -> SeasonSession in
+            SeasonSession(startedAt: Date(timeIntervalSince1970: Double(day) * 86_400), drill: "Rally", strokes: (0..<80).map { stroke($0, day) })
+        }
+        let report = SeasonQuestions(softer, ways: [HandKind(hand: .right, kind: .forehand): KindWays(state: .split, usual: "A")]).tired()
+        XCTAssertEqual(report.sign, .turn)
+        XCTAssertEqual(try XCTUnwrap(report.change.d), -0.5, accuracy: 0.01)
+        XCTAssertTrue(detail(.tiredness(report)).contains("vung nhẹ đi khoảng 39% (có thể từ 39 tới 39)."), detail(.tiredness(report)))
+    }
+
     func testAnAnswerAlwaysSaysThatALinkIsNoCause() {
-        let answer = MissAnswer(report(.moreMisses, rates: (0.37, 0.2)))
-        XCTAssertEqual(answer.state, .found(running: .init(strokes: 91, missed: 0.37), standing: .init(strokes: 152, missed: 0.2)))
-        XCTAssertEqual(answer.scope, "243 cú, 7 buổi. Đi cùng nhau, chưa chắc cái nào gây ra.")
-        XCTAssertNotEqual(answer.headline, MissAnswer(report(.fewerMisses, rates: (0.2, 0.37))).headline)
+        let found = running(chasing(12, missed: (50, 15)))
+        XCTAssertEqual(found.answer, "Nhiều hơn khi đang chạy")
+        XCTAssertEqual(found.scope, "960 cú, 12 buổi. Đi cùng nhau, chưa chắc cái nào gây ra.")
+        guard case .misses(let rates) = found.page.figures.first?.picture else { return XCTFail("\(found.page.figures)") }
+        XCTAssertEqual(rates.map(\.strokes), [480, 480])
+        XCTAssertGreaterThan(rates[0].share ?? 0, rates[1].share ?? 1)
+        XCTAssertNotNil(rates[0].route)
+        XCTAssertTrue(detail(found).contains("hỏng nhiều hơn khoảng") && detail(found).contains("960 cú trong 12 buổi"))
+        XCTAssertTrue(detail(found).contains("chưa chia được phần nào đi cùng việc đổi kiểu"), "nothing told the ways of hitting apart")
+        XCTAssertEqual(running(chasing(12, missed: (15, 50))).answer, "Ít hơn khi đang chạy")
+    }
+
+    func testAHintIsNotSaidLikeAConclusion() {
+        let hint = running(chasing(5, missed: (50, 15)))
+        XCTAssertEqual(hint.answer, "Có dấu hiệu nhiều hơn khi đang chạy", "five sessions are not enough to be sure")
+        XCTAssertTrue(hint.scope.contains("Mới là dấu hiệu."))
     }
 
     func testNothingSeenAndTooFewStrokesLookDifferent() {
-        let same = MissAnswer(report(.noDifferenceSeen))
-        XCTAssertEqual(same.state, .noDifference(running: 91, standing: 152))
-        let few = MissAnswer(report(.notEnough, running: 12, standing: 59, available: 71, nextLook: 240, unfinished: 9))
-        XCTAssertEqual(few.headline, "Cần thêm 169 cú")
-        guard case .waiting(let waiting) = few.state else { return XCTFail() }
-        XCTAssertEqual(waiting.strokes.text, "71/240")
-        XCTAssertEqual(waiting.conditions.map(\.text), ["đủ", "12/30", "đủ"])
+        let same = running(chasing(12, missed: (25, 25)))
+        XCTAssertEqual(same.answer, "Chưa thấy khác biệt")
+        XCTAssertFalse(same.isWaiting)
+        XCTAssertTrue(detail(same).contains("chưa đủ chắc"))
+        let few = running(chasing(8, missed: (25, 25)))
+        XCTAssertEqual(few.answer, "Chưa đủ cú để biết")
+        XCTAssertTrue(few.scope.hasSuffix("Cần thêm chừng 320 cú rõ kết quả."))
+        XCTAssertEqual(few.progress?.text, "640/960")
+        XCTAssertTrue(few.isWaiting)
     }
 
     func testTheHeadlineNamesWhatIsReallyMissing() {
-        func headline(running: Int, standing: Int, sessions: Int, nextLook: Int?) -> String {
-            MissAnswer(MissReport(verdict: .notEnough, n: running + standing, runningCount: running, standingCount: standing, sessions: sessions, droppedSessions: 0,
-                                  unsureCount: 0, recordedCount: 400, available: running + standing, nextLook: nextLook)).headline
+        func still(_ sessions: [SessionRows], every count: Int) -> [SessionRows] {
+            sessions.map { session in
+                var session = session
+                for index in session.rows.indices where index % count != 0 { session.rows[index].runMPS = 0 }
+                return session
+            }
         }
-        XCTAssertEqual(headline(running: 12, standing: 250, sessions: 5, nextLook: nil), "Cần thêm 18 cú lúc chạy")
-        XCTAssertEqual(headline(running: 250, standing: 20, sessions: 5, nextLook: nil), "Cần thêm 10 cú lúc đứng")
-        XCTAssertEqual(headline(running: 100, standing: 160, sessions: 3, nextLook: nil), "Cần thêm 1 buổi")
-        XCTAssertEqual(headline(running: 100, standing: 160, sessions: 5, nextLook: 480), "Cần cả cú vào lẫn cú hỏng")
-        XCTAssertEqual(headline(running: 0, standing: 0, sessions: 0, nextLook: 240), "Cần thêm 240 cú")
+        let few = running(still(chasing(4, missed: (30, 30)), every: 20))
+        XCTAssertEqual(few.answer, "Cần thêm cú lúc chạy")
+        XCTAssertEqual(few.progress?.text, "4/30", "the fourth session waits for the next look")
+        XCTAssertEqual(running(chasing(2, missed: (30, 30))).answer, "Cần thêm 1 buổi")
+        let unscored = chasing(4, missed: (30, 30)).map { session in
+            var session = session
+            for index in session.rows.indices { session.rows[index].outcome = nil }
+            return session
+        }
+        XCTAssertEqual(running(unscored).answer, "Chưa có cú nào đã chấm đủ")
+        let partly = chasing(4, missed: (30, 30)).map { session in
+            var session = session
+            for index in session.rows.indices where session.rows[index].outcome == .in { session.rows[index].outcome = nil }
+            return session
+        }
+        XCTAssertEqual(running(partly).answer, "Nhiều buổi chấm chưa đủ")
+        XCTAssertEqual(running([]).answer, "Chưa biết lúc nào bạn chạy")
     }
 
     func testAPlayerWhoIsNotSeenIsTold() {
-        XCTAssertNil(MissAnswer(report(.notEnough, withoutPosition: 200)).warning)
-        XCTAssertNotNil(MissAnswer(report(.notEnough, withoutPosition: 201)).warning)
+        func seen(_ share: Int) -> PlayerQuestion {
+            running(chasing(12, missed: (50, 15)).map { session in
+                var session = session
+                for index in session.rows.indices where index % 10 >= share { session.rows[index].runMPS = nil }
+                return session
+            })
+        }
+        XCTAssertNil(seen(5).warning)
+        let blind = seen(4)
+        XCTAssertNotNil(blind.warning, "the list says it too")
+        XCTAssertTrue(blind.scope.contains("576 trên 960 cú"))
+    }
+
+    func testAnUncheckedClockIsNamed() {
+        var sessions = chasing(12, missed: (50, 15))
+        for index in [1, 2] { sessions[index].isUnverified = true }
+        XCTAssertTrue(detail(running(sessions)).contains("2 buổi chưa kiểm được giờ"))
     }
 
     func testTheTimeToAnAnswerNeedsPastSessions() {
+        func time(_ sessions: [SessionRows], _ missing: Int) -> TimeToAnswer? { TimeToAnswer(sessions, missing: missing) { $0.kind == .forehand } }
         let one = session(1, usable(running: 10, standing: 14))
-        XCTAssertNil(TimeToAnswer([], goal: 240))
-        XCTAssertNil(TimeToAnswer([one], goal: 240), "one session is no pace")
+        XCTAssertNil(time([], 240))
+        XCTAssertNil(time([one], 240), "one session is no pace")
         let two = [one, session(2, usable(running: 10, standing: 14))]
-        XCTAssertEqual(TimeToAnswer(two, goal: 240), .sessions(8), "192 strokes at 24 in a session")
-        // A session in which the player was never seen slows the pace down.
-        XCTAssertEqual(TimeToAnswer(two + [session(3, [row(0, .in, depth: nil)])], goal: 240), .sessions(12))
-        // Hardly any running: the strokes on the run take longest.
-        let still = (1...3).map { session($0, usable(running: 1, standing: 99)) }
-        XCTAssertEqual(TimeToAnswer(still, goal: 240), .sessions(27))
+        XCTAssertEqual(time(two, 192), .sessions(8), "192 strokes at 24 in a session")
+        // A session that gave nothing slows the pace down.
+        XCTAssertEqual(time(two + [session(3, [row(0, .in, kind: .backhand)])], 192), .sessions(12))
         let filmed = (1...4).map { session($0, usable(running: 20, standing: 50, outcome: false)) }
-        XCTAssertEqual(TimeToAnswer(filmed, goal: 240), .recordingIsEnough)
-        XCTAssertNil(TimeToAnswer((1...4).map { session($0, usable(running: 20, standing: 50)) }, goal: 240), "nothing is left to wait for")
+        XCTAssertEqual(time(filmed, 240), .recordingIsEnough)
+        XCTAssertEqual(time(filmed.map { SessionRows(info: $0.info, rows: $0.rows, filmed: []) }, 240), nil, "nobody can score what is not filmed")
+        XCTAssertNil(time(two, 0), "nothing is left to wait for")
     }
 
-    func testMilestonesDouble() {
+    func testMilestonesGoOnEvery960() {
         let few = Milestones(available: 120, next: 240)
         XCTAssertEqual(few.marks, [240, 480, 960, 1920])
         XCTAssertEqual(few.position(120), 0.125)
         XCTAssertEqual(few.position(720), 0.625)
         XCTAssertFalse(few.isPassed(240))
+        XCTAssertEqual(few.remark, "Tính lần đầu khi có 240 cú, đang có 120.")
         let some = Milestones(available: 371, next: 480)
         XCTAssertEqual(some.marks.filter(some.isPassed), [240])
-        XCTAssertEqual(Milestones(available: 2000, next: 3840).marks, [480, 960, 1920, 3840])
+        XCTAssertEqual(Milestones(available: 2000, next: 2880).marks, [480, 960, 1920, 2880])
         XCTAssertEqual(some.position(9999), 1)
+        XCTAssertEqual(Milestones(available: 300, next: 240).remark, "Đủ cú cho lần tính đầu, còn thiếu buổi.")
     }
 
     func testMissesAreCountedBeforeTheyAreAShare() {
@@ -121,15 +225,29 @@ final class AnswersTests: XCTestCase {
     // MARK: The other questions
 
     func testTirednessCarriesItsCaution() {
-        func question(_ verdict: MissVerdict, sessions: Int = 7, nextLook: Int? = 480) -> PlayerQuestion {
-            .tiredness(FatigueReport(verdict: verdict, drill: "chéo sân", n: 243, sessions: sessions, available: 120, nextLook: nextLook))
+        func late(_ share: Double) -> [SessionRows] {
+            chasing(8, missed: (20, 20), minutes: 45, drill: "chéo sân").map { session in
+                var session = session
+                let day = Int(session.info.sessionID.dropFirst()) ?? 0
+                for index in session.rows.indices {
+                    session.rows[index].outcome = Double((index * 37 + day * 53) % 100) < 10 + share * Double(index) ? .net : .in
+                }
+                return session
+            }
         }
-        for verdict in [MissVerdict.moreMisses, .fewerMisses, .noDifferenceSeen] {
-            XCTAssertTrue(question(verdict).scope.contains("Chỉ đúng khi cả buổi tập một bài"), "\(verdict)")
-            XCTAssertFalse(question(verdict).isWaiting)
+        let tired = tiredness(late(0.7)), same = tiredness(late(0))
+        XCTAssertEqual(tired.answer, "Càng về cuối càng hỏng")
+        XCTAssertTrue(detail(tired).contains("Cứ thêm 10 phút thì phần cú hỏng tăng khoảng"))
+        XCTAssertEqual(same.answer, "Chưa thấy đuối về cuối buổi")
+        XCTAssertTrue(detail(same).contains("(có thể từ ") && detail(same).contains("chưa đủ chắc để nói là có khác"), "how large it may still be")
+        for question in [tired, same] {
+            XCTAssertTrue(question.scope.contains("6 buổi bài “chéo sân”. Chỉ đúng khi cả buổi tập một bài"), "the last look was at 480 strokes")
+            XCTAssertFalse(question.isWaiting)
         }
-        XCTAssertTrue(question(.notEnough, sessions: 1).scope.contains("“chéo sân” có 1"))
-        XCTAssertTrue(question(.notEnough, nextLook: 240).scope.contains("đang có 120"))
+        XCTAssertTrue(tiredness(Array(late(0).prefix(1))).scope.contains("“chéo sân” có 1"))
+        XCTAssertTrue(tiredness(chasing(8, missed: (20, 20), minutes: 45)).scope.contains("Đặt tên bài tập"))
+        let short = tiredness(chasing(8, missed: (20, 20), minutes: 15, drill: "chéo sân"))
+        XCTAssertTrue(short.isWaiting && short.scope.contains("20 phút"))
     }
 
     func testPlacesOfMissesCountEachKindAlone() {
@@ -143,16 +261,56 @@ final class AnswersTests: XCTestCase {
         XCTAssertEqual(question.scope, "80 cú, chỉ đếm, chưa so", "a session with only its misses scored is left out")
     }
 
-    func testARunningAnswerKeepsItsWarningInSight() {
-        let missed = MissedForehands([])
-        XCTAssertTrue(PlayerQuestion.running(MissAnswer(report(.notEnough)), missed).isWaiting)
-        let found = PlayerQuestion.running(MissAnswer(report(.moreMisses, rates: (0.37, 0.2))), missed)
-        XCTAssertTrue(found.scope.contains("chưa chắc cái nào gây ra"))
-        XCTAssertEqual(found.page.figures.first?.picture, .misses([MissRate("Đang chạy", strokes: 91, share: 0.37), MissRate("Đã đứng lại", strokes: 152, share: 0.2)]))
-        let blind = PlayerQuestion.running(MissAnswer(report(.moreMisses, withoutPosition: 201, rates: (0.37, 0.2))), missed)
-        XCTAssertTrue(blind.scope.contains("201 trên"))
-        XCTAssertNotNil(blind.warning, "the list says it too")
-        XCTAssertNil(found.warning)
+    func testPlacesOfAKindThatIsMostlyHalfScoredAreNotCounted() {
+        func played(_ day: Int, isWhole: Bool) -> SessionRows {
+            session(day, (0..<80).map { index in
+                let isBackhand = index % 2 == 1
+                return row(index, index % 10 < 2 ? .out : isWhole || !isBackhand ? .in : nil, depth: 0.5, kind: isBackhand ? .backhand : .forehand)
+            })
+        }
+        let half = (1...5).map { played($0, isWhole: $0 < 3) }, question = PlayerQuestion.placesOfMisses(half)
+        XCTAssertEqual(question.page.figures.map(\.title), ["Thuận tay"])
+        XCTAssertTrue(detail(question).hasPrefix("Trái tay: nhiều buổi mới chấm một phần"))
+        let backhands = half.map { session in
+            var session = session
+            session.rows.removeAll { $0.kind == .forehand }
+            return session
+        }
+        XCTAssertEqual(PlayerQuestion.placesOfMisses(backhands).answer, "Nhiều buổi chấm chưa đủ")
+        XCTAssertEqual(PlayerQuestion.placesOfMisses([session(1, (0..<80).map { row($0, .in, depth: nil) })]).answer, "Chưa biết bạn đứng đâu")
+    }
+
+    func testStrokesOutsideTheFilmNeedNoResultAnywhere() {
+        let rows = (0..<60).map { index in
+            var row = row(index, index < 40 ? .in : nil)
+            row.filmed = index < 40
+            return row
+        }
+        XCTAssertEqual(SessionRows.rates(of: rows).map(\.share), [1], "without the film these would be 20 open strokes")
+        XCTAssertEqual(session(1, rows).rates, SessionRows.rates(of: rows))
+    }
+
+    func testPlacesOfMissesUseTheSessionsOfTheAdvice() {
+        func played(_ day: Int, hand: Hand = .right) -> SessionRows {
+            var session = session(day, (0..<80).map { row($0, $0 % 4 == 0 ? .out : .in, depth: 0.5) })
+            session.info.racketHand = hand
+            return session
+        }
+        XCTAssertEqual(PlayerQuestion.placesOfMisses((1...5).map { played($0) }).scope, "240 cú, chỉ đếm, chưa so", "the next look is at 480")
+        let both = PlayerQuestion.placesOfMisses([played(1), played(2, hand: .left), played(3)])
+        XCTAssertEqual(both.page.figures.map(\.title), ["Thuận tay (vợt tay phải)", "Thuận tay (vợt tay trái)"])
+        guard case .misses(let right) = both.page.figures[0].picture else { return XCTFail() }
+        XCTAssertEqual(right.map(\.strokes), [160])
+    }
+
+    func testTheAdviceNamesTheHandOfAPlayerWhoUsesBoth() {
+        let left = season(16).enumerated().map { index, session in
+            var session = session
+            if index % 2 == 1 { session.info.racketHand = .left }
+            return session
+        }
+        let title = LostAnswer(SeasonAdvice(left, ways: [:]).lost).headline
+        XCTAssertTrue(title.hasPrefix("Trái tay (vợt tay "), title)
     }
 
     // MARK: Where the balls are lost

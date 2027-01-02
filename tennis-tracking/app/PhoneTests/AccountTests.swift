@@ -12,7 +12,7 @@ final class AccountTests: XCTestCase {
 
     private func makeForm() async -> (form: AccountForm, cloud: CloudCenter) {
         let repository = SessionRepository(sessions: SessionFixture.temporary(), work: SessionFixture.temporary())
-        let cloud = CloudCenter(client: CloudClient(config: .fake, http: server, store: MemoryTokens()), repository: repository, ledger: SessionFixture.temporary())
+        let cloud = CloudCenter(client: CloudClient(config: .fake, http: server, store: MemoryTokens()), repository: repository, copies: CopyStore(folder: SessionFixture.temporary()), ledger: SessionFixture.temporary())
         await cloud.start()
         return (AccountForm(cloud: cloud), cloud)
     }
@@ -89,10 +89,16 @@ final class AccountTests: XCTestCase {
         summary.waiting = 2
         XCTAssertEqual([summary.title, summary.remark], ["2 buổi đang chờ", "App tự gửi khi có mạng"])
         XCTAssertTrue(summary.needsSync)
-        summary.activity = .running(done: 1, total: 2)
+        summary.activity = .running(CloudProgress(done: 1, total: 2))
         XCTAssertEqual([summary.title, summary.remark], ["Đang gửi", "Buổi 2 trên 2"])
+        summary.activity = .running(CloudProgress(done: 2, total: 10, isFetching: true))
+        XCTAssertEqual([summary.title, summary.remark], ["Đang tải về", "Buổi 3 trên 10"])
         summary.activity = .failed(.offline)
         XCTAssertEqual(summary.remark, "Không nối được với máy chủ. Kiểm tra mạng rồi thử lại. App sẽ tự thử lại.")
         XCTAssertEqual([CloudMark(.online), CloudMark(.refused), CloudMark(.removed), CloudMark(.foreign), CloudMark(nil)], [.online, .refused, .removed, nil, nil])
+
+        var copies = AccountSummary(email: "a@example.com")
+        copies.shelf.shown = 4
+        XCTAssertEqual([copies.title, copies.remark], ["4 buổi tải từ web", "Buổi mới ghi bằng iPhone này sẽ tự lên web"])
     }
 }

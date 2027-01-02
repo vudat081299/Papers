@@ -18,6 +18,8 @@ enum FakeMedia {
 
     /// How often the sound of a film was read.
     nonisolated(unsafe) static var timesHeard = 0
+    /// Why it cannot be read.
+    nonisolated(unsafe) static var soundError: Error?
 
     /// What a film was coded with, and what goes wrong while films are copied.
     nonisolated(unsafe) static var format: (URL) -> String = { _ in "hevc" }
@@ -27,6 +29,7 @@ enum FakeMedia {
         format = { _ in "hevc" }
         copyError = nil
         timesHeard = 0
+        soundError = nil
         models = [:]
         people = { _ in [] }
         isFound = { _, _, _ in true }
@@ -69,6 +72,7 @@ struct AudioTrackReader {
     struct Sounds: Sendable { var claps: [[Double]] = []; var hits: [Double] = [] }
     static func sounds(in url: URL, startTime: Double, holes: [ClosedRange<Double>] = [], progress: (Double) -> Void) async throws -> Sounds {
         FakeMedia.timesHeard += 1
+        if let error = FakeMedia.soundError { throw error }
         return FakeMedia.sounds
     }
 }

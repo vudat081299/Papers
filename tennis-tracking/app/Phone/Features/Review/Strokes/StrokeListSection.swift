@@ -32,7 +32,7 @@ struct StrokeListSection: View {
             StrokeRow(item: item).padding(.vertical, Space.s)
         }
         .swipeActions(edge: .trailing) {
-            Button("Không phải cú đánh", systemImage: "nosign", role: .destructive) { Task { await model.reject(item) } }
+            if !model.isReadOnly { Button("Không phải cú đánh", systemImage: "nosign", role: .destructive) { Task { await model.reject(item) } } }
         }
     }
 
@@ -50,7 +50,7 @@ struct StrokeListSection: View {
     private var empty: some View {
         VStack(spacing: Space.s) {
             Text(model.items.isEmpty ? "Chưa có cú nào" : "Không có cú nào khớp").font(.headline)
-            Text(model.items.isEmpty ? "App không thấy nhịp vung nào đủ nhanh. Bạn có thể tự thêm cú trên video." : "Bỏ bớt điều kiện lọc để thấy thêm.")
+            Text(model.items.isEmpty ? "App không thấy nhịp vung nào đủ nhanh." + (model.isReadOnly ? "" : " Bạn có thể tự thêm cú trên video.") : "Bỏ bớt điều kiện lọc để thấy thêm.")
                 .font(.subheadline).foregroundStyle(Palette.faint)
         }
         .multilineTextAlignment(.center)

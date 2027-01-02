@@ -33,7 +33,7 @@ final class PlaysPipelineTests: XCTestCase {
         XCTAssertNil(bundle.sync)
         XCTAssertNil(bundle.strokes)
         XCTAssertTrue(repository.isReadyForWeb("phone"))
-        let cards = try await SessionCard.all(in: repository)
+        let cards = try await SessionCard.all(in: SessionLibrary(own: repository, copies: CopyStore(folder: SessionFixture.temporary())))
         XCTAssertEqual(cards.first?.isFilmOnly, true)
         XCTAssertEqual(cards.first?.playSeconds ?? 0, 13, accuracy: 0.01)
         XCTAssertNil(cards.first?.strokeCount)

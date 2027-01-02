@@ -44,14 +44,46 @@ struct GalleryData {
         return model
     }
 
+    /// A phone without a recording, which has the sessions from the web.
+    func elsewhere(_ cards: [SessionCard]) async throws -> AppModel {
+        let other = try empty()
+        try await other.library.copies.belong(to: "gallery")
+        for card in cards {
+            guard let web = try await app.repository.webSession(app.repository.bundle(card.id)) else { continue }
+            // Not decoded from a row: the app leaves the synthetic ones on the web.
+            try await other.library.copies.save(CloudSession(hash: "h", session: web), as: card.id)
+        }
+        await other.reload()
+        return other
+    }
+
+    /// The same session, where the web and the phone say different things about its first scored stroke.
+    func clashing(_ card: SessionCard) async throws -> ReviewModel {
+        let other = try copy(card)
+        let model = ReviewModel(app: other, sessionID: card.id)
+        await model.load()
+        guard let stroke = model.items.first(where: { $0.outcome != nil }), let now = stroke.outcome else { return model }
+        let time = Date().timeIntervalSince1970
+        try await other.repository.updateWork(card.id) {
+            $0.clashes = [.init(strokeID: stroke.id, field: StrokeEdit.Field.outcome, here: ShotOutcome.in.rawValue, hereAt: time - 900, web: now.rawValue, webAt: time - 60, tookWeb: true)]
+        }
+        await model.load()
+        return model
+    }
+
     /// The same session in a folder of its own, because the other pages show it as it is.
     func copy(_ card: SessionCard) throws -> AppModel {
+        let copy = try empty()
+        try FileManager.default.copyItem(at: app.repository.folder(card.id), to: copy.repository.folder(card.id))
+        return copy
+    }
+
+    private func empty() throws -> AppModel {
         let files = FileManager.default
         let folder = files.temporaryDirectory.appendingPathComponent("gallery-\(UUID().uuidString)", isDirectory: true)
         let sessions = folder.appendingPathComponent("Sessions", isDirectory: true)
         let work = folder.appendingPathComponent("Work", isDirectory: true)
         for place in [sessions, work] { try files.createDirectory(at: place, withIntermediateDirectories: true) }
-        try files.copyItem(at: app.repository.folder(card.id), to: sessions.appendingPathComponent(card.id, isDirectory: true))
         let copy = AppModel(repository: SessionRepository(sessions: sessions, work: work), support: folder)
         copy.analysis.hold("gallery")
         return copy

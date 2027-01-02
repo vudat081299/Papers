@@ -32,7 +32,7 @@ struct SessionComparison: Identifiable, Sendable {
     var usual: ClosedRange<Double>?
     var id: Metric { metric }
 
-    /// Only sessions of the same drill: another drill changes the numbers by itself. A session without a name has nothing to
+    /// Only sessions of the same drill with the racket in the same hand: anything else changes the numbers by itself. A session without a name has nothing to
     /// compare with, so the result is empty. No swing metrics when the Watch was not on the racket hand, and none taken from such earlier sessions.
     static func make(current id: String, sessions: [SessionRows]) -> [SessionComparison] {
         guard let now = sessions.first(where: { $0.info.sessionID == id }), now.drill != nil else { return [] }
@@ -48,7 +48,7 @@ struct SessionComparison: Identifiable, Sendable {
     static func make(_ metric: Metric, _ now: SessionRows, _ sessions: [SessionRows]) -> SessionComparison {
         let before = sessions.filter { session in
             guard let drill = now.drill, let start = now.info.startedDate, let date = session.info.startedDate else { return false }
-            return session.info.sessionID != now.info.sessionID && session.drill == drill && date < start
+            return session.info.sessionID != now.info.sessionID && session.drill == drill && session.info.racketHand == now.info.racketHand && date < start
         }.sorted { $0.info.startedAt < $1.info.startedAt }
         return metric.isRate ? rate(metric, now, before) : swing(metric, now, before.filter(\.info.measuresSwing))
     }

@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-paths.js — vẽ đường cổ tay (TD.wrist) trên canvas 2D: xoay được, hoặc khung nhỏ đứng yên. Mọi đường đặt trùng nhau ở lúc giật.
    U.paths(chỗ đặt, {label, h: px hoặc fn(w), still}) → {update(cảnh), look('3d' | 'behind' | 'side' | 'above', ngay?), draw(), name}
-     cảnh = {hand, ghosts: [cú], lines: [Line], bounds: U.pathBounds(…), scale: px mỗi mét (bỏ trống: vừa khung; bounds có view thì vừa đúng góc nhìn ấy), mark: {t, text} | null}
+     cảnh = {hand, ghosts: [cú], lines: [Line], bounds: U.pathBounds(…), scale: px mỗi mét (bỏ trống: vừa khung; bounds có view thì vừa đúng góc nhìn ấy), mark: {t, text} | null, watch: W.watch(…) | null: vẽ đồng hồ ở góc trên bên trái, xoay cùng hình, blind: cú đang chọn không thấy giật, gốc là lúc xoay nhanh nhất: chấm rỗng}
      Line = {path, color: token hay màu CSS | null (null: tô theo độ giật), dash, width, dim, edge: viền màu chữ, arrow: có mũi tên tiếp tuyến, parts: [{from, to}] đoạn được tô nền, s: cú}
      ghosts: từng cú, nét mảnh. mark: ở giây t nối hai đường đầu tiên bằng một vạch có chữ.
    U.wristPath(cú): W.path, giữ lại. U.pathBounds(các path, view?) → {mid: [x, y, z], r, low, w, h}: khung chứa gần hết các đường; w, h: bề rộng, cao khi nhìn từ view. U.heat(phần tử) → dãy màu từ nhạt tới chỗ giật.
@@ -144,7 +144,6 @@
       function run(from, to) { c.beginPath(); for (var j = from; j <= to; j++) c.lineTo(q[3 * j], q[3 * j + 1]); c.stroke(); }
       c.lineJoin = 'round'; c.lineCap = 'round';
       (l.parts || []).forEach(function (p) { a = Math.max(0, Math.round((p.from - .02 - f.from) / f.step)); b = Math.min(f.n - 1, Math.round((p.to + .02 - f.from) / f.step)); c.strokeStyle = col.v.hot; c.globalAlpha = .28; c.lineWidth = w + 16; run(a, b); c.globalAlpha = 1; });
-      if (l.edge && l.dash) { beads(c, l, f, q, w, col, tones); return { l: l, f: f, q: q }; }
       if (!l.dash) { c.strokeStyle = l.edge ? col.ink : col.bg; k = l.edge ? 3.4 : 4; c.lineWidth = w * .5 + k; run(f.zero, f.n - 1); c.lineWidth = w + k; run(0, f.zero); }
       if (l.dash) { c.lineCap = 'butt'; c.setLineDash([1.9 * w, 1.1 * w]); }                    // khe hở để lộ đường nằm dưới
       if (l.color) {
@@ -156,13 +155,6 @@
       }
       c.setLineDash([]);
       return { l: l, f: f, q: q };
-    }
-    /** Nét đứt có viền mà vẫn đổi màu dọc đường: tự ngắt theo độ dài trên màn. */
-    function beads(c, l, f, q, w, col, tones) {
-      var long = 0, on = [], i;
-      for (i = 0; i < f.n - 1; i++) { on.push(long % (4 * w) < 2.4 * w); long += Math.hypot(q[3 * i + 3] - q[3 * i], q[3 * i + 4] - q[3 * i + 1]); }
-      c.lineCap = 'butt';
-      [true, false].forEach(function (under) { for (i = 0; i < f.n - 1; i++) if (on[i]) { c.strokeStyle = under ? col.ink : tones[f.heat[i]]; c.lineWidth = w * (i < f.zero ? 1 : .5) + (under ? 3.4 : 0); c.beginPath(); line(c, [q[3 * i], q[3 * i + 1]], [q[3 * i + 3], q[3 * i + 4]]); c.stroke(); } });
     }
     /** Tiếp tuyến ở lúc giật: tay đang đi về phía nào. */
     function arrow(c, l, col) {
@@ -197,18 +189,21 @@
       if (!o.still) axes(c, col, put);
       main = d.lines.map(function (l) { return route(c, l, col, tones); });
       d.lines.forEach(function (l) { if (l.arrow) arrow(c, l, col); });
-      if (d.lines.length || d.ghosts.length) { c.beginPath(); c.arc(jolt[0], jolt[1], o.still ? 5 : 7.5, 0, 7); c.fillStyle = col.v.c2; c.fill(); c.lineWidth = 2; c.strokeStyle = col.bg; c.stroke(); }
+      if (d.lines.length || d.ghosts.length) { c.beginPath(); c.arc(jolt[0], jolt[1], o.still ? 5 : 7.5, 0, 7); c.fillStyle = d.blind ? col.bg : col.v.c2; c.fill(); c.lineWidth = 2; c.strokeStyle = d.blind ? col.ink : col.bg; c.stroke(); }
       if (d.mark && main.length > 1) names.push(bridge(c, main, col));
       if (!o.still) {
         if (main[0]) {
-          e = out(jolt, 22); names.push(['jolt', e[0], jolt[1] + 17, 0, 0, true]);
+          e = out(jolt, 22); names.push([d.blind ? 'fastest turn' : 'jolt', e[0], jolt[1] + 17, 0, 0, true]);
           [[0, 4, '−' + Math.abs(W.INTO) + ' s'], [main[0].f.n - 1, main[0].f.n - 5, '+' + W.AFTER + ' s']].forEach(function (m) { var q = main[0].q, x = q[3 * m[0]], y = q[3 * m[0] + 1], dx = x - q[3 * m[1]], dy = y - q[3 * m[1] + 1], l = Math.hypot(dx, dy) || 1; names.push([m[2], x + dx / l * 28, y + dy / l * 16]); });
         }
         place(c, col, names.concat(put));
       }
+      if (d.watch) gauge(c, col);
       ruler(c, col);
       c.restore();
     }
+    /** Đồng hồ đứng riêng ở góc: đặt lên đường đi thì che mất chỗ cần xem. */
+    function gauge(c, col) { var size = U.Kit.clamp(cv.w * .065, 24, 50); U.drawWatch(c, W.view(now[0], now[1]), d.watch, { x: 2.15 * size + 26, y: 2.15 * size + 20, size: size, col: col }); }
     function bridge(c, main, col) {
       var p = main.slice(0, 2).map(function (m) { var i = U.Kit.clamp(Math.round((d.mark.t - m.f.from) / m.f.step), 0, m.f.n - 1); return [m.q[3 * i], m.q[3 * i + 1]]; }), at = out([(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], 30);
       c.strokeStyle = col.ink; c.lineWidth = 2; c.beginPath(); line(c, p[0], p[1]); c.stroke();

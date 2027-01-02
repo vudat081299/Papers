@@ -4,7 +4,7 @@
   A. MỘT CÚ: hai điểm ảnh → mét → 1.19 m, 2.4 m/s (viz-pipeline), qua ma trận góc máy trong tennis-tracking-core.js.
   B. HOMOGRAPHY: 12 giao điểm thấy được; dồn điểm về phía xa thì hỏng, trải ra thì vững (viz-homography).
   C. TỐC ĐỘ: sai số trước và sau khi làm mượt (viz-kalman), tỷ lệ đứng / chạy (viz-movement), từ tennis-tracking-measured.js.
-  D. THỐNG KÊ: báo oan của so thẳng và logistic regression (viz-confound); xác suất hoán vị tính đúng (viz-permutation).
+  D. THỐNG KÊ: báo oan của so thẳng và cách của app (viz-confound); xác suất hoán vị tính đúng (viz-permutation).
   E. CỘNG DỒN: sai số vị trí ½at² (biểu đồ ở mục drift); số mẫu của hai đường (viz-live).
   F. APP: parameter của mạng, các tham số mục Inside the app và Training khớp với config.py, train.py, train_scan.py.
   G. WEB: hai buổi của người không đổi lệch nhau bao nhiêu (viz-history); đường cổ tay của 88 cú thật: độ tản theo cách canh, hai nhóm (viz-swing).
@@ -280,50 +280,59 @@ DEPTH = float(re.search(r'DEPTH = ([\d.]+)', JS['confound']).group(1))
 BASE = math.log(0.2 / 0.8)
 
 
-def logit_run(rows3):
-    """Newton cho 1 + chạy + sâu; trả về hệ số của chạy và sai số chuẩn."""
-    b = [0.0, 0.0, 0.0]
-    for _ in range(12):
-        h = [[1e-6 * (i == j) for j in range(3)] for i in range(3)]
-        g = [0.0] * 3
-        for run, d, y in rows3:
-            p = 1 / (1 + math.exp(-(b[0] + b[1] * run + b[2] * d)))
-            w, x = p * (1 - p), (1.0, run, d)
-            for i in range(3):
-                g[i] += x[i] * (y - p)
-                for j in range(3):
-                    h[i][j] += w * x[i] * x[j]
-        s = solve(h, g)
-        b = [u + v for u, v in zip(b, s)]
-        if max(map(abs, s)) < 1e-7:
-            break
-    return b[1], math.sqrt(solve(h, [0.0, 1.0, 0.0])[1])
+# |t| lớn hơn ngưỡng này thì p < 0.05 hai phía, theo số bậc tự do (bảng Student); ở giữa thì nội suy theo 1/df.
+T_TABLE = [(3, 3.1824), (4, 2.7764), (5, 2.5706), (6, 2.4469)]
+
+
+def t_limit(df):
+    for (a, x), (b, y) in zip(T_TABLE, T_TABLE[1:]):
+        if a <= df <= b:
+            return y + (x - y) * (1 / df - 1 / b) / (1 / a - 1 / b)
+    raise ValueError(df)
+
+
+def session_slope(rows3):
+    """Hệ số của chạy trong phép khớp 1 + chạy + sâu, giải thẳng cả ba; trọng số là nghịch đảo phương sai của nó."""
+    h = [[sum(a[i] * a[j] for a in ((1.0, run, d) for run, d, _ in rows3)) for j in range(3)] for i in range(3)]
+    g = [sum(y * (1.0, run, d)[i] for run, d, y in rows3) for i in range(3)]
+    return solve(h, g)[1], 1 / solve(h, [0.0, 1.0, 0.0])[1]
+
+
+players = random.Random(2)      # riêng, để sửa phần này không làm đổi các phép thử sau
 
 
 def blamed(depth, run_effect, gap, tries=500):
     raw = adj = 0
     for _ in range(tries):
         data = []
-        for _ in range(200):
-            r = float(rnd.random() < 0.3)
-            d = rnd.gauss(0, 1) + gap * r
-            data.append((r, d, float(rnd.random() < 1 / (1 + math.exp(-(BASE + depth * d + run_effect * r))))))
-        n1 = sum(q[0] for q in data)
-        p1 = sum(q[2] for q in data if q[0]) / n1
-        p0 = sum(q[2] for q in data if not q[0]) / (200 - n1)
-        raw += p1 - p0 > 1.96 * math.sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / (200 - n1))
-        c, se = logit_run(data)
-        adj += c > 1.96 * se
+        for _ in range(6):
+            data.append([])
+            for _ in range(100):
+                r = float(players.random() < 0.3)
+                d = players.gauss(0, 1) + gap * r
+                data[-1].append((r, d, float(players.random() < 1 / (1 + math.exp(-(BASE + depth * d + run_effect * r))))))
+        every = sum(data, [])
+        n1 = sum(q[0] for q in every)
+        p1 = sum(q[2] for q in every if q[0]) / n1
+        p0 = sum(q[2] for q in every if not q[0]) / (len(every) - n1)
+        raw += p1 - p0 > 1.96 * math.sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / (len(every) - n1))
+        parts = [session_slope(s) for s in data]
+        total = sum(w for _, w in parts)
+        mean = sum(d * w for d, w in parts) / total
+        se = math.sqrt(sum((w * (d - mean)) ** 2 for d, w in parts) * 6 / 5) / total
+        adj += mean / se > t_limit(total ** 2 / sum(w * w for _, w in parts) - 1)
     return 100 * raw / tries, 100 * adj / tries
 
 
-for what, args, want in (('chỉ độ sâu', (DEPTH, 0, 1.0), (26.5, 3.3)), ('không gì ảnh hưởng', (0, 0, 1.0), (1.5, 2.5)),
-                         ('chạy làm hỏng thật', (0, math.log(0.4 / 0.6) - BASE, 1.0), (79.0, 72.3)), ('chỉ độ sâu, 1.6 m', (DEPTH, 0, 1.6), (60.8, 2.5))):
+for what, args, want in (('chỉ độ sâu', (DEPTH, 0, 1.0), (67.3, 3.1)), ('không gì ảnh hưởng', (0, 0, 1.0), (2.1, 1.6)),
+                         ('chạy làm hỏng thật', (0, math.log(0.4 / 0.6) - BASE, 1.0), (99.7, 94.2)), ('chỉ độ sâu, 1.6 m', (DEPTH, 0, 1.6), (97.8, 3.4))):
     got = blamed(*args)
-    for g, w, m in zip(got, want, ('so thẳng', 'logistic')):
+    for g, w, m in zip(got, want, ('so thẳng', 'cách của app')):
         near(g, w, 4 * math.sqrt(w * (100 - w) * (1 / 500 + 1 / 1000)) + 0.5, f'{what}, {m}')
-for s in ('26.5% số buổi, logistic regression 3.3%', '60.8% và 2.5%', '1.5% và 2.5%', '79.0% và 72.3%'):
+for s in ('67.3% số người, cách của app 3.1%', '97.8% và 3.4%', '2.1% và 1.6%', '99.7% và 94.2%'):
     has(s)
+unfair = block(lambda b: b.get('type') == 'table' and b['head'][0] == 'Simulated scenario')['rows']
+ok([(r['cells'] if isinstance(r, dict) else r)[1:] for r in unfair] == [['2.1%', '1.6%'], ['**67.3%**', '**3.1%**'], ['99.7%', '94.2%']], 'why-simple: bảng phải khớp hình viz-confound')
 
 new, old = (json.loads(re.search(n + r' = (\[[\d, ]+\])', JS['permutation']).group(1)) for n in ('NEW', 'OLD'))
 
@@ -383,6 +392,17 @@ soon = block(lambda b: b.get('type') == 'table' and b['head'][0].startswith('Ext
 ok([r[1:] for r in soon] == [['8%', '20%', '58%', '97%'], ['22%', '86%', '100%', '100%'], ['54%', '98%', '100%', '100%']], 'whole-when: bảng theo cỡ khác biệt')
 sure = block(lambda b: b.get('type') == 'table' and b['head'][0] == 'Real difference')['rows']
 ok(sure[0][1:] == ['17%', '91%', '100%'], 'web-questions: mức “đủ chắc” của một chỗ đứng')
+# Cơ hội thấy “chạy thì hỏng nhiều hơn”: bảng ở Decision rules phải khớp mô phỏng ghi ở SPEC.
+line = next(x for x in spec.splitlines() if x.strip().startswith('- `chase` ở từng mốc'))
+ok('34 (0)% ở 240 cú / 4 buổi, 82 (12)% ở 480 / 8, 99 (72)% ở 960 / 16' in line, 'mô phỏng chase trong SPEC đã đổi, sửa Decision rules')
+seen = block(lambda b: b.get('type') == 'table' and b['head'][0] == 'Usable strokes')['rows']
+ok([r[2] for r in seen] == ['34%', '82%', 'gần như luôn'], 'Decision rules: cơ hội thấy khác biệt')
+# Câu trả lời ví dụ của BQ4, BQ5: hai ca của đáp án chung, viết như app.
+shared = {c['name']: c['expected'] for c in json.loads((PAGES.parent / 'tennis-tracking/fixtures/questions.json').read_text(encoding='utf-8'))['cases']}
+run, late = shared['running is missed much more']['chase'], shared['misses more in the last minutes']['tired']
+ok(run['grade'] == late['grade'] == 'clear' and late['measure'] == 'miss', 'ví dụ BQ4, BQ5: đáp án chung đã đổi mức')
+has(f"khoảng {100 * run['d']:.0f} điểm phần trăm (có thể từ {100 * run['lo']:.0f} tới {100 * run['hi']:.0f}). {run['n']} cú, {run['sessions']} buổi")
+has(f"tăng khoảng {100 * late['d']:.0f} điểm phần trăm (có thể từ {100 * late['lo']:.0f} tới {100 * late['hi']:.0f}). Từ phút {late['from']} đã khác hẳn 10 phút đầu. {late['n']} cú, {late['sessions']} buổi")
 # ---------------------------------------------------------------- F. app
 CODE = PAGES.parent / 'tennis-tracking' / 'analysis' / 'tennis_tracking'
 const = {}
@@ -409,11 +429,15 @@ for key, want, text in ((('config', 'STROKE_THRESHOLD_DPS'), 400, 'Ngưỡng 400
         has(text)
 
 # ---------------------------------------------------------------- G. web
-rates = []
-for _ in range(4000):
-    p = min(1, max(0, rnd.gauss(0.75, 0.05)))
-    rates.append(sum(rnd.random() < p for _ in range(60)) / 0.6)
-near(sum(abs(a - b) >= 10 - 1e-9 for a, b in zip(rates[::2], rates[1::2])) / 2000, 0.33, 0.06, 'cặp buổi lệch từ 10 điểm (viz-history)')
+# Hình chỉ vẽ 24 buổi của một người, nên so con số ấy với 400 người khác có cùng số buổi.
+apart = []
+for _ in range(400):
+    rates = []
+    for _ in range(24):
+        p = min(1, max(0, rnd.gauss(0.75, 0.05)))
+        rates.append(sum(rnd.random() < p for _ in range(60)) / 0.6)
+    apart.append(sum(abs(a - b) >= 10 - 1e-9 for i, a in enumerate(rates) for b in rates[i + 1:]) / 276)
+ok(quantile(apart, 0.05) <= 0.33 <= quantile(apart, 0.95), f'cặp buổi lệch từ 10 điểm (viz-history): trang ghi một phần ba, người khác {quantile(apart, 0.05):.2f}–{quantile(apart, 0.95):.2f}')
 
 SWING = json.loads((PAGES / 'data' / 'tennis-tracking-swing.json').read_text(encoding='utf-8'))
 

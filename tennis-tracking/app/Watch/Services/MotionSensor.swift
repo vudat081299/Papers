@@ -23,9 +23,6 @@ final class MotionSensor: @unchecked Sendable {
     var isAvailable: Bool { Rehearsal.isOn || manager.isDeviceMotionAvailable }
     var lastError: Error? { lock.withLock { failure } }
 
-    /// Time of the newest sample, on the clock of the samples.
-    var now: Double { manager.deviceMotion?.timestamp ?? ProcessInfo.processInfo.systemUptime }
-
     func start(into buffer: SampleBuffer) {
         lock.withLock { failure = nil }
         #if targetEnvironment(simulator)

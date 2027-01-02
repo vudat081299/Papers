@@ -50,12 +50,12 @@ final class OutcomeWalk {
     /// Nobody can listen to the buttons before the next stroke comes.
     var needsEveryTap = false
     /// The answer when the walk started, and now.
-    private(set) var before: MissReport?
-    private(set) var report: MissReport?
+    private(set) var before: ChaseReport?
+    private(set) var report: ChaseReport?
     private(set) var hasUsable = false
     private(set) var advice: AdviceGoal?
     /// All sessions as they were when the walk started.
-    @ObservationIgnored private var sessions: [SessionRows] = []
+    @ObservationIgnored private(set) var sessions: [SessionRows] = []
     /// One result after the other, in the order of the taps.
     @ObservationIgnored private var saving: Task<Void, Never>?
 
@@ -81,6 +81,9 @@ final class OutcomeWalk {
     /// Strokes that went by without a tap and still have no result.
     var untapped: [StrokeItem] { review.items.filter { taps.passed.contains($0.id) && $0.outcome == nil } }
 
+    /// Closed in the middle, the strokes seen so far would be forgotten: they are asked about first.
+    var asksBeforeClosing: Bool { item != nil && !untapped.isEmpty }
+
     var stage: Stage {
         if let item { return .asking(item) }
         if ids != nil { return .done }
@@ -104,7 +107,7 @@ final class OutcomeWalk {
         // Otherwise the stroke tapped last would come up again.
         await saving?.value
         self.purpose = purpose
-        hasUsable = review.rows.contains { $0.outcome == nil && OutcomeQueue.countsForMisses($0) }
+        hasUsable = review.rows.contains { $0.outcome == nil && OutcomeQueue.ground.contains($0.kind) && $0.depthM != nil }
         ids = queue(purpose)
         index = 0
         taps = MissTaps()
@@ -124,7 +127,7 @@ final class OutcomeWalk {
         }
     }
 
-    /// Again after every result, because each one can finish a session or tip the share of unclear ones.
+    /// Again after every result, because each one can finish a session or bring a milestone.
     func count() async {
         guard let place = sessions.firstIndex(where: { $0.info.sessionID == review.sessionID }) else { return }
         sessions[place].rows = review.rows
@@ -133,7 +136,10 @@ final class OutcomeWalk {
         if !Task.isCancelled { (report, advice) = (result, goal) }
     }
 
-    nonisolated private static func compute(_ sessions: [SessionRows]) async -> MissReport { MissAnalysis.run(sessions.flatMap(\.rows)) }
+    /// Without the ways of playing, like `goal`: they change only how the difference is explained.
+    nonisolated private static func compute(_ sessions: [SessionRows]) async -> ChaseReport {
+        SeasonQuestions(sessions.sorted { $0.info.startedAt < $1.info.startedAt }.map { $0.season() }, ways: [:]).chase()
+    }
 
     /// Without the ways of playing: they do not change how many strokes there are.
     nonisolated private static func goal(_ sessions: [SessionRows]) async -> AdviceGoal? {

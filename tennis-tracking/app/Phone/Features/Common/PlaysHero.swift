@@ -15,7 +15,8 @@ struct PlaysHero: View {
                     RingNumber("–", timeline == nil ? "video đã xoá trước khi tìm" : "chưa nghe ra tiếng bóng")
                 }
             }
-            if let timeline, !timeline.plays.isEmpty {
+            // The web does not say when each ball was heard, so a copy has no ticks.
+            if let timeline, !timeline.plays.isEmpty, timeline.minutes != .empty {
                 LegendRow([.init(Palette.nightJade, "mỗi vạch \(timeline.minutes.minutesPerTick) phút, dài là nhiều tiếng bóng")])
                     .fixedSize(horizontal: false, vertical: true).padding(.horizontal, Space.page)
             }

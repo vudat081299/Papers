@@ -7,6 +7,8 @@ struct CaptureView: View {
     @State private var model: CaptureModel
     @State private var isTuning = false
     @State private var marking: Marking?
+    /// The picture for it is being made.
+    @State private var isOpeningLines = false
     @State private var films: [ClosedFilm] = []
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
@@ -33,6 +35,8 @@ struct CaptureView: View {
                 }
             }
             .sheet(isPresented: Binding(get: { !films.isEmpty }, set: { if !$0 { films = [] } })) { ClosedFilmView(films: films) }
+            // The Watch ended the pause, or the film: what the player has to see next lies behind that page.
+            .onChange(of: model.isPaused) { if !model.isPaused { films = [] } }
             .sheet(isPresented: $isTuning) { CaptureOptionsSheet(settings: model.app.settings, level: model.senses?.level) }
             .onChange(of: model.app.settings.capture) { model.useOptions() }
             .onChange(of: scenePhase) { _, phase in
@@ -85,11 +89,25 @@ struct CaptureView: View {
     private func act(_ action: CaptureAction) {
         switch action {
         case .close: dismiss()
-        case .markLines: Task { marking = await model.marking(fromLast: false) }
-        case .lookAtOldLines: Task { marking = await model.marking(fromLast: true) }
-        case .lookBack: Task { films = await model.closedFilms() }
+        case .markLines: openLines(fromLast: false)
+        case .lookAtOldLines: openLines(fromLast: true)
+        case .lookBack:
+            Task {
+                let closed = await model.closedFilms()
+                if model.isPaused { films = closed }
+            }
         case .tune: isTuning = true
         default: model.act(action)
+        }
+    }
+
+    /// One at a time: a second picture would throw away what is marked on the first.
+    private func openLines(fromLast: Bool) {
+        guard !isOpeningLines, marking == nil else { return }
+        isOpeningLines = true
+        Task {
+            marking = await model.marking(fromLast: fromLast)
+            isOpeningLines = false
         }
     }
 }

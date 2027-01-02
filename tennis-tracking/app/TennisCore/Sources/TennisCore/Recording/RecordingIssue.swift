@@ -25,8 +25,8 @@ public enum RecordingIssue: Equatable, Sendable {
         if isStalled { issues.append(.noSamples) }
         if let camera { issues.append(.camera(camera)) }
         if isBatteryLow { issues.append(.batteryLow) }
-        // Before the first batch is on disk there is no rate to judge, and without samples the reason is said already.
-        if progress.sampleCount > 0, !isStalled, progress.rateHz < slowBelow { issues.append(.slowSamples) }
+        // Before the first batch is on disk there is no rate to judge, nor with a single sample. Without samples the reason is said already.
+        if progress.sampleCount > 0, progress.rateHz > 0, !isStalled, progress.rateHz < slowBelow { issues.append(.slowSamples) }
         if progress.gapCount > 0 { issues.append(.gaps) }
         return issues
     }

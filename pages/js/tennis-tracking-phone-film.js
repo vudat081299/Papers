@@ -89,8 +89,8 @@
     return svg;
   }
   /** Các chấm kéo vạch, trên sân: hai đầu vạch cuối, hai đầu vạch giao bóng phía người chơi, rồi hai góc xa. */
-  P.GROUND = [[L, 0], [L, W], [L - 5.485, 1.372], [L - 5.485, W - 1.372], [0, 0], [0, W]];
-  /** Hình camera để vẽ vạch sân lên. o.view: viewBox, o.fit: 'meet' để thấy cả viền đen. lines(chấm): vẽ lại vạch qua các chấm, theo thứ tự P.GROUND;
+  P.CORNERS = [[L, 0], [L, W], [L - 5.485, 1.372], [L - 5.485, W - 1.372], [0, 0], [0, W]];
+  /** Hình camera để vẽ vạch sân lên. o.view: viewBox, o.fit: 'meet' để thấy cả viền đen. lines(chấm): vẽ lại vạch qua các chấm, theo thứ tự P.CORNERS;
       bốn chấm thì chỉ vẽ nửa sân người chơi. far(chấm): hai góc xa mà bốn chấm ấy chỉ tới. */
   P.view = function (label, o) {
     var box = h('div', { class: 'tt-view' }), svg = scene(box, P.S[0], (o && o.view) || '0 0 1920 1080', label), path;
@@ -101,13 +101,13 @@
       frame.setAttribute('fill-rule', 'evenodd');
     }
     function lines(corners) {
-      var H = T.homography(P.GROUND.slice(0, corners.length), corners), net = L / 2, half = corners.length > 4 ? T.LINES : T.LINES.filter(function (l) { return Math.max(l[0][0], l[1][0]) > net; }).map(function (l) { return l.map(function (p) { return [Math.max(p[0], net), p[1]]; }); });
+      var H = T.homography(P.CORNERS.slice(0, corners.length), corners), net = L / 2, half = corners.length > 4 ? T.LINES : T.LINES.filter(function (l) { return Math.max(l[0][0], l[1][0]) > net; }).map(function (l) { return l.map(function (p) { return [Math.max(p[0], net), p[1]]; }); });
       if (!H) return;
       var d = half.map(function (l) { return 'M' + points(l.map(function (p) { return T.apply(H, p); })).replace(' ', 'L'); }).join('');
       if (!path) path = V.el('path', { fill: 'none', stroke: 'var(--tt-ball)', 'stroke-width': o && o.view ? 12 : 8 }, svg);
       path.setAttribute('d', d);
     }
-    return { box: box, svg: svg, lines: lines, far: function (corners) { var H = T.homography(P.GROUND.slice(0, 4), corners); return P.GROUND.slice(4).map(function (p) { return T.apply(H, p); }); } };
+    return { box: box, svg: svg, lines: lines, far: function (corners) { var H = T.homography(P.CORNERS.slice(0, 4), corners); return P.CORNERS.slice(4).map(function (p) { return T.apply(H, p); }); } };
   };
   P.still = function (s) { var box = h('span', { class: 'tt-still' }), svg = scene(box, s, near(s, 1.65, 2.3)); player(V.el('g', null, svg), s, 0); return box; };
 

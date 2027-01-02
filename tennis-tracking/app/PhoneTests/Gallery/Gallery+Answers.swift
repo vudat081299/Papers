@@ -91,26 +91,26 @@ private struct ScrolledPage<Content: View>: View {
 
 /// Made-up numbers, only to see the screens.
 private enum Samples {
-    enum State { case waiting, moreMisses, same, unsure }
-
     static let day = Date(timeIntervalSince1970: 1_768_200_000)
 
-    static func miss(_ state: State) -> MissReport {
-        func report(_ verdict: MissVerdict, unsure: Int = 9, running: Double? = nil, standing: Double? = nil) -> MissReport {
-            MissReport(verdict: verdict, n: 486, runningCount: 190, standingCount: 296, sessions: 8, droppedSessions: 1, unsureCount: unsure, recordedCount: 690,
-                       runningRate: running, standingRate: standing, available: 690, nextLook: 960, withoutPosition: 40)
+    /// Forehands and backhands of one drill, half of them on the run. `missed`: out of a hundred, on the run and standing; `later`: how many more at the end.
+    private static func chasing(_ days: Int, missed: (running: Int, standing: Int), later: Int = 0) -> [SessionRows] {
+        (0..<days).map { day in
+            sample(day, drill: "Thuận tay chéo sân", rows: (0..<80).map { (index: Int) -> ShotRow in
+                let runs = (index / 2 + day) % 2 == 0
+                let odds = (runs ? missed.running : missed.standing) + later * index / 80
+                return ShotRow(eventID: "\(index)", sessionID: "\(day)", kind: index % 2 == 0 ? .forehand : .backhand, swingDPS: 1400, runMPS: runs ? 2.5 : 0.5,
+                               depthM: Double((index * 13 + day) % 17) / 10, minute: Double(index) * 45 / 80, outcome: (index * 37 + day * 53) % 100 < odds ? .out : .in)
+            })
         }
-        func few(_ running: Int, _ standing: Int, sessions: Int, withoutPosition: Int = 0) -> MissReport {
-            let count = running + standing
-            return MissReport(verdict: .notEnough, n: count, runningCount: running, standingCount: standing, sessions: sessions, droppedSessions: 0, unsureCount: 1,
-                              recordedCount: count + withoutPosition, available: count, nextLook: 240, withoutPosition: withoutPosition)
-        }
-        switch state {
-        case .waiting: return few(22, 49, sessions: 3, withoutPosition: 90)
-        case .moreMisses: return report(.moreMisses, running: 0.37, standing: 0.2)
-        case .same: return report(.noDifferenceSeen)
-        case .unsure: return report(.tooManyUnsure, unsure: 104)
-        }
+    }
+
+    private static func running(_ sessions: [SessionRows], missed count: Int) -> PlayerQuestion {
+        .running(SeasonQuestions(sessions.map { $0.season() }, ways: [:]).chase(), sessions, missed(count))
+    }
+
+    private static func tiredness(_ sessions: [SessionRows]) -> PlayerQuestion {
+        .tiredness(SeasonQuestions(sessions.map { $0.season() }, ways: [:]).tired())
     }
 
     enum Season { case nothing, waiting, found, same }
@@ -141,8 +141,8 @@ private enum Samples {
         return MissedForehands(sessions)
     }
 
-    private static func sample(_ index: Int, rows: [ShotRow] = [], places: [Point2] = []) -> SessionRows {
-        SessionRows(info: SessionInfo(sessionID: "\(index)", playerID: "p", racketHand: .right, watchWrist: .right, startedAt: "2026-01-\(10 + index)T08:00:00Z"),
+    private static func sample(_ index: Int, drill: String? = nil, rows: [ShotRow] = [], places: [Point2] = []) -> SessionRows {
+        SessionRows(info: SessionInfo(sessionID: "\(index)", playerID: "p", racketHand: .right, watchWrist: .right, startedAt: "2026-01-\(10 + index)T08:00:00Z", drill: drill),
                     rows: rows, places: places)
     }
 
@@ -161,11 +161,12 @@ private enum Samples {
     /// Every question with an answer.
     static let known: [PlayerQuestion] = [
         .placesOfMisses(SessionSamples.season()),
-        .running(MissAnswer(miss(.moreMisses)), missed(381)),
-        .running(MissAnswer(miss(.same)), missed(381)),
-        .running(MissAnswer(miss(.unsure)), missed(381)),
+        running(chasing(12, missed: (50, 15)), missed: 381),
+        running(chasing(5, missed: (50, 15)), missed: 381),
+        running(chasing(12, missed: (25, 25)), missed: 381),
         .usualPlace([session]),
-        .tiredness(FatigueReport(verdict: .noDifferenceSeen, drill: "Thuận tay chéo sân", n: 486, sessions: 8, available: 690, nextLook: 960)),
+        tiredness(chasing(8, missed: (10, 10), later: 60)),
+        tiredness(chasing(8, missed: (25, 25))),
         .lastSession(day: "12/1", [usual]),
         .swingSpeed([session]),
     ]
@@ -173,9 +174,9 @@ private enum Samples {
     /// The same questions while they wait.
     static let waiting: [PlayerQuestion] = [
         .placesOfMisses([]),
-        .running(MissAnswer(miss(.waiting), time: .sessions(7)), missed(17)),
+        running(chasing(2, missed: (30, 30)), missed: 17),
         .usualPlace([]),
-        .tiredness(FatigueReport(verdict: .notEnough, drill: "Thuận tay chéo sân", n: 71, sessions: 1, available: 71, nextLook: 240)),
+        tiredness(chasing(1, missed: (30, 30))),
         .lastSession([]),
         .swingSpeed([]),
     ]

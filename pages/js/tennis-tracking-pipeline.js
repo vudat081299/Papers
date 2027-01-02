@@ -144,7 +144,7 @@
         cols.forEach(function (_, i) { if (r === 1) V.text(svg, 14 + i * cw, y + 17, row[i], { class: 'k-t-strong' }); else V.el('rect', { x: 14 + i * cw, y: y + 9, width: cw * 0.5, height: 6, rx: 3, fill: 'var(--viz-1)' }, svg); });
       });
       V.bez(svg, w / 2, 120, w / 2, 150, { vertical: true, color: 'c2', flow: true, head: true });
-      V.text(svg, w / 2, 170, 'Logistic regression · 240 strokes', { class: 'k-t-strong', 'text-anchor': 'middle' });
+      V.text(svg, w / 2, 170, 'Compared within each session · 240 strokes', { class: 'k-t-strong', 'text-anchor': 'middle' });
       [['Running', 0.38, 'c2'], ['Standing', 0.18, 'c1']].forEach(function (b, i) {
         var y = 194 + i * 46;
         muted(svg, 14, y, b[0]); V.text(svg, w - 14, y, Math.round(b[1] * 100 * k) + '% missed', { class: 'k-t-strong', 'text-anchor': 'end' });

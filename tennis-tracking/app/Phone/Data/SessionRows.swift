@@ -27,18 +27,15 @@ struct SessionRows: Sendable {
 
     /// `ShotRow` keeps only the depth.
     private static func places(_ bundle: SessionBundle, _ rows: [ShotRow]) -> [Point2] {
-        let real = Set(rows.map(\.eventID))
-        let (times, track) = TrackSmoother.track(bundle.positions)
-        return bundle.events.filter { real.contains($0.eventID) }.compactMap { event in
-            event.tVideo.flatMap { TrackSmoother.position(at: $0, t: times, points: track) }.map(Court.fold)
-        }
+        let places = bundle.places
+        return rows.compactMap { places[$0.eventID]?.place }
     }
 
     /// Sessions with strokes, oldest first.
-    static func all(in repository: SessionRepository) async -> [SessionRows] {
+    static func all(in library: SessionLibrary) async -> [SessionRows] {
         var result: [SessionRows] = []
-        for info in (try? await repository.sessions()) ?? [] {
-            guard let bundle = try? await repository.bundle(info.sessionID), bundle.strokes != nil else { continue }
+        for info in (try? await library.sessions()) ?? [] {
+            guard let bundle = try? await library.bundle(info.sessionID), bundle.strokes != nil else { continue }
             result.append(SessionRows(bundle))
         }
         return result.sorted { ($0.info.startedAt, $0.info.sessionID) < ($1.info.startedAt, $1.info.sessionID) }
@@ -77,11 +74,6 @@ struct SessionRows: Sendable {
         let report = MissAnalysis.fatigue(sessions: sessions.map { (info: $0.info, rows: $0.rows) })
         let same = report.drill == nil ? [] : sessions.filter { $0.drill == report.drill }
         return (report, unverified(same, used: report.sessions))
-    }
-
-    /// Empty when no session is half recorded.
-    static func unfinishedNote(_ count: Int) -> String {
-        count == 0 ? "" : " \(count) cú nằm trong buổi chưa chấm đủ: app chỉ tính buổi đã chấm từ \(Format.percent(TennisConfig.missMinRecorded)) số cú thuận tay có hình và dùng được."
     }
 
     /// Added to every answer that rests on video times. Empty when all sessions were checked.

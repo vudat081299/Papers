@@ -11,6 +11,7 @@ struct StandingPart: View {
     let misses: ZoneMisses?
     /// The phone stood too low to tell the places apart well.
     var doubt: String?
+    var isReadOnly = false
 
     var body: some View {
         PagePart("\(kind.title): đứng đâu thì hỏng", remark: remark) {
@@ -28,6 +29,7 @@ struct StandingPart: View {
     }
 
     private var remark: String {
+        if misses == nil, isReadOnly { return CopyWords.unscored(kind) }
         if misses == nil { return "Chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú \(kind.title.lowercased()) có hình thì app mới nói chỗ nào hỏng bao nhiêu." }
         return "Phần cú hỏng ở mỗi chỗ. Một buổi thôi, chưa nói lên thói quen; dưới \(TennisConfig.adviceMinStrokes) cú thì chỉ đếm."
     }

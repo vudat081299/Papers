@@ -1,42 +1,62 @@
 import Foundation
 import TennisCore
 
-/// The group of every stroke, learned from all sessions together, for the advice.
+/// The groups of all strokes, learned from all sessions together: the one place for the advice and for the answers over the season.
+/// It takes a while with thousands of strokes: an actor, so never on the main one.
 actor StrokeWays {
     typealias Ways = [String: [String: AdviceStroke.Way]]
 
-    private typealias Kind = GroupMemory.Kind
-
-    private let repository: SessionRepository
-    private let memory = GroupMemory()
-
-    init(repository: SessionRepository) { self.repository = repository }
-
-    /// By session, then by stroke. `sessions`: oldest first.
-    func all(_ sessions: [SessionInfo]) async -> Ways {
-        var strokes: [Kind: (ways: [SwingWay], ends: [Int])] = [:]
-        for info in sessions where info.measuresSwing && !Task.isCancelled {
-            guard let bundle = try? await repository.bundle(info.sessionID), let file = await repository.curves(bundle) else { continue }
-            for (kind, ways) in bundle.ways(in: file).ways {
-                var list = strokes[Kind(hand: info.racketHand, kind: kind)] ?? ([], [])
-                list.ways += ways
-                list.ends.append(list.ways.count)
-                strokes[Kind(hand: info.racketHand, kind: kind)] = list
-            }
-        }
-        var result: Ways = [:]
-        for (kind, list) in strokes {
-            guard let groups = await memory.groups(of: kind, list.ways, ends: list.ends) else { continue }
-            for (stroke, letter) in zip(list.ways, groups.letters) {
-                result[stroke.session, default: [:]][stroke.stroke] = Self.way(kind, letter, groups.state)
-            }
-        }
-        return result
+    /// By session, then by stroke.
+    struct Learned: Sendable {
+        var kinds: [HandKind: KindWays] = [:]
+        /// Every stroke with a path of the wrist.
+        var traits: [String: [String: Trait]] = [:]
+        /// A group counts for the advice only when its kind is clearly told apart. The same names as on the web page.
+        var advice: Ways = [:]
     }
 
-    /// The same names as on the web page. A group counts only when the kind is clearly told apart.
-    private static func way(_ kind: Kind, _ letter: String?, _ state: StrokeGroups.State) -> AdviceStroke.Way? {
-        guard let letter else { return .odd }
-        return state == .split ? .group([kind.hand.rawValue, kind.kind.rawValue, letter].joined(separator: "-")) : nil
+    struct Trait: Sendable {
+        var group: SeasonStroke.Group?
+        let turnDPS: Double?
+    }
+
+    private let library: SessionLibrary
+    private let memory = GroupMemory()
+
+    init(library: SessionLibrary) { self.library = library }
+
+    func all(_ sessions: [SessionInfo]) async -> Ways { await learned(sessions).advice }
+
+    /// `sessions`: oldest first.
+    func learned(_ sessions: [SessionInfo]) async -> Learned {
+        var learned = Learned(), paths: [HandKind: (ways: [SwingWay], ends: [Int])] = [:]
+        for info in sessions where info.measuresSwing && !Task.isCancelled {
+            guard let bundle = try? await library.bundle(info.sessionID), !bundle.isTooLongForWays, let file = await library.curves(bundle) else { continue }
+            let records = file.byStroke
+            for (stroke, kind) in bundle.namedStrokes {
+                guard let record = records[stroke.eventID], record.path.wrist != nil else { continue }
+                learned.traits[info.sessionID, default: [:]][stroke.eventID] = Trait(group: record.path.snapS == nil ? .blind : nil,
+                                                                                    turnDPS: SwingCurve.turnIn(record.curve, snapS: record.path.snapS, kind: kind))
+            }
+            for (kind, ways) in bundle.ways(in: file).ways {
+                let own = HandKind(hand: info.racketHand, kind: kind)
+                var list = paths[own] ?? ([], [])
+                list.ways += ways
+                list.ends.append(list.ways.count)
+                paths[own] = list
+            }
+        }
+        for (own, list) in paths {
+            guard let groups = await memory.groups(of: .init(hand: own.hand, kind: own.kind), list.ways, ends: list.ends) else { continue }
+            let counts = Dictionary(groups.letters.compactMap { $0.map { ($0, 1) } }, uniquingKeysWith: +)
+            learned.kinds[own] = KindWays(state: groups.state, usual: counts.min { ($1.value, $0.key) < ($0.value, $1.key) }?.key ?? "")
+            for (stroke, letter) in zip(list.ways, groups.letters) {
+                learned.traits[stroke.session]?[stroke.stroke]?.group = letter.map { .letter($0) } ?? .odd
+                if letter == nil || groups.state == .split {
+                    learned.advice[stroke.session, default: [:]][stroke.stroke] = letter.map { .group([own.hand.rawValue, own.kind.rawValue, $0].joined(separator: "-")) } ?? .odd
+                }
+            }
+        }
+        return learned
     }
 }

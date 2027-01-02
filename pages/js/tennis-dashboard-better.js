@@ -10,10 +10,10 @@
     card.tools.append(U.btn('Why', function () { TD.app.ask('month'); }, { cls: 'k-btn--ghost' }));
     V.onResize(list, paint);
 
-    /** Đều theo buổi, không theo số cú, để hiệu hai số đúng bằng d của hàng. */
+    /** Đều theo buổi, không theo số cú, để hiệu hai số đúng bằng d của hàng (trừ khi bị kẹp ở 100%). */
     function mean(points, part) {
       var list = points.filter(function (p) { return p.part === part; });
-      return list.length ? list.reduce(function (sum, p) { return sum + p.value; }, 0) / list.length : null;
+      return list.length ? U.within(list.reduce(function (sum, p) { return sum + p.value; }, 0) / list.length) : null;
     }
     function paint() {
       rows.forEach(function (r) {
@@ -32,9 +32,9 @@
           );
         });
         r.points.forEach(function (p) {
-          V.el('title', { text: U.date(p.session.start) + ': ' + U.pct(p.value) + ' in, ' + p.n + ' strokes' }, V.el(
+          V.el('title', { text: U.date(p.session.start) + ': ' + U.pct(U.within(p.value)) + ' in, ' + p.n + ' strokes' }, V.el(
             'circle',
-            { cx: x(p.session.start), cy: y(p.value), r: 3.4, fill: p.part === 'now' ? 'var(--ink)' : 'var(--ink-3)', 'fill-opacity': p.part === 'now' ? 1 : .55 }, svg
+            { cx: x(p.session.start), cy: y(U.within(p.value)), r: 3.4, fill: p.part === 'now' ? 'var(--ink)' : 'var(--ink-3)', 'fill-opacity': p.part === 'now' ? 1 : .55 }, svg
           ));
         });
       });
@@ -53,7 +53,7 @@
       end = st.all[st.all.length - 1].start;
       rows = (a.plot && a.plot.rows || []).slice(0, MOST); list.hidden = !rows.length;
       list.replaceChildren.apply(list, rows.map(function (r) { return row(r, a.hands); }));
-      rows.forEach(function (r) { r.points.forEach(function (p) { v.push(p.value); }); });
+      rows.forEach(function (r) { r.points.forEach(function (p) { v.push(U.within(p.value)); }); });
       low = Math.max(0, Math.floor(Math.min.apply(null, v) * 10 - .5) / 10);
       time = [Math.min.apply(null, [].concat.apply([], rows.map(function (r) { return r.points.map(function (p) { return p.session.start; }); }))), end];
       if (list.clientWidth) paint();

@@ -218,6 +218,7 @@ public final class MotionChunkWriter {
     /// Closes the chunk that was open and rebuilds the manifest. Calling it on a finished session changes nothing.
     /// A finished chunk that no longer matches its checksum is renamed to `.corrupt`; the hole it leaves is listed in `gaps`
     /// and the chunks after it are renumbered, because readers expect no index to be missing.
+    /// In the open chunk everything from the first sample on whose time does not increase is cut off; a whole copy stays as `.corrupt`.
     public static func recover(directory: URL, sessionID: String, sampleRate: Double) throws -> MotionManifest {
         let folder = folder(in: directory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -235,15 +236,19 @@ public final class MotionChunkWriter {
         for file in files {
             let url = folder.appendingPathComponent(file.name)
             let data = try Data(contentsOf: url)
-            let samples: [MotionSample]
+            let found, samples: [MotionSample]
             do {
-                samples = try data.count < MotionFile.headerSize ? [] : MotionFile.decode(data)
+                found = try data.count < MotionFile.headerSize ? [] : MotionFile.decode(data)
+                samples = usable(found, of: data, after: last?.t)
             } catch is MotionFileError {
                 rejected = true
-                let aside = url.appendingPathExtension("corrupt")
-                try? FileManager.default.removeItem(at: aside)
-                try FileManager.default.moveItem(at: url, to: aside)
+                try FileManager.default.moveItem(at: url, to: freeCorruptName(for: url))
                 continue
+            }
+            if samples.count < found.count {
+                // A copy, because until the repaired chunk is written this is the only one.
+                try FileManager.default.copyItem(at: url, to: freeCorruptName(for: url))
+                if samples.isEmpty { rejected = true }
             }
             guard !samples.isEmpty else {
                 try FileManager.default.removeItem(at: url)
@@ -280,15 +285,45 @@ public final class MotionChunkWriter {
         return manifest
     }
 
-    /// Time of the newest sample on disk, without changing anything.
+    /// Time of the newest sample on disk that `recover` keeps, without changing anything.
     public static func lastTime(directory: URL) -> Double? {
         let folder = folder(in: directory)
-        for file in ((try? chunkFiles(in: folder)) ?? []).reversed() {
-            guard let data = try? Data(contentsOf: folder.appendingPathComponent(file.name)),
-                  let last = (try? MotionFile.decode(data))?.last else { continue }
-            return last.t
+        return lastTime(of: ((try? chunkFiles(in: folder)) ?? []).map { folder.appendingPathComponent($0.name) }[...])
+    }
+
+    /// Reads from the end, and no more than it needs: this runs at every launch, and a session can be hours long.
+    private static func lastTime(of files: ArraySlice<URL>) -> Double? {
+        guard let file = files.last else { return nil }
+        let before = files.dropLast()
+        guard let data = try? Data(contentsOf: file), let found = try? MotionFile.decode(data), !found.isEmpty else { return lastTime(of: before) }
+        if isClosed(data) { return found.last?.t }
+        let start = lastTime(of: before)
+        return usable(found, of: data, after: start).last?.t ?? start
+    }
+
+    /// The samples of an open chunk up to the first whose time does not increase. After a power cut a file can end in zeros,
+    /// and they have no checksum yet that would tell. `data`: the file they come from.
+    private static func usable(_ samples: [MotionSample], of data: Data, after start: Double?) -> [MotionSample] {
+        guard !isClosed(data) else { return samples }
+        var last = start ?? -.infinity
+        return Array(samples.prefix { sample in
+            guard sample.t > last else { return false }
+            last = sample.t
+            return true
+        })
+    }
+
+    private static func isClosed(_ data: Data) -> Bool { (try? MotionFile.header(of: data))?.isClosed ?? false }
+
+    /// Never the name of an earlier one.
+    private static func freeCorruptName(for url: URL) -> URL {
+        let first = url.appendingPathExtension("corrupt")
+        var (name, number) = (first, 0)
+        while FileManager.default.fileExists(atPath: name.path) {
+            number += 1
+            name = URL(fileURLWithPath: first.path + String(number))
         }
-        return nil
+        return name
     }
 
     private static func matches(_ manifest: MotionManifest, files: [(name: String, index: Int)], folder: URL) -> Bool {

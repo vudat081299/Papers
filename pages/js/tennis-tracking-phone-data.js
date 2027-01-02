@@ -62,8 +62,8 @@
   var AGO = [2, 4, 6, 8, 10, 13, 15, 17];      // cách buổi gần nhất mấy ngày, theo các ngày ở texts.past
   var IN = { forehand: [0.72, 0.69, 0.74, 0.66, 0.73, 0.7, 0.75, 0.67], backhand: [0.65, 0.6, 0.66, 0.62, 0.68, 0.59, 0.64, 0.61] };
   P.PAST = list('past').map(function (day, k) { return { day: day, ago: AGO[k], n: 84 + Math.round(r() * 22), rate: IN.forehand[k] }; });
-  /* Tám buổi ấy cộng lại, theo bốn vùng đứng: [số cú rõ kết quả, số cú hỏng]. usable: cú thuận tay rõ là đang chạy hoặc đã đứng lại. */
-  P.LONG = { sessions: 8, zones: { forehand: [[102, 24], [104, 23], [118, 48], [28, 8]], backhand: [[80, 28], [84, 31], [84, 33], [24, 8]] }, others: [64, 18], out: 55, net: 48, usable: 264 };
+  /* Tám buổi ấy cộng lại, theo bốn vùng đứng: [số cú rõ kết quả, số cú hỏng]. */
+  P.LONG = { sessions: 8, zones: { forehand: [[102, 24], [104, 23], [118, 48], [28, 8]], backhand: [[80, 28], [84, 31], [84, 33], [24, 8]] }, others: [64, 18], out: 55, net: 48 };
 
   /* ---------- Đếm ---------- */
   P.ground = function () { return S.filter(function (s) { return P.GROUND.indexOf(s.kind) >= 0; }); };
@@ -73,7 +73,10 @@
   P.open = function () { return [].concat.apply([], P.GROUND.map(own)).filter(function (s) { return !s.out; }); };
   /** Còn thiếu chừng mấy cú rõ kết quả thì lời khuyên mới đủ chắc; loại cú nào chấm chưa tới 80% thì chưa tính. Chỉ dùng khi xem một buổi. */
   P.TOLD = 960;
-  P.toGo = function () { return P.TOLD - P.GROUND.reduce(function (sum, kind) { var t = P.tally(own(kind)); return sum + (t.all && t.done >= 0.8 * t.all ? t.known : 0); }, 0); };
+  function scored(kind) { var t = P.tally(own(kind)); return t.all > 0 && t.done >= 0.8 * t.all; }
+  P.toGo = function () { return P.TOLD - P.GROUND.filter(scored).reduce(function (sum, kind) { return sum + P.tally(own(kind)).known; }, 0); };
+  /** Cú rõ kết quả của cả chín buổi, gồm buổi đang xem. */
+  P.season = function () { var L = P.LONG; return L.zones.forehand.concat(L.zones.backhand, [L.others]).reduce(function (a, q) { return a + q[0]; }, 0) + P.TOLD - P.toGo(); };
   P.tally = function (a) {
     var o = { all: a.length, in: 0, out: 0, net: 0, unsure: 0, missing: 0 };
     a.forEach(function (s) { o[s.out || 'missing']++; });
@@ -96,8 +99,7 @@
   P.lost = function () {
     var z = P.zones('forehand', true), here = z.filter(function (o) { return o.title === P.ZONES[2]; })[0], rest = z.filter(function (o) { return o !== here; });
     function sum(k) { return rest.reduce(function (a, o) { return a + o[k]; }, 0); }
-    var today = P.tally(P.ground()), L = P.LONG, old = L.zones.forehand.concat(L.zones.backhand, [L.others]).reduce(function (a, q) { return a + q[0]; }, 0);
-    return { title: P.KIND.forehand + ', ' + here.title.toLowerCase(), n: here.n, miss: here.miss / here.n, others: sum('n'), otherMiss: sum('miss') / sum('n'), size: old + today.known, sessions: L.sessions + 1 };
+    return { title: P.KIND.forehand + ', ' + here.title.toLowerCase(), n: here.n, miss: here.miss / here.n, others: sum('n'), otherMiss: sum('miss') / sum('n'), size: P.season(), sessions: P.LONG.sessions + 1 };
   };
   /** Ba cú nên xem lại: mỗi lý do góp một cú, hết lượt thì quay lại từ đầu. Lý do “mất nhiều bóng nhất” chỉ có khi đã đủ buổi. */
   P.picks = function () {
@@ -117,10 +119,10 @@
     return V.range(P.MINUTES).map(function (m) { var a = S.filter(function (s) { return Math.floor(s.t / 60) === m; }); return { n: a.length, miss: a.filter(isMiss).length }; });
   };
   P.marks = function () { return S.filter(function (s) { return s.flag; }).map(function (s) { return Math.floor(s.t / 60); }); };
-  /** Buổi ví dụ góp gì cho câu “chạy thì có hỏng nhiều hơn không”. Buổi chấm chưa tới 80% số cú dùng được thì chưa tính cú nào. */
+  /** Buổi ví dụ góp gì cho câu “chạy thì có hỏng nhiều hơn không”: cú thuận, trái rõ kết quả, của loại đã chấm từ 80%. */
   P.report = function () {
-    var use = P.forehands().filter(clear), done = use.filter(function (s) { return s.out; }), known = done.filter(function (s) { return s.out !== 'unsure'; });
-    var running = known.filter(function (s) { return s.run >= 2; }).length, both = running && running < known.length, full = both && done.length >= 0.8 * use.length, all = P.tally(P.forehands());
-    return { n: full ? known.length : 0, run: full ? running : 0, still: full ? known.length - running : 0, sessions: full ? 1 : 0, unfinished: both && !full ? known.length : 0, unsure: all.unsure, done: all.done, tooUnsure: all.unsure > 0.1 * all.done };
+    var known = ['forehand', 'backhand'].filter(scored).reduce(function (a, k) { return a.concat(own(k)); }, []).filter(function (s) { return clear(s) && s.out && s.out !== 'unsure'; });
+    var run = known.filter(function (s) { return s.run >= 2; }).length;
+    return { run: run, still: known.length - run };
   };
 });

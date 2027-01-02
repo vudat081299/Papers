@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, court, curves, detect, devices, formats, groups, hands, health, heart, losses, plays, scan, stats, sync, track, webexport, window, wrist
+from . import config, court, curves, detect, devices, formats, groups, hands, health, heart, losses, plays, questions, scan, stats, sync, track, webexport, window, wrist
 from .shots import ShotRow
 
 
@@ -54,6 +54,38 @@ def motion(rng) -> dict:
     data = formats.encode_motion(s, 3)
     return {"samples": _samples_json(s), "chunk_index": 3, "file_base64": base64.b64encode(data).decode(),
             "crc32": zlib.crc32(data[32:]), "gaps": formats.find_gaps(s)}
+
+
+def recovery(rng) -> dict:
+    """Files that a cut-off recording leaves behind, and what is still of use in them."""
+    s = _random_samples(rng, np.round(1234.5 + np.arange(24) * 0.01, 6))
+    closed, zeros = formats.encode_motion(s[:12], 0), bytes(64 * 3)
+    no_time, back = s[12:].copy(), s[12:].copy()
+    no_time["t"][5], back["t"][7] = np.nan, s["t"][15]
+    cases = []
+
+    def add(name, kept, *files):
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / "motion").mkdir()
+            for i, data in enumerate(files):
+                formats.chunk_path(root, i).write_bytes(data)
+            m, left = formats.recover_motion(Path(root), "s"), formats.read_motion(Path(root))
+        assert left.tobytes() == s[:kept].tobytes(), name
+        cases.append({"name": name, "files": [base64.b64encode(data).decode() for data in files],
+                      "expected": {k: m[k] for k in ("sample_count", "first_t", "last_t", "gaps")} | {"chunks": [[c["count"], c["crc32"]] for c in m["chunks"]]}})
+
+    def left_open(samples, index=1):
+        return formats.encode_motion(samples, index, closed=False)
+
+    add("between two writes", 24, closed, left_open(s[12:]))
+    add("in the middle of a sample", 23, closed, left_open(s[12:])[:-10])
+    add("zeros after the last sample", 24, closed, left_open(s[12:]) + zeros + bytes(10))
+    add("zeros after the last sample of the only chunk", 9, left_open(s[:9], 0) + zeros)
+    add("zeros between samples", 18, closed, left_open(s[12:18]) + zeros + left_open(s[18:])[32:])
+    add("nothing but zeros in the last chunk", 12, closed, left_open(s[:0]) + zeros)
+    add("a time that is no number", 17, closed, left_open(no_time))
+    add("a time that goes back", 19, closed, left_open(back))
+    return {"cases": cases}
 
 
 def peaks(rng) -> dict:
@@ -542,7 +574,7 @@ def web_folder(given: dict, root: Path) -> formats.Session:
     return formats.Session(folder)
 
 
-def _web_input(rng, number: int, t0: float, length: float, strokes: list, holes, *, wrist: str, clock: dict, away=(), marks=()) -> dict:
+def _web_input(rng, number: int, t0: float, length: float, strokes: list, holes, *, wrist: str, clock: dict, hand="right", away=(), marks=()) -> dict:
     """`strokes`: (seconds, kind of the model or None when the player added it, confidence, label, outcome).
     Label: a kind, "deleted" or None. `holes`: no samples there. `away`: nobody seen there."""
     session_id = str(uuid.UUID(int=0x3EB_000 + number))
@@ -581,7 +613,7 @@ def _web_input(rng, number: int, t0: float, length: float, strokes: list, holes,
     s = np.zeros(len(t), dtype=formats.SAMPLE)
     s["t"], s["seq"] = t, np.arange(len(t))
     return {
-        "session": {"schema": config.SCHEMA, "session_id": session_id, "player_id": "synthetic-1", "racket_hand": "right", "watch_wrist": wrist,
+        "session": {"schema": config.SCHEMA, "session_id": session_id, "player_id": "synthetic-1", "racket_hand": hand, "watch_wrist": wrist,
                     "started_at": f"2026-01-0{number}T08:00:00Z", "watch_model": "synthetic", "phone_model": "synthetic", "drill": "synthetic"},
         "manifest": {"session_id": session_id, "sample_rate": 40.0, "sample_count": len(t), "first_t": float(t[0]), "last_t": float(t[-1]),
                      "gaps": formats.find_gaps(s), "marks": [round(t0 + m, 3) for m in marks], "chunks": []},
@@ -649,11 +681,14 @@ def web_export(rng) -> dict:
     second = _web_input(rng, 2, 9100.5, 14.0, [(3.2, "forehand", 0.71, None, "in"), (6.75, "unknown", 0.44, "backhand", "net"), (10.4, None, None, "forehand", "out")],
                         holes=[(8.0, 8.4)], wrist="left", clock={"a": 1.0, "b": 0.0, "status": "failed"}, marks=[7.5])
     first, third = _with_devices(first), _film_only(rng, 3)
+    # Begun on the Watch, which did not know yet that the player is left-handed.
+    fourth = _web_input(rng, 4, 700.5, 6.0, [(2.5, "forehand", 0.9, None, "in")], holes=[(5.0, 5.1)], hand="left", wrist="left", clock={"a": 1.0, "b": 12.0, "status": "ok"}) | {"outcomes": [], "blocks": []}
+    fourth["manifest"]["device"] = first["manifest"]["device"]
     with tempfile.TemporaryDirectory() as root:
-        sessions = [web_folder(given, root) for given in (first, second, third)]
+        sessions = [web_folder(given, root) for given in (first, second, third, fourth)]
         expected = webexport.export(sessions, exported_at="2026-01-03T08:00:00Z", web_player=WEB_PLAYER)
-    a, b, c = expected["sessions"]
-    for given, session in zip((first, second, third), (a, b, c)):
+    a, b, c, d = expected["sessions"]
+    for given, session in zip((first, second, third, fourth), (a, b, c, d)):
         given["filmed"] = [s["id"] for s in session["strokes"] if s["filmed"]]
     assert [(s["kind"], s["outcome"]) for s in a["strokes"] if not s["filmed"]] == [("backhand_volley", None)] and not second["filmed"]
     curves = [s["curve"] for s in a["strokes"]]
@@ -666,12 +701,13 @@ def web_export(rng) -> dict:
     assert None in pulses and 98 in pulses and a["energy_kcal"] == 42 and a["distance_watch_m"] == 813 and a["film_paused_s"] is None and len(a["devices"]) == 2 and a["plays"] and a["film_s"] > 0
     assert (b["devices"], b["heart"], b["energy_kcal"], b["distance_watch_m"], b["plays"], b["film_s"]) == ([], None, None, None, None, None)
     assert c["strokes"] == [] and c["duration_s"] is None and c["film_paused_s"] == 12.346 and c["sync_status"] is None and [p["sure"] for p in c["plays"]] == [True, False, True, False] and c["track"]
+    assert first["manifest"]["device"]["placement"] == "right_wrist" and [x["devices"][0]["placement"] for x in (a, d)] == ["right_wrist", "left_wrist"] and d["measures_swing"]
     assert expected["answers"]["miss"]["n"] > 0 and expected["answers"]["trials"][0]["blocks_done"] > 0
     return {
         "note": "Synthetic. input.sessions[i]: `session`, `manifest`, `sync`, `strokes`, `labels`, `outcomes`, `positions`, `blocks` are the whole JSON files of one "
                 "folder, `film` and `plays` too when the session has them; `frames` are some times of its pictures (video clock), `filmed` the strokes between them; a session filmed without a Watch has no `manifest`, `sync`, `strokes`, `samples`. `samples` holds columns t (s, Watch clock) and gyro_x, gyro_y, gyro_z (rad/s), every other channel is 0 and `manifest.chunks` is empty. "
                 "`expected` is the exported file for all of input.sessions; `exported_at` and `source` differ by writer.",
-        "input": {"web_player": WEB_PLAYER, "sessions": [first, second, third]}, "expected": expected,
+        "input": {"web_player": WEB_PLAYER, "sessions": [first, second, third, fourth]}, "expected": expected,
     }
 
 
@@ -781,20 +817,21 @@ def advice_cases(rng) -> dict:
         return {"id": str(i), "t": round(t, 2), "kind": kind, "way": way, "depth_m": depth, "run_mps": round(float(rng.gamma(2, 0.7)), 2),
                 "outcome": (str(rng.choice(["net", "out"])) if miss else "in"), "marked": bool(rng.random() < 0.03), "can_watch": bool(rng.random() < 0.9)}
 
-    def add(name, chance, expected, count=8, each=60, change=lambda number, s: s, only=None) -> None:
+    def add(name, chance, expected, count=8, each=60, change=lambda number, s: s, only=None, hand=None) -> None:
         sessions = []
         for number in range(count):
             t = np.cumsum(rng.uniform(3, 12, each))
             sessions.append([change(number, stroke(chance, i, at, only)) for i, at in enumerate(t)])
-        rows = [[losses.Stroke(**s) for s in session] for session in sessions]
+        hands = [hand(number) if hand else "right" for number in range(count)]
+        rows = [[losses.Stroke(**s, hand=held) for s in session] for held, session in zip(hands, sessions)]
         found, last = losses.lost(rows), rows[-1]
         top = found.top
-        said = (found.grade, (top.scope, top.kind, top.zone, top.way) if found.found else found.why)
+        said = (found.grade, (top.scope, *([top.hand] if hand else []), top.kind, top.zone, top.way) if found.found else found.why)
         assert said == expected, (name, said, found.r)
         lost = {"grade": found.grade, "why": found.why, "need": found.need, "n": found.n, "k": found.k, "tests": len(found.cells),
-                "top": top and {"scope": top.scope, "kind": top.kind, "zone": top.zone, "way": top.way, "n": top.n, "k": top.k, "score": top.score},
+                "top": top and {"scope": top.scope, "hand": top.hand, "kind": top.kind, "zone": top.zone, "way": top.way, "n": top.n, "k": top.k, "score": top.score},
                 "d": found.r.d, "lo": found.r.lo, "hi": found.r.hi, "p": found.r.p, "sessions": found.r.sessions, "same": found.r.same}
-        columns = [{key: [s[key] for s in session] for key in session[0]} for session in sessions]
+        columns = [({"hand": held} if hand else {}) | {key: [s[key] for s in session] for key in session[0]} for held, session in zip(hands, sessions)]
         cases.append({"name": name, "sessions": columns, "expected": {"lost": lost, "next": found.next(), "review": [list(r) for r in losses.review(last, found)], "rates": losses.rates(last)}})
 
     def bare(_, s):
@@ -834,8 +871,146 @@ def advice_cases(rng) -> dict:
         change=lambda _, s: s | {"marked": False, "way": None, "can_watch": True} | ({"run_mps": 1.997, "outcome": "out"} if s["id"] == "3" else {"run_mps": 0.5}))
     add("half of the backhands are not in the film and have no result", lambda k, z, w: 0.7 if k == "backhand" else 0.1, ("hint", ("kind", "backhand", None, None)), each=70,
         change=lambda _, s: s | ({"filmed": False, "outcome": None} if s["kind"] == "backhand" and int(s["id"]) % 2 else {"filmed": int(s["id"]) % 7 != 0}))
+
+    def turns(number: int) -> str:
+        return "left" if number % 2 else "right"
+
+    def own_side(weak: float, rest: float, hand):
+        """Each hand misses more on its backhand side: forehands of the left hand, backhands of the right."""
+        def change(number, s):
+            if s["kind"] not in ("forehand", "backhand"):
+                return s
+            held = hand(number)
+            chance = weak if (held == "left") == (s["kind"] == "forehand") else rest
+            return s | {"way": None, "outcome": "out" if rng.random() < chance else "in"}
+        return change
+
+    def left_ways(hand):
+        return lambda number, s: s | {"way": s["way"] and s["way"].replace("right", hand(number))}
+
+    def quarter(number: int) -> str:
+        return "left" if number % 4 == 3 else "right"
+
+    add("two hands, every other session, each weak on its backhand side", lambda k, z, w: 0.15, ("hint", ("kind", "left", "forehand", None, None)), count=12, each=48, hand=turns,
+        change=own_side(0.7, 0.08, turns))
+    add("two hands, one session in four with the left", lambda k, z, w: 0.15, ("clear", ("kind", "right", "backhand", None, None)), count=12, each=48, hand=quarter,
+        change=own_side(0.7, 0.08, quarter))
+    add("two hands, the groups of each hand apart", lambda k, z, w: 0.8 if w == "right-forehand-B" else 0.12, ("clear", ("way", "right", "forehand", None, "right-forehand-B")), count=12, each=48,
+        hand=turns, change=left_ways(turns))
+    add("only the left hand", lambda k, z, w: 0.6 if (k, z) == ("backhand", "mid") else 0.15, ("clear", ("zone", "left", "backhand", "mid", None)), count=12, each=48,
+        hand=lambda _: "left", change=left_ways(lambda _: "left"))
     edges = [-0.004, -0.006, 0.994, 0.995, 1.994, 1.995, None]
     return {"cases": cases, "zones": [{"depth_m": d, "expected": losses.zone(d)} for d in edges]}
+
+
+def question_cases(rng) -> dict:
+    """One season, then the same one with a single thing changed each time. To stay small, every case after the first writes only the
+    columns that differ from the session at the same place in the first."""
+    ground, drill = ("forehand", "backhand"), "Crosscourt"
+    states = {("right", "forehand"): ("split", "A"), ("right", "backhand"): ("split", "B"), ("right", "overhead"): ("one", "A"), ("right", "forehand_volley"): ("few", "A")}
+
+    def session(number: int, each: int = 88) -> dict:
+        strokes, t, again = [], rng.uniform(1, 9), False
+        for _ in range(each):
+            kind = "overhead" if again else str(rng.choice(["forehand", "backhand", "overhead", "forehand_volley", "unknown"], p=[0.46, 0.35, 0.08, 0.07, 0.04]))
+            seen, filmed = rng.random() > 0.05, bool(rng.random() > 0.03)
+            outcome = str(rng.choice(["in", "net", "out", "unsure"], p=[0.74, 0.12, 0.11, 0.03])) if filmed and rng.random() > 0.03 else None
+            jolt, ways = rng.random() > 0.03, {"forehand": "AB", "backhand": "BA"}.get(kind, "AA")
+            strokes.append({
+                "t": round(t, 3), "kind": kind, "outcome": outcome, "filmed": filmed, "depth_m": round(float(rng.normal(1.1, 0.8)), 2) + 0.0 if seen else None,
+                "run_mps": round(float(rng.gamma(2, 0.7)), 2) if seen and rng.random() > 0.04 else None,
+                "group": None if kind == "unknown" else "blind" if not jolt else "odd" if rng.random() < 0.04 else ways[int(rng.random() < 0.35)],
+                "turn_dps": round(float(900 * np.exp(rng.normal(0, 0.15))), 1) if jolt and kind in ground else None})
+            again = kind == "overhead" and outcome in ("net", "out") and not again and rng.random() < 0.7
+            t += rng.uniform(7, 14) if again else rng.uniform(1.5, 4.8) if rng.random() < 0.6 else rng.uniform(35, 50) if number % 2 == 0 else rng.uniform(6, 20)
+        # Every other session lasts longer than twenty minutes.
+        return {"started_at_ms": 1_767_250_000_000 + number * 259_200_000, "hand": "right", "drill": drill if number % 2 == 0 else "Match", "strokes": strokes}
+
+    first, cases = [session(number) for number in range(16)], []
+    keys = tuple(first[0]["strokes"][0])
+
+    def add(name, expected, change=lambda s, session: {}, around=lambda number, session: {}, count=16, states=states) -> None:
+        sessions = []
+        for number, s in enumerate(first[:count]):
+            s = s | around(number, s)
+            sessions.append(s | {"strokes": [q | change(q, s | {"number": number, "i": i}) for i, q in enumerate(s["strokes"])]})
+        season = questions.Season([questions.Session(s["started_at_ms"], s["drill"], [questions.Stroke(id="", hand=s["hand"], **q) for q in s["strokes"]]) for s in sessions], states)
+        answer = {"chase": season.chase(), "tired": season.tired(), "places": season.places()}
+        chase, tired = answer["chase"], answer["tired"]
+        said = (chase["grade"], chase["why"]), (tired["grade"], tired["why"] or tired["measure"], tired["from"])
+        assert said == expected, (name, said, chase, {k: v for k, v in tired.items() if k != "bins"})
+        columns = [{k: s[k] for k in ("started_at_ms", "hand", "drill")} | {k: [q[k] for q in s["strokes"]] for k in keys} for s in sessions]
+        if cases:
+            columns = [{k: v for k, v in s.items() if v != old[k]} for s, old in zip(columns, cases[0]["sessions"])]
+        cases.append({"name": name, "states": [{"hand": h, "kind": k, "state": s, "usual": u} for (h, k), (s, u) in states.items()], "sessions": columns, "expected": answer})
+
+    def missed(chance):
+        """A new result for every ground stroke that has one."""
+        return lambda q, s: {"outcome": "net" if rng.random() < chance(q, s) else "in"} if q["kind"] in ground and q["outcome"] else {}
+
+    def other_way(q, _):
+        if q["group"] not in ("A", "B") or q["kind"] not in ground or not q["outcome"]:
+            return {}
+        other = (q["group"] == "A") == (q["kind"] == "backhand")
+        return {"run_mps": q["run_mps"] and float(rng.choice([0.5, 1.5, 2.5], p=[0.2, 0.1, 0.7] if other else [0.6, 0.1, 0.3])),
+                "outcome": "out" if rng.random() < (0.6 if other else 0.1) else "in"}
+
+    def turn(name):
+        return lambda number, s: {name[0]: name[1]} if number % 2 else {}
+
+    both = states | {("left", kind): v for (_, kind), v in states.items()}
+    unsure = states | {("right", "backhand"): ("unsure", "B")}
+    add("an ordinary season", (("none", None), ("none", "main", None)))
+    add("before the first milestone", (("few", "sessions"), ("few", "short", None)), lambda q, s: {"run_mps": 2.5 if s["i"] % 2 else 0.5}, count=2)
+    add("nothing seen with too few strokes means too early", (("few", "strokes"), ("none", "miss", None)), count=8)
+    add("hardly ever on the run", (("few", "running"), ("none", "main", None)), lambda q, s: {"run_mps": 1.5} if (q["run_mps"] or 0) >= 2 and s["number"] else {})
+    add("running is missed much more", (("clear", None), ("none", "miss", None)), missed(lambda q, s: 0.5 if (q["run_mps"] or 0) >= 2 else 0.12))
+    add("another swing on the run, and that swing is missed more", (("clear", None), ("none", "miss", None)), other_way)
+    add("no film", (("few", "video"), ("none", "miss", None)), lambda q, s: {"run_mps": None, "depth_m": None}, count=10)
+    add("no results", (("few", "results"), ("none", "turn", None)), lambda q, s: {"outcome": None}, count=10)
+    add("most sessions scored only in part", (("few", "scored"), ("none", "turn", None)), lambda q, s: {"outcome": None} if s["number"] % 4 and q["outcome"] == "in" and s["i"] % 5 else {}, count=7)
+    add("both hands", (("clear", None), ("none", "main", None)), missed(lambda q, s: 0.5 if (q["run_mps"] or 0) >= 2 else 0.12), turn(("hand", "left")), states=both)
+    add("misses more in the last minutes", (("none", None), ("clear", "miss", 20)), missed(lambda q, s: 0.7 if q["t"] > 1200 else 0.1))
+    add("swings softer the longer it lasts, one kind with its ways unsure", (("none", None), ("hint", "turn", 10)),
+        lambda q, s: {"turn_dps": q["turn_dps"] and round(q["turn_dps"] * (1 - 0.3 * q["t"] / 1500), 1)}, states=unsure)
+    add("gives up the usual swing towards the end", (("none", None), ("clear", "main", 10)),
+        lambda q, s: {"group": ("A" if q["kind"] == "backhand" else "B") if rng.random() < q["t"] / 1500 else ("B" if q["kind"] == "backhand" else "A")} if q["kind"] in ground and q["group"] in ("A", "B") else {})
+    add("only short sessions", (("few", "strokes"), ("few", "short", None)), lambda q, s: {"t": round(q["t"] * 0.4, 3)}, count=8)
+    add("no wrist paths: no groups, no swing", (("none", None), ("none", "miss", None)), lambda q, s: {"group": None, "turn_dps": None}, states={})
+    add("feeds: a ball right after every miss", (("few", "strokes"), ("none", "miss", None)), lambda q, s: {"t": float(s["i"] * 3 + s["i"] // 30 * 600)}, count=8)
+    add("sessions without a name", (("few", "strokes"), ("few", "drill", None)), around=lambda number, s: {"drill": None} if number % 4 else {}, count=10)
+    add("two drills with as many long sessions: the first one", (("none", None), ("none", "turn", None)), around=lambda number, s: {"drill": "Match"} if number % 4 == 2 else {})
+    add("long sessions with too few ground strokes", (("few", "strokes"), ("few", "played", None)), lambda q, s: {"kind": "unknown", "group": None, "turn_dps": None} if s["i"] % 4 == 0 else {}, count=8)
+
+    def far_apart(q, s):
+        """Nearly all that is known comes from one session: one runs in it, and it lasts eight times as long."""
+        runs = s["i"] % 2 if s["number"] == 0 else s["number"] < 3 and 40 <= s["i"] < 45
+        return {"run_mps": 2.5 if runs else 0.5, "t": round(q["t"] * 8, 3) if s["number"] == 0 else q["t"]}
+
+    def helped(q, _):
+        """The other swing is missed less, and is used on the run."""
+        if q["group"] not in ("A", "B") or q["kind"] not in ground or not q["outcome"] or not q["run_mps"]:
+            return {}
+        usual, other = "AB" if q["kind"] == "forehand" else "BA"
+        runs = rng.random() < 0.5
+        group = other if rng.random() < (0.75 if runs else 0.1) else usual
+        chance = {(0, 0): 0.35, (1, 0): 0.75, (0, 1): 0.05, (1, 1): 0.3}[int(runs), int(group == other)]
+        return {"run_mps": 2.5 if runs else 0.5, "group": group, "outcome": "out" if rng.random() < chance else "in"}
+
+    def each_its_own(q, s):
+        """From the third session on, one swing for running and the other for standing."""
+        if q["kind"] not in ground or s["number"] < 2:
+            return {}
+        return {"run_mps": 2.5 if s["i"] % 2 else 0.5, "group": "AB"[s["i"] % 2] if q["kind"] == "forehand" else "BA"[s["i"] % 2]}
+
+    add("a range wider than everything", (("none", None), ("none", "miss", None)), far_apart)
+    add("another swing helps on the run, the same swing is missed more", (("clear", None), ("none", "miss", None)), helped)
+    add("the same swing both ways in two sessions only", (("none", None), ("none", "miss", None)), each_its_own)
+    add("backhands scored only in part: no rate from any place", (("few", "strokes"), ("none", "main", None)),
+        lambda q, s: {"outcome": None} if q["kind"] == "backhand" and q["outcome"] == "in" and s["number"] > 1 and s["i"] % 5 else {})
+    add("every session says exactly the same", (("few", "strokes"), ("none", "miss", None)),
+        lambda q, s: first[0]["strokes"][s["i"]] | {"t": round(first[0]["strokes"][s["i"]]["t"] + 7.1 * s["number"], 3)}, count=8)
+    return {"cases": cases}
 
 
 def health_cases(rng) -> dict:
@@ -877,7 +1052,7 @@ def health_cases(rng) -> dict:
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
             "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans,
             "web-export": web_export, "hands": hand_cases, "plays": play_cases, "wrist": wrists, "groups": group_cases, "advice": advice_cases,
-            "health": health_cases}
+            "health": health_cases, "recovery": recovery, "questions": question_cases}
 
 
 def write_all(directory: Path) -> list[Path]:

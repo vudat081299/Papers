@@ -1,3 +1,4 @@
+import Foundation
 import TennisCore
 
 /// What the results recorded so far have brought.
@@ -16,7 +17,7 @@ extension OutcomeWalk {
 
     /// A kind at a time.
     var rates: [KindRate] {
-        Advice.rates(review.rows.map { AdviceStroke(id: $0.eventID, t: 0, kind: $0.kind, outcome: $0.outcome) }).filter { $0.share != nil }
+        SessionRows.rates(of: review.rows).filter { $0.share != nil }
     }
 
     var note: String {
@@ -25,7 +26,19 @@ extension OutcomeWalk {
         guard hasUsable else {
             return "Các cú này chưa có vị trí trên sân, nên dùng cho tỷ lệ vào sân, chưa giúp biết đứng đâu thì hỏng."
         }
-        return OutcomeQueue.note(report, before: before)
+        return Self.note(report, before: before, clear: sessions.flatMap(\.rows).filter { OutcomeQueue.ground.contains($0.kind) && $0.outcome?.isMiss != nil }.count)
+    }
+
+    /// How far the answer about running is, which is worked out at the same milestones as the advice.
+    /// `before`: the report when the walk started. `clear`: all strokes with a clear result, also of kinds that are scored only in part.
+    nonisolated static func note(_ report: ChaseReport, before: ChaseReport, clear: Int) -> String {
+        let name = "“\(PlayerQuestion.Subject.running.title)”", look = report.look, waiting = clear - look.have
+        let partly = waiting > 0 ? " \(Format.count(waiting)) cú chưa được tính: app chỉ tính loại cú đã chấm từ \(Format.percent(TennisConfig.adviceScored)) số cú có hình trong buổi." : ""
+        if look.at != before.look.at {
+            return (report.grade == .few ? "App vừa tính lại câu \(name), vẫn chưa đủ để trả lời. Mục Trả lời ghi còn thiếu gì." : "Đã đủ cú để app tính câu \(name). Xem ở mục Trả lời.") + partly
+        }
+        guard look.have < look.next else { return "Đủ cú rồi. Chấm thêm buổi khác, từ \(TennisConfig.askHintSessions) buổi thì app mới tính câu \(name)." + partly }
+        return "Cần thêm ít nhất \(Format.count(max(1, look.next - look.have - waiting))) cú thuận, trái, vô-lê rõ kết quả thì app \(look.isEarly ? "mới tính" : "tính lại") câu \(name)." + partly
     }
 
     /// Strokes with a clear result on the way to the next advice.

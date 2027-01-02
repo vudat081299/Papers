@@ -1,12 +1,12 @@
 /* pages/js/tennis-dashboard-live-ui.js — phần Live: cú mới nhất thật to, đường tốc độ cổ tay, nhịp tim, số cú, các cú gần đây, đọc được trên máy chiếu. Lời: texts.live trong pages/data/tennis-dashboard.json.
-   TD.live({quiet() → đang xem thứ khác?, arrived(id), waiting(có?), has(id), layout()}) → {el, isOpen(), restart(), check()}. quiet: chỉ hiện thanh báo, không cướp chỗ. check: gọi khi danh sách buổi đổi, để mở buổi vừa phân tích xong.
+   TD.live({quiet() → đang xem thứ khác?, arrived(id), waiting(có?), has(id) → bản đang có của buổi, null khi chưa có, layout()}) → {el, isOpen(), restart(), check()}. quiet: chỉ hiện thanh báo, không cướp chỗ. check: gọi khi danh sách buổi đổi, để mở buổi vừa phân tích xong.
    Độ trễ đo từ `at` (đồng hồ iPhone) tới lúc cú hiện ở đây; hai đồng hồ lệch làm số vô lý thì không ghi. */
 (function () {
   'use strict';
   var TD = window.TD, RECENT = 8, SANE = 10, PATIENCE = 18e5;
 
   TD.live = function (o) {
-    var U = TD.ui, h = U.h, L = U.T.live, open = false, played = null, done = null, ended = null, since = 0, seen = new Map(), started = false, shown = null;
+    var U = TD.ui, h = U.h, L = U.T.live, open = false, played = null, done = null, ended = null, old = null, since = 0, seen = new Map(), started = false, shown = null;
     /** Vung không bóng, hay cú không đặt được tên: vẫn là một lần vung thật. */
     function name(kind) { return kind === 'unknown' ? 'Swing' : U.KIND[kind].label; }
     var dot = h('i', { class: 'td-live__dot', 'aria-hidden': 'true' }), title = h('h2', { lang: 'en' }, 'Live'), status = h('p', { class: 'td-live__status', role: 'status' });
@@ -27,8 +27,9 @@
     function changed(me) {
       var now = me.now, state = me.state;
       if (state === 'none') { if (!done) { show(false); played = null; } draw(); return; }
-      if (state === 'playing' && played !== now.session) {                                    // phiên mới
-        played = now.session; done = null; seen.clear(); shown = null; started = false; o.waiting(false);
+      if (state === 'playing') old = o.has(now.session);                                      // bản đang có là của lần ghi trước, không phải thứ đang đợi
+      if (state === 'playing' && (played !== now.session || ended === now.session)) {         // phiên mới, hay buổi vừa dừng được ghi tiếp
+        played = now.session; done = ended = null; seen.clear(); shown = null; started = false; o.waiting(false);
         show(!o.quiet());
       }
       if (state === 'over' && ended !== now.session) { done = ended = now.session; since = Date.now(); o.waiting(true); if (!played) { played = done; show(!o.quiet()); } }
@@ -43,7 +44,7 @@
     }
     function check() {
       if (!done) return;
-      if (o.has(done)) { var id = done, was = open; done = null; o.waiting(false); show(false); bar.hidden = true; if (was) o.arrived(id); return; }
+      if (o.has(done) && o.has(done) !== old) { var id = done, was = open; done = null; o.waiting(false); show(false); bar.hidden = true; if (was) o.arrived(id); return; }
       if (Date.now() - since > PATIENCE) { done = null; o.waiting(false); show(false); draw(); }
     }
     function draw() {
@@ -76,6 +77,6 @@
         p[2].firstChild.style.width = s && s.swing ? s.swing / fast * 100 + '%' : '0'; p[3].textContent = s && s.swing != null ? U.int(s.swing) + ' °/s' : '';
       });
     }
-    return { el: el, isOpen: function () { return open; }, check: check, restart: function () { done = played = ended = null; seen.clear(); o.waiting(false); show(false); feed.restart(); } };
+    return { el: el, isOpen: function () { return open; }, check: check, restart: function () { done = played = ended = old = null; seen.clear(); o.waiting(false); show(false); feed.restart(); } };
   };
 })();

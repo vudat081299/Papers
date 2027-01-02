@@ -32,6 +32,9 @@ extension SessionRepository {
             && (try? store.read(FilmRecord.self, SessionStore.File.film, session: id))??.withoutWatch == true
     }
 
+    /// Its film, or what is known of it since the film was deleted.
+    nonisolated func isFilmed(_ id: String) -> Bool { FileManager.default.fileExists(atPath: store.url(SessionStore.File.film, session: id).path) }
+
     nonisolated func exists(_ id: String) -> Bool { FileManager.default.fileExists(atPath: folder(id).path) }
 
     /// Changes with every file that `webSession` reads, and with the app that reads them, without opening one.
@@ -58,6 +61,6 @@ extension SessionRepository {
     /// The account is gone, so the next one may send its sessions.
     func release(owner userID: String) throws {
         // One whose notes cannot be read is not sent anyway.
-        for info in try sessions() where (try? work(info.sessionID))?.owner == userID { try updateWork(info.sessionID) { $0.owner = nil } }
+        for info in try sessions() where (try? work(info.sessionID))?.owner == userID { try updateWork(info.sessionID) { ($0.owner, $0.told) = (nil, []) } }
     }
 }

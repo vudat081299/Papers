@@ -21,8 +21,8 @@ final class AnalysisCenter {
 
     /// Something new arrived for the running session; looked at when the run is over.
     @ObservationIgnored private var changed: Set<String> = []
-    /// Their files are being changed; nothing may start before that is over.
-    @ObservationIgnored private var editing: Set<String> = []
+    /// How many changes of their files are under way; nothing may start before the last one is over.
+    @ObservationIgnored private var editing: [String: Int] = [:]
 
     init(repository: SessionRepository, joining: @escaping FilmJoining) { pipeline = AnalysisPipeline(repository: repository, joining: joining) }
 
@@ -34,9 +34,12 @@ final class AnalysisCenter {
         states[id] = .waitingForWatch(received: received, total: total)
     }
 
+    /// Sessions changed in a way no analysis has anything to do with, as on the web.
+    func noteChange() { revision += 1 }
+
     /// Reads where a session stands and continues it when nothing is asked of the player.
     func refresh(_ id: String) async {
-        guard !editing.contains(id) else { return }
+        guard editing[id] == nil else { return }
         guard current != id else {
             changed.insert(id)
             return
@@ -67,11 +70,11 @@ final class AnalysisCenter {
 
     /// Changes files the analysis works with. It is stopped first and goes on afterwards, also when the change failed.
     func whilePaused(_ ids: String..., edit: () async throws -> Void) async throws {
-        editing.formUnion(ids)
+        for id in ids { editing[id, default: 0] += 1 }
         for id in ids { await release(id) }
         let result: Result<Void, Error>
         do { result = .success(try await edit()) } catch { result = .failure(error) }
-        editing.subtract(ids)
+        for id in ids { editing[id] = editing[id].flatMap { $0 > 1 ? $0 - 1 : nil } }
         // A session that was deleted or joined with another has nothing left to look at.
         for id in ids where await pipeline.exists(id) { await refresh(id) }
         try result.get()
@@ -104,7 +107,7 @@ final class AnalysisCenter {
     }
 
     private func enqueue(_ id: String) {
-        guard !stopped.contains(id), !editing.contains(id), current != id, !queue.contains(id) else { return }
+        guard !stopped.contains(id), editing[id] == nil, current != id, !queue.contains(id) else { return }
         queue.append(id)
         next()
     }

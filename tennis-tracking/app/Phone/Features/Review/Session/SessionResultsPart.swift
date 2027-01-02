@@ -13,6 +13,7 @@ struct SessionResultsPart: View {
     let hasVideo: Bool
     /// The clocks were matched, but nothing confirmed it.
     let isUnverified: Bool
+    var isReadOnly = false
     let otherActions: [SessionAction]
     let onOpen: (SessionRoute) -> Void
     let onAction: (SessionAction) -> Void
@@ -29,7 +30,7 @@ struct SessionResultsPart: View {
             }
             Hairline()
             KindCounts(items: items) { onOpen(.strokes(of: $0)) }
-            SideBySide { if let facts { note(facts) } } trailing: { MoreText(Self.kindNotes, title: "Cách gọi loại cú") }
+            SideBySide { if let facts { note(facts) } } trailing: { MoreText(isReadOnly ? CopyWords.kindNotes : Self.kindNotes, title: "Cách gọi loại cú") }
             CardFrame {
                 Button { onOpen(.strokes(title: "Các cú", StrokeFilter())) } label: { RowLabel("Tất cả các cú", symbol: "list.bullet", value: "\(items.count)") }
                     .buttonStyle(.row)

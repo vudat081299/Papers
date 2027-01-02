@@ -49,6 +49,9 @@ extension CaptureModel {
         camera.use(record, on: still.image, from: stand)
         await remember(record, still)
         if phase == .ready { moves.wake() }
+        // The film may end while they are being marked: from the Watch, or by itself. They still belong to it.
+        while phase == .finishing { try? await Task.sleep(for: .milliseconds(200)) }
+        if case .finished(let last) = phase { return await addLines(record, to: currentID(of: last)) }
         guard isRecording, let id = recording?.info.sessionID else { return }
         do {
             if let from = await moves.mark(on: still) {
@@ -56,10 +59,22 @@ extension CaptureModel {
             }
             try await app.repository.recalibrate(record, session: id)
         } catch {
-            Log.fail(.session, "write a calibration", error)
-            self.error = "Chưa lưu được lần đánh dấu vạch sân này."
+            failedToSave(error)
         }
         push(stored: true)
+    }
+
+    private func addLines(_ record: CalibrationRecord, to id: String) async {
+        do {
+            try await app.analysis.whilePaused(id) { try await app.repository.recalibrate(record, session: id) }
+        } catch {
+            failedToSave(error)
+        }
+    }
+
+    private func failedToSave(_ error: Error) {
+        Log.fail(.session, "write a calibration", error)
+        self.error = "Chưa lưu được lần đánh dấu vạch sân này."
     }
 
     private func remember(_ record: CalibrationRecord, _ still: Snapshot) async {

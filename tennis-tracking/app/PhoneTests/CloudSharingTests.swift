@@ -10,58 +10,9 @@ import XCTest
 /// One account, several phones: each with its own sessions, trials, heart rate and ledger.
 @MainActor
 final class CloudSharingTests: XCTestCase {
-    private let server = FakeServer()
+    private var server = FakeServer()
 
-    @MainActor
-    private final class Phone {
-        var repository = SessionRepository(sessions: SessionFixture.temporary(), work: SessionFixture.temporary())
-        var ledger = SessionFixture.temporary().appendingPathComponent("cloud.json")
-        var trials: [Trial] = []
-        var hrMax: Int?
-        private(set) var center: CloudCenter!
-        private let server: FakeServer
-
-        init(_ server: FakeServer) { self.server = server }
-
-        func signIn() async throws {
-            let client = CloudClient(config: .fake, http: server, store: MemoryTokens())
-            center = CloudCenter(client: client, repository: repository, ledger: ledger)
-            center.surroundings = .init(answers: { WebAnswersSource(repository: self.repository, trials: self.trials, hrMax: self.hrMax) })
-            await center.start()
-            await center.signedIn(try await client.signIn(email: "a@example.com", password: "password-a"))
-            await center.agree()
-            // Only when a test says so.
-            await center.setAutomatic(false)
-            await center.syncNow()
-        }
-
-        func add(_ id: String, strokes: Int = 3, trial: String? = nil) async throws {
-            var info = SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right)
-            info.startedAt = "2026-01-01T08:00:00Z"
-            try await repository.create(info)
-            let events = (0..<strokes).map { StrokeEvent(eventID: "\(id)-\($0)", tWatch: 10 + Double($0) * 5, tVideo: nil, peakDPS: 900, kind: .forehand, confidence: 0.9) }
-            try await repository.write(StrokeFile(modelVersion: "m", strokes: events), SessionStore.File.strokes, session: id)
-            if let trial { try await play(trial, in: id) }
-        }
-
-        /// The app was installed again and its sessions came back; what it remembers about the web did not.
-        func reinstall() async throws {
-            await center.signOut()
-            ledger = SessionFixture.temporary().appendingPathComponent("cloud.json")
-            for info in try await repository.sessions() { try await repository.updateWork(info.sessionID) { $0.owner = nil } }
-            try await signIn()
-        }
-
-        func play(_ id: String, in session: String) async throws {
-            try await repository.appendBlock(BlockRecord(blockID: "b", trialID: id, startT: 0, endT: 20, drill: "d", arm: "old", plannedStrokes: 3, plannedBlocks: 2), session: session)
-            var trial = Trial.draw(name: id, oldWay: "a", newWay: "b", blocksPerArm: 13, strokesPerBlock: 10, seed: 1)
-            trial.id = id
-            trial.record(index: 0, sessionID: session)
-            trials.append(trial)
-        }
-    }
-
-    private func phone() -> Phone { Phone(server) }
+    private func phone() -> CloudPhone { CloudPhone(server) }
     private func answers() throws -> WebAnswers? {
         guard let data = server.rows["answers user-a"]?["data"] else { return nil }
         return try JSONDecoder().decode(WebAnswers.self, from: JSONSerialization.data(withJSONObject: data))
@@ -130,7 +81,7 @@ final class CloudSharingTests: XCTestCase {
             await first.center.syncNow()
             await second.center.syncNow()
         }
-        XCTAssertEqual(server.requests.filter { $0.method != "GET" || $0.url.path != "/rest/v1/sessions" }.count, 0)
+        XCTAssertEqual(server.requests.filter { $0.method != "GET" || !["/rest/v1/sessions", "/rest/v1/stroke_edits"].contains($0.url.path) }.count, 0)
     }
 
     /// The other phone writes between the reading and the writing of this one.
@@ -221,7 +172,7 @@ final class CloudSharingTests: XCTestCase {
         server.clearLog()
         try await phone.reinstall()
         XCTAssertEqual(phone.center.standings, ["one": .removed, "two": .removed, "three": .removed, "four": .online])
-        XCTAssertEqual(server.count("POST", "/rest/v1/sessions"), 1)
+        XCTAssertEqual(server.uploads, 0, "the row of the fourth says the same already")
         let owner = try await phone.repository.work("one").owner
         XCTAssertEqual(owner, "user-a", "another account does not get it either")
 
@@ -229,7 +180,7 @@ final class CloudSharingTests: XCTestCase {
         try await phone.repository.updateInfo("one") { $0.drill = "changed" }
         server.clearLog()
         await phone.center.syncNow()
-        XCTAssertEqual(server.requests.filter { $0.url.path != "/rest/v1/sessions" || $0.method != "GET" }.count, 0)
+        XCTAssertEqual(server.requests.filter { !["/rest/v1/sessions", "/rest/v1/stroke_edits"].contains($0.url.path) || $0.method != "GET" }.count, 0)
     }
 
     func testSendingAgainClearsTheMark() async throws {
@@ -271,6 +222,64 @@ final class CloudSharingTests: XCTestCase {
         for id in ["one", "two"] { try await phone.add(id) }
         await phone.center.syncNow()
         XCTAssertEqual(phone.center.standings, ["one": .online, "two": .removed, "three": .online])
+    }
+
+    /// Two phones have a session that was deleted on the web page, and one of them sends it again.
+    func testASessionThatAnotherPhoneSentAgainIsBack() async throws {
+        let first = phone(), second = phone()
+        for phone in [first, second] {
+            try await phone.add("one")
+            try await phone.signIn()
+        }
+        server.deleteSession("one", of: "user-a")
+        for phone in [first, second] { await phone.center.syncNow() }
+        XCTAssertFalse(DeletionWarning.isOnWeb("one", first.center.ledger))
+        await second.center.restore("one")
+        await first.center.syncNow()
+        XCTAssertEqual(first.center.standings, ["one": .online])
+        XCTAssertTrue(DeletionWarning.isOnWeb("one", first.center.ledger))
+        try await first.repository.delete("one")
+        for phone in [first, second] { await phone.center.syncNow() }
+        XCTAssertEqual(second.center.standings, ["one": .removed])
+    }
+
+    /// Deleted here while nothing said that the web has it: only this phone loses it.
+    func testASessionThatCameBackUnseenStaysOnTheWeb() async throws {
+        let first = phone(), second = phone()
+        for phone in [first, second] {
+            try await phone.add("one")
+            try await phone.signIn()
+        }
+        server.deleteSession("one", of: "user-a")
+        for phone in [first, second] { await phone.center.syncNow() }
+        await second.center.restore("one")
+        try await first.repository.delete("one")
+        await first.center.syncNow()
+        XCTAssertNotNil(server.rows["session user-a one"])
+        XCTAssertEqual(first.center.shelf.hidden, 1)
+        await second.center.syncNow()
+        XCTAssertEqual(second.center.standings, ["one": .online])
+    }
+
+    /// The row is gone, and the phone never heard that, or could not clear the mark.
+    func testADeletionCutOffHalfWayIsFinished() async throws {
+        for path in ["/rest/v1/sessions", "/rest/v1/removed_sessions"] {
+            let phone = phone(), server = server, once = Once()
+            try await phone.add("one")
+            try await phone.signIn()
+            try await phone.repository.delete("one")
+            server.losesAnswer = { $0.method == "DELETE" && $0.url.path == path && path.hasSuffix("/sessions") && once.isFirst() }
+            server.onRequest = { if $0.method == "DELETE", $0.url.path == path, !path.hasSuffix("/sessions"), once.isFirst() { server.answer(.failure(URLError(.timedOut))) } }
+            await phone.center.syncNow()
+            XCTAssertEqual(server.marks, ["user-a one"], path)
+            await phone.center.syncNow()
+            XCTAssertEqual(server.marks, [], path)
+            // The Watch still had it.
+            try await phone.add("one")
+            await phone.center.syncNow()
+            XCTAssertEqual(phone.center.standings, ["one": .online], path)
+            self.server = FakeServer()
+        }
     }
 
     func testAServerWithoutTheMarksWorksAsBefore() async throws {
@@ -316,11 +325,4 @@ final class CloudSharingTests: XCTestCase {
         XCTAssertEqual(merged(2, 6, hasAll: true), [2])
         XCTAssertEqual(merged(5, 6, told: [6]), [5])
     }
-}
-
-/// True the first time it is asked.
-private final class Once: @unchecked Sendable {
-    private let lock = NSLock()
-    private var isDone = false
-    func isFirst() -> Bool { lock.withLock { defer { isDone = true }; return !isDone } }
 }

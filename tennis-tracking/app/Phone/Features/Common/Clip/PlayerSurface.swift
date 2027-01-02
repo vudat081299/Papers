@@ -25,9 +25,21 @@ struct PlayerSurface: UIViewRepresentable {
 extension View {
     /// Gives `clip` the video while this screen is visible. The one place where a player is made and taken down.
     func plays(_ url: URL?, on clip: ClipPlayer) -> some View {
-        onAppear { if let url { clip.open(url) } }
+        modifier(Playing(url: url, clip: clip))
+    }
+}
+
+private struct Playing: ViewModifier {
+    let url: URL?
+    let clip: ClipPlayer
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { if let url { clip.open(url) } }
             // Known only once the session is read.
             .onChange(of: url) { if let url { clip.open(url) } }
+            .onChange(of: scenePhase) { if scenePhase == .active { clip.comeBack() } }
             .onDisappear { clip.close() }
     }
 }

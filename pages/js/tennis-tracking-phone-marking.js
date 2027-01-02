@@ -8,7 +8,7 @@
   var NAMES = ['near-base-left', 'near-base-right', 'near-service-left', 'near-service-right', 'far-base-left', 'far-base-right'];
   var SLIP = [[120, 70], [95, 40], [-60, 25], [-70, -20]], VIEW = '-420 -160 2520 1420', STEP = 12;
   /* Chỗ đúng trong hình: bốn chấm của nửa sân người chơi, rồi hai góc xa. Một chấm nằm ngoài hình. */
-  P.corners = P.GROUND.map(function (c) { return T.apply(T.CAMERA, c); });
+  P.corners = P.CORNERS.map(function (c) { return T.apply(T.CAMERA, c); });
   var drawn = null, picked = 0;
 
   function done() { P.go(st.from === 'filming' ? 'filming' : 'film', { marked: true, moved: false, from: null }); }

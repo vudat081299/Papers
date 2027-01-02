@@ -6,8 +6,7 @@
 
 ## CHƯA LÀM
 
-- App iPhone chỉ chung với trang web câu mất bóng ở đâu và lời khuyên (`Advice.swift`); các câu khác ở tab Trả lời tính riêng nên số có thể khác web, và chưa có đường chạy từng pha. Muốn có thì viết `tennis-dashboard-ask.js`, `tennis-dashboard-facts.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
-- Người cầm vợt cả hai tay: câu `lost` và lời khuyên còn gộp hai tay làm một. Sửa thì đổi cùng lúc `pages/js/tennis-dashboard-advice.js`, `analysis/tennis_tracking/losses.py`, `Advice.swift`, `LostBalls.swift`, và thêm ca hai tay vào `fixtures/advice.json`.
+- App iPhone chưa có các câu chỉ web trả lời (kiểu nào vào nhiều hơn, cú mới sửa, tháng này, vung mạnh) và chưa có đường chạy từng pha. Muốn có thì viết phần ấy của `tennis-dashboard-ask.js`, `tennis-dashboard-facts.js` lần nữa bằng Swift (`DECISIONS.md`, mục 15).
 
 ## NỢ
 
@@ -15,12 +14,19 @@
 
 Chọn có làm hay không: chấm đỏ mờ trên màn đen; hai máy tự so đồng hồ (vỗ tay vẫn giữ); xuất video dọc bám theo người chơi; nút tự tìm vạch sân khi chưa kéo góc nào.
 
-Chạy lại `backend/schema.sql` trên Supabase (`backend/README.md`, mục Cập nhật máy chủ đang chạy). Chưa chạy thì buổi đã xoá trên web vẫn lên lại khi cài lại app. Chạy rồi: xoá một buổi thử trên web, xoá app rồi cài lại, đăng nhập, gửi lại buổi ấy từ Watch; buổi ấy không được tự lên web, và nút ba chấm của nó phải có “Gửi lại lên web”.
+Chạy lại `backend/schema.sql` trên Supabase (`backend/README.md`, mục Cập nhật máy chủ đang chạy). Chưa chạy thì buổi đã xoá trên web vẫn lên lại khi cài lại app. Chạy rồi: xoá một buổi thử trên web, xoá app rồi cài lại, đăng nhập, gửi lại buổi ấy từ Watch; buổi ấy không được tự lên web, và nút ba chấm của nó phải có “Gửi lại lên web”. Chưa chạy thì ô sửa cú trên Dashboard cũng không hiện.
+
+Chạy rồi thì thử đồng bộ hai chiều trên máy thật, app bản mới:
+
+- Sửa kết quả một cú trên Dashboard, mở app: cú ấy trên iPhone phải đổi theo, và chip “Waiting for iPhone” trên web phải mất.
+- Sửa cùng một cú khác nhau ở web và iPhone lúc iPhone mất mạng, rồi bật mạng: app phải hỏi chọn bên nào.
+- iPhone thứ hai, hay xoá app rồi cài lại: đăng nhập, chọn “Chỉ tải về xem”; các buổi phải về, không có video.
 
 Thử trên iPhone và Watch thật, theo thứ tự:
 
 1. Cài app theo mục Cài app của `README.md`.
 2. Ở nhà: Watch ghi 15 phút, tắt màn hình, gửi sang iPhone. Xem số mẫu và khoảng trống app báo.
+   - Hướng đồng hồ: vung chậm 10 cú thuận giống nhau, ghi buổi, mở trang Swing trên web. Chiếc đồng hồ ở góc hình phải quay như đồng hồ thật lúc chạm bóng. Làm lại với Cài đặt Watch › Digital Crown bên trái: núm xoay vẽ sai phía thì ghi thêm cài đặt ấy vào khối thiết bị.
    - Mở Cài đặt lần đầu: iOS hỏi quyền đọc Sức khoẻ một lần, rồi bốn mục tự điền. Gõ chiều cao khác: nút đồng bộ hiện, hộp hỏi ghi đúng chỗ khác. Từ chối quyền: các ô trống, gõ tay vẫn được.
    - Lần mở đầu, Watch xin quyền ghi buổi tập và đọc nhịp tim. Máy đã cho quyền từ bản cũ cũng phải được hỏi lần nữa.
    - Quãng đường: đi bộ 100 m trong lúc ghi rồi so `distance_m`. Từ chối quyền ấy thì buổi vẫn ghi, trang Thể lực hiện –. Ghi tiếp một buổi: quãng đường phải cộng lại.

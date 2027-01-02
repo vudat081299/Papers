@@ -17,6 +17,14 @@ extension Gallery {
             let model = try await data.unfinished(data.filmed)
             behind { page(model).nightNavigation("Thứ Hai, 12 tháng 1") }
         },
+        GalleryPage("session-from-web", seconds: 4) { data in
+            let app = try await data.elsewhere([data.filmed])
+            behind { SessionDetailView(app: app, sessionID: data.filmed.id) { _ in } }
+        },
+        GalleryPage("session-clash", seconds: 4) { data in
+            let model = try await data.clashing(data.filmed)
+            behind { page(model).nightNavigation("Thứ Hai, 12 tháng 1") }
+        },
         GalleryPage("session-crowded") { _ in CourtSheet(items: SessionSamples.strokes(200)) },
         GalleryPage("session-net") { _ in CourtSheet(items: SessionSamples.strokes(40, atNet: 8)) },
     ]

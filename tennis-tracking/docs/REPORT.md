@@ -203,7 +203,7 @@ Vị trí và tốc độ:
 
 Thống kê:
 
-- Thói quen của bạn mỗi buổi một khác, nên phải có nhiều buổi. Khi tỷ lệ hỏng tăng từ khoảng 20% lên 40% lúc chạy: 240 cú trong 4 buổi chỉ thấy ra 12% số lần, 480 cú trong 8 buổi 82%, 960 cú trong 16 buổi gần như luôn.
+- Thói quen của bạn mỗi buổi một khác, nên phải có nhiều buổi. Khi tỷ lệ hỏng tăng từ khoảng 20% lên 40% lúc chạy: 240 cú trong 4 buổi chỉ thấy ra 34% số lần, 480 cú trong 8 buổi 82%, 960 cú trong 16 buổi gần như luôn; nói “đủ chắc” thì 0, 12 và 72%.
 - Đổi bài tập giữa buổi thì câu “cuối buổi có hỏng nhiều hơn không” sai, và app không phát hiện được. Câu trả lời có nhắc.
 
 Bóng:

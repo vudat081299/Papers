@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-questions.js — trang Questions: tám câu bên trái, hình và câu trả lời của câu đang mở bên phải (màn hẹp: ngay dưới câu ấy).
-   TD.asked(st, id) → câu trả lời của TD.insight, giữ tới khi dữ liệu hay lựa chọn đổi. TD.views.questions() → {el, update(st), draw(), ask(id)}.
+   TD.asked(st, id) → câu trả lời của TD.insight, giữ tới khi dữ liệu hay lựa chọn đổi. TD.views.questions() → {el, update(st), draw(), ask(id), at() → câu người xem đã chọn}.
    Lời: tennis-dashboard-ask-says.js. Hình: tennis-dashboard-ask-figures.js, -ask-change.js, -ask-month.js; lớp hai của câu ways: U.swingVersus của trang Swing. */
 (function () {
   'use strict';
@@ -20,7 +20,7 @@
     var card = U.card('', { cls: 'td-ask__card' }), told = h('div', { class: 'td-ask__say', 'aria-live': 'polite' }), items = {}, list = h('ol', { class: 'td-ask__list' });
     card.el.insertBefore(told, card.stage);
     I.ASK.forEach(function (id) {
-      var chip = h('span'), short = h('span', { class: 'td-ask__short' }, A.counting), b = h('button', { class: 'td-ask__item', type: 'button', 'aria-pressed': 'false', onclick: function () { chosen = true; if (waiting) at = id; else open(id, true); } }, [h('b', { lang: 'en' }, U.askName(id)), chip, short]);
+      var chip = h('span'), short = h('span', { class: 'td-ask__short' }, A.counting), b = h('button', { class: 'td-ask__item', type: 'button', 'aria-pressed': 'false', onclick: function () { chosen = true; if (waiting) at = id; else open(id, true); TD.app.note(); } }, [h('b', { lang: 'en' }, U.askName(id)), chip, short]);
       items[id] = { b: b, chip: chip, short: short, li: h('li', null, b) };
     });
     var box = h('div', { class: 'td-ask' }, h('div', { class: 'td-ask__side' }, [list, h('p', { class: 'td-fine' }, A.intro)]));
@@ -50,7 +50,7 @@
         pick.fill(a.all.map(function (t) { return [t.id, t.title]; }), a.trial.id); card.tools.replaceChildren(pick);
       }
       card.el.classList.toggle('is-few', a.grade === 'few' && !!draw && !a.early); card.stage.hidden = false;
-      card.stage.replaceChildren(); figure = draw ? draw(card, a, st, again) : null;
+      card.stage.replaceChildren(); figure = draw ? draw(card, a, st, again, function (b) { told.replaceChildren.apply(told, say(b)); }) : null;
       if (!figure) card.stage.hidden = true; else if (!card.el.querySelector('.k-viz__caption').textContent) card.note(A[id].see);
       if (id === 'ways' && figure) deeper();
       if (figure && figure.draw) figure.draw();
@@ -73,7 +73,7 @@
     }
     return {
       el: el, draw: function () { if (figure && figure.draw) figure.draw(); },
-      ask: function (id) { chosen = true; if (waiting) at = id; else if (st) open(id); },
+      at: function () { return chosen ? at : null; }, ask: function (id) { chosen = true; if (waiting) at = id; else if (st) open(id); },
       update: function (state) {
         var slow = kept.key !== state.key && state.all.reduce(function (n, s) { return n + s.strokes.length; }, 0) >= MANY;
         if ((!st || st.key !== state.key) && !at) chosen = false;

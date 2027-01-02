@@ -8,6 +8,12 @@ extension Gallery {
     private static let homePages: [GalleryPage] = [
         GalleryPage("home", seconds: 4) { data in SessionListView(path: .constant([])).environment(data.app) },
         GalleryPage("home-wide", isWide: true, seconds: 4) { data in SessionListView(path: .constant([])).environment(data.app) },
+        GalleryPage("home-from-web", seconds: 4) { data in SessionListView(path: .constant([])).environment(try await data.elsewhere(data.app.sessions!)) },
+        GalleryPage("home-film-only-from-web", seconds: 4) { data in
+            let phone = GalleryData(app: try await data.playing(data.filmed, hits: [6, 7.2, 8.9, 24, 25.1], withoutWatch: true).app)
+            return SessionListView(path: .constant([])).environment(try await phone.elsewhere(phone.app.sessions!))
+        },
+        GalleryPage("home-arriving") { _ in FirstDayPage(menu: menu, live: LiveDoor(isRecording: false) {}, isFetching: true) {}.mainBar(filmsItself: true) },
         GalleryPage("home-first-day") { _ in FirstDayPage(menu: menu) {}.mainBar(filmsItself: true) },
         GalleryPage("home-unscored") { data in ResultSheet(isOpen: true, review: await data.review(data.filmed)) },
         GalleryPage("home-scored") { data in ResultSheet(isOpen: false, review: await data.review(data.filmed)) },
@@ -176,6 +182,12 @@ private struct RowsSheet: View {
         return card
     }
 
+    private var copy: SessionCard {
+        var card = card
+        card.isCopy = true
+        return card
+    }
+
     private let states: [AnalysisState] = [
         .waitingForWatch(received: 3, total: 12), .queued, .running(.locate, 0.42), .needsCalibration, .needsWearer([12]), .blocked(""), .paused, .failed(""),
     ]
@@ -183,12 +195,13 @@ private struct RowsSheet: View {
     var body: some View {
         ScrollView {
             CardFrame {
-                SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: true, cloud: .online)
+                SessionRow(card: filmed, state: .done, digest: .init(open: 21, rate: nil), videoURL: videoURL, showsTime: true, cloud: .online)
                 SessionRow(card: alone, state: .done, digest: nil, videoURL: videoURL, showsTime: false, cloud: .waiting)
+                SessionRow(card: copy, state: nil, digest: nil, videoURL: nil, showsTime: false)
                 SwipeRow(id: filmed.id, opened: .constant(filmed.id), title: "Xoá cả buổi", short: "Xoá", symbol: "trash", action: {}, onTap: {}) {
                     SessionRow(card: filmed, state: .done, digest: nil, videoURL: videoURL, showsTime: false)
                 }
-                ForEach(states.indices, id: \.self) { index in SessionRow(card: card, state: states[index], digest: nil, videoURL: nil, showsTime: false) }
+                ForEach(states.indices, id: \.self) { index in SessionRow(card: card, state: states[index], digest: nil, videoURL: nil, showsTime: false, cloud: .online) }
             }
             .padding(Space.page)
         }

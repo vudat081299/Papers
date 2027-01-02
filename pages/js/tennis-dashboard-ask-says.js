@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-ask-says.js — đổi câu trả lời của TD.insight.ask thành lời. Khuôn câu: `texts.ask` trong data/tennis-dashboard.json; {but} trong khuôn là “nhưng chưa đủ chắc” khi mức chắc là Unclear mà số vẫn chênh thấy được.
    TD.ui.askName(mã) → tên câu. TD.ui.askSays(trả lời) → {short, long, part: {grade, text} | null, more: [câu], based}; part là điều thứ hai có mức chắc riêng.
-   TD.ui.askChip(trả lời) → nhãn mức chắc. TD.ui.askLook(trả lời) → câu “tính tới buổi nào, lần tính tới khi nào”, '' khi không có gì để nói. TD.ui.askUnit(measure, giá trị, có dấu?) → chữ. TD.ui.askKind({kind, hand}, cả hai tay?) → nhãn tiếng Anh. */
+   TD.ui.askChip(trả lời) → nhãn mức chắc. TD.ui.askLook(trả lời) → câu “tính tới buổi nào, lần tính tới khi nào”, '' khi không có gì để nói. TD.ui.askUnit(measure, giá trị, có dấu?) → chữ. TD.ui.askKind({kind, hand}, cả hai tay?) → nhãn tiếng Anh. TD.ui.turnShare(ln) → phần đổi. */
 (function () {
   'use strict';
   var TD = window.TD, U = TD.ui, SAY = {}, SEEN = .03;                      // chênh từ 3 điểm % là mắt thấy trên hình, nên phải nói tới dù chưa chắc
@@ -17,6 +17,9 @@
     return (v < 0 ? '−' : sign && v > 0 ? '+' : '') + s;
   };
 
+  /** Sức vung được so trên thang ln; nói và vẽ ra là đổi bao nhiêu phần. */
+  U.turnShare = function (x) { return x == null ? null : Math.exp(x) - 1; };
+
   function found(a) { return a.grade === 'clear' || a.grade === 'hint'; }
   function points(d) { var v = Math.abs(d) * 100; return v < 1 ? U.T.ask.under : v.toFixed(0); }
   function signed(d) { var v = Math.round(d * 100); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
@@ -29,11 +32,13 @@
     if (!k || !k.at && k.have >= k.next) return '';
     return U.say(k.at ? L.next : L.first, { have: k.have, next: k.next, day: k.until == null ? '' : U.day(k.until) });
   };
-  /** Độ lớn và khoảng, theo chiều của câu: “từ 4 tới 16”; đầu nào mang dấu trừ là chiều ngược lại. k: đổi đơn vị. */
-  function size(a, k) {
+  /** Độ lớn và khoảng, theo chiều của câu: “từ 4 tới 16”; đầu nào mang dấu trừ là chiều ngược lại. Không có khoảng, hay khoảng quá rộng, thì nói vì sao. k: nhân lên; as: đổi thang. */
+  function size(a, k, as) {
+    a = TD.insight.bounded({ grade: a.grade, d: a.d, lo: a.lo, hi: a.hi }, k);
+    if (as) ['d', 'lo', 'hi'].forEach(function (e) { a[e] = as(a[e]); });
     k = (k || 1) * (a.d < 0 ? -1 : 1);
     var e = [a.lo * k, a.hi * k].sort(function (x, y) { return x - y; });
-    return { d: points(a.d * k), lo: e[0] < 0 ? signed(e[0]) : points(e[0]), hi: points(e[1]), dir: a.d > 0 ? U.T.ask.more : U.T.ask.less, but: found(a) ? '' : U.T.ask.but };
+    return { d: points(a.d * k), range: a.lo == null ? U.T.ask.noRange : U.say(U.T.ask.range, { lo: e[0] < 0 ? signed(e[0]) : points(e[0]), hi: points(e[1]) }), dir: a.d > 0 ? U.T.ask.more : U.T.ask.less, but: found(a) ? '' : U.T.ask.but };
   }
   /** Tên tiếng Việt của một loại cú; người đánh cả hai tay thì ghi tay nào. */
   function kindOf(k, a) { var A = U.T.ask; return A.kinds[k.kind] + (a.hands && k.hand ? ' ' + A.hands[k.hand] : ''); }
@@ -43,7 +48,7 @@
   /* ---------- mỗi câu một hàm: (trả lời, lời của câu ấy) → [ngắn, dài, câu thêm…] ---------- */
   SAY.lost = function (a, L) {
     var top = a.top, o;
-    if (!found(a) && a.d < SEEN) { var most = a.plot.cells.slice().sort(function (x, y) { return y.k - x.k; })[0]; return [L.shortNo, U.say(L.no, { what: what(most, a), share: U.pct(most.share) })]; }
+    if (!found(a) && a.d < SEEN) { var most = a.plot.cells.slice().sort(function (x, y) { return y.k - x.k; })[0]; return [L.shortNo, U.say(L.no, { what: what(most, a), share: U.pct(most.k / a.k) })]; }
     o = Object.assign(size(a), { what: what(top, a), k: top.k, n: top.n });
     if (!found(a)) return [gap(a.d), U.say(L.yes, o)];
     return [o.what + '.', U.say(L.yes, o), U.say(L.cost, { extra: top.extra, per: top.per_session.toFixed(1) })];
@@ -61,9 +66,20 @@
     if (!found(a) && (o.before === o.after || up !== a.d > 0)) return [L.shortNo, U.say(L.no, o), L.only];
     return [U.say(L.short, o), U.say(L.yes, o), L.only];
   };
+  /** Hai phần của hiệu, mỗi phần theo chiều của nó: đổi kiểu có thể đi cùng việc hỏng ít hơn trong khi cả hiệu là hỏng nhiều hơn. */
+  function halves(p, L) {
+    var style = found(p.style) && p.style, same = found(p.same) && p.same;
+    function side(r, text) { return r ? U.say(text, { d: points(r.d), dir: r.d > 0 ? U.T.ask.more : U.T.ask.less }) : ''; }
+    if (!style && !same) return L.unsplit;
+    if (style && style.d < 0 || same && same.d < 0) return [side(style, L.styleSide), side(same, L.sameSide)].filter(Boolean).join('; ') + '.';
+    var both = { style: points(p.style.d), same: points(p.same.d) };
+    if (style && same) return U.say(L.both, both);
+    // Chỉ một phần là rõ. Hai phần cùng chiều thì hình vẽ cả hai, nên nói cả hai độ lớn: phần rõ có khi là phần nhỏ.
+    return p.style.d > 0 && p.same.d > 0 ? U.say(L.each, both) + ' ' + L.sure[style ? 'style' : 'same'] : style ? L.style : L.same;
+  }
   SAY.chase = function (a, L) {
     var p = a.parts, raw = a.plot.run.rate - a.plot.stand.rate, o = Object.assign(size(a), { run: U.pct(a.plot.run.rate), stand: U.pct(a.plot.stand.rate), raw: points(raw) }), more = [];
-    if (found(a) && a.d > 0) more.push(!p ? L.whole : found(p.style) && found(p.same) ? U.say(L.both, { style: points(p.style.d), same: points(p.same.d) }) : found(p.style) ? L.style : found(p.same) ? L.same : L.unsplit);
+    if (found(a) && a.d > 0) more.push(p ? halves(p, L) : a.mixed ? L.whole : L.unsplit);
     if (a.shift && found(a.shift)) more.push(U.say(a.shift.d > 0 ? L.shift : L.shiftLess, { d: points(a.shift.d) }));
     if (found(a)) return [U.say(L.short, o), U.say(L.yes, o)].concat(more);
     return (Math.abs(raw) >= SEEN ? [gap(raw), U.say(L.gap, o)] : [L.shortNo, L.no]).concat(more);
@@ -77,7 +93,7 @@
   };
   SAY.trial = function (a, L) {
     var o = { title: a.trial.title, done: a.trial.done, d: points(a.d || 0), dir: a.d > 0 ? L.up : L.down, but: found(a) ? '' : U.T.ask.but };
-    if (!found(a) && Math.abs(a.d || 0) < SEEN) return [L.shortNo, U.say(L.no, o)];
+    if (!found(a) && Math.abs(a.d || 0) < SEEN) return [U.say(L.shortNo, o), U.say(L.no, o)];
     return [found(a) ? U.say(L.short, o) : gap(a.d), U.say(L.yes, o)];
   };
   SAY.power = function (a, L) {
@@ -85,9 +101,9 @@
     return [found(a) ? U.say(L.short, size(a)) : gap(a.d * a.span), U.say(L.yes, size(a, a.span))];
   };
   SAY.tired = function (a, L) {
-    if (!found(a) && !(a.worse && Math.abs(a.d) >= .01)) return [L.shortNo, U.say(L.no, { drill: a.drill })];
-    var o = Object.assign(size(a), { drill: a.drill, from: a.from });
-    return [U.say(L.short[a.measure], o), U.say(L.yes[a.measure], o), a.from ? U.say(L.from, o) : ''];
+    if (!found(a) && !(a.worse && Math.abs(a.d) >= .01)) return [L.shortNo, U.say(a.one ? L.noOne[a.measure] : L.no, { drill: a.drill })];
+    var o = Object.assign(size(a, 1, a.measure === 'turn' ? U.turnShare : null), { drill: a.drill, from: a.from });
+    return [found(a) ? U.say(L.short[a.measure], o) : L.shortNo, U.say(L.yes[a.measure], o), a.from ? U.say(L.from, o) : ''];
   };
   /** Hướng lệch lớn nhất của cổ tay ở cú hỏng: shift = [phải, trước, lên]. */
   function side(v, L) { var i = [0, 1, 2].sort(function (a, b) { return Math.abs(v[b]) - Math.abs(v[a]); })[0]; return L.sides[[['left', 'right'], ['behind', 'ahead'], ['down', 'up']][i][v[i] > 0 ? 1 : 0]]; }

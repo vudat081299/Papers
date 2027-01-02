@@ -1,5 +1,5 @@
 /* pages/js/tennis-dashboard-main.js — khung của Tennis Dashboard: nhận file (thả, chọn), nhớ dữ liệu, bộ lọc chung, đổi trang con, cú đang chọn, và chọn nguồn: file, tài khoản hay dữ liệu mẫu. Ba nguồn không bao giờ trộn vào nhau.
-   TD.app: {sel, pick(cú), step(±1), open(buổi, cú), turn(mã buổi): đổi buổi đang mở mà ở nguyên trang con, go(trang con, chọn sẵn), ask(câu), empty(các buổi)}; empty: lời khi không còn cú nào để vẽ, do bộ lọc hay do buổi chưa có cú. Trang con, bộ mẫu và buổi đang mở nằm trong history.state.td, nên Back, Forward, tải lại trang đều về đúng chỗ. Lời: texts trong pages/data/tennis-dashboard.json. Trang không gửi buổi nào đi đâu. */
+   TD.app: {sel, pick(cú), step(±1), open(buổi, cú), turn(mã buổi): đổi buổi đang mở mà ở nguyên trang con, go(trang con, chọn sẵn), ask(câu), canEdit(buổi), edit(cú, trường, giá trị), editing(cú): như TD.sync, say(loại, chữ): lời báo đầu trang, kéo trang về đó, empty(các buổi)}; empty: lời khi không còn cú nào để vẽ, do bộ lọc hay do buổi chưa có cú. Trang con, bộ mẫu và buổi đang mở nằm trong history.state.td, nên Back, Forward, tải lại trang đều về đúng chỗ. Lời: texts trong pages/data/tennis-dashboard.json. Trang không gửi buổi nào đi đâu; buổi trong tài khoản thì gửi chỗ người xem sửa. */
 (function () {
   'use strict';
   var TD = window.TD, HERE = document.currentScript.src, DAY = 864e5;
@@ -53,7 +53,9 @@
       view = 'overview', wanted = viewOf(location.hash.slice(1)), sid = null, st = null, views = {}, deep = 0;
     var F = { period: 'all', fromDay: '', toDay: '', drill: 'all', kinds: [], outcomes: [] };
     var app = TD.app = {
-      sel: null, pick: pick, step: step, open: open, turn: turnTo, go: go, remove: removeOne, inAccount: function () { return !sample && source === 'account'; }, ask: function (id) { go('questions'); if (id) views.questions.ask(id); },
+      sel: null, pick: pick, step: step, open: open, turn: turnTo, go: go, remove: removeOne, inAccount: function () { return !sample && source === 'account'; },
+      canEdit: function (s) { return app.inAccount() && cloud.canEdit && !s.synthetic; }, edit: function (s, field, value) { return cloud.edit(s, field, value); }, editing: function (s) { return cloud.editing(s); },
+      say: function (kind, text) { tell([[kind, text]]); says.scrollIntoView({ block: 'center', behavior: 'instant' }); }, ask: function (id) { go('questions'); if (id) { views.questions.ask(id); mark(false); } }, note: function () { mark(false); },
       empty: function (sessions) {
         if (sessions.length && sessions.every(TD.filmOnly)) return T.flags.filmOnly;
         return sessions.some(function (s) { return s.strokes.length; }) ? T.noMatch : T.noStrokes;
@@ -76,8 +78,9 @@
     function cite(a) { return h('a', { href: a.href, rel: 'noopener' }, a.text); }
 
     /* ---------- lời báo ---------- */
-    var says = h('div', { class: 'td-says', 'aria-live': 'polite' });
+    var says = h('div', { class: 'td-says', 'aria-live': 'polite' }), told = [];
     function tell(list) {                                                                     // [[loại, chữ]]
+      told = list;
       says.replaceChildren.apply(says, list.map(function (m) {
         return h('p', { class: 'td-msg is-' + m[0], role: m[0] === 'bad' ? 'alert' : null }, [
           h(
@@ -141,22 +144,28 @@
 
     /* ---------- tài khoản ---------- */
     var account = TD.account({ pick: function (v) { sample = null; source = v; fresh(); }, said: function (kind, text) { tell([[kind, text]]); } }), online = false,
-      waits = h('div', { class: 'k-empty td-zone' }, [
-        h('p', { class: 'k-empty__title', lang: 'en' }, 'No sessions yet'), h('p', null, T.account.waiting), h('div', { class: 'k-btns' }, tries('k-btn'))
-      ]);
+      waitsFor = h('p', { class: 'k-empty__title', lang: 'en' }), waitsWhy = h('p'),
+      waits = h('div', { class: 'k-empty td-zone' }, [waitsFor, waitsWhy, h('div', { class: 'k-btns' }, tries('k-btn'))]);
     zone.prepend(waits);
     var cloud = TD.sync({ state: showAccount, changed: function (r) {
       if (!r.first) say(r);
+      var was = !sample && source === 'account' && !page.hidden && view === 'session' && r.removed && !r.mine ? st.one.session : null;
       link(cloud.box);
       if (r.first && !sample && source === 'files' && !mine.sessions.size) source = 'account';
       if (sample || source !== 'account') { showAccount(); live.check(); return; }
-      if (page.hidden || !cloud.box.sessions.size) { fresh(); live.check(); return; }
+      if (page.hidden || !cloud.box.sessions.size) { fresh(); live.check(); vanished(was); return; }
       if (app.sel) { var s = cloud.box.sessions.get(app.sel.s.id), id = app.sel.id; app.sel = s && s.strokes.filter(function (q) { return q.id === id; })[0] || null; }
-      sync(); showAccount(); live.check();
+      sync(); showAccount(); live.check(); vanished(was);
     } });
+    /** Buổi đang xem bị xoá ở nơi khác: trang vừa chuyển sang buổi khác, nên phải nói. */
+    function vanished(s) {
+      if (!s || cloud.box.sessions.has(s.id)) return;
+      Kit.dropdown.close(); tell(told.concat([['warn', U.say(T.account.gone, { date: U.vnDate(s.start) })]])); says.scrollIntoView({ block: 'center', behavior: 'instant' });
+      Kit.$('.td-says__close', says).focus({ preventScroll: true });
+    }
     var live = TD.live({
       quiet: function () { return !!sample || !!document.querySelector('dialog[open]') || scrollY > 200 || !page.hidden && (view !== 'overview' || source === 'files'); },
-      has: function (id) { return cloud.box.sessions.has(id); }, waiting: function (yes) { cloud.hurry(yes); }, layout: function () {
+      has: function (id) { var s = cloud.box.sessions.get(id); return s ? s.hash : null; }, waiting: function (yes) { cloud.hurry(yes); }, layout: function () {
         document.getElementById('main').classList.toggle('is-live', !!live && live.isOpen());
       },
       arrived: function (id) { sample = null; source = 'account'; fresh(); open(id); scrollTo({ top: 0, behavior: 'instant' }); }
@@ -168,18 +177,27 @@
       if (!parts.length) return;
       news = parts.join(', '); clearTimeout(newsTimer); newsTimer = setTimeout(function () { news = ''; showAccount(); }, 60e3);
     }
-    function showAccount() { account.show({ open: online, sync: cloud, source: sample ? '' : source, files: mine.sessions.size, fresh: news }); }
+    function showAccount() {
+      var A = T.account, off = cloud.error && !cloud.left;
+      account.el.hidden = !!sample && !TD.cloud.user();                                      // đang xem mẫu: mời đăng nhập đã nói ở màn đầu
+      account.show({ open: online, sync: cloud, source: sample ? '' : source, files: mine.sessions.size, fresh: news });
+      // chưa hỏi xong máy chủ lần nào thì chưa được nói tài khoản trống
+      waitsFor.textContent = cloud.at ? 'No sessions yet' : off ? 'Not connected' : 'Loading your sessions';
+      waitsWhy.textContent = cloud.at ? A.waiting : off ? A.waitingOff : A.waitingLoad;
+    }
     TD.cloud.ready().then(function (yes) {
       online = yes; showAccount();
       if (!yes) return;
-      TD.cloud.on(function () { changedUser(); }); changedUser(true);
+      TD.cloud.on(function (why) { changedUser(false, why); }); changedUser(true);
       if (TD.cloud.arrived) account.landed(TD.cloud.arrived);
     });
-    /** first: lúc mở trang. Giữ bộ mẫu vừa mở lại từ lịch sử; chưa đăng nhập thì trang con ghi trong địa chỉ cũng phải còn. */
-    function changedUser(first) {
+    /** why: mất phiên mà người xem không bấm Sign out; dữ liệu biến khỏi trang nên phải nói vì sao.
+        first: lúc mở trang. Giữ bộ mẫu vừa mở lại từ lịch sử; chưa đăng nhập thì trang con ghi trong địa chỉ cũng phải còn. */
+    function changedUser(first, why) {
       source = TD.cloud.user() ? 'account' : 'files'; news = '';
       if (TD.cloud.user() && !first) sample = null;
       cloud.restart(); live.restart(); if (first && (sample || source === 'files')) showAccount(); else fresh();
+      if (why) app.say('warn', T.account.errors[why]);
     }
     host.replaceChildren(file, account.el, live.el, says, zone, page);
 
@@ -202,7 +220,7 @@
       return el;
     }
     var ymd = TD.stats.ymd, midnight = TD.stats.midnight;
-    function range() { var all = TD.sorted(box()); F.fromDay = ymd(all[0].start); F.toDay = ymd(all[all.length - 1].start); }
+    function range() { F.fromDay = ymd(st.all[0].start); F.toDay = ymd(st.now); }
 
     /* ---------- tính lại theo bộ lọc rồi vẽ trang con đang mở ---------- */
     function sync() {
@@ -212,7 +230,8 @@
       f = { from: null, to: null, drill: F.drill === 'all' ? null : F.drill.slice(2), kinds: F.kinds, outcomes: F.outcomes };
       if (F.period === 'custom') {
         if (F.fromDay) f.from = midnight(F.fromDay); if (F.toDay) f.to = midnight(F.toDay, 1);
-      } else if (F.period !== 'all') f.from = now - F.period * DAY;
+      } else if (F.period === 'today') f.from = midnight(ymd(now));
+      else if (F.period !== 'all') f.from = now - F.period * DAY;
       rows = all.filter(function (s) { return S.inScope(s, f); }).map(function (s) {
         var q = S.filter(s, f); return { session: s, strokes: q, res: S.results(q), kinds: S.countBy(q, 'kind') };
       });
@@ -223,13 +242,13 @@
       rows.forEach(function (r) { total += r.session.strokes.length; r.strokes.forEach(function (q) { strokes.push(q); }); });
       if (app.sel && all.indexOf(app.sel.s) < 0) app.sel = null;
       st = {
-        rows: rows, strokes: strokes, filter: f, all: all, key: all.map(function (s) { return s.id + s.at; }).join(), answers: box().answers, now: now,
+        rows: rows, strokes: strokes, filter: f, all: all, key: all.map(function (s) { return s.id + s.at + (s.rev || ''); }).join(), answers: box().answers, now: now,
         live: !sample && source === 'account', about: sample && sample.about, newest: Math.max.apply(null, all.map(function (s) { return s.at; })), one: null
       };
       st.one = one();
       sid = st.one ? st.one.session.id : sid;
 
-      period.fill([['all', 'All dates'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['365', 'Last 12 months'], ['custom', 'Choose dates…']], F.period);
+      period.fill([['all', 'All dates'], ['today', 'Today'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['365', 'Last 12 months'], ['custom', 'Choose dates…']], F.period);
       dates.hidden = F.period !== 'custom'; from.value = F.fromDay; to.value = F.toDay;
       drill.fill(
         [['all', 'All drills']].concat(Object.keys(names).sort().map(function (n) { return ['d:' + n, n || 'No name', U.count(names[n], 'session')]; })), F.drill
@@ -239,7 +258,7 @@
       reset.hidden = !on; more.textContent = on ? 'Filters (' + on + ')' : 'Filters';
       count.textContent = U.int(strokes.length) + (
         strokes.length === total && rows.length === all.length ? '' : ' of ' + U.int(all.reduce(function (n, s) { return n + s.strokes.length; }, 0))
-      ) + ' strokes · ' + U.count(rows.length, 'session');
+      ) + ' strokes · ' + U.count(F.kinds.length || F.outcomes.length ? rows.filter(function (r) { return r.strokes.length; }).length : rows.length, 'session');
       what.replaceChildren(
         h('b', null, all.length > 1 ? U.date(all[0].start) + ' – ' + U.date(newest.start) : U.date(newest.start)),
         h('span', null, U.count(all.length, 'session') + (st.live ? ', from your account' : ', exported ' + U.date(st.newest)))
@@ -250,16 +269,16 @@
         var whole = h('p', { class: 'td-cite__all', hidden: true }, [
           sample.about.credit.text + ' ', cite({ text: 'Paper', href: sample.about.credit.href }), ' · ', cite(sample.about.license)
         ]);
-        var source = h(
+        var origin = h(
           'button',
           {
             class: 'td-cite', type: 'button', lang: 'en', 'aria-expanded': 'false',
-            onclick: function () { whole.hidden = !whole.hidden; source.setAttribute('aria-expanded', String(!whole.hidden)); }
+            onclick: function () { whole.hidden = !whole.hidden; origin.setAttribute('aria-expanded', String(!whole.hidden)); }
           },
           'Source and licence'
         );
         if (noted !== sample) notice.replaceChildren(
-          h('span', { class: 'k-chip k-chip--' + (made ? 'warn' : 'accent'), lang: 'en' }, sample.about.chip), h('span', null, sample.about.note), source, whole
+          h('span', { class: 'k-chip k-chip--' + (made ? 'warn' : 'accent'), lang: 'en' }, sample.about.chip), h('span', null, sample.about.note), origin, whole
         );
       } else notice.replaceChildren(h('span', { class: 'k-chip k-chip--warn', lang: 'en' }, 'Made-up data'),
         made === all.length ? T.madeUpAll : U.say(T.madeUp, { n: made, all: all.length }));
@@ -297,6 +316,7 @@
     function go(v, to) {
       if (page.hidden) return;
       var other = v !== view;
+      if (other) keep();
       turn(v, to); mark(other);
       // Trang con mới bắt đầu từ đầu nội dung của nó: thanh lọc dính nên che mất chừng ấy
       var css = getComputedStyle(bar), edge = stage.getBoundingClientRect().top + scrollY - (css.position === 'sticky' ? bar.offsetHeight + parseFloat(css.top) : 0) - 16;
@@ -307,18 +327,29 @@
     /* ---------- lịch sử của trình duyệt ---------- */
     /** more: thêm một mục để Back quay lại được; không thì sửa mục đang đứng. */
     function mark(more) {
-      var here = { view: view, sample: sample ? sample.about.id : null, sid: view === 'session' || view === 'health' ? sid : null };
+      var here = { view: view, sample: sample ? sample.about.id : null, sid: view === 'session' || view === 'health' ? sid : null, q: view === 'questions' && views.questions ? views.questions.at() : null, y: more ? 0 : scrollY };
       history[more ? 'pushState' : 'replaceState'](Object.assign({}, history.state, { td: here }), '', page.hidden ? location.pathname + location.search : '#' + view);
     }
+    /** Ghi chỗ đang cuộn vào mục đang đứng, để Back về đúng chỗ. */
+    var resting = 0;
+    function keep() {
+      clearTimeout(resting);
+      var at = history.state && history.state.td;
+      if (at && !page.hidden) history.replaceState(Object.assign({}, history.state, { td: Object.assign({}, at, { y: scrollY }) }), '');
+    }
+    addEventListener('scroll', function () { clearTimeout(resting); resting = setTimeout(keep, 150); }, { passive: true });
     function restore(to) {
       var about = T.samples.filter(function (a) { return a.id === to.sample; })[0];
-      function land() { if (page.hidden) return; if (to.sid) { sid = to.sid; st.one = one(); } turn(viewOf(to.view) || 'overview'); }
+      function land() { if (page.hidden) return; if (to.sid) { sid = to.sid; st.one = one(); } turn(viewOf(to.view) || 'overview'); if (to.q && view === 'questions') views.questions.ask(to.q); back(to.y); }
+      /** Hình vẽ xong thì trang mới đủ cao, và trình duyệt cũng tự cuộn một lần: đặt lại sau đó. */
+      function back(y) { if (y == null) return; requestAnimationFrame(function () { scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(function () { scrollTo({ top: y, behavior: 'instant' }); }); }); }
       asked++;
       if ((sample ? sample.about.id : null) === (about ? about.id : null)) land();
       else if (about) demo(about, null, land);
       else { sample = null; fresh(); land(); }
     }
     addEventListener('popstate', function (e) {
+      clearTimeout(resting);
       var hash = location.hash.slice(1), at = e.state && e.state.td;
       if (at || !hash || viewOf(hash)) restore(at || { view: hash, sample: null });               // neo khác, như link Skip to content: không đổi gì
     });
@@ -329,7 +360,7 @@
       var list = view === 'session' && st.one ? st.one.strokes : app.sel ? st.strokes.filter(function (s) { return s.s === app.sel.s; }) : [], i = list.indexOf(app.sel);
       if (list.length) pick(list[i < 0 ? (d > 0 ? 0 : list.length - 1) : Kit.clamp(i + d, 0, list.length - 1)]);
     }
-    function open(id, s) { sid = id; app.sel = s || null; st.one = one(); go('session'); if (s) views.session.draw(); }
+    function open(id, s) { sid = id; app.sel = s || null; st.one = one(); go('session'); if (s) { views.session.draw(); views.session.find(); } }
 
     function turnTo(id) { sid = id; st.one = one(); mark(false); paint(); }
 
@@ -358,7 +389,7 @@
     }
     function fresh() {
       var some = box().sessions.size > 0, wait = !some && !sample && source === 'account';
-      app.sel = null; sid = null; F.period = 'all'; F.fromDay = F.toDay = ''; F.drill = 'all'; F.kinds = []; F.outcomes = [];
+      Kit.dropdown.close(); app.sel = null; sid = null; F.period = 'all'; F.fromDay = F.toDay = ''; F.drill = 'all'; F.kinds = []; F.outcomes = [];
       zone.hidden = some; dropBox.hidden = steps.hidden = wait; zone.classList.toggle('is-wait', wait); waits.hidden = !wait; page.hidden = !some; quit.hidden = !sample;
       wipe.hidden = !!sample || source === 'account';
       document.getElementById('main').classList.toggle('is-loaded', some);
@@ -428,7 +459,7 @@
     function removeOne(s) {
       var A = T.account;
       Kit.modal.confirm({
-        title: 'Delete from web', text: U.say(A.dropAsk, { date: U.vnDate(s.start) }), safe: 'Keep', action: 'Delete from web', destructive: true,
+        title: 'Delete from web', text: U.say(A.dropAsk, { date: U.vnDate(s.start) }) + (s.edited ? ' ' + U.say(T.edit.dropAsk, { n: s.edited }) : ''), safe: 'Keep', action: 'Delete from web', destructive: true,
         run: function () { return cloud.remove(s.id); }, fail: function (e) { return A.errors[e.code] || A.errors.other; }
       }).then(function (yes) {
         if (!yes) return;

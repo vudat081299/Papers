@@ -27,7 +27,7 @@ struct StrokeDetailView: View {
     var body: some View {
         screen
             .nightNavigation(browser.title, band: isFilmed ? Palette.scrim : Palette.nightEdge)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
+            .toolbar { if !model.isReadOnly { ToolbarItem(placement: .topBarTrailing) { menu } } }
             .toolbar(.hidden, for: .tabBar)
             .plays(model.videoURL, on: clip)
             .showsStroke(browser.item, of: model, on: clip, curve: $curve)
@@ -39,7 +39,7 @@ struct StrokeDetailView: View {
             .confirmationDialog("Không phải cú đánh?", isPresented: $asksToReject, titleVisibility: .visible) {
                 Button("Bỏ khỏi danh sách", role: .destructive) { Task { await browser.reject() } }
             } message: {
-                Text("Bạn có thể lấy lại trong mục Nhịp bị loại.")
+                Text(browser.item?.isAdded == true ? "Cú này do bạn thêm nên bỏ là mất hẳn." : "Bạn có thể lấy lại trong mục Nhịp bị loại.")
             }
             .confirmationDialog("App bám nhầm người?", isPresented: $asksToDeny, titleVisibility: .visible) {
                 Button("Chỉ lại tôi") { Task { await denyWearer() } }
@@ -64,7 +64,7 @@ struct StrokeDetailView: View {
             }
         } side: {
             VStack(spacing: Space.s) {
-                if let item = browser.item, item.kind != .none {
+                if let item = browser.item, item.kind != .none, !model.isReadOnly {
                     OutcomeButtons(arrangement: .column, selected: browser.chosen ?? item.outcome, onTap: choose)
                 }
                 HStack(spacing: Space.s) {
@@ -75,13 +75,14 @@ struct StrokeDetailView: View {
             .frame(width: 124)
         } page: {
             ScrollView { if let item = browser.item { page(item) } }
-                .safeAreaInset(edge: .bottom, spacing: 0) { strip }
+                .staysBelow { strip }
         }
     }
 
     private func page(_ item: StrokeItem) -> some View {
-        StrokePage(item: item, facts: StrokeFacts(item, among: model.items, peers: curve?.company?.peers), chosen: browser.chosen, curve: curve, clip: isFilmed ? clip : nil,
-                   aboutTheCurve: aboutTheCurve, onResult: choose, onKind: rename, onEdit: { question = .edit })
+        StrokePage(item: item, facts: StrokeFacts(item, among: model.items, peers: curve?.company?.peers, isReadOnly: model.isReadOnly), chosen: browser.chosen, curve: curve, clip: isFilmed ? clip : nil,
+                   aboutTheCurve: aboutTheCurve, isReadOnly: model.isReadOnly, clashes: model.clashes(of: item),
+                   onResult: choose, onKind: rename, onEdit: { question = .edit }, onSettle: { clash, keepsCurrent in Task { await model.settle(clash, keepsCurrent: keepsCurrent) } })
     }
 
     private var aboutTheCurve: String {

@@ -195,9 +195,15 @@ extension View {
     /// The one main button of a page, floating over its end. `isShown`: without a button nothing fades out either.
     func mainAction<Action: View>(isShown: Bool = true, @ViewBuilder _ action: () -> Action) -> some View {
         let action = action()
-        return safeAreaInset(edge: .bottom, spacing: 0) {
+        return staysBelow {
             if isShown { action.buttonStyle(.primary).padding(.horizontal, Space.page).padding(.top, Space.xl).padding(.bottom, Space.s).fadesOutBelow() }
         }
+    }
+
+    /// What may be missing at the lower edge. In a stack, because nothing at all takes the height of the whole screen on iOS 26.
+    func staysBelow<Below: View>(@ViewBuilder _ below: () -> Below) -> some View {
+        let below = below()
+        return safeAreaInset(edge: .bottom, spacing: 0) { VStack(spacing: 0) { below } }
     }
 
     /// Buttons that float over the end of a page, which fades out under them.

@@ -72,11 +72,22 @@ def test_how_the_forearm_is_held():
     assert right == -left != 0
 
 
+def test_where_the_watch_points():
+    """With no arm to ask: the same Watch turned half round on the wrist has its face where it was and its top edge at the other side."""
+    one, other = (wrist.make(*swing(sweep=150, heading=0, other_way=w), CENTER, 0) for w in (False, True))
+    assert one["height_deg"] is None and np.linalg.norm(one["face"]) == pytest.approx(1, abs=0.02)
+    assert np.dot(one["face"], one["top"]) == pytest.approx(0, abs=0.02)
+    assert one["face"] == pytest.approx(other["face"], abs=0.05) and one["top"] == pytest.approx([-v for v in other["top"]], abs=0.05)
+    held = wrist.make(*swing(sweep=150, heading=0), CENTER, 1)
+    crown = np.cross(held["top"], held["face"])
+    assert crown[2] == pytest.approx(np.sin(np.radians(held["height_deg"])), abs=0.03)
+
+
 def test_no_jolt_no_claim():
     t, force, gyro = swing(jolt=0.5)
     assert wrist.snap(t, force, CENTER) is None
     made = wrist.make(t, force, gyro, CENTER, 1)
-    assert made["wrist"] is not None and [made[k] for k in ("snap_s", "height_deg", "roll_deg")] == [None] * 3
+    assert made["wrist"] is not None and [made[k] for k in ("snap_s", "height_deg", "roll_deg", "face", "top")] == [None] * 5
 
 
 def test_a_gap_or_the_end_of_the_recording_gives_nothing():

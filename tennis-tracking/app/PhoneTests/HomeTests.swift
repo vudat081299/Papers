@@ -54,7 +54,7 @@ final class HomeTests: XCTestCase {
     }
 
     func testDigestOfARow() {
-        XCTAssertEqual(SessionDigest(rows("a", 40, recorded: 10)).text, "còn 30 cú")
+        XCTAssertEqual(SessionDigest(rows("a", 40, recorded: 10)).text, "còn 30 cú chưa chấm")
         XCTAssertEqual(SessionDigest(rows("a", 40, recorded: 40)).text, "thuận tay vào 100%")
         XCTAssertNil(SessionDigest(rows("a", 5, recorded: 5)).text, "too few for a share")
     }
@@ -87,6 +87,7 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(rate.text(rate.rows[1]), "–")
         let nameless = played(3, forehandsIn: 30, drill: nil)
         XCTAssertTrue(SessionResult(nameless, among: [nameless]).legend.contains("Đặt tên bài tập"))
+        XCTAssertTrue(SessionResult(nameless, among: [nameless], isCopy: true).legend.hasSuffix(CopyWords.noDrill))
     }
 
     func testTheRingCountsMinutesMissesAndMarks() {

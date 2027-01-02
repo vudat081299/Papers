@@ -68,6 +68,7 @@ struct OutcomeWalkView: View {
         .confirmationDialog("Cú này là gì?", isPresented: isAsking { if case .kind = $0 { true } else { false } }, titleVisibility: .visible) { kinds }
         .confirmationDialog("Thêm", isPresented: isAsking { if case .more = $0 { true } else { false } }) { more }
         .errorAlert("Có lỗi", message: Bindable(model).error)
+        .interactiveDismissDisabled(walk.asksBeforeClosing)
     }
 
     @ViewBuilder private var content: some View {
@@ -95,8 +96,7 @@ struct OutcomeWalkView: View {
         }
     }
 
-    /// What was seen so far is asked about first.
-    private func close() { if walk.item != nil, !walk.untapped.isEmpty { walk.stop() } else { dismiss() } }
+    private func close() { if walk.asksBeforeClosing { walk.stop() } else { dismiss() } }
 
     // MARK: Questions over the clip
 
@@ -110,7 +110,7 @@ struct OutcomeWalkView: View {
             ForEach(StrokeKind.playable.filter { $0 != item.kind }, id: \.self) { kind in
                 Button(kind.title) { Task { await walk.change(to: kind, for: item) } }
             }
-            Button("Không phải cú đánh", role: .destructive) { Task { await walk.change(to: nil, for: item) } }
+            Button(item.isAdded ? "Không phải cú đánh, bỏ hẳn" : "Không phải cú đánh", role: .destructive) { Task { await walk.change(to: nil, for: item) } }
         }
     }
 

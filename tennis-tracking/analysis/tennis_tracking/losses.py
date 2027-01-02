@@ -15,6 +15,7 @@ from .numbers import rounded
 from .shots import due
 
 GROUND = ("forehand", "backhand", "forehand_volley", "backhand_volley")
+HANDS = ("right", "left")
 ZONES = ("inside", "near", "mid", "far")
 CLEAR = ("in", "net", "out")
 TRY = {"inside": "early", "near": "back", "mid": "closer", "far": "closer"}
@@ -32,6 +33,7 @@ class Stroke:
     marked: bool = False
     can_watch: bool = True
     filmed: bool | None = None  # as in `ShotRow`
+    hand: str = "right"
 
     @property
     def due(self) -> bool:
@@ -66,19 +68,39 @@ def known(session: list[Stroke]) -> list[Stroke]:
     return [s for s in session if s.miss is not None and scored[s.kind] >= config.ADVICE_SCORED * every[s.kind]]
 
 
-def looked(sessions: list[list[Stroke]]) -> tuple[list[list[Stroke]], int, int]:
-    """(the strokes of each session up to the last milestone, how many those are, how many there are by now). Before the
-    first milestone: every session, and 0."""
-    played = [q for s in sessions if (q := [k for k in known(s) if k.kind in GROUND])]
-    at = have = end = 0
-    due = config.ADVICE_LOOK
-    for number, session in enumerate(played, 1):
-        have += len(session)
-        if have >= due and number >= config.ASK_HINT_SESSIONS:
-            at, end = have, number
-            while due <= have:
-                due += min(due, config.ADVICE_ENOUGH)
-    return played[:end] or played, at, have
+@dataclass
+class Look:
+    """How far an answer has been worked out. It moves only at milestones, so that one more session does not change it."""
+
+    sessions: int  # that it covers: up to the last milestone, or every one before the first
+    at: int  # how many strokes those have; 0 before the first milestone
+    have: int  # how many there are by now
+    next: int
+
+
+def look(counts: list[int], least: int) -> Look:
+    """`counts`: the strokes of each session that count, the oldest first. `least`: sessions before the first milestone."""
+    out = Look(len(counts), 0, 0, config.ADVICE_LOOK)
+    seen = 0
+    for number, count in enumerate(counts, 1):
+        out.have += count
+        seen += count > 0
+        if out.have >= out.next and seen >= least:
+            out.sessions, out.at = number, out.have
+            while out.next <= out.have:
+                out.next += min(out.next, config.ADVICE_ENOUGH)
+    return out
+
+
+def grounds(session: list[Stroke]) -> list[Stroke]:
+    return [s for s in known(session) if s.kind in GROUND]
+
+
+def recent(sessions: list[list[Stroke]]) -> tuple[list[list[Stroke]], Look]:
+    """The strokes that the advice looks at, session by session. The places of the misses use the same ones."""
+    played = [q for s in sessions if (q := grounds(s))]
+    seen = look([len(q) for q in played], config.ASK_HINT_SESSIONS)
+    return played[:seen.sessions][-config.ADVICE_SESSIONS:], seen
 
 
 # One number a session, then what the sessions say together --------------------------------
@@ -92,30 +114,43 @@ class Pooled:
     p: float = 1.0
     sessions: int = 0
     same: int = 0  # sessions that point the same way
+    n: int = 0  # strokes that had something to be compared with
 
 
-def slope(x: np.ndarray, y: np.ndarray, by: np.ndarray) -> tuple[float, float]:
-    """How much y changes when x goes up by one, without what goes with `by`; and how much this session knows about it."""
-    x, y, by = (v - v.mean() for v in (x, y, by))
-    if (q := by @ by) > 1e-9:
-        x, y = (v - (by @ v) / q * by for v in (x, y))
+def slope(x, y, by, groups=None) -> tuple[float, float, int]:
+    """How much y changes when x goes up by one, inside each group and without what goes with the columns of `by`; how much this
+    session knows about it; and the strokes of the groups where x changes at all. What is missing in `by` counts as the mean."""
+    columns = np.array([*by, x, y], float)
+    group = np.zeros(columns.shape[1], int) if groups is None else np.unique(np.array(groups, str), return_inverse=True)[1]
+    for c in columns:
+        here = ~np.isnan(c)
+        c -= (np.bincount(group, np.where(here, c, 0.0)) / np.maximum(np.bincount(group, here), 1))[group]
+        c[~here] = 0.0
+    moving = np.bincount(group, np.abs(columns[-2]) > 1e-9) > 0
+    for i, c in enumerate(columns[:-2], 1):
+        if (q := c @ c) > 1e-9:
+            columns[i:] -= np.outer(columns[i:] @ c / q, c)
+    x, y = columns[-2:]
     xx = float(x @ x)
-    return (float(x @ y) / xx, xx) if xx > 1e-9 else (0.0, 0.0)
+    return (float(x @ y) / xx, xx, int(moving[group].sum())) if xx > 1e-9 else (0.0, 0.0, 0)
 
 
-def pool(parts: list[tuple[float, float]], level: float = 0.05) -> Pooled:
+NOISE = 1e-9  # sessions that all say the same differ by rounding only, which is no measure of anything
+
+
+def pool(parts: list[tuple[float, float, int]], level: float = 0.05) -> Pooled:
     """Each session is one sample: how much they disagree says how sure the mean is."""
-    d, w = np.array([p for p in parts if p[1] > 0], float).reshape(-1, 2).T
+    d, w, n = np.array([p for p in parts if p[1] > 0], float).reshape(-1, 3).T
     if not len(d):
         return Pooled()
     mean = float(w @ d / w.sum())
-    out = Pooled(d=mean, sessions=len(d), same=int((d * mean > 0).sum()))
+    out = Pooled(d=mean, sessions=len(d), same=int((d * mean > 0).sum()), n=int(n.sum()))
     if len(d) > 1:
         out.se = float(np.sqrt((w**2 * (d - mean) ** 2).sum() * len(d) / (len(d) - 1)) / w.sum())
         freedom = float(w.sum() ** 2 / (w**2).sum() - 1)
         reach = float(student.isf(level / 2, freedom)) * out.se
         out.lo, out.hi = mean - reach, mean + reach
-        out.p = float(2 * student.sf(abs(mean) / out.se, freedom)) if out.se > 0 else 1.0
+        out.p = float(2 * student.sf(abs(mean) / out.se, freedom)) if out.se > NOISE else 1.0
     return out
 
 
@@ -131,9 +166,10 @@ def grade(r: Pooled) -> str:
 
 @dataclass
 class Cell:
-    """The whole of a kind, a kind from one place, or a kind played one way."""
+    """The whole of a kind, a kind from one place, or a kind played one way. The two hands never share a cell."""
 
     scope: str
+    hand: str
     kind: str
     zone: str | None
     way: str | None
@@ -163,38 +199,37 @@ class Lost:
     def next(self) -> dict:
         """One thing to try. Whether it helps, only a trial can tell."""
         if not self.found:
-            return {"do": "record" if self.grade == "few" else "keep", "need": self.need, "try": None, "kind": None, "zone": None, "way": None}
+            return {"do": "record" if self.grade == "few" else "keep", "need": self.need, "try": None, "hand": None, "kind": None, "zone": None, "way": None}
         c = self.top
         tries = {"zone": TRY.get(c.zone), "way": "other_way", "kind": "margin"}[c.scope]
-        return {"do": "cell", "need": 0, "try": tries, "kind": c.kind, "zone": c.zone, "way": c.way}
+        return {"do": "cell", "need": 0, "try": tries, "hand": c.hand, "kind": c.kind, "zone": c.zone, "way": c.way}
 
 
 def _cells(strokes: list[Stroke], zones: bool) -> list[Cell]:
     cells = []
-
-    def add(scope, kind, zone, way, own, count) -> None:
-        most = config.ADVICE_PART * min(len(strokes), len(strokes) if scope == "kind" else count)
-        if config.ADVICE_MIN_STROKES <= len(own) <= most:
-            cells.append(Cell(scope, kind, zone, way, len(own), sum(s.miss for s in own), {id(s) for s in own}))
-
-    for kind in GROUND:
-        own = [s for s in strokes if s.kind == kind]
-        add("kind", kind, None, None, own, len(own))
-        if zones:
-            for z in ZONES:
-                add("zone", kind, z, None, [s for s in own if s.zone == z], len(own))
-        for way in sorted({s.way for s in own if s.way not in (None, "odd")}):
-            add("way", kind, None, way, [s for s in own if s.way == way], len(own))
+    for hand in HANDS:
+        mine = [s for s in strokes if s.hand == hand]
+        for kind in GROUND:
+            whole = [s for s in mine if s.kind == kind]
+            parts = [("kind", None, None, whole)]
+            if zones:
+                parts += [("zone", z, None, [s for s in whole if s.zone == z]) for z in ZONES]
+            parts += [("way", None, way, [s for s in whole if s.way == way]) for way in sorted({s.way for s in whole if s.way not in (None, "odd")})]
+            for scope, place, way, own in parts:
+                # The whole of a kind is compared with the other kinds of the same hand.
+                most = config.ADVICE_PART * (len(mine) if scope == "kind" else len(whole))
+                if config.ADVICE_MIN_STROKES <= len(own) <= most:
+                    cells.append(Cell(scope, hand, kind, place, way, len(own), sum(s.miss for s in own), {id(s) for s in own}))
     return cells
 
 
 def lost(sessions: list[list[Stroke]]) -> Lost:
     """`sessions`: oldest first, the strokes of each by time."""
-    played, at, have = looked(sessions)
-    found = _compared(played[-config.ADVICE_SESSIONS:])
-    if found.grade != "few" and (not at or found.grade == "none" and have < config.ADVICE_ENOUGH):
+    played, seen = recent(sessions)
+    found = _compared(played)
+    if found.grade != "few" and (not seen.at or found.grade == "none" and seen.have < config.ADVICE_ENOUGH):
         found.grade, found.why = "few", "strokes"
-    found.need = max(0, config.ADVICE_ENOUGH - have) if found.grade == "few" else 0
+    found.need = max(0, config.ADVICE_ENOUGH - seen.have) if found.grade == "few" else 0
     return found
 
 
@@ -212,8 +247,7 @@ def _compared(played: list[list[Stroke]]) -> Lost:
         return Lost("few", "cells", n, k, cells=cells)
     real = 0.0
     for c in cells:
-        c.r = pool([slope(np.array([id(s) in c.mine for s in q], float), np.array([s.miss for s in q], float), np.array([s.t for s in q], float))
-                    for q in played if q], 0.05 / len(cells))
+        c.r = pool([slope([id(s) in c.mine for s in q], [s.miss for s in q], [[s.t for s in q]]) for q in played if q], 0.05 / len(cells))
         c.r.p = min(1.0, c.r.p * len(cells)) if c.r.d is not None and c.r.d > 0 else 1.0
         if c.r.se is not None:
             real += (c.r.d**2 - c.r.se**2) / len(cells)
@@ -225,7 +259,7 @@ def _compared(played: list[list[Stroke]]) -> Lost:
     passed = [c for c in cells if c.r.p < config.ASK_HINT] or cells
 
     def fair(c: Cell) -> bool:
-        return c.scope != "kind" or all(c.score > config.ADVICE_WHOLE * q.score for q in passed if q.scope != "kind" and q.kind == c.kind)
+        return c.scope != "kind" or all(c.score > config.ADVICE_WHOLE * q.score for q in passed if q.scope != "kind" and (q.hand, q.kind) == (c.hand, c.kind))
 
     top = max(filter(fair, passed), key=lambda c: c.score)
     if top.r.lo is not None:
@@ -243,7 +277,7 @@ def review(session: list[Stroke], where: Lost) -> list[tuple[str, str]]:
     top = where.top if where.found else None
 
     def there(s: Stroke) -> bool:
-        return top is not None and s.kind == top.kind and top.zone in (None, s.zone) and top.way in (None, s.way)
+        return top is not None and (s.hand, s.kind) == (top.hand, top.kind) and top.zone in (None, s.zone) and top.way in (None, s.way)
 
     queues = {
         "marked": sorted((s for s in seen if s.marked), key=lambda s: s.miss != 1),

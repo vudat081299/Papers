@@ -8,7 +8,7 @@
     in: { name: 'In rate', fmt: U.pct, share: true }, path: {
       name: 'Wrist path shift', fmt: function (v) { return Math.round(v * 100) + ' cm'; }
     }, main: { name: 'Usual swing used', fmt: U.pct, share: true }, even: { name: 'Swing spread', fmt: function (v) { return '±' + Math.round(v * 100) + '%'; } },
-    swing: { name: 'Swing speed', fmt: unit('°/s') }, depth: {
+    peak: { name: 'Peak swing speed', fmt: unit('°/s') }, swing: { name: 'Speed into the ball', fmt: unit('°/s') }, depth: {
       name: 'Behind the baseline', fmt: unit('m', 1)
     }, back: { name: 'Back in time', fmt: U.pct, share: true }, run: { name: 'Metres per minute', fmt: unit('m/min') }, heart: { name: 'Heart rate', fmt: unit('bpm') }
   };
@@ -26,7 +26,7 @@
     function row(r, i) {
       var loud = i < odd;
       r.host = h('span', { class: 'td-past__band' });
-      return h('button', { class: 'td-past__row', type: 'button', disabled: !at, 'aria-pressed': String(r === at), onclick: function () { at = r; mark(); } }, [
+      return h('button', { class: 'td-past__row', type: 'button', disabled: !at, 'aria-pressed': String(r === at), onclick: function () { at = r; mark(); if (matchMedia('(max-width: 1000px)').matches) U.reveal(over, 'nearest'); } }, [
         h('span', { class: 'td-past__name', lang: 'en' }, [
           h('b', null, SHOW[r.id].name), r.kind ? h('small', null, [U.dot(U.KIND[r.kind].color), U.KIND[r.kind].label]) : null
         ]), r.host,
@@ -37,7 +37,7 @@
         var past = r.past.map(function (p) { return p.value; }), all = past.concat(r.now.value), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
         if (lo === hi) { lo -= .5; hi += .5; }
         if (past.length) U.dots(r.host, {
-          past: past, now: r.now.value, dom: r.better === 'down' ? [hi, lo] : [lo, hi], label: SHOW[r.id].name,
+          past: past, now: r.now.value, dom: [lo, hi], label: SHOW[r.id].name,
           tips: r.past.map(function (p) { return U.date(p.session.start) + ': ' + SHOW[r.id].fmt(p.value); })
         });
       });
@@ -54,7 +54,7 @@
       Array.prototype.forEach.call(list.children, function (b, i) { b.setAttribute('aria-pressed', String(shown()[i] === at)); });
       over.hidden = !at || !at.past.length;
       if (over.hidden) return;
-      line.title.textContent = U.unlikeName(at) + ' over time';
+      line.title.textContent = U.unlikeName(at) + ' over time'; line.mean.textContent = L.mean[at.id] || '';
       pts = at.past.concat({ session: ses, value: at.now.value, n: at.now.n, now: true });
       line.update(pts.map(function (p) {
         return { session: p.session, value: p.value, n: p.n, now: p.now, ci: SHOW[at.id].share ? TD.stats.wilson(Math.round(p.value * p.n), p.n) : null };
@@ -63,8 +63,8 @@
 
     /** Con số của dòng đang chọn, buổi này và các buổi cùng bài trước nó. */
     function trend() {
-      var title = h('p', { class: 'td-unlike__title', lang: 'en' }), stage = h('div'), s;
-      over.append(title, stage);
+      var title = h('p', { class: 'td-unlike__title', lang: 'en' }), mean = h('p', { class: 'td-fine' }), stage = h('div'), s;
+      over.append(title, mean, stage);
       s = U.series({ stage: stage }, {
         label: 'One number over time', height: 210, date: U.dates, pick: function (r) { if (!r.now) TD.app.open(r.session.id); },
         axis: function (list) {
@@ -83,13 +83,13 @@
         },
         tip: function (r) { return U.full(r.session.start) + '\n' + SHOW[at.id].fmt(r.value); }
       });
-      return { title: title, update: s.update };
+      return { title: title, mean: mean, update: s.update };
     }
     return { update: function (session, sessions) {
-      var got = I.unlike(session, sessions);
-      ses = session; same = got.same; odd = got.odd.length; whole = false;
+      var got = I.unlike(session, sessions), kept = ses && ses.id === session.id ? at : null;
+      ses = session; same = got.same; odd = got.odd.length; whole = whole && !!kept;
       rows = got.odd.concat(got.rows.filter(function (r) { return got.odd.indexOf(r) < 0; }));
-      at = rows.filter(function (r) { return r.past.length; })[0] || null;
+      at = rows.filter(function (r) { return r.past.length && kept && r.id === kept.id && r.kind === kept.kind; })[0] || rows.filter(function (r) { return r.past.length; })[0] || null;
       told.textContent = !session.drill ? L.noDrill : !same ? U.say(L.first, { drill: session.drill }) : !rows.length ? L.nothing : U.say(
         odd ? L.odd : rows.every(function (r) { return r.verdict === 'not_enough' || r.verdict === 'thin'; }) ? L.few : L.usual,
         { n: same, odd: odd, drill: session.drill }

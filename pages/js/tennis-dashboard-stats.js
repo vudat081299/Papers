@@ -17,10 +17,10 @@
     var v = values.filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; });
     return { n: v.length, q1: S.quantile(v, .25), mid: S.quantile(v, .5), q3: S.quantile(v, .75), lo: v.length ? v[0] : null, hi: v.length ? v[v.length - 1] : null, clear: v.length >= S.MIN };
   };
-  /** Khoảng tin cậy 95% của một tỉ lệ (Wilson): không vượt 0 và 1, dùng được khi ít cú. */
+  /** Khoảng tin cậy 95% của một tỉ lệ (Wilson): không vượt 0 và 1, dùng được khi ít cú. k tính từ một tỉ lệ đã chỉnh có thể ra ngoài 0…n. */
   S.wilson = function (k, n) {
     if (!n) return null;
-    var z = 1.959964, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+    var z = 1.959964, p = Math.min(1, Math.max(0, k / n)), d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
     return [Math.max(0, c - h), Math.min(1, c + h)];
   };
   /** Vào sân trên số cú rõ kết quả (vào, lưới, ngoài). */
@@ -70,10 +70,11 @@
   S.filter = function (session, f) { return !f.kinds.length && !f.outcomes.length ? session.strokes : session.strokes.filter(function (s) { return S.passes(s, f); }); };
 
   S.csv = function (strokes) {
-    var head = ['session_id', 'started_at', 'drill', 'stroke_id', 't_s', 'kind', 'outcome', 'swing_dps', 'run_mps', 'depth_m', 'x_m', 'y_m', 'model_kind', 'confidence', 'corrected', 'marked', 'bpm'];
+    var head = ['session_id', 'started_at', 'drill', 'stroke_id', 't_s', 'kind', 'outcome', 'swing_dps', 'run_mps', 'depth_m', 'x_m', 'y_m', 'model_kind', 'confidence', 'corrected', 'marked', 'bpm', 'accel_g'];
     function cell(v) { if (v == null) return ''; var s = String(v); if (typeof v === 'string' && /^[=+\-@\t]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
     return [head].concat(strokes.map(function (s) {
-      return [s.s.id, new Date(s.s.start).toISOString(), s.s.drill, s.id, s.t, s.kind, s.outcome === 'missing' ? null : s.outcome, s.swing, s.run, s.depth, s.x, s.y, s.model, s.conf, s.corrected, s.marked, s.bpm];
+      var pull = TD.wrist.pull(s);
+      return [s.s.id, new Date(s.s.start).toISOString(), s.s.drill, s.id, s.t, s.kind, s.outcome === 'missing' ? null : s.outcome, s.swing, s.run, s.depth, s.x, s.y, s.model, s.conf, s.corrected, s.marked, s.bpm, pull == null ? null : +pull.toFixed(1)];
     })).map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
   };
 

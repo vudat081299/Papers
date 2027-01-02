@@ -1,6 +1,6 @@
 /* pages/js/tennis-dashboard-cloud.js — nối trang với máy chủ (dự án Supabase; địa chỉ và khoá công khai: pages/data/tennis-cloud.json). Gọi thẳng REST, không SDK, không đụng DOM.
    TD.cloud: ready() → Promise<có máy chủ?>, user() → {id, email} | null, arrived: {type, error} khi trang mở từ link trong email;
-   signUp, signIn(email, mật khẩu), forget(email), setPassword(mật khẩu), signOut(), remove() (xoá tài khoản), get(đường dẫn), put(bảng, khoá, dòng), drop(đường dẫn), on(fn) gọi mỗi khi đăng nhập, đăng xuất.
+   signUp, signIn(email, mật khẩu), forget(email), setPassword(mật khẩu), signOut(), remove() (xoá tài khoản), get(đường dẫn), put(bảng, khoá, dòng), drop(đường dẫn), on(fn) gọi mỗi khi đăng nhập, đăng xuất; fn('signed_out') khi phiên mất mà không phải do bấm ở tab này.
    Hỏng thì ném Error có .code: mã của Supabase, hoặc offline, server, signed_out. Token ở localStorage; mật khẩu không được lưu. */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
     ses = v;
     try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch (e) { /* bị chặn: chỉ nhớ tới khi đóng trang */ }
   }
-  function tell() { heard.forEach(function (fn) { fn(); }); }
+  function tell(why) { heard.forEach(function (fn) { fn(why); }); }
   function keep(r, quiet) {
     write({ access: r.access_token, refresh: r.refresh_token, until: Date.now() + r.expires_in * 1000, id: r.user.id, email: r.user.email });
     if (!quiet) tell();
@@ -49,7 +49,7 @@
       if (now.access !== old) { ses = now; return now.access; }
       return call('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: now.refresh }).then(function (r) { if (!ses || ses.id !== r.user.id) throw fail('signed_out'); keep(r, true); return r.access_token; }, function (e) {
         if ([400, 401, 403].indexOf(e.status) < 0) throw e;                                  // mất mạng, quá tải: vẫn đang đăng nhập
-        write(null); tell(); throw fail('signed_out');
+        write(null); tell('signed_out'); throw fail('signed_out');
       });
     }
     renewing = Promise.resolve().then(function () { return navigator.locks ? navigator.locks.request(KEY, work) : work(); }).finally(function () { renewing = null; });
@@ -76,7 +76,7 @@
       keep(Object.assign({ user: u }, arrived.tokens)); return true;
     }, function (e) { arrived.error = e.code; return true; });
   });
-  addEventListener('storage', function (e) { if (e.key !== KEY && e.key !== null) return; var was = ses && ses.id; ses = read(); if (was !== (ses && ses.id)) tell(); });
+  addEventListener('storage', function (e) { if (e.key !== KEY && e.key !== null) return; var was = ses && ses.id; ses = read(); if (was !== (ses && ses.id)) tell(ses ? undefined : 'signed_out'); });
 
   TD.cloud = {
     arrived: arrived, ready: function () { return ready; }, on: function (fn) { heard.push(fn); },
@@ -90,7 +90,7 @@
     remove: function () { return authed('POST', '/rest/v1/rpc/delete_account', {}).then(leave); },
     /** wait: chờ tối đa bao nhiêu ms rồi coi là mất mạng. */
     get: function (path, wait) { return authed('GET', '/rest/v1/' + path, null, wait); },
-    /** Thêm dòng, hay ghi đè dòng cùng khoá (keys: tên các cột khoá). Dashboard chỉ đọc; hai hàm này là của trang Fake iPhone. */
+    /** Thêm dòng, hay ghi đè dòng cùng khoá (keys: tên các cột khoá). Dashboard chỉ ghi stroke_edits; buổi và live là của trang Fake iPhone. */
     put: function (table, keys, row, wait) { return authed('POST', '/rest/v1/' + table + '?on_conflict=' + keys, row, wait, 'resolution=merge-duplicates,return=minimal'); },
     drop: function (path) { return authed('DELETE', '/rest/v1/' + path, null, 0, 'return=minimal'); }
   };

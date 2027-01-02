@@ -21,10 +21,10 @@ done
 [ ${#parts[@]} -gt 0 ] || parts=(contract design python web swift phone)
 
 skip() { skipped+=("$1"); echo "BỎ QUA $1: $2"; }
-# run <phần> <mẫu của dòng kết quả> <lệnh...>: đạt thì in dòng kết quả, sai thì in 40 dòng cuối và dừng.
+# run <phần> <mẫu của dòng kết quả> <lệnh...>: đạt thì in dòng kết quả, sai thì in 40 dòng cuối, các dòng lỗi, rồi dừng.
 run() {
   local part=$1 line=$2 out; shift 2
-  out=$("$@" 2>&1) || { printf '%s\n' "$out" | tail -40; echo "SAI: $part"; exit 1; }
+  out=$("$@" 2>&1) || { printf '%s\n' "$out" | tail -40; printf '%s\n' "$out" | grep -E ' error: |^FAILED ' | sort -u | head -20; echo "SAI: $part"; exit 1; }
   ran+=("$part"); echo "$part: $(printf '%s\n' "$out" | grep -E "$line" | tail -1)"
 }
 in_folder() { cd "$1" && shift && "$@"; }

@@ -159,10 +159,10 @@
   };
   /* Câu “còn thiếu bao nhiêu” sau khi chấm, và thanh tới lần tính sau. */
   function progress() {
-    var u = P.report(), next = st.many ? 480 : 240, have = (st.many ? P.LONG.usable : 0) + u.n + u.unfinished;
+    var have = st.many ? P.season() : P.TOLD - P.toGo(), next = st.many ? P.TOLD : 240, clear = P.tally(P.ground()).known, waiting = clear - (P.TOLD - P.toGo());
     if (st.others) return [h('p', null, P.say('saved'))];
-    if (!st.many && u.tooUnsure) return [h('p', null, P.say('walk-unsure', u.unsure, u.done))];
-    return [h('p', null, P.say(st.many ? 'walk-next' : 'walk-first', next - have)), h('div', { class: 'tt-side tt-num' }, [P.say('walk-bar'), h('b', null, have + '/' + next)]), D.bar(have / next)];
+    var words = h('p', null, P.say(st.many ? 'walk-next' : 'walk-first', Math.max(1, next - have - waiting)) + (waiting ? ' ' + P.say('walk-partly', waiting) : ''));
+    return st.many ? [words] : [words, h('div', { class: 'tt-side tt-num' }, [P.say('walk-bar'), h('b', null, have + '/' + next)]), D.bar(have / next)];
   }
   SCREEN.done = function () {
     var list = st.others ? st.ids.map(function (id) { return S[id]; }) : P.ground(), t = P.tally(list), misses = list.filter(P.isMiss), rest = S.filter(function (s) { return !s.out; }).length;

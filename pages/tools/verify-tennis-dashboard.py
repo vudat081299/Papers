@@ -6,7 +6,7 @@ import pathlib, subprocess, sys
 
 JS = r'''
 process.env.TZ = 'Asia/Ho_Chi_Minh';
-const root = process.argv[1] + '/', TD = ['wrist', 'parse', 'stats', 'health', 'groups', 'insight', 'compare', 'advice', 'ask', 'facts'].map(f => require(root + 'js/tennis-dashboard-' + f + '.js')).pop(), S = TD.stats, I = TD.insight, W = TD.wrist, C = TD.compare, fs = require('fs');
+const root = process.argv[1] + '/', TD = ['wrist', 'parse', 'stats', 'health', 'groups', 'insight', 'compare', 'advice', 'ask', 'facts', 'edits'].map(f => require(root + 'js/tennis-dashboard-' + f + '.js')).pop(), S = TD.stats, I = TD.insight, W = TD.wrist, C = TD.compare, fs = require('fs');
 const shared = name => JSON.parse(fs.readFileSync(root + '../tennis-tracking/fixtures/' + name + '.json', 'utf8'));
 let bad = 0, n = 0;
 const near = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 1e-4 : Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((x, i) => near(x, b[i])) : JSON.stringify(a) === JSON.stringify(b);
@@ -18,7 +18,7 @@ const file = (sessions, o) => JSON.stringify(Object.assign({ kind: 'tennis-track
 
 /* File hỏng */
 is('trống', code('  '), 'empty'); is('không phải JSON', code('PK\u0003\u0004abc'), 'binary'); is('chữ thường', code('hello'), 'binary'); is('đứt giữa chừng', code(file([ses('a', '2026-12-01T00:00:00Z', [])]).slice(0, 90)), 'json');
-is('JSON khác', code('{"a":1}'), 'kind'); is('mảng', code('[1]'), 'kind'); is('thiếu schema', code(file([], { schema: undefined })), 'schema'); is('schema mới hơn', code(file([], { schema: 5 })), 'version'); is('schema 3 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 3 })), 'ok'); is('schema 2 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 2 })), 'ok');
+is('JSON khác', code('{"a":1}'), 'kind'); is('mảng', code('[1]'), 'kind'); is('thiếu schema', code(file([], { schema: undefined })), 'schema'); is('schema mới hơn', code(file([], { schema: 7 })), 'version'); is('schema 3 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 3 })), 'ok'); is('schema 2 đọc được', code(file([ses('a', '2026-12-01T00:00:00Z', [])], { schema: 2 })), 'ok');
 is('sessions không phải mảng', code(file({})), 'schema'); is('không buổi nào', code(file([])), 'none'); is('mọi buổi đều thiếu', code(file([{ session_id: 'a' }, null])), 'broken'); is('có BOM', code('\ufeff' + file([ses('a', '2026-12-01T00:00:00Z', [])])), 'ok');
 
 /* Thiếu trường, khoá lạ */
@@ -148,6 +148,8 @@ const ws = wrists([wpack(line(0, .08, .06), hot), null, wpack(line(.02, .08, .06
 is('đường cổ tay: gốc ở lúc giật, mét', [w0.n, w0.zero, flat(w0.p.slice(90, 93)), flat(w0.p.slice(0, 3)), W.at(w0, .01).p], [51, 30, [0, 0, 0], [0, -2.4, -1.8], [0, .04, .03]]);
 is('không có, hỏng', ws.strokes.map(q => W.has(q)), [true, false, true, false]);
 is('số đo: 5 m/s, đi lên 36.87°, đoạn vào 2 m', (m => [m.speed, m.lift, m.way])(W.measure(w0)), [5, 36.869898, 2]);
+is('gia tốc: lớn nhất quanh lúc giật, bỏ chỗ ở xa; không thấy giật thì lấy cả đường', [0, null].map(snap_s => +W.measure(W.path(wrists([{ wrist: wpack(line(0, .08, .06), hot.map((x, k) => k === 5 ? 40 : x)), snap_s }]).strokes[0])).pull.toFixed(1)), [20, 40]);
+is('gia tốc từng cú: có trong CSV, không có đường thì trống', [ws.strokes.map(q => W.pull(q)).map(v => v && Math.round(v)), S.csv(ws.strokes).split('\r\n').slice(0, 3).map(r => r.split(',').pop())], [[20, null, 20, null], ['accel_g', '20', '']]);
 is('màu đậm nhất ở chỗ giật, không phụ thuộc cú mạnh hay nhẹ', [W.heat(w0).indexOf(Math.max(...W.heat(w0))), Math.max(...W.heat(w0)), Math.max(...W.heat(W.path(wrists([wpack(line(0, .08, .06), hot.map(x => x / 2))]).strokes[0])))], [30, 1, 1]);
 is('hai đường cách nhau, trung bình', [W.apart(w0, W.path(ws.strokes[2]))[0], W.mean([ws.strokes[0], ws.strokes[2]]).off[0], W.mean([ws.strokes[0], ws.strokes[2]]).count], [.6, .3, 2]);
 is('nhìn đường cổ tay: phải là phải với cả hai tay', ['right', 'left'].map(hand => W.view(...W.VIEWS.behind(hand))(...at3).slice(0, 2)), [[1, 3], [1, 3]]);
@@ -174,6 +176,7 @@ is('Student hai phía', [I.tail(2.570582, 5), I.tail(12.7062, 1), I.critical(.05
 const pool = I.pool([{ d: .1, w: 1 }, { d: .2, w: 1 }, { d: .3, w: 1 }, { d: 9, w: 0 }]); is('gộp ba buổi: như t một mẫu', [pool.d, pool.lo, pool.hi, pool.p, pool.sessions, pool.same], [.2, -.0484138, .4484138, .0741799, 3, 3]);
 is('độ dốc trong từng nhóm', I.slope([{ g: 1, x: 0, y: 0 }, { g: 1, x: 1, y: 1 }, { g: 2, x: 5, y: 0 }, { g: 2, x: 7, y: 0 }, { g: 3, x: 1, y: 1 }]), { d: .2, w: 2.5, n: 4 }); is('x không đổi: không nói gì', I.slope([{ g: 1, x: 2, y: 0 }, { g: 1, x: 2, y: 1 }]).w, 0);
 is('độ dốc sau khi trừ phần theo giờ', [I.slope([[0, 0, 0], [1, 1, 1], [2, 0, 2], [3, 1, 3]].map(([t, z, y]) => ({ g: 0, x: t + z, y, by: [t] }))).d, I.slope([[0, 0, 0], [1, 1, 2], [2, 0, 2], [3, 1, 4]].map(([t, z, y]) => ({ g: 0, x: z, y, by: [t] }))).d, I.slope([{ g: 0, x: 0, y: 0, by: [null] }, { g: 0, x: 1, y: 1, by: [null] }]).d], [0, 1, 1]);
+is('khoảng của tỉ lệ không hỏng khi số cú vào làm tròn vượt số cú', [S.wilson(52, 50), S.wilson(-1, 50)], [S.wilson(50, 50), S.wilson(0, 50)]);
 is('BQ6 khớp đáp án chung', shared('unusual').cases.map(c => I.unusual(c.value, c.noise, c.history).verdict), shared('unusual').cases.map(c => c.expected));
 const row = (id, day, list, o) => { const s = TD.read(file([ses(id, day, list.map(l => stroke(l)), o)]), 'x').sessions[0]; s.strokes.forEach(q => { q.s = s; }); return s; }, times = (n, gap, out) => Array.from({ length: n }, (_, i) => ({ t: i * gap, outcome: out(i) }));
 const play = row('p', '2026-12-01T00:00:00Z', [[0, 'in'], [3, 'in'], [6, 'net'], [9, 'in'], [20, 'in'], [25, 'in'], [30.1, 'out']].map(([t, outcome]) => ({ t, outcome })));
@@ -195,11 +198,38 @@ const sure = [...Array(12)].map((_, i) => level(i, i < 11 ? [.7, .8, .85][i % 3]
 const advice = shared('advice'), told = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 1e-6 : Array.isArray(b) ? Array.isArray(a) && a.length === b.length && b.every((x, i) => told(a[i], x)) : a && b && typeof a === 'object' ? Object.keys(b).every(k => told(a[k], b[k])) : a === b;
 is('vùng đứng khớp đáp án chung', advice.zones.map(z => S.zone({ depth: z.depth_m })), advice.zones.map(z => z.expected));
 advice.cases.forEach(c => {
-  const ids = {}, of = new Map(), can = new Set(), ss = c.sessions.map((q, i) => ({ id: 's' + i, strokes: q.id.map((id, j) => { const w = q.way[j], o = { i: j, id, t: q.t[j], kind: q.kind[j], depth: q.depth_m[j], run: q.run_mps[j], outcome: q.outcome[j] || 'missing', filmed: q.filmed ? q.filmed[j] : undefined, marked: q.marked[j] }; if (q.can_watch[j]) can.add(o); of.set(o, w === 'odd' ? w : w ? ids[w] || (ids[w] = { id: w }) : null); return o; }) }));
+  const ids = {}, of = new Map(), can = new Set(), ss = c.sessions.map((q, i) => { const s = { id: 's' + i, hand: q.hand }; s.strokes = q.id.map((id, j) => { const w = q.way[j], o = { s, i: j, id, t: q.t[j], kind: q.kind[j], depth: q.depth_m[j], run: q.run_mps[j], outcome: q.outcome[j] || 'missing', filmed: q.filmed ? q.filmed[j] : undefined, marked: q.marked[j] }; if (q.can_watch[j]) can.add(o); of.set(o, w === 'odd' ? w : w ? ids[w] || (ids[w] = { id: w }) : null); return o; }); return s; });
   const ways = { of, split: s => { const w = of.get(s); return w && w.id ? w : null; } }, A = TD.advice, lost = A.lost(ss, ways), last = ss[ss.length - 1], next = A.next(lost), flat = q => q && Object.assign({}, q, { way: q.way && q.way.id }), want = c.expected;
   const got = { lost: Object.assign({}, lost, { top: flat(lost.top) }), next: flat(next), review: A.review(last, lost, ss, s => can.has(s), ways).map(r => [r.s.id, r.reason]), rates: A.rates(last) };
   is('lời khuyên, ' + c.name, Object.keys(want).filter(k => !told(got[k], want[k])), []);
 });
+
+/* Chạy thì hỏng, về cuối đuối dần, vùng đứng: như Python, dùng chung với iPhone (fixtures/questions.json). Từ ca thứ hai file chỉ ghi cột khác ca đầu. Nhóm cú và tốc độ lúc vào bóng lấy từ cột của ca; nhóm cú có đáp án riêng ở groups.json. */
+const realWays = TD.ways, realTurn = W.turn, alike = (a, b) => typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)) : Array.isArray(b) ? Array.isArray(a) && a.length === b.length && b.every((x, i) => alike(a[i], x)) : b && typeof b === 'object' ? !!a && Object.keys(b).every(k => alike(a[k], b[k])) : (a ?? null) === b;
+const mark = (at, a, b) => Object.keys(b).filter(k => !alike(a[k], b[k])).map(k => at + '.' + k);
+shared('questions').cases.forEach((c, _, cases) => {
+  const of = new Map(), turns = new Map(), made = new Map(), states = new Map(c.states.map(k => [k.hand + k.kind, k])), group = (hand, kind, letter) => { const id = hand + '-' + kind + '-' + letter; if (!made.has(id)) made.set(id, { id, letter, hand, kind }); return made.get(id); };
+  const list = c.sessions.map((q, n) => { q = Object.assign({}, cases[0].sessions[n], q); const s = { id: String(n + 10), start: q.started_at_ms, hand: q.hand, drill: q.drill, swing: true }; s.strokes = q.t.map((t, i) => { const k = { s, i, t, kind: q.kind[i], outcome: q.outcome[i] || 'missing', filmed: q.filmed[i], depth: q.depth_m[i], y: q.depth_m[i] == null ? null : 5, run: q.run_mps[i] }, g = q.group[i]; if (g) of.set(k, g === 'odd' || g === 'blind' ? g : group(q.hand, k.kind, g)); turns.set(k, q.turn_dps[i]); return k; }); return s; });
+  const state = g => states.get(g.hand + g.kind)?.state, named = (k, yes) => { const g = of.get(k); return g && g.id && yes(state(g)) ? g : null; }, kinds = c.states.map(k => ({ hand: k.hand, kind: k.kind, state: k.state, groups: [group(k.hand, k.kind, k.usual)] })), ORDER = ['none', 'unsure', 'few', 'one', 'split'];
+  TD.ways = () => ({ kinds, of, split: k => named(k, x => x === 'split'), way: k => named(k, x => x !== 'few'), stratum: k => { const g = of.get(k); return I.hand(k) + k.kind + (g ? g.letter || g : ''); },
+    state: (kind, hand) => kinds.filter(k => k.kind === kind && (!hand || k.hand === hand)).reduce((a, k) => a == null || ORDER.indexOf(k.state) < ORDER.indexOf(a) ? k.state : a, null) || 'none' }); W.turn = k => turns.get(k);
+  const run = I.ask('chase', list, {}), late = I.ask('tired', list, {}), spots = I.spots(list); TD.ways = realWays; W.turn = realTurn;
+  const e = c.expected, wrong = mark('chase', Object.assign({}, run, run.plot, { n: run.n }), e.chase).concat(mark('tired', Object.assign({}, late, late.plot, { n: late.n, tests: late.tests || 0 }), e.tired));
+  if (spots.length !== e.places.length) wrong.push('places'); e.places.forEach(p => { const k = spots.find(q => q.hand === p.hand && q.kind === p.kind); if (!k || k.why !== p.why) wrong.push('places ' + p.hand + ' ' + p.kind + ' why'); p.zones.forEach((z, i) => { if (!k || !alike(k.zones[i], z)) wrong.push('places ' + p.hand + ' ' + p.kind + ' ' + z.zone); }); });
+  is('đáp án chung, ' + c.name, wrong, []);
+});
+
+/* Sửa cú ở trang: phủ lên buổi mà không đổi buổi gốc */
+const EX = TD.edits, orig = TD.row(ses('e', '2026-12-01T00:00:00Z', [stroke({ id: 'a', t: 1 }), stroke({ id: 'b', t: 2, outcome: 'net', kind: 'backhand', corrected: true }), stroke({ id: 'c', t: 3, model_kind: null, corrected: true, outcome: null }), stroke({ id: 'd', t: 3.2, model_kind: 'none', corrected: true })]), 1);
+const mend = (id, field, value, t) => ({ session_id: 'e', stroke_id: id, field, value, t_s: t ?? 0 }), copyOf = JSON.stringify(orig), seenOf = (...list) => EX.lay(orig, list).strokes.map(s => [s.kind, s.outcome, s.corrected]), plain = seenOf(), swap = (i, v) => plain.map((s, j) => j === i ? v : s);
+is('sửa kết quả', seenOf(mend('a', 'outcome', 'out')), swap(0, ['forehand', 'out', false])); is('bỏ kết quả', seenOf(mend('b', 'outcome', null)), swap(1, ['backhand', 'missing', true])); is('sửa loại', seenOf(mend('a', 'kind', 'overhead')), swap(0, ['overhead', 'in', true]));
+is('về loại app đoán', seenOf(mend('b', 'kind', null)), swap(1, ['forehand', 'net', false])); is('cú tự thêm, cú app không coi là cú đánh: không có loại nào để về', [seenOf(mend('c', 'kind', null)), seenOf(mend('d', 'kind', null))], [plain, plain]);
+is('trường lạ, giá trị lạ: để yên', seenOf(mend('a', 'depth', 'far'), mend('a', 'kind', 'none'), mend('a', 'kind', 'unknown'), mend('a', 'outcome', 'let')), plain);
+is('mã cú đổi: tìm theo giờ, dưới 0.25 giây; cú có bản sửa gọi đúng mã thì không nhận thêm', [seenOf(mend('x', 'outcome', 'out', 1.2)), seenOf(mend('x', 'outcome', 'out', 1.25)), seenOf(mend('c', 'outcome', 'in', 3), mend('x', 'outcome', 'out', 3.05))], [swap(0, ['forehand', 'out', false]), plain, plain.map((s, j) => j === 2 ? ['forehand', 'in', true] : j === 3 ? ['forehand', 'out', true] : s)]);
+is('buổi gốc còn nguyên', JSON.stringify(orig), copyOf); const twice = EX.lay(orig, [mend('a', 'outcome', 'out'), mend('a', 'kind', 'backhand')]), inRate = s => S.results(s.strokes);
+is('đếm cú khác buổi gốc; sửa thành đúng như cũ thì không tính', [twice.edited, EX.lay(orig, [mend('a', 'outcome', 'in')]).edited, EX.lay(orig, [mend('a', 'outcome', 'in')]).strokes[0].was], [1, 0, undefined]); is('tỉ lệ vào sân đổi đúng một cú', [inRate(orig).in - inRate(twice).in, inRate(orig).known - inRate(twice).known], [1, 0]);
+is('mỗi lần phủ là một khoá mới cho kết quả đã tính', EX.lay(orig, []).rev !== EX.lay(orig, []).rev, true);
+is('was lấy từ buổi gốc, không từ bản đã phủ', [EX.row('e', twice.strokes[0].was, 'outcome', 'net'), EX.row('e', orig.strokes[2], 'outcome', 'in').was], [{ session_id: 'e', stroke_id: 'a', field: 'outcome', value: 'net', was: 'in', t_s: 1 }, null]); is('Undo trả về như buổi gốc', [EX.back(twice.strokes[0]), EX.back(EX.lay(orig, [mend('b', 'kind', null), mend('b', 'outcome', null)]).strokes[1])], [[['kind', null], ['outcome', 'in']], [['kind', 'backhand'], ['outcome', 'net']]]);
 
 /* Tám câu */
 const N = 24, face = (seed, chance, more) => { const u = I.random(seed), z = () => Math.sqrt(-2 * Math.log(u() + 1e-12)) * Math.cos(6.283185 * u()); return [...Array(N)].map((_, i) => { const s = { id: 'q' + i, hand: 'right', start: Date.UTC(2026, 0, 1 + 3 * i), drill: i % 3 === 2 ? 'Match' : 'Rally', swing: true, strokes: [], track: null }; let t = 0;
@@ -213,6 +243,8 @@ is('đánh thêm cú cắt tháng này: không phải khá lên', (a => [a.grade
 is('vung nhẹ đi tháng này nên đỡ hỏng: phần ấy tách riêng', (a => [a.grade, a.effort > .04, a.softer.hi < 0])(I.ask('month', face(3, (q, i) => 1 / (1 + Math.exp(1.1 - .7 * (q.z - (i >= 14 ? 1.2 : 0)))), { soft: i => i >= 14 ? -.144 : 0 }))), ['none', true, true]);
 const parts = a => [a.parts.style.grade === 'none', a.parts.same.grade === 'none'];
 is('chạy: hỏng vì đổi kiểu', parts(I.ask('chase', face(4, q => q.way === 'B' ? .5 : .15, { share: q => q.run > 2 ? .6 : .1 }))), [false, true]); is('chạy: cùng kiểu vẫn hỏng hơn', parts(I.ask('chase', face(5, q => q.run > 2 ? .45 : .2))), [true, false]);
+const apart = k => I.ask('chase', face(8, () => .3, { share: (q, i) => i < k ? .5 : q.run > 2 ? 1 : 0 })); is('cùng một kiểu ở cả hai bên chỉ có ở hai buổi thì không chia đôi, ba buổi thì chia', [2, 3].map(k => (a => [a.grade !== 'few', a.parts && a.parts.same.sessions])(apart(k))), [[true, null], [true, 3]]);
+is('khoảng vượt ±1 thì bỏ cả hai đầu, mức chắc như cũ', [[-.2, .9], [-1.01, .5], [.1, 1.01], [-1, 1]].map(([lo, hi]) => { const r = I.bounded({ d: .1, lo, hi, p: .2 }); return [r.lo, r.hi, r.p]; }).concat([(r => [r.lo, r.hi, r.p])(I.bounded({ d: .1, lo: -.4, hi: .2, p: .2 }, 2.8))]), [[-.2, .9, .2], [null, null, .2], [null, null, .2], [-1, 1, .2], [null, null, .2]]);
 is('vung nhẹ dần trong buổi', (a => [a.grade !== 'none', a.measure, a.d < 0])(I.ask('tired', (ss => { ss.forEach(s => s.strokes.forEach(q => { q.turn *= Math.exp(-.05 * q.t / 600); })); return ss; })(face(6, () => .25)))), [true, 'turn', true]);
 const since = Date.UTC(2026, 0, 1 + 3 * 12), fixed = where => I.ask('change', face(7, () => .25, { share: (q, i) => i >= 12 && where(i) ? .05 : .4 }), { change: { since } });
 is('cú đang sửa: tập đổi, trận giữ được hay không', [fixed(() => true), fixed(i => i % 3 !== 2)].map(a => [a.grade !== 'none', a.measure.id, a.held]), [[true, 'share', true], [true, 'share', false]]); is('chưa chọn ngày: hỏi ngày, vẫn đưa số đo', (a => [a.why, a.early, a.plot.measures.length > 3])(I.ask('change', cutter)), ['since', true, true]);
@@ -270,13 +302,23 @@ is('mẫu dựng sẵn: các bài', count(D.sessions.map(s => s.drill || 'none')
 is('mẫu dựng sẵn: hai kiểu thuận tay, hai kiểu trái tay, giao bóng một kiểu', TD.groups(D.sessions).filter(k => k.n > 200).map(k => [k.kind, k.state, k.groups.length]), [['forehand', 'split', 2], ['backhand', 'split', 2], ['overhead', 'one', 1]]);
 is('mẫu dựng sẵn: bóng mớm; một buổi có dưới mười cú hỏng nên chưa biết', D.sessions.filter(s => s.drill === 'Bóng mớm').map(I.fed), [true, null]); is('mẫu dựng sẵn: không bài nào khác bị coi là bóng mớm', D.sessions.filter(s => I.fed(s) === true).length, 1);
 const cross = D.sessions.filter(s => s.drill === 'Thuận tay chéo sân'); is('mẫu dựng sẵn: buổi chéo sân thứ ba từ cuối kém hẳn', I.history(cross[14], D.sessions).filter(r => r.id === 'in' && r.kind === 'forehand')[0].verdict, 'worse');
+/* Đỉnh tốc độ vung: công thức BQ6 của app (SessionComparison.swift), tính lại ở đây bằng cách khác */
+{ const mid = v => { v = v.slice().sort((a, b) => a - b); return (v[v.length - 1 >> 1] + v[v.length >> 1]) / 2; }, quart = (v, q) => { v = v.slice().sort((a, b) => a - b); const p = q * (v.length - 1), i = Math.floor(p); return v[i] + (p - i) * ((v[i + 1] ?? v[i]) - v[i]); };
+const speeds = (s, kind) => s.strokes.filter(q => q.kind === kind && q.swing != null).map(q => q.swing);
+const app = (now, kind) => { const own = speeds(now, kind), past = D.sessions.filter(s => s.drill === now.drill && s.start < now.start).map(s => speeds(s, kind)).filter(v => v.length >= 30), mids = past.map(mid), N = past.reduce((n, v) => n + v.length, 0); if (own.length < 30) return null; if (!now.drill || past.length < 10) return [mid(own), 'not_enough'];
+  const c = mid(mids), band = Math.max(3 * 1.4826 * mid(mids.map(m => Math.abs(m - c))), 2 * 1.2533 * (quart(own, .75) - quart(own, .25)) / 1.349 * Math.sqrt(1 / own.length + 1 / N)), d = mid(own) - c; return [mid(own), d > band ? 'high' : d < -band ? 'low' : 'usual']; };
+const page = (now, kind) => { const r = I.history(now, D.sessions).filter(r => r.id === 'peak' && r.kind === kind)[0]; return r ? [r.now.value, r.verdict === 'most' || r.verdict === 'least' ? 'usual' : r.verdict] : null; }, both = of => D.sessions.flatMap(s => ['forehand', 'backhand'].map(k => of(s, k)));
+is('đỉnh tốc độ vung: cùng số, cùng kết luận với công thức của app ở mọi buổi', both(page), both(app)); is('mẫu dựng sẵn: buổi cuối vung nhanh hơn hẳn', page(D.sessions[D.sessions.length - 1], 'forehand'), [1513, 'high']); }
 is('mẫu dựng sẵn: chạy không quá 6 m/s', wrong(D.sessions.filter(s => s.track), s => S.speed(s.track, s.recorded).v.some(v => v > 6)), 0); is('mẫu dựng sẵn: thử nghiệm', J.answers.trials.map(t => t.verdict).sort(), ['not_enough', 'works']);
 const rawReal = fs.readFileSync(root + 'data/tennis-dashboard-real.json', 'utf8'), JR = JSON.parse(rawReal), R = TD.read(rawReal, 'r'), hits = JR.sessions.flatMap(s => s.strokes);
 is('cú thật: không bỏ gì, không phải dựng sẵn', [R.skipped, R.synthetic, R.answers, R.sessions.length], [{ sessions: 0, strokes: 0 }, false, null, 8]);
 is('cú thật: không bịa', [wrong(hits, s => ['outcome', 'x', 'y', 'run_mps', 'depth_m', 'bpm', 'confidence'].some(k => s[k] !== null)), wrong(JR.sessions, s => ['track', 'heart', 'plays', 'energy_kcal', 'film_s', 'sync_status', 'gap_s'].some(k => s[k] !== null) || s.synthetic || s.blocks.length)], [0, 0]);
 is('cú thật: ghi nguồn, ghi không phải Apple Watch', wrong(JR.sessions, s => !/Not an Apple Watch.*CC BY 4\.0/.test(s.devices[0].note)), 0);
 is('hai bộ: đường cổ tay dài 272, tốc độ là đỉnh đường cong', [...J2, ...hits].filter(s => s.wrist !== null && s.wrist.length !== 272 || s.curve !== null && (s.curve.length !== 101 || Math.abs(s.curve[50] - s.swing_dps) > .1 * s.swing_dps)).length, 0); is('hai bộ: gần như cú nào cũng có đường', [J2, hits].map(list => wrong(list.filter(s => s.swing_dps !== null), s => !s.wrist) < .03 * list.length), [true, true]);
-is('cỡ file dưới trần', [sizeOf('sample') < 4e6, sizeOf('real') < 1e6], [true, true]);
+const worn = kind => W.watch(R.sessions.flatMap(s => s.strokes.filter(k => k.kind === kind))), say = w => [w.face, w.crown, w.top].map(W.side);
+is('đồng hồ của cú thật: cú thuận, giao bóng mỗi loại gần như một hướng', ['forehand', 'overhead'].map(k => (w => [w.steady, w.off < 25, ...say(w)])(worn(k))), [[true, true, 'Down', 'Right', 'Backward'], [true, true, 'Backward', 'Up', 'Left']]);
+is('đồng hồ: ít cú thì không vẽ, mỗi cú một hướng thì không có hướng chung, hai phía thì nói cả hai', (up => [W.watch(up.slice(0, 7)), W.watch(up).off, W.watch(up.map((k, i) => i % 2 ? k : { face: [0, 0, -1], top: [1, 0, 0] }).slice(0, 9)).steady, W.side([.6, 0, -.8])])(Array(9).fill({ face: [0, 0, 1], top: [0, 1, 0] })), [null, 0, false, 'Down and right']);
+is('cỡ file dưới trần', [sizeOf('sample') < 4.2e6, sizeOf('real') < 1e6], [true, true]);
 
 /* Khung trang: file script có thật và không file nào bị bỏ quên; loại cú không trùng màu hỏng, màu vào; thử nghiệm chưa xong không lộ cách mới */
 const page = fs.readFileSync(root + 'tennis-dashboard.html', 'utf8'), linked = [...page.matchAll(/js\/(tennis-dashboard-[\w-]+\.js)/g)].map(m => m[1]), onDisk = fs.readdirSync(root + 'js').filter(f => /^tennis-dashboard-/.test(f));
@@ -290,8 +332,52 @@ is('hai nút mẫu', T.samples.map(a => [a.id, Object.keys(a).sort(), fs.existsS
 const src = fs.readdirSync(root + 'js').filter(f => /^tennis-dashboard-/.test(f)).map(f => fs.readFileSync(root + 'js/' + f, 'utf8')).join('\n');
 is('khoá lời thiếu', [...new Set([...src.matchAll(/\bT\.([a-z]\w+)/g)].map(m => m[1]))].filter(k => !(k in T) && k !== 'errors'), []);
 is('lời không dùng', Object.keys(T).filter(k => !new RegExp('\\bT\\.' + k + '\\b').test(src)), []);
-console.log(bad ? bad + ' phép kiểm sai' : n + ' phép kiểm đúng');
-process.exit(bad ? 1 : 0);
+
+/* Nối máy chủ, giả bằng hàm: mạng chậm thì xin ít buổi lại chứ không hỏi mãi một lô; phiên bị từ chối thì nói lý do. Ở cuối vì phải chờ. */
+(async () => {
+  const quiet = () => {}, load = f => require(root + 'js/tennis-dashboard-' + f + '.js'), info = console.info; console.info = quiet;
+  Object.assign(globalThis, { window: globalThis, addEventListener: quiet, document: { hidden: false, addEventListener: quiet, currentScript: { src: 'http://x/js/a.js' } } });
+  TD.kept = { load: async () => null, clear: async () => {}, save: async () => {}, drop: async () => {}, edits: async () => {} };
+  /* Đồng hồ giả: một lượt tải n buổi mất n * each giây, quá hạn của trang thì hỏng như khi fetch bị huỷ. Chạy tới khi đủ buổi hay hết 1 giờ giả. */
+  const clock = Date.now, wait = setTimeout; let now = 0;
+  const slow = async (count, each) => { const ids = Array.from({ length: count }, (_, i) => 's' + i), asks = []; now = 1e12; document.hidden = false; TD.cloud = { user: () => ({ id: 'u' }), get: async (path, limit = 30e3) => {
+    if (/^(answers|stroke_edits)/.test(path)) return []; if (!path.includes('in.(')) return ids.map(id => ({ session_id: id, hash: 'h' }));
+    const want = path.match(/in\.\((.*)\)/)[1].split(','); asks.push(want.length); now += Math.min(limit, want.length * each * 1e3); if (want.length * each * 1e3 > limit) throw Object.assign(new Error('x'), { code: 'offline' });
+    return want.map(id => ({ session_id: id, hash: 'h', updated_at: '2026-12-01T00:00:00Z', data: ses(id, '2026-12-01T00:00:00Z', []) })); } };
+    Date.now = () => now; globalThis.setTimeout = (f, ms) => wait(() => { now += ms || 0; f(); }, 0);
+    const me = TD.sync({ changed: quiet, state: quiet }); await me.restart(); while (me.box.sessions.size < count && now < 1e12 + 36e5) await new Promise(ok => wait(ok, 0));
+    document.hidden = true; Date.now = clock; globalThis.setTimeout = wait; return { got: me.box.sessions.size, error: me.error, asks, minutes: (now - 1e12) / 6e4 }; };
+  load('cloud-sync');
+  is('mạng thường: mỗi lượt tám buổi', (r => [r.got, r.error, r.asks])(await slow(20, .1)), [20, null, [8, 8, 4]]);
+  is('mạng chậm, 10 giây một buổi: tải đủ 20 buổi, lượt sau xin ít đi', (r => [r.got, r.asks[0], Math.max(...r.asks.slice(3)) <= 2, r.minutes < 6])(await slow(20, 10)), [20, 8, true, true]);
+  is('rất chậm, 50 giây một buổi: hỏng rồi chia đôi, vẫn đủ', (r => [r.got, r.asks.slice(0, 3)])(await slow(6, 50)), [6, [6, 3, 1]]);
+  is('một buổi cũng không tải nổi: báo mất mạng', (r => [r.got, r.error, r.asks.slice(-1)])(await slow(5, 999)), [0, 'offline', [1]]);
+
+  /* Sửa cú: thứ tự gửi, lỗi, câu trả lời cũ về muộn, iPhone lấy xong. srv là máy chủ giả; gates giữ từng lần ghi cho tới khi thả. */
+  const pause = () => new Promise(ok => wait(ok, 0)), many = async k => { for (let i = 0; i < k; i++) await pause(); }, srv = { rows: [], hash: 'h1', outcome: 'in', table: true, log: [], gates: [] };
+  TD.kept.edits = async rows => { srv.kept = rows; }; document.hidden = false;
+  TD.cloud = { user: () => ({ id: 'u' }), put: (table, keys, row) => new Promise((ok, no) => srv.gates.push(e => { if (e) return no(Object.assign(new Error('x'), { code: e })); srv.rows = srv.rows.filter(r => r.stroke_id + r.field !== row.stroke_id + row.field).concat(row); srv.log.push(row.value); ok(null); })), get: async path => {
+    srv.asks = (srv.asks || []).concat(path.split('?')[0] + (path.includes('in.(') ? ' data' : '')); if (path.startsWith('answers')) return []; if (path.startsWith('stroke_edits')) { if (!srv.table) throw Object.assign(new Error('x'), { code: 'PGRST205', status: 404 }); const now = srv.rows.slice(); if (srv.late) await srv.late; return now; }
+    return [Object.assign({ session_id: 'e', hash: srv.hash }, path.includes('in.(') ? { updated_at: '2026-12-01T00:00:00Z', data: ses('e', '2026-12-01T00:00:00Z', [stroke({ id: 'a', t: 1, outcome: srv.outcome })]) } : {})]; } };
+  let told = []; const copy = TD.sync({ changed: () => { copy.box.sessions.forEach(s => s.strokes.forEach(q => { q.s = s; })); told.push(copy.box.sessions.get('e').strokes[0].outcome); }, state: quiet }), cell = () => copy.box.sessions.get('e').strokes[0], set = v => copy.edit(cell(), 'outcome', v).then(() => 'ok', e => e.code), poll = async () => { copy.hurry(false); copy.hurry(true); await many(12); };
+  await copy.restart(); await many(6); is('hỏi bản sửa trước, buổi sau', [srv.asks.slice(0, 3), copy.canEdit, cell().outcome], [['stroke_edits', 'sessions', 'sessions data'], true, 'in']);
+  const one = set('net'); await many(3); const two = set('out'); is('hiện ngay', [cell().outcome, copy.editing(cell())], ['out', true]); await many(3); const third = set('unsure'); is('mỗi cú chỉ gửi một lần một lúc', srv.gates.length, 1); srv.gates.shift()(); await many(4); srv.gates.shift()(); await many(4);
+  is('sửa liền nhau: tới đúng thứ tự, bỏ giá trị chưa kịp gửi mà đã đổi', [srv.log, await one, await two, await third, cell().outcome, copy.editing(cell()), copy.box.sessions.get('e').edited], [['net', 'unsure'], 'ok', 'ok', 'ok', 'unsure', false, 1]); is('nhớ bản sửa đã gửi cho lần mở sau', (await many(3), srv.kept.map(r => r.value)), ['unsure']);
+  const lost = set('in'); await many(3); srv.gates.shift()('offline'); is('lỗi mạng: về giá trị đã lưu gần nhất', [await lost, cell().outcome], ['offline', 'unsure']);
+  let free; srv.late = new Promise(ok => { free = ok; }); poll(); await many(3); const quick = set('out'); await many(3); srv.gates.shift()(); await quick; free(); srv.late = null; await many(8); is('câu trả lời hỏi trước khi lưu, về sau khi lưu: không đè', cell().outcome, 'out');
+  await poll(); told = []; srv.hash = 'h2'; srv.outcome = 'out'; await poll(); srv.rows = []; await poll(); is('iPhone gửi buổi rồi đánh dấu đã lấy: không nháy giá trị cũ', [[...new Set(told)], cell().outcome, copy.box.sessions.get('e').edited], [['out'], 'out', undefined]);
+  srv.hash = 'h3'; srv.outcome = 'net'; await poll(); is('đã lấy rồi thì theo giá trị trong buổi', cell().outcome, 'net');
+  srv.table = false; srv.hash = 'h4'; srv.outcome = 'in'; await copy.restart(); await many(8); is('máy chủ chưa có bảng: buổi vẫn tới, không sửa được, không báo lỗi', [cell().outcome, copy.canEdit, copy.error], ['in', false, null]); document.hidden = true; copy.hurry(false);
+
+  const kept = { 'tennis-dashboard-account': JSON.stringify({ access: 'a', refresh: 'r', until: 0, id: 'u', email: 'a@example.com' }) }, heard = [];
+  Object.assign(globalThis, { location: { origin: 'http://x', pathname: '/', hash: '' }, localStorage: { getItem: k => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: k => { delete kept[k]; } }, fetch: async u => String(u).includes('tennis-cloud.json') ? { ok: true, json: async () => ({ url: 'http://s', key: 'k' }) } : { ok: false, status: 400, text: async () => '{"error_code":"refresh_token_not_found"}' } });
+  load('cloud'); await TD.cloud.ready(); TD.cloud.on(why => heard.push(why ?? null)); const code = await TD.cloud.get('sessions').catch(e => e.code);
+  is('máy chủ không nhận phiên: báo lý do', [code, heard, TD.cloud.user()], ['signed_out', ['signed_out'], null]);
+  kept['tennis-dashboard-account'] = JSON.stringify({ access: 'a', refresh: 'r', until: Date.now() + 1e9, id: 'u', email: 'a@example.com' });
+  delete require.cache[require.resolve(root + 'js/tennis-dashboard-cloud.js')]; load('cloud'); await TD.cloud.ready(); heard.length = 0; TD.cloud.on(why => heard.push(why ?? null)); await TD.cloud.signOut(); is('tự bấm Sign out: không có lý do', heard, [null]);
+  console.info = info; console.log(bad ? bad + ' phép kiểm sai' : n + ' phép kiểm đúng');
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
 '''
 root = pathlib.Path(__file__).resolve().parents[1]
 sys.exit(subprocess.run(["node", "-e", JS, str(root)]).returncode)

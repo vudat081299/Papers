@@ -38,8 +38,6 @@ extension CaptureModel {
         var hasFilmed: Bool
         /// What the player should know about the film.
         var note: String?
-        /// The Watch's own session, which the film is joined with later.
-        var watchSessionID: String?
         /// The trial that was played, and how many of its blocks in this film.
         var trial: PlayedTrial?
     }

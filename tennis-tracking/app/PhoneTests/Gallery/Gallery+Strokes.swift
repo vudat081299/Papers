@@ -34,6 +34,12 @@ extension Gallery {
         GalleryPage("stroke-recorded", seconds: 3) { data in detail(await data.review(data.filmed)) { $0.outcome != nil } },
         GalleryPage("stroke-wide", isWide: true, seconds: 3) { data in detail(await data.review(data.filmed)) { _ in true } },
         GalleryPage("stroke-watch-only", seconds: 3) { data in detail(await data.review(data.long)) { _ in true } },
+        GalleryPage("stroke-from-web", seconds: 3) { data in
+            let model = ReviewModel(app: try await data.elsewhere([data.filmed]), sessionID: data.filmed.id)
+            await model.load()
+            return detail(model) { $0.outcome != nil }
+        },
+        GalleryPage("stroke-clash", seconds: 3) { data in detail(try await data.clashing(data.filmed)) { $0.outcome != nil } },
         GalleryPage("stroke-among-earlier", seconds: 3) { data in
             let model = await data.review(data.long)
             detail(model) { $0.id == model.items.last { $0.kind == .forehand }?.id }
@@ -152,7 +158,7 @@ private struct RowSheet: View {
 private struct CurveSheet: View {
     private var notes: [String] {
         let states: [(StrokeGroups.State, Int, Bool)] = [(.split, 1316, false), (.unsure, 84, false), (.one, 78, true), (.few, 25, true), (.few, 1, true)]
-        return (states.map { SwingCompany.Standing.group(letter: "A", state: $0.0, count: $0.1, isOnly: $0.2) } + [.odd, .noJolt, .noPath]).map { SwingCompany($0).note(.forehand) }
+        return (states.map { SwingCompany.Standing.group(letter: "A", state: $0.0, count: $0.1, isOnly: $0.2) } + [.odd, .noJolt, .noPath, .tooLong]).map { SwingCompany($0).note(.forehand) }
     }
 
     var body: some View {

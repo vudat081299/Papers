@@ -44,12 +44,6 @@ extension CloudClient {
         _ = try await call("PUT", "/auth/v1/user", body: body, as: account.userID)
     }
 
-    /// Only of this phone. Without a network the server keeps a login that nobody has any more.
-    func signOut(_ userID: String) async {
-        _ = try? await call("POST", "/auth/v1/logout", query: [.init(name: "scope", value: "local")], as: userID)
-        forget()
-    }
-
     /// The account and every row of it.
     func deleteAccount(_ userID: String) async throws {
         _ = try await call("POST", "/rest/v1/rpc/delete_account", body: Data("{}".utf8), as: userID)

@@ -246,6 +246,7 @@ const compare = {
       if (column.primary !== /\bPK\b/.test(f.key || '')) wrong(`${id}.${f.name}`, 'khoá chính lệch với schema.sql');
       if (column.foreign !== /\bFK\b/.test(f.key || '')) wrong(`${id}.${f.name}`, 'khoá ngoại lệch với schema.sql');
     }
+    if (!table.has('data')) return;
     const shape = new RegExp(`constraint ${check.table}_shape check \\(([\\s\\S]*?)\\);`).exec(text(SCHEMA)), limit = (name) => (s.fields.find((f) => f.name === name) || {}).limit || '';
     if (!shape) { if (limit('data') || table.has('data')) wrong(id, 'schema.sql không còn constraint _shape'); return; }
     const characters = /hash ~ '\^\[0-9a-f\]\{(\d+)\}\$'/.exec(shape[1]), bytes = /octet_length\(data::text\) <= (\d+)/.exec(shape[1]);
@@ -284,11 +285,12 @@ function tables() {
   const found = new Map();
   for (const [, name, body] of text(SCHEMA).matchAll(/create table if not exists public\.(\w+) \(\n([\s\S]*?)\n\);/g)) {
     const columns = new Map(), together = (/^\s*primary key \(([^)]+)\)/m.exec(body) || [, ''])[1].split(',').map((c) => c.trim());
+    const linked = (/^\s*foreign key \(([^)]+)\)/m.exec(body) || [, ''])[1].split(',').map((c) => c.trim());
     for (const line of body.split('\n')) {
       const m = /^\s*(\w+)\s+(\w+)(.*)$/.exec(line);
-      if (!m || m[1] === 'primary') continue;
+      if (!m || m[1] === 'primary' || m[1] === 'foreign') continue;
       const primary = /primary key/.test(m[3]) || together.includes(m[1]);
-      columns.set(m[1], { type: m[2], nullable: !primary && !/not null/.test(m[3]), primary, foreign: /references/.test(m[3]) });
+      columns.set(m[1], { type: m[2], nullable: !primary && !/not null/.test(m[3]), primary, foreign: /references/.test(m[3]) || linked.includes(m[1]) });
     }
     found.set(name, columns);
   }

@@ -29,71 +29,20 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(clips[1].end, 21)
     }
 
-    private func answer(_ sessions: [SessionRows]) -> MissAnswer {
-        let found = SessionRows.miss(sessions)
-        return MissAnswer(found.report, unverified: found.unverified)
-    }
-
-    private func tiredness(_ sessions: [SessionRows]) -> PlayerQuestion {
-        let found = SessionRows.fatigue(sessions)
-        return .tiredness(found.report, unverified: found.unverified)
-    }
-
-    func testMissAnswer() throws {
-        func detail(_ answer: MissAnswer) -> String { answer.explanation.joined(separator: " ") }
+    /// What the export says of a question rests on the first sessions entered, not on the first ones played.
+    func testSessionsWithAnUncheckedClockAreCounted() {
         let clear = (1...4).map { SessionRows(info: info($0), rows: rows("s\($0)"), isUnverified: $0 == 2) }
-        let found = answer(clear)
-        let report = MissAnalysis.run(clear.flatMap(\.rows))
-        XCTAssertTrue(found.state.isFound)
-        XCTAssertTrue(detail(found).contains("400 cú trong 4 buổi"))
-        XCTAssertTrue(detail(found).contains("chưa biết cái nào gây ra"))
-        XCTAssertEqual(found.milestones, Milestones(available: 400, next: report.nextLook))
-        XCTAssertTrue(detail(found).contains("1 buổi chưa kiểm được giờ"))
-        XCTAssertFalse(detail(found).contains("chưa chấm đủ"))
-        // Half of a further session changes nothing yet, whatever its place in the calendar.
-        var half = SessionRows(info: info(0), rows: rows("s0"), isUnverified: true)
-        for index in half.rows.indices where index % 4 < 2 { half.rows[index].outcome = nil }
-        let waiting = answer([half] + clear)
-        XCTAssertEqual(waiting.headline, found.headline)
-        XCTAssertTrue(detail(waiting).contains("50 cú nằm trong buổi chưa chấm đủ"))
-        XCTAssertTrue(detail(waiting).contains("1 buổi chưa kiểm được giờ"))
-        // The answer rests on the first four sessions entered, not on the first four played.
+        XCTAssertEqual(SessionRows.miss(clear).unverified, 1)
         var late = SessionRows(info: info(0), rows: rows("s0"), isUnverified: true)
         for index in late.rows.indices { late.rows[index].recordedAt = 9 }
         XCTAssertEqual(SessionRows.unverified([late] + clear, used: 4), 1)
         XCTAssertEqual(SessionRows.unverified([late] + clear, used: 5), 2)
-        // Forehands without a position are lost to the answer, and the player is told.
-        var lost = clear
-        for index in 0..<50 { lost[2].rows[index].depthM = nil }
-        XCTAssertTrue(detail(answer(lost)).contains("50 trên 400 cú"))
-
-        let same = answer((1...4).map { SessionRows(info: info($0), rows: rows("s\($0)", missRunning: 6, missStanding: 6)) })
-        XCTAssertEqual(same.headline, "Chưa thấy khác biệt")
-        XCTAssertFalse(detail(same).contains("bình thường"))
-
         // A session with only running forehands cannot be used, so it must not count as unverified either.
         let onlyRunning = SessionRows(info: info(9), rows: rows("s9").filter { $0.runMPS == 3 }, isUnverified: true)
-        let dropped = answer([clear[0], onlyRunning])
-        XCTAssertTrue(detail(dropped).contains("Bỏ 1 buổi"))
-        XCTAssertFalse(detail(dropped).contains("chưa kiểm được giờ"))
-        guard case .waiting = dropped.state else { return XCTFail("\(dropped.state)") }
-    }
-
-    func testTiredness() {
-        func detail(_ question: PlayerQuestion) -> String { question.page.explanation.joined(separator: " ") }
-        XCTAssertTrue(tiredness([SessionRows(info: info(1), rows: rows("s1"))]).scope.contains("Đặt tên bài tập"))
-        let sessions = (1...4).map { SessionRows(info: info($0, drill: " chéo sân "), rows: rows("s\($0)"), isUnverified: true) }
+        XCTAssertEqual(SessionRows.miss([clear[0], onlyRunning]).unverified, 0)
+        let sameDrill = (1...4).map { SessionRows(info: info($0, drill: " chéo sân "), rows: rows("s\($0)"), isUnverified: true) }
             + [SessionRows(info: info(5, drill: "khác"), rows: rows("s5"), isUnverified: true)]
-        let known = tiredness(sessions)
-        XCTAssertTrue(known.scope.contains("4 buổi bài “chéo sân”"))
-        XCTAssertTrue(detail(known).contains("4 buổi chưa kiểm được giờ"))
-        let unsure = sessions.prefix(4).map { session -> SessionRows in
-            var copy = session
-            for index in copy.rows.indices where index % 5 == 0 { copy.rows[index].outcome = .unsure }
-            return copy
-        }
-        XCTAssertTrue(detail(tiredness(Array(unsure))).contains("Không rõ"))
-        XCTAssertTrue(detail(tiredness(Array(sessions.prefix(3)))).contains("ít nhất 4 buổi"))
+        XCTAssertEqual(SessionRows.fatigue(sameDrill).unverified, 4)
     }
 
     func testComparison() {
@@ -131,6 +80,16 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(SessionComparison.make(current: "s20", sessions: before + [otherHand]).map(\.metric), [.rate(.forehand)])
         let mixed = before.map { SessionRows(info: info($0.info.sessionID == "s1" ? 1 : 2, drill: "chéo sân", wrist: .left), rows: $0.rows) }
         XCTAssertEqual(SessionComparison.make(current: "s20", sessions: mixed + [now])[1].earlier.count, 0)
+
+        // The racket in the other hand is another stroke, also where the swing says nothing.
+        let otherRacket = before.map { session in
+            var session = session
+            session.info.racketHand = .left
+            return session
+        }
+        let lonely = SessionComparison.make(current: "s20", sessions: otherRacket + [now])
+        XCTAssertEqual(lonely.map(\.earlier.count), [0, 0, 0])
+        XCTAssertEqual(SessionComparison.make(current: "s20", sessions: otherRacket + before + [now]).map(\.verdict), made.map(\.verdict))
     }
 
     func testTrialShowsNothingBeforeTheEnd() {

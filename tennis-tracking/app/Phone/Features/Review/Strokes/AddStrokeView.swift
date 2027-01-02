@@ -70,6 +70,7 @@ struct AddStrokeView: View {
             }
         }
         .buttonStyle(.primary)
+        .disabled(model.isAdding)
     }
 
     private func read() async {

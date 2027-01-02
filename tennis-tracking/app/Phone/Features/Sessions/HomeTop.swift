@@ -25,20 +25,26 @@ struct HomeMenu: View {
 /// Which session the top of the page is about. The words open it.
 @MainActor
 struct HomeHeading: View {
+    struct Removal {
+        let title: String
+        let symbol: String
+        let action: () -> Void
+    }
+
     let eyebrow: String
     let title: String
     var sources = DataSources(hasWatch: true, hasVideo: true)
     /// `nil` when nobody is signed in.
     var cloud: CloudMark?
     /// Offered after a long press.
-    var onDelete: (() -> Void)?
+    var removal: Removal?
     let menu: HomeMenu
     let onOpen: () -> Void
 
-    /// One text, so that it breaks like one for very large letters.
+    /// One text, so that it breaks like one for very large letters. The cloud goes first, where it is never left alone on a line.
     private var line: Text {
         guard let cloud else { return Text(eyebrow) }
-        return Text(eyebrow) + Text(" · ") + Text(Image(systemName: cloud.symbol)) + Text(" \(cloud.text)")
+        return Text(Image(systemName: cloud.symbol)) + Text(" " + [cloud.remark, eyebrow].compactMap { $0 }.joined(separator: " · "))
     }
 
     var body: some View {
@@ -57,7 +63,7 @@ struct HomeHeading: View {
             .buttonStyle(.plain)
             .accessibilityLabel(([eyebrow, title, cloud?.text].compactMap { $0 } + sources.missing).joined(separator: ", "))
             .accessibilityHint("Mở buổi này")
-            .contextMenu { if let onDelete { Button("Xoá cả buổi", systemImage: "trash", role: .destructive, action: onDelete) } }
+            .contextMenu { if let removal { Button(removal.title, systemImage: removal.symbol, role: .destructive, action: removal.action) } }
             menu
         }
         .padding(.horizontal, Space.page)

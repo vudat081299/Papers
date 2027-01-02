@@ -35,14 +35,14 @@
   F.lost = function (card, a, st) {
     var top = a.top, spots = top && top.scope === 'way' ? [] : TD.insight.spots(st.all).filter(function (k) { return k.cells.some(function (c) { return c.rate != null; }); });
     if (!spots.length) return groups(card, a);
-    U.spots(card.stage).update(spots, top && top.zone ? { kind: top.kind, zone: top.zone } : null);
+    U.spots(card.stage).update(spots, top && top.zone ? top : null);
     card.note(U.T.ask.lost.see);
     return {};
   };
   function groups(card, a) {
     var V = U.V, all = a.plot.cells, big = all.filter(function (c) { return c.n >= MIN; }), rows = (big.length ? big : all).slice().sort(function (x, y) { return y.rate - x.rate; });
     var most = Math.max.apply(null, rows.map(function (c) { return c.n; }));
-    function name(c) { return U.KIND[c.kind].label + (c.zone ? ' · ' + U.ZONE[c.zone].toLowerCase() : c.way ? ' · ' + U.swingName({ group: c.way }) : ''); }
+    function name(c) { return U.askKind(c, a.hands) + (c.zone ? ' · ' + U.ZONE[c.zone].toLowerCase() : c.way ? ' · ' + U.swingName({ group: c.way }) : ''); }
     P.sized(card.stage, function (host, w) {
       var thin = w < 560, left = thin ? 0 : 236, right = thin ? 0 : 128, ROW = thin ? 50 : 36, BAR = 16;
       var svg = V.svg(host, { w: w, h: rows.length * ROW + 4, label: 'Missed strokes by group' }), x = V.linear([0, most], [0, w - left - right]);
@@ -106,12 +106,12 @@
       [['Standing', p.stand, p.stand.rate], ['Running', p.run, parts.length ? p.stand.rate : p.run.rate]].forEach(function (r, i) {
         var y = i * H + 24, end = r[2];
         P.strong(svg, 0, left ? y + 17 : y - 6, r[0], 'start'); P.mute(svg, left ? 0 : 70, left ? y + 32 : y - 6, U.count(r[1].n, 'stroke'), 'start');
-        P.bar(svg, left, y, x(end) - left, 24, MISS, .4);
+        P.bar(svg, left, y, x(end) - left, 24, 'var(--td-miss-soft)');
         if (i) parts.forEach(function (s) { P.bar(svg, x(end) + 2, y, x(end + s.d) - x(end) - 2, 24, V.css(s.color)); end += s.d; });
         P.strong(svg, x(end) + 8, y + 17, U.pct(end), 'start');
       });
     });
-    P.legend(card, [{ label: 'Missed', kind: 'dot', color: 'viz-hot' }].concat(parts.map(function (s) { return { label: s.label, kind: 'dot', color: s.color }; })));
+    P.legend(card, [{ label: 'Missed', kind: 'dot', color: 'td-miss-soft' }].concat(parts.map(function (s) { return { label: s.label, kind: 'dot', color: s.color }; })));
     return {};
   };
 
@@ -158,24 +158,31 @@
   };
 
   /* 8. Mỗi 10 phút một chấm, so với 10 phút đầu */
-  F.tired = function (card, a) {
-    var V = U.V, NAME = { miss: 'Missed', turn: 'Swing speed', main: 'Usual swing' }, bins = a.plot.bins, ids = a.plot.measures.map(function (m) { return m.id; }), now = a.measure || ids[0], host;
-    if (ids.length > 1) card.tools.replaceChildren(U.seg('Measure', ids.map(function (id) { return [id, NAME[id]]; }), now, function (v) { now = v; draw(); }));
+  F.tired = function (card, a, st, again, tell) {
+    var V = U.V, NAME = { miss: 'Missed', turn: 'Speed into the ball', main: 'Usual swing' }, bins = a.plot.bins, ids = a.plot.measures.map(function (m) { return m.id; }), now = a.measure || ids[0], host;
+    if (ids.length > 1) card.tools.replaceChildren(U.seg('Measure', ids.map(function (id) { return [id, NAME[id]]; }), now, function (v) { now = v; draw(); if (a.grade !== 'few') tell(own(v)); }));
+    /** Câu trả lời của riêng số đo đang xem: lời phải đi cùng hình. */
+    function own(id) {
+      var m = a.plot.measures.filter(function (q) { return q.id === id; })[0];
+      return id === a.measure ? a : Object.assign({}, a, m, { id: 'tired', measure: id, one: true, same: null, from: null, mixed: id === 'miss' ? null : a.mixed });
+    }
     function signed(t) { var v = Math.round(t * 100); return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + (now === 'turn' ? '%' : ''); }
+    function at(b) { var c = b.change[now], f = now === 'turn' ? U.turnShare : Number; return { d: f(c.d), lo: c.lo == null ? null : f(c.lo), hi: c.hi == null ? null : f(c.hi) }; }
     function draw() {
       host.replaceChildren();
       var got = bins.filter(function (b) { return b.change[now]; }), color = now === 'miss' ? MISS : 'var(--c5)';
-      var far = Math.max(.05, Math.max.apply(null, got.map(function (b) { var c = b.change[now]; return Math.max(Math.abs(c.lo), Math.abs(c.hi)); })) * 1.08);
+      var far = Math.max(.05, Math.max.apply(null, got.map(function (b) { var c = at(b); return Math.max(Math.abs(c.d), Math.abs(c.lo), Math.abs(c.hi)); })) * 1.08);
       var svg = V.svg(host, { w: V.innerW(host, 200, 1100), h: 290, label: NAME[now] + ' against the first ten minutes' }), f = V.frame(svg, { m: { t: 14, r: 12, b: 46, l: 58 } });
       var x = V.linear([0, bins.length * 10], [f.x0, f.x1]), y = V.linear([-far, far], [f.y0, f.y1]);
       V.axes(svg, { x: null, y: y, frame: f, yTicks: 5, fmtY: signed });
       P.line(svg, f.x0, y(0), f.x1, y(0), 'var(--c-axis)');
-      V.el('path', { d: 'M' + got.map(function (b) { return x(b.from + 5) + ' ' + y(b.change[now].d); }).join('L'), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-opacity': .5 }, svg);
+      V.el('path', { d: 'M' + got.map(function (b) { return x(b.from + 5) + ' ' + y(at(b).d); }).join('L'), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-opacity': .5 }, svg);
       bins.forEach(function (b) { P.mute(svg, x(b.from + 5), f.y0 + 18, b.from + '–' + b.to); });
       got.forEach(function (b) {
-        var c = b.change[now], g = V.el('g', null, svg);
+        var c = at(b), g = V.el('g', null, svg);
         P.title(g, 'Minutes ' + b.from + '–' + b.to + ', ' + U.count(b.n, 'stroke'));
-        P.whisker(g, x(b.from + 5), y(c.lo), y(c.hi), color); P.dot(g, x(b.from + 5), y(c.d), 5.5, color, b.from === 0);
+        if (c.lo != null) P.whisker(g, x(b.from + 5), y(c.lo), y(c.hi), color);
+        P.dot(g, x(b.from + 5), y(c.d), 5.5, color, b.from === 0);
       });
       P.mute(svg, (f.x0 + f.x1) / 2, f.y0 + 38, 'minutes into the session');
     }

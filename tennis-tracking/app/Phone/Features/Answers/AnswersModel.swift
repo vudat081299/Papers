@@ -19,26 +19,29 @@ final class AnswersModel {
 
     private(set) var results: Results?
     @ObservationIgnored let app: AppModel
+    @ObservationIgnored private let strokes: SeasonStrokes
 
-    init(app: AppModel) { self.app = app }
+    init(app: AppModel) {
+        self.app = app
+        strokes = SeasonStrokes(library: app.library)
+    }
 
     func load() async {
         let sessions = await app.allRows()
-        let results = await Self.results(sessions, app.advice(sessions))
+        let results = await Self.results(sessions, strokes.season(sessions))
         if !Task.isCancelled { self.results = results }
     }
 
-    /// `sessions`: oldest first.
-    nonisolated static func results(_ sessions: [SessionRows], _ advice: SeasonAdvice) async -> Results {
-        let (report, unverified) = SessionRows.miss(sessions)
-        let tiredness = SessionRows.fatigue(sessions)
-        let miss = MissAnswer(report, unverified: unverified, time: TimeToAnswer(sessions, goal: report.nextLook ?? TennisConfig.missMinTotal))
+    /// `sessions`: oldest first. Not on the main actor: it goes through every stroke many times.
+    nonisolated static func results(_ sessions: [SessionRows], _ season: SeasonStrokes.Season) async -> Results {
+        let advice = SeasonAdvice(sessions, ways: season.adviceWays)
+        let questions = SeasonQuestions(season.sessions, ways: season.ways)
         let missed = MissedForehands(sessions)
         return Results(lost: LostAnswer(advice.lost), practice: advice.practice, needed: advice.lost.needed, missed: missed, toRecord: toRecord(sessions), questions: [
             .placesOfMisses(sessions),
-            .running(miss, missed),
+            .running(questions.chase(), sessions, missed),
             .usualPlace(sessions),
-            .tiredness(tiredness.report, unverified: tiredness.unverified),
+            .tiredness(questions.tired()),
             .lastSession(sessions),
             .swingSpeed(sessions),
         ])

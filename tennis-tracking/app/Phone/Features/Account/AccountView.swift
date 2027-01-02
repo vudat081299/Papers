@@ -30,9 +30,13 @@ struct AccountView: View {
         } else if let summary = AccountSummary(cloud) {
             if cloud.hasAgreed {
                 AccountPage(summary: summary, isAutomatic: Binding(get: { cloud.ledger.isAutomatic }, set: { isOn in Task { await cloud.setAutomatic(isOn) } }),
-                            onSync: { Task { await cloud.syncNow() } }, onPassword: { isChangingPassword = true }, onSignOut: signOut, onDelete: delete)
+                            onSync: { Task { await cloud.syncNow() } }, onShowHidden: { Task { await cloud.showHidden() } },
+                            onPassword: { isChangingPassword = true }, onSignOut: signOut, onDelete: delete)
             } else {
-                SendConsentPart(email: summary.email, onAgree: { Task { await cloud.agree() } }, onSignOut: signOut)
+                VStack(spacing: Space.xl) {
+                    SendConsentPart(email: summary.email, onAgree: { Task { await cloud.agree() } }, onSignOut: signOut)
+                    FetchOnlyPart(summary: summary, onFetch: { Task { await cloud.syncNow() } }, onShowHidden: { Task { await cloud.showHidden() } })
+                }
             }
         } else {
             VStack(spacing: Space.l) {
