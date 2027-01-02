@@ -588,9 +588,9 @@ Dùng cho trang viết đủ hai thứ tiếng: nút trên thanh trên đổi ng
 <html lang="en" data-k-langs="en vi">
 <title data-k-in-vi="Quang hợp — Sinh học">Photosynthesis — Biology</title>
 
-<span class="k-brand__sub" data-k-in="en">/ Plants</span><span class="k-brand__sub" data-k-in="vi">/ Thực vật</span>
+<footer class="k-footer">… <span data-k-in="en">All pages</span><span data-k-in="vi">Mọi trang</span></footer>
 
-<div class="k-btn-group k-lang" role="group" data-k-lang aria-label="Language" data-k-in-vi="Ngôn ngữ">
+<div class="k-btn-group k-lang" role="group" data-k-lang aria-label="Language">
   <button class="k-btn k-btn--sm" type="button" data-k-lang-to="en" lang="en" aria-pressed="false"><span class="k-lang__full">English</span><span class="k-lang__short">EN</span></button>
   <button class="k-btn k-btn--sm" type="button" data-k-lang-to="vi" lang="vi" aria-pressed="false"><span class="k-lang__full">Tiếng Việt</span><span class="k-lang__short">VI</span></button>
 </div>
